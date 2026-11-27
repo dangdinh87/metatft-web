@@ -1,0 +1,1109 @@
+/**
+ * Server-side SEO rendering: per-route <head> tags, JSON-LD, crawlable HTML body,
+ * sitemap.xml and robots.txt. Pure string functions — runs in the Cloudflare Worker and
+ * the Vite dev/preview server alike (no DOM, no HTMLRewriter).
+ *
+ * Copy only states facts from the dataset (cost, traits, recipes, descriptions) plus the
+ * same comp numbers the UI already shows — no invented statistics.
+ */
+import { COMP_COACHING_EN, META_COMPS, compsForSet } from '../../data/metaComps';
+import { PBE_SET, onActiveSetChange } from '../../data/set-registry';
+import {
+  champById,
+  datasetForSet,
+  itemById,
+  playableChampions,
+  tftData,
+  traitByName,
+  traitById,
+} from '../../data/gameData';
+import type { DetailRoute } from '../../components/details/detailTypes';
+import type { PageTab } from '../../components/Navbar';
+import type { EntityStatRow, MetaComp } from '../../types/tft';
+import type { EntityLocaleTable } from '../i18n/entity-locale';
+import { listCanonicalEntityIds } from './entity-slugs';
+import { HUB_COPY, PBE_COPY, PLAYER_COPY, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
+import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
+import { LEGAL_UPDATED, legalCopy } from '../legal-content';
+import type { PlayerSeoData } from './player-seo-data';
+import {
+  BRAND_NAME,
+  SITE_ALTERNATE_NAMES,
+  SITE_ENTITY_NAME,
+  INDEXABLE_LANGS,
+  PLAYER_INDEX_MIN_GAMES,
+  LOCALES,
+  contentLangOf,
+  langFromPathname,
+  type SiteLang,
+} from './site-config';
+import {
+  ALL_PAGE_TABS,
+  ENTITY_HUBS,
+  alternatePaths,
+  buildSitePath,
+  parseSitePath,
+  type EntityHub,
+  type SiteRoute,
+} from './site-routes';
+
+export interface PageSeo {
+  status: 200 | 404;
+  lang: SiteLang;
+  title: string;
+  description: string;
+  canonical: string;
+  alternates: Record<SiteLang, string> | null;
+  /** Locales this page links via hreflang (empty when the page itself is noindex). */
+  hreflangLangs: readonly SiteLang[];
+  robots: string;
+  ogImage: string;
+  jsonLd: Record<string, unknown>[];
+  bodyHtml: string;
+}
+
+export interface BuildPageSeoInput {
+  /** Request pathname, e.g. "/champions/ahri" */
+  pathname: string;
+  /** Absolute origin, e.g. "https://example.vn" */
+  origin: string;
+  /** Live comps (D1/SQLite). Falls back to static META_COMPS when empty. */
+  comps?: MetaComp[];
+  /**
+   * Server-side localized game-data text for locales beyond VI/EN (ko, ja, …). The browser omits
+   * it because its dataset is already patched in place (see i18n/entity-locale.ts).
+   */
+  entityTables?: (lang: SiteLang) => EntityLocaleTable | null;
+  /** Server-loaded stats for a /players/{region}/{name-tag} page (null → no games in our DB). */
+  player?: PlayerSeoData | null;
+  /** Latest match sync (FAQ freshness, Dataset dateModified, sitemap lastmod). */
+  sync?: SeoSyncInfo | null;
+}
+
+export interface SeoSyncInfo {
+  matchesSampled: number;
+  lastSyncAt: string | null;
+  /** Days the analysed window covers (null = whole set) */
+  windowDays?: number | null;
+  /** Ladder players the crawler follows */
+  ladderPlayers?: number;
+  /** Precomputed VN2 entity stats for the data-driven FAQ answers */
+  entityStats?: { units: EntityStatRow[]; items: EntityStatRow[]; augments: EntityStatRow[] };
+}
+
+// ---------------------------------------------------------------------------
+// Text helpers
+// ---------------------------------------------------------------------------
+
+export function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function cleanText(raw: string | undefined): string {
+  return (raw || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/@[A-Za-z0-9_.*]+@/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function truncate(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:–-]+$/, '')}…`;
+}
+
+// Live: the browser can switch the active set in place (server/Worker always use the live set)
+let PATCH = '';
+let SET_NUMBER = 0;
+let COPY_CTX: SeoCopyContext;
+function bindSetCopy(): void {
+  PATCH = /\d+\.\d+/.exec(tftData.patchLabel)?.[0] ?? '';
+  SET_NUMBER = tftData.setNumber;
+  COPY_CTX = {
+    patch: PATCH,
+    set: SET_NUMBER,
+    champCount: playableChampions.length,
+    traitCount: tftData.traits.length,
+  };
+}
+bindSetCopy();
+onActiveSetChange(bindSetCopy);
+
+/** True when this locale borrows English entity names (every locale except Vietnamese). */
+function usesEn(lang: SiteLang): boolean {
+  return contentLangOf(lang) === 'en';
+}
+
+function copyOf(lang: SiteLang): SeoCopy {
+  return SEO_COPY[lang];
+}
+
+/**
+ * Localized table for the page being rendered. buildPageSeo is synchronous, so a module-level slot
+ * set at entry and cleared in `finally` cannot leak between concurrent Worker requests.
+ */
+let activeTable: EntityLocaleTable | null = null;
+
+function tableEntry(apiName: string | undefined): { name?: string; desc?: string } | undefined {
+  if (!activeTable || !apiName) return undefined;
+  return (
+    activeTable.champions[apiName] ??
+    activeTable.traits[apiName] ??
+    activeTable.items[apiName] ??
+    activeTable.augments[apiName]
+  );
+}
+
+function loc(lang: SiteLang, entity: { apiName?: string; name: string; nameEn?: string }): string {
+  const localized = tableEntry(entity.apiName)?.name;
+  if (localized) return localized;
+  return usesEn(lang) ? entity.nameEn || entity.name : entity.name;
+}
+
+function locDesc(lang: SiteLang, entity: { apiName?: string; desc: string; descEn?: string }): string {
+  const localized = tableEntry(entity.apiName)?.desc;
+  if (localized) return cleanText(localized);
+  return cleanText(usesEn(lang) ? entity.descEn || entity.desc : entity.desc);
+}
+
+/**
+ * Comp names/guides exist only in VI/EN, and player pages are the same numbers in every language,
+ * so both page types are indexable in VI/EN only (no 9× duplicate clusters).
+ */
+const COMP_TEXT_LANGS: readonly SiteLang[] = ['vi', 'en'];
+
+function routeIndexableLangs(route: SiteRoute): readonly SiteLang[] {
+  return route.detail?.kind === 'comp' || route.player || route.pbe || route.legal
+    ? INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l))
+    : INDEXABLE_LANGS;
+}
+
+// ---------------------------------------------------------------------------
+// Copy
+// ---------------------------------------------------------------------------
+
+// Copy lives in ./seo-copy.ts (one block per locale).
+
+// ---------------------------------------------------------------------------
+// Link helpers
+// ---------------------------------------------------------------------------
+
+function pathFor(lang: SiteLang, tab: PageTab, detail: DetailRoute | null = null): string {
+  return buildSitePath({ lang, tab, detail }).pathname;
+}
+
+function link(href: string, text: string): string {
+  return `<a href="${escapeHtml(href)}" class="text-[#F5D388] hover:underline">${escapeHtml(text)}</a>`;
+}
+
+function linkList(items: Array<{ href: string; text: string; note?: string }>): string {
+  if (items.length === 0) return '';
+  return `<ul class="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3 text-[13px]">${items
+    .map(
+      (i) =>
+        `<li>${link(i.href, i.text)}${i.note ? ` <span class="text-[#6B7280]">· ${escapeHtml(i.note)}</span>` : ''}</li>`
+    )
+    .join('')}</ul>`;
+}
+
+function section(heading: string, inner: string): string {
+  if (!inner) return '';
+  return `<section class="mt-5"><h2 class="text-[15px] font-semibold text-[#E4E7EC]">${escapeHtml(heading)}</h2>${inner}</section>`;
+}
+
+function para(text: string): string {
+  return text ? `<p class="mt-2 text-[14px] leading-relaxed text-[#C9CDD4]">${escapeHtml(text)}</p>` : '';
+}
+
+function champLink(lang: SiteLang, champId: string) {
+  const c = champById.get(champId);
+  if (!c) return null;
+  return { href: pathFor(lang, 'database', { kind: 'unit', id: c.apiName }), text: loc(lang, c) };
+}
+
+function itemLink(lang: SiteLang, itemId: string) {
+  const it = itemById.get(itemId);
+  if (!it) return null;
+  return { href: pathFor(lang, 'database', { kind: 'item', id: it.apiName }), text: loc(lang, it) };
+}
+
+function traitLinkByName(lang: SiteLang, traitName: string) {
+  const t = traitByName.get(traitName);
+  if (!t) return null;
+  return { href: pathFor(lang, 'database', { kind: 'trait', id: t.apiName }), text: loc(lang, t) };
+}
+
+function nonNull<T>(v: T | null | undefined): v is T {
+  return v != null;
+}
+
+function compName(lang: SiteLang, c: MetaComp): string {
+  return usesEn(lang) ? c.nameEn || c.name : c.name;
+}
+
+const sortComps = rankComps;
+
+// ---------------------------------------------------------------------------
+// Page builders
+// ---------------------------------------------------------------------------
+
+interface PageParts {
+  title: string;
+  description: string;
+  h1: string;
+  body: string;
+  /** false → noindex (thin or missing content) */
+  indexable?: boolean;
+  extraJsonLd?: Record<string, unknown>[];
+}
+
+function mainNav(lang: SiteLang): string {
+  const copy = copyOf(lang);
+  return `<nav aria-label="${escapeHtml(copy.sectionsLabel)}" class="mt-6 flex flex-wrap gap-3 text-[13px]">${ALL_PAGE_TABS.map(
+    (tab) => link(pathFor(lang, tab), copy.tabLabel[tab])
+  ).join('')}</nav>`;
+}
+
+function faqHtml(faq: FaqEntry[], heading: string): string {
+  return section(
+    heading,
+    `<dl class="mt-2 space-y-3 text-[13px]">${faq
+      .map(
+        (f) =>
+          `<div><dt class="font-semibold text-[#E4E7EC]">${escapeHtml(f.question)}</dt><dd class="mt-1 text-[#C9CDD4]">${escapeHtml(f.answer)}</dd></div>`
+      )
+      .join('')}</dl>`
+  );
+}
+
+function faqJsonLd(faq: FaqEntry[]): Record<string, unknown> {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  };
+}
+
+/** Stats behind the tier list / explorer, described as a Dataset (freshness via dateModified). */
+function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyncInfo | null | undefined) {
+  const en = usesEn(lang);
+  return {
+    '@type': 'Dataset',
+    name: en ? `TFT Set ${SET_NUMBER} ranked match statistics` : `Thống kê trận xếp hạng ĐTCL Mùa ${SET_NUMBER}`,
+    description: en
+      ? `Average placement, top 4 rate, win rate and pick rate of TFT Set ${SET_NUMBER} comps, champions, items and augments from ranked games of every rank, Iron to Challenger, across Riot servers with per-rank and per-server breakdowns (Riot Games API), patch ${PATCH}.`
+      : `Hạng trung bình, tỉ lệ Top 4, tỉ lệ thắng và tỉ lệ chọn của đội hình, tướng, trang bị và Lõi Công Nghệ ĐTCL Mùa ${SET_NUMBER} từ các trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, trên nhiều máy chủ, có lọc theo rank và máy chủ (Riot Games API), bản ${PATCH}.`,
+    url,
+    inLanguage: LOCALES[lang].hreflang,
+    isAccessibleForFree: true,
+    creator: { '@id': `${origin}/#organization` },
+    variableMeasured: ['Average placement', 'Top 4 rate', 'Win rate', 'Pick rate'],
+    ...(sync?.lastSyncAt ? { dateModified: sync.lastSyncAt } : {}),
+  };
+}
+
+function buildTabPage(
+  lang: SiteLang,
+  tab: PageTab,
+  comps: MetaComp[],
+  origin: string,
+  sync: SeoSyncInfo | null | undefined
+): PageParts {
+  const copy = copyOf(lang);
+  const title = copy.tabTitle(COPY_CTX)[tab];
+  const desc = copy.tabDesc(COPY_CTX)[tab];
+  const base: PageParts = { title, description: desc, h1: title, body: para(desc) };
+
+  if (tab === 'comps') {
+    const ranked = sortComps(comps).slice(0, 40);
+    base.h1 = copy.compsH1(COPY_CTX);
+    base.body += section(
+      copy.compTierList,
+      `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
+        .map(
+          (c) =>
+            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#6B7280]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
+        )
+        .join('')}</ol>`
+    );
+    const pageUrl = `${origin}${pathFor(lang, 'comps')}`;
+    base.extraJsonLd = [
+      {
+        '@type': 'ItemList',
+        name: base.h1,
+        itemListOrder: 'https://schema.org/ItemListOrderAscending',
+        numberOfItems: ranked.length,
+        ...(sync?.lastSyncAt ? { dateModified: sync.lastSyncAt } : {}),
+        itemListElement: ranked.map((c, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: compName(lang, c),
+          url: `${origin}${pathFor(lang, 'comps', { kind: 'comp', id: c.id })}`,
+          description: `${copy.tier} ${c.tier} · #${c.avgPlace.toFixed(2)} · Top 4 ${c.top4Rate.toFixed(1)}% · Win ${c.winRate.toFixed(1)}% · Pick ${c.pickRate.toFixed(1)}%`,
+        })),
+      },
+      datasetJsonLd(lang, origin, pageUrl, sync),
+    ];
+    const faq = buildHomeFaq({
+      lang,
+      comps,
+      patch: PATCH,
+      matchesSampled: sync?.matchesSampled,
+      windowDays: sync?.windowDays,
+      ladderPlayers: sync?.ladderPlayers,
+      lastSyncAt: sync?.lastSyncAt,
+      pbeSet: PBE_SET?.setNumber ?? null,
+      units: sync?.entityStats?.units,
+      items: sync?.entityStats?.items,
+      augments: sync?.entityStats?.augments,
+    });
+    if (faq) {
+      base.body += faqHtml(faq, lang === 'en' ? 'Frequently asked questions' : 'Câu hỏi thường gặp');
+      base.extraJsonLd.push(faqJsonLd(faq));
+    }
+  }
+
+  if (tab === 'explorer') {
+    base.extraJsonLd = [datasetJsonLd(lang, origin, `${origin}${pathFor(lang, 'explorer')}`, sync)];
+  }
+
+  if (tab === 'database' || tab === 'explorer') {
+    const champs = [...playableChampions].sort((a, b) => a.cost - b.cost || loc(lang, a).localeCompare(loc(lang, b)));
+    base.body += section(
+      copy.champions,
+      linkList(champs.map((c) => ({ ...champLink(lang, c.apiName)!, note: copy.gold(c.cost) })))
+    );
+    base.body += section(
+      copy.traits,
+      linkList(tftData.traits.map((t) => ({ href: pathFor(lang, 'database', { kind: 'trait', id: t.apiName }), text: loc(lang, t) })))
+    );
+    base.body += section(
+      copy.craftableItems,
+      linkList(
+        listCanonicalEntityIds('item')
+          .map((id) => itemById.get(id))
+          .filter((it) => it && (it.category === 'craftable' || it.category === 'component'))
+          .map((it) => itemLink(lang, it!.apiName))
+          .filter(nonNull)
+      )
+    );
+  }
+
+  return base;
+}
+
+function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts | null {
+  const c = champById.get(id);
+  if (!c || c.isSummon) return null;
+  const copy = copyOf(lang);
+  const name = loc(lang, c);
+  // champion.traits holds Vietnamese trait names; resolve each to the locale's trait name
+  const traits = c.traits
+    .map((vi) => {
+      const t = traitByName.get(vi);
+      return t ? loc(lang, t) : vi;
+    })
+    .filter(Boolean);
+  const localizedChamp = activeTable?.champions[c.apiName];
+  const abilityName =
+    localizedChamp?.abilityName || (usesEn(lang) ? c.ability.nameEn || c.ability.name : c.ability.name);
+  const abilityDesc = cleanText(
+    localizedChamp?.abilityDesc || (usesEn(lang) ? c.ability.descEn || c.ability.desc : c.ability.desc)
+  );
+  const items = c.recommendedItems.map((iid) => itemLink(lang, iid)).filter(nonNull);
+  const inComps = sortComps(comps.filter((m) => m.units.some((u) => u.champId === id))).slice(0, 12);
+
+  const intro = copy.unitIntro(name, c.cost, traits, COPY_CTX);
+  const itemsText = items.length ? copy.recommendedItemsText(items.map((i) => i.text)) : '';
+
+  return {
+    title: copy.unitTitle(name, COPY_CTX),
+    // Without Riot's numbers the ability text has gaps ("deals (AD / AP) damage"): keep it out of
+    // the search snippet and name the comps the champion is played in instead
+    description: truncate(
+      c.ability.valuesMissing
+        ? `${intro}${itemsText}${inComps.length ? ` ${copy.compsWith(name)}: ${inComps.slice(0, 3).map((m) => compName(lang, m)).join(', ')}.` : ''}`
+        : `${intro}${itemsText} ${abilityName}: ${abilityDesc}`,
+      158
+    ),
+    h1: copy.unitH1(name, COPY_CTX),
+    body:
+      para(intro + itemsText) +
+      section(copy.traits, linkList(c.traits.map((t) => traitLinkByName(lang, t)).filter(nonNull))) +
+      section(
+        `${copy.ability}: ${abilityName}`,
+        para(abilityDesc) + (c.ability.valuesMissing ? para(copy.abilityValuesPending) : '')
+      ) +
+      section(copy.recommendedItems, linkList(items)) +
+      section(
+        copy.compsWith(name),
+        linkList(
+          inComps.map((m) => ({
+            href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }),
+            text: compName(lang, m),
+            note: `${copy.tier} ${m.tier}`,
+          }))
+        )
+      ),
+  };
+}
+
+function buildItemPage(lang: SiteLang, id: string): PageParts | null {
+  const it = itemById.get(id);
+  if (!it) return null;
+  const name = loc(lang, it);
+  const desc = locDesc(lang, it);
+  const recipe = it.composition.map((cid) => itemLink(lang, cid)).filter(nonNull);
+  const usedIn =
+    it.category === 'component'
+      ? tftData.items
+          .filter((x) => x.composition.includes(it.apiName) && !x.apiName.startsWith('DA_'))
+          .map((x) => itemLink(lang, x.apiName))
+          .filter(nonNull)
+      : [];
+  const copy = copyOf(lang);
+  const recipeText = recipe.length === 2 ? copy.recipeText(recipe[0].text, recipe[1].text) : '';
+
+  return {
+    title: copy.itemTitle(name),
+    description: truncate(`${name}: ${desc}${recipeText}`, 158),
+    h1: copy.itemH1(name),
+    body: para(desc) + section(copy.recipe, linkList(recipe)) + section(copy.buildsInto, linkList(usedIn)),
+    // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
+    indexable: cleanText(it.desc).length >= 20,
+  };
+}
+
+function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
+  const t = traitById.get(id);
+  if (!t) return null;
+  const name = loc(lang, t);
+  const desc = locDesc(lang, t);
+  const breakpoints = [...new Set(t.effects.map((e) => e.minUnits))].sort((a, b) => a - b);
+  const champs = playableChampions
+    .filter((c) => c.traits.includes(t.name) || (t.nameEn && c.traitsEn?.includes(t.nameEn)))
+    .sort((a, b) => a.cost - b.cost);
+  const copy = copyOf(lang);
+  const bpText = breakpoints.length ? copy.breakpointsText(breakpoints) : '';
+  const champText = champs.length ? copy.championsText(champs.map((c) => loc(lang, c))) : '';
+
+  return {
+    title: copy.traitTitle(name, COPY_CTX),
+    description: truncate(`${name}:${bpText}${champText} ${desc}`, 158),
+    h1: copy.traitH1(name, COPY_CTX),
+    body:
+      para(desc) +
+      para(bpText.trim()) +
+      section(
+        copy.traitChampions(name),
+        linkList(champs.map((c) => ({ ...champLink(lang, c.apiName)!, note: copy.gold(c.cost) })))
+      ),
+  };
+}
+
+function buildAugmentPage(lang: SiteLang, id: string): PageParts | null {
+  const a = tftData.augments.find((x) => x.apiName === id);
+  if (!a) return null;
+  const name = loc(lang, a);
+  const desc = locDesc(lang, a);
+  const copy = copyOf(lang);
+  const tierLabel = copy.augmentTier[a.tierLevel] ?? '';
+  return {
+    title: copy.augmentTitle(name, tierLabel),
+    description: truncate(`${name} (${tierLabel}): ${desc}`, 158),
+    h1: copy.augmentH1(name),
+    body: para(`${tierLabel}. ${desc}`),
+    // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
+    indexable: cleanText(a.desc).length >= 20,
+  };
+}
+
+function buildCompPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts | null {
+  const c = comps.find((x) => x.id === id) ?? META_COMPS.find((x) => x.id === id);
+  if (!c) return null;
+  const name = compName(lang, c);
+  const copy = copyOf(lang);
+  const subtitle = usesEn(lang) ? c.subtitleEn || c.subtitle : c.subtitle;
+  const guide = usesEn(lang) ? COMP_COACHING_EN[c.id]?.guide ?? [] : c.guide;
+  const units = [...c.units].sort((a, b) => (champById.get(a.champId)?.cost ?? 0) - (champById.get(b.champId)?.cost ?? 0));
+  const carries = units.filter((u) => u.items.length >= 2);
+  const statLine = copy.compStatLine(
+    c.tier,
+    c.avgPlace.toFixed(2),
+    c.top4Rate.toFixed(1),
+    c.winRate.toFixed(1)
+  );
+  const carryText = carries.length
+    ? copy.carriesText(carries.map((u) => loc(lang, champById.get(u.champId) ?? { name: u.champId })))
+    : '';
+
+  return {
+    title: copy.compTitle(name, COPY_CTX),
+    description: truncate(`${name}: ${cleanText(subtitle)}. ${statLine}${carryText}`, 158),
+    h1: copy.compH1(name, COPY_CTX),
+    body:
+      para(`${cleanText(subtitle)}. ${statLine}`) +
+      section(
+        copy.champsAndItems,
+        `<ul class="mt-2 grid gap-1 text-[13px]">${units
+          .map((u) => {
+            const cl = champLink(lang, u.champId);
+            if (!cl) return '';
+            const itemLinks = u.items.map((iid) => itemLink(lang, iid)).filter(nonNull);
+            return `<li>${link(cl.href, cl.text)}${u.stars > 1 ? ` ${u.stars}★` : ''}${
+              itemLinks.length ? ` <span class="text-[#6B7280]">—</span> ${itemLinks.map((i) => link(i.href, i.text)).join(', ')}` : ''
+            }</li>`;
+          })
+          .join('')}</ul>`
+      ) +
+      section(
+        copy.howToPlay,
+        guide.length
+          ? `<ul class="mt-2 list-disc pl-5 text-[13px] text-[#C9CDD4] space-y-1">${guide.map((g) => `<li>${escapeHtml(cleanText(g))}</li>`).join('')}</ul>`
+          : ''
+      ),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Assembly
+// ---------------------------------------------------------------------------
+
+/** /champions, /items, /traits, /augments: crawlable list pages linking every entity page. */
+function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
+  const copy = copyOf(lang);
+  const hc = HUB_COPY[lang](COPY_CTX)[hub];
+  let body = para(hc.description);
+
+  if (hub === 'champions') {
+    for (const cost of [...new Set(playableChampions.map((c) => c.cost))].sort((a, b) => a - b)) {
+      const champs = playableChampions
+        .filter((c) => c.cost === cost)
+        .sort((a, b) => loc(lang, a).localeCompare(loc(lang, b)));
+      body += section(
+        copy.gold(cost),
+        linkList(
+          champs.map((c) => ({
+            ...champLink(lang, c.apiName)!,
+            note: c.traits
+              .map((vi) => {
+                const t = traitByName.get(vi);
+                return t ? loc(lang, t) : vi;
+              })
+              .join(', '),
+          }))
+        )
+      );
+    }
+  } else if (hub === 'items') {
+    const canonical = listCanonicalEntityIds('item')
+      .map((id) => itemById.get(id))
+      .filter(nonNull);
+    const recipes = canonical.filter((it) => it.category === 'craftable' && it.composition.length === 2);
+    body += section(
+      copy.craftableItems,
+      `<ul class="mt-2 grid gap-1 sm:grid-cols-2 text-[13px]">${recipes
+        .map((it) => {
+          const [a, b] = it.composition.map((cid) => itemLink(lang, cid));
+          const self = itemLink(lang, it.apiName)!;
+          return `<li>${link(self.href, self.text)}${
+            a && b ? ` <span class="text-[#6B7280]">= ${escapeHtml(a.text)} + ${escapeHtml(b.text)}</span>` : ''
+          }</li>`;
+        })
+        .join('')}</ul>`
+    );
+    for (const cat of ['component', 'emblem', 'radiant', 'artifact'] as const) {
+      const list = canonical.filter((it) => it.category === cat).map((it) => itemLink(lang, it.apiName)).filter(nonNull);
+      if (list.length) body += section(cat === 'component' ? copy.recipe : cat, linkList(list));
+    }
+  } else if (hub === 'traits') {
+    body += linkList(
+      tftData.traits.map((t) => ({
+        href: pathFor(lang, 'database', { kind: 'trait', id: t.apiName }),
+        text: loc(lang, t),
+        note: [...new Set(t.effects.map((e) => e.minUnits))].sort((a, b) => a - b).join('/'),
+      }))
+    );
+  } else {
+    for (const tier of [3, 2, 1] as const) {
+      const list = listCanonicalEntityIds('augment')
+        .map((id) => tftData.augments.find((a) => a.apiName === id))
+        .filter((a): a is NonNullable<typeof a> => Boolean(a && a.tierLevel === tier && cleanText(a.desc).length >= 20))
+        .map((a) => ({ href: pathFor(lang, 'database', { kind: 'augment', id: a.apiName }), text: loc(lang, a) }));
+      if (list.length) body += section(copy.augmentTier[tier], linkList(list));
+    }
+  }
+
+  return { title: hc.title, description: hc.description, h1: hc.h1, body };
+}
+
+/** /legal: privacy, terms, data sources, contact (VI/EN copy; other locales read English). */
+function buildLegalPage(lang: SiteLang): PageParts {
+  const copy = legalCopy(lang);
+  return {
+    title: copy.title,
+    description: copy.description,
+    h1: copy.title,
+    body:
+      para(copy.updated(LEGAL_UPDATED)) +
+      copy.sections
+        .map((sec) => `<section id="${sec.id}">${section(sec.title, sec.paragraphs.map((p) => para(p)).join(''))}</section>`)
+        .join(''),
+  };
+}
+
+/** /pbe: next-set tier list from the bundled PBE dataset (VI/EN). */
+function buildPbePage(lang: SiteLang): PageParts | null {
+  if (!PBE_SET) return null;
+  const data = datasetForSet(PBE_SET.setNumber);
+  const comps = compsForSet(PBE_SET.setNumber) ?? [];
+  if (!data) return null;
+  const pc = PBE_COPY[lang] ?? PBE_COPY.en!;
+  const en = lang !== 'vi';
+  const set = PBE_SET.setNumber;
+  const patch = PBE_SET.patch;
+  const ranked = rankComps(comps).slice(0, 40);
+  const champs = data.champions.filter((c) => !c.isSummon).sort((a, b) => a.cost - b.cost);
+  const copy = copyOf(lang);
+  return {
+    title: pc.title(set, patch),
+    description: truncate(pc.description(set, patch, comps.length), 158),
+    h1: pc.h1(set, patch),
+    body:
+      para(pc.description(set, patch, comps.length)) +
+      para(pc.provisional) +
+      section(
+        pc.comps,
+        `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
+          .map(
+            (c) =>
+              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#6B7280]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
+          )
+          .join('')}</ol>`
+      ) +
+      section(
+        pc.champions,
+        `<ul class="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3 text-[13px] text-[#C9CDD4]">${champs
+          .map(
+            (c) =>
+              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#6B7280]">· ${escapeHtml(copy.gold(c.cost))} · ${escapeHtml((en ? c.traitsEn || c.traits : c.traits).join(', '))}</span></li>`
+          )
+          .join('')}</ul>`
+      ),
+  };
+}
+
+function buildPlayerPage(
+  lang: SiteLang,
+  ref: { region: string; riotId: string },
+  data: PlayerSeoData | null | undefined,
+  comps: MetaComp[]
+): PageParts {
+  const copy = PLAYER_COPY[lang];
+  const riotId = data?.riotId || ref.riotId;
+  const base: PageParts = {
+    title: copy.title(riotId, ref.region),
+    description: copy.noData(riotId, ref.region),
+    h1: copy.h1(riotId),
+    body: para(copy.noData(riotId, ref.region)),
+    indexable: false,
+  };
+  if (!data || data.games === 0) {
+    if (data?.tierName) base.body += para(copy.rank(data.tierName, data.lp ?? 0));
+    return base;
+  }
+  const intro = copy.intro(
+    riotId,
+    ref.region,
+    data.games,
+    data.avgPlace.toFixed(2),
+    data.top4Rate.toFixed(1),
+    data.winRate.toFixed(1)
+  );
+  const rank = data.tierName ? ` ${copy.rank(data.tierName, data.lp ?? 0)}` : '';
+  const compLinks = data.topComps
+    .map((tc) => {
+      const c = comps.find((x) => x.id === tc.id) ?? META_COMPS.find((x) => x.id === tc.id);
+      if (!c) return null;
+      return {
+        href: pathFor(lang, 'comps', { kind: 'comp', id: c.id }),
+        text: compName(lang, c),
+        note: `${copy.games(tc.games)} · #${tc.avgPlace.toFixed(2)}`,
+      };
+    })
+    .filter(nonNull);
+  const champLinks = data.topUnits
+    .map((u) => {
+      const l = champLink(lang, u.apiName);
+      return l ? { ...l, note: copy.games(u.games) } : null;
+    })
+    .filter(nonNull);
+  return {
+    title: copy.title(riotId, ref.region),
+    description: truncate(`${intro}${rank}`, 158),
+    h1: copy.h1(riotId),
+    body:
+      para(`${intro}${rank}`) +
+      section(copy.recentPlacements, para(data.recentPlacements.map((p) => `#${p}`).join(' · '))) +
+      section(copy.mostPlayedComps, linkList(compLinks)) +
+      section(copy.mostPlayedChampions, linkList(champLinks)),
+    indexable: data.games >= PLAYER_INDEX_MIN_GAMES,
+  };
+}
+
+function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null): Array<{ name: string; path: string }> {
+  const crumbs = [{ name: BRAND_NAME, path: pathFor(lang, 'comps') }];
+  if (route.tab !== 'comps') crumbs.push({ name: copyOf(lang).tabLabel[route.tab], path: pathFor(lang, route.tab) });
+  if ((route.detail || route.player || route.hub || route.pbe || route.legal) && leafName) {
+    crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
+  }
+  return crumbs;
+}
+
+function notFoundSeo(lang: SiteLang, origin: string): PageSeo {
+  const title = copyOf(lang).notFound;
+  return {
+    status: 404,
+    lang,
+    title: `${title} | ${BRAND_NAME}`,
+    description: copyOf(lang).tabDesc(COPY_CTX).comps,
+    canonical: `${origin}${pathFor(lang, 'comps')}`,
+    alternates: null,
+    hreflangLangs: [],
+    robots: 'noindex, follow',
+    ogImage: `${origin}/brand/og-default.jpg`,
+    jsonLd: [],
+    bodyHtml: `<div class="max-w-[1240px] mx-auto px-5 py-8"><h1 class="text-[22px] font-bold text-[#F3F4F6]">${escapeHtml(title)}</h1>${mainNav(lang)}</div>`,
+  };
+}
+
+export function buildPageSeo(input: BuildPageSeoInput): PageSeo {
+  const lang = langFromPathname(input.pathname);
+  activeTable = lang !== 'vi' && lang !== 'en' ? input.entityTables?.(lang) ?? null : null;
+  try {
+    return buildPageSeoInner(input);
+  } finally {
+    activeTable = null;
+  }
+}
+
+function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
+  const { pathname, origin, comps: liveComps } = input;
+  const route = parseSitePath(pathname);
+  if (!route) return notFoundSeo(langFromPathname(pathname), origin);
+
+  const { lang } = route;
+  const comps = liveComps && liveComps.length > 0 ? liveComps : META_COMPS;
+
+  let parts: PageParts | null;
+  if (route.player) {
+    parts = buildPlayerPage(lang, route.player, input.player, comps);
+  } else if (route.legal) {
+    parts = buildLegalPage(lang);
+  } else if (route.pbe) {
+    parts = buildPbePage(lang);
+  } else if (route.hub) {
+    parts = buildHubPage(lang, route.hub);
+  } else if (!route.detail) {
+    parts = buildTabPage(lang, route.tab, comps, origin, input.sync);
+  } else {
+    const d = route.detail;
+    parts =
+      d.kind === 'unit'
+        ? buildUnitPage(lang, d.id, comps)
+        : d.kind === 'item'
+          ? buildItemPage(lang, d.id)
+          : d.kind === 'trait'
+            ? buildTraitPage(lang, d.id)
+            : d.kind === 'augment'
+              ? buildAugmentPage(lang, d.id)
+              : buildCompPage(lang, d.id, comps);
+  }
+  if (!parts) return notFoundSeo(lang, origin);
+
+  const canonicalPath = buildSitePath(route).pathname;
+  const alternates = alternatePaths(route);
+  const pageLangs = routeIndexableLangs(route);
+  const pageIndexable = parts.indexable !== false && pageLangs.includes(lang);
+  const leafName = route.detail || route.player ? parts.h1.split(' – ')[0] : route.hub || route.pbe || route.legal ? parts.h1 : null;
+  const crumbs = breadcrumbs(lang, route, leafName);
+
+  // Every page shares the one branded static image (no per-comp rendered cards)
+  const ogImage = `${origin}/brand/og-default.jpg`;
+
+  // One @graph: site entity + organization on every page, page-specific nodes after them
+  const jsonLd: Record<string, unknown>[] = [
+    {
+      '@type': 'WebSite',
+      '@id': `${origin}/#website`,
+      name: SITE_ENTITY_NAME,
+      alternateName: SITE_ALTERNATE_NAMES,
+      url: `${origin}/`,
+      inLanguage: LOCALES[lang].hreflang,
+      publisher: { '@id': `${origin}/#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${origin}/#organization`,
+      name: SITE_ENTITY_NAME,
+      alternateName: SITE_ALTERNATE_NAMES,
+      url: `${origin}/`,
+      logo: `${origin}/brand/apple-touch-icon.png`,
+    },
+  ];
+  if (crumbs.length > 1) {
+    jsonLd.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.name,
+        item: `${origin}${c.path}`,
+      })),
+    });
+  }
+  if (parts.extraJsonLd) jsonLd.push(...parts.extraJsonLd);
+
+  const crumbHtml =
+    crumbs.length > 1
+      ? `<nav aria-label="Breadcrumb" class="text-[12px] text-[#6B7280]">${crumbs
+          .map((c, i) => (i === crumbs.length - 1 ? escapeHtml(c.name) : link(c.path, c.name)))
+          .join(' <span aria-hidden="true">/</span> ')}</nav>`
+      : '';
+
+  const bodyHtml = `<div class="max-w-[1240px] mx-auto px-3 sm:px-5 py-6">${crumbHtml}<h1 class="mt-2 text-[22px] font-bold text-[#F3F4F6]">${escapeHtml(
+    parts.h1
+  )}</h1>${parts.body}${mainNav(lang)}</div>`;
+
+  return {
+    status: 200,
+    lang,
+    // Titles that already lead with the brand (home, /pbe) skip the "| MetaTFT.cc" suffix
+    title: /metatft/i.test(parts.title) ? parts.title : `${parts.title} | ${BRAND_NAME}`,
+    description: parts.description,
+    canonical: `${origin}${canonicalPath}`,
+    alternates,
+    hreflangLangs: pageIndexable ? pageLangs : [],
+    robots: pageIndexable ? 'index, follow, max-image-preview:large' : 'noindex, follow',
+    ogImage,
+    jsonLd,
+    bodyHtml,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// HTML injection
+// ---------------------------------------------------------------------------
+
+/** Escapes JSON for safe embedding inside <script type="application/ld+json">. */
+function jsonForScript(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+}
+
+export function renderSeoHead(seo: PageSeo, origin: string): string {
+  const t = escapeHtml(seo.title);
+  const d = escapeHtml(seo.description);
+  const img = escapeHtml(seo.ogImage);
+  const lines = [
+    `<title>${t}</title>`,
+    `<meta name="description" content="${d}" />`,
+    `<meta name="robots" content="${escapeHtml(seo.robots)}" />`,
+    `<link rel="canonical" href="${escapeHtml(seo.canonical)}" />`,
+  ];
+  // hreflang only links indexable locales — pointing Google at noindex pages invalidates the cluster
+  if (seo.alternates && seo.hreflangLangs.length > 1) {
+    for (const l of seo.hreflangLangs) {
+      lines.push(
+        `<link rel="alternate" hreflang="${LOCALES[l].hreflang}" href="${escapeHtml(`${origin}${seo.alternates[l]}`)}" />`
+      );
+    }
+    lines.push(`<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${origin}${seo.alternates.vi}`)}" />`);
+  }
+  lines.push(
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${escapeHtml(BRAND_NAME)}" />`,
+    `<meta property="og:locale" content="${LOCALES[seo.lang].ogLocale}" />`,
+    `<meta property="og:url" content="${escapeHtml(seo.canonical)}" />`,
+    `<meta property="og:title" content="${t}" />`,
+    `<meta property="og:description" content="${d}" />`,
+    `<meta property="og:image" content="${img}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${t}" />`,
+    `<meta name="twitter:description" content="${d}" />`,
+    `<meta name="twitter:image" content="${img}" />`
+  );
+  if (seo.jsonLd.length) {
+    lines.push(
+      `<script type="application/ld+json">${jsonForScript({ '@context': 'https://schema.org', '@graph': seo.jsonLd })}</script>`
+    );
+  }
+  return lines.join('\n    ');
+}
+
+const SEO_BLOCK = /<!--seo:start-->[\s\S]*?<!--seo:end-->/;
+
+/**
+ * Replaces the default head block (between <!--seo:start--> and <!--seo:end-->),
+ * sets <html lang> and pre-renders crawlable content into #root.
+ * React's createRoot() replaces #root children on mount, so no hydration mismatch is possible.
+ */
+export function injectSeoIntoHtml(html: string, seo: PageSeo, origin: string): string {
+  return html
+    .replace(SEO_BLOCK, `<!--seo:start-->\n    ${renderSeoHead(seo, origin)}\n    <!--seo:end-->`)
+    .replace(/<html([^>]*)\slang="[^"]*"/i, `<html$1 lang="${LOCALES[seo.lang].htmlLang}"`)
+    .replace(/<div id="root"><\/div>/, `<div id="root">${seo.bodyHtml}</div>`);
+}
+
+/** True for paths that should be answered with a rendered HTML page (not a static file or API). */
+export function isPagePath(pathname: string): boolean {
+  if (pathname.startsWith('/api/')) return false;
+  const last = pathname.split('/').pop() ?? '';
+  return !last.includes('.');
+}
+
+// ---------------------------------------------------------------------------
+// sitemap.xml & robots.txt
+// ---------------------------------------------------------------------------
+
+function sitemapRoutes(comps: MetaComp[]): SiteRoute[] {
+  const routes: SiteRoute[] = ALL_PAGE_TABS.map((tab) => ({ lang: 'vi' as const, tab, detail: null }));
+  for (const hub of ENTITY_HUBS) routes.push({ lang: 'vi', tab: 'database', detail: null, hub });
+  if (PBE_SET) routes.push({ lang: 'vi', tab: 'comps', detail: null, pbe: true });
+  routes.push({ lang: 'vi', tab: 'comps', detail: null, legal: true });
+  const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id));
+  for (const id of compIds) routes.push({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id } });
+  for (const id of listCanonicalEntityIds('unit')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'unit', id } });
+  for (const id of listCanonicalEntityIds('trait')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'trait', id } });
+  for (const id of listCanonicalEntityIds('item')) {
+    const it = itemById.get(id);
+    if (it && cleanText(it.desc).length >= 20) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'item', id } });
+  }
+  for (const id of listCanonicalEntityIds('augment')) {
+    const a = tftData.augments.find((x) => x.apiName === id);
+    if (a && cleanText(a.desc).length >= 20) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'augment', id } });
+  }
+  return routes;
+}
+
+/**
+ * Per-locale sitemap: only that locale's URLs as <loc>, each with the full hreflang cluster.
+ * Returns null for a locale that is not indexable (→ 404).
+ */
+export function buildLocaleSitemapXml(
+  origin: string,
+  locale: string,
+  liveComps?: MetaComp[],
+  players: ReadonlyArray<{ region: string; riotId: string }> = [],
+  sync?: SeoSyncInfo | null
+): string | null {
+  if (!(INDEXABLE_LANGS as readonly string[]).includes(locale)) return null;
+  const lang = locale as SiteLang;
+  const comps = liveComps && liveComps.length > 0 ? liveComps : META_COMPS;
+  const lastmod = (tftData.generatedAt || '').slice(0, 10);
+  // Live pages change with each match sync; fall back to today when the sync time is unknown
+  const today = (sync?.lastSyncAt || new Date().toISOString()).slice(0, 10);
+  const urls: string[] = [];
+  const playerRoutes: SiteRoute[] = players.map((p) => ({ lang: 'vi', tab: 'players', detail: null, player: p }));
+  for (const route of [...sitemapRoutes(comps), ...playerRoutes]) {
+    const langs = routeIndexableLangs(route);
+    if (!langs.includes(lang)) continue;
+    const alt = alternatePaths(route);
+    const altLinks = [
+      ...langs.map(
+        (l) => `<xhtml:link rel="alternate" hreflang="${LOCALES[l].hreflang}" href="${escapeHtml(origin + alt[l])}"/>`
+      ),
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(origin + alt.vi)}"/>`,
+    ].join('');
+    // Tier list, tab pages and comps change with every sync; entity pages change with the dataset
+    const isLive = !route.detail || route.detail.kind === 'comp' || Boolean(route.player);
+    const mod = isLive ? today : lastmod;
+    urls.push(`<url><loc>${escapeHtml(origin + alt[lang])}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}${altLinks}</url>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+/** /sitemap.xml: a sitemap index pointing at one sitemap per indexable locale. */
+export function buildSitemapIndexXml(origin: string): string {
+  const today = new Date().toISOString().slice(0, 10);
+  const entries = INDEXABLE_LANGS.map(
+    (l) => `<sitemap><loc>${escapeHtml(`${origin}/sitemaps/${l}.xml`)}</loc><lastmod>${today}</lastmod></sitemap>`
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</sitemapindex>\n`;
+}
+
+/**
+ * Crawl budget: filter/state query variants of a page are canonicalized to the clean URL anyway,
+ * so crawlers skip them. Builder share links (?build=) stay crawlable for social previews.
+ */
+/**
+ * /llms.txt (llmstxt.org): a short Markdown map of the site for AI assistants and answer engines.
+ * English URLs, since most assistants answer in English; the Vietnamese root is listed as primary.
+ * No match counts (sample sizes are not shown publicly).
+ */
+export function buildLlmsTxt(origin: string, liveComps?: MetaComp[]): string {
+  const comps = rankComps(liveComps && liveComps.length > 0 ? liveComps : META_COMPS).slice(0, 10);
+  const en = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'en' }).pathname;
+  const hubLabel: Record<(typeof ENTITY_HUBS)[number], string> = {
+    champions: 'traits, ability and recommended items',
+    items: 'recipes and stats',
+    traits: 'breakpoints and champions',
+    augments: 'descriptions and performance',
+  };
+  const lines = [
+    '# MetaTFT.cc',
+    '',
+    `> Teamfight Tactics (TFT, Vietnamese: Đấu Trường Chân Lý / ĐTCL) stats for Set ${SET_NUMBER}${PATCH ? `, patch ${PATCH}` : ''}: a meta comp tier list, champion builds, items, traits and augments, calculated from ranked games of every rank (Iron to Challenger, filterable per rank) fetched through the Riot Games API. Primary language Vietnamese (${origin}/), also available in English, Korean, Japanese, Traditional Chinese, Thai, Indonesian, Portuguese (Brazil) and Spanish.`,
+    '',
+    'Tiers rank comps by average placement and top 4 rate in recent games and are updated as new games come in.',
+    '',
+    '## Main pages',
+    `- [Meta comps tier list](${en({ tab: 'comps', detail: null })}): best TFT comps right now, ranked S to C`,
+    `- [Stats](${en({ tab: 'explorer', detail: null })}): average placement, top 4 rate and win rate of champions, items and augments`,
+    `- [Team builder](${en({ tab: 'builder', detail: null })}): plan a board with trait breakpoints`,
+    `- [Player lookup](${en({ tab: 'players', detail: null })}): profiles and recent games by Riot ID`,
+    `- [Tools](${en({ tab: 'tools', detail: null })}): roll odds and augment helpers`,
+    ...(PBE_SET ? [`- [Set ${PBE_SET.setNumber} PBE comps](${en({ tab: 'comps', detail: null, pbe: true })}): early comps from the test server (provisional)`] : []),
+    '',
+    '## Game data',
+    ...ENTITY_HUBS.map((hub) => `- [${hub[0].toUpperCase()}${hub.slice(1)}](${en({ tab: 'database', detail: null, hub })}): ${hubLabel[hub]}`),
+    '',
+    '## Top comps right now',
+    ...comps.map((c) => `- [${c.nameEn || c.name}](${en({ tab: 'comps', detail: { kind: 'comp', id: c.id } })}): tier ${c.tier}`),
+    '',
+    '## About',
+    `- [Privacy, terms and data sources](${en({ tab: 'comps', detail: null, legal: true })})`,
+    `- MetaTFT.cc isn't endorsed by Riot Games. Game data: Riot Games API, CommunityDragon, Riot Data Dragon.`,
+    '',
+  ];
+  return lines.join('\n');
+}
+
+export function buildRobotsTxt(origin: string): string {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /*?*region=',
+    'Disallow: /*?*tier=',
+    'Disallow: /*?*set=',
+    'Disallow: /*?*sort=',
+    'Disallow: /*?*filter=',
+    'Disallow: /*?*detail=',
+    'Disallow: /*?*lang=',
+    '',
+    `Sitemap: ${origin}/sitemap.xml`,
+    '',
+  ].join('\n');
+}

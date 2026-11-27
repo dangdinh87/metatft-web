@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="tftCoinBevel" x1="3" y1="1.5" x2="21" y2="21.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="48%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+    <linearGradient id="tftCoinWell" x1="5.3" y1="4.1" x2="18.7" y2="18.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#78350F" />
+      <stop offset="55%" stop-color="#92400E" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+  </defs>
+  <!-- Lower 3D coin thickness -->
+  <polygon points="21,6.5 21,17.9 12,22.8 3,17.9 3,6.5 12,21.2" fill="#78350F" />
+  <!-- Outer 3D hexagonal gold bevel -->
+  <polygon points="12,1.4 21,6.5 21,16.2 12,21.2 3,16.2 3,6.5" fill="url(#tftCoinBevel)" stroke="#B45309" stroke-width="0.6" stroke-linejoin="round" />
+  <!-- Top-left sunlit bevel gleam -->
+  <polyline points="3.7,15.8 3.7,6.9 12,2.2 20.3,6.9" stroke="#FEF9C3" stroke-width="0.85" stroke-opacity="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Recessed warm bronze-amber inner hexagon -->
+  <polygon points="12,4.1 18.6,7.8 18.6,14.9 12,18.6 5.4,14.9 5.4,7.8" fill="url(#tftCoinWell)" stroke="#D97706" stroke-width="0.95" stroke-linejoin="round" />
+  <!-- Stamped angled 3-slot TFT Golden Spatula -->
+  <g transform="rotate(42 12 11.4)">
+    <!-- Embossed stamp shadow -->
+    <path d="M9.1 6.1H14.9L14.5 11.7H12.9V16.6H11.1V11.7H9.5L9.1 6.1Z" fill="#78350F" fill-opacity="0.75" />
+    <!-- Bright gold spatula head -->
+    <path d="M9.0 5.5H15.0L14.55 11.2H9.45L9.0 5.5Z" fill="#FDE047" />
+    <line x1="9.2" y1="5.8" x2="14.8" y2="5.8" stroke="#FEF9C3" stroke-width="0.65" stroke-linecap="round" />
+    <!-- 3 signature spatula slots -->
+    <rect x="10.05" y="6.5" width="0.9" height="3.5" rx="0.35" fill="#78350F" />
+    <rect x="11.55" y="6.5" width="0.9" height="3.5" rx="0.35" fill="#78350F" />
+    <rect x="13.05" y="6.5" width="0.9" height="3.5" rx="0.35" fill="#78350F" />
+    <!-- Collar, handle & pommel -->
+    <rect x="10.6" y="10.95" width="2.8" height="1.05" rx="0.3" fill="#FEF08A" />
+    <rect x="11.1" y="11.85" width="1.8" height="4.4" rx="0.55" fill="#FDE047" />
+    <circle cx="12" cy="16.45" r="1.15" fill="#FDE047" />
+    <circle cx="12" cy="16.45" r="0.45" fill="#92400E" />
+  </g>
+</svg>

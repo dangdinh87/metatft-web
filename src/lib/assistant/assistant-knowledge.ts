@@ -1,0 +1,217 @@
+/**
+ * Grounding data for the chat assistant: a compact text block of what the site actually knows
+ * (meta comps, champions, craftable items, traits, page directory) with the in-app path of each,
+ * so the model answers from site data and links to real pages instead of inventing them.
+ *
+ * Server-side only (Worker + Vite dev). Paths are written WITHOUT the locale prefix — the widget
+ * adds the reader's prefix when a link is clicked.
+ */
+import { augmentById, champById, playableChampions, tftData } from '../../data/gameData';
+import { entitySlugFromId, slugify } from '../seo/entity-slugs';
+import type { EntityStatRow, MetaComp } from '../../types/tft';
+
+type Lang = 'vi' | 'en';
+
+const MAX_COMPS = 16;
+const MAX_AUGMENTS = 10;
+/** Augments with fewer games than this are noise, not a recommendation. */
+const MIN_AUGMENT_GAMES = 20;
+const CACHE_TTL_MS = 10 * 60_000;
+
+/** Site pages the assistant may link to (unprefixed paths). */
+export const ASSISTANT_PAGE_DIRECTORY: Array<{ path: string; vi: string; en: string }> = [
+  { path: '/', vi: 'Đội hình Meta — bảng xếp hạng đội hình mạnh nhất', en: 'Meta comps tier list' },
+  { path: '/stats', vi: 'Thống kê tướng / trang bị / tộc hệ / lõi theo thứ hạng', en: 'Stats explorer for units, items, traits, augments' },
+  { path: '/team-builder', vi: 'Xếp bài — tự dựng đội hình, xem tộc hệ kích hoạt', en: 'Team builder' },
+  { path: '/players', vi: 'Tra cứu hồ sơ kỳ thủ theo Riot ID (Tên#TAG)', en: 'Player lookup by Riot ID' },
+  { path: '/database', vi: 'Dữ liệu mùa: tướng, trang bị, tộc hệ, lõi nâng cấp', en: 'Set database: champions, items, traits, augments' },
+  { path: '/tools', vi: 'Công cụ: phân tích tình huống, bắt bệnh 20 trận, tính vàng', en: 'Tools: spot analyzer, leak finder, gold calculator' },
+];
+
+function champName(id: string, lang: Lang): string {
+  const c = champById.get(id);
+  if (!c) return id.replace(/^TFT\d+_|^DA_/, '');
+  return lang === 'en' ? c.nameEn || c.name : c.name;
+}
+
+function itemName(id: string, lang: Lang): string {
+  const item = tftData.items.find((i) => i.apiName === id || i.apiName === tftData.itemAliases?.[id]);
+  if (!item) return id;
+  return lang === 'en' ? item.nameEn || item.name : item.name;
+}
+
+function pathFor(kind: 'unit' | 'item' | 'trait' | 'augment', id: string, segment: string): string | null {
+  const slug = entitySlugFromId(kind, id, 'en');
+  return slug ? `/${segment}/${slug}` : null;
+}
+
+function compLine(c: MetaComp, lang: Lang): string {
+  const name = lang === 'en' ? c.nameEn || c.name : c.name;
+  const carries = c.units
+    .filter((u) => u.items.length >= 2)
+    .slice(0, 3)
+    .map((u) => `${champName(u.champId, lang)} (${u.items.map((i) => itemName(i, lang)).join(', ')})`);
+  const board = c.units.map((u) => champName(u.champId, lang)).join(', ');
+  const vi = lang === 'vi';
+  const stats = [
+    `${vi ? 'TB' : 'avg'} ${c.avgPlace.toFixed(2)}`,
+    `top 4 ${Math.round(c.top4Rate * (c.top4Rate <= 1 ? 100 : 1))}%`,
+    c.gamesSampled ? `${c.gamesSampled} ${vi ? 'trận' : 'games'}` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return `- [${c.tier}] ${name} · ${c.playstyle} · ${stats} · board: ${board}${
+    carries.length ? ` · carries: ${carries.join('; ')}` : ''
+  } · path /comps/${c.id}`;
+}
+
+/** Live prismatic augment ranking, or an explicit "no data" line so the model never guesses. */
+function augmentLines(rows: EntityStatRow[] | undefined, lang: Lang): string[] {
+  const prismatic = (rows ?? [])
+    .filter((r) => augmentById.get(r.id)?.tierLevel === 3 && r.games >= MIN_AUGMENT_GAMES)
+    .sort((a, b) => a.avgPlace - b.avgPlace)
+    .slice(0, MAX_AUGMENTS);
+  if (!prismatic.length) {
+    return ['- (no live augment stats right now — say so plainly and point to /stats; never invent augment numbers)'];
+  }
+  return prismatic.map((r) => {
+    const a = augmentById.get(r.id)!;
+    const p = pathFor('augment', r.id, 'augments');
+    const win = Math.round(r.winRate * (r.winRate <= 1 ? 100 : 1) * 10) / 10;
+    return `- ${lang === 'en' ? a.nameEn || a.name : a.name} · avg ${r.avgPlace.toFixed(2)} · win ${win}% · ${r.games} games${p ? ` · path ${p}` : ''}`;
+  });
+}
+
+let cache: { key: string; at: number; text: string } | null = null;
+
+/** Knowledge block text, cached per language + comp snapshot for 10 minutes. */
+export function buildAssistantKnowledge(comps: MetaComp[], lang: Lang, augmentStats?: EntityStatRow[]): string {
+  const top = [...comps].sort((a, b) => a.avgPlace - b.avgPlace).slice(0, MAX_COMPS);
+  const key = `${lang}:${top.map((c) => `${c.id}@${c.avgPlace}`).join('|')}:aug${augmentStats?.length ?? 0}`;
+  if (cache && cache.key === key && Date.now() - cache.at < CACHE_TTL_MS) return cache.text;
+
+  const champions = [...playableChampions]
+    .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name))
+    .map((c) => {
+      const traits = (lang === 'en' ? c.traitsEn ?? c.traits : c.traits).join('/');
+      const p = pathFor('unit', c.apiName, 'champions');
+      return `${lang === 'en' ? c.nameEn || c.name : c.name} (${c.cost}g, ${traits})${p ? ` ${p}` : ''}`;
+    });
+
+  const items = tftData.items
+    .filter((i) => i.category === 'craftable' && i.composition.length === 2)
+    .map((i) => {
+      const p = pathFor('item', i.apiName, 'items');
+      const recipe = i.composition.map((x) => itemName(x, lang)).join(' + ');
+      return `${lang === 'en' ? i.nameEn || i.name : i.name} = ${recipe}${p ? ` ${p}` : ''}`;
+    });
+
+  const traits = tftData.traits.map((t) => {
+    const p = pathFor('trait', t.apiName, 'traits');
+    return `${lang === 'en' ? t.nameEn || t.name : t.name}${p ? ` ${p}` : ''}`;
+  });
+
+  const pages = ASSISTANT_PAGE_DIRECTORY.map((p) => `- ${p.path} — ${p[lang]}`);
+  const setName = lang === 'en' ? tftData.setNameEn || tftData.setName : tftData.setName;
+  const patch = lang === 'en' ? tftData.patchLabelEn || tftData.patchLabel : tftData.patchLabel;
+
+  const text = [
+    `SET: ${setName} · ${patch}`,
+    '',
+    `META COMPS (best avg placement first, from site match data):`,
+    ...(top.length ? top.map((c) => compLine(c, lang)) : ['- (no comp data loaded right now)']),
+    '',
+    'TOP PRISMATIC AUGMENTS (Lõi Kim Cương, live, best avg placement first):',
+    ...augmentLines(augmentStats, lang),
+    '',
+    'SITE PAGES:',
+    ...pages,
+    '',
+    `CHAMPIONS (name (cost, traits) path): ${champions.join('; ')}`,
+    '',
+    `CRAFTABLE ITEMS (name = recipe path): ${items.join('; ')}`,
+    '',
+    `TRAITS: ${traits.join('; ')}`,
+  ].join('\n');
+
+  cache = { key, at: Date.now(), text };
+  return text;
+}
+
+// ---------------------------------------------------------------------------
+// Offline fallback: keyword match when no AI key is configured or the model fails.
+// ---------------------------------------------------------------------------
+
+interface FallbackHit {
+  label: string;
+  path: string;
+  hint: string;
+}
+
+/** Finds entities named in the question (diacritics-insensitive) and returns link suggestions. */
+export function findEntitiesInText(question: string, comps: MetaComp[], lang: Lang): FallbackHit[] {
+  const q = ` ${slugify(question).replace(/-/g, ' ')} `;
+  const has = (name: string | undefined) => {
+    if (!name) return false;
+    const n = slugify(name).replace(/-/g, ' ');
+    return n.length >= 3 && q.includes(` ${n} `);
+  };
+  const hits: FallbackHit[] = [];
+
+  for (const c of playableChampions) {
+    if (!has(c.name) && !has(c.nameEn)) continue;
+    const p = pathFor('unit', c.apiName, 'champions');
+    if (!p) continue;
+    const inComps = comps.filter((m) => m.units.some((u) => u.champId === c.apiName)).slice(0, 2);
+    hits.push({
+      label: lang === 'en' ? c.nameEn || c.name : c.name,
+      path: p,
+      hint:
+        lang === 'en'
+          ? `${c.cost}-cost${inComps.length ? `, appears in ${inComps.map((m) => m.nameEn || m.name).join(', ')}` : ''}`
+          : `tướng ${c.cost} vàng${inComps.length ? `, có trong ${inComps.map((m) => m.name).join(', ')}` : ''}`,
+    });
+  }
+  for (const i of tftData.items) {
+    if (i.category !== 'craftable' || (!has(i.name) && !has(i.nameEn))) continue;
+    const p = pathFor('item', i.apiName, 'items');
+    if (!p) continue;
+    hits.push({
+      label: lang === 'en' ? i.nameEn || i.name : i.name,
+      path: p,
+      hint: i.composition.map((x) => itemName(x, lang)).join(' + '),
+    });
+  }
+  for (const t of tftData.traits) {
+    if (!has(t.name) && !has(t.nameEn)) continue;
+    const p = pathFor('trait', t.apiName, 'traits');
+    if (p) hits.push({ label: lang === 'en' ? t.nameEn || t.name : t.name, path: p, hint: lang === 'en' ? 'trait' : 'tộc hệ' });
+  }
+  return hits.slice(0, 5);
+}
+
+/** Markdown reply built without the model — still useful: top comps + matched entity links. */
+export function buildFallbackReply(question: string, comps: MetaComp[], lang: Lang): string {
+  const hits = findEntitiesInText(question, comps, lang);
+  const top = [...comps].sort((a, b) => a.avgPlace - b.avgPlace).slice(0, 3);
+  const lines: string[] = [];
+  if (lang === 'en') {
+    lines.push("The AI can't answer right now. Here's what the site has:");
+  } else {
+    lines.push('AI chưa trả lời được lúc này. Đây là những gì có sẵn trên site:');
+  }
+  for (const h of hits) lines.push(`- [${h.label}](${h.path}) — ${h.hint}`);
+  if (top.length) {
+    lines.push('', lang === 'en' ? '**Best average placement right now:**' : '**Đội hình có hạng trung bình tốt nhất:**');
+    for (const c of top) {
+      lines.push(`- [${lang === 'en' ? c.nameEn || c.name : c.name}](/comps/${c.id}) — ${lang === 'en' ? 'avg' : 'TB'} ${c.avgPlace.toFixed(2)}`);
+    }
+  }
+  lines.push(
+    '',
+    lang === 'en'
+      ? 'More in [Database](/database) and [Stats](/stats).'
+      : 'Xem thêm ở [Dữ liệu mùa](/database) và [Thống kê](/stats).'
+  );
+  return lines.join('\n');
+}

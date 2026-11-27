@@ -1,0 +1,309 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Blitz-style charcoal surface hierarchy (L0 -> L4) */
+    --bg-chrome: #0B0C10;     /* L0 top brand bar */
+    --bg-canvas: #111318;     /* L1 page canvas */
+    --bg-drawer: #14161C;     /* inset wells / expanded drawer body */
+    --bg-panel: #181B22;      /* L2 cards & panels */
+    --bg-elevated: #1F222B;   /* L3 nested sub-cards */
+    --bg-control: #262A34;    /* L4 active controls / open triggers */
+    --bg-popover: #16181F;    /* floating menus & tooltips */
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --border-focus: rgba(255, 255, 255, 0.55);
+    --accent-gold: #D4A853;
+    --accent-amber: #F5A623;  /* active set indicator, S-tier */
+    --accent-teal: #2DD4BF;   /* standout avg placement */
+    --accent-cyan: #38BDF8;
+  }
+
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: #E4E7EC;
+  }
+
+  button:where(.inline-flex, .h-5, .h-6, .h-7, .h-8, .h-9) {
+    white-space: nowrap;
+  }
+
+  select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
+
+  select::picker-icon,
+  select::-ms-expand {
+    display: none;
+  }
+
+  /* Numbers keep the UI font; tabular figures align columns without a code-style monospace */
+  .font-mono-num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.hex-clip {
+  clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+}
+
+.hex-badge-clip {
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+}
+
+/* Ledger hairline utilities */
+.ledger-panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.ledger-control {
+  background-color: var(--bg-canvas);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+}
+
+/* Subtle tactical hex-grid backdrop layer (wrapped in @layer components & preserves sticky/fixed positioning) */
+@layer components {
+  .tactical-hex-backdrop {
+    isolation: isolate;
+  }
+
+  .tactical-hex-backdrop:not(.sticky):not(.fixed) {
+    position: relative;
+  }
+
+  .tactical-hex-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url('/textures/hex-tactical-grid.png');
+    background-repeat: repeat;
+    background-position: center top;
+    background-size: 512px auto;
+    opacity: 0.045;
+    pointer-events: none;
+  }
+
+  /* Page headings: same family as UI, sentence case. */
+  .font-tft-display {
+    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
+
+  /* Logo wordmark only. */
+  .font-brand-wordmark {
+    font-family: 'Oswald', 'Be Vietnam Pro', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-weight: 700;
+  }
+
+  .btn-riot-indigo {
+    background-color: #5956FF;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 0 1px rgba(89, 86, 255, 0.35);
+    transition: background-color 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  }
+
+  .btn-riot-indigo:hover {
+    background-color: #6966FF;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 12px rgba(89, 86, 255, 0.42), 0 0 0 1px rgba(105, 102, 255, 0.48);
+  }
+
+  .pill-riot-sunset {
+    background: linear-gradient(132.87deg, #FF6433 0%, #FE9D3A 96.39%);
+    color: #111111;
+  }
+
+  .pill-tft-gold {
+    background: linear-gradient(180deg, rgba(48, 33, 9, 0.95) 0%, rgba(28, 19, 5, 0.95) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.48);
+    color: #FDE047;
+  }
+}
+
+/* Thin overlay-style scrollbars: transparent track, soft rounded thumb.
+   In the base layer so utilities (no-scrollbar, scroll-row) can turn bars off. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.24);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* Horizontal scrollers (nav row, segmented controls) scroll by touch or trackpad without a visible bar */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Brand mark "breathing" for loading states (BrandMark variant="loading") */
+@keyframes brand-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 0.95; transform: scale(1); }
+}
+
+/* Loading hints appear only after 300ms, so fast loads never flash (skill loading.md) */
+@keyframes appear-after-delay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@utility appear-delayed {
+  opacity: 0;
+  animation: appear-after-delay 160ms ease-out 300ms forwards;
+}
+
+/* Skeleton block (primitives/loading-states.tsx): a light overlay, never darker than the card it sits
+   on, with a faint band of light sweeping across. All blocks share one viewport-fixed gradient
+   (background-attachment: fixed), so the sweep crosses every block of a skeleton in a single line. */
+.skeleton-block {
+  background-color: rgb(255 255 255 / 0.05);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.07) 50%,
+    transparent 70%
+  );
+  background-size: 200vw 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: skeleton-sweep 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes skeleton-sweep {
+  from { background-position: 100vw 0; }
+  to { background-position: -200vw 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block { animation: none; background-image: none; }
+}
+
+/* Thin reload bar on a frame's top edge (FrameProgressBar) */
+@keyframes frame-progress-slide {
+  from { translate: -100% 0; }
+  to { translate: 300% 0; }
+}
+.frame-progress-slide {
+  animation: frame-progress-slide 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame-progress-slide { animation: brand-breathe 1.6s ease-in-out infinite; width: 100%; }
+}
+
+/* ── In-place set switch (switchActiveSet in data/set-registry.ts) ─────────────────────
+   The page is re-rendered under the new set inside a View Transition. Nav and chrome cross-fade,
+   the season art dissolves slowly, the content column fades out fast and rises in.
+   Browsers without View Transitions (or with reduced motion) swap instantly. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(set-backdrop),
+::view-transition-new(set-backdrop) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Content height differs per set: jump the box to its new size, animate only the pixels */
+::view-transition-group(set-content) {
+  animation-duration: 0s;
+}
+::view-transition-old(set-content) {
+  animation: vt-content-out 140ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(set-content) {
+  animation: vt-content-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+@keyframes vt-content-out {
+  to { opacity: 0; }
+}
+@keyframes vt-content-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+/* Only during a switch: a permanent name would pull <main> out of every other transition */
+:root[data-set-switch] main {
+  view-transition-name: set-content;
+}
+
+/* Assistant chat: caret at the end of a reply that is still streaming (components/chat.md).
+   Sits after the last text block, or after the last item when the reply ends in a list.
+   No blink — the arriving text is already the motion. */
+.assistant-streaming > p:last-child::after,
+.assistant-streaming > :is(ul, ol):last-child > li:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 1.05em;
+  margin-left: 2px;
+  border-radius: 2px;
+  background: rgb(243 244 246 / 0.3);
+  vertical-align: text-bottom;
+}
+
+
+/*
+ * Press feedback for every button in the app: a slight sink on press so clicks feel physical.
+ * Lives in the base layer so a component's own Tailwind transition/transform utilities still win.
+ * Large clickable rows use role="button" on a div and are left alone on purpose.
+ */
+@layer base {
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):active {
+      transform: translateY(0.5px) scale(0.97);
+    }
+  }
+  button:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 2px;
+  }
+}
+
+/* Horizontal chip/tab rows: scroll by trackpad/touch without a visible bar; the right edge fades so
+   people can tell more items sit past it. */
+@utility scroll-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}

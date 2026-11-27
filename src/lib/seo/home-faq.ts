@@ -1,0 +1,240 @@
+/**
+ * Data-driven FAQ for the tier-list home page. One source for both the server-rendered HTML /
+ * FAQPage JSON-LD (page-seo.ts) and the visible FAQ section in the app (HomeFaq.tsx), so the
+ * structured data always matches what users see. VI/EN only.
+ */
+import { augmentById, champById, itemById } from '../../data/gameData';
+import type { EntityStatRow, MetaComp } from '../../types/tft';
+import type { SiteLang } from './site-config';
+
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+export interface HomeFaqContext {
+  lang: SiteLang;
+  comps: MetaComp[];
+  patch: string;
+  /** Ranked matches behind the stats (the analysed window), when known */
+  matchesSampled?: number;
+  /** Days the analysed window covers; null/undefined = whole set */
+  windowDays?: number | null;
+  /** Ladder players the crawler follows */
+  ladderPlayers?: number;
+  /** ISO time of the latest sync, when known */
+  lastSyncAt?: string | null;
+  /** Next set shown on /pbe, when one exists */
+  pbeSet?: number | null;
+  /** Precomputed entity stats (same window as the comps) for the champion / item / augment answers */
+  units?: EntityStatRow[];
+  items?: EntityStatRow[];
+  augments?: EntityStatRow[];
+}
+
+/** An entity needs this many boards before it can be named "best" */
+const MIN_ENTITY_GAMES = 40;
+const MIN_COMP_GAMES = 20;
+
+const TIER_ORDER: Record<string, number> = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+
+/** Tier list order: trusted comps first, then tier, then average placement. */
+export function rankComps(comps: MetaComp[]): MetaComp[] {
+  return [...comps].sort(
+    (a, b) =>
+      (a.lowSample ? 1 : 0) - (b.lowSample ? 1 : 0) ||
+      (TIER_ORDER[a.tier] ?? 9) - (TIER_ORDER[b.tier] ?? 9) ||
+      a.avgPlace - b.avgPlace
+  );
+}
+
+function formatSyncTime(iso: string | null | undefined, lang: SiteLang): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+  }).format(d);
+}
+
+/** Best-placing entities with a real sample, best first */
+function bestEntities(
+  rows: EntityStatRow[] | undefined,
+  count: number,
+  keep: (r: EntityStatRow) => boolean = () => true
+): EntityStatRow[] {
+  return (rows ?? [])
+    .filter((r) => r.games >= MIN_ENTITY_GAMES && keep(r))
+    .sort((a, b) => a.avgPlace - b.avgPlace)
+    .slice(0, count);
+}
+
+export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
+  if (ctx.lang !== 'vi' && ctx.lang !== 'en') return null;
+  const en = ctx.lang === 'en';
+  const name = (c: MetaComp) => (en ? c.nameEn || c.name : c.name);
+  const champName = (id: string) => {
+    const c = champById.get(id);
+    return (en ? c?.nameEn || c?.name : c?.name) || id;
+  };
+  const itemName = (id: string) => {
+    const it = itemById.get(id);
+    return (en ? it?.nameEn || it?.name : it?.name) || id;
+  };
+  const augName = (id: string) => {
+    const a = augmentById.get(id);
+    return (en ? a?.nameEn || a?.name : a?.name) || id;
+  };
+  const avg = (n: number) => `#${n.toFixed(2)}`;
+  const pct = (n: number) => `${n.toFixed(1)}%`;
+
+  const time = formatSyncTime(ctx.lastSyncAt, ctx.lang);
+  const trusted = rankComps(ctx.comps).filter(
+    (c) => !c.lowSample && (c.gamesSampled == null || c.gamesSampled >= MIN_COMP_GAMES)
+  );
+  const [c1, c2, c3] = trusted;
+
+  // Sample size (match / player counts, thresholds) is never shown publicly — only where the data comes from
+  const sourceEn = 'In recent ranked games';
+  const sourceVi = 'Theo các trận xếp hạng gần đây';
+
+  const faq: FaqEntry[] = [];
+
+  if (c1) {
+    const compLine = (c: MetaComp) =>
+      en
+        ? `${name(c)} (avg ${avg(c.avgPlace)}, top 4 ${pct(c.top4Rate)})`
+        : `${name(c)} (hạng TB ${avg(c.avgPlace)}, Top 4 ${pct(c.top4Rate)})`;
+    const others = [c2, c3].filter((c): c is MetaComp => Boolean(c));
+    faq.push(
+      en
+        ? {
+            question: `What is the strongest TFT comp on MetaTFT.cc for patch ${ctx.patch} today?`,
+            answer: `${sourceEn}, ${compLine(c1)} leads at tier ${c1.tier}, winning ${pct(c1.winRate)} of its games${others.length ? `. Next are ${others.map(compLine).join(' and ')}` : ''}.`,
+          }
+        : {
+            question: `Đội hình nào mạnh nhất ĐTCL bản ${ctx.patch} hôm nay trên MetaTFT.cc?`,
+            answer: `${sourceVi}, ${compLine(c1)} đang dẫn đầu với hạng ${c1.tier}, tỉ lệ về nhất ${pct(c1.winRate)}${others.length ? `. Tiếp theo là ${others.map(compLine).join(' và ')}` : ''}.`,
+          }
+    );
+  }
+
+  // Most played comp — what you will run into most in a VN lobby
+  const popular = [...trusted].sort((a, b) => b.pickRate - a.pickRate)[0];
+  if (popular && popular.pickRate > 0) {
+    faq.push(
+      en
+        ? {
+            question: `Which comp is played the most in ranked right now?`,
+            answer: `${name(popular)} shows up on ${pct(popular.pickRate)} of ranked boards (average placement ${avg(popular.avgPlace)}, tier ${popular.tier}). Expect it to be contested; if two players in your lobby already go for it, pivot to another top comp.`,
+          }
+        : {
+            question: 'Đội hình nào đang được chơi nhiều nhất hiện nay?',
+            answer: `${name(popular)} xuất hiện ở ${pct(popular.pickRate)} số bàn cờ xếp hạng (hạng TB ${avg(popular.avgPlace)}, hạng ${popular.tier}). Đội hình này dễ bị tranh tướng; nếu sảnh đã có 2 người theo thì nên chuyển sang đội hình mạnh khác.`,
+          }
+    );
+  }
+
+  const topUnits = bestEntities(ctx.units, 3, (r) => !champById.get(r.id)?.isSummon);
+  if (topUnits.length) {
+    const list = topUnits
+      .map((r) =>
+        en
+          ? `${champName(r.id)} (${avg(r.avgPlace)}, top 4 ${pct(r.top4Rate)})`
+          : `${champName(r.id)} (${avg(r.avgPlace)}, Top 4 ${pct(r.top4Rate)})`
+      )
+      .join(', ');
+    faq.push(
+      en
+        ? {
+            question: `Which TFT champions perform best in patch ${ctx.patch}?`,
+            answer: `By average placement of the boards fielding them: ${list}. Open the Champions tab for items, star levels and best pairings per champion.`,
+          }
+        : {
+            question: `Tướng nào mạnh nhất ĐTCL bản ${ctx.patch}?`,
+            answer: `Xếp theo hạng trung bình của các bàn cờ có tướng đó: ${list}. Xem tab Tướng để biết trang bị, cấp sao và tướng đi kèm tốt nhất.`,
+          }
+    );
+  }
+
+  const topItems = bestEntities(ctx.items, 3, (r) => {
+    const it = itemById.get(r.id);
+    return Boolean(it && it.category !== 'component');
+  });
+  if (topItems.length) {
+    const list = topItems
+      .map((r) => `${itemName(r.id)} (${avg(r.avgPlace)})`)
+      .join(', ');
+    faq.push(
+      en
+        ? {
+            question: `What are the best items in TFT patch ${ctx.patch}?`,
+            answer: `Completed items with the best average placement in ranked games: ${list}. The best item always depends on the carry, so check each comp's item table for its BiS combos.`,
+          }
+        : {
+            question: `Trang bị nào mạnh nhất ĐTCL bản ${ctx.patch}?`,
+            answer: `Các trang bị hoàn chỉnh có hạng trung bình tốt nhất ở các trận xếp hạng: ${list}. Trang bị tốt nhất còn tùy tướng chủ lực, nên xem bảng trang bị của từng đội hình để biết combo BiS.`,
+          }
+    );
+  }
+
+  const topAugs = bestEntities(ctx.augments, 3);
+  if (topAugs.length) {
+    const list = topAugs.map((r) => `${augName(r.id)} (${avg(r.avgPlace)})`).join(', ');
+    faq.push(
+      en
+        ? {
+            question: `Which augments are strongest in TFT patch ${ctx.patch}?`,
+            answer: `Highest-placing augments right now: ${list}. Augment strength swings with the comp you are playing, so compare them inside the Augments tab.`,
+          }
+        : {
+            question: `Lõi nâng cấp nào mạnh nhất ĐTCL bản ${ctx.patch}?`,
+            answer: `Các lõi có hạng trung bình tốt nhất hiện tại: ${list}. Sức mạnh của lõi phụ thuộc đội hình bạn chơi, hãy so sánh trong tab Lõi nâng cấp.`,
+          }
+    );
+  }
+
+  faq.push(
+    en
+      ? {
+          question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
+          answer: `Every 15 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}. Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
+        }
+      : {
+          question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
+          answer: `Cứ 15 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}. Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
+        }
+  );
+
+  if (ctx.pbeSet) {
+    faq.push(
+      en
+        ? {
+            question: `Where can I see TFT Set ${ctx.pbeSet} PBE comps?`,
+            answer: `Open metatft.cc/pbe for Set ${ctx.pbeSet} PBE comps, champions and traits. PBE data is provisional and may change before the set goes live.`,
+          }
+        : {
+            question: `Cách xem đội hình PBE Mùa ${ctx.pbeSet}?`,
+            answer: `Mở trang metatft.cc/pbe để xem đội hình, tướng và tộc hệ Mùa ${ctx.pbeSet} trên PBE. Dữ liệu PBE là tạm thời và có thể thay đổi trước khi mùa mới ra mắt.`,
+          }
+    );
+  }
+
+  faq.push(
+    en
+      ? {
+          question: 'Is MetaTFT.cc an official Riot Games site?',
+          answer: 'No. MetaTFT.cc is an independent TFT stats site built on public Riot Games API data. It is not endorsed by Riot Games.',
+        }
+      : {
+          question: 'MetaTFT.cc có phải trang chính thức của Riot Games không?',
+          answer: 'Không. MetaTFT.cc là trang thống kê ĐTCL độc lập, dùng dữ liệu công khai từ Riot Games API. MetaTFT.cc không được Riot Games bảo trợ.',
+        }
+  );
+
+  return faq;
+}

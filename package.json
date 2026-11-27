@@ -1,0 +1,37 @@
+{
+  "name": "metatft-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "sync-data": "node scripts/extract-cdragon.mjs",
+    "build-set19": "node scripts/build-set19-provisional.mjs",
+    "validate-set19": "node scripts/validate-set19-against-wiki.mjs",
+    "i18n:phrases": "node scripts/extract-tx-phrases.mjs",
+    "i18n:entities": "node scripts/build-entity-locales.mjs",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "deploy": "bash scripts/deploy.sh"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.0",
+    "@google/genai": "^3.6.1",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "framer-motion": "^14.14.0",
+    "hono": "^4.13.23",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261127.1",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "wrangler": "^4.168.0"
+  }
+}

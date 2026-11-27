@@ -1,0 +1,1483 @@
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
+import {
+  augmentById,
+  champById,
+  getPlaceTextColor,
+  itemById,
+  tftData,
+  traitById,
+  traitByName,
+} from '../../data/gameData';
+import { onActiveSetChange } from '../../data/set-registry';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import type { Champion, TftItem } from '../../types/tft';
+import { getUnitGoldValue } from '../../utils/tftGold';
+import type { DetailEntityKind } from '../details/detailTypes';
+import { EntityLink } from './EntityLink';
+import { HexCrestLogo, TftGoldStackIcon } from './TftIcons';
+import { PlaceDelta } from '../primitives/PlaceDelta';
+import { traitTierFill } from '../primitives/TraitTierChip';
+import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
+
+/* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
+
+interface TooltipDepthContextValue {
+  depth: number;
+  onChildPopoverHover?: (childId: symbol, hovering: boolean) => void;
+}
+
+export const TooltipDepthContext = createContext<TooltipDepthContextValue>({
+  depth: 0,
+});
+
+const activeTooltipByDepth = new Map<number, () => void>();
+
+function registerActiveTooltipAtDepth(depth: number, closeFn: () => void) {
+  const prev = activeTooltipByDepth.get(depth);
+  if (prev && prev !== closeFn) {
+    prev();
+  }
+  activeTooltipByDepth.set(depth, closeFn);
+}
+
+function clearActiveTooltipAtDepth(depth: number, closeFn: () => void) {
+  if (activeTooltipByDepth.get(depth) === closeFn) {
+    activeTooltipByDepth.delete(depth);
+  }
+}
+
+/* ==================== PRECOMPUTED TRAIT & COST INDEXES ==================== */
+
+const TOOLTIP_COST_PALETTE: Record<number, { border: string; text: string }> = {
+  1: { border: '#64748B', text: '#CBD5E1' },
+  2: { border: '#10B981', text: '#6EE7B7' },
+  3: { border: '#3B82F6', text: '#93C5FD' },
+  4: { border: '#A855F7', text: '#E9D5FF' },
+  5: { border: '#F59E0B', text: '#FDE68A' },
+};
+
+function getTooltipCostColors(cost: number): { border: string; text: string } {
+  return TOOLTIP_COST_PALETTE[cost] ?? TOOLTIP_COST_PALETTE[5];
+}
+
+function formatPlaceDeltaBadge(avgPlace: number): {
+  label: string;
+  delta: number;
+  cls: string;
+} {
+  const delta = avgPlace - 4.5;
+  const sign = delta > 0 ? '+' : '';
+  const label = `${sign}${delta.toFixed(2)}`;
+  if (delta <= -0.05) {
+    return {
+      label,
+      delta,
+      cls: 'text-[#10B981]',
+    };
+  }
+  if (delta >= 0.05) {
+    return {
+      label,
+      delta,
+      cls: 'text-[#F43F5E]',
+    };
+  }
+  return {
+    label,
+    delta,
+    cls: 'text-[#9CA3AF]',
+  };
+}
+
+// Per-set indexes, rebuilt when the active set switches in place
+const champsByTraitName = new Map<string, Champion[]>();
+const emblemByTraitName = new Map<string, TftItem>();
+function buildTraitIndexes(): void {
+  champsByTraitName.clear();
+  emblemByTraitName.clear();
+  for (const c of tftData.champions) {
+    if (c.isSummon) continue;
+    for (const tName of c.traits) {
+      const list = champsByTraitName.get(tName);
+      if (list) {
+        list.push(c);
+      } else {
+        champsByTraitName.set(tName, [c]);
+      }
+    }
+  }
+  for (const list of champsByTraitName.values()) {
+    list.sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, 'vi'));
+  }
+
+  for (const it of tftData.items) {
+    if (it.emblemTraitName) {
+      const existing = emblemByTraitName.get(it.emblemTraitName);
+      if (!existing || (existing.composition.length !== 2 && it.composition.length === 2)) {
+        emblemByTraitName.set(it.emblemTraitName, it);
+      }
+    }
+  }
+}
+buildTraitIndexes();
+onActiveSetChange(buildTraitIndexes);
+
+/** Augment rarity as text color only (silver / gold / prismatic); no tinted box. */
+const AUGMENT_LEVEL_CLS: Record<1 | 2 | 3, string> = {
+  1: 'text-[#CBD5E1]',
+  2: 'text-[#F5D388]',
+  3: 'text-[#D7B8F5]',
+};
+
+/* ==================== PORTAL POPOVER SHELL ==================== */
+
+interface TooltipShellProps {
+  disabled?: boolean;
+  className?: string;
+  widthClass?: string;
+  renderContent: (closeTooltip: () => void) => React.ReactNode;
+  children: React.ReactNode;
+}
+
+interface NativeClaimedEvent extends MouseEvent {
+  __tftTooltipClaimedDepth?: number;
+}
+
+function computeUnionRect(root: HTMLElement): DOMRect | null {
+  let top = Infinity;
+  let left = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+
+  const includeRect = (r: DOMRect): boolean => {
+    if (r.width === 0 && r.height === 0) return false;
+    if (r.top < top) top = r.top;
+    if (r.left < left) left = r.left;
+    if (r.right > right) right = r.right;
+    if (r.bottom > bottom) bottom = r.bottom;
+    return true;
+  };
+
+  includeRect(root.getBoundingClientRect());
+
+  for (let i = 0; i < root.children.length; i += 1) {
+    const child = root.children[i];
+    if (!includeRect(child.getBoundingClientRect())) {
+      for (let j = 0; j < child.children.length; j += 1) {
+        includeRect(child.children[j].getBoundingClientRect());
+      }
+    }
+  }
+
+  if (top === Infinity) return null;
+  return new DOMRect(left, top, right - left, bottom - top);
+}
+
+function resolveAnchorRect(
+  el: HTMLElement | null,
+  fallbackPt?: { x: number; y: number } | null,
+  depth = 0
+): DOMRect | null {
+  if (!el) return null;
+  if (depth === 0) {
+    const unitAnchor = el.closest('[data-tft-unit-anchor="true"]') as HTMLElement | null;
+    if (unitAnchor && !unitAnchor.closest('[data-tft-tooltip-popover="true"]')) {
+      const unitRect = computeUnionRect(unitAnchor);
+      if (unitRect) {
+        return unitRect;
+      }
+    }
+  }
+  const direct = el.getBoundingClientRect();
+  if (direct.width > 0 || direct.height > 0) {
+    return direct;
+  }
+  const union = computeUnionRect(el);
+  if (union) {
+    return union;
+  }
+  if (fallbackPt) {
+    return new DOMRect(fallbackPt.x, fallbackPt.y, 1, 1);
+  }
+  return null;
+}
+
+const MAX_TOOLTIP_DEPTH = 1;
+
+type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
+
+interface TooltipCoords {
+  top: number;
+  left: number;
+  maxHeight?: number;
+  placement: TooltipPlacement;
+  ready: boolean;
+}
+
+// Grow the entrance animation from the edge that faces the anchor.
+const TOOLTIP_ORIGIN: Record<TooltipPlacement, string> = {
+  top: 'center bottom',
+  bottom: 'center top',
+  left: 'right center',
+  right: 'left center',
+};
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.min(Math.max(val, min), Math.max(min, max));
+}
+
+const PortalTooltipShell: React.FC<TooltipShellProps> = ({
+  disabled = false,
+  className = '',
+  widthClass = 'w-[310px]',
+  renderContent,
+  children,
+}) => {
+  const { depth, onChildPopoverHover } = useContext(TooltipDepthContext);
+  const instanceIdRef = useRef<symbol>(Symbol('tft-tooltip'));
+
+  const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const popRef = useRef<HTMLDivElement | null>(null);
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+
+  const inTriggerRef = useRef(false);
+  const focusedRef = useRef(false);
+  const inPopoverRef = useRef(false);
+  const hoveredChildrenRef = useRef<Set<symbol>>(new Set());
+
+  const [open, setOpen] = useState(false);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const [coords, setCoords] = useState<TooltipCoords>({
+    top: -9999,
+    left: -9999,
+    maxHeight: undefined,
+    placement: 'bottom',
+    ready: false,
+  });
+
+  const cancelTimers = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const cancelCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const closeImmediate = useCallback(() => {
+    cancelTimers();
+    inTriggerRef.current = false;
+    focusedRef.current = false;
+    if (inPopoverRef.current) {
+      inPopoverRef.current = false;
+      onChildPopoverHover?.(instanceIdRef.current, false);
+    }
+    hoveredChildrenRef.current.clear();
+    setOpen(false);
+    setCoords((prev) =>
+      prev.ready
+        ? { top: -9999, left: -9999, maxHeight: undefined, placement: 'bottom', ready: false }
+        : prev
+    );
+    clearActiveTooltipAtDepth(depth, closeImmediate);
+  }, [cancelTimers, depth, onChildPopoverHover]);
+
+  const scheduleClose = useCallback(
+    (delayMs: number) => {
+      cancelCloseTimer();
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        if (
+          inTriggerRef.current ||
+          focusedRef.current ||
+          inPopoverRef.current ||
+          hoveredChildrenRef.current.size > 0
+        ) {
+          return;
+        }
+        closeImmediate();
+      }, delayMs);
+    },
+    [cancelCloseTimer, closeImmediate]
+  );
+
+  const handleChildPopoverHover = useCallback(
+    (childId: symbol, hovering: boolean) => {
+      if (hovering) {
+        hoveredChildrenRef.current.add(childId);
+        cancelCloseTimer();
+      } else {
+        hoveredChildrenRef.current.delete(childId);
+        if (
+          !inTriggerRef.current &&
+          !focusedRef.current &&
+          !inPopoverRef.current &&
+          hoveredChildrenRef.current.size === 0
+        ) {
+          scheduleClose(120);
+        }
+      }
+    },
+    [cancelCloseTimer, scheduleClose]
+  );
+
+  useEffect(() => {
+    const id = instanceIdRef.current;
+    return () => {
+      cancelTimers();
+      onChildPopoverHover?.(id, false);
+      clearActiveTooltipAtDepth(depth, closeImmediate);
+    };
+  }, [cancelTimers, closeImmediate, depth, onChildPopoverHover]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleScroll = (e: Event) => {
+      const target = e.target;
+      if (
+        target instanceof Element &&
+        target.closest('[data-tft-tooltip-popover="true"]')
+      ) {
+        return;
+      }
+      closeImmediate();
+    };
+
+    const handleResize = () => closeImmediate();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeImmediate();
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, true);
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, closeImmediate]);
+
+  useLayoutEffect(() => {
+    if (!open || !anchorRect || !popRef.current) return;
+
+    // Measure the un-scaled natural box (entrance animation uses scale 0.97 -> 1).
+    const popEl = popRef.current;
+    const prevMaxHeight = popEl.style.maxHeight;
+    const prevTransform = popEl.style.transform;
+    popEl.style.maxHeight = '';
+    popEl.style.transform = 'none';
+    const naturalRect = popEl.getBoundingClientRect();
+    popEl.style.maxHeight = prevMaxHeight;
+    popEl.style.transform = prevTransform;
+
+    const popW = naturalRect.width;
+    const popH = naturalRect.height;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const MARGIN = 8;
+    const GAP = 8;
+
+    const roomAbove = anchorRect.top - GAP - MARGIN;
+    const roomBelow = vh - anchorRect.bottom - GAP - MARGIN;
+    const roomRight = vw - anchorRect.right - GAP - MARGIN;
+    const roomLeft = anchorRect.left - GAP - MARGIN;
+
+    const centerClampedLeft = Math.round(
+      clamp(
+        anchorRect.left + anchorRect.width / 2 - popW / 2,
+        MARGIN,
+        Math.max(MARGIN, vw - popW - MARGIN)
+      )
+    );
+
+    // Nested Depth-1 Placement: side-by-side beside parent popover when horizontal room permits
+    if (depth >= 1) {
+      const parentPopEl = wrapRef.current?.closest(
+        '[data-tft-tooltip-popover="true"]'
+      ) as HTMLElement | null;
+      if (parentPopEl && parentPopEl !== popEl) {
+        const pRect = parentPopEl.getBoundingClientRect();
+        const boundRight = Math.max(pRect.right, anchorRect.right);
+        const boundLeft = Math.min(pRect.left, anchorRect.left);
+        const pRight = vw - boundRight - GAP - MARGIN;
+        const pLeft = boundLeft - GAP - MARGIN;
+
+        if (pRight >= popW || pLeft >= popW) {
+          const useRight = pRight >= popW;
+          const placement: TooltipPlacement = useRight ? 'right' : 'left';
+          const left = useRight
+            ? Math.ceil(boundRight + GAP)
+            : Math.floor(boundLeft - popW - GAP);
+          const maxH = Math.max(140, Math.floor(vh - MARGIN * 2));
+          const maxHeight = popH > maxH ? maxH : undefined;
+          const effH = Math.min(popH, maxH);
+          const top = Math.round(
+            clamp(anchorRect.top - 8, MARGIN, Math.max(MARGIN, vh - effH - MARGIN))
+          );
+
+          setCoords({ top, left, maxHeight, placement, ready: true });
+          return;
+        }
+      }
+    }
+
+    // Root Placement (depth === 0 or narrow nested fallback) — Guaranteed 0px overlap with anchorRect
+    let top: number;
+    let left: number;
+    let maxHeight: number | undefined;
+    let placement: TooltipPlacement;
+
+    if (roomBelow >= popH && (roomBelow >= roomAbove || roomAbove < popH)) {
+      placement = 'bottom';
+      top = Math.ceil(anchorRect.bottom + GAP);
+      left = centerClampedLeft;
+      maxHeight = undefined;
+    } else if (roomAbove >= popH) {
+      placement = 'top';
+      top = Math.floor(anchorRect.top - popH - GAP);
+      left = centerClampedLeft;
+      maxHeight = undefined;
+    } else if (Math.max(roomBelow, roomAbove) >= 300) {
+      if (roomBelow >= roomAbove) {
+        placement = 'bottom';
+        maxHeight = Math.floor(roomBelow);
+        top = Math.ceil(anchorRect.bottom + GAP);
+        left = centerClampedLeft;
+      } else {
+        placement = 'top';
+        maxHeight = Math.floor(roomAbove);
+        const effH = Math.min(popH, maxHeight);
+        top = Math.floor(anchorRect.top - effH - GAP);
+        left = centerClampedLeft;
+      }
+    } else if (roomRight >= popW || roomLeft >= popW) {
+      const useRight = roomRight >= popW && (roomRight >= roomLeft || roomLeft < popW);
+      placement = useRight ? 'right' : 'left';
+      left = useRight
+        ? Math.ceil(anchorRect.right + GAP)
+        : Math.floor(anchorRect.left - popW - GAP);
+      const maxH = Math.max(140, Math.floor(vh - MARGIN * 2));
+      maxHeight = popH > maxH ? maxH : undefined;
+      const effH = Math.min(popH, maxH);
+      top = Math.round(
+        clamp(anchorRect.top - 12, MARGIN, Math.max(MARGIN, vh - effH - MARGIN))
+      );
+    } else {
+      if (roomBelow >= roomAbove || roomAbove < 140) {
+        placement = 'bottom';
+        maxHeight = Math.max(140, Math.floor(roomBelow));
+        top = Math.ceil(anchorRect.bottom + GAP);
+        left = centerClampedLeft;
+      } else {
+        placement = 'top';
+        maxHeight = Math.max(140, Math.floor(roomAbove));
+        const effH = Math.min(popH, maxHeight);
+        top = Math.floor(anchorRect.top - effH - GAP);
+        left = centerClampedLeft;
+      }
+    }
+
+    setCoords({ top, left, maxHeight, placement, ready: true });
+  }, [open, anchorRect, depth]);
+
+  if (disabled || depth > MAX_TOOLTIP_DEPTH) {
+    return <>{children}</>;
+  }
+
+  const handleTriggerEnter = (e: React.MouseEvent<HTMLSpanElement>) => {
+    const native = e.nativeEvent as NativeClaimedEvent;
+    if (native.__tftTooltipClaimedDepth !== undefined && native.__tftTooltipClaimedDepth >= depth) {
+      inTriggerRef.current = false;
+      if (open) {
+        scheduleClose(120);
+      } else if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+        openTimerRef.current = null;
+      }
+      return;
+    }
+    native.__tftTooltipClaimedDepth = depth;
+    pointerRef.current = { x: e.clientX, y: e.clientY };
+    inTriggerRef.current = true;
+    cancelCloseTimer();
+
+    if (open) {
+      const nextRect = resolveAnchorRect(wrapRef.current, pointerRef.current, depth);
+      if (nextRect) setAnchorRect(nextRect);
+      return;
+    }
+
+    if (openTimerRef.current !== null) return;
+    openTimerRef.current = window.setTimeout(() => {
+      openTimerRef.current = null;
+      if (!inTriggerRef.current) return;
+      const rect = resolveAnchorRect(wrapRef.current, pointerRef.current, depth);
+      if (!rect) return;
+      registerActiveTooltipAtDepth(depth, closeImmediate);
+      setAnchorRect(rect);
+      setOpen(true);
+    }, 40);
+  };
+
+  const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
+    const related = e.relatedTarget as Node | null;
+    if (related && wrapRef.current && wrapRef.current.contains(related)) {
+      return;
+    }
+    inTriggerRef.current = false;
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (open) {
+      scheduleClose(220);
+    }
+  };
+
+  // Keyboard focus parity: open on :focus-visible of a focusable trigger child, close on blur.
+  const handleTriggerFocus = (e: React.FocusEvent<HTMLSpanElement>) => {
+    try {
+      if (!(e.target as HTMLElement).matches(':focus-visible')) return;
+    } catch {
+      // :focus-visible unsupported -> treat as keyboard focus
+    }
+    if (focusedRef.current) return;
+    focusedRef.current = true;
+    cancelCloseTimer();
+    if (open || openTimerRef.current !== null) return;
+    openTimerRef.current = window.setTimeout(() => {
+      openTimerRef.current = null;
+      if (!focusedRef.current) return;
+      const rect = resolveAnchorRect(wrapRef.current, null, depth);
+      if (!rect) return;
+      registerActiveTooltipAtDepth(depth, closeImmediate);
+      setAnchorRect(rect);
+      setOpen(true);
+    }, 40);
+  };
+
+  const handleTriggerBlur = (e: React.FocusEvent<HTMLSpanElement>) => {
+    const related = e.relatedTarget as Node | null;
+    if (related && wrapRef.current && wrapRef.current.contains(related)) return;
+    if (!focusedRef.current) return;
+    focusedRef.current = false;
+    if (!inTriggerRef.current) {
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+        openTimerRef.current = null;
+      }
+      if (open) scheduleClose(120);
+    }
+  };
+
+  const handlePopoverMouseEnter = () => {
+    inPopoverRef.current = true;
+    cancelCloseTimer();
+    onChildPopoverHover?.(instanceIdRef.current, true);
+  };
+
+  const handlePopoverMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    const related = e.relatedTarget as Node | null;
+    if (related && popRef.current && popRef.current.contains(related)) {
+      return;
+    }
+    inPopoverRef.current = false;
+    onChildPopoverHover?.(instanceIdRef.current, false);
+    scheduleClose(120);
+  };
+
+  const hasDisplayCls = className
+    ? /\b(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents)\b/.test(className)
+    : false;
+  const wrapperCls = className ? (hasDisplayCls ? className : `inline-flex ${className}`) : 'contents';
+  const zIndexCls = depth >= 1 ? 'z-[120]' : 'z-[100]';
+
+  return (
+    <>
+      <span
+        ref={wrapRef}
+        className={wrapperCls}
+        onMouseEnter={handleTriggerEnter}
+        onMouseOver={handleTriggerEnter}
+        onMouseLeave={handleTriggerLeave}
+        onMouseOut={handleTriggerLeave}
+        onFocus={handleTriggerFocus}
+        onBlur={handleTriggerBlur}
+        onDragStart={closeImmediate}
+      >
+        {children}
+      </span>
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <TooltipDepthContext.Provider
+            value={{
+              depth: depth + 1,
+              onChildPopoverHover: handleChildPopoverHover,
+            }}
+          >
+            <div
+              ref={popRef}
+              role="tooltip"
+              data-tft-tooltip-popover="true"
+              data-tft-tooltip-placement={coords.placement}
+              onMouseEnter={handlePopoverMouseEnter}
+              onMouseLeave={handlePopoverMouseLeave}
+              style={{
+                top: `${coords.top}px`,
+                left: `${coords.left}px`,
+                maxHeight: coords.maxHeight ? `${coords.maxHeight}px` : undefined,
+                opacity: coords.ready ? 1 : 0,
+                transform: coords.ready ? 'scale(1)' : 'scale(0.97)',
+                transformOrigin: TOOLTIP_ORIGIN[coords.placement],
+              }}
+              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] bg-[#151821] border border-[rgba(255,255,255,0.12)] rounded-[10px] shadow-[0_14px_36px_rgba(0,0,0,0.68)] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
+            >
+              {renderContent(closeImmediate)}
+            </div>
+          </TooltipDepthContext.Provider>,
+          document.body
+        )}
+    </>
+  );
+};
+
+/* ==================== RESILIENT CDRAGON IMAGE HOOK & SAFE IMAGE ==================== */
+
+export function useResilientImg(src?: string): {
+  resolvedSrc: string | undefined;
+  err: boolean;
+  retrying: boolean;
+  retryCount: number;
+  handleError: () => void;
+} {
+  const [err, setErr] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [retrying, setRetrying] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setErr(false);
+    setRetryCount(0);
+    setRetrying(false);
+  }, [src]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleError = useCallback(() => {
+    if (!src) {
+      setErr(true);
+      return;
+    }
+    if (retryCount < 2) {
+      if (timerRef.current !== null) return;
+      setRetrying(true);
+      const delayMs = Math.round(200 + Math.random() * 300);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setRetryCount((prev) => prev + 1);
+        setRetrying(false);
+      }, delayMs);
+    } else {
+      setErr(true);
+    }
+  }, [src, retryCount]);
+
+  const resolvedSrc = !src
+    ? undefined
+    : retryCount === 0 || src.startsWith('data:')
+      ? src
+      : `${src}${src.includes('?') ? '&' : '?'}r=${retryCount}`;
+
+  return { resolvedSrc, err, retrying, retryCount, handleError };
+}
+
+const SafeSquareImg: React.FC<{
+  src?: string;
+  alt: string;
+  className?: string;
+  fallback: React.ReactNode;
+}> = ({ src, alt, className = 'w-full h-full object-cover', fallback }) => {
+  const { resolvedSrc, err, retrying, retryCount, handleError } = useResilientImg(src);
+  if (!resolvedSrc || err || retrying) {
+    return <>{fallback}</>;
+  }
+  return (
+    <img
+      key={retryCount}
+      src={resolvedSrc}
+      alt={alt}
+      decoding="async"
+      onError={handleError}
+      className={className}
+    />
+  );
+};
+
+
+/* ==================== BLITZ-STYLE SHARED PRIMITIVES ==================== */
+
+const TooltipDetailActionBar: React.FC<{
+  label: string;
+  kind: DetailEntityKind;
+  id: string;
+  onBeforeNavigate: () => void;
+}> = ({ label, kind, id, onBeforeNavigate }) => (
+  <EntityLink
+    kind={kind}
+    id={id}
+    onBeforeNavigate={onBeforeNavigate}
+    className="sticky bottom-0 w-full px-3 py-1.5 bg-[#1A1D27] hover:bg-[#232734] focus-visible:bg-[#232734] border-t border-white/[0.08] focus-visible:outline-none text-[11px] font-semibold text-[#F5A623] hover:text-[#F3F4F6] flex items-center justify-between gap-2 cursor-pointer transition-colors whitespace-nowrap"
+  >
+    <span className="truncate">{label}</span>
+  </EntityLink>
+);
+
+
+/** 28px rounded item icons; each keeps its nested item tooltip. */
+
+/** Threshold badge fill by trait style (1 bronze, 3 silver, 4 unique, 5 gold, 6 prismatic). */
+function getBreakpointBadgeStyle(style: number): React.CSSProperties {
+  return { background: traitTierFill(style), color: '#15171C' };
+}
+
+/** "2", "2–3" or "6+" from a trait effect range. */
+function formatBreakpointRange(minUnits: number, maxUnits: number): string {
+  if (maxUnits >= 100) return `${minUnits}+`;
+  return minUnits === maxUnits ? `${minUnits}` : `${minUnits}–${maxUnits}`;
+}
+
+/** "(SMCK) +10% ..." style lines are plain stat lines, not passive callouts. */
+const ITEM_STAT_LINE_RE = /^\([^)]+\)\s*[+\-−]?\d/;
+
+/* ==================== 1. CHAMPION TOOLTIP TRIGGER ==================== */
+
+export interface ChampionTooltipTriggerProps {
+  champId: string;
+  stars?: 1 | 2 | 3;
+  items?: string[];
+  luxElement?: string;
+  disabled?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
+  champId,
+  stars = 1,
+  items,
+  luxElement,
+  disabled = false,
+  className,
+  children,
+}) => {
+  const { locName, locRole } = useLanguage();
+  const champ = champById.get(champId);
+  if (!champ || disabled) {
+    return <>{children}</>;
+  }
+
+  // Hover = quick look (splash, name, cost, traits, items). Stats, ability and placement live on the
+  // champion page, which a click on the unit opens.
+  const renderChampionCard = () => {
+    const costColors = getTooltipCostColors(champ.cost);
+    const champName = locName(champ);
+    const goldUnit = tx('g', 'v');
+    const goldScale = [
+      getUnitGoldValue(champ.cost, 1),
+      getUnitGoldValue(champ.cost, 2),
+      getUnitGoldValue(champ.cost, 3),
+    ];
+
+    const displayTraits =
+      luxElement && !champ.traits.includes(luxElement)
+        ? [...champ.traits, luxElement]
+        : champ.traits;
+
+    const equippedList = (items || [])
+      .map((id) => itemById.get(id))
+      .filter((x): x is TftItem => Boolean(x))
+      .slice(0, 6);
+    const bisList = (champ.recommendedItems || [])
+      .map((id) => itemById.get(id))
+      .filter((x): x is TftItem => Boolean(x))
+      .slice(0, 6);
+    const itemRow = equippedList.length > 0 ? equippedList : bisList;
+
+    return (
+      <div>
+        {/* Splash banner: name + stars top-left, solid cost pill top-right, traits bottom-left */}
+        <div className="relative h-[150px] overflow-hidden bg-[#0F1218]">
+          <SafeSquareImg
+            src={champ.splashIcon}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover object-[50%_22%]"
+            fallback={
+              <SafeSquareImg
+                src={champ.tileIcon}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover"
+                fallback={
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }}
+                  />
+                }
+              />
+            }
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(to top, rgba(17,19,24,0.92) 0%, rgba(17,19,24,0.35) 45%, rgba(17,19,24,0) 70%), linear-gradient(to right, rgba(17,19,24,0.75) 0%, rgba(17,19,24,0) 60%)',
+            }}
+          />
+
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
+            {champ.slots === 2 && (
+              <span className="h-6 px-2 rounded-full bg-black/55 text-[#FB7185] text-[11px] font-semibold inline-flex items-center">
+                {tx('2 slots', '2 ô')}
+              </span>
+            )}
+            <span
+              className="h-6 pl-1.5 pr-2.5 rounded-full inline-flex items-center gap-1 text-[12px] font-mono-num font-bold text-white"
+              style={{ backgroundColor: costColors.border }}
+              title={`1★: ${goldScale[0]}${goldUnit} · 2★: ${goldScale[1]}${goldUnit} · 3★: ${goldScale[2]}${goldUnit}`}
+            >
+              <TftGoldStackIcon className="w-3.5 h-3.5 shrink-0" />
+              {champ.cost}
+            </span>
+          </div>
+
+          <div className="absolute left-3 top-2.5 right-20 min-w-0 flex items-baseline gap-1.5">
+            <span className="text-[17px] font-bold text-white leading-tight truncate [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
+              {champName}
+            </span>
+            {stars > 1 && (
+              <span className={`text-[11px] leading-none shrink-0 ${stars === 3 ? 'text-[#F5C451]' : 'text-[#E5E7EB]'}`}>
+                {'★'.repeat(stars)}
+              </span>
+            )}
+          </div>
+
+          <div className="absolute left-3 bottom-2.5 flex flex-col items-start gap-1">
+            {displayTraits.map((tName) => {
+              const tr = traitByName.get(tName);
+              const trDisplayName = tr ? locName(tr) : tName;
+              const isLuxBonus = luxElement === tName && !champ.traits.includes(tName);
+              return (
+                <TraitTooltipTrigger key={tName} traitNameOrId={tName}>
+                  <span
+                    className={`inline-flex items-center gap-2 text-[13px] font-medium leading-tight cursor-help [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] ${
+                      isLuxBonus ? 'text-[#F5C451]' : 'text-[#F3F4F6] hover:text-white'
+                    }`}
+                  >
+                    <span className="w-5 h-5 shrink-0 inline-flex items-center justify-center rounded-[5px] bg-black/55">
+                      {tr?.icon ? (
+                        <SafeSquareImg src={tr.icon} alt="" className="w-3.5 h-3.5 object-contain brightness-125" fallback={null} />
+                      ) : null}
+                    </span>
+                    {trDisplayName}
+                  </span>
+                </TraitTooltipTrigger>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* One quiet line: role, avg place, top 4 (the full stat sheet is on the champion page) */}
+        <div className="px-3 pt-2.5 flex items-center gap-3 text-[12px] text-[#8B919C]">
+          {locRole(champ) && <span className="truncate">{locRole(champ)}</span>}
+          {Number.isFinite(champ.avgPlace) && champ.avgPlace > 0 && (
+            <>
+              <span className="whitespace-nowrap">
+                {tx('Avg', 'TB')}{' '}
+                <span className="font-mono-num font-semibold" style={{ color: getPlaceTextColor(champ.avgPlace) }}>
+                  {champ.avgPlace.toFixed(2)}
+                </span>
+              </span>
+              <span className="whitespace-nowrap">
+                Top 4 <span className="font-mono-num font-semibold text-[#E5E7EB]">{champ.top4Rate}%</span>
+              </span>
+            </>
+          )}
+        </div>
+
+        {/* Items: what the unit holds on this board, else its usual best items */}
+        {itemRow.length > 0 && (
+          <div className="px-3 pt-2.5 pb-3">
+            <div className="text-[12px] font-semibold text-[#E5E7EB] mb-2">
+              {equippedList.length > 0 ? tx('Items', 'Trang bị') : tx('Top items', 'Trang bị tốt nhất')}
+            </div>
+            <div className="flex items-center gap-1.5">
+              {itemRow.map((it, idx) => (
+                <ItemTooltipTrigger key={`${it.apiName}-${idx}`} itemId={it.apiName}>
+                  <span className="block w-9 h-9 rounded-[6px] overflow-hidden bg-[#0F1218] cursor-help shrink-0" aria-label={locName(it)}>
+                    <SafeSquareImg src={it.icon} alt={locName(it)} fallback={null} />
+                  </span>
+                </ItemTooltipTrigger>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <PortalTooltipShell
+      disabled={disabled}
+      className={className}
+      widthClass="w-[272px]"
+      renderContent={renderChampionCard}
+    >
+      {children}
+    </PortalTooltipShell>
+  );
+};
+
+/* ==================== 2. ITEM TOOLTIP TRIGGER ==================== */
+
+export interface ItemTooltipTriggerProps {
+  itemId: string;
+  disabled?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
+  itemId,
+  disabled = false,
+  className,
+  children,
+}) => {
+  const { locName, locDesc, t } = useLanguage();
+  const item = itemById.get(itemId);
+  if (!item || disabled) {
+    return <>{children}</>;
+  }
+
+  const renderItemCard = (closeImmediate: () => void) => {
+    const itemName = locName(item);
+    const itemDesc = locDesc(item);
+    const compA = item.composition[0] ? itemById.get(item.composition[0]) : undefined;
+    const compB = item.composition[1] ? itemById.get(item.composition[1]) : undefined;
+    const hasRecipe = item.composition.length === 2 && Boolean(compA && compB);
+    const categoryLabel = t(`item.cat.${item.category}`);
+    const hasStats = Number.isFinite(item.avgPlace) && item.avgPlace > 0;
+    const deltaBadge = hasStats ? formatPlaceDeltaBadge(item.avgPlace) : null;
+
+    const descLines = itemDesc
+      ? itemDesc
+          .split(/\n+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+    const calloutIdx = descLines.findIndex((l) => !ITEM_STAT_LINE_RE.test(l));
+
+    const renderRecipeIcon = (comp: TftItem) => (
+      <ItemTooltipTrigger itemId={comp.apiName}>
+        <span
+          className="block w-[22px] h-[22px] rounded-[4px] overflow-hidden border border-white/[0.15] bg-[#0F1218] hover:border-[#F5A623]/70 transition-colors cursor-help shrink-0"
+          aria-label={locName(comp)}
+        >
+          <SafeSquareImg
+            src={comp.icon}
+            alt={locName(comp)}
+            fallback={
+              <span className="w-full h-full flex items-center justify-center text-[8px] font-bold text-[#9CA3AF]">
+                {locName(comp).slice(0, 2)}
+              </span>
+            }
+          />
+        </span>
+      </ItemTooltipTrigger>
+    );
+
+    return (
+      <div className="divide-y divide-white/[0.08]">
+        {/* Header: 40px icon + title + inline recipe */}
+        <div className="px-3 pt-3 pb-2.5 flex items-start gap-3">
+          <div className="w-10 h-10 rounded-[6px] overflow-hidden border border-white/[0.15] bg-[#0F1218] shrink-0">
+            <SafeSquareImg
+              src={item.icon}
+              alt={itemName}
+              fallback={
+                <div className="w-full h-full flex items-center justify-center text-[10px] font-bold text-[#9CA3AF]">
+                  {itemName.slice(0, 2)}
+                </div>
+              }
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[14px] font-bold text-[#F3F4F6] leading-tight">
+                {itemName}
+              </span>
+              <div className="flex items-center gap-1 shrink-0">
+                {deltaBadge && item.category !== 'component' && (
+                  <span
+                    className={` text-[10px] font-mono-num font-semibold leading-none ${deltaBadge.cls}`}
+                  >
+                    <PlaceDelta delta={deltaBadge.delta} />
+                  </span>
+                )}
+                <MetallicTierBadge tier={item.tier} size="sm" />
+              </div>
+            </div>
+            {hasRecipe && compA && compB ? (
+              <div className="mt-1.5 flex items-center gap-1.5 min-w-0">
+                {renderRecipeIcon(compA)}
+                <span className="text-[11px] font-mono-num font-bold text-[#6B7280] shrink-0">
+                  +
+                </span>
+                {renderRecipeIcon(compB)}
+                <span className="ml-1 text-[10px] text-[#6B7280] font-medium truncate">
+                  {categoryLabel}
+                </span>
+              </div>
+            ) : (
+              <div className="mt-1 text-[10px] text-[#6B7280] font-medium">{categoryLabel}</div>
+            )}
+          </div>
+        </div>
+
+        {/* Passive callout (bold) then muted detail / stat lines */}
+        {descLines.length > 0 && (
+          <div className="px-3 py-2.5 space-y-1.5">
+            {descLines.map((line, idx) => (
+              <p
+                key={idx}
+                className={
+                  idx === calloutIdx
+                    ? 'text-[12px] font-semibold leading-[1.45] text-[#F3F4F6]'
+                    : 'text-[11px] leading-[1.45] text-[#9CA3AF]'
+                }
+              >
+                {line}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {/* Footer metrics */}
+        {item.category !== 'component' && hasStats && (
+          <div className="px-3 py-1.5 text-[10px] font-mono-num text-[#9CA3AF] flex items-center justify-between gap-1">
+            <span>
+              {t('comps.metric.avgPlace')}{' '}
+              <strong style={{ color: getPlaceTextColor(item.avgPlace) }}>
+                {item.avgPlace.toFixed(2)}
+              </strong>
+            </span>
+            <span>·</span>
+            <span>
+              {t('comps.metric.win')}: <strong className="text-[#F3F4F6]">{item.winRate}%</strong>
+            </span>
+            <span>·</span>
+            <span>
+              {t('comps.metric.pick')}:{' '}
+              <strong className="text-[#F3F4F6]">{item.pickRate}%</strong>
+            </span>
+          </div>
+        )}
+
+        <TooltipDetailActionBar
+          label={tx('Item details', 'Chi tiết trang bị')}
+          kind="item"
+          id={item.apiName}
+          onBeforeNavigate={closeImmediate}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <PortalTooltipShell
+      disabled={disabled}
+      className={className}
+      widthClass="w-[280px]"
+      renderContent={renderItemCard}
+    >
+      {children}
+    </PortalTooltipShell>
+  );
+};
+
+/* ==================== 3. TRAIT TOOLTIP TRIGGER ==================== */
+
+export interface TraitTooltipTriggerProps {
+  traitNameOrId: string;
+  activeCount?: number;
+  disabled?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
+  traitNameOrId,
+  activeCount,
+  disabled = false,
+  className,
+  children,
+}) => {
+  const { locName, locDesc, t } = useLanguage();
+  const trait = traitByName.get(traitNameOrId) ?? traitById.get(traitNameOrId);
+  if (!trait || disabled) {
+    return <>{children}</>;
+  }
+
+  const renderTraitCard = (closeImmediate: () => void) => {
+    const traitName = locName(trait);
+    const traitDesc = locDesc(trait);
+    const emblem = emblemByTraitName.get(trait.name);
+    const emblemCompA = emblem?.composition[0] ? itemById.get(emblem.composition[0]) : undefined;
+    const emblemCompB = emblem?.composition[1] ? itemById.get(emblem.composition[1]) : undefined;
+    const traitChamps = champsByTraitName.get(trait.name) || [];
+    const effects = trait.effects;
+    const unitWord = tx('units', 'tướng');
+
+    let highestReachedMin = -1;
+    if (activeCount !== undefined) {
+      for (const eff of effects) {
+        if (activeCount >= eff.minUnits) highestReachedMin = eff.minUnits;
+      }
+    }
+
+    // The dataset has no structured per-breakpoint text. Several traits ship their
+    // description as "intro + one line per breakpoint"; pair only when that shape is clean.
+    // CDragon text arrives with its numeric variables stripped ("% (SMPT) , +% (SMPT)").
+    // Drop orphan "%" tokens, and treat digit-less breakpoint lines as empty templates.
+    const cleanLine = (l: string) => l.replace(/(^|\s)%(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim();
+    const descLines = traitDesc
+      ? traitDesc
+          .split(/\n+/)
+          .map((s) => cleanLine(s))
+          .filter(Boolean)
+      : [];
+    const tailLines = descLines.slice(1);
+    const tailIsTemplateOnly = tailLines.length > 0 && tailLines.every((l) => !/\d/.test(l));
+    const pairable =
+      !tailIsTemplateOnly &&
+      effects.length >= 2 &&
+      descLines.length === effects.length + 1 &&
+      tailLines.every((l) => /\p{L}/u.test(l) && !/^[,;.:)|]/.test(l));
+    const introText = pairable || tailIsTemplateOnly ? descLines[0] : descLines.join('\n');
+    const effectTexts = pairable ? descLines.slice(1) : [];
+    const showBreakpoints =
+      effects.length >= 2 || (effects.length === 1 && effects[0].minUnits > 1);
+
+    return (
+      <div>
+        {/* Title (+ emblem recipe chip) */}
+        <div className="px-3 pt-3 pb-1.5 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[14px] font-bold text-[#F3F4F6] leading-tight">{traitName}</div>
+            {activeCount !== undefined && activeCount > 0 && (
+              <div className="mt-0.5 text-[10px] font-mono-num text-[#F5A623]">
+                {tx('Active: {count}', 'Đang kích hoạt: {count}', { count: activeCount })}
+              </div>
+            )}
+          </div>
+
+          {emblem && (
+            <ItemTooltipTrigger itemId={emblem.apiName}>
+              <div className="inline-flex items-center gap-1 px-1.5 py-1 rounded-[6px] bg-white/[0.04] border border-[#F5A623]/40 hover:border-[#F5A623] transition-colors cursor-help shrink-0">
+                <SafeSquareImg
+                  src={emblem.icon}
+                  alt={locName(emblem)}
+                  className="w-4 h-4 rounded-[3px] object-cover"
+                  fallback={null}
+                />
+                {emblemCompA && emblemCompB ? (
+                  <>
+                    <span className="text-[9px] font-mono-num text-[#9CA3AF]">=</span>
+                    <SafeSquareImg
+                      src={emblemCompA.icon}
+                      alt={locName(emblemCompA)}
+                      className="w-3.5 h-3.5 rounded-[3px] object-cover"
+                      fallback={null}
+                    />
+                    <span className="text-[9px] font-mono-num text-[#6B7280]">+</span>
+                    <SafeSquareImg
+                      src={emblemCompB.icon}
+                      alt={locName(emblemCompB)}
+                      className="w-3.5 h-3.5 rounded-[3px] object-cover"
+                      fallback={null}
+                    />
+                  </>
+                ) : (
+                  <span className="text-[9px] font-semibold text-[#F5A623]">
+                    {t('tooltip.emblem')}
+                  </span>
+                )}
+              </div>
+            </ItemTooltipTrigger>
+          )}
+        </div>
+
+        {/* Concise description */}
+        {introText && (
+          <div className="px-3 pb-2">
+            <p className="text-[11px] leading-[1.5] text-[#D1D5DB] whitespace-pre-line">
+              {introText}
+            </p>
+          </div>
+        )}
+
+        {/* Vertical breakpoint list: [2] / [4] / [6] badge + effect text */}
+        {showBreakpoints && (
+          <ul className="px-3 pb-3 space-y-1">
+            {effects.map((eff, idx) => {
+              const reached = activeCount !== undefined && activeCount >= eff.minUnits;
+              const isCurrent = eff.minUnits === highestReachedMin;
+              const dim = activeCount !== undefined && activeCount > 0 && !reached;
+              const effText = effectTexts[idx];
+              const range = `${formatBreakpointRange(eff.minUnits, eff.maxUnits)} ${unitWord}`;
+              return (
+                <li
+                  key={eff.minUnits}
+                  className={`flex items-start gap-2 rounded-[6px] px-1.5 py-1 ${
+                    isCurrent ? 'bg-white/[0.06]' : ''
+                  } ${dim ? 'opacity-55' : ''}`}
+                >
+                  <span
+                    className="shrink-0 min-w-[22px] h-[18px] px-1 mt-px inline-flex items-center justify-center rounded-[4px] text-[11px] font-mono-num font-bold leading-none"
+                    style={getBreakpointBadgeStyle(eff.style)}
+                    title={range}
+                  >
+                    {eff.minUnits}
+                  </span>
+                  <span
+                    className={`text-[11px] leading-[1.5] ${
+                      effText ? 'text-[#D1D5DB]' : 'text-[#6B7280]'
+                    }`}
+                  >
+                    {effText ?? range}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {/* Trait champions */}
+        {traitChamps.length > 0 && (
+          <div className="px-3 py-2.5 border-t border-white/[0.06] space-y-2">
+            <div className="text-[11px] text-[#8B919C]">
+              {t('tooltip.championsInTrait')} ({traitChamps.length})
+            </div>
+            {/* Square portraits with the cost color as the frame, name underneath (same as other unit tiles) */}
+            <div className="flex flex-wrap gap-x-1.5 gap-y-2">
+              {traitChamps.map((c) => {
+                const cc = getTooltipCostColors(c.cost);
+                const cName = locName(c);
+                return (
+                  <ChampionTooltipTrigger key={c.apiName} champId={c.apiName}>
+                    <div className="w-9 flex flex-col items-center gap-0.5 cursor-help group">
+                      <div
+                        className="w-8 h-8 rounded-[5px] overflow-hidden bg-[#1F222B] group-hover:brightness-110 transition-[filter]"
+                        style={{ border: `1.5px solid ${cc.border}` }}
+                      >
+                        <SafeSquareImg
+                          src={c.tileIcon}
+                          alt={cName}
+                          fallback={
+                            <div className="w-full h-full flex items-center justify-center text-[9px] font-bold text-[#9CA3AF]">
+                              {cName.slice(0, 2)}
+                            </div>
+                          }
+                        />
+                      </div>
+                      <span className="w-full text-center text-[9px] leading-tight text-[#C9CDD4] truncate">{cName}</span>
+                    </div>
+                  </ChampionTooltipTrigger>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <TooltipDetailActionBar
+          label={tx('Trait details', 'Chi tiết tộc/hệ')}
+          kind="trait"
+          id={trait.apiName}
+          onBeforeNavigate={closeImmediate}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <PortalTooltipShell
+      disabled={disabled}
+      className={className}
+      widthClass="w-[300px]"
+      renderContent={renderTraitCard}
+    >
+      {children}
+    </PortalTooltipShell>
+  );
+};
+
+/* ==================== 4. AUGMENT TOOLTIP TRIGGER ==================== */
+
+export interface AugmentTooltipTriggerProps {
+  augmentId: string;
+  disabled?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
+  augmentId,
+  disabled = false,
+  className,
+  children,
+}) => {
+  const { lang, locName, locDesc, t } = useLanguage();
+  const aug = augmentById.get(augmentId);
+  if (!aug || disabled) {
+    return <>{children}</>;
+  }
+
+  const renderAugmentCard = (closeImmediate: () => void) => {
+    const augName = locName(aug);
+    const augDesc = locDesc(aug);
+    const levelCls = AUGMENT_LEVEL_CLS[aug.tierLevel] ?? AUGMENT_LEVEL_CLS[2];
+    const levelLabel = t(`aug.level.${aug.tierLevel}`);
+    const categoryLabel = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
+    const hasStats = Number.isFinite(aug.avgPlace) && aug.avgPlace > 0;
+    const deltaBadge = hasStats ? formatPlaceDeltaBadge(aug.avgPlace) : null;
+
+    return (
+      <div className="divide-y divide-white/[0.08]">
+        {/* Header */}
+        <div className="px-3 pt-3 pb-2.5 flex items-start gap-3">
+          <div className="w-10 h-10 rounded-[6px] border border-white/[0.15] bg-[#0F1218] flex items-center justify-center shrink-0 overflow-hidden">
+            <SafeSquareImg
+              src={aug.icon}
+              alt={augName}
+              fallback={<HexCrestLogo className="w-5 h-5" />}
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[14px] font-bold text-[#F3F4F6] leading-tight">{augName}</span>
+              <div className="flex items-center gap-1 shrink-0">
+                {deltaBadge && (
+                  <span
+                    className={` text-[10px] font-mono-num font-semibold leading-none ${deltaBadge.cls}`}
+                  >
+                    <PlaceDelta delta={deltaBadge.delta} />
+                  </span>
+                )}
+                <MetallicTierBadge tier={aug.tierRank} size="sm" />
+              </div>
+            </div>
+
+            {/* Rarity · category · stages as one muted line, no boxed tags */}
+            <p className="mt-1 text-[12px] text-[#8B919C] leading-snug">
+              <span className={`font-semibold ${levelCls}`}>{levelLabel}</span>
+              {categoryLabel && <> · {categoryLabel}</>}
+              {aug.stages && aug.stages.length > 0 && (
+                <>
+                  {' · '}
+                  <span className="font-mono-num">
+                    {tx('Stage {stages}', 'Vòng {stages}', { stages: aug.stages.join(' / ') })}
+                  </span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {/* Description */}
+        {augDesc && (
+          <div className="px-3 py-2.5">
+            <div className="">
+              <p className="text-[11px] leading-[1.5] text-[#D1D5DB] whitespace-pre-line">
+                {augDesc}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Augment telemetry footer */}
+        {hasStats && (
+          <div className="px-3 py-1.5 text-[10px] font-mono-num text-[#9CA3AF] flex items-center justify-between gap-1">
+            <span>
+              {t('comps.metric.avgPlace')}{' '}
+              <strong style={{ color: getPlaceTextColor(aug.avgPlace) }}>
+                {aug.avgPlace.toFixed(2)}
+              </strong>
+            </span>
+            <span>·</span>
+            <span>
+              {t('comps.metric.top4')}: <strong className="text-[#F3F4F6]">{aug.top4Rate}%</strong>
+            </span>
+            <span>·</span>
+            <span>
+              {t('comps.metric.win')}: <strong className="text-[#F3F4F6]">{aug.winRate}%</strong>
+            </span>
+          </div>
+        )}
+
+        <TooltipDetailActionBar
+          label={tx('Augment details', 'Chi tiết lõi')}
+          kind="augment"
+          id={aug.apiName}
+          onBeforeNavigate={closeImmediate}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <PortalTooltipShell
+      disabled={disabled}
+      className={className}
+      widthClass="w-[290px]"
+      renderContent={renderAugmentCard}
+    >
+      {children}
+    </PortalTooltipShell>
+  );
+};

@@ -1,0 +1,154 @@
+# MetaTFT VN design system
+
+The UI follows Blitz.gg's TFT pages (reference shots in `docs/blitz-reference/`). Dark charcoal surfaces, thin alpha borders, one accent per meaning. Tokens live in `src/index.css`.
+
+## Layout
+
+- Content column: `max-w-[1240px]`, centered, `px-3 sm:px-5`. The nav bar spans up to 1440px.
+- Never stretch content edge to edge on desktop.
+- Season art (`SetBackdrop`, `/art/tft-set18-banner.jpg`) sits behind the top 620px of every page at 26% opacity, masked to the canvas color and vignetted at the sides. It scrolls with the page. Swap the image when the set changes. Cards stay opaque on top of it.
+- The nav bar is `#0B0C10` at 75% with `backdrop-blur-md`, so the art shows faintly behind it.
+
+- Navigation sits inline with the logo at 1280px and up. Below that it drops to its own 40px row that scrolls sideways (`no-scrollbar`). Never squeeze the menu into the top bar.
+- Nothing may push the page wider than the viewport at 390px. Segmented controls and chip rows scroll sideways instead.
+
+## Surfaces
+
+Each layer sits one step lighter than the layer under it.
+
+| Layer | Token | Value | Use |
+|---|---|---|---|
+| L0 | `--bg-chrome` | `#0B0C10` | Top nav bar |
+| L1 | `--bg-canvas` | `#111318` | Page background, inset wells |
+| Drawer | `--bg-drawer` | `#14161C` | Expanded comp body |
+| L2 | `--bg-panel` | `#181B22` | Cards, panels, inputs |
+| L3 | `--bg-elevated` | `#1F222B` / `#1D2028` | Sub-cards inside a card |
+| L4 | `--bg-control` | `#262A34` / `#2B303C` | Open triggers, active pills |
+| Popover | `--bg-popover` | `#16181F` | Dropdown menus. Tooltips use `#151821` |
+
+## Borders
+
+- Prefer no card. Lists are one container with row hairlines (comp table), and detail pages stack plain sections split by a hairline (`SECTION` / `SECTION_FLUSH` in `detail-ui.tsx`). Never one card per list item. No boxes around single stats, no bordered chips around numbers, no boxed tags: trait names, "BiS" and status notes are plain text.
+
+- Default hairline: `border-white/[0.08]`. Inside a card: `border-white/[0.06]`.
+- Strong: `border-white/[0.14]`. Popovers: `rgba(255,255,255,0.12)`.
+- Hover on controls: `border-white/[0.22]`.
+- Focus: `border-white/55`, 1px. No glow ring, no colored ring.
+
+## Radius
+
+| Element | Radius |
+|---|---|
+| Cards, tooltips | 10px |
+| Inputs, selects, buttons, sub-cards, popovers | 8px |
+| Segmented pills, menu rows, small chips | 6px |
+| Badges under 20px | 3–4px |
+
+## Color meaning
+
+| Color | Meaning |
+|---|---|
+| `#2DD4BF` teal | Avg place at or below 4.15 |
+| `#F5A623` amber | Gold cost, S grade, active set |
+| `#F5C451` | Comp names |
+| `#10B981` green / `#F43F5E` red | Better / worse placement delta |
+| Cost colors (`getCostColor`) | Unit borders, 1 to 5 cost |
+| Trait styles | Bronze, silver, gold, prismatic crests |
+| Placement 1 / 2–4 / 5–8 | Amber `#F5A623` / neutral `#9CA3AF` / dim `#3A3F4B`. Never a rainbow per placement. |
+| `#D4A853` brass | Brand logo and primary "Xếp bài" button only |
+
+Text: primary `#F3F4F6`, body `#D1D5DB`, muted `#9CA3AF`, faint `#6B7280`.
+
+## Type
+
+- UI: Be Vietnam Pro. Numbers: JetBrains Mono with `tabular-nums` (`.font-mono-num`).
+- Oswald with caps: logo wordmark only (`.font-brand-wordmark`). Page headings use `.font-tft-display` (Be Vietnam Pro 700, sentence case).
+- Sizes: card title 14px, body 12–13px, labels 10–11px. KPI values 14px.
+
+## Primitives
+
+Use these instead of raw elements. All live in `src/components/primitives/`.
+
+- `TftSelect`: replaces every `<select>`. 32–36px trigger, optional `prefix` and `leadingIcon`, portal menu, check mark on the selected row, keyboard support. Options accept an `icon` (trait crest, champion square).
+- `TftSearchInput`: search fields. Clear button, optional ⌘K keycaps, Escape clears.
+- `TftSegmented`: 2 to 7 mutually exclusive options. The active pill slides with a shared `layoutId`.
+- `PlaceDelta`: placement delta. Up caret for better (negative), down caret for worse. Inherits color from its parent. Never print "Δ" next to a number.
+- `RankCrest` (Navbar.tsx): official TFT ranked crests from `public/icons/ranks/` (iron … challenger).
+- `TacticalStateView`: empty/error state. One line, optional hint, optional reset button. No illustration, no card.
+- `detail-ui.tsx`: `SECTION`, `SECTION_FLUSH`, `Panel`, `SectionHead`, `Stat`, `StatBlock`, `EstimatedTag` (dotted-underline muted text, not a pill), `PlaceBars`, `Games` for detail pages.
+- `ChampPortrait`: reserves the 12px star row only when `stars` is passed (board lineups). Picker grids and rosters omit it. Pass `onClick` when the tile selects something, or it opens the champion page.
+- `CostSegmented`: champion cost filter. One segmented control, numbers in shop rarity color, no coin icons.
+- `TftStatIcon`: Riot's tooltip stat glyphs from `public/icons/stats/` (ap, ad, as, hp, armor, mr, mana, crit, critdmg, range, omnivamp, dmgamp, durability).
+
+## Comp table
+
+- All comps sit in one bordered container, rows split by hairlines. One header row names the columns; the stat headers (TB, TL chọn, Hạng 1, Top 4) sort the list. Rows never repeat these labels on desktop.
+- Collapsed row: about 90px. Solid `xl` tier tile (user decision: tier is the most important signal, so no `soft`/tinted tone and no outline here), white name, trait crests with counts, playstyle and gold cost on the left. Core units, a hairline, then flex units in the middle. Four right-aligned KPIs and three borderless 32px icon buttons on the right.
+- The carry's splash sits behind the right side at 13% opacity, masked to transparent on the left.
+- The open comp gets a lighter surface (`#20242D`) and a full 1px amber ring (rounded 10px) that fades in; the other comps dim to 40% (hover restores).
+- Units sit in two labeled groups, "Cốt lõi" / "Linh hoạt" (Core / Flex), each with a hairline label row.
+- Playstyle is a solid badge: Fast amber tint, Slow Roll teal tint, no border. Board gold cost uses the stacked-coin glyph (`TftGoldStackIcon`).
+- Search ranks comps whose own name matches the query above comps that only match through units, traits or items.
+- Expanded: folder tabs, then the "Bắt Đầu Nhanh" body in two columns (47/53). Keep the open card under one viewport height at 1440×900.
+
+## Tooltips
+
+- Champion: 112px splash banner with name, cost pill and trait rows over it, then items, stats, ability (2 lines).
+- Item: 40px icon, `[A] + [B]` recipe, then the passive.
+- Trait: description, then one row per breakpoint. When the dataset has no numbers for a breakpoint, show the unit range ("2–3 tướng").
+- One scroll container per tooltip. Never nest a scrolling section inside it.
+
+## Motion
+
+- Animate `opacity` and `transform` only. Do not animate `height`, `width` or `top`: each frame reflows every card below.
+- Durations: menus 120ms, tooltips 110ms, drawer 180ms, tab content 120ms.
+- Respect `prefers-reduced-motion` (`motion-reduce:transition-none`).
+- Set switch: no page reload. The page re-renders under the new set inside a View Transition (nav cross-fades 220ms, season art dissolves 420ms, content fades out and rises in). See `switchActiveSet` in `src/data/set-registry.ts`.
+
+## Loading
+
+One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-shaped skeletons in `common/page-skeletons.tsx`.
+
+| Case | Shape |
+|---|---|
+| First load over the network | `Skeleton` blocks shaped like the real rows (same row height, padding, hairlines), wrapped in `DelayedReveal` |
+| Reload with data on screen (region switch, live stats replacing the baseline) | Keep the data, unfaded. `FrameProgressBar` on the top edge of that frame |
+| Button that starts work | `ButtonSpinner` in place of the label or icon. The button keeps its width |
+| Picker whose new value loads data or a page (region, language) | `TftSelect busy`: a spinner takes the chevron's place until the data lands (`useBusyUntilDataLands`) or the new language page arrives (`switchingLocale`) |
+| Detail pages (static stats first, live numbers after) | Render the static data at once; one `FrameProgressBar` on the page's top edge while live requests run (`useTrackLiveLoad` in `details/detail-live-loading.tsx`) |
+| Comp list (static first, live after) | Render the static data at once, swap silently |
+
+- Skeletons and bars show after 300ms and stay at least 500ms (`useDelayedLoading`). Before 300ms the frame keeps its height and shows nothing.
+- Skeleton blocks are a light overlay (`white/5`) with a faint light sweep, never darker than the card. Vary text-line widths.
+- Never a lone spinner in the middle of a page, never "No data" while still loading, never fade old data while reloading.
+- Each skeleton has an `sr-only` `LoadingStatus` line.
+
+## Data honesty
+
+- Show a number only when the app sampled it. Board variations, S/A/B grades and leveling steps derive from the comp's own board; label them as such and show no fake sample counts.
+- Use "—" for a missing value.
+
+## Copy
+
+- Short labels: "Chi tiết tướng", "Chép link", "Mở Xếp bài".
+- No trailing arrows on buttons. Keep "→" only for real transitions ("Cấp 5 → 6", "Roll → 0v").
+- No em dashes in UI strings. Split the sentence or use a colon.
+- Sentence case for every label, heading and button ("Ưu tiên trang bị", not "Ưu Tiên Trang Bị"). Keep capitals for proper nouns: champion, trait, item and rank names.
+- No `uppercase` utility and no all-caps strings in the UI. ALL-CAPS strings in code are matching keys only.
+- Say "đội hình" or "hướng dẫn", not "giáo án".
+- No hype words ("tối ưu nhất", "mạnh nhất", "ultimate", "powerful").
+
+## Interaction
+
+- Destructive actions (clear board, delete saved build) confirm inline: the button turns into "Xóa? / Hủy", reverts after 4s or on Escape, then offers "Hoàn tác". Never `window.confirm()`.
+- Icons carry data or an action. No decorative glyphs next to titles or labels. Icon buttons are neutral (`#9CA3AF`), and a toggled state uses amber.
+- Scrollbars: thin, transparent track, rounded white/12% thumb (global in `index.css`). Scroll areas that sit next to a fixed grid use `scrollbar-gutter: stable`.
+
+## Banned
+
+- Inter, Roboto, lucide-react.
+- Native `<select>`, glow focus rings, gradient text.
+- Cards nested more than two levels (card → sub-card).
+- Decorative background orbs or sparkles. (Season art in `SetBackdrop` is the one allowed backdrop.)
+- Promo banners repeated on every page.
+- "#" before avg place, "Δ" next to numbers, mono font on words.

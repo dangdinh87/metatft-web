@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="56"
+   height="56"
+   viewBox="0 0 56 56"
+   fill="none"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="Renegade_TFT_icon.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="8.9821429"
+     inkscape:cx="28"
+     inkscape:cy="28"
+     inkscape:window-width="1366"
+     inkscape:window-height="705"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <path
+     fill-rule="evenodd"
+     clip-rule="evenodd"
+     d="M20.1675 16.139L28.5 5L36.8325 16.139L46.7081 12.9417L39.9187 29.547H50L28.5 51L7 29.547H17.0813L10.2919 12.9417L20.1675 16.139ZM28.5 16.8609L21.8847 23.2555L28.5 32.9506L35.1153 23.2555L28.5 16.8609ZM32.5493 40.6009L28.5 36.5604L24.4508 40.6007L28.5001 44.6413L32.5493 40.6009Z"
+     fill="white"
+     id="path1"
+     style="fill:#bd9e59;fill-opacity:1" />
+</svg>

@@ -1,0 +1,277 @@
+/**
+ * Floating chat panel (bottom-right popover on desktop, near-full-screen sheet on mobile).
+ * Follows the chat pattern (evon ui-ux `components/chat.md`) on DESIGN.md tokens:
+ *  - no avatars: the user side is a filled bubble, answers are plain text on the panel
+ *  - new chat = "Try asking" suggestions right above the composer, no big greeting
+ *  - streaming caret, stop keeps partial text, two-tier error with Retry
+ *  - action row (copy / regenerate / report) under each finished answer
+ *  - follow the stream only while the reader is at the bottom; otherwise offer a ↓ button
+ * Loaded lazily the first time the reader opens the assistant.
+ */
+import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { ASSISTANT_LIMITS, type RateLimitReason } from '../../lib/assistant/assistant-shared-types';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import { AssistantAnswer, iconBtn } from './AssistantAnswer';
+import { useAssistantComps } from './AssistantCompCard';
+import { useChatScrollAnchor } from './use-chat-scroll-anchor';
+import { ArrowDownGlyph, ArrowUpGlyph, CloseGlyph, FlagGlyph, NewChatGlyph, StopGlyph } from './assistant-icons';
+import { useAssistantChat, type ChatBubble } from './use-assistant-chat';
+import type { ReportTarget } from './ReportToTelegramModal';
+
+const COMPOSER_MAX_HEIGHT = 160;
+
+
+/** Starter quick chips (MetaTFT AI spec). */
+function starterChips(): string[] {
+  return [
+    tx('Easiest comp to climb with this patch?', 'Bản này chơi đội hình nào dễ leo rank?'),
+    tx('Early Recurve Bow + B.F. Sword: what do I play?', 'Đầu trận có Cung Gỗ + Kiếm B.F. thì chơi gì?'),
+    tx('Which prismatic augment wins the most?', 'Lõi Kim Cương nào đang thắng nhiều nhất?'),
+    tx('My carry is contested. What do I pivot to?', 'Bị tranh tướng chủ lực thì xoay sang gì?'),
+  ];
+}
+
+/** One plain line per limit type; the countdown itself sits on the send button. */
+function cooldownCopy(reason: RateLimitReason, secs: number): string {
+  const mins = Math.ceil(secs / 60);
+  switch (reason) {
+    case 'daily':
+      return tx("That's today's question limit. Back in {m} min.", 'Hôm nay bạn đã hỏi đủ lượt. Quay lại sau {m} phút.', { m: mins });
+    case 'duplicate':
+      return tx('You just asked that. The answer is above.', 'Câu này bạn vừa hỏi rồi, kéo lên xem nhé.');
+    case 'busy':
+      return tx('Busy right now. Try again in {s}s.', 'Đang đông người hỏi. Thử lại sau {s} giây.', { s: secs });
+    default:
+      return tx('Slow down a little. Send again in {s}s.', 'Gửi nhanh quá. Đợi {s} giây rồi gửi tiếp.', { s: secs });
+  }
+}
+
+function questionBefore(messages: ChatBubble[], idx: number): string | undefined {
+  for (let i = idx - 1; i >= 0; i--) if (messages[i].role === 'user') return messages[i].content;
+  return undefined;
+}
+
+export default function AssistantChatPanel({
+  onClose,
+  onReport,
+}: {
+  onClose: () => void;
+  onReport: (target: ReportTarget) => void;
+}) {
+  const { lang } = useLanguage();
+  const contentLang = lang === 'en' ? 'en' : 'vi';
+  const comps = useAssistantComps(contentLang);
+  const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft } = useAssistantChat(contentLang);
+  const limited = cooldownLeft > 0;
+  const [draft, setDraft] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const lastUserId = [...messages].reverse().find((m) => m.role === 'user')?.id ?? null;
+  const { hasBelow, onScroll, jumpToLatest } = useChatScrollAnchor(scrollRef, listRef, spacerRef, lastUserId, messages.length);
+
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // Composer grows with its text up to ~6 lines, then scrolls inside
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, COMPOSER_MAX_HEIGHT)}px`;
+  }, [draft]);
+
+  const submit = (text = draft) => {
+    if (streaming || limited || text.trim().length < ASSISTANT_LIMITS.minPromptChars || text.length > ASSISTANT_LIMITS.maxPromptChars) return;
+    setDraft('');
+    inputRef.current?.focus({ preventScroll: true });
+    void send(text).then((result) => {
+      // Rate limited: give the question back so the reader can resend after the countdown
+      if (result === 'limited') setDraft((d) => d || text);
+    });
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      submit();
+    }
+  };
+
+  const copy = async (m: ChatBubble) => {
+    try {
+      await navigator.clipboard.writeText(m.content);
+      setCopiedId(m.id);
+      window.setTimeout(() => setCopiedId((id) => (id === m.id ? null : id)), 1500);
+    } catch {
+      // Clipboard blocked (insecure context / permissions) — nothing useful to show
+    }
+  };
+
+  const over = draft.length > ASSISTANT_LIMITS.maxPromptChars;
+  const canSend = !over && !limited && draft.trim().length >= ASSISTANT_LIMITS.minPromptChars;
+  const isEmpty = messages.length === 0;
+  const lastIdx = messages.length - 1;
+
+  const motionProps = reduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    : {
+        initial: { opacity: 0, scale: 0.96, y: 6 },
+        animate: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.15, ease: 'easeOut' as const } },
+        exit: { opacity: 0, scale: 0.96, transition: { duration: 0.1, ease: 'easeIn' as const } },
+      };
+
+  return (
+    <motion.section
+      {...motionProps}
+      style={{ transformOrigin: 'bottom right' }}
+      aria-label={tx('TFT assistant', 'Trợ lý ĐTCL')}
+      className="fixed z-[45] right-3 bottom-3 sm:right-4 sm:bottom-4 w-[400px] max-w-[calc(100vw-1.5rem)] h-[600px] max-h-[calc(100dvh-1.5rem)] flex flex-col bg-[#0D1117] border border-[#263040] rounded-[14px] shadow-[0_24px_64px_rgba(0,0,0,0.6)] overflow-hidden"
+    >
+      <header className="flex items-center gap-1 pl-3 pr-2 h-12 shrink-0 bg-[#141A23] border-b border-[#263040]">
+        <img src="/metatft-ai-icon.svg" alt="" width={26} height={26} className="size-[26px] shrink-0" />
+        <div className="ml-1.5 min-w-0 flex-1">
+          <h2 className="text-sm font-bold tracking-wide leading-5">
+            <span className="text-white">META</span>
+            <span className="text-[#D4A853]">TFT</span>
+            <span className="ml-1 text-[#28C8DC]">AI</span>
+          </h2>
+          <p className="text-[11px] text-[#8B98A9] leading-4 truncate">{tx('Comps, items, patch notes', 'Đội hình, lên đồ, bản cập nhật')}</p>
+        </div>
+        <button type="button" onClick={reset} disabled={isEmpty} title={tx('New chat', 'Cuộc trò chuyện mới')} aria-label={tx('New chat', 'Cuộc trò chuyện mới')} className={iconBtn}>
+          <NewChatGlyph className="size-4" />
+        </button>
+        <button type="button" onClick={() => onReport({ kind: 'site' })} title={tx('Report a problem', 'Báo lỗi / góp ý')} aria-label={tx('Report a problem', 'Báo lỗi / góp ý')} className={iconBtn}>
+          <FlagGlyph className="size-4" />
+        </button>
+        <button type="button" onClick={onClose} title={tx('Close (Esc)', 'Đóng (Esc)')} aria-label={tx('Close', 'Đóng')} className={iconBtn}>
+          <CloseGlyph className="size-4" />
+        </button>
+      </header>
+
+      <div className="relative flex-1 min-h-0">
+        <div
+          ref={scrollRef}
+          onScroll={onScroll}
+          className="relative h-full overflow-y-auto overscroll-contain px-4 py-4"
+          aria-live="polite"
+          aria-busy={streaming}
+        >
+          <ol ref={listRef} className="space-y-5">
+            {messages.map((m, idx) =>
+              m.role === 'user' ? (
+                <li key={m.id} data-msg-id={m.id} className="flex justify-end">
+                  <p className="w-fit max-w-[85%] rounded-[12px] bg-[#1C2430] border border-[#263040] px-3 py-1.5 text-[13.5px] leading-[22px] text-[#F3F4F6] whitespace-pre-wrap [overflow-wrap:anywhere]">
+                    {m.content}
+                  </p>
+                </li>
+              ) : (
+                <li key={m.id} data-msg-id={m.id} className="group text-[13.5px] leading-[22px] text-[#C9D1D9]">
+                  <AssistantAnswer
+                    m={m}
+                    isLast={idx === lastIdx}
+                    busy={streaming}
+                    question={questionBefore(messages, idx)}
+                    comps={comps}
+                    lang={contentLang}
+                    copied={copiedId === m.id}
+                    onCopy={() => void copy(m)}
+                    onRegenerate={regenerate}
+                    onReport={() => onReport({ kind: 'answer', question: questionBefore(messages, idx), answer: m.content })}
+                    onNavigate={() => window.innerWidth < 640 && onClose()}
+                  />
+                </li>
+              )
+            )}
+          </ol>
+          {/* Room to pin the latest question at the top while its answer is short (see use-chat-scroll-anchor) */}
+          <div ref={spacerRef} aria-hidden />
+        </div>
+
+        {hasBelow && !isEmpty && (
+          // Fade the last visible lines into the panel so the jump button never sits on text
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0D1117] via-[#0D1117]/80 to-transparent" />
+        )}
+        {hasBelow && !isEmpty && (
+          <button
+            type="button"
+            onClick={() => jumpToLatest(!reduceMotion)}
+            aria-label={tx('Jump to latest', 'Xuống tin mới nhất')}
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 grid size-8 place-items-center rounded-full border border-[#263040] bg-[#141A23] text-[#D1D5DB] hover:text-white hover:border-[#3A4659] shadow-[0_6px_16px_rgba(0,0,0,0.5)] cursor-pointer"
+          >
+            <ArrowDownGlyph className="size-4" />
+          </button>
+        )}
+      </div>
+
+      <div className="shrink-0 px-3 pb-3 pt-2">
+        {isEmpty && (
+          <div className="mb-3">
+            <p className="mb-2 px-0.5 text-xs text-[#8B98A9]">{tx('Suggestions', 'Gợi ý')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {starterChips().map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => submit(s)}
+                  disabled={limited}
+                  className="disabled:opacity-40 disabled:pointer-events-none rounded-full border border-[#263040] bg-[#141A23] px-3 py-1.5 text-left text-[12.5px] leading-5 text-[#D1D5DB] hover:border-[#3A4659] hover:text-white cursor-pointer transition-colors"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {limited && cooldown && (
+          <p role="status" className="mb-2 px-0.5 text-xs text-[#8B98A9]">
+            {cooldownCopy(cooldown.reason, cooldownLeft)}
+          </p>
+        )}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+          className={`flex items-end gap-2 rounded-[14px] border bg-[#141A23] p-1.5 transition-colors ${
+            over ? 'border-[#F43F5E]/70' : 'border-[#263040] focus-within:border-[#4A5568]'
+          }`}
+        >
+          <textarea
+            ref={inputRef}
+            rows={1}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={tx('Ask about comps, items…', 'Hỏi về đội hình, lên đồ…')}
+            aria-label={tx('Message', 'Tin nhắn')}
+            className="min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm leading-6 text-[#F3F4F6] placeholder:text-[#6B7F95] outline-none"
+          />
+          {streaming ? (
+            <button type="button" onClick={stop} title={tx('Stop answering', 'Dừng trả lời')} aria-label={tx('Stop answering', 'Dừng trả lời')} className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white cursor-pointer">
+              <StopGlyph className="size-3.5" />
+            </button>
+          ) : (
+            <button type="submit" disabled={!canSend} title={limited ? undefined : tx('Send (Enter)', 'Gửi (Enter)')} aria-label={limited ? tx('Wait {s}s', 'Chờ {s} giây', { s: cooldownLeft }) : tx('Send', 'Gửi')} className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+              {limited ? <span className="text-xs font-semibold font-mono-num">{cooldownLeft > 99 ? '…' : cooldownLeft}</span> : <ArrowUpGlyph className="size-4" />}
+            </button>
+          )}
+        </form>
+
+        {draft.length > ASSISTANT_LIMITS.maxPromptChars * 0.8 && (
+          <p className={`mt-1 px-0.5 text-right text-[11px] font-mono-num ${over ? 'text-[#F43F5E]' : 'text-[#6B7F95]'}`}>
+            {draft.length}/{ASSISTANT_LIMITS.maxPromptChars}
+          </p>
+        )}
+      </div>
+    </motion.section>
+  );
+}

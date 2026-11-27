@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 460" fill="none">
+  <defs>
+    <linearGradient id="metatft-hex-top" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#F3B330" />
+      <stop offset="28%" stop-color="#F7DF4B" />
+      <stop offset="55%" stop-color="#96E072" />
+      <stop offset="100%" stop-color="#2BC3D8" />
+    </linearGradient>
+    <linearGradient id="metatft-hex-bottom" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#DC9C2E" />
+      <stop offset="45%" stop-color="#85A866" />
+      <stop offset="100%" stop-color="#2571A3" />
+    </linearGradient>
+    <linearGradient id="metatft-word-meta" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E6E9EF" />
+    </linearGradient>
+    <linearGradient id="metatft-word-tft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E8C670" />
+      <stop offset="55%" stop-color="#CCA04A" />
+      <stop offset="100%" stop-color="#B58634" />
+    </linearGradient>
+  </defs>
+  <path d="M280 14 L450 122 V144 H420 V138.5 L280 49.5 L140 138.5 V144 H110 V122 Z" fill="url(#metatft-hex-top)" />
+  <path d="M280 446 L450 338 V316 H420 V321.5 L280 410.5 L140 321.5 V316 H110 V338 Z" fill="url(#metatft-hex-bottom)" />
+  <g transform="translate(24, 162)">
+    <path fill="url(#metatft-word-meta)" fill-rule="evenodd" d="M0 0 H29 L47 86 L65 0 H94 V136 H74 V48 L54 136 H40 L20 48 V136 H0 Z
+         M108 0 H168 V20 H129 V57 H160 V77 H129 V116 H168 V136 H108 Z
+         M176 0 H242 V20 H219.5 V136 H198.5 V20 H176 Z
+         M263 0 H287 L313 136 H292 L287.4 106 H262.6 L258 136 H237 Z M265.5 87 H284.5 L275.5 28 H274.5 Z" />
+    <path fill="url(#metatft-word-tft)" d="M308 0 H374 V20 H351.5 V136 H330.5 V20 H308 Z
+         M383 0 H439 V20 H404 V57 H432 V77 H404 V136 H383 Z
+         M446 0 H512 V20 H489.5 V136 H468.5 V20 H446 Z" />
+  </g>
+</svg>

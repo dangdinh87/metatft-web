@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="56"
+   height="56"
+   viewBox="0 0 56 56"
+   fill="none"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="HEARTSTEEL_TFT_icon.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="8.9821429"
+     inkscape:cx="28"
+     inkscape:cy="28"
+     inkscape:window-width="1366"
+     inkscape:window-height="705"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <path
+     d="M50.9984 30.0811L28.5032 49L20.4914 42.7311L20.4432 37.9611L6 25.3711L6.01767 15.7788L13.9299 8.02213L23.6958 8L28.4936 12.6894L33.2866 8.00632L42.9946 8.00949L50.9759 16.2405L51 30.0795L50.9984 30.0811ZM44.5349 20.6469L39.6022 15.8642L34.9876 15.9085L23.6894 26.9806L23.6685 15.8863H12.4265L12.4442 22.1568L28.492 36.3199L28.5241 40.9983L44.5494 26.8763L44.5349 20.65V20.6469Z"
+     fill="white"
+     id="path1"
+     style="fill:#bd9e59;fill-opacity:1" />
+</svg>

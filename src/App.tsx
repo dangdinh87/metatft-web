@@ -1,0 +1,661 @@
+import { motion } from 'framer-motion';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { CommandPalette } from './components/CommandPalette';
+import { AssistantDock } from './components/assistant/AssistantDock';
+import {
+  Navbar,
+  RANK_FILTER_OPTIONS,
+  REGION_OPTIONS,
+  type PageTab,
+  type RankFilter,
+} from './components/Navbar';
+import { MetaCompsPage } from './components/comps/MetaCompsPage';
+import {
+  OPEN_DETAIL_EVENT,
+  OPEN_PLAYER_EVENT,
+  type PlayerProfileRef,
+  type DetailEntityKind,
+  type DetailRoute,
+} from './components/details/detailTypes';
+import { META_COMPS } from './data/metaComps';
+import { useLanguage } from './lib/i18n/LanguageContext';
+import { PageSkeleton } from './components/common/page-skeletons';
+import { DelayedReveal, LoadingStatus } from './components/primitives/loading-states';
+import { toServerRegion, type BoardUnit, type RegionCode, type StatsRegion } from './types/tft';
+import { decodeBoardState } from './utils/boardCodec';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { ScrollToTopButton } from './components/common/ScrollToTopButton';
+import { SetBackdrop } from './components/common/SetBackdrop';
+import { applyClientSeo } from './lib/seo/apply-client-seo';
+import { LOCALES, type SiteLang } from './lib/seo/site-config';
+import {
+  ENTITY_HUBS,
+  buildSitePath,
+  parseSitePath,
+  type EntityHub,
+  type PlayerRef,
+  type SiteRoute,
+} from './lib/seo/site-routes';
+import { PBE_SET, isPbeActive } from './data/set-registry';
+import { HomeFaq } from './components/seo/HomeFaq';
+import { LegalPage } from './components/legal/LegalPage';
+import { SiteFooter } from './components/seo/SiteFooter';
+import type { DbSubTab } from './components/database/DatabasePage';
+
+function isEntityHub(tab: string | null | undefined): tab is EntityHub {
+  return Boolean(tab && (ENTITY_HUBS as readonly string[]).includes(tab));
+}
+
+const loadStatsExplorerPage = () => import('./components/explorer/StatsExplorerPage');
+const loadTeamBuilderPage = () => import('./components/builder/TeamBuilderPage');
+const loadPlayerLookupPage = () => import('./components/players/PlayerLookupPage');
+const loadDatabasePage = () => import('./components/database/DatabasePage');
+const loadRankToolsPage = () => import('./components/tools/RankToolsPage');
+const loadEntityDetailRouter = () => import('./components/details/EntityDetailRouter');
+
+const StatsExplorerPage = lazy(() =>
+  loadStatsExplorerPage().then((m) => ({ default: m.StatsExplorerPage }))
+);
+const TeamBuilderPage = lazy(() =>
+  loadTeamBuilderPage().then((m) => ({ default: m.TeamBuilderPage }))
+);
+const PlayerLookupPage = lazy(() =>
+  loadPlayerLookupPage().then((m) => ({ default: m.PlayerLookupPage }))
+);
+const DatabasePage = lazy(() =>
+  loadDatabasePage().then((m) => ({ default: m.DatabasePage }))
+);
+const RankToolsPage = lazy(() =>
+  loadRankToolsPage().then((m) => ({ default: m.RankToolsPage }))
+);
+const EntityDetailRouter = lazy(() =>
+  loadEntityDetailRouter().then((m) => ({ default: m.EntityDetailRouter }))
+);
+
+function preloadPageChunk(tab: PageTab): void {
+  switch (tab) {
+    case 'explorer':
+      void loadStatsExplorerPage();
+      break;
+    case 'builder':
+      void loadTeamBuilderPage();
+      break;
+    case 'players':
+      void loadPlayerLookupPage();
+      break;
+    case 'database':
+      void loadDatabasePage();
+      break;
+    case 'tools':
+      void loadRankToolsPage();
+      break;
+    default:
+      break;
+  }
+}
+
+const VALID_TABS: readonly PageTab[] = [
+  'comps',
+  'explorer',
+  'builder',
+  'players',
+  'database',
+  'tools',
+];
+
+const VALID_DETAIL_KINDS: readonly DetailEntityKind[] = [
+  'comp',
+  'unit',
+  'item',
+  'trait',
+  'augment',
+];
+
+function isValidPageTab(val: string | null): val is PageTab {
+  return val !== null && (VALID_TABS as readonly string[]).includes(val);
+}
+
+function isValidDetailKind(val: string | null): val is DetailEntityKind {
+  return val !== null && (VALID_DETAIL_KINDS as readonly string[]).includes(val);
+}
+
+function isValidRegion(val: string | null): val is StatsRegion {
+  if (!val) return false;
+  return (REGION_OPTIONS as readonly string[]).includes(val.toUpperCase());
+}
+
+function isValidRankFilter(val: string | null): val is RankFilter {
+  if (!val) return false;
+  return (RANK_FILTER_OPTIONS as readonly string[]).includes(val.toUpperCase());
+}
+
+function readDetailRouteFromParams(params: URLSearchParams): DetailRoute | null {
+  const kind = params.get('detail');
+  const id = params.get('id')?.trim() ?? '';
+  if (isValidDetailKind(kind) && id) {
+    return { kind, id };
+  }
+  return null;
+}
+
+function isRootPath(pathname: string): boolean {
+  return pathname === '/' || pathname === '/en' || pathname === '/en/';
+}
+
+/**
+ * Resolves tab + detail from the URL: pretty paths first (/champions/ahri), then legacy query
+ * params (?tab=explorer, ?detail=unit&id=...) so old shared links keep working.
+ */
+function readRouteFromLocation(): { tab: PageTab; detail: DetailRoute | null } {
+  const params = new URLSearchParams(window.location.search);
+  const siteRoute: SiteRoute | null = parseSitePath(window.location.pathname);
+  const detail = siteRoute?.detail ?? readDetailRouteFromParams(params);
+  const tabParam = params.get('tab');
+  if (siteRoute && !isRootPath(window.location.pathname)) {
+    return { tab: siteRoute.tab, detail };
+  }
+  return { tab: isValidPageTab(tabParam) ? tabParam : 'comps', detail };
+}
+
+interface AppUrlState {
+  lang: SiteLang;
+  tab: PageTab;
+  detail: DetailRoute | null;
+  region: StatsRegion;
+  rankFilter: RankFilter;
+  /** Open player profile on the players tab → /players/{region}/{name-tag} */
+  player: PlayerRef | null;
+  /** Database sub-tab with its own URL (/champions, /items, /traits, /augments) */
+  hub: EntityHub | null;
+  /** /legal page open (shown instead of the tab content) */
+  legal: boolean;
+}
+
+/** Builds the canonical-style URL (path + remaining filters) for the given app state. */
+function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): string {
+  const url = new URL(window.location.href);
+  const player = state.tab === 'players' && !state.detail ? state.player : null;
+  const { pathname, fallbackDetail } = buildSitePath({
+    lang: state.lang,
+    tab: state.tab,
+    detail: state.detail,
+    player,
+    hub: state.tab === 'database' ? state.hub : null,
+    legal: state.legal && !state.detail,
+    // The PBE set is shown (via /pbe or ?set=); its tier list lives at /pbe
+    pbe: isPbeActive(),
+  });
+  url.pathname = pathname;
+  url.searchParams.delete('tab');
+  url.searchParams.delete('lang');
+  if (fallbackDetail && state.detail) {
+    url.searchParams.set('detail', state.detail.kind);
+    url.searchParams.set('id', state.detail.id);
+  } else {
+    url.searchParams.delete('detail');
+    url.searchParams.delete('id');
+  }
+  // A profile URL already carries its region in the path
+  if (state.region !== 'GLOBAL' && !player) url.searchParams.set('region', state.region);
+  else url.searchParams.delete('region');
+  if (state.rankFilter !== 'AUTO') url.searchParams.set('tier', state.rankFilter);
+  else url.searchParams.delete('tier');
+  if (state.tab !== 'builder') {
+    url.searchParams.delete('build');
+    url.searchParams.delete('title');
+  }
+  if (state.tab !== 'comps') url.searchParams.delete('comp');
+  // Outside /pbe, keep the PBE dataset across reloads with ?set=
+  if (isPbeActive() && !(state.tab === 'comps' && !state.detail)) url.searchParams.set('set', String(PBE_SET!.setNumber));
+  else url.searchParams.delete('set');
+  for (const key of dropParams) url.searchParams.delete(key);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+function currentRelativeUrl(): string {
+  return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
+interface InitialRouteState {
+  tab: PageTab;
+  region: StatsRegion;
+  rankFilter: RankFilter;
+  units: BoardUnit[];
+  title: string;
+  detailRoute: DetailRoute | null;
+}
+
+function readInitialRoute(): InitialRouteState {
+  if (typeof window === 'undefined') {
+    return {
+      tab: 'comps',
+      region: 'GLOBAL',
+      rankFilter: 'AUTO',
+      units: META_COMPS[0].units,
+      title: META_COMPS[0].name,
+      detailRoute: null,
+    };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const rawRegion = params.get('region');
+  const region: StatsRegion = isValidRegion(rawRegion)
+    ? (rawRegion.toUpperCase() as StatsRegion)
+    : 'GLOBAL';
+
+  const rawRank = params.get('tier') || params.get('rank');
+  const rankFilter: RankFilter = isValidRankFilter(rawRank)
+    ? (rawRank.toUpperCase() as RankFilter)
+    : 'AUTO';
+
+  const { tab: locationTab, detail: detailRoute } = readRouteFromLocation();
+
+  const buildCode = params.get('build');
+  if (buildCode) {
+    const decoded = decodeBoardState(buildCode);
+    if (decoded.length > 0) {
+      const sharedTitle = params.get('title')?.trim() || 'Đội hình chia sẻ';
+      return {
+        tab: 'builder',
+        region,
+        rankFilter,
+        units: decoded,
+        title: sharedTitle,
+        detailRoute,
+      };
+    }
+  }
+
+  const compParam = params.get('comp');
+  if (compParam) {
+    return {
+      tab: 'comps',
+      region,
+      rankFilter,
+      units: META_COMPS[0].units,
+      title: META_COMPS[0].name,
+      detailRoute,
+    };
+  }
+
+  return {
+    tab: locationTab,
+    region,
+    rankFilter,
+    units: META_COMPS[0].units,
+    title: META_COMPS[0].name,
+    detailRoute,
+  };
+}
+
+/** Lazy tab chunk still loading: a page-shaped skeleton, revealed after 300ms so fast switches show nothing. */
+function TacticalTabFallback() {
+  const { lang } = useLanguage();
+  return (
+    <div aria-busy="true" className="min-h-[520px]">
+      <DelayedReveal>
+        <PageSkeleton />
+      </DelayedReveal>
+      <LoadingStatus label={lang === 'en' ? 'Loading page' : 'Đang tải trang'} />
+    </div>
+  );
+}
+
+export function App() {
+  const { lang, locale } = useLanguage();
+  const [initialRoute] = useState<InitialRouteState>(() => readInitialRoute());
+  const [activeTab, setActiveTab] = useState<PageTab>(initialRoute.tab);
+  const [region, setRegion] = useState<StatsRegion>(() => {
+    const fromProfile = parseSitePath(window.location.pathname)?.player?.region ?? null;
+    return isValidRegion(fromProfile) ? (fromProfile as StatsRegion) : initialRoute.region;
+  });
+  const [rankFilter, setRankFilter] = useState<RankFilter>(initialRoute.rankFilter);
+  const [builderUnits, setBuilderUnits] = useState<BoardUnit[]>(initialRoute.units);
+  const [builderTitle, setBuilderTitle] = useState<string>(initialRoute.title);
+  const [detailRoute, setDetailRoute] = useState<DetailRoute | null>(initialRoute.detailRoute);
+  // /players/{region}/{name-tag} opens that profile directly
+  // /items, /champions, … open the database page on that sub-tab
+  // /legal (and /privacy, /terms) open the legal page over the current tab
+  const [legalOpen, setLegalOpen] = useState<boolean>(
+    () => Boolean(parseSitePath(window.location.pathname)?.legal)
+  );
+  const [dbHub, setDbHub] = useState<EntityHub | null>(
+    () => parseSitePath(window.location.pathname)?.hub ?? null
+  );
+  const [activePlayer, setActivePlayer] = useState<PlayerRef | null>(
+    () => parseSitePath(window.location.pathname)?.player ?? null
+  );
+  const [playerSearchQuery, setPlayerSearchQuery] = useState<string>(() => activePlayer?.riotId ?? '');
+  const [cmdOpen, setCmdOpen] = useState(false);
+
+  // Latest URL-relevant state for stable callbacks (avoids re-creating every navigation handler)
+  const urlStateRef = useRef<AppUrlState>({
+    lang: locale,
+    tab: activeTab,
+    detail: detailRoute,
+    region,
+    rankFilter,
+    player: activePlayer,
+    hub: dbHub,
+    legal: legalOpen,
+  });
+  urlStateRef.current = {
+    lang: locale,
+    tab: activeTab,
+    detail: detailRoute,
+    region,
+    rankFilter,
+    player: activePlayer,
+    hub: dbHub,
+    legal: legalOpen,
+  };
+
+  const pushAppUrl = useCallback(
+    (patch: Partial<AppUrlState>, opts?: { dropParams?: string[]; state?: unknown }) => {
+      const next = composeAppUrl({ ...urlStateRef.current, ...patch }, opts?.dropParams);
+      if (next !== currentRelativeUrl()) {
+        window.history.pushState(opts?.state ?? null, '', next);
+      }
+    },
+    []
+  );
+
+  // Warm secondary route chunks right after initial paint so every tab & detail switch is 0ms instant
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadStatsExplorerPage();
+      void loadTeamBuilderPage();
+      void loadPlayerLookupPage();
+      void loadDatabasePage();
+      void loadRankToolsPage();
+      void loadEntityDetailRouter();
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleNavigateDetail = useCallback(
+    (nextRoute: DetailRoute) => {
+      void loadEntityDetailRouter();
+      pushAppUrl({ detail: nextRoute, legal: false }, { state: { tftDetail: true } });
+      setLegalOpen(false);
+      setDetailRoute(nextRoute);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [pushAppUrl]
+  );
+
+  const handleCloseDetail = useCallback(() => {
+    const histState = window.history.state as { tftDetail?: boolean } | null;
+    if (window.history.length > 1 && histState?.tftDetail) {
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(null, '', composeAppUrl({ ...urlStateRef.current, detail: null }));
+    setDetailRoute(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onOpenDetail = (e: Event) => {
+      const custom = e as CustomEvent<DetailRoute>;
+      if (custom.detail?.kind && custom.detail?.id) {
+        handleNavigateDetail(custom.detail);
+      }
+    };
+    window.addEventListener(OPEN_DETAIL_EVENT, onOpenDetail);
+    return () => window.removeEventListener(OPEN_DETAIL_EVENT, onOpenDetail);
+  }, [handleNavigateDetail]);
+
+  // PlayerLink clicks anywhere → open that profile in-app
+  useEffect(() => {
+    const onOpenPlayer = (e: Event) => {
+      const { region: r, riotId } = (e as CustomEvent<PlayerProfileRef>).detail ?? {};
+      if (riotId) handleQuickPlayerSearchRef.current(riotId, r);
+    };
+    window.addEventListener(OPEN_PLAYER_EVENT, onOpenPlayer);
+    return () => window.removeEventListener(OPEN_PLAYER_EVENT, onOpenPlayer);
+  }, []);
+
+  // Mirror state → URL (replace, no history entry) and keep <head> in sync with the route
+  useEffect(() => {
+    const next = composeAppUrl({
+      lang: locale,
+      tab: activeTab,
+      detail: detailRoute,
+      region,
+      rankFilter,
+      player: activePlayer,
+    hub: dbHub,
+    legal: legalOpen,
+    });
+    if (next !== currentRelativeUrl()) {
+      window.history.replaceState(window.history.state, '', next);
+    }
+    document.documentElement.lang = LOCALES[locale].htmlLang;
+    applyClientSeo(window.location.pathname);
+  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, legalOpen]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const fromLocation = readRouteFromLocation();
+      setDetailRoute(fromLocation.detail);
+      const profile = parseSitePath(window.location.pathname)?.player ?? null;
+      setActivePlayer(profile);
+      setDbHub(parseSitePath(window.location.pathname)?.hub ?? null);
+      setLegalOpen(Boolean(parseSitePath(window.location.pathname)?.legal));
+      if (profile) {
+        setPlayerSearchQuery(profile.riotId);
+        if (isValidRegion(profile.region)) setRegion(profile.region as StatsRegion);
+      }
+
+      const rawRegion = params.get('region');
+      if (isValidRegion(rawRegion)) {
+        setRegion(rawRegion.toUpperCase() as RegionCode);
+      }
+      const rawRank = params.get('tier') || params.get('rank');
+      if (isValidRankFilter(rawRank)) {
+        setRankFilter(rawRank.toUpperCase() as RankFilter);
+      }
+
+      const buildCode = params.get('build');
+      if (buildCode) {
+        const decoded = decodeBoardState(buildCode);
+        if (decoded.length > 0) {
+          setBuilderUnits(decoded);
+          setBuilderTitle(params.get('title')?.trim() || 'Đội hình chia sẻ');
+          setActiveTab('builder');
+          return;
+        }
+      }
+
+      if (params.get('comp')) {
+        setActiveTab('comps');
+        return;
+      }
+
+      setActiveTab(fromLocation.tab);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleTabChange = useCallback(
+    (nextTab: PageTab) => {
+      pushAppUrl({ tab: nextTab, detail: null, hub: null, legal: false });
+      setLegalOpen(false);
+      setDbHub(null);
+      setDetailRoute(null);
+      setActiveTab(nextTab);
+    },
+    [pushAppUrl]
+  );
+
+  const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
+    void loadTeamBuilderPage();
+    pushAppUrl(
+      { tab: 'builder', detail: null },
+      { dropParams: ['build', 'title', 'comp'] }
+    );
+    setDetailRoute(null);
+    setBuilderUnits(units.map((u) => ({ ...u, items: [...u.items] })));
+    if (title) setBuilderTitle(title);
+    setActiveTab('builder');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pushAppUrl]);
+
+  const handleQuickPlayerSearch = useCallback((riotId: string, profileRegion?: string) => {
+    void loadPlayerLookupPage();
+    const nextRegion =
+      profileRegion && isValidRegion(profileRegion)
+        ? (profileRegion.toUpperCase() as RegionCode)
+        : urlStateRef.current.region;
+    const player = riotId.includes('#') ? { region: nextRegion, riotId } : null;
+    pushAppUrl({ tab: 'players', detail: null, region: nextRegion, player });
+    setDetailRoute(null);
+    setActivePlayer(player);
+    setRegion(nextRegion);
+    setPlayerSearchQuery(riotId);
+    setActiveTab('players');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pushAppUrl]);
+
+  const handleQuickPlayerSearchRef = useRef(handleQuickPlayerSearch);
+  handleQuickPlayerSearchRef.current = handleQuickPlayerSearch;
+
+  // The lookup page reports which profile it actually loaded (typed search, region switch) → URL
+  const handlePlayerLoaded = useCallback((riotId: string, loadedRegion: string) => {
+    if (!riotId.includes('#')) return;
+    setActivePlayer((prev) =>
+      prev && prev.riotId.toLowerCase() === riotId.toLowerCase() && prev.region === loadedRegion
+        ? prev
+        : { region: loadedRegion, riotId }
+    );
+  }, []);
+
+  return (
+    <div className="relative isolate min-h-screen flex flex-col bg-[#111318] text-[#E4E7EC]">
+      {/* Season art only on browsing pages; table pages (ladder, stats) stay on a plain canvas */}
+      <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer'} />
+      <Navbar
+        // The legal page is not a tab: no nav item is highlighted while it is open
+        activeTab={legalOpen && !detailRoute ? ('' as PageTab) : activeTab}
+        onTabChange={handleTabChange}
+        onPreloadTab={preloadPageChunk}
+        region={region}
+        onRegionChange={setRegion}
+        rankFilter={rankFilter}
+        onRankFilterChange={setRankFilter}
+        onQuickPlayerSearch={handleQuickPlayerSearch}
+        onOpenCommandPalette={() => setCmdOpen(true)}
+      />
+
+      <main className="flex-1 max-w-[1240px] w-full mx-auto px-3 sm:px-5 py-4">
+        <ErrorBoundary
+          key={detailRoute ? `${detailRoute.kind}:${detailRoute.id}` : activeTab}
+          lang={lang}
+        >
+        <Suspense fallback={<TacticalTabFallback />}>
+          {legalOpen && !detailRoute ? (
+            <LegalPage />
+          ) : detailRoute ? (
+            <EntityDetailRouter
+              route={detailRoute}
+              region={region}
+              rankFilter={rankFilter}
+              onNavigateDetail={handleNavigateDetail}
+              onBack={handleCloseDetail}
+              onOpenInBuilder={handleOpenInBuilder}
+            />
+          ) : (
+            <motion.div
+              key={activeTab}
+              // A set switch already animates the page (View Transition): no second fade
+              initial={document.documentElement.dataset.setSwitch ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="will-change-transform"
+            >
+              {activeTab === 'comps' && (
+                <>
+                  <MetaCompsPage
+                    region={region}
+                    rankFilter={rankFilter}
+                    onOpenInBuilder={handleOpenInBuilder}
+                  />
+                  {!isPbeActive() && <HomeFaq region={region} />}
+                </>
+              )}
+              {activeTab === 'explorer' && (
+                <StatsExplorerPage
+                  region={region}
+                  rankFilter={rankFilter}
+                  onOpenInBuilder={handleOpenInBuilder}
+                />
+              )}
+              {activeTab === 'builder' && (
+                <TeamBuilderPage
+                  units={builderUnits}
+                  compTitle={builderTitle}
+                  region={toServerRegion(region)}
+                  onChangeUnits={setBuilderUnits}
+                  onChangeTitle={setBuilderTitle}
+                />
+              )}
+              {activeTab === 'players' && (
+                <PlayerLookupPage
+                  initialQuery={playerSearchQuery}
+                  region={toServerRegion(region)}
+                  onRegionChange={setRegion}
+                  onOpenInBuilder={handleOpenInBuilder}
+                  onPlayerLoaded={handlePlayerLoaded}
+                />
+              )}
+              {activeTab === 'database' && (
+                <DatabasePage
+                  onOpenInBuilder={handleOpenInBuilder}
+                  initialSubTab={dbHub ?? undefined}
+                  onSubTabChange={(sub: DbSubTab) => setDbHub(isEntityHub(sub) ? sub : null)}
+                />
+              )}
+              {activeTab === 'tools' && (
+                <RankToolsPage onOpenInBuilder={handleOpenInBuilder} />
+              )}
+            </motion.div>
+          )}
+        </Suspense>
+        </ErrorBoundary>
+      </main>
+
+      <CommandPalette
+        open={cmdOpen}
+        region={region}
+        rankFilter={rankFilter}
+        onClose={() => setCmdOpen(false)}
+        onNavigateTab={handleTabChange}
+        onOpenInBuilder={handleOpenInBuilder}
+        onQuickPlayerSearch={handleQuickPlayerSearch}
+      />
+
+      <ScrollToTopButton />
+      <AssistantDock />
+
+      <SiteFooter />
+    </div>
+  );
+}
+
+export default App;

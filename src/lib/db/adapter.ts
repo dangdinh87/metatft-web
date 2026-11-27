@@ -1,0 +1,570 @@
+import type {
+  CrawlPlayerRow,
+  DbParam,
+  EntityStatDbRow,
+  MatchRow,
+  MetaClusterRow,
+  ParticipantRow,
+  PlayerCacheRow,
+  SyncStateRow,
+} from './schema';
+
+export interface DbStatement {
+  sql: string;
+  params?: DbParam[];
+}
+
+export interface DbAdapter {
+  readonly kind: 'node-sqlite' | 'cloudflare-d1';
+  ensureInitialized(): Promise<void>;
+  queryAll<T = Record<string, unknown>>(sql: string, params?: DbParam[]): Promise<T[]>;
+  queryFirst<T = Record<string, unknown>>(sql: string, params?: DbParam[]): Promise<T | null>;
+  execute(sql: string, params?: DbParam[]): Promise<{ changes: number }>;
+  batch(statements: DbStatement[]): Promise<void>;
+}
+
+export async function getExistingMatchIds(
+  db: DbAdapter,
+  candidateIds: string[]
+): Promise<Set<string>> {
+  if (candidateIds.length === 0) return new Set();
+  await db.ensureInitialized();
+  const existing = new Set<string>();
+  const chunkSize = 80;
+  for (let i = 0; i < candidateIds.length; i += chunkSize) {
+    const chunk = candidateIds.slice(i, i + chunkSize);
+    const placeholders = chunk.map(() => '?').join(', ');
+    const rows = await db.queryAll<{ match_id: string }>(
+      `SELECT match_id FROM matches WHERE match_id IN (${placeholders})`,
+      chunk
+    );
+    for (const r of rows) {
+      if (r.match_id) existing.add(r.match_id);
+    }
+  }
+  return existing;
+}
+
+export async function hasStoredMatch(db: DbAdapter, matchId: string): Promise<boolean> {
+  await db.ensureInitialized();
+  const row = await db.queryFirst<{ match_id: string }>(
+    'SELECT match_id FROM matches WHERE match_id = ? LIMIT 1',
+    [matchId]
+  );
+  return Boolean(row?.match_id);
+}
+
+export async function upsertMatchBundle(
+  db: DbAdapter,
+  match: MatchRow,
+  participants: ParticipantRow[],
+  /** Ladder level the match was found through; omitted = untagged (excluded from meta stats) */
+  rankLevel?: number | null
+): Promise<void> {
+  await db.ensureInitialized();
+  const statements: DbStatement[] = [
+    {
+      sql: `INSERT INTO matches (
+        match_id, region, game_datetime, game_length, game_version, patch, queue_id, tft_set_number, raw_json, ingested_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(match_id) DO UPDATE SET
+        region = excluded.region,
+        game_datetime = excluded.game_datetime,
+        game_length = excluded.game_length,
+        game_version = excluded.game_version,
+        patch = excluded.patch,
+        queue_id = excluded.queue_id,
+        tft_set_number = excluded.tft_set_number,
+        raw_json = excluded.raw_json,
+        ingested_at = excluded.ingested_at`,
+      params: [
+        match.match_id,
+        match.region,
+        match.game_datetime,
+        match.game_length,
+        match.game_version,
+        match.patch,
+        match.queue_id,
+        match.tft_set_number,
+        match.raw_json,
+        match.ingested_at,
+      ],
+    },
+  ];
+
+  for (const p of participants) {
+    statements.push({
+      sql: `INSERT INTO participants (
+        match_id, puuid, riot_id, region, placement, level, gold_left, damage_dealt, cluster_id, augments_json, traits_json, units_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(match_id, puuid) DO UPDATE SET
+        riot_id = COALESCE(excluded.riot_id, participants.riot_id),
+        region = excluded.region,
+        placement = excluded.placement,
+        level = excluded.level,
+        gold_left = excluded.gold_left,
+        damage_dealt = excluded.damage_dealt,
+        cluster_id = excluded.cluster_id,
+        augments_json = excluded.augments_json,
+        traits_json = excluded.traits_json,
+        units_json = excluded.units_json`,
+      params: [
+        p.match_id,
+        p.puuid,
+        p.riot_id,
+        p.region,
+        p.placement,
+        p.level,
+        p.gold_left,
+        p.damage_dealt,
+        p.cluster_id,
+        p.augments_json,
+        p.traits_json,
+        p.units_json,
+      ],
+    });
+  }
+  if (rankLevel != null) {
+    // First tag wins: a match reached again through another player keeps its original level
+    statements.push({
+      sql: 'INSERT OR IGNORE INTO match_rank (match_id, rank_level) VALUES (?, ?)',
+      params: [match.match_id, rankLevel],
+    });
+  }
+
+  await db.batch(statements);
+}
+
+/** Riot queue ID of Ranked TFT — the only queue the meta stats are built from */
+export const RANKED_TFT_QUEUE_ID = 1100;
+
+/**
+ * Which stored matches feed the stats: ranked only, rank-tagged at or above `minRankLevel`, optionally
+ * narrowed to one TFT set and a recent time window (the UE5 client reports `game_version` as "?.?.?.?",
+ * so patch can't be read per match). Other rows stay stored but are hidden from every count and aggregate.
+ */
+export interface MatchScope {
+  setNumber?: number;
+  /** Epoch ms — only matches played at or after this time */
+  sinceMs?: number | null;
+  /** Only matches tagged with this rank level or higher (1 = all tagged matches) */
+  minRankLevel?: number;
+}
+
+function buildScopeFilter(scope?: MatchScope): { join: string; sql: string; params: DbParam[] } {
+  // INNER JOIN: untagged matches (e.g. pulled by a player lookup of unknown rank) never reach the meta
+  const join = ' JOIN match_rank r ON r.match_id = m.match_id';
+  let sql = ` AND m.queue_id = ${RANKED_TFT_QUEUE_ID} AND r.rank_level >= ?`;
+  const params: DbParam[] = [scope?.minRankLevel ?? 1];
+  if (scope?.setNumber != null) {
+    sql += ' AND COALESCE(m.tft_set_number, 0) = ?';
+    params.push(scope.setNumber);
+  }
+  if (scope?.sinceMs) {
+    sql += ' AND COALESCE(m.game_datetime, 0) >= ?';
+    params.push(Math.floor(scope.sinceMs));
+  }
+  return { join, sql, params };
+}
+
+/** Stats region 'GLOBAL' pools every server: no region predicate */
+export const GLOBAL_REGION = 'GLOBAL';
+
+function regionPredicate(alias: 'm' | 'p', region: string): { sql: string; params: DbParam[] } {
+  return region === GLOBAL_REGION ? { sql: '1 = 1', params: [] } : { sql: `${alias}.region = ?`, params: [region] };
+}
+
+export async function getRegionCounts(
+  db: DbAdapter,
+  region: string,
+  scope?: MatchScope
+): Promise<{ matchesCount: number; participantsCount: number }> {
+  await db.ensureInitialized();
+  const f = buildScopeFilter(scope);
+  const rm = regionPredicate('m', region);
+  const rp = regionPredicate('p', region);
+  const [mRow, pRow] = await Promise.all([
+    db.queryFirst<{ cnt: number }>(
+      `SELECT COUNT(*) AS cnt FROM matches m${f.join} WHERE ${rm.sql}${f.sql}`,
+      [...rm.params, ...f.params]
+    ),
+    db.queryFirst<{ cnt: number }>(
+      `SELECT COUNT(*) AS cnt FROM participants p
+       JOIN matches m ON m.match_id = p.match_id${f.join}
+       WHERE ${rp.sql}${f.sql}`,
+      [...rp.params, ...f.params]
+    ),
+  ]);
+  return {
+    matchesCount: Number(mRow?.cnt ?? 0),
+    participantsCount: Number(pRow?.cnt ?? 0),
+  };
+}
+
+export async function getParticipantsForRegion(
+  db: DbAdapter,
+  region: string,
+  limit = 4000,
+  scope?: MatchScope
+): Promise<ParticipantRow[]> {
+  await db.ensureInitialized();
+  const f = buildScopeFilter(scope);
+  const rp = regionPredicate('p', region);
+  return db.queryAll<ParticipantRow>(
+    `SELECT p.*
+     FROM participants p
+     JOIN matches m ON m.match_id = p.match_id${f.join}
+     WHERE ${rp.sql}${f.sql}
+     ORDER BY COALESCE(m.game_datetime, 0) DESC
+     LIMIT ?`,
+    [...rp.params, ...f.params, limit]
+  );
+}
+
+/* ==================== FULL-LADDER CRAWLER STATE ==================== */
+
+export const HIGH_ELO_TIERS = ['CHALLENGER', 'GRANDMASTER', 'MASTER'] as const;
+
+/** Replace a region's Master+ roster: upsert current entries (keeping crawl cursors), drop players who left it */
+export async function replaceHighEloCrawlPlayers(
+  db: DbAdapter,
+  region: string,
+  players: Array<{ puuid: string; tier: string; lp: number }>,
+  nowMs: number
+): Promise<void> {
+  await db.ensureInitialized();
+  const statements: DbStatement[] = players.map((p) => upsertCrawlPlayerStatement(region, p, nowMs));
+  statements.push({
+    sql: `DELETE FROM crawl_players WHERE region = ? AND updated_at < ?
+      AND tier IN ('CHALLENGER', 'GRANDMASTER', 'MASTER')`,
+    params: [region, nowMs],
+  });
+  await db.batch(statements);
+}
+
+/** Add / refresh lower-tier players found by ladder paging (rows age out via pruneStaleCrawlPlayers) */
+export async function upsertCrawlPlayers(
+  db: DbAdapter,
+  region: string,
+  players: Array<{ puuid: string; tier: string; lp: number }>,
+  nowMs: number
+): Promise<void> {
+  if (players.length === 0) return;
+  await db.ensureInitialized();
+  await db.batch(players.map((p) => upsertCrawlPlayerStatement(region, p, nowMs)));
+}
+
+function upsertCrawlPlayerStatement(
+  region: string,
+  p: { puuid: string; tier: string; lp: number },
+  nowMs: number
+): DbStatement {
+  return {
+    sql: `INSERT INTO crawl_players (region, puuid, tier, lp, last_crawled_at, updated_at)
+      VALUES (?, ?, ?, ?, 0, ?)
+      ON CONFLICT(region, puuid) DO UPDATE SET
+        tier = excluded.tier,
+        lp = excluded.lp,
+        updated_at = excluded.updated_at`,
+    params: [region, p.puuid, p.tier, p.lp, nowMs],
+  };
+}
+
+/** Lower-tier players not seen in ladder paging for `maxAgeMs` may have changed rank — forget them */
+export async function pruneStaleCrawlPlayers(db: DbAdapter, region: string, olderThanMs: number): Promise<void> {
+  await db.ensureInitialized();
+  await db.execute(
+    `DELETE FROM crawl_players WHERE region = ? AND updated_at < ?
+      AND tier NOT IN ('CHALLENGER', 'GRANDMASTER', 'MASTER')`,
+    [region, olderThanMs]
+  );
+}
+
+/** Master+ roster size and when it was last refreshed */
+export async function getHighEloRosterInfo(
+  db: DbAdapter,
+  region: string
+): Promise<{ players: number; refreshedAt: number }> {
+  await db.ensureInitialized();
+  const row = await db.queryFirst<{ cnt: number; refreshed: number | null }>(
+    `SELECT COUNT(*) AS cnt, MAX(updated_at) AS refreshed FROM crawl_players
+     WHERE region = ? AND tier IN ('CHALLENGER', 'GRANDMASTER', 'MASTER')`,
+    [region]
+  );
+  return { players: Number(row?.cnt ?? 0), refreshedAt: Number(row?.refreshed ?? 0) };
+}
+
+export async function countCrawlPlayers(db: DbAdapter, region: string): Promise<number> {
+  await db.ensureInitialized();
+  const row =
+    region === GLOBAL_REGION
+      ? await db.queryFirst<{ cnt: number }>('SELECT COUNT(*) AS cnt FROM crawl_players')
+      : await db.queryFirst<{ cnt: number }>('SELECT COUNT(*) AS cnt FROM crawl_players WHERE region = ?', [region]);
+  return Number(row?.cnt ?? 0);
+}
+
+/** Next players of the given tiers to crawl: least recently crawled first, higher LP breaks ties */
+export async function pickCrawlPlayers(
+  db: DbAdapter,
+  region: string,
+  tiers: readonly string[],
+  limit: number
+): Promise<CrawlPlayerRow[]> {
+  if (tiers.length === 0 || limit <= 0) return [];
+  await db.ensureInitialized();
+  const placeholders = tiers.map(() => '?').join(', ');
+  return db.queryAll<CrawlPlayerRow>(
+    `SELECT * FROM crawl_players WHERE region = ? AND tier IN (${placeholders})
+     ORDER BY last_crawled_at ASC, lp DESC
+     LIMIT ?`,
+    [region, ...tiers, limit]
+  );
+}
+
+export async function markCrawlPlayerCrawled(
+  db: DbAdapter,
+  region: string,
+  puuid: string,
+  nowMs: number
+): Promise<void> {
+  await db.ensureInitialized();
+  await db.execute(
+    'UPDATE crawl_players SET last_crawled_at = ? WHERE region = ? AND puuid = ?',
+    [nowMs, region, puuid]
+  );
+}
+
+export async function getLadderCursor(db: DbAdapter, region: string): Promise<number> {
+  await db.ensureInitialized();
+  const row = await db.queryFirst<{ step: number }>(
+    'SELECT step FROM crawl_ladder_cursor WHERE region = ? LIMIT 1',
+    [region]
+  );
+  return Number(row?.step ?? 0);
+}
+
+export async function setLadderCursor(db: DbAdapter, region: string, step: number, nowMs: number): Promise<void> {
+  await db.ensureInitialized();
+  await db.execute(
+    `INSERT INTO crawl_ladder_cursor (region, step, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(region) DO UPDATE SET step = excluded.step, updated_at = excluded.updated_at`,
+    [region, step, nowMs]
+  );
+}
+
+/** Queue match IDs that are neither stored nor already queued, tagged with the finder's rank level */
+export async function enqueueMatchIds(
+  db: DbAdapter,
+  region: string,
+  matchIds: string[],
+  rankLevel: number,
+  nowMs: number
+): Promise<void> {
+  const unique = Array.from(new Set(matchIds.filter(Boolean)));
+  if (unique.length === 0) return;
+  const stored = await getExistingMatchIds(db, unique);
+  const fresh = unique.filter((id) => !stored.has(id));
+  if (fresh.length === 0) return;
+  await db.batch(
+    fresh.map((id) => ({
+      sql: `INSERT OR IGNORE INTO crawl_match_queue (match_id, region, rank_level, status, discovered_at)
+        VALUES (?, ?, ?, 0, ?)`,
+      params: [id, region, rankLevel, nowMs],
+    }))
+  );
+}
+
+/** Newest discovered first, so the stats follow the live patch rather than a stale backlog */
+export async function takePendingMatchIds(
+  db: DbAdapter,
+  region: string,
+  limit: number
+): Promise<Array<{ matchId: string; rankLevel: number }>> {
+  await db.ensureInitialized();
+  const rows = await db.queryAll<{ match_id: string; rank_level: number }>(
+    `SELECT match_id, rank_level FROM crawl_match_queue WHERE region = ? AND status = 0
+     ORDER BY discovered_at DESC, match_id DESC LIMIT ?`,
+    [region, limit]
+  );
+  return rows.map((r) => ({ matchId: r.match_id, rankLevel: Number(r.rank_level) || 1 }));
+}
+
+/** Ingested matches leave the queue; skipped ones (non-ranked, old set, 404) stay as status 1 so they are never refetched */
+export async function resolveQueuedMatch(
+  db: DbAdapter,
+  matchId: string,
+  outcome: 'ingested' | 'skipped'
+): Promise<void> {
+  await db.ensureInitialized();
+  if (outcome === 'ingested') {
+    await db.execute('DELETE FROM crawl_match_queue WHERE match_id = ?', [matchId]);
+  } else {
+    await db.execute('UPDATE crawl_match_queue SET status = 1 WHERE match_id = ?', [matchId]);
+  }
+}
+
+/** Keep the queue bounded: forget skipped IDs and stale pending IDs older than `maxAgeMs` */
+export async function pruneCrawlQueue(db: DbAdapter, region: string, nowMs: number, maxAgeMs: number): Promise<void> {
+  await db.ensureInitialized();
+  await db.execute('DELETE FROM crawl_match_queue WHERE region = ? AND discovered_at < ?', [
+    region,
+    nowMs - maxAgeMs,
+  ]);
+}
+
+export async function replaceRegionMetaClusters(
+  db: DbAdapter,
+  region: string,
+  bracket: string,
+  rows: MetaClusterRow[]
+): Promise<void> {
+  await db.ensureInitialized();
+  const statements: DbStatement[] = [
+    { sql: 'DELETE FROM meta_clusters_by_rank WHERE region = ? AND bracket = ?', params: [region, bracket] },
+  ];
+  for (const r of rows) {
+    statements.push({
+      sql: `INSERT OR REPLACE INTO meta_clusters_by_rank (
+        region, bracket, cluster_id, payload_json, games_sampled, avg_place, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      params: [region, bracket, r.cluster_id, r.payload_json, r.games_sampled, r.avg_place, r.updated_at],
+    });
+  }
+  await db.batch(statements);
+}
+
+export async function getRegionMetaClusters(
+  db: DbAdapter,
+  region: string,
+  bracket: string
+): Promise<MetaClusterRow[]> {
+  await db.ensureInitialized();
+  return db.queryAll<MetaClusterRow>(
+    `SELECT region, cluster_id, ? AS tier_filter, payload_json, games_sampled, avg_place, updated_at
+     FROM meta_clusters_by_rank WHERE region = ? AND bracket = ? ORDER BY avg_place ASC`,
+    [bracket, region, bracket]
+  );
+}
+
+export async function replaceRegionEntityStats(
+  db: DbAdapter,
+  region: string,
+  bracket: string,
+  entityType: string,
+  rows: EntityStatDbRow[]
+): Promise<void> {
+  await db.ensureInitialized();
+  const statements: DbStatement[] = [
+    {
+      sql: 'DELETE FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ?',
+      params: [region, bracket, entityType],
+    },
+  ];
+  for (const r of rows) {
+    statements.push({
+      sql: `INSERT OR REPLACE INTO entity_stats_by_rank (
+        region, bracket, entity_type, entity_id, payload_json, games, avg_place, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [region, bracket, r.entity_type, r.entity_id, r.payload_json, r.games, r.avg_place, r.updated_at],
+    });
+  }
+  await db.batch(statements);
+}
+
+export async function getRegionEntityStats(
+  db: DbAdapter,
+  region: string,
+  bracket: string,
+  entityType: string
+): Promise<EntityStatDbRow[]> {
+  await db.ensureInitialized();
+  return db.queryAll<EntityStatDbRow>(
+    `SELECT region, entity_type, entity_id, payload_json, games, avg_place, updated_at
+     FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ?
+     ORDER BY avg_place ASC`,
+    [region, bracket, entityType]
+  );
+}
+
+export async function getSyncStateRow(
+  db: DbAdapter,
+  region: string
+): Promise<SyncStateRow | null> {
+  await db.ensureInitialized();
+  if (region === GLOBAL_REGION) {
+    // Pooled view: freshest server sync stands for the whole
+    return db.queryFirst<SyncStateRow>(
+      `SELECT 'GLOBAL' AS region, MAX(last_sync_at) AS last_sync_at, SUM(matches_count) AS matches_count,
+         SUM(participants_count) AS participants_count, MAX(is_syncing) AS is_syncing, NULL AS last_error
+       FROM sync_state`
+    );
+  }
+  return db.queryFirst<SyncStateRow>('SELECT * FROM sync_state WHERE region = ? LIMIT 1', [region]);
+}
+
+export async function upsertSyncStateRow(
+  db: DbAdapter,
+  state: SyncStateRow
+): Promise<void> {
+  await db.ensureInitialized();
+  await db.execute(
+    `INSERT INTO sync_state (
+      region, last_sync_at, matches_count, participants_count, is_syncing, last_error
+    ) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(region) DO UPDATE SET
+      last_sync_at = COALESCE(excluded.last_sync_at, sync_state.last_sync_at),
+      matches_count = excluded.matches_count,
+      participants_count = excluded.participants_count,
+      is_syncing = excluded.is_syncing,
+      last_error = excluded.last_error`,
+    [
+      state.region,
+      state.last_sync_at,
+      state.matches_count,
+      state.participants_count,
+      state.is_syncing,
+      state.last_error,
+    ]
+  );
+}
+
+export async function getCachedPlayerRow(
+  db: DbAdapter,
+  region: string,
+  riotIdLower: string
+): Promise<PlayerCacheRow | null> {
+  await db.ensureInitialized();
+  return db.queryFirst<PlayerCacheRow>(
+    'SELECT * FROM players_cache WHERE region = ? AND riot_id_lower = ? LIMIT 1',
+    [region, riotIdLower]
+  );
+}
+
+export async function upsertCachedPlayerRow(
+  db: DbAdapter,
+  row: PlayerCacheRow
+): Promise<void> {
+  await db.ensureInitialized();
+  await db.execute(
+    `INSERT INTO players_cache (
+      region, riot_id_lower, puuid, riot_id, tier, lp, profile_json, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(region, riot_id_lower) DO UPDATE SET
+      puuid = COALESCE(excluded.puuid, players_cache.puuid),
+      riot_id = excluded.riot_id,
+      tier = excluded.tier,
+      lp = excluded.lp,
+      profile_json = excluded.profile_json,
+      updated_at = excluded.updated_at`,
+    [
+      row.region,
+      row.riot_id_lower,
+      row.puuid,
+      row.riot_id,
+      row.tier,
+      row.lp,
+      row.profile_json,
+      row.updated_at,
+    ]
+  );
+}

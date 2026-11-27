@@ -1,0 +1,439 @@
+import { motion } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '../lib/i18n/LanguageContext';
+import { tx } from '../lib/i18n/tx';
+import { SEO_COPY } from '../lib/seo/seo-copy';
+import { LOCALES, SITE_LANGS, type SiteLang } from '../lib/seo/site-config';
+import { buildSitePath } from '../lib/seo/site-routes';
+import { toServerRegion, type StatsRegion } from '../types/tft';
+import { triggerMetaSync } from '../utils/apiClient';
+import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
+import { TftSelect } from './primitives/TftSelect';
+import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
+import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
+import { preloadSetBackdrop } from './common/SetBackdrop';
+
+let otherSetArtWarmed = false;
+function preloadOtherSetArt(): void {
+  if (otherSetArtWarmed) return;
+  otherSetArtWarmed = true;
+  for (const set of SETS) if (set.setNumber !== ACTIVE_SET.setNumber) void preloadSetBackdrop(set.setNumber);
+}
+
+export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools';
+
+/**
+ * Rank bracket in the URL (`?tier=`). AUTO = the default "all ranks" view (same data as ALL); every
+ * tier reads "<tier> and above" (see src/lib/rank-brackets.ts for the precomputed brackets).
+ */
+export type RankFilter =
+  | 'AUTO'
+  | 'CHALLENGER'
+  | 'GRANDMASTER'
+  | 'MASTER'
+  | 'DIAMOND'
+  | 'EMERALD'
+  | 'PLATINUM'
+  | 'GOLD'
+  | 'SILVER'
+  | 'BRONZE'
+  | 'ALL';
+
+/** GLOBAL (all servers pooled) is the default stats view; the rest are single servers */
+export const REGION_OPTIONS: readonly StatsRegion[] = [
+  'GLOBAL',
+  'VN2',
+  'KR',
+  'NA1',
+  'EUW1',
+  'OC1',
+  'JP1',
+];
+
+/** Every value accepted from the URL */
+export const RANK_FILTER_OPTIONS: readonly RankFilter[] = [
+  'AUTO',
+  'CHALLENGER',
+  'GRANDMASTER',
+  'MASTER',
+  'DIAMOND',
+  'EMERALD',
+  'PLATINUM',
+  'GOLD',
+  'SILVER',
+  'BRONZE',
+  'ALL',
+];
+
+/** What the rank selector offers, all ranks first (AUTO stands for "all ranks", the default) */
+export const RANK_SELECT_OPTIONS: readonly RankFilter[] = [
+  'AUTO',
+  'CHALLENGER',
+  'GRANDMASTER',
+  'MASTER',
+  'DIAMOND',
+  'EMERALD',
+  'PLATINUM',
+  'GOLD',
+  'SILVER',
+  'BRONZE',
+];
+
+/** Flag per site language (public/icons/flags, from flagcdn). Spain ships as a small PNG. */
+const LANG_FLAG: Record<SiteLang, string> = {
+  vi: 'vn.svg',
+  en: 'gb.svg',
+  ko: 'kr.svg',
+  ja: 'jp.svg',
+  'zh-tw': 'tw.svg',
+  th: 'th.svg',
+  id: 'id.svg',
+  'pt-br': 'br.svg',
+  es: 'es.png',
+};
+
+export const LangFlag: React.FC<{ lang: SiteLang; className?: string }> = ({ lang, className = '' }) => (
+  <img
+    src={`/icons/flags/${LANG_FLAG[lang] ?? 'gb.svg'}`}
+    alt=""
+    aria-hidden="true"
+    className={`w-[18px] h-[12px] rounded-[2px] object-cover shrink-0 ${className}`}
+  />
+);
+
+/** "Việt Nam (VN2)" → "Việt Nam": people know the country, not Riot's server code. */
+export const regionName = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
+
+/** Rank scope for subtitles: "all ranks", "Challenger", or "<tier>+". */
+export function rankScopeLabel(rank: RankFilter | string | undefined, t: (key: string) => string): string {
+  const key = String(rank || 'AUTO').toUpperCase();
+  if (key === 'AUTO' || key === 'ALL' || !(RANK_FILTER_OPTIONS as readonly string[]).includes(key)) {
+    return t('rank.ALL');
+  }
+  // Challenger is the top of the ladder: "and above" adds nothing
+  return key === 'CHALLENGER' ? t('rank.CHALLENGER') : `${t(`rank.${key}`)}+`;
+}
+
+/** Official TFT ranked crest (CommunityDragon ranked-mini-crests/*_tft.svg). */
+export const RankCrest: React.FC<{ tier: string; className?: string }> = ({ tier, className = 'w-4 h-4' }) => (
+  <img
+    src={`/icons/ranks/${tier.toLowerCase()}.svg`}
+    alt=""
+    aria-hidden="true"
+    className={`${className} object-contain shrink-0`}
+  />
+);
+
+/** "All ranks" mark: low, mid and top crests fanned together */
+export const AllRanksCrest: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <span className={`inline-flex items-center shrink-0 ${className}`} aria-hidden="true">
+    {['iron', 'gold', 'challenger'].map((tier, i) => (
+      <img
+        key={tier}
+        src={`/icons/ranks/${tier}.svg`}
+        alt=""
+        className={`w-3.5 h-3.5 object-contain ${i > 0 ? '-ml-1.5' : ''}`}
+        style={{ zIndex: i }}
+      />
+    ))}
+  </span>
+);
+
+/** Selector icon for a rank filter value */
+export const RankFilterIcon: React.FC<{ rank: RankFilter }> = ({ rank }) =>
+  rank === 'AUTO' || rank === 'ALL' ? <AllRanksCrest /> : <RankCrest tier={rank} className="w-4 h-4" />;
+
+
+
+export interface NavbarProps {
+  activeTab: PageTab;
+  onTabChange: (tab: PageTab) => void;
+  onPreloadTab?: (tab: PageTab) => void;
+  region: StatsRegion;
+  onRegionChange: (region: StatsRegion) => void;
+  rankFilter?: RankFilter;
+  onRankFilterChange?: (rank: RankFilter) => void;
+  /** Kept for API stability; the navbar no longer has its own player search box. */
+  onQuickPlayerSearch?: (riotId: string) => void;
+  onOpenCommandPalette: () => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  onTabChange,
+  onPreloadTab,
+  region,
+  onRegionChange,
+  rankFilter = 'AUTO',
+  onRankFilterChange,
+  onOpenCommandPalette,
+}) => {
+  const { locale, setLocale, switchingLocale, t } = useLanguage();
+  // The picker you touched spins until the data for its new value has landed
+  const [regionBusy, markRegionBusy] = useBusyUntilDataLands();
+  const [syncingManual, setSyncingManual] = useState(false);
+
+  const isAdmin = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('admin') === '1';
+  }, []);
+
+  const handleAdminSync = async () => {
+    if (syncingManual) return;
+    setSyncingManual(true);
+    try {
+      await triggerMetaSync({ region: toServerRegion(region), sampleSize: 16 });
+    } catch {
+      // ignore admin sync errors
+    } finally {
+      setSyncingManual(false);
+    }
+  };
+
+  const navItems: { id: PageTab; label: string }[] = useMemo(
+    () => [
+      { id: 'comps', label: t('nav.comps') },
+      // No dictionary keys for these yet: VI/EN inline, other locales use their SEO tab label
+      { id: 'explorer', label: locale === 'vi' ? 'Thống kê' : locale === 'en' ? 'Stats explorer' : SEO_COPY[locale].tabLabel.explorer },
+      { id: 'builder', label: t('nav.builder') },
+      { id: 'players', label: t('nav.players') },
+      {
+        id: 'database',
+        // Set number follows the active dataset (live 18 / PBE 19), so it is not a fixed dictionary string
+        label:
+          locale === 'vi' ? 'Dữ liệu' : locale === 'en' ? 'Database' : SEO_COPY[locale].tabLabel.database,
+      },
+      { id: 'tools', label: locale === 'vi' ? 'Công cụ' : locale === 'en' ? 'Tools' : SEO_COPY[locale].tabLabel.tools },
+    ],
+    [locale, t]
+  );
+
+
+
+
+
+  // Transparent over the season art at the top; solid once the page scrolls.
+  const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 8);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Same links render inline on wide screens and as a scrollable second row below 1280px,
+  // so narrow screens never squeeze the menu down to a clipped first item.
+  const renderNav = (className: string, indicatorId: string) => (
+    <nav className={className} aria-label={tx('Main', 'Điều hướng chính')}>
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={buildSitePath({ lang: locale, tab: item.id, detail: null }).pathname}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    // Real <a href> so crawlers can follow; plain clicks stay client-side
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onTabChange(item.id);
+                  }}
+                  onMouseEnter={() => onPreloadTab?.(item.id)}
+                  onFocus={() => onPreloadTab?.(item.id)}
+                  className={`relative h-full px-2 inline-flex items-center shrink-0 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                    isActive
+                      ? 'text-[#F8FAFC]'
+                      : 'text-[#94A3B8] hover:text-[#E4E7EC]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId={indicatorId}
+                      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                      className="absolute inset-x-1 bottom-0 h-[2px] bg-[#D4A853] pointer-events-none"
+                    />
+                  )}
+                </a>
+              );
+            })}
+    </nav>
+  );
+
+  return (
+    <header
+      style={{ position: 'sticky', top: 0 }}
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ${
+        scrolled
+          ? 'bg-[#0B0C10]/80 backdrop-blur-md border-white/[0.06]'
+          : 'bg-transparent border-transparent'
+      }`}
+    >
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+        {/* Left: Commanding Esports Brand Lockup + Primary Navigation */}
+        <div className="flex items-center gap-2.5 lg:gap-3.5 h-full min-w-0">
+          <button
+            type="button"
+            onClick={() => onTabChange('comps')}
+            className="inline-flex items-center gap-2.5 pr-1 shrink-0 whitespace-nowrap cursor-pointer group"
+          >
+            {/* Horizontal brand logo (transparent PNG/WebP cut from the brand file, 96px tall for 3x) */}
+            <picture className="shrink-0">
+              <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
+              <img
+                src="/brand/metatft-logo-horizontal.png"
+                alt="MetaTFT"
+                width={264}
+                height={96}
+                decoding="async"
+                fetchPriority="high"
+                className="h-9 w-auto select-none"
+              />
+            </picture>
+
+
+          </button>
+
+          {/* Set / patch switcher with live status. Hover/focus warms the other sets' season art so
+              the in-place switch cross-fades onto a finished frame. */}
+          <span className="contents" onPointerOver={preloadOtherSetArt} onFocus={preloadOtherSetArt}>
+          <TftSelect<string>
+            ariaLabel={tx('Set and patch', 'Mùa và bản')}
+            value={String(ACTIVE_SET.setNumber)}
+            onChange={(v) => switchActiveSet(Number(v))}
+            size="sm"
+            menuMinWidth={250}
+            className="!h-8 !pl-2.5 [&_.set-status-note]:hidden [&_.set-patch]:hidden"
+            options={SETS.map((set) => ({
+              value: String(set.setNumber),
+              textLabel: `${set.setNumber}`,
+              label: (
+                <span className="inline-flex items-baseline gap-1.5">
+                  <span>{tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}</span>
+                  <span className="set-patch font-mono-num font-normal text-[#9CA3AF]">{set.patch}</span>
+                  {/* Solid status badge (no outline), only in the menu; the trigger hides it */}
+                  <span
+                    className={`set-status-note self-center inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
+                      set.status === 'live' ? 'bg-[#10B981] text-[#06281C]' : 'bg-[#F5A623] text-[#2B1A02]'
+                    }`}
+                  >
+                    {set.status === 'live' ? 'Live' : 'PBE'}
+                  </span>
+                </span>
+              ),
+            }))}
+          />
+          </span>
+
+          {renderNav('hidden xl:flex items-center gap-0.5 h-full', 'nav-active-indicator')}
+        </div>
+
+        {/* Right: Clean Match Pill, Region, Rank, VI|EN, Cmd+K & Riot ID Search */}
+        <div className="inline-flex items-center gap-1 xl:gap-1.5 shrink-0 whitespace-nowrap">
+
+          {/* Admin-Only Sync Trigger (?admin=1) */}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleAdminSync}
+              disabled={syncingManual}
+              title="Admin: Trigger Riot Match Sync"
+              className="inline-flex items-center gap-1 h-8 px-2 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] border border-[#D4A853]/55 text-[11.5px] font-mono-num font-bold text-[#F5D388] whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+            >
+              <TftRerollIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="whitespace-nowrap">{syncingManual ? '...' : 'Sync'}</span>
+            </button>
+          )}
+
+          {/* Search first in the right group, shaped like an input so people see it at a glance */}
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            title={`${t('nav.quickSearch')} (Cmd+K / Ctrl+K)`}
+            className="hidden sm:inline-flex items-center shrink-0 gap-2 h-8 w-[240px] xl:w-[132px] 2xl:w-[200px] pl-2.5 pr-1.5 rounded-[8px] bg-[#181B22] border border-white/[0.08] hover:border-white/[0.18] hover:bg-[#1D2028] text-[12px] text-[#8B919C] hover:text-[#C9CDD4] cursor-pointer transition-colors"
+          >
+            <SearchGlyph className="w-3.5 h-3.5 shrink-0" />
+            <span className="flex-1 text-left truncate">{tx('Search', 'Tìm kiếm')}</span>
+            <kbd className="h-5 px-1.5 rounded-[4px] bg-white/[0.06] inline-flex items-center text-[10px] font-mono-num font-semibold text-[#9CA3AF]">⌘K</kbd>
+          </button>
+
+          {/* Region and rank filters */}
+          <TftSelect<StatsRegion>
+            ariaLabel={tx('Region', 'Khu vực')}
+            value={region}
+            onChange={(next) => {
+              markRegionBusy();
+              onRegionChange(next);
+            }}
+            busy={regionBusy}
+            size="sm"
+            align="end"
+            menuMinWidth={180}
+            options={REGION_OPTIONS.map((reg) => ({
+              value: reg,
+              label: regionName(t(`region.${reg}`)),
+              textLabel: t(`region.${reg}`),
+              menuLabel: (
+                <span className="inline-flex items-baseline gap-2">
+                  <span>{regionName(t(`region.${reg}`))}</span>
+                  {reg !== 'GLOBAL' && <span className="font-mono-num text-[11px] text-[#6B7280]">{reg}</span>}
+                </span>
+              ),
+            }))}
+          />
+          {onRankFilterChange && (
+            <TftSelect<RankFilter>
+              ariaLabel={tx('Rank', 'Rank')}
+              value={rankFilter === 'ALL' || !(RANK_SELECT_OPTIONS as readonly string[]).includes(rankFilter) ? 'AUTO' : rankFilter}
+              onChange={(next) => {
+                markRegionBusy();
+                onRankFilterChange(next);
+              }}
+              busy={regionBusy}
+              size="sm"
+              align="end"
+              menuMinWidth={190}
+              options={RANK_SELECT_OPTIONS.map((rank) => {
+                const label = rankScopeLabel(rank, t);
+                return {
+                  value: rank,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <RankFilterIcon rank={rank} />
+                      <span>{label}</span>
+                    </span>
+                  ),
+                  textLabel: label,
+                };
+              })}
+            />
+          )}
+
+          {/* Locale picker (9 languages; the URL prefix follows the selection) */}
+          <TftSelect<SiteLang>
+            ariaLabel={t('nav.langSwitchTitle')}
+            value={locale}
+            onChange={setLocale}
+            busy={switchingLocale}
+            size="sm"
+            align="end"
+            menuMinWidth={190}
+            options={SITE_LANGS.map((l) => ({
+              value: l,
+              label: LOCALES[l].shortLabel,
+              textLabel: LOCALES[l].nativeName,
+              menuLabel: <span lang={LOCALES[l].htmlLang}>{LOCALES[l].nativeName}</span>,
+              icon: <LangFlag lang={l} />,
+            }))}
+          />
+
+        </div>
+      </div>
+      {renderNav(
+        'xl:hidden max-w-[1240px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 overflow-x-auto no-scrollbar',
+        'nav-active-indicator-row'
+      )}
+    </header>
+  );
+};

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="ta-rim" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#D4A853"/>
+      <stop offset="100%" stop-color="#785318"/>
+    </linearGradient>
+    <linearGradient id="ta-core" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#211A10"/>
+      <stop offset="100%" stop-color="#0B0D13"/>
+    </linearGradient>
+    <linearGradient id="ta-glyph" x1="16" y1="8" x2="16" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="55%" stop-color="#D4A853"/>
+      <stop offset="100%" stop-color="#9A6F27"/>
+    </linearGradient>
+  </defs>
+
+  <polygon points="8,1.5 24,1.5 30.5,8 30.5,24 24,30.5 8,30.5 1.5,24 1.5,8" fill="url(#ta-rim)"/>
+  <polygon points="8.8,3.2 23.2,3.2 28.8,8.8 28.8,23.2 23.2,28.8 8.8,28.8 3.2,23.2 3.2,8.8" fill="#0E1016"/>
+  <polygon points="9.4,4.2 22.6,4.2 27.8,9.4 27.8,22.6 22.6,27.8 9.4,27.8 4.2,22.6 4.2,9.4" fill="url(#ta-core)" stroke="#D4A853" stroke-opacity="0.45" stroke-width="0.75"/>
+  <polyline points="4.6,10 9.6,4.6 22.4,4.6 27.4,10" stroke="#FDE68A" stroke-opacity="0.65" stroke-width="0.85" fill="none"/>
+  <rect x="2.2" y="14.5" width="1.8" height="3" fill="#FDE68A"/>
+  <rect x="28" y="14.5" width="1.8" height="3" fill="#9A6F27"/>
+
+  <!-- Geometric Metallic "A" Glyph -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M10 23.5L14.3 8.5H17.7L22 23.5H18.7L17.8 20H14.2L13.3 23.5H10ZM14.9 17.2H17.1L16 12.5L14.9 17.2Z" fill="url(#ta-glyph)"/>
+</svg>

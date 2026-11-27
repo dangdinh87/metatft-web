@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="ts-rim" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="38%" stop-color="#F59E0B"/>
+      <stop offset="72%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#9F1239"/>
+    </linearGradient>
+    <linearGradient id="ts-core" x1="5" y1="5" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A1019"/>
+      <stop offset="55%" stop-color="#170B12"/>
+      <stop offset="100%" stop-color="#0C080D"/>
+    </linearGradient>
+    <linearGradient id="ts-glyph" x1="16" y1="8" x2="16" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Chamfered Crimson-Gold Plate -->
+  <polygon points="8,1.5 24,1.5 30.5,8 30.5,24 24,30.5 8,30.5 1.5,24 1.5,8" fill="url(#ts-rim)"/>
+  <!-- Inner Bevel Shadow -->
+  <polygon points="8.8,3.2 23.2,3.2 28.8,8.8 28.8,23.2 23.2,28.8 8.8,28.8 3.2,23.2 3.2,8.8" fill="#12090F"/>
+  <!-- Inner Obsidian-Crimson Core -->
+  <polygon points="9.4,4.2 22.6,4.2 27.8,9.4 27.8,22.6 22.6,27.8 9.4,27.8 4.2,22.6 4.2,9.4" fill="url(#ts-core)" stroke="#F43F5E" stroke-opacity="0.45" stroke-width="0.75"/>
+  <!-- Top Inner Specular Bevel Highlight -->
+  <polyline points="4.6,10 9.6,4.6 22.4,4.6 27.4,10" stroke="#FDE68A" stroke-opacity="0.7" stroke-width="0.9" fill="none"/>
+  <!-- Prestige Crown Pip & Side Ticks -->
+  <polygon points="16,2.2 18.4,4.5 16,5.8 13.6,4.5" fill="#FDE68A"/>
+  <rect x="2.2" y="14.5" width="2" height="3" fill="#F59E0B"/>
+  <rect x="27.8" y="14.5" width="2" height="3" fill="#F43F5E"/>
+
+  <!-- Geometric Metallic "S" Glyph -->
+  <path d="M12.5 8.5H20.8L21.8 11.3H13.8L13.2 12V14.1L13.8 14.6H19.6L21.8 16.8V21.1L19.4 23.5H10.8L9.8 20.7H18.2L18.8 20.1V17.8L18.2 17.3H12.4L10.2 15.1V10.8L12.5 8.5Z" fill="url(#ts-glyph)"/>
+</svg>

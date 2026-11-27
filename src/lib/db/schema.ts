@@ -1,0 +1,238 @@
+export type DbParam = string | number | null;
+
+export interface MatchRow {
+  match_id: string;
+  region: string;
+  game_datetime: number | null;
+  game_length: number | null;
+  game_version: string | null;
+  patch: string | null;
+  queue_id: number | null;
+  tft_set_number: number | null;
+  raw_json: string;
+  ingested_at: number;
+}
+
+export interface StoredParticipantUnit {
+  champId: string;
+  rawId?: string;
+  stars: 1 | 2 | 3;
+  cost: number;
+  items: string[];
+  isSummon?: boolean;
+  luxElement?: string;
+  row: number;
+  col: number;
+}
+
+export interface StoredParticipantTrait {
+  apiName: string;
+  name: string;
+  numUnits: number;
+  style: number;
+  tierCurrent: number;
+}
+
+export interface ParticipantRow {
+  match_id: string;
+  puuid: string;
+  riot_id: string | null;
+  region: string;
+  placement: number;
+  level: number | null;
+  gold_left: number | null;
+  damage_dealt: number | null;
+  cluster_id: string | null;
+  augments_json: string | null;
+  traits_json: string | null;
+  units_json: string | null;
+}
+
+export interface MetaClusterRow {
+  region: string;
+  cluster_id: string;
+  tier_filter: string;
+  payload_json: string;
+  games_sampled: number;
+  avg_place: number;
+  updated_at: number;
+}
+
+export interface EntityStatDbRow {
+  region: string;
+  entity_type: string;
+  entity_id: string;
+  payload_json: string;
+  games: number;
+  avg_place: number;
+  updated_at: number;
+}
+
+export interface PlayerCacheRow {
+  region: string;
+  riot_id_lower: string;
+  puuid: string | null;
+  riot_id: string | null;
+  tier: string | null;
+  lp: number | null;
+  profile_json: string;
+  updated_at: number;
+}
+
+export interface SyncStateRow {
+  region: string;
+  last_sync_at: string | null;
+  matches_count: number;
+  participants_count: number;
+  is_syncing: number;
+  last_error: string | null;
+}
+
+export interface CrawlPlayerRow {
+  region: string;
+  puuid: string;
+  tier: string;
+  lp: number;
+  last_crawled_at: number;
+  updated_at: number;
+}
+
+export const INIT_SQL_STATEMENTS: string[] = [
+  `CREATE TABLE IF NOT EXISTS matches (
+    match_id TEXT PRIMARY KEY,
+    region TEXT NOT NULL,
+    game_datetime INTEGER,
+    game_length REAL,
+    game_version TEXT,
+    patch TEXT,
+    queue_id INTEGER,
+    tft_set_number INTEGER,
+    raw_json TEXT NOT NULL,
+    ingested_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_matches_region_queue_time
+    ON matches (region, queue_id, game_datetime DESC)`,
+  `CREATE TABLE IF NOT EXISTS participants (
+    match_id TEXT NOT NULL,
+    puuid TEXT NOT NULL,
+    riot_id TEXT,
+    region TEXT NOT NULL,
+    placement INTEGER NOT NULL,
+    level INTEGER,
+    gold_left INTEGER,
+    damage_dealt INTEGER,
+    cluster_id TEXT,
+    augments_json TEXT,
+    traits_json TEXT,
+    units_json TEXT,
+    PRIMARY KEY (match_id, puuid)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_participants_region_cluster
+    ON participants (region, cluster_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_participants_puuid
+    ON participants (puuid)`,
+  `CREATE TABLE IF NOT EXISTS meta_clusters (
+    region TEXT NOT NULL,
+    cluster_id TEXT NOT NULL,
+    tier_filter TEXT NOT NULL DEFAULT 'CHALLENGER',
+    payload_json TEXT NOT NULL,
+    games_sampled INTEGER NOT NULL,
+    avg_place REAL NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (region, cluster_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_meta_clusters_region_tier
+    ON meta_clusters (region, tier_filter, avg_place ASC)`,
+  `CREATE TABLE IF NOT EXISTS entity_stats (
+    region TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    games INTEGER NOT NULL,
+    avg_place REAL NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (region, entity_type, entity_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_entity_stats_region_type
+    ON entity_stats (region, entity_type, avg_place ASC)`,
+  `CREATE TABLE IF NOT EXISTS players_cache (
+    region TEXT NOT NULL,
+    riot_id_lower TEXT NOT NULL,
+    puuid TEXT,
+    riot_id TEXT,
+    tier TEXT,
+    lp INTEGER,
+    profile_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (region, riot_id_lower)
+  )`,
+  `CREATE TABLE IF NOT EXISTS sync_state (
+    region TEXT PRIMARY KEY,
+    last_sync_at TEXT,
+    matches_count INTEGER NOT NULL DEFAULT 0,
+    participants_count INTEGER NOT NULL DEFAULT 0,
+    is_syncing INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT
+  )`,
+  // Ladder roster the crawler rotates through: all of Master+ plus a paged sample of every lower tier
+  `CREATE TABLE IF NOT EXISTS crawl_players (
+    region TEXT NOT NULL,
+    puuid TEXT NOT NULL,
+    tier TEXT NOT NULL,
+    lp INTEGER NOT NULL DEFAULT 0,
+    last_crawled_at INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (region, puuid)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_crawl_players_rotation
+    ON crawl_players (region, tier, last_crawled_at ASC)`,
+  // Where the lower-tier ladder paging left off (tier/division/page step index)
+  `CREATE TABLE IF NOT EXISTS crawl_ladder_cursor (
+    region TEXT PRIMARY KEY,
+    step INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  )`,
+  // Discovered match IDs waiting to be fetched (status 0) or known-irrelevant, e.g. non-ranked (status 1).
+  // rank_level = ladder tier of the player the match was found through (see src/lib/rank-brackets.ts)
+  `CREATE TABLE IF NOT EXISTS crawl_match_queue (
+    match_id TEXT PRIMARY KEY,
+    region TEXT NOT NULL,
+    rank_level INTEGER NOT NULL,
+    status INTEGER NOT NULL DEFAULT 0,
+    discovered_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_crawl_match_queue_pending
+    ON crawl_match_queue (region, status, discovered_at DESC)`,
+  // Rank level of each stored match; matches without a row are left out of the meta stats
+  `CREATE TABLE IF NOT EXISTS match_rank (
+    match_id TEXT PRIMARY KEY,
+    rank_level INTEGER NOT NULL
+  )`,
+  // (one-time backfill of pre-tagging matches lives in migrations/0002 — run it once on local DBs too)
+  `CREATE INDEX IF NOT EXISTS idx_matches_region_set_queue
+    ON matches (region, tft_set_number, queue_id, game_datetime DESC)`,
+  // Precomputed analytics per rank bracket (supersede meta_clusters / entity_stats)
+  `CREATE TABLE IF NOT EXISTS meta_clusters_by_rank (
+    region TEXT NOT NULL,
+    bracket TEXT NOT NULL,
+    cluster_id TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    games_sampled INTEGER NOT NULL,
+    avg_place REAL NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (region, bracket, cluster_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS entity_stats_by_rank (
+    region TEXT NOT NULL,
+    bracket TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    games INTEGER NOT NULL,
+    avg_place REAL NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (region, bracket, entity_type, entity_id)
+  )`,
+];
+
+export const INIT_SCHEMA_SQL = INIT_SQL_STATEMENTS.map((s) => `${s};`).join('\n\n');

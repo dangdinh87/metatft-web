@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="cr-lit" x1="3" y1="4" x2="14" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="45%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="cr-shade" x1="12" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="cr-band" x1="4" y1="17" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Left & Right Faceted Crown Spires -->
+  <polygon points="12,3 8.2,10.2 2.5,6.8 4.6,16.2 12,16.2" fill="url(#cr-lit)"/>
+  <polygon points="12,3 15.8,10.2 21.5,6.8 19.4,16.2 12,16.2" fill="url(#cr-shade)"/>
+
+  <!-- Inner Bevel Highlight -->
+  <polyline points="3.6,8.3 8.3,11.1 12,4.4 15.7,11.1 20.4,8.3" stroke="#FEF9C3" stroke-opacity="0.75" stroke-width="0.7" fill="none"/>
+
+  <!-- Chamfered Crown Base Band -->
+  <polygon points="4.6,17.2 19.4,17.2 18.4,20.2 5.6,20.2" fill="url(#cr-band)" stroke="#78350F" stroke-width="0.4"/>
+
+  <!-- Center Faceted Diamond Gem -->
+  <polygon points="12,9.2 14.3,12.2 12,15.2 9.7,12.2" fill="#FEF3C7"/>
+  <polygon points="12,9.2 14.3,12.2 12,12.2" fill="#F59E0B"/>
+  <polygon points="12,15.2 14.3,12.2 12,12.2" fill="#D97706"/>
+</svg>

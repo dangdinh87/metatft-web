@@ -1,0 +1,398 @@
+import React, { useMemo } from 'react';
+import {
+  champById,
+  getCostColor,
+  itemById,
+  playableChampions,
+  resolveCanonicalItemId,
+  traitByName,
+} from '../../data/gameData';
+import { META_COMPS } from '../../data/metaComps';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import type { Champion, MetaComp, Trait } from '../../types/tft';
+import { ItemIcon } from '../common/ItemIcon';
+import { TftGoldCoinIcon, TftStatIcon, type TftStatKey } from '../common/TftIcons';
+import { ChampionTooltipTrigger, ItemTooltipTrigger, TraitTooltipTrigger } from '../common/TftTooltip';
+import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
+import { placeColor } from './detail-ui';
+import { type DetailPageCommonProps } from './detailTypes';
+import { EntityLink } from '../common/EntityLink';
+import { TraitTierChip } from '../primitives/TraitTierChip';
+
+/**
+ * Champion detail, info-first (layout after DataTFT's unit page):
+ * left column = splash card, ability, stats by star, recommended items;
+ * right column = one section per trait (breakpoints + every champion with it), then comps using the unit.
+ * No modeled statistics here: everything shown comes from the game data or the comp list.
+ */
+
+/** Stat placeholders left in CDragon text after its numbers were stripped, mapped to Riot's stat glyphs. */
+const STAT_WORD = 'SMPT|AP|SMCK|AD|Máu|HP|Giáp|Armor|KP|MR|TĐĐ|AS';
+/** "(SMPT)" or combos like "(SMCK / SMPT)"; the capture group holds the inner text. */
+const STAT_TOKEN_RE = new RegExp(`\\(((?:${STAT_WORD})(?:\\s*\\/\\s*(?:${STAT_WORD}))*)\\)`, 'g');
+const STAT_TOKEN_KEY: Record<string, TftStatKey> = {
+  SMPT: 'ap',
+  AP: 'ap',
+  SMCK: 'ad',
+  AD: 'ad',
+  Máu: 'hp',
+  HP: 'hp',
+  Giáp: 'armor',
+  Armor: 'armor',
+  KP: 'mr',
+  MR: 'mr',
+  TĐĐ: 'as',
+  AS: 'as',
+};
+
+function cleanTemplateText(text: string): string {
+  return text
+    .replace(/(^|\s)%(?=\s|$|[,.])/g, '$1')
+    .replace(/\s+([,.])/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+/** Renders ability text with stat glyphs in place of "(SMPT)", "(AD)", … */
+const AbilityText: React.FC<{ text: string }> = ({ text }) => {
+  const parts = cleanTemplateText(text).split(STAT_TOKEN_RE);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className="inline-flex items-center gap-0.5 mx-0.5 align-[-2px]">
+            {part.split(/\s*\/\s*/).map((w, j) => (
+              <TftStatIcon key={j} stat={STAT_TOKEN_KEY[w] ?? 'ap'} className="w-3.5 h-3.5" />
+            ))}
+          </span>
+        ) : (
+          <React.Fragment key={i}>{part}</React.Fragment>
+        )
+      )}
+    </>
+  );
+};
+
+/** 1★ / 2★ / 3★ values: health ×1.8 per star, attack damage ×1.5 per star. */
+function byStar(base: number, mult: number): string {
+  return [1, mult, mult * mult].map((m) => Math.round(base * m)).join('/');
+}
+
+const StatCell: React.FC<{ stat: TftStatKey; label: string; value: string }> = ({ stat, label, value }) => (
+  <div className="min-w-0">
+    <div className="text-[11px] text-[#8B919C]">{label}</div>
+    <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[#F3F4F6]">
+      <TftStatIcon stat={stat} className="w-3.5 h-3.5" />
+      <span className="font-mono-num truncate">{value}</span>
+    </div>
+  </div>
+);
+
+const SectionTitle: React.FC<{ children: React.ReactNode; right?: React.ReactNode }> = ({ children, right }) => (
+  <div className="flex items-center justify-between gap-2 mb-2.5">
+    <h2 className="text-[13px] font-semibold text-[#F3F4F6]">{children}</h2>
+    {right}
+  </div>
+);
+
+const ChampTile: React.FC<{ champ: Champion; current: boolean }> = ({ champ, current }) => {
+  const { locName } = useLanguage();
+  const tileClass = `relative block w-10 h-10 rounded-[6px] bg-[#111318] outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60 focus-visible:outline-offset-2 ${
+    current ? 'cursor-default' : 'cursor-pointer hover:brightness-110'
+  }`;
+  const tileStyle = { border: `1.5px solid ${getCostColor(champ.cost).border}` };
+  const tileImg = (
+    <img
+      src={champ.squareIcon || champ.tileIcon}
+      alt=""
+      loading="lazy"
+      className="w-full h-full object-cover rounded-[4.5px]"
+    />
+  );
+  return (
+    <ChampionTooltipTrigger champId={champ.apiName}>
+      {current ? (
+        // The unit this page is about: not a link, with a short bar under the tile like the active nav tab
+        <button type="button" aria-label={locName(champ)} aria-current className={tileClass} style={tileStyle}>
+          {tileImg}
+          <span aria-hidden="true" className="absolute left-1/2 -bottom-[6px] h-[2px] w-4 -translate-x-1/2 rounded-full bg-[#F3F4F6]" />
+        </button>
+      ) : (
+        <EntityLink kind="unit" id={champ.apiName} aria-label={locName(champ)} className={tileClass} style={tileStyle}>
+          {tileImg}
+        </EntityLink>
+      )}
+    </ChampionTooltipTrigger>
+  );
+};
+
+const TraitSection: React.FC<{ trait: Trait; currentId: string }> = ({ trait, currentId }) => {
+  const { locName, locDesc } = useLanguage();
+  const intro = cleanTemplateText((locDesc(trait) || '').split(/\n+/)[0] ?? '');
+  const members = useMemo(
+    () =>
+      playableChampions
+        .filter((c) => c.traits.includes(trait.name))
+        .sort((a, b) => a.cost - b.cost || locName(a).localeCompare(locName(b))),
+    [trait.name, locName]
+  );
+  return (
+    <section className="py-4 first:pt-0 border-b border-white/[0.06]">
+      <div className="flex items-center gap-2">
+        {trait.icon && <img src={trait.icon} alt="" className="w-5 h-5 object-contain brightness-125" />}
+        <TraitTooltipTrigger traitNameOrId={trait.apiName || trait.name}>
+          <EntityLink
+            kind="trait"
+            id={trait.apiName}
+            className="inline-block text-[15px] font-semibold text-[#F3F4F6] hover:text-white cursor-pointer"
+          >
+            {locName(trait)}
+          </EntityLink>
+        </TraitTooltipTrigger>
+      </div>
+      {intro && <p className="mt-1.5 text-[12px] leading-relaxed text-[#C9CDD4]">{intro}</p>}
+
+      {trait.effects.length > 0 && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1">
+          {trait.effects.map((eff) => {
+            const range =
+              eff.maxUnits > 100 || eff.maxUnits === eff.minUnits
+                ? `${eff.minUnits}${eff.maxUnits > 100 ? '+' : ''}`
+                : `${eff.minUnits}–${eff.maxUnits}`;
+            return (
+              <TraitTierChip
+                key={eff.minUnits}
+                count={eff.minUnits}
+                style={eff.style}
+                title={tx('{n} units', '{n} tướng', { n: range })}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      <div className="mt-3 pb-1.5 flex flex-wrap gap-1.5">
+        {members.map((c) => (
+          <ChampTile key={c.apiName} champ={c} current={c.apiName === currentId} />
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack }) => {
+  const { lang, locName, locDesc, locRole } = useLanguage();
+  const champ = champById.get(id);
+
+  const comps = useMemo<MetaComp[]>(
+    () =>
+      META_COMPS.filter((c) => c.units.some((u) => u.champId === id))
+        .sort((a, b) => a.avgPlace - b.avgPlace)
+        .slice(0, 8),
+    [id]
+  );
+
+  // Recommended items first, then the items this unit carries most often in comps.
+  const items = useMemo(() => {
+    if (!champ) return [];
+    const counts = new Map<string, number>();
+    for (const c of META_COMPS) {
+      for (const u of c.units) {
+        if (u.champId !== champ.apiName) continue;
+        for (const raw of u.items) {
+          const iid = resolveCanonicalItemId(raw);
+          counts.set(iid, (counts.get(iid) ?? 0) + 1);
+        }
+      }
+    }
+    const fromComps = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([iid]) => iid);
+    const ordered = [...champ.recommendedItems.map(resolveCanonicalItemId), ...fromComps];
+    return [...new Set(ordered)].filter((iid) => itemById.has(iid)).slice(0, 8);
+  }, [champ]);
+
+  if (!champ) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-[14px] text-[#E5E7EB]">{tx('Champion not found', 'Không tìm thấy tướng')}</p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-3 h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[12px] text-[#E5E7EB] cursor-pointer"
+        >
+          {tx('Back', 'Quay lại')}
+        </button>
+      </div>
+    );
+  }
+
+  const cost = getCostColor(champ.cost);
+  const traits = champ.traits.map((n) => traitByName.get(n)).filter((t): t is Trait => Boolean(t));
+  const abilityName = lang === 'en' ? champ.ability.nameEn || champ.ability.name : champ.ability.name;
+  const abilityDesc = locDesc(champ.ability) || champ.ability.desc;
+  const s = champ.stats;
+
+  return (
+    <div className="space-y-3 pb-12">
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex items-center gap-1 text-[13px] text-[#9CA3AF] hover:text-white cursor-pointer"
+      >
+        <span aria-hidden="true">‹</span> {tx('Back', 'Quay lại')}
+      </button>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
+        {/* LEFT: identity, ability, stats, items */}
+        <aside className="space-y-3 lg:sticky lg:top-[72px]">
+          <div
+            className="relative h-[168px] rounded-[10px] overflow-hidden bg-[#111318]"
+            style={{ border: `1.5px solid ${cost.border}` }}
+          >
+            <img
+              src={champ.splashIcon || champ.tileIcon}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to top, rgba(17,19,24,0.95) 0%, rgba(17,19,24,0.35) 55%, rgba(17,19,24,0.1) 100%)',
+              }}
+            />
+            <div className="absolute left-3 top-2.5 right-12">
+              <h1 className="text-[20px] font-bold leading-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                {locName(champ)}
+              </h1>
+              <div className="text-[11px] text-[#D1D5DB] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{locRole(champ)}</div>
+            </div>
+            <span
+              className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 h-6 pl-1.5 pr-2 rounded-[6px] text-[12px] font-mono-num font-bold text-white"
+              style={{ backgroundColor: cost.border }}
+              title={tx('{n} gold', '{n} vàng', { n: champ.cost })}
+            >
+              <TftGoldCoinIcon className="w-3.5 h-3.5" />
+              {champ.cost}
+            </span>
+            <div className="absolute left-3 bottom-2.5 flex flex-col gap-0.5">
+              {traits.map((t) => (
+                <span key={t.apiName} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
+                  {t.icon && <img src={t.icon} alt="" className="w-3.5 h-3.5 object-contain brightness-125" />}
+                  {locName(t)}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <section className="pt-1">
+            <div className="flex items-center gap-2">
+              {champ.ability.icon ? (
+                <img src={champ.ability.icon} alt="" className="w-7 h-7 rounded-[6px] border border-white/[0.12]" />
+              ) : null}
+              <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#F3F4F6]">{abilityName}</span>
+              <span className="inline-flex items-center gap-1 text-[12px] text-[#9CA3AF]">
+                <TftStatIcon stat="mana" className="w-3.5 h-3.5" />
+                <span className="font-mono-num">
+                  {s.initialMana}/{s.mana}
+                </span>
+              </span>
+            </div>
+            <p className="mt-2 text-[12px] leading-relaxed text-[#C9CDD4] whitespace-pre-line">
+              <AbilityText text={abilityDesc} />
+            </p>
+            {champ.ability.valuesMissing && (
+              <p className="mt-1.5 text-[11px] text-[#6B7280]">
+                {tx(
+                  'Riot has not published the ability numbers for this set yet.',
+                  'Riot chưa công bố chỉ số kỹ năng của mùa này.'
+                )}
+              </p>
+            )}
+          </section>
+
+          <section className="pt-3 border-t border-white/[0.06] grid grid-cols-2 gap-x-3 gap-y-2.5">
+            <div className="col-span-2">
+              <StatCell stat="hp" label={tx('Health', 'Máu')} value={byStar(s.hp, 1.8)} />
+            </div>
+            <StatCell stat="mana" label={tx('Mana', 'Năng lượng')} value={`${s.initialMana}/${s.mana}`} />
+            <StatCell stat="ad" label={tx('Attack damage', 'Sát thương')} value={byStar(s.damage, 1.5)} />
+            <StatCell stat="as" label={tx('Attack speed', 'Tốc độ đánh')} value={String(s.attackSpeed)} />
+            <StatCell stat="armor" label={tx('Armor', 'Giáp')} value={String(s.armor)} />
+            <StatCell stat="mr" label={tx('Magic resist', 'Kháng phép')} value={String(s.magicResist)} />
+            <StatCell stat="range" label={tx('Range', 'Tầm đánh')} value={String(s.range)} />
+            <StatCell stat="crit" label={tx('Crit chance', 'Chí mạng')} value={`${Math.round(s.critChance * 100)}%`} />
+          </section>
+
+          {items.length > 0 && (
+            <section className="pt-3 border-t border-white/[0.06]">
+              <SectionTitle>{tx('Recommended items', 'Trang bị khuyên dùng')}</SectionTitle>
+              <div className="flex flex-wrap gap-1.5">
+                {items.map((iid) => (
+                  // Tooltip trigger outside the anchor so clicks in the portaled tooltip don't bubble into the link
+                  <ItemTooltipTrigger key={iid} itemId={iid}>
+                    <EntityLink kind="item" id={iid} className="inline-flex shrink-0">
+                      <ItemIcon
+                        itemId={iid}
+                        size="md"
+                        showTooltip={false}
+                        className="cursor-pointer hover:border-[#D4A853] transition-colors"
+                      />
+                    </EntityLink>
+                  </ItemTooltipTrigger>
+                ))}
+              </div>
+            </section>
+          )}
+        </aside>
+
+        {/* RIGHT: traits, then comps that run this unit */}
+        <div className="min-w-0">
+          {traits.map((t) => (
+            <TraitSection key={t.apiName} trait={t} currentId={champ.apiName} />
+          ))}
+
+          {comps.length > 0 && (
+            <section className="pt-4">
+              <SectionTitle
+                right={
+                  <span className="text-[11px] text-[#8B919C]">
+                    {tx('{n} comps', '{n} đội hình', { n: comps.length })}
+                  </span>
+                }
+              >
+                {tx('Comps with {name}', 'Đội hình có {name}', { name: locName(champ) })}
+              </SectionTitle>
+              <ul className="divide-y divide-white/[0.05]">
+                {comps.map((c) => (
+                  <li key={c.id}>
+                    <EntityLink
+                      kind="comp"
+                      id={c.id}
+                      className="w-full h-11 flex items-center gap-3 text-left hover:bg-white/[0.03] rounded-[6px] px-1.5 cursor-pointer"
+                    >
+                      <MetallicTierBadge tier={c.tier} size="md" />
+                      <span className="flex-1 min-w-0 truncate text-[13px] font-medium text-[#F3F4F6]">
+                        {lang === 'en' ? c.nameEn || c.name : c.name}
+                      </span>
+                      <span className="text-[11px] text-[#8B919C] whitespace-nowrap">{c.playstyle}</span>
+                      <span
+                        className="w-12 text-right font-mono-num text-[13px] font-semibold"
+                        style={{ color: placeColor(c.avgPlace) }}
+                      >
+                        {c.avgPlace.toFixed(2)}
+                      </span>
+                    </EntityLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ChampionDetailView;

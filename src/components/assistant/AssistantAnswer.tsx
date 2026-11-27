@@ -1,0 +1,154 @@
+/**
+ * One assistant reply in the chat list: smoothed streaming text, two-tier error with Retry,
+ * "reading Riot's notes" status, official sources, comp cards and the action row.
+ * Extras (cards, sources, actions) appear only once the smoothed text has caught up, so nothing
+ * jumps in below the text while it is still typing out.
+ */
+import type { MetaComp } from '../../types/tft';
+import { needsOfficialNews } from '../../lib/assistant/official-news-intent';
+import { tx } from '../../lib/i18n/tx';
+import { AssistantCompCard, compIdsInText, stripStandaloneCompLinks } from './AssistantCompCard';
+import { AssistantMarkdown } from './AssistantMarkdown';
+import { CheckGlyph, CopyGlyph, FlagGlyph, RotateGlyph, SpinnerGlyph } from './assistant-icons';
+import type { ChatBubble } from './use-assistant-chat';
+import { useSmoothedText } from './use-smoothed-text';
+
+export const iconBtn =
+  'grid size-8 shrink-0 place-items-center rounded-[8px] text-[#8B98A9] hover:text-[#F3F4F6] hover:bg-[#263040]/60 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors';
+
+export function AssistantAnswer({
+  m,
+  isLast,
+  busy,
+  question,
+  comps,
+  lang,
+  copied,
+  onCopy,
+  onRegenerate,
+  onReport,
+  onNavigate,
+}: {
+  m: ChatBubble;
+  isLast: boolean;
+  /** Any reply is streaming (disables regenerate). */
+  busy: boolean;
+  /** The user message this reply answers. */
+  question?: string;
+  comps: MetaComp[];
+  lang: 'vi' | 'en';
+  copied: boolean;
+  onCopy: () => void;
+  onRegenerate: () => void;
+  onReport: () => void;
+  onNavigate: () => void;
+}) {
+  const live = m.status === 'streaming';
+  const { text, settled } = useSmoothedText(m.content, live);
+  const finished = (m.status === 'done' || m.status === 'stopped') && settled;
+
+  const cards =
+    m.status === 'done' && settled
+      ? compIdsInText(m.content)
+          .map((id) => comps.find((c) => c.id === id))
+          .filter((c): c is MetaComp => Boolean(c))
+          // Show the numbers the answer was written from, not a fresher/staler client copy
+          .map((c) => (m.compStats?.[c.id] ? { ...c, ...(m.compStats[c.id] as Pick<MetaComp, 'tier' | 'avgPlace'>) } : c))
+      : [];
+
+  if (m.status === 'error') {
+    return (
+      <div className="space-y-1">
+        <p className="text-[13px] font-medium text-[#F43F5E]">{tx("Couldn't answer", 'Chưa trả lời được')}</p>
+        {m.errorReason && <p className="text-[13px] text-[#9CA3AF]">{m.errorReason}</p>}
+        {isLast && (
+          <button
+            type="button"
+            onClick={onRegenerate}
+            disabled={busy}
+            className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#263040] px-3 text-[13px] text-[#F3F4F6] hover:border-[#3A4659] disabled:opacity-40 cursor-pointer transition-colors"
+          >
+            <RotateGlyph className="size-3.5" />
+            {tx('Try again', 'Thử lại')}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (live && !text) {
+    const readingRiot = question ? needsOfficialNews(question) : false;
+    return (
+      <p className="flex items-center gap-2 text-[13px] text-[#9CA3AF]">
+        <SpinnerGlyph className="size-4" />
+        {readingRiot
+          ? tx("Checking Riot's patch notes…", 'Đang xem ghi chú cập nhật của Riot…')
+          : tx('Thinking…', 'Đang trả lời…')}
+      </p>
+    );
+  }
+
+  return (
+    <>
+      {text && (
+        <AssistantMarkdown
+          text={cards.length ? stripStandaloneCompLinks(text, cards.map((c) => c.id)) : text}
+          streaming={live || !settled}
+          onNavigate={onNavigate}
+        />
+      )}
+
+      {cards.map((c) => (
+        <div key={c.id} className="mt-3">
+          <AssistantCompCard comp={c} lang={lang} onNavigate={onNavigate} />
+        </div>
+      ))}
+
+      {finished && m.sources?.length ? (
+        <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 text-xs text-[#8B98A9]">
+          <span>{tx('Source', 'Nguồn')}</span>
+          {m.sources.map((s) => (
+            <a
+              key={s.url}
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#D1D5DB] underline decoration-white/25 underline-offset-[3px] hover:decoration-white/70"
+            >
+              {s.title} ↗
+            </a>
+          ))}
+        </p>
+      ) : null}
+
+      {finished && (
+        // -ml-2 offsets the icon buttons' inner space so the first icon lines up with the text column
+        <div
+          className={`-ml-2 mt-1 flex items-center gap-0.5 transition-opacity ${
+            isLast ? '' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
+          }`}
+        >
+          {m.content && (
+            <button type="button" onClick={onCopy} title={tx('Copy', 'Sao chép')} aria-label={tx('Copy', 'Sao chép')} className={iconBtn}>
+              {copied ? <CheckGlyph className="size-4 text-[#F3F4F6]" /> : <CopyGlyph className="size-4" />}
+            </button>
+          )}
+          {isLast && (
+            <button type="button" onClick={onRegenerate} disabled={busy} title={tx('Regenerate', 'Tạo lại')} aria-label={tx('Regenerate', 'Tạo lại')} className={iconBtn}>
+              <RotateGlyph className="size-4" />
+            </button>
+          )}
+          {m.content && (
+            <button type="button" onClick={onReport} title={tx('Report this answer', 'Báo câu trả lời sai')} aria-label={tx('Report this answer', 'Báo câu trả lời sai')} className={iconBtn}>
+              <FlagGlyph className="size-4" />
+            </button>
+          )}
+          {m.status === 'stopped' && <span className="ml-1.5 text-xs text-[#9CA3AF]">{tx('Stopped', 'Đã dừng')}</span>}
+          {m.status === 'done' && m.source === 'fallback' && (
+            <span className="ml-1.5 text-xs text-[#6B7280]">{tx('AI busy: results from site data', 'AI đang bận, đây là dữ liệu có sẵn trên site')}</span>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

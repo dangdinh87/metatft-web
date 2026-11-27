@@ -1,0 +1,802 @@
+/**
+ * Localized SEO copy (titles, meta descriptions, headings, sentence templates) per site locale.
+ * Entity names passed in are already in the locale's content language (VI or EN fallback).
+ * Game naming follows each region's official/common term: ĐTCL (vi), 전략적 팀 전투 / 롤토체스 (ko),
+ * 聯盟戰棋 (zh-tw), TFT elsewhere.
+ */
+import type { PageTab } from '../../components/Navbar';
+import type { SiteLang } from './site-config';
+
+export interface SeoCopyContext {
+  patch: string;
+  set: number;
+  champCount: number;
+  traitCount: number;
+}
+
+export interface SeoCopy {
+  game: string;
+  tabLabel: Record<PageTab, string>;
+  tabTitle: (c: SeoCopyContext) => Record<PageTab, string>;
+  tabDesc: (c: SeoCopyContext) => Record<PageTab, string>;
+  sectionsLabel: string;
+  notFound: string;
+  // Tier list
+  compsH1: (c: SeoCopyContext) => string;
+  compTierList: string;
+  tier: string;
+  // Database lists
+  champions: string;
+  traits: string;
+  craftableItems: string;
+  gold: (n: number) => string;
+  // Champion
+  unitTitle: (name: string, c: SeoCopyContext) => string;
+  unitH1: (name: string, c: SeoCopyContext) => string;
+  unitIntro: (name: string, cost: number, traits: string[], c: SeoCopyContext) => string;
+  recommendedItems: string;
+  recommendedItemsText: (items: string[]) => string;
+  ability: string;
+  compsWith: (name: string) => string;
+  /** Shown under an ability whose numbers Riot has not published yet */
+  abilityValuesPending: string;
+  // Item
+  itemTitle: (name: string) => string;
+  itemH1: (name: string) => string;
+  recipe: string;
+  recipeText: (a: string, b: string) => string;
+  buildsInto: string;
+  // Trait
+  traitTitle: (name: string, c: SeoCopyContext) => string;
+  traitH1: (name: string, c: SeoCopyContext) => string;
+  breakpointsText: (bps: number[]) => string;
+  championsText: (names: string[]) => string;
+  traitChampions: (name: string) => string;
+  // Augment
+  augmentTier: Record<1 | 2 | 3, string>;
+  augmentTitle: (name: string, tierLabel: string) => string;
+  augmentH1: (name: string) => string;
+  // Comp
+  compTitle: (name: string, c: SeoCopyContext) => string;
+  compH1: (name: string, c: SeoCopyContext) => string;
+  compStatLine: (tier: string, avg: string, top4: string, win: string) => string;
+  carriesText: (names: string[]) => string;
+  champsAndItems: string;
+  howToPlay: string;
+}
+
+const list = (xs: string[], sep = ', ') => xs.join(sep);
+
+const vi: SeoCopy = {
+  game: 'ĐTCL',
+  tabLabel: { comps: 'Đội hình Meta', explorer: 'Thống kê', builder: 'Xếp đội hình', players: 'Tra cứu kỳ thủ', database: 'Dữ liệu', tools: 'Công cụ' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `MetaTFT - Đội Hình Meta TFT & ĐTCL Mùa ${set} Mạnh Nhất (${patch})`,
+    explorer: `Thống kê tướng, trang bị, lõi ĐTCL ${patch}`,
+    builder: `Xếp Đội Hình ĐTCL Mùa ${set} – Team Builder TFT, Chia Sẻ Bàn Cờ`,
+    players: 'Tra cứu ĐTCL – Lịch sử đấu & hồ sơ kỳ thủ TFT',
+    database: `Dữ liệu ĐTCL Mùa ${set}: tướng, tộc hệ, trang bị, lõi`,
+    tools: 'Công cụ ĐTCL: tính xác suất roll, phân tích lõi',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `MetaTFT.cc — Bảng xếp hạng đội hình Meta TFT & Đấu Trường Chân Lý Mùa ${set} tỷ lệ thắng cao nhất hôm nay. Tra cứu cách lên đồ chuẩn (BIS), Lõi Công Nghệ, Tộc Hệ & dữ liệu PBE cập nhật mỗi 15 phút.`,
+    explorer: `Thống kê tướng, trang bị, tộc hệ và lõi nâng cấp ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank.`,
+    builder: 'Công cụ xếp đội hình ĐTCL trực quan: kéo thả tướng lên bàn cờ, xem tộc hệ kích hoạt, ghép trang bị và chia sẻ đội hình bằng một đường link.',
+    players: 'Tra cứu hồ sơ kỳ thủ ĐTCL theo Riot ID: rank, lịch sử 20 trận gần nhất, đội hình hay chơi và phân tích điểm yếu.',
+    database: `Toàn bộ dữ liệu ĐTCL Mùa ${set}: ${champCount} tướng, ${traitCount} tộc hệ, bảng ghép trang bị và Lõi Công Nghệ.`,
+    tools: 'Công cụ cho kỳ thủ ĐTCL: tính xác suất ra tướng khi roll, phân tích vị trí và gợi ý lõi nâng cấp.',
+  }),
+  sectionsLabel: 'Mục',
+  notFound: 'Không tìm thấy trang',
+  compsH1: ({ patch }) => `Đội hình mạnh nhất ĐTCL ${patch}`,
+  compTierList: 'Bảng xếp hạng đội hình',
+  tier: 'Hạng',
+  champions: 'Tướng',
+  traits: 'Tộc / Hệ',
+  craftableItems: 'Trang bị ghép',
+  gold: (n) => `${n} vàng`,
+  unitTitle: (n, { set }) => `${n} TFT Mùa ${set}: Đồ Chuẩn, Đội Hình & Thông Số Kỹ Năng`,
+  unitH1: (n, { set }) => `${n} – tướng ĐTCL Mùa ${set}`,
+  unitIntro: (n, cost, tr, { set }) => `${n} là tướng ${cost} vàng trong ĐTCL Mùa ${set}${tr.length ? `, thuộc tộc hệ ${list(tr)}` : ''}.`,
+  recommendedItems: 'Trang bị đề xuất',
+  recommendedItemsText: (xs) => ` Trang bị đề xuất: ${list(xs)}.`,
+  ability: 'Kỹ năng',
+  compsWith: (n) => `Đội hình có ${n}`,
+  abilityValuesPending: 'Riot chưa công bố chỉ số kỹ năng của mùa này.',
+  itemTitle: (n) => `${n} ĐTCL: Công Thức Ghép, Công Dụng & Tướng Nên Cầm`,
+  itemH1: (n) => `${n} – trang bị ĐTCL`,
+  recipe: 'Công thức ghép',
+  recipeText: (a, b) => ` Công thức: ${a} + ${b}.`,
+  buildsInto: 'Dùng để ghép',
+  traitTitle: (n, { set }) => `Tộc/Hệ ${n} ĐTCL Mùa ${set}: Mốc Kích Hoạt & Tướng`,
+  traitH1: (n, { set }) => `${n} – tộc hệ ĐTCL Mùa ${set}`,
+  breakpointsText: (b) => ` Mốc kích hoạt: ${list(b.map(String), ' / ')}.`,
+  championsText: (xs) => ` Tướng: ${list(xs)}.`,
+  traitChampions: (n) => `Tướng ${n}`,
+  augmentTier: { 1: 'Lõi Bạc', 2: 'Lõi Vàng', 3: 'Lõi Kim Cương' },
+  augmentTitle: (n) => `Lõi Công Nghệ ${n} ĐTCL: Hiệu Ứng & Cách Dùng`,
+  augmentH1: (n) => `${n} – Lõi Công Nghệ ĐTCL`,
+  compTitle: (n, { set }) => `Đội Hình ${n} ĐTCL Mùa ${set}: Cách Chơi, Đồ Chuẩn & Xếp Bài`,
+  compH1: (n, { patch }) => `Đội hình ${n} – ĐTCL ${patch}`,
+  compStatLine: (t, a, f, w) => `Hạng ${t} · hạng trung bình #${a} · Top 4 ${f}% · Top 1 ${w}%.`,
+  carriesText: (xs) => ` Chủ lực: ${list(xs)}.`,
+  champsAndItems: 'Tướng & trang bị',
+  howToPlay: 'Cách chơi',
+};
+
+const en: SeoCopy = {
+  game: 'TFT',
+  tabLabel: { comps: 'Meta comps', explorer: 'Stats', builder: 'Team builder', players: 'Player lookup', database: 'Database', tools: 'Tools' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `MetaTFT.cc – Best TFT Comps Set ${set} Meta Tier List (${patch})`,
+    explorer: `TFT ${patch} Stats: Champions, Items, Augments`,
+    builder: `TFT Team Builder – Set ${set} Comp Planner`,
+    players: 'TFT Player Lookup – Match History & Profiles',
+    database: `TFT Set ${set} Database: Champions, Traits, Items`,
+    tools: 'TFT Tools: Rolldown Odds & Augment Coach',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `Best TFT comps for patch ${patch} from ranked games of every rank: average placement, top 4 rate, item builds and positioning for every comp.`,
+    explorer: `TFT ${patch} stats for champions, items, traits and augments: average placement and top 4 rate by region and rank.`,
+    builder: 'Visual TFT team builder: drag champions onto the board, see active traits, plan items and share your comp with one link.',
+    players: 'Look up any TFT player by Riot ID: rank, last 20 matches, favourite comps and improvement tips.',
+    database: `Complete TFT Set ${set} database: ${champCount} champions, ${traitCount} traits, item recipes and augments.`,
+    tools: 'TFT tools: rolldown odds calculator, spot analyzer and augment coach.',
+  }),
+  sectionsLabel: 'Sections',
+  notFound: 'Page not found',
+  compsH1: ({ patch }) => `Best TFT comps – patch ${patch}`,
+  compTierList: 'Comp tier list',
+  tier: 'Tier',
+  champions: 'Champions',
+  traits: 'Traits',
+  craftableItems: 'Craftable items',
+  gold: (n) => `${n} gold`,
+  unitTitle: (n, { patch }) => `${n} TFT ${patch} Build: Items, Traits, Ability`,
+  unitH1: (n, { set }) => `${n} – TFT Set ${set} champion`,
+  unitIntro: (n, cost, tr, { set }) => `${n} is a ${cost}-cost champion in TFT Set ${set}${tr.length ? ` with the ${list(tr)} traits` : ''}.`,
+  recommendedItems: 'Recommended items',
+  recommendedItemsText: (xs) => ` Recommended items: ${list(xs)}.`,
+  ability: 'Ability',
+  compsWith: (n) => `Comps with ${n}`,
+  abilityValuesPending: 'Riot has not published the ability numbers for this set yet.',
+  itemTitle: (n) => `${n} – TFT item recipe & stats`,
+  itemH1: (n) => `${n} (TFT item)`,
+  recipe: 'Recipe',
+  recipeText: (a, b) => ` Recipe: ${a} + ${b}.`,
+  buildsInto: 'Builds into',
+  traitTitle: (n, { patch }) => `${n} TFT ${patch}: Breakpoints & Champions`,
+  traitH1: (n, { set }) => `${n} – TFT Set ${set} trait`,
+  breakpointsText: (b) => ` Breakpoints: ${list(b.map(String), ' / ')}.`,
+  championsText: (xs) => ` Champions: ${list(xs)}.`,
+  traitChampions: (n) => `${n} champions`,
+  augmentTier: { 1: 'Silver augment', 2: 'Gold augment', 3: 'Prismatic augment' },
+  augmentTitle: (n, t) => `${n} – TFT augment (${t})`,
+  augmentH1: (n) => `${n} – TFT augment`,
+  compTitle: (n, { patch }) => `${n} – TFT ${patch} comp guide & items`,
+  compH1: (n) => `${n} – TFT comp`,
+  compStatLine: (t, a, f, w) => `Tier ${t} · average placement #${a} · top 4 ${f}% · win ${w}%.`,
+  carriesText: (xs) => ` Carries: ${list(xs)}.`,
+  champsAndItems: 'Champions & items',
+  howToPlay: 'How to play',
+};
+
+const ko: SeoCopy = {
+  game: '롤토체스',
+  tabLabel: { comps: '메타 덱', explorer: '통계', builder: '덱 빌더', players: '전적 검색', database: '데이터베이스', tools: '도구' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `롤토체스 ${patch} 추천 덱 – TFT 메타 티어표`,
+    explorer: `롤토체스 ${patch} 통계: 챔피언, 아이템, 증강`,
+    builder: `롤토체스 덱 빌더 – TFT 시즌 ${set} 덱 짜기`,
+    players: '롤토체스 전적 검색 – TFT 매치 기록 & 프로필',
+    database: `롤토체스 시즌 ${set} 데이터베이스: 챔피언, 시너지, 아이템`,
+    tools: '롤토체스 도구: 리롤 확률 계산기 & 증강 코치',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `챌린저 게임 기반 롤토체스(TFT) ${patch} 추천 덱 티어표: 평균 등수, 순방률(Top 4), 아이템 빌드와 배치.`,
+    explorer: `롤토체스 ${patch} 챔피언·아이템·시너지·증강 통계: 지역과 티어별 평균 등수와 순방률.`,
+    builder: '직관적인 롤토체스 덱 빌더: 챔피언을 보드에 배치하고 활성 시너지와 아이템을 확인한 뒤 링크 하나로 공유하세요.',
+    players: 'Riot ID로 롤토체스 전적 검색: 티어, 최근 20게임, 자주 쓰는 덱과 개선 팁.',
+    database: `롤토체스 시즌 ${set} 전체 데이터: 챔피언 ${champCount}명, 시너지 ${traitCount}개, 아이템 조합표와 증강.`,
+    tools: '롤토체스 도구: 리롤 확률 계산기, 배치 분석기, 증강 코치.',
+  }),
+  sectionsLabel: '메뉴',
+  notFound: '페이지를 찾을 수 없습니다',
+  compsH1: ({ patch }) => `롤토체스 ${patch} 추천 덱`,
+  compTierList: '덱 티어표',
+  tier: '티어',
+  champions: '챔피언',
+  traits: '시너지',
+  craftableItems: '조합 아이템',
+  gold: (n) => `${n}골드`,
+  unitTitle: (n, { patch }) => `${n} 롤토체스 ${patch}: 아이템, 시너지, 스킬`,
+  unitH1: (n, { set }) => `${n} – 롤토체스 시즌 ${set} 챔피언`,
+  unitIntro: (n, cost, tr, { set }) => `${n}은(는) 롤토체스 시즌 ${set}의 ${cost}코스트 챔피언입니다${tr.length ? ` (시너지: ${list(tr)})` : ''}.`,
+  recommendedItems: '추천 아이템',
+  recommendedItemsText: (xs) => ` 추천 아이템: ${list(xs)}.`,
+  ability: '스킬',
+  compsWith: (n) => `${n} 포함 덱`,
+  abilityValuesPending: 'Riot이 이번 시즌 스킬 수치를 아직 공개하지 않았습니다.',
+  itemTitle: (n) => `${n} – 롤토체스 아이템 조합법`,
+  itemH1: (n) => `${n} (롤토체스 아이템)`,
+  recipe: '조합법',
+  recipeText: (a, b) => ` 조합: ${a} + ${b}.`,
+  buildsInto: '상위 아이템',
+  traitTitle: (n, { patch }) => `${n} 롤토체스 ${patch}: 시너지 단계 & 챔피언`,
+  traitH1: (n, { set }) => `${n} – 롤토체스 시즌 ${set} 시너지`,
+  breakpointsText: (b) => ` 단계: ${list(b.map(String), ' / ')}.`,
+  championsText: (xs) => ` 챔피언: ${list(xs)}.`,
+  traitChampions: (n) => `${n} 챔피언`,
+  augmentTier: { 1: '실버 증강', 2: '골드 증강', 3: '프리즘 증강' },
+  augmentTitle: (n, t) => `${n} – 롤토체스 증강 (${t})`,
+  augmentH1: (n) => `${n} – 롤토체스 증강`,
+  compTitle: (n, { patch }) => `${n} – 롤토체스 ${patch} 덱 공략 & 아이템`,
+  compH1: (n) => `${n} – 롤토체스 덱`,
+  compStatLine: (t, a, f, w) => `${t}티어 · 평균 등수 #${a} · 순방률 ${f}% · 1등률 ${w}%.`,
+  carriesText: (xs) => ` 메인 딜러: ${list(xs)}.`,
+  champsAndItems: '챔피언 & 아이템',
+  howToPlay: '운영법',
+};
+
+const ja: SeoCopy = {
+  game: 'TFT',
+  tabLabel: { comps: 'メタ構成', explorer: '統計', builder: 'チームビルダー', players: 'プレイヤー検索', database: 'データベース', tools: 'ツール' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `TFT ${patch} 最強構成 – メタ ティアリスト`,
+    explorer: `TFT ${patch} 統計: チャンピオン・アイテム・オーグメント`,
+    builder: `TFT チームビルダー – セット${set} 構成シミュレーター`,
+    players: 'TFT プレイヤー検索 – 戦績・プロフィール',
+    database: `TFT セット${set} データベース: チャンピオン・特性・アイテム`,
+    tools: 'TFT ツール: リロール確率計算・オーグメントコーチ',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `チャレンジャー帯の試合から集計した TFT ${patch} の最強構成ティアリスト。平均順位、トップ4率、アイテムと配置を構成ごとに掲載。`,
+    explorer: `TFT ${patch} のチャンピオン・アイテム・特性・オーグメント統計。地域とランク別の平均順位とトップ4率。`,
+    builder: 'ビジュアルな TFT チームビルダー。チャンピオンを盤面に置き、発動中の特性とアイテムを確認してリンクで共有。',
+    players: 'Riot ID で TFT プレイヤーを検索: ランク、直近20試合、よく使う構成と改善のヒント。',
+    database: `TFT セット${set} の全データ: チャンピオン${champCount}体、特性${traitCount}種、アイテム合成表とオーグメント。`,
+    tools: 'TFT ツール: リロール確率計算機、配置アナライザー、オーグメントコーチ。',
+  }),
+  sectionsLabel: 'メニュー',
+  notFound: 'ページが見つかりません',
+  compsH1: ({ patch }) => `TFT ${patch} 最強構成`,
+  compTierList: '構成ティアリスト',
+  tier: 'ティア',
+  champions: 'チャンピオン',
+  traits: '特性',
+  craftableItems: '合成アイテム',
+  gold: (n) => `${n}ゴールド`,
+  unitTitle: (n, { patch }) => `${n} TFT ${patch}: アイテム・特性・スキル`,
+  unitH1: (n, { set }) => `${n} – TFT セット${set} チャンピオン`,
+  unitIntro: (n, cost, tr, { set }) => `${n}は TFT セット${set}の${cost}コストチャンピオンです${tr.length ? `（特性: ${list(tr)}）` : ''}。`,
+  recommendedItems: 'おすすめアイテム',
+  recommendedItemsText: (xs) => ` おすすめアイテム: ${list(xs)}。`,
+  ability: 'スキル',
+  compsWith: (n) => `${n}を使う構成`,
+  abilityValuesPending: 'Riotはこのセットのスキル数値をまだ公開していません。',
+  itemTitle: (n) => `${n} – TFT アイテム合成レシピ`,
+  itemH1: (n) => `${n}（TFT アイテム）`,
+  recipe: '合成レシピ',
+  recipeText: (a, b) => ` レシピ: ${a} + ${b}。`,
+  buildsInto: '合成先',
+  traitTitle: (n, { patch }) => `${n} TFT ${patch}: 発動段階とチャンピオン`,
+  traitH1: (n, { set }) => `${n} – TFT セット${set} 特性`,
+  breakpointsText: (b) => ` 発動段階: ${list(b.map(String), ' / ')}。`,
+  championsText: (xs) => ` チャンピオン: ${list(xs)}。`,
+  traitChampions: (n) => `${n}のチャンピオン`,
+  augmentTier: { 1: 'シルバーオーグメント', 2: 'ゴールドオーグメント', 3: 'プリズムオーグメント' },
+  augmentTitle: (n, t) => `${n} – TFT オーグメント（${t}）`,
+  augmentH1: (n) => `${n} – TFT オーグメント`,
+  compTitle: (n, { patch }) => `${n} – TFT ${patch} 構成ガイドとアイテム`,
+  compH1: (n) => `${n} – TFT 構成`,
+  compStatLine: (t, a, f, w) => `ティア${t} · 平均順位 #${a} · トップ4率 ${f}% · 1位率 ${w}%。`,
+  carriesText: (xs) => ` キャリー: ${list(xs)}。`,
+  champsAndItems: 'チャンピオンとアイテム',
+  howToPlay: '立ち回り',
+};
+
+const zhTw: SeoCopy = {
+  game: '聯盟戰棋',
+  tabLabel: { comps: '強勢陣容', explorer: '數據統計', builder: '陣容模擬', players: '玩家查詢', database: '資料庫', tools: '工具' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `聯盟戰棋 ${patch} 最強陣容 – TFT 版本強度排行`,
+    explorer: `聯盟戰棋 ${patch} 數據: 英雄、裝備、強化`,
+    builder: `聯盟戰棋陣容模擬器 – 第${set}季排陣容`,
+    players: '聯盟戰棋玩家查詢 – 對戰紀錄與個人資料',
+    database: `聯盟戰棋第${set}季資料庫: 英雄、羈絆、裝備`,
+    tools: '聯盟戰棋工具: 洗牌機率計算與強化建議',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `依菁英對戰統計的聯盟戰棋 ${patch} 最強陣容排行: 平均名次、前四率、各陣容的出裝與站位。`,
+    explorer: `聯盟戰棋 ${patch} 英雄、裝備、羈絆與強化數據: 依伺服器與牌位的平均名次和前四率。`,
+    builder: '視覺化聯盟戰棋陣容模擬器: 把英雄放上棋盤、查看啟動的羈絆與裝備，一個連結即可分享。',
+    players: '用 Riot ID 查詢聯盟戰棋玩家: 牌位、最近 20 場、常用陣容與改進建議。',
+    database: `聯盟戰棋第${set}季完整資料: ${champCount} 位英雄、${traitCount} 種羈絆、裝備合成表與強化。`,
+    tools: '聯盟戰棋工具: 洗牌機率計算器、站位分析與強化建議。',
+  }),
+  sectionsLabel: '選單',
+  notFound: '找不到頁面',
+  compsH1: ({ patch }) => `聯盟戰棋 ${patch} 最強陣容`,
+  compTierList: '陣容強度排行',
+  tier: '等級',
+  champions: '英雄',
+  traits: '羈絆',
+  craftableItems: '合成裝備',
+  gold: (n) => `${n} 金幣`,
+  unitTitle: (n, { patch }) => `${n} 聯盟戰棋 ${patch}: 出裝、羈絆、技能`,
+  unitH1: (n, { set }) => `${n} – 聯盟戰棋第${set}季英雄`,
+  unitIntro: (n, cost, tr, { set }) => `${n} 是聯盟戰棋第${set}季的 ${cost} 費英雄${tr.length ? `，羈絆為 ${list(tr, '、')}` : ''}。`,
+  recommendedItems: '推薦裝備',
+  recommendedItemsText: (xs) => ` 推薦裝備: ${list(xs, '、')}。`,
+  ability: '技能',
+  compsWith: (n) => `含有 ${n} 的陣容`,
+  abilityValuesPending: 'Riot 尚未公布本賽季的技能數值。',
+  itemTitle: (n) => `${n} – 聯盟戰棋裝備合成`,
+  itemH1: (n) => `${n}（聯盟戰棋裝備）`,
+  recipe: '合成公式',
+  recipeText: (a, b) => ` 合成: ${a} + ${b}。`,
+  buildsInto: '可合成',
+  traitTitle: (n, { patch }) => `${n} 聯盟戰棋 ${patch}: 羈絆階段與英雄`,
+  traitH1: (n, { set }) => `${n} – 聯盟戰棋第${set}季羈絆`,
+  breakpointsText: (b) => ` 啟動階段: ${list(b.map(String), ' / ')}。`,
+  championsText: (xs) => ` 英雄: ${list(xs, '、')}。`,
+  traitChampions: (n) => `${n} 英雄`,
+  augmentTier: { 1: '白銀強化', 2: '黃金強化', 3: '稜鏡強化' },
+  augmentTitle: (n, t) => `${n} – 聯盟戰棋強化（${t}）`,
+  augmentH1: (n) => `${n} – 聯盟戰棋強化`,
+  compTitle: (n, { patch }) => `${n} – 聯盟戰棋 ${patch} 陣容攻略與出裝`,
+  compH1: (n) => `${n} – 聯盟戰棋陣容`,
+  compStatLine: (t, a, f, w) => `${t} 級 · 平均名次 #${a} · 前四率 ${f}% · 吃雞率 ${w}%。`,
+  carriesText: (xs) => ` 主力: ${list(xs, '、')}。`,
+  champsAndItems: '英雄與裝備',
+  howToPlay: '玩法',
+};
+
+const th: SeoCopy = {
+  game: 'TFT',
+  tabLabel: { comps: 'คอมพ์เมต้า', explorer: 'สถิติ', builder: 'จัดทีม', players: 'ค้นหาผู้เล่น', database: 'ฐานข้อมูล', tools: 'เครื่องมือ' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `คอมพ์ TFT ที่ดีที่สุด ${patch} – เทียร์ลิสต์เมต้า`,
+    explorer: `สถิติ TFT ${patch}: แชมเปี้ยน ไอเทม ออคเมนต์`,
+    builder: `จัดทีม TFT – วางแผนคอมพ์เซ็ต ${set}`,
+    players: 'ค้นหาผู้เล่น TFT – ประวัติการแข่งและโปรไฟล์',
+    database: `ฐานข้อมูล TFT เซ็ต ${set}: แชมเปี้ยน เทรท ไอเทม`,
+    tools: 'เครื่องมือ TFT: คำนวณโอกาสรีโรล และโค้ชออคเมนต์',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `เทียร์ลิสต์คอมพ์ TFT แพตช์ ${patch} จากเกมแรงก์ทุกระดับ: อันดับเฉลี่ย อัตราท็อป 4 การออกไอเทม และการวางตำแหน่ง`,
+    explorer: `สถิติ TFT ${patch} ของแชมเปี้ยน ไอเทม เทรท และออคเมนต์: อันดับเฉลี่ยและอัตราท็อป 4 แยกตามภูมิภาคและแรงก์`,
+    builder: 'เครื่องมือจัดทีม TFT แบบเห็นภาพ: วางแชมเปี้ยนบนกระดาน ดูเทรทที่ทำงาน วางแผนไอเทม และแชร์ด้วยลิงก์เดียว',
+    players: 'ค้นหาผู้เล่น TFT ด้วย Riot ID: แรงก์ 20 เกมล่าสุด คอมพ์ที่ใช้บ่อย และคำแนะนำ',
+    database: `ข้อมูล TFT เซ็ต ${set} ครบถ้วน: แชมเปี้ยน ${champCount} ตัว เทรท ${traitCount} แบบ ตารางรวมไอเทม และออคเมนต์`,
+    tools: 'เครื่องมือ TFT: คำนวณโอกาสรีโรล วิเคราะห์ตำแหน่ง และโค้ชออคเมนต์',
+  }),
+  sectionsLabel: 'เมนู',
+  notFound: 'ไม่พบหน้านี้',
+  compsH1: ({ patch }) => `คอมพ์ TFT ที่ดีที่สุด – แพตช์ ${patch}`,
+  compTierList: 'เทียร์ลิสต์คอมพ์',
+  tier: 'เทียร์',
+  champions: 'แชมเปี้ยน',
+  traits: 'เทรท',
+  craftableItems: 'ไอเทมรวม',
+  gold: (n) => `${n} ทอง`,
+  unitTitle: (n, { patch }) => `${n} TFT ${patch}: ไอเทม เทรท สกิล`,
+  unitH1: (n, { set }) => `${n} – แชมเปี้ยน TFT เซ็ต ${set}`,
+  unitIntro: (n, cost, tr, { set }) => `${n} เป็นแชมเปี้ยน ${cost} ทองใน TFT เซ็ต ${set}${tr.length ? ` มีเทรท ${list(tr)}` : ''}`,
+  recommendedItems: 'ไอเทมแนะนำ',
+  recommendedItemsText: (xs) => ` ไอเทมแนะนำ: ${list(xs)}`,
+  ability: 'สกิล',
+  compsWith: (n) => `คอมพ์ที่มี ${n}`,
+  abilityValuesPending: 'Riot ยังไม่ได้เปิดเผยตัวเลขสกิลของเซ็ตนี้',
+  itemTitle: (n) => `${n} – สูตรรวมไอเทม TFT`,
+  itemH1: (n) => `${n} (ไอเทม TFT)`,
+  recipe: 'สูตรรวม',
+  recipeText: (a, b) => ` สูตร: ${a} + ${b}`,
+  buildsInto: 'รวมเป็น',
+  traitTitle: (n, { patch }) => `${n} TFT ${patch}: ขั้นเทรทและแชมเปี้ยน`,
+  traitH1: (n, { set }) => `${n} – เทรท TFT เซ็ต ${set}`,
+  breakpointsText: (b) => ` ขั้น: ${list(b.map(String), ' / ')}`,
+  championsText: (xs) => ` แชมเปี้ยน: ${list(xs)}`,
+  traitChampions: (n) => `แชมเปี้ยน ${n}`,
+  augmentTier: { 1: 'ออคเมนต์เงิน', 2: 'ออคเมนต์ทอง', 3: 'ออคเมนต์ปริซึม' },
+  augmentTitle: (n, t) => `${n} – ออคเมนต์ TFT (${t})`,
+  augmentH1: (n) => `${n} – ออคเมนต์ TFT`,
+  compTitle: (n, { patch }) => `${n} – คู่มือคอมพ์ TFT ${patch} และไอเทม`,
+  compH1: (n) => `${n} – คอมพ์ TFT`,
+  compStatLine: (t, a, f, w) => `เทียร์ ${t} · อันดับเฉลี่ย #${a} · ท็อป 4 ${f}% · ชนะ ${w}%`,
+  carriesText: (xs) => ` ตัวแครี่: ${list(xs)}`,
+  champsAndItems: 'แชมเปี้ยนและไอเทม',
+  howToPlay: 'วิธีเล่น',
+};
+
+const id: SeoCopy = {
+  game: 'TFT',
+  tabLabel: { comps: 'Comp meta', explorer: 'Statistik', builder: 'Team builder', players: 'Cari pemain', database: 'Database', tools: 'Alat' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `Comp TFT Terbaik ${patch} – Tier List Meta`,
+    explorer: `Statistik TFT ${patch}: Champion, Item, Augment`,
+    builder: `TFT Team Builder – Perencana Comp Set ${set}`,
+    players: 'Cari Pemain TFT – Riwayat Match & Profil',
+    database: `Database TFT Set ${set}: Champion, Trait, Item`,
+    tools: 'Alat TFT: Peluang Reroll & Pelatih Augment',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `Tier list comp TFT patch ${patch} dari game ranked semua rank: rata-rata peringkat, rasio top 4, build item dan posisi untuk setiap comp.`,
+    explorer: `Statistik TFT ${patch} untuk champion, item, trait dan augment: rata-rata peringkat dan rasio top 4 per region dan rank.`,
+    builder: 'Team builder TFT visual: taruh champion di papan, lihat trait aktif, rencanakan item dan bagikan comp dengan satu link.',
+    players: 'Cari pemain TFT dengan Riot ID: rank, 20 match terakhir, comp favorit dan tips perbaikan.',
+    database: `Database lengkap TFT Set ${set}: ${champCount} champion, ${traitCount} trait, resep item dan augment.`,
+    tools: 'Alat TFT: kalkulator peluang reroll, analisis posisi dan pelatih augment.',
+  }),
+  sectionsLabel: 'Menu',
+  notFound: 'Halaman tidak ditemukan',
+  compsH1: ({ patch }) => `Comp TFT terbaik – patch ${patch}`,
+  compTierList: 'Tier list comp',
+  tier: 'Tier',
+  champions: 'Champion',
+  traits: 'Trait',
+  craftableItems: 'Item gabungan',
+  gold: (n) => `${n} gold`,
+  unitTitle: (n, { patch }) => `${n} TFT ${patch}: Item, Trait, Skill`,
+  unitH1: (n, { set }) => `${n} – champion TFT Set ${set}`,
+  unitIntro: (n, cost, tr, { set }) => `${n} adalah champion ${cost} gold di TFT Set ${set}${tr.length ? ` dengan trait ${list(tr)}` : ''}.`,
+  recommendedItems: 'Item rekomendasi',
+  recommendedItemsText: (xs) => ` Item rekomendasi: ${list(xs)}.`,
+  ability: 'Skill',
+  compsWith: (n) => `Comp dengan ${n}`,
+  abilityValuesPending: 'Riot belum merilis angka skill untuk set ini.',
+  itemTitle: (n) => `${n} – resep item TFT`,
+  itemH1: (n) => `${n} (item TFT)`,
+  recipe: 'Resep',
+  recipeText: (a, b) => ` Resep: ${a} + ${b}.`,
+  buildsInto: 'Menjadi',
+  traitTitle: (n, { patch }) => `${n} TFT ${patch}: Tahap Trait & Champion`,
+  traitH1: (n, { set }) => `${n} – trait TFT Set ${set}`,
+  breakpointsText: (b) => ` Tahap: ${list(b.map(String), ' / ')}.`,
+  championsText: (xs) => ` Champion: ${list(xs)}.`,
+  traitChampions: (n) => `Champion ${n}`,
+  augmentTier: { 1: 'Augment Silver', 2: 'Augment Gold', 3: 'Augment Prismatic' },
+  augmentTitle: (n, t) => `${n} – augment TFT (${t})`,
+  augmentH1: (n) => `${n} – augment TFT`,
+  compTitle: (n, { patch }) => `${n} – panduan comp TFT ${patch} & item`,
+  compH1: (n) => `${n} – comp TFT`,
+  compStatLine: (t, a, f, w) => `Tier ${t} · rata-rata peringkat #${a} · top 4 ${f}% · menang ${w}%.`,
+  carriesText: (xs) => ` Carry: ${list(xs)}.`,
+  champsAndItems: 'Champion & item',
+  howToPlay: 'Cara main',
+};
+
+const ptBr: SeoCopy = {
+  game: 'TFT',
+  tabLabel: { comps: 'Comps meta', explorer: 'Estatísticas', builder: 'Montador de time', players: 'Buscar jogador', database: 'Banco de dados', tools: 'Ferramentas' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `Melhores Comps TFT ${patch} – Tier List do Meta`,
+    explorer: `Estatísticas TFT ${patch}: Campeões, Itens, Aumentos`,
+    builder: `Montador de Time TFT – Planejador do Set ${set}`,
+    players: 'Buscar Jogador TFT – Histórico de Partidas e Perfil',
+    database: `Banco de Dados TFT Set ${set}: Campeões, Traços, Itens`,
+    tools: 'Ferramentas TFT: Chances de Rolagem e Coach de Aumentos',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `Tier list das melhores comps de TFT no patch ${patch} com partidas de Desafiante: colocação média, taxa de top 4, itens e posicionamento de cada comp.`,
+    explorer: `Estatísticas de TFT ${patch} para campeões, itens, traços e aumentos: colocação média e taxa de top 4 por região e elo.`,
+    builder: 'Montador de time de TFT visual: coloque campeões no tabuleiro, veja traços ativos, planeje itens e compartilhe com um link.',
+    players: 'Busque qualquer jogador de TFT pelo Riot ID: elo, últimas 20 partidas, comps favoritas e dicas de melhoria.',
+    database: `Banco de dados completo do TFT Set ${set}: ${champCount} campeões, ${traitCount} traços, receitas de itens e aumentos.`,
+    tools: 'Ferramentas de TFT: calculadora de chances de rolagem, analisador de posição e coach de aumentos.',
+  }),
+  sectionsLabel: 'Seções',
+  notFound: 'Página não encontrada',
+  compsH1: ({ patch }) => `Melhores comps TFT – patch ${patch}`,
+  compTierList: 'Tier list de comps',
+  tier: 'Tier',
+  champions: 'Campeões',
+  traits: 'Traços',
+  craftableItems: 'Itens combinados',
+  gold: (n) => `${n} de ouro`,
+  unitTitle: (n, { patch }) => `${n} TFT ${patch}: Itens, Traços, Habilidade`,
+  unitH1: (n, { set }) => `${n} – campeão do TFT Set ${set}`,
+  unitIntro: (n, cost, tr, { set }) => `${n} é um campeão de custo ${cost} no TFT Set ${set}${tr.length ? ` com os traços ${list(tr)}` : ''}.`,
+  recommendedItems: 'Itens recomendados',
+  recommendedItemsText: (xs) => ` Itens recomendados: ${list(xs)}.`,
+  ability: 'Habilidade',
+  compsWith: (n) => `Comps com ${n}`,
+  abilityValuesPending: 'A Riot ainda não publicou os números das habilidades deste set.',
+  itemTitle: (n) => `${n} – receita de item TFT`,
+  itemH1: (n) => `${n} (item de TFT)`,
+  recipe: 'Receita',
+  recipeText: (a, b) => ` Receita: ${a} + ${b}.`,
+  buildsInto: 'Vira',
+  traitTitle: (n, { patch }) => `${n} TFT ${patch}: Níveis do Traço e Campeões`,
+  traitH1: (n, { set }) => `${n} – traço do TFT Set ${set}`,
+  breakpointsText: (b) => ` Níveis: ${list(b.map(String), ' / ')}.`,
+  championsText: (xs) => ` Campeões: ${list(xs)}.`,
+  traitChampions: (n) => `Campeões ${n}`,
+  augmentTier: { 1: 'Aumento de Prata', 2: 'Aumento de Ouro', 3: 'Aumento Prismático' },
+  augmentTitle: (n, t) => `${n} – aumento de TFT (${t})`,
+  augmentH1: (n) => `${n} – aumento de TFT`,
+  compTitle: (n, { patch }) => `${n} – guia de comp TFT ${patch} e itens`,
+  compH1: (n) => `${n} – comp de TFT`,
+  compStatLine: (t, a, f, w) => `Tier ${t} · colocação média #${a} · top 4 ${f}% · vitória ${w}%.`,
+  carriesText: (xs) => ` Carregadores: ${list(xs)}.`,
+  champsAndItems: 'Campeões e itens',
+  howToPlay: 'Como jogar',
+};
+
+const es: SeoCopy = {
+  game: 'TFT',
+  tabLabel: { comps: 'Comps meta', explorer: 'Estadísticas', builder: 'Creador de equipos', players: 'Buscar jugador', database: 'Base de datos', tools: 'Herramientas' },
+  tabTitle: ({ patch, set }) => ({
+    comps: `Mejores Comps de TFT ${patch} – Tier List del Meta`,
+    explorer: `Estadísticas de TFT ${patch}: Campeones, Objetos, Aumentos`,
+    builder: `Creador de Equipos TFT – Planificador del Set ${set}`,
+    players: 'Buscar Jugador de TFT – Historial de Partidas y Perfil',
+    database: `Base de Datos de TFT Set ${set}: Campeones, Rasgos, Objetos`,
+    tools: 'Herramientas de TFT: Probabilidades de Reroll y Coach de Aumentos',
+  }),
+  tabDesc: ({ patch, set, champCount, traitCount }) => ({
+    comps: `Tier list de las mejores comps de TFT en el parche ${patch} con partidas de Retador: posición media, tasa de top 4, objetos y posicionamiento de cada comp.`,
+    explorer: `Estadísticas de TFT ${patch} de campeones, objetos, rasgos y aumentos: posición media y tasa de top 4 por región y rango.`,
+    builder: 'Creador de equipos de TFT visual: coloca campeones en el tablero, mira los rasgos activos, planea objetos y compártelo con un enlace.',
+    players: 'Busca a cualquier jugador de TFT por Riot ID: rango, últimas 20 partidas, comps favoritas y consejos de mejora.',
+    database: `Base de datos completa de TFT Set ${set}: ${champCount} campeones, ${traitCount} rasgos, recetas de objetos y aumentos.`,
+    tools: 'Herramientas de TFT: calculadora de probabilidades de reroll, analizador de posición y coach de aumentos.',
+  }),
+  sectionsLabel: 'Secciones',
+  notFound: 'Página no encontrada',
+  compsH1: ({ patch }) => `Mejores comps de TFT – parche ${patch}`,
+  compTierList: 'Tier list de comps',
+  tier: 'Tier',
+  champions: 'Campeones',
+  traits: 'Rasgos',
+  craftableItems: 'Objetos combinados',
+  gold: (n) => `${n} de oro`,
+  unitTitle: (n, { patch }) => `${n} TFT ${patch}: Objetos, Rasgos, Habilidad`,
+  unitH1: (n, { set }) => `${n} – campeón de TFT Set ${set}`,
+  unitIntro: (n, cost, tr, { set }) => `${n} es un campeón de coste ${cost} en TFT Set ${set}${tr.length ? ` con los rasgos ${list(tr)}` : ''}.`,
+  recommendedItems: 'Objetos recomendados',
+  recommendedItemsText: (xs) => ` Objetos recomendados: ${list(xs)}.`,
+  ability: 'Habilidad',
+  compsWith: (n) => `Comps con ${n}`,
+  abilityValuesPending: 'Riot aún no ha publicado los números de las habilidades de este set.',
+  itemTitle: (n) => `${n} – receta de objeto de TFT`,
+  itemH1: (n) => `${n} (objeto de TFT)`,
+  recipe: 'Receta',
+  recipeText: (a, b) => ` Receta: ${a} + ${b}.`,
+  buildsInto: 'Se convierte en',
+  traitTitle: (n, { patch }) => `${n} TFT ${patch}: Niveles del Rasgo y Campeones`,
+  traitH1: (n, { set }) => `${n} – rasgo de TFT Set ${set}`,
+  breakpointsText: (b) => ` Niveles: ${list(b.map(String), ' / ')}.`,
+  championsText: (xs) => ` Campeones: ${list(xs)}.`,
+  traitChampions: (n) => `Campeones ${n}`,
+  augmentTier: { 1: 'Aumento de Plata', 2: 'Aumento de Oro', 3: 'Aumento Prismático' },
+  augmentTitle: (n, t) => `${n} – aumento de TFT (${t})`,
+  augmentH1: (n) => `${n} – aumento de TFT`,
+  compTitle: (n, { patch }) => `${n} – guía de comp de TFT ${patch} y objetos`,
+  compH1: (n) => `${n} – comp de TFT`,
+  compStatLine: (t, a, f, w) => `Tier ${t} · posición media #${a} · top 4 ${f}% · victoria ${w}%.`,
+  carriesText: (xs) => ` Carries: ${list(xs)}.`,
+  champsAndItems: 'Campeones y objetos',
+  howToPlay: 'Cómo jugar',
+};
+
+export const SEO_COPY: Record<SiteLang, SeoCopy> = {
+  vi,
+  en,
+  ko,
+  ja,
+  'zh-tw': zhTw,
+  th,
+  id,
+  'pt-br': ptBr,
+  es,
+};
+
+/** Copy for /players/{region}/{name-tag} profile pages. */
+export interface PlayerCopy {
+  title: (riotId: string, region: string) => string;
+  h1: (riotId: string) => string;
+  intro: (riotId: string, region: string, games: number, avg: string, top4: string, win: string) => string;
+  /** Description for a player we hold no games for yet (page stays noindex). */
+  noData: (riotId: string, region: string) => string;
+  rank: (tier: string, lp: number) => string;
+  recentPlacements: string;
+  mostPlayedComps: string;
+  mostPlayedChampions: string;
+  games: (n: number) => string;
+}
+
+export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
+  vi: {
+    title: (r, reg) => `${r} – Hồ sơ ĐTCL ${reg}: lịch sử đấu, hạng TB, đội hình`,
+    h1: (r) => `${r} – hồ sơ kỳ thủ ĐTCL`,
+    intro: (r, reg, g, a, f, w) => `${r} (${reg}) có ${g} trận xếp hạng trong dữ liệu: hạng trung bình #${a}, Top 4 ${f}%, Top 1 ${w}%.`,
+    noData: (r, reg) => `Tra cứu hồ sơ ĐTCL của ${r} (${reg}): rank, lịch sử đấu gần nhất và đội hình hay chơi.`,
+    rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
+    recentPlacements: 'Thứ hạng gần đây',
+    mostPlayedComps: 'Đội hình hay chơi',
+    mostPlayedChampions: 'Tướng hay dùng',
+    games: (n) => `${n} trận`,
+  },
+  en: {
+    title: (r, reg) => `${r} – TFT Profile ${reg}: Match History, Avg Place, Comps`,
+    h1: (r) => `${r} – TFT player profile`,
+    intro: (r, reg, g, a, f, w) => `${r} (${reg}) has ${g} ranked games in our data: average placement #${a}, top 4 ${f}%, win ${w}%.`,
+    noData: (r, reg) => `TFT profile of ${r} (${reg}): rank, recent match history and favourite comps.`,
+    rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
+    recentPlacements: 'Recent placements',
+    mostPlayedComps: 'Most played comps',
+    mostPlayedChampions: 'Most played champions',
+    games: (n) => `${n} games`,
+  },
+  ko: {
+    title: (r, reg) => `${r} – 롤토체스 전적 ${reg}: 매치 기록, 평균 등수, 덱`,
+    h1: (r) => `${r} – 롤토체스 전적`,
+    intro: (r, reg, g, a, f, w) => `${r} (${reg})의 챌린저 게임 ${g}판 기록: 평균 등수 #${a}, 순방률 ${f}%, 1등률 ${w}%.`,
+    noData: (r, reg) => `${r} (${reg})의 롤토체스 전적: 티어, 최근 매치 기록, 자주 쓰는 덱.`,
+    rank: (t, lp) => `티어: ${t} ${lp} LP.`,
+    recentPlacements: '최근 등수',
+    mostPlayedComps: '자주 쓰는 덱',
+    mostPlayedChampions: '자주 쓰는 챔피언',
+    games: (n) => `${n}게임`,
+  },
+  ja: {
+    title: (r, reg) => `${r} – TFT 戦績 ${reg}: 試合履歴・平均順位・構成`,
+    h1: (r) => `${r} – TFT プレイヤー戦績`,
+    intro: (r, reg, g, a, f, w) => `${r}（${reg}）のチャレンジャー帯 ${g} 試合: 平均順位 #${a}、トップ4率 ${f}%、1位率 ${w}%。`,
+    noData: (r, reg) => `${r}（${reg}）の TFT 戦績: ランク、最近の試合履歴、よく使う構成。`,
+    rank: (t, lp) => `ランク: ${t} ${lp} LP。`,
+    recentPlacements: '最近の順位',
+    mostPlayedComps: 'よく使う構成',
+    mostPlayedChampions: 'よく使うチャンピオン',
+    games: (n) => `${n}試合`,
+  },
+  'zh-tw': {
+    title: (r, reg) => `${r} – 聯盟戰棋戰績 ${reg}: 對戰紀錄、平均名次、陣容`,
+    h1: (r) => `${r} – 聯盟戰棋玩家戰績`,
+    intro: (r, reg, g, a, f, w) => `${r}（${reg}）在我們資料中有 ${g} 場菁英對戰: 平均名次 #${a}、前四率 ${f}%、吃雞率 ${w}%。`,
+    noData: (r, reg) => `${r}（${reg}）的聯盟戰棋戰績: 牌位、最近對戰紀錄與常用陣容。`,
+    rank: (t, lp) => `牌位: ${t} ${lp} LP。`,
+    recentPlacements: '最近名次',
+    mostPlayedComps: '常用陣容',
+    mostPlayedChampions: '常用英雄',
+    games: (n) => `${n} 場`,
+  },
+  th: {
+    title: (r, reg) => `${r} – โปรไฟล์ TFT ${reg}: ประวัติการแข่ง อันดับเฉลี่ย คอมพ์`,
+    h1: (r) => `${r} – โปรไฟล์ผู้เล่น TFT`,
+    intro: (r, reg, g, a, f, w) => `${r} (${reg}) มี ${g} เกมแรงก์ในข้อมูลของเรา: อันดับเฉลี่ย #${a} ท็อป 4 ${f}% ชนะ ${w}%`,
+    noData: (r, reg) => `โปรไฟล์ TFT ของ ${r} (${reg}): แรงก์ ประวัติการแข่งล่าสุด และคอมพ์ที่ใช้บ่อย`,
+    rank: (t, lp) => `แรงก์: ${t} ${lp} LP`,
+    recentPlacements: 'อันดับล่าสุด',
+    mostPlayedComps: 'คอมพ์ที่ใช้บ่อย',
+    mostPlayedChampions: 'แชมเปี้ยนที่ใช้บ่อย',
+    games: (n) => `${n} เกม`,
+  },
+  id: {
+    title: (r, reg) => `${r} – Profil TFT ${reg}: Riwayat Match, Rata-rata, Comp`,
+    h1: (r) => `${r} – profil pemain TFT`,
+    intro: (r, reg, g, a, f, w) => `${r} (${reg}) punya ${g} game ranked di data kami: rata-rata peringkat #${a}, top 4 ${f}%, menang ${w}%.`,
+    noData: (r, reg) => `Profil TFT ${r} (${reg}): rank, riwayat match terbaru dan comp favorit.`,
+    rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
+    recentPlacements: 'Peringkat terbaru',
+    mostPlayedComps: 'Comp paling sering',
+    mostPlayedChampions: 'Champion paling sering',
+    games: (n) => `${n} game`,
+  },
+  'pt-br': {
+    title: (r, reg) => `${r} – Perfil TFT ${reg}: Histórico, Colocação Média, Comps`,
+    h1: (r) => `${r} – perfil de jogador de TFT`,
+    intro: (r, reg, g, a, f, w) => `${r} (${reg}) tem ${g} partidas de Desafiante nos nossos dados: colocação média #${a}, top 4 ${f}%, vitória ${w}%.`,
+    noData: (r, reg) => `Perfil de TFT de ${r} (${reg}): elo, histórico recente e comps favoritas.`,
+    rank: (t, lp) => `Elo: ${t} ${lp} PDL.`,
+    recentPlacements: 'Colocações recentes',
+    mostPlayedComps: 'Comps mais jogadas',
+    mostPlayedChampions: 'Campeões mais usados',
+    games: (n) => `${n} partidas`,
+  },
+  es: {
+    title: (r, reg) => `${r} – Perfil de TFT ${reg}: Historial, Posición Media, Comps`,
+    h1: (r) => `${r} – perfil de jugador de TFT`,
+    intro: (r, reg, g, a, f, w) => `${r} (${reg}) tiene ${g} partidas de Retador en nuestros datos: posición media #${a}, top 4 ${f}%, victoria ${w}%.`,
+    noData: (r, reg) => `Perfil de TFT de ${r} (${reg}): rango, historial reciente y comps favoritas.`,
+    rank: (t, lp) => `Rango: ${t} ${lp} PL.`,
+    recentPlacements: 'Posiciones recientes',
+    mostPlayedComps: 'Comps más jugadas',
+    mostPlayedChampions: 'Campeones más usados',
+    games: (n) => `${n} partidas`,
+  },
+};
+
+/** Copy for the entity list pages /champions, /items, /traits, /augments. */
+export interface HubCopy {
+  title: string;
+  description: string;
+  h1: string;
+}
+type HubKey = 'champions' | 'items' | 'traits' | 'augments';
+
+export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, HubCopy>> = {
+  vi: ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `Tướng ĐTCL Mùa ${set} (${patch}): Danh Sách ${champCount} Tướng, Tộc Hệ & Đồ Chuẩn`, h1: `Danh sách tướng ĐTCL Mùa ${set}`, description: `Toàn bộ ${champCount} tướng Đấu Trường Chân Lý Mùa ${set} theo giá vàng: tộc hệ, kỹ năng, trang bị chuẩn và đội hình mạnh nhất cho từng tướng.` },
+    items: { title: `Bảng Ghép Đồ ĐTCL Mùa ${set} (${patch}): Công Thức Trang Bị TFT Đầy Đủ`, h1: `Bảng ghép đồ ĐTCL Mùa ${set}`, description: `Công thức ghép trang bị ĐTCL Mùa ${set}: mảnh đồ nào ghép ra trang bị nào, công dụng từng món và tướng nên cầm, cập nhật bản ${patch}.` },
+    traits: { title: `Tộc Hệ ĐTCL Mùa ${set} (${patch}): Mốc Kích Hoạt & Tướng Từng Tộc Hệ`, h1: `Tộc hệ ĐTCL Mùa ${set}`, description: `Tất cả ${traitCount} tộc hệ ĐTCL Mùa ${set}: mốc kích hoạt, hiệu ứng và danh sách tướng của từng tộc/hệ, bản ${patch}.` },
+    augments: { title: `Lõi Công Nghệ ĐTCL Mùa ${set} (${patch}): Danh Sách Lõi Bạc, Vàng, Kim Cương`, h1: `Lõi Công Nghệ ĐTCL Mùa ${set}`, description: `Danh sách Lõi Công Nghệ (lõi nâng cấp) ĐTCL Mùa ${set} theo bậc Bạc, Vàng, Kim Cương kèm hiệu ứng, cập nhật bản ${patch}.` },
+  }),
+  en: ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `TFT Set ${set} Champions (${patch}): All ${champCount} Units, Traits & Builds`, h1: `TFT Set ${set} champions`, description: `All ${champCount} Teamfight Tactics Set ${set} champions by cost: traits, abilities, best items and top comps for each unit.` },
+    items: { title: `TFT Set ${set} Item Cheat Sheet (${patch}): All Item Recipes`, h1: `TFT Set ${set} item recipes`, description: `Every TFT Set ${set} item recipe: which components combine into which item, what each item does and who should hold it, patch ${patch}.` },
+    traits: { title: `TFT Set ${set} Traits (${patch}): Breakpoints & Champions`, h1: `TFT Set ${set} traits`, description: `All ${traitCount} TFT Set ${set} traits: breakpoints, effects and the champions of each trait, patch ${patch}.` },
+    augments: { title: `TFT Set ${set} Augments (${patch}): Silver, Gold & Prismatic List`, h1: `TFT Set ${set} augments`, description: `Every TFT Set ${set} augment by tier (Silver, Gold, Prismatic) with its effect, updated for patch ${patch}.` },
+  }),
+  ko: ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `롤토체스 시즌 ${set} 챔피언 (${patch}): 챔피언 ${champCount}명, 시너지 & 추천 아이템`, h1: `롤토체스 시즌 ${set} 챔피언`, description: `롤토체스 시즌 ${set} 챔피언 ${champCount}명을 코스트별로: 시너지, 스킬, 추천 아이템과 추천 덱.` },
+    items: { title: `롤토체스 시즌 ${set} 아이템 조합표 (${patch})`, h1: `롤토체스 시즌 ${set} 아이템 조합표`, description: `롤토체스 시즌 ${set} 아이템 조합법 전체: 재료 조합, 아이템 효과와 추천 챔피언, ${patch} 패치 기준.` },
+    traits: { title: `롤토체스 시즌 ${set} 시너지 (${patch}): 단계 & 챔피언`, h1: `롤토체스 시즌 ${set} 시너지`, description: `롤토체스 시즌 ${set} 시너지 ${traitCount}개: 단계별 효과와 시너지별 챔피언, ${patch} 패치.` },
+    augments: { title: `롤토체스 시즌 ${set} 증강 (${patch}): 실버·골드·프리즘 목록`, h1: `롤토체스 시즌 ${set} 증강`, description: `롤토체스 시즌 ${set} 증강 전체를 실버, 골드, 프리즘 등급별로 효과와 함께 정리, ${patch} 패치.` },
+  }),
+  ja: ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `TFT セット${set} チャンピオン一覧 (${patch}): 全${champCount}体・特性・おすすめアイテム`, h1: `TFT セット${set} チャンピオン一覧`, description: `TFT セット${set}の全${champCount}チャンピオンをコスト別に掲載: 特性、スキル、おすすめアイテムと構成。` },
+    items: { title: `TFT セット${set} アイテム合成表 (${patch})`, h1: `TFT セット${set} アイテム合成表`, description: `TFT セット${set}の全アイテム合成レシピ: 素材の組み合わせ、効果、持たせるべきチャンピオン。パッチ${patch}。` },
+    traits: { title: `TFT セット${set} 特性一覧 (${patch}): 発動段階とチャンピオン`, h1: `TFT セット${set} 特性一覧`, description: `TFT セット${set}の全${traitCount}特性: 発動段階、効果、各特性のチャンピオン。パッチ${patch}。` },
+    augments: { title: `TFT セット${set} オーグメント一覧 (${patch})`, h1: `TFT セット${set} オーグメント一覧`, description: `TFT セット${set}の全オーグメントをシルバー・ゴールド・プリズム別に効果付きで掲載。パッチ${patch}。` },
+  }),
+  'zh-tw': ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `聯盟戰棋第${set}季英雄 (${patch}): 全 ${champCount} 位英雄、羈絆與推薦裝備`, h1: `聯盟戰棋第${set}季英雄`, description: `聯盟戰棋第${set}季全部 ${champCount} 位英雄依費用排列: 羈絆、技能、推薦裝備與陣容。` },
+    items: { title: `聯盟戰棋第${set}季裝備合成表 (${patch})`, h1: `聯盟戰棋第${set}季裝備合成表`, description: `聯盟戰棋第${set}季全部裝備合成公式: 基礎裝備組合、效果與適合的英雄，${patch} 版本。` },
+    traits: { title: `聯盟戰棋第${set}季羈絆 (${patch}): 階段與英雄`, h1: `聯盟戰棋第${set}季羈絆`, description: `聯盟戰棋第${set}季全部 ${traitCount} 種羈絆: 啟動階段、效果與各羈絆英雄，${patch} 版本。` },
+    augments: { title: `聯盟戰棋第${set}季強化符文 (${patch}): 白銀、黃金、稜鏡`, h1: `聯盟戰棋第${set}季強化符文`, description: `聯盟戰棋第${set}季全部強化符文，依白銀、黃金、稜鏡分級並附效果，${patch} 版本。` },
+  }),
+  th: ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `แชมเปี้ยน TFT เซ็ต ${set} (${patch}): ทั้งหมด ${champCount} ตัว เทรตและไอเทม`, h1: `แชมเปี้ยน TFT เซ็ต ${set}`, description: `แชมเปี้ยน TFT เซ็ต ${set} ทั้ง ${champCount} ตัวเรียงตามราคา: เทรต สกิล ไอเทมแนะนำ และคอมพ์` },
+    items: { title: `สูตรรวมไอเทม TFT เซ็ต ${set} (${patch})`, h1: `สูตรรวมไอเทม TFT เซ็ต ${set}`, description: `สูตรรวมไอเทม TFT เซ็ต ${set} ทั้งหมด: ชิ้นส่วนที่ใช้ ผลของไอเทม และแชมเปี้ยนที่ควรถือ แพตช์ ${patch}` },
+    traits: { title: `เทรต TFT เซ็ต ${set} (${patch}): ขั้นและแชมเปี้ยน`, h1: `เทรต TFT เซ็ต ${set}`, description: `เทรต TFT เซ็ต ${set} ทั้ง ${traitCount} แบบ: ขั้นการทำงาน ผล และแชมเปี้ยนของแต่ละเทรต แพตช์ ${patch}` },
+    augments: { title: `ออคเมนต์ TFT เซ็ต ${set} (${patch}): เงิน ทอง ปริซึม`, h1: `ออคเมนต์ TFT เซ็ต ${set}`, description: `ออคเมนต์ TFT เซ็ต ${set} ทั้งหมดแยกตามระดับเงิน ทอง ปริซึม พร้อมผล แพตช์ ${patch}` },
+  }),
+  id: ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `Champion TFT Set ${set} (${patch}): ${champCount} Champion, Trait & Item`, h1: `Champion TFT Set ${set}`, description: `Semua ${champCount} champion TFT Set ${set} per cost: trait, skill, item rekomendasi dan comp terbaik.` },
+    items: { title: `Resep Item TFT Set ${set} (${patch}): Semua Kombinasi`, h1: `Resep item TFT Set ${set}`, description: `Semua resep item TFT Set ${set}: komponen yang digabung, efek item dan champion yang cocok, patch ${patch}.` },
+    traits: { title: `Trait TFT Set ${set} (${patch}): Tahap & Champion`, h1: `Trait TFT Set ${set}`, description: `Semua ${traitCount} trait TFT Set ${set}: tahap aktif, efek dan champion tiap trait, patch ${patch}.` },
+    augments: { title: `Augment TFT Set ${set} (${patch}): Silver, Gold & Prismatic`, h1: `Augment TFT Set ${set}`, description: `Semua augment TFT Set ${set} per tier (Silver, Gold, Prismatic) beserta efeknya, patch ${patch}.` },
+  }),
+  'pt-br': ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `Campeões do TFT Set ${set} (${patch}): ${champCount} Campeões, Traços e Itens`, h1: `Campeões do TFT Set ${set}`, description: `Todos os ${champCount} campeões do TFT Set ${set} por custo: traços, habilidades, itens recomendados e comps.` },
+    items: { title: `Receitas de Itens do TFT Set ${set} (${patch})`, h1: `Receitas de itens do TFT Set ${set}`, description: `Todas as receitas de itens do TFT Set ${set}: componentes, efeito de cada item e quem deve usar, patch ${patch}.` },
+    traits: { title: `Traços do TFT Set ${set} (${patch}): Níveis e Campeões`, h1: `Traços do TFT Set ${set}`, description: `Todos os ${traitCount} traços do TFT Set ${set}: níveis, efeitos e campeões de cada traço, patch ${patch}.` },
+    augments: { title: `Aumentos do TFT Set ${set} (${patch}): Prata, Ouro e Prismático`, h1: `Aumentos do TFT Set ${set}`, description: `Todos os aumentos do TFT Set ${set} por nível (Prata, Ouro, Prismático) com efeitos, patch ${patch}.` },
+  }),
+  es: ({ set, patch, champCount, traitCount }) => ({
+    champions: { title: `Campeones de TFT Set ${set} (${patch}): ${champCount} Campeones, Rasgos y Objetos`, h1: `Campeones de TFT Set ${set}`, description: `Los ${champCount} campeones de TFT Set ${set} por coste: rasgos, habilidades, objetos recomendados y comps.` },
+    items: { title: `Recetas de Objetos de TFT Set ${set} (${patch})`, h1: `Recetas de objetos de TFT Set ${set}`, description: `Todas las recetas de objetos de TFT Set ${set}: componentes, efecto de cada objeto y quién debe llevarlo, parche ${patch}.` },
+    traits: { title: `Rasgos de TFT Set ${set} (${patch}): Niveles y Campeones`, h1: `Rasgos de TFT Set ${set}`, description: `Los ${traitCount} rasgos de TFT Set ${set}: niveles, efectos y campeones de cada rasgo, parche ${patch}.` },
+    augments: { title: `Aumentos de TFT Set ${set} (${patch}): Plata, Oro y Prismático`, h1: `Aumentos de TFT Set ${set}`, description: `Todos los aumentos de TFT Set ${set} por nivel (Plata, Oro, Prismático) con su efecto, parche ${patch}.` },
+  }),
+};
+
+/** /pbe hub copy (VI/EN only: PBE data exists in those two languages). */
+export interface PbeCopy {
+  title: (set: number, patch: string) => string;
+  description: (set: number, patch: string, compCount: number) => string;
+  h1: (set: number, patch: string) => string;
+  provisional: string;
+  comps: string;
+  champions: string;
+}
+export const PBE_COPY: Partial<Record<SiteLang, PbeCopy>> = {
+  vi: {
+    title: (s, p) => `MetaTFT PBE Mùa ${s} – Đội Hình ĐTCL PBE Mạnh Nhất (${p})`,
+    description: (s, p, n) => `Đội hình ĐTCL Mùa ${s} trên máy chủ PBE (bản ${p}): ${n} đội hình xếp theo hạng, tướng mới, tộc hệ và cách lên đồ trước khi mùa mới ra mắt.`,
+    h1: (s, p) => `Đội hình ĐTCL PBE Mùa ${s} mạnh nhất (bản ${p})`,
+    provisional: 'Dữ liệu PBE là tạm thời và có thể thay đổi trước khi mùa mới ra mắt chính thức.',
+    comps: 'Đội hình PBE theo hạng',
+    champions: 'Tướng Mùa mới',
+  },
+  en: {
+    title: (s, p) => `MetaTFT PBE: TFT Set ${s} Comps & Tier List (${p})`,
+    description: (s, p, n) => `TFT Set ${s} on the PBE (patch ${p}): ${n} comps ranked by tier, new champions, traits and item builds before the set goes live.`,
+    h1: (s, p) => `Best TFT Set ${s} PBE comps (patch ${p})`,
+    provisional: 'PBE data is provisional and may change before the set goes live.',
+    comps: 'PBE comps by tier',
+    champions: 'New set champions',
+  },
+};

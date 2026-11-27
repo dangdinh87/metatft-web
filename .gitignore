@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.cache/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+tsconfig.tsbuildinfo
+data/
+data/*.db*
+.wrangler/
+# Chrome automation profile (cookies, sessions) — never commit
+profile/
+# D1 seed dumps: large, contain player ids
+plans/**/*.sql
+
+# Internal planning notes and third-party reference screenshots: local only
+plans/
+docs/blitz-reference/

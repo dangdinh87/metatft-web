@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="56"
+   height="56"
+   viewBox="0 0 56 56"
+   fill="none"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="8-Bit_TFT_icon.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="8.9821429"
+     inkscape:cx="28"
+     inkscape:cy="28"
+     inkscape:window-width="1366"
+     inkscape:window-height="705"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <g
+     id="g3"
+     style="fill:#bd9e59;fill-opacity:1">
+    <path
+       d="M28.5108 41.7299L46.6951 31.6217L49 39.7457L28.4923 51L8 39.7488L10.2863 31.6013L28.5108 41.7299Z"
+       fill="white"
+       id="path1"
+       style="fill:#bd9e59;fill-opacity:1" />
+    <path
+       d="M45.913 28.4961L28.5093 38.1624L11.1102 28.4882L22.1886 22.0403L22.2133 26.2933C22.2198 27.8886 22.8615 29.3965 24.1726 30.2932C26.6797 32.0061 29.8707 32.1003 32.4741 30.5322C33.7379 29.7706 34.7061 28.408 34.7234 26.7964L34.7219 26.798L34.7743 22.0183L45.913 28.4961Z"
+       fill="white"
+       id="path2"
+       style="fill:#bd9e59;fill-opacity:1" />
+    <path
+       d="M23.6835 8.24361C26.1779 5.2572 30.7908 5.24444 33.2979 8.25147C35.775 11.2252 35.1984 15.9281 31.6518 17.9744V26.6989C31.535 27.0111 31.3017 27.4697 31.0995 27.7933C29.395 28.6659 27.8924 28.717 26.2353 27.9426C25.8861 27.772 25.3174 27.1546 25.3158 26.6974L25.2911 17.976C21.8046 15.9007 21.1688 11.2543 23.6835 8.24361Z"
+       fill="white"
+       id="path3"
+       style="fill:#bd9e59;fill-opacity:1" />
+  </g>
+</svg>

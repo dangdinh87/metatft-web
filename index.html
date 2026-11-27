@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090B10" />
+    <!-- Brand Favicons & Touch Icon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
+
+    <!--seo:start-->
+    <title>MetaTFT — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý</title>
+    <meta
+      name="description"
+      content="Phân tích đội hình Meta Đấu Trường Chân Lý chuẩn xác, xếp hạng tướng, ghép trang bị tối ưu, tra cứu lịch sử đấu 8 người chơi và công cụ xếp bài trực quan."
+    />
+
+    <!-- OpenGraph Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MetaTFT" />
+    <meta property="og:title" content="MetaTFT — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý" />
+    <meta
+      property="og:description"
+      content="Bảng xếp hạng đội hình Meta, tỉ lệ thắng Top 4, trang bị chuẩn, tra cứu hồ sơ kỳ thủ và công cụ xây dựng đội hình Đấu Trường Chân Lý."
+    />
+    <meta property="og:image" content="https://metatft.cc/brand/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MetaTFT — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý" />
+    <meta
+      name="twitter:description"
+      content="Bảng xếp hạng đội hình Meta, tỉ lệ thắng Top 4, trang bị chuẩn, tra cứu hồ sơ kỳ thủ và công cụ xây dựng đội hình Đấu Trường Chân Lý."
+    />
+    <meta name="twitter:image" content="https://metatft.cc/brand/og-default.jpg" />
+    <!--seo:end-->
+
+    <link rel="preconnect" href="https://raw.communitydragon.org" crossorigin />
+    <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin />
+    <!-- Boot splash: covers the crawlable SSR text until React paints, so visitors never see a raw text dump -->
+    <style>
+      #boot-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,#141821 0%,#090B10 62%);transition:opacity .3s ease}
+      #boot-splash.is-done{opacity:0;pointer-events:none}
+      #boot-splash .boot-logo{height:44px;width:auto;animation:boot-in .5s ease-out both}
+      #boot-splash .boot-title{font:600 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#C8AA6E;opacity:.85;animation:boot-in .5s .08s ease-out both}
+      #boot-splash .boot-track{position:relative;width:160px;height:2px;border-radius:2px;background:rgba(200,170,110,.15);overflow:hidden;animation:boot-in .5s .14s ease-out both}
+      #boot-splash .boot-bar{position:absolute;inset:0 auto 0 0;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,#F0E6D2,#C8AA6E,transparent);animation:boot-bar 1.15s ease-in-out infinite}
+      @keyframes boot-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+      @keyframes boot-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+      @media (prefers-reduced-motion: reduce){#boot-splash *{animation:none!important}}
+    </style>
+    <noscript><style>#boot-splash{display:none}</style></noscript>
+  </head>
+  <body class="bg-[#090B10] text-[#E4E7EC] antialiased selection:bg-[#D4A853]/25 selection:text-[#F5D388]">
+    <div id="boot-splash" aria-hidden="true">
+      <img class="boot-logo" src="/brand/metatft-logo-horizontal.webp" alt="" width="121" height="44" />
+      <div class="boot-title">Đấu Trường Chân Lý</div>
+      <div class="boot-track"><div class="boot-bar"></div></div>
+    </div>
+    <script>
+      // Safety net: if the app has not painted after 8s (slow network, script error), uncover the SSR text
+      setTimeout(function () {
+        var s = document.getElementById('boot-splash');
+        if (s) { s.classList.add('is-done'); setTimeout(function () { s.remove(); }, 320); }
+      }, 8000);
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

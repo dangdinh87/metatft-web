@@ -1,0 +1,874 @@
+import { Hono, type MiddlewareHandler } from 'hono';
+// resvg's wasm, bundled by wrangler as a WebAssembly.Module: lets /api/og answer PNG (in-app share cards)
+import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
+import { META_COMPS } from '../src/data/metaComps';
+import { tftData } from '../src/data/gameData';
+import {
+  computeEntityStats,
+  fetchRegionChallengerLeaderboard,
+  getClusteredMetaComps,
+  getMetaSyncStatus,
+  lookupOrFetchPlayerProfile,
+  syncRegionMatches,
+  rebuildAllBrackets,
+} from '../src/lib/clustering/meta-engine';
+import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
+import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
+import {
+  buildPageSeo,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildLocaleSitemapXml,
+  buildSitemapIndexXml,
+  injectSeoIntoHtml,
+  isPagePath,
+  type SeoSyncInfo,
+} from '../src/lib/seo/page-seo';
+import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
+import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
+import { parseSitePath } from '../src/lib/seo/site-routes';
+import { DEFAULT_SITE_ORIGIN, normalizeOrigin } from '../src/lib/seo/site-config';
+import {
+  handleAssistantChat,
+  handleAssistantReport,
+  isSameOriginRequest,
+  type AssistantHandlerEnv,
+} from '../src/lib/assistant/assistant-api-handlers';
+import { escapeTelegramHtml, sendTelegramMessage } from '../src/lib/assistant/telegram-notify';
+import {
+  parseRegionCode,
+  parseStatsRegion,
+  redactRiotSecrets,
+  RiotApiClient,
+  RiotApiHttpError,
+  RiotApiRateLimitError,
+  sanitizeRiotKey,
+  SUPPORTED_REGIONS,
+} from '../src/lib/riot/client';
+import { toServerRegion } from '../src/types/tft';
+import type {
+  LeakFinderResult,
+  MetaComp,
+  MetaSyncStatus,
+  PlayerProfile,
+  RadarScores,
+  RegionCode,
+  SpotAnalysisRequest,
+  SpotAnalysisResult,
+  StatsEntityType,
+  TftItem,
+} from '../src/types/tft';
+
+/** Default patch number derived from the active dataset instead of a hardcoded value. */
+const DEFAULT_PATCH = tftData.patchLabel.match(/\d+\.\d+/)?.[0] ?? `${tftData.setNumber}.1`;
+
+/**
+ * Sync status as served to the public: data-volume counts the UI never shows (ladder size,
+ * participant totals) are dropped so they cannot be read from DevTools either.
+ */
+function publicSync(sync: MetaSyncStatus): MetaSyncStatus {
+  const { ladderPlayers: _l, participantsSampled: _p, matchesTotal: _t, ...rest } = sync as MetaSyncStatus & {
+    ladderPlayers?: number;
+    participantsSampled?: number;
+    matchesTotal?: number;
+  };
+  return rest as MetaSyncStatus;
+}
+
+export interface WorkerEnv {
+  DB: D1DatabaseLike;
+  ASSETS: {
+    fetch(request: Request): Promise<Response>;
+  };
+  RIOT_API_KEY?: string;
+  RIOT_KEY_TIER?: 'dev' | 'prod';
+  /**
+   * Bearer token for POST /api/tft/sync (wrangler secret put ADMIN_SYNC_TOKEN). Without it the
+   * endpoint is closed: the 15-min cron does the syncing, and the public must not spend the Riot key.
+   */
+  ADMIN_SYNC_TOKEN?: string;
+  /**
+   * Riot requests the cron may spend per 15-min tick (default 45, safe under the Workers Free
+   * 50-subrequest cap). On Workers Paid raise it (e.g. 600) to crawl several thousand matches/day.
+   */
+  CRAWL_FETCH_BUDGET?: string;
+  GEMINI_API_KEY?: string;
+  /** Optional chat model override; comma-separated chain (default gemini-3.8-flash → gemini-2.5-flash). */
+  GEMINI_CHAT_MODEL?: string;
+  /** Cloudflare Workers AI for the assistant (same vars as Anfield Daily; wrangler secret put …). */
+  CF_AIG_ACCOUNT_ID?: string;
+  CF_AIG_TOKEN?: string;
+  CF_AIG_GATEWAY_ID?: string;
+  /** Optional Workers AI model override, comma-separated chain (default @cf/google/gemma-4-26b-a4b-it). */
+  WORKERS_AI_CHAT_MODEL?: string;
+  /** Bot + chat that receive user reports (wrangler secret put …). */
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  /** Cloudflare rate limiting binding for the assistant (wrangler.jsonc `ratelimits`). */
+  ASSISTANT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** Per-IP limit for endpoints that spend the Riot key (profile / leaderboard lookups). */
+  RIOT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** Canonical public origin, e.g. https://example.vn (falls back to the request origin) */
+  SITE_URL?: string;
+}
+
+function resolveSiteOrigin(env: WorkerEnv, requestUrl: string): string {
+  return (
+    normalizeOrigin(env.SITE_URL) ||
+    normalizeOrigin(DEFAULT_SITE_ORIGIN) ||
+    new URL(requestUrl).origin
+  );
+}
+
+async function loadSeoComps(env: WorkerEnv): Promise<MetaComp[]> {
+  return (await loadSeoContext(env)).comps;
+}
+
+/** Comps + latest VN2 sync (sample size, window, time, top entity stats) for SSR pages, FAQ and sitemap lastmod. */
+async function loadSeoContext(env: WorkerEnv): Promise<{ comps: MetaComp[]; sync: SeoSyncInfo | null }> {
+  try {
+    const db = createD1Adapter(env.DB);
+    const [{ comps, sync }, units, items, augments] = await Promise.all([
+      getClusteredMetaComps(db, { region: 'GLOBAL' }),
+      computeEntityStats(db, { type: 'units', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+      computeEntityStats(db, { type: 'items', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+      computeEntityStats(db, { type: 'augments', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+    ]);
+    return {
+      comps,
+      sync: sync
+        ? {
+            matchesSampled: sync.matchesSampled,
+            lastSyncAt: sync.lastSyncAt,
+            windowDays: sync.windowDays ?? null,
+            ladderPlayers: sync.ladderPlayers,
+            // Bootstrap (no live data) entity rows are synthetic — never quote them in the FAQ
+            entityStats: sync.matchesSampled > 0 ? { units, items, augments } : undefined,
+          }
+        : null,
+    };
+  } catch {
+    return { comps: [], sync: null };
+  }
+}
+
+/** Edge cache for rendered HTML pages / sitemap — TTL matches the 15-min cron. */
+const SEO_CACHE_TTL_SECONDS = 900;
+
+function getEdgeCache(): Cache | null {
+  const store = (globalThis as unknown as { caches?: { default?: Cache } }).caches;
+  return store?.default ?? null;
+}
+
+function validateWorkerRiotId(
+  rawRiotId: string,
+  fallbackRegion: RegionCode
+): { valid: boolean; gameName: string; tagLine: string; error?: string } {
+  const trimmed = String(rawRiotId || '').trim();
+  if (!trimmed || trimmed.length > 44 || /[/\\<>%`\x00-\x1f\x7f]|\.\./.test(trimmed)) {
+    return { valid: false, gameName: '', tagLine: '', error: 'Riot ID không hợp lệ.' };
+  }
+  const parts = trimmed.split('#');
+  if (parts.length > 2) {
+    return { valid: false, gameName: '', tagLine: '', error: 'Riot ID chỉ được chứa một dấu #.' };
+  }
+  const gameName = parts[0].trim();
+  const tagLine = (parts.length === 2 ? parts[1] : fallbackRegion).trim();
+  if (gameName.length < 1 || gameName.length > 24 || !/^[a-zA-Z0-9]{2,8}$/.test(tagLine)) {
+    return { valid: false, gameName: '', tagLine: '', error: 'Định dạng Tên#TAG không hợp lệ.' };
+  }
+  return { valid: true, gameName, tagLine };
+}
+
+function formatCompsForLang(comps: MetaComp[], lang: 'vi' | 'en'): MetaComp[] {
+  if (lang !== 'en') return comps;
+  return comps.map((c) => ({
+    ...c,
+    name: c.nameEn || c.name,
+    subtitle: c.subtitleEn || c.subtitle,
+  }));
+}
+
+function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResult {
+  const { spot } = req;
+  const itemMap = new Map(tftData.items.map((i) => [i.apiName, i]));
+  const champMap = new Map(tftData.champions.map((c) => [c.apiName, c]));
+  const recipeLookup = new Map<string, TftItem>();
+  for (const it of tftData.items) {
+    if (it.composition.length === 2) {
+      const k = [...it.composition].sort().join('+');
+      if (!recipeLookup.has(k) || it.category === 'emblem') recipeLookup.set(k, it);
+    }
+  }
+
+  const candidateSlams = new Map<string, { item: TftItem; pair: [string, string] }>();
+  for (let i = 0; i < spot.components.length; i++) {
+    for (let j = i + 1; j < spot.components.length; j++) {
+      const k = [spot.components[i], spot.components[j]].sort().join('+');
+      const crafted = recipeLookup.get(k);
+      if (crafted && !candidateSlams.has(crafted.apiName)) {
+        candidateSlams.set(crafted.apiName, {
+          item: crafted,
+          pair: [spot.components[i], spot.components[j]],
+        });
+      }
+    }
+  }
+
+  const currentSet = new Set(spot.currentChamps);
+  const scored = META_COMPS.map((comp) => {
+    let score = 0;
+    const needed: string[] = [];
+    for (const u of comp.units) {
+      if (currentSet.has(u.champId)) score += 28;
+      for (const iid of u.items) {
+        const it = itemMap.get(iid);
+        if (it?.composition.length === 2) needed.push(...it.composition);
+        if (candidateSlams.has(iid)) score += 18;
+      }
+    }
+    const pool = [...spot.components];
+    let compMatches = 0;
+    for (const rc of needed) {
+      const idx = pool.indexOf(rc);
+      if (idx >= 0) {
+        compMatches += 1;
+        pool.splice(idx, 1);
+      }
+    }
+    score += compMatches * 9 + (comp.tier === 'S' ? 8 : comp.tier === 'A' ? 4 : 0);
+    return { comp, score, compMatches };
+  }).sort((a, b) => b.score - a.score || a.comp.avgPlace - b.comp.avgPlace);
+
+  const holder =
+    spot.currentChamps
+      .map((id) => champMap.get(id))
+      .filter((x): x is NonNullable<typeof x> => Boolean(x))
+      .sort((a, b) => b.cost - a.cost)[0]?.name || 'Tướng giữ đồ tạm 2★';
+
+  const slamRecommendations = Array.from(candidateSlams.values())
+    .sort((a, b) => a.item.avgPlace - b.item.avgPlace)
+    .slice(0, 3)
+    .map(({ item, pair }) => ({
+      itemApiName: item.apiName,
+      itemName: item.name,
+      componentsUsed: pair,
+      holderSuggestion: holder,
+      reason: `Ghép ngay giúp giữ máu tốt (#${item.avgPlace.toFixed(2)} TB).`,
+    }));
+
+  const action: 'ROLL' | 'LEVEL' | 'ECON' =
+    spot.hp <= 38 ? 'ROLL' : spot.gold >= 44 && spot.level < 8 ? 'LEVEL' : 'ECON';
+
+  return {
+    source: 'heuristic-set18',
+    boardDiagnosis: `Vòng ${spot.stage} · Cấp ${spot.level} · ${spot.hp} Máu · ${spot.gold}v.`,
+    tempoCall: {
+      action,
+      headline:
+        action === 'ROLL'
+          ? `Xả vàng ổn định khung 2★ tại Cấp ${spot.level}`
+          : action === 'LEVEL'
+            ? `Đẩy Cấp ${spot.level + 1} mở tỉ lệ tướng chủ lực`
+            : 'Giữ lợi tức 50v nuôi nhịp lên cấp kế tiếp',
+      reason: `Tối ưu kinh tế dựa trên ngưỡng ${spot.hp} HP và ${spot.gold} vàng.`,
+    },
+    slamRecommendations,
+    pivotLines: scored.slice(0, 3).map(({ comp, score, compMatches }) => ({
+      compId: comp.id,
+      compName: comp.name,
+      tier: comp.tier,
+      matchScore: Math.min(99, Math.max(35, Math.round(score))),
+      reason: `Khớp ${compMatches} mảnh BiS (${comp.playstyle}), Top 4 ${comp.top4Rate}%.`,
+    })),
+  };
+}
+
+function computeWorkerLeakHeuristic(profile: PlayerProfile): LeakFinderResult {
+  const matches = profile.matches || [];
+  const total = Math.max(1, matches.length);
+  const bot4 = matches.filter((m) => m.placement >= 5);
+  const avgGoldBot4 =
+    bot4.length > 0 ? Math.round(bot4.reduce((a, m) => a + m.goldLeft, 0) / bot4.length) : 10;
+  const uniqueComps = new Set(matches.map((m) => m.compName)).size;
+
+  const radar: RadarScores = {
+    economy: Math.max(25, Math.min(98, Math.round(88 - Math.max(0, avgGoldBot4 - 12) * 1.4))),
+    itemization: 76,
+    flexibility: Math.max(28, Math.min(98, Math.round((uniqueComps / total) * 120 + 25))),
+    tempo: Math.max(30, Math.min(98, Math.round(profile.top4Rate * 1.15))),
+    endgame: Math.max(25, Math.min(98, Math.round(profile.winRate * 3.1 + 25))),
+  };
+
+  const topComp = matches[0]?.compName || `Flex Mùa ${tftData.setNumber}`;
+  return {
+    source: 'heuristic-set18',
+    headline: `${profile.riotId}: Hạng TB #${profile.avgPlace.toFixed(2)} (${profile.top4Rate}% Top 4)`,
+    radar,
+    leaks: [
+      {
+        severity: avgGoldBot4 >= 20 ? 'CAO' : 'TỐT',
+        title: avgGoldBot4 >= 20 ? 'Chết ôm vàng ở các trận Out Top' : 'Quản lý vàng cuối trận tốt',
+        evidence: `Trung bình còn ${avgGoldBot4}v khi dừng bước ở nhóm dưới.`,
+        fix: 'Chủ động xả vàng nâng cấp 2★ khi máu xuống dưới 35 HP.',
+      },
+    ],
+    strongestStyle: topComp,
+  };
+}
+
+const app = new Hono<{ Bindings: WorkerEnv }>();
+
+// www.metatft.cc → metatft.cc (301, path + query kept) so search engines index one host only
+app.use('*', async (c, next) => {
+  const url = new URL(c.req.url);
+  if (url.hostname.startsWith('www.')) {
+    url.hostname = url.hostname.slice(4);
+    return c.redirect(url.toString(), 301);
+  }
+  await next();
+});
+
+app.use('/api/*', async (c, next) => {
+  await next();
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('Referrer-Policy', 'no-referrer');
+  if (!c.req.path.startsWith('/api/og')) {
+    c.header('Cache-Control', 'no-store');
+  } else {
+    c.header('Cache-Control', 'public, max-age=86400');
+  }
+});
+
+app.get('/api/status', async (c) => {
+  const db = createD1Adapter(c.env.DB);
+  const sync = await getMetaSyncStatus(db, 'GLOBAL');
+  return c.json({
+    ok: true,
+    liveRiot: Boolean(sanitizeRiotKey(c.env.RIOT_API_KEY)),
+    patchLabel: tftData.patchLabel,
+    sync: { lastSyncAt: sync.lastSyncAt, isSyncing: sync.isSyncing, patchLabel: sync.patchLabel },
+  });
+});
+
+app.get('/api/tft/sync', async (c) => {
+  const region = parseStatsRegion(c.req.query('region'));
+  if (!region) return c.json({ error: 'Khu vực không hợp lệ.' }, 400);
+  const db = createD1Adapter(c.env.DB);
+  const sync = await getMetaSyncStatus(db, region);
+  return c.json({ ok: true, sync: publicSync(sync) });
+});
+
+app.post('/api/tft/sync', async (c) => {
+  const expected = c.env.ADMIN_SYNC_TOKEN;
+  const auth = c.req.header('authorization') || '';
+  if (!expected || auth !== `Bearer ${expected}`) {
+    return c.json({ error: 'Forbidden' }, 403);
+  }
+  const body = (await c.req.json().catch(() => ({}))) as {
+    region?: string;
+    sampleSize?: number;
+    /** Re-cluster stored matches without crawling (e.g. after importing a seed into D1). */
+    rebuild?: boolean;
+  };
+  const region = parseRegionCode(body.region, 'VN2');
+  if (!region) return c.json({ error: 'Khu vực không hợp lệ.' }, 400);
+  const sampleSize = Math.max(1, Math.min(32, Number(body.sampleSize) || 12));
+  const db = createD1Adapter(c.env.DB);
+  if (body.rebuild) {
+    const { sync } = await rebuildAllBrackets(db, region);
+    await rebuildAllBrackets(db, 'GLOBAL');
+    return c.json({ ok: true, rebuilt: [region, 'GLOBAL'], sync });
+  }
+  const riotClient = new RiotApiClient({
+    apiKey: c.env.RIOT_API_KEY || '',
+    tier: c.env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
+  });
+  const { addedMatches, sync } = await syncRegionMatches(db, riotClient, region, sampleSize);
+  return c.json({ ok: true, addedMatches, sync });
+});
+
+app.get('/api/tft/comps', async (c) => {
+  const region = parseStatsRegion(c.req.query('region'));
+  if (!region) return c.json({ error: 'Khu vực không hợp lệ.' }, 400);
+  const tier = (c.req.query('tier') || 'AUTO').toUpperCase();
+  const lang = c.req.query('lang') === 'en' ? 'en' : 'vi';
+  const db = createD1Adapter(c.env.DB);
+  const { comps, sync } = await getClusteredMetaComps(db, { region, tier, lang });
+  return c.json({ comps: formatCompsForLang(comps, lang), sync: publicSync(sync) });
+});
+
+app.get('/api/tft/stats', async (c) => {
+  const region = parseStatsRegion(c.req.query('region'));
+  if (!region) return c.json({ error: 'Khu vực không hợp lệ.' }, 400);
+  const rawType = (c.req.query('type') || 'units').toLowerCase();
+  const validTypes: StatsEntityType[] = ['units', 'items', 'traits', 'augments'];
+  const entityType: StatsEntityType = validTypes.includes(rawType as StatsEntityType)
+    ? (rawType as StatsEntityType)
+    : 'units';
+  const db = createD1Adapter(c.env.DB);
+  const { rows, sync } = await computeEntityStats(db, {
+    type: entityType,
+    region,
+    withUnit: c.req.query('withUnit') || undefined,
+    withTrait: c.req.query('withTrait') || undefined,
+    tier: c.req.query('tier') || undefined,
+  });
+  return c.json({ rows, sync: publicSync(sync) });
+});
+
+async function handleWorkerPlayerLookup(
+  env: WorkerEnv,
+  rawRegion?: string,
+  rawRiotId?: string
+): Promise<{ status: number; body: Record<string, unknown>; retryAfter?: number }> {
+  const region = parseRegionCode(rawRegion, 'VN2');
+  if (!region) {
+    return {
+      status: 400,
+      body: { mode: 'error', error: 'Khu vực không hợp lệ (VN2, KR, NA1, EUW1, OC1, JP1).' },
+    };
+  }
+  const check = validateWorkerRiotId(rawRiotId || 'YBY1#VN2', region);
+  if (!check.valid) {
+    return { status: 400, body: { mode: 'error', error: check.error } };
+  }
+
+  const db = createD1Adapter(env.DB);
+  const riotClient = new RiotApiClient({
+    apiKey: env.RIOT_API_KEY || '',
+    tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
+  });
+
+  try {
+    const res = await lookupOrFetchPlayerProfile(
+      db,
+      riotClient,
+      region,
+      check.gameName,
+      check.tagLine
+    );
+    return { status: 200, body: res as Record<string, unknown> };
+  } catch (err) {
+    if (err instanceof RiotApiRateLimitError) {
+      return {
+        status: 429,
+        retryAfter: err.retryAfterSec,
+        body: { mode: 'error', error: err.message, retryAfterSec: err.retryAfterSec },
+      };
+    }
+    if (err instanceof RiotApiHttpError) {
+      return {
+        status: err.status === 404 ? 404 : 502,
+        body: {
+          mode: 'error',
+          error:
+            err.status === 404
+              ? `Không tìm thấy kỳ thủ "${check.gameName}#${check.tagLine}" trên ${region}.`
+              : `Lỗi máy chủ Riot ${region} (${err.status}).`,
+        },
+      };
+    }
+    return {
+      status: 502,
+      body: {
+        mode: 'error',
+        error: redactRiotSecrets(err instanceof Error ? err.message : 'Lỗi kết nối Riot API.'),
+      },
+    };
+  }
+}
+
+function workerClientIp(req: Request): string {
+  return req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';
+}
+
+// Lookups below spend the shared Riot key (dev key: 100 req / 2 min, shared with the cron), so one
+// scraper must not be able to drain it. Cached profiles still cost a slot — the limit is generous.
+const riotRateLimit: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next) => {
+  const limiter = c.env.RIOT_RATE_LIMITER;
+  if (limiter) {
+    const { success } = await limiter.limit({ key: `riot:${workerClientIp(c.req.raw)}` });
+    if (!success) {
+      return c.json({ mode: 'error', error: 'Bạn tra cứu quá nhanh, thử lại sau ít phút.', retryAfterSec: 60 }, 429, {
+        'Retry-After': '60',
+      });
+    }
+  }
+  await next();
+};
+app.use('/api/tft/player/*', riotRateLimit);
+app.use('/api/riot/*', riotRateLimit);
+
+app.get('/api/tft/player/:region/:riotId', async (c) => {
+  const rawRegion = c.req.param('region');
+  const rawRiotId = decodeURIComponent(c.req.param('riotId') || '');
+  const out = await handleWorkerPlayerLookup(c.env, rawRegion, rawRiotId);
+  if (out.retryAfter) c.header('Retry-After', String(out.retryAfter));
+  return c.json(out.body, out.status as 200);
+});
+
+app.get('/api/riot/profile', async (c) => {
+  const out = await handleWorkerPlayerLookup(
+    c.env,
+    c.req.query('region'),
+    c.req.query('riotId')
+  );
+  if (out.retryAfter) c.header('Retry-After', String(out.retryAfter));
+  return c.json(out.body, out.status as 200);
+});
+
+app.get('/api/riot/leaderboard', async (c) => {
+  const region = parseRegionCode(c.req.query('region'), 'VN2');
+  if (!region) return c.json({ mode: 'error', error: 'Khu vực không hợp lệ.' }, 400);
+  const riotClient = new RiotApiClient({
+    apiKey: c.env.RIOT_API_KEY || '',
+    tier: c.env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
+  });
+  try {
+    const lb = await fetchRegionChallengerLeaderboard(riotClient, region);
+    return c.json(lb);
+  } catch (err) {
+    if (err instanceof RiotApiRateLimitError) {
+      c.header('Retry-After', String(err.retryAfterSec));
+      return c.json({ mode: 'error', error: err.message }, 429);
+    }
+    return c.json(
+      {
+        mode: 'error',
+        error: redactRiotSecrets(err instanceof Error ? err.message : 'Không thể tải BXH.'),
+      },
+      502
+    );
+  }
+});
+
+app.post('/api/ai/spot-analyze', async (c) => {
+  const body = (await c.req.json().catch(() => null)) as SpotAnalysisRequest | null;
+  if (!body?.spot) return c.json({ error: 'Thiếu dữ liệu tình huống.' }, 400);
+  return c.json(computeWorkerSpotHeuristic(body));
+});
+
+app.post('/api/ai/leak-finder', async (c) => {
+  const body = (await c.req.json().catch(() => null)) as { profile?: PlayerProfile } | null;
+  if (!body?.profile) return c.json({ error: 'Thiếu dữ liệu hồ sơ.' }, 400);
+  return c.json(computeWorkerLeakHeuristic(body.profile));
+});
+
+function assistantEnv(env: WorkerEnv): AssistantHandlerEnv {
+  return {
+    workersAi: {
+      accountId: env.CF_AIG_ACCOUNT_ID,
+      token: env.CF_AIG_TOKEN,
+      gatewayId: env.CF_AIG_GATEWAY_ID,
+      model: env.WORKERS_AI_CHAT_MODEL,
+    },
+    geminiKey: env.GEMINI_API_KEY?.trim() || undefined,
+    geminiModel: env.GEMINI_CHAT_MODEL,
+    telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
+    loadComps: () => loadSeoComps(env),
+    fallbackComps: META_COMPS,
+    edgeLimiter: env.ASSISTANT_RATE_LIMITER,
+    loadAugmentStats: async () => (await computeEntityStats(createD1Adapter(env.DB), { type: 'augments', region: 'GLOBAL' })).rows,
+  };
+}
+
+app.post('/api/assistant/chat', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
+  const body = await c.req.json().catch(() => null);
+  return handleAssistantChat(
+    body,
+    { ip: workerClientIp(c.req.raw), signal: c.req.raw.signal },
+    assistantEnv(c.env)
+  );
+});
+
+app.post('/api/assistant/report', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
+  const body = await c.req.json().catch(() => null);
+  return handleAssistantReport(
+    body,
+    {
+      ip: workerClientIp(c.req.raw),
+      userAgent: c.req.header('User-Agent'),
+      siteOrigin: resolveSiteOrigin(c.env, c.req.url),
+    },
+    assistantEnv(c.env)
+  );
+});
+
+// In-app share cards (comp / team builder "download image"). Page HTML no longer points og:image
+// here — every page uses /brand/og-default.jpg. Rendering costs ~1 s of resvg CPU, so params are
+// normalized + clamped into an edge-cache key and identical cards render once per day.
+const OG_CARD_CACHE_SECONDS = 86_400;
+const clampText = (v: string | undefined, max: number) => (v ? v.trim().slice(0, max) || undefined : undefined);
+const clampNum = (v: string | undefined, lo: number, hi: number) => {
+  const n = v ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= lo && n <= hi ? n : undefined;
+};
+
+app.get('/api/og', async (c) => {
+  const q = (k: string) => c.req.query(k);
+  const statsRegion = parseStatsRegion(q('region')) || 'GLOBAL';
+  const params = {
+    compId: clampText(q('compId') || q('comp'), 64),
+    build: clampText(q('build'), 600),
+    title: clampText(q('title'), 60),
+    tier: clampText(q('tier'), 4),
+    patch: /^\d{1,2}\.\d{1,2}$/.test(q('patch') || '') ? (q('patch') as string) : DEFAULT_PATCH,
+    lang: q('lang') === 'en' ? ('en' as const) : ('vi' as const),
+    format: q('format') === 'svg' ? ('svg' as const) : ('png' as const),
+    avgPlace: clampNum(q('avgPlace'), 1, 8),
+    top4Rate: clampNum(q('top4Rate'), 0, 100),
+    winRate: clampNum(q('winRate'), 0, 100),
+  };
+
+  const keyUrl = new URL('/api/og', c.req.url);
+  keyUrl.searchParams.set('region', statsRegion);
+  for (const [k, v] of Object.entries(params)) if (v !== undefined) keyUrl.searchParams.set(k, String(v));
+  const cache = getEdgeCache();
+  const cacheKey = new Request(keyUrl.toString(), { method: 'GET' });
+  const hit = cache ? await cache.match(cacheKey) : undefined;
+  // Rewrapped: the /api/* middleware sets headers on whatever this returns
+  if (hit) return new Response(hit.body, hit);
+
+  const db = createD1Adapter(c.env.DB);
+  const { comps, sync } = await getClusteredMetaComps(db, { region: statsRegion });
+  const rendered = await renderOgCard(
+    { ...params, gamesSampled: sync.matchesSampled, region: toServerRegion(statsRegion), compsPool: comps },
+    { wasmSource: resvgWasm }
+  );
+  const payload = rendered.body.buffer.slice(
+    rendered.body.byteOffset,
+    rendered.body.byteOffset + rendered.body.byteLength
+  ) as ArrayBuffer;
+  const res = new Response(payload, {
+    status: 200,
+    headers: { 'Content-Type': rendered.contentType, 'Cache-Control': `public, max-age=${OG_CARD_CACHE_SECONDS}` },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
+  return res;
+});
+
+app.get('/robots.txt', (c) => {
+  const origin = resolveSiteOrigin(c.env, c.req.url);
+  return c.text(buildRobotsTxt(origin), 200, { 'Cache-Control': 'public, max-age=3600' });
+});
+
+app.get('/llms.txt', async (c) => {
+  const origin = resolveSiteOrigin(c.env, c.req.url);
+  const { comps } = await loadSeoContext(c.env);
+  return c.body(buildLlmsTxt(origin, comps), 200, {
+    'Content-Type': 'text/markdown; charset=utf-8',
+    'Cache-Control': `public, max-age=${SEO_CACHE_TTL_SECONDS}`,
+  });
+});
+
+app.get('/sitemap.xml', (c) => {
+  const origin = resolveSiteOrigin(c.env, c.req.url);
+  return c.body(buildSitemapIndexXml(origin), 200, {
+    'Content-Type': 'application/xml; charset=utf-8',
+    'Cache-Control': `public, max-age=${SEO_CACHE_TTL_SECONDS}`,
+  });
+});
+
+app.get('/sitemaps/:file', async (c) => {
+  const locale = c.req.param('file').replace(/\.xml$/, '');
+  const origin = resolveSiteOrigin(c.env, c.req.url);
+  const players = await listIndexablePlayers(createD1Adapter(c.env.DB)).catch(() => []);
+  const { comps, sync } = await loadSeoContext(c.env);
+  const xml = buildLocaleSitemapXml(origin, locale, comps, players, sync);
+  if (!xml) return c.notFound();
+  return c.body(xml, 200, {
+    'Content-Type': 'application/xml; charset=utf-8',
+    'Cache-Control': `public, max-age=${SEO_CACHE_TTL_SECONDS}`,
+  });
+});
+
+// Fallback: static assets, or server-rendered SEO HTML for page routes (+ share OG for ?comp= / ?build=)
+app.all('*', async (c) => {
+  const reqUrl = new URL(c.req.url);
+  if ((c.req.method === 'GET' || c.req.method === 'HEAD') && isPagePath(reqUrl.pathname)) {
+    return renderSeoPage(c.env, c.req.raw, reqUrl);
+  }
+  const asset = await c.env.ASSETS.fetch(c.req.raw);
+  // A missing file (/foo.txt, /wp-login.php) gets the SPA shell from the asset store's
+  // single-page-application fallback: answer 404 instead, so crawlers don't see a soft 404
+  if (asset.status === 200 && !/\.html?$/i.test(reqUrl.pathname) && (asset.headers.get('content-type') || '').startsWith('text/html')) {
+    return c.text('Not found', 404, { 'Cache-Control': 'public, max-age=300' });
+  }
+  return asset;
+});
+
+async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Promise<Response> {
+  // Trailing-slash normalization → one canonical URL per page
+  if (reqUrl.pathname.length > 1 && reqUrl.pathname.endsWith('/')) {
+    const target = new URL(reqUrl);
+    target.pathname = reqUrl.pathname.replace(/\/+$/, '') || '/';
+    return Response.redirect(target.toString(), 301);
+  }
+
+  // The SPA shell is fetched first (cheap, served from the asset store) so its ETag can be part of
+  // the cache key: every deploy changes hashed /assets/* names, and a key without the build
+  // version would keep serving HTML that points at deleted bundles for up to the TTL.
+  const shellRes = await env.ASSETS.fetch(new Request(new URL('/', reqUrl).toString(), { method: 'GET' }));
+  const buildTag = (shellRes.headers.get('etag') || '').replace(/[^A-Za-z0-9]/g, '');
+  const cacheUrl = new URL(reqUrl);
+  cacheUrl.searchParams.set('__build', buildTag);
+  const cache = getEdgeCache();
+  const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
+  if (cache) {
+    const hit = await cache.match(cacheKey);
+    if (hit) return withBrowserHtmlCaching(hit);
+  }
+
+  const shellHtml = await shellRes.text();
+  const origin = resolveSiteOrigin(env, reqUrl.toString());
+  const { comps, sync } = await loadSeoContext(env);
+  const playerRef = parseSitePath(reqUrl.pathname)?.player;
+  const player = playerRef
+    ? await loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId).catch(() => null)
+    : undefined;
+  const seo = buildPageSeo({
+    pathname: reqUrl.pathname,
+    origin,
+    comps,
+    entityTables: (locale) => getEntityLocaleTable(locale, tftData.setNumber),
+    player,
+    sync,
+  });
+  let html = injectSeoIntoHtml(shellHtml, seo, origin);
+
+  const hasShareParams =
+    reqUrl.searchParams.has('comp') ||
+    reqUrl.searchParams.has('compId') ||
+    reqUrl.searchParams.has('build');
+  if (hasShareParams) {
+    html = injectDynamicOgMeta(html, reqUrl.toString(), comps);
+  }
+
+  const response = new Response(request.method === 'HEAD' ? null : html, {
+    status: seo.status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      // Edge copy lives s-maxage; max-age=0 so the zone's Browser Cache TTL can't stretch it
+      'Cache-Control': `public, max-age=0, s-maxage=${SEO_CACHE_TTL_SECONDS}`,
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+  if (cache && seo.status === 200 && request.method === 'GET') {
+    await cache.put(cacheKey, response.clone());
+  }
+  return withBrowserHtmlCaching(response);
+}
+
+/**
+ * Browsers always revalidate page HTML: every deploy renames the hashed /assets chunks and deletes
+ * the old ones, so an HTML copy kept in the browser (the zone default stretched it to 4 h) would
+ * load a blank app. The edge copy (s-maxage, keyed by build) still absorbs the traffic.
+ */
+function withBrowserHtmlCaching(res: Response): Response {
+  const out = new Response(res.body, res);
+  out.headers.set('Cache-Control', 'no-cache');
+  return out;
+}
+
+/** Headers for every response the Worker answers (static /assets get theirs from public/_headers). */
+const SECURITY_HEADERS: Record<string, string> = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  // No script/style allow-list (the app loads CDragon art, fonts, analytics-free); this blocks
+  // framing, plugin objects and <base> hijacks, and upgrades stray http:// subresources.
+  'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests",
+};
+
+async function handleFetch(request: Request, env: WorkerEnv, ctx: unknown): Promise<Response> {
+  const url = new URL(request.url);
+  // Plain http:// is answered by a redirect only (the zone has no "Always Use HTTPS"). The visitor's
+  // scheme comes from Cloudflare's edge headers; wrangler dev sends neither, so local http works.
+  const visitorScheme =
+    request.headers.get('x-forwarded-proto') || (request.headers.get('cf-visitor')?.includes('"http"') ? 'http' : '');
+  if (visitorScheme === 'http') {
+    url.protocol = 'https:';
+    return Response.redirect(url.toString(), 301);
+  }
+  const res = await app.fetch(request, env, ctx as never);
+  // Upgrade / opaque responses can't be rewrapped
+  if (res.status === 101 || res.webSocket) return res;
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (!out.headers.has(k)) out.headers.set(k, v);
+  }
+  return out;
+}
+
+interface ScheduledControllerLike {
+  scheduledTime: number;
+  cron: string;
+}
+
+interface ExecutionContextLike {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+export default {
+  fetch: handleFetch,
+  scheduled(
+    controller: ScheduledControllerLike,
+    env: WorkerEnv,
+    ctx: ExecutionContextLike
+  ): void {
+    ctx.waitUntil(
+      (async () => {
+        const key = sanitizeRiotKey(env.RIOT_API_KEY);
+        if (!key) return;
+        const db = createD1Adapter(env.DB);
+        const riotClient = new RiotApiClient({
+          apiKey: key,
+          tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
+          // A cron tick can afford to wait out Riot's 2-minute window instead of giving up after 8s
+          maxQueueWaitMs: 30_000,
+        });
+        const budget = Math.max(6, Math.min(5_000, Number(env.CRAWL_FETCH_BUDGET) || 45));
+        // VN2 keeps ~40% of every tick; two other servers rotate through the remaining ~60%.
+        // Riot rate limits are per routing cluster, so spreading servers also spreads API load.
+        const slot = Math.floor((controller.scheduledTime || Date.now()) / (15 * 60_000));
+        const others = SUPPORTED_REGIONS.filter((r) => r !== 'VN2');
+        const picks = [others[(slot * 2) % others.length], others[(slot * 2 + 1) % others.length]];
+        const vnBudget = Math.ceil(budget * 0.4);
+        const otherBudget = Math.floor((budget - vnBudget) / picks.length);
+        const plan: [RegionCode, number][] = [['VN2', vnBudget], ...picks.map((r) => [r, otherBudget] as [RegionCode, number])];
+        let added = 0;
+        const problems: string[] = [];
+        // One server failing (Riot outage, D1 hiccup) must not skip the others
+        for (const [region, regionBudget] of plan) {
+          try {
+            const res = await syncRegionMatches(db, riotClient, region, regionBudget);
+            added += res.addedMatches;
+            const stop = res.sync.lastError || '';
+            if (/key rejected/i.test(stop)) problems.push(`${region}: ${stop}`);
+          } catch (err) {
+            problems.push(`${region}: ${redactRiotSecrets(err instanceof Error ? err.message : String(err))}`);
+          }
+        }
+        // Pooled all-server view (the default) is rebuilt once per tick, after every server synced
+        if (added > 0) await rebuildAllBrackets(db, 'GLOBAL').catch(() => undefined);
+        await alertCronProblems(env, slot, problems);
+      })()
+    );
+  },
+};
+
+/**
+ * Telegram ping when the crawl is broken (expired dev key, a server throwing). Throttled to the
+ * first tick of every 3-hour block so a dead key doesn't page every 15 minutes.
+ */
+async function alertCronProblems(env: WorkerEnv, slot: number, problems: string[]): Promise<void> {
+  if (problems.length === 0 || slot % 12 !== 0) return;
+  const cfg = { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID };
+  const body = problems.map((p) => `• ${escapeTelegramHtml(p.slice(0, 300))}`).join('\n');
+  await sendTelegramMessage(cfg, `<b>metatft.cc cron</b>\n${body}`).catch(() => false);
+}

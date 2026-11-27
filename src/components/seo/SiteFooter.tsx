@@ -1,0 +1,211 @@
+/**
+ * Site footer: brand + language picker, four navigation columns (Meta, Database, Tools, Info),
+ * a support strip (Buy Me a Coffee; MoMo for Vietnamese readers) and the Riot Games
+ * "Legal Jibber Jabber" notice. Navigation only — no comp listings.
+ *
+ * The background fades in from transparent instead of starting as a hard dark slab, so the
+ * season art above blends into it on short pages.
+ *
+ * Same-locale links navigate in-app (pushState + popstate → App re-reads the URL).
+ */
+import React from 'react';
+import { PBE_SET, isPbeActive } from '../../data/set-registry';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import { CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL } from '../../lib/legal-content';
+import { isModifiedClick } from '../../lib/seo/entity-link';
+import { LOCALES, SITE_LANGS, type SiteLang } from '../../lib/seo/site-config';
+import { buildSitePath, parseSitePath, type SiteRoute } from '../../lib/seo/site-routes';
+import { LangFlag } from '../Navbar';
+import { TftSelect } from '../primitives/TftSelect';
+import { SupportActions } from '../support/SupportActions';
+import { openSiteReport } from '../assistant/assistant-events';
+
+/**
+ * In-app navigation for same-document links. Opening /pbe switches the dataset in place (the
+ * popstate below lets set-registry.ts pick the set from the URL). Links out of the PBE set do a
+ * full navigation so the saved set choice decides, as on a fresh visit.
+ */
+function followFooterLink(e: React.MouseEvent<HTMLAnchorElement>, href: string): void {
+  if (isModifiedClick(e)) return;
+  const target = parseSitePath(href.split(/[?#]/)[0]);
+  if (!target || (isPbeActive() && !target.pbe)) return; // full navigation
+  e.preventDefault();
+  if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== href) {
+    window.history.pushState(null, '', href);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+  const hash = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
+  // Section links (/legal#terms) scroll after the page renders; others go to the top
+  window.setTimeout(() => {
+    const el = hash ? document.getElementById(hash) : null;
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 60);
+}
+
+interface FooterLink {
+  href: string;
+  label: string;
+  external?: boolean;
+  /** Renders a button that runs this instead of a link (e.g. open the report modal). */
+  action?: () => void;
+}
+
+const FooterColumn: React.FC<{ title: string; links: FooterLink[] }> = ({ title, links }) => (
+  <div className="min-w-0">
+    <h2 className="text-[13px] font-semibold leading-tight text-[#F3F4F6]">{title}</h2>
+    <ul className="mt-3 space-y-2">
+      {links.map((l) => (
+        <li key={l.href} className="min-w-0">
+          {l.action ? (
+            <button
+              type="button"
+              onClick={l.action}
+              className="block max-w-full truncate text-left text-[13px] text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer"
+            >
+              {l.label}
+            </button>
+          ) : (
+            <a
+              href={l.href}
+              onClick={l.external ? undefined : (e) => followFooterLink(e, l.href)}
+              {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="block truncate text-[13px] text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors"
+            >
+              {l.label}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+export const SiteFooter: React.FC = () => {
+  const { locale, setLocale, switchingLocale, t } = useLanguage();
+  const href = (route: Omit<SiteRoute, 'lang'>) => buildSitePath({ ...route, lang: locale }).pathname;
+
+  const tierListHref = href({ tab: 'comps', detail: null });
+  const pbeHref = PBE_SET ? href({ tab: 'comps', detail: null, pbe: true }) : null;
+  const legalHref = href({ tab: 'comps', detail: null, legal: true });
+
+  const metaLinks: FooterLink[] = [
+    { href: tierListHref, label: tx('Meta comps tier list', 'Tier list đội hình Meta') },
+    ...(pbeHref ? [{ href: pbeHref, label: tx('Set {n} PBE comps', 'Đội hình PBE Mùa {n}', { n: PBE_SET!.setNumber }) }] : []),
+    { href: href({ tab: 'explorer', detail: null }), label: tx('Stats', 'Thống kê') },
+  ];
+  const dataLinks: FooterLink[] = [
+    { href: href({ tab: 'database', detail: null, hub: 'champions' }), label: tx('Champions', 'Tướng') },
+    { href: href({ tab: 'database', detail: null, hub: 'items' }), label: tx('Item recipes', 'Bảng ghép đồ') },
+    { href: href({ tab: 'database', detail: null, hub: 'traits' }), label: tx('Traits', 'Tộc/hệ') },
+    { href: href({ tab: 'database', detail: null, hub: 'augments' }), label: tx('Augments', 'Lõi Công Nghệ') },
+  ];
+  const toolLinks: FooterLink[] = [
+    { href: href({ tab: 'builder', detail: null }), label: tx('Team builder', 'Xếp đội hình') },
+    { href: href({ tab: 'players', detail: null }), label: tx('Player lookup', 'Tra cứu kỳ thủ') },
+    { href: href({ tab: 'tools', detail: null }), label: tx('Roll odds & augment tools', 'Xác suất roll & chọn lõi') },
+  ];
+  const infoLinks: FooterLink[] = [
+    { href: `${legalHref}#privacy`, label: tx('Privacy policy', 'Chính sách bảo mật') },
+    { href: `${legalHref}#terms`, label: tx('Terms of use', 'Điều khoản sử dụng') },
+    { href: `${legalHref}#sources`, label: tx('Data sources', 'Nguồn dữ liệu') },
+    { href: '#report', label: tx('Report a problem', 'Báo lỗi / góp ý'), action: openSiteReport },
+    { href: CONTACT_TELEGRAM_URL, label: 'Telegram', external: true },
+    { href: `mailto:${LEGAL_CONTACT_EMAIL}`, label: 'Email', external: true },
+  ];
+
+  return (
+    <footer
+      className="mt-16"
+      // Transparent at the top edge, full chrome color ~200px down: no hard slab under the art
+      style={{
+        background:
+          'linear-gradient(180deg, rgba(11,12,16,0) 0px, rgba(11,12,16,0.82) 110px, #0B0C10 220px)',
+      }}
+    >
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-5 pt-14 pb-8 flex flex-col gap-10 lg:flex-row lg:justify-between">
+        {/* Brand: the navbar's own horizontal logo */}
+        <div className="min-w-0 lg:max-w-[320px]">
+          <a href={tierListHref} onClick={(e) => followFooterLink(e, tierListHref)} className="inline-block">
+            <picture>
+              <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
+              <img
+                src="/brand/metatft-logo-horizontal.png"
+                alt="MetaTFT.cc"
+                width={264}
+                height={96}
+                loading="lazy"
+                decoding="async"
+                className="h-9 w-auto select-none"
+              />
+            </picture>
+          </a>
+          <p className="mt-3 text-[13px] leading-relaxed text-[#9CA3AF]">
+            {tx(
+              'TFT stats: meta comps, items and augments from Challenger games.',
+              'Thống kê ĐTCL: đội hình Meta, trang bị và Lõi Công Nghệ từ các trận Thách Đấu.'
+            )}
+          </p>
+          {/* Language picker lives here: the bottom-right corner belongs to the floating assistant */}
+          <div className="mt-4">
+            <TftSelect<SiteLang>
+              ariaLabel={t('nav.langSwitchTitle')}
+              value={locale}
+              onChange={setLocale}
+              busy={switchingLocale}
+              size="sm"
+              align="start"
+              menuMinWidth={200}
+              options={SITE_LANGS.map((l) => ({
+                value: l,
+                label: LOCALES[l].nativeName,
+                textLabel: LOCALES[l].nativeName,
+                menuLabel: <span lang={LOCALES[l].htmlLang}>{LOCALES[l].nativeName}</span>,
+                icon: <LangFlag lang={l} />,
+              }))}
+            />
+          </div>
+        </div>
+
+        {/* Link columns grouped on the right at a fixed width, not spread across the row */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-10 gap-y-8 lg:w-max lg:grid-cols-[repeat(4,minmax(140px,auto))]">
+          <FooterColumn title={tx('Meta comps', 'Đội hình Meta')} links={metaLinks} />
+          <FooterColumn title={tx('Database', 'Dữ liệu')} links={dataLinks} />
+          <FooterColumn title={tx('Tools', 'Công cụ')} links={toolLinks} />
+          <FooterColumn title={tx('Info', 'Thông tin')} links={infoLinks} />
+        </div>
+      </div>
+
+      {/* Support strip */}
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-5">
+        <div className="py-5 border-t border-white/[0.06] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-[13px] font-semibold text-[#F3F4F6]">{tx('Support MetaTFT.cc', 'Ủng hộ MetaTFT.cc')}</h2>
+            <p className="mt-1 text-[12px] leading-relaxed text-[#9CA3AF]">
+              {tx(
+                'Free and ad-free. Support helps cover servers and match data.',
+                'Miễn phí, không quảng cáo. Sự ủng hộ giúp duy trì máy chủ và dữ liệu trận đấu.'
+              )}
+            </p>
+          </div>
+          <SupportActions />
+        </div>
+      </div>
+
+      {/* Legal row */}
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-5">
+        {/* Extra bottom space on small screens: the floating assistant buttons sit over the page end */}
+        <div className="pt-5 pb-28 sm:pb-8 border-t border-white/[0.06] grid gap-2 text-[11px] leading-relaxed text-[#6B7280] max-w-[860px] sm:max-w-none">
+          <p>© {new Date().getFullYear()} MetaTFT.cc</p>
+          <p className="max-w-[860px]">
+            {tx(
+              "MetaTFT.cc isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
+              'MetaTFT.cc không được Riot Games bảo trợ và không phản ánh quan điểm hay ý kiến của Riot Games hoặc bất kỳ ai tham gia chính thức vào việc sản xuất hay quản lý các sản phẩm của Riot Games. Riot Games và mọi tài sản liên quan là nhãn hiệu hoặc nhãn hiệu đã đăng ký của Riot Games, Inc.'
+            )}
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+};

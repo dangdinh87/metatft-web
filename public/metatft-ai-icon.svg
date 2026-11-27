@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- MetaTFT AI mark: split hexagon (brass left, cyan right) around a monogram M. Flat, no glow. -->
+  <path d="M30.5 4.9 9 17.3v29.4l21.5 12.4V54.2L13.3 44.3V19.7l17.2-9.9V4.9Z" fill="#D4A853"/>
+  <path d="M33.5 4.9 55 17.3v29.4L33.5 59.1V54.2l17.2-9.9V19.7l-17.2-9.9V4.9Z" fill="#28C8DC"/>
+  <path d="M20 42V22.5h3.9L32 33.2l8.1-10.7H44V42h-4.3V29.6L32 39.6l-7.7-10V42H20Z" fill="#F3F4F6"/>
+</svg>

@@ -1,0 +1,433 @@
+export type TierRank = 'S' | 'A' | 'B' | 'C' | 'D';
+
+export type RegionCode = 'VN2' | 'KR' | 'NA1' | 'EUW1' | 'OC1' | 'JP1';
+
+/** Region for aggregated stats: one server, or GLOBAL = every crawled server pooled (the default view) */
+export type StatsRegion = RegionCode | 'GLOBAL';
+
+/** Real Riot server behind a stats region (player lookups, ladders): GLOBAL falls back to Vietnam */
+export function toServerRegion(region: StatsRegion): RegionCode {
+  return region === 'GLOBAL' ? 'VN2' : region;
+}
+
+export interface ChampionStats {
+  armor: number;
+  attackSpeed: number;
+  critChance: number;
+  critMultiplier: number;
+  damage: number;
+  hp: number;
+  initialMana: number;
+  magicResist: number;
+  mana: number;
+  range: number;
+}
+
+export interface ChampionAbility {
+  name: string;
+  desc: string;
+  nameEn?: string;
+  descEn?: string;
+  icon: string;
+  /** Riot's export has no ability variables for this unit, so the text lacks its numbers. */
+  valuesMissing?: boolean;
+}
+
+export interface Champion {
+  apiName: string;
+  name: string;
+  nameEn?: string;
+  cost: number;
+  slots?: number;
+  traits: string[];
+  traitsEn?: string[];
+  role: string;
+  roleLabel?: string;
+  roleLabelEn?: string;
+  isSummon?: boolean;
+  teamPlannerCode?: number;
+  tileIcon: string;
+  squareIcon: string;
+  splashIcon: string;
+  stats: ChampionStats;
+  ability: ChampionAbility;
+  avgPlace: number;
+  winRate: number;
+  top4Rate: number;
+  pickRate: number;
+  tier: TierRank;
+  recommendedItems: string[];
+  /** Set 19+ unlockable units: in-game quest required before they appear in shop */
+  unlockCondition?: string;
+  unlockConditionEn?: string;
+}
+
+export interface TraitEffect {
+  minUnits: number;
+  maxUnits: number;
+  style: number; // 1=Bronze, 3=Silver, 4=Unique, 5=Gold, 6=Prismatic
+}
+
+export interface Trait {
+  apiName: string;
+  name: string;
+  nameEn?: string;
+  desc: string;
+  descEn?: string;
+  icon: string;
+  effects: TraitEffect[];
+  /** Origin (band) vs class, when the source data provides it (Set 19+) */
+  kind?: 'origin' | 'class';
+}
+
+export type ItemCategory = 'component' | 'craftable' | 'emblem' | 'radiant' | 'artifact';
+
+export interface TftItem {
+  apiName: string;
+  name: string;
+  nameEn?: string;
+  desc: string;
+  descEn?: string;
+  icon: string;
+  category: ItemCategory;
+  composition: string[];
+  emblemTraitName?: string;
+  emblemTraitNameEn?: string;
+  effects: Record<string, number>;
+  avgPlace: number;
+  winRate: number;
+  pickRate: number;
+  tier: TierRank;
+}
+
+export interface Augment {
+  apiName: string;
+  name: string;
+  nameEn?: string;
+  desc: string;
+  descEn?: string;
+  icon: string;
+  tierLevel: 1 | 2 | 3; // 1=Silver, 2=Gold, 3=Prismatic
+  tierRank: TierRank;
+  category?: 'Kinh tế' | 'Trang bị' | 'Giao tranh' | 'Tộc/Hệ';
+  categoryEn?: 'Economy' | 'Items' | 'Combat' | 'Traits' | string;
+  stages?: ('2-1' | '3-2' | '4-2')[];
+  avgPlace: number;
+  top4Rate: number;
+  winRate: number;
+  pickRate: number;
+}
+
+export interface TftWisp {
+  apiName: string;
+  name: string;
+  nameEn?: string;
+  cost: number;
+  desc: string;
+  descEn?: string;
+  upgradeDesc?: string;
+  upgradeDescEn?: string;
+  icon: string;
+  category: 'economy' | 'combat' | 'summon';
+  tier: TierRank;
+}
+
+export interface TftPortal {
+  apiName: string;
+  name: string;
+  nameEn?: string;
+  desc: string;
+  descEn?: string;
+  icon: string;
+}
+
+export interface TftCosmetic {
+  id: string;
+  name: string;
+  tier?: string;
+  icon: string;
+}
+
+export interface TftQueueInfo {
+  id: number;
+  name: string;
+  queueType: string;
+  icon: string;
+}
+
+export interface TftSetDataset {
+  setNumber: number;
+  setName: string;
+  setNameEn?: string;
+  patchLabel: string;
+  patchLabelEn?: string;
+  ddragonVersion: string;
+  /** true when built before official Riot data exists (see scripts/build-set19-provisional.mjs) */
+  provisional?: boolean;
+  dataSources?: string[];
+  luxForms: string[];
+  luxFormsEn?: string[];
+  generatedAt: string;
+  itemAliases?: Record<string, string>;
+  champions: Champion[];
+  traits: Trait[];
+  items: TftItem[];
+  augments: Augment[];
+  wisps: TftWisp[];
+  portals: TftPortal[];
+  regalia: Record<string, string>;
+  tacticians: TftCosmetic[];
+  arenas: TftCosmetic[];
+  queues: TftQueueInfo[];
+}
+
+export interface BoardUnit {
+  champId: string;
+  row: number; // 0..3
+  col: number; // 0..6
+  stars: 1 | 2 | 3;
+  items: string[]; // up to 3 item apiNames
+  luxElement?: string;
+}
+
+export interface ActiveTrait {
+  trait: Trait;
+  count: number;
+  style: number; // 0 if inactive, 1/3/4/5/6 if active
+  nextBreakpoint: number | null;
+  currentMin: number;
+}
+
+export type PlaystyleTag =
+  | 'Fast 8'
+  | 'Fast 9'
+  | 'Slow Roll 8'
+  | 'Slow Roll 7'
+  | 'Slow Roll 6'
+  | 'Slow Roll 5'
+  | 'Standard';
+
+export interface ItemComboStat {
+  items: string[];
+  games: number;
+  avgPlace: number;
+  placeDelta: number;
+}
+
+export interface UnitStarStat {
+  stars: 1 | 2 | 3;
+  rate: number;
+  avgPlace: number;
+}
+
+export interface HexHeatPoint {
+  row: number;
+  col: number;
+  champId: string;
+  frequency: number;
+  avgPlace: number;
+}
+
+export interface MetaComp {
+  id: string;
+  name: string;
+  nameEn?: string;
+  subtitle: string;
+  subtitleEn?: string;
+  tier: TierRank;
+  playstyle: PlaystyleTag;
+  difficulty: 'Dễ' | 'Trung bình' | 'Khó';
+  contested?: 'Cao' | 'Trung bình' | 'Thấp';
+  avgPlace: number;
+  top4Rate: number;
+  winRate: number;
+  pickRate: number;
+  units: BoardUnit[];
+  earlyUnits: string[];
+  carouselPriority: string[];
+  bestAugments: string[];
+  whenToPlay?: string[];
+  guide: string[];
+  tags: string[];
+  gamesSampled?: number;
+  placeHist?: number[];
+  bisDeltas?: Record<string, ItemComboStat[]>;
+  itemDeltas?: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
+  starRates?: Record<string, UnitStarStat[]>;
+  hexHeatmap?: HexHeatPoint[];
+  updatedAt?: string;
+  isLiveClustered?: boolean;
+  /** Too few ranked boards for the stats to be trusted — UI should de-emphasise and say so */
+  lowSample?: boolean;
+}
+
+export type StatsEntityType = 'units' | 'items' | 'traits' | 'augments';
+
+export interface EntityStatRow {
+  id: string;
+  entityType: StatsEntityType;
+  tier: TierRank;
+  games: number;
+  avgPlace: number;
+  placeDelta: number;
+  top4Rate: number;
+  winRate: number;
+  pickRate: number;
+  placeHist: number[];
+  topPairings: Array<{ id: string; delta: number; avgPlace: number; games: number }>;
+  cost?: number;
+  category?: string;
+}
+
+export interface MetaSyncStatus {
+  region: StatsRegion;
+  matchesSampled: number;
+  participantsSampled: number;
+  lastSyncAt: string | null;
+  patchLabel: string;
+  setNumber: number;
+  isSyncing: boolean;
+  source: 'live-sqlite' | 'bootstrap';
+  /** Ranked matches of the current set stored for this region (all time) — matchesSampled is the analysed window */
+  matchesTotal?: number;
+  /** Days covered by the analysed window; null = whole set (not enough recent matches yet) */
+  windowDays?: number | null;
+  /** Ladder players (Master+) the crawler rotates through */
+  ladderPlayers?: number;
+  /** Last crawl problem (e.g. expired Riot key), null when healthy */
+  lastError?: string | null;
+}
+
+export interface SavedComp {
+  id: string;
+  name: string;
+  updatedAt: string;
+  units: BoardUnit[];
+}
+
+export interface LobbyParticipant {
+  placement: number;
+  riotId: string;
+  puuid?: string;
+  level: number;
+  goldLeft: number;
+  damageDealt: number;
+  augments: string[];
+  units: BoardUnit[];
+  isMe?: boolean;
+}
+
+export interface MatchParticipant {
+  matchId?: string;
+  placement: number;
+  lpDelta: number;
+  level: number;
+  timeAgo: string;
+  duration: string;
+  queueType: 'Xếp hạng' | 'Thường' | 'Double Up' | string;
+  queueId?: number;
+  tacticianIcon?: string;
+  compName: string;
+  augments: string[];
+  units: BoardUnit[];
+  damageDealt: number;
+  goldLeft: number;
+  lobby?: LobbyParticipant[];
+}
+
+export interface PlayerProfile {
+  riotId: string;
+  puuid?: string;
+  profileIconUrl?: string;
+  region: RegionCode;
+  tierName: string;
+  tierKey?: string;
+  lp: number;
+  regionRank: number;
+  topPercent: number;
+  gamesPlayed: number;
+  avgPlace: number;
+  top4Rate: number;
+  winRate: number;
+  recentPlacements: number[];
+  recentLpTrend: number[];
+  matches: MatchParticipant[];
+  source?: 'live' | 'demo';
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  riotId: string;
+  puuid?: string;
+  lp: number;
+  wins: number;
+  losses: number;
+  winRate: number;
+  tierKey: string;
+}
+
+export interface SpotAnalysisRequest {
+  imageBase64?: string;
+  mimeType?: string;
+  spot: {
+    stage: string;
+    level: number;
+    gold: number;
+    hp: number;
+    components: string[];
+    currentChamps: string[];
+    notes?: string;
+  };
+}
+
+export interface SpotAnalysisResult {
+  source: 'gemini-4-hydrogen' | 'heuristic-set18';
+  boardDiagnosis: string;
+  tempoCall: {
+    action: 'ROLL' | 'LEVEL' | 'ECON';
+    headline: string;
+    reason: string;
+  };
+  slamRecommendations: {
+    itemApiName: string;
+    itemName: string;
+    componentsUsed: [string, string];
+    holderSuggestion: string;
+    reason: string;
+  }[];
+  pivotLines: {
+    compId: string;
+    compName: string;
+    tier: TierRank;
+    matchScore: number;
+    reason: string;
+  }[];
+  extractedFromImage?: {
+    detectedStage?: string;
+    detectedGold?: number;
+    detectedHp?: number;
+    detectedLevel?: number;
+    summary?: string;
+  };
+}
+
+export interface RadarScores {
+  economy: number;
+  itemization: number;
+  flexibility: number;
+  tempo: number;
+  endgame: number;
+}
+
+export interface LeakFinderResult {
+  source: 'gemini-4-hydrogen' | 'heuristic-set18';
+  headline: string;
+  radar: RadarScores;
+  leaks: {
+    severity: 'CAO' | 'TRUNG BÌNH' | 'TỐT';
+    title: string;
+    evidence: string;
+    fix: string;
+  }[];
+  strongestStyle: string;
+}
