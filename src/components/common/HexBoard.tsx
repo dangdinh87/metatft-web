@@ -126,12 +126,21 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   }, [showHeatmap, heatmap, units]);
 
   // Exact 0.5 * (hexWidth + gap) odd-row honeycomb stagger
-  const hexW = compact ? 'w-[44px] sm:w-[48px]' : 'w-[48px] sm:w-[56px] xl:w-[60px]';
-  const hexH = compact ? 'h-[50px] sm:h-[54px]' : 'h-[54px] sm:h-[64px] xl:h-[68px]';
+  // Below 640px the hex width is fluid (--hx, set on the root) so seven hexes plus the odd-row
+  // stagger fit a phone: a row spans 7.5 hexes + 6.5 gaps. From sm up the sizes are fixed.
+  const hexW = compact ? 'w-[var(--hx)] sm:w-[48px]' : 'w-[var(--hx)] sm:w-[56px] xl:w-[60px]';
+  const hexH = compact
+    ? 'h-[calc(var(--hx)*1.136)] sm:h-[54px]'
+    : 'h-[calc(var(--hx)*1.125)] sm:h-[64px] xl:h-[68px]';
   const oddOffset = compact
-    ? 'ml-[24px] sm:ml-[27px]'
-    : 'ml-[26px] sm:ml-[31px] xl:ml-[33px]';
-  const rowOverlap = compact ? '-mt-2.5 sm:-mt-3' : '-mt-3 sm:-mt-3.5';
+    ? 'ml-[calc(var(--hx)/2+2px)] sm:ml-[27px]'
+    : 'ml-[calc(var(--hx)/2+2px)] sm:ml-[31px] xl:ml-[33px]';
+  const rowOverlap = compact
+    ? '-mt-[calc(var(--hx)*0.227)] sm:-mt-3'
+    : '-mt-[calc(var(--hx)*0.25)] sm:-mt-3.5';
+  const fluidHex = {
+    '--hx': compact ? 'min(44px, calc((100vw - 112px) / 7.5))' : 'min(48px, calc((100vw - 92px) / 7.5))',
+  } as React.CSSProperties;
 
   const handleDragStart = (e: React.DragEvent, row: number, col: number) => {
     if (!interactive) return;
@@ -164,7 +173,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   };
 
   const hexGrid = (
-    <div className="relative z-10 inline-flex flex-col items-start select-none">
+    <div className="relative z-10 inline-flex flex-col items-start select-none" style={fluidHex}>
       {ROWS.map((row) => (
         <div
           key={row}

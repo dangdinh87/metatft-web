@@ -13,7 +13,6 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { getTftShopRarity } from '../../utils/tftGold';
 import { openEntityDetail } from '../details/detailTypes';
 import { EntityLink } from '../common/EntityLink';
-import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftSelect } from '../primitives/TftSelect';
@@ -128,22 +127,8 @@ const Num: React.FC<{ children: React.ReactNode; className?: string }> = ({
   className = '',
 }) => <span className={`font-mono-num ${className}`}>{children}</span>;
 
-const EstimateNote: React.FC = () => (
-  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#9CA3AF]">
-    <span className="px-1.5 py-[1px] rounded-[4px] bg-white/[0.06] text-[10px] font-medium shrink-0">
-      {tx('Estimate', 'Ước tính')}
-    </span>
-    {tx(
-      'Avg place, rates and tiers are estimates, not sampled from matches.',
-      'Hạng TB, tỉ lệ và bậc là số ước tính, chưa lấy từ trận đấu.'
-    )}
-  </span>
-);
-
 const sectionTitle = 'text-[13px] font-semibold text-[#F3F4F6]';
 
-/** Teal only for avg place at or below 4.15, otherwise neutral. */
-const placeColor = (avg: number) => (avg <= 4.15 ? '#2DD4BF' : '#E5E7EB');
 
 interface TabOption<T extends string> {
   value: T;
@@ -871,8 +856,8 @@ const ItemsTab: React.FC = () => {
           (it.descEn && it.descEn.toLowerCase().includes(q))
         );
       })
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-  }, [catFilter, search]);
+      .sort((a, b) => locName(a).localeCompare(locName(b)));
+  }, [catFilter, search, locName]);
 
   const catOptions: TabOption<ItemCategory | 'ALL'>[] = [
     { value: 'craftable', label: t('item.cat.craftable') },
@@ -982,7 +967,6 @@ const ItemsTab: React.FC = () => {
                       >
                         {locName(selectedItem)}
                       </EntityLink>
-                      <MetallicTierBadge tier={selectedItem.tier} size="sm" />
                     </div>
                     {selectedItem.composition.length === 2 && (
                       <div className="flex items-center gap-1.5 mt-1.5">
@@ -1010,30 +994,6 @@ const ItemsTab: React.FC = () => {
                   {locDesc(selectedItem)}
                 </p>
 
-                <div className="flex flex-wrap gap-x-7 gap-y-2">
-                  <div>
-                    <div className="text-[11px] text-[#9CA3AF]">{tx('Avg place', 'Hạng TB')}</div>
-                    <div
-                      className="font-mono-num text-[16px] font-semibold mt-0.5"
-                      style={{ color: placeColor(selectedItem.avgPlace) }}
-                    >
-                      {selectedItem.avgPlace.toFixed(2)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-[#9CA3AF]">{tx('Win rate', 'Top 1')}</div>
-                    <div className="font-mono-num text-[16px] font-semibold text-[#F3F4F6] mt-0.5">
-                      {selectedItem.winRate}%
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-[#9CA3AF]">{tx('Pick rate', 'Tỉ lệ chọn')}</div>
-                    <div className="font-mono-num text-[16px] font-semibold text-[#F3F4F6] mt-0.5">
-                      {selectedItem.pickRate}%
-                    </div>
-                  </div>
-                </div>
-                <EstimateNote />
               </div>
 
               <EntityLink
@@ -1072,11 +1032,6 @@ const ItemsTab: React.FC = () => {
           <span>
             <Num className="text-[#F3F4F6]">{itemList.length}</Num> {tx('items', 'trang bị')}
           </span>
-          <div className="hidden sm:flex items-center gap-4 shrink-0">
-            <span className="w-12 text-right">{tx('Avg place', 'Hạng TB')}</span>
-            <span className="w-14 text-right">{tx('Win rate', 'Top 1')}</span>
-            <span className="w-8 text-right">{tx('Tier', 'Bậc')}</span>
-          </div>
         </div>
 
         <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
@@ -1099,20 +1054,6 @@ const ItemsTab: React.FC = () => {
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] truncate">{locDesc(it)}</div>
                 </div>
-              </div>
-              <div className="flex items-center gap-4 shrink-0 font-mono-num text-[12px]">
-                <span
-                  className="w-12 text-right font-semibold"
-                  style={{ color: placeColor(it.avgPlace) }}
-                >
-                  {it.avgPlace.toFixed(2)}
-                </span>
-                <span className="w-14 text-right text-[#9CA3AF] hidden sm:inline">
-                  {it.winRate}%
-                </span>
-                <span className="w-8 flex justify-end">
-                  <MetallicTierBadge tier={it.tier} size="sm" />
-                </span>
               </div>
             </EntityLink>
           ))}
@@ -1199,7 +1140,6 @@ const WispsTab: React.FC = () => {
         <span className="text-[11px] text-[#9CA3AF]">
           <Num className="text-[#F3F4F6]">{filtered.length}</Num> {IS_INSTRUMENT_SET ? tx('instruments', 'nhạc cụ') : tx('wisps', 'bùa rừng')}
         </span>
-        <EstimateNote />
       </div>
 
       <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
@@ -1241,7 +1181,6 @@ const WispsTab: React.FC = () => {
                 </div>
               </div>
 
-              <MetallicTierBadge tier={w.tier} size="sm" />
             </div>
           );
         })}
@@ -1271,8 +1210,8 @@ const AugmentsTab: React.FC = () => {
         a.desc.toLowerCase().includes(q) ||
         (a.descEn && a.descEn.toLowerCase().includes(q))
       );
-    });
-  }, [search, levelFilter, catFilter]);
+    }).sort((a, b) => b.tierLevel - a.tierLevel || locName(a).localeCompare(locName(b)));
+  }, [search, levelFilter, catFilter, locName]);
 
   const levelLabel = (lv: 1 | 2 | 3) =>
     lv === 3 ? t('aug.level.3') : lv === 2 ? t('aug.level.2') : t('aug.level.1');
@@ -1329,7 +1268,6 @@ const AugmentsTab: React.FC = () => {
             </span>
           )}
         </span>
-        <EstimateNote />
       </div>
 
       <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
@@ -1369,7 +1307,6 @@ const AugmentsTab: React.FC = () => {
                       {aug.stages.join(' / ')}
                     </span>
                   )}
-                  <MetallicTierBadge tier={aug.tierRank} size="sm" />
                 </div>
               </EntityLink>
             </AugmentTooltipTrigger>

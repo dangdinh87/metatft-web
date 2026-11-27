@@ -222,8 +222,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Same links render inline on wide screens and as a scrollable second row below 1280px,
-  // so narrow screens never squeeze the menu down to a clipped first item.
+  // The links live in their own row under the brand/filter bar at every width. Inline, they
+  // collided with the search box in long locales (es, pt-br) even at 1536px; on phones the row
+  // scrolls sideways instead of squeezing.
   // Keep the active tab in view in the scrolling second row (e.g. "Dữ liệu" on a phone).
   const rowNavRef = React.useRef<HTMLElement>(null);
   useEffect(() => {
@@ -324,7 +325,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               textLabel: `${set.setNumber}`,
               label: (
                 <span className="inline-flex items-baseline gap-1.5">
-                  <span>{tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}</span>
+                  <span>
+                    <span className="max-[359px]:hidden">{tx('Set', 'Mùa')} </span>
+                    {set.setNumber}
+                  </span>
                   <span className="set-patch font-mono-num font-normal text-[#9CA3AF]">{set.patch}</span>
                   {/* Solid status badge (no outline), only in the menu; the trigger hides it */}
                   <span
@@ -340,7 +344,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
           </span>
 
-          {renderNav('hidden xl:flex items-center gap-0.5 h-full', 'nav-active-indicator')}
         </div>
 
         {/* Right: Clean Match Pill, Region, Rank, VI|EN, Cmd+K & Riot ID Search */}
@@ -360,12 +363,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Phones: icon-only search */}
+          {/* Below 768px: icon-only search */}
           <button
             type="button"
             onClick={onOpenCommandPalette}
             aria-label={tx('Search', 'Tìm kiếm')}
-            className="sm:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#181B22] text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
+            className="md:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#181B22] text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
           >
             <SearchGlyph className="w-4 h-4" />
           </button>
@@ -374,7 +377,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenCommandPalette}
             title={`${t('nav.quickSearch')} (Cmd+K / Ctrl+K)`}
-            className="hidden sm:inline-flex items-center shrink-0 gap-2 h-8 w-[240px] xl:w-[132px] 2xl:w-[200px] pl-2.5 pr-1.5 rounded-[8px] bg-[#181B22] border border-white/[0.08] hover:border-white/[0.18] hover:bg-[#1D2028] text-[12px] text-[#8B919C] hover:text-[#C9CDD4] cursor-pointer transition-colors"
+            className="hidden md:inline-flex items-center shrink-0 gap-2 h-8 w-[168px] lg:w-[240px] pl-2.5 pr-1.5 rounded-[8px] bg-[#181B22] border border-white/[0.08] hover:border-white/[0.18] hover:bg-[#1D2028] text-[12px] text-[#8B919C] hover:text-[#C9CDD4] cursor-pointer transition-colors"
           >
             <SearchGlyph className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1 text-left truncate">{tx('Search', 'Tìm kiếm')}</span>
@@ -424,7 +427,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   label: (
                     <span className="inline-flex items-center gap-1.5">
                       <RankFilterIcon rank={rank} />
-                      <span className="max-sm:sr-only">{label}</span>
+                      <span className="max-lg:sr-only">{label}</span>
                     </span>
                   ),
                   menuLabel: (
@@ -445,6 +448,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             value={locale}
             onChange={setLocale}
             busy={switchingLocale}
+            className="max-[379px]:!hidden"
             size="sm"
             align="end"
             menuMinWidth={190}
@@ -460,7 +464,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
       {renderNav(
-        'relative xl:hidden max-w-[1240px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row',
+        'relative max-w-[1240px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row',
         'nav-active-indicator-row',
         rowNavRef
       )}

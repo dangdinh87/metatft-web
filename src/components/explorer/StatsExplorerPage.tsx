@@ -1222,12 +1222,33 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     return null;
   };
 
+  const patchNumber = (tftData.patchLabel || '').match(/\d+\.\d+/)?.[0] ?? null;
+
   return (
     <div className="space-y-3.5">
-      {/* Entity tabs + filters */}
-      <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
-        {/* Sub-Tabs Strip */}
-        <div className="px-3.5 py-2.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2.5">
+      {/* Page header, same pattern as the comps and tools pages */}
+      <header className="pt-1">
+        <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
+          {tx('TFT Set {set} stats', 'Thống kê ĐTCL Mùa {set}', { set: tftData.setNumber })}
+        </h1>
+        <p className="text-[12px] text-[#9CA3AF] mt-1">
+          {tx(
+            'Avg place, top 4 and pick rate for every unit, item, trait and augment.',
+            'Hạng TB, tỉ lệ Top 4 và tỉ lệ chọn của từng tướng, trang bị, tộc/hệ và lõi.'
+          )}
+          {patchNumber && (
+            <span className="text-[#6B7280]">
+              {' '}
+              {tx('Patch ', 'Bản ')}
+              <span className="font-mono-num">{patchNumber}</span>.
+            </span>
+          )}
+        </p>
+      </header>
+
+      {/* Entity tabs + filters sit on the page; only the table below is framed */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <TftSegmented<typeof entityType>
             ariaLabel={tx('Entity type', 'Loại thống kê')}
             value={entityType}
@@ -1255,7 +1276,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         </div>
 
         {/* Conditional Delta Explorer Filter + Search + Quick Filters */}
-        <div className="p-3.5 space-y-2.5 bg-[#181B22]">
+        <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
             {/* Conditional Delta Pairing Box */}
             <div className="flex flex-wrap items-center gap-1.5">

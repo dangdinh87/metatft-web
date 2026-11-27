@@ -25,9 +25,7 @@ import { getUnitGoldValue } from '../../utils/tftGold';
 import type { DetailEntityKind } from '../details/detailTypes';
 import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon } from './TftIcons';
-import { PlaceDelta } from '../primitives/PlaceDelta';
 import { traitTierFill } from '../primitives/TraitTierChip';
-import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
 
@@ -68,35 +66,6 @@ const TOOLTIP_COST_PALETTE: Record<number, { border: string; text: string }> = {
 
 function getTooltipCostColors(cost: number): { border: string; text: string } {
   return TOOLTIP_COST_PALETTE[cost] ?? TOOLTIP_COST_PALETTE[5];
-}
-
-function formatPlaceDeltaBadge(avgPlace: number): {
-  label: string;
-  delta: number;
-  cls: string;
-} {
-  const delta = avgPlace - 4.5;
-  const sign = delta > 0 ? '+' : '';
-  const label = `${sign}${delta.toFixed(2)}`;
-  if (delta <= -0.05) {
-    return {
-      label,
-      delta,
-      cls: 'text-[#10B981]',
-    };
-  }
-  if (delta >= 0.05) {
-    return {
-      label,
-      delta,
-      cls: 'text-[#F43F5E]',
-    };
-  }
-  return {
-    label,
-    delta,
-    cls: 'text-[#9CA3AF]',
-  };
 }
 
 // Per-set indexes, rebuilt when the active set switches in place
@@ -1002,8 +971,6 @@ export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
     const compB = item.composition[1] ? itemById.get(item.composition[1]) : undefined;
     const hasRecipe = item.composition.length === 2 && Boolean(compA && compB);
     const categoryLabel = t(`item.cat.${item.category}`);
-    const hasStats = Number.isFinite(item.avgPlace) && item.avgPlace > 0;
-    const deltaBadge = hasStats ? formatPlaceDeltaBadge(item.avgPlace) : null;
 
     const descLines = itemDesc
       ? itemDesc
@@ -1052,16 +1019,6 @@ export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
               <span className="text-[14px] font-bold text-[#F3F4F6] leading-tight">
                 {itemName}
               </span>
-              <div className="flex items-center gap-1 shrink-0">
-                {deltaBadge && item.category !== 'component' && (
-                  <span
-                    className={` text-[10px] font-mono-num font-semibold leading-none ${deltaBadge.cls}`}
-                  >
-                    <PlaceDelta delta={deltaBadge.delta} />
-                  </span>
-                )}
-                <MetallicTierBadge tier={item.tier} size="sm" />
-              </div>
             </div>
             {hasRecipe && compA && compB ? (
               <div className="mt-1.5 flex items-center gap-1.5 min-w-0">
@@ -1095,27 +1052,6 @@ export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
                 {line}
               </p>
             ))}
-          </div>
-        )}
-
-        {/* Footer metrics */}
-        {item.category !== 'component' && hasStats && (
-          <div className="px-3 py-1.5 text-[10px] font-mono-num text-[#9CA3AF] flex items-center justify-between gap-1">
-            <span>
-              {t('comps.metric.avgPlace')}{' '}
-              <strong style={{ color: getPlaceTextColor(item.avgPlace) }}>
-                {item.avgPlace.toFixed(2)}
-              </strong>
-            </span>
-            <span>·</span>
-            <span>
-              {t('comps.metric.win')}: <strong className="text-[#F3F4F6]">{item.winRate}%</strong>
-            </span>
-            <span>·</span>
-            <span>
-              {t('comps.metric.pick')}:{' '}
-              <strong className="text-[#F3F4F6]">{item.pickRate}%</strong>
-            </span>
           </div>
         )}
 
@@ -1384,8 +1320,6 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
     const levelCls = AUGMENT_LEVEL_CLS[aug.tierLevel] ?? AUGMENT_LEVEL_CLS[2];
     const levelLabel = t(`aug.level.${aug.tierLevel}`);
     const categoryLabel = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
-    const hasStats = Number.isFinite(aug.avgPlace) && aug.avgPlace > 0;
-    const deltaBadge = hasStats ? formatPlaceDeltaBadge(aug.avgPlace) : null;
 
     return (
       <div className="divide-y divide-white/[0.08]">
@@ -1401,16 +1335,6 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <span className="text-[14px] font-bold text-[#F3F4F6] leading-tight">{augName}</span>
-              <div className="flex items-center gap-1 shrink-0">
-                {deltaBadge && (
-                  <span
-                    className={` text-[10px] font-mono-num font-semibold leading-none ${deltaBadge.cls}`}
-                  >
-                    <PlaceDelta delta={deltaBadge.delta} />
-                  </span>
-                )}
-                <MetallicTierBadge tier={aug.tierRank} size="sm" />
-              </div>
             </div>
 
             {/* Rarity · category · stages as one muted line, no boxed tags */}
@@ -1437,26 +1361,6 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
                 {augDesc}
               </p>
             </div>
-          </div>
-        )}
-
-        {/* Augment telemetry footer */}
-        {hasStats && (
-          <div className="px-3 py-1.5 text-[10px] font-mono-num text-[#9CA3AF] flex items-center justify-between gap-1">
-            <span>
-              {t('comps.metric.avgPlace')}{' '}
-              <strong style={{ color: getPlaceTextColor(aug.avgPlace) }}>
-                {aug.avgPlace.toFixed(2)}
-              </strong>
-            </span>
-            <span>·</span>
-            <span>
-              {t('comps.metric.top4')}: <strong className="text-[#F3F4F6]">{aug.top4Rate}%</strong>
-            </span>
-            <span>·</span>
-            <span>
-              {t('comps.metric.win')}: <strong className="text-[#F3F4F6]">{aug.winRate}%</strong>
-            </span>
           </div>
         )}
 

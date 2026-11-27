@@ -44,7 +44,7 @@ export function TftSegmented<T extends string = string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`${fullWidth ? 'flex w-full' : 'inline-flex max-w-full overflow-x-auto no-scrollbar'} items-center gap-0.5 p-[3px] rounded-[8px] bg-[#13151B] border border-white/[0.06] ${className}`}
+      className={`${fullWidth ? 'flex w-full' : 'inline-flex max-w-full scroll-row'} items-center gap-0.5 p-[3px] rounded-[8px] bg-[#13151B] border border-white/[0.06] ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;

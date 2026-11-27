@@ -244,7 +244,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack
 
       <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
         {/* LEFT: identity, ability, stats, items */}
-        <aside className="space-y-3 lg:sticky lg:top-[72px]">
+        <aside className="space-y-3 lg:sticky lg:top-[112px]">
           <div
             className="relative h-[168px] rounded-[10px] overflow-hidden bg-[#111318]"
             style={{ border: `1.5px solid ${cost.border}` }}

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { cleanDesc, cleanTraitDesc } from './lib/cdragon-text.mjs';
+import { cleanDesc, cleanTraitDesc, dropFlavorTail } from './lib/cdragon-text.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_PATH = path.resolve(__dirname, '../src/data/tft-set18.json');
@@ -40,7 +40,7 @@ const LUX_ELEMENTAL_FORMS_EN = [
 function stripHtmlTags(raw, lang = 'vi') {
   if (!raw || typeof raw !== 'string') return '';
   const upgPrefix = lang === 'en' ? ' [Upgrade: ' : ' [Nâng cấp: ';
-  return raw
+  const text = raw
     .replace(/\\r\\n/g, '\n')
     .replace(/\\n/g, '\n')
     .replace(/<br\s*\/?>/gi, '\n')
@@ -52,6 +52,7 @@ function stripHtmlTags(raw, lang = 'vi') {
     .replace(/\n{3,}/g, '\n\n')
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
+  return dropFlavorTail(text);
 }
 
 function classifyWisp(name, desc) {

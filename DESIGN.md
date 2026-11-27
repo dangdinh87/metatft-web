@@ -1,6 +1,6 @@
 # MetaTFT VN design system
 
-The UI follows Blitz.gg's TFT pages (reference shots in `docs/blitz-reference/`). Dark charcoal surfaces, thin alpha borders, one accent per meaning. Tokens live in `src/index.css`.
+A dense, flat stats UI. Dark charcoal surfaces, thin alpha borders, one accent per meaning. Tokens live in `src/index.css`.
 
 ## Layout
 
@@ -9,7 +9,11 @@ The UI follows Blitz.gg's TFT pages (reference shots in `docs/blitz-reference/`)
 - Season art (`SetBackdrop`, `/art/tft-set18-banner.jpg`) sits behind the top 620px of every page at 26% opacity, masked to the canvas color and vignetted at the sides. It scrolls with the page. Swap the image when the set changes. Cards stay opaque on top of it.
 - The nav bar is `#0B0C10` at 75% with `backdrop-blur-md`, so the art shows faintly behind it.
 
-- Navigation sits inline with the logo at 1280px and up. Below that it drops to its own 40px row that scrolls sideways (`no-scrollbar`). Never squeeze the menu into the top bar.
+- Two-tier header at every width: a 56px bar (logo, set, search, region, rank, language) and a 40px tab row under it that scrolls sideways (`scroll-row`) and keeps the active tab in view. Inline tabs collided with search in long locales (es, pt-br) even at 1536px. Never squeeze the menu into the top bar.
+- Phones (<640px): square mark instead of the horizontal logo, icon-only search until 768px, rank shows its crest only below 1024px, the language picker hides below 380px (the footer has one).
+- `scroll-row` fades its right edge only while more items sit past it (scroll-driven animation), so a row that fits never fades its last item.
+- Comp table: full table from 1280px; 1024–1279px puts name and units on one line with the stat strip below; under 1024px rows stack.
+- Hex boards size their hexes from the viewport below 640px (`--hx`), so seven hexes plus the stagger fit a 360px phone.
 - Nothing may push the page wider than the viewport at 390px. Segmented controls and chip rows scroll sideways instead.
 
 ## Surfaces

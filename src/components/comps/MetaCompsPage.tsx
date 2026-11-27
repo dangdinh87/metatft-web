@@ -1274,11 +1274,14 @@ interface CompLedgerRowProps {
 }
 
 /** Shared column layout so the table header and every comp row line up. */
-// Name/traits column takes the slack, units get a fixed 468px (fits 10 tiles + divider), stats stay auto
+// Name/traits column takes the slack, units get a fixed 468px (fits 10 tiles + divider), stats stay auto.
+// The full table needs ~1150px (240 + 468 + 388 + gaps + padding), so it starts at xl (1280px).
+// From lg (1024px) name and units share a line and the stat strip spans below; under lg each row
+// stacks: name, units, stats.
 const COMP_ROW_GRID =
-  'grid grid-cols-1 lg:grid-cols-[minmax(300px,1fr)_468px_auto] items-center gap-x-4 gap-y-2';
-const COMP_KPI_COLS = 'grid-cols-4 gap-x-4 lg:grid-cols-[repeat(4,52px)] lg:gap-x-2';
-const COMP_ACTIONS_W = 'lg:w-[140px]';
+  'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_468px] xl:grid-cols-[minmax(240px,1fr)_468px_auto] items-center gap-x-4 gap-y-2';
+const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,52px)] xl:gap-x-2';
+const COMP_ACTIONS_W = 'xl:w-[140px]';
 
 const COMP_SORT_COLUMNS: ReadonlyArray<{ key: SortKey; label: () => string }> = [
   { key: 'avgPlace', label: () => tx('Avg', 'TB') },
@@ -1289,7 +1292,7 @@ const COMP_SORT_COLUMNS: ReadonlyArray<{ key: SortKey; label: () => string }> = 
 
 /** Column header for the comp table; stat headers sort the list (desktop only). */
 const CompTableHeader: React.FC<{ sortBy: SortKey; onSort: (key: SortKey) => void }> = ({ sortBy, onSort }) => (
-  <div className={`hidden lg:grid px-3 h-9 ${COMP_ROW_GRID} text-[11px] text-[#8B919C]`}>
+  <div className={`hidden xl:grid px-3 h-9 ${COMP_ROW_GRID} text-[11px] text-[#8B919C]`}>
     <span>{tx('Comp', 'Đội hình')}</span>
     <span>{tx('Units', 'Tướng')}</span>
     <div className="flex items-center gap-4">
@@ -1614,7 +1617,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         </div>
 
         {/* Lineup: Core | Flex */}
-        <div className="flex items-end gap-4 overflow-x-auto lg:overflow-visible min-w-0">
+        <div className="flex items-end gap-4 overflow-x-auto xl:overflow-visible min-w-0">
           {/* Labeled groups: "Core" / "Flex" with a hairline, like the in-game planner */}
           <div className="shrink-0">
             <div className="flex items-center gap-2 mb-0.5 text-[11px] text-[#8B919C]">
@@ -1660,17 +1663,19 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           )}
         </div>
 
-        {/* KPIs + actions */}
-        <div className="flex items-center justify-between lg:justify-end gap-4">
-          <dl className={`grid ${COMP_KPI_COLS} font-mono-num`}>
+        {/* KPIs + actions (spans the row on lg, its own column on xl). The stats keep their natural
+            width; on narrow phones the action buttons wrap to their own line instead of squeezing
+            the numbers into each other. */}
+        <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
+          <dl className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num`}>
             {[
               { k: tx('Avg', 'TB'), v: comp.avgPlace.toFixed(2), color: avgPlaceColor, bold: true },
               { k: tx('Pick', 'TL chọn'), v: `${comp.pickRate.toFixed(1)}%` },
               { k: tx('Win', 'Hạng 1'), v: `${comp.winRate.toFixed(1)}%` },
               { k: 'Top 4', v: `${comp.top4Rate.toFixed(1)}%` },
             ].map((m) => (
-              <div key={m.k} className="lg:text-right">
-                <dt className="text-[10px] text-[#8B919C] font-sans whitespace-nowrap lg:sr-only">{m.k}</dt>
+              <div key={m.k} className="xl:text-right">
+                <dt className="text-[10px] text-[#8B919C] font-sans whitespace-nowrap xl:sr-only">{m.k}</dt>
                 <dd
                   className={`text-[14px] leading-tight ${m.bold ? 'font-bold' : 'font-semibold text-[#E5E7EB]'}`}
                   style={m.color ? { color: m.color } : undefined}
@@ -1681,7 +1686,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             ))}
           </dl>
 
-          <div className={`flex items-center justify-end gap-1 ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`flex items-center justify-end gap-1 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
             <HintTooltip
               label={isCodeCopied ? tx('Code copied', 'Đã chép mã') : tx('Copy game code', 'Chép mã game')}
@@ -1756,7 +1761,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           >
             {/* Tactical Drawer Sub-Tab Header */}
             <div className="px-3 pt-1.5 flex flex-wrap items-end justify-between gap-2">
-              <div role="tablist" className="flex flex-wrap items-end gap-0.5">
+              <div role="tablist" className="flex items-end gap-0.5 min-w-0 max-w-full scroll-row">
                 {(
                   [
                     ['quickstart', tx('Quick start', 'Bắt đầu nhanh')],

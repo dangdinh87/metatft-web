@@ -296,14 +296,32 @@
   }
 }
 
-/* Horizontal chip/tab rows: scroll by trackpad/touch without a visible bar; the right edge fades so
-   people can tell more items sit past it. */
+/* Horizontal chip/tab rows: scroll by trackpad/touch without a visible bar. The right edge fades
+   only while more items sit past it: a scroll-driven animation runs the fade from 32px down to 0
+   as the row reaches its end. A row that fits has no scroll timeline, so the animation snaps to
+   its end value and nothing fades. Browsers without scroll timelines get no fade. */
+@property --scroll-row-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-row-fade {
+  0%,
+  92% {
+    --scroll-row-fade: 32px;
+  }
+  100% {
+    --scroll-row-fade: 0px;
+  }
+}
 @utility scroll-row {
   overflow-x: auto;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
   }
-  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  animation: scroll-row-fade linear both;
+  animation-timeline: scroll(self inline);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-row-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-row-fade)), transparent);
 }

@@ -74,7 +74,7 @@ export const LegalPage: React.FC = () => {
       </header>
 
       {copy.sections.map((s) => (
-        <section key={s.id} id={s.id} className="mt-8 pt-6 border-t border-white/[0.06] scroll-mt-24">
+        <section key={s.id} id={s.id} className="mt-8 pt-6 border-t border-white/[0.06] scroll-mt-28">
           <h2 className="text-[15px] font-semibold text-[#F3F4F6]">{s.title}</h2>
           <div className="mt-3 space-y-3 text-[14px] leading-relaxed text-[#C9CDD4]">
             {s.paragraphs.map((p, i) => (
@@ -84,7 +84,7 @@ export const LegalPage: React.FC = () => {
         </section>
       ))}
 
-      <section id="support" className="mt-8 pt-6 border-t border-white/[0.06] scroll-mt-24">
+      <section id="support" className="mt-8 pt-6 border-t border-white/[0.06] scroll-mt-28">
         <h2 className="text-[15px] font-semibold text-[#F3F4F6]">{tx('Support the site', 'Ủng hộ trang')}</h2>
         <p className="mt-3 text-[14px] leading-relaxed text-[#C9CDD4]">
           {tx(

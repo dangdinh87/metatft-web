@@ -143,7 +143,32 @@ export function cleanDesc(raw, variables, effects, lang = 'vi') {
     .replace(/[ \t]{2,}/g, ' ')
     .trim();
 
-  return text;
+  return dropFlavorTail(text);
+}
+
+/**
+ * Riot closes some augment descriptions with a cosmetic credit inside <tftitemrules>, e.g.
+ * "TFT Paris Open, 2025" or "Magic N' Mayhem Tactician's Crown, 2024". Players read it as part of
+ * the effect, so drop trailing short lines that end in a year. Then drop a trailing label whose
+ * value was a runtime-only placeholder ("Health Gained:" with nothing after it).
+ * Real rules in that tag ("[Consumable - …]") never end in a year and stay.
+ */
+export function dropFlavorTail(text) {
+  if (!text || typeof text !== 'string') return text;
+  const lines = text.split('\n');
+  const trimEnd = () => {
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  };
+  trimEnd();
+  while (lines.length > 1 && lines[lines.length - 1].length <= 90 && /,?\s*20\d\d\s*\.?\s*$/.test(lines[lines.length - 1])) {
+    lines.pop();
+    trimEnd();
+  }
+  while (lines.length > 1 && /^[^\n.!?。]{1,40}[:：]\s*$/.test(lines[lines.length - 1])) {
+    lines.pop();
+    trimEnd();
+  }
+  return lines.join('\n').trim();
 }
 
 /**
