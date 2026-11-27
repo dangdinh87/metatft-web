@@ -16,7 +16,7 @@ export const SECTION = 'pt-6 border-t border-white/[0.06]';
  * 16px so headings line up with other sections, and draws the hairline inset to match.
  */
 export const SECTION_FLUSH =
-  '-mx-4 pt-6 relative before:absolute before:top-0 before:inset-x-4 before:h-px before:bg-white/[0.06]';
+  '-mx-3 sm:-mx-4 pt-6 relative before:absolute before:top-0 before:inset-x-3 sm:before:inset-x-4 before:h-px before:bg-white/[0.06]';
 export const ROW_HOVER = 'cursor-pointer transition-colors hover:bg-white/[0.04]';
 
 /** Avg place color: teal when strong, neutral around the mean, muted red when weak. */

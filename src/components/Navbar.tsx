@@ -224,8 +224,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   // Same links render inline on wide screens and as a scrollable second row below 1280px,
   // so narrow screens never squeeze the menu down to a clipped first item.
-  const renderNav = (className: string, indicatorId: string) => (
-    <nav className={className} aria-label={tx('Main', 'Điều hướng chính')}>
+  // Keep the active tab in view in the scrolling second row (e.g. "Dữ liệu" on a phone).
+  const rowNavRef = React.useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = rowNavRef.current;
+    const el = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!row || !el || row.scrollWidth <= row.clientWidth) return;
+    const left = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [activeTab]);
+
+  const renderNav = (className: string, indicatorId: string, ref?: React.Ref<HTMLElement>) => (
+    <nav ref={ref} className={className} aria-label={tx('Main', 'Điều hướng chính')}>
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -272,14 +282,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     >
       <div className="max-w-[1240px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
         {/* Left: Commanding Esports Brand Lockup + Primary Navigation */}
-        <div className="flex items-center gap-2.5 lg:gap-3.5 h-full min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3.5 h-full min-w-0">
           <button
             type="button"
             onClick={() => onTabChange('comps')}
-            className="inline-flex items-center gap-2.5 pr-1 shrink-0 whitespace-nowrap cursor-pointer group"
+            className="inline-flex items-center gap-2.5 sm:pr-1 shrink-0 whitespace-nowrap cursor-pointer group"
+            aria-label="MetaTFT"
           >
             {/* Horizontal brand logo (transparent PNG/WebP cut from the brand file, 96px tall for 3x) */}
+            {/* Square mark on phones, where the horizontal logo would crowd the filters */}
             <picture className="shrink-0">
+              <source media="(max-width: 639px)" srcSet="/brand/metatft-mark-96.webp" type="image/webp" />
+              <source media="(max-width: 639px)" srcSet="/brand/metatft-mark-96.png" />
               <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
               <img
                 src="/brand/metatft-logo-horizontal.png"
@@ -288,7 +302,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 height={96}
                 decoding="async"
                 fetchPriority="high"
-                className="h-9 w-auto select-none"
+                className="h-8 sm:h-9 w-8 sm:w-auto object-contain select-none"
               />
             </picture>
 
@@ -304,7 +318,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onChange={(v) => switchActiveSet(Number(v))}
             size="sm"
             menuMinWidth={250}
-            className="!h-8 !pl-2.5 [&_.set-status-note]:hidden [&_.set-patch]:hidden"
+            className="!h-8 !pl-2.5 max-sm:!pl-2 max-sm:!pr-1.5 max-sm:!gap-1 [&_.set-status-note]:hidden [&_.set-patch]:hidden"
             options={SETS.map((set) => ({
               value: String(set.setNumber),
               textLabel: `${set.setNumber}`,
@@ -330,7 +344,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Right: Clean Match Pill, Region, Rank, VI|EN, Cmd+K & Riot ID Search */}
-        <div className="inline-flex items-center gap-1 xl:gap-1.5 shrink-0 whitespace-nowrap">
+        <div className="inline-flex items-center gap-1 xl:gap-1.5 shrink-0 whitespace-nowrap [&_button[aria-haspopup]]:max-sm:!pl-2 [&_button[aria-haspopup]]:max-sm:!pr-1.5 [&_button[aria-haspopup]]:max-sm:!gap-1">
 
           {/* Admin-Only Sync Trigger (?admin=1) */}
           {isAdmin && (
@@ -346,6 +360,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
+          {/* Phones: icon-only search */}
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label={tx('Search', 'Tìm kiếm')}
+            className="sm:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#181B22] text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
+          >
+            <SearchGlyph className="w-4 h-4" />
+          </button>
           {/* Search first in the right group, shaped like an input so people see it at a glance */}
           <button
             type="button"
@@ -401,6 +424,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   label: (
                     <span className="inline-flex items-center gap-1.5">
                       <RankFilterIcon rank={rank} />
+                      <span className="max-sm:sr-only">{label}</span>
+                    </span>
+                  ),
+                  menuLabel: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <RankFilterIcon rank={rank} />
                       <span>{label}</span>
                     </span>
                   ),
@@ -421,7 +450,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             menuMinWidth={190}
             options={SITE_LANGS.map((l) => ({
               value: l,
-              label: LOCALES[l].shortLabel,
+              label: <span className="max-sm:sr-only">{LOCALES[l].shortLabel}</span>,
               textLabel: LOCALES[l].nativeName,
               menuLabel: <span lang={LOCALES[l].htmlLang}>{LOCALES[l].nativeName}</span>,
               icon: <LangFlag lang={l} />,
@@ -431,8 +460,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
       {renderNav(
-        'xl:hidden max-w-[1240px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 overflow-x-auto no-scrollbar',
-        'nav-active-indicator-row'
+        'relative xl:hidden max-w-[1240px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row',
+        'nav-active-indicator-row',
+        rowNavRef
       )}
     </header>
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
 import {
   baseComponents,
@@ -906,7 +907,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
   const itemDescLines = cleanDescLines(locDesc(item));
   const categoryLabel = t(`item.cat.${item.category}`);
   const syncLabel = syncInfo
-    ? `${region} · ${syncInfo.source === 'live-sqlite' ? t('sync.live') : t('sync.bootstrap')}`
+    ? regionName(t(`region.${region}`))
     : '';
   const top4Share = kpi.placeHist ? kpi.placeHist.slice(0, 4).reduce((a, b) => a + b, 0) : null;
 
@@ -1273,7 +1274,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
         </div>
       ) : item.category === 'component' ? (
         <div className={`${SECTION_FLUSH}`}>
-          <div className="px-4">
+          <div className="px-3 sm:px-4">
             <SectionHead
               lang={lang}
               title={tx('{item} builds into ({n})', '{item} ghép được ({n})', {
@@ -1428,7 +1429,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
       {/* 4. Holders, pairings and comps */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
         <div className={`xl:col-span-7 ${SECTION_FLUSH}`}>
-          <div className="px-4">
+          <div className="px-3 sm:px-4">
             <SectionHead
               lang={lang}
               title={tx('Best holders ({n})', 'Tướng hợp cầm ({n})', { n: holders.length })}
@@ -1461,7 +1462,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                 <div
                   key={row.champ.apiName}
                   onClick={() => onNavigateDetail({ kind: 'unit', id: row.champ.apiName })}
-                  className={`px-4 py-2.5 grid grid-cols-12 gap-2 items-center ${ROW_HOVER}`}
+                  className={`px-3 sm:px-4 py-2.5 grid grid-cols-12 gap-2 items-center ${ROW_HOVER}`}
                 >
                   <div className="col-span-7 flex items-center gap-2.5 min-w-0">
                     <span className="w-4 text-[11px] font-mono-num text-[#8B919C] shrink-0">

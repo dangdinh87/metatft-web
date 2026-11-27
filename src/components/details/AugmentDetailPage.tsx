@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
 import {
   augmentById,
@@ -553,7 +554,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   const tierLevelLabel = t(`aug.level.${aug.tierLevel}`);
   const catLabel = localizeAugCategoryLabel(catKey, lang);
   const syncLabel = syncInfo
-    ? `${region} · ${syncInfo.source === 'live-sqlite' ? t('sync.live') : t('sync.bootstrap')}`
+    ? regionName(t(`region.${region}`))
     : '';
   const top4Share = kpi.placeHist ? kpi.placeHist.slice(0, 4).reduce((a, b) => a + b, 0) : null;
   const synergyEstimated = synergyChampions.some((r) => !r.live);

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
+import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
 import {
   calculateSynergies,
@@ -624,7 +625,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
         ? t('db.traitClass')
         : t('db.traitUnique');
   const syncLabel = syncInfo
-    ? `${region} · ${syncInfo.source === 'live-sqlite' ? t('sync.live') : t('sync.bootstrap')}`
+    ? regionName(t(`region.${region}`))
     : '';
 
   const emblemCompA = traitEmblem?.composition[0]
@@ -866,7 +867,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
 
       {/* 3. Breakpoint performance */}
       <div className={`${SECTION_FLUSH}`}>
-        <div className="px-4">
+        <div className="px-3 sm:px-4">
           <SectionHead
             lang={lang}
             title={tx('Performance by breakpoint', 'Hiệu suất theo mốc kích hoạt')}
@@ -892,13 +893,13 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-y border-white/[0.06] text-[11px] font-medium text-[#8B919C]">
-                <th className="py-2 px-4">{tx('Breakpoint', 'Mốc kích hoạt')}</th>
+                <th className="py-2 px-3 sm:px-4">{tx('Breakpoint', 'Mốc kích hoạt')}</th>
                 <th className="py-2 px-3 hidden md:table-cell">{tx('Role', 'Vai trò')}</th>
                 <th className="py-2 px-3 text-right">{t('comps.metric.avgPlace')}</th>
                 <th className="py-2 px-3 text-right">{t('stats.col.placeDelta')}</th>
                 <th className="py-2 px-3 text-right hidden sm:table-cell">{t('comps.metric.top4')}</th>
                 <th className="py-2 px-3 text-right hidden md:table-cell">{t('comps.metric.win')}</th>
-                <th className="py-2 px-4 text-right hidden md:table-cell">
+                <th className="py-2 px-3 sm:px-4 text-right hidden md:table-cell">
                   <span className="inline-flex items-center gap-1.5">
                     {tx('Distribution', 'Phân bố')}
                   </span>
@@ -908,7 +909,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
             <tbody className="divide-y divide-white/[0.06] text-[12px]">
               {breakpointRows.map((row) => (
                 <tr key={row.minUnits} className={row.isPeak ? 'bg-white/[0.03]' : ''}>
-                  <td className="py-3 px-4">
+                  <td className="py-3 px-3 sm:px-4">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span
                         style={{
@@ -943,7 +944,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                   <td className="py-3 px-3 text-right font-mono-num text-[#E5E7EB] hidden md:table-cell">
                     {row.winRate !== null ? `${row.winRate.toFixed(1)}%` : <span className="text-[#6B7280]">—</span>}
                   </td>
-                  <td className="py-3 px-4 hidden md:table-cell">
+                  <td className="py-3 px-3 sm:px-4 hidden md:table-cell">
                     <div className="ml-auto flex items-end justify-end gap-[3px] h-6 w-[76px]">
                       {!row.placeHist && (
                         <span className="ml-auto self-center text-[#6B7280]">—</span>

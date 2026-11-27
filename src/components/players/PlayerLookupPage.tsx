@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { regionName } from '../Navbar';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   augmentById,
@@ -338,6 +339,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
   const [viewMode, setViewMode] = useState<'profile' | 'leaderboard'>('profile');
   const [activeRegion, setActiveRegion] = useState<RegionCode>(regionProp ?? 'VN2');
+  const activeRegionName = regionName(t(`region.${activeRegion}`));
   const [query, setQuery] = useState(initialQuery);
 
   // No profile until the user searches. Never show a generated profile by default.
@@ -602,7 +604,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 className="w-5 h-5 object-contain"
               />
             )}
-            {tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegion })}
+            {tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })}
           </h2>
           <span className="text-[12px] text-[#9CA3AF]">
             {leaderboard.length > 0 && (
@@ -1368,7 +1370,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           'For example Name#TAG. Choose the matching server first.',
           'Ví dụ Tên#TAG. Chọn đúng máy chủ trước khi tra cứu.'
         )}
-        actionLabel={tx('View {region} ladder', 'Xem bảng xếp hạng {region}', { region: activeRegion })}
+        actionLabel={tx('View {region} ladder', 'Xem bảng xếp hạng {region}', { region: activeRegionName })}
         onAction={() => setViewMode('leaderboard')}
       />
     );
@@ -1393,7 +1395,13 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             ariaLabel={tx('Select region', 'Chọn máy chủ')}
             options={REGIONS.map((r) => ({
               value: r,
-              label: `${r} · ${t(`region.${r}`).split('(')[0].trim()}`,
+              label: regionName(t(`region.${r}`)),
+              menuLabel: (
+                <span className="inline-flex items-baseline gap-2">
+                  <span>{regionName(t(`region.${r}`))}</span>
+                  <span className="font-mono-num text-[11px] text-[#6B7280]">{r}</span>
+                </span>
+              ),
             }))}
             className="sm:w-44 justify-between"
           />
@@ -1432,7 +1440,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             { value: 'profile', label: tx('Profile', 'Hồ sơ') },
             {
               value: 'leaderboard',
-              label: tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegion }),
+              label: tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName }),
             },
           ]}
         />
