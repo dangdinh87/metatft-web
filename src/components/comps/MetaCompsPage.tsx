@@ -91,7 +91,7 @@ export interface MetaCompsPageProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
 }
 
-type SortKey = 'bagFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate';
+type SortKey = 'bagFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
 type DrawerTab = 'quickstart' | 'board' | 'bis' | 'economy' | 'augments';
 
 const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon);
@@ -556,13 +556,6 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   });
 }
 
-/** Sort control icon: stands in for the "Xếp theo:" prefix so the filter bar stays compact */
-const SortGlyph: React.FC = () => (
-  <svg viewBox="0 0 16 16" aria-hidden="true" className="w-3.5 h-3.5">
-    <path d="M4.5 3v10M2.5 11l2 2 2-2M10 4h4M10 8h3M10 12h2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   region = 'GLOBAL',
   rankFilter = 'AUTO',
@@ -879,6 +872,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
         if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate || tierDiff;
         if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
+        if (effectiveSort === 'trend') {
+          // Biggest climb vs the previous patch first; comps without a trend go after
+          const ta = a.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
+          const tb = b.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
+          return ta - tb || tierDiff;
+        }
         return tierDiff || a.avgPlace - b.avgPlace;
       });
   }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, bag.length, bagFitMap, pinnedIds]);
@@ -1123,39 +1122,16 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </div>
       )}
 
-      {/* Blitz-style filter bar: search · archetype · tier · style · sort · item bag */}
+      {/* Filter bar (MetaTFT-style): filters on the left, sort + search on the right */}
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <TftSearchInput
-            value={search}
-            onChange={setSearch}
-            aria-label={tx('Search comps', 'Tìm đội hình')}
-            placeholder={tx('Search champion, trait, item…', 'Tìm tướng, tộc hệ, trang bị…')}
-            size="sm"
-            wrapperClassName="flex-1 min-w-[160px] sm:flex-none sm:w-[220px]"
-          />
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <span className="text-[#8B919C] shrink-0" aria-hidden>
+            <svg viewBox="0 0 16 16" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M2 3h12l-4.5 5.5V13l-3 1.5V8.5z" />
+            </svg>
+          </span>
 
           {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" />}
-
-          {/* Playstyle lives in the segmented row below (and in search: "slow roll 6"), so no second playstyle dropdown here */}
-          <TftSelect<SortKey>
-            ariaLabel={tx('Sort by', 'Sắp xếp theo')}
-            value={effectiveSort}
-            onChange={setSortBy}
-            size="sm"
-            leadingIcon={<SortGlyph />}
-            menuMinWidth={180}
-            options={[
-              ...(bag.length >= 2
-                ? [{ value: 'bagFit' as const, label: tx('Item bag fit', 'Độ hợp túi đồ') }]
-                : []),
-              { value: 'tier', label: t('comps.sort.tier') },
-              { value: 'avgPlace', label: t('comps.sort.avgPlace') },
-              { value: 'top4Rate', label: t('comps.sort.top4Rate') },
-              { value: 'winRate', label: t('comps.sort.winRate') },
-              { value: 'pickRate', label: t('comps.sort.pickRate') },
-            ]}
-          />
 
           <TftSelect<TierRank | 'ALL'>
             ariaLabel={tx('Tier', 'Bậc')}
@@ -1170,23 +1146,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               icon: key === 'ALL' ? undefined : <MetallicTierBadge tier={key} size="sm" />,
             }))}
           />
-
-          {/* Item bag is a filter: one trigger in this row; its tray opens under the row */}
-          <button
-            type="button"
-            aria-expanded={bagTrayVisible}
-            aria-controls="comps-item-bag"
-            onClick={() => setBagTrayOpen((v) => !v)}
-            className={`h-8 pl-2.5 pr-2 rounded-[8px] border border-transparent text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:border-white/55 outline-none ${
-              bagTrayVisible ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
-            }`}
-          >
-            <span>{tx('Item bag', 'Túi mảnh đồ')}</span>
-            <span className={`font-mono-num text-[12px] ${bag.length > 0 ? 'text-[#F5A623]' : 'text-[#8B919C]'}`}>
-              {bag.length}/8
-            </span>
-            <ChevronGlyph direction={bagTrayVisible ? 'up' : 'down'} className="w-3 h-3 text-[#8B919C]" />
-          </button>
 
           <TftSelect<ArchetypeFilter>
             ariaLabel={tx('Playstyle', 'Cách chơi')}
@@ -1212,6 +1171,49 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             )}
           />
 
+          {/* Item bag is a filter: one trigger in this row; its tray opens under the row */}
+          <button
+            type="button"
+            aria-expanded={bagTrayVisible}
+            aria-controls="comps-item-bag"
+            onClick={() => setBagTrayOpen((v) => !v)}
+            className={`h-8 pl-2.5 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
+              bagTrayVisible ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
+            }`}
+          >
+            <span aria-hidden className="text-[14px] leading-none">+</span>
+            <span>{tx('Item bag', 'Túi mảnh đồ')}</span>
+            {bag.length > 0 && <span className="font-mono-num text-[12px] text-[#F5A623]">{bag.length}/8</span>}
+          </button>
+
+          {/* Right side: sort + quick filter */}
+          <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
+            <span className="hidden md:inline text-[12px] text-[#8B919C] shrink-0">{tx('Sort by', 'Sắp xếp theo')}</span>
+            <TftSelect<SortKey>
+              ariaLabel={tx('Sort by', 'Sắp xếp theo')}
+              value={effectiveSort}
+              onChange={setSortBy}
+              size="sm"
+              menuMinWidth={190}
+              options={[
+                ...(bag.length >= 2 ? [{ value: 'bagFit' as const, label: tx('Item bag fit', 'Độ hợp túi đồ') }] : []),
+                { value: 'tier', label: t('comps.sort.tier') },
+                { value: 'avgPlace', label: t('comps.sort.avgPlace') },
+                { value: 'top4Rate', label: t('comps.sort.top4Rate') },
+                { value: 'winRate', label: t('comps.sort.winRate') },
+                { value: 'pickRate', label: t('comps.sort.pickRate') },
+                { value: 'trend', label: tx('Biggest climb vs last patch', 'Biến động hạng') },
+              ]}
+            />
+            <TftSearchInput
+              value={search}
+              onChange={setSearch}
+              aria-label={tx('Filter comps', 'Lọc đội hình')}
+              placeholder={tx('Filter comps…', 'Lọc đội hình…')}
+              size="sm"
+              wrapperClassName="flex-1 min-w-[140px] sm:flex-none sm:w-[200px]"
+            />
+          </div>
         </div>
 
         {bagTrayVisible && (
