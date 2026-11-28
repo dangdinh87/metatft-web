@@ -1312,7 +1312,7 @@ interface CompLedgerRowProps {
 // From lg (1024px) name and units share a line and the stat strip spans below; under lg each row
 // stacks: name, units, stats.
 const COMP_ROW_GRID =
-  'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_540px] xl:grid-cols-[minmax(240px,1fr)_540px_auto] items-center gap-x-4 gap-y-2';
+  'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_500px] xl:grid-cols-[minmax(240px,1fr)_500px_auto] items-center gap-x-4 gap-y-2';
 const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 
