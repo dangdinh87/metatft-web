@@ -1,0 +1,6102 @@
+[
+  {
+    "id": "s19-encore19-heartsteel19-ezreal19",
+    "name": "Encore Heartsteel Ezreal",
+    "nameEn": "Encore Heartsteel Ezreal",
+    "subtitle": "Chủ lực: Ezreal, Nasus, Lucian • dữ liệu PBE",
+    "subtitleEn": "Carries: Ezreal, Nasus, Lucian • PBE data",
+    "tier": "S",
+    "playstyle": "Slow Roll 6",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 3.26,
+    "top4Rate": 73.44,
+    "winRate": 24.16,
+    "pickRate": 11.77,
+    "units": [
+      {
+        "champId": "DA_Sett19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ezreal19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 1,
+        "stars": 3,
+        "items": [
+          "TFT_Item_LastWhisper",
+          "TFT_Item_RapidFireCannon",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jhin19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yuumi19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_Kayn19",
+      "DA_Lucian19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_TearOfTheGoddess",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_BFSword"
+    ],
+    "bestAugments": [
+      "DA_Augment19_Heartsteel_SmallSquad",
+      "DA_Augment19_Heartsteel_BigSolo",
+      "DA_PrismaticTicket"
+    ],
+    "whenToPlay": [
+      "Ezreal 3★: hạng TB 3.03 (không có: 4.6)",
+      "Nasus 3★: hạng TB 2.95 (không có: 3.79)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Nước Mắt Nữ Thần, Găng Đấu Tập, Kiếm B.F."
+    ],
+    "tags": [
+      "Encore",
+      "Heartsteel",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "gamesSampled": 4095,
+    "placeHist": [
+      24.16,
+      19.35,
+      16.16,
+      13.78,
+      10.56,
+      8.23,
+      4.97,
+      2.8
+    ]
+  },
+  {
+    "id": "s19-heavenscale19-xayah19-galio19",
+    "name": "Cổ Phong Xayah Galio",
+    "nameEn": "Gu Feng Xayah Galio",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin • dữ liệu PBE",
+    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin • PBE data",
+    "tier": "A",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 3.33,
+    "top4Rate": 69.95,
+    "winRate": 29.51,
+    "pickRate": 1.49,
+    "units": [
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Janna19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_LeeSin19",
+        "row": 2,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Nunu19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_Galio19",
+      "DA_Kayn19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_Heavenscale19_TheImmortalJourney"
+    ],
+    "whenToPlay": [
+      "Xayah 2★: hạng TB 3.1 (không có: 4.17)",
+      "Ngộ Không 2★: hạng TB 3.04 (không có: 4.03)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Cổ Phong",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 546,
+    "placeHist": [
+      29.51,
+      16.76,
+      12.39,
+      11.29,
+      8.56,
+      9.84,
+      7.65,
+      4.01
+    ]
+  },
+  {
+    "id": "s19-virtuosos19-jhin19-vladimir19",
+    "name": "Cổ Điển Jhin Vladimir",
+    "nameEn": "Classical Jhin Vladimir",
+    "subtitle": "Chủ lực: Jhin, Thresh, Vladimir • dữ liệu PBE",
+    "subtitleEn": "Carries: Jhin, Thresh, Vladimir • PBE data",
+    "tier": "S",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 3.44,
+    "top4Rate": 69.83,
+    "winRate": 22.59,
+    "pickRate": 28,
+    "units": [
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jhin19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Deathblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Mel19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Thresh19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_Vladimir19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_AdaptiveHelm",
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Smeech19",
+        "row": 2,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Katarina19",
+      "DA_Nasus19",
+      "DA_RenataGlasc19",
+      "DA_Samira19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_Classical19_CombatAugment",
+      "DA_EpicRolldown"
+    ],
+    "whenToPlay": [
+      "Thresh 2★: hạng TB 3.07 (không có: 4.55)",
+      "Jhin 2★: hạng TB 3.04 (không có: 4.39)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Cổ Điển",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 8910,
+    "placeHist": [
+      22.59,
+      18.49,
+      15.52,
+      13.23,
+      10.43,
+      9.03,
+      6.77,
+      3.93
+    ]
+  },
+  {
+    "id": "s19-heavenscale19-xayah19-missfortune19",
+    "name": "Cổ Phong Xayah Miss Fortune",
+    "nameEn": "Gu Feng Xayah Miss Fortune",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin • dữ liệu PBE",
+    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin • PBE data",
+    "tier": "A",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 3.65,
+    "top4Rate": 63.03,
+    "winRate": 21.15,
+    "pickRate": 1.99,
+    "units": [
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Janna19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_LeeSin19",
+        "row": 2,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_MissFortune19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Rell19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Evelynn19",
+      "DA_Gragas19",
+      "DA_Lillia19",
+      "DA_Neeko19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_Heavenscale19_TheImmortalJourney"
+    ],
+    "whenToPlay": [
+      "Lee Sin 2★: hạng TB 2.64 (không có: 4.29)",
+      "Xayah 2★: hạng TB 3.52 (không có: 4.19)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-1",
+      "Ưu tiên đồ: Kiếm B.F., Đai Khổng Lồ, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Cổ Phong",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 727,
+    "placeHist": [
+      21.15,
+      16.1,
+      12.82,
+      12.96,
+      15.01,
+      10.23,
+      8.46,
+      3.27
+    ]
+  },
+  {
+    "id": "s19-heavenscale19-xayah19-leona19",
+    "name": "Cổ Phong Xayah Leona",
+    "nameEn": "Gu Feng Xayah Leona",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin • dữ liệu PBE",
+    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin • PBE data",
+    "tier": "A",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 3.67,
+    "top4Rate": 64.29,
+    "winRate": 20,
+    "pickRate": 3.81,
+    "units": [
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Janna19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_LeeSin19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_SteraksGage"
+        ]
+      },
+      {
+        "champId": "DA_MissFortune19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_Kayn19",
+      "DA_Lucian19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_Heavenscale19_TheImmortalJourney",
+      "DA_PortableForge"
+    ],
+    "whenToPlay": [
+      "Ngộ Không 2★: hạng TB 3.49 (không có: 4.24)",
+      "Xayah 2★: hạng TB 3.55 (không có: 4.16)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Đai Khổng Lồ, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Cổ Phong",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 1373,
+    "placeHist": [
+      20,
+      16.21,
+      15.79,
+      12.29,
+      12.5,
+      10.79,
+      8.5,
+      3.93
+    ]
+  },
+  {
+    "id": "s19-mosher19-viego19",
+    "name": "Đồ Tể Viego",
+    "nameEn": "Slayer Viego",
+    "subtitle": "Chủ lực: Viego, Amumu, Briar • dữ liệu PBE",
+    "subtitleEn": "Carries: Viego, Amumu, Briar • PBE data",
+    "tier": "S",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 3.72,
+    "top4Rate": 64.04,
+    "winRate": 19.95,
+    "pickRate": 11.31,
+    "units": [
+      {
+        "champId": "DA_Kayn19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Amumu19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_SpectralGauntlet",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_RedBuff"
+        ]
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 2,
+        "col": 1,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Viego19",
+        "row": 2,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_InfinityEdge"
+        ]
+      },
+      {
+        "champId": "DA_Yasuo19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Camille19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Camille19",
+      "DA_Katarina19",
+      "DA_Kayn19",
+      "DA_Viego19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_ChainVest",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_HeroicGrabBagPlusPlus",
+      "DA_CyberneticImplants_Gold"
+    ],
+    "whenToPlay": [
+      "Viego 3★: hạng TB 3.04 (không có: 4.43)",
+      "Amumu 3★: hạng TB 2.98 (không có: 4.42)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Ưu tiên đồ: Kiếm B.F., Giáp Lưới, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Đồ Tể",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 3971,
+    "placeHist": [
+      19.95,
+      17,
+      13.8,
+      13.29,
+      11.42,
+      10.67,
+      8.29,
+      5.58
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-jazz19-jinx19",
+    "name": "Ionic Spark Jazz Jinx",
+    "nameEn": "Ionic Spark Jazz Jinx",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Mel • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Shyvana, Mel • PBE data",
+    "tier": "A",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 3.73,
+    "top4Rate": 64.36,
+    "winRate": 18.56,
+    "pickRate": 7.39,
+    "units": [
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Braum19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Mel19",
+        "row": 3,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Yuumi19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Smeech19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Elise19",
+      "DA_Sett19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_RecurveBow",
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_BigGrabBag",
+      "DA_Jazz19_DigOnThis",
+      "DA_EpicRolldown"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: hạng TB 3.42 (không có: 4.48)",
+      "Shyvana 2★: hạng TB 3.33 (không có: 4.47)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Cung Gỗ, Gậy Quá Khổ, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Jazz",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 2431,
+    "placeHist": [
+      18.56,
+      17.01,
+      16.35,
+      12.44,
+      11.82,
+      9.94,
+      8.43,
+      5.45
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-jinx19-aurora19",
+    "name": "Ionic Spark Jinx Aurora",
+    "nameEn": "Ionic Spark Jinx Aurora",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "tier": "S",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 3.75,
+    "top4Rate": 63.77,
+    "winRate": 16.33,
+    "pickRate": 20.3,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_MissFortune19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Briar19",
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_IonicSpark19_LightUpTheSky",
+      "DA_IonicSpark19_ForeverBurningBrighter",
+      "DA_IonicSpark19_OurHeartsAligned"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: hạng TB 3.59 (không có: 4.35)",
+      "Shyvana 2★: hạng TB 3.5 (không có: 4.26)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 6913,
+    "placeHist": [
+      16.33,
+      16.56,
+      16.21,
+      14.67,
+      13.8,
+      11.25,
+      7.81,
+      3.36
+    ]
+  },
+  {
+    "id": "s19-swiftstriker19-jazz19-zeri19",
+    "name": "Tốc Kích Jazz Zeri",
+    "nameEn": "Swiftstriker Jazz Zeri",
+    "subtitle": "Chủ lực: Zeri, Dr. Mundo, Vi • dữ liệu PBE",
+    "subtitleEn": "Carries: Zeri, Dr. Mundo, Vi • PBE data",
+    "tier": "S",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 3.76,
+    "top4Rate": 63.15,
+    "winRate": 19.51,
+    "pickRate": 18.45,
+    "units": [
+      {
+        "champId": "DA_Jax19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Bard19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Nunu19",
+        "row": 1,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon"
+        ]
+      },
+      {
+        "champId": "DA_Vi19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Zeri19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Gragas19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_Galio19",
+      "DA_Kayn19",
+      "DA_Lucian19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_LateGameScaling",
+      "DA_DuoQueue",
+      "DA_GildedSteel"
+    ],
+    "whenToPlay": [
+      "Zeri 2★: hạng TB 2.91 (không có: 5.03)",
+      "Dr. Mundo 2★: hạng TB 2.93 (không có: 4.64)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-1",
+      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Tốc Kích",
+      "Jazz",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 6200,
+    "placeHist": [
+      19.51,
+      16.51,
+      14.21,
+      12.92,
+      11.87,
+      10.28,
+      9.55,
+      5.15
+    ]
+  },
+  {
+    "id": "s19-glitterbomb19-kobuko19",
+    "name": "Hyperpop Kobuko",
+    "nameEn": "Hyperpop Kobuko",
+    "subtitle": "Chủ lực: Kobuko, Ziggs, Teemo • dữ liệu PBE",
+    "subtitleEn": "Carries: Kobuko, Ziggs, Teemo • PBE data",
+    "tier": "S",
+    "playstyle": "Slow Roll 5",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 3.78,
+    "top4Rate": 63.89,
+    "winRate": 19.8,
+    "pickRate": 35.07,
+    "units": [
+      {
+        "champId": "DA_Kobuko19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Ziggs19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Lulu19",
+        "row": 3,
+        "col": 2,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Tristana19",
+        "row": 3,
+        "col": 6,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Teemo19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Garen19",
+        "row": 1,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Kobuko19",
+      "DA_Lulu19",
+      "DA_Tristana19",
+      "DA_Ziggs19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_Glitterbomb19_RerollExe",
+      "DA_PrismaticTicket",
+      "DA_HeroicGrabBagPlusPlus"
+    ],
+    "whenToPlay": [
+      "Kobuko 3★: hạng TB 3.59 (không có: 5.65)",
+      "Ziggs 3★: hạng TB 3.67 (không có: 4.66)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-1, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Hyperpop",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "gamesSampled": 11573,
+    "placeHist": [
+      19.8,
+      16.57,
+      14.48,
+      13.04,
+      10.66,
+      9.65,
+      8.2,
+      7.61
+    ]
+  },
+  {
+    "id": "s19-illbeats19-demonvision19-draven19",
+    "name": "Illbeats Rock Draven",
+    "nameEn": "Illbeats Rock Draven",
+    "subtitle": "Chủ lực: Draven, Braum, Kai'Sa • dữ liệu PBE",
+    "subtitleEn": "Carries: Draven, Braum, Kai'Sa • PBE data",
+    "tier": "A",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 3.79,
+    "top4Rate": 63.37,
+    "winRate": 18.39,
+    "pickRate": 1.79,
+    "units": [
+      {
+        "champId": "DA_Olaf19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Illaoi19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Braum19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Draven19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Deathblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Kaisa19",
+        "row": 3,
+        "col": 1,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Vayne19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Braum19",
+      "DA_Draven19",
+      "DA_Gnar19",
+      "DA_Olaf19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_TearOfTheGoddess",
+      "TFT_Item_RecurveBow"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Draven 3★: hạng TB 3.14 (không có: 4.64)",
+      "Braum 3★: hạng TB 3.19 (không có: 4.29)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-7",
+      "Ưu tiên đồ: Kiếm B.F., Nước Mắt Nữ Thần, Cung Gỗ"
+    ],
+    "tags": [
+      "Illbeats",
+      "Rock",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 656,
+    "placeHist": [
+      18.39,
+      15.5,
+      15.96,
+      13.53,
+      11.4,
+      10.94,
+      8.81,
+      5.47
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-heavenscale19-xayah19",
+    "name": "Ionic Spark Cổ Phong Xayah",
+    "nameEn": "Ionic Spark Gu Feng Xayah",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Jinx • dữ liệu PBE",
+    "subtitleEn": "Carries: Xayah, Wukong, Jinx • PBE data",
+    "tier": "A",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 3.85,
+    "top4Rate": 62.07,
+    "winRate": 18.58,
+    "pickRate": 1.42,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_LeeSin19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "DA_Heavenscale19_DangerousItem",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Lux19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Janna19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "DA_Heavenscale19_DangerousItem"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Briar19",
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Ngộ Không 2★: hạng TB 3.66 (không có: 4.17)",
+      "Jinx 2★: hạng TB 3.59 (không có: 4.16)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Cung Gỗ, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Cổ Phong",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 521,
+    "placeHist": [
+      18.58,
+      13.22,
+      18.58,
+      11.69,
+      12.84,
+      8.62,
+      10.34,
+      6.13
+    ]
+  },
+  {
+    "id": "s19-prodigy19-malzahar19-leona19",
+    "name": "Phi Thường Malzahar Leona",
+    "nameEn": "Prodigy Malzahar Leona",
+    "subtitle": "Chủ lực: Malzahar, Alune, Ekko • dữ liệu PBE",
+    "subtitleEn": "Carries: Malzahar, Alune, Ekko • PBE data",
+    "tier": "A",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.02,
+    "top4Rate": 59.78,
+    "winRate": 15.38,
+    "pickRate": 2.93,
+    "units": [
+      {
+        "champId": "DA_Ekko19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_AdaptiveHelm",
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate"
+        ]
+      },
+      {
+        "champId": "DA_Malzahar19",
+        "row": 3,
+        "col": 6,
+        "stars": 3,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_RabadonsDeathcap",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Neeko19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Braum19",
+        "row": 2,
+        "col": 4,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 2,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_BaronNashor19",
+        "row": 1,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ekko19",
+      "DA_Lux19",
+      "DA_Malzahar19",
+      "DA_Neeko19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Malzahar 3★: hạng TB 3.23 (không có: 4.63)",
+      "Ekko 3★: hạng TB 3.28 (không có: 4.25)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Ưu tiên đồ: Gậy Quá Khổ, Găng Đấu Tập, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Phi Thường",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 1070,
+    "placeHist": [
+      15.38,
+      13.99,
+      14.83,
+      15.57,
+      11.86,
+      12.42,
+      9.45,
+      6.49
+    ]
+  },
+  {
+    "id": "s19-mosher19-viego19-2",
+    "name": "Đồ Tể Viego",
+    "nameEn": "Slayer Viego",
+    "subtitle": "Chủ lực: Viego, Briar, Yorick • dữ liệu PBE",
+    "subtitleEn": "Carries: Viego, Briar, Yorick • PBE data",
+    "tier": "A",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.04,
+    "top4Rate": 58.9,
+    "winRate": 14.58,
+    "pickRate": 2.87,
+    "units": [
+      {
+        "champId": "DA_Olaf19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Amumu19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 3,
+        "col": 5,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Viego19",
+        "row": 3,
+        "col": 6,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_InfinityEdge"
+        ]
+      },
+      {
+        "champId": "DA_Kayn19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Garen19",
+        "row": 1,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SpectralGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Gnar19",
+      "DA_Kayn19",
+      "DA_Olaf19",
+      "DA_Viego19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_ChainVest",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_PortableForge"
+    ],
+    "whenToPlay": [
+      "Viego 3★: hạng TB 3.4 (không có: 4.91)",
+      "Briar 3★: hạng TB 3.44 (không có: 4.66)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Ưu tiên đồ: Kiếm B.F., Giáp Lưới, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Đồ Tể",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 1048,
+    "placeHist": [
+      14.58,
+      16.48,
+      14.77,
+      13.07,
+      11.65,
+      12.31,
+      9.85,
+      7.29
+    ]
+  },
+  {
+    "id": "s19-bodyguard19-renataglasc19",
+    "name": "Vệ Sĩ Renata Glasc",
+    "nameEn": "Bodyguard Renata Glasc",
+    "subtitle": "Chủ lực: Renata Glasc, Jax, Nasus • dữ liệu PBE",
+    "subtitleEn": "Carries: Renata Glasc, Jax, Nasus • PBE data",
+    "tier": "S",
+    "playstyle": "Slow Roll 6",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.04,
+    "top4Rate": 59.51,
+    "winRate": 15.85,
+    "pickRate": 11.86,
+    "units": [
+      {
+        "champId": "DA_Lillia19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jax19",
+        "row": 2,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_IonicSpark",
+          "TFT_Item_RedBuff",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_RenataGlasc19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_ArchangelsStaff",
+          "TFT_Item_BlueBuff",
+          "TFT_Item_HextechGunblade"
+        ]
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Jax19",
+      "DA_Lillia19",
+      "DA_Nasus19",
+      "DA_RenataGlasc19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_TearOfTheGoddess",
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_BFSword"
+    ],
+    "bestAugments": [
+      "DA_SeraphimsStaff",
+      "DA_HeroicGrabBagPlusPlus"
+    ],
+    "whenToPlay": [
+      "Renata Glasc 3★: hạng TB 3.46 (không có: 5.58)",
+      "Jax 3★: hạng TB 3.51 (không có: 5.13)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Nước Mắt Nữ Thần, Gậy Quá Khổ, Kiếm B.F."
+    ],
+    "tags": [
+      "Vệ Sĩ",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "gamesSampled": 4198,
+    "placeHist": [
+      15.85,
+      16.22,
+      14.5,
+      12.94,
+      11.1,
+      10.12,
+      10.28,
+      8.99
+    ]
+  },
+  {
+    "id": "s19-bodyguard19-jax19",
+    "name": "Vệ Sĩ Jax",
+    "nameEn": "Bodyguard Jax",
+    "subtitle": "Chủ lực: Renata Glasc, Jax, Nasus • dữ liệu PBE",
+    "subtitleEn": "Carries: Renata Glasc, Jax, Nasus • PBE data",
+    "tier": "A",
+    "playstyle": "Slow Roll 6",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.09,
+    "top4Rate": 58.42,
+    "winRate": 13.95,
+    "pickRate": 7.24,
+    "units": [
+      {
+        "champId": "DA_Kennen19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Lillia19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jax19",
+        "row": 2,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_RenataGlasc19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_ArchangelsStaff",
+          "TFT_Item_BlueBuff",
+          "TFT_Item_HextechGunblade"
+        ]
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Jax19",
+      "DA_Kennen19",
+      "DA_Lillia19",
+      "DA_Nasus19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_TearOfTheGoddess",
+      "TFT_Item_BFSword",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_SeraphimsStaff"
+    ],
+    "whenToPlay": [
+      "Renata Glasc 3★: hạng TB 3.51 (không có: 4.97)",
+      "Nasus 3★: hạng TB 3.44 (không có: 4.9)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Nước Mắt Nữ Thần, Kiếm B.F., Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Vệ Sĩ",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "gamesSampled": 2604,
+    "placeHist": [
+      13.95,
+      16.17,
+      15.71,
+      12.59,
+      11.62,
+      11.05,
+      10.41,
+      8.5
+    ]
+  },
+  {
+    "id": "s19-prodigy19-malzahar19-braum19",
+    "name": "Phi Thường Malzahar Braum",
+    "nameEn": "Prodigy Malzahar Braum",
+    "subtitle": "Chủ lực: Malzahar, Ekko, Alune • dữ liệu PBE",
+    "subtitleEn": "Carries: Malzahar, Ekko, Alune • PBE data",
+    "tier": "S",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.11,
+    "top4Rate": 57.75,
+    "winRate": 12.82,
+    "pickRate": 14.32,
+    "units": [
+      {
+        "champId": "DA_Neeko19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Lux19",
+        "row": 3,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Braum19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ekko19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_AdaptiveHelm",
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate"
+        ]
+      },
+      {
+        "champId": "DA_Malzahar19",
+        "row": 3,
+        "col": 6,
+        "stars": 3,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_RabadonsDeathcap",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ekko19",
+      "DA_Lux19",
+      "DA_Malzahar19",
+      "DA_Neeko19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_HeroicGrabBagPlusPlus",
+      "DA_TeamBuilding"
+    ],
+    "whenToPlay": [
+      "Malzahar 3★: hạng TB 3.48 (không có: 4.88)",
+      "Ekko 3★: hạng TB 3.37 (không có: 4.54)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Ưu tiên đồ: Gậy Quá Khổ, Găng Đấu Tập, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Phi Thường",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 4989,
+    "placeHist": [
+      12.82,
+      14.45,
+      15.72,
+      14.76,
+      13.67,
+      12.15,
+      10.06,
+      6.36
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-jinx19-shyvana19",
+    "name": "Ionic Spark Jinx Shyvana",
+    "nameEn": "Ionic Spark Jinx Shyvana",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "tier": "B",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.13,
+    "top4Rate": 54.5,
+    "winRate": 14.81,
+    "pickRate": 1.03,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_MissFortune19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "DA_IonicSpark19_Emblem"
+        ]
+      },
+      {
+        "champId": "DA_Vi19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SteraksGage"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Sett19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Shyvana 2★: hạng TB 3.75 (không có: 4.87)",
+      "Jinx 2★: hạng TB 3.88 (không có: 4.81)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 378,
+    "placeHist": [
+      14.81,
+      14.81,
+      12.7,
+      12.17,
+      15.34,
+      11.9,
+      12.43,
+      5.82
+    ]
+  },
+  {
+    "id": "s19-demonvision19-vayne19-swain19",
+    "name": "Rock Vayne Swain",
+    "nameEn": "Rock Vayne Swain",
+    "subtitle": "Chủ lực: Vayne, Pyke, Swain • dữ liệu PBE",
+    "subtitleEn": "Carries: Vayne, Pyke, Swain • PBE data",
+    "tier": "S",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 4.15,
+    "top4Rate": 55.94,
+    "winRate": 12.28,
+    "pickRate": 23,
+    "units": [
+      {
+        "champId": "DA_Olaf19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Varus19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Camille19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Locke19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Vayne19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_RunaansHurricane",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Pyke19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_InfinityEdge"
+        ]
+      },
+      {
+        "champId": "DA_Gnar19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Camille19",
+      "DA_Olaf19",
+      "DA_Swain19",
+      "DA_Varus19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_RecurveBow",
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_DemonVision19_RockAllNite",
+      "DA_DemonVision19_Deathbringer"
+    ],
+    "whenToPlay": [
+      "Vayne 2★: hạng TB 3.87 (không có: 4.84)",
+      "Pyke 2★: hạng TB 3.05 (không có: 4.61)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Cung Gỗ, Kiếm B.F., Găng Đấu Tập"
+    ],
+    "tags": [
+      "Rock",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 7760,
+    "placeHist": [
+      12.28,
+      14.01,
+      15.14,
+      14.51,
+      15.28,
+      12.39,
+      10.19,
+      6.2
+    ]
+  },
+  {
+    "id": "s19-heartsteel19-aphelios19",
+    "name": "Heartsteel Aphelios",
+    "nameEn": "Heartsteel Aphelios",
+    "subtitle": "Chủ lực: Aphelios, Alune, Yone • dữ liệu PBE",
+    "subtitleEn": "Carries: Aphelios, Alune, Yone • PBE data",
+    "tier": "S",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 4.19,
+    "top4Rate": 55.78,
+    "winRate": 11.03,
+    "pickRate": 15.96,
+    "units": [
+      {
+        "champId": "DA_Kayn19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Sett19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_RabadonsDeathcap"
+        ]
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 2,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Aphelios19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_RunaansHurricane"
+        ]
+      },
+      {
+        "champId": "DA_Ezreal19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_KSante19",
+      "DA_Kayn19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_RecurveBow",
+      "TFT_Item_BFSword",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_Augment19_Heartsteel_BigSolo",
+      "DA_19_HeartsteelPrismaticTourPlus",
+      "DA_19_HeartsteelPrismaticTour"
+    ],
+    "whenToPlay": [
+      "Aphelios 2★: hạng TB 3.08 (không có: 4.5)",
+      "Sett 3★: hạng TB 3.73 (không có: 4.23)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Cung Gỗ, Kiếm B.F., Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Heartsteel",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 5575,
+    "placeHist": [
+      11.03,
+      13.04,
+      15.1,
+      16.62,
+      15.58,
+      13.62,
+      10.09,
+      4.94
+    ]
+  },
+  {
+    "id": "s19-trickshot19-pentakill19-draven19",
+    "name": "Xạ Thuật Sư Pentakill Draven",
+    "nameEn": "Trickshot Pentakill Draven",
+    "subtitle": "Chủ lực: Draven, Braum, Viego • dữ liệu PBE",
+    "subtitleEn": "Carries: Draven, Braum, Viego • PBE data",
+    "tier": "A",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.22,
+    "top4Rate": 54.86,
+    "winRate": 14.78,
+    "pickRate": 5.06,
+    "units": [
+      {
+        "champId": "DA_Gnar19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Braum19",
+        "row": 0,
+        "col": 4,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Draven19",
+        "row": 3,
+        "col": 6,
+        "stars": 3,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Viego19",
+        "row": 2,
+        "col": 6,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_SteraksGage"
+        ]
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 2,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Kaisa19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 2,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Braum19",
+      "DA_Gnar19",
+      "DA_Olaf19",
+      "DA_Viego19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_BFSword",
+      "TFT_Item_ChainVest"
+    ],
+    "bestAugments": [
+      "DA_CyberneticImplants_Gold",
+      "DA_HeroicGrabBagPlusPlus",
+      "DA_PrismaticTicket"
+    ],
+    "whenToPlay": [
+      "Draven 3★: hạng TB 3.54 (không có: 5.18)",
+      "Viego 3★: hạng TB 3.33 (không có: 5.07)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Ưu tiên đồ: Găng Đấu Tập, Kiếm B.F., Giáp Lưới"
+    ],
+    "tags": [
+      "Xạ Thuật Sư",
+      "Pentakill",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 1784,
+    "placeHist": [
+      14.78,
+      15.53,
+      11.82,
+      12.74,
+      11.45,
+      12.31,
+      12.14,
+      9.24
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-jinx19-annie19",
+    "name": "Ionic Spark Jinx Annie",
+    "nameEn": "Ionic Spark Jinx Annie",
+    "subtitle": "Chủ lực: Jinx, Gwen, Shyvana • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Gwen, Shyvana • PBE data",
+    "tier": "B",
+    "playstyle": "Standard",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.23,
+    "top4Rate": 53.41,
+    "winRate": 14.38,
+    "pickRate": 3.71,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yunara19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_UnstableConcoction"
+        ]
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Briar19",
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_IonicSpark19_LightUpTheSky",
+      "DA_IonicSpark19_OurHeartsAligned",
+      "DA_IonicSpark19_ForeverBurningBrighter"
+    ],
+    "whenToPlay": [
+      "Shyvana 2★: hạng TB 3.69 (không có: 4.57)",
+      "Jinx 2★: hạng TB 3.93 (không có: 4.5)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Standard",
+      "PBE"
+    ],
+    "gamesSampled": 1342,
+    "placeHist": [
+      14.38,
+      13.94,
+      12.77,
+      12.33,
+      14.45,
+      12.18,
+      12.25,
+      7.7
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-gwen19",
+    "name": "Ionic Spark Gwen",
+    "nameEn": "Ionic Spark Gwen",
+    "subtitle": "Chủ lực: Gwen, Annie, Shyvana • dữ liệu PBE",
+    "subtitleEn": "Carries: Gwen, Annie, Shyvana • PBE data",
+    "tier": "B",
+    "playstyle": "Slow Roll 6",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.23,
+    "top4Rate": 55.11,
+    "winRate": 10.95,
+    "pickRate": 2.26,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 2,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_Leviathan",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Elise19",
+      "DA_Swain19",
+      "DA_Tibbers19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_TearOfTheGoddess"
+    ],
+    "bestAugments": [
+      "DA_IonicSpark19_OurHeartsAligned"
+    ],
+    "whenToPlay": [
+      "Elise 3★: hạng TB 3.74 (không có: 4.39)",
+      "Annie 3★: hạng TB 4.12 (không có: 4.31)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Găng Đấu Tập, Đai Khổng Lồ, Nước Mắt Nữ Thần"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "gamesSampled": 831,
+    "placeHist": [
+      10.95,
+      13.36,
+      14.92,
+      15.88,
+      14.56,
+      13.96,
+      10.47,
+      5.9
+    ]
+  },
+  {
+    "id": "s19-oceansong19-zac19-taliyah19",
+    "name": "Beach Pop Zac Taliyah",
+    "nameEn": "Beach Pop Zac Taliyah",
+    "subtitle": "Chủ lực: Zac, Taliyah, Graves • dữ liệu PBE",
+    "subtitleEn": "Carries: Zac, Taliyah, Graves • PBE data",
+    "tier": "A",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.25,
+    "top4Rate": 54.76,
+    "winRate": 11.03,
+    "pickRate": 7.05,
+    "units": [
+      {
+        "champId": "DA_Taric19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Renekton19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Graves19",
+        "row": 2,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Zac19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Taliyah19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_RabadonsDeathcap",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Zoe19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Illaoi19",
+        "row": 1,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Syndra19",
+        "row": 2,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yuumi19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ashe19",
+      "DA_Renekton19",
+      "DA_Syndra19",
+      "DA_Taric19",
+      "DA_Zoe19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_BFSword"
+    ],
+    "bestAugments": [
+      "DA_URF",
+      "DA_Oceansong19_EconAugment",
+      "DA_19_OceanSongCirclet"
+    ],
+    "whenToPlay": [
+      "Graves 2★: hạng TB 3.88 (không có: 4.83)",
+      "Zac 2★: hạng TB 4.05 (không có: 4.81)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Đai Khổng Lồ, Gậy Quá Khổ, Kiếm B.F."
+    ],
+    "tags": [
+      "Beach Pop",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 2523,
+    "placeHist": [
+      11.03,
+      12.96,
+      14.96,
+      15.81,
+      15.19,
+      12.73,
+      10.61,
+      6.71
+    ]
+  },
+  {
+    "id": "s19-mosher19-heartsteel19-katarina19",
+    "name": "Đồ Tể Heartsteel Katarina",
+    "nameEn": "Slayer Heartsteel Katarina",
+    "subtitle": "Chủ lực: Katarina, Kayn, Sett • dữ liệu PBE",
+    "subtitleEn": "Carries: Katarina, Kayn, Sett • PBE data",
+    "tier": "C",
+    "playstyle": "Slow Roll 5",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.27,
+    "top4Rate": 53.83,
+    "winRate": 13.33,
+    "pickRate": 1.1,
+    "units": [
+      {
+        "champId": "DA_Katarina19",
+        "row": 2,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Kayn19",
+        "row": 0,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_SteraksGage"
+        ]
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 2,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 2,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Elise19",
+        "row": 2,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Sett19",
+        "row": 1,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_SpectralGauntlet",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_RedBuff"
+        ]
+      },
+      {
+        "champId": "DA_Camille19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Elise19",
+      "DA_Katarina19",
+      "DA_Kayn19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_BFSword",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Katarina 3★: hạng TB 4.07 (không có: 4.67)",
+      "Kayn 3★: hạng TB 4.11 (không có: 4.61)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-1, Cấp 7 @ 4-5, Cấp 8 @ 5-1",
+      "Ưu tiên đồ: Găng Đấu Tập, Kiếm B.F., Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Đồ Tể",
+      "Heartsteel",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "gamesSampled": 404,
+    "placeHist": [
+      13.33,
+      8.89,
+      15.31,
+      16.3,
+      14.57,
+      14.81,
+      11.36,
+      5.43
+    ]
+  },
+  {
+    "id": "s19-pentakill19-kayle19",
+    "name": "Pentakill Kayle",
+    "nameEn": "Pentakill Kayle",
+    "subtitle": "Chủ lực: Kayle, Yorick, Mordekaiser • dữ liệu PBE",
+    "subtitleEn": "Carries: Kayle, Yorick, Mordekaiser • PBE data",
+    "tier": "S",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 4.29,
+    "top4Rate": 53.45,
+    "winRate": 11.19,
+    "pickRate": 21.36,
+    "units": [
+      {
+        "champId": "DA_Olaf19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Karthus19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Viego19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Kayle19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Mordekaiser19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_GuinsoosRageblade"
+        ]
+      },
+      {
+        "champId": "DA_Gnar19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Locke19",
+        "row": 2,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Gnar19",
+      "DA_Karthus19",
+      "DA_Olaf19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_RecurveBow"
+    ],
+    "bestAugments": [
+      "DA_Pentakill19_GatheringStorm",
+      "DA_19_PentakillPrismaticTour",
+      "DA_19_PentakillPrismaticTourPlus"
+    ],
+    "whenToPlay": [
+      "Yorick 2★: hạng TB 3.89 (không có: 4.71)",
+      "Kayle 2★: hạng TB 4.11 (không có: 4.59)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Cung Gỗ"
+    ],
+    "tags": [
+      "Pentakill",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 7291,
+    "placeHist": [
+      11.19,
+      12.45,
+      14.53,
+      15.28,
+      14.96,
+      13.85,
+      11.32,
+      6.42
+    ]
+  },
+  {
+    "id": "s19-demonvision19-vayne19-locke19",
+    "name": "Rock Vayne Locke",
+    "nameEn": "Rock Vayne Locke",
+    "subtitle": "Chủ lực: Vayne, Pyke, Yorick • dữ liệu PBE",
+    "subtitleEn": "Carries: Vayne, Pyke, Yorick • PBE data",
+    "tier": "B",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.3,
+    "top4Rate": 52.84,
+    "winRate": 11.35,
+    "pickRate": 3.36,
+    "units": [
+      {
+        "champId": "DA_Olaf19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Locke19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Vayne19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_RunaansHurricane",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Pyke19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_InfinityEdge"
+        ]
+      },
+      {
+        "champId": "DA_Gnar19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "DA_DemonVision19_Emblem"
+        ]
+      },
+      {
+        "champId": "DA_Camille19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_RedBuff",
+          "TFT_Item_WarmogsArmor"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Camille19",
+      "DA_Olaf19",
+      "DA_Swain19",
+      "DA_Varus19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_RecurveBow",
+      "TFT_Item_NegatronCloak",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_DemonVision19_RockAllNite",
+      "DA_19_DemonVisionCirclet",
+      "DA_DemonVision19_Deathbringer"
+    ],
+    "whenToPlay": [
+      "Vayne 2★: hạng TB 4.09 (không có: 4.93)",
+      "Yorick 2★: hạng TB 3.88 (không có: 4.65)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Cung Gỗ, Áo Choàng Bạc, Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Rock",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 1219,
+    "placeHist": [
+      11.35,
+      12.07,
+      14.59,
+      14.83,
+      15.48,
+      14.34,
+      10.62,
+      6.73
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-annie19-briar19",
+    "name": "Ionic Spark Annie Briar",
+    "nameEn": "Ionic Spark Annie Briar",
+    "subtitle": "Chủ lực: Jinx, Gwen, Annie • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Gwen, Annie • PBE data",
+    "tier": "B",
+    "playstyle": "Slow Roll 5",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.31,
+    "top4Rate": 51.16,
+    "winRate": 19.55,
+    "pickRate": 3.85,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yunara19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Lux19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Briar19",
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_19_IonicSparkPrismaticTourPlus",
+      "DA_19_IonicSparkPrismaticTour",
+      "DA_IonicSpark19_LightUpTheSky"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: hạng TB 3.07 (không có: 4.86)",
+      "Shyvana 2★: hạng TB 2.27 (không có: 4.75)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "gamesSampled": 1396,
+    "placeHist": [
+      19.55,
+      11.29,
+      9.95,
+      10.37,
+      11.57,
+      12.91,
+      12.84,
+      11.5
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-jinx19-briar19",
+    "name": "Ionic Spark Jinx Briar",
+    "nameEn": "Ionic Spark Jinx Briar",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "tier": "A",
+    "playstyle": "Standard",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.32,
+    "top4Rate": 51.74,
+    "winRate": 12.52,
+    "pickRate": 5.93,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Briar19",
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_IonicSpark19_LightUpTheSky",
+      "DA_IonicSpark19_OurHeartsAligned",
+      "DA_IonicSpark19_ForeverBurningBrighter"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: hạng TB 4.09 (không có: 4.61)",
+      "Shyvana 2★: hạng TB 3.99 (không có: 4.6)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Standard",
+      "PBE"
+    ],
+    "gamesSampled": 2135,
+    "placeHist": [
+      12.52,
+      12.8,
+      13.99,
+      12.43,
+      14.54,
+      14.86,
+      10.92,
+      7.94
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-shyvana19",
+    "name": "Ionic Spark Shyvana",
+    "nameEn": "Ionic Spark Shyvana",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "tier": "B",
+    "playstyle": "Standard",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.36,
+    "top4Rate": 51.11,
+    "winRate": 13.34,
+    "pickRate": 4.67,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Lux19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Tibbers19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Briar19",
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_NeedlesslyLargeRod"
+    ],
+    "bestAugments": [
+      "DA_IonicSpark19_LightUpTheSky",
+      "DA_19_IonicSparkPrismaticTourPlus",
+      "DA_IonicSpark19_OurHeartsAligned"
+    ],
+    "whenToPlay": [
+      "Shyvana 2★: hạng TB 4.02 (không có: 4.62)",
+      "Elise 3★: hạng TB 3.84 (không có: 4.4)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Standard",
+      "PBE"
+    ],
+    "gamesSampled": 1684,
+    "placeHist": [
+      13.34,
+      11.6,
+      13.46,
+      12.7,
+      13.52,
+      14.86,
+      12.47,
+      8.04
+    ]
+  },
+  {
+    "id": "s19-pentakill19-demonvision19-kayle19",
+    "name": "Pentakill Rock Kayle",
+    "nameEn": "Pentakill Rock Kayle",
+    "subtitle": "Chủ lực: Kayle, Yorick, Mel • dữ liệu PBE",
+    "subtitleEn": "Carries: Kayle, Yorick, Mel • PBE data",
+    "tier": "A",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.39,
+    "top4Rate": 51.43,
+    "winRate": 11.87,
+    "pickRate": 6.07,
+    "units": [
+      {
+        "champId": "DA_Olaf19",
+        "row": 0,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Bard19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Kayle19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Mel19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Camille19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Smeech19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Gnar19",
+      "DA_Karthus19",
+      "DA_Olaf19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_RecurveBow"
+    ],
+    "bestAugments": [
+      "DA_Jazz19_DigOnThis",
+      "DA_SpeedyDoubleKill"
+    ],
+    "whenToPlay": [
+      "Kayle 2★: hạng TB 3.94 (không có: 5.43)",
+      "Yorick 2★: hạng TB 3.85 (không có: 5.14)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Cung Gỗ"
+    ],
+    "tags": [
+      "Pentakill",
+      "Rock",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 2171,
+    "placeHist": [
+      11.87,
+      13.26,
+      13.13,
+      13.17,
+      14.52,
+      11.11,
+      14.11,
+      8.83
+    ]
+  },
+  {
+    "id": "s19-kda19-neeko19",
+    "name": "K/DA Neeko",
+    "nameEn": "K/DA Neeko",
+    "subtitle": "Chủ lực: Akali, Neeko, Gragas • dữ liệu PBE",
+    "subtitleEn": "Carries: Akali, Neeko, Gragas • PBE data",
+    "tier": "A",
+    "playstyle": "Slow Roll 5",
+    "difficulty": "Trung bình",
+    "contested": "Cao",
+    "avgPlace": 4.45,
+    "top4Rate": 51.01,
+    "winRate": 11.63,
+    "pickRate": 39.26,
+    "units": [
+      {
+        "champId": "DA_Lillia19",
+        "row": 0,
+        "col": 2,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Neeko19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Gragas19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Evelynn19",
+        "row": 0,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Kaisa19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_AkaliKDA19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_InfinityEdge"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Evelynn19",
+      "DA_Gragas19",
+      "DA_Lillia19",
+      "DA_Neeko19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_BFSword",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_KDA19_StarPower",
+      "DA_KDA19_RunningWild",
+      "DA_19_KDAPrismaticTour"
+    ],
+    "whenToPlay": [
+      "Gragas 3★: hạng TB 3.76 (không có: 4.76)",
+      "Neeko 3★: hạng TB 4.07 (không có: 4.69)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-2, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Găng Đấu Tập, Kiếm B.F., Đai Khổng Lồ"
+    ],
+    "tags": [
+      "K/DA",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "gamesSampled": 12712,
+    "placeHist": [
+      11.63,
+      12.38,
+      13.59,
+      13.41,
+      13.2,
+      13.25,
+      12.11,
+      10.43
+    ]
+  },
+  {
+    "id": "s19-ionicspark19-jinx19-elise19",
+    "name": "Ionic Spark Jinx Elise",
+    "nameEn": "Ionic Spark Jinx Elise",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "tier": "C",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.48,
+    "top4Rate": 48.26,
+    "winRate": 13.92,
+    "pickRate": 2.34,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yunara19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Lux19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Briar19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_ArchangelsStaff",
+          "TFT_Item_RapidFireCannon",
+          "TFT_Item_ThiefsGloves"
+        ]
+      },
+      {
+        "champId": "DA_Gwen19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Annie19",
+      "DA_Briar19",
+      "DA_Elise19",
+      "DA_Lux19",
+      "DA_Yunara19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_RecurveBow",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_IonicSpark19_LightUpTheSky"
+    ],
+    "whenToPlay": [
+      "Yunara 3★: hạng TB 3.71 (không có: 4.54)",
+      "Elise 3★: hạng TB 3.94 (không có: 4.54)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Ionic Spark",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 851,
+    "placeHist": [
+      13.92,
+      11.37,
+      10.9,
+      12.06,
+      13.57,
+      14.62,
+      13.57,
+      9.98
+    ]
+  },
+  {
+    "id": "s19-renegade19-juggernaut19-graves19",
+    "name": "Ngoại Đạo Dũng Sĩ Graves",
+    "nameEn": "Renegade Juggernaut Graves",
+    "subtitle": "Chủ lực: Graves, Zac, Pyke • dữ liệu PBE",
+    "subtitleEn": "Carries: Graves, Zac, Pyke • PBE data",
+    "tier": "C",
+    "playstyle": "Fast 9",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.57,
+    "top4Rate": 47.86,
+    "winRate": 9.87,
+    "pickRate": 1.65,
+    "units": [
+      {
+        "champId": "DA_Taric19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_RapidFireCannon",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_StatikkShiv"
+        ]
+      },
+      {
+        "champId": "DA_Graves19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Zac19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Qiyana19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Evelynn19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Pyke19",
+        "row": 2,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Vi19",
+        "row": 1,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Evelynn19",
+      "DA_Qiyana19",
+      "DA_Samira19",
+      "DA_Taric19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_TearOfTheGoddess"
+    ],
+    "bestAugments": [
+      "DA_Renegade19_HighRolling"
+    ],
+    "whenToPlay": [
+      "Graves 2★: hạng TB 4.13 (không có: 5.55)",
+      "Zac 2★: hạng TB 4.17 (không có: 5.33)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Đai Khổng Lồ, Nước Mắt Nữ Thần"
+    ],
+    "tags": [
+      "Ngoại Đạo",
+      "Dũng Sĩ",
+      "Fast 9",
+      "PBE"
+    ],
+    "gamesSampled": 602,
+    "placeHist": [
+      9.87,
+      12.01,
+      12.99,
+      12.99,
+      13.32,
+      15.63,
+      13.98,
+      9.21
+    ]
+  },
+  {
+    "id": "s19-heartsteel19-ezreal19",
+    "name": "Heartsteel Ezreal",
+    "nameEn": "Heartsteel Ezreal",
+    "subtitle": "Chủ lực: Ezreal, Lucian, Nasus • dữ liệu PBE",
+    "subtitleEn": "Carries: Ezreal, Lucian, Nasus • PBE data",
+    "tier": "B",
+    "playstyle": "Slow Roll 6",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.58,
+    "top4Rate": 47.96,
+    "winRate": 12.6,
+    "pickRate": 5.14,
+    "units": [
+      {
+        "champId": "DA_Sett19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ezreal19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 1,
+        "stars": 3,
+        "items": [
+          "TFT_Item_LastWhisper",
+          "TFT_Item_RapidFireCannon",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Bard19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "DA_Bard19_UniqueItem"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_Kayn19",
+      "DA_Lucian19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_TearOfTheGoddess",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_BFSword"
+    ],
+    "bestAugments": [
+      "DA_Augment19_Heartsteel_SmallSquad",
+      "DA_Augment19_Heartsteel_BigSolo",
+      "DA_CyberneticImplants_Gold"
+    ],
+    "whenToPlay": [
+      "Ezreal 3★: hạng TB 4.12 (không có: 5.19)",
+      "Nasus 3★: hạng TB 4.18 (không có: 4.85)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Nước Mắt Nữ Thần, Găng Đấu Tập, Kiếm B.F."
+    ],
+    "tags": [
+      "Heartsteel",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "gamesSampled": 1818,
+    "placeHist": [
+      12.6,
+      11.54,
+      11.43,
+      12.39,
+      12.97,
+      12.33,
+      13.76,
+      12.97
+    ]
+  },
+  {
+    "id": "s19-glitterbomb19-ziggs19",
+    "name": "Hyperpop Ziggs",
+    "nameEn": "Hyperpop Ziggs",
+    "subtitle": "Chủ lực: Ziggs, Kobuko, Teemo • dữ liệu PBE",
+    "subtitleEn": "Carries: Ziggs, Kobuko, Teemo • PBE data",
+    "tier": "B",
+    "playstyle": "Slow Roll 5",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.59,
+    "top4Rate": 48.42,
+    "winRate": 10.75,
+    "pickRate": 6.38,
+    "units": [
+      {
+        "champId": "DA_Elise19",
+        "row": 0,
+        "col": 2,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Kobuko19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Ziggs19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Lulu19",
+        "row": 3,
+        "col": 1,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Tristana19",
+        "row": 3,
+        "col": 3,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Yunara19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_AdaptiveHelm",
+          "TFT_Item_PowerGauntlet",
+          "TFT_Item_ThiefsGloves"
+        ]
+      },
+      {
+        "champId": "DA_Teemo19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_StatikkShiv"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Kobuko19",
+      "DA_Lulu19",
+      "DA_Tristana19",
+      "DA_Ziggs19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_Glitterbomb19_RerollExe",
+      "DA_PrismaticTicket"
+    ],
+    "whenToPlay": [
+      "Kobuko 3★: hạng TB 4.37 (không có: 5.94)",
+      "Ziggs 3★: hạng TB 4.45 (không có: 5.93)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-2, Cấp 7 @ 5-1",
+      "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Hyperpop",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "gamesSampled": 2295,
+    "placeHist": [
+      10.75,
+      13.01,
+      11.26,
+      13.4,
+      13.05,
+      12.63,
+      13.18,
+      12.71
+    ]
+  },
+  {
+    "id": "s19-juggernaut19-oceansong19-graves19",
+    "name": "Dũng Sĩ Beach Pop Graves",
+    "nameEn": "Juggernaut Beach Pop Graves",
+    "subtitle": "Chủ lực: Graves, Zac, Kayle • dữ liệu PBE",
+    "subtitleEn": "Carries: Graves, Zac, Kayle • PBE data",
+    "tier": "C",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.61,
+    "top4Rate": 47.64,
+    "winRate": 7.97,
+    "pickRate": 4.68,
+    "units": [
+      {
+        "champId": "DA_Olaf19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Taric19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Graves19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Kayle19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_RabadonsDeathcap",
+          "TFT_Item_RapidFireCannon"
+        ]
+      },
+      {
+        "champId": "DA_Locke19",
+        "row": 2,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Zac19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Pyke19",
+        "row": 2,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_PowerGauntlet"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Olaf19",
+      "DA_Renekton19",
+      "DA_Taric19",
+      "DA_Zoe19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_RecurveBow",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_PortableForge"
+    ],
+    "whenToPlay": [
+      "Graves 2★: hạng TB 4.24 (không có: 5.3)",
+      "Zac 2★: hạng TB 4.3 (không có: 5.27)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Cung Gỗ, Đai Khổng Lồ, Găng Đấu Tập"
+    ],
+    "tags": [
+      "Dũng Sĩ",
+      "Beach Pop",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 1677,
+    "placeHist": [
+      7.97,
+      10.94,
+      13.55,
+      15.18,
+      14.95,
+      15.07,
+      13.9,
+      8.44
+    ]
+  },
+  {
+    "id": "s19-oceansong19-zac19-syndra19",
+    "name": "Beach Pop Zac Syndra",
+    "nameEn": "Beach Pop Zac Syndra",
+    "subtitle": "Chủ lực: Zac, Graves, Renekton • dữ liệu PBE",
+    "subtitleEn": "Carries: Zac, Graves, Renekton • PBE data",
+    "tier": "C",
+    "playstyle": "Slow Roll 6",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.61,
+    "top4Rate": 47.78,
+    "winRate": 9.94,
+    "pickRate": 7.53,
+    "units": [
+      {
+        "champId": "DA_Taric19",
+        "row": 1,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate"
+        ]
+      },
+      {
+        "champId": "DA_Renekton19",
+        "row": 1,
+        "col": 1,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Syndra19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Zac19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Zoe19",
+        "row": 2,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_RabadonsDeathcap",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Ashe19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_RunaansHurricane"
+        ]
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Graves19",
+        "row": 2,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ashe19",
+      "DA_Renekton19",
+      "DA_Syndra19",
+      "DA_Taric19",
+      "DA_Zoe19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_ChainVest",
+      "TFT_Item_NegatronCloak"
+    ],
+    "bestAugments": [
+      "DA_Oceansong19_EconAugment",
+      "DA_19_OceanSongCirclet"
+    ],
+    "whenToPlay": [
+      "Renekton 3★: hạng TB 3.62 (không có: 4.89)",
+      "Ashe 3★: hạng TB 3.73 (không có: 4.73)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Đai Khổng Lồ, Giáp Lưới, Áo Choàng Bạc"
+    ],
+    "tags": [
+      "Beach Pop",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "gamesSampled": 2662,
+    "placeHist": [
+      9.94,
+      11.71,
+      13.05,
+      13.08,
+      12.94,
+      14.42,
+      13.62,
+      11.24
+    ]
+  },
+  {
+    "id": "s19-kda19-trickshot19-kaisa19",
+    "name": "K/DA Xạ Thuật Sư Kai'Sa",
+    "nameEn": "K/DA Trickshot Kai'Sa",
+    "subtitle": "Chủ lực: Kai'Sa, Draven, Braum • dữ liệu PBE",
+    "subtitleEn": "Carries: Kai'Sa, Draven, Braum • PBE data",
+    "tier": "C",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.65,
+    "top4Rate": 46.48,
+    "winRate": 10.05,
+    "pickRate": 2.89,
+    "units": [
+      {
+        "champId": "DA_Lillia19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Gragas19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Braum19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Draven19",
+        "row": 3,
+        "col": 6,
+        "stars": 3,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Kaisa19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_HextechGunblade",
+          "TFT_Item_RunaansHurricane"
+        ]
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Samira19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Evelynn19",
+      "DA_Kaisa19",
+      "DA_Lillia19",
+      "DA_Neeko19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_RecurveBow",
+      "TFT_Item_TearOfTheGoddess",
+      "TFT_Item_BFSword"
+    ],
+    "bestAugments": [
+      "DA_PortableForge"
+    ],
+    "whenToPlay": [
+      "Draven 3★: hạng TB 3.87 (không có: 5.56)",
+      "Kai'Sa 3★: hạng TB 3.72 (không có: 5.54)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Ưu tiên đồ: Cung Gỗ, Nước Mắt Nữ Thần, Kiếm B.F."
+    ],
+    "tags": [
+      "K/DA",
+      "Xạ Thuật Sư",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 1051,
+    "placeHist": [
+      10.05,
+      12.3,
+      11.92,
+      12.21,
+      13.15,
+      14.27,
+      14.18,
+      11.92
+    ]
+  },
+  {
+    "id": "s19-oceansong19-graves19",
+    "name": "Beach Pop Graves",
+    "nameEn": "Beach Pop Graves",
+    "subtitle": "Chủ lực: Graves, Zac, Taliyah • dữ liệu PBE",
+    "subtitleEn": "Carries: Graves, Zac, Taliyah • PBE data",
+    "tier": "C",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.69,
+    "top4Rate": 45.17,
+    "winRate": 6.99,
+    "pickRate": 4.36,
+    "units": [
+      {
+        "champId": "DA_Annie19",
+        "row": 1,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_RapidFireCannon"
+        ]
+      },
+      {
+        "champId": "DA_Graves19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Zac19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Taliyah19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_ArchangelsStaff",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Zoe19",
+        "row": 2,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ezreal19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Renekton19",
+        "row": 2,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ashe19",
+      "DA_Renekton19",
+      "DA_Syndra19",
+      "DA_Taric19",
+      "DA_Zoe19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_TearOfTheGoddess"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Graves 2★: hạng TB 4.33 (không có: 5.54)",
+      "Zac 2★: hạng TB 4.44 (không có: 5.51)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Găng Đấu Tập, Đai Khổng Lồ, Nước Mắt Nữ Thần"
+    ],
+    "tags": [
+      "Beach Pop",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 1543,
+    "placeHist": [
+      6.99,
+      10.36,
+      14.22,
+      13.6,
+      16.09,
+      16.03,
+      14.1,
+      8.61
+    ]
+  },
+  {
+    "id": "s19-frontman19-renekton19",
+    "name": "Hát Chính Renekton",
+    "nameEn": "Frontman Renekton",
+    "subtitle": "Chủ lực: Renekton, Illaoi, Swain • dữ liệu PBE",
+    "subtitleEn": "Carries: Renekton, Illaoi, Swain • PBE data",
+    "tier": "D",
+    "playstyle": "Slow Roll 6",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.81,
+    "top4Rate": 43.24,
+    "winRate": 8.92,
+    "pickRate": 1.01,
+    "units": [
+      {
+        "champId": "DA_Sett19",
+        "row": 2,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Illaoi19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_BrambleVest",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_Renekton19",
+        "row": 1,
+        "col": 1,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Zoe19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ashe19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_RapidFireCannon"
+        ]
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Shyvana19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Elise19",
+      "DA_Illaoi19",
+      "DA_Renekton19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_BFSword",
+      "TFT_Item_ChainVest"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Renekton 3★: hạng TB 4.15 (không có: 5.45)",
+      "Illaoi 3★: hạng TB 4.43 (không có: 4.99)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 4-3, Cấp 8 @ 5-2",
+      "Ưu tiên đồ: Đai Khổng Lồ, Kiếm B.F., Giáp Lưới"
+    ],
+    "tags": [
+      "Hát Chính",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "gamesSampled": 368,
+    "placeHist": [
+      8.92,
+      8.65,
+      14.32,
+      11.35,
+      14.59,
+      14.86,
+      14.32,
+      12.97
+    ]
+  },
+  {
+    "id": "s19-truedamage19-yasuo19-akali-truedamage19",
+    "name": "True Damage Yasuo Akali",
+    "nameEn": "True Damage Yasuo Akali",
+    "subtitle": "Chủ lực: Yasuo, Akali, Ekko • dữ liệu PBE",
+    "subtitleEn": "Carries: Yasuo, Akali, Ekko • PBE data",
+    "tier": "D",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.9,
+    "top4Rate": 42,
+    "winRate": 8.67,
+    "pickRate": 2.23,
+    "units": [
+      {
+        "champId": "DA_Kennen19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ekko19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yasuo19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Akali_TrueDamage19",
+        "row": 2,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Senna19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_MissFortune19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_SpearOfShojin"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ekko19",
+      "DA_Kennen19",
+      "DA_Qiyana19",
+      "DA_Senna19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_ChainVest"
+    ],
+    "bestAugments": [
+      "DA_TrueDamage19_PainIntoPassion"
+    ],
+    "whenToPlay": [
+      "Senna 3★: hạng TB 3.71 (không có: 5.06)",
+      "Yasuo 2★: hạng TB 4.58 (không có: 5.62)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Giáp Lưới"
+    ],
+    "tags": [
+      "True Damage",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 811,
+    "placeHist": [
+      8.67,
+      8.55,
+      9.89,
+      14.9,
+      15.26,
+      14.16,
+      15.14,
+      13.43
+    ]
+  },
+  {
+    "id": "s19-virtuosos19-jhin19-lucian19",
+    "name": "Cổ Điển Jhin Lucian",
+    "nameEn": "Classical Jhin Lucian",
+    "subtitle": "Chủ lực: Jhin, Thresh, Vladimir • dữ liệu PBE",
+    "subtitleEn": "Carries: Jhin, Thresh, Vladimir • PBE data",
+    "tier": "D",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 4.94,
+    "top4Rate": 40.39,
+    "winRate": 7.39,
+    "pickRate": 5.08,
+    "units": [
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "DA_Virtuosos19_Emblem"
+        ]
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jhin19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Deathblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Thresh19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Crownguard",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_RenataGlasc19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SpectralGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Vladimir19",
+        "row": 2,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_AdaptiveHelm",
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_StatikkShiv"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Katarina19",
+      "DA_Nasus19",
+      "DA_RenataGlasc19",
+      "DA_Samira19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_Classical19_CombatAugment",
+      "DA_19_VirtuososCirclet",
+      "DA_URF"
+    ],
+    "whenToPlay": [
+      "Jhin 2★: hạng TB 4.49 (không có: 5.39)",
+      "Thresh 2★: hạng TB 4.63 (không có: 5.35)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-7, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Cổ Điển",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 1819,
+    "placeHist": [
+      7.39,
+      9.11,
+      11.25,
+      12.64,
+      14.84,
+      15.16,
+      17.51,
+      12.1
+    ]
+  },
+  {
+    "id": "s19-truedamage19-xayah19",
+    "name": "True Damage Xayah",
+    "nameEn": "True Damage Xayah",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Yasuo • dữ liệu PBE",
+    "subtitleEn": "Carries: Xayah, Wukong, Yasuo • PBE data",
+    "tier": "D",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 4.96,
+    "top4Rate": 38.27,
+    "winRate": 7.52,
+    "pickRate": 1.19,
+    "units": [
+      {
+        "champId": "DA_Ekko19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Senna19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Yasuo19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Kennen19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Akali_TrueDamage19",
+        "row": 1,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Janna19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_LeeSin19",
+        "row": 1,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ekko19",
+      "DA_Kennen19",
+      "DA_Qiyana19",
+      "DA_Senna19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_ChainVest",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Ngộ Không 2★: hạng TB 4.47 (không có: 5.33)",
+      "Senna 3★: hạng TB 4.21 (không có: 5)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-3",
+      "Ưu tiên đồ: Kiếm B.F., Giáp Lưới, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "True Damage",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 438,
+    "placeHist": [
+      7.52,
+      8.88,
+      8.66,
+      13.21,
+      18.45,
+      16.63,
+      13.67,
+      12.98
+    ]
+  },
+  {
+    "id": "s19-virtuosos19-thresh19",
+    "name": "Cổ Điển Thresh",
+    "nameEn": "Classical Thresh",
+    "subtitle": "Chủ lực: Thresh, Jhin, Vladimir • dữ liệu PBE",
+    "subtitleEn": "Carries: Thresh, Jhin, Vladimir • PBE data",
+    "tier": "D",
+    "playstyle": "Standard",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 5.45,
+    "top4Rate": 30.18,
+    "winRate": 5.11,
+    "pickRate": 3.99,
+    "units": [
+      {
+        "champId": "DA_Katarina19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Nasus19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_RenataGlasc19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Jhin19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper"
+        ]
+      },
+      {
+        "champId": "DA_Thresh19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Samira19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Katarina19",
+      "DA_Nasus19",
+      "DA_RenataGlasc19",
+      "DA_Samira19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_GiantsBelt",
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [
+      "DA_Classical19_CombatAugment",
+      "DA_PortableForge"
+    ],
+    "whenToPlay": [
+      "Renata Glasc 3★: hạng TB 4.96 (không có: 5.51)",
+      "Nasus 3★: hạng TB 4.84 (không có: 5.5)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Đai Khổng Lồ, Kiếm B.F., Găng Đấu Tập"
+    ],
+    "tags": [
+      "Cổ Điển",
+      "Standard",
+      "PBE"
+    ],
+    "gamesSampled": 1439,
+    "placeHist": [
+      5.11,
+      6.27,
+      7.77,
+      11.04,
+      14.03,
+      17.71,
+      21.25,
+      16.83
+    ]
+  },
+  {
+    "id": "s19-heartsteel19-alune19",
+    "name": "Heartsteel Alune",
+    "nameEn": "Heartsteel Alune",
+    "subtitle": "Chủ lực: Alune, K'Sante, Ezreal • dữ liệu PBE",
+    "subtitleEn": "Carries: Alune, K'Sante, Ezreal • PBE data",
+    "tier": "D",
+    "playstyle": "Standard",
+    "difficulty": "Trung bình",
+    "contested": "Trung bình",
+    "avgPlace": 5.55,
+    "top4Rate": 28.04,
+    "winRate": 5.21,
+    "pickRate": 5.43,
+    "units": [
+      {
+        "champId": "DA_Kayn19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Sett19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ezreal19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GuinsoosRageblade",
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_RunaansHurricane"
+        ]
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 1,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_KSante19",
+      "DA_Kayn19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_NeedlesslyLargeRod",
+      "TFT_Item_TearOfTheGoddess",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [
+      "DA_Augment19_Heartsteel_BigSolo",
+      "DA_19_HeartsteelPrismaticTourPlus"
+    ],
+    "whenToPlay": [
+      "Sett 3★: hạng TB 5.1 (không có: 5.68)",
+      "Ezreal 3★: hạng TB 4.73 (không có: 5.65)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Gậy Quá Khổ, Nước Mắt Nữ Thần, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Heartsteel",
+      "Standard",
+      "PBE"
+    ],
+    "gamesSampled": 1946,
+    "placeHist": [
+      5.21,
+      6.41,
+      7.61,
+      8.81,
+      12.72,
+      18.33,
+      21.63,
+      19.28
+    ]
+  },
+  {
+    "id": "s19-truedamage19-yasuo19-senna19",
+    "name": "True Damage Yasuo Senna",
+    "nameEn": "True Damage Yasuo Senna",
+    "subtitle": "Chủ lực: Yasuo, Senna, Ekko • dữ liệu PBE",
+    "subtitleEn": "Carries: Yasuo, Senna, Ekko • PBE data",
+    "tier": "D",
+    "playstyle": "Slow Roll 7",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 5.64,
+    "top4Rate": 29.34,
+    "winRate": 3.5,
+    "pickRate": 2.02,
+    "units": [
+      {
+        "champId": "DA_Kennen19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Qiyana19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ekko19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Senna19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yasuo19",
+        "row": 0,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Bloodthirster",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_TitansResolve"
+        ]
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 2,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ekko19",
+      "DA_Kennen19",
+      "DA_Qiyana19",
+      "DA_Senna19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_ChainVest",
+      "TFT_Item_SparringGloves"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Kennen 3★: hạng TB 4.1 (không có: 5.88)",
+      "Ekko 3★: hạng TB 4.77 (không có: 5.69)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Giáp Lưới, Găng Đấu Tập"
+    ],
+    "tags": [
+      "True Damage",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "gamesSampled": 735,
+    "placeHist": [
+      3.5,
+      7,
+      8.61,
+      10.23,
+      8.48,
+      19.11,
+      21.67,
+      21.4
+    ]
+  },
+  {
+    "id": "s19-manager19-heavenscale19-xayah19",
+    "name": "Quản Lý Cổ Phong Xayah",
+    "nameEn": "Manager Gu Feng Xayah",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Janna • dữ liệu PBE",
+    "subtitleEn": "Carries: Xayah, Wukong, Janna • PBE data",
+    "tier": "D",
+    "playstyle": "Fast 8",
+    "difficulty": "Trung bình",
+    "contested": "Thấp",
+    "avgPlace": 5.8,
+    "top4Rate": 21.58,
+    "winRate": 2.07,
+    "pickRate": 1.31,
+    "units": [
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Wukong19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_WarmogsArmor"
+        ]
+      },
+      {
+        "champId": "DA_Xayah19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Jinx19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_BlueBuff",
+          "TFT_Item_GuinsoosRageblade"
+        ]
+      },
+      {
+        "champId": "DA_DrMundo19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Janna19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Rell19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_AdaptiveHelm",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_RedBuff"
+        ]
+      }
+    ],
+    "earlyUnits": [
+      "DA_Ezreal19",
+      "DA_KSante19",
+      "DA_Kayn19",
+      "DA_Sett19"
+    ],
+    "carouselPriority": [
+      "TFT_Item_BFSword",
+      "TFT_Item_SparringGloves",
+      "TFT_Item_GiantsBelt"
+    ],
+    "bestAugments": [],
+    "whenToPlay": [
+      "Ngộ Không 2★: hạng TB 5.58 (không có: 6.02)",
+      "Leona 2★: hạng TB 5.43 (không có: 5.9)"
+    ],
+    "guide": [
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-7, Cấp 8 @ 4-2",
+      "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
+    ],
+    "tags": [
+      "Quản Lý",
+      "Cổ Phong",
+      "Fast 8",
+      "PBE"
+    ],
+    "gamesSampled": 479,
+    "placeHist": [
+      2.07,
+      3.32,
+      6.22,
+      9.96,
+      15.77,
+      21.99,
+      23.65,
+      17.01
+    ]
+  }
+]

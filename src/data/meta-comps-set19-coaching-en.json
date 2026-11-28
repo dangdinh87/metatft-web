@@ -1,0 +1,734 @@
+{
+  "s19-encore19-heartsteel19-ezreal19": {
+    "tags": [
+      "Encore",
+      "Heartsteel",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Ezreal 3★: avg place 3.03 (without: 4.6)",
+      "Nasus 3★: avg place 2.95 (without: 3.79)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Item priority: Tear Of The Goddess, Sparring Gloves, B.F. Sword"
+    ]
+  },
+  "s19-heavenscale19-xayah19-galio19": {
+    "tags": [
+      "Gu Feng",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Xayah 2★: avg place 3.1 (without: 4.17)",
+      "Wukong 2★: avg place 3.04 (without: 4.03)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Sparring Gloves, Giant's Belt"
+    ]
+  },
+  "s19-virtuosos19-jhin19-vladimir19": {
+    "tags": [
+      "Classical",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Thresh 2★: avg place 3.07 (without: 4.55)",
+      "Jhin 2★: avg place 3.04 (without: 4.39)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Sparring Gloves, Giant's Belt"
+    ]
+  },
+  "s19-heavenscale19-xayah19-missfortune19": {
+    "tags": [
+      "Gu Feng",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Lee Sin 2★: avg place 2.64 (without: 4.29)",
+      "Xayah 2★: avg place 3.52 (without: 4.19)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, Lv 9 @ 5-1",
+      "Item priority: B.F. Sword, Giant's Belt, Sparring Gloves"
+    ]
+  },
+  "s19-heavenscale19-xayah19-leona19": {
+    "tags": [
+      "Gu Feng",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Wukong 2★: avg place 3.49 (without: 4.24)",
+      "Xayah 2★: avg place 3.55 (without: 4.16)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Giant's Belt, Sparring Gloves"
+    ]
+  },
+  "s19-mosher19-viego19": {
+    "tags": [
+      "Slayer",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Viego 3★: avg place 3.04 (without: 4.43)",
+      "Amumu 3★: avg place 2.98 (without: 4.42)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Item priority: B.F. Sword, Chain Vest, Giant's Belt"
+    ]
+  },
+  "s19-ionicspark19-jazz19-jinx19": {
+    "tags": [
+      "Ionic Spark",
+      "Jazz",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: avg place 3.42 (without: 4.48)",
+      "Shyvana 2★: avg place 3.33 (without: 4.47)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Recurve Bow, Needlessly Large Rod, Sparring Gloves"
+    ]
+  },
+  "s19-ionicspark19-jinx19-aurora19": {
+    "tags": [
+      "Ionic Spark",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: avg place 3.59 (without: 4.35)",
+      "Shyvana 2★: avg place 3.5 (without: 4.26)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
+    ]
+  },
+  "s19-swiftstriker19-jazz19-zeri19": {
+    "tags": [
+      "Swiftstriker",
+      "Jazz",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Zeri 2★: avg place 2.91 (without: 5.03)",
+      "Dr. Mundo 2★: avg place 2.93 (without: 4.64)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, Lv 9 @ 5-1",
+      "Item priority: B.F. Sword, Sparring Gloves, Giant's Belt"
+    ]
+  },
+  "s19-glitterbomb19-kobuko19": {
+    "tags": [
+      "Hyperpop",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Kobuko 3★: avg place 3.59 (without: 5.65)",
+      "Ziggs 3★: avg place 3.67 (without: 4.66)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-2, Lv 6 @ 4-1, Lv 7 @ 5-1",
+      "Item priority: Needlessly Large Rod, Giant's Belt, Sparring Gloves"
+    ]
+  },
+  "s19-illbeats19-demonvision19-draven19": {
+    "tags": [
+      "Illbeats",
+      "Rock",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Draven 3★: avg place 3.14 (without: 4.64)",
+      "Braum 3★: avg place 3.19 (without: 4.29)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-7",
+      "Item priority: B.F. Sword, Tear Of The Goddess, Recurve Bow"
+    ]
+  },
+  "s19-ionicspark19-heavenscale19-xayah19": {
+    "tags": [
+      "Ionic Spark",
+      "Gu Feng",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Wukong 2★: avg place 3.66 (without: 4.17)",
+      "Jinx 2★: avg place 3.59 (without: 4.16)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Recurve Bow, Sparring Gloves"
+    ]
+  },
+  "s19-prodigy19-malzahar19-leona19": {
+    "tags": [
+      "Prodigy",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Malzahar 3★: avg place 3.23 (without: 4.63)",
+      "Ekko 3★: avg place 3.28 (without: 4.25)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Item priority: Needlessly Large Rod, Sparring Gloves, Giant's Belt"
+    ]
+  },
+  "s19-mosher19-viego19-2": {
+    "tags": [
+      "Slayer",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Viego 3★: avg place 3.4 (without: 4.91)",
+      "Briar 3★: avg place 3.44 (without: 4.66)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Item priority: B.F. Sword, Chain Vest, Sparring Gloves"
+    ]
+  },
+  "s19-bodyguard19-renataglasc19": {
+    "tags": [
+      "Bodyguard",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Renata Glasc 3★: avg place 3.46 (without: 5.58)",
+      "Jax 3★: avg place 3.51 (without: 5.13)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Item priority: Tear Of The Goddess, Needlessly Large Rod, B.F. Sword"
+    ]
+  },
+  "s19-bodyguard19-jax19": {
+    "tags": [
+      "Bodyguard",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Renata Glasc 3★: avg place 3.51 (without: 4.97)",
+      "Nasus 3★: avg place 3.44 (without: 4.9)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Item priority: Tear Of The Goddess, B.F. Sword, Needlessly Large Rod"
+    ]
+  },
+  "s19-prodigy19-malzahar19-braum19": {
+    "tags": [
+      "Prodigy",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Malzahar 3★: avg place 3.48 (without: 4.88)",
+      "Ekko 3★: avg place 3.37 (without: 4.54)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Item priority: Needlessly Large Rod, Sparring Gloves, Giant's Belt"
+    ]
+  },
+  "s19-ionicspark19-jinx19-shyvana19": {
+    "tags": [
+      "Ionic Spark",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Shyvana 2★: avg place 3.75 (without: 4.87)",
+      "Jinx 2★: avg place 3.88 (without: 4.81)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Recurve Bow, Giant's Belt"
+    ]
+  },
+  "s19-demonvision19-vayne19-swain19": {
+    "tags": [
+      "Rock",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Vayne 2★: avg place 3.87 (without: 4.84)",
+      "Pyke 2★: avg place 3.05 (without: 4.61)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Recurve Bow, B.F. Sword, Sparring Gloves"
+    ]
+  },
+  "s19-heartsteel19-aphelios19": {
+    "tags": [
+      "Heartsteel",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Aphelios 2★: avg place 3.08 (without: 4.5)",
+      "Sett 3★: avg place 3.73 (without: 4.23)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Recurve Bow, B.F. Sword, Needlessly Large Rod"
+    ]
+  },
+  "s19-trickshot19-pentakill19-draven19": {
+    "tags": [
+      "Trickshot",
+      "Pentakill",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Draven 3★: avg place 3.54 (without: 5.18)",
+      "Viego 3★: avg place 3.33 (without: 5.07)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Item priority: Sparring Gloves, B.F. Sword, Chain Vest"
+    ]
+  },
+  "s19-ionicspark19-jinx19-annie19": {
+    "tags": [
+      "Ionic Spark",
+      "Standard",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Shyvana 2★: avg place 3.69 (without: 4.57)",
+      "Jinx 2★: avg place 3.93 (without: 4.5)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
+    ]
+  },
+  "s19-ionicspark19-gwen19": {
+    "tags": [
+      "Ionic Spark",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Elise 3★: avg place 3.74 (without: 4.39)",
+      "Annie 3★: avg place 4.12 (without: 4.31)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Item priority: Sparring Gloves, Giant's Belt, Tear Of The Goddess"
+    ]
+  },
+  "s19-oceansong19-zac19-taliyah19": {
+    "tags": [
+      "Beach Pop",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Graves 2★: avg place 3.88 (without: 4.83)",
+      "Zac 2★: avg place 4.05 (without: 4.81)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Giant's Belt, Needlessly Large Rod, B.F. Sword"
+    ]
+  },
+  "s19-mosher19-heartsteel19-katarina19": {
+    "tags": [
+      "Slayer",
+      "Heartsteel",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Katarina 3★: avg place 4.07 (without: 4.67)",
+      "Kayn 3★: avg place 4.11 (without: 4.61)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-2, Lv 6 @ 4-1, Lv 7 @ 4-5, Lv 8 @ 5-1",
+      "Item priority: Sparring Gloves, B.F. Sword, Giant's Belt"
+    ]
+  },
+  "s19-pentakill19-kayle19": {
+    "tags": [
+      "Pentakill",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Yorick 2★: avg place 3.89 (without: 4.71)",
+      "Kayle 2★: avg place 4.11 (without: 4.59)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Needlessly Large Rod, Giant's Belt, Recurve Bow"
+    ]
+  },
+  "s19-demonvision19-vayne19-locke19": {
+    "tags": [
+      "Rock",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Vayne 2★: avg place 4.09 (without: 4.93)",
+      "Yorick 2★: avg place 3.88 (without: 4.65)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Recurve Bow, Negatron Cloak, Needlessly Large Rod"
+    ]
+  },
+  "s19-ionicspark19-annie19-briar19": {
+    "tags": [
+      "Ionic Spark",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: avg place 3.07 (without: 4.86)",
+      "Shyvana 2★: avg place 2.27 (without: 4.75)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
+    ]
+  },
+  "s19-ionicspark19-jinx19-briar19": {
+    "tags": [
+      "Ionic Spark",
+      "Standard",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Jinx 2★: avg place 4.09 (without: 4.61)",
+      "Shyvana 2★: avg place 3.99 (without: 4.6)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
+    ]
+  },
+  "s19-ionicspark19-shyvana19": {
+    "tags": [
+      "Ionic Spark",
+      "Standard",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Shyvana 2★: avg place 4.02 (without: 4.62)",
+      "Elise 3★: avg place 3.84 (without: 4.4)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
+    ]
+  },
+  "s19-pentakill19-demonvision19-kayle19": {
+    "tags": [
+      "Pentakill",
+      "Rock",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Kayle 2★: avg place 3.94 (without: 5.43)",
+      "Yorick 2★: avg place 3.85 (without: 5.14)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Needlessly Large Rod, Giant's Belt, Recurve Bow"
+    ]
+  },
+  "s19-kda19-neeko19": {
+    "tags": [
+      "K/DA",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Gragas 3★: avg place 3.76 (without: 4.76)",
+      "Neeko 3★: avg place 4.07 (without: 4.69)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-2, Lv 6 @ 4-2, Lv 7 @ 5-1",
+      "Item priority: Sparring Gloves, B.F. Sword, Giant's Belt"
+    ]
+  },
+  "s19-ionicspark19-jinx19-elise19": {
+    "tags": [
+      "Ionic Spark",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Yunara 3★: avg place 3.71 (without: 4.54)",
+      "Elise 3★: avg place 3.94 (without: 4.54)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Recurve Bow, Giant's Belt"
+    ]
+  },
+  "s19-renegade19-juggernaut19-graves19": {
+    "tags": [
+      "Renegade",
+      "Juggernaut",
+      "Fast 9",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Graves 2★: avg place 4.13 (without: 5.55)",
+      "Zac 2★: avg place 4.17 (without: 5.33)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Giant's Belt, Tear Of The Goddess"
+    ]
+  },
+  "s19-heartsteel19-ezreal19": {
+    "tags": [
+      "Heartsteel",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Ezreal 3★: avg place 4.12 (without: 5.19)",
+      "Nasus 3★: avg place 4.18 (without: 4.85)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Item priority: Tear Of The Goddess, Sparring Gloves, B.F. Sword"
+    ]
+  },
+  "s19-glitterbomb19-ziggs19": {
+    "tags": [
+      "Hyperpop",
+      "Slow Roll 5",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Kobuko 3★: avg place 4.37 (without: 5.94)",
+      "Ziggs 3★: avg place 4.45 (without: 5.93)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-2, Lv 6 @ 4-2, Lv 7 @ 5-1",
+      "Item priority: Needlessly Large Rod, Giant's Belt, Sparring Gloves"
+    ]
+  },
+  "s19-juggernaut19-oceansong19-graves19": {
+    "tags": [
+      "Juggernaut",
+      "Beach Pop",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Graves 2★: avg place 4.24 (without: 5.3)",
+      "Zac 2★: avg place 4.3 (without: 5.27)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Recurve Bow, Giant's Belt, Sparring Gloves"
+    ]
+  },
+  "s19-oceansong19-zac19-syndra19": {
+    "tags": [
+      "Beach Pop",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Renekton 3★: avg place 3.62 (without: 4.89)",
+      "Ashe 3★: avg place 3.73 (without: 4.73)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Giant's Belt, Chain Vest, Negatron Cloak"
+    ]
+  },
+  "s19-kda19-trickshot19-kaisa19": {
+    "tags": [
+      "K/DA",
+      "Trickshot",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Draven 3★: avg place 3.87 (without: 5.56)",
+      "Kai'Sa 3★: avg place 3.72 (without: 5.54)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Item priority: Recurve Bow, Tear Of The Goddess, B.F. Sword"
+    ]
+  },
+  "s19-oceansong19-graves19": {
+    "tags": [
+      "Beach Pop",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Graves 2★: avg place 4.33 (without: 5.54)",
+      "Zac 2★: avg place 4.44 (without: 5.51)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Sparring Gloves, Giant's Belt, Tear Of The Goddess"
+    ]
+  },
+  "s19-frontman19-renekton19": {
+    "tags": [
+      "Frontman",
+      "Slow Roll 6",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Renekton 3★: avg place 4.15 (without: 5.45)",
+      "Illaoi 3★: avg place 4.43 (without: 4.99)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 4-3, Lv 8 @ 5-2",
+      "Item priority: Giant's Belt, B.F. Sword, Chain Vest"
+    ]
+  },
+  "s19-truedamage19-yasuo19-akali-truedamage19": {
+    "tags": [
+      "True Damage",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Senna 3★: avg place 3.71 (without: 5.06)",
+      "Yasuo 2★: avg place 4.58 (without: 5.62)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Sparring Gloves, Chain Vest"
+    ]
+  },
+  "s19-virtuosos19-jhin19-lucian19": {
+    "tags": [
+      "Classical",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Jhin 2★: avg place 4.49 (without: 5.39)",
+      "Thresh 2★: avg place 4.63 (without: 5.35)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-7, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Sparring Gloves, Giant's Belt"
+    ]
+  },
+  "s19-truedamage19-xayah19": {
+    "tags": [
+      "True Damage",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Wukong 2★: avg place 4.47 (without: 5.33)",
+      "Senna 3★: avg place 4.21 (without: 5)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-3",
+      "Item priority: B.F. Sword, Chain Vest, Giant's Belt"
+    ]
+  },
+  "s19-virtuosos19-thresh19": {
+    "tags": [
+      "Classical",
+      "Standard",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Renata Glasc 3★: avg place 4.96 (without: 5.51)",
+      "Nasus 3★: avg place 4.84 (without: 5.5)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 4-2",
+      "Item priority: Giant's Belt, B.F. Sword, Sparring Gloves"
+    ]
+  },
+  "s19-heartsteel19-alune19": {
+    "tags": [
+      "Heartsteel",
+      "Standard",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Sett 3★: avg place 5.1 (without: 5.68)",
+      "Ezreal 3★: avg place 4.73 (without: 5.65)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: Needlessly Large Rod, Tear Of The Goddess, Giant's Belt"
+    ]
+  },
+  "s19-truedamage19-yasuo19-senna19": {
+    "tags": [
+      "True Damage",
+      "Slow Roll 7",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Kennen 3★: avg place 4.1 (without: 5.88)",
+      "Ekko 3★: avg place 4.77 (without: 5.69)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Chain Vest, Sparring Gloves"
+    ]
+  },
+  "s19-manager19-heavenscale19-xayah19": {
+    "tags": [
+      "Manager",
+      "Gu Feng",
+      "Fast 8",
+      "PBE"
+    ],
+    "whenToPlay": [
+      "Wukong 2★: avg place 5.58 (without: 6.02)",
+      "Leona 2★: avg place 5.43 (without: 5.9)"
+    ],
+    "guide": [
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-7, Lv 8 @ 4-2",
+      "Item priority: B.F. Sword, Sparring Gloves, Giant's Belt"
+    ]
+  }
+}

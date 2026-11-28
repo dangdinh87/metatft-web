@@ -1,0 +1,469 @@
+// Datasets for every set in set-registry.ts. The active one is picked at load (browser → /pbe,
+// ?set=, saved choice or live set; server and Worker → always the live set) and can be switched
+// in place in the browser.
+// Set 19 is PROVISIONAL (PBE) until official Riot data ships (regenerate: `npm run build-set19`).
+// Bundles load per set (set-datasets.ts): the live set is in the first bundle, others on demand.
+import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER, onActiveSetChange } from './set-registry';
+import { loadSetBundle, loadedSetBundle } from './set-datasets';
+import localArt from './local-art.json';
+import type {
+  ActiveTrait,
+  Augment,
+  BoardUnit,
+  Champion,
+  TftItem,
+  TftPortal,
+  TftQueueInfo,
+  TftSetDataset,
+  TftWisp,
+  Trait,
+} from '../types/tft';
+
+/** A loaded set's dataset (e.g. the PBE set for the /pbe hub), or undefined if not in memory. */
+export function datasetForSet(setNumber: number): TftSetDataset | undefined {
+  return loadedSetBundle(setNumber)?.data;
+}
+
+/** Lookup tables for one set, built once per set and reused when switching back. */
+export interface SetIndexes {
+  dataset: TftSetDataset;
+  playableChampions: Champion[];
+  champById: Map<string, Champion>;
+  /** Vietnamese AND English trait names (plus localized names patched in by entity-locale.ts) */
+  traitByName: Map<string, Trait>;
+  traitById: Map<string, Trait>;
+  /** Canonical apiName AND every itemAliases key (DA_* -> TftItem) */
+  itemById: Map<string, TftItem>;
+  augmentById: Map<string, Augment>;
+  wispById: Map<string, TftWisp>;
+  portalById: Map<string, TftPortal>;
+  queueById: Map<number, TftQueueInfo>;
+  baseComponents: TftItem[];
+  recipeMap: Map<string, TftItem>;
+}
+
+const BASE_COMPONENT_IDS = [
+  'TFT_Item_BFSword',
+  'TFT_Item_RecurveBow',
+  'TFT_Item_NeedlesslyLargeRod',
+  'TFT_Item_TearOfTheGoddess',
+  'TFT_Item_ChainVest',
+  'TFT_Item_NegatronCloak',
+  'TFT_Item_GiantsBelt',
+  'TFT_Item_SparringGloves',
+  'TFT_Item_Spatula',
+  'TFT_Item_FryingPan',
+];
+
+/** File key of a self-hosted art copy (scripts/build-art-thumbs.mjs uses the same rule). */
+export const artKey = (apiName: string) => apiName.replace(/[^A-Za-z0-9_-]/g, '_');
+const LOCAL_ART = {
+  tiles: new Set(localArt.tiles),
+  square: new Set(localArt.square),
+  items: new Set(localArt.items),
+  splash: new Set(localArt.splash),
+};
+
+/** True when public/art/splash holds a thumb for this champion. */
+export function hasLocalSplash(apiName: string): boolean {
+  return LOCAL_ART.splash.has(artKey(apiName));
+}
+
+/**
+ * Browser only: point portraits and item icons at the self-hosted WebPs (2–5 KB instead of 16–18 KB
+ * PNGs from CommunityDragon). Server code (OG cards) keeps the original URLs it fetches directly.
+ */
+function pointToLocalArt(dataset: TftSetDataset): void {
+  if (typeof window === 'undefined') return;
+  for (const c of dataset.champions) {
+    const key = artKey(c.apiName);
+    if (c.tileIcon && LOCAL_ART.tiles.has(key)) c.tileIcon = `/art/tiles/${key}.webp`;
+    if (c.squareIcon && LOCAL_ART.square.has(key)) c.squareIcon = `/art/square/${key}.webp`;
+  }
+  for (const it of dataset.items) {
+    const key = artKey(it.apiName);
+    if (it.icon && LOCAL_ART.items.has(key)) it.icon = `/art/items/${key}.webp`;
+  }
+}
+
+function buildSetIndexes(dataset: TftSetDataset): SetIndexes {
+  pointToLocalArt(dataset);
+  const traitByName = new Map<string, Trait>();
+  for (const t of dataset.traits) {
+    traitByName.set(t.name, t);
+    if (t.nameEn) traitByName.set(t.nameEn, t);
+  }
+
+  const itemById = new Map<string, TftItem>();
+  for (const item of dataset.items) itemById.set(item.apiName, item);
+  if (dataset.itemAliases) {
+    for (const [aliasId, canonicalId] of Object.entries(dataset.itemAliases)) {
+      const target = itemById.get(canonicalId);
+      if (target && !itemById.has(aliasId)) itemById.set(aliasId, target);
+    }
+  }
+
+  const recipeMap = new Map<string, TftItem>();
+  for (const item of dataset.items) {
+    if (item.composition.length === 2) {
+      const key = [...item.composition].sort().join('+');
+      if (!recipeMap.has(key) || item.category === 'emblem') recipeMap.set(key, item);
+    }
+  }
+
+  return {
+    dataset,
+    playableChampions: dataset.champions.filter((c) => !c.isSummon),
+    champById: new Map(dataset.champions.map((c) => [c.apiName, c])),
+    traitByName,
+    traitById: new Map(dataset.traits.map((t) => [t.apiName, t])),
+    itemById,
+    augmentById: new Map(dataset.augments.map((a) => [a.apiName, a])),
+    wispById: new Map((dataset.wisps || []).map((w) => [w.apiName, w])),
+    portalById: new Map((dataset.portals || []).map((p) => [p.apiName, p])),
+    queueById: new Map((dataset.queues || []).map((q) => [q.id, q])),
+    baseComponents: BASE_COMPONENT_IDS.map((id) => itemById.get(id)).filter((x): x is TftItem => Boolean(x)),
+    recipeMap,
+  };
+}
+
+const INDEXES_BY_SET = new Map<number, SetIndexes>();
+
+export function indexesForSet(setNumber: number): SetIndexes {
+  let ix = INDEXES_BY_SET.get(setNumber);
+  if (!ix) {
+    const dataset = datasetForSet(setNumber);
+    if (!dataset) throw new Error(`Set ${setNumber} data is not loaded (call loadSetBundle first)`);
+    ix = buildSetIndexes(dataset);
+    INDEXES_BY_SET.set(setNumber, ix);
+  }
+  return ix;
+}
+
+// Active-set bindings. `export let` keeps them live: importers see the new set after a switch
+// (set-registry.ts). Read them when called, never copy them into module-level constants.
+export let tftData: TftSetDataset;
+export let playableChampions: Champion[];
+export let champById: Map<string, Champion>;
+export let traitByName: Map<string, Trait>;
+export let traitById: Map<string, Trait>;
+export let itemById: Map<string, TftItem>;
+export let augmentById: Map<string, Augment>;
+export let wispById: Map<string, TftWisp>;
+export let portalById: Map<string, TftPortal>;
+export let queueById: Map<number, TftQueueInfo>;
+export let baseComponents: TftItem[];
+export let recipeMap: Map<string, TftItem>;
+
+function bindActiveSet(setNumber: number): void {
+  const ix = indexesForSet(setNumber);
+  tftData = ix.dataset;
+  playableChampions = ix.playableChampions;
+  champById = ix.champById;
+  traitByName = ix.traitByName;
+  traitById = ix.traitById;
+  itemById = ix.itemById;
+  augmentById = ix.augmentById;
+  wispById = ix.wispById;
+  portalById = ix.portalById;
+  queueById = ix.queueById;
+  baseComponents = ix.baseComponents;
+  recipeMap = ix.recipeMap;
+}
+
+// A page opened on a lazily loaded set (/pbe, ?set=19) waits for that set's chunk here; on the
+// live set the data is already in memory and nothing waits.
+if (!loadedSetBundle(ACTIVE_SET_NUMBER)) await loadSetBundle(ACTIVE_SET_NUMBER);
+bindActiveSet(ACTIVE_SET_NUMBER);
+onActiveSetChange(bindActiveSet);
+
+// ---------------------------------------------------------------------------
+// Live patch: the dataset's patchLabel is only refreshed by `npm run sync-data`, but Riot ships a
+// patch every ~2 weeks. When ranked games of the live set report a newer patch (game_version), the
+// live dataset adopts it in place, so titles, FAQ and copy say "18.8" the day it lands, no deploy.
+// ---------------------------------------------------------------------------
+
+const PATCH_NUMBER = /\d+\.\d+/;
+const patchListeners = new Set<() => void>();
+
+/** Runs `fn` whenever the live set's patch label changes (page-seo rebinds its copy context). */
+export function onLivePatchChange(fn: () => void): void {
+  patchListeners.add(fn);
+}
+
+function isNewerPatch(next: string, current: string): boolean {
+  const [na, nb] = next.split('.').map(Number);
+  const [ca, cb] = current.split('.').map(Number);
+  return na > ca || (na === ca && nb > cb);
+}
+
+/** Adopts a patch seen in live-set ranked games when it is newer than the label. Returns true if changed. */
+export function adoptObservedPatch(patch: string | null | undefined): boolean {
+  if (!patch || !/^\d{1,2}\.\d{1,2}$/.test(patch)) return false;
+  const live = datasetForSet(LIVE_SET_NUMBER);
+  const current = live ? PATCH_NUMBER.exec(live.patchLabel)?.[0] : undefined;
+  if (!live || !current || !isNewerPatch(patch, current)) return false;
+  live.patchLabel = live.patchLabel.replace(PATCH_NUMBER, patch);
+  if (live.patchLabelEn) live.patchLabelEn = live.patchLabelEn.replace(PATCH_NUMBER, patch);
+  for (const fn of patchListeners) fn();
+  return true;
+}
+
+export function resolveCanonicalItemId(rawId: string): string {
+  if (!rawId) return rawId;
+  return tftData.itemAliases?.[rawId] ?? rawId;
+}
+
+export function getRegaliaUrl(tierNameOrKey: string): string {
+  const reg = tftData.regalia || {};
+  const t = tierNameOrKey.toLowerCase();
+  if (t.includes('challenger') || t.includes('thách đấu')) return reg.Challenger || '';
+  if (t.includes('grandmaster') || t.includes('đại cao thủ')) return reg.Grandmaster || '';
+  if (t.includes('master') || t.includes('cao thủ')) return reg.Master || '';
+  if (t.includes('diamond') || t.includes('kim cương')) return reg.Diamond || '';
+  if (t.includes('emerald') || t.includes('lục bảo')) return reg.Emerald || '';
+  if (t.includes('platinum') || t.includes('bạch kim')) return reg.Platinum || '';
+  if (t.includes('gold') || t.includes('vàng')) return reg.Gold || '';
+  if (t.includes('silver') || t.includes('bạc')) return reg.Silver || '';
+  if (t.includes('bronze') || t.includes('đồng')) return reg.Bronze || '';
+  if (t.includes('iron') || t.includes('sắt')) return reg.Iron || '';
+  return reg.Challenger || reg.Provisional || '';
+}
+
+export function countBoardSlots(units: BoardUnit[]): number {
+  return units.reduce((acc, u) => acc + (champById.get(u.champId)?.slots ?? 1), 0);
+}
+
+export function mirrorBoardUnits(units: BoardUnit[]): BoardUnit[] {
+  return units.map((u) => ({
+    ...u,
+    col: Math.max(0, Math.min(6, 6 - u.col)),
+    items: [...u.items],
+  }));
+}
+
+export function lookupRecipe(compA: string, compB: string): TftItem | undefined {
+  const normA = resolveCanonicalItemId(compA);
+  const normB = resolveCanonicalItemId(compB);
+  const key = [normA, normB].sort().join('+');
+  return recipeMap.get(key);
+}
+
+/**
+ * Calculates active and inactive traits from placed board units:
+ * - Unique champions contribute to their base traits once
+ * - Emblems grant +1 to matching trait
+ * - Set 19 K/DA counts total star levels of unique K/DA champions (Riot Set 19 overview)
+ * Set 18-only rules (Elder Dragon +2, Lux elemental forms, Eclipse) only fire when those
+ * units/traits exist in the active dataset, so they are inert for Set 19.
+ * Not modelled (Set 19): Prismatic Quest tiers, Sona's Producer band choice.
+ */
+const STAR_LEVEL_COUNTED_TRAITS = new Set(['DA_KDA19']);
+
+export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
+  const seenChamps = new Set<string>();
+  const counts = new Map<string, number>();
+
+  for (const unit of units) {
+    const champ = champById.get(unit.champId);
+    if (!champ) continue;
+
+    if (!seenChamps.has(unit.champId)) {
+      seenChamps.add(unit.champId);
+      for (const traitName of champ.traits) {
+        const traitApi = traitByName.get(traitName)?.apiName ?? '';
+        const contribution = STAR_LEVEL_COUNTED_TRAITS.has(traitApi) ? unit.stars : 1;
+        counts.set(traitName, (counts.get(traitName) ?? 0) + contribution);
+      }
+      if (unit.champId === 'DA_18_ElderDragon') {
+        counts.set('Quái Rừng', (counts.get('Quái Rừng') ?? 0) + 2);
+      }
+      if (unit.champId === 'DA_Lux18_Base') {
+        const chosen = unit.luxElement || 'Hoa Linh';
+        counts.set(chosen, (counts.get(chosen) ?? 0) + 2);
+      }
+    }
+
+    for (const itemId of unit.items) {
+      const item = itemById.get(itemId);
+      if (item?.emblemTraitName && !champ.traits.includes(item.emblemTraitName)) {
+        counts.set(item.emblemTraitName, (counts.get(item.emblemTraitName) ?? 0) + 1);
+      }
+    }
+  }
+
+  const solarCount = counts.get('Mặt Trời') ?? 0;
+  const lunarCount = counts.get('Mặt Trăng') ?? 0;
+  if (solarCount >= 1 && solarCount === lunarCount) {
+    counts.set('Thiên Thực', solarCount);
+  }
+
+  const activeList: ActiveTrait[] = [];
+
+  for (const [traitName, count] of counts.entries()) {
+    const trait = traitByName.get(traitName);
+    if (!trait || trait.effects.length === 0) continue;
+
+    let style = 0;
+    let currentMin = 0;
+    let nextBreakpoint: number | null = null;
+
+    for (const eff of trait.effects) {
+      if (count >= eff.minUnits) {
+        style = eff.style;
+        currentMin = eff.minUnits;
+      } else if (nextBreakpoint === null) {
+        nextBreakpoint = eff.minUnits;
+      }
+    }
+
+    activeList.push({
+      trait,
+      count,
+      style,
+      nextBreakpoint,
+      currentMin,
+    });
+  }
+
+  // Sort: active traits first (by style desc, count desc), then inactive (closest to activation)
+  activeList.sort((a, b) => {
+    const aActive = a.style > 0 ? 1 : 0;
+    const bActive = b.style > 0 ? 1 : 0;
+    if (aActive !== bActive) return bActive - aActive;
+    if (a.style !== b.style) return b.style - a.style;
+    if (a.count !== b.count) return b.count - a.count;
+    return a.trait.name.localeCompare(b.trait.name, 'vi');
+  });
+
+  return activeList;
+}
+
+export function getCostColor(cost: number): {
+  border: string;
+  bg: string;
+  text: string;
+  glow: string;
+} {
+  switch (cost) {
+    case 1:
+      return {
+        border: '#64748b',
+        bg: '#334155',
+        text: '#cbd5e1',
+        glow: 'rgba(100,116,139,0.28)',
+      };
+    case 2:
+      return {
+        border: '#22c55e',
+        bg: '#14532d',
+        text: '#86efac',
+        glow: 'rgba(34,197,94,0.32)',
+      };
+    case 3:
+      return {
+        border: '#3b82f6',
+        bg: '#1e3a8a',
+        text: '#93c5fd',
+        glow: 'rgba(59,130,246,0.35)',
+      };
+    case 4:
+      return {
+        border: '#c084fc',
+        bg: '#581c87',
+        text: '#e9d5ff',
+        glow: 'rgba(192,132,252,0.38)',
+      };
+    case 5:
+    default:
+      return {
+        border: '#f59e0b',
+        bg: '#78350f',
+        text: '#fde68a',
+        glow: 'rgba(245,158,11,0.42)',
+      };
+  }
+}
+
+/** Tier pill colors: amber ladder for S/A, neutral greys below (DESIGN.md "Color meaning"). */
+export function getTierColor(tier: string): string {
+  switch (tier) {
+    case 'S':
+      return 'bg-[#F5A623]/15 text-[#F5A623] border-[#F5A623]/40';
+    case 'A':
+      return 'bg-[#F5C451]/10 text-[#F5C451] border-[#F5C451]/30';
+    case 'B':
+      return 'bg-white/[0.06] text-[#E5E7EB] border-white/[0.14]';
+    case 'C':
+      return 'bg-white/[0.04] text-[#9CA3AF] border-white/[0.10]';
+    case 'D':
+    default:
+      return 'bg-white/[0.03] text-[#848B98] border-white/[0.08]';
+  }
+}
+
+/** Avg place: teal when strong (≤4.15), neutral around the mean, muted red when weak. */
+export function getPlaceTextColor(avgPlace: number): string {
+  if (avgPlace <= 4.15) return '#2DD4BF';
+  if (avgPlace <= 4.6) return '#E5E7EB';
+  return '#F87171';
+}
+
+/** Placement delta: green = places higher, red = places lower, grey = no real change. */
+export function getDeltaTextColor(delta: number): string {
+  if (delta <= -0.03) return '#10B981';
+  if (delta >= 0.03) return '#F43F5E';
+  return '#9CA3AF';
+}
+
+export function getTraitStyleBadge(style: number): {
+  bg: string;
+  border: string;
+  text: string;
+  label: string;
+} {
+  switch (style) {
+    case 6: // Prismatic
+      return {
+        bg: '#23162b',
+        border: '#c084fc',
+        text: '#f5d0fe',
+        label: 'Kim Cương',
+      };
+    case 5: // Gold
+      return {
+        bg: '#231b0e',
+        border: '#d4a853',
+        text: '#f5d388',
+        label: 'Vàng',
+      };
+    case 4: // Unique
+      return {
+        bg: '#24160e',
+        border: '#ea580c',
+        text: '#fed7aa',
+        label: 'Độc Nhất',
+      };
+    case 3: // Silver
+      return {
+        bg: '#191e28',
+        border: '#94a3b8',
+        text: '#e2e8f0',
+        label: 'Bạc',
+      };
+    case 1: // Bronze
+      return {
+        bg: '#1f160f',
+        border: '#b45309',
+        text: '#fde68a',
+        label: 'Đồng',
+      };
+    default: // Inactive
+      return {
+        bg: '#101217',
+        border: '#212631',
+        text: '#6e7787',
+        label: 'Chưa kích',
+      };
+  }
+}

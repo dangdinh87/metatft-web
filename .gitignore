@@ -7,7 +7,7 @@ dist/
 *.log
 .DS_Store
 tsconfig.tsbuildinfo
-data/
+/data/
 data/*.db*
 .wrangler/
 # Chrome automation profile (cookies, sessions) — never commit
