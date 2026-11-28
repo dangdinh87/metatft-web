@@ -1241,9 +1241,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           }`}
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
-          {filteredComps.length > 0 && (
-            <CompTableHeader sortBy={effectiveSort} onSort={setSortBy} />
-          )}
           {filteredComps.length === 0 ? (
             // Empty result: plain text where the table would be, no frame around it
             <div>
@@ -1316,45 +1313,8 @@ interface CompLedgerRowProps {
 // stacks: name, units, stats.
 const COMP_ROW_GRID =
   'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_540px] xl:grid-cols-[minmax(240px,1fr)_540px_auto] items-center gap-x-4 gap-y-2';
-const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,52px)] xl:gap-x-2';
+const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
-
-const COMP_SORT_COLUMNS: ReadonlyArray<{ key: SortKey; label: () => string }> = [
-  { key: 'avgPlace', label: () => tx('Avg', 'TB') },
-  { key: 'pickRate', label: () => tx('Pick', 'TL chọn') },
-  { key: 'winRate', label: () => tx('Win', 'Hạng 1') },
-  { key: 'top4Rate', label: () => 'Top 4' },
-];
-
-/** Column header for the comp table; stat headers sort the list (desktop only). */
-const CompTableHeader: React.FC<{ sortBy: SortKey; onSort: (key: SortKey) => void }> = ({ sortBy, onSort }) => (
-  <div className={`hidden xl:grid px-3 h-9 ${COMP_ROW_GRID} text-[11px] text-[#8B919C]`}>
-    <span>{tx('Comp', 'Đội hình')}</span>
-    <span>{tx('Units', 'Tướng')}</span>
-    <div className="flex items-center gap-4">
-      <div className={`grid ${COMP_KPI_COLS}`}>
-        {COMP_SORT_COLUMNS.map((col) => {
-          const active = sortBy === col.key;
-          return (
-            <button
-              key={col.key}
-              type="button"
-              onClick={() => onSort(col.key)}
-              aria-pressed={active}
-              className={`h-9 text-right whitespace-nowrap cursor-pointer transition-colors outline-none focus-visible:text-white ${
-                active ? 'text-[#F3F4F6] font-semibold' : 'hover:text-[#C9CDD4]'
-              }`}
-            >
-              {col.label()}
-              {active && <span aria-hidden="true" className="ml-0.5">↓</span>}
-            </button>
-          );
-        })}
-      </div>
-      <span className={COMP_ACTIONS_W} aria-hidden="true" />
-    </div>
-  </div>
-);
 
 const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   comp,
@@ -1691,6 +1651,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             width; on narrow phones the action buttons wrap to their own line instead of squeezing
             the numbers into each other. */}
         <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
+          {/* Stats live in the row with their own labels (no table header); unobserved guides show none */}
+          {observed && (
           <dl className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num`}>
             {[
               { k: tx('Avg', 'TB'), v: observed ? comp.avgPlace.toFixed(2) : '—', color: avgPlaceColor, bold: true },
@@ -1699,7 +1661,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               { k: 'Top 4', v: observed ? `${comp.top4Rate.toFixed(1)}%` : '—' },
             ].map((m) => (
               <div key={m.k} className="xl:text-right">
-                <dt className="text-[10px] text-[#8B919C] font-sans whitespace-nowrap xl:sr-only">{m.k}</dt>
+                <dt className="text-[11px] text-[#8B919C] font-sans whitespace-nowrap">{m.k}</dt>
                 <dd
                   className={`text-[14px] leading-tight ${m.bold ? 'font-bold' : 'font-semibold text-[#E5E7EB]'}`}
                   style={m.color ? { color: m.color } : undefined}
@@ -1709,6 +1671,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </div>
             ))}
           </dl>
+          )}
 
           <div className={`flex items-center justify-end gap-1 max-xl:pointer-coarse:gap-3 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
