@@ -10,7 +10,7 @@ import { ButtonSpinner } from './loading-states';
  * icon, muted prefix ("Sắp xếp theo:"), bold current label and a chevron that turns while open.
  * Menu: portal-rendered (escapes overflow:hidden ancestors), opens downward, flat #1A1D24 with
  * one 6% hairline and no shadow. Rows run edge to edge (no inner padding, no per-row rounding). The selected row is tinted with the option's `accent` and marked
- * by two corner brackets (top-left, bottom-right), the game-UI cue that replaces a check mark.
+ * by a soft accent tint and a check mark.
  * Keyboard: ArrowUp/Down to move, Enter/Space to pick, Escape/Tab to close.
  */
 
@@ -24,19 +24,18 @@ export interface TftSelectOption<T extends string = string> {
   icon?: React.ReactNode;
   /** Muted second line inside the open menu explaining the option (row grows to two lines). */
   description?: React.ReactNode;
-  /** Colour of the selected-row tint and corner brackets (e.g. a rank's tier colour). Default brass. */
+  /** Colour of the selected-row tint and check mark (e.g. a rank's tier colour). Default brass. */
   accent?: string;
   disabled?: boolean;
 }
 
 const DEFAULT_ACCENT = '#D4A853';
 
-/** Two L-shaped corner marks on the selected row; decorative, the row carries aria-selected. */
-const SelectedCorners: React.FC<{ color: string }> = ({ color }) => (
-  <>
-    <span aria-hidden="true" className="pointer-events-none absolute left-1 top-1 h-2 w-2 rounded-tl-[2px] border-l-2 border-t-2" style={{ borderColor: color }} />
-    <span aria-hidden="true" className="pointer-events-none absolute bottom-1 right-1 h-2 w-2 rounded-br-[2px] border-b-2 border-r-2" style={{ borderColor: color }} />
-  </>
+/** Check mark on the selected row (the row also carries aria-selected). */
+const SelectedCheck: React.FC<{ color: string }> = ({ color }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className="w-3.5 h-3.5 shrink-0" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m3.5 8.5 3 3 6-7" />
+  </svg>
 );
 
 export interface TftSelectProps<T extends string = string> {
@@ -301,7 +300,7 @@ export function TftSelect<T extends string = string>({
                       aria-disabled={opt.disabled || undefined}
                       onPointerEnter={() => !opt.disabled && setActiveIndex(index)}
                       onClick={() => commit(index)}
-                      style={isSelected && !opt.disabled ? { backgroundColor: `color-mix(in srgb, ${accent} 13%, transparent)` } : undefined}
+                      style={isSelected && !opt.disabled ? { backgroundColor: `color-mix(in srgb, ${accent} 9%, transparent)` } : undefined}
                       className={`relative flex gap-2.5 px-3 text-[13px] cursor-pointer transition-colors duration-100 ${
                         opt.description ? 'items-start py-2' : 'items-center h-9 whitespace-nowrap'
                       } ${
@@ -314,7 +313,6 @@ export function TftSelect<T extends string = string>({
                               : 'text-[#C9CDD4]'
                       }`}
                     >
-                      {isSelected && !opt.disabled && <SelectedCorners color={accent} />}
                       {opt.icon && (
                         <span className={`shrink-0 flex items-center ${opt.description ? 'mt-px' : ''}`}>{opt.icon}</span>
                       )}
@@ -328,6 +326,7 @@ export function TftSelect<T extends string = string>({
                       ) : (
                         <span className="flex-1 truncate">{opt.menuLabel ?? opt.label}</span>
                       )}
+                      {isSelected && !opt.disabled && <SelectedCheck color={accent} />}
                     </div>
                   );
                 })}

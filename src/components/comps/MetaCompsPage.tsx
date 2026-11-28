@@ -1152,7 +1152,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             value={archetype}
             onChange={setArchetype}
             size="sm"
-            menuMinWidth={300}
+            menuMinWidth={210}
             options={playstyleFilterOptions(
               {
                 ALL: comps.length,

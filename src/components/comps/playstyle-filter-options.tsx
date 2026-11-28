@@ -1,9 +1,8 @@
 /**
- * "Cách chơi" filter for the tier list: icon + label + count + one-line explanation per option.
+ * "Cách chơi" filter for the tier list: icon + label + count per option (no explanations: the labels are the game's own terms).
  * Colors match the playstyle badges in the comp rows (Fast amber, Slow Roll teal); the rest neutral.
  */
 import type { ReactNode } from 'react';
-import { tx } from '../../lib/i18n/tx';
 import type { TftSelectOption } from '../primitives/TftSelect';
 
 export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY';
@@ -62,25 +61,6 @@ export function playstyleFilterOptions(
   counts: Record<ArchetypeFilter, number>,
   labels: Record<ArchetypeFilter, string>
 ): TftSelectOption<ArchetypeFilter>[] {
-  const desc: Record<ArchetypeFilter, string> = {
-    ALL: tx('Every comp in the tier list.', 'Mọi đội hình trong bảng.'),
-    FAST: tx(
-      'Push to level 8 or 9 early, then roll for 4 and 5-cost carries.',
-      'Lên cấp 8 hoặc 9 sớm rồi roll tìm chủ lực 4 và 5 vàng.'
-    ),
-    REROLL: tx(
-      'Stay at a low level and slow roll above 50 gold to 3-star cheap carries.',
-      'Giữ cấp thấp, roll dần trên 50 vàng để lên 3 sao tướng rẻ.'
-    ),
-    EMBLEM: tx(
-      'Needs at least one emblem to reach its key trait breakpoint.',
-      'Cần ít nhất một Ấn để đạt mốc tộc/hệ chính.'
-    ),
-    EASY: tx(
-      'Comps rated easy to execute: a simple plan, good for learning the set.',
-      'Đội hình được đánh giá dễ chơi: lối chơi đơn giản, hợp để làm quen mùa mới.'
-    ),
-  };
   return (['ALL', 'FAST', 'REROLL', 'EMBLEM', 'EASY'] as const).map((key) => ({
     value: key,
     textLabel: labels[key],
@@ -92,6 +72,5 @@ export function playstyleFilterOptions(
         <span className="font-mono-num text-[12px] font-normal text-[#848B98]">{counts[key]}</span>
       </span>
     ),
-    description: desc[key],
   }));
 }
