@@ -1651,9 +1651,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             width; on narrow phones the action buttons wrap to their own line instead of squeezing
             the numbers into each other. */}
         <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
-          {/* Stats live in the row with their own labels (no table header); unobserved guides show none */}
-          {observed && (
-          <dl className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num`}>
+          {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist */}
+          <dl
+            className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num`}
+            title={observed ? undefined : tx('Waiting for ranked games this set', 'Đang chờ trận rank mùa này')}
+          >
             {[
               { k: tx('Avg', 'TB'), v: observed ? comp.avgPlace.toFixed(2) : '—', color: avgPlaceColor, bold: true },
               { k: tx('Pick', 'TL chọn'), v: observed ? `${comp.pickRate.toFixed(1)}%` : '—' },
@@ -1671,7 +1673,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </div>
             ))}
           </dl>
-          )}
 
           <div className={`flex items-center justify-end gap-1 max-xl:pointer-coarse:gap-3 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
