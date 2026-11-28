@@ -17,7 +17,6 @@ import {
   ChevronGlyph,
   CloseGlyph,
   PlusGlyph,
-  ResetGlyph,
 } from '../common/TftIcons';
 
 export const MAX_BAG_SLOTS = 8;
@@ -547,9 +546,9 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
             <button
               type="button"
               onClick={onClearBag}
-              className="h-7 px-2.5 rounded-[6px] bg-[#F43F5E]/[0.12] hover:bg-[#F43F5E]/25 text-[12px] font-semibold text-[#FDA4AF] hover:text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="h-6 px-2 rounded-[5px] bg-[#F43F5E]/[0.12] hover:bg-[#F43F5E]/25 text-[11px] font-semibold leading-none text-[#FDA4AF] hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
-              <ResetGlyph className="w-3.5 h-3.5 shrink-0" />
+              <CloseGlyph className="block w-2.5 h-2.5 shrink-0" />
               <span>{tx('Clear all', 'Bỏ hết mảnh')}</span>
             </button>
           )}
