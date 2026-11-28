@@ -5,6 +5,8 @@
 import type { ReactNode } from 'react';
 import type { TftSelectOption } from '../primitives/TftSelect';
 import { FastGlyph, PLAYSTYLE_TOKENS, RerollGlyph } from './comp-badges';
+import { itemById } from '../../data/gameData';
+import { TftSpatulaIcon } from '../common/TftIcons';
 
 export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY';
 
@@ -13,6 +15,15 @@ function Glyph({ children, color }: { children: ReactNode; color: string }) {
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
+  );
+}
+
+function SpatulaIcon() {
+  const src = itemById.get('TFT_Item_Spatula')?.icon;
+  return src ? (
+    <img src={src} alt="" aria-hidden="true" className="w-4 h-4 rounded-[3px] object-cover" draggable={false} />
+  ) : (
+    <TftSpatulaIcon className="w-4 h-4 text-[#C9CDD4]" />
   );
 }
 
@@ -37,18 +48,13 @@ const ICONS: Record<ArchetypeFilter, ReactNode> = {
       <RerollGlyph />
     </span>
   ),
-  // Crest: needs an emblem
-  EMBLEM: (
-    <Glyph color="#C9CDD4">
-      <path d="M8 2 13 4v4.2c0 2.9-2.1 4.9-5 5.8-2.9-.9-5-2.9-5-5.8V4z" />
-      <path d="m6 8 1.5 1.5L10.2 6.8" />
-    </Glyph>
-  ),
-  // Target: straightforward to execute
+  // The game's own Spatula (emblems are crafted from it)
+  EMBLEM: <SpatulaIcon />,
+  // Green check, same colour as the "Dễ" difficulty badge
   EASY: (
-    <Glyph color="#C9CDD4">
-      <circle cx="8" cy="8" r="5.5" />
-      <circle cx="8" cy="8" r="2" />
+    <Glyph color="#4ADE80">
+      <circle cx="8" cy="8" r="5.75" />
+      <path d="m5.5 8.2 1.8 1.8 3.4-3.6" />
     </Glyph>
   ),
 };
@@ -57,7 +63,10 @@ export function playstyleFilterOptions(
   counts: Record<ArchetypeFilter, number>,
   labels: Record<ArchetypeFilter, string>
 ): TftSelectOption<ArchetypeFilter>[] {
-  return (['ALL', 'FAST', 'REROLL', 'EMBLEM', 'EASY'] as const).map((key) => ({
+  return (['ALL', 'FAST', 'REROLL', 'EMBLEM', 'EASY'] as const)
+    // An option that matches nothing is noise: hide it (the "all" row always stays)
+    .filter((key) => key === 'ALL' || counts[key] > 0)
+    .map((key) => ({
     value: key,
     textLabel: labels[key],
     icon: ICONS[key],
