@@ -213,7 +213,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems: { id: PageTab | 'news' | 'set19'; label: string }[] = useMemo(
     () => [
       { id: 'comps', label: t('nav.comps') },
-      { id: 'set19', label: tx('Set 19', 'Mùa 19') },
       // No dictionary keys for these yet: VI/EN inline, other locales use their SEO tab label
       { id: 'explorer', label: locale === 'vi' ? 'Thống kê' : locale === 'en' ? 'Stats explorer' : SEO_COPY[locale].tabLabel.explorer },
       { id: 'builder', label: t('nav.builder') },
@@ -348,11 +347,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           <TftSelect<string>
             ariaLabel={tx('Set and patch', 'Mùa và bản')}
             value={String(ACTIVE_SET.setNumber)}
-            onChange={(v) => switchActiveSet(Number(v))}
+            // "overview" is not a set: it opens the current season's overview page (/set-19)
+            onChange={(v) => (v === 'overview' ? onOpenSet19?.() : switchActiveSet(Number(v)))}
             size="sm"
             menuMinWidth={250}
             className="!h-8 !pl-2.5 max-sm:!pl-2 max-sm:!pr-1.5 max-sm:!gap-1 [&_.set-status-note]:hidden [&_.set-patch]:hidden"
-            options={SETS.map((set) => ({
+            options={[...SETS.map((set) => ({
               value: String(set.setNumber),
               textLabel: `${set.setNumber}`,
               label: (
@@ -371,11 +371,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                           : 'bg-white/[0.14] text-[#C9CDD4]'
                     }`}
                   >
-                    {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Archive', 'Lưu trữ')}
+                    {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Old set', 'Mùa cũ')}
                   </span>
                 </span>
               ),
-            }))}
+            })),
+            ...(onOpenSet19
+              ? [
+                  {
+                    value: 'overview',
+                    textLabel: tx('Set {n} overview', 'Tổng quan Mùa {n}', { n: ACTIVE_SET.setNumber }),
+                    label: (
+                      <span className="inline-flex items-center gap-1.5 text-[#F5D388]">
+                        {tx('Set {n} overview', 'Tổng quan Mùa {n}', { n: ACTIVE_SET.setNumber })}
+                        <span aria-hidden>→</span>
+                      </span>
+                    ),
+                  },
+                ]
+              : [])]}
           />
           </span>
 
