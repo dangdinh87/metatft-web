@@ -12,7 +12,6 @@ import { createPortal } from 'react-dom';
 import {
   augmentById,
   champById,
-  getPlaceTextColor,
   itemById,
   tftData,
   traitById,
@@ -26,7 +25,6 @@ import { getUnitGoldValue } from '../../utils/tftGold';
 import type { DetailEntityKind } from '../details/detailTypes';
 import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon } from './TftIcons';
-import { bundledStatsObserved } from '../../lib/observed-stats';
 import { traitTierFill } from '../primitives/TraitTierChip';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
@@ -627,7 +625,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
                 transform: coords.ready ? 'scale(1)' : 'scale(0.97)',
                 transformOrigin: TOOLTIP_ORIGIN[coords.placement],
               }}
-              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] bg-[#151821] ring-1 ring-white/[0.06] rounded-[10px] shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
+              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] bg-[#151821] rounded-[10px] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
             >
               {renderContent(closeImmediate)}
             </div>
@@ -782,6 +780,7 @@ const StatGlyph = {
   mr: glyph('M8 1.5 2.5 3.5v4c0 3.4 2.4 5.9 5.5 7 3.1-1.1 5.5-3.6 5.5-7v-4zM8 5v5M5.5 7.5h5'),
   crit: glyph('M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M8 5.5A2.5 2.5 0 1 0 8 10.5 2.5 2.5 0 0 0 8 5.5z'),
   range: glyph('M2 14 14 2M14 2H9M14 2v5M2 14l2.5-.5L2.5 11.5z'),
+  mana: glyph('M8 1.5C6 4.5 3.5 7.2 3.5 10a4.5 4.5 0 0 0 9 0c0-2.8-2.5-5.5-4.5-8.5z'),
 };
 
 /** "25/38/124" → the value for this star level in bold gold, the others dimmed. */
@@ -809,6 +808,16 @@ function highlightStarValues(text: string, stars: number): React.ReactNode[] {
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
+
+/** Trait icon on a filled dark hexagon (no rim): the game's trait badge, readable over any splash. */
+const TraitHexBadge: React.FC<{ icon?: string }> = ({ icon }) => (
+  <span
+    aria-hidden="true"
+    className="relative inline-grid place-items-center w-6 h-6 shrink-0 bg-[rgba(14,16,21,0.88)] [clip-path:polygon(50%_0,93%_25%,93%_75%,50%_100%,7%_75%,7%_25%)]"
+  >
+    {icon ? <SafeSquareImg src={icon} alt="" className="w-[14px] h-[14px] object-contain brightness-0 invert" fallback={null} /> : null}
+  </span>
+);
 
 export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
   champId,
@@ -854,35 +863,23 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
       .slice(0, 6);
     const itemRow = equippedList.length > 0 ? equippedList : bisList;
 
-    const starIdx = Math.min(Math.max(stars, 1), 3) - 1;
     const st = champ.stats;
-    const hp = st ? Math.round(st.hp * [1, 1.8, 3.24][starIdx]) : 0;
-    const ad = st ? Math.round(st.damage * [1, 1.5, 2.25][starIdx]) : 0;
-    const manaPct = st && st.mana > 0 ? Math.min(100, (st.initialMana / st.mana) * 100) : 0;
-    const statCells = st
-      ? [
-          { key: 'ad', icon: StatGlyph.ad, label: tx('Attack damage', 'Sức mạnh công kích'), value: String(ad) },
-          { key: 'as', icon: StatGlyph.as, label: tx('Attack speed', 'Tốc độ đánh'), value: st.attackSpeed.toFixed(2) },
-          { key: 'ar', icon: StatGlyph.armor, label: tx('Armor', 'Giáp'), value: String(st.armor) },
-          { key: 'mr', icon: StatGlyph.mr, label: tx('Magic resist', 'Kháng phép'), value: String(st.magicResist) },
-          { key: 'cr', icon: StatGlyph.crit, label: tx('Crit chance', 'Tỉ lệ chí mạng'), value: `${Math.round((st.critChance ?? 0.25) * 100)}%` },
-          { key: 'rg', icon: StatGlyph.range, label: tx('Range', 'Tầm đánh'), value: String(st.range) },
-        ]
-      : [];
+    const abilityIcon = champ.ability?.icon;
 
+    // Flat card (user direction 2026-11-29: no borders, dividers or shadows): splash banner with name,
+    // role and trait hexagons over the art, a solid cost tab in its corner, then the ability and items.
     return (
       <div className="text-[#E8E6E1]">
-        {/* Shop-card banner: traits top-left, name bottom-left, cost on the cost-coloured strip */}
-        <div className="relative h-[132px] overflow-hidden bg-[#0F1218]">
+        <div className="relative h-[168px] overflow-hidden bg-[#0F1218]">
           <SafeSquareImg
             src={splashThumb(champ)}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
+            className="absolute inset-0 w-full h-full object-cover object-[62%_20%]"
             fallback={
               <SafeSquareImg
                 src={champ.splashIcon}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
+                className="absolute inset-0 w-full h-full object-cover object-[62%_20%]"
                 fallback={<div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }} />}
               />
             }
@@ -890,100 +887,75 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, rgba(10,12,16,0.95) 0%, rgba(10,12,16,0.2) 48%, rgba(10,12,16,0) 70%), linear-gradient(to right, rgba(10,12,16,0.7) 0%, rgba(10,12,16,0) 55%)' }}
+            style={{ background: 'linear-gradient(90deg, rgba(11,12,16,0.85) 0%, rgba(11,12,16,0.35) 55%, rgba(11,12,16,0) 80%), linear-gradient(0deg, rgba(11,12,16,0.5) 0%, rgba(11,12,16,0) 40%)' }}
           />
-          <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
-            {displayTraits.map((tName) => {
-              const tr = traitByName.get(tName);
-              const isLuxBonus = luxElement === tName && !champ.traits.includes(tName);
-              return (
-                <TraitTooltipTrigger key={tName} traitNameOrId={tName}>
-                  <span className={`inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-help [text-shadow:0_1px_2px_rgba(0,0,0,0.95)] ${isLuxBonus ? 'text-[#F5C451]' : 'text-[#F3F4F6]'}`}>
-                    {tr?.icon ? <SafeSquareImg src={tr.icon} alt="" className="w-4 h-4 object-contain brightness-125 drop-shadow" fallback={null} /> : null}
-                    {tr ? locName(tr) : tName}
-                  </span>
-                </TraitTooltipTrigger>
-              );
-            })}
+          <div className="absolute inset-x-3.5 top-3 bottom-3 flex flex-col [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
+            <span className="flex items-baseline gap-1.5 min-w-0">
+              <span className="text-[20px] leading-tight font-bold text-white truncate">{champName}</span>
+              {stars > 1 && <span className={`text-[12px] leading-none ${stars === 3 ? 'text-[#FFE08A]' : 'text-white/90'}`}>{'★'.repeat(stars)}</span>}
+            </span>
+            {locRole(champ) && <span className="text-[12px] font-semibold text-[#5EEAD4]">{locRole(champ)}</span>}
+            <div className="mt-auto flex flex-col items-start gap-1.5">
+              {displayTraits.map((tName) => {
+                const tr = traitByName.get(tName);
+                const isLuxBonus = luxElement === tName && !champ.traits.includes(tName);
+                return (
+                  <TraitTooltipTrigger key={tName} traitNameOrId={tName}>
+                    <span className={`inline-flex items-center gap-2 text-[13px] font-semibold cursor-help ${isLuxBonus ? 'text-[#F5C451]' : 'text-white'}`}>
+                      <TraitHexBadge icon={tr?.icon} />
+                      {tr ? locName(tr) : tName}
+                    </span>
+                  </TraitTooltipTrigger>
+                );
+              })}
+            </div>
           </div>
           {champ.slots === 2 && (
             <span className="absolute right-2.5 top-2.5 h-5 px-1.5 rounded-[4px] bg-black/60 text-[#FB7185] text-[10.5px] font-semibold inline-flex items-center">
               {tx('2 slots', '2 ô')}
             </span>
           )}
-        </div>
-        <div className="flex items-center justify-between gap-2 px-2.5 h-9" style={{ background: `linear-gradient(90deg, ${costColors.border}E6 0%, ${costColors.border}99 100%)` }}>
-          <span className="min-w-0 flex items-baseline gap-1.5">
-            <span className="text-[16px] font-bold text-white truncate [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">{champName}</span>
-            {stars > 1 && <span className={`text-[12px] leading-none ${stars === 3 ? 'text-[#FFE08A]' : 'text-white/90'}`}>{'★'.repeat(stars)}</span>}
-          </span>
           <span
-            className="shrink-0 inline-flex items-center gap-1 text-[15px] font-mono-num font-bold text-white"
+            className="absolute right-0 bottom-0 h-7 min-w-[44px] px-2.5 rounded-tl-[8px] inline-flex items-center justify-center gap-1.5 text-[14px] font-bold text-white"
+            style={{ background: costColors.border }}
             title={`1★: ${goldScale[0]}${goldUnit} · 2★: ${goldScale[1]}${goldUnit} · 3★: ${goldScale[2]}${goldUnit}`}
           >
-            <TftGoldStackIcon className="w-4 h-4" />
+            <TftGoldStackIcon className="w-3.5 h-3.5" />
             {champ.cost}
           </span>
         </div>
 
-        {st && (
-          <div className="px-2.5 pt-2.5 space-y-1.5">
-            {/* Health and mana bars, as on the unit's in-game inspect panel */}
-            <div className="relative h-[18px] rounded-[3px] bg-[#1E2A1F] overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-b from-[#4ADE80] to-[#16A34A]" />
-              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-mono-num font-bold text-white [text-shadow:0_1px_1px_rgba(0,0,0,0.7)]">{hp}</span>
-            </div>
-            {st.mana > 0 && (
-              <div className="relative h-[14px] rounded-[3px] bg-[#16233A] overflow-hidden">
-                <div className="absolute inset-y-0 left-0 bg-gradient-to-b from-[#60A5FA] to-[#2563EB]" style={{ width: `${manaPct}%` }} />
-                <span className="absolute inset-0 flex items-center justify-center text-[10px] font-mono-num font-bold text-white [text-shadow:0_1px_1px_rgba(0,0,0,0.7)]">
-                  {st.initialMana} / {st.mana}
-                </span>
-              </div>
-            )}
-            {bundledStatsObserved() && Number.isFinite(champ.avgPlace) && champ.avgPlace > 0 && (
-              <div className="flex items-center gap-3 pt-0.5 text-[11.5px] text-[#8B919C]">
-                <span>
-                  {tx('Avg place', 'Hạng TB')}{' '}
-                  <span className="font-mono-num font-semibold" style={{ color: getPlaceTextColor(champ.avgPlace) }}>{champ.avgPlace.toFixed(2)}</span>
-                </span>
-                <span>
-                  Top 4 <span className="font-mono-num font-semibold text-[#E5E7EB]">{champ.top4Rate}%</span>
-                </span>
-              </div>
-            )}
-            <div className="grid grid-cols-3 gap-x-2 gap-y-1.5 pt-1">
-              {statCells.map((c) => (
-                <div key={c.key} className="flex items-center gap-1.5 min-w-0" title={c.label}>
-                  <span className="w-4 h-4 shrink-0 text-[#C9A45C]">{c.icon}</span>
-                  <span className="text-[12.5px] font-mono-num font-semibold text-[#ECEAE4]">{c.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {champ.ability?.desc && (
-          <div className="mx-2.5 mt-2.5 pt-2.5 border-t border-white/[0.07]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-bold text-[#F5D388] truncate">{abilityName(champ)}</span>
-              {locRole(champ) && <span className="shrink-0 text-[10.5px] text-[#8B919C]">{locRole(champ)}</span>}
+          <div className="px-3.5 pt-3">
+            <div className="flex items-center gap-2.5">
+              {abilityIcon && (
+                <span className="block w-[34px] h-[34px] rounded-[6px] overflow-hidden bg-[#1F222B] shrink-0">
+                  <SafeSquareImg src={abilityIcon} alt="" fallback={null} />
+                </span>
+              )}
+              <span className="text-[13px] font-semibold text-[#F3F4F6] truncate">{abilityName(champ)}</span>
+              {st && st.mana > 0 && (
+                <span className="ml-auto shrink-0 inline-flex items-center gap-1 text-[12px] font-mono-num text-[#D1D5DB]">
+                  <span className="w-3 h-3 text-[#60A5FA]">{StatGlyph.mana}</span>
+                  {st.initialMana}/{st.mana}
+                </span>
+              )}
             </div>
-            <p className="mt-1 text-[12px] leading-[1.5] text-[#C2C7CF] line-clamp-6 whitespace-pre-line">
+            <p className="mt-2 text-[12.5px] leading-[1.55] text-[#D1D5DB] line-clamp-6 whitespace-pre-line">
               {highlightStarValues(abilityDesc(champ), stars)}
             </p>
           </div>
         )}
 
         {itemRow.length > 0 && (
-          <div className="px-2.5 pt-2.5 pb-2.5 flex items-center gap-2">
+          <div className="px-3.5 pt-3 pb-3 flex items-center gap-2">
             <span className="text-[11px] text-[#8B919C] shrink-0">
-              {equippedList.length > 0 ? tx('Items', 'Trang bị') : tx('Best items', 'Đồ chuẩn')}
+              {equippedList.length > 0 ? tx('Items', 'Trang bị') : tx('Best items', 'Nên cầm')}
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               {itemRow.map((it, idx) => (
                 <ItemTooltipTrigger key={`${it.apiName}-${idx}`} itemId={it.apiName}>
-                  <span className="block w-8 h-8 rounded-[4px] overflow-hidden bg-[#0F1218] cursor-help shrink-0" aria-label={locName(it)}>
+                  <span className="block w-7 h-7 rounded-[5px] overflow-hidden bg-[#0F1218] cursor-help shrink-0" aria-label={locName(it)}>
                     <SafeSquareImg src={it.icon} alt={locName(it)} fallback={null} />
                   </span>
                 </ItemTooltipTrigger>
