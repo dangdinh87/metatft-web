@@ -15,8 +15,8 @@ import { fetchUnitItems, fetchUnitPatchTrend } from '../../lib/stats/insights-cl
 import type { UnitItemInsight, UnitPatchTrend } from '../../lib/stats/insights-types';
 import type { Champion, MetaComp, Trait } from '../../types/tft';
 import { ItemIcon } from '../common/ItemIcon';
-import { TftGoldCoinIcon, TftStatIcon, type TftStatKey } from '../common/TftIcons';
-import { ChampionTooltipTrigger, ItemTooltipTrigger, TraitTooltipTrigger } from '../common/TftTooltip';
+import { TftGoldStackIcon, TftStatIcon, type TftStatKey } from '../common/TftIcons';
+import { ChampionTooltipTrigger, ItemTooltipTrigger, TraitHexBadge, TraitTooltipTrigger } from '../common/TftTooltip';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { placeColor } from './detail-ui';
 import { type DetailPageCommonProps } from './detailTypes';
@@ -107,16 +107,17 @@ const SectionTitle: React.FC<{ children: React.ReactNode; right?: React.ReactNod
 
 const ChampTile: React.FC<{ champ: Champion; current: boolean }> = ({ champ, current }) => {
   const { locName } = useLanguage();
-  const tileClass = `relative block w-10 h-10 rounded-[6px] bg-[#111318] outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60 focus-visible:outline-offset-2 ${
+  const tileClass = `relative isolate block w-10 h-10 rounded-[6px] overflow-hidden bg-[#111318] outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60 focus-visible:outline-offset-2 ${
     current ? 'cursor-default' : 'cursor-pointer hover:brightness-110'
   }`;
-  const tileStyle = { border: `1.5px solid ${getCostColor(champ.cost).border}` };
+  // Cost shown as a wash from the bottom of the art (no frame: the user rejects borders)
+  const tileStyle = { backgroundImage: `linear-gradient(0deg, ${getCostColor(champ.cost).border}B3 0%, ${getCostColor(champ.cost).border}00 45%)` };
   const tileImg = (
     <img
       src={champ.squareIcon || champ.tileIcon}
       alt=""
       loading="lazy"
-      className="w-full h-full object-cover rounded-[4.5px]"
+      className="relative -z-10 w-full h-full object-cover rounded-[6px]"
     />
   );
   return (
@@ -147,9 +148,9 @@ const TraitSection: React.FC<{ trait: Trait; currentId: string }> = ({ trait, cu
     [trait.name, locName]
   );
   return (
-    <section className="py-4 first:pt-0 border-b border-white/[0.06]">
+    <section className="py-4 first:pt-0">
       <div className="flex items-center gap-2">
-        {trait.icon && <img src={trait.icon} alt="" className="w-5 h-5 object-contain brightness-125" />}
+        <TraitHexBadge icon={trait.icon} className="w-[26px] h-[26px]" />
         <TraitTooltipTrigger traitNameOrId={trait.apiName || trait.name}>
           <EntityLink
             kind="trait"
@@ -272,7 +273,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
         {/* LEFT: identity, ability, stats, items */}
         <aside className="space-y-3 lg:sticky lg:top-[112px]">
           <div
-            className="relative h-[168px] rounded-[10px] overflow-hidden bg-[#111318]"
+            className="relative h-[200px] rounded-[12px] overflow-hidden bg-[#111318]"
           >
             <img
               src={splashThumb(champ) || champ.tileIcon}
@@ -285,27 +286,27 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(to top, rgba(17,19,24,0.95) 0%, rgba(17,19,24,0.35) 55%, rgba(17,19,24,0.1) 100%)',
+                  'linear-gradient(90deg, rgba(11,12,16,0.8) 0%, rgba(11,12,16,0.3) 60%, rgba(11,12,16,0) 85%), linear-gradient(0deg, rgba(11,12,16,0.55) 0%, rgba(11,12,16,0) 45%)',
               }}
             />
             <div className="absolute left-3 top-2.5 right-12">
-              <h1 className="text-[20px] font-bold leading-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+              <h1 className="text-[24px] font-bold leading-tight text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
                 {locName(champ)}
               </h1>
-              <div className="text-[11px] text-[#D1D5DB] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{locRole(champ)}</div>
+              <div className="text-[12px] font-semibold text-[#5EEAD4] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{locRole(champ)}</div>
             </div>
             <span
-              className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 h-6 pl-1.5 pr-2 rounded-[6px] text-[12px] font-mono-num font-bold text-white"
+              className="absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 h-6 pl-2 pr-2.5 rounded-full text-[13px] font-bold text-white"
               style={{ backgroundColor: cost.border }}
               title={tx('{n} gold', '{n} vàng', { n: champ.cost })}
             >
-              <TftGoldCoinIcon className="w-3.5 h-3.5" />
+              <TftGoldStackIcon className="w-3.5 h-3.5" />
               {champ.cost}
             </span>
-            <div className="absolute left-3 bottom-2.5 flex flex-col gap-0.5">
+            <div className="absolute left-3 bottom-3 flex flex-col gap-1.5">
               {traits.map((t) => (
-                <span key={t.apiName} className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
-                  {t.icon && <img src={t.icon} alt="" className="w-3.5 h-3.5 object-contain brightness-125" />}
+                <span key={t.apiName} className="inline-flex items-center gap-2 text-[13px] font-semibold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+                  <TraitHexBadge icon={t.icon} />
                   {locName(t)}
                 </span>
               ))}
@@ -315,7 +316,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           <section className="pt-1">
             <div className="flex items-center gap-2">
               {champ.ability.icon ? (
-                <img src={champ.ability.icon} alt="" className="w-7 h-7 rounded-[6px] border border-white/[0.12]" />
+                <img src={champ.ability.icon} alt="" className="w-8 h-8 rounded-[6px]" />
               ) : null}
               <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#F3F4F6]">{abilityName}</span>
               <span className="inline-flex items-center gap-1 text-[12px] text-[#9CA3AF]">
@@ -338,7 +339,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
             )}
           </section>
 
-          <section className="pt-3 border-t border-white/[0.06] grid grid-cols-2 gap-x-3 gap-y-2.5">
+          <section className="pt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
             <div className="col-span-2">
               <StatCell stat="hp" label={tx('Health', 'Máu')} value={byStar(s.hp, 1.8)} />
             </div>
@@ -352,7 +353,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           </section>
 
           {items.length > 0 && (
-            <section className="pt-3 border-t border-white/[0.06]">
+            <section className="pt-3">
               <SectionTitle>{tx('Recommended items', 'Trang bị khuyên dùng')}</SectionTitle>
               <div className="flex flex-wrap gap-1.5">
                 {items.map((iid) => (
@@ -392,7 +393,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
               >
                 {tx('Comps with {name}', 'Đội hình có {name}', { name: locName(champ) })}
               </SectionTitle>
-              <ul className="divide-y divide-white/[0.05]">
+              <ul className="space-y-0.5">
                 {comps.map((c) => (
                   <li key={c.id}>
                     <EntityLink
