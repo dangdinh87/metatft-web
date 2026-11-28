@@ -496,10 +496,13 @@ function buildItemPage(lang: SiteLang, id: string): PageParts | null {
       : [];
   const copy = copyOf(lang);
   const recipeText = recipe.length === 2 ? copy.recipeText(recipe[0].text, recipe[1].text) : '';
+  // Components have one-line stats ("+10% Attack Speed"): name what they build into, so the
+  // snippet answers "what does this make" instead of a 40-character description
+  const usedInText = usedIn.length ? ` ${copy.buildsInto}: ${usedIn.slice(0, 5).map((l) => l.text).join(', ')}.` : '';
 
   return {
     title: copy.itemTitle(name),
-    description: truncate(`${name}: ${desc}${recipeText}`, 158),
+    description: truncate(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, 158),
     h1: copy.itemH1(name),
     body: para(desc) + section(copy.recipe, linkList(recipe)) + section(copy.buildsInto, linkList(usedIn)),
     // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
