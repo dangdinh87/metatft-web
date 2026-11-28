@@ -81,7 +81,7 @@ const EquippedMiniItemImg: React.FC<{ src?: string; alt: string; sizeClass: stri
   if (!resolvedSrc || err || retrying) {
     return (
       <span
-        className={`${sizeClass} rounded-[2px] border border-[#111318] bg-[#1F222B] inline-flex items-center justify-center text-[7px] font-bold text-[#94A3B8] shrink-0`}
+        className={`${sizeClass} rounded-[3px] bg-[#1F222B] inline-flex items-center justify-center text-[7px] font-bold text-[#94A3B8] shrink-0`}
       >
         {alt.slice(0, 1).toUpperCase()}
       </span>
@@ -95,7 +95,7 @@ const EquippedMiniItemImg: React.FC<{ src?: string; alt: string; sizeClass: stri
       loading="lazy"
       decoding="async"
       onError={handleError}
-      className={`${sizeClass} rounded-[2px] border border-[#111318] bg-[#111318] object-cover shrink-0`}
+      className={`${sizeClass} rounded-[3px] bg-[#111318] object-cover shrink-0`}
     />
   );
 };
@@ -115,9 +115,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   const { locName } = useLanguage();
   const champ = champById.get(champId);
   const stars = starsProp ?? 1;
-  // Reserve the star row only when the caller shows stars (board lineups), so plain
-  // picker grids and rosters do not carry 12px of empty space above every tile.
-  const reserveStarRow = starsProp !== undefined;
+  // Stars sit inside the art (top), so no row is reserved above the tile.
   const { resolvedSrc, err, retrying, retryCount, handleError } = useResilientImg(champ?.tileIcon);
 
   if (!champ) return null;
@@ -131,20 +129,6 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
 
   const content = (
     <>
-      {/* Normal-flow h-3 star row: floating crisp stars with zero pill box and zero top clipping */}
-      {stars > 1 ? (
-        <div
-          className={`h-3 flex items-center justify-center text-[10px] leading-none tracking-[1px] font-bold whitespace-nowrap pointer-events-none ${
-            stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'
-          }`}
-          style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 2px #000' }}
-        >
-          {'★'.repeat(stars)}
-        </div>
-      ) : reserveStarRow ? (
-        <div className="h-3 shrink-0 pointer-events-none" aria-hidden="true" />
-      ) : null}
-
       {/* Portrait square wrapped in zero-overlap ChampionTooltipTrigger */}
       <ChampionTooltipTrigger
         champId={champId}
@@ -153,10 +137,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         luxElement={luxElement}
       >
         <div
-          className={`${SIZE_MAP[size]} rounded-[6px] overflow-hidden relative bg-[#181B22] group-hover:brightness-110 transition-[filter] duration-150`}
-          style={{
-            border: `1.5px solid ${costPalette.border}`,
-          }}
+          className={`${SIZE_MAP[size]} rounded-[7px] overflow-hidden relative bg-[#181B22] group-hover:brightness-110 transition-[filter] duration-150`}
         >
           {!err && !retrying && resolvedSrc ? (
             <img
@@ -174,8 +155,25 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
             </div>
           )}
 
+          {/* Cost as a colour wash rising from the bottom of the art (no frame: user rule, no borders) */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: `linear-gradient(0deg, ${costPalette.border}B3 0%, ${costPalette.border}00 40%)` }}
+          />
+          {stars > 1 && (
+            <span
+              className={`absolute top-[2px] inset-x-0 text-center text-[9px] leading-none tracking-[0.5px] font-bold pointer-events-none ${
+                stars === 3 ? 'text-[#F5C451]' : 'text-[#F1F5F9]'
+              }`}
+              style={{ textShadow: '0 1px 2px #000, 0 0 4px rgba(0,0,0,0.9)' }}
+            >
+              {'★'.repeat(stars)}
+            </span>
+          )}
+
           {showCost && !hasEquippedItems && (
-            <span className="absolute bottom-0 right-0 px-1 py-[1px] rounded-tl-[3px] bg-[#111318]/92 border-t border-l border-[#F59E0B]/45 inline-flex items-center gap-[2px] text-[9px] font-mono-num font-bold text-[#FDE047] leading-none pointer-events-none">
+            <span className="absolute bottom-0 right-0 px-1 py-[1px] rounded-tl-[3px] bg-[#111318]/92 inline-flex items-center gap-[2px] text-[9px] font-mono-num font-bold text-[#FDE047] leading-none pointer-events-none">
               <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
               <span>{champ.cost}</span>
             </span>
@@ -183,9 +181,9 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         </div>
       </ChampionTooltipTrigger>
 
-      {/* Equipped mini item icons scaled strictly within portrait frame width */}
+      {/* Equipped items sit under the art (never over it) */}
       {hasEquippedItems && (
-        <div className={`flex items-center justify-center ${ITEM_GAP_MAP[size]} -mt-1.5 z-20`}>
+        <div className={`flex items-center justify-center ${ITEM_GAP_MAP[size]} mt-1 z-20`}>
           {equippedItems.map((itemId, idx) => {
             const it = itemById.get(itemId);
             if (!it) return null;
@@ -203,7 +201,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
       )}
       {/* Keep lineup rows level: reserve the item row height for units without items */}
       {!hasEquippedItems && showName && (
-        <div className={`${ITEM_SIZE_MAP[size]} -mt-1.5 shrink-0`} aria-hidden="true" />
+        <div className={`${ITEM_SIZE_MAP[size]} mt-1 shrink-0`} aria-hidden="true" />
       )}
 
       {showName ? (
@@ -219,17 +217,18 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
             </span>
           </span>
         ) : (
-          <span
-            title={displayName}
-            className={`mt-0.5 ${NAME_WIDTH_MAP[size]} px-0.5 truncate text-center text-[10px] font-medium text-[#CBD5E1] leading-tight`}
-          >
-            {displayName}
+          // One line of height is reserved; a long name ("Miss Fortune") wraps into the gap below
+          // instead of pushing this tile up out of line with its neighbours
+          <span title={displayName} className={`relative mt-0.5 h-[13px] ${NAME_WIDTH_MAP[size]}`}>
+            <span className="absolute inset-x-0 top-0 px-0.5 line-clamp-2 break-words text-center text-[10px] font-medium text-[#CBD5E1] leading-tight">
+              {displayName}
+            </span>
           </span>
         )
       ) : (
         hasEquippedItems &&
         showCost && (
-          <span className="mt-0.5 px-1 py-[1px] rounded-[2px] bg-[#111318]/92 border border-[#F59E0B]/40 inline-flex items-center gap-[2px] text-[8.5px] font-mono-num font-bold text-[#FDE047] leading-none pointer-events-none">
+          <span className="mt-0.5 px-1 py-[1px] rounded-[3px] bg-[#111318]/92 inline-flex items-center gap-[2px] text-[8.5px] font-mono-num font-bold text-[#FDE047] leading-none pointer-events-none">
             <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
             <span>{champ.cost}</span>
           </span>
