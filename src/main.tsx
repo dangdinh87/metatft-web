@@ -79,9 +79,12 @@ void Promise.all([loadPhrasebook(initialLocale), applyEntityLocale(initialLocale
       </MotionConfig>
     </StrictMode>
   );
-  // React has painted: fade the boot splash out (two frames so the first app frame is on screen)
+  // React has painted: the boot splash runs its logo progress to 100%, then fades (index.html).
+  // Two frames so the first app frame is on screen; the fallback covers a cached HTML without it.
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
+      const w = window as Window & { __bootDone?: () => void };
+      if (w.__bootDone) return w.__bootDone();
       document.documentElement.classList.add('app-ready'); // reveals #root (hidden in index.html)
       const splash = document.getElementById('boot-splash');
       if (!splash) return;

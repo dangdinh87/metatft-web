@@ -699,8 +699,6 @@ export function App() {
         onPreloadTab={preloadPageChunk}
         region={region}
         onRegionChange={setRegion}
-        rankFilter={rankFilter}
-        onRankFilterChange={setRankFilter}
         onQuickPlayerSearch={handleQuickPlayerSearch}
         onOpenCommandPalette={() => setCmdOpen(true)}
       />
@@ -753,6 +751,7 @@ export function App() {
                   <MetaCompsPage
                     region={region}
                     rankFilter={rankFilter}
+                    onRankFilterChange={setRankFilter}
                     onOpenInBuilder={handleOpenInBuilder}
                   />
                   <LatestArticlesStrip />
@@ -763,6 +762,7 @@ export function App() {
                 <StatsExplorerPage
                   region={region}
                   rankFilter={rankFilter}
+                  onRankFilterChange={setRankFilter}
                   onOpenInBuilder={handleOpenInBuilder}
                 />
               )}

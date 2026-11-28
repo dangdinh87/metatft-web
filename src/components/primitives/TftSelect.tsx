@@ -4,12 +4,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ButtonSpinner } from './loading-states';
 
 /**
- * Blitz-style custom dropdown — replaces every native <select> in the app.
+ * Flat custom dropdown — replaces every native <select> in the app.
  *
- * Trigger: 36px charcoal pill w/ optional leading icon, muted prefix ("Sắp xếp theo:"),
- * bold current label and a chevron that rotates 180deg while open.
- * Menu: portal-rendered (escapes overflow:hidden ancestors) #16181F popover,
- * selected row = #2A2E39 + right-aligned check mark.
+ * Trigger: 32–36px borderless fill (#181B22, hover #1F222B, open #262A34) with optional leading
+ * icon, muted prefix ("Sắp xếp theo:"), bold current label and a chevron that turns while open.
+ * Menu: portal-rendered (escapes overflow:hidden ancestors), opens downward, flat #1A1D24 with
+ * one 6% hairline and no shadow. Rows run edge to edge (no inner padding, no per-row rounding). The selected row is tinted with the option's `accent` and marked
+ * by two corner brackets (top-left, bottom-right), the game-UI cue that replaces a check mark.
  * Keyboard: ArrowUp/Down to move, Enter/Space to pick, Escape/Tab to close.
  */
 
@@ -23,8 +24,20 @@ export interface TftSelectOption<T extends string = string> {
   icon?: React.ReactNode;
   /** Muted second line inside the open menu explaining the option (row grows to two lines). */
   description?: React.ReactNode;
+  /** Colour of the selected-row tint and corner brackets (e.g. a rank's tier colour). Default brass. */
+  accent?: string;
   disabled?: boolean;
 }
+
+const DEFAULT_ACCENT = '#D4A853';
+
+/** Two L-shaped corner marks on the selected row; decorative, the row carries aria-selected. */
+const SelectedCorners: React.FC<{ color: string }> = ({ color }) => (
+  <>
+    <span aria-hidden="true" className="pointer-events-none absolute left-1 top-1 h-2 w-2 rounded-tl-[2px] border-l-2 border-t-2" style={{ borderColor: color }} />
+    <span aria-hidden="true" className="pointer-events-none absolute bottom-1 right-1 h-2 w-2 rounded-br-[2px] border-b-2 border-r-2" style={{ borderColor: color }} />
+  </>
+);
 
 export interface TftSelectProps<T extends string = string> {
   value: T;
@@ -50,12 +63,6 @@ const ChevronGlyph: React.FC<{ open: boolean }> = ({ open }) => (
     className={`w-3 h-3 shrink-0 text-[#9CA3AF] transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
   >
     <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-const CheckGlyph: React.FC = () => (
-  <svg viewBox="0 0 12 12" aria-hidden="true" className="w-3 h-3 shrink-0 text-white">
-    <path d="M2.5 6.2 5 8.6l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -91,7 +98,8 @@ export function TftSelect<T extends string = string>({
   const listboxId = useId();
 
   const selected = options.find((o) => o.value === value);
-  const heightClass = size === 'sm' ? 'h-8 text-[12px]' : 'h-9 text-[13px]';
+  // sm: compact filter-bar control (32px, tighter padding and gaps)
+  const heightClass = size === 'sm' ? 'h-8 text-[12px] gap-1.5 pl-2.5 pr-2' : 'h-9 text-[13px] gap-2 pl-3 pr-2.5';
 
   const computePosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -242,10 +250,8 @@ export function TftSelect<T extends string = string>({
         disabled={disabled}
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={onKeyDown}
-        className={`touch-hit group inline-flex items-center gap-2 ${heightClass} pl-3 pr-2.5 rounded-[8px] border whitespace-nowrap shrink-0 cursor-pointer select-none outline-none transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:border-white/55 ${
-          open
-            ? 'bg-[#262A34] border-white/[0.16] text-white'
-            : 'bg-[#181B22] border-white/[0.10] text-[#E5E7EB] hover:border-white/[0.22]'
+        className={`touch-hit group inline-flex items-center ${heightClass} rounded-[8px] border border-transparent whitespace-nowrap shrink-0 cursor-pointer select-none outline-none transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:border-white/55 ${
+          open ? 'bg-[#262A34] text-white' : 'bg-[#181B22] text-[#E5E7EB] hover:bg-[#1F222B]'
         } ${className}`}
       >
         {leadingIcon && <span className="shrink-0 text-[#9CA3AF] flex items-center">{leadingIcon}</span>}
@@ -279,11 +285,12 @@ export function TftSelect<T extends string = string>({
                   transformOrigin: position.placement === 'below' ? 'top' : 'bottom',
                   translate: position.placement === 'above' ? '0 -100%' : undefined,
                 }}
-                className="z-[200] overflow-y-auto p-1.5 rounded-[8px] bg-[#16181F] border border-white/[0.12] shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+                className="z-[200] overflow-y-auto overflow-x-hidden rounded-[8px] bg-[#1A1D24] border border-white/[0.06]"
               >
                 {options.map((opt, index) => {
                   const isSelected = opt.value === value;
                   const isActive = index === activeIndex;
+                  const accent = opt.accent ?? DEFAULT_ACCENT;
                   return (
                     <div
                       key={opt.value}
@@ -294,18 +301,20 @@ export function TftSelect<T extends string = string>({
                       aria-disabled={opt.disabled || undefined}
                       onPointerEnter={() => !opt.disabled && setActiveIndex(index)}
                       onClick={() => commit(index)}
-                      className={`flex gap-2 px-2.5 rounded-[6px] text-[13px] cursor-pointer transition-colors duration-100 ${
-                        opt.description ? 'items-start py-2' : 'items-center h-[34px] whitespace-nowrap'
+                      style={isSelected && !opt.disabled ? { backgroundColor: `color-mix(in srgb, ${accent} 13%, transparent)` } : undefined}
+                      className={`relative flex gap-2.5 px-3 text-[13px] cursor-pointer transition-colors duration-100 ${
+                        opt.description ? 'items-start py-2' : 'items-center h-9 whitespace-nowrap'
                       } ${
                         opt.disabled
                           ? 'opacity-40 cursor-not-allowed'
                           : isSelected
-                            ? 'bg-[#2A2E39] text-white font-semibold'
+                            ? 'text-white font-semibold'
                             : isActive
-                              ? 'bg-white/[0.05] text-white'
+                              ? 'bg-white/[0.04] text-white'
                               : 'text-[#C9CDD4]'
                       }`}
                     >
+                      {isSelected && !opt.disabled && <SelectedCorners color={accent} />}
                       {opt.icon && (
                         <span className={`shrink-0 flex items-center ${opt.description ? 'mt-px' : ''}`}>{opt.icon}</span>
                       )}
@@ -319,7 +328,6 @@ export function TftSelect<T extends string = string>({
                       ) : (
                         <span className="flex-1 truncate">{opt.menuLabel ?? opt.label}</span>
                       )}
-                      {isSelected && <CheckGlyph />}
                     </div>
                   );
                 })}

@@ -64,6 +64,8 @@ import { TacticalStateView } from '../primitives/TacticalStateView';
 import { FrameProgressBar } from '../primitives/loading-states';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSelect } from '../primitives/TftSelect';
+import { RankFilterSelect } from '../rank-filter-select';
+import type { RankFilter } from '../Navbar';
 import {
   AP_CORE_ITEM_IDS,
   evaluateCompItemBagFit,
@@ -85,6 +87,7 @@ import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stat
 export interface MetaCompsPageProps {
   region?: StatsRegion;
   rankFilter?: string;
+  onRankFilterChange?: (rank: RankFilter) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
 }
 
@@ -556,6 +559,7 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
 export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   region = 'GLOBAL',
   rankFilter = 'AUTO',
+  onRankFilterChange,
   onOpenInBuilder,
 }) => {
   const { lang, t, locName } = useLanguage();
@@ -1122,6 +1126,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             placeholder={tx('Search champion, trait, item…', 'Tìm tướng, tộc hệ, trang bị…')}
             wrapperClassName="flex-1 min-w-[180px] sm:flex-none sm:w-[260px]"
           />
+
+          {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} />}
 
           {/* Playstyle lives in the segmented row below (and in search: "slow roll 6"), so no second playstyle dropdown here */}
           <TftSelect<SortKey>

@@ -155,8 +155,6 @@ export interface NavbarProps {
   onPreloadTab?: (tab: PageTab) => void;
   region: StatsRegion;
   onRegionChange: (region: StatsRegion) => void;
-  rankFilter?: RankFilter;
-  onRankFilterChange?: (rank: RankFilter) => void;
   /** Kept for API stability; the navbar no longer has its own player search box. */
   onQuickPlayerSearch?: (riotId: string) => void;
   onOpenCommandPalette: () => void;
@@ -182,8 +180,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onPreloadTab,
   region,
   onRegionChange,
-  rankFilter = 'AUTO',
-  onRankFilterChange,
   onOpenCommandPalette,
   newsActive = false,
   onOpenNews,
@@ -562,7 +558,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <kbd className="h-5 px-1.5 rounded-[4px] bg-white/[0.06] inline-flex items-center text-[10px] font-mono-num font-semibold text-[#9CA3AF]">⌘K</kbd>
           </button>
 
-          {/* Region and rank filters */}
+          {/* Region filter (rank lives in each page's filter bar) */}
           <TftSelect<StatsRegion>
             ariaLabel={tx('Region', 'Khu vực')}
             value={region}
@@ -586,40 +582,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               ),
             }))}
           />
-          {onRankFilterChange && (
-            <TftSelect<RankFilter>
-              ariaLabel={tx('Rank', 'Rank')}
-              value={rankFilter === 'ALL' || !(RANK_SELECT_OPTIONS as readonly string[]).includes(rankFilter) ? 'AUTO' : rankFilter}
-              onChange={(next) => {
-                markRegionBusy();
-                onRankFilterChange(next);
-              }}
-              busy={regionBusy}
-              size="sm"
-              align="end"
-              menuMinWidth={190}
-              options={RANK_SELECT_OPTIONS.map((rank) => {
-                const label = rankScopeLabel(rank, t);
-                return {
-                  value: rank,
-                  label: (
-                    <span className="inline-flex items-center gap-1.5">
-                      <RankFilterIcon rank={rank} />
-                      <span className="max-lg:sr-only">{label}</span>
-                    </span>
-                  ),
-                  menuLabel: (
-                    <span className="inline-flex items-center gap-1.5">
-                      <RankFilterIcon rank={rank} />
-                      <span>{label}</span>
-                    </span>
-                  ),
-                  textLabel: label,
-                };
-              })}
-            />
-          )}
-
           {/* Locale picker (9 languages; the URL prefix follows the selection) */}
           <TftSelect<SiteLang>
             ariaLabel={t('nav.langSwitchTitle')}

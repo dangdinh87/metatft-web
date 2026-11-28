@@ -39,6 +39,8 @@ import { PlaceSparkline1To8 } from '../primitives/PlaceSparkline1To8';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { DelayedReveal, LoadingStatus, Skeleton, SkeletonLine } from '../primitives/loading-states';
 import { TftSelect } from '../primitives/TftSelect';
+import { RankFilterSelect } from '../rank-filter-select';
+import type { RankFilter } from '../Navbar';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import {
@@ -61,6 +63,7 @@ import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 export interface StatsExplorerPageProps {
   region?: StatsRegion;
   rankFilter?: string;
+  onRankFilterChange?: (rank: RankFilter) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
 }
 
@@ -387,6 +390,7 @@ function writeExplorerFilters(filters: ExplorerFilters): void {
 export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   region = 'GLOBAL',
   rankFilter = 'AUTO',
+  onRankFilterChange,
   onOpenInBuilder,
 }) => {
   const { lang, t, locName, locRole } = useLanguage();
@@ -918,6 +922,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         {/* Conditional Delta Explorer Filter + Search + Quick Filters */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
+            {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" />}
+
             {/* Conditional Delta Pairing Box */}
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">

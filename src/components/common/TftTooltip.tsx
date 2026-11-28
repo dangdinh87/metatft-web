@@ -627,7 +627,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
                 transform: coords.ready ? 'scale(1)' : 'scale(0.97)',
                 transformOrigin: TOOLTIP_ORIGIN[coords.placement],
               }}
-              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] bg-[#151821] border border-[rgba(255,255,255,0.12)] rounded-[10px] shadow-[0_14px_36px_rgba(0,0,0,0.68)] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
+              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] bg-[#151821] ring-1 ring-white/[0.06] rounded-[10px] shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
             >
               {renderContent(closeImmediate)}
             </div>
@@ -769,6 +769,32 @@ export interface ChampionTooltipTriggerProps {
   children: React.ReactNode;
 }
 
+/** "25/38/124" → the value for this star level in bold gold, the others dimmed. */
+function highlightStarValues(text: string, stars: number): React.ReactNode[] {
+  const idx = Math.min(Math.max(stars, 1), 3) - 1;
+  const out: React.ReactNode[] = [];
+  const re = /(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const vals = [m[1], m[2], m[3]];
+    out.push(
+      <span key={m.index} className="font-mono-num">
+        {vals.map((v, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span className="text-[#5B616C]">/</span>}
+            <span className={i === idx ? 'text-[#F5C451] font-semibold' : 'text-[#6B717C]'}>{v}</span>
+          </React.Fragment>
+        ))}
+      </span>
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
   champId,
   stars = 1,
@@ -778,13 +804,15 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
   className,
   children,
 }) => {
-  const { locName, locRole } = useLanguage();
+  const { locName, locRole, lang } = useLanguage();
   const champ = champById.get(champId);
+  const abilityName = (c: NonNullable<typeof champ>) => (lang === 'vi' ? c.ability.name : c.ability.nameEn || c.ability.name);
+  const abilityDesc = (c: NonNullable<typeof champ>) => (lang === 'vi' ? c.ability.desc : c.ability.descEn || c.ability.desc);
   if (!champ || disabled) {
     return <>{children}</>;
   }
 
-  // Hover = quick look (splash, name, cost, traits, items). Stats, ability and placement live on the
+  // Hover = quick look: splash, traits, stats at this star level, ability, items. Placement stats live on the
   // champion page, which a click on the unit opens.
   const renderChampionCard = () => {
     const costColors = getTooltipCostColors(champ.cost);
@@ -920,6 +948,41 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
           )}
         </div>
 
+        {/* Stat line at this star level (HP ×1.8 and AD ×1.5 per star, Riot's scaling) */}
+        {champ.stats && (
+          <div className="px-3 pt-2.5 grid grid-cols-5 gap-1 text-center">
+            {[
+              { k: tx('HP', 'Máu'), v: Math.round(champ.stats.hp * [1, 1.8, 3.24][Math.min(stars, 3) - 1]) },
+              { k: tx('AD', 'Công'), v: Math.round(champ.stats.damage * [1, 1.5, 2.25][Math.min(stars, 3) - 1]) },
+              { k: tx('Armor', 'Giáp'), v: champ.stats.armor },
+              { k: tx('MR', 'Kháng'), v: champ.stats.magicResist },
+              { k: tx('Range', 'Tầm'), v: champ.stats.range },
+            ].map((st) => (
+              <div key={st.k} className="min-w-0">
+                <div className="text-[10.5px] text-[#8B919C] leading-none">{st.k}</div>
+                <div className="mt-1 text-[13px] font-mono-num font-semibold text-[#E5E7EB] leading-none">{st.v}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Ability: name, mana, description with this star level's numbers highlighted */}
+        {champ.ability?.desc && (
+          <div className="px-3 pt-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[13px] font-semibold text-[#F3F4F6] truncate">{abilityName(champ)}</span>
+              {champ.stats && champ.stats.mana > 0 && (
+                <span className="shrink-0 text-[11px] font-mono-num text-[#7DB7FF]">
+                  {champ.stats.initialMana}/{champ.stats.mana} {tx('mana', 'năng lượng')}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-[12px] leading-[1.5] text-[#B8BEC8] line-clamp-5 whitespace-pre-line">
+              {highlightStarValues(abilityDesc(champ), stars)}
+            </p>
+          </div>
+        )}
+
         {/* Items: what the unit holds on this board, else its usual best items */}
         {itemRow.length > 0 && (
           <div className="px-3 pt-2.5 pb-3">
@@ -945,7 +1008,7 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
     <PortalTooltipShell
       disabled={disabled}
       className={className}
-      widthClass="w-[272px]"
+      widthClass="w-[300px]"
       renderContent={renderChampionCard}
     >
       {children}
