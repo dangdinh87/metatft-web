@@ -3,9 +3,15 @@
  *
  * - `live`: the set ranked players are on today. Server-side code (match sync, clustering) always
  *   uses it, because the Riot matches we pull belong to it.
- * - `pbe`: next set, from PBE data. Stats are provisional.
+ * - `pbe`: next set, from PBE data. Stats are provisional. It gets the `/pbe` hub and that hub's
+ *   SEO (sitemap, llms.txt, FAQ, footer link); with no `pbe` entry in SETS, /pbe redirects to the
+ *   tier list (see retiredPbeRedirect in lib/seo/page-seo.ts).
+ * - `archive`: a finished set kept reachable (`?set=`, set picker) as a lazy chunk. Static data
+ *   only: no live stats and no pages of its own in the sitemap.
  *
- * The browser picks a set from `/pbe`, `?set=` or the last choice saved in localStorage, falling
+ * Changing the live set: docs/set-cutover-runbook.md.
+ *
+ * The browser picks a set from `/pbe`, `?set=` or the last PBE choice saved in localStorage, falling
  * back to the live set. Switching happens in place (no page reload): `switchActiveSet` loads the
  * set's data chunk if needed (set-datasets.ts), swaps the module-level data, then the React tree
  * remounts under the new set inside a View Transition (cross-fade). Modules that derive module-level caches from the
@@ -13,7 +19,7 @@
  */
 import { loadSetBundle } from './set-datasets';
 
-export type SetStatus = 'live' | 'pbe';
+export type SetStatus = 'live' | 'pbe' | 'archive';
 
 export interface SetInfo {
   setNumber: number;
@@ -24,8 +30,8 @@ export interface SetInfo {
 }
 
 export const SETS: readonly SetInfo[] = [
-  { setNumber: 19, patch: '19.1', status: 'pbe', nameVi: 'Nhạc Hội Muôn Màu', nameEn: 'Prismatic Tour' },
-  { setNumber: 18, patch: '18.7', status: 'live', nameVi: 'Khu Rừng Mê Hoặc', nameEn: 'Enchanted Wilds' },
+  { setNumber: 19, patch: '19.1', status: 'live', nameVi: 'Nhạc Hội Muôn Màu', nameEn: 'Prismatic Tour' },
+  { setNumber: 18, patch: '18.7', status: 'archive', nameVi: 'Khu Rừng Mê Hoặc', nameEn: 'Enchanted Wilds' },
 ];
 
 export const LIVE_SET_NUMBER = SETS.find((s) => s.status === 'live')!.setNumber;
@@ -58,8 +64,11 @@ function readActiveSetNumber(): number {
   try {
     const fromUrl = setNumberFromUrl(window.location.href);
     if (fromUrl !== null) return fromUrl;
+    // Only a saved PBE choice sticks. A saved live/archive number is stale after a set cutover
+    // (someone who picked Set 18 while it was live must land on the new live set, not the archive);
+    // an archive set stays reachable through its ?set= URL.
     const fromStorage = Number(window.localStorage.getItem(STORAGE_KEY));
-    if (isKnownSet(fromStorage)) return fromStorage;
+    if (isKnownSet(fromStorage) && setInfo(fromStorage).status === 'pbe') return fromStorage;
   } catch {
     // Private mode / blocked storage: use the live set.
   }

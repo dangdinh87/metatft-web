@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Season art (#set-backdrop, the usual LCP element): request it before the app chunks -->
-    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set18-640.webp" media="(max-width: 1279px)" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set18-1320.webp" media="(min-width: 1280px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set19-640.webp" media="(max-width: 1279px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set19-1320.webp" media="(min-width: 1280px)" fetchpriority="high" />
     <meta name="theme-color" content="#090B10" />
     <!-- Brand Favicons & Touch Icon -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -75,17 +75,19 @@
   <body class="bg-[#111318] text-[#E4E7EC] antialiased selection:bg-[#D4A853]/25 selection:text-[#F5D388]">
     <div id="set-backdrop" aria-hidden="true"></div>
     <script>
-      // Pick the set's art before first paint (same rules as set-registry.ts: /pbe, ?set=, saved choice).
-      // 19 = the PBE set; keep in sync with SETS when the sets change.
+      // Pick the set's art before first paint (same rules as set-registry.ts: /pbe, ?set=, a saved
+      // PBE choice). Keep these three in sync with SETS (and the preload links above) when the sets
+      // change: docs/set-cutover-runbook.md. PBE = the PBE set's number, 0 while no set is on the PBE.
       (function () {
-        var n = 18;
+        var LIVE = 19, ARCHIVE = [18], PBE = 0;
+        var n = LIVE;
         try {
           var u = new URL(location.href);
-          if (/^(\/[a-z]{2}(-[a-z]{2})?)?\/pbe\/?$/.test(u.pathname)) n = 19;
-          else if (u.searchParams.get('set')) n = Number(u.searchParams.get('set'));
-          else if (localStorage.getItem('metatft:set')) n = Number(localStorage.getItem('metatft:set'));
+          var s = Number(u.searchParams.get('set'));
+          if (PBE && /^(\/[a-z]{2}(-[a-z]{2})?)?\/pbe\/?$/.test(u.pathname)) n = PBE;
+          else if (s === PBE || ARCHIVE.indexOf(s) !== -1) n = s || LIVE;
+          else if (PBE && Number(localStorage.getItem('metatft:set')) === PBE) n = PBE;
         } catch (e) {}
-        if (n !== 19) n = 18;
         document.getElementById('set-backdrop').innerHTML =
           '<picture><source media="(min-width: 1280px)" srcset="/art/ambient/set' + n + '-1320.webp" type="image/webp">' +
           '<img src="/art/ambient/set' + n + '-640.webp" alt="" fetchpriority="high" decoding="async"></picture><div class="vignette"></div>';

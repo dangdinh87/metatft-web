@@ -662,8 +662,8 @@ const dataset = {
   setNumber: 19,
   setName: 'Mùa 19: Nhạc Hội Muôn Màu',
   setNameEn: 'Set 19: Prismatic Tour',
-  patchLabel: 'Bản 19.1 PBE • Mùa 19 (tạm)',
-  patchLabelEn: 'Patch 19.1 PBE • Set 19 (provisional)',
+  patchLabel: 'Bản 19.1 • Mùa 19',
+  patchLabelEn: 'Patch 19.1 • Set 19',
   ddragonVersion: DDRAGON_VERSION,
   provisional: true,
   dataSources: [
@@ -749,8 +749,8 @@ for (const c of [...comps].sort((a, b) => a.stats.avg_placement - b.stats.avg_pl
     id: compId,
     name: compName(c.api_name, 'vi'),
     nameEn: compName(c.api_name, 'en'),
-    subtitle: `Chủ lực: ${carries.map((k) => nameOf(k, 'vi')).join(', ')} • dữ liệu PBE`,
-    subtitleEn: `Carries: ${carries.map((k) => nameOf(k, 'en')).join(', ')} • PBE data`,
+    subtitle: `Chủ lực: ${carries.map((k) => nameOf(k, 'vi')).join(', ')}`,
+    subtitleEn: `Carries: ${carries.map((k) => nameOf(k, 'en')).join(', ')}`,
     tier: TIER_LETTER[c.stats.tier] || 'B',
     playstyle: PLAYSTYLE[tag] || 'Standard',
     difficulty: 'Trung bình',
@@ -767,12 +767,12 @@ for (const c of [...comps].sort((a, b) => a.stats.avg_placement - b.stats.avg_pl
       (w) => `${nameOf(w.name, 'vi')} ${w.unit_star_level}★: hạng TB ${round2(w.avg_placement)} (không có: ${round2(w.avg_placement_without)})`
     ),
     guide: [stageGuide(c.strategy, 'vi'), `Ưu tiên đồ: ${(c.carousel_priority || []).map((i) => items.find((x) => x.apiName === canonicalItemId(i))?.name || i).join(', ')}`].filter(Boolean),
-    tags: [...traitsOfComp.map((t) => nameOf(t, 'vi')), PLAYSTYLE[tag] || 'Standard', 'PBE'],
+    tags: [...traitsOfComp.map((t) => nameOf(t, 'vi')), PLAYSTYLE[tag] || 'Standard'],
     gamesSampled: c.stats.nb_games,
     placeHist: [1, 2, 3, 4, 5, 6, 7, 8].map((p) => round2((c.distributions?.placement_distribution?.[p] || 0) * 100)),
   });
   coachingEn[compId] = {
-    tags: [...traitsOfComp.map((t) => nameOf(t, 'en')), PLAYSTYLE[tag] || 'Standard', 'PBE'],
+    tags: [...traitsOfComp.map((t) => nameOf(t, 'en')), PLAYSTYLE[tag] || 'Standard'],
     whenToPlay: winCond.map(
       (w) => `${nameOf(w.name, 'en')} ${w.unit_star_level}★: avg place ${round2(w.avg_placement)} (without: ${round2(w.avg_placement_without)})`
     ),

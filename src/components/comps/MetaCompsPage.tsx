@@ -999,6 +999,16 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 'Bản xem trước PBE (tạm): số liệu PBE toàn cầu, mọi rank, chưa có trận xếp hạng'
               )}
             </span>
+          ) : ACTIVE_SET.status === 'archive' ? (
+            // A finished set: static snapshot, so no "updated N min ago"
+            <span className="text-[#9CA3AF]">
+              {tx('Archived set (snapshot, no longer updated)', 'Mùa đã lưu trữ (bản chụp, không cập nhật nữa)')}
+              {patchNumber && (
+                <>
+                  {' '}· {tx('patch', 'bản')} <span className="font-mono-num">{patchNumber}</span>
+                </>
+              )}
+            </span>
           ) : (
             // Short freshness line only: the data source (servers, ranks) is not spelled out to users
             <>

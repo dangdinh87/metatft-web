@@ -918,5 +918,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Riot Games API, synced every 15 minutes": "Riot Games API，每 15 分鐘同步",
   "Comps": "陣容",
   "Language": "語言",
-  "Site": "網站"
+  "Site": "網站",
+  "Archive": "封存",
+  "Archived set (snapshot, no longer updated)": "已封存賽季(快照,不再更新)"
 };

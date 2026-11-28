@@ -918,5 +918,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Riot Games API, synced every 15 minutes": "Riot Games API ซิงค์ทุก 15 นาที",
   "Comps": "คอมพ์",
   "Language": "ภาษา",
-  "Site": "เว็บไซต์"
+  "Site": "เว็บไซต์",
+  "Archive": "เก็บถาวร",
+  "Archived set (snapshot, no longer updated)": "ซีซันที่เก็บถาวร (ภาพรวม ณ ช่วงหนึ่ง ไม่มีการอัปเดตอีก)"
 };

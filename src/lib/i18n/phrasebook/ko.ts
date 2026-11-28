@@ -918,5 +918,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Riot Games API, synced every 15 minutes": "Riot Games API, 15분마다 동기화",
   "Comps": "덱",
   "Language": "언어",
-  "Site": "사이트"
+  "Site": "사이트",
+  "Archive": "보관",
+  "Archived set (snapshot, no longer updated)": "보관된 시즌 (스냅숏, 더 이상 업데이트되지 않음)"
 };

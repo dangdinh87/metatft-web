@@ -14,6 +14,7 @@ function buildUiDictionary() {
   const SN = ACTIVE_SET.setNumber;
   const PBE_VI = ACTIVE_SET.status === 'pbe' ? ' (PBE, tạm)' : '';
   const PBE_EN = ACTIVE_SET.status === 'pbe' ? ' (PBE, provisional)' : '';
+  const ARCHIVED = ACTIVE_SET.status === 'archive';
 
   return {
     vi: {
@@ -26,7 +27,7 @@ function buildUiDictionary() {
       'nav.quickSearch': 'Tìm nhanh',
       'nav.searchPlaceholder': 'Riot ID, ví dụ Tên#TAG',
       'nav.langSwitchTitle': 'Chọn ngôn ngữ',
-      'footer.tagline': `METATFT · MÙA ${SN}: ${ACTIVE_SET.nameVi.toUpperCase()} · ${ACTIVE_SET.status === 'pbe' ? 'DỮ LIỆU PBE TẠM THỜI' : 'DỮ LIỆU XẾP HẠNG TRỰC TIẾP'}`,
+      'footer.tagline': `METATFT · MÙA ${SN}: ${ACTIVE_SET.nameVi.toUpperCase()} · ${ACTIVE_SET.status === 'pbe' ? 'DỮ LIỆU PBE TẠM THỜI' : ARCHIVED ? 'DỮ LIỆU LƯU TRỮ' : 'DỮ LIỆU XẾP HẠNG TRỰC TIẾP'}`,
       'set18.name': ACTIVE_SET.nameVi,
       'set18.fullTitle': `Mùa ${SN}: ${ACTIVE_SET.nameVi}`,
 
@@ -245,7 +246,7 @@ function buildUiDictionary() {
       'nav.quickSearch': 'Quick search',
       'nav.searchPlaceholder': 'Riot ID, e.g. Name#TAG',
       'nav.langSwitchTitle': 'Choose language',
-      'footer.tagline': `METATFT · SET ${SN}: ${ACTIVE_SET.nameEn.toUpperCase()} · ${ACTIVE_SET.status === 'pbe' ? 'PROVISIONAL PBE DATA' : 'LIVE RANKED TELEMETRY'}`,
+      'footer.tagline': `METATFT · SET ${SN}: ${ACTIVE_SET.nameEn.toUpperCase()} · ${ACTIVE_SET.status === 'pbe' ? 'PROVISIONAL PBE DATA' : ARCHIVED ? 'ARCHIVED DATA' : 'LIVE RANKED TELEMETRY'}`,
       'set18.name': ACTIVE_SET.nameEn,
       'set18.fullTitle': `Set ${SN}: ${ACTIVE_SET.nameEn}`,
 

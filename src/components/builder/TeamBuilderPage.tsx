@@ -519,7 +519,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         effectiveTitle
           .toLowerCase()
           .replace(/[^a-z0-9]+/gi, '-')
-          .replace(/^-|-$/g, '') || 'metatft-set18';
+          .replace(/^-|-$/g, '') || `metatft-set${tftData.setNumber}`;
 
       if (blob.type.includes('svg') && typeof document !== 'undefined') {
         const svgUrl = URL.createObjectURL(blob);

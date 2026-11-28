@@ -35,6 +35,7 @@ import {
   buildSitemapIndexXml,
   injectSeoIntoHtml,
   isPagePath,
+  retiredPbeRedirect,
 } from '../src/lib/seo/page-seo';
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
 import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
@@ -1061,9 +1062,19 @@ async function renderSeoHtmlForDev(html: string, originalUrl: string, fallbackOr
   return (await renderSeoHtmlForDevWithStatus(html, originalUrl, fallbackOrigin)).html;
 }
 
-/** /robots.txt, /sitemap.xml (index) and /sitemaps/{locale}.xml for dev + preview servers. */
+/**
+ * /robots.txt, /sitemap.xml (index) and /sitemaps/{locale}.xml for dev + preview servers, plus the
+ * /pbe redirect the Worker answers while no set is on the PBE.
+ */
 async function handleSeoFileRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   const pathname = (req.url || '/').split('?')[0];
+  const pbeGone = req.method === 'GET' ? retiredPbeRedirect(pathname) : null;
+  if (pbeGone) {
+    res.statusCode = 302;
+    res.setHeader('Location', pbeGone);
+    res.end();
+    return true;
+  }
   const localeSitemap = /^\/sitemaps\/([a-z-]+)\.xml$/.exec(pathname);
   if (pathname !== '/robots.txt' && pathname !== '/sitemap.xml' && pathname !== '/llms.txt' && !localeSitemap) return false;
   const origin = normalizeOrigin(DEFAULT_SITE_ORIGIN) || `http://${req.headers.host || '127.0.0.1:5174'}`;

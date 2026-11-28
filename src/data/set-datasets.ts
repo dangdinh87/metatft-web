@@ -1,17 +1,20 @@
 // Per-set data bundles (dataset JSON + meta comps + EN coaching), keyed by set number.
 //
-// The live set ships in the initial bundle (static import below), so the tier list renders with no
-// extra request. Every other set (today: Set 19 on PBE) is a separate chunk fetched on demand:
-// - gameData.ts awaits it at load when the page opens on that set (/pbe or ?set=19),
+// The live set (today: Set 19) ships in the initial bundle (static import below), so the tier list
+// renders with no extra request. Every other set (today: Set 18, archived) is a separate chunk
+// fetched on demand:
+// - gameData.ts awaits it at load when the page opens on that set (?set=18, or /pbe for a PBE set),
 // - set-registry.ts awaits it before an in-place set switch,
 // - the Navbar set menu warms it on hover.
-// Keeping the PBE set out of the first load cuts ~0.75 MB of JS parse from every live-set visit.
+// Keeping the other sets out of the first load cuts ~0.9 MB of JS parse from every live-set visit.
 //
 // When the live set changes, move its static import here and turn the old one into a loader
-// (and point the backdrop preload in index.html at the new set's art).
+// (and point the backdrop preload in index.html at the new set's art). Full steps:
+// docs/set-cutover-runbook.md.
 import type { MetaComp, TftSetDataset } from '../types/tft';
-import liveDataset from './tft-set18.json';
-import { COMP_COACHING_EN as liveCoachingEn, META_COMPS as liveComps } from './meta-comps-set18';
+import liveDataset from './tft-set19.json';
+import liveCompsJson from './meta-comps-set19.json';
+import liveCoachingEn from './meta-comps-set19-coaching-en.json';
 
 export interface CompCoachingEn {
   tags: string[];
@@ -26,20 +29,23 @@ export interface SetBundle {
 }
 
 const LOADED = new Map<number, SetBundle>([
-  [18, { data: liveDataset as unknown as TftSetDataset, comps: liveComps, coachingEn: liveCoachingEn }],
+  [
+    19,
+    {
+      data: liveDataset as unknown as TftSetDataset,
+      comps: liveCompsJson as unknown as MetaComp[],
+      coachingEn: liveCoachingEn as Record<string, CompCoachingEn>,
+    },
+  ],
 ]);
 
 const LOADERS: Record<number, () => Promise<SetBundle>> = {
-  19: async () => {
-    const [data, comps, coaching] = await Promise.all([
-      import('./tft-set19.json'),
-      import('./meta-comps-set19.json'),
-      import('./meta-comps-set19-coaching-en.json'),
-    ]);
+  18: async () => {
+    const [data, comps] = await Promise.all([import('./tft-set18.json'), import('./meta-comps-set18')]);
     return {
       data: data.default as unknown as TftSetDataset,
-      comps: comps.default as unknown as MetaComp[],
-      coachingEn: coaching.default as Record<string, CompCoachingEn>,
+      comps: comps.META_COMPS,
+      coachingEn: comps.COMP_COACHING_EN,
     };
   },
 };
@@ -71,7 +77,10 @@ export function loadSetBundle(setNumber: number): Promise<SetBundle | undefined>
   return pending;
 }
 
-/** Server/Worker entry points: load every set before serving (the /pbe hub reads the PBE set). */
-export function loadAllSetBundles(): Promise<unknown> {
-  return Promise.all(Object.keys(LOADERS).map((n) => loadSetBundle(Number(n))));
+/**
+ * Server/Worker entry point: load these sets before serving. Pass the PBE set(s): the /pbe hub
+ * renders them server-side. The live set is already in memory and an archive set is browser-only.
+ */
+export function loadSetBundles(setNumbers: readonly number[]): Promise<unknown> {
+  return Promise.all(setNumbers.map((n) => loadSetBundle(n)));
 }

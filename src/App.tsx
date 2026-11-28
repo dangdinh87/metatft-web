@@ -36,7 +36,7 @@ import {
   type PlayerRef,
   type SiteRoute,
 } from './lib/seo/site-routes';
-import { PBE_SET, isPbeActive } from './data/set-registry';
+import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER, isPbeActive } from './data/set-registry';
 import { HomeFaq } from './components/seo/HomeFaq';
 import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
@@ -234,8 +234,10 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
   // The explorer's filters (?type=&unit=&trait=&item=) ride the URL only while the explorer itself is shown
   const explorerShown = state.tab === 'explorer' && !state.detail && !state.legal && !state.news && !state.set19;
   if (!explorerShown) for (const key of EXPLORER_PARAMS) url.searchParams.delete(key);
-  // Outside /pbe, keep the PBE dataset across reloads with ?set=
-  if (isPbeActive() && !(state.tab === 'comps' && !state.detail)) url.searchParams.set('set', String(PBE_SET!.setNumber));
+  // A non-live set (PBE or archive) rides along on ?set= so a reload keeps it; the PBE tier list
+  // is the exception, its set is implied by the /pbe path
+  const pbeHub = isPbeActive() && state.tab === 'comps' && !state.detail;
+  if (ACTIVE_SET_NUMBER !== LIVE_SET_NUMBER && !pbeHub) url.searchParams.set('set', String(ACTIVE_SET_NUMBER));
   else url.searchParams.delete('set');
   for (const key of dropParams) url.searchParams.delete(key);
   return `${url.pathname}${url.search}${url.hash}`;
@@ -729,7 +731,7 @@ export function App() {
                     onOpenInBuilder={handleOpenInBuilder}
                   />
                   <LatestArticlesStrip />
-                  {!isPbeActive() && <HomeFaq region={region} />}
+                  {ACTIVE_SET_NUMBER === LIVE_SET_NUMBER && <HomeFaq region={region} />}
                 </>
               )}
               {activeTab === 'explorer' && (

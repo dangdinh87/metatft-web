@@ -837,6 +837,18 @@ function buildArticlePage(
   };
 }
 
+/**
+ * Where /pbe (any locale prefix) goes while no set is on the PBE: the same locale's tier list, so
+ * the indexed hub URL never turns into a 404. 302 rather than 301 because the hub returns with the
+ * next PBE set, and browsers cache a 301 for good. null when /pbe is a real page or the path isn't /pbe.
+ */
+export function retiredPbeRedirect(pathname: string): string | null {
+  if (PBE_SET) return null;
+  const route = parseSitePath(pathname);
+  if (!route?.pbe) return null;
+  return buildSitePath({ ...route, pbe: false }).pathname;
+}
+
 /** /pbe: next-set tier list from the bundled PBE dataset (VI/EN). */
 function buildPbePage(lang: SiteLang): PageParts | null {
   if (!PBE_SET) return null;

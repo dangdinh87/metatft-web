@@ -9,7 +9,8 @@ import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-sna
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { META_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
-import { loadAllSetBundles } from '../src/data/set-datasets';
+import { loadSetBundles } from '../src/data/set-datasets';
+import { SETS } from '../src/data/set-registry';
 import {
   computeEntityStats,
   fetchRegionChallengerLeaderboard,
@@ -30,6 +31,7 @@ import {
   buildSitemapIndexXml,
   injectSeoIntoHtml,
   isPagePath,
+  retiredPbeRedirect,
   type SeoSyncInfo,
 } from '../src/lib/seo/page-seo';
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
@@ -358,12 +360,13 @@ function computeWorkerLeakHeuristic(profile: PlayerProfile): LeakFinderResult {
 
 const app = new Hono<{ Bindings: WorkerEnv }>();
 
-// Non-live sets (the PBE set for /pbe and its SEO) are lazy chunks in the browser build; load them
-// once per isolate before serving. The imports are bundled into the Worker, so no I/O happens here.
+// The PBE set (for /pbe and its SEO), when there is one, is a lazy chunk in the browser build; load
+// it once per isolate before serving. The imports are bundled into the Worker, so no I/O happens
+// here. The live set is a static import and an archive set is only ever shown in the browser.
 let allSetsLoaded = false;
 app.use('*', async (_c, next) => {
   if (!allSetsLoaded) {
-    await loadAllSetBundles();
+    await loadSetBundles(SETS.filter((s) => s.status === 'pbe').map((s) => s.setNumber));
     allSetsLoaded = true;
   }
   await next();
@@ -829,6 +832,11 @@ app.all('*', async (c) => {
 });
 
 async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Promise<Response> {
+  // /pbe is an indexed URL: with no set on the PBE it goes to the tier list, not a 404
+  // (checked before the trailing-slash rule so /pbe/ is one hop)
+  const pbeGone = retiredPbeRedirect(reqUrl.pathname);
+  if (pbeGone) return Response.redirect(new URL(pbeGone, reqUrl).toString(), 302);
+
   // Trailing-slash normalization → one canonical URL per page
   if (reqUrl.pathname.length > 1 && reqUrl.pathname.endsWith('/')) {
     const target = new URL(reqUrl);

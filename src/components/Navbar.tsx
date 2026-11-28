@@ -220,7 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       { id: 'players', label: t('nav.players') },
       {
         id: 'database',
-        // Set number follows the active dataset (live 18 / PBE 19), so it is not a fixed dictionary string
+        // Set number follows the active dataset (see set-registry.ts), so it is not a fixed dictionary string
         label:
           locale === 'vi' ? 'Dữ liệu' : locale === 'en' ? 'Database' : SEO_COPY[locale].tabLabel.database,
       },
@@ -364,10 +364,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {/* Solid status badge (no outline), only in the menu; the trigger hides it */}
                   <span
                     className={`set-status-note self-center inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
-                      set.status === 'live' ? 'bg-[#10B981] text-[#06281C]' : 'bg-[#F5A623] text-[#2B1A02]'
+                      set.status === 'live'
+                        ? 'bg-[#10B981] text-[#06281C]'
+                        : set.status === 'pbe'
+                          ? 'bg-[#F5A623] text-[#2B1A02]'
+                          : 'bg-white/[0.14] text-[#C9CDD4]'
                     }`}
                   >
-                    {set.status === 'live' ? 'Live' : 'PBE'}
+                    {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Archive', 'Lưu trữ')}
                   </span>
                 </span>
               ),

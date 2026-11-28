@@ -3,8 +3,8 @@
     "id": "s19-encore19-heartsteel19-ezreal19",
     "name": "Encore Heartsteel Ezreal",
     "nameEn": "Encore Heartsteel Ezreal",
-    "subtitle": "Chủ lực: Ezreal, Nasus, Lucian • dữ liệu PBE",
-    "subtitleEn": "Carries: Ezreal, Nasus, Lucian • PBE data",
+    "subtitle": "Chủ lực: Ezreal, Nasus, Lucian",
+    "subtitleEn": "Carries: Ezreal, Nasus, Lucian",
     "tier": "S",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
@@ -110,8 +110,7 @@
     "tags": [
       "Encore",
       "Heartsteel",
-      "Slow Roll 6",
-      "PBE"
+      "Slow Roll 6"
     ],
     "gamesSampled": 4095,
     "placeHist": [
@@ -129,8 +128,8 @@
     "id": "s19-heavenscale19-xayah19-galio19",
     "name": "Cổ Phong Xayah Galio",
     "nameEn": "Gu Feng Xayah Galio",
-    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin • dữ liệu PBE",
-    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin • PBE data",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin",
+    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin",
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -244,8 +243,7 @@
     ],
     "tags": [
       "Cổ Phong",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 546,
     "placeHist": [
@@ -263,8 +261,8 @@
     "id": "s19-virtuosos19-jhin19-vladimir19",
     "name": "Cổ Điển Jhin Vladimir",
     "nameEn": "Classical Jhin Vladimir",
-    "subtitle": "Chủ lực: Jhin, Thresh, Vladimir • dữ liệu PBE",
-    "subtitleEn": "Carries: Jhin, Thresh, Vladimir • PBE data",
+    "subtitle": "Chủ lực: Jhin, Thresh, Vladimir",
+    "subtitleEn": "Carries: Jhin, Thresh, Vladimir",
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -379,8 +377,7 @@
     ],
     "tags": [
       "Cổ Điển",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 8910,
     "placeHist": [
@@ -398,8 +395,8 @@
     "id": "s19-heavenscale19-xayah19-missfortune19",
     "name": "Cổ Phong Xayah Miss Fortune",
     "nameEn": "Gu Feng Xayah Miss Fortune",
-    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin • dữ liệu PBE",
-    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin • PBE data",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin",
+    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin",
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -513,8 +510,7 @@
     ],
     "tags": [
       "Cổ Phong",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 727,
     "placeHist": [
@@ -532,8 +528,8 @@
     "id": "s19-heavenscale19-xayah19-leona19",
     "name": "Cổ Phong Xayah Leona",
     "nameEn": "Gu Feng Xayah Leona",
-    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin • dữ liệu PBE",
-    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin • PBE data",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Lee Sin",
+    "subtitleEn": "Carries: Xayah, Wukong, Lee Sin",
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -648,8 +644,7 @@
     ],
     "tags": [
       "Cổ Phong",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 1373,
     "placeHist": [
@@ -667,8 +662,8 @@
     "id": "s19-mosher19-viego19",
     "name": "Đồ Tể Viego",
     "nameEn": "Slayer Viego",
-    "subtitle": "Chủ lực: Viego, Amumu, Briar • dữ liệu PBE",
-    "subtitleEn": "Carries: Viego, Amumu, Briar • PBE data",
+    "subtitle": "Chủ lực: Viego, Amumu, Briar",
+    "subtitleEn": "Carries: Viego, Amumu, Briar",
     "tier": "S",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -765,8 +760,7 @@
     ],
     "tags": [
       "Đồ Tể",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 3971,
     "placeHist": [
@@ -784,8 +778,8 @@
     "id": "s19-ionicspark19-jazz19-jinx19",
     "name": "Ionic Spark Jazz Jinx",
     "nameEn": "Ionic Spark Jazz Jinx",
-    "subtitle": "Chủ lực: Jinx, Shyvana, Mel • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Shyvana, Mel • PBE data",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Mel",
+    "subtitleEn": "Carries: Jinx, Shyvana, Mel",
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -902,8 +896,7 @@
     "tags": [
       "Ionic Spark",
       "Jazz",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 2431,
     "placeHist": [
@@ -921,8 +914,8 @@
     "id": "s19-ionicspark19-jinx19-aurora19",
     "name": "Ionic Spark Jinx Aurora",
     "nameEn": "Ionic Spark Jinx Aurora",
-    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen",
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -1035,8 +1028,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 6913,
     "placeHist": [
@@ -1054,8 +1046,8 @@
     "id": "s19-swiftstriker19-jazz19-zeri19",
     "name": "Tốc Kích Jazz Zeri",
     "nameEn": "Swiftstriker Jazz Zeri",
-    "subtitle": "Chủ lực: Zeri, Dr. Mundo, Vi • dữ liệu PBE",
-    "subtitleEn": "Carries: Zeri, Dr. Mundo, Vi • PBE data",
+    "subtitle": "Chủ lực: Zeri, Dr. Mundo, Vi",
+    "subtitleEn": "Carries: Zeri, Dr. Mundo, Vi",
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -1171,8 +1163,7 @@
     "tags": [
       "Tốc Kích",
       "Jazz",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 6200,
     "placeHist": [
@@ -1190,8 +1181,8 @@
     "id": "s19-glitterbomb19-kobuko19",
     "name": "Hyperpop Kobuko",
     "nameEn": "Hyperpop Kobuko",
-    "subtitle": "Chủ lực: Kobuko, Ziggs, Teemo • dữ liệu PBE",
-    "subtitleEn": "Carries: Kobuko, Ziggs, Teemo • PBE data",
+    "subtitle": "Chủ lực: Kobuko, Ziggs, Teemo",
+    "subtitleEn": "Carries: Kobuko, Ziggs, Teemo",
     "tier": "S",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
@@ -1289,8 +1280,7 @@
     ],
     "tags": [
       "Hyperpop",
-      "Slow Roll 5",
-      "PBE"
+      "Slow Roll 5"
     ],
     "gamesSampled": 11573,
     "placeHist": [
@@ -1308,8 +1298,8 @@
     "id": "s19-illbeats19-demonvision19-draven19",
     "name": "Illbeats Rock Draven",
     "nameEn": "Illbeats Rock Draven",
-    "subtitle": "Chủ lực: Draven, Braum, Kai'Sa • dữ liệu PBE",
-    "subtitleEn": "Carries: Draven, Braum, Kai'Sa • PBE data",
+    "subtitle": "Chủ lực: Draven, Braum, Kai'Sa",
+    "subtitleEn": "Carries: Draven, Braum, Kai'Sa",
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -1403,8 +1393,7 @@
     "tags": [
       "Illbeats",
       "Rock",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 656,
     "placeHist": [
@@ -1422,8 +1411,8 @@
     "id": "s19-ionicspark19-heavenscale19-xayah19",
     "name": "Ionic Spark Cổ Phong Xayah",
     "nameEn": "Ionic Spark Gu Feng Xayah",
-    "subtitle": "Chủ lực: Xayah, Ngộ Không, Jinx • dữ liệu PBE",
-    "subtitleEn": "Carries: Xayah, Wukong, Jinx • PBE data",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Jinx",
+    "subtitleEn": "Carries: Xayah, Wukong, Jinx",
     "tier": "A",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -1539,8 +1528,7 @@
     "tags": [
       "Ionic Spark",
       "Cổ Phong",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 521,
     "placeHist": [
@@ -1558,8 +1546,8 @@
     "id": "s19-prodigy19-malzahar19-leona19",
     "name": "Phi Thường Malzahar Leona",
     "nameEn": "Prodigy Malzahar Leona",
-    "subtitle": "Chủ lực: Malzahar, Alune, Ekko • dữ liệu PBE",
-    "subtitleEn": "Carries: Malzahar, Alune, Ekko • PBE data",
+    "subtitle": "Chủ lực: Malzahar, Alune, Ekko",
+    "subtitleEn": "Carries: Malzahar, Alune, Ekko",
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -1668,8 +1656,7 @@
     ],
     "tags": [
       "Phi Thường",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 1070,
     "placeHist": [
@@ -1687,8 +1674,8 @@
     "id": "s19-mosher19-viego19-2",
     "name": "Đồ Tể Viego",
     "nameEn": "Slayer Viego",
-    "subtitle": "Chủ lực: Viego, Briar, Yorick • dữ liệu PBE",
-    "subtitleEn": "Carries: Viego, Briar, Yorick • PBE data",
+    "subtitle": "Chủ lực: Viego, Briar, Yorick",
+    "subtitleEn": "Carries: Viego, Briar, Yorick",
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -1793,8 +1780,7 @@
     ],
     "tags": [
       "Đồ Tể",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 1048,
     "placeHist": [
@@ -1812,8 +1798,8 @@
     "id": "s19-bodyguard19-renataglasc19",
     "name": "Vệ Sĩ Renata Glasc",
     "nameEn": "Bodyguard Renata Glasc",
-    "subtitle": "Chủ lực: Renata Glasc, Jax, Nasus • dữ liệu PBE",
-    "subtitleEn": "Carries: Renata Glasc, Jax, Nasus • PBE data",
+    "subtitle": "Chủ lực: Renata Glasc, Jax, Nasus",
+    "subtitleEn": "Carries: Renata Glasc, Jax, Nasus",
     "tier": "S",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
@@ -1910,8 +1896,7 @@
     ],
     "tags": [
       "Vệ Sĩ",
-      "Slow Roll 6",
-      "PBE"
+      "Slow Roll 6"
     ],
     "gamesSampled": 4198,
     "placeHist": [
@@ -1929,8 +1914,8 @@
     "id": "s19-bodyguard19-jax19",
     "name": "Vệ Sĩ Jax",
     "nameEn": "Bodyguard Jax",
-    "subtitle": "Chủ lực: Renata Glasc, Jax, Nasus • dữ liệu PBE",
-    "subtitleEn": "Carries: Renata Glasc, Jax, Nasus • PBE data",
+    "subtitle": "Chủ lực: Renata Glasc, Jax, Nasus",
+    "subtitleEn": "Carries: Renata Glasc, Jax, Nasus",
     "tier": "A",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
@@ -2026,8 +2011,7 @@
     ],
     "tags": [
       "Vệ Sĩ",
-      "Slow Roll 6",
-      "PBE"
+      "Slow Roll 6"
     ],
     "gamesSampled": 2604,
     "placeHist": [
@@ -2045,8 +2029,8 @@
     "id": "s19-prodigy19-malzahar19-braum19",
     "name": "Phi Thường Malzahar Braum",
     "nameEn": "Prodigy Malzahar Braum",
-    "subtitle": "Chủ lực: Malzahar, Ekko, Alune • dữ liệu PBE",
-    "subtitleEn": "Carries: Malzahar, Ekko, Alune • PBE data",
+    "subtitle": "Chủ lực: Malzahar, Ekko, Alune",
+    "subtitleEn": "Carries: Malzahar, Ekko, Alune",
     "tier": "S",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -2142,8 +2126,7 @@
     ],
     "tags": [
       "Phi Thường",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 4989,
     "placeHist": [
@@ -2161,8 +2144,8 @@
     "id": "s19-ionicspark19-jinx19-shyvana19",
     "name": "Ionic Spark Jinx Shyvana",
     "nameEn": "Ionic Spark Jinx Shyvana",
-    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen",
     "tier": "B",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -2266,8 +2249,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 378,
     "placeHist": [
@@ -2285,8 +2267,8 @@
     "id": "s19-demonvision19-vayne19-swain19",
     "name": "Rock Vayne Swain",
     "nameEn": "Rock Vayne Swain",
-    "subtitle": "Chủ lực: Vayne, Pyke, Swain • dữ liệu PBE",
-    "subtitleEn": "Carries: Vayne, Pyke, Swain • PBE data",
+    "subtitle": "Chủ lực: Vayne, Pyke, Swain",
+    "subtitleEn": "Carries: Vayne, Pyke, Swain",
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -2397,8 +2379,7 @@
     ],
     "tags": [
       "Rock",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 7760,
     "placeHist": [
@@ -2416,8 +2397,8 @@
     "id": "s19-heartsteel19-aphelios19",
     "name": "Heartsteel Aphelios",
     "nameEn": "Heartsteel Aphelios",
-    "subtitle": "Chủ lực: Aphelios, Alune, Yone • dữ liệu PBE",
-    "subtitleEn": "Carries: Aphelios, Alune, Yone • PBE data",
+    "subtitle": "Chủ lực: Aphelios, Alune, Yone",
+    "subtitleEn": "Carries: Aphelios, Alune, Yone",
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -2526,8 +2507,7 @@
     ],
     "tags": [
       "Heartsteel",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 5575,
     "placeHist": [
@@ -2545,8 +2525,8 @@
     "id": "s19-trickshot19-pentakill19-draven19",
     "name": "Xạ Thuật Sư Pentakill Draven",
     "nameEn": "Trickshot Pentakill Draven",
-    "subtitle": "Chủ lực: Draven, Braum, Viego • dữ liệu PBE",
-    "subtitleEn": "Carries: Draven, Braum, Viego • PBE data",
+    "subtitle": "Chủ lực: Draven, Braum, Viego",
+    "subtitleEn": "Carries: Draven, Braum, Viego",
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -2645,8 +2625,7 @@
     "tags": [
       "Xạ Thuật Sư",
       "Pentakill",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 1784,
     "placeHist": [
@@ -2664,8 +2643,8 @@
     "id": "s19-ionicspark19-jinx19-annie19",
     "name": "Ionic Spark Jinx Annie",
     "nameEn": "Ionic Spark Jinx Annie",
-    "subtitle": "Chủ lực: Jinx, Gwen, Shyvana • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Gwen, Shyvana • PBE data",
+    "subtitle": "Chủ lực: Jinx, Gwen, Shyvana",
+    "subtitleEn": "Carries: Jinx, Gwen, Shyvana",
     "tier": "B",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
@@ -2769,8 +2748,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Standard",
-      "PBE"
+      "Standard"
     ],
     "gamesSampled": 1342,
     "placeHist": [
@@ -2788,8 +2766,8 @@
     "id": "s19-ionicspark19-gwen19",
     "name": "Ionic Spark Gwen",
     "nameEn": "Ionic Spark Gwen",
-    "subtitle": "Chủ lực: Gwen, Annie, Shyvana • dữ liệu PBE",
-    "subtitleEn": "Carries: Gwen, Annie, Shyvana • PBE data",
+    "subtitle": "Chủ lực: Gwen, Annie, Shyvana",
+    "subtitleEn": "Carries: Gwen, Annie, Shyvana",
     "tier": "B",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
@@ -2891,8 +2869,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Slow Roll 6",
-      "PBE"
+      "Slow Roll 6"
     ],
     "gamesSampled": 831,
     "placeHist": [
@@ -2910,8 +2887,8 @@
     "id": "s19-oceansong19-zac19-taliyah19",
     "name": "Beach Pop Zac Taliyah",
     "nameEn": "Beach Pop Zac Taliyah",
-    "subtitle": "Chủ lực: Zac, Taliyah, Graves • dữ liệu PBE",
-    "subtitleEn": "Carries: Zac, Taliyah, Graves • PBE data",
+    "subtitle": "Chủ lực: Zac, Taliyah, Graves",
+    "subtitleEn": "Carries: Zac, Taliyah, Graves",
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -3024,8 +3001,7 @@
     ],
     "tags": [
       "Beach Pop",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 2523,
     "placeHist": [
@@ -3043,8 +3019,8 @@
     "id": "s19-mosher19-heartsteel19-katarina19",
     "name": "Đồ Tể Heartsteel Katarina",
     "nameEn": "Slayer Heartsteel Katarina",
-    "subtitle": "Chủ lực: Katarina, Kayn, Sett • dữ liệu PBE",
-    "subtitleEn": "Carries: Katarina, Kayn, Sett • PBE data",
+    "subtitle": "Chủ lực: Katarina, Kayn, Sett",
+    "subtitleEn": "Carries: Katarina, Kayn, Sett",
     "tier": "C",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
@@ -3146,8 +3122,7 @@
     "tags": [
       "Đồ Tể",
       "Heartsteel",
-      "Slow Roll 5",
-      "PBE"
+      "Slow Roll 5"
     ],
     "gamesSampled": 404,
     "placeHist": [
@@ -3165,8 +3140,8 @@
     "id": "s19-pentakill19-kayle19",
     "name": "Pentakill Kayle",
     "nameEn": "Pentakill Kayle",
-    "subtitle": "Chủ lực: Kayle, Yorick, Mordekaiser • dữ liệu PBE",
-    "subtitleEn": "Carries: Kayle, Yorick, Mordekaiser • PBE data",
+    "subtitle": "Chủ lực: Kayle, Yorick, Mordekaiser",
+    "subtitleEn": "Carries: Kayle, Yorick, Mordekaiser",
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -3278,8 +3253,7 @@
     ],
     "tags": [
       "Pentakill",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 7291,
     "placeHist": [
@@ -3297,8 +3271,8 @@
     "id": "s19-demonvision19-vayne19-locke19",
     "name": "Rock Vayne Locke",
     "nameEn": "Rock Vayne Locke",
-    "subtitle": "Chủ lực: Vayne, Pyke, Yorick • dữ liệu PBE",
-    "subtitleEn": "Carries: Vayne, Pyke, Yorick • PBE data",
+    "subtitle": "Chủ lực: Vayne, Pyke, Yorick",
+    "subtitleEn": "Carries: Vayne, Pyke, Yorick",
     "tier": "B",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -3405,8 +3379,7 @@
     ],
     "tags": [
       "Rock",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 1219,
     "placeHist": [
@@ -3424,8 +3397,8 @@
     "id": "s19-ionicspark19-annie19-briar19",
     "name": "Ionic Spark Annie Briar",
     "nameEn": "Ionic Spark Annie Briar",
-    "subtitle": "Chủ lực: Jinx, Gwen, Annie • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Gwen, Annie • PBE data",
+    "subtitle": "Chủ lực: Jinx, Gwen, Annie",
+    "subtitleEn": "Carries: Jinx, Gwen, Annie",
     "tier": "B",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
@@ -3547,8 +3520,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Slow Roll 5",
-      "PBE"
+      "Slow Roll 5"
     ],
     "gamesSampled": 1396,
     "placeHist": [
@@ -3566,8 +3538,8 @@
     "id": "s19-ionicspark19-jinx19-briar19",
     "name": "Ionic Spark Jinx Briar",
     "nameEn": "Ionic Spark Jinx Briar",
-    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen",
     "tier": "A",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
@@ -3676,8 +3648,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Standard",
-      "PBE"
+      "Standard"
     ],
     "gamesSampled": 2135,
     "placeHist": [
@@ -3695,8 +3666,8 @@
     "id": "s19-ionicspark19-shyvana19",
     "name": "Ionic Spark Shyvana",
     "nameEn": "Ionic Spark Shyvana",
-    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen",
     "tier": "B",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
@@ -3809,8 +3780,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Standard",
-      "PBE"
+      "Standard"
     ],
     "gamesSampled": 1684,
     "placeHist": [
@@ -3828,8 +3798,8 @@
     "id": "s19-pentakill19-demonvision19-kayle19",
     "name": "Pentakill Rock Kayle",
     "nameEn": "Pentakill Rock Kayle",
-    "subtitle": "Chủ lực: Kayle, Yorick, Mel • dữ liệu PBE",
-    "subtitleEn": "Carries: Kayle, Yorick, Mel • PBE data",
+    "subtitle": "Chủ lực: Kayle, Yorick, Mel",
+    "subtitleEn": "Carries: Kayle, Yorick, Mel",
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -3945,8 +3915,7 @@
     "tags": [
       "Pentakill",
       "Rock",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 2171,
     "placeHist": [
@@ -3964,8 +3933,8 @@
     "id": "s19-kda19-neeko19",
     "name": "K/DA Neeko",
     "nameEn": "K/DA Neeko",
-    "subtitle": "Chủ lực: Akali, Neeko, Gragas • dữ liệu PBE",
-    "subtitleEn": "Carries: Akali, Neeko, Gragas • PBE data",
+    "subtitle": "Chủ lực: Akali, Neeko, Gragas",
+    "subtitleEn": "Carries: Akali, Neeko, Gragas",
     "tier": "A",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
@@ -4059,8 +4028,7 @@
     ],
     "tags": [
       "K/DA",
-      "Slow Roll 5",
-      "PBE"
+      "Slow Roll 5"
     ],
     "gamesSampled": 12712,
     "placeHist": [
@@ -4078,8 +4046,8 @@
     "id": "s19-ionicspark19-jinx19-elise19",
     "name": "Ionic Spark Jinx Elise",
     "nameEn": "Ionic Spark Jinx Elise",
-    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen • dữ liệu PBE",
-    "subtitleEn": "Carries: Jinx, Shyvana, Gwen • PBE data",
+    "subtitle": "Chủ lực: Jinx, Shyvana, Gwen",
+    "subtitleEn": "Carries: Jinx, Shyvana, Gwen",
     "tier": "C",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -4197,8 +4165,7 @@
     ],
     "tags": [
       "Ionic Spark",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 851,
     "placeHist": [
@@ -4216,8 +4183,8 @@
     "id": "s19-renegade19-juggernaut19-graves19",
     "name": "Ngoại Đạo Dũng Sĩ Graves",
     "nameEn": "Renegade Juggernaut Graves",
-    "subtitle": "Chủ lực: Graves, Zac, Pyke • dữ liệu PBE",
-    "subtitleEn": "Carries: Graves, Zac, Pyke • PBE data",
+    "subtitle": "Chủ lực: Graves, Zac, Pyke",
+    "subtitleEn": "Carries: Graves, Zac, Pyke",
     "tier": "C",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
@@ -4332,8 +4299,7 @@
     "tags": [
       "Ngoại Đạo",
       "Dũng Sĩ",
-      "Fast 9",
-      "PBE"
+      "Fast 9"
     ],
     "gamesSampled": 602,
     "placeHist": [
@@ -4351,8 +4317,8 @@
     "id": "s19-heartsteel19-ezreal19",
     "name": "Heartsteel Ezreal",
     "nameEn": "Heartsteel Ezreal",
-    "subtitle": "Chủ lực: Ezreal, Lucian, Nasus • dữ liệu PBE",
-    "subtitleEn": "Carries: Ezreal, Lucian, Nasus • PBE data",
+    "subtitle": "Chủ lực: Ezreal, Lucian, Nasus",
+    "subtitleEn": "Carries: Ezreal, Lucian, Nasus",
     "tier": "B",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
@@ -4452,8 +4418,7 @@
     ],
     "tags": [
       "Heartsteel",
-      "Slow Roll 6",
-      "PBE"
+      "Slow Roll 6"
     ],
     "gamesSampled": 1818,
     "placeHist": [
@@ -4471,8 +4436,8 @@
     "id": "s19-glitterbomb19-ziggs19",
     "name": "Hyperpop Ziggs",
     "nameEn": "Hyperpop Ziggs",
-    "subtitle": "Chủ lực: Ziggs, Kobuko, Teemo • dữ liệu PBE",
-    "subtitleEn": "Carries: Ziggs, Kobuko, Teemo • PBE data",
+    "subtitle": "Chủ lực: Ziggs, Kobuko, Teemo",
+    "subtitleEn": "Carries: Ziggs, Kobuko, Teemo",
     "tier": "B",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
@@ -4587,8 +4552,7 @@
     ],
     "tags": [
       "Hyperpop",
-      "Slow Roll 5",
-      "PBE"
+      "Slow Roll 5"
     ],
     "gamesSampled": 2295,
     "placeHist": [
@@ -4606,8 +4570,8 @@
     "id": "s19-juggernaut19-oceansong19-graves19",
     "name": "Dũng Sĩ Beach Pop Graves",
     "nameEn": "Juggernaut Beach Pop Graves",
-    "subtitle": "Chủ lực: Graves, Zac, Kayle • dữ liệu PBE",
-    "subtitleEn": "Carries: Graves, Zac, Kayle • PBE data",
+    "subtitle": "Chủ lực: Graves, Zac, Kayle",
+    "subtitleEn": "Carries: Graves, Zac, Kayle",
     "tier": "C",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -4715,8 +4679,7 @@
     "tags": [
       "Dũng Sĩ",
       "Beach Pop",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 1677,
     "placeHist": [
@@ -4734,8 +4697,8 @@
     "id": "s19-oceansong19-zac19-syndra19",
     "name": "Beach Pop Zac Syndra",
     "nameEn": "Beach Pop Zac Syndra",
-    "subtitle": "Chủ lực: Zac, Graves, Renekton • dữ liệu PBE",
-    "subtitleEn": "Carries: Zac, Graves, Renekton • PBE data",
+    "subtitle": "Chủ lực: Zac, Graves, Renekton",
+    "subtitleEn": "Carries: Zac, Graves, Renekton",
     "tier": "C",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
@@ -4846,8 +4809,7 @@
     ],
     "tags": [
       "Beach Pop",
-      "Slow Roll 6",
-      "PBE"
+      "Slow Roll 6"
     ],
     "gamesSampled": 2662,
     "placeHist": [
@@ -4865,8 +4827,8 @@
     "id": "s19-kda19-trickshot19-kaisa19",
     "name": "K/DA Xạ Thuật Sư Kai'Sa",
     "nameEn": "K/DA Trickshot Kai'Sa",
-    "subtitle": "Chủ lực: Kai'Sa, Draven, Braum • dữ liệu PBE",
-    "subtitleEn": "Carries: Kai'Sa, Draven, Braum • PBE data",
+    "subtitle": "Chủ lực: Kai'Sa, Draven, Braum",
+    "subtitleEn": "Carries: Kai'Sa, Draven, Braum",
     "tier": "C",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -4963,8 +4925,7 @@
     "tags": [
       "K/DA",
       "Xạ Thuật Sư",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 1051,
     "placeHist": [
@@ -4982,8 +4943,8 @@
     "id": "s19-oceansong19-graves19",
     "name": "Beach Pop Graves",
     "nameEn": "Beach Pop Graves",
-    "subtitle": "Chủ lực: Graves, Zac, Taliyah • dữ liệu PBE",
-    "subtitleEn": "Carries: Graves, Zac, Taliyah • PBE data",
+    "subtitle": "Chủ lực: Graves, Zac, Taliyah",
+    "subtitleEn": "Carries: Graves, Zac, Taliyah",
     "tier": "C",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -5094,8 +5055,7 @@
     ],
     "tags": [
       "Beach Pop",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 1543,
     "placeHist": [
@@ -5113,8 +5073,8 @@
     "id": "s19-frontman19-renekton19",
     "name": "Hát Chính Renekton",
     "nameEn": "Frontman Renekton",
-    "subtitle": "Chủ lực: Renekton, Illaoi, Swain • dữ liệu PBE",
-    "subtitleEn": "Carries: Renekton, Illaoi, Swain • PBE data",
+    "subtitle": "Chủ lực: Renekton, Illaoi, Swain",
+    "subtitleEn": "Carries: Renekton, Illaoi, Swain",
     "tier": "D",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
@@ -5214,8 +5174,7 @@
     ],
     "tags": [
       "Hát Chính",
-      "Slow Roll 6",
-      "PBE"
+      "Slow Roll 6"
     ],
     "gamesSampled": 368,
     "placeHist": [
@@ -5233,8 +5192,8 @@
     "id": "s19-truedamage19-yasuo19-akali-truedamage19",
     "name": "True Damage Yasuo Akali",
     "nameEn": "True Damage Yasuo Akali",
-    "subtitle": "Chủ lực: Yasuo, Akali, Ekko • dữ liệu PBE",
-    "subtitleEn": "Carries: Yasuo, Akali, Ekko • PBE data",
+    "subtitle": "Chủ lực: Yasuo, Akali, Ekko",
+    "subtitleEn": "Carries: Yasuo, Akali, Ekko",
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -5347,8 +5306,7 @@
     ],
     "tags": [
       "True Damage",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 811,
     "placeHist": [
@@ -5366,8 +5324,8 @@
     "id": "s19-virtuosos19-jhin19-lucian19",
     "name": "Cổ Điển Jhin Lucian",
     "nameEn": "Classical Jhin Lucian",
-    "subtitle": "Chủ lực: Jhin, Thresh, Vladimir • dữ liệu PBE",
-    "subtitleEn": "Carries: Jhin, Thresh, Vladimir • PBE data",
+    "subtitle": "Chủ lực: Jhin, Thresh, Vladimir",
+    "subtitleEn": "Carries: Jhin, Thresh, Vladimir",
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -5476,8 +5434,7 @@
     ],
     "tags": [
       "Cổ Điển",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 1819,
     "placeHist": [
@@ -5495,8 +5452,8 @@
     "id": "s19-truedamage19-xayah19",
     "name": "True Damage Xayah",
     "nameEn": "True Damage Xayah",
-    "subtitle": "Chủ lực: Xayah, Ngộ Không, Yasuo • dữ liệu PBE",
-    "subtitleEn": "Carries: Xayah, Wukong, Yasuo • PBE data",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Yasuo",
+    "subtitleEn": "Carries: Xayah, Wukong, Yasuo",
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -5610,8 +5567,7 @@
     ],
     "tags": [
       "True Damage",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 438,
     "placeHist": [
@@ -5629,8 +5585,8 @@
     "id": "s19-virtuosos19-thresh19",
     "name": "Cổ Điển Thresh",
     "nameEn": "Classical Thresh",
-    "subtitle": "Chủ lực: Thresh, Jhin, Vladimir • dữ liệu PBE",
-    "subtitleEn": "Carries: Thresh, Jhin, Vladimir • PBE data",
+    "subtitle": "Chủ lực: Thresh, Jhin, Vladimir",
+    "subtitleEn": "Carries: Thresh, Jhin, Vladimir",
     "tier": "D",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
@@ -5723,8 +5679,7 @@
     ],
     "tags": [
       "Cổ Điển",
-      "Standard",
-      "PBE"
+      "Standard"
     ],
     "gamesSampled": 1439,
     "placeHist": [
@@ -5742,8 +5697,8 @@
     "id": "s19-heartsteel19-alune19",
     "name": "Heartsteel Alune",
     "nameEn": "Heartsteel Alune",
-    "subtitle": "Chủ lực: Alune, K'Sante, Ezreal • dữ liệu PBE",
-    "subtitleEn": "Carries: Alune, K'Sante, Ezreal • PBE data",
+    "subtitle": "Chủ lực: Alune, K'Sante, Ezreal",
+    "subtitleEn": "Carries: Alune, K'Sante, Ezreal",
     "tier": "D",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
@@ -5839,8 +5794,7 @@
     ],
     "tags": [
       "Heartsteel",
-      "Standard",
-      "PBE"
+      "Standard"
     ],
     "gamesSampled": 1946,
     "placeHist": [
@@ -5858,8 +5812,8 @@
     "id": "s19-truedamage19-yasuo19-senna19",
     "name": "True Damage Yasuo Senna",
     "nameEn": "True Damage Yasuo Senna",
-    "subtitle": "Chủ lực: Yasuo, Senna, Ekko • dữ liệu PBE",
-    "subtitleEn": "Carries: Yasuo, Senna, Ekko • PBE data",
+    "subtitle": "Chủ lực: Yasuo, Senna, Ekko",
+    "subtitleEn": "Carries: Yasuo, Senna, Ekko",
     "tier": "D",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
@@ -5959,8 +5913,7 @@
     ],
     "tags": [
       "True Damage",
-      "Slow Roll 7",
-      "PBE"
+      "Slow Roll 7"
     ],
     "gamesSampled": 735,
     "placeHist": [
@@ -5978,8 +5931,8 @@
     "id": "s19-manager19-heavenscale19-xayah19",
     "name": "Quản Lý Cổ Phong Xayah",
     "nameEn": "Manager Gu Feng Xayah",
-    "subtitle": "Chủ lực: Xayah, Ngộ Không, Janna • dữ liệu PBE",
-    "subtitleEn": "Carries: Xayah, Wukong, Janna • PBE data",
+    "subtitle": "Chủ lực: Xayah, Ngộ Không, Janna",
+    "subtitleEn": "Carries: Xayah, Wukong, Janna",
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
@@ -6084,8 +6037,7 @@
     "tags": [
       "Quản Lý",
       "Cổ Phong",
-      "Fast 8",
-      "PBE"
+      "Fast 8"
     ],
     "gamesSampled": 479,
     "placeHist": [

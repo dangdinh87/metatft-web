@@ -918,5 +918,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Riot Games API, synced every 15 minutes": "Riot Games API, sincronizado a cada 15 minutos",
   "Comps": "Comps",
   "Language": "Idioma",
-  "Site": "Site"
+  "Site": "Site",
+  "Archive": "Arquivo",
+  "Archived set (snapshot, no longer updated)": "Set arquivado (retrato, sem novas atualizações)"
 };

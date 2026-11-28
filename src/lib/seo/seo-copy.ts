@@ -79,7 +79,7 @@ const vi: SeoCopy = {
     tools: 'Công cụ ĐTCL: tính xác suất roll, phân tích lõi',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `MetaTFT.cc — Bảng xếp hạng đội hình Meta TFT & Đấu Trường Chân Lý Mùa ${set} tỷ lệ thắng cao nhất hôm nay. Tra cứu cách lên đồ chuẩn (BIS), Lõi Công Nghệ, Tộc Hệ & dữ liệu PBE cập nhật mỗi 15 phút.`,
+    comps: `MetaTFT.cc — Bảng xếp hạng đội hình Meta TFT & Đấu Trường Chân Lý Mùa ${set} tỷ lệ thắng cao nhất hôm nay. Tra cứu cách lên đồ chuẩn (BIS), Lõi Công Nghệ, Tộc Hệ & dữ liệu xếp hạng cập nhật mỗi 15 phút.`,
     explorer: `Thống kê tướng, trang bị và tộc hệ ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank. Có mô tả đầy đủ các lõi nâng cấp.`,
     builder: 'Công cụ xếp đội hình ĐTCL trực quan: kéo thả tướng lên bàn cờ, xem tộc hệ kích hoạt, ghép trang bị và chia sẻ đội hình bằng một đường link.',
     players: 'Tra cứu hồ sơ kỳ thủ ĐTCL theo Riot ID: rank, lịch sử 20 trận gần nhất, đội hình hay chơi và phân tích điểm yếu.',

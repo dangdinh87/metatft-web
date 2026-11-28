@@ -1,5 +1,5 @@
-// Bundled dataset of the active set (Set 19 provisional until official data ships)
-import staticRawData from '../../data/tft-set19.json';
+// Match/CDragon id resolution against the active set's dataset (the live set on the server and Worker)
+import { tftData } from '../../data/gameData';
 import type {
   Augment,
   Champion,
@@ -12,8 +12,6 @@ import type {
 
 const CDRAGON_VI_URL = 'https://raw.communitydragon.org/latest/cdragon/tft/vi_vn.json';
 const CDRAGON_EN_URL = 'https://raw.communitydragon.org/latest/cdragon/tft/en_us.json';
-
-const STATIC_DATASET = staticRawData as unknown as TftSetDataset;
 
 const LUX_FORM_UNIT_MAP: Record<string, { canonicalId: string; luxElement: string }> = {
   DA_Lux18_Blackthorn: { canonicalId: 'DA_Lux18_Base', luxElement: 'Gai Đen' },
@@ -154,10 +152,10 @@ function getIndexes(ds: TftSetDataset): DatasetIndexes {
 }
 
 export function getStaticDataset(): TftSetDataset {
-  return STATIC_DATASET;
+  return tftData;
 }
 
-export function isSummonUnitId(rawUnitId: string, dataset: TftSetDataset = STATIC_DATASET): boolean {
+export function isSummonUnitId(rawUnitId: string, dataset: TftSetDataset = tftData): boolean {
   if (!rawUnitId) return true;
   if (LUX_FORM_UNIT_MAP[rawUnitId]) return false;
   const idx = getIndexes(dataset);
@@ -177,7 +175,7 @@ export function isSummonUnitId(rawUnitId: string, dataset: TftSetDataset = STATI
 
 export function resolveMatchUnitId(
   rawUnitId: string,
-  dataset: TftSetDataset = STATIC_DATASET
+  dataset: TftSetDataset = tftData
 ): string {
   if (!rawUnitId) return '';
   const luxForm = LUX_FORM_UNIT_MAP[rawUnitId];
@@ -194,7 +192,7 @@ export function resolveMatchUnitId(
 
 export function lookupMatchUnit(
   rawUnitId: string,
-  dataset: TftSetDataset = STATIC_DATASET
+  dataset: TftSetDataset = tftData
 ): { canonicalId: string; champion?: Champion; isSummon: boolean; luxElement?: string } {
   const luxForm = LUX_FORM_UNIT_MAP[rawUnitId];
   const canonicalId = resolveMatchUnitId(rawUnitId, dataset);
@@ -210,7 +208,7 @@ export function lookupMatchUnit(
 
 export function resolveMatchItemId(
   rawItemId: string,
-  dataset: TftSetDataset = STATIC_DATASET
+  dataset: TftSetDataset = tftData
 ): string {
   if (!rawItemId) return '';
   const directAlias = dataset.itemAliases?.[rawItemId];
@@ -234,7 +232,7 @@ export function resolveMatchItemId(
 
 export function lookupMatchItem(
   rawItemId: string,
-  dataset: TftSetDataset = STATIC_DATASET
+  dataset: TftSetDataset = tftData
 ): TftItem | undefined {
   const canonical = resolveMatchItemId(rawItemId, dataset);
   return getIndexes(dataset).itemById.get(canonical);
@@ -242,7 +240,7 @@ export function lookupMatchItem(
 
 export function resolveMatchTraitId(
   rawTraitId: string,
-  dataset: TftSetDataset = STATIC_DATASET
+  dataset: TftSetDataset = tftData
 ): string {
   if (!rawTraitId) return '';
   const idx = getIndexes(dataset);
@@ -260,7 +258,7 @@ export function resolveMatchTraitId(
 
 export function lookupMatchTrait(
   rawTraitId: string,
-  dataset: TftSetDataset = STATIC_DATASET
+  dataset: TftSetDataset = tftData
 ): Trait | undefined {
   const canonical = resolveMatchTraitId(rawTraitId, dataset);
   return getIndexes(dataset).traitById.get(canonical);
@@ -330,14 +328,14 @@ function buildDynamicSetDataset(
   itemsVi: CDragonRawItem[],
   itemsEn: CDragonRawItem[]
 ): TftSetDataset {
-  const setNum = setVi.number ?? STATIC_DATASET.setNumber;
-  // Live CDragon may still be on an OLDER set than the bundled dataset (e.g. Set 18 live
-  // while Set 19 is bundled from PBE) — never downgrade. Rebuild for a newer set, or for the
-  // same set when the bundled one is only provisional (official CDragon data wins).
-  const sameSetButOfficial = setNum === STATIC_DATASET.setNumber && STATIC_DATASET.provisional;
-  if (setNum <= STATIC_DATASET.setNumber && !sameSetButOfficial) {
+  const setNum = setVi.number ?? tftData.setNumber;
+  // Live CDragon may still be on an OLDER set than the bundled dataset (Set 19 went live before
+  // CDragon shipped it, from Riot's overview + PBE fill) — never downgrade. Rebuild for a newer
+  // set, or for the same set when the bundled one is only provisional (official CDragon data wins).
+  const sameSetButOfficial = setNum === tftData.setNumber && tftData.provisional;
+  if (setNum <= tftData.setNumber && !sameSetButOfficial) {
     return {
-      ...STATIC_DATASET,
+      ...tftData,
       generatedAt: new Date().toISOString(),
     };
   }
@@ -497,7 +495,7 @@ function buildDynamicSetDataset(
   }
 
   return {
-    ...STATIC_DATASET,
+    ...tftData,
     setNumber: setNum,
     setName: setVi.name ? `Mùa ${setNum}: ${setVi.name}` : `Mùa ${setNum}`,
     setNameEn: setEn?.name ? `Set ${setNum}: ${setEn.name}` : `Set ${setNum}`,
@@ -506,8 +504,8 @@ function buildDynamicSetDataset(
     generatedAt: new Date().toISOString(),
     champions,
     traits,
-    items: items.length > 0 ? items : STATIC_DATASET.items,
-    augments: augments.length > 0 ? augments : STATIC_DATASET.augments,
+    items: items.length > 0 ? items : tftData.items,
+    augments: augments.length > 0 ? augments : tftData.augments,
   };
 }
 
@@ -545,7 +543,7 @@ export async function fetchLiveCDragonSet(options?: {
       ]);
 
       if (!viRes.ok || !enRes.ok) {
-        return STATIC_DATASET;
+        return tftData;
       }
 
       const [viPayload, enPayload] = (await Promise.all([
@@ -555,7 +553,7 @@ export async function fetchLiveCDragonSet(options?: {
 
       const activeVi = detectActiveSet(viPayload.setData, options?.preferredSetNumber);
       if (!activeVi) {
-        return STATIC_DATASET;
+        return tftData;
       }
       const activeEn = enPayload.setData?.find((s) => s.mutator === activeVi.mutator);
       const synced = buildDynamicSetDataset(
@@ -568,7 +566,7 @@ export async function fetchLiveCDragonSet(options?: {
       return synced;
     } catch {
       // Instant fallback to bundled dataset on edge Workers or offline environments
-      return STATIC_DATASET;
+      return tftData;
     } finally {
       inflightLiveSync = null;
     }

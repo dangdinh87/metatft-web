@@ -1,5 +1,5 @@
 import React, { useLayoutEffect } from 'react';
-import { ACTIVE_SET, onPrepareActiveSet } from '../../data/set-registry';
+import { ACTIVE_SET, LIVE_SET_NUMBER, onPrepareActiveSet } from '../../data/set-registry';
 
 /**
  * Season key art per set (Set 19: official Riot "Prismatic Tour" overview art) as sharp WebPs sized
@@ -12,7 +12,7 @@ const SET_BACKDROPS: Record<number, { narrow: string; wide: string }> = {
   19: { narrow: '/art/ambient/set19-640.webp', wide: '/art/ambient/set19-1320.webp' },
 };
 const WIDE_QUERY = '(min-width: 1280px)';
-const backdropFor = (setNumber: number) => SET_BACKDROPS[setNumber] ?? SET_BACKDROPS[18];
+const backdropFor = (setNumber: number) => SET_BACKDROPS[setNumber] ?? SET_BACKDROPS[LIVE_SET_NUMBER];
 
 /** Preload a set's art (hover on the set picker, before a switch) so it never pops in late. */
 export function preloadSetBackdrop(setNumber: number): Promise<void> {
