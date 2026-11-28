@@ -128,31 +128,58 @@ async function loadSeoComps(env: WorkerEnv): Promise<MetaComp[]> {
 }
 
 /** Comps + latest VN2 sync (sample size, window, time, top entity stats) for SSR pages, FAQ and sitemap lastmod. */
-async function loadSeoContext(env: WorkerEnv): Promise<{ comps: MetaComp[]; sync: SeoSyncInfo | null }> {
+/** Runs `fn`, retrying once after a short pause: D1 sheds load under crawler bursts. */
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   try {
-    const db = createD1Adapter(env.DB);
-    const [{ comps, sync }, units, items, augments] = await Promise.all([
-      getClusteredMetaComps(db, { region: 'GLOBAL' }),
-      computeEntityStats(db, { type: 'units', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-      computeEntityStats(db, { type: 'items', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-      computeEntityStats(db, { type: 'augments', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-    ]);
-    return {
-      comps,
-      sync: sync
-        ? {
-            matchesSampled: sync.matchesSampled,
-            lastSyncAt: sync.lastSyncAt,
-            windowDays: sync.windowDays ?? null,
-            ladderPlayers: sync.ladderPlayers,
-            // Bootstrap (no live data) entity rows are synthetic — never quote them in the FAQ
-            entityStats: sync.matchesSampled > 0 ? { units, items, augments } : undefined,
-          }
-        : null,
-    };
+    return await fn();
   } catch {
-    return { comps: [], sync: null };
+    await new Promise((r) => setTimeout(r, 250));
+    return fn();
   }
+}
+
+type SeoContext = { comps: MetaComp[]; sync: SeoSyncInfo | null; failed?: boolean };
+
+// One context per isolate for a minute: every uncached page miss otherwise runs the comps query
+// plus three entity-stat queries, and a crawler burst of misses overloads D1. Data only changes on
+// the 15-minute cron, so a 60 s copy is never meaningfully stale.
+const SEO_CONTEXT_TTL_MS = 60_000;
+// Only settled values are shared: a Worker request may not await another request's pending I/O
+let seoContextMemo: { at: number; value: SeoContext } | null = null;
+
+async function loadSeoContext(env: WorkerEnv): Promise<SeoContext> {
+  if (seoContextMemo && Date.now() - seoContextMemo.at < SEO_CONTEXT_TTL_MS) return seoContextMemo.value;
+  try {
+    const value = await withRetry(() => loadSeoContextUncached(env));
+    seoContextMemo = { at: Date.now(), value };
+    return value;
+  } catch {
+    // Not memoized: the next request tries D1 again
+    return { comps: [], sync: null, failed: true };
+  }
+}
+
+async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
+  const db = createD1Adapter(env.DB);
+  const [{ comps, sync }, units, items, augments] = await Promise.all([
+    getClusteredMetaComps(db, { region: 'GLOBAL' }),
+    computeEntityStats(db, { type: 'units', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+    computeEntityStats(db, { type: 'items', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+    computeEntityStats(db, { type: 'augments', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+  ]);
+  return {
+    comps,
+    sync: sync
+      ? {
+          matchesSampled: sync.matchesSampled,
+          lastSyncAt: sync.lastSyncAt,
+          windowDays: sync.windowDays ?? null,
+          ladderPlayers: sync.ladderPlayers,
+          // Bootstrap (no live data) entity rows are synthetic — never quote them in the FAQ
+          entityStats: sync.matchesSampled > 0 ? { units, items, augments } : undefined,
+        }
+      : null,
+  };
 }
 
 /** Edge cache for rendered HTML pages / sitemap — TTL matches the 15-min cron. */
@@ -782,11 +809,18 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
 
   const shellHtml = await shellRes.text();
   const origin = resolveSiteOrigin(env, reqUrl.toString());
-  const { comps, sync } = await loadSeoContext(env);
+  const { comps, sync, failed: seoContextFailed } = await loadSeoContext(env);
   const playerRef = parseSitePath(reqUrl.pathname)?.player;
-  const player = playerRef
-    ? await loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId).catch(() => null)
-    : undefined;
+  // A failed lookup must not render as "no data" (that page is noindex and would be edge-cached):
+  // answer 503 so crawlers come back later instead of dropping the profile from the index
+  let player: Awaited<ReturnType<typeof loadPlayerSeoData>> | undefined;
+  if (playerRef) {
+    try {
+      player = await withRetry(() => loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId));
+    } catch {
+      return temporarilyUnavailable();
+    }
+  }
   const articleSlug = parseSitePath(reqUrl.pathname)?.news?.slug;
   const articleMarkdown = articleSlug ? await loadArticleBody(articleSlug).catch(() => null) : undefined;
   const seo = buildPageSeo({
@@ -801,6 +835,8 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
   // A detail page that no longer exists (champion rotated out with the set, comp fell out of the
   // meta) hands its rankings to the closest list page instead of a 404
   if (seo.status === 404) {
+    // Without live comps every comp URL looks unknown: that is an outage, not a retired page
+    if (seoContextFailed) return temporarilyUnavailable();
     const fallback = retiredDetailFallbackPath(reqUrl.pathname);
     if (fallback) return Response.redirect(new URL(fallback.path, reqUrl).toString(), fallback.permanent ? 301 : 302);
   }
@@ -827,6 +863,14 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
     await cache.put(cacheKey, response.clone());
   }
   return withBrowserHtmlCaching(response);
+}
+
+/** 503 + Retry-After for a page whose data failed to load; never cached at the edge. */
+function temporarilyUnavailable(): Response {
+  return new Response('Temporarily unavailable, please retry shortly.', {
+    status: 503,
+    headers: { 'Retry-After': '120', 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' },
+  });
 }
 
 /**
