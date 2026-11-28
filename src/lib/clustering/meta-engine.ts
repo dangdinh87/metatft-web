@@ -1,4 +1,5 @@
 import {
+  adoptObservedPatch,
   augmentById,
   calculateSynergies,
   champById,
@@ -55,6 +56,7 @@ import {
   upsertCrawlPlayers,
   type MatchScope,
   getRegionMetaClusters,
+  getLatestPatch,
   getSyncStateRow,
   replaceRegionEntityStats,
   replaceRegionMetaClusters,
@@ -514,7 +516,8 @@ export async function ingestRiotMatch(
 
   const region = inferRegionFromMatchId(matchId, fallbackRegion);
   const queueId = Number(info.queue_id ?? info.queueId ?? 1100);
-  const setNum = Number(info.tft_set_number ?? 18);
+  // Untagged payloads get 0 so they never count toward any set's meta (queries filter by set)
+  const setNum = Number(info.tft_set_number ?? 0);
   const now = Date.now();
 
   const matchRow: MatchRow = {
@@ -1268,12 +1271,15 @@ export async function getMetaSyncStatus(
   bracket: RankBracket = DEFAULT_RANK_BRACKET
 ): Promise<MetaSyncStatus> {
   const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
-  const [stateRow, counts, totals, ladderPlayers] = await Promise.all([
+  const [stateRow, counts, totals, ladderPlayers, latestPatch] = await Promise.all([
     getSyncStateRow(db, region),
     getRegionCounts(db, region, scope),
     getRegionCounts(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
     countCrawlPlayers(db, region),
+    getLatestPatch(db, region, tftData.setNumber).catch(() => null),
   ]);
+  // A newer patch in the crawled games replaces the dataset's label (titles follow the live game)
+  adoptObservedPatch(latestPatch);
 
   const hasData = counts.matchesCount > 0;
   return {
@@ -2159,7 +2165,10 @@ export async function syncRegionMatches(
           const { match } = await riotClient.getMatchById(region, matchId);
           const qId = Number(match?.info?.queue_id ?? match?.info?.queueId ?? 0);
           const setNum = Number(match?.info?.tft_set_number ?? 0);
-          const wanted = qId === RANKED_TFT_QUEUE_ID && setNum === tftData.setNumber;
+          // Newer sets are stored too: on launch day the new set's games pile up before the deploy
+          // that makes it live, so its tier list has data from the first hour. Analytics stay
+          // scoped to the live set (MatchScope.setNumber), so the extra rows never mix in.
+          const wanted = qId === RANKED_TFT_QUEUE_ID && setNum >= tftData.setNumber;
           const ingested = wanted ? await ingestRiotMatch(db, match, region, rankLevel) : false;
           await resolveQueuedMatch(db, matchId, ingested ? 'ingested' : 'skipped');
           if (ingested) addedMatches += 1;

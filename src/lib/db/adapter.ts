@@ -201,6 +201,20 @@ export async function getRegionCounts(
   };
 }
 
+/** Patch ("18.8") of the newest ranked game of a set, read from Riot's game_version; null when none. */
+export async function getLatestPatch(db: DbAdapter, region: string, setNumber: number): Promise<string | null> {
+  await db.ensureInitialized();
+  const rm = regionPredicate('m', region);
+  const row = await db.queryFirst<{ patch: string | null }>(
+    `SELECT m.patch FROM matches m
+     WHERE ${rm.sql} AND m.queue_id = ${RANKED_TFT_QUEUE_ID} AND COALESCE(m.tft_set_number, 0) = ?
+     ORDER BY COALESCE(m.game_datetime, 0) DESC
+     LIMIT 1`,
+    [...rm.params, setNumber]
+  );
+  return row?.patch ?? null;
+}
+
 export async function getParticipantsForRegion(
   db: DbAdapter,
   region: string,

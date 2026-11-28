@@ -11,9 +11,11 @@ import {
   getPlaceTextColor,
   itemById,
   mirrorBoardUnits,
+  adoptObservedPatch,
   resolveCanonicalItemId,
   tftData,
 } from '../../data/gameData';
+import { applyClientSeo } from '../../lib/seo/apply-client-seo';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
@@ -73,7 +75,7 @@ import {
 } from './ItemBagOptimizer';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { formatTimeAgo } from '../../utils/timeAgo';
-import { ACTIVE_SET, onActiveSetChange } from '../../data/set-registry';
+import { ACTIVE_SET, LIVE_SET_NUMBER, onActiveSetChange } from '../../data/set-registry';
 import { buildSearchHaystack, countMatchingTerms, matchesAllTerms, parseSearchTerms } from './comp-search';
 import { aliasesOf } from '../../lib/tft-aliases';
 
@@ -643,6 +645,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         }
         if (payload?.sync) {
           setSyncStatus(payload.sync);
+          // The server saw a newer live patch than this bundle's label: retitle the page to match SSR
+          const livePatch = payload.sync.setNumber === LIVE_SET_NUMBER ? /\d+\.\d+/.exec(payload.sync.patchLabel || '')?.[0] : null;
+          if (adoptObservedPatch(livePatch)) applyClientSeo(window.location.pathname);
         }
       })
       .catch(() => {

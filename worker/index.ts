@@ -27,7 +27,7 @@ import {
 } from '../src/lib/seo/page-seo';
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
 import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
-import { parseSitePath } from '../src/lib/seo/site-routes';
+import { canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
 import { DEFAULT_SITE_ORIGIN, normalizeOrigin } from '../src/lib/seo/site-config';
 import {
   handleAssistantChat,
@@ -746,6 +746,13 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
     target.pathname = reqUrl.pathname.replace(/\/+$/, '') || '/';
     return Response.redirect(target.toString(), 301);
   }
+  // Aliases (/comps, /units/ahri), legacy Vietnamese segments, "/vi" and wrong letter case → 301
+  const canonicalPath = canonicalRedirectPath(reqUrl.pathname);
+  if (canonicalPath) {
+    const target = new URL(reqUrl);
+    target.pathname = canonicalPath;
+    return Response.redirect(target.toString(), 301);
+  }
 
   // The SPA shell is fetched first (cheap, served from the asset store) so its ETag can be part of
   // the cache key: every deploy changes hashed /assets/* names, and a key without the build
@@ -776,6 +783,12 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
     player,
     sync,
   });
+  // A detail page that no longer exists (champion rotated out with the set, comp fell out of the
+  // meta) hands its rankings to the closest list page instead of a 404
+  if (seo.status === 404) {
+    const fallback = retiredDetailFallbackPath(reqUrl.pathname);
+    if (fallback) return Response.redirect(new URL(fallback.path, reqUrl).toString(), fallback.permanent ? 301 : 302);
+  }
   let html = injectSeoIntoHtml(shellHtml, seo, origin);
 
   const hasShareParams =

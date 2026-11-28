@@ -12,6 +12,7 @@ import {
   champById,
   datasetForSet,
   itemById,
+  onLivePatchChange,
   playableChampions,
   tftData,
   traitByName,
@@ -29,6 +30,7 @@ import type { PlayerSeoData } from './player-seo-data';
 import {
   BRAND_NAME,
   SITE_ALTERNATE_NAMES,
+  SITE_SAME_AS,
   SITE_ENTITY_NAME,
   INDEXABLE_LANGS,
   PLAYER_INDEX_MIN_GAMES,
@@ -135,6 +137,7 @@ function bindSetCopy(): void {
 }
 bindSetCopy();
 onActiveSetChange(bindSetCopy);
+onLivePatchChange(bindSetCopy);
 
 /** True when this locale borrows English entity names (every locale except Vietnamese). */
 function usesEn(lang: SiteLang): boolean {
@@ -859,6 +862,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
       alternateName: SITE_ALTERNATE_NAMES,
       url: `${origin}/`,
       logo: `${origin}/brand/apple-touch-icon.png`,
+      sameAs: SITE_SAME_AS,
     },
   ];
   if (crumbs.length > 1) {

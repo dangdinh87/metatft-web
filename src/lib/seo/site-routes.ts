@@ -241,4 +241,89 @@ export function alternatePaths(route: SiteRoute): Record<SiteLang, string> {
   ) as Record<SiteLang, string>;
 }
 
+/**
+ * Path names other TFT sites use (and people type from habit), mapped to ours.
+ * A single "/comps" (or "/tier-list") is the tier list, which lives at the locale root.
+ */
+const SEGMENT_ALIASES: Record<string, string> = {
+  units: 'champions',
+  unit: 'champions',
+  champion: 'champions',
+  item: 'items',
+  trait: 'traits',
+  augment: 'augments',
+  explorer: 'stats',
+  builder: 'team-builder',
+  player: 'players',
+};
+const TIER_LIST_ALIASES = new Set(['comps', 'tier-list', 'tierlist', 'meta']);
+
+/**
+ * The canonical pathname for a request path when it differs only in form (an alias such as
+ * /units/ahri, a legacy Vietnamese segment, a "/vi" prefix or letter case), so the Worker can
+ * answer with a 301 instead of a 404 or a duplicate 200. Returns null when the path is unknown,
+ * already canonical, or only reachable through ?detail= (no pretty slug).
+ */
+export function canonicalRedirectPath(rawPathname: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rawPathname);
+  } catch {
+    return null;
+  }
+  const segments = decoded.split('/').filter(Boolean);
+  if (segments[0]?.toLowerCase() === 'vi') segments.shift();
+  const base = segments[0] && isSiteLang(segments[0].toLowerCase()) ? 1 : 0;
+  if (base === 1) segments[0] = segments[0].toLowerCase();
+  const head = segments[base]?.toLowerCase();
+  if (head !== undefined) {
+    if (segments.length === base + 1 && TIER_LIST_ALIASES.has(head)) segments.splice(base, 1);
+    // Path segments are English and lowercase; only player names (3rd segment) keep their case
+    else segments[base] = SEGMENT_ALIASES[head] ?? head;
+  }
+  const route = parseSitePath(`/${segments.map(encodeURIComponent).join('/')}`);
+  if (!route) return null;
+  const { pathname, fallbackDetail } = buildSitePath(route);
+  if (fallbackDetail) return null;
+  let target: string;
+  try {
+    target = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  return target === decoded ? null : pathname;
+}
+
+/**
+ * Where a detail URL that no longer resolves should go. Champions, traits and augments rotate out
+ * every set and comps drop out of the meta, but their old URLs keep backlinks and rankings: a 301
+ * to the closest list page (the tier list for comps, the hub for entities) passes those on instead
+ * of throwing them away with a 404. Returns null for paths that are not "/{kind}/{slug}".
+ * `permanent` picks 301 (entity gone with its set) over 302 (comp may come back this set).
+ */
+export function retiredDetailFallbackPath(rawPathname: string): { path: string; permanent: boolean } | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rawPathname);
+  } catch {
+    return null;
+  }
+  const segments = decoded.split('/').filter(Boolean);
+  let lang: SiteLang = 'vi';
+  const first = segments[0]?.toLowerCase();
+  if (first && isSiteLang(first)) {
+    lang = first;
+    segments.shift();
+  }
+  if (segments.length !== 2) return null;
+  const head = segments[0].toLowerCase();
+  const segment = SEGMENT_ALIASES[head] ?? head;
+  const kind = findKey(DETAIL_SEGMENTS, segment) ?? LEGACY_DETAIL_SEGMENTS[segment];
+  if (!kind) return null;
+  // Comps can return within the same set (temporary); entities left with their set (permanent)
+  if (kind === 'comp') return { path: buildSitePath({ lang, tab: 'comps', detail: null }).pathname, permanent: false };
+  const hub = PATH_DETAIL_SEGMENTS[kind] as EntityHub;
+  return { path: buildSitePath({ lang, tab: 'database', detail: null, hub }).pathname, permanent: true };
+}
+
 export const ALL_PAGE_TABS: readonly PageTab[] = Object.keys(TAB_SEGMENTS) as PageTab[];

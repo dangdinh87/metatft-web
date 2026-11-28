@@ -17,6 +17,12 @@ export const SITE_ALTERNATE_NAMES: readonly string[] = [
 ];
 
 /**
+ * Public profiles of this site (Organization.sameAs). Add each official social page here when it is
+ * created (Facebook page, YouTube, Discord…): Google uses them to tie brand searches to this entity.
+ */
+export const SITE_SAME_AS: readonly string[] = ['https://github.com/dangdinh87/metatft-web'];
+
+/**
  * Production origin (no trailing slash). Canonicals, hreflang, sitemap and OG URLs always use it,
  * so previews/workers.dev never compete with the real domain. The Worker's SITE_URL env var
  * overrides it; set it to '' to fall back to the request origin.
