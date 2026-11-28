@@ -27,6 +27,13 @@ const RerollGlyph = () => (
   </Glyph>
 );
 
+/** One source of truth for playstyle colour + icon (badges here, filter menu, anything else). */
+export const PLAYSTYLE_TOKENS = {
+  fast: { text: '#60A5FA', border: '#3B82F6' },
+  reroll: { text: '#D9B66A', border: '#C9A45C' },
+} as const;
+export { FastGlyph, RerollGlyph };
+
 const BADGE = 'inline-flex items-center gap-1 h-[22px] px-1.5 rounded-[6px] border text-[12px] font-semibold leading-none cursor-help';
 
 export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
@@ -50,7 +57,7 @@ export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
           `Giữ vàng, lên nhanh cấp ${level} rồi mới roll tìm chủ lực 4–5 vàng.`
         )}
       >
-        <span className={`${BADGE} border-[#3B82F6]/70 text-[#60A5FA]`}>
+        <span className={BADGE} style={{ color: PLAYSTYLE_TOKENS.fast.text, borderColor: `${PLAYSTYLE_TOKENS.fast.border}B3` }}>
           <FastGlyph />
           Fast {level}
         </span>
@@ -65,7 +72,7 @@ export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
         `Dừng ở cấp ${level}, giữ trên 50 vàng và roll dần tới khi chủ lực giá rẻ lên 3 sao.`
       )}
     >
-      <span className={`${BADGE} border-[#C9A45C]/70 text-[#D9B66A]`}>
+      <span className={BADGE} style={{ color: PLAYSTYLE_TOKENS.reroll.text, borderColor: `${PLAYSTYLE_TOKENS.reroll.border}B3` }}>
         <RerollGlyph />
         {tx(`Lv ${level}`, `Cấp ${level}`)}
       </span>

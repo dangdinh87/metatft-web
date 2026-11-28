@@ -1,9 +1,10 @@
 /**
  * "Cách chơi" filter for the tier list: icon + label + count per option (no explanations: the labels are the game's own terms).
- * Colors match the playstyle badges in the comp rows (Fast amber, Slow Roll teal); the rest neutral.
+ * Fast / reroll icon and colour come from comp-badges.tsx so the menu and the row badges always match.
  */
 import type { ReactNode } from 'react';
 import type { TftSelectOption } from '../primitives/TftSelect';
+import { FastGlyph, PLAYSTYLE_TOKENS, RerollGlyph } from './comp-badges';
 
 export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY';
 
@@ -25,21 +26,16 @@ const ICONS: Record<ArchetypeFilter, ReactNode> = {
       <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
     </Glyph>
   ),
-  // Double chevron up: push levels
+  // Same icon + colour as the comp-row badges (comp-badges.tsx)
   FAST: (
-    <Glyph color="#F5C451">
-      <path d="M4 8.5 8 4.5l4 4" />
-      <path d="M4 12.5 8 8.5l4 4" />
-    </Glyph>
+    <span className="inline-flex" style={{ color: PLAYSTYLE_TOKENS.fast.text }}>
+      <FastGlyph />
+    </span>
   ),
-  // Circular arrows: reroll the shop
   REROLL: (
-    <Glyph color="#5EEAD4">
-      <path d="M12.8 6.2A5 5 0 0 0 3.6 5" />
-      <path d="M3.4 2.6V5.2H6" />
-      <path d="M3.2 9.8a5 5 0 0 0 9.2 1.2" />
-      <path d="M12.6 13.4v-2.6H10" />
-    </Glyph>
+    <span className="inline-flex" style={{ color: PLAYSTYLE_TOKENS.reroll.text }}>
+      <RerollGlyph />
+    </span>
   ),
   // Crest: needs an emblem
   EMBLEM: (
