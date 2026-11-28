@@ -586,6 +586,28 @@ export function App() {
     if (mode === 'leaderboard') setActivePlayer(null);
   }, []);
 
+  // Navbar dropdown items open a tab, a database hub or the ladder; the nonce remounts the target
+  // page so a page that reads its sub-view only at mount (database hub, ladder) shows the right one
+  const [navNonce, setNavNonce] = useState(0);
+  const handleNavigate = useCallback(
+    (tab: PageTab, extra?: { hub?: EntityHub; leaderboard?: boolean }) => {
+      const hub = tab === 'database' ? extra?.hub ?? null : null;
+      const leaderboard = tab === 'players' && Boolean(extra?.leaderboard);
+      if (leaderboard) setActivePlayer(null);
+      pushAppUrl({ tab, detail: null, hub, leaderboard, legal: false, news: null, set19: false, ...(leaderboard ? { player: null } : {}) });
+      setLeaderboardOpen(leaderboard);
+      setLegalOpen(false);
+      setNewsRoute(null);
+      setSet19Open(false);
+      setDbHub(hub);
+      setDetailRoute(null);
+      setActiveTab(tab);
+      setNavNonce((n) => n + 1);
+      window.scrollTo({ top: 0 });
+    },
+    [pushAppUrl]
+  );
+
   const handleOpenNews = useCallback(() => {
     pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, news: { slug: null }, set19: false });
     setLegalOpen(false);
@@ -671,6 +693,9 @@ export function App() {
         onOpenNews={handleOpenNews}
         onPreloadNews={preloadNewsPages}
         onTabChange={handleTabChange}
+        onNavigate={handleNavigate}
+        dbHub={activeTab === 'database' ? dbHub : null}
+        leaderboardActive={activeTab === 'players' && leaderboardOpen}
         onPreloadTab={preloadPageChunk}
         region={region}
         onRegionChange={setRegion}
@@ -689,7 +714,7 @@ export function App() {
                 ? `news:${newsRoute.slug ?? ''}`
                 : set19Open
                   ? 'set19'
-                  : activeTab
+                  : `${activeTab}:${navNonce}`
           }
           lang={lang}
         >

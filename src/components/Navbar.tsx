@@ -2,9 +2,8 @@ import { motion } from 'framer-motion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
-import { SEO_COPY } from '../lib/seo/seo-copy';
 import { LOCALES, SITE_LANGS, type SiteLang } from '../lib/seo/site-config';
-import { buildSitePath } from '../lib/seo/site-routes';
+import { buildSitePath, type EntityHub, type SiteRoute } from '../lib/seo/site-routes';
 import { toServerRegion, type StatsRegion } from '../types/tft';
 import { triggerMetaSync } from '../utils/apiClient';
 import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
@@ -169,6 +168,12 @@ export interface NavbarProps {
   set19Active?: boolean;
   onOpenSet19?: () => void;
   onPreloadSet19?: () => void;
+  /** Opens a tab, optionally on a database hub or the ladder (dropdown items). */
+  onNavigate?: (tab: PageTab, extra?: { hub?: EntityHub; leaderboard?: boolean }) => void;
+  /** Database hub currently shown (highlights its dropdown item). */
+  dbHub?: EntityHub | null;
+  /** The players tab is in ladder view (/leaderboards). */
+  leaderboardActive?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -186,6 +191,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   set19Active = false,
   onOpenSet19,
   onPreloadSet19,
+  onNavigate,
+  dbHub = null,
+  leaderboardActive = false,
 }) => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
   // The picker you touched spins until the data for its new value has landed
@@ -210,24 +218,91 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const navItems: { id: PageTab | 'news' | 'set19'; label: string }[] = useMemo(
+  // Grouped like the big TFT sites: a few top-level entries, the rest in dropdowns.
+  type NavLink = {
+    key: string;
+    label: string;
+    route: Omit<SiteRoute, 'lang'>;
+    active: boolean;
+    open: () => void;
+    preload?: () => void;
+  };
+  type NavGroup = { key: string; label: string; links: NavLink[] };
+  const go = (tab: PageTab, extra?: { hub?: EntityHub; leaderboard?: boolean }) => () =>
+    onNavigate ? onNavigate(tab, extra) : onTabChange(tab);
+  const onPage = !newsActive && !set19Active;
+  const navEntries: Array<NavLink | NavGroup> = useMemo(
     () => [
-      { id: 'comps', label: t('nav.comps') },
-      // No dictionary keys for these yet: VI/EN inline, other locales use their SEO tab label
-      { id: 'explorer', label: locale === 'vi' ? 'Thống kê' : locale === 'en' ? 'Stats explorer' : SEO_COPY[locale].tabLabel.explorer },
-      { id: 'builder', label: t('nav.builder') },
-      { id: 'players', label: t('nav.players') },
       {
-        id: 'database',
-        // Set number follows the active dataset (see set-registry.ts), so it is not a fixed dictionary string
-        label:
-          locale === 'vi' ? 'Dữ liệu' : locale === 'en' ? 'Database' : SEO_COPY[locale].tabLabel.database,
+        key: 'comps',
+        label: tx('Comps', 'Đội Hình'),
+        route: { tab: 'comps', detail: null },
+        active: onPage && activeTab === 'comps',
+        open: go('comps'),
+        preload: () => onPreloadTab?.('comps'),
       },
-      { id: 'tools', label: locale === 'vi' ? 'Công cụ' : locale === 'en' ? 'Tools' : SEO_COPY[locale].tabLabel.tools },
-      { id: 'news', label: tx('News', 'Bài viết') },
+      {
+        key: 'data',
+        label: tx('Stats', 'Số Liệu'),
+        links: [
+          { key: 'explorer', label: tx('Stats explorer', 'Thống Kê'), route: { tab: 'explorer', detail: null }, active: onPage && activeTab === 'explorer', open: go('explorer'), preload: () => onPreloadTab?.('explorer') },
+          { key: 'champions', label: tx('Champions', 'Tướng'), route: { tab: 'database', detail: null, hub: 'champions' }, active: onPage && activeTab === 'database' && (dbHub ?? 'champions') === 'champions', open: go('database', { hub: 'champions' }), preload: () => onPreloadTab?.('database') },
+          { key: 'items', label: tx('Items', 'Trang Bị'), route: { tab: 'database', detail: null, hub: 'items' }, active: onPage && activeTab === 'database' && dbHub === 'items', open: go('database', { hub: 'items' }), preload: () => onPreloadTab?.('database') },
+          { key: 'traits', label: tx('Traits', 'Tộc/Hệ'), route: { tab: 'database', detail: null, hub: 'traits' }, active: onPage && activeTab === 'database' && dbHub === 'traits', open: go('database', { hub: 'traits' }), preload: () => onPreloadTab?.('database') },
+          { key: 'augments', label: tx('Augments', 'Nâng Cấp'), route: { tab: 'database', detail: null, hub: 'augments' }, active: onPage && activeTab === 'database' && dbHub === 'augments', open: go('database', { hub: 'augments' }), preload: () => onPreloadTab?.('database') },
+        ],
+      },
+      {
+        key: 'tools',
+        label: tx('Tools', 'Công Cụ'),
+        links: [
+          { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
+          { key: 'tools', label: tx('Roll odds & augment picker', 'Tỉ Lệ Roll & Chọn Nâng Cấp'), route: { tab: 'tools', detail: null }, active: onPage && activeTab === 'tools', open: go('tools'), preload: () => onPreloadTab?.('tools') },
+          ...(onOpenSet19
+            ? [{ key: 'set19', label: tx('Set {n} overview', 'Tổng Quan Mùa {n}', { n: ACTIVE_SET.setNumber }), route: { tab: 'comps' as PageTab, detail: null, set19: true }, active: set19Active, open: onOpenSet19, preload: onPreloadSet19 }]
+            : []),
+        ],
+      },
+      {
+        key: 'players',
+        label: tx('Players', 'Người Chơi'),
+        links: [
+          { key: 'lookup', label: tx('Match history', 'Lịch Sử Đấu'), route: { tab: 'players', detail: null }, active: onPage && activeTab === 'players' && !leaderboardActive, open: go('players'), preload: () => onPreloadTab?.('players') },
+          { key: 'ladder', label: tx('Leaderboard', 'Bảng Xếp Hạng'), route: { tab: 'players', detail: null, leaderboard: true }, active: onPage && activeTab === 'players' && leaderboardActive, open: go('players', { leaderboard: true }), preload: () => onPreloadTab?.('players') },
+        ],
+      },
+      {
+        key: 'news',
+        label: tx('News', 'Tin Tức'),
+        route: { tab: 'comps', detail: null, news: { slug: null } },
+        active: newsActive,
+        open: () => onOpenNews?.(),
+        preload: onPreloadNews,
+      },
     ],
-    [locale, t]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, onNavigate, onOpenSet19, onOpenNews]
   );
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);
+  useEffect(() => {
+    if (!openGroup) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
+      if (e.type === 'pointerdown' && (e.target as Element | null)?.closest?.('[data-nav-menu]')) return;
+      setOpenGroup(null);
+    };
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', close);
+    window.addEventListener('scroll', close, { passive: true });
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', close);
+      window.removeEventListener('scroll', close);
+      window.removeEventListener('resize', close);
+    };
+  }, [openGroup]);
 
 
 
@@ -255,53 +330,107 @@ export const Navbar: React.FC<NavbarProps> = ({
     row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
   }, [activeTab, newsActive, set19Active]);
 
+  const linkHref = (route: Omit<SiteRoute, 'lang'>) => buildSitePath({ ...route, lang: locale } as SiteRoute).pathname;
+  const plainClick = (e: React.MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
+  const itemClass = (active: boolean) =>
+    `relative h-full px-2 inline-flex items-center gap-1 shrink-0 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+      active ? 'text-[#F8FAFC]' : 'text-[#94A3B8] hover:text-[#E4E7EC]'
+    }`;
+  const indicator = (indicatorId: string) => (
+    <motion.span
+      layoutId={indicatorId}
+      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+      className="absolute inset-x-1 bottom-0 h-[2px] bg-[#D4A853] pointer-events-none"
+    />
+  );
+  const activeGroup = navEntries.find((e): e is NavGroup => 'links' in e && e.key === openGroup);
+
   const renderNav = (className: string, indicatorId: string, ref?: React.Ref<HTMLElement>) => (
     <nav ref={ref} className={className} aria-label={tx('Main', 'Điều hướng chính')}>
-            {navItems.map((item) => {
-              const isNews = item.id === 'news';
-              const isSet19 = item.id === 'set19';
-              const isActive = isNews ? newsActive : isSet19 ? set19Active : activeTab === item.id;
-              const href = isNews
-                ? buildSitePath({ lang: locale, tab: 'comps', detail: null, news: { slug: null } }).pathname
-                : isSet19
-                  ? buildSitePath({ lang: locale, tab: 'comps', detail: null, set19: true }).pathname
-                  : buildSitePath({ lang: locale, tab: item.id as PageTab, detail: null }).pathname;
-              const open = () =>
-                isNews ? onOpenNews?.() : isSet19 ? onOpenSet19?.() : onTabChange(item.id as PageTab);
-              const preload = () =>
-                isNews ? onPreloadNews?.() : isSet19 ? onPreloadSet19?.() : onPreloadTab?.(item.id as PageTab);
-              return (
-                <a
-                  key={item.id}
-                  href={href}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={(e) => {
-                    // Real <a href> so crawlers can follow; plain clicks stay client-side
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                    e.preventDefault();
-                    open();
-                  }}
-                  onMouseEnter={preload}
-                  onFocus={preload}
-                  className={`relative h-full px-2 inline-flex items-center shrink-0 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                    isActive
-                      ? 'text-[#F8FAFC]'
-                      : 'text-[#94A3B8] hover:text-[#E4E7EC]'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId={indicatorId}
-                      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-                      className="absolute inset-x-1 bottom-0 h-[2px] bg-[#D4A853] pointer-events-none"
-                    />
-                  )}
-                </a>
-              );
-            })}
+      {navEntries.map((entry) => {
+        if (!('links' in entry)) {
+          return (
+            <a
+              key={entry.key}
+              href={linkHref(entry.route)}
+              aria-current={entry.active ? 'page' : undefined}
+              onClick={(e) => {
+                // Real <a href> so crawlers can follow; plain clicks stay client-side
+                if (!plainClick(e)) return;
+                e.preventDefault();
+                setOpenGroup(null);
+                entry.open();
+              }}
+              onMouseEnter={entry.preload}
+              onFocus={entry.preload}
+              className={itemClass(entry.active)}
+            >
+              <span>{entry.label}</span>
+              {entry.active && indicator(indicatorId)}
+            </a>
+          );
+        }
+        const groupActive = entry.links.some((l) => l.active);
+        const expanded = openGroup === entry.key;
+        return (
+          <button
+            key={entry.key}
+            type="button"
+            data-nav-menu
+            aria-haspopup="menu"
+            aria-expanded={expanded}
+            aria-current={groupActive ? 'page' : undefined}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+              setMenuPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 248)), top: r.bottom + 4 });
+              setOpenGroup(expanded ? null : entry.key);
+              entry.links.forEach((l) => l.preload?.());
+            }}
+            className={itemClass(groupActive || expanded)}
+          >
+            <span>{entry.label}</span>
+            <svg aria-hidden viewBox="0 0 12 12" className={`w-2.5 h-2.5 transition-transform ${expanded ? 'rotate-180' : ''}`}>
+              <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {groupActive && indicator(indicatorId)}
+          </button>
+        );
+      })}
     </nav>
   );
+
+  // One dropdown panel, fixed-positioned so the horizontally scrolling nav row can't clip it
+  const navMenu =
+    activeGroup && menuPos ? (
+      <div
+        data-nav-menu
+        role="menu"
+        aria-label={activeGroup.label}
+        style={{ position: 'fixed', left: menuPos.left, top: menuPos.top }}
+        className="z-50 w-60 py-1.5 rounded-lg border border-white/[0.08] bg-[#14161D] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+      >
+        {activeGroup.links.map((l) => (
+          <a
+            key={l.key}
+            role="menuitem"
+            href={linkHref(l.route)}
+            aria-current={l.active ? 'page' : undefined}
+            onClick={(e) => {
+              if (!plainClick(e)) return;
+              e.preventDefault();
+              setOpenGroup(null);
+              l.open();
+            }}
+            onMouseEnter={l.preload}
+            className={`flex items-center px-3.5 h-10 text-[13.5px] font-medium transition-colors ${
+              l.active ? 'text-[#F5D388] bg-white/[0.04]' : 'text-[#C9CDD4] hover:text-[#F8FAFC] hover:bg-white/[0.05]'
+            }`}
+          >
+            {l.label}
+          </a>
+        ))}
+      </div>
+    ) : null;
 
   return (
     <header
@@ -517,6 +646,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         'nav-active-indicator-row',
         rowNavRef
       )}
+      {navMenu}
     </header>
   );
 };
