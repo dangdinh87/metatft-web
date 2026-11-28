@@ -15,6 +15,19 @@
 /textures/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Root icon set + manifest (stable URLs that directories / browsers probe)
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icon-*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/logo.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/site.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 # Security headers for files served straight from the asset store (the Worker adds them to everything else)
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
