@@ -14,7 +14,7 @@ const TIER_FILL: Record<number, string> = {
 };
 
 export function traitTierFill(style: number): string {
-  return TIER_FILL[style] ?? '#6B7280';
+  return TIER_FILL[style] ?? '#848B98';
 }
 
 export const TraitTierChip: React.FC<{

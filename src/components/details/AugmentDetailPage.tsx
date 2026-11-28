@@ -203,7 +203,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [region, rankFilter, lang]);
+  }, [region, rankFilter, lang, trackLive]);
 
   const augStatsMap = useMemo(() => {
     const map = new Map<string, EntityStatRow>();
@@ -375,6 +375,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         note,
       };
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [aug, kpi.tier, catKey, lang]);
 
   // When to take it and when to reroll. Plain advice by augment category.
@@ -431,6 +432,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         tx('Its position or range requirement conflicts with your frontline and backline.', 'Điều kiện về ô đứng hoặc tầm đánh xung đột với đội hình của bạn.'),
       ],
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [catKey, linkedTrait, locName, lang]);
 
   // Best Meta Comps for This Augment
@@ -564,7 +566,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
     good: '#10B981',
     ok: '#D1D5DB',
     bad: '#F43F5E',
-    muted: '#6B7280',
+    muted: '#848B98',
   };
 
   return (
@@ -577,11 +579,11 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
               <BackArrowGlyph />
               <span>{tx('Back', 'Quay lại')}</span>
             </button>
-            <span className="text-[#6B7280] select-none">/</span>
+            <span className="text-[#848B98] select-none">/</span>
             <span className="text-[#9CA3AF] whitespace-nowrap shrink-0">
               {t('stats.entity.augments')}
             </span>
-            <span className="text-[#6B7280] select-none">/</span>
+            <span className="text-[#848B98] select-none">/</span>
             <span className="font-semibold text-[#F3F4F6] truncate">{augName}</span>
           </div>
 
@@ -972,7 +974,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="text-right text-[10px] text-[#6B7280] max-w-[96px]">
+                      <div className="text-right text-[10px] text-[#848B98] max-w-[96px]">
                         {tx('Guide', 'Gợi ý')}
                       </div>
                     )}

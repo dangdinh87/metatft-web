@@ -18,7 +18,7 @@ const SIZE_MAP: Record<'sm' | 'md' | 'lg' | 'xl', string> = {
   sm: 'w-5 h-5 text-[11px] rounded-[4px]',
   md: 'w-6 h-6 text-[12px] rounded-[5px]',
   lg: 'w-8 h-8 text-[15px] rounded-[6px]',
-  xl: 'w-10 h-10 text-[20px] rounded-[8px] font-extrabold',
+  xl: 'w-10 h-10 text-[20px] rounded-[8px] font-bold',
 };
 
 export const TIER_FILL: Record<string, string> = {

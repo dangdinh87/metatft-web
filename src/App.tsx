@@ -360,17 +360,34 @@ export function App() {
     []
   );
 
-  // Warm secondary route chunks right after initial paint so every tab & detail switch is 0ms instant
+  // Warm the other routes' chunks once the page has loaded and the main thread is idle, so tab and
+  // detail switches are instant without competing with first paint and input on slow phones.
+  // Skipped under Save-Data or 2G/3G (those chunks then load on first use, as tabs also preload on hover).
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /(^|-)(2g|3g)$/.test(conn?.effectiveType ?? '')) return;
+    const warm = () => {
       void loadStatsExplorerPage();
       void loadTeamBuilderPage();
       void loadPlayerLookupPage();
       void loadDatabasePage();
       void loadRankToolsPage();
       void loadEntityDetailRouter();
-    }, 300);
-    return () => window.clearTimeout(timer);
+    };
+    let idleId: number | undefined;
+    let timer: number | undefined;
+    const schedule = () => {
+      // Safari has no requestIdleCallback: fall back to a short delay
+      if (typeof window.requestIdleCallback === 'function') idleId = window.requestIdleCallback(warm, { timeout: 5000 });
+      else timer = globalThis.setTimeout(warm, 2000) as unknown as number;
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+    return () => {
+      window.removeEventListener('load', schedule);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timer !== undefined) globalThis.clearTimeout(timer);
+    };
   }, []);
 
   const handleNavigateDetail = useCallback(
@@ -547,7 +564,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="relative isolate min-h-screen flex flex-col bg-[#111318] text-[#E4E7EC]">
+    <div className="relative isolate min-h-screen flex flex-col text-[#E4E7EC]">
       {/* Season art only on browsing pages; table pages (ladder, stats) stay on a plain canvas */}
       <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer'} />
       <Navbar

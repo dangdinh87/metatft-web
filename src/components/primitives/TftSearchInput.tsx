@@ -58,7 +58,7 @@ export const TftSearchInput = forwardRef<HTMLInputElement, TftSearchInputProps>(
     return (
       <div className={`relative flex items-center ${wrapperClassName}`}>
         {!hideIcon && (
-          <span className="absolute left-3 text-[#6B7280] pointer-events-none flex items-center">
+          <span className="absolute left-3 text-[#848B98] pointer-events-none flex items-center">
             <SearchGlyph />
           </span>
         )}
@@ -77,7 +77,7 @@ export const TftSearchInput = forwardRef<HTMLInputElement, TftSearchInputProps>(
           }}
           className={`w-full ${heightClass} ${hideIcon ? 'pl-3' : 'pl-9'} ${
             hasValue || showShortcut ? 'pr-16' : 'pr-3'
-          } rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 text-[#F3F4F6] placeholder:text-[#6B7280] outline-none transition-colors duration-150 [&::-webkit-search-cancel-button]:hidden ${className}`}
+          } rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150 [&::-webkit-search-cancel-button]:hidden ${className}`}
           {...rest}
         />
         <div className="absolute right-2 flex items-center gap-1">

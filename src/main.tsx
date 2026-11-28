@@ -1,13 +1,18 @@
 import { Fragment, StrictMode, type ReactNode } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-// Self-hosted fonts (bundled + hashed for long-term caching; each weight's CSS declares
-// latin / latin-ext / vietnamese subsets via unicode-range, so browsers fetch only what they render).
-import '@fontsource/be-vietnam-pro/400.css';
-import '@fontsource/be-vietnam-pro/500.css';
-import '@fontsource/be-vietnam-pro/600.css';
-import '@fontsource/be-vietnam-pro/700.css';
-import '@fontsource/be-vietnam-pro/800.css';
+// Self-hosted fonts (bundled + hashed for long-term caching). Only the latin and vietnamese subsets:
+// they cover Vietnamese, English, Spanish and Portuguese; latin-ext overlapped both and added four
+// more font downloads per page. Thai/CJK copy uses the system font either way.
+import '@fontsource/be-vietnam-pro/latin-400.css';
+import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+import '@fontsource/be-vietnam-pro/latin-500.css';
+import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+import '@fontsource/be-vietnam-pro/latin-600.css';
+import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+import '@fontsource/be-vietnam-pro/latin-700.css';
+import '@fontsource/be-vietnam-pro/vietnamese-700.css';
 import './index.css';
 import App from './App';
 import { LanguageProvider } from './lib/i18n/LanguageContext';
@@ -48,19 +53,36 @@ function ActiveSetScope({ children }: { children: ReactNode }) {
 // Fetch the locale's phrasebook (UI copy) and game-data names (ko, ja, …) before the first render so
 // the page never flashes English text; vi/en resolve immediately. The SSR HTML stays visible meanwhile.
 const initialLocale = langFromPathname(window.location.pathname);
-void Promise.all([loadPhrasebook(initialLocale), applyEntityLocale(initialLocale)]).finally(() => {
+
+/** Resolves once the app stylesheet applies (index.html loads it without blocking first paint). */
+function appStylesReady(): Promise<void> {
+  const link = document.querySelector<HTMLLinkElement>('link[data-app-css]');
+  if (!link || (link.rel === 'stylesheet' && link.sheet)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => resolve();
+    link.addEventListener('load', () => requestAnimationFrame(done), { once: true });
+    link.addEventListener('error', done, { once: true });
+    window.setTimeout(done, 8000); // never hold the app forever
+  });
+}
+
+void Promise.all([loadPhrasebook(initialLocale), applyEntityLocale(initialLocale), appStylesReady()]).finally(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <ActiveSetScope>
-        <LanguageProvider>
-          <App />
-        </LanguageProvider>
-      </ActiveSetScope>
+      {/* framer-motion follows the OS "reduce motion" setting everywhere (transforms off, fades kept) */}
+      <MotionConfig reducedMotion="user">
+        <ActiveSetScope>
+          <LanguageProvider>
+            <App />
+          </LanguageProvider>
+        </ActiveSetScope>
+      </MotionConfig>
     </StrictMode>
   );
   // React has painted: fade the boot splash out (two frames so the first app frame is on screen)
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
+      document.documentElement.classList.add('app-ready'); // reveals #root (hidden in index.html)
       const splash = document.getElementById('boot-splash');
       if (!splash) return;
       splash.classList.add('is-done');

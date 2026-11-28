@@ -61,7 +61,7 @@ Each layer sits one step lighter than the layer under it.
 | Placement 1 / 2–4 / 5–8 | Amber `#F5A623` / neutral `#9CA3AF` / dim `#3A3F4B`. Never a rainbow per placement. |
 | `#D4A853` brass | Brand logo and primary "Xếp bài" button only |
 
-Text: primary `#F3F4F6`, body `#D1D5DB`, muted `#9CA3AF`, faint `#6B7280`.
+Text: primary `#F3F4F6`, body `#D1D5DB`, muted `#9CA3AF`, faint `#848B98` (the dimmest text that still clears WCAG AA 4.5:1 on `#181B22` and `#1F222B`; never go darker for text).
 
 ## Type
 

@@ -196,7 +196,7 @@ export const SiteFooter: React.FC = () => {
       {/* Legal row */}
       <div className="max-w-[1240px] mx-auto px-3 sm:px-5">
         {/* Extra bottom space on small screens: the floating assistant buttons sit over the page end */}
-        <div className="pt-5 pb-28 sm:pb-8 border-t border-white/[0.06] grid gap-2 text-[11px] leading-relaxed text-[#6B7280] max-w-[860px] sm:max-w-none">
+        <div className="pt-5 pb-28 sm:pb-8 border-t border-white/[0.06] grid gap-2 text-[11px] leading-relaxed text-[#848B98] max-w-[860px] sm:max-w-none">
           <p>© {new Date().getFullYear()} MetaTFT.cc</p>
           <p className="max-w-[860px]">
             {tx(

@@ -24,6 +24,8 @@ export function stripForeignScript(text: string): string {
     .replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]+/gu, '')
     // Emoji: pictographs + skin tones, zero-width joiner, variation selector (and the space before)
     // ★/☆ are kept: comp names use them ("Veigar 3★")
+    // The class lists emoji building blocks one by one (ZWJ, VS16, skin tones) on purpose
+    // eslint-disable-next-line no-misleading-character-class
     .replace(/ ?(?:(?![\u2605\u2606])[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F])+/gu, '');
 }
 

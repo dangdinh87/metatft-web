@@ -28,7 +28,7 @@ export const deltaColor = getDeltaTextColor;
 export const EstimatedTag: React.FC<{ lang: Language; title?: string }> = ({ title }) => (
   <span
     title={title ?? tx('Partly estimated, not sampled directly', 'Một phần là ước tính, không đo trực tiếp')}
-    className="text-[11px] font-normal text-[#6B7280] whitespace-nowrap cursor-help underline decoration-dotted decoration-white/20 underline-offset-2"
+    className="text-[11px] font-normal text-[#848B98] whitespace-nowrap cursor-help underline decoration-dotted decoration-white/20 underline-offset-2"
   >
     {tx('Estimated', 'Ước tính')}
   </span>
@@ -129,7 +129,7 @@ export const PlaceBars: React.FC<{ hist: number[] }> = ({ hist }) => {
               }}
             />
           </div>
-          <span className="text-center text-[10px] font-mono-num text-[#6B7280] leading-none">{idx + 1}</span>
+          <span className="text-center text-[10px] font-mono-num text-[#848B98] leading-none">{idx + 1}</span>
         </div>
       ))}
     </div>

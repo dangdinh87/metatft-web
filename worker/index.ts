@@ -3,6 +3,7 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { META_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
+import { loadAllSetBundles } from '../src/data/set-datasets';
 import {
   computeEntityStats,
   fetchRegionChallengerLeaderboard,
@@ -319,6 +320,17 @@ function computeWorkerLeakHeuristic(profile: PlayerProfile): LeakFinderResult {
 
 const app = new Hono<{ Bindings: WorkerEnv }>();
 
+// Non-live sets (the PBE set for /pbe and its SEO) are lazy chunks in the browser build; load them
+// once per isolate before serving. The imports are bundled into the Worker, so no I/O happens here.
+let allSetsLoaded = false;
+app.use('*', async (_c, next) => {
+  if (!allSetsLoaded) {
+    await loadAllSetBundles();
+    allSetsLoaded = true;
+  }
+  await next();
+});
+
 // www.metatft.cc → metatft.cc (301, path + query kept) so search engines index one host only
 app.use('*', async (c, next) => {
   const url = new URL(c.req.url);
@@ -329,16 +341,43 @@ app.use('*', async (c, next) => {
   await next();
 });
 
+// Aggregated stats change only when the 15-minute cron sync lands, so they are cached at the edge
+// (2 min) and in the browser (1 min, then served stale for 5 min while revalidating).
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats']);
+const EDGE_API_TTL_SECONDS = 120;
+
 app.use('/api/*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
   c.header('Referrer-Policy', 'no-referrer');
-  if (!c.req.path.startsWith('/api/og')) {
-    c.header('Cache-Control', 'no-store');
-  } else {
+  if (c.req.path.startsWith('/api/og')) {
     c.header('Cache-Control', 'public, max-age=86400');
+  } else if (EDGE_CACHED_API.has(c.req.path) && c.res.status === 200) {
+    c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  } else {
+    c.header('Cache-Control', 'no-store');
   }
 });
+
+/** Edge cache (Cache API, keyed by full URL) in front of the aggregated stats endpoints. */
+const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next) => {
+  const cache = (globalThis.caches as unknown as { default?: Cache } | undefined)?.default;
+  if (!cache || c.req.method !== 'GET') return next();
+  const key = new Request(c.req.url, { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) {
+    const res = new Response(hit.body, hit);
+    res.headers.set('X-Edge-Cache', 'HIT');
+    return res;
+  }
+  await next();
+  if (c.res.status !== 200) return;
+  const stored = new Response(c.res.clone().body, c.res);
+  stored.headers.set('Cache-Control', `public, s-maxage=${EDGE_API_TTL_SECONDS}`);
+  c.executionCtx.waitUntil(cache.put(key, stored));
+};
+app.use('/api/tft/comps', edgeCachedApi);
+app.use('/api/tft/stats', edgeCachedApi);
 
 app.get('/api/status', async (c) => {
   const db = createD1Adapter(c.env.DB);

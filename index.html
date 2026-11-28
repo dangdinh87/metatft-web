@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Season art (#set-backdrop, the usual LCP element): request it before the app chunks -->
+    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set18-640.webp" media="(max-width: 1279px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set18-1320.webp" media="(min-width: 1280px)" fetchpriority="high" />
     <meta name="theme-color" content="#090B10" />
     <!-- Brand Favicons & Touch Icon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -51,10 +54,40 @@
       @keyframes boot-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
       @keyframes boot-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
       @media (prefers-reduced-motion: reduce){#boot-splash *{animation:none!important}}
+      /* The boot splash covers the page until React paints, so the server-rendered HTML under it stays
+         hidden until then (main.tsx adds html.app-ready): it would only reflow unseen while CSS and
+         fonts load. Crawlers and no-JS readers get it via the noscript rule below. */
+      body{margin:0}
+      #root{position:relative;z-index:1;display:flow-root;visibility:hidden}
+      html.app-ready #root{visibility:visible}
+      /* Season art behind the page. Static (outside React) so it paints as soon as the image lands;
+         SetBackdrop.tsx swaps the set and the dim level later. */
+      #set-backdrop{position:absolute;left:0;right:0;top:0;height:620px;overflow:hidden;pointer-events:none;z-index:0;view-transition-name:set-backdrop}
+      #set-backdrop img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:saturate(.9);opacity:.26;transition:opacity .2s;-webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.75) 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.75) 45%,transparent 100%)}
+      #set-backdrop.is-dim img{opacity:.16}
+      #set-backdrop .vignette{position:absolute;inset:0;background:linear-gradient(to right,#111318 0%,rgba(17,19,24,0) 22%,rgba(17,19,24,0) 78%,#111318 100%)}
     </style>
-    <noscript><style>#boot-splash{display:none}</style></noscript>
+    <noscript><style>#boot-splash{display:none}#root{visibility:visible}</style></noscript>
   </head>
-  <body class="bg-[#090B10] text-[#E4E7EC] antialiased selection:bg-[#D4A853]/25 selection:text-[#F5D388]">
+  <body class="bg-[#111318] text-[#E4E7EC] antialiased selection:bg-[#D4A853]/25 selection:text-[#F5D388]">
+    <div id="set-backdrop" aria-hidden="true"></div>
+    <script>
+      // Pick the set's art before first paint (same rules as set-registry.ts: /pbe, ?set=, saved choice).
+      // 19 = the PBE set; keep in sync with SETS when the sets change.
+      (function () {
+        var n = 18;
+        try {
+          var u = new URL(location.href);
+          if (/^(\/[a-z]{2}(-[a-z]{2})?)?\/pbe\/?$/.test(u.pathname)) n = 19;
+          else if (u.searchParams.get('set')) n = Number(u.searchParams.get('set'));
+          else if (localStorage.getItem('metatft:set')) n = Number(localStorage.getItem('metatft:set'));
+        } catch (e) {}
+        if (n !== 19) n = 18;
+        document.getElementById('set-backdrop').innerHTML =
+          '<picture><source media="(min-width: 1280px)" srcset="/art/ambient/set' + n + '-1320.webp" type="image/webp">' +
+          '<img src="/art/ambient/set' + n + '-640.webp" alt="" fetchpriority="high" decoding="async"></picture><div class="vignette"></div>';
+      })();
+    </script>
     <div id="boot-splash" aria-hidden="true">
       <img class="boot-logo" src="/brand/metatft-logo-horizontal.webp" alt="" width="121" height="44" />
       <div class="boot-title">Đấu Trường Chân Lý</div>
@@ -64,6 +97,7 @@
       // Safety net: if the app has not painted after 8s (slow network, script error), uncover the SSR text
       setTimeout(function () {
         var s = document.getElementById('boot-splash');
+        document.documentElement.classList.add('app-ready');
         if (s) { s.classList.add('is-done'); setTimeout(function () { s.remove(); }, 320); }
       }, 8000);
     </script>

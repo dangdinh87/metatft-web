@@ -746,6 +746,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const [liveRows, setLiveRows] = useState<EntityStatRow[] | null>(null);
   const [syncMeta, setSyncMeta] = useState<MetaSyncStatus | null>(null);
   const [loadingLive, setLoadingLive] = useState<boolean>(false);
+  const [rowsVersion, setRowsVersion] = useState(0);
 
   const baselineRows = useMemo(
     () => buildBaselineEntityStats(entityType, withUnit, withTrait),
@@ -781,6 +782,9 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (res.sync) setSyncMeta(res.sync);
         if (Array.isArray(res.rows) && res.rows.length > 0) {
           setLiveRows(res.rows);
+          // Live numbers re-sort the table: render it as new rows (they fade in) instead of moving
+          // the baseline rows into place, which read as a jump and counted as layout shift
+          setRowsVersion((v) => v + 1);
         } else {
           setLiveRows(null);
         }
@@ -1237,7 +1241,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             'Hạng TB, tỉ lệ Top 4 và tỉ lệ chọn của từng tướng, trang bị, tộc/hệ và lõi.'
           )}
           {patchNumber && (
-            <span className="text-[#6B7280]">
+            <span className="text-[#848B98]">
               {' '}
               {tx('Patch ', 'Bản ')}
               <span className="font-mono-num">{patchNumber}</span>.
@@ -1267,7 +1271,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 // Same font for label and count (tabular digits) on one baseline, so the number does not sit low
                 <span className="inline-flex items-baseline gap-1.5">
                   {label}
-                  <span className="tabular-nums text-[12px] font-normal text-[#8B919C]">{totalCount}</span>
+                  <span className="tabular-nums text-[12px] font-normal text-[#A1A7B3]">{totalCount}</span>
                 </span>
               ),
             }))}
@@ -1310,7 +1314,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 ]}
               />
 
-              <span className="text-xs font-mono-num text-[#6E7787]">/</span>
+              <span className="text-xs font-mono-num text-[#848B98]">/</span>
 
               <TftSelect
                 value={withTrait}
@@ -1456,7 +1460,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 )}
 
                 {activeCondChamp && activeCondTrait && (
-                  <span className="text-[#6E7787] font-mono-num">+</span>
+                  <span className="text-[#848B98] font-mono-num">+</span>
                 )}
 
                 {activeCondTrait && (
@@ -1501,11 +1505,12 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-white/[0.08] bg-[#14161C] text-[10px]">
-                  <th className="py-2.5 pl-3.5 pr-2 w-10 text-[#6E7787] font-mono-num">
+                  <th className="py-2.5 pl-3.5 pr-2 w-10 text-[#848B98] font-mono-num max-sm:hidden">
                     {t('stats.col.rank')}
                   </th>
                   {renderSortHeader('tier', t('stats.col.tier'), 'left')}
-                  <th className="py-2.5 px-3 text-[#8B93A5] min-w-[230px]">
+                  {/* Phones: the name column stays pinned while the numbers scroll under it */}
+                  <th className="py-2.5 px-3 text-[#8B93A5] min-w-[150px] sm:min-w-[230px] max-sm:sticky max-sm:left-0 max-sm:z-[2] max-sm:bg-[#14161C] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
                     {t('stats.col.name')}
                   </th>
                   {renderSortHeader('avgPlace', t('stats.col.avgPlace'))}
@@ -1522,7 +1527,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-white/[0.08]">
+              <tbody key={rowsVersion} className="divide-y divide-white/[0.08]">
                 {filteredAndSorted.map((row, idx) => {
 
                   const deltaHex =
@@ -1556,7 +1561,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       className="bg-[#181B22] hover:bg-[#1F222B] transition-colors group cursor-pointer"
                     >
                       {/* # Rank */}
-                      <td className="py-2 pl-3.5 pr-2 font-mono-num text-[11px] text-[#6E7787]">
+                      <td className="py-2 pl-3.5 pr-2 font-mono-num text-[11px] text-[#848B98] max-sm:hidden">
                         {idx + 1}
                       </td>
 
@@ -1566,7 +1571,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       </td>
 
                       {/* Entity Cell */}
-                      <td className="py-2 px-3">
+                      <td className="py-2 px-3 max-sm:[&>*]:max-w-[150px] max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:bg-[#181B22] max-sm:group-hover:bg-[#1F222B] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
                         {row.entityType === 'units' &&
                           (() => {
                             const ch = champById.get(row.id);
@@ -1662,14 +1667,14 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                             className="w-3.5 h-3.5 rounded-[2px] object-cover shrink-0"
                                             fallbackText={locName(compA).slice(0, 1)}
                                           />
-                                          <span className="text-[#6E7787] font-mono-num">+</span>
+                                          <span className="text-[#848B98] font-mono-num">+</span>
                                           <ResilientEntityImg
                                             src={compB.icon}
                                             alt={locName(compB)}
                                             className="w-3.5 h-3.5 rounded-[2px] object-cover shrink-0"
                                             fallbackText={locName(compB).slice(0, 1)}
                                           />
-                                          <span className="text-[#6E7787] ml-0.5 truncate">
+                                          <span className="text-[#848B98] ml-0.5 truncate">
                                             · {t(catKey)}
                                           </span>
                                         </>
@@ -1787,7 +1792,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 
                       {/* Avg Place */}
                       <td
-                        className="py-2 px-2.5 text-right font-mono-num font-extrabold text-[13px]"
+                        className="py-2 px-2.5 text-right font-mono-num font-bold text-[13px]"
                         style={{ color: getPlaceTextColor(row.avgPlace) }}
                       >
                         {row.avgPlace.toFixed(2)}
@@ -1797,7 +1802,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       <td className="py-2 px-2.5">
                         <div className="flex flex-col items-end gap-1">
                           <span
-                            className="font-mono-num font-extrabold text-xs leading-none"
+                            className="font-mono-num font-bold text-xs leading-none"
                             style={{ color: deltaHex }}
                           >
                             <PlaceDelta delta={row.placeDelta} />
@@ -1865,7 +1870,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             </table>
           </div>
 
-          <div className="px-4 py-2 border-t border-white/[0.08] bg-[#14161C] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E7787]">
+          <div className="px-4 py-2 border-t border-white/[0.08] bg-[#14161C] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#848B98]">
             <span>
               {tx('Click a row for details.', 'Nhấn vào dòng bất kỳ để mở trang phân tích Thách Đấu chi tiết.')}
             </span>

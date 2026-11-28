@@ -2,7 +2,7 @@
  * Visible FAQ under the tier list. Uses the same generator as the server-rendered FAQPage JSON-LD
  * (lib/seo/home-faq.ts), so the structured data always matches what users read. VI/EN only.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PBE_SET } from '../../data/set-registry';
 import { META_COMPS } from '../../data/metaComps';
 import { tftData } from '../../data/gameData';
@@ -20,8 +20,32 @@ export const HomeFaq: React.FC<{ region: StatsRegion }> = ({ region }) => {
     buildHomeFaq({ lang: locale, comps: META_COMPS, patch: currentPatch(), pbeSet: PBE_SET?.setNumber ?? null })
   );
 
+  // The FAQ sits at the bottom of the tier list: fetch its live numbers only when the reader
+  // scrolls near it (4 requests that used to compete with the first paint on every visit).
+  const sectionRef = useRef<HTMLElement>(null);
+  const [nearView, setNearView] = useState(false);
   useEffect(() => {
-    if (locale !== 'vi' && locale !== 'en') return;
+    const el = sectionRef.current;
+    if (!el || nearView) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNearView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNearView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [nearView, faq]);
+
+  useEffect(() => {
+    if (!nearView || (locale !== 'vi' && locale !== 'en')) return;
     let cancelled = false;
     // The FAQ describes the VN2 all-ranks data the server renders, whatever region is selected
     const rowsOf = (type: 'units' | 'items' | 'augments') =>
@@ -53,11 +77,11 @@ export const HomeFaq: React.FC<{ region: StatsRegion }> = ({ region }) => {
     return () => {
       cancelled = true;
     };
-  }, [locale, region]);
+  }, [locale, region, nearView]);
 
   if (!faq?.length) return null;
   return (
-    <section aria-labelledby="home-faq" className="mt-8 rounded-[10px] border border-white/[0.06] bg-[#13151B]/70 p-4 sm:p-5">
+    <section ref={sectionRef} aria-labelledby="home-faq" className="mt-8 pt-6 border-t border-white/[0.06]">
       <h2 id="home-faq" className="text-[15px] font-semibold text-[#E4E7EC]">
         {locale === 'en' ? 'Frequently asked questions' : 'Câu hỏi thường gặp'}
       </h2>

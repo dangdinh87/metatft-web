@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import {
   champById,
   getCostColor,
@@ -247,10 +248,10 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack
         <aside className="space-y-3 lg:sticky lg:top-[112px]">
           <div
             className="relative h-[168px] rounded-[10px] overflow-hidden bg-[#111318]"
-            style={{ border: `1.5px solid ${cost.border}` }}
           >
             <img
-              src={champ.splashIcon || champ.tileIcon}
+              src={splashThumb(champ) || champ.tileIcon}
+              onError={splashFallback(champ.splashIcon || champ.tileIcon)}
               alt=""
               className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
             />
@@ -303,7 +304,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack
               <AbilityText text={abilityDesc} />
             </p>
             {champ.ability.valuesMissing && (
-              <p className="mt-1.5 text-[11px] text-[#6B7280]">
+              <p className="mt-1.5 text-[11px] text-[#848B98]">
                 {tx(
                   'Riot has not published the ability numbers for this set yet.',
                   'Riot chưa công bố chỉ số kỹ năng của mùa này.'

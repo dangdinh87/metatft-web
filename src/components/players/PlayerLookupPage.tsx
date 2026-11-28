@@ -424,6 +424,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     if (regionProp && regionProp !== activeRegion) {
       setActiveRegion(regionProp);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on mount / prop change only; re-running on every region or query edit would refetch while typing
   }, [regionProp]);
 
   // Initial & external query sync
@@ -432,6 +433,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
       setQuery(initialQuery);
       loadPlayer(initialQuery, activeRegion, lang);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on mount / prop change only; re-running on every region or query edit would refetch while typing
   }, [initialQuery]);
 
   // Reload profile when language switches
@@ -444,6 +446,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         loadPlayer(targetId, activeRegion, lang);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on mount / prop change only; re-running on every region or query edit would refetch while typing
   }, [lang]);
 
   // Reload leaderboard when in leaderboard mode or region changes
@@ -473,6 +476,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     return () => {
       active = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only reacts to the language switch; profile is read, not watched
   }, [profile?.riotId, profile?.region, profile?.source, lang]);
 
   const localizedLeak = useMemo(
@@ -556,14 +560,14 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
   // Placement color by meaning only: amber for 1st, neutral for top 4, dim for bottom 4.
   const placeText = (p: number) =>
-    p === 1 ? 'text-[#F5A623]' : p <= 4 ? 'text-[#E5E7EB]' : 'text-[#6B7280]';
+    p === 1 ? 'text-[#F5A623]' : p <= 4 ? 'text-[#E5E7EB]' : 'text-[#848B98]';
 
   const placeChip = (p: number) =>
     p === 1
       ? 'bg-[#F5A623]/15 text-[#F5A623]'
       : p <= 4
         ? 'bg-white/[0.06] text-[#E5E7EB]'
-        : 'bg-white/[0.03] text-[#6B7280]';
+        : 'bg-white/[0.03] text-[#848B98]';
 
   const placeBar = (rank: number) =>
     rank === 1 ? '#F5A623' : rank <= 4 ? '#9CA3AF' : '#3A3F4B';
@@ -666,7 +670,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     </td>
                     <td className="px-2 truncate max-w-[320px]">
                       {unresolved ? (
-                        <span className="text-[#6B7280]">{tx('Name not loaded', 'Chưa có tên')}</span>
+                        <span className="text-[#848B98]">{tx('Name not loaded', 'Chưa có tên')}</span>
                       ) : (
                         <PlayerLink
                           region={activeRegion}
@@ -870,7 +874,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                           style={{ height: barH, backgroundColor: placeBar(rank) }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono-num text-[#6B7280]">{rank}</span>
+                      <span className="text-[10px] font-mono-num text-[#848B98]">{rank}</span>
                     </div>
                   );
                 })}
@@ -1399,7 +1403,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
               menuLabel: (
                 <span className="inline-flex items-baseline gap-2">
                   <span>{regionName(t(`region.${r}`))}</span>
-                  <span className="font-mono-num text-[11px] text-[#6B7280]">{r}</span>
+                  <span className="font-mono-num text-[11px] text-[#848B98]">{r}</span>
                 </span>
               ),
             }))}

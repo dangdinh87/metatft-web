@@ -198,6 +198,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     }
     const units = buildLevelBoard(comp, level, capUnits, primaryCarryId, primaryTankId);
     return [{ key: `lv-${level}`, label: tx('Level {level} board', 'Bàn cờ Cấp {level}', { level }), units }];
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [mode, level, comp, capUnits, earlyBoard, en, lang, primaryCarryId, primaryTankId]);
 
   const activeVariation = variations.find((v) => v.key === selectedKey) ?? variations[0];
@@ -266,7 +267,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                 <div className="flex items-center justify-between gap-2 text-[12px]">
                   <span className="text-[#D1D5DB] font-semibold truncate">
                     {v.label}
-                    <span className="text-[#6B7280] font-normal">
+                    <span className="text-[#848B98] font-normal">
                       {' '}
                       · {v.units.length} {tx('units', 'tướng')}
                     </span>
@@ -336,7 +337,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
             subtitle={tx('Components to hold for your carries', 'Mảnh đồ ưu tiên cho chủ lực')}
           >
             {componentPriority.length === 0 ? (
-              <span className="text-[11px] text-[#6B7280]">—</span>
+              <span className="text-[11px] text-[#848B98]">—</span>
             ) : (
               <div className="flex flex-wrap gap-x-2 gap-y-2 pt-1">
                 {componentPriority.map(({ id, count }) => (
@@ -354,7 +355,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
             subtitle={tx('Keep these until late game', 'Tướng giữ đồ đến cuối game')}
           >
             {coreCarries.length === 0 ? (
-              <span className="text-[11px] text-[#6B7280]">—</span>
+              <span className="text-[11px] text-[#848B98]">—</span>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {coreCarries.map((u) => (
@@ -390,7 +391,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     <ItemIcon itemId={wc.id} size="sm" className="rounded-[6px]" />
                   )}
                   <span
-                    className={`absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-[3px] text-[8px] leading-[14px] font-extrabold leading-4 text-center shadow-[0_1px_2px_rgba(0,0,0,0.5)] ${GRADE_STYLE[wc.grade]}`}
+                    className={`absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-[3px] text-[8px] leading-[14px] font-bold leading-4 text-center shadow-[0_1px_2px_rgba(0,0,0,0.5)] ${GRADE_STYLE[wc.grade]}`}
                     aria-label={tx('Priority {grade}', 'Ưu tiên {grade}', { grade: wc.grade })}
                   >
                     {wc.grade}

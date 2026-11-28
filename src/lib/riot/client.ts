@@ -91,6 +91,12 @@ export function sanitizeRiotKey(raw?: string | null): string {
   return cleaned;
 }
 
+/** Retries for transient Riot failures (5xx, network), on top of the 429 handling below. */
+const RIOT_TRANSIENT_RETRIES = 2;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** Exponential backoff with jitter: ~400ms, then ~1.2s. */
+const backoffMs = (attempt: number) => Math.round(400 * 3 ** attempt * (0.8 + Math.random() * 0.4));
+
 export class RiotApiRateLimitError extends Error {
   public readonly retryAfterSec: number;
   constructor(retryAfterSec: number) {
@@ -383,21 +389,31 @@ export class RiotApiClient {
     return RIOT_REGION_ROUTING[region] ?? RIOT_REGION_ROUTING.VN2;
   }
 
-  private async getJson<T>(url: string, allowRetry429 = true): Promise<T> {
+  private async getJson<T>(url: string, allowRetry429 = true, attempt = 0): Promise<T> {
     if (!this.apiKey) {
       throw new RiotApiHttpError(401, 'Missing server-side RIOT_API_KEY.');
     }
 
     const host = new URL(url).hostname;
     return this.limiter.schedule(host, this.maxQueueWaitMs, async () => {
-      const res = await fetch(url, {
-        headers: {
-          'X-Riot-Token': this.apiKey,
-          Accept: 'application/json',
-          'User-Agent': 'MetaTFT-EdgeEngine/2.0',
-        },
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
+      let res: Response;
+      try {
+        res = await fetch(url, {
+          headers: {
+            'X-Riot-Token': this.apiKey,
+            Accept: 'application/json',
+            'User-Agent': 'MetaTFT-EdgeEngine/2.0',
+          },
+          signal: AbortSignal.timeout(this.timeoutMs),
+        });
+      } catch (err) {
+        // Network blip or timeout: retry with backoff, then surface the error
+        if (attempt < RIOT_TRANSIENT_RETRIES) {
+          await sleep(backoffMs(attempt));
+          return this.getJson<T>(url, allowRetry429, attempt + 1);
+        }
+        throw err;
+      }
 
       this.limiter.observeRateLimitHeaders(host, res.headers);
 
@@ -409,6 +425,12 @@ export class RiotApiClient {
           return this.getJson<T>(url, false);
         }
         throw new RiotApiRateLimitError(retrySec);
+      }
+
+      // Riot edge hiccups (500/502/503/504) usually clear within a second or two
+      if (res.status >= 500 && attempt < RIOT_TRANSIENT_RETRIES) {
+        await sleep(backoffMs(attempt));
+        return this.getJson<T>(url, allowRetry429, attempt + 1);
       }
 
       if (!res.ok) {

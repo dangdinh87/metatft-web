@@ -1,12 +1,40 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { metatftApiPlugin } from './server/apiPlugin';
 
+/**
+ * The app stylesheet must not block first paint: until React mounts, the screen is the boot splash,
+ * which is styled inline in index.html. Turn Vite's `<link rel="stylesheet">` into a high-priority
+ * preload that becomes a stylesheet on load (noscript keeps it for no-JS readers and crawlers).
+ * main.tsx waits for the sheet before rendering, so the app never shows unstyled.
+ */
+function nonBlockingCss(): Plugin {
+  return {
+    name: 'metatft-non-blocking-css',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return html.replace(
+          /<link rel="stylesheet" crossorigin href="([^"]+\.css)">/g,
+          (_m, href: string) =>
+            `<link rel="preload" as="style" crossorigin href="${href}" data-app-css onload="this.onload=null;this.rel='stylesheet'">` +
+            `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
   envPrefix: 'VITE_',
-  plugins: [react(), tailwindcss(), metatftApiPlugin()],
+  plugins: [react(), tailwindcss(), metatftApiPlugin(), nonBlockingCss()],
   build: {
+    // es2022 for top-level await: gameData.ts waits for a lazily loaded set's chunk at startup
+    target: 'es2022',
+    // Set datasets are one JSON each (~780 KB raw / ~140 KB gzip for the live set); app chunks stay far below
+    chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -20,10 +48,10 @@ export default defineConfig({
           if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-')) {
             return 'vendor-motion';
           }
-          // Bundled set datasets (tft-set18.json, tft-set19.json) + generated comps
-          if (/tft-set\d+\.json|meta-comps-set\d+|src\/data\/metaComps/.test(id)) {
-            return 'tft-dataset';
-          }
+          // One chunk per set (dataset JSON + comps), so a page loads only the set it shows.
+          // The live set is a static import (first load); other sets are fetched on demand.
+          const setFile = id.match(/(?:tft-set|meta-comps-set)(\d+)/);
+          if (setFile) return `dataset-set${setFile[1]}`;
         },
       },
     },

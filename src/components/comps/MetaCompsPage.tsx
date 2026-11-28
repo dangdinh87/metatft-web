@@ -1,4 +1,5 @@
-import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { AnimatePresence, motion } from 'framer-motion';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
 import {
@@ -445,7 +446,7 @@ const GuideComboRow: React.FC<{ items: string[] }> = ({ items }) => {
           <ItemIcon key={`${iid}-${i}`} itemId={iid} size="xs" />
         ))}
       </div>
-      <span className="text-[10px] text-[#6E7787] text-right">
+      <span className="text-[10px] text-[#848B98] text-right">
         {tx('Guide', 'Gợi ý')}
       </span>
     </div>
@@ -549,6 +550,11 @@ function getRecommendedWisps(comp: MetaComp): TftWisp[] {
   return picked;
 }
 
+/** Ids + avg places: equal signatures sort the same, so the list can keep its nodes. */
+function compsSignature(list: MetaComp[]): string {
+  return list.map((c) => `${c.id}:${c.avgPlace}`).join('|');
+}
+
 function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   if (!liveComps || liveComps.length === 0) return META_COMPS;
   const staticById = new Map(META_COMPS.map((c) => [c.id, c]));
@@ -585,6 +591,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [syncStatus, setSyncStatus] = useState<MetaSyncStatus | null>(() => cachedLive?.sync ?? null);
   // True while live numbers are on their way; the static baseline stays on screen meanwhile
   const [liveLoading, setLiveLoading] = useState(() => !cachedLive);
+  const [listVersion, setListVersion] = useState(0);
+  const compsRef = useRef(comps);
+  compsRef.current = comps;
   const [search, setSearch] = useState('');
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
   const [tierFilter, setTierFilter] = useState<TierRank | 'ALL'>('ALL');
@@ -626,7 +635,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       .then((payload) => {
         if (cancelled) return;
         if (payload?.comps && payload.comps.length > 0) {
-          setComps(mergeStaticAndLiveComps(payload.comps));
+          const next = mergeStaticAndLiveComps(payload.comps);
+          // Different numbers → new list nodes: the re-sorted list fades in fresh instead of rows
+          // jumping to new positions (which also counted as layout shift). Same data: keep nodes.
+          if (compsSignature(next) !== compsSignature(compsRef.current)) setListVersion((v) => v + 1);
+          setComps(next);
         }
         if (payload?.sync) {
           setSyncStatus(payload.sync);
@@ -1007,7 +1020,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 </>
               )}
               {updatedLabel && (
-                <span className="text-[#6B7280]">
+                <span className="text-[#848B98]">
                   {patchNumber ? ' · ' : ''}
                   {tx('Updated {ago}.', 'Cập nhật {ago}.', { ago: updatedLabel })}
                 </span>
@@ -1198,9 +1211,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       {/* Comp table: one container, row dividers, one sortable header. Dims while a deferred search re-filters. */}
       <div className={`transition-opacity duration-150 ${isFiltering ? 'opacity-60' : 'opacity-100'}`}>
         <div
+          key={listVersion}
           className={`relative ${
             filteredComps.length > 0
-              ? 'rounded-[10px] border border-white/[0.08] bg-[#181B22] overflow-hidden divide-y divide-white/[0.06]'
+              ? 'reveal-rows rounded-[10px] border border-white/[0.08] bg-[#181B22] overflow-hidden divide-y divide-white/[0.06]'
               : ''
           }`}
         >
@@ -1463,6 +1477,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
   const timings = useMemo(
     () => (expanded ? getLevelTimings(comp.playstyle) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
     [expanded, comp.playstyle, lang]
   );
 
@@ -1498,7 +1513,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   );
 
   const avgPlaceColor = comp.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB';
-  const carrySplash = coreRoles.carryChamp?.splashIcon;
+  const carrySplash = splashThumb(coreRoles.carryChamp);
 
   // Blitz groups the lineup into Core ("Trấn Phái") and Flex ("Linh Hoạt") units.
   const { coreUnits, flexUnits } = useMemo(() => {
@@ -1514,7 +1529,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
 
   const squareBtn =
-    'w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
+    'touch-hit w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
   const squareIdle = 'text-[#8B919C] hover:bg-white/[0.06] hover:text-white';
 
   return (
@@ -1542,6 +1557,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             alt=""
             loading="lazy"
             decoding="async"
+            onError={splashFallback(coreRoles.carryChamp?.splashIcon)}
             className="w-full h-full object-cover object-[center_20%] opacity-[0.13]"
             style={{
               maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
@@ -1686,7 +1702,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             ))}
           </dl>
 
-          <div className={`flex items-center justify-end gap-1 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`flex items-center justify-end gap-1 max-xl:pointer-coarse:gap-3 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
             <HintTooltip
               label={isCodeCopied ? tx('Code copied', 'Đã chép mã') : tx('Copy game code', 'Chép mã game')}
@@ -2134,7 +2150,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                         {combo.avgPlace.toFixed(2)}
                                       </span>
                                       <span
-                                        className="text-[11px] font-extrabold"
+                                        className="text-[11px] font-bold"
                                         style={{ color: getDeltaTextColor(combo.placeDelta) }}
                                       >
                                         <PlaceDelta delta={combo.placeDelta} />
@@ -2206,7 +2222,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                         {combo.avgPlace.toFixed(2)}
                                       </span>
                                       <span
-                                        className="text-[11px] font-extrabold"
+                                        className="text-[11px] font-bold"
                                         style={{ color: getDeltaTextColor(combo.placeDelta) }}
                                       >
                                         <PlaceDelta delta={combo.placeDelta} />
@@ -2255,7 +2271,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                         {row.avgPlace.toFixed(2)}
                                       </span>
                                       <span
-                                        className="text-[11px] font-extrabold w-[58px] text-right"
+                                        className="text-[11px] font-bold w-[58px] text-right"
                                         style={{ color: getDeltaTextColor(row.placeDelta) }}
                                       >
                                         <PlaceDelta delta={row.placeDelta} />
@@ -2306,7 +2322,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         </div>
 
                         <div className="border border-white/[0.08] rounded-[10px] overflow-hidden bg-[#111318]">
-                          <div className="grid grid-cols-[1fr_72px_72px_72px] gap-1.5 px-3 py-1.5 border-b border-white/[0.08] bg-[#181B22] text-[10px] font-bold text-[#6E7787]">
+                          <div className="grid grid-cols-[1fr_72px_72px_72px] gap-1.5 px-3 py-1.5 border-b border-white/[0.08] bg-[#181B22] text-[10px] font-bold text-[#848B98]">
                             <span>{tx('Unit', 'Tướng')}</span>
                             <span className="text-right text-[#94A3B8]">1★</span>
                             <span className="text-right text-[#E2E8F0]">2★</span>
@@ -2344,7 +2360,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                           >
                                             {st.avgPlace.toFixed(2)}
                                           </div>
-                                          <div className="text-[9px] text-[#6E7787] leading-tight">
+                                          <div className="text-[9px] text-[#848B98] leading-tight">
                                             {st.rate.toFixed(0)}%
                                           </div>
                                         </>
@@ -2397,7 +2413,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                             return (
                               <React.Fragment key={`${normCompId}-${idx}`}>
                                 <div className="flex items-center gap-2.5 px-3 py-2 rounded-[6px] bg-[#181B22] border border-white/[0.08]">
-                                  <span className="text-xs font-mono-num font-extrabold text-[#D4A853]">
+                                  <span className="text-xs font-mono-num font-bold text-[#D4A853]">
                                     #{idx + 1}
                                   </span>
                                   <ItemIcon itemId={baseItem.apiName} size="md" />
@@ -2407,7 +2423,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                     </div>
                                     {buildsInto.length > 0 && (
                                       <div className="flex items-center gap-1 mt-1">
-                                        <span className="text-[9px] text-[#6E7787]">
+                                        <span className="text-[9px] text-[#848B98]">
                                           →
                                         </span>
                                         {buildsInto.slice(0, 3).map((bid) => (
@@ -2461,7 +2477,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                   {tm.note}
                                 </p>
                               </div>
-                              <div className="mt-2 pt-1.5 border-t border-white/[0.08] text-[9px] font-mono-num text-[#6E7787]">
+                              <div className="mt-2 pt-1.5 border-t border-white/[0.08] text-[9px] font-mono-num text-[#848B98]">
                                 {tx('Step {step}/5', 'Bước {step}/5', { step: idx + 1 })}
                               </div>
                             </div>
@@ -2496,7 +2512,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         <div className="space-y-2 bg-[#111318] border border-white/[0.08] rounded-[10px] p-3.5">
                           {localized.whenToPlay.map((cond, idx) => (
                             <div key={idx} className="flex items-start gap-2 text-xs text-[#E4E7EC]">
-                              <span className="text-[#10B981] font-mono-num font-extrabold mt-0.5">
+                              <span className="text-[#10B981] font-mono-num font-bold mt-0.5">
                                 ✓
                               </span>
                               <span className="leading-relaxed">{cond}</span>
@@ -2506,7 +2522,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                       </div>
 
                       <div className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-3">
-                        <div className="text-[10px] font-bold text-[#6E7787] mb-1.5">
+                        <div className="text-[10px] font-bold text-[#848B98] mb-1.5">
                           {tx('Archetype Tags', 'Nhãn')}
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -2584,7 +2600,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                       {aug.avgPlace.toFixed(2)}
                                     </span>
                                     <span
-                                      className="text-[11px] font-extrabold w-[56px] text-right"
+                                      className="text-[11px] font-bold w-[56px] text-right"
                                       style={{ color: getDeltaTextColor(delta) }}
                                     >
                                       <PlaceDelta delta={delta} />
@@ -2660,7 +2676,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                             <div className="text-xs font-bold text-white">
                               {tx('1200×630 Discord / Social OG Card', 'Thẻ chia sẻ Discord / Facebook 1200×630')}
                             </div>
-                            <div className="text-[11px] text-[#6E7787] truncate">
+                            <div className="text-[11px] text-[#848B98] truncate">
                               {tx(
                                 'Auto-renders tier, metrics & 9-unit lineup on paste',
                                 'Tự động hiển thị bậc, thông số & đội hình khi dán link'

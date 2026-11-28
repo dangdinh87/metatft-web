@@ -509,7 +509,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                     className="w-full h-full object-cover"
                   />
                   {inBagCount > 0 ? (
-                    <span className="absolute bottom-0 right-0 px-0.5 bg-[#D4A853] text-[#111318] text-[9px] font-mono-num font-extrabold leading-none">
+                    <span className="absolute bottom-0 right-0 px-0.5 bg-[#D4A853] text-[#111318] text-[9px] font-mono-num font-bold leading-none">
                       ×{inBagCount}
                     </span>
                   ) : (
@@ -526,7 +526,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
         {/* Right: Hint / Fit Telemetry / Clear / Tray Toggle */}
         <div className="flex items-center gap-1.5 ml-auto shrink-0">
           {bag.length === 0 && (
-            <span className="hidden xl:inline text-[11px] text-[#6E7787] truncate max-w-[300px]">
+            <span className="hidden xl:inline text-[11px] text-[#848B98] truncate max-w-[300px]">
               {tx('Click components to craft BiS & rank fit comps', 'Chọn mảnh đồ đang có để lọc đội hình')}
             </span>
           )}
@@ -587,7 +587,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
             <div className="px-3 py-2 border-t border-white/[0.08] bg-[#14161C]/90 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
               {/* 8 Active Bag Slots */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-bold text-[#6E7787] mr-0.5">
+                <span className="text-[10px] font-bold text-[#848B98] mr-0.5">
                   {tx('In bag:', 'Trong túi:')}
                 </span>
                 {Array.from({ length: MAX_BAG_SLOTS }).map((_, slotIdx) => {
@@ -642,7 +642,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                     </ItemTooltipTrigger>
                   ))
                 ) : (
-                  <span className="text-[11px] text-[#6E7787]">
+                  <span className="text-[11px] text-[#848B98]">
                     {bag.length === 1
                       ? tx('Pick 1 more component to preview slams', 'Chọn thêm 1 mảnh để xem trang bị ghép được')
                       : tx('Click components above to add them', 'Nhấn các mảnh trang bị phía trên để thêm vào túi')}

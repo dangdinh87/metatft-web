@@ -661,6 +661,17 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   return (
     <div className="space-y-3">
+      <header className="pt-1">
+        <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
+          {tx('TFT Set {set} team builder', 'Xếp đội hình ĐTCL Mùa {set}', { set: tftData.setNumber })}
+        </h1>
+        <p className="text-[12px] text-[#9CA3AF] mt-1">
+          {tx(
+            'Drag units onto the board, check active traits, then copy the code into the in-game Team Planner.',
+            'Kéo tướng lên bàn cờ, xem tộc/hệ kích hoạt, rồi chép mã vào Team Planner trong game.'
+          )}
+        </p>
+      </header>
       <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
         {/* Toolbar: name, board stats, level, actions */}
         <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -670,7 +681,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             onChange={(e) => onChangeTitle(e.target.value)}
             placeholder={t('builder.compNamePlaceholder')}
             aria-label={tx('Comp name', 'Tên đội hình')}
-            className="h-8 w-full sm:w-52 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 px-2.5 text-[13px] font-semibold text-[#F3F4F6] placeholder:text-[#6B7280] outline-none transition-colors duration-150"
+            className="h-8 w-full sm:w-52 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 px-2.5 text-[13px] font-semibold text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
           />
 
           <div className="flex items-center gap-3 text-[12px] text-[#9CA3AF] whitespace-nowrap">
@@ -868,7 +879,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 'Dán mã Team Planner từ game, dạng 02...TFTSet{setNumber}',
                 { setNumber: tftData.setNumber }
               )}
-              className="flex-1 h-8 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#F3F4F6] placeholder:text-[#6B7280] outline-none transition-colors duration-150"
+              className="flex-1 h-8 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
             />
             <button
               type="submit"
@@ -1028,7 +1039,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     </span>
                     <span
                       className={`text-[11px] font-medium shrink-0 ml-1 ${
-                        ck.ok ? 'text-[#E5E7EB]' : 'text-[#6B7280]'
+                        ck.ok ? 'text-[#E5E7EB]' : 'text-[#848B98]'
                       }`}
                     >
                       {ck.ok ? tx('Pass', 'Đạt') : tx('Missing', 'Thiếu')}
@@ -1068,7 +1079,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                           {tier}
                           {goldSuffix}
                         </span>
-                        <span style={{ color: pct > 0 ? cc.text : '#6B7280' }}>{pct}%</span>
+                        <span style={{ color: pct > 0 ? cc.text : '#848B98' }}>{pct}%</span>
                       </span>
                     );
                   })}
@@ -1220,7 +1231,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                 onClick={() => setPickerMode('items')}
                                 title={tx('Open the item table', 'Mở bảng trang bị')}
                                 aria-label={tx('Add item', 'Thêm trang bị')}
-                                className="w-7 h-7 rounded-[6px] border border-dashed border-white/[0.14] hover:border-white/[0.3] text-[12px] text-[#6B7280] hover:text-[#D1D5DB] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                                className="w-7 h-7 rounded-[6px] border border-dashed border-white/[0.14] hover:border-white/[0.3] text-[12px] text-[#848B98] hover:text-[#D1D5DB] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                               >
                                 +
                               </button>

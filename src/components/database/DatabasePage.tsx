@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   baseComponents,
   getTraitStyleBadge,
@@ -216,19 +216,35 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
     { value: 'universe', label: tx('Universe', 'Vũ trụ ĐTCL') },
   ];
 
+  // One H1 per section, worded the way people search ("Trang bị ĐTCL Mùa 18")
+  const set = tftData.setNumber;
+  const heading: Record<DbSubTab, string> = {
+    champions: tx('TFT Set {set} champions', 'Tướng ĐTCL Mùa {set}', { set }),
+    traits: tx('TFT Set {set} traits', 'Tộc/hệ ĐTCL Mùa {set}', { set }),
+    items: tx('TFT Set {set} items', 'Trang bị ĐTCL Mùa {set}', { set }),
+    wisps: IS_INSTRUMENT_SET
+      ? tx('TFT Set {set} instruments', 'Nhạc cụ ĐTCL Mùa {set}', { set })
+      : tx('TFT Set {set} forest wisps', 'Bùa Rừng ĐTCL Mùa {set}', { set }),
+    augments: tx('TFT Set {set} augments', 'Lõi Công Nghệ ĐTCL Mùa {set}', { set }),
+    universe: tx('TFT universe', 'Vũ trụ ĐTCL'),
+  };
+  const patchLabel = isEn ? tftData.patchLabelEn || tftData.patchLabel : tftData.patchLabel;
+
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <ResponsiveTabs
-          value={subTab}
-          onChange={setSubTab}
-          options={tabs}
-          ariaLabel={tx('Database sections', 'Mục dữ liệu')}
-        />
-        <span className="text-[11px] text-[#9CA3AF]">
-          {isEn ? tftData.patchLabelEn || tftData.patchLabel : tftData.patchLabel}
-        </span>
-      </div>
+      <header className="pt-1">
+        <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">{heading[subTab]}</h1>
+        <p className="text-[12px] text-[#9CA3AF] mt-1">
+          {tx('Official Riot data, ', 'Dữ liệu chính thức từ Riot, ')}
+          {patchLabel.replace(/\s*[•·].*$/, '').replace(/^(Bản|Patch)\s*/i, (m) => m.toLowerCase())}.
+        </p>
+      </header>
+      <ResponsiveTabs
+        value={subTab}
+        onChange={setSubTab}
+        options={tabs}
+        ariaLabel={tx('Database sections', 'Mục dữ liệu')}
+      />
 
       {subTab === 'champions' && <ChampionsTab />}
       {subTab === 'traits' && <TraitsTab />}
@@ -307,16 +323,16 @@ const ChampionsTab: React.FC = () => {
             const rarity = getTftShopRarity(Math.min(cost, 5));
             return (
               <section key={cost} aria-label={tx('{cost} cost', '{cost} vàng', { cost })}>
-                <h3 className="mb-2 inline-flex items-center gap-1.5 text-[12px] text-[#9CA3AF]">
+                <h2 className="mb-2 inline-flex items-center gap-1.5 text-[12px] text-[#9CA3AF]">
                   <TftGoldCoinIcon className="w-3.5 h-3.5" />
                   <span className="font-mono-num font-semibold" style={{ color: rarity.text }}>
                     {cost}
                   </span>
                   <span>{tx('cost', 'vàng')}</span>
-                  <span className="text-[#6B7280]">
+                  <span className="text-[#848B98]">
                     · <Num>{champs.length}</Num> {tx('champions', 'tướng')}
                   </span>
-                </h3>
+                </h2>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-x-2 gap-y-3">
                   {[...champs]
                     .sort((x, y) => locName(x).localeCompare(locName(y), lang))
@@ -368,16 +384,19 @@ const TraitsTab: React.FC = () => {
     cls: string;
   } | null>(null);
 
-  const matchesTraitFilter = (trait: Trait) => {
-    if (filterMode === 'CRAFTABLE_EMBLEM') {
-      const emb = EMBLEM_BY_TRAIT.get(trait.name);
-      return Boolean(emb && emb.composition.length === 2);
-    }
-    if (filterMode === 'VERTICAL_6') {
-      return trait.effects.some((e) => e.minUnits >= 6);
-    }
-    return true;
-  };
+  const matchesTraitFilter = useCallback(
+    (trait: Trait) => {
+      if (filterMode === 'CRAFTABLE_EMBLEM') {
+        const emb = EMBLEM_BY_TRAIT.get(trait.name);
+        return Boolean(emb && emb.composition.length === 2);
+      }
+      if (filterMode === 'VERTICAL_6') {
+        return trait.effects.some((e) => e.minUnits >= 6);
+      }
+      return true;
+    },
+    [filterMode]
+  );
 
   const filteredTraits = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -405,7 +424,7 @@ const TraitsTab: React.FC = () => {
         if (order[ak] !== order[bk]) return order[ak] - order[bk];
         return locName(a).localeCompare(locName(b), lang);
       });
-  }, [search, filterMode, lang, locName]);
+  }, [search, matchesTraitFilter, lang, locName]);
 
   const matrixOrigins = useMemo(
     () =>
@@ -804,10 +823,10 @@ const TraitsTab: React.FC = () => {
           </div>
 
           <div className={`${CARD} p-4`}>
-            <h3 className={`${sectionTitle} mb-3`}>
+            <h2 className={`${sectionTitle} mb-3`}>
               {tx('Unique and multi-origin champions', 'Tướng độc nhất và nhiều tộc')}{' '}
               <Num className="font-normal text-[#9CA3AF]">({specialAndDualUnits.length})</Num>
-            </h3>
+            </h2>
             <div className="flex flex-wrap gap-2">
               {specialAndDualUnits.map((c) => (
                 <EntityLink

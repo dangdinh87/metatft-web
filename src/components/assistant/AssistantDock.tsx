@@ -1,37 +1,39 @@
 /**
- * Floating dock, bottom-right: the MetaTFT AI button (44px) only.
- * Kept deliberately small — it floats over the comp table, so no label, glow or pulsing dot;
- * the tooltip and aria-label name it. Ctrl/⌘ + J toggles the chat from anywhere.
- * The dock also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
- * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks; AnimatePresence
- * lets them animate out before unmounting.
+ * Assistant host: no floating button. The panel opens from the command palette (⌘K → "Ask the
+ * assistant", which can carry the typed query over) or with Ctrl/⌘ + J from anywhere.
+ * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
+ * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
+ * AnimatePresence lets them animate out before unmounting.
  */
 import { AnimatePresence } from 'framer-motion';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { tx } from '../../lib/i18n/tx';
-import { OPEN_SITE_REPORT_EVENT } from './assistant-events';
+import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
 
-const preloadPanel = () => void import('./AssistantChatPanel');
-
 export function AssistantDock() {
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatDraft, setChatDraft] = useState('');
   const [report, setReport] = useState<ReportTarget | null>(null);
-  const chatFabRef = useRef<HTMLButtonElement>(null);
-  /**
-   * Where focus goes when the overlay closes. 'chat' is resolved AFTER the close render: the chat
-   * button is unmounted while the panel is open, so its ref is empty at the moment we close.
-   */
-  const returnFocusRef = useRef<HTMLButtonElement | 'chat' | null>(null);
+  /** Where focus goes when an overlay closes (the element that opened it, if still on the page). */
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const reportRef = useRef(report);
   reportRef.current = report;
 
-  const closeChat = useCallback(() => {
-    returnFocusRef.current = 'chat';
-    setChatOpen(false);
+  const closeChat = useCallback(() => setChatOpen(false), []);
+
+  // Command palette → open the panel (with the typed question, if any)
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const from = document.activeElement;
+      returnFocusRef.current = from instanceof HTMLElement && from !== document.body ? from : null;
+      setChatDraft((e as CustomEvent<{ draft?: string }>).detail?.draft ?? '');
+      setChatOpen(true);
+    };
+    window.addEventListener(OPEN_ASSISTANT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, onOpen);
   }, []);
   const closeReport = useCallback(() => setReport(null), []);
 
@@ -41,8 +43,9 @@ export function AssistantDock() {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'j') {
         if (reportRef.current) return;
         e.preventDefault();
+        setChatDraft('');
         setChatOpen((open) => {
-          if (open) returnFocusRef.current = null; // shortcut close: leave focus where the reader is
+          returnFocusRef.current = null; // shortcut: leave focus where the reader is
           return !open;
         });
         return;
@@ -64,42 +67,23 @@ export function AssistantDock() {
     return () => window.removeEventListener(OPEN_SITE_REPORT_EVENT, onOpen);
   }, []);
 
-  // Return focus to the dock button once the overlay is gone (buttons remount after close)
+  // Return focus to whatever opened the overlay once it is gone
   useEffect(() => {
     if (chatOpen || report) return;
     const target = returnFocusRef.current;
     returnFocusRef.current = null;
     if (!target) return;
     requestAnimationFrame(() => {
-      const el = target === 'chat' || !target.isConnected ? chatFabRef.current : target;
-      el?.focus({ preventScroll: true });
+      if (target.isConnected) target.focus({ preventScroll: true });
     });
   }, [chatOpen, report]);
 
   return (
     <>
-      {!chatOpen && (
-        <div className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4">
-          <button
-            ref={chatFabRef}
-            type="button"
-            onClick={() => setChatOpen(true)}
-            onPointerEnter={preloadPanel}
-            onFocus={preloadPanel}
-            title={tx('MetaTFT AI (Ctrl/⌘ + J)', 'MetaTFT AI (Ctrl/⌘ + J)')}
-            aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
-            aria-keyshortcuts="Control+J Meta+J"
-            className="grid size-11 place-items-center rounded-xl bg-[#141A23] border border-[#263040] hover:border-[#3A4659] shadow-[0_4px_12px_rgba(0,0,0,0.4)] cursor-pointer transition-colors"
-          >
-            <img src="/metatft-ai-icon.svg" alt="" width={26} height={26} className="size-[26px]" />
-          </button>
-        </div>
-      )}
-
       <AnimatePresence>
         {chatOpen && (
           <Suspense key="panel" fallback={null}>
-            <AssistantChatPanel onClose={closeChat} onReport={setReport} />
+            <AssistantChatPanel onClose={closeChat} onReport={setReport} initialDraft={chatDraft} />
           </Suspense>
         )}
         {report && (

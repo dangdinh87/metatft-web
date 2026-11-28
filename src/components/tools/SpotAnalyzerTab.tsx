@@ -227,6 +227,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
   // Run initial deterministic analysis on mount
   useEffect(() => {
     runAnalysis(undefined, lang);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs the analysis when its inputs change; runAnalysis is recreated each render
   }, []);
 
   // Re-run analysis automatically when VI / EN language toggles
@@ -234,6 +235,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
     if (prevLangRef.current === lang) return;
     prevLangRef.current = lang;
     runAnalysis(undefined, lang);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs the analysis when its inputs change; runAnalysis is recreated each render
   }, [lang]);
 
   // Support Ctrl+V image paste anywhere inside this tab
@@ -395,9 +397,9 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
       {/* Left: spot inputs */}
       <div className="xl:col-span-5 p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
+          <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
             {tx('Your spot', 'Tình huống của bạn')}
-          </h3>
+          </h2>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -541,7 +543,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
           </div>
           <div className="flex flex-wrap items-center gap-1.5 min-h-[40px] p-1.5 rounded-[8px] bg-[#111318]">
             {components.length === 0 ? (
-              <span className="px-1 text-[11px] text-[#6B7280]">
+              <span className="px-1 text-[11px] text-[#848B98]">
                 {tx('Click components above to add them', 'Chọn mảnh trang bị phía trên')}
               </span>
             ) : (
@@ -638,7 +640,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
             'Notes, e.g. two players are contesting Hunter',
             'Ghi chú thêm, ví dụ: 2 nhà đang tranh Thợ Săn'
           )}
-          className="w-full h-8 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 outline-none text-[13px] px-2.5 text-[#F3F4F6] placeholder:text-[#6B7280] transition-colors duration-150"
+          className="w-full h-8 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 outline-none text-[13px] px-2.5 text-[#F3F4F6] placeholder:text-[#848B98] transition-colors duration-150"
         />
 
         <div className="space-y-2">
@@ -659,9 +661,9 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
       {/* Right: advice */}
       <div className="xl:col-span-7 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
+          <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
             {tx('Advice for this spot', 'Gợi ý cho tình huống này')}
-          </h3>
+          </h2>
           <span className="text-[11px] text-[#9CA3AF]">
             {isEn ? tftData.patchLabelEn || tftData.patchLabel : tftData.patchLabel}
           </span>
@@ -699,9 +701,9 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
             </div>
 
             <div className="space-y-2">
-              <h4 className="text-[13px] font-semibold text-[#F3F4F6]">
+              <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
                 {tx('Slam these items now', 'Ghép đồ ngay')}
-              </h4>
+              </h3>
               {result.slamRecommendations.length === 0 ? (
                 <div className="text-[12px] text-[#9CA3AF]">
                   {tx(
@@ -736,7 +738,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <ItemIcon itemId={sl.componentsUsed[0]} size="xs" />
-                          <span className="text-[11px] text-[#6B7280]">+</span>
+                          <span className="text-[11px] text-[#848B98]">+</span>
                           <ItemIcon itemId={sl.componentsUsed[1]} size="xs" />
                         </div>
                       </div>
@@ -749,9 +751,9 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h4 className="text-[13px] font-semibold text-[#F3F4F6]">
+                  <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
                     {tx('Three comps to pivot into', '3 hướng chuyển đội hình')}
-                  </h4>
+                  </h3>
                   <p className="text-[11px] text-[#9CA3AF]">
                     {tx(
                       'Fit score comes from the components you hold.',
@@ -831,7 +833,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
 };
 
 const EstimateTag: React.FC = () => (
-  <span className="text-[11px] text-[#6B7280] underline decoration-dotted decoration-white/20 underline-offset-2 shrink-0">
+  <span className="text-[11px] text-[#848B98] underline decoration-dotted decoration-white/20 underline-offset-2 shrink-0">
     {tx('Estimate', 'Ước tính')}
   </span>
 );

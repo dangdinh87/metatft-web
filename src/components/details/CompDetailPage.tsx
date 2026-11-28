@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
 import {
@@ -829,7 +830,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [region, rankFilter, lang]);
+  }, [region, rankFilter, lang, trackLive]);
 
   const comp = useMemo(() => comps.find((c) => c.id === id), [comps, id]);
 
@@ -1009,10 +1010,12 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     }
 
     return rows;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [comp, coreRoles, lang]);
 
   const checkpoints = useMemo(
     () => (comp ? buildSixCheckpoints(comp.playstyle) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
     [comp, lang]
   );
 
@@ -1259,9 +1262,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             }}
           >
             <img
-              src={coreRoles.carryChamp.splashIcon}
+              src={splashThumb(coreRoles.carryChamp)}
               alt=""
-              onError={() => setSplashErr(true)}
+              onError={splashFallback(coreRoles.carryChamp.splashIcon, () => setSplashErr(true))}
               className="w-full h-full object-cover object-top opacity-20"
             />
           </div>
@@ -1411,7 +1414,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                   <span className="font-mono-num text-[#E5E7EB]">{displayedBoard.length}</span>{' '}
                   {tx('units', 'tướng')}
                 </span>
-                <span className="text-[#6B7280]" aria-hidden="true">
+                <span className="text-[#848B98]" aria-hidden="true">
                   ·
                 </span>
                 <span className="inline-flex items-center gap-1 text-[#F5A623]">
@@ -1581,7 +1584,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                           <ItemIconLink key={`${iid}-${slotIdx}`} itemId={iid} size="sm" />
                         ))}
                       </div>
-                      <span className="text-[11px] text-[#6B7280] ml-auto lg:ml-0">
+                      <span className="text-[11px] text-[#848B98] ml-auto lg:ml-0">
                         {tx('Guide', 'Gợi ý')}
                       </span>
                     </div>
@@ -1688,7 +1691,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                         </EntityLink>
                         {buildsInto.length > 0 && (
                           <div className="flex items-center gap-1 mt-1">
-                            <ChevronGlyph direction="right" className="w-3 h-3 text-[#6B7280]" />
+                            <ChevronGlyph direction="right" className="w-3 h-3 text-[#848B98]" />
                             {buildsInto.slice(0, 3).map((bid) => (
                               <ItemIconLink key={bid} itemId={bid} size="xs" />
                             ))}
@@ -1698,7 +1701,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                     </div>
 
                     {idx < comp.carouselPriority.length - 1 && (
-                      <ChevronGlyph direction="right" className="w-4 h-4 text-[#6B7280]" />
+                      <ChevronGlyph direction="right" className="w-4 h-4 text-[#848B98]" />
                     )}
                   </React.Fragment>
                 );
@@ -1885,7 +1888,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                     <li key={idx} className="flex items-start gap-2 text-xs text-[#D1D5DB] leading-relaxed">
                       <span
                         aria-hidden="true"
-                        className="mt-[7px] w-1 h-1 rounded-full bg-[#6B7280] shrink-0"
+                        className="mt-[7px] w-1 h-1 rounded-full bg-[#848B98] shrink-0"
                       />
                       <span>{cond}</span>
                     </li>

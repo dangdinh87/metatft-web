@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { splashThumb } from '../../lib/champ-splash';
 import { createPortal } from 'react-dom';
 import {
   augmentById,
@@ -813,19 +814,27 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
       <div>
         {/* Splash banner: name + stars top-left, solid cost pill top-right, traits bottom-left */}
         <div className="relative h-[150px] overflow-hidden bg-[#0F1218]">
+          {/* Self-hosted thumb → original splash → square tile → cost-tinted fill */}
           <SafeSquareImg
-            src={champ.splashIcon}
+            src={splashThumb(champ)}
             alt=""
             className="absolute inset-0 w-full h-full object-cover object-[50%_22%]"
             fallback={
               <SafeSquareImg
-                src={champ.tileIcon}
+                src={champ.splashIcon}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover object-[50%_22%]"
                 fallback={
-                  <div
-                    className="absolute inset-0"
-                    style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }}
+                  <SafeSquareImg
+                    src={champ.tileIcon}
+                    alt=""
+                    className="absolute inset-0 w-full h-full object-cover"
+                    fallback={
+                      <div
+                        className="absolute inset-0"
+                        style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }}
+                      />
+                    }
                   />
                 }
               />
@@ -1023,16 +1032,16 @@ export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
             {hasRecipe && compA && compB ? (
               <div className="mt-1.5 flex items-center gap-1.5 min-w-0">
                 {renderRecipeIcon(compA)}
-                <span className="text-[11px] font-mono-num font-bold text-[#6B7280] shrink-0">
+                <span className="text-[11px] font-mono-num font-bold text-[#848B98] shrink-0">
                   +
                 </span>
                 {renderRecipeIcon(compB)}
-                <span className="ml-1 text-[10px] text-[#6B7280] font-medium truncate">
+                <span className="ml-1 text-[10px] text-[#848B98] font-medium truncate">
                   {categoryLabel}
                 </span>
               </div>
             ) : (
-              <div className="mt-1 text-[10px] text-[#6B7280] font-medium">{categoryLabel}</div>
+              <div className="mt-1 text-[10px] text-[#848B98] font-medium">{categoryLabel}</div>
             )}
           </div>
         </div>
@@ -1171,7 +1180,7 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
                       className="w-3.5 h-3.5 rounded-[3px] object-cover"
                       fallback={null}
                     />
-                    <span className="text-[9px] font-mono-num text-[#6B7280]">+</span>
+                    <span className="text-[9px] font-mono-num text-[#848B98]">+</span>
                     <SafeSquareImg
                       src={emblemCompB.icon}
                       alt={locName(emblemCompB)}
@@ -1223,7 +1232,7 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
                   </span>
                   <span
                     className={`text-[11px] leading-[1.5] ${
-                      effText ? 'text-[#D1D5DB]' : 'text-[#6B7280]'
+                      effText ? 'text-[#D1D5DB]' : 'text-[#848B98]'
                     }`}
                   >
                     {effText ?? range}

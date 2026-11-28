@@ -240,7 +240,7 @@ export function TftSelect<T extends string = string>({
         disabled={disabled}
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={onKeyDown}
-        className={`group inline-flex items-center gap-2 ${heightClass} pl-3 pr-2.5 rounded-[8px] border whitespace-nowrap shrink-0 cursor-pointer select-none outline-none transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:border-white/55 ${
+        className={`touch-hit group inline-flex items-center gap-2 ${heightClass} pl-3 pr-2.5 rounded-[8px] border whitespace-nowrap shrink-0 cursor-pointer select-none outline-none transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:border-white/55 ${
           open
             ? 'bg-[#262A34] border-white/[0.16] text-white'
             : 'bg-[#181B22] border-white/[0.10] text-[#E5E7EB] hover:border-white/[0.22]'

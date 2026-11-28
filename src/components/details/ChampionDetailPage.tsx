@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
 import {
@@ -320,7 +321,7 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [champ, region, rankFilter, lang]);
+  }, [champ, region, rankFilter, lang, trackLive]);
 
   const liveUnitStat = useMemo(
     () =>
@@ -890,9 +891,9 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
             }}
           >
             <img
-              src={champ.splashIcon}
+              src={splashThumb(champ)}
               alt=""
-              onError={() => setSplashErr(true)}
+              onError={splashFallback(champ.splashIcon, () => setSplashErr(true))}
               className="w-full h-full object-cover object-top opacity-20"
             />
           </div>
@@ -1274,7 +1275,7 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
                       </EntityLink>
                     ))}
                   </div>
-                  <span className="ml-auto text-[11px] text-[#6B7280]">
+                  <span className="ml-auto text-[11px] text-[#848B98]">
                     {tx('Guide', 'Gợi ý')}
                   </span>
                 </div>
@@ -1375,7 +1376,7 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
                                   className="w-3.5 h-3.5 rounded-[2px] object-cover"
                                 />
                               </ItemTooltipTrigger>
-                              <span className="text-[10px] text-[#6B7280]">+</span>
+                              <span className="text-[10px] text-[#848B98]">+</span>
                               <ItemTooltipTrigger itemId={cB.apiName}>
                                 <img
                                   src={cB.icon}
@@ -1529,7 +1530,7 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
                             {row.avgPlace.toFixed(2)}
                           </span>
                         ) : (
-                          <span className="font-mono-num text-[#6B7280]">—</span>
+                          <span className="font-mono-num text-[#848B98]">—</span>
                         )}
                         {row.upgradeDelta !== null ? (
                           <span
@@ -1584,7 +1585,7 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
             </div>
 
             {topHexCells.length === 0 && (
-              <div className="mt-3 text-[11px] text-[#6B7280]">
+              <div className="mt-3 text-[11px] text-[#848B98]">
                 {tx('Guide position', 'Vị trí gợi ý')}
               </div>
             )}

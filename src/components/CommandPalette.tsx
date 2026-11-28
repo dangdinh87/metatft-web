@@ -17,6 +17,7 @@ import {
   TftGoldCoinIcon,
 } from './common/TftIcons';
 import { openEntityDetail } from './details/detailTypes';
+import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
 import { MetallicTierBadge } from './primitives/MetallicTierBadge';
 
 export interface CommandPaletteProps {
@@ -213,6 +214,30 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     },
   ];
 
+  /** Hands the reader over to the assistant (the typed query becomes the draft question). */
+  const askAssistantRow = (draft: string) => (
+    <div className="p-2">
+      <button
+        type="button"
+        onPointerEnter={preloadAssistantPanel}
+        onFocus={preloadAssistantPanel}
+        onClick={() => {
+          onClose();
+          openAssistant(draft);
+        }}
+        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] hover:bg-[#1F222B] text-left cursor-pointer transition-colors"
+      >
+        <img src="/metatft-ai-icon.svg" alt="" width={18} height={18} className="size-[18px] shrink-0" />
+        <span className="min-w-0 flex-1 text-xs font-semibold text-[#F3F4F6] truncate">
+          {draft
+            ? tx('Ask the assistant: "{query}"', 'Hỏi trợ lý: "{query}"', { query: draft })
+            : tx('Ask the MetaTFT assistant', 'Hỏi trợ lý MetaTFT')}
+        </span>
+        <kbd className="font-sans text-[10px] text-[#848B98] shrink-0">Ctrl/⌘ J</kbd>
+      </button>
+    </div>
+  );
+
   return (
     <div
       className="fixed inset-0 z-50 bg-black/75 flex items-start justify-center pt-16 px-4"
@@ -224,7 +249,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       >
         {/* Search Input Bar */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.08] bg-[#111318]">
-          <SearchGlyph className="w-4 h-4 text-[#6B7280] shrink-0" />
+          <SearchGlyph className="w-4 h-4 text-[#848B98] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -292,7 +317,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     {tx('Press Enter to inspect live ranked match history', 'Nhấn Enter để mở lịch sử đấu xếp hạng trực tiếp')}
                   </div>
                 </div>
-                <ChevronGlyph direction="right" className="w-4 h-4 text-[#6B7280] shrink-0" />
+                <ChevronGlyph direction="right" className="w-4 h-4 text-[#848B98] shrink-0" />
               </button>
             </div>
           )}
@@ -562,9 +587,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           {trimmedQuery && !results.hasAny && !looksLikeRiotId && (
             <div className="p-6 text-center text-xs text-[#94A3B8]">{t('cmd.noResults')}</div>
           )}
+
+          {/* Last option: hand the query to the assistant (or just open it) */}
+          {!looksLikeRiotId && askAssistantRow(trimmedQuery)}
         </div>
 
-        <div className="px-4 py-2 border-t border-white/[0.08] bg-[#111318] flex items-center justify-between text-[11px] text-[#6B7280]">
+        <div className="px-4 py-2 border-t border-white/[0.08] bg-[#111318] flex items-center justify-between text-[11px] text-[#848B98]">
           <span>
             <kbd className="font-sans text-[#9CA3AF]">Enter</kbd> {tx('opens the first result', 'mở kết quả đầu tiên')}
           </span>

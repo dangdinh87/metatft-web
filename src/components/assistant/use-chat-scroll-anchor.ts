@@ -48,6 +48,7 @@ export function useChatScrollAnchor(
     const need = el ? Math.max(0, sc.clientHeight - (contentBottom() - el.offsetTop) - ANCHOR_GAP) : 0;
     spacer.style.height = `${Math.round(need)}px`;
     setHasBelow(sc.scrollTop + sc.clientHeight < contentBottom() - 8);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and the anchor getter are stable for the panel lifetime
   }, []);
 
   // New question sent → pin it near the top (before paint, so there is no visible jump)
@@ -59,12 +60,14 @@ export function useChatScrollAnchor(
     const sc = scrollRef.current;
     const el = anchorEl();
     if (sc && el) sc.scrollTop = Math.max(0, el.offsetTop - ANCHOR_GAP);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and the anchor getter are stable for the panel lifetime
   }, [lastUserId, measure]);
 
   // Opened with history: land at the bottom once
   useLayoutEffect(() => {
     const sc = scrollRef.current;
     if (sc) sc.scrollTop = sc.scrollHeight;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and the anchor getter are stable for the panel lifetime
   }, []);
 
   // New chat: drop the pin
@@ -90,6 +93,7 @@ export function useChatScrollAnchor(
   const onScroll = useCallback(() => {
     const sc = scrollRef.current;
     if (sc) setHasBelow(sc.scrollTop + sc.clientHeight < contentBottom() - 8);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and the anchor getter are stable for the panel lifetime
   }, []);
 
   /** Scrolls so the end of the real content (not the spacer) meets the bottom of the view. */
@@ -98,6 +102,7 @@ export function useChatScrollAnchor(
     if (!sc) return;
     // +16: the scroller's bottom padding
     sc.scrollTo({ top: Math.max(0, contentBottom() + 16 - sc.clientHeight), behavior: smooth ? 'smooth' : 'auto' });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- refs and the anchor getter are stable for the panel lifetime
   }, []);
 
   return { hasBelow, onScroll, jumpToLatest };

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["@cloudflare/workers-types"],
+    "noUnusedLocals": true
+  },
+  "include": ["worker", "src/**/*.d.ts", "src/vite-env.d.ts"]
+}

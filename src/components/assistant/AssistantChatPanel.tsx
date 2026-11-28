@@ -56,16 +56,19 @@ function questionBefore(messages: ChatBubble[], idx: number): string | undefined
 export default function AssistantChatPanel({
   onClose,
   onReport,
+  initialDraft = '',
 }: {
   onClose: () => void;
   onReport: (target: ReportTarget) => void;
+  /** Question carried over from the command palette; the reader sends it with Enter */
+  initialDraft?: string;
 }) {
   const { lang } = useLanguage();
   const contentLang = lang === 'en' ? 'en' : 'vi';
   const comps = useAssistantComps(contentLang);
   const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft } = useAssistantChat(contentLang);
   const limited = cooldownLeft > 0;
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(initialDraft);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);

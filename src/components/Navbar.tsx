@@ -11,13 +11,18 @@ import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
 import { TftSelect } from './primitives/TftSelect';
 import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
+import { loadSetBundle } from '../data/set-datasets';
 import { preloadSetBackdrop } from './common/SetBackdrop';
 
 let otherSetArtWarmed = false;
 function preloadOtherSetArt(): void {
   if (otherSetArtWarmed) return;
   otherSetArtWarmed = true;
-  for (const set of SETS) if (set.setNumber !== ACTIVE_SET.setNumber) void preloadSetBackdrop(set.setNumber);
+  for (const set of SETS) {
+    if (set.setNumber === ACTIVE_SET.setNumber) continue;
+    void preloadSetBackdrop(set.setNumber);
+    void loadSetBundle(set.setNumber).catch(() => undefined); // data chunk, so the switch is instant
+  }
 }
 
 export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools';
@@ -325,10 +330,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               textLabel: `${set.setNumber}`,
               label: (
                 <span className="inline-flex items-baseline gap-1.5">
-                  <span>
-                    <span className="max-[359px]:hidden">{tx('Set', 'Mùa')} </span>
-                    {set.setNumber}
-                  </span>
+                  {/* Under 360px the trigger shows the number alone */}
+                  <span className="max-[359px]:hidden">{tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}</span>
+                  <span className="hidden max-[359px]:inline">{set.setNumber}</span>
                   <span className="set-patch font-mono-num font-normal text-[#9CA3AF]">{set.patch}</span>
                   {/* Solid status badge (no outline), only in the menu; the trigger hides it */}
                   <span
@@ -368,7 +372,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenCommandPalette}
             aria-label={tx('Search', 'Tìm kiếm')}
-            className="md:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#181B22] text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
+            className="touch-hit md:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#181B22] text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
           >
             <SearchGlyph className="w-4 h-4" />
           </button>
@@ -403,7 +407,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               menuLabel: (
                 <span className="inline-flex items-baseline gap-2">
                   <span>{regionName(t(`region.${reg}`))}</span>
-                  {reg !== 'GLOBAL' && <span className="font-mono-num text-[11px] text-[#6B7280]">{reg}</span>}
+                  {reg !== 'GLOBAL' && <span className="font-mono-num text-[11px] text-[#848B98]">{reg}</span>}
                 </span>
               ),
             }))}

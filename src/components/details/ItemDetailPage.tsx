@@ -289,7 +289,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [region, rankFilter, lang]);
+  }, [region, rankFilter, lang, trackLive]);
 
   const itemStatsMap = useMemo(() => {
     const map = new Map<string, EntityStatRow>();
@@ -325,6 +325,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
 
   const statPills = useMemo(
     () => parseItemStatPills(item?.effects),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
     [item, lang]
   );
 
@@ -870,7 +871,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
             <BackArrowGlyph />
             <span>{tx('Back', 'Quay lại')}</span>
           </button>
-          <span className="text-[11px] text-[#6B7280] truncate">{id}</span>
+          <span className="text-[11px] text-[#848B98] truncate">{id}</span>
         </div>
         <div className="py-6 text-center space-y-1.5">
           <div className="text-[13px] font-semibold text-[#F3F4F6]">
@@ -933,11 +934,11 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
               <BackArrowGlyph />
               <span>{tx('Back', 'Quay lại')}</span>
             </button>
-            <span className="text-[#6B7280] select-none">/</span>
+            <span className="text-[#848B98] select-none">/</span>
             <span className="text-[#9CA3AF] whitespace-nowrap shrink-0">
               {t('stats.entity.items')}
             </span>
-            <span className="text-[#6B7280] select-none">/</span>
+            <span className="text-[#848B98] select-none">/</span>
             <span className="font-semibold text-[#F3F4F6] truncate">{itemName}</span>
           </div>
 
@@ -1112,7 +1113,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                   const isSelected = inspectedCompId === comp.apiName;
                   return (
                     <React.Fragment key={`${comp.apiName}-${idx}`}>
-                      {idx === 1 && <span className="self-center text-[#6B7280]">+</span>}
+                      {idx === 1 && <span className="self-center text-[#848B98]">+</span>}
                       <button
                         type="button"
                         onClick={() => setInspectedCompId(comp.apiName)}
@@ -1368,7 +1369,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                       <PlaceDelta delta={row.delta} />
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono-num text-[#E5E7EB] hidden sm:table-cell">
-                      {row.top4Rate !== null ? `${row.top4Rate.toFixed(1)}%` : <span className="text-[#6B7280]">—</span>}
+                      {row.top4Rate !== null ? `${row.top4Rate.toFixed(1)}%` : <span className="text-[#848B98]">—</span>}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono-num text-[#E5E7EB] hidden md:table-cell">
                       {row.winRate.toFixed(1)}%
@@ -1516,7 +1517,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                   </div>
 
                   {row.avgPlace === null ? (
-                    <div className="col-span-5 text-right text-[11px] text-[#6B7280]">
+                    <div className="col-span-5 text-right text-[11px] text-[#848B98]">
                       {tx('Guide', 'Gợi ý')}
                     </div>
                   ) : (
@@ -1582,7 +1583,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="inline-flex items-center gap-1 shrink-0">
                           <ItemIcon itemId={item.apiName} size="xs" showTooltip={false} />
-                          <span className="text-[11px] text-[#6B7280]">+</span>
+                          <span className="text-[11px] text-[#848B98]">+</span>
                           <ItemIcon itemId={co.item.apiName} size="sm" showTooltip={false} />
                         </span>
                         <div className="min-w-0">

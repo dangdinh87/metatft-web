@@ -108,6 +108,7 @@ export const AugmentPickerTab: React.FC = () => {
         reasons,
       };
     });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [selectedIds, stage, targetComp, lang, locName]);
 
   const bestSlotIdx = useMemo(() => {
@@ -254,11 +255,11 @@ export const AugmentPickerTab: React.FC = () => {
       {/* Picker for the active slot */}
       <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
+          <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
             {tx('Pick an augment for {slot}', 'Chọn lõi cho {slot}', {
               slot: slotShort(activeSlot + 1),
             })}
-          </h3>
+          </h2>
           <div className="flex flex-wrap items-center gap-2">
             <TftSegmented<string>
               size="sm"

@@ -281,9 +281,9 @@ const RolldownCalculator: React.FC = () => {
   return (
     <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06] items-start">
       <div className="xl:col-span-5 p-4 space-y-4">
-        <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
+        <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
           {tx('Roll settings', 'Thông số roll')}
-        </h3>
+        </h2>
 
         <div className="space-y-1">
           <label className="block text-[11px] text-[#9CA3AF]">
@@ -392,9 +392,9 @@ const RolldownCalculator: React.FC = () => {
       </div>
 
       <div className="xl:col-span-7 p-4 space-y-4">
-        <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
+        <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
           {tx('Result', 'Kết quả')}
-        </h3>
+        </h2>
 
         <div className="flex flex-wrap gap-x-8 gap-y-3">
           {kpis.map((k) => (
@@ -447,7 +447,7 @@ const RolldownCalculator: React.FC = () => {
                     strokeDasharray={pct === 0 ? undefined : '3 3'}
                   />
                   {pct > 0 && (
-                    <text x={4} y={y - 3} fill="#6B7280" fontSize="10">
+                    <text x={4} y={y - 3} fill="#848B98" fontSize="10">
                       {pct}%
                     </text>
                   )}
@@ -463,7 +463,7 @@ const RolldownCalculator: React.FC = () => {
                   x={x}
                   y={svgH - 4}
                   textAnchor={anchor}
-                  fill="#6B7280"
+                  fill="#848B98"
                   fontSize="10"
                  
                 >
@@ -513,7 +513,7 @@ const RolldownCalculator: React.FC = () => {
           </div>
         )}
 
-        <p className="text-[11px] text-[#6B7280]">
+        <p className="text-[11px] text-[#848B98]">
           {tx(
             'Uses Riot shop odds and pool sizes. Copies other players buy during your roll are not counted.',
             'Dùng tỉ lệ cửa hàng và kích thước bể tướng của Riot. Không tính các bản người khác mua trong lúc bạn roll.'

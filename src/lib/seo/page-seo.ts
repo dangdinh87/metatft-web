@@ -208,7 +208,7 @@ function linkList(items: Array<{ href: string; text: string; note?: string }>): 
   return `<ul class="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3 text-[13px]">${items
     .map(
       (i) =>
-        `<li>${link(i.href, i.text)}${i.note ? ` <span class="text-[#6B7280]">· ${escapeHtml(i.note)}</span>` : ''}</li>`
+        `<li>${link(i.href, i.text)}${i.note ? ` <span class="text-[#848B98]">· ${escapeHtml(i.note)}</span>` : ''}</li>`
     )
     .join('')}</ul>`;
 }
@@ -332,7 +332,7 @@ function buildTabPage(
       `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
         .map(
           (c) =>
-            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#6B7280]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
+            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
         )
         .join('')}</ol>`
     );
@@ -561,7 +561,7 @@ function buildCompPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
             if (!cl) return '';
             const itemLinks = u.items.map((iid) => itemLink(lang, iid)).filter(nonNull);
             return `<li>${link(cl.href, cl.text)}${u.stars > 1 ? ` ${u.stars}★` : ''}${
-              itemLinks.length ? ` <span class="text-[#6B7280]">—</span> ${itemLinks.map((i) => link(i.href, i.text)).join(', ')}` : ''
+              itemLinks.length ? ` <span class="text-[#848B98]">—</span> ${itemLinks.map((i) => link(i.href, i.text)).join(', ')}` : ''
             }</li>`;
           })
           .join('')}</ul>`
@@ -617,7 +617,7 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
           const [a, b] = it.composition.map((cid) => itemLink(lang, cid));
           const self = itemLink(lang, it.apiName)!;
           return `<li>${link(self.href, self.text)}${
-            a && b ? ` <span class="text-[#6B7280]">= ${escapeHtml(a.text)} + ${escapeHtml(b.text)}</span>` : ''
+            a && b ? ` <span class="text-[#848B98]">= ${escapeHtml(a.text)} + ${escapeHtml(b.text)}</span>` : ''
           }</li>`;
         })
         .join('')}</ul>`
@@ -687,7 +687,7 @@ function buildPbePage(lang: SiteLang): PageParts | null {
         `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
           .map(
             (c) =>
-              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#6B7280]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
+              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
           )
           .join('')}</ol>`
       ) +
@@ -696,7 +696,7 @@ function buildPbePage(lang: SiteLang): PageParts | null {
         `<ul class="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3 text-[13px] text-[#C9CDD4]">${champs
           .map(
             (c) =>
-              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#6B7280]">· ${escapeHtml(copy.gold(c.cost))} · ${escapeHtml((en ? c.traitsEn || c.traits : c.traits).join(', '))}</span></li>`
+              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#848B98]">· ${escapeHtml(copy.gold(c.cost))} · ${escapeHtml((en ? c.traitsEn || c.traits : c.traits).join(', '))}</span></li>`
           )
           .join('')}</ul>`
       ),
@@ -876,7 +876,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
 
   const crumbHtml =
     crumbs.length > 1
-      ? `<nav aria-label="Breadcrumb" class="text-[12px] text-[#6B7280]">${crumbs
+      ? `<nav aria-label="Breadcrumb" class="text-[12px] text-[#848B98]">${crumbs
           .map((c, i) => (i === crumbs.length - 1 ? escapeHtml(c.name) : link(c.path, c.name)))
           .join(' <span aria-hidden="true">/</span> ')}</nav>`
       : '';

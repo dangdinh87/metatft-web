@@ -145,7 +145,7 @@ export function AssistantAnswer({
           )}
           {m.status === 'stopped' && <span className="ml-1.5 text-xs text-[#9CA3AF]">{tx('Stopped', 'Đã dừng')}</span>}
           {m.status === 'done' && m.source === 'fallback' && (
-            <span className="ml-1.5 text-xs text-[#6B7280]">{tx('AI busy: results from site data', 'AI đang bận, đây là dữ liệu có sẵn trên site')}</span>
+            <span className="ml-1.5 text-xs text-[#848B98]">{tx('AI busy: results from site data', 'AI đang bận, đây là dữ liệu có sẵn trên site')}</span>
           )}
         </div>
       )}

@@ -118,7 +118,7 @@ const HexEmblemCrest: React.FC<{
             }`}
           />
         ) : (
-          <span className="relative z-10 text-[10px] font-extrabold leading-none text-[#15171C]">
+          <span className="relative z-10 text-[10px] font-bold leading-none text-[#15171C]">
             {alt.charAt(0).toUpperCase()}
           </span>
         )}
@@ -159,7 +159,7 @@ const HexEmblemCrest: React.FC<{
           className={`relative z-10 ${iconDims} object-contain brightness-125 pointer-events-none`}
         />
       ) : (
-        <span className="relative z-10 text-[9px] font-extrabold leading-none">
+        <span className="relative z-10 text-[9px] font-bold leading-none">
           {alt.charAt(0).toUpperCase()}
         </span>
       )}
@@ -228,7 +228,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
               {trait.effects.map((e, i) => (
                 <React.Fragment key={e.minUnits}>
                   {i > 0 && <span className="text-[#4B5160]"> · </span>}
-                  <span className={count >= e.minUnits ? 'text-[#E5E7EB]' : 'text-[#6B7280]'}>{e.minUnits}</span>
+                  <span className={count >= e.minUnits ? 'text-[#E5E7EB]' : 'text-[#848B98]'}>{e.minUnits}</span>
                 </React.Fragment>
               ))}
             </div>
@@ -238,7 +238,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
         <div className="flex items-center gap-0.5 shrink-0 font-mono-num">
           <span className="text-[12px] font-bold text-[#F3F4F6]">{count}</span>
           {nextBreakpoint !== null && (
-            <span className="text-[10px] text-[#6B7280]">/{nextBreakpoint}</span>
+            <span className="text-[10px] text-[#848B98]">/{nextBreakpoint}</span>
           )}
         </div>
       </div>

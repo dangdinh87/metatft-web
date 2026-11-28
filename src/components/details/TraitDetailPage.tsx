@@ -328,7 +328,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [trait, region, rankFilter, lang]);
+  }, [trait, region, rankFilter, lang, trackLive]);
 
   const traitKind = useMemo(
     () => (trait ? getTraitKind(trait) : 'origin'),
@@ -488,6 +488,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
     }
 
     return rawRows;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [trait, compsWithActiveTrait, lang]);
 
   // Roster rows merged with withTrait stats
@@ -659,11 +660,11 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
               <BackArrowGlyph />
               <span>{tx('Back', 'Quay lại')}</span>
             </button>
-            <span className="text-[#6B7280] select-none">/</span>
+            <span className="text-[#848B98] select-none">/</span>
             <span className="text-[#9CA3AF] whitespace-nowrap shrink-0">
               {t('stats.entity.traits')}
             </span>
-            <span className="text-[#6B7280] select-none">/</span>
+            <span className="text-[#848B98] select-none">/</span>
             <span className="font-semibold text-[#F3F4F6] truncate">{traitName}</span>
           </div>
 
@@ -930,24 +931,24 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                     className="py-3 px-3 text-right font-mono-num font-semibold text-[13px]"
                     style={{ color: row.avgPlace !== null ? placeColor(row.avgPlace) : undefined }}
                   >
-                    {row.avgPlace !== null ? row.avgPlace.toFixed(2) : <span className="text-[#6B7280]">—</span>}
+                    {row.avgPlace !== null ? row.avgPlace.toFixed(2) : <span className="text-[#848B98]">—</span>}
                   </td>
                   <td
                     className="py-3 px-3 text-right"
                     style={{ color: row.placeDelta !== null ? deltaColor(row.placeDelta) : undefined }}
                   >
-                    {row.placeDelta !== null ? <PlaceDelta delta={row.placeDelta} /> : <span className="text-[#6B7280]">—</span>}
+                    {row.placeDelta !== null ? <PlaceDelta delta={row.placeDelta} /> : <span className="text-[#848B98]">—</span>}
                   </td>
                   <td className="py-3 px-3 text-right font-mono-num text-[#E5E7EB] hidden sm:table-cell">
-                    {row.top4Rate !== null ? `${row.top4Rate.toFixed(1)}%` : <span className="text-[#6B7280]">—</span>}
+                    {row.top4Rate !== null ? `${row.top4Rate.toFixed(1)}%` : <span className="text-[#848B98]">—</span>}
                   </td>
                   <td className="py-3 px-3 text-right font-mono-num text-[#E5E7EB] hidden md:table-cell">
-                    {row.winRate !== null ? `${row.winRate.toFixed(1)}%` : <span className="text-[#6B7280]">—</span>}
+                    {row.winRate !== null ? `${row.winRate.toFixed(1)}%` : <span className="text-[#848B98]">—</span>}
                   </td>
                   <td className="py-3 px-3 sm:px-4 hidden md:table-cell">
                     <div className="ml-auto flex items-end justify-end gap-[3px] h-6 w-[76px]">
                       {!row.placeHist && (
-                        <span className="ml-auto self-center text-[#6B7280]">—</span>
+                        <span className="ml-auto self-center text-[#848B98]">—</span>
                       )}
                       {row.placeHist?.map((pct, i) => (
                         <span
@@ -1064,7 +1065,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                       </div>
                     </>
                   ) : (
-                    <span className="font-mono-num text-[13px] text-[#6B7280]">—</span>
+                    <span className="font-mono-num text-[13px] text-[#848B98]">—</span>
                   )}
                 </div>
               </div>
