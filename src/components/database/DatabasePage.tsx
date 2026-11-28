@@ -190,6 +190,8 @@ function ResponsiveTabs<T extends string>({
 }
 
 const CARD = 'bg-[#181B22] border border-white/[0.08] rounded-[10px]';
+/** Recipe grid icon: fills its square cell, no frame of its own. */
+const RECIPE_ICON = '!w-full !h-full !border-0 !rounded-[5px]';
 
 export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSubTabChange }) => {
   const { lang } = useLanguage();
@@ -889,138 +891,107 @@ const ItemsTab: React.FC = () => {
 
   return (
     <div className="space-y-3">
-      <div className={`${CARD} grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06]`}>
-        <div className="xl:col-span-8 p-4 overflow-x-auto">
+      {/* Flat layout: the grid fills its column (icons scale with the width), no card chrome */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 lg:gap-8 items-start">
+        <div className="min-w-0">
           <div className="flex items-baseline justify-between gap-2 mb-3">
             <h2 className={sectionTitle}>{tx('Recipe table', 'Bảng ghép đồ')}</h2>
-            <span className="text-[11px] text-[#9CA3AF]">
-              {tx('Hover or select a cell', 'Di chuột hoặc nhấn vào ô')}
+            <span className="text-[12px] text-[#9CA3AF]">
+              {tx('Hover or tap a cell', 'Di chuột hoặc chạm vào ô')}
             </span>
           </div>
 
-          <table className="border-collapse mx-auto">
-            <thead>
-              <tr className="border-b border-white/[0.08]">
-                <th className="w-9 h-9 border-r border-white/[0.08] text-[10px] font-medium text-[#9CA3AF]">
-                  10×10
-                </th>
-                {baseComponents.map((comp) => (
-                  <th key={comp.apiName} className="p-1" onMouseEnter={() => setSelectedItem(comp)}>
-                    <EntityLink kind="item" id={comp.apiName}>
-                      <ItemIcon
-                        itemId={comp.apiName}
-                        size="sm"
-                        className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                      />
+          <div
+            className="grid gap-[3px] sm:gap-1.5 max-w-[760px]"
+            style={{ gridTemplateColumns: `repeat(${baseComponents.length + 1}, minmax(0, 1fr))` }}
+            role="grid"
+            aria-label={tx('Recipe table', 'Bảng ghép đồ')}
+          >
+            {/* corner */}
+            <div aria-hidden />
+            {baseComponents.map((comp) => (
+              <EntityLink
+                key={`col-${comp.apiName}`}
+                kind="item"
+                id={comp.apiName}
+                onMouseEnter={() => setSelectedItem(comp)}
+                className="block aspect-square opacity-80 hover:opacity-100 transition-opacity"
+              >
+                <ItemIcon itemId={comp.apiName} size="sm" className={RECIPE_ICON} />
+              </EntityLink>
+            ))}
+            {baseComponents.map((rowComp, rIdx) => (
+              <React.Fragment key={rowComp.apiName}>
+                <EntityLink
+                  kind="item"
+                  id={rowComp.apiName}
+                  onMouseEnter={() => setSelectedItem(rowComp)}
+                  className="block aspect-square opacity-80 hover:opacity-100 transition-opacity"
+                >
+                  <ItemIcon itemId={rowComp.apiName} size="sm" className={RECIPE_ICON} />
+                </EntityLink>
+                {baseComponents.map((colComp, cIdx) => {
+                  const result = lookupRecipe(rowComp.apiName, colComp.apiName);
+                  const isActive = selectedItem?.apiName === result?.apiName;
+                  return result ? (
+                    <EntityLink
+                      key={`${rIdx}-${cIdx}`}
+                      kind="item"
+                      id={result.apiName}
+                      onMouseEnter={() => setSelectedItem(result)}
+                      onFocus={() => setSelectedItem(result)}
+                      className={`block aspect-square rounded-[5px] transition-[transform,box-shadow] duration-100 ${
+                        isActive ? 'ring-2 ring-[#D4A853] scale-[1.04]' : 'hover:scale-[1.06]'
+                      }`}
+                    >
+                      <ItemIcon itemId={result.apiName} size="sm" showTooltip={false} className={RECIPE_ICON} />
                     </EntityLink>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {baseComponents.map((rowComp, rIdx) => (
-                <tr key={rowComp.apiName}>
-                  <td
-                    className="p-1 border-r border-white/[0.08]"
-                    onMouseEnter={() => setSelectedItem(rowComp)}
-                  >
-                    <EntityLink kind="item" id={rowComp.apiName}>
-                      <ItemIcon
-                        itemId={rowComp.apiName}
-                        size="sm"
-                        className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                      />
-                    </EntityLink>
-                  </td>
-                  {baseComponents.map((colComp, cIdx) => {
-                    const result = lookupRecipe(rowComp.apiName, colComp.apiName);
-                    const isActive = selectedItem?.apiName === result?.apiName;
-                    return (
-                      <td key={`${rIdx}-${cIdx}`} className="p-0.5">
-                        {result ? (
-                          <EntityLink
-                            kind="item"
-                            id={result.apiName}
-                            onMouseEnter={() => setSelectedItem(result)}
-                            className={`inline-block p-0.5 rounded-[4px] transition-colors cursor-pointer ${
-                              isActive ? 'bg-white/[0.12]' : 'hover:bg-white/[0.06]'
-                            }`}
-                          >
-                            <ItemIcon
-                              itemId={result.apiName}
-                              size="sm"
-                              className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                            />
-                          </EntityLink>
-                        ) : (
-                          <div className="w-7 h-7 rounded-[4px] bg-[#111318]" />
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  ) : (
+                    <div key={`${rIdx}-${cIdx}`} className="aspect-square rounded-[5px] bg-white/[0.03]" />
+                  );
+                })}
+              </React.Fragment>
+            ))}
+          </div>
         </div>
 
-        <div className="xl:col-span-4 p-4 flex flex-col justify-between gap-4">
+        <div className="lg:sticky lg:top-24 flex flex-col gap-4">
           {selectedItem ? (
             <>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <EntityLink kind="item" id={selectedItem.apiName} className="flex shrink-0">
-                    <ItemIcon
-                      itemId={selectedItem.apiName}
-                      size="lg"
-                      showTooltip={false}
-                      className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                    />
+              <div className="flex items-start gap-4">
+                <EntityLink kind="item" id={selectedItem.apiName} className="flex shrink-0">
+                  <ItemIcon itemId={selectedItem.apiName} size="lg" showTooltip={false} className="!w-16 !h-16 !border-0 !rounded-[6px]" />
+                </EntityLink>
+                <div className="min-w-0">
+                  <EntityLink
+                    kind="item"
+                    id={selectedItem.apiName}
+                    className="block text-[17px] font-semibold text-[#F3F4F6] hover:underline cursor-pointer"
+                  >
+                    {locName(selectedItem)}
                   </EntityLink>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <EntityLink
-                        kind="item"
-                        id={selectedItem.apiName}
-                        className="inline-block text-[13px] font-semibold text-[#F3F4F6] hover:underline truncate cursor-pointer"
-                      >
-                        {locName(selectedItem)}
+                  {selectedItem.composition.length === 2 && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <EntityLink kind="item" id={selectedItem.composition[0]} className="flex">
+                        <ItemIcon itemId={selectedItem.composition[0]} size="sm" className="!border-0" />
+                      </EntityLink>
+                      <span className="text-[13px] text-[#9CA3AF]">+</span>
+                      <EntityLink kind="item" id={selectedItem.composition[1]} className="flex">
+                        <ItemIcon itemId={selectedItem.composition[1]} size="sm" className="!border-0" />
                       </EntityLink>
                     </div>
-                    {selectedItem.composition.length === 2 && (
-                      <div className="flex items-center gap-1.5 mt-1.5">
-                        <EntityLink kind="item" id={selectedItem.composition[0]} className="flex">
-                          <ItemIcon
-                            itemId={selectedItem.composition[0]}
-                            size="xs"
-                            className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                          />
-                        </EntityLink>
-                        <span className="text-[11px] text-[#9CA3AF]">+</span>
-                        <EntityLink kind="item" id={selectedItem.composition[1]} className="flex">
-                          <ItemIcon
-                            itemId={selectedItem.composition[1]}
-                            size="xs"
-                            className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                          />
-                        </EntityLink>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
-
-                <p className="text-[12px] text-[#D1D5DB] leading-relaxed whitespace-pre-line">
-                  {locDesc(selectedItem)}
-                </p>
-
               </div>
+
+              <p className="text-[14px] text-[#D1D5DB] leading-relaxed whitespace-pre-line">{locDesc(selectedItem)}</p>
 
               <EntityLink
                 kind="item"
                 id={selectedItem.apiName}
-                className="flex items-center justify-center w-full h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[12px] font-medium text-[#E5E7EB] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                className="self-start text-[13px] font-semibold text-[#F5D388] hover:underline cursor-pointer"
               >
-                {tx('Item details', 'Chi tiết trang bị')}
+                {tx('Item details →', 'Chi tiết trang bị →')}
               </EntityLink>
             </>
           ) : null}
