@@ -468,7 +468,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
   const isBagFull = bag.length >= MAX_BAG_SLOTS;
 
   return (
-    <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+    <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
       {/* Sleek Single-Row ~44px Primary Bar: [Title 0/8] + [10 Inline Base Components] + [Hint / Fit / Clear] */}
       <div className="min-h-[42px] px-3 py-1.5 flex flex-wrap lg:flex-nowrap items-center gap-2">
         {/* Left: Bag Label + Counter */}
@@ -478,7 +478,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
           className="inline-flex items-center gap-1.5 text-left cursor-pointer group whitespace-nowrap shrink-0"
         >
           <span className="text-xs font-bold text-[#E4E7EC] group-hover:text-white whitespace-nowrap shrink-0">
-            {tx('Item bag', 'Túi mảnh đồ')}
+            {tx('Your components', 'Mảnh đồ đang có')}
           </span>
           <span
             className={`text-[11px] font-mono-num whitespace-nowrap shrink-0 ${
@@ -490,7 +490,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
         </button>
 
         {/* Center Inline: All 10 Clickable Base Component Icons (w-7 h-7) */}
-        <div className="order-last w-full sm:order-none sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-1 sm:pl-2 sm:border-l sm:border-white/[0.08]">
+        <div className="order-last w-full sm:order-none sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-1 sm:pl-2">
           {baseComponents.map((compItem) => {
             const inBagCount = bagCounts.get(compItem.apiName) ?? 0;
             return (
@@ -527,19 +527,19 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
         <div className="flex items-center gap-1.5 ml-auto shrink-0">
           {bag.length === 0 && (
             <span className="hidden xl:inline text-[11px] text-[#848B98] truncate max-w-[300px]">
-              {tx('Click components to craft BiS & rank fit comps', 'Chọn mảnh đồ đang có để lọc đội hình')}
+              {tx('Pick the components you hold to find comps that fit', 'Bấm mảnh đồ bạn đang cầm để tìm đội hình hợp đồ')}
             </span>
           )}
 
           {bag.length === 1 && (
             <span className="hidden md:inline text-[11px] text-[#9CA3AF] whitespace-nowrap shrink-0">
-              {tx('+1 more to pair', '+1 mảnh nữa để ghép')}
+              {tx('Pick 1 more to match comps', 'Chọn thêm 1 mảnh để gợi ý đội hình')}
             </span>
           )}
 
           {bag.length >= 2 && (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#10B981] whitespace-nowrap shrink-0">
-              {tx('{n} comps fit your bag', '{n} đội hình hợp túi đồ', { n: topMatchCount })}
+              {tx('{n} comps use these items', '{n} đội hình dùng được đồ này', { n: topMatchCount })}
             </span>
           )}
 
@@ -547,10 +547,10 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
             <button
               type="button"
               onClick={onClearBag}
-              className="h-7 px-2 rounded-[6px] hover:bg-white/[0.06] text-[11px] font-semibold text-[#9CA3AF] hover:text-white inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="h-7 px-2.5 rounded-[6px] bg-[#F43F5E]/[0.12] hover:bg-[#F43F5E]/25 text-[12px] font-semibold text-[#FDA4AF] hover:text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
-              <ResetGlyph className="w-3 h-3 shrink-0" />
-              <span>{tx('Clear', 'Xóa túi')}</span>
+              <ResetGlyph className="w-3.5 h-3.5 shrink-0" />
+              <span>{tx('Clear all', 'Bỏ hết mảnh')}</span>
             </button>
           )}
 
@@ -584,11 +584,11 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
             transition={{ duration: 0.13, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="px-3 py-2 border-t border-white/[0.08] bg-[#14161C]/90 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <div className="px-3 pt-1 pb-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
               {/* 8 Active Bag Slots */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[10px] font-bold text-[#848B98] mr-0.5">
-                  {tx('In bag:', 'Trong túi:')}
+                  {tx('Selected (tap to remove):', 'Đã chọn (bấm để bỏ):')}
                 </span>
                 {Array.from({ length: MAX_BAG_SLOTS }).map((_, slotIdx) => {
                   const compId = bag[slotIdx];
@@ -598,7 +598,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                     return (
                       <div
                         key={`empty-${slotIdx}`}
-                        className="w-7 h-7 rounded-[6px] border border-dashed border-white/[0.08] bg-[#111318]/70 flex items-center justify-center text-[10px] font-mono-num text-[#353A46] select-none"
+                        className="w-7 h-7 rounded-[6px] bg-white/[0.04] flex items-center justify-center text-[10px] font-mono-num text-[#353A46] select-none"
                       >
                         {slotIdx + 1}
                       </div>
@@ -610,7 +610,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                       <button
                         type="button"
                         onClick={() => onRemoveAt(slotIdx)}
-                        className="group relative w-7 h-7 rounded-[6px] border border-[#38BDF8]/60 hover:border-[#F43F5E] bg-[#181B22] overflow-hidden cursor-pointer transition-colors"
+                        className="group relative w-7 h-7 rounded-[6px] bg-[#111318] overflow-hidden cursor-pointer transition-colors"
                       >
                         <img
                           src={item.icon}
@@ -629,7 +629,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
               {/* Craftable Slams */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[10px] font-bold text-[#8B93A5] mr-0.5">
-                  {tx('Slams:', 'Ghép ngay:')}
+                  {tx('Can craft:', 'Ghép được:')}
                 </span>
                 {possibleCraftables.length > 0 ? (
                   possibleCraftables.slice(0, 10).map((it) => (
@@ -637,7 +637,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                       <img
                         src={it.icon}
                         alt={locName(it)}
-                        className="w-7 h-7 rounded-[6px] border border-white/[0.14] bg-[#111318] object-cover"
+                        className="w-7 h-7 rounded-[6px] bg-[#111318] object-cover"
                       />
                     </ItemTooltipTrigger>
                   ))

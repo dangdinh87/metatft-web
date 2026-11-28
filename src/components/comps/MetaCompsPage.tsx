@@ -420,7 +420,7 @@ const GuideComboRow: React.FC<{ items: string[] }> = ({ items }) => {
   const known = resolveKnownItemIds(items);
   if (known.length === 0) return null;
   return (
-    <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22] border border-white/[0.08]">
+    <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22]">
       <div className="flex items-center gap-1">
         {known.map((iid, i) => (
           <ItemIcon key={`${iid}-${i}`} itemId={iid} size="xs" />
@@ -1041,7 +1041,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
       {/* Top Meta Pulse Strip: no card frame (the comp list below is the one framed block); a hairline closes it */}
       {metaPulseItems.length > 0 && (
-        <div className="border-b border-white/[0.08] pb-1.5">
+        <div className="border-b border-white/[0.05] pb-1.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 xl:divide-x divide-white/[0.08]">
             {metaPulseItems.map((item, idx) => {
               const { primaryCarry, carryChamp } = getCompCoreRoles(item.comp.units);
@@ -1062,8 +1062,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                     }
                   }}
                   className={`px-3 py-2 text-left transition-colors cursor-pointer select-none ${
-                    idx % 2 === 1 ? 'sm:border-l sm:border-white/[0.08] xl:border-l-0' : ''
-                  } ${idx >= 2 ? 'sm:border-t sm:border-white/[0.08] xl:border-t-0' : ''} ${
+                    idx % 2 === 1 ? 'sm:border-l sm:border-white/[0.05] xl:border-l-0' : ''
+                  } ${idx >= 2 ? 'sm:border-t sm:border-white/[0.05] xl:border-t-0' : ''} ${
                     isSelected
                       ? 'bg-[#1F222B]'
                       : 'hover:bg-[#1F222B]'
@@ -1235,7 +1235,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           key={listVersion}
           className={`relative ${
             filteredComps.length > 0
-              ? 'reveal-rows rounded-[10px] border border-white/[0.08] bg-[#181B22] overflow-hidden divide-y divide-white/[0.06]'
+              ? 'reveal-rows rounded-[10px] bg-[#181B22] overflow-hidden divide-y divide-white/[0.06]'
               : ''
           }`}
         >
@@ -1787,7 +1787,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             exit={{ opacity: 0, transition: { duration: 0.08 } }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             id={`comp-body-${comp.id}`}
-            className="relative border-t border-white/[0.06]"
+            className="relative border-t border-white/[0.04]"
           >
             {/* Tactical Drawer Sub-Tab Header */}
             <div className="px-3 pt-1.5 flex flex-wrap items-end justify-between gap-2">
@@ -1827,7 +1827,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <EntityLink
                   kind="comp"
                   id={comp.id}
-                  className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <CompGuideGlyph className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
                   <span>{tx('Full guide', 'Hướng dẫn chi tiết')}</span>
@@ -1836,7 +1836,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <button
                   type="button"
                   onClick={() => onShareLink(comp)}
-                  className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   {isShareCopied ? (
                     <CheckGlyph className="w-3 h-3 text-[#10B981] shrink-0" />
@@ -1888,7 +1888,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-white/[0.08]">
                   <div className="lg:col-span-7 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center border border-white/[0.08] rounded-[6px] overflow-hidden bg-[#111318]">
+                      <div className="flex items-center rounded-[6px] overflow-hidden bg-[#111318]">
                         <button
                           type="button"
                           onClick={() => setBoardPhase('late')}
@@ -1903,7 +1903,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         <button
                           type="button"
                           onClick={() => setBoardPhase('early')}
-                          className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer border-l border-white/[0.08] ${
+                          className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer border-l border-white/[0.05] ${
                             boardPhase === 'early'
                               ? 'bg-[#38BDF8] text-[#111318]'
                               : 'text-[#8B93A5] hover:text-white'
@@ -1929,7 +1929,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         </div>
                       </div>
 
-                      <div className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-2.5 overflow-x-auto flex justify-center">
+                      <div className="bg-[#111318] rounded-[10px] p-2.5 overflow-x-auto flex justify-center">
                         <HexBoard
                           units={displayedBoard}
                           compact={false}
@@ -1937,7 +1937,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                       </div>
 
                       {positioningTip && (
-                        <div className="bg-[#111318] border border-white/[0.08] border-l-2 border-l-[#D4A853] rounded-[6px] px-3 py-2">
+                        <div className="bg-[#111318] border-l-2 border-l-[#D4A853] rounded-[6px] px-3 py-2">
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-0.5">
                             <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#D4A853]">
                               <TftStatRangeIcon className="w-3.5 h-3.5" />
@@ -1956,7 +1956,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                       )}
                     </div>
 
-                    <div className="lg:col-span-5 divide-y divide-white/[0.08] border-t lg:border-t-0 border-white/[0.08]">
+                    <div className="lg:col-span-5 divide-y divide-white/[0.08] border-t lg:border-t-0 border-white/[0.05]">
                       {/* Active Trait Synergies */}
                       <div className="p-4">
                         <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
@@ -2012,7 +2012,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           {lv9CapUnits.map(({ champ, sharedTrait }) => (
                             <div
                               key={champ.apiName}
-                              className="bg-[#111318] border border-white/[0.08] rounded-[6px] p-2 flex items-center gap-2 min-w-0"
+                              className="bg-[#111318] rounded-[6px] p-2 flex items-center gap-2 min-w-0"
                             >
                               <ChampPortrait
                                 champId={champ.apiName}
@@ -2067,8 +2067,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                             coreRoles.carryChamp &&
                             (carryBisCombos.length > 0 ||
                               resolveKnownItemIds(coreRoles.primaryCarry.items).length > 0) && (
-                            <div className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-3">
-                              <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.08]">
+                            <div className="bg-[#111318] rounded-[10px] p-3">
+                              <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.05]">
                                 <div className="flex items-center gap-2 min-w-0">
                                   <ChampPortrait
                                     champId={coreRoles.primaryCarry.champId}
@@ -2093,7 +2093,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                 {carryBisCombos.map((combo, idx) => (
                                   <div
                                     key={idx}
-                                    className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22] border border-white/[0.08]"
+                                    className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22]"
                                   >
                                     <div className="flex items-center gap-1">
                                       {combo.items.map((iid, i) => (
@@ -2139,8 +2139,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                             coreRoles.tankChamp &&
                             (tankBisCombos.length > 0 ||
                               resolveKnownItemIds(coreRoles.primaryTank.items).length > 0) && (
-                            <div className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-3">
-                              <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.08]">
+                            <div className="bg-[#111318] rounded-[10px] p-3">
+                              <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.05]">
                                 <div className="flex items-center gap-2 min-w-0">
                                   <ChampPortrait
                                     champId={coreRoles.primaryTank.champId}
@@ -2165,7 +2165,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                 {tankBisCombos.map((combo, idx) => (
                                   <div
                                     key={idx}
-                                    className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22] border border-white/[0.08]"
+                                    className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22]"
                                   >
                                     <div className="flex items-center gap-1">
                                       {combo.items.map((iid, i) => (
@@ -2215,7 +2215,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                             <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
                               {tx('Placement change per item', 'Chênh lệch hạng theo trang bị')}
                             </div>
-                            <div className="divide-y divide-white/[0.08] border border-white/[0.08] rounded-[6px] bg-[#111318]">
+                            <div className="divide-y divide-white/[0.08] rounded-[6px] bg-[#111318]">
                               {itemDeltaRows.slice(0, 5).map((row) => {
                                 const item = itemById.get(row.itemId);
                                 if (!item) return null;
@@ -2260,7 +2260,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
                             {tx('Flex slam alternatives', 'Đồ ghép tình thế thay thế (Flex Slams)')}
                           </div>
-                          <div className="bg-[#111318] border border-white/[0.08] rounded-[6px] p-3 space-y-2.5">
+                          <div className="bg-[#111318] rounded-[6px] p-3 space-y-2.5">
                             <div>
                               <div className="text-[10px] font-semibold text-[#D4A853] mb-1.5">
                                 {tx('Carry flex slams:', 'Ghép tạm cho Chủ lực:')}
@@ -2271,7 +2271,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                 ))}
                               </div>
                             </div>
-                            <div className="pt-2 border-t border-white/[0.08]">
+                            <div className="pt-2 border-t border-white/[0.05]">
                               <div className="text-[10px] font-semibold text-[#38BDF8] mb-1.5">
                                 {tx('Frontline flex slams:', 'Ghép tạm cho Tuyến đầu:')}
                               </div>
@@ -2288,13 +2288,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
                     {/* Right 5 Cols: Unit 1★ / 2★ / 3★ Star-Rate & Avg-Place Table */}
                     {hasStarRates && (
-                      <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.08]">
+                      <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.05]">
                         <div className="text-[11px] font-bold text-[#8B93A5] mb-2.5">
                           {t('comps.drawer.starRates')}
                         </div>
 
-                        <div className="border border-white/[0.08] rounded-[10px] overflow-hidden bg-[#111318]">
-                          <div className="grid grid-cols-[1fr_72px_72px_72px] gap-1.5 px-3 py-1.5 border-b border-white/[0.08] bg-[#181B22] text-[10px] font-bold text-[#848B98]">
+                        <div className="rounded-[10px] overflow-hidden bg-[#111318]">
+                          <div className="grid grid-cols-[1fr_72px_72px_72px] gap-1.5 px-3 py-1.5 border-b border-white/[0.05] bg-[#181B22] text-[10px] font-bold text-[#848B98]">
                             <span>{tx('Unit', 'Tướng')}</span>
                             <span className="text-right text-[#94A3B8]">1★</span>
                             <span className="text-right text-[#E2E8F0]">2★</span>
@@ -2361,7 +2361,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           {t('comps.drawer.carousel')}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 bg-[#111318] border border-white/[0.08] rounded-[10px] p-3">
+                        <div className="flex flex-wrap items-center gap-2 bg-[#111318] rounded-[10px] p-3">
                           {comp.carouselPriority.map((compItemId, idx) => {
                             const normCompId = resolveCanonicalItemId(compItemId);
                             const baseItem = itemById.get(normCompId);
@@ -2384,7 +2384,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
                             return (
                               <React.Fragment key={`${normCompId}-${idx}`}>
-                                <div className="flex items-center gap-2.5 px-3 py-2 rounded-[6px] bg-[#181B22] border border-white/[0.08]">
+                                <div className="flex items-center gap-2.5 px-3 py-2 rounded-[6px] bg-[#181B22]">
                                   <span className="text-xs font-mono-num font-bold text-[#D4A853]">
                                     #{idx + 1}
                                   </span>
@@ -2434,7 +2434,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-5 border border-white/[0.08] rounded-[10px] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] bg-[#111318]">
+                        <div className="grid grid-cols-1 sm:grid-cols-5 rounded-[10px] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] bg-[#111318]">
                           {timings.map((tm, idx) => (
                             <div key={tm.stage} className="p-3 flex flex-col justify-between">
                               <div>
@@ -2442,14 +2442,14 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                   <span className="text-[#D4A853]">{tm.stage}</span>
                                   <span className="text-[#38BDF8]">{tm.lv}</span>
                                 </div>
-                                <div className="mt-1 inline-block px-1.5 py-[1px] rounded-[3px] bg-[#181B22] border border-white/[0.08] text-[10px] font-mono-num font-semibold text-[#10B981]">
+                                <div className="mt-1 inline-block px-1.5 py-[1px] rounded-[3px] bg-[#181B22] text-[10px] font-mono-num font-semibold text-[#10B981]">
                                   {tm.gold}
                                 </div>
                                 <p className="text-[11px] text-[#CBD5E1] mt-1.5 leading-snug">
                                   {tm.note}
                                 </p>
                               </div>
-                              <div className="mt-2 pt-1.5 border-t border-white/[0.08] text-[9px] font-mono-num text-[#848B98]">
+                              <div className="mt-2 pt-1.5 border-t border-white/[0.05] text-[9px] font-mono-num text-[#848B98]">
                                 {tx('Step {step}/5', 'Bước {step}/5', { step: idx + 1 })}
                               </div>
                             </div>
@@ -2459,20 +2459,20 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                     </div>
 
                     {/* Right 5 Cols: When-to-Play Commit Conditions */}
-                    <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.08] space-y-3">
+                    <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.05] space-y-3">
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                           <span className="text-[11px] font-bold text-[#10B981]">
                             {t('comps.drawer.whenToPlay')}
                           </span>
                           <div className="flex items-center gap-1.5 text-[10px] font-mono-num">
-                            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111318] border border-white/[0.08] text-[#CBD5E1]">
+                            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111318] text-[#CBD5E1]">
                               {tx('Difficulty:', 'Độ khó:')}{' '}
                               <strong className="text-white">
                                 {localizeDifficulty(comp.difficulty, lang)}
                               </strong>
                             </span>
-                            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111318] border border-white/[0.08] text-[#CBD5E1]">
+                            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111318] text-[#CBD5E1]">
                               {tx('Contested:', 'Tranh bài:')}{' '}
                               <strong className="text-[#D4A853]">
                                 {localizeContested(comp.contested, lang)}
@@ -2481,7 +2481,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           </div>
                         </div>
 
-                        <div className="space-y-2 bg-[#111318] border border-white/[0.08] rounded-[10px] p-3.5">
+                        <div className="space-y-2 bg-[#111318] rounded-[10px] p-3.5">
                           {localized.whenToPlay.map((cond, idx) => (
                             <div key={idx} className="flex items-start gap-2 text-xs text-[#E4E7EC]">
                               <span className="text-[#10B981] font-mono-num font-bold mt-0.5">
@@ -2493,7 +2493,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         </div>
                       </div>
 
-                      <div className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-3">
+                      <div className="bg-[#111318] rounded-[10px] p-3">
                         <div className="text-[10px] font-bold text-[#848B98] mb-1.5">
                           {tx('Archetype Tags', 'Nhãn')}
                         </div>
@@ -2501,7 +2501,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           {localized.tags.map((tg, i) => (
                             <span
                               key={i}
-                              className="px-2 py-0.5 rounded-[3px] bg-[#181B22] border border-white/[0.08] text-[11px] font-semibold text-[#CBD5E1]"
+                              className="px-2 py-0.5 rounded-[3px] bg-[#181B22] text-[11px] font-semibold text-[#CBD5E1]"
                             >
                               {tg}
                             </span>
@@ -2523,7 +2523,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           {tx('Silver · Gold · Prismatic', 'Bạc · vàng · Kim Cương')})
                         </div>
 
-                        <div className="divide-y divide-white/[0.08] border border-white/[0.08] rounded-[10px] bg-[#111318] overflow-hidden">
+                        <div className="divide-y divide-white/[0.08] rounded-[10px] bg-[#111318] overflow-hidden">
                           {recommendedAugments.map((aug) => {
                             const levelLabel = t(`aug.level.${aug.tierLevel}` as const);
                             const levelBadgeCls =
@@ -2544,7 +2544,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                     <img
                                       src={aug.icon}
                                       alt={locName(aug)}
-                                      className="w-8 h-8 rounded-[6px] object-cover bg-[#181B22] border border-white/[0.08] shrink-0"
+                                      className="w-8 h-8 rounded-[6px] object-cover bg-[#181B22] shrink-0"
                                     />
                                     <div className="min-w-0">
                                       <div className="flex items-center gap-1.5">
@@ -2581,14 +2581,14 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           {recommendedWisps.map((wisp) => (
                             <div
                               key={wisp.apiName}
-                              className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-2.5 flex flex-col justify-between gap-1.5"
+                              className="bg-[#111318] rounded-[10px] p-2.5 flex flex-col justify-between gap-1.5"
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 min-w-0">
                                   <img
                                     src={wisp.icon}
                                     alt={locName(wisp)}
-                                    className="w-7 h-7 rounded-[6px] object-cover bg-[#181B22] border border-white/[0.08] shrink-0"
+                                    className="w-7 h-7 rounded-[6px] object-cover bg-[#181B22] shrink-0"
                                   />
                                   <span className="text-xs font-bold text-white truncate">
                                     {locName(wisp)}
@@ -2606,18 +2606,18 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                     </div>
 
                     {/* Right 5 Cols: Step-by-Step Tactical Execution Playbook + OG Card Link */}
-                    <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.08] space-y-3">
+                    <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.05] space-y-3">
                       <div>
                         <div className="text-[11px] font-bold text-[#D4A853] mb-2.5">
                           {t('comps.drawer.guide')}
                         </div>
-                        <ol className="space-y-2.5 bg-[#111318] border border-white/[0.08] rounded-[10px] p-3.5">
+                        <ol className="space-y-2.5 bg-[#111318] rounded-[10px] p-3.5">
                           {localized.guide.map((step, idx) => (
                             <li
                               key={idx}
                               className="flex items-start gap-2.5 text-xs text-[#E4E7EC] leading-relaxed"
                             >
-                              <span className="w-5 h-5 rounded-[3px] bg-[#1F222B] border border-white/[0.08] text-[#D4A853] font-mono-num font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="w-5 h-5 rounded-[3px] bg-[#1F222B] text-[#D4A853] font-mono-num font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                                 {idx + 1}
                               </span>
                               <span>{step}</span>
@@ -2627,7 +2627,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                       </div>
 
                       {ogCardUrl && (
-                        <div className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-3 flex items-center justify-between gap-3">
+                        <div className="bg-[#111318] rounded-[10px] p-3 flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-white">
                               {tx('1200×630 Discord / Social OG Card', 'Thẻ chia sẻ Discord / Facebook 1200×630')}
@@ -2643,7 +2643,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                             href={ogCardUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-2.5 py-1.5 rounded-[6px] bg-[#181B22] hover:bg-[#1F222B] border border-white/[0.08] text-[11px] font-semibold text-[#38BDF8] whitespace-nowrap shrink-0"
+                            className="px-2.5 py-1.5 rounded-[6px] bg-[#181B22] hover:bg-[#1F222B] text-[11px] font-semibold text-[#38BDF8] whitespace-nowrap shrink-0"
                           >
                             {tx('Preview PNG', 'Xem ảnh OG')}
                           </a>
