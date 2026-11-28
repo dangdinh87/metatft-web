@@ -2,13 +2,14 @@
  * "Bài viết mới nhất" row under the tier list: the four newest articles, linking into /news.
  * Vietnamese pages only, since the articles are written in Vietnamese.
  */
-import { ARTICLES } from '../../content/articles/articles-index';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { ArticleCard, onInAppClick, useArticleHref } from './article-ui';
+import { useAllArticles } from './use-all-articles';
 
 export function LatestArticlesStrip() {
   const { locale } = useLanguage();
   const href = useArticleHref();
+  const { articles: ARTICLES } = useAllArticles();
   if (locale !== 'vi' || ARTICLES.length === 0) return null;
   return (
     <section className="mt-12 border-t border-white/[0.06] pt-8" aria-labelledby="latest-articles">

@@ -11,6 +11,7 @@ import { PBE_SET, onActiveSetChange } from '../../data/set-registry';
 import {
   champById,
   datasetForSet,
+  hasLocalSplash,
   itemById,
   onLivePatchChange,
   playableChampions,
@@ -26,9 +27,13 @@ import { listCanonicalEntityIds } from './entity-slugs';
 import { HUB_COPY, PBE_COPY, PLAYER_COPY, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
 import { LEGAL_UPDATED, legalCopy } from '../legal-content';
-import { ARTICLES, absoluteCover, articleBySlug } from '../../content/articles/articles-index';
+import { absoluteCover, articleBySlug, mergeArticles } from '../../content/articles/articles-index';
+import type { ArticleMeta } from '../../content/articles/article-types';
 import { ARTICLE_CATEGORY_LABEL } from '../../content/articles/article-types';
-import { renderArticleMarkdown } from '../articles/article-markdown';
+import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-markdown';
+import { SET19_ARTICLE_COVER, SET19_ARTICLE_SLUG, splashSrc } from '../set19/set19-art';
+import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
+import { buildBands, buildUnlockables, countUnits } from '../set19/set19-data';
 import type { PlayerSeoData } from './player-seo-data';
 import {
   BRAND_NAME,
@@ -85,6 +90,8 @@ export interface BuildPageSeoInput {
   entityTables?: (lang: SiteLang) => EntityLocaleTable | null;
   /** Server-loaded stats for a /players/{region}/{name-tag} page (null → no games in our DB). */
   player?: PlayerSeoData | null;
+  /** /leaderboards: most active high-elo players in our DB (crawlable links; the live ladder loads client-side). */
+  leaderboardPlayers?: ReadonlyArray<{ region: string; riotId: string }>;
   /** Latest match sync (FAQ freshness, Dataset dateModified, sitemap lastmod). */
   sync?: SeoSyncInfo | null;
   /**
@@ -92,6 +99,10 @@ export interface BuildPageSeoInput {
    * whose <head> sync only needs the metadata); without it the crawlable body is the description.
    */
   articleMarkdown?: string | null;
+  /** Metadata of an auto-written (D1) article for /news/{slug}; hand-written ones are bundled. */
+  articleMeta?: ArticleMeta | null;
+  /** Published auto-written articles (server only), merged into /news and its JSON-LD. */
+  autoArticles?: ArticleMeta[];
 }
 
 export interface SeoSyncInfo {
@@ -199,7 +210,7 @@ const ARTICLE_LANGS: readonly SiteLang[] = ['vi'];
 
 function routeIndexableLangs(route: SiteRoute): readonly SiteLang[] {
   if (route.news) return INDEXABLE_LANGS.filter((l) => ARTICLE_LANGS.includes(l));
-  return route.detail?.kind === 'comp' || route.player || route.pbe || route.legal
+  return route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.leaderboard
     ? INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l))
     : INDEXABLE_LANGS;
 }
@@ -324,11 +335,13 @@ function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyn
     '@type': 'Dataset',
     name: en ? `TFT Set ${SET_NUMBER} ranked match statistics` : `Thống kê trận xếp hạng ĐTCL Mùa ${SET_NUMBER}`,
     description: en
-      ? `Average placement, top 4 rate, win rate and pick rate of TFT Set ${SET_NUMBER} comps, champions, items and augments from ranked games of every rank, Iron to Challenger, across Riot servers with per-rank and per-server breakdowns (Riot Games API), patch ${PATCH}.`
-      : `Hạng trung bình, tỉ lệ Top 4, tỉ lệ thắng và tỉ lệ chọn của đội hình, tướng, trang bị và Lõi Công Nghệ ĐTCL Mùa ${SET_NUMBER} từ các trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, trên nhiều máy chủ, có lọc theo rank và máy chủ (Riot Games API), bản ${PATCH}.`,
+      ? `Average placement, top 4 rate, win rate and pick rate of TFT Set ${SET_NUMBER} comps, champions and items from ranked games of every rank, Iron to Challenger, across Riot servers with per-rank and per-server breakdowns (Riot Games API), patch ${PATCH}.`
+      : `Hạng trung bình, tỉ lệ Top 4, tỉ lệ thắng và tỉ lệ chọn của đội hình, tướng và trang bị ĐTCL Mùa ${SET_NUMBER} từ các trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, trên nhiều máy chủ, có lọc theo rank và máy chủ (Riot Games API), bản ${PATCH}.`,
     url,
     inLanguage: LOCALES[lang].hreflang,
     isAccessibleForFree: true,
+    // Terms of use (free to read and cite with a link; game data belongs to Riot Games)
+    license: `${origin}/legal#terms`,
     creator: { '@id': `${origin}/#organization` },
     variableMeasured: ['Average placement', 'Top 4 rate', 'Win rate', 'Pick rate'],
     ...(sync?.lastSyncAt ? { dateModified: sync.lastSyncAt } : {}),
@@ -496,10 +509,13 @@ function buildItemPage(lang: SiteLang, id: string): PageParts | null {
       : [];
   const copy = copyOf(lang);
   const recipeText = recipe.length === 2 ? copy.recipeText(recipe[0].text, recipe[1].text) : '';
+  // Components have one-line stats ("+10% Attack Speed"): name what they build into, so the
+  // snippet answers "what does this make" instead of a 40-character description
+  const usedInText = usedIn.length ? ` ${copy.buildsInto}: ${usedIn.slice(0, 5).map((l) => l.text).join(', ')}.` : '';
 
   return {
     title: copy.itemTitle(name),
-    description: truncate(`${name}: ${desc}${recipeText}`, 158),
+    description: truncate(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, 158),
     h1: copy.itemH1(name),
     body: para(desc) + section(copy.recipe, linkList(recipe)) + section(copy.buildsInto, linkList(usedIn)),
     // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
@@ -717,9 +733,9 @@ function articlePath(lang: SiteLang, slug: string | null): string {
 }
 
 /** /news: every article, newest first. */
-function buildNewsListPage(lang: SiteLang, origin: string): PageParts {
+function buildNewsListPage(lang: SiteLang, origin: string, articles: readonly ArticleMeta[]): PageParts {
   const copy = newsCopy(lang);
-  const items = ARTICLES.map(
+  const items = articles.map(
     (a) =>
       `<li class="mt-3"><a href="${escapeHtml(articlePath(lang, a.slug))}" class="text-[15px] font-semibold text-[#F5D388] hover:underline">${escapeHtml(a.title)}</a><p class="mt-1 text-[13px] text-[#C9CDD4]">${escapeHtml(a.description)}</p><p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(ARTICLE_CATEGORY_LABEL[a.category].vi)} · ${formatViDate(a.publishedAt)}</p></li>`
   ).join('');
@@ -736,7 +752,7 @@ function buildNewsListPage(lang: SiteLang, origin: string): PageParts {
         inLanguage: 'vi-VN',
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: ARTICLES.map((a, i) => ({
+          itemListElement: articles.map((a, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             url: `${origin}${articlePath('vi', a.slug)}`,
@@ -749,13 +765,32 @@ function buildNewsListPage(lang: SiteLang, origin: string): PageParts {
 }
 
 /** /news/{slug}: the article itself (body only when the server passed the Markdown). */
-function buildArticlePage(lang: SiteLang, slug: string, markdown: string | null | undefined, origin: string): PageParts | null {
-  const meta = articleBySlug(slug);
+function buildArticlePage(
+  lang: SiteLang,
+  slug: string,
+  markdown: string | null | undefined,
+  origin: string,
+  autoMeta?: ArticleMeta | null
+): PageParts | null {
+  const meta = articleBySlug(slug) ?? (autoMeta?.slug === slug ? autoMeta : undefined);
   if (!meta) return null;
   const copy = newsCopy(lang);
   const modified = meta.updatedAt || meta.publishedAt;
   const image = absoluteCover(meta.cover, origin);
   const rendered = markdown ? renderArticleMarkdown(markdown) : null;
+  const articleUrl = `${origin}${articlePath('vi', slug)}`;
+  // Google needs name, thumbnailUrl and uploadDate. The real upload date is unknown, so the article's
+  // publish date stands in; contentUrl is left out (it must be a media file, a YouTube page is not).
+  const videoNodes = (rendered?.videos ?? []).map((v) => ({
+    '@type': 'VideoObject',
+    '@id': `${articleUrl}#video-${v.id}`,
+    name: v.title || meta.title,
+    description: meta.description,
+    thumbnailUrl: [youtubeThumbUrl(v.id)],
+    uploadDate: meta.publishedAt,
+    embedUrl: `https://www.youtube.com/embed/${v.id}`,
+    inLanguage: 'vi-VN',
+  }));
   const byline = `<p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(ARTICLE_CATEGORY_LABEL[meta.category].vi)} · ${formatViDate(meta.publishedAt)} · ${escapeHtml(meta.author || BRAND_NAME)}</p>`;
   const sources = meta.sources?.length
     ? section(
@@ -795,7 +830,9 @@ function buildArticlePage(lang: SiteLang, slug: string, markdown: string | null 
         ...(meta.tags?.length ? { keywords: meta.tags.join(', ') } : {}),
         ...(rendered ? { wordCount: rendered.words } : {}),
         ...(meta.sources?.length ? { isBasedOn: meta.sources.map((src) => src.url) } : {}),
+        ...(videoNodes.length ? { video: videoNodes.map((v) => ({ '@id': v['@id'] })) } : {}),
       },
+      ...videoNodes,
     ],
   };
 }
@@ -837,6 +874,138 @@ function buildPbePage(lang: SiteLang): PageParts | null {
               `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#848B98]">· ${escapeHtml(copy.gold(c.cost))} · ${escapeHtml((en ? c.traitsEn || c.traits : c.traits).join(', '))}</span></li>`
           )
           .join('')}</ul>`
+      ),
+  };
+}
+
+/**
+ * /set-19: Set 19 launch landing. Crawlable list of every unlock condition (from the provisional PBE
+ * dataset), the "what's new" blocks, the band traits, plus WebPage and ItemList JSON-LD (VI/EN).
+ * Null until the Set 19 dataset is loaded (Worker: loadAllSetBundles; browser: the page loads it).
+ */
+function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
+  const data = datasetForSet(19);
+  if (!data) return null;
+  const copy = set19SeoCopy(lang);
+  const en = lang !== 'vi';
+  const unlocks = buildUnlockables(data);
+  const bands = buildBands(data);
+  if (unlocks.length === 0) return null;
+  const url = `${origin}${buildSitePath({ lang, tab: 'comps', detail: null, set19: true }).pathname}`;
+  const description = truncate(copy.description(unlocks.length), 158);
+  const sub = (text: string) => `<h3 class="mt-4 text-[14px] font-semibold text-[#E4E7EC]">${escapeHtml(text)}</h3>`;
+  const unlockHtml = `<ol class="mt-3 grid gap-2 text-[13px] leading-snug text-[#C9CDD4] list-decimal pl-5">${unlocks
+    .map((u) => {
+      const traits = u.traits.map((t) => (en ? t.nameEn : t.name)).join(', ');
+      return `<li><strong class="text-[#E4E7EC]">${escapeHtml(en ? u.nameEn : u.name)}</strong> <span class="text-[#848B98]">· ${escapeHtml(copy.costLabel(u.cost))} · ${escapeHtml(traits)}</span>: ${escapeHtml(en ? u.conditionEn : u.condition)}</li>`;
+    })
+    .join('')}</ol>`;
+  const bandHtml = `<ul class="mt-3 grid gap-2 text-[13px] leading-snug text-[#C9CDD4]">${bands
+    .map((b) => {
+      const mech = BAND_MECHANICS[b.nameEn];
+      const names = b.champions.map((c) => (en ? c.nameEn || c.name : c.name)).join(', ');
+      return `<li><strong class="text-[#E4E7EC]">${escapeHtml(en ? b.nameEn : b.name)}</strong> <span class="text-[#848B98]">(${escapeHtml(b.breakpoints.join('/'))})</span>${mech ? ` ${escapeHtml(en ? mech.en : mech.vi)}.` : ''} <span class="text-[#848B98]">${escapeHtml(names)}</span></li>`;
+    })
+    .join('')}</ul>`;
+  return {
+    title: copy.title,
+    description,
+    h1: copy.h1,
+    ogImage: SET19_ARTICLE_COVER,
+    body:
+      para(copy.intro(countUnits(data), unlocks.length)) +
+      para(copy.provisional) +
+      section(copy.unlockHeading, para(copy.unlockLead) + unlockHtml) +
+      section(copy.newHeading, copy.new.map((b) => sub(b.title) + para(b.text)).join('')) +
+      section(copy.bandsHeading, bandHtml) +
+      section(
+        copy.moreHeading,
+        linkList([
+          { href: buildSitePath({ lang, tab: 'comps', detail: null, pbe: true }).pathname, text: copy.pbeLink },
+          { href: buildSitePath({ lang, tab: 'comps', detail: null, news: { slug: SET19_ARTICLE_SLUG } }).pathname, text: copy.articleLink },
+        ])
+      ),
+    extraJsonLd: [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: copy.h1,
+        description,
+        inLanguage: LOCALES[lang].hreflang,
+        isPartOf: { '@id': `${origin}/#website` },
+        primaryImageOfPage: { '@type': 'ImageObject', url: absoluteCover(SET19_ARTICLE_COVER, origin) },
+        about: { '@type': 'Thing', name: en ? 'Teamfight Tactics Set 19: Prismatic Tour' : 'Đấu Trường Chân Lý Mùa 19: Nhạc Hội Muôn Màu' },
+        mainEntity: { '@id': `${url}#unlocks` },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${url}#unlocks`,
+        name: copy.itemListName,
+        numberOfItems: unlocks.length,
+        itemListOrder: 'https://schema.org/ItemListUnordered',
+        itemListElement: unlocks.map((u, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: en ? u.nameEn : u.name,
+          description: en ? u.conditionEn : u.condition,
+          image: hasLocalSplash(u.apiName) ? `${origin}${splashSrc(u.apiName)}` : u.splashIcon,
+        })),
+      },
+    ],
+  };
+}
+
+const LEADERBOARD_COPY = {
+  vi: {
+    title: 'Bảng Xếp Hạng ĐTCL: Top Thách Đấu TFT Việt Nam & Các Server',
+    h1: 'Bảng xếp hạng ĐTCL Thách Đấu',
+    description:
+      'Bảng xếp hạng Đấu Trường Chân Lý (TFT) trực tiếp từ Riot Games: top Thách Đấu server Việt Nam, Hàn Quốc, NA, EU… kèm LP, tỉ lệ thắng và hồ sơ từng kỳ thủ.',
+    intro:
+      'Bảng xếp hạng lấy trực tiếp từ Riot Games API: kỳ thủ Thách Đấu (hoặc Đại Cao Thủ, Cao Thủ khi server chưa có Thách Đấu) xếp theo LP. Chọn server để xem top Việt Nam (VN2), Hàn Quốc, Nhật, NA, EU và các khu vực khác, rồi bấm vào tên để mở hồ sơ, lịch sử đấu và đội hình hay chơi.',
+    players: 'Kỳ thủ cao thủ chơi nhiều nhất gần đây',
+    related: 'Xem thêm',
+    comps: 'Đội hình meta đang mạnh',
+    lookup: 'Tra cứu kỳ thủ theo Riot ID',
+  },
+  en: {
+    title: 'TFT Leaderboard: Challenger Ladder for Vietnam & Every Server',
+    h1: 'TFT Challenger leaderboard',
+    description:
+      'Live Teamfight Tactics leaderboard from the Riot Games API: top Challenger players in Vietnam, Korea, NA, EUW and more, with LP, win rate and player profiles.',
+    intro:
+      'The ladder comes straight from the Riot Games API: Challenger players (or Grandmaster and Master on servers without Challengers yet) ranked by LP. Pick a server to see the top of Vietnam (VN2), Korea, Japan, NA, EUW and other regions, then open any name for the profile, match history and favourite comps.',
+    players: 'Most active high-elo players lately',
+    related: 'See also',
+    comps: 'Current meta comps',
+    lookup: 'Look up a player by Riot ID',
+  },
+} as const;
+
+/** /leaderboards: ladder intro plus crawlable links to known high-elo profiles (VI/EN). */
+function buildLeaderboardPage(
+  lang: SiteLang,
+  players: ReadonlyArray<{ region: string; riotId: string }>
+): PageParts {
+  const c = lang === 'vi' ? LEADERBOARD_COPY.vi : LEADERBOARD_COPY.en;
+  const profileLinks = players.slice(0, 60).flatMap((p) => {
+    const href = buildSitePath({ lang, tab: 'players', detail: null, player: p }).pathname;
+    return href.includes('/players/') ? [{ href, text: p.riotId, note: p.region }] : [];
+  });
+  return {
+    title: c.title,
+    description: truncate(c.description, 158),
+    h1: c.h1,
+    body:
+      para(c.intro) +
+      section(c.players, linkList(profileLinks)) +
+      section(
+        c.related,
+        linkList([
+          { href: pathFor(lang, 'comps'), text: c.comps },
+          { href: pathFor(lang, 'players'), text: c.lookup },
+        ])
       ),
   };
 }
@@ -907,7 +1076,7 @@ function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null):
     return crumbs;
   }
   if (route.tab !== 'comps') crumbs.push({ name: copyOf(lang).tabLabel[route.tab], path: pathFor(lang, route.tab) });
-  if ((route.detail || route.player || route.hub || route.pbe || route.legal) && leafName) {
+  if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal) && leafName) {
     crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
   }
   return crumbs;
@@ -955,10 +1124,14 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
     parts = buildLegalPage(lang);
   } else if (route.news) {
     parts = route.news.slug
-      ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin)
-      : buildNewsListPage(lang, origin);
+      ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin, input.articleMeta)
+      : buildNewsListPage(lang, origin, mergeArticles(input.autoArticles));
+  } else if (route.set19) {
+    parts = buildSet19Page(lang, origin);
   } else if (route.pbe) {
     parts = buildPbePage(lang);
+  } else if (route.leaderboard) {
+    parts = buildLeaderboardPage(lang, input.leaderboardPlayers ?? []);
   } else if (route.hub) {
     parts = buildHubPage(lang, route.hub);
   } else if (!route.detail) {
@@ -985,7 +1158,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   const leafName =
     route.detail || route.player
       ? parts.h1.split(' – ')[0]
-      : route.hub || route.pbe || route.legal || route.news?.slug
+      : route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.news?.slug
         ? parts.h1
         : null;
   const crumbs = breadcrumbs(lang, route, leafName);
@@ -1141,13 +1314,15 @@ export function isPagePath(pathname: string): boolean {
 // sitemap.xml & robots.txt
 // ---------------------------------------------------------------------------
 
-function sitemapRoutes(comps: MetaComp[]): SiteRoute[] {
+function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): SiteRoute[] {
   const routes: SiteRoute[] = ALL_PAGE_TABS.map((tab) => ({ lang: 'vi' as const, tab, detail: null }));
   for (const hub of ENTITY_HUBS) routes.push({ lang: 'vi', tab: 'database', detail: null, hub });
   if (PBE_SET) routes.push({ lang: 'vi', tab: 'comps', detail: null, pbe: true });
+  routes.push({ lang: 'vi', tab: 'comps', detail: null, set19: true });
+  routes.push({ lang: 'vi', tab: 'players', detail: null, leaderboard: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, legal: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: null } });
-  for (const a of ARTICLES) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
+  for (const a of articles) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
   const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id));
   for (const id of compIds) routes.push({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id } });
   for (const id of listCanonicalEntityIds('unit')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'unit', id } });
@@ -1172,7 +1347,8 @@ export function buildLocaleSitemapXml(
   locale: string,
   liveComps?: MetaComp[],
   players: ReadonlyArray<{ region: string; riotId: string }> = [],
-  sync?: SeoSyncInfo | null
+  sync?: SeoSyncInfo | null,
+  autoArticles: ArticleMeta[] = []
 ): string | null {
   if (!(INDEXABLE_LANGS as readonly string[]).includes(locale)) return null;
   const lang = locale as SiteLang;
@@ -1182,7 +1358,8 @@ export function buildLocaleSitemapXml(
   const today = (sync?.lastSyncAt || new Date().toISOString()).slice(0, 10);
   const urls: string[] = [];
   const playerRoutes: SiteRoute[] = players.map((p) => ({ lang: 'vi', tab: 'players', detail: null, player: p }));
-  for (const route of [...sitemapRoutes(comps), ...playerRoutes]) {
+  const articles = mergeArticles(autoArticles);
+  for (const route of [...sitemapRoutes(comps, articles), ...playerRoutes]) {
     const langs = routeIndexableLangs(route);
     if (!langs.includes(lang)) continue;
     const alt = alternatePaths(route);
@@ -1194,8 +1371,8 @@ export function buildLocaleSitemapXml(
     ].join('');
     // Tier list, tab pages and comps change with every sync; entity pages change with the dataset
     const isLive = !route.detail || route.detail.kind === 'comp' || Boolean(route.player);
-    const article = route.news?.slug ? articleBySlug(route.news.slug) : null;
-    const newestArticle = ARTICLES[0];
+    const article = route.news?.slug ? articles.find((a) => a.slug === route.news?.slug) : null;
+    const newestArticle = articles[0];
     const mod = article
       ? article.updatedAt || article.publishedAt
       : route.news
@@ -1226,14 +1403,14 @@ export function buildSitemapIndexXml(origin: string): string {
  * English URLs, since most assistants answer in English; the Vietnamese root is listed as primary.
  * No match counts (sample sizes are not shown publicly).
  */
-export function buildLlmsTxt(origin: string, liveComps?: MetaComp[]): string {
+export function buildLlmsTxt(origin: string, liveComps?: MetaComp[], autoArticles?: ArticleMeta[]): string {
   const comps = rankComps(liveComps && liveComps.length > 0 ? liveComps : META_COMPS).slice(0, 10);
   const en = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'en' }).pathname;
   const hubLabel: Record<(typeof ENTITY_HUBS)[number], string> = {
     champions: 'traits, ability and recommended items',
     items: 'recipes and stats',
     traits: 'breakpoints and champions',
-    augments: 'descriptions and performance',
+    augments: 'descriptions by tier',
   };
   const lines = [
     '# MetaTFT.cc',
@@ -1244,10 +1421,11 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[]): string {
     '',
     '## Main pages',
     `- [Meta comps tier list](${en({ tab: 'comps', detail: null })}): best TFT comps right now, ranked S to C`,
-    `- [Stats](${en({ tab: 'explorer', detail: null })}): average placement, top 4 rate and win rate of champions, items and augments`,
+    `- [Stats](${en({ tab: 'explorer', detail: null })}): average placement, top 4 rate and win rate of champions and items, plus augment descriptions`,
     `- [Team builder](${en({ tab: 'builder', detail: null })}): plan a board with trait breakpoints`,
     `- [Player lookup](${en({ tab: 'players', detail: null })}): profiles and recent games by Riot ID`,
     `- [Tools](${en({ tab: 'tools', detail: null })}): roll odds and augment helpers`,
+    `- [Set 19 Prismatic Tour](${en({ tab: 'comps', detail: null, set19: true })}): launch page with every champion unlock condition and the band traits (provisional PBE data)`,
     ...(PBE_SET ? [`- [Set ${PBE_SET.setNumber} PBE comps](${en({ tab: 'comps', detail: null, pbe: true })}): early comps from the test server (provisional)`] : []),
     '',
     '## Game data',
@@ -1257,7 +1435,7 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[]): string {
     ...comps.map((c) => `- [${c.nameEn || c.name}](${en({ tab: 'comps', detail: { kind: 'comp', id: c.id } })}): tier ${c.tier}`),
     '',
     '## Articles (Vietnamese)',
-    ...ARTICLES.slice(0, 10).map((a) => `- [${a.title}](${origin}${articlePath('vi', a.slug)}): ${a.description}`),
+    ...mergeArticles(autoArticles).slice(0, 10).map((a) => `- [${a.title}](${origin}${articlePath('vi', a.slug)}): ${a.description}`),
     '',
     '## About',
     `- [Privacy, terms and data sources](${en({ tab: 'comps', detail: null, legal: true })})`,

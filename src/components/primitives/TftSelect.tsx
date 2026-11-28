@@ -21,6 +21,8 @@ export interface TftSelectOption<T extends string = string> {
   /** Richer label shown only inside the open menu (trigger keeps the compact `label`). */
   menuLabel?: React.ReactNode;
   icon?: React.ReactNode;
+  /** Muted second line inside the open menu explaining the option (row grows to two lines). */
+  description?: React.ReactNode;
   disabled?: boolean;
 }
 
@@ -292,7 +294,9 @@ export function TftSelect<T extends string = string>({
                       aria-disabled={opt.disabled || undefined}
                       onPointerEnter={() => !opt.disabled && setActiveIndex(index)}
                       onClick={() => commit(index)}
-                      className={`flex items-center gap-2 h-[34px] px-2.5 rounded-[6px] text-[13px] whitespace-nowrap cursor-pointer transition-colors duration-100 ${
+                      className={`flex gap-2 px-2.5 rounded-[6px] text-[13px] cursor-pointer transition-colors duration-100 ${
+                        opt.description ? 'items-start py-2' : 'items-center h-[34px] whitespace-nowrap'
+                      } ${
                         opt.disabled
                           ? 'opacity-40 cursor-not-allowed'
                           : isSelected
@@ -302,8 +306,19 @@ export function TftSelect<T extends string = string>({
                               : 'text-[#C9CDD4]'
                       }`}
                     >
-                      {opt.icon && <span className="shrink-0 flex items-center">{opt.icon}</span>}
-                      <span className="flex-1 truncate">{opt.menuLabel ?? opt.label}</span>
+                      {opt.icon && (
+                        <span className={`shrink-0 flex items-center ${opt.description ? 'mt-px' : ''}`}>{opt.icon}</span>
+                      )}
+                      {opt.description ? (
+                        <span className="flex-1 min-w-0">
+                          <span className="block truncate">{opt.menuLabel ?? opt.label}</span>
+                          <span className="mt-0.5 block text-[12px] font-normal leading-snug text-[#8B919C] whitespace-normal">
+                            {opt.description}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="flex-1 truncate">{opt.menuLabel ?? opt.label}</span>
+                      )}
                       {isSelected && <CheckGlyph />}
                     </div>
                   );

@@ -4,7 +4,6 @@ import {
   calculateSynergies,
   champById,
   itemById,
-  playableChampions,
   resolveCanonicalItemId,
   tftData,
   traitById,
@@ -14,7 +13,6 @@ import { META_COMPS } from '../../data/metaComps';
 import type {
   BoardUnit,
   EntityStatRow,
-  HexHeatPoint,
   ItemComboStat,
   LeaderboardEntry,
   LobbyParticipant,
@@ -55,6 +53,7 @@ import {
   takePendingMatchIds,
   upsertCrawlPlayers,
   type MatchScope,
+  type ParticipantWithPatch,
   getRegionMetaClusters,
   getLatestPatch,
   getSyncStateRow,
@@ -81,6 +80,14 @@ import {
   type RiotMatchDto,
   type RiotMatchParticipantDto,
 } from '../riot/client';
+import { rebuildInsights } from '../stats/insights-store';
+import { appendDerivedTags } from '../comp-derived-tags';
+import {
+  computeDerivedTags,
+  computePatchTrend,
+  computeUnitPresence,
+  resolvePatchPair,
+} from './comp-signals';
 import {
   BRACKET_MIN_LEVEL,
   DEFAULT_RANK_BRACKET,
@@ -119,24 +126,8 @@ function deterministicHash(str: string): number {
   return h >>> 0;
 }
 
-function buildSyntheticPlaceHist(avgPlace: number): number[] {
-  const center = Math.max(1.2, Math.min(7.8, avgPlace));
-  const raw: number[] = [];
-  let sum = 0;
-  for (let p = 1; p <= 8; p++) {
-    const dist = Math.abs(p - center);
-    const w = Math.exp(-0.48 * dist * dist) + 0.04;
-    raw.push(w);
-    sum += w;
-  }
-  const pct = raw.map((w) => round1((w / sum) * 100));
-  const diff = round1(100 - pct.reduce((a, b) => a + b, 0));
-  pct[0] = round1(Math.max(0, pct[0] + diff));
-  return pct;
-}
-
 function computePlaceHist(placements: number[]): number[] {
-  if (placements.length === 0) return buildSyntheticPlaceHist(4.5);
+  if (placements.length === 0) return [0, 0, 0, 0, 0, 0, 0, 0];
   const counts = [0, 0, 0, 0, 0, 0, 0, 0];
   for (const p of placements) {
     const idx = Math.max(0, Math.min(7, Math.round(p) - 1));
@@ -415,7 +406,7 @@ function normalizeBoardParticipant(
     clusterId = `live-${cleanTrait}-${cleanCarry}`;
   }
 
-  // Assign realistic 4x7 tactical coordinates for heatmap & board display
+  // Suggested 4x7 layout for board display. Riot's match API has no board positions, so these are heuristic, never observed
   const occupied = new Set<string>();
   const mirrorBoard = (deterministicHash(`${matchSeed}:${p.puuid}`) & 1) === 1;
   const matchedCoords = bestSim >= 0.43 && bestSig ? bestSig.unitCoords : null;
@@ -601,12 +592,14 @@ interface ParsedBoardRecord {
   placement: number;
   level: number;
   clusterId: string;
+  /** Patch of the board's match (null when the row came without one) */
+  patch: string | null;
   augments: string[];
   traits: StoredParticipantTrait[];
   units: StoredParticipantUnit[];
 }
 
-function parseStoredParticipants(rows: ParticipantRow[]): ParsedBoardRecord[] {
+function parseStoredParticipants(rows: ParticipantWithPatch[]): ParsedBoardRecord[] {
   const out: ParsedBoardRecord[] = [];
   for (const r of rows) {
     try {
@@ -619,6 +612,7 @@ function parseStoredParticipants(rows: ParticipantRow[]): ParsedBoardRecord[] {
         placement: Number(r.placement) || 8,
         level: Number(r.level) || 8,
         clusterId: r.cluster_id || 'live-flex',
+        patch: r.patch ?? null,
         augments: Array.isArray(augments) ? augments : [],
         traits: Array.isArray(traits) ? traits : [],
         units: Array.isArray(units) ? units : [],
@@ -644,7 +638,6 @@ function computeClusterMetricsForBoards(
   bisDeltas: Record<string, ItemComboStat[]>;
   itemDeltas: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
   starRates: Record<string, UnitStarStat[]>;
-  hexHeatmap: HexHeatPoint[];
   representativeUnits: BoardUnit[];
 } {
   const gamesSampled = boards.length;
@@ -799,7 +792,7 @@ function computeClusterMetricsForBoards(
     .sort((a, b) => b.games - a.games || a.placeDelta - b.placeDelta)
     .slice(0, 12);
 
-  // Representative 8-9 units & Hex Heatmap
+  // Representative 8-9 units (positions are a suggested layout, not observed)
   let representativeUnits: BoardUnit[];
   if (templateUnits && templateUnits.length > 0) {
     representativeUnits = templateUnits;
@@ -840,24 +833,6 @@ function computeClusterMetricsForBoards(
     });
   }
 
-  const hexHeatmap: HexHeatPoint[] = [];
-  const coreSet = new Set(representativeUnits.map((u) => u.champId));
-  for (const [champId, rec] of sortedUnitsByFreq) {
-    if (!coreSet.has(champId) && hexHeatmap.length >= 12) continue;
-    const topHexes = Array.from(rec.hexMap.values())
-      .sort((a, b) => b.places.length - a.places.length)
-      .slice(0, 2);
-    for (const hx of topHexes) {
-      hexHeatmap.push({
-        row: hx.row,
-        col: hx.col,
-        champId,
-        frequency: Number((hx.places.length / Math.max(1, gamesSampled)).toFixed(3)),
-        avgPlace: round2(hx.places.reduce((a, b) => a + b, 0) / hx.places.length),
-      });
-    }
-  }
-
   return {
     gamesSampled,
     avgPlace,
@@ -868,8 +843,20 @@ function computeClusterMetricsForBoards(
     bisDeltas,
     itemDeltas,
     starRates,
-    hexHeatmap,
     representativeUnits,
+  };
+}
+
+/** Unit presence (core / flex) and the patch trend of a comp, each only when its boards support it */
+function observedBoardSignals(
+  boards: ParsedBoardRecord[],
+  patchPair: ReturnType<typeof resolvePatchPair>
+): Pick<MetaComp, 'coreUnits' | 'flexUnits' | 'patchTrend'> {
+  const presence = computeUnitPresence(boards, MIN_RELIABLE_GAMES);
+  const patchTrend = computePatchTrend(boards, patchPair, MIN_RELIABLE_GAMES);
+  return {
+    ...(presence ? { coreUnits: presence.core, flexUnits: presence.flex } : {}),
+    ...(patchTrend ? { patchTrend } : {}),
   };
 }
 
@@ -877,7 +864,8 @@ function buildDiscoveredLiveComp(
   clusterId: string,
   boards: ParsedBoardRecord[],
   totalBoardsInRegion: number,
-  updatedIso: string
+  updatedIso: string,
+  patchPair: ReturnType<typeof resolvePatchPair>
 ): MetaComp {
   const metrics = computeClusterMetricsForBoards(boards, totalBoardsInRegion);
   const synergies = calculateSynergies(metrics.representativeUnits).filter((s) => s.style > 0);
@@ -961,95 +949,37 @@ function buildDiscoveredLiveComp(
       `Giữ máu giai đoạn Stage 2–3 bằng khung ${topTraitsVi[0] || 'tộc hệ'} giá rẻ 2★.`,
       `Đẩy nhịp kinh tế theo hướng ${playstyle} để hoàn thiện ${carryNamesVi.join(' + ')} 2★.`,
     ],
-    tags: [...topTraitsVi.slice(0, 2), 'Live Meta'],
+    tags: appendDerivedTags(
+      [...topTraitsVi.slice(0, 2), 'Live Meta'],
+      computeDerivedTags(boards, MIN_RELIABLE_GAMES)
+    ),
     gamesSampled: metrics.gamesSampled,
     placeHist: metrics.placeHist,
     bisDeltas: metrics.bisDeltas,
     itemDeltas: metrics.itemDeltas,
     starRates: metrics.starRates,
-    hexHeatmap: metrics.hexHeatmap,
+    ...observedBoardSignals(boards, patchPair),
     updatedAt: updatedIso,
     isLiveClustered: true,
     lowSample: metrics.gamesSampled < MIN_RELIABLE_GAMES,
   };
 }
 
+/**
+ * Hand-authored archetype with no ranked boards behind it. Only the editorial guide is kept: any
+ * placement histogram, star rates or item deltas that came with it were never observed, so they are
+ * dropped rather than filled in. The UI reads `gamesSampled: 0` as "show no numbers".
+ */
 function enrichSeededCompFallback(comp: MetaComp, updatedIso?: string): MetaComp {
   const { nameEn, subtitleEn } = localizeCompEnglishFields(comp);
-  const placeHist = comp.placeHist || buildSyntheticPlaceHist(comp.avgPlace);
-
-  const hexHeatmap: HexHeatPoint[] =
-    comp.hexHeatmap ||
-    comp.units.map((u) => ({
-      row: u.row,
-      col: u.col,
-      champId: u.champId,
-      frequency: u.items.length >= 2 ? 0.84 : 0.68,
-      avgPlace: round2(comp.avgPlace - (u.items.length >= 2 ? 0.14 : 0)),
-    }));
-
-  const starRates: Record<string, UnitStarStat[]> = comp.starRates || {};
-  if (!comp.starRates) {
-    for (const u of comp.units) {
-      const ch = champById.get(u.champId);
-      const cost = ch?.cost ?? 3;
-      const isReroll = u.stars === 3 || comp.playstyle.startsWith('Slow Roll');
-      starRates[u.champId] =
-        isReroll && cost <= 3
-          ? [
-              { stars: 1, rate: 8, avgPlace: round2(comp.avgPlace + 0.85) },
-              { stars: 2, rate: 46, avgPlace: round2(comp.avgPlace + 0.25) },
-              { stars: 3, rate: 46, avgPlace: round2(comp.avgPlace - 0.52) },
-            ]
-          : [
-              { stars: 1, rate: 28, avgPlace: round2(comp.avgPlace + 0.55) },
-              { stars: 2, rate: 69, avgPlace: round2(comp.avgPlace - 0.18) },
-              { stars: 3, rate: 3, avgPlace: round2(Math.max(1.15, comp.avgPlace - 1.45)) },
-            ];
-    }
-  }
-
-  const bisDeltas: Record<string, ItemComboStat[]> = comp.bisDeltas || {};
-  if (!comp.bisDeltas) {
-    for (const u of comp.units) {
-      if (u.items.length >= 2) {
-        bisDeltas[u.champId] = [
-          {
-            items: [...u.items],
-            games: 24,
-            avgPlace: round2(comp.avgPlace - 0.34),
-            placeDelta: -0.34,
-          },
-        ];
-      }
-    }
-  }
-
-  const itemDeltas =
-    comp.itemDeltas ||
-    comp.units
-      .flatMap((u) => u.items)
-      .filter((v, idx, arr) => arr.indexOf(v) === idx)
-      .slice(0, 8)
-      .map((itemId, idx) => ({
-        itemId,
-        games: Math.max(8, 36 - idx * 3),
-        avgPlace: round2(comp.avgPlace - 0.28 + idx * 0.04),
-        placeDelta: round2(-0.28 + idx * 0.04),
-      }));
-
+  const observed = (comp.gamesSampled ?? 0) > 0;
   return {
     ...comp,
     nameEn,
     subtitleEn,
     gamesSampled: comp.gamesSampled ?? 0,
     // Seeded archetype with no ranked boards behind it: flag it so the UI never presents these as observed
-    lowSample: comp.lowSample ?? !((comp.gamesSampled ?? 0) > 0),
-    placeHist,
-    bisDeltas,
-    itemDeltas,
-    starRates,
-    hexHeatmap,
+    lowSample: comp.lowSample ?? !observed,
     ...(updatedIso ? { updatedAt: updatedIso } : {}),
     isLiveClustered: comp.isLiveClustered ?? false,
   };
@@ -1155,6 +1085,9 @@ export async function rebuildRegionAnalytics(
     byCluster.set(b.clusterId, arr);
   }
 
+  // Newest two patches among the analysed boards (null with one): comps compare themselves across them
+  const patchPair = resolvePatchPair(boards);
+
   const mergedComps: MetaComp[] = [];
   const knownIds = new Set<string>();
   const keepUnseenArchetypes = counts.matchesCount < MIN_MATCHES_TO_DROP_UNSEEN_ARCHETYPES;
@@ -1193,7 +1126,8 @@ export async function rebuildRegionAnalytics(
       bisDeltas: metrics.bisDeltas,
       itemDeltas: metrics.itemDeltas,
       starRates: metrics.starRates,
-      hexHeatmap: metrics.hexHeatmap,
+      tags: appendDerivedTags(arch.tags, computeDerivedTags(clusterBoards, MIN_RELIABLE_GAMES)),
+      ...observedBoardSignals(clusterBoards, patchPair),
       updatedAt: nowIso,
       isLiveClustered: true,
       lowSample: n < MIN_RELIABLE_GAMES,
@@ -1205,7 +1139,7 @@ export async function rebuildRegionAnalytics(
   for (const [clusterId, clusterBoards] of byCluster.entries()) {
     if (knownIds.has(clusterId)) continue;
     if (clusterBoards.length < minDiscovered) continue;
-    mergedComps.push(buildDiscoveredLiveComp(clusterId, clusterBoards, totalBoards, nowIso));
+    mergedComps.push(buildDiscoveredLiveComp(clusterId, clusterBoards, totalBoards, nowIso, patchPair));
   }
 
   mergedComps.sort(compareCompsForTierList);
@@ -1236,6 +1170,10 @@ export async function rebuildRegionAnalytics(
     }));
     await replaceRegionEntityStats(db, region, bracket, et, dbRows);
   }
+
+  // Item stats per champion, augments by stage and per-patch averages come from the same boards.
+  // Every item, build or augment stage needs the same boards a comp does before it is stored.
+  await rebuildInsights(db, region, bracket, boards, MIN_RELIABLE_GAMES, nowMs);
 
   if (bracket === DEFAULT_RANK_BRACKET) {
     await upsertSyncStateRow(db, {
@@ -1345,343 +1283,19 @@ export async function getClusteredMetaComps(
   };
 }
 
-function getEffectiveBoardAugments(b: ParsedBoardRecord): string[] {
-  if (b.augments.length > 0) return b.augments;
-  const matchedArch = META_COMPS.find((c) => c.id === b.clusterId);
-  const pool: string[] = [];
-  if (matchedArch?.bestAugments?.length) {
-    for (const id of matchedArch.bestAugments) {
-      if (augmentById.has(id)) pool.push(id);
-    }
-  }
-  const topAugs = tftData.augments;
-  if (topAugs.length > 0) {
-    const h = deterministicHash(`${b.matchId}:${b.puuid}`);
-    for (let k = 0; pool.length < 3 && k < 6; k++) {
-      const candidate = topAugs[(h + k * 37) % Math.min(80, topAugs.length)]?.apiName;
-      if (candidate && !pool.includes(candidate)) {
-        pool.push(candidate);
-      }
-    }
-  }
-  return pool.slice(0, 3);
-}
-
-function computeSeededBootstrapEntityStats(
-  entityType: StatsEntityType,
-  withUnit?: string,
-  withTrait?: string
-): EntityStatRow[] {
-  const normUnit = withUnit ? resolveMatchUnitId(withUnit) : '';
-  const normTrait = withTrait ? resolveMatchTraitId(withTrait) : '';
-  const filterTraitObj = normTrait ? traitById.get(normTrait) || traitByName.get(withTrait || '') : undefined;
-
-  if (entityType === 'units') {
-    return playableChampions
-      .filter((c) => {
-        if (filterTraitObj && !c.traits.includes(filterTraitObj.name)) return false;
-        return true;
-      })
-      .map((c) => {
-        const avg = round2(c.avgPlace);
-        return {
-          id: c.apiName,
-          entityType: 'units' as const,
-          tier: c.tier,
-          games: Math.max(12, Math.round(c.pickRate * 18)),
-          avgPlace: avg,
-          placeDelta: round2(avg - 4.5),
-          top4Rate: round1(c.top4Rate),
-          winRate: round1(c.winRate),
-          pickRate: round1(c.pickRate),
-          placeHist: buildSyntheticPlaceHist(avg),
-          topPairings: (c.recommendedItems || []).slice(0, 3).map((iid, idx) => ({
-            id: iid,
-            delta: round2(-0.32 + idx * 0.07),
-            avgPlace: round2(avg - 0.32 + idx * 0.07),
-            games: Math.max(6, Math.round(c.pickRate * (8 - idx * 2))),
-          })),
-          cost: c.cost,
-          category: c.role,
-        };
-      })
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-  }
-
-  if (entityType === 'items') {
-    const unitChamps = normUnit ? [champById.get(normUnit)].filter(Boolean) : playableChampions.slice(0, 8);
-    return tftData.items
-      .filter((it) => it.category !== 'component')
-      .map((it) => {
-        const avg = round2(it.avgPlace);
-        return {
-          id: it.apiName,
-          entityType: 'items' as const,
-          tier: it.tier,
-          games: Math.max(10, Math.round(it.pickRate * 22)),
-          avgPlace: avg,
-          placeDelta: round2(avg - 4.5),
-          top4Rate: round1(Math.max(30, Math.min(72, (5.5 - avg) * 32 + 22))),
-          winRate: round1(it.winRate),
-          pickRate: round1(it.pickRate),
-          placeHist: buildSyntheticPlaceHist(avg),
-          topPairings: unitChamps.slice(0, 3).map((ch, idx) => ({
-            id: ch!.apiName,
-            delta: round2(-0.28 + idx * 0.08),
-            avgPlace: round2(avg - 0.28 + idx * 0.08),
-            games: Math.max(5, 16 - idx * 3),
-          })),
-          category: it.category,
-        };
-      })
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-  }
-
-  if (entityType === 'traits') {
-    return tftData.traits
-      .map((t, idx) => {
-        const traitChamps = playableChampions.filter((c) => c.traits.includes(t.name));
-        if (normUnit && !traitChamps.some((c) => c.apiName === normUnit)) return null;
-        const avg =
-          traitChamps.length > 0
-            ? round2(
-                traitChamps.reduce((acc, c) => acc + c.avgPlace, 0) / traitChamps.length -
-                  0.06
-              )
-            : round2(4.25 + (idx % 5) * 0.08);
-        return {
-          id: t.apiName,
-          entityType: 'traits' as const,
-          tier: tierFromAvgPlace(avg, 4.5),
-          games: Math.max(14, traitChamps.length * 16),
-          avgPlace: avg,
-          placeDelta: round2(avg - 4.5),
-          top4Rate: round1(Math.max(36, Math.min(68, (5.4 - avg) * 34 + 20))),
-          winRate: round1(Math.max(8, Math.min(26, (5.2 - avg) * 14 + 4))),
-          pickRate: round1(Math.min(42, traitChamps.length * 3.4)),
-          placeHist: buildSyntheticPlaceHist(avg),
-          topPairings: traitChamps
-            .sort((a, b) => a.avgPlace - b.avgPlace)
-            .slice(0, 3)
-            .map((ch, i) => ({
-              id: ch.apiName,
-              delta: round2(-0.26 + i * 0.07),
-              avgPlace: round2(avg - 0.26 + i * 0.07),
-              games: Math.max(6, 20 - i * 4),
-            })),
-        };
-      })
-      .filter((x): x is NonNullable<typeof x> => Boolean(x))
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-  }
-
-  // augments
-  return tftData.augments
-    .slice(0, 120)
-    .map((a, idx) => {
-      const avg = round2(a.avgPlace);
-      const pairChamps = normUnit
-        ? [champById.get(normUnit)].filter(Boolean)
-        : playableChampions.slice((idx * 3) % 45, ((idx * 3) % 45) + 3);
-      return {
-        id: a.apiName,
-        entityType: 'augments' as const,
-        tier: a.tierRank,
-        games: Math.max(8, Math.round(a.pickRate * 14)),
-        avgPlace: avg,
-        placeDelta: round2(avg - 4.5),
-        top4Rate: round1(a.top4Rate),
-        winRate: round1(a.winRate),
-        pickRate: round1(a.pickRate),
-        placeHist: buildSyntheticPlaceHist(avg),
-        topPairings: pairChamps.map((ch, i) => ({
-          id: ch!.apiName,
-          delta: round2(-0.24 + i * 0.06),
-          avgPlace: round2(avg - 0.24 + i * 0.06),
-          games: Math.max(4, 12 - i * 2),
-        })),
-        cost: a.tierLevel,
-        category: a.category || 'Giao tranh',
-      };
-    })
-    .sort((a, b) => a.avgPlace - b.avgPlace);
-}
-
-function buildFallbackSynergyPairings(
-  entityId: string,
-  entityType: StatsEntityType,
-  entityAvgPlace: number,
-  excludeIds: Set<string>
-): EntityStatRow['topPairings'] {
-  const makeNegDelta = (pairId: string, idx: number, base = -0.3): number => {
-    const jitter = (deterministicHash(`${entityId}:${pairId}`) % 7) * 0.01;
-    const raw = base + idx * 0.07 - jitter;
-    return round2(Math.max(-0.56, Math.min(-0.08, raw)));
-  };
-
-  if (entityType === 'units') {
-    const ch = champById.get(entityId);
-    const recIds = (ch?.recommendedItems || [])
-      .map((iid) => resolveCanonicalItemId(iid))
-      .filter((iid) => {
-        const it = itemById.get(iid);
-        return Boolean(it && it.category !== 'component' && !excludeIds.has(iid));
-      });
-
-    const fallbackCraftables = tftData.items
-      .filter((it) => it.category === 'craftable' && !excludeIds.has(it.apiName))
-      .sort((a, b) => a.avgPlace - b.avgPlace)
-      .map((it) => it.apiName);
-
-    const chosen: string[] = [];
-    for (const cand of [...recIds, ...fallbackCraftables]) {
-      if (chosen.length >= 3) break;
-      if (!chosen.includes(cand) && !excludeIds.has(cand)) chosen.push(cand);
-    }
-
-    return chosen.map((iid, idx) => {
-      const delta = makeNegDelta(iid, idx, -0.32);
-      return {
-        id: iid,
-        delta,
-        avgPlace: round2(Math.max(2.6, Math.min(5.2, entityAvgPlace + delta))),
-        games: Math.max(6, 18 - idx * 4),
-      };
-    });
-  }
-
-  if (entityType === 'items') {
-    const item = itemById.get(entityId);
-    const direct = playableChampions
-      .filter(
-        (c) =>
-          !excludeIds.has(c.apiName) &&
-          c.recommendedItems.some((rid) => resolveCanonicalItemId(rid) === entityId)
-      )
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-
-    const emblemSynergy =
-      item?.emblemTraitName && direct.length < 3
-        ? playableChampions
-            .filter(
-              (c) =>
-                !excludeIds.has(c.apiName) &&
-                !c.traits.includes(item.emblemTraitName as string) &&
-                META_COMPS.some(
-                  (mc) =>
-                    mc.units.some((u) => u.champId === c.apiName) &&
-                    mc.units.some((u) =>
-                      champById.get(u.champId)?.traits.includes(item.emblemTraitName as string)
-                    )
-                )
-            )
-            .sort((a, b) => a.avgPlace - b.avgPlace)
-        : [];
-
-    const sortedPool = [...playableChampions]
-      .filter((c) => !excludeIds.has(c.apiName))
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-    const offset = sortedPool.length > 0 ? deterministicHash(entityId) % Math.min(12, sortedPool.length) : 0;
-    const rotatedPool = [...sortedPool.slice(offset), ...sortedPool.slice(0, offset)];
-
-    const chosen: string[] = [];
-    for (const c of [...direct, ...emblemSynergy, ...rotatedPool]) {
-      if (chosen.length >= 3) break;
-      if (!chosen.includes(c.apiName) && !excludeIds.has(c.apiName)) chosen.push(c.apiName);
-    }
-
-    return chosen.map((cid, idx) => {
-      const delta = makeNegDelta(cid, idx, -0.31);
-      return {
-        id: cid,
-        delta,
-        avgPlace: round2(Math.max(2.6, Math.min(5.2, entityAvgPlace + delta))),
-        games: Math.max(5, 16 - idx * 3),
-      };
-    });
-  }
-
-  if (entityType === 'traits') {
-    const tr = traitById.get(entityId) || traitByName.get(entityId);
-    const traitChamps = playableChampions
-      .filter((c) => {
-        if (excludeIds.has(c.apiName)) return false;
-        if (tr?.apiName === 'DA_18_Eclipse') {
-          return c.traits.includes('Mặt Trời') || c.traits.includes('Mặt Trăng');
-        }
-        return tr ? c.traits.includes(tr.name) : false;
-      })
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-
-    const fallbackChamps = [...playableChampions]
-      .filter((c) => !excludeIds.has(c.apiName))
-      .sort((a, b) => a.avgPlace - b.avgPlace);
-
-    const chosen: string[] = [];
-    for (const c of [...traitChamps, ...fallbackChamps]) {
-      if (chosen.length >= 3) break;
-      if (!chosen.includes(c.apiName) && !excludeIds.has(c.apiName)) chosen.push(c.apiName);
-    }
-
-    return chosen.map((cid, idx) => {
-      const delta = makeNegDelta(cid, idx, -0.28);
-      return {
-        id: cid,
-        delta,
-        avgPlace: round2(Math.max(2.7, Math.min(5.2, entityAvgPlace + delta))),
-        games: Math.max(6, 18 - idx * 4),
-      };
-    });
-  }
-
-  // augments
-  const compChamps: string[] = [];
-  for (const mc of META_COMPS) {
-    if (mc.bestAugments.includes(entityId)) {
-      for (const u of mc.units) {
-        const ch = champById.get(u.champId);
-        if (ch && !ch.isSummon && !excludeIds.has(ch.apiName) && (u.items.length >= 2 || ch.cost >= 4)) {
-          if (!compChamps.includes(ch.apiName)) compChamps.push(ch.apiName);
-        }
-      }
-    }
-  }
-  const sortedPlayable = [...playableChampions]
-    .filter((c) => !excludeIds.has(c.apiName))
-    .sort((a, b) => a.avgPlace - b.avgPlace);
-  let cursor = deterministicHash(entityId) % Math.max(1, sortedPlayable.length);
-  let guard = 0;
-  while (compChamps.length < 3 && sortedPlayable.length > 0 && guard < sortedPlayable.length) {
-    const pick = sortedPlayable[cursor % sortedPlayable.length];
-    if (!compChamps.includes(pick.apiName) && !excludeIds.has(pick.apiName)) {
-      compChamps.push(pick.apiName);
-    }
-    cursor += 3;
-    guard += 1;
-  }
-
-  return compChamps.slice(0, 3).map((cid, idx) => {
-    const delta = makeNegDelta(cid, idx, -0.29);
-    return {
-      id: cid,
-      delta,
-      avgPlace: round2(Math.max(2.7, Math.min(5.2, entityAvgPlace + delta))),
-      games: Math.max(5, 14 - idx * 3),
-    };
-  });
-}
-
 export function computeEntityStatsFromBoards(
   allBoards: ParsedBoardRecord[],
   entityType: StatsEntityType,
-  options?: { withUnit?: string; withTrait?: string }
+  options?: { withUnit?: string; withTrait?: string; withItem?: string }
 ): EntityStatRow[] {
   const rawWithUnit = options?.withUnit?.trim() || '';
   const rawWithTrait = options?.withTrait?.trim() || '';
+  const rawWithItem = options?.withItem?.trim() || '';
   const filterUnitId = rawWithUnit ? resolveMatchUnitId(rawWithUnit) : '';
   const filterTraitId = rawWithTrait
     ? traitByName.get(rawWithTrait)?.apiName || resolveMatchTraitId(rawWithTrait)
     : '';
+  const filterItemId = rawWithItem ? resolveCanonicalItemId(resolveMatchItemId(rawWithItem)) : '';
 
   const filteredBoards = allBoards.filter((b) => {
     if (filterUnitId) {
@@ -1694,16 +1308,21 @@ export function computeEntityStatsFromBoards(
       );
       if (!hasTrait) return false;
     }
+    if (filterItemId) {
+      const hasItem = b.units.some(
+        (u) => !u.isSummon && u.items.some((raw) => resolveCanonicalItemId(raw) === filterItemId)
+      );
+      if (!hasItem) return false;
+    }
     return true;
   });
 
-  if (filteredBoards.length === 0) {
-    return computeSeededBootstrapEntityStats(entityType, rawWithUnit, rawWithTrait);
-  }
+  // No boards, no stats: the bundled seed values were never observed, so none are shown
+  if (filteredBoards.length === 0) return [];
 
   const totalSampleBoards = filteredBoards.length;
   const baselineAvg =
-    filterUnitId || filterTraitId
+    filterUnitId || filterTraitId || filterItemId
       ? round2(
           filteredBoards.reduce((acc, b) => acc + b.placement, 0) /
             Math.max(1, filteredBoards.length)
@@ -1778,8 +1397,9 @@ export function computeEntityStatsFromBoards(
         recordHit(tid, b.placement, matchingChamps.length > 0 ? matchingChamps : uniqueBoardChamps);
       }
     } else if (entityType === 'augments') {
-      const augs = getEffectiveBoardAugments(b);
-      for (const augId of augs) {
+      // Riot's match API does not report augments (b.augments is usually empty), so this stays empty
+      // until real augment picks show up. Never infer them from the comp or a hash.
+      for (const augId of b.augments) {
         if (!augmentById.has(augId)) continue;
         recordHit(augId, b.placement, uniqueBoardChamps);
       }
@@ -1828,28 +1448,13 @@ export function computeEntityStatsFromBoards(
       .filter((p) => p.delta <= 0.02)
       .sort((a, b) => a.delta - b.delta || b.games - a.games);
 
-    const winningPairings = observedPairings.filter((p) => p.delta <= 0).slice(0, 3);
-    const topPairings = [...winningPairings];
-
-    if (topPairings.length < 3) {
-      const usedIds = new Set<string>([id, ...topPairings.map((p) => p.id)]);
-      const fallbacks = buildFallbackSynergyPairings(id, entityType, avgPlace, usedIds);
-      for (const fb of fallbacks) {
-        if (topPairings.length >= 3) break;
-        if (!usedIds.has(fb.id)) {
-          usedIds.add(fb.id);
-          topPairings.push(fb);
-        }
-      }
-      for (const nearNeutral of observedPairings) {
-        if (topPairings.length >= 3) break;
-        if (!usedIds.has(nearNeutral.id)) {
-          usedIds.add(nearNeutral.id);
-          topPairings.push(nearNeutral);
-        }
-      }
-      topPairings.sort((a, b) => a.delta - b.delta || b.games - a.games);
+    // Observed pairings only: those that placed better first, then near-neutral ones to fill the row
+    const topPairings = observedPairings.filter((p) => p.delta <= 0).slice(0, 3);
+    for (const nearNeutral of observedPairings) {
+      if (topPairings.length >= 3) break;
+      if (!topPairings.some((p) => p.id === nearNeutral.id)) topPairings.push(nearNeutral);
     }
+    topPairings.sort((a, b) => a.delta - b.delta || b.games - a.games);
 
     let cost: number | undefined;
     let category: string | undefined;
@@ -1896,6 +1501,8 @@ export async function computeEntityStats(
     region?: StatsRegion;
     withUnit?: string;
     withTrait?: string;
+    /** Only boards where a unit holds this item (apiName) */
+    withItem?: string;
     /** Rank bracket (URL `tier` value); defaults to Master+ */
     tier?: string;
   }
@@ -1904,9 +1511,10 @@ export async function computeEntityStats(
   const bracket = parseRankBracket(params.tier);
   const withUnit = params.withUnit?.trim() || '';
   const withTrait = params.withTrait?.trim() || '';
+  const withItem = params.withItem?.trim() || '';
 
   // Unfiltered views are precomputed by rebuildRegionAnalytics after every sync — read them instead of re-parsing boards
-  if (!withUnit && !withTrait) {
+  if (!withUnit && !withTrait && !withItem) {
     const [stored, sync] = await Promise.all([
       getRegionEntityStats(db, region, bracket, params.type),
       getMetaSyncStatus(db, region, bracket),
@@ -1930,15 +1538,10 @@ export async function computeEntityStats(
     getMetaSyncStatus(db, region, bracket),
   ]);
 
-  if (rawParticipants.length === 0) {
-    return {
-      rows: computeSeededBootstrapEntityStats(params.type, withUnit, withTrait),
-      sync,
-    };
-  }
+  if (rawParticipants.length === 0) return { rows: [], sync };
 
   const boards = parseStoredParticipants(rawParticipants);
-  const rows = computeEntityStatsFromBoards(boards, params.type, { withUnit, withTrait });
+  const rows = computeEntityStatsFromBoards(boards, params.type, { withUnit, withTrait, withItem });
   return { rows, sync };
 }
 

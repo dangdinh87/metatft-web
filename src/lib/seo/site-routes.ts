@@ -6,6 +6,7 @@
  *   /stats                  stats explorer           /en/stats
  *   /team-builder           team builder             /en/team-builder
  *   /players                player lookup            /en/players
+ *   /leaderboards           Challenger ladder        /en/leaderboards
  *   /database               database                 /en/database
  *   /tools                  tools                    /en/tools
  *   /comps/{compId}         comp detail              /en/comps/{compId}
@@ -15,6 +16,7 @@
  *   /augments/{slug}        augment detail           /en/augments/{slug}
  *   /news                   articles list            /en/news (articles are Vietnamese)
  *   /news/{slug}            article                  /en/news/{slug}
+ *   /set-19                 Set 19 launch landing    /en/set-19 (alias /mua-19 → 301)
  *
  * Entity slugs come from the English name. Old Vietnamese segments (/thong-ke, /tuong/…) still
  * parse so earlier links keep working; the app rewrites them to the English path.
@@ -23,7 +25,7 @@
 import type { PageTab } from '../../components/Navbar';
 import type { DetailEntityKind, DetailRoute } from '../../components/details/detailTypes';
 import { entityIdFromSlug, entitySlugFromId } from './entity-slugs';
-import { ARTICLE_SLUG_PATTERN, articleBySlug } from '../../content/articles/articles-index';
+import { ARTICLE_SLUG_PATTERN } from '../../content/articles/articles-index';
 import { LANG_PATH_PREFIX, SITE_LANGS, isSiteLang, type SiteLang } from './site-config';
 
 /** A player profile: region code ("VN2") + Riot ID ("Name#TAG"). */
@@ -42,10 +44,14 @@ export interface SiteRoute {
   hub?: EntityHub | null;
   /** /pbe: next-set (PBE) tier list hub (tab is 'comps') */
   pbe?: boolean;
+  /** /leaderboards: live Challenger ladder per server (tab is 'players') */
+  leaderboard?: boolean;
   /** /legal: privacy, terms, data sources, contact (rendered instead of the tab content) */
   legal?: boolean;
   /** /news (slug null) and /news/{slug}: site articles (rendered instead of the tab content) */
   news?: { slug: string | null } | null;
+  /** /set-19: Set 19 launch landing page (unlock tracker, bands; tab is 'comps') */
+  set19?: boolean;
 }
 
 /** Entity list pages, each a sub-tab of the database page. */
@@ -162,12 +168,17 @@ export function parseSitePath(rawPathname: string): SiteRoute | null {
   if (segments[0] === 'news' && segments.length <= 2) {
     if (segments.length === 1) return { lang, tab: 'comps', detail: null, news: { slug: null } };
     const slug = segments[1].toLowerCase();
-    return ARTICLE_SLUG_PATTERN.test(slug) && articleBySlug(slug)
-      ? { lang, tab: 'comps', detail: null, news: { slug } }
-      : null;
+    // Existence is checked by the caller: auto-written articles live in D1, not in the bundle
+    return ARTICLE_SLUG_PATTERN.test(slug) ? { lang, tab: 'comps', detail: null, news: { slug } } : null;
+  }
+  if (segments.length === 1 && segments[0] === 'set-19') {
+    return { lang, tab: 'comps', detail: null, set19: true };
   }
   if (segments.length === 1 && segments[0] === 'pbe') {
     return { lang, tab: 'comps', detail: null, pbe: true };
+  }
+  if (segments.length === 1 && segments[0] === 'leaderboards') {
+    return { lang, tab: 'players', detail: null, leaderboard: true };
   }
   if (segments.length === 1 && isEntityHub(segments[0])) {
     return { lang, tab: 'database', detail: null, hub: segments[0] };
@@ -237,10 +248,14 @@ export function buildSitePath(route: SiteRoute): { pathname: string; fallbackDet
     }
   }
   if (route.legal) return { pathname: `${prefix}/legal`, fallbackDetail: false };
+  if (route.set19) return { pathname: `${prefix}/set-19`, fallbackDetail: false };
   if (route.news) {
     return { pathname: `${prefix}/news${route.news.slug ? `/${route.news.slug}` : ''}`, fallbackDetail: false };
   }
   if (route.pbe && route.tab === 'comps') return { pathname: `${prefix}/pbe`, fallbackDetail: false };
+  if (route.leaderboard && route.tab === 'players' && !route.detail) {
+    return { pathname: `${prefix}/leaderboards`, fallbackDetail: false };
+  }
   if (route.hub && route.tab === 'database' && !route.detail) {
     return { pathname: `${prefix}/${route.hub}`, fallbackDetail: false };
   }
@@ -274,7 +289,14 @@ const SEGMENT_ALIASES: Record<string, string> = {
   article: 'news',
   blog: 'news',
   'bai-viet': 'news',
+  'mua-19': 'set-19',
+  set19: 'set-19',
+  'season-19': 'set-19',
   'tin-tuc': 'news',
+  leaderboard: 'leaderboards',
+  ladder: 'leaderboards',
+  'bang-xep-hang': 'leaderboards',
+  bxh: 'leaderboards',
 };
 const TIER_LIST_ALIASES = new Set(['comps', 'tier-list', 'tierlist', 'meta']);
 

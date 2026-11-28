@@ -1,6 +1,9 @@
 import crypto from 'node:crypto';
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
-import { loadArticleBody } from '../src/content/articles/articles-index';
+import { listAutoArticlesSafe, loadNewsSsrData } from '../src/lib/articles/article-server-data';
+import { getPublishedAutoArticle } from '../src/lib/articles/auto-article-store';
+import { runAutoNewsPipeline } from '../src/lib/articles/auto-news-pipeline';
+import { getRankHistory } from '../src/lib/players/rank-snapshots';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -22,6 +25,7 @@ import {
 } from '../src/lib/clustering/meta-engine';
 import { upsertCachedPlayerRow, type DbAdapter } from '../src/lib/db/adapter';
 import { getNodeSqliteDb } from '../src/lib/db/nodeSqlite';
+import { handleInsightsRequest } from '../src/lib/stats/insights-api';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
   buildPageSeo,
@@ -1028,15 +1032,18 @@ async function renderSeoHtmlForDevWithStatus(
   const player = playerRef
     ? await loadPlayerSeoData(db, playerRef.region, playerRef.riotId).catch(() => null)
     : undefined;
-  const articleSlug = parseSitePath(urlObj.pathname)?.news?.slug;
-  const articleMarkdown = articleSlug ? await loadArticleBody(articleSlug).catch(() => null) : undefined;
+  const leaderboardPlayers = parseSitePath(urlObj.pathname)?.leaderboard
+    ? await listIndexablePlayers(db, 60).catch(() => [])
+    : undefined;
+  const newsData = await loadNewsSsrData(db, urlObj.pathname);
   const seo = buildPageSeo({
     pathname: urlObj.pathname,
     origin,
     comps,
     entityTables: (locale) => getEntityLocaleTable(locale, tftData.setNumber),
     player,
-    articleMarkdown,
+    leaderboardPlayers,
+    ...newsData,
     sync: sync ? { matchesSampled: sync.matchesSampled, lastSyncAt: sync.lastSyncAt } : null,
   });
   let out = injectSeoIntoHtml(html, seo, origin);
@@ -1085,7 +1092,8 @@ async function handleSeoFileRequest(req: IncomingMessage, res: ServerResponse): 
     return { comps: [] as MetaComp[], sync: null };
   });
   const players = await listIndexablePlayers(db).catch(() => []);
-  const xml = buildLocaleSitemapXml(origin, localeSitemap[1], comps, players, sync);
+  const autoArticles = await listAutoArticlesSafe(db);
+  const xml = buildLocaleSitemapXml(origin, localeSitemap[1], comps, players, sync, autoArticles);
   if (!xml) {
     res.statusCode = 404;
     res.end();
@@ -1098,6 +1106,7 @@ async function handleSeoFileRequest(req: IncomingMessage, res: ServerResponse): 
 export function metatftApiPlugin(): Plugin {
   let envRiotKey = '';
   let envGeminiKey = '';
+  let envAdminToken = '';
   let envGeminiChatModel = '';
   let envTelegram = { botToken: '', chatId: '' };
   let envWorkersAi = { accountId: '', token: '', gatewayId: '', model: '' };
@@ -1169,6 +1178,29 @@ export function metatftApiPlugin(): Plugin {
       }
 
       try {
+        // Auto-written articles (D1/SQLite), merged with the bundled ones by the client
+        if (req.method === 'GET' && urlObj.pathname === '/news/articles') {
+          sendJson(res, 200, { items: await listAutoArticlesSafe(db) });
+          return;
+        }
+        const articleMatch = /^\/news\/articles\/([a-z0-9-]{1,101})$/.exec(urlObj.pathname);
+        if (req.method === 'GET' && articleMatch) {
+          const article = await getPublishedAutoArticle(db, articleMatch[1]).catch(() => null);
+          sendJson(res, article ? 200 : 404, article ?? { error: 'not found' });
+          return;
+        }
+        // Dev trigger for the auto-article pipeline (the Worker cron runs it in production)
+        if (req.method === 'POST' && urlObj.pathname === '/news/sync') {
+          const expected = envAdminToken;
+          if (!expected || req.headers.authorization !== `Bearer ${expected}`) {
+            sendJson(res, 403, { error: 'Forbidden' });
+            return;
+          }
+          const onlyKey = urlObj.searchParams.get('key') || undefined;
+          sendJson(res, 200, await runAutoNewsPipeline(db, { geminiKey: envGeminiKey || undefined, onlyKey }));
+          return;
+        }
+
         if (req.method === 'GET' && urlObj.pathname === '/news/official') {
           const lang = urlObj.searchParams.get('lang') === 'en' ? 'en' : 'vi';
           const items = await listOfficialNews(lang).catch(() => []);
@@ -1231,7 +1263,7 @@ export function metatftApiPlugin(): Plugin {
           return;
         }
 
-        // GET /api/tft/stats?type=units|items|traits|augments&region=VN2&lang=vi&withUnit=&withTrait=
+        // GET /api/tft/stats?type=units|items|traits|augments&region=VN2&lang=vi&withUnit=&withTrait=&withItem=
         if (req.method === 'GET' && urlObj.pathname === '/tft/stats') {
           const region = parseStatsRegion(urlObj.searchParams.get('region'));
           if (!region) {
@@ -1245,15 +1277,24 @@ export function metatftApiPlugin(): Plugin {
             : 'units';
           const withUnit = urlObj.searchParams.get('withUnit') || undefined;
           const withTrait = urlObj.searchParams.get('withTrait') || undefined;
+          const withItem = urlObj.searchParams.get('withItem') || undefined;
 
           const { rows, sync } = await computeEntityStats(db, {
             type: entityType,
             region,
             withUnit,
             withTrait,
+            withItem,
             tier: urlObj.searchParams.get('tier') || undefined,
           });
           sendJson(res, 200, { rows, sync });
+          return;
+        }
+
+        // GET /api/tft/insights?kind=unit-items|augment-stages|patch-impact|patch-trend&region=&tier=
+        if (req.method === 'GET' && urlObj.pathname === '/tft/insights') {
+          const { status, body } = await handleInsightsRequest(db, urlObj.searchParams);
+          sendJson(res, status, body);
           return;
         }
 
@@ -1268,6 +1309,18 @@ export function metatftApiPlugin(): Plugin {
           return;
         }
 
+        // GET /api/tft/rank-history?region=VN2&riotId=Name%23TAG (D1/SQLite only, no Riot call)
+        if (req.method === 'GET' && urlObj.pathname === '/tft/rank-history') {
+          const region = parseRegionCode(urlObj.searchParams.get('region'), 'VN2');
+          const riotId = (urlObj.searchParams.get('riotId') || '').trim();
+          if (!region || !riotId.includes('#') || riotId.length > 80) {
+            sendJson(res, 400, { points: [] });
+            return;
+          }
+          sendJson(res, 200, { points: await getRankHistory(db, region, riotId).catch(() => []) });
+          return;
+        }
+
         // GET /api/og
         if (req.method === 'GET' && urlObj.pathname === '/og') {
           const region = parseRegionCode(urlObj.searchParams.get('region'), 'VN2') || 'VN2';
@@ -1279,26 +1332,13 @@ export function metatftApiPlugin(): Plugin {
           const tier = urlObj.searchParams.get('tier') || undefined;
           const patch = urlObj.searchParams.get('patch') || DEFAULT_PATCH;
           const format = urlObj.searchParams.get('format') === 'svg' ? 'svg' : 'png';
-          const avgPlace = urlObj.searchParams.has('avgPlace')
-            ? Number(urlObj.searchParams.get('avgPlace'))
-            : undefined;
-          const top4Rate = urlObj.searchParams.has('top4Rate')
-            ? Number(urlObj.searchParams.get('top4Rate'))
-            : undefined;
-          const winRate = urlObj.searchParams.has('winRate')
-            ? Number(urlObj.searchParams.get('winRate'))
-            : undefined;
 
-          const { comps, sync } = await getClusteredMetaComps(db, { region });
+          const { comps } = await getClusteredMetaComps(db, { region });
           const rendered = await renderOgCard({
             compId,
             build,
             title,
             tier,
-            avgPlace: Number.isFinite(avgPlace) ? avgPlace : undefined,
-            top4Rate: Number.isFinite(top4Rate) ? top4Rate : undefined,
-            winRate: Number.isFinite(winRate) ? winRate : undefined,
-            gamesSampled: sync.matchesSampled,
             region,
             patch,
             lang,
@@ -1514,6 +1554,7 @@ export function metatftApiPlugin(): Plugin {
       const candidateRiot = sanitizeApiKeyHeader(env.RIOT_API_KEY || process.env.RIOT_API_KEY || '');
       envRiotKey = candidateRiot && isValidRiotKeyFormat(candidateRiot) ? candidateRiot : '';
       envGeminiKey = sanitizeApiKeyHeader(env.GEMINI_API_KEY || process.env.GEMINI_API_KEY || '');
+      envAdminToken = (env.ADMIN_SYNC_TOKEN || process.env.ADMIN_SYNC_TOKEN || '').trim();
       envGeminiChatModel = (env.GEMINI_CHAT_MODEL || process.env.GEMINI_CHAT_MODEL || '').trim();
       const pick = (k: string) => (env[k] || process.env[k] || '').trim();
       envWorkersAi = {

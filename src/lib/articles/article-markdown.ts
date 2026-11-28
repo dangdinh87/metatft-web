@@ -5,6 +5,8 @@
  *
  *   ## / ### headings (get ids for the table of contents)   paragraphs   **bold**  *italic*  `code`
  *   - / 1. lists   > quotes   --- rule   | tables |   [text](/internal or https://…)   ![alt](src)
+ *   @[youtube](VIDEO_ID "Title")   on its own line: a lite YouTube embed (thumbnail link; the
+ *   article page swaps it for an iframe on click, see `mountYoutubeEmbed`)
  *
  * Styling comes from `.article-prose` in index.css (no per-element classes).
  */
@@ -15,9 +17,18 @@ export interface ArticleHeading {
   level: 2 | 3;
 }
 
+export interface ArticleVideo {
+  /** 11-character YouTube video id */
+  id: string;
+  /** Caption given in the syntax, '' when there is none */
+  title: string;
+}
+
 export interface RenderedArticle {
   html: string;
   headings: ArticleHeading[];
+  /** YouTube embeds in order of appearance (VideoObject JSON-LD), one entry per distinct id. */
+  videos: ArticleVideo[];
   /** Plain-text word count (reading time). */
   words: number;
 }
@@ -82,6 +93,7 @@ function plain(text: string): string {
   return text.replace(/\*\*|\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 }
 
+const YOUTUBE_LINE = /^@\[youtube\]\(([A-Za-z0-9_-]{11})(?:\s+"([^"]*)")?\)$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/;
 const TABLE_DIVIDER = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
 
@@ -94,10 +106,27 @@ function tableCells(line: string): string[] {
     .map((c) => c.trim());
 }
 
+export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+export const youtubeThumbUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+export const youtubeEmbedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+
+/** Lite embed: a plain link over the thumbnail, so it works without JS and crawlers see a normal link. */
+function youtubeFigure(id: string, title: string): string {
+  const label = title || 'Video YouTube';
+  const caption = title ? `<figcaption>${inline(title)}</figcaption>` : '';
+  return (
+    `<figure class="article-video" data-yt="${id}">` +
+    `<a href="${youtubeWatchUrl(id)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(`Xem video: ${label}`)}">` +
+    `<img src="${youtubeThumbUrl(id)}" alt="${escapeHtml(label)}" width="480" height="360" loading="lazy" decoding="async" />` +
+    `<span class="article-video-play" aria-hidden="true"></span></a>${caption}</figure>`
+  );
+}
+
 export function renderArticleMarkdown(markdown: string): RenderedArticle {
   const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
   const html: string[] = [];
   const headings: ArticleHeading[] = [];
+  const videos: ArticleVideo[] = [];
   const usedIds = new Set<string>();
   let words = 0;
   let paragraph: string[] = [];
@@ -154,6 +183,15 @@ export function renderArticleMarkdown(markdown: string): RenderedArticle {
     if (/^-{3,}$/.test(trimmed)) {
       flushAll();
       html.push('<hr />');
+      continue;
+    }
+
+    const youtube = trimmed.match(YOUTUBE_LINE);
+    if (youtube) {
+      flushAll();
+      const title = (youtube[2] ?? '').trim();
+      if (!videos.some((v) => v.id === youtube[1])) videos.push({ id: youtube[1], title });
+      html.push(youtubeFigure(youtube[1], title));
       continue;
     }
 
@@ -215,7 +253,7 @@ export function renderArticleMarkdown(markdown: string): RenderedArticle {
   }
   flushAll();
 
-  return { html: html.join('\n'), headings, words };
+  return { html: html.join('\n'), headings, videos, words };
 }
 
 /** Vietnamese reading speed ~200 words/minute, at least 1 minute. */

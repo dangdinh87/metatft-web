@@ -233,6 +233,37 @@ export const INIT_SQL_STATEMENTS: string[] = [
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (region, bracket, entity_type, entity_id)
   )`,
+  // Auto-written /news articles (migrations/0003); only status 'published' rows are shown
+  `CREATE TABLE IF NOT EXISTS auto_articles (
+    riot_key TEXT PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    meta_json TEXT,
+    body_md TEXT,
+    last_error TEXT,
+    published_at TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_auto_articles_status
+    ON auto_articles (status, published_at DESC)`,
+  // Rank / LP history per ladder player, one row per ~6h at most (migrations/0005)
+  `CREATE TABLE IF NOT EXISTS rank_snapshots (
+    puuid TEXT NOT NULL,
+    region TEXT NOT NULL,
+    tier TEXT NOT NULL,
+    rank TEXT,
+    lp INTEGER NOT NULL,
+    captured_at INTEGER NOT NULL,
+    PRIMARY KEY (puuid, region, captured_at)
+  )`,
+  // What the distribution cron already posted (new articles, weekly top comps); one row per post key (migrations/0005)
+  `CREATE TABLE IF NOT EXISTS distribution_state (
+    post_key TEXT PRIMARY KEY,
+    posted_at INTEGER NOT NULL,
+    channels TEXT
+  )`,
 ];
 
 export const INIT_SCHEMA_SQL = INIT_SQL_STATEMENTS.map((s) => `${s};`).join('\n\n');

@@ -39,6 +39,9 @@ import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { PlayerLink } from '../common/PlayerLink';
+import { ComparePlayers } from './ComparePlayers';
+import { RankHistoryChart } from './RankHistoryChart';
+import { readCompareIds } from '../../lib/players/compare';
 import { LeaderboardSkeletonRows, LeakSkeleton, PlayerProfileSkeleton } from '../common/page-skeletons';
 import { ButtonSpinner, DelayedReveal, FrameProgressBar, LoadingStatus } from '../primitives/loading-states';
 import { useDelayedLoading } from '../../lib/use-delayed-loading';
@@ -51,6 +54,10 @@ export interface PlayerLookupPageProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
   /** Called after a real (live) profile loads, so the app can reflect it in the URL. */
   onPlayerLoaded?: (riotId: string, region: RegionCode) => void;
+  /** 'leaderboard' when the page opens on /leaderboards */
+  initialView?: 'profile' | 'leaderboard';
+  /** Called when the user switches between profile search and the ladder. */
+  onViewModeChange?: (mode: 'profile' | 'leaderboard') => void;
 }
 
 const REGIONS: RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
@@ -333,12 +340,23 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   onRegionChange,
   onOpenInBuilder,
   onPlayerLoaded,
+  initialView = 'profile',
+  onViewModeChange,
 }) => {
   const { lang, t, locName, locTierName } = useLanguage();
   const initialQuery = initialQueryProp;
 
-  const [viewMode, setViewMode] = useState<'profile' | 'leaderboard'>('profile');
+  const [viewMode, setViewMode] = useState<'profile' | 'leaderboard'>(initialView);
+  // Ladder view has its own URL (/leaderboards); the parent keeps the address bar in sync
+  useEffect(() => {
+    onViewModeChange?.(viewMode);
+  }, [viewMode, onViewModeChange]);
   const [activeRegion, setActiveRegion] = useState<RegionCode>(regionProp ?? 'VN2');
+  // Compare mode (two Riot IDs); a shared link carries them as ?vs=A&vs=B. `ids` seeds the form.
+  const [compare, setCompare] = useState<{ ids: [string, string] | null } | null>(() => {
+    const ids = typeof window !== 'undefined' ? readCompareIds(window.location.search) : null;
+    return ids ? { ids } : null;
+  });
   const activeRegionName = regionName(t(`region.${activeRegion}`));
   const [query, setQuery] = useState(initialQuery);
 
@@ -921,6 +939,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
           {/* Right: areas to improve + match history */}
           <div className="space-y-3 min-w-0">
+            {profile.source !== 'demo' && <RankHistoryChart region={profile.region} riotId={profile.riotId} />}
             <section className="bg-[#181B22] border border-white/[0.08] rounded-[10px]">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 pt-3">
                 <h2 className={sectionTitle}>
@@ -1382,6 +1401,24 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     content = renderProfile(profile);
   }
 
+  if (compare) {
+    return (
+      <ComparePlayers
+        region={activeRegion}
+        onRegionChange={changeRegion}
+        initialIds={compare.ids}
+        onOpenProfile={(riotId) => {
+          setCompare(null);
+          setQuery(riotId);
+          setViewMode('profile');
+          loadPlayer(riotId, activeRegion, lang);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onExit={() => setCompare(null)}
+      />
+    );
+  }
+
   return (
     <div className="space-y-3">
       <div className="flex flex-col lg:flex-row gap-2 lg:items-center justify-between">
@@ -1431,6 +1468,13 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 <ButtonSpinner />
               </span>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCompare({ ids: profile && profile.source !== 'demo' ? [profile.riotId, ''] : null })}
+            className="h-9 px-3 rounded-[8px] text-[13px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] border border-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            {tx('Compare', 'So sánh')}
           </button>
         </form>
 

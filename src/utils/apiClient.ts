@@ -213,6 +213,8 @@ export async function fetchEntityStats(params: {
   lang?: 'vi' | 'en';
   withUnit?: string;
   withTrait?: string;
+  /** Only boards where a unit holds this item (apiName) */
+  withItem?: string;
   /** Rank filter (URL `tier` value); omitted / AUTO = default bracket */
   tier?: string;
 }): Promise<{ rows: EntityStatRow[]; sync: MetaSyncStatus }> {
@@ -220,8 +222,9 @@ export async function fetchEntityStats(params: {
   const lang = resolveClientLang(params.lang);
   const withUnit = params.withUnit?.trim() || '';
   const withTrait = params.withTrait?.trim() || '';
+  const withItem = params.withItem?.trim() || '';
   const tier = (params.tier || 'AUTO').toUpperCase();
-  const key = `stats:${params.type}:${region}:${tier}:${lang}:${withUnit}:${withTrait}`;
+  const key = `stats:${params.type}:${region}:${tier}:${lang}:${withUnit}:${withTrait}:${withItem}`;
   if (!viewingLiveSet()) return { rows: [], sync: makeBootstrapSyncStatus(region) };
 
   return dedupeClient(key, async () => {
@@ -233,6 +236,7 @@ export async function fetchEntityStats(params: {
       });
       if (withUnit) qs.set('withUnit', withUnit);
       if (withTrait) qs.set('withTrait', withTrait);
+      if (withItem) qs.set('withItem', withItem);
       if (tier !== 'AUTO') qs.set('tier', tier);
 
       const res = await fetch(`/api/tft/stats?${qs.toString()}`);
@@ -359,9 +363,6 @@ export async function triggerMetaSync(params?: {
 export function buildOgImageUrl(params: {
   title?: string;
   tier?: string;
-  avgPlace?: number;
-  winRate?: number;
-  top4Rate?: number;
   region?: string;
   patch?: string;
   build?: string;
@@ -372,15 +373,6 @@ export function buildOgImageUrl(params: {
   if (params.build) qs.set('build', params.build);
   if (params.title) qs.set('title', params.title);
   if (params.tier && params.tier.toUpperCase() !== 'AUTO') qs.set('tier', params.tier);
-  if (typeof params.avgPlace === 'number' && Number.isFinite(params.avgPlace)) {
-    qs.set('avgPlace', params.avgPlace.toFixed(2));
-  }
-  if (typeof params.winRate === 'number' && Number.isFinite(params.winRate)) {
-    qs.set('winRate', params.winRate.toFixed(1));
-  }
-  if (typeof params.top4Rate === 'number' && Number.isFinite(params.top4Rate)) {
-    qs.set('top4Rate', params.top4Rate.toFixed(1));
-  }
   if (params.region) qs.set('region', params.region);
   if (params.patch) qs.set('patch', params.patch);
   const query = qs.toString();

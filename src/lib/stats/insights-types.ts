@@ -1,0 +1,94 @@
+/**
+ * Shapes of the match-derived insights (item stats per champion, augments by stage, patch impact).
+ * Shared by the rebuild (writes them), the API (reads them) and the UI. No sample sizes in any
+ * shape: reliability thresholds are applied before storing or serving, never shown.
+ */
+
+/** A champion's stand-alone item: finishes as `avgPlace` when the champion holds it. */
+export interface UnitItemStat {
+  id: string;
+  avgPlace: number;
+  top4Rate: number;
+  /** Avg place minus the champion's own average (negative = better). */
+  placeDelta: number;
+  /** Share (%) of the champion's appearances in which it held this item. */
+  pickRate: number;
+}
+
+/** Three finished items on one champion. */
+export interface UnitBuildStat {
+  items: string[];
+  avgPlace: number;
+  top4Rate: number;
+  placeDelta: number;
+  pickRate: number;
+}
+
+export interface UnitItemInsight {
+  unit: string;
+  /** The champion's average place over every board it appears on. */
+  avgPlace: number;
+  items: UnitItemStat[];
+  builds: UnitBuildStat[];
+}
+
+export type AugmentStage = '2-1' | '3-2' | '4-2';
+/** Augments are picked in this order, so pick N happens at stage AUGMENT_STAGES[N]. */
+export const AUGMENT_STAGES: readonly AugmentStage[] = ['2-1', '3-2', '4-2'];
+
+export interface AugmentStageStat {
+  stage: AugmentStage;
+  avgPlace: number;
+  top4Rate: number;
+  /** Share (%) of boards that took this augment at this stage. */
+  pickRate: number;
+}
+
+export interface AugmentStageInsight {
+  augment: string;
+  stages: AugmentStageStat[];
+}
+
+/** One champion or comp moving between two patches. */
+export interface PatchMover {
+  id: string;
+  avgPlace: number;
+  prevAvgPlace: number;
+  /** avgPlace - prevAvgPlace (negative = placing higher on the new patch). */
+  delta: number;
+}
+
+export interface PatchMovers {
+  risers: PatchMover[];
+  fallers: PatchMover[];
+}
+
+export interface PatchImpact {
+  patch: string;
+  prevPatch: string;
+  units: PatchMovers;
+  comps: PatchMovers;
+}
+
+export interface UnitPatchTrend {
+  unit: string;
+  /** Oldest first, newest last. */
+  points: Array<{ patch: string; avgPlace: number }>;
+}
+
+/** entity_stats_by_rank.entity_type values the insights are stored under. */
+export const INSIGHT_ENTITY = {
+  unitItems: 'unit_items',
+  augmentStages: 'augment_stages',
+  /** entity_id = patch label ("18.7"); payload = StoredPatchSnapshot */
+  patchStats: 'patch_stats',
+} as const;
+
+/** Per-entity numbers in a stored patch snapshot: [games, avgPlace, top4Rate]. */
+export type PatchEntityTuple = [number, number, number];
+
+export interface StoredPatchSnapshot {
+  patch: string;
+  units: Record<string, PatchEntityTuple>;
+  comps: Record<string, PatchEntityTuple>;
+}

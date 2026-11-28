@@ -1,0 +1,20 @@
+{
+  "_note": "Vietnamese translations for Set 19 lines the source VI data left in English. Key = exact English line (after cleanText), value = Vietnamese. Terminology follows the rest of the VI dataset (Khuếch Đại Sát Thương, Chống Chịu, Phấn Khích, Mê Hoặc, Hợp Đồng Thu Âm). Applied by scripts/build-set19-provisional.mjs.",
+  "lines": {
+    "(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability.": "(1) Bắt đầu giao tranh: Nếu Alistar mạnh nhất của bạn có trên 450 Máu cộng thêm, anh ta nhận 15% Chống Chịu.",
+    "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.": "Tướng Collab được truyền cảm hứng sau 8 lần gây hoặc nhận sát thương, nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật.",
+    "Every 7 inspirations during player combat, gain copies of Collab champions. (?/7)": "Cứ mỗi 7 lần truyền cảm hứng trong giao tranh với người chơi, nhận bản sao của các tướng Collab. (?/7)",
+    "(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.": "(1) Nhận một Hợp Đồng Thu Âm ngay và sau mỗi 4 vòng. Tướng đã ký hợp đồng nhận 5% Khuếch Đại Sát Thương, và mỗi lần hạ gục của họ cho Dr. Mundo 25 Máu vĩnh viễn.",
+    "The Record Contract is returned when the Recording Artist is sold or benched.": "Hợp Đồng Thu Âm được hoàn lại khi nghệ sĩ ký hợp đồng bị bán hoặc đưa xuống hàng chờ.",
+    "(4) AND they drop 1 Gold! (Total: ?)": "(4) VÀ họ rơi ra 1 Vàng! (Tổng: ?)",
+    "(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.": "(1) Ghi điểm theo sát thương đội bạn gây ra, sát thương của Miss Fortune được tính gấp ba. Khi phá kỷ lục điểm, bạn nhận một phần thưởng.",
+    "(1) Whenever a Hyperpop champion deals 2500 damage or takes 2500 damage, store an extra Hyperpop Hype.": "(1) Mỗi khi một tướng Hyperpop gây 2500 sát thương hoặc nhận 2500 sát thương, tích thêm một Phấn Khích Hyperpop.",
+    "Hype Stored This Combat: ?": "Phấn Khích tích được trong giao tranh này: ?",
+    "Classical champions captivate enemies in unique ways and gain Damage Amp, increasing it over time for each enemy captivated.": "Tướng Cổ Điển Mê Hoặc kẻ địch theo cách riêng và nhận Khuếch Đại Sát Thương, tăng dần theo thời gian với mỗi kẻ địch đang bị Mê Hoặc."
+  },
+  "abilities": {
+    "DA_Gragas19": "Trở nên náo nhiệt trong 5 giây, hồi 79/85/93 Máu mỗi giây và gây thêm 117/137/157 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%. (Tổng mức tăng: ?)",
+    "DA_Jax19": "Đập vào mục tiêu hiện tại, gây 200/300/480 sát thương phép và hồi Máu bằng 20% sát thương gây ra. Nhận 15% Tốc Độ Đánh đến hết giao tranh.\n\nNâng cấp EDM: Bắn tia vào 2 kẻ địch gần nhất, gây 50/75/115 sát thương phép, giảm đi ? với mỗi kẻ địch tia đi xuyên qua.",
+    "DA_Jinx19": "Bắn nhanh ? tên lửa vào các kẻ địch xung quanh, mỗi quả gây 49/74/380 sát thương vật lý."
+  }
+}

@@ -1,7 +1,11 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 // resvg's wasm, bundled by wrangler as a WebAssembly.Module: lets /api/og answer PNG (in-app share cards)
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
-import { loadArticleBody } from '../src/content/articles/articles-index';
+import { listAutoArticlesSafe, loadNewsSsrData } from '../src/lib/articles/article-server-data';
+import { getPublishedAutoArticle } from '../src/lib/articles/auto-article-store';
+import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
+import { runDistribution } from '../src/lib/distribution/run';
+import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { META_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
@@ -16,6 +20,7 @@ import {
   rebuildAllBrackets,
 } from '../src/lib/clustering/meta-engine';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
+import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
   buildPageSeo,
@@ -107,6 +112,10 @@ export interface WorkerEnv {
   /** Bot + chat that receive user reports (wrangler secret put …). */
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  /** Public Telegram channel for article + weekly top-comps posts (same bot token). See docs/distribution.md. */
+  TELEGRAM_CHANNEL_ID?: string;
+  /** Discord channel webhook for the same posts. */
+  DISCORD_WEBHOOK_URL?: string;
   /** Cloudflare rate limiting binding for the assistant (wrangler.jsonc `ratelimits`). */
   ASSISTANT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** Per-IP limit for endpoints that spend the Riot key (profile / leaderboard lookups). */
@@ -128,31 +137,58 @@ async function loadSeoComps(env: WorkerEnv): Promise<MetaComp[]> {
 }
 
 /** Comps + latest VN2 sync (sample size, window, time, top entity stats) for SSR pages, FAQ and sitemap lastmod. */
-async function loadSeoContext(env: WorkerEnv): Promise<{ comps: MetaComp[]; sync: SeoSyncInfo | null }> {
+/** Runs `fn`, retrying once after a short pause: D1 sheds load under crawler bursts. */
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   try {
-    const db = createD1Adapter(env.DB);
-    const [{ comps, sync }, units, items, augments] = await Promise.all([
-      getClusteredMetaComps(db, { region: 'GLOBAL' }),
-      computeEntityStats(db, { type: 'units', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-      computeEntityStats(db, { type: 'items', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-      computeEntityStats(db, { type: 'augments', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-    ]);
-    return {
-      comps,
-      sync: sync
-        ? {
-            matchesSampled: sync.matchesSampled,
-            lastSyncAt: sync.lastSyncAt,
-            windowDays: sync.windowDays ?? null,
-            ladderPlayers: sync.ladderPlayers,
-            // Bootstrap (no live data) entity rows are synthetic — never quote them in the FAQ
-            entityStats: sync.matchesSampled > 0 ? { units, items, augments } : undefined,
-          }
-        : null,
-    };
+    return await fn();
   } catch {
-    return { comps: [], sync: null };
+    await new Promise((r) => setTimeout(r, 250));
+    return fn();
   }
+}
+
+type SeoContext = { comps: MetaComp[]; sync: SeoSyncInfo | null; failed?: boolean };
+
+// One context per isolate for a minute: every uncached page miss otherwise runs the comps query
+// plus three entity-stat queries, and a crawler burst of misses overloads D1. Data only changes on
+// the 15-minute cron, so a 60 s copy is never meaningfully stale.
+const SEO_CONTEXT_TTL_MS = 60_000;
+// Only settled values are shared: a Worker request may not await another request's pending I/O
+let seoContextMemo: { at: number; value: SeoContext } | null = null;
+
+async function loadSeoContext(env: WorkerEnv): Promise<SeoContext> {
+  if (seoContextMemo && Date.now() - seoContextMemo.at < SEO_CONTEXT_TTL_MS) return seoContextMemo.value;
+  try {
+    const value = await withRetry(() => loadSeoContextUncached(env));
+    seoContextMemo = { at: Date.now(), value };
+    return value;
+  } catch {
+    // Not memoized: the next request tries D1 again
+    return { comps: [], sync: null, failed: true };
+  }
+}
+
+async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
+  const db = createD1Adapter(env.DB);
+  const [{ comps, sync }, units, items, augments] = await Promise.all([
+    getClusteredMetaComps(db, { region: 'GLOBAL' }),
+    computeEntityStats(db, { type: 'units', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+    computeEntityStats(db, { type: 'items', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+    computeEntityStats(db, { type: 'augments', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
+  ]);
+  return {
+    comps,
+    sync: sync
+      ? {
+          matchesSampled: sync.matchesSampled,
+          lastSyncAt: sync.lastSyncAt,
+          windowDays: sync.windowDays ?? null,
+          ladderPlayers: sync.ladderPlayers,
+          // Bootstrap (no live data) entity rows are synthetic — never quote them in the FAQ
+          entityStats: sync.matchesSampled > 0 ? { units, items, augments } : undefined,
+        }
+      : null,
+  };
 }
 
 /** Edge cache for rendered HTML pages / sitemap — TTL matches the 15-min cron. */
@@ -345,7 +381,7 @@ app.use('*', async (c, next) => {
 
 // Aggregated stats change only when the 15-minute cron sync lands, so they are cached at the edge
 // (2 min) and in the browser (1 min, then served stale for 5 min while revalidating).
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats']);
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH]);
 const EDGE_API_TTL_SECONDS = 120;
 
 app.use('/api/*', async (c, next) => {
@@ -380,6 +416,35 @@ const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next
 };
 app.use('/api/tft/comps', edgeCachedApi);
 app.use('/api/tft/stats', edgeCachedApi);
+app.use(INSIGHTS_PATH, edgeCachedApi);
+
+// Auto-written articles (D1), merged with the bundled ones by the client
+app.get('/api/news/articles', async (c) => {
+  const items = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+  return c.json({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=300' });
+});
+
+app.get('/api/news/articles/:slug', async (c) => {
+  const slug = c.req.param('slug');
+  if (!/^[a-z0-9-]{1,101}$/.test(slug)) return c.json({ error: 'not found' }, 404);
+  const article = await getPublishedAutoArticle(createD1Adapter(c.env.DB), slug).catch(() => null);
+  if (!article) return c.json({ error: 'not found' }, 404);
+  return c.json(article, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
+});
+
+// Runs the auto-article pipeline now (the cron does it every 15 min). ?key= forces one Riot post.
+app.post('/api/news/sync', async (c) => {
+  const expected = c.env.ADMIN_SYNC_TOKEN;
+  if (!expected || (c.req.header('authorization') || '') !== `Bearer ${expected}`) {
+    return c.json({ error: 'Forbidden' }, 403);
+  }
+  const result = await runAutoNewsPipeline(createD1Adapter(c.env.DB), {
+    geminiKey: c.env.GEMINI_API_KEY?.trim(),
+    onlyKey: c.req.query('key') || undefined,
+  });
+  await notifyAutoNews(c.env, result);
+  return c.json(result);
+});
 
 // Newest official Riot TFT articles for the /news page (titles, dates, covers; links go to Riot)
 app.get('/api/news/official', async (c) => {
@@ -463,9 +528,16 @@ app.get('/api/tft/stats', async (c) => {
     region,
     withUnit: c.req.query('withUnit') || undefined,
     withTrait: c.req.query('withTrait') || undefined,
+    withItem: c.req.query('withItem') || undefined,
     tier: c.req.query('tier') || undefined,
   });
   return c.json({ rows, sync: publicSync(sync) });
+});
+
+// Match-derived insights (item stats per champion, augments by stage, patch impact): one stored-row read each
+app.get(INSIGHTS_PATH, async (c) => {
+  const { status, body } = await handleInsightsRequest(createD1Adapter(c.env.DB), new URL(c.req.url).searchParams);
+  return c.json(body, status === 200 ? 200 : 400);
 });
 
 async function handleWorkerPlayerLookup(
@@ -594,6 +666,16 @@ app.get('/api/riot/leaderboard', async (c) => {
   }
 });
 
+// Rank / LP history for the profile chart. Reads the site's own D1 only (no Riot call), so it sits
+// outside the Riot rate limit.
+app.get('/api/tft/rank-history', async (c) => {
+  const region = parseRegionCode(c.req.query('region'), 'VN2');
+  const riotId = (c.req.query('riotId') || '').trim();
+  if (!region || !riotId.includes('#') || riotId.length > 80) return c.json({ points: [] }, 400);
+  const points = await getRankHistory(createD1Adapter(c.env.DB), region, riotId).catch(() => []);
+  return c.json({ points });
+});
+
 app.post('/api/ai/spot-analyze', async (c) => {
   const body = (await c.req.json().catch(() => null)) as SpotAnalysisRequest | null;
   if (!body?.spot) return c.json({ error: 'Thiếu dữ liệu tình huống.' }, 400);
@@ -653,10 +735,6 @@ app.post('/api/assistant/report', async (c) => {
 // normalized + clamped into an edge-cache key and identical cards render once per day.
 const OG_CARD_CACHE_SECONDS = 86_400;
 const clampText = (v: string | undefined, max: number) => (v ? v.trim().slice(0, max) || undefined : undefined);
-const clampNum = (v: string | undefined, lo: number, hi: number) => {
-  const n = v ? Number(v) : NaN;
-  return Number.isFinite(n) && n >= lo && n <= hi ? n : undefined;
-};
 
 app.get('/api/og', async (c) => {
   const q = (k: string) => c.req.query(k);
@@ -669,9 +747,6 @@ app.get('/api/og', async (c) => {
     patch: /^\d{1,2}\.\d{1,2}$/.test(q('patch') || '') ? (q('patch') as string) : DEFAULT_PATCH,
     lang: q('lang') === 'en' ? ('en' as const) : ('vi' as const),
     format: q('format') === 'svg' ? ('svg' as const) : ('png' as const),
-    avgPlace: clampNum(q('avgPlace'), 1, 8),
-    top4Rate: clampNum(q('top4Rate'), 0, 100),
-    winRate: clampNum(q('winRate'), 0, 100),
   };
 
   const keyUrl = new URL('/api/og', c.req.url);
@@ -684,9 +759,9 @@ app.get('/api/og', async (c) => {
   if (hit) return new Response(hit.body, hit);
 
   const db = createD1Adapter(c.env.DB);
-  const { comps, sync } = await getClusteredMetaComps(db, { region: statsRegion });
+  const { comps } = await getClusteredMetaComps(db, { region: statsRegion });
   const rendered = await renderOgCard(
-    { ...params, gamesSampled: sync.matchesSampled, region: toServerRegion(statsRegion), compsPool: comps },
+    { ...params, region: toServerRegion(statsRegion), compsPool: comps },
     { wasmSource: resvgWasm }
   );
   const payload = rendered.body.buffer.slice(
@@ -709,7 +784,8 @@ app.get('/robots.txt', (c) => {
 app.get('/llms.txt', async (c) => {
   const origin = resolveSiteOrigin(c.env, c.req.url);
   const { comps } = await loadSeoContext(c.env);
-  return c.body(buildLlmsTxt(origin, comps), 200, {
+  const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+  return c.body(buildLlmsTxt(origin, comps, autoArticles), 200, {
     'Content-Type': 'text/markdown; charset=utf-8',
     'Cache-Control': `public, max-age=${SEO_CACHE_TTL_SECONDS}`,
   });
@@ -728,7 +804,8 @@ app.get('/sitemaps/:file', async (c) => {
   const origin = resolveSiteOrigin(c.env, c.req.url);
   const players = await listIndexablePlayers(createD1Adapter(c.env.DB)).catch(() => []);
   const { comps, sync } = await loadSeoContext(c.env);
-  const xml = buildLocaleSitemapXml(origin, locale, comps, players, sync);
+  const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+  const xml = buildLocaleSitemapXml(origin, locale, comps, players, sync, autoArticles);
   if (!xml) return c.notFound();
   return c.body(xml, 200, {
     'Content-Type': 'application/xml; charset=utf-8',
@@ -782,25 +859,38 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
 
   const shellHtml = await shellRes.text();
   const origin = resolveSiteOrigin(env, reqUrl.toString());
-  const { comps, sync } = await loadSeoContext(env);
+  const { comps, sync, failed: seoContextFailed } = await loadSeoContext(env);
   const playerRef = parseSitePath(reqUrl.pathname)?.player;
-  const player = playerRef
-    ? await loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId).catch(() => null)
+  // A failed lookup must not render as "no data" (that page is noindex and would be edge-cached):
+  // answer 503 so crawlers come back later instead of dropping the profile from the index
+  let player: Awaited<ReturnType<typeof loadPlayerSeoData>> | undefined;
+  if (playerRef) {
+    try {
+      player = await withRetry(() => loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId));
+    } catch {
+      return temporarilyUnavailable();
+    }
+  }
+  // /leaderboards links the most active high-elo profiles we hold; the live ladder loads client-side
+  const leaderboardPlayers = parseSitePath(reqUrl.pathname)?.leaderboard
+    ? await listIndexablePlayers(createD1Adapter(env.DB), 60).catch(() => [])
     : undefined;
-  const articleSlug = parseSitePath(reqUrl.pathname)?.news?.slug;
-  const articleMarkdown = articleSlug ? await loadArticleBody(articleSlug).catch(() => null) : undefined;
+  const newsData = await loadNewsSsrData(createD1Adapter(env.DB), reqUrl.pathname);
   const seo = buildPageSeo({
     pathname: reqUrl.pathname,
     origin,
     comps,
     entityTables: (locale) => getEntityLocaleTable(locale, tftData.setNumber),
     player,
-    articleMarkdown,
+    leaderboardPlayers,
+    ...newsData,
     sync,
   });
   // A detail page that no longer exists (champion rotated out with the set, comp fell out of the
   // meta) hands its rankings to the closest list page instead of a 404
   if (seo.status === 404) {
+    // Without live comps every comp URL looks unknown: that is an outage, not a retired page
+    if (seoContextFailed) return temporarilyUnavailable();
     const fallback = retiredDetailFallbackPath(reqUrl.pathname);
     if (fallback) return Response.redirect(new URL(fallback.path, reqUrl).toString(), fallback.permanent ? 301 : 302);
   }
@@ -827,6 +917,14 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
     await cache.put(cacheKey, response.clone());
   }
   return withBrowserHtmlCaching(response);
+}
+
+/** 503 + Retry-After for a page whose data failed to load; never cached at the edge. */
+function temporarilyUnavailable(): Response {
+  return new Response('Temporarily unavailable, please retry shortly.', {
+    status: 503,
+    headers: { 'Retry-After': '120', 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' },
+  });
 }
 
 /**
@@ -888,6 +986,12 @@ export default {
     env: WorkerEnv,
     ctx: ExecutionContextLike
   ): void {
+    // News runs on its own promise: a slow or dead match crawl must not delay new articles
+    ctx.waitUntil(
+      runAutoNewsPipeline(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim() })
+        .then((result) => notifyAutoNews(env, result))
+        .catch(() => undefined)
+    );
     ctx.waitUntil(
       (async () => {
         const key = sanitizeRiotKey(env.RIOT_API_KEY);
@@ -926,8 +1030,34 @@ export default {
         await alertCronProblems(env, slot, problems);
       })()
     );
+    // Rank history + channel posts: independent of the crawl, and a failure here never reaches it
+    ctx.waitUntil(runCronExtras(env, controller.scheduledTime || Date.now()));
   },
 };
+
+/**
+ * Appended cron step. Snapshots Master+ ladder standings into rank_snapshots (no Riot calls), then
+ * posts new articles / the weekly top comps to Telegram + Discord when those secrets are set.
+ * Each part is isolated so one failing never skips the other, and nothing here can throw.
+ */
+async function runCronExtras(env: WorkerEnv, scheduledTime: number): Promise<void> {
+  const db = createD1Adapter(env.DB);
+  // Hourly is plenty: roster rows only change every ~6h, and the copy scans the roster tables
+  if (Math.floor(scheduledTime / (15 * 60_000)) % 4 === 0) await snapshotCrawlRoster(db).catch(() => 0);
+  await runDistribution(db, env, scheduledTime).catch(() => undefined);
+}
+
+/** Telegram ping for every auto article published, and for each failed attempt (so it can be fixed). */
+async function notifyAutoNews(env: WorkerEnv, result: AutoNewsResult): Promise<void> {
+  if (result.status === 'idle') return;
+  const cfg = { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID };
+  const origin = env.SITE_URL || 'https://metatft.cc';
+  const html =
+    result.status === 'published'
+      ? `<b>metatft.cc: bài mới tự động</b>\n${escapeTelegramHtml(result.title || '')}\n${origin}/news/${result.slug}`
+      : `<b>metatft.cc: chưa viết được bài</b>\n${escapeTelegramHtml(result.title || result.riotKey || '')}\n${escapeTelegramHtml((result.error || '').slice(0, 300))}`;
+  await sendTelegramMessage(cfg, html).catch(() => false);
+}
 
 /**
  * Telegram ping when the crawl is broken (expired dev key, a server throwing). Throttled to the

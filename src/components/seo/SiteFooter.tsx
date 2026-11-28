@@ -104,9 +104,14 @@ export const SiteFooter: React.FC = () => {
   const toolLinks: FooterLink[] = [
     { href: href({ tab: 'builder', detail: null }), label: tx('Team builder', 'Xếp đội hình') },
     { href: href({ tab: 'players', detail: null }), label: tx('Player lookup', 'Tra cứu kỳ thủ') },
+    { href: href({ tab: 'players', detail: null, leaderboard: true }), label: tx('Challenger leaderboard', 'Bảng xếp hạng Thách Đấu') },
     { href: href({ tab: 'tools', detail: null }), label: tx('Roll odds & augment tools', 'Xác suất roll & chọn lõi') },
   ];
   const infoLinks: FooterLink[] = [
+    {
+      href: href({ tab: 'comps', detail: null, news: { slug: 'huong-dan-su-dung-metatft' } }),
+      label: tx('How to use MetaTFT', 'Hướng dẫn sử dụng'),
+    },
     { href: `${legalHref}#privacy`, label: tx('Privacy policy', 'Chính sách bảo mật') },
     { href: `${legalHref}#terms`, label: tx('Terms of use', 'Điều khoản sử dụng') },
     { href: `${legalHref}#sources`, label: tx('Data sources', 'Nguồn dữ liệu') },

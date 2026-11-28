@@ -173,6 +173,145 @@ const ENTRIES: ArticleMeta[] = [
     tags: ['Unreal', 'Mùa 18', 'Client ĐTCL', 'Cấu hình', 'Hỏi đáp'],
     sources: [{ title: 'Câu Hỏi Thường Gặp Về Việc ĐTCL Chuyển Sang Unreal (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/faq-tft-unreal-migration' }],
   },
+  {
+    slug: 'huong-dan-tai-dtcl-pbe',
+    title: 'Hướng dẫn tải ĐTCL PBE: tạo tài khoản và chơi máy chủ thử nghiệm',
+    description:
+      'Cách chơi ĐTCL trên PBE: tạo tài khoản PBE riêng, vào qua Riot Client, bản Android và iOS (TestFlight, 10.000 suất), máy chủ Bắc Mỹ và luật cần biết.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/news/huong-dan-tai-dtcl-pbe.webp',
+    coverLabel: 'Hướng dẫn PBE',
+    tags: ['hướng dẫn', 'PBE', 'Mùa 19'],
+    sources: [{ title: 'Public Beta Environment FAQ (Riot Games Support)', url: 'https://support.riotgames.com/en-us/league-of-legends/support-tools/public-beta-environment-faq' }, { title: 'TFTm (mobile) PBE FAQ (Riot Games Support)', url: 'https://support.riotgames.com/en-us/tft/account/tftm-mobile-pbe-faq' }, { title: 'Câu Hỏi Thường Gặp Về Việc ĐTCL Chuyển Sang Unreal (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/faq-tft-unreal-migration/' }, { title: 'Đấu Trường Chân Lý - Bản Cập Nhật 17.8 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-17-8/' }, { title: 'ĐNPT ĐTCL: macOS, Client, Hé Lộ Mùa Tiếp Theo & Nhiệm Vụ Tri Ân (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/dev/new-client-set-19-tease-and-compensation-rewards/' }, { title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/media/tft-set-19-prismatic-tour-overview/' }],
+  },
+  {
+    slug: 'kinh-nghiem-len-cap-dtcl',
+    title: 'XP lên cấp ĐTCL: bảng Kinh Nghiệm từng cấp và khi nào nên lên cấp',
+    description:
+      'Bảng XP lên cấp ĐTCL mới nhất: cấp 8 cần 56, cấp 9 và 10 cần 64 XP sau bản 18.2. Giá Mua XP, Nâng Cấp liên quan và cách chọn lúc lên cấp.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/news/kinh-nghiem-len-cap-dtcl.webp',
+    coverLabel: 'XP lên cấp ĐTCL',
+    tags: ['hướng dẫn', 'kinh tế', 'lên cấp'],
+    sources: [{ title: 'Đấu Trường Chân Lý phiên bản 18.2 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-2/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.4 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-4/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.3 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-3/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-1/' }, { title: 'ĐTCL phiên bản 14.23 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-23-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.15 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-15-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 13.23 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-13-23-notes/' }],
+  },
+  {
+    slug: 'loi-tuc-va-chuoi-thang-thua-dtcl',
+    title: 'Lợi tức và chuỗi thắng/thua ĐTCL: mốc vàng, cách giữ kinh tế',
+    description:
+      'Lợi tức ĐTCL: 1 vàng mỗi 10 vàng giữ lại, trần 5. Vàng chuỗi thắng/thua 1-3 vàng theo độ dài chuỗi, khi nào nên đánh chuỗi thua và Nâng Cấp kinh tế.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/news/loi-tuc-va-chuoi-thang-thua-dtcl.webp',
+    coverLabel: 'Lợi tức & chuỗi',
+    tags: ['hướng dẫn', 'kinh tế', 'lợi tức'],
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.7 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-7/' }, { title: 'Đấu Trường Chân Lý phiên bản 18.2 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-2/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-1/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.8 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/dau-truong-chan-ly-thong-tin-ban-cap-nhat-14-8/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-1-notes/' }],
+  },
+  {
+    slug: 'ti-le-ra-tuong-dtcl',
+    title: 'Tỉ lệ ra tướng ĐTCL theo cấp và kích thước bể tướng',
+    description:
+      'Tỉ lệ cửa hàng ĐTCL từ cấp 6 đến 10 theo ghi chú mới nhất của Riot, số bản sao mỗi bậc tướng (30/25/18/10/9) và cách tính xác suất khi roll.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/news/ti-le-ra-tuong-dtcl.webp',
+    coverLabel: 'Tỉ lệ ra tướng',
+    tags: ['hướng dẫn', 'tỉ lệ cửa hàng', 'roll'],
+    sources: [{ title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 17.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-17-1/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.4 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-4/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-1/' }, { title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-1/' }, { title: 'Thông tin cập nhật Đấu Trường Chân Lý 15.1 (2025) (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-15-1-notes-2025/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.24 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-24-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.15 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-15-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 13.23 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-13-23-notes/' }, { title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/media/tft-set-19-prismatic-tour-overview/' }],
+  },
+  {
+    slug: 'trang-bi-anh-sang-va-tao-tac-dtcl',
+    title: 'Trang bị Ánh Sáng và Tạo Tác ĐTCL: là gì, nhận ở đâu, món nổi bật',
+    description:
+      'Trang Bị Ánh Sáng và Tạo Tác trong ĐTCL Mùa 18: khác nhau thế nào, nhận từ Nâng Cấp, Tinh Linh, Ornn, cùng các món nổi bật như Súng Hải Tặc.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/news/trang-bi-anh-sang-va-tao-tac-dtcl.webp',
+    coverLabel: 'Ánh Sáng & Tạo Tác',
+    tags: ['hướng dẫn', 'trang bị', 'Mùa 18'],
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-1/' }, { title: 'Đấu Trường Chân Lý phiên bản 18.2 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-2/' }, { title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.3 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-3/' }, { title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.4 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-4/' }, { title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.7 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-7/' }],
+  },
+  {
+    slug: 'doi-hinh-dtcl-mua-19-manh-nhat',
+    title: 'Đội hình ĐTCL Mùa 19 mạnh nhất (PBE): chủ lực, trang bị và lối chơi',
+    description:
+      'Đội hình ĐTCL Mùa 19 mạnh nhất trên PBE: Heartsteel Ezreal, Cổ Phong Xayah, Cổ Điển Jhin, Ionic Spark Jinx. Chủ lực, trang bị, lối chơi (tạm thời).',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/ambient/set19-1320.webp',
+    coverLabel: 'Đội hình Mùa 19 (PBE)',
+    patch: '19.1',
+    tags: ['hướng dẫn', 'Mùa 19', 'PBE', 'đội hình', 'tier list'],
+    sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 17.1 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-17-1/` }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.24 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-14-24-notes/` }],
+  },
+  {
+    slug: 'huong-dan-dtcl-mua-19-cho-nguoi-moi',
+    title: 'Hướng dẫn ĐTCL Mùa 19 cho người mới: cách chơi, mở khóa tướng và tộc/hệ',
+    description:
+      'Hướng dẫn ĐTCL Mùa 19 cho người mới: vòng chơi, kinh tế, mở khóa 32 tướng, Nhiệm Vụ Kim Cương và các tộc/hệ ban nhạc dễ làm quen như Ionic Spark.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/news/dtcl-mua-19-nhac-hoi-muon-mau.webp',
+    coverLabel: 'Hướng dẫn Mùa 19',
+    patch: '19.1',
+    tags: ['hướng dẫn', 'Mùa 19', 'người mới', 'tộc/hệ'],
+    sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Làm Lại Vị Trí + Cập Nhật Trang Bị (Riot Games)', url: `${RIOT_NEWS}/game-updates/roles-revamped-and-item-changes/` }, { title: 'Đấu Trường Chân Lý phiên bản 18.2 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-18-2/` }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.15 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-14-15-notes/` }],
+  },
+  {
+    slug: 'huong-dan-su-dung-metatft',
+    title: 'Hướng dẫn sử dụng MetaTFT: tier list, thống kê, xếp bài và công cụ ĐTCL',
+    description:
+      'Cách dùng MetaTFT.cc: lọc tier list theo khu vực và rank, đọc trang đội hình, xếp bài, tra hồ sơ kỳ thủ, công cụ xác suất roll, chọn Lõi và theo dõi mở khóa Mùa 19.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    cover: '/art/news/huong-dan-su-dung-metatft.webp',
+    coverLabel: 'Hướng dẫn sử dụng',
+    tags: ['hướng dẫn', 'MetaTFT'],
+  },
+  {
+    slug: 'lich-trinh-phat-trien-dtcl-mua-19',
+    title: 'Lịch trình phát triển ĐTCL Mùa 19: mở khóa, Cổ Phong Cấp 11, Illbeats và True Damage',
+    description:
+      'Tóm tắt video Lịch Trình Phát Triển ĐTCL Mùa 19: luật mở khóa, hai Akali, Cổ Phong Cấp 11, bàn phối Illbeats, Mặt A/B True Damage, nhạc động, Convergence Fest.',
+    category: 'news',
+    publishedAt: '2026-11-28',
+    coversDate: '2026-11-15',
+    cover: '/art/news/lich-trinh-phat-trien-dtcl-mua-19.webp',
+    coverLabel: 'Lịch trình Mùa 19',
+    patch: '19.1',
+    tags: ['Mùa 19', 'Nhạc Hội Muôn Màu', 'lịch trình phát triển', 'mở khóa', 'Convergence Fest'],
+    sources: [{ title: 'Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu (Riot Games, YouTube)', url: 'https://www.youtube.com/watch?v=wJT7IFCofN8' }],
+  },
+  {
+    slug: 'cach-mo-khoa-tuong-dtcl-mua-19',
+    title: 'Cách mở khóa tướng ĐTCL Mùa 19: điều kiện cả 32 tướng và mẹo chọn',
+    description:
+      'Hướng dẫn mở khóa 32 tướng ĐTCL Mùa 19 (PBE): tướng rẻ, tướng 4 vàng Cấp 7, tướng 5 vàng theo tộc/hệ, chuỗi Hyperpop, Cổ Phong và tướng 7 vàng.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    coversDate: '2026-11-28',
+    cover: '/art/news/cach-mo-khoa-tuong-dtcl-mua-19.webp',
+    coverLabel: 'Mở khóa tướng Mùa 19',
+    patch: '19.1',
+    tags: ['Mùa 19', 'hướng dẫn', 'mở khóa', 'PBE', 'Hyperpop', 'Cổ Phong'],
+    sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu (Riot Games, YouTube)', url: 'https://www.youtube.com/watch?v=wJT7IFCofN8' }],
+  },
+  {
+    slug: 'toc-he-mua-19-co-che-dac-biet',
+    title: 'Tộc/hệ ĐTCL Mùa 19 có cơ chế đặc biệt: K/DA, True Damage, Illbeats và hơn thế',
+    description:
+      'Giải thích cơ chế tộc/hệ đặc biệt ĐTCL Mùa 19: mốc sao K/DA, Mặt A/B True Damage, bàn phối Illbeats, Phấn Khích Hyperpop, Ionic Spark, Cổ Phong, Baron.',
+    category: 'guide',
+    publishedAt: '2026-11-28',
+    coversDate: '2026-11-28',
+    cover: '/art/news/toc-he-mua-19-co-che-dac-biet.webp',
+    coverLabel: 'Tộc/hệ Mùa 19',
+    patch: '19.1',
+    tags: ['Mùa 19', 'hướng dẫn', 'tộc/hệ', 'PBE', 'K/DA', 'True Damage'],
+    sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu (Riot Games, YouTube)', url: 'https://www.youtube.com/watch?v=wJT7IFCofN8' }],
+  },
 ];
 
 /** Bodies load on demand (separate chunks in the browser, inlined in the Worker bundle). */
@@ -189,14 +328,41 @@ const BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   'dtcl-macos-client-moi-va-nhiem-vu-tri-an': () => import('./posts/dtcl-macos-client-moi-va-nhiem-vu-tri-an'),
   'dtcl-mua-18-dai-ngan-ky-bi': () => import('./posts/dtcl-mua-18-dai-ngan-ky-bi'),
   'hoi-dap-dtcl-chuyen-sang-unreal': () => import('./posts/hoi-dap-dtcl-chuyen-sang-unreal'),
+  'huong-dan-tai-dtcl-pbe': () => import('./posts/huong-dan-tai-dtcl-pbe'),
+  'kinh-nghiem-len-cap-dtcl': () => import('./posts/kinh-nghiem-len-cap-dtcl'),
+  'loi-tuc-va-chuoi-thang-thua-dtcl': () => import('./posts/loi-tuc-va-chuoi-thang-thua-dtcl'),
+  'ti-le-ra-tuong-dtcl': () => import('./posts/ti-le-ra-tuong-dtcl'),
+  'trang-bi-anh-sang-va-tao-tac-dtcl': () => import('./posts/trang-bi-anh-sang-va-tao-tac-dtcl'),
+  'doi-hinh-dtcl-mua-19-manh-nhat': () => import('./posts/doi-hinh-dtcl-mua-19-manh-nhat'),
+  'huong-dan-dtcl-mua-19-cho-nguoi-moi': () => import('./posts/huong-dan-dtcl-mua-19-cho-nguoi-moi'),
+  'huong-dan-su-dung-metatft': () => import('./posts/huong-dan-su-dung-metatft'),
+  'lich-trinh-phat-trien-dtcl-mua-19': () => import('./posts/lich-trinh-phat-trien-dtcl-mua-19'),
+  'cach-mo-khoa-tuong-dtcl-mua-19': () => import('./posts/cach-mo-khoa-tuong-dtcl-mua-19'),
+  'toc-he-mua-19-co-che-dac-biet': () => import('./posts/toc-he-mua-19-co-che-dac-biet'),
 };
 
 const orderDate = (a: ArticleMeta) => a.coversDate || a.publishedAt;
 
-/** Newest first (by the date the article covers); ties keep their order in ENTRIES. */
-export const ARTICLES: readonly ArticleMeta[] = ENTRIES.map((a, i) => ({ a, i }))
-  .sort((x, y) => orderDate(y.a).localeCompare(orderDate(x.a)) || x.i - y.i)
-  .map(({ a }) => a);
+/** Newest first (by the date the article covers); ties keep their input order. */
+function sortArticles(list: readonly ArticleMeta[]): ArticleMeta[] {
+  return list
+    .map((a, i) => ({ a, i }))
+    .sort((x, y) => orderDate(y.a).localeCompare(orderDate(x.a)) || x.i - y.i)
+    .map(({ a }) => a);
+}
+
+/** Hand-written articles shipped with the site. */
+export const ARTICLES: readonly ArticleMeta[] = sortArticles(ENTRIES);
+
+/**
+ * Hand-written + auto-written (D1) articles in one list. A hand-written article wins when both use
+ * the same slug.
+ */
+export function mergeArticles(auto: readonly ArticleMeta[] | null | undefined): readonly ArticleMeta[] {
+  if (!auto?.length) return ARTICLES;
+  const own = new Set(ARTICLES.map((a) => a.slug));
+  return sortArticles([...ARTICLES, ...auto.filter((a) => !own.has(a.slug))]);
+}
 
 const BY_SLUG = new Map(ARTICLES.map((a) => [a.slug, a]));
 
@@ -215,15 +381,6 @@ export async function loadArticleBody(slug: string): Promise<string | null> {
   const load = BODY_LOADERS[slug];
   if (!load) return null;
   return (await load()).default;
-}
-
-/** Up to `limit` other articles: same category first, then newest. */
-export function relatedArticles(slug: string, limit = 3): ArticleMeta[] {
-  const self = BY_SLUG.get(slug);
-  const others = ARTICLES.filter((a) => a.slug !== slug);
-  if (!self) return others.slice(0, limit);
-  const same = others.filter((a) => a.category === self.category);
-  return [...same, ...others.filter((a) => a.category !== self.category)].slice(0, limit);
 }
 
 /** Absolute URL for a cover (OG image, JSON-LD). */

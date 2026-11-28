@@ -4,7 +4,7 @@ Ngày 2/11, đội ngũ ĐTCL đăng bài phát triển về bốn chuyện: mac
 
 ## Điểm chính
 
-1. **Client ĐTCL độc lập đến cùng bản 18.6.** Bản tải về trên PC và macOS sẽ nặng hơn bình thường.
+1. **Client ĐTCL độc lập ra mắt cùng bản 18.6.** Lần cập nhật đó có bản tải về trên PC và macOS nặng hơn bình thường ([xem tóm tắt 18.6](/news/ban-cap-nhat-dtcl-18-6)).
 2. **Bạn vẫn chuyển qua lại với Liên Minh Huyền Thoại bằng một cú nhấp**, gồm cả Summoner's Rift và ARAM.
 3. **Bản 19.1 tặng quà cho mọi người**: 500 Kỉ Vật Kho Báu sau 1 trận và 1 Tí Nị Thần Thoại ngẫu nhiên sau 20 trận Mùa 19.
 4. **Ai có vật phẩm trang trí bậc cao từ trước 18.7 được bù thêm**, nhận tự động khi đăng nhập sau 19.1.

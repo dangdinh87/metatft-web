@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import {
   champById,
@@ -11,6 +11,8 @@ import {
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { fetchUnitItems, fetchUnitPatchTrend } from '../../lib/stats/insights-client';
+import type { UnitItemInsight, UnitPatchTrend } from '../../lib/stats/insights-types';
 import type { Champion, MetaComp, Trait } from '../../types/tft';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftGoldCoinIcon, TftStatIcon, type TftStatKey } from '../common/TftIcons';
@@ -18,14 +20,19 @@ import { ChampionTooltipTrigger, ItemTooltipTrigger, TraitTooltipTrigger } from 
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { placeColor } from './detail-ui';
 import { type DetailPageCommonProps } from './detailTypes';
+import { useTrackLiveLoad } from './detail-live-loading';
+import { UnitLiveItems, UnitPatchTrendBlock } from './UnitLiveStats';
 import { EntityLink } from '../common/EntityLink';
 import { TraitTierChip } from '../primitives/TraitTierChip';
 
 /**
  * Champion detail, info-first (layout after DataTFT's unit page):
  * left column = splash card, ability, stats by star, recommended items;
- * right column = one section per trait (breakpoints + every champion with it), then comps using the unit.
- * No modeled statistics here: everything shown comes from the game data or the comp list.
+ * right column = live item and patch numbers when ranked games back them, one section per trait
+ * (breakpoints + every champion with it), then comps using the unit.
+ * No modeled statistics here: everything shown comes from the game data, the comp list or sampled
+ * ranked games (items and patch trend appear only once the sample is solid, else the static
+ * recommendation stays).
  */
 
 /** Stat placeholders left in CDragon text after its numbers were stripped, mapped to Riot's stat glyphs. */
@@ -182,9 +189,24 @@ const TraitSection: React.FC<{ trait: Trait; currentId: string }> = ({ trait, cu
   );
 };
 
-export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack }) => {
+export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
   const { lang, locName, locDesc, locRole } = useLanguage();
   const champ = champById.get(id);
+
+  // Live item stats and patch trend replace the static recommendation when they exist (null = keep static)
+  const trackLive = useTrackLiveLoad();
+  const [liveItems, setLiveItems] = useState<UnitItemInsight | null>(null);
+  const [trend, setTrend] = useState<UnitPatchTrend | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setLiveItems(null);
+    setTrend(null);
+    trackLive(fetchUnitItems(id, region, rankFilter)).then((d) => !cancelled && setLiveItems(d));
+    trackLive(fetchUnitPatchTrend(id, region, rankFilter)).then((d) => !cancelled && setTrend(d));
+    return () => {
+      cancelled = true;
+    };
+  }, [id, region, rankFilter, trackLive]);
 
   const comps = useMemo<MetaComp[]>(
     () =>
@@ -194,9 +216,11 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack
     [id]
   );
 
-  // Recommended items first, then the items this unit carries most often in comps.
+  // Live best items first; without them, recommended items then the ones this unit carries most often in comps.
   const items = useMemo(() => {
     if (!champ) return [];
+    const live = (liveItems?.items ?? []).map((i) => i.id).filter((iid) => itemById.has(iid));
+    if (live.length > 0) return live.slice(0, 8);
     const counts = new Map<string, number>();
     for (const c of META_COMPS) {
       for (const u of c.units) {
@@ -210,7 +234,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack
     const fromComps = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([iid]) => iid);
     const ordered = [...champ.recommendedItems.map(resolveCanonicalItemId), ...fromComps];
     return [...new Set(ordered)].filter((iid) => itemById.has(iid)).slice(0, 8);
-  }, [champ]);
+  }, [champ, liveItems]);
 
   if (!champ) {
     return (
@@ -350,6 +374,8 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, onBack
 
         {/* RIGHT: traits, then comps that run this unit */}
         <div className="min-w-0">
+          {liveItems && <UnitLiveItems data={liveItems} unitName={locName(champ)} />}
+          {trend && <UnitPatchTrendBlock trend={trend} unitName={locName(champ)} />}
           {traits.map((t) => (
             <TraitSection key={t.apiName} trait={t} currentId={champ.apiName} />
           ))}

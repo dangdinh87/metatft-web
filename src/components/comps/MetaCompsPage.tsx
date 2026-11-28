@@ -23,7 +23,6 @@ import type {
   Augment,
   BoardUnit,
   Champion,
-  HexHeatPoint,
   ItemComboStat,
   MetaComp,
   MetaSyncStatus,
@@ -38,8 +37,11 @@ import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
+import { FittedTraitRow } from './fitted-trait-row';
+import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { HexBoard } from '../common/HexBoard';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
+import { PatchTrendChip } from './comp-signals-ui';
 import { ItemIcon } from '../common/ItemIcon';
 import {
   CheckGlyph,
@@ -61,7 +63,6 @@ import { HintTooltip } from '../primitives/HintTooltip';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { FrameProgressBar } from '../primitives/loading-states';
 import { TftSearchInput } from '../primitives/TftSearchInput';
-import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect } from '../primitives/TftSelect';
 import {
   AP_CORE_ITEM_IDS,
@@ -78,6 +79,7 @@ import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER, onActiveSetChange } from '../../data/set-registry';
 import { buildSearchHaystack, countMatchingTerms, matchesAllTerms, parseSearchTerms } from './comp-search';
 import { aliasesOf } from '../../lib/tft-aliases';
+import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -86,7 +88,6 @@ export interface MetaCompsPageProps {
 }
 
 type SortKey = 'bagFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate';
-type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY';
 type DrawerTab = 'quickstart' | 'board' | 'bis' | 'economy' | 'augments';
 
 const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon);
@@ -139,26 +140,6 @@ const CompGuideGlyph: React.FC<{ className?: string }> = ({ className = 'w-3.5 h
   <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
     <rect x="2.5" y="2" width="11" height="12" stroke="currentColor" strokeWidth="1.4" />
     <path d="M5 5.5H11M5 8H11M5 10.5H8.5" stroke="currentColor" strokeWidth="1.35" />
-  </svg>
-);
-
-const HeatmapGridGlyph: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <polygon points="5,1.5 8,3.2 8,6.8 5,8.5 2,6.8 2,3.2" stroke="currentColor" strokeWidth="1.3" />
-    <polygon
-      points="11,1.5 14,3.2 14,6.8 11,8.5 8,6.8 8,3.2"
-      fill="currentColor"
-      fillOpacity="0.28"
-      stroke="currentColor"
-      strokeWidth="1.3"
-    />
-    <polygon
-      points="8,7.5 11,9.2 11,12.8 8,14.5 5,12.8 5,9.2"
-      fill="#10B981"
-      fillOpacity="0.32"
-      stroke="currentColor"
-      strokeWidth="1.3"
-    />
   </svg>
 );
 
@@ -224,9 +205,10 @@ function getCompText(comp: MetaComp, lang: Language): {
       `Execute your ${comp.playstyle} power spike to stabilize around ${carryChamp?.nameEn || carryChamp?.name || 'your primary carry'} and ${tankChamp?.nameEn || tankChamp?.name || 'primary tank'}.`,
       'Scout opponent corners on Stage 4+ and mirror positioning to dodge enemy crowd control and shroud.',
     ],
-    tags:
-      enEntry?.tags ??
-      synergies.slice(0, 3).map((s) => s.trait.nameEn || s.trait.name),
+    tags: appendDerivedTagsEn(
+      enEntry?.tags ?? synergies.slice(0, 3).map((s) => s.trait.nameEn || s.trait.name),
+      comp.tags
+    ),
   };
 }
 
@@ -420,7 +402,7 @@ function getLevelTimings(playstyle: PlaystyleTag): EconomyTimingStep[] {
 }
 
 /**
- * Per-comp sample stats (combos, deltas, star rates, heatmap) only count as observed when the comp
+ * Per-comp sample stats (combos, deltas, star rates) only count as observed when the comp
  * has real ranked boards; seeded comps (gamesSampled 0) may carry placeholder values.
  */
 function hasObservedSample(comp: MetaComp): boolean {
@@ -725,7 +707,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
   // Top 4 Standout Comps for Tactical Hex Pulse Strip
   const metaPulseItems = useMemo(() => {
-    const source = comps.length > 0 ? comps : META_COMPS;
+    // Only comps with ranked boards behind them can be called best at anything
+    const source = comps.filter(hasObservedSample);
+    if (source.length === 0) return [];
     const usedIds = new Set<string>();
 
     const topWinComp =
@@ -1041,85 +1025,87 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       </header>
 
       {/* Top Meta Pulse Strip: no card frame (the comp list below is the one framed block); a hairline closes it */}
-      <div className="border-b border-white/[0.08] pb-1.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 xl:divide-x divide-white/[0.08]">
-          {metaPulseItems.map((item, idx) => {
-            const { primaryCarry, carryChamp } = getCompCoreRoles(item.comp.units);
-            const costColors = getCostColor(carryChamp?.cost ?? 4);
-            const isSelected = expandedId === item.comp.id;
-            const localized = getCompText(item.comp, lang);
+      {metaPulseItems.length > 0 && (
+        <div className="border-b border-white/[0.08] pb-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 xl:divide-x divide-white/[0.08]">
+            {metaPulseItems.map((item, idx) => {
+              const { primaryCarry, carryChamp } = getCompCoreRoles(item.comp.units);
+              const costColors = getCostColor(carryChamp?.cost ?? 4);
+              const isSelected = expandedId === item.comp.id;
+              const localized = getCompText(item.comp, lang);
 
-            return (
-              <div
-                key={item.key}
-                role="button"
-                tabIndex={0}
-                onClick={() => handleSelectPulseComp(item.comp.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleSelectPulseComp(item.comp.id);
-                  }
-                }}
-                className={`px-3 py-2 text-left transition-colors cursor-pointer select-none ${
-                  idx % 2 === 1 ? 'sm:border-l sm:border-white/[0.08] xl:border-l-0' : ''
-                } ${idx >= 2 ? 'sm:border-t sm:border-white/[0.08] xl:border-t-0' : ''} ${
-                  isSelected
-                    ? 'bg-[#1F222B]'
-                    : 'hover:bg-[#1F222B]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[11px] text-[#9CA3AF] truncate">{item.label}</span>
-                  <span
-                    className={`text-[12px] font-mono-num font-semibold shrink-0 ${item.metricCls}`}
-                  >
-                    {item.metric}
-                  </span>
-                </div>
+              return (
+                <div
+                  key={item.key}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleSelectPulseComp(item.comp.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSelectPulseComp(item.comp.id);
+                    }
+                  }}
+                  className={`px-3 py-2 text-left transition-colors cursor-pointer select-none ${
+                    idx % 2 === 1 ? 'sm:border-l sm:border-white/[0.08] xl:border-l-0' : ''
+                  } ${idx >= 2 ? 'sm:border-t sm:border-white/[0.08] xl:border-t-0' : ''} ${
+                    isSelected
+                      ? 'bg-[#1F222B]'
+                      : 'hover:bg-[#1F222B]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[11px] text-[#9CA3AF] truncate">{item.label}</span>
+                    <span
+                      className={`text-[12px] font-mono-num font-semibold shrink-0 ${item.metricCls}`}
+                    >
+                      {item.metric}
+                    </span>
+                  </div>
 
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {/* Carry portrait with the tier tile on its corner, so name and subline share one left edge */}
-                  <div className="relative shrink-0">
-                    {carryChamp ? (
-                      <ChampionTooltipTrigger
-                        champId={primaryCarry.champId}
-                        stars={primaryCarry.stars}
-                        items={primaryCarry.items}
-                        luxElement={primaryCarry.luxElement}
-                      >
-                        <div
-                          className="w-9 h-9 rounded-[6px] overflow-hidden bg-[#111318]"
-                          style={{ border: `1.5px solid ${costColors.border}` }}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {/* Carry portrait with the tier tile on its corner, so name and subline share one left edge */}
+                    <div className="relative shrink-0">
+                      {carryChamp ? (
+                        <ChampionTooltipTrigger
+                          champId={primaryCarry.champId}
+                          stars={primaryCarry.stars}
+                          items={primaryCarry.items}
+                          luxElement={primaryCarry.luxElement}
                         >
-                          <img
-                            src={carryChamp.tileIcon}
-                            alt={locName(carryChamp)}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      </ChampionTooltipTrigger>
-                    ) : (
-                      <div className="w-9 h-9 rounded-[6px] bg-[#111318]" />
-                    )}
-                    <MetallicTierBadge
-                      tier={item.comp.tier}
-                      size="sm"
-                      className="absolute -right-1.5 -bottom-1.5 ring-2 ring-[#181B22]"
-                    />
-                  </div>
+                          <div
+                            className="w-9 h-9 rounded-[6px] overflow-hidden bg-[#111318]"
+                            style={{ border: `1.5px solid ${costColors.border}` }}
+                          >
+                            <img
+                              src={carryChamp.tileIcon}
+                              alt={locName(carryChamp)}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        </ChampionTooltipTrigger>
+                      ) : (
+                        <div className="w-9 h-9 rounded-[6px] bg-[#111318]" />
+                      )}
+                      <MetallicTierBadge
+                        tier={item.comp.tier}
+                        size="sm"
+                        className="absolute -right-1.5 -bottom-1.5 ring-2 ring-[#181B22]"
+                      />
+                    </div>
 
-                  <div className="min-w-0 flex-1 leading-tight">
-                    <div className="text-[13px] font-semibold text-[#F3F4F6] truncate">{localized.name}</div>
-                    <div className="mt-0.5 text-[11px] text-[#8B919C] truncate">{item.sub}</div>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="text-[13px] font-semibold text-[#F3F4F6] truncate">{localized.name}</div>
+                      <div className="mt-0.5 text-[11px] text-[#8B919C] truncate">{item.sub}</div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Blitz-style filter bar: search · archetype · tier · style · sort · item bag */}
       <div className="flex flex-col gap-2">
@@ -1184,18 +1170,28 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             <ChevronGlyph direction={bagTrayVisible ? 'up' : 'down'} className="w-3.5 h-3.5 text-[#8B919C]" />
           </button>
 
-          <TftSegmented<ArchetypeFilter>
-            ariaLabel={tx('Archetype', 'Kiểu đội hình')}
+          <TftSelect<ArchetypeFilter>
+            ariaLabel={tx('Playstyle', 'Cách chơi')}
             value={archetype}
             onChange={setArchetype}
-            size="sm"
-            options={[
-              { value: 'ALL', label: `${t('comps.filter.all')} (${comps.length})` },
-              { value: 'FAST', label: t('comps.filter.fast') },
-              { value: 'REROLL', label: t('comps.filter.reroll') },
-              { value: 'EMBLEM', label: t('comps.filter.emblem') },
-              { value: 'EASY', label: t('comps.filter.easy') },
-            ]}
+            prefix={tx('Playstyle:', 'Cách chơi:')}
+            menuMinWidth={300}
+            options={playstyleFilterOptions(
+              {
+                ALL: comps.length,
+                FAST: comps.filter((c) => c.playstyle === 'Fast 8' || c.playstyle === 'Fast 9').length,
+                REROLL: comps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
+                EMBLEM: comps.filter(compRequiresEmblem).length,
+                EASY: comps.filter((c) => c.difficulty === 'Dễ').length,
+              },
+              {
+                ALL: t('comps.filter.all'),
+                FAST: t('comps.filter.fast'),
+                REROLL: t('comps.filter.reroll'),
+                EMBLEM: t('comps.filter.emblem'),
+                EASY: t('comps.filter.easy'),
+              }
+            )}
           />
 
         </div>
@@ -1358,7 +1354,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const { t, locName, locDesc } = useLanguage();
   const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
   const [boardPhase, setBoardPhase] = useState<'late' | 'early'>('late');
-  const [showHeatmap, setShowHeatmap] = useState(false);
   const [mirrored, setMirrored] = useState(false);
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
@@ -1413,16 +1408,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     const base = boardPhase === 'early' ? earlyBoardUnits : comp.units;
     return mirrored ? mirrorBoardUnits(base) : base;
   }, [expanded, boardPhase, earlyBoardUnits, comp.units, mirrored]);
-
-  const displayedHeatmap = useMemo(() => {
-    if (!expanded) return [];
-    const base: HexHeatPoint[] = hasObservedSample(comp) ? comp.hexHeatmap ?? [] : [];
-    if (!mirrored) return base;
-    return base.map((pt) => ({
-      ...pt,
-      col: Math.max(0, Math.min(6, 6 - pt.col)),
-    }));
-  }, [expanded, comp, mirrored]);
 
   const positioningTip = useMemo(
     () =>
@@ -1508,20 +1493,25 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             compId: comp.id,
             title: localized.name,
             tier: comp.tier,
-            avgPlace: comp.avgPlace,
-            winRate: comp.winRate,
-            top4Rate: comp.top4Rate,
             region,
           })
         : '',
     [expanded, comp, localized.name, region]
   );
 
-  const avgPlaceColor = comp.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB';
+  // Seeded comps with no ranked boards behind them carry placeholder numbers: the row shows dashes
+  const observed = hasObservedSample(comp);
+  const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB';
   const carrySplash = splashThumb(coreRoles.carryChamp);
 
   // Blitz groups the lineup into Core ("Trấn Phái") and Flex ("Linh Hoạt") units.
   const { coreUnits, flexUnits } = useMemo(() => {
+    // Observed first: a unit on 80%+ of the comp's ranked boards is core, whatever the template board holds
+    const observedCore = new Set((comp.coreUnits ?? []).map((u) => u.champId));
+    if (observedCore.size > 0) {
+      const core = sortedUnits.filter((u) => observedCore.has(u.champId));
+      if (core.length > 0) return { coreUnits: core, flexUnits: sortedUnits.filter((u) => !observedCore.has(u.champId)) };
+    }
     const isCore = (u: BoardUnit) =>
       u.items.length > 0 ||
       u.stars === 3 ||
@@ -1530,7 +1520,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     const core = sortedUnits.filter(isCore);
     const flex = sortedUnits.filter((u) => !isCore(u));
     return core.length === 0 ? { coreUnits: sortedUnits, flexUnits: [] } : { coreUnits: core, flexUnits: flex };
-  }, [sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]);
+  }, [sortedUnits, comp.coreUnits, coreRoles.primaryCarry, coreRoles.primaryTank]);
 
 
   const squareBtn =
@@ -1591,20 +1581,18 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         {/* Tier · name · traits · playstyle */}
         <div className="flex items-center gap-2.5 min-w-0">
           <MetallicTierBadge tier={comp.tier} size="xl" className="shrink-0" />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-tight truncate" title={localized.name}>
               {localized.name}
             </h2>
             {/* One line of trait crests; extras collapse into "+N" */}
-            <div className="flex flex-nowrap items-center gap-x-2.5 mt-1.5 min-w-0 overflow-hidden">
-              {/* Up to 6 crests; with more, show 5 and keep room for the "+N" so it never clips */}
-              {activeSynergies.slice(0, activeSynergies.length > 6 ? 5 : 6).map((syn) => (
+            {/* As many crests as the column fits; the rest collapse into "+N" (measured, never clipped) */}
+            <FittedTraitRow
+              className="mt-1.5"
+              items={activeSynergies.map((syn) => (
                 <TraitBadge key={syn.trait.apiName} activeTrait={syn} mini className="shrink-0" />
               ))}
-              {activeSynergies.length > 6 && (
-                <span className="shrink-0 text-[12px] text-[#8B919C] font-mono-num">+{activeSynergies.length - 5}</span>
-              )}
-            </div>
+            />
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-[#8B919C] whitespace-nowrap">
               {/* Playstyle as a solid badge: Fast (level up) amber, Slow Roll (reroll) teal */}
               <span
@@ -1623,6 +1611,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <TftGoldStackIcon className="w-3.5 h-3.5" />
                 {compGoldCost}
               </span>
+              {comp.patchTrend && <PatchTrendChip trend={comp.patchTrend} />}
               {bagFit && bagFit.craftableItems.length > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -1690,10 +1679,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
           <dl className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num`}>
             {[
-              { k: tx('Avg', 'TB'), v: comp.avgPlace.toFixed(2), color: avgPlaceColor, bold: true },
-              { k: tx('Pick', 'TL chọn'), v: `${comp.pickRate.toFixed(1)}%` },
-              { k: tx('Win', 'Hạng 1'), v: `${comp.winRate.toFixed(1)}%` },
-              { k: 'Top 4', v: `${comp.top4Rate.toFixed(1)}%` },
+              { k: tx('Avg', 'TB'), v: observed ? comp.avgPlace.toFixed(2) : '—', color: avgPlaceColor, bold: true },
+              { k: tx('Pick', 'TL chọn'), v: observed ? `${comp.pickRate.toFixed(1)}%` : '—' },
+              { k: tx('Win', 'Hạng 1'), v: observed ? `${comp.winRate.toFixed(1)}%` : '—' },
+              { k: 'Top 4', v: observed ? `${comp.top4Rate.toFixed(1)}%` : '—' },
             ].map((m) => (
               <div key={m.k} className="xl:text-right">
                 <dt className="text-[10px] text-[#8B919C] font-sans whitespace-nowrap xl:sr-only">{m.k}</dt>
@@ -1787,7 +1776,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   [
                     ['quickstart', tx('Quick start', 'Bắt đầu nhanh')],
                     ['bis', tx('Items', 'Trang bị')],
-                    ['board', tx('Positioning', 'Bàn cờ & heatmap')],
+                    ['board', tx('Suggested positioning', 'Gợi ý xếp vị trí')],
                     ['economy', tx('Economy', 'Tiêu vàng')],
                     ['augments', tx('Augments', 'Lõi & Bùa')],
                   ] as const
@@ -1874,7 +1863,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 </div>
               )}
 
-              {/* TAB 1: 4x7 BOARD, HEATMAP & LV9 CAP */}
+              {/* TAB 1: 4x7 BOARD (suggested positioning) & LV9 CAP */}
               {activeTab === 'board' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-white/[0.08]">
                   <div className="lg:col-span-7 p-4 space-y-3">
@@ -1905,26 +1894,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        {displayedHeatmap.length > 0 && (
-                          <button
-                            type="button"
-                            disabled={boardPhase !== 'late'}
-                            onClick={() => setShowHeatmap((v) => !v)}
-                            className={`h-7 px-2.5 rounded-[6px] border text-[11px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 ${
-                              showHeatmap && boardPhase === 'late'
-                                ? 'bg-white/[0.10] text-white border-transparent'
-                                : 'hover:bg-white/[0.06] text-[#CBD5E1] border-transparent'
-                            }`}
-                          >
-                            <HeatmapGridGlyph className="w-3.5 h-3.5 shrink-0" />
-                            <span>
-                              {showHeatmap && boardPhase === 'late'
-                                ? tx('Heatmap: ON', 'Heatmap vị trí: BẬT')
-                                : tx('Position heatmap', 'Heatmap vị trí')}
-                            </span>
-                          </button>
-                        )}
-
                         <button
                           type="button"
                           onClick={() => setMirrored((v) => !v)}
@@ -1940,33 +1909,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         </div>
                       </div>
 
-                      {showHeatmap && boardPhase === 'late' && displayedHeatmap.length > 0 && (
-                        <div className="px-2.5 py-1.5 rounded-[6px] bg-[#111318] border border-[#10B981]/35 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-num text-[#CBD5E1]">
-                          <span className="font-semibold text-[#10B981]">
-                            {tx('Heatmap Legend: % hex frequency · #Avg Place', 'Chú giải Heatmap: % tỉ lệ đặt ô · #Hạng TB')}
-                          </span>
-                          <span className="inline-flex items-center gap-2.5">
-                            <span className="inline-flex items-center gap-1 text-[#6EE7B7]">
-                              <span className="w-2 h-2 rounded-[2px] bg-[#10B981]" />
-                              {tx('Green ≤4.1', 'Xanh ≤4.1')}
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[#7DD3FC]">
-                              <span className="w-2 h-2 rounded-[2px] bg-[#38BDF8]" />
-                              {tx('Blue ≤4.4', 'Lam ≤4.4')}
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-[#FDE68A]">
-                              <span className="w-2 h-2 rounded-[2px] bg-[#F59E0B]" />
-                              {tx('Amber >4.4', 'Vàng >4.4')}
-                            </span>
-                          </span>
-                        </div>
-                      )}
-
                       <div className="bg-[#111318] border border-white/[0.08] rounded-[10px] p-2.5 overflow-x-auto flex justify-center">
                         <HexBoard
                           units={displayedBoard}
-                          heatmap={displayedHeatmap}
-                          showHeatmap={showHeatmap && boardPhase === 'late' && displayedHeatmap.length > 0}
                           compact={false}
                         />
                       </div>
@@ -2558,7 +2503,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
                         <div className="divide-y divide-white/[0.08] border border-white/[0.08] rounded-[10px] bg-[#111318] overflow-hidden">
                           {recommendedAugments.map((aug) => {
-                            const delta = Number((aug.avgPlace - 4.5).toFixed(2));
                             const levelLabel = t(`aug.level.${aug.tierLevel}` as const);
                             const levelBadgeCls =
                               aug.tierLevel === 3
@@ -2597,21 +2541,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                     </div>
                                   </div>
 
-                                  <div className="flex items-center gap-2.5 shrink-0 font-mono-num">
-                                    <span
-                                      className="text-xs font-bold"
-                                      style={{ color: getPlaceTextColor(aug.avgPlace) }}
-                                    >
-                                      {aug.avgPlace.toFixed(2)}
-                                    </span>
-                                    <span
-                                      className="text-[11px] font-bold w-[56px] text-right"
-                                      style={{ color: getDeltaTextColor(delta) }}
-                                    >
-                                      <PlaceDelta delta={delta} />
-                                    </span>
-                                    <MetallicTierBadge tier={aug.tierRank} size="sm" />
-                                  </div>
                                 </div>
                               </AugmentTooltipTrigger>
                             );

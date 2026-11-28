@@ -3,17 +3,41 @@
  * Worker uses for the crawlable HTML, so what readers and Googlebot see is identical.
  */
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { articleBySlug, loadArticleBody, relatedArticles } from '../../content/articles/articles-index';
-import { readingMinutes, renderArticleMarkdown } from '../../lib/articles/article-markdown';
+import { articleBySlug, loadArticleBody } from '../../content/articles/articles-index';
+import type { ArticleMeta } from '../../content/articles/article-types';
+import { fetchAutoArticle, useAllArticles } from './use-all-articles';
+import { readingMinutes, renderArticleMarkdown, youtubeEmbedUrl } from '../../lib/articles/article-markdown';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { navigateInApp, resolveAssistantHref } from '../assistant/assistant-navigate';
+import { PatchImpactBlock } from '../details/PatchImpactBlock';
 import { ArticleCover } from './ArticleCover';
 import { ArticleCard, ArticleMetaLine, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
 
-/** Internal links inside the article body navigate in-app, in the reader's locale. */
+/** Swaps a lite YouTube figure (thumbnail link) for the privacy-enhanced player, which starts playing. */
+function mountYoutubeEmbed(figure: HTMLElement): void {
+  const id = figure.dataset.yt;
+  const link = figure.querySelector('a');
+  if (!id || !link) return;
+  const iframe = document.createElement('iframe');
+  iframe.src = youtubeEmbedUrl(id);
+  iframe.title = figure.querySelector('img')?.alt || 'Video YouTube';
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+  link.replaceWith(iframe);
+  iframe.focus();
+}
+
+/** Internal links inside the article body navigate in-app, in the reader's locale; video thumbnails play in place. */
 function onProseClick(e: MouseEvent<HTMLDivElement>) {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const figure = (e.target as HTMLElement).closest<HTMLElement>('figure[data-yt]');
+  if (figure?.querySelector('a')?.contains(e.target as Node)) {
+    e.preventDefault();
+    mountYoutubeEmbed(figure);
+    return;
+  }
   const a = (e.target as HTMLElement).closest('a');
   const raw = a?.getAttribute('href');
   if (!a || !raw || !raw.startsWith('/') || raw.startsWith('//')) return;
@@ -26,29 +50,53 @@ function onProseClick(e: MouseEvent<HTMLDivElement>) {
 export default function ArticleDetailPage({ slug }: { slug: string }) {
   const { locale } = useLanguage();
   const href = useArticleHref();
-  const meta = articleBySlug(slug);
+  const bundled = articleBySlug(slug);
+  const [autoMeta, setAutoMeta] = useState<ArticleMeta | null>(null);
+  const meta = bundled ?? autoMeta ?? undefined;
   const [body, setBody] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const { articles } = useAllArticles();
 
+  // Hand-written body from its chunk; otherwise an auto-written article from the API
   useEffect(() => {
     let alive = true;
     setBody(null);
     setFailed(false);
-    loadArticleBody(slug)
-      .then((md) => {
+    setAutoMeta(null);
+    const load = bundled
+      ? loadArticleBody(slug).then((md) => (md == null ? null : { meta: bundled, body: md }))
+      : fetchAutoArticle(slug);
+    load
+      .then((res) => {
         if (!alive) return;
-        if (md == null) setFailed(true);
-        else setBody(md);
+        if (!res) return setFailed(true);
+        if (!bundled) setAutoMeta(res.meta);
+        setBody(res.body);
       })
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [slug]);
+  }, [slug, bundled]);
 
   const rendered = useMemo(() => (body ? renderArticleMarkdown(body) : null), [body]);
-  const related = useMemo(() => relatedArticles(slug, 3), [slug]);
+  // Same category first, then newest
+  const related = useMemo(() => {
+    const others = articles.filter((a) => a.slug !== slug);
+    const same = meta ? others.filter((a) => a.category === meta.category) : [];
+    return [...same, ...others.filter((a) => !same.includes(a))].slice(0, 3);
+  }, [articles, slug, meta]);
   const toc = rendered?.headings.filter((h) => h.level === 2) ?? [];
+
+  if (!meta && !failed) {
+    return (
+      <div className="py-10 space-y-3" aria-busy="true">
+        {[60, 92, 100, 84].map((w, i) => (
+          <div key={i} className="h-3.5 rounded bg-[#181B22]" style={{ width: `${w}%` }} />
+        ))}
+      </div>
+    );
+  }
 
   if (!meta) {
     return (
@@ -107,6 +155,8 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
               ))}
             </div>
           )}
+
+          {meta.patch ? <PatchImpactBlock patch={meta.patch} /> : null}
 
           {meta.sources?.length ? (
             <section className="mt-10 border-t border-white/[0.06] pt-5">

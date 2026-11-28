@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { champById, itemById, traitByName } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import type { BoardUnit, HexHeatPoint } from '../../types/tft';
+import type { BoardUnit } from '../../types/tft';
 import { getExactCostPalette } from './ChampPortrait';
 import { ChampionTooltipTrigger, ItemTooltipTrigger } from './TftTooltip';
 
@@ -17,44 +17,11 @@ export interface HexBoardProps {
   onDropItem?: (itemId: string, row: number, col: number) => void;
   compact?: boolean;
   arenaSkin?: boolean;
-  heatmap?: HexHeatPoint[];
-  showHeatmap?: boolean;
   className?: string;
 }
 
 const ROWS = [0, 1, 2, 3] as const;
 const COLS = [0, 1, 2, 3, 4, 5, 6] as const;
-
-function normalizeFrequencyPct(freq: number): number {
-  if (!Number.isFinite(freq) || freq <= 0) return 0;
-  return freq <= 1.0 ? Math.round(freq * 100) : Math.round(freq);
-}
-
-function getThermalColor(avgPlace: number): {
-  stroke: string;
-  glow: string;
-  badgeText: string;
-} {
-  if (avgPlace <= 4.12) {
-    return {
-      stroke: '#10B981',
-      glow: 'rgba(16, 185, 129, 0.34)',
-      badgeText: '#6EE7B7',
-    };
-  }
-  if (avgPlace <= 4.42) {
-    return {
-      stroke: '#38BDF8',
-      glow: 'rgba(56, 189, 248, 0.32)',
-      badgeText: '#7DD3FC',
-    };
-  }
-  return {
-    stroke: '#F59E0B',
-    glow: 'rgba(245, 158, 11, 0.3)',
-    badgeText: '#FDE68A',
-  };
-}
 
 export const HexBoard: React.FC<HexBoardProps> = ({
   units,
@@ -67,63 +34,12 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   onDropItem,
   compact = false,
   arenaSkin = true,
-  heatmap,
-  showHeatmap = false,
   className = '',
 }) => {
   const { locName } = useLanguage();
 
   const unitAt = (row: number, col: number) =>
     units.find((u) => u.row === row && u.col === col);
-
-  const heatByCell = useMemo(() => {
-    const map = new Map<string, { freqPct: number; avgPlace: number; champId: string }>();
-    if (!showHeatmap) return map;
-
-    if (heatmap && heatmap.length > 0) {
-      for (const pt of heatmap) {
-        const key = `${pt.row}-${pt.col}`;
-        const freqPct = normalizeFrequencyPct(pt.frequency);
-        const existing = map.get(key);
-        if (!existing || freqPct > existing.freqPct) {
-          map.set(key, {
-            freqPct,
-            avgPlace: Number.isFinite(pt.avgPlace) ? pt.avgPlace : 4.15,
-            champId: pt.champId,
-          });
-        }
-      }
-      if (map.size > 0) return map;
-    }
-
-    // Deterministic fallback thermal map derived from placed units when showHeatmap is enabled
-    for (const u of units) {
-      const champ = champById.get(u.champId);
-      const isCore = u.items.length >= 2 || (champ?.cost ?? 1) >= 4 || u.stars >= 3;
-      const seed = (u.row * 7 + u.col * 13 + u.champId.length * 5) % 19;
-      const freqPct = isCore ? 64 + seed : 38 + seed;
-      const basePlace = champ?.avgPlace ?? 4.18;
-      const adjPlace = Math.max(3.35, Math.min(4.65, basePlace - (isCore ? 0.18 : 0.04)));
-      map.set(`${u.row}-${u.col}`, {
-        freqPct,
-        avgPlace: Number(adjPlace.toFixed(2)),
-        champId: u.champId,
-      });
-
-      // Subtle neighboring pocket heat on carry/frontline adjacent hex
-      const adjCol = u.col < 6 ? u.col + 1 : u.col - 1;
-      const adjKey = `${u.row}-${adjCol}`;
-      if (isCore && adjCol >= 0 && !units.some((other) => other.row === u.row && other.col === adjCol)) {
-        map.set(adjKey, {
-          freqPct: Math.max(14, Math.round(freqPct * 0.28)),
-          avgPlace: Number((adjPlace + 0.16).toFixed(2)),
-          champId: u.champId,
-        });
-      }
-    }
-
-    return map;
-  }, [showHeatmap, heatmap, units]);
 
   // Exact 0.5 * (hexWidth + gap) odd-row honeycomb stagger
   // Below 640px the hex width is fluid (--hx, set on the root) so seven hexes plus the odd-row
@@ -186,9 +102,6 @@ export const HexBoard: React.FC<HexBoardProps> = ({
             const champ = unit ? champById.get(unit.champId) : undefined;
             const isSelected = selectedHex?.row === row && selectedHex?.col === col;
             const costPalette = champ ? getExactCostPalette(champ.cost) : null;
-            const heat = showHeatmap ? heatByCell.get(`${row}-${col}`) : undefined;
-            const thermal = heat ? getThermalColor(heat.avgPlace) : null;
-            const heatAlpha = heat ? Math.min(0.62, Math.max(0.16, heat.freqPct / 115)) : 0;
 
             const champDisplayName = champ ? locName(champ) : '';
             const luxTrait = unit?.luxElement ? traitByName.get(unit.luxElement) : undefined;
@@ -205,8 +118,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                     : costPalette
                       ? costPalette.border
                       : '#7A8699',
-                  padding:
-                    isSelected || (showHeatmap && heat && heat.freqPct >= 45) ? '2px' : '1.5px',
+                  padding: isSelected ? '2px' : '1.5px',
                 }}
               >
                 <div className="w-full h-full hex-clip bg-[#181B22] relative flex items-center justify-center overflow-hidden">
@@ -216,17 +128,6 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                     className="w-full h-full object-cover scale-105 pointer-events-none"
                   />
 
-                  {/* Tactical thermal intensity sheen when showHeatmap is active */}
-                  {showHeatmap && heat && thermal && (
-                    <div
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background: `radial-gradient(circle at 50% 50%, ${thermal.glow} 0%, rgba(9,11,16,0.08) 75%)`,
-                        opacity: Math.min(0.85, heatAlpha + 0.25),
-                        boxShadow: `inset 0 0 10px ${thermal.stroke}`,
-                      }}
-                    />
-                  )}
                 </div>
               </div>
             ) : (
@@ -246,46 +147,19 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                   <polygon
                     points="50,1.5 95,25.5 95,74.5 50,98.5 5,74.5 5,25.5"
                     vectorEffect="non-scaling-stroke"
-                    strokeWidth={
-                      isSelected || (showHeatmap && heat && heat.freqPct >= 45) ? 2 : 1.35
-                    }
+                    strokeWidth={isSelected ? 2 : 1.35}
                     className={`transition-colors duration-150 ${
                       isSelected
                         ? 'fill-[rgba(38,28,10,0.82)] stroke-[#FFB93B]'
-                        : showHeatmap && heat && thermal
-                          ? 'fill-[rgba(14,34,44,0.82)]'
-                          : 'fill-[rgba(14,34,44,0.74)] stroke-[rgba(71,215,196,0.36)] group-hover/hex:stroke-[#2CEAA3] group-hover/hex:fill-[rgba(16,44,54,0.84)]'
+                        : 'fill-[rgba(14,34,44,0.74)] stroke-[rgba(71,215,196,0.36)] group-hover/hex:stroke-[#2CEAA3] group-hover/hex:fill-[rgba(16,44,54,0.84)]'
                     }`}
-                    style={
-                      !isSelected && showHeatmap && heat && thermal
-                        ? { stroke: thermal.stroke }
-                        : undefined
-                    }
                   />
                 </svg>
 
-                {showHeatmap && heat && thermal ? (
-                  <>
-                    <div
-                      className="absolute inset-0 hex-clip pointer-events-none"
-                      style={{
-                        background: `radial-gradient(circle at 50% 50%, ${thermal.glow} 0%, rgba(9,11,16,0.08) 75%)`,
-                        opacity: Math.min(0.95, heatAlpha + 0.35),
-                      }}
-                    />
-                    <span
-                      className="relative z-10 text-[9px] font-mono-num font-bold leading-none pointer-events-none"
-                      style={{ color: thermal.badgeText }}
-                    >
-                      {heat.freqPct}%
-                    </span>
-                  </>
-                ) : (
-                  interactive && (
-                    <span className="relative z-10 text-[10px] text-[#47D7C4]/50 group-hover/hex:text-[#2CEAA3] font-mono-num transition-colors pointer-events-none">
-                      +
-                    </span>
-                  )
+                {interactive && (
+                  <span className="relative z-10 text-[10px] text-[#47D7C4]/50 group-hover/hex:text-[#2CEAA3] font-mono-num transition-colors pointer-events-none">
+                    +
+                  </span>
                 )}
               </div>
             );
@@ -370,30 +244,13 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                   </div>
                 )}
 
-                {/* Bottom nameplate band: shows thermal telemetry when Heatmap is ON, otherwise unit name */}
-                {showHeatmap && heat && champ && thermal ? (
-                  <div className="absolute bottom-3 inset-x-0.5 z-20 flex justify-center pointer-events-none">
-                    <span
-                      className="px-[3px] py-[1px] rounded-[2px] bg-[#111318]/92 border text-[8px] font-mono-num font-bold leading-none tracking-tighter whitespace-nowrap max-w-full truncate"
-                      style={{
-                        borderColor: thermal.stroke,
-                        color: thermal.badgeText,
-                      }}
-                    >
-                      {compact
-                        ? `${heat.freqPct}%`
-                        : `${heat.freqPct}% · #${heat.avgPlace.toFixed(1)}`}
+                {/* Bottom nameplate band: unit name */}
+                {!compact && champ && (
+                  <div className="absolute bottom-3 inset-x-1 z-10 text-center pointer-events-none">
+                    <span className="px-1 py-[1px] rounded-[2px] bg-[#111318]/88 text-[9px] font-semibold text-[#F8FAFC] truncate inline-block max-w-full">
+                      {luxLabel ? `Lux·${luxLabel}` : champDisplayName}
                     </span>
                   </div>
-                ) : (
-                  !compact &&
-                  champ && (
-                    <div className="absolute bottom-3 inset-x-1 z-10 text-center pointer-events-none">
-                      <span className="px-1 py-[1px] rounded-[2px] bg-[#111318]/88 text-[9px] font-semibold text-[#F8FAFC] truncate inline-block max-w-full">
-                        {luxLabel ? `Lux·${luxLabel}` : champDisplayName}
-                      </span>
-                    </div>
-                  )
                 )}
               </div>
             );

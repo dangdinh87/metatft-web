@@ -1,9 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { augmentById, getPlaceTextColor } from '../../data/gameData';
+import { augmentById } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
 import type { Augment } from '../../types/tft';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
-import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { AugmentTooltipTrigger } from '../common/TftTooltip';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
@@ -14,7 +13,9 @@ import { parseSearchTerms, matchesAllTerms, buildSearchHaystack } from '../comps
 
 type AugRarity = 1 | 2 | 3;
 
-const TIER_BASE_SCORE: Record<string, number> = { S: 90, A: 74, B: 56, C: 38 };
+// Riot's match API has no augment data, so a pick is judged only by the target comp, the stage and the
+// augment's category: no win rate, tier or average place feeds the score.
+const BASE_SCORE = 56;
 
 type AugStage = '2-1' | '3-2' | '4-2';
 
@@ -62,7 +63,7 @@ export const AugmentPickerTab: React.FC = () => {
     return UNIQUE_AUGMENTS.filter((a) => {
       if (terms.length > 0) return matchesAllTerms(searchIndex.get(a.apiName) ?? '', terms);
       return a.tierLevel === rarity && (!a.stages || a.stages.length === 0 || a.stages.includes(stage));
-    }).sort((a, b) => a.avgPlace - b.avgPlace);
+    });
   }, [search, searchIndex, rarity, stage]);
 
   const evaluatedSlots = useMemo(() => {
@@ -72,9 +73,7 @@ export const AugmentPickerTab: React.FC = () => {
       if (!aug) {
         return { idx, aug: null, score: 0, shouldReroll: true, reasons: [] as string[] };
       }
-      let score = TIER_BASE_SCORE[aug.tierRank] ?? 50;
-      // Measured placement breaks ties between same-tier picks: each 0.1 better than 4.5 adds 1 point
-      if (Number.isFinite(aug.avgPlace) && aug.avgPlace > 0) score += (4.5 - aug.avgPlace) * 10;
+      let score = BASE_SCORE;
       const reasons: string[] = [];
 
       if (targetComp.bestAugments.includes(aug.apiName)) {
@@ -149,7 +148,7 @@ export const AugmentPickerTab: React.FC = () => {
             prefix={tx('Target comp:', 'Đội hình mục tiêu:')}
             className="max-w-xs"
             options={META_COMPS.map((c) => {
-              const text = `${c.tier} · ${locName(c)}`;
+              const text = locName(c);
               return { value: c.id, label: text, textLabel: text };
             })}
           />
@@ -203,12 +202,9 @@ export const AugmentPickerTab: React.FC = () => {
                       />
                     </AugmentTooltipTrigger>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-[13px] font-semibold text-[#F3F4F6] truncate">
-                          {locName(aug)}
-                        </span>
-                        <MetallicTierBadge tier={aug.tierRank} size="sm" />
-                      </div>
+                      <span className="block text-[13px] font-semibold text-[#F3F4F6] truncate">
+                        {locName(aug)}
+                      </span>
                       <div className="text-[11px] text-[#9CA3AF] mt-0.5">
                         {localizeAugCategory(aug, lang)} · {t(`aug.level.${aug.tierLevel}`)}
                       </div>
@@ -216,15 +212,6 @@ export const AugmentPickerTab: React.FC = () => {
                   </div>
 
                   <p className="text-[12px] text-[#D1D5DB] leading-relaxed">{locDesc(aug)}</p>
-
-                  {Number.isFinite(aug.avgPlace) && aug.avgPlace > 0 && (
-                    <div className="text-[11px] text-[#9CA3AF]">
-                      {tx('Avg place', 'Hạng TB')}{' '}
-                      <span className="font-mono-num font-semibold" style={{ color: getPlaceTextColor(aug.avgPlace) }}>
-                        {aug.avgPlace.toFixed(2)}
-                      </span>
-                    </div>
-                  )}
 
                   {reasons.length > 0 && (
                     <ul className="space-y-0.5 text-[11px] text-[#9CA3AF]">
@@ -251,6 +238,13 @@ export const AugmentPickerTab: React.FC = () => {
           );
         })}
       </div>
+
+      <p className="text-[11px] text-[#9CA3AF]">
+        {tx(
+          'Verdicts come from your target comp, the stage and the augment type. Riot does not publish augment win rates.',
+          'Đánh giá dựa trên đội hình mục tiêu, vòng chơi và loại lõi. Riot không công bố tỉ lệ thắng của Lõi Nâng Cấp.'
+        )}
+      </p>
 
       {/* Picker for the active slot */}
       <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] p-4 space-y-3">
@@ -301,10 +295,7 @@ export const AugmentPickerTab: React.FC = () => {
                   {locName(a)}
                 </div>
                 <div className="text-[11px] text-[#9CA3AF] truncate">
-                  {localizeAugCategory(a, lang)} ·{' '}
-                  <span className="font-mono-num" style={{ color: getPlaceTextColor(a.avgPlace) }}>
-                    {a.avgPlace.toFixed(2)}
-                  </span>
+                  {localizeAugCategory(a, lang)} · {t(`aug.level.${a.tierLevel}`)}
                 </div>
               </div>
             </button>

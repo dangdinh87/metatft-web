@@ -1,0 +1,56 @@
+/**
+ * One line of trait crests that never clips: renders every crest, measures which ones fit the
+ * row's real width (ResizeObserver), hides the rest and shows "+N" for them. The "+N" width is
+ * reserved only when something overflows, so a row that fits shows every crest.
+ */
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+
+const GAP_PX = 10; // gap-x-2.5
+const MORE_PX = 26; // room for "+N"
+
+export function FittedTraitRow({ items, className = '' }: { items: ReactNode[]; className?: string }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(items.length);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const measure = () => {
+      const width = row.clientWidth;
+      const kids = Array.from(row.querySelectorAll<HTMLElement>('[data-crest]'));
+      // Widths are measured with every crest laid out (hidden ones use visibility, not display)
+      const widths = kids.map((k) => k.offsetWidth);
+      let used = 0;
+      let fit = 0;
+      for (let i = 0; i < widths.length; i++) {
+        const next = used + (i > 0 ? GAP_PX : 0) + widths[i];
+        const reserve = i < widths.length - 1 ? GAP_PX + MORE_PX : 0;
+        if (next + reserve > width && !(i === widths.length - 1 && next <= width)) break;
+        used = next;
+        fit = i + 1;
+      }
+      setVisible(Math.max(1, fit));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [items.length]);
+
+  const hidden = items.length - visible;
+  return (
+    <div ref={rowRef} className={`relative flex flex-nowrap items-center gap-x-2.5 min-w-0 overflow-hidden ${className}`}>
+      {items.map((item, i) => (
+        <span
+          key={i}
+          data-crest
+          className={`shrink-0 inline-flex ${i >= visible ? 'invisible absolute' : ''}`}
+          aria-hidden={i >= visible ? true : undefined}
+        >
+          {item}
+        </span>
+      ))}
+      {hidden > 0 && <span className="shrink-0 text-[12px] text-[#8B919C] font-mono-num">+{hidden}</span>}
+    </div>
+  );
+}

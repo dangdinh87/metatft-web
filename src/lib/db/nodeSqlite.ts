@@ -46,6 +46,9 @@ export class NodeSqliteAdapter implements DbAdapter {
     }
 
     conn.exec(schemaSql);
+    // Tables added after 0001 (crawl queue, per-rank stats, auto articles): every statement is
+    // CREATE … IF NOT EXISTS, so running the full list on an existing DB is a no-op
+    if (schemaSql !== INIT_SCHEMA_SQL) conn.exec(INIT_SCHEMA_SQL);
     this.initialized = true;
     return conn;
   }

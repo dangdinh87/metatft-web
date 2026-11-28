@@ -26,9 +26,7 @@ import type {
   MetaSyncStatus,
   StatsRegion,
   StatsEntityType,
-  TftItem,
   TierRank,
-  Trait,
 } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -39,7 +37,7 @@ import { EntityLink } from '../common/EntityLink';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { PlaceSparkline1To8 } from '../primitives/PlaceSparkline1To8';
 import { TacticalStateView } from '../primitives/TacticalStateView';
-import { FrameProgressBar } from '../primitives/loading-states';
+import { DelayedReveal, LoadingStatus, Skeleton, SkeletonLine } from '../primitives/loading-states';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -149,46 +147,6 @@ const CORE_CLASS_NAMES = new Set<string>([
   'Triệu Hồi',
 ]);
 
-function hashSeed(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, val));
-}
-
-function placeToTier(avgPlace: number): TierRank {
-  if (avgPlace <= 4.12) return 'S';
-  if (avgPlace <= 4.32) return 'A';
-  if (avgPlace <= 4.52) return 'B';
-  if (avgPlace <= 4.74) return 'C';
-  return 'D';
-}
-
-function buildPlaceHistogram(avgPlace: number, seedKey: string): number[] {
-  const center = clamp(avgPlace, 2.8, 6.2);
-  const jitterSeed = hashSeed(seedKey);
-  const raw: number[] = [];
-  let sum = 0;
-  for (let p = 1; p <= 8; p += 1) {
-    const dist = Math.abs(p - center);
-    const jitter = (((jitterSeed >>> (p * 3)) & 7) - 3.5) * 0.03;
-    const weight = Math.max(0.03, Math.exp(-0.42 * dist * dist) + jitter);
-    raw.push(weight);
-    sum += weight;
-  }
-  const normalized = raw.map((w) => Math.max(2, Math.round((w / sum) * 100)));
-  const diff = 100 - normalized.reduce((a, b) => a + b, 0);
-  const peakIdx = clamp(Math.round(center) - 1, 0, 7);
-  normalized[peakIdx] = Math.max(2, normalized[peakIdx] + diff);
-  return normalized;
-}
-
 // Rebuilt in place when the active set switches (see set-registry.ts)
 const PLAYABLE_BY_TRAIT = new Map<string, Champion[]>();
 const EMBLEM_TRAIT_SET = new Set<string>();
@@ -211,444 +169,6 @@ function buildTraitIndexes(): void {
 }
 buildTraitIndexes();
 onActiveSetChange(buildTraitIndexes);
-
-function buildDefaultPairingsForUnit(champ: Champion): EntityStatRow['topPairings'] {
-  const items = champ.recommendedItems
-    .map((id) => resolveCanonicalItemId(id))
-    .filter((id) => itemById.has(id))
-    .slice(0, 3);
-
-  return items.map((itemId, idx) => {
-    const it = itemById.get(itemId);
-    const baseShift = -0.34 + idx * 0.08 - ((hashSeed(`${champ.apiName}:${itemId}`) % 9) * 0.01);
-    const delta = Number(clamp(baseShift, -0.58, -0.08).toFixed(2));
-    const avgPlace = Number(clamp(champ.avgPlace + delta * 0.55, 3.25, 5.1).toFixed(2));
-    const games = Math.max(24, Math.round((champ.pickRate || 8) * (42 - idx * 7)));
-    return {
-      id: it?.apiName ?? itemId,
-      delta,
-      avgPlace,
-      games,
-    };
-  });
-}
-
-function buildDefaultPairingsForItem(item: TftItem): EntityStatRow['topPairings'] {
-  const direct = playableChampions.filter((c) =>
-    c.recommendedItems.some((rid) => resolveCanonicalItemId(rid) === item.apiName)
-  );
-  const traitLinked =
-    item.emblemTraitName && direct.length < 3
-      ? playableChampions.filter(
-          (c) =>
-            !c.traits.includes(item.emblemTraitName as string) &&
-            META_COMPS.some(
-              (mc) =>
-                mc.units.some((u) => u.champId === c.apiName) &&
-                mc.units.some((u) =>
-                  champById.get(u.champId)?.traits.includes(item.emblemTraitName as string)
-                )
-            )
-        )
-      : [];
-  const fallbackPool = [...playableChampions].sort((a, b) => a.avgPlace - b.avgPlace);
-  const chosen: Champion[] = [];
-  for (const cand of [...direct, ...traitLinked, ...fallbackPool]) {
-    if (chosen.length >= 3) break;
-    if (!chosen.some((x) => x.apiName === cand.apiName)) {
-      chosen.push(cand);
-    }
-  }
-
-  return chosen.map((ch, idx) => {
-    const rawDelta = -0.36 + idx * 0.09 - ((hashSeed(`${item.apiName}:${ch.apiName}`) % 8) * 0.01);
-    const delta = Number(clamp(rawDelta, -0.56, -0.06).toFixed(2));
-    return {
-      id: ch.apiName,
-      delta,
-      avgPlace: Number(clamp((item.avgPlace + ch.avgPlace) / 2 + delta * 0.4, 3.3, 5.1).toFixed(2)),
-      games: Math.max(18, Math.round((item.pickRate || 6) * (36 - idx * 6))),
-    };
-  });
-}
-
-function buildDefaultPairingsForTrait(trait: Trait): EntityStatRow['topPairings'] {
-  const direct =
-    trait.apiName === 'DA_18_Eclipse'
-      ? [
-          ...(PLAYABLE_BY_TRAIT.get('Mặt Trời') || []),
-          ...(PLAYABLE_BY_TRAIT.get('Mặt Trăng') || []),
-        ]
-      : PLAYABLE_BY_TRAIT.get(trait.name) || [];
-
-  const chosen = direct.slice(0, 3);
-  return chosen.map((ch, idx) => {
-    const rawDelta = -0.32 + idx * 0.08 - ((hashSeed(`${trait.apiName}:${ch.apiName}`) % 7) * 0.01);
-    const delta = Number(clamp(rawDelta, -0.52, -0.05).toFixed(2));
-    return {
-      id: ch.apiName,
-      delta,
-      avgPlace: Number(clamp(ch.avgPlace + delta * 0.35, 3.35, 5.05).toFixed(2)),
-      games: Math.max(22, Math.round((ch.pickRate || 7) * (38 - idx * 6))),
-    };
-  });
-}
-
-function buildDefaultPairingsForAugment(aug: Augment): EntityStatRow['topPairings'] {
-  const compUnits: Champion[] = [];
-  for (const mc of META_COMPS) {
-    if (mc.bestAugments.includes(aug.apiName)) {
-      for (const u of mc.units) {
-        const ch = champById.get(u.champId);
-        if (ch && !ch.isSummon && (u.items.length >= 2 || ch.cost >= 4)) {
-          if (!compUnits.some((x) => x.apiName === ch.apiName)) {
-            compUnits.push(ch);
-          }
-        }
-      }
-    }
-  }
-  const sortedPlayable = [...playableChampions].sort((a, b) => a.avgPlace - b.avgPlace);
-  let cursor = hashSeed(aug.apiName) % Math.max(1, sortedPlayable.length);
-  while (compUnits.length < 3 && sortedPlayable.length > 0) {
-    const pick = sortedPlayable[cursor % sortedPlayable.length];
-    if (!compUnits.some((x) => x.apiName === pick.apiName)) {
-      compUnits.push(pick);
-    }
-    cursor += 3;
-  }
-
-  return compUnits.slice(0, 3).map((ch, idx) => {
-    const rawDelta = -0.35 + idx * 0.08 - ((hashSeed(`${aug.apiName}:${ch.apiName}`) % 7) * 0.01);
-    const delta = Number(clamp(rawDelta, -0.55, -0.06).toFixed(2));
-    return {
-      id: ch.apiName,
-      delta,
-      avgPlace: Number(clamp((aug.avgPlace + ch.avgPlace) / 2 + delta * 0.35, 3.3, 5.0).toFixed(2)),
-      games: Math.max(16, Math.round((aug.pickRate || 4.5) * (34 - idx * 5))),
-    };
-  });
-}
-
-function computeConditionShift(
-  entityId: string,
-  entityType: StatsEntityType,
-  condChamp: Champion | undefined,
-  condTrait: Trait | undefined
-): { shift: number; sampleScale: number } {
-  if (!condChamp && !condTrait) {
-    return { shift: 0, sampleScale: 1 };
-  }
-
-  let shift = 0;
-  let sampleScale = 0.36;
-  const noise = (((hashSeed(`${entityId}:${condChamp?.apiName || ''}:${condTrait?.apiName || ''}`) % 19) - 9) * 0.012);
-
-  if (entityType === 'units') {
-    const ch = champById.get(entityId);
-    if (!ch) return { shift: 0, sampleScale: 0.25 };
-    if (condChamp) {
-      const sharedTraits = ch.traits.filter((t) => condChamp.traits.includes(t)).length;
-      const sharedComp = META_COMPS.some(
-        (mc) =>
-          mc.units.some((u) => u.champId === ch.apiName) &&
-          mc.units.some((u) => u.champId === condChamp.apiName)
-      );
-      if (sharedComp && sharedTraits > 0) {
-        shift -= 0.34;
-        sampleScale = 0.58;
-      } else if (sharedComp || sharedTraits > 0) {
-        shift -= 0.21;
-        sampleScale = 0.46;
-      } else {
-        shift += 0.19;
-        sampleScale = 0.16;
-      }
-    }
-    if (condTrait) {
-      if (ch.traits.includes(condTrait.name)) {
-        shift -= 0.28;
-        sampleScale = Math.max(sampleScale, 0.62);
-      } else {
-        const compWithTrait = META_COMPS.some(
-          (mc) =>
-            mc.units.some((u) => u.champId === ch.apiName) &&
-            mc.units.some((u) => champById.get(u.champId)?.traits.includes(condTrait.name))
-        );
-        shift += compWithTrait ? -0.11 : 0.22;
-      }
-    }
-  } else if (entityType === 'items') {
-    const it = itemById.get(entityId);
-    if (!it) return { shift: 0, sampleScale: 0.25 };
-    if (condChamp) {
-      const isBis = condChamp.recommendedItems.some(
-        (rid) => resolveCanonicalItemId(rid) === it.apiName
-      );
-      const matchesTrait = Boolean(it.emblemTraitName && condChamp.traits.includes(it.emblemTraitName));
-      if (isBis) {
-        shift -= 0.39;
-        sampleScale = 0.64;
-      } else if (matchesTrait) {
-        shift += 0.12;
-        sampleScale = 0.18;
-      } else if (it.emblemTraitName) {
-        const compHasTrait = META_COMPS.some(
-          (mc) =>
-            mc.units.some((u) => u.champId === condChamp.apiName) &&
-            mc.units.some((u) =>
-              champById.get(u.champId)?.traits.includes(it.emblemTraitName as string)
-            )
-        );
-        shift += compHasTrait ? -0.29 : 0.24;
-      } else {
-        shift += 0.09;
-        sampleScale = 0.26;
-      }
-    }
-    if (condTrait) {
-      if (it.emblemTraitName === condTrait.name) {
-        shift -= 0.44;
-        sampleScale = Math.max(sampleScale, 0.52);
-      } else {
-        const traitChamps = PLAYABLE_BY_TRAIT.get(condTrait.name) || [];
-        const recommendedInTrait = traitChamps.some((c) =>
-          c.recommendedItems.some((rid) => resolveCanonicalItemId(rid) === it.apiName)
-        );
-        shift += recommendedInTrait ? -0.19 : 0.14;
-      }
-    }
-  } else if (entityType === 'traits') {
-    const tr = traitById.get(entityId) ?? traitByName.get(entityId);
-    if (!tr) return { shift: 0, sampleScale: 0.25 };
-    if (condChamp) {
-      if (condChamp.traits.includes(tr.name)) {
-        shift -= 0.31;
-        sampleScale = 0.72;
-      } else {
-        const pairedInComp = META_COMPS.some(
-          (mc) =>
-            mc.units.some((u) => u.champId === condChamp.apiName) &&
-            mc.units.some((u) => champById.get(u.champId)?.traits.includes(tr.name))
-        );
-        shift += pairedInComp ? -0.14 : 0.21;
-      }
-    }
-    if (condTrait) {
-      if (tr.apiName === condTrait.apiName) {
-        shift -= 0.26;
-        sampleScale = 0.85;
-      } else {
-        const sharedUnit = playableChampions.some(
-          (c) => c.traits.includes(tr.name) && c.traits.includes(condTrait.name)
-        );
-        shift += sharedUnit ? -0.17 : 0.18;
-      }
-    }
-  } else if (entityType === 'augments') {
-    const aug = augmentById.get(entityId);
-    if (!aug) return { shift: 0, sampleScale: 0.25 };
-    const fitComp = META_COMPS.some((mc) => {
-      if (!mc.bestAugments.includes(aug.apiName)) return false;
-      const matchesChamp = condChamp
-        ? mc.units.some((u) => u.champId === condChamp.apiName)
-        : true;
-      const matchesTrait = condTrait
-        ? mc.units.some((u) => champById.get(u.champId)?.traits.includes(condTrait.name))
-        : true;
-      return matchesChamp && matchesTrait;
-    });
-    shift += fitComp ? -0.33 : 0.11;
-    sampleScale = fitComp ? 0.54 : 0.24;
-  }
-
-  return {
-    shift: Number(clamp(shift + noise, -0.68, 0.58).toFixed(2)),
-    sampleScale,
-  };
-}
-
-function buildBaselineEntityStats(
-  type: StatsEntityType,
-  withUnit: string,
-  withTrait: string
-): EntityStatRow[] {
-  const condChamp = withUnit ? champById.get(withUnit) : undefined;
-  const condTrait = withTrait ? traitByName.get(withTrait) ?? traitById.get(withTrait) : undefined;
-  const isConditioned = Boolean(condChamp || condTrait);
-
-  if (type === 'units') {
-    return playableChampions
-      .filter((c) => !(condChamp && c.apiName === condChamp.apiName))
-      .map((c) => {
-        const { shift, sampleScale } = computeConditionShift(c.apiName, 'units', condChamp, condTrait);
-        const avgPlace = Number(clamp(c.avgPlace + shift, 3.32, 5.42).toFixed(2));
-        const placeDelta = isConditioned
-          ? Number((avgPlace - c.avgPlace).toFixed(2))
-          : Number((avgPlace - 4.5).toFixed(2));
-        const top4Rate = Number(clamp(c.top4Rate - shift * 18.5, 28, 76).toFixed(1));
-        const winRate = Number(clamp(c.winRate - shift * 8.2, 4.5, 34).toFixed(1));
-        const pickRate = Number(
-          clamp(c.pickRate * (isConditioned ? sampleScale * 1.35 : 1), 1.2, 48).toFixed(1)
-        );
-        const baseGames = Math.round((c.pickRate || 8) * 145 + (hashSeed(c.apiName) % 90));
-        const games = Math.max(14, Math.round(baseGames * sampleScale));
-
-        return {
-          id: c.apiName,
-          entityType: 'units',
-          tier: isConditioned ? placeToTier(avgPlace) : c.tier,
-          games,
-          avgPlace,
-          placeDelta,
-          top4Rate,
-          winRate,
-          pickRate,
-          placeHist: buildPlaceHistogram(avgPlace, `${c.apiName}:${withUnit}:${withTrait}`),
-          topPairings: buildDefaultPairingsForUnit(c),
-          cost: c.cost,
-          category: c.role,
-        };
-      });
-  }
-
-  if (type === 'items') {
-    return tftData.items
-      .filter((it) => it.category !== 'component')
-      .map((it) => {
-        const { shift, sampleScale } = computeConditionShift(
-          it.apiName,
-          'items',
-          condChamp,
-          condTrait
-        );
-        const avgPlace = Number(clamp(it.avgPlace + shift, 3.28, 5.38).toFixed(2));
-        const placeDelta = isConditioned
-          ? Number((avgPlace - it.avgPlace).toFixed(2))
-          : Number((avgPlace - 4.5).toFixed(2));
-        const baseTop4 = clamp((4.5 - it.avgPlace) * 24 + 51.5, 34, 72);
-        const top4Rate = Number(clamp(baseTop4 - shift * 18, 28, 78).toFixed(1));
-        const winRate = Number(clamp(it.winRate - shift * 7.8, 4.2, 35).toFixed(1));
-        const pickRate = Number(
-          clamp(it.pickRate * (isConditioned ? sampleScale * 1.4 : 1), 0.8, 44).toFixed(1)
-        );
-        const baseGames = Math.round((it.pickRate || 6) * 130 + (hashSeed(it.apiName) % 80));
-        const games = Math.max(12, Math.round(baseGames * sampleScale));
-
-        return {
-          id: it.apiName,
-          entityType: 'items',
-          tier: isConditioned ? placeToTier(avgPlace) : it.tier,
-          games,
-          avgPlace,
-          placeDelta,
-          top4Rate,
-          winRate,
-          pickRate,
-          placeHist: buildPlaceHistogram(avgPlace, `${it.apiName}:${withUnit}:${withTrait}`),
-          topPairings: buildDefaultPairingsForItem(it),
-          category: it.category,
-        };
-      });
-  }
-
-  if (type === 'traits') {
-    return tftData.traits
-      .filter((tr) => !(condTrait && tr.apiName === condTrait.apiName))
-      .map((tr) => {
-        const champs =
-          tr.apiName === 'DA_18_Eclipse'
-            ? [
-                ...(PLAYABLE_BY_TRAIT.get('Mặt Trời') || []),
-                ...(PLAYABLE_BY_TRAIT.get('Mặt Trăng') || []),
-              ]
-            : PLAYABLE_BY_TRAIT.get(tr.name) || [];
-
-        const rawAvg =
-          champs.length > 0
-            ? champs.reduce((s, c) => s + c.avgPlace, 0) / champs.length
-            : 4.38;
-        const { shift, sampleScale } = computeConditionShift(
-          tr.apiName,
-          'traits',
-          condChamp,
-          condTrait
-        );
-        const avgPlace = Number(clamp(rawAvg + shift, 3.45, 5.25).toFixed(2));
-        const placeDelta = isConditioned
-          ? Number((avgPlace - rawAvg).toFixed(2))
-          : Number((avgPlace - 4.5).toFixed(2));
-        const top4Rate = Number(clamp((4.5 - avgPlace) * 25 + 52, 32, 74).toFixed(1));
-        const winRate = Number(clamp((4.5 - avgPlace) * 11 + 13.2, 5.0, 31).toFixed(1));
-        const basePick = clamp(champs.length * 2.4 + 3.5, 2.5, 34);
-        const pickRate = Number(
-          clamp(basePick * (isConditioned ? sampleScale * 1.3 : 1), 1.1, 42).toFixed(1)
-        );
-        const games = Math.max(
-          16,
-          Math.round((basePick * 115 + (hashSeed(tr.apiName) % 75)) * sampleScale)
-        );
-
-        const roleCat = CORE_ORIGIN_NAMES.has(tr.name)
-          ? 'origin'
-          : CORE_CLASS_NAMES.has(tr.name)
-            ? 'class'
-            : 'unique';
-
-        return {
-          id: tr.apiName,
-          entityType: 'traits',
-          tier: placeToTier(avgPlace),
-          games,
-          avgPlace,
-          placeDelta,
-          top4Rate,
-          winRate,
-          pickRate,
-          placeHist: buildPlaceHistogram(avgPlace, `${tr.apiName}:${withUnit}:${withTrait}`),
-          topPairings: buildDefaultPairingsForTrait(tr),
-          category: roleCat,
-        };
-      });
-  }
-
-  // One row per augment: CDragon repeats many under legacy and DA_ ids (see unique-entities)
-  return UNIQUE_AUGMENTS.map((aug) => {
-    const { shift, sampleScale } = computeConditionShift(
-      aug.apiName,
-      'augments',
-      condChamp,
-      condTrait
-    );
-    const avgPlace = Number(clamp(aug.avgPlace + shift, 3.38, 5.35).toFixed(2));
-    const placeDelta = isConditioned
-      ? Number((avgPlace - aug.avgPlace).toFixed(2))
-      : Number((avgPlace - 4.5).toFixed(2));
-    const top4Rate = Number(clamp(aug.top4Rate - shift * 17.5, 30, 76).toFixed(1));
-    const winRate = Number(clamp(aug.winRate - shift * 7.5, 4.5, 33).toFixed(1));
-    const pickRate = Number(
-      clamp(aug.pickRate * (isConditioned ? sampleScale * 1.35 : 1), 0.6, 32).toFixed(1)
-    );
-    const baseGames = Math.round((aug.pickRate || 4) * 120 + (hashSeed(aug.apiName) % 60));
-    const games = Math.max(10, Math.round(baseGames * sampleScale));
-
-    return {
-      id: aug.apiName,
-      entityType: 'augments',
-      tier: isConditioned ? placeToTier(avgPlace) : aug.tierRank,
-      games,
-      avgPlace,
-      placeDelta,
-      top4Rate,
-      winRate,
-      pickRate,
-      placeHist: buildPlaceHistogram(avgPlace, `${aug.apiName}:${withUnit}:${withTrait}`),
-      topPairings: buildDefaultPairingsForAugment(aug),
-      cost: aug.tierLevel,
-      category: String(aug.tierLevel),
-    };
-  });
-}
 
 function buildStarterUnitsForEntity(
   row: EntityStatRow,
@@ -717,6 +237,153 @@ function buildStarterUnitsForEntity(
   return null;
 }
 
+/** Search + tier filter shared by the stats table and the stats-free augment list */
+function augmentMatches(aug: Augment, q: string, level: 'ALL' | 1 | 2 | 3): boolean {
+  if (level !== 'ALL' && aug.tierLevel !== level) return false;
+  if (!q) return true;
+  return (
+    aug.name.toLowerCase().includes(q) ||
+    (aug.nameEn && aug.nameEn.toLowerCase().includes(q)) ||
+    aug.desc.toLowerCase().includes(q) ||
+    Boolean(aug.descEn && aug.descEn.toLowerCase().includes(q))
+  );
+}
+
+const SKELETON_NAME_WIDTHS = ['w-32', 'w-24', 'w-36', 'w-28', 'w-32', 'w-20', 'w-36', 'w-28', 'w-24', 'w-32'];
+
+/** First load of a view: rows shaped like the table's (same height and hairlines), no numbers. */
+const ExplorerTableSkeleton: React.FC<{ label: string }> = ({ label }) => (
+  <div aria-busy="true" className="min-h-[540px] bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+    <DelayedReveal>
+      <div aria-hidden="true" className="h-9 border-b border-white/[0.08] bg-[#14161C]" />
+      <div aria-hidden="true" className="divide-y divide-white/[0.08]">
+        {SKELETON_NAME_WIDTHS.map((w, i) => (
+          <div key={i} className="flex items-center gap-3 px-3.5 h-[53px]">
+            <Skeleton className="w-6 h-6 rounded-[6px] shrink-0" />
+            <Skeleton className="w-9 h-9 rounded-[6px] shrink-0" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <SkeletonLine className={w} />
+              <SkeletonLine className="w-16" />
+            </div>
+            <div className="hidden sm:flex items-center gap-8 pr-2">
+              <SkeletonLine className="w-9" />
+              <SkeletonLine className="w-9" />
+              <SkeletonLine className="w-9" />
+              <SkeletonLine className="w-9" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </DelayedReveal>
+    <LoadingStatus label={label} />
+  </div>
+);
+
+/**
+ * Augments with their description and no numbers. Riot's match API does not report augments, so there
+ * is nothing observed to rank them by; this is what the tab shows until real picks exist.
+ */
+const AugmentInfoList: React.FC<{ augments: Augment[]; showNote: boolean }> = ({ augments, showNote }) => {
+  const { lang, t, locName, locDesc } = useLanguage();
+  return (
+    <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+      {showNote && (
+        <p className="px-4 py-2.5 border-b border-white/[0.08] bg-[#14161C] text-[12px] text-[#9CA3AF]">
+          {tx(
+            'Riot does not publish augment data per match, so this section only has descriptions.',
+            'Riot không công bố dữ liệu Lõi Nâng Cấp theo trận, nên mục này chỉ có mô tả.'
+          )}
+        </p>
+      )}
+      <ul className="divide-y divide-white/[0.08]">
+        {augments.map((aug) => {
+          const lvLabel = t(`aug.level.${aug.tierLevel}` as const);
+          const catText = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
+          return (
+            <li key={aug.apiName}>
+              <AugmentTooltipTrigger augmentId={aug.apiName} className="block">
+                <div
+                  onClick={() => openEntityDetail('augment', aug.apiName)}
+                  className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#1F222B] transition-colors cursor-pointer group"
+                >
+                  <ResilientEntityImg
+                    src={aug.icon}
+                    alt={locName(aug)}
+                    className="w-9 h-9 rounded-[6px] border border-white/[0.14] bg-[#111318] object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="font-bold text-[13px] text-[#F8FAFC] group-hover:text-[#D4A853] truncate leading-tight">
+                      <EntityLink kind="augment" id={aug.apiName}>
+                        {locName(aug)}
+                      </EntityLink>
+                      <span className="ml-2 text-[10px] font-normal text-[#8B93A5]">
+                        {lvLabel}
+                        {catText ? ` · ${catText}` : ''}
+                        {aug.stages && aug.stages.length > 0 ? ` · ${aug.stages.join('/')}` : ''}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#8B93A5] truncate mt-0.5">{locDesc(aug)}</div>
+                  </div>
+                </div>
+              </AugmentTooltipTrigger>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
+const ENTITY_TYPES: readonly StatsEntityType[] = ['units', 'items', 'traits', 'augments'];
+/** Item filter list: finished items first, then radiant, emblem, artifact */
+const ITEM_FILTER_ORDER: readonly ItemCategory[] = ['craftable', 'radiant', 'emblem', 'artifact'];
+
+interface ExplorerFilters {
+  type: StatsEntityType;
+  /** Champion apiName */
+  unit: string;
+  /** Trait name (what the trait select holds) */
+  trait: string;
+  /** Item apiName */
+  item: string;
+}
+
+/**
+ * Filters kept in the URL (?type=items&unit=TFT18_Ahri&trait=…&item=…) so a view can be shared.
+ * Region and rank (?region=, ?tier=) belong to the app shell. Unknown ids fall back to "any".
+ */
+function readExplorerFilters(): ExplorerFilters {
+  const out: ExplorerFilters = { type: 'units', unit: '', trait: '', item: '' };
+  if (typeof window === 'undefined') return out;
+  const params = new URLSearchParams(window.location.search);
+  const type = (params.get('type') ?? '').toLowerCase() as StatsEntityType;
+  if (ENTITY_TYPES.includes(type)) out.type = type;
+  out.unit = champById.get(params.get('unit') ?? '')?.apiName ?? '';
+  const traitRaw = params.get('trait') ?? '';
+  out.trait = (traitById.get(traitRaw) ?? traitByName.get(traitRaw))?.name ?? '';
+  const itemRaw = params.get('item');
+  out.item = itemRaw ? itemById.get(resolveCanonicalItemId(itemRaw))?.apiName ?? '' : '';
+  return out;
+}
+
+/** Mirror the filters into the URL (replace: filtering never adds history entries) */
+function writeExplorerFilters(filters: ExplorerFilters): void {
+  const url = new URL(window.location.href);
+  const set = (key: string, value: string) => {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  };
+  set('type', filters.type === 'units' ? '' : filters.type);
+  set('unit', filters.unit);
+  // The trait select holds the display name; the URL carries the apiName so links survive a language change
+  set('trait', filters.trait ? traitByName.get(filters.trait)?.apiName ?? filters.trait : '');
+  set('item', filters.item);
+  const next = `${url.pathname}${url.search}${url.hash}`;
+  if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+    window.history.replaceState(window.history.state, '', next);
+  }
+}
+
 export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   region = 'GLOBAL',
   rankFilter = 'AUTO',
@@ -724,9 +391,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 }) => {
   const { lang, t, locName, locRole } = useLanguage();
 
-  const [entityType, setEntityType] = useState<StatsEntityType>('units');
-  const [withUnit, setWithUnit] = useState<string>('');
-  const [withTrait, setWithTrait] = useState<string>('');
+  const [initialFilters] = useState(readExplorerFilters);
+  const [entityType, setEntityType] = useState<StatsEntityType>(initialFilters.type);
+  const [withUnit, setWithUnit] = useState<string>(initialFilters.unit);
+  const [withTrait, setWithTrait] = useState<string>(initialFilters.trait);
+  const [withItem, setWithItem] = useState<string>(initialFilters.item);
   const [search, setSearch] = useState<string>('');
   const sampleFilter = 'MIN5' as 'MIN5' | 'MIN15' | 'ALL';
 
@@ -743,31 +412,30 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const [sortBy, setSortBy] = useState<SortKey>('tier');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
-  const [liveRows, setLiveRows] = useState<EntityStatRow[] | null>(null);
+  // Live rows tagged with the view they were fetched for: a view whose request has not settled shows a
+  // skeleton, never rows of another view (and never bundled or invented numbers)
+  const [liveView, setLiveView] = useState<{ key: string; rows: EntityStatRow[] } | null>(null);
   const [syncMeta, setSyncMeta] = useState<MetaSyncStatus | null>(null);
-  const [loadingLive, setLoadingLive] = useState<boolean>(false);
   const [rowsVersion, setRowsVersion] = useState(0);
 
-  const baselineRows = useMemo(
-    () => buildBaselineEntityStats(entityType, withUnit, withTrait),
-    [entityType, withUnit, withTrait]
-  );
+  useEffect(() => {
+    writeExplorerFilters({ type: entityType, unit: withUnit, trait: withTrait, item: withItem });
+  }, [entityType, withUnit, withTrait, withItem]);
 
-  const baselineById = useMemo(() => {
-    const map = new Map<string, EntityStatRow>();
-    for (const r of baselineRows) {
-      map.set(r.id, r);
-      if (entityType === 'traits') {
-        const tr = traitById.get(r.id);
-        if (tr) map.set(tr.name, r);
-      }
-    }
-    return map;
-  }, [baselineRows, entityType]);
+  const viewKey = `${entityType}|${region}|${rankFilter}|${lang}|${withUnit}|${withTrait}|${withItem}`;
+  // True once the live request for the current view has settled (rows or none)
+  const liveResolved = liveView?.key === viewKey;
+  const loadingLive = !liveResolved;
+  const liveRows = liveResolved ? liveView.rows : null;
 
   useEffect(() => {
     let active = true;
-    setLoadingLive(true);
+    const settle = (rows: EntityStatRow[]) => {
+      if (!active) return;
+      setLiveView({ key: viewKey, rows });
+      // Live numbers re-sort the table: render it as new rows (they fade in)
+      setRowsVersion((v) => v + 1);
+    };
 
     fetchEntityStats({
       type: entityType,
@@ -776,38 +444,29 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       lang,
       withUnit: withUnit || undefined,
       withTrait: withTrait || undefined,
+      withItem: withItem || undefined,
     })
       .then((res) => {
-        if (!active) return;
-        if (res.sync) setSyncMeta(res.sync);
-        if (Array.isArray(res.rows) && res.rows.length > 0) {
-          setLiveRows(res.rows);
-          // Live numbers re-sort the table: render it as new rows (they fade in) instead of moving
-          // the baseline rows into place, which read as a jump and counted as layout shift
-          setRowsVersion((v) => v + 1);
-        } else {
-          setLiveRows(null);
-        }
+        if (active && res.sync) setSyncMeta(res.sync);
+        settle(Array.isArray(res.rows) ? res.rows : []);
       })
-      .catch(() => {
-        if (active) setLiveRows(null);
-      })
-      .finally(() => {
-        if (active) setLoadingLive(false);
-      });
+      .catch(() => settle([]));
 
     return () => {
       active = false;
     };
-  }, [entityType, region, rankFilter, lang, withUnit, withTrait]);
+  }, [viewKey, entityType, region, rankFilter, lang, withUnit, withTrait, withItem]);
 
   const mergedRows = useMemo(() => {
-    if (!liveRows || liveRows.length === 0) {
-      return baselineRows;
-    }
+    if (!liveRows || liveRows.length === 0) return [];
 
     const normalized: EntityStatRow[] = [];
     const seen = new Set<string>();
+    // Observed values only: a missing histogram stays empty (the cell shows a dash)
+    const observedHist = (raw: EntityStatRow) =>
+      Array.isArray(raw.placeHist) && raw.placeHist.length === 8 ? raw.placeHist : [];
+    const byBestDelta = (a: { delta: number; games: number }, b: { delta: number; games: number }) =>
+      a.delta - b.delta || b.games - a.games;
 
     for (const raw of liveRows) {
       if (entityType === 'units') {
@@ -817,7 +476,6 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (seen.has(ch.apiName)) continue;
         seen.add(ch.apiName);
 
-        const fallback = baselineById.get(ch.apiName);
         const validPairings = (raw.topPairings || [])
           .map((p) => ({ ...p, id: resolveCanonicalItemId(p.id) }))
           .filter(
@@ -825,14 +483,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
               p.delta <= 0.02 &&
               (itemById.has(p.id) || (champById.has(p.id) && !champById.get(p.id)?.isSummon))
           )
-          .sort((a, b) => a.delta - b.delta || b.games - a.games);
-
-        const mergedPairings = [...validPairings];
-        for (const fb of fallback?.topPairings || []) {
-          if (mergedPairings.length >= 3) break;
-          if (!mergedPairings.some((x) => x.id === fb.id)) mergedPairings.push(fb);
-        }
-        mergedPairings.sort((a, b) => a.delta - b.delta || b.games - a.games);
+          .sort(byBestDelta);
 
         normalized.push({
           ...raw,
@@ -840,44 +491,32 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           entityType: 'units',
           cost: ch.cost,
           category: ch.role,
-          placeHist:
-            raw.placeHist && raw.placeHist.length === 8
-              ? raw.placeHist
-              : fallback?.placeHist || buildPlaceHistogram(raw.avgPlace, ch.apiName),
-          topPairings: mergedPairings.slice(0, 3),
+          placeHist: observedHist(raw),
+          topPairings: validPairings.slice(0, 3),
         });
       } else if (entityType === 'items') {
         const canonId = resolveCanonicalItemId(raw.id);
         const it = itemById.get(canonId);
         if (!it || it.category === 'component') continue;
+        if (withItem && it.apiName === withItem) continue;
         if (seen.has(it.apiName)) continue;
         seen.add(it.apiName);
 
-        const fallback = baselineById.get(it.apiName);
         const validPairings = (raw.topPairings || [])
           .filter((p) => {
             if (p.delta > 0.02) return false;
             const c = champById.get(p.id);
             return Boolean((c && !c.isSummon) || itemById.has(resolveCanonicalItemId(p.id)));
           })
-          .sort((a, b) => a.delta - b.delta || b.games - a.games);
-        const mergedPairings = [...validPairings];
-        for (const fb of fallback?.topPairings || []) {
-          if (mergedPairings.length >= 3) break;
-          if (!mergedPairings.some((x) => x.id === fb.id)) mergedPairings.push(fb);
-        }
-        mergedPairings.sort((a, b) => a.delta - b.delta || b.games - a.games);
+          .sort(byBestDelta);
 
         normalized.push({
           ...raw,
           id: it.apiName,
           entityType: 'items',
           category: it.category,
-          placeHist:
-            raw.placeHist && raw.placeHist.length === 8
-              ? raw.placeHist
-              : fallback?.placeHist || buildPlaceHistogram(raw.avgPlace, it.apiName),
-          topPairings: mergedPairings.slice(0, 3),
+          placeHist: observedHist(raw),
+          topPairings: validPairings.slice(0, 3),
         });
       } else if (entityType === 'traits') {
         const tr = traitById.get(raw.id) ?? traitByName.get(raw.id);
@@ -886,20 +525,13 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (seen.has(tr.apiName)) continue;
         seen.add(tr.apiName);
 
-        const fallback = baselineById.get(tr.apiName) ?? baselineById.get(tr.name);
         const validPairings = (raw.topPairings || [])
           .filter((p) => {
             if (p.delta > 0.02) return false;
             const c = champById.get(p.id);
             return Boolean(c && !c.isSummon);
           })
-          .sort((a, b) => a.delta - b.delta || b.games - a.games);
-        const mergedPairings = [...validPairings];
-        for (const fb of fallback?.topPairings || []) {
-          if (mergedPairings.length >= 3) break;
-          if (!mergedPairings.some((x) => x.id === fb.id)) mergedPairings.push(fb);
-        }
-        mergedPairings.sort((a, b) => a.delta - b.delta || b.games - a.games);
+          .sort(byBestDelta);
 
         const roleCat = CORE_ORIGIN_NAMES.has(tr.name)
           ? 'origin'
@@ -912,11 +544,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           id: tr.apiName,
           entityType: 'traits',
           category: roleCat,
-          placeHist:
-            raw.placeHist && raw.placeHist.length === 8
-              ? raw.placeHist
-              : fallback?.placeHist || buildPlaceHistogram(raw.avgPlace, tr.apiName),
-          topPairings: mergedPairings.slice(0, 3),
+          placeHist: observedHist(raw),
+          topPairings: validPairings.slice(0, 3),
         });
       } else {
         const aug = augmentById.get(raw.id);
@@ -924,20 +553,13 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (seen.has(aug.apiName)) continue;
         seen.add(aug.apiName);
 
-        const fallback = baselineById.get(aug.apiName);
         const validPairings = (raw.topPairings || [])
           .filter((p) => {
             if (p.delta > 0.02) return false;
             const c = champById.get(p.id);
             return Boolean(c && !c.isSummon);
           })
-          .sort((a, b) => a.delta - b.delta || b.games - a.games);
-        const mergedPairings = [...validPairings];
-        for (const fb of fallback?.topPairings || []) {
-          if (mergedPairings.length >= 3) break;
-          if (!mergedPairings.some((x) => x.id === fb.id)) mergedPairings.push(fb);
-        }
-        mergedPairings.sort((a, b) => a.delta - b.delta || b.games - a.games);
+          .sort(byBestDelta);
 
         normalized.push({
           ...raw,
@@ -945,20 +567,17 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           entityType: 'augments',
           cost: aug.tierLevel,
           category: String(aug.tierLevel),
-          placeHist:
-            raw.placeHist && raw.placeHist.length === 8
-              ? raw.placeHist
-              : fallback?.placeHist || buildPlaceHistogram(raw.avgPlace, aug.apiName),
-          topPairings: mergedPairings.slice(0, 3),
+          placeHist: observedHist(raw),
+          topPairings: validPairings.slice(0, 3),
         });
       }
     }
 
-    return normalized.length > 0 ? normalized : baselineRows;
-  }, [liveRows, baselineRows, baselineById, entityType, withUnit, withTrait]);
+    return normalized;
+  }, [liveRows, entityType, withUnit, withTrait, withItem]);
 
   const effectiveMinGames = useMemo(() => {
-    const hasCondition = Boolean(withUnit || withTrait);
+    const hasCondition = Boolean(withUnit || withTrait || withItem);
     const hasRegionalSample = Boolean(
       liveRows && liveRows.length > 0 && (syncMeta?.matchesSampled ?? 0) >= 15
     );
@@ -973,7 +592,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     }
     if (!hasRegionalSample) return 0;
     return sampleFilter === 'MIN15' ? 15 : 5;
-  }, [sampleFilter, withUnit, withTrait, liveRows, syncMeta, mergedRows]);
+  }, [sampleFilter, withUnit, withTrait, withItem, liveRows, syncMeta, mergedRows]);
 
   const filteredAndSorted = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -1038,15 +657,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       }
 
       const aug = augmentById.get(row.id);
-      if (!aug) return false;
-      if (augLevelQuick !== 'ALL' && aug.tierLevel !== augLevelQuick) return false;
-      if (!q) return true;
-      return (
-        aug.name.toLowerCase().includes(q) ||
-        (aug.nameEn && aug.nameEn.toLowerCase().includes(q)) ||
-        aug.desc.toLowerCase().includes(q) ||
-        (aug.descEn && aug.descEn.toLowerCase().includes(q))
-      );
+      return Boolean(aug && augmentMatches(aug, q, augLevelQuick));
     });
 
     const shrunkScore = (r: EntityStatRow) => (r.avgPlace * r.games + 4.5 * 10) / (r.games + 10);
@@ -1083,6 +694,17 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     sortDir,
   ]);
 
+  // No observed augment rows: list the augments themselves, without numbers
+  const augmentCatalogMode = entityType === 'augments' && mergedRows.length === 0;
+  const augmentCatalog = useMemo(() => {
+    if (!augmentCatalogMode) return [];
+    const q = search.trim().toLowerCase();
+    return UNIQUE_AUGMENTS.filter((aug) => augmentMatches(aug, q, augLevelQuick));
+  }, [augmentCatalogMode, search, augLevelQuick]);
+  const visibleCount = augmentCatalogMode ? augmentCatalog.length : filteredAndSorted.length;
+  // Settled with no rows at all (not a search/filter miss): the server has no boards for this view
+  const noLiveData = liveResolved && mergedRows.length === 0 && entityType !== 'augments';
+
   const handleSort = (key: SortKey) => {
     if (sortBy === key) {
       setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
@@ -1108,6 +730,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const resetAllFilters = () => {
     setWithUnit('');
     setWithTrait('');
+    setWithItem('');
     setSearch('');
     setCostQuick('ALL');
     setItemCatQuick(entityType === 'items' ? 'craftable' : 'ALL');
@@ -1120,6 +743,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const activeCondTrait = withTrait
     ? traitByName.get(withTrait) ?? traitById.get(withTrait)
     : undefined;
+  const activeCondItem = withItem ? itemById.get(withItem) : undefined;
 
   const sortedShopChamps = useMemo(
     () =>
@@ -1131,6 +755,18 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 
   const sortedTraits = useMemo(
     () => [...tftData.traits].sort((a, b) => locName(a).localeCompare(locName(b), lang)),
+    [lang, locName]
+  );
+
+  const filterItems = useMemo(
+    () =>
+      tftData.items
+        .filter((it) => ITEM_FILTER_ORDER.includes(it.category))
+        .sort(
+          (a, b) =>
+            ITEM_FILTER_ORDER.indexOf(a.category) - ITEM_FILTER_ORDER.indexOf(b.category) ||
+            locName(a).localeCompare(locName(b), lang)
+        ),
     [lang, locName]
   );
 
@@ -1237,8 +873,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         </h1>
         <p className="text-[12px] text-[#9CA3AF] mt-1">
           {tx(
-            'Avg place, top 4 and pick rate for every unit, item, trait and augment.',
-            'Hạng TB, tỉ lệ Top 4 và tỉ lệ chọn của từng tướng, trang bị, tộc/hệ và lõi.'
+            'Avg place, top 4 and pick rate for every unit, item and trait.',
+            'Hạng TB, tỉ lệ Top 4 và tỉ lệ chọn của từng tướng, trang bị và tộc/hệ.'
           )}
           {patchNumber && (
             <span className="text-[#848B98]">
@@ -1326,12 +962,40 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 options={buildTraitSelectOptions(sortedTraits, locName, tx('Trait: any', 'Tộc/Hệ: Tất cả'))}
               />
 
-              {(withUnit || withTrait) && (
+              <span className="text-xs font-mono-num text-[#848B98]">/</span>
+
+              <TftSelect
+                value={withItem}
+                onChange={setWithItem}
+                size="sm"
+                className="max-w-[200px]"
+                menuMinWidth={220}
+                ariaLabel={tx('Condition by Item', 'Kết hợp cùng Trang bị')}
+                options={[
+                  { value: '', label: tx('Item: any', 'Trang bị: Tất cả') },
+                  ...filterItems.map((it) => ({
+                    value: it.apiName,
+                    label: locName(it),
+                    textLabel: locName(it),
+                    icon: (
+                      <img
+                        src={it.icon}
+                        alt=""
+                        loading="lazy"
+                        className="w-5 h-5 rounded-[4px] object-cover border border-white/[0.14]"
+                      />
+                    ),
+                  })),
+                ]}
+              />
+
+              {(withUnit || withTrait || withItem) && (
                 <button
                   type="button"
                   onClick={() => {
                     setWithUnit('');
                     setWithTrait('');
+                    setWithItem('');
                   }}
                   className="h-7 px-2 rounded-[6px] hover:bg-white/[0.06] text-[11px] font-semibold text-[#C9CDD4] hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                 >
@@ -1408,32 +1072,34 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             )}
 
             {/* Quick filter: only rows that raise average placement by 0.10+ */}
-            <button
-              type="button"
-              role="switch"
-              aria-checked={maxDeltaOnly}
-              onClick={toggleMaxDeltaQuick}
-              title={tx('Avg place at least 0.10 better than baseline', 'Hạng TB tốt hơn mức chuẩn ít nhất 0.10')}
-              className="h-8 inline-flex items-center gap-2 px-1 text-[12px] text-[#C9CDD4] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span
-                aria-hidden="true"
-                className={`relative w-7 h-4 rounded-full transition-colors duration-150 ${
-                  maxDeltaOnly ? 'bg-[#10B981]' : 'bg-[#2B303C]'
-                }`}
+            {!augmentCatalogMode && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={maxDeltaOnly}
+                onClick={toggleMaxDeltaQuick}
+                title={tx('Avg place at least 0.10 better than baseline', 'Hạng TB tốt hơn mức chuẩn ít nhất 0.10')}
+                className="h-8 inline-flex items-center gap-2 px-1 text-[12px] text-[#C9CDD4] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span
-                  className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-transform duration-150 ${
-                    maxDeltaOnly ? 'translate-x-3' : ''
+                  aria-hidden="true"
+                  className={`relative w-7 h-4 rounded-full transition-colors duration-150 ${
+                    maxDeltaOnly ? 'bg-[#10B981]' : 'bg-[#2B303C]'
                   }`}
-                />
-              </span>
-              {tx('Placement boosters only', 'Chỉ hiện mục giúp lên hạng')}
-            </button>
+                >
+                  <span
+                    className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-transform duration-150 ${
+                      maxDeltaOnly ? 'translate-x-3' : ''
+                    }`}
+                  />
+                </span>
+                {tx('Placement boosters only', 'Chỉ hiện mục giúp lên hạng')}
+              </button>
+            )}
           </div>
 
           {/* Active Conditional Delta Banner */}
-          {(activeCondChamp || activeCondTrait) && (
+          {(activeCondChamp || activeCondTrait || activeCondItem) && (
             <motion.div
               initial={{ opacity: 0, y: -3 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1459,7 +1125,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   </ChampionTooltipTrigger>
                 )}
 
-                {activeCondChamp && activeCondTrait && (
+                {activeCondChamp && (activeCondTrait || activeCondItem) && (
                   <span className="text-[#848B98] font-mono-num">+</span>
                 )}
 
@@ -1478,6 +1144,24 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                     </span>
                   </TraitTooltipTrigger>
                 )}
+
+                {activeCondTrait && activeCondItem && (
+                  <span className="text-[#848B98] font-mono-num">+</span>
+                )}
+
+                {activeCondItem && (
+                  <ItemTooltipTrigger itemId={activeCondItem.apiName}>
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] border border-white/[0.08] font-bold text-[#F8FAFC]">
+                      <ResilientEntityImg
+                        src={activeCondItem.icon}
+                        alt={locName(activeCondItem)}
+                        className="w-4 h-4 rounded-[2px] object-cover shrink-0"
+                        fallbackText={locName(activeCondItem).slice(0, 1)}
+                      />
+                      <span>{locName(activeCondItem)}</span>
+                    </span>
+                  </ItemTooltipTrigger>
+                )}
               </div>
 
               <span className="text-[11px] text-[#9CA3AF]">
@@ -1489,7 +1173,18 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       </div>
 
       {/* High-Density Sortable Ledger Table */}
-      {filteredAndSorted.length === 0 ? (
+      {loadingLive && entityType !== 'augments' ? (
+        <ExplorerTableSkeleton label={tx('Loading stats', 'Đang tải số liệu')} />
+      ) : visibleCount === 0 && noLiveData ? (
+        <TacticalStateView
+          variant="empty-cache"
+          title={tx('Stats are updating', 'Số liệu đang được cập nhật')}
+          subtitle={tx(
+            'There are not enough ranked games for this view yet. Check back soon.',
+            'Chưa có đủ ván xếp hạng cho mục này. Hãy quay lại sau.'
+          )}
+        />
+      ) : visibleCount === 0 ? (
         <TacticalStateView
           variant="empty-search"
           title={tx('No results', 'Không có kết quả')}
@@ -1497,10 +1192,10 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           actionLabel={tx('Reset filters', 'Đặt lại bộ lọc')}
           onAction={resetAllFilters}
         />
+      ) : augmentCatalogMode ? (
+        <AugmentInfoList augments={augmentCatalog} showNote={!loadingLive} />
       ) : (
         <div className="relative bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
-          {/* Baseline rows stay on screen while live stats load; thin bar on the table's top edge */}
-          <FrameProgressBar active={loadingLive} label={tx('Loading live stats', 'Đang tải số liệu trực tiếp')} />
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -1848,18 +1543,23 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       {/* 1->8 Sparkline Histogram */}
                       <td className="py-2 px-2.5">
                         <div className="flex justify-center">
-                          <PlaceSparkline1To8
-                            hist={row.placeHist}
-                            avgPlace={row.avgPlace}
-                            width={68}
-                            height={24}
-                          />
+                          {row.placeHist.length === 8 ? (
+                            <PlaceSparkline1To8
+                              hist={row.placeHist}
+                              avgPlace={row.avgPlace}
+                              width={68}
+                              height={24}
+                            />
+                          ) : (
+                            <span className="text-[#848B98]">—</span>
+                          )}
                         </div>
                       </td>
 
                       {/* Best pairings: icon + placement delta, spaced apart instead of boxed */}
                       <td className="py-2 pl-2.5 pr-3.5">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          {row.topPairings.length === 0 && <span className="text-[#848B98]">—</span>}
                           {row.topPairings.slice(0, 3).map((pair) => renderPairingChip(pair))}
                         </div>
                       </td>

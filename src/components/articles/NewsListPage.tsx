@@ -3,12 +3,12 @@
  * posts, which link out to Riot's site (titles and covers only, nothing copied).
  */
 import { useEffect, useMemo, useState } from 'react';
-import { ARTICLES } from '../../content/articles/articles-index';
 import type { ArticleCategory } from '../../content/articles/article-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { ArticleCover } from './ArticleCover';
+import { useAllArticles } from './use-all-articles';
 import { ArticleCard, ArticleMetaLine, categoryLabel, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
 
 interface OfficialNewsItem {
@@ -42,6 +42,7 @@ export default function NewsListPage() {
   const href = useArticleHref();
   const [filter, setFilter] = useState<Filter>('all');
   const official = useOfficialNews(locale === 'vi' ? 'vi' : 'en');
+  const { articles: ARTICLES } = useAllArticles();
 
   // Only categories that have at least one article get a filter pill
   const filters = useMemo(() => {
@@ -51,7 +52,7 @@ export default function NewsListPage() {
       { value: 'all' as Filter, label: tx('All', 'Tất cả') },
       ...order.filter((c) => present.has(c)).map((c) => ({ value: c as Filter, label: categoryLabel({ category: c }, locale) })),
     ];
-  }, [locale]);
+  }, [locale, ARTICLES]);
 
   const list = filter === 'all' ? ARTICLES : ARTICLES.filter((a) => a.category === filter);
   const [hero, ...rest] = list;

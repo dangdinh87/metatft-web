@@ -472,10 +472,6 @@ export interface OgCardParams {
   title?: string;
   subtitle?: string;
   tier?: string;
-  avgPlace?: number;
-  top4Rate?: number;
-  winRate?: number;
-  gamesSampled?: number;
   region?: string;
   patch?: string;
   lang?: 'vi' | 'en';
@@ -483,18 +479,32 @@ export interface OgCardParams {
   compsPool?: MetaComp[];
 }
 
+/** Placement numbers shown on a card. Only present when ranked boards back them. */
+interface OgStats {
+  avgPlace: number;
+  top4Rate: number;
+  winRate: number;
+}
+
 interface ResolvedOgModel {
   title: string;
   subtitle: string;
   tier: TierRank;
-  avgPlace: number;
-  top4Rate: number;
-  winRate: number;
-  gamesSampled: number;
+  /** Null when the comp has no observed sample (or the card is a custom build): the card shows no numbers */
+  stats: OgStats | null;
   region: string;
   patch: string;
   lang: 'vi' | 'en';
   units: BoardUnit[];
+}
+
+/**
+ * A comp's numbers go on a share card only when ranked boards back them. Hand-authored comps with no
+ * boards carry placeholder values that must never be presented as observed.
+ */
+function observedOgStats(comp: MetaComp): OgStats | null {
+  if ((comp.gamesSampled ?? 0) <= 0 || comp.lowSample) return null;
+  return { avgPlace: comp.avgPlace, top4Rate: comp.top4Rate, winRate: comp.winRate };
 }
 
 /** Patch number shown on cards when none is passed, taken from the active dataset label. */
@@ -514,10 +524,7 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
         title: params.title || (lang === 'en' ? en.nameEn : hit.name),
         subtitle: params.subtitle || (lang === 'en' ? en.subtitleEn : hit.subtitle),
         tier: (params.tier?.toUpperCase() as TierRank) || hit.tier,
-        avgPlace: params.avgPlace ?? hit.avgPlace,
-        top4Rate: params.top4Rate ?? hit.top4Rate,
-        winRate: params.winRate ?? hit.winRate,
-        gamesSampled: params.gamesSampled ?? hit.gamesSampled ?? 184,
+        stats: observedOgStats(hit),
         region,
         patch,
         lang,
@@ -550,10 +557,8 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
             ? `MetaTFT Team Builder • Set ${tftData.setNumber}`
             : `Công Cụ Xếp Bài MetaTFT • Mùa ${tftData.setNumber}`),
         tier: (params.tier?.toUpperCase() as TierRank) || 'S',
-        avgPlace: params.avgPlace ?? 3.82,
-        top4Rate: params.top4Rate ?? 59.4,
-        winRate: params.winRate ?? 17.2,
-        gamesSampled: params.gamesSampled ?? 0,
+        // A custom build has no ranked sample of its own
+        stats: null,
         region,
         patch,
         lang,
@@ -572,10 +577,7 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
         ? `${en.subtitleEn} • Set ${tftData.setNumber} Challenger Meta`
         : `${fallbackComp.subtitle} • Phân Tích Meta Thách Đấu Mùa ${tftData.setNumber}`),
     tier: (params.tier?.toUpperCase() as TierRank) || fallbackComp.tier,
-    avgPlace: params.avgPlace ?? fallbackComp.avgPlace,
-    top4Rate: params.top4Rate ?? fallbackComp.top4Rate,
-    winRate: params.winRate ?? fallbackComp.winRate,
-    gamesSampled: params.gamesSampled ?? fallbackComp.gamesSampled ?? 248,
+    stats: observedOgStats(fallbackComp),
     region,
     patch,
     lang,
@@ -882,9 +884,68 @@ export async function generateOgCardSvg(
   // Sample size is never shown publicly
   const footerRight = `PATCH ${model.patch}`;
 
-  const avgStr = `#${model.avgPlace.toFixed(2)}`;
-  const top4Str = `${model.top4Rate.toFixed(1)}%`;
-  const winStr = `${model.winRate.toFixed(1)}%`;
+  const stats = model.stats;
+  const avgStr = stats ? `#${stats.avgPlace.toFixed(2)}` : '';
+  const top4Str = stats ? `${stats.top4Rate.toFixed(1)}%` : '';
+  const winStr = stats ? `${stats.winRate.toFixed(1)}%` : '';
+
+  // Metrics ledger: only with observed numbers. A card without them gives the title the width instead.
+  const ledgerSvg = stats
+    ? `<!-- Right 3-Column Tabular Metrics Ledger -->
+  <g>
+    <rect x="720" y="126" width="424" height="88" rx="6" fill="#181B22" stroke="#262A34" stroke-width="1.4"/>
+    <line x1="861" y1="138" x2="861" y2="202" stroke="#262A34" stroke-width="1.2"/>
+    <line x1="1002" y1="138" x2="1002" y2="202" stroke="#262A34" stroke-width="1.2"/>
+
+    ${renderVectorText(lblAvg, 790, 142, {
+      size: 11.5,
+      color: '#94A3B8',
+      align: 'center',
+      weight: 'bold',
+      letterSpacing: 0.1,
+    })}
+    ${renderVectorText(avgStr, 790, 168, {
+      size: 27,
+      color: placeMetricColor(stats?.avgPlace ?? 4.5),
+      align: 'center',
+      weight: 'heavy',
+      letterSpacing: 0.05,
+    })}
+
+    ${renderVectorText(lblTop4, 931, 142, {
+      size: 11.5,
+      color: '#94A3B8',
+      align: 'center',
+      weight: 'bold',
+      letterSpacing: 0.1,
+    })}
+    ${renderVectorText(top4Str, 931, 168, {
+      size: 27,
+      color: '#38BDF8',
+      align: 'center',
+      weight: 'heavy',
+      letterSpacing: 0.05,
+    })}
+
+    ${renderVectorText(lblWin, 1073, 142, {
+      size: 11.5,
+      color: '#94A3B8',
+      align: 'center',
+      weight: 'bold',
+      letterSpacing: 0.1,
+    })}
+    ${renderVectorText(winStr, 1073, 168, {
+      size: 27,
+      color: '#F59E0B',
+      align: 'center',
+      weight: 'heavy',
+      letterSpacing: 0.05,
+    })}
+  </g>
+`
+    : '';
+  const titleWidth = stats ? 530 : 976;
+
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <title>${escapeXml(model.title)} — MetaTFT ${escapeXml(model.region)}</title>
@@ -964,68 +1025,18 @@ export async function generateOgCardSvg(
     size: 32,
     color: '#F8FAFC',
     weight: 'heavy',
-    maxWidth: 530,
+    maxWidth: titleWidth,
     letterSpacing: 0.06,
   })}
   ${renderVectorText(model.subtitle, 164, 186, {
     size: 15.5,
     color: '#94A3B8',
     weight: 'semibold',
-    maxWidth: 530,
+    maxWidth: titleWidth,
     letterSpacing: 0.06,
   })}
 
-  <!-- Right 3-Column Tabular Metrics Ledger -->
-  <g>
-    <rect x="720" y="126" width="424" height="88" rx="6" fill="#181B22" stroke="#262A34" stroke-width="1.4"/>
-    <line x1="861" y1="138" x2="861" y2="202" stroke="#262A34" stroke-width="1.2"/>
-    <line x1="1002" y1="138" x2="1002" y2="202" stroke="#262A34" stroke-width="1.2"/>
-
-    ${renderVectorText(lblAvg, 790, 142, {
-      size: 11.5,
-      color: '#94A3B8',
-      align: 'center',
-      weight: 'bold',
-      letterSpacing: 0.1,
-    })}
-    ${renderVectorText(avgStr, 790, 168, {
-      size: 27,
-      color: placeMetricColor(model.avgPlace),
-      align: 'center',
-      weight: 'heavy',
-      letterSpacing: 0.05,
-    })}
-
-    ${renderVectorText(lblTop4, 931, 142, {
-      size: 11.5,
-      color: '#94A3B8',
-      align: 'center',
-      weight: 'bold',
-      letterSpacing: 0.1,
-    })}
-    ${renderVectorText(top4Str, 931, 168, {
-      size: 27,
-      color: '#38BDF8',
-      align: 'center',
-      weight: 'heavy',
-      letterSpacing: 0.05,
-    })}
-
-    ${renderVectorText(lblWin, 1073, 142, {
-      size: 11.5,
-      color: '#94A3B8',
-      align: 'center',
-      weight: 'bold',
-      letterSpacing: 0.1,
-    })}
-    ${renderVectorText(winStr, 1073, 168, {
-      size: 27,
-      color: '#F59E0B',
-      align: 'center',
-      weight: 'heavy',
-      letterSpacing: 0.05,
-    })}
-  </g>
+  ${ledgerSvg}
 
   <!-- Active Trait Hex Pills -->
   ${traitPillsSvg.join('\n  ')}
@@ -1148,18 +1159,23 @@ export function injectDynamicOgMeta(
   // One static share image for every link; the comp only changes the title/description
   const ogImageUrl = `${originPrefix}/brand/og-default.jpg`;
 
-  const fullTitle =
-    lang === 'en'
-      ? `${model.title} [${model.tier}-Tier • #${model.avgPlace.toFixed(2)}] · MetaTFT`
-      : `${model.title} [Hạng ${model.tier} • #${model.avgPlace.toFixed(2)} TB] · MetaTFT`;
-  const fullDesc =
-    lang === 'en'
-      ? `${model.subtitle} • Avg Place #${model.avgPlace.toFixed(2)} • Top 4 ${model.top4Rate.toFixed(
+  // Numbers only for comps with an observed sample; the rest is shared with the title and lineup alone
+  const st = model.stats;
+  const fullTitle = st
+    ? lang === 'en'
+      ? `${model.title} [${model.tier}-Tier • #${st.avgPlace.toFixed(2)}] · MetaTFT`
+      : `${model.title} [Hạng ${model.tier} • #${st.avgPlace.toFixed(2)} TB] · MetaTFT`
+    : `${model.title} · MetaTFT`;
+  const where = `${model.region} Patch ${model.patch}`;
+  const fullDesc = st
+    ? lang === 'en'
+      ? `${model.subtitle} • Avg Place #${st.avgPlace.toFixed(2)} • Top 4 ${st.top4Rate.toFixed(
           1
-        )}% • Win ${model.winRate.toFixed(1)}% (${model.region} Patch ${model.patch})`
-      : `${model.subtitle} • Hạng TB #${model.avgPlace.toFixed(2)} • Top 4 ${model.top4Rate.toFixed(
+        )}% • Win ${st.winRate.toFixed(1)}% (${where})`
+      : `${model.subtitle} • Hạng TB #${st.avgPlace.toFixed(2)} • Top 4 ${st.top4Rate.toFixed(
           1
-        )}% • Top 1 ${model.winRate.toFixed(1)}% (${model.region} Patch ${model.patch})`;
+        )}% • Top 1 ${st.winRate.toFixed(1)}% (${where})`
+    : `${model.subtitle} (${where})`;
 
   const safeTitle = escapeXml(fullTitle);
   const safeDesc = escapeXml(fullDesc);

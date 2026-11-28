@@ -38,6 +38,19 @@ Bài viết là file trong repo, deploy cùng site. Không có trang quản tr�
 
 `##`, `###`, đoạn văn, `**đậm**`, `*nghiêng*`, `` `code` ``, danh sách `-` / `1.`, `>` trích dẫn, `---`, bảng `| a | b |`, ảnh `![alt](src "chú thích")`, link `/đường-dẫn` (điều hướng trong app) hoặc `https://` (mở tab mới). Mọi thứ khác hiển thị như chữ thường. Bộ render nằm ở `src/lib/articles/article-markdown.ts`, dùng chung cho SSR và trình duyệt.
 
+### Nhúng video YouTube
+
+Một dòng riêng, ID video 11 ký tự (phần sau `v=` trong link YouTube), tiêu đề trong ngoặc kép là tùy chọn:
+
+```
+@[youtube](dQw4w9WgXcQ "Tiêu đề video")
+```
+
+- Trang chỉ tải ảnh bìa `i.ytimg.com` (nhẹ, không cookie). Bấm vào thì thay bằng player `youtube-nocookie.com` và tự phát. Khi chưa có JS hoặc bấm giữa/Ctrl+click thì mở video trên YouTube.
+- Tiêu đề hiện dưới video và là `name` của node `VideoObject` trong JSON-LD (bỏ trống thì dùng tiêu đề bài). Mỗi video khác nhau thêm một `VideoObject` với `thumbnailUrl`, `embedUrl`, `uploadDate` lấy theo ngày đăng bài viết (không biết ngày upload thật). Không có `contentUrl` vì Google yêu cầu đó là file media, không phải trang YouTube.
+- Sai ID (không đủ 11 ký tự `A-Za-z0-9_-`) hoặc tiêu đề có dấu `"` bên trong thì không thành video, dòng đó chỉ còn là chữ thường. Cùng một ID dùng hai lần thì chỉ có một `VideoObject`.
+- CSP của site không giới hạn `img-src`/`frame-src` nên ảnh `i.ytimg.com` và iframe `youtube-nocookie.com` không bị chặn (`worker/index.ts`, `public/_headers`).
+
 ## Viết lại từ bài của Riot
 
 Danh sách bài chính thức (tiếng Việt): `https://content.publishing.riotgames.com/publishing-content/v2.0/public/channel/teamfight_tactics_website/list/tft_news?locale=vi_VN&from=0&limit=200`. Nội dung từng bài nằm trong `__NEXT_DATA__` của trang bài. Mỗi patch hoặc mùa mới thì viết một bài tóm tắt. Không back-fill hàng loạt patch của các mùa cũ: nội dung cũ viết lại đại trà có rủi ro bị Google phạt "scaled content".
@@ -55,3 +68,21 @@ Danh sách bài chính thức (tiếng Việt): `https://content.publishing.riot
 - SSR: `page-seo.ts` render `NewsArticle`/`Article` JSON-LD, `og:type=article`, ảnh bìa làm ảnh OG. Chỉ bản tiếng Việt được index.
 - Nội dung bài là chunk riêng trong trình duyệt, còn trong Worker thì được inline.
 - "Tin chính thức từ Riot" trên `/news` lấy từ `GET /api/news/official` (chỉ có tiêu đề, ngày, ảnh bìa và link ra trang Riot).
+
+## Bài tự động khi Riot đăng tin mới
+
+Cron 15 phút của Worker gọi `runAutoNewsPipeline` (`src/lib/articles/auto-news-pipeline.ts`):
+
+1. Đọc 20 tin mới nhất của Riot (vi-vn). Chỉ xét bài trên trang ĐTCL, đăng trong **14 ngày**, thuộc `game-updates`, `dev` hoặc `media`, và chưa có bài viết tay nào trỏ tới nó trong `sources`.
+2. Mỗi lần chạy xử lý tối đa 1 bài: tải nội dung, nhờ Gemini (`GEMINI_API_KEY`) viết lại theo đúng văn phong của bài 18.7.
+3. Kiểm tra trước khi đăng (`auto-article-writer.ts`): ít nhất 250 từ; ≤ 6% chuỗi 10 từ trùng nguyên văn Riot; ≥ 90% con số (> 31 hoặc có dấu phân cách) phải có trong bài gốc; link sai thì bỏ link giữ chữ; bài về mùa khác mùa đang chạy thì không link tướng/tộc hệ.
+4. Đạt thì lưu vào D1 (`auto_articles`) và hiện ngay trên `/news`, trang chủ, sitemap. Trượt thì thử lại ở các lần cron sau, tối đa 3 lần. Mỗi lần đăng hoặc trượt đều báo qua Telegram.
+
+Slug theo key của Riot (`teamfight-tactics-patch-19-1` → `ban-cap-nhat-dtcl-19-1`). Ảnh bìa dùng ảnh của Riot (`cmsassets…&w=1280`).
+
+Thao tác tay:
+
+- Chạy ngay: `curl -X POST -H "Authorization: Bearer $ADMIN_SYNC_TOKEN" https://metatft.cc/api/news/sync`
+- Ép một bài cụ thể: thêm `?key=<riot-key>`.
+- Gỡ một bài tự động: `npx wrangler d1 execute metatft-db --remote --command "UPDATE auto_articles SET status='failed', attempts=9 WHERE slug='<slug>'"`.
+- Muốn sửa tay một bài tự động: chép nội dung sang `posts/{slug}.ts` cùng slug. Bài viết tay luôn được ưu tiên hơn bài tự động trùng slug.

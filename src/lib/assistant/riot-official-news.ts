@@ -39,7 +39,7 @@ const locale = (lang: Lang) => (lang === 'en' ? 'en-us' : 'vi-vn');
 const listCache = new Map<Lang, { at: number; items: RiotArticleRef[] }>();
 const articleCache = new Map<string, { at: number; text: string }>();
 
-async function fetchNextData(path: string): Promise<unknown> {
+export async function fetchNextData(path: string): Promise<unknown> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
@@ -76,6 +76,9 @@ const bladesOf = (data: unknown): Blade[] =>
 export function htmlToText(html: string): string {
   return html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+    // Table rows → "| a | b |" lines (patch notes put stat changes in tables)
+    .replace(/<tr[^>]*>/gi, '\n|')
+    .replace(/<\/t[dh]>/gi, ' |')
     .replace(/<h[1-4][^>]*>/gi, '\n## ')
     .replace(/<li[^>]*>/gi, '\n- ')
     .replace(/<br\s*\/?>|<\/(p|div|li|h[1-6]|tr|blockquote)>/gi, '\n')

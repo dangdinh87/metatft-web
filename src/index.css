@@ -479,6 +479,58 @@
   font-size: 12px;
   text-align: center;
 }
+/* Lite YouTube embed (@[youtube](ID "Title")): thumbnail link, swapped for an iframe on click.
+   hqdefault is 4:3 with black bars, so a 16:9 cover crop trims exactly the bars. */
+.article-prose .article-video a {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #181b22;
+  text-decoration: none;
+}
+.article-prose .article-video a:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 2px;
+}
+.article-prose .article-video img {
+  height: 100%;
+  object-fit: cover;
+}
+.article-prose .article-video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56px;
+  height: 40px;
+  margin: -20px 0 0 -28px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(11, 12, 16, 0.82);
+}
+.article-prose .article-video-play::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -8px 0 0 -5px;
+  border-style: solid;
+  border-width: 8px 0 8px 14px;
+  border-color: transparent transparent transparent #f3f4f6;
+}
+.article-prose .article-video a:hover .article-video-play {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(11, 12, 16, 0.95);
+}
+.article-prose .article-video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  background: #000;
+}
 /* Wide tables scroll inside their own box instead of widening the page on phones */
 .article-prose .article-table {
   overflow-x: auto;

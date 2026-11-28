@@ -41,6 +41,7 @@ import { HomeFaq } from './components/seo/HomeFaq';
 import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
 import { SiteFooter } from './components/seo/SiteFooter';
+import { isSet19TeaserVisible } from './lib/set19/set19-launch';
 import type { DbSubTab } from './components/database/DatabasePage';
 
 function isEntityHub(tab: string | null | undefined): tab is EntityHub {
@@ -55,6 +56,7 @@ const loadRankToolsPage = () => import('./components/tools/RankToolsPage');
 const loadEntityDetailRouter = () => import('./components/details/EntityDetailRouter');
 const loadNewsListPage = () => import('./components/articles/NewsListPage');
 const loadArticleDetailPage = () => import('./components/articles/ArticleDetailPage');
+const loadSet19Page = () => import('./components/set19/Set19Page');
 const preloadNewsPages = () => {
   void loadNewsListPage();
   void loadArticleDetailPage();
@@ -80,6 +82,9 @@ const EntityDetailRouter = lazy(() =>
 );
 const NewsListPage = lazy(loadNewsListPage);
 const ArticleDetailPage = lazy(loadArticleDetailPage);
+const Set19Page = lazy(loadSet19Page);
+// Launch-week strip above the tier list: its own chunk (and CSS), with a same-height placeholder
+const Set19Teaser = lazy(() => import('./components/set19/Set19Teaser').then((m) => ({ default: m.Set19Teaser })));
 
 function preloadPageChunk(tab: PageTab): void {
   switch (tab) {
@@ -178,9 +183,16 @@ interface AppUrlState {
   hub: EntityHub | null;
   /** /legal page open (shown instead of the tab content) */
   legal: boolean;
+  /** /leaderboards: the players tab in ladder view */
+  leaderboard: boolean;
   /** /news (slug null) or /news/{slug} open (shown instead of the tab content) */
   news: { slug: string | null } | null;
+  /** /set-19 launch landing open (shown instead of the tab content) */
+  set19: boolean;
 }
+
+/** Query params owned by the stats explorer (see StatsExplorerPage) */
+const EXPLORER_PARAMS = ['type', 'unit', 'trait', 'item'] as const;
 
 /** Builds the canonical-style URL (path + remaining filters) for the given app state. */
 function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): string {
@@ -192,8 +204,10 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     detail: state.detail,
     player,
     hub: state.tab === 'database' ? state.hub : null,
+    leaderboard: state.tab === 'players' && !player && !state.detail && state.leaderboard,
     legal: state.legal && !state.detail,
     news: state.detail ? null : state.news,
+    set19: state.set19 && !state.detail,
     // The PBE set is shown (via /pbe or ?set=); its tier list lives at /pbe
     pbe: isPbeActive(),
   });
@@ -217,6 +231,9 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     url.searchParams.delete('title');
   }
   if (state.tab !== 'comps') url.searchParams.delete('comp');
+  // The explorer's filters (?type=&unit=&trait=&item=) ride the URL only while the explorer itself is shown
+  const explorerShown = state.tab === 'explorer' && !state.detail && !state.legal && !state.news && !state.set19;
+  if (!explorerShown) for (const key of EXPLORER_PARAMS) url.searchParams.delete(key);
   // Outside /pbe, keep the PBE dataset across reloads with ?set=
   if (isPbeActive() && !(state.tab === 'comps' && !state.detail)) url.searchParams.set('set', String(PBE_SET!.setNumber));
   else url.searchParams.delete('set');
@@ -334,6 +351,12 @@ export function App() {
   const [newsRoute, setNewsRoute] = useState<{ slug: string | null } | null>(
     () => parseSitePath(window.location.pathname)?.news ?? null
   );
+  const [set19Open, setSet19Open] = useState<boolean>(
+    () => Boolean(parseSitePath(window.location.pathname)?.set19)
+  );
+  const [leaderboardOpen, setLeaderboardOpen] = useState<boolean>(
+    () => Boolean(parseSitePath(window.location.pathname)?.leaderboard)
+  );
   const [dbHub, setDbHub] = useState<EntityHub | null>(
     () => parseSitePath(window.location.pathname)?.hub ?? null
   );
@@ -342,6 +365,9 @@ export function App() {
   );
   const [playerSearchQuery, setPlayerSearchQuery] = useState<string>(() => activePlayer?.riotId ?? '');
   const [cmdOpen, setCmdOpen] = useState(false);
+  // Launch-week teaser above the tier list: live set, VI/EN, gone after 2026-12-09
+  const [teaserWindowOpen] = useState(() => isSet19TeaserVisible());
+  const showSet19Teaser = teaserWindowOpen && !isPbeActive() && (locale === 'vi' || locale === 'en');
 
   // Latest URL-relevant state for stable callbacks (avoids re-creating every navigation handler)
   const urlStateRef = useRef<AppUrlState>({
@@ -352,8 +378,10 @@ export function App() {
     rankFilter,
     player: activePlayer,
     hub: dbHub,
+    leaderboard: leaderboardOpen,
     legal: legalOpen,
     news: newsRoute,
+    set19: set19Open,
   });
   urlStateRef.current = {
     lang: locale,
@@ -363,8 +391,10 @@ export function App() {
     rankFilter,
     player: activePlayer,
     hub: dbHub,
+    leaderboard: leaderboardOpen,
     legal: legalOpen,
     news: newsRoute,
+    set19: set19Open,
   };
 
   const pushAppUrl = useCallback(
@@ -410,9 +440,10 @@ export function App() {
   const handleNavigateDetail = useCallback(
     (nextRoute: DetailRoute) => {
       void loadEntityDetailRouter();
-      pushAppUrl({ detail: nextRoute, legal: false, news: null }, { state: { tftDetail: true } });
+      pushAppUrl({ detail: nextRoute, legal: false, news: null, set19: false }, { state: { tftDetail: true } });
       setLegalOpen(false);
       setNewsRoute(null);
+      setSet19Open(false);
       setDetailRoute(nextRoute);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -461,15 +492,17 @@ export function App() {
       rankFilter,
       player: activePlayer,
     hub: dbHub,
+    leaderboard: leaderboardOpen,
     legal: legalOpen,
     news: newsRoute,
+    set19: set19Open,
     });
     if (next !== currentRelativeUrl()) {
       window.history.replaceState(window.history.state, '', next);
     }
     document.documentElement.lang = LOCALES[locale].htmlLang;
     applyClientSeo(window.location.pathname);
-  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, legalOpen, newsRoute]);
+  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, newsRoute, set19Open]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -479,8 +512,10 @@ export function App() {
       const profile = parseSitePath(window.location.pathname)?.player ?? null;
       setActivePlayer(profile);
       setDbHub(parseSitePath(window.location.pathname)?.hub ?? null);
+      setLeaderboardOpen(Boolean(parseSitePath(window.location.pathname)?.leaderboard));
       setLegalOpen(Boolean(parseSitePath(window.location.pathname)?.legal));
       setNewsRoute(parseSitePath(window.location.pathname)?.news ?? null);
+      setSet19Open(Boolean(parseSitePath(window.location.pathname)?.set19));
       if (profile) {
         setPlayerSearchQuery(profile.riotId);
         if (isValidRegion(profile.region)) setRegion(profile.region as StatsRegion);
@@ -532,9 +567,11 @@ export function App() {
 
   const handleTabChange = useCallback(
     (nextTab: PageTab) => {
-      pushAppUrl({ tab: nextTab, detail: null, hub: null, legal: false, news: null });
+      pushAppUrl({ tab: nextTab, detail: null, hub: null, leaderboard: false, legal: false, news: null, set19: false });
+      setLeaderboardOpen(false);
       setLegalOpen(false);
       setNewsRoute(null);
+      setSet19Open(false);
       setDbHub(null);
       setDetailRoute(null);
       setActiveTab(nextTab);
@@ -542,9 +579,15 @@ export function App() {
     [pushAppUrl]
   );
 
+  const handlePlayersViewChange = useCallback((mode: 'profile' | 'leaderboard') => {
+    setLeaderboardOpen(mode === 'leaderboard');
+    if (mode === 'leaderboard') setActivePlayer(null);
+  }, []);
+
   const handleOpenNews = useCallback(() => {
-    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, news: { slug: null } });
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, news: { slug: null }, set19: false });
     setLegalOpen(false);
+    setSet19Open(false);
     setDbHub(null);
     setDetailRoute(null);
     setNewsRoute({ slug: null });
@@ -552,13 +595,28 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [pushAppUrl]);
 
+  const handleOpenSet19 = useCallback(() => {
+    void loadSet19Page();
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, news: null, set19: true });
+    setLegalOpen(false);
+    setNewsRoute(null);
+    setDbHub(null);
+    setDetailRoute(null);
+    setSet19Open(true);
+    setActiveTab('comps');
+    window.scrollTo({ top: 0 });
+  }, [pushAppUrl]);
+
   const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
     void loadTeamBuilderPage();
     pushAppUrl(
-      { tab: 'builder', detail: null },
+      { tab: 'builder', detail: null, legal: false, news: null, set19: false },
       { dropParams: ['build', 'title', 'comp'] }
     );
     setDetailRoute(null);
+    setSet19Open(false);
+    setLegalOpen(false);
+    setNewsRoute(null);
     setBuilderUnits(units.map((u) => ({ ...u, items: [...u.items] })));
     if (title) setBuilderTitle(title);
     setActiveTab('builder');
@@ -572,8 +630,11 @@ export function App() {
         ? (profileRegion.toUpperCase() as RegionCode)
         : urlStateRef.current.region;
     const player = riotId.includes('#') ? { region: nextRegion, riotId } : null;
-    pushAppUrl({ tab: 'players', detail: null, region: nextRegion, player });
+    pushAppUrl({ tab: 'players', detail: null, region: nextRegion, player, legal: false, news: null, set19: false });
     setDetailRoute(null);
+    setSet19Open(false);
+    setLegalOpen(false);
+    setNewsRoute(null);
     setActivePlayer(player);
     setRegion(nextRegion);
     setPlayerSearchQuery(riotId);
@@ -597,11 +658,14 @@ export function App() {
   return (
     <div className="relative isolate min-h-screen flex flex-col text-[#E4E7EC]">
       {/* Season art only on browsing pages; table pages (ladder, stats) stay on a plain canvas */}
-      <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer'} />
+      <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer' || (set19Open && !detailRoute)} />
       <Navbar
         // The legal page is not a tab: no nav item is highlighted while it is open
-        activeTab={(legalOpen || newsRoute) && !detailRoute ? ('' as PageTab) : activeTab}
+        activeTab={(legalOpen || newsRoute || set19Open) && !detailRoute ? ('' as PageTab) : activeTab}
         newsActive={Boolean(newsRoute) && !detailRoute}
+        set19Active={set19Open && !detailRoute}
+        onOpenSet19={handleOpenSet19}
+        onPreloadSet19={() => void loadSet19Page()}
         onOpenNews={handleOpenNews}
         onPreloadNews={preloadNewsPages}
         onTabChange={handleTabChange}
@@ -621,13 +685,17 @@ export function App() {
               ? `${detailRoute.kind}:${detailRoute.id}`
               : newsRoute
                 ? `news:${newsRoute.slug ?? ''}`
-                : activeTab
+                : set19Open
+                  ? 'set19'
+                  : activeTab
           }
           lang={lang}
         >
         <Suspense fallback={<TacticalTabFallback />}>
           {legalOpen && !detailRoute ? (
             <LegalPage />
+          ) : set19Open && !detailRoute ? (
+            <Set19Page />
           ) : newsRoute && !detailRoute ? (
             newsRoute.slug ? <ArticleDetailPage slug={newsRoute.slug} /> : <NewsListPage />
           ) : detailRoute ? (
@@ -650,6 +718,11 @@ export function App() {
             >
               {activeTab === 'comps' && (
                 <>
+                  {showSet19Teaser && (
+                    <Suspense fallback={<div aria-hidden="true" className="mb-3 h-[60px]" />}>
+                      <Set19Teaser />
+                    </Suspense>
+                  )}
                   <MetaCompsPage
                     region={region}
                     rankFilter={rankFilter}
@@ -682,6 +755,8 @@ export function App() {
                   onRegionChange={setRegion}
                   onOpenInBuilder={handleOpenInBuilder}
                   onPlayerLoaded={handlePlayerLoaded}
+                  initialView={leaderboardOpen ? 'leaderboard' : 'profile'}
+                  onViewModeChange={handlePlayersViewChange}
                 />
               )}
               {activeTab === 'database' && (

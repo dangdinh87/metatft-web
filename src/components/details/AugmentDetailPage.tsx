@@ -20,10 +20,11 @@ import type {
   EntityStatRow,
   MetaComp,
   MetaSyncStatus,
-  TierRank,
   Trait,
 } from '../../types/tft';
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
+import { fetchAugmentStages } from '../../lib/stats/insights-client';
+import type { AugmentStageInsight, AugmentStageStat } from '../../lib/stats/insights-types';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { ItemIcon } from '../common/ItemIcon';
@@ -75,10 +76,6 @@ function localizeAugCategoryLabel(cat: CanonicalAugCategory, lang: Language): st
   if (cat === 'items') return 'Trang bị';
   if (cat === 'traits') return 'Tộc / Hệ';
   return 'Giao tranh';
-}
-
-function clampVal(v: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, v));
 }
 
 /** Observed placement shares (%); null when no sampled histogram exists. */
@@ -155,7 +152,8 @@ function detectLinkedTrait(aug: Augment): Trait | undefined {
 interface StageEvaluation {
   stage: '2-1' | '3-2' | '4-2';
   offered: boolean;
-  fitScore: number;
+  /** Sampled placement when this augment was taken at this stage (absent = heuristic fit only) */
+  live?: AugmentStageStat;
   verdictLabel: string;
   verdictTone: 'good' | 'ok' | 'bad' | 'muted';
   note: string;
@@ -205,6 +203,19 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
     };
   }, [region, rankFilter, lang, trackLive]);
 
+  // Real placement by pick stage, when ranked games report augments (null = keep the heuristic fit)
+  const [stageStats, setStageStats] = useState<AugmentStageInsight | null>(null);
+  const augApiName = aug?.apiName;
+  useEffect(() => {
+    let cancelled = false;
+    setStageStats(null);
+    if (!augApiName) return;
+    trackLive(fetchAugmentStages(augApiName, region, rankFilter)).then((d) => !cancelled && setStageStats(d));
+    return () => {
+      cancelled = true;
+    };
+  }, [augApiName, region, rankFilter, trackLive]);
+
   const augStatsMap = useMemo(() => {
     const map = new Map<string, EntityStatRow>();
     for (const r of augRows) {
@@ -228,50 +239,20 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
     [aug]
   );
 
-  const kpi = useMemo((): {
-    tier: TierRank;
-    games: number | null;
-    avgPlace: number;
-    placeDelta: number;
-    top4Rate: number;
-    winRate: number;
-    pickRate: number;
-    placeHist: number[] | null;
-    estimated: boolean;
-  } => {
-    if (!aug) {
-      return {
-        tier: 'B',
-        games: null,
-        avgPlace: 4.5,
-        placeDelta: 0,
-        top4Rate: 0,
-        winRate: 0,
-        pickRate: 0,
-        placeHist: null,
-        estimated: true,
-      };
-    }
-    const avg = liveRow?.avgPlace ?? aug.avgPlace;
-    const delta = liveRow?.placeDelta ?? Number((avg - 4.5).toFixed(2));
-    const top4 = liveRow?.top4Rate ?? aug.top4Rate;
-    const win = liveRow?.winRate ?? aug.winRate;
-    const pick = liveRow?.pickRate ?? aug.pickRate;
-    const games = liveRow?.games ?? null;
-    const tier = liveRow?.tier ?? aug.tierRank;
-
+  // Observed stats only. Riot's match API does not report augments, so usually there are none and the
+  // page shows the description without numbers. The bundled baseline values are never displayed.
+  const kpi = useMemo(() => {
+    if (!liveRow) return null;
     return {
-      tier,
-      games,
-      avgPlace: avg,
-      placeDelta: delta,
-      top4Rate: top4,
-      winRate: win,
-      pickRate: pick,
-      placeHist: normalizeHist(liveRow?.placeHist),
-      estimated: !liveRow,
+      tier: liveRow.tier,
+      avgPlace: liveRow.avgPlace,
+      placeDelta: liveRow.placeDelta,
+      top4Rate: liveRow.top4Rate,
+      winRate: liveRow.winRate,
+      pickRate: liveRow.pickRate,
+      placeHist: normalizeHist(liveRow.placeHist),
     };
-  }, [aug, liveRow]);
+  }, [liveRow]);
 
   // Alternative Augments in Same Tier & Category
   const alternativeAugments = useMemo(() => {
@@ -283,25 +264,21 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           cand.tierLevel === aug.tierLevel &&
           resolveAugCategoryKey(cand) === catKey
       )
-      .map((cand) => {
-        const st = augStatsMap.get(cand.apiName);
-        const avg = st?.avgPlace ?? cand.avgPlace;
-        const delta = st?.placeDelta ?? Number((avg - 4.5).toFixed(2));
-        const top4 = st?.top4Rate ?? cand.top4Rate;
-        const games = st?.games ?? null;
-        const tier = st?.tier ?? cand.tierRank;
-        return { aug: cand, avgPlace: avg, delta, top4Rate: top4, games, tier, live: Boolean(st) };
-      })
-      .sort((a, b) => a.avgPlace - b.avgPlace);
+      .map((cand) => ({ aug: cand, row: augStatsMap.get(cand.apiName) }))
+      // Observed ones first, best average place on top; the rest keep the catalogue order
+      .sort((a, b) => {
+        const av = a.row?.avgPlace ?? Infinity;
+        const bv = b.row?.avgPlace ?? Infinity;
+        return av === bv ? 0 : av - bv;
+      });
 
     return samePool.slice(0, 12);
   }, [aug, catKey, augStatsMap]);
 
-  // Stage fit. Heuristic by augment category and tier, not sampled: the UI tags it "Ước tính".
+  // Stage advice by augment category (editorial text, no numbers). A verdict is only given when sampled
+  // stage placements exist.
   const stageEvaluations = useMemo<StageEvaluation[]>(() => {
     if (!aug) return [];
-    const baseScoreMap: Record<TierRank, number> = { S: 91, A: 79, B: 66, C: 52, D: 40 };
-    const baseScore = baseScoreMap[kpi.tier] ?? 66;
     const hasStageRestrictions = Boolean(aug.stages && aug.stages.length > 0);
 
     // [scoreShift, placeShift, note] per category and stage
@@ -338,7 +315,6 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         return {
           stage,
           offered: false,
-          fitScore: 0,
           verdictLabel: tx('Not offered', 'Không xuất hiện'),
           verdictTone: 'muted',
           note: tx(
@@ -349,34 +325,35 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         };
       }
 
-      // Placement shift is not shown: no per-stage sample exists, only the heuristic fit score
-      const [scoreShift, , note] = table[catKey][stage];
-      const fitScore = Math.round(clampVal(baseScore + scoreShift, 28, 99));
+      const note = table[catKey][stage][2];
+      const live = stageStats?.stages.find((st) => st.stage === stage);
 
-      let verdictLabel: string;
-      let verdictTone: StageEvaluation['verdictTone'];
-      if (fitScore >= 82) {
-        verdictLabel = tx('Take it', 'Chọn ngay');
-        verdictTone = 'good';
-      } else if (fitScore >= 66) {
-        verdictLabel = tx('Viable', 'Dùng được');
-        verdictTone = 'ok';
-      } else {
-        verdictLabel = tx('Consider reroll', 'Cân nhắc đổi');
-        verdictTone = 'bad';
+      let verdictLabel = '';
+      let verdictTone: StageEvaluation['verdictTone'] = 'muted';
+      if (live) {
+        if (live.avgPlace <= 4.3) {
+          verdictLabel = tx('Take it', 'Chọn ngay');
+          verdictTone = 'good';
+        } else if (live.avgPlace <= 4.7) {
+          verdictLabel = tx('Viable', 'Dùng được');
+          verdictTone = 'ok';
+        } else {
+          verdictLabel = tx('Consider reroll', 'Cân nhắc đổi');
+          verdictTone = 'bad';
+        }
       }
 
       return {
         stage,
         offered: true,
-        fitScore,
+        live,
         verdictLabel,
         verdictTone,
         note,
       };
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
-  }, [aug, kpi.tier, catKey, lang]);
+  }, [aug, catKey, lang, stageStats]);
 
   // When to take it and when to reroll. Plain advice by augment category.
   const executionChecklist = useMemo(() => {
@@ -558,9 +535,11 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   const syncLabel = syncInfo
     ? regionName(t(`region.${region}`))
     : '';
-  const top4Share = kpi.placeHist ? kpi.placeHist.slice(0, 4).reduce((a, b) => a + b, 0) : null;
-  const synergyEstimated = synergyChampions.some((r) => !r.live);
-  const alternativesEstimated = alternativeAugments.slice(0, 8).some((r) => !r.live);
+  const top4Share = kpi?.placeHist ? kpi.placeHist.slice(0, 4).reduce((a, b) => a + b, 0) : null;
+  const hasLiveSynergy = synergyChampions.some((r) => r.live);
+  const synergyEstimated = hasLiveSynergy && synergyChampions.some((r) => !r.live);
+
+  const hasLiveStages = stageEvaluations.some((ev) => ev.live);
 
   const toneColor: Record<StageEvaluation['verdictTone'], string> = {
     good: '#10B981',
@@ -628,7 +607,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <MetallicTierBadge tier={kpi.tier} size="lg" />
+                {kpi && <MetallicTierBadge tier={kpi.tier} size="lg" />}
                 <h1 className="font-tft-display text-xl sm:text-2xl text-[#F3F4F6] leading-tight">
                   {augName}
                 </h1>
@@ -681,49 +660,54 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
 
         <div className="my-4 h-px bg-white/[0.06]" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5">
-          <div>
-            <SectionHead
-              lang={lang}
-              title={tx('Augment stats', 'Chỉ số lõi')}
-              estimated={kpi.estimated}
-            />
-            <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3.5">
-              <Stat
-                label={t('comps.metric.avgPlace')}
-                value={kpi.avgPlace.toFixed(2)}
-                color={placeColor(kpi.avgPlace)}
-              />
-              <Stat
-                label={t('stats.col.placeDelta')}
-                value={<PlaceDelta delta={kpi.placeDelta} />}
-                color={deltaColor(kpi.placeDelta)}
-              />
-              <Stat label={t('comps.metric.top4')} value={`${kpi.top4Rate.toFixed(1)}%`} />
-              <Stat label={t('comps.metric.win')} value={`${kpi.winRate.toFixed(1)}%`} />
-              <Stat label={t('comps.metric.pick')} value={`${kpi.pickRate.toFixed(1)}%`} />
+        {kpi ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5">
+            <div>
+              <SectionHead lang={lang} title={tx('Augment stats', 'Chỉ số lõi')} />
+              <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3.5">
+                <Stat
+                  label={t('comps.metric.avgPlace')}
+                  value={kpi.avgPlace.toFixed(2)}
+                  color={placeColor(kpi.avgPlace)}
+                />
+                <Stat
+                  label={t('stats.col.placeDelta')}
+                  value={<PlaceDelta delta={kpi.placeDelta} />}
+                  color={deltaColor(kpi.placeDelta)}
+                />
+                <Stat label={t('comps.metric.top4')} value={`${kpi.top4Rate.toFixed(1)}%`} />
+                <Stat label={t('comps.metric.win')} value={`${kpi.winRate.toFixed(1)}%`} />
+                <Stat label={t('comps.metric.pick')} value={`${kpi.pickRate.toFixed(1)}%`} />
+              </div>
             </div>
-          </div>
 
-          {kpi.placeHist && (
-          <div>
-            <SectionHead
-              lang={lang}
-              title={tx('Placement distribution', 'Phân bố hạng')}
-              right={
-                top4Share !== null ? (
-                  <span className="text-[11px] text-[#8B919C]">
-                    Top 4 <span className="font-mono-num text-[#E5E7EB]">{top4Share.toFixed(1)}%</span>
-                  </span>
-                ) : undefined
-              }
-            />
-            <div className="mt-3">
-              <PlaceBars hist={kpi.placeHist} />
-            </div>
+            {kpi.placeHist && (
+              <div>
+                <SectionHead
+                  lang={lang}
+                  title={tx('Placement distribution', 'Phân bố hạng')}
+                  right={
+                    top4Share !== null ? (
+                      <span className="text-[11px] text-[#8B919C]">
+                        Top 4 <span className="font-mono-num text-[#E5E7EB]">{top4Share.toFixed(1)}%</span>
+                      </span>
+                    ) : undefined
+                  }
+                />
+                <div className="mt-3">
+                  <PlaceBars hist={kpi.placeHist} />
+                </div>
+              </div>
+            )}
           </div>
-          )}
-        </div>
+        ) : (
+          <p className="text-[12px] text-[#9CA3AF]">
+            {tx(
+              'Riot does not publish augment data per match, so this section only has descriptions.',
+              'Riot không công bố dữ liệu Lõi Nâng Cấp theo trận, nên mục này chỉ có mô tả.'
+            )}
+          </p>
+        )}
       </div>
 
       {/* 3. Stage fit and when to pick or reroll */}
@@ -731,11 +715,17 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         <SectionHead
           lang={lang}
           title={tx('When to take it', 'Nên lấy ở vòng nào')}
-          sub={tx(
-            'Fit by stage, based on the augment category and tier',
-            'Mức phù hợp theo từng vòng, dựa trên nhóm và bậc của lõi'
-          )}
-          estimated
+          sub={
+            hasLiveStages
+              ? tx(
+                  'Average place of ranked games that took it at each stage',
+                  'Hạng trung bình của các ván xếp hạng khi chọn lõi này ở từng vòng'
+                )
+              : tx(
+                  'Advice by stage, based on the augment category',
+                  'Gợi ý theo từng vòng, dựa trên nhóm của lõi'
+                )
+          }
         />
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-y-4 md:gap-y-0 md:divide-x md:divide-white/[0.06]">
@@ -748,30 +738,22 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                 <span className="text-[12px] font-semibold text-[#F3F4F6]">
                   {tx('Stage', 'Vòng')} <span className="font-mono-num">{ev.stage}</span>
                 </span>
-                <span
-                  className="text-[11px] font-medium whitespace-nowrap"
-                  style={{ color: toneColor[ev.verdictTone] }}
-                >
-                  {ev.verdictLabel}
-                </span>
+                {ev.verdictLabel && (
+                  <span
+                    className="text-[11px] font-medium whitespace-nowrap"
+                    style={{ color: toneColor[ev.verdictTone] }}
+                  >
+                    {ev.verdictLabel}
+                  </span>
+                )}
               </div>
 
-              {ev.offered && (
-                <>
-                  <div className="mt-2.5 flex items-end justify-between gap-2">
-                    <Stat label={tx('Fit', 'Mức phù hợp')} value={`${ev.fitScore}/100`} />
-                  </div>
-                  <div className="mt-2 h-1 w-full rounded-full bg-white/[0.06] overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${ev.fitScore}%`,
-                        backgroundColor:
-                          ev.verdictTone === 'ok' ? '#9CA3AF' : toneColor[ev.verdictTone],
-                      }}
-                    />
-                  </div>
-                </>
+              {ev.offered && ev.live && (
+                <div className="mt-2.5 flex items-end gap-5">
+                  <Stat label={t('comps.metric.avgPlace')} value={ev.live.avgPlace.toFixed(2)} color={placeColor(ev.live.avgPlace)} />
+                  <Stat label="Top 4" value={ev.live.top4Rate.toFixed(0)} unit="%" />
+                  <Stat label={tx('Pick', 'TL chọn')} value={ev.live.pickRate.toFixed(0)} unit="%" />
+                </div>
               )}
 
               <p className="mt-2.5 text-[12px] leading-relaxed text-[#D1D5DB]">{ev.note}</p>
@@ -835,17 +817,20 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                     </div>
                   </EntityLink>
 
-                  <div className="text-right shrink-0 leading-tight">
-                    <div
-                      className="font-mono-num text-[12px] font-semibold"
-                      style={{ color: placeColor(comp.avgPlace) }}
-                    >
-                      {comp.avgPlace.toFixed(2)}
+                  {/* Seeded comps with no ranked boards behind them have no numbers to show */}
+                  {(comp.gamesSampled ?? 0) > 0 && (
+                    <div className="text-right shrink-0 leading-tight">
+                      <div
+                        className="font-mono-num text-[12px] font-semibold"
+                        style={{ color: placeColor(comp.avgPlace) }}
+                      >
+                        {comp.avgPlace.toFixed(2)}
+                      </div>
+                      <div className="text-[10px] text-[#8B919C]">
+                        <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span> Top 4
+                      </div>
                     </div>
-                    <div className="text-[10px] text-[#8B919C]">
-                      <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span> Top 4
-                    </div>
-                  </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
@@ -867,8 +852,13 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] text-[#8B919C]">
-                    {comp.playstyle} · {tx('Win', 'Top 1')}:{' '}
-                    <span className="font-mono-num">{comp.winRate.toFixed(1)}%</span>
+                    {comp.playstyle}
+                    {(comp.gamesSampled ?? 0) > 0 && (
+                      <>
+                        {' · '}
+                        {tx('Win', 'Top 1')}: <span className="font-mono-num">{comp.winRate.toFixed(1)}%</span>
+                      </>
+                    )}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <EntityLink kind="comp" id={comp.id} className={GHOST_BTN_SM}>
@@ -895,7 +885,11 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           <SectionHead
             lang={lang}
             title={tx('Champions that pair well', 'Tướng đi tốt với lõi này')}
-            sub={tx('Units that place higher when you take this augment', 'Các tướng có hạng tốt hơn khi bạn lấy lõi này')}
+            sub={
+              hasLiveSynergy
+                ? tx('Units that place higher when you take this augment', 'Các tướng có hạng tốt hơn khi bạn lấy lõi này')
+                : tx('Carries of the comps that list this augment as a guide pick', 'Tướng chủ lực của các đội hình có đề xuất lõi này')
+            }
             estimated={synergyEstimated}
           />
 
@@ -998,7 +992,6 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
             'Compare with options offered in the same tier slot',
             'So sánh với các lựa chọn cùng bậc khi cân nhắc đổi lõi'
           )}
-          estimated={alternativesEstimated}
         />
 
         <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-1">
@@ -1025,26 +1018,28 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                       </span>
                     </span>
                   </div>
-                  <MetallicTierBadge tier={alt.tier} size="sm" />
+                  {alt.row && <MetallicTierBadge tier={alt.row.tier} size="sm" />}
                 </div>
 
                 <p className="text-[11px] text-[#9CA3AF] line-clamp-2 leading-snug">
                   {cleanDescLines(locDesc(alt.aug)).join(' ')}
                 </p>
 
-                <div className="flex items-center justify-end text-[11px]">
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      className="font-mono-num font-semibold"
-                      style={{ color: placeColor(alt.avgPlace) }}
-                    >
-                      {alt.avgPlace.toFixed(2)}
+                {alt.row && (
+                  <div className="flex items-center justify-end text-[11px]">
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        className="font-mono-num font-semibold"
+                        style={{ color: placeColor(alt.row.avgPlace) }}
+                      >
+                        {alt.row.avgPlace.toFixed(2)}
+                      </span>
+                      <span style={{ color: deltaColor(alt.row.placeDelta) }}>
+                        <PlaceDelta delta={alt.row.placeDelta} />
+                      </span>
                     </span>
-                    <span style={{ color: deltaColor(alt.delta) }}>
-                      <PlaceDelta delta={alt.delta} />
-                    </span>
-                  </span>
-                </div>
+                  </div>
+                )}
               </EntityLink>
             </AugmentTooltipTrigger>
           ))}

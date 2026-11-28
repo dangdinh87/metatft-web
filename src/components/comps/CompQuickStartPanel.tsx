@@ -7,6 +7,7 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftSegmented } from '../primitives/TftSegmented';
+import { UnitPresenceBlock } from './comp-signals-ui';
 
 /**
  * Blitz-style "Bắt Đầu Nhanh" (Quick Start) body for an expanded comp card.
@@ -373,6 +374,18 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         </div>
       </div>
     </div>
+
+        {((comp.coreUnits?.length ?? 0) > 0 || (comp.flexUnits?.length ?? 0) > 0) && (
+          <SubCard
+            title={tx('Core and flex units', 'Tướng cốt lõi và linh hoạt')}
+            subtitle={tx(
+              'Share of ranked boards of this comp that field each unit',
+              'Tỉ lệ đội hình xếp hạng của đội hình này có mặt từng tướng'
+            )}
+          >
+            <UnitPresenceBlock comp={comp} />
+          </SubCard>
+        )}
 
         {winConditions.length > 0 && (
           <SubCard

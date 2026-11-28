@@ -1,0 +1,125 @@
+/**
+ * Signals read off a comp's observed boards: which units it fields, how it moved against the previous
+ * patch, and the tags that follow from them. Pure (no I/O); meta-engine calls these while it computes
+ * each comp's metrics. Every function returns nothing rather than a guess when the sample is too thin.
+ */
+import { champById } from '../../data/gameData';
+import type { CompPatchTrend, UnitPresence } from '../../types/tft';
+import type { StoredParticipantUnit } from '../db/schema';
+import type { DerivedTagKey } from '../comp-derived-tags';
+import { comparePatch, parsePatch } from '../stats/insights-compute';
+
+/** The slice of a parsed board these signals read (meta-engine's ParsedBoardRecord satisfies it). */
+export interface SignalBoard {
+  placement: number;
+  level: number;
+  patch: string | null;
+  units: StoredParticipantUnit[];
+}
+
+/** A unit on at least this share of a comp's boards is core; from FLEX_MIN_SHARE up to it, flex */
+export const CORE_SHARE = 0.8;
+export const FLEX_MIN_SHARE = 0.3;
+const FLEX_LIST_CAP = 10;
+/** A 1-3 cost unit that is 3-star on at least this share of boards means the comp rerolls */
+const REROLL_THREE_STAR_SHARE = 0.5;
+/** Boards finishing in the top half that the median final level is read from (a board knocked out early stops at a lower level) */
+const LEVEL_SAMPLE_MAX_PLACE = 4;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Distinct, non-summon units of one board */
+function boardChampIds(board: SignalBoard): string[] {
+  const ids = new Set<string>();
+  for (const u of board.units) {
+    if (!u.isSummon && champById.has(u.champId)) ids.add(u.champId);
+  }
+  return [...ids];
+}
+
+/** Share of the comp's boards each unit appears on, split into core (>= 80%) and flex (30-80%) */
+export function computeUnitPresence(
+  boards: SignalBoard[],
+  minGames: number
+): { core: UnitPresence[]; flex: UnitPresence[] } | null {
+  if (boards.length < minGames) return null;
+  const counts = new Map<string, number>();
+  for (const b of boards) {
+    for (const id of boardChampIds(b)) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const core: UnitPresence[] = [];
+  const flex: UnitPresence[] = [];
+  for (const [champId, count] of counts) {
+    const share = count / boards.length;
+    if (share >= CORE_SHARE) core.push({ champId, share: round1(share * 100) });
+    else if (share >= FLEX_MIN_SHARE) flex.push({ champId, share: round1(share * 100) });
+  }
+  const byShare = (a: UnitPresence, b: UnitPresence) => b.share - a.share || a.champId.localeCompare(b.champId);
+  return { core: core.sort(byShare), flex: flex.sort(byShare).slice(0, FLEX_LIST_CAP) };
+}
+
+/**
+ * The two newest patches among a region's boards, newest first. Null with a single patch (or none that
+ * parses): there is nothing to compare against.
+ */
+export function resolvePatchPair(boards: ReadonlyArray<{ patch: string | null }>): { current: string; previous: string } | null {
+  const patches = [...new Set(boards.map((b) => b.patch).filter((p): p is string => Boolean(p && parsePatch(p))))];
+  if (patches.length < 2) return null;
+  patches.sort((a, b) => comparePatch(b, a));
+  return { current: patches[0], previous: patches[1] };
+}
+
+/** Avg place on the current patch against the previous one; both sides need `minGames` boards */
+export function computePatchTrend(
+  boards: SignalBoard[],
+  pair: { current: string; previous: string } | null,
+  minGames: number
+): CompPatchTrend | null {
+  if (!pair) return null;
+  const avgOn = (patch: string): { avg: number; n: number } => {
+    const places = boards.filter((b) => b.patch === patch).map((b) => b.placement);
+    return { avg: places.reduce((a, b) => a + b, 0) / Math.max(1, places.length), n: places.length };
+  };
+  const cur = avgOn(pair.current);
+  const prev = avgOn(pair.previous);
+  if (cur.n < minGames || prev.n < minGames) return null;
+  return {
+    patch: pair.current,
+    prevPatch: pair.previous,
+    avgPlace: round2(cur.avg),
+    prevAvgPlace: round2(prev.avg),
+    delta: round2(cur.avg - prev.avg),
+  };
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** Reroll when a 1-3 cost unit is 3-star on most boards; otherwise Fast 8 / Fast 9 from the median final level */
+export function computeDerivedTags(boards: SignalBoard[], minGames: number): DerivedTagKey[] {
+  if (boards.length < minGames) return [];
+
+  const threeStar = new Map<string, number>();
+  for (const b of boards) {
+    const seen = new Set<string>();
+    for (const u of b.units) {
+      if (u.isSummon || u.stars !== 3 || seen.has(u.champId)) continue;
+      const cost = champById.get(u.champId)?.cost;
+      if (cost === undefined || cost > 3) continue;
+      seen.add(u.champId);
+      threeStar.set(u.champId, (threeStar.get(u.champId) ?? 0) + 1);
+    }
+  }
+  if ([...threeStar.values()].some((n) => n / boards.length >= REROLL_THREE_STAR_SHARE)) return ['reroll'];
+
+  const levels = boards.filter((b) => b.placement <= LEVEL_SAMPLE_MAX_PLACE && b.level > 0).map((b) => b.level);
+  if (levels.length < minGames / 2) return [];
+  const mid = median(levels);
+  if (mid >= 9) return ['level9'];
+  if (mid >= 8) return ['level8'];
+  return [];
+}

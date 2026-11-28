@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { playableChampions, traitByName } from '../../data/gameData';
 import type { BoardUnit } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -7,22 +7,27 @@ import { SpotAnalyzerTab } from './SpotAnalyzerTab';
 import { AugmentPickerTab } from './AugmentPickerTab';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSegmented } from '../primitives/TftSegmented';
+import { TftSlider } from '../primitives/TftSlider';
 import { tx } from '../../lib/i18n/tx';
+
+// Set 19 tools pull in the PBE dataset chunk, so they load only when their sub-tab opens
+const Set19ToolsTab = lazy(() => import('./Set19ToolsTab'));
 
 export interface RankToolsPageProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
 }
 
-type ToolSubTab = 'spot' | 'augmentPicker' | 'odds';
+type ToolSubTab = 'spot' | 'augmentPicker' | 'odds' | 'set19';
 
+// Shop odds per level (Riot patch notes: levels 8–9 from 16.1, 7 from 17.1, 6 from 14.24, 10 from 13.23)
 const SHOP_ODDS: Record<number, [number, number, number, number, number]> = {
   3: [75, 25, 0, 0, 0],
   4: [55, 30, 15, 0, 0],
   5: [45, 33, 20, 2, 0],
   6: [30, 40, 25, 5, 0],
   7: [19, 30, 40, 10, 1],
-  8: [17, 24, 32, 24, 3],
-  9: [15, 18, 25, 30, 12],
+  8: [15, 20, 32, 30, 3],
+  9: [10, 17, 25, 33, 15],
   10: [5, 10, 20, 40, 25],
 };
 
@@ -69,6 +74,14 @@ export const RankToolsPage: React.FC<RankToolsPageProps> = ({ onOpenInBuilder })
         'Nhập vòng, vàng, máu và đội hình để xem nên roll, lên cấp hay giữ vàng.'
       ),
     },
+    {
+      value: 'set19',
+      label: tx('Set 19', 'Mùa 19'),
+      hint: tx(
+        'K/DA songs, Gu Feng scaling and unlock chains for Set 19 (PBE data, provisional).',
+        'Bài hát K/DA, Cổ Phong theo cấp và chuỗi mở khóa của Mùa 19 (dữ liệu PBE, tạm tính).'
+      ),
+    },
   ];
   const activeHint = toolTabs.find((tab) => tab.value === subTab)?.hint;
 
@@ -92,6 +105,11 @@ export const RankToolsPage: React.FC<RankToolsPageProps> = ({ onOpenInBuilder })
       {subTab === 'spot' && <SpotAnalyzerTab onOpenInBuilder={onOpenInBuilder} />}
       {subTab === 'augmentPicker' && <AugmentPickerTab />}
       {subTab === 'odds' && <RolldownCalculator />}
+      {subTab === 'set19' && (
+        <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
+          <Set19ToolsTab />
+        </Suspense>
+      )}
     </div>
   );
 };
@@ -327,15 +345,13 @@ const RolldownCalculator: React.FC = () => {
               </span>
             </span>
           </div>
-          <input
-            type="range"
+          <TftSlider
             min={4}
             max={100}
             step={2}
             value={gold}
-            aria-label={tx('Gold to roll', 'Số vàng roll')}
-            onChange={(e) => setGold(Number(e.target.value))}
-            className="w-full accent-[#9CA3AF] cursor-pointer"
+            ariaLabel={tx('Gold to roll', 'Số vàng roll')}
+            onChange={setGold}
           />
         </div>
 
@@ -345,14 +361,12 @@ const RolldownCalculator: React.FC = () => {
               <span className="text-[#9CA3AF]">{tx('Copies owned', 'Đã có')}</span>
               <Num className="text-[12px] text-[#F3F4F6]">{owned}</Num>
             </div>
-            <input
-              type="range"
+            <TftSlider
               min={0}
               max={8}
               value={owned}
-              aria-label={tx('Copies owned', 'Đã có')}
-              onChange={(e) => setOwned(Number(e.target.value))}
-              className="w-full accent-[#9CA3AF] cursor-pointer"
+              ariaLabel={tx('Copies owned', 'Đã có')}
+              onChange={setOwned}
             />
           </div>
           <div className="space-y-1">
@@ -360,14 +374,12 @@ const RolldownCalculator: React.FC = () => {
               <span className="text-[#9CA3AF]">{tx('Held by others', 'Nhà khác giữ')}</span>
               <Num className="text-[12px] text-[#F3F4F6]">{contested}</Num>
             </div>
-            <input
-              type="range"
+            <TftSlider
               min={0}
               max={Math.max(0, sim.totalCopies - owned)}
               value={contested}
-              aria-label={tx('Held by others', 'Nhà khác giữ')}
-              onChange={(e) => setContested(Number(e.target.value))}
-              className="w-full accent-[#9CA3AF] cursor-pointer"
+              ariaLabel={tx('Held by others', 'Nhà khác giữ')}
+              onChange={setContested}
             />
           </div>
         </div>

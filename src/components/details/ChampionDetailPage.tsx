@@ -19,7 +19,6 @@ import type {
   BoardUnit,
   Champion,
   EntityStatRow,
-  HexHeatPoint,
   ItemComboStat,
   MetaComp,
   TftItem,
@@ -383,79 +382,26 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
       .slice(0, 3);
   }, [comps, champ, primaryTraitName]);
 
-  // 4x7 Hex Heatmap for this champion: observed hex frequencies across comps, weighted by real games
-  const { unitHexHeatmap, optimalBoardUnit, topHexCells } = useMemo(() => {
-    if (!champ) {
-      return {
-        unitHexHeatmap: [] as HexHeatPoint[],
-        optimalBoardUnit: { champId: '', row: 0, col: 3, stars: 2 as const, items: [] },
-        topHexCells: [] as HexHeatPoint[],
-      };
-    }
-    const cellStats = new Map<
-      string,
-      { row: number; col: number; weight: number; weightedPlace: number }
-    >();
-
-    for (const comp of comps) {
-      const games = comp.gamesSampled ?? 0;
-      if (games <= 0 || !comp.hexHeatmap) continue;
-      for (const pt of comp.hexHeatmap) {
-        if (pt.champId !== champ.apiName) continue;
-        const k = `${pt.row}-${pt.col}`;
-        const share = pt.frequency <= 1 ? pt.frequency : pt.frequency / 100;
-        const w = share * games;
-        if (w <= 0) continue;
-        const cur = cellStats.get(k);
-        if (cur) {
-          cur.weight += w;
-          cur.weightedPlace += pt.avgPlace * w;
-        } else {
-          cellStats.set(k, {
-            row: pt.row,
-            col: pt.col,
-            weight: w,
-            weightedPlace: pt.avgPlace * w,
-          });
-        }
-      }
-    }
-
-    const totalWeight = Array.from(cellStats.values()).reduce((acc, c) => acc + c.weight, 0) || 1;
-    const points: HexHeatPoint[] = Array.from(cellStats.values())
-      .map((c) => ({
-        row: c.row,
-        col: c.col,
-        champId: champ.apiName,
-        frequency: Math.round((c.weight / totalWeight) * 100),
-        avgPlace: Number((c.weightedPlace / c.weight).toFixed(2)),
-      }))
-      .sort((a, b) => b.frequency - a.frequency || a.avgPlace - b.avgPlace);
-
-    // No observed hexes: place the unit on its role's usual hex as a guide only (no numbers)
-    const defRow = champ.stats.range >= 3 ? 3 : champ.stats.range === 2 ? 1 : 0;
-    const defCol = champ.stats.range >= 3 ? 6 : champ.role === 'Tank' ? 3 : 1;
-    const best = points[0] ?? { row: defRow, col: defCol };
+  // Suggested hex for this unit by its range and role. Riot's match API has no board positions,
+  // so this is a guide, not something observed.
+  const optimalBoardUnit = useMemo<BoardUnit>(() => {
+    if (!champ) return { champId: '', row: 0, col: 3, stars: 2, items: [] };
+    const row = champ.stats.range >= 3 ? 3 : champ.stats.range === 2 ? 1 : 0;
+    const col = champ.stats.range >= 3 ? 6 : champ.role === 'Tank' ? 3 : 1;
     const bisEquipped = (champ.recommendedItems || [])
       .map(resolveCanonicalItemId)
       .filter((iid) => itemById.has(iid))
       .slice(0, 3);
 
-    const placed: BoardUnit = {
+    return {
       champId: champ.apiName,
-      row: best.row,
-      col: best.col,
+      row,
+      col,
       stars: champ.cost <= 2 ? 3 : 2,
       items: bisEquipped,
       ...(isLuxFormChampion(champ.apiName) ? { luxElement: selectedLuxForm } : {}),
     };
-
-    return {
-      unitHexHeatmap: points,
-      optimalBoardUnit: placed,
-      topHexCells: points.slice(0, 3),
-    };
-  }, [comps, champ, selectedLuxForm]);
+  }, [champ, selectedLuxForm]);
 
   const positioningGuide = useMemo(
     () =>
@@ -1569,45 +1515,14 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
           {/* Positioning */}
           <Panel
             lang={lang}
-            title={tx('Positioning', 'Vị trí đứng')}
+            title={tx('Suggested positioning', 'Gợi ý xếp vị trí')}
             subtitle={tx(
-              'How often each hex is used and its avg place, from meta comp boards.',
-              'Tần suất dùng mỗi ô và hạng TB, theo vị trí trong các đội hình meta.'
+              'Where this unit usually stands, by its range and role.',
+              'Vị trí thường đứng của tướng, theo tầm đánh và vai trò.'
             )}
           >
             <div className="bg-[#111318] rounded-[8px] p-2.5 overflow-x-auto flex justify-center">
-              <HexBoard
-                units={[optimalBoardUnit]}
-                heatmap={unitHexHeatmap}
-                showHeatmap={unitHexHeatmap.length > 0}
-                compact
-              />
-            </div>
-
-            {topHexCells.length === 0 && (
-              <div className="mt-3 text-[11px] text-[#848B98]">
-                {tx('Guide position', 'Vị trí gợi ý')}
-              </div>
-            )}
-
-            <div className="mt-3 grid grid-cols-3 gap-x-4">
-              {topHexCells.map((cell) => (
-                <StatBlock
-                  key={`${cell.row}-${cell.col}`}
-                  label={tx('Row {row}, col {col}', 'Hàng {row}, ô {col}', {
-                    row: cell.row + 1,
-                    col: cell.col + 1,
-                  })}
-                >
-                  <span className="font-mono-num">{cell.frequency}%</span>
-                  <span
-                    className="ml-2 text-xs font-mono-num"
-                    style={{ color: placeColor(cell.avgPlace) }}
-                  >
-                    {cell.avgPlace.toFixed(2)}
-                  </span>
-                </StatBlock>
-              ))}
+              <HexBoard units={[optimalBoardUnit]} compact />
             </div>
 
             <div className="mt-3 pt-3 border-t border-white/[0.06] space-y-1">

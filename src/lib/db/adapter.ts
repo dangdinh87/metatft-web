@@ -215,17 +215,20 @@ export async function getLatestPatch(db: DbAdapter, region: string, setNumber: n
   return row?.patch ?? null;
 }
 
+/** A stored board plus the patch of its match (the patch-impact stats group boards by it). */
+export type ParticipantWithPatch = ParticipantRow & { patch?: string | null };
+
 export async function getParticipantsForRegion(
   db: DbAdapter,
   region: string,
   limit = 4000,
   scope?: MatchScope
-): Promise<ParticipantRow[]> {
+): Promise<ParticipantWithPatch[]> {
   await db.ensureInitialized();
   const f = buildScopeFilter(scope);
   const rp = regionPredicate('p', region);
-  return db.queryAll<ParticipantRow>(
-    `SELECT p.*
+  return db.queryAll<ParticipantWithPatch>(
+    `SELECT p.*, m.patch AS patch
      FROM participants p
      JOIN matches m ON m.match_id = p.match_id${f.join}
      WHERE ${rp.sql}${f.sql}
@@ -497,6 +500,58 @@ export async function getRegionEntityStats(
      FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ?
      ORDER BY avg_place ASC`,
     [region, bracket, entityType]
+  );
+}
+
+/** One precomputed stat row (e.g. a champion's item stats); null when it was never stored. */
+export async function getRegionEntityStat(
+  db: DbAdapter,
+  region: string,
+  bracket: string,
+  entityType: string,
+  entityId: string
+): Promise<EntityStatDbRow | null> {
+  await db.ensureInitialized();
+  return db.queryFirst<EntityStatDbRow>(
+    `SELECT region, entity_type, entity_id, payload_json, games, avg_place, updated_at
+     FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ? AND entity_id = ?`,
+    [region, bracket, entityType, entityId]
+  );
+}
+
+/** The most recently written rows of a type (patch snapshots: newest patch first). */
+export async function getRecentRegionEntityStats(
+  db: DbAdapter,
+  region: string,
+  bracket: string,
+  entityType: string,
+  limit: number
+): Promise<EntityStatDbRow[]> {
+  await db.ensureInitialized();
+  return db.queryAll<EntityStatDbRow>(
+    `SELECT region, entity_type, entity_id, payload_json, games, avg_place, updated_at
+     FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ?
+     ORDER BY updated_at DESC LIMIT ?`,
+    [region, bracket, entityType, limit]
+  );
+}
+
+/** Write rows without clearing the rest of their type (replaceRegionEntityStats wipes it first). */
+export async function upsertRegionEntityStats(
+  db: DbAdapter,
+  region: string,
+  bracket: string,
+  rows: EntityStatDbRow[]
+): Promise<void> {
+  if (rows.length === 0) return;
+  await db.ensureInitialized();
+  await db.batch(
+    rows.map((r) => ({
+      sql: `INSERT OR REPLACE INTO entity_stats_by_rank (
+        region, bracket, entity_type, entity_id, payload_json, games, avg_place, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      params: [region, bracket, r.entity_type, r.entity_id, r.payload_json, r.games, r.avg_place, r.updated_at],
+    }))
   );
 }
 

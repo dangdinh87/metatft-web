@@ -19,7 +19,6 @@ import type {
   Augment,
   BoardUnit,
   Champion,
-  HexHeatPoint,
   ItemComboStat,
   MetaComp,
   PlaystyleTag,
@@ -59,6 +58,8 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
 import { placeColor, deltaColor, Panel, StatBlock } from './detail-ui';
+import { PatchTrendChip, UnitPresenceBlock } from '../comps/comp-signals-ui';
+import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -295,11 +296,13 @@ function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
           `From Stage 4, scout opponent corners and mirror your positioning to protect ${carryEn} from diagonal burst.`,
         ]);
 
-  const safeTags =
+  const safeTags = appendDerivedTagsEn(
     enEntry?.tags ??
-    (comp.tags.every((tg) => !VI_DIACRITIC_RE.test(tg)) && comp.tags.length > 0
-      ? comp.tags
-      : synergies.slice(0, 3).map((s) => s.trait.nameEn || s.trait.name));
+      (comp.tags.every((tg) => !VI_DIACRITIC_RE.test(tg)) && comp.tags.length > 0
+        ? comp.tags
+        : synergies.slice(0, 3).map((s) => s.trait.nameEn || s.trait.name)),
+    comp.tags
+  );
 
   return {
     name: safeName,
@@ -798,7 +801,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const [comps, setComps] = useState<MetaComp[]>(() => META_COMPS);
   const [loadedLive, setLoadedLive] = useState(false);
   const [stageTab, setStageTab] = useState<BoardStageTab>('final');
-  const [showHeatmap, setShowHeatmap] = useState(false);
   const [mirrored, setMirrored] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -807,7 +809,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
   useEffect(() => {
     setStageTab('final');
-    setShowHeatmap(false);
     setMirrored(false);
     setSplashErr(false);
   }, [id]);
@@ -892,18 +893,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const displayedBoard = useMemo(
     () => (mirrored ? mirrorBoardUnits(rawActiveBoard) : rawActiveBoard),
     [rawActiveBoard, mirrored]
-  );
-
-  const rawHeatmap = useMemo<HexHeatPoint[]>(
-    () => (comp && hasObservedSample(comp) ? comp.hexHeatmap ?? [] : []),
-    [comp]
-  );
-  const displayedHeatmap = useMemo(
-    () =>
-      mirrored
-        ? rawHeatmap.map((pt) => ({ ...pt, col: Math.max(0, Math.min(6, 6 - pt.col)) }))
-        : rawHeatmap,
-    [rawHeatmap, mirrored]
   );
 
   const stageSynergies = useMemo(
@@ -1040,9 +1029,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             build: encodeBoardState(comp.units),
             title: localized.name,
             tier: comp.tier,
-            avgPlace: comp.avgPlace,
-            winRate: comp.winRate,
-            top4Rate: comp.top4Rate,
             region,
             patch: `${tftData.setNumber}.1`,
           })
@@ -1090,8 +1076,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   }
 
   const compDelta = Number((comp.avgPlace - 4.5).toFixed(2));
+  const observed = hasObservedSample(comp);
   const goldWord = tx('gold', 'vàng');
-  const showHeat = showHeatmap && stageTab === 'final';
 
   const siblingOptions: TftSelectOption<string>[] = siblingComps.map((sib) => {
     const name = getCompLocalizedBundle(sib, lang).name;
@@ -1331,25 +1317,39 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
           {/* Stat strip: label above value, no boxes */}
           <div className="mt-4 pt-4 border-t border-white/[0.06] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-x-8 gap-y-4 items-end">
-            <div className="grid grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-4">
+            <div className={`grid grid-cols-3 gap-x-4 gap-y-4 ${observed && comp.patchTrend ? 'lg:grid-cols-6' : 'lg:grid-cols-5'}`}>
+              {/* Seeded comps with no ranked boards behind them carry placeholder numbers: show a dash */}
               <StatBlock label={t('comps.metric.avgPlace')}>
-                <span className="font-mono-num" style={{ color: placeColor(comp.avgPlace) }}>
-                  {comp.avgPlace.toFixed(2)}
-                </span>
+                {observed ? (
+                  <span className="font-mono-num" style={{ color: placeColor(comp.avgPlace) }}>
+                    {comp.avgPlace.toFixed(2)}
+                  </span>
+                ) : (
+                  <span className="font-mono-num text-[#848B98]">—</span>
+                )}
               </StatBlock>
               <StatBlock label={tx('Place vs 4.5', 'Chênh lệch')}>
-                <span style={{ color: deltaColor(compDelta) }}>
-                  <PlaceDelta delta={compDelta} />
-                </span>
+                {observed ? (
+                  <span style={{ color: deltaColor(compDelta) }}>
+                    <PlaceDelta delta={compDelta} />
+                  </span>
+                ) : (
+                  <span className="font-mono-num text-[#848B98]">—</span>
+                )}
               </StatBlock>
+              {observed && comp.patchTrend && (
+                <StatBlock label={tx('Vs previous patch', 'So với bản trước')}>
+                  <PatchTrendChip trend={comp.patchTrend} className="!text-[15px]" />
+                </StatBlock>
+              )}
               <StatBlock label={t('comps.metric.top4')}>
-                <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span>
+                <span className="font-mono-num">{observed ? `${comp.top4Rate.toFixed(1)}%` : '—'}</span>
               </StatBlock>
               <StatBlock label={t('comps.metric.win')}>
-                <span className="font-mono-num">{comp.winRate.toFixed(1)}%</span>
+                <span className="font-mono-num">{observed ? `${comp.winRate.toFixed(1)}%` : '—'}</span>
               </StatBlock>
               <StatBlock label={t('comps.metric.pick')}>
-                <span className="font-mono-num">{comp.pickRate.toFixed(2)}%</span>
+                <span className="font-mono-num">{observed ? `${comp.pickRate.toFixed(2)}%` : '—'}</span>
               </StatBlock>
             </div>
 
@@ -1388,7 +1388,10 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         title={tx('Board by stage', 'Đội hình theo giai đoạn')}
         subtitle={
           stageTab === 'final'
-            ? tx('Click a champion for details.', 'Nhấn vào tướng để xem chi tiết.')
+            ? tx(
+                'Suggested positioning. Click a champion for details.',
+                'Gợi ý xếp vị trí. Nhấn vào tướng để xem chi tiết.'
+              )
             : tx('Derived from the final board, not measured data.', 'Suy ra từ đội hình cuối, không phải dữ liệu đo.')
         }
         estimated={stageTab !== 'final'}
@@ -1425,17 +1428,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
               </span>
 
               <div className="flex items-center gap-1.5">
-                {displayedHeatmap.length > 0 && (
-                  <button
-                    type="button"
-                    disabled={stageTab !== 'final'}
-                    aria-pressed={showHeat}
-                    onClick={() => setShowHeatmap((v) => !v)}
-                    className={`${TOGGLE_BASE} ${showHeat ? TOGGLE_ON : TOGGLE_OFF}`}
-                  >
-                    {tx('Heatmap', 'Bản đồ nhiệt')}
-                  </button>
-                )}
                 <button
                   type="button"
                   aria-pressed={mirrored}
@@ -1450,8 +1442,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             <div className="bg-[#111318] rounded-[8px] p-3 overflow-x-auto flex justify-center">
               <HexBoard
                 units={displayedBoard}
-                heatmap={displayedHeatmap}
-                showHeatmap={showHeat && displayedHeatmap.length > 0}
                 onHexClick={(row, col) => {
                   const hit = displayedBoard.find((u) => u.row === row && u.col === col);
                   if (hit) onNavigateDetail({ kind: 'unit', id: hit.champId });
@@ -1526,6 +1516,20 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           </div>
         </div>
       </Panel>
+
+      {/* Core / flex units, from the comp's observed boards */}
+      {observed && ((comp.coreUnits?.length ?? 0) > 0 || (comp.flexUnits?.length ?? 0) > 0) && (
+        <Panel
+          lang={lang}
+          title={tx('Core and flex units', 'Tướng cốt lõi và linh hoạt')}
+          subtitle={tx(
+            'Share of ranked boards of this comp that field each unit.',
+            'Tỉ lệ đội hình xếp hạng của đội hình này có mặt từng tướng.'
+          )}
+        >
+          <UnitPresenceBlock comp={comp} />
+        </Panel>
+      )}
 
       {/* Item priority per unit */}
       <Panel
@@ -1763,7 +1767,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           >
             <div className="divide-y divide-white/[0.06]">
               {recommendedAugments.map((aug) => {
-                const delta = Number((aug.avgPlace - 4.5).toFixed(2));
                 const levelCls =
                   aug.tierLevel === 3
                     ? 'text-[#E5E7EB] bg-white/[0.10]'
@@ -1805,27 +1808,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0 text-xs">
-                        <span
-                          className="w-10 text-right font-mono-num font-semibold"
-                          style={{ color: placeColor(aug.avgPlace) }}
-                        >
-                          {aug.avgPlace.toFixed(2)}
-                        </span>
-                        <span
-                          className="w-14 text-right font-semibold"
-                          style={{ color: deltaColor(delta) }}
-                        >
-                          <PlaceDelta delta={delta} />
-                        </span>
-                        <span
-                          className={`w-5 h-[18px] inline-flex items-center justify-center rounded-[4px] text-[10px] font-semibold ${gradeCls(
-                            aug.tierRank
-                          )}`}
-                        >
-                          {aug.tierRank}
-                        </span>
-                      </div>
                     </EntityLink>
                   </AugmentTooltipTrigger>
                 );

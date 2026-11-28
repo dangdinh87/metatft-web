@@ -165,6 +165,10 @@ export interface NavbarProps {
   newsActive?: boolean;
   onOpenNews?: () => void;
   onPreloadNews?: () => void;
+  /** /set-19 is open: the "Mùa 19" item is highlighted (it is not a tab). */
+  set19Active?: boolean;
+  onOpenSet19?: () => void;
+  onPreloadSet19?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -179,6 +183,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   newsActive = false,
   onOpenNews,
   onPreloadNews,
+  set19Active = false,
+  onOpenSet19,
+  onPreloadSet19,
 }) => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
   // The picker you touched spins until the data for its new value has landed
@@ -203,9 +210,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const navItems: { id: PageTab | 'news'; label: string }[] = useMemo(
+  const navItems: { id: PageTab | 'news' | 'set19'; label: string }[] = useMemo(
     () => [
       { id: 'comps', label: t('nav.comps') },
+      { id: 'set19', label: tx('Set 19', 'Mùa 19') },
       // No dictionary keys for these yet: VI/EN inline, other locales use their SEO tab label
       { id: 'explorer', label: locale === 'vi' ? 'Thống kê' : locale === 'en' ? 'Stats explorer' : SEO_COPY[locale].tabLabel.explorer },
       { id: 'builder', label: t('nav.builder') },
@@ -246,18 +254,23 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (!row || !el || row.scrollWidth <= row.clientWidth) return;
     const left = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
     row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-  }, [activeTab, newsActive]);
+  }, [activeTab, newsActive, set19Active]);
 
   const renderNav = (className: string, indicatorId: string, ref?: React.Ref<HTMLElement>) => (
     <nav ref={ref} className={className} aria-label={tx('Main', 'Điều hướng chính')}>
             {navItems.map((item) => {
               const isNews = item.id === 'news';
-              const isActive = isNews ? newsActive : activeTab === item.id;
+              const isSet19 = item.id === 'set19';
+              const isActive = isNews ? newsActive : isSet19 ? set19Active : activeTab === item.id;
               const href = isNews
                 ? buildSitePath({ lang: locale, tab: 'comps', detail: null, news: { slug: null } }).pathname
-                : buildSitePath({ lang: locale, tab: item.id as PageTab, detail: null }).pathname;
-              const open = () => (isNews ? onOpenNews?.() : onTabChange(item.id as PageTab));
-              const preload = () => (isNews ? onPreloadNews?.() : onPreloadTab?.(item.id as PageTab));
+                : isSet19
+                  ? buildSitePath({ lang: locale, tab: 'comps', detail: null, set19: true }).pathname
+                  : buildSitePath({ lang: locale, tab: item.id as PageTab, detail: null }).pathname;
+              const open = () =>
+                isNews ? onOpenNews?.() : isSet19 ? onOpenSet19?.() : onTabChange(item.id as PageTab);
+              const preload = () =>
+                isNews ? onPreloadNews?.() : isSet19 ? onPreloadSet19?.() : onPreloadTab?.(item.id as PageTab);
               return (
                 <a
                   key={item.id}

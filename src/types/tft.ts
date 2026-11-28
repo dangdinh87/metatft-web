@@ -228,6 +228,22 @@ export interface HexHeatPoint {
   avgPlace: number;
 }
 
+/** A unit's share of a comp's observed boards, in % (0-100) */
+export interface UnitPresence {
+  champId: string;
+  share: number;
+}
+
+/** A comp's avg place on the latest patch against the patch before it (same comp, same analysis window) */
+export interface CompPatchTrend {
+  patch: string;
+  prevPatch: string;
+  avgPlace: number;
+  prevAvgPlace: number;
+  /** avgPlace - prevAvgPlace: negative means the comp places higher than on the previous patch */
+  delta: number;
+}
+
 export interface MetaComp {
   id: string;
   name: string;
@@ -254,6 +270,12 @@ export interface MetaComp {
   bisDeltas?: Record<string, ItemComboStat[]>;
   itemDeltas?: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
   starRates?: Record<string, UnitStarStat[]>;
+  /** Units on at least 80% of the comp's observed boards, most common first. Absent without a reliable sample */
+  coreUnits?: UnitPresence[];
+  /** Units on 30-80% of them. Absent without a reliable sample */
+  flexUnits?: UnitPresence[];
+  /** Only when two patches both have a reliable sample for this comp */
+  patchTrend?: CompPatchTrend;
   hexHeatmap?: HexHeatPoint[];
   updatedAt?: string;
   isLiveClustered?: boolean;

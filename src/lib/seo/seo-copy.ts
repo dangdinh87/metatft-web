@@ -80,7 +80,7 @@ const vi: SeoCopy = {
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
     comps: `MetaTFT.cc — Bảng xếp hạng đội hình Meta TFT & Đấu Trường Chân Lý Mùa ${set} tỷ lệ thắng cao nhất hôm nay. Tra cứu cách lên đồ chuẩn (BIS), Lõi Công Nghệ, Tộc Hệ & dữ liệu PBE cập nhật mỗi 15 phút.`,
-    explorer: `Thống kê tướng, trang bị, tộc hệ và lõi nâng cấp ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank.`,
+    explorer: `Thống kê tướng, trang bị và tộc hệ ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank. Có mô tả đầy đủ các lõi nâng cấp.`,
     builder: 'Công cụ xếp đội hình ĐTCL trực quan: kéo thả tướng lên bàn cờ, xem tộc hệ kích hoạt, ghép trang bị và chia sẻ đội hình bằng một đường link.',
     players: 'Tra cứu hồ sơ kỳ thủ ĐTCL theo Riot ID: rank, lịch sử 20 trận gần nhất, đội hình hay chơi và phân tích điểm yếu.',
     database: `Toàn bộ dữ liệu ĐTCL Mùa ${set}: ${champCount} tướng, ${traitCount} tộc hệ, bảng ghép trang bị và Lõi Công Nghệ.`,
@@ -137,7 +137,7 @@ const en: SeoCopy = {
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
     comps: `Best TFT comps for patch ${patch} from ranked games of every rank: average placement, top 4 rate, item builds and positioning for every comp.`,
-    explorer: `TFT ${patch} stats for champions, items, traits and augments: average placement and top 4 rate by region and rank.`,
+    explorer: `TFT ${patch} stats for champions, items and traits: average placement and top 4 rate by region and rank. Every augment is listed with its description.`,
     builder: 'Visual TFT team builder: drag champions onto the board, see active traits, plan items and share your comp with one link.',
     players: 'Look up any TFT player by Riot ID: rank, last 20 matches, favourite comps and improvement tips.',
     database: `Complete TFT Set ${set} database: ${champCount} champions, ${traitCount} traits, item recipes and augments.`,
@@ -721,7 +721,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     champions: { title: `Tướng ĐTCL Mùa ${set} (${patch}): Danh Sách ${champCount} Tướng, Tộc Hệ & Đồ Chuẩn`, h1: `Danh sách tướng ĐTCL Mùa ${set}`, description: `Toàn bộ ${champCount} tướng Đấu Trường Chân Lý Mùa ${set} theo giá vàng: tộc hệ, kỹ năng, trang bị chuẩn và đội hình mạnh nhất cho từng tướng.` },
     items: { title: `Bảng Ghép Đồ ĐTCL Mùa ${set} (${patch}): Công Thức Trang Bị TFT Đầy Đủ`, h1: `Bảng ghép đồ ĐTCL Mùa ${set}`, description: `Công thức ghép trang bị ĐTCL Mùa ${set}: mảnh đồ nào ghép ra trang bị nào, công dụng từng món và tướng nên cầm, cập nhật bản ${patch}.` },
     traits: { title: `Tộc Hệ ĐTCL Mùa ${set} (${patch}): Mốc Kích Hoạt & Tướng Từng Tộc Hệ`, h1: `Tộc hệ ĐTCL Mùa ${set}`, description: `Tất cả ${traitCount} tộc hệ ĐTCL Mùa ${set}: mốc kích hoạt, hiệu ứng và danh sách tướng của từng tộc/hệ, bản ${patch}.` },
-    augments: { title: `Lõi Công Nghệ ĐTCL Mùa ${set} (${patch}): Danh Sách Lõi Bạc, Vàng, Kim Cương`, h1: `Lõi Công Nghệ ĐTCL Mùa ${set}`, description: `Danh sách Lõi Công Nghệ (lõi nâng cấp) ĐTCL Mùa ${set} theo bậc Bạc, Vàng, Kim Cương kèm hiệu ứng, cập nhật bản ${patch}.` },
+    augments: { title: `Lõi Nâng Cấp ĐTCL Mùa ${set} (${patch}): Lõi Công Nghệ Bạc, Vàng, Kim Cương`, h1: `Lõi Nâng Cấp (Lõi Công Nghệ) ĐTCL Mùa ${set}`, description: `Danh sách Lõi Công Nghệ (lõi nâng cấp) ĐTCL Mùa ${set} theo bậc Bạc, Vàng, Kim Cương kèm hiệu ứng, cập nhật bản ${patch}.` },
   }),
   en: ({ set, patch, champCount, traitCount }) => ({
     champions: { title: `TFT Set ${set} Champions (${patch}): All ${champCount} Units, Traits & Builds`, h1: `TFT Set ${set} champions`, description: `All ${champCount} Teamfight Tactics Set ${set} champions by cost: traits, abilities, best items and top comps for each unit.` },
