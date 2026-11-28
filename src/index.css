@@ -395,3 +395,114 @@
     animation: none;
   }
 }
+
+/* Site articles (/news/{slug}). The Markdown renderer emits plain elements (lib/articles/article-markdown.ts);
+   the same HTML is server-rendered, so styles live here instead of on each element. */
+.article-prose {
+  color: #C9CDD4;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.article-prose > * + * {
+  margin-top: 1em;
+}
+.article-prose h2 {
+  margin-top: 2em;
+  padding-top: 1.25em;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: #F3F4F6;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 112px;
+}
+.article-prose h3 {
+  margin-top: 1.6em;
+  color: #E4E7EC;
+  font-size: 16px;
+  font-weight: 650;
+  scroll-margin-top: 112px;
+}
+.article-prose strong {
+  color: #F3F4F6;
+  font-weight: 650;
+}
+.article-prose a {
+  color: #F5D388;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 211, 136, 0.35);
+  text-underline-offset: 3px;
+}
+.article-prose a:hover {
+  text-decoration-color: currentColor;
+}
+.article-prose ul,
+.article-prose ol {
+  padding-left: 1.3em;
+}
+.article-prose ul {
+  list-style: disc;
+}
+.article-prose ol {
+  list-style: decimal;
+}
+.article-prose li + li {
+  margin-top: 0.4em;
+}
+.article-prose li::marker {
+  color: #6B7685;
+}
+.article-prose blockquote {
+  border-left: 2px solid rgba(255, 255, 255, 0.14);
+  padding-left: 1em;
+  color: #9CA3AF;
+}
+.article-prose code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.9em;
+}
+.article-prose hr {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 2em 0;
+}
+.article-prose figure img {
+  width: 100%;
+  border-radius: 10px;
+}
+.article-prose figcaption {
+  margin-top: 6px;
+  color: #848B98;
+  font-size: 12px;
+  text-align: center;
+}
+/* Wide tables scroll inside their own box instead of widening the page on phones */
+.article-prose .article-table {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+.article-prose table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.article-prose th {
+  background: #181B22;
+  color: #E4E7EC;
+  font-weight: 600;
+  text-align: left;
+}
+.article-prose th,
+.article-prose td {
+  padding: 8px 12px;
+  vertical-align: top;
+}
+.article-prose tbody tr {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}

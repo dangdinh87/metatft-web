@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
+import { loadArticleBody } from '../src/content/articles/articles-index';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -1026,12 +1028,15 @@ async function renderSeoHtmlForDevWithStatus(
   const player = playerRef
     ? await loadPlayerSeoData(db, playerRef.region, playerRef.riotId).catch(() => null)
     : undefined;
+  const articleSlug = parseSitePath(urlObj.pathname)?.news?.slug;
+  const articleMarkdown = articleSlug ? await loadArticleBody(articleSlug).catch(() => null) : undefined;
   const seo = buildPageSeo({
     pathname: urlObj.pathname,
     origin,
     comps,
     entityTables: (locale) => getEntityLocaleTable(locale, tftData.setNumber),
     player,
+    articleMarkdown,
     sync: sync ? { matchesSampled: sync.matchesSampled, lastSyncAt: sync.lastSyncAt } : null,
   });
   let out = injectSeoIntoHtml(html, seo, origin);
@@ -1164,6 +1169,13 @@ export function metatftApiPlugin(): Plugin {
       }
 
       try {
+        if (req.method === 'GET' && urlObj.pathname === '/news/official') {
+          const lang = urlObj.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+          const items = await listOfficialNews(lang).catch(() => []);
+          sendJson(res, 200, { items });
+          return;
+        }
+
         if (req.method === 'GET' && urlObj.pathname === '/status') {
           const sync = await getMetaSyncStatus(db, 'GLOBAL');
           res.setHeader('X-Cache', 'BYPASS');

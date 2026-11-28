@@ -13,6 +13,8 @@
  *   /items/{slug}           item detail              /en/items/{slug}
  *   /traits/{slug}          trait detail             /en/traits/{slug}
  *   /augments/{slug}        augment detail           /en/augments/{slug}
+ *   /news                   articles list            /en/news (articles are Vietnamese)
+ *   /news/{slug}            article                  /en/news/{slug}
  *
  * Entity slugs come from the English name. Old Vietnamese segments (/thong-ke, /tuong/…) still
  * parse so earlier links keep working; the app rewrites them to the English path.
@@ -21,6 +23,7 @@
 import type { PageTab } from '../../components/Navbar';
 import type { DetailEntityKind, DetailRoute } from '../../components/details/detailTypes';
 import { entityIdFromSlug, entitySlugFromId } from './entity-slugs';
+import { ARTICLE_SLUG_PATTERN, articleBySlug } from '../../content/articles/articles-index';
 import { LANG_PATH_PREFIX, SITE_LANGS, isSiteLang, type SiteLang } from './site-config';
 
 /** A player profile: region code ("VN2") + Riot ID ("Name#TAG"). */
@@ -41,6 +44,8 @@ export interface SiteRoute {
   pbe?: boolean;
   /** /legal: privacy, terms, data sources, contact (rendered instead of the tab content) */
   legal?: boolean;
+  /** /news (slug null) and /news/{slug}: site articles (rendered instead of the tab content) */
+  news?: { slug: string | null } | null;
 }
 
 /** Entity list pages, each a sub-tab of the database page. */
@@ -154,6 +159,13 @@ export function parseSitePath(rawPathname: string): SiteRoute | null {
   if (segments.length === 1 && ['legal', 'privacy', 'terms'].includes(segments[0])) {
     return { lang, tab: 'comps', detail: null, legal: true };
   }
+  if (segments[0] === 'news' && segments.length <= 2) {
+    if (segments.length === 1) return { lang, tab: 'comps', detail: null, news: { slug: null } };
+    const slug = segments[1].toLowerCase();
+    return ARTICLE_SLUG_PATTERN.test(slug) && articleBySlug(slug)
+      ? { lang, tab: 'comps', detail: null, news: { slug } }
+      : null;
+  }
   if (segments.length === 1 && segments[0] === 'pbe') {
     return { lang, tab: 'comps', detail: null, pbe: true };
   }
@@ -225,6 +237,9 @@ export function buildSitePath(route: SiteRoute): { pathname: string; fallbackDet
     }
   }
   if (route.legal) return { pathname: `${prefix}/legal`, fallbackDetail: false };
+  if (route.news) {
+    return { pathname: `${prefix}/news${route.news.slug ? `/${route.news.slug}` : ''}`, fallbackDetail: false };
+  }
   if (route.pbe && route.tab === 'comps') return { pathname: `${prefix}/pbe`, fallbackDetail: false };
   if (route.hub && route.tab === 'database' && !route.detail) {
     return { pathname: `${prefix}/${route.hub}`, fallbackDetail: false };
@@ -255,6 +270,11 @@ const SEGMENT_ALIASES: Record<string, string> = {
   explorer: 'stats',
   builder: 'team-builder',
   player: 'players',
+  articles: 'news',
+  article: 'news',
+  blog: 'news',
+  'bai-viet': 'news',
+  'tin-tuc': 'news',
 };
 const TIER_LIST_ALIASES = new Set(['comps', 'tier-list', 'tierlist', 'meta']);
 

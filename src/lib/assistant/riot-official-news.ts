@@ -22,6 +22,8 @@ export interface RiotArticleRef {
   publishedAt: string;
   category: string;
   description: string;
+  /** Riot CMS cover (resized to 640 px wide), when the item has one. */
+  image?: string;
 }
 
 export interface OfficialNews {
@@ -62,6 +64,7 @@ interface Blade {
     publishedAt?: string;
     description?: { body?: string } | string;
     category?: { machineName?: string; title?: string };
+    media?: { type?: string; url?: string };
     action?: { type?: string; payload?: { url?: string } };
   }>;
   richText?: { body?: string };
@@ -89,6 +92,23 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
+/** Riot's image CDN resizes on `w`; only its own https host is kept. */
+function coverUrl(raw: string | undefined): string | undefined {
+  if (!raw || !/^https:\/\/cmsassets\.rgpub\.io\//.test(raw)) return undefined;
+  const url = new URL(raw);
+  url.searchParams.set('w', '640');
+  return url.toString();
+}
+
+/** Newest official articles for the /news page (links out to Riot; nothing is copied). */
+export async function listOfficialNews(lang: Lang, limit = 8): Promise<RiotArticleRef[]> {
+  const items = await listArticles(lang);
+  return [...items]
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, limit)
+    .map(({ description, ...rest }) => ({ ...rest, description: description.slice(0, 160) }));
+}
+
 async function listArticles(lang: Lang): Promise<RiotArticleRef[]> {
   const hit = listCache.get(lang);
   if (hit && Date.now() - hit.at < LIST_TTL_MS) return hit.items;
@@ -105,6 +125,7 @@ async function listArticles(lang: Lang): Promise<RiotArticleRef[]> {
         publishedAt: it.publishedAt ?? '',
         category: it.category?.machineName ?? '',
         description: htmlToText(desc).slice(0, 300),
+        image: coverUrl(it.media?.url),
       });
     }
   }

@@ -1,0 +1,171 @@
+/**
+ * /news/{slug}: one article. The Markdown body is a lazy chunk rendered with the same renderer the
+ * Worker uses for the crawlable HTML, so what readers and Googlebot see is identical.
+ */
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { articleBySlug, loadArticleBody, relatedArticles } from '../../content/articles/articles-index';
+import { readingMinutes, renderArticleMarkdown } from '../../lib/articles/article-markdown';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import { navigateInApp, resolveAssistantHref } from '../assistant/assistant-navigate';
+import { ArticleCover } from './ArticleCover';
+import { ArticleCard, ArticleMetaLine, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
+
+/** Internal links inside the article body navigate in-app, in the reader's locale. */
+function onProseClick(e: MouseEvent<HTMLDivElement>) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const a = (e.target as HTMLElement).closest('a');
+  const raw = a?.getAttribute('href');
+  if (!a || !raw || !raw.startsWith('/') || raw.startsWith('//')) return;
+  const href = resolveAssistantHref(raw);
+  if (!href) return;
+  e.preventDefault();
+  navigateInApp(href);
+}
+
+export default function ArticleDetailPage({ slug }: { slug: string }) {
+  const { locale } = useLanguage();
+  const href = useArticleHref();
+  const meta = articleBySlug(slug);
+  const [body, setBody] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setBody(null);
+    setFailed(false);
+    loadArticleBody(slug)
+      .then((md) => {
+        if (!alive) return;
+        if (md == null) setFailed(true);
+        else setBody(md);
+      })
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  const rendered = useMemo(() => (body ? renderArticleMarkdown(body) : null), [body]);
+  const related = useMemo(() => relatedArticles(slug, 3), [slug]);
+  const toc = rendered?.headings.filter((h) => h.level === 2) ?? [];
+
+  if (!meta) {
+    return (
+      <div className="py-10 text-center">
+        <p className="text-[14px] text-[#9CA3AF]">{tx('Article not found.', 'Không tìm thấy bài viết.')}</p>
+        <a href={href(null)} onClick={onInAppClick} className="mt-3 inline-block text-[13px] text-[#F5D388] hover:underline">
+          {tx('All articles', 'Tất cả bài viết')}
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <article className="py-2">
+      <nav aria-label="Breadcrumb" className="text-[12px] text-[#848B98]">
+        <a href={href(null)} onClick={onInAppClick} className="hover:text-[#F3F4F6]">
+          {tx('Articles', 'Bài viết')}
+        </a>
+        <span aria-hidden> / </span>
+        <span className="text-[#9CA3AF]">{meta.coverLabel}</span>
+      </nav>
+
+      <header className="mt-3 max-w-[760px]">
+        <ArticleMetaLine
+          meta={meta}
+          extra={
+            rendered ? (
+              <>
+                <span aria-hidden> · </span>
+                {tx('{n} min read', '{n} phút đọc', { n: readingMinutes(rendered.words) })}
+              </>
+            ) : null
+          }
+        />
+        <h1 className="mt-2 font-tft-display text-[26px] leading-tight text-[#F3F4F6] sm:text-[30px]">{meta.title}</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-[#9CA3AF]">{meta.description}</p>
+        {locale !== 'vi' && (
+          <p className="mt-2 text-[12px] text-[#848B98]">{tx('This article is written in Vietnamese.', '')}</p>
+        )}
+      </header>
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,760px)_220px] lg:justify-between">
+        <div className="min-w-0">
+          <ArticleCover src={meta.cover} label={meta.coverLabel} eager />
+
+          {failed ? (
+            <p className="mt-6 text-[14px] text-[#9CA3AF]">
+              {tx('This article could not be loaded. Refresh to try again.', 'Không tải được bài viết. Tải lại trang để thử lại.')}
+            </p>
+          ) : rendered ? (
+            <div className="article-prose mt-6" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: rendered.html }} />
+          ) : (
+            <div className="mt-6 space-y-3" aria-busy="true">
+              {[92, 100, 84, 96, 70].map((w, i) => (
+                <div key={i} className="h-3.5 rounded bg-[#181B22]" style={{ width: `${w}%` }} />
+              ))}
+            </div>
+          )}
+
+          {meta.sources?.length ? (
+            <section className="mt-10 border-t border-white/[0.06] pt-5">
+              <h2 className="text-[13px] font-semibold text-[#E4E7EC]">{tx('Official sources', 'Nguồn chính thức')}</h2>
+              <ul className="mt-2 space-y-1 text-[13px]">
+                {meta.sources.map((s) => (
+                  <li key={s.url}>
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#F5D388] hover:underline">
+                      {s.title} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[12px] text-[#848B98]">
+                {tx(
+                  'Summarized by MetaTFT.cc. Numbers follow the official source; see the original for the full list.',
+                  'Bài viết do MetaTFT.cc tóm tắt. Các con số theo nguồn chính thức, xem bản gốc để có danh sách đầy đủ.'
+                )}
+                {meta.updatedAt ? ` ${tx('Updated {d}.', 'Cập nhật {d}.', { d: formatArticleDate(meta.updatedAt) })}` : ''}
+              </p>
+            </section>
+          ) : null}
+        </div>
+
+        {toc.length > 2 && (
+          <aside className="hidden lg:block">
+            <nav aria-label={tx('Contents', 'Mục lục')} className="sticky top-28">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#848B98]">{tx('Contents', 'Mục lục')}</p>
+              <ul className="mt-3 space-y-2 border-l border-white/[0.08] pl-3 text-[13px]">
+                {toc.map((h) => (
+                  <li key={h.id}>
+                    <a href={`#${h.id}`} className="text-[#9CA3AF] transition-colors hover:text-[#F3F4F6]">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )}
+      </div>
+
+      {related.length > 0 && (
+        <section className="mt-12 border-t border-white/[0.06] pt-8" aria-labelledby="related-articles">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="related-articles" className="text-[17px] font-semibold text-[#F3F4F6]">
+              {tx('More articles', 'Bài viết khác')}
+            </h2>
+            <a href={href(null)} onClick={onInAppClick} className="text-[12px] text-[#9CA3AF] hover:text-[#F3F4F6]">
+              {tx('All articles', 'Tất cả bài viết')} →
+            </a>
+          </div>
+          <div className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((a) => (
+              <ArticleCard key={a.slug} meta={a} />
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+  );
+}

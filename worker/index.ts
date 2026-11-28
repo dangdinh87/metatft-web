@@ -1,5 +1,7 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 // resvg's wasm, bundled by wrangler as a WebAssembly.Module: lets /api/og answer PNG (in-app share cards)
+import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
+import { loadArticleBody } from '../src/content/articles/articles-index';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { META_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
@@ -378,6 +380,16 @@ const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next
 };
 app.use('/api/tft/comps', edgeCachedApi);
 app.use('/api/tft/stats', edgeCachedApi);
+
+// Newest official Riot TFT articles for the /news page (titles, dates, covers; links go to Riot)
+app.get('/api/news/official', async (c) => {
+  const lang = c.req.query('lang') === 'en' ? 'en' : 'vi';
+  const items = await listOfficialNews(lang).catch(() => []);
+  return c.json({ items }, 200, {
+    // An empty list (Riot down) is cached briefly so the next request retries
+    'Cache-Control': items.length ? 'public, max-age=600, s-maxage=1800' : 'public, max-age=60',
+  });
+});
 
 app.get('/api/status', async (c) => {
   const db = createD1Adapter(c.env.DB);
@@ -775,12 +787,15 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
   const player = playerRef
     ? await loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId).catch(() => null)
     : undefined;
+  const articleSlug = parseSitePath(reqUrl.pathname)?.news?.slug;
+  const articleMarkdown = articleSlug ? await loadArticleBody(articleSlug).catch(() => null) : undefined;
   const seo = buildPageSeo({
     pathname: reqUrl.pathname,
     origin,
     comps,
     entityTables: (locale) => getEntityLocaleTable(locale, tftData.setNumber),
     player,
+    articleMarkdown,
     sync,
   });
   // A detail page that no longer exists (champion rotated out with the set, comp fell out of the

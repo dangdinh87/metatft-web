@@ -1,0 +1,160 @@
+/**
+ * /news: our articles (newest one as a wide hero, the rest in a grid) plus the latest official Riot
+ * posts, which link out to Riot's site (titles and covers only, nothing copied).
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { ARTICLES } from '../../content/articles/articles-index';
+import type { ArticleCategory } from '../../content/articles/article-types';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import { TftSegmented } from '../primitives/TftSegmented';
+import { ArticleCover } from './ArticleCover';
+import { ArticleCard, ArticleMetaLine, categoryLabel, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
+
+interface OfficialNewsItem {
+  title: string;
+  url: string;
+  publishedAt: string;
+  category: string;
+  description: string;
+  image?: string;
+}
+
+type Filter = 'all' | ArticleCategory;
+
+function useOfficialNews(lang: 'vi' | 'en') {
+  const [items, setItems] = useState<OfficialNewsItem[] | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`/api/news/official?lang=${lang}`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d: { items?: OfficialNewsItem[] }) => setItems(d.items ?? []))
+      .catch(() => {
+        if (!ctrl.signal.aborted) setItems([]);
+      });
+    return () => ctrl.abort();
+  }, [lang]);
+  return items;
+}
+
+export default function NewsListPage() {
+  const { locale } = useLanguage();
+  const href = useArticleHref();
+  const [filter, setFilter] = useState<Filter>('all');
+  const official = useOfficialNews(locale === 'vi' ? 'vi' : 'en');
+
+  // Only categories that have at least one article get a filter pill
+  const filters = useMemo(() => {
+    const present = new Set(ARTICLES.map((a) => a.category));
+    const order: ArticleCategory[] = ['patch', 'set', 'guide', 'news'];
+    return [
+      { value: 'all' as Filter, label: tx('All', 'Tất cả') },
+      ...order.filter((c) => present.has(c)).map((c) => ({ value: c as Filter, label: categoryLabel({ category: c }, locale) })),
+    ];
+  }, [locale]);
+
+  const list = filter === 'all' ? ARTICLES : ARTICLES.filter((a) => a.category === filter);
+  const [hero, ...rest] = list;
+
+  return (
+    <div className="py-2">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-tft-display text-[24px] text-[#F3F4F6]">{tx('Latest articles', 'Bài viết mới nhất')}</h1>
+          <p className="mt-1 text-[13px] text-[#9CA3AF]">
+            {tx(
+              'Patch summaries, new sets and guides. Articles are written in Vietnamese.',
+              'Tóm tắt bản cập nhật, mùa mới và hướng dẫn chơi ĐTCL.'
+            )}
+          </p>
+        </div>
+        {filters.length > 2 && (
+          <TftSegmented value={filter} options={filters} onChange={setFilter} ariaLabel={tx('Category', 'Chuyên mục')} />
+        )}
+      </header>
+
+      {hero && (
+        <a
+          href={href(hero.slug)}
+          onClick={onInAppClick}
+          className="group mt-6 grid gap-5 rounded-[10px] outline-none focus-visible:ring-1 focus-visible:ring-white/55 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center"
+        >
+          <ArticleCover src={hero.cover} label={hero.coverLabel} eager />
+          <div>
+            <ArticleMetaLine meta={hero} />
+            <h2 className="mt-2 font-tft-display text-[22px] leading-snug text-[#F3F4F6] transition-colors group-hover:text-[#F5D388]">
+              {hero.title}
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-[#C9CDD4]">{hero.description}</p>
+            <span className="mt-3 inline-block text-[13px] font-semibold text-[#F5D388]">{tx('Read more', 'Đọc bài')} →</span>
+          </div>
+        </a>
+      )}
+
+      {rest.length > 0 && (
+        <div className="mt-8 grid gap-x-5 gap-y-8 border-t border-white/[0.06] pt-8 sm:grid-cols-2 lg:grid-cols-3">
+          {rest.map((a) => (
+            <ArticleCard key={a.slug} meta={a} showExcerpt headingLevel={2} />
+          ))}
+        </div>
+      )}
+
+      <section className="mt-12 border-t border-white/[0.06] pt-8" aria-labelledby="official-news">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="official-news" className="text-[17px] font-semibold text-[#F3F4F6]">
+            {tx('Official news from Riot', 'Tin chính thức từ Riot')}
+          </h2>
+          <a
+            href={`https://teamfighttactics.leagueoflegends.com/${locale === 'vi' ? 'vi-vn' : 'en-us'}/news/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[12px] text-[#9CA3AF] hover:text-[#F3F4F6]"
+          >
+            teamfighttactics.leagueoflegends.com ↗
+          </a>
+        </div>
+        {official === null ? (
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i}>
+                <div className="aspect-video rounded-[10px] bg-[#181B22] animate-pulse motion-reduce:animate-none" />
+                <div className="mt-3 h-3 w-2/3 rounded bg-[#181B22]" />
+              </div>
+            ))}
+          </div>
+        ) : official.length === 0 ? (
+          <p className="mt-3 text-[13px] text-[#848B98]">
+            {tx("Riot's news page is not reachable right now.", 'Chưa tải được tin từ trang của Riot, thử lại sau nhé.')}
+          </p>
+        ) : (
+          <ul className="mt-4 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            {official.map((n) => (
+              <li key={n.url}>
+                <a href={n.url} target="_blank" rel="noopener noreferrer" className="group block">
+                  <div className="aspect-video overflow-hidden rounded-[10px] bg-[#181B22]">
+                    {n.image && (
+                      <img
+                        src={n.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      />
+                    )}
+                  </div>
+                  <p className="mt-2.5 text-[12px] text-[#848B98]">
+                    {n.publishedAt ? formatArticleDate(n.publishedAt.slice(0, 10)) : ''} · Riot Games ↗
+                  </p>
+                  <h3 className="mt-1 text-[14px] font-semibold leading-snug text-[#D1D5DB] line-clamp-2 group-hover:text-[#F3F4F6]">
+                    {n.title}
+                  </h3>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

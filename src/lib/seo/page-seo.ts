@@ -26,6 +26,9 @@ import { listCanonicalEntityIds } from './entity-slugs';
 import { HUB_COPY, PBE_COPY, PLAYER_COPY, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
 import { LEGAL_UPDATED, legalCopy } from '../legal-content';
+import { ARTICLES, absoluteCover, articleBySlug } from '../../content/articles/articles-index';
+import { ARTICLE_CATEGORY_LABEL } from '../../content/articles/article-types';
+import { renderArticleMarkdown } from '../articles/article-markdown';
 import type { PlayerSeoData } from './player-seo-data';
 import {
   BRAND_NAME,
@@ -60,6 +63,10 @@ export interface PageSeo {
   hreflangLangs: readonly SiteLang[];
   robots: string;
   ogImage: string;
+  /** "article" for /news/{slug}; everything else is "website". */
+  ogType?: 'website' | 'article';
+  /** ISO dates for article:published_time / article:modified_time. */
+  articleTimes?: { published: string; modified: string };
   jsonLd: Record<string, unknown>[];
   bodyHtml: string;
 }
@@ -80,6 +87,11 @@ export interface BuildPageSeoInput {
   player?: PlayerSeoData | null;
   /** Latest match sync (FAQ freshness, Dataset dateModified, sitemap lastmod). */
   sync?: SeoSyncInfo | null;
+  /**
+   * Markdown body of the /news/{slug} article. Server-only (bodies are lazy chunks in the browser,
+   * whose <head> sync only needs the metadata); without it the crawlable body is the description.
+   */
+  articleMarkdown?: string | null;
 }
 
 export interface SeoSyncInfo {
@@ -182,7 +194,11 @@ function locDesc(lang: SiteLang, entity: { apiName?: string; desc: string; descE
  */
 const COMP_TEXT_LANGS: readonly SiteLang[] = ['vi', 'en'];
 
+/** Articles are written in Vietnamese only; other locales render them but stay noindex. */
+const ARTICLE_LANGS: readonly SiteLang[] = ['vi'];
+
 function routeIndexableLangs(route: SiteRoute): readonly SiteLang[] {
+  if (route.news) return INDEXABLE_LANGS.filter((l) => ARTICLE_LANGS.includes(l));
   return route.detail?.kind === 'comp' || route.player || route.pbe || route.legal
     ? INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l))
     : INDEXABLE_LANGS;
@@ -265,6 +281,10 @@ interface PageParts {
   /** false → noindex (thin or missing content) */
   indexable?: boolean;
   extraJsonLd?: Record<string, unknown>[];
+  /** Absolute or site-relative share image (defaults to the branded card). */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  articleTimes?: { published: string; modified: string };
 }
 
 function mainNav(lang: SiteLang): string {
@@ -665,6 +685,121 @@ function buildLegalPage(lang: SiteLang): PageParts {
   };
 }
 
+const NEWS_COPY = {
+  vi: {
+    title: 'Bài viết ĐTCL: cập nhật phiên bản, mùa mới và hướng dẫn',
+    h1: 'Bài viết mới nhất',
+    description:
+      'Tóm tắt bản cập nhật ĐTCL, tổng quan mùa mới và hướng dẫn chơi Đấu Trường Chân Lý, viết bởi MetaTFT.cc dựa trên nguồn chính thức của Riot.',
+    sources: 'Nguồn chính thức',
+    related: 'Bài viết liên quan',
+    all: 'Tất cả bài viết',
+  },
+  en: {
+    title: 'TFT articles: patch summaries, new sets and guides (Vietnamese)',
+    h1: 'Latest articles',
+    description:
+      'TFT patch summaries, new set overviews and guides by MetaTFT.cc, based on official Riot sources. Articles are written in Vietnamese.',
+    sources: 'Official sources',
+    related: 'Related articles',
+    all: 'All articles',
+  },
+};
+const newsCopy = (lang: SiteLang) => (lang === 'vi' ? NEWS_COPY.vi : NEWS_COPY.en);
+
+function formatViDate(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return d && m && y ? `${d}/${m}/${y}` : iso;
+}
+
+function articlePath(lang: SiteLang, slug: string | null): string {
+  return buildSitePath({ lang, tab: 'comps', detail: null, news: { slug } }).pathname;
+}
+
+/** /news: every article, newest first. */
+function buildNewsListPage(lang: SiteLang, origin: string): PageParts {
+  const copy = newsCopy(lang);
+  const items = ARTICLES.map(
+    (a) =>
+      `<li class="mt-3"><a href="${escapeHtml(articlePath(lang, a.slug))}" class="text-[15px] font-semibold text-[#F5D388] hover:underline">${escapeHtml(a.title)}</a><p class="mt-1 text-[13px] text-[#C9CDD4]">${escapeHtml(a.description)}</p><p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(ARTICLE_CATEGORY_LABEL[a.category].vi)} · ${formatViDate(a.publishedAt)}</p></li>`
+  ).join('');
+  return {
+    title: copy.title,
+    description: copy.description,
+    h1: copy.h1,
+    body: para(copy.description) + `<ul class="mt-2">${items}</ul>`,
+    extraJsonLd: [
+      {
+        '@type': 'CollectionPage',
+        name: copy.title,
+        url: `${origin}${articlePath(lang, null)}`,
+        inLanguage: 'vi-VN',
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: ARTICLES.map((a, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `${origin}${articlePath('vi', a.slug)}`,
+            name: a.title,
+          })),
+        },
+      },
+    ],
+  };
+}
+
+/** /news/{slug}: the article itself (body only when the server passed the Markdown). */
+function buildArticlePage(lang: SiteLang, slug: string, markdown: string | null | undefined, origin: string): PageParts | null {
+  const meta = articleBySlug(slug);
+  if (!meta) return null;
+  const copy = newsCopy(lang);
+  const modified = meta.updatedAt || meta.publishedAt;
+  const image = absoluteCover(meta.cover, origin);
+  const rendered = markdown ? renderArticleMarkdown(markdown) : null;
+  const byline = `<p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(ARTICLE_CATEGORY_LABEL[meta.category].vi)} · ${formatViDate(meta.publishedAt)} · ${escapeHtml(meta.author || BRAND_NAME)}</p>`;
+  const sources = meta.sources?.length
+    ? section(
+        copy.sources,
+        `<ul class="mt-2 text-[13px]">${meta.sources
+          .map((src) => `<li><a href="${escapeHtml(src.url)}" rel="noopener" class="text-[#F5D388] hover:underline">${escapeHtml(src.title)}</a></li>`)
+          .join('')}</ul>`
+      )
+    : '';
+  return {
+    title: meta.title,
+    description: truncate(meta.description, 158),
+    h1: meta.title,
+    body:
+      byline +
+      (rendered ? `<div class="article-prose mt-4">${rendered.html}</div>` : para(meta.description)) +
+      sources +
+      section(copy.all, link(articlePath(lang, null), copy.all)),
+    ogImage: image,
+    ogType: 'article',
+    articleTimes: { published: meta.publishedAt, modified },
+    extraJsonLd: [
+      {
+        '@type': meta.category === 'guide' ? 'Article' : 'NewsArticle',
+        '@id': `${origin}${articlePath('vi', slug)}#article`,
+        headline: meta.title,
+        description: meta.description,
+        image: [image],
+        datePublished: meta.publishedAt,
+        dateModified: modified,
+        inLanguage: 'vi-VN',
+        author: meta.author
+          ? { '@type': 'Person', name: meta.author }
+          : { '@id': `${origin}/#organization` },
+        publisher: { '@id': `${origin}/#organization` },
+        mainEntityOfPage: `${origin}${articlePath('vi', slug)}`,
+        ...(meta.tags?.length ? { keywords: meta.tags.join(', ') } : {}),
+        ...(rendered ? { wordCount: rendered.words } : {}),
+        ...(meta.sources?.length ? { isBasedOn: meta.sources.map((src) => src.url) } : {}),
+      },
+    ],
+  };
+}
+
 /** /pbe: next-set tier list from the bundled PBE dataset (VI/EN). */
 function buildPbePage(lang: SiteLang): PageParts | null {
   if (!PBE_SET) return null;
@@ -766,6 +901,11 @@ function buildPlayerPage(
 
 function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null): Array<{ name: string; path: string }> {
   const crumbs = [{ name: BRAND_NAME, path: pathFor(lang, 'comps') }];
+  if (route.news) {
+    crumbs.push({ name: newsCopy(lang).h1, path: articlePath(lang, null) });
+    if (route.news.slug && leafName) crumbs.push({ name: leafName, path: articlePath(lang, route.news.slug) });
+    return crumbs;
+  }
   if (route.tab !== 'comps') crumbs.push({ name: copyOf(lang).tabLabel[route.tab], path: pathFor(lang, route.tab) });
   if ((route.detail || route.player || route.hub || route.pbe || route.legal) && leafName) {
     crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
@@ -813,6 +953,10 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
     parts = buildPlayerPage(lang, route.player, input.player, comps);
   } else if (route.legal) {
     parts = buildLegalPage(lang);
+  } else if (route.news) {
+    parts = route.news.slug
+      ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin)
+      : buildNewsListPage(lang, origin);
   } else if (route.pbe) {
     parts = buildPbePage(lang);
   } else if (route.hub) {
@@ -838,11 +982,16 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   const alternates = alternatePaths(route);
   const pageLangs = routeIndexableLangs(route);
   const pageIndexable = parts.indexable !== false && pageLangs.includes(lang);
-  const leafName = route.detail || route.player ? parts.h1.split(' – ')[0] : route.hub || route.pbe || route.legal ? parts.h1 : null;
+  const leafName =
+    route.detail || route.player
+      ? parts.h1.split(' – ')[0]
+      : route.hub || route.pbe || route.legal || route.news?.slug
+        ? parts.h1
+        : null;
   const crumbs = breadcrumbs(lang, route, leafName);
 
-  // Every page shares the one branded static image (no per-comp rendered cards)
-  const ogImage = `${origin}/brand/og-default.jpg`;
+  // One branded static image for every page except articles, which share their cover
+  const ogImage = parts.ogImage ? absoluteCover(parts.ogImage, origin) : `${origin}/brand/og-default.jpg`;
 
   // One @graph: site entity + organization on every page, page-specific nodes after them
   const jsonLd: Record<string, unknown>[] = [
@@ -861,7 +1010,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
       name: SITE_ENTITY_NAME,
       alternateName: SITE_ALTERNATE_NAMES,
       url: `${origin}/`,
-      logo: `${origin}/brand/apple-touch-icon.png`,
+      logo: { '@type': 'ImageObject', url: `${origin}/logo.png`, width: 512, height: 512 },
+      image: `${origin}/logo.png`,
       sameAs: SITE_SAME_AS,
     },
   ];
@@ -900,6 +1050,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
     hreflangLangs: pageIndexable ? pageLangs : [],
     robots: pageIndexable ? 'index, follow, max-image-preview:large' : 'noindex, follow',
     ogImage,
+    ogType: parts.ogType ?? 'website',
+    articleTimes: parts.articleTimes,
     jsonLd,
     bodyHtml,
   };
@@ -934,20 +1086,28 @@ export function renderSeoHead(seo: PageSeo, origin: string): string {
     lines.push(`<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${origin}${seo.alternates.vi}`)}" />`);
   }
   lines.push(
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${seo.ogType ?? 'website'}" />`,
     `<meta property="og:site_name" content="${escapeHtml(BRAND_NAME)}" />`,
     `<meta property="og:locale" content="${LOCALES[seo.lang].ogLocale}" />`,
     `<meta property="og:url" content="${escapeHtml(seo.canonical)}" />`,
     `<meta property="og:title" content="${t}" />`,
     `<meta property="og:description" content="${d}" />`,
     `<meta property="og:image" content="${img}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    // Only the branded card has known dimensions; article covers vary
+    ...(seo.ogImage.endsWith('/brand/og-default.jpg')
+      ? [`<meta property="og:image:width" content="1200" />`, `<meta property="og:image:height" content="630" />`]
+      : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${t}" />`,
     `<meta name="twitter:description" content="${d}" />`,
     `<meta name="twitter:image" content="${img}" />`
   );
+  if (seo.articleTimes) {
+    lines.push(
+      `<meta property="article:published_time" content="${escapeHtml(seo.articleTimes.published)}" />`,
+      `<meta property="article:modified_time" content="${escapeHtml(seo.articleTimes.modified)}" />`
+    );
+  }
   if (seo.jsonLd.length) {
     lines.push(
       `<script type="application/ld+json">${jsonForScript({ '@context': 'https://schema.org', '@graph': seo.jsonLd })}</script>`
@@ -986,6 +1146,8 @@ function sitemapRoutes(comps: MetaComp[]): SiteRoute[] {
   for (const hub of ENTITY_HUBS) routes.push({ lang: 'vi', tab: 'database', detail: null, hub });
   if (PBE_SET) routes.push({ lang: 'vi', tab: 'comps', detail: null, pbe: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, legal: true });
+  routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: null } });
+  for (const a of ARTICLES) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
   const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id));
   for (const id of compIds) routes.push({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id } });
   for (const id of listCanonicalEntityIds('unit')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'unit', id } });
@@ -1032,7 +1194,15 @@ export function buildLocaleSitemapXml(
     ].join('');
     // Tier list, tab pages and comps change with every sync; entity pages change with the dataset
     const isLive = !route.detail || route.detail.kind === 'comp' || Boolean(route.player);
-    const mod = isLive ? today : lastmod;
+    const article = route.news?.slug ? articleBySlug(route.news.slug) : null;
+    const newestArticle = ARTICLES[0];
+    const mod = article
+      ? article.updatedAt || article.publishedAt
+      : route.news
+        ? newestArticle?.updatedAt || newestArticle?.publishedAt || today
+        : isLive
+          ? today
+          : lastmod;
     urls.push(`<url><loc>${escapeHtml(origin + alt[lang])}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}${altLinks}</url>`);
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
@@ -1085,6 +1255,9 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[]): string {
     '',
     '## Top comps right now',
     ...comps.map((c) => `- [${c.nameEn || c.name}](${en({ tab: 'comps', detail: { kind: 'comp', id: c.id } })}): tier ${c.tier}`),
+    '',
+    '## Articles (Vietnamese)',
+    ...ARTICLES.slice(0, 10).map((a) => `- [${a.title}](${origin}${articlePath('vi', a.slug)}): ${a.description}`),
     '',
     '## About',
     `- [Privacy, terms and data sources](${en({ tab: 'comps', detail: null, legal: true })})`,

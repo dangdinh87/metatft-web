@@ -39,6 +39,7 @@ import {
 import { PBE_SET, isPbeActive } from './data/set-registry';
 import { HomeFaq } from './components/seo/HomeFaq';
 import { LegalPage } from './components/legal/LegalPage';
+import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
 import { SiteFooter } from './components/seo/SiteFooter';
 import type { DbSubTab } from './components/database/DatabasePage';
 
@@ -52,6 +53,12 @@ const loadPlayerLookupPage = () => import('./components/players/PlayerLookupPage
 const loadDatabasePage = () => import('./components/database/DatabasePage');
 const loadRankToolsPage = () => import('./components/tools/RankToolsPage');
 const loadEntityDetailRouter = () => import('./components/details/EntityDetailRouter');
+const loadNewsListPage = () => import('./components/articles/NewsListPage');
+const loadArticleDetailPage = () => import('./components/articles/ArticleDetailPage');
+const preloadNewsPages = () => {
+  void loadNewsListPage();
+  void loadArticleDetailPage();
+};
 
 const StatsExplorerPage = lazy(() =>
   loadStatsExplorerPage().then((m) => ({ default: m.StatsExplorerPage }))
@@ -71,6 +78,8 @@ const RankToolsPage = lazy(() =>
 const EntityDetailRouter = lazy(() =>
   loadEntityDetailRouter().then((m) => ({ default: m.EntityDetailRouter }))
 );
+const NewsListPage = lazy(loadNewsListPage);
+const ArticleDetailPage = lazy(loadArticleDetailPage);
 
 function preloadPageChunk(tab: PageTab): void {
   switch (tab) {
@@ -169,6 +178,8 @@ interface AppUrlState {
   hub: EntityHub | null;
   /** /legal page open (shown instead of the tab content) */
   legal: boolean;
+  /** /news (slug null) or /news/{slug} open (shown instead of the tab content) */
+  news: { slug: string | null } | null;
 }
 
 /** Builds the canonical-style URL (path + remaining filters) for the given app state. */
@@ -182,6 +193,7 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     player,
     hub: state.tab === 'database' ? state.hub : null,
     legal: state.legal && !state.detail,
+    news: state.detail ? null : state.news,
     // The PBE set is shown (via /pbe or ?set=); its tier list lives at /pbe
     pbe: isPbeActive(),
   });
@@ -319,6 +331,9 @@ export function App() {
   const [legalOpen, setLegalOpen] = useState<boolean>(
     () => Boolean(parseSitePath(window.location.pathname)?.legal)
   );
+  const [newsRoute, setNewsRoute] = useState<{ slug: string | null } | null>(
+    () => parseSitePath(window.location.pathname)?.news ?? null
+  );
   const [dbHub, setDbHub] = useState<EntityHub | null>(
     () => parseSitePath(window.location.pathname)?.hub ?? null
   );
@@ -338,6 +353,7 @@ export function App() {
     player: activePlayer,
     hub: dbHub,
     legal: legalOpen,
+    news: newsRoute,
   });
   urlStateRef.current = {
     lang: locale,
@@ -348,6 +364,7 @@ export function App() {
     player: activePlayer,
     hub: dbHub,
     legal: legalOpen,
+    news: newsRoute,
   };
 
   const pushAppUrl = useCallback(
@@ -393,8 +410,9 @@ export function App() {
   const handleNavigateDetail = useCallback(
     (nextRoute: DetailRoute) => {
       void loadEntityDetailRouter();
-      pushAppUrl({ detail: nextRoute, legal: false }, { state: { tftDetail: true } });
+      pushAppUrl({ detail: nextRoute, legal: false, news: null }, { state: { tftDetail: true } });
       setLegalOpen(false);
+      setNewsRoute(null);
       setDetailRoute(nextRoute);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -444,13 +462,14 @@ export function App() {
       player: activePlayer,
     hub: dbHub,
     legal: legalOpen,
+    news: newsRoute,
     });
     if (next !== currentRelativeUrl()) {
       window.history.replaceState(window.history.state, '', next);
     }
     document.documentElement.lang = LOCALES[locale].htmlLang;
     applyClientSeo(window.location.pathname);
-  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, legalOpen]);
+  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, legalOpen, newsRoute]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -461,6 +480,7 @@ export function App() {
       setActivePlayer(profile);
       setDbHub(parseSitePath(window.location.pathname)?.hub ?? null);
       setLegalOpen(Boolean(parseSitePath(window.location.pathname)?.legal));
+      setNewsRoute(parseSitePath(window.location.pathname)?.news ?? null);
       if (profile) {
         setPlayerSearchQuery(profile.riotId);
         if (isValidRegion(profile.region)) setRegion(profile.region as StatsRegion);
@@ -512,14 +532,25 @@ export function App() {
 
   const handleTabChange = useCallback(
     (nextTab: PageTab) => {
-      pushAppUrl({ tab: nextTab, detail: null, hub: null, legal: false });
+      pushAppUrl({ tab: nextTab, detail: null, hub: null, legal: false, news: null });
       setLegalOpen(false);
+      setNewsRoute(null);
       setDbHub(null);
       setDetailRoute(null);
       setActiveTab(nextTab);
     },
     [pushAppUrl]
   );
+
+  const handleOpenNews = useCallback(() => {
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, news: { slug: null } });
+    setLegalOpen(false);
+    setDbHub(null);
+    setDetailRoute(null);
+    setNewsRoute({ slug: null });
+    setActiveTab('comps');
+    window.scrollTo({ top: 0 });
+  }, [pushAppUrl]);
 
   const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
     void loadTeamBuilderPage();
@@ -569,7 +600,10 @@ export function App() {
       <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer'} />
       <Navbar
         // The legal page is not a tab: no nav item is highlighted while it is open
-        activeTab={legalOpen && !detailRoute ? ('' as PageTab) : activeTab}
+        activeTab={(legalOpen || newsRoute) && !detailRoute ? ('' as PageTab) : activeTab}
+        newsActive={Boolean(newsRoute) && !detailRoute}
+        onOpenNews={handleOpenNews}
+        onPreloadNews={preloadNewsPages}
         onTabChange={handleTabChange}
         onPreloadTab={preloadPageChunk}
         region={region}
@@ -582,12 +616,20 @@ export function App() {
 
       <main className="flex-1 max-w-[1240px] w-full mx-auto px-3 sm:px-5 py-4">
         <ErrorBoundary
-          key={detailRoute ? `${detailRoute.kind}:${detailRoute.id}` : activeTab}
+          key={
+            detailRoute
+              ? `${detailRoute.kind}:${detailRoute.id}`
+              : newsRoute
+                ? `news:${newsRoute.slug ?? ''}`
+                : activeTab
+          }
           lang={lang}
         >
         <Suspense fallback={<TacticalTabFallback />}>
           {legalOpen && !detailRoute ? (
             <LegalPage />
+          ) : newsRoute && !detailRoute ? (
+            newsRoute.slug ? <ArticleDetailPage slug={newsRoute.slug} /> : <NewsListPage />
           ) : detailRoute ? (
             <EntityDetailRouter
               route={detailRoute}
@@ -613,6 +655,7 @@ export function App() {
                     rankFilter={rankFilter}
                     onOpenInBuilder={handleOpenInBuilder}
                   />
+                  <LatestArticlesStrip />
                   {!isPbeActive() && <HomeFaq region={region} />}
                 </>
               )}

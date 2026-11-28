@@ -161,6 +161,10 @@ export interface NavbarProps {
   /** Kept for API stability; the navbar no longer has its own player search box. */
   onQuickPlayerSearch?: (riotId: string) => void;
   onOpenCommandPalette: () => void;
+  /** /news is open: the "Bài viết" item is highlighted (it is not a tab). */
+  newsActive?: boolean;
+  onOpenNews?: () => void;
+  onPreloadNews?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -172,6 +176,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   rankFilter = 'AUTO',
   onRankFilterChange,
   onOpenCommandPalette,
+  newsActive = false,
+  onOpenNews,
+  onPreloadNews,
 }) => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
   // The picker you touched spins until the data for its new value has landed
@@ -196,7 +203,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const navItems: { id: PageTab; label: string }[] = useMemo(
+  const navItems: { id: PageTab | 'news'; label: string }[] = useMemo(
     () => [
       { id: 'comps', label: t('nav.comps') },
       // No dictionary keys for these yet: VI/EN inline, other locales use their SEO tab label
@@ -210,6 +217,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           locale === 'vi' ? 'Dữ liệu' : locale === 'en' ? 'Database' : SEO_COPY[locale].tabLabel.database,
       },
       { id: 'tools', label: locale === 'vi' ? 'Công cụ' : locale === 'en' ? 'Tools' : SEO_COPY[locale].tabLabel.tools },
+      { id: 'news', label: tx('News', 'Bài viết') },
     ],
     [locale, t]
   );
@@ -238,25 +246,31 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (!row || !el || row.scrollWidth <= row.clientWidth) return;
     const left = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
     row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-  }, [activeTab]);
+  }, [activeTab, newsActive]);
 
   const renderNav = (className: string, indicatorId: string, ref?: React.Ref<HTMLElement>) => (
     <nav ref={ref} className={className} aria-label={tx('Main', 'Điều hướng chính')}>
             {navItems.map((item) => {
-              const isActive = activeTab === item.id;
+              const isNews = item.id === 'news';
+              const isActive = isNews ? newsActive : activeTab === item.id;
+              const href = isNews
+                ? buildSitePath({ lang: locale, tab: 'comps', detail: null, news: { slug: null } }).pathname
+                : buildSitePath({ lang: locale, tab: item.id as PageTab, detail: null }).pathname;
+              const open = () => (isNews ? onOpenNews?.() : onTabChange(item.id as PageTab));
+              const preload = () => (isNews ? onPreloadNews?.() : onPreloadTab?.(item.id as PageTab));
               return (
                 <a
                   key={item.id}
-                  href={buildSitePath({ lang: locale, tab: item.id, detail: null }).pathname}
+                  href={href}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={(e) => {
                     // Real <a href> so crawlers can follow; plain clicks stay client-side
                     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                     e.preventDefault();
-                    onTabChange(item.id);
+                    open();
                   }}
-                  onMouseEnter={() => onPreloadTab?.(item.id)}
-                  onFocus={() => onPreloadTab?.(item.id)}
+                  onMouseEnter={preload}
+                  onFocus={preload}
                   className={`relative h-full px-2 inline-flex items-center shrink-0 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     isActive
                       ? 'text-[#F8FAFC]'
