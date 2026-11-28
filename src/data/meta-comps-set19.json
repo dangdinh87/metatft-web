@@ -8,11 +8,10 @@
     "tier": "S",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 3.26,
-    "top4Rate": 73.44,
-    "winRate": 24.16,
-    "pickRate": 11.77,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Sett19",
@@ -100,8 +99,8 @@
       "DA_PrismaticTicket"
     ],
     "whenToPlay": [
-      "Ezreal 3★: hạng TB 3.03 (không có: 4.6)",
-      "Nasus 3★: hạng TB 2.95 (không có: 3.79)"
+      "Ezreal 3★",
+      "Nasus 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
@@ -112,17 +111,8 @@
       "Heartsteel",
       "Slow Roll 6"
     ],
-    "gamesSampled": 4095,
-    "placeHist": [
-      24.16,
-      19.35,
-      16.16,
-      13.78,
-      10.56,
-      8.23,
-      4.97,
-      2.8
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-heavenscale19-xayah19-galio19",
@@ -133,11 +123,10 @@
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 3.33,
-    "top4Rate": 69.95,
-    "winRate": 29.51,
-    "pickRate": 1.49,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Lucian19",
@@ -234,8 +223,8 @@
       "DA_Heavenscale19_TheImmortalJourney"
     ],
     "whenToPlay": [
-      "Xayah 2★: hạng TB 3.1 (không có: 4.17)",
-      "Ngộ Không 2★: hạng TB 3.04 (không có: 4.03)"
+      "Xayah 2★",
+      "Ngộ Không 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
@@ -245,17 +234,8 @@
       "Cổ Phong",
       "Fast 9"
     ],
-    "gamesSampled": 546,
-    "placeHist": [
-      29.51,
-      16.76,
-      12.39,
-      11.29,
-      8.56,
-      9.84,
-      7.65,
-      4.01
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-virtuosos19-jhin19-vladimir19",
@@ -266,11 +246,10 @@
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 3.44,
-    "top4Rate": 69.83,
-    "winRate": 22.59,
-    "pickRate": 28,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Lucian19",
@@ -368,8 +347,8 @@
       "DA_EpicRolldown"
     ],
     "whenToPlay": [
-      "Thresh 2★: hạng TB 3.07 (không có: 4.55)",
-      "Jhin 2★: hạng TB 3.04 (không có: 4.39)"
+      "Thresh 2★",
+      "Jhin 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
@@ -379,17 +358,8 @@
       "Cổ Điển",
       "Fast 9"
     ],
-    "gamesSampled": 8910,
-    "placeHist": [
-      22.59,
-      18.49,
-      15.52,
-      13.23,
-      10.43,
-      9.03,
-      6.77,
-      3.93
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-heavenscale19-xayah19-missfortune19",
@@ -400,11 +370,10 @@
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 3.65,
-    "top4Rate": 63.03,
-    "winRate": 21.15,
-    "pickRate": 1.99,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Wukong19",
@@ -501,8 +470,8 @@
       "DA_Heavenscale19_TheImmortalJourney"
     ],
     "whenToPlay": [
-      "Lee Sin 2★: hạng TB 2.64 (không có: 4.29)",
-      "Xayah 2★: hạng TB 3.52 (không có: 4.19)"
+      "Lee Sin 2★",
+      "Xayah 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-1",
@@ -512,17 +481,8 @@
       "Cổ Phong",
       "Fast 9"
     ],
-    "gamesSampled": 727,
-    "placeHist": [
-      21.15,
-      16.1,
-      12.82,
-      12.96,
-      15.01,
-      10.23,
-      8.46,
-      3.27
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-heavenscale19-xayah19-leona19",
@@ -533,11 +493,10 @@
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 3.67,
-    "top4Rate": 64.29,
-    "winRate": 20,
-    "pickRate": 3.81,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_KSante19",
@@ -635,8 +594,8 @@
       "DA_PortableForge"
     ],
     "whenToPlay": [
-      "Ngộ Không 2★: hạng TB 3.49 (không có: 4.24)",
-      "Xayah 2★: hạng TB 3.55 (không có: 4.16)"
+      "Ngộ Không 2★",
+      "Xayah 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -646,17 +605,8 @@
       "Cổ Phong",
       "Fast 9"
     ],
-    "gamesSampled": 1373,
-    "placeHist": [
-      20,
-      16.21,
-      15.79,
-      12.29,
-      12.5,
-      10.79,
-      8.5,
-      3.93
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-mosher19-viego19",
@@ -667,11 +617,10 @@
     "tier": "S",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 3.72,
-    "top4Rate": 64.04,
-    "winRate": 19.95,
-    "pickRate": 11.31,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Kayn19",
@@ -751,8 +700,8 @@
       "DA_CyberneticImplants_Gold"
     ],
     "whenToPlay": [
-      "Viego 3★: hạng TB 3.04 (không có: 4.43)",
-      "Amumu 3★: hạng TB 2.98 (không có: 4.42)"
+      "Viego 3★",
+      "Amumu 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
@@ -762,17 +711,8 @@
       "Đồ Tể",
       "Slow Roll 7"
     ],
-    "gamesSampled": 3971,
-    "placeHist": [
-      19.95,
-      17,
-      13.8,
-      13.29,
-      11.42,
-      10.67,
-      8.29,
-      5.58
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-jazz19-jinx19",
@@ -783,11 +723,10 @@
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 3.73,
-    "top4Rate": 64.36,
-    "winRate": 18.56,
-    "pickRate": 7.39,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Annie19",
@@ -886,8 +825,8 @@
       "DA_EpicRolldown"
     ],
     "whenToPlay": [
-      "Jinx 2★: hạng TB 3.42 (không có: 4.48)",
-      "Shyvana 2★: hạng TB 3.33 (không có: 4.47)"
+      "Jinx 2★",
+      "Shyvana 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -898,17 +837,8 @@
       "Jazz",
       "Fast 9"
     ],
-    "gamesSampled": 2431,
-    "placeHist": [
-      18.56,
-      17.01,
-      16.35,
-      12.44,
-      11.82,
-      9.94,
-      8.43,
-      5.45
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-jinx19-aurora19",
@@ -919,11 +849,10 @@
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 3.75,
-    "top4Rate": 63.77,
-    "winRate": 16.33,
-    "pickRate": 20.3,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -1019,8 +948,8 @@
       "DA_IonicSpark19_OurHeartsAligned"
     ],
     "whenToPlay": [
-      "Jinx 2★: hạng TB 3.59 (không có: 4.35)",
-      "Shyvana 2★: hạng TB 3.5 (không có: 4.26)"
+      "Jinx 2★",
+      "Shyvana 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -1030,17 +959,8 @@
       "Ionic Spark",
       "Fast 9"
     ],
-    "gamesSampled": 6913,
-    "placeHist": [
-      16.33,
-      16.56,
-      16.21,
-      14.67,
-      13.8,
-      11.25,
-      7.81,
-      3.36
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-swiftstriker19-jazz19-zeri19",
@@ -1051,11 +971,10 @@
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 3.76,
-    "top4Rate": 63.15,
-    "winRate": 19.51,
-    "pickRate": 18.45,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Jax19",
@@ -1153,8 +1072,8 @@
       "DA_GildedSteel"
     ],
     "whenToPlay": [
-      "Zeri 2★: hạng TB 2.91 (không có: 5.03)",
-      "Dr. Mundo 2★: hạng TB 2.93 (không có: 4.64)"
+      "Zeri 2★",
+      "Dr. Mundo 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, Cấp 9 @ 5-1",
@@ -1165,17 +1084,8 @@
       "Jazz",
       "Fast 9"
     ],
-    "gamesSampled": 6200,
-    "placeHist": [
-      19.51,
-      16.51,
-      14.21,
-      12.92,
-      11.87,
-      10.28,
-      9.55,
-      5.15
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-glitterbomb19-kobuko19",
@@ -1186,11 +1096,10 @@
     "tier": "S",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 3.78,
-    "top4Rate": 63.89,
-    "winRate": 19.8,
-    "pickRate": 35.07,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Kobuko19",
@@ -1271,8 +1180,8 @@
       "DA_HeroicGrabBagPlusPlus"
     ],
     "whenToPlay": [
-      "Kobuko 3★: hạng TB 3.59 (không có: 5.65)",
-      "Ziggs 3★: hạng TB 3.67 (không có: 4.66)"
+      "Kobuko 3★",
+      "Ziggs 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-1, Cấp 7 @ 5-1",
@@ -1282,17 +1191,8 @@
       "Hyperpop",
       "Slow Roll 5"
     ],
-    "gamesSampled": 11573,
-    "placeHist": [
-      19.8,
-      16.57,
-      14.48,
-      13.04,
-      10.66,
-      9.65,
-      8.2,
-      7.61
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-illbeats19-demonvision19-draven19",
@@ -1303,11 +1203,10 @@
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 3.79,
-    "top4Rate": 63.37,
-    "winRate": 18.39,
-    "pickRate": 1.79,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Olaf19",
@@ -1383,8 +1282,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Draven 3★: hạng TB 3.14 (không có: 4.64)",
-      "Braum 3★: hạng TB 3.19 (không có: 4.29)"
+      "Draven 3★",
+      "Braum 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-7",
@@ -1395,17 +1294,8 @@
       "Rock",
       "Slow Roll 7"
     ],
-    "gamesSampled": 656,
-    "placeHist": [
-      18.39,
-      15.5,
-      15.96,
-      13.53,
-      11.4,
-      10.94,
-      8.81,
-      5.47
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-heavenscale19-xayah19",
@@ -1416,11 +1306,10 @@
     "tier": "A",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 3.85,
-    "top4Rate": 62.07,
-    "winRate": 18.58,
-    "pickRate": 1.42,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -1518,8 +1407,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Ngộ Không 2★: hạng TB 3.66 (không có: 4.17)",
-      "Jinx 2★: hạng TB 3.59 (không có: 4.16)"
+      "Ngộ Không 2★",
+      "Jinx 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -1530,17 +1419,8 @@
       "Cổ Phong",
       "Fast 8"
     ],
-    "gamesSampled": 521,
-    "placeHist": [
-      18.58,
-      13.22,
-      18.58,
-      11.69,
-      12.84,
-      8.62,
-      10.34,
-      6.13
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-prodigy19-malzahar19-leona19",
@@ -1551,11 +1431,10 @@
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.02,
-    "top4Rate": 59.78,
-    "winRate": 15.38,
-    "pickRate": 2.93,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Ekko19",
@@ -1647,8 +1526,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Malzahar 3★: hạng TB 3.23 (không có: 4.63)",
-      "Ekko 3★: hạng TB 3.28 (không có: 4.25)"
+      "Malzahar 3★",
+      "Ekko 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
@@ -1658,17 +1537,8 @@
       "Phi Thường",
       "Slow Roll 7"
     ],
-    "gamesSampled": 1070,
-    "placeHist": [
-      15.38,
-      13.99,
-      14.83,
-      15.57,
-      11.86,
-      12.42,
-      9.45,
-      6.49
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-mosher19-viego19-2",
@@ -1679,11 +1549,10 @@
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.04,
-    "top4Rate": 58.9,
-    "winRate": 14.58,
-    "pickRate": 2.87,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Olaf19",
@@ -1771,8 +1640,8 @@
       "DA_PortableForge"
     ],
     "whenToPlay": [
-      "Viego 3★: hạng TB 3.4 (không có: 4.91)",
-      "Briar 3★: hạng TB 3.44 (không có: 4.66)"
+      "Viego 3★",
+      "Briar 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
@@ -1782,17 +1651,8 @@
       "Đồ Tể",
       "Slow Roll 7"
     ],
-    "gamesSampled": 1048,
-    "placeHist": [
-      14.58,
-      16.48,
-      14.77,
-      13.07,
-      11.65,
-      12.31,
-      9.85,
-      7.29
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-bodyguard19-renataglasc19",
@@ -1803,11 +1663,10 @@
     "tier": "S",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.04,
-    "top4Rate": 59.51,
-    "winRate": 15.85,
-    "pickRate": 11.86,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Lillia19",
@@ -1887,8 +1746,8 @@
       "DA_HeroicGrabBagPlusPlus"
     ],
     "whenToPlay": [
-      "Renata Glasc 3★: hạng TB 3.46 (không có: 5.58)",
-      "Jax 3★: hạng TB 3.51 (không có: 5.13)"
+      "Renata Glasc 3★",
+      "Jax 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
@@ -1898,17 +1757,8 @@
       "Vệ Sĩ",
       "Slow Roll 6"
     ],
-    "gamesSampled": 4198,
-    "placeHist": [
-      15.85,
-      16.22,
-      14.5,
-      12.94,
-      11.1,
-      10.12,
-      10.28,
-      8.99
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-bodyguard19-jax19",
@@ -1919,11 +1769,10 @@
     "tier": "A",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.09,
-    "top4Rate": 58.42,
-    "winRate": 13.95,
-    "pickRate": 7.24,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Kennen19",
@@ -2002,8 +1851,8 @@
       "DA_SeraphimsStaff"
     ],
     "whenToPlay": [
-      "Renata Glasc 3★: hạng TB 3.51 (không có: 4.97)",
-      "Nasus 3★: hạng TB 3.44 (không có: 4.9)"
+      "Renata Glasc 3★",
+      "Nasus 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
@@ -2013,17 +1862,8 @@
       "Vệ Sĩ",
       "Slow Roll 6"
     ],
-    "gamesSampled": 2604,
-    "placeHist": [
-      13.95,
-      16.17,
-      15.71,
-      12.59,
-      11.62,
-      11.05,
-      10.41,
-      8.5
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-prodigy19-malzahar19-braum19",
@@ -2034,11 +1874,10 @@
     "tier": "S",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.11,
-    "top4Rate": 57.75,
-    "winRate": 12.82,
-    "pickRate": 14.32,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Neeko19",
@@ -2117,8 +1956,8 @@
       "DA_TeamBuilding"
     ],
     "whenToPlay": [
-      "Malzahar 3★: hạng TB 3.48 (không có: 4.88)",
-      "Ekko 3★: hạng TB 3.37 (không có: 4.54)"
+      "Malzahar 3★",
+      "Ekko 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
@@ -2128,17 +1967,8 @@
       "Phi Thường",
       "Slow Roll 7"
     ],
-    "gamesSampled": 4989,
-    "placeHist": [
-      12.82,
-      14.45,
-      15.72,
-      14.76,
-      13.67,
-      12.15,
-      10.06,
-      6.36
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-jinx19-shyvana19",
@@ -2149,11 +1979,10 @@
     "tier": "B",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.13,
-    "top4Rate": 54.5,
-    "winRate": 14.81,
-    "pickRate": 1.03,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -2240,8 +2069,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Shyvana 2★: hạng TB 3.75 (không có: 4.87)",
-      "Jinx 2★: hạng TB 3.88 (không có: 4.81)"
+      "Shyvana 2★",
+      "Jinx 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -2251,17 +2080,8 @@
       "Ionic Spark",
       "Fast 9"
     ],
-    "gamesSampled": 378,
-    "placeHist": [
-      14.81,
-      14.81,
-      12.7,
-      12.17,
-      15.34,
-      11.9,
-      12.43,
-      5.82
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-demonvision19-vayne19-swain19",
@@ -2272,11 +2092,10 @@
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 4.15,
-    "top4Rate": 55.94,
-    "winRate": 12.28,
-    "pickRate": 23,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Olaf19",
@@ -2370,8 +2189,8 @@
       "DA_DemonVision19_Deathbringer"
     ],
     "whenToPlay": [
-      "Vayne 2★: hạng TB 3.87 (không có: 4.84)",
-      "Pyke 2★: hạng TB 3.05 (không có: 4.61)"
+      "Vayne 2★",
+      "Pyke 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -2381,17 +2200,8 @@
       "Rock",
       "Fast 9"
     ],
-    "gamesSampled": 7760,
-    "placeHist": [
-      12.28,
-      14.01,
-      15.14,
-      14.51,
-      15.28,
-      12.39,
-      10.19,
-      6.2
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-heartsteel19-aphelios19",
@@ -2402,11 +2212,10 @@
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 4.19,
-    "top4Rate": 55.78,
-    "winRate": 11.03,
-    "pickRate": 15.96,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Kayn19",
@@ -2498,8 +2307,8 @@
       "DA_19_HeartsteelPrismaticTour"
     ],
     "whenToPlay": [
-      "Aphelios 2★: hạng TB 3.08 (không có: 4.5)",
-      "Sett 3★: hạng TB 3.73 (không có: 4.23)"
+      "Aphelios 2★",
+      "Sett 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -2509,17 +2318,8 @@
       "Heartsteel",
       "Fast 9"
     ],
-    "gamesSampled": 5575,
-    "placeHist": [
-      11.03,
-      13.04,
-      15.1,
-      16.62,
-      15.58,
-      13.62,
-      10.09,
-      4.94
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-trickshot19-pentakill19-draven19",
@@ -2530,11 +2330,10 @@
     "tier": "A",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.22,
-    "top4Rate": 54.86,
-    "winRate": 14.78,
-    "pickRate": 5.06,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Gnar19",
@@ -2615,8 +2414,8 @@
       "DA_PrismaticTicket"
     ],
     "whenToPlay": [
-      "Draven 3★: hạng TB 3.54 (không có: 5.18)",
-      "Viego 3★: hạng TB 3.33 (không có: 5.07)"
+      "Draven 3★",
+      "Viego 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
@@ -2627,17 +2426,8 @@
       "Pentakill",
       "Slow Roll 7"
     ],
-    "gamesSampled": 1784,
-    "placeHist": [
-      14.78,
-      15.53,
-      11.82,
-      12.74,
-      11.45,
-      12.31,
-      12.14,
-      9.24
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-jinx19-annie19",
@@ -2648,11 +2438,10 @@
     "tier": "B",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.23,
-    "top4Rate": 53.41,
-    "winRate": 14.38,
-    "pickRate": 3.71,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -2739,8 +2528,8 @@
       "DA_IonicSpark19_ForeverBurningBrighter"
     ],
     "whenToPlay": [
-      "Shyvana 2★: hạng TB 3.69 (không có: 4.57)",
-      "Jinx 2★: hạng TB 3.93 (không có: 4.5)"
+      "Shyvana 2★",
+      "Jinx 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -2750,17 +2539,8 @@
       "Ionic Spark",
       "Standard"
     ],
-    "gamesSampled": 1342,
-    "placeHist": [
-      14.38,
-      13.94,
-      12.77,
-      12.33,
-      14.45,
-      12.18,
-      12.25,
-      7.7
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-gwen19",
@@ -2771,11 +2551,10 @@
     "tier": "B",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.23,
-    "top4Rate": 55.11,
-    "winRate": 10.95,
-    "pickRate": 2.26,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -2860,8 +2639,8 @@
       "DA_IonicSpark19_OurHeartsAligned"
     ],
     "whenToPlay": [
-      "Elise 3★: hạng TB 3.74 (không có: 4.39)",
-      "Annie 3★: hạng TB 4.12 (không có: 4.31)"
+      "Elise 3★",
+      "Annie 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
@@ -2871,17 +2650,8 @@
       "Ionic Spark",
       "Slow Roll 6"
     ],
-    "gamesSampled": 831,
-    "placeHist": [
-      10.95,
-      13.36,
-      14.92,
-      15.88,
-      14.56,
-      13.96,
-      10.47,
-      5.9
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-oceansong19-zac19-taliyah19",
@@ -2892,11 +2662,10 @@
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.25,
-    "top4Rate": 54.76,
-    "winRate": 11.03,
-    "pickRate": 7.05,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Taric19",
@@ -2992,8 +2761,8 @@
       "DA_19_OceanSongCirclet"
     ],
     "whenToPlay": [
-      "Graves 2★: hạng TB 3.88 (không có: 4.83)",
-      "Zac 2★: hạng TB 4.05 (không có: 4.81)"
+      "Graves 2★",
+      "Zac 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -3003,17 +2772,8 @@
       "Beach Pop",
       "Fast 9"
     ],
-    "gamesSampled": 2523,
-    "placeHist": [
-      11.03,
-      12.96,
-      14.96,
-      15.81,
-      15.19,
-      12.73,
-      10.61,
-      6.71
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-mosher19-heartsteel19-katarina19",
@@ -3024,11 +2784,10 @@
     "tier": "C",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.27,
-    "top4Rate": 53.83,
-    "winRate": 13.33,
-    "pickRate": 1.1,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Katarina19",
@@ -3112,8 +2871,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Katarina 3★: hạng TB 4.07 (không có: 4.67)",
-      "Kayn 3★: hạng TB 4.11 (không có: 4.61)"
+      "Katarina 3★",
+      "Kayn 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-1, Cấp 7 @ 4-5, Cấp 8 @ 5-1",
@@ -3124,17 +2883,8 @@
       "Heartsteel",
       "Slow Roll 5"
     ],
-    "gamesSampled": 404,
-    "placeHist": [
-      13.33,
-      8.89,
-      15.31,
-      16.3,
-      14.57,
-      14.81,
-      11.36,
-      5.43
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-pentakill19-kayle19",
@@ -3145,11 +2895,10 @@
     "tier": "S",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 4.29,
-    "top4Rate": 53.45,
-    "winRate": 11.19,
-    "pickRate": 21.36,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Olaf19",
@@ -3244,8 +2993,8 @@
       "DA_19_PentakillPrismaticTourPlus"
     ],
     "whenToPlay": [
-      "Yorick 2★: hạng TB 3.89 (không có: 4.71)",
-      "Kayle 2★: hạng TB 4.11 (không có: 4.59)"
+      "Yorick 2★",
+      "Kayle 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -3255,17 +3004,8 @@
       "Pentakill",
       "Fast 9"
     ],
-    "gamesSampled": 7291,
-    "placeHist": [
-      11.19,
-      12.45,
-      14.53,
-      15.28,
-      14.96,
-      13.85,
-      11.32,
-      6.42
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-demonvision19-vayne19-locke19",
@@ -3276,11 +3016,10 @@
     "tier": "B",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.3,
-    "top4Rate": 52.84,
-    "winRate": 11.35,
-    "pickRate": 3.36,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Olaf19",
@@ -3370,8 +3109,8 @@
       "DA_DemonVision19_Deathbringer"
     ],
     "whenToPlay": [
-      "Vayne 2★: hạng TB 4.09 (không có: 4.93)",
-      "Yorick 2★: hạng TB 3.88 (không có: 4.65)"
+      "Vayne 2★",
+      "Yorick 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -3381,17 +3120,8 @@
       "Rock",
       "Fast 8"
     ],
-    "gamesSampled": 1219,
-    "placeHist": [
-      11.35,
-      12.07,
-      14.59,
-      14.83,
-      15.48,
-      14.34,
-      10.62,
-      6.73
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-annie19-briar19",
@@ -3402,11 +3132,10 @@
     "tier": "B",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.31,
-    "top4Rate": 51.16,
-    "winRate": 19.55,
-    "pickRate": 3.85,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -3511,8 +3240,8 @@
       "DA_IonicSpark19_LightUpTheSky"
     ],
     "whenToPlay": [
-      "Jinx 2★: hạng TB 3.07 (không có: 4.86)",
-      "Shyvana 2★: hạng TB 2.27 (không có: 4.75)"
+      "Jinx 2★",
+      "Shyvana 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -3522,17 +3251,8 @@
       "Ionic Spark",
       "Slow Roll 5"
     ],
-    "gamesSampled": 1396,
-    "placeHist": [
-      19.55,
-      11.29,
-      9.95,
-      10.37,
-      11.57,
-      12.91,
-      12.84,
-      11.5
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-jinx19-briar19",
@@ -3543,11 +3263,10 @@
     "tier": "A",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.32,
-    "top4Rate": 51.74,
-    "winRate": 12.52,
-    "pickRate": 5.93,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -3639,8 +3358,8 @@
       "DA_IonicSpark19_ForeverBurningBrighter"
     ],
     "whenToPlay": [
-      "Jinx 2★: hạng TB 4.09 (không có: 4.61)",
-      "Shyvana 2★: hạng TB 3.99 (không có: 4.6)"
+      "Jinx 2★",
+      "Shyvana 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -3650,17 +3369,8 @@
       "Ionic Spark",
       "Standard"
     ],
-    "gamesSampled": 2135,
-    "placeHist": [
-      12.52,
-      12.8,
-      13.99,
-      12.43,
-      14.54,
-      14.86,
-      10.92,
-      7.94
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-shyvana19",
@@ -3671,11 +3381,10 @@
     "tier": "B",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.36,
-    "top4Rate": 51.11,
-    "winRate": 13.34,
-    "pickRate": 4.67,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -3771,8 +3480,8 @@
       "DA_IonicSpark19_OurHeartsAligned"
     ],
     "whenToPlay": [
-      "Shyvana 2★: hạng TB 4.02 (không có: 4.62)",
-      "Elise 3★: hạng TB 3.84 (không có: 4.4)"
+      "Shyvana 2★",
+      "Elise 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -3782,17 +3491,8 @@
       "Ionic Spark",
       "Standard"
     ],
-    "gamesSampled": 1684,
-    "placeHist": [
-      13.34,
-      11.6,
-      13.46,
-      12.7,
-      13.52,
-      14.86,
-      12.47,
-      8.04
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-pentakill19-demonvision19-kayle19",
@@ -3803,11 +3503,10 @@
     "tier": "A",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.39,
-    "top4Rate": 51.43,
-    "winRate": 11.87,
-    "pickRate": 6.07,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Olaf19",
@@ -3905,8 +3604,8 @@
       "DA_SpeedyDoubleKill"
     ],
     "whenToPlay": [
-      "Kayle 2★: hạng TB 3.94 (không có: 5.43)",
-      "Yorick 2★: hạng TB 3.85 (không có: 5.14)"
+      "Kayle 2★",
+      "Yorick 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -3917,17 +3616,8 @@
       "Rock",
       "Fast 9"
     ],
-    "gamesSampled": 2171,
-    "placeHist": [
-      11.87,
-      13.26,
-      13.13,
-      13.17,
-      14.52,
-      11.11,
-      14.11,
-      8.83
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-kda19-neeko19",
@@ -3938,11 +3628,10 @@
     "tier": "A",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
-    "contested": "Cao",
-    "avgPlace": 4.45,
-    "top4Rate": 51.01,
-    "winRate": 11.63,
-    "pickRate": 39.26,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Lillia19",
@@ -4019,8 +3708,8 @@
       "DA_19_KDAPrismaticTour"
     ],
     "whenToPlay": [
-      "Gragas 3★: hạng TB 3.76 (không có: 4.76)",
-      "Neeko 3★: hạng TB 4.07 (không có: 4.69)"
+      "Gragas 3★",
+      "Neeko 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-2, Cấp 7 @ 5-1",
@@ -4030,17 +3719,8 @@
       "K/DA",
       "Slow Roll 5"
     ],
-    "gamesSampled": 12712,
-    "placeHist": [
-      11.63,
-      12.38,
-      13.59,
-      13.41,
-      13.2,
-      13.25,
-      12.11,
-      10.43
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-ionicspark19-jinx19-elise19",
@@ -4051,11 +3731,10 @@
     "tier": "C",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.48,
-    "top4Rate": 48.26,
-    "winRate": 13.92,
-    "pickRate": 2.34,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -4156,8 +3835,8 @@
       "DA_IonicSpark19_LightUpTheSky"
     ],
     "whenToPlay": [
-      "Yunara 3★: hạng TB 3.71 (không có: 4.54)",
-      "Elise 3★: hạng TB 3.94 (không có: 4.54)"
+      "Yunara 3★",
+      "Elise 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -4167,17 +3846,8 @@
       "Ionic Spark",
       "Fast 9"
     ],
-    "gamesSampled": 851,
-    "placeHist": [
-      13.92,
-      11.37,
-      10.9,
-      12.06,
-      13.57,
-      14.62,
-      13.57,
-      9.98
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-renegade19-juggernaut19-graves19",
@@ -4188,11 +3858,10 @@
     "tier": "C",
     "playstyle": "Fast 9",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.57,
-    "top4Rate": 47.86,
-    "winRate": 9.87,
-    "pickRate": 1.65,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Taric19",
@@ -4289,8 +3958,8 @@
       "DA_Renegade19_HighRolling"
     ],
     "whenToPlay": [
-      "Graves 2★: hạng TB 4.13 (không có: 5.55)",
-      "Zac 2★: hạng TB 4.17 (không có: 5.33)"
+      "Graves 2★",
+      "Zac 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -4301,17 +3970,8 @@
       "Dũng Sĩ",
       "Fast 9"
     ],
-    "gamesSampled": 602,
-    "placeHist": [
-      9.87,
-      12.01,
-      12.99,
-      12.99,
-      13.32,
-      15.63,
-      13.98,
-      9.21
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-heartsteel19-ezreal19",
@@ -4322,11 +3982,10 @@
     "tier": "B",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.58,
-    "top4Rate": 47.96,
-    "winRate": 12.6,
-    "pickRate": 5.14,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Sett19",
@@ -4409,8 +4068,8 @@
       "DA_CyberneticImplants_Gold"
     ],
     "whenToPlay": [
-      "Ezreal 3★: hạng TB 4.12 (không có: 5.19)",
-      "Nasus 3★: hạng TB 4.18 (không có: 4.85)"
+      "Ezreal 3★",
+      "Nasus 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
@@ -4420,17 +4079,8 @@
       "Heartsteel",
       "Slow Roll 6"
     ],
-    "gamesSampled": 1818,
-    "placeHist": [
-      12.6,
-      11.54,
-      11.43,
-      12.39,
-      12.97,
-      12.33,
-      13.76,
-      12.97
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-glitterbomb19-ziggs19",
@@ -4441,11 +4091,10 @@
     "tier": "B",
     "playstyle": "Slow Roll 5",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.59,
-    "top4Rate": 48.42,
-    "winRate": 10.75,
-    "pickRate": 6.38,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Elise19",
@@ -4543,8 +4192,8 @@
       "DA_PrismaticTicket"
     ],
     "whenToPlay": [
-      "Kobuko 3★: hạng TB 4.37 (không có: 5.94)",
-      "Ziggs 3★: hạng TB 4.45 (không có: 5.93)"
+      "Kobuko 3★",
+      "Ziggs 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-2, Cấp 7 @ 5-1",
@@ -4554,17 +4203,8 @@
       "Hyperpop",
       "Slow Roll 5"
     ],
-    "gamesSampled": 2295,
-    "placeHist": [
-      10.75,
-      13.01,
-      11.26,
-      13.4,
-      13.05,
-      12.63,
-      13.18,
-      12.71
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-juggernaut19-oceansong19-graves19",
@@ -4575,11 +4215,10 @@
     "tier": "C",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.61,
-    "top4Rate": 47.64,
-    "winRate": 7.97,
-    "pickRate": 4.68,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Olaf19",
@@ -4669,8 +4308,8 @@
       "DA_PortableForge"
     ],
     "whenToPlay": [
-      "Graves 2★: hạng TB 4.24 (không có: 5.3)",
-      "Zac 2★: hạng TB 4.3 (không có: 5.27)"
+      "Graves 2★",
+      "Zac 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -4681,17 +4320,8 @@
       "Beach Pop",
       "Fast 8"
     ],
-    "gamesSampled": 1677,
-    "placeHist": [
-      7.97,
-      10.94,
-      13.55,
-      15.18,
-      14.95,
-      15.07,
-      13.9,
-      8.44
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-oceansong19-zac19-syndra19",
@@ -4702,11 +4332,10 @@
     "tier": "C",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.61,
-    "top4Rate": 47.78,
-    "winRate": 9.94,
-    "pickRate": 7.53,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Taric19",
@@ -4800,8 +4429,8 @@
       "DA_19_OceanSongCirclet"
     ],
     "whenToPlay": [
-      "Renekton 3★: hạng TB 3.62 (không có: 4.89)",
-      "Ashe 3★: hạng TB 3.73 (không có: 4.73)"
+      "Renekton 3★",
+      "Ashe 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -4811,17 +4440,8 @@
       "Beach Pop",
       "Slow Roll 6"
     ],
-    "gamesSampled": 2662,
-    "placeHist": [
-      9.94,
-      11.71,
-      13.05,
-      13.08,
-      12.94,
-      14.42,
-      13.62,
-      11.24
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-kda19-trickshot19-kaisa19",
@@ -4832,11 +4452,10 @@
     "tier": "C",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.65,
-    "top4Rate": 46.48,
-    "winRate": 10.05,
-    "pickRate": 2.89,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Lillia19",
@@ -4915,8 +4534,8 @@
       "DA_PortableForge"
     ],
     "whenToPlay": [
-      "Draven 3★: hạng TB 3.87 (không có: 5.56)",
-      "Kai'Sa 3★: hạng TB 3.72 (không có: 5.54)"
+      "Draven 3★",
+      "Kai'Sa 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
@@ -4927,17 +4546,8 @@
       "Xạ Thuật Sư",
       "Slow Roll 7"
     ],
-    "gamesSampled": 1051,
-    "placeHist": [
-      10.05,
-      12.3,
-      11.92,
-      12.21,
-      13.15,
-      14.27,
-      14.18,
-      11.92
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-oceansong19-graves19",
@@ -4948,11 +4558,10 @@
     "tier": "C",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.69,
-    "top4Rate": 45.17,
-    "winRate": 6.99,
-    "pickRate": 4.36,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Annie19",
@@ -5046,8 +4655,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Graves 2★: hạng TB 4.33 (không có: 5.54)",
-      "Zac 2★: hạng TB 4.44 (không có: 5.51)"
+      "Graves 2★",
+      "Zac 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -5057,17 +4666,8 @@
       "Beach Pop",
       "Fast 8"
     ],
-    "gamesSampled": 1543,
-    "placeHist": [
-      6.99,
-      10.36,
-      14.22,
-      13.6,
-      16.09,
-      16.03,
-      14.1,
-      8.61
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-frontman19-renekton19",
@@ -5078,11 +4678,10 @@
     "tier": "D",
     "playstyle": "Slow Roll 6",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.81,
-    "top4Rate": 43.24,
-    "winRate": 8.92,
-    "pickRate": 1.01,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Sett19",
@@ -5165,8 +4764,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Renekton 3★: hạng TB 4.15 (không có: 5.45)",
-      "Illaoi 3★: hạng TB 4.43 (không có: 4.99)"
+      "Renekton 3★",
+      "Illaoi 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 4-3, Cấp 8 @ 5-2",
@@ -5176,17 +4775,8 @@
       "Hát Chính",
       "Slow Roll 6"
     ],
-    "gamesSampled": 368,
-    "placeHist": [
-      8.92,
-      8.65,
-      14.32,
-      11.35,
-      14.59,
-      14.86,
-      14.32,
-      12.97
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-truedamage19-yasuo19-akali-truedamage19",
@@ -5197,11 +4787,10 @@
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.9,
-    "top4Rate": 42,
-    "winRate": 8.67,
-    "pickRate": 2.23,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Kennen19",
@@ -5297,8 +4886,8 @@
       "DA_TrueDamage19_PainIntoPassion"
     ],
     "whenToPlay": [
-      "Senna 3★: hạng TB 3.71 (không có: 5.06)",
-      "Yasuo 2★: hạng TB 4.58 (không có: 5.62)"
+      "Senna 3★",
+      "Yasuo 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -5308,17 +4897,8 @@
       "True Damage",
       "Fast 8"
     ],
-    "gamesSampled": 811,
-    "placeHist": [
-      8.67,
-      8.55,
-      9.89,
-      14.9,
-      15.26,
-      14.16,
-      15.14,
-      13.43
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-virtuosos19-jhin19-lucian19",
@@ -5329,11 +4909,10 @@
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 4.94,
-    "top4Rate": 40.39,
-    "winRate": 7.39,
-    "pickRate": 5.08,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Lucian19",
@@ -5425,8 +5004,8 @@
       "DA_URF"
     ],
     "whenToPlay": [
-      "Jhin 2★: hạng TB 4.49 (không có: 5.39)",
-      "Thresh 2★: hạng TB 4.63 (không có: 5.35)"
+      "Jhin 2★",
+      "Thresh 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-7, Cấp 8 @ 4-2",
@@ -5436,17 +5015,8 @@
       "Cổ Điển",
       "Fast 8"
     ],
-    "gamesSampled": 1819,
-    "placeHist": [
-      7.39,
-      9.11,
-      11.25,
-      12.64,
-      14.84,
-      15.16,
-      17.51,
-      12.1
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-truedamage19-xayah19",
@@ -5457,11 +5027,10 @@
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 4.96,
-    "top4Rate": 38.27,
-    "winRate": 7.52,
-    "pickRate": 1.19,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Ekko19",
@@ -5558,8 +5127,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Ngộ Không 2★: hạng TB 4.47 (không có: 5.33)",
-      "Senna 3★: hạng TB 4.21 (không có: 5)"
+      "Ngộ Không 2★",
+      "Senna 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-3",
@@ -5569,17 +5138,8 @@
       "True Damage",
       "Fast 8"
     ],
-    "gamesSampled": 438,
-    "placeHist": [
-      7.52,
-      8.88,
-      8.66,
-      13.21,
-      18.45,
-      16.63,
-      13.67,
-      12.98
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-virtuosos19-thresh19",
@@ -5590,11 +5150,10 @@
     "tier": "D",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 5.45,
-    "top4Rate": 30.18,
-    "winRate": 5.11,
-    "pickRate": 3.99,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Katarina19",
@@ -5670,8 +5229,8 @@
       "DA_PortableForge"
     ],
     "whenToPlay": [
-      "Renata Glasc 3★: hạng TB 4.96 (không có: 5.51)",
-      "Nasus 3★: hạng TB 4.84 (không có: 5.5)"
+      "Renata Glasc 3★",
+      "Nasus 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
@@ -5681,17 +5240,8 @@
       "Cổ Điển",
       "Standard"
     ],
-    "gamesSampled": 1439,
-    "placeHist": [
-      5.11,
-      6.27,
-      7.77,
-      11.04,
-      14.03,
-      17.71,
-      21.25,
-      16.83
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-heartsteel19-alune19",
@@ -5702,11 +5252,10 @@
     "tier": "D",
     "playstyle": "Standard",
     "difficulty": "Trung bình",
-    "contested": "Trung bình",
-    "avgPlace": 5.55,
-    "top4Rate": 28.04,
-    "winRate": 5.21,
-    "pickRate": 5.43,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Kayn19",
@@ -5785,8 +5334,8 @@
       "DA_19_HeartsteelPrismaticTourPlus"
     ],
     "whenToPlay": [
-      "Sett 3★: hạng TB 5.1 (không có: 5.68)",
-      "Ezreal 3★: hạng TB 4.73 (không có: 5.65)"
+      "Sett 3★",
+      "Ezreal 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -5796,17 +5345,8 @@
       "Heartsteel",
       "Standard"
     ],
-    "gamesSampled": 1946,
-    "placeHist": [
-      5.21,
-      6.41,
-      7.61,
-      8.81,
-      12.72,
-      18.33,
-      21.63,
-      19.28
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-truedamage19-yasuo19-senna19",
@@ -5817,11 +5357,10 @@
     "tier": "D",
     "playstyle": "Slow Roll 7",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 5.64,
-    "top4Rate": 29.34,
-    "winRate": 3.5,
-    "pickRate": 2.02,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_Kennen19",
@@ -5904,8 +5443,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Kennen 3★: hạng TB 4.1 (không có: 5.88)",
-      "Ekko 3★: hạng TB 4.77 (không có: 5.69)"
+      "Kennen 3★",
+      "Ekko 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -5915,17 +5454,8 @@
       "True Damage",
       "Slow Roll 7"
     ],
-    "gamesSampled": 735,
-    "placeHist": [
-      3.5,
-      7,
-      8.61,
-      10.23,
-      8.48,
-      19.11,
-      21.67,
-      21.4
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   },
   {
     "id": "s19-manager19-heavenscale19-xayah19",
@@ -5936,11 +5466,10 @@
     "tier": "D",
     "playstyle": "Fast 8",
     "difficulty": "Trung bình",
-    "contested": "Thấp",
-    "avgPlace": 5.8,
-    "top4Rate": 21.58,
-    "winRate": 2.07,
-    "pickRate": 1.31,
+    "avgPlace": 4.5,
+    "top4Rate": 0,
+    "winRate": 0,
+    "pickRate": 0,
     "units": [
       {
         "champId": "DA_KSante19",
@@ -6027,8 +5556,8 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Ngộ Không 2★: hạng TB 5.58 (không có: 6.02)",
-      "Leona 2★: hạng TB 5.43 (không có: 5.9)"
+      "Ngộ Không 2★",
+      "Leona 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-7, Cấp 8 @ 4-2",
@@ -6039,16 +5568,7 @@
       "Cổ Phong",
       "Fast 8"
     ],
-    "gamesSampled": 479,
-    "placeHist": [
-      2.07,
-      3.32,
-      6.22,
-      9.96,
-      15.77,
-      21.99,
-      23.65,
-      17.01
-    ]
+    "gamesSampled": 0,
+    "lowSample": true
   }
 ]

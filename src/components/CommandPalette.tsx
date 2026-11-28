@@ -19,6 +19,7 @@ import {
 import { openEntityDetail } from './details/detailTypes';
 import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
 import { MetallicTierBadge } from './primitives/MetallicTierBadge';
+import { hasObservedSample } from '../lib/observed-stats';
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -378,12 +379,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span
-                        className="text-xs font-mono-num font-bold"
-                        style={{ color: getPlaceTextColor(comp.avgPlace) }}
-                      >
-                        {comp.avgPlace.toFixed(2)}
-                      </span>
+                      {hasObservedSample(comp) && (
+                        <span
+                          className="text-xs font-mono-num font-bold"
+                          style={{ color: getPlaceTextColor(comp.avgPlace) }}
+                        >
+                          {comp.avgPlace.toFixed(2)}
+                        </span>
+                      )}
                       <button
                         type="button"
                         title={t('comps.action.openBuilder')}

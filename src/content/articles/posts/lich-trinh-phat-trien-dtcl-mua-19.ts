@@ -1,10 +1,10 @@
-// Recap in our own words of Riot's official video "Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu" (YouTube wJT7IFCofN8, 15/11/2026), cross-checked with the provisional Set 19 PBE data.
+// Recap in our own words of Riot's official video "Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu" (YouTube wJT7IFCofN8, 15/11/2026), cross-checked with the Set 19 dataset.
 export default `
 Ngày 15/11, kênh YouTube chính thức Đấu Trường Chân Lý đăng video **Lịch Trình Phát Triển** của Mùa 19 Nhạc Hội Muôn Màu. Bài [tổng quan Mùa 19](/news/dtcl-mua-19-nhac-hoi-muon-mau) đã liệt kê tộc/hệ và tướng; video này bổ sung phần lý do và nhiều chi tiết mới: luật mở khóa, con đường lên Cấp 11 của Cổ Phong, giao diện riêng của Illbeats và True Damage, nhạc động và Convergence Fest.
 
 @[youtube](wJT7IFCofN8 "Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu")
 
-Con số trong video là bản đang phát triển. Chỗ nào video và dữ liệu PBE hiện tại lệch nhau, bài này ghi cả hai. Số cuối cùng có thể còn đổi khi mùa ra mắt ngày **2/12/2026**.
+Con số trong video là bản đang phát triển. Chỗ nào video và dữ liệu bản 19.1 hiện tại lệch nhau, bài này ghi cả hai. Số cuối cùng có thể còn đổi khi mùa ra mắt ngày **2/12/2026**.
 
 ## Mở khóa quay lại, kèm luật tiện lợi của Mùa 16
 
@@ -14,21 +14,21 @@ Mùa 19 có khoảng 20 thể loại nhạc và 94 tướng. Để chứa chừn
 - Tướng giá cao đã mở khóa không ai tranh được, nên tỉ lệ ra thêm bản sao để lên 3 sao bị hạ thấp.
 - Không cần tướng đó thì đừng mua, hoặc bán đi; tướng sẽ dần thôi xuất hiện.
 
-Video lấy ví dụ Sett, "quản lý" của Heartsteel, mở khi có 3 tướng Heartsteel. **Lưu ý:** dữ liệu PBE hiện xếp Sett là tướng 1 vàng không cần mở khóa, còn hệ Quản Lý nằm ở Alune. Smeech của Jazz là kiểu khó hơn: video nói cần **8 tộc/hệ** trở lên đang kích hoạt, PBE ghi **Cấp 9 và 9 tộc/hệ không độc nhất**. Jazz trở lại từ Mùa 10, cho chỉ số theo số tộc/hệ đang bật, và Smeech tích cộng dồn để làm ra Ấn.
+Video lấy ví dụ Sett, "quản lý" của Heartsteel, mở khi có 3 tướng Heartsteel. **Lưu ý:** dữ liệu bản 19.1 hiện xếp Sett là tướng 1 vàng không cần mở khóa, còn hệ Quản Lý nằm ở Alune. Smeech của Jazz là kiểu khó hơn: video nói cần **8 tộc/hệ** trở lên đang kích hoạt, dữ liệu bản 19.1 ghi **Cấp 9 và 9 tộc/hệ không độc nhất**. Jazz trở lại từ Mùa 10, cho chỉ số theo số tộc/hệ đang bật, và Smeech tích cộng dồn để làm ra Ấn.
 
 Điều kiện của từng tướng có trong [hướng dẫn mở khóa tướng Mùa 19](/news/cach-mo-khoa-tuong-dtcl-mua-19).
 
 ## Hyperpop: chuỗi Yordle mở khóa lẫn nhau
 
-Trừ Ziggs 1 vàng, mọi thành viên Hyperpop đều phải mở khóa, người trước mở người sau: Ziggs, Kobuko, Tristana, Lulu. Video nói nâng cả nhóm lên 3 sao sẽ mở Teemo 5 vàng; PBE ghi Teemo mở khi tích **900 Phấn Khích**. Thanh Phấn Khích còn trả chiến lợi phẩm dọc đường.
+Trừ Ziggs 1 vàng, mọi thành viên Hyperpop đều phải mở khóa, người trước mở người sau: Ziggs, Kobuko, Tristana, Lulu. Video nói nâng cả nhóm lên 3 sao sẽ mở Teemo 5 vàng; dữ liệu bản 19.1 ghi Teemo mở khi tích **900 Phấn Khích**. Thanh Phấn Khích còn trả chiến lợi phẩm dọc đường.
 
 ## Cổ Phong và canh bạc Cấp 11
 
 Cổ Phong gần như toàn tướng mở khóa và khó nhất mùa, bắt đầu từ Xayah:
 
 1. Gây thật nhiều sát thương khi có Xayah để mở **Ngộ Không**.
-2. Ăn lợi tức để mở **Janna**: video nói 45 vàng, PBE ghi 25.
-3. Gây sát thương lên người chơi đối thủ để mở **Lee Sin** (PBE: 40).
+2. Ăn lợi tức để mở **Janna**: video nói 45 vàng, dữ liệu bản 19.1 ghi 25.
+3. Gây sát thương lên người chơi đối thủ để mở **Lee Sin** (dữ liệu bản 19.1: 40).
 
 Ở Cổ Phong (4), bạn chọn một trong hai Cuộn (tên tạm dịch):
 
@@ -44,11 +44,11 @@ Quái thú **nuốt bạn, tức về hạng 8**, nếu bạn thua hai giao tran
 Thường mỗi mùa có hai, ba tộc/hệ từ 7 tướng trở lên. Mùa 19 có sáu; video nhắc tới Ionic Spark, K/DA, Heartsteel, Pentakill, Beach Pop và Cổ Điển.
 
 - **Ionic Spark** đông nhất, 10 tướng. Fan cạnh bàn gửi quà hồi Máu, Tốc Độ Đánh hoặc chỉ số tấn công; mốc cao cho chiến lợi phẩm. Annie mở Tibbers làm cặp tuyến đầu, cuối trận có Aurora, Jinx làm chủ lực và Shyvana đỡ đòn. Gwen 5 vàng tạo hào quang chống chịu và giúp chạm mốc 10.
-- **K/DA** lên mốc bằng tổng cấp sao, mỗi mốc là một bài hát: POP/STARS giảm Năng Lượng, DRUM GO DUM cho Lá chắn, VILLAIN tăng Tốc Độ Đánh, I'LL SHOW YOU cường hóa các bài trước, FIRESTARTER thiêu Máu tối đa của kẻ địch. Video đặt FIRESTARTER ở **16 sao** và mốc Kim Cương ở **22 sao**; PBE hiện ghi mốc 3/5/7/10/13/15, FIRESTARTER ở 15.
+- **K/DA** lên mốc bằng tổng cấp sao, mỗi mốc là một bài hát: POP/STARS giảm Năng Lượng, DRUM GO DUM cho Lá chắn, VILLAIN tăng Tốc Độ Đánh, I'LL SHOW YOU cường hóa các bài trước, FIRESTARTER thiêu Máu tối đa của kẻ địch. Video đặt FIRESTARTER ở **16 sao** và mốc Kim Cương ở **22 sao**; dữ liệu bản 19.1 hiện ghi mốc 3/5/7/10/13/15, FIRESTARTER ở 15.
 
 ## Hai Akali riêng biệt
 
-Khác Mùa 10, Akali không đổi dạng theo ban nhạc. Mùa 19 có **hai tướng 5 vàng tách rời**, Akali K/DA và Akali True Damage, mỗi người một điều kiện mở khóa, bộ kỹ năng và bể tướng riêng. Theo PBE, đã mở một Akali thì không mở được Akali kia trong cùng trận.
+Khác Mùa 10, Akali không đổi dạng theo ban nhạc. Mùa 19 có **hai tướng 5 vàng tách rời**, Akali K/DA và Akali True Damage, mỗi người một điều kiện mở khóa, bộ kỹ năng và bể tướng riêng. Theo dữ liệu bản 19.1, đã mở một Akali thì không mở được Akali kia trong cùng trận.
 
 ## Illbeats và True Damage: bảng điều khiển mới
 
@@ -75,5 +75,5 @@ Riot làm **10 trang phục mới** cho mùa, trong đó có Teemo Hyperpop, cá
 
 **Convergence Fest**, sự kiện chung của ĐTCL và Riftbound, diễn ra **11–13/12/2026**, với giải chính hơn một nghìn người và các nhánh phụ như Đấu Đôi. Ở nhà, bạn có thể chơi Tactician's Gauntlet với phí tham gia thấp hơn trước và phần thưởng riêng, hoặc xem co-stream.
 
-Trong lúc chờ 2/12, xem [tier list Mùa 19 trên PBE](/pbe) hoặc [trang Mùa 19](/set-19) để tra trước điều kiện mở khóa. Số liệu PBE vẫn là tạm tính.
+Trước ngày 2/12, xem [tier list Mùa 19](/) hoặc [trang Mùa 19](/set-19) để tra trước điều kiện mở khóa. Số liệu vẫn có thể đổi theo các bản cập nhật.
 `;

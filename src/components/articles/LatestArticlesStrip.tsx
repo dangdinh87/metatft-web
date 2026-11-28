@@ -22,7 +22,7 @@ export function LatestArticlesStrip() {
         </a>
       </div>
       <div className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        {ARTICLES.slice(0, 4).map((a) => (
+        {ARTICLES.filter((a) => !a.unfeatured).slice(0, 4).map((a) => (
           <ArticleCard key={a.slug} meta={a} />
         ))}
       </div>

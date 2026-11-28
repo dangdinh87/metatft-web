@@ -110,7 +110,7 @@ export function Set19Articles() {
   const { locale } = useLanguage();
   const href = useArticleHref();
   const { articles } = useAllArticles();
-  const list = articles.filter((a) => a.tags?.includes(SET19_TAG)).slice(0, 6);
+  const list = articles.filter((a) => a.tags?.includes(SET19_TAG) && !a.unfeatured).slice(0, 6);
   if (locale !== 'vi' || list.length === 0) return null;
   return (
     <section className="mt-14 border-t border-white/[0.06] pt-8" aria-labelledby="s19-articles-title">
@@ -134,7 +134,7 @@ export function Set19Articles() {
 export function NextSteps() {
   const { locale } = useLanguage();
   const copy = set19SeoCopy(locale);
-  const pbeHref = buildSitePath({ lang: locale, tab: 'comps', detail: null, pbe: true }).pathname;
+  const compsHref = buildSitePath({ lang: locale, tab: 'comps', detail: null }).pathname;
   const articleHref = buildSitePath({ lang: locale, tab: 'comps', detail: null, news: { slug: SET19_ARTICLE_SLUG } }).pathname;
   return (
     <section className="mt-14 border-t border-white/[0.06] pt-8" aria-labelledby="s19-more-title">
@@ -143,8 +143,8 @@ export function NextSteps() {
       </h2>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <a
-          href={pbeHref}
-          onClick={(e) => followSet19Link(e, true)}
+          href={compsHref}
+          onClick={followSet19Link}
           className="group relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[10px] border border-white/[0.1] p-5 outline-none transition-colors hover:border-white/[0.28] focus-visible:outline-2 focus-visible:outline-white/60 motion-reduce:transition-none"
         >
           <picture className="absolute inset-0 -z-10">
@@ -160,11 +160,11 @@ export function NextSteps() {
             />
           </picture>
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#111318] via-[#111318]/70 to-[#111318]/10" />
-          <span className="text-[17px] font-semibold text-[#F3F4F6]">{copy.pbeLink}</span>
+          <span className="text-[17px] font-semibold text-[#F3F4F6]">{copy.compsLink}</span>
           <span className="mt-1 max-w-[420px] text-[13px] leading-snug text-[#C8CBD6]">
             {tx(
-              'Early tier list from the test server. Provisional until ranked games on the live servers replace it.',
-              'Xếp hạng sớm từ máy chủ thử nghiệm. Tạm tính cho đến khi dữ liệu xếp hạng thật thay thế.'
+              'Set 19 comps by tier, with their boards, items and augments.',
+              'Đội hình Mùa 19 xếp theo hạng, kèm đội hình, trang bị và lõi.'
             )}
           </span>
         </a>

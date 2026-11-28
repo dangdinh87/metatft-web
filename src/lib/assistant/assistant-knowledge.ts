@@ -9,6 +9,7 @@
 import { augmentById, champById, playableChampions, tftData } from '../../data/gameData';
 import { entitySlugFromId, slugify } from '../seo/entity-slugs';
 import type { EntityStatRow, MetaComp } from '../../types/tft';
+import { hasObservedSample } from '../observed-stats';
 
 type Lang = 'vi' | 'en';
 
@@ -53,13 +54,18 @@ function compLine(c: MetaComp, lang: Lang): string {
     .map((u) => `${champName(u.champId, lang)} (${u.items.map((i) => itemName(i, lang)).join(', ')})`);
   const board = c.units.map((u) => champName(u.champId, lang)).join(', ');
   const vi = lang === 'vi';
-  const stats = [
-    `${vi ? 'TB' : 'avg'} ${c.avgPlace.toFixed(2)}`,
-    `top 4 ${Math.round(c.top4Rate * (c.top4Rate <= 1 ? 100 : 1))}%`,
-    c.gamesSampled ? `${c.gamesSampled} ${vi ? 'trận' : 'games'}` : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
+  // Seeded guides have no ranked boards behind them: say so, so the model never quotes a number for them
+  const stats = hasObservedSample(c)
+    ? [
+        `${vi ? 'TB' : 'avg'} ${c.avgPlace.toFixed(2)}`,
+        `top 4 ${Math.round(c.top4Rate * (c.top4Rate <= 1 ? 100 : 1))}%`,
+        c.gamesSampled ? `${c.gamesSampled} ${vi ? 'trận' : 'games'}` : '',
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : vi
+      ? 'chưa có số liệu xếp hạng'
+      : 'no ranked stats yet';
   return `- [${c.tier}] ${name} · ${c.playstyle} · ${stats} · board: ${board}${
     carries.length ? ` · carries: ${carries.join('; ')}` : ''
   } · path /comps/${c.id}`;
@@ -193,7 +199,7 @@ export function findEntitiesInText(question: string, comps: MetaComp[], lang: La
 /** Markdown reply built without the model — still useful: top comps + matched entity links. */
 export function buildFallbackReply(question: string, comps: MetaComp[], lang: Lang): string {
   const hits = findEntitiesInText(question, comps, lang);
-  const top = [...comps].sort((a, b) => a.avgPlace - b.avgPlace).slice(0, 3);
+  const top = comps.filter(hasObservedSample).sort((a, b) => a.avgPlace - b.avgPlace).slice(0, 3);
   const lines: string[] = [];
   if (lang === 'en') {
     lines.push("The AI can't answer right now. Here's what the site has:");

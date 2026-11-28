@@ -80,6 +80,7 @@ import { ACTIVE_SET, LIVE_SET_NUMBER, onActiveSetChange } from '../../data/set-r
 import { buildSearchHaystack, countMatchingTerms, matchesAllTerms, parseSearchTerms } from './comp-search';
 import { aliasesOf } from '../../lib/tft-aliases';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
+import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -220,7 +221,7 @@ function localizeDifficulty(diff: MetaComp['difficulty'], lang: Language): strin
 }
 
 function localizeContested(contested: MetaComp['contested'], lang: Language): string {
-  if (!contested) return tx('Low', 'Thấp');
+  if (!contested) return '—'; // unobserved guide: the rating comes from a pick rate
   if (lang === 'vi') return contested;
   if (contested === 'Cao') return 'High';
   if (contested === 'Trung bình') return 'Medium';
@@ -399,14 +400,6 @@ function getLevelTimings(playstyle: PlaystyleTag): EconomyTimingStep[] {
     { stage: '4-1 / 4-2', lv: 'Lv 8', gold: tx('Roll → 10g', 'Roll → 10v'), note: tx('Roll deep for 2★ 4-cost core', 'Xả tiền kiếm bộ đôi 4v 2★') },
     { stage: '5-2', lv: 'Lv 9', gold: tx('50g → Cap', '50v → Cap'), note: tx('Rebuild econ & Cap with 5-cost', 'Hồi tiền lên 9 kẹp tướng 5 vàng') },
   ];
-}
-
-/**
- * Per-comp sample stats (combos, deltas, star rates) only count as observed when the comp
- * has real ranked boards; seeded comps (gamesSampled 0) may carry placeholder values.
- */
-function hasObservedSample(comp: MetaComp): boolean {
-  return (comp.gamesSampled ?? 0) > 0;
 }
 
 function resolveKnownItemIds(rawItems: string[]): string[] {
@@ -859,6 +852,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         // Comps without enough ranked games never outrank trusted ones, whatever the sort column
         const lowDiff = (a.lowSample ? 1 : 0) - (b.lowSample ? 1 : 0);
         if (lowDiff !== 0) return lowDiff;
+        // Unobserved guides tie on every number (all neutral), so the editorial tier settles them
+        const tierOrder: Record<TierRank, number> = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+        const tierDiff = tierOrder[a.tier] - tierOrder[b.tier];
         if (effectiveSort === 'bagFit' && bag.length >= 2) {
           const fitA = bagFitMap.get(a.id);
           const fitB = bagFitMap.get(b.id);
@@ -866,14 +862,13 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
           const bisDiff = (fitB?.bisHits ?? 0) - (fitA?.bisHits ?? 0);
           if (bisDiff !== 0) return bisDiff;
-          return a.avgPlace - b.avgPlace;
+          return a.avgPlace - b.avgPlace || tierDiff;
         }
-        if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace;
-        if (effectiveSort === 'winRate') return b.winRate - a.winRate;
-        if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate;
-        if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate;
-        const tierOrder: Record<TierRank, number> = { S: 0, A: 1, B: 2, C: 3, D: 4 };
-        return tierOrder[a.tier] - tierOrder[b.tier] || a.avgPlace - b.avgPlace;
+        if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace || tierDiff;
+        if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
+        if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate || tierDiff;
+        if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
+        return tierDiff || a.avgPlace - b.avgPlace;
       });
   }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, bag.length, bagFitMap, pinnedIds]);
 
@@ -2024,12 +2019,14 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                     +{sharedTrait}
                                   </div>
                                 )}
-                                <div
-                                  className="text-[10px] font-mono-num"
-                                  style={{ color: getPlaceTextColor(champ.avgPlace) }}
-                                >
-                                  {champ.avgPlace.toFixed(2)}
-                                </div>
+                                {bundledStatsObserved() && (
+                                  <div
+                                    className="text-[10px] font-mono-num"
+                                    style={{ color: getPlaceTextColor(champ.avgPlace) }}
+                                  >
+                                    {champ.avgPlace.toFixed(2)}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           ))}

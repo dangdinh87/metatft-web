@@ -24,12 +24,12 @@ export function TraitCrest({ icon, size = 38, label }: { icon: string | null; si
 }
 
 /**
- * Keeps plain clicks inside the SPA. While the PBE set is the shown dataset, links that leave /pbe
+ * Keeps plain clicks inside the SPA. While a PBE set is the shown dataset (none right now), links
  * do a full navigation instead, so the saved set choice decides (same rule as the footer links).
  */
-export function followSet19Link(e: MouseEvent<HTMLAnchorElement>, isPbeLink = false): void {
+export function followSet19Link(e: MouseEvent<HTMLAnchorElement>): void {
   if (e.defaultPrevented || isModifiedClick(e)) return;
-  if (isPbeActive() && !isPbeLink) return;
+  if (isPbeActive()) return;
   e.preventDefault();
   navigateInApp(e.currentTarget.getAttribute('href') || '/');
 }

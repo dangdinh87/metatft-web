@@ -1,6 +1,6 @@
 /**
  * Numbers for the Set 19 tools on /tools (K/DA songs, Cổ Phong scaling, unlock chains), read from
- * the provisional PBE dataset's own description text. Nothing is hard-coded: when Riot changes a
+ * the Set 19 dataset's own description text. Nothing is hard-coded: when Riot changes a
  * breakpoint or a percentage, the tools follow the data. Pure and dependency-free (types only).
  */
 import type { Champion, TftSetDataset, Trait } from '../../types/tft';

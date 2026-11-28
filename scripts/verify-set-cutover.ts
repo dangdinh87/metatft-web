@@ -72,6 +72,24 @@ if (unknownItems.size > 0) {
   warn('comps: items missing from the dataset', [...unknownItems].map(([id, n]) => `${id} x${n}`).join(', '));
 }
 check('comps: no PBE marker in subtitles or tags', !META_COMPS.some((c) => /pbe/i.test(`${c.subtitle} ${c.subtitleEn} ${c.tags.join(' ')}`)));
+// Only Riot-derived numbers: a seeded guide must carry none (the UI reads gamesSampled 0 as "show a dash")
+check(
+  'comps: seeds are unobserved guides (gamesSampled 0, lowSample, no histogram, neutral numbers)',
+  META_COMPS.every(
+    (c) =>
+      (c.gamesSampled ?? 0) === 0 && c.lowSample === true && !c.placeHist && c.avgPlace === 4.5 && c.top4Rate === 0 && c.winRate === 0 && c.pickRate === 0
+  )
+);
+check(
+  'comps: no stat numbers in the guide text',
+  !META_COMPS.some((c) => /hạng TB|avg place/i.test((c.whenToPlay ?? []).join(' ')))
+);
+check(
+  'dataset entities carry the neutral baseline, no third-party stats',
+  tftData.champions.every((c) => c.avgPlace === 4.5 && c.top4Rate === 0 && c.winRate === 0 && c.pickRate === 0) &&
+    tftData.items.every((i) => i.avgPlace === 4.5 && i.winRate === 0 && i.pickRate === 0) &&
+    tftData.augments.every((a) => a.avgPlace === 4.5 && a.pickRate === 0)
+);
 
 // 4. ingest + cluster on a throw-away DB
 const tmp = path.join(os.tmpdir(), `verify-set-cutover-${process.pid}.sqlite`);
@@ -176,12 +194,29 @@ await ingestRiotMatch(
 );
 check(`ingested ${N} live-set matches`, ingested === N, String(ingested));
 
+// Empty database: the bootstrap list is the seeds, still without numbers and in tier order
+const empty = await getClusteredMetaComps(new NodeSqliteAdapter(path.join(os.tmpdir(), `verify-set-empty-${process.pid}.sqlite`)), { region: 'VN2' });
+check(
+  'bootstrap comps (no matches yet) carry no numbers and follow the tier order',
+  empty.comps.length === META_COMPS.length &&
+    empty.comps.every((c) => (c.gamesSampled ?? 0) === 0 && c.lowSample === true && !c.placeHist) &&
+    empty.comps.every((c, i, arr) => i === 0 || 'SABCD'.indexOf(arr[i - 1].tier) <= 'SABCD'.indexOf(c.tier))
+);
+
 const { comps, sync } = await getClusteredMetaComps(db, { region: 'VN2' });
 console.log(`sync: matchesSampled=${sync.matchesSampled} source=${sync.source} patch=${sync.patchLabel} set=${sync.setNumber}`);
 check('analysis counts only live-set matches', sync.matchesSampled === N, `${sync.matchesSampled} of ${N}`);
 check('sync reports the live set', sync.setNumber === LIVE_SET_NUMBER);
 check('a seeded archetype is matched by live-set boards', comps.some((c) => c.id === comp.id && c.isLiveClustered && (c.gamesSampled ?? 0) > 0));
+// Once real boards exist the live clustering takes over: observed comps carry real numbers and a histogram
+const observed = comps.find((c) => c.id === comp.id);
+check(
+  'observed comp shows real numbers from the boards',
+  Boolean(observed) && (observed!.gamesSampled ?? 0) > 0 && observed!.avgPlace !== 4.5 && (observed!.placeHist?.length ?? 0) === 8,
+  observed ? `games ${observed.gamesSampled}, avg ${observed.avgPlace}` : 'missing'
+);
 
 cleanup();
+fs.rmSync(path.join(os.tmpdir(), `verify-set-empty-${process.pid}.sqlite`), { force: true });
 console.log(failed === 0 ? '\nALL CHECKS PASSED' : `\n${failed} CHECK(S) FAILED`);
 process.exit(failed === 0 ? 0 : 1);

@@ -18,7 +18,7 @@ export interface Set19SeoCopy {
   new: { title: string; text: string }[];
   bandsHeading: string;
   moreHeading: string;
-  pbeLink: string;
+  compsLink: string;
   articleLink: string;
   itemListName: string;
 }
@@ -31,7 +31,7 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     h1: 'ĐTCL Mùa 19: Nhạc Hội Muôn Màu',
     intro: (units, locked) =>
       `Mùa 19 Đấu Trường Chân Lý (Nhạc Hội Muôn Màu, Prismatic Tour) ra mắt ngày 2/12/2026 với chủ đề lễ hội âm nhạc. Mùa này có ${units} đơn vị, trong đó ${locked} tướng phải mở khóa bằng nhiệm vụ ngay trong trận. Trang này liệt kê điều kiện mở khóa từng tướng và cho bạn đánh dấu tiến độ.`,
-    provisional: 'Dữ liệu lấy từ bản PBE nên là tạm thời và có thể thay đổi trước khi mùa ra mắt chính thức.',
+    provisional: 'Điều kiện mở khóa theo dữ liệu bản 19.1 và có thể thay đổi theo các bản cập nhật sau.',
     unlockHeading: 'Điều kiện mở khóa tướng Mùa 19',
     unlockLead: 'Hoàn thành nhiệm vụ, tướng xuất hiện ở lần làm mới cửa hàng kế tiếp.',
     costLabel: (c) => `${c} vàng`,
@@ -52,7 +52,7 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     ],
     bandsHeading: 'Các tộc/hệ ban nhạc',
     moreHeading: 'Xem thêm',
-    pbeLink: 'Đội hình Mùa 19 trên PBE',
+    compsLink: 'Đội hình ĐTCL Mùa 19',
     articleLink: 'Bài viết: ĐTCL Mùa 19 Nhạc Hội Muôn Màu',
     itemListName: 'Tướng cần mở khóa trong ĐTCL Mùa 19',
   },
@@ -63,7 +63,7 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     h1: 'TFT Set 19: Prismatic Tour',
     intro: (units, locked) =>
       `TFT Set 19 (Prismatic Tour, Vietnamese: Nhạc Hội Muôn Màu) launches on Dec 2, 2026 with a music-festival theme. The set has ${units} units, ${locked} of which must be unlocked with an in-game quest. This page lists every unlock condition and lets you track your progress.`,
-    provisional: 'Data comes from the PBE, so it is provisional and may change before the set goes live.',
+    provisional: 'Unlock conditions follow the patch 19.1 data and may change with later patches.',
     unlockHeading: 'Set 19 champion unlock conditions',
     unlockLead: 'Complete the quest and the champion appears in your next shop refresh.',
     costLabel: (c) => `${c} cost`,
@@ -84,7 +84,7 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     ],
     bandsHeading: 'Band traits',
     moreHeading: 'More',
-    pbeLink: 'Set 19 comps on the PBE',
+    compsLink: 'Set 19 comps',
     articleLink: 'Article: TFT Set 19 Prismatic Tour',
     itemListName: 'Champions you must unlock in TFT Set 19',
   },

@@ -14,7 +14,7 @@ Phím tắt: **⌘K** (Ctrl+K trên Windows) mở ô tìm nhanh tướng, tộc/
 
 - **Khu vực**: số liệu lấy theo máy chủ. "Toàn cầu" gộp mọi máy chủ; chọn Việt Nam để xem meta riêng của server VN.
 - **Rank**: mỗi mốc là "từ rank đó trở lên". Chọn Kim Cương nghĩa là chỉ tính trận của Kim Cương, Cao Thủ, Đại Cao Thủ và Thách Đấu.
-- **Mùa**: chuyển giữa mùa đang chơi và mùa mới trên PBE (số liệu PBE là tạm tính).
+- **Mùa**: chuyển giữa Mùa 19 (mùa hiện tại) và Mùa 18 (đã lưu trữ).
 - **Ngôn ngữ**: site có 9 ngôn ngữ; bài viết hiện chỉ có tiếng Việt.
 
 Lựa chọn khu vực và rank áp dụng cho mọi trang dùng số liệu: tier list, thống kê, trang tướng và trang đội hình.
@@ -66,11 +66,11 @@ Bảng xếp hạng Thách Đấu nằm ở chân trang, mục "Bảng xếp h�
 - **Xác suất roll**: chọn cấp, giá tướng, số bản bạn và đối thủ đang giữ, số vàng định roll; công cụ vẽ đường xác suất ra 1, 2 và 3 sao.
 - **Chọn lõi**: chọn vòng và đội hình mục tiêu, nhập các Lõi đang được đưa ra; công cụ đánh dấu Nên chọn, Tạm được hoặc Nên đổi cho từng Lõi.
 - **Phân tích thế trận**: nhập tình huống của bạn (vòng, máu, vàng, cấp) để nhận gợi ý Nên roll, Nên lên cấp hay Nên giữ vàng. Có sẵn tình huống mẫu như 3-2 hoặc 4-1 ít máu.
-- **Mùa 19** (số liệu PBE, tạm tính): tính bài hát K/DA theo tổng số sao, chỉ số Cổ Phong theo cấp (tới Cấp 11), và chuỗi mở khóa xem tướng nào cần tướng hay tộc/hệ nào để mở.
+- **Mùa 19**: tính bài hát K/DA theo tổng số sao, chỉ số Cổ Phong theo cấp (tới Cấp 11), và chuỗi mở khóa xem tướng nào cần tướng hay tộc/hệ nào để mở.
 
 ## Mùa 19
 
-Trang [Mùa 19](/set-19) có đếm ngược ngày ra mắt và **bảng theo dõi mở khóa** 32 tướng: tìm theo tên, tộc/hệ hoặc nhiệm vụ, lọc theo giá, tích "Đã mở" khi bạn mở được tướng. Danh sách đánh dấu lưu ngay trên trình duyệt, không cần đăng nhập. Tier list sớm của mùa mới nằm ở [Đội hình PBE](/pbe).
+Trang [Mùa 19](/set-19) có đếm ngược ngày ra mắt và **bảng theo dõi mở khóa** 32 tướng: tìm theo tên, tộc/hệ hoặc nhiệm vụ, lọc theo giá, tích "Đã mở" khi bạn mở được tướng. Danh sách đánh dấu lưu ngay trên trình duyệt, không cần đăng nhập. Các đội hình của mùa mới nằm ở [Đội hình Meta](/).
 
 ## Bài viết
 

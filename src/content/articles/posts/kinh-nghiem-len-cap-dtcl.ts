@@ -71,5 +71,5 @@ Xu hướng chung là Riot muốn cấp 9 và 10 là lựa chọn thật, không
 
 ## Mùa 19 có đổi gì không?
 
-Bài tổng quan Mùa 19 của Riot chưa nhắc tới thay đổi XP lên cấp. Nếu bản 19.1 có chỉnh, bài này sẽ được cập nhật. Trong lúc chờ, bạn có thể xem [đội hình mạnh nhất](/) hiện tại, thử ghép đội ở [Team Builder](/team-builder) hoặc theo dõi đội hình Mùa 19 trên [PBE](/pbe).
+Bài tổng quan Mùa 19 của Riot chưa nhắc tới thay đổi XP lên cấp. Nếu bản 19.1 có chỉnh, bài này sẽ được cập nhật. Trong lúc chờ, bạn có thể xem [đội hình Mùa 19](/), thử ghép đội ở [Team Builder](/team-builder) hoặc xem trang [Mùa 19](/set-19).
 `;

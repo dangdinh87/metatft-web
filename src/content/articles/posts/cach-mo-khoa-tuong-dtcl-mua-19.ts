@@ -1,8 +1,8 @@
-// Unlock guide in our own words. Sources: provisional Set 19 PBE data (unlock conditions), Riot's Set 19 overview and dev video "Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu".
+// Unlock guide in our own words. Sources: Set 19 dataset (unlock conditions), Riot's Set 19 overview and dev video "Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu".
 export default `
 Mùa 19 có 94 tướng, trong đó **32 tướng phải mở khóa** bằng nhiệm vụ ngay trong trận. Bài này gom cả 32 điều kiện theo cách làm, chỉ ra tướng nào nên nhắm từ sớm và tướng nào chỉ nên làm khi trận đấu tự dẫn tới.
 
-**Lưu ý:** điều kiện dưới đây lấy từ dữ liệu PBE và còn tạm tính. Vài chỗ đã lệch so với bài tổng quan hoặc video của Riot (ghi rõ bên dưới). Số cuối cùng có thể đổi khi mùa ra mắt ngày 2/12/2026. Bạn có thể theo dõi tiến độ mở khóa trên [trang Mùa 19](/set-19).
+**Lưu ý:** điều kiện dưới đây theo dữ liệu bản 19.1 của MetaTFT. Vài chỗ đã lệch so với bài tổng quan hoặc video của Riot (ghi rõ bên dưới). Số cuối cùng có thể đổi theo các bản cập nhật; mùa ra mắt ngày 2/12/2026. Bạn có thể theo dõi tiến độ mở khóa trên [trang Mùa 19](/set-19).
 
 ## Luật chung khi mở khóa
 
@@ -18,7 +18,7 @@ Theo video [Lịch Trình Phát Triển](/news/lich-trinh-phat-trien-dtcl-mua-19
 
 Đây là các tướng 1–3 vàng, điều kiện thường tự đến khi bạn chơi bình thường.
 
-| Tướng | Giá | Điều kiện (PBE) |
+| Tướng | Giá | Điều kiện (bản 19.1) |
 | --- | --- | --- |
 | Kobuko | 1 | Ziggs 2 sao cầm 1 trang bị |
 | Ashe | 2 | 1 tướng Beach Pop cầm 2 trang bị |
@@ -35,7 +35,7 @@ Seraphine là điều kiện duy nhất có hạn chót: phải làm mới 4 l�
 
 Phần lớn tướng 4 vàng cần **Cấp 7** cộng một yêu cầu về đội hình hoặc trang bị. Đây là nhóm đáng nhắm nhất vì đi cùng nhịp lên cấp tự nhiên của trận.
 
-| Tướng | Điều kiện (PBE) |
+| Tướng | Điều kiện (bản 19.1) |
 | --- | --- |
 | Alistar | Cấp 7, 1 Giáp Lưới trên tướng Thuật Sư hoặc Xạ Thủ |
 | Alune | Cấp 7, 4 tướng Heartsteel hoặc Phi Thường khác nhau |
@@ -52,7 +52,7 @@ Alistar là ví dụ dễ quên: Giáp Lưới phải nằm trên tướng đán
 
 Nhóm này đòi hỏi bạn đầu tư sâu vào một tộc/hệ.
 
-| Tướng | Điều kiện (PBE) |
+| Tướng | Điều kiện (bản 19.1) |
 | --- | --- |
 | Mordekaiser | 9 cấp sao từ tướng Pentakill khác nhau |
 | Aphelios | Alune hoặc Yone 2 sao |
@@ -63,7 +63,7 @@ Nhóm này đòi hỏi bạn đầu tư sâu vào một tộc/hệ.
 | Pyke | Cấp 7, còn từ 85 vàng trở lên khi kết thúc giao tranh |
 | Vladimir | Cấp 8, chỉ có 1 tướng ở 2 hàng trên của bàn |
 
-Mordekaiser là chỗ lệch: bài tổng quan của Riot nói **10 cấp sao**, dữ liệu PBE ghi **9**. Hai Akali loại trừ nhau, nên phải chọn sớm theo ban nhạc mình đang đi. Pyke hợp với lối giữ vàng ăn lợi tức. Vladimir buộc bạn dồn gần hết đội xuống hàng sau, chỉ đáng làm khi đội hình chịu được.
+Mordekaiser là chỗ lệch: bài tổng quan của Riot nói **10 cấp sao**, dữ liệu bản 19.1 ghi **9**. Hai Akali loại trừ nhau, nên phải chọn sớm theo ban nhạc mình đang đi. Pyke hợp với lối giữ vàng ăn lợi tức. Vladimir buộc bạn dồn gần hết đội xuống hàng sau, chỉ đáng làm khi đội hình chịu được.
 
 ## Chuỗi Hyperpop
 
@@ -79,7 +79,7 @@ Phấn Khích sinh ra sau mỗi giao tranh với người chơi, theo cấp sao 
 
 Cổ Phong bắt đầu từ Xayah (4 vàng, có sẵn), ba tướng còn lại đều mở khi **Xayah đang trên sân**:
 
-| Tướng | Điều kiện (PBE) | Video nói |
+| Tướng | Điều kiện (bản 19.1) | Video nói |
 | --- | --- | --- |
 | Ngộ Không (4) | Đồng đội gây 25.000 sát thương | "rất nhiều sát thương" |
 | Janna (5) | Kiếm 25 vàng lợi tức | 45 vàng lợi tức |
@@ -89,14 +89,14 @@ Có cả bốn thì đạt Cổ Phong (4) và chọn Cuộn; một trong hai Cu�
 
 ## Mục tiêu đặc biệt: tướng 7 vàng
 
-| Tướng | Điều kiện (PBE) |
+| Tướng | Điều kiện (bản 19.1) |
 | --- | --- |
 | Smeech | Cấp 9, kích hoạt từ 9 tộc/hệ không độc nhất trở lên |
 | Sona | Cấp 10, tướng Collab được truyền cảm hứng 20 lần trong giao tranh người chơi |
 | Rakan | Ở Cấp 8 trở lên: thắng 4 trận liên tiếp, thua 3 trận liên tiếp |
 | Baron Nashor | Đủ 5 nhạc cụ của Malzahar, Malzahar mạnh nhất gây 60.000 sát thương |
 
-Smeech cũng lệch: video nói **8 tộc/hệ**, PBE ghi Cấp 9 và **9 tộc/hệ**. Với Rakan, dữ liệu PBE liệt kê cả chuỗi thắng lẫn chuỗi thua mà chưa rõ cần một trong hai hay cả hai. Baron cần Malzahar từ sớm, vì nhạc cụ xuất hiện trong cửa hàng theo từng bậc giá.
+Smeech cũng lệch: video nói **8 tộc/hệ**, dữ liệu bản 19.1 ghi Cấp 9 và **9 tộc/hệ**. Với Rakan, dữ liệu này liệt kê cả chuỗi thắng lẫn chuỗi thua mà chưa rõ cần một trong hai hay cả hai. Baron cần Malzahar từ sớm, vì nhạc cụ xuất hiện trong cửa hàng theo từng bậc giá.
 
 ## Nên nhắm gì từ đầu trận?
 
@@ -105,5 +105,5 @@ Smeech cũng lệch: video nói **8 tộc/hệ**, PBE ghi Cấp 9 và **9 tộc/
 - **Chọn Akali sớm.** Đã đi K/DA thì đừng gom Hào Nhoáng True Damage, và ngược lại.
 - **Đừng ép mục tiêu đặc biệt.** Smeech, Sona, Rakan, Baron và Cấp 11 của Cổ Phong là phần thưởng khi trận đấu thuận lợi.
 
-Muốn biết tướng mở khóa nào đáng công nhất, xem [tier list PBE](/pbe) và [số liệu tướng](/stats) khi Mùa 19 lên máy chủ chính thức.
+Muốn biết tướng mở khóa nào đáng công nhất, xem [tier list Mùa 19](/) và [số liệu tướng](/stats) khi Mùa 19 có trận xếp hạng.
 `;

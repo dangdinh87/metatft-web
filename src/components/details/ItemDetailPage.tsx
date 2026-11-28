@@ -40,6 +40,7 @@ import { PlaceDelta } from '../primitives/PlaceDelta';
 import { TftSegmented } from '../primitives/TftSegmented';
 import type { DetailPageCommonProps } from './detailTypes';
 import { SECTION, SECTION_FLUSH, ROW_HOVER, placeColor, deltaColor, EstimatedTag, SectionHead, Stat, PlaceBars, cleanDescLines } from './detail-ui';
+import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
 
 const CATEGORY_ORDER: readonly ItemCategory[] = [
   'craftable',
@@ -511,6 +512,8 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
     pickRate: number | null;
     placeHist: number[] | null;
     estimated: boolean;
+    /** Real numbers behind it (live row or live builds), not the bundled baseline */
+    observed: boolean;
   } => {
     if (!item) {
       return {
@@ -523,6 +526,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
         pickRate: null,
         placeHist: null,
         estimated: true,
+        observed: false,
       };
     }
 
@@ -549,6 +553,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
         pickRate: liveRow?.pickRate ?? null,
         placeHist: normalizeHist(liveRow?.placeHist),
         estimated: true,
+        observed: true,
       };
     }
 
@@ -565,6 +570,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
       pickRate: liveRow?.pickRate ?? item.pickRate,
       placeHist: normalizeHist(liveRow?.placeHist),
       estimated: !liveRow,
+      observed: Boolean(liveRow),
     };
   }, [item, liveRow, componentBuildsIntoTable]);
 
@@ -911,6 +917,9 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
     ? regionName(t(`region.${region}`))
     : '';
   const top4Share = kpi.placeHist ? kpi.placeHist.slice(0, 4).reduce((a, b) => a + b, 0) : null;
+  // A provisional dataset's bundled numbers are a neutral baseline: only observed rows show numbers
+  const baselineOk = bundledStatsObserved();
+  const kpiShown = kpi.observed || baselineOk;
 
   const recipesEstimated = recipesFromInspectedComponent.some((r) => !r.live);
   const slamsEstimated = alternativeSlams.some((r) => !r.live);
@@ -989,7 +998,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <MetallicTierBadge tier={kpi.tier} size="lg" />
+                {kpiShown && <MetallicTierBadge tier={kpi.tier} size="lg" />}
                 <h1 className="font-tft-display text-xl sm:text-2xl text-[#F3F4F6] leading-tight">
                   {itemName}
                 </h1>
@@ -1051,27 +1060,27 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
             <SectionHead
               lang={lang}
               title={tx('Item stats', 'Chỉ số trang bị')}
-              estimated={kpi.estimated}
+              estimated={kpi.estimated && kpiShown}
             />
             <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3.5">
               <Stat
                 label={t('comps.metric.avgPlace')}
-                value={kpi.avgPlace.toFixed(2)}
-                color={placeColor(kpi.avgPlace)}
+                value={kpiShown ? kpi.avgPlace.toFixed(2) : '—'}
+                color={kpiShown ? placeColor(kpi.avgPlace) : undefined}
               />
               <Stat
                 label={t('stats.col.placeDelta')}
-                value={<PlaceDelta delta={kpi.placeDelta} />}
-                color={deltaColor(kpi.placeDelta)}
+                value={kpiShown ? <PlaceDelta delta={kpi.placeDelta} /> : '—'}
+                color={kpiShown ? deltaColor(kpi.placeDelta) : undefined}
               />
               <Stat
                 label={t('comps.metric.top4')}
                 value={kpi.top4Rate !== null ? `${kpi.top4Rate.toFixed(1)}%` : '—'}
               />
-              <Stat label={t('comps.metric.win')} value={`${kpi.winRate.toFixed(1)}%`} />
+              <Stat label={t('comps.metric.win')} value={kpiShown ? `${kpi.winRate.toFixed(1)}%` : '—'} />
               <Stat
                 label={t('comps.metric.pick')}
-                value={kpi.pickRate !== null ? `${kpi.pickRate.toFixed(1)}%` : '—'}
+                value={kpiShown && kpi.pickRate !== null ? `${kpi.pickRate.toFixed(1)}%` : '—'}
               />
             </div>
           </div>
@@ -1162,7 +1171,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                   </div>
 
                   <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-0.5 max-h-[232px] overflow-y-auto">
-                    {recipesFromInspectedComponent.map(({ partner, result, avgPlace, delta }) => {
+                    {recipesFromInspectedComponent.map(({ partner, result, avgPlace, delta, live }) => {
                       const isSelf = result.apiName === item.apiName;
                       return (
                         <EntityLink
@@ -1185,18 +1194,22 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                             </span>
                           </span>
                           <span className="text-right shrink-0 leading-tight">
-                            <span
-                              className="block font-mono-num text-[12px] font-semibold"
-                              style={{ color: placeColor(avgPlace) }}
-                            >
-                              {avgPlace.toFixed(2)}
-                            </span>
-                            <span
-                              className="block text-[10px]"
-                              style={{ color: deltaColor(delta) }}
-                            >
-                              <PlaceDelta delta={delta} />
-                            </span>
+                            {(live || baselineOk) && (
+                              <>
+                                <span
+                                  className="block font-mono-num text-[12px] font-semibold"
+                                  style={{ color: placeColor(avgPlace) }}
+                                >
+                                  {avgPlace.toFixed(2)}
+                                </span>
+                                <span
+                                  className="block text-[10px]"
+                                  style={{ color: deltaColor(delta) }}
+                                >
+                                  <PlaceDelta delta={delta} />
+                                </span>
+                              </>
+                            )}
                           </span>
                         </EntityLink>
                       );
@@ -1256,15 +1269,19 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                         </span>
                       </span>
                       <span className="text-right shrink-0 leading-tight">
-                        <span
-                          className="block font-mono-num text-[12px] font-semibold"
-                          style={{ color: placeColor(alt.avgPlace) }}
-                        >
-                          {alt.avgPlace.toFixed(2)}
-                        </span>
-                        <span className="block text-[10px]" style={{ color: deltaColor(alt.delta) }}>
-                          <PlaceDelta delta={alt.delta} />
-                        </span>
+                        {(alt.live || baselineOk) && (
+                          <>
+                            <span
+                              className="block font-mono-num text-[12px] font-semibold"
+                              style={{ color: placeColor(alt.avgPlace) }}
+                            >
+                              {alt.avgPlace.toFixed(2)}
+                            </span>
+                            <span className="block text-[10px]" style={{ color: deltaColor(alt.delta) }}>
+                              <PlaceDelta delta={alt.delta} />
+                            </span>
+                          </>
+                        )}
                       </span>
                     </EntityLink>
                   </ItemTooltipTrigger>
@@ -1354,25 +1371,29 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                       </ItemTooltipTrigger>
                     </td>
                     <td className="py-2.5 px-3 text-center hidden md:table-cell">
-                      <MetallicTierBadge tier={row.tier} size="sm" />
+                      {row.live || baselineOk ? (
+                        <MetallicTierBadge tier={row.tier} size="sm" />
+                      ) : (
+                        <span className="text-[#848B98]">—</span>
+                      )}
                     </td>
                     <td
                       className="py-2.5 px-3 text-right font-mono-num font-semibold"
-                      style={{ color: placeColor(row.avgPlace) }}
+                      style={{ color: row.live || baselineOk ? placeColor(row.avgPlace) : '#848B98' }}
                     >
-                      {row.avgPlace.toFixed(2)}
+                      {row.live || baselineOk ? row.avgPlace.toFixed(2) : '—'}
                     </td>
                     <td
                       className="py-2.5 px-3 text-right"
-                      style={{ color: deltaColor(row.delta) }}
+                      style={{ color: row.live || baselineOk ? deltaColor(row.delta) : '#848B98' }}
                     >
-                      <PlaceDelta delta={row.delta} />
+                      {row.live || baselineOk ? <PlaceDelta delta={row.delta} /> : '—'}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono-num text-[#E5E7EB] hidden sm:table-cell">
                       {row.top4Rate !== null ? `${row.top4Rate.toFixed(1)}%` : <span className="text-[#848B98]">—</span>}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono-num text-[#E5E7EB] hidden md:table-cell">
-                      {row.winRate.toFixed(1)}%
+                      {row.live || baselineOk ? `${row.winRate.toFixed(1)}%` : <span className="text-[#848B98]">—</span>}
                     </td>
                   </tr>
                 ))}
@@ -1409,17 +1430,19 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                       {locName(sib)}
                     </span>
                   </span>
-                  <span className="text-right shrink-0 leading-tight">
-                    <span
-                      className="block font-mono-num text-[12px] font-semibold"
-                      style={{ color: placeColor(avg) }}
-                    >
-                      {avg.toFixed(2)}
+                  {(st || baselineOk) && (
+                    <span className="text-right shrink-0 leading-tight">
+                      <span
+                        className="block font-mono-num text-[12px] font-semibold"
+                        style={{ color: placeColor(avg) }}
+                      >
+                        {avg.toFixed(2)}
+                      </span>
+                      <span className="block text-[10px]" style={{ color: deltaColor(delta) }}>
+                        <PlaceDelta delta={delta} />
+                      </span>
                     </span>
-                    <span className="block text-[10px]" style={{ color: deltaColor(delta) }}>
-                      <PlaceDelta delta={delta} />
-                    </span>
-                  </span>
+                  )}
                 </EntityLink>
               );
             })}
@@ -1663,17 +1686,19 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                         </div>
                       </EntityLink>
 
-                      <div className="text-right shrink-0 leading-tight">
-                        <div
-                          className="font-mono-num text-[12px] font-semibold"
-                          style={{ color: placeColor(comp.avgPlace) }}
-                        >
-                          {comp.avgPlace.toFixed(2)}
+                      {hasObservedSample(comp) && (
+                        <div className="text-right shrink-0 leading-tight">
+                          <div
+                            className="font-mono-num text-[12px] font-semibold"
+                            style={{ color: placeColor(comp.avgPlace) }}
+                          >
+                            {comp.avgPlace.toFixed(2)}
+                          </div>
+                          <div className="text-[10px] text-[#8B919C]">
+                            <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span> Top 4
+                          </div>
                         </div>
-                        <div className="text-[10px] text-[#8B919C]">
-                          <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span> Top 4
-                        </div>
-                      </div>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
@@ -1699,8 +1724,13 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] text-[#8B919C]">
-                        {comp.playstyle} · {tx('Win', 'Top 1')}:{' '}
-                        <span className="font-mono-num">{comp.winRate.toFixed(1)}%</span>
+                        {comp.playstyle}
+                        {hasObservedSample(comp) && (
+                          <>
+                            {' · '}{tx('Win', 'Top 1')}:{' '}
+                            <span className="font-mono-num">{comp.winRate.toFixed(1)}%</span>
+                          </>
+                        )}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <EntityLink kind="comp" id={comp.id} className={GHOST_BTN_SM}>

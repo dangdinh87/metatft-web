@@ -220,7 +220,7 @@ export function UnlockTracker({
                 'Some champions only join your shop after you finish their quest in a game. Tick the ones you have already unlocked and your list stays in this browser.',
                 'Một số tướng chỉ vào cửa hàng sau khi bạn hoàn thành nhiệm vụ trong trận. Đánh dấu những tướng đã mở, danh sách được lưu ngay trên trình duyệt này.'
               )}{' '}
-          <span className="text-[#848B98]">{tx('Data is from the PBE and provisional.', 'Dữ liệu từ PBE, tạm thời.')}</span>
+          <span className="text-[#848B98]">{tx('Data may change with game updates.', 'Dữ liệu có thể thay đổi theo các bản cập nhật.')}</span>
         </p>
       </div>
 

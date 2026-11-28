@@ -1062,7 +1062,7 @@ export async function rebuildRegionAnalytics(
   const nowIso = new Date(nowMs).toISOString();
 
   if (rawParticipants.length === 0) {
-    const seeded = META_COMPS.map((c) => enrichSeededCompFallback(c));
+    const seeded = META_COMPS.map((c) => enrichSeededCompFallback(c)).sort(compareCompsForTierList);
     const sync: MetaSyncStatus = {
       region,
       matchesSampled: 0,
@@ -1278,7 +1278,8 @@ export async function getClusteredMetaComps(
   }
 
   return {
-    comps: META_COMPS.map((c) => enrichSeededCompFallback(c)),
+    // Seeds carry no numbers: list them in the editorial tier order
+    comps: META_COMPS.map((c) => enrichSeededCompFallback(c)).sort(compareCompsForTierList),
     sync,
   };
 }

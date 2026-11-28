@@ -82,7 +82,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
   const rendered = useMemo(() => (body ? renderArticleMarkdown(body) : null), [body]);
   // Same category first, then newest
   const related = useMemo(() => {
-    const others = articles.filter((a) => a.slug !== slug);
+    const others = articles.filter((a) => a.slug !== slug && !a.unfeatured);
     const same = meta ? others.filter((a) => a.category === meta.category) : [];
     return [...same, ...others.filter((a) => !same.includes(a))].slice(0, 3);
   }, [articles, slug, meta]);

@@ -50,7 +50,7 @@ function LaunchLine() {
 export function Set19Hero() {
   const { locale } = useLanguage();
   const reduced = useReducedMotion() ?? false;
-  const pbeHref = buildSitePath({ lang: locale, tab: 'comps', detail: null, pbe: true }).pathname;
+  const compsHref = buildSitePath({ lang: locale, tab: 'comps', detail: null }).pathname;
   const fade = reduced
     ? {}
     : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.35, ease: 'easeOut' as const } };
@@ -103,11 +103,11 @@ export function Set19Hero() {
             {tx('Unlock conditions', 'Điều kiện mở khóa')}
           </a>
           <a
-            href={pbeHref}
-            onClick={(e) => followSet19Link(e, true)}
+            href={compsHref}
+            onClick={followSet19Link}
             className="inline-flex h-9 items-center rounded-[8px] border border-white/[0.14] bg-[#181B22]/70 px-4 text-[13px] font-semibold text-[#E4E7EC] outline-none transition-colors hover:border-white/[0.22] focus-visible:border-white/55"
           >
-            {tx('PBE tier list', 'Đội hình PBE')}
+            {tx('Tier list', 'Đội hình Mùa 19')}
           </a>
         </div>
       </motion.div>

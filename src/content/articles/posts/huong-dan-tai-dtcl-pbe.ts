@@ -62,5 +62,5 @@ PBE áp dụng luật như máy chủ chính thức:
 - **Tập cơ chế mới.** Với Mùa 19, đây là lúc làm quen với 32 tướng mở khóa và Nhiệm Vụ Kim Cương, những thứ tốn thời gian để hiểu. Bài [tổng quan Mùa 19](/news/dtcl-mua-19-nhac-hoi-muon-mau) tóm tắt các cơ chế này.
 - **Báo lỗi.** Đó là lý do PBE tồn tại, và lỗi báo sớm thì ít khả năng lọt lên máy chủ chính thức.
 
-Không muốn tải PBE? MetaTFT có trang [đội hình PBE](/pbe) tổng hợp đội hình Mùa 19 trên máy chủ thử nghiệm. Dữ liệu này chỉ mang tính tạm thời và sẽ được thay bằng số liệu xếp hạng thật khi mùa mới ra mắt. Nếu muốn biết vì sao ĐTCL tách client và chuyển engine, đọc thêm [Hỏi đáp ĐTCL chuyển sang Unreal](/news/hoi-dap-dtcl-chuyen-sang-unreal).
+Không muốn tải PBE? MetaTFT có [bảng đội hình Mùa 19](/) với các đội hình gợi ý cho mùa mới và trang [Mùa 19](/set-19) liệt kê điều kiện mở khóa tướng. Nếu muốn biết vì sao ĐTCL tách client và chuyển engine, đọc thêm [Hỏi đáp ĐTCL chuyển sang Unreal](/news/hoi-dap-dtcl-chuyen-sang-unreal).
 `;

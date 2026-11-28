@@ -23,6 +23,7 @@ import { type DetailPageCommonProps } from './detailTypes';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { UnitLiveItems, UnitPatchTrendBlock } from './UnitLiveStats';
 import { EntityLink } from '../common/EntityLink';
+import { hasObservedSample } from '../../lib/observed-stats';
 import { TraitTierChip } from '../primitives/TraitTierChip';
 
 /**
@@ -404,12 +405,16 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
                         {lang === 'en' ? c.nameEn || c.name : c.name}
                       </span>
                       <span className="text-[11px] text-[#8B919C] whitespace-nowrap">{c.playstyle}</span>
-                      <span
-                        className="w-12 text-right font-mono-num text-[13px] font-semibold"
-                        style={{ color: placeColor(c.avgPlace) }}
-                      >
-                        {c.avgPlace.toFixed(2)}
-                      </span>
+                      {hasObservedSample(c) ? (
+                        <span
+                          className="w-12 text-right font-mono-num text-[13px] font-semibold"
+                          style={{ color: placeColor(c.avgPlace) }}
+                        >
+                          {c.avgPlace.toFixed(2)}
+                        </span>
+                      ) : (
+                        <span className="w-12 text-right font-mono-num text-[13px] text-[#848B98]">—</span>
+                      )}
                     </EntityLink>
                   </li>
                 ))}

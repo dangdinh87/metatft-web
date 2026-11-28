@@ -10,7 +10,7 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSlider } from '../primitives/TftSlider';
 import { tx } from '../../lib/i18n/tx';
 
-// Set 19 tools pull in the PBE dataset chunk, so they load only when their sub-tab opens
+// Set 19 tools pull in the Set 19 dataset chunk, so they load only when their sub-tab opens
 const Set19ToolsTab = lazy(() => import('./Set19ToolsTab'));
 
 export interface RankToolsPageProps {
@@ -78,8 +78,8 @@ export const RankToolsPage: React.FC<RankToolsPageProps> = ({ onOpenInBuilder })
       value: 'set19',
       label: tx('Set 19', 'Mùa 19'),
       hint: tx(
-        'K/DA songs, Gu Feng scaling and unlock chains for Set 19 (PBE data, provisional).',
-        'Bài hát K/DA, Cổ Phong theo cấp và chuỗi mở khóa của Mùa 19 (dữ liệu PBE, tạm tính).'
+        'K/DA songs, Gu Feng scaling and unlock chains for Set 19.',
+        'Bài hát K/DA, Cổ Phong theo cấp và chuỗi mở khóa của Mùa 19.'
       ),
     },
   ];

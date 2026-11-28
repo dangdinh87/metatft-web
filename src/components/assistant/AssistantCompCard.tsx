@@ -15,6 +15,7 @@ import { fetchMetaComps } from '../../utils/apiClient';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
+import { hasObservedSample } from '../../lib/observed-stats';
 import { navigateInApp, normalizeAssistantLinks, resolveAssistantHref } from './assistant-navigate';
 
 const COMP_LINK = /\]\(\/comps\/([a-z0-9][a-z0-9-]{0,80})\)/g;
@@ -97,9 +98,11 @@ export function AssistantCompCard({
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#F5C451]" title={name}>
           {name}
         </span>
-        <span className={`shrink-0 text-xs font-mono-num ${getPlaceTextColor(comp.avgPlace)}`}>
-          {tx('Avg {n}', 'TB {n}', { n: comp.avgPlace.toFixed(2) })}
-        </span>
+        {hasObservedSample(comp) && (
+          <span className={`shrink-0 text-xs font-mono-num ${getPlaceTextColor(comp.avgPlace)}`}>
+            {tx('Avg {n}', 'TB {n}', { n: comp.avgPlace.toFixed(2) })}
+          </span>
+        )}
         <span aria-hidden className="shrink-0 text-[#6B7685] group-hover/card:text-[#F3F4F6] transition-colors">→</span>
       </div>
 

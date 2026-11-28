@@ -9,6 +9,7 @@ import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-sna
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { META_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
+import { bundledStatsObserved, hasObservedSample } from '../src/lib/observed-stats';
 import { loadSetBundles } from '../src/data/set-datasets';
 import { SETS } from '../src/data/set-registry';
 import {
@@ -295,7 +296,7 @@ function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResul
       itemName: item.name,
       componentsUsed: pair,
       holderSuggestion: holder,
-      reason: `Ghép ngay giúp giữ máu tốt (#${item.avgPlace.toFixed(2)} TB).`,
+      reason: `Ghép ngay giúp giữ máu tốt${bundledStatsObserved() ? ` (#${item.avgPlace.toFixed(2)} TB)` : ''}.`,
     }));
 
   const action: 'ROLL' | 'LEVEL' | 'ECON' =
@@ -320,7 +321,7 @@ function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResul
       compName: comp.name,
       tier: comp.tier,
       matchScore: Math.min(99, Math.max(35, Math.round(score))),
-      reason: `Khớp ${compMatches} mảnh BiS (${comp.playstyle}), Top 4 ${comp.top4Rate}%.`,
+      reason: `Khớp ${compMatches} mảnh BiS (${comp.playstyle})${hasObservedSample(comp) ? `, Top 4 ${comp.top4Rate}%` : ''}.`,
     })),
   };
 }

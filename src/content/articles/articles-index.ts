@@ -183,6 +183,7 @@ const ENTRIES: ArticleMeta[] = [
     cover: '/art/news/huong-dan-tai-dtcl-pbe.webp',
     coverLabel: 'Hướng dẫn PBE',
     tags: ['hướng dẫn', 'PBE', 'Mùa 19'],
+    unfeatured: true,
     sources: [{ title: 'Public Beta Environment FAQ (Riot Games Support)', url: 'https://support.riotgames.com/en-us/league-of-legends/support-tools/public-beta-environment-faq' }, { title: 'TFTm (mobile) PBE FAQ (Riot Games Support)', url: 'https://support.riotgames.com/en-us/tft/account/tftm-mobile-pbe-faq' }, { title: 'Câu Hỏi Thường Gặp Về Việc ĐTCL Chuyển Sang Unreal (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/faq-tft-unreal-migration/' }, { title: 'Đấu Trường Chân Lý - Bản Cập Nhật 17.8 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-17-8/' }, { title: 'ĐNPT ĐTCL: macOS, Client, Hé Lộ Mùa Tiếp Theo & Nhiệm Vụ Tri Ân (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/dev/new-client-set-19-tease-and-compensation-rewards/' }, { title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/media/tft-set-19-prismatic-tour-overview/' }],
   },
   {
@@ -235,15 +236,15 @@ const ENTRIES: ArticleMeta[] = [
   },
   {
     slug: 'doi-hinh-dtcl-mua-19-manh-nhat',
-    title: 'Đội hình ĐTCL Mùa 19 mạnh nhất (PBE): chủ lực, trang bị và lối chơi',
+    title: 'Đội hình ĐTCL Mùa 19 nên chơi: chủ lực, trang bị và lối chơi',
     description:
-      'Đội hình ĐTCL Mùa 19 mạnh nhất trên PBE: Heartsteel Ezreal, Cổ Phong Xayah, Cổ Điển Jhin, Ionic Spark Jinx. Chủ lực, trang bị, lối chơi (tạm thời).',
+      'Gợi ý đội hình ĐTCL Mùa 19: Heartsteel Ezreal, Cổ Phong Xayah, Cổ Điển Jhin, Ionic Spark Jinx. Chủ lực, trang bị và lối chơi.',
     category: 'guide',
     publishedAt: '2026-11-28',
     cover: '/art/ambient/set19-1320.webp',
-    coverLabel: 'Đội hình Mùa 19 (PBE)',
+    coverLabel: 'Đội hình Mùa 19',
     patch: '19.1',
-    tags: ['hướng dẫn', 'Mùa 19', 'PBE', 'đội hình', 'tier list'],
+    tags: ['hướng dẫn', 'Mùa 19', 'đội hình', 'tier list'],
     sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 17.1 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-17-1/` }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.24 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-14-24-notes/` }],
   },
   {
@@ -288,14 +289,14 @@ const ENTRIES: ArticleMeta[] = [
     slug: 'cach-mo-khoa-tuong-dtcl-mua-19',
     title: 'Cách mở khóa tướng ĐTCL Mùa 19: điều kiện cả 32 tướng và mẹo chọn',
     description:
-      'Hướng dẫn mở khóa 32 tướng ĐTCL Mùa 19 (PBE): tướng rẻ, tướng 4 vàng Cấp 7, tướng 5 vàng theo tộc/hệ, chuỗi Hyperpop, Cổ Phong và tướng 7 vàng.',
+      'Hướng dẫn mở khóa 32 tướng ĐTCL Mùa 19: tướng rẻ, tướng 4 vàng Cấp 7, tướng 5 vàng theo tộc/hệ, chuỗi Hyperpop, Cổ Phong và tướng 7 vàng.',
     category: 'guide',
     publishedAt: '2026-11-28',
     coversDate: '2026-11-28',
     cover: '/art/news/cach-mo-khoa-tuong-dtcl-mua-19.webp',
     coverLabel: 'Mở khóa tướng Mùa 19',
     patch: '19.1',
-    tags: ['Mùa 19', 'hướng dẫn', 'mở khóa', 'PBE', 'Hyperpop', 'Cổ Phong'],
+    tags: ['Mùa 19', 'hướng dẫn', 'mở khóa', 'Hyperpop', 'Cổ Phong'],
     sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu (Riot Games, YouTube)', url: 'https://www.youtube.com/watch?v=wJT7IFCofN8' }],
   },
   {
@@ -309,7 +310,7 @@ const ENTRIES: ArticleMeta[] = [
     cover: '/art/news/toc-he-mua-19-co-che-dac-biet.webp',
     coverLabel: 'Tộc/hệ Mùa 19',
     patch: '19.1',
-    tags: ['Mùa 19', 'hướng dẫn', 'tộc/hệ', 'PBE', 'K/DA', 'True Damage'],
+    tags: ['Mùa 19', 'hướng dẫn', 'tộc/hệ', 'K/DA', 'True Damage'],
     sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu (Riot Games, YouTube)', url: 'https://www.youtube.com/watch?v=wJT7IFCofN8' }],
   },
 ];

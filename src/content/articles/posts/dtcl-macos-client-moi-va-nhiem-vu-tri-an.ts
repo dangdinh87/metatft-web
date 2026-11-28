@@ -66,5 +66,5 @@ Các sửa lỗi lối chơi chi tiết nằm trong ghi chú cập nhật của 
 - Không cần nhận quà bù thủ công, chỉ cần đăng nhập sau khi bản 19.1 ra mắt.
 - Muốn có Tí Nị Thần Thoại miễn phí thì chơi đủ 20 trận Mùa 19.
 
-Trong lúc chờ Mùa 19, bạn có thể xem [đội hình mạnh nhất](/) của bản hiện tại hoặc theo dõi trang [PBE](/pbe).
+Trong lúc chờ Mùa 19, bạn có thể xem [đội hình mạnh nhất](/) của bản hiện tại hoặc theo dõi trang [Mùa 19](/set-19).
 `;

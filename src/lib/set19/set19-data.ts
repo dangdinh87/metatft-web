@@ -1,5 +1,5 @@
 /**
- * Derives the Set 19 landing-page data (unlockable champions, band traits) from the provisional PBE
+ * Derives the Set 19 landing-page data (unlockable champions, band traits) from the Set 19
  * dataset. Pure and Worker-safe: the browser page and the SSR builder (page-seo.ts) call the same code.
  */
 import type { Champion, TftSetDataset, Trait } from '../../types/tft';

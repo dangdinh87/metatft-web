@@ -60,6 +60,7 @@ import type { DetailPageCommonProps } from './detailTypes';
 import { placeColor, deltaColor, Panel, StatBlock } from './detail-ui';
 import { PatchTrendChip, UnitPresenceBlock } from '../comps/comp-signals-ui';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
+import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -157,14 +158,6 @@ const UTILITY_SUPPORT_ITEMS = [
 const VI_DIACRITIC_RE =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 
-/**
- * Per-comp sample stats only count as observed when the comp has real ranked boards;
- * seeded comps (gamesSampled 0) may carry placeholder values.
- */
-function hasObservedSample(comp: MetaComp): boolean {
-  return (comp.gamesSampled ?? 0) > 0;
-}
-
 /** Observed placement shares (1st..8th, in %). Null when the sample has no histogram. */
 function normalizeHistBuckets(hist: number[] | undefined): number[] | null {
   if (Array.isArray(hist) && hist.length === 8) {
@@ -212,7 +205,7 @@ function localizeDifficulty(diff: MetaComp['difficulty'], lang: Language): strin
 }
 
 function localizeContested(contested: MetaComp['contested'], lang: Language): string {
-  if (!contested) return tx('Low', 'Thấp');
+  if (!contested) return '—'; // unobserved guide: the rating comes from a pick rate
   if (lang === 'vi') return contested;
   if (contested === 'Cao') return 'High';
   if (contested === 'Trung bình') return 'Medium';
@@ -1502,12 +1495,14 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                       {sharedTrait && (
                         <div className="text-[11px] text-[#8B919C] truncate">+{sharedTrait}</div>
                       )}
-                      <div
-                        className="text-[11px] font-mono-num font-semibold"
-                        style={{ color: placeColor(champ.avgPlace) }}
-                      >
-                        {champ.avgPlace.toFixed(2)}
-                      </div>
+                      {bundledStatsObserved() && (
+                        <div
+                          className="text-[11px] font-mono-num font-semibold"
+                          style={{ color: placeColor(champ.avgPlace) }}
+                        >
+                          {champ.avgPlace.toFixed(2)}
+                        </div>
+                      )}
                     </div>
                   </EntityLink>
                 ))}

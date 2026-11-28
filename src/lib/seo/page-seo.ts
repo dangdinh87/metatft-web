@@ -33,6 +33,7 @@ import { ARTICLE_CATEGORY_LABEL } from '../../content/articles/article-types';
 import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-markdown';
 import { SET19_ARTICLE_COVER, SET19_ARTICLE_SLUG, splashSrc } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
+import { hasObservedSample } from '../observed-stats';
 import { buildBands, buildUnlockables, countUnits } from '../set19/set19-data';
 import type { PlayerSeoData } from './player-seo-data';
 import {
@@ -348,6 +349,11 @@ function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyn
   };
 }
 
+/** " · Top 4 x% · #avg" for a comp with ranked boards behind it, nothing for a seeded guide. */
+function compNumbersHtml(c: MetaComp): string {
+  return hasObservedSample(c) ? ` · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}` : '';
+}
+
 function buildTabPage(
   lang: SiteLang,
   tab: PageTab,
@@ -368,7 +374,7 @@ function buildTabPage(
       `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
         .map(
           (c) =>
-            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
+            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${compNumbersHtml(c)}</span></li>`
         )
         .join('')}</ol>`
     );
@@ -385,7 +391,9 @@ function buildTabPage(
           position: i + 1,
           name: compName(lang, c),
           url: `${origin}${pathFor(lang, 'comps', { kind: 'comp', id: c.id })}`,
-          description: `${copy.tier} ${c.tier} · #${c.avgPlace.toFixed(2)} · Top 4 ${c.top4Rate.toFixed(1)}% · Win ${c.winRate.toFixed(1)}% · Pick ${c.pickRate.toFixed(1)}%`,
+          description: hasObservedSample(c)
+            ? `${copy.tier} ${c.tier} · #${c.avgPlace.toFixed(2)} · Top 4 ${c.top4Rate.toFixed(1)}% · Win ${c.winRate.toFixed(1)}% · Pick ${c.pickRate.toFixed(1)}%`
+            : `${copy.tier} ${c.tier}`,
         })),
       },
       datasetJsonLd(lang, origin, pageUrl, sync),
@@ -576,12 +584,10 @@ function buildCompPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
   const guide = usesEn(lang) ? COMP_COACHING_EN[c.id]?.guide ?? [] : c.guide;
   const units = [...c.units].sort((a, b) => (champById.get(a.champId)?.cost ?? 0) - (champById.get(b.champId)?.cost ?? 0));
   const carries = units.filter((u) => u.items.length >= 2);
-  const statLine = copy.compStatLine(
-    c.tier,
-    c.avgPlace.toFixed(2),
-    c.top4Rate.toFixed(1),
-    c.winRate.toFixed(1)
-  );
+  // A guide without ranked boards behind it gets its tier only, never placeholder numbers
+  const statLine = hasObservedSample(c)
+    ? copy.compStatLine(c.tier, c.avgPlace.toFixed(2), c.top4Rate.toFixed(1), c.winRate.toFixed(1))
+    : `${copy.tier} ${c.tier}.`;
   const carryText = carries.length
     ? copy.carriesText(carries.map((u) => loc(lang, champById.get(u.champId) ?? { name: u.champId })))
     : '';
@@ -874,7 +880,7 @@ function buildPbePage(lang: SiteLang): PageParts | null {
         `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
           .map(
             (c) =>
-              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)} · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}</span></li>`
+              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${compNumbersHtml(c)}</span></li>`
           )
           .join('')}</ol>`
       ) +
@@ -891,7 +897,7 @@ function buildPbePage(lang: SiteLang): PageParts | null {
 }
 
 /**
- * /set-19: Set 19 launch landing. Crawlable list of every unlock condition (from the provisional PBE
+ * /set-19: Set 19 launch landing. Crawlable list of every unlock condition (from the Set 19
  * dataset), the "what's new" blocks, the band traits, plus WebPage and ItemList JSON-LD (VI/EN).
  * Null until the Set 19 dataset is loaded (Worker: loadAllSetBundles; browser: the page loads it).
  */
@@ -933,7 +939,7 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
       section(
         copy.moreHeading,
         linkList([
-          { href: buildSitePath({ lang, tab: 'comps', detail: null, pbe: true }).pathname, text: copy.pbeLink },
+          { href: buildSitePath({ lang, tab: 'comps', detail: null }).pathname, text: copy.compsLink },
           { href: buildSitePath({ lang, tab: 'comps', detail: null, news: { slug: SET19_ARTICLE_SLUG } }).pathname, text: copy.articleLink },
         ])
       ),
@@ -1437,7 +1443,7 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[], autoArticle
     `- [Team builder](${en({ tab: 'builder', detail: null })}): plan a board with trait breakpoints`,
     `- [Player lookup](${en({ tab: 'players', detail: null })}): profiles and recent games by Riot ID`,
     `- [Tools](${en({ tab: 'tools', detail: null })}): roll odds and augment helpers`,
-    `- [Set 19 Prismatic Tour](${en({ tab: 'comps', detail: null, set19: true })}): launch page with every champion unlock condition and the band traits (provisional PBE data)`,
+    `- [Set 19 Prismatic Tour](${en({ tab: 'comps', detail: null, set19: true })}): launch page with every champion unlock condition and the band traits`,
     ...(PBE_SET ? [`- [Set ${PBE_SET.setNumber} PBE comps](${en({ tab: 'comps', detail: null, pbe: true })}): early comps from the test server (provisional)`] : []),
     '',
     '## Game data',
@@ -1447,7 +1453,7 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[], autoArticle
     ...comps.map((c) => `- [${c.nameEn || c.name}](${en({ tab: 'comps', detail: { kind: 'comp', id: c.id } })}): tier ${c.tier}`),
     '',
     '## Articles (Vietnamese)',
-    ...mergeArticles(autoArticles).slice(0, 10).map((a) => `- [${a.title}](${origin}${articlePath('vi', a.slug)}): ${a.description}`),
+    ...mergeArticles(autoArticles).filter((a) => !a.unfeatured).slice(0, 10).map((a) => `- [${a.title}](${origin}${articlePath('vi', a.slug)}): ${a.description}`),
     '',
     '## About',
     `- [Privacy, terms and data sources](${en({ tab: 'comps', detail: null, legal: true })})`,

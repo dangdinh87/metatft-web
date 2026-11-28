@@ -60,5 +60,5 @@ Một số tướng có tộc/hệ độc nhất (mốc 1) với cơ chế riên
 
 ## Chuẩn bị gì trước ngày 2/12?
 
-Trong lúc chờ mùa mới, bạn có thể xem [tier list Mùa 19 trên PBE](/pbe) của MetaTFT. Đây là số liệu sớm từ máy chủ thử nghiệm nên còn tạm tính, và sẽ được thay bằng dữ liệu xếp hạng thật ngay khi Mùa 19 lên máy chủ chính thức.
+Trong lúc chờ mùa mới, bạn có thể xem [tier list Mùa 19](/) của MetaTFT với các đội hình gợi ý, và tra điều kiện mở khóa 32 tướng ở [trang Mùa 19](/set-19). Hạng trung bình và tỉ lệ top 4 thật sẽ hiện trên tier list ngay khi Mùa 19 có trận xếp hạng trên máy chủ chính thức.
 `;

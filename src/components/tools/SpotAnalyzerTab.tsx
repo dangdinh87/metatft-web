@@ -25,6 +25,7 @@ import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { ChampPortrait } from '../common/ChampPortrait';
+import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
 
 interface SpotAnalyzerTabProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
@@ -92,7 +93,7 @@ function ensureLocalizedSpotResult(
       ...pv,
       compName: compNameEn,
       reason: comp
-        ? `${matchedCount} BiS components matched (${comp.playstyle}), ${comp.top4Rate}% Top 4. ${subEn}`
+        ? `${matchedCount} BiS components matched (${comp.playstyle})${hasObservedSample(comp) ? `, ${comp.top4Rate}% Top 4` : ''}. ${subEn}`
         : pv.reason,
     };
   });
@@ -106,7 +107,7 @@ function ensureLocalizedSpotResult(
       ...sl,
       itemName: itemNameEn,
       holderSuggestion: holderEn,
-      reason: `Good immediate slam (${(it?.avgPlace ?? 4.1).toFixed(2)} avg place), flexible into ${
+      reason: `Good immediate slam${it && bundledStatsObserved() ? ` (${it.avgPlace.toFixed(2)} avg place)` : ''}, flexible into ${
         pivotLines[0]?.compName || `Set ${tftData.setNumber} meta lines`
       }.`,
     };

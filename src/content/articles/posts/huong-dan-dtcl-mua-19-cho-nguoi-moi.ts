@@ -1,4 +1,4 @@
-// Beginner how-to-play guide for Set 19. Set 19 mechanics from Riot's overview; economy numbers reuse the site's other Riot-sourced guides; class traits come from src/data/tft-set19.json (PBE).
+// Beginner how-to-play guide for Set 19. Set 19 mechanics from Riot's overview; economy numbers reuse the site's other Riot-sourced guides; class traits come from src/data/tft-set19.json.
 export default `
 ĐTCL (Đấu Trường Chân Lý) là game xếp đội hình: bạn mua tướng, đặt lên bàn đấu rồi xem họ tự giao tranh với đối thủ. **Mùa 19 Nhạc Hội Muôn Màu** ra mắt ngày **2/12/2026** và là lúc hợp lý để vào chơi, vì mọi người đều làm quen lại với tộc/hệ mới. Bài này tập trung vào cách chơi. Danh sách đầy đủ các ban nhạc nằm ở [tổng quan Mùa 19](/news/dtcl-mua-19-nhac-hoi-muon-mau).
 
@@ -43,7 +43,7 @@ Mùa 19 có hai loại tộc/hệ: ban nhạc nhiều tướng và nghệ sĩ so
 
 Nghệ sĩ solo như Miss Fortune (8-Bit), Rakan (Boy Band) hay Nunu & Willump (Disco) là phần thưởng thêm, đừng xây cả đội quanh họ. Riêng Baron Nashor chiếm 2 ô trong đội hình và không thể bị cản phá.
 
-Ngoài ban nhạc, dữ liệu PBE còn có các tộc/hệ theo vai trò như Vệ Sĩ, Pháp Sư, Đồ Tể, Tốc Kích hay Xạ Thuật Sư, thường có mốc 2/4/6. Chúng bổ trợ cho tộc/hệ chính. Ví dụ Vệ Sĩ tăng Giáp và Kháng Phép cho cả đội khi còn tướng Vệ Sĩ sống. Đây là dữ liệu tạm, mốc có thể đổi trước ngày ra mắt.
+Ngoài ban nhạc, Mùa 19 còn có các tộc/hệ theo vai trò như Vệ Sĩ, Pháp Sư, Đồ Tể, Tốc Kích hay Xạ Thuật Sư, thường có mốc 2/4/6. Chúng bổ trợ cho tộc/hệ chính. Ví dụ Vệ Sĩ tăng Giáp và Kháng Phép cho cả đội khi còn tướng Vệ Sĩ sống. Đây là dữ liệu theo bản 19.1, mốc có thể đổi theo các bản cập nhật sau.
 
 ## Xếp vị trí
 
@@ -51,11 +51,9 @@ Theo giải thích của Riot về hệ vai trò, tướng Đỡ Đòn và Đấ
 
 ## Ba trận đầu nên làm gì
 
-1. Xem các đội hình đang đứng đầu trên [PBE](/pbe) hoặc trong bài [đội hình mạnh nhất Mùa 19](/news/doi-hinh-dtcl-mua-19-manh-nhat), chọn một đội ít tranh chấp.
+1. Xem các đội hình gợi ý trên [bảng đội hình Mùa 19](/) hoặc trong bài [đội hình Mùa 19](/news/doi-hinh-dtcl-mua-19-manh-nhat), chọn một đội hợp với những tướng bạn có đầu trận.
 2. Giữ vàng ở đầu trận để có lợi tức, chỉ tiêu mạnh khi máu bắt đầu tụt.
 3. Sau mỗi trận, xem lại vì sao thắng hoặc thua. Có [Team Builder](/team-builder) để thử ghép đội ngoài trận.
-
-Muốn chơi thử trước ngày 2/12, xem [hướng dẫn tải ĐTCL PBE](/news/huong-dan-tai-dtcl-pbe).
 
 ## Câu hỏi thường gặp
 
@@ -65,5 +63,5 @@ Muốn chơi thử trước ngày 2/12, xem [hướng dẫn tải ĐTCL PBE](/ne
 
 **Người mới nên chơi tộc/hệ nào?** Bắt đầu với ban nhạc có nhiều tướng và cơ chế dễ hiểu như Ionic Spark hoặc Heartsteel, rồi mở rộng dần. Chưa có dữ liệu xếp hạng thật cho mùa này, nên đây chỉ là gợi ý.
 
-**Có chơi thử Mùa 19 trước khi ra mắt được không?** Được, qua máy chủ thử nghiệm PBE. Máy chủ ở Bắc Mỹ nên người chơi Việt Nam sẽ có độ trễ cao hơn.
+**Mùa 19 đã có trên MetaTFT chưa?** Có. Trang [Mùa 19](/set-19) liệt kê điều kiện mở khóa của 32 tướng, còn [bảng đội hình](/) hiện các đội hình gợi ý cho mùa mới.
 `;

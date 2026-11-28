@@ -67,7 +67,7 @@ const vi: LegalCopy = {
       id: 'terms',
       title: 'Điều khoản sử dụng',
       paragraphs: [
-        'MetaTFT.cc miễn phí, dùng để tham khảo khi chơi Đấu Trường Chân Lý. Số liệu có thể sai lệch hoặc thay đổi theo bản cập nhật; dữ liệu PBE là tạm thời.',
+        'MetaTFT.cc miễn phí, dùng để tham khảo khi chơi Đấu Trường Chân Lý. Số liệu có thể sai lệch hoặc thay đổi theo bản cập nhật.',
         'Vui lòng không dùng công cụ tự động gửi quá nhiều yêu cầu tới trang.',
         RIOT_VI,
       ],
@@ -109,7 +109,7 @@ const en: LegalCopy = {
       id: 'terms',
       title: 'Terms of use',
       paragraphs: [
-        'MetaTFT.cc is free and meant as a reference for playing Teamfight Tactics. Numbers may be inaccurate or change with patches; PBE data is provisional.',
+        'MetaTFT.cc is free and meant as a reference for playing Teamfight Tactics. Numbers may be inaccurate or change with patches.',
         'Please do not use automated tools to send excessive requests to the site.',
         RIOT_EN,
       ],

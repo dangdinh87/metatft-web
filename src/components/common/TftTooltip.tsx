@@ -26,6 +26,7 @@ import { getUnitGoldValue } from '../../utils/tftGold';
 import type { DetailEntityKind } from '../details/detailTypes';
 import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon } from './TftIcons';
+import { bundledStatsObserved } from '../../lib/observed-stats';
 import { traitTierFill } from '../primitives/TraitTierChip';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
@@ -904,7 +905,7 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
         {/* One quiet line: role, avg place, top 4 (the full stat sheet is on the champion page) */}
         <div className="px-3 pt-2.5 flex items-center gap-3 text-[12px] text-[#8B919C]">
           {locRole(champ) && <span className="truncate">{locRole(champ)}</span>}
-          {Number.isFinite(champ.avgPlace) && champ.avgPlace > 0 && (
+          {bundledStatsObserved() && Number.isFinite(champ.avgPlace) && champ.avgPlace > 0 && (
             <>
               <span className="whitespace-nowrap">
                 {tx('Avg', 'TB')}{' '}

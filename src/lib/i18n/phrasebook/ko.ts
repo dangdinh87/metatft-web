@@ -895,7 +895,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} gms": "{n}게임",
   "{n} matches": "{n}게임",
   "live": "라이브",
-  "PBE preview": "PBE 미리보기",
   "{matches} matches · {boards} boards ({region})": "{matches}게임 · 보드 {boards}개 ({region})",
   "Syncing…": "동기화 중…",
   "Rank filter": "티어 필터",

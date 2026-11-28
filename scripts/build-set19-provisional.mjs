@@ -14,6 +14,12 @@
  *      -> Riot Data Dragon LoL champion art -> generated SVG placeholder.
  *
  * Outputs: src/data/tft-set19.json, src/data/meta-comps-set19.json
+ *
+ * Stats policy (owner rule: only Riot-derived real numbers): the third-party Blitz stats are never
+ * copied into the outputs. Champions, items and augments get a neutral baseline (BASELINE below) and
+ * comps are written as unobserved guides (gamesSampled 0, lowSample true, no histogram): the UI shows
+ * "—" and the live clustering fills in real numbers once ranked boards exist. Only the editorial
+ * tier letter and the list order (Blitz order) are kept.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,6 +89,9 @@ function tierFromAvg(avg) {
   if (avg <= 4.85) return 'C';
   return 'D';
 }
+
+/** Neutral numbers for entities that have no observed ranked data (see the stats policy in the header). */
+const BASELINE = { avgPlace: 4.5, winRate: 0, top4Rate: 0, pickRate: 0, tier: 'B' };
 
 /** Generated hexagon SVG placeholder (data URI) for assets Riot has not published yet. */
 function placeholderIcon(label, color = '#6b7280') {
@@ -419,19 +428,6 @@ const KIND_TO_CATEGORY = { basic: 'component', normal: 'craftable', radiant: 'ra
 const itemAliases = {};
 const canonicalItemId = (blitzKey) => itemAliases[blitzKey] || blitzKey;
 
-// Aggregate PBE item stats from comps (weighted by games)
-const itemAgg = new Map();
-let compBoardsTotal = 0;
-for (const c of comps) {
-  compBoardsTotal += c.stats?.nb_boards || 0;
-  for (const s of c.items_stats || []) {
-    const a = itemAgg.get(s.name) || { games: 0, sum: 0 };
-    a.games += s.nb_games || 0;
-    a.sum += (s.avg_placement || 4.5) * (s.nb_games || 0);
-    itemAgg.set(s.name, a);
-  }
-}
-
 const items = [];
 const itemIconSources = { set18: 0, cdragon: 0, placeholder: 0 };
 for (const [key, iVi] of Object.entries(itemsVi)) {
@@ -454,8 +450,6 @@ for (const [key, iVi] of Object.entries(itemsVi)) {
     icon = placeholderIcon(iEn.name, category === 'emblem' ? '#d4a853' : '#94a3b8');
     itemIconSources.placeholder++;
   }
-  const agg = itemAgg.get(key);
-  const avgPlace = agg?.games ? round2(agg.sum / agg.games) : 4.5;
   items.push({
     apiName,
     name: iVi.name,
@@ -470,10 +464,10 @@ for (const [key, iVi] of Object.entries(itemsVi)) {
       ? { emblemTraitName: traitNameVi.get(iVi.trait), emblemTraitNameEn: traitNameEn.get(iVi.trait) }
       : {}),
     effects: {},
-    avgPlace,
-    winRate: 0,
-    pickRate: agg?.games && compBoardsTotal ? round2((agg.games / compBoardsTotal) * 100) : 0,
-    tier: tierFromAvg(avgPlace),
+    avgPlace: BASELINE.avgPlace,
+    winRate: BASELINE.winRate,
+    pickRate: BASELINE.pickRate,
+    tier: BASELINE.tier,
   });
 }
 for (const it of items) {
@@ -507,8 +501,7 @@ const champImgSources = { skin: 0, cdragon: 0, ddragon: 0, placeholder: 0 };
 for (const key of liveUnitKeys) {
   const uVi = unitsVi[key];
   const uEn = unitsEn[key] || uVi;
-  const st = unitStats.get(key);
-  const avgPlace = st ? round2(st.avg_placement) : 4.5;
+  const st = unitStats.get(key); // only the item suggestions are kept, never its numbers
   const img = skinArtByKey.get(key) || championImages(uEn.name, uVi.cost);
   champImgSources[img.source]++;
   const traitKeys = [...uVi.origin, ...uVi.class].filter((t) => traitNameVi.has(t));
@@ -548,11 +541,7 @@ for (const key of liveUnitKeys) {
       descEn: cleanText(uEn.ability?.description, 'en'),
       icon: abilityIconByKey.get(key) || ddragonAbilityIcon(uEn.name, uEn.ability?.name),
     },
-    avgPlace,
-    winRate: st ? round2(st.top_1_percent * 100) : 0,
-    top4Rate: st ? round2(st.top_4_percent * 100) : 0,
-    pickRate: st ? round2(st.pick_rate * 100) : 0,
-    tier: tierFromAvg(avgPlace),
+    ...BASELINE,
     recommendedItems: (st?.top_items || [])
       .map(canonicalItemId)
       .filter((id) => items.some((i) => i.apiName === id && i.category !== 'component' && i.category !== 'emblem'))
@@ -587,13 +576,6 @@ function classifyAugment(nameEn, descEn, traitKey, tags = []) {
 const isOutOfCatalog = (tags = []) =>
   tags.includes('Augment.ExcludeFromCatalog') || tags.includes('Augment.Mode.ExcludeStandard');
 let augSkipped = 0;
-const augCompStats = new Map();
-for (const c of comps) for (const a of c.augments || []) {
-  const s = augCompStats.get(a) || { games: 0, sum: 0 };
-  s.games += c.stats.nb_games;
-  s.sum += c.stats.avg_placement * c.stats.nb_games;
-  augCompStats.set(a, s);
-}
 const augments = [];
 const augIconSources = { cdragon: 0, placeholder: 0 };
 for (const [tierKey, level] of [['tier1', 1], ['tier2', 2], ['tier3', 3]]) {
@@ -612,8 +594,6 @@ for (const [tierKey, level] of [['tier1', 1], ['tier2', 2], ['tier3', 3]]) {
       augIconSources.hiddenNoIcon = (augIconSources.hiddenNoIcon || 0) + 1;
       continue;
     }
-    const s = augCompStats.get(key);
-    const avgPlace = s ? round2(s.sum / s.games) : 4.5;
     augments.push({
       apiName: key,
       name: aVi.name,
@@ -622,12 +602,12 @@ for (const [tierKey, level] of [['tier1', 1], ['tier2', 2], ['tier3', 3]]) {
       descEn: cleanText(aEn.description, 'en'),
       icon,
       tierLevel: level,
-      tierRank: tierFromAvg(avgPlace),
+      tierRank: BASELINE.tier,
       ...classifyAugment(aEn.name, cleanText(aEn.description, 'en'), aVi.trait, aEn.tags || aVi.tags),
-      avgPlace,
-      top4Rate: 0,
-      winRate: 0,
-      pickRate: 0,
+      avgPlace: BASELINE.avgPlace,
+      top4Rate: BASELINE.top4Rate,
+      winRate: BASELINE.winRate,
+      pickRate: BASELINE.pickRate,
     });
   }
 }
@@ -739,7 +719,6 @@ for (const c of [...comps].sort((a, b) => a.stats.avg_placement - b.stats.avg_pl
     });
   }
   const tag = (c.tags || [])[0] || 'standard';
-  const pick = c.stats.pick_rate * 100;
   const carries = (c.carry_units || []).filter((k) => champByKey.has(k));
   const winCond = (c.win_conditions || [])
     .filter((w) => w.type === 'unit' && champByKey.has(w.name))
@@ -754,28 +733,24 @@ for (const c of [...comps].sort((a, b) => a.stats.avg_placement - b.stats.avg_pl
     tier: TIER_LETTER[c.stats.tier] || 'B',
     playstyle: PLAYSTYLE[tag] || 'Standard',
     difficulty: 'Trung bình',
-    contested: pick > 15 ? 'Cao' : pick > 5 ? 'Trung bình' : 'Thấp',
-    avgPlace: round2(c.stats.avg_placement),
-    top4Rate: round2(c.stats.top_4_percent * 100),
-    winRate: round2(c.stats.top_1_percent * 100),
-    pickRate: round2(pick),
+    // Unobserved guide: no placement numbers, no contested rating (it came from a pick rate)
+    avgPlace: BASELINE.avgPlace,
+    top4Rate: BASELINE.top4Rate,
+    winRate: BASELINE.winRate,
+    pickRate: BASELINE.pickRate,
     units,
     earlyUnits: (c.variations?.early?.[0]?.units || []).map((u) => u.name).filter((k) => champByKey.has(k)),
     carouselPriority: (c.carousel_priority || []).map(canonicalItemId),
     bestAugments: (c.augments || []).filter((a) => augments.some((x) => x.apiName === a)),
-    whenToPlay: winCond.map(
-      (w) => `${nameOf(w.name, 'vi')} ${w.unit_star_level}★: hạng TB ${round2(w.avg_placement)} (không có: ${round2(w.avg_placement_without)})`
-    ),
+    whenToPlay: winCond.map((w) => `${nameOf(w.name, 'vi')} ${w.unit_star_level}★`),
     guide: [stageGuide(c.strategy, 'vi'), `Ưu tiên đồ: ${(c.carousel_priority || []).map((i) => items.find((x) => x.apiName === canonicalItemId(i))?.name || i).join(', ')}`].filter(Boolean),
     tags: [...traitsOfComp.map((t) => nameOf(t, 'vi')), PLAYSTYLE[tag] || 'Standard'],
-    gamesSampled: c.stats.nb_games,
-    placeHist: [1, 2, 3, 4, 5, 6, 7, 8].map((p) => round2((c.distributions?.placement_distribution?.[p] || 0) * 100)),
+    gamesSampled: 0,
+    lowSample: true,
   });
   coachingEn[compId] = {
     tags: [...traitsOfComp.map((t) => nameOf(t, 'en')), PLAYSTYLE[tag] || 'Standard'],
-    whenToPlay: winCond.map(
-      (w) => `${nameOf(w.name, 'en')} ${w.unit_star_level}★: avg place ${round2(w.avg_placement)} (without: ${round2(w.avg_placement_without)})`
-    ),
+    whenToPlay: winCond.map((w) => `${nameOf(w.name, 'en')} ${w.unit_star_level}★`),
     guide: [
       stageGuide(c.strategy, 'en'),
       `Item priority: ${(c.carousel_priority || []).map((i) => items.find((x) => x.apiName === canonicalItemId(i))?.nameEn || i).join(', ')}`,

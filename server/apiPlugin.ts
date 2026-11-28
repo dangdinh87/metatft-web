@@ -11,6 +11,7 @@ import { GoogleGenAI } from '@google/genai';
 import { loadEnv, type Connect, type Plugin } from 'vite';
 import { META_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
+import { bundledStatsObserved, hasObservedSample } from '../src/lib/observed-stats';
 import {
   computeEntityStats,
   fetchRegionChallengerLeaderboard,
@@ -370,9 +371,10 @@ export function computeDeterministicSpot(
       compName,
       tier: comp.tier,
       matchScore: Math.min(99, Math.max(35, Math.round(score))),
+      // Rates only for comps with ranked boards behind them
       reason: isEn
-        ? `Matches ${compMatches} BiS components (${comp.playstyle}), ${comp.top4Rate}% Top 4 rate — ${subtitle}`
-        : `Khớp ${compMatches} mảnh BiS (${comp.playstyle}), tỉ lệ Top 4 ${comp.top4Rate}% — ${subtitle}`,
+        ? `Matches ${compMatches} BiS components (${comp.playstyle})${hasObservedSample(comp) ? `, ${comp.top4Rate}% Top 4 rate` : ''} — ${subtitle}`
+        : `Khớp ${compMatches} mảnh BiS (${comp.playstyle})${hasObservedSample(comp) ? `, tỉ lệ Top 4 ${comp.top4Rate}%` : ''} — ${subtitle}`,
     };
   });
 
@@ -405,10 +407,10 @@ export function computeDeterministicSpot(
               : 'Tướng kích hệ bổ trợ hoặc tuyến đầu'
             : currentCarry,
         reason: isEn
-          ? `Slam immediately to save HP (#${item.avgPlace.toFixed(2)} Avg Place), strong fit for ${
+          ? `Slam immediately to save HP${bundledStatsObserved() ? ` (#${item.avgPlace.toFixed(2)} Avg Place)` : ''}, strong fit for ${
               topPivots[0]?.compName || `Set ${tftData.setNumber} meta lines`
             }.`
-          : `Ghép ngay giúp giữ máu tốt (#${item.avgPlace.toFixed(2)} TB), tối ưu cho ${
+          : `Ghép ngay giúp giữ máu tốt${bundledStatsObserved() ? ` (#${item.avgPlace.toFixed(2)} TB)` : ''}, tối ưu cho ${
               topPivots[0]?.compName || `nhiều bài Mùa ${tftData.setNumber}`
             }.`,
       };

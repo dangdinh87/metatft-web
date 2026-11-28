@@ -155,11 +155,11 @@
         "descEn": "Skateboard through the longest line of unpainted enemies, dealing (AD + AP) 80/120/5999 physical damage to enemies hit and spray-painting them and any hexes along the path. Enemies covered in paint or standing in painted hexes are 10% Vulnerable.\n\nAfter every 3rd cast, ignite the paint, dealing (AD + AP) 260/390/19496.75 physical damage to all enemies who are painted or are standing in a painted hex.\n\nVulnerable: Increase Damage Taken",
         "icon": "/tft/set19/abilities/akali-perfect-execution.png"
       },
-      "avgPlace": 3.75,
-      "winRate": 17.49,
-      "top4Rate": 63.71,
-      "pickRate": 4.63,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuardianAngel",
         "TFT_Item_UnstableConcoction",
@@ -209,11 +209,11 @@
         "descEn": "B-Side Passive: After every 4 takedowns, gain 1 Player Health. (0/4)\n\nActive: Rapidly slash through the current target, dealing (AP) 520/780/9999 magic damage, increased by 50% against Tanks. While casting, gain 25% Durability and become untargetable by attacks.\n\nAfterwards, blink over the target and throw a bomb that deals (AP) 560/875/9999 magic damage split amongst all enemies within 2 hexes.",
         "icon": "/tft/set19/abilities/akali-twilight-shroud.png"
       },
-      "avgPlace": 4.34,
-      "winRate": 12.86,
-      "top4Rate": 53.26,
-      "pickRate": 1.96,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
@@ -261,10 +261,10 @@
         "descEn": "Heal (AP) 285/320/2000, increased by up to 100% based on missing Health. Then slam the target, knocking up enemies within 3 hexes of them for 1.5 seconds and dealing (AP) 100/150/2500 magic damage to all enemies hit.",
         "icon": ""
       },
-      "avgPlace": 4.56,
-      "winRate": 12.4,
-      "top4Rate": 47.74,
-      "pickRate": 1.29,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -317,11 +317,11 @@
         "descEn": "Call down a spotlight on the target, dealing (AP) 315/475/2250 magic damage. All enemies within 2 hexes of them split (AP) 340/510/2750 magic damage. If the target dies, split excess damage between the 2 nearest enemies.\n\nHeartsteel Upgrade: Fire 5 blasts at target that deal (AP) 30/45/72 (AP) 30/45/72 magic damage.",
         "icon": "/tft/set19/abilities/diana-crescent-strike.png"
       },
-      "avgPlace": 4.3,
-      "winRate": 12.66,
-      "top4Rate": 53.35,
-      "pickRate": 11.63,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_SpearOfShojin",
@@ -369,10 +369,10 @@
         "descEn": "Heal (AP) 450/575/725. Toss bandages at the 4 nearest enemies, dealing (AP) 100/150/240 magic damage and Stunning them for 1.25 seconds.",
         "icon": ""
       },
-      "avgPlace": 4.47,
-      "winRate": 14.12,
-      "top4Rate": 51.05,
-      "pickRate": 3.58,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -423,10 +423,10 @@
         "descEn": "Gain (AP) 325/375/525 Shield for 4 seconds. Unleash a cone of fire, dealing (AP) 80/120/180 magic damage to enemies. 1% Burn and Wound them for 4 seconds.",
         "icon": ""
       },
-      "avgPlace": 4.47,
-      "winRate": 12.25,
-      "top4Rate": 50.31,
-      "pickRate": 15.85,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -473,11 +473,11 @@
         "descEn": "Passive: Gain a Chakram every 4 attacks, up to 15. Attacks deal (AD) 7/10/200 bonus physical damage for every Chakram equipped. After collecting 15, gain 30% Attack Damage and infinite range.\n\nActive: Fire bolts at the 3 nearest enemies that deal (AD + AP) 375/565/3300 physical damage, then split into 16 bolts that deal (AD + AP) 56.25/84.75/3300 physical damage to enemies they pass through. Gain 75% Attack Speed for 4 seconds.\n\nHeartsteel Upgrade: Start combat with 5 Chakrams equipped.",
         "icon": "/tft/set19/abilities/aphelios-duskwave.png"
       },
-      "avgPlace": 4.18,
-      "winRate": 11.19,
-      "top4Rate": 55.92,
-      "pickRate": 4.35,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_InfinityEdge",
@@ -527,10 +527,10 @@
         "descEn": "The next 6 attacks have (AP) 50% Attack Speed and are replaced with flurries of 3 arrows. Each arrow deals (AD) 35/53/80 physical damage.",
         "icon": ""
       },
-      "avgPlace": 4.55,
-      "winRate": 11.11,
-      "top4Rate": 49.35,
-      "pickRate": 3.13,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
@@ -581,11 +581,11 @@
         "descEn": "Blink away and fire a blast through the best line. The blast deals (AP) 320/480/2000 magic damage to the 2 highest Health enemies, and (AP) 95/145/1500 magic damage to the rest. Then, blink back.",
         "icon": ""
       },
-      "avgPlace": 4.24,
-      "winRate": 13.33,
-      "top4Rate": 54.46,
-      "pickRate": 9.02,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_SpearOfShojin",
         "TFT_Item_JeweledGauntlet",
@@ -633,11 +633,11 @@
         "descEn": "Passive: Gain the Horn of the Traveler. While equipped, casts generate XP and attacks grant bonus Mana.\n\nActive: Summon a wave of meeps that deal (AP) 265/400/650 magic damage to enemies hit, reduced by 30% for each one it passes through (minimum 30%).",
         "icon": ""
       },
-      "avgPlace": 4.89,
-      "winRate": 10.9,
-      "top4Rate": 42.14,
-      "pickRate": 10.12,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_SpearOfShojin",
@@ -683,11 +683,11 @@
         "descEn": "Summon an 8-man orchestra and a Riff Herald, knocking up all enemies for 1 seconds. Deal (AD) 550/825/2475 physical damage and (AP) 650/1000/3000 magic damage split among all enemies.\n\nEach minion attacks 4 times, with each attack dealing (AD) 35/55/250 physical damage.",
         "icon": ""
       },
-      "avgPlace": 2.85,
-      "winRate": 25.93,
-      "top4Rate": 82.59,
-      "pickRate": 1.33,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_InfinityEdge",
@@ -737,10 +737,10 @@
         "descEn": "Gain (AP + Health) 385/435/485 Shield for 4 seconds. Then slam the ground, dealing (AP) 120/180/300 magic damage to adjacent enemies and Stunning them for 1.5 seconds.",
         "icon": ""
       },
-      "avgPlace": 4.56,
-      "winRate": 11.72,
-      "top4Rate": 48.78,
-      "pickRate": 11.3,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -789,10 +789,10 @@
         "descEn": "Heal (AP) 80/120/160 and kick a snack at the furthest enemy within 3 hexes. Dash toward it, dealing (AD) 95/145/230 physical damage in a 1 hex area.\n\nThen chow down, gaining 200% Attack Speed for the next 3 attacks and replacing them with slashes that deal (AD) 80/120/190 physical damage.",
         "icon": ""
       },
-      "avgPlace": 4.42,
-      "winRate": 13.46,
-      "top4Rate": 51.16,
-      "pickRate": 6.75,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
@@ -841,10 +841,10 @@
         "descEn": "Passive: When the target dies, hookshot to the next one and deal (AD) 90/135/210 physical damage to them.\n\nActive: Do a sweeping kick, dealing (AD + AP) 240/360/585 physical damage in a cone.",
         "icon": ""
       },
-      "avgPlace": 4.48,
-      "winRate": 11.51,
-      "top4Rate": 50.37,
-      "pickRate": 8.03,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
@@ -893,11 +893,11 @@
         "descEn": "Passive: While Dr. Mundo has 3000 max Health or more, he becomes Pumped Up, gaining 25% max Health and causing attacks to deal an additional (Health) 89/114/2300 magic damage.\n\nActive: Restore (Health) 555/605/4300 Health over 5 seconds and deal (Health + AP) 25/29/102 magic damage each second to all enemies within 2 hexes.",
         "icon": ""
       },
-      "avgPlace": 4.22,
-      "winRate": 14.44,
-      "top4Rate": 54.38,
-      "pickRate": 15.77,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -945,11 +945,11 @@
         "descEn": "Throw a massive spinning record at the target, dealing (AD) 155/235/370 physical damage. The record leaves behind a vortex that lasts 3 seconds and deals (AD + AP) 140/215/335 physical damage per second split amongst enemies within 1 hex.",
         "icon": ""
       },
-      "avgPlace": 4.84,
-      "winRate": 9.89,
-      "top4Rate": 43.54,
-      "pickRate": 4.56,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_SpearOfShojin",
@@ -999,10 +999,10 @@
         "descEn": "Passive: Rewind 30% of damage taken over 4 seconds.\n\nActive: Instantly heal all damage being rewinded + (AP) 125/150/200 Health. Then whack the current target for (AP) 230/345/675 magic damage.",
         "icon": ""
       },
-      "avgPlace": 4.57,
-      "winRate": 12.02,
-      "top4Rate": 48.63,
-      "pickRate": 15.35,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -1051,10 +1051,10 @@
         "descEn": "Transform into Spider Form, gaining (AP) 280/330/400 Health. Then, fire webbing at the enemy that dealt the most damage this round, Stunning the first enemy hit for 1.5 seconds and dealing (AP) 90/135/200 magic damage.\n\nSubsequent casts heal (AP) 230/300/350, then fire webbing.",
         "icon": "/tft/set19/abilities/elise-cocoon.png"
       },
-      "avgPlace": 4.44,
-      "winRate": 13.19,
-      "top4Rate": 51.17,
-      "pickRate": 12.32,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -1103,10 +1103,10 @@
         "descEn": "Passive: At combat start, teleport behind the current target, then become enshrouded for 15 seconds. While enshrouded, become untargetable to attacks and gain 50% Durability if at least 3 other allies are alive.\n\nActive: Deal (AP) 230/345/550 magic damage to the current target and (AP) 90/135/215 magic damage to other enemies in a semicircle. Ignore 40% of enemy Magic Resist.",
         "icon": ""
       },
-      "avgPlace": 4.49,
-      "winRate": 12.52,
-      "top4Rate": 50.13,
-      "pickRate": 8.26,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_UnstableConcoction",
@@ -1157,11 +1157,11 @@
         "descEn": "Fire a missile that marks the target, then fire a second blast that detonates it. The explosion deals (AD + AP) 220/330/510 physical damage to the target and (AD + AP) 72.6/108.9/168.3 physical damage to enemies within 1 hex.\n\nHeartsteel Upgrade: Detonation deals 25% more damage. Every 3rd cast hits enemies in a 2 hex radius instead.",
         "icon": ""
       },
-      "avgPlace": 4.7,
-      "winRate": 10.7,
-      "top4Rate": 46.5,
-      "pickRate": 8.29,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_BlueBuff",
@@ -1209,10 +1209,10 @@
         "descEn": "Gain (Health + AP) 435/510/660 Shield for 4 seconds. Stun for 1 second and deal (AP) 120/180/300 magic damage to the enemy that's dealt the most damage this combat.",
         "icon": ""
       },
-      "avgPlace": 4.47,
-      "winRate": 13.62,
-      "top4Rate": 50.11,
-      "pickRate": 20.69,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -1261,11 +1261,11 @@
         "descEn": "Heal (Health + AP) 506/556/2556, then fire a wave towards the current target, dealing (AD) 70/105/2800 physical damage to enemies hit and 10% Weakening them for 4 seconds.\n\nWeaken: Reduce Damage Dealt",
         "icon": ""
       },
-      "avgPlace": 3.96,
-      "winRate": 17.51,
-      "top4Rate": 59.63,
-      "pickRate": 9.25,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -1313,10 +1313,10 @@
         "descEn": "Passive: Every 3rd attack is replaced with a rock that deals (AD) 120/180/270 physical damage and grants Gnar (AP) 9% Attack Speed.",
         "icon": "/tft/set19/abilities/gnar-hyper.png"
       },
-      "avgPlace": 4.57,
-      "winRate": 10.46,
-      "top4Rate": 49.25,
-      "pickRate": 7.31,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
@@ -1365,11 +1365,11 @@
         "descEn": "Become boisterous for 5 seconds, restoring (Health + AP) 79/85/93 Health per second and dealing (Health + AP) 117/137/157 bonus magic damage on attack.\n\nFor every 3-star K/DA ally, increase both effects by 12%. (Total Increase: ?)",
         "icon": ""
       },
-      "avgPlace": 4.64,
-      "winRate": 11.68,
-      "top4Rate": 47.33,
-      "pickRate": 12.61,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -1417,10 +1417,10 @@
         "descEn": "For the next 2 attacks, gain 125% Attack Speed, dash to targets, and replace attacks with a cone of 5 bullets that deal (AD + AP) 47/70/360 physical damage each. On kill, empower an additional attack.",
         "icon": ""
       },
-      "avgPlace": 4.36,
-      "winRate": 11.51,
-      "top4Rate": 52.52,
-      "pickRate": 7.07,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_UnstableConcoction",
@@ -1469,11 +1469,11 @@
         "descEn": "Passive: Attacks deal (AP) 60/90/1000 bonus magic damage to the target and (AP) 22/35/500 to other enemies in a cone. Dash to new targets.\n\nActive: Summon a massive pair of scissors over the battlefield. After a short delay, snip a horizontal line on the target, dealing (AP) 90/135/4000 magic damage to all enemies hit + (AP) 830/1300/8000 split between them. If 1 or fewer enemies are hit, refund 50 Mana.",
         "icon": ""
       },
-      "avgPlace": 3.76,
-      "winRate": 16.84,
-      "top4Rate": 63.36,
-      "pickRate": 7.6,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
@@ -1523,11 +1523,11 @@
         "descEn": "Active: Heal (AP) 300/350/550 and deal (AP) 120/180/270 magic damage in a 2 hex line.\n\nQuest: On cast during player combat, Illaoi gains 2 Fame + 1 more for every 10g you have, up to 70g. At 185 Fame, Illaoi goes Platinum, gaining 15% Durability and dropping 1 gold on cast instead.\n\n(Current Fame: 0/185)Illaoi has gone Platinum! (Gold Generated: 0)",
         "icon": ""
       },
-      "avgPlace": 4.86,
-      "winRate": 9.39,
-      "top4Rate": 43.28,
-      "pickRate": 7.59,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_Redemption",
@@ -1577,11 +1577,11 @@
         "descEn": "Fire celestial dragons at up to 3 nearby enemies, each dealing (AP) 155/250/9999 magic damage.\n\nAfter 4 casts, the arena is enveloped by the Heaven's Gale, dealing (AP) 1950/3000/9000 magic damage to every enemy over 45 seconds.",
         "icon": ""
       },
-      "avgPlace": 4.19,
-      "winRate": 17.18,
-      "top4Rate": 53.7,
-      "pickRate": 4.8,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_SpearOfShojin",
         "TFT_Item_JeweledGauntlet",
@@ -1633,10 +1633,10 @@
         "descEn": "Bash the current target, dealing (AP) 200/300/480 magic damage and healing for 20% of damage dealt. Gain 15% Attack Speed for the rest of combat.\n\nEDM Upgrade: Fire beams at the 2 nearest enemies that deal (AP) 50/75/115 (AP) 50/75/115 magic damage, reduced by ? for each enemy they pass through.",
         "icon": ""
       },
-      "avgPlace": 4.62,
-      "winRate": 11.96,
-      "top4Rate": 47.67,
-      "pickRate": 12.97,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_TitansResolve",
@@ -1685,11 +1685,11 @@
         "descEn": "Passive: Convert 1% bonus Attack Speed into 0.8% Attack Damage.\n\nAttacks summon violins that attack in unison, dealing (AD) 25/38/124 physical damage and Captivating the target for 4 seconds. Every 4th attack is empowered, dealing (AD + AP) 94/141/848 physical damage and resetting the violins.\n\nOn the 4th sequence onwards, all violins remain out, Jhin gains infinite range, and attacks pierce, dealing 60% reduced damage for each target hit.",
         "icon": ""
       },
-      "avgPlace": 4.2,
-      "winRate": 14.83,
-      "top4Rate": 55.29,
-      "pickRate": 8.86,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_LastWhisper",
@@ -1737,11 +1737,11 @@
         "descEn": "Rapidly fire (AS) ? missiles at nearby enemies, each dealing (AD + AP) 49/74/380 physical damage.",
         "icon": ""
       },
-      "avgPlace": 4.2,
-      "winRate": 14.31,
-      "top4Rate": 54.87,
-      "pickRate": 11.17,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_InfinityEdge",
@@ -1791,10 +1791,10 @@
         "descEn": "Gain (AP) 550/650/800 Shield for 4 seconds. Charge and push the target, Stunning them and other enemies hit for 1.25 seconds. Then slam them, dealing (AD) 150/225/360 physical damage. After charging, Taunt nearby enemies.\n\nHeartsteel Upgrade: Gain 2525 Armor and Magic Resist and deal (Armor + MR) 50/75/120 (Armor + MR) 50/75/120 bonus physical damage on attack.",
         "icon": ""
       },
-      "avgPlace": 4.38,
-      "winRate": 13.26,
-      "top4Rate": 52.1,
-      "pickRate": 19.26,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -1843,10 +1843,10 @@
         "descEn": "Passive: Every 3 attacks, fire 3 missiles that deal (AD + AP) 39/59/95 physical damage.\n\nActive: Gain 15% Attack Speed for the rest of combat.",
         "icon": ""
       },
-      "avgPlace": 4.58,
-      "winRate": 11.34,
-      "top4Rate": 48.51,
-      "pickRate": 8.42,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
@@ -1895,11 +1895,11 @@
         "descEn": "After a brief delay, deal (AP) 440/660/1000 magic damage to the current target. If they die, recast this ability at 70% effectiveness.",
         "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/spell/KarthusFallenOne.png"
       },
-      "avgPlace": 4.66,
-      "winRate": 9.65,
-      "top4Rate": 47.02,
-      "pickRate": 6.78,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_BlueBuff",
@@ -1947,11 +1947,11 @@
         "descEn": "Twirl, slashing adjacent enemies for (AP) 120/180/285 magic damage. Then, eviscerate the current target, dealing (AP) 240/360/610 magic damage to them. Enemies hit are Captivated for 8 seconds.\n\nCaptivated enemies grant bonuses to Classical champions.",
         "icon": "/tft/set19/abilities/katarina-death-lotus.png"
       },
-      "avgPlace": 5.12,
-      "winRate": 8.83,
-      "top4Rate": 38.95,
-      "pickRate": 3.67,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
@@ -1999,10 +1999,10 @@
         "descEn": "Passive: Attacks deal (AP) 40/60/500 bonus magic damage.\n\nActive: For 4 seconds, gain 80% Attack Speed, infinite range, and summon a sword with each attack. Afterwards, rain swords on the target, dealing (AP) 180/270/2000 to all enemies within 2 hexes, plus (AP) 42/63/480 magic damage to the target for each sword.",
         "icon": ""
       },
-      "avgPlace": 4.41,
-      "winRate": 10.82,
-      "top4Rate": 51.28,
-      "pickRate": 7.4,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
@@ -2053,11 +2053,11 @@
         "descEn": "Dash and swipe, dealing (AD + AP) 120/185/285 physical damage to enemies in a 2 hex line.\n\nHeartsteel Upgrade: At 70% Health, turn into the Shadow Assassin, briefly becoming untargetable and dealing 35% bonus magic damage for the rest of combat.",
         "icon": "/tft/set19/abilities/kayn-blade-s-reach.png"
       },
-      "avgPlace": 4.68,
-      "winRate": 10.63,
-      "top4Rate": 47.21,
-      "pickRate": 8.66,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_UnstableConcoction",
@@ -2105,11 +2105,11 @@
         "descEn": "Passive: Reduce all incoming damage by (AP) 13/16/21. Every second, zap adjacent enemies, dealing (AP) 12/18/30 magic damage.",
         "icon": "/tft/set19/abilities/kennen-electrical-surge.png"
       },
-      "avgPlace": 5.22,
-      "winRate": 7.92,
-      "top4Rate": 37.31,
-      "pickRate": 6.38,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_JeweledGauntlet",
@@ -2157,11 +2157,11 @@
         "descEn": "Passive: Your strongest Kobuko gains bonus Health equal to 75% of your Hyperpop Hype. (Current Health: 0)\n\nActive: Amp Up for 8 seconds, healing (Health + AP) 42/52/67 each second.",
         "icon": "/tft/set19/abilities/kobuko-game-over.png"
       },
-      "avgPlace": 3.99,
-      "winRate": 19.47,
-      "top4Rate": 59.57,
-      "pickRate": 7.9,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -2209,11 +2209,11 @@
         "descEn": "Unleash a devastating 2/2/99-part combo attack, starting from Dragon Slam and performing moves in sequence. Subsequent casts increase the length of the combo.\n\nDragon Slam: Deal (AD + AP) 190/300/10560 physical damage to the target. Other enemies within 2 hexes take 40% of the damage.\n\nTempest Spin: Deal (AD + AP) 256.5/405/14256 physical damage to the target, knocking them up for 1 second. Other enemies within 1 hex take 50% of the damage.\n\nCelestial Punch: Deal (AD + AP) 475/750/26400 physical damage to the target and mark them. If they are already marked, the punch strikes their core, dealing 400% bonus true damage.",
         "icon": ""
       },
-      "avgPlace": 3.57,
-      "winRate": 23.48,
-      "top4Rate": 65.9,
-      "pickRate": 3.5,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_SteraksGage",
@@ -2265,11 +2265,11 @@
         "descEn": "Gain (AP) 600/750/2000 Shield for 4 seconds. Call down 7 beams of light on nearby enemies, each dealing (AP) 50/75/1500 magic damage and reducing their target's Magic Resist by 4.",
         "icon": ""
       },
-      "avgPlace": 4.31,
-      "winRate": 13.36,
-      "top4Rate": 53.13,
-      "pickRate": 26.36,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -2317,10 +2317,10 @@
         "descEn": "Heal (AP) 305/375/575 Health and strike the target, dealing (AP) 120/180/270 magic damage to enemies in a 1 hex radius and 10% Weakening them for 5 seconds.\n\nWeaken: reduce Damage Amp",
         "icon": "/tft/set19/abilities/lillia-watch-out-eep.png"
       },
-      "avgPlace": 4.57,
-      "winRate": 12.34,
-      "top4Rate": 49.37,
-      "pickRate": 13.12,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -2369,10 +2369,10 @@
         "descEn": "Passive: Attacks deal (AP) 50/75/500 bonus magic damage. All damage Locke deals to enemies is increased by 15% for each mark he has applied to them.\n\nActive: Hurl 3 Soul Nails at the furthest enemy within 4 hexes, each dealing (AP) 15/22/400 magic damage and marking all enemies hit. Then, teleport to the enemy and deal (AP) 125/185/2500 magic damage.",
         "icon": ""
       },
-      "avgPlace": 4.36,
-      "winRate": 11.08,
-      "top4Rate": 52.38,
-      "pickRate": 8.35,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
@@ -2424,9 +2424,9 @@
         "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/spell/LucianE.png"
       },
       "avgPlace": 4.5,
-      "winRate": 13.92,
-      "top4Rate": 49.69,
-      "pickRate": 14.16,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_SpearOfShojin",
@@ -2475,11 +2475,11 @@
         "descEn": "Rotate between 2 effects:\n\nWhimsy!: Grant an ally (AP) 80%/90%/100% decaying Attack Speed and (AP) 20/30/45 magic damage on hit for 5 seconds.\n\nWild Growth: Increase an ally's Health by (AP) 175/260/395 for 5 seconds. While active, adjacent enemies take (AP) 20/30/45 magic damage each second.",
         "icon": ""
       },
-      "avgPlace": 3.87,
-      "winRate": 20.47,
-      "top4Rate": 61.76,
-      "pickRate": 7.34,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_ThiefsGloves",
         "TFT_Item_SpearOfShojin",
@@ -2529,10 +2529,10 @@
         "descEn": "Toss a prism into the air, then blast it with a beam of light. The beam splits, dealing (AP) 300/450/675 magic damage to the target, and (AP) 160/240/360 to another nearby enemy. For each one that dies, gain 8 Mana.",
         "icon": ""
       },
-      "avgPlace": 4.42,
-      "winRate": 13.34,
-      "top4Rate": 51.7,
-      "pickRate": 7.4,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
@@ -2581,11 +2581,11 @@
         "descEn": "Fire a beam at the target for 2 seconds, dealing (AP) 260/390/625 magic damage. The energy rhythmically explodes 4 times, 30% Shredding enemies in a 1 hex area for 4 seconds, and dealing (AP) 36/54/86 magic damage each time.\n\nShred: reduce Magic Resist",
         "icon": ""
       },
-      "avgPlace": 4.29,
-      "winRate": 13.66,
-      "top4Rate": 53.96,
-      "pickRate": 7.42,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_RabadonsDeathcap",
@@ -2633,11 +2633,11 @@
         "descEn": "Fire 30 missiles split between the 3 closest enemies that each deal (AP) 19/29/200 magic damage and apply a stack of Blues. For every 3 stacks of Blues, enemies take 5% more damage from this Ability.",
         "icon": "/tft/set19/abilities/mel-radiant-barrage.png"
       },
-      "avgPlace": 4.26,
-      "winRate": 14.08,
-      "top4Rate": 53.93,
-      "pickRate": 10.11,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_SpearOfShojin",
@@ -2685,11 +2685,11 @@
         "descEn": "Fire a pinball towards the target, dealing (AD + AP) 165/250/2245 physical damage. After hitting an enemy, it continues bouncing until damaging enemies 12 times, reducing its damage by 30% each hit. (Minimum damage: 20%)",
         "icon": ""
       },
-      "avgPlace": 4.15,
-      "winRate": 15.74,
-      "top4Rate": 55.55,
-      "pickRate": 10.12,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_SpearOfShojin",
@@ -2735,11 +2735,11 @@
         "descEn": "Briefly gain 40% Durability. Summon a claw that deals (AP) 100/150/800 magic damage in a massive line. The 4 closest enemies take 25% more damage and are pulled towards Mordekaiser.\n\nFor the rest of combat, gain 20% Omnivamp, +1 Attack Range, and replace attacks with a slam that deals (AP) 300/480/3000 magic damage to the target and (AP) 70/105/1500 damage to other enemies within 2 hexes.",
         "icon": ""
       },
-      "avgPlace": 4.02,
-      "winRate": 12.6,
-      "top4Rate": 58.93,
-      "pickRate": 3.78,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_GuardianAngel",
@@ -2789,10 +2789,10 @@
         "descEn": "Create a magnificent 2 hex field that lasts 5 seconds. While active, heal (AP) 100/130/225 each second and allies within the field heal (AP) 20/30/50. Enemies take (AP) 30/45/70 magic damage and are Captivated if they have less max Health than Nasus.\n\nCaptivated enemies grant bonuses to Classical champions.",
         "icon": ""
       },
-      "avgPlace": 4.4,
-      "winRate": 13.66,
-      "top4Rate": 51.99,
-      "pickRate": 13.12,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -2843,10 +2843,10 @@
         "descEn": "Convene the K/DA fan club, throwing 3 confetti streams at the target that each deal (AP) 70/105/155 magic damage. If they kill, permanently gain 1% Ability Power.\n\nCurrent Bonus: 0 Ability Power",
         "icon": "/tft/set19/abilities/neeko-shapesplitter.png"
       },
-      "avgPlace": 4.48,
-      "winRate": 13.06,
-      "top4Rate": 50.9,
-      "pickRate": 12.38,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
@@ -2895,11 +2895,11 @@
         "descEn": "Pounce Party: Pounce 4 times on enemies, dealing (AP) 140/210/2000 magic damage, increased by 40% each pounce.\n\nDance of Life: Heal (AP) 325/500/2000. Hurl a javelin at the target, dealing (AP) 360/540/3000 magic damage and scattering 3 flowers around them. Flowers deal (AP) 80/120/500 magic damage to enemies in a 1 Hex radius after a brief delay.\n\nCasts Pounce Party in Cougar Form and Dance of Life in Human form.",
         "icon": ""
       },
-      "avgPlace": 3.91,
-      "winRate": 17.9,
-      "top4Rate": 60.67,
-      "pickRate": 4.65,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
@@ -2947,11 +2947,11 @@
         "descEn": "Passive: Gain 10 Mana Regen. Slowly roll around a disco ball, dealing (AP) 156/234/4500 magic damage to all enemies it passes through.\n\nActive: For the rest of combat, move faster and increase the size and damage of the disco ball by 30%.",
         "icon": ""
       },
-      "avgPlace": 3.99,
-      "winRate": 16.42,
-      "top4Rate": 59.38,
-      "pickRate": 11.13,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_ThiefsGloves",
         "TFT_Item_Morellonomicon",
@@ -3001,10 +3001,10 @@
         "descEn": "Passive: On attack, heal (Health + AP) 18.5/22.5/31.5.\n\nOn death, instead heal to full and gain 100% Attack Speed, but continuously lose 22% max Health each second.",
         "icon": "/tft/set19/abilities/olaf-ragnarok.png"
       },
-      "avgPlace": 4.54,
-      "winRate": 10.7,
-      "top4Rate": 49.58,
-      "pickRate": 15.09,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -3053,11 +3053,11 @@
         "descEn": "Passive: Whenever an enemy drops below (AP) 10%/10%/93% max Health, instantly cast on them, then dash back to the current target.\n\nActive: Deal (AD) 320/515/4000 physical damage to the target and (AD) 100/150/800 to all other enemies in an X shape. Execute any enemies below (AP) 10%/10%/93% Health.",
         "icon": ""
       },
-      "avgPlace": 4.17,
-      "winRate": 12.87,
-      "top4Rate": 56.09,
-      "pickRate": 8.51,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuardianAngel",
         "TFT_Item_UnstableConcoction",
@@ -3107,11 +3107,11 @@
         "descEn": "Passive: Qiyana's ring changes color periodically, giving her Ability bonus effects.\n\nActive: Dash to strike enemies in a line, dealing (AD + AP) 240/360/545 physical damage to the target and (AD + AP) 120/180/272.5 to other enemies hit.\n\nRed: Deal 20% bonus damage.\nGreen: Heal for 20% of damage dealt.\nBlue: Refund 10 Mana.\nGold: Gain 1 gold and randomly use another effect. (Gold Gained: 0)",
         "icon": ""
       },
-      "avgPlace": 5.41,
-      "winRate": 6.94,
-      "top4Rate": 33.59,
-      "pickRate": 4.4,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_UnstableConcoction",
         "TFT_Item_Bloodthirster",
@@ -3159,11 +3159,11 @@
         "descEn": "Dash to a nearby group of enemies, then fling 8 feathers split amongst enemies within 1 hex, each dealing (AP) 115/190/2400 magic damage.\n\nThe main Rakan hits enemies within 2 hexes and briefly knocks up them up.",
         "icon": ""
       },
-      "avgPlace": 2.31,
-      "winRate": 31.07,
-      "top4Rate": 93.56,
-      "pickRate": 1.33,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_ThiefsGloves",
         "TFT_Item_JeweledGauntlet",
@@ -3213,11 +3213,11 @@
         "descEn": "Rhythm Blaster: For 4 seconds, gain (AP) 650/800/2000 Shield and summon 3 speakers. Each second, they blast a wave of sound, dealing (Armor + MR) 104/156/1950 magic damage to enemies hit.\n\nMetal Pony Club: Slam into a crowd of enemies, dealing (Armor + MR) 124.8/187.2/39000 magic damage to the center enemy and (Armor + MR) 187.2/280.8/39000 damage split among enemies within 2 hexes.\n\nCasts Rhythm Blaster while unmounted and Metal Pony Club while mounted.",
         "icon": ""
       },
-      "avgPlace": 4.26,
-      "winRate": 14.11,
-      "top4Rate": 53.7,
-      "pickRate": 9.02,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -3265,11 +3265,11 @@
         "descEn": "Fire a musical bar at the target, applying 2 stacks of Toxin. Toxin stacks deal (AP) 160/240/580 magic damage over 15 seconds. Additionally, apply 1 stack of Toxin to 2 nearby enemies, prioritizing unpoisoned enemies.\n\nEnemies are Captivated for 3 seconds upon Toxin application, increased to 6 seconds if their star level is less than Renata's.\n\nCaptivated enemies grant bonuses to Classical champions.",
         "icon": ""
       },
-      "avgPlace": 4.72,
-      "winRate": 10.73,
-      "top4Rate": 46.27,
-      "pickRate": 6.99,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_ArchangelsStaff",
         "TFT_Item_HextechGunblade",
@@ -3317,11 +3317,11 @@
         "descEn": "Grow larger, gaining (AP) 180/230/325 max Health for the rest of combat. Then spin, dealing (Health + AD) 176/221/316 physical damage to adjacent enemies.",
         "icon": ""
       },
-      "avgPlace": 4.69,
-      "winRate": 10.01,
-      "top4Rate": 46.74,
-      "pickRate": 8.23,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_TitansResolve",
@@ -3371,11 +3371,11 @@
         "descEn": "Passive: When Samira critically strikes an enemy, they become Captivated for 7 seconds.\n\nActive: Fire 10 bullets at the current target, each dealing (AD + AP) 35/53/79 damage.\n\nCaptivated enemies grant bonuses to Classical champions.",
         "icon": ""
       },
-      "avgPlace": 4.87,
-      "winRate": 9.2,
-      "top4Rate": 43.04,
-      "pickRate": 6.55,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_LastWhisper",
@@ -3425,11 +3425,11 @@
         "descEn": "Blast the target, dealing (AD + AP) 200/300/510 physical damage and marking them. If they are marked, detonate it instead, dealing (AD + AP) 300/450/765 damage.\n\nOn detonation or killing a marked enemy, gain 8% Damage Amp until the end of combat.",
         "icon": ""
       },
-      "avgPlace": 5.27,
-      "winRate": 7.56,
-      "top4Rate": 35.47,
-      "pickRate": 4.94,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_SpearOfShojin",
@@ -3525,11 +3525,11 @@
         "descEn": "Passive: Gain 30% more max Health from all sources.\n\nActive: Heal (AP + Health) 228/238/248. Strike the target twice, dealing (Health) 49 physical damage on each hit.\n\nHeartsteel Upgrade: Every 4 seconds, heal 4% max Health, increased by up to 100% based on missing Health.",
         "icon": "/tft/set19/abilities/sett-pit-grit.png"
       },
-      "avgPlace": 4.75,
-      "winRate": 10.39,
-      "top4Rate": 45.64,
-      "pickRate": 10.72,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -3577,11 +3577,11 @@
         "descEn": "Passive: At 70% Health, transform into Dragon Form. While transformed, gain 250 max Health, 150% Attack Speed, and every 3rd attacks deals (AP) 100/150/3000 bonus magic damage in a 1 hex area.\n\nActive: Gain (Health + AP) 360/410/1010 Shield for 4 seconds.",
         "icon": ""
       },
-      "avgPlace": 4.17,
-      "winRate": 14.08,
-      "top4Rate": 55.69,
-      "pickRate": 15.28,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_Redemption",
@@ -3629,11 +3629,11 @@
         "descEn": "Passive: Gain between 1 and 4 Beats per attack. Every 4 seconds, cast.\n\nActive: Gain (AP) 250/375/40000 Shield for 3 seconds and deal (AD) 100/150/4000 physical damage to all enemies within 2 hexes. Then strike the current target 4 times, each dealing (AD) 215/325/2600 physical damage + (AD) 12/18/350 per Beat.\n\nAfter unleashing 15 Beats, gain an emblem of a trait you don't have active and increase the number of Beats required.\n\n(Unleashed Beats: 0/15)",
         "icon": ""
       },
-      "avgPlace": 3.24,
-      "winRate": 24.9,
-      "top4Rate": 72.94,
-      "pickRate": 6.11,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_TitansResolve",
@@ -3683,11 +3683,11 @@
         "descEn": "Passive: Cannot attack, instead every 3 seconds, gain 31/31/101 Mana, deal (AP) 120/180/1000 magic damage to the 3 nearest enemies, and 2 allies gain (AP) 40/65/9999 Shield for 3 seconds. Sona is Unstoppable.\n\nActive: Unleash a sonic wave across the battlefield, dealing (AP) 1650/2600/9999999 magic damage split between all enemies and Stunning them for 2 seconds. Allies gain (AP) 250/500/99999 Shield split amongst allies for 5 seconds.",
         "icon": ""
       },
-      "avgPlace": 2.85,
-      "winRate": 30.91,
-      "top4Rate": 79.82,
-      "pickRate": 1.16,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_BlueBuff",
         "TFT_Item_JeweledGauntlet",
@@ -3739,10 +3739,10 @@
         "descEn": "Enter Demon Form, gaining (AP) 220/275/400 max Health and dealing (AP) 20/30/48 magic damage to adjacent enemies every second. Subsequent casts heal (AP) 275/350/475 and increase damage by (AP) 5/8/12.",
         "icon": ""
       },
-      "avgPlace": 4.38,
-      "winRate": 13.05,
-      "top4Rate": 52.07,
-      "pickRate": 22.95,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -3791,10 +3791,10 @@
         "descEn": "Spike a volleyball at target, dealing (AP) 350/525/850 magic damage. It bounces to an enemy behind them with the least items, dealing (AP) 110/165/265 magic damage.",
         "icon": ""
       },
-      "avgPlace": 4.54,
-      "winRate": 10.9,
-      "top4Rate": 49.7,
-      "pickRate": 4.78,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
@@ -3843,11 +3843,11 @@
         "descEn": "Throw 3 rocks at the target, each dealing (AP) 200/300/2000 magic damage.\n\nEvery 3rd cast, quickly reposition and surf in a line instead. Enemies hit take (AP) 160/240/2000 + (AP) 3%/4%/50% max Health magic damage and are briefly knocked up.",
         "icon": ""
       },
-      "avgPlace": 4.09,
-      "winRate": 12.33,
-      "top4Rate": 58.02,
-      "pickRate": 3.98,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_SpearOfShojin",
@@ -3897,11 +3897,11 @@
         "descEn": "Grant (AP) 275/350/500 Shield to Taric and a nearby damaged ally for 4 seconds.",
         "icon": "/tft/set19/abilities/taric-bastion.png"
       },
-      "avgPlace": 4.71,
-      "winRate": 10.11,
-      "top4Rate": 46.67,
-      "pickRate": 8.16,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -3949,11 +3949,11 @@
         "descEn": "Passive: Attacks apply Viral, dealing (AP) 85/130/1337 magic damage over 15 seconds. Infected enemies become zombies on death, seeking out unaffected enemies and exploding, dealing (AP) 70/105/800 damage to adjacent enemies and applying Viral.\n\nActive: Launch a mushroom that applies Viral to enemies in a 3 hex radius and deals (AP) 460/725/13337 magic damage, reduced by 20% per hex away from the center.",
         "icon": ""
       },
-      "avgPlace": 2.93,
-      "winRate": 28.72,
-      "top4Rate": 79.19,
-      "pickRate": 4.83,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_SpearOfShojin",
         "TFT_Item_JeweledGauntlet",
@@ -4003,11 +4003,11 @@
         "descEn": "Passive: Every 6 seconds, Captivate the farthest enemy who is not already Captivated for 12 seconds.\n\nActive: Heal (AP) 300/400/2000. Then drain (AP) 80/100/1000 max Health from up to 3 nearby enemies over 3 seconds. While draining, gain 15% Durability.\n\nCaptivated enemies grant bonuses to Classical champions.",
         "icon": ""
       },
-      "avgPlace": 4.27,
-      "winRate": 13.74,
-      "top4Rate": 53.67,
-      "pickRate": 7.94,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_Redemption",
@@ -4057,11 +4057,11 @@
         "descEn": "Passive: At 30% Health or when your strongest Annie dies, become enraged, gaining 300 max Health, 100% Attack Damage, and 200% Attack Speed that decays over 6 seconds.\n\nActive: Gain (AP) 550/650/800 Shield for 4 seconds. If enraged, refresh the decaying Attack Speed.",
         "icon": ""
       },
-      "avgPlace": 4.03,
-      "winRate": 15.28,
-      "top4Rate": 58.6,
-      "pickRate": 8.51,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -4111,11 +4111,11 @@
         "descEn": "Throw bombs at 3 nearby enemies and detonate them, each dealing (AD + AP) 140/210/315 physical damage. The final blast deals (AD + AP) 280/420/630 damage instead.",
         "icon": ""
       },
-      "avgPlace": 3.84,
-      "winRate": 20.66,
-      "top4Rate": 62.17,
-      "pickRate": 7.18,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_ThiefsGloves",
@@ -4165,11 +4165,11 @@
         "descEn": "Passive: At Combat Start, draw a card for each champion in the shop. If your shop has refreshed this round, gain loot based on the cards drawn!\n\n1 or 2 of a Kind: 1 Gold\n3 of a Kind: Random champion\n4 of a Kind: Mystery Box\n5 of a Kind: Royale Mystery Box!\n\nActive: The next 5 attacks gain 100% Attack Speed and are replaced with cards that deal (AP) 110/165/2000 magic damage to the target and (AP) 30/45/1000 magic damage to 2 nearby enemies.",
         "icon": ""
       },
-      "avgPlace": 4.01,
-      "winRate": 16.29,
-      "top4Rate": 58.78,
-      "pickRate": 7.24,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_JeweledGauntlet",
@@ -4217,11 +4217,11 @@
         "descEn": "Fire a hail of arrows, dealing (AD + AP) 275/415/660 physical damage to the target and (AD + AP) 137.5/207.5/330 damage to adjacent enemies. 20% Slow them for 4 seconds.\n\nSlow: Reduce Attack Speed",
         "icon": "/tft/set19/abilities/varus-hail-of-arrows.png"
       },
-      "avgPlace": 4.67,
-      "winRate": 9.68,
-      "top4Rate": 47.11,
-      "pickRate": 5.55,
-      "tier": "C",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_SpearOfShojin",
@@ -4269,11 +4269,11 @@
         "descEn": "Passive: On cast or when hit, tumble and gain (AP) 50% Durability for 2 seconds. (4 second cooldown)\n\nActive: Gain demonic power, enhancing the next 3 attacks to deal (AD) 175/265/2400 physical damage + 1.5% of the target's max Health as true damage.",
         "icon": ""
       },
-      "avgPlace": 4.27,
-      "winRate": 11.56,
-      "top4Rate": 53.82,
-      "pickRate": 6.17,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_RunaansHurricane",
@@ -4323,11 +4323,11 @@
         "descEn": "Summon 2 giant hologram fists. Gain (AP) 300/400/500 Shield for 2 seconds and grant (AP) 125/165/215 Shield to 2 nearby allies. Slam the target 5 times, each dealing (AD) 130/200/1000 physical damage to them and (AD) 35/55/400 damage to all other enemies within 2 hexes.\n\nEDM Upgrade: Slam one more time and heal 15% of damage dealt by this ability.",
         "icon": ""
       },
-      "avgPlace": 4.12,
-      "winRate": 15.05,
-      "top4Rate": 56.58,
-      "pickRate": 11.26,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_TitansResolve",
@@ -4377,10 +4377,10 @@
         "descEn": "Summon 10 swords around the target. After a brief delay, impale them, dealing (AD + AP) 29/45/70 physical damage per sword.\n\nEvery 8 takedowns, gain a permanent sword. (Current Takedowns: 0)",
         "icon": ""
       },
-      "avgPlace": 4.42,
-      "winRate": 12.22,
-      "top4Rate": 51.44,
-      "pickRate": 9.89,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
@@ -4429,11 +4429,11 @@
         "descEn": "Passive: Gain 30% Omnivamp. Debuffed enemies are Captivated.\n\nActive: Deal (AP) 120/180/999 magic damage to the 3 nearest enemies and Captivate them for 3 seconds.\n\nEvery 5th cast, drop a chandelier on the board. It deals (AP) 400/640/9999 magic damage to all enemies, reduced by 10% per hex they are away from the epicenter.\n\nDebuffs: Burn, Wound, Shred, Sunder, Mana Reave, Weaken, Slow, Vunerable",
         "icon": ""
       },
-      "avgPlace": 4.04,
-      "winRate": 15.47,
-      "top4Rate": 58.38,
-      "pickRate": 7.75,
-      "tier": "S",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_Morellonomicon",
@@ -4482,9 +4482,9 @@
         "icon": ""
       },
       "avgPlace": 4.5,
-      "winRate": 13.84,
-      "top4Rate": 47.54,
-      "pickRate": 6.28,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -4535,10 +4535,10 @@
         "descEn": "Summon 30 feathers that strike the target, each dealing (AD + AP) 25/38/166 physical damage and reducing Armor by 1.",
         "icon": ""
       },
-      "avgPlace": 4.62,
-      "winRate": 12.92,
-      "top4Rate": 45.8,
-      "pickRate": 8.19,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
@@ -4587,10 +4587,10 @@
         "descEn": "Dash and thrust forward, dealing (AD) 180/270/1400 physical damage to enemies in a line.\n\nEvery 3rd cast, knock up the target and deal (AD) 400/600/2500 physical damage. Then slam them down, dealing (AD + AP) 210/315/2200 physical damage to enemies within 1 Hex.",
         "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/spell/YasuoR.png"
       },
-      "avgPlace": 4.54,
-      "winRate": 11.33,
-      "top4Rate": 48.42,
-      "pickRate": 5.41,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
@@ -4641,10 +4641,10 @@
         "descEn": "Passive: This ability scales Attack Damage or Ability Power, whichever is higher. Attacks deal (AD) 58/87/130.5 physical damage.\n\nActive: Rapidly strike the target and up to 2 nearby enemies 10 times, each dealing (AD) 40/60/350 physical damage. After the assault, unleash a massive slash that deals (AD) 185/280/1500 physical damage to target.\n\nHeartsteel Upgrade: Casts strike 2 more times and ignore 25%25% of Armor.",
         "icon": ""
       },
-      "avgPlace": 4.41,
-      "winRate": 11.81,
-      "top4Rate": 51.19,
-      "pickRate": 9.96,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
@@ -4693,10 +4693,10 @@
         "descEn": "Play an epic solo, restoring (Health + AP) 544/629/2104 Health and creating a 2 Hex zone that deals (AP) 25/40/1250 magic damage each second to enemies. The final note deals (AP) 100/150/2400 damage to enemies within and 20% Slows them for 4 seconds.\n\nSlow: Reduce Attack Speed",
         "icon": ""
       },
-      "avgPlace": 4.38,
-      "winRate": 11.45,
-      "top4Rate": 51.85,
-      "pickRate": 14.56,
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
@@ -4745,11 +4745,11 @@
         "descEn": "For the rest of combat, attacks fire an additional orb that deals (AD + AP) 16/25/37 physical damage.",
         "icon": "/tft/set19/abilities/yunara-cultivation-of-spirit.png"
       },
-      "avgPlace": 4.86,
-      "winRate": 11.61,
-      "top4Rate": 43.69,
-      "pickRate": 5.24,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_InfinityEdge",
@@ -4797,11 +4797,11 @@
         "descEn": "Throw a spinning disc that deals (AP) 195/295/1500 magic damage and stacks on the target's head, reducing their Magic Resist by 1 every second.\n\nWhen they have 5 discs, the stack topples over, dealing 40% of the stacked discs' total damage to the target and another 40% split among 4 nearby enemies.\n\nIf an enemy dies with a disc, it passes to another enemy.",
         "icon": ""
       },
-      "avgPlace": 4.15,
-      "winRate": 14.39,
-      "top4Rate": 56.28,
-      "pickRate": 5.53,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_SpearOfShojin",
@@ -4849,11 +4849,11 @@
         "descEn": "Charge up for 2 seconds, gaining 15% Durability and healing for (AP + Health) 631/681/2656. Then leap and crash on the target, dealing (AP) 250/375/3500 magic damage to adjacent enemies and briefly knocking them up.",
         "icon": ""
       },
-      "avgPlace": 4.31,
-      "winRate": 11.49,
-      "top4Rate": 53.4,
-      "pickRate": 7.87,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
@@ -4903,11 +4903,11 @@
         "descEn": "Quickly dash around the arena, aiming 6 lasers at the current target. Lasers fire in rapid succession, each dealing (AD + AP) 155/235/1500 physical damage to enemies hit and ignoring 40% of their Armor.",
         "icon": ""
       },
-      "avgPlace": 4.21,
-      "winRate": 14.63,
-      "top4Rate": 54.83,
-      "pickRate": 8.71,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_SpearOfShojin",
@@ -4957,11 +4957,11 @@
         "descEn": "Passive: Attacks deal (AP) 40/60/90 bonus magic damage.\n\nActive: Throw a bomb at the target that deals (AP) 155/235/355 magic damage to them and (AP) 70/105/160 magic damage to adjacent enemies.",
         "icon": "/tft/set19/abilities/ziggs-hexplosive-minefield.png"
       },
-      "avgPlace": 4.28,
-      "winRate": 17.38,
-      "top4Rate": 54.62,
-      "pickRate": 9.38,
-      "tier": "A",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_JeweledGauntlet",
@@ -5009,11 +5009,11 @@
         "descEn": "Fire a paddle ball backwards and redirect it towards the farthest enemy, dealing (AP) 470/705/1200 magic damage to the first enemy hit. If they die, the ball ricochets, dealing excess damage to the next enemy hit.",
         "icon": "/tft/set19/abilities/zoe-paddle-star-2.png"
       },
-      "avgPlace": 4.9,
-      "winRate": 8.61,
-      "top4Rate": 42.91,
-      "pickRate": 5.57,
-      "tier": "D",
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "top4Rate": 0,
+      "pickRate": 0,
+      "tier": "B",
       "recommendedItems": [
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_SpearOfShojin",
@@ -6089,10 +6089,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.72,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 14.08,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_AdaptiveHelm_Radiant",
@@ -6124,10 +6124,10 @@
       "emblemTraitName": "Pháp Sư",
       "emblemTraitNameEn": "Arcanist",
       "effects": {},
-      "avgPlace": 3.55,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.34,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_ArchangelsStaff",
@@ -6142,10 +6142,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.89,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 13.98,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_ArchangelsStaffRadiant",
@@ -6232,10 +6232,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 4.07,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.07,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_DeathsDefiance",
@@ -6307,10 +6307,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.86,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.94,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_GoldCollector",
@@ -6322,10 +6322,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.27,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.23,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_HellfireHatchet",
@@ -6382,10 +6382,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.75,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.07,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_LichBane",
@@ -6397,10 +6397,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.54,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.09,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_LightshieldCrest",
@@ -6472,10 +6472,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.79,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.49,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_NavoriFlickerblade",
@@ -6487,10 +6487,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.87,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.34,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_RapidFireCannon",
@@ -6502,9 +6502,9 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 4.49,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.07,
+      "pickRate": 0,
       "tier": "B"
     },
     {
@@ -6562,10 +6562,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.08,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.11,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_TheIndomitable",
@@ -6577,10 +6577,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.49,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.1,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Artifact_TitanicHydra",
@@ -6655,10 +6655,10 @@
         "TFT_Item_NegatronCloak"
       ],
       "effects": {},
-      "avgPlace": 3.92,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 23.88,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_BloodthirsterRadiant",
@@ -6688,10 +6688,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.84,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 21.03,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_BlueBuffRadiant",
@@ -6703,10 +6703,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 2.33,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.07,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Bodyguard19_Emblem",
@@ -6723,10 +6723,10 @@
       "emblemTraitName": "Vệ Sĩ",
       "emblemTraitNameEn": "Bodyguard",
       "effects": {},
-      "avgPlace": 3.7,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.9,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_BrambleVest",
@@ -6741,10 +6741,10 @@
         "TFT_Item_ChainVest"
       ],
       "effects": {},
-      "avgPlace": 3.8,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 9.99,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_BrambleVestRadiant",
@@ -6771,10 +6771,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.58,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.64,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Choreographer19_Emblem",
@@ -6788,10 +6788,10 @@
       "emblemTraitName": "Biên Đạo",
       "emblemTraitNameEn": "Choreographer",
       "effects": {},
-      "avgPlace": 3.06,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.52,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_BFSword",
@@ -6956,10 +6956,10 @@
         "TFT_Item_NeedlesslyLargeRod"
       ],
       "effects": {},
-      "avgPlace": 3.7,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 19.71,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_CrownguardRadiant",
@@ -6989,10 +6989,10 @@
         "TFT_Item_BFSword"
       ],
       "effects": {},
-      "avgPlace": 3.77,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 15.85,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_DeathbladeRadiant",
@@ -7004,10 +7004,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.29,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.14,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_DemonVision19_Emblem",
@@ -7024,10 +7024,10 @@
       "emblemTraitName": "Rock",
       "emblemTraitNameEn": "Rock",
       "effects": {},
-      "avgPlace": 4.17,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.51,
-      "tier": "A"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_DragonsClaw",
@@ -7042,10 +7042,10 @@
         "TFT_Item_NegatronCloak"
       ],
       "effects": {},
-      "avgPlace": 3.92,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 13.73,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_DragonsClawRadiant",
@@ -7075,10 +7075,10 @@
         "TFT_Item_ChainVest"
       ],
       "effects": {},
-      "avgPlace": 3.92,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 19.91,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_EdgeOfNightRadiant",
@@ -7108,10 +7108,10 @@
         "TFT_Item_NegatronCloak"
       ],
       "effects": {},
-      "avgPlace": 3.73,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 14.19,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_EvenshroudRadiant",
@@ -7143,10 +7143,10 @@
       "emblemTraitName": "Hát Chính",
       "emblemTraitNameEn": "Frontman",
       "effects": {},
-      "avgPlace": 3.3,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.76,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_GargoyleStoneplate",
@@ -7161,10 +7161,10 @@
         "TFT_Item_NegatronCloak"
       ],
       "effects": {},
-      "avgPlace": 3.98,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 65.93,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_GargoyleStoneplate_Radiant",
@@ -7176,10 +7176,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.09,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_MadredsBloodrazor",
@@ -7194,10 +7194,10 @@
         "TFT_Item_RecurveBow"
       ],
       "effects": {},
-      "avgPlace": 3.81,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 19.04,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_GiantSlayer_Radiant",
@@ -7244,10 +7244,10 @@
         "TFT_Item_RecurveBow"
       ],
       "effects": {},
-      "avgPlace": 4.07,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 48.91,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_GuinsoosRagebladeRadiant",
@@ -7259,10 +7259,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.77,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.5,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_UnstableConcoction",
@@ -7277,10 +7277,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.98,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 24.1,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_HandOfJusticeRadiant",
@@ -7312,10 +7312,10 @@
       "emblemTraitName": "Heartsteel",
       "emblemTraitNameEn": "Heartsteel",
       "effects": {},
-      "avgPlace": 4.24,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.58,
-      "tier": "A"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_HextechGunblade",
@@ -7330,10 +7330,10 @@
         "TFT_Item_NeedlesslyLargeRod"
       ],
       "effects": {},
-      "avgPlace": 3.82,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 17.01,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_HextechGunbladeRadiant",
@@ -7365,10 +7365,10 @@
       "emblemTraitName": "Hitmaker",
       "emblemTraitNameEn": "Hitmaker",
       "effects": {},
-      "avgPlace": 2.82,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.37,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_IllBeats19_Emblem",
@@ -7385,10 +7385,10 @@
       "emblemTraitName": "Illbeats",
       "emblemTraitNameEn": "Illbeats",
       "effects": {},
-      "avgPlace": 3.56,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.52,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_InfinityEdge",
@@ -7403,10 +7403,10 @@
         "TFT_Item_SparringGloves"
       ],
       "effects": {},
-      "avgPlace": 3.91,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 44.13,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_InfinityEdgeRadiant",
@@ -7418,10 +7418,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.51,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.2,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_IonicSpark",
@@ -7436,10 +7436,10 @@
         "TFT_Item_NegatronCloak"
       ],
       "effects": {},
-      "avgPlace": 3.63,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 11.05,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_IonicSpark19_Emblem",
@@ -7456,10 +7456,10 @@
       "emblemTraitName": "Ionic Spark",
       "emblemTraitNameEn": "Ionic Spark",
       "effects": {},
-      "avgPlace": 4.14,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.52,
-      "tier": "A"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_IonicSparkRadiant",
@@ -7503,10 +7503,10 @@
       "emblemTraitName": "Jazz",
       "emblemTraitNameEn": "Jazz",
       "effects": {},
-      "avgPlace": 3.64,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.6,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_JeweledGauntlet",
@@ -7521,10 +7521,10 @@
         "TFT_Item_SparringGloves"
       ],
       "effects": {},
-      "avgPlace": 4.01,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 38.18,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_JeweledGauntletRadiant",
@@ -7536,10 +7536,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.53,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.27,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Juggernaut19_Emblem",
@@ -7553,10 +7553,10 @@
       "emblemTraitName": "Dũng Sĩ",
       "emblemTraitNameEn": "Juggernaut",
       "effects": {},
-      "avgPlace": 3.18,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.65,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_KDA19_Emblem",
@@ -7573,10 +7573,10 @@
       "emblemTraitName": "K/DA",
       "emblemTraitNameEn": "K/DA",
       "effects": {},
-      "avgPlace": 4.21,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 2.1,
-      "tier": "A"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_RunaansHurricane",
@@ -7591,10 +7591,10 @@
         "TFT_Item_RecurveBow"
       ],
       "effects": {},
-      "avgPlace": 3.96,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 12.45,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_KrakensFury_Radiant",
@@ -7624,10 +7624,10 @@
         "TFT_Item_SparringGloves"
       ],
       "effects": {},
-      "avgPlace": 3.84,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 27.36,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_LastWhisperRadiant",
@@ -7656,10 +7656,10 @@
       "emblemTraitName": "Quản Lý",
       "emblemTraitNameEn": "Manager",
       "effects": {},
-      "avgPlace": 3.94,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.47,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_Morellonomicon",
@@ -7674,10 +7674,10 @@
         "TFT_Item_NeedlesslyLargeRod"
       ],
       "effects": {},
-      "avgPlace": 3.63,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 16,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_MorellonomiconRadiant",
@@ -7709,10 +7709,10 @@
       "emblemTraitName": "Đồ Tể",
       "emblemTraitNameEn": "Slayer",
       "effects": {},
-      "avgPlace": 3.09,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 2.21,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_Leviathan",
@@ -7727,10 +7727,10 @@
         "TFT_Item_RecurveBow"
       ],
       "effects": {},
-      "avgPlace": 3.82,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 7.96,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_NashorsToothRadiant",
@@ -7762,10 +7762,10 @@
       "emblemTraitName": "Beach Pop",
       "emblemTraitNameEn": "Beach Pop",
       "effects": {},
-      "avgPlace": 4.07,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.99,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Pentakill19_Emblem",
@@ -7782,10 +7782,10 @@
       "emblemTraitName": "Pentakill",
       "emblemTraitNameEn": "Pentakill",
       "effects": {},
-      "avgPlace": 4.25,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.26,
-      "tier": "A"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Prodigy19_Emblem",
@@ -7820,10 +7820,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.78,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 14.31,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_ProtectorsVowRadiant",
@@ -7853,10 +7853,10 @@
         "TFT_Item_SparringGloves"
       ],
       "effects": {},
-      "avgPlace": 3.84,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 6.2,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_QuicksilverRadiant",
@@ -7886,10 +7886,10 @@
         "TFT_Item_NeedlesslyLargeRod"
       ],
       "effects": {},
-      "avgPlace": 3.92,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 15.94,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_RabadonsDeathcap_Radiant",
@@ -7901,10 +7901,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.89,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.1,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_RadiantLuckyItemChest",
@@ -7931,10 +7931,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 4.29,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.66,
-      "tier": "A"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_RapidFireCannon",
@@ -7949,10 +7949,10 @@
         "TFT_Item_RecurveBow"
       ],
       "effects": {},
-      "avgPlace": 3.71,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 17.99,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_RedBuffRadiant",
@@ -7984,10 +7984,10 @@
       "emblemTraitName": "Ngoại Đạo",
       "emblemTraitNameEn": "Renegade",
       "effects": {},
-      "avgPlace": 3.79,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.95,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_SpearOfShojin",
@@ -8002,10 +8002,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.94,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 31.93,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_SpearOfShojinRadiant",
@@ -8017,10 +8017,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.34,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.08,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_Redemption",
@@ -8035,10 +8035,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.88,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 38.49,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_SpiritVisage_Radiant",
@@ -8068,10 +8068,10 @@
         "TFT_Item_SparringGloves"
       ],
       "effects": {},
-      "avgPlace": 3.78,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 10.86,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_SteadfastHeartRadiant",
@@ -8101,10 +8101,10 @@
         "TFT_Item_GiantsBelt"
       ],
       "effects": {},
-      "avgPlace": 3.72,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 15.62,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_SteraksGageRadiant",
@@ -8134,10 +8134,10 @@
         "TFT_Item_SparringGloves"
       ],
       "effects": {},
-      "avgPlace": 3.83,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 20.93,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_StrikersFlailRadiant",
@@ -8167,10 +8167,10 @@
         "TFT_Item_GiantsBelt"
       ],
       "effects": {},
-      "avgPlace": 3.81,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 23.91,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_SunfireCape_Radiant",
@@ -8202,10 +8202,10 @@
       "emblemTraitName": "Tốc Kích",
       "emblemTraitNameEn": "Swiftstriker",
       "effects": {},
-      "avgPlace": 3.5,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.67,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_TacticiansRing",
@@ -8238,10 +8238,10 @@
         "TFT_Item_Spatula"
       ],
       "effects": {},
-      "avgPlace": 3.68,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.26,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_TacticiansScepter",
@@ -8274,10 +8274,10 @@
         "TFT_Item_SparringGloves"
       ],
       "effects": {},
-      "avgPlace": 3.63,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 17.95,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_ThiefsGlovesRadiant",
@@ -8289,10 +8289,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.69,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.22,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_TitansResolve",
@@ -8307,10 +8307,10 @@
         "TFT_Item_RecurveBow"
       ],
       "effects": {},
-      "avgPlace": 3.82,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 19.17,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_TitansResolve_Radiant",
@@ -8339,10 +8339,10 @@
       "emblemTraitName": "True Damage",
       "emblemTraitNameEn": "True Damage",
       "effects": {},
-      "avgPlace": 3.62,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.23,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_Virtuosos19_Emblem",
@@ -8359,10 +8359,10 @@
       "emblemTraitName": "Cổ Điển",
       "emblemTraitNameEn": "Classical",
       "effects": {},
-      "avgPlace": 4.05,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 1.08,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "TFT_Item_StatikkShiv",
@@ -8377,10 +8377,10 @@
         "TFT_Item_TearOfTheGoddess"
       ],
       "effects": {},
-      "avgPlace": 3.81,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 17.62,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_VoidStaffRadiant",
@@ -8410,10 +8410,10 @@
         "TFT_Item_GiantsBelt"
       ],
       "effects": {},
-      "avgPlace": 3.98,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 42.21,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_WarmogsArmorRadiant",
@@ -8425,10 +8425,10 @@
       "category": "radiant",
       "composition": [],
       "effects": {},
-      "avgPlace": 4.01,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.09,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_ZZRotPortal",
@@ -8440,10 +8440,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 4.05,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.52,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     },
     {
       "apiName": "DA_ZekesHerald",
@@ -8455,10 +8455,10 @@
       "category": "artifact",
       "composition": [],
       "effects": {},
-      "avgPlace": 3.9,
+      "avgPlace": 4.5,
       "winRate": 0,
-      "pickRate": 0.46,
-      "tier": "S"
+      "pickRate": 0,
+      "tier": "B"
     }
   ],
   "augments": [
@@ -9667,14 +9667,14 @@
       "descEn": "Gain a Lesser Champion Duplicator. Gain another after 5 player combats.\n\nThis item allows you to copy a 3-cost or less champion.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/building-an-army-i.png",
       "tierLevel": 1,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Kinh tế",
       "categoryEn": "Economy",
       "stages": [
         "2-1",
         "3-2"
       ],
-      "avgPlace": 4.11,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -9921,7 +9921,7 @@
       "descEn": "Your Heartsteel Biases gain 150% more of all active Heartsteel bonuses. Gain a Sett, a Kayn, and an Ezreal.",
       "icon": "/tft/set19/traits/heartsteel.svg",
       "tierLevel": 2,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
@@ -9929,7 +9929,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.16,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -9942,7 +9942,7 @@
       "descEn": "When you field 3 or fewer Heartsteel champions, increase their bonuses by 125%. Gain a Sett and an Ezreal.",
       "icon": "/tft/set19/traits/heartsteel.svg",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
@@ -9950,7 +9950,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 3.67,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -9982,14 +9982,14 @@
       "descEn": "Gain 3 random components, 2 gold, and 1 Reforger.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/grab-bag-ii.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Trang bị",
       "categoryEn": "Items",
       "stages": [
         "3-2",
         "4-2"
       ],
-      "avgPlace": 3.73,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10271,7 +10271,7 @@
       "descEn": "The first 3 allies to die each combat become statues. When the statues die, they Captivate adjacent enemies for 4 seconds. Gain a Katarina and a Renata Glasc.",
       "icon": "/tft/set19/traits/classical.svg",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
@@ -10279,7 +10279,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 3.9,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10427,14 +10427,14 @@
       "descEn": "Your champions holding an item gain 100 Health and 15% Attack Damage. Gain a B.F. Sword.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/cybernetic2.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Trang bị",
       "categoryEn": "Items",
       "stages": [
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.05,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10467,13 +10467,13 @@
       "descEn": "Every 2 takedowns by Rock champions or the Infernal Idol permanently grants him 15 Health and 2% Attack Damage and Ability Power. Gain a Varus, an Olaf, and a Camille.",
       "icon": "/tft/set19/traits/rock.svg",
       "tierLevel": 2,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.17,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10486,7 +10486,7 @@
       "descEn": "Rock champions gain 10% Attack Damage and Ability Power. Every 2 seconds the Infernal Idol lives, they gain 1% more. Gain a Varus, an Olaf, and a Camille.",
       "icon": "/tft/set19/traits/rock.svg",
       "tierLevel": 2,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
@@ -10494,7 +10494,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.17,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10527,13 +10527,13 @@
       "descEn": "Gain 2 random 5-cost champions and 2 copies of a random component.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/duoqueue_ii.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Trang bị",
       "categoryEn": "Items",
       "stages": [
         "4-2"
       ],
-      "avgPlace": 3.76,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10586,13 +10586,13 @@
       "descEn": "When you reach Level 8, gain 20 Shop rerolls.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/epicrolldown_ii.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Kinh tế",
       "categoryEn": "Economy",
       "stages": [
         "3-2"
       ],
-      "avgPlace": 3.5,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10739,13 +10739,13 @@
       "descEn": "Gain two 5-cost champions. If you field at least one 5-cost champion, your 1 to 4-cost champions gain 8% Durability.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/gildedsteel_ii.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "4-2"
       ],
-      "avgPlace": 3.76,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10778,13 +10778,13 @@
       "descEn": "At the start of every stage, including this one, gain 2 free rerolls, plus 1 for every 250 Hyperpop Hype you have. Gain a 2-star Ziggs.",
       "icon": "/tft/set19/traits/hyperpop.svg",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 3.91,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -10951,13 +10951,13 @@
       "descEn": "Gain 2 Lesser Champion Duplicators. Gain 14 gold.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/heroic-grab-bag-ii.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Kinh tế",
       "categoryEn": "Economy",
       "stages": [
         "4-2"
       ],
-      "avgPlace": 3.9,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11027,13 +11027,13 @@
       "descEn": "Your Ionic Spark champions gain 5% Attack Damage and Ability Power, increased permanently by 1% for every 50 gifts given by fans. Gain an Elise, a Yunara, and an Annie.",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 3.93,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11046,7 +11046,7 @@
       "descEn": "Every 3 seconds, the 3 highest Health enemies take 5% max Health magic damage + 1% for every Ionic Spark champion you have fielded. Gain an Elise, a Yunara, and an Annie.",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
@@ -11054,7 +11054,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.05,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11067,14 +11067,14 @@
       "descEn": "Every time Ionic Spark champions collectively spend 650 Mana, they all gain a 10% max Health Shield for 6 seconds. Gain an Elise, a Yunara, and an Annie.",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11107,14 +11107,14 @@
       "descEn": "Your Jazz champions gain 150% increased Health and Damage Amp from the Jazz trait. Gain a Lucian and a Galio.",
       "icon": "/tft/set19/traits/jazz.svg",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1",
         "3-2"
       ],
-      "avgPlace": 4.04,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11154,7 +11154,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.45,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11173,7 +11173,7 @@
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.45,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11222,13 +11222,13 @@
       "descEn": "Gain 2 XP at the start of player combat rounds. Your 5-cost champions gain 12% Health and 12% Attack Speed.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/lategamescaling_ii.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Kinh tế",
       "categoryEn": "Economy",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 3.76,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11469,13 +11469,13 @@
       "descEn": "Your Pentakill champions gain 8 Health permanently every time the Pentakill trait executes an enemy. Gain an Olaf, a Gnar, and a Karthus.",
       "icon": "/tft/set19/traits/pentakill.svg",
       "tierLevel": 2,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.29,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11535,7 +11535,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.51,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11575,7 +11575,7 @@
         "2-1",
         "3-2"
       ],
-      "avgPlace": 4.57,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11647,14 +11647,14 @@
       "descEn": "Gain an Archangel's Staff. Archangel's Staff grants 2 additional Mana Regen if its holder has 110% or more Ability Power.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/seraphimsstaff_ii.png",
       "tierLevel": 2,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Trang bị",
       "categoryEn": "Items",
       "stages": [
         "2-1",
         "3-2"
       ],
-      "avgPlace": 4.06,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11750,7 +11750,7 @@
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.39,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -11982,7 +11982,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.54,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12150,14 +12150,14 @@
       "descEn": "Gain a Rock Emblem, a Needlessly Large Rod, and a Swain.",
       "icon": "/tft/set19/traits/rock.svg",
       "tierLevel": 3,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.3,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12228,13 +12228,13 @@
       "descEn": "Gain the Heartsteel Prismatic Quest, 3 Heartsteel champions, a Lucky Item Chest, and 7 gold.\n\nHave Heartsteel allies deal damage, block damage, and heal health with 7 Heartsteel active!",
       "icon": "/tft/set19/traits/heartsteel.svg",
       "tierLevel": 3,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.19,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12254,7 +12254,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.54,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12384,13 +12384,13 @@
       "descEn": "Gain the Ionic Spark Prismatic Quest, 3 Ionic Spark champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Ionic Spark active, collect album signatures over 10 rounds, then field 10 Ionic Spark!",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "tierLevel": 3,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.31,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12403,14 +12403,14 @@
       "descEn": "Gain the Ionic Spark Prismatic Quest, 3 Ionic Spark champions, 2 components, and 10 gold.\n\nWith 7 Ionic Spark active, collect album signatures over 10 rounds, then field 10 Ionic Spark!",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "tierLevel": 3,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.34,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12507,7 +12507,7 @@
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.45,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12585,7 +12585,7 @@
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.44,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12656,13 +12656,13 @@
       "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
       "icon": "/tft/set19/traits/pentakill.svg",
       "tierLevel": 3,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.29,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12675,14 +12675,14 @@
       "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, 2 components, and 10 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
       "icon": "/tft/set19/traits/pentakill.svg",
       "tierLevel": 3,
-      "tierRank": "A",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.29,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -12831,14 +12831,14 @@
       "descEn": "Gain a Classical Emblem, a Tear of the Goddess, and a 2-star Renata.",
       "icon": "/tft/set19/traits/classical.svg",
       "tierLevel": 3,
-      "tierRank": "D",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "3-2",
         "4-2"
       ],
-      "avgPlace": 4.94,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -13408,13 +13408,13 @@
       "descEn": "Gain a Xayah, a Spear of Shojin and 10 gold.",
       "icon": "/tft/set19/traits/gu-feng.svg",
       "tierLevel": 3,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "3-2"
       ],
-      "avgPlace": 3.6,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -13721,7 +13721,7 @@
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.44,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -13832,14 +13832,14 @@
       "descEn": "Each time your shop is rerolled you have a 45% chance to gain a free reroll.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/goldenticket3.png",
       "tierLevel": 3,
-      "tierRank": "S",
+      "tierRank": "B",
       "category": "Kinh tế",
       "categoryEn": "Economy",
       "stages": [
         "2-1",
         "3-2"
       ],
-      "avgPlace": 3.81,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0
@@ -14107,13 +14107,13 @@
       "descEn": "On the A-Side, True Damage champions gain 1% Attack Speed and 10 Health for every 30 Bling collected. On the B-Side, gain 3 Gold after losing combat.\n\nGain a Kennen, a Qiyana, and a Senna.",
       "icon": "/tft/set19/traits/true-damage.svg",
       "tierLevel": 3,
-      "tierRank": "D",
+      "tierRank": "B",
       "category": "Tộc/Hệ",
       "categoryEn": "Traits",
       "stages": [
         "2-1"
       ],
-      "avgPlace": 4.9,
+      "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
       "pickRate": 0

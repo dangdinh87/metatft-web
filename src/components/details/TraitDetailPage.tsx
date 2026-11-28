@@ -39,6 +39,7 @@ import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TraitHexBadge } from '../primitives/TraitHexBadge';
+import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
 import type { DetailPageCommonProps } from './detailTypes';
 import { SECTION, SECTION_FLUSH, ROW_HOVER, placeColor, deltaColor, SectionHead, Stat } from './detail-ui';
 
@@ -823,12 +824,14 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                       </span>
                     </span>
                     <span className="text-right shrink-0 leading-tight">
-                      <span
-                        className="block font-mono-num text-[12px] font-semibold"
-                        style={{ color: placeColor(traitEmblem.avgPlace) }}
-                      >
-                        {traitEmblem.avgPlace.toFixed(2)}
-                      </span>
+                      {bundledStatsObserved() && (
+                        <span
+                          className="block font-mono-num text-[12px] font-semibold"
+                          style={{ color: placeColor(traitEmblem.avgPlace) }}
+                        >
+                          {traitEmblem.avgPlace.toFixed(2)}
+                        </span>
+                      )}
                       <span className="block text-[10px] text-[#9CA3AF]">
                         {tx('Details', 'Chi tiết')}
                       </span>
@@ -1012,7 +1015,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                     >
                       {locName(champ)}
                     </EntityLink>
-                    <MetallicTierBadge tier={champ.tier} size="sm" />
+                    {bundledStatsObserved() && <MetallicTierBadge tier={champ.tier} size="sm" />}
                   </div>
                   <div className="mt-0.5 text-[11px] text-[#8B919C] truncate">
                     <span style={{ color: cc.text }}>
@@ -1164,17 +1167,19 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                       </div>
                     </EntityLink>
 
-                    <div className="text-right shrink-0 leading-tight">
-                      <div
-                        className="font-mono-num text-[12px] font-semibold"
-                        style={{ color: placeColor(comp.avgPlace) }}
-                      >
-                        {comp.avgPlace.toFixed(2)}
+                    {hasObservedSample(comp) && (
+                      <div className="text-right shrink-0 leading-tight">
+                        <div
+                          className="font-mono-num text-[12px] font-semibold"
+                          style={{ color: placeColor(comp.avgPlace) }}
+                        >
+                          {comp.avgPlace.toFixed(2)}
+                        </div>
+                        <div className="text-[10px] text-[#8B919C]">
+                          <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span> Top 4
+                        </div>
                       </div>
-                      <div className="text-[10px] text-[#8B919C]">
-                        <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span> Top 4
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">

@@ -30,6 +30,8 @@ export interface ArticleMeta {
   /** Patch the article is about (shown as a tag, used for related links). */
   patch?: string;
   tags?: string[];
+  /** Evergreen side guide: stays in /news and the sitemap, but is left off the home strip and llms.txt. */
+  unfeatured?: boolean;
   /** Official sources the article summarizes (rendered as a "Nguồn" block). */
   sources?: Array<{ title: string; url: string }>;
 }

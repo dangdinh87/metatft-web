@@ -1,5 +1,5 @@
 /**
- * /tools → "Mùa 19": three small tools over the provisional PBE dataset (K/DA songs, Cổ Phong
+ * /tools → "Mùa 19": three small tools over the Set 19 dataset (K/DA songs, Cổ Phong
  * scaling, unlock chains). Every number is read from the dataset's own description text
  * (lib/set19/set19-tools.ts), so nothing here goes stale when Riot retunes a breakpoint.
  * Lazy chunk: the Set 19 dataset is fetched when this sub-tab opens, not with the tools page.
@@ -476,12 +476,12 @@ export default function Set19ToolsTab() {
       <p className="text-[12px] text-[#848B98]">
         <span
           title={tx(
-            'Numbers come from the Set 19 test server and can change before launch.',
-            'Số liệu lấy từ máy chủ thử nghiệm Mùa 19, có thể đổi trước khi ra mắt.'
+            'Numbers are read from the in-game descriptions and can change with game updates.',
+            'Số liệu đọc từ mô tả trong game, có thể thay đổi theo các bản cập nhật.'
           )}
           className="cursor-help underline decoration-dotted decoration-white/20 underline-offset-2"
         >
-          {tx('PBE data, provisional', 'Dữ liệu PBE, tạm tính')}
+          {tx('Set 19 data', 'Dữ liệu Mùa 19')}
         </span>
         {' · '}
         {tx('Read from the in-game descriptions.', 'Đọc từ mô tả trong game.')}
