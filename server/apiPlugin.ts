@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { loadAllSetBundles } from '../src/data/set-datasets';
+import { loadSetBundles } from '../src/data/set-datasets';
+import { SETS } from '../src/data/set-registry';
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
 import { listAutoArticlesSafe, loadNewsSsrData } from '../src/lib/articles/article-server-data';
 import { getPublishedAutoArticle } from '../src/lib/articles/auto-article-store';
@@ -1025,8 +1026,8 @@ async function renderSeoHtmlForDevWithStatus(
 ): Promise<{ html: string; status: number }> {
   const urlObj = new URL(originalUrl, fallbackOrigin);
   const origin = normalizeOrigin(DEFAULT_SITE_ORIGIN) || urlObj.origin;
-  // Same as the Worker: every set's dataset must be loaded before /pbe and /set-19 can render
-  await loadAllSetBundles();
+  // Same as the Worker: non-live set datasets must be loaded before their pages can render
+  await loadSetBundles(SETS.filter((s) => s.status !== 'live').map((s) => s.setNumber));
   const db = getNodeSqliteDb();
   await bootstrapDiskCacheIntoSqlite(db);
   // A DB/schema problem must cost the SEO page its live numbers, never take the dev server down
