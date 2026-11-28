@@ -6,7 +6,7 @@
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
-import { SET19_ARTICLE_COVER } from '../../lib/set19/set19-art';
+import { SET19_KEY_ART } from '../../lib/set19/set19-art';
 import { countdownParts } from '../../lib/set19/set19-launch';
 import { followSet19Link } from './set19-ui';
 import { useNow } from './use-now';
@@ -30,7 +30,7 @@ export function Set19Teaser() {
       className="group mb-3 flex h-[60px] items-center gap-3 overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#181B22] pr-4 outline-none transition-colors hover:border-white/[0.14] focus-visible:border-white/55"
     >
       <img
-        src={SET19_ARTICLE_COVER}
+        src={SET19_KEY_ART.narrow}
         alt=""
         width={107}
         height={60}

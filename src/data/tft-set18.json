@@ -3195,7 +3195,7 @@
       "teamPlannerCode": 1025,
       "tileIcon": "https://raw.communitydragon.org/latest/game/assets/characters/tft18_gnar/tft18_gnar_square.png",
       "squareIcon": "https://raw.communitydragon.org/latest/game/assets/characters/tft18_gnar/skins/base/images/tft18_gnar_splash_tile_0.png",
-      "splashIcon": "https://raw.communitydragon.org/latest/game/assets/characters/tft18_gnar/skins/base/images/tft18_gnar_splash_centered_0.png",
+      "splashIcon": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/gnar/skins/skin22/images/gnar_splash_centered_22.jpg",
       "stats": {
         "armor": 55,
         "attackSpeed": 0.9,

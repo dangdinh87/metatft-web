@@ -129,7 +129,7 @@ export const SiteFooter: React.FC = () => {
           'linear-gradient(180deg, rgba(11,12,16,0) 0px, rgba(11,12,16,0.82) 110px, #0B0C10 220px)',
       }}
     >
-      <div className="max-w-[1240px] mx-auto px-3 sm:px-5 pt-14 pb-8 flex flex-col gap-10 lg:flex-row lg:justify-between">
+      <div className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-14 pb-8 flex flex-col gap-10 lg:flex-row lg:justify-between">
         {/* Brand: the navbar's own horizontal logo */}
         <div className="min-w-0 lg:max-w-[320px]">
           <a href={tierListHref} onClick={(e) => followFooterLink(e, tierListHref)} className="inline-block">
@@ -183,7 +183,7 @@ export const SiteFooter: React.FC = () => {
       </div>
 
       {/* Support strip */}
-      <div className="max-w-[1240px] mx-auto px-3 sm:px-5">
+      <div className="max-w-[1120px] mx-auto px-3 sm:px-5">
         <div className="py-5 border-t border-white/[0.06] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="text-[13px] font-semibold text-[#F3F4F6]">{tx('Support MetaTFT.cc', 'Ủng hộ MetaTFT.cc')}</h2>
@@ -199,7 +199,7 @@ export const SiteFooter: React.FC = () => {
       </div>
 
       {/* Legal row */}
-      <div className="max-w-[1240px] mx-auto px-3 sm:px-5">
+      <div className="max-w-[1120px] mx-auto px-3 sm:px-5">
         {/* Extra bottom space on small screens: the floating assistant buttons sit over the page end */}
         <div className="pt-5 pb-28 sm:pb-8 border-t border-white/[0.06] grid gap-2 text-[11px] leading-relaxed text-[#848B98] max-w-[860px] sm:max-w-none">
           <p>© {new Date().getFullYear()} MetaTFT.cc</p>

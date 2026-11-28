@@ -47,6 +47,49 @@ function onProseClick(e: MouseEvent<HTMLDivElement>) {
   navigateInApp(href);
 }
 
+/**
+ * Contents: a plain list that sticks under the header; the section being read is the one in white
+ * (scroll spy on the article's h2s). No panel, borders, bars or fills.
+ */
+function TableOfContents({ items }: { items: { id: string; text: string }[] }) {
+  const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
+  useEffect(() => {
+    const heads = items.map((h) => document.getElementById(h.id)).filter((el): el is HTMLElement => Boolean(el));
+    if (!heads.length) return;
+    const onScroll = () => {
+      // Last heading that has scrolled above the reading line (header + some air)
+      let current = heads[0].id;
+      for (const el of heads) if (el.getBoundingClientRect().top <= 140) current = el.id;
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [items]);
+
+  return (
+    <nav aria-label={tx('Contents', 'Mục lục')} className="sticky top-28">
+      <p className="text-[12px] text-[#848B98]">{tx('Contents', 'Mục lục')}</p>
+      <ul className="mt-3 space-y-2.5 text-[13px] leading-snug">
+        {items.map((h) => {
+          const on = h.id === active;
+          return (
+            <li key={h.id}>
+              <a
+                href={`#${h.id}`}
+                aria-current={on ? 'location' : undefined}
+                className={`transition-colors ${on ? 'text-[#F3F4F6]' : 'text-[#848B98] hover:text-[#D1D5DB]'}`}
+              >
+                {h.text}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 export default function ArticleDetailPage({ slug }: { slug: string }) {
   const { locale } = useLanguage();
   const href = useArticleHref();
@@ -110,7 +153,10 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
   }
 
   return (
-    <article className="py-2">
+    <article className="mx-auto max-w-[1060px] py-2">
+      {/* Article column + contents rail, one centered unit (the rail starts level with the title) */}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-12">
+        <div className="min-w-0">
       <nav aria-label="Breadcrumb" className="text-[12px] text-[#848B98]">
         <a href={href(null)} onClick={onInAppClick} className="hover:text-[#F3F4F6]">
           {tx('Articles', 'Bài viết')}
@@ -119,7 +165,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
         <span className="text-[#9CA3AF]">{meta.coverLabel}</span>
       </nav>
 
-      <header className="mt-3 max-w-[760px]">
+      <header className="mt-3">
         <ArticleMetaLine
           meta={meta}
           extra={
@@ -138,8 +184,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
         )}
       </header>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,760px)_220px] lg:justify-between">
-        <div className="min-w-0">
+        <div className="mt-6">
           <ArticleCover src={meta.cover} label={meta.coverLabel} eager />
 
           {failed ? (
@@ -181,20 +226,11 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
           ) : null}
         </div>
 
+        </div>
+
         {toc.length > 2 && (
           <aside className="hidden lg:block">
-            <nav aria-label={tx('Contents', 'Mục lục')} className="sticky top-28">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#848B98]">{tx('Contents', 'Mục lục')}</p>
-              <ul className="mt-3 space-y-2 border-l border-white/[0.08] pl-3 text-[13px]">
-                {toc.map((h) => (
-                  <li key={h.id}>
-                    <a href={`#${h.id}`} className="text-[#9CA3AF] transition-colors hover:text-[#F3F4F6]">
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <TableOfContents items={toc} />
           </aside>
         )}
       </div>
