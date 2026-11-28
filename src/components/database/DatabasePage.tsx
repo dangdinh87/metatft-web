@@ -21,9 +21,12 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import {
   AugmentTooltipTrigger,
   ChampionTooltipTrigger,
+  TraitHexBadge,
   TraitTooltipTrigger,
 } from '../common/TftTooltip';
-import { TftGoldCoinIcon } from '../common/TftIcons';
+import { TftGoldCoinIcon, TftGoldStackIcon } from '../common/TftIcons';
+import { splashThumb } from '../../lib/champ-splash';
+import { getExactCostPalette } from '../common/ChampPortrait';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
@@ -335,7 +338,9 @@ const ChampionsTab: React.FC = () => {
                     · <Num>{champs.length}</Num> {tx('champions', 'tướng')}
                   </span>
                 </h2>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-x-2 gap-y-3">
+                {/* Shop cards (user reference): full-bleed splash, name top-left, solid cost pill
+                    top-right, traits in hexagon badges bottom-left. Flat: no border, no shadow. */}
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
                   {[...champs]
                     .sort((x, y) => locName(x).localeCompare(locName(y), lang))
                     .map((c) => (
@@ -343,21 +348,40 @@ const ChampionsTab: React.FC = () => {
                         <EntityLink
                           kind="unit"
                           id={c.apiName}
-                          className="group w-full flex flex-col items-center gap-1 cursor-pointer outline-none"
+                          className="group relative block h-[148px] rounded-[12px] overflow-hidden bg-[#181B22] cursor-pointer outline-none transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-white/60"
                         >
+                          <img
+                            src={splashThumb(c) || c.tileIcon}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover object-[50%_22%] transition-transform duration-300 group-hover:scale-105"
+                          />
                           <span
-                            className="block w-[60px] h-[60px] rounded-[8px] overflow-hidden bg-[#111318] transition-[filter,transform] duration-150 group-hover:brightness-110 group-focus-visible:ring-1 group-focus-visible:ring-white/60"
-                            style={{ border: `1.5px solid ${rarity.border}` }}
-                          >
-                            <img
-                              src={c.squareIcon || c.tileIcon}
-                              alt=""
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                            />
-                          </span>
-                          <span className="w-full truncate text-center text-[11px] text-[#D1D5DB] group-hover:text-white">
+                            aria-hidden="true"
+                            className="absolute inset-0"
+                            style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.72) 100%)' }}
+                          />
+                          <span className="absolute left-3.5 top-2.5 right-16 truncate text-[18px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
                             {locName(c)}
+                          </span>
+                          <span
+                            className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold text-white"
+                            style={{ background: getExactCostPalette(c.cost).border }}
+                          >
+                            <TftGoldStackIcon className="w-3.5 h-3.5" />
+                            {c.cost}
+                          </span>
+                          <span className="absolute left-3 bottom-2.5 right-3 flex flex-col gap-1 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
+                            {c.traits.map((tName) => {
+                              const tr = traitByName.get(tName);
+                              return (
+                                <span key={tName} className="inline-flex items-center gap-2 text-[13px] font-semibold text-white truncate">
+                                  <TraitHexBadge icon={tr?.icon} className="w-[22px] h-[22px]" />
+                                  {tr ? locName(tr) : tName}
+                                </span>
+                              );
+                            })}
                           </span>
                         </EntityLink>
                       </ChampionTooltipTrigger>

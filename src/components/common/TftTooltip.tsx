@@ -810,10 +810,10 @@ function highlightStarValues(text: string, stars: number): React.ReactNode[] {
 }
 
 /** Trait icon on a filled dark hexagon (no rim): the game's trait badge, readable over any splash. */
-const TraitHexBadge: React.FC<{ icon?: string }> = ({ icon }) => (
+export const TraitHexBadge: React.FC<{ icon?: string; className?: string }> = ({ icon, className = 'w-6 h-6' }) => (
   <span
     aria-hidden="true"
-    className="relative inline-grid place-items-center w-6 h-6 shrink-0 bg-[rgba(14,16,21,0.88)] [clip-path:polygon(50%_0,93%_25%,93%_75%,50%_100%,7%_75%,7%_25%)]"
+    className={`relative inline-grid place-items-center ${className} shrink-0 bg-[rgba(14,16,21,0.88)] [clip-path:polygon(50%_0,93%_25%,93%_75%,50%_100%,7%_75%,7%_25%)]`}
   >
     {icon ? <SafeSquareImg src={icon} alt="" className="w-[14px] h-[14px] object-contain brightness-0 invert" fallback={null} /> : null}
   </span>
