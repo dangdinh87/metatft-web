@@ -74,7 +74,7 @@ Text: primary `#F3F4F6`, body `#D1D5DB`, muted `#9CA3AF`, faint `#848B98` (the d
 
 Use these instead of raw elements. All live in `src/components/primitives/`.
 
-- `TftSelect`: replaces every `<select>`. Flat: a borderless 32–36px trigger (fill `#181B22`, hover `#1F222B`, open `#262A34`), optional `prefix` and `leadingIcon`, a portal menu that opens downward on `#1A1D24` with one 6% hairline, no shadow and edge-to-edge rows (no inner padding), keyboard support. The selected row is tinted with the option's `accent` and marked by two corner brackets (no check mark); the rank picker passes each tier's crest colour. Options accept an `icon` (trait crest, champion square).
+- `TftSelect`: replaces every `<select>`. Flat: a borderless 32–36px trigger (fill `#181B22`, hover `#1F222B`, open `#262A34`), optional `prefix` and `leadingIcon`, a portal menu that opens downward on `#1A1D24` with no border and no shadow, edge-to-edge rows (no inner padding), keyboard support. The selected row is tinted with the option's `accent` and marked by two corner brackets (no check mark); the rank picker passes each tier's crest colour. Options accept an `icon` (trait crest, champion square).
 - `TftSearchInput`: search fields. Clear button, optional ⌘K keycaps, Escape clears.
 - `TftSegmented`: 2 to 7 mutually exclusive options. The active pill slides with a shared `layoutId`.
 - `PlaceDelta`: placement delta. Up caret for better (negative), down caret for worse. Inherits color from its parent. Never print "Δ" next to a number.

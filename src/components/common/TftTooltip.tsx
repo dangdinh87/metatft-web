@@ -1449,3 +1449,28 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
     </PortalTooltipShell>
   );
 };
+
+/* ==================== 5. HINT TOOLTIP (badges, icons) ==================== */
+
+export interface HintTooltipProps {
+  title: React.ReactNode;
+  text: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/** Short explanation for a badge or icon: same hover/focus behaviour as the entity tooltips. */
+export const HintTooltip: React.FC<HintTooltipProps> = ({ title, text, className, children }) => (
+  <PortalTooltipShell
+    className={className}
+    widthClass="w-[240px]"
+    renderContent={() => (
+      <div className="px-3 py-2.5">
+        <div className="text-[13px] font-semibold text-[#F3F4F6]">{title}</div>
+        <p className="mt-1 text-[12px] leading-[1.5] text-[#B8BEC8]">{text}</p>
+      </div>
+    )}
+  >
+    {children}
+  </PortalTooltipShell>
+);

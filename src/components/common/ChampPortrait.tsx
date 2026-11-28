@@ -26,7 +26,7 @@ export interface ChampPortraitProps {
 
 const SIZE_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 h-9',
-  sm9: 'w-[40px] h-[40px]',
+  sm9: 'w-[52px] h-[52px]',
   sm: 'w-11 h-11',
   md: 'w-13 h-13',
   lg: 'w-16 h-16',
@@ -34,7 +34,7 @@ const SIZE_MAP: Record<ChampPortraitSize, string> = {
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-[11px] h-[11px]',
-  sm9: 'w-[12px] h-[12px]',
+  sm9: 'w-[17px] h-[17px]',
   sm: 'w-[13px] h-[13px]',
   md: 'w-[15px] h-[15px]',
   lg: 'w-[18px] h-[18px]',
@@ -50,7 +50,7 @@ const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
 
 const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 max-w-[38px]',
-  sm9: 'w-10 max-w-[42px]',
+  sm9: 'w-[52px] max-w-[54px]',
   sm: 'w-11 max-w-[46px]',
   md: 'w-13 max-w-[54px]',
   lg: 'w-16 max-w-[64px]',

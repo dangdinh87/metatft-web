@@ -39,6 +39,7 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { FittedTraitRow } from './fitted-trait-row';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
+import { DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { HexBoard } from '../common/HexBoard';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
 import { PatchTrendChip } from './comp-signals-ui';
@@ -1314,7 +1315,7 @@ interface CompLedgerRowProps {
 // From lg (1024px) name and units share a line and the stat strip spans below; under lg each row
 // stacks: name, units, stats.
 const COMP_ROW_GRID =
-  'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_468px] xl:grid-cols-[minmax(240px,1fr)_468px_auto] items-center gap-x-4 gap-y-2';
+  'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_540px] xl:grid-cols-[minmax(240px,1fr)_540px_auto] items-center gap-x-4 gap-y-2';
 const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,52px)] xl:gap-x-2';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 
@@ -1614,16 +1615,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               ))}
             />
             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-[#8B919C] whitespace-nowrap">
-              {/* Playstyle as a solid badge: Fast (level up) amber, Slow Roll (reroll) teal */}
-              <span
-                className={`inline-flex items-center h-5 px-1.5 rounded-[4px] text-[11px] font-semibold ${
-                  comp.playstyle.startsWith('Fast')
-                    ? 'bg-[#F5A623]/[0.16] text-[#F5C451]'
-                    : 'bg-[#2DD4BF]/[0.14] text-[#5EEAD4]'
-                }`}
-              >
-                {comp.playstyle}
-              </span>
+              {/* Outlined playstyle + difficulty badges; hover explains each */}
+              <PlaystyleBadge playstyle={comp.playstyle} />
+              <DifficultyBadge difficulty={comp.difficulty} />
               <span
                 className="inline-flex items-center gap-1 font-mono-num text-[#F5C451]"
                 title={tx('Total board cost: {cost} gold', 'Tổng giá đội hình: {cost} vàng', { cost: compGoldCost })}

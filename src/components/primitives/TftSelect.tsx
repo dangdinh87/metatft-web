@@ -9,7 +9,7 @@ import { ButtonSpinner } from './loading-states';
  * Trigger: 32–36px borderless fill (#181B22, hover #1F222B, open #262A34) with optional leading
  * icon, muted prefix ("Sắp xếp theo:"), bold current label and a chevron that turns while open.
  * Menu: portal-rendered (escapes overflow:hidden ancestors), opens downward, flat #1A1D24 with
- * one 6% hairline and no shadow. Rows run edge to edge (no inner padding, no per-row rounding). The selected row is tinted with the option's `accent` and marked
+ * no border and no shadow (separated from the page by its fill alone). Rows run edge to edge (no inner padding, no per-row rounding). The selected row is tinted with the option's `accent` and marked
  * by a soft accent tint and a check mark.
  * Keyboard: ArrowUp/Down to move, Enter/Space to pick, Escape/Tab to close.
  */
@@ -284,7 +284,7 @@ export function TftSelect<T extends string = string>({
                   transformOrigin: position.placement === 'below' ? 'top' : 'bottom',
                   translate: position.placement === 'above' ? '0 -100%' : undefined,
                 }}
-                className="z-[200] overflow-y-auto overflow-x-hidden rounded-[8px] bg-[#1A1D24] border border-white/[0.06]"
+                className="z-[200] overflow-y-auto overflow-x-hidden rounded-[8px] bg-[#1A1D24]"
               >
                 {options.map((opt, index) => {
                   const isSelected = opt.value === value;
