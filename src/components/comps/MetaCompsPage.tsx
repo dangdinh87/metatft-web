@@ -1525,7 +1525,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       className={`relative overflow-hidden transition-[background-color,opacity] duration-200 ${
         expanded
           ? 'bg-[#20242D] rounded-[10px]'
-          : `bg-[#181B22] hover:bg-[#1D2028] ${hasAnyExpanded ? 'opacity-40 hover:opacity-100' : ''}`
+          : `bg-[#181B22] hover:bg-[#1D2028] rounded-[8px] ${hasAnyExpanded ? 'opacity-40 hover:opacity-100' : ''}`
       }`}
     >
       {/* Focus ring drawn as a top overlay so the drawer's own surfaces can't paint over its lower edge */}

@@ -1,20 +1,80 @@
 /*
- * Flat game UI (owner's design rule): square-ish corners, no neutral frames or dividers.
- * Plain, unlayered CSS loaded after Tailwind, so it wins over every `rounded-*` / `border-white/*`
- * utility without touching hundreds of class lists. Kept on purpose:
- *  - rounded-full (dots, avatars, toggle knobs, spinners)
- *  - coloured borders (cost frames, tier colours, selected/active states)
- * Surfaces are separated by fill and spacing instead.
+ * Site-wide UI feel (owner's design rules, 2026-11-29):
+ *  - No neutral frames or dividers: surfaces are separated by fill and spacing.
+ *  - Corners: each component keeps its own radius (the 2px flat experiment felt too stiff).
+ *  - Every interactive element answers the pointer: quick hover, a small press, smooth easing.
+ * Plain, unlayered CSS loaded after Tailwind, so it wins over `border-white/*` utilities without
+ * touching hundreds of class lists. Coloured borders (cost frames, tiers, selected states) stay.
  */
-[class*="rounded"]:not([class*="rounded-full"]) {
-  border-radius: 2px;
+
+:root {
+  /* Strong ease-out: fast start, gentle settle (Emil Kowalski / Vercel style) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 140ms;
+  --dur-med: 200ms;
 }
 
+/* ---- No neutral frames / dividers ---- */
 [class*="border-white/"],
 [class*="border-[rgba(255,255,255"] {
   border-color: transparent;
 }
-
 [class*="divide-white/"] > :not(:last-child) {
   border-color: transparent;
+}
+
+/* ---- Interaction feel ---- */
+a,
+button,
+summary,
+[role="button"],
+[role="option"],
+[role="menuitem"],
+[role="tab"],
+[role="radio"],
+[role="checkbox"] {
+  transition-property: color, background-color, opacity, filter, transform, box-shadow;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Press: a small, quick scale-down on buttons and button-like controls (not on text links) */
+button:not(:disabled):active,
+[role="button"]:active,
+[role="tab"]:active,
+[role="radio"]:active,
+[role="checkbox"]:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+/* Art inside links and buttons (champion tiles, items, splash cards) brightens on hover */
+@media (hover: hover) and (pointer: fine) {
+  a:hover img,
+  button:hover img,
+  [role="button"]:hover img {
+    filter: brightness(1.1);
+  }
+}
+a img,
+button img,
+[role="button"] img {
+  transition: filter var(--dur-fast) var(--ease-out), transform var(--dur-med) var(--ease-out);
+}
+
+/* Keyboard focus is always visible, never on mouse click */
+:where(a, button, [role="button"], [role="tab"], [role="option"], [tabindex]):focus-visible {
+  outline: 2px solid rgba(212, 168, 83, 0.7);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
 }
