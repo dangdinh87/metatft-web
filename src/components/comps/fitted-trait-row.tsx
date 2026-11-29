@@ -4,6 +4,8 @@
  * reserved only when something overflows, so a row that fits shows every crest.
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { HintTooltip } from '../common/TftTooltip';
+import { tx } from '../../lib/i18n/tx';
 
 const GAP_PX = 10; // gap-x-2.5
 const MORE_PX = 26; // room for "+N"
@@ -50,7 +52,20 @@ export function FittedTraitRow({ items, className = '' }: { items: ReactNode[]; 
           {item}
         </span>
       ))}
-      {hidden > 0 && <span className="shrink-0 text-[12px] text-[#8B919C] font-mono-num">+{hidden}</span>}
+      {hidden > 0 && (
+        // "+N" opens the crests that did not fit, so nothing is ever unreachable
+        <HintTooltip
+          title={tx('{n} more traits', '{n} tộc/hệ khác', { n: hidden })}
+          text={<span className="mt-1 flex flex-wrap items-center gap-2">{items.slice(visible)}</span>}
+        >
+          <span
+            tabIndex={0}
+            className="shrink-0 h-5 px-1.5 inline-flex items-center rounded-[5px] bg-white/[0.06] text-[12px] text-[#C9CDD4] font-mono-num cursor-help hover:bg-white/[0.12] hover:text-white"
+          >
+            +{hidden}
+          </span>
+        </HintTooltip>
+      )}
     </div>
   );
 }

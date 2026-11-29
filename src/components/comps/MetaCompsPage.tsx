@@ -1573,7 +1573,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         <div className="flex items-center gap-2.5 min-w-0">
           <MetallicTierBadge tier={comp.tier} size="xl" className="shrink-0" />
           <div className="min-w-0 flex-1">
-            <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-tight truncate" title={localized.name}>
+            {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
+            <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words" title={localized.name}>
               {localized.name}
             </h2>
             {/* One line of trait crests; extras collapse into "+N" */}

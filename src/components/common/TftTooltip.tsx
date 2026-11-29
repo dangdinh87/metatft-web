@@ -1487,7 +1487,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ title, text, className
     renderContent={() => (
       <div className="px-3 py-2.5">
         <div className="text-[13px] font-semibold text-[#F3F4F6]">{title}</div>
-        <p className="mt-1 text-[12px] leading-[1.5] text-[#B8BEC8]">{text}</p>
+        <div className="mt-1 text-[12px] leading-[1.5] text-[#B8BEC8]">{text}</div>
       </div>
     )}
   >
