@@ -185,6 +185,10 @@ const MAX_TOOLTIP_DEPTH = 1;
  */
 const HANDOFF_WINDOW_MS = 320;
 const lastClosedAtDepth = new Map<number, { rect: DOMRect; at: number }>();
+/** Pointer is inside an open tooltip at this depth: a trigger crossed on the way there must not steal it. */
+const popoverHoveredAtDepth = new Map<number, boolean>();
+/** While another tooltip is open, wait this long before switching (time to travel into the open one). */
+const SWITCH_INTENT_MS = 100;
 
 function recentHandoff(depth: number): { rect: DOMRect; at: number } | null {
   const h = lastClosedAtDepth.get(depth);
@@ -278,6 +282,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       onChildPopoverHover?.(instanceIdRef.current, false);
     }
     hoveredChildrenRef.current.clear();
+    if (inPopoverRef.current === false) popoverHoveredAtDepth.set(depth, false);
     setOpen(false);
     setCoords((prev) =>
       prev.ready
@@ -548,12 +553,14 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
       if (!inTriggerRef.current) return;
+      // The pointer was only passing through on its way into the open tooltip: leave that one open
+      if (switching && popoverHoveredAtDepth.get(depth)) return;
       const rect = resolveAnchorRect(wrapRef.current, pointerRef.current, depth);
       if (!rect) return;
       registerActiveTooltipAtDepth(depth, closeImmediate);
       setAnchorRect(rect);
       setOpen(true);
-    }, switching ? 0 : 40);
+    }, switching ? SWITCH_INTENT_MS : 40);
   };
 
   const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
@@ -608,6 +615,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   };
 
   const handlePopoverMouseEnter = () => {
+    popoverHoveredAtDepth.set(depth, true);
     inPopoverRef.current = true;
     cancelCloseTimer();
     onChildPopoverHover?.(instanceIdRef.current, true);
@@ -618,6 +626,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     if (related && popRef.current && popRef.current.contains(related)) {
       return;
     }
+    popoverHoveredAtDepth.set(depth, false);
     inPopoverRef.current = false;
     onChildPopoverHover?.(instanceIdRef.current, false);
     scheduleClose(120);
