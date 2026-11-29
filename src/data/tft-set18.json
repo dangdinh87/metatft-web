@@ -22102,73 +22102,73 @@
       "id": 1090,
       "name": "Đấu thường",
       "queueType": "NORMAL_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_Normal.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_Normal.png"
     },
     {
       "id": 1100,
       "name": "Đấu xếp hạng",
       "queueType": "RANKED_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_Ranked.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_Ranked.png"
     },
     {
       "id": 1110,
       "name": "HƯỚNG DẪN",
       "queueType": "TUTORIAL_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_Tutorial.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_Tutorial.png"
     },
     {
       "id": 1130,
       "name": "XÚC XẮC SIÊU TỐC",
       "queueType": "RANKED_TFT_TURBO",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_Turbo.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_Turbo.png"
     },
     {
       "id": 1160,
       "name": "CẶP ĐÔI HOÀN HẢO",
       "queueType": "RANKED_TFT_DOUBLE_UP",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_DoubleUp.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_DoubleUp.png"
     },
     {
       "id": 1170,
       "name": "THẦN TÀI GÕ CỬA",
       "queueType": "NORMAL_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_LNY.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_LNY.png"
     },
     {
       "id": 1210,
       "name": "KHO BÁU CỔ ĐIỂN CỦA CHONCC",
       "queueType": "CHONCC_TREASURE",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_CT.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_CT.png"
     },
     {
       "id": 1220,
       "name": "THỬ THÁCH CỦA GÀ MÁY",
       "queueType": "PVE_PUZZLE_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_TockersTrials.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_TockersTrials.png"
     },
     {
       "id": 6000,
       "name": "TÁI HIỆN: LỄ HỘI QUÁI THÚ",
       "queueType": "LNY24_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_LNY.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_LNY.png"
     },
     {
       "id": 6100,
       "name": "K.O. ĐẠI CHIẾN ANH HÙNG CỦA CHONCC",
       "queueType": "SET_REVIVAL_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_CT.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_CT.png"
     },
     {
       "id": 6120,
       "name": "TIỆC PENGU",
       "queueType": "FIVE_YEAR_ANNIVERSARY_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_5YA.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_5YA.png"
     },
     {
       "id": 6130,
       "name": "CẢNH GIỚI AO SHIN",
       "queueType": "PROMETHIUM_TFT",
-      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue-type/TFTM_ModeIcon_PM.png"
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_PM.png"
     }
   ]
 }

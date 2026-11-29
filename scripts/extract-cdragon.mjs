@@ -378,7 +378,8 @@ async function main() {
   const ddBaseEn = `https://ddragon.leagueoflegends.com/cdn/${ddVer}/data/en_US`;
   const ddImg = (img) =>
     img?.group && img?.full
-      ? `https://ddragon.leagueoflegends.com/cdn/${ddVer}/img/${img.group}/${img.full}`
+      // Queue sprites say group "tft-queue-type" but the files are served under img/tft-queue/
+      ? `https://ddragon.leagueoflegends.com/cdn/${ddVer}/img/${img.group === 'tft-queue-type' ? 'tft-queue' : img.group}/${img.full}`
       : '';
 
   const [

@@ -1335,6 +1335,13 @@ const AugmentsTab: React.FC = () => {
 
 type UniverseSection = 'portals' | 'regalia' | 'tacticians' | 'arenas' | 'queues';
 
+/** Riot ships some queue names in ALL CAPS ("HƯỚNG DẪN"): show them in sentence case like the rest. */
+function queueLabel(name: string): string {
+  if (name !== name.toLocaleUpperCase('vi')) return name;
+  const lower = name.toLocaleLowerCase('vi');
+  return lower.charAt(0).toLocaleUpperCase('vi') + lower.slice(1);
+}
+
 const UniverseTab: React.FC = () => {
   const { locName, locDesc, locTierName } = useLanguage();
   const portalCount = tftData.portals?.length ?? 0;
@@ -1444,23 +1451,25 @@ const UniverseTab: React.FC = () => {
       )}
 
       {section === 'queues' && (
-        <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+        <div className="grid gap-[3px] sm:grid-cols-2">
           {(tftData.queues || []).map((q) => (
-            <div key={q.id} className="px-4 py-2.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                {q.icon && (
-                  <img
-                    src={q.icon}
-                    alt=""
-                    className="w-7 h-7 rounded-[6px] bg-[#111318] object-contain"
-                  />
-                )}
-                <span className="text-[12px] font-semibold text-[#F3F4F6]">{q.name}</span>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-[#9CA3AF]">
-                <span className="font-mono-num">{q.id}</span>
-                <span>{q.queueType}</span>
-              </div>
+            <div key={q.id} className="px-3 py-2.5 flex items-center gap-3 rounded-[8px] bg-[#15181F]">
+              {q.icon && (
+                <img
+                  src={q.icon}
+                  alt=""
+                  loading="lazy"
+                  onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
+                  className="w-8 h-8 object-contain shrink-0"
+                />
+              )}
+              <span className="flex-1 min-w-0 text-[13px] font-semibold text-[#F3F4F6] truncate">{queueLabel(q.name)}</span>
+              {/* Player-facing tag instead of Riot's internal queue id / type */}
+              {/RANKED/.test(q.queueType) && (
+                <span className="shrink-0 h-5 px-1.5 inline-flex items-center rounded-[5px] bg-[#F5A623]/[0.16] text-[11px] font-semibold text-[#F5C451]">
+                  {tx('Ranked', 'Xếp hạng')}
+                </span>
+              )}
             </div>
           ))}
         </div>
