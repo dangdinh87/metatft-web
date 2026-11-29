@@ -40,13 +40,10 @@ summary,
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Press: a small, quick scale-down on buttons and button-like controls (not on text links) */
-button:not(:disabled):active,
-[role="button"]:active,
-[role="tab"]:active,
-[role="radio"]:active,
-[role="checkbox"]:active {
-  transform: scale(0.97);
+/* Press: a subtle, quick scale-down on real buttons only. Not on [role=button] rows/cards: a whole
+   comp row would shrink, and :active also bubbles to it when a button inside the row is pressed. */
+button:not(:disabled):active:not(:has(button:active)) {
+  transform: scale(0.98);
   transition-duration: 80ms;
 }
 
