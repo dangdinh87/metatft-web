@@ -72,20 +72,24 @@ if (unknownItems.size > 0) {
   warn('comps: items missing from the dataset', [...unknownItems].map(([id, n]) => `${id} x${n}`).join(', '));
 }
 check('comps: no PBE marker in subtitles or tags', !META_COMPS.some((c) => /pbe/i.test(`${c.subtitle} ${c.subtitleEn} ${c.tags.join(' ')}`)));
-// Only Riot-derived numbers: a seeded guide must carry none (the UI reads gamesSampled 0 as "show a dash")
+// Seeds either carry the owner-approved PBE numbers (pbeStats) or none at all (UI shows a dash)
+const pbe = tftData.pbeStats === true;
 check(
-  'comps: seeds are unobserved guides (gamesSampled 0, lowSample, no histogram, neutral numbers)',
-  META_COMPS.every(
-    (c) =>
-      (c.gamesSampled ?? 0) === 0 && c.lowSample === true && !c.placeHist && c.avgPlace === 4.5 && c.top4Rate === 0 && c.winRate === 0 && c.pickRate === 0
-  )
+  pbe ? 'comps: seeds carry PBE numbers (pbeStats on)' : 'comps: seeds are unobserved guides (gamesSampled 0, lowSample, no histogram, neutral numbers)',
+  pbe
+    ? META_COMPS.every((c) => (c.gamesSampled ?? 0) > 0 && c.avgPlace > 0 && c.avgPlace < 8)
+    : META_COMPS.every(
+        (c) =>
+          (c.gamesSampled ?? 0) === 0 && c.lowSample === true && !c.placeHist && c.avgPlace === 4.5 && c.top4Rate === 0 && c.winRate === 0 && c.pickRate === 0
+      )
 );
 check(
   'comps: no stat numbers in the guide text',
   !META_COMPS.some((c) => /hạng TB|avg place/i.test((c.whenToPlay ?? []).join(' ')))
 );
 check(
-  'dataset entities carry the neutral baseline, no third-party stats',
+  pbe ? 'dataset entities carry PBE numbers (pbeStats on)' : 'dataset entities carry the neutral baseline, no third-party stats',
+  pbe ||
   tftData.champions.every((c) => c.avgPlace === 4.5 && c.top4Rate === 0 && c.winRate === 0 && c.pickRate === 0) &&
     tftData.items.every((i) => i.avgPlace === 4.5 && i.winRate === 0 && i.pickRate === 0) &&
     tftData.augments.every((a) => a.avgPlace === 4.5 && a.pickRate === 0)
@@ -197,9 +201,9 @@ check(`ingested ${N} live-set matches`, ingested === N, String(ingested));
 // Empty database: the bootstrap list is the seeds, still without numbers and in tier order
 const empty = await getClusteredMetaComps(new NodeSqliteAdapter(path.join(os.tmpdir(), `verify-set-empty-${process.pid}.sqlite`)), { region: 'VN2' });
 check(
-  'bootstrap comps (no matches yet) carry no numbers and follow the tier order',
+  pbe ? 'bootstrap comps (no matches yet) are the PBE seeds' : 'bootstrap comps (no matches yet) carry no numbers and follow the tier order',
   empty.comps.length === META_COMPS.length &&
-    empty.comps.every((c) => (c.gamesSampled ?? 0) === 0 && c.lowSample === true && !c.placeHist) &&
+    (pbe || empty.comps.every((c) => (c.gamesSampled ?? 0) === 0 && c.lowSample === true && !c.placeHist)) &&
     empty.comps.every((c, i, arr) => i === 0 || 'SABCD'.indexOf(arr[i - 1].tier) <= 'SABCD'.indexOf(c.tier))
 );
 

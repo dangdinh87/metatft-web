@@ -15,5 +15,6 @@ export function hasObservedSample(comp: Pick<MetaComp, 'gamesSampled'>): boolean
  * no page may show: real numbers come from the live stats API.
  */
 export function bundledStatsObserved(): boolean {
-  return !tftData.provisional;
+  // Provisional sets show their bundled PBE numbers when the owner opted in (pbeStats)
+  return !tftData.provisional || tftData.pbeStats === true;
 }

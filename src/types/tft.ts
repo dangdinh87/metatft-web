@@ -164,6 +164,8 @@ export interface TftSetDataset {
   ddragonVersion: string;
   /** true when built before official Riot data exists (see scripts/build-set19-provisional.mjs) */
   provisional?: boolean;
+  /** Provisional set whose bundled numbers come from PBE games (owner-approved, until ranked data lands) */
+  pbeStats?: boolean;
   dataSources?: string[];
   luxForms: string[];
   luxFormsEn?: string[];

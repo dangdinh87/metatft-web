@@ -1123,6 +1123,16 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </div>
       )}
 
+      {/* Bundled PBE numbers are shown until ranked games exist: say so in one quiet line */}
+      {tftData.provisional && tftData.pbeStats && !comps.some((c) => c.isLiveClustered) && (
+        <p className="text-[12px] text-[#8B919C]">
+          {tx(
+            'Rates from PBE games until Set {n} ranked data arrives.',
+            'Tỉ lệ tạm tính từ máy chủ PBE, sẽ thay bằng trận rank thật khi Mùa {n} ra mắt.',
+            { n: tftData.setNumber }
+          )}
+        </p>
+      )}
       {/* Filter bar (MetaTFT-style): filters on the left, sort + search on the right */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
@@ -1574,8 +1584,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <TraitBadge key={syn.trait.apiName} activeTrait={syn} mini className="shrink-0" />
               ))}
             />
-            <div className="flex items-center gap-1.5 mt-1 text-[11px] text-[#8B919C] whitespace-nowrap">
-              {/* Outlined playstyle + difficulty badges; hover explains each */}
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0">
+              {/* Playstyle + difficulty badges (solid fill, no outline); hover explains each */}
               <PlaystyleBadge playstyle={comp.playstyle} />
               <DifficultyBadge difficulty={comp.difficulty} />
               <span
@@ -1587,14 +1597,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </span>
               {comp.patchTrend && <PatchTrendChip trend={comp.patchTrend} />}
               {bagFit && bagFit.craftableItems.length > 0 && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-num font-semibold text-[#10B981]">
-                    {bagFit.bisHits > 0
-                      ? tx('{n} BiS craftable', 'Ghép được {n} đồ chuẩn', { n: bagFit.bisHits })
-                      : tx('{n} flex slam', 'Ghép được {n} đồ tạm', { n: bagFit.flexHits })}
-                  </span>
-                </>
+                <span className="h-5 px-1.5 inline-flex items-center bg-[#10B981]/[0.16] font-semibold text-[#34D399] whitespace-nowrap">
+                  {bagFit.bisHits > 0
+                    ? tx('{n} BiS', '{n} đồ chuẩn', { n: bagFit.bisHits })
+                    : tx('{n} flex', '{n} đồ tạm', { n: bagFit.flexHits })}
+                </span>
               )}
             </div>
           </div>
