@@ -32,7 +32,7 @@ import type {
   TierRank,
   UnitStarStat,
 } from '../../types/tft';
-import { buildOgImageUrl, fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
+import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
@@ -43,8 +43,12 @@ import { DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { HexBoard } from '../common/HexBoard';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
 import { PatchTrendChip } from './comp-signals-ui';
+import { PositioningNote, RevealRow, SortDirectionButton, TierStrip } from './comp-list-ui';
+import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
+import { CompEconomyPanel } from './comp-economy-panel';
+import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { ItemIcon } from '../common/ItemIcon';
-import { TftGoldCoinIcon, TftGoldStackIcon, TftStatRangeIcon, TftWispIcon } from '../common/TftIcons';
+import { TftGoldStackIcon } from '../common/TftIcons';
 import {
   CheckIcon,
   ChevronIcon,
@@ -56,10 +60,7 @@ import {
   MirrorIcon,
   PinIcon,
 } from '../common/ui-icons';
-import {
-  AugmentTooltipTrigger,
-  ChampionTooltipTrigger,
-} from '../common/TftTooltip';
+import { ChampionTooltipTrigger } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { HintTooltip } from '../primitives/HintTooltip';
@@ -95,6 +96,16 @@ export interface MetaCompsPageProps {
 }
 
 type SortKey = 'bagFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
+/** Columns whose best-first order runs from low to high numbers (avg place, tier S→D, biggest climb); the rest run high to low. */
+const SORT_BEST_FIRST_ASCENDING: Record<SortKey, boolean> = {
+  bagFit: false,
+  avgPlace: true,
+  tier: true,
+  top4Rate: false,
+  winRate: false,
+  pickRate: false,
+  trend: true,
+};
 type DrawerTab = 'quickstart' | 'board' | 'bis' | 'economy' | 'augments';
 
 const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon);
@@ -170,13 +181,6 @@ function getCompText(comp: MetaComp, lang: Language): {
       comp.tags
     ),
   };
-}
-
-function localizeDifficulty(diff: MetaComp['difficulty'], lang: Language): string {
-  if (lang === 'vi') return diff;
-  if (diff === 'Dễ') return 'Easy';
-  if (diff === 'Khó') return 'Hard';
-  return 'Medium';
 }
 
 function localizeContested(contested: MetaComp['contested'], lang: Language): string {
@@ -535,6 +539,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
   const [tierFilter, setTierFilter] = useState<TierRank | 'ALL'>('ALL');
   const [sortBy, setSortBy] = useState<SortKey>('avgPlace');
+  // Column whose order the user reversed: any other column starts again from best-first
+  const [reversedSort, setReversedSort] = useState<SortKey | null>(null);
   const [bag, setBag] = useState<string[]>([]);
   // Item bag tray opens from its trigger in the filter row; it stays open while the bag filters the list
   const [bagTrayOpen, setBagTrayOpen] = useState(false);
@@ -738,6 +744,13 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   }, [comps, lang]);
 
   const effectiveSort: SortKey = bag.length >= 2 ? sortBy : sortBy === 'bagFit' ? 'avgPlace' : sortBy;
+  const sortReversed = reversedSort === effectiveSort;
+  // Arrow = numeric direction of the sorted column (the column's best-first order, flipped when reversed)
+  const sortAscending = SORT_BEST_FIRST_ASCENDING[effectiveSort] !== sortReversed;
+  const toggleSortDirection = useCallback(
+    () => setReversedSort((cur) => (cur === effectiveSort ? null : effectiveSort)),
+    [effectiveSort]
+  );
 
   // Normalized search text per comp, built once per data change (not per keystroke).
   // `name` holds only the comp's own names so name hits can rank above trait/item hits.
@@ -815,28 +828,32 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         // Unobserved guides tie on every number (all neutral), so the editorial tier settles them
         const tierOrder: Record<TierRank, number> = { S: 0, A: 1, B: 2, C: 3, D: 4 };
         const tierDiff = tierOrder[a.tier] - tierOrder[b.tier];
-        if (effectiveSort === 'bagFit' && bag.length >= 2) {
-          const fitA = bagFitMap.get(a.id);
-          const fitB = bagFitMap.get(b.id);
-          const scoreDiff = (fitB?.fitScore ?? 0) - (fitA?.fitScore ?? 0);
-          if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
-          const bisDiff = (fitB?.bisHits ?? 0) - (fitA?.bisHits ?? 0);
-          if (bisDiff !== 0) return bisDiff;
-          return a.avgPlace - b.avgPlace || tierDiff;
-        }
-        if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace || tierDiff;
-        if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
-        if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate || tierDiff;
-        if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
-        if (effectiveSort === 'trend') {
-          // Biggest climb vs the previous patch first; comps without a trend go after
-          const ta = a.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
-          const tb = b.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
-          return ta - tb || tierDiff;
-        }
-        return tierDiff || a.avgPlace - b.avgPlace;
+        // Best-first order of the chosen column; the direction toggle flips it (pins and search rank stay on top)
+        const byColumn = (): number => {
+          if (effectiveSort === 'bagFit' && bag.length >= 2) {
+            const fitA = bagFitMap.get(a.id);
+            const fitB = bagFitMap.get(b.id);
+            const scoreDiff = (fitB?.fitScore ?? 0) - (fitA?.fitScore ?? 0);
+            if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
+            const bisDiff = (fitB?.bisHits ?? 0) - (fitA?.bisHits ?? 0);
+            if (bisDiff !== 0) return bisDiff;
+            return a.avgPlace - b.avgPlace || tierDiff;
+          }
+          if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace || tierDiff;
+          if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
+          if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate || tierDiff;
+          if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
+          if (effectiveSort === 'trend') {
+            // Biggest climb vs the previous patch first; comps without a trend go after
+            const ta = a.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
+            const tb = b.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
+            return ta - tb || tierDiff;
+          }
+          return tierDiff || a.avgPlace - b.avgPlace;
+        };
+        return sortReversed ? -byColumn() : byColumn();
       });
-  }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, bag.length, bagFitMap, pinnedIds]);
+  }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, sortReversed, bag.length, bagFitMap, pinnedIds]);
 
   const resetAllFilters = useCallback(() => {
     setSearch('');
@@ -950,6 +967,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
           {tx('Best TFT Set {set} comps', 'Đội hình ĐTCL Mùa {set}', { set: tftData.setNumber })}
         </h1>
+        {/* Live set: patch + freshness sit under the filter bar (see below); PBE and archive keep their own note here */}
+        {ACTIVE_SET.status !== 'live' && (
         <p className="text-[12px] text-[#9CA3AF] mt-1">
           {ACTIVE_SET.status === 'pbe' ? (
             // PBE comps come from global PBE games (all ranks), not the live region/rank sync,
@@ -962,37 +981,20 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             </span>
           ) : ACTIVE_SET.status === 'archive' ? (
             // A finished set: static snapshot, so no "updated N min ago"
-            <span className="text-[#9CA3AF]">
-              {tx('Archived set (snapshot, no longer updated)', 'Mùa đã lưu trữ (bản chụp, không cập nhật nữa)')}
-              {patchNumber && (
-                <>
-                  {' '}· {tx('patch', 'bản')} <span className="font-mono-num">{patchNumber}</span>
-                </>
-              )}
-            </span>
-          ) : (
-            // Short freshness line only: the data source (servers, ranks) is not spelled out to users
-            <>
-              {patchNumber && (
-                <>
-                  {tx('Patch ', 'Bản ')}
-                  <span className="font-mono-num">{patchNumber}</span>
-                </>
-              )}
-              {updatedLabel && (
-                <span className="text-[#848B98]">
-                  {patchNumber ? ' · ' : ''}
-                  {tx('Updated {ago}.', 'Cập nhật {ago}.', { ago: updatedLabel })}
-                </span>
-              )}
-            </>
-          )}
+            // No "old / archived set" wording (owner): just the patch
+            patchNumber ? (
+              <span className="text-[#9CA3AF]">
+                {tx('Patch', 'Bản')} <span className="font-mono-num">{patchNumber}</span>
+              </span>
+            ) : null
+          ) : null}
           {ACTIVE_SET.status === 'pbe' && patchNumber && (
             <>
               {' '}· {tx('patch', 'bản')} <span className="font-mono-num">{patchNumber}</span>
             </>
           )}
         </p>
+        )}
       </header>
 
       {/* Top Meta Pulse Strip: no card frame (the comp list below is the one framed block); a hairline closes it */}
@@ -1156,7 +1158,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             <TftSelect<SortKey>
               ariaLabel={tx('Sort by', 'Sắp xếp theo')}
               value={effectiveSort}
-              onChange={setSortBy}
+              onChange={(next) => {
+                setSortBy(next);
+                setReversedSort(null);
+              }}
               size="sm"
               menuMinWidth={190}
               options={[
@@ -1169,6 +1174,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 { value: 'trend', label: tx('Biggest climb vs last patch', 'Biến động hạng') },
               ]}
             />
+            <SortDirectionButton ascending={sortAscending} onToggle={toggleSortDirection} />
             <TftSearchInput
               value={search}
               onChange={setSearch}
@@ -1191,17 +1197,35 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             />
           </div>
         )}
+
+        {/* Patch + freshness: only for the live set (PBE / archive say their own thing in the header);
+            hidden when neither is known. Never a match count; servers and ranks are not spelled out. */}
+        {ACTIVE_SET.status === 'live' && (patchNumber || updatedLabel) && (
+          <p className="text-[12px] text-[#848B98]">
+            {patchNumber && (
+              <>
+                {tx('Patch ', 'Bản ')}
+                <span className="font-mono-num">{patchNumber}</span>
+              </>
+            )}
+            {updatedLabel && (
+              <>
+                {patchNumber ? ' · ' : ''}
+                {tx('Updated {ago}', 'Cập nhật {ago}', { ago: updatedLabel })}
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       {/* Comp table: one container, row dividers, one sortable header. Dims while a deferred search re-filters. */}
       <div className={`transition-opacity duration-150 ${isFiltering ? 'opacity-60' : 'opacity-100'}`}>
         <div
-          key={listVersion}
-          className={`relative ${
-            filteredComps.length > 0
-              ? 'reveal-rows flex flex-col gap-[3px]'
-              : ''
-          }`}
+          // New data, filter or sort order → fresh nodes, so the rows ease in again (each row via RevealRow).
+          // Typing in the search keeps the nodes: rows that stay don't replay, rows that appear ease in.
+          key={`${listVersion}|${archetype}|${tierFilter}|${effectiveSort}|${sortReversed}`}
+          data-has-open={hasAnyExpanded}
+          className={`group/list relative ${filteredComps.length > 0 ? 'flex flex-col gap-1' : ''}`}
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
           {filteredComps.length === 0 ? (
@@ -1223,24 +1247,23 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               />
             </div>
           ) : (
-            filteredComps.map((comp) => (
-              <CompLedgerRow
-                key={comp.id}
-                comp={comp}
-                lang={lang}
-                region={region}
-                bagFit={bag.length >= 2 ? bagFitMap.get(comp.id) : undefined}
-                expanded={expandedId === comp.id}
-                hasAnyExpanded={hasAnyExpanded}
-                isCodeCopied={copiedCodeId === comp.id}
-                isShareCopied={copiedShareId === comp.id}
-                onToggle={toggleExpand}
-                onCopyCode={handleCopyRiotCode}
-                onShareLink={handleShareCompLink}
-                isPinned={pinnedIds.includes(comp.id)}
-                onTogglePin={togglePin}
-                onOpenInBuilder={stableOpenInBuilder}
-              />
+            filteredComps.map((comp, index) => (
+              <RevealRow key={comp.id} index={index}>
+                <CompLedgerRow
+                  comp={comp}
+                  lang={lang}
+                  bagFit={bag.length >= 2 ? bagFitMap.get(comp.id) : undefined}
+                  expanded={expandedId === comp.id}
+                  isCodeCopied={copiedCodeId === comp.id}
+                  isShareCopied={copiedShareId === comp.id}
+                  onToggle={toggleExpand}
+                  onCopyCode={handleCopyRiotCode}
+                  onShareLink={handleShareCompLink}
+                  isPinned={pinnedIds.includes(comp.id)}
+                  onTogglePin={togglePin}
+                  onOpenInBuilder={stableOpenInBuilder}
+                />
+              </RevealRow>
             ))
           )}
         </div>
@@ -1255,10 +1278,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 interface CompLedgerRowProps {
   comp: MetaComp;
   lang: Language;
-  region: StatsRegion;
   bagFit?: CompBagFit;
   expanded: boolean;
-  hasAnyExpanded: boolean;
   isCodeCopied: boolean;
   isShareCopied: boolean;
   onToggle: (id: string) => void;
@@ -1278,14 +1299,15 @@ const COMP_ROW_GRID =
   'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_500px] xl:grid-cols-[minmax(240px,1fr)_500px_auto] items-center gap-x-4 gap-y-2';
 const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
+/** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
+const DIM_WHEN_OTHER_OPEN =
+  'transition-opacity duration-200 group-data-[has-open=true]/list:group-data-[open=false]/row:opacity-50';
 
 const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   comp,
   lang,
-  region,
   bagFit,
-  expanded,
-  hasAnyExpanded,
+  expanded: isOpen,
   isCodeCopied,
   isShareCopied,
   onToggle,
@@ -1295,7 +1317,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   onTogglePin,
   onOpenInBuilder,
 }) => {
-  const { t, locName, locDesc } = useLanguage();
+  const { t, locName } = useLanguage();
+  // `isOpen` flips on the click and drives everything cheap (ring, chevron, drawer shell + skeleton).
+  // `expanded` trails it by one low-priority render: the drawer's data and panel are built from it, so
+  // the click paints first and the heavy body mounts in time slices instead of one long task.
+  const expanded = useDeferredValue(isOpen);
   const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
   const [boardPhase, setBoardPhase] = useState<'late' | 'early'>('late');
   const [mirrored, setMirrored] = useState(false);
@@ -1430,19 +1456,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     [bagFit]
   );
 
-  const ogCardUrl = useMemo(
-    () =>
-      expanded
-        ? buildOgImageUrl({
-            compId: comp.id,
-            title: localized.name,
-            tier: comp.tier,
-            region,
-          })
-        : '',
-    [expanded, comp, localized.name, region]
-  );
-
   // Seeded comps with no ranked boards behind them carry placeholder numbers: the row shows dashes
   const observed = hasObservedSample(comp);
   const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB';
@@ -1474,23 +1487,35 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   return (
     <article
       id={`comp-row-${comp.id}`}
-      // Open comp: lighter surface + full amber ring. While one comp is open the others dim (hover restores)
-      className={`relative overflow-hidden transition-[background-color,opacity] duration-200 ${
-        expanded
-          ? 'bg-[#20242D] rounded-[10px]'
-          : `bg-[#181B22] hover:bg-[#1D2028] rounded-[8px] ${hasAnyExpanded ? 'opacity-40 hover:opacity-100' : ''}`
+      data-open={isOpen}
+      // Open comp: lighter surface + full amber ring. While one comp is open the others' content dims
+      // (a CSS state on the list, not a prop: opening a row re-renders just that row, not all of them).
+      // Hover only adds the gold ring and a faint fill lift; it never changes the content's colours.
+      // From lg up, rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights),
+      // which is what keeps the open/close height animation cheap with ~50 rows on the page.
+      className={`group/row relative overflow-hidden transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_157px] xl:[contain-intrinsic-size:auto_115px]${
+        isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
       }`}
     >
       {/* Focus ring drawn as a top overlay so the drawer's own surfaces can't paint over its lower edge */}
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-30 rounded-[10px] border border-[#F5A623]/70 transition-opacity duration-200 ${
-          expanded ? 'opacity-100' : 'opacity-0'
+          isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      {/* Hover: a soft gold glowing outline. Always mounted and transparent at rest; opacity fades it in over
+          240ms (strong ease-out) and back out a little quicker (160ms: the base state's duration applies on
+          leave). Closed rows only; the open one has the amber ring. */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-30 rounded-[8px] shadow-[inset_0_0_0_1.5px_rgba(212,168,83,0.8),inset_0_0_30px_rgba(212,168,83,0.14)] opacity-0 transition-opacity duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          isOpen ? '' : 'group-hover/row:opacity-100 group-hover/row:duration-[240ms]'
         }`}
       />
       {/* Faded carry splash art on the right, masked from transparent (left) to ~22% (right) */}
       {carrySplash && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[46%] max-h-[120px] overflow-hidden">
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 w-[46%] max-h-[120px] overflow-hidden ${DIM_WHEN_OTHER_OPEN}`}>
           <img
             src={carrySplash}
             alt=""
@@ -1510,7 +1535,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       <div
         role="button"
         tabIndex={0}
-        aria-expanded={expanded}
+        aria-expanded={isOpen}
         aria-controls={`comp-body-${comp.id}`}
         onClick={() => onToggle(comp.id)}
         onKeyDown={(e) => {
@@ -1520,11 +1545,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             onToggle(comp.id);
           }
         }}
-        className={`relative px-3 py-2 ${COMP_ROW_GRID} cursor-pointer outline-none focus-visible:bg-white/[0.03]`}
+        // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
+        className={`relative py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer outline-none focus-visible:bg-white/[0.03]`}
       >
-        {/* Tier · name · traits · playstyle */}
+        <TierStrip tier={comp.tier} />
+        {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <MetallicTierBadge tier={comp.tier} size="xl" className="shrink-0" />
           <div className="min-w-0 flex-1">
             {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
             <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words" title={localized.name}>
@@ -1537,6 +1563,18 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               items={activeSynergies.map((syn) => (
                 <TraitBadge key={syn.trait.apiName} activeTrait={syn} mini className="shrink-0" />
               ))}
+              // "+N": a plain list (icon · name · count) of the traits that did not fit
+              renderHidden={(from) => (
+                <span className="mt-1.5 grid gap-1">
+                  {activeSynergies.slice(from).map((syn) => (
+                    <span key={syn.trait.apiName} className="flex items-center gap-2 text-[12.5px] text-[#E5E7EB]">
+                      {syn.trait.icon && <img src={syn.trait.icon} alt="" className="w-4 h-4 object-contain" />}
+                      <span className="flex-1 truncate">{locName(syn.trait)}</span>
+                      <span className="font-mono-num text-[#9CA3AF]">{syn.count}</span>
+                    </span>
+                  ))}
+                </span>
+              )}
             />
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0">
               {/* Playstyle + difficulty badges (solid fill, no outline); hover explains each */}
@@ -1578,6 +1616,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 items={u.items}
                 luxElement={u.luxElement}
                 size="sm9"
+                shape="circle"
                 showName
                 className="shrink-0"
               />
@@ -1599,6 +1638,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   items={u.items}
                   luxElement={u.luxElement}
                   size="sm9"
+                  shape="circle"
                   showName
                   className="shrink-0 opacity-80"
                 />
@@ -1683,13 +1723,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             <button
               type="button"
               onClick={() => onToggle(comp.id)}
-              aria-label={expanded ? t('comps.action.collapse') : t('comps.action.expand')}
-              aria-expanded={expanded}
+              aria-label={isOpen ? t('comps.action.collapse') : t('comps.action.expand')}
+              aria-expanded={isOpen}
               className={`${squareBtn} ${squareIdle}`}
             >
               <ChevronIcon
                 direction="down"
-                className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`}
+                className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>
           </div>
@@ -1698,15 +1738,18 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
       {/* Multi-Tab Expanded Tactical Drawer (Smooth 60fps Framer Motion) */}
       <AnimatePresence initial={false}>
-        {expanded && (
+        {isOpen && (
           <motion.div
-            // Opacity/transform only: animating height reflows every card below on each frame.
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.08 } }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            // Height eases open (the row clips it), the content fades in a beat behind; collapse is a bit quicker
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 0.2, 1] } }}
+            transition={{
+              height: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
+              opacity: { duration: 0.2, delay: 0.04, ease: 'easeOut' },
+            }}
             id={`comp-body-${comp.id}`}
-            className="relative border-t border-white/[0.04]"
+            className="relative overflow-hidden"
           >
             {/* Tactical Drawer Sub-Tab Header */}
             <div className="px-3 pt-1.5 flex flex-wrap items-end justify-between gap-2">
@@ -1779,7 +1822,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             </div>
 
             {/* Drawer tab body */}
-            {/* Tab body on the same surface as the active tab; content eases up a few px on switch */}
+            {/* The row opens at once with a skeleton that reserves the body's height; the real body mounts a
+                render later (deferred, see `expanded` above) and cross-fades in over it. */}
+            <div aria-busy={!expanded} className={`relative bg-[#171A20] ${expanded ? '' : DRAWER_BODY_MIN_H}`}>
+              <AnimatePresence initial={false}>{!expanded && <CompDrawerSkeleton key="skeleton" />}</AnimatePresence>
+              {expanded && (
+            // Tab body on the same surface as the active tab; content eases up a few px on switch
             <motion.div
               key={activeTab}
               className="bg-[#171A20]"
@@ -1856,22 +1904,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                       </div>
 
                       {positioningTip && (
-                        <div className="bg-[#111318] border-l-2 border-l-[#D4A853] rounded-[6px] px-3 py-2">
-                          <div className="flex flex-wrap items-center justify-between gap-2 mb-0.5">
-                            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#D4A853]">
-                              <TftStatRangeIcon className="w-3.5 h-3.5" />
-                              <span>
-                                {tx('Positioning', 'Lưu ý xếp vị trí')}
-                              </span>
-                            </span>
-                            <span className="text-[10px] font-mono-num font-semibold text-[#8B93A5]">
-                              {positioningTip.badge}
-                            </span>
-                          </div>
-                          <p className="text-xs text-[#CBD5E1] leading-relaxed">
-                            {positioningTip.text}
-                          </p>
-                        </div>
+                        <PositioningNote
+                          title={tx('Positioning', 'Lưu ý xếp vị trí')}
+                          summary={positioningTip.badge}
+                          text={positioningTip.text}
+                        />
                       )}
                     </div>
 
@@ -2270,306 +2307,23 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   </div>
                 )}
 
-                {/* TAB 3: CAROUSEL PRIORITY, LEVELING ECONOMY TIMELINE & COMMIT CONDITIONS */}
+                {/* TAB 3: COMMIT CONDITIONS, CAROUSEL PRIORITY & LEVELING STEPPER (comp-economy-panel.tsx) */}
                 {activeTab === 'economy' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-white/[0.08]">
-                    <div className="lg:col-span-7 divide-y divide-white/[0.08]">
-                      {/* Visual Carousel Component Priority Chain */}
-                      <div className="p-4">
-                        <div className="text-[11px] font-bold text-[#D4A853] mb-2.5">
-                          {t('comps.drawer.carousel')}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2 bg-[#111318] rounded-[10px] p-3">
-                          {comp.carouselPriority.map((compItemId, idx) => {
-                            const normCompId = resolveCanonicalItemId(compItemId);
-                            const baseItem = itemById.get(normCompId);
-                            if (!baseItem) return null;
-
-                            // Find equipped BiS items in this comp built from this component
-                            const buildsInto: string[] = [];
-                            for (const u of comp.units) {
-                              for (const rawEq of u.items) {
-                                const eq = itemById.get(resolveCanonicalItemId(rawEq));
-                                if (
-                                  eq &&
-                                  eq.composition.map(resolveCanonicalItemId).includes(normCompId) &&
-                                  !buildsInto.includes(eq.apiName)
-                                ) {
-                                  buildsInto.push(eq.apiName);
-                                }
-                              }
-                            }
-
-                            return (
-                              <React.Fragment key={`${normCompId}-${idx}`}>
-                                <div className="flex items-center gap-2.5 px-3 py-2 rounded-[6px] bg-[#181B22]">
-                                  <span className="text-xs font-mono-num font-bold text-[#D4A853]">
-                                    #{idx + 1}
-                                  </span>
-                                  <ItemIcon itemId={baseItem.apiName} size="md" />
-                                  <div>
-                                    <div className="text-xs font-bold text-white">
-                                      {locName(baseItem)}
-                                    </div>
-                                    {buildsInto.length > 0 && (
-                                      <div className="flex items-center gap-1 mt-1">
-                                        <span className="text-[9px] text-[#848B98]">
-                                          →
-                                        </span>
-                                        {buildsInto.slice(0, 3).map((bid) => (
-                                          <ItemIcon key={bid} itemId={bid} size="xs" />
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {idx < comp.carouselPriority.length - 1 && (
-                                  <ChevronIcon
-                                    direction="right"
-                                    className="w-4 h-4 text-[#D4A853]"
-                                  />
-                                )}
-                              </React.Fragment>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Stage-by-Stage Leveling & Gold Economy Timeline */}
-                      <div className="p-4">
-                        <div className="flex items-center justify-between gap-2 mb-2.5">
-                          <span className="text-[11px] font-bold text-[#8B93A5]">
-                            {tx('Leveling & Economy Curve ({style})', 'Lộ trình Kinh tế & Lên cấp ({style})', {
-                              style: comp.playstyle,
-                            })}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-mono-num text-[#D4A853]">
-                            <TftGoldCoinIcon className="w-3.5 h-3.5" />
-                            <span>
-                              {tx('50g Interest Standard', 'Chuẩn lợi tức 50 vàng')}
-                            </span>
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-5 rounded-[10px] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] bg-[#111318]">
-                          {timings.map((tm, idx) => (
-                            <div key={tm.stage} className="p-3 flex flex-col justify-between">
-                              <div>
-                                <div className="flex items-center justify-between text-xs font-mono-num font-bold">
-                                  <span className="text-[#D4A853]">{tm.stage}</span>
-                                  <span className="text-[#38BDF8]">{tm.lv}</span>
-                                </div>
-                                <div className="mt-1 inline-block px-1.5 py-[1px] rounded-[3px] bg-[#181B22] text-[10px] font-mono-num font-semibold text-[#10B981]">
-                                  {tm.gold}
-                                </div>
-                                <p className="text-[11px] text-[#CBD5E1] mt-1.5 leading-snug">
-                                  {tm.note}
-                                </p>
-                              </div>
-                              <div className="mt-2 pt-1.5 border-t border-white/[0.05] text-[9px] font-mono-num text-[#848B98]">
-                                {tx('Step {step}/5', 'Bước {step}/5', { step: idx + 1 })}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right 5 Cols: When-to-Play Commit Conditions */}
-                    <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.05] space-y-3">
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                          <span className="text-[11px] font-bold text-[#10B981]">
-                            {t('comps.drawer.whenToPlay')}
-                          </span>
-                          <div className="flex items-center gap-1.5 text-[10px] font-mono-num">
-                            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111318] text-[#CBD5E1]">
-                              {tx('Difficulty:', 'Độ khó:')}{' '}
-                              <strong className="text-white">
-                                {localizeDifficulty(comp.difficulty, lang)}
-                              </strong>
-                            </span>
-                            <span className="px-1.5 py-0.5 rounded-[3px] bg-[#111318] text-[#CBD5E1]">
-                              {tx('Contested:', 'Tranh bài:')}{' '}
-                              <strong className="text-[#D4A853]">
-                                {localizeContested(comp.contested, lang)}
-                              </strong>
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-2 bg-[#111318] rounded-[10px] p-3.5">
-                          {localized.whenToPlay.map((cond, idx) => (
-                            <div key={idx} className="flex items-start gap-2 text-xs text-[#E4E7EC]">
-                              <CheckIcon className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#10B981]" />
-                              <span className="leading-relaxed">{cond}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="bg-[#111318] rounded-[10px] p-3">
-                        <div className="text-[10px] font-bold text-[#848B98] mb-1.5">
-                          {tx('Archetype Tags', 'Nhãn')}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {localized.tags.map((tg, i) => (
-                            <span
-                              key={i}
-                              className="px-2 py-0.5 rounded-[3px] bg-[#181B22] text-[11px] font-semibold text-[#CBD5E1]"
-                            >
-                              {tg}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <CompEconomyPanel comp={comp} timings={timings} whenToPlay={localized.whenToPlay} />
                 )}
 
-                {/* TAB 4: AUGMENTS, SET 18 FOREST WISPS & STEP-BY-STEP PLAYBOOK */}
+                {/* TAB 4: AUGMENTS, SET WISPS & ANY HAND-WRITTEN COACHING (comp-augments-panel.tsx) */}
                 {activeTab === 'augments' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-white/[0.08]">
-                    {/* Left 7 Cols: Silver / Gold / Prismatic Augments + set wisps */}
-                    <div className="lg:col-span-7 divide-y divide-white/[0.08]">
-                      <div className="p-4">
-                        <div className="text-[11px] font-bold text-[#D4A853] mb-2.5">
-                          {t('comps.drawer.augments')} (
-                          {tx('Silver · Gold · Prismatic', 'Bạc · vàng · Kim Cương')})
-                        </div>
-
-                        <div className="divide-y divide-white/[0.08] rounded-[10px] bg-[#111318] overflow-hidden">
-                          {recommendedAugments.map((aug) => {
-                            const levelLabel = t(`aug.level.${aug.tierLevel}` as const);
-                            const levelBadgeCls =
-                              aug.tierLevel === 3
-                                ? 'text-[#D7B8F5]'
-                                : aug.tierLevel === 2
-                                  ? 'text-[#F5D388]'
-                                  : 'text-[#CBD5E1]';
-
-                            return (
-                              <AugmentTooltipTrigger
-                                key={aug.apiName}
-                                augmentId={aug.apiName}
-                                className="block"
-                              >
-                                <div className="flex items-center justify-between gap-3 px-3 py-2 hover:bg-[#1F222B] transition-colors cursor-help">
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <img
-                                      src={aug.icon}
-                                      alt={locName(aug)}
-                                      className="w-8 h-8 rounded-[6px] object-cover bg-[#181B22] shrink-0"
-                                    />
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="text-xs font-bold text-white truncate">
-                                          {locName(aug)}
-                                        </span>
-                                        <span
-                                          className={`text-[10px] font-semibold shrink-0 ${levelBadgeCls}`}
-                                        >
-                                          {levelLabel}
-                                        </span>
-                                      </div>
-                                      <div className="text-[11px] text-[#8B93A5] truncate mt-0.5">
-                                        {locDesc(aug)}
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                </div>
-                              </AugmentTooltipTrigger>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Set wisps (Set 18 Bùa Rừng / Set 19 Nhạc Cụ) */}
-                      <div className="p-4">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#10B981] mb-2.5">
-                          <TftWispIcon className="w-3.5 h-3.5" />
-                          <span>{t('db.sub.wisps')}</span>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                          {recommendedWisps.map((wisp) => (
-                            <div
-                              key={wisp.apiName}
-                              className="bg-[#111318] rounded-[10px] p-2.5 flex flex-col justify-between gap-1.5"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <img
-                                    src={wisp.icon}
-                                    alt={locName(wisp)}
-                                    className="w-7 h-7 rounded-[6px] object-cover bg-[#181B22] shrink-0"
-                                  />
-                                  <span className="text-xs font-bold text-white truncate">
-                                    {locName(wisp)}
-                                  </span>
-                                </div>
-                                <MetallicTierBadge tier={wisp.tier} size="sm" />
-                              </div>
-                              <p className="text-[11px] text-[#8B93A5] leading-snug">
-                                {locDesc(wisp)}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right 5 Cols: Step-by-Step Tactical Execution Playbook + OG Card Link */}
-                    <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.05] space-y-3">
-                      <div>
-                        <div className="text-[11px] font-bold text-[#D4A853] mb-2.5">
-                          {t('comps.drawer.guide')}
-                        </div>
-                        <ol className="space-y-2.5 bg-[#111318] rounded-[10px] p-3.5">
-                          {localized.guide.map((step, idx) => (
-                            <li
-                              key={idx}
-                              className="flex items-start gap-2.5 text-xs text-[#E4E7EC] leading-relaxed"
-                            >
-                              <span className="w-5 h-5 rounded-[3px] bg-[#1F222B] text-[#D4A853] font-mono-num font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                                {idx + 1}
-                              </span>
-                              <span>{step}</span>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-
-                      {ogCardUrl && (
-                        <div className="bg-[#111318] rounded-[10px] p-3 flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-white">
-                              {tx('1200×630 Discord / Social OG Card', 'Thẻ chia sẻ Discord / Facebook 1200×630')}
-                            </div>
-                            <div className="text-[11px] text-[#848B98] truncate">
-                              {tx(
-                                'Auto-renders tier, metrics & 9-unit lineup on paste',
-                                'Tự động hiển thị bậc, thông số & đội hình khi dán link'
-                              )}
-                            </div>
-                          </div>
-                          <a
-                            href={ogCardUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-2.5 py-1.5 rounded-[6px] bg-[#181B22] hover:bg-[#1F222B] text-[11px] font-semibold text-[#38BDF8] whitespace-nowrap shrink-0"
-                          >
-                            {tx('Preview PNG', 'Xem ảnh OG')}
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  <CompAugmentsPanel
+                    augments={recommendedAugments}
+                    wisps={recommendedWisps}
+                    notes={uniqueGuideNotes(localized.guide)}
+                    provisional={Boolean(tftData.provisional)}
+                  />
                 )}
             </motion.div>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

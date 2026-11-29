@@ -315,7 +315,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
             <ol className="grid grid-cols-3 sm:grid-cols-5 gap-y-2 mt-1">
               {timings.slice(0, 5).map((step, i) => (
                 <li
-                  key={`${step.stage}-${step.lv}`}
+                  key={`${step.stage}-${step.lv}-${i}`}
                   title={step.note}
                   className={`min-w-0 px-2.5 leading-tight ${
                     i === 0 ? 'pl-0' : i === 3 ? 'border-l border-white/[0.05] max-sm:pl-0 max-sm:border-l-0' : 'border-l border-white/[0.05]'

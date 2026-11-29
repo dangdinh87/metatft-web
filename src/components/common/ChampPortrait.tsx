@@ -14,6 +14,12 @@ export interface ChampPortraitProps {
   items?: string[];
   luxElement?: string;
   size?: ChampPortraitSize;
+  /**
+   * `square` (default): rounded tile with a cost-coloured frame.
+   * `circle`: round portrait with a cost-coloured ring (Blitz-style comp rows). Pair it with
+   * showName/items, not showCost: the corner cost badge would be clipped by the circle.
+   */
+  shape?: 'square' | 'circle';
   showName?: boolean;
   showCost?: boolean;
   onClick?: () => void;
@@ -101,6 +107,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   items = [],
   luxElement,
   size = 'md',
+  shape = 'square',
   showName = false,
   showCost = false,
   onClick,
@@ -119,6 +126,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
 
   const displayName = locName(champ);
   const costPalette = getExactCostPalette(champ.cost);
+  const circle = shape === 'circle';
   const equippedItems = items.slice(0, 3).filter((id) => itemById.has(id));
   const hasEquippedItems = equippedItems.length > 0;
 
@@ -148,9 +156,12 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         luxElement={luxElement}
       >
         <div
-          className={`${SIZE_MAP[size]} rounded-[6px] overflow-hidden relative bg-[#181B22] group-hover:brightness-110 transition-[filter] duration-150`}
+          // Circle (comp rows) has no hover effect at all: the row's gold ring is the only hover cue
+          className={`${SIZE_MAP[size]} overflow-hidden relative bg-[#181B22] ${
+            circle ? 'rounded-full' : 'rounded-[6px] group-hover:brightness-110 transition-[filter] duration-150'
+          }`}
           style={{
-            border: `1.5px solid ${costPalette.border}`,
+            border: `${circle ? 2 : 1.5}px solid ${costPalette.border}`,
           }}
         >
           {!err && !retrying && resolvedSrc ? (

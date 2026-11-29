@@ -1,0 +1,27 @@
+/*
+ * Placeholder for a comp row's drawer while its body renders (see comp-drawer-skeleton.tsx).
+ * Flat fills + one soft light sweep (transform only, so it never repaints the page). The global
+ * reduced-motion rule in styles/flat-ui.css zeroes the animation duration.
+ */
+.comp-bone {
+  position: relative;
+  overflow: hidden;
+  background-color: #1E222B;
+}
+.comp-bone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.055), transparent);
+  animation: comp-bone-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes comp-bone-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+/* Pointy-top hexagon, like the board's cells */
+.comp-bone-hex {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
