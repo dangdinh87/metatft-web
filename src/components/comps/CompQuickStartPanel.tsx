@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -252,12 +253,19 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           />
         )}
 
-        <div className="space-y-1.5">
+        {/* Switching Early / Level / Flex fades the list in (120 ms, DESIGN.md motion) */}
+        <motion.div
+          key={mode}
+          className="space-y-1.5"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.12, ease: 'easeOut' }}
+        >
           {variations.map((v) => {
             const isActive = v.key === activeVariation?.key;
             return (
               <button
-                key={v.key}
+                key={mode === 'level' ? 'level-board' : v.key}
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setSelectedKey(v.key)}
@@ -285,20 +293,24 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {v.units.map((u) => (
-                    <ChampPortrait
-                      key={`${v.key}-${u.champId}-${u.row}-${u.col}`}
-                      champId={u.champId}
-                      stars={u.stars}
-                      size="xs"
-                      link={false}
-                    />
+                  {v.units.map((u, i) => (
+                    // Keyed by unit (not by level): a unit kept from the previous level stays put,
+                    // a new one slides in from the right
+                    <motion.span
+                      key={`${u.champId}-${v.units.slice(0, i).filter((x) => x.champId === u.champId).length}`}
+                      className="inline-flex"
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.2, ease: 'easeOut', delay: Math.min(i, 9) * 0.025 }}
+                    >
+                      <ChampPortrait champId={u.champId} stars={u.stars} size="xs" link={false} />
+                    </motion.span>
                   ))}
                 </div>
               </button>
             );
           })}
-        </div>
+        </motion.div>
 
         {timings.length > 0 && (
           <SubCard
@@ -329,7 +341,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
       <div className="space-y-4 min-w-0">
         {/* Board without an extra frame, wider so it fills the column */}
         <div className="w-full max-w-[560px] mx-auto">
-          <HexBoard units={activeVariation?.units ?? comp.units} compact />
+          <HexBoard units={activeVariation?.units ?? comp.units} compact animateUnits />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-4">

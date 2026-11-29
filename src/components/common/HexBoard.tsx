@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { champById, itemById, traitByName } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -17,6 +18,8 @@ export interface HexBoardProps {
   onDropItem?: (itemId: string, row: number, col: number) => void;
   compact?: boolean;
   arenaSkin?: boolean;
+  /** A unit that lands on a hex (new unit, or a different one) pops in; units that stay put don't move. */
+  animateUnits?: boolean;
   className?: string;
 }
 
@@ -34,6 +37,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   onDropItem,
   compact = false,
   arenaSkin = true,
+  animateUnits = false,
   className = '',
 }) => {
   const { locName } = useLanguage();
@@ -190,6 +194,15 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                   interactive ? 'cursor-pointer hover:scale-105' : ''
                 }`}
               >
+                {/* Keyed by the unit: a hex whose unit changes remounts this layer, so only new units animate.
+                    Opacity + transform only; MotionConfig turns it off under reduced motion. */}
+                <motion.div
+                  key={unit?.champId ?? 'empty'}
+                  className="absolute inset-0 flex items-center justify-center"
+                  initial={animateUnits && unit ? { opacity: 0, scale: 0.7 } : false}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 26, delay: (row * 7 + col) * 0.018 }}
+                >
                 {unit && champ ? (
                   <ChampionTooltipTrigger
                     champId={unit.champId}
@@ -252,6 +265,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                     </span>
                   </div>
                 )}
+                </motion.div>
               </div>
             );
           })}
