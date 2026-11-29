@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
@@ -23,7 +24,7 @@ import type {
   MetaComp,
   PlaystyleTag,
   TftItem,
-  TftWisp,
+  UnitPresence,
 } from '../../types/tft';
 import { buildOgImageUrl, fetchMetaComps } from '../../utils/apiClient';
 import { encodeBoardState, encodeRiotTeamCode } from '../../utils/boardCodec';
@@ -41,7 +42,7 @@ import {
   TftGoldCoinIcon,
   TftStatIcon,
 } from '../common/TftIcons';
-import { AugmentTooltipTrigger, ItemTooltipTrigger } from '../common/TftTooltip';
+import { AugmentTooltipTrigger, HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import {
   AP_CORE_ITEM_IDS,
@@ -52,15 +53,14 @@ import {
 } from '../comps/ItemBagOptimizer';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { PlaceDelta } from '../primitives/PlaceDelta';
-import { PlaceSparkline1To8 } from '../primitives/PlaceSparkline1To8';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
-import { placeColor, deltaColor, Panel, StatBlock } from './detail-ui';
-import { PatchTrendChip, UnitPresenceBlock } from '../comps/comp-signals-ui';
-import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
-import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
+import { placeColor, deltaColor, EstimatedTag, PlaceBars, SectionHead, StatBlock } from './detail-ui';
+import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
+import { PatchTrendChip } from '../comps/comp-signals-ui';
+import { hasObservedSample } from '../../lib/observed-stats';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -76,7 +76,7 @@ const ItemIconLink: React.FC<{ itemId: string; size?: ItemIconProps['size'] }> =
           itemId={itemId}
           size={size}
           showTooltip={false}
-          className="cursor-pointer hover:border-[#D4A853] transition-colors"
+          className="cursor-pointer"
         />
       </EntityLink>
     </ItemTooltipTrigger>
@@ -108,26 +108,28 @@ onActiveSetChange(() => {
   FIVE_COST_CHAMPS = fiveCostChamps();
 });
 
-const GHOST_BTN =
-  'h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] hover:border-white/[0.22] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer outline-none focus-visible:border-white/55';
-const GHOST_BTN_SM =
-  'h-7 px-2.5 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] hover:border-white/[0.22] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer outline-none focus-visible:border-white/55';
-const PRIMARY_BTN =
-  'h-8 px-3.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/55';
+// Flat UI: blocks are separated by fill and small gaps, never by neutral borders or shadows.
+const CARD = 'rounded-[10px] bg-[#181B22] p-4';
+const WELL = 'rounded-[8px] bg-[#111318]';
+const SECTION_TITLE = 'text-[13px] font-semibold leading-tight text-[#F3F4F6]';
+const LABEL = 'text-[11px] text-[#8B919C]';
+const BTN =
+  'h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer';
+const BTN_PRIMARY =
+  'h-8 px-3.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer';
 const TOGGLE_BASE =
-  'h-7 px-2.5 rounded-[8px] border text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors cursor-pointer outline-none focus-visible:border-white/55 disabled:opacity-40 disabled:cursor-not-allowed';
-const TOGGLE_ON = 'bg-[#2B303C] border-white/[0.22] text-[#F3F4F6]';
-const TOGGLE_OFF =
-  'bg-[#1F222B] hover:bg-[#262A34] border-white/[0.08] hover:border-white/[0.22] text-[#E5E7EB]';
-const CHIP =
-  'inline-flex items-center gap-1 px-2 h-6 rounded-[6px] bg-white/[0.06] text-[11px] font-medium text-[#D1D5DB] whitespace-nowrap shrink-0';
+  'h-7 px-2.5 rounded-[8px] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer';
+const TOGGLE_ON = 'bg-[#2B303C] text-[#F3F4F6]';
+const TOGGLE_OFF = 'bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB]';
 
-/** S grade is amber (DESIGN color meaning); other grades stay neutral. */
-function gradeCls(tier: string): string {
-  if (tier === 'S') return 'text-[#F5A623] bg-[#F5A623]/10';
-  if (tier === 'A') return 'text-[#E5E7EB] bg-white/[0.10]';
-  return 'text-[#9CA3AF] bg-white/[0.06]';
+/** Augment tier label colour: silver grey, gold amber, prismatic light. */
+function augLevelColor(level: number): string {
+  if (level === 3) return 'text-[#E5E7EB]';
+  if (level === 2) return 'text-[#F5A623]';
+  return 'text-[#9CA3AF]';
 }
+
+const Dash: React.FC = () => <span className="font-mono-num text-[#848B98]">—</span>;
 
 /** Wraps digit runs in `font-mono-num` so only numbers use the mono face. */
 const MonoNums: React.FC<{ text: string }> = ({ text }) => (
@@ -143,6 +145,110 @@ const MonoNums: React.FC<{ text: string }> = ({ text }) => (
     )}
   </>
 );
+
+/** One bullet of the game plan. */
+const PlanLine: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <li className="flex items-start gap-2 text-xs leading-relaxed text-[#D1D5DB]">
+    <span aria-hidden="true" className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#848B98]" />
+    <span>{children}</span>
+  </li>
+);
+
+/** Collapsed-by-default block for secondary info. */
+const Fold: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <details className="group rounded-[10px] bg-[#181B22]">
+    <summary
+      className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] px-4 py-3 ${SECTION_TITLE} [&::-webkit-details-marker]:hidden`}
+    >
+      {title}
+      <ChevronGlyph direction="down" className="h-3.5 w-3.5 text-[#8B919C] group-open:rotate-180" />
+    </summary>
+    <div className="px-4 pb-4">{children}</div>
+  </details>
+);
+
+/** Units on a share of this comp's observed boards: portrait with the percentage under it. */
+const UnitShareRow: React.FC<{ label: string; hint: string; units: UnitPresence[] }> = ({ label, hint, units }) => {
+  if (units.length === 0) return null;
+  return (
+    <div className={`${WELL} p-2.5`}>
+      <HintTooltip title={label} text={hint}>
+        <span className="cursor-help text-xs font-semibold text-[#F3F4F6]">{label}</span>
+      </HintTooltip>
+      <div className="mt-2 flex flex-wrap gap-x-2 gap-y-2.5">
+        {units.map((u) => (
+          <div key={u.champId} className="flex w-9 flex-col items-center">
+            <ChampPortrait champId={u.champId} size="xs" />
+            <span className="mt-1 font-mono-num text-[11px] font-semibold leading-none text-[#D1D5DB]">
+              {Math.round(u.share)}%
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/** Share image preview, opened from the Share action so it stays out of the page flow. */
+const ShareImageDialog: React.FC<{
+  imageUrl: string;
+  alt: string;
+  fileName: string;
+  linkCopied: boolean;
+  onCopyLink: () => void;
+  onClose: () => void;
+}> = ({ imageUrl, alt, fileName, linkCopied, onCopyLink, onClose }) => {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  // Portaled to <body>: an animated ancestor would otherwise become the containing block of `fixed`
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={tx('Share image', 'Ảnh chia sẻ')}
+        className="w-full max-w-[640px] rounded-[10px] bg-[#181B22] p-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 className={SECTION_TITLE}>{tx('Share image', 'Ảnh chia sẻ')}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={tx('Close', 'Đóng')}
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[#9CA3AF] hover:bg-white/[0.06] hover:text-white"
+          >
+            <CloseGlyph className="h-4 w-4" />
+          </button>
+        </div>
+        <div className={`${WELL} mt-3 overflow-hidden`}>
+          <img src={imageUrl} alt={alt} className="block aspect-[1200/630] h-auto w-full object-contain" />
+        </div>
+        <div className="mt-3 flex flex-wrap justify-end gap-1.5">
+          <button type="button" onClick={onCopyLink} className={BTN}>
+            {linkCopied ? (
+              <CheckGlyph className="h-3.5 w-3.5 text-[#10B981]" />
+            ) : (
+              <CopyGlyph className="h-3.5 w-3.5 text-[#9CA3AF]" />
+            )}
+            <span>{linkCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}</span>
+          </button>
+          <a href={imageUrl} download={fileName} target="_blank" rel="noreferrer" className={BTN}>
+            <ImportGlyph className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
+            <span>{tx('Download PNG', 'Tải PNG')}</span>
+          </a>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
 
 const UTILITY_SUPPORT_ITEMS = [
   'TFT_Item_Morellonomicon',
@@ -197,43 +303,14 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   return merged;
 }
 
-function localizeDifficulty(diff: MetaComp['difficulty'], lang: Language): string {
-  if (lang === 'vi') return diff;
-  if (diff === 'Dễ') return 'Easy';
-  if (diff === 'Khó') return 'Hard';
-  return 'Medium';
-}
-
-function localizeContested(contested: MetaComp['contested'], lang: Language): string {
-  if (!contested) return '—'; // unobserved guide: the rating comes from a pick rate
-  if (lang === 'vi') return contested;
-  if (contested === 'Cao') return 'High';
-  if (contested === 'Trung bình') return 'Medium';
-  return 'Low';
-}
-
-function localizeWispCategory(cat: TftWisp['category'], lang: Language): string {
-  if (lang === 'en') {
-    if (cat === 'economy') return 'Economy';
-    if (cat === 'summon') return 'Summon';
-    return 'Combat';
-  }
-  if (cat === 'economy') return 'Kinh tế';
-  if (cat === 'summon') return 'Triệu hồi';
-  return 'Giao tranh';
-}
-
 function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
   name: string;
-  subtitle: string;
   whenToPlay: string[];
   guide: string[];
-  tags: string[];
 } {
   if (lang === 'vi') {
     return {
       name: comp.name,
-      subtitle: comp.subtitle,
       whenToPlay:
         comp.whenToPlay && comp.whenToPlay.length > 0
           ? comp.whenToPlay
@@ -242,7 +319,6 @@ function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
         comp.guide && comp.guide.length > 0
           ? comp.guide
           : ['Giữ 50 vàng lấy lãi và chuyển sang khung chủ lực ở cấp mục tiêu.'],
-      tags: comp.tags,
     };
   }
 
@@ -261,13 +337,6 @@ function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
             .slice(0, 2)
             .map((s) => s.trait.nameEn || s.trait.name)
             .join(' ')} ${carryEn}`.trim();
-
-  const safeSubtitle =
-    comp.subtitleEn && !VI_DIACRITIC_RE.test(comp.subtitleEn)
-      ? comp.subtitleEn
-      : !VI_DIACRITIC_RE.test(comp.subtitle)
-        ? comp.subtitle
-        : `${carryEn}${tankChamp && tankChamp.apiName !== carryChamp?.apiName ? ` & ${tankEn}` : ''} · ${comp.playstyle}`;
 
   const safeWhen =
     enEntry?.whenToPlay ??
@@ -289,20 +358,10 @@ function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
           `From Stage 4, scout opponent corners and mirror your positioning to protect ${carryEn} from diagonal burst.`,
         ]);
 
-  const safeTags = appendDerivedTagsEn(
-    enEntry?.tags ??
-      (comp.tags.every((tg) => !VI_DIACRITIC_RE.test(tg)) && comp.tags.length > 0
-        ? comp.tags
-        : synergies.slice(0, 3).map((s) => s.trait.nameEn || s.trait.name)),
-    comp.tags
-  );
-
   return {
     name: safeName,
-    subtitle: safeSubtitle,
     whenToPlay: safeWhen,
     guide: safeGuide,
-    tags: safeTags,
   };
 }
 
@@ -459,11 +518,7 @@ function buildThreeStageBoards(comp: MetaComp): {
   };
 }
 
-function suggestLv9CapUnits(
-  comp: MetaComp,
-  synergies: ActiveTrait[],
-  lang: Language
-): Array<{ champ: Champion; sharedTrait?: string }> {
+function suggestLv9CapUnits(comp: MetaComp, synergies: ActiveTrait[]): Champion[] {
   const placedIds = new Set(comp.units.map((u) => u.champId));
   const synergyByTrait = new Map<string, ActiveTrait>(synergies.map((s) => [s.trait.name, s]));
   const hasRiftbeast = synergyByTrait.has('Quái Rừng');
@@ -481,36 +536,20 @@ function suggestLv9CapUnits(
 
   const scored = FIVE_COST_CHAMPS.filter((c) => !placedIds.has(c.apiName)).map((c) => {
     let score = utilityBonus[c.apiName] ?? 6;
-    let bestTrait: string | undefined;
 
-    if (c.apiName === 'DA_18_ElderDragon') {
-      score += hasRiftbeast ? 52 : -30;
-      if (hasRiftbeast) bestTrait = lang === 'en' ? 'Riftbeast' : 'Quái Rừng';
-    }
+    if (c.apiName === 'DA_18_ElderDragon') score += hasRiftbeast ? 52 : -30;
 
-    for (let idx = 0; idx < c.traits.length; idx += 1) {
-      const tName = c.traits[idx];
-      const tDisplay = lang === 'en' ? c.traitsEn?.[idx] || tName : tName;
+    for (const tName of c.traits) {
       const syn = synergyByTrait.get(tName);
       if (!syn) continue;
-      if (syn.nextBreakpoint !== null && syn.count + 1 >= syn.nextBreakpoint) {
-        score += 40;
-        bestTrait = `${tDisplay} (${syn.nextBreakpoint})`;
-      } else {
-        score += 22;
-        if (!bestTrait) bestTrait = tDisplay;
-      }
+      score += syn.nextBreakpoint !== null && syn.count + 1 >= syn.nextBreakpoint ? 40 : 22;
     }
 
-    if (!bestTrait && c.traits.length > 0) {
-      bestTrait = lang === 'en' ? c.traitsEn?.[0] || c.traits[0] : c.traits[0];
-    }
-
-    return { champ: c, score, sharedTrait: bestTrait };
+    return { champ: c, score };
   });
 
   scored.sort((a, b) => b.score - a.score || a.champ.avgPlace - b.champ.avgPlace);
-  return scored.slice(0, 3).map(({ champ, sharedTrait }) => ({ champ, sharedTrait }));
+  return scored.slice(0, 3).map(({ champ }) => champ);
 }
 
 /** Observed builds for a unit exactly as sampled; falls back to the comp's listed items (no numbers). */
@@ -673,39 +712,6 @@ function getRecommendedAugments(comp: MetaComp): Augment[] {
   return result.sort((a, b) => a.tierLevel - b.tierLevel || a.avgPlace - b.avgPlace).slice(0, 6);
 }
 
-function getRecommendedWisps(comp: MetaComp): TftWisp[] {
-  const wisps = tftData.wisps || [];
-  if (wisps.length === 0) return [];
-  const isFast9 = comp.playstyle === 'Fast 9';
-  const hasSummon = comp.tags.some((t) => t.includes('Triệu Hồi') || t.includes('Tinh Nghịch'));
-  const preferredCats: Array<TftWisp['category']> = isFast9
-    ? ['economy', 'combat']
-    : hasSummon
-      ? ['summon', 'combat']
-      : ['combat', 'economy'];
-
-  const pool = wisps
-    .filter((w) => w.tier === 'S' || w.tier === 'A')
-    .sort((a, b) => {
-      const catA = preferredCats.indexOf(a.category) === 0 ? 0 : 1;
-      const catB = preferredCats.indexOf(b.category) === 0 ? 0 : 1;
-      if (catA !== catB) return catA - catB;
-      return (a.tier === 'S' ? 0 : 1) - (b.tier === 'S' ? 0 : 1);
-    });
-
-  const hash = comp.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const picked: TftWisp[] = [];
-  const seen = new Set<string>();
-  for (let i = 0; i < pool.length && picked.length < 3; i += 1) {
-    const candidate = pool[(hash + i * 3) % pool.length];
-    if (candidate && !seen.has(candidate.apiName)) {
-      seen.add(candidate.apiName);
-      picked.push(candidate);
-    }
-  }
-  return picked;
-}
-
 function buildScoutingMatchupChecklist(
   comp: MetaComp,
   carryChamp: Champion | undefined,
@@ -789,7 +795,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   onBack,
   onOpenInBuilder,
 }) => {
-  const { lang, t, locName, locDesc } = useLanguage();
+  const { lang, t, locName } = useLanguage();
 
   const [comps, setComps] = useState<MetaComp[]>(() => META_COMPS);
   const [loadedLive, setLoadedLive] = useState(false);
@@ -797,7 +803,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const [mirrored, setMirrored] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
-  const [showOgPreview, setShowOgPreview] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [splashErr, setSplashErr] = useState(false);
 
   useEffect(() => {
@@ -853,7 +859,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     () =>
       comp
         ? getCompLocalizedBundle(comp, lang)
-        : { name: '', subtitle: '', whenToPlay: [], guide: [], tags: [] },
+        : { name: '', whenToPlay: [], guide: [] },
     [comp, lang]
   );
   const coreRoles = useMemo(
@@ -898,8 +904,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   );
 
   const lv9CapUnits = useMemo(
-    () => (comp ? suggestLv9CapUnits(comp, finalSynergies, lang) : []),
-    [comp, finalSynergies, lang]
+    () => (comp ? suggestLv9CapUnits(comp, finalSynergies) : []),
+    [comp, finalSynergies]
   );
 
   // Unit-by-Unit Itemization Priority & BiS Delta Matrix (Primary Carry, Main Tank, Duo Carry, Support)
@@ -1005,7 +1011,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     () => (comp ? getRecommendedAugments(comp) : []),
     [comp]
   );
-  const recommendedWisps = useMemo(() => (comp ? getRecommendedWisps(comp) : []), [comp]);
   const scoutingChecklist = useMemo(
     () =>
       comp
@@ -1034,20 +1039,38 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     [comp]
   );
 
-  const siblingComps = useMemo(
-    () =>
-      comps
-        .filter((c) => c.tier === 'S' || c.tier === 'A' || c.id === comp?.id)
-        .sort((a, b) => a.avgPlace - b.avgPlace)
-        .slice(0, 6),
-    [comps, comp?.id]
-  );
+  // Top S/A comps for the switcher; the open comp is always listed so the select never shows a blank
+  const siblingComps = useMemo(() => {
+    const top = comps
+      .filter((c) => c.tier === 'S' || c.tier === 'A' || c.id === comp?.id)
+      .sort((a, b) => a.avgPlace - b.avgPlace)
+      .slice(0, 6);
+    const current = comp ? comps.find((c) => c.id === comp.id) : undefined;
+    return current && !top.includes(current) ? [...top, current] : top;
+  }, [comps, comp]);
 
-  const riotCode = useMemo(() => (comp ? encodeRiotTeamCode(comp.units) : ''), [comp]);
-  const compGoldCost = useMemo(
-    () => (comp ? calculateBoardGoldCost(comp.units) : 0),
-    [comp]
-  );
+  // Carousel order: each component with the finished items of this comp it builds into
+  const carouselPlan = useMemo(() => {
+    if (!comp) return [];
+    const plan: Array<{ itemId: string; buildsInto: string[] }> = [];
+    for (const rawId of comp.carouselPriority) {
+      const normId = resolveCanonicalItemId(rawId);
+      const item = itemById.get(normId);
+      if (!item) continue;
+      const buildsInto: string[] = [];
+      for (const u of comp.units) {
+        for (const eqRaw of u.items) {
+          const eq = itemById.get(resolveCanonicalItemId(eqRaw));
+          if (eq && eq.composition.map(resolveCanonicalItemId).includes(normId) && !buildsInto.includes(eq.apiName)) {
+            buildsInto.push(eq.apiName);
+          }
+        }
+      }
+      plan.push({ itemId: item.apiName, buildsInto: buildsInto.slice(0, 3) });
+    }
+    return plan;
+  }, [comp]);
+
   const stageBoardGoldCost = useMemo(
     () => calculateBoardGoldCost(displayedBoard),
     [displayedBoard]
@@ -1068,9 +1091,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     );
   }
 
-  const compDelta = Number((comp.avgPlace - 4.5).toFixed(2));
   const observed = hasObservedSample(comp);
   const goldWord = tx('gold', 'vàng');
+  const hasPresence = observed && ((comp.coreUnits?.length ?? 0) > 0 || (comp.flexUnits?.length ?? 0) > 0);
 
   const siblingOptions: TftSelectOption<string>[] = siblingComps.map((sib) => {
     const name = getCompLocalizedBundle(sib, lang).name;
@@ -1090,38 +1113,13 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     };
   });
 
-  const stagePlan =
-    stageTab === 'stage2'
-      ? {
-          lead: tx('Stage 2 (level 4/5):', 'Stage 2 (cấp 4/5):'),
-          text: tx(
-            'upgrade the frontline to 2★ and slot your first carry or tank item right away. Aim to keep 80+ HP into Krugs.',
-            'nâng tuyến đầu lên 2★ và ghép ngay món đầu tiên cho tướng cầm đồ. Giữ trên 80 máu qua vòng Người Đá.'
-          ),
-        }
-      : stageTab === 'stage3'
-        ? {
-            lead: tx('Stage 3-2 (level 6/7):', 'Stage 3-2 (cấp 6/7):'),
-            text: tx(
-              'shift toward your main trait units and keep the 50 gold interest floor.',
-              'chuyển dần sang các tướng kích tộc/hệ chính, giữ mốc 50 vàng lấy lãi.'
-            ),
-          }
-        : {
-            lead: tx('Final board ({playstyle}):', 'Đội hình cuối ({playstyle}):', { playstyle: comp.playstyle }),
-            text: tx(
-              'keep the carry on the same side as your armor or MR shred. From Stage 4, scout each round and flip corners when needed.',
-              'xếp chủ lực cùng cánh với nguồn xuyên giáp hoặc giảm kháng phép. Từ Stage 4, do thám mỗi vòng và lật góc khi cần.'
-            ),
-          };
-
   return (
     <div className="space-y-3">
       {/* Top row: back, comp switcher, actions */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <button type="button" onClick={onBack} className={GHOST_BTN}>
-            <ChevronGlyph direction="right" className="w-3.5 h-3.5 rotate-180" />
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <button type="button" onClick={onBack} className={BTN}>
+            <ChevronGlyph direction="right" className="h-3.5 w-3.5 rotate-180" />
             <span>{tx('Back', 'Quay lại')}</span>
           </button>
           <TftSelect
@@ -1131,781 +1129,424 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             onChange={(id2) => {
               if (id2 !== comp.id) onNavigateDetail({ kind: 'comp', id: id2 });
             }}
-            prefix={tx('Other comps:', 'Đội hình khác:')}
+            prefix={tx('Comp:', 'Đội hình:')}
             ariaLabel={tx('Switch comp', 'Chuyển đội hình')}
             className="max-w-[280px] sm:max-w-[360px]"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handleCopyRiotCode}
-            title={riotCode}
-            className={GHOST_BTN}
-          >
-            {codeCopied ? (
-              <CheckGlyph className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-            ) : (
-              <CopyGlyph className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
+          <HintTooltip
+            title={tx('Copy game code', 'Chép mã game')}
+            text={tx(
+              'In TFT, open Team Planner and paste the code to load this comp.',
+              'Trong game, mở Team Planner và dán mã để nạp đội hình này.'
             )}
-            <span>
-              {codeCopied
-                ? t('comps.action.copied')
-                : tx('Copy planner code', 'Chép mã Team Planner')}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={showOgPreview}
-            onClick={() => setShowOgPreview((v) => !v)}
-            className={`h-8 px-3 rounded-[8px] border text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors cursor-pointer outline-none focus-visible:border-white/55 ${
-              showOgPreview ? TOGGLE_ON : TOGGLE_OFF
-            }`}
           >
-            {tx('Share image', 'Ảnh chia sẻ')}
+            <button type="button" onClick={handleCopyRiotCode} className={BTN}>
+              {codeCopied ? (
+                <CheckGlyph className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+              ) : (
+                <CopyGlyph className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
+              )}
+              <span>{codeCopied ? t('comps.action.copied') : tx('Copy game code', 'Chép mã game')}</span>
+            </button>
+          </HintTooltip>
+          <button type="button" onClick={() => setShareOpen(true)} className={BTN}>
+            {tx('Share', 'Chia sẻ')}
           </button>
-
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
-            className={PRIMARY_BTN}
+            className={BTN_PRIMARY}
           >
             {tx('Open builder', 'Mở Xếp bài')}
           </button>
         </div>
       </div>
 
-      {/* Share image preview */}
-      {showOgPreview && (
-        <Panel
-          lang={lang}
-          title={tx('Share image', 'Ảnh chia sẻ')}
-          subtitle={tx(
-            '1200×630, built from the comp tier, stats and board.',
-            '1200×630, tạo từ bậc, chỉ số và đội hình.'
-          )}
-          right={
-            <div className="flex items-center gap-1.5">
-              <button type="button" onClick={handleCopyShareUrl} className={GHOST_BTN_SM}>
-                {linkCopied ? (
-                  <CheckGlyph className="w-3.5 h-3.5 text-[#10B981]" />
-                ) : (
-                  <CopyGlyph className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                )}
-                <span>
-                  {linkCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
-                </span>
-              </button>
-              <a
-                href={ogCardUrl}
-                download={`${comp.id}-metatft-1200x630.png`}
-                target="_blank"
-                rel="noreferrer"
-                className={GHOST_BTN_SM}
-              >
-                <ImportGlyph className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
-                <span>{tx('Download PNG', 'Tải PNG')}</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setShowOgPreview(false)}
-                aria-label={tx('Close preview', 'Đóng xem trước')}
-                className="h-7 w-7 inline-flex items-center justify-center rounded-[8px] text-[#9CA3AF] hover:text-white hover:bg-white/[0.06] cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50"
-              >
-                <CloseGlyph className="w-4 h-4" />
-              </button>
-            </div>
-          }
-        >
-          <div className="rounded-[8px] bg-[#111318] p-2 flex justify-center overflow-hidden">
-            <img
-              src={ogCardUrl}
-              alt={localized.name}
-              className="max-h-[280px] w-auto rounded-[4px] object-contain"
-            />
-          </div>
-        </Panel>
-      )}
-
-      {/* Hero */}
-      <div className="relative overflow-hidden bg-[#181B22] border border-white/[0.08] rounded-[10px]">
+      {/* Summary: name, tier, badges, the four stats, then the board and its traits */}
+      <section className="relative overflow-hidden rounded-[10px] bg-[#181B22] p-4">
         {!splashErr && coreRoles.carryChamp?.splashIcon && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[55%] select-none"
+            className="pointer-events-none absolute right-0 top-0 h-44 w-full select-none sm:w-3/5"
             style={{
-              maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
+              maskImage: 'radial-gradient(ellipse at top right, #000 0%, transparent 72%)',
+              WebkitMaskImage: 'radial-gradient(ellipse at top right, #000 0%, transparent 72%)',
             }}
           >
             <img
               src={splashThumb(coreRoles.carryChamp)}
               alt=""
               onError={splashFallback(coreRoles.carryChamp.splashIcon, () => setSplashErr(true))}
-              className="w-full h-full object-cover object-top opacity-20"
+              className="h-full w-full object-cover object-top opacity-15"
             />
           </div>
         )}
 
-        <div className="relative z-10 p-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5 min-w-0">
-              <MetallicTierBadge tier={comp.tier} size="xl" className="mt-0.5" />
-              <div className="min-w-0 space-y-2">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                  <h1 className="font-tft-display text-xl sm:text-2xl text-[#F3F4F6] leading-tight">
-                    {localized.name}
-                  </h1>
-                  <span className={CHIP}>{comp.playstyle}</span>
-                  <span
-                    className={`${CHIP} !text-[#F5A623] !bg-[#F5A623]/10`}
-                    title={tx(
-                      'Total board cost: {cost} gold (1★ = 1x, 2★ = 3x, 3★ = 9x)',
-                      'Tổng giá đội hình: {cost} vàng (1★ = 1x, 2★ = 3x, 3★ = 9x)',
-                      { cost: compGoldCost }
-                    )}
-                  >
-                    <TftGoldCoinIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="font-mono-num">{compGoldCost}</span>
-                    <span>{goldWord}</span>
-                  </span>
-                  <span className={`${CHIP} !text-[#9CA3AF]`}>
-                    {tx('Difficulty', 'Độ khó')}
-                    <span className="text-[#F3F4F6]">{localizeDifficulty(comp.difficulty, lang)}</span>
-                  </span>
-                  <span className={`${CHIP} !text-[#9CA3AF]`}>
-                    {tx('Contested', 'Tranh bài')}
-                    <span className="text-[#F3F4F6]">{localizeContested(comp.contested, lang)}</span>
-                  </span>
-                </div>
-
-                <p className="text-[13px] text-[#9CA3AF]">{localized.subtitle}</p>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {localized.tags.map((tg, idx) => (
-                    <span key={idx} className={CHIP}>
-                      {tg}
-                    </span>
-                  ))}
+        <div className="relative z-10">
+          <div className="flex flex-col gap-x-8 gap-y-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <MetallicTierBadge tier={comp.tier} size="xl" />
+              <div className="min-w-0">
+                <h1 className="font-tft-display text-xl leading-tight text-[#F3F4F6] sm:text-2xl">
+                  {localized.name}
+                </h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <PlaystyleBadge playstyle={comp.playstyle} />
+                  <DifficultyBadge difficulty={comp.difficulty} />
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-start gap-1.5">
-              {comp.units.map((u, idx) => (
-                <ChampPortrait
-                  key={`${u.champId}-${idx}`}
-                  champId={u.champId}
-                  stars={u.stars}
-                  items={u.items}
-                  luxElement={u.luxElement}
-                  size="sm9"
-                  onClick={() => onNavigateDetail({ kind: 'unit', id: u.champId })}
+            {/* Seeded comps with no ranked boards behind them carry placeholder numbers: show a dash */}
+            <div className="grid grid-cols-4 gap-x-4 sm:gap-x-8 lg:shrink-0">
+              <StatBlock label={tx('Avg', 'TB')}>
+                {observed ? (
+                  <span className="inline-flex items-baseline gap-1.5">
+                    <span className="font-mono-num" style={{ color: placeColor(comp.avgPlace) }}>
+                      {comp.avgPlace.toFixed(2)}
+                    </span>
+                    {comp.patchTrend && (
+                      <span className="hidden sm:inline">
+                        <PatchTrendChip trend={comp.patchTrend} />
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <Dash />
+                )}
+              </StatBlock>
+              <StatBlock label={tx('Pick', 'TL chọn')}>
+                {observed ? <span className="font-mono-num">{comp.pickRate.toFixed(1)}%</span> : <Dash />}
+              </StatBlock>
+              <StatBlock label={tx('Win', 'Hạng 1')}>
+                {observed ? <span className="font-mono-num">{comp.winRate.toFixed(1)}%</span> : <Dash />}
+              </StatBlock>
+              <StatBlock label="Top 4">
+                {observed ? <span className="font-mono-num">{comp.top4Rate.toFixed(1)}%</span> : <Dash />}
+              </StatBlock>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-x-6 gap-y-4 lg:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="flex items-center gap-2">
+                  <TftSegmented<BoardStageTab>
+                    size="sm"
+                    ariaLabel={tx('Game stage', 'Giai đoạn')}
+                    value={stageTab}
+                    onChange={setStageTab}
+                    options={[
+                      { value: 'stage2', label: tx('Early', 'Đầu game') },
+                      { value: 'stage3', label: tx('Mid', 'Giữa game') },
+                      { value: 'final', label: tx('Final', 'Cuối game') },
+                    ]}
+                  />
+                  {stageTab !== 'final' && <EstimatedTag lang={lang} />}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[12px] text-[#F5A623]">
+                    <TftGoldCoinIcon className="h-3 w-3 shrink-0" />
+                    <span className="font-mono-num">{stageBoardGoldCost}</span>
+                    <span>{goldWord}</span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={mirrored}
+                    onClick={() => setMirrored((v) => !v)}
+                    className={`${TOGGLE_BASE} ${mirrored ? TOGGLE_ON : TOGGLE_OFF}`}
+                  >
+                    {tx('Mirror', 'Lật góc')}
+                  </button>
+                </div>
+              </div>
+
+              <div className={`${WELL} flex justify-center overflow-x-auto p-3`}>
+                <HexBoard
+                  units={displayedBoard}
+                  onHexClick={(row, col) => {
+                    const hit = displayedBoard.find((u) => u.row === row && u.col === col);
+                    if (hit) onNavigateDetail({ kind: 'unit', id: hit.champId });
+                  }}
+                  className="cursor-pointer"
                 />
+              </div>
+            </div>
+
+            <div className="min-w-0 space-y-4">
+              <div>
+                <h2 className={SECTION_TITLE}>{t('builder.synergies')}</h2>
+                <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  {stageSynergies.map((syn) => (
+                    <TraitBadge
+                      key={syn.trait.apiName}
+                      activeTrait={syn}
+                      onClick={() => onNavigateDetail({ kind: 'trait', id: syn.trait.apiName })}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {lv9CapUnits.length > 0 && (
+                <div>
+                  <h2 className={SECTION_TITLE}>{tx('Add at level 9', 'Thêm ở cấp 9')}</h2>
+                  <div className="mt-2 flex items-center gap-1.5">
+                    {lv9CapUnits.map((champ) => (
+                      <ChampPortrait key={champ.apiName} champId={champ.apiName} size="xs" />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Items per carry, then the carousel order */}
+      {(roleMatrixRows.length > 0 || carouselPlan.length > 0) && (
+        <section className={CARD}>
+          <SectionHead lang={lang} title={tx('Items by unit', 'Trang bị theo tướng')} />
+          {roleMatrixRows.length > 0 && (
+            <div className="mt-3 space-y-1.5">
+              {roleMatrixRows.map((row) => (
+                <div
+                  key={row.unit.champId}
+                  className={`${WELL} grid gap-x-5 gap-y-2 p-2 sm:grid-cols-[190px_minmax(0,1fr)] sm:items-center`}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <ChampPortrait champId={row.unit.champId} stars={row.unit.stars} size="xs" />
+                    <div className="min-w-0">
+                      <EntityLink
+                        kind="unit"
+                        id={row.unit.champId}
+                        className="block cursor-pointer truncate text-[13px] font-semibold text-[#F3F4F6] hover:text-white"
+                      >
+                        {locName(row.champ)}
+                      </EntityLink>
+                      <div className="text-[11px] text-[#8B919C]">{row.roleTitle}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-2">
+                    <div className="space-y-1.5">
+                      {row.bisCombos.length === 0 && row.bisGuideItems.length === 0 && <Dash />}
+                      {row.bisGuideItems.length > 0 && (
+                        <div className="flex items-center gap-1">
+                          {row.bisGuideItems.map((iid, slotIdx) => (
+                            <ItemIconLink key={`${iid}-${slotIdx}`} itemId={iid} size="sm" />
+                          ))}
+                        </div>
+                      )}
+                      {row.bisCombos.map((combo, cIdx) => (
+                        <div key={cIdx} className="flex items-center gap-3">
+                          <div className="flex items-center gap-1">
+                            {combo.items.map((iid, slotIdx) => (
+                              <ItemIconLink key={`${iid}-${slotIdx}`} itemId={iid} size="sm" />
+                            ))}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2.5 text-xs">
+                            <span
+                              className="w-9 text-right font-mono-num font-semibold"
+                              style={{ color: placeColor(combo.avgPlace) }}
+                              title={tx('Avg place with this build', 'Hạng TB với bộ đồ này')}
+                            >
+                              {combo.avgPlace.toFixed(2)}
+                            </span>
+                            <span
+                              className="w-12 font-semibold"
+                              style={{ color: deltaColor(combo.placeDelta) }}
+                              title={tx('Change vs the comp average', 'Chênh lệch so với TB đội hình')}
+                            >
+                              <PlaceDelta delta={combo.placeDelta} />
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {row.replacements.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <span className={LABEL}>{tx('Swap', 'Thay thế')}</span>
+                        <div className="flex items-center gap-1">
+                          {row.replacements.map((alt) => (
+                            <ItemIconLink key={alt.apiName} itemId={alt.apiName} size="xs" />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {carouselPlan.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className={`${LABEL} mr-1`}>{tx('Carousel', 'Đi chợ')}</span>
+              {carouselPlan.map(({ itemId, buildsInto }, idx) => (
+                <span key={itemId} className={`${WELL} inline-flex items-center gap-1.5 py-1 pl-2 pr-1.5`}>
+                  <span className="font-mono-num text-[11px] text-[#8B919C]">{idx + 1}</span>
+                  <ItemIconLink itemId={itemId} size="sm" />
+                  {buildsInto.length > 0 && (
+                    <>
+                      <ChevronGlyph direction="right" className="h-3 w-3 text-[#848B98]" />
+                      {buildsInto.map((bid) => (
+                        <ItemIconLink key={bid} itemId={bid} size="xs" />
+                      ))}
+                    </>
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Core / flex units, from the comp's observed boards */}
+      {hasPresence && (
+        <section className={CARD}>
+          <SectionHead lang={lang} title={tx('Core and flex units', 'Tướng cốt lõi và linh hoạt')} />
+          <div className="mt-3 grid gap-1.5 md:grid-cols-2">
+            <UnitShareRow
+              label={tx('Core', 'Cốt lõi')}
+              hint={tx('On at least 80% of boards', 'Có trong từ 80% đội hình trở lên')}
+              units={comp.coreUnits ?? []}
+            />
+            <UnitShareRow
+              label={tx('Flex', 'Linh hoạt')}
+              hint={tx('On 30% to 80% of boards', 'Có trong 30% đến 80% đội hình')}
+              units={comp.flexUnits ?? []}
+            />
+          </div>
+        </section>
+      )}
+
+      {/* Leveling plan as a short stage timeline; the action text sits in each tile's hint */}
+      <section className={CARD}>
+        <SectionHead lang={lang} title={tx('Leveling plan', 'Lộ trình lên cấp')} estimated />
+        <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
+          {checkpoints.map((cp) => (
+            <HintTooltip
+              key={cp.stage}
+              className="block"
+              title={tx('Stage {stage}', 'Vòng {stage}', { stage: cp.stage })}
+              text={cp.action}
+            >
+              <div tabIndex={0} className={`${WELL} cursor-help space-y-0.5 px-2.5 py-2 text-[12px]`}>
+                <div className="font-mono-num text-[13px] font-semibold text-[#F3F4F6]">{cp.stage}</div>
+                <div className="text-[#E5E7EB]">
+                  <MonoNums text={cp.level} />
+                </div>
+                <div className="text-[#F5A623]">
+                  <MonoNums text={cp.goldFloor} />
+                </div>
+                <div className="inline-flex items-center gap-1 text-[#E5E7EB]">
+                  <TftStatIcon stat="hp" className="h-3 w-3" />
+                  <MonoNums text={cp.safeHp} />
+                </div>
+              </div>
+            </HintTooltip>
+          ))}
+        </div>
+      </section>
+
+      {/* Augments and the short game plan */}
+      <div className="grid gap-3 lg:grid-cols-12">
+        {recommendedAugments.length > 0 && (
+          <section className={`${CARD} lg:col-span-7`}>
+            <SectionHead lang={lang} title={t('comps.drawer.augments')} />
+            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+              {recommendedAugments.map((aug) => (
+                <AugmentTooltipTrigger key={aug.apiName} augmentId={aug.apiName} className="block">
+                  <EntityLink
+                    kind="augment"
+                    id={aug.apiName}
+                    className={`${WELL} group flex cursor-pointer items-center gap-2.5 p-2`}
+                  >
+                    <img
+                      src={aug.icon}
+                      alt={locName(aug)}
+                      className="h-8 w-8 shrink-0 rounded-[6px] bg-[#181B22] object-cover"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-semibold text-[#F3F4F6]">{locName(aug)}</div>
+                      <div className={`text-[11px] font-medium ${augLevelColor(aug.tierLevel)}`}>
+                        {t(`aug.level.${aug.tierLevel}` as const)}
+                      </div>
+                    </div>
+                  </EntityLink>
+                </AugmentTooltipTrigger>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className={`${CARD} ${recommendedAugments.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'}`}>
+          <SectionHead lang={lang} title={tx('Game plan', 'Hướng dẫn chơi')} />
+          <div className="mt-3 space-y-3">
+            <div>
+              <div className={LABEL}>{tx('When to play', 'Khi nào nên chơi')}</div>
+              <ul className="mt-1.5 space-y-1">
+                {localized.whenToPlay.map((cond, idx) => (
+                  <PlanLine key={idx}>{cond}</PlanLine>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <div className={LABEL}>{tx('Stage by stage', 'Lộ trình theo vòng')}</div>
+              <ul className="mt-1.5 space-y-1">
+                {localized.guide.map((step, idx) => (
+                  <PlanLine key={idx}>{step}</PlanLine>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Secondary, collapsed */}
+      {placeBuckets && (
+        <Fold title={tx('Placement spread', 'Phân bố hạng')}>
+          <div className="max-w-[420px]">
+            <PlaceBars hist={placeBuckets} />
+            <div className="mt-1 grid grid-cols-8 gap-1.5 text-center font-mono-num text-[11px] text-[#D1D5DB]">
+              {placeBuckets.map((pct, idx) => (
+                <span key={idx}>{pct.toFixed(0)}%</span>
               ))}
             </div>
           </div>
-
-          {/* Stat strip: label above value, no boxes */}
-          <div className="mt-4 pt-4 border-t border-white/[0.06] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-x-8 gap-y-4 items-end">
-            <div className={`grid grid-cols-3 gap-x-4 gap-y-4 ${observed && comp.patchTrend ? 'lg:grid-cols-6' : 'lg:grid-cols-5'}`}>
-              {/* Seeded comps with no ranked boards behind them carry placeholder numbers: show a dash */}
-              <StatBlock label={t('comps.metric.avgPlace')}>
-                {observed ? (
-                  <span className="font-mono-num" style={{ color: placeColor(comp.avgPlace) }}>
-                    {comp.avgPlace.toFixed(2)}
-                  </span>
-                ) : (
-                  <span className="font-mono-num text-[#848B98]">—</span>
-                )}
-              </StatBlock>
-              <StatBlock label={tx('Place vs 4.5', 'Chênh lệch')}>
-                {observed ? (
-                  <span style={{ color: deltaColor(compDelta) }}>
-                    <PlaceDelta delta={compDelta} />
-                  </span>
-                ) : (
-                  <span className="font-mono-num text-[#848B98]">—</span>
-                )}
-              </StatBlock>
-              {observed && comp.patchTrend && (
-                <StatBlock label={tx('Vs previous patch', 'So với bản trước')}>
-                  <PatchTrendChip trend={comp.patchTrend} className="!text-[15px]" />
-                </StatBlock>
-              )}
-              <StatBlock label={t('comps.metric.top4')}>
-                <span className="font-mono-num">{observed ? `${comp.top4Rate.toFixed(1)}%` : '—'}</span>
-              </StatBlock>
-              <StatBlock label={t('comps.metric.win')}>
-                <span className="font-mono-num">{observed ? `${comp.winRate.toFixed(1)}%` : '—'}</span>
-              </StatBlock>
-              <StatBlock label={t('comps.metric.pick')}>
-                <span className="font-mono-num">{observed ? `${comp.pickRate.toFixed(2)}%` : '—'}</span>
-              </StatBlock>
-            </div>
-
-            {placeBuckets && (
-              <div className="min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-[11px] text-[#8B919C]">
-                    {tx('Placement spread', 'Phân bố hạng')}
-                  </span>
-                  <PlaceSparkline1To8
-                    hist={placeBuckets}
-                    avgPlace={comp.avgPlace}
-                    width={112}
-                    height={28}
-                  />
-                </div>
-                <div className="mt-2 grid grid-cols-8 text-center font-mono-num">
-                  {placeBuckets.map((pct, idx) => (
-                    <div key={idx}>
-                      <div className="text-[10px] leading-none text-[#8B919C]">{idx + 1}</div>
-                      <div className="mt-1 text-[11px] leading-none text-[#D1D5DB]">
-                        {pct.toFixed(0)}%
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Board by stage */}
-      <Panel
-        lang={lang}
-        title={tx('Board by stage', 'Đội hình theo giai đoạn')}
-        subtitle={
-          stageTab === 'final'
-            ? tx(
-                'Suggested positioning. Click a champion for details.',
-                'Gợi ý xếp vị trí. Nhấn vào tướng để xem chi tiết.'
-              )
-            : tx('Derived from the final board, not measured data.', 'Suy ra từ đội hình cuối, không phải dữ liệu đo.')
-        }
-        estimated={stageTab !== 'final'}
-        right={
-          <TftSegmented<BoardStageTab>
-            size="sm"
-            ariaLabel={tx('Game stage', 'Giai đoạn')}
-            value={stageTab}
-            onChange={setStageTab}
-            options={[
-              { value: 'stage2', label: tx('Early', 'Đầu game') },
-              { value: 'stage3', label: tx('Mid', 'Giữa game') },
-              { value: 'final', label: tx('Final', 'Cuối game') },
-            ]}
-          />
-        }
-      >
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-x-6 gap-y-5">
-          <div className="xl:col-span-7 min-w-0 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#9CA3AF]">
-                <span>
-                  <span className="font-mono-num text-[#E5E7EB]">{displayedBoard.length}</span>{' '}
-                  {tx('units', 'tướng')}
-                </span>
-                <span className="text-[#848B98]" aria-hidden="true">
-                  ·
-                </span>
-                <span className="inline-flex items-center gap-1 text-[#F5A623]">
-                  <TftGoldCoinIcon className="w-3 h-3 shrink-0" />
-                  <span className="font-mono-num">{stageBoardGoldCost}</span>
-                  <span>{goldWord}</span>
-                </span>
-              </span>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  aria-pressed={mirrored}
-                  onClick={() => setMirrored((v) => !v)}
-                  className={`${TOGGLE_BASE} ${mirrored ? TOGGLE_ON : TOGGLE_OFF}`}
-                >
-                  {tx('Mirror', 'Lật góc')}
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-[#111318] rounded-[8px] p-3 overflow-x-auto flex justify-center">
-              <HexBoard
-                units={displayedBoard}
-                onHexClick={(row, col) => {
-                  const hit = displayedBoard.find((u) => u.row === row && u.col === col);
-                  if (hit) onNavigateDetail({ kind: 'unit', id: hit.champId });
-                }}
-                className="cursor-pointer"
-              />
-            </div>
-
-            <p className="text-xs leading-relaxed text-[#D1D5DB]">
-              <span className="font-semibold text-[#F3F4F6]">{stagePlan.lead}</span> {stagePlan.text}
-            </p>
-          </div>
-
-          <div className="xl:col-span-5 min-w-0 space-y-5 xl:border-l xl:border-white/[0.06] xl:pl-6">
-            <div className="space-y-2.5">
-              <div>
-                <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
-                  {t('builder.synergies')}{' '}
-                  <span className="font-mono-num text-[#8B919C]">{stageSynergies.length}</span>
-                </h3>
-                <p className="mt-1 text-[11px] text-[#8B919C]">
-                  {tx('Click a trait for details.', 'Nhấn vào tộc/hệ để xem chi tiết.')}
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                {stageSynergies.map((syn) => (
-                  <TraitBadge
-                    key={syn.trait.apiName}
-                    activeTrait={syn}
-                    onClick={() => onNavigateDetail({ kind: 'trait', id: syn.trait.apiName })}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-5 border-t border-white/[0.06] space-y-2.5">
-              <div>
-                <h3 className="text-[13px] font-semibold text-[#F3F4F6]">
-                  {tx('Extra units at level 9', 'Tướng thêm ở cấp 9')}
-                </h3>
-                <p className="mt-1 text-[11px] text-[#8B919C]">
-                  {tx('5-cost units that fit the active traits.', 'Tướng 5 vàng hợp với tộc/hệ đang có.')}
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {lv9CapUnits.map(({ champ, sharedTrait }) => (
-                  <EntityLink
-                    key={champ.apiName}
-                    kind="unit"
-                    id={champ.apiName}
-                    className="flex items-center gap-2 min-w-0 cursor-pointer group"
-                  >
-                    <ChampPortrait champId={champ.apiName} size="xs" showCost link={false} />
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#F3F4F6] truncate">
-                        {locName(champ)}
-                      </div>
-                      {sharedTrait && (
-                        <div className="text-[11px] text-[#8B919C] truncate">+{sharedTrait}</div>
-                      )}
-                      {bundledStatsObserved() && (
-                        <div
-                          className="text-[11px] font-mono-num font-semibold"
-                          style={{ color: placeColor(champ.avgPlace) }}
-                        >
-                          {champ.avgPlace.toFixed(2)}
-                        </div>
-                      )}
-                    </div>
-                  </EntityLink>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </Panel>
-
-      {/* Core / flex units, from the comp's observed boards */}
-      {observed && ((comp.coreUnits?.length ?? 0) > 0 || (comp.flexUnits?.length ?? 0) > 0) && (
-        <Panel
-          lang={lang}
-          title={tx('Core and flex units', 'Tướng cốt lõi và linh hoạt')}
-          subtitle={tx(
-            'Share of ranked boards of this comp that field each unit.',
-            'Tỉ lệ đội hình xếp hạng của đội hình này có mặt từng tướng.'
-          )}
-        >
-          <UnitPresenceBlock comp={comp} />
-        </Panel>
+        </Fold>
       )}
 
-      {/* Item priority per unit */}
-      <Panel
-        lang={lang}
-        title={tx('Item priority per unit', 'Ưu tiên trang bị theo từng tướng')}
-        subtitle={tx(
-          'Click a champion or item for details. Place is the comp average plus the build change.',
-          'Nhấn vào tướng hoặc trang bị để xem chi tiết. Hạng TB tính theo hạng TB của đội hình cộng chênh lệch của bộ đồ.'
-        )}
-      >
-        <div className="divide-y divide-white/[0.06]">
-          {roleMatrixRows.map((row) => (
-            <div
-              key={row.unit.champId}
-              className="py-4 first:pt-0 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-3 items-center"
-            >
-              <div className="lg:col-span-3 flex items-center gap-3 min-w-0">
-                <ChampPortrait
-                  champId={row.unit.champId}
-                  stars={row.unit.stars}
-                  items={row.unit.items}
-                  luxElement={row.unit.luxElement}
-                  size="md"
-                  onClick={() => onNavigateDetail({ kind: 'unit', id: row.unit.champId })}
-                />
-                <div className="min-w-0 space-y-0.5">
-                  <EntityLink
-                    kind="unit"
-                    id={row.unit.champId}
-                    className="block text-[13px] font-semibold text-[#F3F4F6] hover:text-white truncate cursor-pointer"
-                  >
-                    {locName(row.champ)}
-                  </EntityLink>
-                  <div className="text-[11px] text-[#9CA3AF]">{row.roleTitle}</div>
-                  <div className="text-[11px] text-[#8B919C]">
-                    {tx('Priority', 'Ưu tiên')}{' '}
-                    <span className="font-mono-num">{row.priorityRank}</span>
-                    {' · '}
-                    {tx('target', 'mục tiêu')}{' '}
-                    <span className="font-mono-num">{row.unit.stars}★</span>
-                  </div>
-                </div>
+      <Fold title={tx('Scouting and matchups', 'Do thám đối thủ')}>
+        <div className="grid gap-1.5 md:grid-cols-2">
+          {scoutingChecklist.map((item, idx) => (
+            <div key={idx} className={`${WELL} space-y-1 p-2.5`}>
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-xs font-semibold text-[#F3F4F6]">{item.title}</span>
+                <span className="inline-flex h-[18px] shrink-0 items-center whitespace-nowrap rounded-[4px] bg-white/[0.06] px-1.5 text-[10px] font-medium text-[#9CA3AF]">
+                  {item.tag}
+                </span>
               </div>
-
-              <div className="lg:col-span-4 space-y-2">
-                {(row.bisCombos.length > 0 || row.bisGuideItems.length > 0) && (
-                  <div className="text-[11px] text-[#8B919C]">
-                    {tx('Best 3-item builds', 'Bộ 3 món tốt nhất')}
-                  </div>
-                )}
-                <div className="space-y-2">
-                  {row.bisGuideItems.length > 0 && (
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-1">
-                        {row.bisGuideItems.map((iid, slotIdx) => (
-                          <ItemIconLink key={`${iid}-${slotIdx}`} itemId={iid} size="sm" />
-                        ))}
-                      </div>
-                      <span className="text-[11px] text-[#848B98] ml-auto lg:ml-0">
-                        {tx('Guide', 'Gợi ý')}
-                      </span>
-                    </div>
-                  )}
-                  {row.bisCombos.map((combo, cIdx) => (
-                    <div key={cIdx} className="flex items-center gap-4">
-                      <div className="flex items-center gap-1">
-                        {combo.items.map((iid, slotIdx) => (
-                          <ItemIconLink key={`${iid}-${slotIdx}`} itemId={iid} size="sm" />
-                        ))}
-                      </div>
-                      <div className="flex items-center gap-3 text-xs shrink-0 ml-auto lg:ml-0">
-                        <span
-                          className="w-10 text-right font-mono-num font-semibold"
-                          style={{ color: placeColor(combo.avgPlace) }}
-                        >
-                          {combo.avgPlace.toFixed(2)}
-                        </span>
-                        <span
-                          className="w-14 text-right font-semibold"
-                          style={{ color: deltaColor(combo.placeDelta) }}
-                        >
-                          <PlaceDelta delta={combo.placeDelta} />
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 space-y-2">
-                <div className="text-[11px] text-[#8B919C]">
-                  {tx('Swap-in items', 'Món thay thế')}
-                </div>
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                  {row.replacements.map((alt) => (
-                    <EntityLink
-                      key={alt.apiName}
-                      kind="item"
-                      id={alt.apiName}
-                      className="flex items-center gap-2 min-w-0 cursor-pointer group"
-                    >
-                      <ItemIcon itemId={alt.apiName} size="xs" />
-                      <span className="text-[11px] text-[#D1D5DB] group-hover:text-white truncate">
-                        {locName(alt)}
-                      </span>
-                    </EntityLink>
-                  ))}
-                </div>
-              </div>
+              <p className="text-xs leading-relaxed text-[#9CA3AF]">{item.rule}</p>
             </div>
           ))}
         </div>
-      </Panel>
+      </Fold>
 
-      {/* Economy by stage */}
-      <Panel
-        lang={lang}
-        title={tx('Economy by stage', 'Kinh tế theo vòng')}
-        subtitle={tx(
-          'Sample checkpoints for {playstyle}. Not measured data.',
-          'Mốc mẫu cho lối chơi {playstyle}. Không phải số liệu đo.',
-          { playstyle: comp.playstyle }
-        )}
-        estimated
-      >
-        <div className="space-y-5">
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold text-[#F3F4F6]">
-              {tx('Carousel priority', 'Ưu tiên đi chợ')}
-            </h3>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
-              {comp.carouselPriority.map((rawCompId, idx) => {
-                const normId = resolveCanonicalItemId(rawCompId);
-                const compItem = itemById.get(normId);
-                if (!compItem) return null;
-
-                const buildsInto: string[] = [];
-                for (const u of comp.units) {
-                  for (const eqRaw of u.items) {
-                    const eq = itemById.get(resolveCanonicalItemId(eqRaw));
-                    if (
-                      eq &&
-                      eq.composition.map(resolveCanonicalItemId).includes(normId) &&
-                      !buildsInto.includes(eq.apiName)
-                    ) {
-                      buildsInto.push(eq.apiName);
-                    }
-                  }
-                }
-
-                return (
-                  <React.Fragment key={`${normId}-${idx}`}>
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-[11px] font-mono-num text-[#8B919C]">{idx + 1}</span>
-                      <ItemIconLink itemId={compItem.apiName} size="md" />
-                      <div>
-                        <EntityLink
-                          kind="item"
-                          id={compItem.apiName}
-                          className="inline-block text-xs font-semibold text-[#F3F4F6] hover:text-white cursor-pointer"
-                        >
-                          {locName(compItem)}
-                        </EntityLink>
-                        {buildsInto.length > 0 && (
-                          <div className="flex items-center gap-1 mt-1">
-                            <ChevronGlyph direction="right" className="w-3 h-3 text-[#848B98]" />
-                            {buildsInto.slice(0, 3).map((bid) => (
-                              <ItemIconLink key={bid} itemId={bid} size="xs" />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {idx < comp.carouselPriority.length - 1 && (
-                      <ChevronGlyph direction="right" className="w-4 h-4 text-[#848B98]" />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="text-xs">
-            <div className="hidden md:grid grid-cols-[64px_96px_132px_96px_minmax(0,1fr)] items-center gap-3 pb-2 text-[11px] text-[#8B919C] border-b border-white/[0.06]">
-              <span>{tx('Stage', 'Vòng')}</span>
-              <span>{tx('Level', 'Cấp')}</span>
-              <span>{tx('Gold', 'Mốc vàng')}</span>
-              <span>{tx('Safe HP', 'Ngưỡng máu')}</span>
-              <span>{tx('What to do', 'Việc cần làm')}</span>
-            </div>
-
-            <div className="divide-y divide-white/[0.06]">
-              {checkpoints.map((cp) => (
-                <div
-                  key={cp.stage}
-                  className="grid grid-cols-1 md:grid-cols-[64px_96px_132px_96px_minmax(0,1fr)] md:items-center gap-1.5 md:gap-3 py-2.5"
-                >
-                  <div className="flex items-center justify-between gap-3 md:block">
-                    <span className="font-mono-num font-semibold text-[#F3F4F6]">{cp.stage}</span>
-                    <span className="md:hidden text-[11px] text-[#9CA3AF] text-right">
-                      <MonoNums text={`${cp.level} · ${cp.goldFloor} · ${cp.safeHp}`} />
-                    </span>
-                  </div>
-                  <span className="hidden md:inline text-[#E5E7EB]">
-                    <MonoNums text={cp.level} />
-                  </span>
-                  <span className="hidden md:inline text-[#F5A623]">
-                    <MonoNums text={cp.goldFloor} />
-                  </span>
-                  <span className="hidden md:inline-flex items-center gap-1 text-[#E5E7EB]">
-                    <TftStatIcon stat="hp" className="w-3 h-3" />
-                    <span>
-                      <MonoNums text={cp.safeHp} />
-                    </span>
-                  </span>
-                  <span className="text-[#D1D5DB] leading-relaxed">{cp.action}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Panel>
-
-      {/* Augments, wisps, game plan, scouting */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-3">
-        <div className="xl:col-span-7 min-w-0 space-y-3">
-          <Panel
-            lang={lang}
-            title={t('comps.drawer.augments')}
-            subtitle={tx(
-              'Silver, gold and prismatic. Click one for details.',
-              'Bạc, vàng và Kim Cương. Nhấn vào lõi để xem chi tiết.'
-            )}
-          >
-            <div className="divide-y divide-white/[0.06]">
-              {recommendedAugments.map((aug) => {
-                const levelCls =
-                  aug.tierLevel === 3
-                    ? 'text-[#E5E7EB] bg-white/[0.10]'
-                    : aug.tierLevel === 2
-                      ? 'text-[#F5A623] bg-[#F5A623]/10'
-                      : 'text-[#9CA3AF] bg-white/[0.06]';
-
-                return (
-                  <AugmentTooltipTrigger
-                    key={aug.apiName}
-                    augmentId={aug.apiName}
-                    className="block"
-                  >
-                    <EntityLink
-                      kind="augment"
-                      id={aug.apiName}
-                      className="py-2.5 flex items-center justify-between gap-3 cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <img
-                          src={aug.icon}
-                          alt={locName(aug)}
-                          className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-semibold text-[#F3F4F6] truncate">
-                              {locName(aug)}
-                            </span>
-                            <span
-                              className={`px-1.5 h-[18px] inline-flex items-center rounded-[4px] text-[10px] font-medium shrink-0 ${levelCls}`}
-                            >
-                              {t(`aug.level.${aug.tierLevel}` as const)}
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-[#8B919C] truncate mt-0.5">
-                            {locDesc(aug)}
-                          </div>
-                        </div>
-                      </div>
-
-                    </EntityLink>
-                  </AugmentTooltipTrigger>
-                );
-              })}
-            </div>
-          </Panel>
-
-          <Panel
-            lang={lang}
-            title={t('db.sub.wisps')}
-            subtitle={tx('Suggested by playstyle. No measured data.', 'Gợi ý theo lối chơi. Chưa có số liệu đo.')}
-            estimated
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-4">
-              {recommendedWisps.map((wisp) => (
-                <div key={wisp.apiName} className="space-y-2 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <img
-                        src={wisp.icon}
-                        alt={locName(wisp)}
-                        className="w-8 h-8 rounded-[6px] bg-[#111318] object-cover shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#F3F4F6] truncate">
-                          {locName(wisp)}
-                        </div>
-                        <div className="text-[11px] text-[#8B919C]">
-                          {localizeWispCategory(wisp.category, lang)}
-                        </div>
-                      </div>
-                    </div>
-                    <span
-                      className={`w-5 h-[18px] inline-flex items-center justify-center rounded-[4px] text-[10px] font-semibold shrink-0 ${gradeCls(
-                        wisp.tier
-                      )}`}
-                    >
-                      {wisp.tier}
-                    </span>
-                  </div>
-                  <p className="text-[11px] leading-snug text-[#D1D5DB]">{locDesc(wisp)}</p>
-                  <div className="text-[11px] text-[#F5A623]">
-                    <span className="font-mono-num">{wisp.cost}</span> {goldWord}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Panel>
-        </div>
-
-        <div className="xl:col-span-5 min-w-0 space-y-3">
-          <Panel lang={lang} title={tx('Game plan', 'Hướng dẫn chơi')}>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-[#F3F4F6]">
-                  {tx('When to play', 'Khi nào nên chơi')}
-                </h3>
-                <ul className="space-y-1.5">
-                  {localized.whenToPlay.map((cond, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-[#D1D5DB] leading-relaxed">
-                      <span
-                        aria-hidden="true"
-                        className="mt-[7px] w-1 h-1 rounded-full bg-[#848B98] shrink-0"
-                      />
-                      <span>{cond}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="pt-4 border-t border-white/[0.06] space-y-2">
-                <h3 className="text-xs font-semibold text-[#F3F4F6]">
-                  {tx('Stage-by-stage plan', 'Lộ trình theo vòng')}
-                </h3>
-                <ol className="space-y-1.5">
-                  {localized.guide.map((step, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-[#D1D5DB] leading-relaxed">
-                      <span className="w-3 shrink-0 font-mono-num text-[#8B919C]">{idx + 1}</span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </Panel>
-
-          <Panel lang={lang} title={tx('Scouting and matchups', 'Do thám đối thủ')}>
-            <div className="divide-y divide-white/[0.06]">
-              {scoutingChecklist.map((item, idx) => (
-                <div key={idx} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#F3F4F6]">{item.title}</span>
-                    <span className="px-1.5 h-[18px] inline-flex items-center rounded-[4px] bg-white/[0.06] text-[10px] font-medium text-[#9CA3AF] whitespace-nowrap shrink-0">
-                      {item.tag}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#9CA3AF] leading-relaxed">{item.rule}</p>
-                </div>
-              ))}
-            </div>
-          </Panel>
-        </div>
-      </div>
+      {shareOpen && (
+        <ShareImageDialog
+          imageUrl={ogCardUrl}
+          alt={localized.name}
+          fileName={`${comp.id}-metatft-1200x630.png`}
+          linkCopied={linkCopied}
+          onCopyLink={handleCopyShareUrl}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </div>
   );
 };
