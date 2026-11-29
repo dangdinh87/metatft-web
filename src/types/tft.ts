@@ -107,6 +107,8 @@ export interface Augment {
   desc: string;
   descEn?: string;
   icon: string;
+  /** No official art yet: icon is the neutral "?" tile (/tft/augment-unknown.svg) */
+  iconPending?: boolean;
   tierLevel: 1 | 2 | 3; // 1=Silver, 2=Gold, 3=Prismatic
   tierRank: TierRank;
   category?: 'Kinh tế' | 'Trang bị' | 'Giao tranh' | 'Tộc/Hệ';

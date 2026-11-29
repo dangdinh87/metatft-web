@@ -9919,7 +9919,7 @@
       "nameEn": "Big Solo",
       "desc": "Các Bias Heartsteel của bạn nhận thêm 150% mọi hiệu ứng thưởng Heartsteel đang kích hoạt. Nhận 1 Sett, 1 Kayn và 1 Ezreal.",
       "descEn": "Your Heartsteel Biases gain 150% more of all active Heartsteel bonuses. Gain a Sett, a Kayn, and an Ezreal.",
-      "icon": "/tft/set19/traits/heartsteel.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -9932,7 +9932,8 @@
       "avgPlace": 4.16,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_Augment19_Heartsteel_SmallSquad",
@@ -9940,7 +9941,7 @@
       "nameEn": "Small Squad",
       "desc": "Khi triển khai ít hơn 3 tướng Heartsteel, tăng các chỉ số cộng thêm của họ thêm 125%. Nhận 1 Sett và 1 Ezreal.",
       "descEn": "When you field 3 or fewer Heartsteel champions, increase their bonuses by 125%. Gain a Sett and an Ezreal.",
-      "icon": "/tft/set19/traits/heartsteel.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -9953,7 +9954,8 @@
       "avgPlace": 3.67,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_BacklineBlueprint",
@@ -10250,7 +10252,7 @@
       "nameEn": "Dance Party",
       "desc": "Khi bạn thắng giao tranh, mỗi tướng sống sót có 5% tỉ lệ rơi ra 1 vàng. Tỉ lệ này tăng thêm 15% với mỗi tướng Biên Đạo bạn đang triển khai. Nhận 2 tướng Biên Đạo.",
       "descEn": "When you win combat, each surviving champion has a 5% chance to drop 1 gold. The chance increases by 15% for each Choreographer you're fielding. Gain 2 Choreographers.",
-      "icon": "/tft/set19/traits/choreographer.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -10261,7 +10263,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_Classical19_CombatAugment",
@@ -10269,7 +10272,7 @@
       "nameEn": "Immortalized in Theater",
       "desc": "3 đồng minh đầu tiên bị hạ gục trong mỗi giao tranh sẽ hóa thành tượng. Khi các bức tượng bị phá hủy, chúng Mê Hoặc kẻ địch liền kề trong 4 giây. Nhận 1 Katarina và 1 Renata Glasc.",
       "descEn": "The first 3 allies to die each combat become statues. When the statues die, they Captivate adjacent enemies for 4 seconds. Gain a Katarina and a Renata Glasc.",
-      "icon": "/tft/set19/traits/classical.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -10282,7 +10285,8 @@
       "avgPlace": 3.9,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_ClearMind",
@@ -10465,7 +10469,7 @@
       "nameEn": "Deathbringer",
       "desc": "Sau mỗi 2 mạng hạ gục của các tướng Rock hoặc Thần Tượng Hỏa Ngục, hắn nhận vĩnh viễn 15 Máu cùng 2% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật. Nhận 1 Varus, 1 Olaf và 1 Camille.",
       "descEn": "Every 2 takedowns by Rock champions or the Infernal Idol permanently grants him 15 Health and 2% Attack Damage and Ability Power. Gain a Varus, an Olaf, and a Camille.",
-      "icon": "/tft/set19/traits/rock.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -10476,7 +10480,8 @@
       "avgPlace": 4.17,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_DemonVision19_RockAllNite",
@@ -10484,7 +10489,7 @@
       "nameEn": "Rock All Nite",
       "desc": "Các tướng Rock nhận 10% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật. Mỗi 2 giây Thần Tượng Hỏa Ngục tồn tại, họ nhận thêm 1%. Nhận 1 Varus, 1 Olaf và 1 Camille.",
       "descEn": "Rock champions gain 10% Attack Damage and Ability Power. Every 2 seconds the Infernal Idol lives, they gain 1% more. Gain a Varus, an Olaf, and a Camille.",
-      "icon": "/tft/set19/traits/rock.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -10497,7 +10502,8 @@
       "avgPlace": 4.17,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_DoubleTrouble",
@@ -10776,7 +10782,7 @@
       "nameEn": "reroll.exe",
       "desc": "Khi bắt đầu mỗi giai đoạn, bao gồm cả giai đoạn này, nhận 2 lượt đổi miễn phí, cộng thêm 1 cho mỗi 250 Hyperpop Phấn Khích bạn có. Nhận 1 Ziggs 2 sao.",
       "descEn": "At the start of every stage, including this one, gain 2 free rerolls, plus 1 for every 250 Hyperpop Hype you have. Gain a 2-star Ziggs.",
-      "icon": "/tft/set19/traits/hyperpop.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -10787,7 +10793,8 @@
       "avgPlace": 3.91,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_GoldDestiny",
@@ -11025,7 +11032,7 @@
       "nameEn": "Forever Burning Brighter",
       "desc": "Các tướng Ionic Spark của bạn nhận 5% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật, tăng vĩnh viễn thêm 1% với mỗi 50 món quà từ người hâm mộ. Nhận 1 Elise, 1 Yunara và 1 Annie.",
       "descEn": "Your Ionic Spark champions gain 5% Attack Damage and Ability Power, increased permanently by 1% for every 50 gifts given by fans. Gain an Elise, a Yunara, and an Annie.",
-      "icon": "/tft/set19/traits/ionic-spark.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11036,7 +11043,8 @@
       "avgPlace": 3.93,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_IonicSpark19_LightUpTheSky",
@@ -11044,7 +11052,7 @@
       "nameEn": "Light up the Sky",
       "desc": "Sau mỗi 3 giây, 3 kẻ địch có Máu cao nhất chịu sát thương phép bằng 5% Máu tối đa + 1% với mỗi tướng Ionic Spark bạn đang triển khai. Nhận 1 Elise, 1 Yunara và 1 Annie.",
       "descEn": "Every 3 seconds, the 3 highest Health enemies take 5% max Health magic damage + 1% for every Ionic Spark champion you have fielded. Gain an Elise, a Yunara, and an Annie.",
-      "icon": "/tft/set19/traits/ionic-spark.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11057,7 +11065,8 @@
       "avgPlace": 4.05,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_IonicSpark19_OurHeartsAligned",
@@ -11065,7 +11074,7 @@
       "nameEn": "Our Hearts Aligned",
       "desc": "Mỗi khi các tướng Ionic Spark tiêu hao tổng cộng 650 Năng Lượng, họ nhận được Lá Chắn bằng 10% Máu tối đa trong 6 giây. Nhận 1 Elise, 1 Yunara và 1 Annie.",
       "descEn": "Every time Ionic Spark champions collectively spend 650 Mana, they all gain a 10% max Health Shield for 6 seconds. Gain an Elise, a Yunara, and an Annie.",
-      "icon": "/tft/set19/traits/ionic-spark.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11077,7 +11086,8 @@
       "avgPlace": 4,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_ItsMeBaby",
@@ -11105,7 +11115,7 @@
       "nameEn": "Dig on This",
       "desc": "Các tướng Jazz của bạn nhận thêm 150% Máu và Khuếch Đại Sát Thương từ tộc/hệ Jazz. Nhận 1 Lucian và 1 Galio.",
       "descEn": "Your Jazz champions gain 150% increased Health and Damage Amp from the Jazz trait. Gain a Lucian and a Galio.",
-      "icon": "/tft/set19/traits/jazz.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11117,7 +11127,8 @@
       "avgPlace": 4.04,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_JeweledLotus_I",
@@ -11145,7 +11156,7 @@
       "nameEn": "Running Wild",
       "desc": "Khi Bắt Đầu Giao Tranh, 2 tướng K/DA mạnh nhất không có 3 trang bị của bạn sẽ nhận một trang bị khuyên dùng tạm thời và 30 Máu. Nhận 1 Neeko và 1 Lillia.",
       "descEn": "At Combat Start, your 2 strongest K/DA champions without 3 items get a temporary recommended item and 30 Health. Gain a Neeko and a Lillia.",
-      "icon": "/tft/set19/traits/k-da.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11157,7 +11168,8 @@
       "avgPlace": 4.45,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_KDA19_StarPower",
@@ -11467,7 +11479,7 @@
       "nameEn": "Gathering Storm",
       "desc": "Các tướng Pentakill của bạn nhận vĩnh viễn 8 Máu mỗi khi tộc/hệ Pentakill hành quyết một kẻ địch. Nhận 1 Olaf, 1 Gnar và 1 Karthus.",
       "descEn": "Your Pentakill champions gain 8 Health permanently every time the Pentakill trait executes an enemy. Gain an Olaf, a Gnar, and a Karthus.",
-      "icon": "/tft/set19/traits/pentakill.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11478,7 +11490,8 @@
       "avgPlace": 4.29,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_Pilfer",
@@ -11566,7 +11579,7 @@
       "nameEn": "High Rolling",
       "desc": "Khi tướng Ngoại Đạo tiêu diệt kẻ địch, có cơ hội rớt ra báu vật, xác suất tăng theo Tỉ Lệ Chí Mạng. Giá trị của báu vật cũng có thể chí mạng, cho ra báu vật còn giá trị hơn. Nhận 1 Qiyana.",
       "descEn": "Renegade kills have a chance to drop loot, scaling with Critical Strike Chance. The value of the loot given can also critically strike, granting even more loot. Gain a Qiyana.",
-      "icon": "/tft/set19/traits/renegade.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11578,7 +11591,8 @@
       "avgPlace": 4.57,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_Replication",
@@ -11838,7 +11852,7 @@
       "nameEn": "Death by a Thousand Cuts",
       "desc": "Sau 250 và 1000 đòn đánh của tướng Tốc Kích, nhận 1 Gói Trang Bị Hoàn Chỉnh và 12 Vàng. Nhận 1 Ziggs và 1 Yunara.",
       "descEn": "After 250 and 1000 Swiftstriker attacks, gain a Completed Item Anvil and 12 Gold. Gain a Ziggs and a Yunara.",
-      "icon": "/tft/set19/traits/swiftstriker.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 2,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -11849,7 +11863,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_Swordsmith",
@@ -12109,7 +12124,7 @@
       "nameEn": "Choreographer Circlet",
       "desc": "Nhận 1 Ấn Biên Đạo, 1 Đai Khổng Lồ và 1 Garen",
       "descEn": "Gain a Choreographer Emblem, a Giant's Belt, and a Garen.",
-      "icon": "/tft/set19/traits/choreographer.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12121,7 +12136,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_ChoreographerCrown",
@@ -12129,7 +12145,7 @@
       "nameEn": "Choreographer Crown",
       "desc": "Nhận 1 Ấn Biên Đạo, 1 Mũ Thích Nghi và 1 Syndra.",
       "descEn": "Gain a Choreographer Emblem, an Adaptive Helm, and a Syndra.",
-      "icon": "/tft/set19/traits/choreographer.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12140,7 +12156,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_DemonVisionCirclet",
@@ -12148,7 +12165,7 @@
       "nameEn": "Rock Circlet",
       "desc": "Nhận 1 Ấn Rock, 1 Gậy Quá Khổ và 1 Swain.",
       "descEn": "Gain a Rock Emblem, a Needlessly Large Rod, and a Swain.",
-      "icon": "/tft/set19/traits/rock.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12160,7 +12177,8 @@
       "avgPlace": 4.3,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_DemonVisionCrown",
@@ -12168,7 +12186,7 @@
       "nameEn": "Rock Crown",
       "desc": "Nhận 1 Ấn Rock, 1 Bàn Tay Công Lý và 1 Camille.",
       "descEn": "Gain a Rock Emblem, a Hand Of Justice, and a Camille.",
-      "icon": "/tft/set19/traits/rock.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12179,7 +12197,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_HeartsteelCirclet",
@@ -12187,7 +12206,7 @@
       "nameEn": "Heartsteel Circlet",
       "desc": "Nhận 1 Ấn Heartsteel, 1 Găng Đấu Tập và 1 K'Sante.",
       "descEn": "Gain a Heartsteel Emblem, a Sparring Gloves, and a K'Sante.",
-      "icon": "/tft/set19/traits/heartsteel.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12199,7 +12218,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_HeartsteelCrown",
@@ -12207,7 +12227,7 @@
       "nameEn": "Heartsteel Crown",
       "desc": "Nhận 1 Ấn Heartsteel, 1 Trái Tim Kiên Định và 1 K'Sante.",
       "descEn": "Gain a Heartsteel Emblem, a Steadfast Heart, and a K'Sante.",
-      "icon": "/tft/set19/traits/heartsteel.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12218,7 +12238,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_HeartsteelPrismaticTour",
@@ -12226,7 +12247,7 @@
       "nameEn": "Heartsteel Prismatic Tour",
       "desc": "Nhận Nhiệm Vụ Kim Cương Heartsteel, 3 tướng Heartsteel, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nĐể các đồng đội Heartsteel gây sát thương, chặn sát thương và hồi máu khi đang kích hoạt 7 Heartsteel!",
       "descEn": "Gain the Heartsteel Prismatic Quest, 3 Heartsteel champions, a Lucky Item Chest, and 7 gold.\n\nHave Heartsteel allies deal damage, block damage, and heal health with 7 Heartsteel active!",
-      "icon": "/tft/set19/traits/heartsteel.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12237,7 +12258,8 @@
       "avgPlace": 4.19,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_HeartsteelPrismaticTourPlus",
@@ -12245,7 +12267,7 @@
       "nameEn": "Heartsteel Prismatic Tour+",
       "desc": "Nhận Nhiệm Vụ Kim Cương Heartsteel, 3 tướng Heartsteel, 3 trang bị thành phần và 2 vàng.\n\nĐể các đồng minh Heartsteel gây sát thương, chặn sát thương và hồi máu khi đang kích hoạt 7 Heartsteel!",
       "descEn": "Gain the Heartsteel Prismatic Quest, 3 Heartsteel champions, 3 components, and 2 gold.\n\nHave Heartsteel allies deal damage, block damage, and heal health with 7 Heartsteel active!",
-      "icon": "/tft/set19/traits/heartsteel.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12257,7 +12279,8 @@
       "avgPlace": 4.54,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_HitmakerCirclet",
@@ -12265,7 +12288,7 @@
       "nameEn": "Hitmaker Circlet",
       "desc": "Nhận 1 Ấn Hitmaker, 1 Kiếm B.F. và 1 Senna.",
       "descEn": "Gain a Hitmaker Emblem, a B.F. Sword, and a Senna.",
-      "icon": "/tft/set19/traits/hitmaker.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12277,7 +12300,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_HitmakerCrown",
@@ -12285,7 +12309,7 @@
       "nameEn": "Hitmaker Crown",
       "desc": "Nhận 1 Ấn Hitmaker, 1 Vô Cực Kiếm và 1 Senna.",
       "descEn": "Gain a Hitmaker Emblem, an Infinity Edge, and a Senna.",
-      "icon": "/tft/set19/traits/hitmaker.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12296,7 +12320,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_IllBeatsCirclet",
@@ -12304,7 +12329,7 @@
       "nameEn": "Illbeats Circlet",
       "desc": "Nhận 1 Ấn Illbeats, 1 Nước Mắt Nữ Thần và 1 Draven.",
       "descEn": "Gain an Illbeats Emblem, a Tear Of The Goddess, and a Draven.",
-      "icon": "/tft/set19/traits/illbeats.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12316,7 +12341,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_IllBeatsCrown",
@@ -12324,7 +12350,7 @@
       "nameEn": "Illbeats Crown",
       "desc": "Nhận 1 Ấn Illbeats, 1 Ngọn Giáo Shojin và 1 Draven.",
       "descEn": "Gain an Illbeats Emblem, a Spear of Shojin, and a Draven.",
-      "icon": "/tft/set19/traits/illbeats.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12335,7 +12361,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_IonicSparkCirclet",
@@ -12343,7 +12370,7 @@
       "nameEn": "Ionic Spark Circlet",
       "desc": "Nhận 1 Ấn Ionic Spark, 1 Gậy Quá Khổ và 1 Briar.",
       "descEn": "Gain an Ionic Spark Emblem, a Needlessly Large Rod, and a Briar.",
-      "icon": "/tft/set19/traits/ionic-spark.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12355,7 +12382,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_IonicSparkCrown",
@@ -12363,7 +12391,7 @@
       "nameEn": "Ionic Spark Crown",
       "desc": "Nhận 1 Ấn Ionic Spark, 1 Áo Choàng Bạc và 1 Elise.",
       "descEn": "Gain an Ionic Spark Emblem, a Negatron Cloak, and an Elise.",
-      "icon": "/tft/set19/traits/ionic-spark.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12374,7 +12402,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_IonicSparkPrismaticTour",
@@ -12382,7 +12411,7 @@
       "nameEn": "Ionic Spark Prismatic Tour",
       "desc": "Nhận Nhiệm Vụ Kim Cương Ionic Spark, 3 tướng Ionic Spark, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi 7 Ionic Spark đang kích hoạt, thu thập chữ ký album trong 10 vòng đấu, rồi triển khai 10 Ionic Spark!",
       "descEn": "Gain the Ionic Spark Prismatic Quest, 3 Ionic Spark champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Ionic Spark active, collect album signatures over 10 rounds, then field 10 Ionic Spark!",
-      "icon": "/tft/set19/traits/ionic-spark.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12393,7 +12422,8 @@
       "avgPlace": 4.31,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_IonicSparkPrismaticTourPlus",
@@ -12401,7 +12431,7 @@
       "nameEn": "Ionic Spark Prismatic Tour+",
       "desc": "Nhận Nhiệm Vụ Kim Cương Ionic Spark, 3 tướng Ionic Spark, 2 trang bị thành phần và 10 vàng.\n\nKhi kích hoạt 7 Ionic Spark, thu thập chữ ký album trong 10 vòng, sau đó triển khai 10 Ionic Spark!",
       "descEn": "Gain the Ionic Spark Prismatic Quest, 3 Ionic Spark champions, 2 components, and 10 gold.\n\nWith 7 Ionic Spark active, collect album signatures over 10 rounds, then field 10 Ionic Spark!",
-      "icon": "/tft/set19/traits/ionic-spark.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12413,7 +12443,8 @@
       "avgPlace": 4.34,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_JazzCirclet",
@@ -12421,7 +12452,7 @@
       "nameEn": "Jazz Circlet",
       "desc": "Nhận 1 Ấn Jazz, 1 Cung Gỗ và 1 Bard.",
       "descEn": "Gain a Jazz Emblem, a Recurve Bow, and a Bard.",
-      "icon": "/tft/set19/traits/jazz.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12433,7 +12464,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_JazzCrown",
@@ -12441,7 +12473,7 @@
       "nameEn": "Jazz Crown",
       "desc": "Nhận 1 Ấn Jazz, 1 Giáp Tâm Linh và 1 Galio.",
       "descEn": "Gain a Jazz Emblem, a Spirit Visage, and a Galio.",
-      "icon": "/tft/set19/traits/jazz.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12452,7 +12484,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_KDACirclet",
@@ -12460,7 +12493,7 @@
       "nameEn": "K/DA Circlet",
       "desc": "Nhận 1 Ấn K/DA, 1 Gậy Quá Khổ và 1 Kai'Sa.",
       "descEn": "Gain a K/DA Emblem, a Needlessly Large Rod, and a Kai'Sa.",
-      "icon": "/tft/set19/traits/k-da.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12472,7 +12505,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_KDACrown",
@@ -12480,7 +12514,7 @@
       "nameEn": "K/DA Crown",
       "desc": "Nhận 1 Ấn K/DA, 1 Gậy Quá Khổ và 1 Neeko.",
       "descEn": "Gain a K/DA Emblem, a Needlessly Large Rod, and a Neeko.",
-      "icon": "/tft/set19/traits/k-da.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12491,7 +12525,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_KDAPrismaticTour",
@@ -12499,7 +12534,7 @@
       "nameEn": "K/DA Prismatic Tour",
       "desc": "Nhận Nhiệm Vụ Kim Cương K/DA, 3 tướng K/DA, 2 Máy Sao Chép Tí Hon, 1 Máy Sao Chép Tướng Cỡ Nhỏ và 10 vàng.\n\nĐạt 21 cấp sao tướng K/DA!",
       "descEn": "Gain the K/DA Prismatic Quest, 3 K/DA champions, 2 Tiny Duplicators, a Lesser Champion Duplicator, and 10 gold.\n\nReach 21 star levels of K/DA champions!",
-      "icon": "/tft/set19/traits/k-da.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12510,7 +12545,8 @@
       "avgPlace": 4.45,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_KDAPrismaticTourPlus",
@@ -12518,7 +12554,7 @@
       "nameEn": "K/DA Prismatic Tour+",
       "desc": "Nhận Nhiệm Vụ Kim Cương K/DA, 3 tướng K/DA, 1 Máy Sao Chép Tí Hon, 1 Máy Sao Chép Tướng Cỡ Nhỏ và 6 lượt làm mới miễn phí.\n\nĐạt 21 cấp sao tướng K/DA!",
       "descEn": "Gain the K/DA Prismatic Quest, 3 K/DA champions, 1 Tiny Duplicators, 1 Lesser Champion Duplicators, and 6 free rerolls.\n\nReach 21 star levels of K/DA champions!",
-      "icon": "/tft/set19/traits/k-da.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12529,7 +12565,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_MosherCirclet",
@@ -12576,7 +12613,7 @@
       "nameEn": "Beach Pop Circlet",
       "desc": "Nhận 1 Ấn Beach Pop, 1 Găng Đấu Tập và 1 Syndra.",
       "descEn": "Gain a Beach Pop Emblem, a Sparring Gloves, and a Syndra.",
-      "icon": "/tft/set19/traits/beach-pop.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12588,7 +12625,8 @@
       "avgPlace": 4.44,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_OceanSongCrown",
@@ -12596,7 +12634,7 @@
       "nameEn": "Beach Pop Crown",
       "desc": "Nhận 1 Ấn Beach Pop, 1 Bùa Xanh và 1 Syndra.",
       "descEn": "Gain a Beach Pop Emblem, a Blue Buff, and a Syndra.",
-      "icon": "/tft/set19/traits/beach-pop.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12607,7 +12645,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_PentakillCirclet",
@@ -12615,7 +12654,7 @@
       "nameEn": "Pentakill Circlet",
       "desc": "Nhận 1 Ấn Pentakill, 1 Áo Choàng Bạc và 1 Viego.",
       "descEn": "Gain a Pentakill Emblem, a Negatron Cloak, and a Viego.",
-      "icon": "/tft/set19/traits/pentakill.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12627,7 +12666,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_PentakillCrown",
@@ -12635,7 +12675,7 @@
       "nameEn": "Pentakill Crown",
       "desc": "Nhận 1 Ấn Pentakill, 1 Cung Gỗ và 1 Gnar.",
       "descEn": "Gain a Pentakill Emblem, a Recurve Bow, and a Gnar.",
-      "icon": "/tft/set19/traits/pentakill.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12646,7 +12686,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_PentakillPrismaticTour",
@@ -12654,7 +12695,7 @@
       "nameEn": "Pentakill Prismatic Tour",
       "desc": "Nhận Nhiệm Vụ Kim Cương Pentakill, 3 tướng Pentakill, 1 Rương Trang Bị May Mắn và 7 vàng.\n\nKhi kích hoạt mốc 7 Pentakill, hãy để Lightbringer hạ gục kẻ địch và đạt cấp 10!",
       "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, a Lucky Item Chest, and 7 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
-      "icon": "/tft/set19/traits/pentakill.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12665,7 +12706,8 @@
       "avgPlace": 4.29,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_PentakillPrismaticTourPlus",
@@ -12673,7 +12715,7 @@
       "nameEn": "Pentakill Prismatic Tour+",
       "desc": "Nhận Nhiệm Vụ Kim Cương Pentakill, 3 tướng Pentakill, 2 trang bị thành phần và 10 vàng.\n\nKhi kích hoạt mốc 7 Pentakill, hãy để Lightbringer hạ gục kẻ địch và đạt cấp 10!",
       "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, 2 components, and 10 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
-      "icon": "/tft/set19/traits/pentakill.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12685,7 +12727,8 @@
       "avgPlace": 4.29,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_RenegadeCirclet",
@@ -12693,7 +12736,7 @@
       "nameEn": "Renegade Circlet",
       "desc": "Nhận 1 Ấn Ngoại Đạo, 1 Găng Đấu Tập và 1 Qiyana 2 sao.",
       "descEn": "Gain a Renegade Emblem, a Sparring Gloves, and a 2-star Qiyana.",
-      "icon": "/tft/set19/traits/renegade.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12705,7 +12748,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_RenegadeCrown",
@@ -12713,7 +12757,7 @@
       "nameEn": "Renegade Crown",
       "desc": "Nhận 1 Ấn Ngoại Đạo, 1 Bàn Tay Công Lý và 1 Qiyana.",
       "descEn": "Gain a Renegade Emblem, a Hand of Justice, and a Qiyana.",
-      "icon": "/tft/set19/traits/renegade.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12724,7 +12768,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_SwiftstrikerCirclet",
@@ -12732,7 +12777,7 @@
       "nameEn": "Swiftstriker Circlet",
       "desc": "Nhận 1 Ấn Tốc Kích, 1 Cung Gỗ và 1 Bard.",
       "descEn": "Gain a Swiftstriker Emblem, a Recurve Bow, and a Bard.",
-      "icon": "/tft/set19/traits/swiftstriker.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12744,7 +12789,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_SwiftstrikerCrown",
@@ -12752,7 +12798,7 @@
       "nameEn": "Swiftstriker Crown",
       "desc": "Nhận 1 Ấn Tốc Kích, 1 Mũ Phù Thủy Rabadon và 1 Bard.",
       "descEn": "Gain a Swiftstriker Emblem, a Rabadon's Deathcap, and a Bard.",
-      "icon": "/tft/set19/traits/swiftstriker.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12763,7 +12809,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_TrueDamageCirclet",
@@ -12771,7 +12818,7 @@
       "nameEn": "True Damage Circlet",
       "desc": "Nhận 1 Ấn True Damage, 1 Đai Khổng Lồ và 1 Ekko.",
       "descEn": "Gain a True Damage Emblem, a Giant's Belt, and an Ekko.",
-      "icon": "/tft/set19/traits/true-damage.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12783,7 +12830,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_TrueDamageCrown",
@@ -12791,7 +12839,7 @@
       "nameEn": "True Damage Crown",
       "desc": "Nhận 1 Ấn True Damage, 1 Vô Cực Kiếm và 1 Senna.",
       "descEn": "Gain a True Damage Emblem, an Infinity Edge, and a Senna.",
-      "icon": "/tft/set19/traits/true-damage.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12802,7 +12850,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_TrueDamagePrismaticTour",
@@ -12810,7 +12859,7 @@
       "nameEn": "True Damage Prismatic Tour",
       "desc": "Nhận Nhiệm Vụ Kim Cương True Damage, 3 tướng True Damage, 3 trang bị thành phần và 2 vàng.\n\nĐạt đúng chuỗi thắng và thua với 5 tướng True Damage được kích hoạt!",
       "descEn": "Gain the True Damage Prismatic Quest, 3 True Damage champions, 3 components, and 2 gold.\n\nHit the right sequence of wins and losses with 5 True Damage active!",
-      "icon": "/tft/set19/traits/true-damage.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12821,7 +12870,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_VirtuososCirclet",
@@ -12829,7 +12879,7 @@
       "nameEn": "Classical Circlet",
       "desc": "Nhận 1 Ấn Cổ Điển, 1 Nước Mắt Nữ Thần và 1 Renata 2 sao.",
       "descEn": "Gain a Classical Emblem, a Tear of the Goddess, and a 2-star Renata.",
-      "icon": "/tft/set19/traits/classical.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12841,7 +12891,8 @@
       "avgPlace": 4.94,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_19_VirtuososCrown",
@@ -12849,7 +12900,7 @@
       "nameEn": "Classical Crown",
       "desc": "Nhận 1 Ấn Cổ Điển, 1 Thú Tượng Thạch Giáp và 1 Nasus.",
       "descEn": "Gain a Classical Emblem, a Gargoyle Stoneplate, and a Nasus.",
-      "icon": "/tft/set19/traits/classical.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12860,7 +12911,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_Augment19_Manager_ManagementTrack",
@@ -12868,7 +12920,7 @@
       "nameEn": "Management Track",
       "desc": "Nhận 1 Ấn Quản Lý và 1 Leona. Khi tướng nhận hiệu ứng thưởng từ Quản Lý, có 40% tỉ lệ nhận 1 vàng.\n\nSau khi thu được 35 vàng từ tộc/hệ Quản Lý, nhận 1 Dr. Mundo và 1 Giáp Máu Warmog.",
       "descEn": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 40% chance to gain 1 gold.\n\nAfter collecting 35 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
-      "icon": "/tft/set19/traits/manager.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12879,7 +12931,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_Augment19_Manager_ManagementTrackPlus",
@@ -12887,7 +12940,7 @@
       "nameEn": "Management Track+",
       "desc": "Nhận 1 Ấn Quản Lý và 1 Leona. Khi tướng nhận hiệu ứng thưởng từ Quản Lý, có 40% tỉ lệ nhận 1 vàng.\n\nSau khi thu được 20 vàng từ tộc/hệ Quản Lý, nhận 1 Dr. Mundo và 1 Giáp Máu Warmog.",
       "descEn": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 40% chance to gain 1 gold.\n\nAfter collecting 20 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
-      "icon": "/tft/set19/traits/manager.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -12898,7 +12951,8 @@
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_BandOfThievesII",
@@ -13406,7 +13460,7 @@
       "nameEn": "The Immortal Journey",
       "desc": "Nhận 1 Xayah, 1 Ngọn Giáo Shojin và 10 vàng.",
       "descEn": "Gain a Xayah, a Spear of Shojin and 10 gold.",
-      "icon": "/tft/set19/traits/gu-feng.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -13417,7 +13471,8 @@
       "avgPlace": 3.6,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_HedgeFund",
@@ -13713,7 +13768,7 @@
       "nameEn": "Unearthed Treasure",
       "desc": "Sau giao tranh người chơi, mỗi tướng Beach Pop khác nhau được cường hóa bởi một nhạc cụ Beach Pop có tỉ lệ tìm thấy báu vật! Nhận 1 Taric, 1 Zoe và 1 Renekton.",
       "descEn": "After player combat, each unique Beach Pop champion empowered by a Beach Pop instrument has a chance to uncover some loot! Gain a Taric, a Zoe, and a Renekton.",
-      "icon": "/tft/set19/traits/beach-pop.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -13724,7 +13779,8 @@
       "avgPlace": 4.44,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_OneBuffTwoBuff",
@@ -14105,7 +14161,7 @@
       "nameEn": "Pain into Passion",
       "desc": "Ở Mặt A, tướng True Damage nhận 1% Tốc Độ Đánh và 10 Máu cho mỗi 30 Hào Nhoáng thu thập được. Ở Mặt B, nhận 3 Vàng sau khi thua giao tranh.\n\nNhận 1 Kennen, 1 Qiyana và 1 Senna.",
       "descEn": "On the A-Side, True Damage champions gain 1% Attack Speed and 10 Health for every 30 Bling collected. On the B-Side, gain 3 Gold after losing combat.\n\nGain a Kennen, a Qiyana, and a Senna.",
-      "icon": "/tft/set19/traits/true-damage.svg",
+      "icon": "/tft/augment-unknown.svg",
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Tộc/Hệ",
@@ -14116,7 +14172,8 @@
       "avgPlace": 4.9,
       "top4Rate": 0,
       "winRate": 0,
-      "pickRate": 0
+      "pickRate": 0,
+      "iconPending": true
     },
     {
       "apiName": "DA_UpwardMobility",

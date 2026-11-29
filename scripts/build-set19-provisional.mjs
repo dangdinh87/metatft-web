@@ -586,9 +586,10 @@ for (const [tierKey, level] of [['tier1', 1], ['tier2', 2], ['tier3', 3]]) {
     let icon = cdAugIconByName.get(normKey(aEn.name)) || cdAugIconByName.get(normKey(augBaseName(aEn.name)));
     if (icon) augIconSources.cdragon++;
     else if (traitIcon) {
-      // trait-linked augment (Circlet, Prismatic Tour...): use the trait's official icon
-      icon = traitIcon;
-      augIconSources.traitIcon = (augIconSources.traitIcon || 0) + 1;
+      // Trait-linked augment with no official art yet: a neutral "?" tile, not the trait icon
+      // (a trait crest on an augment read as the trait itself — owner decision 29/11)
+      icon = '/tft/augment-unknown.svg';
+      augIconSources.pendingIcon = (augIconSources.pendingIcon || 0) + 1;
     } else {
       // No official icon yet: hide the augment until official data ships (product decision 27/11)
       augIconSources.hiddenNoIcon = (augIconSources.hiddenNoIcon || 0) + 1;
@@ -601,6 +602,7 @@ for (const [tierKey, level] of [['tier1', 1], ['tier2', 2], ['tier3', 3]]) {
       desc: cleanText(aVi.description),
       descEn: cleanText(aEn.description, 'en'),
       icon,
+      ...(icon === '/tft/augment-unknown.svg' ? { iconPending: true } : {}),
       tierLevel: level,
       tierRank: BASELINE.tier,
       ...classifyAugment(aEn.name, cleanText(aEn.description, 'en'), aVi.trait, aEn.tags || aVi.tags),
