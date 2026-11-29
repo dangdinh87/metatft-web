@@ -202,7 +202,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
             onClick ? 'cursor-pointer hover:text-white' : ''
           } ${className}`}
         >
-          <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="sm" />
+          <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="sm" solidStyle={style} />
           <span className="font-mono-num font-bold">{count}</span>
           <span className="truncate max-w-[86px]">{displayName}</span>
         </div>
@@ -220,7 +220,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
         } ${onClick ? 'cursor-pointer' : ''} ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="md" />
+          <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="md" solidStyle={style} />
           <div className="min-w-0">
             <div className="text-[12px] font-semibold text-[#E5E7EB] truncate leading-tight">{displayName}</div>
             {trait.effects.length > 1 && (
