@@ -48,6 +48,8 @@ export interface SiteRoute {
   leaderboard?: boolean;
   /** /legal: privacy, terms, data sources, contact (rendered instead of the tab content) */
   legal?: boolean;
+  /** /faq: frequently asked questions with live tier-list numbers (rendered instead of the tab content) */
+  faq?: boolean;
   /** /news (slug null) and /news/{slug}: site articles (rendered instead of the tab content) */
   news?: { slug: string | null } | null;
   /** /set-19: Set 19 launch landing page (unlock tracker, bands; tab is 'comps') */
@@ -165,6 +167,9 @@ export function parseSitePath(rawPathname: string): SiteRoute | null {
   if (segments.length === 1 && ['legal', 'privacy', 'terms'].includes(segments[0])) {
     return { lang, tab: 'comps', detail: null, legal: true };
   }
+  if (segments.length === 1 && segments[0] === 'faq') {
+    return { lang, tab: 'comps', detail: null, faq: true };
+  }
   if (segments[0] === 'news' && segments.length <= 2) {
     if (segments.length === 1) return { lang, tab: 'comps', detail: null, news: { slug: null } };
     const slug = segments[1].toLowerCase();
@@ -248,6 +253,7 @@ export function buildSitePath(route: SiteRoute): { pathname: string; fallbackDet
     }
   }
   if (route.legal) return { pathname: `${prefix}/legal`, fallbackDetail: false };
+  if (route.faq) return { pathname: `${prefix}/faq`, fallbackDetail: false };
   if (route.set19) return { pathname: `${prefix}/set-19`, fallbackDetail: false };
   if (route.news) {
     return { pathname: `${prefix}/news${route.news.slug ? `/${route.news.slug}` : ''}`, fallbackDetail: false };
@@ -291,6 +297,9 @@ const SEGMENT_ALIASES: Record<string, string> = {
   'bai-viet': 'news',
   'mua-19': 'set-19',
   set19: 'set-19',
+  faqs: 'faq',
+  'hoi-dap': 'faq',
+  'cau-hoi-thuong-gap': 'faq',
   'season-19': 'set-19',
   'tin-tuc': 'news',
   leaderboard: 'leaderboards',

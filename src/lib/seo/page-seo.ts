@@ -211,7 +211,7 @@ const ARTICLE_LANGS: readonly SiteLang[] = ['vi'];
 
 function routeIndexableLangs(route: SiteRoute): readonly SiteLang[] {
   if (route.news) return INDEXABLE_LANGS.filter((l) => ARTICLE_LANGS.includes(l));
-  return route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.leaderboard
+  return route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.leaderboard
     ? INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l))
     : INDEXABLE_LANGS;
 }
@@ -398,23 +398,6 @@ function buildTabPage(
       },
       datasetJsonLd(lang, origin, pageUrl, sync),
     ];
-    const faq = buildHomeFaq({
-      lang,
-      comps,
-      patch: PATCH,
-      matchesSampled: sync?.matchesSampled,
-      windowDays: sync?.windowDays,
-      ladderPlayers: sync?.ladderPlayers,
-      lastSyncAt: sync?.lastSyncAt,
-      pbeSet: PBE_SET?.setNumber ?? null,
-      units: sync?.entityStats?.units,
-      items: sync?.entityStats?.items,
-      augments: sync?.entityStats?.augments,
-    });
-    if (faq) {
-      base.body += faqHtml(faq, lang === 'en' ? 'Frequently asked questions' : 'Câu hỏi thường gặp');
-      base.extraJsonLd.push(faqJsonLd(faq));
-    }
   }
 
   if (tab === 'explorer') {
@@ -704,6 +687,36 @@ function buildLegalPage(lang: SiteLang): PageParts {
       copy.sections
         .map((sec) => `<section id="${sec.id}">${section(sec.title, sec.paragraphs.map((p) => para(p)).join(''))}</section>`)
         .join(''),
+  };
+}
+
+/** /faq: the tier-list FAQ with live numbers (VI; other locales read English, indexable VI/EN). */
+function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | null | undefined): PageParts | null {
+  const faqLang: SiteLang = lang === 'vi' ? 'vi' : 'en';
+  const faq = buildHomeFaq({
+    lang: faqLang,
+    comps,
+    patch: PATCH,
+    matchesSampled: sync?.matchesSampled,
+    windowDays: sync?.windowDays,
+    ladderPlayers: sync?.ladderPlayers,
+    lastSyncAt: sync?.lastSyncAt,
+    pbeSet: PBE_SET?.setNumber ?? null,
+    units: sync?.entityStats?.units,
+    items: sync?.entityStats?.items,
+    augments: sync?.entityStats?.augments,
+  });
+  if (!faq) return null;
+  const vi = faqLang === 'vi';
+  const title = vi ? 'Câu hỏi thường gặp về ĐTCL và MetaTFT.cc' : 'TFT and MetaTFT.cc FAQ';
+  return {
+    title,
+    description: vi
+      ? 'Đội hình ĐTCL mạnh nhất, đội hình phổ biến nhất, nguồn dữ liệu và cách MetaTFT.cc xếp hạng đội hình, cập nhật theo trận xếp hạng mới nhất.'
+      : 'Strongest and most played TFT comps, where MetaTFT.cc gets its data and how comps are ranked, updated from the latest ranked games.',
+    h1: vi ? 'Câu hỏi thường gặp' : 'Frequently asked questions',
+    body: faqHtml(faq, vi ? 'Câu hỏi thường gặp' : 'Frequently asked questions'),
+    extraJsonLd: [faqJsonLd(faq)],
   };
 }
 
@@ -1094,7 +1107,7 @@ function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null):
     return crumbs;
   }
   if (route.tab !== 'comps') crumbs.push({ name: copyOf(lang).tabLabel[route.tab], path: pathFor(lang, route.tab) });
-  if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal) && leafName) {
+  if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq) && leafName) {
     crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
   }
   return crumbs;
@@ -1140,6 +1153,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
     parts = buildPlayerPage(lang, route.player, input.player, comps);
   } else if (route.legal) {
     parts = buildLegalPage(lang);
+  } else if (route.faq) {
+    parts = buildFaqPage(lang, comps, input.sync);
   } else if (route.news) {
     parts = route.news.slug
       ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin, input.articleMeta)
@@ -1176,7 +1191,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   const leafName =
     route.detail || route.player
       ? parts.h1.split(' – ')[0]
-      : route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.news?.slug
+      : route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.news?.slug
         ? parts.h1
         : null;
   const crumbs = breadcrumbs(lang, route, leafName);
@@ -1339,6 +1354,7 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): Sit
   routes.push({ lang: 'vi', tab: 'comps', detail: null, set19: true });
   routes.push({ lang: 'vi', tab: 'players', detail: null, leaderboard: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, legal: true });
+  routes.push({ lang: 'vi', tab: 'comps', detail: null, faq: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: null } });
   for (const a of articles) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
   const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id));

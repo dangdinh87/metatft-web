@@ -3,8 +3,8 @@ import { tx } from '../../lib/i18n/tx';
 import { ArrowUpIcon } from './ui-icons';
 
 /**
- * Back-to-top button. Appears after the page scrolls past ~600px in the bottom-right corner (44px
- * touch target), fades/slides in, scrolls smoothly to the top.
+ * Back-to-top button. Appears after the page scrolls past ~600px in the bottom-right corner, stacked
+ * above the MetaTFT AI button (44px touch target), fades/slides in, scrolls smoothly to the top.
  * No border, no label: one arrow, a quiet surface, a hover lift.
  */
 export const ScrollToTopButton: React.FC = () => {
@@ -29,7 +29,7 @@ export const ScrollToTopButton: React.FC = () => {
       aria-label={tx('Back to top', 'Lên đầu trang')}
       title={tx('Back to top', 'Lên đầu trang')}
       tabIndex={visible ? 0 : -1}
-      className={`fixed z-40 right-3 sm:right-4 bottom-3 sm:bottom-4 grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 text-[#C9CDD4] shadow-[0_4px_12px_rgba(0,0,0,0.4)] backdrop-blur-sm cursor-pointer transition-[opacity,transform,background-color,color] duration-200 hover:bg-[#232834] hover:text-white ${
+      className={`fixed z-40 right-3 sm:right-4 bottom-[64px] sm:bottom-[68px] grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 text-[#C9CDD4] backdrop-blur-sm cursor-pointer transition-[opacity,transform,background-color,color] duration-200 hover:bg-[#232834] hover:text-white ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >

@@ -1,17 +1,21 @@
 /**
- * Assistant host: no floating button. The panel opens from the command palette (⌘K → "Ask the
- * assistant", which can carry the typed query over) or with Ctrl/⌘ + J from anywhere.
+ * Assistant host: a flat 44px MetaTFT AI button in the bottom-right corner (hidden while the panel
+ * is open). The panel also opens from the command palette (⌘K → "Ask the assistant", which can
+ * carry the typed query over) and with Ctrl/⌘ + J from anywhere.
  * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
  * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
  * AnimatePresence lets them animate out before unmounting.
  */
 import { AnimatePresence } from 'framer-motion';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { tx } from '../../lib/i18n/tx';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
+
+const preloadPanel = () => void import('./AssistantChatPanel');
 
 export function AssistantDock() {
   const [chatOpen, setChatOpen] = useState(false);
@@ -78,8 +82,29 @@ export function AssistantDock() {
     });
   }, [chatOpen, report]);
 
+  const openFromButton = (e: MouseEvent<HTMLButtonElement>) => {
+    returnFocusRef.current = e.currentTarget;
+    setChatDraft('');
+    setChatOpen(true);
+  };
+
   return (
     <>
+      {!chatOpen && (
+        <button
+          type="button"
+          onClick={openFromButton}
+          onPointerEnter={preloadPanel}
+          onFocus={preloadPanel}
+          title="MetaTFT AI (Ctrl/⌘ + J)"
+          aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+          aria-keyshortcuts="Control+J Meta+J"
+          className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4 grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 backdrop-blur-sm cursor-pointer transition-[background-color,transform] duration-200 hover:bg-[#232834] hover:-translate-y-0.5"
+        >
+          <img src="/metatft-ai-icon.svg" alt="" width={26} height={26} className="size-[26px]" />
+        </button>
+      )}
+
       <AnimatePresence>
         {chatOpen && (
           <Suspense key="panel" fallback={null}>

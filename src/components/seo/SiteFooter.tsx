@@ -112,6 +112,7 @@ export const SiteFooter: React.FC = () => {
       href: href({ tab: 'comps', detail: null, news: { slug: 'huong-dan-su-dung-metatft' } }),
       label: tx('How to use MetaTFT', 'Hướng dẫn sử dụng'),
     },
+    { href: href({ tab: 'comps', detail: null, faq: true }), label: tx('FAQ', 'Câu hỏi thường gặp') },
     { href: `${legalHref}#privacy`, label: tx('Privacy policy', 'Chính sách bảo mật') },
     { href: `${legalHref}#terms`, label: tx('Terms of use', 'Điều khoản sử dụng') },
     { href: `${legalHref}#sources`, label: tx('Data sources', 'Nguồn dữ liệu') },
