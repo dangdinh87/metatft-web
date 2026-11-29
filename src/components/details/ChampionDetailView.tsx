@@ -16,7 +16,9 @@ import type { UnitItemInsight, UnitPatchTrend } from '../../lib/stats/insights-t
 import type { Champion, MetaComp, Trait } from '../../types/tft';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftGoldStackIcon, TftStatIcon, type TftStatKey } from '../common/TftIcons';
-import { ChampionTooltipTrigger, ItemTooltipTrigger, TraitHexBadge, TraitTooltipTrigger } from '../common/TftTooltip';
+import { ChampionTooltipTrigger, highlightStarValues, ItemTooltipTrigger, TraitHexBadge, TraitTooltipTrigger } from '../common/TftTooltip';
+import { PlaystyleBadge } from '../comps/comp-badges';
+import { getUnitGoldValue } from '../../utils/tftGold';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { placeColor } from './detail-ui';
 import { type DetailPageCommonProps } from './detailTypes';
@@ -64,7 +66,7 @@ function cleanTemplateText(text: string): string {
 }
 
 /** Renders ability text with stat glyphs in place of "(SMPT)", "(AD)", … */
-const AbilityText: React.FC<{ text: string }> = ({ text }) => {
+const AbilityText: React.FC<{ text: string; star: number }> = ({ text, star }) => {
   const parts = cleanTemplateText(text).split(STAT_TOKEN_RE);
   return (
     <>
@@ -76,25 +78,46 @@ const AbilityText: React.FC<{ text: string }> = ({ text }) => {
             ))}
           </span>
         ) : (
-          <React.Fragment key={i}>{part}</React.Fragment>
+          // "25/38/124": the selected star's number in gold, the others dimmed
+          <React.Fragment key={i}>{highlightStarValues(part, star)}</React.Fragment>
         )
       )}
     </>
   );
 };
 
-/** 1★ / 2★ / 3★ values: health ×1.8 per star, attack damage ×1.5 per star. */
-function byStar(base: number, mult: number): string {
-  return [1, mult, mult * mult].map((m) => Math.round(base * m)).join('/');
+/** Value at a star level: health ×1.8 per star, attack damage ×1.5 per star (Riot's scaling). */
+function atStar(base: number, mult: number, star: number): string {
+  return String(Math.round(base * mult ** (star - 1)));
 }
 
-const StatCell: React.FC<{ stat: TftStatKey; label: string; value: string }> = ({ stat, label, value }) => (
-  <div className="min-w-0">
-    <div className="text-[11px] text-[#8B919C]">{label}</div>
-    <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[#F3F4F6]">
+/** 1★ / 2★ / 3★ switch, like the star row on the in-game unit panel. */
+const StarSwitch: React.FC<{ value: number; onChange: (n: 1 | 2 | 3) => void }> = ({ value, onChange }) => (
+  <div role="radiogroup" aria-label={tx('Star level', 'Số sao')} className="inline-flex bg-[#111318] p-0.5 rounded-[2px]">
+    {([1, 2, 3] as const).map((n) => (
+      <button
+        key={n}
+        type="button"
+        role="radio"
+        aria-checked={value === n}
+        onClick={() => onChange(n)}
+        className={`h-7 px-2.5 text-[12px] font-semibold cursor-pointer transition-colors ${
+          value === n ? 'bg-[#262A34] text-[#F5C451]' : 'text-[#8B919C] hover:text-[#E5E7EB]'
+        }`}
+      >
+        {'★'.repeat(n)}
+      </button>
+    ))}
+  </div>
+);
+
+const StatCell: React.FC<{ stat: TftStatKey; label: string; value: string; scaled?: boolean }> = ({ stat, label, value, scaled }) => (
+  <div className="min-w-0 bg-[#15181F] px-2.5 py-2">
+    <div className="flex items-center gap-1.5 text-[11px] text-[#8B919C]">
       <TftStatIcon stat={stat} className="w-3.5 h-3.5" />
-      <span className="font-mono-num truncate">{value}</span>
+      {label}
     </div>
+    <div className={`mt-1 font-mono-num text-[16px] font-semibold ${scaled ? 'text-[#F5C451]' : 'text-[#F3F4F6]'}`}>{value}</div>
   </div>
 );
 
@@ -194,6 +217,8 @@ const TraitSection: React.FC<{ trait: Trait; currentId: string }> = ({ trait, cu
 export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
   const { lang, locName, locDesc, locRole } = useLanguage();
   const champ = champById.get(id);
+  // Star level drives the stat grid and the highlighted ability numbers (2★ is what most boards field)
+  const [star, setStar] = useState<1 | 2 | 3>(2);
 
   // Live item stats and patch trend replace the static recommendation when they exist (null = keep static)
   const trackLive = useTrackLiveLoad();
@@ -294,6 +319,9 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
                 {locName(champ)}
               </h1>
               <div className="text-[12px] font-semibold text-[#5EEAD4] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{locRole(champ)}</div>
+              <div className="mt-0.5 text-[11px] text-[#D1D5DB] font-mono-num [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">
+                {tx('Value', 'Giá trị')}: 1★ {getUnitGoldValue(champ.cost, 1)} · 2★ {getUnitGoldValue(champ.cost, 2)} · 3★ {getUnitGoldValue(champ.cost, 3)} {tx('g', 'vàng')}
+              </div>
             </div>
             <span
               className="absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 h-6 pl-2 pr-2.5 rounded-full text-[13px] font-bold text-white"
@@ -313,6 +341,20 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
             </div>
           </div>
 
+          {champ.unlockCondition && (
+            <section className="bg-[#1A1712] px-3 py-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#D9B66A]">{tx('How to unlock', 'Cách mở khóa')}</div>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[#E5E7EB]">
+                {lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
+              </p>
+            </section>
+          )}
+
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <span className="text-[12px] text-[#8B919C]">{tx('Show values at', 'Xem chỉ số ở mức')}</span>
+            <StarSwitch value={star} onChange={setStar} />
+          </div>
+
           <section className="pt-1">
             <div className="flex items-center gap-2">
               {champ.ability.icon ? (
@@ -327,7 +369,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
               </span>
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-[#C9CDD4] whitespace-pre-line">
-              <AbilityText text={abilityDesc} />
+              <AbilityText text={abilityDesc} star={star} />
             </p>
             {champ.ability.valuesMissing && (
               <p className="mt-1.5 text-[11px] text-[#848B98]">
@@ -339,12 +381,10 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
             )}
           </section>
 
-          <section className="pt-3 grid grid-cols-2 gap-x-3 gap-y-2.5">
-            <div className="col-span-2">
-              <StatCell stat="hp" label={tx('Health', 'Máu')} value={byStar(s.hp, 1.8)} />
-            </div>
+          <section className="pt-3 grid grid-cols-2 gap-[3px]">
+            <StatCell stat="hp" label={tx('Health', 'Máu')} value={atStar(s.hp, 1.8, star)} scaled />
+            <StatCell stat="ad" label={tx('Attack damage', 'Sát thương')} value={atStar(s.damage, 1.5, star)} scaled />
             <StatCell stat="mana" label={tx('Mana', 'Năng lượng')} value={`${s.initialMana}/${s.mana}`} />
-            <StatCell stat="ad" label={tx('Attack damage', 'Sát thương')} value={byStar(s.damage, 1.5)} />
             <StatCell stat="as" label={tx('Attack speed', 'Tốc độ đánh')} value={String(s.attackSpeed)} />
             <StatCell stat="armor" label={tx('Armor', 'Giáp')} value={String(s.armor)} />
             <StatCell stat="mr" label={tx('Magic resist', 'Kháng phép')} value={String(s.magicResist)} />
@@ -355,20 +395,19 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           {items.length > 0 && (
             <section className="pt-3">
               <SectionTitle>{tx('Recommended items', 'Trang bị khuyên dùng')}</SectionTitle>
-              <div className="flex flex-wrap gap-1.5">
-                {items.map((iid) => (
-                  // Tooltip trigger outside the anchor so clicks in the portaled tooltip don't bubble into the link
-                  <ItemTooltipTrigger key={iid} itemId={iid}>
-                    <EntityLink kind="item" id={iid} className="inline-flex shrink-0">
-                      <ItemIcon
-                        itemId={iid}
-                        size="md"
-                        showTooltip={false}
-                        className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                      />
-                    </EntityLink>
-                  </ItemTooltipTrigger>
-                ))}
+              <div className="grid grid-cols-1 gap-[3px]">
+                {items.slice(0, 6).map((iid) => {
+                  const it = itemById.get(iid);
+                  return (
+                    // Tooltip trigger outside the anchor so clicks in the portaled tooltip don't bubble into the link
+                    <ItemTooltipTrigger key={iid} itemId={iid}>
+                      <EntityLink kind="item" id={iid} className="flex items-center gap-2.5 bg-[#15181F] hover:bg-[#1B1F27] px-2 py-1.5 cursor-pointer">
+                        <ItemIcon itemId={iid} size="md" showTooltip={false} />
+                        <span className="text-[13px] font-medium text-[#E5E7EB] truncate">{it ? locName(it) : iid}</span>
+                      </EntityLink>
+                    </ItemTooltipTrigger>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -405,7 +444,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
                       <span className="flex-1 min-w-0 truncate text-[13px] font-medium text-[#F3F4F6]">
                         {lang === 'en' ? c.nameEn || c.name : c.name}
                       </span>
-                      <span className="text-[11px] text-[#8B919C] whitespace-nowrap">{c.playstyle}</span>
+                      <PlaystyleBadge playstyle={c.playstyle} />
                       {hasObservedSample(c) ? (
                         <span
                           className="w-12 text-right font-mono-num text-[13px] font-semibold"

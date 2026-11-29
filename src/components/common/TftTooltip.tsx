@@ -784,7 +784,7 @@ const StatGlyph = {
 };
 
 /** "25/38/124" → the value for this star level in bold gold, the others dimmed. */
-function highlightStarValues(text: string, stars: number): React.ReactNode[] {
+export function highlightStarValues(text: string, stars: number): React.ReactNode[] {
   const idx = Math.min(Math.max(stars, 1), 3) - 1;
   const out: React.ReactNode[] = [];
   const re = /(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)/g;
