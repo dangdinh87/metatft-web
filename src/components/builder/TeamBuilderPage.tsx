@@ -980,7 +980,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         )}
 
         {/* Workbench: traits | board | picker */}
-        <div className="grid grid-cols-1 xl:grid-cols-[212px_minmax(0,1fr)_416px] divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06] border-t border-white/[0.06]">
+        <div className="grid grid-cols-1 xl:grid-cols-[192px_minmax(0,1fr)_340px] divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06] border-t border-white/[0.06]">
           {/* LEFT: active traits + board check */}
           <div className="divide-y divide-white/[0.06] flex flex-col">
             <div className="p-3 flex-1 flex flex-col">
@@ -1131,7 +1131,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               </div>
             )}
 
-            <div className="w-full overflow-x-auto flex justify-center py-1">
+            {/* safe center: if the board is wider than the column it scrolls instead of clipping its left edge */}
+            <div className="w-full overflow-x-auto flex py-1" style={{ justifyContent: 'safe center' }}>
               <HexBoard
                 units={units}
                 interactive
