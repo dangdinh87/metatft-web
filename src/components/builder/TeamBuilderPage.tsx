@@ -32,14 +32,12 @@ import {
   getUnitGoldValue,
 } from '../../utils/tftGold';
 import { HexBoard } from '../common/HexBoard';
-import { TraitBadge } from '../common/TraitBadge';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftSelect } from '../primitives/TftSelect';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
-import { HintTooltip } from '../primitives/HintTooltip';
-import { ChampionTooltipTrigger, ItemTooltipTrigger } from '../common/TftTooltip';
+import { ChampionTooltipTrigger, HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
 import { openEntityDetail } from '../details/detailTypes';
 import { TftGoldCoinIcon } from '../common/TftIcons';
 import {
@@ -53,6 +51,7 @@ import {
   TrashIcon,
 } from '../common/ui-icons';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
+import { EASE_OUT, SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
 
 export interface TeamBuilderPageProps {
   units: BoardUnit[];
@@ -674,7 +673,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           <div className="flex items-center gap-3 text-[12px] text-[#9CA3AF] whitespace-nowrap">
             <span className={isOverSlotCap ? 'text-[#FB7185]' : ''}>
               <Num className={isOverSlotCap ? '' : 'text-[#F3F4F6]'}>
-                {totalSlotsUsed}/{targetLevel}
+                <Tick value={`${totalSlotsUsed}/${targetLevel}`} />
               </Num>{' '}
               {tx('slots', 'ô')}
             </span>
@@ -687,7 +686,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               )}
             >
               <TftGoldCoinIcon className="w-3.5 h-3.5 shrink-0" />
-              <Num className="text-[#F5A623]">{totalGoldCost}</Num>
+              <Num className="text-[#F5A623]">
+                <Tick value={totalGoldCost} />
+              </Num>
             </span>
           </div>
 
@@ -706,10 +707,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-            <HintTooltip
-              label={t('builder.mirrorBoard')}
-              description={tx('Flip the board left ↔ right.', 'Lật bàn cờ trái ↔ phải.')}
-            >
+            <HintTooltip title={t('builder.mirrorBoard')}>
               <button
                 type="button"
                 onClick={() => onChangeUnits(mirrorBoardUnits(units))}
@@ -721,13 +719,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               </button>
             </HintTooltip>
 
-            <HintTooltip
-              label={copiedToast === 'game' ? t('comps.action.copied') : tx('Copy game code', 'Chép mã game')}
-              description={tx(
-                'Copies this board as a code. In TFT, open Team Planner and paste it to load the comp.',
-                'Sao chép đội hình thành mã. Trong game, mở Team Planner và dán mã để nạp đội hình.'
-              )}
-            >
+            <HintTooltip title={copiedToast === 'game' ? t('comps.action.copied') : tx('Copy game code', 'Chép mã game')}>
               <button
                 type="button"
                 onClick={handleCopyRiotCode}
@@ -735,21 +727,17 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 aria-label={tx('Copy game code', 'Chép mã game')}
                 className={iconBtn}
               >
-                {copiedToast === 'game' ? (
-                  <CheckIcon className="w-3.5 h-3.5" />
-                ) : (
-                  <CopyIcon className="w-3.5 h-3.5" />
-                )}
+                <SwapIcon id={copiedToast === 'game' ? 'done' : 'copy'}>
+                  {copiedToast === 'game' ? (
+                    <CheckIcon className="w-3.5 h-3.5" />
+                  ) : (
+                    <CopyIcon className="w-3.5 h-3.5" />
+                  )}
+                </SwapIcon>
               </button>
             </HintTooltip>
 
-            <HintTooltip
-              label={tx('Import game code', 'Nhập mã game')}
-              description={tx(
-                'Paste a code copied from Team Planner in TFT to rebuild that comp here.',
-                'Dán mã chép từ Team Planner trong game để dựng lại đội hình đó ở đây.'
-              )}
-            >
+            <HintTooltip title={tx('Import game code', 'Nhập mã game')}>
               <button
                 type="button"
                 onClick={() => setShowImportDrawer((v) => !v)}
@@ -761,13 +749,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               </button>
             </HintTooltip>
 
-            <HintTooltip
-              label={saveLabel}
-              description={tx(
-                'Keeps this comp in "Saved" on this browser.',
-                'Giữ đội hình này trong mục "Đã lưu" trên trình duyệt này.'
-              )}
-            >
+            <HintTooltip title={saveLabel}>
               <button
                 type="button"
                 onClick={handleSaveComp}
@@ -777,7 +759,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 className={iconBtn}
               >
                 <span className={isCurrentSaved ? 'text-[#F5A623]' : ''}>
-                  <BookmarkIcon filled={isCurrentSaved} className="w-3.5 h-3.5" />
+                  <SwapIcon id={isCurrentSaved ? 'saved' : 'unsaved'}>
+                    <BookmarkIcon filled={isCurrentSaved} className="w-3.5 h-3.5" />
+                  </SwapIcon>
                 </span>
               </button>
             </HintTooltip>
@@ -793,10 +777,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             </button>
 
             <div className="relative">
-              <HintTooltip
-                label={clearLabel}
-                description={tx('Removes every champion from the board.', 'Bỏ hết tướng khỏi bàn cờ.')}
-              >
+              <HintTooltip title={clearLabel}>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
@@ -807,11 +788,16 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   <TrashIcon className="w-3.5 h-3.5" />
                 </button>
               </HintTooltip>
-              {confirmClear && (
-                <div
+              <AnimatePresence>
+                {confirmClear && (
+                <motion.div
                   ref={clearConfirmRef}
                   role="alertdialog"
                   aria-label={tx('Clear board?', 'Xóa bàn cờ?')}
+                  initial={{ opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 4 }}
+                  transition={{ duration: 0.14, ease: EASE_OUT }}
                   className="absolute right-0 top-0 z-20 h-8 pl-3 pr-1 rounded-[8px] bg-[#2A1A1F] border border-[#F43F5E]/30 inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <span className="text-[12px] font-medium text-[#FB7185]">
@@ -832,8 +818,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   >
                     {tx('Cancel', 'Hủy')}
                   </button>
-                </div>
-              )}
+                </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <button
@@ -848,8 +835,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         </div>
 
         {/* Import drawer */}
+        <AnimatePresence initial={false}>
         {showImportDrawer && (
-          <form
+          <motion.form
+            {...dropIn}
             onSubmit={handleImportRiotCode}
             className="px-3 py-2.5 border-t border-white/[0.06] flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
           >
@@ -875,12 +864,14 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               {tx('Load onto board', 'Nạp lên bàn cờ')}
             </button>
             {importError && <span className="text-[12px] text-[#FB7185]">{importError}</span>}
-          </form>
+          </motion.form>
         )}
+        </AnimatePresence>
 
         {/* Saved drawer */}
+        <AnimatePresence initial={false}>
         {showSavedDrawer && (
-          <div className="px-3 py-3 border-t border-white/[0.06]">
+          <motion.div {...dropIn} className="px-3 py-3 border-t border-white/[0.06]">
             <div className="flex items-center justify-between mb-2">
               <h3 className={smallTitle}>{tx('Saved comps', 'Đội hình đã lưu')}</h3>
               <button
@@ -963,8 +954,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         {/* Workbench: traits | board | picker */}
         <div className="grid grid-cols-1 xl:grid-cols-[192px_minmax(0,1fr)_340px] divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06] border-t border-white/[0.06]">
@@ -990,11 +982,16 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   {t('builder.noSynergies')}
                 </div>
               ) : (
-                <div className="space-y-1 max-h-[340px] overflow-y-auto pr-1 [scrollbar-gutter:stable]">
-                  {synergies.map((syn) => (
-                    <TraitBadge key={syn.trait.apiName} activeTrait={syn} />
-                  ))}
-                </div>
+                <motion.div
+                  layoutScroll
+                  className="relative space-y-1 max-h-[340px] overflow-y-auto pr-1 [scrollbar-gutter:stable]"
+                >
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {synergies.map((syn) => (
+                      <TraitRow key={syn.trait.apiName} synergy={syn} />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
               )}
             </div>
 
@@ -1010,7 +1007,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 >
                   {tx('Grade', 'Xếp loại')}{' '}
                   <span className="text-[13px] font-semibold text-[#F5A623]">
-                    {diagnostics.grade}
+                    <Tick value={diagnostics.grade} />
                   </span>
                 </span>
               </div>
@@ -1078,8 +1075,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   const pct = shopOdds[tier - 1];
                   if (pct <= 0) return null;
                   return (
-                    <div
+                    <motion.div
                       key={tier}
+                      layout
+                      transition={{ layout: { duration: 0.2, ease: EASE_OUT } }}
                       style={{
                         width: `${pct}%`,
                         backgroundColor: getCostColor(tier).border,
@@ -1090,8 +1089,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               </div>
             </div>
 
+            <AnimatePresence initial={false}>
             {(pendingChampId || pendingItemId) && (
-              <div className="px-3 py-1.5 rounded-[8px] bg-[#1D2028] flex items-center justify-between gap-2 text-[12px]">
+              <motion.div
+                {...dropIn}
+                className="px-3 py-1.5 rounded-[8px] bg-[#1D2028] flex items-center justify-between gap-2 text-[12px]"
+              >
                 <span className="text-[#E5E7EB] truncate">
                   {pendingChampId
                     ? tx(
@@ -1115,8 +1118,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 >
                   {tx('Cancel', 'Hủy')}
                 </button>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
 
             {/* safe center: if the board is wider than the column it scrolls instead of clipping its left edge */}
             <div className="w-full overflow-x-auto flex py-1" style={{ justifyContent: 'safe center' }}>
@@ -1129,6 +1133,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 onDropChampion={placeChampionAt}
                 onMoveUnit={moveOrSwapUnit}
                 onDropItem={equipItemAt}
+                animateEdits
               />
             </div>
 
@@ -1140,7 +1145,11 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   .map((tn) => locName(traitByName.get(tn)) || tn)
                   .join(' · ');
                 return (
-                  <div className="pt-3 border-t border-white/[0.06] space-y-2.5">
+                  <motion.div
+                    key={`${selectedUnit.row}-${selectedUnit.col}-${selectedUnit.champId}`}
+                    {...fadeSwap}
+                    className="pt-3 border-t border-white/[0.06] space-y-2.5"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <ChampionTooltipTrigger
@@ -1197,10 +1206,18 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                         />
 
                         <div className="inline-flex items-center gap-1">
+                          {/* initial={false}: the slots that are already filled when the panel opens stay still */}
+                          <AnimatePresence initial={false}>
                           {[0, 1, 2].map((slotIdx) => {
                             const iid = selectedUnit.items[slotIdx];
                             return iid ? (
-                              <div key={`${iid}-${slotIdx}`} className="relative group">
+                              <motion.div
+                                key={`${iid}-${slotIdx}`}
+                                className="relative group"
+                                initial={{ opacity: 0, scale: 0.6 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={SPRING}
+                              >
                                 <ItemIcon itemId={iid} size="sm" />
                                 <button
                                   type="button"
@@ -1211,7 +1228,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                 >
                                   <CloseIcon className="w-2 h-2" />
                                 </button>
-                              </div>
+                              </motion.div>
                             ) : (
                               <button
                                 key={`empty-${slotIdx}`}
@@ -1225,6 +1242,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                               </button>
                             );
                           })}
+                          </AnimatePresence>
                         </div>
 
                         <button type="button" onClick={handleQuickFillCarry} className={`${ghostBtn} h-7 px-2.5 text-[11px]`}>
@@ -1262,7 +1280,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                         }))}
                       />
                     )}
-                  </div>
+                  </motion.div>
                 );
               })()
             ) : (
@@ -1304,7 +1322,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             </div>
 
             {pickerMode === 'champions' ? (
-              <div className="p-3 space-y-2.5 flex-1 flex flex-col">
+              <motion.div key="champions" {...fadeSwap} className="p-3 space-y-2.5 flex-1 flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <TftSearchInput
                     value={champSearch}
@@ -1335,7 +1353,11 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 {costPills}
 
                 {/* Square champion tiles */}
-                <div className="grid grid-cols-6 gap-x-1.5 gap-y-2 max-h-[372px] overflow-y-auto pr-1 [scrollbar-gutter:stable]">
+                <motion.div
+                  key={`${costFilter}|${traitFilter}`}
+                  {...fadeSwap}
+                  className="grid grid-cols-6 gap-x-1.5 gap-y-2 max-h-[372px] overflow-y-auto pr-1 [scrollbar-gutter:stable]"
+                >
                   {filteredChampions.map((c) => {
                     const isPending = pendingChampId === c.apiName;
                     const rarity = getTftShopRarity(c.cost);
@@ -1368,7 +1390,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                           className="w-full flex flex-col items-stretch gap-1 cursor-pointer group text-center"
                         >
                           <div
-                            className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-[#111318]"
+                            className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-[#111318] transition-[border-color] duration-150"
                             style={{
                               border: `1.5px solid ${isPending ? '#F3F4F6' : rarity.border}`,
                             }}
@@ -1378,7 +1400,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                               alt={locName(c)}
                               loading="lazy"
                               decoding="async"
-                              className="w-full h-full object-cover object-center block group-hover:brightness-110 transition"
+                              className="w-full h-full object-cover object-center block transition-[transform,filter] duration-200 ease-out group-hover:scale-[1.07] group-hover:brightness-110"
                             />
                             <span
                               className="absolute bottom-0 right-0 min-w-[14px] h-[14px] px-[3px] rounded-tl-[4px] text-[10px] leading-[14px] font-mono-num font-semibold text-[#FDE047]"
@@ -1398,10 +1420,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                       </ChampionTooltipTrigger>
                     );
                   })}
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             ) : (
-              <div className="p-3 space-y-2.5 flex-1 flex flex-col">
+              <motion.div key="items" {...fadeSwap} className="p-3 space-y-2.5 flex-1 flex flex-col">
                 <TftSegmented<BuilderItemPanelTab>
                   fullWidth
                   size="sm"
@@ -1640,15 +1662,17 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     </div>
                   </div>
                 )}
-              </div>
+              </motion.div>
             )}
           </div>
         </div>
       </div>
 
       {/* Undo toast after clearing the board */}
+      <AnimatePresence>
       {undoSnapshot && (
-        <div
+        <motion.div
+          {...riseIn}
           role="status"
           className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-[8px] bg-[#1F222B] border border-white/[0.12] shadow-lg flex items-center gap-3 text-[12px] text-[#E5E7EB]"
         >
@@ -1660,8 +1684,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           >
             {tx('Undo', 'Hoàn tác')}
           </button>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Share modal */}
       <AnimatePresence>

@@ -1482,7 +1482,8 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
 
 export interface HintTooltipProps {
   title: React.ReactNode;
-  text: React.ReactNode;
+  /** Optional second line. Leave it out for a one-line label (icon-only buttons). */
+  text?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }
@@ -1491,13 +1492,17 @@ export interface HintTooltipProps {
 export const HintTooltip: React.FC<HintTooltipProps> = ({ title, text, className, children }) => (
   <PortalTooltipShell
     className={className}
-    widthClass="w-[240px]"
-    renderContent={() => (
-      <div className="px-3 py-2.5">
-        <div className="text-[13px] font-semibold text-[#F3F4F6]">{title}</div>
-        <div className="mt-1 text-[12px] leading-[1.5] text-[#B8BEC8]">{text}</div>
-      </div>
-    )}
+    widthClass={text ? 'w-[240px]' : 'w-max'}
+    renderContent={() =>
+      text ? (
+        <div className="px-3 py-2.5">
+          <div className="text-[13px] font-semibold text-[#F3F4F6]">{title}</div>
+          <div className="mt-1 text-[12px] leading-[1.5] text-[#B8BEC8]">{text}</div>
+        </div>
+      ) : (
+        <div className="px-2.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-[#F3F4F6]">{title}</div>
+      )
+    }
   >
     {children}
   </PortalTooltipShell>
