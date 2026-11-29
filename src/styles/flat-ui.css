@@ -34,10 +34,23 @@ summary,
 [role="tab"],
 [role="radio"],
 [role="checkbox"] {
-  transition-property: color, background-color, opacity, filter, transform, box-shadow;
+  transition-property: color, background-color, border-color, outline-color, opacity, filter, transform, box-shadow;
   transition-duration: var(--dur-fast);
   transition-timing-function: var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Hover borders / rings / glows fade their colour in and out instead of popping
+   (anything whose classes change border, ring, outline or shadow on hover, incl. group-hover). */
+[class*="hover:border"],
+[class*="hover:ring"],
+[class*="hover:outline"],
+[class*="hover:shadow"],
+[class*="group-hover:border"],
+[class*="group-hover:ring"] {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, transform;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-out);
 }
 
 /* Press: a subtle, quick scale-down on real buttons only. Not on [role=button] rows/cards: a whole
