@@ -339,50 +339,34 @@ export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
   return activeList;
 }
 
+/**
+ * THE cost palette (in-game shop colours). Every cost-coloured thing on the site reads it:
+ * portrait frames, cost pills, tooltips, cost filters, text. `text` is a light tint of the same hue
+ * for numbers/labels on dark surfaces; `badgeText` is the readable ink on a solid `border` fill.
+ */
+export const COST_HUES: Record<number, { border: string; text: string; badgeText: string; rgb: string }> = {
+  1: { border: '#7A8699', text: '#CBD3DE', badgeText: '#F8FAFC', rgb: '122,134,153' },
+  2: { border: '#11B288', text: '#6EE7C4', badgeText: '#0B1F18', rgb: '17,178,136' },
+  3: { border: '#207AC7', text: '#8CC4F2', badgeText: '#F8FAFC', rgb: '32,122,199' },
+  4: { border: '#C440DA', text: '#E7A6F2', badgeText: '#F8FAFC', rgb: '196,64,218' },
+  5: { border: '#FFB93B', text: '#FFD98C', badgeText: '#1F1400', rgb: '255,185,59' },
+};
+
 export function getCostColor(cost: number): {
   border: string;
   bg: string;
   text: string;
   glow: string;
+  badgeText: string;
 } {
-  switch (cost) {
-    case 1:
-      return {
-        border: '#64748b',
-        bg: '#334155',
-        text: '#cbd5e1',
-        glow: 'rgba(100,116,139,0.28)',
-      };
-    case 2:
-      return {
-        border: '#22c55e',
-        bg: '#14532d',
-        text: '#86efac',
-        glow: 'rgba(34,197,94,0.32)',
-      };
-    case 3:
-      return {
-        border: '#3b82f6',
-        bg: '#1e3a8a',
-        text: '#93c5fd',
-        glow: 'rgba(59,130,246,0.35)',
-      };
-    case 4:
-      return {
-        border: '#c084fc',
-        bg: '#581c87',
-        text: '#e9d5ff',
-        glow: 'rgba(192,132,252,0.38)',
-      };
-    case 5:
-    default:
-      return {
-        border: '#f59e0b',
-        bg: '#78350f',
-        text: '#fde68a',
-        glow: 'rgba(245,158,11,0.42)',
-      };
-  }
+  const h = COST_HUES[Math.min(Math.max(cost, 1), 5)] ?? COST_HUES[5];
+  return {
+    border: h.border,
+    bg: `rgba(${h.rgb},0.22)`,
+    text: h.text,
+    glow: `rgba(${h.rgb},0.35)`,
+    badgeText: h.badgeText,
+  };
 }
 
 /** Tier pill colors: amber ladder for S/A, neutral greys below (DESIGN.md "Color meaning"). */

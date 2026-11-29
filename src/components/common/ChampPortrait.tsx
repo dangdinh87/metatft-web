@@ -1,3 +1,4 @@
+import { getCostColor } from '../../data/gameData';
 import React from 'react';
 import { champById, itemById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -56,16 +57,10 @@ const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
   lg: 'w-16 max-w-[64px]',
 };
 
-export const CHAMP_COST_COLORS: Record<
-  number,
-  { border: string; badgeText: string }
-> = {
-  1: { border: '#7A8699', badgeText: '#E2E8F0' },
-  2: { border: '#11B288', badgeText: '#111318' },
-  3: { border: '#207AC7', badgeText: '#F8FAFC' },
-  4: { border: '#C440DA', badgeText: '#F8FAFC' },
-  5: { border: '#FFB93B', badgeText: '#111318' },
-};
+/** Derived from the single site palette (gameData COST_HUES), kept for existing callers. */
+export const CHAMP_COST_COLORS: Record<number, { border: string; badgeText: string }> = Object.fromEntries(
+  [1, 2, 3, 4, 5].map((c) => [c, { border: getCostColor(c).border, badgeText: getCostColor(c).badgeText }])
+);
 
 export function getExactCostPalette(cost: number): { border: string; badgeText: string } {
   if (cost <= 1) return CHAMP_COST_COLORS[1];

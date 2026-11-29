@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import {
   augmentById,
   champById,
+  getCostColor,
   itemById,
   tftData,
   traitById,
@@ -56,16 +57,10 @@ function clearActiveTooltipAtDepth(depth: number, closeFn: () => void) {
 
 /* ==================== PRECOMPUTED TRAIT & COST INDEXES ==================== */
 
-const TOOLTIP_COST_PALETTE: Record<number, { border: string; text: string }> = {
-  1: { border: '#64748B', text: '#CBD5E1' },
-  2: { border: '#10B981', text: '#6EE7B7' },
-  3: { border: '#3B82F6', text: '#93C5FD' },
-  4: { border: '#A855F7', text: '#E9D5FF' },
-  5: { border: '#F59E0B', text: '#FDE68A' },
-};
-
 function getTooltipCostColors(cost: number): { border: string; text: string } {
-  return TOOLTIP_COST_PALETTE[cost] ?? TOOLTIP_COST_PALETTE[5];
+  // Single site palette (gameData COST_HUES)
+  const c = getCostColor(cost);
+  return { border: c.border, text: c.text };
 }
 
 // Per-set indexes, rebuilt when the active set switches in place
