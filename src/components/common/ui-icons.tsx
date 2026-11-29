@@ -3,7 +3,7 @@
  *
  * Family: Solar (480 Design, CC BY 4.0) via @solar-icons/react, Duotone. Three looks, picked so
  * every icon stays crisp at 12-16px on dark fills:
- *  - bold(): Bold Duotone, solid body + 50% back layer. Object icons (copy, trash, dice, eye...).
+ *  - bold(): Bold Duotone, solid body + 50% back layer. Object icons (trash, eye, filter...).
  *  - line(): Line Duotone, 2px stroke + 60% back stroke. Action icons (link, import, refresh...).
  *  - glyph(): Line Duotone, 2.2px stroke, no fade. Pure symbols (close, plus, check, chevrons,
  *    arrows) where a half-dim stroke would just look broken.
@@ -29,7 +29,7 @@ import { CheckCircleIcon as CheckCircleBold } from '@solar-icons/react/bold-duot
 import { CheckIcon as CheckLine } from '@solar-icons/react/line-duotone/check';
 import { CloseIcon as CloseLine } from '@solar-icons/react/line-duotone/close';
 import { Code2Icon as CodeLine } from '@solar-icons/react/line-duotone/code-2';
-import { CopyIcon as CopyBold } from '@solar-icons/react/bold-duotone/copy';
+import { CopyIcon as CopyLine } from '@solar-icons/react/line-duotone/copy';
 import { CupHotIcon as CupHotBold } from '@solar-icons/react/bold-duotone/cup-hot';
 import { DoubleAltArrowUpIcon as DoubleChevronUpLine } from '@solar-icons/react/line-duotone/double-alt-arrow-up';
 import { DownloadMinimalisticIcon as DownloadLine } from '@solar-icons/react/line-duotone/download-minimalistic';
@@ -97,7 +97,7 @@ export const CheckCircleIcon = bold(CheckCircleBold, 'CheckCircleIcon');
 export const PlusIcon = glyph(AddLine, 'PlusIcon');
 
 /* ---------- Copy, share, save ---------- */
-export const CopyIcon = bold(CopyBold, 'CopyIcon');
+export const CopyIcon = line(CopyLine, 'CopyIcon');
 export const LinkIcon = line(LinkRoundLine, 'LinkIcon');
 export const ShareIcon = bold(ShareBold, 'ShareIcon');
 export const DownloadIcon = line(DownloadLine, 'DownloadIcon');
