@@ -46,6 +46,7 @@ import { PenNewSquareIcon as PenNewSquareBold } from '@solar-icons/react/bold-du
 import { PinIcon as PinBold } from '@solar-icons/react/bold-duotone/pin';
 import { PinIcon as PinLine } from '@solar-icons/react/line-duotone/pin';
 import { QrCodeIcon as QrCodeBold } from '@solar-icons/react/bold-duotone/qr-code';
+import { RefreshIcon as RefreshBold } from '@solar-icons/react/bold-duotone/refresh';
 import { RefreshIcon as RefreshLine } from '@solar-icons/react/line-duotone/refresh';
 import { RestartIcon as RestartLine } from '@solar-icons/react/line-duotone/restart';
 import { SettingsIcon as SettingsBold } from '@solar-icons/react/bold-duotone/settings';
@@ -142,8 +143,8 @@ export const ArrowDownIcon = glyph(ArrowDownLine, 'ArrowDownIcon');
 export const ArrowLeftIcon = glyph(ArrowLeftLine, 'ArrowLeftIcon');
 
 /* ---------- Game-flavoured actions (still UI chrome, so same family) ---------- */
-/** Reroll / "roll the shop": two chasing arrows, same weight as LevelUpIcon so the badges pair up. */
-export const RerollIcon = glyph(RefreshLine, 'RerollIcon');
+/** Reroll / "refresh the shop": Solar Refresh, Bold Duotone (the owner's pick). */
+export const RerollIcon = bold(RefreshBold, 'RerollIcon');
 /** Push levels fast: stacked up-chevrons. */
 export const LevelUpIcon = glyph(DoubleChevronUpLine, 'LevelUpIcon');
 

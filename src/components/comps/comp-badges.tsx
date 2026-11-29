@@ -8,7 +8,7 @@ import { HintTooltip } from '../common/TftTooltip';
 import { LevelUpIcon, RerollIcon } from '../common/ui-icons';
 
 const FastGlyph = () => <LevelUpIcon className="w-3 h-3 shrink-0" />;
-// Reroll = refreshing the shop: chasing arrows, drawn like FastGlyph so the two badges read as a pair
+// Reroll = refreshing the shop (Solar Refresh, Bold Duotone), same size as FastGlyph so the badges pair up
 const RerollGlyph = () => <RerollIcon className="w-3 h-3 shrink-0" />;
 
 /** One source of truth for playstyle colour + icon (badges here, filter menu, anything else). */
