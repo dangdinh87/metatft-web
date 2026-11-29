@@ -47,19 +47,7 @@ button:not(:disabled):active:not(:has(button:active)) {
   transition-duration: 80ms;
 }
 
-/* Art inside links and buttons (champion tiles, items, splash cards) brightens on hover */
-@media (hover: hover) and (pointer: fine) {
-  a:hover img,
-  button:hover img,
-  [role="button"]:hover img {
-    filter: brightness(1.1);
-  }
-}
-a img,
-button img,
-[role="button"] img {
-  transition: filter var(--dur-fast) var(--ease-out), transform var(--dur-med) var(--ease-out);
-}
+/* Hover never recolours art (owner rule): no brightness/saturation filters on images. */
 
 /* Keyboard focus is always visible, never on mouse click */
 :where(a, button, [role="button"], [role="tab"], [role="option"], [tabindex]):focus-visible {
