@@ -673,6 +673,19 @@ const dataset = {
 // ---------------------------------------------------------------------------
 const champByKey = new Map(champions.map((c) => [c.apiName, c]));
 const TIER_LETTER = { 1: 'S', 2: 'A', 3: 'B', 4: 'C', 5: 'D' };
+/**
+ * Difficulty from the comp itself (not a stat): emblem needed or a Fast 9 into 5-cost carries = hard,
+ * a reroll whose carries cost 3 or less = easy, everything else medium. Same rule as the data patch of 2026-11-29.
+ */
+function compDifficulty(c, carries, tag) {
+  const playstyle = PLAYSTYLE[tag] || 'Standard';
+  const top = Math.max(1, ...carries.map((k) => champByKey.get(k)?.cost ?? 1));
+  const emblem = /emblem/i.test(c.api_name);
+  if (emblem || (playstyle === 'Fast 9' && top >= 5)) return 'Khó';
+  if (playstyle.startsWith('Slow Roll') && top <= 3) return 'Dễ';
+  return 'Trung bình';
+}
+
 const PLAYSTYLE = { fast_8: 'Fast 8', fast_9: 'Fast 9', fast_10: 'Fast 9', roll_5: 'Slow Roll 5', roll_6: 'Slow Roll 6', roll_7: 'Slow Roll 7', standard: 'Standard' };
 const nameOf = (k, lang) => {
   const c = champByKey.get(k);
@@ -732,7 +745,7 @@ for (const c of [...comps].sort((a, b) => a.stats.avg_placement - b.stats.avg_pl
     subtitleEn: `Carries: ${carries.map((k) => nameOf(k, 'en')).join(', ')}`,
     tier: TIER_LETTER[c.stats.tier] || 'B',
     playstyle: PLAYSTYLE[tag] || 'Standard',
-    difficulty: 'Trung bình',
+    difficulty: compDifficulty(c, carries, tag),
     // Unobserved guide: no placement numbers, no contested rating (it came from a pick rate)
     avgPlace: BASELINE.avgPlace,
     top4Rate: BASELINE.top4Rate,

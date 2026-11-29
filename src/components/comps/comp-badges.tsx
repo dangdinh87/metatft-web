@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 import type { MetaComp, PlaystyleTag } from '../../types/tft';
 import { tx } from '../../lib/i18n/tx';
 import { HintTooltip } from '../common/TftTooltip';
-import { TftRerollIcon } from '../common/TftIcons';
 
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -21,8 +20,15 @@ const FastGlyph = () => (
     <path d="M4 12.5 8 8.5l4 4" />
   </Glyph>
 );
-// Same shop-refresh glyph as the game's reroll button (TftIcons), sized for badges
-const RerollGlyph = () => <TftRerollIcon className="w-3 h-3 shrink-0" />;
+// Reroll = rolling the shop: a die reads as "roll" at a glance, unlike a generic refresh arrow
+const RerollGlyph = () => (
+  <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" aria-hidden>
+    <rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <circle cx="5.2" cy="5.2" r="1.25" fill="currentColor" />
+    <circle cx="8" cy="8" r="1.25" fill="currentColor" />
+    <circle cx="10.8" cy="10.8" r="1.25" fill="currentColor" />
+  </svg>
+);
 
 /** One source of truth for playstyle colour + icon (badges here, filter menu, anything else). */
 export const PLAYSTYLE_TOKENS = {
