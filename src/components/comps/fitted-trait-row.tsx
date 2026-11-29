@@ -10,7 +10,16 @@ import { tx } from '../../lib/i18n/tx';
 const GAP_PX = 10; // gap-x-2.5
 const MORE_PX = 26; // room for "+N"
 
-export function FittedTraitRow({ items, className = '' }: { items: ReactNode[]; className?: string }) {
+export function FittedTraitRow({
+  items,
+  className = '',
+  renderHidden,
+}: {
+  items: ReactNode[];
+  className?: string;
+  /** Content for the "+N" popover, given the index of the first hidden item (default: the hidden items). */
+  renderHidden?: (firstHidden: number) => ReactNode;
+}) {
   const rowRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(items.length);
 
@@ -56,7 +65,7 @@ export function FittedTraitRow({ items, className = '' }: { items: ReactNode[]; 
         // "+N" opens the crests that did not fit, so nothing is ever unreachable
         <HintTooltip
           title={tx('{n} more traits', '{n} tộc/hệ khác', { n: hidden })}
-          text={<span className="mt-1 flex flex-wrap items-center gap-2">{items.slice(visible)}</span>}
+          text={renderHidden ? renderHidden(visible) : <span className="mt-1 flex flex-wrap items-center gap-2">{items.slice(visible)}</span>}
         >
           <span
             tabIndex={0}
