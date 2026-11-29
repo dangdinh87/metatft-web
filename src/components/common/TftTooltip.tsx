@@ -183,6 +183,23 @@ function resolveAnchorRect(
 
 const MAX_TOOLTIP_DEPTH = 1;
 
+/**
+ * Handoff between tooltips of the same depth (Blitz / Tippy-singleton feel): when one closes because
+ * the pointer moved to another trigger, the next one opens without the hover delay and glides from
+ * the old box to its own spot (FLIP on transform) instead of fading out and popping back in.
+ */
+const HANDOFF_WINDOW_MS = 320;
+const lastClosedAtDepth = new Map<number, { rect: DOMRect; at: number }>();
+
+function recentHandoff(depth: number): { rect: DOMRect; at: number } | null {
+  const h = lastClosedAtDepth.get(depth);
+  return h && performance.now() - h.at < HANDOFF_WINDOW_MS ? h : null;
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+}
+
 type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 interface TooltipCoords {
@@ -256,6 +273,9 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
 
   const closeImmediate = useCallback(() => {
     cancelTimers();
+    if (popRef.current) {
+      lastClosedAtDepth.set(depth, { rect: popRef.current.getBoundingClientRect(), at: performance.now() });
+    }
     inTriggerRef.current = false;
     focusedRef.current = false;
     if (inPopoverRef.current) {
@@ -474,6 +494,32 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     setCoords({ top, left, maxHeight, placement, ready: true });
   }, [open, anchorRect, depth]);
 
+  // Glide in from the tooltip that just closed (runs before paint, so the jump is never visible)
+  useLayoutEffect(() => {
+    if (!open || !coords.ready || !popRef.current) return;
+    const from = recentHandoff(depth);
+    if (!from) return;
+    lastClosedAtDepth.delete(depth);
+    if (prefersReducedMotion()) return;
+    const el = popRef.current;
+    const to = el.getBoundingClientRect();
+    const dx = from.rect.left - to.left;
+    const dy = from.rect.top - to.top;
+    if (Math.abs(dx) + Math.abs(dy) < 2) return;
+    el.style.transition = 'none';
+    el.style.opacity = '1';
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    void el.offsetWidth; // commit the start position
+    el.style.transition = 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transform = 'translate(0px, 0px)';
+    const done = () => {
+      el.style.transition = '';
+      el.style.transform = '';
+    };
+    el.addEventListener('transitionend', done, { once: true });
+    return () => el.removeEventListener('transitionend', done);
+  }, [open, coords.ready, coords.top, coords.left, depth]);
+
   if (disabled || depth > MAX_TOOLTIP_DEPTH) {
     return <>{children}</>;
   }
@@ -502,6 +548,8 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     }
 
     if (openTimerRef.current !== null) return;
+    // Another tooltip at this depth is open or just closed: switch now, no hover delay
+    const switching = activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null;
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
       if (!inTriggerRef.current) return;
@@ -510,7 +558,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       registerActiveTooltipAtDepth(depth, closeImmediate);
       setAnchorRect(rect);
       setOpen(true);
-    }, 40);
+    }, switching ? 0 : 40);
   };
 
   const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
