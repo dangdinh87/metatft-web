@@ -7,6 +7,7 @@ import { buildSitePath, type EntityHub, type SiteRoute } from '../lib/seo/site-r
 import { toServerRegion, type StatsRegion } from '../types/tft';
 import { triggerMetaSync } from '../utils/apiClient';
 import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
+import { Keycap } from './primitives/TftSearchInput';
 import { TftSelect } from './primitives/TftSelect';
 import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
@@ -487,17 +488,48 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="hidden max-[359px]:inline">{set.setNumber}</span>
                   <span className="set-patch font-mono-num font-normal text-[#9CA3AF]">{set.patch}</span>
                   {/* Solid status badge (no outline), only in the menu; the trigger hides it */}
+                  {/* Only Live / PBE get a badge; an older set needs none */}
+                  {set.status !== 'archive' && (
+                    <span
+                      className={`set-status-note self-center inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
+                        set.status === 'live'
+                          ? 'bg-[#10B981] text-[#06281C]'
+                          : set.status === 'pbe'
+                            ? 'bg-[#F5A623] text-[#2B1A02]'
+                            : 'bg-white/[0.14] text-[#C9CDD4]'
+                      }`}
+                    >
+                      {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Old set', 'Mùa cũ')}
+                    </span>
+                  )}
+                </span>
+              ),
+              // In the menu each set is a small banner on its own key art (the trigger stays plain)
+              menuLabel: (
+                <span className="flex items-center gap-1.5 w-full">
                   <span
-                    className={`set-status-note self-center inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
-                      set.status === 'live'
-                        ? 'bg-[#10B981] text-[#06281C]'
-                        : set.status === 'pbe'
-                          ? 'bg-[#F5A623] text-[#2B1A02]'
-                          : 'bg-white/[0.14] text-[#C9CDD4]'
-                    }`}
-                  >
-                    {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Old set', 'Mùa cũ')}
-                  </span>
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 rounded-[7px] bg-cover bg-[center_30%]"
+                    style={{
+                      backgroundImage: `linear-gradient(90deg, rgba(20,22,29,0.94) 0%, rgba(20,22,29,0.7) 55%, rgba(20,22,29,0.35) 100%), url(/art/ambient/set${set.setNumber}-640.webp)`,
+                    }}
+                  />
+                  <span className="font-semibold text-white">{tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}</span>
+                  <span className="font-mono-num font-normal text-[#C9CDD4]">{set.patch}</span>
+                  {/* Only Live / PBE get a badge; an older set needs none */}
+                  {set.status !== 'archive' && (
+                    <span
+                      className={`inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
+                        set.status === 'live'
+                          ? 'bg-[#10B981] text-[#06281C]'
+                          : set.status === 'pbe'
+                            ? 'bg-[#F5A623] text-[#2B1A02]'
+                            : 'bg-black/50 text-[#C9CDD4]'
+                      }`}
+                    >
+                      {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Old set', 'Mùa cũ')}
+                    </span>
+                  )}
                 </span>
               ),
             })),
@@ -551,11 +583,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenCommandPalette}
             title={`${t('nav.quickSearch')} (Cmd+K / Ctrl+K)`}
-            className="hidden md:inline-flex items-center shrink-0 gap-2 h-8 w-[168px] lg:w-[240px] pl-2.5 pr-1.5 rounded-[8px] bg-[#181B22] border border-white/[0.08] hover:border-white/[0.18] hover:bg-[#1D2028] text-[12px] text-[#8B919C] hover:text-[#C9CDD4] cursor-pointer transition-colors"
+            // Same look as TftSearchInput size="sm" (fill, padding, glyph, text colors) so both searches match
+            className="hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand"
           >
             <SearchGlyph className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1 text-left truncate">{tx('Search', 'Tìm kiếm')}</span>
-            <kbd className="h-5 px-1.5 rounded-[4px] bg-white/[0.06] inline-flex items-center text-[10px] font-mono-num font-semibold text-[#9CA3AF]">⌘K</kbd>
+            <Keycap>⌘K</Keycap>
           </button>
 
           {/* Region filter (rank lives in each page's filter bar) */}

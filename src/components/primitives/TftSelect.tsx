@@ -1,3 +1,4 @@
+import { ChevronIcon } from '../common/ui-icons';
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -55,14 +56,11 @@ export interface TftSelectProps<T extends string = string> {
   disabled?: boolean;
 }
 
+// Same Solar chevron as the rest of the site; turns smoothly while open
 const ChevronGlyph: React.FC<{ open: boolean }> = ({ open }) => (
-  <svg
-    viewBox="0 0 12 12"
-    aria-hidden="true"
-    className={`w-3 h-3 shrink-0 text-[#9CA3AF] transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
-  >
-    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+  <ChevronIcon
+    className={`w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''}`}
+  />
 );
 
 interface MenuPosition {
@@ -249,7 +247,7 @@ export function TftSelect<T extends string = string>({
         disabled={disabled}
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={onKeyDown}
-        className={`touch-hit group inline-flex items-center ${heightClass} rounded-[8px] border border-transparent whitespace-nowrap shrink-0 cursor-pointer select-none outline-none transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:border-white/55 ${
+        className={`touch-hit group inline-flex items-center ${heightClass} rounded-[8px] border border-transparent whitespace-nowrap shrink-0 cursor-pointer select-none outline-none transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-ring-brand ${
           open ? 'bg-[#262A34] text-white' : 'bg-[#181B22] text-[#E5E7EB] hover:bg-[#1F222B]'
         } ${className}`}
       >
@@ -271,10 +269,10 @@ export function TftSelect<T extends string = string>({
                 id={listboxId}
                 role="listbox"
                 aria-label={ariaLabel}
-                initial={{ opacity: 0, y: position.placement === 'below' ? -4 : 4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: position.placement === 'below' ? -4 : 4, scale: 0.98 }}
-                transition={{ duration: 0.12, ease: 'easeOut' }}
+                // Blitz-like open: grows from the trigger edge with a strong ease-out; closes faster
+                initial={{ opacity: 0, y: position.placement === 'below' ? -6 : 6, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+                exit={{ opacity: 0, y: position.placement === 'below' ? -4 : 4, scale: 0.97, transition: { duration: 0.11, ease: [0.4, 0, 1, 1] } }}
                 style={{
                   position: 'fixed',
                   top: position.top,
@@ -284,7 +282,7 @@ export function TftSelect<T extends string = string>({
                   transformOrigin: position.placement === 'below' ? 'top' : 'bottom',
                   translate: position.placement === 'above' ? '0 -100%' : undefined,
                 }}
-                className="z-[200] overflow-y-auto overflow-x-hidden rounded-[8px] bg-[#1A1D24]"
+                className="z-[200] overflow-y-auto overflow-x-hidden rounded-[10px] bg-[#1A1D24] p-1.5 space-y-0.5"
               >
                 {options.map((opt, index) => {
                   const isSelected = opt.value === value;
@@ -300,16 +298,16 @@ export function TftSelect<T extends string = string>({
                       aria-disabled={opt.disabled || undefined}
                       onPointerEnter={() => !opt.disabled && setActiveIndex(index)}
                       onClick={() => commit(index)}
-                      style={isSelected && !opt.disabled ? { backgroundColor: `color-mix(in srgb, ${accent} 9%, transparent)` } : undefined}
-                      className={`relative flex gap-2.5 px-3 text-[13px] cursor-pointer transition-colors duration-100 ${
+                      // Inset rounded pills (Blitz): selected = solid soft pill + check, hover = lighter pill
+                      className={`relative flex gap-2.5 px-2.5 rounded-[7px] text-[13px] cursor-pointer transition-colors duration-150 ${
                         opt.description ? 'items-start py-2' : 'items-center h-9 whitespace-nowrap'
                       } ${
                         opt.disabled
                           ? 'opacity-40 cursor-not-allowed'
                           : isSelected
-                            ? 'text-white font-semibold'
+                            ? 'bg-white/[0.08] text-white font-semibold'
                             : isActive
-                              ? 'bg-white/[0.04] text-white'
+                              ? 'bg-white/[0.05] text-white'
                               : 'text-[#C9CDD4]'
                       }`}
                     >
