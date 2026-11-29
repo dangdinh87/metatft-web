@@ -41,7 +41,6 @@ import { FaqPage } from './components/seo/HomeFaq';
 import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
 import { SiteFooter } from './components/seo/SiteFooter';
-import { isSet19TeaserVisible } from './lib/set19/set19-launch';
 import type { DbSubTab } from './components/database/DatabasePage';
 
 function isEntityHub(tab: string | null | undefined): tab is EntityHub {
@@ -84,7 +83,6 @@ const NewsListPage = lazy(loadNewsListPage);
 const ArticleDetailPage = lazy(loadArticleDetailPage);
 const Set19Page = lazy(loadSet19Page);
 // Launch-week strip above the tier list: its own chunk (and CSS), with a same-height placeholder
-const Set19Teaser = lazy(() => import('./components/set19/Set19Teaser').then((m) => ({ default: m.Set19Teaser })));
 
 function preloadPageChunk(tab: PageTab): void {
   switch (tab) {
@@ -374,8 +372,6 @@ export function App() {
   const [playerSearchQuery, setPlayerSearchQuery] = useState<string>(() => activePlayer?.riotId ?? '');
   const [cmdOpen, setCmdOpen] = useState(false);
   // Launch-week teaser above the tier list: live set, VI/EN, gone after 2026-12-09
-  const [teaserWindowOpen] = useState(() => isSet19TeaserVisible());
-  const showSet19Teaser = teaserWindowOpen && !isPbeActive() && (locale === 'vi' || locale === 'en');
 
   // Latest URL-relevant state for stable callbacks (avoids re-creating every navigation handler)
   const urlStateRef = useRef<AppUrlState>({
@@ -762,11 +758,6 @@ export function App() {
             >
               {activeTab === 'comps' && (
                 <>
-                  {showSet19Teaser && (
-                    <Suspense fallback={<div aria-hidden="true" className="mb-3 h-[60px]" />}>
-                      <Set19Teaser />
-                    </Suspense>
-                  )}
                   <MetaCompsPage
                     region={region}
                     rankFilter={rankFilter}

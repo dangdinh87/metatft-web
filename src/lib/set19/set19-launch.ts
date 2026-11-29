@@ -12,10 +12,6 @@ export const SET19_TEASER_END_MS = Date.parse('2026-12-09T00:00:00+07:00');
 /** Launch day as shown to readers. */
 export const SET19_LAUNCH_LABEL = { vi: '2/12/2026', en: 'Dec 2, 2026' } as const;
 
-export function isSet19TeaserVisible(now: number = Date.now()): boolean {
-  return now < SET19_TEASER_END_MS;
-}
-
 export interface CountdownParts {
   /** true once the launch moment has passed */
   launched: boolean;
