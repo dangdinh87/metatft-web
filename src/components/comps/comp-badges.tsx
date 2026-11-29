@@ -5,11 +5,11 @@
 import type { MetaComp, PlaystyleTag } from '../../types/tft';
 import { tx } from '../../lib/i18n/tx';
 import { HintTooltip } from '../common/TftTooltip';
-import { DiceIcon, LevelUpIcon } from '../common/ui-icons';
+import { LevelUpIcon, RerollIcon } from '../common/ui-icons';
 
 const FastGlyph = () => <LevelUpIcon className="w-3 h-3 shrink-0" />;
-// Reroll = rolling the shop: a die reads as "roll" at a glance, unlike a generic refresh arrow
-const RerollGlyph = () => <DiceIcon className="w-3 h-3 shrink-0" />;
+// Reroll = refreshing the shop: chasing arrows, drawn like FastGlyph so the two badges read as a pair
+const RerollGlyph = () => <RerollIcon className="w-3 h-3 shrink-0" />;
 
 /** One source of truth for playstyle colour + icon (badges here, filter menu, anything else). */
 export const PLAYSTYLE_TOKENS = {

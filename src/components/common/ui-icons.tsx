@@ -31,7 +31,6 @@ import { CloseIcon as CloseLine } from '@solar-icons/react/line-duotone/close';
 import { Code2Icon as CodeLine } from '@solar-icons/react/line-duotone/code-2';
 import { CopyIcon as CopyBold } from '@solar-icons/react/bold-duotone/copy';
 import { CupHotIcon as CupHotBold } from '@solar-icons/react/bold-duotone/cup-hot';
-import { DiceIcon as DiceBold } from '@solar-icons/react/bold-duotone/dice';
 import { DoubleAltArrowUpIcon as DoubleChevronUpLine } from '@solar-icons/react/line-duotone/double-alt-arrow-up';
 import { DownloadMinimalisticIcon as DownloadLine } from '@solar-icons/react/line-duotone/download-minimalistic';
 import { EyeIcon as EyeBold } from '@solar-icons/react/bold-duotone/eye';
@@ -143,8 +142,8 @@ export const ArrowDownIcon = glyph(ArrowDownLine, 'ArrowDownIcon');
 export const ArrowLeftIcon = glyph(ArrowLeftLine, 'ArrowLeftIcon');
 
 /* ---------- Game-flavoured actions (still UI chrome, so same family) ---------- */
-/** Reroll / "roll the shop": a die. */
-export const DiceIcon = bold(DiceBold, 'DiceIcon');
+/** Reroll / "roll the shop": two chasing arrows, same weight as LevelUpIcon so the badges pair up. */
+export const RerollIcon = glyph(RefreshLine, 'RerollIcon');
 /** Push levels fast: stacked up-chevrons. */
 export const LevelUpIcon = glyph(DoubleChevronUpLine, 'LevelUpIcon');
 
