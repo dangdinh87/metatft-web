@@ -14,6 +14,7 @@ import '@fontsource/be-vietnam-pro/vietnamese-600.css';
 import '@fontsource/be-vietnam-pro/latin-700.css';
 import '@fontsource/be-vietnam-pro/vietnamese-700.css';
 import './index.css';
+import './styles/flat-ui.css';
 import App from './App';
 import { LanguageProvider } from './lib/i18n/LanguageContext';
 import { applyEntityLocale } from './lib/i18n/entity-locale';

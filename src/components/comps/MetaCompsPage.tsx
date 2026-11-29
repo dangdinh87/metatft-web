@@ -1236,7 +1236,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           key={listVersion}
           className={`relative ${
             filteredComps.length > 0
-              ? 'reveal-rows rounded-[10px] bg-[#181B22] overflow-hidden divide-y divide-white/[0.06]'
+              ? 'reveal-rows flex flex-col gap-[3px]'
               : ''
           }`}
         >
@@ -1515,7 +1515,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       className={`relative overflow-hidden transition-[background-color,opacity] duration-200 ${
         expanded
           ? 'bg-[#20242D] rounded-[10px]'
-          : `hover:bg-white/[0.02] ${hasAnyExpanded ? 'opacity-40 hover:opacity-100' : ''}`
+          : `bg-[#181B22] hover:bg-[#1D2028] ${hasAnyExpanded ? 'opacity-40 hover:opacity-100' : ''}`
       }`}
     >
       {/* Focus ring drawn as a top overlay so the drawer's own surfaces can't paint over its lower edge */}

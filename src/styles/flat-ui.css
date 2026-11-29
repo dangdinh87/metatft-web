@@ -1,0 +1,20 @@
+/*
+ * Flat game UI (owner's design rule): square-ish corners, no neutral frames or dividers.
+ * Plain, unlayered CSS loaded after Tailwind, so it wins over every `rounded-*` / `border-white/*`
+ * utility without touching hundreds of class lists. Kept on purpose:
+ *  - rounded-full (dots, avatars, toggle knobs, spinners)
+ *  - coloured borders (cost frames, tier colours, selected/active states)
+ * Surfaces are separated by fill and spacing instead.
+ */
+[class*="rounded"]:not([class*="rounded-full"]) {
+  border-radius: 2px;
+}
+
+[class*="border-white/"],
+[class*="border-[rgba(255,255,255"] {
+  border-color: transparent;
+}
+
+[class*="divide-white/"] > :not(:last-child) {
+  border-color: transparent;
+}
