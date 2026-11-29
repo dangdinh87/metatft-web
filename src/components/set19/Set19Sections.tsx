@@ -21,15 +21,15 @@ export function WhatsNew() {
   const { locale } = useLanguage();
   const copy = set19SeoCopy(locale);
   return (
-    <section className="mt-14 border-t border-white/[0.06] pt-8" aria-labelledby="s19-new-title">
-      <h2 id="s19-new-title" className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">
+    <section className="mt-10" aria-labelledby="s19-new-title">
+      <h2 id="s19-new-title" className="font-tft-display text-[18px] leading-tight text-[#F3F4F6]">
         {copy.newHeading}
       </h2>
-      <div className="mt-5 grid gap-x-10 gap-y-6 md:grid-cols-3">
+      <div className="mt-3 grid gap-[3px] md:grid-cols-3">
         {copy.new.map((block) => (
-          <div key={block.title} className="min-w-0 md:border-l md:border-white/[0.08] md:pl-5 md:first:border-l-0 md:first:pl-0">
-            <h3 className="text-[15px] font-semibold text-[#F3F4F6]">{block.title}</h3>
-            <p className="mt-2 text-[13px] leading-[1.65] text-[#B6BBC6]">{block.text}</p>
+          <div key={block.title} className="min-w-0 bg-[#181B22] px-4 py-3">
+            <h3 className="text-[14px] font-semibold text-[#F5D388]">{block.title}</h3>
+            <p className="mt-1 text-[13px] leading-snug text-[#C9CDD4]">{block.text}</p>
           </div>
         ))}
       </div>
@@ -41,7 +41,7 @@ function BandRow({ band, en }: { band: BandTrait; en: boolean }) {
   const mech = BAND_MECHANICS[band.nameEn];
   const name = en ? band.nameEn : band.name;
   return (
-    <li className="flex gap-3 border-b border-white/[0.06] py-4">
+    <li className="flex gap-3 bg-[#181B22] px-3.5 py-3">
       <TraitCrest icon={band.icon} size={28} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -50,8 +50,8 @@ function BandRow({ band, en }: { band: BandTrait; en: boolean }) {
             {band.breakpoints.join(' / ')}
           </p>
         </div>
-        {mech && <p className="mt-1 text-[12.5px] leading-snug text-[#AEB3BF]">{en ? mech.en : mech.vi}</p>}
-        <ul className="mt-2.5 flex flex-wrap gap-1" aria-label={tx('Champions', 'Tướng')}>
+        {mech && <p className="mt-0.5 text-[12.5px] leading-snug text-[#AEB3BF]">{en ? mech.en : mech.vi}</p>}
+        <ul className="mt-2 flex flex-wrap gap-1" aria-label={tx('Champions', 'Tướng')}>
           {band.champions.map((c) => (
             <li key={c.apiName}>
               <img
@@ -80,20 +80,12 @@ export function BandTraits({ bands }: { bands: BandTrait[] | null }) {
   const en = locale !== 'vi';
   const copy = set19SeoCopy(locale);
   return (
-    <section className="mt-14 border-t border-white/[0.06] pt-8" aria-labelledby="s19-bands-title">
-      <div className="max-w-[720px]">
-        <h2 id="s19-bands-title" className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">
-          {copy.bandsHeading}
-        </h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-[#B6BBC6]">
-          {tx(
-            'Music genres are the origin traits. Each one has several tiers, and a champion outlined in its cost color belongs to the band. Solo artists carry a single-champion trait of their own.',
-            'Các thể loại nhạc là tộc/hệ gốc. Mỗi tộc/hệ có nhiều mốc, tướng viền theo màu giá thuộc ban nhạc đó. Nghệ sĩ solo mang một tộc/hệ riêng chỉ có một tướng.'
-          )}
-        </p>
-      </div>
+    <section className="mt-10" aria-labelledby="s19-bands-title">
+      <h2 id="s19-bands-title" className="font-tft-display text-[18px] leading-tight text-[#F3F4F6]">
+        {copy.bandsHeading}
+      </h2>
       {bands ? (
-        <ul className="mt-2 grid gap-x-12 lg:grid-cols-2">
+        <ul className="mt-3 grid gap-[3px] sm:grid-cols-2 lg:grid-cols-3">
           {bands.map((b) => (
             <BandRow key={b.apiName} band={b} en={en} />
           ))}
@@ -113,9 +105,9 @@ export function Set19Articles() {
   const list = articles.filter((a) => a.tags?.includes(SET19_TAG) && !a.unfeatured).slice(0, 6);
   if (locale !== 'vi' || list.length === 0) return null;
   return (
-    <section className="mt-14 border-t border-white/[0.06] pt-8" aria-labelledby="s19-articles-title">
+    <section className="mt-10" aria-labelledby="s19-articles-title">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="s19-articles-title" className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">
+        <h2 id="s19-articles-title" className="font-tft-display text-[18px] leading-tight text-[#F3F4F6]">
           Bài viết Mùa 19
         </h2>
         <a href={href(null)} onClick={onInAppClick} className="text-[12px] text-[#9CA3AF] hover:text-[#F3F4F6]">
@@ -137,8 +129,8 @@ export function NextSteps() {
   const compsHref = buildSitePath({ lang: locale, tab: 'comps', detail: null }).pathname;
   const articleHref = buildSitePath({ lang: locale, tab: 'comps', detail: null, news: { slug: SET19_ARTICLE_SLUG } }).pathname;
   return (
-    <section className="mt-14 border-t border-white/[0.06] pt-8" aria-labelledby="s19-more-title">
-      <h2 id="s19-more-title" className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">
+    <section className="mt-10" aria-labelledby="s19-more-title">
+      <h2 id="s19-more-title" className="font-tft-display text-[18px] leading-tight text-[#F3F4F6]">
         {copy.moreHeading}
       </h2>
       <div className="mt-5 grid gap-4 md:grid-cols-2">

@@ -206,21 +206,17 @@ export function UnlockTracker({
   return (
     <section id="mo-khoa" className="mt-10 scroll-mt-28" aria-labelledby="s19-unlock-title">
       <div className="max-w-[720px]">
-        <h2 id="s19-unlock-title" className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">
+        <h2 id="s19-unlock-title" className="font-tft-display text-[18px] leading-tight text-[#F3F4F6]">
           {tx('Set 19 champion unlocks', 'Mở khóa tướng Mùa 19')}
         </h2>
         <p className="mt-2 text-[13px] leading-relaxed text-[#B6BBC6]">
           {items
-            ? tx(
-                '{n} champions only join your shop after you finish their quest in a game. Tick the ones you have already unlocked and your list stays in this browser.',
-                '{n} tướng chỉ vào cửa hàng sau khi bạn hoàn thành nhiệm vụ trong trận. Đánh dấu những tướng đã mở, danh sách được lưu ngay trên trình duyệt này.',
-                { n: total }
-              )
+            ? tx('{n} champions to unlock. Tick the ones you have.', '{n} tướng cần mở khóa. Tích vào tướng bạn đã mở.', { n: total })
             : tx(
                 'Some champions only join your shop after you finish their quest in a game. Tick the ones you have already unlocked and your list stays in this browser.',
                 'Một số tướng chỉ vào cửa hàng sau khi bạn hoàn thành nhiệm vụ trong trận. Đánh dấu những tướng đã mở, danh sách được lưu ngay trên trình duyệt này.'
               )}{' '}
-          <span className="text-[#848B98]">{tx('Data may change with game updates.', 'Dữ liệu có thể thay đổi theo các bản cập nhật.')}</span>
+
         </p>
       </div>
 

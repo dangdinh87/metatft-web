@@ -47,7 +47,13 @@ function LaunchLine() {
   );
 }
 
-export function Set19Hero() {
+export interface Set19Facts {
+  units: number;
+  locked: number;
+  bands: number;
+}
+
+export function Set19Hero({ facts }: { facts?: Set19Facts | null }) {
   const { locale } = useLanguage();
   const reduced = useReducedMotion() ?? false;
   const compsHref = buildSitePath({ lang: locale, tab: 'comps', detail: null }).pathname;
@@ -61,7 +67,7 @@ export function Set19Hero() {
   };
 
   return (
-    <section className="overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#181B22]" aria-labelledby="s19-title">
+    <section className="overflow-hidden bg-[#181B22]" aria-labelledby="s19-title">
       {/* Riot's official key art, shown whole (it carries the TFT logo, so no copy is laid over it) */}
       <picture>
         <source media="(min-width: 800px)" srcSet={SET19_KEY_ART.wide} />
@@ -72,12 +78,12 @@ export function Set19Hero() {
           height={886}
           fetchPriority="high"
           decoding="async"
-          className="block aspect-[1592/886] max-h-[600px] w-full object-cover object-bottom"
+          className="block h-[180px] sm:h-[260px] w-full object-cover object-[50%_35%]"
         />
       </picture>
 
       <motion.div
-        className="grid gap-5 border-t border-white/[0.06] px-5 py-5 sm:px-7 sm:py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10"
+        className="grid gap-4 px-5 py-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-8"
         {...fade}
       >
         <div className="min-w-0">
@@ -85,14 +91,25 @@ export function Set19Hero() {
           <h1 id="s19-title" className="mt-1.5 font-tft-display text-[26px] leading-[1.15] text-[#F3F4F6] sm:text-[32px]">
             {tx('TFT Set 19: Prismatic Tour', 'ĐTCL Mùa 19: Nhạc Hội Muôn Màu')}
           </h1>
-          <p className="mt-2.5 max-w-[640px] text-[14px] leading-relaxed text-[#C9CDD4]">
-            {tx(
-              'K/DA, Pentakill, Heartsteel and True Damage become traits, and 32 champions only join your shop after you complete their quest in a game.',
-              'K/DA, Pentakill, Heartsteel và True Damage trở thành tộc/hệ, và 32 tướng chỉ vào cửa hàng sau khi bạn hoàn thành nhiệm vụ trong trận.'
-            )}
+          <p className="mt-1.5 text-[14px] text-[#C9CDD4]">
+            {tx('Music festival set: bands become traits, some champions are unlocked in-game.', 'Mùa lễ hội âm nhạc: ban nhạc thành tộc/hệ, một số tướng mở khóa trong trận.')}
           </p>
-          <div className="mt-3">
-            <LaunchLine />
+          {/* Quick facts: one glance instead of a paragraph */}
+          <div className="mt-3 flex flex-wrap gap-[3px]">
+            <div className="bg-[#111318] px-3 py-1.5">
+              <LaunchLine />
+            </div>
+            {facts &&
+              [
+                { k: tx('Units', 'Tướng'), v: facts.units },
+                { k: tx('To unlock', 'Cần mở khóa'), v: facts.locked },
+                { k: tx('Bands', 'Ban nhạc'), v: facts.bands },
+              ].map((f) => (
+                <div key={f.k} className="bg-[#111318] px-3 py-1.5 flex items-baseline gap-1.5">
+                  <span className="font-mono-num text-[15px] font-bold text-[#F3F4F6]">{f.v}</span>
+                  <span className="text-[12px] text-[#8B919C]">{f.k}</span>
+                </div>
+              ))}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -106,7 +123,7 @@ export function Set19Hero() {
           <a
             href={compsHref}
             onClick={followSet19Link}
-            className="inline-flex h-9 items-center rounded-[8px] border border-white/[0.14] px-4 text-[13px] font-semibold text-[#E4E7EC] outline-none transition-colors hover:border-white/[0.22] focus-visible:border-white/55"
+            className="inline-flex h-9 items-center bg-[#262A34] hover:bg-[#2E333F] px-4 text-[13px] font-semibold text-[#E4E7EC] outline-none transition-colors"
           >
             {tx('Tier list', 'Đội hình Mùa 19')}
           </a>

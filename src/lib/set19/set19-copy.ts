@@ -39,15 +39,15 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     new: [
       {
         title: 'Mở khóa tướng',
-        text: 'Cơ chế mở khóa quay lại: một phần tướng chỉ vào cửa hàng sau khi bạn hoàn thành nhiệm vụ. Điều kiện chia ba nhóm: lựa chọn linh hoạt (mở bất cứ lúc nào), cột mốc (tướng 5 vàng, cần đầu tư sâu vào một tộc/hệ) và mục tiêu đặc biệt (khó, không phải trận nào cũng gặp).',
+        text: 'Một số tướng chỉ vào cửa hàng sau khi bạn hoàn thành nhiệm vụ trong trận.',
       },
       {
         title: 'Nhiệm Vụ Kim Cương',
-        text: 'Mỗi tộc/hệ có một nhiệm vụ hiếm nhận qua Nâng Cấp. Hoàn thành thì mốc Kim Cương của tộc/hệ đó được mở, thay cho việc gom đủ Ấn.',
+        text: 'Nhiệm vụ hiếm từ Nâng Cấp, hoàn thành là mở mốc Kim Cương của tộc/hệ.',
       },
       {
         title: 'Nhạc nền động',
-        text: 'Nhạc giao tranh đổi theo đội hình: mỗi ban nhạc trên bàn đóng góp một phần vào bản nhạc chung.',
+        text: 'Mỗi ban nhạc trên bàn góp một phần vào bản nhạc giao tranh.',
       },
     ],
     bandsHeading: 'Các tộc/hệ ban nhạc',
@@ -71,15 +71,15 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     new: [
       {
         title: 'Unlockable champions',
-        text: 'Unlocking is back: some champions only enter the shop after you complete a quest. Conditions come in three groups: flexible picks (available any time), milestones (5-cost champions that reward deep investment in one trait) and special goals (hard, and not every game offers them).',
+        text: 'Some champions only enter your shop after you finish their quest in a game.',
       },
       {
         title: 'Diamond Quests',
-        text: "Each trait has a rare quest granted through Upgrades. Finishing it opens that trait's Diamond tier, instead of collecting enough Emblems.",
+        text: "A rare quest from Upgrades that opens a trait's Diamond tier.",
       },
       {
         title: 'Dynamic music',
-        text: 'Combat music changes with your board: every band on it adds a layer to the shared track.',
+        text: 'Every band on your board adds a layer to the combat music.',
       },
     ],
     bandsHeading: 'Band traits',
