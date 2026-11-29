@@ -34,7 +34,8 @@ import { TacticalStateView } from '../primitives/TacticalStateView';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { TraitBadge } from '../common/TraitBadge';
 import { AugmentTooltipTrigger, TraitTooltipTrigger } from '../common/TftTooltip';
-import { ChevronGlyph, TftGoldCoinIcon } from '../common/TftIcons';
+import { TftGoldCoinIcon } from '../common/TftIcons';
+import { ChevronIcon } from '../common/ui-icons';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -1167,7 +1168,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                                   ? tx('Collapse', 'Thu gọn')
                                   : tx('View all 8', 'Xem 8 nhà')}
                               </span>
-                              <ChevronGlyph
+                              <ChevronIcon
                                 direction={isExpanded ? 'up' : 'down'}
                                 className="w-3 h-3"
                               />

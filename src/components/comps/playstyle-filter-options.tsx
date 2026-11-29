@@ -7,16 +7,9 @@ import type { TftSelectOption } from '../primitives/TftSelect';
 import { FastGlyph, PLAYSTYLE_TOKENS, RerollGlyph } from './comp-badges';
 import { itemById } from '../../data/gameData';
 import { TftSpatulaIcon } from '../common/TftIcons';
+import { CheckCircleIcon, GridIcon } from '../common/ui-icons';
 
 export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY';
-
-function Glyph({ children, color }: { children: ReactNode; color: string }) {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      {children}
-    </svg>
-  );
-}
 
 function SpatulaIcon() {
   const src = itemById.get('TFT_Item_Spatula')?.icon;
@@ -29,14 +22,7 @@ function SpatulaIcon() {
 
 const ICONS: Record<ArchetypeFilter, ReactNode> = {
   // 2x2 grid: everything
-  ALL: (
-    <Glyph color="#9CA3AF">
-      <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
-      <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
-      <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
-      <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
-    </Glyph>
-  ),
+  ALL: <GridIcon className="w-4 h-4 text-[#9CA3AF]" />,
   // Same icon + colour as the comp-row badges (comp-badges.tsx)
   FAST: (
     <span className="inline-flex" style={{ color: PLAYSTYLE_TOKENS.fast.text }}>
@@ -51,12 +37,7 @@ const ICONS: Record<ArchetypeFilter, ReactNode> = {
   // The game's own Spatula (emblems are crafted from it)
   EMBLEM: <SpatulaIcon />,
   // Green check, same colour as the "Dễ" difficulty badge
-  EASY: (
-    <Glyph color="#4ADE80">
-      <circle cx="8" cy="8" r="5.75" />
-      <path d="m5.5 8.2 1.8 1.8 3.4-3.6" />
-    </Glyph>
-  ),
+  EASY: <CheckCircleIcon className="w-4 h-4 text-[#4ADE80]" />,
 };
 
 export function playstyleFilterOptions(

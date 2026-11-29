@@ -8,26 +8,10 @@ import { createPortal } from 'react-dom';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { SUPPORT_LINKS } from '../../lib/legal-content';
+import { CloseIcon, CoffeeIcon, QrCodeIcon } from '../common/ui-icons';
 
 const BTN =
   'inline-flex items-center gap-2 h-9 px-3.5 rounded-[8px] border text-[13px] font-semibold whitespace-nowrap transition-colors';
-
-const CoffeeIcon: React.FC = () => (
-  <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-    <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" />
-    <path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16" />
-    <path d="M8 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5" strokeLinecap="round" />
-  </svg>
-);
-
-const QrIcon: React.FC = () => (
-  <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-    <rect x="4" y="4" width="6" height="6" rx="1" />
-    <rect x="14" y="4" width="6" height="6" rx="1" />
-    <rect x="4" y="14" width="6" height="6" rx="1" />
-    <path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" strokeLinecap="round" />
-  </svg>
-);
 
 const MomoQrDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -65,9 +49,7 @@ const MomoQrDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           aria-label={tx('Close', 'Đóng')}
           className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-[#262A34] border border-white/[0.14] text-[#E4E7EC] hover:border-white/[0.3] inline-flex items-center justify-center"
         >
-          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
-          </svg>
+          <CloseIcon />
         </button>
         <img
           src={SUPPORT_LINKS.momoQr}
@@ -98,7 +80,7 @@ export const SupportActions: React.FC = () => {
         rel="noopener noreferrer"
         className={`${BTN} border-[#D4A853]/45 bg-[#D4A853]/10 text-[#F5D388] hover:bg-[#D4A853]/20`}
       >
-        <CoffeeIcon />
+        <CoffeeIcon className="w-4 h-4 shrink-0" />
         Buy Me a Coffee
       </a>
       {locale === 'vi' && (
@@ -108,7 +90,7 @@ export const SupportActions: React.FC = () => {
           onClick={() => setQrOpen(true)}
           className={`${BTN} border-[#D82D8B]/45 bg-[#D82D8B]/10 text-[#F9A8D4] hover:bg-[#D82D8B]/20`}
         >
-          <QrIcon />
+          <QrCodeIcon className="w-4 h-4 shrink-0" />
           MoMo
         </button>
       )}

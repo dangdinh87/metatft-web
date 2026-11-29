@@ -9,6 +9,7 @@ import { tx } from '../../lib/i18n/tx';
 import { getCostColor } from '../../data/gameData';
 import { squareSrc } from '../../lib/set19/set19-art';
 import { foldText, splitCondition, type UnlockableChamp } from '../../lib/set19/set19-data';
+import { CheckIcon } from '../common/ui-icons';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { DelayedReveal, LoadingStatus, Skeleton } from '../primitives/loading-states';
 import { TftSearchInput } from '../primitives/TftSearchInput';
@@ -18,18 +19,6 @@ import { TraitCrest, artFallback } from './set19-ui';
 import { useUnlocked } from './use-unlocked';
 
 type Status = 'all' | 'todo' | 'done';
-
-function CheckGlyph({ on }: { on: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 12 12"
-      aria-hidden="true"
-      className={`size-3 transition-opacity duration-150 motion-reduce:transition-none ${on ? 'opacity-100' : 'opacity-30'}`}
-    >
-      <path d="M2.4 6.3 5 8.9l4.6-5.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function UnlockRow({ champ, done, onToggle, en }: { champ: UnlockableChamp; done: boolean; onToggle: () => void; en: boolean }) {
   const cost = getCostColor(champ.cost);
@@ -77,7 +66,7 @@ function UnlockRow({ champ, done, onToggle, en }: { champ: UnlockableChamp; done
             : 'border-white/[0.14] text-[#9CA3AF] hover:border-white/[0.22] hover:text-[#E4E7EC]'
         }`}
       >
-        <CheckGlyph on={done} />
+        <CheckIcon className={`size-3 transition-opacity duration-150 motion-reduce:transition-none ${done ? 'opacity-100' : 'opacity-30'}`} />
         {done ? tx('Unlocked', 'Đã mở') : tx('Not yet', 'Chưa mở')}
       </button>
     </li>

@@ -20,7 +20,7 @@ import { requestSpotAnalysis } from '../../utils/apiClient';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { ItemIcon } from '../common/ItemIcon';
-import { CheckGlyph, CloseGlyph } from '../common/TftIcons';
+import { CheckIcon, CloseIcon } from '../common/ui-icons';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { CostSegmented } from '../primitives/CostSegmented';
@@ -439,7 +439,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                 }}
                 className="absolute top-1.5 right-1.5 w-6 h-6 inline-flex items-center justify-center rounded-[6px] bg-[#111318]/90 hover:bg-[#111318] border border-white/[0.14] text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
               >
-                <CloseGlyph className="w-3 h-3" />
+                <CloseIcon className="w-3 h-3" />
               </button>
             </div>
           ) : (
@@ -598,7 +598,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                     className="inline-flex items-center gap-1.5 h-6 px-2 rounded-[6px] bg-[#262A34] hover:bg-[#2B303C] text-[11px] text-[#F3F4F6] cursor-pointer transition-colors"
                   >
                     <span>{locName(ch)}</span>
-                    <CloseGlyph className="w-2.5 h-2.5 text-[#9CA3AF]" />
+                    <CloseIcon className="w-2.5 h-2.5 text-[#9CA3AF]" />
                   </button>
                 );
               })}
@@ -799,7 +799,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                             onClick={() => handleCopyComp(foundComp.id)}
                             className="h-7 px-2.5 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[11px] font-medium text-[#E5E7EB] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
                           >
-                            {copied && <CheckGlyph className="w-3 h-3 text-[#E5E7EB]" />}
+                            {copied && <CheckIcon className="w-3 h-3 text-[#E5E7EB]" />}
                             <span>
                               {copied ? tx('Copied', 'Đã chép') : tx('Copy code', 'Chép mã')}
                             </span>

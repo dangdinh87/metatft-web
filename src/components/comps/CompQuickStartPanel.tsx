@@ -7,6 +7,7 @@ import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
 import { ItemIcon } from '../common/ItemIcon';
+import { EyeIcon } from '../common/ui-icons';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { UnitPresenceBlock } from './comp-signals-ui';
 
@@ -46,13 +47,6 @@ interface BoardVariation {
 }
 
 const LEVELS = [4, 5, 6, 7, 8, 9, 10] as const;
-
-const EyeGlyph: React.FC = () => (
-  <svg viewBox="0 0 16 16" aria-hidden="true" className="w-3.5 h-3.5 shrink-0">
-    <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" fill="none" stroke="currentColor" strokeWidth="1.3" />
-    <circle cx="8" cy="8" r="2" fill="currentColor" />
-  </svg>
-);
 
 /** Rank units by how "core" they are: carry > tank > itemized > cheaper (found earlier). */
 function rankCoreUnits(units: BoardUnit[], carryId?: string, tankId?: string): BoardUnit[] {
@@ -286,7 +280,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                       tx('Current board', 'Bàn cờ hiện tại')
                     ) : (
                       <>
-                        <EyeGlyph />
+                        <EyeIcon className="w-3.5 h-3.5 shrink-0" />
                         {tx('Click to view board', 'Nhấp để xem bàn cờ')}
                       </>
                     )}

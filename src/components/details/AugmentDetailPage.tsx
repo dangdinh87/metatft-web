@@ -28,6 +28,7 @@ import type { AugmentStageInsight, AugmentStageStat } from '../../lib/stats/insi
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { ItemIcon } from '../common/ItemIcon';
+import { ArrowLeftIcon } from '../common/ui-icons';
 import { HexCrestLogo } from '../common/TftIcons';
 import {
   AugmentTooltipTrigger,
@@ -91,18 +92,6 @@ function normalizeHist(hist: number[] | undefined): number[] | null {
   }
   return null;
 }
-
-const BackArrowGlyph: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M9.5 3.5L5 8L9.5 12.5M5.5 8H13.5"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
-    />
-  </svg>
-);
 
 const ResilientAugIcon: React.FC<{ src?: string; alt: string; className?: string }> = ({
   src,
@@ -518,7 +507,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
     return (
       <div className="space-y-4">
         <button type="button" onClick={onBack} className={GHOST_BTN}>
-          <BackArrowGlyph />
+          <ArrowLeftIcon className="w-3.5 h-3.5" />
           <span>{tx('Back', 'Quay lại')}</span>
         </button>
         <div className="py-6 text-center text-[13px] font-semibold text-[#F3F4F6]">
@@ -555,7 +544,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex items-center gap-2 min-w-0 text-[12px]">
             <button type="button" onClick={onBack} className={GHOST_BTN}>
-              <BackArrowGlyph />
+              <ArrowLeftIcon className="w-3.5 h-3.5" />
               <span>{tx('Back', 'Quay lại')}</span>
             </button>
             <span className="text-[#848B98] select-none">/</span>

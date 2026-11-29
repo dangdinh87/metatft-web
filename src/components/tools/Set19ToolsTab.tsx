@@ -28,6 +28,7 @@ import {
 } from '../../lib/set19/set19-tools';
 import type { TftSetDataset } from '../../types/tft';
 import { TftStatIcon } from '../common/TftIcons';
+import { CheckIcon } from '../common/ui-icons';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSlider } from '../primitives/TftSlider';
 import { TacticalStateView } from '../primitives/TacticalStateView';
@@ -210,9 +211,7 @@ function KdaCalculator({ data, en }: { data: KdaData; en: boolean }) {
                   <p className={`flex items-center gap-1.5 text-[13px] font-semibold ${on ? 'text-[#F3F4F6]' : 'text-[#848B98]'}`}>
                     {s.name || tx('Song', 'Bài hát')}
                     {on && (
-                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-label={tx('Playing', 'Đang phát')} role="img">
-                        <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
+                      <CheckIcon className="w-3 h-3" role="img" aria-label={tx('Playing', 'Đang phát')} />
                     )}
                   </p>
                   <p className={`mt-0.5 text-[12.5px] leading-snug ${on ? 'text-[#C9CDD4]' : 'text-[#848B98]'}`}>{s.effect}</p>

@@ -17,7 +17,7 @@ import {
   type ReportKind,
 } from '../../lib/assistant/assistant-shared-types';
 import { tx } from '../../lib/i18n/tx';
-import { CheckGlyph, CloseGlyph } from './assistant-icons';
+import { CheckIcon, CloseIcon } from '../common/ui-icons';
 
 export interface ReportTarget {
   kind: ReportKind;
@@ -144,13 +144,13 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
         <div className="flex items-center justify-between gap-3 pl-4 pr-2 h-12 shrink-0">
           <h2 id={titleId} className="text-sm font-semibold text-[#F3F4F6]">{title}</h2>
           <button type="button" onClick={onClose} aria-label={tx('Close', 'Đóng')} className="grid size-8 place-items-center rounded-[8px] text-[#8B98A9] hover:text-[#F3F4F6] hover:bg-white/[0.05] cursor-pointer transition-colors">
-            <CloseGlyph className="size-4" />
+            <CloseIcon className="size-4" />
           </button>
         </div>
 
         {state === 'done' ? (
           <p className="flex items-center gap-2 px-4 pb-6 pt-2 text-sm text-[#D1D5DB]" role="status">
-            <CheckGlyph className="size-4 text-[#10B981]" />
+            <CheckIcon className="size-4 text-[#10B981]" />
             {tx('Sent. Thanks for letting us know.', 'Đã gửi. Cảm ơn bạn đã báo.')}
           </p>
         ) : (
@@ -171,7 +171,7 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
                           : 'border-[#263040] text-[#B4BDC9] hover:text-[#F3F4F6] hover:border-[#3A4659]'
                       }`}
                     >
-                      {on && <CheckGlyph className="size-3" />}
+                      {on && <CheckIcon className="size-3" />}
                       {reasonLabel(k)}
                     </button>
                   );

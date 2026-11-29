@@ -9,7 +9,8 @@ import { needsOfficialNews } from '../../lib/assistant/official-news-intent';
 import { tx } from '../../lib/i18n/tx';
 import { AssistantCompCard, compIdsInText, stripStandaloneCompLinks } from './AssistantCompCard';
 import { AssistantMarkdown } from './AssistantMarkdown';
-import { CheckGlyph, CopyGlyph, FlagGlyph, RotateGlyph, SpinnerGlyph } from './assistant-icons';
+import { SpinnerGlyph } from './assistant-icons';
+import { CheckIcon, CopyIcon, FlagIcon, ResetIcon } from '../common/ui-icons';
 import type { ChatBubble } from './use-assistant-chat';
 import { useSmoothedText } from './use-smoothed-text';
 
@@ -68,7 +69,7 @@ export function AssistantAnswer({
             disabled={busy}
             className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#263040] px-3 text-[13px] text-[#F3F4F6] hover:border-[#3A4659] disabled:opacity-40 cursor-pointer transition-colors"
           >
-            <RotateGlyph className="size-3.5" />
+            <ResetIcon className="size-3.5" />
             {tx('Try again', 'Thử lại')}
           </button>
         )}
@@ -130,17 +131,17 @@ export function AssistantAnswer({
         >
           {m.content && (
             <button type="button" onClick={onCopy} title={tx('Copy', 'Sao chép')} aria-label={tx('Copy', 'Sao chép')} className={iconBtn}>
-              {copied ? <CheckGlyph className="size-4 text-[#F3F4F6]" /> : <CopyGlyph className="size-4" />}
+              {copied ? <CheckIcon className="size-4 text-[#F3F4F6]" /> : <CopyIcon className="size-4" />}
             </button>
           )}
           {isLast && (
             <button type="button" onClick={onRegenerate} disabled={busy} title={tx('Regenerate', 'Tạo lại')} aria-label={tx('Regenerate', 'Tạo lại')} className={iconBtn}>
-              <RotateGlyph className="size-4" />
+              <ResetIcon className="size-4" />
             </button>
           )}
           {m.content && (
             <button type="button" onClick={onReport} title={tx('Report this answer', 'Báo câu trả lời sai')} aria-label={tx('Report this answer', 'Báo câu trả lời sai')} className={iconBtn}>
-              <FlagGlyph className="size-4" />
+              <FlagIcon className="size-4" />
             </button>
           )}
           {m.status === 'stopped' && <span className="ml-1.5 text-xs text-[#9CA3AF]">{tx('Stopped', 'Đã dừng')}</span>}

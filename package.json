@@ -22,6 +22,7 @@
     "@fontsource/be-vietnam-pro": "^5.3.0",
     "@google/genai": "^3.6.1",
     "@resvg/resvg-wasm": "^2.6.2",
+    "@solar-icons/react": "^2.8.0",
     "framer-motion": "^14.14.0",
     "hono": "^4.13.23",
     "react": "^19.0.0",

@@ -33,15 +33,8 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
 import { EntityLink } from '../common/EntityLink';
 import { ItemIcon, type ItemIconProps } from '../common/ItemIcon';
-import {
-  CheckGlyph,
-  ChevronGlyph,
-  CloseGlyph,
-  CopyGlyph,
-  ImportGlyph,
-  TftGoldCoinIcon,
-  TftStatIcon,
-} from '../common/TftIcons';
+import { TftGoldCoinIcon, TftStatIcon } from '../common/TftIcons';
+import { CheckIcon, ChevronIcon, CloseIcon, CopyIcon, ImportIcon } from '../common/ui-icons';
 import { AugmentTooltipTrigger, HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import {
@@ -161,7 +154,7 @@ const Fold: React.FC<{ title: string; children: React.ReactNode }> = ({ title, c
       className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] px-4 py-3 ${SECTION_TITLE} [&::-webkit-details-marker]:hidden`}
     >
       {title}
-      <ChevronGlyph direction="down" className="h-3.5 w-3.5 text-[#8B919C] group-open:rotate-180" />
+      <ChevronIcon direction="down" className="h-3.5 w-3.5 text-[#8B919C] group-open:rotate-180" />
     </summary>
     <div className="px-4 pb-4">{children}</div>
   </details>
@@ -224,7 +217,7 @@ const ShareImageDialog: React.FC<{
             aria-label={tx('Close', 'Đóng')}
             className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[#9CA3AF] hover:bg-white/[0.06] hover:text-white"
           >
-            <CloseGlyph className="h-4 w-4" />
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
         <div className={`${WELL} mt-3 overflow-hidden`}>
@@ -233,14 +226,14 @@ const ShareImageDialog: React.FC<{
         <div className="mt-3 flex flex-wrap justify-end gap-1.5">
           <button type="button" onClick={onCopyLink} className={BTN}>
             {linkCopied ? (
-              <CheckGlyph className="h-3.5 w-3.5 text-[#10B981]" />
+              <CheckIcon className="h-3.5 w-3.5 text-[#10B981]" />
             ) : (
-              <CopyGlyph className="h-3.5 w-3.5 text-[#9CA3AF]" />
+              <CopyIcon className="h-3.5 w-3.5 text-[#9CA3AF]" />
             )}
             <span>{linkCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}</span>
           </button>
           <a href={imageUrl} download={fileName} target="_blank" rel="noreferrer" className={BTN}>
-            <ImportGlyph className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
+            <ImportIcon className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
             <span>{tx('Download PNG', 'Tải PNG')}</span>
           </a>
         </div>
@@ -1119,7 +1112,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <button type="button" onClick={onBack} className={BTN}>
-            <ChevronGlyph direction="right" className="h-3.5 w-3.5 rotate-180" />
+            <ChevronIcon direction="right" className="h-3.5 w-3.5 rotate-180" />
             <span>{tx('Back', 'Quay lại')}</span>
           </button>
           <TftSelect
@@ -1145,9 +1138,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           >
             <button type="button" onClick={handleCopyRiotCode} className={BTN}>
               {codeCopied ? (
-                <CheckGlyph className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+                <CheckIcon className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
               ) : (
-                <CopyGlyph className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
+                <CopyIcon className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
               )}
               <span>{codeCopied ? t('comps.action.copied') : tx('Copy game code', 'Chép mã game')}</span>
             </button>
@@ -1392,7 +1385,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                   <ItemIconLink itemId={itemId} size="sm" />
                   {buildsInto.length > 0 && (
                     <>
-                      <ChevronGlyph direction="right" className="h-3 w-3 text-[#848B98]" />
+                      <ChevronIcon direction="right" className="h-3 w-3 text-[#848B98]" />
                       {buildsInto.map((bid) => (
                         <ItemIconLink key={bid} itemId={bid} size="xs" />
                       ))}

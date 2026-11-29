@@ -50,13 +50,8 @@ import {
   TraitTooltipTrigger,
   useResilientImg,
 } from '../common/TftTooltip';
-import {
-  ChevronGlyph,
-  CloseGlyph,
-  ExternalBoardGlyph,
-  ResetGlyph,
-  TftGoldCoinIcon,
-} from '../common/TftIcons';
+import { TftGoldCoinIcon } from '../common/TftIcons';
+import { ChevronIcon, CloseIcon, ExternalLinkIcon, ResetIcon } from '../common/ui-icons';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 
@@ -795,7 +790,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         <span className="inline-flex items-center gap-1">
           <span>{label}</span>
           {active && (
-            <ChevronGlyph
+            <ChevronIcon
               direction={sortDir === 'asc' ? 'up' : 'down'}
               className="w-3 h-3 text-[#D4A853]"
             />
@@ -1005,7 +1000,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   }}
                   className="h-7 px-2 rounded-[6px] hover:bg-white/[0.06] text-[11px] font-semibold text-[#C9CDD4] hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <CloseGlyph className="w-3 h-3" />
+                  <CloseIcon className="w-3 h-3" />
                   <span>{tx('Clear', 'Bỏ lọc')}</span>
                 </button>
               )}
@@ -1326,7 +1321,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                     aria-label={t('comps.action.openBuilder')}
                                     className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] border border-white/[0.08] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
                                   >
-                                    <ExternalBoardGlyph className="w-3 h-3" />
+                                    <ExternalLinkIcon className="w-3 h-3" />
                                   </button>
                                 )}
                               </div>
@@ -1443,7 +1438,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                     aria-label={t('comps.action.openBuilder')}
                                     className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] border border-white/[0.08] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
                                   >
-                                    <ExternalBoardGlyph className="w-3 h-3" />
+                                    <ExternalLinkIcon className="w-3 h-3" />
                                   </button>
                                 )}
                               </div>
@@ -1585,7 +1580,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
               onClick={resetAllFilters}
               className="inline-flex items-center gap-1 text-[#8B93A5] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ResetGlyph className="w-3 h-3" />
+              <ResetIcon className="w-3 h-3" />
               <span>{tx('Reset View', 'Đặt lại')}</span>
             </button>
           </div>

@@ -44,16 +44,18 @@ import { HexBoard } from '../common/HexBoard';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
 import { PatchTrendChip } from './comp-signals-ui';
 import { ItemIcon } from '../common/ItemIcon';
+import { TftGoldCoinIcon, TftGoldStackIcon, TftStatRangeIcon, TftWispIcon } from '../common/TftIcons';
 import {
-  CheckGlyph,
-  ChevronGlyph,
-  ExternalBoardGlyph,
-  MirrorHorizGlyph,
-  TftGoldCoinIcon,
-  TftGoldStackIcon,
-  TftStatRangeIcon,
-  TftWispIcon,
-} from '../common/TftIcons';
+  CheckIcon,
+  ChevronIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  FilterIcon,
+  GuideIcon,
+  LinkIcon,
+  MirrorIcon,
+  PinIcon,
+} from '../common/ui-icons';
 import {
   AugmentTooltipTrigger,
   ChampionTooltipTrigger,
@@ -100,53 +102,6 @@ let FIVE_COST_CHAMPS = fiveCostChamps();
 onActiveSetChange(() => {
   FIVE_COST_CHAMPS = fiveCostChamps();
 });
-
-/*
- * Row action icons: one set on a 24px grid, 1.75 stroke, round caps/joins, currentColor.
- * Two sheets = copy the in-game team code, chain = copy link, pushpin = pin to top.
- */
-const ACTION_ICON_PROPS = {
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.75,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  'aria-hidden': true,
-};
-
-/** Plain copy icon (two sheets), for "copy the in-game team code". */
-const CopyCodeGlyph: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg {...ACTION_ICON_PROPS} className={className}>
-    <rect x="8.5" y="8.5" width="12" height="12" rx="2.2" />
-    <path d="M15.5 8.5V5.7a2.2 2.2 0 0 0-2.2-2.2H5.7a2.2 2.2 0 0 0-2.2 2.2v7.6a2.2 2.2 0 0 0 2.2 2.2h2.8" />
-  </svg>
-);
-
-const LinkGlyph: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
-  <svg {...ACTION_ICON_PROPS} className={className}>
-    <path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l2.7-2.7a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5" />
-    <path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-2.7 2.7a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5" />
-  </svg>
-);
-
-/** Push pin; solid when the comp is pinned. */
-const PinGlyph: React.FC<{ className?: string; filled?: boolean }> = ({ className = 'w-4 h-4', filled = false }) => (
-  <svg {...ACTION_ICON_PROPS} className={className}>
-    <path d="M12 17v4.5" />
-    <path
-      d="M9 4h6l-.8 5.6 2.9 2.6c.6.5.9 1.2.9 2V15H6v-.8c0-.8.3-1.5.9-2l2.9-2.6Z"
-      fill={filled ? 'currentColor' : 'none'}
-    />
-  </svg>
-);
-
-const CompGuideGlyph: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <rect x="2.5" y="2" width="11" height="12" stroke="currentColor" strokeWidth="1.4" />
-    <path d="M5 5.5H11M5 8H11M5 10.5H8.5" stroke="currentColor" strokeWidth="1.35" />
-  </svg>
-);
 
 function compRequiresEmblem(comp: MetaComp): boolean {
   return comp.units.some((u) =>
@@ -1137,9 +1092,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
           <span className="text-[#8B919C] shrink-0" aria-hidden>
-            <svg viewBox="0 0 16 16" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-              <path d="M2 3h12l-4.5 5.5V13l-3 1.5V8.5z" />
-            </svg>
+            <FilterIcon className="w-4 h-4" />
           </span>
 
           {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" />}
@@ -1697,7 +1650,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 aria-label={tx('Copy Team Planner code', 'Chép mã đội hình để dán vào game')}
                 className={`${squareBtn} ${isCodeCopied ? 'text-[#10B981]' : squareIdle}`}
               >
-                {isCodeCopied ? <CheckGlyph className="w-4 h-4" /> : <CopyCodeGlyph className="w-4 h-4" />}
+                {isCodeCopied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
             <HintTooltip
@@ -1710,7 +1663,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 aria-label={tx('Copy link', 'Chép link')}
                 className={`${squareBtn} ${isShareCopied ? 'text-[#10B981]' : squareIdle}`}
               >
-                {isShareCopied ? <CheckGlyph className="w-4 h-4" /> : <LinkGlyph className="w-4 h-4" />}
+                {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
             <HintTooltip
@@ -1724,7 +1677,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 aria-label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}
                 className={`${squareBtn} ${isPinned ? 'text-[#F5A623] hover:bg-white/[0.06]' : squareIdle}`}
               >
-                <PinGlyph className="w-4 h-4" filled={isPinned} />
+                <PinIcon className="w-4 h-4" filled={isPinned} />
               </button>
             </HintTooltip>
             <button
@@ -1734,7 +1687,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               aria-expanded={expanded}
               className={`${squareBtn} ${squareIdle}`}
             >
-              <ChevronGlyph
+              <ChevronIcon
                 direction="down"
                 className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`}
               />
@@ -1795,7 +1748,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   id={comp.id}
                   className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <CompGuideGlyph className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
+                  <GuideIcon className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
                   <span>{tx('Full guide', 'Hướng dẫn chi tiết')}</span>
                 </EntityLink>
 
@@ -1805,9 +1758,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   {isShareCopied ? (
-                    <CheckGlyph className="w-3 h-3 text-[#10B981] shrink-0" />
+                    <CheckIcon className="w-3 h-3 text-[#10B981] shrink-0" />
                   ) : (
-                    <LinkGlyph className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
+                    <LinkIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
                   )}
                   <span>
                     {isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
@@ -1819,7 +1772,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
                   className="h-7 px-3 rounded-[6px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <ExternalBoardGlyph className="w-3 h-3 shrink-0" />
+                  <ExternalLinkIcon className="w-3 h-3 shrink-0" />
                   <span>{t('comps.action.openBuilder')}</span>
                 </button>
               </div>
@@ -1889,7 +1842,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                               : 'hover:bg-white/[0.06] text-[#CBD5E1] border-transparent'
                           }`}
                         >
-                          <MirrorHorizGlyph className="w-3.5 h-3.5 shrink-0" />
+                          <MirrorIcon className="w-3.5 h-3.5 shrink-0" />
                           <span>{tx('Mirror', 'Lật góc')}</span>
                         </button>
                         </div>
@@ -2373,7 +2326,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                 </div>
 
                                 {idx < comp.carouselPriority.length - 1 && (
-                                  <ChevronGlyph
+                                  <ChevronIcon
                                     direction="right"
                                     className="w-4 h-4 text-[#D4A853]"
                                   />
@@ -2450,9 +2403,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         <div className="space-y-2 bg-[#111318] rounded-[10px] p-3.5">
                           {localized.whenToPlay.map((cond, idx) => (
                             <div key={idx} className="flex items-start gap-2 text-xs text-[#E4E7EC]">
-                              <span className="text-[#10B981] font-mono-num font-bold mt-0.5">
-                                ✓
-                              </span>
+                              <CheckIcon className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#10B981]" />
                               <span className="leading-relaxed">{cond}</span>
                             </div>
                           ))}

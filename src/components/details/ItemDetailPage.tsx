@@ -28,6 +28,7 @@ import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { ItemIcon } from '../common/ItemIcon';
+import { ArrowLeftIcon } from '../common/ui-icons';
 import { TftStatIcon, type TftStatKey } from '../common/TftIcons';
 import {
   ChampionTooltipTrigger,
@@ -169,18 +170,6 @@ function parseItemStatPills(effects: Record<string, number> | undefined): Parsed
 
   return pills;
 }
-
-const BackArrowGlyph: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M9.5 3.5L5 8L9.5 12.5M5.5 8H13.5"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
-    />
-  </svg>
-);
 
 const ResilientSquareIcon: React.FC<{
   src?: string;
@@ -874,7 +863,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={onBack} className={GHOST_BTN}>
-            <BackArrowGlyph />
+            <ArrowLeftIcon className="w-3.5 h-3.5" />
             <span>{tx('Back', 'Quay lại')}</span>
           </button>
           <span className="text-[11px] text-[#848B98] truncate">{id}</span>
@@ -940,7 +929,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex items-center gap-2 min-w-0 text-[12px]">
             <button type="button" onClick={onBack} className={GHOST_BTN}>
-              <BackArrowGlyph />
+              <ArrowLeftIcon className="w-3.5 h-3.5" />
               <span>{tx('Back', 'Quay lại')}</span>
             </button>
             <span className="text-[#848B98] select-none">/</span>

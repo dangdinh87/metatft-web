@@ -1,5 +1,9 @@
 import React from 'react';
 
+// Navbar and TftSearchInput (another session's files) still import these two names; they now
+// resolve to the shared ui-icons family. New code imports from ui-icons directly.
+export { SearchIcon as SearchGlyph, RefreshIcon as TftRerollIcon } from './ui-icons';
+
 interface IconProps {
   className?: string;
 }
@@ -162,118 +166,6 @@ export const TftStatRangeIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5
   <TftStatIcon stat="range" className={className} />
 );
 
-export const TftRerollIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M4 8V4H15L12 1.5M16 12V16H5L8 18.5"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
-    />
-  </svg>
-);
-
-export const TftAnvilIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
-    <path
-      d="M2.5 6H17.5L15.5 10H12.5L13.5 15H16V17H4V15H6.5L7.5 10H4.5L2.5 6Z"
-      fill="currentColor"
-      fillOpacity="0.16"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinejoin="miter"
-    />
-  </svg>
-);
-
-/* ==================== MINIMAL FUNCTIONAL CONTROL GLYPHS ==================== */
-
-export const SearchGlyph: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 18 18" fill="none" className={className} aria-hidden="true">
-    <polygon points="7.5,2 12.2,4.7 12.2,10.3 7.5,13 2.8,10.3 2.8,4.7" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M11.5 11.5L15.5 15.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
-  </svg>
-);
-
-export const CopyGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <rect x="5" y="5" width="8.5" height="8.5" stroke="currentColor" strokeWidth="1.4" />
-    <path d="M3 10.5V2.5H11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
-  </svg>
-);
-
-export const CheckGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M2.5 8.5L6.2 12.2L13.5 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" strokeLinejoin="miter" />
-  </svg>
-);
-
-export const ImportGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M8 2V10.5M4.5 7.5L8 11L11.5 7.5M2.5 13.5H13.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-  </svg>
-);
-
-export const CompareGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M2 5H13.5L10.5 2M14 11H2.5L5.5 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter" />
-  </svg>
-);
-
-export const ChevronGlyph: React.FC<IconProps & { direction?: 'up' | 'down' | 'right' }> = ({
-  className = 'w-3.5 h-3.5',
-  direction = 'down',
-}) => {
-  const path =
-    direction === 'up'
-      ? 'M3.5 10.5L8 5.5L12.5 10.5'
-      : direction === 'right'
-        ? 'M5.5 3.5L10.5 8L5.5 12.5'
-        : 'M3.5 5.5L8 10.5L12.5 5.5';
-  return (
-    <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <path d={path} stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="miter" />
-    </svg>
-  );
-};
-
-export const CloseGlyph: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
-  </svg>
-);
-
-export const TrashGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M2.5 4.5H13.5M6 2.5H10M4.5 4.5V13.5H11.5V4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
-  </svg>
-);
-
-export const ExternalBoardGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M9.5 2.5H13.5V6.5M13.5 2.5L7 9M6.5 3.5H2.5V13.5H12.5V9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="square" />
-  </svg>
-);
-
-export const BookmarkGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M4 2.5H12V13.5L8 10.5L4 13.5V2.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="miter" />
-  </svg>
-);
-
-export const PlusGlyph: React.FC<IconProps> = ({ className = 'w-3 h-3' }) => (
-  <svg viewBox="0 0 14 14" fill="none" className={className} aria-hidden="true">
-    <path d="M7 2.5V11.5M2.5 7H11.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
-  </svg>
-);
-
-export const ResetGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M3 8A5 5 0 1 1 5.2 12.1M3 4V8H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-  </svg>
-);
-
 export const TftWispIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <polygon
@@ -285,40 +177,5 @@ export const TftWispIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
       strokeLinejoin="miter"
     />
     <polygon points="10,6 12.5,9.5 10,13.5 7.5,9.5" fill="#d4a853" />
-  </svg>
-);
-
-export const MirrorHorizGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M8 2V14" stroke="#d4a853" strokeWidth="1.3" strokeDasharray="2 2" />
-    <polygon points="2.5,8 6,4.5 6,11.5" stroke="currentColor" strokeWidth="1.3" fill="currentColor" fillOpacity="0.2" />
-    <polygon points="13.5,8 10,4.5 10,11.5" stroke="currentColor" strokeWidth="1.3" />
-  </svg>
-);
-
-export const RadarHexGlyph: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 18 18" fill="none" className={className} aria-hidden="true">
-    <polygon points="9,2 15.5,5.8 15.5,12.2 9,16 2.5,12.2 2.5,5.8" stroke="currentColor" strokeWidth="1.3" />
-    <polygon points="9,5 13,7.3 12,11.5 9,13.5 5.5,11 6,7" fill="currentColor" fillOpacity="0.22" stroke="#d4a853" strokeWidth="1.2" />
-  </svg>
-);
-
-export const CameraFrameGlyph: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
-  <svg viewBox="0 0 18 18" fill="none" className={className} aria-hidden="true">
-    <path d="M2.5 6V2.5H6M12 2.5H15.5V6M15.5 12V15.5H12M6 15.5H2.5V12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-    <polygon points="9,5.5 12.2,9 9,12.5 5.8,9" stroke="#d4a853" strokeWidth="1.3" />
-  </svg>
-);
-
-export const KeyStatusGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <polygon points="5.5,3 9,5.5 9,10.5 5.5,13 2,10.5 2,5.5" stroke="currentColor" strokeWidth="1.4" />
-    <path d="M9 8H14.5M12.5 8V10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-  </svg>
-);
-
-export const CrownLadderGlyph: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-    <path d="M2 12.5H14M2.5 10.5L4 4.5L8 7.5L12 4.5L13.5 10.5H2.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="miter" />
   </svg>
 );

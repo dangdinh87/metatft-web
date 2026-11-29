@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { ArrowUpIcon } from './ui-icons';
 
 /**
  * Back-to-top button. Appears after the page scrolls past ~600px in the bottom-right corner (44px
@@ -32,9 +33,7 @@ export const ScrollToTopButton: React.FC = () => {
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >
-      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
-      </svg>
+      <ArrowUpIcon className="w-5 h-5" />
     </button>
   );
 };

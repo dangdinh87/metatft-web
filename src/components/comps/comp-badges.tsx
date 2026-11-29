@@ -2,33 +2,14 @@
  * Outlined playstyle and difficulty badges for comp rows, with a hover explanation.
  * Fast (push levels) = blue, reroll ("Cấp N") = brass, difficulty: easy green, medium amber, hard red.
  */
-import type { ReactNode } from 'react';
 import type { MetaComp, PlaystyleTag } from '../../types/tft';
 import { tx } from '../../lib/i18n/tx';
 import { HintTooltip } from '../common/TftTooltip';
+import { DiceIcon, LevelUpIcon } from '../common/ui-icons';
 
-function Glyph({ children }: { children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {children}
-    </svg>
-  );
-}
-const FastGlyph = () => (
-  <Glyph>
-    <path d="M4 8.5 8 4.5l4 4" />
-    <path d="M4 12.5 8 8.5l4 4" />
-  </Glyph>
-);
+const FastGlyph = () => <LevelUpIcon className="w-3 h-3 shrink-0" />;
 // Reroll = rolling the shop: a die reads as "roll" at a glance, unlike a generic refresh arrow
-const RerollGlyph = () => (
-  <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" aria-hidden>
-    <rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    <circle cx="5.2" cy="5.2" r="1.25" fill="currentColor" />
-    <circle cx="8" cy="8" r="1.25" fill="currentColor" />
-    <circle cx="10.8" cy="10.8" r="1.25" fill="currentColor" />
-  </svg>
-);
+const RerollGlyph = () => <DiceIcon className="w-3 h-3 shrink-0" />;
 
 /** One source of truth for playstyle colour + icon (badges here, filter menu, anything else). */
 export const PLAYSTYLE_TOKENS = {

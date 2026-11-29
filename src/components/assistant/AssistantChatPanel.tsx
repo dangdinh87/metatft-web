@@ -16,7 +16,7 @@ import { tx } from '../../lib/i18n/tx';
 import { AssistantAnswer, iconBtn } from './AssistantAnswer';
 import { useAssistantComps } from './AssistantCompCard';
 import { useChatScrollAnchor } from './use-chat-scroll-anchor';
-import { ArrowDownGlyph, ArrowUpGlyph, CloseGlyph, FlagGlyph, NewChatGlyph, StopGlyph } from './assistant-icons';
+import { ArrowDownIcon, ArrowUpIcon, CloseIcon, FlagIcon, NewChatIcon, StopIcon } from '../common/ui-icons';
 import { useAssistantChat, type ChatBubble } from './use-assistant-chat';
 import type { ReportTarget } from './ReportToTelegramModal';
 
@@ -148,13 +148,13 @@ export default function AssistantChatPanel({
           <p className="text-[11px] text-[#8B98A9] leading-4 truncate">{tx('Comps, items, patch notes', 'Đội hình, lên đồ, bản cập nhật')}</p>
         </div>
         <button type="button" onClick={reset} disabled={isEmpty} title={tx('New chat', 'Cuộc trò chuyện mới')} aria-label={tx('New chat', 'Cuộc trò chuyện mới')} className={iconBtn}>
-          <NewChatGlyph className="size-4" />
+          <NewChatIcon className="size-4" />
         </button>
         <button type="button" onClick={() => onReport({ kind: 'site' })} title={tx('Report a problem', 'Báo lỗi / góp ý')} aria-label={tx('Report a problem', 'Báo lỗi / góp ý')} className={iconBtn}>
-          <FlagGlyph className="size-4" />
+          <FlagIcon className="size-4" />
         </button>
         <button type="button" onClick={onClose} title={tx('Close (Esc)', 'Đóng (Esc)')} aria-label={tx('Close', 'Đóng')} className={iconBtn}>
-          <CloseGlyph className="size-4" />
+          <CloseIcon className="size-4" />
         </button>
       </header>
 
@@ -208,7 +208,7 @@ export default function AssistantChatPanel({
             aria-label={tx('Jump to latest', 'Xuống tin mới nhất')}
             className="absolute bottom-2 left-1/2 -translate-x-1/2 grid size-8 place-items-center rounded-full border border-[#263040] bg-[#141A23] text-[#D1D5DB] hover:text-white hover:border-[#3A4659] shadow-[0_6px_16px_rgba(0,0,0,0.5)] cursor-pointer"
           >
-            <ArrowDownGlyph className="size-4" />
+            <ArrowDownIcon className="size-4" />
           </button>
         )}
       </div>
@@ -260,11 +260,11 @@ export default function AssistantChatPanel({
           />
           {streaming ? (
             <button type="button" onClick={stop} title={tx('Stop answering', 'Dừng trả lời')} aria-label={tx('Stop answering', 'Dừng trả lời')} className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white cursor-pointer">
-              <StopGlyph className="size-3.5" />
+              <StopIcon className="size-3.5" />
             </button>
           ) : (
             <button type="submit" disabled={!canSend} title={limited ? undefined : tx('Send (Enter)', 'Gửi (Enter)')} aria-label={limited ? tx('Wait {s}s', 'Chờ {s} giây', { s: cooldownLeft }) : tx('Send', 'Gửi')} className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
-              {limited ? <span className="text-xs font-semibold font-mono-num">{cooldownLeft > 99 ? '…' : cooldownLeft}</span> : <ArrowUpGlyph className="size-4" />}
+              {limited ? <span className="text-xs font-semibold font-mono-num">{cooldownLeft > 99 ? '…' : cooldownLeft}</span> : <ArrowUpIcon className="size-4" />}
             </button>
           )}
         </form>

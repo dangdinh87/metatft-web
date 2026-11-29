@@ -30,7 +30,8 @@ import { ChampPortrait, getExactCostPalette } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { HexBoard } from '../common/HexBoard';
 import { ItemIcon } from '../common/ItemIcon';
-import { ChevronGlyph, HexCrestLogo, TftGoldCoinIcon, TftStatIcon } from '../common/TftIcons';
+import { HexCrestLogo, TftGoldCoinIcon, TftStatIcon } from '../common/TftIcons';
+import { ChevronIcon } from '../common/ui-icons';
 import { ChampionTooltipTrigger, ItemTooltipTrigger } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import { getCompCoreRoles } from '../comps/ItemBagOptimizer';
@@ -735,7 +736,7 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-3 min-w-0">
           <button type="button" onClick={onBack} className={GHOST_BTN}>
-            <ChevronGlyph direction="right" className="w-3.5 h-3.5 rotate-180" />
+            <ChevronIcon direction="right" className="w-3.5 h-3.5 rotate-180" />
             <span>{tx('Back', 'Quay lại')}</span>
           </button>
           <nav

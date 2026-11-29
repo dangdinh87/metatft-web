@@ -41,15 +41,17 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { ChampionTooltipTrigger, ItemTooltipTrigger } from '../common/TftTooltip';
 import { openEntityDetail } from '../details/detailTypes';
+import { TftGoldCoinIcon } from '../common/TftIcons';
 import {
-  CheckGlyph,
-  CloseGlyph,
-  CopyGlyph,
-  ImportGlyph,
-  MirrorHorizGlyph,
-  TftGoldCoinIcon,
-  TrashGlyph,
-} from '../common/TftIcons';
+  BookmarkIcon,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  ImportIcon,
+  MirrorIcon,
+  PlusIcon,
+  TrashIcon,
+} from '../common/ui-icons';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 
 export interface TeamBuilderPageProps {
@@ -105,21 +107,6 @@ const Num: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
   className = '',
 }) => <span className={`font-mono-num ${className}`}>{children}</span>;
-
-const BookmarkIcon: React.FC<{ filled: boolean; className?: string }> = ({
-  filled,
-  className = 'w-3.5 h-3.5',
-}) => (
-  <svg viewBox="0 0 16 16" className={className} aria-hidden="true">
-    <path
-      d="M4 2.5H12V13.5L8 10.5L4 13.5V2.5Z"
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
 
 type BuilderPickerMode = 'champions' | 'items';
 type BuilderItemPanelTab = 'matrix' | 'craftable' | 'emblem' | 'artifact' | 'radiant';
@@ -730,7 +717,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 aria-label={t('builder.mirrorBoard')}
                 className={iconBtn}
               >
-                <MirrorHorizGlyph className="w-3.5 h-3.5" />
+                <MirrorIcon className="w-3.5 h-3.5" />
               </button>
             </HintTooltip>
 
@@ -749,9 +736,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 className={iconBtn}
               >
                 {copiedToast === 'game' ? (
-                  <CheckGlyph className="w-3.5 h-3.5" />
+                  <CheckIcon className="w-3.5 h-3.5" />
                 ) : (
-                  <CopyGlyph className="w-3.5 h-3.5" />
+                  <CopyIcon className="w-3.5 h-3.5" />
                 )}
               </button>
             </HintTooltip>
@@ -770,7 +757,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 aria-label={tx('Import game code', 'Nhập mã game')}
                 className={iconBtn}
               >
-                <ImportGlyph className="w-3.5 h-3.5" />
+                <ImportIcon className="w-3.5 h-3.5" />
               </button>
             </HintTooltip>
 
@@ -790,7 +777,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 className={iconBtn}
               >
                 <span className={isCurrentSaved ? 'text-[#F5A623]' : ''}>
-                  <BookmarkIcon filled={isCurrentSaved} />
+                  <BookmarkIcon filled={isCurrentSaved} className="w-3.5 h-3.5" />
                 </span>
               </button>
             </HintTooltip>
@@ -817,7 +804,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   aria-label={clearLabel}
                   className={`${iconBtn} hover:text-[#FB7185]`}
                 >
-                  <TrashGlyph className="w-3.5 h-3.5" />
+                  <TrashIcon className="w-3.5 h-3.5" />
                 </button>
               </HintTooltip>
               {confirmClear && (
@@ -903,7 +890,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 title={tx('Close', 'Đóng')}
                 className="w-7 h-7 inline-flex items-center justify-center rounded-[6px] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-white/[0.06] cursor-pointer"
               >
-                <CloseGlyph className="w-3.5 h-3.5" />
+                <CloseIcon className="w-3.5 h-3.5" />
               </button>
             </div>
             {savedComps.length === 0 ? (
@@ -969,7 +956,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                         title={tx('Delete', 'Xóa')}
                         className="w-7 h-7 inline-flex items-center justify-center rounded-[6px] text-[#9CA3AF] hover:text-[#FB7185] hover:bg-white/[0.06] cursor-pointer shrink-0"
                       >
-                        <TrashGlyph className="w-3.5 h-3.5" />
+                        <TrashIcon className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -1220,9 +1207,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                   onClick={() => removeItemFromSelected(slotIdx)}
                                   title={tx('Remove item', 'Gỡ trang bị')}
                                   aria-label={tx('Remove item', 'Gỡ trang bị')}
-                                  className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#262A34] text-[#F3F4F6] text-[9px] leading-none flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
+                                  className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#262A34] text-[#F3F4F6] leading-none flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
                                 >
-                                  ×
+                                  <CloseIcon className="w-2 h-2" />
                                 </button>
                               </div>
                             ) : (
@@ -1232,9 +1219,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                 onClick={() => setPickerMode('items')}
                                 title={tx('Open the item table', 'Mở bảng trang bị')}
                                 aria-label={tx('Add item', 'Thêm trang bị')}
-                                className="w-7 h-7 rounded-[6px] border border-dashed border-white/[0.14] hover:border-white/[0.3] text-[12px] text-[#848B98] hover:text-[#D1D5DB] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                                className="w-7 h-7 rounded-[6px] border border-dashed border-white/[0.14] hover:border-white/[0.3] text-[#848B98] hover:text-[#D1D5DB] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                               >
-                                +
+                                <PlusIcon className="w-3 h-3" />
                               </button>
                             );
                           })}
@@ -1717,7 +1704,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   title={tx('Close', 'Đóng')}
                   className="w-8 h-8 inline-flex items-center justify-center rounded-[8px] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-white/[0.06] cursor-pointer shrink-0"
                 >
-                  <CloseGlyph className="w-4 h-4" />
+                  <CloseIcon className="w-4 h-4" />
                 </button>
               </div>
 
@@ -1755,7 +1742,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                       onClick={handleCopyShareUrl}
                       className="h-9 px-3.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                     >
-                      {copiedToast === 'link' && <CheckGlyph className="w-3.5 h-3.5" />}
+                      {copiedToast === 'link' && <CheckIcon className="w-3.5 h-3.5" />}
                       <span>
                         {copiedToast === 'link'
                           ? t('comps.action.copied')
@@ -1767,7 +1754,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
                 <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
                   <button type="button" onClick={handleCopyRiotCode} className={ghostBtn}>
-                    {copiedToast === 'game' && <CheckGlyph className="w-3.5 h-3.5" />}
+                    {copiedToast === 'game' && <CheckIcon className="w-3.5 h-3.5" />}
                     <span>
                       {copiedToast === 'game' ? t('comps.action.copied') : t('builder.copyRiotCode')}
                     </span>

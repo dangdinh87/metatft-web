@@ -13,11 +13,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit, Champion, MetaComp, TftItem } from '../../types/tft';
 import { ItemTooltipTrigger } from '../common/TftTooltip';
-import {
-  ChevronGlyph,
-  CloseGlyph,
-  PlusGlyph,
-} from '../common/TftIcons';
+import { ChevronIcon, CloseIcon, PlusIcon } from '../common/ui-icons';
 
 export const MAX_BAG_SLOTS = 8;
 
@@ -513,7 +509,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                     </span>
                   ) : (
                     <span className="opacity-0 group-hover:opacity-100 absolute inset-0 bg-[#111318]/55 flex items-center justify-center text-[#D4A853] transition-opacity">
-                      <PlusGlyph className="w-3 h-3" />
+                      <PlusIcon className="w-3 h-3" />
                     </span>
                   )}
                 </button>
@@ -548,7 +544,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
               onClick={onClearBag}
               className="h-6 px-2 rounded-[5px] bg-[#F43F5E]/[0.12] hover:bg-[#F43F5E]/25 text-[11px] font-semibold leading-none text-[#FDA4AF] hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
-              <CloseGlyph className="block w-2.5 h-2.5 shrink-0" />
+              <CloseIcon className="block w-2.5 h-2.5 shrink-0" />
               <span>{tx('Clear all', 'Bỏ hết mảnh')}</span>
             </button>
           )}
@@ -568,7 +564,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                 : tx('Expand item bag', 'Mở rộng túi đồ')
             }
           >
-            <ChevronGlyph direction={isTrayOpen ? 'up' : 'down'} className="w-3.5 h-3.5" />
+            <ChevronIcon direction={isTrayOpen ? 'up' : 'down'} className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -617,7 +613,7 @@ export const ItemBagOptimizer: React.FC<ItemBagOptimizerProps> = ({
                           className="w-full h-full object-cover"
                         />
                         <span className="opacity-0 group-hover:opacity-100 absolute inset-0 bg-[#111318]/75 flex items-center justify-center text-[#F43F5E] transition-opacity">
-                          <CloseGlyph className="w-3 h-3" />
+                          <CloseIcon className="w-3 h-3" />
                         </span>
                       </button>
                     </ItemTooltipTrigger>

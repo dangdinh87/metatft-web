@@ -9,13 +9,8 @@ import { fetchMetaComps } from '../utils/apiClient';
 import { calculateBoardGoldCost } from '../utils/tftGold';
 import type { PageTab, RankFilter } from './Navbar';
 import { getExactCostPalette } from './common/ChampPortrait';
-import {
-  ChevronGlyph,
-  CloseGlyph,
-  ExternalBoardGlyph,
-  SearchGlyph,
-  TftGoldCoinIcon,
-} from './common/TftIcons';
+import { TftGoldCoinIcon } from './common/TftIcons';
+import { ChevronIcon, CloseIcon, ExternalLinkIcon, SearchIcon } from './common/ui-icons';
 import { openEntityDetail } from './details/detailTypes';
 import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
 import { MetallicTierBadge } from './primitives/MetallicTierBadge';
@@ -250,7 +245,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       >
         {/* Search Input Bar */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.08] bg-[#111318]">
-          <SearchGlyph className="w-4 h-4 text-[#848B98] shrink-0" />
+          <SearchIcon className="w-4 h-4 text-[#848B98] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -294,7 +289,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             onClick={onClose}
             className="p-1 text-[#94A3B8] hover:text-white cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <CloseGlyph className="w-4 h-4" />
+            <CloseIcon className="w-4 h-4" />
           </button>
         </div>
 
@@ -318,7 +313,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     {tx('Press Enter to inspect live ranked match history', 'Nhấn Enter để mở lịch sử đấu xếp hạng trực tiếp')}
                   </div>
                 </div>
-                <ChevronGlyph direction="right" className="w-4 h-4 text-[#848B98] shrink-0" />
+                <ChevronIcon direction="right" className="w-4 h-4 text-[#848B98] shrink-0" />
               </button>
             </div>
           )}
@@ -397,9 +392,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         }}
                         className="w-6 h-6 rounded-[6px] border border-white/[0.08] bg-[#1F222B] hover:bg-[#262A34] text-[#9CA3AF] hover:text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
                       >
-                        <ExternalBoardGlyph className="w-3 h-3" />
+                        <ExternalLinkIcon className="w-3 h-3" />
                       </button>
-                      <ChevronGlyph direction="right" className="w-3.5 h-3.5 text-[#64748B]" />
+                      <ChevronIcon direction="right" className="w-3.5 h-3.5 text-[#64748B]" />
                     </div>
                   </div>
                 );
