@@ -173,7 +173,22 @@ function bindActiveSet(setNumber: number): void {
 
 // A page opened on a lazily loaded set (/pbe, ?set=19) waits for that set's chunk here; on the
 // live set the data is already in memory and nothing waits.
-if (!loadedSetBundle(ACTIVE_SET_NUMBER)) await loadSetBundle(ACTIVE_SET_NUMBER);
+if (!loadedSetBundle(ACTIVE_SET_NUMBER)) {
+  try {
+    await loadSetBundle(ACTIVE_SET_NUMBER);
+  } catch (err) {
+    // The chunk for a ?set= / saved set failed (stale tab after a deploy, flaky network): this top-level
+    // await would reject the whole module graph and the app would never mount. Reload once on the
+    // default set instead; if there's no ?set= to drop, let the boot error surface as before.
+    const url = typeof window !== 'undefined' ? new URL(window.location.href) : null;
+    if (url?.searchParams.has('set')) {
+      url.searchParams.delete('set');
+      window.location.replace(url.toString());
+      await new Promise(() => undefined); // the page is navigating away; keep the graph from booting
+    }
+    throw err;
+  }
+}
 bindActiveSet(ACTIVE_SET_NUMBER);
 onActiveSetChange(bindActiveSet);
 

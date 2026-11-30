@@ -43,6 +43,7 @@ import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
 import { SiteFooter } from './components/seo/SiteFooter';
 import type { DbSubTab } from './components/database/DatabasePage';
+import { scrollBehavior } from './lib/ui/scroll-behavior';
 
 function isEntityHub(tab: string | null | undefined): tab is EntityHub {
   return Boolean(tab && (ENTITY_HUBS as readonly string[]).includes(tab));
@@ -453,7 +454,7 @@ export function App() {
       setNewsRoute(null);
       setSet19Open(false);
       setDetailRoute(nextRoute);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
     },
     [pushAppUrl]
   );
@@ -466,7 +467,7 @@ export function App() {
     }
     window.history.replaceState(null, '', composeAppUrl({ ...urlStateRef.current, detail: null }));
     setDetailRoute(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, []);
 
   useEffect(() => {
@@ -657,7 +658,7 @@ export function App() {
     setBuilderUnits(units.map((u) => ({ ...u, items: [...u.items] })));
     if (title) setBuilderTitle(title);
     setActiveTab('builder');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [pushAppUrl]);
 
   const handleQuickPlayerSearch = useCallback((riotId: string, profileRegion?: string) => {
@@ -677,7 +678,7 @@ export function App() {
     setRegion(nextRegion);
     setPlayerSearchQuery(riotId);
     setActiveTab('players');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [pushAppUrl]);
 
   const handleQuickPlayerSearchRef = useRef(handleQuickPlayerSearch);

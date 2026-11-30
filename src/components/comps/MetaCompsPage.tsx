@@ -86,6 +86,7 @@ import { buildSearchHaystack, countMatchingTerms, matchesAllTerms, parseSearchTe
 import { aliasesOf } from '../../lib/tft-aliases';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
+import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -547,7 +548,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         setExpandedId(urlCompId);
         window.requestAnimationFrame(() => {
           const el = document.getElementById(`comp-row-${urlCompId}`);
-          el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          el?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
         });
       }
     };
@@ -822,7 +823,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
           const el = document.getElementById(`comp-row-${compId}`);
-          el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          el?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
         });
       });
     },

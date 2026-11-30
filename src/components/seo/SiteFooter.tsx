@@ -20,6 +20,7 @@ import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
 import { SupportActions } from '../support/SupportActions';
 import { openSiteReport } from '../assistant/assistant-events';
+import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 /**
  * In-app navigation for same-document links. Opening /pbe switches the dataset in place (the
@@ -39,8 +40,8 @@ function followFooterLink(e: React.MouseEvent<HTMLAnchorElement>, href: string):
   // Section links (/legal#terms) scroll after the page renders; others go to the top
   window.setTimeout(() => {
     const el = hash ? document.getElementById(hash) : null;
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    else window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, 60);
 }
 

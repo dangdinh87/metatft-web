@@ -46,6 +46,7 @@ import { LeaderboardSkeletonRows, LeakSkeleton, PlayerProfileSkeleton } from '..
 import { ButtonSpinner, DelayedReveal, FrameProgressBar, LoadingStatus } from '../primitives/loading-states';
 import { useDelayedLoading } from '../../lib/use-delayed-loading';
 import { useBusyUntilDataLands } from '../../lib/use-busy-until-data-lands';
+import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 export interface PlayerLookupPageProps {
   initialQuery?: string;
@@ -518,7 +519,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     setQuery(participantRiotId);
     setViewMode('profile');
     loadPlayer(participantRiotId, activeRegion, lang);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -1376,7 +1377,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           setQuery(riotId);
           setViewMode('profile');
           loadPlayer(riotId, activeRegion, lang);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: scrollBehavior() });
         }}
         onExit={() => setCompare(null)}
       />

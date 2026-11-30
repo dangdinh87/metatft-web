@@ -8,6 +8,7 @@ import { ItemDetailPage } from './ItemDetailPage';
 import { TraitDetailPage } from './TraitDetailPage';
 import type { DetailPageCommonProps, DetailRoute } from './detailTypes';
 import { DetailLiveLoadingFrame } from './detail-live-loading';
+import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 export * from './detailTypes';
 
@@ -30,7 +31,7 @@ export const EntityDetailRouter: React.FC<EntityDetailRouterProps> = ({
 }) => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
     }
   }, [route.kind, route.id]);
 

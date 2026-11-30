@@ -13,6 +13,7 @@ import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
 import { loadSetBundle } from '../data/set-datasets';
 import { preloadSetBackdrop } from './common/SetBackdrop';
+import { scrollBehavior } from '../lib/ui/scroll-behavior';
 
 let otherSetArtWarmed = false;
 function preloadOtherSetArt(): void {
@@ -21,7 +22,18 @@ function preloadOtherSetArt(): void {
   for (const set of SETS) {
     if (set.setNumber === ACTIVE_SET.setNumber) continue;
     void preloadSetBackdrop(set.setNumber);
-    void loadSetBundle(set.setNumber).catch(() => undefined); // data chunk, so the switch is instant
+  }
+}
+
+let otherSetDataWarmed = false;
+/** The other set's data chunk (~780 KB) only on real intent (press / key on the picker), not when the
+ *  pointer merely crosses the logo area: still early enough for an instant switch. */
+function preloadOtherSetData(): void {
+  if (otherSetDataWarmed) return;
+  otherSetDataWarmed = true;
+  for (const set of SETS) {
+    if (set.setNumber === ACTIVE_SET.setNumber) continue;
+    void loadSetBundle(set.setNumber).catch(() => undefined);
   }
 }
 
@@ -324,7 +336,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     const el = row?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!row || !el || row.scrollWidth <= row.clientWidth) return;
     const left = el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
-    row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    row.scrollTo({ left: Math.max(0, left), behavior: scrollBehavior() });
   }, [activeTab, newsActive, set19Active]);
 
   const linkHref = (route: Omit<SiteRoute, 'lang'>) => buildSitePath({ ...route, lang: locale } as SiteRoute).pathname;
@@ -469,7 +481,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Set / patch switcher with live status. Hover/focus warms the other sets' season art so
               the in-place switch cross-fades onto a finished frame. */}
-          <span className="contents" onPointerOver={preloadOtherSetArt} onFocus={preloadOtherSetArt}>
+          <span
+            className="contents"
+            onPointerOver={preloadOtherSetArt}
+            onFocus={preloadOtherSetArt}
+            onPointerDown={preloadOtherSetData}
+            onKeyDown={preloadOtherSetData}
+          >
           <TftSelect<string>
             ariaLabel={tx('Set and patch', 'Mùa và bản')}
             value={String(ACTIVE_SET.setNumber)}
