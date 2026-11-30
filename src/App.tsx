@@ -263,8 +263,8 @@ function readInitialRoute(): InitialRouteState {
       tab: 'comps',
       region: 'GLOBAL',
       rankFilter: 'AUTO',
-      units: META_COMPS[0].units,
-      title: META_COMPS[0].name,
+      units: META_COMPS[0]?.units ?? [],
+      title: META_COMPS[0]?.name ?? '',
       detailRoute: null,
     };
   }
@@ -304,8 +304,8 @@ function readInitialRoute(): InitialRouteState {
       tab: 'comps',
       region,
       rankFilter,
-      units: META_COMPS[0].units,
-      title: META_COMPS[0].name,
+      units: META_COMPS[0]?.units ?? [],
+      title: META_COMPS[0]?.name ?? '',
       detailRoute,
     };
   }
@@ -314,8 +314,8 @@ function readInitialRoute(): InitialRouteState {
     tab: locationTab,
     region,
     rankFilter,
-    units: META_COMPS[0].units,
-    title: META_COMPS[0].name,
+    units: META_COMPS[0]?.units ?? [],
+    title: META_COMPS[0]?.name ?? '',
     detailRoute,
   };
 }
@@ -754,7 +754,6 @@ export function App() {
               initial={document.documentElement.dataset.setSwitch ? false : { opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="will-change-transform"
             >
               {activeTab === 'comps' && (
                 <>

@@ -26,21 +26,14 @@ import { loadPhrasebook } from './lib/i18n/tx';
 import { langFromPathname } from './lib/seo/site-config';
 import { setActiveSetCommitRenderer } from './data/set-registry';
 import { useActiveSetNumber } from './lib/sets/use-active-set';
+import { reloadOnceForChunkError } from './lib/chunk-reload';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // After a deploy the hashed chunks of the previous build are gone: a tab opened before it fails
-// to lazy-load a page. Reload once to pick up the new build (the flag stops a reload loop when the
-// failure is something else, e.g. the network is down).
+// to lazy-load a page. Reload once (guarded, see lib/chunk-reload.ts) to pick up the new build.
 window.addEventListener('vite:preloadError', (event) => {
-  // One reload per minute (not per session): a later deploy in the same tab must recover too,
-  // while a chunk that is truly gone can't trap the tab in a reload loop
-  const key = 'metatft:chunk-reload';
-  const last = Number(sessionStorage.getItem(key) || 0);
-  if (Date.now() - last < 60_000) return;
-  sessionStorage.setItem(key, String(Date.now()));
-  event.preventDefault();
-  window.location.reload();
+  if (reloadOnceForChunkError()) event.preventDefault();
 });
-window.setTimeout(() => sessionStorage.removeItem('metatft:chunk-reload'), 10_000);
 
 // A set switch commits React synchronously inside the View Transition callback, so the browser
 // snapshots the fully rendered new set (see switchActiveSet in set-registry.ts).
@@ -78,7 +71,11 @@ void Promise.all([loadPhrasebook(initialLocale), applyEntityLocale(initialLocale
       <MotionConfig reducedMotion="user">
         <ActiveSetScope>
           <LanguageProvider>
-            <App />
+            {/* Last line of defence: a render error in the shell (navbar, search, footer) shows a reload
+                card instead of a blank page; each page also has its own boundary inside App */}
+            <ErrorBoundary lang="vi">
+              <App />
+            </ErrorBoundary>
           </LanguageProvider>
         </ActiveSetScope>
       </MotionConfig>

@@ -13,7 +13,11 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // "none", not "single-page-application": every page route already runs the Worker first and
+    // renders the shell from "/", so the SPA fallback only ever answered missing files, e.g. a stale
+    // tab's old /assets/*.js after a deploy got index.html (200, text/html) and the page crashed.
+    // A real 404 lets the client's chunk-reload recover. Pages are unaffected.
+    "not_found_handling": "none",
     "run_worker_first": [
       "/*",
       "!/assets/*",

@@ -1,9 +1,12 @@
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { isChunkLoadError, reloadOnceForChunkError } from '../../lib/chunk-reload';
 
 /**
  * Catches render errors in one page so a bad payload does not blank the whole app.
  * Key it by route (tab + detail id) so navigating away resets the error state.
+ * A missing page chunk (stale tab after a deploy) reloads once by itself; its retry button reloads too,
+ * because React.lazy caches the failed import and a re-render would only throw it again.
  */
 interface ErrorBoundaryProps {
   lang: 'vi' | 'en';
@@ -24,9 +27,14 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[MetaTFT] page crashed', error, info.componentStack);
+    if (isChunkLoadError(error)) reloadOnceForChunkError();
   }
 
   private reset = () => {
+    if (isChunkLoadError(this.state.error)) {
+      window.location.reload();
+      return;
+    }
     this.setState({ error: null });
     this.props.onReset?.();
   };
@@ -36,7 +44,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     return (
       <div
         role="alert"
-        className="rounded-[10px] border border-white/[0.08] bg-[#181B22] px-5 py-8 text-center"
+        className="rounded-[10px] bg-[#181B22] px-5 py-8 text-center"
       >
         <h2 className="text-[15px] font-semibold text-[#F3F4F6]">
           {tx('This page failed to load', 'Trang này không tải được')}
@@ -50,7 +58,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         <button
           type="button"
           onClick={this.reset}
-          className="mt-4 h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[12px] font-semibold text-[#E5E7EB] cursor-pointer"
+          className="mt-4 h-8 px-3 rounded-[8px] bg-[#262A34] hover:bg-[#2E333F] text-[12px] font-semibold text-[#E5E7EB] cursor-pointer"
         >
           {tx('Try again', 'Thử lại')}
         </button>

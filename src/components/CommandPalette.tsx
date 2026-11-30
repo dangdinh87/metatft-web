@@ -48,6 +48,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [open]);
 
   useEffect(() => {
+    // Only while open: the closed palette is mounted on every page and must not add a comps request
+    if (!open) return;
     let cancelled = false;
     fetchMetaComps({ region, tier: rankFilter, lang })
       .then((res) => {
