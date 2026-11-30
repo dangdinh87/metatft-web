@@ -92,6 +92,8 @@ export interface WorkerEnv {
     fetch(request: Request): Promise<Response>;
   };
   RIOT_API_KEY?: string;
+  /** Epoch ms when scripts/set-riot-key.sh uploaded the current dev key (drives the expiry reminder) */
+  RIOT_KEY_SET_AT?: string;
   RIOT_KEY_TIER?: 'dev' | 'prod';
   /**
    * Bearer token for POST /api/tft/sync (wrangler secret put ADMIN_SYNC_TOKEN). Without it the
@@ -1099,10 +1101,35 @@ export default {
  * Each part is isolated so one failing never skips the other, and nothing here can throw.
  */
 async function runCronExtras(env: WorkerEnv, scheduledTime: number): Promise<void> {
+  await remindRiotKeyExpiry(env, scheduledTime).catch(() => undefined);
   const db = createD1Adapter(env.DB);
   // Hourly is plenty: roster rows only change every ~6h, and the copy scans the roster tables
   if (Math.floor(scheduledTime / (15 * 60_000)) % 4 === 0) await snapshotCrawlRoster(db).catch(() => 0);
   await runDistribution(db, env, scheduledTime).catch(() => undefined);
+}
+
+/** Riot development keys die 24h after they are generated */
+const RIOT_DEV_KEY_TTL_MS = 24 * 3_600_000;
+/** Remind at these key ages; each falls in exactly one 15-min cron tick, so it is sent once */
+const RIOT_KEY_REMIND_AT_MS = [22 * 3_600_000, 23.5 * 3_600_000];
+
+/**
+ * Telegram reminder before the dev key expires, so it can be refreshed (bash scripts/set-riot-key.sh)
+ * before the crawler stops. Production keys (RIOT_KEY_TIER=prod) never expire: no reminder.
+ */
+async function remindRiotKeyExpiry(env: WorkerEnv, scheduledTime: number): Promise<void> {
+  if (env.RIOT_KEY_TIER === 'prod') return;
+  const setAt = Number(env.RIOT_KEY_SET_AT);
+  if (!Number.isFinite(setAt) || setAt <= 0) return;
+  const age = scheduledTime - setAt;
+  const tick = 15 * 60_000;
+  if (!RIOT_KEY_REMIND_AT_MS.some((at) => age >= at && age < at + tick)) return;
+  const leftMin = Math.max(0, Math.round((RIOT_DEV_KEY_TTL_MS - age) / 60_000));
+  const left = leftMin >= 60 ? `${Math.floor(leftMin / 60)}h${String(leftMin % 60).padStart(2, '0')}` : `${leftMin} phút`;
+  await sendTelegramMessage(
+    { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
+    `<b>metatft.cc: key Riot hết hạn sau ${left}</b>\ndeveloper.riotgames.com → Regenerate → Copy, rồi gõ <code>riotkey</code>`
+  ).catch(() => false);
 }
 
 /** Telegram ping for every auto article published, and for each failed attempt (so it can be fixed). */

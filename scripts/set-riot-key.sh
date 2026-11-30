@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Daily dev-key refresh (until the Production key is approved).
 # 1. developer.riotgames.com → REGENERATE API KEY → Copy
-# 2. bash scripts/set-riot-key.sh
+# 2. riotkey   (alias in ~/.zshrc for: bash ~/metatft-web/scripts/set-riot-key.sh)
 # Reads the key from the clipboard, checks it against Riot, uploads it as the Worker secret,
 # then runs one VN2 sync. The key is never printed.
 set -euo pipefail
@@ -22,8 +22,24 @@ if [[ "$CODE" != "200" ]]; then
 fi
 echo "✓ Key valid"
 
-printf '%s' "$KEY" | npx wrangler secret put RIOT_API_KEY >/dev/null
-echo "✓ Uploaded to Cloudflare"
+# Key + upload time in one go (one new Worker version); the time drives the cron's Telegram
+# reminder ~2h before Riot expires the key (24h after it was generated)
+SECRETS="$(mktemp)"
+trap 'rm -f "$SECRETS"' EXIT
+chmod 600 "$SECRETS"
+printf '{"RIOT_API_KEY":"%s","RIOT_KEY_SET_AT":"%s"}' "$KEY" "$(($(date +%s) * 1000))" > "$SECRETS"
+npx wrangler secret bulk "$SECRETS" >/dev/null
+echo "✓ Uploaded to Cloudflare (reminder on Telegram ~2h before it expires)"
+
+# Same key for local dev (npm run dev reads .env.local)
+if [[ -f .env.local ]]; then
+  if grep -q '^RIOT_API_KEY=' .env.local; then
+    sed -i '' "s/^RIOT_API_KEY=.*/RIOT_API_KEY=$KEY/" .env.local
+  else
+    printf '\nRIOT_API_KEY=%s\n' "$KEY" >> .env.local
+  fi
+  echo "✓ .env.local updated"
+fi
 
 TOKEN="$(grep '^ADMIN_SYNC_TOKEN=' .env.local | cut -d= -f2- | tr -d '"')"
 sleep 5
