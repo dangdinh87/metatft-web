@@ -25,6 +25,7 @@ import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
+  setEntityDataProbe,
   buildPageSeo,
   buildLlmsTxt,
   buildRobotsTxt,
@@ -36,6 +37,9 @@ import {
   type SeoSyncInfo,
 } from '../src/lib/seo/page-seo';
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
+
+// Entity pages are indexable in a locale only when that locale has entity data for the live set
+setEntityDataProbe((lang, setNumber) => getEntityLocaleTable(lang, setNumber) !== null);
 import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
 import { DEFAULT_SITE_ORIGIN, normalizeOrigin } from '../src/lib/seo/site-config';

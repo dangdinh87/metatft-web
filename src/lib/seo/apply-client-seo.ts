@@ -3,7 +3,11 @@
  * same builder as the server so the rendered DOM Googlebot sees matches the SSR head.
  * Unknown/live-only entities (404 on the static dataset) leave the server head untouched.
  */
-import { buildPageSeo } from './page-seo';
+import { buildPageSeo, setEntityDataProbe } from './page-seo';
+import { hasEntityLocaleData } from '../i18n/entity-locale';
+
+// Same index/noindex answer as the Worker: a locale is indexable on entity pages only with its data
+setEntityDataProbe(hasEntityLocaleData);
 import { parseSitePath } from './site-routes';
 import { LOCALES } from './site-config';
 

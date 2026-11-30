@@ -209,11 +209,32 @@ const COMP_TEXT_LANGS: readonly SiteLang[] = ['vi', 'en'];
 /** Articles are written in Vietnamese only; other locales render them but stay noindex. */
 const ARTICLE_LANGS: readonly SiteLang[] = ['vi'];
 
+/**
+ * Entity pages and the database (/champions, /items, …) only carry real content in a locale that has an
+ * entity table for the live set. Without one (Set 19 has only set18 tables today) a ko/ja/… entity page is
+ * the English page under another hreflang: thousands of near-duplicates. Keep those noindex.
+ */
+let entityDataProbe: (lang: SiteLang, setNumber: number) => boolean = () => false;
+/**
+ * Who has localized entity data is answered by the caller: the Worker from its bundled tables, the
+ * browser from its lazy loaders (this module must not import every locale's JSON). Unregistered →
+ * false, so a forgotten probe errs on noindex.
+ */
+export function setEntityDataProbe(probe: (lang: SiteLang, setNumber: number) => boolean): void {
+  entityDataProbe = probe;
+}
+
+function localeHasSetEntities(lang: SiteLang): boolean {
+  return COMP_TEXT_LANGS.includes(lang) || entityDataProbe(lang, tftData.setNumber);
+}
+
 function routeIndexableLangs(route: SiteRoute): readonly SiteLang[] {
   if (route.news) return INDEXABLE_LANGS.filter((l) => ARTICLE_LANGS.includes(l));
-  return route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.leaderboard
-    ? INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l))
-    : INDEXABLE_LANGS;
+  if (route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.leaderboard) {
+    return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
+  }
+  if (route.detail || route.hub || route.tab === 'database') return INDEXABLE_LANGS.filter(localeHasSetEntities);
+  return INDEXABLE_LANGS;
 }
 
 // ---------------------------------------------------------------------------

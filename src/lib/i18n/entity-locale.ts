@@ -99,6 +99,11 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   }
 }
 
+/** True when a localized entity table exists for this locale + set (no download: just the glob keys). */
+export function hasEntityLocaleData(locale: SiteLang, setNumber: number): boolean {
+  return locale === 'vi' || locale === 'en' || Boolean(loaders[`../../data/i18n/set${setNumber}/${locale}.json`]);
+}
+
 /** Loads and applies a set's table (default: the active set) for a locale. No-op for vi/en. */
 export async function applyEntityLocale(locale: SiteLang, setNumber = getActiveSetNumber()): Promise<void> {
   if (locale === 'vi' || locale === 'en' || patchedSets.has(setNumber)) return;
