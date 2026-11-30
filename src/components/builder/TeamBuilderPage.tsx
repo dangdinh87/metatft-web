@@ -14,6 +14,7 @@ import {
   tftData,
   traitByName,
 } from '../../data/gameData';
+import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
 import type { BoardUnit, RegionCode, SavedComp, TftItem } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -62,16 +63,6 @@ export interface TeamBuilderPageProps {
 }
 
 const TARGET_LEVELS = [4, 5, 6, 7, 8, 9, 10] as const;
-
-const SHOP_ODDS_BY_LEVEL: Record<number, [number, number, number, number, number]> = {
-  4: [55, 30, 15, 0, 0],
-  5: [45, 33, 20, 2, 0],
-  6: [30, 40, 25, 5, 0],
-  7: [19, 30, 40, 10, 1],
-  8: [17, 24, 32, 24, 3],
-  9: [15, 18, 25, 30, 12],
-  10: [5, 10, 20, 40, 25],
-};
 
 const CONFIRM_TIMEOUT_MS = 4000;
 const UNDO_TIMEOUT_MS = 5000;

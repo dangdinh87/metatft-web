@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { playableChampions, traitByName } from '../../data/gameData';
+import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
 import type { BoardUnit } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { ChampPortrait } from '../common/ChampPortrait';
@@ -18,26 +19,6 @@ export interface RankToolsPageProps {
 }
 
 type ToolSubTab = 'spot' | 'augmentPicker' | 'odds' | 'set19';
-
-// Shop odds per level (Riot patch notes: levels 8–9 from 16.1, 7 from 17.1, 6 from 14.24, 10 from 13.23)
-const SHOP_ODDS: Record<number, [number, number, number, number, number]> = {
-  3: [75, 25, 0, 0, 0],
-  4: [55, 30, 15, 0, 0],
-  5: [45, 33, 20, 2, 0],
-  6: [30, 40, 25, 5, 0],
-  7: [19, 30, 40, 10, 1],
-  8: [15, 20, 32, 30, 3],
-  9: [10, 17, 25, 33, 15],
-  10: [5, 10, 20, 40, 25],
-};
-
-const POOL_SIZE_BY_COST: Record<number, number> = {
-  1: 30,
-  2: 25,
-  3: 18,
-  4: 10,
-  5: 9,
-};
 
 const Num: React.FC<{ children: React.ReactNode; className?: string }> = ({
   children,
@@ -116,6 +97,15 @@ export const RankToolsPage: React.FC<RankToolsPageProps> = ({ onOpenInBuilder })
 
 /* ==================== ROLL ODDS CALCULATOR ==================== */
 
+/** Units the shop can roll: costs 1–5. Cost-7 headliners are unlock rewards, never in the shared pool. */
+const SHOP_CHAMPIONS = playableChampions.filter((c) => c.cost >= 1 && c.cost <= 5);
+
+/**
+ * Probability of hitting copies of one unit while rolling `gold`. Exact per-slot DP: every copy found
+ * makes the next one rarer (fewer copies of the unit left, a smaller same-cost pool), so 3★ is 0% when
+ * fewer copies remain than are needed. Unlockable units are left out of the shared same-cost pool,
+ * because they only enter the shop of the player who unlocked them.
+ */
 function computeRollSimulation(
   level: number,
   cost: number,
@@ -123,19 +113,21 @@ function computeRollSimulation(
   contested: number,
   gold: number
 ) {
-  const tierOdds = (SHOP_ODDS[level]?.[cost - 1] ?? 0) / 100;
-  const totalCopies = POOL_SIZE_BY_COST[cost] ?? 10;
+  const tierOdds = (SHOP_ODDS_BY_LEVEL[level]?.[cost - 1] ?? 0) / 100;
+  const totalCopies = POOL_SIZE_BY_COST[cost] ?? 0;
   const remainingTarget = Math.max(0, totalCopies - owned - contested);
-  const champsOfCost = playableChampions.filter((c) => c.cost === cost).length || 12;
-  const avgPoolSameCost = champsOfCost * totalCopies - owned - contested;
+  const champsOfCost = SHOP_CHAMPIONS.filter((c) => c.cost === cost && !c.unlockCondition).length;
+  const pool0 = Math.max(0, champsOfCost * totalCopies - owned - contested);
 
   const rolls = Math.floor(gold / 2);
-  const singleSlotProb =
-    tierOdds > 0 && remainingTarget > 0 && avgPoolSameCost > 0
-      ? tierOdds * (remainingTarget / avgPoolSameCost)
-      : 0;
+  const maxTrack = Math.min(9, remainingTarget);
+  /** Chance one shop slot shows the target after k copies were already bought this roll-down. */
+  const slotProb = (k: number) => {
+    const left = remainingTarget - k;
+    const pool = pool0 - k;
+    return tierOdds > 0 && left > 0 && pool > 0 ? (tierOdds * left) / pool : 0;
+  };
 
-  const maxTrack = 9;
   let dist = Array<number>(maxTrack + 1).fill(0);
   dist[0] = 1;
 
@@ -146,24 +138,22 @@ function computeRollSimulation(
 
   const needFor2Star = Math.max(0, 3 - owned);
   const needFor3Star = Math.max(0, 9 - owned);
+  const sumAtLeast = (target: number) =>
+    target <= 0 ? 1 : target > maxTrack ? 0 : dist.slice(target).reduce((a, b) => a + b, 0);
 
   for (let s = 1; s <= totalSlots; s++) {
     const next = Array<number>(maxTrack + 1).fill(0);
     for (let k = 0; k <= maxTrack; k++) {
       if (dist[k] === 0) continue;
-      const pHit = Math.min(0.99, Math.max(0, singleSlotProb));
+      const pHit = k < maxTrack ? slotProb(k) : 0;
       next[k] += dist[k] * (1 - pHit);
-      const nk = Math.min(maxTrack, k + 1);
-      next[nk] += dist[k] * pHit;
+      if (pHit > 0) next[k + 1] += dist[k] * pHit;
     }
     dist = next;
 
     if (s % 5 === 0) {
-      const gSpent = (s / 5) * 2;
-      const sumAtLeast = (target: number) =>
-        target <= 0 ? 1 : dist.slice(target).reduce((a, b) => a + b, 0);
       curve.push({
-        gold: gSpent,
+        gold: (s / 5) * 2,
         p1: Number((sumAtLeast(1) * 100).toFixed(1)),
         p2Star: Number((sumAtLeast(needFor2Star) * 100).toFixed(1)),
         p3Star: Number((sumAtLeast(needFor3Star) * 100).toFixed(1)),
@@ -172,7 +162,7 @@ function computeRollSimulation(
   }
 
   const final = curve[curve.length - 1] ?? { gold: 0, p1: 0, p2Star: 0, p3Star: 0 };
-  const expectedCopies = totalSlots * singleSlotProb;
+  const expectedCopies = dist.reduce((acc, p, k) => acc + p * k, 0);
 
   return {
     tierOddsPct: Number((tierOdds * 100).toFixed(1)),
@@ -197,14 +187,14 @@ const RolldownCalculator: React.FC = () => {
   const [level, setLevel] = useState(8);
   // Default to a 4-cost unit of the active set (the classic Lv 8 roll-down target)
   const [targetChampId, setTargetChampId] = useState(
-    () => (playableChampions.find((c) => c.cost === 4) ?? playableChampions[0]).apiName
+    () => (SHOP_CHAMPIONS.find((c) => c.cost === 4) ?? SHOP_CHAMPIONS[0]).apiName
   );
   const [owned, setOwned] = useState(1);
   const [contested, setContested] = useState(2);
   const [gold, setGold] = useState(50);
 
   const targetChamp = useMemo(
-    () => playableChampions.find((c) => c.apiName === targetChampId) ?? playableChampions[0],
+    () => SHOP_CHAMPIONS.find((c) => c.apiName === targetChampId) ?? SHOP_CHAMPIONS[0],
     [targetChampId]
   );
 
@@ -247,7 +237,7 @@ const RolldownCalculator: React.FC = () => {
 
   const champOptions = useMemo(
     () =>
-      playableChampions.map((c) => {
+      SHOP_CHAMPIONS.map((c) => {
         const traits = c.traits.map((tn) => locName(traitByName.get(tn)) || tn).join(' / ');
         const text = `${c.cost}${goldSuffix} · ${locName(c)} · ${traits}`;
         return {
