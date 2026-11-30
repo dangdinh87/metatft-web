@@ -391,10 +391,10 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
   const isEn = lang === 'en';
   const fieldLabel = 'block text-[11px] text-[#9CA3AF] mb-1';
   const inputCls =
-    'w-full h-8 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 outline-none text-[13px] px-2.5 font-mono-num text-[#F3F4F6] transition-colors duration-150';
+    'w-full h-8 rounded-[8px] bg-[#181B22] focus:border-white/55 outline-none text-[13px] px-2.5 font-mono-num text-[#F3F4F6] transition-colors duration-150';
 
   return (
-    <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06]">
+    <div className="bg-[#181B22] rounded-[10px] grid grid-cols-1 xl:grid-cols-12">
       {/* Left: spot inputs */}
       <div className="xl:col-span-5 p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -420,7 +420,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
         </div>
 
         {/* Screenshot paste / upload */}
-        <label className="block border border-dashed border-white/[0.14] hover:border-white/[0.3] focus-within:border-white/55 rounded-[8px] px-3 py-3 cursor-pointer transition-colors">
+        <label className="block border-dashed focus-within:border-white/55 rounded-[8px] px-3 py-3 cursor-pointer transition-colors">
           <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
           {imageDataUrl ? (
             <div className="relative">
@@ -437,7 +437,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                   e.preventDefault();
                   setImageDataUrl('');
                 }}
-                className="absolute top-1.5 right-1.5 w-6 h-6 inline-flex items-center justify-center rounded-[6px] bg-[#111318]/90 hover:bg-[#111318] border border-white/[0.14] text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
+                className="absolute top-1.5 right-1.5 w-6 h-6 inline-flex items-center justify-center rounded-[6px] bg-[#111318]/90 hover:bg-[#111318] text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
               >
                 <CloseIcon className="w-3 h-3" />
               </button>
@@ -645,7 +645,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
             'Notes, e.g. two players are contesting Hunter',
             'Ghi chú thêm, ví dụ: 2 nhà đang tranh Thợ Săn'
           )}
-          className="w-full h-8 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 outline-none text-[13px] px-2.5 text-[#F3F4F6] placeholder:text-[#848B98] transition-colors duration-150"
+          className="w-full h-8 rounded-[8px] bg-[#181B22] focus:border-white/55 outline-none text-[13px] px-2.5 text-[#F3F4F6] placeholder:text-[#848B98] transition-colors duration-150"
         />
 
         <div className="space-y-2">
@@ -675,7 +675,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
         </div>
 
         {result ? (
-          <div className="mt-3 divide-y divide-white/[0.06] [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+          <div className="mt-3 [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
             <div className="space-y-2">
               {result.extractedFromImage?.summary && (
                 <div className="text-[12px] text-[#9CA3AF]">
@@ -717,7 +717,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                   )}
                 </div>
               ) : (
-                <div className="divide-y divide-white/[0.06]">
+                <div className="">
                   {result.slamRecommendations.map((sl) => {
                     const itemObj = itemById.get(sl.itemApiName);
                     return (
@@ -768,7 +768,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                 </div>
                 <EstimateTag />
               </div>
-              <div className="divide-y divide-white/[0.06]">
+              <div className="">
                 {result.pivotLines.map((pv) => {
                   const foundComp = META_COMPS.find((c) => c.id === pv.compId);
                   const displayCompTitle = foundComp ? locName(foundComp) : pv.compName;
@@ -801,7 +801,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                           <button
                             type="button"
                             onClick={() => handleCopyComp(foundComp.id)}
-                            className="h-7 px-2.5 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[11px] font-medium text-[#E5E7EB] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                            className="h-7 px-2.5 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-medium text-[#E5E7EB] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
                           >
                             {copied && <CheckIcon className="w-3 h-3 text-[#E5E7EB]" />}
                             <span>

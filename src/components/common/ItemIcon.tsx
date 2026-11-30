@@ -36,7 +36,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
     <ItemTooltipTrigger itemId={itemId} disabled={!showTooltip}>
       <div
         onClick={onClick}
-        className={`relative inline-block rounded-[3px] overflow-hidden border border-white/[0.14] bg-[#181B22] shrink-0 select-none ${
+        className={`relative inline-block rounded-[3px] overflow-hidden bg-[#181B22] shrink-0 select-none ${
           SIZE_CLS[size]
         } ${onClick ? 'cursor-pointer hover:border-[#D4A853] transition-colors' : ''} ${className}`}
       >

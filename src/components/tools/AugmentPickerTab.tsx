@@ -155,7 +155,7 @@ export const AugmentPickerTab: React.FC = () => {
       </div>
 
       {/* Three offered augment slots */}
-      <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.06]">
+      <div className="bg-[#181B22] rounded-[10px] overflow-hidden grid grid-cols-1 md:grid-cols-3">
         {evaluatedSlots.map(({ idx, aug, shouldReroll, reasons }) => {
           const isBest = idx === bestSlotIdx && aug !== null;
           const isFocused = activeSlot === idx;
@@ -245,7 +245,7 @@ export const AugmentPickerTab: React.FC = () => {
       </p>
 
       {/* Picker for the active slot */}
-      <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] p-4 space-y-3">
+      <div className="bg-[#181B22] rounded-[10px] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
             {tx('Pick an augment for {slot}', 'Chọn lõi cho {slot}', {

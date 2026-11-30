@@ -190,7 +190,7 @@ function ResponsiveTabs<T extends string>({
   );
 }
 
-const CARD = 'bg-[#181B22] border border-white/[0.08] rounded-[10px]';
+const CARD = 'bg-[#181B22] rounded-[10px]';
 /** Recipe grid icon: fills its square cell, no frame of its own. */
 const RECIPE_ICON = '!w-full !h-full !border-0 !rounded-[5px]';
 
@@ -550,7 +550,7 @@ const TraitsTab: React.FC = () => {
             </span>
           </div>
 
-          <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+          <div className="">
             {filteredTraits.map((tr) => {
               const emblem = EMBLEM_BY_TRAIT.get(tr.name);
               const roleKind = getTraitRoleKind(tr);
@@ -675,7 +675,7 @@ const TraitsTab: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="border-b border-white/[0.06]">
+                  <tr className="">
                     <th className="sticky left-0 z-20 bg-[#181B22] px-2.5 py-1.5 text-left min-w-[136px]">
                       <div className="text-[11px] font-medium text-[#9CA3AF]">
                         {tx('Origin (rows), class (columns)', 'Tộc (hàng), hệ (cột)')}
@@ -729,7 +729,7 @@ const TraitsTab: React.FC = () => {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="">
                   {matrixOrigins.map((origin) => {
                     const isRowActive = hoveredMatrixCell?.origin === origin.name;
                     const originEmb = EMBLEM_BY_TRAIT.get(origin.name);
@@ -1042,7 +1042,7 @@ const ItemsTab: React.FC = () => {
           </span>
         </div>
 
-        <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+        <div className="">
           {itemList.map((it) => (
             <EntityLink
               key={it.apiName}
@@ -1150,7 +1150,7 @@ const WispsTab: React.FC = () => {
         </span>
       </div>
 
-      <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+      <div className="">
         {filtered.map((w) => {
           const upDesc = isEn ? w.upgradeDescEn || w.upgradeDesc : w.upgradeDesc;
           return (
@@ -1278,7 +1278,7 @@ const AugmentsTab: React.FC = () => {
         </span>
       </div>
 
-      <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+      <div className="">
         {filtered.map((aug) => {
           const catDisp = isEn ? aug.categoryEn || aug.category : aug.category;
           return (
@@ -1370,7 +1370,7 @@ const UniverseTab: React.FC = () => {
       </div>
 
       {section === 'portals' && (
-        <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+        <div className="">
           {(tftData.portals || []).map((p) => (
             <div key={p.apiName} className="px-4 py-2.5 flex items-center gap-3 hover:bg-[#1D2028]">
               {p.icon && (

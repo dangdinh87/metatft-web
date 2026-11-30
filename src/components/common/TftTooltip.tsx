@@ -784,7 +784,7 @@ const TooltipDetailActionBar: React.FC<{
     kind={kind}
     id={id}
     onBeforeNavigate={onBeforeNavigate}
-    className="sticky bottom-0 w-full px-3 py-1.5 bg-[#1A1D27] hover:bg-[#232734] focus-visible:bg-[#232734] border-t border-white/[0.08] focus-visible:outline-none text-[11px] font-semibold text-[#F5A623] hover:text-[#F3F4F6] flex items-center justify-between gap-2 cursor-pointer transition-colors whitespace-nowrap"
+    className="sticky bottom-0 w-full px-3 py-1.5 bg-[#1A1D27] hover:bg-[#232734] focus-visible:bg-[#232734] focus-visible:outline-none text-[11px] font-semibold text-[#F5A623] hover:text-[#F3F4F6] flex items-center justify-between gap-2 cursor-pointer transition-colors whitespace-nowrap"
   >
     <span className="truncate">{label}</span>
   </EntityLink>
@@ -1071,7 +1071,7 @@ export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
     const renderRecipeIcon = (comp: TftItem) => (
       <ItemTooltipTrigger itemId={comp.apiName}>
         <span
-          className="block w-[22px] h-[22px] rounded-[4px] overflow-hidden border border-white/[0.15] bg-[#0F1218] hover:border-[#F5A623]/70 transition-colors cursor-help shrink-0"
+          className="block w-[22px] h-[22px] rounded-[4px] overflow-hidden bg-[#0F1218] hover:border-[#F5A623]/70 transition-colors cursor-help shrink-0"
           aria-label={locName(comp)}
         >
           <SafeSquareImg
@@ -1088,10 +1088,10 @@ export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
     );
 
     return (
-      <div className="divide-y divide-white/[0.08]">
+      <div className="">
         {/* Header: 40px icon + title + inline recipe */}
         <div className="px-3 pt-3 pb-2.5 flex items-start gap-3">
-          <div className="w-10 h-10 rounded-[6px] overflow-hidden border border-white/[0.15] bg-[#0F1218] shrink-0">
+          <div className="w-10 h-10 rounded-[6px] overflow-hidden bg-[#0F1218] shrink-0">
             <SafeSquareImg
               src={item.icon}
               alt={itemName}
@@ -1337,7 +1337,7 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
 
         {/* Trait champions */}
         {traitChamps.length > 0 && (
-          <div className="px-3 py-2.5 border-t border-white/[0.06] space-y-2">
+          <div className="px-3 py-2.5 space-y-2">
             <div className="text-[11px] text-[#8B919C]">
               {t('tooltip.championsInTrait')} ({traitChamps.length})
             </div>
@@ -1423,10 +1423,10 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
     const categoryLabel = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
 
     return (
-      <div className="divide-y divide-white/[0.08]">
+      <div className="">
         {/* Header */}
         <div className="px-3 pt-3 pb-2.5 flex items-start gap-3">
-          <div className="w-10 h-10 rounded-[6px] border border-white/[0.15] bg-[#0F1218] flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-[6px] bg-[#0F1218] flex items-center justify-center shrink-0 overflow-hidden">
             <SafeSquareImg
               src={aug.icon}
               alt={augName}

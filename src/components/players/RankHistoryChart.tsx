@@ -132,7 +132,7 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId }) => {
   const tipX = cur ? Math.min(W - PAD.r - tipW, Math.max(PAD.l, geometry.x(cur.t) - tipW / 2)) : 0;
 
   return (
-    <section className="bg-[#181B22] border border-white/[0.08] rounded-[10px]">
+    <section className="bg-[#181B22] rounded-[10px]">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 pt-3">
         <h2 id={titleId} className="text-[13px] font-semibold text-[#F3F4F6]">
           {tx('Rank history', 'Lịch sử hạng')}

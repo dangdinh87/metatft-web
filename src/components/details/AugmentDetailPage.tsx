@@ -651,7 +651,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           </div>
         )}
 
-        <div className="my-4 h-px bg-white/[0.06]" />
+        <div className="h-6" aria-hidden="true" />
 
         {kpi ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5">
@@ -721,7 +721,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           }
         />
 
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-y-4 md:gap-y-0 md:divide-x md:divide-white/[0.06]">
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-y-4 md:gap-y-0">
           {stageEvaluations.map((ev) => (
             <div
               key={ev.stage}
@@ -754,7 +754,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           ))}
         </div>
 
-        <div className="mt-5 pt-5 border-t border-white/[0.06] grid grid-cols-1 lg:grid-cols-2 gap-y-5 lg:gap-y-0 lg:divide-x lg:divide-white/[0.06]">
+        <div className="mt-5 pt-5 grid grid-cols-1 lg:grid-cols-2 gap-y-5 lg:gap-y-0">
           {(
             [
               [tx('Take it when', 'Nên chốt khi'), executionChecklist.pickPoints],
@@ -789,7 +789,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
             const compTitle = locName(comp);
             const compSub = en ? comp.subtitleEn || comp.subtitle : comp.subtitle;
             return (
-              <div key={comp.id} className="py-3 border-t border-white/[0.06] space-y-2.5">
+              <div key={comp.id} className="py-3 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <EntityLink
                     kind="comp"
@@ -897,7 +897,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                 <div
                   key={champ.apiName}
                   onClick={() => onNavigateDetail({ kind: 'unit', id: champ.apiName })}
-                  className={`py-2.5 flex items-center justify-between gap-2.5 border-t border-white/[0.06] ${ROW_HOVER}`}
+                  className={`py-2.5 flex items-center justify-between gap-2.5   ${ROW_HOVER}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <ChampPortrait champId={champ.apiName} size="sm" showCost />

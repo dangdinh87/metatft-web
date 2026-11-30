@@ -291,7 +291,7 @@ const RolldownCalculator: React.FC = () => {
   const rollBetter = nextLevelSim ? sim.final.p2Star >= nextLevelSim.final.p2Star : true;
 
   return (
-    <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06] items-start">
+    <div className="bg-[#181B22] rounded-[10px] grid grid-cols-1 xl:grid-cols-12 items-start">
       <div className="xl:col-span-5 p-4 space-y-4">
         <h2 className="text-[13px] font-semibold text-[#F3F4F6]">
           {tx('Roll settings', 'Thông số roll')}
@@ -378,7 +378,7 @@ const RolldownCalculator: React.FC = () => {
           </div>
         </div>
 
-        <div className="pt-3 border-t border-white/[0.06] flex items-center gap-3">
+        <div className="pt-3 flex items-center gap-3">
           <ChampPortrait champId={targetChamp.apiName} size="xs" />
           <div className="text-[12px] space-y-0.5 min-w-0">
             <div className="font-semibold text-[#F3F4F6]">
@@ -491,7 +491,7 @@ const RolldownCalculator: React.FC = () => {
         </div>
 
         {nextLevelSim && (
-          <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="text-[12px] space-y-0.5 min-w-0">
               <div className="font-semibold text-[#F3F4F6]">
                 {tx(

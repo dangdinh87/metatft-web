@@ -61,8 +61,8 @@ const MoverColumn: React.FC<{ title: string; kind: Kind; movers: PatchMover[] }>
   if (rows.length === 0) return null;
   return (
     <div className="min-w-0">
-      <h3 className="pb-1.5 text-[12px] font-semibold text-[#E5E7EB] border-b border-white/[0.06]">{title}</h3>
-      <ul className="divide-y divide-white/[0.06]">
+      <h3 className="pb-1.5 text-[12px] font-semibold text-[#E5E7EB]">{title}</h3>
+      <ul className="">
         {rows.map((m) => (
           <MoverRow key={m.id} kind={kind} mover={m} />
         ))}
@@ -98,7 +98,7 @@ export const PatchImpactBlock: React.FC<{ patch: string }> = ({ patch }) => {
   const movers = impact[active];
 
   return (
-    <section className="mt-10 border-t border-white/[0.06] pt-5" aria-labelledby="patch-impact">
+    <section className="mt-10 pt-5" aria-labelledby="patch-impact">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
           <h2 id="patch-impact" className="text-[13px] font-semibold text-[#E4E7EC]">

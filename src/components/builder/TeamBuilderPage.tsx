@@ -694,7 +694,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           )}
         </p>
       </header>
-      <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+      <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
         {/* Toolbar: name, board stats, level, actions */}
         <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
           <input
@@ -703,7 +703,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             onChange={(e) => onChangeTitle(e.target.value)}
             placeholder={t('builder.compNamePlaceholder')}
             aria-label={tx('Comp name', 'Tên đội hình')}
-            className="h-8 w-full sm:w-52 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 px-2.5 text-[13px] font-semibold text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
+            className="h-8 w-full sm:w-52 rounded-[8px] bg-[#181B22] focus:border-white/55 px-2.5 text-[13px] font-semibold text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
           />
 
           <div className="flex items-center gap-3 text-[12px] text-[#9CA3AF] whitespace-nowrap">
@@ -876,7 +876,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           <motion.form
             {...dropIn}
             onSubmit={handleImportRiotCode}
-            className="px-3 py-2.5 border-t border-white/[0.06] flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+            className="px-3 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
           >
             <input
               type="text"
@@ -891,11 +891,11 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 'Dán mã Team Planner từ game, dạng 02...TFTSet{setNumber}',
                 { setNumber: tftData.setNumber }
               )}
-              className="flex-1 h-8 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
+              className="flex-1 h-8 rounded-[8px] bg-[#181B22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
             />
             <button
               type="submit"
-              className="h-8 px-3.5 rounded-[8px] bg-[#262A34] hover:bg-[#2B303C] border border-white/[0.14] text-[12px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="h-8 px-3.5 rounded-[8px] bg-[#262A34] hover:bg-[#2B303C] text-[12px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               {tx('Load onto board', 'Nạp lên bàn cờ')}
             </button>
@@ -907,7 +907,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         {/* Saved drawer */}
         <AnimatePresence initial={false}>
         {showSavedDrawer && (
-          <motion.div {...dropIn} className="px-3 py-3 border-t border-white/[0.06]">
+          <motion.div {...dropIn} className="px-3 py-3">
             <div className="flex items-center justify-between mb-2">
               <h3 className={smallTitle}>{tx('Saved comps', 'Đội hình đã lưu')}</h3>
               <button
@@ -995,9 +995,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         </AnimatePresence>
 
         {/* Workbench: traits | board | picker */}
-        <div className="grid grid-cols-1 xl:grid-cols-[192px_minmax(0,1fr)_340px] divide-y xl:divide-y-0 xl:divide-x divide-white/[0.06] border-t border-white/[0.06]">
+        <div className="grid grid-cols-1 xl:grid-cols-[192px_minmax(0,1fr)_340px]">
           {/* LEFT: active traits + board check */}
-          <div className="divide-y divide-white/[0.06] flex flex-col">
+          <div className="flex flex-col">
             <div className="p-3 flex-1 flex flex-col">
               <div className="flex items-baseline justify-between mb-2">
                 <h3 className={smallTitle}>{tx('Traits', 'Tộc/hệ')}</h3>
@@ -1184,7 +1184,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   <motion.div
                     key={`${selectedUnit.row}-${selectedUnit.col}-${selectedUnit.champId}`}
                     {...fadeSwap}
-                    className="pt-3 border-t border-white/[0.06] space-y-2.5"
+                    className="pt-3 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                       <div className="flex items-center gap-2 min-w-0">
@@ -1272,7 +1272,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                 onClick={() => setPickerMode('items')}
                                 title={tx('Open the item table', 'Mở bảng trang bị')}
                                 aria-label={tx('Add item', 'Thêm trang bị')}
-                                className="w-7 h-7 rounded-[6px] border border-dashed border-white/[0.14] hover:border-white/[0.3] text-[#848B98] hover:text-[#D1D5DB] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                                className="w-7 h-7 rounded-[6px] border-dashed text-[#848B98] hover:text-[#D1D5DB] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                               >
                                 <PlusIcon className="w-3 h-3" />
                               </button>
@@ -1320,7 +1320,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 );
               })()
             ) : (
-              <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-[#9CA3AF]">
+              <div className="pt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-[#9CA3AF]">
                 <span>
                   {tx(
                     'Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.',
@@ -1535,8 +1535,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     <div className="overflow-x-auto bg-[#111318] rounded-[8px]">
                       <table className="border-collapse w-full">
                         <thead>
-                          <tr className="border-b border-white/[0.08]">
-                            <th className="w-[34px] h-[34px] p-[2px] border-r border-white/[0.08] text-[10px] font-medium text-[#9CA3AF]">
+                          <tr className="">
+                            <th className="w-[34px] h-[34px] p-[2px] text-[10px] font-medium text-[#9CA3AF]">
                               10×10
                             </th>
                             {matrixComponents.map((colComp) => {
@@ -1549,12 +1549,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                       type="button"
                                       aria-label={locName(colComp)}
                                       onClick={() => handleBaseComponentClick(colComp.apiName)}
-                                      className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden border transition-colors cursor-pointer block ${
+                                      className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden transition-colors cursor-pointer block ${
                                         isPicked
                                           ? 'border-white ring-1 ring-white/60'
                                           : isColHover
                                             ? 'border-white/50'
-                                            : 'border-white/[0.14] hover:border-white/[0.4]'
+                                            : ''
                                       }`}
                                     >
                                       <img
@@ -1575,18 +1575,18 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                             const isRowHover = hoveredMatrixPair?.rowId === rowComp.apiName;
                             return (
                               <tr key={rowComp.apiName}>
-                                <th scope="row" className="p-[2px] border-r border-white/[0.08]">
+                                <th scope="row" className="p-[2px]">
                                   <ItemTooltipTrigger itemId={rowComp.apiName}>
                                     <button
                                       type="button"
                                       aria-label={locName(rowComp)}
                                       onClick={() => handleBaseComponentClick(rowComp.apiName)}
-                                      className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden border transition-colors cursor-pointer block ${
+                                      className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden transition-colors cursor-pointer block ${
                                         isRowPicked
                                           ? 'border-white ring-1 ring-white/60'
                                           : isRowHover
                                             ? 'border-white/50'
-                                            : 'border-white/[0.14] hover:border-white/[0.4]'
+                                            : ''
                                       }`}
                                     >
                                       <img
@@ -1634,12 +1634,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                               setSelectedBaseCompId(null);
                                               equipOrQueueItem(crafted.apiName);
                                             }}
-                                            className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden border transition-transform hover:scale-105 cursor-pointer block ${
+                                            className={`w-[30px] h-[30px] mx-auto rounded-[4px] overflow-hidden transition-transform hover:scale-105 cursor-pointer block ${
                                               isPending
                                                 ? 'border-white ring-1 ring-white/60'
                                                 : isCross
-                                                  ? 'border-white/[0.4]'
-                                                  : 'border-white/[0.08] hover:border-white/[0.4]'
+                                                  ? ''
+                                                  : ''
                                             }`}
                                           >
                                             <img
@@ -1714,7 +1714,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         <motion.div
           {...riseIn}
           role="status"
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-[8px] bg-[#1F222B] border border-white/[0.12] shadow-lg flex items-center gap-3 text-[12px] text-[#E5E7EB]"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-[8px] bg-[#1F222B] shadow-lg flex items-center gap-3 text-[12px] text-[#E5E7EB]"
         >
           <span>{tx('Board cleared', 'Đã xóa bàn cờ')}</span>
           <button
@@ -1800,7 +1800,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                       readOnly
                       value={shareUrl}
                       onFocus={(e) => e.currentTarget.select()}
-                      className="flex-1 min-w-0 h-9 rounded-[8px] bg-[#181B22] border border-white/[0.10] hover:border-white/[0.22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#D1D5DB] outline-none transition-colors duration-150"
+                      className="flex-1 min-w-0 h-9 rounded-[8px] bg-[#181B22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#D1D5DB] outline-none transition-colors duration-150"
                     />
                     <button
                       type="button"
@@ -1817,7 +1817,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
+                <div className="pt-3 flex flex-wrap items-center gap-2">
                   <button type="button" onClick={handleCopyRiotCode} className={ghostBtn}>
                     {copiedToast === 'game' && <CheckIcon className="w-3.5 h-3.5" />}
                     <span>

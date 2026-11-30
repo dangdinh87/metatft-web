@@ -5,18 +5,18 @@ import { tx } from '../../lib/i18n/tx';
 
 /**
  * Shared building blocks for the five detail pages (champion, comp, item, trait, augment).
- * Sections sit on the page and are split by a hairline, not boxed in cards. See DESIGN.md.
+ * Sections sit on the page and are separated by space (owner rule: no borders or hairlines at all;
+ * fills + spacing only).
  */
 
-export const CARD = 'bg-[#181B22] border border-white/[0.08] rounded-[10px]';
-/** A page section: hairline on top, no box. */
-export const SECTION = 'pt-6 border-t border-white/[0.06]';
+export const CARD = 'bg-[#181B22] rounded-[10px]';
+/** A page section: separated by space, no hairline, no box. */
+export const SECTION = 'pt-8';
 /**
  * A section whose rows run edge to edge (tables with px-4 cells). It pulls itself out by
- * 16px so headings line up with other sections, and draws the hairline inset to match.
+ * 16px so headings line up with other sections; separated by space like SECTION.
  */
-export const SECTION_FLUSH =
-  '-mx-3 sm:-mx-4 pt-6 relative before:absolute before:top-0 before:inset-x-3 sm:before:inset-x-4 before:h-px before:bg-white/[0.06]';
+export const SECTION_FLUSH = '-mx-3 sm:-mx-4 pt-8';
 export const ROW_HOVER = 'cursor-pointer transition-colors hover:bg-white/[0.04]';
 
 /** Avg place color: teal when strong, neutral around the mean, muted red when weak. */

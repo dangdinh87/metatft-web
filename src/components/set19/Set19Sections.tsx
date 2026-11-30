@@ -137,7 +137,7 @@ export function NextSteps() {
         <a
           href={compsHref}
           onClick={followSet19Link}
-          className="group relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[10px] border border-white/[0.1] p-5 outline-none transition-colors hover:border-white/[0.28] focus-visible:outline-2 focus-visible:outline-white/60 motion-reduce:transition-none"
+          className="group relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[10px] p-5 outline-none transition-colors focus-visible:outline-2 focus-visible:outline-white/60 motion-reduce:transition-none"
         >
           <picture className="absolute inset-0 -z-10">
             <source media="(min-width: 768px)" srcSet={SET19_STAGE_ART.wide} />

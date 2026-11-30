@@ -186,7 +186,7 @@ export const SiteFooter: React.FC = () => {
 
       {/* Support strip */}
       <div className="max-w-[1120px] mx-auto px-3 sm:px-5">
-        <div className="py-5 border-t border-white/[0.06] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="text-[13px] font-semibold text-[#F3F4F6]">{tx('Support MetaTFT.cc', 'Ủng hộ MetaTFT.cc')}</h2>
             <p className="mt-1 text-[12px] leading-relaxed text-[#9CA3AF]">
@@ -203,7 +203,7 @@ export const SiteFooter: React.FC = () => {
       {/* Legal row */}
       <div className="max-w-[1120px] mx-auto px-3 sm:px-5">
         {/* Extra bottom space on small screens: the floating assistant buttons sit over the page end */}
-        <div className="pt-5 pb-28 sm:pb-8 border-t border-white/[0.06] grid gap-2 text-[11px] leading-relaxed text-[#848B98] max-w-[860px] sm:max-w-none">
+        <div className="pt-5 pb-28 sm:pb-8 grid gap-2 text-[11px] leading-relaxed text-[#848B98] max-w-[860px] sm:max-w-none">
           <p>© {new Date().getFullYear()} MetaTFT.cc</p>
           <p className="max-w-[860px]">
             {tx(

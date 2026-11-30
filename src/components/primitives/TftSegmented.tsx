@@ -44,7 +44,7 @@ export function TftSegmented<T extends string = string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`${fullWidth ? 'flex w-full' : 'inline-flex max-w-full scroll-row'} items-center gap-0.5 p-[3px] rounded-[8px] bg-[#13151B] border border-white/[0.06] ${className}`}
+      className={`${fullWidth ? 'flex w-full' : 'inline-flex max-w-full scroll-row'} items-center gap-0.5 p-[3px] rounded-[8px] bg-[#13151B] ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -63,7 +63,7 @@ export function TftSegmented<T extends string = string>({
             {active && (
               <motion.span
                 layoutId={`seg-${layoutId}`}
-                className="absolute inset-0 rounded-[6px] bg-[#2B303C] shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+                className="absolute inset-0 rounded-[6px] bg-[#2B303C]"
                 transition={{ type: 'spring', stiffness: 520, damping: 40, mass: 0.6 }}
               />
             )}

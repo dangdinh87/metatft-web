@@ -93,14 +93,14 @@ export default function NewsListPage() {
       )}
 
       {rest.length > 0 && (
-        <div className="mt-8 grid gap-x-5 gap-y-8 border-t border-white/[0.06] pt-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-x-5 gap-y-8 pt-8 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((a) => (
             <ArticleCard key={a.slug} meta={a} showExcerpt headingLevel={2} />
           ))}
         </div>
       )}
 
-      <section className="mt-12 border-t border-white/[0.06] pt-8" aria-labelledby="official-news">
+      <section className="mt-12 pt-8" aria-labelledby="official-news">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="official-news" className="text-[17px] font-semibold text-[#F3F4F6]">
             {tx('Official news from Riot', 'Tin chính thức từ Riot')}

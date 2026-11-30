@@ -112,7 +112,7 @@ export function TftSlider({
           ))}
         <span
           aria-hidden="true"
-          className="absolute top-1/2 size-[14px] -translate-x-1/2 -translate-y-1/2 rounded-[4px] border border-white/[0.22] bg-[#262A34] transition-colors group-hover:border-white/[0.4] group-focus-visible:border-white/55"
+          className="absolute top-1/2 size-[14px] -translate-x-1/2 -translate-y-1/2 rounded-[4px] bg-[#262A34] transition-colors group-focus-visible:ring-1 focus-visible:ring-white/55"
           style={{ left: `${pct}%` }}
         />
       </div>

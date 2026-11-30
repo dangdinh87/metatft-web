@@ -90,7 +90,7 @@ function Portrait({ champ, en, size }: { champ: ChainChamp; en: boolean; size: n
 
 function ToolSection({ id, title, sub, children }: { id: string; title: string; sub: string; children: ReactNode }) {
   return (
-    <section className="border-t border-white/[0.06] pt-6 first-of-type:border-t-0 first-of-type:pt-0" aria-labelledby={id}>
+    <section className="pt-6 first-of-type:border-t-0 first-of-type:pt-0" aria-labelledby={id}>
       <h2 id={id} className="text-[15px] font-semibold text-[#F3F4F6]">
         {title}
       </h2>
@@ -137,7 +137,7 @@ function KdaCalculator({ data, en }: { data: KdaData; en: boolean }) {
             const name = en ? c.nameEn || c.name : c.name;
             const condition = en ? c.unlockConditionEn || c.unlockCondition : c.unlockCondition;
             return (
-              <li key={c.apiName} className="flex items-center gap-3 border-b border-white/[0.06] py-2">
+              <li key={c.apiName} className="flex items-center gap-3 py-2">
                 <Portrait
                   champ={{ apiName: c.apiName, name: c.name, nameEn: c.nameEn || c.name, cost: c.cost, squareIcon: c.squareIcon || c.tileIcon }}
                   en={en}
@@ -205,7 +205,7 @@ function KdaCalculator({ data, en }: { data: KdaData; en: boolean }) {
           {data.songs.map((s) => {
             const on = s.stars <= result.totalStars;
             return (
-              <li key={s.stars} className="flex gap-3 border-b border-white/[0.06] py-2.5">
+              <li key={s.stars} className="flex gap-3 py-2.5">
                 <Num className={`w-7 shrink-0 text-[13px] ${on ? 'text-[#F3F4F6]' : 'text-[#848B98]'}`}>{s.stars}</Num>
                 <div className="min-w-0 flex-1">
                   <p className={`flex items-center gap-1.5 text-[13px] font-semibold ${on ? 'text-[#F3F4F6]' : 'text-[#848B98]'}`}>
@@ -303,7 +303,7 @@ function GuFengScaling({ data }: { data: GuFengData }) {
       <div className="min-w-0">
         <ul>
           {terms.map((t) => (
-            <li key={t.label} className="flex items-center gap-3 border-b border-white/[0.06] py-2.5">
+            <li key={t.label} className="flex items-center gap-3 py-2.5">
               <span className="flex w-10 shrink-0 items-center gap-0.5">
                 {t.icons.map((icon) => (
                   <TftStatIcon key={icon} stat={icon} className="h-4 w-4" />
@@ -356,7 +356,7 @@ function ReqNode({ champ, trait, en }: { champ?: ChainChamp; trait?: ChainTrait;
 
 function StepRow({ step, en }: { step: UnlockStep; en: boolean }) {
   return (
-    <li className={step.depth > 0 ? 'border-l border-white/[0.1] pl-3' : undefined}>
+    <li className={step.depth > 0 ? 'pl-3' : undefined}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
         {!step.implicit && (
           <>
@@ -405,7 +405,7 @@ function StepRow({ step, en }: { step: UnlockStep; en: boolean }) {
 
 function GroupBlock({ group, en }: { group: UnlockGroup; en: boolean }) {
   return (
-    <section className="min-w-0 border-b border-white/[0.06] py-4" aria-label={en ? group.trait.nameEn : group.trait.name}>
+    <section className="min-w-0 py-4" aria-label={en ? group.trait.nameEn : group.trait.name}>
       <div className="flex items-center gap-2">
         <TraitCrest icon={group.trait.icon} size={22} />
         <h3 className="text-[14px] font-semibold text-[#F3F4F6]">{en ? group.trait.nameEn : group.trait.name}</h3>

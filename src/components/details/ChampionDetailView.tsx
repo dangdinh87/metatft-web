@@ -270,7 +270,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
         <button
           type="button"
           onClick={onBack}
-          className="mt-3 h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] text-[12px] text-[#E5E7EB] cursor-pointer"
+          className="mt-3 h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-[12px] text-[#E5E7EB] cursor-pointer"
         >
           {tx('Back', 'Quay lại')}
         </button>

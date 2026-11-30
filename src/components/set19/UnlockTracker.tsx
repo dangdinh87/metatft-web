@@ -60,10 +60,10 @@ function UnlockRow({ champ, done, onToggle, en }: { champ: UnlockableChamp; done
         aria-checked={done}
         onClick={onToggle}
         aria-label={tx('Mark {name} as unlocked', 'Đánh dấu đã mở {name}', { name })}
-        className={`touch-hit col-start-3 row-start-1 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[6px] border px-2 text-[12px] font-medium outline-none transition-colors focus-visible:border-white/55 motion-reduce:transition-none md:col-start-4 ${
+        className={`touch-hit col-start-3 row-start-1 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[6px] px-2 text-[12px] font-medium outline-none transition-colors focus-visible:ring-1 focus-visible:ring-white/55 motion-reduce:transition-none md:col-start-4 ${
           done
             ? 'border-[#F5A623]/40 bg-[#F5A623]/10 text-[#F5A623]'
-            : 'border-white/[0.14] text-[#9CA3AF] hover:border-white/[0.22] hover:text-[#E4E7EC]'
+            : 'bg-white/[0.05] text-[#9CA3AF] hover:bg-white/[0.08] hover:text-[#E4E7EC]'
         }`}
       >
         <CheckIcon className={`size-3 transition-opacity duration-150 motion-reduce:transition-none ${done ? 'opacity-100' : 'opacity-30'}`} />
@@ -303,7 +303,7 @@ export function UnlockTracker({
           </div>
 
           {visible.length > 0 ? (
-            <ul className="mt-4 divide-y divide-white/[0.06] rounded-[10px] border border-white/[0.08] bg-[#181B22]">
+            <ul className="mt-4 rounded-[10px] bg-[#181B22]">
               {visible.map((c) => (
                 <UnlockRow key={c.apiName} champ={c} done={unlocked.has(c.apiName)} onToggle={() => toggle(c.apiName)} en={en} />
               ))}

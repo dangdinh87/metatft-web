@@ -318,7 +318,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                   key={`${step.stage}-${step.lv}-${i}`}
                   title={step.note}
                   className={`min-w-0 px-2.5 leading-tight ${
-                    i === 0 ? 'pl-0' : i === 3 ? 'border-l border-white/[0.05] max-sm:pl-0 max-sm:border-l-0' : 'border-l border-white/[0.05]'
+                    i === 0 ? 'pl-0' : i === 3 ? 'max-sm:pl-0' : ''
                   }`}
                 >
                   <div className="text-[11px] text-[#8B919C] truncate">{en ? step.lv : step.lv.replace('Lv', 'Cấp')}</div>

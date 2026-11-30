@@ -1042,7 +1042,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
           </div>
         )}
 
-        <div className="my-4 h-px bg-white/[0.06]" />
+        <div className="h-6" aria-hidden="true" />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5">
           <div>
@@ -1099,7 +1099,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
       {item.composition.length === 2 && compA && compB ? (
         <div className={SECTION}>
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-0">
-            <div className="xl:col-span-5 xl:pr-6 xl:border-r xl:border-white/[0.06]">
+            <div className="xl:col-span-5 xl:pr-6">
               <SectionHead
                 lang={lang}
                 title={tx('Recipe', 'Công thức')}
@@ -1313,7 +1313,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-y border-white/[0.06] text-[11px] font-medium text-[#8B919C]">
+                <tr className="text-[11px] font-medium text-[#8B919C]">
                   <th className="py-2 px-3 hidden sm:table-cell w-8">#</th>
                   <th className="py-2 px-3">{tx('Combine with', 'Ghép với')}</th>
                   <th className="py-2 px-3">{tx('Item', 'Trang bị')}</th>
@@ -1324,7 +1324,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                   <th className="py-2 px-3 text-right hidden md:table-cell">{t('comps.metric.win')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06] text-[12px]">
+              <tbody className="text-[12px]">
                 {componentBuildsIntoTable.map((row, idx) => (
                   <tr
                     key={row.result.apiName}
@@ -1463,7 +1463,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
             />
           </div>
 
-          <div className="mt-2 divide-y divide-white/[0.06]">
+          <div className="mt-2">
             {holders.map((row, idx) => {
               const cc = getCostColor(row.champ.cost);
               const absRatio =
@@ -1583,7 +1583,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                 estimated
               />
 
-              <div className="mt-2 divide-y divide-white/[0.06]">
+              <div className="mt-2">
                 {coEquippedItems.map((co) => {
                   const holderChamp = co.sampleHolderId ? champById.get(co.sampleHolderId) : undefined;
                   return (
@@ -1653,7 +1653,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
               sub={tx('Open the guide or load the board in the builder', 'Mở hướng dẫn hoặc đưa đội hình vào Xếp bài')}
             />
 
-            <div className="mt-1 divide-y divide-white/[0.06]">
+            <div className="mt-1">
               {topCompsUsingItem.slice(0, 5).map(({ comp, holders }) => {
                 const compTitle = locName(comp);
                 const compSub = en ? comp.subtitleEn || comp.subtitle : comp.subtitle;

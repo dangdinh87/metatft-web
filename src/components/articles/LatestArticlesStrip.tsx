@@ -12,7 +12,7 @@ export function LatestArticlesStrip() {
   const { articles: ARTICLES } = useAllArticles();
   if (locale !== 'vi' || ARTICLES.length === 0) return null;
   return (
-    <section className="mt-12 border-t border-white/[0.06] pt-8" aria-labelledby="latest-articles">
+    <section className="mt-12 pt-8" aria-labelledby="latest-articles">
       <div className="flex items-baseline justify-between gap-2">
         <h2 id="latest-articles" className="font-tft-display text-[20px] text-[#F3F4F6]">
           Bài viết mới nhất

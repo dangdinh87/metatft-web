@@ -204,7 +204,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
           {meta.patch ? <PatchImpactBlock patch={meta.patch} /> : null}
 
           {meta.sources?.length ? (
-            <section className="mt-10 border-t border-white/[0.06] pt-5">
+            <section className="mt-10 pt-5">
               <h2 className="text-[13px] font-semibold text-[#E4E7EC]">{tx('Official sources', 'Nguồn chính thức')}</h2>
               <ul className="mt-2 space-y-1 text-[13px]">
                 {meta.sources.map((s) => (
@@ -236,7 +236,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
       </div>
 
       {related.length > 0 && (
-        <section className="mt-12 border-t border-white/[0.06] pt-8" aria-labelledby="related-articles">
+        <section className="mt-12 pt-8" aria-labelledby="related-articles">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="related-articles" className="text-[17px] font-semibold text-[#F3F4F6]">
               {tx('More articles', 'Bài viết khác')}

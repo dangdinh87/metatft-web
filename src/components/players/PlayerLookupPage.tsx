@@ -592,7 +592,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
   const sectionTitle = 'text-[13px] font-semibold text-[#F3F4F6]';
   const ghostBtn =
-    'h-7 px-2.5 rounded-[8px] text-[11px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] border border-white/[0.08] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+    'h-7 px-2.5 rounded-[8px] text-[11px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
 
   const radarLabels: Record<keyof RadarScores, string> = {
     economy: tx('Economy', 'Kinh tế'),
@@ -638,7 +638,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           />
           <table className="w-full text-left border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-white/[0.08] text-[11px] text-[#8B919C]">
+              <tr className="text-[11px] text-[#8B919C]">
                 <th className="py-2 pl-2 pr-2 w-12 font-medium">#</th>
                 <th className="py-2 px-2 font-medium">Riot ID</th>
                 {mixedTiers && <th className="py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>}
@@ -651,7 +651,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 <th className="py-2 pl-2 pr-2 w-20 text-right font-medium">Top 4</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="">
               {showLbSkeleton && leaderboard.length === 0 && <LeaderboardSkeletonRows rows={12} />}
               {leaderboard.map((row) => {
                 // Server falls back to "Kỳ Thủ #N (puuid)" when it could not resolve the Riot ID.
@@ -755,7 +755,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-3 items-start">
           {/* Left summary rail */}
-          <aside className="bg-[#181B22] border border-white/[0.08] rounded-[10px] divide-y divide-white/[0.06] [&>*]:p-4">
+          <aside className="bg-[#181B22] rounded-[10px] [&>*]:p-4">
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 {profile.profileIconUrl && (
@@ -914,7 +914,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           {/* Right: areas to improve + match history */}
           <div className="space-y-3 min-w-0">
             {profile.source !== 'demo' && <RankHistoryChart region={profile.region} riotId={profile.riotId} />}
-            <section className="bg-[#181B22] border border-white/[0.08] rounded-[10px]">
+            <section className="bg-[#181B22] rounded-[10px]">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 pt-3">
                 <h2 className={sectionTitle}>
                   {tx('Areas to improve', 'Điểm cần cải thiện')}
@@ -929,7 +929,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                   <p className="px-4 pt-2 pb-3 text-[12px] text-[#D1D5DB]">
                     {cleanCopy(localizedLeak.headline)}
                   </p>
-                  <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.06] border-t border-white/[0.06]">
+                  <div className="grid grid-cols-1 md:grid-cols-3">
                     {localizedLeak.leaks.map((lk, i) => {
                       const sevUi = formatLeakSeverity(lk.severity);
                       return (
@@ -966,7 +966,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
               )}
             </section>
 
-            <section className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+            <section className="bg-[#181B22] rounded-[10px] overflow-hidden">
               <div className="px-4 pt-3 pb-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <h2 className={sectionTitle}>
@@ -981,13 +981,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     })}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#9CA3AF] mt-0.5 flex items-center gap-1.5">
-                  <EstimateTag />
-                  {tx('LP per match is estimated from placement.', 'ĐNG mỗi trận được ước tính theo hạng.')}
-                </p>
               </div>
 
-              <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+              <div className="">
                 {profile.matches.slice(0, 20).map((m, idx) => {
                   const normUnits = normalizeUnits(m.units);
                   const boardGold = calculateBoardGoldCost(normUnits);
@@ -1170,7 +1166,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                               )}
                             </p>
 
-                            <div className="divide-y divide-white/[0.06]">
+                            <div className="">
                               {sortedLobby.map((p) => {
                                 const pNormUnits = normalizeUnits(p.units);
                                 const pBoardGold = calculateBoardGoldCost(pNormUnits);
@@ -1440,7 +1436,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           <button
             type="button"
             onClick={() => setCompare({ ids: profile && profile.source !== 'demo' ? [profile.riotId, ''] : null })}
-            className="h-9 px-3 rounded-[8px] text-[13px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] border border-white/[0.08] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="h-9 px-3 rounded-[8px] text-[13px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             {tx('Compare', 'So sánh')}
           </button>

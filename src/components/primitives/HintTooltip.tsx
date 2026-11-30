@@ -99,7 +99,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
               maxWidth: MAX_WIDTH,
               visibility: pos ? 'visible' : 'hidden',
             }}
-            className="z-[300] pointer-events-none rounded-[8px] border border-white/[0.12] bg-[#16181F] px-3 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+            className="z-[300] pointer-events-none rounded-[8px] bg-[#23262F] px-3 py-2"
           >
             <div className="text-[12px] font-semibold leading-snug text-[#F3F4F6]">{label}</div>
             {description && <div className="mt-0.5 text-[12px] leading-snug text-[#9CA3AF]">{description}</div>}

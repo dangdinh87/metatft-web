@@ -11,7 +11,7 @@ import { SUPPORT_LINKS } from '../../lib/legal-content';
 import { CloseIcon, CoffeeIcon, QrCodeIcon } from '../common/ui-icons';
 
 const BTN =
-  'inline-flex items-center gap-2 h-9 px-3.5 rounded-[8px] border text-[13px] font-semibold whitespace-nowrap transition-colors';
+  'inline-flex items-center gap-2 h-9 px-3.5 rounded-[8px] text-[13px] font-semibold whitespace-nowrap transition-colors';
 
 const MomoQrDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -40,14 +40,14 @@ const MomoQrDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-label={tx('MoMo QR code', 'Mã QR MoMo')}
-        className="relative w-full max-w-[340px] rounded-[10px] border border-white/[0.12] bg-[#16181F] p-3 shadow-2xl"
+        className="relative w-full max-w-[340px] rounded-[10px] bg-[#16181F] p-3 shadow-2xl"
       >
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label={tx('Close', 'Đóng')}
-          className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-[#262A34] border border-white/[0.14] text-[#E4E7EC] hover:border-white/[0.3] inline-flex items-center justify-center"
+          className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-[#262A34] text-[#E4E7EC] inline-flex items-center justify-center"
         >
           <CloseIcon />
         </button>
@@ -78,7 +78,7 @@ export const SupportActions: React.FC = () => {
         href={SUPPORT_LINKS.buyMeACoffee}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${BTN} border-[#D4A853]/45 bg-[#D4A853]/10 text-[#F5D388] hover:bg-[#D4A853]/20`}
+        className={`${BTN} bg-[#D4A853]/15 text-[#F5D388] hover:bg-[#D4A853]/25`}
       >
         <CoffeeIcon className="w-4 h-4 shrink-0" />
         Buy Me a Coffee
@@ -88,7 +88,7 @@ export const SupportActions: React.FC = () => {
           ref={qrButton}
           type="button"
           onClick={() => setQrOpen(true)}
-          className={`${BTN} border-[#D82D8B]/45 bg-[#D82D8B]/10 text-[#F9A8D4] hover:bg-[#D82D8B]/20`}
+          className={`${BTN} bg-[#D82D8B]/15 text-[#F9A8D4] hover:bg-[#D82D8B]/25`}
         >
           <QrCodeIcon className="w-4 h-4 shrink-0" />
           MoMo

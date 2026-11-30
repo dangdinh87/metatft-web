@@ -118,7 +118,7 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
   };
 
   const ghostBtn =
-    'h-9 px-3 rounded-[8px] text-[12px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] border border-white/[0.08] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
+    'h-9 px-3 rounded-[8px] text-[12px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
   const lpUnit = tx('LP', 'ĐNG');
   const failed = results?.filter((r): r is { ok: false; riotId: string } => !r.ok) ?? [];
   const sides = results && results.every((r) => r.ok) ? (results.map((r) => (r as { ok: true; side: CompareSide }).side) as [CompareSide, CompareSide]) : null;
@@ -201,7 +201,7 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
 
       {loading && !results && (
         <DelayedReveal className="min-h-[360px]">
-          <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] p-4 space-y-4">
+          <div className="bg-[#181B22] rounded-[10px] p-4 space-y-4">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-6 w-2/3" />
             <Skeleton className="h-6 w-1/2" />
@@ -221,7 +221,7 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
       )}
 
       {sides && (
-        <section className="relative bg-[#181B22] border border-white/[0.08] rounded-[10px] divide-y divide-white/[0.06]" aria-busy={loading}>
+        <section className="relative bg-[#181B22] rounded-[10px]" aria-busy={loading}>
           <FrameProgressBar active={loading} label={tx('Loading players', 'Đang tải kỳ thủ')} />
           <Row label="">
             {sides.map((s) => {

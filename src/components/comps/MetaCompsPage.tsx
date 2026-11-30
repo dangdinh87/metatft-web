@@ -924,8 +924,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
       {/* Top Meta Pulse Strip: no card frame (the comp list below is the one framed block); a hairline closes it */}
       {metaPulseItems.length > 0 && (
-        <div className="border-b border-white/[0.05] pb-1.5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 xl:divide-x divide-white/[0.08]">
+        <div className="pb-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
             {metaPulseItems.map((item, idx) => {
               const { primaryCarry, carryChamp } = getCompCoreRoles(item.comp.units);
               const costColors = getCostColor(carryChamp?.cost ?? 4);
@@ -945,8 +945,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                     }
                   }}
                   className={`px-3 py-2 text-left transition-colors cursor-pointer select-none ${
-                    idx % 2 === 1 ? 'sm:border-l sm:border-white/[0.05] xl:border-l-0' : ''
-                  } ${idx >= 2 ? 'sm:border-t sm:border-white/[0.05] xl:border-t-0' : ''} ${
+                    idx % 2 === 1 ? '' : ''
+                  } ${idx >= 2 ? '' : ''} ${
                     isSelected
                       ? 'bg-[#1F222B]'
                       : 'hover:bg-[#1F222B]'
@@ -1826,7 +1826,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
               {/* TAB 1: 4x7 BOARD (suggested positioning) & LV9 CAP */}
               {activeTab === 'board' && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-white/[0.08]">
+                <div className="grid grid-cols-1 lg:grid-cols-12">
                   <div className="lg:col-span-7 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center rounded-[6px] overflow-hidden bg-[#111318]">
@@ -1846,7 +1846,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                           type="button"
                           onClick={() => setBoardPhase('early')}
                           aria-pressed={boardPhase === 'early'}
-                          className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer border-l border-white/[0.05] ${
+                          className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer   ${
                             boardPhase === 'early'
                               ? 'bg-[#38BDF8] text-[#111318]'
                               : 'text-[#8B93A5] hover:text-white'
@@ -1889,7 +1889,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                       )}
                     </div>
 
-                    <div className="lg:col-span-5 divide-y divide-white/[0.08] border-t lg:border-t-0 border-white/[0.05]">
+                    <div className="lg:col-span-5">
                       {/* Active Trait Synergies */}
                       <div className="p-4">
                         <div className="text-[11px] font-bold text-[#8B93A5] mb-2">

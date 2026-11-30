@@ -45,7 +45,7 @@ const StatCells: React.FC<{ stat: UnitItemStat | UnitBuildStat }> = ({ stat }) =
 );
 
 const ColumnHead: React.FC<{ label: string }> = ({ label }) => (
-  <div className="flex items-center gap-2 pb-1.5 border-b border-white/[0.06] text-[11px] text-[#8B919C]">
+  <div className="flex items-center gap-2 pb-1.5 text-[11px] text-[#8B919C]">
     <span className="min-w-0 flex-1 truncate">{label}</span>
     <span className={COLS}>
       <span>{tx('Avg', 'Hạng')}</span>
@@ -73,7 +73,7 @@ export const UnitLiveItems: React.FC<{ data: UnitItemInsight; unitName: string }
   if (builds.length === 0 && items.length === 0) return null;
 
   return (
-    <section className="py-4 first:pt-0 border-b border-white/[0.06]">
+    <section className="py-4 first:pt-0">
       <SectionHead
         lang={lang}
         title={tx('Items on {name}', 'Trang bị trên {name}', { name: unitName })}
@@ -100,7 +100,7 @@ export const UnitLiveItems: React.FC<{ data: UnitItemInsight; unitName: string }
         {builds.length > 0 && (
           <div className="min-w-0">
             <ColumnHead label={tx('3-item builds', 'Bộ 3 món')} />
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="">
               {builds.map((b) => (
                 <li key={b.items.join('+')} className="flex items-center gap-2 py-2">
                   <span className="flex min-w-0 flex-1 items-center gap-1">
@@ -118,7 +118,7 @@ export const UnitLiveItems: React.FC<{ data: UnitItemInsight; unitName: string }
         {items.length > 0 && (
           <div className="min-w-0">
             <ColumnHead label={tx('Single items', 'Từng món')} />
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="">
               {items.map((it) => {
                 const def = itemById.get(it.id);
                 return (
@@ -146,7 +146,7 @@ export const UnitPatchTrendBlock: React.FC<{ trend: UnitPatchTrend; unitName: st
   const delta = Number((last.avgPlace - before.avgPlace).toFixed(2));
 
   return (
-    <section className="py-4 first:pt-0 border-b border-white/[0.06]">
+    <section className="py-4 first:pt-0">
       <SectionHead
         lang={lang}
         title={tx('Average place by patch', 'Hạng TB qua các bản cập nhật')}

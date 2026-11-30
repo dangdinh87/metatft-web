@@ -762,7 +762,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
             )}
           </div>
 
-          <div className="xl:col-span-5 xl:pl-6 xl:border-l xl:border-white/[0.06] space-y-5">
+          <div className="xl:col-span-5 xl:pl-6 space-y-5">
             {/* Emblem: hidden for traits that have none (uniques), instead of an empty notice */}
             {traitEmblem && (
             <div>
@@ -886,7 +886,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-y border-white/[0.06] text-[11px] font-medium text-[#8B919C]">
+              <tr className="text-[11px] font-medium text-[#8B919C]">
                 <th className="py-2 px-3 sm:px-4">{tx('Breakpoint', 'Mốc kích hoạt')}</th>
                 <th className="py-2 px-3 hidden md:table-cell">{tx('Role', 'Vai trò')}</th>
                 <th className="py-2 px-3 text-right">{t('comps.metric.avgPlace')}</th>
@@ -900,7 +900,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06] text-[12px]">
+            <tbody className="text-[12px]">
               {breakpointRows.map((row) => (
                 <tr key={row.minUnits} className={row.isPeak ? 'bg-white/[0.03]' : ''}>
                   <td className="py-3 px-3 sm:px-4">
@@ -993,7 +993,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
               <div
                 key={champ.apiName}
                 onClick={() => onNavigateDetail({ kind: 'unit', id: champ.apiName })}
-                className="-mx-2 px-2 py-2.5 flex items-center gap-3 rounded-[8px] border-b border-white/[0.04] hover:bg-white/[0.03] cursor-pointer transition-colors"
+                className="-mx-2 px-2 py-2.5 flex items-center gap-3 rounded-[8px] hover:bg-white/[0.03] cursor-pointer transition-colors"
               >
                 <ChampPortrait champId={champ.apiName} size="md" showCost />
                 <div className="min-w-0 flex-1">
@@ -1090,7 +1090,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                   key={co.trait.apiName}
                   kind="trait"
                   id={co.trait.apiName}
-                  className={`py-2.5 flex items-center justify-between gap-2 border-b border-white/[0.06] ${ROW_HOVER}`}
+                  className={`py-2.5 flex items-center justify-between gap-2   ${ROW_HOVER}`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <TraitHexBadge
@@ -1133,7 +1133,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
               const compTitle = locName(comp);
               const compSub = en ? comp.subtitleEn || comp.subtitle : comp.subtitle;
               return (
-                <div key={comp.id} className="py-3 border-t border-white/[0.06] space-y-2.5">
+                <div key={comp.id} className="py-3 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <EntityLink
                       kind="comp"

@@ -460,9 +460,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header
       style={{ position: 'sticky', top: 0 }}
-      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ${
+      className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200 ${
         scrolled
-          ? 'bg-[#0B0C10]/80 backdrop-blur-md border-white/[0.06]'
+          ? 'bg-[#0B0C10]/80 backdrop-blur-md'
           : 'bg-transparent border-transparent'
       }`}
     >

@@ -22,9 +22,9 @@ export const PageSkeleton: React.FC = () => (
       <Skeleton className="h-9 w-28 rounded-[8px]" />
       <Skeleton className="h-9 w-44 rounded-[8px]" />
     </div>
-    <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
-      <div className="h-9 border-b border-white/[0.06] bg-[#14161C]" />
-      <div className="divide-y divide-white/[0.05]">
+    <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
+      <div className="h-9 bg-[#14161C]" />
+      <div className="">
         {NAME_WIDTHS.slice(0, 8).map((w, i) => (
           <div key={i} className="flex items-center gap-3 px-4 h-[72px]">
             <Skeleton className="w-10 h-10 rounded-[8px] shrink-0" />
@@ -88,7 +88,7 @@ export const LeakSkeleton: React.FC = () => (
     <div className="px-4 pt-3 pb-3">
       <SkeletonLine className="w-3/5" />
     </div>
-    <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.06] border-t border-white/[0.06]">
+    <div className="grid grid-cols-1 md:grid-cols-3">
       {['w-3/5', 'w-1/2', 'w-2/3'].map((w, i) => (
         <div key={i} className="p-4 space-y-2.5">
           <SkeletonLine className={w} />
@@ -121,7 +121,7 @@ const MatchRowSkeleton: React.FC<{ nameWidth: string }> = ({ nameWidth }) => (
 /** Full player profile: summary rail on the left, analysis + match history on the right. */
 export const PlayerProfileSkeleton: React.FC = () => (
   <div aria-hidden="true" className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-3 items-start">
-    <aside className="bg-[#181B22] border border-white/[0.08] rounded-[10px] divide-y divide-white/[0.06] [&>*]:p-4">
+    <aside className="bg-[#181B22] rounded-[10px] [&>*]:p-4">
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <Skeleton className="w-12 h-12 rounded-[8px] shrink-0" />
@@ -155,18 +155,18 @@ export const PlayerProfileSkeleton: React.FC = () => (
     </aside>
 
     <div className="space-y-3 min-w-0">
-      <section className="bg-[#181B22] border border-white/[0.08] rounded-[10px]">
+      <section className="bg-[#181B22] rounded-[10px]">
         <div className="px-4 pt-3">
           <Skeleton className="h-3.5 w-36 rounded-full" />
         </div>
         <LeakSkeleton />
       </section>
-      <section className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+      <section className="bg-[#181B22] rounded-[10px] overflow-hidden">
         <div className="px-4 pt-3 pb-3 space-y-2">
           <Skeleton className="h-3.5 w-32 rounded-full" />
           <SkeletonLine className="w-56" />
         </div>
-        <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+        <div className="">
           {['w-40', 'w-32', 'w-44', 'w-36', 'w-28'].map((w, i) => (
             <MatchRowSkeleton key={i} nameWidth={w} />
           ))}

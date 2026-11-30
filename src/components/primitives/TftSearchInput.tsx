@@ -31,7 +31,7 @@ const ClearGlyph: React.FC = () => (
 );
 
 export const Keycap: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <kbd className="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-[4px] bg-[#262A34] border border-white/[0.08] text-[10px] font-semibold text-[#9CA3AF] font-sans">
+  <kbd className="inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-[4px] bg-[#262A34] text-[10px] font-semibold text-[#9CA3AF] font-sans">
     {children}
   </kbd>
 );

@@ -254,10 +254,10 @@ const SKELETON_NAME_WIDTHS = ['w-32', 'w-24', 'w-36', 'w-28', 'w-32', 'w-20', 'w
 
 /** First load of a view: rows shaped like the table's (same height and hairlines), no numbers. */
 const ExplorerTableSkeleton: React.FC<{ label: string }> = ({ label }) => (
-  <div aria-busy="true" className="min-h-[540px] bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+  <div aria-busy="true" className="min-h-[540px] bg-[#181B22] rounded-[10px] overflow-hidden">
     <DelayedReveal>
-      <div aria-hidden="true" className="h-9 border-b border-white/[0.08] bg-[#14161C]" />
-      <div aria-hidden="true" className="divide-y divide-white/[0.08]">
+      <div aria-hidden="true" className="h-9 bg-[#14161C]" />
+      <div aria-hidden="true" className="">
         {SKELETON_NAME_WIDTHS.map((w, i) => (
           <div key={i} className="flex items-center gap-3 px-3.5 h-[53px]">
             <Skeleton className="w-6 h-6 rounded-[6px] shrink-0" />
@@ -287,16 +287,16 @@ const ExplorerTableSkeleton: React.FC<{ label: string }> = ({ label }) => (
 const AugmentInfoList: React.FC<{ augments: Augment[]; showNote: boolean }> = ({ augments, showNote }) => {
   const { lang, t, locName, locDesc } = useLanguage();
   return (
-    <div className="bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+    <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
       {showNote && (
-        <p className="px-4 py-2.5 border-b border-white/[0.08] bg-[#14161C] text-[12px] text-[#9CA3AF]">
+        <p className="px-4 py-2.5 bg-[#14161C] text-[12px] text-[#9CA3AF]">
           {tx(
             'Riot does not publish augment data per match, so this section only has descriptions.',
             'Riot không công bố dữ liệu Lõi Nâng Cấp theo trận, nên mục này chỉ có mô tả.'
           )}
         </p>
       )}
-      <ul className="divide-y divide-white/[0.08]">
+      <ul className="">
         {augments.map((aug) => {
           const lvLabel = t(`aug.level.${aug.tierLevel}` as const);
           const catText = lang === 'en' ? aug.categoryEn || aug.category : aug.category;
@@ -310,7 +310,7 @@ const AugmentInfoList: React.FC<{ augments: Augment[]; showNote: boolean }> = ({
                   <ResilientEntityImg
                     src={aug.icon}
                     alt={locName(aug)}
-                    className="w-9 h-9 rounded-[6px] border border-white/[0.14] bg-[#111318] object-cover shrink-0"
+                    className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
                   />
                   <div className="min-w-0">
                     <div className="font-bold text-[13px] text-[#F8FAFC] group-hover:text-[#D4A853] truncate leading-tight">
@@ -982,7 +982,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                         src={it.icon}
                         alt=""
                         loading="lazy"
-                        className="w-5 h-5 rounded-[4px] object-cover border border-white/[0.14]"
+                        className="w-5 h-5 rounded-[4px] object-cover"
                       />
                     ),
                   })),
@@ -1113,7 +1113,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 
                 {activeCondChamp && (
                   <ChampionTooltipTrigger champId={activeCondChamp.apiName}>
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] border border-white/[0.08] font-bold text-[#F8FAFC]">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] font-bold text-[#F8FAFC]">
                       <ResilientEntityImg
                         src={activeCondChamp.tileIcon}
                         alt={locName(activeCondChamp)}
@@ -1131,7 +1131,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 
                 {activeCondTrait && (
                   <TraitTooltipTrigger traitNameOrId={activeCondTrait.name}>
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] border border-white/[0.08] font-bold text-[#D4A853]">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] font-bold text-[#D4A853]">
                       {activeCondTrait.icon && (
                         <ResilientEntityImg
                           src={activeCondTrait.icon}
@@ -1151,7 +1151,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 
                 {activeCondItem && (
                   <ItemTooltipTrigger itemId={activeCondItem.apiName}>
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] border border-white/[0.08] font-bold text-[#F8FAFC]">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] font-bold text-[#F8FAFC]">
                       <ResilientEntityImg
                         src={activeCondItem.icon}
                         alt={locName(activeCondItem)}
@@ -1195,11 +1195,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       ) : augmentCatalogMode ? (
         <AugmentInfoList augments={augmentCatalog} showNote={!loadingLive} />
       ) : (
-        <div className="relative bg-[#181B22] border border-white/[0.08] rounded-[10px] overflow-hidden">
+        <div className="relative bg-[#181B22] rounded-[10px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-white/[0.08] bg-[#14161C] text-[10px]">
+                <tr className="bg-[#14161C] text-[10px]">
                   <th className="py-2.5 pl-3.5 pr-2 w-10 text-[#848B98] font-mono-num max-sm:hidden">
                     {t('stats.col.rank')}
                   </th>
@@ -1222,7 +1222,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 </tr>
               </thead>
 
-              <tbody key={rowsVersion} className="divide-y divide-white/[0.08]">
+              <tbody key={rowsVersion} className="">
                 {filteredAndSorted.map((row, idx) => {
 
                   const deltaHex =
@@ -1318,7 +1318,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                       onOpenInBuilder(starterPack.units, locName(ch));
                                     }}
                                     aria-label={t('comps.action.openBuilder')}
-                                    className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] border border-white/[0.08] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                                    className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
                                   >
                                     <ExternalLinkIcon className="w-3 h-3" />
                                   </button>
@@ -1345,7 +1345,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                   <ResilientEntityImg
                                     src={it.icon}
                                     alt={locName(it)}
-                                    className="w-9 h-9 rounded-[6px] border border-white/[0.14] bg-[#111318] object-cover shrink-0"
+                                    className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
                                   />
                                   <div className="min-w-0">
                                     <div className="font-bold text-[#F8FAFC] group-hover:text-[#D4A853] truncate leading-tight">
@@ -1435,7 +1435,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                       onOpenInBuilder(starterPack.units, locName(tr));
                                     }}
                                     aria-label={t('comps.action.openBuilder')}
-                                    className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] border border-white/[0.08] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                                    className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
                                   >
                                     <ExternalLinkIcon className="w-3 h-3" />
                                   </button>
@@ -1463,7 +1463,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                   <ResilientEntityImg
                                     src={aug.icon}
                                     alt={locName(aug)}
-                                    className="w-9 h-9 rounded-[6px] border border-white/[0.14] bg-[#111318] object-cover shrink-0"
+                                    className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
                                   />
                                   <div className="min-w-0">
                                     <div className="font-bold text-[#F8FAFC] group-hover:text-[#D4A853] truncate leading-tight">
@@ -1502,7 +1502,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                           >
                             <PlaceDelta delta={row.placeDelta} />
                           </span>
-                          <div className="w-16 h-1.5 rounded-[2px] bg-[#111318] border border-white/[0.08] relative overflow-hidden">
+                          <div className="w-16 h-1.5 rounded-[2px] bg-[#111318] relative overflow-hidden">
                             <div className="absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#353A46]" />
                             {row.placeDelta < 0 ? (
                               <div
@@ -1570,7 +1570,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             </table>
           </div>
 
-          <div className="px-4 py-2 border-t border-white/[0.08] bg-[#14161C] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#848B98]">
+          <div className="px-4 py-2 bg-[#14161C] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#848B98]">
             <span>
               {tx('Click a row for details.', 'Nhấn vào dòng bất kỳ để mở trang phân tích Thách Đấu chi tiết.')}
             </span>
