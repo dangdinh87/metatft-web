@@ -103,23 +103,21 @@ export const AugmentPickerTab: React.FC = () => {
         idx,
         aug,
         score: finalScore,
-        shouldReroll: finalScore < 65,
+        // Reroll only when something counts against it (below the neutral base score); at 65 every
+        // non-core augment said 'reroll', even the slot crowned best
+        shouldReroll: finalScore < BASE_SCORE,
         reasons,
       };
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [selectedIds, stage, targetComp, lang, locName]);
 
+  /** A slot is 'best' only when it strictly beats the others and isn't a reroll (a tie crowns nobody). */
   const bestSlotIdx = useMemo(() => {
-    let bestIdx = -1;
-    let bestScore = -1;
-    for (const s of evaluatedSlots) {
-      if (s.aug && s.score > bestScore) {
-        bestScore = s.score;
-        bestIdx = s.idx;
-      }
-    }
-    return bestIdx;
+    const ranked = evaluatedSlots.filter((s) => s.aug && !s.shouldReroll).sort((a, b) => b.score - a.score);
+    if (ranked.length === 0) return -1;
+    if (ranked.length > 1 && ranked[1].score === ranked[0].score) return -1;
+    return ranked[0].idx;
   }, [evaluatedSlots]);
 
   const slotName = (n: number) => tx('Slot {n}', 'Ô lõi {n}', { n });
@@ -221,7 +219,7 @@ export const AugmentPickerTab: React.FC = () => {
                     </ul>
                   )}
 
-                  {shouldReroll && (
+                  {shouldReroll && !isBest && (
                     <div className="text-[11px] font-medium text-[#FB7185]">
                       {tx('Consider rerolling {slot}', 'Nên đổi {slot}', {
                         slot: slotShort(idx + 1),

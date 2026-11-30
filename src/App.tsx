@@ -18,6 +18,7 @@ import {
   type DetailRoute,
 } from './components/details/detailTypes';
 import { META_COMPS } from './data/metaComps';
+import { tx } from './lib/i18n/tx';
 import { useLanguage } from './lib/i18n/LanguageContext';
 import { PageSkeleton } from './components/common/page-skeletons';
 import { DelayedReveal, LoadingStatus } from './components/primitives/loading-states';
@@ -286,7 +287,7 @@ function readInitialRoute(): InitialRouteState {
   if (buildCode) {
     const decoded = decodeBoardState(buildCode);
     if (decoded.length > 0) {
-      const sharedTitle = params.get('title')?.trim() || 'Đội hình chia sẻ';
+      const sharedTitle = params.get('title')?.trim() || tx('Shared comp', 'Đội hình chia sẻ');
       return {
         tab: 'builder',
         region,
@@ -544,7 +545,7 @@ export function App() {
         const decoded = decodeBoardState(buildCode);
         if (decoded.length > 0) {
           setBuilderUnits(decoded);
-          setBuilderTitle(params.get('title')?.trim() || 'Đội hình chia sẻ');
+          setBuilderTitle(params.get('title')?.trim() || tx('Shared comp', 'Đội hình chia sẻ'));
           setActiveTab('builder');
           return;
         }

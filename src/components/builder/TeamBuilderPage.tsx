@@ -280,9 +280,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     const defaultLux = champId === 'DA_Lux18_Base' ? 'Hoa Linh' : undefined;
     if (existingIdx >= 0) {
       const next = [...units];
+      // A different unit on the hex starts fresh, as in game (the replaced unit's items don't carry over)
+      const sameChamp = next[existingIdx].champId === champId;
       next[existingIdx] = {
         ...next[existingIdx],
         champId,
+        ...(sameChamp ? {} : { stars: 1 as const, items: [] }),
         ...(defaultLux ? { luxElement: defaultLux } : { luxElement: undefined }),
       };
       onChangeUnits(next);
@@ -324,6 +327,13 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   const equipItemAt = (itemId: string, row: number, col: number) => {
     const target = units.find((u) => u.row === row && u.col === col);
     if (!target || target.items.length >= 3) return;
+    // An emblem does nothing twice on one unit, or for a trait the champion already has
+    const emblemTrait = itemById.get(itemId)?.emblemTraitName;
+    if (emblemTrait) {
+      const champ = champById.get(target.champId);
+      const dup = target.items.some((iid) => itemById.get(iid)?.emblemTraitName === emblemTrait);
+      if (dup || champ?.traits.includes(emblemTrait)) return;
+    }
     const next = units.map((u) =>
       u.row === row && u.col === col ? { ...u, items: [...u.items, itemId] } : u
     );
@@ -448,6 +458,31 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       }),
     [effectiveTitle, encodedBuild, region, diagnostics.grade]
   );
+
+  // Keep the board in the URL while editing, so a reload or a back/forward restores the latest board
+  // (?build= used to be written only on Share, so a reload brought back an older snapshot)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const timer = window.setTimeout(() => {
+      const url = new URL(window.location.href);
+      // Only while still on the builder: never stamp ?build= onto a page the user moved to
+      const onBuilder =
+        /\/(team-builder|xep-doi-hinh)\/?$/.test(url.pathname) || url.searchParams.get('tab') === 'builder';
+      if (!onBuilder) return;
+      if (encodedBuild && units.length > 0) {
+        url.searchParams.set('build', encodedBuild);
+        url.searchParams.set('title', effectiveTitle);
+      } else {
+        url.searchParams.delete('build');
+        url.searchParams.delete('title');
+      }
+      const next = `${url.pathname}${url.search}${url.hash}`;
+      if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+        window.history.replaceState(window.history.state, '', next);
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [encodedBuild, effectiveTitle, units.length]);
 
   const openShareModal = () => {
     setOgLoaded(false);

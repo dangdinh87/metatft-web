@@ -1,4 +1,4 @@
-import { champById, tftData } from '../data/gameData';
+import { champById, itemById, resolveCanonicalItemId, tftData } from '../data/gameData';
 import type { BoardUnit, Champion, SavedComp } from '../types/tft';
 
 // Set number in the key keeps saves from different sets (e.g. Set 18) from colliding.
@@ -32,16 +32,33 @@ export function decodeBoardState(encoded: string): BoardUnit[] {
     const json = new TextDecoder().decode(bytes);
     const parsed = JSON.parse(json);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((row) => Array.isArray(row) && typeof row[0] === 'string')
-      .map((row) => ({
-        champId: String(row[0]),
-        row: Math.max(0, Math.min(3, Number(row[1]) || 0)),
-        col: Math.max(0, Math.min(6, Number(row[2]) || 0)),
+    // A link from another set (or a hand-edited one) can name units/items this set doesn't have:
+    // they used to load as invisible "ghost" units that still took slots. Keep only known units and
+    // items, one unit per hex, and a sane board size.
+    const taken = new Set<string>();
+    const units: BoardUnit[] = [];
+    for (const row of parsed) {
+      if (!Array.isArray(row) || typeof row[0] !== 'string' || !champById.has(row[0])) continue;
+      const r = Math.max(0, Math.min(3, Number(row[1]) || 0));
+      const c = Math.max(0, Math.min(6, Number(row[2]) || 0));
+      if (taken.has(`${r},${c}`)) continue;
+      taken.add(`${r},${c}`);
+      units.push({
+        champId: row[0],
+        row: r,
+        col: c,
         stars: (Number(row[3]) === 2 ? 2 : Number(row[3]) === 3 ? 3 : 1) as 1 | 2 | 3,
-        items: Array.isArray(row[4]) ? row[4].slice(0, 3).map(String) : [],
+        items: Array.isArray(row[4])
+          ? row[4]
+              .map((id: unknown) => resolveCanonicalItemId(String(id)))
+              .filter((id: string) => itemById.has(id))
+              .slice(0, 3)
+          : [],
         ...(typeof row[5] === 'string' ? { luxElement: row[5] } : {}),
-      }));
+      });
+      if (units.length >= 28) break; // 4 x 7 hexes
+    }
+    return units;
   } catch {
     return [];
   }

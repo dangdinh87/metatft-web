@@ -489,24 +489,28 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
             />
           </div>
           <div>
-            <label className={fieldLabel}>{tx('Gold', 'Vàng')}</label>
+            <label htmlFor="spot-gold" className={fieldLabel}>{tx('Gold', 'Vàng')}</label>
             <input
+              id="spot-gold"
               type="number"
+              inputMode="numeric"
               min={0}
               max={150}
               value={gold}
-              onChange={(e) => setGold(Number(e.target.value))}
+              onChange={(e) => setGold(Math.max(0, Math.min(150, Math.round(Number(e.target.value) || 0))))}
               className={inputCls}
             />
           </div>
           <div>
-            <label className={fieldLabel}>{tx('HP', 'Máu')}</label>
+            <label htmlFor="spot-hp" className={fieldLabel}>{tx('HP', 'Máu')}</label>
             <input
+              id="spot-hp"
               type="number"
+              inputMode="numeric"
               min={1}
               max={100}
               value={hp}
-              onChange={(e) => setHp(Number(e.target.value))}
+              onChange={(e) => setHp(Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))))}
               className={inputCls}
             />
           </div>

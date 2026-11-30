@@ -263,6 +263,12 @@ const STAR_LEVEL_COUNTED_TRAITS = new Set(['DA_KDA19']);
 export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
   const seenChamps = new Set<string>();
   const counts = new Map<string, number>();
+  // Star-counted traits use each unique champion's BEST copy (a 1★ and a 2★ Ahri count as 2)
+  const maxStars = new Map<string, number>();
+  for (const u of units) maxStars.set(u.champId, Math.max(maxStars.get(u.champId) ?? 0, u.stars));
+  // Traits count unique champions, so an emblem trait counts once per champion: the same emblem on two
+  // copies of a unit, or twice on one unit, adds 1, not 2
+  const emblemGrants = new Set<string>();
 
   for (const unit of units) {
     const champ = champById.get(unit.champId);
@@ -272,7 +278,7 @@ export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
       seenChamps.add(unit.champId);
       for (const traitName of champ.traits) {
         const traitApi = traitByName.get(traitName)?.apiName ?? '';
-        const contribution = STAR_LEVEL_COUNTED_TRAITS.has(traitApi) ? unit.stars : 1;
+        const contribution = STAR_LEVEL_COUNTED_TRAITS.has(traitApi) ? maxStars.get(unit.champId) ?? unit.stars : 1;
         counts.set(traitName, (counts.get(traitName) ?? 0) + contribution);
       }
       if (unit.champId === 'DA_18_ElderDragon') {
@@ -287,6 +293,9 @@ export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
     for (const itemId of unit.items) {
       const item = itemById.get(itemId);
       if (item?.emblemTraitName && !champ.traits.includes(item.emblemTraitName)) {
+        const grant = `${unit.champId}|${item.emblemTraitName}`;
+        if (emblemGrants.has(grant)) continue;
+        emblemGrants.add(grant);
         counts.set(item.emblemTraitName, (counts.get(item.emblemTraitName) ?? 0) + 1);
       }
     }
