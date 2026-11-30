@@ -1601,11 +1601,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
         {/* Lineup: Core | Flex */}
         <div className="flex items-end gap-4 overflow-x-auto xl:overflow-visible min-w-0">
-          {/* Labeled groups: "Core" / "Flex" with a hairline, like the in-game planner */}
+          {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
           <div className="shrink-0">
-            <div className="flex items-center gap-2 mb-0.5 text-[11px] text-[#8B919C]">
+            <div className="mb-0.5 text-[11px] text-[#8B919C]">
               {tx('Core', 'Cốt lõi')}
-              <span aria-hidden="true" className="flex-1 h-px bg-white/[0.08]" />
             </div>
           <div className="flex items-end gap-1 shrink-0">
             {coreUnits.map((u) => (
@@ -1625,9 +1624,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
           {flexUnits.length > 0 && (
             <div className="shrink-0">
-            <div className="flex items-center gap-2 mb-0.5 text-[11px] text-[#8B919C]">
+            <div className="mb-0.5 text-[11px] text-[#8B919C]">
               {tx('Flex', 'Linh hoạt')}
-              <span aria-hidden="true" className="flex-1 h-px bg-white/[0.08]" />
             </div>
             <div className="flex items-end gap-1 shrink-0">
               {flexUnits.map((u) => (
