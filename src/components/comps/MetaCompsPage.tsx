@@ -7,7 +7,6 @@ import {
   calculateSynergies,
   champById,
   getCostColor,
-  getDeltaTextColor,
   getPlaceTextColor,
   itemById,
   mirrorBoardUnits,
@@ -30,7 +29,6 @@ import type {
   StatsRegion,
   TftWisp,
   TierRank,
-  UnitStarStat,
 } from '../../types/tft';
 import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
@@ -47,7 +45,7 @@ import { PositioningNote, RevealRow, SortDirectionButton, TierStrip } from './co
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompEconomyPanel } from './comp-economy-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
-import { ItemIcon } from '../common/ItemIcon';
+import { CompItemsPanel, type CompItemHolder } from './comp-items-panel';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
   CheckIcon,
@@ -80,7 +78,6 @@ import {
   suggestTankAltItems,
   type CompBagFit,
 } from './ItemBagOptimizer';
-import { PlaceDelta } from '../primitives/PlaceDelta';
 import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER, onActiveSetChange } from '../../data/set-registry';
 import { buildSearchHaystack, countMatchingTerms, matchesAllTerms, parseSearchTerms } from './comp-search';
@@ -375,24 +372,6 @@ function resolveKnownItemIds(rawItems: string[]): string[] {
   return out;
 }
 
-/** Hand-authored item build shown without numbers when no combos were observed. */
-const GuideComboRow: React.FC<{ items: string[] }> = ({ items }) => {
-  const known = resolveKnownItemIds(items);
-  if (known.length === 0) return null;
-  return (
-    <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22]">
-      <div className="flex items-center gap-1">
-        {known.map((iid, i) => (
-          <ItemIcon key={`${iid}-${i}`} itemId={iid} size="xs" />
-        ))}
-      </div>
-      <span className="text-[10px] text-[#848B98] text-right">
-        {tx('Guide', 'Gợi ý')}
-      </span>
-    </div>
-  );
-};
-
 /** Observed item combos for a unit, exactly as sampled. Empty when the sample has none. */
 function buildUnitBisCombos(comp: MetaComp, unit: BoardUnit): ItemComboStat[] {
   const live = hasObservedSample(comp) ? comp.bisDeltas?.[unit.champId] ?? [] : [];
@@ -411,11 +390,6 @@ function buildCompItemDeltas(
   comp: MetaComp
 ): Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }> {
   return hasObservedSample(comp) ? (comp.itemDeltas ?? []).slice(0, 8) : [];
-}
-
-/** Observed star-level rates for a unit. Empty when the sample has none. */
-function buildUnitStarRates(comp: MetaComp, unit: BoardUnit): UnitStarStat[] {
-  return hasObservedSample(comp) ? comp.starRates?.[unit.champId] ?? [] : [];
 }
 
 function getRecommendedAugmentsByTier(comp: MetaComp): Augment[] {
@@ -1427,8 +1401,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     [expanded, comp]
   );
 
-  const hasStarRates = hasObservedSample(comp) && Object.keys(comp.starRates ?? {}).length > 0;
-
   const carryAltItems = useMemo(
     () =>
       expanded && coreRoles.primaryCarry
@@ -1442,6 +1414,26 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       expanded && coreRoles.primaryTank ? suggestTankAltItems(coreRoles.primaryTank, 4) : [],
     [expanded, coreRoles.primaryTank]
   );
+
+  // Item holders for the "Trang bị" tab: carry then tank, each with its observed combos or guide build
+  const itemHolders = useMemo<CompItemHolder[]>(() => {
+    const out: CompItemHolder[] = [];
+    const add = (
+      unit: BoardUnit | undefined,
+      champ: Champion | undefined,
+      role: CompItemHolder['role'],
+      combos: ItemComboStat[],
+      flexItems: CompItemHolder['flexItems']
+    ) => {
+      if (!unit || !champ) return;
+      const guideItems = resolveKnownItemIds(unit.items);
+      if (combos.length === 0 && guideItems.length === 0) return;
+      out.push({ unit, champ, role, combos, guideItems, flexItems });
+    };
+    add(coreRoles.primaryCarry, coreRoles.carryChamp, 'carry', carryBisCombos, carryAltItems);
+    add(coreRoles.primaryTank, coreRoles.tankChamp, 'tank', tankBisCombos, tankAltItems);
+    return out;
+  }, [coreRoles, carryBisCombos, tankBisCombos, carryAltItems, tankAltItems]);
 
   const timings = useMemo(
     () => (expanded ? getLevelTimings(comp.playstyle) : []),
@@ -2015,304 +2007,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   </div>
                 )}
 
-                {/* TAB 2: BiS COMBOS, ITEM DELTAS & STAR RATES */}
+                {/* TAB 2: ITEMS — Blitz-style holder rows + observed extras (comp-items-panel.tsx) */}
                 {activeTab === 'bis' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x lg:divide-white/[0.08]">
-                    {/* Left 7 Cols: Carry & Tank 3-Item BiS Combos + Flex Slams */}
-                    <div className={`${hasStarRates ? 'lg:col-span-7' : 'lg:col-span-12'} divide-y divide-white/[0.08]`}>
-                      <div className="p-4">
-                        <div className="text-[11px] font-bold text-[#D4A853] mb-3">
-                          {t('comps.drawer.bis')}
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {/* Primary Carry BiS Trios */}
-                          {coreRoles.primaryCarry &&
-                            coreRoles.carryChamp &&
-                            (carryBisCombos.length > 0 ||
-                              resolveKnownItemIds(coreRoles.primaryCarry.items).length > 0) && (
-                            <div className="bg-[#111318] rounded-[10px] p-3">
-                              <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.05]">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <ChampPortrait
-                                    champId={coreRoles.primaryCarry.champId}
-                                    stars={coreRoles.primaryCarry.stars}
-                                    size="xs"
-                                  />
-                                  <div className="min-w-0">
-                                    <div className="text-xs font-bold text-white truncate">
-                                      {locName(coreRoles.carryChamp)}
-                                    </div>
-                                    <div className="text-[10px] text-[#D4A853] font-semibold">
-                                      {tx('Primary carry BiS', 'Chủ lực chính')}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="space-y-1.5">
-                                {carryBisCombos.length === 0 && (
-                                  <GuideComboRow items={coreRoles.primaryCarry.items} />
-                                )}
-                                {carryBisCombos.map((combo, idx) => (
-                                  <div
-                                    key={idx}
-                                    className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22]"
-                                  >
-                                    <div className="flex items-center gap-1">
-                                      {combo.items.map((iid, i) => (
-                                        <ItemIcon
-                                          key={`${iid}-${i}`}
-                                          itemId={iid}
-                                          size="xs"
-                                          className={
-                                            bagCraftableSet.has(resolveCanonicalItemId(iid))
-                                              ? 'ring-1 ring-[#10B981]'
-                                              : ''
-                                          }
-                                        />
-                                      ))}
-                                    </div>
-                                    <div className="flex items-center gap-2 font-mono-num text-right shrink-0">
-                                      <span
-                                        className="text-[11px] font-bold"
-                                        style={{
-                                          color:
-                                            combo.placeDelta > 0
-                                              ? '#CBD5E1'
-                                              : getPlaceTextColor(combo.avgPlace),
-                                        }}
-                                      >
-                                        {combo.avgPlace.toFixed(2)}
-                                      </span>
-                                      <span
-                                        className="text-[11px] font-bold"
-                                        style={{ color: getDeltaTextColor(combo.placeDelta) }}
-                                      >
-                                        <PlaceDelta delta={combo.placeDelta} />
-                                      </span>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Primary Tank BiS Trios */}
-                          {coreRoles.primaryTank &&
-                            coreRoles.tankChamp &&
-                            (tankBisCombos.length > 0 ||
-                              resolveKnownItemIds(coreRoles.primaryTank.items).length > 0) && (
-                            <div className="bg-[#111318] rounded-[10px] p-3">
-                              <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.05]">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <ChampPortrait
-                                    champId={coreRoles.primaryTank.champId}
-                                    stars={coreRoles.primaryTank.stars}
-                                    size="xs"
-                                  />
-                                  <div className="min-w-0">
-                                    <div className="text-xs font-bold text-white truncate">
-                                      {locName(coreRoles.tankChamp)}
-                                    </div>
-                                    <div className="text-[10px] text-[#38BDF8] font-semibold">
-                                      {tx('Primary tank BiS', 'Chống chịu chính')}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="space-y-1.5">
-                                {tankBisCombos.length === 0 && (
-                                  <GuideComboRow items={coreRoles.primaryTank.items} />
-                                )}
-                                {tankBisCombos.map((combo, idx) => (
-                                  <div
-                                    key={idx}
-                                    className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] bg-[#181B22]"
-                                  >
-                                    <div className="flex items-center gap-1">
-                                      {combo.items.map((iid, i) => (
-                                        <ItemIcon
-                                          key={`${iid}-${i}`}
-                                          itemId={iid}
-                                          size="xs"
-                                          className={
-                                            bagCraftableSet.has(resolveCanonicalItemId(iid))
-                                              ? 'ring-1 ring-[#10B981]'
-                                              : ''
-                                          }
-                                        />
-                                      ))}
-                                    </div>
-                                    <div className="flex items-center gap-2 font-mono-num text-right shrink-0">
-                                      <span
-                                        className="text-[11px] font-bold"
-                                        style={{
-                                          color:
-                                            combo.placeDelta > 0
-                                              ? '#CBD5E1'
-                                              : getPlaceTextColor(combo.avgPlace),
-                                        }}
-                                      >
-                                        {combo.avgPlace.toFixed(2)}
-                                      </span>
-                                      <span
-                                        className="text-[11px] font-bold"
-                                        style={{ color: getDeltaTextColor(combo.placeDelta) }}
-                                      >
-                                        <PlaceDelta delta={combo.placeDelta} />
-                                      </span>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Individual Item Place Deltas + Flex Slam Alternatives */}
-                      <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {itemDeltaRows.length > 0 && (
-                          <div>
-                            <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
-                              {tx('Placement change per item', 'Chênh lệch hạng theo trang bị')}
-                            </div>
-                            <div className="divide-y divide-white/[0.08] rounded-[6px] bg-[#111318]">
-                              {itemDeltaRows.slice(0, 5).map((row) => {
-                                const item = itemById.get(row.itemId);
-                                if (!item) return null;
-                                return (
-                                  <div
-                                    key={row.itemId}
-                                    className="px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs"
-                                  >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <ItemIcon itemId={item.apiName} size="xs" />
-                                      <span className="text-[#E4E7EC] font-medium truncate">
-                                        {locName(item)}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-2.5 font-mono-num shrink-0">
-                                      <span
-                                        className="text-[11px]"
-                                        style={{
-                                          color:
-                                            row.placeDelta > 0
-                                              ? '#CBD5E1'
-                                              : getPlaceTextColor(row.avgPlace),
-                                        }}
-                                      >
-                                        {row.avgPlace.toFixed(2)}
-                                      </span>
-                                      <span
-                                        className="text-[11px] font-bold w-[58px] text-right"
-                                        style={{ color: getDeltaTextColor(row.placeDelta) }}
-                                      >
-                                        <PlaceDelta delta={row.placeDelta} />
-                                      </span>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-
-                        <div>
-                          <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
-                            {tx('Flex slam alternatives', 'Đồ ghép tình thế thay thế (Flex Slams)')}
-                          </div>
-                          <div className="bg-[#111318] rounded-[6px] p-3 space-y-2.5">
-                            <div>
-                              <div className="text-[10px] font-semibold text-[#D4A853] mb-1.5">
-                                {tx('Carry flex slams:', 'Ghép tạm cho Chủ lực:')}
-                              </div>
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {carryAltItems.map((it) => (
-                                  <ItemIcon key={it.apiName} itemId={it.apiName} size="sm" />
-                                ))}
-                              </div>
-                            </div>
-                            <div className="pt-2 border-t border-white/[0.05]">
-                              <div className="text-[10px] font-semibold text-[#38BDF8] mb-1.5">
-                                {tx('Frontline flex slams:', 'Ghép tạm cho Tuyến đầu:')}
-                              </div>
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {tankAltItems.map((it) => (
-                                  <ItemIcon key={it.apiName} itemId={it.apiName} size="sm" />
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right 5 Cols: Unit 1★ / 2★ / 3★ Star-Rate & Avg-Place Table */}
-                    {hasStarRates && (
-                      <div className="lg:col-span-5 p-4 border-t lg:border-t-0 border-white/[0.05]">
-                        <div className="text-[11px] font-bold text-[#8B93A5] mb-2.5">
-                          {t('comps.drawer.starRates')}
-                        </div>
-
-                        <div className="rounded-[10px] overflow-hidden bg-[#111318]">
-                          <div className="grid grid-cols-[1fr_72px_72px_72px] gap-1.5 px-3 py-1.5 border-b border-white/[0.05] bg-[#181B22] text-[10px] font-bold text-[#848B98]">
-                            <span>{tx('Unit', 'Tướng')}</span>
-                            <span className="text-right text-[#94A3B8]">1★</span>
-                            <span className="text-right text-[#E2E8F0]">2★</span>
-                            <span className="text-right text-[#F59E0B]">3★</span>
-                          </div>
-
-                          <div className="divide-y divide-white/[0.08]">
-                            {sortedUnits.map((u) => {
-                              const champ = champById.get(u.champId);
-                              if (!champ) return null;
-                              const stars = buildUnitStarRates(comp, u);
-                              const s1 = stars.find((s) => s.stars === 1);
-                              const s2 = stars.find((s) => s.stars === 2);
-                              const s3 = stars.find((s) => s.stars === 3);
-
-                              return (
-                                <div
-                                  key={u.champId}
-                                  className="grid grid-cols-[1fr_72px_72px_72px] items-center gap-1.5 px-3 py-1.5 text-xs"
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <ChampPortrait champId={u.champId} stars={u.stars} size="xs" />
-                                    <span className="font-semibold text-[#E4E7EC] truncate">
-                                      {locName(champ)}
-                                    </span>
-                                  </div>
-
-                                  {[s1, s2, s3].map((st, idx) => (
-                                    <div key={idx} className="text-right font-mono-num">
-                                      {st ? (
-                                        <>
-                                          <div
-                                            className="text-[11px] font-bold leading-tight"
-                                            style={{ color: getPlaceTextColor(st.avgPlace) }}
-                                          >
-                                            {st.avgPlace.toFixed(2)}
-                                          </div>
-                                          <div className="text-[9px] text-[#848B98] leading-tight">
-                                            {st.rate.toFixed(0)}%
-                                          </div>
-                                        </>
-                                      ) : (
-                                        <span className="text-[10px] text-[#353A46]">—</span>
-                                      )}
-                                    </div>
-                                  ))}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <CompItemsPanel
+                    comp={comp}
+                    holders={itemHolders}
+                    itemDeltaRows={itemDeltaRows}
+                    starUnits={sortedUnits}
+                    bagCraftable={bagCraftableSet}
+                  />
                 )}
 
                 {/* TAB 3: COMMIT CONDITIONS, CAROUSEL PRIORITY & LEVELING STEPPER (comp-economy-panel.tsx) */}
