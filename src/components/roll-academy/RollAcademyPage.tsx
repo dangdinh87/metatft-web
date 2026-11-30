@@ -244,9 +244,8 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
         />
       ) : (
         <>
-          <AcademyPreferences value={settings} onChange={changeSettings} />
           {!session && <AcademySetup rules={rules} roster={roster.members} preset={preset} previous={previous}
-            previousHighlight={highlight} preloading={preloading} onStart={begin} />}
+            previousHighlight={highlight} preloading={preloading} history={history} onStart={begin} />}
           {session?.status === 'finished' && (
             <div className={settings.effects ? 'ra2-finished' : undefined}><AcademyReport
               session={session}
@@ -259,6 +258,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
               }}
             /></div>
           )}
+          <AcademyPreferences value={settings} onChange={changeSettings} />
           {!sessionActive && <AcademyHistory history={history} />}
         </>
       )}

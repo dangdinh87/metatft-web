@@ -1,10 +1,11 @@
 /*
- * Roll Academy — flat UI (owner rules): no neutral borders, dividers or shadows.
+ * Roll Academy — flat UI (owner rules): no borders, outlines, dividers, rings or shadows.
  * Surfaces separate by fill (panel → elevated → control) and small gaps.
- * Coloured rings only for meaning: cost frame on art, selected state.
+ * Selected = gold text (and the brass underline on tiles); cost = solid pill. Hero, tiles and
+ * the config strip live in challenge-picker.css and challenge-config.css.
  */
 .ra-page {
-  --ra-gold: #f5c451;
+  --ra-gold: #e9b949;
   --ra-muted: #9ca3af;
   --ra-body: #d1d5db;
   --ra-error-color: #fda4af;
@@ -82,27 +83,19 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 240ms var(--ra-ease), box-shadow 240ms var(--ra-ease);
+  transition: background-color 240ms var(--ra-ease), transform 160ms var(--ra-ease);
 }
 .ra-button:hover { background: var(--bg-control); }
-.ra-button[aria-pressed="true"] { background: var(--bg-control); box-shadow: inset 0 0 0 1px #d4a853; color: var(--ra-gold); }
+.ra-button:active { transform: scale(0.98); }
+.ra-button[aria-pressed="true"] { background: var(--bg-control); color: var(--ra-gold); }
 .ra-button[aria-disabled="true"] { color: var(--ra-muted); }
-.ra-primary { color: #111318; background: #d4a853; font-weight: 700; }
-.ra-primary:hover { color: #111318; background: #ddb463; }
+.ra-primary { color: #1a1407; background: var(--ra-gold); font-weight: 700; }
+.ra-primary:hover { color: #1a1407; background: #f0c75e; }
 .ra-primary:disabled { opacity: .6; cursor: default; }
 .ra-primary kbd { color: #ffe4a4; background: #372b16; }
 
-/* ---- Setup ---- */
-.ra-setup, .ra-mode-row { min-width: 0; display: grid; gap: 12px; }
-.ra-mode-row { justify-items: start; gap: 6px; }
-.ra-mode-row [class*="shadow-"] { box-shadow: none; }
-.ra-mode-row p, .ra-setting-help { color: var(--ra-muted); font-size: 12px; }
-.ra-setup-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: start;
-  gap: 12px;
-}
+/* ---- Shared setup pieces (advanced fields, status text) ---- */
+.ra-setting-help { color: var(--ra-muted); font-size: 12px; }
 .ra-panel { min-width: 0; background: var(--bg-panel); border-radius: 10px; }
 .ra-panel-head {
   display: flex;
@@ -116,19 +109,14 @@
 .ra-panel-head > span { color: var(--ra-muted); font-size: 11px; }
 .ra-section { padding: 12px; }
 .ra-section + .ra-section { padding-top: 4px; }
-.ra-daily { display: grid; gap: 6px; color: var(--ra-muted); font-size: 12px; }
-.ra-daily strong { color: #f3f4f6; }
-.ra-preset { max-width: 48%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .ra-setup-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .ra-field { display: grid; align-content: start; gap: 5px; min-width: 0; }
 .ra-field > span { font-size: 11px; color: var(--ra-muted); }
 .ra-field > button { min-width: 0; width: 100%; justify-content: space-between; }
-/* Selects and the search field sit on the panel fill, so lift them one step. */
-.ra-panel .ra-field > button[role="combobox"]:not([aria-expanded="true"]),
-.ra-roster-section input { background: var(--bg-elevated); }
-.ra-panel .ra-field > button[role="combobox"]:not([aria-expanded="true"]):hover,
-.ra-roster-section input:hover { background: var(--bg-control); }
+/* Selects sit on the panel fill, so lift them one step. */
+.ra-advanced .ra-field > button[role="combobox"]:not([aria-expanded="true"]) { background: var(--bg-elevated); }
+.ra-advanced .ra-field > button[role="combobox"]:not([aria-expanded="true"]):hover { background: var(--bg-control); }
 .ra-number {
   width: 100%;
   min-width: 0;
@@ -143,7 +131,7 @@
 }
 .ra-number:hover { background: var(--bg-control); }
 .ra-number::placeholder { color: #848b98; }
-.ra-number[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--ra-error-color); }
+.ra-number[aria-invalid="true"] { background: color-mix(in srgb, var(--ra-error-color) 18%, var(--bg-elevated)); color: var(--ra-error-color); }
 .ra-checkbox {
   display: flex;
   align-items: center;
@@ -153,69 +141,13 @@
   font-size: 12px;
   cursor: pointer;
 }
-.ra-checkbox input { accent-color: #d4a853; }
-.ra-pool-settings, .ra-setup-footer { display: grid; justify-items: start; gap: 8px; }
+.ra-checkbox input { accent-color: var(--ra-gold); }
+.ra-pool-settings { display: grid; justify-items: start; gap: 8px; }
 .ra-pool-settings ul { display: flex; flex-wrap: wrap; gap: 4px 9px; color: var(--ra-body); font-size: 12px; }
-.ra-setup-footer .ra-primary { min-height: 38px; padding-inline: 16px; }
 .ra-error { color: var(--ra-error-color); font-size: 12px; }
-
-.ra-selected-targets { display: grid; gap: 4px; }
-.ra-selected-row {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto minmax(0, 120px);
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px 4px 4px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
-}
-.ra-selected-row strong { color: #f3f4f6; font-size: 13px; overflow-wrap: anywhere; }
-.ra-selected-row .ra-number { min-height: 28px; font-size: 12px; background: var(--bg-control); }
-.ra-selected-row .ra-field { grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 4px; }
-.ra-selected-row .ra-field span { font-size: 10px; }
-.ra-selected-row:has(.ra-field) { grid-template-columns: 30px minmax(0, 1fr) auto minmax(88px, 143px); }
-/* Cost frame on champion art (colour from getCostColor via --rarity). */
-.ra-art {
-  flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  border: 1.5px solid var(--rarity, transparent);
-  border-radius: 6px;
-}
+/* Champion art: no frame, the cost is shown by a pill. */
+.ra-art { flex-shrink: 0; width: 30px; height: 30px; border-radius: 6px; }
 .ra-cost { display: inline-flex; align-items: center; gap: 3px; color: var(--ra-gold); font-size: 12px; white-space: nowrap; }
-.ra-roster-section { display: grid; gap: 8px; }
-.ra-roster {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  align-content: start;
-  gap: 4px;
-  max-height: 248px;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-.ra-roster-tile {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  align-items: center;
-  justify-items: start;
-  gap: 6px;
-  min-height: 36px;
-  padding: 4px 8px 4px 4px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  color: var(--ra-body);
-  font-size: 11px;
-  cursor: pointer;
-  transition: background-color 240ms var(--ra-ease), box-shadow 240ms var(--ra-ease);
-}
-.ra-roster-tile > span:nth-child(2) { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; }
-.ra-roster-tile > svg { color: var(--ra-muted); }
-.ra-roster-tile .ra-art { width: 24px; height: 24px; border-radius: 5px; }
-.ra-roster-tile:hover { background: var(--bg-control); }
-.ra-roster-tile[aria-pressed="true"] { color: #f3f4f6; background: var(--bg-control); box-shadow: inset 0 0 0 1px #d4a853; }
-.ra-roster-tile[aria-pressed="true"] > svg { color: var(--ra-gold); }
-.ra-roster-tile:disabled { cursor: default; opacity: .5; }
 
 /* ---- Report ---- */
 .ra-report { display: grid; gap: 10px; min-width: 0; scroll-margin-top: calc(6rem + 8px); }
@@ -273,7 +205,6 @@
 .ra-report-actions > span { flex: 1 1 auto; color: var(--ra-muted); overflow-wrap: anywhere; font-size: 11px; }
 
 @media (max-width: 760px) {
-  .ra-setup-grid { grid-template-columns: minmax(0, 1fr); }
   .ra-report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -289,5 +220,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ra-button, .ra-roster-tile, .ra-number { transition: none; }
+  .ra-button, .ra-number { transition: none; }
 }

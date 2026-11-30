@@ -1,0 +1,122 @@
+/* Config strip under the tiles: targets, quick values, start. Flat; fills and gaps only. */
+.ra-config-wrap { display: grid; grid-template-rows: 1fr; animation: ra-expand 480ms var(--ra-ease) 360ms backwards; }
+.ra-config { min-height: 0; overflow: hidden; display: grid; gap: 12px; padding: 18px; border-radius: 14px; background: var(--bg-panel); }
+.ra-config-swap { display: grid; gap: 16px; animation: ra-swap 320ms var(--ra-ease) both; }
+.ra-config-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.ra-config-head h2 { font-size: 18px; font-weight: 800; color: #f3f4f6; }
+.ra-config-head p { flex-basis: 100%; color: var(--ra-muted); font-size: 13px; }
+
+.ra-config-body { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: 16px 28px; }
+.ra-config-group { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.ra-config-label { color: var(--ra-muted); font-size: 12px; }
+.ra-config-segs { display: flex; flex-wrap: wrap; gap: 14px; }
+/* Segmented control: site primitive, flattened (no hairline, no thumb shadow), gold when active. */
+.ra-config [role="tablist"] { border: 0; background: var(--bg-elevated); }
+.ra-config [role="tablist"] [class*="shadow-"] { box-shadow: none; }
+.ra-config [role="tab"][aria-selected="true"] { color: var(--ra-gold); }
+.ra-config [role="tab"] { min-width: 40px; height: 38px; font-size: 13px; }
+
+.ra-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ra-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 5px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: #f3f4f6;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 240ms var(--ra-ease);
+}
+.ra-chip:hover { background: var(--bg-control); }
+.ra-chip-art { flex-shrink: 0; width: 34px; height: 34px; border-radius: 7px; }
+.ra-chip-x { width: 12px; height: 12px; color: var(--ra-muted); }
+.ra-add {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--ra-muted);
+  cursor: pointer;
+  transition: background-color 240ms var(--ra-ease), color 240ms var(--ra-ease), transform 160ms var(--ra-ease);
+}
+.ra-add:hover { background: var(--bg-control); }
+.ra-add:active { transform: scale(0.98); }
+.ra-add svg { transition: transform 240ms var(--ra-ease); }
+.ra-add[data-open="true"] { color: var(--ra-gold); }
+.ra-add[data-open="true"] svg { transform: rotate(45deg); }
+
+.ra-config-start { display: flex; }
+.ra-config-start .ra-cta { min-width: 160px; }
+.ra-config-notes { display: grid; gap: 4px; }
+.ra-config-notes:empty { display: none; }
+
+/* Target picker (opens from "+") */
+.ra-picker-wrap { overflow: hidden; }
+.ra-picker { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--bg-elevated); }
+.ra-picker input { background: var(--bg-control); }
+.ra-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
+  gap: 4px;
+  max-height: 232px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.ra-roster-tile {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-control);
+  color: var(--ra-body);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 240ms var(--ra-ease), color 240ms var(--ra-ease);
+}
+.ra-roster-tile > span:nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ra-roster-tile .ra-art { width: 24px; height: 24px; border-radius: 5px; }
+.ra-roster-tile:hover { background: var(--bg-drawer); }
+.ra-roster-tile[aria-pressed="true"] { color: var(--ra-gold); font-weight: 700; }
+.ra-roster-tile:disabled { cursor: default; opacity: 0.5; }
+
+/* Advanced (collapsed): same quiet disclosure as Settings */
+.ra-advanced:not([open]) { justify-self: start; }
+.ra-owned { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+
+@media (max-width: 1000px) {
+  .ra-config-body { grid-template-columns: minmax(0, 1fr); }
+  .ra-config-start .ra-cta { flex: 1; }
+}
+
+@media (max-width: 760px) {
+  .ra-config { padding: 16px 14px; }
+  .ra-config-segs { display: grid; gap: 14px; }
+  .ra-config [role="tablist"] { display: flex; width: 100%; }
+  .ra-config [role="tab"] { flex: 1 1 0; min-width: 0; min-height: 40px; }
+  .ra-setup-fields, .ra-owned { grid-template-columns: minmax(0, 1fr); }
+  .ra-roster { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+
+@media (pointer: coarse) {
+  .ra-roster-tile { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-config-wrap, .ra-config-swap { animation: none; }
+  .ra-chip, .ra-add, .ra-add svg, .ra-roster-tile { transition: none; }
+}
