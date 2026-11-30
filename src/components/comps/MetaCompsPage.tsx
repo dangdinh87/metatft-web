@@ -46,6 +46,7 @@ import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompEconomyPanel } from './comp-economy-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { CompItemsPanel, type CompItemHolder } from './comp-items-panel';
+import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
   CheckIcon,
@@ -404,64 +405,8 @@ function getRecommendedAugmentsByTier(comp: MetaComp): Augment[] {
     }
   }
 
-  // Ensure all 3 augment tiers (Silver=1, Gold=2, Prismatic=3) are represented
-  const wantEcon = comp.playstyle === 'Fast 9' || comp.playstyle.startsWith('Slow Roll');
-  for (const tierLevel of [1, 2, 3] as const) {
-    if (result.some((a) => a.tierLevel === tierLevel)) continue;
-    const match = tftData.augments.find(
-      (a) =>
-        a.tierLevel === tierLevel &&
-        !seen.has(a.apiName) &&
-        (a.tierRank === 'S' || a.tierRank === 'A') &&
-        (wantEcon ? a.category === 'Kinh tế' || a.category === 'Trang bị' : a.category === 'Giao tranh')
-    );
-    const fallback =
-      match ??
-      tftData.augments.find(
-        (a) => a.tierLevel === tierLevel && !seen.has(a.apiName) && a.tierRank === 'S'
-      );
-    if (fallback) {
-      seen.add(fallback.apiName);
-      result.push(fallback);
-    }
-  }
-
+  // Only the comp's own augments: never pad missing tiers with generic picks unrelated to the comp
   return result.sort((a, b) => a.tierLevel - b.tierLevel || a.avgPlace - b.avgPlace);
-}
-
-function getRecommendedWisps(comp: MetaComp): TftWisp[] {
-  const wisps = tftData.wisps || [];
-  if (wisps.length === 0) return [];
-
-  const isFast9 = comp.playstyle === 'Fast 9';
-  const hasSummon = comp.tags.some((t) => t.includes('Triệu Hồi') || t.includes('Tinh Nghịch'));
-  const preferredCats: Array<TftWisp['category']> = isFast9
-    ? ['economy', 'combat']
-    : hasSummon
-      ? ['summon', 'combat']
-      : ['combat', 'economy'];
-
-  const pool = wisps
-    .filter((w) => w.tier === 'S' || w.tier === 'A')
-    .sort((a, b) => {
-      const catScoreA = preferredCats.indexOf(a.category) === 0 ? 0 : 1;
-      const catScoreB = preferredCats.indexOf(b.category) === 0 ? 0 : 1;
-      if (catScoreA !== catScoreB) return catScoreA - catScoreB;
-      return (a.tier === 'S' ? 0 : 1) - (b.tier === 'S' ? 0 : 1);
-    });
-
-  // Deterministic offset per comp so comps showcase varied set wisps/instruments
-  const hash = comp.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const picked: TftWisp[] = [];
-  const seen = new Set<string>();
-  for (let i = 0; i < pool.length && picked.length < 3; i++) {
-    const candidate = pool[(hash + i * 3) % pool.length];
-    if (candidate && !seen.has(candidate.apiName)) {
-      seen.add(candidate.apiName);
-      picked.push(candidate);
-    }
-  }
-  return picked;
 }
 
 /** Ids + avg places: equal signatures sort the same, so the list can keep its nodes. */
@@ -518,7 +463,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [bag, setBag] = useState<string[]>([]);
   // Item bag tray opens from its trigger in the filter row; it stays open while the bag filters the list
   const [bagTrayOpen, setBagTrayOpen] = useState(false);
-  const bagTrayVisible = bagTrayOpen || bag.length > 0;
+  // The trigger alone opens/closes the tray (a non-empty bag used to pin it open: the button did nothing)
+  const bagTrayVisible = bagTrayOpen;
   const [expandedId, setExpandedId] = useState<string | null>(() => getInitialExpandedCompId());
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
@@ -640,46 +586,38 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
   // Top 4 Standout Comps for Tactical Hex Pulse Strip
   const metaPulseItems = useMemo(() => {
-    // Only comps with ranked boards behind them can be called best at anything
-    const source = comps.filter(hasObservedSample);
+    // Only comps with enough ranked boards behind them can be called best at anything: a 2-game comp
+    // at 50% firsts must not headline the page (lowSample comps are kept for the list, not the strip)
+    const source = comps.filter((c) => hasObservedSample(c) && !c.lowSample);
     if (source.length === 0) return [];
     const usedIds = new Set<string>();
+    /** First comp of `pool` (already sorted best-first) not featured yet; none → the card is dropped. */
+    const take = (pool: MetaComp[]): MetaComp | undefined => {
+      const pick = pool.find((c) => !usedIds.has(c.id));
+      if (pick) usedIds.add(pick.id);
+      return pick;
+    };
 
-    const topWinComp =
-      [...source].sort((a, b) => b.winRate - a.winRate || a.avgPlace - b.avgPlace)[0] ?? source[0];
-    usedIds.add(topWinComp.id);
-
+    const topWinComp = take([...source].sort((a, b) => b.winRate - a.winRate || a.avgPlace - b.avgPlace));
+    const byTop4 = (a: MetaComp, b: MetaComp) => b.top4Rate - a.top4Rate || a.avgPlace - b.avgPlace;
     const top4Comp =
+      take([...source].filter((c) => !compRequiresEmblem(c) && c.playstyle !== 'Fast 9').sort(byTop4)) ??
+      take([...source].sort(byTop4));
+    const bestRerollComp = take(
       [...source]
-        .filter((c) => !usedIds.has(c.id) && !compRequiresEmblem(c) && c.playstyle !== 'Fast 9')
-        .sort((a, b) => b.top4Rate - a.top4Rate || a.avgPlace - b.avgPlace)[0] ??
-      [...source].filter((c) => !usedIds.has(c.id)).sort((a, b) => b.top4Rate - a.top4Rate)[0] ??
-      source[0];
-    usedIds.add(top4Comp.id);
-
-    const bestRerollComp =
-      [...source]
-        .filter((c) => c.playstyle.startsWith('Slow Roll') && !usedIds.has(c.id))
-        .sort((a, b) => a.avgPlace - b.avgPlace || b.top4Rate - a.top4Rate)[0] ?? source[0];
-    usedIds.add(bestRerollComp.id);
-
+        .filter((c) => c.playstyle.startsWith('Slow Roll'))
+        .sort((a, b) => a.avgPlace - b.avgPlace || b.top4Rate - a.top4Rate)
+    );
+    const strong = (c: MetaComp) => c.tier === 'S' || c.tier === 'A';
     const lowContestedComp =
-      [...source]
-        .filter(
-          (c) =>
-            (c.tier === 'S' || c.tier === 'A') &&
-            c.contested === 'Thấp' &&
-            !compRequiresEmblem(c) &&
-            !usedIds.has(c.id)
-        )
-        .sort((a, b) => a.pickRate - b.pickRate || a.avgPlace - b.avgPlace)[0] ??
-      [...source]
-        .filter((c) => (c.tier === 'S' || c.tier === 'A') && !usedIds.has(c.id))
-        .sort((a, b) => a.pickRate - b.pickRate)[0] ??
-      source[0];
+      take(
+        [...source]
+          .filter((c) => strong(c) && c.contested === 'Thấp' && !compRequiresEmblem(c))
+          .sort((a, b) => a.pickRate - b.pickRate || a.avgPlace - b.avgPlace)
+      ) ?? take([...source].filter(strong).sort((a, b) => a.pickRate - b.pickRate));
 
-    return [
-      {
+    const cards = [
+      topWinComp && {
         key: 'win',
         label: tx('Most 1st places', 'Top 1 nhiều nhất'),
         metric: `${topWinComp.winRate.toFixed(1)}%`,
@@ -687,7 +625,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         sub: `${tx('Avg', 'TB')} ${topWinComp.avgPlace.toFixed(2)} · ${topWinComp.playstyle}`,
         comp: topWinComp,
       },
-      {
+      top4Comp && {
         key: 'top4',
         label: tx('Most top 4s', 'Top 4 ổn định nhất'),
         metric: `${top4Comp.top4Rate.toFixed(1)}%`,
@@ -695,7 +633,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         sub: `${tx('Avg', 'TB')} ${top4Comp.avgPlace.toFixed(2)} · ${top4Comp.playstyle}`,
         comp: top4Comp,
       },
-      {
+      bestRerollComp && {
         key: 'reroll',
         label: tx('Best reroll', 'Reroll tốt nhất'),
         metric: bestRerollComp.avgPlace.toFixed(2),
@@ -703,7 +641,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         sub: `${bestRerollComp.top4Rate.toFixed(1)}% Top 4 · ${bestRerollComp.playstyle}`,
         comp: bestRerollComp,
       },
-      {
+      lowContestedComp && {
         key: 'uncontested',
         label: tx('Strong, rarely played', 'Mạnh mà ít người chơi'),
         metric: `${lowContestedComp.pickRate.toFixed(2)}%`,
@@ -715,6 +653,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         comp: lowContestedComp,
       },
     ];
+    return cards.filter((c): c is NonNullable<typeof c> => Boolean(c));
   }, [comps, lang]);
 
   const effectiveSort: SortKey = bag.length >= 2 ? sortBy : sortBy === 'bagFit' ? 'avgPlace' : sortBy;
@@ -825,6 +764,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           }
           return tierDiff || a.avgPlace - b.avgPlace;
         };
+        // Comps without a trend stay last in both directions (reversing must not float them to the top)
+        if (effectiveSort === 'trend' && !a.patchTrend !== !b.patchTrend) return a.patchTrend ? -1 : 1;
         return sortReversed ? -byColumn() : byColumn();
       });
   }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, sortReversed, bag.length, bagFitMap, pinnedIds]);
@@ -874,11 +815,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
   const handleCopyRiotCode = useCallback(async (comp: MetaComp) => {
     const code = encodeRiotTeamCode(comp.units);
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      // Clipboard fallback ignored if blocked
-    }
+    // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
+    if (!(await copyText(code))) return;
     setCopiedCodeId(comp.id);
     window.setTimeout(() => {
       setCopiedCodeId((prev) => (prev === comp.id ? null : prev));
@@ -903,11 +841,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         '',
         `${url.pathname}${url.search}${url.hash}`
       );
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-      } catch {
-        // Ignore clipboard errors
-      }
+      if (!(await copyText(shareUrl))) return;
       setCopiedShareId(comp.id);
       window.setTimeout(() => {
         setCopiedShareId((prev) => (prev === comp.id ? null : prev));
@@ -1432,8 +1366,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     };
     add(coreRoles.primaryCarry, coreRoles.carryChamp, 'carry', carryBisCombos, carryAltItems);
     add(coreRoles.primaryTank, coreRoles.tankChamp, 'tank', tankBisCombos, tankAltItems);
+    // Every other unit the comp itemizes (secondary carries, utility holders), board order
+    const shown = new Set(out.map((h) => h.unit.champId));
+    for (const u of sortedUnits) {
+      if (shown.has(u.champId) || u.items.length === 0) continue;
+      shown.add(u.champId);
+      add(u, champById.get(u.champId), 'flex', buildUnitBisCombos(comp, u), []);
+    }
     return out;
-  }, [coreRoles, carryBisCombos, tankBisCombos, carryAltItems, tankAltItems]);
+  }, [comp, sortedUnits, coreRoles, carryBisCombos, tankBisCombos, carryAltItems, tankAltItems]);
 
   const timings = useMemo(
     () => (expanded ? getLevelTimings(comp.playstyle) : []),
@@ -1446,10 +1387,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     [expanded, comp]
   );
 
-  const recommendedWisps = useMemo(
-    () => (expanded ? getRecommendedWisps(comp) : []),
-    [expanded, comp]
-  );
+  // Wisps were picked from a hash of the comp id ("variety"), not from any data about the comp: none
+  // until a real per-comp source exists (Set 19 has no wisps anyway)
+  const recommendedWisps: TftWisp[] = [];
+  const hasAugmentsContent =
+    recommendedAugments.length + recommendedWisps.length + uniqueGuideNotes(localized.guide).length > 0;
 
   const bagCraftableSet = useMemo(
     () => new Set((bagFit?.craftableItems ?? []).map((i) => i.apiName)),
@@ -1760,7 +1702,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                     ['economy', tx('Economy', 'Tiêu vàng')],
                     ['augments', tx('Augments', 'Lõi & Bùa')],
                   ] as const
-                ).map(([tabKey, tabLabel]) => (
+                )
+                  // No augments, wisps or notes for this comp: hide the tab rather than open an empty box
+                  .filter(([tabKey]) => tabKey !== 'augments' || hasAugmentsContent)
+                  .map(([tabKey, tabLabel]) => (
                   <button
                     key={tabKey}
                     type="button"

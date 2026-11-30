@@ -863,6 +863,28 @@ function observedBoardSignals(
   };
 }
 
+/**
+ * The augments players actually took on this comp's ranked boards, most picked first (ties: better
+ * average placement). Real picks only: an augment needs at least 2 boards; none observed → [].
+ */
+function observedTopAugments(boards: ParsedBoardRecord[], limit: number): string[] {
+  const stats = new Map<string, { n: number; placeSum: number }>();
+  for (const b of boards) {
+    for (const id of new Set(b.augments)) {
+      if (!augmentById.has(id)) continue;
+      const st = stats.get(id) ?? { n: 0, placeSum: 0 };
+      st.n += 1;
+      st.placeSum += b.placement;
+      stats.set(id, st);
+    }
+  }
+  return [...stats.entries()]
+    .filter(([, st]) => st.n >= 2)
+    .sort((a, b) => b[1].n - a[1].n || a[1].placeSum / a[1].n - b[1].placeSum / b[1].n)
+    .slice(0, limit)
+    .map(([id]) => id);
+}
+
 function buildDiscoveredLiveComp(
   clusterId: string,
   boards: ParsedBoardRecord[],
@@ -910,12 +932,10 @@ function buildDiscoveredLiveComp(
       if (it?.composition.length === 2) compComponents.push(...it.composition);
     }
   }
-  const carouselPriority =
-    compComponents.length >= 2
-      ? Array.from(new Set(compComponents)).slice(0, 3)
-      : ['TFT_Item_BFSword', 'TFT_Item_RecurveBow', 'TFT_Item_TearOfTheGoddess'];
+  // Only components the comp's own carries build from; no generic fallback (the panel hides an empty list)
+  const carouselPriority = compComponents.length >= 2 ? Array.from(new Set(compComponents)).slice(0, 3) : [];
 
-  const bestAugments = tftData.augments.slice(0, 3).map((a) => a.apiName);
+  const bestAugments = observedTopAugments(boards, 3);
 
   const nameVi =
     topTraitsVi[0] && carryNamesVi[0]
@@ -945,7 +965,7 @@ function buildDiscoveredLiveComp(
     carouselPriority,
     bestAugments,
     whenToPlay: [
-      `Đội hình nổi lên từ các trận xếp hạng (hạng TB #${metrics.avgPlace.toFixed(2)}).`,
+      'Đội hình nổi lên từ các trận xếp hạng.',
       `Khởi đầu thuận lợi với mảnh đồ chuẩn cho ${carryNamesVi[0] || 'chủ lực'}.`,
     ],
     guide: [

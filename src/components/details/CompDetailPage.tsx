@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { copyText } from '../../lib/ui/copy-text';
 import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
@@ -664,44 +665,7 @@ function getRecommendedAugments(comp: MetaComp): Augment[] {
     }
   }
 
-  const wantEcon = comp.playstyle === 'Fast 9' || comp.playstyle.startsWith('Slow Roll');
-  for (const tierLevel of [1, 2, 3] as const) {
-    const existingForTier = result.filter((a) => a.tierLevel === tierLevel).length;
-    if (existingForTier >= 2) continue;
-
-    const candidates = tftData.augments
-      .filter(
-        (a) =>
-          a.tierLevel === tierLevel &&
-          !seen.has(a.apiName) &&
-          (a.tierRank === 'S' || a.tierRank === 'A')
-      )
-      .sort((a, b) => {
-        const prefA = wantEcon
-          ? a.category === 'Kinh tế' || a.category === 'Trang bị'
-            ? 0
-            : 1
-          : a.category === 'Giao tranh'
-            ? 0
-            : 1;
-        const prefB = wantEcon
-          ? b.category === 'Kinh tế' || b.category === 'Trang bị'
-            ? 0
-            : 1
-          : b.category === 'Giao tranh'
-            ? 0
-            : 1;
-        if (prefA !== prefB) return prefA - prefB;
-        return a.avgPlace - b.avgPlace;
-      });
-
-    for (const c of candidates) {
-      if (result.filter((a) => a.tierLevel === tierLevel).length >= 2) break;
-      seen.add(c.apiName);
-      result.push(c);
-    }
-  }
-
+  // Only the comp's own augments: never pad tiers with generic picks unrelated to the comp
   return result.sort((a, b) => a.tierLevel - b.tierLevel || a.avgPlace - b.avgPlace).slice(0, 6);
 }
 
@@ -827,23 +791,19 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
   const comp = useMemo(() => comps.find((c) => c.id === id), [comps, id]);
 
-  const handleCopyRiotCode = useCallback(() => {
+  const handleCopyRiotCode = useCallback(async () => {
     if (!comp) return;
-    const code = encodeRiotTeamCode(comp.units);
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(code).catch(() => undefined);
-    }
+    // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
+    if (!(await copyText(encodeRiotTeamCode(comp.units)))) return;
     setCodeCopied(true);
     window.setTimeout(() => setCodeCopied(false), 2000);
   }, [comp]);
 
-  const handleCopyShareUrl = useCallback(() => {
+  const handleCopyShareUrl = useCallback(async () => {
     if (!comp || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     url.searchParams.set('comp', comp.id);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url.toString()).catch(() => undefined);
-    }
+    if (!(await copyText(url.toString()))) return;
     setLinkCopied(true);
     window.setTimeout(() => setLinkCopied(false), 2000);
   }, [comp]);

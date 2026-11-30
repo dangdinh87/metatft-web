@@ -25,7 +25,7 @@ import { DrawerSectionTitle } from './comp-list-ui';
 export interface CompItemHolder {
   unit: BoardUnit;
   champ: Champion;
-  role: 'carry' | 'tank';
+  role: 'carry' | 'tank' | 'flex';
   /** Observed combos, best first. Empty → `guideItems` is shown without numbers. */
   combos: ItemComboStat[];
   /** Hand-authored build (already resolved to known item ids). */
@@ -69,7 +69,7 @@ const HolderRow: React.FC<{ holder: CompItemHolder; bagCraftable: Set<string> }>
         <div className="min-w-0">
           <div className="text-sm font-bold text-white truncate">{locName(holder.champ)}</div>
           <div className="text-xs text-[#9CA3AF]">
-            {holder.role === 'carry' ? tx('Carry', 'Chủ lực') : tx('Tank', 'Đỡ đòn')}
+            {holder.role === 'carry' ? tx('Carry', 'Chủ lực') : holder.role === 'tank' ? tx('Tank', 'Đỡ đòn') : tx('Support', 'Phụ')}
           </div>
         </div>
       </div>
