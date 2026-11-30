@@ -55,10 +55,12 @@
   "vars": {
     // Canonical production origin (canonicals, hreflang, sitemap, OG URLs)
     "SITE_URL": "https://metatft.cc",
-    // Riot requests per 15-min cron tick (VN2 gets ~75%) → ~30 ranked matches/tick, ~2,000+/day.
-    // Needs Workers Paid: Free caps an invocation at 50 fetches AND 50 D1 queries, and each match
-    // costs ~2-3 D1 queries. With a Riot production key, raise to 300-600.
-    "CRAWL_FETCH_BUDGET": "45"
+    // Riot requests per 15-min cron tick: VN2 ~40%, two rotating servers ~30% each → ~6,000+
+    // ranked matches/day. Sized for a Riot DEV key (100 requests / 2 min per routing cluster): no
+    // cluster gets more than ~70 per tick, leaving room for live player lookups on the same key.
+    // Needs Workers Paid (Free caps an invocation at 50 fetches + 50 D1 queries).
+    // With a Riot production key, raise to 300-600.
+    "CRAWL_FETCH_BUDGET": "100"
   },
   "observability": {
     "enabled": true,

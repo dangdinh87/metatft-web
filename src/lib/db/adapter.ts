@@ -420,6 +420,15 @@ export async function resolveQueuedMatch(
   }
 }
 
+/** Mark still-pending IDs discovered before `beforeMs` as skipped (they belong to the previous set) */
+export async function skipQueuedMatchesBefore(db: DbAdapter, region: string, beforeMs: number): Promise<void> {
+  await db.ensureInitialized();
+  await db.execute('UPDATE crawl_match_queue SET status = 1 WHERE region = ? AND status = 0 AND discovered_at < ?', [
+    region,
+    beforeMs,
+  ]);
+}
+
 /** Keep the queue bounded: forget skipped IDs and stale pending IDs older than `maxAgeMs` */
 export async function pruneCrawlQueue(db: DbAdapter, region: string, nowMs: number, maxAgeMs: number): Promise<void> {
   await db.ensureInitialized();

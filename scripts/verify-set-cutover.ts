@@ -9,6 +9,7 @@
  * analysis). Exits 1 when a check fails. Bundled by esbuild (see package.json), so it needs the
  * gitignored src/data files in place.
  */
+import { decodeRawMatch } from '../src/lib/db/raw-match-codec';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -218,6 +219,25 @@ check(
   'observed comp shows real numbers from the boards',
   Boolean(observed) && (observed!.gamesSampled ?? 0) > 0 && observed!.avgPlace !== 4.5 && (observed!.placeHist?.length ?? 0) === 8,
   observed ? `games ${observed.gamesSampled}, avg ${observed.avgPlace}` : 'missing'
+);
+
+// PBE-rate sets bridge launch day: live rates are blended with the seed's PBE rates, not shown raw
+if (pbe && observed) {
+  const seed = META_COMPS.find((c) => c.id === comp.id)!;
+  check(
+    'PBE-rate set blends early live rates with the PBE seed',
+    observed.pbeBlended === true && observed.lowSample === false && observed.avgPlace !== seed.avgPlace,
+    `seed ${seed.avgPlace} → blended ${observed.avgPlace}`
+  );
+}
+
+// Stored payloads are gzip-encoded and still decode to the original match
+const stored = await db.queryFirst<{ raw_json: string }>('SELECT raw_json FROM matches WHERE match_id = ?', ['VN2_9000']);
+const decoded = stored ? await decodeRawMatch<{ metadata?: { match_id?: string } }>(stored.raw_json) : null;
+check(
+  'match payload is stored compressed and decodes back',
+  Boolean(stored?.raw_json.startsWith('gz:')) && decoded?.metadata?.match_id === 'VN2_9000',
+  stored ? `${stored.raw_json.length} chars` : 'missing'
 );
 
 cleanup();

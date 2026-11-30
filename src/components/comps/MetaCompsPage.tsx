@@ -1080,14 +1080,22 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </div>
       )}
 
-      {/* Bundled PBE numbers are shown until ranked games exist: say so in one quiet line */}
-      {tftData.provisional && tftData.pbeStats && !comps.some((c) => c.isLiveClustered) && (
+      {/* Bundled PBE numbers are shown (alone or blended into early ranked games): say so in one quiet line */}
+      {tftData.provisional &&
+        tftData.pbeStats &&
+        (!comps.some((c) => c.isLiveClustered) || comps.some((c) => c.pbeBlended)) && (
         <p className="text-[12px] text-[#8B919C]">
-          {tx(
-            'Rates from PBE games until Set {n} ranked data arrives.',
-            'Tỉ lệ tạm tính từ máy chủ PBE, sẽ thay bằng trận rank thật khi Mùa {n} ra mắt.',
-            { n: tftData.setNumber }
-          )}
+          {comps.some((c) => c.pbeBlended)
+            ? tx(
+                'Early Set {n} ranked games blended with PBE rates, shifting to ranked only as games add up.',
+                'Tỉ lệ đầu mùa kết hợp trận rank thật với số liệu PBE, dần chuyển hẳn sang trận rank.',
+                { n: tftData.setNumber }
+              )
+            : tx(
+                'Rates from PBE games until Set {n} ranked data arrives.',
+                'Tỉ lệ tạm tính từ máy chủ PBE, sẽ thay bằng trận rank thật khi Mùa {n} ra mắt.',
+                { n: tftData.setNumber }
+              )}
         </p>
       )}
       {/* Filter bar (MetaTFT-style): filters on the left, sort + search on the right */}

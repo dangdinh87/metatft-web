@@ -27,14 +27,23 @@ export interface SetInfo {
   status: SetStatus;
   nameVi: string;
   nameEn: string;
+  /**
+   * When ranked games of this set can first exist (UTC, a little before the earliest region's patch).
+   * The match crawler asks Riot only for games after this, so pre-launch ticks spend no requests on
+   * old-set games it would throw away (dev keys: 100 requests / 2 min).
+   */
+  rankedStartUtc?: string;
 }
 
 export const SETS: readonly SetInfo[] = [
-  { setNumber: 19, patch: '19.1', status: 'live', nameVi: 'Nhạc Hội Muôn Màu', nameEn: 'Prismatic Tour' },
+  { setNumber: 19, patch: '19.1', status: 'live', nameVi: 'Nhạc Hội Muôn Màu', nameEn: 'Prismatic Tour', rankedStartUtc: '2026-12-01T12:00:00Z' },
   { setNumber: 18, patch: '18.7', status: 'archive', nameVi: 'Khu Rừng Mê Hoặc', nameEn: 'Enchanted Wilds' },
 ];
 
 export const LIVE_SET_NUMBER = SETS.find((s) => s.status === 'live')!.setNumber;
+
+/** Epoch ms of the live set's first possible ranked game; 0 when unknown (crawl everything) */
+export const LIVE_SET_RANKED_START_MS = Date.parse(SETS.find((s) => s.status === 'live')!.rankedStartUtc ?? '') || 0;
 
 const STORAGE_KEY = 'metatft:set';
 

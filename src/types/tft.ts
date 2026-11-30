@@ -283,6 +283,8 @@ export interface MetaComp {
   hexHeatmap?: HexHeatPoint[];
   updatedAt?: string;
   isLiveClustered?: boolean;
+  /** Live rates still blended with the bundled PBE rates (provisional set with pbeStats) */
+  pbeBlended?: boolean;
   /** Too few ranked boards for the stats to be trusted — UI should de-emphasise and say so */
   lowSample?: boolean;
 }

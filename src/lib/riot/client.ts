@@ -1,4 +1,5 @@
 import type { RegionCode, StatsRegion } from '../../types/tft';
+import { decodeRawMatch } from '../db/raw-match-codec';
 import { getExistingMatchIds, type DbAdapter } from '../db/adapter';
 
 export interface RiotRegionRouting {
@@ -545,7 +546,7 @@ export class RiotApiClient {
       if (stored?.raw_json) {
         try {
           return {
-            match: JSON.parse(stored.raw_json) as RiotMatchDto,
+            match: await decodeRawMatch<RiotMatchDto>(stored.raw_json),
             fromDb: true,
           };
         } catch {

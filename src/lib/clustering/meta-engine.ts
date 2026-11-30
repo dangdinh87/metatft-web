@@ -10,6 +10,8 @@ import {
   traitByName,
 } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
+import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
+import { encodeRawMatch } from '../db/raw-match-codec';
 import type {
   BoardUnit,
   EntityStatRow,
@@ -50,6 +52,7 @@ import {
   replaceHighEloCrawlPlayers,
   resolveQueuedMatch,
   setLadderCursor,
+  skipQueuedMatchesBefore,
   takePendingMatchIds,
   upsertCrawlPlayers,
   type MatchScope,
@@ -520,7 +523,7 @@ export async function ingestRiotMatch(
     patch: extractPatchFromVersion(info.game_version),
     queue_id: queueId,
     tft_set_number: setNum,
-    raw_json: JSON.stringify(match),
+    raw_json: await encodeRawMatch(match),
     ingested_at: now,
   };
 
@@ -999,6 +1002,37 @@ const ANALYSIS_BOARD_LIMIT = 12_000;
 /** Below this many analysed matches, hand-authored archetypes without live boards are still listed (flagged) */
 const MIN_MATCHES_TO_DROP_UNSEEN_ARCHETYPES = 100;
 
+/**
+ * Launch-day bridge for a provisional set with owner-approved PBE rates (`pbeStats`): a comp's live
+ * rates are blended with its bundled PBE rates, the PBE side worth at most this many games. Early
+ * on the tier list stays close to PBE; after a few hundred ranked games it is almost purely live.
+ */
+const PBE_PRIOR_GAMES = 40;
+
+interface BlendedRates {
+  avgPlace: number;
+  top4Rate: number;
+  winRate: number;
+  priorGames: number;
+}
+
+function blendWithPbeRates(
+  arch: MetaComp,
+  live: { avgPlace: number; top4Rate: number; winRate: number },
+  n: number
+): BlendedRates | null {
+  if (!tftData.pbeStats || !(arch.gamesSampled && arch.gamesSampled > 0)) return null;
+  const k = Math.min(PBE_PRIOR_GAMES, arch.gamesSampled);
+  const mix = (liveV: number, pbeV: number | undefined) =>
+    typeof pbeV === 'number' && Number.isFinite(pbeV) ? (liveV * n + pbeV * k) / (n + k) : liveV;
+  return {
+    avgPlace: round2(mix(live.avgPlace, arch.avgPlace)),
+    top4Rate: round1(mix(live.top4Rate, arch.top4Rate)),
+    winRate: round1(mix(live.winRate, arch.winRate)),
+    priorGames: k,
+  };
+}
+
 function shrunkAvgPlace(avgPlace: number, games: number): number {
   return (avgPlace * games + 4.5 * TIER_PRIOR_GAMES) / (games + TIER_PRIOR_GAMES);
 }
@@ -1011,7 +1045,9 @@ export function compareCompsForTierList(a: MetaComp, b: MetaComp): number {
   if (low !== 0) return low;
   const tier = (TIER_SORT_ORDER[a.tier] ?? 3) - (TIER_SORT_ORDER[b.tier] ?? 3);
   if (tier !== 0) return tier;
-  return shrunkAvgPlace(a.avgPlace, a.gamesSampled ?? 0) - shrunkAvgPlace(b.avgPlace, b.gamesSampled ?? 0);
+  // A PBE-blended average already carries its prior games, so it is shrunk less
+  const weight = (c: MetaComp) => (c.gamesSampled ?? 0) + (c.pbeBlended ? PBE_PRIOR_GAMES : 0);
+  return shrunkAvgPlace(a.avgPlace, weight(a)) - shrunkAvgPlace(b.avgPlace, weight(b));
 }
 
 interface AnalysisScope {
@@ -1107,18 +1143,20 @@ export async function rebuildRegionAnalytics(
     const metrics = computeClusterMetricsForBoards(clusterBoards, totalBoards, arch.units);
     const { nameEn, subtitleEn } = localizeCompEnglishFields(arch);
     const n = metrics.gamesSampled;
+    const blended = blendWithPbeRates(arch, metrics, n);
+    const rates = blended ?? metrics;
 
     mergedComps.push({
       ...arch,
       nameEn,
       subtitleEn,
       // Rank on the shrunk average so a lucky handful of games can't top the list; show the raw numbers
-      tier: tierFromAvgPlace(shrunkAvgPlace(metrics.avgPlace, n), 4.5),
+      tier: tierFromAvgPlace(blended ? rates.avgPlace : shrunkAvgPlace(metrics.avgPlace, n), 4.5),
       contested:
         metrics.pickRate >= 6.5 ? 'Cao' : metrics.pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
-      avgPlace: metrics.avgPlace,
-      top4Rate: metrics.top4Rate,
-      winRate: metrics.winRate,
+      avgPlace: rates.avgPlace,
+      top4Rate: rates.top4Rate,
+      winRate: rates.winRate,
       pickRate: metrics.pickRate,
       gamesSampled: n,
       placeHist: metrics.placeHist,
@@ -1130,7 +1168,9 @@ export async function rebuildRegionAnalytics(
       ...observedBoardSignals(clusterBoards, patchPair),
       updatedAt: nowIso,
       isLiveClustered: true,
-      lowSample: n < MIN_RELIABLE_GAMES,
+      // The PBE prior counts toward trust: a blended comp isn't hidden at the bottom on launch day
+      lowSample: n + (blended?.priorGames ?? 0) < MIN_RELIABLE_GAMES,
+      ...(blended ? { pbeBlended: true } : {}),
     });
   }
 
@@ -1729,8 +1769,17 @@ export async function syncRegionMatches(
       stop = res.stop;
     }
 
+    // Before the live set's ranked launch every queued or listed game is an old-set game we'd skip:
+    // keep paging the ladders (that roster seeds launch day) but spend nothing on matches.
+    const rankedOpen = tickStart >= LIVE_SET_RANKED_START_MS;
+    // IDs queued before launch can only be old-set games; drop them so launch-day budget goes to new ones
+    if (rankedOpen && LIVE_SET_RANKED_START_MS > 0) {
+      await skipQueuedMatchesBefore(db, region, LIVE_SET_RANKED_START_MS);
+    }
+    const rankedStartSec = Math.floor(LIVE_SET_RANKED_START_MS / 1000);
+
     const exhaustedGroups = new Set<number>();
-    while (!stop && used < budget) {
+    while (rankedOpen && !stop && used < budget) {
       const pending = await takePendingMatchIds(db, region, Math.min(25, budget - used));
 
       if (pending.length === 0) {
@@ -1745,10 +1794,13 @@ export async function syncRegionMatches(
         for (const pl of players) {
           if (stop || used >= budget) break;
           used += 1;
-          const sinceSec =
+          // Never ask for games older than the live set's ranked launch (they'd all be skipped)
+          const sinceSec = Math.max(
+            rankedStartSec,
             pl.last_crawled_at > 0
               ? Math.floor(pl.last_crawled_at / 1000) - 3_600
-              : Math.floor(tickStart / 1000) - FIRST_CRAWL_LOOKBACK_SEC;
+              : Math.floor(tickStart / 1000) - FIRST_CRAWL_LOOKBACK_SEC
+          );
           try {
             const ids = await riotClient.getMatchIdsByPuuid(region, pl.puuid, MATCH_IDS_PER_PLAYER, sinceSec);
             await enqueueMatchIds(db, region, ids, RANK_LEVEL[pl.tier] ?? 1, Date.now());
