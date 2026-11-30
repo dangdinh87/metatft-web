@@ -232,7 +232,8 @@ function validateWorkerRiotId(
   rawRiotId: string,
   fallbackRegion: RegionCode
 ): { valid: boolean; gameName: string; tagLine: string; error?: string } {
-  const trimmed = String(rawRiotId || '').trim();
+  // NFC: a Vietnamese name typed with combining marks must match the precomposed one Riot stores
+  const trimmed = String(rawRiotId || '').normalize('NFC').trim();
   if (!trimmed || trimmed.length > 44 || /[/\\<>%`\x00-\x1f\x7f]|\.\./.test(trimmed)) {
     return { valid: false, gameName: '', tagLine: '', error: 'Riot ID không hợp lệ.' };
   }
@@ -243,7 +244,7 @@ function validateWorkerRiotId(
   const gameName = parts[0].trim();
   // No '#': Riot's default tag for the region (KR → KR1, EUW1 → EUW), not the region code itself
   const tagLine = (parts.length === 2 ? parts[1] : DEFAULT_TAG_BY_REGION[fallbackRegion] ?? fallbackRegion).trim();
-  if (gameName.length < 1 || gameName.length > 24 || !/^[a-zA-Z0-9]{2,8}$/.test(tagLine)) {
+  if (gameName.length < 1 || gameName.length > 24 || !/^[\p{L}\p{N}]{2,8}$/u.test(tagLine)) {
     return { valid: false, gameName: '', tagLine: '', error: 'Định dạng Tên#TAG không hợp lệ.' };
   }
   return { valid: true, gameName, tagLine };
