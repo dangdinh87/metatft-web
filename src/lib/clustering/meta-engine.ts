@@ -1892,7 +1892,6 @@ const TIER_EN_LABELS: Record<string, string> = {
   IRON: 'Iron',
 };
 
-const LP_DELTA_BY_PLACE = [42, 30, 19, 10, -10, -21, -33, -46];
 
 export function formatTimeAgo(epochMs?: number, lang: 'vi' | 'en' = 'vi'): string {
   if (!epochMs) return lang === 'en' ? 'Just now' : 'Gần đây';
@@ -2319,7 +2318,6 @@ export async function lookupOrFetchPlayerProfile(
       matches.push({
         matchId: mid,
         placement: me.placement,
-        lpDelta: LP_DELTA_BY_PLACE[Math.min(7, Math.max(0, me.placement - 1))],
         level: me.level || 8,
         timeAgo: formatTimeAgo(info.game_datetime, 'vi'),
         duration: `${durMin}:${durRem}`,
@@ -2363,13 +2361,6 @@ export async function lookupOrFetchPlayerProfile(
         ? round1((placements.filter((p) => p === 1).length / placements.length) * 100)
         : 12.5;
 
-    const recentLpTrend: number[] = [];
-    let cursorLp = lp;
-    for (const p of placements) {
-      recentLpTrend.unshift(cursorLp);
-      cursorLp = Math.max(0, cursorLp - LP_DELTA_BY_PLACE[Math.min(7, Math.max(0, p - 1))]);
-    }
-
     const profile: PlayerProfile = {
       riotId: resolvedId,
       puuid,
@@ -2380,14 +2371,11 @@ export async function lookupOrFetchPlayerProfile(
       tierName: tierVi,
       tierKey,
       lp,
-      regionRank: lp >= 1000 ? 42 : 310,
-      topPercent: lp >= 1000 ? 0.08 : 1.4,
       gamesPlayed: totalGames,
       avgPlace,
       top4Rate,
       winRate,
       recentPlacements: placements,
-      recentLpTrend: recentLpTrend.length >= 2 ? recentLpTrend : [Math.max(0, lp - 20), lp],
       matches,
       source: 'live',
     };

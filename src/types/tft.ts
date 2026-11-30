@@ -348,7 +348,8 @@ export interface LobbyParticipant {
 export interface MatchParticipant {
   matchId?: string;
   placement: number;
-  lpDelta: number;
+  /** Riot's match API has no LP change: only set when known, never estimated from placement. */
+  lpDelta?: number;
   level: number;
   timeAgo: string;
   duration: string;
@@ -371,14 +372,16 @@ export interface PlayerProfile {
   tierName: string;
   tierKey?: string;
   lp: number;
-  regionRank: number;
-  topPercent: number;
+  /** Only when a real ladder position is known (never estimated). */
+  regionRank?: number;
+  topPercent?: number;
   gamesPlayed: number;
   avgPlace: number;
   top4Rate: number;
   winRate: number;
   recentPlacements: number[];
-  recentLpTrend: number[];
+  /** Only from real LP snapshots; RankHistoryChart reads rank_snapshots instead. */
+  recentLpTrend?: number[];
   matches: MatchParticipant[];
   source?: 'live' | 'demo';
 }

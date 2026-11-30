@@ -12,7 +12,6 @@ import {
 } from '../../data/gameData';
 import { onActiveSetChange } from '../../data/set-registry';
 import { META_COMPS } from '../../data/metaComps';
-import { buildDemoLeaderboard, findOrCreatePlayer } from '../../data/mockPlayers';
 import type {
   BoardUnit,
   LeaderboardEntry,
@@ -84,12 +83,6 @@ const requestLeakWithLang = requestLeakFinder as (
   profile: PlayerProfile,
   lang?: Language
 ) => ReturnType<typeof requestLeakFinder>;
-
-function toLegacyMockRegion(reg: RegionCode): 'VN2' | 'KR' | 'NA1' | 'EUW1' {
-  if (reg === 'OC1') return 'NA1';
-  if (reg === 'JP1') return 'KR';
-  return reg;
-}
 
 function normalizeUnits(units: BoardUnit[]): BoardUnit[] {
   return (units || []).map((u) => ({
@@ -373,6 +366,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [leaderboardIsDemo, setLeaderboardIsDemo] = useState(false);
   const [loadingLb, setLoadingLb] = useState(false);
+  const [lbFailed, setLbFailed] = useState(false);
+  const lbSeqRef = useRef(0);
   const showLbSkeleton = useDelayedLoading(loadingLb && leaderboard.length === 0);
   const [regionBusy, markRegionBusy] = useBusyUntilDataLands();
 
@@ -408,12 +403,16 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         setProfile(null);
         const rawErr = res.error || '';
         const isRateLimit = /quá nhanh|giới hạn|thử lại sau|429|rate|too many/i.test(rawErr);
-        setApiError(isRateLimit ? t('players.errorRateLimit') : t('players.errorNotFound'));
+        const isNotFound = /không tìm thấy|not found|404|không tồn tại/i.test(rawErr);
+        setApiError(
+          isRateLimit ? t('players.errorRateLimit') : isNotFound ? t('players.errorNotFound') : riotUnavailable()
+        );
       } else if (res.profile) {
         setProfile(normalizeProfileItems(res.profile, reg));
       } else {
-        const demo = findOrCreatePlayer(trimmed, toLegacyMockRegion(reg));
-        setProfile(normalizeProfileItems({ ...demo, region: reg }, reg));
+        // No profile and no error: the API is unreachable. Never invent a sample player in its place.
+        setProfile(null);
+        setApiError(riotUnavailable());
       }
     } finally {
       if (seq === reqSeqRef.current) {
@@ -423,18 +422,29 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   };
 
   const loadLeaderboard = async (reg: RegionCode) => {
+    // Latest request wins: a slow VN2 answer must not overwrite the KR ladder picked after it
+    const seq = ++lbSeqRef.current;
     setLoadingLb(true);
+    setLbFailed(false);
     try {
       const res = await fetchRiotLeaderboard(reg);
+      if (seq !== lbSeqRef.current) return;
       if (res.entries && res.entries.length > 0) {
         setLeaderboard(res.entries);
         setLeaderboardIsDemo(res.mode !== 'live');
       } else {
-        setLeaderboard(buildDemoLeaderboard(toLegacyMockRegion(reg)));
-        setLeaderboardIsDemo(true);
+        // Riot unreachable (e.g. the dev key expired): say so, never show a made-up ladder
+        setLeaderboard([]);
+        setLeaderboardIsDemo(false);
+        setLbFailed(res.mode !== 'live');
+      }
+    } catch {
+      if (seq === lbSeqRef.current) {
+        setLeaderboard([]);
+        setLbFailed(true);
       }
     } finally {
-      setLoadingLb(false);
+      if (seq === lbSeqRef.current) setLoadingLb(false);
     }
   };
 
@@ -559,22 +569,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     return { topChamps, topTraits };
   }, [profile?.matches]);
 
-  const sparklinePath = useMemo(() => {
-    const pts = profile?.recentLpTrend;
-    if (!pts || pts.length < 2) return '';
-    const min = Math.min(...pts);
-    const max = Math.max(...pts);
-    const span = Math.max(1, max - min);
-    const w = 280;
-    const h = 44;
-    return pts
-      .map((val, idx) => {
-        const x = (idx / (pts.length - 1)) * w;
-        const y = h - ((val - min) / span) * (h - 8) - 4;
-        return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(' ');
-  }, [profile?.recentLpTrend]);
+
 
 
   // Placement color by meaning only: amber for 1st, neutral for top 4, dim for bottom 4.
@@ -630,11 +625,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             {tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })}
           </h2>
           <span className="text-[12px] text-[#9CA3AF]">
-            {leaderboard.length > 0 && (
-              <>
-                <Num>{leaderboard.length}</Num> {tx('players', 'kỳ thủ')}
-              </>
-            )}
+
           </span>
         </div>
 
@@ -651,10 +642,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 <th className="py-2 px-2 font-medium">Riot ID</th>
                 {mixedTiers && <th className="py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>}
                 <th className="py-2 px-2 w-20 text-right font-medium">{lpUnit}</th>
-                <th className="py-2 px-2 w-28 text-right font-medium">
-                  {tx('Top 4 / bottom 4', 'Top 4 / Bot 4')}
-                </th>
-                <th className="py-2 pl-2 pr-2 w-20 text-right font-medium">Top 4</th>
+                {/* Riot's TFT league entries count wins = 1st places, losses = 2nd–8th (not top/bottom 4) */}
+                <th className="py-2 px-2 w-24 text-right font-medium">{tx('1st places', 'Số lần nhất')}</th>
+                <th className="py-2 pl-2 pr-2 w-20 text-right font-medium">{tx('1st %', '% nhất')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
@@ -713,7 +703,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     )}
                     <td className="px-2 text-right font-mono-num text-[#F3F4F6]">{row.lp}</td>
                     <td className="px-2 text-right font-mono-num text-[#9CA3AF]">
-                      {row.wins} / {row.losses}
+                      {row.wins}
                     </td>
                     <td className="pl-2 pr-2 text-right font-mono-num text-[#E5E7EB]">{row.winRate}%</td>
                   </tr>
@@ -730,7 +720,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           )}
           {leaderboard.length === 0 && !loadingLb && (
             <p className="px-2 py-8 text-center text-[12px] text-[#9CA3AF]">
-              {tx('No data yet.', 'Chưa có dữ liệu.')}
+              {lbFailed ? riotUnavailable() : tx('No data yet.', 'Chưa có dữ liệu.')}
             </p>
           )}
         </div>
@@ -740,8 +730,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
   const renderProfile = (profile: PlayerProfile) => {
     const regaliaUrl = getRegaliaUrl(profile.tierKey || profile.tierName);
-    const lpFirst = profile.recentLpTrend[0] ?? profile.lp;
     const recent = profile.recentPlacements.slice(0, 20);
+    // No games fetched: show dashes, not the server's neutral placeholders
+    const hasGames = profile.recentPlacements.length > 0;
     const recentAvg = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : null;
     const pctOf = (pred: (p: number) => boolean) =>
       recent.length ? Math.round((recent.filter(pred).length / recent.length) * 100) : 0;
@@ -787,9 +778,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     </span>
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] mt-0.5">
-                    {tx('Rank', 'Hạng')} <Num>{profile.regionRank}</Num> {profile.region} (Top{' '}
-                    <Num>{profile.topPercent}%</Num>) · <Num>{profile.gamesPlayed}</Num>{' '}
-                    {tx('games', 'trận')}
+                    {profile.region} · <Num>{profile.gamesPlayed}</Num> {tx('games', 'trận')}
                   </div>
                 </div>
               </div>
@@ -797,11 +786,11 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
               <div className="flex flex-wrap gap-x-7 gap-y-2">
                 <Stat
                   label={tx('Avg place', 'Hạng TB')}
-                  value={profile.avgPlace.toFixed(2)}
-                  color={profile.avgPlace <= 4.15 ? '#2DD4BF' : undefined}
+                  value={hasGames ? profile.avgPlace.toFixed(2) : '—'}
+                  color={hasGames && profile.avgPlace <= 4.15 ? '#2DD4BF' : undefined}
                 />
-                <Stat label="Top 4" value={`${profile.top4Rate}%`} />
-                <Stat label={tx('Win rate', 'Top 1')} value={`${profile.winRate}%`} />
+                <Stat label="Top 4" value={hasGames ? `${profile.top4Rate}%` : '—'} />
+                <Stat label={tx('Win rate', 'Top 1')} value={hasGames ? `${profile.winRate}%` : '—'} />
               </div>
             </div>
 
@@ -814,26 +803,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 <RadarChart5 scores={localizedLeak.radar} labels={radarLabels} />
               </div>
             )}
-
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <h3 className={sectionTitle}>{tx('LP trend', 'Xu hướng ĐNG')}</h3>
-                <EstimateTag />
-              </div>
-              <div className="text-[11px] text-[#9CA3AF] mt-0.5 mb-2">
-                <Num>{lpFirst}</Num> → <Num>{profile.lp}</Num> {lpUnit}
-              </div>
-              <svg viewBox="0 0 280 44" className="w-full h-11" aria-hidden="true">
-                <path
-                  d={sparklinePath}
-                  fill="none"
-                  stroke="#D1D5DB"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
 
             <div className="space-y-3">
               <div className="flex items-baseline justify-between gap-2">
@@ -1042,12 +1011,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                           >
                             {m.placement}
                           </div>
-                          <span
-                            title={tx('Estimated from placement', 'Ước tính theo hạng')}
-                            className="text-[12px] font-mono-num text-[#9CA3AF]"
-                          >
-                            {m.lpDelta >= 0 ? `+${m.lpDelta}` : m.lpDelta} {lpUnit}
-                          </span>
                           <div className="text-[11px] text-[#9CA3AF]">
                             <Num>{m.duration}</Num> · {displayTimeAgo}
                           </div>
@@ -1512,6 +1475,11 @@ const EstimateTag: React.FC = () => (
     {tx('Estimate', 'Ước tính')}
   </span>
 );
+
+/** Riot's API is unreachable (expired dev key, outage): an honest message, never sample data. */
+function riotUnavailable(): string {
+  return tx("Couldn't reach Riot right now. Try again in a few minutes.", 'Chưa lấy được dữ liệu từ Riot. Thử lại sau ít phút.');
+}
 
 const SampleNotice: React.FC<{ text: string }> = ({ text }) => (
   <div
