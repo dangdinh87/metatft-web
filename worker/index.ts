@@ -214,6 +214,16 @@ function getEdgeCache(): Cache | null {
   return store?.default ?? null;
 }
 
+/** Default Riot tag per platform, used when a search has no '#TAG'. */
+const DEFAULT_TAG_BY_REGION: Partial<Record<RegionCode, string>> = {
+  VN2: 'VN2',
+  KR: 'KR1',
+  NA1: 'NA1',
+  EUW1: 'EUW',
+  OC1: 'OC1',
+  JP1: 'JP1',
+};
+
 function validateWorkerRiotId(
   rawRiotId: string,
   fallbackRegion: RegionCode
@@ -227,7 +237,8 @@ function validateWorkerRiotId(
     return { valid: false, gameName: '', tagLine: '', error: 'Riot ID chỉ được chứa một dấu #.' };
   }
   const gameName = parts[0].trim();
-  const tagLine = (parts.length === 2 ? parts[1] : fallbackRegion).trim();
+  // No '#': Riot's default tag for the region (KR → KR1, EUW1 → EUW), not the region code itself
+  const tagLine = (parts.length === 2 ? parts[1] : DEFAULT_TAG_BY_REGION[fallbackRegion] ?? fallbackRegion).trim();
   if (gameName.length < 1 || gameName.length > 24 || !/^[a-zA-Z0-9]{2,8}$/.test(tagLine)) {
     return { valid: false, gameName: '', tagLine: '', error: 'Định dạng Tên#TAG không hợp lệ.' };
   }
@@ -397,8 +408,11 @@ app.use('*', async (c, next) => {
 
 // Aggregated stats change only when the 15-minute cron sync lands, so they are cached at the edge
 // (2 min) and in the browser (1 min, then served stale for 5 min while revalidating).
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH]);
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard']);
 const EDGE_API_TTL_SECONDS = 120;
+/** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
+ *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
+const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 600 };
 
 app.use('/api/*', async (c, next) => {
   await next();
@@ -427,12 +441,14 @@ const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next
   await next();
   if (c.res.status !== 200) return;
   const stored = new Response(c.res.clone().body, c.res);
-  stored.headers.set('Cache-Control', `public, s-maxage=${EDGE_API_TTL_SECONDS}`);
+  stored.headers.set('Cache-Control', `public, s-maxage=${EDGE_TTL_BY_PATH[c.req.path] ?? EDGE_API_TTL_SECONDS}`);
   c.executionCtx.waitUntil(cache.put(key, stored));
 };
 app.use('/api/tft/comps', edgeCachedApi);
 app.use('/api/tft/stats', edgeCachedApi);
 app.use(INSIGHTS_PATH, edgeCachedApi);
+// Registered before the Riot rate limit below: a cached ladder answers without spending a request
+app.use('/api/riot/leaderboard', edgeCachedApi);
 
 // Auto-written articles (D1), merged with the bundled ones by the client
 app.get('/api/news/articles', async (c) => {
@@ -641,7 +657,8 @@ app.use('/api/riot/*', riotRateLimit);
 
 app.get('/api/tft/player/:region/:riotId', async (c) => {
   const rawRegion = c.req.param('region');
-  const rawRiotId = decodeURIComponent(c.req.param('riotId') || '');
+  // Hono already decodes path params: decoding again threw on ids containing '%'
+  const rawRiotId = c.req.param('riotId') || '';
   const out = await handleWorkerPlayerLookup(c.env, rawRegion, rawRiotId);
   if (out.retryAfter) c.header('Retry-After', String(out.retryAfter));
   return c.json(out.body, out.status as 200);
@@ -692,16 +709,29 @@ app.get('/api/tft/rank-history', async (c) => {
   return c.json({ points });
 });
 
+// Heuristic endpoints: same-origin only, and inputs are bounded before any loop runs over them
+// (an oversized array made the component pairing O(n²) on attacker-chosen n)
 app.post('/api/ai/spot-analyze', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
   const body = (await c.req.json().catch(() => null)) as SpotAnalysisRequest | null;
-  if (!body?.spot) return c.json({ error: 'Thiếu dữ liệu tình huống.' }, 400);
+  if (!body?.spot || typeof body.spot !== 'object') return c.json({ error: 'Thiếu dữ liệu tình huống.' }, 400);
+  const spot = body.spot as unknown as Record<string, unknown>;
+  for (const key of ['components', 'currentChamps', 'items', 'units'] as const) {
+    if (Array.isArray(spot[key])) spot[key] = (spot[key] as unknown[]).slice(0, 15);
+  }
   return c.json(computeWorkerSpotHeuristic(body));
 });
 
 app.post('/api/ai/leak-finder', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
   const body = (await c.req.json().catch(() => null)) as { profile?: PlayerProfile } | null;
-  if (!body?.profile) return c.json({ error: 'Thiếu dữ liệu hồ sơ.' }, 400);
-  return c.json(computeWorkerLeakHeuristic(body.profile));
+  const p = body?.profile;
+  if (!p || typeof p !== 'object' || typeof p.avgPlace !== 'number' || !Number.isFinite(p.avgPlace)) {
+    return c.json({ error: 'Thiếu dữ liệu hồ sơ.' }, 400);
+  }
+  if (Array.isArray(p.matches)) p.matches = p.matches.slice(0, 20);
+  if (Array.isArray(p.recentPlacements)) p.recentPlacements = p.recentPlacements.slice(0, 20);
+  return c.json(computeWorkerLeakHeuristic(p));
 });
 
 function assistantEnv(env: WorkerEnv): AssistantHandlerEnv {
@@ -827,6 +857,16 @@ app.get('/sitemaps/:file', async (c) => {
     'Content-Type': 'application/xml; charset=utf-8',
     'Cache-Control': `public, max-age=${SEO_CACHE_TTL_SECONDS}`,
   });
+});
+
+// Any uncaught throw (a D1 hiccup, a bad input that slipped past validation): JSON for the API with no
+// caching, instead of Hono's plain-text 500 that the client can't parse and an edge might keep
+app.onError((err, c) => {
+  console.error('[worker] unhandled', redactRiotSecrets(err instanceof Error ? err.message : String(err)));
+  if (c.req.path.startsWith('/api/')) {
+    return c.json({ mode: 'error', error: 'Lỗi máy chủ, thử lại sau.' }, 500, { 'Cache-Control': 'no-store' });
+  }
+  return c.text('Server error', 500, { 'Cache-Control': 'no-store' });
 });
 
 // Fallback: static assets, or server-rendered SEO HTML for page routes (+ share OG for ?comp= / ?build=)
