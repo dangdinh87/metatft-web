@@ -196,6 +196,16 @@ async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
 
 /** Edge cache for rendered HTML pages / sitemap — TTL matches the 15-min cron. */
 const SEO_CACHE_TTL_SECONDS = 900;
+/**
+ * Page HTML stays in the edge cache this long, but is "fresh" only for SEO_CACHE_TTL_SECONDS:
+ * after that a hit is served at once and re-rendered in the background (stale-while-revalidate),
+ * so visitors almost never wait on the D1 queries of a miss (1.4–1.9 s cold vs ~0.2 s hit).
+ */
+const SEO_CACHE_STALE_SECONDS = 86_400;
+/** When the cached copy was rendered (ms epoch); internal, stripped before reaching the browser. */
+const RENDERED_AT_HEADER = 'X-Rendered-At';
+// Cache keys being re-rendered by this isolate, so a burst of stale hits refreshes a page once
+const seoRefreshing = new Set<string>();
 
 function getEdgeCache(): Cache | null {
   const store = (globalThis as unknown as { caches?: { default?: Cache } }).caches;
@@ -821,7 +831,7 @@ app.get('/sitemaps/:file', async (c) => {
 app.all('*', async (c) => {
   const reqUrl = new URL(c.req.url);
   if ((c.req.method === 'GET' || c.req.method === 'HEAD') && isPagePath(reqUrl.pathname)) {
-    return renderSeoPage(c.env, c.req.raw, reqUrl);
+    return renderSeoPage(c.env, c.req.raw, reqUrl, c.executionCtx);
   }
   const asset = await c.env.ASSETS.fetch(c.req.raw);
   // A missing file (/foo.txt, /wp-login.php) gets the SPA shell from the asset store's
@@ -832,7 +842,12 @@ app.all('*', async (c) => {
   return asset;
 });
 
-async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Promise<Response> {
+async function renderSeoPage(
+  env: WorkerEnv,
+  request: Request,
+  reqUrl: URL,
+  ctx: { waitUntil(promise: Promise<unknown>): void }
+): Promise<Response> {
   // /pbe is an indexed URL: with no set on the PBE it goes to the tier list, not a 404
   // (checked before the trailing-slash rule so /pbe/ is one hop)
   const pbeGone = retiredPbeRedirect(reqUrl.pathname);
@@ -863,9 +878,40 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   if (cache) {
     const hit = await cache.match(cacheKey);
-    if (hit) return withBrowserHtmlCaching(hit);
+    if (hit) {
+      const renderedAt = Number(hit.headers.get(RENDERED_AT_HEADER)) || 0;
+      const stale = Date.now() - renderedAt > SEO_CACHE_TTL_SECONDS * 1000;
+      if (stale && !seoRefreshing.has(cacheKey.url)) {
+        seoRefreshing.add(cacheKey.url);
+        // Fresh shell response: this one's body is unread but belongs to the visitor's request
+        const refresh = env.ASSETS.fetch(new Request(new URL('/', reqUrl).toString(), { method: 'GET' }))
+          .then((shell) => renderSeoMiss(env, cacheKey, new URL(reqUrl), shell, cache))
+          .catch(() => undefined)
+          .finally(() => seoRefreshing.delete(cacheKey.url));
+        ctx.waitUntil(refresh);
+      }
+      if (request.method === 'HEAD') return withBrowserHtmlCaching(new Response(null, hit));
+      return withBrowserHtmlCaching(hit);
+    }
   }
 
+  const response = await renderSeoMiss(env, request, reqUrl, shellRes, request.method === 'GET' ? cache : null, cacheKey);
+  // Redirects and 503s keep their own headers, as before
+  return (response.headers.get('content-type') || '').startsWith('text/html') ? withBrowserHtmlCaching(response) : response;
+}
+
+/**
+ * Renders a page from D1 data. A 200 GET is stored in the edge cache under `cacheKey` (defaults to
+ * the request itself, as for background refreshes) with its render time for the SWR check above.
+ */
+async function renderSeoMiss(
+  env: WorkerEnv,
+  request: Request,
+  reqUrl: URL,
+  shellRes: Response,
+  cache: Cache | null,
+  cacheKey: Request = request
+): Promise<Response> {
   const shellHtml = await shellRes.text();
   const origin = resolveSiteOrigin(env, reqUrl.toString());
   const { comps, sync, failed: seoContextFailed } = await loadSeoContext(env);
@@ -917,15 +963,17 @@ async function renderSeoPage(env: WorkerEnv, request: Request, reqUrl: URL): Pro
     status: seo.status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      // Edge copy lives s-maxage; max-age=0 so the zone's Browser Cache TTL can't stretch it
-      'Cache-Control': `public, max-age=0, s-maxage=${SEO_CACHE_TTL_SECONDS}`,
+      // Edge copy lives s-maxage (fresh for SEO_CACHE_TTL_SECONDS, then served stale while it
+      // re-renders); max-age=0 so the zone's Browser Cache TTL can't stretch it
+      'Cache-Control': `public, max-age=0, s-maxage=${SEO_CACHE_STALE_SECONDS}`,
       'X-Content-Type-Options': 'nosniff',
+      [RENDERED_AT_HEADER]: String(Date.now()),
     },
   });
   if (cache && seo.status === 200 && request.method === 'GET') {
     await cache.put(cacheKey, response.clone());
   }
-  return withBrowserHtmlCaching(response);
+  return response;
 }
 
 /** 503 + Retry-After for a page whose data failed to load; never cached at the edge. */
@@ -944,6 +992,7 @@ function temporarilyUnavailable(): Response {
 function withBrowserHtmlCaching(res: Response): Response {
   const out = new Response(res.body, res);
   out.headers.set('Cache-Control', 'no-cache');
+  out.headers.delete(RENDERED_AT_HEADER);
   return out;
 }
 
