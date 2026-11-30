@@ -8,6 +8,7 @@ import {
   countBoardSlots,
   getCostColor,
   itemById,
+  resolveCanonicalItemId,
   lookupRecipe,
   mirrorBoardUnits,
   playableChampions,
@@ -191,17 +192,11 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       return acc;
     }, 0);
 
-    const hasAntiHeal = allItems.some((id) =>
-      ['TFT_Item_RedBuff', 'TFT_Item_Morellonomicon', 'TFT_Item_SunfireCape'].includes(id)
-    );
-    const hasShred = allItems.some((id) =>
-      [
-        'TFT_Item_LastWhisper',
-        'TFT_Item_SpectralGauntlet',
-        'TFT_Item_IonicSpark',
-        'TFT_Item_StatikkShiv',
-      ].includes(id)
-    );
+    // Read from the item text of the active set (a hard-coded id list went stale: Set 19 has no
+    // TFT_Item_SunfireCape, and Rapid Fire Cannon / radiant versions also apply Wound or Shred)
+    const itemText = (id: string) => (itemById.get(resolveCanonicalItemId(id))?.descEn ?? '').toLowerCase();
+    const hasAntiHeal = allItems.some((id) => itemText(id).includes('wound'));
+    const hasShred = allItems.some((id) => /shred|sunder/.test(itemText(id)));
     const activeCount = synergies.filter((s) => s.style > 0).length;
 
     let score = 0;
