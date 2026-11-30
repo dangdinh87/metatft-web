@@ -827,7 +827,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               type="button"
               onClick={openShareModal}
               disabled={units.length === 0}
-              className="h-8 px-3.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] disabled:opacity-40 disabled:cursor-not-allowed text-[#111318] text-[12px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="btn-primary h-8 px-3.5 text-[12px] shrink-0"
             >
               {tx('Share', 'Chia sẻ')}
             </button>
@@ -1765,7 +1765,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     <button
                       type="button"
                       onClick={handleCopyShareUrl}
-                      className="h-9 px-3.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      className="btn-primary h-9 px-3.5 text-[12px] shrink-0"
                     >
                       {copiedToast === 'link' && <CheckIcon className="w-3.5 h-3.5" />}
                       <span>

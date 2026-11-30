@@ -109,7 +109,7 @@ const LABEL = 'text-[11px] text-[#8B919C]';
 const BTN =
   'h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer';
 const BTN_PRIMARY =
-  'h-8 px-3.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer';
+  'btn-primary h-8 px-3.5 text-xs shrink-0';
 const TOGGLE_BASE =
   'h-7 px-2.5 rounded-[8px] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer';
 const TOGGLE_ON = 'bg-[#2B303C] text-[#F3F4F6]';

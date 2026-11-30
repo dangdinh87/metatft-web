@@ -650,7 +650,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
             disabled={loading}
             aria-busy={loading}
             onClick={() => runAnalysis(undefined, lang)}
-            className="w-full h-9 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] disabled:cursor-default text-[#111318] font-semibold text-[13px] whitespace-nowrap cursor-pointer transition-colors inline-flex items-center justify-center gap-2"
+            className="btn-primary w-full h-9 text-[13px] gap-2"
           >
             {loading && <ButtonSpinner />}
             {loading ? tx('Analyzing', 'Đang phân tích') : tx('Analyze spot', 'Phân tích thế trận')}
@@ -807,7 +807,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                           <button
                             type="button"
                             onClick={() => onOpenInBuilder(foundComp.units, displayCompTitle)}
-                            className="h-7 px-2.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors"
+                            className="btn-primary h-7 px-2.5 text-[11px]"
                           >
                             {tx('Open builder', 'Mở Xếp bài')}
                           </button>

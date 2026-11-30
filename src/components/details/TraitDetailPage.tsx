@@ -51,7 +51,7 @@ const GHOST_BTN =
 const GHOST_BTN_SM =
   'inline-flex items-center justify-center gap-1.5 h-7 px-2.5 rounded-[8px] bg-white/[0.05] hover:bg-white/[0.09] text-[11px] font-semibold text-[#E5E7EB] cursor-pointer transition-colors whitespace-nowrap shrink-0';
 const PRIMARY_BTN =
-  'inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[12px] font-semibold text-[#111318] cursor-pointer transition-colors whitespace-nowrap shrink-0';
+  'btn-primary h-8 px-3 text-[12px] shrink-0';
 
 /** "2", "2–3" or "6+" from a trait effect range. */
 function formatBreakpointRange(minUnits: number, maxUnits: number): string {

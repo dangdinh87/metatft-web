@@ -1813,7 +1813,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
-                  className="h-7 px-3 rounded-[6px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-xs font-bold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="btn-primary h-7 px-3 text-xs shrink-0"
                 >
                   <ExternalLinkIcon className="w-3 h-3 shrink-0" />
                   <span>{t('comps.action.openBuilder')}</span>

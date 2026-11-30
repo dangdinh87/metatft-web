@@ -70,7 +70,7 @@ const GHOST_BTN =
 const GHOST_BTN_SM =
   'h-7 px-2.5 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] border border-white/[0.08] hover:border-white/[0.22] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer outline-none focus-visible:border-white/55';
 const PRIMARY_BTN =
-  'h-8 px-3.5 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] text-[#111318] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/55';
+  'btn-primary h-8 px-3.5 text-xs shrink-0';
 const CHIP =
   'inline-flex items-center gap-1 px-2 h-6 rounded-[6px] bg-white/[0.06] text-[11px] font-medium text-[#D1D5DB] whitespace-nowrap shrink-0';
 

@@ -18,6 +18,8 @@ import './styles/flat-ui.css';
 import App from './App';
 // After App's imports so gameData / metaComps rebind first on a set switch
 import './lib/sets/redirect-missing-detail';
+// Press ripple for every .btn-primary (one delegated listener)
+import './lib/ui/btn-primary-ripple';
 import { LanguageProvider } from './lib/i18n/LanguageContext';
 import { applyEntityLocale } from './lib/i18n/entity-locale';
 import { loadPhrasebook } from './lib/i18n/tx';

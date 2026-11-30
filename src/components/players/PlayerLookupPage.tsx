@@ -1460,7 +1460,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             type="submit"
             disabled={loadingProfile}
             aria-busy={loadingProfile}
-            className="relative h-9 px-4 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] disabled:cursor-default text-[#111318] font-semibold text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="btn-primary relative h-9 px-4 text-[13px] shrink-0"
           >
             {/* Spinner takes the label's place; the label stays (invisible) so the button keeps its width */}
             <span className={loadingProfile ? 'invisible' : undefined}>{t('players.searchBtn')}</span>

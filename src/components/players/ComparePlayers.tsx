@@ -170,7 +170,7 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
           type="submit"
           disabled={loading}
           aria-busy={loading}
-          className="relative h-9 px-4 rounded-[8px] bg-[#D4A853] hover:bg-[#E5BE6E] disabled:cursor-default text-[#111318] font-semibold text-[13px] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          className="btn-primary relative h-9 px-4 text-[13px] shrink-0"
         >
           <span className={loading ? 'invisible' : undefined}>{tx('Compare', 'So sánh')}</span>
           {loading && (
