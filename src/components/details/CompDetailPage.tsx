@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
+import { parseLevelPlan } from '../../lib/comp-level-plan';
 import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
@@ -89,7 +90,8 @@ interface CompRoleAssignment {
 }
 
 interface EconomyCheckpoint {
-  stage: '2-1' | '2-5' | '3-2' | '4-1' | '4-2' | '5-2';
+  /** A stage such as '3-2' (from the comp's own plan, so any stage, not a fixed set) */
+  stage: string;
   level: string;
   goldFloor: string;
   safeHp: string;
@@ -584,7 +586,7 @@ function buildSupportReplacements(unit: BoardUnit, limit = 4): TftItem[] {
   return out;
 }
 
-function buildSixCheckpoints(playstyle: PlaystyleTag): EconomyCheckpoint[] {
+function templateCheckpoints(playstyle: PlaystyleTag): EconomyCheckpoint[] {
   const gold = tx('gold', 'vàng');
   const hp = tx('HP', 'máu');
   const lv = tx('Lv', 'Cấp');
@@ -651,6 +653,28 @@ function buildSixCheckpoints(playstyle: PlaystyleTag): EconomyCheckpoint[] {
     mk('4-2', `${lv} 8`, `${roll} → 10 ${gold}`, `42+ ${hp}`, tx('Main roll down: get your 4-cost carry and tank to 2★ to stabilize.', 'Roll chính: đưa chủ lực và chống chịu 4 vàng lên 2★ để ổn định.')),
     mk('5-2', `${lv} 9`, `40+ ${gold}`, `25+ ${hp}`, tx('Rebuild gold on a Stage 4 win streak, then level 9 for 5-cost units.', 'Tích lại vàng khi thắng chuỗi Vòng 4, rồi lên cấp 9 lấy tướng 5 vàng.')),
   ];
+}
+
+/**
+ * The comp's own leveling plan drives the timeline (the playstyle template used to contradict it, e.g.
+ * "Lv 9 @ 5-2" for a comp that stops at Lv 8). Gold floor, safe HP and the tip are borrowed from the
+ * template step at the same level when there is one.
+ */
+function buildSixCheckpoints(comp: MetaComp): EconomyCheckpoint[] {
+  const template = templateCheckpoints(comp.playstyle);
+  const plan = parseLevelPlan(comp.guide);
+  if (plan.length === 0) return template;
+  const lv = tx('Lv', 'Cấp');
+  return plan.map(({ lv: n, stage }) => {
+    const t = template.find((x) => x.level === `${lv} ${n}`);
+    return {
+      stage,
+      level: `${lv} ${n}`,
+      goldFloor: t?.goldFloor ?? '',
+      safeHp: t?.safeHp ?? '',
+      action: t?.action ?? tx('Level to {n}.', 'Lên cấp {n}.', { n }),
+    };
+  });
 }
 
 function getRecommendedAugments(comp: MetaComp): Augment[] {
@@ -955,7 +979,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   }, [comp, coreRoles, lang]);
 
   const checkpoints = useMemo(
-    () => (comp ? buildSixCheckpoints(comp.playstyle) : []),
+    () => (comp ? buildSixCheckpoints(comp) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
     [comp, lang]
   );
@@ -1393,13 +1417,17 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                 <div className="text-[#E5E7EB]">
                   <MonoNums text={cp.level} />
                 </div>
-                <div className="text-[#F5A623]">
-                  <MonoNums text={cp.goldFloor} />
-                </div>
-                <div className="inline-flex items-center gap-1 text-[#E5E7EB]">
-                  <TftStatIcon stat="hp" className="h-3 w-3" />
-                  <MonoNums text={cp.safeHp} />
-                </div>
+                {cp.goldFloor && (
+                  <div className="text-[#F5A623]">
+                    <MonoNums text={cp.goldFloor} />
+                  </div>
+                )}
+                {cp.safeHp && (
+                  <div className="inline-flex items-center gap-1 text-[#E5E7EB]">
+                    <TftStatIcon stat="hp" className="h-3 w-3" />
+                    <MonoNums text={cp.safeHp} />
+                  </div>
+                )}
               </div>
             </HintTooltip>
           ))}

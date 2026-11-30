@@ -47,6 +47,7 @@ import { CompEconomyPanel } from './comp-economy-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { CompItemsPanel, type CompItemHolder } from './comp-items-panel';
 import { copyText } from '../../lib/ui/copy-text';
+import { parseLevelPlan } from '../../lib/comp-level-plan';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
   CheckIcon,
@@ -323,7 +324,7 @@ interface EconomyTimingStep {
   note: string;
 }
 
-function getLevelTimings(playstyle: PlaystyleTag): EconomyTimingStep[] {
+function templateLevelTimings(playstyle: PlaystyleTag): EconomyTimingStep[] {
   if (playstyle === 'Fast 9') {
     return [
       { stage: '2-1', lv: 'Lv 4', gold: tx('10g+', '10v+'), note: tx('Play strongest board / Win streak', 'Giữ máu / Đánh chuỗi thắng') },
@@ -361,6 +362,21 @@ function getLevelTimings(playstyle: PlaystyleTag): EconomyTimingStep[] {
     { stage: '4-1 / 4-2', lv: 'Lv 8', gold: tx('Roll → 10g', 'Roll → 10v'), note: tx('Roll deep for 2★ 4-cost core', 'Xả tiền kiếm bộ đôi 4v 2★') },
     { stage: '5-2', lv: 'Lv 9', gold: tx('50g → Cap', '50v → Cap'), note: tx('Rebuild econ & Cap with 5-cost', 'Hồi tiền lên 9 kẹp tướng 5 vàng') },
   ];
+}
+
+/**
+ * Leveling steps for a comp. Every comp carries its own plan in its guide; the playstyle template used
+ * to replace it and could contradict it (template "Lv 9 @ 5-2" for a comp that stops at Lv 8 @ 4-2).
+ * The comp's plan drives the steps; the template only lends its gold/tip line to a matching level.
+ */
+function getLevelTimings(comp: MetaComp): EconomyTimingStep[] {
+  const template = templateLevelTimings(comp.playstyle);
+  const plan = parseLevelPlan(comp.guide);
+  if (plan.length === 0) return template;
+  return plan.map(({ lv, stage }) => {
+    const t = template.find((x) => x.lv === `Lv ${lv}`);
+    return { stage, lv: `Lv ${lv}`, gold: t?.gold ?? '', note: t?.note ?? '' };
+  });
 }
 
 function resolveKnownItemIds(rawItems: string[]): string[] {
@@ -1377,9 +1393,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   }, [comp, sortedUnits, coreRoles, carryBisCombos, tankBisCombos, carryAltItems, tankAltItems]);
 
   const timings = useMemo(
-    () => (expanded ? getLevelTimings(comp.playstyle) : []),
+    () => (expanded ? getLevelTimings(comp) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
-    [expanded, comp.playstyle, lang]
+    [expanded, comp, lang]
   );
 
   const recommendedAugments = useMemo(

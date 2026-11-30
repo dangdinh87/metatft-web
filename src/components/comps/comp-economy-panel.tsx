@@ -127,7 +127,12 @@ export const CompEconomyPanel: React.FC<CompEconomyPanelProps> = ({ comp, timing
         <section className="lg:col-span-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <SectionTitle>
-              {tx('Leveling & Economy Curve ({style})', 'Lộ trình Kinh tế & Lên cấp ({style})', { style: comp.playstyle })}
+              {tx('Leveling & Economy Curve ({style})', 'Lộ trình Kinh tế & Lên cấp ({style})', {
+                // Same words as the row badges: "Slow Roll 6" reads "Cấp 6" in Vietnamese
+                style: comp.playstyle.startsWith('Slow Roll ')
+                  ? tx('Lv {n} reroll', 'Cấp {n}', { n: comp.playstyle.slice('Slow Roll '.length) })
+                  : comp.playstyle,
+              })}
             </SectionTitle>
             <span className="inline-flex items-center gap-1 text-[11px] text-[#8B919C]">
               <TftGoldCoinIcon className="w-3 h-3 shrink-0" />
