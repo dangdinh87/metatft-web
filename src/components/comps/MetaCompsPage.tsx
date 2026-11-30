@@ -1490,22 +1490,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         </div>
       )}
 
-      {/* Single-row header (click / Enter / Space toggles the body) */}
+      {/* Single-row header: a click anywhere toggles the body (mouse convenience). It holds links and
+          buttons, so it is not itself a role=button (that flattened them for screen readers); keyboard
+          users toggle with the chevron button, which carries aria-expanded / aria-controls. */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-expanded={isOpen}
-        aria-controls={`comp-body-${comp.id}`}
         onClick={() => onToggle(comp.id)}
-        onKeyDown={(e) => {
-          if (e.target !== e.currentTarget) return;
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onToggle(comp.id);
-          }
-        }}
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
-        className={`relative py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer outline-none focus-visible:bg-white/[0.03]`}
+        className={`relative py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer`}
       >
         <TierStrip tier={comp.tier} />
         {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
@@ -1682,6 +1673,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               onClick={() => onToggle(comp.id)}
               aria-label={isOpen ? t('comps.action.collapse') : t('comps.action.expand')}
               aria-expanded={isOpen}
+              aria-controls={`comp-body-${comp.id}`}
               className={`${squareBtn} ${squareIdle}`}
             >
               <ChevronIcon
@@ -1710,7 +1702,23 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           >
             {/* Tactical Drawer Sub-Tab Header */}
             <div className="px-3 pt-1.5 flex flex-wrap items-end justify-between gap-2">
-              <div role="tablist" className="flex items-end gap-0.5 min-w-0 max-w-full scroll-row">
+              <div
+                role="tablist"
+                aria-label={tx('Comp details', 'Chi tiết đội hình')}
+                className="flex items-end gap-0.5 min-w-0 max-w-full scroll-row"
+                // Arrow keys move between tabs (roving tabindex: only the active tab is in the Tab order)
+                onKeyDown={(e) => {
+                  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                  const tabs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+                  const i = tabs.findIndex((el) => el === document.activeElement);
+                  if (i < 0) return;
+                  e.preventDefault();
+                  const next =
+                    e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+                  tabs[next].focus();
+                  tabs[next].click();
+                }}
+              >
                 {(
                   [
                     ['quickstart', tx('Quick start', 'Bắt đầu nhanh')],
@@ -1727,7 +1735,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                     key={tabKey}
                     type="button"
                     role="tab"
+                    id={`comp-tab-${comp.id}-${tabKey}`}
                     aria-selected={activeTab === tabKey}
+                    aria-controls={`comp-panel-${comp.id}`}
+                    tabIndex={activeTab === tabKey ? 0 : -1}
                     onClick={() => setActiveTab(tabKey)}
                     className={`relative h-8 px-3 rounded-t-[8px] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       activeTab === tabKey ? 'text-white' : 'text-[#8B919C] hover:text-[#E5E7EB]'
@@ -1791,6 +1802,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             <motion.div
               key={activeTab}
               className="bg-[#171A20]"
+              role="tabpanel"
+              id={`comp-panel-${comp.id}`}
+              aria-labelledby={`comp-tab-${comp.id}-${activeTab}`}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
@@ -1819,6 +1833,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         <button
                           type="button"
                           onClick={() => setBoardPhase('late')}
+                          aria-pressed={boardPhase === 'late'}
                           className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                             boardPhase === 'late'
                               ? 'bg-[#D4A853] text-[#111318]'
@@ -1830,6 +1845,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         <button
                           type="button"
                           onClick={() => setBoardPhase('early')}
+                          aria-pressed={boardPhase === 'early'}
                           className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer border-l border-white/[0.05] ${
                             boardPhase === 'early'
                               ? 'bg-[#38BDF8] text-[#111318]'
@@ -1844,6 +1860,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                         <button
                           type="button"
                           onClick={() => setMirrored((v) => !v)}
+                          aria-pressed={mirrored}
                           className={`h-7 px-2.5 rounded-[6px] border text-[11px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 cursor-pointer ${
                             mirrored
                               ? 'bg-white/[0.10] text-white border-transparent'
