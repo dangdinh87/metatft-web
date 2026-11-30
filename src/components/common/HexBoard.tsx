@@ -425,6 +425,32 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 }}
                 onDrop={(e) => handleDrop(e, row, col)}
                 onClick={() => onHexClick && onHexClick(row, col)}
+                // Keyboard: each hex is a button while editing (Enter/Space = click, Delete = remove)
+                role={interactive ? 'button' : undefined}
+                tabIndex={interactive ? 0 : undefined}
+                aria-pressed={interactive ? isSelected : undefined}
+                aria-label={
+                  interactive
+                    ? champ
+                      ? tx('{name} {stars}★, hex {row}-{col}', '{name} {stars}★, ô {row}-{col}', {
+                          name: champDisplayName,
+                          stars: unit?.stars ?? 1,
+                          row: row + 1,
+                          col: col + 1,
+                        })
+                      : tx('Empty hex {row}-{col}', 'Ô trống {row}-{col}', { row: row + 1, col: col + 1 })
+                    : undefined
+                }
+                onKeyDown={(e) => {
+                  if (!interactive) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onHexClick?.(row, col);
+                  } else if ((e.key === 'Delete' || e.key === 'Backspace') && unit && onRightClickHex) {
+                    e.preventDefault();
+                    onRightClickHex(row, col);
+                  }
+                }}
                 onContextMenu={(e) => {
                   if (onRightClickHex) {
                     e.preventDefault();
@@ -438,7 +464,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 }
                 className={`group/hex relative ${hexW} ${hexH} flex items-center justify-center transition-transform duration-150 ease-out ${
                   interactive
-                    ? 'cursor-pointer hover:scale-105 active:scale-[0.96] data-[drop]:scale-110'
+                    ? 'cursor-pointer hover:scale-105 active:scale-[0.96] data-[drop]:scale-110 outline-none focus-visible:ring-1 focus-visible:ring-white/60 rounded-[6px]'
                     : ''
                 }`}
               >

@@ -459,6 +459,16 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     [effectiveTitle, encodedBuild, region, diagnostics.grade]
   );
 
+  // Escape closes the share dialog (it only closed the inline confirms before)
+  useEffect(() => {
+    if (!showShareModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowShareModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showShareModal]);
+
   // Keep the board in the URL while editing, so a reload or a back/forward restores the latest board
   // (?build= used to be written only on Share, so a reload brought back an older snapshot)
   useEffect(() => {
@@ -1668,20 +1678,24 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                         const isPending = pendingItemId === it.apiName;
                         return (
                           <ItemTooltipTrigger key={it.apiName} itemId={it.apiName}>
-                            <div
+                            {/* A real button: reachable and named for keyboard / screen-reader users */}
+                            <button
+                              type="button"
                               draggable
+                              aria-label={locName(it)}
+                              aria-pressed={isPending}
                               onDragStart={(e) => {
                                 e.dataTransfer.setData('application/x-tft-item', it.apiName);
                               }}
                               onClick={() => equipOrQueueItem(it.apiName)}
-                              className={`p-1 rounded-[6px] flex flex-col items-center cursor-pointer transition-colors ${
+                              className={`p-1 rounded-[6px] flex flex-col items-center cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
                                 isPending
                                   ? 'bg-[#262A34] ring-1 ring-white/60'
                                   : 'bg-[#1F222B] hover:bg-[#262A34]'
                               }`}
                             >
                               <ItemIcon itemId={it.apiName} size="md" showTooltip={false} />
-                            </div>
+                            </button>
                           </ItemTooltipTrigger>
                         );
                       })}
@@ -1734,7 +1748,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.12 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[calc(100vh-2rem)] overflow-y-auto bg-[#181B22] border border-white/[0.12] rounded-[10px]"
+              className="w-full max-w-2xl max-h-[calc(100vh-2rem)] overflow-y-auto bg-[#181B22] rounded-[10px]"
             >
               <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
                 <div>
