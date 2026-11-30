@@ -8,7 +8,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.nvm/versions/node/v22.20.0/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-KEY="$(pbpaste | tr -d '[:space:]')"
+# Key from the first argument (riotkey RGAPI-…) or, without one, from the clipboard
+KEY="$(printf '%s' "${1:-$(pbpaste)}" | tr -d '[:space:]')"
 if [[ ! "$KEY" =~ ^RGAPI-[0-9a-f-]{36}$ ]]; then
   echo "✗ Clipboard does not hold a Riot key (RGAPI-…). Copy it from developer.riotgames.com first."
   exit 1
