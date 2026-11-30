@@ -135,6 +135,25 @@ export function decodeRiotTeamCode(rawCode: string): BoardUnit[] {
       col = frontCol <= 5 ? frontCol++ : Math.min(6, midCol++);
     }
 
+    // The column counters clamp at the board edge, so an 8th ranged unit (or 7+ midliners) landed on a
+    // hex already taken: move to the first free hex, scanning the unit's preferred rows first
+    const taken = (r: number, c: number) => units.some((u) => u.row === r && u.col === c);
+    if (taken(row, col)) {
+      const rows = range >= 3 ? [3, 2, 1, 0] : range === 2 ? [1, 2, 0, 3] : [0, 1, 2, 3];
+      let placed = false;
+      for (const r of rows) {
+        for (let c = 0; c <= 6 && !placed; c++) {
+          if (!taken(r, c)) {
+            row = r;
+            col = c;
+            placed = true;
+          }
+        }
+        if (placed) break;
+      }
+      if (!placed) continue; // 28 hexes full: drop the extra unit rather than stack it
+    }
+
     units.push({
       champId: ch.apiName,
       row,

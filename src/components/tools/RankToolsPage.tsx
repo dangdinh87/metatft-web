@@ -198,9 +198,13 @@ const RolldownCalculator: React.FC = () => {
     [targetChampId]
   );
 
+  // 'Held by others' can't exceed what's left after your copies: switching to a smaller pool or raising
+  // 'owned' used to leave it past the slider max and feed an impossible count into the math
+  const contestedEff = Math.min(contested, Math.max(0, (POOL_SIZE_BY_COST[targetChamp.cost] ?? 0) - owned));
+
   const sim = useMemo(
-    () => computeRollSimulation(level, targetChamp.cost, owned, contested, gold),
-    [level, targetChamp.cost, owned, contested, gold]
+    () => computeRollSimulation(level, targetChamp.cost, owned, contestedEff, gold),
+    [level, targetChamp.cost, owned, contestedEff, gold]
   );
 
   const nextLevelSim = useMemo(
@@ -210,11 +214,11 @@ const RolldownCalculator: React.FC = () => {
             level + 1,
             targetChamp.cost,
             owned,
-            contested,
+            contestedEff,
             Math.max(0, gold - 24)
           )
         : null,
-    [level, targetChamp.cost, owned, contested, gold]
+    [level, targetChamp.cost, owned, contestedEff, gold]
   );
 
   const goldSuffix = tx('g', 'v');
@@ -362,12 +366,12 @@ const RolldownCalculator: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-baseline justify-between text-[11px]">
               <span className="text-[#9CA3AF]">{tx('Held by others', 'Nhà khác giữ')}</span>
-              <Num className="text-[12px] text-[#F3F4F6]">{contested}</Num>
+              <Num className="text-[12px] text-[#F3F4F6]">{contestedEff}</Num>
             </div>
             <TftSlider
               min={0}
               max={Math.max(0, sim.totalCopies - owned)}
-              value={contested}
+              value={contestedEff}
               ariaLabel={tx('Held by others', 'Nhà khác giữ')}
               onChange={setContested}
             />
