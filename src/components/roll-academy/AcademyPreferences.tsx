@@ -22,7 +22,7 @@ export function AcademyPreferences({ value, onChange, expanded }: {
     <details className="ra-preferences" open={expanded}>
       <summary>
         <SettingsIcon className="size-4" />
-        {tx('Display, controls and sound', 'Hiển thị, phím tắt và âm thanh')}
+        {tx('Settings', 'Cài đặt')}
       </summary>
       <div className="ra-preferences-body" data-academy-controls>
         <div className="ra-hotkeys">
@@ -61,7 +61,7 @@ export function AcademyPreferences({ value, onChange, expanded }: {
             </button>
           ))}
         </div>
-        {pending && <p className="ra-setting-help" role="status">{tx('Press a letter or number key. Esc cancels.', 'Bấm một phím chữ hoặc số. Esc để hủy.')}</p>}
+        {pending && <p className="ra-setting-help" role="status">{tx('Press a letter or number · Esc cancels', 'Bấm phím chữ hoặc số · Esc để hủy')}</p>}
         {error && <p className="ra-error" role="alert">{error}</p>}
         <div className="ra-preferences-footer">
           <label className="ra-checkbox">

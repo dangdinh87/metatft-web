@@ -111,9 +111,9 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
       data-warning={timer !== null && timer <= 5000} style={style}>
       <div className="ra2-backdrop" aria-hidden="true" />
       <header className="ra2-top">
-        <div className="ra2-brand"><BrandMark className="size-8" /><span>ROLL ACADEMY<small>MetaTFT · V2 Preview</small></span></div>
+        <div className="ra2-brand"><BrandMark className="size-8" /><span>{tx('Roll Academy', 'Luyện roll')}</span></div>
         <div className="ra2-stage">
-          <span>{tx('Practice stage', 'Vòng mô phỏng')} <b>{stageForLevel(session.scenario.level)}</b></span>
+          <span>{tx('Stage', 'Vòng')} <b>{stageForLevel(session.scenario.level)}</b></span>
           <strong data-academy-timer role="timer">{timer === null ? '∞' : clockLabel(timer)}</strong>
           <span>{tx('Preparation', 'Chuẩn bị')} <small>{academyModeName(session.scenario.mode)}</small></span>
         </div>
@@ -126,7 +126,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
       <div className="ra2-field">
         <aside className="ra2-rail ra2-traits" aria-label={tx('Traits', 'Tộc hệ')}>
           <h2>{tx('Traits', 'Tộc hệ')}</h2>
-          {!traits.length && <p>{tx('Deploy champions to build traits.', 'Đưa tướng lên sân để kích tộc hệ.')}</p>}
+          {!traits.length && <p>{tx('None yet', 'Chưa có')}</p>}
           {traits.map(({ trait, count, style, nextBreakpoint }) => {
             const icon = getAcademyAsset(session.rules.setNumber, session.rules.patch, trait.apiName, 'trait');
             return <div className="ra2-trait" key={trait.apiName} title={trait.desc.replace(/<[^>]*>/g, ' ')} data-active={style > 0}>
@@ -159,7 +159,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
           </div>
         </div>
         <aside className="ra2-rail ra2-lobby" aria-label={tx('Simulated players', 'Người chơi mô phỏng')}>
-          <h2>{tx('Lobby', 'Lobby')} <small>{tx('Scenario HP', 'Máu giả lập')}</small></h2>
+          <h2>{tx('Lobby', 'Lobby')} <small>{tx('HP', 'Máu')}</small></h2>
           <button type="button" className="ra2-rival" data-academy-own aria-pressed={scout === null} onClick={() => setScout(null)}>
             <span className="ra2-avatar self">◆</span><span>{tx('You', 'Bạn')}<small>{tx('Level', 'Cấp')} {session.player.level}</small></span><b>100</b>
           </button>
@@ -175,7 +175,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
         <div className="ra2-economy">
           <div><span>{tx('Level', 'Cấp')}</span><b data-academy-level>{session.player.level}</b></div>
           <div className="ra2-xp"><span>XP {session.player.xp}/{xp ?? '—'}</span><i style={{ width: `${xp ? session.player.xp / xp * 100 : 100}%` }} /></div>
-          <div className="ra2-odds" data-academy-odds title={tx('Experimental tier odds', 'Tỉ lệ bậc thử nghiệm')}>
+          <div className="ra2-odds" data-academy-odds title={tx('Shop odds', 'Tỉ lệ shop')}>
             {odds.map((rate, index) => <span key={index} style={{ color: getCostColor(index + 1).border }}>{rate}%</span>)}
           </div>
           <div className="ra2-gold"><span aria-hidden="true">◈ </span><strong data-academy-gold>{session.player.gold}</strong>

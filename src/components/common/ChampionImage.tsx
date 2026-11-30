@@ -46,13 +46,12 @@ export function ChampionImage({
 
   if (placeholder && hideMissing) return null;
 
-  const pbeTitle = [title || alt, 'PBE Preview'].filter(Boolean).join(' · ');
   return (
     <img
       {...props}
       src={placeholder ? CHAMPION_PLACEHOLDER : source}
       alt={alt}
-      title={provisional ? pbeTitle : title}
+      title={title}
       loading={loading}
       decoding={decoding}
       data-champion-id={championId}

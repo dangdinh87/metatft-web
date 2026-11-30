@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { champById, getCostColor } from '../../data/gameData';
+import { champById } from '../../data/gameData';
 import { tx } from '../../lib/i18n/tx';
 import { buildDailyScenario, buildScenario } from '../../lib/roll-academy/scenarios';
 import type { AcademyChampion, AcademyRules } from '../../lib/roll-academy/types';
@@ -32,15 +32,15 @@ const MAX_TARGETS = 12;
 function modeHelp(mode: Mode) {
   switch (mode) {
     case 'contested':
-      return tx('Practice with opponents holding the same units, then review how the shared pool changed.', 'Luyện roll khi đối thủ giữ cùng tướng, rồi xem bể chung thay đổi ra sao.');
+      return tx('Opponents hold your units.', 'Đối thủ giữ cùng tướng với bạn.');
     case 'reaction':
-      return tx('The shop rotates on a timer. Buy your targets before the next shop.', 'Cửa hàng tự đổi theo nhịp. Mua tướng mục tiêu trước khi shop thay đổi.');
+      return tx('The shop changes on its own. Buy before it does.', 'Shop tự đổi. Mua trước khi shop đổi.');
     case 'reroll':
-      return tx('Choose one unit and manage the bench and gold to reach three stars.', 'Chọn một tướng và quản lý vàng, hàng chờ để nâng lên 3 sao.');
+      return tx('One unit to three stars.', 'Một tướng lên 3 sao.');
     case 'daily':
-      return tx('The date and rules version set the same starting board, seed and time for everyone.', 'Ngày và phiên bản bộ luật ấn định cùng trạng thái đầu, seed và thời gian cho mọi người.');
+      return tx('Same board, seed and clock for everyone today.', 'Cùng đề, seed và thời gian cho mọi người hôm nay.');
     default:
-      return tx('Spend a large gold budget within one preparation window to complete your targets.', 'Roll nhiều vàng trong một lượt chuẩn bị để hoàn thành các mục tiêu đã chọn.');
+      return tx('Roll down in one turn to hit your targets.', 'Roll trong một lượt để đủ tướng mục tiêu.');
   }
 }
 
@@ -271,7 +271,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
                 </div>
               )}
               <label className="ra-field">
-                <span>{tx('Seed (optional)', 'Seed (tùy chọn)')}</span>
+                <span>{tx('Seed', 'Seed')}</span>
                 <input className="ra-number font-mono-num" type="text" value={seed} onChange={(event) => setSeed(event.currentTarget.value)} maxLength={80} placeholder={tx('Random', 'Ngẫu nhiên')} />
               </label>
               {difficulty !== 'hard' && (
@@ -283,7 +283,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
               {mode === 'reaction' && (
                 <label className="ra-checkbox">
                   <input type="checkbox" checked={progressive} onChange={(event) => setProgressive(event.currentTarget.checked)} />
-                  {tx('Increase shop speed during practice', 'Tăng dần tốc độ đổi shop')}
+                  {tx('Speed up the shop over time', 'Tăng dần tốc độ đổi shop')}
                 </label>
               )}
             </div>
@@ -291,7 +291,6 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
           {!daily && lobby === 'custom' && (
             <div className="ra-section ra-pool-settings">
               <h3>{tx('Pool available at start', 'Bể tướng lúc bắt đầu')}</h3>
-              <p>{tx('Remove copies to practice against a smaller pool.', 'Rút bớt bản sao để luyện với bể tướng nhỏ hơn.')}</p>
               <TftSelect value={poolSelection} options={[
                 { value: '', label: tx('Choose a champion', 'Chọn tướng') },
                 ...roster.map(({ id }) => ({ value: id, label: name(id) })),
@@ -320,17 +319,9 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
             <span className="font-mono-num">{selectedIds.length}{daily || mode === 'reroll' ? '' : ` / ${MAX_TARGETS}`}</span>
           </div>
           <div className="ra-section ra-selected-targets">
-            {preset?.excludedCount ? <p className="ra-setting-help">{tx(
-              '{n} units from this comp are outside the practice roster.',
-              '{n} tướng trong đội hình nằm ngoài danh sách luyện tập.',
-              { n: preset.excludedCount },
-            )}</p> : null}
-            {!daily && initiallyAbsent.length > 0 && <p className="ra-setting-help">{tx(
-              'Cannot appear at the starting level: {names}',
-              'Chưa xuất hiện ở cấp khởi đầu: {names}',
-              { names: initiallyAbsent.map(name).join(', ') },
-            )}</p>}
-            {selectedIds.length === 0 && <p className="ra-setting-help">{tx('Select a champion from the roster below.', 'Chọn tướng từ danh sách bên dưới.')}</p>}
+            {preset?.excludedCount ? <p className="ra-setting-help">{tx('{n} comp units unavailable', '{n} tướng trong đội hình không có sẵn', { n: preset.excludedCount })}</p> : null}
+            {!daily && initiallyAbsent.length > 0 && <p className="ra-setting-help">{tx('Not in shop at this level: {names}', 'Chưa ra ở cấp này: {names}', { names: initiallyAbsent.map(name).join(', ') })}</p>}
+            {selectedIds.length === 0 && <p className="ra-setting-help">{tx('No target yet.', 'Chưa chọn tướng.')}</p>}
             {selectedIds.map((id) => {
               const champion = rosterById.get(id);
               if (!champion) return null;
@@ -354,7 +345,6 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
                   return (
                     <button
                       className="ra-roster-tile"
-                      style={{ borderBottomColor: getCostColor(champion.cost).border }}
                       key={champion.id}
                       type="button"
                       aria-pressed={chosen}

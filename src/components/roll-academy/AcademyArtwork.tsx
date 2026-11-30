@@ -36,7 +36,6 @@ export function AcademyArtwork({ rules, id, cost, type, className = '' }: {
       data-champion-asset-channel={channel} data-champion-api-id={id}>
       <span className="ra2-sigil"><i /><i /><i /></span>
       <AcademyAssetImage key={url} url={url} onFailure={() => setFailedUrl(url)} />
-      {isPbe && <small className="ra2-art-pbe">PBE</small>}
     </span>
   );
 }

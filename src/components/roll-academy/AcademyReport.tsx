@@ -121,10 +121,9 @@ export function AcademyReport({ session, report, onReplay, onSetup }: {
           <div>
             <h2 ref={heading} tabIndex={-1}>{tx('Practice results', 'Báo cáo luyện tập')}</h2>
             <p>
-              {academyModeName(session.scenario.mode)} <span aria-hidden="true">·</span>
-              {' '}{report.finishReason === 'timer' ? tx('Time expired', 'Đã hết giờ') : tx('Session finished', 'Đã kết thúc')}
+              {academyModeName(session.scenario.mode)} · {report.finishReason === 'timer' ? tx('Time expired', 'Hết giờ') : tx('Finished', 'Đã kết thúc')}
+              {session.rules.experimental && <> · {tx('Experimental rules {patch}', 'Luật thử nghiệm {patch}', { patch: session.rules.patch })}</>}
             </p>
-            {session.rules.experimental && <p className="ra-round-rules">{tx('Experimental rules · {patch}', 'Luật thử nghiệm · {patch}', { patch: session.rules.patch })}</p>}
           </div>
           <div className="ra-score">
             <strong className="font-mono-num" data-academy-score>{report.score ?? '—'}</strong>
@@ -134,16 +133,10 @@ export function AcademyReport({ session, report, onReplay, onSetup }: {
         <dl className="ra-report-summary">{summary.map(([label, value]) => (
           <div key={label}><dt>{label}</dt><dd className="font-mono-num">{value}</dd></div>
         ))}</dl>
-        <div className="ra-section ra-report-copy">
-          <p>{tx(
-            'The score starts at 100. Buyable targets missed can cost up to 50 points by miss rate, off-target buys up to 30 at 10 each, and blocked buys up to 20 at 5 each.',
-            'Điểm bắt đầu từ 100. Tỷ lệ bỏ lỡ mục tiêu mua được trừ tối đa 50 điểm, mỗi lượt mua ngoài mục tiêu trừ 10 điểm (tối đa 30), mỗi lượt mua bị chặn trừ 5 điểm (tối đa 20).',
-          )}</p>
-          <p>{tx(
-            'Targets you never saw, declined on purpose or could not buy do not count as missed opportunities. Shop luck and opponent purchases are shown separately.',
-            'Mục tiêu chưa xuất hiện, được đánh dấu bỏ qua hoặc chưa thể mua không tính là bỏ lỡ. Kết quả ngẫu nhiên và ảnh hưởng đối thủ được ghi riêng.',
-          )}</p>
-        </div>
+        <p className="ra-section ra-report-copy">{tx(
+          'Score from 100: missed buyable targets up to −50 · off-target buys −10 each (max −30) · blocked buys −5 each (max −20).',
+          'Điểm từ 100: bỏ lỡ mục tiêu mua được tới −50 · mua ngoài mục tiêu −10/lần (tối đa −30) · mua bị chặn −5/lần (tối đa −20).',
+        )}</p>
       </section>
       <div className="ra-report-grid">
         <section className="ra-panel">
@@ -160,13 +153,7 @@ export function AcademyReport({ session, report, onReplay, onSetup }: {
         </section>
       </div>
       <section className="ra-panel">
-        <div className="ra-panel-head"><h3>{tx('Target progress and shared pool', 'Tiến độ và bể tướng chung')}</h3></div>
-        <p className="ra-section ra-setting-help">
-          {tx(
-            'Opponent holdings and reserved shop copies reduce the copies available to the next refresh.',
-            'Bản đối thủ giữ và bản đang ở các shop làm giảm số bản còn lại cho lượt roll tiếp theo.',
-          )}
-        </p>
+        <div className="ra-panel-head"><h3>{tx('Targets and shared pool', 'Mục tiêu và bể tướng chung')}</h3></div>
         <div className="ra-table-scroll">
           <table>
             <thead>

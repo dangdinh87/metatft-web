@@ -5,7 +5,7 @@ import { tx } from '../../lib/i18n/tx';
 import { applyAction, createSession, getPoolSnapshot } from '../../lib/roll-academy/engine';
 import { buildReport } from '../../lib/roll-academy/report';
 import { SET19_ACADEMY_RULES } from '../../lib/roll-academy/rules';
-import { getAcademyAsset, preloadAcademyAssets } from '../../lib/roll-academy/academy-assets';
+import { preloadAcademyAssets } from '../../lib/roll-academy/academy-assets';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { AcademyPreferences } from './AcademyPreferences';
@@ -26,10 +26,6 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   // Re-read membership on a set change, before any scenario is constructed.
   const roster = useMemo(() => ({ set: activeSet, members: getAcademyRoster() }), [activeSet]);
   const rules = SET19_ACADEMY_RULES;
-  const previewArt = useMemo(() => roster.members.some(({ id }) => {
-    const asset = getAcademyAsset(rules.setNumber, rules.patch, id, 'shop');
-    return asset && 'channel' in asset && asset.channel === 'pbe';
-  }), [roster, rules]);
   const [settings, setSettings] = useState(readAcademySettings);
   const [history, setHistory] = useState(readAcademyHistory);
   const [session, setSession] = useState<Session | null>(null);
@@ -223,15 +219,12 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       <header className="ra-page-heading">
         <div>
           <h1 className="font-tft-display">{tx('Roll Academy', 'Luyện roll')}</h1>
-          <p>{tx(
-            'Practice recognizing targets, managing the bench and rolling against a shared pool.',
-            'Luyện bắt đúng tướng, quản lý hàng chờ và roll với bể tướng chung.',
-          )}</p>
+          <p>{tx('Practice rolling against a shared pool.', 'Luyện roll và bắt tướng với bể tướng chung.')}</p>
         </div>
         {roster.members.length > 0 && (
           <div className="ra-rules-state">
             <span>{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: rules.patch })}</span>
-            <strong>V2 Preview · {tx('Experimental rules', 'Bộ luật thử nghiệm')}</strong>
+            <span>{tx('Experimental rules', 'Luật thử nghiệm')}</span>
           </div>
         )}
       </header>
@@ -251,9 +244,6 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
         />
       ) : (
         <>
-          {!session && <p className="ra-experimental-note">{previewArt
-            ? tx('Set 19 PBE art. The shop uses experimental rules.', 'Ảnh tướng Mùa 19 từ PBE. Luật shop đang ở mức thử nghiệm.')
-            : tx('Experimental shop rules. Illustrated tokens stand in for missing Set 19 champion art.', 'Luật shop thử nghiệm. Ô thiếu ảnh tướng Mùa 19 dùng biểu tượng minh họa.')}</p>}
           <AcademyPreferences value={settings} onChange={changeSettings} />
           {!session && <AcademySetup rules={rules} roster={roster.members} preset={preset} previous={previous}
             previousHighlight={highlight} preloading={preloading} onStart={begin} />}
