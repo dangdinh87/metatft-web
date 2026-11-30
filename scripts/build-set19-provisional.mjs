@@ -160,6 +160,14 @@ const rolesVi = raw('vi_vn', 'champion-roles');
 const rolesEn = raw('en_us', 'champion-roles');
 const unlockVi = raw('vi_vn', 'unlockables');
 const unlockEn = raw('en_us', 'unlockables');
+// The source joins multi-part conditions with a comma, which reads as "either". Rakan needs BOTH
+// streaks (cross-checked against several Set 19 unlock guides, 30/11).
+const UNLOCK_OVERRIDES = {
+  DA_Rakan19: {
+    vi: 'Ở Cấp 8 trở lên: thắng 4 giao tranh liên tiếp và thua 3 giao tranh liên tiếp (cần cả hai)',
+    en: 'At Level 8+: win 4 combats in a row and lose 3 combats in a row (both required)',
+  },
+};
 const wispsVi = raw('vi_vn', 'wisps');
 const wispsEn = raw('en_us', 'wisps');
 const unitStats = new Map(readJson(path.join(RAW, 'unit_stats.json')).data.map((s) => [s.unit_api_name, s]));
@@ -355,7 +363,8 @@ function championImages(nameEn, cost) {
 const BLITZ_STYLE_TO_PROJECT = { 1: 1, 2: 3, 3: 4, 4: 5, 5: 6 }; // bronze/silver/unique/gold/prismatic
 // Breakpoints the Riot overview omits but two independent sources confirm (Blitz PBE data +
 // League of Legends Wiki Module:TFTTraitData, checked 2026-11-27 via `npm run validate-set19`).
-const EXTRA_BREAKPOINTS = { 'Ionic Spark': [10] };
+// Riot's Overview article stops early on these; the PBE source carries the extra top tier
+const EXTRA_BREAKPOINTS = { 'Ionic Spark': [10], 'K/DA': [21] };
 const isOverride = (k) => /HeroAugment_?Override/i.test(k);
 const liveUnitKeys = Object.keys(unitsVi).filter((k) => !isOverride(k));
 const traitMembers = new Map();
@@ -547,7 +556,10 @@ for (const key of liveUnitKeys) {
       .filter((id) => items.some((i) => i.apiName === id && i.category !== 'component' && i.category !== 'emblem'))
       .slice(0, 3),
     ...(unlock
-      ? { unlockCondition: cleanText(unlock.description), unlockConditionEn: cleanText(unlockEn[key]?.description, 'en') }
+      ? {
+          unlockCondition: UNLOCK_OVERRIDES[key]?.vi ?? cleanText(unlock.description),
+          unlockConditionEn: UNLOCK_OVERRIDES[key]?.en ?? cleanText(unlockEn[key]?.description, 'en'),
+        }
       : {}),
   });
 }
@@ -575,6 +587,8 @@ function classifyAugment(nameEn, descEn, traitKey, tags = []) {
 /** Not offered in standard ranked games: hidden upgrade states and other-mode-only augments. */
 const isOutOfCatalog = (tags = []) =>
   tags.includes('Augment.ExcludeFromCatalog') || tags.includes('Augment.Mode.ExcludeStandard');
+/** Drop the trailing tournament credit some augments carry ("\n\nSpace Gods Tactician's Crown, 2026"). */
+const stripEventCredit = (s) => s.replace(/\s*\n+[^\n]*,\s*20\d\d\s*$/, '');
 let augSkipped = 0;
 const augments = [];
 const augIconSources = { cdragon: 0, placeholder: 0 };
@@ -582,25 +596,20 @@ for (const [tierKey, level] of [['tier1', 1], ['tier2', 2], ['tier3', 3]]) {
   for (const [key, aVi] of Object.entries(augVi[tierKey] || {})) {
     const aEn = augEn[tierKey]?.[key] || aVi;
     if (isOutOfCatalog(aEn.tags || aVi.tags)) { augSkipped++; continue; }
-    const traitIcon = aVi.trait && traits.find((t) => t.apiName === aVi.trait && !t.icon.startsWith('data:'))?.icon;
     let icon = cdAugIconByName.get(normKey(aEn.name)) || cdAugIconByName.get(normKey(augBaseName(aEn.name)));
     if (icon) augIconSources.cdragon++;
-    else if (traitIcon) {
-      // Trait-linked augment with no official art yet: a neutral "?" tile, not the trait icon
-      // (a trait crest on an augment read as the trait itself — owner decision 29/11)
+    else {
+      // No official art yet: a neutral "?" tile, never a borrowed trait crest (owner decision 29/11).
+      // Every standard augment is listed, icon or not (owner decision 30/11, replaces "hide until art" of 27/11)
       icon = '/tft/augment-unknown.svg';
       augIconSources.pendingIcon = (augIconSources.pendingIcon || 0) + 1;
-    } else {
-      // No official icon yet: hide the augment until official data ships (product decision 27/11)
-      augIconSources.hiddenNoIcon = (augIconSources.hiddenNoIcon || 0) + 1;
-      continue;
     }
     augments.push({
       apiName: key,
       name: aVi.name,
       nameEn: aEn.name,
-      desc: cleanText(aVi.description),
-      descEn: cleanText(aEn.description, 'en'),
+      desc: stripEventCredit(cleanText(aVi.description)),
+      descEn: stripEventCredit(cleanText(aEn.description, 'en')),
       icon,
       ...(icon === '/tft/augment-unknown.svg' ? { iconPending: true } : {}),
       tierLevel: level,

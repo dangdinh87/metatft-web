@@ -3169,8 +3169,8 @@
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction"
       ],
-      "unlockCondition": "Thắng 4 giao tranh liên tiếp ở Cấp 8 trở lên, Thua 3 giao tranh liên tiếp ở Cấp 8+",
-      "unlockConditionEn": "Win 4 combats in a row at Level 8+, Lose 3 combats in a row at Level 8+"
+      "unlockCondition": "Ở Cấp 8 trở lên: thắng 4 giao tranh liên tiếp và thua 3 giao tranh liên tiếp (cần cả hai)",
+      "unlockConditionEn": "At Level 8+: win 4 combats in a row and lose 3 combats in a row (both required)"
     },
     {
       "apiName": "DA_Rell19",
@@ -5570,8 +5570,8 @@
       "apiName": "DA_KDA19",
       "name": "K/DA",
       "nameEn": "K/DA",
-      "desc": "Các tướng K/DA phát hành bài hát mới dựa trên tổng cấp sao của họ. Khi Bắt Đầu Giao Tranh và một lần nữa trong giao tranh, họ nhận sức mạnh với mỗi bài hát của mình.\n\n(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 10% Năng Lượng.\n(5) DRUM GO DUM: 12% (Máu) Lá chắn trong 8 giây.\n(7) VILLAIN: 45% (Tốc Độ Đánh) giảm dần theo thời gian trong 8 giây.\n(10) I'LL SHOW YOU: Cường hóa tất cả hiệu ứng trước đó thêm 1.25.\n(13) WATCH ME: Làm Choáng tất cả kẻ địch trong 0.8 giây.\n(15) FIRESTARTER: Kẻ địch chịu 10% sát thương phép theo Máu tối đa trong 8 giây.",
-      "descEn": "K/DA champions release new songs based on their total star level. At Combat Start and again during combat, they gain power for each of their songs.\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.",
+      "desc": "Các tướng K/DA phát hành bài hát mới dựa trên tổng cấp sao của họ. Khi Bắt Đầu Giao Tranh và một lần nữa trong giao tranh, họ nhận sức mạnh với mỗi bài hát của mình.\n\n(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 10% Năng Lượng.\n(5) DRUM GO DUM: 12% (Máu) Lá chắn trong 8 giây.\n(7) VILLAIN: 45% (Tốc Độ Đánh) giảm dần theo thời gian trong 8 giây.\n(10) I'LL SHOW YOU: Cường hóa tất cả hiệu ứng trước đó thêm 1.25.\n(13) WATCH ME: Làm Choáng tất cả kẻ địch trong 0.8 giây.\n(15) FIRESTARTER: Kẻ địch chịu 10% sát thương phép theo Máu tối đa trong 8 giây.\n(21) GIRLS: Các thành viên K/DA thăng lên 4 sao.",
+      "descEn": "K/DA champions release new songs based on their total star level. At Combat Start and again during combat, they gain power for each of their songs.\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star.",
       "icon": "/tft/set19/traits/k-da.svg",
       "effects": [
         {
@@ -5601,8 +5601,13 @@
         },
         {
           "minUnits": 15,
-          "maxUnits": 25000,
+          "maxUnits": 20,
           "style": 5
+        },
+        {
+          "minUnits": 21,
+          "maxUnits": 25000,
+          "style": 6
         }
       ],
       "kind": "origin"
@@ -8522,6 +8527,86 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_BeltSmith1",
+      "name": "Thợ Rèn Đai",
+      "nameEn": "Beltsmith",
+      "desc": "Nhận 1 trang bị hoàn chỉnh ngẫu nhiên được ghép từ Đai Khổng Lồ.",
+      "descEn": "Gain 1 random completed item that builds from Giant's Belt.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BlindBox",
+      "name": "Hộp Mù",
+      "nameEn": "Blind Box",
+      "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 5 vàng.",
+      "descEn": "Gain a random Gold Augment, but lose 5 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BlindBoxPlus",
+      "name": "Hộp Mù",
+      "nameEn": "Blind Box",
+      "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 8 vàng.",
+      "descEn": "Gain a random Gold Augment, but lose 8 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BlindBoxPlusPlus",
+      "name": "Hộp Mù",
+      "nameEn": "Blind Box",
+      "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 14 vàng.",
+      "descEn": "Gain a random Gold Augment, but lose 14 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_BoxingLessons",
       "name": "Tập Chịu Đòn",
       "nameEn": "Boxing Lessons",
@@ -8573,6 +8658,26 @@
       "categoryEn": "Traits",
       "stages": [
         "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BundleOShroomsSilver",
+      "name": "Bó Nấm",
+      "nameEn": "Bundle o' Shrooms",
+      "desc": "Nhận 6 nấm, mỗi cây cho 1 lượt đổi, 2 XP hoặc 3 Máu Linh Thú.\n\nNấm có một tỉ lệ nhỏ trở nên KHỔNG LỒ và cho gấp đôi chiến lợi phẩm.",
+      "descEn": "Gain 6 mushrooms, which each grant either 1 reroll, 2 XP, or 3 Tactician Health.\n\nMushrooms have a small chance to be HUGE and grant double loot.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -8656,6 +8761,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_CasterApprentice",
+      "name": "Thuật Sư Tập Sự",
+      "nameEn": "Caster Apprentice",
+      "desc": "Nhận 1 Nước Mắt Nữ Thần. Sau 3 giao tranh người chơi, nhận 1 Gậy Quá Khổ.",
+      "descEn": "Gain a Tear Of The Goddess. After 3 player combats, gain a Needlessly Large Rod.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_CelestialBlessingI",
       "name": "Thiên Giới Ban Phước",
       "nameEn": "Celestial Blessing",
@@ -8726,6 +8851,26 @@
       "categoryEn": "Economy",
       "stages": [
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_CheatCode",
+      "name": "Mã Gian Lận",
+      "nameEn": "Cheat Code",
+      "desc": "Ngay bây giờ và khi bắt đầu mỗi vòng đấu, nhận được một mã gian lận mới. Lần đầu tiên bạn thực hiện chính xác chuỗi hành động đó, nhận một phần thưởng.",
+      "descEn": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -8827,6 +8972,46 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_CritQuintessence",
+      "name": "Ngọc Chí Mạng",
+      "nameEn": "Crit Rune",
+      "desc": "Nhận 8 vàng. Đội của bạn nhận 1% Tỉ Lệ Chí Mạng.",
+      "descEn": "Gain 8 gold. Your team gains 1% Critical Strike Chance.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_CritQuintessencePlus",
+      "name": "Ngọc Chí Mạng+",
+      "nameEn": "Crit Rune+",
+      "desc": "Nhận 14 vàng. Đội của bạn nhận 1% Tỉ Lệ Chí Mạng.",
+      "descEn": "Gain 14 gold. Your team gains 1% Critical Strike Chance.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_Dummify",
       "name": "Hình Nhân Hóa",
       "nameEn": "Dummify",
@@ -8860,6 +9045,26 @@
         "2-1",
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_Elise19_HeroAugment",
+      "name": "Vết Cắn",
+      "nameEn": "Bite Marks",
+      "desc": "Nhận 1 Elise. Elise mạnh nhất của bạn trở thành một Sát Thủ Phép với cú cắn có thể tái thi triển lên kẻ địch thấp Máu mỗi khi hạ gục mục tiêu.",
+      "descEn": "Gain an Elise. Your strongest Elise becomes a Magic Assassin with a bite that she recasts on low Health enemies on kill.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -8943,6 +9148,47 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_FighterApprentice",
+      "name": "Đấu Sĩ Tập Sự",
+      "nameEn": "Fighter Apprentice",
+      "desc": "Nhận Găng Đấu Tập. Sau 3 giao tranh người chơi, nhận 1 Giáp Lưới.",
+      "descEn": "Gain Sparring Gloves. After 3 player combats, gain a Chain Vest.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_FighterFlight",
+      "name": "Phi Đội Đấu Sĩ",
+      "nameEn": "Fighter Flight",
+      "desc": "Tướng Đấu Sĩ và Sát Thủ của bạn di chuyển nhanh hơn và nhận 10% Tốc Độ Đánh. Các hiệu ứng thưởng này được nhân đôi khi còn dưới 50% Máu.",
+      "descEn": "Your Fighters and Assassins move faster and gain 10% Attack Speed. These bonuses are doubled while below 50% Health.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_FindYourCenter",
       "name": "Tiền Vệ Trung Tâm",
       "nameEn": "Find Your Center",
@@ -9014,6 +9260,26 @@
       "categoryEn": "Economy",
       "stages": [
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_FourFourTime",
+      "name": "Nhịp 4/4",
+      "nameEn": "4/4 Time",
+      "desc": "Nhận 4 vàng, 4 Máu Người Chơi, và 4 lượt đổi ngay bây giờ, cùng 1 tướng 4 vàng ngẫu nhiên trong 4 vòng đấu.",
+      "descEn": "Gain 4 gold, 4 player Health, and 4 rerolls now, and a random 4-cost champion in 4 rounds.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "3-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9157,6 +9423,46 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_KeepingTempo",
+      "name": "Giữ Nhịp",
+      "nameEn": "Keeping Tempo",
+      "desc": "Sau khi thắng giao tranh người chơi, nhận một lượt đổi Cửa Hàng miễn phí.",
+      "descEn": "After winning player combat, gain a free Shop reroll.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_Kennen19_HeroAugment",
+      "name": "Anh Chàng Sấm Sét",
+      "nameEn": "He's Electric",
+      "desc": "Nhận 1 Kennen. Kennen mạnh nhất của bạn trở thành Sát Thủ Phép, vĩnh viễn cộng thêm Sát Thương Chuẩn vào Kỹ Năng của mình khi hạ gục kẻ địch.",
+      "descEn": "Gain a Kennen. Your strongest Kennen becomes a Magic Assassin who permanently adds True Damage to his Ability on kills.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_KickStart",
       "name": "Khởi Động Nhanh",
       "nameEn": "Kick Start",
@@ -9253,6 +9559,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_Lillia19_HeroAugment",
+      "name": "Nhảy Múa Tung Tăng",
+      "nameEn": "Dancin' n' Prancin'",
+      "desc": "Nhận 1 Lillia. Lillia mạnh nhất của bạn trở thành Đấu Sĩ Phép, tung tăng khắp bàn đấu và gây sát thương phép cộng dồn theo thời gian.",
+      "descEn": "Gain a Lillia. Your strongest Lillia becomes a Magic Fighter that prances around the board and deals stacking magic damage over time.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_LoadedDice",
       "name": "Gian Lận",
       "nameEn": "Loaded Dice",
@@ -9291,6 +9617,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_MarksmanApprentice",
+      "name": "Xạ Thủ Tập Sự",
+      "nameEn": "Marksman Apprentice",
+      "desc": "Nhận 1 Cung Gỗ. Sau 3 giao tranh người chơi, nhận 1 Kiếm B.F.",
+      "descEn": "Gain a Recurve Bow. After 3 player combats, gain a B.F. Sword.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_MissedConnections",
       "name": "Kết Nối Gián Đoạn",
       "nameEn": "Missed Connections",
@@ -9311,6 +9657,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_Olaf19_HeroAugment",
+      "name": "Rìu Khúc Tột Đỉnh",
+      "nameEn": "Axe Crescendo",
+      "desc": "Nhận 1 Olaf. Olaf mạnh nhất của bạn trở thành Xạ Thủ Vật Lý đánh xa với Kỹ Năng đơn mục tiêu và mạnh dần lên sau mỗi lần tung chiêu.",
+      "descEn": "Gain an Olaf. Your strongest Olaf becomes a ranged Attack Marksman with a single target Ability that gets stronger with each cast.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_OneTwoFive",
       "name": "Một, Hai, Năm!",
       "nameEn": "One, Two, Five!",
@@ -9323,6 +9689,26 @@
       "categoryEn": "Economy",
       "stages": [
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_OneTwosThree",
+      "name": "Một, Hai, Ba",
+      "nameEn": "One Twos Three",
+      "desc": "Nhận 2 tướng 1 vàng, 2 tướng 2 vàng và 1 tướng 3 vàng.",
+      "descEn": "Gain 2 1-cost champions, 2 2-cost champions, and 1 3-cost champion.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9448,6 +9834,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_ReunionShowI",
+      "name": "Chương Trình Đoàn Tụ",
+      "nameEn": "Reunion Show",
+      "desc": "Nhận các tướng có tổng giá trị 10 vàng cùng chung 1 tộc/hệ.",
+      "descEn": "Gain 10 gold of champions that all share a trait.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_RollingForDays",
       "name": "Xúc Xắc Vô Tận",
       "nameEn": "Rolling For Days",
@@ -9461,6 +9867,26 @@
       "stages": [
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_Sett19_HeroAugment",
+      "name": "Cú Chốt",
+      "nameEn": "Punch Line",
+      "desc": "Nhận 1 Sett. Sett mạnh nhất của bạn trở thành Đấu Sĩ Vật Lý với một cú đấm có thể hành quyết kẻ địch, hất bay chúng đi.",
+      "descEn": "Gain a Sett. Your strongest Sett becomes an Attack Fighter with a punch that can execute enemies, making them fly away.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9641,6 +10067,47 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_StatsOnStats",
+      "name": "Bội Thu Chỉ Số",
+      "nameEn": "Stats On Stats",
+      "desc": "Ngay lập tức và sau mỗi 5 vòng, nhận 2 vật phẩm tiêu thụ tăng chỉ số.",
+      "descEn": "Now and after every 5 rounds, gain 2 stat boosting consumables.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_StrangeDuet",
+      "name": "Song Ca Kỳ Lạ",
+      "nameEn": "Strange Duet",
+      "desc": "Đồng minh bắt đầu giao tranh tách biệt theo cặp nhận 3% Chống Chịu và 5% Khuếch Đại Sát Thương.",
+      "descEn": "Allies that start combat isolated in pairs gain 3% Durability and 5% Damage Amp.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_SwordSmith1",
       "name": "Thợ Rèn Kiếm",
       "nameEn": "Swordsmith",
@@ -9653,6 +10120,26 @@
       "categoryEn": "Items",
       "stages": [
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_TankApprentice",
+      "name": "Đỡ Đòn Tập Sự",
+      "nameEn": "Tank Apprentice",
+      "desc": "Nhận 1 Đai Khổng Lồ. Sau 3 giao tranh người chơi, nhận 1 Áo Choàng Bạc.",
+      "descEn": "Gain a Giant's Belt. After 3 player combats, gain a Negatron Cloak.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "3-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9680,6 +10167,27 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_TheDrop",
+      "name": "Cực Bốc",
+      "nameEn": "The Drop",
+      "desc": "Sau 12 giây giao tranh, đội của bạn hồi máu bằng 12% Máu tối đa và kẻ địch chịu sát thương chuẩn bằng 8% Máu tối đa.",
+      "descEn": "After 12 seconds of combat, your team heals 12% max Health and enemies take 8% max Health true damage.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_TheTower",
       "name": "Tòa Tháp",
       "nameEn": "The Tower",
@@ -9694,6 +10202,26 @@
         "2-1",
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ThreeFourTime",
+      "name": "Nhịp 3/4",
+      "nameEn": "3/4 Time",
+      "desc": "Nhận 3 vàng, 3 Máu Người Chơi, và 3 lượt đổi ngay bây giờ, cùng 1 tướng 3 vàng ngẫu nhiên trong 4 vòng đấu.",
+      "descEn": "Gain 3 gold, 3 player Health, and 3 rerolls now, and a random 3-cost champion in 4 rounds.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9734,6 +10262,26 @@
       "stages": [
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_WorldTour",
+      "name": "World Tour",
+      "nameEn": "World Tour",
+      "desc": "Sau mỗi 7 giao tranh người chơi, nhận 1 gói trang bị hoàn chỉnh.",
+      "descEn": "After every 7 player combats, gain a completed item anvil.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 1,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9791,6 +10339,47 @@
       "categoryEn": "Economy",
       "stages": [
         "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_19_AimHigh",
+      "name": "Hướng Tới Đỉnh Cao",
+      "nameEn": "Aim High",
+      "desc": "2 lần đầu tiên bạn mua 1 tướng 5 vàng có thể mở khóa riêng biệt, nhận 1 trang bị khuyên dùng cho tướng đó.",
+      "descEn": "The first 2 times you purchase a unique unlockable 5-cost champion, gain a recommended item for them.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_19_RareCollection",
+      "name": "Bộ Sưu Tập Hiếm",
+      "nameEn": "Rare Collection",
+      "desc": "Đội của bạn nhận 40 Máu và 3% Tốc Độ Đánh với mỗi tướng có thể mở khóa khác nhau được triển khai.",
+      "descEn": "Your team gains 40 Health and 3% Attack Speed per unique unlockable champion fielded.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9874,6 +10463,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_Annie19_HeroAugment",
+      "name": "Tibbers! Tôi Không Thể Nhìn Thấy Sân Khấu",
+      "nameEn": "Tibbers! I Can't See the Stage",
+      "desc": "Nhận 1 Annie và mở khóa Tibbers. Annie mạnh nhất của bạn trở thành một Thuật Sư Phép và sẽ nhảy lên Tibbers mạnh nhất của bạn khi bắt đầu giao tranh.",
+      "descEn": "Gain an Annie and unlock Tibbers. Your strongest Annie becomes a Magic Caster that leaps onto your strongest Tibbers at the start of combat.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_ArcaneViktory",
       "name": "Arcane Viktor-y",
       "nameEn": "Arcane Viktor-y",
@@ -9887,6 +10496,49 @@
       "stages": [
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ArmedAndGenerous",
+      "name": "Vũ Trang Và Hào Phóng",
+      "nameEn": "Armed and Generous",
+      "desc": "Nhận 1 Kiếm Súng Hextech. Hiệu ứng hồi máu cho đồng minh của các Kiếm Súng giờ cũng áp dụng lên mục tiêu thứ hai với 75% hiệu quả.",
+      "descEn": "Gain a Hextech Gunblade. Your Gunblades' ally heal is now granted to a second target at 75% effectiveness.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "2-1",
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ArmorStand",
+      "name": "Giá Treo Giáp",
+      "nameEn": "Armor Stand",
+      "desc": "Nhận 1 Hình Nhân mang Găng Đạo Tặc. Nó luôn xuất hiện trang bị Đỡ Đòn.",
+      "descEn": "Gain a Training Dummy with a Thief's Gloves. It always rolls Tank items.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "2-1",
+        "3-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -9958,6 +10610,46 @@
       "iconPending": true
     },
     {
+      "apiName": "DA_Augment19_Manager_StakeholderMeeting",
+      "name": "Quản Lý Cổ Đông",
+      "nameEn": "Stakeholder Management",
+      "desc": "Nhận thêm 2 ô Quản Lý. Tướng Quản Lý đặt ở ô Quản Lý nhận thêm 10% Máu tối đa và thêm 50% hiệu ứng thưởng từ ô. Sau 4 vòng đấu, nhận 1 Leona và 2 tướng Phi Thường.",
+      "descEn": "Gain 2 additional Manager hexes. Managers placed in Manager hexes gain 10% max Health and an additional 50% of hex bonuses. In 4 rounds gain a Leona and 2 Prodigy champions.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Tộc/Hệ",
+      "categoryEn": "Traits",
+      "stages": [
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_Augment19_Manager_StakeholderMeetingLate",
+      "name": "Quản Lý Cổ Đông+",
+      "nameEn": "Stakeholder Management+",
+      "desc": "Nhận thêm 2 ô Quản Lý. Tướng Quản Lý đặt ở ô Quản Lý nhận thêm 10% Máu tối đa và thêm 50% hiệu ứng thưởng từ ô. Nhận 1 Leona và 2 tướng Phi Thường.",
+      "descEn": "Gain 2 additional Manager hexes. Managers placed in Manager hexes gain 10% max Health and an additional 50% of hex bonuses. Gain a Leona and 2 Prodigy champions.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_BacklineBlueprint",
       "name": "Sơ Đồ Tuyến Sau",
       "nameEn": "Backline Blueprint",
@@ -9970,6 +10662,47 @@
       "categoryEn": "Traits",
       "stages": [
         "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BattleOfTheBands",
+      "name": "Ban Nhạc Đại Chiến",
+      "nameEn": "Battle of the Bands",
+      "desc": "Nếu bạn có 2 Ban Nhạc đang kích hoạt trở lên, đội của bạn nhận 18% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật.",
+      "descEn": "If you have 2 or more active Bands, your team gains 18% Attack Damage and Ability Power.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BeltSmith2",
+      "name": "Thợ Rèn Đai II",
+      "nameEn": "Beltsmith II",
+      "desc": "Nhận 1 trang bị hoàn chỉnh ngẫu nhiên ghép từ Đai Khổng Lồ ngay lập tức và 1 trang bị nữa sau 1 vòng đấu.",
+      "descEn": "Gain 1 random completed item that builds from Giant's Belt now and another in 1 round.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "4-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -10009,6 +10742,46 @@
       "categoryEn": "Traits",
       "stages": [
         "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BlindBoxII",
+      "name": "Túi Mù II",
+      "nameEn": "Blind Box II",
+      "desc": "Nhận 1 Nâng Cấp Kim Cương ngẫu nhiên, nhưng mất 8 vàng.",
+      "descEn": "Gain a random Prismatic Augment, but lose 8 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_BlindBoxIIPlus",
+      "name": "Hộp Mù II",
+      "nameEn": "Blind Box II",
+      "desc": "Nhận 1 Nâng Cấp Kim Cương ngẫu nhiên, nhưng mất 12 vàng.",
+      "descEn": "Gain a random Prismatic Augment, but lose 12 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "3-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -10150,6 +10923,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_BundleOShroomsGold",
+      "name": "Bó Nấm II",
+      "nameEn": "Bundle o' Shrooms II",
+      "desc": "Nhận 11 nấm, mỗi cây cho 1 lượt đổi, 2 XP hoặc 3 Máu Linh Thú.\n\nNấm có một tỉ lệ nhỏ trở nên KHỔNG LỒ và cho gấp đôi chiến lợi phẩm.",
+      "descEn": "Gain 11 mushrooms, which each grant either 1 reroll, 2 XP, or 3 Tactician Health.\n\nMushrooms have a small chance to be HUGE and grant double loot.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_CalculatedLoss",
       "name": "Thua Có Tính Toán",
       "nameEn": "Calculated Loss",
@@ -10227,6 +11020,27 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_ChaliceOfPowerAugment",
+      "name": "Cốc Sức Mạnh",
+      "nameEn": "Chalice of Power",
+      "desc": "Nhận 1 Cốc Sức Mạnh, trang bị này cho chủ sở hữu và đồng minh trong phạm vi 2 ô cùng hàng 25% Sức Mạnh Phép Thuật và 1 Hồi Năng Lượng.",
+      "descEn": "Gain a Chalice of Power, an item which grants 25% Ability Power and 1 Mana Regen to the holder and allies within 2 hexes in the same row.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_ChallengersGrace",
       "name": "Ân Huệ Thách Đấu",
       "nameEn": "Challenger's Grace",
@@ -10240,6 +11054,46 @@
       "stages": [
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ChampionAirdrop",
+      "name": "Tiếp Tế Tướng",
+      "nameEn": "Champion Airdrop",
+      "desc": "Nhận ngay 3 tướng 2 vàng và thêm 3 tướng nữa cùng bậc giá sau 5 vòng. Sau mỗi lần thả vật phẩm, tăng thời gian chờ giữa các vòng và số lượng tướng thêm 1.",
+      "descEn": "Gain 3 2-cost champions now and 3 more after 5 rounds. After each airdrop, increase the round delay and the number of champions by 1.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_CheatCodeGold",
+      "name": "Mã Gian Lận II",
+      "nameEn": "Cheat Code II",
+      "desc": "Ngay bây giờ và khi bắt đầu mỗi vòng đấu, nhận được một mã gian lận mới. Lần đầu tiên bạn thực hiện chính xác chuỗi hành động đó, nhận một phần thưởng.",
+      "descEn": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -10700,6 +11554,27 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_FighterFlightII",
+      "name": "Phi Đội Đấu Sĩ II",
+      "nameEn": "Fighter Flight II",
+      "desc": "Tướng Đấu Sĩ và Sát Thủ của bạn di chuyển nhanh hơn và nhận 18% Tốc Độ Đánh. Các hiệu ứng thưởng này được nhân đôi khi còn dưới 50% Máu.",
+      "descEn": "Your Fighters and Assassins move faster and gain 18% Attack Speed. These bonuses are doubled while below 50% Health.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_FrontlineFoundation",
       "name": "Củng Cố Tuyến Trước",
       "nameEn": "Frontline Foundation",
@@ -10731,6 +11606,26 @@
       "categoryEn": "Economy",
       "stages": [
         "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_GainGoldPlus",
+      "name": "Nhận 28 Vàng",
+      "nameEn": "Gain 28 Gold",
+      "desc": "Nhận 28 vàng.",
+      "descEn": "Gain 28 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "4-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -10828,6 +11723,26 @@
       "categoryEn": "Economy",
       "stages": [
         "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_GoodFOURtune",
+      "name": "May Mắn Nhân Bốn",
+      "nameEn": "Good FOURtune",
+      "desc": "Mở một cửa hàng gồm các tướng 4 vàng 2 sao. Bạn chỉ có thể mua 1. Nhận 16 vàng.",
+      "descEn": "Open a shop of 2-star 4-cost champions. You can only buy 1. Gain 16 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "4-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -11398,6 +12313,28 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_Omelas",
+      "name": "Hình Nhân Hiến Tế",
+      "nameEn": "Sacrificial Dummy",
+      "desc": "Nhận 1 Hình Nhân với 60% Chống Chịu. Khi nó còn sống, mọi sát thương các tướng của bạn phải gánh chịu sẽ được chuyển hướng sang hình nhân.",
+      "descEn": "Gain a Training Dummy with 60% Durability. While it lives, all damage your champions would take is redirected to the dummy.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1",
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_PandorasItemsIIMinus",
       "name": "Hộp Pandora II",
       "nameEn": "Pandora's Items II",
@@ -11513,6 +12450,27 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_Pinata",
+      "name": "Piñata",
+      "nameEn": "Piñata",
+      "desc": "Nhận 1 Hình Nhân mang 3 Đai Khổng Lồ. Các hình nhân của bạn sẽ rơi ra 1 vàng với mỗi 700 sát thương gánh chịu.",
+      "descEn": "Gain a Training Dummy with 3 Giant's Belts. Your training dummies drop 1 gold for every 700 damage they take.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1",
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_PlotArmor",
       "name": "Hào Quang Nhân Vật Chính",
       "nameEn": "Plot Armor",
@@ -11574,6 +12532,27 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_RanduinsOmenAugment",
+      "name": "Khiên Băng Randuin",
+      "nameEn": "Randuin's Omen",
+      "desc": "Nhận 1 Khiên Băng Randuin, trang bị trao 33 Giáp & Kháng Phép cho chủ sở hữu và đồng minh trong phạm vi 1 ô.",
+      "descEn": "Gain a Randuin's Omen, an item which grants 33 Armor and Magic Resist to the holder and allies within 1 hex.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_Renegade19_HighRolling",
       "name": "Đặt Cược Rủi Ro",
       "nameEn": "High Rolling",
@@ -11595,6 +12574,26 @@
       "iconPending": true
     },
     {
+      "apiName": "DA_Renekton19_HeroAugment",
+      "name": "Cứu Hộ Sẵn Sàng",
+      "nameEn": "Lifeguard on Duty",
+      "desc": "Nhận 1 Renekton. Renekton mạnh nhất của bạn trở thành một Đấu Sĩ Vật Lý, bắt đầu giao tranh bằng cách tắm nắng và sẽ lao vào hành động khi một đồng minh gặp nguy hiểm.",
+      "descEn": "Gain a Renekton. Your strongest Renekton becomes an Attack Fighter who starts combat sunbathing, diving into action when an ally is in danger.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_Replication",
       "name": "Nhân Bản",
       "nameEn": "Replication",
@@ -11607,6 +12606,26 @@
       "categoryEn": "Items",
       "stages": [
         "2-1",
+        "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ReunionShowII",
+      "name": "Chương Trình Đoàn Tụ II",
+      "nameEn": "Reunion Show II",
+      "desc": "Nhận các tướng có tổng giá trị 16 vàng cùng chung 1 tộc/hệ.",
+      "descEn": "Gain 16 gold of champions that all share a trait.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
         "3-2"
       ],
       "avgPlace": 4.5,
@@ -11847,6 +12866,68 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_StatsOnStatsII",
+      "name": "Bội Thu Chỉ Số II",
+      "nameEn": "Stats On Stats II",
+      "desc": "Ngay lập tức và sau mỗi 5 vòng, nhận 3 vật phẩm tiêu thụ tăng chỉ số.",
+      "descEn": "Now and after every 5 rounds, gain 3 stat boosting consumables.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_StrangeDuetII",
+      "name": "Song Ca Kỳ Lạ II",
+      "nameEn": "Strange Duet II",
+      "desc": "Đồng minh bắt đầu giao tranh tách biệt theo cặp nhận 5% Chống Chịu và 8% Khuếch Đại Sát Thương.",
+      "descEn": "Allies that start combat isolated in pairs gain 5% Durability and 8% Damage Amp.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_SubmitToThePit",
+      "name": "Quy Phục Đấu Trường",
+      "nameEn": "Submit to the Pit",
+      "desc": "2 hàng đầu của bạn và đối thủ là Đấu Trường. Đồng minh nhận 3% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật cho mỗi giây họ ở trong Đấu Trường.",
+      "descEn": "Your and your opponent’s front 2 rows are The Pit. Allies gain 3% Attack Damage and Ability Power for every second they are in The Pit.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_Swiftstriker19_DeathByAThousandCuts",
       "name": "Ngàn Nhát Cắt",
       "nameEn": "Death by a Thousand Cuts",
@@ -11878,6 +12959,49 @@
       "category": "Trang bị",
       "categoryEn": "Items",
       "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ThatsThatEspresso",
+      "name": "Espresso",
+      "nameEn": "Espresso",
+      "desc": "Nhận 1 Cung Gỗ. Đội của bạn nhận thêm 10% Tốc Độ Đánh. Sau 12 giây giao tranh, tăng lượng này lên 30%.",
+      "descEn": "Gain a Recurve Bow. Your team gains 10% Attack Speed. After 12 seconds of combat, increase this to 30%.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "2-1",
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_TheDropGold",
+      "name": "Cực Bốc II",
+      "nameEn": "The Drop II",
+      "desc": "Sau 12 giây giao tranh, đội của bạn hồi máu bằng 16% Máu tối đa và kẻ địch chịu sát thương chuẩn bằng 12% Máu tối đa.",
+      "descEn": "After 12 seconds of combat, your team heals 16% max Health and enemies take 12% max Health true damage.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
         "4-2"
       ],
       "avgPlace": 4.5,
@@ -12073,6 +13197,49 @@
       "categoryEn": "Items",
       "stages": [
         "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ZZRotAugment",
+      "name": "Thông Đạo Zz'rot",
+      "nameEn": "Zz'Rot Portal",
+      "desc": "Nhận 1 Thông Đạo Zz'rot, một trang bị triệu hồi 1 Bọ Hư Không lớn.",
+      "descEn": "Gain a Zz'Rot Portal, an item which summons a large Voidspawn.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "2-1",
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ZekesHeraldAugment",
+      "name": "Tụ Bão Zeke",
+      "nameEn": "Zeke's Herald",
+      "desc": "Nhận 1 Tụ Bão Zeke, trang bị cho chủ sở hữu và các đồng minh trong phạm vi 2 ô cùng hàng 33% Tốc Độ Đánh.",
+      "descEn": "Gain a Zeke's Herald, an item which grants 33% Attack Speed to the holder and allies within 2 hexes in the same row.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 2,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "3-2",
+        "4-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -12731,6 +13898,26 @@
       "iconPending": true
     },
     {
+      "apiName": "DA_19_PyramidScheme",
+      "name": "Mô Hình Đa Cấp Độ",
+      "nameEn": "Pyramid Scheme",
+      "desc": "Sau khi giao đấu với một người chơi chưa nằm trong Mô Hình Đa Cấp Độ, đánh cắp 3 vàng từ họ và cho họ một bản sao yếu hơn của nâng cấp này.\n\nBắt Đầu Vòng Đấu: Nhận 1 vàng với mỗi người chơi trong Mô Hình, hoặc 10 vàng nếu tất cả người chơi đều trong Mô Hình",
+      "descEn": "After fighting a player who isn't in the Pyramid Scheme, steal 3 gold from them and give them a weaker copy of this augment.\n\nRound Start: Gain 1 gold per player in the Scheme, or 10 gold if all players are in the Scheme",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_19_RenegadeCirclet",
       "name": "Vòng Tròn Ngoại Đạo",
       "nameEn": "Renegade Circlet",
@@ -13071,6 +14258,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_BoosterBox",
+      "name": "Hộp Tăng Cường",
+      "nameEn": "Booster Box",
+      "desc": "Ngay bây giờ và vào thời điểm bắt đầu của 2 vòng tiếp theo, nhận 1 gói tướng. (Đảm bảo có ít nhất một tướng dạng ba chiều!)",
+      "descEn": "Now and at the start of the next 2 stages, gain a pack of champions. (At least one holographic guaranteed!)",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_BronzeForLifeII",
       "name": "Tất Tay Bậc Đồng II",
       "nameEn": "Bronze For Life II",
@@ -13161,6 +14368,46 @@
       "stages": [
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_CheatCodePrismatic",
+      "name": "Mã Gian Lận III",
+      "nameEn": "Cheat Code III",
+      "desc": "Ngay bây giờ và khi bắt đầu mỗi vòng đấu, nhận được một mã gian lận mới. Lần đầu tiên bạn thực hiện chính xác chuỗi hành động đó, nhận một phần thưởng.",
+      "descEn": "Now and at the start of each stage, get a new cheat code. The first time you perform that exact sequence of actions, gain a reward.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_Cloning",
+      "name": "Nhân Bản",
+      "nameEn": "Cloning",
+      "desc": "Sau mỗi giao tranh người chơi, nhận 1 bản sao của một tướng ngẫu nhiên trên bàn đấu của bạn.\n\nNếu bạn có ít hơn 3 tướng khác nhau, bạn có thể nhận vàng thay vì tướng.",
+      "descEn": "After each player combat, gain a copy of a random champion on your board.\n\nIf you have fewer than 3 unique champions, you may instead gain gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "2-1"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -13283,6 +14530,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_DuplicatorDeal",
+      "name": "Ưu Đãi Nhân Bản",
+      "nameEn": "Duplicator Deal",
+      "desc": "Nhận 3 Máy Sao Chép Tướng. Bạn không thể nâng tướng lên 3 sao nữa.",
+      "descEn": "Gain 3 Champion Duplicators. You can no longer 3-star champions.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_ExpectedUnexpectedness",
       "name": "Kỳ Vọng Bất Ngờ",
       "nameEn": "Expected Unexpectedness",
@@ -13296,6 +14563,24 @@
       "stages": [
         "2-1"
       ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_FamilyHeirlooms",
+      "name": "Đồ Gia Bảo",
+      "nameEn": "Family Heirlooms",
+      "desc": "Lần đầu tiên bạn trao đổi một trang bị hoàn chỉnh, mỗi trang bị sẽ được nâng cấp lên thành dạng Ánh Sáng.",
+      "descEn": "The first time you trade a completed item, each item upgrades to Radiant.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [],
       "avgPlace": 4.5,
       "top4Rate": 0,
       "winRate": 0,
@@ -13687,6 +14972,27 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_MadScience",
+      "name": "Khoa Học Điên Rồ",
+      "nameEn": "Mad Science",
+      "desc": "Mỗi đồng minh ngẫu nhiên trở thành khổng lồ hoặc tí hon.\n\nĐơn vị khổng lồ nhận 12% Máu tối đa cũng như 20% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật. Đơn vị tí hon nhận 11% Chống Chịu và 20% Tốc Độ Đánh",
+      "descEn": "Each ally randomly becomes huge or tiny.\n\nHuge units gain 12% max Health and 20% Attack Damage and Ability Power. Tiny units gain 11% Durability and 20% Attack Speed",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_Min_Max",
       "name": "Tối Đa Hóa",
       "nameEn": "Min-Max",
@@ -13796,6 +15102,26 @@
       "stages": [
         "3-2",
         "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_PandorasBox",
+      "name": "Hộp Pandora",
+      "nameEn": "Pandora's Box",
+      "desc": "Tất cả tướng trên sân đấu của bạn sẽ vĩnh viễn chuyển thành tướng ngẫu nhiên với giá cao hơn 1 bậc (tối đa 5). Sau đó rèn lại tất cả trang bị của bạn, nhận 1 nâng cấp vàng ngẫu nhiên và nhận 1 trang bị hoàn chỉnh ngẫu nhiên.",
+      "descEn": "Champions on your board permanently transform into random champions 1 cost tier higher (max 5). Then reforge all of your items, gain a random gold augment, and gain a random completed item.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Kinh tế",
+      "categoryEn": "Economy",
+      "stages": [
+        "3-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,
@@ -13962,6 +15288,26 @@
       "pickRate": 0
     },
     {
+      "apiName": "DA_Royalties",
+      "name": "Tiền Bản Quyền",
+      "nameEn": "Royalties",
+      "desc": "Nhận 1 Vương Miện Chiến Thuật và 2 vàng. Mỗi vòng đấu cho đến hết trận, nhận 2 vàng.",
+      "descEn": "Gain a Tactician’s Crown and 2 gold. Every round for the rest of the game, gain 2 gold.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Tộc/Hệ",
+      "categoryEn": "Traits",
+      "stages": [
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
       "apiName": "DA_ShimmerscaleEssence",
       "name": "Tinh Túy Kim Long",
       "nameEn": "Shimmerscale Essence",
@@ -14006,6 +15352,47 @@
       "desc": "Bắt đầu giao tranh: Đội của bạn nhận 1.5% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật mỗi giây trong 10 giây. Khi đạt cộng dồn tối đa, gây thêm 10% sát thương chuẩn.",
       "descEn": "Combat start: Your team gains 1.5% Attack Damage and Ability Power per second for 10 seconds. At max stacks, deal 10% bonus true damage.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/awakenedsoul_iii.png",
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Giao tranh",
+      "categoryEn": "Combat",
+      "stages": [
+        "3-2",
+        "4-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_StarOfTheShow",
+      "name": "Ngôi Sao Tâm Điểm",
+      "nameEn": "Star of the Show",
+      "desc": "Nhận 1 tướng không phải Đỡ Đòn 1 vàng 2 sao và 1 Ấn của một trong các tộc/hệ của tướng đó. Tại Vòng 3-1, nhận thêm 6 bản sao của tướng đó.",
+      "descEn": "Gain a 2-star 1-cost non-Tank champion and an Emblem for one of their traits. On Stage 3-1, gain 6 more copies of that champion.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Tộc/Hệ",
+      "categoryEn": "Traits",
+      "stages": [
+        "2-1"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_StrangeDuetIII",
+      "name": "Song Ca Kỳ Lạ III",
+      "nameEn": "Strange Duet III",
+      "desc": "Đồng minh bắt đầu giao tranh tách biệt theo cặp nhận 8% Chống Chịu và 14% Khuếch Đại Sát Thương.",
+      "descEn": "Allies that start combat isolated in pairs gain 8% Durability and 14% Damage Amp.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
       "tierLevel": 3,
       "tierRank": "B",
       "category": "Giao tranh",
@@ -14110,6 +15497,26 @@
       "categoryEn": "Items",
       "stages": [
         "3-2"
+      ],
+      "avgPlace": 4.5,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0
+    },
+    {
+      "apiName": "DA_ThreeStepsAhead",
+      "name": "Đi Trước 3 Bước",
+      "nameEn": "Three Steps Ahead",
+      "desc": "Trong 3 lần thua giao tranh với người chơi tiếp theo, nhận 1 tướng 5 vàng và 2 trang bị thành phần.",
+      "descEn": "The next 3 times you lose a player combat, gain a 5-cost champion and 2 components.",
+      "icon": "/tft/augment-unknown.svg",
+      "iconPending": true,
+      "tierLevel": 3,
+      "tierRank": "B",
+      "category": "Trang bị",
+      "categoryEn": "Items",
+      "stages": [
+        "4-2"
       ],
       "avgPlace": 4.5,
       "top4Rate": 0,

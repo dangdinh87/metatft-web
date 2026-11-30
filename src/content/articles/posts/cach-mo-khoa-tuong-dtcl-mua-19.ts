@@ -93,10 +93,10 @@ Có cả bốn thì đạt Cổ Phong (4) và chọn Cuộn; một trong hai Cu�
 | --- | --- |
 | Smeech | Cấp 9, kích hoạt từ 9 tộc/hệ không độc nhất trở lên |
 | Sona | Cấp 10, tướng Collab được truyền cảm hứng 20 lần trong giao tranh người chơi |
-| Rakan | Ở Cấp 8 trở lên: thắng 4 trận liên tiếp, thua 3 trận liên tiếp |
+| Rakan | Ở Cấp 8 trở lên: thắng 4 trận liên tiếp **và** thua 3 trận liên tiếp (cần cả hai) |
 | Baron Nashor | Đủ 5 nhạc cụ của Malzahar, Malzahar mạnh nhất gây 60.000 sát thương |
 
-Smeech cũng lệch: video nói **8 tộc/hệ**, dữ liệu bản 19.1 ghi Cấp 9 và **9 tộc/hệ**. Với Rakan, dữ liệu này liệt kê cả chuỗi thắng lẫn chuỗi thua mà chưa rõ cần một trong hai hay cả hai. Baron cần Malzahar từ sớm, vì nhạc cụ xuất hiện trong cửa hàng theo từng bậc giá.
+Smeech cũng lệch: video nói **8 tộc/hệ**, dữ liệu bản 19.1 ghi Cấp 9 và **9 tộc/hệ**. Rakan cần cả hai chuỗi: thắng 4 và thua 3 trận liên tiếp, đều ở Cấp 8 trở lên, nên hãy tính trước lúc nào thả chuỗi thua. Baron cần Malzahar từ sớm, vì nhạc cụ xuất hiện trong cửa hàng theo từng bậc giá.
 
 ## Nên nhắm gì từ đầu trận?
 
