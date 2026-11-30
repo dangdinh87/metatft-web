@@ -294,12 +294,23 @@ export const Navbar: React.FC<NavbarProps> = ({
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);
+  // Disclosure-pattern keyboard support: remember the trigger, focus the first link when opened by key
+  const menuTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const focusFirstLinkRef = React.useRef(false);
+  const menuPanelRef = React.useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!openGroup || !focusFirstLinkRef.current) return;
+    focusFirstLinkRef.current = false;
+    menuPanelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus();
+  }, [openGroup]);
   useEffect(() => {
     if (!openGroup) return;
     const close = (e: Event) => {
       if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
       if (e.type === 'pointerdown' && (e.target as Element | null)?.closest?.('[data-nav-menu]')) return;
       setOpenGroup(null);
+      // Escape returns focus to the button that opened the menu
+      if (e instanceof KeyboardEvent) menuTriggerRef.current?.focus();
     };
     window.addEventListener('pointerdown', close);
     window.addEventListener('keydown', close);
@@ -386,10 +397,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             key={entry.key}
             type="button"
             data-nav-menu
-            aria-haspopup="menu"
             aria-expanded={expanded}
+            aria-controls="nav-menu-panel"
             aria-current={groupActive ? 'page' : undefined}
             onClick={(e) => {
+              menuTriggerRef.current = e.currentTarget;
+              // Opened from the keyboard (Enter/Space report detail 0): move focus into the list
+              focusFirstLinkRef.current = !expanded && e.detail === 0;
               const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
               setMenuPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 248)), top: r.bottom + 4 });
               setOpenGroup(expanded ? null : entry.key);
@@ -411,17 +425,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   // One dropdown panel, fixed-positioned so the horizontally scrolling nav row can't clip it
   const navMenu =
     activeGroup && menuPos ? (
+      // Navigation disclosure (a list of links), not an ARIA menu: role=menu promised arrow-key handling
+      // that never existed. Flat panel: fill only, no border or shadow.
       <div
+        ref={menuPanelRef}
+        id="nav-menu-panel"
         data-nav-menu
-        role="menu"
         aria-label={activeGroup.label}
         style={{ position: 'fixed', left: menuPos.left, top: menuPos.top }}
-        className="z-50 w-60 py-1.5 rounded-lg border border-white/[0.08] bg-[#14161D] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+        className="z-50 w-60 py-1.5 rounded-lg bg-[#1A1D25]"
       >
         {activeGroup.links.map((l) => (
           <a
             key={l.key}
-            role="menuitem"
             href={linkHref(l.route)}
             aria-current={l.active ? 'page' : undefined}
             onClick={(e) => {
