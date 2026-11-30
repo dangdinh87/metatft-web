@@ -1967,7 +1967,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                                     +{sharedTrait}
                                   </div>
                                 )}
-                                {bundledStatsObserved() && (
+                                {/* pickRate 0 = no PBE row behind it: the 4.5 is a placeholder, not a stat */}
+                                {bundledStatsObserved() && champ.pickRate > 0 && (
                                   <div
                                     className="text-[10px] font-mono-num"
                                     style={{ color: getPlaceTextColor(champ.avgPlace) }}

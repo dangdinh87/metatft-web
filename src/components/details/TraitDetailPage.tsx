@@ -813,7 +813,8 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                       </span>
                     </span>
                     <span className="text-right shrink-0 leading-tight">
-                      {bundledStatsObserved() && (
+                      {/* pickRate 0 = no PBE row: avg place would be the 4.5 placeholder */}
+                      {bundledStatsObserved() && traitEmblem.pickRate > 0 && (
                         <span
                           className="block font-mono-num text-[12px] font-semibold"
                           style={{ color: placeColor(traitEmblem.avgPlace) }}
@@ -1004,7 +1005,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                     >
                       {locName(champ)}
                     </EntityLink>
-                    {bundledStatsObserved() && <MetallicTierBadge tier={champ.tier} size="sm" />}
+                    {bundledStatsObserved() && champ.pickRate > 0 && <MetallicTierBadge tier={champ.tier} size="sm" />}
                   </div>
                   <div className="mt-0.5 text-[11px] text-[#8B919C] truncate">
                     <span style={{ color: cc.text }}>

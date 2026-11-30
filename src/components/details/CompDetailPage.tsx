@@ -292,9 +292,12 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
       guide: lc.guide?.length ? lc.guide : base.guide,
     };
   });
+  // Static comps the live engine dropped on purpose (unseen in ranked) stay reachable by direct link and
+  // in the switcher, but without their bundled numbers: 'gamesSampled: 0' makes every stat render '—'
+  // (they used to come back with old PBE numbers shown as current)
   const seen = new Set(merged.map((c) => c.id));
   for (const sc of META_COMPS) {
-    if (!seen.has(sc.id)) merged.push(sc);
+    if (!seen.has(sc.id)) merged.push({ ...sc, gamesSampled: 0 });
   }
   return merged;
 }
@@ -718,7 +721,7 @@ function buildScoutingMatchupChecklist(
   return [
     {
       tag: tx('Vs assassins', 'Chống sát thủ'),
-      title: tx('Protect against Rengar, Kha’Zix and Akali', 'Chống Rengar, Kha’Zix, Akali nhảy hàng sau'),
+      title: tx('Protect against assassins like Akali', 'Chống sát thủ như Akali nhảy hàng sau'),
       rule:
         range >= 3
           ? tx(
@@ -727,17 +730,17 @@ function buildScoutingMatchupChecklist(
               { carry: carryName }
             )
           : tx(
-              'Move {carry} one hex in from the edge if an enemy Rengar or Akali stands on the same side.',
-              'Lùi {carry} vào 1 ô so với rìa bàn cờ nếu địch có Rengar hoặc Akali cùng cánh.',
+              'Move {carry} one hex in from the edge if an enemy assassin (e.g. Akali) stands on the same side.',
+              'Lùi {carry} vào 1 ô so với rìa bàn cờ nếu địch có sát thủ (ví dụ Akali) cùng cánh.',
               { carry: carryName }
             ),
     },
     {
       tag: tx('Vs diagonal snipes', 'Né đạn chéo'),
-      title: tx('Dodge Avatar Lux and Ezreal', 'Né Lux Thế Thần và Ezreal'),
+      title: tx('Dodge diagonal snipes like Ezreal', 'Né đòn bắn chéo góc như Ezreal'),
       rule: tx(
-        'Use Mirror from Stage 4 when an enemy Lux or Ezreal stands diagonally opposite {carry}.',
-        'Bật Lật góc từ Vòng 4 khi Lux hoặc Ezreal địch đứng chéo góc với {carry}.',
+        'Use Mirror from Stage 4 when an enemy long-range carry (e.g. Ezreal) stands diagonally opposite {carry}.',
+        'Bật Lật góc từ Vòng 4 khi chủ lực tầm xa của địch (ví dụ Ezreal) đứng chéo góc với {carry}.',
         { carry: carryName }
       ),
     },
