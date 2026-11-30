@@ -7,7 +7,6 @@ import { buildSitePath, type EntityHub, type SiteRoute } from '../lib/seo/site-r
 import { toServerRegion, type StatsRegion } from '../types/tft';
 import { triggerMetaSync } from '../utils/apiClient';
 import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
-import { useProvisionalChampionArtActive } from './common/ChampionImage';
 import { Keycap } from './primitives/TftSearchInput';
 import { TftSelect } from './primitives/TftSelect';
 import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
@@ -194,7 +193,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   leaderboardActive = false,
 }) => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
-  const provisionalChampionArt = useProvisionalChampionArtActive();
   // The picker you touched spins until the data for its new value has landed
   const [regionBusy, markRegionBusy] = useBusyUntilDataLands();
   const [syncingManual, setSyncingManual] = useState(false);
@@ -552,15 +550,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               : [])]}
           />
           </span>
-          {provisionalChampionArt && (
-            <span
-              className="inline-flex shrink-0 items-center rounded-[4px] bg-[#F5A623]/20 px-1.5 py-1 text-[10px] font-semibold leading-none text-[#FFD47E]"
-              title={tx('Preview champion art from TFT PBE', 'Ảnh tướng xem trước từ máy chủ PBE')}
-              data-champion-art-preview
-            >
-              {tx('PBE art', 'Ảnh PBE')}
-            </span>
-          )}
 
         </div>
 

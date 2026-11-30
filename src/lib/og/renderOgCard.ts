@@ -615,8 +615,8 @@ export async function generateOgCardSvg(
 
     for (const u of displayUnits) {
       const portrait = getChampionArtRecordForSet(tftData.setNumber, u.champId, 'portrait', undefined, model.patch);
-      if (portrait?.channel === 'live') {
-        const url = `${portrait.sourceUrl}?v=${portrait.sha256}`;
+      if (portrait) {
+        const url = portrait.channel === 'live' ? `${portrait.sourceUrl}?v=${portrait.sha256}` : portrait.sourceUrl;
         champPrimaryUrl.set(u.champId, url);
         urlsToFetch.add(url);
       }

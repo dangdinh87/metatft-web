@@ -134,7 +134,8 @@ export function recordAcademySession(id: string, session: Session, report: Repor
     score: report.score,
     completionPct: report.completionPct,
     rolls: report.rolls,
-    comparison: JSON.stringify(session.scenario),
+    // Compare runs by their rules, not the random seed (a fresh seed per start would never match)
+    comparison: JSON.stringify({ ...session.scenario, seed: undefined }),
   };
   const next = [entry, ...entries.filter((stored) => stored.id !== id)].slice(0, HISTORY_LIMIT);
   writeStorage(HISTORY_KEY, next);

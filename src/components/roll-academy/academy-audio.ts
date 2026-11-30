@@ -60,7 +60,12 @@ export function createAcademyAudio() {
     play(cue: AcademyCue) {
       const ctx = context;
       const destination = output;
-      if (!settings?.sound || !ctx || !destination || ctx.state === 'closed' || voices.size >= 24) return;
+      if (!settings?.sound || !ctx || !destination || voices.size >= 24) return;
+      // A suspended context (iOS/Safari interruption) would queue silent voices that never end
+      if (ctx.state !== 'running') {
+        if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+        return;
+      }
       const now = ctx.currentTime;
       tones[cue].forEach((pitch, index) => {
         const start = now + index * 0.046;

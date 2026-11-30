@@ -79,16 +79,16 @@ export function createSession(rules: AcademyRules, roster: readonly AcademyChamp
   };
 
   for (const id of scenario.targetIds) {
-    if (!Object.hasOwn(champions, id)) throw new RangeError(`Unknown practice target: ${id}`);
+    if (!Object.prototype.hasOwnProperty.call(champions, id)) throw new RangeError(`Unknown practice target: ${id}`);
   }
   for (const [id, copies] of Object.entries(scenario.removedCopies).sort()) {
-    if (!Object.hasOwn(available, id) || !Number.isInteger(copies) || copies < 0 || copies > available[id]) {
+    if (!Object.prototype.hasOwnProperty.call(available, id) || !Number.isInteger(copies) || copies < 0 || copies > available[id]) {
       throw new RangeError(`Invalid removed copies: ${id}`);
     }
     available[id] -= copies;
   }
   for (const [id, copies] of Object.entries(scenario.ownedCopies).sort()) {
-    if (!Object.hasOwn(available, id) || !Number.isInteger(copies) || copies < 0 || copies > available[id]) {
+    if (!Object.prototype.hasOwnProperty.call(available, id) || !Number.isInteger(copies) || copies < 0 || copies > available[id]) {
       throw new RangeError(`Invalid starting ownership: ${id}`);
     }
     placeStartingCopies(state, state.player, id, copies);
@@ -101,7 +101,7 @@ export function createSession(rules: AcademyRules, roster: readonly AcademyChamp
 }
 
 function targetCounter(state: Session, id: string) {
-  return Object.hasOwn(state.metrics.targets, id) ? state.metrics.targets[id] : undefined;
+  return Object.prototype.hasOwnProperty.call(state.metrics.targets, id) ? state.metrics.targets[id] : undefined;
 }
 
 function replacePlayerShop(state: Session): void {
@@ -117,7 +117,12 @@ function replacePlayerShop(state: Session): void {
 function accountForDepartingOffers(state: Session, isManualRefresh: boolean): void {
   const candidates = state.player.shop.filter(offer => offer && targetCounter(state, offer.championId));
   if (candidates.length === 0) return;
+  // Only offers the player still needed count: skipped offers and units already at the star goal
+  // are not "a buyable target left behind"
+  const refreshGoal = copiesForStars(state.scenario.targetStars);
   if (isManualRefresh && candidates.some(offer => offer
+    && !offer.skipped
+    && (state.scenario.mode === 'reaction' || getOwnedCopies(state.player, offer.championId) < refreshGoal)
     && state.player.gold >= state.champions[offer.championId].cost
     && planPurchase(state.player, offer.championId) !== null)) {
     state.metrics.refreshesWithBuyableTarget++;
@@ -309,6 +314,6 @@ export function getPoolSnapshot(state: Session): PoolEntry[] {
     playerCopies: player.get(champion.id) ?? 0,
     opponentCopies: opponents.get(champion.id) ?? 0,
     reservedCopies: reserved.get(champion.id) ?? 0,
-    removedCopies: Object.hasOwn(state.scenario.removedCopies, champion.id) ? state.scenario.removedCopies[champion.id] : 0,
+    removedCopies: Object.prototype.hasOwnProperty.call(state.scenario.removedCopies, champion.id) ? state.scenario.removedCopies[champion.id] : 0,
   }));
 }

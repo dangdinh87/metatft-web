@@ -444,3 +444,19 @@ test('idle time updates reuse inventory, pool and metrics instead of keeping sna
   assert.strictEqual(state.available, start.available);
   assert.strictEqual(state.metrics, start.metrics);
 });
+
+test('a refresh only counts as "left a buyable target" when that target was still needed', () => {
+  // Fixture shop is all alpha (the target). Skipping every offer, then refreshing: nothing was left behind
+  let skipped = fixture({ gold: 50 });
+  for (let slot = 0; slot < skipped.player.shop.length; slot++) skipped = applyAction(skipped, { type: 'skip', slot }, 10 + slot);
+  skipped = applyAction(skipped, { type: 'refresh' }, 200);
+  assert.equal(buildReport(applyAction(skipped, { type: 'finish' }, 300)).refreshesWithBuyableTarget, 0);
+
+  // Goal already reached (1-star goal, one copy owned): refreshing past more copies is not a miss
+  const atGoal = applyAction(fixture({ gold: 50, targetStars: 1, ownedCopies: { alpha: 1 } }), { type: 'refresh' }, 200);
+  assert.equal(buildReport(applyAction(atGoal, { type: 'finish' }, 300)).refreshesWithBuyableTarget, 0);
+
+  // Still needed and affordable: counted
+  const needed = applyAction(fixture({ gold: 50 }), { type: 'refresh' }, 200);
+  assert.equal(buildReport(applyAction(needed, { type: 'finish' }, 300)).refreshesWithBuyableTarget, 1);
+});

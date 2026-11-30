@@ -47,7 +47,11 @@ test('exact Live, approved compatible patches, opt-in PBE and missing are ordere
   assert.equal(createChampionAssetRegistry([preview, older]).resolve(optedIn), older);
   assert.equal(createChampionAssetRegistry([preview]).resolve(request), undefined);
   assert.equal(createChampionAssetRegistry([preview]).resolve(optedIn), preview);
-  assert.equal(createChampionAssetRegistry([exact]).resolve({ ...request, patch: '19.2' }), undefined);
+  // A patch bump falls back to the same Set's newest record instead of blanking the art…
+  assert.equal(createChampionAssetRegistry([exact]).resolve({ ...request, patch: '19.2' }), exact);
+  // …but never outranks a patch-matched one, and never crosses Sets
+  assert.equal(createChampionAssetRegistry([exact, older]).resolve({ ...request, patch: '19.0' }), older);
+  assert.equal(createChampionAssetRegistry([exact]).resolve({ ...request, setNumber: 18, patch: '18.7' }), undefined);
   assert.equal(createChampionAssetRegistry([exact]).resolve({ ...optedIn, channel: 'pbe' }), undefined);
   assert.equal(createChampionAssetRegistry([]).audit(request).status, 'missing');
 });
@@ -88,7 +92,9 @@ test('website and Academy use the same Set 19 identity; switching to an archive 
   assert.deepEqual(getAcademyAsset(19, '19.1', id, 'shop'), official);
   assert.equal(getChampionArtForSet(19, archiveId, 'splash'), CHAMPION_PLACEHOLDER);
   assert.equal(getChampionArtForSet(18, id, 'portrait'), CHAMPION_PLACEHOLDER);
-  assert.equal(getChampionArtForSet(19, id, 'splash', undefined, '19.2'), CHAMPION_PLACEHOLDER);
+  // Provisional live Set 19 ships its reviewed PBE art, and keeps it across a patch bump
+  assert.ok(official && official.url !== CHAMPION_PLACEHOLDER && official.url.startsWith('/art/champion-assets/19/'));
+  assert.equal(getChampionArtForSet(19, id, 'splash', undefined, '19.2'), official!.url);
   for (const set of [18, 19]) {
     const dataset = datasetForSet(set)!;
     for (const unit of dataset.champions) {

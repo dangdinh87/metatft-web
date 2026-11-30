@@ -36,7 +36,7 @@ export function championArtRequestForSet(setNumber: number, apiId: string, kind:
   }
   return {
     setNumber, patch: patch ?? sourcePatch ?? set.patch, channel: isPbe ? 'pbe' : 'live', apiId, variantId: variantId ?? variants?.get(apiId), kind,
-    allowPbePreview: isPbe || (import.meta.env?.DEV === true && source?.provisional === true),
+    allowPbePreview: isPbe || source?.provisional === true,
   };
 }
 

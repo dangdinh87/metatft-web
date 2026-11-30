@@ -992,7 +992,7 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
             position: i + 1,
             name: en ? u.nameEn : u.name,
             description: en ? u.conditionEn : u.condition,
-            image: splash?.channel === 'live' ? absoluteCover(splash.url, origin) : undefined,
+            image: splash ? absoluteCover(splash.url, origin) : undefined,
           };
         }),
       },

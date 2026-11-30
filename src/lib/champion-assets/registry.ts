@@ -39,8 +39,8 @@ export const championAssetIdentity = (asset: ChampionAssetRequest) => JSON.strin
 ]);
 
 export function championAssetContentBase(asset: Pick<ChampionAsset, 'setNumber' | 'patch' | 'channel' | 'sourceVersion' | 'sha256'>) {
-  const root = asset.channel === 'pbe' ? '/__dev/champion-art' : '/art/champion-assets';
-  return `${root}/${asset.setNumber}/${asset.patch}/${asset.channel}/${asset.sourceVersion}/${asset.sha256}`;
+  // Live and reviewed PBE art are both self-hosted (scripts/publish-pbe-champion-art.mjs for PBE)
+  return `/art/champion-assets/${asset.setNumber}/${asset.patch}/${asset.channel}/${asset.sourceVersion}/${asset.sha256}`;
 }
 
 const identifier = /^[\w.-]+$/;
@@ -135,6 +135,16 @@ function candidateRank(asset: ChampionAsset, request: ChampionAssetRequest): num
   return -1;
 }
 
+/**
+ * Same Set, different patch: a patch bump (19.1 → 19.2) must not blank every portrait until the
+ * manifest is re-reviewed. Ranked below any patch-matched record.
+ */
+function sameSetFallbackRank(asset: ChampionAsset, request: ChampionAssetRequest): number {
+  if (asset.setNumber !== request.setNumber || asset.variantId !== request.variantId) return -1;
+  if (asset.channel === 'pbe' ? !request.allowPbePreview : request.channel !== 'live') return -1;
+  return asset.channel === 'live' ? 0.6 : 0.5;
+}
+
 export function createChampionAssetRegistry(entries: readonly ChampionAsset[]) {
   const candidates = new Map<string, ChampionAsset[]>();
   const counts = new Map<string, number>();
@@ -152,7 +162,8 @@ export function createChampionAssetRegistry(entries: readonly ChampionAsset[]) {
     let rank = 0;
     let selected: ChampionAsset | undefined;
     for (const asset of candidates.get(candidateKey(request)) ?? []) {
-      const score = candidateRank(asset, request);
+      const exact = candidateRank(asset, request);
+      const score = exact > 0 ? exact : sameSetFallbackRank(asset, request);
       if (valid.has(asset) && (score > rank || (score === rank && selected && asset.lastVerifiedAt > selected.lastVerifiedAt))) {
         selected = asset;
         rank = score;
@@ -178,7 +189,8 @@ export function createChampionAssetRegistry(entries: readonly ChampionAsset[]) {
 
 export const championAssetEntries = [
   ...(manifest.entries as ChampionAsset[]).filter(asset => asset.channel === 'live'),
-  ...(typeof import.meta.env !== 'undefined' && import.meta.env.DEV ? (previewManifest.entries as ChampionAsset[]) : []),
+  // Reviewed PBE art ships too: only requests with allowPbePreview (a PBE or provisional set) can pick it
+  ...(previewManifest.entries as ChampionAsset[]),
 ];
 const registry = createChampionAssetRegistry(championAssetEntries);
 export const resolveChampionAsset = registry.resolve;
