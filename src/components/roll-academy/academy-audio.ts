@@ -66,7 +66,8 @@ export function createAcademyAudio() {
         if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
         return;
       }
-      const now = ctx.currentTime;
+      // Star-up chimes wait for the copies to converge (see academy-motion) so sound and pop land together
+      const now = ctx.currentTime + (cue === 'star2' || cue === 'star3' ? 0.14 : 0);
       tones[cue].forEach((pitch, index) => {
         const start = now + index * 0.046;
         const voice = ctx.createOscillator();

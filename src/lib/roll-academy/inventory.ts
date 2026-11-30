@@ -53,3 +53,20 @@ export function placePurchase(actor: Actor, championId: string, placement: Purch
   for (const { zone, index } of placement.removed) actor[zone][index] = null;
   actor[placement.to.zone][placement.to.index] = { championId, stars: placement.stars };
 }
+
+export interface StarUpPreview {
+  /** 1★ copies already held, before this purchase. */
+  held: number;
+  /** True when buying one more 1★ copy merges into a 2★ (or 3★) unit. */
+  completes: boolean;
+  /** Star level of the unit the purchase produces (1 when it only joins the bench). */
+  stars: AcademyStars;
+}
+
+/** What buying a 1★ copy of `championId` does for star-ups, or null when no 1★ copy is held. */
+export function starUpPreview(actor: Actor, championId: string): StarUpPreview | null {
+  const held = matchingLocations(actor, championId, 1).length;
+  if (held === 0) return null;
+  const plan = planPurchase(actor, championId);
+  return { held, completes: held >= 2, stars: plan?.stars ?? 1 };
+}

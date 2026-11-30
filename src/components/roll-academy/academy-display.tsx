@@ -1,4 +1,4 @@
-import { champById } from '../../data/gameData';
+import { COST_HUES, champById } from '../../data/gameData';
 import type { AcademyChampion } from '../../lib/roll-academy/types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -16,6 +16,18 @@ export function AcademyCost({ cost }: { cost: AcademyChampion['cost'] }) {
   return (
     <span className="ra-cost font-mono-num">
       <TftGoldCoinIcon className="size-3.5" />
+      {cost}
+    </span>
+  );
+}
+
+/** Solid cost chip, the way the game prints a unit's price: coin glyph + number on the cost colour. */
+export function AcademyCostPill({ cost }: { cost: AcademyChampion['cost'] }) {
+  const hue = COST_HUES[cost];
+  return (
+    <span className="ra2-cost-pill font-mono-num" style={{ background: hue.border, color: hue.badgeText }}>
+      {/* Same coin glyph as every other cost pill on the site */}
+      <TftGoldCoinIcon className="size-3" />
       {cost}
     </span>
   );

@@ -11,6 +11,16 @@ export interface AcademyChampion {
   cost: AcademyCost;
 }
 
+/** Between-round income. Optional so older rule objects keep compiling; `interestFor` falls back to the Set 19 defaults. */
+export interface AcademyEconomy {
+  /** Gold banked per 1 gold of interest. */
+  interestStepGold: number;
+  /** Interest ceiling per round. */
+  interestMax: number;
+  /** Streak bonus tiers, ascending by `minStreak`; the highest tier reached applies. */
+  streak: readonly { minStreak: number; gold: number }[];
+}
+
 export interface AcademyRules {
   setNumber: number;
   patch: string;
@@ -27,6 +37,7 @@ export interface AcademyRules {
   xpToNextLevel: Readonly<Partial<Record<number, number>>>;
   oddsByLevel: Readonly<Record<number, AcademyOdds>>;
   poolByCost: Readonly<Record<AcademyCost, number>>;
+  economy?: AcademyEconomy;
 }
 
 export interface ScenarioDraft {
@@ -44,6 +55,8 @@ export interface ScenarioDraft {
   difficulty?: AcademyDifficulty;
   autoRefreshMs?: number;
   progressive?: boolean;
+  /** Little Legend shown as the player's lobby avatar. Optional: falls back to the first legend. */
+  tacticianId?: string;
 }
 
 export interface TrainingScenario {
@@ -61,6 +74,7 @@ export interface TrainingScenario {
   difficulty: AcademyDifficulty;
   autoRefreshMs?: number;
   progressive: boolean;
+  tacticianId?: string;
 }
 
 export interface AcademyUnit {

@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { applyAction, createSession, getOwnedCopies, getPoolSnapshot, getRemainingMs } from '../src/lib/roll-academy/engine';
 import { buildReport } from '../src/lib/roll-academy/report';
-import { SET19_ACADEMY_RULES } from '../src/lib/roll-academy/rules';
+import { starUpPreview } from '../src/lib/roll-academy/inventory';
+import { SET19_ACADEMY_RULES, interestFor, streakGoldFor } from '../src/lib/roll-academy/rules';
+import { TACTICIANS, assignTacticians } from '../src/lib/roll-academy/tacticians';
+import { sellValue } from '../src/lib/roll-academy/transactions';
 import { buildDailyScenario } from '../src/lib/roll-academy/scenarios';
 import { academyFeedback } from '../src/components/roll-academy/academy-audio';
 import type { AcademyAction, AcademyChampion, AcademyCost, AcademyRules, ScenarioDraft, Session } from '../src/lib/roll-academy/types';
@@ -459,4 +462,57 @@ test('a refresh only counts as "left a buyable target" when that target was stil
   // Still needed and affordable: counted
   const needed = applyAction(fixture({ gold: 50 }), { type: 'refresh' }, 200);
   assert.equal(buildReport(applyAction(needed, { type: 'finish' }, 300)).refreshesWithBuyableTarget, 1);
+});
+
+test('interest is 1 gold per 10 saved, capped at 5, and never negative', () => {
+  for (const [gold, expected] of [[0, 0], [9, 0], [10, 1], [19, 1], [20, 2], [49, 4], [50, 5], [51, 5], [999, 5], [-10, 0], [Number.NaN, 0]] as const) {
+    assert.equal(interestFor(gold, rules), expected, `gold ${gold}`);
+  }
+  assert.equal(interestFor(80, { economy: { interestStepGold: 5, interestMax: 7, streak: [] } }), 7);
+  assert.equal(interestFor(30), 3, 'falls back to the Set 19 defaults');
+});
+
+test('streak gold follows the 2-4 / 5 / 6+ tiers', () => {
+  for (const [streak, expected] of [[0, 0], [1, 0], [2, 1], [4, 1], [5, 2], [6, 3], [12, 3]] as const) {
+    assert.equal(streakGoldFor(streak, rules), expected, `streak ${streak}`);
+  }
+});
+
+test('star-up preview counts held 1-star copies and says when a buy merges', () => {
+  const none = fixture({ level: 8 });
+  assert.equal(starUpPreview(none.player, 'alpha'), null);
+  const one = fixture({ level: 8, ownedCopies: { alpha: 1 } });
+  assert.deepEqual(starUpPreview(one.player, 'alpha'), { held: 1, completes: false, stars: 1 });
+  const two = fixture({ level: 8, ownedCopies: { alpha: 2 } });
+  assert.deepEqual(starUpPreview(two.player, 'alpha'), { held: 2, completes: true, stars: 2 });
+  const upgraded = fixture({ level: 8, ownedCopies: { alpha: 3 } });
+  assert.equal(starUpPreview(upgraded.player, 'alpha'), null, 'a 2-star alone is not 1-star progress');
+  const nearThird = fixture({ level: 8, ownedCopies: { alpha: 8 } });
+  assert.deepEqual(starUpPreview(nearThird.player, 'alpha'), { held: 2, completes: true, stars: 3 });
+});
+
+test('sell value preview equals the gold a sale really pays', () => {
+  const gold = { ...alpha, cost: 4 as const };
+  for (const owned of [1, 3, 9]) {
+    const state = fixture({ level: 8, ownedCopies: { alpha: owned } }, rules, [gold]);
+    const unit = state.player.board.find(Boolean)!;
+    const sold = applyAction(state, { type: 'sell', at: { zone: 'board', index: state.player.board.indexOf(unit) } });
+    assert.equal(sellValue(state, unit), sold.player.gold - state.player.gold);
+  }
+  assert.equal(sellValue({ champions: { alpha } }, { championId: 'alpha', stars: 2 }), 3, '1-cost 2-star keeps full copy value');
+});
+
+test('lobby legends: the player keeps one, bots get distinct ones, and the same seed repeats', () => {
+  const first = assignTacticians('seed-a', 7);
+  const again = assignTacticians('seed-a', 7);
+  assert.deepEqual(first, again);
+  assert.equal(first.player.id, TACTICIANS[0].id, 'default player legend is stable');
+  const ids = [first.player, ...first.bots].map(item => item.id);
+  assert.equal(new Set(ids).size, 8, 'no two lobby rows share a legend');
+  assert.notDeepEqual(assignTacticians('seed-b', 7).bots, first.bots, 'another seed reshuffles the bots');
+  const chosen = TACTICIANS[5];
+  const custom = assignTacticians('seed-a', 7, chosen.id);
+  assert.equal(custom.player.id, chosen.id);
+  assert.ok(!custom.bots.some(bot => bot.id === chosen.id), 'the player legend is never reused by a bot');
+  assert.equal(assignTacticians('seed-a', 7, 'unknown').player.id, TACTICIANS[0].id);
 });

@@ -1,5 +1,5 @@
 import { copiesForStars, placePurchase, planPurchase } from './inventory';
-import type { AcademyRules, ActionResult, Actor, Session, UnitLocation } from './types';
+import type { AcademyRules, ActionResult, Actor, AcademyUnit, Session, UnitLocation } from './types';
 
 function validLocation(actor: Actor, location: UnitLocation): boolean {
   const line = actor[location.zone];
@@ -20,15 +20,19 @@ export function buyOffer(state: Session, actor: Actor, index: number): ActionRes
   return { ok: true };
 }
 
+/** Gold a sale returns: every copy at full cost, minus 1 once a 2+ cost unit is starred up. */
+export function sellValue(state: Pick<Session, 'champions'>, unit: AcademyUnit): number {
+  const cost = state.champions[unit.championId].cost;
+  return copiesForStars(unit.stars) * cost - (cost > 1 && unit.stars > 1 ? 1 : 0);
+}
+
 export function sellUnit(state: Session, actor: Actor, at: UnitLocation): ActionResult {
   if (!validLocation(actor, at)) return { ok: false, reason: 'invalid' };
   const unit = actor[at.zone][at.index];
   if (!unit) return { ok: false, reason: 'empty' };
-  const cost = state.champions[unit.championId].cost;
-  const copies = copiesForStars(unit.stars);
   actor[at.zone][at.index] = null;
-  state.available[unit.championId] += copies;
-  actor.gold += copies * cost - (cost > 1 && unit.stars > 1 ? 1 : 0);
+  state.available[unit.championId] += copiesForStars(unit.stars);
+  actor.gold += sellValue(state, unit);
   return { ok: true };
 }
 

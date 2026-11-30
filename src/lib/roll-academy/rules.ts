@@ -1,4 +1,30 @@
-import type { AcademyRules } from './types';
+import type { AcademyEconomy, AcademyRules } from './types';
+
+/**
+ * Round income. Source: plans/reports/research-261130-2250-set19-shop-numbers.md
+ * - Interest: 19.1 localization "Save 10g to gain 1g of interest", "Interest (max 5)" (medium-high confidence).
+ * - Streak: Set 18 TFTStreakData (map22 `{4cb79a04}`); 19.1 text matches the first two tiers: 2-4 +1, 5 +2, 6+ +3.
+ * Display only for now: the practice round has no multi-round economy, so nothing here changes a session.
+ */
+export const SET19_ECONOMY: AcademyEconomy = {
+  interestStepGold: 10,
+  interestMax: 5,
+  streak: [{ minStreak: 2, gold: 1 }, { minStreak: 5, gold: 2 }, { minStreak: 6, gold: 3 }],
+};
+
+/** Interest the player banks at the next round for `gold` saved (1 per 10 gold, capped). Pure. */
+export function interestFor(gold: number, rules: Pick<AcademyRules, 'economy'> = {}): number {
+  const { interestStepGold, interestMax } = rules.economy ?? SET19_ECONOMY;
+  if (!Number.isFinite(gold) || gold <= 0) return 0;
+  return Math.min(interestMax, Math.floor(gold / interestStepGold));
+}
+
+/** Win or loss streak bonus gold for a streak of `streak` rounds (0 below the first tier). Pure. */
+export function streakGoldFor(streak: number, rules: Pick<AcademyRules, 'economy'> = {}): number {
+  let gold = 0;
+  for (const tier of (rules.economy ?? SET19_ECONOMY).streak) if (streak >= tier.minStreak) gold = tier.gold;
+  return gold;
+}
 
 // Prior-set numbers are a reproducible training configuration pending a complete Set 19 source.
 // Each row and its source are catalogued in docs/ai/roll-academy/SIMULATION_RULES.md.
@@ -27,4 +53,5 @@ export const SET19_ACADEMY_RULES: AcademyRules = {
     10: [5, 10, 20, 40, 25],
   },
   poolByCost: { 1: 30, 2: 25, 3: 18, 4: 10, 5: 9 },
+  economy: SET19_ECONOMY,
 };

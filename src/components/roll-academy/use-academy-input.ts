@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { canMoveUnit } from '../../lib/roll-academy/transactions';
-import type { AcademyAction, AcademyUnit, Session, UnitLocation } from '../../lib/roll-academy/types';
+import type { AcademyAction, AcademyUnit, ActionFailure, Session, UnitLocation } from '../../lib/roll-academy/types';
 import { keyboardTargetIsEditable, type AcademySettings } from './academy-storage';
 
 type Picked = { from: UnitLocation; unit: AcademyUnit };
@@ -24,21 +24,30 @@ function dropTarget(x: number, y: number): Target {
   return zone === 'board' || zone === 'bench' ? { zone, index: Number(index) } : null;
 }
 
-export function useAcademyInput(session: Session, settings: AcademySettings, blocked: boolean, run: (action: AcademyAction) => Session, lift: () => void) {
+/** Why W cannot send `from` across: no free hex under the level cap, or no free bench slot. */
+export function deployRefusal(from: UnitLocation): ActionFailure {
+  return from.zone === 'bench' ? 'board' : 'bench';
+}
+
+export function useAcademyInput(
+  session: Session, settings: AcademySettings, blocked: boolean,
+  run: (action: AcademyAction) => Session, lift: () => void, refuse?: (reason: ActionFailure) => void,
+) {
   const [selected, setSelected] = useState<Picked | null>(null);
   const [dragging, setDragging] = useState<Drag | null>(null);
   const drag = useRef<Drag | null>(null);
   const ghost = useRef<HTMLDivElement>(null);
   const hovered = useRef<UnitLocation | null>(null);
+  const [hoverAt, setHoverAt] = useState<UnitLocation | null>(null);
   const suppressClick = useRef(0);
-  const current = useRef({ session, settings, blocked, run, lift, selected });
+  const current = useRef({ session, settings, blocked, run, lift, selected, refuse });
   useLayoutEffect(() => {
-    current.current = { session, settings, blocked, run, lift, selected };
-  }, [session, settings, blocked, run, lift, selected]);
+    current.current = { session, settings, blocked, run, lift, selected, refuse };
+  }, [session, settings, blocked, run, lift, selected, refuse]);
   const cancel = useCallback(() => { drag.current = null; setDragging(null); }, []);
 
   useEffect(() => {
-    if (blocked) cancel();
+    if (blocked) { cancel(); hovered.current = null; setHoverAt(null); }
   }, [blocked, cancel]);
 
   useEffect(() => {
@@ -77,13 +86,15 @@ export function useAcademyInput(session: Session, settings: AcademySettings, blo
       if (event.code === key.refresh) dispatch({ type: 'refresh' });
       else if (event.code === key.buyXp && state.session.player.level < state.session.rules.maxLevel) dispatch({ type: 'buyXp' });
       else if (event.code === key.sell || event.code === key.assign) {
-        const from = hovered.current ?? state.selected?.from;
+        // The unit under the pointer is the target; a click-selected unit only counts when nothing is hovered
+        const under = hovered.current && state.session.player[hovered.current.zone][hovered.current.index] ? hovered.current : null;
+        const from = under ?? state.selected?.from;
         const unit = from && state.session.player[from.zone][from.index];
         if (!from || !unit) return;
         if (event.code === key.sell) dispatch({ type: 'sell', at: from, expectedUnit: unit });
         else {
           const to = getDeployTarget(state.session.player, from);
-          if (!to) return;
+          if (!to) { event.preventDefault(); state.refuse?.(deployRefusal(from)); return; }
           dispatch({ type: 'move', from, to, expectedUnit: unit });
         }
         cancel();
@@ -123,7 +134,9 @@ export function useAcademyInput(session: Session, settings: AcademySettings, blo
 
   return {
     selected, dragging, ghost, pick, click,
-    hover: (at: UnitLocation | null) => { hovered.current = at; },
+    /** Slot under the pointer (empty slots included, so a unit that lands there becomes the target). */
+    hovered: hoverAt,
+    hover: (at: UnitLocation | null) => { hovered.current = at; setHoverAt(at); },
     sellSelected: () => {
       if (selected && !blocked) run({ type: 'sell', at: selected.from, expectedUnit: selected.unit });
       setSelected(null);
@@ -132,6 +145,7 @@ export function useAcademyInput(session: Session, settings: AcademySettings, blo
       if (!selected || blocked) return;
       const to = getDeployTarget(session.player, selected.from);
       if (to) run({ type: 'move', from: selected.from, to, expectedUnit: selected.unit });
+      else refuse?.(deployRefusal(selected.from));
       setSelected(null);
     },
   };

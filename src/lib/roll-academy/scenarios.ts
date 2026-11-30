@@ -51,6 +51,7 @@ export function buildScenario(rules: AcademyRules, draft: ScenarioDraft): Traini
     autoRefreshMs,
     progressive: mode === 'reaction' && Boolean(draft.progressive && autoRefreshMs),
     opponentCount: checkInteger(draft.opponentCount ?? (lobby === 'contested' ? 2 : 0), 0, 7, 'contesting opponents'),
+    ...(draft.tacticianId ? { tacticianId: draft.tacticianId } : {}),
   };
 }
 

@@ -21,6 +21,12 @@ function validateRules(rules: AcademyRules): void {
     || rules.minLevel > rules.maxLevel || rules.maxLevel > rules.boardSlots) {
     throw new RangeError('Invalid practice rules');
   }
+  const { economy } = rules;
+  if (economy && (!Number.isInteger(economy.interestStepGold) || economy.interestStepGold < 1
+    || !Number.isInteger(economy.interestMax) || economy.interestMax < 0
+    || economy.streak.some(tier => !Number.isInteger(tier.minStreak) || tier.minStreak < 1 || !Number.isInteger(tier.gold) || tier.gold < 0))) {
+    throw new RangeError('Invalid round income');
+  }
   for (const cost of ACADEMY_COSTS) {
     if (!Number.isInteger(rules.poolByCost[cost]) || rules.poolByCost[cost] < 1) {
       throw new RangeError('Invalid number of champion copies');
