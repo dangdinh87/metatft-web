@@ -246,10 +246,14 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   // Alternative Augments in Same Tier & Category
   const alternativeAugments = useMemo(() => {
     if (!aug) return [];
+    // Variants of this same augment (Blind Box / Blind Box+ / ++) are not alternatives to it
+    const baseName = (n: string | undefined) => (n || '').replace(/\+*$/, '').trim().toLowerCase();
+    const selfBase = baseName(aug.nameEn || aug.name);
     const samePool = tftData.augments
       .filter(
         (cand) =>
           cand.apiName !== aug.apiName &&
+          baseName(cand.nameEn || cand.name) !== selfBase &&
           cand.tierLevel === aug.tierLevel &&
           resolveAugCategoryKey(cand) === catKey
       )

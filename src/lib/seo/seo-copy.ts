@@ -44,6 +44,8 @@ export interface SeoCopy {
   itemTitle: (name: string) => string;
   itemH1: (name: string) => string;
   recipe: string;
+  /** Item hub section headings per category (the hub printed raw keys like 'emblem') */
+  itemCategory: Record<'component' | 'emblem' | 'radiant' | 'artifact', string>;
   recipeText: (a: string, b: string) => string;
   buildsInto: string;
   // Trait
@@ -106,6 +108,7 @@ const vi: SeoCopy = {
   itemTitle: (n) => `${n} ĐTCL: Công Thức Ghép, Công Dụng & Tướng Nên Cầm`,
   itemH1: (n) => `${n} – trang bị ĐTCL`,
   recipe: 'Công thức ghép',
+  itemCategory: { component: 'Mảnh trang bị', emblem: 'Ấn', radiant: 'Trang bị Ánh Sáng', artifact: 'Tạo Tác' },
   recipeText: (a, b) => ` Công thức: ${a} + ${b}.`,
   buildsInto: 'Dùng để ghép',
   traitTitle: (n, { set }) => `Tộc/Hệ ${n} ĐTCL Mùa ${set}: Mốc Kích Hoạt & Tướng`,
@@ -163,6 +166,7 @@ const en: SeoCopy = {
   itemTitle: (n) => `${n} – TFT item recipe & stats`,
   itemH1: (n) => `${n} (TFT item)`,
   recipe: 'Recipe',
+  itemCategory: { component: 'Components', emblem: 'Emblems', radiant: 'Radiant items', artifact: 'Artifacts' },
   recipeText: (a, b) => ` Recipe: ${a} + ${b}.`,
   buildsInto: 'Builds into',
   traitTitle: (n, { patch }) => `${n} TFT ${patch}: Breakpoints & Champions`,
@@ -220,6 +224,7 @@ const ko: SeoCopy = {
   itemTitle: (n) => `${n} – 롤토체스 아이템 조합법`,
   itemH1: (n) => `${n} (롤토체스 아이템)`,
   recipe: '조합법',
+  itemCategory: { component: '재료 아이템', emblem: '상징', radiant: '찬란한 아이템', artifact: '유물' },
   recipeText: (a, b) => ` 조합: ${a} + ${b}.`,
   buildsInto: '상위 아이템',
   traitTitle: (n, { patch }) => `${n} 롤토체스 ${patch}: 시너지 단계 & 챔피언`,
@@ -277,6 +282,7 @@ const ja: SeoCopy = {
   itemTitle: (n) => `${n} – TFT アイテム合成レシピ`,
   itemH1: (n) => `${n}（TFT アイテム）`,
   recipe: '合成レシピ',
+  itemCategory: { component: '素材アイテム', emblem: 'エンブレム', radiant: '光り輝くアイテム', artifact: 'アーティファクト' },
   recipeText: (a, b) => ` レシピ: ${a} + ${b}。`,
   buildsInto: '合成先',
   traitTitle: (n, { patch }) => `${n} TFT ${patch}: 発動段階とチャンピオン`,
@@ -334,6 +340,7 @@ const zhTw: SeoCopy = {
   itemTitle: (n) => `${n} – 聯盟戰棋裝備合成`,
   itemH1: (n) => `${n}（聯盟戰棋裝備）`,
   recipe: '合成公式',
+  itemCategory: { component: '基礎裝備', emblem: '紋章', radiant: '光輝裝備', artifact: '神器' },
   recipeText: (a, b) => ` 合成: ${a} + ${b}。`,
   buildsInto: '可合成',
   traitTitle: (n, { patch }) => `${n} 聯盟戰棋 ${patch}: 羈絆階段與英雄`,
@@ -391,6 +398,7 @@ const th: SeoCopy = {
   itemTitle: (n) => `${n} – สูตรรวมไอเทม TFT`,
   itemH1: (n) => `${n} (ไอเทม TFT)`,
   recipe: 'สูตรรวม',
+  itemCategory: { component: 'ไอเทมพื้นฐาน', emblem: 'ตราสัญลักษณ์', radiant: 'ไอเทมเรเดียนท์', artifact: 'อาร์ติแฟกต์' },
   recipeText: (a, b) => ` สูตร: ${a} + ${b}`,
   buildsInto: 'รวมเป็น',
   traitTitle: (n, { patch }) => `${n} TFT ${patch}: ขั้นเทรทและแชมเปี้ยน`,
@@ -448,6 +456,7 @@ const id: SeoCopy = {
   itemTitle: (n) => `${n} – resep item TFT`,
   itemH1: (n) => `${n} (item TFT)`,
   recipe: 'Resep',
+  itemCategory: { component: 'Komponen', emblem: 'Emblem', radiant: 'Item Radiant', artifact: 'Artefak' },
   recipeText: (a, b) => ` Resep: ${a} + ${b}.`,
   buildsInto: 'Menjadi',
   traitTitle: (n, { patch }) => `${n} TFT ${patch}: Tahap Trait & Champion`,
@@ -505,6 +514,7 @@ const ptBr: SeoCopy = {
   itemTitle: (n) => `${n} – receita de item TFT`,
   itemH1: (n) => `${n} (item de TFT)`,
   recipe: 'Receita',
+  itemCategory: { component: 'Componentes', emblem: 'Emblemas', radiant: 'Itens Radiantes', artifact: 'Artefatos' },
   recipeText: (a, b) => ` Receita: ${a} + ${b}.`,
   buildsInto: 'Vira',
   traitTitle: (n, { patch }) => `${n} TFT ${patch}: Níveis do Traço e Campeões`,
@@ -562,6 +572,7 @@ const es: SeoCopy = {
   itemTitle: (n) => `${n} – receta de objeto de TFT`,
   itemH1: (n) => `${n} (objeto de TFT)`,
   recipe: 'Receta',
+  itemCategory: { component: 'Componentes', emblem: 'Emblemas', radiant: 'Objetos radiantes', artifact: 'Artefactos' },
   recipeText: (a, b) => ` Receta: ${a} + ${b}.`,
   buildsInto: 'Se convierte en',
   traitTitle: (n, { patch }) => `${n} TFT ${patch}: Niveles del Rasgo y Campeones`,

@@ -238,7 +238,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
       <header className="pt-1">
         <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">{heading[subTab]}</h1>
         <p className="text-[12px] text-[#9CA3AF] mt-1">
-          {tx('Official Riot data, ', 'Dữ liệu chính thức từ Riot, ')}
+          {/* Not 'official' while the set still runs on the provisional pre-launch build of its data */}
+          {tftData.provisional ? tx('Riot data, ', 'Dữ liệu Riot, ') : tx('Official Riot data, ', 'Dữ liệu chính thức từ Riot, ')}
           {patchLabel.replace(/\s*[•·].*$/, '').replace(/^(Bản|Patch)\s*/i, (m) => m.toLowerCase())}.
         </p>
       </header>
@@ -581,7 +582,7 @@ const TraitsTab: React.FC = () => {
                           {tr.icon ? (
                             <img
                               src={tr.icon}
-                              alt={locName(tr)}
+                              alt=""
                               loading="lazy"
                               className="w-4.5 h-4.5 object-contain brightness-125"
                             />
@@ -1295,7 +1296,7 @@ const AugmentsTab: React.FC = () => {
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <img
                     src={aug.icon}
-                    alt={locName(aug)}
+                    alt=""
                     loading="lazy"
                     className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
                   />

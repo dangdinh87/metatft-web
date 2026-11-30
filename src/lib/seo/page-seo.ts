@@ -679,7 +679,7 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
     );
     for (const cat of ['component', 'emblem', 'radiant', 'artifact'] as const) {
       const list = canonical.filter((it) => it.category === cat).map((it) => itemLink(lang, it.apiName)).filter(nonNull);
-      if (list.length) body += section(cat === 'component' ? copy.recipe : cat, linkList(list));
+      if (list.length) body += section(copy.itemCategory[cat], linkList(list));
     }
   } else if (hub === 'traits') {
     body += linkList(
@@ -955,7 +955,12 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
   const unlockHtml = `<ol class="mt-3 grid gap-2 text-[13px] leading-snug text-[#C9CDD4] list-decimal pl-5">${unlocks
     .map((u) => {
       const traits = u.traits.map((t) => (en ? t.nameEn : t.name)).join(', ');
-      return `<li><strong class="text-[#E4E7EC]">${escapeHtml(en ? u.nameEn : u.name)}</strong> <span class="text-[#848B98]">· ${escapeHtml(copy.costLabel(u.cost))} · ${escapeHtml(traits)}</span>: ${escapeHtml(en ? u.conditionEn : u.condition)}</li>`;
+      // Link each unlockable to its champion page (internal links; both Akalis have their own URL)
+      const cl = champLink(lang, u.apiName);
+      const nameHtml = cl
+        ? `<strong class="text-[#E4E7EC]">${link(cl.href, cl.text)}</strong>`
+        : `<strong class="text-[#E4E7EC]">${escapeHtml(en ? u.nameEn : u.name)}</strong>`;
+      return `<li>${nameHtml} <span class="text-[#848B98]">· ${escapeHtml(copy.costLabel(u.cost))} · ${escapeHtml(traits)}</span>: ${escapeHtml(en ? u.conditionEn : u.condition)}</li>`;
     })
     .join('')}</ol>`;
   const bandHtml = `<ul class="mt-3 grid gap-2 text-[13px] leading-snug text-[#C9CDD4]">${bands
@@ -1126,6 +1131,8 @@ function buildPlayerPage(
   };
 }
 
+const DETAIL_HUB = { unit: 'champions', item: 'items', trait: 'traits', augment: 'augments' } as const;
+
 function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null): Array<{ name: string; path: string }> {
   const crumbs = [{ name: BRAND_NAME, path: pathFor(lang, 'comps') }];
   if (route.news) {
@@ -1134,6 +1141,14 @@ function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null):
     return crumbs;
   }
   if (route.tab !== 'comps') crumbs.push({ name: copyOf(lang).tabLabel[route.tab], path: pathFor(lang, route.tab) });
+  // Champion / item / trait / augment pages sit under their own list page (/champions …), not just /database
+  const detailHub = route.detail ? DETAIL_HUB[route.detail.kind as keyof typeof DETAIL_HUB] : undefined;
+  if (detailHub) {
+    crumbs.push({
+      name: HUB_COPY[lang](COPY_CTX)[detailHub].h1,
+      path: buildSitePath({ lang, tab: 'database', detail: null, hub: detailHub }).pathname,
+    });
+  }
   if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq) && leafName) {
     crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
   }
