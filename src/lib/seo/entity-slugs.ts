@@ -5,6 +5,9 @@
  * - The 'vi' index (from VN names without diacritics) is kept only to resolve old links.
  * - Entities sharing a name (DA_* aliases, legacy-set augment copies) collapse onto ONE slug that
  *   resolves to a single preferred apiName, so we never publish duplicate pages.
+ * - Different entities that only share a name get their own slug: units by their distinct trait
+ *   (K/DA Akali "akali", True Damage Akali "akali-true-damage"), augments by tier
+ *   ("blind-box" / "blind-box-gold"). "+" reads as "plus" ("cognitive-tax-plus").
  */
 import { tftData } from '../../data/gameData';
 import type { TftSetDataset } from '../../types/tft';
@@ -16,6 +19,12 @@ interface NamedEntity {
   apiName: string;
   name: string;
   nameEn?: string;
+  /** units: tells two same-name units apart (Set 19 has two Akalis) */
+  traits?: readonly string[];
+  traitsEn?: readonly string[];
+  /** augments: same name, different effect = a different augment (e.g. Blind Box tiers) */
+  descEn?: string;
+  tierLevel?: number;
 }
 
 interface SlugIndex {
@@ -30,6 +39,8 @@ export function slugify(raw: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/đ/gi, 'd')
+    // "Cognitive Tax+" and "Cognitive Tax" are different augments: keep the plus in the slug
+    .replace(/\+/g, ' plus ')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
@@ -43,20 +54,78 @@ function preferenceScore(apiName: string, setNumber: number): number {
   return score;
 }
 
-function buildIndex(entities: readonly NamedEntity[], lang: ContentLang, setNumber: number): SlugIndex {
-  const groups = new Map<string, string[]>();
+const AUGMENT_TIER_SLUG: Record<number, string> = { 1: 'silver', 2: 'gold', 3: 'prismatic' };
+
+/**
+ * What makes two same-name entities the SAME thing (an alias) rather than different ones. Only units
+ * and augments can be different-but-same-name; items and traits always collapse (DA_* aliases).
+ */
+function identity(e: NamedEntity, kind: SluggedEntityKind): string {
+  if (kind === 'unit') return [...(e.traitsEn ?? e.traits ?? [])].sort().join('|');
+  if (kind === 'augment') return `${e.tierLevel ?? ''}|${e.descEn ?? ''}`;
+  return '';
+}
+
+/** Suffix for a same-name entity that is not the base one: its first trait the base lacks, or its tier. */
+function disambiguator(e: NamedEntity, base: NamedEntity, lang: ContentLang): string {
+  const traits = lang === 'en' ? e.traitsEn ?? e.traits : e.traits ?? e.traitsEn;
+  const baseTraits = new Set(lang === 'en' ? base.traitsEn ?? base.traits : base.traits ?? base.traitsEn);
+  const distinct = traits?.find((t) => !baseTraits.has(t));
+  if (distinct) return slugify(distinct);
+  if (e.tierLevel && e.tierLevel !== base.tierLevel) return AUGMENT_TIER_SLUG[e.tierLevel] ?? `t${e.tierLevel}`;
+  // Same name and tier, stronger version (Blind Box / Blind Box+ / Blind Box++ in the data's ids)
+  if (/PlusPlus$/.test(e.apiName)) return 'plus-plus';
+  if (/Plus$/.test(e.apiName)) return 'plus';
+  return '';
+}
+
+function buildIndex(
+  entities: readonly NamedEntity[],
+  lang: ContentLang,
+  setNumber: number,
+  kind: SluggedEntityKind
+): SlugIndex {
+  const groups = new Map<string, NamedEntity[]>();
   for (const e of entities) {
     const base = slugify(lang === 'en' ? e.nameEn || e.name : e.name) || slugify(e.apiName);
     const list = groups.get(base);
-    if (list) list.push(e.apiName);
-    else groups.set(base, [e.apiName]);
+    if (list) list.push(e);
+    else groups.set(base, [e]);
   }
+  const byScore = (a: NamedEntity, b: NamedEntity) =>
+    preferenceScore(a.apiName, setNumber) - preferenceScore(b.apiName, setNumber);
   const slugToId = new Map<string, string>();
   const idToSlug = new Map<string, string>();
-  for (const [slug, ids] of groups) {
-    const preferred = [...ids].sort((a, b) => preferenceScore(a, setNumber) - preferenceScore(b, setNumber))[0];
-    slugToId.set(slug, preferred);
-    for (const id of ids) idToSlug.set(id, slug);
+  const claim = (slug: string, members: NamedEntity[]) => {
+    const preferred = [...members].sort(byScore)[0];
+    slugToId.set(slug, preferred.apiName);
+    for (const m of members) idToSlug.set(m.apiName, slug);
+  };
+  for (const [slug, members] of groups) {
+    // Same identity = aliases of one entity (one slug); a different identity = a different entity
+    const clusters = new Map<string, NamedEntity[]>();
+    for (const m of members) {
+      const key = identity(m, kind);
+      const list = clusters.get(key);
+      if (list) list.push(m);
+      else clusters.set(key, [m]);
+    }
+    if (clusters.size === 1) {
+      claim(slug, members);
+      continue;
+    }
+    // The cluster holding the overall preferred id keeps the plain slug; the others get a suffix
+    const ordered = [...clusters.values()].sort((a, b) => byScore([...a].sort(byScore)[0], [...b].sort(byScore)[0]));
+    const baseEntity = [...ordered[0]].sort(byScore)[0];
+    claim(slug, ordered[0]);
+    ordered.slice(1).forEach((cluster, i) => {
+      const lead = [...cluster].sort(byScore)[0];
+      const suffix = disambiguator(lead, baseEntity, lang) || String(i + 2);
+      let candidate = `${slug}-${suffix}`;
+      // Never take a slug another entity already owns
+      for (let n = 2; groups.has(candidate) || slugToId.has(candidate); n++) candidate = `${slug}-${suffix}-${n}`;
+      claim(candidate, cluster);
+    });
   }
   return { slugToId, idToSlug };
 }
@@ -75,7 +144,7 @@ function getIndex(kind: SluggedEntityKind, lang: ContentLang, dataset: TftSetDat
   const key = `${dataset.setNumber}:${kind}:${lang}`;
   let idx = indexCache.get(key);
   if (!idx) {
-    idx = buildIndex(ENTITY_SOURCES[kind](dataset), lang, dataset.setNumber);
+    idx = buildIndex(ENTITY_SOURCES[kind](dataset), lang, dataset.setNumber, kind);
     indexCache.set(key, idx);
   }
   return idx;

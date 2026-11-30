@@ -7,6 +7,7 @@ import {
   tftData,
   traitByName,
 } from '../../data/gameData';
+import { isUniqueTrait } from '../../lib/trait-kind';
 import { onActiveSetChange } from '../../data/set-registry';
 import type { BoardUnit, Champion, ItemCategory, TftItem, Trait } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -53,9 +54,6 @@ const CHAMPS_BY_TRAIT = new Map<string, Champion[]>();
 // later traits = class) so no set-specific trait names are hardcoded.
 const TRAIT_SLOT_VOTES = new Map<string, { origin: number; cls: number }>();
 
-/** Single-breakpoint (1 unit) traits belong to one champion and are neither origin nor class. */
-const isUniqueTrait = (trait: Trait) =>
-  trait.effects.length <= 1 && (trait.effects[0]?.minUnits ?? 1) <= 1;
 
 const byChampCountDesc = (a: string, b: string) =>
   (CHAMPS_BY_TRAIT.get(b)?.length ?? 0) - (CHAMPS_BY_TRAIT.get(a)?.length ?? 0) ||
@@ -1285,7 +1283,7 @@ const AugmentsTab: React.FC = () => {
       </div>
 
       <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
-        {filtered.slice(0, 120).map((aug) => {
+        {filtered.map((aug) => {
           const catDisp = isEn ? aug.categoryEn || aug.category : aug.category;
           return (
             <AugmentTooltipTrigger key={aug.apiName} augmentId={aug.apiName}>

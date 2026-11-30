@@ -13,6 +13,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
+import { traitKind } from '../../lib/trait-kind';
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -121,10 +122,9 @@ const CORE_CLASS_NAMES = new Set<string>([
   'Triệu Hồi',
 ]);
 
+/** Dataset kind first (Set 19 band traits are origins); the Set 18 name lists only for older data. */
 function getTraitKind(trait: Trait): 'origin' | 'class' | 'unique' {
-  if (CORE_ORIGIN_NAMES.has(trait.name)) return 'origin';
-  if (CORE_CLASS_NAMES.has(trait.name)) return 'class';
-  return 'unique';
+  return traitKind(trait, { origins: CORE_ORIGIN_NAMES, classes: CORE_CLASS_NAMES });
 }
 
 function deriveTierFromAvg(avgPlace: number): TierRank {

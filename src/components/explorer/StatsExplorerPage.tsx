@@ -15,6 +15,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
+import { traitKind } from '../../lib/trait-kind';
 import { onActiveSetChange } from '../../data/set-registry';
 import { META_COMPS } from '../../data/metaComps';
 import type {
@@ -144,6 +145,8 @@ const CORE_CLASS_NAMES = new Set<string>([
   'Thích Ứng',
   'Triệu Hồi',
 ]);
+/** Set 18 name lists: only used when the dataset has no per-trait kind (Set 19+ has one). */
+const LEGACY_TRAIT_KINDS = { origins: CORE_ORIGIN_NAMES, classes: CORE_CLASS_NAMES };
 
 // Rebuilt in place when the active set switches (see set-registry.ts)
 const PLAYABLE_BY_TRAIT = new Map<string, Champion[]>();
@@ -532,11 +535,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           })
           .sort(byBestDelta);
 
-        const roleCat = CORE_ORIGIN_NAMES.has(tr.name)
-          ? 'origin'
-          : CORE_CLASS_NAMES.has(tr.name)
-            ? 'class'
-            : 'unique';
+        const roleCat = traitKind(tr, LEGACY_TRAIT_KINDS);
 
         normalized.push({
           ...raw,
@@ -643,8 +642,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       if (entityType === 'traits') {
         const tr = traitById.get(row.id) ?? traitByName.get(row.id);
         if (!tr) return false;
-        if (traitRoleQuick === 'origin' && !CORE_ORIGIN_NAMES.has(tr.name)) return false;
-        if (traitRoleQuick === 'class' && !CORE_CLASS_NAMES.has(tr.name)) return false;
+        if (traitRoleQuick === 'origin' && traitKind(tr, LEGACY_TRAIT_KINDS) !== 'origin') return false;
+        if (traitRoleQuick === 'class' && traitKind(tr, LEGACY_TRAIT_KINDS) !== 'class') return false;
         if (traitRoleQuick === 'emblem' && !EMBLEM_TRAIT_SET.has(tr.name)) return false;
         if (!q) return true;
         return (

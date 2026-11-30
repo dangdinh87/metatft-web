@@ -452,9 +452,15 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
 
   const intro = copy.unitIntro(name, c.cost, traits, COPY_CTX);
   const itemsText = items.length ? copy.recommendedItemsText(items.map((i) => i.text)) : '';
+  // Two units can share a name (Set 19: K/DA Akali and True Damage Akali): qualify the title and H1
+  // with the first trait so the two pages never carry identical headings
+  const sharesName = tftData.champions.some(
+    (o) => o.apiName !== c.apiName && !o.isSummon && (o.nameEn || o.name) === (c.nameEn || c.name)
+  );
+  const headName = sharesName && traits[0] ? `${name} (${traits[0]})` : name;
 
   return {
-    title: copy.unitTitle(name, COPY_CTX),
+    title: copy.unitTitle(headName, COPY_CTX),
     // Without Riot's numbers the ability text has gaps ("deals (AD / AP) damage"): keep it out of
     // the search snippet and name the comps the champion is played in instead
     description: truncate(
@@ -463,7 +469,7 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
         : `${intro}${itemsText} ${abilityName}: ${abilityDesc}`,
       158
     ),
-    h1: copy.unitH1(name, COPY_CTX),
+    h1: copy.unitH1(headName, COPY_CTX),
     body:
       para(intro + itemsText) +
       section(copy.traits, linkList(c.traits.map((t) => traitLinkByName(lang, t)).filter(nonNull))) +
