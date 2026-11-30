@@ -659,13 +659,8 @@ const TraitsTab: React.FC = () => {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {displayChamps.map((c) => (
-                        <ChampPortrait
-                          key={c.apiName}
-                          champId={c.apiName}
-                          size="xs"
-                          showName
-                          onClick={() => openEntityDetail('unit', c.apiName)}
-                        />
+                        // Default link mode: a real, keyboard-reachable and crawlable link to the champion
+                        <ChampPortrait key={c.apiName} champId={c.apiName} size="xs" showName />
                       ))}
                     </div>
                   </div>

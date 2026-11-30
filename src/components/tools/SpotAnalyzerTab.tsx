@@ -628,8 +628,8 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                     currentChamps.length === 0 || active ? 'opacity-100' : 'opacity-55 hover:opacity-100'
                   } ${active ? 'ring-1 ring-white/70' : ''}`}
                 >
-                  {/* noop onClick: keep the tile from opening the champion page; the button toggles selection */}
-                  <ChampPortrait champId={c.apiName} size="xs" onClick={() => {}} />
+                  {/* Plain tile (no link) inside the toggle button: the button is the only control */}
+                  <ChampPortrait champId={c.apiName} size="xs" link={false} />
                 </button>
               );
             })}
