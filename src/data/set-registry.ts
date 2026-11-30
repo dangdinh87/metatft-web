@@ -155,6 +155,10 @@ async function applyActiveSet(setNumber: number, updateUrl: (() => void) | null)
   }
   if (seq !== switchSeq) return;
   const swapData = () => {
+    // Push the new URL BEFORE the data hooks run: redirect-missing-detail rewrites the *current* entry
+    // (missing detail → hub). Pushing after them rewrote the old entry instead, then pushed the missing
+    // detail page (+?set=) on top: the switch landed on 'not found' and Back went to the hub.
+    updateUrl?.();
     ACTIVE_SET_NUMBER = setNumber;
     ACTIVE_SET = setInfo(setNumber);
     for (const hook of dataHooks) hook(setNumber);
@@ -165,7 +169,6 @@ async function applyActiveSet(setNumber: number, updateUrl: (() => void) | null)
   if (seq !== switchSeq) return; // a newer switch won
 
   const commit = () => {
-    updateUrl?.();
     commitRenderer(notifySubscribers);
   };
 
