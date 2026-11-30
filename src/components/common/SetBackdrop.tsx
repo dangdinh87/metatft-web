@@ -2,14 +2,16 @@ import React, { useLayoutEffect } from 'react';
 import { ACTIVE_SET, onPrepareActiveSet } from '../../data/set-registry';
 
 /**
- * Season key art per set (Set 19: official Riot "Prismatic Tour" overview art) as sharp WebPs sized
- * to the screen: 640 px under 1280 px viewports, 1320 px above (24–100 KB, the old JPG was 170 KB).
+ * Season key art behind every page: the official Riot Set 19 "Prismatic Tour" art for every set (user
+ * choice, 2026-11-29), cut from the 1920×1080 original so it stays sharp under the 620 px band:
+ * the full frame at 1100 px under 1280 px viewports, a 1920×830 crop above (110–225 KB).
  * This layer is usually the page's LCP element, so it loads at high priority and index.html
- * preloads the live set's file.
+ * preloads the same files.
  */
+const SET19_ART = { narrow: '/art/ambient/set19-wide-1100.webp', wide: '/art/ambient/set19-wide-1920.webp' };
 const SET_BACKDROPS: Record<number, { narrow: string; wide: string }> = {
-  18: { narrow: '/art/ambient/set18-640.webp', wide: '/art/ambient/set18-1320.webp' },
-  19: { narrow: '/art/ambient/set19-640.webp', wide: '/art/ambient/set19-1320.webp' },
+  18: SET19_ART,
+  19: SET19_ART,
 };
 const WIDE_QUERY = '(min-width: 1280px)';
 const backdropFor = (setNumber: number) => SET_BACKDROPS[setNumber] ?? SET_BACKDROPS[18];

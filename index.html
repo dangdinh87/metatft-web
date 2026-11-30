@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Season art (#set-backdrop, the usual LCP element): request it before the app chunks -->
-    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set18-640.webp" media="(max-width: 1279px)" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set18-1320.webp" media="(min-width: 1280px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set19-wide-1100.webp" media="(max-width: 1279px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/art/ambient/set19-wide-1920.webp" media="(min-width: 1280px)" fetchpriority="high" />
     <meta name="theme-color" content="#090B10" />
     <!-- Brand Favicons & Touch Icon -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -48,19 +48,43 @@
     <link rel="preconnect" href="https://ddragon.leagueoflegends.com" crossorigin />
     <!-- Boot splash: covers the crawlable SSR text until React paints, so visitors never see a raw text dump -->
     <style>
-      #boot-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 42%,#141821 0%,#090B10 62%);transition:opacity .3s ease}
+      /* Boot splash = the MetaTFT logo as a progress bar: the hexagon ring fills with the logo's
+         gradient, a light runs around it and the wordmark lights up left to right. Progress eases
+         toward 90% while the bundle loads; main.tsx calls window.__bootDone() once React painted,
+         which runs it to 100%, thumps the logo and fades the splash. Season 19 art behind. */
+      #boot-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0B0C10;overflow:hidden;transition:opacity .3s ease}
       #boot-splash.is-done{opacity:0;pointer-events:none}
-      #boot-splash .boot-logo{height:44px;width:auto;animation:boot-in .5s ease-out both}
-      #boot-splash .boot-title{font:600 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#C8AA6E;opacity:.85;animation:boot-in .5s .08s ease-out both}
-      #boot-splash .boot-track{position:relative;width:160px;height:2px;border-radius:2px;background:rgba(200,170,110,.15);overflow:hidden;animation:boot-in .5s .14s ease-out both}
-      #boot-splash .boot-bar{position:absolute;inset:0 auto 0 0;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,#F0E6D2,#C8AA6E,transparent);animation:boot-bar 1.15s ease-in-out infinite}
+      #boot-splash .boot-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:0;transition:opacity .5s ease}
+      #boot-splash .boot-art img.is-in{opacity:.42}
+      /* Set 19 key art stays vivid; only a soft dark pool behind the logo keeps it readable */
+      #boot-splash .boot-art::after{content:"";position:absolute;inset:0;background:radial-gradient(42% 38% at 50% 50%,rgba(11,12,16,.78),rgba(11,12,16,.5) 60%,rgba(11,12,16,.62) 100%)}
+      #boot-splash .boot-logo{position:relative;display:flex;align-items:center;gap:12px;animation:boot-in .4s ease-out both}
+      #boot-splash.is-full .boot-logo{animation:boot-thump .42s cubic-bezier(.2,1.8,.4,1)}
+      #boot-splash .boot-mark{position:relative;width:64px;height:64px}
+      #boot-splash .boot-mark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+      #boot-splash .boot-mark img{position:absolute;inset:0;width:100%;height:100%;opacity:.3;transition:opacity .3s;clip-path:polygon(50% 13.5%,81.5% 31.5%,81.5% 68.5%,50% 86.5%,18.5% 68.5%,18.5% 31.5%)}
+      #boot-splash.is-full .boot-mark img{opacity:1}
+      #boot-splash .ring{fill:none;stroke-width:44}
+      #boot-splash .ring-base{stroke:rgba(255,255,255,.09)}
+      #boot-splash .ring-fill{stroke-dasharray:674;stroke-dashoffset:674}
+      #boot-splash .ring-run{stroke:#fff;stroke-dasharray:60 1452;opacity:.85;filter:drop-shadow(0 0 8px rgba(255,255,255,.9));animation:boot-run 1.1s linear infinite;transition:opacity .2s}
+      #boot-splash.is-full .ring-run{opacity:0}
+      #boot-splash .boot-word{position:relative;width:110px;height:64px}
+      #boot-splash .boot-word i{position:absolute;inset:0;background:url(/brand/metatft-logo-horizontal.webp) right center/auto 100% no-repeat}
+      #boot-splash .boot-word .dim{opacity:.14}
+      #boot-splash .boot-word .lit{clip-path:inset(0 100% 0 0)}
+      #boot-splash .boot-pct{position:relative;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9CA3AF;min-width:4ch;text-align:center}
       @keyframes boot-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-      @keyframes boot-bar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
-      @media (prefers-reduced-motion: reduce){#boot-splash *{animation:none!important}}
+      @keyframes boot-run{from{stroke-dashoffset:0}to{stroke-dashoffset:-1452}}
+      @keyframes boot-thump{0%{transform:none}35%{transform:scale(1.07)}100%{transform:none}}
+      @media (prefers-reduced-motion: reduce){#boot-splash *{animation:none!important}#boot-splash .ring-run{display:none}}
       /* The boot splash covers the page until React paints, so the server-rendered HTML under it stays
          hidden until then (main.tsx adds html.app-ready): it would only reflow unseen while CSS and
          fonts load. Crawlers and no-JS readers get it via the noscript rule below. */
       body{margin:0}
+      /* Always reserve the scrollbar's lane: short and long pages (loading → loaded, tab switches,
+         menus) no longer shift sideways when the scrollbar appears or disappears */
+      html{scrollbar-gutter:stable}
       #root{position:relative;z-index:1;display:flow-root;visibility:hidden}
       html.app-ready #root{visibility:visible}
       /* Season art behind the page. Static (outside React) so it paints as soon as the image lands;
@@ -87,22 +111,68 @@
         } catch (e) {}
         if (n !== 19) n = 18;
         document.getElementById('set-backdrop').innerHTML =
-          '<picture><source media="(min-width: 1280px)" srcset="/art/ambient/set' + n + '-1320.webp" type="image/webp">' +
-          '<img src="/art/ambient/set' + n + '-640.webp" alt="" fetchpriority="high" decoding="async"></picture><div class="vignette"></div>';
+          // Every set shows the Set 19 key art (SetBackdrop.tsx SET19_ART); n is kept for when sets differ
+          '<picture><source media="(min-width: 1280px)" srcset="/art/ambient/set19-wide-1920.webp" type="image/webp">' +
+          '<img src="/art/ambient/set19-wide-1100.webp" alt="" fetchpriority="high" decoding="async"></picture><div class="vignette"></div>';
       })();
     </script>
     <div id="boot-splash" aria-hidden="true">
-      <img class="boot-logo" src="/brand/metatft-logo-horizontal.webp" alt="" width="121" height="44" />
-      <div class="boot-title">Đấu Trường Chân Lý</div>
-      <div class="boot-track"><div class="boot-bar"></div></div>
+      <picture class="boot-art"><img src="/art/set19-key-1280.webp" srcset="/art/set19-key-768.webp 768w, /art/set19-key-1280.webp 1280w, /art/set19-key-1920.webp 1920w" sizes="100vw" alt="" decoding="async" fetchpriority="low"></picture>
+      <div class="boot-logo">
+        <span class="boot-mark">
+          <svg viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="boot-gt" x1="44" y1="130" x2="468" y2="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FCD34D"/><stop offset=".3" stop-color="#FDE68A"/><stop offset=".55" stop-color="#A7F3B5"/><stop offset=".8" stop-color="#5EEAFF"/></linearGradient>
+              <linearGradient id="boot-gb" x1="44" y1="380" x2="468" y2="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FCD38A"/><stop offset=".35" stop-color="#FDE7B0"/><stop offset=".55" stop-color="#C7F5FF"/><stop offset=".8" stop-color="#7CC8FF"/><stop offset="1" stop-color="#60A5FA"/></linearGradient>
+            </defs>
+            <path class="ring ring-base" d="M44 230 L44 138 L256 18 L468 138 L468 230"/><path class="ring ring-base" d="M468 282 L468 374 L256 494 L44 374 L44 282"/>
+            <path class="ring ring-fill" d="M44 230 L44 138 L256 18 L468 138 L468 230" stroke="url(#boot-gt)"/><path class="ring ring-fill" d="M468 282 L468 374 L256 494 L44 374 L44 282" stroke="url(#boot-gb)"/>
+            <path class="ring ring-run" d="M44 230 L44 138 L256 18 L468 138 L468 230 L468 282 L468 374 L256 494 L44 374 L44 282"/>
+          </svg>
+          <img src="/brand/metatft-mark-96.webp" alt="" width="96" height="96">
+        </span>
+        <span class="boot-word"><i class="dim"></i><i class="lit"></i></span>
+      </div>
+      <div class="boot-pct">0%</div>
     </div>
     <script>
-      // Safety net: if the app has not painted after 8s (slow network, script error), uncover the SSR text
-      setTimeout(function () {
+      // Splash progress: eases toward 90% while the app bundle loads (the real end is unknown), then
+      // window.__bootDone() (main.tsx, after React painted) runs it to 100% and fades the splash.
+      // An 8s safety net uncovers the SSR text if the app never paints (slow network, script error).
+      (function () {
         var s = document.getElementById('boot-splash');
-        document.documentElement.classList.add('app-ready');
-        if (s) { s.classList.add('is-done'); setTimeout(function () { s.remove(); }, 320); }
-      }, 8000);
+        if (!s) return;
+        var art = s.querySelector('.boot-art img');
+        if (art) { if (art.complete) art.classList.add('is-in'); else art.onload = function () { art.classList.add('is-in'); }; }
+        var fills = s.querySelectorAll('.ring-fill'), lit = s.querySelector('.lit'), pct = s.querySelector('.boot-pct');
+        var t0 = performance.now(), shown = 0, target = null, finished = false;
+        function paint(p) {
+          for (var i = 0; i < fills.length; i++) fills[i].style.strokeDashoffset = String(674 * (1 - p));
+          lit.style.clipPath = 'inset(0 ' + (100 - p * 100) + '% 0 0)';
+          pct.textContent = Math.round(p * 100) + '%';
+        }
+        function frame(now) {
+          if (!s.isConnected) return;
+          var goal = target != null ? target : 0.9 * (1 - Math.exp(-(now - t0) / 900));
+          shown += (goal - shown) * (target != null ? 0.25 : 1);
+          if (target != null && 1 - shown < 0.004) shown = 1;
+          paint(shown);
+          if (shown >= 1 && !finished) {
+            finished = true;
+            s.classList.add('is-full');
+            setTimeout(function () {
+              document.documentElement.classList.add('app-ready');
+              s.classList.add('is-done');
+              setTimeout(function () { s.remove(); }, 320);
+            }, 380);
+            return;
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+        window.__bootDone = function () { target = 1; };
+        setTimeout(function () { window.__bootDone(); }, 8000);
+      })();
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

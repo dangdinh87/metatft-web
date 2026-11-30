@@ -68,9 +68,9 @@ Bảng xếp hạng Thách Đấu nằm ở chân trang, mục "Bảng xếp h�
 - **Phân tích thế trận**: nhập tình huống của bạn (vòng, máu, vàng, cấp) để nhận gợi ý Nên roll, Nên lên cấp hay Nên giữ vàng. Có sẵn tình huống mẫu như 3-2 hoặc 4-1 ít máu.
 - **Mùa 19** (số liệu PBE, tạm tính): tính bài hát K/DA theo tổng số sao, chỉ số Cổ Phong theo cấp (tới Cấp 11), và chuỗi mở khóa xem tướng nào cần tướng hay tộc/hệ nào để mở.
 
-## Mùa 19
+## Mùa mới (Mùa 19)
 
-Trang [Mùa 19](/set-19) có đếm ngược ngày ra mắt và **bảng theo dõi mở khóa** 32 tướng: tìm theo tên, tộc/hệ hoặc nhiệm vụ, lọc theo giá, tích "Đã mở" khi bạn mở được tướng. Danh sách đánh dấu lưu ngay trên trình duyệt, không cần đăng nhập. Tier list sớm của mùa mới nằm ở [Đội hình PBE](/pbe).
+Tab [Mùa mới](/set-19) là trang giới thiệu Mùa 19, có đếm ngược ngày ra mắt và **bảng theo dõi mở khóa** 32 tướng: tìm theo tên, tộc/hệ hoặc nhiệm vụ, lọc theo giá, tích "Đã mở" khi bạn mở được tướng. Danh sách đánh dấu lưu ngay trên trình duyệt, không cần đăng nhập. Tier list sớm của mùa mới nằm ở [Đội hình PBE](/pbe). Còn ô chọn mùa ở thanh trên cùng là để đổi bộ số liệu cả site sang Mùa 19 (PBE) hoặc quay về mùa đang chơi.
 
 ## Bài viết
 

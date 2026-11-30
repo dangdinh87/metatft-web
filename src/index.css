@@ -132,17 +132,21 @@
   }
 }
 
-/* Thin overlay-style scrollbars: transparent track, soft rounded thumb.
+/* Hairline scrollbars (vertical + horizontal): transparent track, 4px rounded thumb.
+   Chrome 121+ ignores ::-webkit-scrollbar whenever scrollbar-width/-color is set,
+   so the standard properties are scoped to Firefox only (its thinnest is "thin").
    In the base layer so utilities (no-scrollbar, scroll-row) can turn bars off. */
 @layer base {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  @supports (-moz-appearance: none) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 4px;
+    height: 4px;
   }
 
   ::-webkit-scrollbar-track {
@@ -150,10 +154,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.16);
     border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
   }
 
   ::-webkit-scrollbar-thumb:hover {

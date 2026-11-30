@@ -31,7 +31,7 @@ import { absoluteCover, articleBySlug, mergeArticles } from '../../content/artic
 import type { ArticleMeta } from '../../content/articles/article-types';
 import { ARTICLE_CATEGORY_LABEL } from '../../content/articles/article-types';
 import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-markdown';
-import { SET19_ARTICLE_COVER, SET19_ARTICLE_SLUG, splashSrc } from '../set19/set19-art';
+import { SET19_ARTICLE_SLUG, SET19_KEY_ART, splashSrc } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
 import { buildBands, buildUnlockables, countUnits } from '../set19/set19-data';
 import type { PlayerSeoData } from './player-seo-data';
@@ -911,7 +911,7 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
     title: copy.title,
     description,
     h1: copy.h1,
-    ogImage: SET19_ARTICLE_COVER,
+    ogImage: SET19_KEY_ART.wide,
     body:
       para(copy.intro(countUnits(data), unlocks.length)) +
       para(copy.provisional) +
@@ -934,7 +934,7 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
         description,
         inLanguage: LOCALES[lang].hreflang,
         isPartOf: { '@id': `${origin}/#website` },
-        primaryImageOfPage: { '@type': 'ImageObject', url: absoluteCover(SET19_ARTICLE_COVER, origin) },
+        primaryImageOfPage: { '@type': 'ImageObject', url: absoluteCover(SET19_KEY_ART.wide, origin) },
         about: { '@type': 'Thing', name: en ? 'Teamfight Tactics Set 19: Prismatic Tour' : 'Đấu Trường Chân Lý Mùa 19: Nhạc Hội Muôn Màu' },
         mainEntity: { '@id': `${url}#unlocks` },
       },

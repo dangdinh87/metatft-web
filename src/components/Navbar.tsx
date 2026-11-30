@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
+import { NavIcon, type NavIconId } from './nav-icons';
 import { SEO_COPY } from '../lib/seo/seo-copy';
 import { LOCALES, SITE_LANGS, type SiteLang } from '../lib/seo/site-config';
 import { buildSitePath } from '../lib/seo/site-routes';
@@ -156,8 +157,6 @@ export interface NavbarProps {
   onPreloadTab?: (tab: PageTab) => void;
   region: StatsRegion;
   onRegionChange: (region: StatsRegion) => void;
-  rankFilter?: RankFilter;
-  onRankFilterChange?: (rank: RankFilter) => void;
   /** Kept for API stability; the navbar no longer has its own player search box. */
   onQuickPlayerSearch?: (riotId: string) => void;
   onOpenCommandPalette: () => void;
@@ -177,8 +176,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onPreloadTab,
   region,
   onRegionChange,
-  rankFilter = 'AUTO',
-  onRankFilterChange,
   onOpenCommandPalette,
   newsActive = false,
   onOpenNews,
@@ -213,7 +210,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems: { id: PageTab | 'news' | 'set19'; label: string }[] = useMemo(
     () => [
       { id: 'comps', label: t('nav.comps') },
-      { id: 'set19', label: tx('Set 19', 'Mùa 19') },
+      // Not "Mùa 19": the set picker above already says that (it switches data; this opens the launch page)
+      { id: 'set19', label: tx('New set', 'Mùa mới') },
       // No dictionary keys for these yet: VI/EN inline, other locales use their SEO tab label
       { id: 'explorer', label: locale === 'vi' ? 'Thống kê' : locale === 'en' ? 'Stats explorer' : SEO_COPY[locale].tabLabel.explorer },
       { id: 'builder', label: t('nav.builder') },
@@ -284,12 +282,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   onMouseEnter={preload}
                   onFocus={preload}
-                  className={`relative h-full px-2 inline-flex items-center shrink-0 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                  className={`group relative h-full px-2.5 inline-flex items-center gap-1.5 shrink-0 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     isActive
                       ? 'text-[#F8FAFC]'
                       : 'text-[#94A3B8] hover:text-[#E4E7EC]'
                   }`}
                 >
+                  <span
+                    className={`inline-flex transition-colors duration-150 ${
+                      isActive ? 'text-[#D4A853]' : 'text-[#6B7280] group-hover:text-[#9CA3AF]'
+                    }`}
+                  >
+                    <NavIcon id={item.id as NavIconId} />
+                  </span>
                   <span>{item.label}</span>
                   {isActive && (
                     <motion.span
@@ -307,10 +312,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header
       style={{ position: 'sticky', top: 0 }}
-      className={`sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ${
-        scrolled
-          ? 'bg-[#0B0C10]/80 backdrop-blur-md border-white/[0.06]'
-          : 'bg-transparent border-transparent'
+      // Two solid bands (brand/filters, then tabs) so the header reads as structure over the season art
+      className={`sticky top-0 z-40 bg-[#0B0C10] transition-shadow duration-200 ${
+        scrolled ? 'shadow-[0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.35)]' : ''
       }`}
     >
       <div className="max-w-[1240px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
@@ -355,6 +359,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             options={SETS.map((set) => ({
               value: String(set.setNumber),
               textLabel: `${set.setNumber}`,
+              // Key art thumbnail of the set (same art as the page backdrop)
+              icon: (
+                <img
+                  src={`/art/ambient/set${set.setNumber}-640.webp`}
+                  alt=""
+                  width={20}
+                  height={20}
+                  decoding="async"
+                  className="size-5 rounded-[4px] object-cover object-[60%_35%] ring-1 ring-white/[0.12] max-sm:hidden"
+                />
+              ),
               label: (
                 <span className="inline-flex items-baseline gap-1.5">
                   {/* Under 360px the trigger shows the number alone */}
@@ -377,7 +392,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
 
-        {/* Right: Clean Match Pill, Region, Rank, VI|EN, Cmd+K & Riot ID Search */}
+        {/* Right: Clean Match Pill, Region, VI|EN, Cmd+K & Riot ID Search */}
         <div className="inline-flex items-center gap-1 xl:gap-1.5 shrink-0 whitespace-nowrap [&_button[aria-haspopup]]:max-sm:!pl-2 [&_button[aria-haspopup]]:max-sm:!pr-1.5 [&_button[aria-haspopup]]:max-sm:!gap-1">
 
           {/* Admin-Only Sync Trigger (?admin=1) */}
@@ -415,7 +430,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <kbd className="h-5 px-1.5 rounded-[4px] bg-white/[0.06] inline-flex items-center text-[10px] font-mono-num font-semibold text-[#9CA3AF]">⌘K</kbd>
           </button>
 
-          {/* Region and rank filters */}
+          {/* Region filter (rank lives in each page's filter bar) */}
           <TftSelect<StatsRegion>
             ariaLabel={tx('Region', 'Khu vực')}
             value={region}
@@ -439,40 +454,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               ),
             }))}
           />
-          {onRankFilterChange && (
-            <TftSelect<RankFilter>
-              ariaLabel={tx('Rank', 'Rank')}
-              value={rankFilter === 'ALL' || !(RANK_SELECT_OPTIONS as readonly string[]).includes(rankFilter) ? 'AUTO' : rankFilter}
-              onChange={(next) => {
-                markRegionBusy();
-                onRankFilterChange(next);
-              }}
-              busy={regionBusy}
-              size="sm"
-              align="end"
-              menuMinWidth={190}
-              options={RANK_SELECT_OPTIONS.map((rank) => {
-                const label = rankScopeLabel(rank, t);
-                return {
-                  value: rank,
-                  label: (
-                    <span className="inline-flex items-center gap-1.5">
-                      <RankFilterIcon rank={rank} />
-                      <span className="max-lg:sr-only">{label}</span>
-                    </span>
-                  ),
-                  menuLabel: (
-                    <span className="inline-flex items-center gap-1.5">
-                      <RankFilterIcon rank={rank} />
-                      <span>{label}</span>
-                    </span>
-                  ),
-                  textLabel: label,
-                };
-              })}
-            />
-          )}
-
           {/* Locale picker (9 languages; the URL prefix follows the selection) */}
           <TftSelect<SiteLang>
             ariaLabel={t('nav.langSwitchTitle')}
@@ -494,11 +475,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
       </div>
-      {renderNav(
-        'relative max-w-[1240px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row',
-        'nav-active-indicator-row',
-        rowNavRef
-      )}
+      <div className="bg-[#111318] border-y border-white/[0.06]">
+        {renderNav(
+          'relative max-w-[1240px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row',
+          'nav-active-indicator-row',
+          rowNavRef
+        )}
+      </div>
     </header>
   );
 };

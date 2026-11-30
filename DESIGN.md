@@ -7,13 +7,14 @@ A dense, flat stats UI. Dark charcoal surfaces, thin alpha borders, one accent p
 - Content column: `max-w-[1240px]`, centered, `px-3 sm:px-5`. The nav bar spans up to 1440px.
 - Never stretch content edge to edge on desktop.
 - Season art (`SetBackdrop`, `/art/tft-set18-banner.jpg`) sits behind the top 620px of every page at 26% opacity, masked to the canvas color and vignetted at the sides. It scrolls with the page. Swap the image when the set changes. Cards stay opaque on top of it.
-- The nav bar is `#0B0C10` at 75% with `backdrop-blur-md`, so the art shows faintly behind it.
+- The header is two solid bands: the brand/filter bar on `#0B0C10`, then the tab row on `#111318` between hairlines. It never turns transparent over the season art (a washed-out header has no structure). Each tab has a 15px line icon (`nav-icons.tsx`); the active tab tints its icon brass and keeps the brass underline. Short-lived labels are static amber text chips, never pulsing dots. Never repeat a label the set picker already shows (the launch tab is "Mùa mới", not "Mùa 19").
 
 - Two-tier header at every width: a 56px bar (logo, set, search, region, rank, language) and a 40px tab row under it that scrolls sideways (`scroll-row`) and keeps the active tab in view. Inline tabs collided with search in long locales (es, pt-br) even at 1536px. Never squeeze the menu into the top bar.
 - Phones (<640px): square mark instead of the horizontal logo, icon-only search until 768px, rank shows its crest only below 1024px, the language picker hides below 380px (the footer has one).
 - `scroll-row` fades its right edge only while more items sit past it (scroll-driven animation), so a row that fits never fades its last item.
 - Comp table: full table from 1280px; 1024–1279px puts name and units on one line with the stat strip below; under 1024px rows stack.
 - Hex boards size their hexes from the viewport below 640px (`--hx`), so seven hexes plus the stagger fit a 360px phone.
+- Filter bars (comps, stats) use the compact `sm` size: 32px, 12px text, flat fills, no text prefixes ("Rank:", "Xếp theo:"). Each value names itself ("Mọi bậc", "Mọi cách chơi"); the sort control carries a sort icon instead of a label.
 - Nothing may push the page wider than the viewport at 390px. Segmented controls and chip rows scroll sideways instead.
 
 ## Surfaces
@@ -28,7 +29,7 @@ Each layer sits one step lighter than the layer under it.
 | L2 | `--bg-panel` | `#181B22` | Cards, panels, inputs |
 | L3 | `--bg-elevated` | `#1F222B` / `#1D2028` | Sub-cards inside a card |
 | L4 | `--bg-control` | `#262A34` / `#2B303C` | Open triggers, active pills |
-| Popover | `--bg-popover` | `#16181F` | Dropdown menus. Tooltips use `#151821` |
+| Popover | `--bg-popover` | `#16181F` | Menus and popovers. `TftSelect` menus use `#1A1D24` (flat, no shadow). Tooltips use `#151821` |
 
 ## Borders
 
@@ -73,7 +74,7 @@ Text: primary `#F3F4F6`, body `#D1D5DB`, muted `#9CA3AF`, faint `#848B98` (the d
 
 Use these instead of raw elements. All live in `src/components/primitives/`.
 
-- `TftSelect`: replaces every `<select>`. 32–36px trigger, optional `prefix` and `leadingIcon`, portal menu, check mark on the selected row, keyboard support. Options accept an `icon` (trait crest, champion square).
+- `TftSelect`: replaces every `<select>`. Flat: a borderless 32–36px trigger (fill `#181B22`, hover `#1F222B`, open `#262A34`), optional `prefix` and `leadingIcon`, a portal menu that opens downward on `#1A1D24` with no border and no shadow, edge-to-edge rows (no inner padding), keyboard support. The selected row is tinted with the option's `accent` and marked by two corner brackets (no check mark); the rank picker passes each tier's crest colour. Options accept an `icon` (trait crest, champion square).
 - `TftSearchInput`: search fields. Clear button, optional ⌘K keycaps, Escape clears.
 - `TftSegmented`: 2 to 7 mutually exclusive options. The active pill slides with a shared `layoutId`.
 - `PlaceDelta`: placement delta. Up caret for better (negative), down caret for worse. Inherits color from its parent. Never print "Δ" next to a number.
