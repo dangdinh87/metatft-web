@@ -7,13 +7,13 @@ import {
   SET19_ARTICLE_COVER,
   SET19_ARTICLE_SLUG,
   SET19_STAGE_ART,
-  squareSrc,
 } from '../../lib/set19/set19-art';
 import type { BandTrait } from '../../lib/set19/set19-data';
 import { getCostColor } from '../../data/gameData';
 import { ArticleCard, onInAppClick, useArticleHref } from '../articles/article-ui';
 import { useAllArticles } from '../articles/use-all-articles';
-import { TraitCrest, artFallback, followSet19Link } from './set19-ui';
+import { ChampionImage } from '../common/ChampionImage';
+import { TraitCrest, followSet19Link } from './set19-ui';
 
 const SET19_TAG = 'Mùa 19';
 
@@ -54,8 +54,10 @@ function BandRow({ band, en }: { band: BandTrait; en: boolean }) {
         <ul className="mt-2 flex flex-wrap gap-1" aria-label={tx('Champions', 'Tướng')}>
           {band.champions.map((c) => (
             <li key={c.apiName}>
-              <img
-                src={squareSrc(c.apiName)}
+              <ChampionImage
+                championId={c.apiName}
+                kind="square"
+                setNumber={19}
                 alt={en ? c.nameEn || c.name : c.name}
                 title={en ? c.nameEn || c.name : c.name}
                 width={28}
@@ -63,7 +65,6 @@ function BandRow({ band, en }: { band: BandTrait; en: boolean }) {
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                onError={artFallback(c.squareIcon)}
                 className="size-7 rounded-[6px] bg-[#1F222B] object-cover"
                 style={{ boxShadow: `0 0 0 1px ${getCostColor(c.cost).border}` }}
               />

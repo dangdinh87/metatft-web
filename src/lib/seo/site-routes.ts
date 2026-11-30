@@ -9,6 +9,7 @@
  *   /leaderboards           Challenger ladder        /en/leaderboards
  *   /database               database                 /en/database
  *   /tools                  tools                    /en/tools
+ *   /roll-academy           roll training            /en/roll-academy
  *   /comps/{compId}         comp detail              /en/comps/{compId}
  *   /champions/{slug}       champion detail          /en/champions/{slug}
  *   /items/{slug}           item detail              /en/items/{slug}
@@ -24,6 +25,7 @@
  */
 import type { PageTab } from '../../components/Navbar';
 import type { DetailEntityKind, DetailRoute } from '../../components/details/detailTypes';
+import { ACTIVE_SET } from '../../data/set-registry';
 import { entityIdFromSlug, entitySlugFromId } from './entity-slugs';
 import { ARTICLE_SLUG_PATTERN } from '../../content/articles/articles-index';
 import { LANG_PATH_PREFIX, SITE_LANGS, isSiteLang, type SiteLang } from './site-config';
@@ -94,6 +96,7 @@ const PATH_TAB_SEGMENTS: Record<PageTab, string> = {
   players: 'players',
   database: 'database',
   tools: 'tools',
+  rollAcademy: 'roll-academy',
 };
 
 const PATH_DETAIL_SEGMENTS: Record<DetailEntityKind, string> = {
@@ -224,8 +227,13 @@ export function detailSlug(detail: DetailRoute, lang: SiteLang): string | undefi
   if (detail.kind === 'comp') {
     return COMP_ID_PATTERN.test(detail.id) ? detail.id : undefined;
   }
+  // Server slugs only know the live roster. Archived units use the set-qualified query route.
+  if (detail.kind === 'unit' && ACTIVE_SET.status === 'archive') return undefined;
   void lang; // slugs are English for every locale
-  return entitySlugFromId(detail.kind, detail.id, 'en');
+  const slug = entitySlugFromId(detail.kind, detail.id, 'en');
+  // Keep the exact ID in the query for a secondary champion form that shares a public name.
+  if (slug && detail.kind === 'unit' && entityIdFromSlug('unit', slug, 'en') !== detail.id) return undefined;
+  return slug;
 }
 
 /**

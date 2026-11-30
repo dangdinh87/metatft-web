@@ -3,9 +3,10 @@
 // in place in the browser.
 // Set 19 is PROVISIONAL (PBE) until official Riot data ships (regenerate: `npm run build-set19`).
 // Bundles load per set (set-datasets.ts): the live set is in the first bundle, others on demand.
-import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER, onActiveSetChange } from './set-registry';
+import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER, SETS, onActiveSetChange } from './set-registry';
 import { loadSetBundle, loadedSetBundle } from './set-datasets';
 import localArt from './local-art.json';
+import { CHAMPION_PLACEHOLDER, resolveChampionAsset, type ChampionArtKind, type ChampionAssetRequest } from '../lib/champion-assets/registry';
 import type {
   ActiveTrait,
   Augment,
@@ -19,9 +20,63 @@ import type {
   Trait,
 } from '../types/tft';
 
-/** A loaded set's dataset (e.g. the PBE set for the /pbe hub), or undefined if not in memory. */
+const assetDatasets = new WeakMap<TftSetDataset, TftSetDataset>();
+const variantsByDataset = new WeakMap<TftSetDataset, Map<string, string>>();
+
+export function championArtRequestForSet(setNumber: number, apiId: string, kind: ChampionArtKind, variantId?: string, patch?: string): ChampionAssetRequest | undefined {
+  const set = SETS.find(entry => entry.setNumber === setNumber);
+  if (!set) return undefined;
+  const source = loadedSetBundle(setNumber)?.data;
+  const isPbe = set.status === 'pbe';
+  const sourcePatch = source && (assetDatasets.get(source) ?? source).patchLabel.match(/\d+\.\d+[a-z]?/i)?.[0];
+  let variants = source && variantsByDataset.get(source);
+  if (source && !variants) {
+    variants = new Map(source.champions.flatMap(unit => unit.variantId ? [[unit.apiName, unit.variantId]] as const : []));
+    variantsByDataset.set(source, variants);
+  }
+  return {
+    setNumber, patch: patch ?? sourcePatch ?? set.patch, channel: isPbe ? 'pbe' : 'live', apiId, variantId: variantId ?? variants?.get(apiId), kind,
+    allowPbePreview: isPbe || (import.meta.env?.DEV === true && source?.provisional === true),
+  };
+}
+
+export function getChampionArtRecordForSet(setNumber: number, apiId: string, kind: ChampionArtKind, variantId?: string, patch?: string) {
+  const request = championArtRequestForSet(setNumber, apiId, kind, variantId, patch);
+  return request && resolveChampionAsset(request);
+}
+
+export function getChampionArtForSet(setNumber: number, apiId: string, kind: ChampionArtKind, variantId?: string, patch?: string) {
+  return getChampionArtRecordForSet(setNumber, apiId, kind, variantId, patch)?.url ?? CHAMPION_PLACEHOLDER;
+}
+
+export function getChampionArtRecord(apiId: string, kind: ChampionArtKind, variantId?: string) {
+  return getChampionArtRecordForSet(ACTIVE_SET_NUMBER, apiId, kind, variantId);
+}
+
+export function getChampionArt(apiId: string, kind: ChampionArtKind, variantId?: string) {
+  return getChampionArtForSet(ACTIVE_SET_NUMBER, apiId, kind, variantId);
+}
+
+function championImages(setNumber: number, patch: string | undefined, champion: Champion) {
+  const image = (kind: ChampionArtKind) => patch
+    ? getChampionArtForSet(setNumber, champion.apiName, kind, champion.variantId, patch)
+    : CHAMPION_PLACEHOLDER;
+  return { tileIcon: image('portrait'), squareIcon: image('square'), splashIcon: image('splash') };
+}
+
+/** Returns a loaded dataset with safe art projected for legacy readers of the Champion fields. */
 export function datasetForSet(setNumber: number): TftSetDataset | undefined {
-  return loadedSetBundle(setNumber)?.data;
+  const raw = loadedSetBundle(setNumber)?.data;
+  if (!raw) return undefined;
+  const existing = assetDatasets.get(raw);
+  if (existing) return existing;
+  const patch = raw.patchLabel.match(/\d+\.\d+[a-z]?/i)?.[0];
+  const dataset = {
+    ...raw,
+    champions: raw.champions.map(champion => ({ ...champion, ...championImages(raw.setNumber, patch, champion) })),
+  };
+  assetDatasets.set(raw, dataset);
+  return dataset;
 }
 
 /** Lookup tables for one set, built once per set and reused when switching back. */
@@ -57,37 +112,19 @@ const BASE_COMPONENT_IDS = [
 
 /** File key of a self-hosted art copy (scripts/build-art-thumbs.mjs uses the same rule). */
 export const artKey = (apiName: string) => apiName.replace(/[^A-Za-z0-9_-]/g, '_');
-const LOCAL_ART = {
-  tiles: new Set(localArt.tiles),
-  square: new Set(localArt.square),
-  items: new Set(localArt.items),
-  splash: new Set(localArt.splash),
-};
+const LOCAL_ITEMS = new Set(localArt.items);
 
-/** True when public/art/splash holds a thumb for this champion. */
-export function hasLocalSplash(apiName: string): boolean {
-  return LOCAL_ART.splash.has(artKey(apiName));
-}
-
-/**
- * Browser only: point portraits and item icons at the self-hosted WebPs (2–5 KB instead of 16–18 KB
- * PNGs from CommunityDragon). Server code (OG cards) keeps the original URLs it fetches directly.
- */
-function pointToLocalArt(dataset: TftSetDataset): void {
+/** Browser-only item optimization. Champion art is resolved from the versioned registry. */
+function pointToLocalItemArt(dataset: TftSetDataset): void {
   if (typeof window === 'undefined') return;
-  for (const c of dataset.champions) {
-    const key = artKey(c.apiName);
-    if (c.tileIcon && LOCAL_ART.tiles.has(key)) c.tileIcon = `/art/tiles/${key}.webp`;
-    if (c.squareIcon && LOCAL_ART.square.has(key)) c.squareIcon = `/art/square/${key}.webp`;
-  }
   for (const it of dataset.items) {
     const key = artKey(it.apiName);
-    if (it.icon && LOCAL_ART.items.has(key)) it.icon = `/art/items/${key}.webp`;
+    if (it.icon && LOCAL_ITEMS.has(key)) it.icon = `/art/items/${key}.webp`;
   }
 }
 
 function buildSetIndexes(dataset: TftSetDataset): SetIndexes {
-  pointToLocalArt(dataset);
+  pointToLocalItemArt(dataset);
   const traitByName = new Map<string, Trait>();
   for (const t of dataset.traits) {
     traitByName.set(t.name, t);
@@ -205,6 +242,7 @@ export function adoptObservedPatch(patch: string | null | undefined): boolean {
   if (!live || !current || !isNewerPatch(patch, current)) return false;
   live.patchLabel = live.patchLabel.replace(PATCH_NUMBER, patch);
   if (live.patchLabelEn) live.patchLabelEn = live.patchLabelEn.replace(PATCH_NUMBER, patch);
+  for (const champion of live.champions) Object.assign(champion, championImages(live.setNumber, patch, champion));
   for (const fn of patchListeners) fn();
   return true;
 }

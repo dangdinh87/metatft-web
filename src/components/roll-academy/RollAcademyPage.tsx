@@ -1,0 +1,277 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
+import { getAcademyRoster } from '../../data/roll-academy';
+import { tx } from '../../lib/i18n/tx';
+import { applyAction, createSession, getPoolSnapshot } from '../../lib/roll-academy/engine';
+import { buildReport } from '../../lib/roll-academy/report';
+import { SET19_ACADEMY_RULES } from '../../lib/roll-academy/rules';
+import { getAcademyAsset, preloadAcademyAssets } from '../../lib/roll-academy/academy-assets';
+import { useActiveSetNumber } from '../../lib/sets/use-active-set';
+import { TacticalStateView } from '../primitives/TacticalStateView';
+import { AcademyPreferences } from './AcademyPreferences';
+import { AcademyHistory, AcademyReport } from './AcademyReport';
+import { ImmersiveRound } from './ImmersiveRound';
+import { AcademySetup, type AcademyPreset } from './AcademySetup';
+import { academyFeedback, createAcademyAudio, type AcademyCue } from './academy-audio';
+import { useAcademyNames } from './academy-display';
+import { type AcademySettings, readAcademyHistory, readAcademySettings, recordAcademySession, writeAcademySettings } from './academy-storage';
+import './roll-academy.css';
+
+type Session = ReturnType<typeof createSession>;
+type Action = Parameters<typeof applyAction>[1];
+
+export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
+  const championName = useAcademyNames();
+  const activeSet = useActiveSetNumber();
+  // Re-read membership on a set change, before any scenario is constructed.
+  const roster = useMemo(() => ({ set: activeSet, members: getAcademyRoster() }), [activeSet]);
+  const rules = SET19_ACADEMY_RULES;
+  const previewArt = useMemo(() => roster.members.some(({ id }) => {
+    const asset = getAcademyAsset(rules.setNumber, rules.patch, id, 'shop');
+    return asset && 'channel' in asset && asset.channel === 'pbe';
+  }), [roster, rules]);
+  const [settings, setSettings] = useState(readAcademySettings);
+  const [history, setHistory] = useState(readAcademyHistory);
+  const [session, setSession] = useState<Session | null>(null);
+  const [previous, setPrevious] = useState<Session['scenario'] | null>(null);
+  const [highlight, setHighlight] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [cue, setCue] = useState<{ name: AcademyCue; id: number } | null>(null);
+  const [goldChange, setGoldChange] = useState<{ delta: number; id: number } | null>(null);
+  const [preloading, setPreloading] = useState(false);
+  const [fullscreenMessage, setFullscreenMessage] = useState(false);
+  const shell = useRef<HTMLDivElement>(null);
+  const resumeButton = useRef<HTMLButtonElement>(null);
+  const pausedAt = useRef<number | null>(null);
+  const cueId = useRef(0);
+  const latest = useRef<Session | null>(null);
+  const startedAt = useRef(0);
+  const runId = useRef('');
+  const [audio] = useState(createAcademyAudio);
+  const sessionActive = session?.status === 'active';
+  const pauseAllowed = session?.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && session.scenario.durationMs === null;
+
+  useEffect(() => () => audio.close(), [audio]);
+  useEffect(() => audio.configure(settings), [audio, settings]);
+  useEffect(() => {
+    if (!roster.members.length) return;
+    let current = true;
+    setPreloading(true);
+    void preloadAcademyAssets(rules.setNumber, rules.patch, roster.members.map(({ id }) => id))
+      .catch(() => undefined)
+      .finally(() => { if (current) setPreloading(false); });
+    return () => { current = false; };
+  }, [roster, rules]);
+
+  const leaveFullscreen = () => {
+    if (document.fullscreenElement === shell.current) void document.exitFullscreen().catch(() => undefined);
+  };
+
+  const enterFullscreen = () => {
+    const target = shell.current;
+    if (!target?.requestFullscreen) { setFullscreenMessage(true); return; }
+    void target.requestFullscreen().then(() => setFullscreenMessage(false), () => setFullscreenMessage(true));
+  };
+
+  const toggleMenu = useCallback(() => {
+    if (!latest.current || latest.current.status !== 'active') return;
+    if (pauseAllowed) {
+      if (pausedAt.current === null) pausedAt.current = performance.now();
+      else {
+        startedAt.current += performance.now() - pausedAt.current;
+        pausedAt.current = null;
+      }
+    }
+    setMenu(value => !value);
+  }, [pauseAllowed]);
+
+  useEffect(() => {
+    if (!sessionActive) return;
+    const app = document.getElementById('root');
+    const wasInert = app?.inert ?? false;
+    if (app) app.inert = true;
+    shell.current?.focus();
+    const syncFullscreen = () => setFullscreen(Boolean(shell.current && document.fullscreenElement === shell.current));
+    const esc = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
+      event.stopPropagation();
+      event.preventDefault();
+      toggleMenu();
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    window.addEventListener('keydown', esc);
+    return () => {
+      if (app) app.inert = wasInert;
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      window.removeEventListener('keydown', esc);
+    };
+  }, [sessionActive, toggleMenu]);
+
+  useEffect(() => {
+    if (menu) resumeButton.current?.focus();
+    else if (sessionActive) shell.current?.focus();
+  }, [menu, sessionActive]);
+
+  const feedback = useCallback((name: AcademyCue) => {
+    audio.play(name);
+    setCue({ name, id: ++cueId.current });
+  }, [audio]);
+
+  function begin(scenario: Session['scenario'], showHighlight: boolean) {
+    const initial = createSession(rules, roster.members, scenario);
+    audio.unlock();
+    latest.current = initial;
+    startedAt.current = performance.now();
+    pausedAt.current = null;
+    runId.current = `${Date.now()}-${globalThis.crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
+    flushSync(() => {
+      setMenu(false);
+      setCue(null);
+      setGoldChange(null);
+      setFullscreenMessage(false);
+      setHighlight(showHighlight);
+      setSession(initial);
+    });
+    if (!document.fullscreenElement) enterFullscreen();
+  }
+
+  const apply = useCallback((current: Session, action: Action): Session => {
+    const time = Math.floor((pausedAt.current ?? performance.now()) - startedAt.current);
+    const next = applyAction(current, action, time);
+    if (next === current) return current;
+    latest.current = next;
+    const sound = academyFeedback(current, next, action);
+    if (sound) feedback(sound);
+    if (next.player.gold !== current.player.gold) {
+      setGoldChange({ delta: next.player.gold - current.player.gold, id: ++cueId.current });
+    }
+    if (next.status === 'finished' && current.status !== 'finished') {
+      if (document.fullscreenElement === shell.current) void document.exitFullscreen().catch(() => undefined);
+      setFullscreen(false);
+      setMenu(false);
+      setHistory(recordAcademySession(runId.current, next, buildReport(next)));
+    }
+    setSession(next);
+    return next;
+  }, [feedback]);
+
+  useEffect(() => {
+    if (!sessionActive) return;
+    const timer = window.setInterval(() => {
+      const current = latest.current;
+      if (current?.status === 'active' && pausedAt.current === null) apply(current, { type: 'advance' });
+    }, 80);
+    return () => window.clearInterval(timer);
+  }, [apply, sessionActive]);
+
+  const interact = (action: Action): Session => {
+    const current = latest.current;
+    if (!current) throw new Error('Roll Academy action requires a session');
+    return apply(current, action);
+  };
+
+  const changeSettings = (next: AcademySettings) => {
+    setSettings(next);
+    writeAcademySettings(next);
+    audio.configure(next);
+    audio.unlock();
+  };
+
+  const abandon = () => {
+    leaveFullscreen();
+    setFullscreen(false);
+    setMenu(false);
+    setPrevious(latest.current?.scenario ?? null);
+    latest.current = null;
+    pausedAt.current = null;
+    setSession(null);
+  };
+
+  if (session?.status === 'active') return createPortal(
+    <div className="ra2-shell" ref={shell} tabIndex={-1} data-academy-shell data-fullscreen={fullscreen}>
+      <ImmersiveRound key={runId.current} session={session} settings={settings} highlightTargets={highlight}
+        onAction={interact} menuOpen={menu} fullscreen={fullscreen} onOpenMenu={toggleMenu}
+        onToggleFullscreen={fullscreen ? leaveFullscreen : enterFullscreen} cue={cue} goldChange={goldChange} onLift={() => feedback('lift')} />
+      {menu && <div className="ra2-menu">
+        <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">
+          <h2 id="ra2-menu-title">{tx('Practice menu', 'Menu luyện tập')}</h2>
+          <p>{pauseAllowed
+            ? tx('Untimed free practice is paused.', 'Luyện tự do không giới hạn đã tạm dừng.')
+            : tx('The clock continues in this exercise.', 'Đồng hồ tiếp tục chạy trong bài này.')}</p>
+          {fullscreenMessage && <p role="status">{tx('Using the full browser tab.', 'Đang luyện trên toàn bộ tab trình duyệt.')}</p>}
+          <AcademyPreferences value={settings} onChange={changeSettings} />
+          {session.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && <details className="ra2-learning-pool">
+            <summary>{tx('Available target copies', 'Bản mục tiêu khả dụng trong bể')}</summary>
+            <ul>{getPoolSnapshot(session).filter(entry => session.scenario.targetIds.includes(entry.championId)).map(entry => (
+              <li key={entry.championId}>{championName(entry.championId)} <b>{entry.availableCopies}/{entry.totalCopies}</b></li>
+            ))}</ul>
+          </details>}
+          <div className="ra2-menu-buttons">
+            <button ref={resumeButton} type="button" onClick={toggleMenu}>{tx('Resume', 'Tiếp tục')}</button>
+            <button type="button" onClick={() => begin(session.scenario, highlight)}>{tx('Restart', 'Bắt đầu lại')}</button>
+            <button type="button" onClick={() => interact({ type: 'finish' })}>{tx('Finish and review', 'Kết thúc và xem báo cáo')}</button>
+            <button type="button" onClick={abandon}>{tx('Leave exercise', 'Thoát bài')}</button>
+          </div>
+        </section>
+      </div>}
+    </div>, document.body
+  );
+
+  return (
+    <div className="ra-page">
+      <header className="ra-page-heading">
+        <div>
+          <h1 className="font-tft-display">{tx('Roll Academy', 'Luyện roll')}</h1>
+          <p>{tx(
+            'Practice recognizing targets, managing the bench and rolling against a shared pool.',
+            'Luyện bắt đúng tướng, quản lý hàng chờ và roll với bể tướng chung.',
+          )}</p>
+        </div>
+        {roster.members.length > 0 && (
+          <div className="ra-rules-state">
+            <span>{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: rules.patch })}</span>
+            <strong>V2 Preview · {tx('Experimental rules', 'Bộ luật thử nghiệm')}</strong>
+          </div>
+        )}
+      </header>
+      {roster.members.length === 0 ? (
+        <TacticalStateView
+          variant="empty-cache"
+          title={tx('Roll Academy is unavailable for Set {set}', 'Luyện roll chưa khả dụng ở Mùa {set}', { set: roster.set })}
+          subtitle={activeSet === rules.setNumber
+            ? tx(
+              'Practice awaits a roster and rules for the selected patch.',
+              'Chờ danh sách tướng và bộ luật tương thích với bản vá đang chọn.',
+            )
+            : tx(
+              'Choose Set 19 in the navigation to use the experimental practice roster.',
+              'Chọn Mùa 19 trên thanh điều hướng để dùng danh sách luyện tập thử nghiệm.',
+            )}
+        />
+      ) : (
+        <>
+          {!session && <p className="ra-experimental-note">{previewArt
+            ? tx('Set 19 PBE art. The shop uses experimental rules.', 'Ảnh tướng Mùa 19 từ PBE. Luật shop đang ở mức thử nghiệm.')
+            : tx('Experimental shop rules. Illustrated tokens stand in for missing Set 19 champion art.', 'Luật shop thử nghiệm. Ô thiếu ảnh tướng Mùa 19 dùng biểu tượng minh họa.')}</p>}
+          <AcademyPreferences value={settings} onChange={changeSettings} />
+          {!session && <AcademySetup rules={rules} roster={roster.members} preset={preset} previous={previous}
+            previousHighlight={highlight} preloading={preloading} onStart={begin} />}
+          {session?.status === 'finished' && (
+            <div className={settings.effects ? 'ra2-finished' : undefined}><AcademyReport
+              session={session}
+              report={buildReport(session)}
+              onReplay={() => begin(session.scenario, highlight)}
+              onSetup={() => {
+                latest.current = null;
+                setPrevious(session.scenario);
+                setSession(null);
+              }}
+            /></div>
+          )}
+          {!sessionActive && <AcademyHistory history={history} />}
+        </>
+      )}
+    </div>
+  );
+}

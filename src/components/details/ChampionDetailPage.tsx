@@ -1,5 +1,5 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useEffect, useMemo, useState } from 'react';
-import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
 import {
@@ -264,8 +264,6 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
   );
   const [highlightStar, setHighlightStar] = useState<1 | 2 | 3>(2);
   const [itemSort, setItemSort] = useState<ItemSortKey>('delta');
-  const [splashErr, setSplashErr] = useState(false);
-  const [portraitErr, setPortraitErr] = useState(false);
 
   const [unitRows, setUnitRows] = useState<EntityStatRow[]>([]);
   const [condItemRows, setCondItemRows] = useState<EntityStatRow[]>([]);
@@ -273,8 +271,6 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
   const [comps, setComps] = useState<MetaComp[]>(() => META_COMPS);
 
   useEffect(() => {
-    setSplashErr(false);
-    setPortraitErr(false);
     if (champ) {
       setHighlightStar(champ.cost <= 2 ? 3 : 2);
     }
@@ -779,8 +775,9 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
                   : 'opacity-70 hover:opacity-100'
               }`;
               const sibImg = (
-                <img
-                  src={sib.tileIcon}
+                <ChampionImage
+                  championId={sib.apiName}
+                  kind="portrait"
                   alt=""
                   loading="lazy"
                   className="w-full h-full object-cover"
@@ -828,23 +825,22 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
 
       {/* Hero */}
       <div className="relative overflow-hidden bg-[#181B22] border border-white/[0.08] rounded-[10px]">
-        {!splashErr && champ.splashIcon && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[58%] select-none"
-            style={{
-              maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
-            }}
-          >
-            <img
-              src={splashThumb(champ)}
-              alt=""
-              onError={splashFallback(champ.splashIcon, () => setSplashErr(true))}
-              className="w-full h-full object-cover object-top opacity-20"
-            />
-          </div>
-        )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[58%] select-none"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
+          }}
+        >
+          <ChampionImage
+            championId={champ.apiName}
+            kind="splash"
+            hideMissing
+            alt=""
+            className="w-full h-full object-cover object-top opacity-20"
+          />
+        </div>
 
         <div className="relative z-10 p-4">
           <div className="flex items-start gap-3.5 min-w-0">
@@ -852,10 +848,11 @@ export const ChampionDetailPage: React.FC<DetailPageCommonProps> = ({
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-[10px] overflow-hidden bg-[#111318] relative shrink-0"
               style={{ border: `2px solid ${shopRarity.border}` }}
             >
-              <img
-                src={(!portraitErr && (champ.squareIcon || champ.tileIcon)) || champ.tileIcon}
+              <ChampionImage
+                championId={champ.apiName}
+                kind="square"
                 alt={champDisplayName}
-                onError={() => setPortraitErr(true)}
+                loading="eager"
                 className="w-full h-full object-cover"
               />
               <span

@@ -11,16 +11,17 @@ import type { MouseEvent } from 'react';
 import { augmentById, champById, getCostColor, itemById, traitById } from '../../data/gameData';
 import { isModifiedClick } from '../../lib/seo/entity-link';
 import { parseSitePath } from '../../lib/seo/site-routes';
+import { ChampionImage } from '../common/ChampionImage';
 import { navigateInApp } from './assistant-navigate';
 
-function entityVisual(href: string): { icon?: string; color?: string; ring?: string; roundIcon?: boolean; kind: string } {
+function entityVisual(href: string): { icon?: string; championId?: string; color?: string; ring?: string; roundIcon?: boolean; kind: string } {
   const detail = parseSitePath(href.split('?')[0])?.detail;
   if (!detail) return { kind: 'page' };
   switch (detail.kind) {
     case 'unit': {
       const c = champById.get(detail.id);
       const cost = c ? getCostColor(c.cost) : undefined;
-      return { kind: 'unit', icon: c?.tileIcon, color: cost?.text, ring: cost?.border };
+      return { kind: 'unit', championId: c?.apiName, color: cost?.text, ring: cost?.border };
     }
     case 'item':
       return { kind: 'item', icon: itemById.get(detail.id)?.icon };
@@ -67,7 +68,15 @@ export function AssistantEntityLink({
       className="group/ent inline font-medium hover:underline underline-offset-[3px] decoration-current/50"
       style={{ color: v.color ?? '#E5E7EB' }}
     >
-      {v.icon && (
+      {v.championId ? (
+        <ChampionImage
+          championId={v.championId}
+          width={16}
+          height={16}
+          className="mr-1 inline-block size-4 align-[-3px] rounded-[3px] object-cover"
+          style={v.ring ? { boxShadow: `0 0 0 1px ${v.ring}` } : undefined}
+        />
+      ) : v.icon && (
         <img
           src={v.icon}
           alt=""
@@ -77,7 +86,6 @@ export function AssistantEntityLink({
           className={`mr-1 inline-block size-4 align-[-3px] object-cover ${
             v.roundIcon ? 'rounded-full bg-[#263040] p-px' : 'rounded-[3px]'
           }`}
-          style={v.ring ? { boxShadow: `0 0 0 1px ${v.ring}` } : undefined}
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}

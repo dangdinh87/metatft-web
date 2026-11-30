@@ -11,7 +11,7 @@ import { PBE_SET, onActiveSetChange } from '../../data/set-registry';
 import {
   champById,
   datasetForSet,
-  hasLocalSplash,
+  getChampionArtRecordForSet,
   itemById,
   onLivePatchChange,
   playableChampions,
@@ -24,14 +24,14 @@ import type { PageTab } from '../../components/Navbar';
 import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { EntityLocaleTable } from '../i18n/entity-locale';
 import { listCanonicalEntityIds } from './entity-slugs';
-import { HUB_COPY, PBE_COPY, PLAYER_COPY, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
+import { HUB_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
 import { LEGAL_UPDATED, legalCopy } from '../legal-content';
 import { absoluteCover, articleBySlug, mergeArticles } from '../../content/articles/articles-index';
 import type { ArticleMeta } from '../../content/articles/article-types';
 import { ARTICLE_CATEGORY_LABEL } from '../../content/articles/article-types';
 import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-markdown';
-import { SET19_ARTICLE_SLUG, SET19_KEY_ART, splashSrc } from '../set19/set19-art';
+import { SET19_ARTICLE_SLUG, SET19_KEY_ART } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
 import { hasObservedSample } from '../observed-stats';
 import { buildBands, buildUnlockables, countUnits } from '../set19/set19-data';
@@ -211,9 +211,15 @@ const ARTICLE_LANGS: readonly SiteLang[] = ['vi'];
 
 function routeIndexableLangs(route: SiteRoute): readonly SiteLang[] {
   if (route.news) return INDEXABLE_LANGS.filter((l) => ARTICLE_LANGS.includes(l));
-  return route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.leaderboard
+  return route.tab === 'rollAcademy' || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.leaderboard
     ? INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l))
     : INDEXABLE_LANGS;
+}
+
+function tabLabel(lang: SiteLang, tab: PageTab): string {
+  return tab === 'rollAcademy'
+    ? ROLL_ACADEMY_SEO[lang === 'vi' ? 'vi' : 'en'].h1
+    : copyOf(lang).tabLabel[tab];
 }
 
 // ---------------------------------------------------------------------------
@@ -302,7 +308,7 @@ interface PageParts {
 function mainNav(lang: SiteLang): string {
   const copy = copyOf(lang);
   return `<nav aria-label="${escapeHtml(copy.sectionsLabel)}" class="mt-6 flex flex-wrap gap-3 text-[13px]">${ALL_PAGE_TABS.map(
-    (tab) => link(pathFor(lang, tab), copy.tabLabel[tab])
+    (tab) => link(pathFor(lang, tab), tabLabel(lang, tab))
   ).join('')}</nav>`;
 }
 
@@ -361,6 +367,10 @@ function buildTabPage(
   origin: string,
   sync: SeoSyncInfo | null | undefined
 ): PageParts {
+  if (tab === 'rollAcademy') {
+    const copy = ROLL_ACADEMY_SEO[lang === 'vi' ? 'vi' : 'en'];
+    return { ...copy, body: para(copy.description) };
+  }
   const copy = copyOf(lang);
   const title = copy.tabTitle(COPY_CTX)[tab];
   const desc = copy.tabDesc(COPY_CTX)[tab];
@@ -975,13 +985,16 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
         name: copy.itemListName,
         numberOfItems: unlocks.length,
         itemListOrder: 'https://schema.org/ItemListUnordered',
-        itemListElement: unlocks.map((u, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name: en ? u.nameEn : u.name,
-          description: en ? u.conditionEn : u.condition,
-          image: hasLocalSplash(u.apiName) ? `${origin}${splashSrc(u.apiName)}` : u.splashIcon,
-        })),
+        itemListElement: unlocks.map((u, i) => {
+          const splash = getChampionArtRecordForSet(19, u.apiName, 'splash');
+          return {
+            '@type': 'ListItem',
+            position: i + 1,
+            name: en ? u.nameEn : u.name,
+            description: en ? u.conditionEn : u.condition,
+            image: splash?.channel === 'live' ? absoluteCover(splash.url, origin) : undefined,
+          };
+        }),
       },
     ],
   };
@@ -1106,7 +1119,7 @@ function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null):
     if (route.news.slug && leafName) crumbs.push({ name: leafName, path: articlePath(lang, route.news.slug) });
     return crumbs;
   }
-  if (route.tab !== 'comps') crumbs.push({ name: copyOf(lang).tabLabel[route.tab], path: pathFor(lang, route.tab) });
+  if (route.tab !== 'comps') crumbs.push({ name: tabLabel(lang, route.tab), path: pathFor(lang, route.tab) });
   if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq) && leafName) {
     crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
   }

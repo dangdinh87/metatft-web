@@ -27,6 +27,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTopButton } from './components/common/ScrollToTopButton';
 import { SetBackdrop } from './components/common/SetBackdrop';
 import { applyClientSeo } from './lib/seo/apply-client-seo';
+import { readRollAcademyPreset, ROLL_ACADEMY_PARAMS } from './lib/seo/roll-academy-link';
 import { LOCALES, type SiteLang } from './lib/seo/site-config';
 import {
   ENTITY_HUBS,
@@ -52,6 +53,7 @@ const loadTeamBuilderPage = () => import('./components/builder/TeamBuilderPage')
 const loadPlayerLookupPage = () => import('./components/players/PlayerLookupPage');
 const loadDatabasePage = () => import('./components/database/DatabasePage');
 const loadRankToolsPage = () => import('./components/tools/RankToolsPage');
+const loadRollAcademyPage = () => import('./components/roll-academy/RollAcademyPage');
 const loadEntityDetailRouter = () => import('./components/details/EntityDetailRouter');
 const loadNewsListPage = () => import('./components/articles/NewsListPage');
 const loadArticleDetailPage = () => import('./components/articles/ArticleDetailPage');
@@ -75,6 +77,9 @@ const DatabasePage = lazy(() =>
 );
 const RankToolsPage = lazy(() =>
   loadRankToolsPage().then((m) => ({ default: m.RankToolsPage }))
+);
+const RollAcademyPage = lazy(() =>
+  loadRollAcademyPage().then((m) => ({ default: m.RollAcademyPage }))
 );
 const EntityDetailRouter = lazy(() =>
   loadEntityDetailRouter().then((m) => ({ default: m.EntityDetailRouter }))
@@ -101,6 +106,9 @@ function preloadPageChunk(tab: PageTab): void {
     case 'tools':
       void loadRankToolsPage();
       break;
+    case 'rollAcademy':
+      void loadRollAcademyPage();
+      break;
     default:
       break;
   }
@@ -113,6 +121,7 @@ const VALID_TABS: readonly PageTab[] = [
   'players',
   'database',
   'tools',
+  'rollAcademy',
 ];
 
 const VALID_DETAIL_KINDS: readonly DetailEntityKind[] = [
@@ -232,6 +241,9 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     url.searchParams.delete('title');
   }
   if (state.tab !== 'comps') url.searchParams.delete('comp');
+  if (state.tab !== 'rollAcademy' || state.detail) {
+    for (const key of ROLL_ACADEMY_PARAMS) url.searchParams.delete(key);
+  }
   // The explorer's filters (?type=&unit=&trait=&item=) ride the URL only while the explorer itself is shown
   const explorerShown = state.tab === 'explorer' && !state.detail && !state.legal && !state.faq && !state.news && !state.set19;
   if (!explorerShown) for (const key of EXPLORER_PARAMS) url.searchParams.delete(key);
@@ -695,7 +707,7 @@ export function App() {
   return (
     <div className="relative isolate min-h-screen flex flex-col text-[#E4E7EC]">
       {/* Season art only on browsing pages; table pages (ladder, stats) stay on a plain canvas */}
-      <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer' || (set19Open && !detailRoute)} />
+      <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer' || activeTab === 'rollAcademy' || (set19Open && !detailRoute)} />
       <Navbar
         // The legal page is not a tab: no nav item is highlighted while it is open
         activeTab={(legalOpen || faqOpen || newsRoute || set19Open) && !detailRoute ? ('' as PageTab) : activeTab}
@@ -804,6 +816,9 @@ export function App() {
               )}
               {activeTab === 'tools' && (
                 <RankToolsPage onOpenInBuilder={handleOpenInBuilder} />
+              )}
+              {activeTab === 'rollAcademy' && (
+                <RollAcademyPage preset={readRollAcademyPreset(window.location.search)} />
               )}
             </motion.div>
           )}

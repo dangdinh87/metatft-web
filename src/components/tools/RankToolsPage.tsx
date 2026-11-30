@@ -1,3 +1,4 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { playableChampions, traitByName } from '../../data/gameData';
 import type { BoardUnit } from '../../types/tft';
@@ -255,8 +256,9 @@ const RolldownCalculator: React.FC = () => {
           label: text,
           textLabel: text,
           icon: (
-            <img
-              src={c.squareIcon || c.tileIcon}
+            <ChampionImage
+              championId={c.apiName}
+              kind="square"
               alt=""
               loading="lazy"
               className="w-5 h-5 rounded-[4px] object-cover"

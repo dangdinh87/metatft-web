@@ -1,0 +1,12 @@
+{
+  "setNumber": 18,
+  "patch": "18.7",
+  "channel": "live",
+  "sourceVersion": "16.23.8418428+branch.releases-16-23.content.release",
+  "sourceUrl": "https://raw.communitydragon.org/16.23/cdragon/tft/en_us.json",
+  "metadataUrl": "https://raw.communitydragon.org/16.23/content-metadata.json",
+  "rightsEvidence": "https://www.riotgames.com/en/legal",
+  "adapter": "cdragon-legacy",
+  "exclude": [],
+  "compatiblePatches": []
+}

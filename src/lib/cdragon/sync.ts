@@ -1,5 +1,5 @@
 // Match/CDragon id resolution against the active set's dataset (the live set on the server and Worker)
-import { tftData } from '../../data/gameData';
+import { getChampionArtForSet, tftData } from '../../data/gameData';
 import type {
   Augment,
   Champion,
@@ -428,8 +428,6 @@ function buildDynamicSetDataset(
     if (isSummon) continue;
 
     const cEn = enChampMap.get(c.apiName);
-    const tile = toPngUrl(c.tileIcon) || toPngUrl(c.squareIcon);
-    const square = toPngUrl(c.squareIcon) || tile;
     champions.push({
       apiName: c.apiName,
       name: c.name,
@@ -442,9 +440,9 @@ function buildDynamicSetDataset(
       roleLabel: 'Chủ lực',
       roleLabelEn: 'Carry',
       isSummon: false,
-      tileIcon: tile,
-      squareIcon: square,
-      splashIcon: toPngUrl(c.icon) || square,
+      tileIcon: getChampionArtForSet(setNum, c.apiName, 'portrait'),
+      squareIcon: getChampionArtForSet(setNum, c.apiName, 'square'),
+      splashIcon: getChampionArtForSet(setNum, c.apiName, 'splash'),
       stats: {
         armor: Math.round(c.stats?.armor ?? 30),
         attackSpeed: Number((c.stats?.attackSpeed ?? 0.7).toFixed(2)),

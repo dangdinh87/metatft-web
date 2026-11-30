@@ -1,6 +1,7 @@
 import {
   calculateSynergies,
   champById,
+  getChampionArtRecordForSet,
   getCostColor,
   getTraitStyleBadge,
   itemById,
@@ -610,18 +611,14 @@ export async function generateOgCardSvg(
   if (options?.embedRemoteIcons !== false) {
     const urlsToFetch = new Set<string>();
     const champPrimaryUrl = new Map<string, string>();
-    const champFallbackUrl = new Map<string, string>();
     const itemPrimaryUrl = new Map<string, string>();
 
     for (const u of displayUnits) {
-      const ch = champById.get(u.champId);
-      const primary = ch?.tileIcon || ch?.squareIcon;
-      if (primary) {
-        champPrimaryUrl.set(u.champId, primary);
-        urlsToFetch.add(primary);
-        if (ch?.squareIcon && ch.squareIcon !== primary) {
-          champFallbackUrl.set(u.champId, ch.squareIcon);
-        }
+      const portrait = getChampionArtRecordForSet(tftData.setNumber, u.champId, 'portrait', undefined, model.patch);
+      if (portrait?.channel === 'live') {
+        const url = `${portrait.sourceUrl}?v=${portrait.sha256}`;
+        champPrimaryUrl.set(u.champId, url);
+        urlsToFetch.add(url);
       }
       for (const rawIt of u.items.slice(0, 3)) {
         const cid = resolveCanonicalItemId(rawIt);
@@ -635,26 +632,9 @@ export async function generateOgCardSvg(
 
     const uriByUrl = await fetchIconsBoundedPool(urlsToFetch, OG_FETCH_CONCURRENCY);
 
-    // Secondary fallback only if a champion's primary tileIcon was unavailable on CDragon
-    const missingFallbacks = new Set<string>();
-    for (const [champId, primary] of champPrimaryUrl.entries()) {
-      const hit = uriByUrl.get(primary);
-      if (hit) {
-        champIcons.set(champId, hit);
-      } else {
-        const fb = champFallbackUrl.get(champId);
-        if (fb) missingFallbacks.add(fb);
-      }
-    }
-
-    if (missingFallbacks.size > 0) {
-      const fbResolved = await fetchIconsBoundedPool(missingFallbacks, OG_FETCH_CONCURRENCY);
-      for (const [champId, fb] of champFallbackUrl.entries()) {
-        if (!champIcons.has(champId)) {
-          const hit = fbResolved.get(fb);
-          if (hit) champIcons.set(champId, hit);
-        }
-      }
+    for (const [champId, url] of champPrimaryUrl.entries()) {
+      const hit = uriByUrl.get(url);
+      if (hit) champIcons.set(champId, hit);
     }
 
     for (const [cid, url] of itemPrimaryUrl.entries()) {

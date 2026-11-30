@@ -1,5 +1,5 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useEffect, useMemo, useState } from 'react';
-import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import {
   champById,
   getCostColor,
@@ -136,8 +136,9 @@ const ChampTile: React.FC<{ champ: Champion; current: boolean }> = ({ champ, cur
   // Cost shown as a wash from the bottom of the art (no frame: the user rejects borders)
   const tileStyle = { backgroundImage: `linear-gradient(0deg, ${getCostColor(champ.cost).border}B3 0%, ${getCostColor(champ.cost).border}00 45%)` };
   const tileImg = (
-    <img
-      src={champ.squareIcon || champ.tileIcon}
+    <ChampionImage
+      championId={champ.apiName}
+      kind="square"
       alt=""
       loading="lazy"
       className="relative -z-10 w-full h-full object-cover rounded-[6px]"
@@ -300,9 +301,10 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           <div
             className="relative h-[200px] rounded-[12px] overflow-hidden bg-[#111318]"
           >
-            <img
-              src={splashThumb(champ) || champ.tileIcon}
-              onError={splashFallback(champ.splashIcon || champ.tileIcon)}
+            <ChampionImage
+              championId={champ.apiName}
+              kind="splash"
+              loading="eager"
               alt=""
               className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
             />

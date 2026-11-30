@@ -1,0 +1,162 @@
+export type AcademyCost = 1 | 2 | 3 | 4 | 5;
+export type AcademyStars = 1 | 2 | 3;
+export type AcademyOdds = readonly [number, number, number, number, number];
+export type LobbyPreset = 'free' | 'realistic' | 'contested' | 'dynamic' | 'custom';
+export type TrainingMode = 'reaction' | 'reroll' | 'rolldown' | 'contested' | 'daily';
+export type AcademyDifficulty = 'easy' | 'standard' | 'hard';
+
+export interface AcademyChampion {
+  id: string;
+  setNumber: number;
+  cost: AcademyCost;
+}
+
+export interface AcademyRules {
+  setNumber: number;
+  patch: string;
+  version: string;
+  experimental: boolean;
+  minLevel: number;
+  maxLevel: number;
+  shopSlots: number;
+  benchSlots: number;
+  boardSlots: number;
+  refreshCost: number;
+  xpCost: number;
+  xpPerPurchase: number;
+  xpToNextLevel: Readonly<Partial<Record<number, number>>>;
+  oddsByLevel: Readonly<Record<number, AcademyOdds>>;
+  poolByCost: Readonly<Record<AcademyCost, number>>;
+}
+
+export interface ScenarioDraft {
+  mode?: TrainingMode;
+  lobby?: LobbyPreset;
+  seed?: string;
+  level?: number;
+  gold?: number;
+  targetIds: readonly string[];
+  targetStars?: AcademyStars;
+  ownedCopies?: Readonly<Record<string, number>>;
+  removedCopies?: Readonly<Record<string, number>>;
+  durationMs?: number | null;
+  opponentCount?: number;
+  difficulty?: AcademyDifficulty;
+  autoRefreshMs?: number;
+  progressive?: boolean;
+}
+
+export interface TrainingScenario {
+  mode: TrainingMode;
+  lobby: LobbyPreset;
+  seed: string;
+  level: number;
+  gold: number;
+  targetIds: readonly string[];
+  targetStars: AcademyStars;
+  ownedCopies: Readonly<Record<string, number>>;
+  removedCopies: Readonly<Record<string, number>>;
+  durationMs: number | null;
+  opponentCount: number;
+  difficulty: AcademyDifficulty;
+  autoRefreshMs?: number;
+  progressive: boolean;
+}
+
+export interface AcademyUnit {
+  championId: string;
+  stars: AcademyStars;
+}
+
+export interface ShopOffer {
+  championId: string;
+  token: number;
+  shownAt: number;
+  skipped: boolean;
+}
+
+export type AcademyArchetype = 'reroll1' | 'reroll2' | 'reroll3' | 'fast8' | 'fast9' | 'flex' | 'contester';
+
+export interface Actor {
+  id: string;
+  level: number;
+  xp: number;
+  gold: number;
+  shopVersion: number;
+  shop: (ShopOffer | null)[];
+  bench: (AcademyUnit | null)[];
+  board: (AcademyUnit | null)[];
+  locked: boolean;
+  archetype?: AcademyArchetype;
+  targetIds: readonly string[];
+  nextActionAt: number | null;
+  turnsRemaining: number;
+  randomState: number;
+}
+
+export interface UnitLocation {
+  zone: 'bench' | 'board';
+  index: number;
+}
+
+export type AcademyAction =
+  | { type: 'advance' | 'refresh' | 'toggleLock' | 'buyXp' | 'finish' }
+  | { type: 'buy' | 'skip'; slot: number; expectedToken?: number }
+  | { type: 'sell'; at: UnitLocation; expectedUnit?: AcademyUnit }
+  | { type: 'move'; from: UnitLocation; to: UnitLocation; expectedUnit?: AcademyUnit };
+
+export type ActionFailure = 'gold' | 'bench' | 'board' | 'empty' | 'invalid' | 'finished' | 'maxLevel' | 'staleOffer' | 'staleUnit';
+export type ActionResult = { ok: true } | { ok: false; reason: ActionFailure };
+
+export interface TargetCounters {
+  appeared: number;
+  bought: number;
+}
+
+export interface SessionMetrics {
+  rolls: number;
+  goldSpent: number;
+  targetsSeen: number;
+  targetsBought: number;
+  scoredTargetsBought: number;
+  targetsMissed: number;
+  wrongPurchases: number;
+  benchFullAttempts: number;
+  insufficientGoldAttempts: number;
+  refreshesWithBuyableTarget: number;
+  deliberateSkips: number;
+  surplusTargetOffers: number;
+  unavailableTargetOffers: number;
+  reactionTimesMs: number[];
+  targets: Record<string, TargetCounters>;
+}
+
+export interface Session {
+  rules: AcademyRules;
+  scenario: TrainingScenario;
+  champions: Readonly<Record<string, AcademyChampion>>;
+  idsByCost: Readonly<Record<AcademyCost, readonly string[]>>;
+  available: Record<string, number>;
+  initialAvailable: Readonly<Record<string, number>>;
+  player: Actor;
+  opponents: Actor[];
+  elapsedMs: number;
+  nextAutoRefreshAt: number | null;
+  status: 'active' | 'finished';
+  finishReason?: 'manual' | 'timer';
+  lastResult: ActionResult;
+  metrics: SessionMetrics;
+}
+
+export interface PoolEntry {
+  championId: string;
+  setNumber: number;
+  patch: string;
+  cost: AcademyCost;
+  totalCopies: number;
+  availableCopies: number;
+  playerCopies: number;
+  opponentCopies: number;
+  reservedCopies: number;
+  removedCopies: number;
+}

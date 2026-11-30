@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "metatft-web",
   "main": "worker/index.ts",
+  "define": { "import.meta.env.DEV": "false" },
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
   // Serve on the apex domain bought in this Cloudflare account (wrangler creates the DNS record + cert)

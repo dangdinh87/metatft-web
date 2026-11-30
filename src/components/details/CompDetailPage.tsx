@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { splashFallback, splashThumb } from '../../lib/champ-splash';
+import { ChampionImage } from '../common/ChampionImage';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
 import {
@@ -13,8 +13,10 @@ import {
   tftData,
 } from '../../data/gameData';
 import { onActiveSetChange } from '../../data/set-registry';
+import { getAcademyCompPreset } from '../../data/roll-academy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { buildRollAcademyLink } from '../../lib/seo/roll-academy-link';
 import type {
   ActiveTrait,
   Augment,
@@ -788,7 +790,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   onBack,
   onOpenInBuilder,
 }) => {
-  const { lang, t, locName } = useLanguage();
+  const { lang, locale, t, locName } = useLanguage();
 
   const [comps, setComps] = useState<MetaComp[]>(() => META_COMPS);
   const [loadedLive, setLoadedLive] = useState(false);
@@ -797,12 +799,10 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const [codeCopied, setCodeCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [splashErr, setSplashErr] = useState(false);
 
   useEffect(() => {
     setStageTab('final');
     setMirrored(false);
-    setSplashErr(false);
   }, [id]);
 
   // Live numbers replace the bundled baseline; the page's thin top bar runs until they land
@@ -1105,6 +1105,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       ),
     };
   });
+  const academyPreset = getAcademyCompPreset(comp, localized.name);
 
   return (
     <div className="space-y-3">
@@ -1148,6 +1149,11 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           <button type="button" onClick={() => setShareOpen(true)} className={BTN}>
             {tx('Share', 'Chia sẻ')}
           </button>
+          {academyPreset && (
+            <a href={buildRollAcademyLink(locale, academyPreset)} className={BTN}>
+              {tx('Practice rolling this comp', 'Luyện roll đội hình này')}
+            </a>
+          )}
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
@@ -1160,7 +1166,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
       {/* Summary: name, tier, badges, the four stats, then the board and its traits */}
       <section className="relative overflow-hidden rounded-[10px] bg-[#181B22] p-4">
-        {!splashErr && coreRoles.carryChamp?.splashIcon && (
+        {coreRoles.carryChamp && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-0 top-0 h-44 w-full select-none sm:w-3/5"
@@ -1169,10 +1175,11 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
               WebkitMaskImage: 'radial-gradient(ellipse at top right, #000 0%, transparent 72%)',
             }}
           >
-            <img
-              src={splashThumb(coreRoles.carryChamp)}
+            <ChampionImage
+              championId={coreRoles.carryChamp.apiName}
+              kind="splash"
+              hideMissing
               alt=""
-              onError={splashFallback(coreRoles.carryChamp.splashIcon, () => setSplashErr(true))}
               className="h-full w-full object-cover object-top opacity-15"
             />
           </div>

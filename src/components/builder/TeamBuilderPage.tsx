@@ -1,3 +1,4 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ButtonSpinner } from '../primitives/loading-states';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -1158,8 +1159,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                           items={selectedUnit.items}
                           luxElement={selectedUnit.luxElement}
                         >
-                          <img
-                            src={ch.squareIcon || ch.tileIcon}
+                          <ChampionImage
+                            championId={ch.apiName}
+                            kind="square"
                             alt={locName(ch)}
                             className="w-9 h-9 rounded-[6px] object-cover shrink-0 cursor-pointer"
                             style={{ border: `1.5px solid ${getCostColor(ch.cost).border}` }}
@@ -1395,8 +1397,9 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                               border: `1.5px solid ${isPending ? '#F3F4F6' : rarity.border}`,
                             }}
                           >
-                            <img
-                              src={c.squareIcon || c.tileIcon}
+                            <ChampionImage
+                              championId={c.apiName}
+                              kind="square"
                               alt={locName(c)}
                               loading="lazy"
                               decoding="async"

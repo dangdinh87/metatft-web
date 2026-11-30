@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { metatftApiPlugin } from './server/apiPlugin';
+import { assetGalleryPlugin } from './server/assetGalleryPlugin';
 
 /**
  * The app stylesheet must not block first paint: until React mounts, the screen is the boot splash,
@@ -29,7 +30,7 @@ function nonBlockingCss(): Plugin {
 
 export default defineConfig({
   envPrefix: 'VITE_',
-  plugins: [react(), tailwindcss(), metatftApiPlugin(), nonBlockingCss()],
+  plugins: [react(), tailwindcss(), assetGalleryPlugin(), metatftApiPlugin(), nonBlockingCss()],
   build: {
     // es2022 for top-level await: gameData.ts waits for a lazily loaded set's chunk at startup
     target: 'es2022',

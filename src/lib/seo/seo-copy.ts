@@ -14,11 +14,13 @@ export interface SeoCopyContext {
   traitCount: number;
 }
 
+type StandardPageTab = Exclude<PageTab, 'rollAcademy'>;
+
 export interface SeoCopy {
   game: string;
-  tabLabel: Record<PageTab, string>;
-  tabTitle: (c: SeoCopyContext) => Record<PageTab, string>;
-  tabDesc: (c: SeoCopyContext) => Record<PageTab, string>;
+  tabLabel: Record<StandardPageTab, string>;
+  tabTitle: (c: SeoCopyContext) => Record<StandardPageTab, string>;
+  tabDesc: (c: SeoCopyContext) => Record<StandardPageTab, string>;
   sectionsLabel: string;
   notFound: string;
   // Tier list
@@ -64,6 +66,19 @@ export interface SeoCopy {
   champsAndItems: string;
   howToPlay: string;
 }
+
+export const ROLL_ACADEMY_SEO = {
+  vi: {
+    title: 'Luyện roll ĐTCL · Roll Academy MetaTFT',
+    h1: 'Luyện roll',
+    description: 'Luyện bắt tướng, giữ hàng chờ và roll xuống vàng trong lobby mô phỏng có bể tướng chung. Dùng luật thử nghiệm và xem lại kết quả sau mỗi lượt.',
+  },
+  en: {
+    title: 'TFT Roll Academy · MetaTFT practice simulator',
+    h1: 'Roll Academy',
+    description: 'Practice buying champions, managing the bench and rolling down in a simulated shared pool. Each session uses experimental rules and ends with a review.',
+  },
+};
 
 const list = (xs: string[], sep = ', ') => xs.join(sep);
 

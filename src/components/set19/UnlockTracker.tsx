@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { getCostColor } from '../../data/gameData';
-import { squareSrc } from '../../lib/set19/set19-art';
+import { ChampionImage } from '../common/ChampionImage';
 import { foldText, splitCondition, type UnlockableChamp } from '../../lib/set19/set19-data';
 import { CheckIcon } from '../common/ui-icons';
 import { TacticalStateView } from '../primitives/TacticalStateView';
@@ -15,7 +15,7 @@ import { DelayedReveal, LoadingStatus, Skeleton } from '../primitives/loading-st
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect } from '../primitives/TftSelect';
-import { TraitCrest, artFallback } from './set19-ui';
+import { TraitCrest } from './set19-ui';
 import { useUnlocked } from './use-unlocked';
 
 type Status = 'all' | 'todo' | 'done';
@@ -26,15 +26,16 @@ function UnlockRow({ champ, done, onToggle, en }: { champ: UnlockableChamp; done
   const cond = splitCondition(en ? champ.conditionEn : champ.condition);
   return (
     <li className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-3 py-3 sm:px-4 md:grid-cols-[40px_200px_minmax(0,1fr)_auto] md:items-center">
-      <img
-        src={squareSrc(champ.apiName)}
+      <ChampionImage
+        championId={champ.apiName}
+        kind="square"
+        setNumber={19}
         alt=""
         width={40}
         height={40}
         loading="lazy"
         decoding="async"
         draggable={false}
-        onError={artFallback(champ.squareIcon)}
         className={`size-10 rounded-[6px] border bg-[#1F222B] object-cover transition-opacity motion-reduce:transition-none ${done ? 'opacity-100' : 'opacity-80'}`}
         style={{ borderColor: cost.border }}
       />

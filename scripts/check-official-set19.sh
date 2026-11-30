@@ -2,7 +2,7 @@
 # Checks whether OFFICIAL TFT Set 19 data is out (Riot Data Dragon / CommunityDragon live).
 # Run by crontab (see `crontab -l`, marker "metatft-check-set19"). When found: macOS notification,
 # writes .cache/set19-official-found.txt and stops checking. Self-expires after 2026-12-15.
-# Next step once found: update scripts/extract-cdragon.mjs to Set 19 and run `npm run sync-data`.
+# Next step once found: review the roster and use `npm run assets:sync` with the Unreal source.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOG="$ROOT/.cache/set19-official-check.log"
@@ -32,21 +32,25 @@ fi
 
 hits=""
 
-# 1) Riot Data Dragon: newest version's TFT champion file mentions Set 19 ids
-ver=$(curl -sf -m 30 https://ddragon.leagueoflegends.com/api/versions.json | python3 -I -c 'import json,sys; print(json.load(sys.stdin)[0])' 2>/dev/null)
-if [ -n "$ver" ] && [ "$ver" != "16.23.1" ]; then
-  if curl -sf -m 60 "https://ddragon.leagueoflegends.com/cdn/$ver/data/vi_VN/tft-champion.json" | grep -qE 'TFT19_|Set19|_19"|19_'; then
-    hits="$hits DataDragon($ver)"
-  fi
+# Riot's standalone TFT export has its own versions. Probe the pinned TFT release and its schema.
+ver="${METATFT_TFT_EXPORT_VERSION:-19.1.0}"
+if [[ "$ver" =~ ^19\.[0-9]+\.[0-9]+$ ]] && curl -sf -m 60 "https://ddragon.leagueoflegends.com/cdn/$ver/data/en_US/tft-champion.json" | python3 -I -c '
+import json, sys
+doc = json.load(sys.stdin)
+data = doc.get("data", {})
+ids = ("DA_19_Ahri", "DA_Ahri19")
+sys.exit(0 if doc.get("version") == sys.argv[1] and any(
+    data.get(key, {}).get("id") == key
+    and data[key].get("image", {}).get("group") == "tft-champion"
+    and data[key]["image"].get("full") and data[key]["image"].get("icon")
+    for key in ids
+) else 1)
+' "$ver" 2>/dev/null; then
+  hits=" DataDragon($ver)"
 fi
 
-# 2) CommunityDragon live: TFT json lists set "19" (only download when content version changed)
-cver=$(curl -sf -m 30 https://raw.communitydragon.org/latest/content-metadata.json | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["version"])' 2>/dev/null)
-if [ -n "$cver" ] && [[ "$cver" != 16.23.* ]]; then
-  if curl -sf -m 300 https://raw.communitydragon.org/latest/cdragon/tft/en_us.json | python3 -I -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if "19" in d.get("sets",{}) else 1)' 2>/dev/null; then
-    hits="$hits CommunityDragon($cver)"
-  fi
-fi
+# Log the standalone Live build as a candidate. A CommunityDragon build still needs asset review.
+cver=$(curl -sf -m 30 https://explore.communitydragon.org/tft/latest/cdragon/export.json | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("meta",{}).get("pin", ""))' 2>/dev/null)
 
 if [ -n "$hits" ]; then
   echo "Official Set 19 data found:$hits at $(date)" > "$FOUND"

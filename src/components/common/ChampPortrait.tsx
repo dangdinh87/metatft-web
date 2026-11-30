@@ -2,6 +2,7 @@ import { getCostColor } from '../../data/gameData';
 import React from 'react';
 import { champById, itemById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { ChampionImage } from './ChampionImage';
 import { EntityLink } from './EntityLink';
 import { TftGoldCoinIcon } from './TftIcons';
 import { ChampionTooltipTrigger, ItemTooltipTrigger, useResilientImg } from './TftTooltip';
@@ -120,7 +121,6 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   // Reserve the star row only when the caller shows stars (board lineups), so plain
   // picker grids and rosters do not carry 12px of empty space above every tile.
   const reserveStarRow = starsProp !== undefined;
-  const { resolvedSrc, err, retrying, retryCount, handleError } = useResilientImg(champ?.tileIcon);
 
   if (!champ) return null;
 
@@ -164,21 +164,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
             border: `${circle ? 2 : 1.5}px solid ${costPalette.border}`,
           }}
         >
-          {!err && !retrying && resolvedSrc ? (
-            <img
-              key={retryCount}
-              src={resolvedSrc}
-              alt={displayName}
-              loading="lazy"
-              decoding="async"
-              onError={handleError}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#94A3B8] bg-[#181B22]">
-              {displayName.slice(0, 2).toUpperCase()}
-            </div>
-          )}
+          <ChampionImage championId={champId} alt={displayName} className="w-full h-full object-cover" />
 
           {showCost && !hasEquippedItems && (
             <span className="absolute bottom-0 right-0 px-1 py-[1px] rounded-tl-[3px] bg-[#111318]/92 border-t border-l border-[#F59E0B]/45 inline-flex items-center gap-[2px] text-[9px] font-mono-num font-bold text-[#FDE047] leading-none pointer-events-none">

@@ -1,5 +1,5 @@
 /** Small pieces shared by the Set 19 landing sections and the home teaser. */
-import type { MouseEvent, SyntheticEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { isPbeActive } from '../../data/set-registry';
 import { isModifiedClick } from '../../lib/seo/entity-link';
 import { navigateInApp } from '../assistant/assistant-navigate';
@@ -32,20 +32,4 @@ export function followSet19Link(e: MouseEvent<HTMLAnchorElement>): void {
   if (isPbeActive()) return;
   e.preventDefault();
   navigateInApp(e.currentTarget.getAttribute('href') || '/');
-}
-
-/**
- * onError for a self-hosted art file that may not exist yet (a champion added after the thumbs
- * were built): first failure swaps to the remote URL, a second one hides the image.
- */
-export function artFallback(remote?: string) {
-  return (e: SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget;
-    if (remote && img.dataset.artFallback !== '1') {
-      img.dataset.artFallback = '1';
-      img.src = remote;
-      return;
-    }
-    img.style.visibility = 'hidden';
-  };
 }

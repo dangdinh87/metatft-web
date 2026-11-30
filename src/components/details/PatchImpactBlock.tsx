@@ -1,3 +1,4 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { champById } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
@@ -33,8 +34,9 @@ const MoverRow: React.FC<{ kind: Kind; mover: PatchMover }> = ({ kind, mover }) 
         className="flex items-center gap-2.5 py-2 text-[13px] hover:bg-white/[0.03]"
       >
         {champ && (
-          <img
-            src={champ.squareIcon || champ.tileIcon}
+          <ChampionImage
+            championId={champ.apiName}
+            kind="square"
             alt=""
             loading="lazy"
             className="h-7 w-7 shrink-0 rounded-[5px] object-cover"
