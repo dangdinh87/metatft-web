@@ -1053,6 +1053,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     [displayedBoard]
   );
 
+  // A comp that only exists in live data isn't there until the fetch lands: wait quietly instead of
+  // flashing "not found" (announced as a status to screen readers) on a valid link
+  if (!comp && !loadedLive) return <div className="min-h-[480px]" aria-busy="true" />;
   if (!comp) {
     return (
       <TacticalStateView
