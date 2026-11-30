@@ -643,9 +643,12 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 <th className="py-2 px-2 font-medium">Riot ID</th>
                 {mixedTiers && <th className="py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>}
                 <th className="py-2 px-2 w-20 text-right font-medium">{lpUnit}</th>
-                {/* Riot's TFT league entries count wins = 1st places, losses = 2nd–8th (not top/bottom 4) */}
-                <th className="py-2 px-2 w-24 text-right font-medium">{tx('1st places', 'Số lần nhất')}</th>
-                <th className="py-2 pl-2 pr-2 w-20 text-right font-medium">{tx('1st %', '% nhất')}</th>
+                {/* TFT league entries: wins = top-4 finishes, losses = bottom 4 (live ladder: ~60% for
+                    Challengers, impossible as a 1st-place rate) */}
+                <th className="py-2 px-2 w-28 text-right font-medium">
+                  {tx('Top 4 / bottom 4', 'Top 4 / Bot 4')}
+                </th>
+                <th className="py-2 pl-2 pr-2 w-20 text-right font-medium">Top 4</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
@@ -704,7 +707,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     )}
                     <td className="px-2 text-right font-mono-num text-[#F3F4F6]">{row.lp}</td>
                     <td className="px-2 text-right font-mono-num text-[#9CA3AF]">
-                      {row.wins}
+                      {row.wins} / {row.losses}
                     </td>
                     <td className="pl-2 pr-2 text-right font-mono-num text-[#E5E7EB]">{row.winRate}%</td>
                   </tr>
