@@ -418,6 +418,8 @@ const EDGE_API_TTL_SECONDS = 120;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
 const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 600 };
+/** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
+const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
 
 app.use('/api/*', async (c, next) => {
   await next();
@@ -425,7 +427,7 @@ app.use('/api/*', async (c, next) => {
   c.header('Referrer-Policy', 'no-referrer');
   if (c.req.path.startsWith('/api/og')) {
     c.header('Cache-Control', 'public, max-age=86400');
-  } else if (EDGE_CACHED_API.has(c.req.path) && c.res.status === 200) {
+  } else if (EDGE_CACHED_API.has(c.req.path) && c.res.status === 200 && !c.res.headers.get(NO_EDGE_CACHE_HEADER)) {
     c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   } else {
     c.header('Cache-Control', 'no-store');
@@ -444,7 +446,7 @@ const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next
     return res;
   }
   await next();
-  if (c.res.status !== 200) return;
+  if (c.res.status !== 200 || c.res.headers.get(NO_EDGE_CACHE_HEADER)) return;
   const stored = new Response(c.res.clone().body, c.res);
   stored.headers.set('Cache-Control', `public, s-maxage=${EDGE_TTL_BY_PATH[c.req.path] ?? EDGE_API_TTL_SECONDS}`);
   c.executionCtx.waitUntil(cache.put(key, stored));
@@ -688,6 +690,12 @@ app.get('/api/riot/leaderboard', async (c) => {
   });
   try {
     const lb = await fetchRegionChallengerLeaderboard(riotClient, region);
+    // Don't pin an incomplete ladder at the edge for 10 min: placeholder names ('Kỳ Thủ #N' when a name
+    // lookup hit the rate limit) or a non-live answer must refill on the next load
+    const partial =
+      lb.mode !== 'live' ||
+      (lb.entries ?? []).some((e: { riotId?: string }) => /^(Kỳ Thủ #|Top #)/.test(e.riotId ?? ''));
+    if (partial) c.header(NO_EDGE_CACHE_HEADER, '1');
     return c.json(lb);
   } catch (err) {
     if (err instanceof RiotApiRateLimitError) {
@@ -721,7 +729,12 @@ app.post('/api/ai/spot-analyze', async (c) => {
   const body = (await c.req.json().catch(() => null)) as SpotAnalysisRequest | null;
   if (!body?.spot || typeof body.spot !== 'object') return c.json({ error: 'Thiếu dữ liệu tình huống.' }, 400);
   const spot = body.spot as unknown as Record<string, unknown>;
+  // Arrays only (a long string has .length and indexes per char: it bypassed the cap), capped at 15
+  if (!Array.isArray(spot.components) || !Array.isArray(spot.currentChamps)) {
+    return c.json({ error: 'Dữ liệu tình huống không hợp lệ.' }, 400);
+  }
   for (const key of ['components', 'currentChamps', 'items', 'units'] as const) {
+    if (spot[key] !== undefined && !Array.isArray(spot[key])) return c.json({ error: 'Dữ liệu tình huống không hợp lệ.' }, 400);
     if (Array.isArray(spot[key])) spot[key] = (spot[key] as unknown[]).slice(0, 15);
   }
   return c.json(computeWorkerSpotHeuristic(body));
@@ -734,8 +747,11 @@ app.post('/api/ai/leak-finder', async (c) => {
   if (!p || typeof p !== 'object' || typeof p.avgPlace !== 'number' || !Number.isFinite(p.avgPlace)) {
     return c.json({ error: 'Thiếu dữ liệu hồ sơ.' }, 400);
   }
-  if (Array.isArray(p.matches)) p.matches = p.matches.slice(0, 20);
-  if (Array.isArray(p.recentPlacements)) p.recentPlacements = p.recentPlacements.slice(0, 20);
+  if (!Array.isArray(p.matches) || !Array.isArray(p.recentPlacements)) {
+    return c.json({ error: 'Dữ liệu hồ sơ không hợp lệ.' }, 400);
+  }
+  p.matches = p.matches.slice(0, 20);
+  p.recentPlacements = p.recentPlacements.slice(0, 20);
   return c.json(computeWorkerLeakHeuristic(p));
 });
 

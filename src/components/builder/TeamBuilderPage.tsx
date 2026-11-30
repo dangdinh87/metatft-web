@@ -193,10 +193,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     }, 0);
 
     // Read from the item text of the active set (a hard-coded id list went stale: Set 19 has no
-    // TFT_Item_SunfireCape, and Rapid Fire Cannon / radiant versions also apply Wound or Shred)
-    const itemText = (id: string) => (itemById.get(resolveCanonicalItemId(id))?.descEn ?? '').toLowerCase();
-    const hasAntiHeal = allItems.some((id) => itemText(id).includes('wound'));
-    const hasShred = allItems.some((id) => /shred|sunder/.test(itemText(id)));
+    // TFT_Item_SunfireCape; Rapid Fire Cannon and radiants also apply Wound / Shred). Uses the Vietnamese
+    // `desc`: locale tables overwrite descEn for ko/ja/…, never desc. Wound needs its % ("Vết Thương Sâu
+    // 33%") so an item that only grants immunity to it (Mittens) doesn't count.
+    const itemText = (id: string) => itemById.get(resolveCanonicalItemId(id))?.desc ?? '';
+    const hasAntiHeal = allItems.some((id) => /Vết Thương Sâu\s*\d+%/i.test(itemText(id)));
+    const hasShred = allItems.some((id) => /Cào Xé|Phân Tách/i.test(itemText(id)));
     const activeCount = synergies.filter((s) => s.style > 0).length;
 
     let score = 0;
@@ -319,29 +321,29 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     setSelectedHex({ row: toRow, col: toCol });
   };
 
-  const equipItemAt = (itemId: string, row: number, col: number) => {
+  /** Equips an item; false when it can't go on that unit (full, or a pointless emblem). */
+  const equipItemAt = (itemId: string, row: number, col: number): boolean => {
     const target = units.find((u) => u.row === row && u.col === col);
-    if (!target || target.items.length >= 3) return;
+    if (!target || target.items.length >= 3) return false;
     // An emblem does nothing twice on one unit, or for a trait the champion already has
     const emblemTrait = itemById.get(itemId)?.emblemTraitName;
     if (emblemTrait) {
       const champ = champById.get(target.champId);
       const dup = target.items.some((iid) => itemById.get(iid)?.emblemTraitName === emblemTrait);
-      if (dup || champ?.traits.includes(emblemTrait)) return;
+      if (dup || champ?.traits.includes(emblemTrait)) return false;
     }
     const next = units.map((u) =>
       u.row === row && u.col === col ? { ...u, items: [...u.items, itemId] } : u
     );
     onChangeUnits(next);
+    return true;
   };
 
   const equipOrQueueItem = (itemId: string) => {
-    if (selectedUnit && selectedUnit.items.length < 3) {
-      equipItemAt(itemId, selectedUnit.row, selectedUnit.col);
-    } else {
-      setPendingChampId(null);
-      setPendingItemId((prev) => (prev === itemId ? null : itemId));
-    }
+    // Straight onto the selected unit when it fits; otherwise (no unit, full, refused emblem) hold it
+    if (selectedUnit && selectedUnit.items.length < 3 && equipItemAt(itemId, selectedUnit.row, selectedUnit.col)) return;
+    setPendingChampId(null);
+    setPendingItemId((prev) => (prev === itemId ? null : itemId));
   };
 
   const handleBaseComponentClick = (compApiName: string) => {
@@ -360,8 +362,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     const clickedUnit = units.find((u) => u.row === row && u.col === col);
 
     if (pendingItemId && clickedUnit) {
-      equipItemAt(pendingItemId, row, col);
-      setPendingItemId(null);
+      // A refused item (full unit, pointless emblem) stays in hand so it can go on another unit
+      if (equipItemAt(pendingItemId, row, col)) setPendingItemId(null);
       setSelectedHex({ row, col });
       return;
     }

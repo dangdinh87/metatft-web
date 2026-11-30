@@ -157,6 +157,9 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
   const [level, setLevel] = useState(6);
   const [gold, setGold] = useState(42);
   const [hp, setHp] = useState(76);
+  // Raw text while typing, so a field can be cleared and retyped; the clamped number drives the analysis
+  const [goldDraft, setGoldDraft] = useState<string | null>(null);
+  const [hpDraft, setHpDraft] = useState<string | null>(null);
   const [components, setComponents] = useState<string[]>([
     'TFT_Item_BFSword',
     'TFT_Item_RecurveBow',
@@ -496,8 +499,12 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
               inputMode="numeric"
               min={0}
               max={150}
-              value={gold}
-              onChange={(e) => setGold(Math.max(0, Math.min(150, Math.round(Number(e.target.value) || 0))))}
+              value={goldDraft ?? gold}
+              onChange={(e) => {
+                setGoldDraft(e.target.value);
+                if (e.target.value !== '') setGold(Math.max(0, Math.min(150, Math.round(Number(e.target.value) || 0))));
+              }}
+              onBlur={() => setGoldDraft(null)}
               className={inputCls}
             />
           </div>
@@ -509,8 +516,12 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
               inputMode="numeric"
               min={1}
               max={100}
-              value={hp}
-              onChange={(e) => setHp(Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))))}
+              value={hpDraft ?? hp}
+              onChange={(e) => {
+                setHpDraft(e.target.value);
+                if (e.target.value !== '') setHp(Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1))));
+              }}
+              onBlur={() => setHpDraft(null)}
               className={inputCls}
             />
           </div>

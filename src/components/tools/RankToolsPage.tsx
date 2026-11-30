@@ -111,13 +111,15 @@ function computeRollSimulation(
   cost: number,
   owned: number,
   contested: number,
-  gold: number
+  gold: number,
+  /** The target itself is an unlockable: once unlocked, its copies are in your shop pool too */
+  targetUnlockable = false
 ) {
   const tierOdds = (SHOP_ODDS_BY_LEVEL[level]?.[cost - 1] ?? 0) / 100;
   const totalCopies = POOL_SIZE_BY_COST[cost] ?? 0;
   const remainingTarget = Math.max(0, totalCopies - owned - contested);
   const champsOfCost = SHOP_CHAMPIONS.filter((c) => c.cost === cost && !c.unlockCondition).length;
-  const pool0 = Math.max(0, champsOfCost * totalCopies - owned - contested);
+  const pool0 = Math.max(0, (champsOfCost + (targetUnlockable ? 1 : 0)) * totalCopies - owned - contested);
 
   const rolls = Math.floor(gold / 2);
   const maxTrack = Math.min(9, remainingTarget);
@@ -203,8 +205,8 @@ const RolldownCalculator: React.FC = () => {
   const contestedEff = Math.min(contested, Math.max(0, (POOL_SIZE_BY_COST[targetChamp.cost] ?? 0) - owned));
 
   const sim = useMemo(
-    () => computeRollSimulation(level, targetChamp.cost, owned, contestedEff, gold),
-    [level, targetChamp.cost, owned, contestedEff, gold]
+    () => computeRollSimulation(level, targetChamp.cost, owned, contestedEff, gold, Boolean(targetChamp.unlockCondition)),
+    [level, targetChamp.cost, owned, contestedEff, gold, targetChamp.unlockCondition]
   );
 
   const nextLevelSim = useMemo(
@@ -215,10 +217,11 @@ const RolldownCalculator: React.FC = () => {
             targetChamp.cost,
             owned,
             contestedEff,
-            Math.max(0, gold - 24)
+            Math.max(0, gold - 24),
+            Boolean(targetChamp.unlockCondition)
           )
         : null,
-    [level, targetChamp.cost, owned, contestedEff, gold]
+    [level, targetChamp.cost, owned, contestedEff, gold, targetChamp.unlockCondition]
   );
 
   const goldSuffix = tx('g', 'v');

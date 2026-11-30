@@ -32,15 +32,18 @@ interface SlugIndex {
   slugToId: Map<string, string>;
   /** any apiName (including collapsed duplicates) → slug */
   idToSlug: Map<string, string>;
+  /** Slugs from before "+" became "plus" (e.g. 'invested' for Invested+), still resolving so old links
+   *  keep landing on the augment (then 301 to the canonical slug); never listed in sitemaps */
+  legacySlugToId: Map<string, string>;
 }
 
-export function slugify(raw: string): string {
+export function slugify(raw: string, keepPlus = true): string {
   return raw
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/đ/gi, 'd')
     // "Cognitive Tax+" and "Cognitive Tax" are different augments: keep the plus in the slug
-    .replace(/\+/g, ' plus ')
+    .replace(/\+/g, keepPlus ? ' plus ' : ' ')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
@@ -127,7 +130,13 @@ function buildIndex(
       claim(candidate, cluster);
     });
   }
-  return { slugToId, idToSlug };
+  // Old-style slugs ("+" dropped) that no current slug owns: resolve them to their best entity
+  const legacySlugToId = new Map<string, string>();
+  for (const e of [...entities].sort(byScore)) {
+    const old = slugify(lang === 'en' ? e.nameEn || e.name : e.name, false) || slugify(e.apiName, false);
+    if (!slugToId.has(old) && !legacySlugToId.has(old)) legacySlugToId.set(old, e.apiName);
+  }
+  return { slugToId, idToSlug, legacySlugToId };
 }
 
 const ENTITY_SOURCES: Record<SluggedEntityKind, (d: TftSetDataset) => readonly NamedEntity[]> = {
@@ -155,7 +164,8 @@ export function entityIdFromSlug(
   slug: string,
   lang: ContentLang
 ): string | undefined {
-  return getIndex(kind, lang).slugToId.get(slug);
+  const idx = getIndex(kind, lang);
+  return idx.slugToId.get(slug) ?? idx.legacySlugToId.get(slug);
 }
 
 export function entitySlugFromId(

@@ -478,7 +478,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Column whose order the user reversed: any other column starts again from best-first
   const [reversedSort, setReversedSort] = useState<SortKey | null>(null);
   const [bag, setBag] = useState<string[]>([]);
-  // Item bag tray opens from its trigger in the filter row; it stays open while the bag filters the list
+  // Item bag tray opens from its trigger in the filter row (the bag starts empty on every load; when the
+  // user closes the tray with items in it the list stays filtered and the trigger shows n/8)
   const [bagTrayOpen, setBagTrayOpen] = useState(false);
   // The trigger alone opens/closes the tray (a non-empty bag used to pin it open: the button did nothing)
   const bagTrayVisible = bagTrayOpen;

@@ -8,8 +8,9 @@ export function isUniqueTrait(trait: Trait): boolean {
 }
 
 /**
- * Origin / class / unique for any set. The dataset's own `kind` wins (Set 19+ ships it for every
- * trait); older datasets without it fall back to the caller's per-set name lists.
+ * Origin / class / unique for any set. A one-unit trait (single breakpoint at 1) is always 'unique' —
+ * it belongs to one headliner even when the data tags it 'origin' (Set 19: Emo, Country, …). Otherwise
+ * the dataset's own `kind` wins (Set 19+ ships it); older datasets fall back to the per-set name lists.
  */
 export function traitKind(
   trait: Trait,
