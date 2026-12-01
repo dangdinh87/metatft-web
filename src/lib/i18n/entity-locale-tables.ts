@@ -11,6 +11,13 @@ import set18_ko from '../../data/i18n/set18/ko.json';
 import set18_pt_br from '../../data/i18n/set18/pt-br.json';
 import set18_th from '../../data/i18n/set18/th.json';
 import set18_zh_tw from '../../data/i18n/set18/zh-tw.json';
+import set19_es from '../../data/i18n/set19/es.json';
+import set19_id from '../../data/i18n/set19/id.json';
+import set19_ja from '../../data/i18n/set19/ja.json';
+import set19_ko from '../../data/i18n/set19/ko.json';
+import set19_pt_br from '../../data/i18n/set19/pt-br.json';
+import set19_th from '../../data/i18n/set19/th.json';
+import set19_zh_tw from '../../data/i18n/set19/zh-tw.json';
 
 const TABLES: Record<string, EntityLocaleTable> = {
   '18:es': set18_es as EntityLocaleTable,
@@ -20,6 +27,13 @@ const TABLES: Record<string, EntityLocaleTable> = {
   '18:pt-br': set18_pt_br as EntityLocaleTable,
   '18:th': set18_th as EntityLocaleTable,
   '18:zh-tw': set18_zh_tw as EntityLocaleTable,
+  '19:es': set19_es as EntityLocaleTable,
+  '19:id': set19_id as EntityLocaleTable,
+  '19:ja': set19_ja as EntityLocaleTable,
+  '19:ko': set19_ko as EntityLocaleTable,
+  '19:pt-br': set19_pt_br as EntityLocaleTable,
+  '19:th': set19_th as EntityLocaleTable,
+  '19:zh-tw': set19_zh_tw as EntityLocaleTable,
 };
 
 /** Localized table for a set + site locale, or null (→ English fallback). */

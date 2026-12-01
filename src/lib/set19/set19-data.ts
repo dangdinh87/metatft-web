@@ -28,6 +28,8 @@ export interface BandTrait {
   icon: string | null;
   /** Unit counts that switch a tier on (3 / 5 / 7 ...) */
   breakpoints: number[];
+  /** First paragraph of the trait text in the English-field language (Riot's localized intro on ko/ja/…) */
+  intro: string;
   champions: Pick<Champion, 'apiName' | 'name' | 'nameEn' | 'cost'>[];
 }
 
@@ -83,6 +85,7 @@ export function buildBands(dataset: TftSetDataset): BandTrait[] {
       icon: t.icon || null,
       // Riot lists band tiers without the quest-only Prismatic one (K/DA 21, Ionic Spark 10)
       breakpoints: t.effects.filter((e) => !e.questOnly).map((e) => e.minUnits),
+      intro: (t.descEn || '').split('\n\n')[0].trim(),
       champions: dataset.champions
         .filter((c) => !c.isSummon && c.traits.includes(t.name))
         .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, 'vi'))

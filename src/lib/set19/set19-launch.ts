@@ -17,7 +17,17 @@ export const isSet19LaunchDay = (now: number) => now >= SET19_LAUNCH_MS && now <
 export const SET19_TEASER_END_MS = Date.parse('2026-12-09T00:00:00+07:00');
 
 /** Launch day as shown to readers. */
-export const SET19_LAUNCH_LABEL = { vi: '2/12/2026', en: 'Dec 2, 2026' } as const;
+export const SET19_LAUNCH_LABEL: Record<string, string> = {
+  vi: '2/12/2026',
+  en: 'Dec 2, 2026',
+  ko: '2026년 12월 2일',
+  ja: '2026年12月2日',
+  'zh-tw': '2026年12月2日',
+  th: '2 ธ.ค. 2026',
+  id: '2 Desember 2026',
+  'pt-br': '2 de dezembro de 2026',
+  es: '2 de diciembre de 2026',
+};
 
 export interface CountdownParts {
   /** true once the launch moment has passed */

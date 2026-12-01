@@ -1,9 +1,10 @@
 /**
- * Set 19 copy that both the SSR page (page-seo.ts, Worker) and the React page use. VI and EN only;
- * other locales read English. Facts follow Riot's official Set 19 overview, in our own words (see
+ * Set 19 copy that both the SSR page (page-seo.ts, Worker) and the React page use. VI and EN here;
+ * the other locales live in set19-copy-locales.ts. Facts follow Riot's official Set 19 overview, in our own words (see
  * src/content/articles/posts/dtcl-mua-19-nhac-hoi-muon-mau.ts). No invented numbers.
  */
 import type { SiteLang } from '../seo/site-config';
+import { SET19_SEO_COPY_EXTRA } from './set19-copy-locales';
 
 export interface Set19SeoCopy {
   title: string;
@@ -31,7 +32,7 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     h1: 'ĐTCL Mùa 19: Nhạc Hội Muôn Màu',
     intro: (units, locked) =>
       `Mùa 19 Đấu Trường Chân Lý (Nhạc Hội Muôn Màu, Prismatic Tour) ra mắt ngày 2/12/2026 với chủ đề lễ hội âm nhạc. Mùa này có ${units} đơn vị, trong đó ${locked} tướng phải mở khóa bằng nhiệm vụ ngay trong trận. Trang này liệt kê điều kiện mở khóa từng tướng và cho bạn đánh dấu tiến độ.`,
-    provisional: 'Điều kiện mở khóa theo dữ liệu bản 19.1 và có thể thay đổi theo các bản cập nhật sau.',
+    provisional: 'Điều kiện mở khóa theo dữ liệu máy chủ thử nghiệm (PBE) hiện tại, chưa phải ghi chú chính thức của bản 19.1, và có thể thay đổi theo các bản cập nhật.',
     unlockHeading: 'Điều kiện mở khóa tướng Mùa 19',
     unlockLead: 'Hoàn thành nhiệm vụ, tướng xuất hiện ở lần làm mới cửa hàng kế tiếp.',
     costLabel: (c) => `${c} vàng`,
@@ -63,7 +64,7 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
     h1: 'TFT Set 19: Prismatic Tour',
     intro: (units, locked) =>
       `TFT Set 19 (Prismatic Tour, Vietnamese: Nhạc Hội Muôn Màu) launches on Dec 2, 2026 with a music-festival theme. The set has ${units} units, ${locked} of which must be unlocked with an in-game quest. This page lists every unlock condition and lets you track your progress.`,
-    provisional: 'Unlock conditions follow the patch 19.1 data and may change with later patches.',
+    provisional: 'Unlock conditions follow the current PBE test-server data, not Riot\'s 19.1 patch notes yet, and may change with later patches.',
     unlockHeading: 'Set 19 champion unlock conditions',
     unlockLead: 'Complete the quest and the champion appears in your next shop refresh.',
     costLabel: (c) => `${c} cost`,
@@ -90,7 +91,8 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
   },
 };
 
-export const set19SeoCopy = (lang: SiteLang): Set19SeoCopy => (lang === 'vi' ? SET19_SEO_COPY.vi : SET19_SEO_COPY.en);
+export const set19SeoCopy = (lang: SiteLang): Set19SeoCopy =>
+  lang === 'vi' ? SET19_SEO_COPY.vi : SET19_SEO_COPY_EXTRA[lang] ?? SET19_SEO_COPY.en;
 
 /** One line per band (key: English trait name), from Riot's Set 19 overview. */
 export const BAND_MECHANICS: Record<string, { vi: string; en: string }> = {

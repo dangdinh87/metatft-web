@@ -39,7 +39,11 @@ import {
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
 
 // Entity pages are indexable in a locale only when that locale has entity data for the live set
-setEntityDataProbe((lang, setNumber) => getEntityLocaleTable(lang, setNumber) !== null);
+// Indexable only with a complete table: names-only tables (partial) localize the page but stay noindex
+setEntityDataProbe((lang, setNumber) => {
+  const table = getEntityLocaleTable(lang, setNumber);
+  return table !== null && !table.partial;
+});
 import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
 import { DEFAULT_SITE_ORIGIN, normalizeOrigin } from '../src/lib/seo/site-config';

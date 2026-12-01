@@ -1,0 +1,1363 @@
+{
+ "set": 19,
+ "locale": "th",
+ "partial": true,
+ "champions": {
+  "DA_Ahri19": {
+   "name": "Ahri"
+  },
+  "DA_AkaliKDA19": {
+   "name": "Akali"
+  },
+  "DA_Akali_TrueDamage19": {
+   "name": "Akali"
+  },
+  "DA_Alistar19": {
+   "name": "Alistar"
+  },
+  "DA_Alune19": {
+   "name": "Alune"
+  },
+  "DA_Amumu19": {
+   "name": "Amumu"
+  },
+  "DA_Annie19": {
+   "name": "Annie"
+  },
+  "DA_Aphelios19": {
+   "name": "Aphelios"
+  },
+  "DA_Ashe19": {
+   "name": "Ashe"
+  },
+  "DA_Aurora19": {
+   "name": "Aurora"
+  },
+  "DA_Bard19": {
+   "name": "Bard"
+  },
+  "DA_BaronNashor19": {
+   "name": "Baron Nashor"
+  },
+  "DA_Braum19": {
+   "name": "Braum"
+  },
+  "DA_Briar19": {
+   "name": "Briar"
+  },
+  "DA_Camille19": {
+   "name": "Camille"
+  },
+  "DA_DrMundo19": {
+   "name": "Dr. Mundo"
+  },
+  "DA_Draven19": {
+   "name": "Draven"
+  },
+  "DA_Ekko19": {
+   "name": "Ekko"
+  },
+  "DA_Elise19": {
+   "name": "Elise"
+  },
+  "DA_Evelynn19": {
+   "name": "Evelynn"
+  },
+  "DA_Ezreal19": {
+   "name": "Ezreal"
+  },
+  "DA_Galio19": {
+   "name": "Galio"
+  },
+  "DA_Garen19": {
+   "name": "Garen"
+  },
+  "DA_Gnar19": {
+   "name": "Gnar"
+  },
+  "DA_Gragas19": {
+   "name": "Gragas"
+  },
+  "DA_Graves19": {
+   "name": "Graves"
+  },
+  "DA_Gwen19": {
+   "name": "Gwen"
+  },
+  "DA_Illaoi19": {
+   "name": "Illaoi"
+  },
+  "DA_Janna19": {
+   "name": "Janna"
+  },
+  "DA_Jax19": {
+   "name": "Jax"
+  },
+  "DA_Jhin19": {
+   "name": "Jhin"
+  },
+  "DA_Jinx19": {
+   "name": "Jinx"
+  },
+  "DA_KSante19": {
+   "name": "K'Sante"
+  },
+  "DA_Kaisa19": {
+   "name": "Kai'Sa"
+  },
+  "DA_Karthus19": {
+   "name": "Karthus"
+  },
+  "DA_Katarina19": {
+   "name": "Katarina"
+  },
+  "DA_Kayle19": {
+   "name": "Kayle"
+  },
+  "DA_Kayn19": {
+   "name": "Kayn"
+  },
+  "DA_Kennen19": {
+   "name": "Kennen"
+  },
+  "DA_Kobuko19": {
+   "name": "Kobuko"
+  },
+  "DA_LeeSin19": {
+   "name": "Lee Sin"
+  },
+  "DA_Leona19": {
+   "name": "Leona"
+  },
+  "DA_Lillia19": {
+   "name": "Lillia"
+  },
+  "DA_Locke19": {
+   "name": "Locke"
+  },
+  "DA_Lucian19": {
+   "name": "Lucian"
+  },
+  "DA_Lulu19": {
+   "name": "Lulu"
+  },
+  "DA_Lux19": {
+   "name": "Lux"
+  },
+  "DA_Malzahar19": {
+   "name": "Malzahar"
+  },
+  "DA_Mel19": {
+   "name": "Mel"
+  },
+  "DA_MissFortune19": {
+   "name": "Miss Fortune"
+  },
+  "DA_Mordekaiser19": {
+   "name": "Mordekaiser"
+  },
+  "DA_Nasus19": {
+   "name": "Nasus"
+  },
+  "DA_Neeko19": {
+   "name": "Neeko"
+  },
+  "DA_Nidalee19": {
+   "name": "Nidalee"
+  },
+  "DA_Nunu19": {
+   "name": "Nunu & Willump"
+  },
+  "DA_Olaf19": {
+   "name": "Olaf"
+  },
+  "DA_Pyke19": {
+   "name": "Pyke"
+  },
+  "DA_Qiyana19": {
+   "name": "Qiyana"
+  },
+  "DA_Rakan19": {
+   "name": "Rakan"
+  },
+  "DA_Rell19": {
+   "name": "Rell"
+  },
+  "DA_RenataGlasc19": {
+   "name": "Renata Glasc"
+  },
+  "DA_Renekton19": {
+   "name": "Renekton"
+  },
+  "DA_Samira19": {
+   "name": "Samira"
+  },
+  "DA_Senna19": {
+   "name": "Senna"
+  },
+  "DA_SeraphineIndie19": {
+   "name": "Seraphine"
+  },
+  "DA_Sett19": {
+   "name": "Sett"
+  },
+  "DA_Shyvana19": {
+   "name": "Shyvana"
+  },
+  "DA_Smeech19": {
+   "name": "Smeech"
+  },
+  "DA_Sona19": {
+   "name": "Sona"
+  },
+  "DA_Swain19": {
+   "name": "Swain"
+  },
+  "DA_Syndra19": {
+   "name": "Syndra"
+  },
+  "DA_Taliyah19": {
+   "name": "Taliyah"
+  },
+  "DA_Taric19": {
+   "name": "Taric"
+  },
+  "DA_Teemo19": {
+   "name": "Teemo"
+  },
+  "DA_Thresh19": {
+   "name": "Thresh"
+  },
+  "DA_Tibbers19": {
+   "name": "Tibbers"
+  },
+  "DA_Tristana19": {
+   "name": "Tristana"
+  },
+  "DA_TwistedFate19": {
+   "name": "Twisted Fate"
+  },
+  "DA_Varus19": {
+   "name": "Varus"
+  },
+  "DA_Vayne19": {
+   "name": "Vayne"
+  },
+  "DA_Vi19": {
+   "name": "Vi"
+  },
+  "DA_Viego19": {
+   "name": "Viego"
+  },
+  "DA_Vladimir19": {
+   "name": "Vladimir"
+  },
+  "DA_Wukong19": {
+   "name": "Wukong"
+  },
+  "DA_Xayah19": {
+   "name": "Xayah"
+  },
+  "DA_Yasuo19": {
+   "name": "Yasuo"
+  },
+  "DA_Yone19": {
+   "name": "Yone"
+  },
+  "DA_Yorick19": {
+   "name": "Yorick"
+  },
+  "DA_Yunara19": {
+   "name": "Yunara"
+  },
+  "DA_Yuumi19": {
+   "name": "Yuumi"
+  },
+  "DA_Zac19": {
+   "name": "Zac"
+  },
+  "DA_Zeri19": {
+   "name": "Zeri"
+  },
+  "DA_Ziggs19": {
+   "name": "Ziggs"
+  },
+  "DA_Zoe19": {
+   "name": "Zoe"
+  }
+ },
+ "traits": {
+  "DA_Alistar19_UniqueTrait": {
+   "name": "Country",
+   "desc": "เมื่อเริ่มการต่อสู้ หาก Alistar ที่แข็งแกร่งที่สุดมีโบนัสพลังชีวิตมากพอ เขาจะได้รับความทนทานเพิ่มเติม\n\n(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability."
+  },
+  "DA_Amumu19_UniqueTrait": {
+   "name": "Emo",
+   "desc": "Amumu ได้รับเกราะและต้านทานเวทหากเริ่มการต่อสู้โดยไม่มีพันธมิตรอยู่ติดกัน เพิ่มขึ้นตามระดับดาว\n\n(1) Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies."
+  },
+  "DA_BaronNashor19_UniqueTrait": {
+   "name": "One Monster Band",
+   "desc": "Baron Nashor ใช้ช่องทีม 2 ช่องและไม่สามารถถูกหยุดได้ โดยหลังจากร่ายสกิลครั้งแรก เขาจะขโมยพลังโจมตี พลังเวท ความเร็วโจมตี และโอกาสติดคริติคอลจากศัตรูทั้งหมด\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+  },
+  "DA_DemonVision19": {
+   "name": "Rock",
+   "desc": "อัญเชิญ Infernal Idol ออกมา ซึ่งแข็งแกร่งขึ้นไปกับแชมเปี้ยน Rock เมื่อไปถึงจุดเปลี่ยนที่สูงขึ้น Idol จะฮีลพลังชีวิตจากความเสียหายของ Rock ปล่อยระเบิดทรงพลัง และระเบิดศัตรูใกล้เคียงเป็นระยะ ๆ\n\n(3) Summon the Infernal Idol.\n(4) He heals for 10% of damage dealt by Rock champions.\n(5) On cast, he fires a massive blast through the most enemies!\n(7) Every 3 seconds he lives, 2 bolts blast nearby enemies, repeating 18% of damage dealt by Rock champions as magic damage."
+  },
+  "DA_DrMundo19_UniqueTrait": {
+   "name": "Record Mogul",
+   "desc": "ได้รับ Record Contract ในทันที และได้รับเพิ่มเป็นระยะ ๆ โดยแชมเปี้ยนที่ทำสัญญาจะได้รับการคูณความเสียหาย และเมื่อพวกเขาสังหารศัตรู Dr. Mundo จะได้รับพลังชีวิตเพิ่มแบบถาวร\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+  },
+  "DA_EDM19": {
+   "name": "EDM",
+   "desc": "สกิลของ EDM รุนแรงขึ้น ทรงพลังขึ้น รวดเร็วขึ้น และแข็งแกร่งขึ้น\n\n(2) EDM Abilities become harder, better, faster, and stronger."
+  },
+  "DA_Garen19_UniqueTrait": {
+   "name": "Synthwave",
+   "desc": "เมื่อพลังชีวิตเหลือน้อย Garen จะได้รับโล่ป้องกันขึ้นอยู่กับเอฟเฟกต์ฮีลและโล่ป้องกันที่เขาได้รับไปในรอบนี้\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+  },
+  "DA_GlitterBomb19": {
+   "name": "Hyperpop",
+   "desc": "แชมเปี้ยน Hyperpop ได้รับพลังชีวิตกับความเร็วโจมตี และหลังจากต่อสู้กับผู้เล่น พวกเขาจะเพิ่มความไฮป์ตามระดับดาวและการโค่นล้ม จากนั้นได้รับรางวัลเมื่อไปถึงระดับความไฮป์ใหม่\n\n(2) (Health) 100, (AS) 10%\n(3) (Health) 150, (AS) 15%, 1.5x Hype\n(4) (Health) 200, (AS) 20%, 2.5x Hype\n(5) (Health) 350, (AS) 33%, 3x Hype"
+  },
+  "DA_Heartsteel19": {
+   "name": "Heartsteel",
+   "desc": "สมาชิก Heartsteel มอบโบนัสให้กับทีม และสามารถเลือกสมาชิกโปรดเพื่อเสริมพลังสกิลของพวกเขาที่จุดเปลี่ยน (3) และได้เลือกเมนอีกคนที่จุดเปลี่ยน (5)\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+  },
+  "DA_Heavenscale19": {
+   "name": "Gu Feng",
+   "desc": "แชมเปี้ยน Gu Feng ได้รับค่าสถานะ เพิ่มขึ้นตามเลเวลของผู้เล่น จากนั้นเมื่อไปถึงจุดเปลี่ยน 4 จะได้เลือกคัมภีร์ ซึ่งหนึ่งในนั้นเปิดเส้นทางอันตรายสู่เลเวล 11\n\n(2) 2% (AD + AP) and 2 (Armor + MR) per level.\n(3) and 2% (Health) per level.\n(4) Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a dangerous path to Level 11."
+  },
+  "DA_Illbeats19": {
+   "name": "Illbeats",
+   "desc": "ใช้ Illbeats Mixer เพื่อปรับแต่งค่าเดซิเบล และมอบค่าสถานะที่แตกต่างกันให้กับแชมเปี้ยน Illbeats ตามมิกซ์เพลง โดยทีมของคุณจะได้รับโบนัสส่วนหนึ่งจากมิกซ์ด้วย\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+  },
+  "DA_IonicSpark19": {
+   "name": "Ionic Spark",
+   "desc": "แฟนคลับมอบของขวัญให้กับสมาชิก Ionic Spark เป็นระยะ ๆ และสมาชิก Ionic Spark ได้รับพลังชีวิตเพิ่มเติม ของขวัญประกอบไปด้วยจดหมายเยียวยา ของขวัญพิเศษเพิ่มค่าสถานะ รวมถึงรางวัลถาวรเมื่อไปถึงจุดเปลี่ยนที่สูงขึ้น\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Jazz19": {
+   "name": "Jazz",
+   "desc": "ทีมของคุณได้รับโบนัสพลังชีวิตและการคูณความเสียหายตามจำนวนคุณสมบัติที่เปิดใช้งาน (ไม่นับคุณสมบัติเฉพาะ)\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+  },
+  "DA_KDA19": {
+   "name": "K/DA",
+   "desc": "แชมเปี้ยน K/DA ปล่อยเพลงใหม่ขึ้นอยู่กับระดับดาวรวมของพวกเขา โดยเมื่อเริ่มการต่อสู้และอีกครั้งหลังต่อสู้ไปสักระยะ พวกเขาจะได้รับพลังเพิ่มตามแต่ละบทเพลง\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Malzahar19_UniqueTrait": {
+   "name": "Composer",
+   "desc": "เครื่องดนตรีลึกลับมีโอกาสปรากฏในร้านค้า แต่ละชิ้นมอบพลังเวทให้กับทั้งทีม เพิ่มเป็นสองเท่าสำหรับ Malzahar จากนั้นเมื่อรวบรวมครบทั้งห้าชิ้นและสร้างความเสียหายได้ตามที่กำหนด เขาจะปลดล็อก Baron Nashor\n\n(1) Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
+  },
+  "DA_MissFortune19_UniqueTrait": {
+   "name": "8-Bit",
+   "desc": "บันทึกคะแนนตามความเสียหายที่ทีมของคุณทำได้ โดยความเสียหายจาก Miss Fortune จะนับเป็นสามเท่า จากนั้นได้รับรางวัลเมื่อทำลายสถิติคะแนนสูงสุด\n\n(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000"
+  },
+  "DA_Nidalee19_UniqueTrait": {
+   "name": "Mariachi",
+   "desc": "Nidalee แปลงไปมาระหว่างร่างเสือภูเขาและร่างมนุษย์เมื่อร่ายสกิล รวมถึงขึ้นอยู่กับพลังชีวิตของเธอ โดยจะใช้สกิลที่แตกต่างกันไปในแต่ละร่าง\n\n(1) When Nidalee casts her Ability while above 75% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life.\n\nWhenever she drops below 50% Health, she leaps away and transforms back to Human form."
+  },
+  "DA_Nunu19_UniqueTrait": {
+   "name": "Disco",
+   "desc": "ทีมของคุณฮีลพลังชีวิตแบบต่อเนื่อง และหาก Nunu & Willump ร่ายสกิลครบจำนวนที่กำหนด เขาจะเข้าสู่ช่วงเวลา Disco และมอบความเร็วโจมตีให้กับทั้งทีม\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+  },
+  "DA_OceanSong19": {
+   "name": "Beach Pop",
+   "desc": "ได้รับเครื่องดนตรีที่สามารถนำไปวางในสนาม เพื่อเสริมพลังพันธมิตรที่อยู่ติดกัน โดยพันธมิตรที่ได้รับการเสริมพลังจะฟื้นฟูพลังชีวิตต่อเนื่อง ขณะที่แชมเปี้ยน Beach Pop ได้รับความเร็วโจมตีและฟื้นฟูมานาเพิ่มเติม\n\n(3) 1 Instrument; (AS) 25%, (Mana) 5\n(5) 2 Instruments; (AS) 45%, (Mana) 9\n(7) AND every 10 seconds, an ocean breeze heals Beach Pop champions for (Health) 20% and grants them (Mana) 30"
+  },
+  "DA_Pentakill19": {
+   "name": "Pentakill",
+   "desc": "สมาชิก Pentakill ได้รับพลังโจมตีและพลังเวท อีกทั้งศัตรูตัวแรก ๆ ที่พลังชีวิตลดลงต่ำกว่าที่กำหนดจะถูกสังหารในทันที และกลายเป็นผีดิบพันธมิตร\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+  },
+  "DA_Rakan19_UniqueTrait": {
+   "name": "Boy Band",
+   "desc": "Rakan มาพร้อมกับร่างโคลนที่สามารถนำไปวางบนสนาม ซึ่งมีสัดส่วนจากพลังชีวิตของเขา สร้างความเสียหายส่วนหนึ่ง รวมถึงคัดลอกไอเทมสมบูรณ์และไอเทมแสงบนตัวของเขาด้วย\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+  },
+  "DA_RnB19": {
+   "name": "R&B",
+   "desc": "เมื่อใช้งานแค่ตัวเดียว ทีมของคุณจะได้รับความเสียหายจากสกิลลดลง เมื่อใช้งาน 2 ตัว Mel และ Rell จะเชื่อมจิตวิญญาณเข้าด้วยกัน ทำให้ความเสียหายบางส่วนที่ Mel ได้รับจะส่งต่อไปยัง Rell แทน และ Rell ฮีลพลังชีวิตตามความเสียหายที่ Mel ทำได้ด้วย\n\n(1) Your team takes 6% less damage from Abilities.\n(2) Your strongest Mel and Rell are soul-linked. 70% of damage Mel takes is redirected to Rell. Rell heals for 25% of damage dealt by Mel."
+  },
+  "DA_Seraphine19_IndieTrait": {
+   "name": "Indie"
+  },
+  "DA_Sona19_UniqueTrait": {
+   "name": "Producer",
+   "desc": "เลือกวงดนตรีเพื่อฟีเจอร์ริ่งเมื่อใช้งาน Sona ในสนาม และได้รับคุณสมบัติของพวกเขา\n\n(1) When Sona is fielded, choose a band to feature, gaining their trait.\n\nSona converts all bonus Attack Damage and Attack Speed into Ability Power."
+  },
+  "DA_TrueDamage19": {
+   "name": "True Damage",
+   "desc": "ได้รับ Bling จากการชนะขณะเปิดแผ่นเสียงหน้า A หรือพ่ายแพ้ในหน้า B จากนั้นจะได้เลือกระหว่างรับรางวัลจาก Bling หรือไต่ชาร์ตต่อไปเป็นระยะ ๆ โดยทั้งสองหน้าจะมอบโบนัสที่แตกต่างกัน\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+  },
+  "DA_TwistedFate19_UniqueTrait": {
+   "name": "Tango",
+   "desc": "Twisted Fate จดจำพันธมิตรที่อยู่ใกล้ที่สุดในฐานะคู่เต้นแทงโก้ ทำให้ทั้งคู่ได้รับความเร็วโจมตี และความเสียหายจากพวกเขาจะเผาและสร้างบาดแผลแก่ศัตรู อีกทั้งเมื่อเริ่มการต่อสู้ เขาจะจั่วไพ่ตามจำนวนแชมเปี้ยนในร้านค้า โดยหากคุณสุ่มใหม่ร้านค้าไปอย่างน้อยหนึ่งครั้ง จะได้รับสมบัติตามไพ่ที่จั่วได้!\n\n(1) Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining 15% Attack Speed. Their damage 1% Burns and 33% Wounds enemies for 3 seconds.\n\nBurn: Deals a percent of the target’s max Health as true damage every second.\nWound: Reduces healing received."
+  },
+  "DA_Virtuosos19": {
+   "name": "Classical",
+   "desc": "แชมเปี้ยน Classical ทำให้ศัตรูหลงใหลด้วยวิธีที่แตกต่างกันและได้รับการคูณความเสียหายเพิ่มเติม ซึ่งเพิ่มขึ้นเรื่อย ๆ ตามจำนวนศัตรูที่หลงใหล\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+  },
+  "DA_Zeri19_UniqueTrait": {
+   "name": "Goth",
+   "desc": "ครั้งแรกที่ Zeri ที่แข็งแกร่งที่สุดสร้างความเสียหายแก่ศัตรูในแต่ละการต่อสู้ ค้างคาวดูดเลือดจะขโมยพลังโจมตีส่วนหนึ่งจากเป้าหมายและนำกลับมาให้เธอ\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  }
+ },
+ "items": {
+  "TFT_Item_AdaptiveHelm": {
+   "name": "Adaptive Helm"
+  },
+  "DA_AdaptiveHelm_Radiant": {
+   "name": "Radiant Adaptive Helm"
+  },
+  "TFT_Item_ArchangelsStaff": {
+   "name": "Archangel's Staff"
+  },
+  "DA_ArchangelsStaffRadiant": {
+   "name": "Radiant Archangel's Staff"
+  },
+  "DA_Artifact_AegisOfDawn": {
+   "name": "Aegis of Dawn"
+  },
+  "DA_Artifact_AegisOfDusk": {
+   "name": "Aegis of Dusk"
+  },
+  "DA_Artifact_BlightingJewel": {
+   "name": "Blighting Jewel"
+  },
+  "TFT_Item_Artifact_CappaJuice": {
+   "name": "Cappa Juice"
+  },
+  "DA_Artifact_Dawncore": {
+   "name": "Dawncore"
+  },
+  "DA_Artifact_EternalPact": {
+   "name": "Eternal Pact"
+  },
+  "DA_Artifact_Fishbones": {
+   "name": "Fishbones"
+  },
+  "DA_Artifact_ForbiddenIdol": {
+   "name": "Forbidden Idol"
+  },
+  "DA_Artifact_GamblersBlade": {
+   "name": "Gambler's Blade"
+  },
+  "DA_Artifact_GoldCollector": {
+   "name": "Gold Collector"
+  },
+  "DA_Artifact_HellfireHatchet": {
+   "name": "Hellfire Hatchet"
+  },
+  "DA_Artifact_HorizonFocus": {
+   "name": "Horizon Focus"
+  },
+  "DA_Artifact_Hullcrusher": {
+   "name": "Hullcrusher"
+  },
+  "DA_Artifact_InfinityForce": {
+   "name": "Infinity Force"
+  },
+  "DA_Artifact_LichBane": {
+   "name": "Lich Bane"
+  },
+  "DA_Artifact_LightshieldCrest": {
+   "name": "Lightshield Crest"
+  },
+  "DA_Artifact_LudensTempest": {
+   "name": "Luden's Tempest"
+  },
+  "DA_Artifact_Manazane": {
+   "name": "Manazane"
+  },
+  "DA_Artifact_Mittens": {
+   "name": "Mittens"
+  },
+  "DA_Artifact_MogulsMail": {
+   "name": "Mogul's Mail"
+  },
+  "DA_Artifact_NavoriFlickerblade": {
+   "name": "Flickerblades"
+  },
+  "DA_Artifact_RapidFireCannon": {
+   "name": "Rapid Firecannon"
+  },
+  "DA_Artifact_SeekersArmguard": {
+   "name": "Seeker's Armguard"
+  },
+  "DA_Artifact_SilvermereDawn": {
+   "name": "Silvermere Dawn"
+  },
+  "DA_Artifact_StatikkShiv": {
+   "name": "Statikk Shiv"
+  },
+  "DA_Artifact_TheIndomitable": {
+   "name": "The Indomitable"
+  },
+  "DA_Artifact_TitanicHydra": {
+   "name": "Titanic Hydra"
+  },
+  "DA_Artifact_VoidGauntlet": {
+   "name": "Void Gauntlet"
+  },
+  "DA_Artifact_WitsEnd": {
+   "name": "Wit's End"
+  },
+  "DA_Artifact_ZhonyasParadox": {
+   "name": "Zhonya's Paradox"
+  },
+  "TFT_Item_Bloodthirster": {
+   "name": "Bloodthirster"
+  },
+  "DA_BloodthirsterRadiant": {
+   "name": "Radiant Bloodthirster"
+  },
+  "TFT_Item_BlueBuff": {
+   "name": "Blue Buff"
+  },
+  "DA_BlueBuffRadiant": {
+   "name": "Radiant Blue Buff"
+  },
+  "TFT_Item_BrambleVest": {
+   "name": "Bramble Vest"
+  },
+  "DA_BrambleVestRadiant": {
+   "name": "Radiant Bramble Vest"
+  },
+  "TFT_Item_BFSword": {
+   "name": "B.F. Sword"
+  },
+  "TFT_Item_ChainVest": {
+   "name": "Chain Vest"
+  },
+  "TFT_Item_FryingPan": {
+   "name": "Frying Pan"
+  },
+  "TFT_Item_GiantsBelt": {
+   "name": "Giant's Belt"
+  },
+  "TFT_Item_NeedlesslyLargeRod": {
+   "name": "Needlessly Large Rod"
+  },
+  "TFT_Item_NegatronCloak": {
+   "name": "Negatron Cloak"
+  },
+  "TFT_Item_RecurveBow": {
+   "name": "Recurve Bow"
+  },
+  "TFT_Item_SparringGloves": {
+   "name": "Sparring Gloves"
+  },
+  "TFT_Item_Spatula": {
+   "name": "Spatula"
+  },
+  "TFT_Item_TearOfTheGoddess": {
+   "name": "Tear of the Goddess"
+  },
+  "TFT_Item_Crownguard": {
+   "name": "Crownguard"
+  },
+  "DA_CrownguardRadiant": {
+   "name": "Radiant Crownguard"
+  },
+  "TFT_Item_Deathblade": {
+   "name": "Deathblade"
+  },
+  "DA_DeathbladeRadiant": {
+   "name": "Radiant Deathblade"
+  },
+  "TFT_Item_DragonsClaw": {
+   "name": "Dragon's Claw"
+  },
+  "DA_DragonsClawRadiant": {
+   "name": "Radiant Dragon's Claw"
+  },
+  "TFT_Item_GuardianAngel": {
+   "name": "Edge of Night"
+  },
+  "DA_EdgeOfNightRadiant": {
+   "name": "Radiant Edge of Night"
+  },
+  "TFT_Item_SpectralGauntlet": {
+   "name": "Evenshroud"
+  },
+  "DA_EvenshroudRadiant": {
+   "name": "Radiant Evenshroud"
+  },
+  "TFT_Item_GargoyleStoneplate": {
+   "name": "Gargoyle Stoneplate"
+  },
+  "DA_GargoyleStoneplate_Radiant": {
+   "name": "Radiant Gargoyle Stoneplate"
+  },
+  "TFT_Item_MadredsBloodrazor": {
+   "name": "Giant Slayer"
+  },
+  "DA_GiantSlayer_Radiant": {
+   "name": "Radiant Giant Slayer"
+  },
+  "TFT_Item_GuinsoosRageblade": {
+   "name": "Guinsoo's Rageblade"
+  },
+  "DA_GuinsoosRagebladeRadiant": {
+   "name": "Radiant Guinsoo's Rageblade"
+  },
+  "TFT_Item_UnstableConcoction": {
+   "name": "Hand Of Justice"
+  },
+  "DA_HandOfJusticeRadiant": {
+   "name": "Radiant Hand of Justice"
+  },
+  "TFT_Item_HextechGunblade": {
+   "name": "Hextech Gunblade"
+  },
+  "DA_HextechGunbladeRadiant": {
+   "name": "Radiant Hextech Gunblade"
+  },
+  "TFT_Item_InfinityEdge": {
+   "name": "Infinity Edge"
+  },
+  "DA_InfinityEdgeRadiant": {
+   "name": "Radiant Infinity Edge"
+  },
+  "TFT_Item_IonicSpark": {
+   "name": "Ionic Spark"
+  },
+  "DA_IonicSparkRadiant": {
+   "name": "Radiant Ionic Spark"
+  },
+  "DA_Item_Artifact_TalismanOfAscension": {
+   "name": "Talisman of Ascension"
+  },
+  "TFT_Item_JeweledGauntlet": {
+   "name": "Jeweled Gauntlet"
+  },
+  "DA_JeweledGauntletRadiant": {
+   "name": "Radiant Jeweled Gauntlet"
+  },
+  "DA_Juggernaut19_Emblem": {
+   "name": "Juggernaut Emblem"
+  },
+  "TFT_Item_RunaansHurricane": {
+   "name": "Kraken's Fury"
+  },
+  "DA_KrakensFury_Radiant": {
+   "name": "Radiant Kraken's Fury"
+  },
+  "TFT_Item_LastWhisper": {
+   "name": "Last Whisper"
+  },
+  "DA_LastWhisperRadiant": {
+   "name": "Radiant Last Whisper"
+  },
+  "TFT_Item_Morellonomicon": {
+   "name": "Morellonomicon"
+  },
+  "DA_MorellonomiconRadiant": {
+   "name": "Radiant Morellonomicon"
+  },
+  "TFT_Item_Leviathan": {
+   "name": "Nashor's Tooth"
+  },
+  "DA_NashorsToothRadiant": {
+   "name": "Radiant Nashor's Tooth"
+  },
+  "TFT_Item_FrozenHeart": {
+   "name": "Protector's Vow"
+  },
+  "DA_ProtectorsVowRadiant": {
+   "name": "Radiant Protector's Vow"
+  },
+  "TFT_Item_Quicksilver": {
+   "name": "Quicksilver"
+  },
+  "DA_QuicksilverRadiant": {
+   "name": "Radiant Quicksilver"
+  },
+  "TFT_Item_RabadonsDeathcap": {
+   "name": "Rabadon's Deathcap"
+  },
+  "DA_RabadonsDeathcap_Radiant": {
+   "name": "Radiant Rabadon's Deathcap"
+  },
+  "DA_RadiantLuckyItemChest": {
+   "name": "Radiant Lucky Item Chest"
+  },
+  "TFT_Item_RapidFireCannon": {
+   "name": "Red Buff"
+  },
+  "DA_RedBuffRadiant": {
+   "name": "Radiant Red Buff"
+  },
+  "TFT_Item_SpearOfShojin": {
+   "name": "Spear of Shojin"
+  },
+  "DA_SpearOfShojinRadiant": {
+   "name": "Radiant Spear of Shojin"
+  },
+  "TFT_Item_Redemption": {
+   "name": "Spirit Visage"
+  },
+  "DA_SpiritVisage_Radiant": {
+   "name": "Radiant Spirit Visage"
+  },
+  "TFT_Item_NightHarvester": {
+   "name": "Steadfast Heart"
+  },
+  "DA_SteadfastHeartRadiant": {
+   "name": "Radiant Steadfast Heart"
+  },
+  "TFT_Item_SteraksGage": {
+   "name": "Sterak's Gage"
+  },
+  "DA_SteraksGageRadiant": {
+   "name": "Radiant Sterak's Gage"
+  },
+  "TFT_Item_PowerGauntlet": {
+   "name": "Striker's Flail"
+  },
+  "DA_StrikersFlailRadiant": {
+   "name": "Radiant Striker's Flail"
+  },
+  "TFT_Item_RedBuff": {
+   "name": "Sunfire Cape"
+  },
+  "DA_SunfireCape_Radiant": {
+   "name": "Radiant Sunfire Cape"
+  },
+  "TFT_Item_TacticiansRing": {
+   "name": "Tactician's Cape"
+  },
+  "TFT_Item_ForceOfNature": {
+   "name": "Tactician's Crown"
+  },
+  "TFT_Item_TacticiansScepter": {
+   "name": "Tactician's Shield"
+  },
+  "TFT_Item_ThiefsGloves": {
+   "name": "Thief's Gloves"
+  },
+  "DA_ThiefsGlovesRadiant": {
+   "name": "Radiant Thief's Gloves"
+  },
+  "TFT_Item_TitansResolve": {
+   "name": "Titan's Resolve"
+  },
+  "DA_TitansResolve_Radiant": {
+   "name": "Radiant Titan's Resolve"
+  },
+  "TFT_Item_StatikkShiv": {
+   "name": "Void Staff"
+  },
+  "DA_VoidStaffRadiant": {
+   "name": "Radiant Void Staff"
+  },
+  "TFT_Item_WarmogsArmor": {
+   "name": "Warmog's Armor"
+  },
+  "DA_WarmogsArmorRadiant": {
+   "name": "Radiant Warmog's Armor"
+  }
+ },
+ "augments": {
+  "DA_AugmentedPower": {
+   "name": "Augmented Power"
+  },
+  "DA_BackupBows": {
+   "name": "Backup Bows"
+  },
+  "DA_BandOfThieves": {
+   "name": "Band of Thieves"
+  },
+  "DA_BoxingLessons": {
+   "name": "Boxing Lessons"
+  },
+  "DA_BranchingOut": {
+   "name": "Branching Out+"
+  },
+  "DA_BranchingOutPlus": {
+   "name": "Branching Out+"
+  },
+  "DA_CalledShot": {
+   "name": "Called Shot"
+  },
+  "DA_CaretakersAlly": {
+   "name": "Caretaker's Ally"
+  },
+  "DA_CarveAPath": {
+   "name": "Carve a Path"
+  },
+  "DA_CognitiveTax": {
+   "name": "Cognitive Tax"
+  },
+  "DA_CognitiveTaxPlus": {
+   "name": "Cognitive Tax"
+  },
+  "DA_ComponentBuffet": {
+   "name": "Component Buffet"
+  },
+  "DA_Corrosion": {
+   "name": "Corrosion"
+  },
+  "DA_CraftedCrafting": {
+   "name": "Crafted Crafting"
+  },
+  "DA_Dummify": {
+   "name": "Dummify"
+  },
+  "DA_Expedition": {
+   "name": "Expedition"
+  },
+  "DA_ExtraBuckles": {
+   "name": "Extra Buckles"
+  },
+  "DA_FeelingLucky": {
+   "name": "Feeling Lucky"
+  },
+  "DA_FeelingLuckyPlus": {
+   "name": "Feeling Lucky"
+  },
+  "DA_FindYourCenter": {
+   "name": "Find Your Center"
+  },
+  "DA_FlowingTears": {
+   "name": "Flowing Tears"
+  },
+  "DA_FocusedFire": {
+   "name": "Focused Fire"
+  },
+  "DA_ForgeAFriend": {
+   "name": "Forge a Friend"
+  },
+  "DA_IronAssets": {
+   "name": "Iron Assets"
+  },
+  "DA_ItemGrabBag": {
+   "name": "Item Grab Bag"
+  },
+  "DA_KickStart": {
+   "name": "Kick Start"
+  },
+  "DA_Kingslayer": {
+   "name": "Kingslayer"
+  },
+  "DA_LateGameSpecialist": {
+   "name": "Late Game Specialist"
+  },
+  "DA_LatentForge": {
+   "name": "Latent Forge"
+  },
+  "DA_MissedConnections": {
+   "name": "Missed Connections"
+  },
+  "DA_OneTwoFive": {
+   "name": "One, Two, Five!"
+  },
+  "DA_PandorasBench": {
+   "name": "Pandora's Bench"
+  },
+  "DA_PandorasItemsI": {
+   "name": "Pandora's Items"
+  },
+  "DA_PartialAscension": {
+   "name": "Partial Ascension"
+  },
+  "DA_PatienceIsAVirtue": {
+   "name": "Patience is a Virtue"
+  },
+  "DA_Recombobulator": {
+   "name": "Recombobulator"
+  },
+  "DA_RollingForDays": {
+   "name": "Rolling for Days"
+  },
+  "DA_SilverDestiny": {
+   "name": "Silver Destiny"
+  },
+  "DA_SilverDestinyPlus": {
+   "name": "Silver Destiny"
+  },
+  "DA_SilverDestinyPlusPlus": {
+   "name": "Silver Destiny"
+  },
+  "DA_SilverSpoon": {
+   "name": "Silver Spoon"
+  },
+  "DA_SliceOfLife": {
+   "name": "Slice of Life"
+  },
+  "DA_SlightlyMagicRoll": {
+   "name": "Slightly Magic Roll"
+  },
+  "DA_SmallGrabBag": {
+   "name": "Small Grab Bag"
+  },
+  "DA_StaffSmith1": {
+   "name": "Staffsmith"
+  },
+  "DA_StandUnited": {
+   "name": "Stand United"
+  },
+  "DA_SwordSmith1": {
+   "name": "Swordsmith"
+  },
+  "DA_TeamBuilding": {
+   "name": "Team Building"
+  },
+  "DA_TheTower": {
+   "name": "The Tower"
+  },
+  "DA_TwinGuardians": {
+   "name": "Twin Guardians"
+  },
+  "DA_YoungAndWildAndFree": {
+   "name": "Young and Wild and Free"
+  },
+  "DA_AdvancedLoan": {
+   "name": "Advanced Loan"
+  },
+  "DA_AdvancedLoanPlus": {
+   "name": "Advanced Loan"
+  },
+  "DA_AllThatShimmers": {
+   "name": "All That Shimmers+"
+  },
+  "DA_AllThatShimmers+": {
+   "name": "All That Shimmers+"
+  },
+  "DA_ArcaneViktory": {
+   "name": "Arcane Viktor-y"
+  },
+  "DA_Ascension": {
+   "name": "Ascension"
+  },
+  "DA_BacklineBlueprint": {
+   "name": "Backline Blueprint"
+  },
+  "DA_BigGrabBag": {
+   "name": "Big Grab Bag"
+  },
+  "DA_BirthdayReunion": {
+   "name": "Birthday Reunion"
+  },
+  "DA_BodyguardTraining": {
+   "name": "Bodyguard Training"
+  },
+  "DA_BoosterPack": {
+   "name": "Booster Pack"
+  },
+  "DA_BoosterPackPlus": {
+   "name": "Booster Pack"
+  },
+  "DA_BoosterPackPlusPlus": {
+   "name": "Booster Pack"
+  },
+  "DA_CalculatedLoss": {
+   "name": "Calculated Loss"
+  },
+  "DA_CaretakersFavor": {
+   "name": "Caretaker's Favor"
+  },
+  "DA_CelestialBlessingII": {
+   "name": "Celestial Blessing II"
+  },
+  "DA_ChallengersGrace": {
+   "name": "Challenger's Grace"
+  },
+  "DA_ClearMind": {
+   "name": "Clear Mind"
+  },
+  "DA_ClockworkAccelerator": {
+   "name": "Clockwork Accelerator"
+  },
+  "DA_ClutteredMind": {
+   "name": "Cluttered Mind"
+  },
+  "DA_CognitiveOverload": {
+   "name": "Cognitive Overload"
+  },
+  "DA_ConstructACompanion": {
+   "name": "Construct a Companion"
+  },
+  "DA_CookingPot": {
+   "name": "Cooking Pot"
+  },
+  "DA_CryMeARiver": {
+   "name": "Cry Me A River"
+  },
+  "DA_CyberneticImplants_Gold": {
+   "name": "Cybernetic Implants"
+  },
+  "DA_CyberneticUplink_Gold": {
+   "name": "Cybernetic Uplink"
+  },
+  "DA_DoubleTrouble": {
+   "name": "Double Trouble"
+  },
+  "DA_DuoQueue": {
+   "name": "Duo Queue"
+  },
+  "DA_EarlyLearnings": {
+   "name": "Early Learnings"
+  },
+  "DA_ElectrochargeII": {
+   "name": "Electrocharge II"
+  },
+  "DA_EpicRolldown": {
+   "name": "Epic Rolldown"
+  },
+  "DA_Epoch": {
+   "name": "Epoch"
+  },
+  "DA_EpochPlus": {
+   "name": "Epoch"
+  },
+  "DA_ExclusiveCustomization": {
+   "name": "Exclusive Customization"
+  },
+  "DA_ExplosiveGrowth": {
+   "name": "Explosive Growth"
+  },
+  "DA_ExplosiveGrowthPlus": {
+   "name": "Explosive Growth"
+  },
+  "DA_FrontlineFoundation": {
+   "name": "Frontline Foundation"
+  },
+  "DA_GainGold": {
+   "name": "Gain 21 Gold"
+  },
+  "DA_GildedSteel": {
+   "name": "Gilded Steel"
+  },
+  "DA_GlassCannon_Gold": {
+   "name": "Glass Cannon II"
+  },
+  "DA_GoldDestiny": {
+   "name": "Gold Destiny"
+  },
+  "DA_GoldDestinyPlus": {
+   "name": "Gold Destiny"
+  },
+  "DA_GroupHugII": {
+   "name": "Group Hug II"
+  },
+  "DA_HardBargain": {
+   "name": "Hard Bargain"
+  },
+  "DA_HealingOrbsII": {
+   "name": "Healing Orbs II"
+  },
+  "DA_HeartOfSteel": {
+   "name": "Heart of Steel"
+  },
+  "DA_HeroicGrabBag": {
+   "name": "Heroic Grab Bag"
+  },
+  "DA_HeroicGrabBagPlus": {
+   "name": "Heroic Grab Bag"
+  },
+  "DA_HeroicGrabBagPlusPlus": {
+   "name": "Heroic Grab Bag"
+  },
+  "DA_Hustler": {
+   "name": "Hustler"
+  },
+  "DA_InfinityProtection": {
+   "name": "Infinity Protection"
+  },
+  "DA_KnowYourEnemy": {
+   "name": "Know Your Enemy"
+  },
+  "DA_LateGameScaling": {
+   "name": "Late Game Scaling"
+  },
+  "DA_LegionOfThrees": {
+   "name": "Legion of Threes"
+  },
+  "DA_MagicRoll": {
+   "name": "Magic Roll"
+  },
+  "DA_MakeshiftArmorII": {
+   "name": "Makeshift Armor II"
+  },
+  "DA_MaliciousMonetization": {
+   "name": "Malicious Monetization"
+  },
+  "DA_MaxBuild": {
+   "name": "Max Build"
+  },
+  "DA_MoneyHungryPlus": {
+   "name": "Money Hungry"
+  },
+  "DA_MoneyHungry_NotBroken": {
+   "name": "Money Hungry"
+  },
+  "DA_NoScoutNoPivot": {
+   "name": "NO SCOUT NO PIVOT"
+  },
+  "DA_PandorasItemsIIMinus": {
+   "name": "Pandora's Items II"
+  },
+  "DA_PandorasItemsIIPlus": {
+   "name": "Pandora's Items II"
+  },
+  "DA_PandorasItemsIIPlusPlus": {
+   "name": "Pandora's Items II"
+  },
+  "DA_PatientStudy": {
+   "name": "Patient Study"
+  },
+  "DA_Pilfer": {
+   "name": "Pilfer"
+  },
+  "DA_PlotArmor": {
+   "name": "Plot Armor"
+  },
+  "DA_PortableForge": {
+   "name": "Portable Forge"
+  },
+  "DA_PromisedProtection": {
+   "name": "Promised Protection"
+  },
+  "DA_Replication": {
+   "name": "Replication"
+  },
+  "DA_SalvageBin": {
+   "name": "Salvage Bin+"
+  },
+  "DA_SalvageBinPlus": {
+   "name": "Salvage Bin+"
+  },
+  "DA_SeraphimsStaff": {
+   "name": "Seraphim's Staff"
+  },
+  "DA_Slammin": {
+   "name": "Slammin'"
+  },
+  "DA_SlamminPlus": {
+   "name": "Slammin'"
+  },
+  "DA_SoloLeveling": {
+   "name": "Solo Leveling"
+  },
+  "DA_SoloPlate": {
+   "name": "Solo Plate"
+  },
+  "DA_SpeedyDoubleKill": {
+   "name": "Speedy Double Kill"
+  },
+  "DA_SpiritOfRedemption": {
+   "name": "Spirit Of Redemption"
+  },
+  "DA_SpreadingRoots": {
+   "name": "Spreading Roots+"
+  },
+  "DA_SpreadingRootsPlus": {
+   "name": "Spreading Roots+"
+  },
+  "DA_TheGoldenDragon": {
+   "name": "The Golden Dragon"
+  },
+  "DA_TimeSkip": {
+   "name": "Time Skip"
+  },
+  "DA_TonsOfStatsI": {
+   "name": "TONS of Stats!"
+  },
+  "DA_TradeSector": {
+   "name": "Trade Sector+"
+  },
+  "DA_TradeSectorPlus": {
+   "name": "Trade Sector+"
+  },
+  "DA_URF": {
+   "name": "U.R.F"
+  },
+  "DA_Warpath": {
+   "name": "Warpath"
+  },
+  "DA_WorththeWait": {
+   "name": "Worth the Wait"
+  },
+  "DA_WovenMagic": {
+   "name": "Woven Magic"
+  },
+  "DA_BandOfThievesII": {
+   "name": "Band of Thieves II++"
+  },
+  "DA_BandOfThievesIIPlus": {
+   "name": "Band of Thieves II++"
+  },
+  "DA_BandOfThievesIIPlusPlus": {
+   "name": "Band of Thieves II++"
+  },
+  "DA_BaronsLair": {
+   "name": "Baron's Lair"
+  },
+  "DA_BeltOverflow": {
+   "name": "Belt Overflow"
+  },
+  "DA_BirthdayPresent": {
+   "name": "Birthday Present"
+  },
+  "DA_BronzeForLifeII": {
+   "name": "Bronze For Life II"
+  },
+  "DA_BuildABud": {
+   "name": "Build a Bud"
+  },
+  "DA_BuriedTreasuresIII": {
+   "name": "Buried Treasures III"
+  },
+  "DA_CallToChaos": {
+   "name": "Call to Chaos"
+  },
+  "DA_CelestialBlessingIII": {
+   "name": "Celestial Blessing III"
+  },
+  "DA_ComebackStory": {
+   "name": "Comeback Story"
+  },
+  "DA_CommerceCore": {
+   "name": "Commerce Core"
+  },
+  "DA_CursedCrown": {
+   "name": "Cursed Crown"
+  },
+  "DA_DeadlierBlades": {
+   "name": "Deadlier Blades"
+  },
+  "DA_DeadlierCaps": {
+   "name": "Deadlier Caps"
+  },
+  "DA_ExpectedUnexpectedness": {
+   "name": "Expected Unexpectedness"
+  },
+  "DA_Flexible": {
+   "name": "Flexible"
+  },
+  "DA_ForgedInStrength": {
+   "name": "Forged in Strength"
+  },
+  "DA_GiantAndMighty": {
+   "name": "Giant and Mighty"
+  },
+  "DA_GoingLong": {
+   "name": "Going Long"
+  },
+  "DA_GoldenEgg": {
+   "name": "The Golden Egg"
+  },
+  "DA_GoldenGamble": {
+   "name": "Golden Gamble++"
+  },
+  "DA_GoldenGamblePlus": {
+   "name": "Golden Gamble++"
+  },
+  "DA_GoldenGamblePlusPlus": {
+   "name": "Golden Gamble++"
+  },
+  "DA_HedgeFund": {
+   "name": "Hedge Fund+"
+  },
+  "DA_HoldTheLine": {
+   "name": "Hold the Line"
+  },
+  "DA_InvestedPlus": {
+   "name": "Invested+"
+  },
+  "DA_InvestedPlusPlus": {
+   "name": "Invested+"
+  },
+  "DA_InvestmentStrategy": {
+   "name": "Investment Strategy II"
+  },
+  "DA_JeweledLotus_II": {
+   "name": "Jeweled Lotus II"
+  },
+  "DA_LevelUp": {
+   "name": "Level Up!"
+  },
+  "DA_LivingForge": {
+   "name": "Living Forge"
+  },
+  "DA_LuckyGloves": {
+   "name": "Lucky Gloves"
+  },
+  "DA_LuckyGlovesPlus": {
+   "name": "Lucky Gloves"
+  },
+  "DA_LuxurySubscription": {
+   "name": "Luxury Subscription"
+  },
+  "DA_Min_Max": {
+   "name": "Min-Max"
+  },
+  "DA_MoneyMonsoon": {
+   "name": "Money Monsoon"
+  },
+  "DA_OneBuffTwoBuff": {
+   "name": "One Buff, Two Buff"
+  },
+  "DA_PandorasItemsIII": {
+   "name": "Pandora's Items III"
+  },
+  "DA_PrismaticDestiny": {
+   "name": "Prismatic Destiny"
+  },
+  "DA_PrismaticDestinyPlus": {
+   "name": "Prismatic Destiny"
+  },
+  "DA_PrismaticTicket": {
+   "name": "Prismatic Ticket"
+  },
+  "DA_RadiantRascal": {
+   "name": "Radiant Rascal"
+  },
+  "DA_RadiantRelic": {
+   "name": "Radiant Relics"
+  },
+  "DA_Retribution": {
+   "name": "Retribution"
+  },
+  "DA_ShimmerscaleEssence": {
+   "name": "Shimmerscale Essence"
+  },
+  "DA_ShoppingSpree": {
+   "name": "Shopping Spree"
+  },
+  "DA_SoulAwakening": {
+   "name": "Soul Awakening"
+  },
+  "DA_SweetTreats": {
+   "name": "Sweet Treats"
+  },
+  "DA_SwordOverflow": {
+   "name": "Sword Overflow"
+  },
+  "DA_TacticiansKitchen": {
+   "name": "Tactician's Kitchen"
+  },
+  "DA_TheTraitTree": {
+   "name": "The Trait Tree+"
+  },
+  "DA_TheTraitTreePlus": {
+   "name": "The Trait Tree+"
+  },
+  "DA_TonsOfStatsII": {
+   "name": "TONS of Stats!"
+  },
+  "DA_UpwardMobility": {
+   "name": "Upward Mobility"
+  },
+  "DA_UrfsGrabBag": {
+   "name": "Urf's Grab Bag"
+  },
+  "DA_WandOverflow": {
+   "name": "Wand Overflow"
+  },
+  "DA_WeStickTogether": {
+   "name": "We Stick Together"
+  },
+  "DA_WorththeWaitII": {
+   "name": "Worth the Wait II"
+  }
+ }
+}

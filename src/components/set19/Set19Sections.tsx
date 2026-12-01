@@ -37,8 +37,12 @@ export function WhatsNew() {
   );
 }
 
-function BandRow({ band, en }: { band: BandTrait; en: boolean }) {
+function BandRow({ band, locale }: { band: BandTrait; locale: string }) {
+  const en = locale !== 'vi';
+  // Our VI/EN one-liners are keyed by the English name; other locales show Riot's localized intro
+  // (their nameEn is already the localized name, so the lookup misses on purpose)
   const mech = BAND_MECHANICS[band.nameEn];
+  const blurb = locale === 'vi' ? mech?.vi : locale === 'en' ? mech?.en : band.intro || mech?.en;
   const name = en ? band.nameEn : band.name;
   return (
     <li className="flex gap-3 bg-[#181B22] px-3.5 py-3">
@@ -50,7 +54,7 @@ function BandRow({ band, en }: { band: BandTrait; en: boolean }) {
             {band.breakpoints.join(' / ')}
           </p>
         </div>
-        {mech && <p className="mt-0.5 text-[12.5px] leading-snug text-[#AEB3BF]">{en ? mech.en : mech.vi}</p>}
+        {blurb && <p className="mt-0.5 text-[12.5px] leading-snug text-[#AEB3BF]">{blurb}</p>}
         <ul className="mt-2 flex flex-wrap gap-1" aria-label={tx('Champions', 'Tướng')}>
           {band.champions.map((c) => (
             <li key={c.apiName}>
@@ -78,7 +82,6 @@ function BandRow({ band, en }: { band: BandTrait; en: boolean }) {
 
 export function BandTraits({ bands }: { bands: BandTrait[] | null }) {
   const { locale } = useLanguage();
-  const en = locale !== 'vi';
   const copy = set19SeoCopy(locale);
   return (
     <section className="mt-10" aria-labelledby="s19-bands-title">
@@ -88,7 +91,7 @@ export function BandTraits({ bands }: { bands: BandTrait[] | null }) {
       {bands ? (
         <ul className="mt-3 grid gap-[3px] sm:grid-cols-2 lg:grid-cols-3">
           {bands.map((b) => (
-            <BandRow key={b.apiName} band={b} en={en} />
+            <BandRow key={b.apiName} band={b} locale={locale} />
           ))}
         </ul>
       ) : (

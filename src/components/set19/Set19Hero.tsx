@@ -19,7 +19,7 @@ function LaunchLine() {
   const { locale } = useLanguage();
   const now = useNow(1000);
   const c = countdownParts(now);
-  const date = locale === 'vi' ? SET19_LAUNCH_LABEL.vi : SET19_LAUNCH_LABEL.en;
+  const date = SET19_LAUNCH_LABEL[locale] ?? SET19_LAUNCH_LABEL.en;
 
   if (c.launched) {
     return (

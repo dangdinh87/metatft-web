@@ -15,6 +15,7 @@
     "test:roll-academy": "esbuild scripts/test-roll-academy.ts scripts/test-roll-academy-integration.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outdir=.cache/roll-academy-tests --out-extension:.js=.mjs && node --test .cache/roll-academy-tests/test-roll-academy.mjs .cache/roll-academy-tests/test-roll-academy-integration.mjs",
     "i18n:phrases": "node scripts/extract-tx-phrases.mjs",
     "i18n:entities": "node scripts/build-entity-locales.mjs",
+    "i18n:set19": "node scripts/build-set19-entity-locales.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",

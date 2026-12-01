@@ -17,6 +17,9 @@ import { indexesForSet } from '../../data/gameData';
 import { getActiveSetNumber, onPrepareActiveSet } from '../../data/set-registry';
 import { primeSlugIndexes } from '../seo/entity-slugs';
 import { langFromPathname, type SiteLang } from '../seo/site-config';
+import { PARTIAL_ENTITY_TABLES } from './entity-locale-partial';
+import { buildNameSwaps, swapNames, type NameSwaps } from './localize-comp-name';
+import { loadedSetBundle } from '../../data/set-datasets';
 
 export interface EntityText {
   name: string;
@@ -26,6 +29,8 @@ export interface EntityText {
 export interface EntityLocaleTable {
   set: number;
   locale: string;
+  /** Names only (e.g. a new set before CommunityDragon ships it): not enough for indexable pages */
+  partial?: boolean;
   champions: Record<string, { name: string; abilityName?: string; abilityDesc?: string }>;
   traits: Record<string, EntityText>;
   items: Record<string, EntityText>;
@@ -48,6 +53,29 @@ const ROLE_LABELS: Partial<Record<string, Record<string, string>>> = {
 /** Sets whose dataset already carries a locale's names (patching twice would re-key slugs). */
 const patchedSets = new Set<number>();
 
+/** English → localized entity names per patched set, for comp titles (seeded and live). */
+const compNameSwaps = new Map<number, NameSwaps>();
+
+/** Comp name/tag text with English trait and champion names swapped for the locale's (no-op for vi/en). */
+export function localizeCompText(text: string, setNumber = getActiveSetNumber()): string {
+  const swaps = compNameSwaps.get(setNumber);
+  return swaps ? swapNames(text, swaps) : text;
+}
+
+/** Seeded comps and their English coaching text of a set, rewritten in place with localized names. */
+function localizeSetComps(setNumber: number): void {
+  const bundle = loadedSetBundle(setNumber);
+  if (!bundle) return;
+  for (const c of bundle.comps) {
+    if (c.nameEn) c.nameEn = localizeCompText(c.nameEn, setNumber);
+    if (c.subtitleEn) c.subtitleEn = localizeCompText(c.subtitleEn, setNumber);
+  }
+  for (const entry of Object.values(bundle.coachingEn)) {
+    entry.tags = entry.tags.map((t) => localizeCompText(t, setNumber));
+    entry.whenToPlay = entry.whenToPlay.map((t) => localizeCompText(t, setNumber));
+  }
+}
+
 /** Writes a locale table into its set's in-memory dataset (English fields). */
 export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   if (patchedSets.has(table.set)) return;
@@ -57,6 +85,11 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
   patchedSets.add(table.set);
   // URL slugs come from the original English names: build them before overwriting nameEn
   primeSlugIndexes(tftData);
+  // Same for comp titles: map the English names before they are replaced
+  compNameSwaps.set(
+    table.set,
+    buildNameSwaps(tftData, (api) => table.champions[api]?.name ?? table.traits[api]?.name)
+  );
   const roles = ROLE_LABELS[table.locale];
 
   // Traits first: champion.traitsEn and item emblem names are derived from them
@@ -97,11 +130,17 @@ export function patchDatasetWithLocale(table: EntityLocaleTable): void {
     aug.nameEn = e.name;
     if (e.desc) aug.descEn = e.desc;
   }
+
+  localizeSetComps(table.set);
 }
 
-/** True when a localized entity table exists for this locale + set (no download: just the glob keys). */
+/**
+ * True when a complete localized entity table exists for this locale + set (no download: just the glob
+ * keys). Names-only tables (PARTIAL_ENTITY_TABLES) still localize the UI but return false here.
+ */
 export function hasEntityLocaleData(locale: SiteLang, setNumber: number): boolean {
-  return locale === 'vi' || locale === 'en' || Boolean(loaders[`../../data/i18n/set${setNumber}/${locale}.json`]);
+  if (locale === 'vi' || locale === 'en') return true;
+  return Boolean(loaders[`../../data/i18n/set${setNumber}/${locale}.json`]) && !PARTIAL_ENTITY_TABLES.has(`${setNumber}:${locale}`);
 }
 
 /** Loads and applies a set's table (default: the active set) for a locale. No-op for vi/en. */

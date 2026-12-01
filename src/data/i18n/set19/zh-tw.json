@@ -1,0 +1,1363 @@
+{
+ "set": 19,
+ "locale": "zh-tw",
+ "partial": true,
+ "champions": {
+  "DA_Ahri19": {
+   "name": "阿璃"
+  },
+  "DA_AkaliKDA19": {
+   "name": "阿卡莉"
+  },
+  "DA_Akali_TrueDamage19": {
+   "name": "阿卡莉"
+  },
+  "DA_Alistar19": {
+   "name": "亞歷斯塔"
+  },
+  "DA_Alune19": {
+   "name": "亞盧妮"
+  },
+  "DA_Amumu19": {
+   "name": "阿姆姆"
+  },
+  "DA_Annie19": {
+   "name": "安妮"
+  },
+  "DA_Aphelios19": {
+   "name": "亞菲利歐"
+  },
+  "DA_Ashe19": {
+   "name": "艾希"
+  },
+  "DA_Aurora19": {
+   "name": "歐羅拉"
+  },
+  "DA_Bard19": {
+   "name": "巴德"
+  },
+  "DA_BaronNashor19": {
+   "name": "巴龍納什"
+  },
+  "DA_Braum19": {
+   "name": "布郎姆"
+  },
+  "DA_Briar19": {
+   "name": "布蕾爾"
+  },
+  "DA_Camille19": {
+   "name": "卡蜜兒"
+  },
+  "DA_DrMundo19": {
+   "name": "蒙多醫生"
+  },
+  "DA_Draven19": {
+   "name": "達瑞文"
+  },
+  "DA_Ekko19": {
+   "name": "艾克"
+  },
+  "DA_Elise19": {
+   "name": "伊莉絲"
+  },
+  "DA_Evelynn19": {
+   "name": "伊芙琳"
+  },
+  "DA_Ezreal19": {
+   "name": "伊澤瑞爾"
+  },
+  "DA_Galio19": {
+   "name": "加里歐"
+  },
+  "DA_Garen19": {
+   "name": "蓋倫"
+  },
+  "DA_Gnar19": {
+   "name": "吶兒"
+  },
+  "DA_Gragas19": {
+   "name": "古拉格斯"
+  },
+  "DA_Graves19": {
+   "name": "葛雷夫"
+  },
+  "DA_Gwen19": {
+   "name": "關"
+  },
+  "DA_Illaoi19": {
+   "name": "伊羅旖"
+  },
+  "DA_Janna19": {
+   "name": "珍娜"
+  },
+  "DA_Jax19": {
+   "name": "賈克斯"
+  },
+  "DA_Jhin19": {
+   "name": "燼"
+  },
+  "DA_Jinx19": {
+   "name": "吉茵珂絲"
+  },
+  "DA_KSante19": {
+   "name": "卡桑帝"
+  },
+  "DA_Kaisa19": {
+   "name": "凱莎"
+  },
+  "DA_Karthus19": {
+   "name": "卡爾瑟斯"
+  },
+  "DA_Katarina19": {
+   "name": "卡特蓮娜"
+  },
+  "DA_Kayle19": {
+   "name": "凱爾"
+  },
+  "DA_Kayn19": {
+   "name": "慨影"
+  },
+  "DA_Kennen19": {
+   "name": "凱能"
+  },
+  "DA_Kobuko19": {
+   "name": "柯布柯"
+  },
+  "DA_LeeSin19": {
+   "name": "李星"
+  },
+  "DA_Leona19": {
+   "name": "雷歐娜"
+  },
+  "DA_Lillia19": {
+   "name": "莉莉亞"
+  },
+  "DA_Locke19": {
+   "name": "洛克"
+  },
+  "DA_Lucian19": {
+   "name": "路西恩"
+  },
+  "DA_Lulu19": {
+   "name": "露璐"
+  },
+  "DA_Lux19": {
+   "name": "拉克絲"
+  },
+  "DA_Malzahar19": {
+   "name": "馬爾札哈"
+  },
+  "DA_Mel19": {
+   "name": "梅爾"
+  },
+  "DA_MissFortune19": {
+   "name": "好運姐"
+  },
+  "DA_Mordekaiser19": {
+   "name": "魔鬥凱薩"
+  },
+  "DA_Nasus19": {
+   "name": "納瑟斯"
+  },
+  "DA_Neeko19": {
+   "name": "妮可"
+  },
+  "DA_Nidalee19": {
+   "name": "奈德麗"
+  },
+  "DA_Nunu19": {
+   "name": "努努和威朗普"
+  },
+  "DA_Olaf19": {
+   "name": "歐拉夫"
+  },
+  "DA_Pyke19": {
+   "name": "派克"
+  },
+  "DA_Qiyana19": {
+   "name": "姬亞娜"
+  },
+  "DA_Rakan19": {
+   "name": "銳空"
+  },
+  "DA_Rell19": {
+   "name": "銳兒"
+  },
+  "DA_RenataGlasc19": {
+   "name": "睿娜妲．格萊斯克"
+  },
+  "DA_Renekton19": {
+   "name": "雷尼克頓"
+  },
+  "DA_Samira19": {
+   "name": "煞蜜拉"
+  },
+  "DA_Senna19": {
+   "name": "姍娜"
+  },
+  "DA_SeraphineIndie19": {
+   "name": "瑟菈紛"
+  },
+  "DA_Sett19": {
+   "name": "賽特"
+  },
+  "DA_Shyvana19": {
+   "name": "希瓦娜"
+  },
+  "DA_Smeech19": {
+   "name": "斯米奇"
+  },
+  "DA_Sona19": {
+   "name": "索娜"
+  },
+  "DA_Swain19": {
+   "name": "斯溫"
+  },
+  "DA_Syndra19": {
+   "name": "星朵拉"
+  },
+  "DA_Taliyah19": {
+   "name": "塔莉雅"
+  },
+  "DA_Taric19": {
+   "name": "塔里克"
+  },
+  "DA_Teemo19": {
+   "name": "提摩"
+  },
+  "DA_Thresh19": {
+   "name": "瑟雷西"
+  },
+  "DA_Tibbers19": {
+   "name": "泰貝爾"
+  },
+  "DA_Tristana19": {
+   "name": "崔絲塔娜"
+  },
+  "DA_TwistedFate19": {
+   "name": "逆命"
+  },
+  "DA_Varus19": {
+   "name": "法洛士"
+  },
+  "DA_Vayne19": {
+   "name": "汎"
+  },
+  "DA_Vi19": {
+   "name": "菲艾"
+  },
+  "DA_Viego19": {
+   "name": "維爾戈"
+  },
+  "DA_Vladimir19": {
+   "name": "弗拉迪米爾"
+  },
+  "DA_Wukong19": {
+   "name": "悟空"
+  },
+  "DA_Xayah19": {
+   "name": "剎雅"
+  },
+  "DA_Yasuo19": {
+   "name": "犽宿"
+  },
+  "DA_Yone19": {
+   "name": "犽凝"
+  },
+  "DA_Yorick19": {
+   "name": "約瑞科"
+  },
+  "DA_Yunara19": {
+   "name": "尤娜拉"
+  },
+  "DA_Yuumi19": {
+   "name": "悠咪"
+  },
+  "DA_Zac19": {
+   "name": "札克"
+  },
+  "DA_Zeri19": {
+   "name": "婕莉"
+  },
+  "DA_Ziggs19": {
+   "name": "希格斯"
+  },
+  "DA_Zoe19": {
+   "name": "柔依"
+  }
+ },
+ "traits": {
+  "DA_Alistar19_UniqueTrait": {
+   "name": "鄉村音樂",
+   "desc": "戰鬥開始時，如果我方最強大的亞歷斯塔擁有夠的額外生命，他會獲得續戰力。\n\n(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability."
+  },
+  "DA_Amumu19_UniqueTrait": {
+   "name": "情緒搖滾",
+   "desc": "戰鬥開始時，若阿姆姆沒有相鄰友軍，將根據星等獲得雙防。\n\n(1) Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies."
+  },
+  "DA_BaronNashor19_UniqueTrait": {
+   "name": "一怪樂團",
+   "desc": "巴龍納什佔據2個隊伍人口，並且無人能擋。他第一次施放技能後，會從所有敵軍身上竊取物攻、魔攻、攻速和暴擊率。\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+  },
+  "DA_DemonVision19": {
+   "name": "搖滾樂",
+   "desc": "召喚煉獄偶像，隨著你的搖滾樂英雄變得更強大。達更高斷點時，他會透過搖滾樂的傷害獲得治療、釋放強力衝擊波，並定期轟擊鄰近敵軍。\n\n(3) Summon the Infernal Idol.\n(4) He heals for 10% of damage dealt by Rock champions.\n(5) On cast, he fires a massive blast through the most enemies!\n(7) Every 3 seconds he lives, 2 bolts blast nearby enemies, repeating 18% of damage dealt by Rock champions as magic damage."
+  },
+  "DA_DrMundo19_UniqueTrait": {
+   "name": "音樂界巨頭",
+   "desc": "立即獲得一份唱片合約，之後也會定期獲得唱片合約。簽約的英雄獲得傷害增幅，取得擊殺時，賦予蒙多醫生永久生命。\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+  },
+  "DA_EDM19": {
+   "name": "電子舞曲",
+   "desc": "電子舞曲技能變得更猛、更好、更快、更強。\n\n(2) EDM Abilities become harder, better, faster, and stronger."
+  },
+  "DA_Garen19_UniqueTrait": {
+   "name": "合成電音",
+   "desc": "蓋倫殘血時會獲得護盾，其數值取決於他在該次戰鬥中所受到的治療與護盾效果。\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+  },
+  "DA_GlitterBomb19": {
+   "name": "超流行",
+   "desc": "超流行英雄成員會獲得生命和攻速。在玩家戰鬥後，他們會根據星等和參與擊殺數獲得熱潮；達到新的熱潮等級時可獲得獎勵。\n\n(2) (Health) 100, (AS) 10%\n(3) (Health) 150, (AS) 15%, 1.5x Hype\n(4) (Health) 200, (AS) 20%, 2.5x Hype\n(5) (Health) 350, (AS) 33%, 3x Hype"
+  },
+  "DA_Heartsteel19": {
+   "name": "心鋼之聲",
+   "desc": "心鋼之聲成員會為隊伍帶來加成。達特性斷點（3）時，可選擇一個偏好，加強其技能；達斷點（5）時，可選擇第二個偏好\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+  },
+  "DA_Heavenscale19": {
+   "name": "古風",
+   "desc": "古風英雄的能力值會隨玩家等級提升；達等級4時，選擇一張卷軸來裝備，其中有一張能開啟通往等級11的險路。\n\n(2) 2% (AD + AP) and 2 (Armor + MR) per level.\n(3) and 2% (Health) per level.\n(4) Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a dangerous path to Level 11."
+  },
+  "DA_Illbeats19": {
+   "name": "Illbeats",
+   "desc": "使用Illbeats混音器分配分貝，Illbeats英雄會根據你的混音獲得不同能力值。我方隊伍會獲得一部分混音效果。\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+  },
+  "DA_IonicSpark19": {
+   "name": "Ionic Spark",
+   "desc": "粉絲每隔幾秒就會送禮物給Ionic Spark成員，Ionic Spark成員獲得生命。禮物包含治療信件、提升能力值的個人化禮物，以及在更高斷點時獲得的永久獎勵。\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Jazz19": {
+   "name": "爵士樂",
+   "desc": "每啟動一項特性（唯一特性除外），我方隊伍獲得額外生命和傷害增幅。\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+  },
+  "DA_KDA19": {
+   "name": "K/DA",
+   "desc": "K/DA英雄會根據其總星等發表新曲。戰鬥開始時以及戰鬥期間，他們會從自己的每首歌曲獲得力量。\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Malzahar19_UniqueTrait": {
+   "name": "作曲家",
+   "desc": "神祕樂器可能會出現在商店裡。每個樂器都會為隊伍提供魔攻，馬爾札哈獲得雙倍加成；收集全部五種樂器並達到他的傷害要求後，即可解鎖巴龍納什。\n\n(1) Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
+  },
+  "DA_MissFortune19_UniqueTrait": {
+   "name": "8-Bit",
+   "desc": "記錄我方隊伍的傷害分數，其中好運姐造成的傷害以三倍計算。每次突破高分，可以獲得獎勵。\n\n(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000"
+  },
+  "DA_Nidalee19_UniqueTrait": {
+   "name": "流浪樂手",
+   "desc": "奈德麗會根據她的生命和施放技能時，在美洲獅形態與人形之間切換，每種形態都能使用不同的技能。\n\n(1) When Nidalee casts her Ability while above 75% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life.\n\nWhenever she drops below 50% Health, she leaps away and transforms back to Human form."
+  },
+  "DA_Nunu19_UniqueTrait": {
+   "name": "迪斯可",
+   "desc": "我方隊伍會隨時間回復生命。努努和威朗普施放技能次數達標時，會進入迪斯可狂熱，並為我方隊伍提供攻速。\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+  },
+  "DA_OceanSong19": {
+   "name": "海灘流行樂",
+   "desc": "獲得可部署的樂器，可強化相鄰友軍。受到強化的友軍會回復生命；受到強化的海灘流行樂英雄還會提升攻速並回復魔力。\n\n(3) 1 Instrument; (AS) 25%, (Mana) 5\n(5) 2 Instruments; (AS) 45%, (Mana) 9\n(7) AND every 10 seconds, an ocean breeze heals Beach Pop champions for (Health) 20% and grants them (Mana) 30"
+  },
+  "DA_Pentakill19": {
+   "name": "殺五社",
+   "desc": "殺五社成員獲得物攻與魔攻。最先掉到生命閥值以下的幾個敵軍會遭到處決，並由友方屍鬼取而代之。\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+  },
+  "DA_Rakan19_UniqueTrait": {
+   "name": "男團",
+   "desc": "銳空會帶著可部署的分身，這些分身擁有他的部分生命、能造成他的部分傷害，並且會複製他的完整和聖光道具。\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+  },
+  "DA_RnB19": {
+   "name": "節奏藍調",
+   "desc": "部署1位時，我方戰隊受到的技能傷害減少。部署2位時，梅爾與銳兒會進行靈魂連結。梅爾所受到的傷害會轉移給銳兒，銳兒會根據梅爾造成的傷害獲得治癒效果。\n\n(1) Your team takes 6% less damage from Abilities.\n(2) Your strongest Mel and Rell are soul-linked. 70% of damage Mel takes is redirected to Rell. Rell heals for 25% of damage dealt by Mel."
+  },
+  "DA_Seraphine19_IndieTrait": {
+   "name": "硬地音樂"
+  },
+  "DA_Sona19_UniqueTrait": {
+   "name": "製作人",
+   "desc": "索娜上場時，選擇一個樂團共同演出，並獲得他們的特性。\n\n(1) When Sona is fielded, choose a band to feature, gaining their trait.\n\nSona converts all bonus Attack Damage and Attack Speed into Ability Power."
+  },
+  "DA_TrueDamage19": {
+   "name": "True Damage",
+   "desc": "在A面獲勝或B面落敗都能獲得閃光。定期選擇兌換閃光來獲得獎勵或繼續升等；每一面都會帶來不同的加成\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+  },
+  "DA_TwistedFate19_UniqueTrait": {
+   "name": "探戈",
+   "desc": "逆命將最靠近的友軍標記為他的探戈舞伴。他們獲得攻速，並且造成的傷害會燃燒並重創敵軍。戰鬥開始時，每有一位商店中的英雄，便抽一張牌。如果你的商店在本回合已刷新，將根據抽到的卡牌獲得戰利品！\n\n(1) Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining 15% Attack Speed. Their damage 1% Burns and 33% Wounds enemies for 3 seconds.\n\nBurn: Deals a percent of the target’s max Health as true damage every second.\nWound: Reduces healing received."
+  },
+  "DA_Virtuosos19": {
+   "name": "古典樂",
+   "desc": "古典樂英雄會以獨特方式迷惑敵軍，並獲得傷害增幅，每迷惑一名敵軍，傷害增幅會隨時間提升。\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+  },
+  "DA_Zeri19_UniqueTrait": {
+   "name": "哥特",
+   "desc": "每場戰鬥中，我方最強大的婕莉首次對敵軍造成傷害時，吸血蝙蝠會從敵軍身上偷取物攻，並帶回給婕莉。\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  }
+ },
+ "items": {
+  "TFT_Item_AdaptiveHelm": {
+   "name": "適性神盔"
+  },
+  "DA_AdaptiveHelm_Radiant": {
+   "name": "聖光適性神盔"
+  },
+  "TFT_Item_ArchangelsStaff": {
+   "name": "大天使之杖"
+  },
+  "DA_ArchangelsStaffRadiant": {
+   "name": "聖光大天使之杖"
+  },
+  "DA_Artifact_AegisOfDawn": {
+   "name": "黎明聖盾"
+  },
+  "DA_Artifact_AegisOfDusk": {
+   "name": "黃昏聖盾"
+  },
+  "DA_Artifact_BlightingJewel": {
+   "name": "枯萎寶石"
+  },
+  "TFT_Item_Artifact_CappaJuice": {
+   "name": "帽帽果汁"
+  },
+  "DA_Artifact_Dawncore": {
+   "name": "破曉之核"
+  },
+  "DA_Artifact_EternalPact": {
+   "name": "永恆契約"
+  },
+  "DA_Artifact_Fishbones": {
+   "name": "惡鯊火箭"
+  },
+  "DA_Artifact_ForbiddenIdol": {
+   "name": "禁忌之像"
+  },
+  "DA_Artifact_GamblersBlade": {
+   "name": "賭徒之刀"
+  },
+  "DA_Artifact_GoldCollector": {
+   "name": "金幣蒐集者"
+  },
+  "DA_Artifact_HellfireHatchet": {
+   "name": "獄火手斧"
+  },
+  "DA_Artifact_HorizonFocus": {
+   "name": "視界專注"
+  },
+  "DA_Artifact_Hullcrusher": {
+   "name": "碎船戰斧"
+  },
+  "DA_Artifact_InfinityForce": {
+   "name": "無盡之力"
+  },
+  "DA_Artifact_LichBane": {
+   "name": "巫妖之禍"
+  },
+  "DA_Artifact_LightshieldCrest": {
+   "name": "光盾之紋"
+  },
+  "DA_Artifact_LudensTempest": {
+   "name": "盧登驟雨"
+  },
+  "DA_Artifact_Manazane": {
+   "name": "魔力之蘊"
+  },
+  "DA_Artifact_Mittens": {
+   "name": "縮小手套"
+  },
+  "DA_Artifact_MogulsMail": {
+   "name": "權貴之甲"
+  },
+  "DA_Artifact_NavoriFlickerblade": {
+   "name": "閃刃"
+  },
+  "DA_Artifact_RapidFireCannon": {
+   "name": "衝擊火炮"
+  },
+  "DA_Artifact_SeekersArmguard": {
+   "name": "探索者護腕"
+  },
+  "DA_Artifact_SilvermereDawn": {
+   "name": "銀織黎明"
+  },
+  "DA_Artifact_StatikkShiv": {
+   "name": "史提克彈簧刀"
+  },
+  "DA_Artifact_TheIndomitable": {
+   "name": "不屈鬥魂"
+  },
+  "DA_Artifact_TitanicHydra": {
+   "name": "泰坦九頭蛇"
+  },
+  "DA_Artifact_VoidGauntlet": {
+   "name": "虛空武鬥場"
+  },
+  "DA_Artifact_WitsEnd": {
+   "name": "智慧末刃"
+  },
+  "DA_Artifact_ZhonyasParadox": {
+   "name": "中婭悖論之鐘"
+  },
+  "TFT_Item_Bloodthirster": {
+   "name": "嗜血者"
+  },
+  "DA_BloodthirsterRadiant": {
+   "name": "聖光嗜血者"
+  },
+  "TFT_Item_BlueBuff": {
+   "name": "藍Buff"
+  },
+  "DA_BlueBuffRadiant": {
+   "name": "聖光藍Buff"
+  },
+  "TFT_Item_BrambleVest": {
+   "name": "刺藤胸甲"
+  },
+  "DA_BrambleVestRadiant": {
+   "name": "聖光刺藤胸甲"
+  },
+  "TFT_Item_BFSword": {
+   "name": "暴風之劍"
+  },
+  "TFT_Item_ChainVest": {
+   "name": "鎖子甲"
+  },
+  "TFT_Item_FryingPan": {
+   "name": "平底鍋"
+  },
+  "TFT_Item_GiantsBelt": {
+   "name": "巨人腰帶"
+  },
+  "TFT_Item_NeedlesslyLargeRod": {
+   "name": "巨型魔棒"
+  },
+  "TFT_Item_NegatronCloak": {
+   "name": "負極斗篷"
+  },
+  "TFT_Item_RecurveBow": {
+   "name": "反曲弓"
+  },
+  "TFT_Item_SparringGloves": {
+   "name": "格鬥手套"
+  },
+  "TFT_Item_Spatula": {
+   "name": "鍋鏟"
+  },
+  "TFT_Item_TearOfTheGoddess": {
+   "name": "女神之淚"
+  },
+  "TFT_Item_Crownguard": {
+   "name": "皇冠守衛"
+  },
+  "DA_CrownguardRadiant": {
+   "name": "聖光皇冠守衛"
+  },
+  "TFT_Item_Deathblade": {
+   "name": "死神之刃"
+  },
+  "DA_DeathbladeRadiant": {
+   "name": "聖光死神之刃"
+  },
+  "TFT_Item_DragonsClaw": {
+   "name": "龍之爪"
+  },
+  "DA_DragonsClawRadiant": {
+   "name": "聖光龍之爪"
+  },
+  "TFT_Item_GuardianAngel": {
+   "name": "夜色緣界"
+  },
+  "DA_EdgeOfNightRadiant": {
+   "name": "聖光夜色緣界"
+  },
+  "TFT_Item_SpectralGauntlet": {
+   "name": "均等法衣"
+  },
+  "DA_EvenshroudRadiant": {
+   "name": "聖光均等法衣"
+  },
+  "TFT_Item_GargoyleStoneplate": {
+   "name": "石像鬼磐核"
+  },
+  "DA_GargoyleStoneplate_Radiant": {
+   "name": "聖光石像鬼磐核"
+  },
+  "TFT_Item_MadredsBloodrazor": {
+   "name": "巨人殺手"
+  },
+  "DA_GiantSlayer_Radiant": {
+   "name": "聖光巨人殺手"
+  },
+  "TFT_Item_GuinsoosRageblade": {
+   "name": "鬼索的狂暴之刃"
+  },
+  "DA_GuinsoosRagebladeRadiant": {
+   "name": "聖光鬼索的狂暴之刃"
+  },
+  "TFT_Item_UnstableConcoction": {
+   "name": "正義手套"
+  },
+  "DA_HandOfJusticeRadiant": {
+   "name": "聖光正義手套"
+  },
+  "TFT_Item_HextechGunblade": {
+   "name": "海克斯科技槍刃"
+  },
+  "DA_HextechGunbladeRadiant": {
+   "name": "聖光海克斯科技槍刃"
+  },
+  "TFT_Item_InfinityEdge": {
+   "name": "無盡之刃"
+  },
+  "DA_InfinityEdgeRadiant": {
+   "name": "聖光無盡之刃"
+  },
+  "TFT_Item_IonicSpark": {
+   "name": "離子星火"
+  },
+  "DA_IonicSparkRadiant": {
+   "name": "聖光離子星火"
+  },
+  "DA_Item_Artifact_TalismanOfAscension": {
+   "name": "昇華護符"
+  },
+  "TFT_Item_JeweledGauntlet": {
+   "name": "寶石手套"
+  },
+  "DA_JeweledGauntletRadiant": {
+   "name": "聖光寶石手套"
+  },
+  "DA_Juggernaut19_Emblem": {
+   "name": "重裝戰士徽章"
+  },
+  "TFT_Item_RunaansHurricane": {
+   "name": "海妖之怒"
+  },
+  "DA_KrakensFury_Radiant": {
+   "name": "聖光海妖之怒"
+  },
+  "TFT_Item_LastWhisper": {
+   "name": "最後耳語"
+  },
+  "DA_LastWhisperRadiant": {
+   "name": "聖光最後耳語"
+  },
+  "TFT_Item_Morellonomicon": {
+   "name": "黑魔禁書"
+  },
+  "DA_MorellonomiconRadiant": {
+   "name": "聖光黑魔禁書"
+  },
+  "TFT_Item_Leviathan": {
+   "name": "納什之牙"
+  },
+  "DA_NashorsToothRadiant": {
+   "name": "聖光納什之牙"
+  },
+  "TFT_Item_FrozenHeart": {
+   "name": "保衛者之誓"
+  },
+  "DA_ProtectorsVowRadiant": {
+   "name": "聖光保衛者之誓"
+  },
+  "TFT_Item_Quicksilver": {
+   "name": "水銀兜帽"
+  },
+  "DA_QuicksilverRadiant": {
+   "name": "聖光水銀兜帽"
+  },
+  "TFT_Item_RabadonsDeathcap": {
+   "name": "死亡之帽"
+  },
+  "DA_RabadonsDeathcap_Radiant": {
+   "name": "聖光死亡之帽"
+  },
+  "DA_RadiantLuckyItemChest": {
+   "name": "聖光幸運道具寶箱"
+  },
+  "TFT_Item_RapidFireCannon": {
+   "name": "紅Buff"
+  },
+  "DA_RedBuffRadiant": {
+   "name": "聖光紅Buff"
+  },
+  "TFT_Item_SpearOfShojin": {
+   "name": "精進之矛"
+  },
+  "DA_SpearOfShojinRadiant": {
+   "name": "聖光精進之矛"
+  },
+  "TFT_Item_Redemption": {
+   "name": "振奮盔甲"
+  },
+  "DA_SpiritVisage_Radiant": {
+   "name": "聖光振奮盔甲"
+  },
+  "TFT_Item_NightHarvester": {
+   "name": "堅定之心"
+  },
+  "DA_SteadfastHeartRadiant": {
+   "name": "聖光堅定之心"
+  },
+  "TFT_Item_SteraksGage": {
+   "name": "史特拉克手套"
+  },
+  "DA_SteraksGageRadiant": {
+   "name": "聖光史特拉克手套"
+  },
+  "TFT_Item_PowerGauntlet": {
+   "name": "打手連枷"
+  },
+  "DA_StrikersFlailRadiant": {
+   "name": "聖光打手連枷"
+  },
+  "TFT_Item_RedBuff": {
+   "name": "日炎斗篷"
+  },
+  "DA_SunfireCape_Radiant": {
+   "name": "聖光日炎斗篷"
+  },
+  "TFT_Item_TacticiansRing": {
+   "name": "棋手披風"
+  },
+  "TFT_Item_ForceOfNature": {
+   "name": "棋手皇冠"
+  },
+  "TFT_Item_TacticiansScepter": {
+   "name": "棋手之盾"
+  },
+  "TFT_Item_ThiefsGloves": {
+   "name": "竊賊手套"
+  },
+  "DA_ThiefsGlovesRadiant": {
+   "name": "聖光竊賊手套"
+  },
+  "TFT_Item_TitansResolve": {
+   "name": "泰坦的決意"
+  },
+  "DA_TitansResolve_Radiant": {
+   "name": "聖光泰坦的決意"
+  },
+  "TFT_Item_StatikkShiv": {
+   "name": "虛空之杖"
+  },
+  "DA_VoidStaffRadiant": {
+   "name": "聖光虛空之杖"
+  },
+  "TFT_Item_WarmogsArmor": {
+   "name": "好戰者鎧甲"
+  },
+  "DA_WarmogsArmorRadiant": {
+   "name": "聖光好戰者鎧甲"
+  }
+ },
+ "augments": {
+  "DA_AugmentedPower": {
+   "name": "增幅之力"
+  },
+  "DA_BackupBows": {
+   "name": "備用弓箭"
+  },
+  "DA_BandOfThieves": {
+   "name": "神偷軍團"
+  },
+  "DA_BoxingLessons": {
+   "name": "拳擊訓練"
+  },
+  "DA_BranchingOut": {
+   "name": "斜槓英雄+"
+  },
+  "DA_BranchingOutPlus": {
+   "name": "斜槓英雄+"
+  },
+  "DA_CalledShot": {
+   "name": "打擊宣言"
+  },
+  "DA_CaretakersAlly": {
+   "name": "守望者之友"
+  },
+  "DA_CarveAPath": {
+   "name": "殺出血路"
+  },
+  "DA_CognitiveTax": {
+   "name": "智商稅"
+  },
+  "DA_CognitiveTaxPlus": {
+   "name": "智商稅"
+  },
+  "DA_ComponentBuffet": {
+   "name": "組件自助餐"
+  },
+  "DA_Corrosion": {
+   "name": "腐蝕"
+  },
+  "DA_CraftedCrafting": {
+   "name": "精心製作"
+  },
+  "DA_Dummify": {
+   "name": "鈍化"
+  },
+  "DA_Expedition": {
+   "name": "遠征"
+  },
+  "DA_ExtraBuckles": {
+   "name": "額外扣環"
+  },
+  "DA_FeelingLucky": {
+   "name": "鴻運當頭"
+  },
+  "DA_FeelingLuckyPlus": {
+   "name": "鴻運當頭"
+  },
+  "DA_FindYourCenter": {
+   "name": "中堅自強"
+  },
+  "DA_FlowingTears": {
+   "name": "淚光閃閃"
+  },
+  "DA_FocusedFire": {
+   "name": "集中火力"
+  },
+  "DA_ForgeAFriend": {
+   "name": "鑄造朋友"
+  },
+  "DA_IronAssets": {
+   "name": "鋼鐵素材"
+  },
+  "DA_ItemGrabBag": {
+   "name": "道具組合包I"
+  },
+  "DA_KickStart": {
+   "name": "加速開始"
+  },
+  "DA_Kingslayer": {
+   "name": "弒君之道"
+  },
+  "DA_LateGameSpecialist": {
+   "name": "專打後期"
+  },
+  "DA_LatentForge": {
+   "name": "潛在火爐"
+  },
+  "DA_MissedConnections": {
+   "name": "就差你一個"
+  },
+  "DA_OneTwoFive": {
+   "name": "一、二、五！"
+  },
+  "DA_PandorasBench": {
+   "name": "潘朵拉的備戰區"
+  },
+  "DA_PandorasItemsI": {
+   "name": "潘朵拉的道具"
+  },
+  "DA_PartialAscension": {
+   "name": "不完全飛昇"
+  },
+  "DA_PatienceIsAVirtue": {
+   "name": "耐心是美德"
+  },
+  "DA_Recombobulator": {
+   "name": "重整裝置"
+  },
+  "DA_RollingForDays": {
+   "name": "抽好抽滿"
+  },
+  "DA_SilverDestiny": {
+   "name": "銀色命運"
+  },
+  "DA_SilverDestinyPlus": {
+   "name": "銀色命運"
+  },
+  "DA_SilverDestinyPlusPlus": {
+   "name": "銀色命運"
+  },
+  "DA_SilverSpoon": {
+   "name": "銀湯匙"
+  },
+  "DA_SliceOfLife": {
+   "name": "循序漸進"
+  },
+  "DA_SlightlyMagicRoll": {
+   "name": "一點點重抽魔法"
+  },
+  "DA_SmallGrabBag": {
+   "name": "小型禮包"
+  },
+  "DA_StaffSmith1": {
+   "name": "杖匠"
+  },
+  "DA_StandUnited": {
+   "name": "並肩作戰"
+  },
+  "DA_SwordSmith1": {
+   "name": "劍匠"
+  },
+  "DA_TeamBuilding": {
+   "name": "建立團隊"
+  },
+  "DA_TheTower": {
+   "name": "防禦高塔"
+  },
+  "DA_TwinGuardians": {
+   "name": "雙生守衛"
+  },
+  "DA_YoungAndWildAndFree": {
+   "name": "自由奔放"
+  },
+  "DA_AdvancedLoan": {
+   "name": "進階貸款"
+  },
+  "DA_AdvancedLoanPlus": {
+   "name": "進階貸款"
+  },
+  "DA_AllThatShimmers": {
+   "name": "鱗光四射+"
+  },
+  "DA_AllThatShimmers+": {
+   "name": "鱗光四射+"
+  },
+  "DA_ArcaneViktory": {
+   "name": "奧術：維克特必勝"
+  },
+  "DA_Ascension": {
+   "name": "英雄飛昇"
+  },
+  "DA_BacklineBlueprint": {
+   "name": "後排藍圖"
+  },
+  "DA_BigGrabBag": {
+   "name": "大禮包"
+  },
+  "DA_BirthdayReunion": {
+   "name": "生日團聚"
+  },
+  "DA_BodyguardTraining": {
+   "name": "保鑣訓練"
+  },
+  "DA_BoosterPack": {
+   "name": "強化包"
+  },
+  "DA_BoosterPackPlus": {
+   "name": "強化包"
+  },
+  "DA_BoosterPackPlusPlus": {
+   "name": "強化包"
+  },
+  "DA_CalculatedLoss": {
+   "name": "這次戰敗也在計算之中"
+  },
+  "DA_CaretakersFavor": {
+   "name": "守望者眷顧"
+  },
+  "DA_CelestialBlessingII": {
+   "name": "天賜聖典 II"
+  },
+  "DA_ChallengersGrace": {
+   "name": "挑戰者恩惠"
+  },
+  "DA_ClearMind": {
+   "name": "清晰思緒"
+  },
+  "DA_ClockworkAccelerator": {
+   "name": "發條加速器"
+  },
+  "DA_ClutteredMind": {
+   "name": "思緒雜亂"
+  },
+  "DA_CognitiveOverload": {
+   "name": "認知超載"
+  },
+  "DA_ConstructACompanion": {
+   "name": "打造夥伴"
+  },
+  "DA_CookingPot": {
+   "name": "烹飪鍋"
+  },
+  "DA_CryMeARiver": {
+   "name": "淚如泉湧"
+  },
+  "DA_CyberneticImplants_Gold": {
+   "name": "模控機械移植"
+  },
+  "DA_CyberneticUplink_Gold": {
+   "name": "模控機械上鏈"
+  },
+  "DA_DoubleTrouble": {
+   "name": "出雙入對"
+  },
+  "DA_DuoQueue": {
+   "name": "雙排"
+  },
+  "DA_EarlyLearnings": {
+   "name": "早期教育"
+  },
+  "DA_ElectrochargeII": {
+   "name": "電光反擊 II"
+  },
+  "DA_EpicRolldown": {
+   "name": "史詩重抽"
+  },
+  "DA_Epoch": {
+   "name": "紀元"
+  },
+  "DA_EpochPlus": {
+   "name": "紀元"
+  },
+  "DA_ExclusiveCustomization": {
+   "name": "量身訂做"
+  },
+  "DA_ExplosiveGrowth": {
+   "name": "爆炸性成長"
+  },
+  "DA_ExplosiveGrowthPlus": {
+   "name": "爆炸性成長"
+  },
+  "DA_FrontlineFoundation": {
+   "name": "前線基礎"
+  },
+  "DA_GainGold": {
+   "name": "獲得21金錢"
+  },
+  "DA_GildedSteel": {
+   "name": "不破金鋼"
+  },
+  "DA_GlassCannon_Gold": {
+   "name": "玻璃大砲II"
+  },
+  "DA_GoldDestiny": {
+   "name": "金色命運"
+  },
+  "DA_GoldDestinyPlus": {
+   "name": "金色命運"
+  },
+  "DA_GroupHugII": {
+   "name": "大家來抱抱II"
+  },
+  "DA_HardBargain": {
+   "name": "討價還價"
+  },
+  "DA_HealingOrbsII": {
+   "name": "治療靈球 II"
+  },
+  "DA_HeartOfSteel": {
+   "name": "心之抗防"
+  },
+  "DA_HeroicGrabBag": {
+   "name": "英雄禮包"
+  },
+  "DA_HeroicGrabBagPlus": {
+   "name": "英雄禮包"
+  },
+  "DA_HeroicGrabBagPlusPlus": {
+   "name": "英雄禮包"
+  },
+  "DA_Hustler": {
+   "name": "私房錢"
+  },
+  "DA_InfinityProtection": {
+   "name": "無限守護"
+  },
+  "DA_KnowYourEnemy": {
+   "name": "知己知彼"
+  },
+  "DA_LateGameScaling": {
+   "name": "大器晚成"
+  },
+  "DA_LegionOfThrees": {
+   "name": "「三」之軍團"
+  },
+  "DA_MagicRoll": {
+   "name": "魔法擲骰"
+  },
+  "DA_MakeshiftArmorII": {
+   "name": "臨時戰甲 II"
+  },
+  "DA_MaliciousMonetization": {
+   "name": "惡性經營"
+  },
+  "DA_MaxBuild": {
+   "name": "頂裝"
+  },
+  "DA_MoneyHungryPlus": {
+   "name": "貪財"
+  },
+  "DA_MoneyHungry_NotBroken": {
+   "name": "貪財"
+  },
+  "DA_NoScoutNoPivot": {
+   "name": "不偵察不換陣容"
+  },
+  "DA_PandorasItemsIIMinus": {
+   "name": "潘朵拉的道具 II"
+  },
+  "DA_PandorasItemsIIPlus": {
+   "name": "潘朵拉的道具 II"
+  },
+  "DA_PandorasItemsIIPlusPlus": {
+   "name": "潘朵拉的道具 II"
+  },
+  "DA_PatientStudy": {
+   "name": "耐心學習"
+  },
+  "DA_Pilfer": {
+   "name": "盜取"
+  },
+  "DA_PlotArmor": {
+   "name": "主角威能"
+  },
+  "DA_PortableForge": {
+   "name": "攜帶型打鐵舖"
+  },
+  "DA_PromisedProtection": {
+   "name": "誓言守護"
+  },
+  "DA_Replication": {
+   "name": "複製"
+  },
+  "DA_SalvageBin": {
+   "name": "回收再利用+"
+  },
+  "DA_SalvageBinPlus": {
+   "name": "回收再利用+"
+  },
+  "DA_SeraphimsStaff": {
+   "name": "熾天使之杖"
+  },
+  "DA_Slammin": {
+   "name": "砸起來"
+  },
+  "DA_SlamminPlus": {
+   "name": "砸起來"
+  },
+  "DA_SoloLeveling": {
+   "name": "獨自升等"
+  },
+  "DA_SoloPlate": {
+   "name": "單人磐核"
+  },
+  "DA_SpeedyDoubleKill": {
+   "name": "疾速雙殺"
+  },
+  "DA_SpiritOfRedemption": {
+   "name": "靈魂救贖"
+  },
+  "DA_SpreadingRoots": {
+   "name": "荊棘蔓延+"
+  },
+  "DA_SpreadingRootsPlus": {
+   "name": "荊棘蔓延+"
+  },
+  "DA_TheGoldenDragon": {
+   "name": "黃金巨龍"
+  },
+  "DA_TimeSkip": {
+   "name": "時光跳躍"
+  },
+  "DA_TonsOfStatsI": {
+   "name": "能力值大補包"
+  },
+  "DA_TradeSector": {
+   "name": "交易之星+"
+  },
+  "DA_TradeSectorPlus": {
+   "name": "交易之星+"
+  },
+  "DA_URF": {
+   "name": "阿福快打"
+  },
+  "DA_Warpath": {
+   "name": "刃馬合一"
+  },
+  "DA_WorththeWait": {
+   "name": "值得等待"
+  },
+  "DA_WovenMagic": {
+   "name": "魔力編織"
+  },
+  "DA_BandOfThievesII": {
+   "name": "神偷軍團 II++"
+  },
+  "DA_BandOfThievesIIPlus": {
+   "name": "神偷軍團 II++"
+  },
+  "DA_BandOfThievesIIPlusPlus": {
+   "name": "神偷軍團 II++"
+  },
+  "DA_BaronsLair": {
+   "name": "巴龍巢穴"
+  },
+  "DA_BeltOverflow": {
+   "name": "腰帶多多"
+  },
+  "DA_BirthdayPresent": {
+   "name": "生日禮物"
+  },
+  "DA_BronzeForLifeII": {
+   "name": "銅級之命II"
+  },
+  "DA_BuildABud": {
+   "name": "開局新手包"
+  },
+  "DA_BuriedTreasuresIII": {
+   "name": "地底寶藏 III"
+  },
+  "DA_CallToChaos": {
+   "name": "混沌召喚"
+  },
+  "DA_CelestialBlessingIII": {
+   "name": "天賜聖典 III"
+  },
+  "DA_ComebackStory": {
+   "name": "逆轉佳話"
+  },
+  "DA_CommerceCore": {
+   "name": "貿易核心"
+  },
+  "DA_CursedCrown": {
+   "name": "詛咒之冠"
+  },
+  "DA_DeadlierBlades": {
+   "name": "更致命之刃"
+  },
+  "DA_DeadlierCaps": {
+   "name": "致死之帽"
+  },
+  "DA_ExpectedUnexpectedness": {
+   "name": "預料中的意外"
+  },
+  "DA_Flexible": {
+   "name": "靈活變通"
+  },
+  "DA_ForgedInStrength": {
+   "name": "力量鍛造"
+  },
+  "DA_GiantAndMighty": {
+   "name": "巨大強悍"
+  },
+  "DA_GoingLong": {
+   "name": "長久之計"
+  },
+  "DA_GoldenEgg": {
+   "name": "黃金蛋"
+  },
+  "DA_GoldenGamble": {
+   "name": "黃金豪賭++"
+  },
+  "DA_GoldenGamblePlus": {
+   "name": "黃金豪賭++"
+  },
+  "DA_GoldenGamblePlusPlus": {
+   "name": "黃金豪賭++"
+  },
+  "DA_HedgeFund": {
+   "name": "避險基金+"
+  },
+  "DA_HoldTheLine": {
+   "name": "堅守前線"
+  },
+  "DA_InvestedPlus": {
+   "name": "投資+"
+  },
+  "DA_InvestedPlusPlus": {
+   "name": "投資+"
+  },
+  "DA_InvestmentStrategy": {
+   "name": "投資策略II"
+  },
+  "DA_JeweledLotus_II": {
+   "name": "珠光蓮花II"
+  },
+  "DA_LevelUp": {
+   "name": "升級！"
+  },
+  "DA_LivingForge": {
+   "name": "活火爐"
+  },
+  "DA_LuckyGloves": {
+   "name": "好運手套"
+  },
+  "DA_LuckyGlovesPlus": {
+   "name": "好運手套"
+  },
+  "DA_LuxurySubscription": {
+   "name": "訂購奢侈品"
+  },
+  "DA_Min_Max": {
+   "name": "最大最小化"
+  },
+  "DA_MoneyMonsoon": {
+   "name": "天外橫財"
+  },
+  "DA_OneBuffTwoBuff": {
+   "name": "一個Buff，兩個Buff"
+  },
+  "DA_PandorasItemsIII": {
+   "name": "潘朵拉的道具III"
+  },
+  "DA_PrismaticDestiny": {
+   "name": "稜鏡命運"
+  },
+  "DA_PrismaticDestinyPlus": {
+   "name": "稜鏡命運"
+  },
+  "DA_PrismaticTicket": {
+   "name": "稜鏡票券"
+  },
+  "DA_RadiantRascal": {
+   "name": "聖光無賴"
+  },
+  "DA_RadiantRelic": {
+   "name": "聖物抉擇"
+  },
+  "DA_Retribution": {
+   "name": "復仇"
+  },
+  "DA_ShimmerscaleEssence": {
+   "name": "微光龍鱗精粹"
+  },
+  "DA_ShoppingSpree": {
+   "name": "買不手軟"
+  },
+  "DA_SoulAwakening": {
+   "name": "魂力覺醒"
+  },
+  "DA_SweetTreats": {
+   "name": "美味甜點"
+  },
+  "DA_SwordOverflow": {
+   "name": "刀劍湧流"
+  },
+  "DA_TacticiansKitchen": {
+   "name": "棋手廚房"
+  },
+  "DA_TheTraitTree": {
+   "name": "特性神木+"
+  },
+  "DA_TheTraitTreePlus": {
+   "name": "特性神木+"
+  },
+  "DA_TonsOfStatsII": {
+   "name": "能力值大補包"
+  },
+  "DA_UpwardMobility": {
+   "name": "向上流動"
+  },
+  "DA_UrfsGrabBag": {
+   "name": "阿福大禮包"
+  },
+  "DA_WandOverflow": {
+   "name": "魔杖湧流"
+  },
+  "DA_WeStickTogether": {
+   "name": "攜手同行"
+  },
+  "DA_WorththeWaitII": {
+   "name": "值得等待II"
+  }
+ }
+}

@@ -1,0 +1,1236 @@
+{
+ "set": 19,
+ "locale": "id",
+ "partial": true,
+ "champions": {
+  "DA_Ahri19": {
+   "name": "Ahri"
+  },
+  "DA_AkaliKDA19": {
+   "name": "Akali"
+  },
+  "DA_Akali_TrueDamage19": {
+   "name": "Akali"
+  },
+  "DA_Alistar19": {
+   "name": "Alistar"
+  },
+  "DA_Amumu19": {
+   "name": "Amumu"
+  },
+  "DA_Annie19": {
+   "name": "Annie"
+  },
+  "DA_Aphelios19": {
+   "name": "Aphelios"
+  },
+  "DA_Ashe19": {
+   "name": "Ashe"
+  },
+  "DA_Aurora19": {
+   "name": "Aurora"
+  },
+  "DA_Bard19": {
+   "name": "Bard"
+  },
+  "DA_Braum19": {
+   "name": "Braum"
+  },
+  "DA_Briar19": {
+   "name": "Briar"
+  },
+  "DA_Camille19": {
+   "name": "Camille"
+  },
+  "DA_DrMundo19": {
+   "name": "Dr. Mundo"
+  },
+  "DA_Draven19": {
+   "name": "Draven"
+  },
+  "DA_Ekko19": {
+   "name": "Ekko"
+  },
+  "DA_Elise19": {
+   "name": "Elise"
+  },
+  "DA_Evelynn19": {
+   "name": "Evelynn"
+  },
+  "DA_Ezreal19": {
+   "name": "Ezreal"
+  },
+  "DA_Galio19": {
+   "name": "Galio"
+  },
+  "DA_Garen19": {
+   "name": "Garen"
+  },
+  "DA_Gnar19": {
+   "name": "Gnar"
+  },
+  "DA_Gragas19": {
+   "name": "Gragas"
+  },
+  "DA_Graves19": {
+   "name": "Graves"
+  },
+  "DA_Gwen19": {
+   "name": "Gwen"
+  },
+  "DA_Illaoi19": {
+   "name": "Illaoi"
+  },
+  "DA_Janna19": {
+   "name": "Janna"
+  },
+  "DA_Jax19": {
+   "name": "Jax"
+  },
+  "DA_Jhin19": {
+   "name": "Jhin"
+  },
+  "DA_Jinx19": {
+   "name": "Jinx"
+  },
+  "DA_KSante19": {
+   "name": "K'Sante"
+  },
+  "DA_Kaisa19": {
+   "name": "Kai'Sa"
+  },
+  "DA_Karthus19": {
+   "name": "Karthus"
+  },
+  "DA_Katarina19": {
+   "name": "Katarina"
+  },
+  "DA_Kayle19": {
+   "name": "Kayle"
+  },
+  "DA_Kayn19": {
+   "name": "Kayn"
+  },
+  "DA_Kennen19": {
+   "name": "Kennen"
+  },
+  "DA_LeeSin19": {
+   "name": "Lee Sin"
+  },
+  "DA_Leona19": {
+   "name": "Leona"
+  },
+  "DA_Lillia19": {
+   "name": "Lillia"
+  },
+  "DA_Locke19": {
+   "name": "Locke"
+  },
+  "DA_Lucian19": {
+   "name": "Lucian"
+  },
+  "DA_Lulu19": {
+   "name": "Lulu"
+  },
+  "DA_Lux19": {
+   "name": "Lux"
+  },
+  "DA_Malzahar19": {
+   "name": "Malzahar"
+  },
+  "DA_Mel19": {
+   "name": "Mel"
+  },
+  "DA_MissFortune19": {
+   "name": "Miss Fortune"
+  },
+  "DA_Mordekaiser19": {
+   "name": "Mordekaiser"
+  },
+  "DA_Nasus19": {
+   "name": "Nasus"
+  },
+  "DA_Neeko19": {
+   "name": "Neeko"
+  },
+  "DA_Nidalee19": {
+   "name": "Nidalee"
+  },
+  "DA_Nunu19": {
+   "name": "Nunu & Willump"
+  },
+  "DA_Olaf19": {
+   "name": "Olaf"
+  },
+  "DA_Pyke19": {
+   "name": "Pyke"
+  },
+  "DA_Qiyana19": {
+   "name": "Qiyana"
+  },
+  "DA_Rakan19": {
+   "name": "Rakan"
+  },
+  "DA_Rell19": {
+   "name": "Rell"
+  },
+  "DA_RenataGlasc19": {
+   "name": "Renata Glasc"
+  },
+  "DA_Renekton19": {
+   "name": "Renekton"
+  },
+  "DA_Samira19": {
+   "name": "Samira"
+  },
+  "DA_Senna19": {
+   "name": "Senna"
+  },
+  "DA_SeraphineIndie19": {
+   "name": "Seraphine"
+  },
+  "DA_Sett19": {
+   "name": "Sett"
+  },
+  "DA_Shyvana19": {
+   "name": "Shyvana"
+  },
+  "DA_Sona19": {
+   "name": "Sona"
+  },
+  "DA_Swain19": {
+   "name": "Swain"
+  },
+  "DA_Syndra19": {
+   "name": "Syndra"
+  },
+  "DA_Taliyah19": {
+   "name": "Taliyah"
+  },
+  "DA_Taric19": {
+   "name": "Taric"
+  },
+  "DA_Teemo19": {
+   "name": "Teemo"
+  },
+  "DA_Thresh19": {
+   "name": "Thresh"
+  },
+  "DA_Tristana19": {
+   "name": "Tristana"
+  },
+  "DA_TwistedFate19": {
+   "name": "Twisted Fate"
+  },
+  "DA_Varus19": {
+   "name": "Varus"
+  },
+  "DA_Vayne19": {
+   "name": "Vayne"
+  },
+  "DA_Vi19": {
+   "name": "Vi"
+  },
+  "DA_Viego19": {
+   "name": "Viego"
+  },
+  "DA_Vladimir19": {
+   "name": "Vladimir"
+  },
+  "DA_Wukong19": {
+   "name": "Wukong"
+  },
+  "DA_Xayah19": {
+   "name": "Xayah"
+  },
+  "DA_Yasuo19": {
+   "name": "Yasuo"
+  },
+  "DA_Yone19": {
+   "name": "Yone"
+  },
+  "DA_Yorick19": {
+   "name": "Yorick"
+  },
+  "DA_Yunara19": {
+   "name": "Yunara"
+  },
+  "DA_Yuumi19": {
+   "name": "Yuumi"
+  },
+  "DA_Zac19": {
+   "name": "Zac"
+  },
+  "DA_Zeri19": {
+   "name": "Zeri"
+  },
+  "DA_Ziggs19": {
+   "name": "Ziggs"
+  },
+  "DA_Zoe19": {
+   "name": "Zoe"
+  }
+ },
+ "traits": {},
+ "items": {
+  "TFT_Item_AdaptiveHelm": {
+   "name": "Adaptive Helm"
+  },
+  "DA_AdaptiveHelm_Radiant": {
+   "name": "Radiant Adaptive Helm"
+  },
+  "TFT_Item_ArchangelsStaff": {
+   "name": "Archangel's Staff"
+  },
+  "DA_ArchangelsStaffRadiant": {
+   "name": "Radiant Archangel's Staff"
+  },
+  "DA_Artifact_AegisOfDawn": {
+   "name": "Aegis of Dawn"
+  },
+  "DA_Artifact_AegisOfDusk": {
+   "name": "Aegis of Dusk"
+  },
+  "DA_Artifact_BlightingJewel": {
+   "name": "Blighting Jewel"
+  },
+  "TFT_Item_Artifact_CappaJuice": {
+   "name": "Cappa Juice"
+  },
+  "DA_Artifact_Dawncore": {
+   "name": "Dawncore"
+  },
+  "DA_Artifact_EternalPact": {
+   "name": "Eternal Pact"
+  },
+  "DA_Artifact_Fishbones": {
+   "name": "Fishbones"
+  },
+  "DA_Artifact_ForbiddenIdol": {
+   "name": "Forbidden Idol"
+  },
+  "DA_Artifact_GamblersBlade": {
+   "name": "Gambler's Blade"
+  },
+  "DA_Artifact_GoldCollector": {
+   "name": "Gold Collector"
+  },
+  "DA_Artifact_HellfireHatchet": {
+   "name": "Hellfire Hatchet"
+  },
+  "DA_Artifact_HorizonFocus": {
+   "name": "Horizon Focus"
+  },
+  "DA_Artifact_Hullcrusher": {
+   "name": "Hullcrusher"
+  },
+  "DA_Artifact_InfinityForce": {
+   "name": "Infinity Force"
+  },
+  "DA_Artifact_LichBane": {
+   "name": "Lich Bane"
+  },
+  "DA_Artifact_LightshieldCrest": {
+   "name": "Lightshield Crest"
+  },
+  "DA_Artifact_LudensTempest": {
+   "name": "Luden's Tempest"
+  },
+  "DA_Artifact_Manazane": {
+   "name": "Manazane"
+  },
+  "DA_Artifact_Mittens": {
+   "name": "Mittens"
+  },
+  "DA_Artifact_MogulsMail": {
+   "name": "Mogul's Mail"
+  },
+  "DA_Artifact_NavoriFlickerblade": {
+   "name": "Flickerblades"
+  },
+  "DA_Artifact_RapidFireCannon": {
+   "name": "Rapid Firecannon"
+  },
+  "DA_Artifact_SeekersArmguard": {
+   "name": "Seeker's Armguard"
+  },
+  "DA_Artifact_SilvermereDawn": {
+   "name": "Silvermere Dawn"
+  },
+  "DA_Artifact_StatikkShiv": {
+   "name": "Statikk Shiv"
+  },
+  "DA_Artifact_TheIndomitable": {
+   "name": "The Indomitable"
+  },
+  "DA_Artifact_TitanicHydra": {
+   "name": "Titanic Hydra"
+  },
+  "DA_Artifact_VoidGauntlet": {
+   "name": "Void Gauntlet"
+  },
+  "DA_Artifact_WitsEnd": {
+   "name": "Wit's End"
+  },
+  "DA_Artifact_ZhonyasParadox": {
+   "name": "Zhonya's Paradox"
+  },
+  "TFT_Item_Bloodthirster": {
+   "name": "Bloodthirster"
+  },
+  "DA_BloodthirsterRadiant": {
+   "name": "Radiant Bloodthirster"
+  },
+  "TFT_Item_BlueBuff": {
+   "name": "Blue Buff"
+  },
+  "DA_BlueBuffRadiant": {
+   "name": "Radiant Blue Buff"
+  },
+  "TFT_Item_BrambleVest": {
+   "name": "Bramble Vest"
+  },
+  "DA_BrambleVestRadiant": {
+   "name": "Radiant Bramble Vest"
+  },
+  "TFT_Item_BFSword": {
+   "name": "B.F. Sword"
+  },
+  "TFT_Item_ChainVest": {
+   "name": "Chain Vest"
+  },
+  "TFT_Item_FryingPan": {
+   "name": "Frying Pan"
+  },
+  "TFT_Item_GiantsBelt": {
+   "name": "Giant's Belt"
+  },
+  "TFT_Item_NeedlesslyLargeRod": {
+   "name": "Needlessly Large Rod"
+  },
+  "TFT_Item_NegatronCloak": {
+   "name": "Negatron Cloak"
+  },
+  "TFT_Item_RecurveBow": {
+   "name": "Recurve Bow"
+  },
+  "TFT_Item_SparringGloves": {
+   "name": "Sparring Gloves"
+  },
+  "TFT_Item_Spatula": {
+   "name": "Spatula"
+  },
+  "TFT_Item_TearOfTheGoddess": {
+   "name": "Tear of the Goddess"
+  },
+  "TFT_Item_Crownguard": {
+   "name": "Crownguard"
+  },
+  "DA_CrownguardRadiant": {
+   "name": "Radiant Crownguard"
+  },
+  "TFT_Item_Deathblade": {
+   "name": "Deathblade"
+  },
+  "DA_DeathbladeRadiant": {
+   "name": "Radiant Deathblade"
+  },
+  "TFT_Item_DragonsClaw": {
+   "name": "Dragon's Claw"
+  },
+  "DA_DragonsClawRadiant": {
+   "name": "Radiant Dragon's Claw"
+  },
+  "TFT_Item_GuardianAngel": {
+   "name": "Edge of Night"
+  },
+  "DA_EdgeOfNightRadiant": {
+   "name": "Radiant Edge of Night"
+  },
+  "TFT_Item_SpectralGauntlet": {
+   "name": "Evenshroud"
+  },
+  "DA_EvenshroudRadiant": {
+   "name": "Radiant Evenshroud"
+  },
+  "TFT_Item_GargoyleStoneplate": {
+   "name": "Gargoyle Stoneplate"
+  },
+  "DA_GargoyleStoneplate_Radiant": {
+   "name": "Radiant Gargoyle Stoneplate"
+  },
+  "TFT_Item_MadredsBloodrazor": {
+   "name": "Giant Slayer"
+  },
+  "DA_GiantSlayer_Radiant": {
+   "name": "Radiant Giant Slayer"
+  },
+  "TFT_Item_GuinsoosRageblade": {
+   "name": "Guinsoo's Rageblade"
+  },
+  "DA_GuinsoosRagebladeRadiant": {
+   "name": "Radiant Guinsoo's Rageblade"
+  },
+  "TFT_Item_UnstableConcoction": {
+   "name": "Hand Of Justice"
+  },
+  "DA_HandOfJusticeRadiant": {
+   "name": "Radiant Hand of Justice"
+  },
+  "TFT_Item_HextechGunblade": {
+   "name": "Hextech Gunblade"
+  },
+  "DA_HextechGunbladeRadiant": {
+   "name": "Radiant Hextech Gunblade"
+  },
+  "TFT_Item_InfinityEdge": {
+   "name": "Infinity Edge"
+  },
+  "DA_InfinityEdgeRadiant": {
+   "name": "Radiant Infinity Edge"
+  },
+  "TFT_Item_IonicSpark": {
+   "name": "Ionic Spark"
+  },
+  "DA_IonicSparkRadiant": {
+   "name": "Radiant Ionic Spark"
+  },
+  "DA_Item_Artifact_TalismanOfAscension": {
+   "name": "Talisman of Ascension"
+  },
+  "TFT_Item_JeweledGauntlet": {
+   "name": "Jeweled Gauntlet"
+  },
+  "DA_JeweledGauntletRadiant": {
+   "name": "Radiant Jeweled Gauntlet"
+  },
+  "DA_Juggernaut19_Emblem": {
+   "name": "Juggernaut Emblem"
+  },
+  "TFT_Item_RunaansHurricane": {
+   "name": "Kraken's Fury"
+  },
+  "DA_KrakensFury_Radiant": {
+   "name": "Radiant Kraken's Fury"
+  },
+  "TFT_Item_LastWhisper": {
+   "name": "Last Whisper"
+  },
+  "DA_LastWhisperRadiant": {
+   "name": "Radiant Last Whisper"
+  },
+  "TFT_Item_Morellonomicon": {
+   "name": "Morellonomicon"
+  },
+  "DA_MorellonomiconRadiant": {
+   "name": "Radiant Morellonomicon"
+  },
+  "TFT_Item_Leviathan": {
+   "name": "Nashor's Tooth"
+  },
+  "DA_NashorsToothRadiant": {
+   "name": "Radiant Nashor's Tooth"
+  },
+  "TFT_Item_FrozenHeart": {
+   "name": "Protector's Vow"
+  },
+  "DA_ProtectorsVowRadiant": {
+   "name": "Radiant Protector's Vow"
+  },
+  "TFT_Item_Quicksilver": {
+   "name": "Quicksilver"
+  },
+  "DA_QuicksilverRadiant": {
+   "name": "Radiant Quicksilver"
+  },
+  "TFT_Item_RabadonsDeathcap": {
+   "name": "Rabadon's Deathcap"
+  },
+  "DA_RabadonsDeathcap_Radiant": {
+   "name": "Radiant Rabadon's Deathcap"
+  },
+  "DA_RadiantLuckyItemChest": {
+   "name": "Radiant Lucky Item Chest"
+  },
+  "TFT_Item_RapidFireCannon": {
+   "name": "Red Buff"
+  },
+  "DA_RedBuffRadiant": {
+   "name": "Radiant Red Buff"
+  },
+  "TFT_Item_SpearOfShojin": {
+   "name": "Spear of Shojin"
+  },
+  "DA_SpearOfShojinRadiant": {
+   "name": "Radiant Spear of Shojin"
+  },
+  "TFT_Item_Redemption": {
+   "name": "Spirit Visage"
+  },
+  "DA_SpiritVisage_Radiant": {
+   "name": "Radiant Spirit Visage"
+  },
+  "TFT_Item_NightHarvester": {
+   "name": "Steadfast Heart"
+  },
+  "DA_SteadfastHeartRadiant": {
+   "name": "Radiant Steadfast Heart"
+  },
+  "TFT_Item_SteraksGage": {
+   "name": "Sterak's Gage"
+  },
+  "DA_SteraksGageRadiant": {
+   "name": "Radiant Sterak's Gage"
+  },
+  "TFT_Item_PowerGauntlet": {
+   "name": "Striker's Flail"
+  },
+  "DA_StrikersFlailRadiant": {
+   "name": "Radiant Striker's Flail"
+  },
+  "TFT_Item_RedBuff": {
+   "name": "Sunfire Cape"
+  },
+  "DA_SunfireCape_Radiant": {
+   "name": "Radiant Sunfire Cape"
+  },
+  "TFT_Item_TacticiansRing": {
+   "name": "Tactician's Cape"
+  },
+  "TFT_Item_ForceOfNature": {
+   "name": "Tactician's Crown"
+  },
+  "TFT_Item_TacticiansScepter": {
+   "name": "Tactician's Shield"
+  },
+  "TFT_Item_ThiefsGloves": {
+   "name": "Thief's Gloves"
+  },
+  "DA_ThiefsGlovesRadiant": {
+   "name": "Radiant Thief's Gloves"
+  },
+  "TFT_Item_TitansResolve": {
+   "name": "Titan's Resolve"
+  },
+  "DA_TitansResolve_Radiant": {
+   "name": "Radiant Titan's Resolve"
+  },
+  "TFT_Item_StatikkShiv": {
+   "name": "Void Staff"
+  },
+  "DA_VoidStaffRadiant": {
+   "name": "Radiant Void Staff"
+  },
+  "TFT_Item_WarmogsArmor": {
+   "name": "Warmog's Armor"
+  },
+  "DA_WarmogsArmorRadiant": {
+   "name": "Radiant Warmog's Armor"
+  }
+ },
+ "augments": {
+  "DA_AugmentedPower": {
+   "name": "Augmented Power"
+  },
+  "DA_BackupBows": {
+   "name": "Backup Bows"
+  },
+  "DA_BandOfThieves": {
+   "name": "Band of Thieves"
+  },
+  "DA_BoxingLessons": {
+   "name": "Boxing Lessons"
+  },
+  "DA_BranchingOut": {
+   "name": "Branching Out+"
+  },
+  "DA_BranchingOutPlus": {
+   "name": "Branching Out+"
+  },
+  "DA_CalledShot": {
+   "name": "Called Shot"
+  },
+  "DA_CaretakersAlly": {
+   "name": "Caretaker's Ally"
+  },
+  "DA_CarveAPath": {
+   "name": "Carve a Path"
+  },
+  "DA_CognitiveTax": {
+   "name": "Cognitive Tax"
+  },
+  "DA_CognitiveTaxPlus": {
+   "name": "Cognitive Tax"
+  },
+  "DA_ComponentBuffet": {
+   "name": "Component Buffet"
+  },
+  "DA_Corrosion": {
+   "name": "Corrosion"
+  },
+  "DA_CraftedCrafting": {
+   "name": "Crafted Crafting"
+  },
+  "DA_Dummify": {
+   "name": "Dummify"
+  },
+  "DA_Expedition": {
+   "name": "Expedition"
+  },
+  "DA_ExtraBuckles": {
+   "name": "Extra Buckles"
+  },
+  "DA_FeelingLucky": {
+   "name": "Feeling Lucky"
+  },
+  "DA_FeelingLuckyPlus": {
+   "name": "Feeling Lucky"
+  },
+  "DA_FindYourCenter": {
+   "name": "Find Your Center"
+  },
+  "DA_FlowingTears": {
+   "name": "Flowing Tears"
+  },
+  "DA_FocusedFire": {
+   "name": "Focused Fire"
+  },
+  "DA_ForgeAFriend": {
+   "name": "Forge A Friend"
+  },
+  "DA_IronAssets": {
+   "name": "Iron Assets"
+  },
+  "DA_ItemGrabBag": {
+   "name": "Item Grab Bag"
+  },
+  "DA_KickStart": {
+   "name": "Kick Start"
+  },
+  "DA_Kingslayer": {
+   "name": "Kingslayer"
+  },
+  "DA_LateGameSpecialist": {
+   "name": "Late Game Specialist"
+  },
+  "DA_LatentForge": {
+   "name": "Latent Forge"
+  },
+  "DA_MissedConnections": {
+   "name": "Missed Connections"
+  },
+  "DA_OneTwoFive": {
+   "name": "One, Two, Five!"
+  },
+  "DA_PandorasBench": {
+   "name": "Pandora's Bench"
+  },
+  "DA_PandorasItemsI": {
+   "name": "Pandora's Items"
+  },
+  "DA_PartialAscension": {
+   "name": "Partial Ascension"
+  },
+  "DA_PatienceIsAVirtue": {
+   "name": "Patience Is A Virtue"
+  },
+  "DA_Recombobulator": {
+   "name": "Recombobulator"
+  },
+  "DA_RollingForDays": {
+   "name": "Rolling For Days"
+  },
+  "DA_SilverDestiny": {
+   "name": "Silver Destiny"
+  },
+  "DA_SilverDestinyPlus": {
+   "name": "Silver Destiny"
+  },
+  "DA_SilverDestinyPlusPlus": {
+   "name": "Silver Destiny"
+  },
+  "DA_SilverSpoon": {
+   "name": "Silver Spoon"
+  },
+  "DA_SliceOfLife": {
+   "name": "Slice of Life"
+  },
+  "DA_SlightlyMagicRoll": {
+   "name": "Slightly Magic Roll"
+  },
+  "DA_SmallGrabBag": {
+   "name": "Small Grab Bag"
+  },
+  "DA_StaffSmith1": {
+   "name": "Staffsmith"
+  },
+  "DA_StandUnited": {
+   "name": "Stand United"
+  },
+  "DA_SwordSmith1": {
+   "name": "Swordsmith"
+  },
+  "DA_TeamBuilding": {
+   "name": "Team Building"
+  },
+  "DA_TheTower": {
+   "name": "The Tower"
+  },
+  "DA_TwinGuardians": {
+   "name": "Twin Guardians"
+  },
+  "DA_YoungAndWildAndFree": {
+   "name": "Young and Wild and Free"
+  },
+  "DA_AdvancedLoan": {
+   "name": "Advanced Loan"
+  },
+  "DA_AdvancedLoanPlus": {
+   "name": "Advanced Loan"
+  },
+  "DA_AllThatShimmers": {
+   "name": "All That Shimmers+"
+  },
+  "DA_AllThatShimmers+": {
+   "name": "All That Shimmers+"
+  },
+  "DA_ArcaneViktory": {
+   "name": "Arcane Viktor-y"
+  },
+  "DA_Ascension": {
+   "name": "Ascension"
+  },
+  "DA_BacklineBlueprint": {
+   "name": "Backline Blueprint"
+  },
+  "DA_BigGrabBag": {
+   "name": "Big Grab Bag"
+  },
+  "DA_BirthdayReunion": {
+   "name": "Birthday Reunion"
+  },
+  "DA_BodyguardTraining": {
+   "name": "Bodyguard Training"
+  },
+  "DA_BoosterPack": {
+   "name": "Booster Pack"
+  },
+  "DA_BoosterPackPlus": {
+   "name": "Booster Pack"
+  },
+  "DA_BoosterPackPlusPlus": {
+   "name": "Booster Pack"
+  },
+  "DA_CalculatedLoss": {
+   "name": "Calculated Loss"
+  },
+  "DA_CaretakersFavor": {
+   "name": "Caretaker's Favor"
+  },
+  "DA_CelestialBlessingII": {
+   "name": "Celestial Blessing II"
+  },
+  "DA_ChallengersGrace": {
+   "name": "Challenger's Grace"
+  },
+  "DA_ClearMind": {
+   "name": "Clear Mind"
+  },
+  "DA_ClockworkAccelerator": {
+   "name": "Clockwork Accelerator"
+  },
+  "DA_ClutteredMind": {
+   "name": "Cluttered Mind"
+  },
+  "DA_CognitiveOverload": {
+   "name": "Cognitive Overload"
+  },
+  "DA_ConstructACompanion": {
+   "name": "Construct a Companion"
+  },
+  "DA_CookingPot": {
+   "name": "Cooking Pot"
+  },
+  "DA_CryMeARiver": {
+   "name": "Cry Me A River"
+  },
+  "DA_CyberneticImplants_Gold": {
+   "name": "Cybernetic Implants"
+  },
+  "DA_CyberneticUplink_Gold": {
+   "name": "Cybernetic Uplink"
+  },
+  "DA_DoubleTrouble": {
+   "name": "Double Trouble"
+  },
+  "DA_DuoQueue": {
+   "name": "Duo Queue"
+  },
+  "DA_EarlyLearnings": {
+   "name": "Early Learnings"
+  },
+  "DA_ElectrochargeII": {
+   "name": "Electrocharge II"
+  },
+  "DA_EpicRolldown": {
+   "name": "Epic Rolldown"
+  },
+  "DA_Epoch": {
+   "name": "Epoch"
+  },
+  "DA_EpochPlus": {
+   "name": "Epoch"
+  },
+  "DA_ExclusiveCustomization": {
+   "name": "Exclusive Customization"
+  },
+  "DA_ExplosiveGrowth": {
+   "name": "Explosive Growth"
+  },
+  "DA_ExplosiveGrowthPlus": {
+   "name": "Explosive Growth"
+  },
+  "DA_FrontlineFoundation": {
+   "name": "Frontline Foundation"
+  },
+  "DA_GainGold": {
+   "name": "Gain 21 Gold"
+  },
+  "DA_GildedSteel": {
+   "name": "Gilded Steel"
+  },
+  "DA_GlassCannon_Gold": {
+   "name": "Glass Cannon II"
+  },
+  "DA_GoldDestiny": {
+   "name": "Gold Destiny"
+  },
+  "DA_GoldDestinyPlus": {
+   "name": "Gold Destiny"
+  },
+  "DA_GroupHugII": {
+   "name": "Group Hug II"
+  },
+  "DA_HardBargain": {
+   "name": "Hard Bargain"
+  },
+  "DA_HealingOrbsII": {
+   "name": "Healing Orbs II"
+  },
+  "DA_HeartOfSteel": {
+   "name": "Heart of Steel"
+  },
+  "DA_HeroicGrabBag": {
+   "name": "Heroic Grab Bag"
+  },
+  "DA_HeroicGrabBagPlus": {
+   "name": "Heroic Grab Bag"
+  },
+  "DA_HeroicGrabBagPlusPlus": {
+   "name": "Heroic Grab Bag"
+  },
+  "DA_Hustler": {
+   "name": "Hustler"
+  },
+  "DA_InfinityProtection": {
+   "name": "Infinity Protection"
+  },
+  "DA_KnowYourEnemy": {
+   "name": "Know Your Enemy"
+  },
+  "DA_LateGameScaling": {
+   "name": "Late Game Scaling"
+  },
+  "DA_LegionOfThrees": {
+   "name": "Legion of Threes"
+  },
+  "DA_MagicRoll": {
+   "name": "Magic Roll"
+  },
+  "DA_MakeshiftArmorII": {
+   "name": "Makeshift Armor II"
+  },
+  "DA_MaliciousMonetization": {
+   "name": "Malicious Monetization"
+  },
+  "DA_MaxBuild": {
+   "name": "Max Build"
+  },
+  "DA_MoneyHungryPlus": {
+   "name": "Money Hungry"
+  },
+  "DA_MoneyHungry_NotBroken": {
+   "name": "Money Hungry"
+  },
+  "DA_NoScoutNoPivot": {
+   "name": "NO SCOUT NO PIVOT"
+  },
+  "DA_PandorasItemsIIMinus": {
+   "name": "Pandora's Items II"
+  },
+  "DA_PandorasItemsIIPlus": {
+   "name": "Pandora's Items II"
+  },
+  "DA_PandorasItemsIIPlusPlus": {
+   "name": "Pandora's Items II"
+  },
+  "DA_PatientStudy": {
+   "name": "Patient Study"
+  },
+  "DA_Pilfer": {
+   "name": "Pilfer"
+  },
+  "DA_PlotArmor": {
+   "name": "Plot Armor"
+  },
+  "DA_PortableForge": {
+   "name": "Portable Forge"
+  },
+  "DA_PromisedProtection": {
+   "name": "Promised Protection"
+  },
+  "DA_Replication": {
+   "name": "Replication"
+  },
+  "DA_SalvageBin": {
+   "name": "Salvage Bin+"
+  },
+  "DA_SalvageBinPlus": {
+   "name": "Salvage Bin+"
+  },
+  "DA_SeraphimsStaff": {
+   "name": "Seraphim's Staff"
+  },
+  "DA_Slammin": {
+   "name": "Slammin'"
+  },
+  "DA_SlamminPlus": {
+   "name": "Slammin'"
+  },
+  "DA_SoloLeveling": {
+   "name": "Solo Leveling"
+  },
+  "DA_SoloPlate": {
+   "name": "Solo Plate"
+  },
+  "DA_SpeedyDoubleKill": {
+   "name": "Speedy Double Kill"
+  },
+  "DA_SpiritOfRedemption": {
+   "name": "Spirit Of Redemption"
+  },
+  "DA_SpreadingRoots": {
+   "name": "Spreading Roots+"
+  },
+  "DA_SpreadingRootsPlus": {
+   "name": "Spreading Roots+"
+  },
+  "DA_TheGoldenDragon": {
+   "name": "The Golden Dragon"
+  },
+  "DA_TimeSkip": {
+   "name": "Time Skip"
+  },
+  "DA_TonsOfStatsI": {
+   "name": "TONS of Stats!"
+  },
+  "DA_TradeSector": {
+   "name": "Trade Sector+"
+  },
+  "DA_TradeSectorPlus": {
+   "name": "Trade Sector+"
+  },
+  "DA_URF": {
+   "name": "U.R.F"
+  },
+  "DA_Warpath": {
+   "name": "Warpath"
+  },
+  "DA_WorththeWait": {
+   "name": "Worth the Wait"
+  },
+  "DA_WovenMagic": {
+   "name": "Woven Magic"
+  },
+  "DA_BandOfThievesII": {
+   "name": "Band of Thieves II++"
+  },
+  "DA_BandOfThievesIIPlus": {
+   "name": "Band of Thieves II++"
+  },
+  "DA_BandOfThievesIIPlusPlus": {
+   "name": "Band of Thieves II++"
+  },
+  "DA_BaronsLair": {
+   "name": "Baron's Lair"
+  },
+  "DA_BeltOverflow": {
+   "name": "Belt Overflow"
+  },
+  "DA_BirthdayPresent": {
+   "name": "Birthday Present"
+  },
+  "DA_BronzeForLifeII": {
+   "name": "Bronze For Life II"
+  },
+  "DA_BuildABud": {
+   "name": "Build A Bud"
+  },
+  "DA_BuriedTreasuresIII": {
+   "name": "Buried Treasures III"
+  },
+  "DA_CallToChaos": {
+   "name": "Call To Chaos"
+  },
+  "DA_CelestialBlessingIII": {
+   "name": "Celestial Blessing III"
+  },
+  "DA_ComebackStory": {
+   "name": "Comeback Story"
+  },
+  "DA_CommerceCore": {
+   "name": "Commerce Core"
+  },
+  "DA_CursedCrown": {
+   "name": "Cursed Crown"
+  },
+  "DA_DeadlierBlades": {
+   "name": "Deadlier Blades"
+  },
+  "DA_DeadlierCaps": {
+   "name": "Deadlier Caps"
+  },
+  "DA_ExpectedUnexpectedness": {
+   "name": "Expected Unexpectedness"
+  },
+  "DA_Flexible": {
+   "name": "Flexible"
+  },
+  "DA_ForgedInStrength": {
+   "name": "Forged In Strength"
+  },
+  "DA_GiantAndMighty": {
+   "name": "Giant and Mighty"
+  },
+  "DA_GoingLong": {
+   "name": "Going Long"
+  },
+  "DA_GoldenEgg": {
+   "name": "The Golden Egg"
+  },
+  "DA_GoldenGamble": {
+   "name": "Golden Gamble++"
+  },
+  "DA_GoldenGamblePlus": {
+   "name": "Golden Gamble++"
+  },
+  "DA_GoldenGamblePlusPlus": {
+   "name": "Golden Gamble++"
+  },
+  "DA_HedgeFund": {
+   "name": "Hedge Fund+"
+  },
+  "DA_HoldTheLine": {
+   "name": "Hold the Line"
+  },
+  "DA_InvestedPlus": {
+   "name": "Invested+"
+  },
+  "DA_InvestedPlusPlus": {
+   "name": "Invested+"
+  },
+  "DA_InvestmentStrategy": {
+   "name": "Investment Strategy II"
+  },
+  "DA_JeweledLotus_II": {
+   "name": "Jeweled Lotus II"
+  },
+  "DA_LevelUp": {
+   "name": "Level Up!"
+  },
+  "DA_LivingForge": {
+   "name": "Living Forge"
+  },
+  "DA_LuckyGloves": {
+   "name": "Lucky Gloves"
+  },
+  "DA_LuckyGlovesPlus": {
+   "name": "Lucky Gloves"
+  },
+  "DA_LuxurySubscription": {
+   "name": "Luxury Subscription"
+  },
+  "DA_Min_Max": {
+   "name": "Min-Max"
+  },
+  "DA_MoneyMonsoon": {
+   "name": "Money Monsoon"
+  },
+  "DA_OneBuffTwoBuff": {
+   "name": "One Buff, Two Buff"
+  },
+  "DA_PandorasItemsIII": {
+   "name": "Pandora's Items III"
+  },
+  "DA_PrismaticDestiny": {
+   "name": "Prismatic Destiny"
+  },
+  "DA_PrismaticDestinyPlus": {
+   "name": "Prismatic Destiny"
+  },
+  "DA_PrismaticTicket": {
+   "name": "Prismatic Ticket"
+  },
+  "DA_RadiantRascal": {
+   "name": "Radiant Rascal"
+  },
+  "DA_RadiantRelic": {
+   "name": "Radiant Relics"
+  },
+  "DA_Retribution": {
+   "name": "Retribution"
+  },
+  "DA_ShimmerscaleEssence": {
+   "name": "Shimmerscale Essence"
+  },
+  "DA_ShoppingSpree": {
+   "name": "Shopping Spree"
+  },
+  "DA_SoulAwakening": {
+   "name": "Soul Awakening"
+  },
+  "DA_SweetTreats": {
+   "name": "Sweet Treats"
+  },
+  "DA_SwordOverflow": {
+   "name": "Sword Overflow"
+  },
+  "DA_TacticiansKitchen": {
+   "name": "Tactician's Kitchen"
+  },
+  "DA_TheTraitTree": {
+   "name": "The Trait Tree+"
+  },
+  "DA_TheTraitTreePlus": {
+   "name": "The Trait Tree+"
+  },
+  "DA_TonsOfStatsII": {
+   "name": "TONS of Stats!"
+  },
+  "DA_UpwardMobility": {
+   "name": "Upward Mobility"
+  },
+  "DA_UrfsGrabBag": {
+   "name": "Urf's Grab Bag"
+  },
+  "DA_WandOverflow": {
+   "name": "Wand Overflow"
+  },
+  "DA_WeStickTogether": {
+   "name": "We Stick Together"
+  },
+  "DA_WorththeWaitII": {
+   "name": "Worth the Wait II"
+  }
+ }
+}

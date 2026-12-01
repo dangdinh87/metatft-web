@@ -5,7 +5,7 @@
  * Lazy chunk: the Set 19 dataset is fetched when this sub-tab opens, not with the tools page.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { getCostColor } from '../../data/gameData';
+import { datasetForSet, getCostColor } from '../../data/gameData';
 import { loadSetBundle, loadedSetBundle } from '../../data/set-datasets';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -38,7 +38,10 @@ import { TraitCrest, followSet19Link } from '../set19/set19-ui';
 const SET19 = 19;
 
 function useSet19Dataset() {
-  const [dataset, setDataset] = useState<TftSetDataset | undefined>(() => loadedSetBundle(SET19)?.data);
+  // gameData's copy of the set (the one ko/ja/… locale tables patch), not the raw bundle
+  const [dataset, setDataset] = useState<TftSetDataset | undefined>(() =>
+    loadedSetBundle(SET19) ? datasetForSet(SET19) : undefined
+  );
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -48,7 +51,7 @@ function useSet19Dataset() {
     loadSetBundle(SET19)
       .then((bundle) => {
         if (!alive) return;
-        if (bundle) setDataset(bundle.data);
+        if (bundle) setDataset(datasetForSet(SET19));
         else setFailed(true);
       })
       .catch(() => alive && setFailed(true));

@@ -24,6 +24,7 @@ import type {
   SpotAnalysisResult,
   StatsEntityType,
 } from '../types/tft';
+import { localizeCompText } from '../lib/i18n/entity-locale';
 
 export interface ApiStatusPayload {
   ok: boolean;
@@ -191,7 +192,12 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
       const data = await safeParseJson<{ comps?: MetaComp[]; sync?: MetaSyncStatus }>(res);
       if (res.ok && data && Array.isArray(data.comps)) {
         const payload = {
-          comps: data.comps,
+          // ko/ja/…: the API answers in English; swap in the locale's official trait/champion names
+          comps: data.comps.map((c) => ({
+            ...c,
+            nameEn: c.nameEn ? localizeCompText(c.nameEn) : c.nameEn,
+            subtitleEn: c.subtitleEn ? localizeCompText(c.subtitleEn) : c.subtitleEn,
+          })),
           sync: data.sync || makeBootstrapSyncStatus(region),
         };
         compsCache.set(key, { at: Date.now(), payload });

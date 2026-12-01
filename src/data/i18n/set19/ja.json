@@ -1,0 +1,1363 @@
+{
+ "set": 19,
+ "locale": "ja",
+ "partial": true,
+ "champions": {
+  "DA_Ahri19": {
+   "name": "アーリ"
+  },
+  "DA_AkaliKDA19": {
+   "name": "アカリ"
+  },
+  "DA_Akali_TrueDamage19": {
+   "name": "アカリ"
+  },
+  "DA_Alistar19": {
+   "name": "アリスター"
+  },
+  "DA_Alune19": {
+   "name": "アルーン"
+  },
+  "DA_Amumu19": {
+   "name": "アムム"
+  },
+  "DA_Annie19": {
+   "name": "アニー"
+  },
+  "DA_Aphelios19": {
+   "name": "アフェリオス"
+  },
+  "DA_Ashe19": {
+   "name": "アッシュ"
+  },
+  "DA_Aurora19": {
+   "name": "オーロラ"
+  },
+  "DA_Bard19": {
+   "name": "バード"
+  },
+  "DA_BaronNashor19": {
+   "name": "バロンナッシャー"
+  },
+  "DA_Braum19": {
+   "name": "ブラウム"
+  },
+  "DA_Briar19": {
+   "name": "ブライアー"
+  },
+  "DA_Camille19": {
+   "name": "カミール"
+  },
+  "DA_DrMundo19": {
+   "name": "ドクター・ムンド"
+  },
+  "DA_Draven19": {
+   "name": "ドレイヴン"
+  },
+  "DA_Ekko19": {
+   "name": "エコー"
+  },
+  "DA_Elise19": {
+   "name": "エリス"
+  },
+  "DA_Evelynn19": {
+   "name": "イブリン"
+  },
+  "DA_Ezreal19": {
+   "name": "エズリアル"
+  },
+  "DA_Galio19": {
+   "name": "ガリオ"
+  },
+  "DA_Garen19": {
+   "name": "ガレン"
+  },
+  "DA_Gnar19": {
+   "name": "ナー"
+  },
+  "DA_Gragas19": {
+   "name": "グラガス"
+  },
+  "DA_Graves19": {
+   "name": "グレイブス"
+  },
+  "DA_Gwen19": {
+   "name": "グウェン"
+  },
+  "DA_Illaoi19": {
+   "name": "イラオイ"
+  },
+  "DA_Janna19": {
+   "name": "ジャンナ"
+  },
+  "DA_Jax19": {
+   "name": "ジャックス"
+  },
+  "DA_Jhin19": {
+   "name": "ジン"
+  },
+  "DA_Jinx19": {
+   "name": "ジンクス"
+  },
+  "DA_KSante19": {
+   "name": "カ・サンテ"
+  },
+  "DA_Kaisa19": {
+   "name": "カイ＝サ"
+  },
+  "DA_Karthus19": {
+   "name": "カーサス"
+  },
+  "DA_Katarina19": {
+   "name": "カタリナ"
+  },
+  "DA_Kayle19": {
+   "name": "ケイル"
+  },
+  "DA_Kayn19": {
+   "name": "ケイン"
+  },
+  "DA_Kennen19": {
+   "name": "ケネン"
+  },
+  "DA_Kobuko19": {
+   "name": "コブコ"
+  },
+  "DA_LeeSin19": {
+   "name": "リー・シン"
+  },
+  "DA_Leona19": {
+   "name": "レオナ"
+  },
+  "DA_Lillia19": {
+   "name": "リリア"
+  },
+  "DA_Locke19": {
+   "name": "ロック"
+  },
+  "DA_Lucian19": {
+   "name": "ルシアン"
+  },
+  "DA_Lulu19": {
+   "name": "ルル"
+  },
+  "DA_Lux19": {
+   "name": "ラックス"
+  },
+  "DA_Malzahar19": {
+   "name": "マルザハール"
+  },
+  "DA_Mel19": {
+   "name": "メル"
+  },
+  "DA_MissFortune19": {
+   "name": "ミス・フォーチュン"
+  },
+  "DA_Mordekaiser19": {
+   "name": "モルデカイザー"
+  },
+  "DA_Nasus19": {
+   "name": "ナサス"
+  },
+  "DA_Neeko19": {
+   "name": "ニーコ"
+  },
+  "DA_Nidalee19": {
+   "name": "ニダリー"
+  },
+  "DA_Nunu19": {
+   "name": "ヌヌ＆ウィルンプ"
+  },
+  "DA_Olaf19": {
+   "name": "オラフ"
+  },
+  "DA_Pyke19": {
+   "name": "パイク"
+  },
+  "DA_Qiyana19": {
+   "name": "キヤナ"
+  },
+  "DA_Rakan19": {
+   "name": "ラカン"
+  },
+  "DA_Rell19": {
+   "name": "レル"
+  },
+  "DA_RenataGlasc19": {
+   "name": "レナータ・グラスク"
+  },
+  "DA_Renekton19": {
+   "name": "レネクトン"
+  },
+  "DA_Samira19": {
+   "name": "サミーラ"
+  },
+  "DA_Senna19": {
+   "name": "セナ"
+  },
+  "DA_SeraphineIndie19": {
+   "name": "セラフィーン"
+  },
+  "DA_Sett19": {
+   "name": "セト"
+  },
+  "DA_Shyvana19": {
+   "name": "シヴァーナ"
+  },
+  "DA_Smeech19": {
+   "name": "スミーチ"
+  },
+  "DA_Sona19": {
+   "name": "ソナ"
+  },
+  "DA_Swain19": {
+   "name": "スウェイン"
+  },
+  "DA_Syndra19": {
+   "name": "シンドラ"
+  },
+  "DA_Taliyah19": {
+   "name": "タリヤ"
+  },
+  "DA_Taric19": {
+   "name": "タリック"
+  },
+  "DA_Teemo19": {
+   "name": "ティーモ"
+  },
+  "DA_Thresh19": {
+   "name": "スレッシュ"
+  },
+  "DA_Tibbers19": {
+   "name": "ティバーズ"
+  },
+  "DA_Tristana19": {
+   "name": "トリスターナ"
+  },
+  "DA_TwistedFate19": {
+   "name": "ツイステッド・フェイト"
+  },
+  "DA_Varus19": {
+   "name": "ヴァルス"
+  },
+  "DA_Vayne19": {
+   "name": "ヴェイン"
+  },
+  "DA_Vi19": {
+   "name": "ヴァイ"
+  },
+  "DA_Viego19": {
+   "name": "ヴィエゴ"
+  },
+  "DA_Vladimir19": {
+   "name": "ブラッドミア"
+  },
+  "DA_Wukong19": {
+   "name": "ウーコン"
+  },
+  "DA_Xayah19": {
+   "name": "ザヤ"
+  },
+  "DA_Yasuo19": {
+   "name": "ヤスオ"
+  },
+  "DA_Yone19": {
+   "name": "ヨネ"
+  },
+  "DA_Yorick19": {
+   "name": "ヨリック"
+  },
+  "DA_Yunara19": {
+   "name": "ユナラ"
+  },
+  "DA_Yuumi19": {
+   "name": "ユーミ"
+  },
+  "DA_Zac19": {
+   "name": "ザック"
+  },
+  "DA_Zeri19": {
+   "name": "ゼリ"
+  },
+  "DA_Ziggs19": {
+   "name": "ジグス"
+  },
+  "DA_Zoe19": {
+   "name": "ゾーイ"
+  }
+ },
+ "traits": {
+  "DA_Alistar19_UniqueTrait": {
+   "name": "カントリー",
+   "desc": "戦闘開始時: 味方の最も強いアリスターの増加体力が一定以上ある場合、耐久力を獲得する。\n\n(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability."
+  },
+  "DA_Amumu19_UniqueTrait": {
+   "name": "エモ",
+   "desc": "戦闘開始時に味方が隣接していない場合、物理防御と魔法防御を獲得する。獲得量は自身のスターレベルに応じて増える。\n\n(1) Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies."
+  },
+  "DA_BaronNashor19_UniqueTrait": {
+   "name": "ワン モンスターバンド",
+   "desc": "バロンナッシャーはチームのスロットを2つ占有し、アンストッパブル状態になる。最初のスキル発動後、すべての敵から攻撃力、魔力、攻撃速度、クリティカル率を奪う。\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+  },
+  "DA_DemonVision19": {
+   "name": "ロック",
+   "desc": "味方の「ロック」チャンピオンと共に強化される「インファーナルアイドル」を召喚する。発動ユニット数が増えると、「ロック」によるダメージで体力が回復し、強力な爆発を放ち、定期的に周囲の敵を爆発させる。\n\n(3) Summon the Infernal Idol.\n(4) He heals for 10% of damage dealt by Rock champions.\n(5) On cast, he fires a massive blast through the most enemies!\n(7) Every 3 seconds he lives, 2 bolts blast nearby enemies, repeating 18% of damage dealt by Rock champions as magic damage."
+  },
+  "DA_DrMundo19_UniqueTrait": {
+   "name": "レコード界の大物",
+   "desc": "即座に、そして一定時間ごとに「レコード契約」を獲得する。契約を結んだチャンピオンはダメージ増加効果を獲得し、そのチャンピオンがキルを獲得するとドクター・ムンドの最大体力が恒久的に増加する。\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+  },
+  "DA_EDM19": {
+   "name": "EDM",
+   "desc": "「EDM」スキルがもっとハードに、もっと良く、もっと速く、もっと強くなる。\n\n(2) EDM Abilities become harder, better, faster, and stronger."
+  },
+  "DA_Garen19_UniqueTrait": {
+   "name": "シンセウェーブ",
+   "desc": "ガレンは体力が低下すると、その戦闘中に受けた回復効果とシールド量に応じてシールドを獲得する。\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+  },
+  "DA_GlitterBomb19": {
+   "name": "ハイパーポップ",
+   "desc": "「ハイパーポップ」チャンピオンは体力と攻撃速度を獲得する。対人戦後、スターレベルとキル/アシスト獲得数に応じて「ハイプ」を獲得し、「ハイプ」が新たなレベルに到達すると報酬を獲得する。\n\n(2) (Health) 100, (AS) 10%\n(3) (Health) 150, (AS) 15%, 1.5x Hype\n(4) (Health) 200, (AS) 20%, 2.5x Hype\n(5) (Health) 350, (AS) 33%, 3x Hype"
+  },
+  "DA_Heartsteel19": {
+   "name": "Heartsteel",
+   "desc": "Heartsteelメンバーはチームにボーナスを付与する。(3)で「推し」を選択してスキルを強化し、(5)で2人目の「推し」を選択する\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+  },
+  "DA_Heavenscale19": {
+   "name": "グォ・フォン",
+   "desc": "「グォ・フォン」チャンピオンはプレイヤーレベルに応じてステータスが増加する。レベル4になると巻物を1つを選んで装備でき、中にはレベル11にいたる危険な道を開くものもある。\n\n(2) 2% (AD + AP) and 2 (Armor + MR) per level.\n(3) and 2% (Health) per level.\n(4) Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a dangerous path to Level 11."
+  },
+  "DA_Illbeats19": {
+   "name": "Illbeats",
+   "desc": "ILLBEATSミキサーでデシベルを割り当て、ミキシングに応じて異なるステータスを獲得する。味方チームはミキシングの一部を獲得する。\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+  },
+  "DA_IonicSpark19": {
+   "name": "Ionic Spark",
+   "desc": "ファンが数秒ごとにIonic Sparkのメンバーにプレゼントを届け、Ionic Sparkのメンバーは体力を獲得する。プレゼントには、回復効果のある手紙、ステータスを強化する手作りギフト、そして発動ユニット数が増えると獲得できる恒久的な報酬などがある。\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Jazz19": {
+   "name": "ジャズ",
+   "desc": "発動中の特性(固有特性は除く)1個ごとに味方チームの体力とダメージ増加効果が増加する。\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+  },
+  "DA_KDA19": {
+   "name": "K/DA",
+   "desc": "「K/DA」チャンピオンは、合計スターレベルに応じて新しい曲をリリースする。戦闘開始時および戦闘中、「K/DA」の曲1曲につき強化を獲得する。\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Malzahar19_UniqueTrait": {
+   "name": "作曲家",
+   "desc": "神秘の楽器がショップに出現することがある。楽器はそれぞれチームに魔力を付与し、マルザハールに対しては効果が2倍になる。楽器を5つすべて集めてダメージ要件を満たすと、バロンナッシャーが解除される。\n\n(1) Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
+  },
+  "DA_MissFortune19_UniqueTrait": {
+   "name": "8ビット",
+   "desc": "味方チームの与ダメージがスコアとして記録されるようになる。ミス・フォーチュンのダメージは3倍で計上される。ハイスコアを更新すると報酬を獲得できる。\n\n(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000"
+  },
+  "DA_Nidalee19_UniqueTrait": {
+   "name": "マリアッチ",
+   "desc": "ニダリーはスキル使用時および体力に応じてクーガー形態とヒト形態が切り替わり、それぞれの形態で異なるスキルを使用する。\n\n(1) When Nidalee casts her Ability while above 75% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life.\n\nWhenever she drops below 50% Health, she leaps away and transforms back to Human form."
+  },
+  "DA_Nunu19_UniqueTrait": {
+   "name": "ディスコ",
+   "desc": "味方チームが時間経過と共に回復する。ヌヌ＆ウィルンプがスキルを一定回数使用すると、「ディスコ フィーバー」状態となり味方チームの攻撃速度を増加させる。\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+  },
+  "DA_OceanSong19": {
+   "name": "ビーチポップ",
+   "desc": "隣接する味方を強化する、設置可能な楽器を獲得する。強化された味方は体力を回復する。強化された「ビーチポップ」チャンピオンはさらに攻撃速度が増加し、マナを回復する。\n\n(3) 1 Instrument; (AS) 25%, (Mana) 5\n(5) 2 Instruments; (AS) 45%, (Mana) 9\n(7) AND every 10 seconds, an ocean breeze heals Beach Pop champions for (Health) 20% and grants them (Mana) 30"
+  },
+  "DA_Pentakill19": {
+   "name": "Pentakill",
+   "desc": "Pentakillのメンバーの攻撃力と魔力が増加する。最初に体力が一定値未満になった敵数体にとどめを刺し、その敵の代わりに味方のグールを召喚する\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+  },
+  "DA_Rakan19_UniqueTrait": {
+   "name": "ボーイバンド",
+   "desc": "ラカンは設置可能な自身のクローンを従える。クローンは本体の体力と与ダメージを一部受け継ぎ、本体と同じ完成アイテムとレディアントアイテムを持つ。\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+  },
+  "DA_RnB19": {
+   "name": "R&B",
+   "desc": "(1)の時、味方チームがスキルから受けるダメージが減少する。(2)ではメルとレルの魂が繋がり、メルが受けるダメージの一部がレルに与えられる。レルは、メルが与えたダメージに応じて体力を回復する。\n\n(1) Your team takes 6% less damage from Abilities.\n(2) Your strongest Mel and Rell are soul-linked. 70% of damage Mel takes is redirected to Rell. Rell heals for 25% of damage dealt by Mel."
+  },
+  "DA_Seraphine19_IndieTrait": {
+   "name": "インディー"
+  },
+  "DA_Sona19_UniqueTrait": {
+   "name": "プロデューサー",
+   "desc": "ソナをボードに配置時、出演するバンドを1つ選択し、そのバンドの特性を獲得する。\n\n(1) When Sona is fielded, choose a band to feature, gaining their trait.\n\nSona converts all bonus Attack Damage and Attack Speed into Ability Power."
+  },
+  "DA_TrueDamage19": {
+   "name": "True Damage",
+   "desc": "Aサイドで勝利するか、Bサイドで敗北するとアクセサリーを獲得する。定期的にアクセサリーを換金して報酬を受け取るか、そのまま貯め続けるかを選択でき、サイドごとに異なるボーナスが付与される。\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+  },
+  "DA_TwistedFate19_UniqueTrait": {
+   "name": "タンゴ",
+   "desc": "ツイステッド・フェイトが最も近くにいる味方を「タンゴパートナー」としてマークする。その味方は攻撃速度が増加し、ダメージを与えた敵に燃焼と負傷を付与する。戦闘開始時、ショップにいるチャンピオンの数だけカードを引く。現在のラウンドでショップが更新された場合、引いたカードに応じた戦利品を獲得する！\n\n(1) Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining 15% Attack Speed. Their damage 1% Burns and 33% Wounds enemies for 3 seconds.\n\nBurn: Deals a percent of the target’s max Health as true damage every second.\nWound: Reduces healing received."
+  },
+  "DA_Virtuosos19": {
+   "name": "クラシック",
+   "desc": "「クラシック」チャンピオンは独特な方法で敵を魅了し、ダメージ増加効果を獲得する。この効果は、魅了した敵の数に応じて時間経過と共に増加する。\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+  },
+  "DA_Zeri19_UniqueTrait": {
+   "name": "ゴス",
+   "desc": "各戦闘ごとに、最も強いゼリが初めて敵にダメージを与えると、吸血コウモリが敵の攻撃力を一部盗みゼリに持ち帰る。\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  }
+ },
+ "items": {
+  "TFT_Item_AdaptiveHelm": {
+   "name": "アダプティブ ヘルム"
+  },
+  "DA_AdaptiveHelm_Radiant": {
+   "name": "レディアント アダプティブ ヘルム"
+  },
+  "TFT_Item_ArchangelsStaff": {
+   "name": "アークエンジェル スタッフ"
+  },
+  "DA_ArchangelsStaffRadiant": {
+   "name": "レディアント アークエンジェル スタッフ"
+  },
+  "DA_Artifact_AegisOfDawn": {
+   "name": "夜明けの加護"
+  },
+  "DA_Artifact_AegisOfDusk": {
+   "name": "夕闇の加護"
+  },
+  "DA_Artifact_BlightingJewel": {
+   "name": "枯死の宝石"
+  },
+  "TFT_Item_Artifact_CappaJuice": {
+   "name": "帽子ジュース"
+  },
+  "DA_Artifact_Dawncore": {
+   "name": "ドーンコア"
+  },
+  "DA_Artifact_EternalPact": {
+   "name": "不滅の協定"
+  },
+  "DA_Artifact_Fishbones": {
+   "name": "フィッシュボーン"
+  },
+  "DA_Artifact_ForbiddenIdol": {
+   "name": "フォビドゥン アイドル"
+  },
+  "DA_Artifact_GamblersBlade": {
+   "name": "ギャンブラーの剣"
+  },
+  "DA_Artifact_GoldCollector": {
+   "name": "ゴールド コレクター"
+  },
+  "DA_Artifact_HellfireHatchet": {
+   "name": "獄炎のハチェット"
+  },
+  "DA_Artifact_HorizonFocus": {
+   "name": "ホライゾン フォーカス"
+  },
+  "DA_Artifact_Hullcrusher": {
+   "name": "ハルクラッシャー"
+  },
+  "DA_Artifact_InfinityForce": {
+   "name": "インフィニティ フォース"
+  },
+  "DA_Artifact_LichBane": {
+   "name": "リッチ ベイン"
+  },
+  "DA_Artifact_LightshieldCrest": {
+   "name": "ライトシールドのクレスト"
+  },
+  "DA_Artifact_LudensTempest": {
+   "name": "ルーデン テンペスト"
+  },
+  "DA_Artifact_Manazane": {
+   "name": "マナザネ"
+  },
+  "DA_Artifact_Mittens": {
+   "name": "ミトン"
+  },
+  "DA_Artifact_MogulsMail": {
+   "name": "モーグル メイル"
+  },
+  "DA_Artifact_NavoriFlickerblade": {
+   "name": "フリッカーブレード"
+  },
+  "DA_Artifact_RapidFireCannon": {
+   "name": "ラピッド ファイアキャノン"
+  },
+  "DA_Artifact_SeekersArmguard": {
+   "name": "シーカー アームガード"
+  },
+  "DA_Artifact_SilvermereDawn": {
+   "name": "シルバーミアの夜明け"
+  },
+  "DA_Artifact_StatikkShiv": {
+   "name": "スタティック シヴ"
+  },
+  "DA_Artifact_TheIndomitable": {
+   "name": "不屈"
+  },
+  "DA_Artifact_TitanicHydra": {
+   "name": "タイタン ハイドラ"
+  },
+  "DA_Artifact_VoidGauntlet": {
+   "name": "ヴォイド ガントレット"
+  },
+  "DA_Artifact_WitsEnd": {
+   "name": "ウィッツ エンド"
+  },
+  "DA_Artifact_ZhonyasParadox": {
+   "name": "ゾーニャの遡時計"
+  },
+  "TFT_Item_Bloodthirster": {
+   "name": "ブラッドサースター"
+  },
+  "DA_BloodthirsterRadiant": {
+   "name": "レディアント ブラッドサースター"
+  },
+  "TFT_Item_BlueBuff": {
+   "name": "ブルーバフ"
+  },
+  "DA_BlueBuffRadiant": {
+   "name": "レディアント ブルーバフ"
+  },
+  "TFT_Item_BrambleVest": {
+   "name": "ブランブル ベスト"
+  },
+  "DA_BrambleVestRadiant": {
+   "name": "レディアント ブランブル ベスト"
+  },
+  "TFT_Item_BFSword": {
+   "name": "B.F.ソード"
+  },
+  "TFT_Item_ChainVest": {
+   "name": "チェイン ベスト"
+  },
+  "TFT_Item_FryingPan": {
+   "name": "フライパン"
+  },
+  "TFT_Item_GiantsBelt": {
+   "name": "ジャイアント ベルト"
+  },
+  "TFT_Item_NeedlesslyLargeRod": {
+   "name": "ムダニ デカイ ロッド"
+  },
+  "TFT_Item_NegatronCloak": {
+   "name": "ネガトロン クローク"
+  },
+  "TFT_Item_RecurveBow": {
+   "name": "リカーブ ボウ"
+  },
+  "TFT_Item_SparringGloves": {
+   "name": "スパーリング グローブ"
+  },
+  "TFT_Item_Spatula": {
+   "name": "へら"
+  },
+  "TFT_Item_TearOfTheGoddess": {
+   "name": "女神の涙"
+  },
+  "TFT_Item_Crownguard": {
+   "name": "クラウンガード"
+  },
+  "DA_CrownguardRadiant": {
+   "name": "レディアント クラウンガード"
+  },
+  "TFT_Item_Deathblade": {
+   "name": "デスブレード"
+  },
+  "DA_DeathbladeRadiant": {
+   "name": "レディアント デスブレード"
+  },
+  "TFT_Item_DragonsClaw": {
+   "name": "ドラゴン クロウ"
+  },
+  "DA_DragonsClawRadiant": {
+   "name": "レディアント ドラゴン クロウ"
+  },
+  "TFT_Item_GuardianAngel": {
+   "name": "ナイト エッジ"
+  },
+  "DA_EdgeOfNightRadiant": {
+   "name": "レディアント ナイト エッジ"
+  },
+  "TFT_Item_SpectralGauntlet": {
+   "name": "イーブンシュラウド"
+  },
+  "DA_EvenshroudRadiant": {
+   "name": "レディアント イーブンシュラウド"
+  },
+  "TFT_Item_GargoyleStoneplate": {
+   "name": "ガーゴイル ストーンプレート"
+  },
+  "DA_GargoyleStoneplate_Radiant": {
+   "name": "レディアント ガーゴイル ストーンプレート"
+  },
+  "TFT_Item_MadredsBloodrazor": {
+   "name": "ジャイアント スレイヤー"
+  },
+  "DA_GiantSlayer_Radiant": {
+   "name": "レディアント ジャイアント スレイヤー"
+  },
+  "TFT_Item_GuinsoosRageblade": {
+   "name": "グインソー レイジブレード"
+  },
+  "DA_GuinsoosRagebladeRadiant": {
+   "name": "レディアント グインソー レイジブレード"
+  },
+  "TFT_Item_UnstableConcoction": {
+   "name": "ハンド オブ ジャスティス"
+  },
+  "DA_HandOfJusticeRadiant": {
+   "name": "レディアント ハンド オブ ジャスティス"
+  },
+  "TFT_Item_HextechGunblade": {
+   "name": "ヘクステック ガンブレード"
+  },
+  "DA_HextechGunbladeRadiant": {
+   "name": "レディアント ヘクステック ガンブレード"
+  },
+  "TFT_Item_InfinityEdge": {
+   "name": "インフィニティ エッジ"
+  },
+  "DA_InfinityEdgeRadiant": {
+   "name": "レディアント インフィニティ エッジ"
+  },
+  "TFT_Item_IonicSpark": {
+   "name": "アイオニック スパーク"
+  },
+  "DA_IonicSparkRadiant": {
+   "name": "レディアント アイオニック スパーク"
+  },
+  "DA_Item_Artifact_TalismanOfAscension": {
+   "name": "超越のタリスマン"
+  },
+  "TFT_Item_JeweledGauntlet": {
+   "name": "ジュエル ガントレット"
+  },
+  "DA_JeweledGauntletRadiant": {
+   "name": "レディアント ジュエル ガントレット"
+  },
+  "DA_Juggernaut19_Emblem": {
+   "name": "ジャガーノートの紋章"
+  },
+  "TFT_Item_RunaansHurricane": {
+   "name": "クラーケンの怒り"
+  },
+  "DA_KrakensFury_Radiant": {
+   "name": "レディアント クラーケンの怒り"
+  },
+  "TFT_Item_LastWhisper": {
+   "name": "ラスト ウィスパー"
+  },
+  "DA_LastWhisperRadiant": {
+   "name": "レディアント ラスト ウィスパー"
+  },
+  "TFT_Item_Morellonomicon": {
+   "name": "モレロノミコン"
+  },
+  "DA_MorellonomiconRadiant": {
+   "name": "レディアント モレロノミコン"
+  },
+  "TFT_Item_Leviathan": {
+   "name": "ナッシャー トゥース"
+  },
+  "DA_NashorsToothRadiant": {
+   "name": "レディアント ナッシャー トゥース"
+  },
+  "TFT_Item_FrozenHeart": {
+   "name": "プロテクターの誓い"
+  },
+  "DA_ProtectorsVowRadiant": {
+   "name": "レディアント プロテクターの誓い"
+  },
+  "TFT_Item_Quicksilver": {
+   "name": "クイックシルバー"
+  },
+  "DA_QuicksilverRadiant": {
+   "name": "レディアント クイックシルバー"
+  },
+  "TFT_Item_RabadonsDeathcap": {
+   "name": "ラバドン デスキャップ"
+  },
+  "DA_RabadonsDeathcap_Radiant": {
+   "name": "レディアント ラバドン デスキャップ"
+  },
+  "DA_RadiantLuckyItemChest": {
+   "name": "レディアント 幸運のアイテムチェスト"
+  },
+  "TFT_Item_RapidFireCannon": {
+   "name": "レッドバフ"
+  },
+  "DA_RedBuffRadiant": {
+   "name": "レディアント レッドバフ"
+  },
+  "TFT_Item_SpearOfShojin": {
+   "name": "ショウジンの矛"
+  },
+  "DA_SpearOfShojinRadiant": {
+   "name": "レディアント ショウジンの矛"
+  },
+  "TFT_Item_Redemption": {
+   "name": "スピリット ビサージュ"
+  },
+  "DA_SpiritVisage_Radiant": {
+   "name": "レディアント スピリット ビサージュ"
+  },
+  "TFT_Item_NightHarvester": {
+   "name": "揺るがぬ心"
+  },
+  "DA_SteadfastHeartRadiant": {
+   "name": "レディアント 揺るがぬ心"
+  },
+  "TFT_Item_SteraksGage": {
+   "name": "ステラックの篭手"
+  },
+  "DA_SteraksGageRadiant": {
+   "name": "レディアント ステラックの篭手"
+  },
+  "TFT_Item_PowerGauntlet": {
+   "name": "ストライカー フレイル"
+  },
+  "DA_StrikersFlailRadiant": {
+   "name": "レディアント ストライカー フレイル"
+  },
+  "TFT_Item_RedBuff": {
+   "name": "サンファイア ケープ"
+  },
+  "DA_SunfireCape_Radiant": {
+   "name": "レディアント サンファイア ケープ"
+  },
+  "TFT_Item_TacticiansRing": {
+   "name": "タクティシャンのケープ"
+  },
+  "TFT_Item_ForceOfNature": {
+   "name": "タクティシャンの王冠"
+  },
+  "TFT_Item_TacticiansScepter": {
+   "name": "タクティシャンの盾"
+  },
+  "TFT_Item_ThiefsGloves": {
+   "name": "盗賊のグローブ"
+  },
+  "DA_ThiefsGlovesRadiant": {
+   "name": "レディアント 盗賊のグローブ"
+  },
+  "TFT_Item_TitansResolve": {
+   "name": "巨人の誓い"
+  },
+  "DA_TitansResolve_Radiant": {
+   "name": "レディアント 巨人の誓い"
+  },
+  "TFT_Item_StatikkShiv": {
+   "name": "ヴォイド スタッフ"
+  },
+  "DA_VoidStaffRadiant": {
+   "name": "レディアント ヴォイド スタッフ"
+  },
+  "TFT_Item_WarmogsArmor": {
+   "name": "ワーモグ アーマー"
+  },
+  "DA_WarmogsArmorRadiant": {
+   "name": "レディアント ワーモグ アーマー"
+  }
+ },
+ "augments": {
+  "DA_AugmentedPower": {
+   "name": "オーグメントパワー"
+  },
+  "DA_BackupBows": {
+   "name": "援護の弓"
+  },
+  "DA_BandOfThieves": {
+   "name": "盗賊団"
+  },
+  "DA_BoxingLessons": {
+   "name": "ボクシングのレッスン"
+  },
+  "DA_BranchingOut": {
+   "name": "構成拡大+"
+  },
+  "DA_BranchingOutPlus": {
+   "name": "構成拡大+"
+  },
+  "DA_CalledShot": {
+   "name": "コールショット"
+  },
+  "DA_CaretakersAlly": {
+   "name": "庇護者のお供"
+  },
+  "DA_CarveAPath": {
+   "name": "道を切り拓け"
+  },
+  "DA_CognitiveTax": {
+   "name": "コグニティブ タックス"
+  },
+  "DA_CognitiveTaxPlus": {
+   "name": "コグニティブ タックス"
+  },
+  "DA_ComponentBuffet": {
+   "name": "素材ビュッフェ"
+  },
+  "DA_Corrosion": {
+   "name": "腐食"
+  },
+  "DA_CraftedCrafting": {
+   "name": "巧みなクラフト"
+  },
+  "DA_Dummify": {
+   "name": "ダミー化"
+  },
+  "DA_Expedition": {
+   "name": "エクスペディション"
+  },
+  "DA_ExtraBuckles": {
+   "name": "追加のバックル"
+  },
+  "DA_FeelingLucky": {
+   "name": "ツイてる気分"
+  },
+  "DA_FeelingLuckyPlus": {
+   "name": "ツイてる気分"
+  },
+  "DA_FindYourCenter": {
+   "name": "ここがセンター"
+  },
+  "DA_FlowingTears": {
+   "name": "流れる涙"
+  },
+  "DA_FocusedFire": {
+   "name": "集中砲火"
+  },
+  "DA_ForgeAFriend": {
+   "name": "友を鍛える"
+  },
+  "DA_IronAssets": {
+   "name": "カナとカネ"
+  },
+  "DA_ItemGrabBag": {
+   "name": "アイテム福袋"
+  },
+  "DA_KickStart": {
+   "name": "キックスタート"
+  },
+  "DA_Kingslayer": {
+   "name": "王殺し"
+  },
+  "DA_LateGameSpecialist": {
+   "name": "レイトゲーム スペシャリスト"
+  },
+  "DA_LatentForge": {
+   "name": "未来の鍛冶場"
+  },
+  "DA_MissedConnections": {
+   "name": "ミスコネクション"
+  },
+  "DA_OneTwoFive": {
+   "name": "ワン、ツー、ファイブ！"
+  },
+  "DA_PandorasBench": {
+   "name": "パンドラのベンチ"
+  },
+  "DA_PandorasItemsI": {
+   "name": "パンドラのアイテム"
+  },
+  "DA_PartialAscension": {
+   "name": "不完全アセンション"
+  },
+  "DA_PatienceIsAVirtue": {
+   "name": "忍耐の美徳"
+  },
+  "DA_Recombobulator": {
+   "name": "混乱回復装置"
+  },
+  "DA_RollingForDays": {
+   "name": "ローリングデイズ"
+  },
+  "DA_SilverDestiny": {
+   "name": "シルバーの運命"
+  },
+  "DA_SilverDestinyPlus": {
+   "name": "シルバーの運命"
+  },
+  "DA_SilverDestinyPlusPlus": {
+   "name": "シルバーの運命"
+  },
+  "DA_SilverSpoon": {
+   "name": "銀の匙"
+  },
+  "DA_SliceOfLife": {
+   "name": "普通の日々"
+  },
+  "DA_SlightlyMagicRoll": {
+   "name": "ちょっとだけ魔法のダイス"
+  },
+  "DA_SmallGrabBag": {
+   "name": "小さな福袋"
+  },
+  "DA_StaffSmith1": {
+   "name": "杖鍛冶"
+  },
+  "DA_StandUnited": {
+   "name": "一致団結"
+  },
+  "DA_SwordSmith1": {
+   "name": "剣鍛冶"
+  },
+  "DA_TeamBuilding": {
+   "name": "チーム構築"
+  },
+  "DA_TheTower": {
+   "name": "ザ・タワー"
+  },
+  "DA_TwinGuardians": {
+   "name": "ツインガーディアン"
+  },
+  "DA_YoungAndWildAndFree": {
+   "name": "自由奔放"
+  },
+  "DA_AdvancedLoan": {
+   "name": "前借り"
+  },
+  "DA_AdvancedLoanPlus": {
+   "name": "前借り"
+  },
+  "DA_AllThatShimmers": {
+   "name": "黄金の輝き+"
+  },
+  "DA_AllThatShimmers+": {
+   "name": "黄金の輝き+"
+  },
+  "DA_ArcaneViktory": {
+   "name": "Arcane ビクタリー"
+  },
+  "DA_Ascension": {
+   "name": "アセンション"
+  },
+  "DA_BacklineBlueprint": {
+   "name": "後衛の設計図"
+  },
+  "DA_BigGrabBag": {
+   "name": "大きな福袋"
+  },
+  "DA_BirthdayReunion": {
+   "name": "バースデー リユニオン"
+  },
+  "DA_BodyguardTraining": {
+   "name": "ボディーガードの訓練"
+  },
+  "DA_BoosterPack": {
+   "name": "ブースターパック"
+  },
+  "DA_BoosterPackPlus": {
+   "name": "ブースターパック"
+  },
+  "DA_BoosterPackPlusPlus": {
+   "name": "ブースターパック"
+  },
+  "DA_CalculatedLoss": {
+   "name": "戦略的敗北"
+  },
+  "DA_CaretakersFavor": {
+   "name": "庇護者の祝福"
+  },
+  "DA_CelestialBlessingII": {
+   "name": "天の祝福 II"
+  },
+  "DA_ChallengersGrace": {
+   "name": "挑戦者の気品"
+  },
+  "DA_ClearMind": {
+   "name": "明鏡止水"
+  },
+  "DA_ClockworkAccelerator": {
+   "name": "時計仕掛けの加速装置"
+  },
+  "DA_ClutteredMind": {
+   "name": "乱れる思考"
+  },
+  "DA_CognitiveOverload": {
+   "name": "コグニティブ オーバーロード"
+  },
+  "DA_ConstructACompanion": {
+   "name": "コンパニオン作成"
+  },
+  "DA_CookingPot": {
+   "name": "料理鍋"
+  },
+  "DA_CryMeARiver": {
+   "name": "好きなだけ泣くがいい"
+  },
+  "DA_CyberneticImplants_Gold": {
+   "name": "サイバネティック インプラント"
+  },
+  "DA_CyberneticUplink_Gold": {
+   "name": "サイバネティック アップリンク"
+  },
+  "DA_DoubleTrouble": {
+   "name": "ダブルトラブル"
+  },
+  "DA_DuoQueue": {
+   "name": "デュオキュー"
+  },
+  "DA_EarlyLearnings": {
+   "name": "早期教育"
+  },
+  "DA_ElectrochargeII": {
+   "name": "放電 II"
+  },
+  "DA_EpicRolldown": {
+   "name": "エピックなロールダウン"
+  },
+  "DA_Epoch": {
+   "name": "エポック"
+  },
+  "DA_EpochPlus": {
+   "name": "エポック"
+  },
+  "DA_ExclusiveCustomization": {
+   "name": "限定カスタマイズ"
+  },
+  "DA_ExplosiveGrowth": {
+   "name": "爆発的成長"
+  },
+  "DA_ExplosiveGrowthPlus": {
+   "name": "爆発的成長"
+  },
+  "DA_FrontlineFoundation": {
+   "name": "前衛の礎"
+  },
+  "DA_GainGold": {
+   "name": "21ゴールドを獲得"
+  },
+  "DA_GildedSteel": {
+   "name": "金ピカの鋼"
+  },
+  "DA_GlassCannon_Gold": {
+   "name": "グラスキャノン II"
+  },
+  "DA_GoldDestiny": {
+   "name": "ゴールドの運命"
+  },
+  "DA_GoldDestinyPlus": {
+   "name": "ゴールドの運命"
+  },
+  "DA_GroupHugII": {
+   "name": "みんなでハグ II"
+  },
+  "DA_HardBargain": {
+   "name": "値切り上手"
+  },
+  "DA_HealingOrbsII": {
+   "name": "ヒーリングオーブ II"
+  },
+  "DA_HeartOfSteel": {
+   "name": "鋼の心"
+  },
+  "DA_HeroicGrabBag": {
+   "name": "英雄のラッキーバッグ"
+  },
+  "DA_HeroicGrabBagPlus": {
+   "name": "英雄のラッキーバッグ"
+  },
+  "DA_HeroicGrabBagPlusPlus": {
+   "name": "英雄のラッキーバッグ"
+  },
+  "DA_Hustler": {
+   "name": "ハスラー"
+  },
+  "DA_InfinityProtection": {
+   "name": "インフィニティの守護"
+  },
+  "DA_KnowYourEnemy": {
+   "name": "敵を知れ"
+  },
+  "DA_LateGameScaling": {
+   "name": "レイトゲーム スケーリング"
+  },
+  "DA_LegionOfThrees": {
+   "name": "3の軍団"
+  },
+  "DA_MagicRoll": {
+   "name": "魔法のダイス"
+  },
+  "DA_MakeshiftArmorII": {
+   "name": "即席アーマー II"
+  },
+  "DA_MaliciousMonetization": {
+   "name": "邪悪な収益化"
+  },
+  "DA_MaxBuild": {
+   "name": "マックスビルド"
+  },
+  "DA_MoneyHungryPlus": {
+   "name": "金に飢えし者"
+  },
+  "DA_MoneyHungry_NotBroken": {
+   "name": "金に飢えし者"
+  },
+  "DA_NoScoutNoPivot": {
+   "name": "偵察なし、変更なし"
+  },
+  "DA_PandorasItemsIIMinus": {
+   "name": "パンドラのアイテム II"
+  },
+  "DA_PandorasItemsIIPlus": {
+   "name": "パンドラのアイテム II"
+  },
+  "DA_PandorasItemsIIPlusPlus": {
+   "name": "パンドラのアイテム II"
+  },
+  "DA_PatientStudy": {
+   "name": "研究熱心"
+  },
+  "DA_Pilfer": {
+   "name": "窃盗"
+  },
+  "DA_PlotArmor": {
+   "name": "主人公補正"
+  },
+  "DA_PortableForge": {
+   "name": "ポータブル フォージ"
+  },
+  "DA_PromisedProtection": {
+   "name": "確約された守護"
+  },
+  "DA_Replication": {
+   "name": "複製"
+  },
+  "DA_SalvageBin": {
+   "name": "回収箱+"
+  },
+  "DA_SalvageBinPlus": {
+   "name": "回収箱+"
+  },
+  "DA_SeraphimsStaff": {
+   "name": "セラフィムの杖"
+  },
+  "DA_Slammin": {
+   "name": "叩きつけ"
+  },
+  "DA_SlamminPlus": {
+   "name": "叩きつけ"
+  },
+  "DA_SoloLeveling": {
+   "name": "俺だけレベルアップ"
+  },
+  "DA_SoloPlate": {
+   "name": "一人前プレート"
+  },
+  "DA_SpeedyDoubleKill": {
+   "name": "高速ダブルキル"
+  },
+  "DA_SpiritOfRedemption": {
+   "name": "リデンプションの魂"
+  },
+  "DA_SpreadingRoots": {
+   "name": "広がる根+"
+  },
+  "DA_SpreadingRootsPlus": {
+   "name": "広がる根+"
+  },
+  "DA_TheGoldenDragon": {
+   "name": "黄金の龍"
+  },
+  "DA_TimeSkip": {
+   "name": "時間スキップ"
+  },
+  "DA_TonsOfStatsI": {
+   "name": "ステータスマシマシ"
+  },
+  "DA_TradeSector": {
+   "name": "トレードセクター+"
+  },
+  "DA_TradeSectorPlus": {
+   "name": "トレードセクター+"
+  },
+  "DA_URF": {
+   "name": "U.R.F."
+  },
+  "DA_Warpath": {
+   "name": "出陣"
+  },
+  "DA_WorththeWait": {
+   "name": "待つ価値あり"
+  },
+  "DA_WovenMagic": {
+   "name": "紡がれし魔法"
+  },
+  "DA_BandOfThievesII": {
+   "name": "盗賊団 II++"
+  },
+  "DA_BandOfThievesIIPlus": {
+   "name": "盗賊団 II++"
+  },
+  "DA_BandOfThievesIIPlusPlus": {
+   "name": "盗賊団 II++"
+  },
+  "DA_BaronsLair": {
+   "name": "バロンの巣"
+  },
+  "DA_BeltOverflow": {
+   "name": "ベルト オーバーフロー"
+  },
+  "DA_BirthdayPresent": {
+   "name": "バースデープレゼント"
+  },
+  "DA_BronzeForLifeII": {
+   "name": "生涯ブロンズ II"
+  },
+  "DA_BuildABud": {
+   "name": "仲間を作ろう"
+  },
+  "DA_BuriedTreasuresIII": {
+   "name": "埋もれた宝物 III"
+  },
+  "DA_CallToChaos": {
+   "name": "混沌への呼び声"
+  },
+  "DA_CelestialBlessingIII": {
+   "name": "天の祝福 III"
+  },
+  "DA_ComebackStory": {
+   "name": "逆転劇"
+  },
+  "DA_CommerceCore": {
+   "name": "コマース コア"
+  },
+  "DA_CursedCrown": {
+   "name": "カースドのクラウン"
+  },
+  "DA_DeadlierBlades": {
+   "name": "デッドリアー ブレード"
+  },
+  "DA_DeadlierCaps": {
+   "name": "もっと怖いキャップ"
+  },
+  "DA_ExpectedUnexpectedness": {
+   "name": "想定内の意外性"
+  },
+  "DA_Flexible": {
+   "name": "柔軟性"
+  },
+  "DA_ForgedInStrength": {
+   "name": "力に鍛えられしもの"
+  },
+  "DA_GiantAndMighty": {
+   "name": "ジャイアント&マイティ"
+  },
+  "DA_GoingLong": {
+   "name": "思惑買い"
+  },
+  "DA_GoldenEgg": {
+   "name": "金のタマゴ"
+  },
+  "DA_GoldenGamble": {
+   "name": "黄金の博打++"
+  },
+  "DA_GoldenGamblePlus": {
+   "name": "黄金の博打++"
+  },
+  "DA_GoldenGamblePlusPlus": {
+   "name": "黄金の博打++"
+  },
+  "DA_HedgeFund": {
+   "name": "ヘッジファンド+"
+  },
+  "DA_HoldTheLine": {
+   "name": "前線維持"
+  },
+  "DA_InvestedPlus": {
+   "name": "投資完了+"
+  },
+  "DA_InvestedPlusPlus": {
+   "name": "投資完了+"
+  },
+  "DA_InvestmentStrategy": {
+   "name": "投資戦略 II"
+  },
+  "DA_JeweledLotus_II": {
+   "name": "ジュエル ロータス II"
+  },
+  "DA_LevelUp": {
+   "name": "レベルアップ！"
+  },
+  "DA_LivingForge": {
+   "name": "歩く鍛冶場"
+  },
+  "DA_LuckyGloves": {
+   "name": "ラッキーグローブ"
+  },
+  "DA_LuckyGlovesPlus": {
+   "name": "ラッキーグローブ"
+  },
+  "DA_LuxurySubscription": {
+   "name": "豪華なサブスク"
+  },
+  "DA_Min_Max": {
+   "name": "ミニマックス"
+  },
+  "DA_MoneyMonsoon": {
+   "name": "金のモンスーン"
+  },
+  "DA_OneBuffTwoBuff": {
+   "name": "バフが1つ、バフが2つ"
+  },
+  "DA_PandorasItemsIII": {
+   "name": "パンドラのアイテム III"
+  },
+  "DA_PrismaticDestiny": {
+   "name": "プリズムの運命"
+  },
+  "DA_PrismaticDestinyPlus": {
+   "name": "プリズムの運命"
+  },
+  "DA_PrismaticTicket": {
+   "name": "プリズムチケット"
+  },
+  "DA_RadiantRascal": {
+   "name": "輝く悪党"
+  },
+  "DA_RadiantRelic": {
+   "name": "レディアントの遺物"
+  },
+  "DA_Retribution": {
+   "name": "報復"
+  },
+  "DA_ShimmerscaleEssence": {
+   "name": "シマースケールのエッセンス"
+  },
+  "DA_ShoppingSpree": {
+   "name": "買い物三昧"
+  },
+  "DA_SoulAwakening": {
+   "name": "ソウルの目覚め"
+  },
+  "DA_SweetTreats": {
+   "name": "甘いおやつ"
+  },
+  "DA_SwordOverflow": {
+   "name": "ソード オーバーフロー"
+  },
+  "DA_TacticiansKitchen": {
+   "name": "タクティシャンの台所"
+  },
+  "DA_TheTraitTree": {
+   "name": "特性の木+"
+  },
+  "DA_TheTraitTreePlus": {
+   "name": "特性の木+"
+  },
+  "DA_TonsOfStatsII": {
+   "name": "ステータスマシマシ"
+  },
+  "DA_UpwardMobility": {
+   "name": "上方移動"
+  },
+  "DA_UrfsGrabBag": {
+   "name": "アーフの福袋"
+  },
+  "DA_WandOverflow": {
+   "name": "ワンド オーバーフロー"
+  },
+  "DA_WeStickTogether": {
+   "name": "いつでも一緒"
+  },
+  "DA_WorththeWaitII": {
+   "name": "待つ価値あり II"
+  }
+ }
+}

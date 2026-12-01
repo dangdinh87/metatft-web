@@ -23,6 +23,7 @@ import type { DetailRoute } from '../../components/details/detailTypes';
 import type { PageTab } from '../../components/Navbar';
 import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { EntityLocaleTable } from '../i18n/entity-locale';
+import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp-name';
 import { listCanonicalEntityIds } from './entity-slugs';
 import { HUB_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
@@ -302,8 +303,23 @@ function nonNull<T>(v: T | null | undefined): v is T {
   return v != null;
 }
 
+/** English → localized trait/champion names for the active table (comp titles are built from them). */
+const swapsByTable = new WeakMap<EntityLocaleTable, NameSwaps>();
+function compSwaps(): NameSwaps | null {
+  if (!activeTable) return null;
+  let swaps = swapsByTable.get(activeTable);
+  if (!swaps) {
+    const t = activeTable;
+    swaps = buildNameSwaps(tftData, (api) => t.champions[api]?.name ?? t.traits[api]?.name);
+    swapsByTable.set(t, swaps);
+  }
+  return swaps;
+}
+
 function compName(lang: SiteLang, c: MetaComp): string {
-  return usesEn(lang) ? c.nameEn || c.name : c.name;
+  const name = usesEn(lang) ? c.nameEn || c.name : c.name;
+  const swaps = usesEn(lang) ? compSwaps() : null;
+  return swaps ? swapNames(name, swaps) : name;
 }
 
 const sortComps = rankComps;
@@ -992,8 +1008,11 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
   const bandHtml = `<ul class="mt-3 grid gap-2 text-[13px] leading-snug text-[#C9CDD4]">${bands
     .map((b) => {
       const mech = BAND_MECHANICS[b.nameEn];
-      const names = b.champions.map((c) => (en ? c.nameEn || c.name : c.name)).join(', ');
-      return `<li><strong class="text-[#E4E7EC]">${escapeHtml(en ? b.nameEn : b.name)}</strong> <span class="text-[#848B98]">(${escapeHtml(b.breakpoints.join('/'))})</span>${mech ? ` ${escapeHtml(en ? mech.en : mech.vi)}.` : ''} <span class="text-[#848B98]">${escapeHtml(names)}</span></li>`;
+      // ko/ja/…: Riot's localized trait name and intro from the locale table, when it has them
+      const localized = tableEntry(b.apiName);
+      const blurb = localized?.desc ? localized.desc.split('\n\n')[0] : mech ? (en ? mech.en : mech.vi) : '';
+      const names = b.champions.map((c) => loc(lang, c)).join(', ');
+      return `<li><strong class="text-[#E4E7EC]">${escapeHtml(loc(lang, b))}</strong> <span class="text-[#848B98]">(${escapeHtml(b.breakpoints.join('/'))})</span>${blurb ? ` ${escapeHtml(/[.。!！?？]$/.test(blurb) ? blurb : `${blurb}.`)}` : ''} <span class="text-[#848B98]">${escapeHtml(names)}</span></li>`;
     })
     .join('')}</ul>`;
   return {

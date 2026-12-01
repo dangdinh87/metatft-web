@@ -1,0 +1,1363 @@
+{
+ "set": 19,
+ "locale": "ko",
+ "partial": true,
+ "champions": {
+  "DA_Ahri19": {
+   "name": "아리"
+  },
+  "DA_AkaliKDA19": {
+   "name": "아칼리"
+  },
+  "DA_Akali_TrueDamage19": {
+   "name": "아칼리"
+  },
+  "DA_Alistar19": {
+   "name": "알리스타"
+  },
+  "DA_Alune19": {
+   "name": "알룬"
+  },
+  "DA_Amumu19": {
+   "name": "아무무"
+  },
+  "DA_Annie19": {
+   "name": "애니"
+  },
+  "DA_Aphelios19": {
+   "name": "아펠리오스"
+  },
+  "DA_Ashe19": {
+   "name": "애쉬"
+  },
+  "DA_Aurora19": {
+   "name": "오로라"
+  },
+  "DA_Bard19": {
+   "name": "바드"
+  },
+  "DA_BaronNashor19": {
+   "name": "내셔 남작"
+  },
+  "DA_Braum19": {
+   "name": "브라움"
+  },
+  "DA_Briar19": {
+   "name": "브라이어"
+  },
+  "DA_Camille19": {
+   "name": "카밀"
+  },
+  "DA_DrMundo19": {
+   "name": "문도 박사"
+  },
+  "DA_Draven19": {
+   "name": "드레이븐"
+  },
+  "DA_Ekko19": {
+   "name": "에코"
+  },
+  "DA_Elise19": {
+   "name": "엘리스"
+  },
+  "DA_Evelynn19": {
+   "name": "이블린"
+  },
+  "DA_Ezreal19": {
+   "name": "이즈리얼"
+  },
+  "DA_Galio19": {
+   "name": "갈리오"
+  },
+  "DA_Garen19": {
+   "name": "가렌"
+  },
+  "DA_Gnar19": {
+   "name": "나르"
+  },
+  "DA_Gragas19": {
+   "name": "그라가스"
+  },
+  "DA_Graves19": {
+   "name": "그레이브즈"
+  },
+  "DA_Gwen19": {
+   "name": "그웬"
+  },
+  "DA_Illaoi19": {
+   "name": "일라오이"
+  },
+  "DA_Janna19": {
+   "name": "잔나"
+  },
+  "DA_Jax19": {
+   "name": "잭스"
+  },
+  "DA_Jhin19": {
+   "name": "진"
+  },
+  "DA_Jinx19": {
+   "name": "징크스"
+  },
+  "DA_KSante19": {
+   "name": "크산테"
+  },
+  "DA_Kaisa19": {
+   "name": "카이사"
+  },
+  "DA_Karthus19": {
+   "name": "카서스"
+  },
+  "DA_Katarina19": {
+   "name": "카타리나"
+  },
+  "DA_Kayle19": {
+   "name": "케일"
+  },
+  "DA_Kayn19": {
+   "name": "케인"
+  },
+  "DA_Kennen19": {
+   "name": "케넨"
+  },
+  "DA_Kobuko19": {
+   "name": "코부코"
+  },
+  "DA_LeeSin19": {
+   "name": "리 신"
+  },
+  "DA_Leona19": {
+   "name": "레오나"
+  },
+  "DA_Lillia19": {
+   "name": "릴리아"
+  },
+  "DA_Locke19": {
+   "name": "로크"
+  },
+  "DA_Lucian19": {
+   "name": "루시안"
+  },
+  "DA_Lulu19": {
+   "name": "룰루"
+  },
+  "DA_Lux19": {
+   "name": "럭스"
+  },
+  "DA_Malzahar19": {
+   "name": "말자하"
+  },
+  "DA_Mel19": {
+   "name": "9멜"
+  },
+  "DA_MissFortune19": {
+   "name": "미스 포츈"
+  },
+  "DA_Mordekaiser19": {
+   "name": "모데카이저"
+  },
+  "DA_Nasus19": {
+   "name": "나서스"
+  },
+  "DA_Neeko19": {
+   "name": "니코"
+  },
+  "DA_Nidalee19": {
+   "name": "니달리"
+  },
+  "DA_Nunu19": {
+   "name": "누누와 윌럼프"
+  },
+  "DA_Olaf19": {
+   "name": "올라프"
+  },
+  "DA_Pyke19": {
+   "name": "파이크"
+  },
+  "DA_Qiyana19": {
+   "name": "키아나"
+  },
+  "DA_Rakan19": {
+   "name": "라칸"
+  },
+  "DA_Rell19": {
+   "name": "렐"
+  },
+  "DA_RenataGlasc19": {
+   "name": "레나타 글라스크"
+  },
+  "DA_Renekton19": {
+   "name": "레넥톤"
+  },
+  "DA_Samira19": {
+   "name": "사미라"
+  },
+  "DA_Senna19": {
+   "name": "세나"
+  },
+  "DA_SeraphineIndie19": {
+   "name": "세라핀"
+  },
+  "DA_Sett19": {
+   "name": "세트"
+  },
+  "DA_Shyvana19": {
+   "name": "쉬바나"
+  },
+  "DA_Smeech19": {
+   "name": "스미치"
+  },
+  "DA_Sona19": {
+   "name": "소나"
+  },
+  "DA_Swain19": {
+   "name": "스웨인"
+  },
+  "DA_Syndra19": {
+   "name": "신드라"
+  },
+  "DA_Taliyah19": {
+   "name": "탈리야"
+  },
+  "DA_Taric19": {
+   "name": "타릭"
+  },
+  "DA_Teemo19": {
+   "name": "티모"
+  },
+  "DA_Thresh19": {
+   "name": "쓰레쉬"
+  },
+  "DA_Tibbers19": {
+   "name": "티버"
+  },
+  "DA_Tristana19": {
+   "name": "트리스타나"
+  },
+  "DA_TwistedFate19": {
+   "name": "트위스티드 페이트"
+  },
+  "DA_Varus19": {
+   "name": "바루스"
+  },
+  "DA_Vayne19": {
+   "name": "베인"
+  },
+  "DA_Vi19": {
+   "name": "바이"
+  },
+  "DA_Viego19": {
+   "name": "비에고"
+  },
+  "DA_Vladimir19": {
+   "name": "블라디미르"
+  },
+  "DA_Wukong19": {
+   "name": "오공"
+  },
+  "DA_Xayah19": {
+   "name": "자야"
+  },
+  "DA_Yasuo19": {
+   "name": "야스오"
+  },
+  "DA_Yone19": {
+   "name": "요네"
+  },
+  "DA_Yorick19": {
+   "name": "요릭"
+  },
+  "DA_Yunara19": {
+   "name": "유나라"
+  },
+  "DA_Yuumi19": {
+   "name": "유미"
+  },
+  "DA_Zac19": {
+   "name": "자크"
+  },
+  "DA_Zeri19": {
+   "name": "제리"
+  },
+  "DA_Ziggs19": {
+   "name": "직스"
+  },
+  "DA_Zoe19": {
+   "name": "조이"
+  }
+ },
+ "traits": {
+  "DA_Alistar19_UniqueTrait": {
+   "name": "컨트리",
+   "desc": "전투 시작 시, 가장 강한 아군 알리스타가 추가 체력이 기준치 이상일 경우 내구력을 얻습니다.\n\n(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability."
+  },
+  "DA_Amumu19_UniqueTrait": {
+   "name": "이모키드",
+   "desc": "전투 시작 시 인접한 아군이 없으면 아무무가 방어력 및 마법 저항력을 얻습니다. 이 효과는 아무무의 별 레벨에 따라 증가합니다.\n\n(1) Amumu gains 25/40/55 Armor and Magic Resist if he starts combat with no adjacent allies."
+  },
+  "DA_BaronNashor19_UniqueTrait": {
+   "name": "원 몬스터 밴드",
+   "desc": "내셔 남작은 2개의 팀 슬롯을 차지하며 저지 불가 상태입니다. 첫 번째 스킬 사용 후 모든 적으로부터 공격력, 주문력, 공격 속도, 치명타 확률을 훔칩니다.\n\n(1) Baron Nashor takes up 2 team slots and is unstoppable.\n\nAfter the first time Baron Nashor casts, he envelops the board in song, stealing 5% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies."
+  },
+  "DA_DemonVision19": {
+   "name": "락",
+   "desc": "아군 락 챔피언과 함께 강해지는 지옥의 우상을 소환합니다. 높은 특성 구간에서는 락 유닛 피해를 통해 체력을 회복하고 강력한 불꽃을 날리며 주기적으로 주변 적에게 폭발을 일으킵니다.\n\n(3) Summon the Infernal Idol.\n(4) He heals for 10% of damage dealt by Rock champions.\n(5) On cast, he fires a massive blast through the most enemies!\n(7) Every 3 seconds he lives, 2 bolts blast nearby enemies, repeating 18% of damage dealt by Rock champions as magic damage."
+  },
+  "DA_DrMundo19_UniqueTrait": {
+   "name": "음반계 거물",
+   "desc": "즉시 및 주기적으로 음반 계약을 얻습니다. 계약한 챔피언은 피해 증폭을 얻고, 적을 처치할 때마다 문도 박사에게 영구히 체력을 부여합니다.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched."
+  },
+  "DA_EDM19": {
+   "name": "EDM",
+   "desc": "EDM 스킬이 더 세지고, 나아지고, 빨라지고, 강해집니다.\n\n(2) EDM Abilities become harder, better, faster, and stronger."
+  },
+  "DA_Garen19_UniqueTrait": {
+   "name": "신스웨이브",
+   "desc": "체력이 떨어지면 가렌은 해당 전투에서 받은 체력 회복 및 보호막 흡수량에 비례해 보호막을 얻습니다.\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+  },
+  "DA_GlitterBomb19": {
+   "name": "하이퍼팝",
+   "desc": "하이퍼팝 챔피언은 체력 및 공격 속도를 얻습니다. 플레이어 대상 전투 후 별 레벨 및 처치 관여 횟수에 따라 열광을 생성하며, 새로운 열광 레벨에 도달하면 보상을 획득합니다.\n\n(2) (Health) 100, (AS) 10%\n(3) (Health) 150, (AS) 15%, 1.5x Hype\n(4) (Health) 200, (AS) 20%, 2.5x Hype\n(5) (Health) 350, (AS) 33%, 3x Hype"
+  },
+  "DA_Heartsteel19": {
+   "name": "Heartsteel",
+   "desc": "HEARTSTEEL 멤버는 아군에게 추가 효과를 부여합니다. (3) 구간에서 최애를 선택해 스킬을 강화합니다. (5) 구간에서 두 번째 최애를 선택합니다.\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+  },
+  "DA_Heavenscale19": {
+   "name": "고풍",
+   "desc": "고풍 챔피언은 플레이어 레벨에 비례해 능력치를 얻습니다. (4) 구간에서 장착할 두루마리를 선택합니다. 이 중에는 11레벨로 향하는 위험한 길을 열어주는 두루마리도 포함되어 있습니다.\n\n(2) 2% (AD + AP) and 2 (Armor + MR) per level.\n(3) and 2% (Health) per level.\n(4) Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a dangerous path to Level 11."
+  },
+  "DA_Illbeats19": {
+   "name": "일류 비트",
+   "desc": "일류 비트 믹서를 이용해 데시벨을 배정하고 조정한 믹스에 따라 일류 비트 챔피언에게 다양한 능력치가 부여됩니다. 아군은 믹스의 일부를 얻습니다.\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+  },
+  "DA_IonicSpark19": {
+   "name": "Ionic Spark",
+   "desc": "몇 초마다 팬들이 Ionic Spark 멤버에게 선물을 전달하며, Ionic Spark 멤버는 체력을 얻습니다. 선물에는 체력 회복 편지, 능력치 강화 맞춤형 선물 및 높은 특성 구간 달성 시 획득하는 영구 보상이 포함됩니다.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Jazz19": {
+   "name": "재즈",
+   "desc": "활성화된 특성 (고유 특성 제외) 하나당 아군이 추가 체력 및 피해 증폭을 얻습니다.\n\n(2) 1.5% (Health), 1% (Damage Amp)\n(3) 2.5% (Health), 1.5% (Damage Amp)\n(4) 3% (Health), 2% (Damage Amp)"
+  },
+  "DA_KDA19": {
+   "name": "K/DA",
+   "desc": "K/DA 챔피언은 별 레벨 총합에 따라 신곡을 발표합니다. 전투 시작 시 및 전투 중에 보유한 노래마다 위력을 얻습니다.\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+  },
+  "DA_Malzahar19_UniqueTrait": {
+   "name": "작곡가",
+   "desc": "신비로운 악기가 상점에 등장할 수 있습니다. 각 악기는 아군에게 주문력을 제공합니다. 말자하에게는 두 배로 적용됩니다. 악기 5개를 모두 모으고 요구 피해량을 달성하면 내셔 남작이 해금됩니다.\n\n(1) Mystical Instruments can appear in your Shop. There is one of each rarity.\n\nFor each one you have, your team gains 3% Ability Power. Malzahar gains double.\n\nIf he has dealt 60000 damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor."
+  },
+  "DA_MissFortune19_UniqueTrait": {
+   "name": "8비트",
+   "desc": "미스 포츈은 아군이 입힌 피해량으로 점수를 기록하며, 미스 포츈의 피해량은 세 배로 계산됩니다. 고득점을 경신하면 상품을 획득합니다.\n\n(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000"
+  },
+  "DA_Nidalee19_UniqueTrait": {
+   "name": "마리아치",
+   "desc": "니달리는 스킬을 사용할 때마다 쿠거 형태 및 인간 형태를 오갑니다. 형태에 따라 다른 스킬을 사용합니다.\n\n(1) When Nidalee casts her Ability while above 75% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life.\n\nWhenever she drops below 50% Health, she leaps away and transforms back to Human form."
+  },
+  "DA_Nunu19_UniqueTrait": {
+   "name": "디스코",
+   "desc": "아군이 지속적으로 체력을 회복합니다. 누누와 윌럼프가 스킬을 특정 횟수만큼 사용하면 디스코 열풍에 돌입해 아군에게 공격 속도를 부여합니다.\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+  },
+  "DA_OceanSong19": {
+   "name": "비치 팝",
+   "desc": "전장에 놓을 수 있는 악기를 획득합니다. 악기는 인접한 아군을 강화합니다. 강화된 아군은 체력을 재생합니다. 또한 강화된 비치 팝 챔피언은 공격 속도를 얻고 마나를 재생합니다.\n\n(3) 1 Instrument; (AS) 25%, (Mana) 5\n(5) 2 Instruments; (AS) 45%, (Mana) 9\n(7) AND every 10 seconds, an ocean breeze heals Beach Pop champions for (Health) 20% and grants them (Mana) 30"
+  },
+  "DA_Pentakill19": {
+   "name": "펜타킬",
+   "desc": "펜타킬 멤버는 공격력 및 주문력을 얻습니다. 체력이 기준값 아래로 떨어진 처음 적 몇 명이 처형되고 아군 구울로 대체됩니다.\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+  },
+  "DA_Rakan19_UniqueTrait": {
+   "name": "보이 밴드",
+   "desc": "라칸은 전장에 놓을 수 있는 분신과 함께 등장합니다. 분신은 라칸의 체력 및 피해량 일부를 지니며, 라칸이 장착한 완성 아이템과 찬란한 아이템을 복제합니다.\n\n(1) Rakan is accompanied by 2 placeable clones that have 50% of his max Health, deal 30% damage, and copy his completed, Radiant, and Emblem items."
+  },
+  "DA_RnB19": {
+   "name": "R&B",
+   "desc": "(1) 구간에서 아군이 스킬로 받는 피해가 감소합니다. (2) 구간에서 멜과 렐이 영혼 연결 상태가 됩니다. 멜이 받는 피해의 일부가 렐에게 전가되고, 렐은 멜이 입힌 피해량에 비례해 체력을 회복합니다.\n\n(1) Your team takes 6% less damage from Abilities.\n(2) Your strongest Mel and Rell are soul-linked. 70% of damage Mel takes is redirected to Rell. Rell heals for 25% of damage dealt by Mel."
+  },
+  "DA_Seraphine19_IndieTrait": {
+   "name": "인디"
+  },
+  "DA_Sona19_UniqueTrait": {
+   "name": "프로듀서",
+   "desc": "소나를 배치하면, 참여할 밴드를 선택하고 해당 밴드의 특성을 얻습니다.\n\n(1) When Sona is fielded, choose a band to feature, gaining their trait.\n\nSona converts all bonus Attack Damage and Attack Speed into Ability Power."
+  },
+  "DA_TrueDamage19": {
+   "name": "True Damage",
+   "desc": "A면에서 승리 시 블링을 얻거나 B면에서 패배 시 블링을 얻습니다. 주기적으로 블링 이익 실현 또는 계속 모으기 중 하나를 선택합니다. 각 면에 따라 다른 추가 효과를 제공합니다.\n\n(3) A-Side: Win\nTrue Damage members deal 18% bonus true damage. Gain 2 Bling on kill + 15 if you win combat.\n(5) 30% true damage. 4 Bling on kill + 20 if you win combat."
+  },
+  "DA_TwistedFate19_UniqueTrait": {
+   "name": "탱고",
+   "desc": "트위스티드 페이트가 가장 가까운 아군을 탱고 파트너로 지정합니다. 해당 아군이 공격 속도를 얻고 피해를 입히면 화상 및 상처를 적용합니다. 전투 시작 시 상점에 있는 챔피언 수만큼 카드를 뽑습니다. 이번 라운드에 상점이 새로고침되었다면 뽑은 카드에 따라 전리품을 획득합니다!\n\n(1) Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining 15% Attack Speed. Their damage 1% Burns and 33% Wounds enemies for 3 seconds.\n\nBurn: Deals a percent of the target’s max Health as true damage every second.\nWound: Reduces healing received."
+  },
+  "DA_Virtuosos19": {
+   "name": "클래식",
+   "desc": "클래식 챔피언은 고유한 방식으로 적을 매료시키고 피해 증폭을 얻습니다. 매혹된 적 하나당 시간이 지날수록 그 효과가 증가합니다.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+  },
+  "DA_Zeri19_UniqueTrait": {
+   "name": "고스족",
+   "desc": "가장 강한 아군 제리가 전투마다 처음으로 적에게 피해를 입히면 흡혈 박쥐가 적의 공격력을 일부 훔쳐 제리에게 되돌아옵니다.\n\n(1) The first time your strongest Zeri damages an enemy each combat, vampiric bats steal 8% Attack Damage from them, bringing it back to her."
+  }
+ },
+ "items": {
+  "TFT_Item_AdaptiveHelm": {
+   "name": "적응형 투구"
+  },
+  "DA_AdaptiveHelm_Radiant": {
+   "name": "찬란한 적응형 투구"
+  },
+  "TFT_Item_ArchangelsStaff": {
+   "name": "대천사의 지팡이"
+  },
+  "DA_ArchangelsStaffRadiant": {
+   "name": "찬란한 대천사의 지팡이"
+  },
+  "DA_Artifact_AegisOfDawn": {
+   "name": "새벽의 방패"
+  },
+  "DA_Artifact_AegisOfDusk": {
+   "name": "황혼의 방패"
+  },
+  "DA_Artifact_BlightingJewel": {
+   "name": "역병의 보석"
+  },
+  "TFT_Item_Artifact_CappaJuice": {
+   "name": "카파 주스"
+  },
+  "DA_Artifact_Dawncore": {
+   "name": "새벽심장"
+  },
+  "DA_Artifact_EternalPact": {
+   "name": "영원한 서약"
+  },
+  "DA_Artifact_Fishbones": {
+   "name": "생선대가리"
+  },
+  "DA_Artifact_ForbiddenIdol": {
+   "name": "금지된 우상"
+  },
+  "DA_Artifact_GamblersBlade": {
+   "name": "도박꾼의 칼날"
+  },
+  "DA_Artifact_GoldCollector": {
+   "name": "황금 징수의 총"
+  },
+  "DA_Artifact_HellfireHatchet": {
+   "name": "지옥불 손도끼"
+  },
+  "DA_Artifact_HorizonFocus": {
+   "name": "지평선의 초점"
+  },
+  "DA_Artifact_Hullcrusher": {
+   "name": "선체분쇄자"
+  },
+  "DA_Artifact_InfinityForce": {
+   "name": "무한한 삼위일체"
+  },
+  "DA_Artifact_LichBane": {
+   "name": "리치베인"
+  },
+  "DA_Artifact_LightshieldCrest": {
+   "name": "라이트실드 문장"
+  },
+  "DA_Artifact_LudensTempest": {
+   "name": "루덴의 폭풍"
+  },
+  "DA_Artifact_Manazane": {
+   "name": "마나자네"
+  },
+  "DA_Artifact_Mittens": {
+   "name": "방한 장갑"
+  },
+  "DA_Artifact_MogulsMail": {
+   "name": "거물의 갑옷"
+  },
+  "DA_Artifact_NavoriFlickerblade": {
+   "name": "명멸검"
+  },
+  "DA_Artifact_RapidFireCannon": {
+   "name": "고속 연사포"
+  },
+  "DA_Artifact_SeekersArmguard": {
+   "name": "추적자의 팔목 보호대"
+  },
+  "DA_Artifact_SilvermereDawn": {
+   "name": "은빛 여명"
+  },
+  "DA_Artifact_StatikkShiv": {
+   "name": "스태틱의 단검"
+  },
+  "DA_Artifact_TheIndomitable": {
+   "name": "불굴"
+  },
+  "DA_Artifact_TitanicHydra": {
+   "name": "거대한 히드라"
+  },
+  "DA_Artifact_VoidGauntlet": {
+   "name": "공허 건틀릿"
+  },
+  "DA_Artifact_WitsEnd": {
+   "name": "마법사의 최후"
+  },
+  "DA_Artifact_ZhonyasParadox": {
+   "name": "존야의 역설"
+  },
+  "TFT_Item_Bloodthirster": {
+   "name": "피바라기"
+  },
+  "DA_BloodthirsterRadiant": {
+   "name": "찬란한 피바라기"
+  },
+  "TFT_Item_BlueBuff": {
+   "name": "푸른 파수꾼"
+  },
+  "DA_BlueBuffRadiant": {
+   "name": "찬란한 푸른 파수꾼"
+  },
+  "TFT_Item_BrambleVest": {
+   "name": "덤불 조끼"
+  },
+  "DA_BrambleVestRadiant": {
+   "name": "찬란한 덤불 조끼"
+  },
+  "TFT_Item_BFSword": {
+   "name": "B.F. 대검"
+  },
+  "TFT_Item_ChainVest": {
+   "name": "쇠사슬 조끼"
+  },
+  "TFT_Item_FryingPan": {
+   "name": "프라이팬"
+  },
+  "TFT_Item_GiantsBelt": {
+   "name": "거인의 허리띠"
+  },
+  "TFT_Item_NeedlesslyLargeRod": {
+   "name": "쓸데없이 큰 지팡이"
+  },
+  "TFT_Item_NegatronCloak": {
+   "name": "음전자 망토"
+  },
+  "TFT_Item_RecurveBow": {
+   "name": "곡궁"
+  },
+  "TFT_Item_SparringGloves": {
+   "name": "연습용 장갑"
+  },
+  "TFT_Item_Spatula": {
+   "name": "뒤집개"
+  },
+  "TFT_Item_TearOfTheGoddess": {
+   "name": "여신의 눈물"
+  },
+  "TFT_Item_Crownguard": {
+   "name": "크라운가드"
+  },
+  "DA_CrownguardRadiant": {
+   "name": "찬란한 크라운가드"
+  },
+  "TFT_Item_Deathblade": {
+   "name": "죽음의 검"
+  },
+  "DA_DeathbladeRadiant": {
+   "name": "찬란한 죽음의 검"
+  },
+  "TFT_Item_DragonsClaw": {
+   "name": "용의 발톱"
+  },
+  "DA_DragonsClawRadiant": {
+   "name": "찬란한 용의 발톱"
+  },
+  "TFT_Item_GuardianAngel": {
+   "name": "밤의 끝자락"
+  },
+  "DA_EdgeOfNightRadiant": {
+   "name": "찬란한 밤의 끝자락"
+  },
+  "TFT_Item_SpectralGauntlet": {
+   "name": "저녁갑주"
+  },
+  "DA_EvenshroudRadiant": {
+   "name": "찬란한 저녁갑주"
+  },
+  "TFT_Item_GargoyleStoneplate": {
+   "name": "가고일 돌갑옷"
+  },
+  "DA_GargoyleStoneplate_Radiant": {
+   "name": "찬란한 가고일 돌갑옷"
+  },
+  "TFT_Item_MadredsBloodrazor": {
+   "name": "거인 학살자"
+  },
+  "DA_GiantSlayer_Radiant": {
+   "name": "찬란한 거인 학살자"
+  },
+  "TFT_Item_GuinsoosRageblade": {
+   "name": "구인수의 격노검"
+  },
+  "DA_GuinsoosRagebladeRadiant": {
+   "name": "찬란한 구인수의 격노검"
+  },
+  "TFT_Item_UnstableConcoction": {
+   "name": "정의의 손길"
+  },
+  "DA_HandOfJusticeRadiant": {
+   "name": "찬란한 정의의 손길"
+  },
+  "TFT_Item_HextechGunblade": {
+   "name": "마법공학 총검"
+  },
+  "DA_HextechGunbladeRadiant": {
+   "name": "찬란한 마법공학 총검"
+  },
+  "TFT_Item_InfinityEdge": {
+   "name": "무한의 대검"
+  },
+  "DA_InfinityEdgeRadiant": {
+   "name": "찬란한 무한의 대검"
+  },
+  "TFT_Item_IonicSpark": {
+   "name": "이온 충격기"
+  },
+  "DA_IonicSparkRadiant": {
+   "name": "찬란한 이온 충격기"
+  },
+  "DA_Item_Artifact_TalismanOfAscension": {
+   "name": "승천의 부적"
+  },
+  "TFT_Item_JeweledGauntlet": {
+   "name": "보석 건틀릿"
+  },
+  "DA_JeweledGauntletRadiant": {
+   "name": "찬란한 보석 건틀릿"
+  },
+  "DA_Juggernaut19_Emblem": {
+   "name": "전쟁기계 상징"
+  },
+  "TFT_Item_RunaansHurricane": {
+   "name": "크라켄의 분노"
+  },
+  "DA_KrakensFury_Radiant": {
+   "name": "찬란한 크라켄의 분노"
+  },
+  "TFT_Item_LastWhisper": {
+   "name": "최후의 속삭임"
+  },
+  "DA_LastWhisperRadiant": {
+   "name": "찬란한 최후의 속삭임"
+  },
+  "TFT_Item_Morellonomicon": {
+   "name": "모렐로노미콘"
+  },
+  "DA_MorellonomiconRadiant": {
+   "name": "찬란한 모렐로노미콘"
+  },
+  "TFT_Item_Leviathan": {
+   "name": "내셔의 이빨"
+  },
+  "DA_NashorsToothRadiant": {
+   "name": "찬란한 내셔의 이빨"
+  },
+  "TFT_Item_FrozenHeart": {
+   "name": "수호자의 맹세"
+  },
+  "DA_ProtectorsVowRadiant": {
+   "name": "찬란한 수호자의 맹세"
+  },
+  "TFT_Item_Quicksilver": {
+   "name": "수은"
+  },
+  "DA_QuicksilverRadiant": {
+   "name": "찬란한 수은"
+  },
+  "TFT_Item_RabadonsDeathcap": {
+   "name": "라바돈의 죽음모자"
+  },
+  "DA_RabadonsDeathcap_Radiant": {
+   "name": "찬란한 라바돈의 죽음모자"
+  },
+  "DA_RadiantLuckyItemChest": {
+   "name": "찬란한 행운의 아이템 상자"
+  },
+  "TFT_Item_RapidFireCannon": {
+   "name": "붉은 덩굴정령"
+  },
+  "DA_RedBuffRadiant": {
+   "name": "찬란한 붉은 덩굴정령"
+  },
+  "TFT_Item_SpearOfShojin": {
+   "name": "쇼진의 창"
+  },
+  "DA_SpearOfShojinRadiant": {
+   "name": "찬란한 쇼진의 창"
+  },
+  "TFT_Item_Redemption": {
+   "name": "정령의 형상"
+  },
+  "DA_SpiritVisage_Radiant": {
+   "name": "찬란한 정령의 형상"
+  },
+  "TFT_Item_NightHarvester": {
+   "name": "굳건한 심장"
+  },
+  "DA_SteadfastHeartRadiant": {
+   "name": "찬란한 굳건한 심장"
+  },
+  "TFT_Item_SteraksGage": {
+   "name": "스테락의 도전"
+  },
+  "DA_SteraksGageRadiant": {
+   "name": "찬란한 스테락의 도전"
+  },
+  "TFT_Item_PowerGauntlet": {
+   "name": "타격대의 철퇴"
+  },
+  "DA_StrikersFlailRadiant": {
+   "name": "찬란한 타격대의 철퇴"
+  },
+  "TFT_Item_RedBuff": {
+   "name": "태양불꽃 망토"
+  },
+  "DA_SunfireCape_Radiant": {
+   "name": "찬란한 태양불꽃 망토"
+  },
+  "TFT_Item_TacticiansRing": {
+   "name": "전략가의 망토"
+  },
+  "TFT_Item_ForceOfNature": {
+   "name": "전략가의 왕관"
+  },
+  "TFT_Item_TacticiansScepter": {
+   "name": "전략가의 방패"
+  },
+  "TFT_Item_ThiefsGloves": {
+   "name": "도적의 장갑"
+  },
+  "DA_ThiefsGlovesRadiant": {
+   "name": "찬란한 도적의 장갑"
+  },
+  "TFT_Item_TitansResolve": {
+   "name": "거인의 결의"
+  },
+  "DA_TitansResolve_Radiant": {
+   "name": "찬란한 거인의 결의"
+  },
+  "TFT_Item_StatikkShiv": {
+   "name": "공허의 지팡이"
+  },
+  "DA_VoidStaffRadiant": {
+   "name": "찬란한 공허의 지팡이"
+  },
+  "TFT_Item_WarmogsArmor": {
+   "name": "워모그의 갑옷"
+  },
+  "DA_WarmogsArmorRadiant": {
+   "name": "찬란한 워모그의 갑옷"
+  }
+ },
+ "augments": {
+  "DA_AugmentedPower": {
+   "name": "증강된 힘"
+  },
+  "DA_BackupBows": {
+   "name": "예비 활"
+  },
+  "DA_BandOfThieves": {
+   "name": "도둑 무리"
+  },
+  "DA_BoxingLessons": {
+   "name": "권투 교습"
+  },
+  "DA_BranchingOut": {
+   "name": "가지 뻗기+"
+  },
+  "DA_BranchingOutPlus": {
+   "name": "가지 뻗기+"
+  },
+  "DA_CalledShot": {
+   "name": "결과 예측"
+  },
+  "DA_CaretakersAlly": {
+   "name": "수호자의 친구"
+  },
+  "DA_CarveAPath": {
+   "name": "길을 내라"
+  },
+  "DA_CognitiveTax": {
+   "name": "인지세"
+  },
+  "DA_CognitiveTaxPlus": {
+   "name": "인지세"
+  },
+  "DA_ComponentBuffet": {
+   "name": "입맛대로 고르는 부품"
+  },
+  "DA_Corrosion": {
+   "name": "부식"
+  },
+  "DA_CraftedCrafting": {
+   "name": "정교한 공예"
+  },
+  "DA_Dummify": {
+   "name": "훈련 봇 변환"
+  },
+  "DA_Expedition": {
+   "name": "탐사"
+  },
+  "DA_ExtraBuckles": {
+   "name": "추가 버클"
+  },
+  "DA_FeelingLucky": {
+   "name": "행운의 기운"
+  },
+  "DA_FeelingLuckyPlus": {
+   "name": "행운의 기운"
+  },
+  "DA_FindYourCenter": {
+   "name": "중심 잡기"
+  },
+  "DA_FlowingTears": {
+   "name": "흐르는 눈물"
+  },
+  "DA_FocusedFire": {
+   "name": "화력 집중"
+  },
+  "DA_ForgeAFriend": {
+   "name": "친구 만들기"
+  },
+  "DA_IronAssets": {
+   "name": "유용한 금속"
+  },
+  "DA_ItemGrabBag": {
+   "name": "아이템 꾸러미"
+  },
+  "DA_KickStart": {
+   "name": "시동 걸기"
+  },
+  "DA_Kingslayer": {
+   "name": "국왕시해자"
+  },
+  "DA_LateGameSpecialist": {
+   "name": "후반 전문가"
+  },
+  "DA_LatentForge": {
+   "name": "신중한 제작"
+  },
+  "DA_MissedConnections": {
+   "name": "연결 불가"
+  },
+  "DA_OneTwoFive": {
+   "name": "하나, 둘, 다섯!"
+  },
+  "DA_PandorasBench": {
+   "name": "판도라의 대기석"
+  },
+  "DA_PandorasItemsI": {
+   "name": "판도라의 아이템"
+  },
+  "DA_PartialAscension": {
+   "name": "불완전한 초월"
+  },
+  "DA_PatienceIsAVirtue": {
+   "name": "참는 자에게 복을"
+  },
+  "DA_Recombobulator": {
+   "name": "대격변 생성기"
+  },
+  "DA_RollingForDays": {
+   "name": "새로고침의 날"
+  },
+  "DA_SilverDestiny": {
+   "name": "은빛 운명"
+  },
+  "DA_SilverDestinyPlus": {
+   "name": "은빛 운명"
+  },
+  "DA_SilverDestinyPlusPlus": {
+   "name": "은빛 운명"
+  },
+  "DA_SilverSpoon": {
+   "name": "은수저"
+  },
+  "DA_SliceOfLife": {
+   "name": "일상물"
+  },
+  "DA_SlightlyMagicRoll": {
+   "name": "약간 신비한 주사위"
+  },
+  "DA_SmallGrabBag": {
+   "name": "작은 꾸러미"
+  },
+  "DA_StaffSmith1": {
+   "name": "지팡이 제작자"
+  },
+  "DA_StandUnited": {
+   "name": "단결된 의지"
+  },
+  "DA_SwordSmith1": {
+   "name": "검 제작자"
+  },
+  "DA_TeamBuilding": {
+   "name": "끈끈한 우정"
+  },
+  "DA_TheTower": {
+   "name": "탑"
+  },
+  "DA_TwinGuardians": {
+   "name": "쌍둥이 수호자"
+  },
+  "DA_YoungAndWildAndFree": {
+   "name": "젊음, 광란, 자유"
+  },
+  "DA_AdvancedLoan": {
+   "name": "대출 선지급"
+  },
+  "DA_AdvancedLoanPlus": {
+   "name": "대출 선지급"
+  },
+  "DA_AllThatShimmers": {
+   "name": "반짝이는 것들+"
+  },
+  "DA_AllThatShimmers+": {
+   "name": "반짝이는 것들+"
+  },
+  "DA_ArcaneViktory": {
+   "name": "아케인 빅토르이!"
+  },
+  "DA_Ascension": {
+   "name": "초월"
+  },
+  "DA_BacklineBlueprint": {
+   "name": "후방 설계도"
+  },
+  "DA_BigGrabBag": {
+   "name": "큰 꾸러미"
+  },
+  "DA_BirthdayReunion": {
+   "name": "생일 모임"
+  },
+  "DA_BodyguardTraining": {
+   "name": "경호대 훈련"
+  },
+  "DA_BoosterPack": {
+   "name": "부스터 팩"
+  },
+  "DA_BoosterPackPlus": {
+   "name": "부스터 팩"
+  },
+  "DA_BoosterPackPlusPlus": {
+   "name": "부스터 팩"
+  },
+  "DA_CalculatedLoss": {
+   "name": "계산된 패배"
+  },
+  "DA_CaretakersFavor": {
+   "name": "수호자의 호의"
+  },
+  "DA_CelestialBlessingII": {
+   "name": "천상의 축복 II"
+  },
+  "DA_ChallengersGrace": {
+   "name": "도전자의 은총"
+  },
+  "DA_ClearMind": {
+   "name": "맑은 정신"
+  },
+  "DA_ClockworkAccelerator": {
+   "name": "시계태엽 윤활유"
+  },
+  "DA_ClutteredMind": {
+   "name": "어수선한 마음"
+  },
+  "DA_CognitiveOverload": {
+   "name": "인지 과부하"
+  },
+  "DA_ConstructACompanion": {
+   "name": "동료 제작"
+  },
+  "DA_CookingPot": {
+   "name": "요리용 냄비"
+  },
+  "DA_CryMeARiver": {
+   "name": "실컷 울어봐라"
+  },
+  "DA_CyberneticImplants_Gold": {
+   "name": "사이버네틱 이식술"
+  },
+  "DA_CyberneticUplink_Gold": {
+   "name": "사이버네틱 통신"
+  },
+  "DA_DoubleTrouble": {
+   "name": "문제가 두 배"
+  },
+  "DA_DuoQueue": {
+   "name": "2인조"
+  },
+  "DA_EarlyLearnings": {
+   "name": "조기 교육"
+  },
+  "DA_ElectrochargeII": {
+   "name": "전기 충전 II"
+  },
+  "DA_EpicRolldown": {
+   "name": "서사적 새로고침"
+  },
+  "DA_Epoch": {
+   "name": "새로운 시대"
+  },
+  "DA_EpochPlus": {
+   "name": "새로운 시대"
+  },
+  "DA_ExclusiveCustomization": {
+   "name": "특별 맞춤 설정"
+  },
+  "DA_ExplosiveGrowth": {
+   "name": "폭발적인 성장"
+  },
+  "DA_ExplosiveGrowthPlus": {
+   "name": "폭발적인 성장"
+  },
+  "DA_FrontlineFoundation": {
+   "name": "전방의 토대"
+  },
+  "DA_GainGold": {
+   "name": "21골드 획득"
+  },
+  "DA_GildedSteel": {
+   "name": "도금 강철"
+  },
+  "DA_GlassCannon_Gold": {
+   "name": "유리 대포 II"
+  },
+  "DA_GoldDestiny": {
+   "name": "금빛 운명"
+  },
+  "DA_GoldDestinyPlus": {
+   "name": "금빛 운명"
+  },
+  "DA_GroupHugII": {
+   "name": "단체 포옹 II"
+  },
+  "DA_HardBargain": {
+   "name": "유리한 조건"
+  },
+  "DA_HealingOrbsII": {
+   "name": "회복의 구 II"
+  },
+  "DA_HeartOfSteel": {
+   "name": "강철의 심장"
+  },
+  "DA_HeroicGrabBag": {
+   "name": "영웅 꾸러미"
+  },
+  "DA_HeroicGrabBagPlus": {
+   "name": "영웅 꾸러미"
+  },
+  "DA_HeroicGrabBagPlusPlus": {
+   "name": "영웅 꾸러미"
+  },
+  "DA_Hustler": {
+   "name": "수완가"
+  },
+  "DA_InfinityProtection": {
+   "name": "무한한 보호"
+  },
+  "DA_KnowYourEnemy": {
+   "name": "적을 알라"
+  },
+  "DA_LateGameScaling": {
+   "name": "후반 성장"
+  },
+  "DA_LegionOfThrees": {
+   "name": "3단계 군단"
+  },
+  "DA_MagicRoll": {
+   "name": "마법 주사위"
+  },
+  "DA_MakeshiftArmorII": {
+   "name": "임시변통 방어구 II"
+  },
+  "DA_MaliciousMonetization": {
+   "name": "악의적 수익 창출"
+  },
+  "DA_MaxBuild": {
+   "name": "극대화 빌드"
+  },
+  "DA_MoneyHungryPlus": {
+   "name": "돈독"
+  },
+  "DA_MoneyHungry_NotBroken": {
+   "name": "돈독"
+  },
+  "DA_NoScoutNoPivot": {
+   "name": "단일 조합 사수"
+  },
+  "DA_PandorasItemsIIMinus": {
+   "name": "판도라의 아이템 II"
+  },
+  "DA_PandorasItemsIIPlus": {
+   "name": "판도라의 아이템 II"
+  },
+  "DA_PandorasItemsIIPlusPlus": {
+   "name": "판도라의 아이템 II"
+  },
+  "DA_PatientStudy": {
+   "name": "끈질긴 연구"
+  },
+  "DA_Pilfer": {
+   "name": "슬쩍하기"
+  },
+  "DA_PlotArmor": {
+   "name": "주인공 버프"
+  },
+  "DA_PortableForge": {
+   "name": "휴대용 대장간"
+  },
+  "DA_PromisedProtection": {
+   "name": "약속된 보호"
+  },
+  "DA_Replication": {
+   "name": "복제"
+  },
+  "DA_SalvageBin": {
+   "name": "재활용 쓰레기통+"
+  },
+  "DA_SalvageBinPlus": {
+   "name": "재활용 쓰레기통+"
+  },
+  "DA_SeraphimsStaff": {
+   "name": "고위천사의 지팡이"
+  },
+  "DA_Slammin": {
+   "name": "재빠른 무장"
+  },
+  "DA_SlamminPlus": {
+   "name": "재빠른 무장"
+  },
+  "DA_SoloLeveling": {
+   "name": "나 혼자 레벨업"
+  },
+  "DA_SoloPlate": {
+   "name": "고독한 방패"
+  },
+  "DA_SpeedyDoubleKill": {
+   "name": "재빠른 더블 킬"
+  },
+  "DA_SpiritOfRedemption": {
+   "name": "구원의 영혼"
+  },
+  "DA_SpreadingRoots": {
+   "name": "뻗어가는 뿌리+"
+  },
+  "DA_SpreadingRootsPlus": {
+   "name": "뻗어가는 뿌리+"
+  },
+  "DA_TheGoldenDragon": {
+   "name": "황금 드래곤"
+  },
+  "DA_TimeSkip": {
+   "name": "시간 건너뛰기"
+  },
+  "DA_TonsOfStatsI": {
+   "name": "엄청나게 이로운 효과!"
+  },
+  "DA_TradeSector": {
+   "name": "교환의 장+"
+  },
+  "DA_TradeSectorPlus": {
+   "name": "교환의 장+"
+  },
+  "DA_URF": {
+   "name": "U.R.F"
+  },
+  "DA_Warpath": {
+   "name": "출정"
+  },
+  "DA_WorththeWait": {
+   "name": "기다림의 미학"
+  },
+  "DA_WovenMagic": {
+   "name": "얽힌 마법"
+  },
+  "DA_BandOfThievesII": {
+   "name": "도둑 무리 II++"
+  },
+  "DA_BandOfThievesIIPlus": {
+   "name": "도둑 무리 II++"
+  },
+  "DA_BandOfThievesIIPlusPlus": {
+   "name": "도둑 무리 II++"
+  },
+  "DA_BaronsLair": {
+   "name": "남작의 소굴"
+  },
+  "DA_BeltOverflow": {
+   "name": "넘치는 허리띠"
+  },
+  "DA_BirthdayPresent": {
+   "name": "생일 선물"
+  },
+  "DA_BronzeForLifeII": {
+   "name": "영원한 브론즈 II"
+  },
+  "DA_BuildABud": {
+   "name": "친구 만들기"
+  },
+  "DA_BuriedTreasuresIII": {
+   "name": "파묻힌 보물 III"
+  },
+  "DA_CallToChaos": {
+   "name": "혼돈의 부름"
+  },
+  "DA_CelestialBlessingIII": {
+   "name": "천상의 축복 III"
+  },
+  "DA_ComebackStory": {
+   "name": "역전의 서막"
+  },
+  "DA_CommerceCore": {
+   "name": "거래 중심지"
+  },
+  "DA_CursedCrown": {
+   "name": "저주받은 왕관"
+  },
+  "DA_DeadlierBlades": {
+   "name": "치명적인 칼날"
+  },
+  "DA_DeadlierCaps": {
+   "name": "더욱 치명적인 모자"
+  },
+  "DA_ExpectedUnexpectedness": {
+   "name": "예상된 예상 밖의 결과"
+  },
+  "DA_Flexible": {
+   "name": "유연함"
+  },
+  "DA_ForgedInStrength": {
+   "name": "힘을 실은 제련"
+  },
+  "DA_GiantAndMighty": {
+   "name": "거대하고 강력한"
+  },
+  "DA_GoingLong": {
+   "name": "장기 투자"
+  },
+  "DA_GoldenEgg": {
+   "name": "황금 알"
+  },
+  "DA_GoldenGamble": {
+   "name": "경품 추첨++"
+  },
+  "DA_GoldenGamblePlus": {
+   "name": "경품 추첨++"
+  },
+  "DA_GoldenGamblePlusPlus": {
+   "name": "경품 추첨++"
+  },
+  "DA_HedgeFund": {
+   "name": "헤지 펀드+"
+  },
+  "DA_HoldTheLine": {
+   "name": "진형 유지"
+  },
+  "DA_InvestedPlus": {
+   "name": "투자+"
+  },
+  "DA_InvestedPlusPlus": {
+   "name": "투자+"
+  },
+  "DA_InvestmentStrategy": {
+   "name": "투자 전략 II"
+  },
+  "DA_JeweledLotus_II": {
+   "name": "보석 연꽃 II"
+  },
+  "DA_LevelUp": {
+   "name": "레벨 업!"
+  },
+  "DA_LivingForge": {
+   "name": "간이 대장간"
+  },
+  "DA_LuckyGloves": {
+   "name": "행운의 장갑"
+  },
+  "DA_LuckyGlovesPlus": {
+   "name": "행운의 장갑"
+  },
+  "DA_LuxurySubscription": {
+   "name": "호화로운 정기 구독"
+  },
+  "DA_Min_Max": {
+   "name": "최적화"
+  },
+  "DA_MoneyMonsoon": {
+   "name": "돈 폭풍"
+  },
+  "DA_OneBuffTwoBuff": {
+   "name": "붉고 푸른 효과"
+  },
+  "DA_PandorasItemsIII": {
+   "name": "판도라의 아이템 III"
+  },
+  "DA_PrismaticDestiny": {
+   "name": "프리즘 운명"
+  },
+  "DA_PrismaticDestinyPlus": {
+   "name": "프리즘 운명"
+  },
+  "DA_PrismaticTicket": {
+   "name": "프리즘 티켓"
+  },
+  "DA_RadiantRascal": {
+   "name": "찬란한 장난꾸러기"
+  },
+  "DA_RadiantRelic": {
+   "name": "찬란한 유물"
+  },
+  "DA_Retribution": {
+   "name": "응징"
+  },
+  "DA_ShimmerscaleEssence": {
+   "name": "빛비늘 정수"
+  },
+  "DA_ShoppingSpree": {
+   "name": "흥청망청"
+  },
+  "DA_SoulAwakening": {
+   "name": "영혼 각성"
+  },
+  "DA_SweetTreats": {
+   "name": "달콤한 간식"
+  },
+  "DA_SwordOverflow": {
+   "name": "넘치는 대검"
+  },
+  "DA_TacticiansKitchen": {
+   "name": "전략가의 주방"
+  },
+  "DA_TheTraitTree": {
+   "name": "특성 나무+"
+  },
+  "DA_TheTraitTreePlus": {
+   "name": "특성 나무+"
+  },
+  "DA_TonsOfStatsII": {
+   "name": "엄청나게 이로운 효과!"
+  },
+  "DA_UpwardMobility": {
+   "name": "출세가도"
+  },
+  "DA_UrfsGrabBag": {
+   "name": "우르프의 꾸러미"
+  },
+  "DA_WandOverflow": {
+   "name": "넘치는 지팡이"
+  },
+  "DA_WeStickTogether": {
+   "name": "하나로 뭉치는 거지"
+  },
+  "DA_WorththeWaitII": {
+   "name": "기다림의 미학 II"
+  }
+ }
+}
