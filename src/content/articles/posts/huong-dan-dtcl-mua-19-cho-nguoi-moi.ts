@@ -10,7 +10,7 @@ Mỗi trận có 8 người chơi. Mỗi vòng có hai phần: giai đoạn dàn
 
 1. **Mua tướng và nâng sao.** Gom 3 bản giống nhau thì chúng tự gộp thành 1 tướng 2 sao. Gom 3 tướng 2 sao thì thành tướng 3 sao, tức cần 9 bản. Bể tướng dùng chung cho cả 8 người, nên tướng bị người khác giữ sẽ rất khó đủ bản (số bản mỗi bậc giá có ở bài [tỉ lệ ra tướng](/news/ti-le-ra-tuong-dtcl)).
 2. **Giữ vàng để ăn lợi tức.** Cuối mỗi vòng, cứ 10 vàng giữ lại cho thêm 1 vàng, tối đa 5 vàng khi giữ từ 50. Thắng hoặc thua liên tiếp cũng cho vàng thưởng. Chi tiết ở bài [lợi tức và chuỗi thắng/thua](/news/loi-tuc-va-chuoi-thang-thua-dtcl).
-3. **Lên cấp đúng lúc.** Cấp cao cho nhiều tướng ra sân hơn và cửa hàng dễ ra tướng đắt hơn. Cấp tối đa là 10, một lần Mua XP tốn 4 vàng và cho 4 XP. Bảng XP từng cấp có ở bài [XP lên cấp](/news/kinh-nghiem-len-cap-dtcl).
+3. **Lên cấp đúng lúc.** Cấp cao cho nhiều tướng ra sân hơn và cửa hàng dễ ra tướng đắt hơn. Cấp tối đa là 10 (riêng tộc Cổ Phong có đường lên Cấp 11), một lần Mua XP tốn 4 vàng và cho 4 XP. Bảng XP từng cấp có ở bài [XP lên cấp](/news/kinh-nghiem-len-cap-dtcl).
 
 ## Cơ chế mới của Mùa 19
 
@@ -43,7 +43,7 @@ Mùa 19 có hai loại tộc/hệ: ban nhạc nhiều tướng và nghệ sĩ so
 
 Nghệ sĩ solo như Miss Fortune (8-Bit), Rakan (Boy Band) hay Nunu & Willump (Disco) là phần thưởng thêm, đừng xây cả đội quanh họ. Riêng Baron Nashor chiếm 2 ô trong đội hình và không thể bị cản phá.
 
-Ngoài ban nhạc, Mùa 19 còn có các tộc/hệ theo vai trò như Vệ Sĩ, Pháp Sư, Đồ Tể, Tốc Kích hay Xạ Thuật Sư, thường có mốc 2/4/6. Chúng bổ trợ cho tộc/hệ chính. Ví dụ Vệ Sĩ tăng Giáp và Kháng Phép cho cả đội khi còn tướng Vệ Sĩ sống. Đây là dữ liệu theo bản 19.1, mốc có thể đổi theo các bản cập nhật sau.
+Ngoài ban nhạc, Mùa 19 còn có các tộc/hệ theo vai trò như Vệ Sĩ, Pháp Sư, Đồ Tể, Tốc Kích hay Xạ Thuật Sư, thường có mốc 2/4/6. Chúng bổ trợ cho tộc/hệ chính. Ví dụ Vệ Sĩ tăng Giáp và Kháng Phép cho cả đội khi còn tướng Vệ Sĩ sống. Đây là dữ liệu từ máy chủ thử nghiệm (PBE), mốc có thể đổi theo các bản cập nhật sau.
 
 ## Xếp vị trí
 

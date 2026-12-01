@@ -1,6 +1,6 @@
 // Overview of Set 19 from Riot's official reveal article, written in our own words.
 export default `
-**Mùa 19: Nhạc Hội Muôn Màu** (Prismatic Tour) ra mắt ngày **2/12/2026**. Chủ đề là lễ hội âm nhạc: các ban nhạc K/DA, Pentakill, Heartsteel, True Damage cùng hơn 20 thể loại nhạc trở thành tộc/hệ. Mùa này có **94 đơn vị**, nhiều nhất từ trước đến nay.
+**Mùa 19: Nhạc Hội Muôn Màu** (Prismatic Tour) ra mắt ngày **2/12/2026**. Chủ đề là lễ hội âm nhạc: các ban nhạc K/DA, Pentakill, Heartsteel, True Damage cùng hơn 20 thể loại nhạc trở thành tộc/hệ. Mùa này có **94 đơn vị**, chỉ sau Mùa 16 Truyền Thuyết & Huyền Thoại (100 đơn vị).
 
 Dưới đây là những thứ bạn cần biết trước ngày ra mắt: cơ chế mới, các tộc/hệ ban nhạc và các nghệ sĩ solo.
 

@@ -2,13 +2,13 @@
 export default `
 Phần lớn tộc/hệ Mùa 19 hoạt động quen thuộc: đủ số tướng thì nhận chỉ số. Nhưng có một nhóm tộc/hệ có cơ chế riêng, thậm chí giao diện riêng trên màn hình: K/DA, True Damage, Illbeats, Hyperpop, Ionic Spark, Cổ Phong và cặp Nhạc Sĩ/Baron Nashor. Bài này giải thích từng cơ chế, cách chúng tính điểm và nên chơi thế nào.
 
-**Lưu ý:** số liệu trong bảng theo dữ liệu bản 19.1 của MetaTFT. Chỗ nào video [Lịch Trình Phát Triển](/news/lich-trinh-phat-trien-dtcl-mua-19) nói khác, bài ghi cả hai. Số chính thức có thể đổi theo các bản cập nhật; mùa ra mắt ngày 2/12/2026. Danh sách đầy đủ tộc/hệ có trong bài [tổng quan Mùa 19](/news/dtcl-mua-19-nhac-hoi-muon-mau).
+**Lưu ý:** số liệu trong bảng lấy từ dữ liệu máy chủ thử nghiệm (PBE) mà MetaTFT đang dùng, chưa phải ghi chú chính thức của bản 19.1. Chỗ nào video [Lịch Trình Phát Triển](/news/lich-trinh-phat-trien-dtcl-mua-19) nói khác, bài ghi cả hai. Số chính thức có thể đổi theo các bản cập nhật; mùa ra mắt ngày 2/12/2026. Danh sách đầy đủ tộc/hệ có trong bài [tổng quan Mùa 19](/news/dtcl-mua-19-nhac-hoi-muon-mau).
 
 ## K/DA: mốc tính bằng cấp sao
 
 K/DA không đếm số tướng mà đếm **tổng cấp sao** của các tướng K/DA khác nhau. Một tướng 2 sao tính 2, 3 sao tính 3. Mỗi mốc "phát hành" một bài hát, và hiệu ứng của các bài kích hoạt khi bắt đầu giao tranh rồi thêm một lần nữa giữa trận.
 
-| Cấp sao (bản 19.1) | Bài hát | Hiệu ứng |
+| Cấp sao (PBE) | Bài hát | Hiệu ứng |
 | --- | --- | --- |
 | 3 | POP/STARS | Kỹ năng tốn ít hơn 10% Năng Lượng |
 | 5 | DRUM GO DUM | Lá chắn 12% Máu trong 8 giây |
@@ -17,7 +17,7 @@ K/DA không đếm số tướng mà đếm **tổng cấp sao** của các tư�
 | 13 | WATCH ME | Làm Choáng toàn bộ kẻ địch 0,8 giây |
 | 15 | FIRESTARTER | Kẻ địch chịu sát thương phép bằng 10% Máu tối đa trong 8 giây |
 
-**Chỗ lệch:** video nói FIRESTARTER mở ở **16 sao**, và mốc Kim Cương ở **22 sao**, đạt được khi nâng 3 sao gần hết nhóm, cả fan lẫn quản lý. Dữ liệu bản 19.1 chưa có mốc 22.
+**Chỗ lệch:** video nói FIRESTARTER mở ở **16 sao**, và mốc Kim Cương ở **22 sao**, đạt được khi nâng 3 sao gần hết nhóm, cả fan lẫn quản lý. Dữ liệu PBE ghi FIRESTARTER ở 15 và có thêm mốc **21: GIRLS**, đưa các thành viên K/DA lên 4 sao. Bài tổng quan của Riot chỉ liệt kê tới mốc 15 và cho biết mốc Kim Cương mở qua Nhiệm Vụ Kim Cương, nên mốc cuối này nhiều khả năng cũng vậy.
 
 Vì tính bằng sao, K/DA thưởng cho việc nâng cấp tướng hơn là nhét thêm người. Một đội 6 tướng K/DA đều 2 sao đã chạm mốc 10.
 
@@ -25,12 +25,12 @@ Vì tính bằng sao, K/DA thưởng cho việc nâng cấp tướng hơn là nh
 
 True Damage là "hai tộc/hệ trong một". Trong vòng chuẩn bị, bạn lật đĩa sang một mặt. Cả hai mặt đều tích **Hào Nhoáng**, và định kỳ (theo video là mỗi 4 vòng) bạn chọn đổi Hào Nhoáng lấy chiến lợi phẩm hoặc giữ lại để tích tiếp.
 
-| Mốc | Mặt A: Thắng (bản 19.1) |
+| Mốc | Mặt A: Thắng (PBE) |
 | --- | --- |
 | 3 | +18% sát thương chuẩn; 2 Hào Nhoáng mỗi lần hạ gục, +15 nếu thắng giao tranh |
 | 5 | +30% sát thương chuẩn; 4 Hào Nhoáng mỗi lần hạ gục, +20 nếu thắng giao tranh |
 
-**Mặt B** tích Hào Nhoáng theo chuỗi thua, nhưng thắng một trận sẽ mất phần lớn số đã tích. Dữ liệu bản 19.1 chưa ghi số cụ thể cho Mặt B. Mẹo từ chính đội phát triển: đổi thưởng trước khi chuỗi thua bị đứt.
+**Mặt B** tích Hào Nhoáng theo chuỗi thua, nhưng thắng một trận sẽ mất phần lớn số đã tích. Dữ liệu PBE chưa ghi số cụ thể cho Mặt B. Mẹo từ chính đội phát triển: đổi thưởng trước khi chuỗi thua bị đứt.
 
 Akali True Damage có thêm tộc/hệ riêng **Freestyle**: ở Mặt A cô sinh vàng, ở Mặt B cô hồi Máu người chơi. Akali này mở khi kiếm đủ 320 Hào Nhoáng, với điều kiện chưa mở Akali K/DA.
 
@@ -38,7 +38,7 @@ Akali True Damage có thêm tộc/hệ riêng **Freestyle**: ở Mặt A cô sin
 
 Illbeats cho bạn một **bàn phối** để chia điểm Decibel vào các kênh. Theo video, có bốn kênh: Máu, SMCK, SMPT và tỉ lệ rơi vàng khi hạ gục, mỗi kênh 10 nấc. Tướng Illbeats nhận chỉ số theo bản phối, phần còn lại của đội nhận một phần.
 
-| Mốc | Decibel (bản 19.1) |
+| Mốc | Decibel (PBE) |
 | --- | --- |
 | 2 | 10 |
 | 3 | 15 |
@@ -63,7 +63,7 @@ Teemo mang tộc/hệ **Khuấy Động**: mỗi khi một tướng Hyperpop gâ
 
 Ionic Spark là tộc/hệ đông nhất mùa (10 tướng). Fan đứng cạnh bàn gửi quà cho thành viên sau mỗi vài giây, và các thành viên được cộng Máu.
 
-| Mốc | Hiệu ứng (bản 19.1) |
+| Mốc | Hiệu ứng (PBE) |
 | --- | --- |
 | 3 | +100 Máu; thư hồi 2% Máu và cho 7% Tốc Độ Đánh |
 | 5 | +225 Máu; quà cá nhân cho 22% SMCK hoặc 22% SMPT |
@@ -76,7 +76,7 @@ Mốc 7 là mốc kinh tế, nên đáng giữ khi bạn có Jinx, Aurora hoặc
 
 Tướng Cổ Phong mạnh lên theo **cấp người chơi**, nên tộc/hệ này hợp lối lên cấp nhanh.
 
-| Mốc | Hiệu ứng (bản 19.1) |
+| Mốc | Hiệu ứng (PBE) |
 | --- | --- |
 | 2 | Mỗi cấp: +2% SMCK và SMPT, +2 Giáp và Kháng Phép |
 | 3 | Thêm 2% Máu mỗi cấp |

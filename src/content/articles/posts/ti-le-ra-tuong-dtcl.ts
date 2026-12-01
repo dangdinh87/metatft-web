@@ -48,13 +48,13 @@ Lớp xác suất thứ hai cũng phụ thuộc bể tướng: khi một ô đã
 
 ## Một ví dụ tính nhanh
 
-Dữ liệu Mùa 18 trên MetaTFT có 14 tướng 4 vàng. Ở cấp 8, khi bể tướng còn nguyên:
+Dữ liệu Mùa 19 trên MetaTFT có 22 tướng 4 vàng, nhưng 9 tướng phải mở khóa, nên đầu trận bể 4 vàng chỉ có 13 tướng. Ở cấp 8, khi bể tướng còn nguyên:
 
 - Mỗi ô có 30% ra tướng 4 vàng.
-- Trong đó, tướng bạn cần chiếm 10 trên 140 bản sao 4 vàng, tức khoảng 1/14.
-- Vậy mỗi ô có khoảng 30% × 1/14 ≈ 2,1% ra đúng tướng đó.
+- Trong đó, tướng bạn cần chiếm 10 trên 130 bản sao 4 vàng, tức khoảng 1/13.
+- Vậy mỗi ô có khoảng 30% × 1/13 ≈ 2,3% ra đúng tướng đó.
 
-Cửa hàng có 5 ô, nên mỗi lần làm mới có khoảng 10% thấy ít nhất một bản. Con số thực tế còn đổi theo việc ai đang giữ tướng gì, nên đừng coi đây là con số cố định. Muốn tính cho tình huống cụ thể (cấp, số vàng, số bản sao đã mất), hãy dùng [công cụ tính tỉ lệ roll](/tools) của MetaTFT.
+Cửa hàng có 5 ô, nên mỗi lần làm mới có khoảng 11% thấy ít nhất một bản. Mỗi tướng 4 vàng được mở khóa thêm làm bể lớn ra và tỉ lệ này giảm nhẹ. Con số thực tế còn đổi theo việc ai đang giữ tướng gì, nên đừng coi đây là con số cố định. Muốn tính cho tình huống cụ thể (cấp, số vàng, số bản sao đã mất), hãy dùng [công cụ tính tỉ lệ roll](/tools) của MetaTFT.
 
 ## Các cơ chế làm lệch tỉ lệ
 

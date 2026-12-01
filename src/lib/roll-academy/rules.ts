@@ -1,7 +1,7 @@
 import type { AcademyEconomy, AcademyRules } from './types';
 
 /**
- * Round income. Source: plans/reports/research-261130-2250-set19-shop-numbers.md
+ * Round income. Sources below (the research report they came from was never committed).
  * - Interest: 19.1 localization "Save 10g to gain 1g of interest", "Interest (max 5)" (medium-high confidence).
  * - Streak: Set 18 TFTStreakData (map22 `{4cb79a04}`); 19.1 text matches the first two tiers: 2-4 +1, 5 +2, 6+ +3.
  * Display only for now: the practice round has no multi-round economy, so nothing here changes a session.

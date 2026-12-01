@@ -6,7 +6,7 @@ Dưới đây là những thay đổi ảnh hưởng trực tiếp tới cách x
 
 ## Điểm chính
 
-1. **Lên cấp cao rẻ hơn 4 XP mỗi cấp** từ cấp 7 trở lên. Cộng với việc Tinh Linh rẻ đi, lối chơi lên cấp tìm tướng 5 vàng có thêm vàng để thở.
+1. **Lên cấp cao rẻ hơn 4 XP mỗi cấp** từ cấp 7 trở lên (cấp 9 và 10 được trả về mức cũ ở bản giữa phiên bản 14/9). Cộng với việc Tinh Linh rẻ đi, lối chơi lên cấp tìm tướng 5 vàng có thêm vàng để thở.
 2. **Gần như mọi Tinh Linh Giao Tranh đều giảm giá**, nhiều món giảm 1-3 vàng. Mua Tinh Linh giữa trận ít "đau ví" hơn hẳn.
 3. **Gai Đen, Tiên Hắc Ám, Tiên Linh và Thợ Săn được tăng**, còn Mặt Trời và Liên Kích bị giảm ở mốc cao.
 4. **Gần như toàn bộ tướng 5 vàng được tăng sức mạnh**, trong khi Người Đá, Master Yi và Rengar bị giảm.
@@ -21,6 +21,8 @@ Dưới đây là những thay đổi ảnh hưởng trực tiếp tới cách x
 | Cấp 9 lên 10 | 68 ⇒ 64 |
 
 Mỗi mốc rẻ đi 4 XP, tức một lần Mua XP. Riot giải thích Mùa 17 có nhiều nguồn vàng nên người chơi quen lên cấp cao, còn Mùa 18 thì khó hơn rõ rệt.
+
+**Cập nhật giữa phiên bản (14/9):** Riot trả cấp 8 lên 9 và cấp 9 lên 10 về **68 XP** (64 ⇒ 68), vì các đội hình nhiều tướng 5 vàng lên quá mạnh. Chỉ mốc cấp 7 lên 8 giữ mức 56 XP.
 
 ## Tộc/Hệ
 

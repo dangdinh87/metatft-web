@@ -15,17 +15,17 @@ Riot không đăng lại bảng XP đầy đủ ở mỗi bản cập nhật, ch
 | Cấp 6 | 20 | Không đổi từ 14.15 |
 | Cấp 7 | 36 | Không đổi từ 14.15 |
 | Cấp 8 | 56 | 60 ⇒ 56 ở bản 18.2 |
-| Cấp 9 | 64 | 68 ⇒ 64 ở bản 18.2 |
-| Cấp 10 | 64 | 68 ⇒ 64 ở bản 18.2 |
+| Cấp 9 | 68 | 68 ⇒ 64 ở bản 18.2, trả về 68 ở bản giữa phiên bản 14/9 |
+| Cấp 10 | 68 | 68 ⇒ 64 ở bản 18.2, trả về 68 ở bản giữa phiên bản 14/9 |
 
-Cộng lại, đi từ cấp 1 tới cấp 10 cần **260 XP**. Hơn nửa số đó nằm ở ba mốc cuối: chỉ riêng cấp 8, 9 và 10 đã chiếm 184 XP. Vì vậy chuyện "lên 9 hay ở lại 8" luôn là quyết định kinh tế lớn nhất của cuối trận.
+Cộng lại, đi từ cấp 1 tới cấp 10 cần **268 XP**. Hơn nửa số đó nằm ở ba mốc cuối: chỉ riêng cấp 8, 9 và 10 đã chiếm 192 XP. Vì vậy chuyện "lên 9 hay ở lại 8" luôn là quyết định kinh tế lớn nhất của cuối trận.
 
 ## Mua XP tốn bao nhiêu?
 
-Khi giải thích đợt giảm ở bản 18.2, Riot nói mỗi mốc giảm 4 XP tương đương được "trả lại" 4 vàng. Nói cách khác, một lần bấm **Mua XP** đổi 4 vàng lấy 4 XP. Từ đó có thể ước lượng nhanh:
+Khi giải thích đợt giảm XP ở bản 18.2, Riot nói mỗi mốc giảm 4 XP tương đương được "trả lại" 4 vàng. Nói cách khác, một lần bấm **Mua XP** đổi 4 vàng lấy 4 XP. Từ đó có thể ước lượng nhanh:
 
 - Từ cấp 7 lên 8: 56 XP, tức tối đa 14 lần bấm (56 vàng) nếu bạn không có XP sẵn.
-- Từ cấp 8 lên 9 hoặc từ 9 lên 10: 64 XP, tức tối đa 16 lần bấm (64 vàng).
+- Từ cấp 8 lên 9 hoặc từ 9 lên 10: 68 XP, tức tối đa 17 lần bấm (68 vàng).
 
 Thực tế bạn tốn ít hơn vì mỗi vòng đấu vẫn được cộng XP tự động, và thanh XP thường còn dư từ trước. Mẹo đơn giản: nhìn số XP còn thiếu, chia cho 4 và làm tròn lên để biết cần bấm mấy lần.
 
@@ -55,7 +55,7 @@ Không có một "lộ trình chuẩn" dùng được cho mọi trận. Đội h
 - **Lên cấp khi còn đủ vàng để dùng cấp đó.** Chạm cấp 8 mà không còn vàng để làm mới thì tỉ lệ tướng 4 vàng tốt hơn cũng không giúp được gì. Riot từng nhắc thẳng điều này khi chỉnh tỉ lệ cấp 8 và 9 ở bản 16.1: nhớ giữ lại một ít vàng khi chạm mốc.
 - **Một ô bàn đấu là một tướng.** Thêm một tướng thường tăng sức mạnh nhiều hơn vài lần roll, nhất là khi tướng đó kích hoạt thêm một mốc tộc/hệ.
 - **Đang thắng thì giữ nhịp, đang thua thì cân nhắc.** Khi đang có chuỗi thắng, lên cấp sớm giúp giữ chuỗi lâu hơn. Khi máu thấp, ưu tiên ổn định bàn đấu ở cấp hiện tại trước. Cách vàng chuỗi và lợi tức vận hành có trong bài [Lợi tức và chuỗi thắng/thua](/news/loi-tuc-va-chuoi-thang-thua-dtcl).
-- **Cấp 9 và 10 rẻ hơn trước.** Sau 18.2, cả hai mốc cuối đều 64 XP. Nếu bàn đấu cấp 8 đã đủ mạnh để giữ máu, lên 9 để tìm tướng 5 vàng đáng cân nhắc hơn các mùa trước.
+- **Cấp 8 rẻ hơn trước, cấp 9 và 10 thì không.** Sau 18.2, lên cấp 8 chỉ cần 56 XP, còn cấp 9 và 10 vẫn 68 XP mỗi cấp. Lên 8 sớm vì vậy dễ hơn trước, còn lên 9 vẫn là khoản chi lớn: chỉ nên làm khi bàn đấu cấp 8 đã đủ mạnh để giữ máu.
 
 ## Mốc XP đã thay đổi thế nào
 
@@ -65,7 +65,7 @@ Các mốc cuối trận được Riot chỉnh khá thường xuyên:
 - **14.23**: cấp 10 tăng lại 76 ⇒ 84 XP, vì cuối trận người chơi có thêm vàng.
 - **16.1**: cấp 8 khó hơn (48 ⇒ 60), cấp 9 và 10 dễ hơn (76 ⇒ 68 và 84 ⇒ 68). Mục tiêu là thưởng cho người đã dựng được đội mạnh ở cấp 8.
 - **16.3 và 16.4**: cấp 9 bị nâng lên 76 rồi trả về 68 ngay bản sau, vì chiến thuật ở lại cấp 8 săn tướng 4 vàng 3 sao trở nên quá lợi.
-- **18.2**: cả ba mốc cuối giảm 4 XP (60 ⇒ 56, 68 ⇒ 64, 68 ⇒ 64), vì Mùa 18 không có nhiều nguồn vàng "lạm phát" như mùa trước.
+- **18.2**: cả ba mốc cuối giảm 4 XP (60 ⇒ 56, 68 ⇒ 64, 68 ⇒ 64), vì Mùa 18 không có nhiều nguồn vàng "lạm phát" như mùa trước. Tới bản cập nhật giữa phiên bản ngày 14/9, Riot trả cấp 9 và 10 về 68 XP vì các đội hình nhiều tướng 5 vàng lên quá mạnh; chỉ mốc cấp 8 giữ mức 56.
 
 Xu hướng chung là Riot muốn cấp 9 và 10 là lựa chọn thật, không chỉ dành cho trận có kinh tế đặc biệt tốt.
 

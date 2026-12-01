@@ -66,7 +66,7 @@ const ENTRIES: ArticleMeta[] = [
     slug: 'ban-cap-nhat-dtcl-18-2',
     title: 'Bản cập nhật ĐTCL 18.2: tóm tắt thay đổi tướng, tộc/hệ và trang bị',
     description:
-      'Tóm tắt ĐTCL 18.2: XP lên cấp 8-10 giảm 4, Tinh Linh Giao Tranh rẻ hơn, tăng Gai Đen và Thợ Săn, giảm Người Đá và Mặt Trời, gần hết tướng 5 vàng được tăng.',
+      'Tóm tắt ĐTCL 18.2: XP lên cấp 8 giảm 4 (cấp 9-10 giảm rồi trả lại giữa bản), Tinh Linh Giao Tranh rẻ hơn, tăng Gai Đen và Thợ Săn, giảm Người Đá và Mặt Trời, gần hết tướng 5 vàng được tăng.',
     category: 'patch',
     publishedAt: '2026-11-28',
     coversDate: '2026-09-09',
@@ -190,7 +190,7 @@ const ENTRIES: ArticleMeta[] = [
     slug: 'kinh-nghiem-len-cap-dtcl',
     title: 'XP lên cấp ĐTCL: bảng Kinh Nghiệm từng cấp và khi nào nên lên cấp',
     description:
-      'Bảng XP lên cấp ĐTCL mới nhất: cấp 8 cần 56, cấp 9 và 10 cần 64 XP sau bản 18.2. Giá Mua XP, Nâng Cấp liên quan và cách chọn lúc lên cấp.',
+      'Bảng XP lên cấp ĐTCL mới nhất: cấp 8 cần 56, cấp 9 và 10 cần 68 XP sau bản 18.2. Giá Mua XP, Nâng Cấp liên quan và cách chọn lúc lên cấp.',
     category: 'guide',
     publishedAt: '2026-11-28',
     cover: '/art/news/kinh-nghiem-len-cap-dtcl.webp',
