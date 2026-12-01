@@ -211,6 +211,18 @@ const ENTRIES: ArticleMeta[] = [
     sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.7 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-7/' }, { title: 'Đấu Trường Chân Lý phiên bản 18.2 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-2/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-1/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.8 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/dau-truong-chan-ly-thong-tin-ban-cap-nhat-14-8/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-1-notes/' }],
   },
   {
+    slug: 'huong-dan-luyen-roll-dtcl',
+    title: 'Hướng dẫn Luyện roll ĐTCL: tập roll down, reroll 3 sao',
+    description:
+      'Hướng dẫn dùng Luyện roll của MetaTFT: phím D/F/E/W, 5 thử thách kèm ví dụ có số, cách chấm hạng S đến D và các lỗi roll hay gặp khi tập ĐTCL.',
+    category: 'guide',
+    publishedAt: '2026-12-01',
+    cover: '/art/set19-key-1280.webp',
+    coverLabel: 'Luyện roll ĐTCL',
+    patch: '19.1',
+    tags: ['hướng dẫn', 'Mùa 19', 'Luyện roll', 'roll'],
+  },
+  {
     slug: 'ti-le-ra-tuong-dtcl',
     title: 'Tỉ lệ ra tướng ĐTCL theo cấp và kích thước bể tướng',
     description:
@@ -333,6 +345,7 @@ const BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   'kinh-nghiem-len-cap-dtcl': () => import('./posts/kinh-nghiem-len-cap-dtcl'),
   'loi-tuc-va-chuoi-thang-thua-dtcl': () => import('./posts/loi-tuc-va-chuoi-thang-thua-dtcl'),
   'ti-le-ra-tuong-dtcl': () => import('./posts/ti-le-ra-tuong-dtcl'),
+  'huong-dan-luyen-roll-dtcl': () => import('./posts/huong-dan-luyen-roll-dtcl'),
   'trang-bi-anh-sang-va-tao-tac-dtcl': () => import('./posts/trang-bi-anh-sang-va-tao-tac-dtcl'),
   'doi-hinh-dtcl-mua-19-manh-nhat': () => import('./posts/doi-hinh-dtcl-mua-19-manh-nhat'),
   'huong-dan-dtcl-mua-19-cho-nguoi-moi': () => import('./posts/huong-dan-dtcl-mua-19-cho-nguoi-moi'),
