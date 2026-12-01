@@ -9,7 +9,7 @@ type PillStyle = CSSProperties & { '--pill-bg': string; '--pill-fg': string };
 export function difficultyName(difficulty: AcademyDifficulty): string {
   if (difficulty === 'easy') return tx('Easy', 'Dễ');
   if (difficulty === 'hard') return tx('Hard', 'Khó');
-  return tx('Standard', 'Trung bình');
+  return tx('Medium', 'Vừa');
 }
 
 /** Solid pill in a cost colour (flat gold-stack glyph + number), never a frame. */

@@ -5,7 +5,7 @@ import { MUSIC_TRACK_IDS, type MusicTrackId } from './academy-music';
 import type { AcademySettings } from './academy-storage';
 
 const trackInfo = (id: MusicTrackId) => ({
-  chill: { name: tx('Chill', 'Chill'), note: tx('Soft pads, slow and open', 'Hợp âm êm, nhịp chậm, thoáng') },
+  chill: { name: tx('Chill', 'Chill'), note: tx('Soft pads, slow and open', 'Pad êm, nhịp chậm, thoáng') },
   lofi: { name: tx('Lo-fi', 'Lo-fi'), note: tx('Dusty drums, lazy swing', 'Trống mộc, nhịp lười') },
   synth: { name: tx('Synth', 'Synth'), note: tx('Pulsing bass and arpeggios', 'Bass dồn và arpeggio') },
 }[id]);
@@ -20,7 +20,7 @@ export function SettingsSound({ value, onChange, onPreview }: {
   return <Section title={tx('Sound', 'Âm thanh')}>
     <div className="ras-rows">
       <ToggleRow hook="sound" title={tx('Enable sound', 'Bật âm thanh')}
-        help={tx('Effects and music.', 'Hiệu ứng và nhạc nền.')}
+        help={tx('Effects and music.', 'Tiếng hiệu ứng và nhạc nền.')}
         checked={value.sound} onChange={sound => set({ sound })} />
       <RangeRow hook="master" title={tx('Master volume', 'Âm lượng tổng')} value={value.masterVolume} disabled={off}
         onChange={masterVolume => set({ masterVolume })} onCommit={onPreview} />
@@ -32,7 +32,7 @@ export function SettingsSound({ value, onChange, onPreview }: {
     <h4>{tx('Track', 'Bản nhạc')}</h4>
     <div className="ras-rows">
       <ToggleRow hook="music-on" title={tx('Play music', 'Phát nhạc nền')}
-        help={tx('Plays in a round, softer in the last 10 seconds.', 'Phát khi luyện, nhỏ dần ở 10 giây cuối.')}
+        help={tx('Plays in a round, softer in the last 10 seconds.', 'Chạy khi đang luyện, nhỏ lại ở 10 giây cuối.')}
         checked={value.music} disabled={off} onChange={music => set({ music })} />
       <div className="ras-tracks" role="radiogroup" aria-label={tx('Track', 'Bản nhạc')}>
         {MUSIC_TRACK_IDS.map(id => {
@@ -46,6 +46,6 @@ export function SettingsSound({ value, onChange, onPreview }: {
         })}
       </div>
     </div>
-    <p className="ras-foot">{tx('Original music, generated in your browser.', 'Nhạc tự sáng tác, tạo trực tiếp trong trình duyệt.')}</p>
+    <p className="ras-foot">{tx('Original music, generated in your browser.', 'Nhạc do site tự tạo ngay trong trình duyệt.')}</p>
   </Section>;
 }

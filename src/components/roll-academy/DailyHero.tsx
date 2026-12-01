@@ -28,7 +28,7 @@ function DailyCountdown({ day, onRollover }: { day: string; onRollover: () => vo
   const next = Date.parse(`${day}T00:00:00Z`) + DAY_MS;
   return (
     <span className="ra-hero-timer" role="timer">
-      {tx('New puzzle in', 'Đề mới sau')} <b className="font-mono-num">{clock(next - now)}</b>
+      {tx('Next challenge in', 'Thử thách mới sau')} <b className="font-mono-num">{clock(next - now)}</b>
     </span>
   );
 }

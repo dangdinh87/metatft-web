@@ -38,7 +38,7 @@ export function TargetPicker({ rules, roster, targetIds, single, onToggle }: {
       <TftSearchInput autoFocus value={search} onChange={setSearch} aria-label={tx('Find a champion', 'Tìm tướng')}
         placeholder={tx('Find a champion…', 'Tìm tướng…')} type="search"
         onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); takeFirst(); } }} />
-      <div className="ra-roster" role="group" aria-label={tx('Practice roster', 'Danh sách tướng luyện tập')}>
+      <div className="ra-roster" role="group" aria-label={tx('Champions', 'Tướng có thể chọn')}>
         {available.map((champion) => {
           const chosen = targetIds.includes(champion.id);
           return (
@@ -56,7 +56,7 @@ export function TargetPicker({ rules, roster, targetIds, single, onToggle }: {
             </button>
           );
         })}
-        {available.length === 0 && <p className="ra-setting-help">{tx('No champions match.', 'Không tìm thấy tướng.')}</p>}
+        {available.length === 0 && <p className="ra-setting-help">{tx('No champion matches.', 'Không có tướng nào khớp.')}</p>}
       </div>
     </div>
   );

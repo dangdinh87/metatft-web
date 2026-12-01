@@ -15,13 +15,13 @@ export function ReportTargets({ session, report }: { session: Session; report: R
   const seconds = useSeconds();
   return (
     <section className="ra-panel rr-targets rr-rise" style={{ '--i': 9 } as CSSProperties}>
-      <div className="ra-panel-head"><h3>{tx('Each target', 'Từng mục tiêu')}</h3></div>
-      <div className="rr-rows" role="table" aria-label={tx('Each target', 'Từng mục tiêu')}>
+      <div className="ra-panel-head"><h3>{tx('Each target', 'Tướng mục tiêu')}</h3></div>
+      <div className="rr-rows" role="table" aria-label={tx('Each target', 'Tướng mục tiêu')}>
         <div className="rr-row rr-row-head" role="row">
           <span role="columnheader">{tx('Champion', 'Tướng')}</span>
           <span role="columnheader">{tx('Shown', 'Xuất hiện')}</span>
           <span role="columnheader">{tx('Bought', 'Đã mua')}</span>
-          <span role="columnheader">{tx('Missed', 'Bỏ lỡ')}</span>
+          <span role="columnheader">{tx('Let go', 'Để trôi')}</span>
           <span role="columnheader">{tx('Fastest', 'Nhanh nhất')}</span>
         </div>
         {report.targets.map((target) => {

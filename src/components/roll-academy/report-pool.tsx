@@ -14,7 +14,7 @@ export function ReportPool({ session }: { session: Session }) {
     <>
       <div className="ra-pool-details">
         <button type="button" className="ra-button rr-quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? tx('Hide full pool', 'Ẩn toàn bộ bể') : tx('View full pool', 'Xem toàn bộ bể')}
+          {open ? tx('Hide the pool', 'Ẩn bể tướng') : tx('View the pool', 'Xem cả bể tướng')}
         </button>
       </div>
       {open && (
@@ -24,11 +24,11 @@ export function ReportPool({ session }: { session: Session }) {
               <tr>
                 <th scope="col">{tx('Champion', 'Tướng')}</th>
                 <th scope="col">{tx('Total copies', 'Tổng bản')}</th>
-                <th scope="col">{tx('Available', 'Khả dụng')}</th>
+                <th scope="col">{tx('Left in pool', 'Còn trong bể')}</th>
                 <th scope="col">{tx('You hold', 'Bạn giữ')}</th>
-                <th scope="col">{tx('Opponents hold', 'Đối thủ giữ')}</th>
-                <th scope="col">{tx('At shops', 'Đang ở shop')}</th>
-                <th scope="col">{tx('Removed', 'Đã rút khỏi bể')}</th>
+                <th scope="col">{tx('Bots hold', 'Bot giữ')}</th>
+                <th scope="col">{tx('In shops', 'Trong shop')}</th>
+                <th scope="col">{tx('Taken out', 'Đã rút')}</th>
               </tr>
             </thead>
             <tbody>{getPoolSnapshot(session).map((entry) => (

@@ -127,7 +127,7 @@ const change = (target, value) => expr('(()=>{const el='+target+';const set=Obje
 const time = () => expr(doc('[data-academy-timer]')+'.textContent');
 const reportPool = async () => {
   await report();
-  await click(text('.ra-pool-details button','Xem toàn bộ bể'));
+  await click(text('.ra-pool-details button','Xem cả bể tướng'));
   const result=await expr('[...document.querySelectorAll(".ra-full-pool tbody tr")].map(r=>[...r.querySelectorAll("td")].map(c=>+c.textContent))');
   assert.equal(result.length,62);
   assert.ok(result.every(([total,...counts])=>counts.reduce((a,b)=>a+b,0)===total && counts.every(n=>n>=0)));
@@ -263,7 +263,7 @@ try {
       assert.deepEqual(await offers(),shopBeforeExit);
       const timing=width===1920 ? await sample() : null;
       await click(doc('.ra2-top-actions button:last-child'));
-      await click(menu('Kết thúc và xem báo cáo'));
+      await click(menu('Kết thúc, xem kết quả'));
       await report();
       await image('report',width);
       await reportPool();
@@ -363,7 +363,7 @@ try {
     await key('KeyD');
     assert.equal(await expr('getComputedStyle(document.querySelector(".ra2-cue")).display'),'none');
     await key('Escape','Escape'); await wait(doc('.ra2-menu'));
-    assert.match(await expr(doc('.ra2-menu')+'.textContent'),/tạm dừng.*toàn bộ tab/);
+    assert.match(await expr(doc('.ra2-menu')+'.textContent'),/tạm dừng.*trong tab/);
     await click(doc('.ra2-learning-pool summary'));
     assert.equal(await expr('document.querySelectorAll(".ra2-learning-pool[open] li").length'),1);
     const pausedGold=await goldV2();
@@ -372,7 +372,7 @@ try {
     await click(menu('Tiếp tục')); await key('KeyD');
     assert.equal(await goldV2(),pausedGold-2);
     await key('Escape','Escape'); await wait(doc('.ra2-menu'));
-    await click(menu('Thoát bài')); await wait(doc('.ra-setup'));
+    await click(menu('Thoát')); await wait(doc('.ra-setup'));
     await cdp('Emulation.setEmulatedMedia',{features:[]});
     return true;
   });
@@ -413,7 +413,7 @@ try {
     await mouse(doc('[data-settings-switch="sound"]'));
     await click(doc('[data-settings-close]'));
     await wait('!document.querySelector("[data-academy-settings]")');
-    await click(menu('Bắt đầu lại'));
+    await click(menu('Chơi lại'));
     await wait('!document.querySelector(".ra2-menu")');
     assert.equal(await goldV2(),60);
     assert.deepEqual(await offers(),original);

@@ -72,6 +72,19 @@
 /* ---- Heading actions: rules badge + settings ---- */
 .ra-heading-actions { display: flex; align-items: center; flex-shrink: 0; gap: 14px; }
 .ra-heading-actions .ra-button { min-height: 36px; padding: 0 14px; }
+.ra-guide-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px;
+  color: var(--ra-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms var(--ra-ease);
+}
+.ra-guide-link:hover { color: var(--ra-gold); }
+.ra-page .ra-guide-link:focus-visible { outline: 1px solid var(--border-focus); outline-offset: 2px; border-radius: 6px; }
 
 /* ---- Buttons: quiet fill by default, gold primary ---- */
 .ra-button {

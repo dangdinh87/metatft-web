@@ -16,8 +16,8 @@ const MAX_SHOWN_TARGETS = 6;
 function scoreTip(): string {
   const grades = [...GRADE_FLOORS.map(([grade, floor]) => `${grade} ${floor}+`), 'D'].join(' · ');
   return tx(
-    'Out of 100: missed buyable targets up to −50, off-target buys −10 each, blocked buys −5 each. {grades}',
-    'Điểm từ 100: bỏ lỡ mục tiêu mua được tới −50, mua ngoài mục tiêu −10/lần, mua bị chặn −5/lần. {grades}',
+    'Out of 100. Up to −50 for target units you let go, −10 per wrong buy, −5 per buy that failed (no gold or full bench). {grades}',
+    'Tối đa 100 điểm. Trừ tới 50 nếu để trôi tướng mục tiêu, 10 mỗi lần mua nhầm, 5 mỗi lần mua hụt (hết vàng hoặc đầy hàng chờ). Hạng: {grades}',
     { grades },
   );
 }
@@ -25,9 +25,9 @@ function scoreTip(): string {
 /** Points against the player's best earlier run of this challenge: first attempt, new best, tie or below. */
 function Delta({ score, best }: { score: number | null; best: number | null }) {
   if (score === null) return null;
-  if (best === null) return <span className="rr-delta">{tx('First run of this challenge', 'Lần đầu thử thách này')}</span>;
+  if (best === null) return <span className="rr-delta">{tx('First run of this challenge', 'Lần đầu chơi thử thách này')}</span>;
   const diff = score - best;
-  if (diff === 0) return <span className="rr-delta">{tx('Matches your best', 'Bằng kỷ lục của bạn')}</span>;
+  if (diff === 0) return <span className="rr-delta">{tx('Matches your best', 'Ngang kỷ lục của bạn')}</span>;
   return (
     <span className="rr-delta" data-up={diff > 0} data-down={diff < 0}>
       <b className="font-mono-num">{diff > 0 ? `▲ +${diff}` : `▼ −${-diff}`}</b>
@@ -52,7 +52,7 @@ export const ReportHero = forwardRef<HTMLHeadingElement, {
   const art = challenge?.art ?? [WIDE_ART];
   const shown = report.targets.slice(0, MAX_SHOWN_TARGETS);
   return (
-    <section className="rr-hero" aria-label={tx('Practice results', 'Báo cáo luyện tập')}>
+    <section className="rr-hero" aria-label={tx('Results', 'Kết quả')}>
       <span className="rr-hero-art" aria-hidden="true" data-count={art.length}>
         {art.map((src) => <img key={src} src={src} alt="" draggable={false} decoding="async" />)}
       </span>
@@ -60,7 +60,7 @@ export const ReportHero = forwardRef<HTMLHeadingElement, {
         <div className="rr-hero-title">
           <h2 ref={headingRef} tabIndex={-1}>{challengeTitle(scenario.mode, scenario.targetIds, day)}</h2>
           <p>
-            {report.finishReason === 'timer' ? tx('Time expired', 'Hết giờ') : tx('Finished', 'Đã kết thúc')}
+            {report.finishReason === 'timer' ? tx('Time expired', 'Hết giờ') : tx('Ended early', 'Kết thúc sớm')}
             {' · '}
             <span className="font-mono-num">{clockLabel(report.durationMs)}</span>
           </p>

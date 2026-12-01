@@ -95,7 +95,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
         onStart(scenario, highlight);
       } catch {
         setLeaving(false);
-        setError(tx('Could not start this exercise.', 'Không thể bắt đầu bài tập này.'));
+        setError(tx('Could not start. Try again.', 'Không bắt đầu được. Thử lại nhé.'));
       }
     };
     if (reduced) { run(); return; }
@@ -107,7 +107,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
 
   const start = () => {
     if (state.targetIds.length === 0) {
-      setError(tx('Choose at least one target.', 'Chọn ít nhất một tướng mục tiêu.'));
+      setError(tx('Pick at least one target.', 'Chọn ít nhất 1 tướng mục tiêu.'));
       return;
     }
     const contesting = state.lobby === 'contested' || state.lobby === 'custom' || state.lobby === 'dynamic';
@@ -132,7 +132,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
       setModalOpen(false);
       launch(fixture, state.highlight && state.difficulty !== 'hard');
     } catch {
-      setError(tx('Check the starting gold, time and copy limits for this exercise.', 'Kiểm tra vàng, thời gian và số bản sao đã chọn cho bài tập.'));
+      setError(tx('Those numbers do not fit. Check gold, time and owned copies.', 'Số liệu chưa hợp lệ. Xem lại vàng, thời gian và số bản đang có.'));
     }
   };
 

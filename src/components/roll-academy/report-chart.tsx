@@ -118,11 +118,11 @@ export function ReportChart({ session, report }: { session: Session; report: Rep
       </div>
       <ul className="rr-legend">
         {rolls.length > 0 && <li><i className="rr-key-roll" />{tx('Roll', 'Roll')}</li>}
-        {has((event) => (event.missed ?? 0) > 0) && <li><i className="rr-key-roll" data-missed="true" />{tx('Roll that left a target', 'Roll bỏ lỡ mục tiêu')}</li>}
+        {has((event) => (event.missed ?? 0) > 0) && <li><i className="rr-key-roll" data-missed="true" />{tx('Roll that left a target', 'Roll để trôi tướng mục tiêu')}</li>}
         {has((event) => event.kind === 'buy' && event.target === true) && firstTarget && (
-          <li><AcademyArtwork rules={session.rules} id={firstTarget} cost={session.champions[firstTarget]?.cost} type="square" className="rr-key-art" />{tx('Target bought', 'Mua mục tiêu')}</li>
+          <li><AcademyArtwork rules={session.rules} id={firstTarget} cost={session.champions[firstTarget]?.cost} type="square" className="rr-key-art" />{tx('Target bought', 'Mua tướng mục tiêu')}</li>
         )}
-        {has((event) => event.kind === 'buy' && event.target === false) && <li><i className="rr-key-dot" />{tx('Off-target buy', 'Mua ngoài mục tiêu')}</li>}
+        {has((event) => event.kind === 'buy' && event.target === false) && <li><i className="rr-key-dot" />{tx('Wrong buy', 'Mua nhầm')}</li>}
         {has((event) => event.kind === 'sell') && <li><i className="rr-key-sell" />{tx('Sold', 'Bán')}</li>}
         {has((event) => event.kind === 'xp') && <li><i className="rr-key-xp" />{tx('Buy XP', 'Mua XP')}</li>}
       </ul>

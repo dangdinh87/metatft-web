@@ -232,8 +232,9 @@ html:has(.ra2-shell),body:has(.ra2-shell) { overflow:hidden; overscroll-behavior
 .ra2-menu-panel { width:min(100%,550px); max-height:95%; overflow:auto; background:#111318; border-radius:12px; padding:18px; }
 .ra2-menu-panel h2 { font-size:20px; color:#f3f4f6; }
 .ra2-menu-panel p { margin:5px 0 10px; color:#9ca3af; font-size:12px; }
-.ra2-menu .ra2-menu-buttons button { background:#1f222b; padding:8px 12px; }
-.ra2-menu .ra2-menu-buttons button:hover { background:#262a34; }
+.ra2-menu .ra2-menu-buttons :is(button, a) { background:#1f222b; padding:8px 12px; }
+.ra2-menu .ra2-menu-buttons :is(button, a):hover { background:#262a34; }
+.ra2-menu .ra2-menu-buttons a { display:inline-flex; align-items:center; border-radius:8px; color:#f3f4f6; font-size:12px; font-weight:600; text-decoration:none; }
 .ra2-menu .ra2-menu-buttons button:first-child { background:#d4a853; color:#111318; }
 .ra2-menu .ra2-menu-buttons button:first-child:hover { background:#ddb463; }
 .ra2-menu-buttons { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }

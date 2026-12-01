@@ -73,7 +73,7 @@ export function AcademyReport({ session, report, onReplay, onSetup }: {
   const showHistory = () => document.getElementById(HISTORY_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <div ref={root} className="ra-report rr" aria-label={tx('Practice results', 'Báo cáo luyện tập')}>
+    <div ref={root} className="ra-report rr" aria-label={tx('Results', 'Kết quả')}>
       <ReportHero ref={heading} session={session} report={report} best={best} hasHistory={hasHistory}
         onReplay={onReplay} onSetup={onSetup} onHistory={showHistory} />
       <ReportStats report={report} />
@@ -86,7 +86,7 @@ export function AcademyReport({ session, report, onReplay, onSetup }: {
         <ReportBoard session={session} />
       </div>
       <div className="rr-foot">
-        {day && <span>{tx('Daily puzzle {day}', 'Đề ngày {day}', { day })}</span>}
+        {day && <span>{tx('Daily challenge {day}', 'Thử thách ngày {day}', { day })}</span>}
         <ReportPool session={session} />
       </div>
     </div>

@@ -76,15 +76,15 @@ export function challengeForMode(mode: TrainingMode | undefined): ChallengeId {
 export function challengeText(id: ChallengeId): { title: string; help: string } {
   switch (id) {
     case 'reroll':
-      return { title: tx('Reroll to 3★', 'Reroll 3★'), help: tx('One unit to three stars.', 'Một tướng lên 3 sao.') };
+      return { title: tx('Reroll to 3★', 'Reroll 3★'), help: tx('Level one unit up to three stars.', 'Cày một tướng lên 3 sao.') };
     case 'fast9':
-      return { title: tx('Fast 9, find 5-costs', 'Lên 9 tìm 5 vàng'), help: tx('Level to 9 and find two 5-costs.', 'Lên 9 và tìm hai tướng 5 vàng.') };
+      return { title: tx('Fast 9, find 5-costs', 'Lên 9 tìm 5 vàng'), help: tx('You are level 9. Roll for two 5-costs.', 'Đã lên 9, roll tìm hai tướng 5 vàng.') };
     case 'contested':
-      return { title: tx('Contested', 'Tranh bài'), help: tx('Opponents hold your units.', 'Đối thủ giữ cùng tướng với bạn.') };
+      return { title: tx('Contested', 'Tranh bài'), help: tx('Bots go after your units too.', 'Bot cũng săn tướng của bạn, bể cạn nhanh hơn.') };
     case 'reaction':
-      return { title: tx('Reaction', 'Phản xạ'), help: tx('The shop changes on its own. Buy before it does.', 'Shop tự đổi. Mua trước khi shop đổi.') };
+      return { title: tx('Reaction', 'Phản xạ'), help: tx('The shop keeps changing. Buy targets on sight.', 'Shop tự đổi liên tục. Thấy tướng mục tiêu là mua ngay.') };
     default:
-      return { title: tx('Roll Down 4-1', 'Roll Down 4-1'), help: tx('Roll down in one turn to hit your targets.', 'Roll trong một lượt để đủ tướng mục tiêu.') };
+      return { title: tx('Roll Down 4-1', 'Roll Down 4-1'), help: tx('Spend your gold in one roll down and hit your targets.', 'Dồn vàng roll một lượt, gom đủ tướng mục tiêu.') };
   }
 }
 

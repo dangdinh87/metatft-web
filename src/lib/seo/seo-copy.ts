@@ -71,14 +71,14 @@ export interface SeoCopy {
 
 export const ROLL_ACADEMY_SEO = {
   vi: {
-    title: 'Luyện roll ĐTCL · Roll Academy MetaTFT',
+    title: 'Luyện roll ĐTCL: tập roll down, reroll 3 sao | MetaTFT',
     h1: 'Luyện roll',
-    description: 'Luyện bắt tướng, giữ hàng chờ và roll xuống vàng trong lobby mô phỏng có bể tướng chung. Dùng luật thử nghiệm và xem lại kết quả sau mỗi lượt.',
+    description: 'Tập roll ĐTCL với bể tướng chung như trong game: roll down, reroll 3 sao, tranh bài với bot. Chấm hạng S đến D và chỉ ra lỗi sau mỗi lượt.',
   },
   en: {
-    title: 'TFT Roll Academy · MetaTFT practice simulator',
+    title: 'TFT Roll Academy: practise rolling down and rerolling | MetaTFT',
     h1: 'Roll Academy',
-    description: 'Practice buying champions, managing the bench and rolling down in a simulated shared pool. Each session uses experimental rules and ends with a review.',
+    description: 'Practise TFT rolling in a shared pool like the real game: roll downs, 3-star rerolls, contested units. Every run is graded S to D with the mistakes marked.',
   },
 };
 

@@ -7,14 +7,14 @@ export function SettingsKeys({ value, onChange }: { value: AcademySettings; onCh
   const [pending, setPending] = useState<Shortcut | null>(null);
   const [error, setError] = useState('');
   const labels: Record<Shortcut, string> = {
-    refresh: tx('Refresh shop', 'Roll cửa hàng'),
+    refresh: tx('Roll shop', 'Roll shop'),
     buyXp: tx('Buy XP', 'Mua XP'),
     sell: tx('Sell champion', 'Bán tướng'),
-    assign: tx('Deploy or recall', 'Đưa lên sân hoặc thu về'),
+    assign: tx('Deploy or recall', 'Đưa lên sân / về hàng chờ'),
   };
   const atDefaults = (Object.keys(labels) as Shortcut[]).every(action => value.shortcuts[action] === DEFAULT_SETTINGS.shortcuts[action]);
 
-  return <Section title={tx('Shortcuts', 'Phím tắt')} help={tx('Pick an action, then press a letter or number.', 'Chọn một thao tác rồi bấm phím chữ hoặc số.')}>
+  return <Section title={tx('Shortcuts', 'Phím tắt')} help={tx('Pick an action, then press a letter or number.', 'Chọn thao tác, rồi nhấn phím chữ hoặc số muốn gán.')}>
     <div className="ras-rows">
       {(Object.keys(labels) as Shortcut[]).map(action => {
         const capturing = pending === action;
@@ -36,7 +36,7 @@ export function SettingsKeys({ value, onChange }: { value: AcademySettings; onCh
             event.preventDefault();
             event.stopPropagation();
             if (Object.entries(value.shortcuts).some(([other, code]) => other !== action && code === event.code)) {
-              setError(tx('That key is already assigned.', 'Phím này đã được dùng.'));
+              setError(tx('That key is already assigned.', 'Phím này đang gán cho thao tác khác.'));
               return;
             }
             onChange({ ...value, shortcuts: { ...value.shortcuts, [action]: event.code } });
@@ -53,12 +53,12 @@ export function SettingsKeys({ value, onChange }: { value: AcademySettings; onCh
       </div>
     </div>
     <p className="ras-status" role={error ? 'alert' : 'status'} data-error={Boolean(error) || undefined}>
-      {error || (pending ? tx('Press a letter or number · Esc cancels', 'Bấm phím chữ hoặc số · Esc để hủy') : '')}
+      {error || (pending ? tx('Press a letter or number · Esc cancels', 'Nhấn phím chữ hoặc số · Esc để hủy') : '')}
     </p>
     <button type="button" className="ras-button" disabled={atDefaults} data-shortcuts-reset onClick={() => {
       onChange({ ...value, shortcuts: { ...DEFAULT_SETTINGS.shortcuts } });
       setPending(null);
       setError('');
-    }}>{tx('Restore defaults', 'Khôi phục mặc định')}</button>
+    }}>{tx('Restore defaults', 'Về mặc định')}</button>
   </Section>;
 }

@@ -101,7 +101,7 @@ export function AcademyShopBand({ session, settings, name, motion, disabled, hig
           {hint('sell')}
         </button>
         <button type="button" className="ra2-btn ra2-btn-quiet" data-press="assign" disabled={disabled} onClick={onDeploy}>
-          <span>{tx('Deploy / recall', 'Lên / về')}</span>{hint('assign')}
+          <span>{tx('Deploy / recall', 'Lên / xuống')}</span>{hint('assign')}
         </button>
       </div>
     </div>

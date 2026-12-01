@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { getAcademyRoster } from '../../data/roll-academy';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { applyAction, createSession, getPoolSnapshot, getRemainingMs } from '../../lib/roll-academy/engine';
 import { buildReport } from '../../lib/roll-academy/report';
@@ -15,6 +16,7 @@ import { ImmersiveRound } from './ImmersiveRound';
 import { AcademySetup, type AcademyPreset } from './AcademySetup';
 import { academyFeedback, createAcademyAudio, type AcademyCue } from './academy-audio';
 import { useAcademyNames } from './academy-display';
+import { academyGuideHref } from './academy-guide';
 import { type AcademySettings, readAcademyHistory, readAcademySettings, recordAcademySession, writeAcademySettings } from './academy-storage';
 import './roll-academy.css';
 
@@ -28,6 +30,7 @@ const keyboardLock = (): KeyboardLock | undefined => (navigator as Navigator & {
 
 export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const championName = useAcademyNames();
+  const { locale } = useLanguage();
   const activeSet = useActiveSetNumber();
   // Re-read membership on a set change, before any scenario is constructed.
   const roster = useMemo(() => ({ set: activeSet, members: getAcademyRoster() }), [activeSet]);
@@ -238,13 +241,13 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
         onToggleFullscreen={fullscreen ? leaveFullscreen : enterFullscreen} cue={cue} goldChange={goldChange} onLift={() => feedback('lift')} />
       {menu && <div className="ra2-menu" inert={settingsOpen}>
         <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">
-          <h2 id="ra2-menu-title">{tx('Practice menu', 'Menu luyện tập')}</h2>
+          <h2 id="ra2-menu-title">{tx('Menu', 'Menu')}</h2>
           <p>{pauseAllowed
-            ? tx('Untimed practice is paused.', 'Bài không giới hạn giờ đã tạm dừng.')
-            : tx('The clock continues in this exercise.', 'Đồng hồ tiếp tục chạy trong bài này.')}</p>
-          {fullscreenMessage && <p role="status">{tx('Using the full browser tab.', 'Đang luyện trên toàn bộ tab trình duyệt.')}</p>}
+            ? tx('No clock here, so the round is paused.', 'Không giới hạn giờ nên đã tạm dừng.')
+            : tx('The clock keeps running.', 'Đồng hồ vẫn chạy.')}</p>
+          {fullscreenMessage && <p role="status">{tx('Your browser blocked full screen. Practising in this tab.', 'Trình duyệt chặn toàn màn hình, đang luyện ngay trong tab.')}</p>}
           {session.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && <details className="ra2-learning-pool">
-            <summary>{tx('Available target copies', 'Bản mục tiêu khả dụng trong bể')}</summary>
+            <summary>{tx('Target copies left in the pool', 'Số bản mục tiêu còn trong bể')}</summary>
             <ul>{getPoolSnapshot(session).filter(entry => session.scenario.targetIds.includes(entry.championId)).map(entry => (
               <li key={entry.championId}>{championName(entry.championId)} <b>{entry.availableCopies}/{entry.totalCopies}</b></li>
             ))}</ul>
@@ -252,9 +255,10 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
           <div className="ra2-menu-buttons">
             <button ref={resumeButton} type="button" onClick={toggleMenu}>{tx('Resume', 'Tiếp tục')}</button>
             <button type="button" data-academy-settings-open onClick={() => setSettingsOpen(true)}>{tx('Settings', 'Cài đặt')}</button>
-            <button type="button" onClick={() => begin(session.scenario, highlight)}>{tx('Restart', 'Bắt đầu lại')}</button>
-            <button type="button" onClick={() => interact({ type: 'finish' })}>{tx('Finish and review', 'Kết thúc và xem báo cáo')}</button>
-            <button type="button" onClick={abandon}>{tx('Leave exercise', 'Thoát bài')}</button>
+            <a href={academyGuideHref(locale)} target="_blank" rel="noopener" data-academy-guide>{tx('Guide', 'Hướng dẫn')}</a>
+            <button type="button" onClick={() => begin(session.scenario, highlight)}>{tx('Play again', 'Chơi lại')}</button>
+            <button type="button" onClick={() => interact({ type: 'finish' })}>{tx('Finish and see results', 'Kết thúc, xem kết quả')}</button>
+            <button type="button" onClick={abandon}>{tx('Leave', 'Thoát')}</button>
           </div>
         </section>
       </div>}
@@ -267,13 +271,14 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       <header className="ra-page-heading">
         <div>
           <h1 className="font-tft-display">{tx('Roll Academy', 'Luyện roll')}</h1>
-          <p>{tx('Practice rolling against a shared pool.', 'Luyện roll và bắt tướng với bể tướng chung.')}</p>
+          <p>{tx('Roll fast, buy the right units, hold your interest. Shared pool, like the real game.', 'Roll nhanh, bắt đúng tướng, giữ lãi. Bể tướng chung như trong game.')}</p>
         </div>
         {roster.members.length > 0 && (
           <div className="ra-heading-actions">
             <div className="ra-rules-state">
               <span>{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: rules.patch })}</span>
             </div>
+            <a className="ra-guide-link" href={academyGuideHref(locale)} data-academy-guide>{tx('Guide', 'Hướng dẫn')}</a>
             <button type="button" className="ra-button" data-academy-settings-open aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
               <SettingsIcon className="size-4" />
               {tx('Settings', 'Cài đặt')}
@@ -284,15 +289,15 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       {roster.members.length === 0 ? (
         <TacticalStateView
           variant="empty-cache"
-          title={tx('Roll Academy is unavailable for Set {set}', 'Luyện roll chưa khả dụng ở Mùa {set}', { set: roster.set })}
+          title={tx('No Roll Academy for Set {set} yet', 'Mùa {set} chưa có phòng luyện roll', { set: roster.set })}
           subtitle={activeSet === rules.setNumber
             ? tx(
               'Practice awaits a roster and rules for the selected patch.',
-              'Chờ danh sách tướng và bộ luật tương thích với bản vá đang chọn.',
+              'Đang chờ danh sách tướng của bản vá này.',
             )
             : tx(
               'Choose Set 19 in the navigation to use the practice roster.',
-              'Chọn Mùa 19 trên thanh điều hướng để dùng danh sách luyện tập.',
+              'Chuyển sang Mùa 19 ở thanh trên để luyện.',
             )}
         />
       ) : (

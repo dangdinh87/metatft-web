@@ -39,7 +39,7 @@ export function AcademyLobby({ session, legendId, scout, canScout, onScout }: {
   ].sort((a, b) => b.hp - a.hp);
 
   return (
-    <aside className="ra2-rail ra2-lobby" aria-label={tx('Simulated players', 'Người chơi mô phỏng')}>
+    <aside className="ra2-rail ra2-lobby" aria-label={tx('Bots in the lobby', 'Bot trong lobby')}>
       {rows.map(row => {
         const mine = row.index === null;
         const owner = mine ? { 'data-academy-own': '' } : { 'data-academy-scout': row.index };

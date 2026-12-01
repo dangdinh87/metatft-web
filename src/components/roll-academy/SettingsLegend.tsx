@@ -6,7 +6,7 @@ import { Section } from './SettingsControls';
 export function SettingsLegend({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const current = TACTICIANS.find(item => item.id === value) ?? TACTICIANS[0];
   return <Section title={tx('Little Legend', 'Linh thú')}
-    help={tx('Shown on your lobby row. Rivals never share it.', 'Hiện ở hàng của bạn. Đối thủ không trùng.')}>
+    help={tx('Shown on your lobby row. Bots never share it.', 'Hiện ở hàng của bạn trong lobby. Bot không dùng trùng.')}>
     <div className="ras-legend-now" aria-live="polite">
       <span className="ras-avatar"><img src={current.src} alt="" draggable={false} /></span>
       <span><b>{tx('You', 'Bạn')}</b><small>{current.name}</small></span>

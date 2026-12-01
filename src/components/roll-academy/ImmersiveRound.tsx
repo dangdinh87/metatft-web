@@ -54,12 +54,12 @@ function FitName({ className, text }: { className: string; text: string }) {
 function explain(reason: string, level?: number) {
   switch (reason) {
     case 'gold': return tx('Not enough gold', 'Thiếu vàng');
-    case 'bench': return tx('Bench full · sell or merge a unit', 'Hàng chờ đầy · hãy bán hoặc ghép bớt');
-    case 'board': return level ? tx('Board full for level {n}', 'Sân đã đủ {n} tướng theo cấp', { n: level }) : tx('Board at capacity', 'Sân đã đủ tướng');
-    case 'maxLevel': return tx('Already max level', 'Đã đạt cấp tối đa');
-    case 'staleOffer': return tx('That shop offer changed', 'Ô shop vừa thay đổi');
-    case 'staleUnit': return tx('The selected unit changed', 'Tướng đã đổi vị trí hoặc nâng sao');
-    default: return tx('Action unavailable', 'Không thực hiện được thao tác');
+    case 'bench': return tx('Bench full · sell a unit or merge stars', 'Hàng chờ đầy · bán bớt hoặc ghép sao');
+    case 'board': return level ? tx('Board full at level {n}', 'Sân đủ {n} tướng, cần lên cấp để đặt thêm', { n: level }) : tx('Board full', 'Sân đã đủ tướng');
+    case 'maxLevel': return tx('Already max level', 'Đã max cấp');
+    case 'staleOffer': return tx('The shop just changed', 'Shop vừa đổi');
+    case 'staleUnit': return tx('That unit just moved or upgraded', 'Tướng này vừa đổi chỗ hoặc lên sao');
+    default: return tx('Cannot do that', 'Không làm được thao tác này');
   }
 }
 
@@ -244,7 +244,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
     : (cue.name === 'star2' || cue.name === 'star3') && arrival ? `${name(arrival.championId)} ${'★'.repeat(arrival.stars)}` : '';
 
   return (
-    <section ref={root} className="ra2-round" inert={menuOpen} aria-label={tx('Immersive practice', 'Phòng luyện toàn màn hình')}
+    <section ref={root} className="ra2-round" inert={menuOpen} aria-label={tx('Practice room', 'Phòng luyện')}
       data-arena={settings.arena} data-arena-art={arena ? 'true' : undefined} data-quality={settings.quality} data-effects={settings.effects} data-motion={motion}
       data-warning={timer !== null && timer <= WARNING_MS} data-urgent={urgent} data-ending={timer !== null && timer <= ENDING_MS} style={style}>
       <div className="ra2-backdrop" aria-hidden="true" />
@@ -283,8 +283,8 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
               </div>;
             })}
           </aside>
-          <aside className="ra2-rail ra2-traits" aria-label={tx('Traits', 'Tộc hệ')}>
-            {!traits.length && <p>{tx('None yet', 'Chưa có')}</p>}
+          <aside className="ra2-rail ra2-traits" aria-label={tx('Traits', 'Tộc/Hệ')}>
+            {!traits.length && <p>{tx('None yet', 'Chưa có tộc/hệ')}</p>}
             {traits.map(({ trait, count, style, nextBreakpoint }) => {
               const icon = getAcademyAsset(session.rules.setNumber, session.rules.patch, trait.apiName, 'trait')?.url ?? trait.icon;
               return <div className="ra2-trait" key={trait.apiName} title={trait.desc.replace(/<[^>]*>/g, ' ')} data-active={style > 0}>
@@ -318,9 +318,9 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
         </div>
         <AcademyLobby session={session} legendId={settings.tacticianId} scout={scout} canScout={canScout} onScout={setScout} />
       </div>
-      <footer className="ra2-dock" aria-label={tx('Shop and controls', 'Cửa hàng và điều khiển')}>
+      <footer className="ra2-dock" aria-label={tx('Shop and controls', 'Shop và điều khiển')}>
         <AcademyEconomy session={session} settings={settings} motion={motion} goldShown={goldShown} goldChange={goldChange} previousLevel={previousLevel}>
-          {scout !== null && <button type="button" onClick={() => setScout(null)}>{tx('Return to your board', 'Về sân của bạn')}</button>}
+          {scout !== null && <button type="button" onClick={() => setScout(null)}>{tx('Back to your board', 'Về sân mình')}</button>}
         </AcademyEconomy>
         <span className="ra2-alert" role="status">{toast && <span key={toast.id} className="ra2-toast"><NoticeIcon />{toast.text}</span>}</span>
         <AcademyShopBand session={session} settings={settings} name={name} motion={motion} disabled={menuOpen || scout !== null}

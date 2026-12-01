@@ -55,7 +55,7 @@ export function AcademyPlateCost({ cost }: { cost: AcademyChampion['cost'] }) {
 export function academyModeName(mode: string): string {
   switch (mode) {
     case 'reaction': return tx('Reaction', 'Phản xạ');
-    case 'reroll': return tx('Reroll to 3★', 'Reroll 3 sao');
+    case 'reroll': return tx('Reroll to 3★', 'Reroll 3★');
     case 'contested': return tx('Contested', 'Tranh bài');
     case 'daily': return tx('Daily challenge', 'Thử thách ngày');
     default: return tx('Roll Down', 'Roll Down');
@@ -66,9 +66,9 @@ export function academyLobbyName(lobby: string): string {
   switch (lobby) {
     case 'free': return tx('Free practice', 'Luyện tự do');
     case 'contested': return tx('Contested lobby', 'Lobby tranh bài');
-    case 'dynamic': return tx('Dynamic lobby', 'Lobby thay đổi');
-    case 'custom': return tx('Custom lobby', 'Lobby tùy chỉnh');
-    default: return tx('Realistic lobby', 'Lobby mô phỏng');
+    case 'dynamic': return tx('Dynamic lobby', 'Lobby động');
+    case 'custom': return tx('Custom lobby', 'Lobby tự chỉnh');
+    default: return tx('Basic lobby', 'Lobby chuẩn');
   }
 }
 

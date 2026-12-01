@@ -103,10 +103,10 @@ export function ChallengeConfig({ def, state, set, rules, roster, preset, absent
         </div>
       </div>
       <div className="ra-config-notes" aria-live="polite">
-        {preset?.excludedCount ? <p className="ra-setting-help">{tx('{n} comp units unavailable', '{n} tướng trong đội hình không có sẵn', { n: preset.excludedCount })}</p> : null}
-        {absent.length > 0 && <p className="ra-setting-help">{tx('Not in shop at this level: {names}', 'Chưa ra ở cấp này: {names}', { names: absent.map(name).join(', ') })}</p>}
-        {state.targetIds.length === 0 && <p className="ra-setting-help">{tx('No target yet.', 'Chưa chọn tướng.')}</p>}
-        {preparing && <p role="status" className="ra-setting-help">{tx('Preparing practice art…', 'Đang chuẩn bị hình ảnh…')}</p>}
+        {preset?.excludedCount ? <p className="ra-setting-help">{tx('{n} comp units cannot be practised', '{n} tướng của đội hình không luyện được', { n: preset.excludedCount })}</p> : null}
+        {absent.length > 0 && <p className="ra-setting-help">{tx('Not in the shop at this level: {names}', 'Cấp này shop chưa ra: {names}', { names: absent.map(name).join(', ') })}</p>}
+        {state.targetIds.length === 0 && <p className="ra-setting-help">{tx('No target yet.', 'Chưa chọn tướng mục tiêu.')}</p>}
+        {preparing && <p role="status" className="ra-setting-help">{tx('Loading champion art…', 'Đang tải hình tướng…')}</p>}
         {error && <p role="alert" className="ra-error">{error}</p>}
       </div>
     </div>

@@ -46,7 +46,7 @@ export function AcademyEconomy({ session, settings, motion, goldShown, goldChang
             <b key={level} data-academy-level data-pop={previousLevel !== null}>{level}</b>
           </span>
         </div>
-        <div className="ra2-xp" title={tx('Buy XP gives +{n} XP', 'Mua XP được +{n} XP', { n: rules.xpPerPurchase })}>
+        <div className="ra2-xp" title={tx('Each Buy XP gives +{n} XP', 'Mỗi lần mua XP được +{n} XP', { n: rules.xpPerPurchase })}>
           <span>XP {player.xp}/{need ?? '—'}</span>
           <span className="ra2-meter" aria-hidden="true"><i style={{ transform: `scaleX(${ratio})` }} /></span>
         </div>
@@ -66,7 +66,7 @@ export function AcademyEconomy({ session, settings, motion, goldShown, goldChang
           </span>}
         </div>
         <span className="ra2-pips" aria-hidden="true">{Array.from({ length: pips }, (_, n) => <i key={n} data-on={n < interest} />)}</span>
-        <span className="ra2-interest" title={tx('Interest next round: 1 gold per 10 saved, max 5', 'Lãi vòng sau: 1 vàng mỗi 10 vàng, tối đa 5')}>
+        <span className="ra2-interest" title={tx('Interest next round: 1 gold per 10 saved, max 5', 'Lãi vòng sau: cứ 10 vàng được 1, tối đa 5')}>
           {tx('+{n} interest', '+{n} lãi', { n: interest })}
         </span>
       </div>

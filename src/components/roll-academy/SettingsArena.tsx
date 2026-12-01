@@ -8,7 +8,7 @@ export function SettingsArena({ value, onChange }: { value: string; onChange: (a
     { id: DEFAULT_ARENA_ID, name: tx('Set 19', 'Mùa 19'), src: SEASON_ART },
     ...ARENAS,
   ];
-  return <Section title={tx('Arena', 'Sân đấu')} help={tx('Full-screen backdrop for the round.', 'Hình nền toàn màn hình khi luyện.')}>
+  return <Section title={tx('Arena', 'Sân đấu')} help={tx('Backdrop behind the round.', 'Hình nền phía sau khi luyện.')}>
     <div className="ras-grid" role="radiogroup" aria-label={tx('Arena', 'Sân đấu')}>
       {options.map(option => {
         const selected = option.id === value;
