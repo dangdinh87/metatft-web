@@ -14,6 +14,7 @@ import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
 import { loadSetBundle } from '../data/set-datasets';
 import { preloadSetBackdrop } from './common/SetBackdrop';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
+import { isNewBadgeActive } from '../lib/ui/new-badge';
 
 let otherSetArtWarmed = false;
 function preloadOtherSetArt(): void {
@@ -97,6 +98,9 @@ export const RANK_SELECT_OPTIONS: readonly RankFilter[] = [
 ];
 
 /** Flag per site language (public/icons/flags, from flagcdn). Spain ships as a small PNG. */
+/** The "New" tag on the Roll Academy link hides itself after this UTC day. */
+const ROLL_ACADEMY_NEW_UNTIL = '2026-12-31';
+
 const LANG_FLAG: Record<SiteLang, string> = {
   vi: 'vn.svg',
   en: 'gb.svg',
@@ -231,6 +235,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   type NavLink = {
     key: string;
     label: string;
+    /** Small solid "New" tag after the label. */
+    isNew?: boolean;
     route: Omit<SiteRoute, 'lang'>;
     active: boolean;
     open: () => void;
@@ -240,6 +246,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const go = (tab: PageTab, extra?: { hub?: EntityHub; leaderboard?: boolean }) => () =>
     onNavigate ? onNavigate(tab, extra) : onTabChange(tab);
   const onPage = !newsActive && !set19Active;
+  const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
   const navEntries: Array<NavLink | NavGroup> = useMemo(
     () => [
       {
@@ -267,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         links: [
           { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
           { key: 'tools', label: tx('Roll odds & augment picker', 'Tỉ Lệ Roll & Chọn Nâng Cấp'), route: { tab: 'tools', detail: null }, active: onPage && activeTab === 'tools', open: go('tools'), preload: () => onPreloadTab?.('tools') },
-          { key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') },
+          { key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') },
           ...(onOpenSet19
             ? [{ key: 'set19', label: tx('Set {n} overview', 'Tổng Quan Mùa {n}', { n: ACTIVE_SET.setNumber }), route: { tab: 'comps' as PageTab, detail: null, set19: true }, active: set19Active, open: onOpenSet19, preload: onPreloadSet19 }]
             : []),
@@ -291,7 +298,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, onNavigate, onOpenSet19, onOpenNews]
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, onNavigate, onOpenSet19, onOpenNews, rollAcademyNew]
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);
@@ -453,6 +460,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             {l.label}
+            {l.isNew && (
+              <span className="ml-2 inline-flex items-center h-[17px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[#191409] text-[10px] font-bold leading-none">
+                {tx('New', 'Mới')}
+              </span>
+            )}
           </a>
         ))}
       </div>

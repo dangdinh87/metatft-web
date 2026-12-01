@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { applyAction, createSession, getOwnedCopies, getPoolSnapshot, getRemainingMs } from '../src/lib/roll-academy/engine';
 import { buildReport, coachingFindings, comparisonKey, gradeFor, previousBest } from '../src/lib/roll-academy/report';
+import { dailyStreak, emptyBadgeProgress, evaluateRun, isStandardRun, type RunFacts, type RunSetup } from '../src/lib/roll-academy/achievements';
+import { isNewBadgeActive } from '../src/lib/ui/new-badge';
 import { starUpPreview } from '../src/lib/roll-academy/inventory';
 import { SET19_ACADEMY_RULES, interestFor, streakGoldFor } from '../src/lib/roll-academy/rules';
 import { TACTICIANS, assignTacticians } from '../src/lib/roll-academy/tacticians';
@@ -12,7 +14,8 @@ import { buildDailyScenario } from '../src/lib/roll-academy/scenarios';
 import { academyFeedback } from '../src/components/roll-academy/academy-audio';
 import { MUSIC_TRACK_IDS, isMusicTrackId, scheduleBar } from '../src/components/roll-academy/academy-music';
 import {
-  DEFAULT_SETTINGS, LEGACY_SETTINGS_KEY, SETTINGS_KEY, parseAcademySettings, readAcademySettings, recordAcademySession, writeAcademySettings,
+  DEFAULT_SETTINGS, LEGACY_SETTINGS_KEY, SETTINGS_KEY, parseAcademySettings, parseBadgeProgress, readAcademyBadges, readAcademySettings, recordAcademyBadges,
+  recordAcademySession, writeAcademySettings,
 } from '../src/components/roll-academy/academy-storage';
 import type { AcademyAction, AcademyChampion, AcademyCost, AcademyRules, ScenarioDraft, Session } from '../src/lib/roll-academy/types';
 
@@ -826,4 +829,152 @@ test('report coaching: worst findings first, at most three, each tied to the dat
   slow = applyAction(slow, { type: 'buy', slot: 0 }, 2100);
   slow = applyAction(slow, { type: 'finish' }, 2200);
   assert.deepEqual(coachingFindings(slow, buildReport(slow)).map(finding => finding.kind), ['slow']);
+});
+
+// ---- Player badges ----
+const facts = (over: Partial<RunFacts> = {}): RunFacts => ({
+  challenge: 'rolldown', standard: true, grade: 'B', score: 70, completed: false, targetStars: 2, targetsBought: 3,
+  medianReactionMs: 900, interestLost: 2, startInterest: 5, day: '2026-12-01', ...over,
+});
+const NOW = 1_000;
+
+test('badges: the first S grade unlocks once, and only the badge it earns', () => {
+  const first = evaluateRun(emptyBadgeProgress(), facts({ grade: 'S', score: 92 }), NOW);
+  assert.deepEqual(first.unlocked, ['firstS']);
+  assert.equal(first.progress.earned.firstS, NOW);
+  assert.deepEqual(evaluateRun(first.progress, facts({ grade: 'S', score: 95 }), NOW + 1).unlocked, [], 'not unlocked twice');
+  assert.equal(evaluateRun(first.progress, facts({ grade: 'S', score: 95 }), NOW + 1).progress.earned.firstS, NOW, 'keeps the first date');
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ grade: 'A', score: 85 }), NOW).unlocked, []);
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ grade: null, score: null }), NOW).unlocked, []);
+});
+
+test('badges: a run played easier than the challenge counts for nothing', () => {
+  const progress = emptyBadgeProgress();
+  const easy = evaluateRun(progress, facts({ standard: false, grade: 'S', score: 100, targetsBought: 9, completed: true, interestLost: 0 }), NOW);
+  assert.equal(easy.progress, progress, 'progress is untouched');
+  assert.deepEqual(easy.unlocked, []);
+});
+
+test('badges: perfect needs 100 points over at least four target buys', () => {
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ grade: 'S', score: 100, targetsBought: 4 }), NOW).unlocked, ['firstS', 'perfect']);
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ grade: 'S', score: 100, targetsBought: 3 }), NOW).unlocked, ['firstS']);
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ grade: 'S', score: 99, targetsBought: 8 }), NOW).unlocked, ['firstS']);
+});
+
+test('badges: 3 stars in Reroll needs the Reroll tile, a 3-star goal and a finished goal', () => {
+  const reroll = { challenge: 'reroll', targetStars: 3, completed: true } as const;
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts(reroll), NOW).unlocked, ['rerollStar3']);
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ ...reroll, completed: false }), NOW).unlocked, []);
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ ...reroll, targetStars: 2 }), NOW).unlocked, []);
+  assert.deepEqual(evaluateRun(emptyBadgeProgress(), facts({ ...reroll, challenge: 'rolldown' }), NOW).unlocked, []);
+});
+
+test('badges: all five challenges need a B or better in each, remembered across runs', () => {
+  let progress = emptyBadgeProgress();
+  const keys = ['rolldown', 'reroll', 'fast9', 'contested', 'reaction'] as const;
+  for (const key of keys.slice(0, 4)) {
+    const result = evaluateRun(progress, facts({ challenge: key, grade: 'B', score: 66 }), NOW);
+    assert.deepEqual(result.unlocked, []);
+    progress = result.progress;
+  }
+  assert.deepEqual(progress.cleared, ['rolldown', 'reroll', 'fast9', 'contested']);
+  const weak = evaluateRun(progress, facts({ challenge: 'reaction', grade: 'C', score: 55 }), NOW);
+  assert.deepEqual(weak.unlocked, [], 'C is not a clear');
+  assert.ok(!weak.progress.cleared.includes('reaction'));
+  const last = evaluateRun(progress, facts({ challenge: 'reaction', grade: 'A', score: 82 }), NOW);
+  assert.deepEqual(last.unlocked, ['allFive']);
+  const daily = evaluateRun(emptyBadgeProgress(), facts({ challenge: 'daily', grade: 'S', score: 95 }), NOW);
+  assert.deepEqual(daily.progress.cleared, [], 'the daily is not one of the five');
+});
+
+test('badges: daily streaks count consecutive UTC days, not replays or gaps', () => {
+  assert.equal(dailyStreak([]), 0);
+  assert.equal(dailyStreak(['2026-12-01', '2026-12-01']), 1);
+  assert.equal(dailyStreak(['2026-12-01', '2026-12-03', '2026-12-04']), 2);
+  assert.equal(dailyStreak(['2026-11-30', '2026-12-01', '2026-12-02']), 3, 'across a month end');
+  assert.equal(dailyStreak(['bad', '2026-12-02', '2026-12-01']), 2, 'unsorted input and junk are tolerated');
+
+  let progress = emptyBadgeProgress();
+  const play = (day: string) => {
+    const result = evaluateRun(progress, facts({ challenge: 'daily', day }), NOW);
+    progress = result.progress;
+    return result.unlocked;
+  };
+  assert.deepEqual(play('2026-11-30'), []);
+  assert.deepEqual(play('2026-12-01'), []);
+  assert.deepEqual(play('2026-12-01'), [], 'a replay the same day adds nothing');
+  assert.deepEqual(play('2026-12-02'), ['daily3']);
+  assert.deepEqual(play('2026-12-03'), []);
+  assert.deepEqual(play('2026-12-04'), []);
+  assert.deepEqual(play('2026-12-05'), []);
+  assert.deepEqual(play('2026-12-06'), ['daily7']);
+  assert.deepEqual(progress.dailyDays, ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
+  const other = evaluateRun(emptyBadgeProgress(), facts({ challenge: 'rolldown', day: '2026-12-01' }), NOW);
+  assert.deepEqual(other.progress.dailyDays, [], 'only the daily counts');
+});
+
+test('badges: quick hands need a median reaction under 0.5 s over five target buys', () => {
+  const swift = (over: Partial<RunFacts>) => evaluateRun(emptyBadgeProgress(), facts({ challenge: 'reaction', ...over }), NOW).unlocked;
+  assert.deepEqual(swift({ medianReactionMs: 499, targetsBought: 5 }), ['swift']);
+  assert.deepEqual(swift({ medianReactionMs: 500, targetsBought: 5 }), []);
+  assert.deepEqual(swift({ medianReactionMs: 300, targetsBought: 4 }), [], 'one lucky buy is not a median');
+  assert.deepEqual(swift({ medianReactionMs: null, targetsBought: 6 }), []);
+});
+
+test('badges: full interest needs every target and no interest lost, in a mode with interest', () => {
+  const kept = (over: Partial<RunFacts>) => evaluateRun(emptyBadgeProgress(), facts({ challenge: 'reroll', targetStars: 3, completed: true, interestLost: 0, ...over }), NOW).unlocked;
+  assert.ok(kept({}).includes('keepInterest'));
+  assert.ok(!kept({ interestLost: 1 }).includes('keepInterest'));
+  assert.ok(!kept({ completed: false }).includes('keepInterest'));
+  assert.ok(!kept({ startInterest: 0 }).includes('keepInterest'), 'nothing to lose is not a skill');
+  assert.ok(!kept({ challenge: 'reaction' }).includes('keepInterest'), 'the reaction drill has no interest');
+});
+
+test('badges: a run only counts at the challenge setup or harder', () => {
+  const preset: RunSetup = { level: 8, gold: 50, seconds: 45, difficulty: 'standard', stars: 2, targets: 2, owned: 0 };
+  assert.ok(isStandardRun(preset, preset));
+  assert.ok(isStandardRun(preset, { ...preset, gold: 40, seconds: 30, difficulty: 'hard', stars: 3, targets: 3 }), 'harder is fine');
+  assert.ok(!isStandardRun(preset, { ...preset, level: 9 }), 'another level changes the odds');
+  assert.ok(!isStandardRun(preset, { ...preset, gold: 60 }));
+  assert.ok(!isStandardRun(preset, { ...preset, difficulty: 'easy' }));
+  assert.ok(!isStandardRun(preset, { ...preset, stars: 1 }));
+  assert.ok(!isStandardRun(preset, { ...preset, targets: 1 }));
+  assert.ok(!isStandardRun(preset, { ...preset, owned: 3 }), 'a head start is easier');
+  assert.ok(!isStandardRun(preset, { ...preset, seconds: 60 }));
+  assert.ok(!isStandardRun(preset, { ...preset, seconds: 0 }), 'no limit is easier than 45 s');
+  assert.ok(isStandardRun({ ...preset, seconds: 0 }, { ...preset, seconds: 30 }), 'any limit is at least as hard as none');
+});
+
+test('badges: progress survives a reload, and junk or blocked storage means nothing earned', () => {
+  assert.deepEqual(parseBadgeProgress(null), emptyBadgeProgress());
+  for (const junk of ['{oops', 'null', '42', '[]', '{"earned":5,"dailyDays":"x","cleared":7}']) {
+    withStorage({ 'metatft:roll-academy:badges:v1': junk }, () => assert.deepEqual(readAcademyBadges(), emptyBadgeProgress(), `junk ${junk}`));
+  }
+  const mixed = parseBadgeProgress({
+    earned: { firstS: 123, daily3: 'yesterday', nope: 5, swift: Number.NaN },
+    dailyDays: ['2026-12-02', 'soon', '2026-12-01', '2026-12-02', 7],
+    cleared: ['fast9', 'daily', 'rolldown', 'fast9'],
+  });
+  assert.deepEqual(mixed, { earned: { firstS: 123 }, dailyDays: ['2026-12-01', '2026-12-02'], cleared: ['rolldown', 'fast9'] });
+
+  withStorage({}, (store) => {
+    const result = recordAcademyBadges(facts({ grade: 'S', score: 93 }), NOW);
+    assert.deepEqual(result.unlocked, ['firstS']);
+    assert.deepEqual(readAcademyBadges().earned, { firstS: NOW });
+    assert.equal(recordAcademyBadges(facts({ grade: 'S', score: 93 }), NOW + 5).unlocked.length, 0);
+    const before = store.get('metatft:roll-academy:badges:v1');
+    recordAcademyBadges(facts({ standard: false, grade: 'S' }), NOW + 9);
+    assert.equal(store.get('metatft:roll-academy:badges:v1'), before, 'a run that does not count writes nothing');
+  });
+  withStorage({}, () => {
+    assert.deepEqual(recordAcademyBadges(facts({ grade: 'S', score: 93 }), NOW).unlocked, ['firstS'], 'blocked storage still reports the unlock');
+    assert.deepEqual(readAcademyBadges(), emptyBadgeProgress());
+  }, true);
+});
+
+test('the New badge hides itself after its last day', () => {
+  assert.ok(isNewBadgeActive('2026-12-31', Date.parse('2026-12-01T00:00:00Z')));
+  assert.ok(isNewBadgeActive('2026-12-31', Date.parse('2026-12-31T23:59:59Z')));
+  assert.ok(!isNewBadgeActive('2026-12-31', Date.parse('2027-01-01T00:00:00Z')));
+  assert.ok(!isNewBadgeActive('2026-12-31', Date.parse('2027-06-01T12:00:00Z')));
 });

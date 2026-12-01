@@ -160,7 +160,7 @@ test('shared SSR and sitemap advertise VI and EN Academy pages with stable canon
   assert.equal(vi.status, 200);
   assert.equal(vi.canonical, `${origin}/roll-academy`);
   assert.match(vi.bodyHtml, /<h1[^>]*>Luyện roll<\/h1>/);
-  assert.match(vi.description, /luật thử nghiệm/);
+  assert.match(vi.description, /bể tướng chung/);
   assert.deepEqual(vi.hreflangLangs, ['vi', 'en']);
   assert.equal(en.canonical, `${origin}/en/roll-academy`);
   assert.match(en.bodyHtml, /<h1[^>]*>Roll Academy<\/h1>/);
