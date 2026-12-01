@@ -22,6 +22,10 @@ type Session = ReturnType<typeof createSession>;
 type Action = Parameters<typeof applyAction>[1];
 const URGENT_MS = 10_000;
 
+/** Chromium's Keyboard Lock: in full screen Esc reaches the page (menu / pause) instead of leaving full screen; holding Esc still leaves. */
+type KeyboardLock = { lock?: (codes: string[]) => Promise<void>; unlock?: () => void };
+const keyboardLock = (): KeyboardLock | undefined => (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
+
 export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const championName = useAcademyNames();
   const activeSet = useActiveSetNumber();
@@ -94,7 +98,10 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const enterFullscreen = () => {
     const target = shell.current;
     if (!target?.requestFullscreen) { setFullscreenMessage(true); return; }
-    void target.requestFullscreen().then(() => setFullscreenMessage(false), () => setFullscreenMessage(true));
+    void target.requestFullscreen().then(() => {
+      setFullscreenMessage(false);
+      void keyboardLock()?.lock?.(['Escape'])?.catch(() => undefined);
+    }, () => setFullscreenMessage(true));
   };
 
   const toggleMenu = useCallback(() => {
@@ -115,7 +122,11 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     const wasInert = app?.inert ?? false;
     if (app) app.inert = true;
     shell.current?.focus();
-    const syncFullscreen = () => setFullscreen(Boolean(shell.current && document.fullscreenElement === shell.current));
+    const syncFullscreen = () => {
+      const active = Boolean(shell.current && document.fullscreenElement === shell.current);
+      setFullscreen(active);
+      if (!active) keyboardLock()?.unlock?.();
+    };
     const esc = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || settingsOpenRef.current) return;
       event.stopPropagation();
@@ -126,6 +137,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     window.addEventListener('keydown', esc);
     return () => {
       if (app) app.inert = wasInert;
+      keyboardLock()?.unlock?.();
       document.removeEventListener('fullscreenchange', syncFullscreen);
       window.removeEventListener('keydown', esc);
     };

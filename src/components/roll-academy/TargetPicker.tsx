@@ -26,9 +26,18 @@ export function TargetPicker({ rules, roster, targetIds, single, onToggle }: {
     const champion = champById.get(id);
     return !!champion && !!normalized && entityMatchesSearch(champion, normalized);
   });
+  // Enter on a search takes the first match you do not have yet, so a name and Enter is all the keyboard needs
+  const takeFirst = () => {
+    const next = available.find(({ id }) => !targetIds.includes(id));
+    if (!query || !next || (!single && targetIds.length >= MAX_TARGETS)) return;
+    onToggle(next.id);
+    setSearch('');
+  };
   return (
     <div className="ra-picker">
-      <TftSearchInput autoFocus value={search} onChange={setSearch} aria-label={tx('Find a champion', 'Tìm tướng')} placeholder={tx('Find a champion…', 'Tìm tướng…')} type="search" />
+      <TftSearchInput autoFocus value={search} onChange={setSearch} aria-label={tx('Find a champion', 'Tìm tướng')}
+        placeholder={tx('Find a champion…', 'Tìm tướng…')} type="search"
+        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); takeFirst(); } }} />
       <div className="ra-roster" role="group" aria-label={tx('Practice roster', 'Danh sách tướng luyện tập')}>
         {available.map((champion) => {
           const chosen = targetIds.includes(champion.id);
