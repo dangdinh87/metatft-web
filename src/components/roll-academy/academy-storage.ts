@@ -1,3 +1,6 @@
+import {
+  BADGE_IDS, CHALLENGE_KEYS, emptyBadgeProgress, evaluateRun, type BadgeId, type BadgeProgress, type RunFacts,
+} from '../../lib/roll-academy/achievements';
 import { DEFAULT_ARENA_ID, isArenaId } from '../../lib/roll-academy/arenas';
 import type { buildReport } from '../../lib/roll-academy/report';
 import type { createSession } from '../../lib/roll-academy/engine';
@@ -192,4 +195,37 @@ export function recordAcademySession(id: string, session: Session, report: Repor
   const next = [entry, ...entries.filter((stored) => stored.id !== id)].slice(0, HISTORY_LIMIT);
   writeStorage(HISTORY_KEY, next);
   return next;
+}
+
+const BADGES_KEY = 'metatft:roll-academy:badges:v1';
+
+/** Badge progress from whatever storage held: every field is checked on its own, junk falls back to nothing earned. */
+export function parseBadgeProgress(input: unknown): BadgeProgress {
+  const stored = record(input);
+  const progress = emptyBadgeProgress();
+  const earned = record(stored?.earned);
+  for (const id of BADGE_IDS) {
+    const time = earned?.[id];
+    if (typeof time === 'number' && Number.isFinite(time)) progress.earned[id] = time;
+  }
+  if (Array.isArray(stored?.dailyDays)) {
+    const days = stored.dailyDays.filter((day): day is string => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day));
+    progress.dailyDays = [...new Set(days)].sort().slice(-30);
+  }
+  if (Array.isArray(stored?.cleared)) {
+    progress.cleared = CHALLENGE_KEYS.filter((key) => (stored.cleared as unknown[]).includes(key));
+  }
+  return progress;
+}
+
+export function readAcademyBadges(): BadgeProgress {
+  return parseBadgeProgress(readStorage(BADGES_KEY));
+}
+
+/** Folds a finished run into the stored badge progress; returns the new progress and the badges it unlocked. */
+export function recordAcademyBadges(run: RunFacts, now = Date.now()): { progress: BadgeProgress; unlocked: BadgeId[] } {
+  const before = readAcademyBadges();
+  const result = evaluateRun(before, run, now);
+  if (result.progress !== before) writeStorage(BADGES_KEY, result.progress);
+  return result;
 }

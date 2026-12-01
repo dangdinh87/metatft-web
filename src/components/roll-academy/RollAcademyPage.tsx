@@ -17,7 +17,11 @@ import { AcademySetup, type AcademyPreset } from './AcademySetup';
 import { academyFeedback, createAcademyAudio, type AcademyCue } from './academy-audio';
 import { useAcademyNames } from './academy-display';
 import { academyGuideHref } from './academy-guide';
-import { type AcademySettings, readAcademyHistory, readAcademySettings, recordAcademySession, writeAcademySettings } from './academy-storage';
+import {
+  type AcademySettings, readAcademyBadges, readAcademyHistory, readAcademySettings, recordAcademyBadges, recordAcademySession, writeAcademySettings,
+} from './academy-storage';
+import { runFactsFor } from './badge-facts';
+import type { BadgeId } from '../../lib/roll-academy/achievements';
 import './roll-academy.css';
 
 type Session = ReturnType<typeof createSession>;
@@ -37,6 +41,8 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const rules = SET19_ACADEMY_RULES;
   const [settings, setSettings] = useState(readAcademySettings);
   const [history, setHistory] = useState(readAcademyHistory);
+  const [badges, setBadges] = useState(readAcademyBadges);
+  const [unlocked, setUnlocked] = useState<BadgeId[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [previous, setPrevious] = useState<Session['scenario'] | null>(null);
   const [highlight, setHighlight] = useState(false);
@@ -168,6 +174,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       setSettingsOpen(false);
       setCue(null);
       setGoldChange(null);
+      setUnlocked([]);
       setFullscreenMessage(false);
       setHighlight(showHighlight);
       setSession(initial);
@@ -190,7 +197,11 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       setFullscreen(false);
       setMenu(false);
       setSettingsOpen(false);
-      setHistory(recordAcademySession(runId.current, next, buildReport(next)));
+      const report = buildReport(next);
+      setHistory(recordAcademySession(runId.current, next, report));
+      const earned = recordAcademyBadges(runFactsFor(next, report));
+      setBadges(earned.progress);
+      setUnlocked(earned.unlocked);
     }
     setSession(next);
     return next;
@@ -303,12 +314,13 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       ) : (
         <>
           {!session && <AcademySetup rules={rules} roster={roster.members} preset={preset} previous={previous}
-            previousHighlight={highlight} preloading={preloading} history={history} onStart={begin}
+            previousHighlight={highlight} preloading={preloading} history={history} badges={badges.earned} onStart={begin}
             onCue={cue => { if (cue === 'press') audio.unlock(); audio.play(cue === 'press' ? 'thock' : 'tick'); }} />}
           {session?.status === 'finished' && (
             <div className={settings.effects ? 'ra2-finished' : undefined}><AcademyReport
               session={session}
               report={buildReport(session)}
+              unlockedBadges={unlocked}
               onReplay={() => begin(session.scenario, highlight)}
               onSetup={() => {
                 latest.current = null;

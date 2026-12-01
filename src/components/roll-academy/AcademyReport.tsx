@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import type { createSession } from '../../lib/roll-academy/engine';
 import { comparisonKey, previousBest, type buildReport } from '../../lib/roll-academy/report';
+import type { BadgeId } from '../../lib/roll-academy/achievements';
+import { ReportBadges } from './academy-badges';
 import { keyboardTargetIsEditable, readAcademyHistory } from './academy-storage';
 import { ReportBoard } from './report-board';
 import { ReportChart } from './report-chart';
@@ -22,9 +24,11 @@ type Report = ReturnType<typeof buildReport>;
 /** Keys that fire this long after the report opens are ignored: they belong to the round that just ended. */
 const HOTKEY_GRACE_MS = 700;
 
-export function AcademyReport({ session, report, onReplay, onSetup }: {
+export function AcademyReport({ session, report, unlockedBadges = [], onReplay, onSetup }: {
   session: Session;
   report: Report;
+  /** Badges this run just unlocked. */
+  unlockedBadges?: readonly BadgeId[];
   onReplay: () => void;
   onSetup: () => void;
 }) {
@@ -76,6 +80,7 @@ export function AcademyReport({ session, report, onReplay, onSetup }: {
     <div ref={root} className="ra-report rr" aria-label={tx('Results', 'Kết quả')}>
       <ReportHero ref={heading} session={session} report={report} best={best} hasHistory={hasHistory}
         onReplay={onReplay} onSetup={onSetup} onHistory={showHistory} />
+      <ReportBadges unlocked={unlockedBadges} />
       <ReportStats report={report} />
       <div className="rr-split rr-split-chart">
         <ReportChart session={session} report={report} />

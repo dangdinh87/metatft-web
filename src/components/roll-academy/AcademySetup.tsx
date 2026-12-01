@@ -11,6 +11,8 @@ import { DailyHero, utcDay } from './DailyHero';
 import { challengeById, type ChallengeId } from './challenge-catalog';
 import { challengeState, importedTargets, initialSetup, MAX_TARGETS, type AcademyPreset, type SetupState } from './challenge-state';
 import type { HistoryEntry } from './academy-storage';
+import { BadgeShelf } from './academy-badges';
+import type { BadgeProgress } from '../../lib/roll-academy/achievements';
 import './challenge-picker.css';
 import './challenge-config.css';
 
@@ -20,7 +22,7 @@ type Scenario = ReturnType<typeof buildScenario>;
 const LEAVE_MS = 250;
 const REACTION_REFRESH_MS = { easy: 4200, standard: 3000, hard: 2100 } as const;
 
-export function AcademySetup({ rules, roster, preset, previous, previousHighlight, preloading, history, onStart, onCue }: {
+export function AcademySetup({ rules, roster, preset, previous, previousHighlight, preloading, history, badges, onStart, onCue }: {
   rules: AcademyRules;
   roster: readonly AcademyChampion[];
   preset?: AcademyPreset;
@@ -28,6 +30,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
   previousHighlight: boolean;
   preloading: boolean;
   history: readonly HistoryEntry[];
+  badges: BadgeProgress['earned'];
   onStart: (scenario: Scenario, highlight: boolean) => void;
   /** Tile hover / press feedback (the page plays its sound cues here when sound is on). */
   onCue?: (cue: TileCue) => void;
@@ -144,6 +147,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
       <DailyHero day={day} scenario={daily} rules={rules} best={best} disabled={preloading || leaving}
         onPlay={startDaily} onRollover={() => setDay(utcDay())} />
       <ChallengeTiles onOpen={openChallenge} onCue={onCue} />
+      <BadgeShelf earned={badges} />
       {error && !modalOpen && <p role="alert" className="ra-error">{error}</p>}
       <ChallengeModal open={modalOpen} def={def} opener={opener} startDisabled={preloading || leaving} onStart={start} onCancel={cancel}>
         <ChallengeConfig def={def} state={state} set={set} rules={rules} roster={roster} preset={preset} absent={absent}
