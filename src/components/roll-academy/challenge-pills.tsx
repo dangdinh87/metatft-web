@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { getCostColor } from '../../data/gameData';
 import { tx } from '../../lib/i18n/tx';
 import type { AcademyDifficulty } from '../../lib/roll-academy/types';
-import { TftGoldCoinIcon } from '../common/TftIcons';
+import { TftGoldStackIcon } from '../common/TftIcons';
 
 type PillStyle = CSSProperties & { '--pill-bg': string; '--pill-fg': string };
 
@@ -12,13 +12,13 @@ export function difficultyName(difficulty: AcademyDifficulty): string {
   return tx('Standard', 'Trung bình');
 }
 
-/** Solid pill in a cost colour (coin glyph + number), never a frame. */
+/** Solid pill in a cost colour (flat gold-stack glyph + number), never a frame. */
 export function CostPill({ cost }: { cost: number }) {
   const hue = getCostColor(cost);
   const style: PillStyle = { '--pill-bg': hue.border, '--pill-fg': hue.badgeText };
   return (
     <span className="ra-pill font-mono-num" style={style} data-cost={cost}>
-      <TftGoldCoinIcon className="size-3" />
+      <TftGoldStackIcon className="size-3" />
       {cost}
     </span>
   );

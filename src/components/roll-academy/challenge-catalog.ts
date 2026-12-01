@@ -25,6 +25,8 @@ export interface ChallengeDef {
   times: readonly number[];
   /** Riot champion art (512px, official Set 19), one image or a left|right split. */
   art: readonly string[];
+  /** Vertical focus (%) of the art in wide crops such as the setup modal header: where the face sits. */
+  artFocus?: number;
 }
 
 const ART = '/art/roll-academy/challenges/';
@@ -34,31 +36,31 @@ export const CHALLENGES: readonly ChallengeDef[] = [
     id: 'rolldown', mode: 'rolldown', lobby: 'realistic', difficulty: 'standard',
     level: 8, gold: 50, seconds: 45, stars: 2, contesting: 1,
     targets: { cost: 4, count: 2, prefer: ['DA_Ahri19', 'DA_Jhin19'] },
-    levels: [7, 8, 9], golds: [30, 50, 70], times: [30, 45, 0], art: [`${ART}ahri.webp`],
+    levels: [7, 8, 9], golds: [30, 50, 70], times: [30, 45, 0], art: [`${ART}ahri.webp`], artFocus: 20,
   },
   {
     id: 'reroll', mode: 'reroll', lobby: 'realistic', difficulty: 'easy',
     level: 5, gold: 160, seconds: 60, stars: 3, contesting: 1,
     targets: { cost: 1, count: 1, prefer: ['DA_Katarina19'] },
-    levels: [4, 5, 6], golds: [120, 160, 200], times: [45, 60, 0], art: [`${ART}katarina.webp`],
+    levels: [4, 5, 6], golds: [120, 160, 200], times: [45, 60, 0], art: [`${ART}katarina.webp`], artFocus: 32,
   },
   {
     id: 'fast9', mode: 'rolldown', lobby: 'realistic', difficulty: 'hard',
     level: 9, gold: 60, seconds: 45, stars: 1, contesting: 1,
     targets: { cost: 5, count: 2, prefer: ['DA_Zeri19', 'DA_MissFortune19'] },
-    levels: [8, 9, 10], golds: [40, 60, 80], times: [30, 45, 0], art: [`${ART}aphelios.webp`],
+    levels: [8, 9, 10], golds: [40, 60, 80], times: [30, 45, 0], art: [`${ART}aphelios.webp`], artFocus: 31,
   },
   {
     id: 'contested', mode: 'contested', lobby: 'contested', difficulty: 'standard',
     level: 8, gold: 50, seconds: 45, stars: 2, contesting: 2,
     targets: { cost: 4, count: 1, prefer: ['DA_Yone19'] },
-    levels: [7, 8, 9], golds: [30, 50, 70], times: [30, 45, 0], art: [`${ART}yasuo.webp`, `${ART}yone.webp`],
+    levels: [7, 8, 9], golds: [30, 50, 70], times: [30, 45, 0], art: [`${ART}yasuo.webp`, `${ART}yone.webp`], artFocus: 24,
   },
   {
     id: 'reaction', mode: 'reaction', lobby: 'free', difficulty: 'standard',
     level: 5, gold: 50, seconds: 30, stars: 1, contesting: 1,
     targets: { cost: 1, count: 2, prefer: ['DA_Kennen19'] },
-    levels: [4, 5, 6], golds: [30, 50, 70], times: [20, 30, 45], art: [`${ART}kennen.webp`],
+    levels: [4, 5, 6], golds: [30, 50, 70], times: [20, 30, 45], art: [`${ART}kennen.webp`], artFocus: 20,
   },
 ];
 

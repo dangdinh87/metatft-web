@@ -125,6 +125,23 @@ export type ActionResult = { ok: true } | { ok: false; reason: ActionFailure };
 export interface TargetCounters {
   appeared: number;
   bought: number;
+  /** Offers of this target that were buyable but left behind (a roll, or the end of the round). */
+  missed: number;
+}
+
+/** One successful player action, kept so the report can draw gold over time. `gold` is the balance after it. */
+export interface TimelineEvent {
+  t: number;
+  kind: 'roll' | 'buy' | 'sell' | 'xp';
+  gold: number;
+  /** Bought or sold champion. */
+  championId?: string;
+  /** buy: the champion is a practice target. */
+  target?: boolean;
+  /** buy of a target: milliseconds from the offer appearing to the purchase. */
+  reactionMs?: number;
+  /** roll: buyable target offers this roll left behind. */
+  missed?: number;
 }
 
 export interface SessionMetrics {
@@ -160,6 +177,7 @@ export interface Session {
   finishReason?: 'manual' | 'timer';
   lastResult: ActionResult;
   metrics: SessionMetrics;
+  timeline: readonly TimelineEvent[];
 }
 
 export interface PoolEntry {

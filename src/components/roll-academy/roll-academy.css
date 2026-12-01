@@ -40,7 +40,7 @@
   font-size: 11px;
 }
 
-/* ---- Preferences ---- */
+/* ---- Collapsible panels (advanced setup) ---- */
 .ra-preferences {
   background: var(--bg-panel);
   border-radius: 8px;
@@ -65,8 +65,13 @@
   gap: 10px;
   padding: 4px 12px 12px;
 }
-.ra-hotkeys, .ra-preferences-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ra-preferences-footer { justify-content: space-between; }
+
+/* Roll Academy action icons (academy-icons.tsx): one size, currentColor */
+.ra-icon { flex: none; width: 16px; height: 16px; }
+
+/* ---- Heading actions: rules badge + settings ---- */
+.ra-heading-actions { display: flex; align-items: center; flex-shrink: 0; gap: 14px; }
+.ra-heading-actions .ra-button { min-height: 36px; padding: 0 14px; }
 
 /* ---- Buttons: quiet fill by default, gold primary ---- */
 .ra-button {
@@ -210,6 +215,7 @@
 
 @media (max-width: 480px) {
   .ra-page-heading { align-items: start; flex-direction: column; gap: 7px; }
+  .ra-heading-actions { width: 100%; justify-content: space-between; }
   .ra-rules-state { grid-auto-flow: column; gap: 7px; text-align: left; }
   .ra-report-grid { grid-template-columns: minmax(0, 1fr); }
   .ra-report-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

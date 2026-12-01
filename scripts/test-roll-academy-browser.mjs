@@ -97,7 +97,7 @@ async function check(name, run) {
 }
 
 const shell = doc('[data-academy-shell]');
-const startBtn = text('.ra-setup button:not(:disabled)','Bắt đầu luyện');
+const startBtn = text('.rcm-foot button:not(:disabled)','Bắt đầu');
 const full = '.ra2-top-actions button:first-child';
 const menu = label => text('.ra2-menu-buttons button',label);
 const piece = (zone,index) => doc('[data-slot='+zone+'-'+index+']');
@@ -120,6 +120,8 @@ const hit = (from,to) => async () => {
   await release(dest);
   await delay(115);
 };
+// A challenge tile opens its setup modal; the fields and Start live in it
+const openSetup = async (id='rolldown') => { await click(doc('[data-challenge="'+id+'"]')); await wait(doc('.rcm[data-open="true"]')); };
 const field = label => text('.ra-field',label)+'.querySelector("input")';
 const change = (target, value) => expr('(()=>{const el='+target+';const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;set.call(el,'+JSON.stringify(String(value))+');el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));return el.value})()');
 const time = () => expr(doc('[data-academy-timer]')+'.textContent');
@@ -130,12 +132,13 @@ const reportPool = async () => {
   assert.equal(result.length,62);
   assert.ok(result.every(([total,...counts])=>counts.reduce((a,b)=>a+b,0)===total && counts.every(n=>n>=0)));
 };
-const geometry = () => expr('(()=>{const shp=document.querySelector(".ra2-shell").getBoundingClientRect(),measure=(e)=>{const r=e.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}, slots=[...document.querySelectorAll("[data-drop-slot]")], first=slots[0].getBoundingClientRect(); return {size:[innerWidth,innerHeight],count:slots.length, centers:slots.every(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("[data-drop-slot]")===e}), clipped:document.elementFromPoint(first.left+2,first.top+2)?.closest("[data-drop-slot]")!==slots[0], fit:[...slots,...document.querySelectorAll(".ra2-tray button,.ra2-dock,.ra2-top")].every(measure), noScroll:Math.abs(shp.width-innerWidth)<6 && Math.abs(shp.height-innerHeight)<6 && getComputedStyle(document.body).overflow==="hidden"};})()');
+const geometry = () => expr('(()=>{const shp=document.querySelector(".ra2-shell").getBoundingClientRect(),measure=(e)=>{const r=e.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}, slots=[...document.querySelectorAll("[data-drop-slot]")], first=slots[0].getBoundingClientRect(); return {size:[innerWidth,innerHeight],count:slots.length, centers:slots.every(e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("[data-drop-slot]")===e}), clipped:document.elementFromPoint(first.left+2,first.top+2)?.closest("[data-drop-slot]")!==slots[0], fit:[...slots,...document.querySelectorAll(".ra2-tray button,.ra2-dock,.ra2-top")].every(measure), overflow:[...slots,...document.querySelectorAll(".ra2-tray button,.ra2-dock,.ra2-top")].filter(e=>!measure(e)).slice(0,4).map(e=>{const r=e.getBoundingClientRect();return [String(e.className).slice(0,32),Math.round(r.x),Math.round(r.y),Math.round(r.right),Math.round(r.bottom)]}), noScroll:Math.abs(shp.width-innerWidth)<6 && Math.abs(shp.height-innerHeight)<6 && getComputedStyle(document.body).overflow==="hidden"};})()');
 const offers = () => expr('[...document.querySelectorAll(".ra2-offer")].map(e=>e.textContent)');
 const positions = () => expr('[...document.querySelectorAll(".ra2-offer")].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})');
 const nextBuy = () => expr('[...document.querySelectorAll("[data-shop-buy]")].find(e=>e.dataset.unaffordable==="false")?.dataset.shopBuy');
 const seedFixture = async (seed,copies) => {
   await goto('/roll-academy?raUnits=DA_Ahri19&raLevel=8');
+  await openSetup();
   await change(field('Vàng khởi đầu'),60);
   await change(field('Seed'),seed);
   if (copies) await change(field('Bản Ahri đang có'),copies);
@@ -244,8 +247,12 @@ try {
       await wait(doc('.ra2-menu'));
       assert.equal(await expr('document.querySelectorAll(".ra2-learning-pool").length'),0);
       const beforeMenu=await time();
-      await click(doc('.ra2-menu .ra-preferences summary'));
+      await click(doc('.ra2-menu [data-academy-settings-open]'));
+      await wait(doc('[data-academy-settings]'));
       await image('settings',width);
+      await key('Escape','Escape');
+      await wait('!document.querySelector("[data-academy-settings]")');
+      assert.ok(await expr('Boolean(document.querySelector(".ra2-menu"))'),'Esc closes only the sheet, not the round menu');
       await delay(1130);
       assert.notEqual(await time(),beforeMenu);
       await key('KeyD');
@@ -344,6 +351,7 @@ try {
     await viewport(1366,768,false);
     await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await goto('/roll-academy?raUnits=DA_Ahri19&raLevel=8');
+    await openSetup();
     await expr('Element.prototype.requestFullscreen=()=>Promise.reject(new DOMException("Blocked fixture","NotAllowedError"))');
     await click(text('.ra-field','Lobby')+'.querySelector("button")');
     await click(text('[role=option]','Luyện tự do'));
@@ -381,21 +389,29 @@ try {
         return oscillator;
       };
     })()`);
-    await click(doc('.ra-preferences summary'));
-    await mouse(doc('.ra-preferences-footer input[type=checkbox]'));
-    await change(text('.ra2-options label','Âm lượng tổng')+'.querySelector("input")',.45);
-    await change(text('.ra2-options label','Âm lượng hiệu ứng')+'.querySelector("input")',.55);
+    await click(doc('[data-academy-settings-open]'));
+    await wait(doc('[data-academy-settings]'));
+    await click(doc('[data-settings-tab="sound"]'));
+    await mouse(doc('[data-settings-switch="sound"]'));
+    await change(doc('[data-settings-range="master"]'),.45);
+    await change(doc('[data-settings-range="sfx"]'),.55);
+    await click(doc('[data-settings-close]'));
+    await wait('!document.querySelector("[data-academy-settings]")');
     await mouse(startBtn); await activeV2(); await ready();
     const original = await offers();
     await delay(120);
     await key('KeyD');
     await wait('window.audioVoices>=2 && window.audioState==="running"');
-    const volumeSettings = await expr(`JSON.parse(localStorage.getItem('metatft:roll-academy:settings:v1'))`);
+    const volumeSettings = await expr(`JSON.parse(localStorage.getItem('metatft:roll-academy:settings:v2'))`);
     assert.equal(volumeSettings.masterVolume,.45);
     assert.equal(volumeSettings.sfxVolume,.55);
     await click(doc('.ra2-top-actions button:last-child'));
-    await click(doc('.ra2-menu .ra-preferences summary'));
-    await mouse(doc('.ra-preferences-footer input[type=checkbox]'));
+    await click(doc('.ra2-menu [data-academy-settings-open]'));
+    await wait(doc('[data-academy-settings]'));
+    await click(doc('[data-settings-tab="sound"]'));
+    await mouse(doc('[data-settings-switch="sound"]'));
+    await click(doc('[data-settings-close]'));
+    await wait('!document.querySelector("[data-academy-settings]")');
     await click(menu('Bắt đầu lại'));
     await wait('!document.querySelector(".ra2-menu")');
     assert.equal(await goldV2(),60);

@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { getAcademyRoster } from '../../data/roll-academy';
 import { tx } from '../../lib/i18n/tx';
-import { applyAction, createSession, getPoolSnapshot } from '../../lib/roll-academy/engine';
+import { applyAction, createSession, getPoolSnapshot, getRemainingMs } from '../../lib/roll-academy/engine';
 import { buildReport } from '../../lib/roll-academy/report';
 import { SET19_ACADEMY_RULES } from '../../lib/roll-academy/rules';
 import { preloadAcademyAssets } from '../../lib/roll-academy/academy-assets';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
+import { SettingsIcon } from '../common/ui-icons';
 import { TacticalStateView } from '../primitives/TacticalStateView';
-import { AcademyPreferences } from './AcademyPreferences';
+import { AcademySettingsSheet, type SettingsTab } from './AcademySettingsSheet';
 import { AcademyHistory, AcademyReport } from './AcademyReport';
 import { ImmersiveRound } from './ImmersiveRound';
 import { AcademySetup, type AcademyPreset } from './AcademySetup';
@@ -19,6 +20,7 @@ import './roll-academy.css';
 
 type Session = ReturnType<typeof createSession>;
 type Action = Parameters<typeof applyAction>[1];
+const URGENT_MS = 10_000;
 
 export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const championName = useAcademyNames();
@@ -37,6 +39,9 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const [goldChange, setGoldChange] = useState<{ delta: number; id: number } | null>(null);
   const [preloading, setPreloading] = useState(false);
   const [fullscreenMessage, setFullscreenMessage] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('arena');
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
   const shell = useRef<HTMLDivElement>(null);
   const resumeButton = useRef<HTMLButtonElement>(null);
   const pausedAt = useRef<number | null>(null);
@@ -47,9 +52,30 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const [audio] = useState(createAcademyAudio);
   const sessionActive = session?.status === 'active';
   const pauseAllowed = session?.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && session.scenario.durationMs === null;
+  const settingsOpenRef = useRef(false);
+  settingsOpenRef.current = settingsOpen;
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const remaining = session?.status === 'active' ? getRemainingMs(session) : null;
+  const ducked = remaining !== null && remaining <= URGENT_MS;
+  // Music plays during a round, and as a preview while the Sound tab is open; never in the background tab
+  const musicPlaying = !hidden && (sessionActive || (settingsOpen && settingsTab === 'sound'));
 
   useEffect(() => () => audio.close(), [audio]);
   useEffect(() => audio.configure(settings), [audio, settings]);
+  useEffect(() => audio.music({ playing: musicPlaying, ducked: sessionActive && ducked }), [audio, musicPlaying, ducked, sessionActive]);
+  useEffect(() => {
+    const sync = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, []);
+  // On the setup and report screens the sheet lives in the document, so the page behind it must not be reachable
+  useEffect(() => {
+    if (!settingsOpen || sessionActive) return;
+    const app = document.getElementById('root');
+    const wasInert = app?.inert ?? false;
+    if (app) app.inert = true;
+    return () => { if (app) app.inert = wasInert; };
+  }, [settingsOpen, sessionActive]);
   useEffect(() => {
     if (!roster.members.length) return;
     let current = true;
@@ -90,7 +116,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     shell.current?.focus();
     const syncFullscreen = () => setFullscreen(Boolean(shell.current && document.fullscreenElement === shell.current));
     const esc = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
+      if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || settingsOpenRef.current) return;
       event.stopPropagation();
       event.preventDefault();
       toggleMenu();
@@ -123,6 +149,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     runId.current = `${Date.now()}-${globalThis.crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
     flushSync(() => {
       setMenu(false);
+      setSettingsOpen(false);
       setCue(null);
       setGoldChange(null);
       setFullscreenMessage(false);
@@ -146,6 +173,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       if (document.fullscreenElement === shell.current) void document.exitFullscreen().catch(() => undefined);
       setFullscreen(false);
       setMenu(false);
+      setSettingsOpen(false);
       setHistory(recordAcademySession(runId.current, next, buildReport(next)));
     }
     setSession(next);
@@ -174,10 +202,16 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     audio.unlock();
   };
 
+  const sheet = (
+    <AcademySettingsSheet open={settingsOpen} tab={settingsTab} onTab={setSettingsTab} value={settings}
+      onChange={changeSettings} onClose={closeSettings} onPreviewSfx={() => audio.play('buy')} />
+  );
+
   const abandon = () => {
     leaveFullscreen();
     setFullscreen(false);
     setMenu(false);
+    setSettingsOpen(false);
     setPrevious(latest.current?.scenario ?? null);
     latest.current = null;
     pausedAt.current = null;
@@ -189,14 +223,13 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       <ImmersiveRound key={runId.current} session={session} settings={settings} highlightTargets={highlight}
         onAction={interact} menuOpen={menu} fullscreen={fullscreen} onOpenMenu={toggleMenu}
         onToggleFullscreen={fullscreen ? leaveFullscreen : enterFullscreen} cue={cue} goldChange={goldChange} onLift={() => feedback('lift')} />
-      {menu && <div className="ra2-menu">
+      {menu && <div className="ra2-menu" inert={settingsOpen}>
         <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">
           <h2 id="ra2-menu-title">{tx('Practice menu', 'Menu luyện tập')}</h2>
           <p>{pauseAllowed
             ? tx('Untimed free practice is paused.', 'Luyện tự do không giới hạn đã tạm dừng.')
             : tx('The clock continues in this exercise.', 'Đồng hồ tiếp tục chạy trong bài này.')}</p>
           {fullscreenMessage && <p role="status">{tx('Using the full browser tab.', 'Đang luyện trên toàn bộ tab trình duyệt.')}</p>}
-          <AcademyPreferences value={settings} onChange={changeSettings} />
           {session.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && <details className="ra2-learning-pool">
             <summary>{tx('Available target copies', 'Bản mục tiêu khả dụng trong bể')}</summary>
             <ul>{getPoolSnapshot(session).filter(entry => session.scenario.targetIds.includes(entry.championId)).map(entry => (
@@ -205,12 +238,14 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
           </details>}
           <div className="ra2-menu-buttons">
             <button ref={resumeButton} type="button" onClick={toggleMenu}>{tx('Resume', 'Tiếp tục')}</button>
+            <button type="button" data-academy-settings-open onClick={() => setSettingsOpen(true)}>{tx('Settings', 'Cài đặt')}</button>
             <button type="button" onClick={() => begin(session.scenario, highlight)}>{tx('Restart', 'Bắt đầu lại')}</button>
             <button type="button" onClick={() => interact({ type: 'finish' })}>{tx('Finish and review', 'Kết thúc và xem báo cáo')}</button>
             <button type="button" onClick={abandon}>{tx('Leave exercise', 'Thoát bài')}</button>
           </div>
         </section>
       </div>}
+      {sheet}
     </div>, document.body
   );
 
@@ -222,9 +257,14 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
           <p>{tx('Practice rolling against a shared pool.', 'Luyện roll và bắt tướng với bể tướng chung.')}</p>
         </div>
         {roster.members.length > 0 && (
-          <div className="ra-rules-state">
-            <span>{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: rules.patch })}</span>
-            <span>{tx('Experimental rules', 'Luật thử nghiệm')}</span>
+          <div className="ra-heading-actions">
+            <div className="ra-rules-state">
+              <span>{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: rules.patch })}</span>
+            </div>
+            <button type="button" className="ra-button" data-academy-settings-open aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
+              <SettingsIcon className="size-4" />
+              {tx('Settings', 'Cài đặt')}
+            </button>
           </div>
         )}
       </header>
@@ -238,14 +278,15 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
               'Chờ danh sách tướng và bộ luật tương thích với bản vá đang chọn.',
             )
             : tx(
-              'Choose Set 19 in the navigation to use the experimental practice roster.',
-              'Chọn Mùa 19 trên thanh điều hướng để dùng danh sách luyện tập thử nghiệm.',
+              'Choose Set 19 in the navigation to use the practice roster.',
+              'Chọn Mùa 19 trên thanh điều hướng để dùng danh sách luyện tập.',
             )}
         />
       ) : (
         <>
           {!session && <AcademySetup rules={rules} roster={roster.members} preset={preset} previous={previous}
-            previousHighlight={highlight} preloading={preloading} history={history} onStart={begin} />}
+            previousHighlight={highlight} preloading={preloading} history={history} onStart={begin}
+            onCue={cue => { if (cue === 'press') audio.unlock(); audio.play(cue === 'press' ? 'thock' : 'tick'); }} />}
           {session?.status === 'finished' && (
             <div className={settings.effects ? 'ra2-finished' : undefined}><AcademyReport
               session={session}
@@ -258,8 +299,8 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
               }}
             /></div>
           )}
-          <AcademyPreferences value={settings} onChange={changeSettings} />
           {!sessionActive && <AcademyHistory history={history} />}
+          {createPortal(sheet, document.body)}
         </>
       )}
     </div>

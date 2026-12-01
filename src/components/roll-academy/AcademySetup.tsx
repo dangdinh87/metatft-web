@@ -5,7 +5,8 @@ import { buildDailyScenario, buildScenario } from '../../lib/roll-academy/scenar
 import type { AcademyChampion, AcademyRules, LobbyPreset } from '../../lib/roll-academy/types';
 import { AdvancedSetup } from './AdvancedSetup';
 import { ChallengeConfig } from './ChallengeConfig';
-import { ChallengeTiles } from './ChallengeTiles';
+import { ChallengeModal } from './ChallengeModal';
+import { ChallengeTiles, type TileCue } from './ChallengeTiles';
 import { DailyHero, utcDay } from './DailyHero';
 import { challengeById, type ChallengeId } from './challenge-catalog';
 import { challengeState, importedTargets, initialSetup, MAX_TARGETS, type AcademyPreset, type SetupState } from './challenge-state';
@@ -19,7 +20,7 @@ type Scenario = ReturnType<typeof buildScenario>;
 const LEAVE_MS = 250;
 const REACTION_REFRESH_MS = { easy: 4200, standard: 3000, hard: 2100 } as const;
 
-export function AcademySetup({ rules, roster, preset, previous, previousHighlight, preloading, history, onStart }: {
+export function AcademySetup({ rules, roster, preset, previous, previousHighlight, preloading, history, onStart, onCue }: {
   rules: AcademyRules;
   roster: readonly AcademyChampion[];
   preset?: AcademyPreset;
@@ -28,6 +29,8 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
   preloading: boolean;
   history: readonly HistoryEntry[];
   onStart: (scenario: Scenario, highlight: boolean) => void;
+  /** Tile hover / press feedback (the page plays its sound cues here when sound is on). */
+  onCue?: (cue: TileCue) => void;
 }) {
   const reduced = useReducedMotion();
   const [opening] = useState(() => initialSetup(rules, roster, preset, previous, previousHighlight));
@@ -36,8 +39,11 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
   const [day, setDay] = useState(utcDay);
   const [error, setError] = useState('');
   const [leaving, setLeaving] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
   const timer = useRef(0);
-  const config = useRef<HTMLDivElement>(null);
+  /** What the modal opened with, so Cancel puts it back. */
+  const entry = useRef<SetupState>(opening.state);
   const def = challengeById(selected);
   const linked = useMemo(() => importedTargets(roster, preset), [roster, preset]);
 
@@ -53,16 +59,22 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
     setState((current) => ({ ...current, ...patch }));
   }, []);
 
-  const select = (id: ChallengeId, byPointer: boolean) => {
-    if (id === selected) return;
+  /** A tile opens its setup modal. The tile the page opened on keeps the state it was seeded with (last run or linked comp). */
+  const openChallenge = (id: ChallengeId, from: HTMLElement) => {
+    const next = id === selected ? state : challengeState(challengeById(id), roster, linked);
+    entry.current = next;
     setSelected(id);
+    setState(next);
     setError('');
-    setState(challengeState(challengeById(id), roster, linked));
-    // On a phone the strip sits below the fold: bring it (and Start) within thumb reach.
-    if (byPointer && window.matchMedia('(max-width: 760px)').matches) {
-      requestAnimationFrame(() => config.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }));
-    }
+    setOpener(from);
+    setModalOpen(true);
   };
+
+  const cancel = useCallback(() => {
+    setModalOpen(false);
+    setError('');
+    setState(entry.current);
+  }, []);
 
   const changeLobby = (lobby: LobbyPreset) => {
     const seconds = lobby === 'free' && def.mode !== 'reaction' ? 0 : lobby !== 'free' && state.seconds === 0 ? 45 : state.seconds;
@@ -117,6 +129,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
         seed: state.seed.trim() || globalThis.crypto.getRandomValues(new Uint32Array(1))[0].toString(36),
       });
       setError('');
+      setModalOpen(false);
       launch(fixture, state.highlight && state.difficulty !== 'hard');
     } catch {
       setError(tx('Check the starting gold, time and copy limits for this exercise.', 'Kiểm tra vàng, thời gian và số bản sao đã chọn cho bài tập.'));
@@ -130,12 +143,13 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
     <div className="ra-setup" data-leaving={leaving}>
       <DailyHero day={day} scenario={daily} rules={rules} best={best} disabled={preloading || leaving}
         onPlay={startDaily} onRollover={() => setDay(utcDay())} />
-      <ChallengeTiles selected={selected} onSelect={select} onStart={start} />
-      <div className="ra-config-wrap" ref={config}>
+      <ChallengeTiles onOpen={openChallenge} onCue={onCue} />
+      {error && !modalOpen && <p role="alert" className="ra-error">{error}</p>}
+      <ChallengeModal open={modalOpen} def={def} opener={opener} startDisabled={preloading || leaving} onStart={start} onCancel={cancel}>
         <ChallengeConfig def={def} state={state} set={set} rules={rules} roster={roster} preset={preset} absent={absent}
-          error={error} disabled={preloading || leaving} preparing={preloading} onToggleTarget={toggleTarget} onStart={start} />
-      </div>
-      <AdvancedSetup def={def} state={state} set={set} rules={rules} roster={roster} onLobby={changeLobby} />
+          error={error} preparing={preloading} onToggleTarget={toggleTarget} />
+        <AdvancedSetup def={def} state={state} set={set} rules={rules} roster={roster} onLobby={changeLobby} />
+      </ChallengeModal>
     </div>
   );
 }

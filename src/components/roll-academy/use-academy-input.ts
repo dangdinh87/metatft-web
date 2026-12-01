@@ -3,6 +3,8 @@ import { canMoveUnit } from '../../lib/roll-academy/transactions';
 import type { AcademyAction, AcademyUnit, ActionFailure, Session, UnitLocation } from '../../lib/roll-academy/types';
 import { keyboardTargetIsEditable, type AcademySettings } from './academy-storage';
 
+/** The shortcut-driven buttons: the round flashes the matching one so a key press reads like a click. */
+export type PressName = 'refresh' | 'buyXp' | 'sell' | 'assign';
 type Picked = { from: UnitLocation; unit: AcademyUnit };
 type Target = UnitLocation | 'sell' | null;
 type Drag = Picked & { pointer: number; x: number; y: number; started: boolean; target: Target };
@@ -32,6 +34,7 @@ export function deployRefusal(from: UnitLocation): ActionFailure {
 export function useAcademyInput(
   session: Session, settings: AcademySettings, blocked: boolean,
   run: (action: AcademyAction) => Session, lift: () => void, refuse?: (reason: ActionFailure) => void,
+  onPress?: (name: PressName) => void,
 ) {
   const [selected, setSelected] = useState<Picked | null>(null);
   const [dragging, setDragging] = useState<Drag | null>(null);
@@ -40,10 +43,10 @@ export function useAcademyInput(
   const hovered = useRef<UnitLocation | null>(null);
   const [hoverAt, setHoverAt] = useState<UnitLocation | null>(null);
   const suppressClick = useRef(0);
-  const current = useRef({ session, settings, blocked, run, lift, selected, refuse });
+  const current = useRef({ session, settings, blocked, run, lift, selected, refuse, onPress });
   useLayoutEffect(() => {
-    current.current = { session, settings, blocked, run, lift, selected, refuse };
-  }, [session, settings, blocked, run, lift, selected, refuse]);
+    current.current = { session, settings, blocked, run, lift, selected, refuse, onPress };
+  }, [session, settings, blocked, run, lift, selected, refuse, onPress]);
   const cancel = useCallback(() => { drag.current = null; setDragging(null); }, []);
 
   useEffect(() => {
@@ -83,14 +86,15 @@ export function useAcademyInput(
       if (state.blocked || event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || keyboardTargetIsEditable(event.target)) return;
       const key = state.settings.shortcuts;
       const dispatch = (action: AcademyAction) => { event.preventDefault(); state.run(action); };
-      if (event.code === key.refresh) dispatch({ type: 'refresh' });
-      else if (event.code === key.buyXp && state.session.player.level < state.session.rules.maxLevel) dispatch({ type: 'buyXp' });
+      if (event.code === key.refresh) { state.onPress?.('refresh'); dispatch({ type: 'refresh' }); }
+      else if (event.code === key.buyXp && state.session.player.level < state.session.rules.maxLevel) { state.onPress?.('buyXp'); dispatch({ type: 'buyXp' }); }
       else if (event.code === key.sell || event.code === key.assign) {
         // The unit under the pointer is the target; a click-selected unit only counts when nothing is hovered
         const under = hovered.current && state.session.player[hovered.current.zone][hovered.current.index] ? hovered.current : null;
         const from = under ?? state.selected?.from;
         const unit = from && state.session.player[from.zone][from.index];
         if (!from || !unit) return;
+        state.onPress?.(event.code === key.sell ? 'sell' : 'assign');
         if (event.code === key.sell) dispatch({ type: 'sell', at: from, expectedUnit: unit });
         else {
           const to = getDeployTarget(state.session.player, from);
