@@ -36,8 +36,8 @@ const ICONS: Record<ArchetypeFilter, ReactNode> = {
   ),
   // The game's own Spatula (emblems are crafted from it)
   EMBLEM: <SpatulaIcon />,
-  // Green check, same colour as the "Dễ" difficulty badge
-  EASY: <CheckCircleIcon className="w-4 h-4 text-[#4ADE80]" />,
+  // Green check, same 2-cost hue as the "Dễ" difficulty badge
+  EASY: <CheckCircleIcon className="w-4 h-4 text-[#11B288]" />,
 };
 
 export function playstyleFilterOptions(

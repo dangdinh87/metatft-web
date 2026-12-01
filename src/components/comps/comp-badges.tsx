@@ -1,6 +1,6 @@
 /**
- * Outlined playstyle and difficulty badges for comp rows, with a hover explanation.
- * Fast (push levels) = blue, reroll ("Cấp N") = brass, difficulty: easy green, medium amber, hard red.
+ * Playstyle and difficulty badges for comp rows, with a hover explanation.
+ * Solid pills. Fast (push levels) = blue, reroll ("Cấp N") = brass, difficulty: solid green / blue / red.
  */
 import type { MetaComp, PlaystyleTag } from '../../types/tft';
 import { tx } from '../../lib/i18n/tx';
@@ -11,15 +11,20 @@ const FastGlyph = () => <LevelUpIcon className="w-3 h-3 shrink-0" />;
 // Reroll = refreshing the shop (Solar Refresh, Bold Duotone), same size as FastGlyph so the badges pair up
 const RerollGlyph = () => <RerollIcon className="w-3 h-3 shrink-0" />;
 
-/** One source of truth for playstyle colour + icon (badges here, filter menu, anything else). */
+/**
+ * One source of truth for playstyle colour + icon (badges here, filter menu, anything else).
+ * `fill` is the solid badge background (always white text, every fill passes 4.5:1), `text` the tone for glyphs on the dark page.
+ */
 export const PLAYSTYLE_TOKENS = {
-  fast: { text: '#60A5FA', border: '#3B82F6' },
-  reroll: { text: '#D9B66A', border: '#C9A45C' },
+  fast: { fill: '#2563EB', text: '#60A5FA' },
+  // Brass, the reroll colour the site always used, darkened so white text passes 4.5:1
+  reroll: { fill: '#8C6A24', text: '#D9B66A' },
 } as const;
 export { FastGlyph, RerollGlyph };
 
-// Solid tinted fill, no outline (flat game UI)
-const BADGE = 'inline-flex items-center gap-1 h-5 px-1.5 text-[11px] font-semibold leading-none cursor-help whitespace-nowrap';
+// Solid fill, no outline (flat game UI); text is always white
+const BADGE_INK = '#FFFFFF';
+const BADGE = 'inline-flex items-center gap-1 h-5 px-1.5 rounded-[5px] text-[11px] font-semibold leading-none cursor-help whitespace-nowrap';
 
 export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
   if (playstyle === 'Standard') {
@@ -42,7 +47,7 @@ export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
           `Giữ vàng, lên nhanh cấp ${level} rồi mới roll tìm chủ lực 4–5 vàng.`
         )}
       >
-        <span className={BADGE} style={{ color: PLAYSTYLE_TOKENS.fast.text, backgroundColor: `${PLAYSTYLE_TOKENS.fast.border}2E` }}>
+        <span className={`${BADGE} font-bold`} style={{ color: BADGE_INK, backgroundColor: PLAYSTYLE_TOKENS.fast.fill }}>
           <FastGlyph />
           Fast {level}
         </span>
@@ -57,7 +62,7 @@ export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
         `Dừng ở cấp ${level}, giữ trên 50 vàng và roll dần tới khi chủ lực giá rẻ lên 3 sao.`
       )}
     >
-      <span className={BADGE} style={{ color: PLAYSTYLE_TOKENS.reroll.text, backgroundColor: `${PLAYSTYLE_TOKENS.reroll.border}2E` }}>
+      <span className={`${BADGE} font-bold`} style={{ color: BADGE_INK, backgroundColor: PLAYSTYLE_TOKENS.reroll.fill }}>
         <RerollGlyph />
         {tx(`Lv ${level}`, `Cấp ${level}`)}
       </span>
@@ -65,23 +70,27 @@ export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
   );
 }
 
-const DIFFICULTY: Record<MetaComp['difficulty'], { cls: string; en: string; vi: string; hintEn: string; hintVi: string }> = {
+/**
+ * Solid difficulty pills, white text: green / blue / red (hard reads as a warning at a glance).
+ * Fills are the 2 / 3-cost hues and red, darkened where needed so white text passes 4.5:1.
+ */
+const DIFFICULTY: Record<MetaComp['difficulty'], { bg: string; en: string; vi: string; hintEn: string; hintVi: string }> = {
   'Dễ': {
-    cls: 'bg-[#22C55E]/[0.16] text-[#4ADE80]',
+    bg: '#0F7F5C',
     en: 'Easy',
     vi: 'Dễ',
     hintEn: 'Simple plan and forgiving items: a good pick while learning the set.',
     hintVi: 'Lối chơi đơn giản, đồ dễ ghép: hợp khi mới làm quen mùa.',
   },
   'Trung bình': {
-    cls: 'bg-[#F59E0B]/[0.16] text-[#FBBF24]',
+    bg: '#207AC7',
     en: 'Medium',
-    vi: 'Vừa',
+    vi: 'Trung bình',
     hintEn: 'Needs the right items or timing, but the plan is clear.',
     hintVi: 'Cần đúng đồ hoặc đúng thời điểm, nhưng hướng đi rõ ràng.',
   },
   'Khó': {
-    cls: 'bg-[#F43F5E]/[0.16] text-[#FB7185]',
+    bg: '#D7383E',
     en: 'Hard',
     vi: 'Khó',
     hintEn: 'Tight economy, specific items or careful positioning: for experienced players.',
@@ -93,7 +102,12 @@ export function DifficultyBadge({ difficulty }: { difficulty: MetaComp['difficul
   const d = DIFFICULTY[difficulty] ?? DIFFICULTY['Trung bình'];
   return (
     <HintTooltip title={tx(`Difficulty: ${d.en}`, `Độ khó: ${d.vi}`)} text={tx(d.hintEn, d.hintVi)}>
-      <span className={`${BADGE} ${d.cls}`}>{tx(d.en, d.vi)}</span>
+      <span
+        className={`${BADGE} font-bold`}
+        style={{ backgroundColor: d.bg, color: BADGE_INK }}
+      >
+        {tx(d.en, d.vi)}
+      </span>
     </HintTooltip>
   );
 }
