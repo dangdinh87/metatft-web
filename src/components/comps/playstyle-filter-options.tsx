@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import type { TftSelectOption } from '../primitives/TftSelect';
-import { FastGlyph, PLAYSTYLE_TOKENS, RerollGlyph } from './comp-badges';
+import { FastGlyph, RerollGlyph } from './comp-badges';
 import { itemById } from '../../data/gameData';
 import { TftSpatulaIcon } from '../common/TftIcons';
 import { CheckCircleIcon, GridIcon } from '../common/ui-icons';
@@ -23,17 +23,9 @@ function SpatulaIcon() {
 const ICONS: Record<ArchetypeFilter, ReactNode> = {
   // 2x2 grid: everything
   ALL: <GridIcon className="w-4 h-4 text-[#9CA3AF]" />,
-  // Same icon + colour as the comp-row badges (comp-badges.tsx)
-  FAST: (
-    <span className="inline-flex" style={{ color: PLAYSTYLE_TOKENS.fast.text }}>
-      <FastGlyph />
-    </span>
-  ),
-  REROLL: (
-    <span className="inline-flex" style={{ color: PLAYSTYLE_TOKENS.reroll.text }}>
-      <RerollGlyph />
-    </span>
-  ),
+  // Same game icons as the comp-row badges (comp-badges.tsx), menu size
+  FAST: <FastGlyph className="w-4 h-4 object-contain" />,
+  REROLL: <RerollGlyph className="w-4 h-4 object-contain" />,
   // The game's own Spatula (emblems are crafted from it)
   EMBLEM: <SpatulaIcon />,
   // Green check, same 2-cost hue as the "Dễ" difficulty badge

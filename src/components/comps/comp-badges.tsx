@@ -5,20 +5,24 @@
 import type { MetaComp, PlaystyleTag } from '../../types/tft';
 import { tx } from '../../lib/i18n/tx';
 import { HintTooltip } from '../common/TftTooltip';
-import { LevelUpIcon, RerollIcon } from '../common/ui-icons';
 
-const FastGlyph = () => <LevelUpIcon className="w-3 h-3 shrink-0" />;
-// Reroll = refreshing the shop (Solar Refresh, Bold Duotone), same size as FastGlyph so the badges pair up
-const RerollGlyph = () => <RerollIcon className="w-3 h-3 shrink-0" />;
+// The game's own HUD icons (CommunityDragon): Buy XP for fast-level plans, the shop Refresh for reroll
+const GLYPH = 'w-3.5 h-3.5 shrink-0 object-contain pointer-events-none select-none';
+const FastGlyph = ({ className = GLYPH }: { className?: string }) => (
+  <img src="/art/tft-ui/buy-xp.png" alt="" aria-hidden="true" width={14} height={14} draggable={false} className={className} />
+);
+const RerollGlyph = ({ className = GLYPH }: { className?: string }) => (
+  <img src="/art/tft-ui/reroll.png" alt="" aria-hidden="true" width={14} height={14} draggable={false} className={className} />
+);
 
 /**
- * One source of truth for playstyle colour + icon (badges here, filter menu, anything else).
- * `fill` is the solid badge background (always white text, every fill passes 4.5:1), `text` the tone for glyphs on the dark page.
+ * One source of truth for playstyle colour (badges); the icons are FastGlyph / RerollGlyph below.
+ * `fill` is the solid badge background (always white text, every fill passes 4.5:1).
  */
 export const PLAYSTYLE_TOKENS = {
-  fast: { fill: '#2563EB', text: '#60A5FA' },
-  // Brass, the reroll colour the site always used, darkened so white text passes 4.5:1
-  reroll: { fill: '#8C6A24', text: '#D9B66A' },
+  fast: { fill: '#1E3A5F' },
+  // Dark navy / dark brass like the in-game Buy XP and Roll buttons, so the game icons stand out
+  reroll: { fill: '#4A3A18' },
 } as const;
 export { FastGlyph, RerollGlyph };
 
