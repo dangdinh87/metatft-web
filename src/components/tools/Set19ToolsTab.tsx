@@ -187,7 +187,7 @@ function KdaCalculator({ data, en }: { data: KdaData; en: boolean }) {
           <div>
             <div className="text-[11px] text-[#9CA3AF]">{tx('Songs playing', 'Bài đang phát')}</div>
             <Num className="mt-0.5 block text-[16px] font-semibold text-[#F3F4F6]">
-              {result.active.length}/{data.songs.length}
+              {result.active.length}/{data.songs.filter((s) => !s.questOnly).length}
             </Num>
           </div>
         </div>
@@ -199,12 +199,15 @@ function KdaCalculator({ data, en }: { data: KdaData; en: boolean }) {
                 'Bài tiếp theo: {name}, cần {n} sao (thiếu {m}).',
                 { name: result.next.name || result.next.effect, n: result.next.stars, m: result.starsToNext }
               )
-            : tx('Every song is playing.', 'Tất cả các bài đều đang phát.')}
+            : tx(
+                'Every song you can reach by stars is playing. The last one needs the K/DA Prismatic Quest.',
+                'Mọi bài mở bằng sao đều đang phát. Bài cuối cần Nhiệm Vụ Kim Cương của K/DA.'
+              )}
         </p>
 
         <ol className="mt-2">
           {data.songs.map((s) => {
-            const on = s.stars <= result.totalStars;
+            const on = result.active.includes(s);
             return (
               <li key={s.stars} className="flex gap-3 py-2.5">
                 <Num className={`w-7 shrink-0 text-[13px] ${on ? 'text-[#F3F4F6]' : 'text-[#848B98]'}`}>{s.stars}</Num>

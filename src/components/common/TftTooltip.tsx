@@ -972,6 +972,15 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
           </span>
         </div>
 
+        {champ.unlockCondition && (
+          <div className="mx-3.5 mt-3 rounded-[6px] bg-[#1A1712] px-2.5 py-2">
+            <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#D9B66A]">{tx('How to unlock', 'Cách mở khóa')}</div>
+            <p className="mt-0.5 text-[12px] leading-[1.5] text-[#E5E7EB]">
+              {lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
+            </p>
+          </div>
+        )}
+
         {champ.ability?.desc && (
           <div className="px-3.5 pt-3">
             <div className="flex items-center gap-2.5">
@@ -1196,7 +1205,7 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
     let highestReachedMin = -1;
     if (activeCount !== undefined) {
       for (const eff of effects) {
-        if (activeCount >= eff.minUnits) highestReachedMin = eff.minUnits;
+        if (activeCount >= eff.minUnits && !eff.questOnly) highestReachedMin = eff.minUnits;
       }
     }
 
@@ -1298,7 +1307,8 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
         {showBreakpoints && (
           <ul className="px-3 pb-3 space-y-1">
             {effects.map((eff, idx) => {
-              const reached = activeCount !== undefined && activeCount >= eff.minUnits;
+              // a quest-only Prismatic tier is never reached by unit count alone
+              const reached = activeCount !== undefined && activeCount >= eff.minUnits && !eff.questOnly;
               const isCurrent = eff.minUnits === highestReachedMin;
               const dim = activeCount !== undefined && activeCount > 0 && !reached;
               const effText = effectTexts[idx];

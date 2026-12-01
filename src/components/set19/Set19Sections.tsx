@@ -181,7 +181,7 @@ export function NextSteps() {
             </span>
             <span className="mt-1 block text-[13px] leading-snug text-[#9CA3AF]">
               {tx(
-                'Official overview in our own words: unlock groups, Diamond Quests, band and solo traits. Written in Vietnamese.',
+                'Official overview in our own words: unlock groups, Prismatic Quests, band and solo traits. Written in Vietnamese.',
                 'Tổng quan chính thức viết lại bằng lời của MetaTFT: nhóm điều kiện mở khóa, Nhiệm Vụ Kim Cương, tộc/hệ ban nhạc và nghệ sĩ solo.'
               )}
             </span>

@@ -103,7 +103,7 @@
       "Nasus 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1, rồi Cấp 8",
       "Ưu tiên đồ: Nước Mắt Nữ Thần, Găng Đấu Tập, Kiếm B.F."
     ],
     "tags": [
@@ -233,11 +233,10 @@
       "DA_Heavenscale19_TheImmortalJourney"
     ],
     "whenToPlay": [
-      "Xayah 2★",
-      "Ngộ Không 2★"
+      "Xayah 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
     ],
     "tags": [
@@ -354,8 +353,7 @@
     "earlyUnits": [
       "DA_Katarina19",
       "DA_Nasus19",
-      "DA_RenataGlasc19",
-      "DA_Samira19"
+      "DA_RenataGlasc19"
     ],
     "carouselPriority": [
       "TFT_Item_BFSword",
@@ -367,11 +365,10 @@
       "DA_EpicRolldown"
     ],
     "whenToPlay": [
-      "Thresh 2★",
       "Jhin 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-6, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Đai Khổng Lồ"
     ],
     "tags": [
@@ -486,7 +483,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Evelynn19",
       "DA_Gragas19",
       "DA_Lillia19",
       "DA_Neeko19"
@@ -500,7 +496,6 @@
       "DA_Heavenscale19_TheImmortalJourney"
     ],
     "whenToPlay": [
-      "Lee Sin 2★",
       "Xayah 2★"
     ],
     "guide": [
@@ -634,11 +629,10 @@
       "DA_PortableForge"
     ],
     "whenToPlay": [
-      "Ngộ Không 2★",
       "Xayah 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Kiếm B.F., Đai Khổng Lồ, Găng Đấu Tập"
     ],
     "tags": [
@@ -885,11 +879,10 @@
       "DA_EpicRolldown"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Cung Gỗ, Gậy Quá Khổ, Găng Đấu Tập"
     ],
     "tags": [
@@ -1018,11 +1011,10 @@
       "DA_IonicSpark19_OurHeartsAligned"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
     ],
     "tags": [
@@ -1254,9 +1246,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Kobuko19",
-      "DA_Lulu19",
-      "DA_Tristana19",
       "DA_Ziggs19"
     ],
     "carouselPriority": [
@@ -1270,7 +1259,6 @@
       "DA_HeroicGrabBagPlusPlus"
     ],
     "whenToPlay": [
-      "Kobuko 3★",
       "Ziggs 3★"
     ],
     "guide": [
@@ -1517,11 +1505,10 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Ngộ Không 2★",
-      "Jinx 2★"
+      "Xayah 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Kiếm B.F., Cung Gỗ, Găng Đấu Tập"
     ],
     "tags": [
@@ -1650,7 +1637,7 @@
       "Ekko 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, rồi Cấp 8, Cấp 9",
       "Ưu tiên đồ: Gậy Quá Khổ, Găng Đấu Tập, Đai Khổng Lồ"
     ],
     "tags": [
@@ -1774,7 +1761,7 @@
       "Briar 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, rồi Cấp 8",
       "Ưu tiên đồ: Kiếm B.F., Giáp Lưới, Găng Đấu Tập"
     ],
     "tags": [
@@ -2239,11 +2226,10 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Shyvana 2★",
-      "Jinx 2★"
+      "Shyvana 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Đai Khổng Lồ"
     ],
     "tags": [
@@ -2369,11 +2355,10 @@
       "DA_DemonVision19_Deathbringer"
     ],
     "whenToPlay": [
-      "Vayne 2★",
-      "Pyke 2★"
+      "Yorick 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Cung Gỗ, Kiếm B.F., Găng Đấu Tập"
     ],
     "tags": [
@@ -2497,11 +2482,10 @@
       "DA_19_HeartsteelPrismaticTour"
     ],
     "whenToPlay": [
-      "Aphelios 2★",
       "Sett 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Cung Gỗ, Kiếm B.F., Gậy Quá Khổ"
     ],
     "tags": [
@@ -2738,8 +2722,7 @@
       "DA_IonicSpark19_ForeverBurningBrighter"
     ],
     "whenToPlay": [
-      "Shyvana 2★",
-      "Jinx 2★"
+      "Shyvana 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -2847,8 +2830,7 @@
     "earlyUnits": [
       "DA_Annie19",
       "DA_Elise19",
-      "DA_Swain19",
-      "DA_Tibbers19"
+      "DA_Swain19"
     ],
     "carouselPriority": [
       "TFT_Item_SparringGloves",
@@ -2863,7 +2845,7 @@
       "Annie 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 5-1, rồi Cấp 8",
       "Ưu tiên đồ: Găng Đấu Tập, Đai Khổng Lồ, Nước Mắt Nữ Thần"
     ],
     "tags": [
@@ -2974,7 +2956,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Ashe19",
       "DA_Renekton19",
       "DA_Syndra19",
       "DA_Taric19",
@@ -2991,11 +2972,10 @@
       "DA_19_OceanSongCirclet"
     ],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Đai Khổng Lồ, Gậy Quá Khổ, Kiếm B.F."
     ],
     "tags": [
@@ -3243,11 +3223,10 @@
       "DA_19_PentakillPrismaticTourPlus"
     ],
     "whenToPlay": [
-      "Yorick 2★",
-      "Kayle 2★"
+      "Yorick 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Cung Gỗ"
     ],
     "tags": [
@@ -3369,7 +3348,6 @@
       "DA_DemonVision19_Deathbringer"
     ],
     "whenToPlay": [
-      "Vayne 2★",
       "Yorick 2★"
     ],
     "guide": [
@@ -3400,7 +3378,7 @@
     "subtitle": "Chủ lực: Jinx, Gwen, Annie",
     "subtitleEn": "Carries: Jinx, Gwen, Annie",
     "tier": "B",
-    "playstyle": "Slow Roll 5",
+    "playstyle": "Standard",
     "difficulty": "Trung bình",
     "avgPlace": 4.31,
     "top4Rate": 51.16,
@@ -3510,16 +3488,15 @@
       "DA_IonicSpark19_LightUpTheSky"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9, Cấp 10",
       "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
     ],
     "tags": [
       "Ionic Spark",
-      "Slow Roll 5"
+      "Standard"
     ],
     "gamesSampled": 1396,
     "contested": "Thấp",
@@ -3638,7 +3615,6 @@
       "DA_IonicSpark19_ForeverBurningBrighter"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
@@ -3774,7 +3750,7 @@
       "Elise 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Gậy Quá Khổ"
     ],
     "tags": [
@@ -3904,11 +3880,10 @@
       "DA_SpeedyDoubleKill"
     ],
     "whenToPlay": [
-      "Kayle 2★",
       "Yorick 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Cung Gỗ"
     ],
     "tags": [
@@ -4002,7 +3977,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Evelynn19",
       "DA_Gragas19",
       "DA_Lillia19",
       "DA_Neeko19"
@@ -4159,7 +4133,7 @@
       "Elise 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Găng Đấu Tập, Cung Gỗ, Đai Khổng Lồ"
     ],
     "tags": [
@@ -4274,9 +4248,7 @@
       }
     ],
     "earlyUnits": [
-      "DA_Evelynn19",
       "DA_Qiyana19",
-      "DA_Samira19",
       "DA_Taric19"
     ],
     "carouselPriority": [
@@ -4288,11 +4260,10 @@
       "DA_Renegade19_HighRolling"
     ],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Găng Đấu Tập, Đai Khổng Lồ, Nước Mắt Nữ Thần"
     ],
     "tags": [
@@ -4527,9 +4498,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Kobuko19",
-      "DA_Lulu19",
-      "DA_Tristana19",
       "DA_Ziggs19"
     ],
     "carouselPriority": [
@@ -4542,11 +4510,10 @@
       "DA_PrismaticTicket"
     ],
     "whenToPlay": [
-      "Kobuko 3★",
       "Ziggs 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-2, Cấp 7 @ 5-1",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2, Cấp 6 @ 4-2, Cấp 7 @ 5-1, rồi Cấp 8, Cấp 9",
       "Ưu tiên đồ: Gậy Quá Khổ, Đai Khổng Lồ, Găng Đấu Tập"
     ],
     "tags": [
@@ -4668,8 +4635,7 @@
       "DA_PortableForge"
     ],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -4783,7 +4749,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Ashe19",
       "DA_Renekton19",
       "DA_Syndra19",
       "DA_Taric19",
@@ -4799,8 +4764,7 @@
       "DA_19_OceanSongCirclet"
     ],
     "whenToPlay": [
-      "Renekton 3★",
-      "Ashe 3★"
+      "Renekton 3★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
@@ -4900,7 +4864,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Evelynn19",
       "DA_Kaisa19",
       "DA_Lillia19",
       "DA_Neeko19"
@@ -5032,7 +4995,6 @@
       }
     ],
     "earlyUnits": [
-      "DA_Ashe19",
       "DA_Renekton19",
       "DA_Syndra19",
       "DA_Taric19",
@@ -5045,11 +5007,10 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Găng Đấu Tập, Đai Khổng Lồ, Nước Mắt Nữ Thần"
     ],
     "tags": [
@@ -5296,11 +5257,10 @@
       "DA_TrueDamage19_PainIntoPassion"
     ],
     "whenToPlay": [
-      "Senna 3★",
-      "Yasuo 2★"
+      "Senna 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2",
+      "Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
       "Ưu tiên đồ: Kiếm B.F., Găng Đấu Tập, Giáp Lưới"
     ],
     "tags": [
@@ -5410,8 +5370,7 @@
     "earlyUnits": [
       "DA_Katarina19",
       "DA_Nasus19",
-      "DA_RenataGlasc19",
-      "DA_Samira19"
+      "DA_RenataGlasc19"
     ],
     "carouselPriority": [
       "TFT_Item_BFSword",
@@ -5424,8 +5383,7 @@
       "DA_URF"
     ],
     "whenToPlay": [
-      "Jhin 2★",
-      "Thresh 2★"
+      "Jhin 2★"
     ],
     "guide": [
       "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-7, Cấp 8 @ 4-2",
@@ -5557,11 +5515,10 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Ngộ Không 2★",
       "Senna 3★"
     ],
     "guide": [
-      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-3",
+      "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-7, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-3, rồi Cấp 9",
       "Ưu tiên đồ: Kiếm B.F., Giáp Lưới, Đai Khổng Lồ"
     ],
     "tags": [
@@ -5656,8 +5613,7 @@
     "earlyUnits": [
       "DA_Katarina19",
       "DA_Nasus19",
-      "DA_RenataGlasc19",
-      "DA_Samira19"
+      "DA_RenataGlasc19"
     ],
     "carouselPriority": [
       "TFT_Item_GiantsBelt",
@@ -6026,7 +5982,6 @@
     ],
     "bestAugments": [],
     "whenToPlay": [
-      "Ngộ Không 2★",
       "Leona 2★"
     ],
     "guide": [

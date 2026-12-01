@@ -10,7 +10,8 @@
     "(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.": "(1) Ghi điểm theo sát thương đội bạn gây ra, sát thương của Miss Fortune được tính gấp ba. Khi phá kỷ lục điểm, bạn nhận một phần thưởng.",
     "(1) Whenever a Hyperpop champion deals 2500 damage or takes 2500 damage, store an extra Hyperpop Hype.": "(1) Mỗi khi một tướng Hyperpop gây 2500 sát thương hoặc nhận 2500 sát thương, tích thêm một Phấn Khích Hyperpop.",
     "Hype Stored This Combat: ?": "Phấn Khích tích được trong giao tranh này: ?",
-    "Classical champions captivate enemies in unique ways and gain Damage Amp, increasing it over time for each enemy captivated.": "Tướng Cổ Điển Mê Hoặc kẻ địch theo cách riêng và nhận Khuếch Đại Sát Thương, tăng dần theo thời gian với mỗi kẻ địch đang bị Mê Hoặc."
+    "Classical champions captivate enemies in unique ways and gain Damage Amp, increasing it over time for each enemy captivated.": "Tướng Cổ Điển Mê Hoặc kẻ địch theo cách riêng và nhận Khuếch Đại Sát Thương, tăng dần theo thời gian với mỗi kẻ địch đang bị Mê Hoặc.",
+    "Người hâm mộ gửi quà cho các thành viên Ionic SpaaNgười hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.": "Người hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn."
   },
   "abilities": {
     "DA_Gragas19": "Trở nên náo nhiệt trong 5 giây, hồi 79/85/93 Máu mỗi giây và gây thêm 117/137/157 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%. (Tổng mức tăng: ?)",

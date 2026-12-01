@@ -25,13 +25,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { starScaledFixes, applyStarScaledFixes } from './lib/star-scaled-ability-values.mjs';
+import { stripLiveCounters } from './lib/strip-live-counters.mjs';
+import { sanitizeSet19Comp } from './lib/set19-comp-sanity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, '.cache/set19-raw');
 const RIOT = path.join(ROOT, '.cache/set19-riot');
 const CD = path.join(ROOT, '.cache/cdragon-latest');
-const OUT_DATASET = path.join(ROOT, 'src/data/tft-set19.json');
-const OUT_COMPS = path.join(ROOT, 'src/data/meta-comps-set19.json');
+// SET19_OUT_DIR: write somewhere else (e.g. a scratch dir) to diff or cherry-pick entries without touching src/data
+const OUT_DIR = process.env.SET19_OUT_DIR || path.join(ROOT, 'src/data');
+const OUT_DATASET = path.join(OUT_DIR, 'tft-set19.json');
+const OUT_COMPS = path.join(OUT_DIR, 'meta-comps-set19.json');
 const SET18 = path.join(ROOT, 'src/data/tft-set18.json');
 const DDRAGON_VERSION = '16.23.1';
 const CDRAGON_GAME = 'https://raw.communitydragon.org/latest/game/';
@@ -68,6 +72,10 @@ function statTokensToText(s, lang) {
 
 function cleanText(s, lang = 'vi') {
   if (!s || typeof s !== 'string') return '';
+  return stripLiveCounters(cleanTextRaw(s, lang));
+}
+
+function cleanTextRaw(s, lang) {
   return statTokensToText(s, lang)
     .replace(/<br\s*\/?>/gi, '\n')
     // source sometimes glues a word to a highlighted number: "ít đi<bright>10%" -> "ít đi 10%"
@@ -75,6 +83,8 @@ function cleanText(s, lang = 'vi') {
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/gi, ' ')
     .replace(/\(([^()]+)\) ([.,;)])/g, '($1)$2')
+    // a conditional tooltip block can render the same value twice: "(AP) 50/75/115 (AP) 50/75/115"
+    .replace(/(\([^()\n]+\) [\d.]+(?:\/[\d.]+)+) \1(?![\d/])/g, '$1')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/ +\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -339,6 +349,7 @@ for (const [key, tVi] of Object.entries(traitsVi)) {
 // ---------------------------------------------------------------------------
 // Items (canonicalize to Set 18 TFT_Item_* ids where the item carries over)
 // ---------------------------------------------------------------------------
+const BOARD_MISC_ITEMS = new Set(['DA_Heavenscale19_DangerousItem', 'DA_Heavenscale19_HeavenlyPrayer', 'DA_Bard19_UniqueItem']);
 const KIND_TO_CATEGORY = { basic: 'component', normal: 'craftable', radiant: 'radiant', artifact: 'artifact', support: 'artifact', emblem: 'emblem', spatula: 'craftable' };
 const itemAliases = {};
 const canonicalItemId = (blitzKey) => itemAliases[blitzKey] || blitzKey;
@@ -346,8 +357,9 @@ const canonicalItemId = (blitzKey) => itemAliases[blitzKey] || blitzKey;
 const items = [];
 const itemIconSources = { set18: 0, cdragon: 0, placeholder: 0 };
 for (const [key, iVi] of Object.entries(itemsVi)) {
-  const category = KIND_TO_CATEGORY[iVi.kind];
-  if (!category) continue; // consumables / quest items / misc
+  // Unique items that sit on seeded comp boards (Gu Feng Scrolls, Bard's Horn) are kept so boards show them
+  const category = KIND_TO_CATEGORY[iVi.kind] || (BOARD_MISC_ITEMS.has(key) ? 'artifact' : undefined);
+  if (!category) continue; // consumables / quest items / other misc
   const iEn = itemsEn[key] || iVi;
   const prev = set18ItemByName.get(normKey(iEn.name)) || set18ItemByApi.get(key);
   const apiName = prev?.apiName?.startsWith('TFT_Item_') ? prev.apiName : key;
@@ -681,6 +693,13 @@ for (const c of [...comps].sort((a, b) => a.stats.avg_placement - b.stats.avg_pl
       `Item priority: ${(c.carousel_priority || []).map((i) => items.find((x) => x.apiName === canonicalItemId(i))?.nameEn || i).join(', ')}`,
     ].filter(Boolean),
   };
+}
+
+// Unlock-only openers/signals out, leveling guides long enough for the board (see set19-comp-sanity.mjs)
+for (let i = 0; i < metaComps.length; i++) {
+  const r = sanitizeSet19Comp(metaComps[i], champByKey, coachingEn[metaComps[i].id]);
+  metaComps[i] = r.comp;
+  if (r.coachingEn) coachingEn[metaComps[i].id] = r.coachingEn;
 }
 
 fs.writeFileSync(OUT_DATASET, JSON.stringify(dataset, null, 2));

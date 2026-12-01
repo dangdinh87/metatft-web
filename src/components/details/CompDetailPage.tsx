@@ -101,7 +101,23 @@ interface EconomyCheckpoint {
   action: string;
 }
 
-const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon);
+// Unlock-only champions never show in the shop on their own, so they are not a "just add one" suggestion
+const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon && !c.unlockCondition);
+
+/** Level a champion's unlock quest needs ("Req. Lvl 7 - …"), 0 when it has no level gate, -1 when it is not locked. */
+function unlockLevelOf(champId: string): number {
+  const c = champById.get(champId);
+  if (!c?.unlockCondition) return -1;
+  const m = /Lvl\s*(\d+)/i.exec(c.unlockConditionEn || '') || /Cấp\s*(\d+)/i.exec(c.unlockCondition);
+  return m ? Number(m[1]) : 0;
+}
+/** Stage 2 (Lv 4/5): only units that can be in the shop from the start. */
+const fitsOpener = (champId: string) => unlockLevelOf(champId) === -1;
+/** Stage 3 (Lv 6/7): no unlocks gated at Lv 7 or higher, and no 7-cost or two-slot units. */
+const fitsMidgame = (champId: string) => {
+  const c = champById.get(champId);
+  return !!c && unlockLevelOf(champId) < 7 && c.cost <= 5 && c.slots !== 2;
+};
 let FIVE_COST_CHAMPS = fiveCostChamps();
 onActiveSetChange(() => {
   FIVE_COST_CHAMPS = fiveCostChamps();
@@ -431,12 +447,12 @@ function buildThreeStageBoards(comp: MetaComp): {
   // Stage 2 Opener (Lv 4/5: 4-5 low-cost units)
   const openerIds: string[] = [];
   for (const cid of comp.earlyUnits) {
-    if (champById.has(cid) && !openerIds.includes(cid)) {
+    if (champById.has(cid) && fitsOpener(cid) && !openerIds.includes(cid)) {
       openerIds.push(cid);
     }
   }
   const lowCostFromFinal = [...comp.units]
-    .filter((u) => (champById.get(u.champId)?.cost ?? 5) <= 3)
+    .filter((u) => (champById.get(u.champId)?.cost ?? 5) <= 3 && fitsOpener(u.champId))
     .sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
 
   for (const u of lowCostFromFinal) {
@@ -469,7 +485,7 @@ function buildThreeStageBoards(comp: MetaComp): {
   // Stage 3-2 Midgame (Lv 6/7: 6-7 units bridging opener + 3/4-cost anchors)
   const midIds: string[] = [...openerIds.slice(0, 4)];
   const midPool = [...comp.units]
-    .filter((u) => (champById.get(u.champId)?.cost ?? 5) <= 4)
+    .filter((u) => (champById.get(u.champId)?.cost ?? 5) <= 4 && fitsMidgame(u.champId))
     .sort((a, b) => {
       const ca = champById.get(a.champId)?.cost ?? 3;
       const cb = champById.get(b.champId)?.cost ?? 3;
@@ -485,7 +501,7 @@ function buildThreeStageBoards(comp: MetaComp): {
   if (midIds.length < 6) {
     for (const u of comp.units) {
       if (midIds.length >= 6) break;
-      if (!midIds.includes(u.champId)) midIds.push(u.champId);
+      if (!midIds.includes(u.champId) && fitsMidgame(u.champId)) midIds.push(u.champId);
     }
   }
 

@@ -312,9 +312,9 @@
       },
       "ability": {
         "name": "Tiêu Điểm",
-        "desc": "Gọi một ánh đèn rọi xuống mục tiêu, gây (SMPT) 315/475/2250 sát thương phép. Tất cả kẻ địch trong phạm vi 2 ô xung quanh chúng chịu (SMPT) 340/510/2750 sát thương phép chia đều. Nếu mục tiêu bị hạ gục, chia đều sát thương vượt trội lên 2 kẻ địch gần nhất.\n\nNâng Cấp Heartsteel: Bắn ra 5 tia năng lượng vào mục tiêu, gây (SMPT) 30/45/72 (SMPT) 30/45/72 sát thương phép.",
+        "desc": "Gọi một ánh đèn rọi xuống mục tiêu, gây (SMPT) 315/475/2250 sát thương phép. Tất cả kẻ địch trong phạm vi 2 ô xung quanh chúng chịu (SMPT) 340/510/2750 sát thương phép chia đều. Nếu mục tiêu bị hạ gục, chia đều sát thương vượt trội lên 2 kẻ địch gần nhất.\n\nNâng Cấp Heartsteel: Bắn ra 5 tia năng lượng vào mục tiêu, gây (SMPT) 30/45/72 sát thương phép.",
         "nameEn": "Spotlight",
-        "descEn": "Call down a spotlight on the target, dealing (AP) 315/475/2250 magic damage. All enemies within 2 hexes of them split (AP) 340/510/2750 magic damage. If the target dies, split excess damage between the 2 nearest enemies.\n\nHeartsteel Upgrade: Fire 5 blasts at target that deal (AP) 30/45/72 (AP) 30/45/72 magic damage.",
+        "descEn": "Call down a spotlight on the target, dealing (AP) 315/475/2250 magic damage. All enemies within 2 hexes of them split (AP) 340/510/2750 magic damage. If the target dies, split excess damage between the 2 nearest enemies.\n\nHeartsteel Upgrade: Fire 5 blasts at target that deal (AP) 30/45/72 magic damage.",
         "icon": "/tft/set19/abilities/diana-crescent-strike.png"
       },
       "avgPlace": 4.3,
@@ -1360,9 +1360,9 @@
       },
       "ability": {
         "name": "Hội Hâm Mộ Đi Quẩy",
-        "desc": "Trở nên náo nhiệt trong 5 giây, hồi 79/100/136 Máu mỗi giây và gây thêm 117/183/285 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%. (Tổng mức tăng: ?)",
+        "desc": "Trở nên náo nhiệt trong 5 giây, hồi 79/100/136 Máu mỗi giây và gây thêm 117/183/285 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%.",
         "nameEn": "Fan Clubbing",
-        "descEn": "Become boisterous for 5 seconds, restoring (Health + AP) 79/100/136 Health per second and dealing (Health + AP) 117/183/285 bonus magic damage on attack.\n\nFor every 3-star K/DA ally, increase both effects by 12%. (Total Increase: ?)",
+        "descEn": "Become boisterous for 5 seconds, restoring (Health + AP) 79/100/136 Health per second and dealing (Health + AP) 117/183/285 bonus magic damage on attack.\n\nFor every 3-star K/DA ally, increase both effects by 12%.",
         "icon": ""
       },
       "avgPlace": 4.64,
@@ -1630,7 +1630,7 @@
         "name": "Nghiền Nát Tức Thì",
         "desc": "Đập vào mục tiêu hiện tại, gây 200/300/480 sát thương phép và hồi Máu bằng 20% sát thương gây ra. Nhận 15% Tốc Độ Đánh đến hết giao tranh.\n\nNâng cấp EDM: Bắn tia vào 2 kẻ địch gần nhất, gây 50/75/115 sát thương phép, giảm đi ? với mỗi kẻ địch tia đi xuyên qua.",
         "nameEn": "Instant Crush",
-        "descEn": "Bash the current target, dealing (AP) 200/300/480 magic damage and healing for 20% of damage dealt. Gain 15% Attack Speed for the rest of combat.\n\nEDM Upgrade: Fire beams at the 2 nearest enemies that deal (AP) 50/75/115 (AP) 50/75/115 magic damage, reduced by ? for each enemy they pass through.",
+        "descEn": "Bash the current target, dealing (AP) 200/300/480 magic damage and healing for 20% of damage dealt. Gain 15% Attack Speed for the rest of combat.\n\nEDM Upgrade: Fire beams at the 2 nearest enemies that deal (AP) 50/75/115 magic damage, reduced by ? for each enemy they pass through.",
         "icon": ""
       },
       "avgPlace": 4.62,
@@ -1786,9 +1786,9 @@
       },
       "ability": {
         "name": "Đến Rồi Đây!",
-        "desc": "Nhận (SMPT) 550/650/800 Lá Chắn trong 4 giây. Lao tới và đẩy lùi mục tiêu, Làm Choáng chúng và những kẻ địch khác trúng chiêu trong 1.25 giây. Sau đó đập mạnh chúng, gây (SMCK) 150/225/360 sát thương vật lý. Sau khi lao tới, Khiêu Khích những kẻ địch ở gần.\n\nNâng Cấp Heartsteel: Nhận 2525 Giáp & Kháng Phép và gây (Giáp + Kháng Phép) 50/75/120 (Giáp + Kháng Phép) 50/75/120 sát thương vật lý cộng thêm trên đòn đánh.",
+        "desc": "Nhận (SMPT) 550/650/800 Lá Chắn trong 4 giây. Lao tới và đẩy lùi mục tiêu, Làm Choáng chúng và những kẻ địch khác trúng chiêu trong 1.25 giây. Sau đó đập mạnh chúng, gây (SMCK) 150/225/360 sát thương vật lý. Sau khi lao tới, Khiêu Khích những kẻ địch ở gần.\n\nNâng Cấp Heartsteel: Nhận 2525 Giáp & Kháng Phép và gây (Giáp + Kháng Phép) 50/75/120 sát thương vật lý cộng thêm trên đòn đánh.",
         "nameEn": "In Your House!",
-        "descEn": "Gain (AP) 550/650/800 Shield for 4 seconds. Charge and push the target, Stunning them and other enemies hit for 1.25 seconds. Then slam them, dealing (AD) 150/225/360 physical damage. After charging, Taunt nearby enemies.\n\nHeartsteel Upgrade: Gain 2525 Armor and Magic Resist and deal (Armor + MR) 50/75/120 (Armor + MR) 50/75/120 bonus physical damage on attack.",
+        "descEn": "Gain (AP) 550/650/800 Shield for 4 seconds. Charge and push the target, Stunning them and other enemies hit for 1.25 seconds. Then slam them, dealing (AD) 150/225/360 physical damage. After charging, Taunt nearby enemies.\n\nHeartsteel Upgrade: Gain 2525 Armor and Magic Resist and deal (Armor + MR) 50/75/120 bonus physical damage on attack.",
         "icon": ""
       },
       "avgPlace": 4.38,
@@ -5042,8 +5042,8 @@
       "apiName": "DA_Alistar19_UniqueTrait",
       "name": "Đồng Quê",
       "nameEn": "Country",
-      "desc": "Khi bắt đầu giao tranh, nếu Alistar mạnh nhất của bạn có đủ Máu cộng thêm, hắn nhận Chống Chịu.\n\n(1) Bắt đầu giao tranh: Nếu Alistar mạnh nhất của bạn có trên 450 Máu cộng thêm, anh ta nhận 15% Chống Chịu.\n\nCurrent: ? Bonus (Máu)",
-      "descEn": "At Combat Start, if your strongest Alistar has enough bonus Health, he gains Durability.\n\n(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability.\n\nCurrent: ? Bonus (Health)",
+      "desc": "Khi bắt đầu giao tranh, nếu Alistar mạnh nhất của bạn có đủ Máu cộng thêm, hắn nhận Chống Chịu.\n\n(1) Bắt đầu giao tranh: Nếu Alistar mạnh nhất của bạn có trên 450 Máu cộng thêm, anh ta nhận 15% Chống Chịu.",
+      "descEn": "At Combat Start, if your strongest Alistar has enough bonus Health, he gains Durability.\n\n(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability.",
       "icon": "/tft/set19/traits/country.svg",
       "effects": [
         {
@@ -5173,8 +5173,8 @@
       "apiName": "DA_Collab19",
       "name": "Collab",
       "nameEn": "Collab",
-      "desc": "Tướng Collab được truyền cảm hứng sau 8 lần gây hoặc nhận sát thương, nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật.\n\nCứ mỗi 7 lần truyền cảm hứng trong giao tranh với người chơi, nhận bản sao của các tướng Collab. (?/7)\n\nMỗi trận sẽ có một nhóm tướng khác nhau nhận tộc/hệ Collab!\n\n(3) (SMCK + SMPT) 12%\n(5) (SMCK + SMPT) 22%",
-      "descEn": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\n\nEvery 7 inspirations during player combat, gain copies of Collab champions. (?/7)\n\nEach game a different set of champions gain the Collab trait!\n\n(3) (AD + AP) 12%\n(5) (AD + AP) 22%",
+      "desc": "Tướng Collab được truyền cảm hứng sau 8 lần gây hoặc nhận sát thương, nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật.\n\nCứ mỗi 7 lần truyền cảm hứng trong giao tranh với người chơi, nhận bản sao của các tướng Collab.\n\nMỗi trận sẽ có một nhóm tướng khác nhau nhận tộc/hệ Collab!\n\n(3) (SMCK + SMPT) 12%\n(5) (SMCK + SMPT) 22%",
+      "descEn": "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.\n\nEvery 7 inspirations during player combat, gain copies of Collab champions.\n\nEach game a different set of champions gain the Collab trait!\n\n(3) (AD + AP) 12%\n(5) (AD + AP) 22%",
       "icon": "/tft/set19/traits/collab.svg",
       "effects": [
         {
@@ -5225,8 +5225,8 @@
       "apiName": "DA_DrMundo19_UniqueTrait",
       "name": "Hãng Đĩa",
       "nameEn": "Record Mogul",
-      "desc": "Nhận 1 Hợp Đồng Thu Âm ngay bây giờ và theo định kỳ. Tướng được ký hợp đồng nhận Khuếch Đại Sát Thương và điểm hạ gục của họ cho Dr. Mundo Máu vĩnh viễn.\n\n(1) Nhận một Hợp Đồng Thu Âm ngay và sau mỗi 4 vòng. Tướng đã ký hợp đồng nhận 5% Khuếch Đại Sát Thương, và mỗi lần hạ gục của họ cho Dr. Mundo 25 Máu vĩnh viễn.\n\nTotal Health: 25\nNext Contract: ?/4\n\nHợp Đồng Thu Âm được hoàn lại khi nghệ sĩ ký hợp đồng bị bán hoặc đưa xuống hàng chờ.",
-      "descEn": "Gain a Record Contract now and periodically. Contracted champions gain Damage Amp, and their kills grant Dr. Mundo permanent Health.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\nNext Contract: ?/4\n\nThe Record Contract is returned when the Recording Artist is sold or benched.",
+      "desc": "Nhận 1 Hợp Đồng Thu Âm ngay bây giờ và theo định kỳ. Tướng được ký hợp đồng nhận Khuếch Đại Sát Thương và điểm hạ gục của họ cho Dr. Mundo Máu vĩnh viễn.\n\n(1) Nhận một Hợp Đồng Thu Âm ngay và sau mỗi 4 vòng. Tướng đã ký hợp đồng nhận 5% Khuếch Đại Sát Thương, và mỗi lần hạ gục của họ cho Dr. Mundo 25 Máu vĩnh viễn.\n\nTotal Health: 25\n\nHợp Đồng Thu Âm được hoàn lại khi nghệ sĩ ký hợp đồng bị bán hoặc đưa xuống hàng chờ.",
+      "descEn": "Gain a Record Contract now and periodically. Contracted champions gain Damage Amp, and their kills grant Dr. Mundo permanent Health.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched.",
       "icon": "/tft/set19/traits/record-mogul.svg",
       "effects": [
         {
@@ -5471,7 +5471,7 @@
       "apiName": "DA_IonicSpark19",
       "name": "Ionic Spark",
       "nameEn": "Ionic Spark",
-      "desc": "Người hâm mộ gửi quà cho các thành viên Ionic SpaaNgười hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.\n\n(3) (Máu) 100; Những lá thư giúp hồi 2% Máu và cho thêm (Tốc Độ Đánh) 7%\n(5) (Máu) 225; Những món quà được cá nhân hóa, cho (SMCK) 22% hoặc (SMPT) 22%\n(7) (Máu) 400; Sau mỗi 2 giao tranh người chơi, nhận vàng và 1 vật phẩm tiêu thụ!\n(10) Người hâm mộ tràn lên sân khấu! (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
+      "desc": "Người hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.\n\n(3) (Máu) 100; Những lá thư giúp hồi 2% Máu và cho thêm (Tốc Độ Đánh) 7%\n(5) (Máu) 225; Những món quà được cá nhân hóa, cho (SMCK) 22% hoặc (SMPT) 22%\n(7) (Máu) 400; Sau mỗi 2 giao tranh người chơi, nhận vàng và 1 vật phẩm tiêu thụ!\n(10) Người hâm mộ tràn lên sân khấu! (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
       "descEn": "Fans deliver gifts to Ionic Spark members every few seconds, and Ionic Spark members gain Health. Gifts include healing letters, stat-boosting personalized gifts, and permanent rewards at higher breakpoints.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "effects": [
@@ -5634,8 +5634,8 @@
       "apiName": "DA_Manager19",
       "name": "Quản Lý",
       "nameEn": "Manager",
-      "desc": "Nhận 1 ô hào quang. Đồng minh đứng trên ô đó nhận hiệu ứng thưởng khi bắt đầu giao tranh và sau mỗi 5 giây.\n\n(2) (SMCK + SMPT) 6%\n(3) VÀ 8 Năng Lượng\n(4) VÀ họ rơi ra 1 Vàng! (Tổng: ?)",
-      "descEn": "Gain a spotlight hex. The ally standing in it gains bonuses at combat start and every 5 seconds.\n\n(2) (AD + AP) 6%\n(3) AND 8 Mana\n(4) AND they drop 1 Gold! (Total: ?)",
+      "desc": "Nhận 1 ô hào quang. Đồng minh đứng trên ô đó nhận hiệu ứng thưởng khi bắt đầu giao tranh và sau mỗi 5 giây.\n\n(2) (SMCK + SMPT) 6%\n(3) VÀ 8 Năng Lượng\n(4) VÀ họ rơi ra 1 Vàng!",
+      "descEn": "Gain a spotlight hex. The ally standing in it gains bonuses at combat start and every 5 seconds.\n\n(2) (AD + AP) 6%\n(3) AND 8 Mana\n(4) AND they drop 1 Gold!",
       "icon": "/tft/set19/traits/manager.svg",
       "effects": [
         {
@@ -5660,8 +5660,8 @@
       "apiName": "DA_MissFortune19_UniqueTrait",
       "name": "8-Bit",
       "nameEn": "8-Bit",
-      "desc": "Ghi nhận lượng sát thương đội của bạn gây ra, sát thương của Miss Fortune được tính gấp ba. Khi bạn vượt qua một kỷ lục điểm, nhận một phần thưởng.\n\n(1) Ghi điểm theo sát thương đội bạn gây ra, sát thương của Miss Fortune được tính gấp ba. Khi phá kỷ lục điểm, bạn nhận một phần thưởng.\n\nCurrent Score: ?\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000",
-      "descEn": "Keep score of your team's damage dealt, with Miss Fortune's damage contributing triple. When you beat a high score, get a prize.\n\n(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nCurrent Score: ?\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000",
+      "desc": "Ghi nhận lượng sát thương đội của bạn gây ra, sát thương của Miss Fortune được tính gấp ba. Khi bạn vượt qua một kỷ lục điểm, nhận một phần thưởng.\n\n(1) Ghi điểm theo sát thương đội bạn gây ra, sát thương của Miss Fortune được tính gấp ba. Khi phá kỷ lục điểm, bạn nhận một phần thưởng.\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000",
+      "descEn": "Keep score of your team's damage dealt, with Miss Fortune's damage contributing triple. When you beat a high score, get a prize.\n\n(1) Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.\n\nHigh Scores:\n 50000\n 80000\n 125000\n 175000\n 275000\n 500000\n 700000\n 1000000",
       "icon": "/tft/set19/traits/8-bit.svg",
       "effects": [
         {
@@ -5964,8 +5964,8 @@
       "apiName": "DA_Teemo19_UniqueTrait",
       "name": "Khuấy Động",
       "nameEn": "Hype Man",
-      "desc": "(1) Mỗi khi một tướng Hyperpop gây 2500 sát thương hoặc nhận 2500 sát thương, tích thêm một Phấn Khích Hyperpop.\n\nPhấn Khích tích được trong giao tranh này: ?",
-      "descEn": "(1) Whenever a Hyperpop champion deals 2500 damage or takes 2500 damage, store an extra Hyperpop Hype.\n\nHype Stored This Combat: ?",
+      "desc": "(1) Mỗi khi một tướng Hyperpop gây 2500 sát thương hoặc nhận 2500 sát thương, tích thêm một Phấn Khích Hyperpop.",
+      "descEn": "(1) Whenever a Hyperpop champion deals 2500 damage or takes 2500 damage, store an extra Hyperpop Hype.",
       "icon": "/tft/set19/traits/hype-man.svg",
       "effects": [
         {
@@ -6218,8 +6218,8 @@
       "apiName": "TFT_Item_Artifact_CappaJuice",
       "name": "Nước Cappa",
       "nameEn": "Cappa Juice",
-      "desc": "Chủ sở hữu đội thêm 1 Mũ mỗi lần tham gia hạ gục. Chủ sở hữu nhận 1% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật với mỗi Mũ. Nếu hy sinh sẽ mất 20% tổng số Mũ.\n\nSố Mũ hiện tại: ?",
-      "descEn": "The holder dons a Hat on each takedown. The holder gains 1% Attack Damage and Ability Power per Hat. On death lose 20% of all Hats.\n\nCurrent Hats: ?",
+      "desc": "Chủ sở hữu đội thêm 1 Mũ mỗi lần tham gia hạ gục. Chủ sở hữu nhận 1% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật với mỗi Mũ. Nếu hy sinh sẽ mất 20% tổng số Mũ.",
+      "descEn": "The holder dons a Hat on each takedown. The holder gains 1% Attack Damage and Ability Power per Hat. On death lose 20% of all Hats.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft16_artifact_kappajuice.png",
       "category": "artifact",
       "composition": [],
@@ -6308,8 +6308,8 @@
       "apiName": "DA_Artifact_GamblersBlade",
       "name": "Kiếm Của Tay Bạc",
       "nameEn": "Gambler's Blade",
-      "desc": "Cho 1% Tốc Độ Đánh cộng thêm với mỗi vàng đang sở hữu (tối đa 30 vàng).\n\nMỗi đòn đánh có 6% tỉ lệ rơi ra 1 vàng.\n\nVàng đã tạo ra trong trận này: ?\n\nDuy nhất - chỉ 1 mỗi tướng",
-      "descEn": "Grant 1% bonus Attack Speed per gold in your bank (up to 30 gold).\n\nEach attack has a 6% chance to drop 1 gold.\n\nGold generated this game: ?\n\nUnique - only 1 per champion",
+      "desc": "Cho 1% Tốc Độ Đánh cộng thêm với mỗi vàng đang sở hữu (tối đa 30 vàng).\n\nMỗi đòn đánh có 6% tỉ lệ rơi ra 1 vàng.\n\nDuy nhất - chỉ 1 mỗi tướng",
+      "descEn": "Grant 1% bonus Attack Speed per gold in your bank (up to 30 gold).\n\nEach attack has a 6% chance to drop 1 gold.\n\nUnique - only 1 per champion",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft7_item_shimmerscalegamblersblade.png",
       "category": "artifact",
       "composition": [],
@@ -6323,8 +6323,8 @@
       "apiName": "DA_Artifact_GoldCollector",
       "name": "Đại Bác Hải Tặc",
       "nameEn": "Gold Collector",
-      "desc": "Các Đòn Đánh và Kỹ Năng sẽ hành quyết kẻ địch còn dưới 12% Máu tối đa. Khi hành quyết tướng, có 33% xác suất rơi ra 1 vàng.\n\nVàng đã thu được: ?\n\n[Duy nhất - chỉ 1 mỗi tướng]",
-      "descEn": "Attacks and Abilities execute enemies below 12% of their maximum Health. Executions on champions have a 33% chance to drop 1 gold.\n\nGold collected: ?\n\nUnique - only 1 per champion",
+      "desc": "Các Đòn Đánh và Kỹ Năng sẽ hành quyết kẻ địch còn dưới 12% Máu tối đa. Khi hành quyết tướng, có 33% xác suất rơi ra 1 vàng.\n\n[Duy nhất - chỉ 1 mỗi tướng]",
+      "descEn": "Attacks and Abilities execute enemies below 12% of their maximum Health. Executions on champions have a 33% chance to drop 1 gold.\n\nUnique - only 1 per champion",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft4_item_ornnthecollector.png",
       "category": "artifact",
       "composition": [],
@@ -6473,8 +6473,8 @@
       "apiName": "DA_Artifact_MogulsMail",
       "name": "Giáp Đại Hãn",
       "nameEn": "Mogul's Mail",
-      "desc": "Tăng 1 Giáp, 1 Kháng Phép và 3 Máu khi nhận sát thương, cộng dồn tối đa 35 lần.\n\nKhi đạt cộng dồn tối đa, nhận 1 vàng và tiếp tục nhận 1 vàng mỗi 11 giây.\n\nSố vàng đã tạo ra trong trận này: ?\n\n[Duy nhất - chỉ 1 mỗi tướng]",
-      "descEn": "Grants 1 Armor, 1 Magic Resist, and 3 Health when taking damage, stacking up to 35 times.\n\nAt full stacks, grant 1 gold and continue gaining 1 gold every 11 seconds.\n\nGold generated this game: ?\n\nUnique - only 1 per champion",
+      "desc": "Tăng 1 Giáp, 1 Kháng Phép và 3 Máu khi nhận sát thương, cộng dồn tối đa 35 lần.\n\nKhi đạt cộng dồn tối đa, nhận 1 vàng và tiếp tục nhận 1 vàng mỗi 11 giây.\n\n[Duy nhất - chỉ 1 mỗi tướng]",
+      "descEn": "Grants 1 Armor, 1 Magic Resist, and 3 Health when taking damage, stacking up to 35 times.\n\nAt full stacks, grant 1 gold and continue gaining 1 gold every 11 seconds.\n\nUnique - only 1 per champion",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft7_item_shimmerscalemogulsmail.png",
       "category": "artifact",
       "composition": [],
@@ -7328,8 +7328,8 @@
       "apiName": "TFT_Item_HextechGunblade",
       "name": "Kiếm Súng Hextech",
       "nameEn": "Hextech Gunblade",
-      "desc": "Hồi máu cho đồng minh thấp Máu nhất bằng 20% lượng sát thương gây ra.\n\nHồi Máu Đồng Minh: ?",
-      "descEn": "Heal the lowest percent Health ally for 20% of damage dealt.\n\nAlly Healing: ?",
+      "desc": "Hồi máu cho đồng minh thấp Máu nhất bằng 20% lượng sát thương gây ra.",
+      "descEn": "Heal the lowest percent Health ally for 20% of damage dealt.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft_item_hextechgunblade.png",
       "category": "craftable",
       "composition": [
@@ -7346,8 +7346,8 @@
       "apiName": "DA_HextechGunbladeRadiant",
       "name": "Kiếm Súng Hextech Ánh Sáng",
       "nameEn": "Radiant Hextech Gunblade",
-      "desc": "Hồi máu cho đồng minh thấp Máu nhất bằng 40% lượng sát thương gây ra.\n\nHồi Máu Đồng Minh: ?",
-      "descEn": "Heal the lowest percent Health ally for 40% of damage dealt.\n\nAlly Healing: ?",
+      "desc": "Hồi máu cho đồng minh thấp Máu nhất bằng 40% lượng sát thương gây ra.",
+      "descEn": "Heal the lowest percent Health ally for 40% of damage dealt.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft5_item_hextechgunbladeradiant.png",
       "category": "radiant",
       "composition": [],
@@ -8466,6 +8466,51 @@
       "winRate": 0,
       "pickRate": 0.46,
       "tier": "S"
+    },
+    {
+      "apiName": "DA_Bard19_UniqueItem",
+      "name": "Tù Và Lữ Khách Của Bard",
+      "nameEn": "Bard's Horn of the Traveler",
+      "desc": "Đổi Kỹ Năng của Bard thành kỹ năng triệu hồi tinh linh chuông mà bạn có thể bán để nhận XP. Kỹ Năng này tốn thêm 130 Năng Lượng để thi triển.\n\nChỉ Bard mới có thể giữ trang bị này. Đưa Bard về hàng chờ để gỡ bỏ trang bị! Tạm thời ngừng hoạt động trong các vòng đấu với quái và sau khi thi triển trong giai đoạn bù giờ.",
+      "descEn": "Change Bard’s Ability to one that summons meeps which you can sell for XP. This Ability costs 130 more Mana to cast.\n\nOnly Bard can hold this item. Bench Bard to remove it! Temporarily breaks in rounds vs monsters and after casting in overtime.",
+      "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23181b22%22%2F%3E%3Cpolygon%20points%3D%2232%2C6%2054%2C19%2054%2C45%2032%2C58%2010%2C45%2010%2C19%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%223%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23e5e7eb%22%3EBH%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "category": "artifact",
+      "composition": [],
+      "effects": {},
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "pickRate": 0,
+      "tier": "B"
+    },
+    {
+      "apiName": "DA_Heavenscale19_DangerousItem",
+      "name": "Cuộn Quái Thú",
+      "nameEn": "Scroll of The Beast",
+      "desc": "Ngay lập tức nhận lượng XP bằng 20% Máu Người Chơi của bạn. Quái Thú Nuốt Chửng Mọi Bài Hát sẽ rình rập bạn trong phần còn lại của trận đấu. Nếu bạn thua 2 giao tranh người chơi liên tiếp, Quái Thú sẽ nuốt chửng BẠN!\n\nKhi bạn thắng giao tranh người chơi, nhận 4 XP, tăng lên 200 ở Cấp 10. Đạt Cấp 11 bằng cách nhận ? XP để khai sáng Quái Thú và nhận lấy sức mạnh Thiên Cung.\n\nChỉ tướng Cổ Phong mới có thể trang bị vật phẩm này.",
+      "descEn": "Immediately gain XP equal to 20% of your Player Health. The Beast Who Devours All Song looms over you for the rest of the game. If you lose 2 player combats in a row, The Beast consumes YOU!\n\nWhen you win player combat, gain 4 XP, increased to 200 at Level 10. Reach Level 11 by gaining ? XP to enlighten The Beast and obtain Heavenly power.\n\nOnly Gu Feng champions can hold this item.",
+      "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23181b22%22%2F%3E%3Cpolygon%20points%3D%2232%2C6%2054%2C19%2054%2C45%2032%2C58%2010%2C45%2010%2C19%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%223%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23e5e7eb%22%3ESO%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "category": "artifact",
+      "composition": [],
+      "effects": {},
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "pickRate": 0,
+      "tier": "B"
+    },
+    {
+      "apiName": "DA_Heavenscale19_HeavenlyPrayer",
+      "name": "Cuộn Thỉnh Nguyện Thiên Giới",
+      "nameEn": "Scroll of Heavenly Prayer",
+      "desc": "Mỗi vòng: mang 1 trang bị đề xuất ngẫu nhiên.\n\nChỉ tướng Cổ Phong mới có thể trang bị vật phẩm này.",
+      "descEn": "Each round: equip 1 random recommended item.\n\nOnly Gu Feng champions can hold this item.",
+      "icon": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2210%22%20fill%3D%22%23181b22%22%2F%3E%3Cpolygon%20points%3D%2232%2C6%2054%2C19%2054%2C45%2032%2C58%2010%2C45%2010%2C19%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%223%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2238%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2217%22%20font-weight%3D%22700%22%20fill%3D%22%23e5e7eb%22%3ESO%3C%2Ftext%3E%3C%2Fsvg%3E",
+      "category": "artifact",
+      "composition": [],
+      "effects": {},
+      "avgPlace": 4.5,
+      "winRate": 0,
+      "pickRate": 0,
+      "tier": "B"
     }
   ],
   "augments": [
@@ -13190,8 +13235,8 @@
       "apiName": "DA_WovenMagic",
       "name": "Ma Thuật Đan Kết",
       "nameEn": "Woven Magic",
-      "desc": "Nhận 1 trang bị thành phần ngẫu nhiên. Mỗi 2200 Năng Lượng tướng của bạn tiêu hao sẽ trao thêm 1 trang bị thành phần (tối đa: ?/3).",
-      "descEn": "Gain a random item component. Every 2200 Mana spent by your champions, grants an additional component (max: ?/3).",
+      "desc": "Nhận 1 trang bị thành phần ngẫu nhiên. Mỗi 2200 Năng Lượng tướng của bạn tiêu hao sẽ trao thêm 1 trang bị thành phần (tối đa 3).",
+      "descEn": "Gain a random item component. Every 2200 Mana spent by your champions, grants an additional component (max 3).",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/augments/hexcore/wovenmagic_iii.png",
       "tierLevel": 2,
       "tierRank": "B",

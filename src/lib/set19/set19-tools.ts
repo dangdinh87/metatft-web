@@ -51,6 +51,8 @@ export interface KdaSong {
   /** "POP/STARS" ('' when the line has no "NAME:" prefix) */
   name: string;
   effect: string;
+  /** Prismatic tier: granted by the K/DA Prismatic Quest, never by star count. */
+  questOnly?: boolean;
 }
 
 export interface KdaData {
@@ -66,7 +68,8 @@ export function buildKda(dataset: TftSetDataset, en: boolean): KdaData | null {
   if (!trait) return null;
   const songs = parseTierLines(pickDesc(trait, en)).map<KdaSong>((tier) => {
     const m = SONG_LINE.exec(tier.text);
-    return { stars: tier.units, name: m ? m[1].trim() : '', effect: m ? m[2].trim() : tier.text };
+    const questOnly = trait.effects.some((e) => e.minUnits === tier.units && e.questOnly);
+    return { stars: tier.units, name: m ? m[1].trim() : '', effect: m ? m[2].trim() : tier.text, ...(questOnly ? { questOnly } : {}) };
   });
   if (!songs.length) return null;
   const roster = dataset.champions
@@ -87,8 +90,10 @@ export interface KdaResult {
 export function kdaResult(songs: readonly KdaSong[], levels: readonly number[]): KdaResult {
   const picked = levels.filter((n) => n > 0);
   const totalStars = picked.reduce((a, b) => a + b, 0);
-  const active = songs.filter((s) => s.stars <= totalStars);
-  const next = songs.find((s) => s.stars > totalStars) ?? null;
+  // The Prismatic song comes from a quest, so star count alone never plays it or makes it "next"
+  const reachable = songs.filter((s) => !s.questOnly);
+  const active = reachable.filter((s) => s.stars <= totalStars);
+  const next = reachable.find((s) => s.stars > totalStars) ?? null;
   return { totalStars, champions: picked.length, active, next, starsToNext: next ? next.stars - totalStars : 0 };
 }
 

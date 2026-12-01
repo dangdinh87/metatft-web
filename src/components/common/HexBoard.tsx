@@ -388,6 +388,19 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                   </div>
                 )}
 
+                {/* Unlock-only champion (Set 19 unlocks): it never shows in the shop until its quest is done */}
+                {champ && champ.unlockCondition && (
+                  <div
+                    className="absolute top-0 left-0 z-20 w-[15px] h-[15px] rounded-[3px] bg-[#D9B66A] text-[#111318] inline-flex items-center justify-center pointer-events-none"
+                    aria-label={tx('Unlock required', 'Cần mở khóa')}
+                    role="img"
+                  >
+                    <svg viewBox="0 0 16 16" className="w-[10px] h-[10px]" fill="currentColor" aria-hidden="true">
+                      <path d="M8 1.5a3.5 3.5 0 0 0-3.5 3.5v2H4a1 1 0 0 0-1 1V14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-.5V5A3.5 3.5 0 0 0 8 1.5Zm2 5.5H6V5a2 2 0 1 1 4 0v2Z" />
+                    </svg>
+                  </div>
+                )}
+
                 {/* Equipped items row */}
                 {unit && unit.items.length > 0 && (
                   <UnitItems items={unit.items} pop={animateEdits} locName={locName} />

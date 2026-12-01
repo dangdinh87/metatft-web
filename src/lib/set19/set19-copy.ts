@@ -59,7 +59,7 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
   en: {
     title: 'TFT Set 19 Prismatic Tour: Unlockable Champions & Launch Date',
     description: (locked) =>
-      `TFT Set 19 Prismatic Tour launches Dec 2, 2026: every unlock condition for ${locked} locked champions, Diamond Quests and the K/DA, Pentakill, Heartsteel bands.`,
+      `TFT Set 19 Prismatic Tour launches Dec 2, 2026: every unlock condition for ${locked} locked champions, Prismatic Quests and the K/DA, Pentakill, Heartsteel bands.`,
     h1: 'TFT Set 19: Prismatic Tour',
     intro: (units, locked) =>
       `TFT Set 19 (Prismatic Tour, Vietnamese: Nhạc Hội Muôn Màu) launches on Dec 2, 2026 with a music-festival theme. The set has ${units} units, ${locked} of which must be unlocked with an in-game quest. This page lists every unlock condition and lets you track your progress.`,
@@ -74,8 +74,8 @@ export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
         text: 'Some champions only enter your shop after you finish their quest in a game.',
       },
       {
-        title: 'Diamond Quests',
-        text: "A rare quest from Upgrades that opens a trait's Diamond tier.",
+        title: 'Prismatic Quests',
+        text: "A rare trait quest you get from an Augment; completing it grants that trait's Prismatic tier.",
       },
       {
         title: 'Dynamic music',

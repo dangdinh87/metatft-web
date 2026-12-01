@@ -81,7 +81,8 @@ export function buildBands(dataset: TftSetDataset): BandTrait[] {
       name: t.name,
       nameEn: t.nameEn || t.name,
       icon: t.icon || null,
-      breakpoints: t.effects.map((e) => e.minUnits),
+      // Riot lists band tiers without the quest-only Prismatic one (K/DA 21, Ionic Spark 10)
+      breakpoints: t.effects.filter((e) => !e.questOnly).map((e) => e.minUnits),
       champions: dataset.champions
         .filter((c) => !c.isSummon && c.traits.includes(t.name))
         .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, 'vi'))

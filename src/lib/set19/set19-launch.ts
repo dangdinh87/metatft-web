@@ -6,6 +6,13 @@
 /** Goes live on 2 Dec 2026. The countdown targets the start of that day, Vietnam time (UTC+7). */
 export const SET19_LAUNCH_MS = Date.parse('2026-12-02T00:00:00+07:00');
 
+/**
+ * Riot gives the launch day, not an hour, and regions patch at different times. During that whole
+ * day (Vietnam time) we say "launches today", and only "live" from the next day on.
+ */
+export const SET19_LAUNCH_DAY_END_MS = SET19_LAUNCH_MS + 24 * 60 * 60 * 1000;
+export const isSet19LaunchDay = (now: number) => now >= SET19_LAUNCH_MS && now < SET19_LAUNCH_DAY_END_MS;
+
 /** The home teaser stays up for launch week (one week after release), then removes itself. */
 export const SET19_TEASER_END_MS = Date.parse('2026-12-09T00:00:00+07:00');
 

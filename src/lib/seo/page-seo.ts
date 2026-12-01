@@ -359,6 +359,22 @@ function faqJsonLd(faq: FaqEntry[]): Record<string, unknown> {
 /** Stats behind the tier list / explorer, described as a Dataset (freshness via dateModified). */
 function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyncInfo | null | undefined) {
   const en = usesEn(lang);
+  // A new set before its first synced ranked games still shows the bundled PBE preview rates
+  if (tftData.provisional && !(sync?.matchesSampled && sync.matchesSampled > 0)) {
+    return {
+      '@type': 'Dataset',
+      name: en ? `TFT Set ${SET_NUMBER} preview statistics (PBE)` : `Số liệu tạm tính ĐTCL Mùa ${SET_NUMBER} (PBE)`,
+      description: en
+        ? `Preview average placement, top 4 rate, win rate and pick rate of TFT Set ${SET_NUMBER} comps, champions and items from the PBE test server, patch ${PATCH}. Replaced by ranked-game statistics (Riot Games API) once the set has ranked games.`
+        : `Hạng trung bình, tỉ lệ Top 4, tỉ lệ thắng và tỉ lệ chọn tạm tính từ máy chủ thử nghiệm (PBE) cho đội hình, tướng và trang bị ĐTCL Mùa ${SET_NUMBER}, bản ${PATCH}. Sẽ được thay bằng số liệu trận xếp hạng (Riot Games API) khi mùa có trận xếp hạng.`,
+      url,
+      inLanguage: LOCALES[lang].hreflang,
+      isAccessibleForFree: true,
+      license: `${origin}/legal#terms`,
+      creator: { '@id': `${origin}/#organization` },
+      variableMeasured: ['Average placement', 'Top 4 rate', 'Win rate', 'Pick rate'],
+    };
+  }
   return {
     '@type': 'Dataset',
     name: en ? `TFT Set ${SET_NUMBER} ranked match statistics` : `Thống kê trận xếp hạng ĐTCL Mùa ${SET_NUMBER}`,

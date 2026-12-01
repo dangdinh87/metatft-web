@@ -228,7 +228,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
               {trait.effects.map((e, i) => (
                 <React.Fragment key={e.minUnits}>
                   {i > 0 && <span className="text-[#4B5160]"> · </span>}
-                  <span className={count >= e.minUnits ? 'text-[#E5E7EB]' : 'text-[#848B98]'}>{e.minUnits}</span>
+                  <span className={count >= e.minUnits && !e.questOnly ? 'text-[#E5E7EB]' : 'text-[#848B98]'}>{e.minUnits}</span>
                 </React.Fragment>
               ))}
             </div>

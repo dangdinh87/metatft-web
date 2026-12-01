@@ -10,7 +10,7 @@
       "Nasus 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1, then Lv 8",
       "Item priority: Tear Of The Goddess, Sparring Gloves, B.F. Sword"
     ]
   },
@@ -20,11 +20,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Xayah 2★",
-      "Wukong 2★"
+      "Xayah 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 4-2, then Lv 9",
       "Item priority: B.F. Sword, Sparring Gloves, Giant's Belt"
     ]
   },
@@ -34,11 +33,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Thresh 2★",
       "Jhin 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-6, Lv 8 @ 4-2, then Lv 9",
       "Item priority: B.F. Sword, Sparring Gloves, Giant's Belt"
     ]
   },
@@ -48,7 +46,6 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Lee Sin 2★",
       "Xayah 2★"
     ],
     "guide": [
@@ -62,11 +59,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Wukong 2★",
       "Xayah 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: B.F. Sword, Giant's Belt, Sparring Gloves"
     ]
   },
@@ -91,11 +87,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Recurve Bow, Needlessly Large Rod, Sparring Gloves"
     ]
   },
@@ -105,11 +100,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
     ]
   },
@@ -134,7 +128,6 @@
       "Slow Roll 5"
     ],
     "whenToPlay": [
-      "Kobuko 3★",
       "Ziggs 3★"
     ],
     "guide": [
@@ -164,11 +157,10 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Wukong 2★",
-      "Jinx 2★"
+      "Xayah 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: B.F. Sword, Recurve Bow, Sparring Gloves"
     ]
   },
@@ -182,7 +174,7 @@
       "Ekko 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5, then Lv 8, Lv 9",
       "Item priority: Needlessly Large Rod, Sparring Gloves, Giant's Belt"
     ]
   },
@@ -196,7 +188,7 @@
       "Briar 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, then Lv 8",
       "Item priority: B.F. Sword, Chain Vest, Sparring Gloves"
     ]
   },
@@ -248,11 +240,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Shyvana 2★",
-      "Jinx 2★"
+      "Shyvana 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Sparring Gloves, Recurve Bow, Giant's Belt"
     ]
   },
@@ -262,11 +253,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Vayne 2★",
-      "Pyke 2★"
+      "Yorick 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Recurve Bow, B.F. Sword, Sparring Gloves"
     ]
   },
@@ -276,11 +266,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Aphelios 2★",
       "Sett 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Recurve Bow, B.F. Sword, Needlessly Large Rod"
     ]
   },
@@ -305,8 +294,7 @@
       "Standard"
     ],
     "whenToPlay": [
-      "Shyvana 2★",
-      "Jinx 2★"
+      "Shyvana 2★"
     ],
     "guide": [
       "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
@@ -323,7 +311,7 @@
       "Annie 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1, then Lv 8",
       "Item priority: Sparring Gloves, Giant's Belt, Tear Of The Goddess"
     ]
   },
@@ -333,11 +321,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Giant's Belt, Needlessly Large Rod, B.F. Sword"
     ]
   },
@@ -362,11 +349,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Yorick 2★",
-      "Kayle 2★"
+      "Yorick 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Needlessly Large Rod, Giant's Belt, Recurve Bow"
     ]
   },
@@ -376,7 +362,6 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Vayne 2★",
       "Yorick 2★"
     ],
     "guide": [
@@ -387,14 +372,13 @@
   "s19-ionicspark19-annie19-briar19": {
     "tags": [
       "Ionic Spark",
-      "Slow Roll 5"
+      "Standard"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9, Lv 10",
       "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
     ]
   },
@@ -404,7 +388,6 @@
       "Standard"
     ],
     "whenToPlay": [
-      "Jinx 2★",
       "Shyvana 2★"
     ],
     "guide": [
@@ -422,7 +405,7 @@
       "Elise 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Sparring Gloves, Recurve Bow, Needlessly Large Rod"
     ]
   },
@@ -433,11 +416,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Kayle 2★",
       "Yorick 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Needlessly Large Rod, Giant's Belt, Recurve Bow"
     ]
   },
@@ -465,7 +447,7 @@
       "Elise 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Sparring Gloves, Recurve Bow, Giant's Belt"
     ]
   },
@@ -476,11 +458,10 @@
       "Fast 9"
     ],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Sparring Gloves, Giant's Belt, Tear Of The Goddess"
     ]
   },
@@ -504,11 +485,10 @@
       "Slow Roll 5"
     ],
     "whenToPlay": [
-      "Kobuko 3★",
       "Ziggs 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-2, Lv 6 @ 4-2, Lv 7 @ 5-1",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-2, Lv 6 @ 4-2, Lv 7 @ 5-1, then Lv 8, Lv 9",
       "Item priority: Needlessly Large Rod, Giant's Belt, Sparring Gloves"
     ]
   },
@@ -519,8 +499,7 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
       "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
@@ -533,8 +512,7 @@
       "Slow Roll 6"
     ],
     "whenToPlay": [
-      "Renekton 3★",
-      "Ashe 3★"
+      "Renekton 3★"
     ],
     "guide": [
       "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
@@ -562,11 +540,10 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Graves 2★",
-      "Zac 2★"
+      "Graves 2★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: Sparring Gloves, Giant's Belt, Tear Of The Goddess"
     ]
   },
@@ -590,11 +567,10 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Senna 3★",
-      "Yasuo 2★"
+      "Senna 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
       "Item priority: B.F. Sword, Sparring Gloves, Chain Vest"
     ]
   },
@@ -604,8 +580,7 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Jhin 2★",
-      "Thresh 2★"
+      "Jhin 2★"
     ],
     "guide": [
       "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-7, Lv 8 @ 4-2",
@@ -618,11 +593,10 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Wukong 2★",
       "Senna 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-3",
+      "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-7, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-3, then Lv 9",
       "Item priority: B.F. Sword, Chain Vest, Giant's Belt"
     ]
   },
@@ -675,7 +649,6 @@
       "Fast 8"
     ],
     "whenToPlay": [
-      "Wukong 2★",
       "Leona 2★"
     ],
     "guide": [

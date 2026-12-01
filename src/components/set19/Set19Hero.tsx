@@ -8,7 +8,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { SET19_KEY_ART } from '../../lib/set19/set19-art';
-import { SET19_LAUNCH_LABEL, countdownParts } from '../../lib/set19/set19-launch';
+import { SET19_LAUNCH_LABEL, countdownParts, isSet19LaunchDay } from '../../lib/set19/set19-launch';
 import { followSet19Link } from './set19-ui';
 import { useNow } from './use-now';
 
@@ -24,7 +24,9 @@ function LaunchLine() {
   if (c.launched) {
     return (
       <p className="text-[13px] text-[#C9CDD4]">
-        <span className="font-semibold text-[#F5A623]">{tx('Live now', 'Đã ra mắt')}</span>
+        <span className="font-semibold text-[#F5A623]">
+          {isSet19LaunchDay(now) ? tx('Launches today', 'Ra mắt hôm nay') : tx('Live now', 'Đã ra mắt')}
+        </span>
         <span className="text-[#848B98]"> · {date}</span>
       </p>
     );

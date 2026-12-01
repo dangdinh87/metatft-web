@@ -88,6 +88,8 @@ const AbilityText: React.FC<{ text: string; star: number }> = ({ text, star }) =
 
 /** Value at a star level: health ×1.8 per star, attack damage ×1.5 per star (Riot's scaling). */
 function atStar(base: number, mult: number, star: number): string {
+  // 0 means the source has no value for this unit (e.g. provisional Set 19 data): show a dash, not "0"
+  if (!(base > 0)) return '—';
   return String(Math.round(base * mult ** (star - 1)));
 }
 
