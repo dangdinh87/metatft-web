@@ -77,6 +77,12 @@
 .ra2-btn-quiet kbd { margin-left:6px; }
 .ra2-btn-quiet[aria-pressed="true"],.ra2-btn-quiet[data-hover-drop="true"] { background:rgba(233,185,73,.22); color:#e9b949; }
 .ra2-sell-gain { color:#e9b949; }
+/* while a unit is held, the shop row is the sell zone (flat fill, no frame) */
+.ra2-sell-zone { position:absolute; inset:0; z-index:4; display:grid; place-items:center; border-radius:6px; background:#0d1219; color:#cfd6e4; font-size:clamp(14px,2.4vh,19px); font-weight:800; transition:background-color .14s var(--ease),color .14s var(--ease); }
+.ra2-sell-zone b { color:#e9b949; }
+.ra2-sell-zone[data-hover-drop="true"] { background:#3d3213; color:#fff; }
+.ra2-round[data-motion="true"] .ra2-sell-zone { animation:ra2-zone .14s var(--ease) backwards; }
+@keyframes ra2-zone { from { opacity:0; } }
 /* pressed: a flat ripple from the pointer (the centre for a shortcut), the icon spins or hops, a shortcut also dips */
 .ra2-btn::after { content:""; position:absolute; left:var(--rx,50%); top:var(--ry,50%); width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.22); opacity:0; pointer-events:none; transform:translate(-50%,-50%) scale(0); }
 .ra2-round[data-motion="true"] .ra2-btn[data-pressed]::after { animation:ra2-ripple .45s var(--ease); }
@@ -117,10 +123,12 @@
 .ra2-offer-trait > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 /* three traits do not fit a card by name: icons only, the name is in the tooltip */
 .ra2-offer-traits[data-count="3"] .ra2-offer-trait > span,.ra2-offer-traits[data-count="4"] .ra2-offer-trait > span { display:none; }
-.ra2-offer-traits[data-count="3"] .ra2-offer-trait,.ra2-offer-traits[data-count="4"] .ra2-offer-trait { padding:2px 4px; }
+.ra2-offer-traits[data-count="3"] .ra2-offer-trait,.ra2-offer-traits[data-count="4"] .ra2-offer-trait,.ra2-offer-traits[data-compact="true"] .ra2-offer-trait { padding:2px 4px; }
+/* a name that would be cut becomes icon only; the label stays measurable (width 0, not display:none) so the row can grow back on resize */
+.ra2-offer-traits[data-compact="true"] .ra2-offer-trait > span { position:absolute; width:0; height:0; visibility:hidden; }
 .ra2-offer-trait img { width:clamp(11px,1.8vh,14px); height:clamp(11px,1.8vh,14px); flex:none; object-fit:contain; filter:brightness(0) invert(1); opacity:.92; }
 .ra2-offer-plate { position:absolute; left:3px; right:3px; bottom:3px; height:var(--plate); display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 10px; border-radius:0 0 3px 3px; background:linear-gradient(180deg,#141a24,#0d1118); }
-.ra2-offer-plate b { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#fff; font-size:clamp(13px,2.3vh,17px); font-weight:800; }
+.ra2-offer-plate b { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#fff; font-size:calc(clamp(13px,2.3vh,17px) * var(--fit,1)); font-weight:800; }
 .ra2-offer[data-highlight="true"] .ra2-offer-plate b { color:#e9b949; }
 .ra2-plate-cost { display:inline-flex; align-items:center; gap:3px; flex:none; color:#f6d27a; font-size:clamp(13px,2.3vh,17px); font-weight:800; }
 .ra2-plate-coin { width:.9em; height:.9em; }
@@ -140,7 +148,7 @@
 .ra2-round[data-motion="true"] .ra2-card[data-cost="5"]::after { content:""; animation:ra2-sweep 5.5s ease-in-out infinite; }
 @keyframes ra2-sweep { 0%,55% { transform:translateX(-45%); } 85%,100% { transform:translateX(45%); } }
 /* a roll deals the new row in, left to right; the old row slides out underneath */
-.ra2-round[data-motion="true"] .ra2-offer .ra2-card { animation:ra2-deal .42s var(--spring) backwards; animation-delay:calc(var(--i,0)*60ms); }
+.ra2-round[data-motion="true"] .ra2-offer .ra2-card { animation:ra2-deal .34s var(--spring) backwards; animation-delay:calc(var(--i,0)*45ms); }
 @keyframes ra2-deal { from { opacity:0; transform:translateY(28px) rotateX(18deg); } }
 .ra2-departing { position:absolute; inset:0; z-index:2; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); pointer-events:none; }
 .ra2-departing-card { animation:ra2-leave .16s cubic-bezier(.4,0,1,1) both; animation-delay:calc(var(--i,0)*25ms); }

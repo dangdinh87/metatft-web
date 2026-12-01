@@ -51,7 +51,8 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const runId = useRef('');
   const [audio] = useState(createAcademyAudio);
   const sessionActive = session?.status === 'active';
-  const pauseAllowed = session?.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && session.scenario.durationMs === null;
+  // No clock, nothing to lose by stopping: an untimed round of any lobby pauses (bots only move on the clock)
+  const pauseAllowed = session?.scenario.durationMs === null;
   const settingsOpenRef = useRef(false);
   settingsOpenRef.current = settingsOpen;
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -227,7 +228,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
         <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">
           <h2 id="ra2-menu-title">{tx('Practice menu', 'Menu luyện tập')}</h2>
           <p>{pauseAllowed
-            ? tx('Untimed free practice is paused.', 'Luyện tự do không giới hạn đã tạm dừng.')
+            ? tx('Untimed practice is paused.', 'Bài không giới hạn giờ đã tạm dừng.')
             : tx('The clock continues in this exercise.', 'Đồng hồ tiếp tục chạy trong bài này.')}</p>
           {fullscreenMessage && <p role="status">{tx('Using the full browser tab.', 'Đang luyện trên toàn bộ tab trình duyệt.')}</p>}
           {session.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && <details className="ra2-learning-pool">

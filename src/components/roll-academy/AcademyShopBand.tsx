@@ -15,7 +15,7 @@ const ICON = '/art/roll-academy/ui';
  * The bottom band: Buy XP and Roll on the left, the five shop cards, then lock, sell and deploy on the right.
  * Nothing wraps it: the cards and buttons sit straight on the arena's floor fade.
  */
-export function AcademyShopBand({ session, settings, name, motion, disabled, highlightTargets, purchased, leaving, sellGain, sellTarget, sellDrop, onAction, onSell, onDeploy }: {
+export function AcademyShopBand({ session, settings, name, motion, disabled, highlightTargets, purchased, leaving, sellGain, sellTarget, sellDrop, sellZone, onAction, onSell, onDeploy }: {
   session: Session;
   settings: AcademySettings;
   name: (id: string) => string;
@@ -29,6 +29,8 @@ export function AcademyShopBand({ session, settings, name, motion, disabled, hig
   sellGain: number | null;
   sellTarget: AcademyUnit | null;
   sellDrop: boolean;
+  /** A unit is being dragged: the shop row turns into a sell zone, like the game's. */
+  sellZone: boolean;
   onAction: (action: AcademyAction) => Session;
   onSell: () => void;
   onDeploy: () => void;
@@ -61,6 +63,9 @@ export function AcademyShopBand({ session, settings, name, motion, disabled, hig
         </button>
       </div>
       <div className="ra2-shop" data-academy-shop>
+        {sellZone && <div className="ra2-sell-zone" data-drop-sell data-hover-drop={sellDrop} aria-hidden="true">
+          <span>{tx('Drop to sell', 'Thả để bán')}{sellGain !== null && <b> +{sellGain} {tx('gold', 'vàng')}</b>}</span>
+        </div>}
         {leaving && motion && <div className="ra2-departing" aria-hidden="true">
           {leaving.map((offer, index) => offer && champions[offer.championId]
             ? <div className="ra2-card ra2-departing-card" key={index} data-cost={champions[offer.championId].cost}

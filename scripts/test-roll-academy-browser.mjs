@@ -272,6 +272,7 @@ try {
   }
   await check('scaling / seven desktop profiles, 200% DPR and touch',async () => {
     await reloadGame();
+    await delay(900); // the shop deals its cards in over ~0.5s; geometry is measured at rest
     const results=[];
     for(const [w,h,dpr,mobile] of [[1920,1080,1,false],[2560,1440,2,false],[1366,768,1,false],[1600,900,1,false],[1280,720,1,false],[1680,1050,1.25,false],[2560,1080,1,false],[390,844,2,true]]) {
       await cdp('Emulation.setDeviceMetricsOverride',{ width:w,height:h,deviceScaleFactor:dpr,mobile });
