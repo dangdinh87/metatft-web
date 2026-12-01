@@ -1,26 +1,21 @@
 #!/usr/bin/env node
 /**
- * Self-hosted, right-sized WebP copies of the CommunityDragon art the UI shows most.
- *
- * CommunityDragon serves full-size PNGs: ~300 KB champion splashes, ~18 KB portraits, ~16 KB item
- * icons, cached for one hour. The UI shows portraits and icons at 32–56 px and splashes faded at
- * ≤560 px, so a comp list page pulled ~3 MB of PNG for what fits in ~300 KB of WebP. Sources are
- * Riot's own art on CommunityDragon (the URLs the dataset already uses).
+ * Self-hosted item icons. Champion images are maintained by npm run assets:sync.
  *
  *   node scripts/build-art-thumbs.mjs          # missing files only
  *   node scripts/build-art-thumbs.mjs --force  # rebuild all
  *
- * Writes public/art/{splash,tiles,square,items}/<key>.webp and src/data/local-art.json (the keys that
- * exist). In the browser, gameData.ts points tileIcon / squareIcon / item icons at the local file when
- * the manifest lists it; splashes go through lib/champ-splash.ts (with a fallback to the original).
+ * Writes public/art/items/<key>.webp and src/data/local-art.json. The icon source is the
+ * CommunityDragon location already recorded in the item dataset.
  * Needs macOS `sips` (resize) and `cwebp` (brew install webp).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SETS = ['src/data/tft-set18.json', 'src/data/tft-set19.json'];
 const MANIFEST = path.join(ROOT, 'src/data/local-art.json');
 const force = process.argv.includes('--force');
@@ -29,9 +24,6 @@ const force = process.argv.includes('--force');
 export const artKey = (apiName) => apiName.replace(/[^A-Za-z0-9_-]/g, '_');
 
 const KINDS = {
-  splash: { dir: 'public/art/splash', width: 640, quality: 55 },
-  tiles: { dir: 'public/art/tiles', width: 112, quality: 72 },
-  square: { dir: 'public/art/square', width: 128, quality: 70 },
   items: { dir: 'public/art/items', width: 96, quality: 78 },
 };
 
@@ -46,11 +38,6 @@ const add = (kind, apiName, url) => {
 };
 for (const file of SETS) {
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
-  for (const c of data.champions || []) {
-    add('splash', c.apiName, c.splashIcon);
-    add('tiles', c.apiName, c.tileIcon);
-    add('square', c.apiName, c.squareIcon);
-  }
   for (const it of data.items || []) add('items', it.apiName, it.icon);
 }
 

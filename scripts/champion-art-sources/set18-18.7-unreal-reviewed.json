@@ -1,0 +1,29 @@
+{
+  "setNumber": 18,
+  "patch": "18.7",
+  "channel": "live",
+  "sourceVersion": "tft-live-windows-rls-18.7.0-6007566-A82DA5030CBFA1FA",
+  "sourceUrl": "https://explore.communitydragon.org/tft/18.7.0/cdragon/export.json",
+  "rightsEvidence": "https://www.riotgames.com/en/legal",
+  "adapter": "cdragon-reviewed",
+  "exclude": [],
+  "compatiblePatches": [],
+  "mappings": [
+    {
+      "apiId": "DA_18_GnarSmall",
+      "sourceId": "gnar",
+      "evidence": "The pinned standalone shop illustration shows green Elderwood Mini Gnar. It was decoded and visually matched to the exact ID-bound CommunityDragon 16.23 square crop, including green fur, branch-like head shape and amber eyes. The Riot legacy splash for this ID shows orange base Gnar.",
+      "kinds": {
+        "splash": "https://explore.communitydragon.org/tft/18.7.0/tft/plugins/gamefeatures/set_18/content/champions/gnar/ui/t_18_gnar_pc.png"
+      }
+    },
+    {
+      "apiId": "DA_18_Xayah",
+      "sourceId": "xayah",
+      "evidence": "The pinned standalone shop illustration shows the green-haired Elderwood Xayah. It was decoded and visually matched to the exact ID-bound CommunityDragon 16.23 square crop, including the green hair and purple feathered cloak. The Riot legacy splash for this ID shows the red-haired variation.",
+      "kinds": {
+        "splash": "https://explore.communitydragon.org/tft/18.7.0/tft/plugins/gamefeatures/set_18/content/champions/xayah/ui/t_18_xayah_pc.png"
+      }
+    }
+  ]
+}

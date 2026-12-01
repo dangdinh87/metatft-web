@@ -1,3 +1,4 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
@@ -842,12 +843,12 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             id={pairedChamp.apiName}
             className="inline-flex items-center gap-1 rounded-[4px] hover:brightness-125 transition-[filter] cursor-pointer"
           >
-            <ResilientEntityImg
-              src={pairedChamp.tileIcon}
+            <ChampionImage
+              championId={pairedChamp.apiName}
+              kind="portrait"
               alt={locName(pairedChamp)}
               className="w-5 h-5 rounded-[3px] object-cover shrink-0"
               style={{ border: `1.5px solid ${cc.border}` }}
-              fallbackText={locName(pairedChamp).slice(0, 1)}
             />
             <span className={`text-[10px] font-mono-num font-bold leading-none ${deltaCls}`}>
               <PlaceDelta delta={pair.delta} />
@@ -938,8 +939,9 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                     label: `${c.cost}${tx('g', 'v')} · ${locName(c)}`,
                     textLabel: locName(c),
                     icon: (
-                      <img
-                        src={c.squareIcon || c.tileIcon}
+                      <ChampionImage
+                        championId={c.apiName}
+                        kind="square"
                         alt=""
                         loading="lazy"
                         className="w-5 h-5 rounded-[4px] object-cover border"
@@ -1114,11 +1116,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 {activeCondChamp && (
                   <ChampionTooltipTrigger champId={activeCondChamp.apiName}>
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] font-bold text-[#F8FAFC]">
-                      <ResilientEntityImg
-                        src={activeCondChamp.tileIcon}
+                      <ChampionImage
+                        championId={activeCondChamp.apiName}
+                        kind="portrait"
                         alt={locName(activeCondChamp)}
                         className="w-4 h-4 rounded-[2px] object-cover shrink-0"
-                        fallbackText={locName(activeCondChamp).slice(0, 1)}
                       />
                       <span>{locName(activeCondChamp)}</span>
                     </span>
@@ -1283,11 +1285,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                       className="w-9 h-9 rounded-[6px] overflow-hidden shrink-0 relative bg-[#111318]"
                                       style={{ border: `1.5px solid ${cc.border}` }}
                                     >
-                                      <ResilientEntityImg
-                                        src={ch.tileIcon}
+                                      <ChampionImage
+                                        championId={ch.apiName}
+                                        kind="portrait"
                                         alt={locName(ch)}
                                         className="w-full h-full object-cover"
-                                        fallbackClassName="w-full h-full flex items-center justify-center bg-[#181B22] text-[11px] font-bold text-[#94A3B8]"
                                       />
                                     </div>
                                     <div className="min-w-0">

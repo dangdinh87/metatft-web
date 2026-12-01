@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="ground" cx="48%" cy="30%" r="80%">
+      <stop stop-color="#334650"/><stop offset="1" stop-color="#131b24"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#ground)" d="M0 0h96v96H0z"/>
+  <path fill="none" stroke="#849aa1" stroke-opacity=".58" stroke-width="1.5" d="m48 23 22 13v24L48 73 26 60V36z"/>
+  <path fill="#849aa1" fill-opacity=".52" d="m48 35 11 13-11 13-11-13z"/>
+</svg>

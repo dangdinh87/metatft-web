@@ -1,3 +1,4 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
@@ -1620,9 +1621,11 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                               id={holderChamp.apiName}
                               className="block w-6 h-6 rounded-[4px] overflow-hidden bg-[#111318] cursor-pointer shrink-0"
                             >
-                              <ResilientSquareIcon
-                                src={holderChamp.tileIcon}
+                              <ChampionImage
+                                championId={holderChamp.apiName}
+                                kind="portrait"
                                 alt={locName(holderChamp)}
+                                className="w-full h-full object-cover"
                               />
                             </EntityLink>
                           </ChampionTooltipTrigger>

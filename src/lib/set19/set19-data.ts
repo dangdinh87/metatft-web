@@ -19,10 +19,6 @@ export interface UnlockableChamp {
   traits: TraitRef[];
   condition: string;
   conditionEn: string;
-  /** Remote splash (Data Dragon / CommunityDragon), used when the self-hosted thumb is missing */
-  splashIcon: string;
-  /** Remote square portrait, fallback for the self-hosted /art/square thumb */
-  squareIcon: string;
 }
 
 export interface BandTrait {
@@ -32,7 +28,7 @@ export interface BandTrait {
   icon: string | null;
   /** Unit counts that switch a tier on (3 / 5 / 7 ...) */
   breakpoints: number[];
-  champions: Pick<Champion, 'apiName' | 'name' | 'nameEn' | 'cost' | 'squareIcon'>[];
+  champions: Pick<Champion, 'apiName' | 'name' | 'nameEn' | 'cost'>[];
 }
 
 function traitRefs(champ: Champion, byName: Map<string, Trait>): TraitRef[] {
@@ -62,8 +58,6 @@ export function buildUnlockables(dataset: TftSetDataset): UnlockableChamp[] {
       traits: traitRefs(c, byName),
       condition: c.unlockCondition!,
       conditionEn: c.unlockConditionEn || c.unlockCondition!,
-      splashIcon: c.splashIcon,
-      squareIcon: c.squareIcon || c.tileIcon || c.splashIcon,
     }));
   const seen = new Map<string, number>();
   for (const u of list) seen.set(u.nameEn, (seen.get(u.nameEn) ?? 0) + 1);
@@ -91,7 +85,7 @@ export function buildBands(dataset: TftSetDataset): BandTrait[] {
       champions: dataset.champions
         .filter((c) => !c.isSummon && c.traits.includes(t.name))
         .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, 'vi'))
-        .map(({ apiName, name, nameEn, cost, squareIcon }) => ({ apiName, name, nameEn, cost, squareIcon })),
+        .map(({ apiName, name, nameEn, cost }) => ({ apiName, name, nameEn, cost })),
     }))
     .sort((a, b) => a.nameEn.localeCompare(b.nameEn, 'en'));
 }

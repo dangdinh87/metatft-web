@@ -184,7 +184,6 @@ export interface ChainChamp {
   name: string;
   nameEn: string;
   cost: number;
-  squareIcon: string;
 }
 
 export interface ChainTrait {
@@ -260,7 +259,6 @@ export function buildUnlockChains(dataset: TftSetDataset): UnlockChains {
     name: c.name,
     nameEn: c.nameEn || c.name,
     cost: c.cost,
-    squareIcon: c.squareIcon || c.tileIcon || c.splashIcon,
   });
   const traitRef = (t: Trait): ChainTrait => ({ name: t.name, nameEn: t.nameEn || t.name, icon: t.icon || null });
 

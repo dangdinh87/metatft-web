@@ -37,7 +37,7 @@ function preloadOtherSetData(): void {
   }
 }
 
-export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools';
+export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy';
 
 /**
  * Rank bracket in the URL (`?tier=`). AUTO = the default "all ranks" view (same data as ALL); every
@@ -267,6 +267,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         links: [
           { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
           { key: 'tools', label: tx('Roll odds & augment picker', 'Tỉ Lệ Roll & Chọn Nâng Cấp'), route: { tab: 'tools', detail: null }, active: onPage && activeTab === 'tools', open: go('tools'), preload: () => onPreloadTab?.('tools') },
+          { key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') },
           ...(onOpenSet19
             ? [{ key: 'set19', label: tx('Set {n} overview', 'Tổng Quan Mùa {n}', { n: ACTIVE_SET.setNumber }), route: { tab: 'comps' as PageTab, detail: null, set19: true }, active: set19Active, open: onOpenSet19, preload: onPreloadSet19 }]
             : []),

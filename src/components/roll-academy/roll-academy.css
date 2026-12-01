@@ -1,0 +1,224 @@
+/*
+ * Roll Academy — flat UI (owner rules): no borders, outlines, dividers, rings or shadows.
+ * Surfaces separate by fill (panel → elevated → control) and small gaps.
+ * Selected = gold text (and the brass underline on tiles); cost = solid pill. Hero, tiles and
+ * the config strip live in challenge-picker.css and challenge-config.css.
+ */
+.ra-page {
+  --ra-gold: #e9b949;
+  --ra-muted: #9ca3af;
+  --ra-body: #d1d5db;
+  --ra-error-color: #fda4af;
+  --ra-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ra-page :is(h1, h2, h3, p, dl, dd, ul) { margin: 0; }
+.ra-page :is(button, input, summary):focus-visible {
+  outline: 1px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ---- Page heading ---- */
+.ra-page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 4px;
+}
+.ra-page-heading h1 { font-size: clamp(23px, 3vw, 32px); color: #f3f4f6; line-height: 1.15; }
+.ra-page-heading p { margin-top: 5px; color: var(--ra-muted); font-size: 13px; }
+.ra-rules-state {
+  display: grid;
+  flex-shrink: 0;
+  gap: 2px;
+  text-align: right;
+  color: var(--ra-muted);
+  font-size: 11px;
+}
+
+/* ---- Preferences ---- */
+.ra-preferences {
+  background: var(--bg-panel);
+  border-radius: 8px;
+}
+.ra-preferences:not([open]) { justify-self: start; }
+.ra-preferences summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ra-body);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ra-preferences summary::-webkit-details-marker { display: none; }
+.ra-preferences summary:hover { background: var(--bg-elevated); }
+.ra-preferences-body {
+  display: grid;
+  gap: 10px;
+  padding: 4px 12px 12px;
+}
+.ra-hotkeys, .ra-preferences-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ra-preferences-footer { justify-content: space-between; }
+
+/* ---- Buttons: quiet fill by default, gold primary ---- */
+.ra-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: #f3f4f6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 240ms var(--ra-ease), transform 160ms var(--ra-ease);
+}
+.ra-button:hover { background: var(--bg-control); }
+.ra-button:active { transform: scale(0.98); }
+.ra-button[aria-pressed="true"] { background: var(--bg-control); color: var(--ra-gold); }
+.ra-button[aria-disabled="true"] { color: var(--ra-muted); }
+.ra-primary { color: #1a1407; background: var(--ra-gold); font-weight: 700; }
+.ra-primary:hover { color: #1a1407; background: #f0c75e; }
+.ra-primary:disabled { opacity: .6; cursor: default; }
+.ra-primary kbd { color: #ffe4a4; background: #372b16; }
+
+/* ---- Shared setup pieces (advanced fields, status text) ---- */
+.ra-setting-help { color: var(--ra-muted); font-size: 12px; }
+.ra-panel { min-width: 0; background: var(--bg-panel); border-radius: 10px; }
+.ra-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 4px;
+  min-height: 40px;
+}
+.ra-panel-head :is(h2, h3), .ra-pool-settings h3 { font-size: 14px; font-weight: 650; color: #f3f4f6; }
+.ra-panel-head > span { color: var(--ra-muted); font-size: 11px; }
+.ra-section { padding: 12px; }
+.ra-section + .ra-section { padding-top: 4px; }
+
+.ra-setup-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+.ra-field { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.ra-field > span { font-size: 11px; color: var(--ra-muted); }
+.ra-field > button { min-width: 0; width: 100%; justify-content: space-between; }
+/* Selects sit on the panel fill, so lift them one step. */
+.ra-advanced .ra-field > button[role="combobox"]:not([aria-expanded="true"]) { background: var(--bg-elevated); }
+.ra-advanced .ra-field > button[role="combobox"]:not([aria-expanded="true"]):hover { background: var(--bg-control); }
+.ra-number {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--bg-elevated);
+  color: #f3f4f6;
+  font-size: 13px;
+  transition: background-color 240ms var(--ra-ease);
+}
+.ra-number:hover { background: var(--bg-control); }
+.ra-number::placeholder { color: #848b98; }
+.ra-number[aria-invalid="true"] { background: color-mix(in srgb, var(--ra-error-color) 18%, var(--bg-elevated)); color: var(--ra-error-color); }
+.ra-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  grid-column: 1 / -1;
+  color: var(--ra-body);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ra-checkbox input { accent-color: var(--ra-gold); }
+.ra-pool-settings { display: grid; justify-items: start; gap: 8px; }
+.ra-pool-settings ul { display: flex; flex-wrap: wrap; gap: 4px 9px; color: var(--ra-body); font-size: 12px; }
+.ra-error { color: var(--ra-error-color); font-size: 12px; }
+/* Champion art: no frame, the cost is shown by a pill. */
+.ra-art { flex-shrink: 0; width: 30px; height: 30px; border-radius: 6px; }
+.ra-cost { display: inline-flex; align-items: center; gap: 3px; color: var(--ra-gold); font-size: 12px; white-space: nowrap; }
+
+/* ---- Report ---- */
+.ra-report { display: grid; gap: 10px; min-width: 0; scroll-margin-top: calc(6rem + 8px); }
+.ra-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 12px 6px;
+}
+.ra-report-head h2 { font-size: 18px; font-weight: 700; color: #f3f4f6; }
+.ra-report-head h2:focus { outline: none; }
+.ra-report-head p { margin-top: 2px; color: var(--ra-muted); font-size: 12px; }
+.ra-score { display: grid; justify-items: end; gap: 2px; color: var(--ra-muted); font-size: 11px; text-align: right; }
+.ra-score strong { color: var(--ra-gold); font-size: 28px; line-height: 1; }
+.ra-report-summary {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 12px 12px;
+}
+.ra-report-summary > div { padding: 8px 10px; border-radius: 8px; background: var(--bg-elevated); }
+.ra-report-summary dt, .ra-metric-list dt { color: var(--ra-muted); font-size: 11px; }
+.ra-report-summary dd { margin-top: 2px; color: #f3f4f6; font-size: 17px; }
+.ra-report-copy { color: var(--ra-muted); font-size: 11px; padding-top: 0; }
+.ra-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ra-metric-list { padding: 4px 6px 8px; }
+.ra-metric-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+}
+.ra-metric-list > div:nth-child(odd) { background: var(--bg-drawer); }
+.ra-metric-list dd { color: #f3f4f6; font-size: 13px; white-space: nowrap; }
+.ra-table-scroll { overflow-x: auto; max-width: 100%; padding: 0 6px 6px; }
+.ra-table-scroll table { width: 100%; border-collapse: separate; border-spacing: 0; white-space: nowrap; font-size: 11px; }
+.ra-table-scroll :is(th, td) { text-align: left; padding: 8px 10px; border: 0; }
+.ra-table-scroll thead th { color: var(--ra-muted); font-weight: 550; }
+.ra-table-scroll tbody :is(th, td) { color: var(--ra-body); }
+.ra-table-scroll tbody tr:nth-child(odd) :is(th, td) { background: var(--bg-drawer); }
+.ra-table-scroll tbody tr :is(th, td):first-child { border-radius: 6px 0 0 6px; }
+.ra-table-scroll tbody tr :is(th, td):last-child { border-radius: 0 6px 6px 0; }
+.ra-pool-details { padding-top: 6px; }
+.ra-full-pool { max-height: 320px; overflow-y: auto; }
+.ra-report-champion { display: inline-flex; align-items: center; gap: 6px; }
+.ra-report-champion .ra-art { width: 22px; height: 22px; border-radius: 5px; }
+.ra-full-pool thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-panel); }
+.ra-history-delta { margin-left: 7px; color: var(--ra-muted); }
+.ra-history-delta[data-positive="true"] { color: #71d4b2; }
+.ra-history-delta[data-negative="true"] { color: var(--ra-error-color); }
+.ra-report-actions { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ra-report-actions > span { flex: 1 1 auto; color: var(--ra-muted); overflow-wrap: anywhere; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .ra-report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .ra-page-heading { align-items: start; flex-direction: column; gap: 7px; }
+  .ra-rules-state { grid-auto-flow: column; gap: 7px; text-align: left; }
+  .ra-report-grid { grid-template-columns: minmax(0, 1fr); }
+  .ra-report-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (pointer: coarse) {
+  .ra-button { min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ra-button, .ra-number { transition: none; }
+}

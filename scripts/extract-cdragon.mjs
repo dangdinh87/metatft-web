@@ -5,15 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { cleanDesc, cleanTraitDesc, dropFlavorTail } from './lib/cdragon-text.mjs';
 
 
-/**
- * Riot's TFT folder sometimes pairs a skin-specific tile with the base splash (Set 18 Gnar: Elderwood
- * tile, base splash). Point those units at the matching League skin splash so card art agrees.
- */
-const SPLASH_OVERRIDES = {
-  DA_18_GnarSmall:
-    'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/gnar/skins/skin22/images/gnar_splash_centered_22.jpg',
-};
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_PATH = path.resolve(__dirname, '../src/data/tft-set18.json');
 const CACHE_DIR = path.resolve(__dirname, '../.cache/api-cache');
@@ -799,9 +790,6 @@ async function main() {
     const costBonus = (c.cost - 1) * 0.08;
     const avgPlace = Number((4.48 - costBonus - h * 0.36).toFixed(2));
 
-    const tileUrl = toPngUrl(c.tileIcon) || toPngUrl(c.squareIcon);
-    const squareUrl = toPngUrl(c.squareIcon) || toPngUrl(c.tileIcon);
-    const splashUrl = SPLASH_OVERRIDES[c.apiName] || toPngUrl(c.icon) || squareUrl || tileUrl;
     const { roleKey, roleLabel, roleLabelEn } = inferChampionRole(c);
     const manaVal = Math.round(c.stats?.mana ?? 70);
 
@@ -838,9 +826,9 @@ async function main() {
       ...(teamPlannerCodeMap.has(c.apiName)
         ? { teamPlannerCode: teamPlannerCodeMap.get(c.apiName) }
         : {}),
-      tileIcon: tileUrl,
-      squareIcon: squareUrl,
-      splashIcon: splashUrl,
+      tileIcon: '',
+      squareIcon: '',
+      splashIcon: '',
       stats: {
         armor: Math.round(c.stats?.armor ?? 30),
         attackSpeed: Number((c.stats?.attackSpeed ?? 0.7).toFixed(2)),

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "157001",
+    "name": "Pompayena",
+    "src": "/art/roll-academy/tacticians/157001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_Hyena_Base_Classic_Tier1.png"
+  },
+  {
+    "id": "158001",
+    "name": "Petalpy",
+    "src": "/art/roll-academy/tacticians/158001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_Floral_Base_Variant1_Tier1.LL_Floral_Base_Variant1.png"
+  },
+  {
+    "id": "162001",
+    "name": "Bonkbill",
+    "src": "/art/roll-academy/tacticians/162001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_Hammerhead_Base_Classic_Tier1.LL_Hammerhead_Base_Classic.png"
+  },
+  {
+    "id": "154001",
+    "name": "Cua Kỳ Cục",
+    "src": "/art/roll-academy/tacticians/154001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_Crab_Base_Variant1_Tier1.png"
+  },
+  {
+    "id": "152001",
+    "name": "Astrovix",
+    "src": "/art/roll-academy/tacticians/152001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_NebulaFox_Base_Classic_Tier1.png"
+  },
+  {
+    "id": "147001",
+    "name": "Pufferfin",
+    "src": "/art/roll-academy/tacticians/147001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_SpongeFish_Base_Variant1_Tier1.png"
+  },
+  {
+    "id": "146001",
+    "name": "Astronyan",
+    "src": "/art/roll-academy/tacticians/146001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_SpaceCat_Base_Classic_Tier1.png"
+  },
+  {
+    "id": "144001",
+    "name": "Gấu Trà Sữa",
+    "src": "/art/roll-academy/tacticians/144001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_BubbleTeaBear_Base_Classic_Tier1.png"
+  },
+  {
+    "id": "139001",
+    "name": "Woolibell",
+    "src": "/art/roll-academy/tacticians/139001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_Lamb_Base_Classic_Tier1.png"
+  },
+  {
+    "id": "135001",
+    "name": "Rồng Ngàn Tuổi",
+    "src": "/art/roll-academy/tacticians/135001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_ElderDragon_Base_Base_Tier1.png"
+  },
+  {
+    "id": "169001",
+    "name": "Dochicone",
+    "src": "/art/roll-academy/tacticians/169001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_PineconeHedgehog_Base_Variant1_Tier1.LL_PineconeHedgehog_Base_Variant1.png"
+  },
+  {
+    "id": "165001",
+    "name": "Galio Cơ Bản Tí Nị",
+    "src": "/art/roll-academy/tacticians/165001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_ChibiGalio_Base_Base_Tier1.CHIBI_Galio_Base.png"
+  },
+  {
+    "id": "159001",
+    "name": "Zeri Tí Nị",
+    "src": "/art/roll-academy/tacticians/159001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_ChibiZeri_Base_Classic_Tier1.CHIBI_Zeri_Base.png"
+  },
+  {
+    "id": "145001",
+    "name": "Soraka Tí Nị",
+    "src": "/art/roll-academy/tacticians/145001.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-tactician/Tooltip_ChibiSoraka_Base_Classic_Tier1.png"
+  }
+]

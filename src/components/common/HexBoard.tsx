@@ -1,3 +1,4 @@
+import { ChampionImage } from './ChampionImage';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
@@ -315,8 +316,9 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 }}
               >
                 <div className="w-full h-full hex-clip bg-[#181B22] relative flex items-center justify-center overflow-hidden">
-                  <img
-                    src={champ.tileIcon}
+                  <ChampionImage
+                    championId={champ.apiName}
+                    kind="board"
                     alt={champDisplayName}
                     className="w-full h-full object-cover scale-105 pointer-events-none"
                   />

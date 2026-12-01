@@ -35,6 +35,8 @@ export interface ChampionAbility {
 
 export interface Champion {
   apiName: string;
+  /** Presentation variant only when the source models one separately from the champion API ID. */
+  variantId?: string;
   name: string;
   nameEn?: string;
   cost: number;

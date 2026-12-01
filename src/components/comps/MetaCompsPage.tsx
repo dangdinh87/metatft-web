@@ -1,5 +1,5 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { splashFallback, splashThumb } from '../../lib/champ-splash';
 import { AnimatePresence, motion } from 'framer-motion';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
 import {
@@ -976,8 +976,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                             className="w-9 h-9 rounded-[6px] overflow-hidden bg-[#111318]"
                             style={{ border: `1.5px solid ${costColors.border}` }}
                           >
-                            <img
-                              src={carryChamp.tileIcon}
+                            <ChampionImage
+                              championId={carryChamp.apiName}
+                              kind="portrait"
                               alt={locName(carryChamp)}
                               loading="lazy"
                               className="w-full h-full object-cover"
@@ -1419,7 +1420,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   // Seeded comps with no ranked boards behind them carry placeholder numbers: the row shows dashes
   const observed = hasObservedSample(comp);
   const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB';
-  const carrySplash = splashThumb(coreRoles.carryChamp);
 
   // Blitz groups the lineup into Core ("Trấn Phái") and Flex ("Linh Hoạt") units.
   const { coreUnits, flexUnits } = useMemo(() => {
@@ -1474,14 +1474,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         }`}
       />
       {/* Faded carry splash art on the right, masked from transparent (left) to ~22% (right) */}
-      {carrySplash && (
+      {coreRoles.carryChamp && (
         <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 w-[46%] max-h-[120px] overflow-hidden ${DIM_WHEN_OTHER_OPEN}`}>
-          <img
-            src={carrySplash}
+          <ChampionImage
+            championId={coreRoles.carryChamp.apiName}
+            kind="splash"
+            hideMissing
             alt=""
             loading="lazy"
             decoding="async"
-            onError={splashFallback(coreRoles.carryChamp?.splashIcon)}
             className="w-full h-full object-cover object-[center_20%] opacity-[0.13]"
             style={{
               maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',

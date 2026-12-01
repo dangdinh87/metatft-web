@@ -1,0 +1,20 @@
+{
+  "setNumber": 18,
+  "patch": "18.7",
+  "channel": "live",
+  "sourceVersion": "16.23.1",
+  "sourceUrl": "https://ddragon.leagueoflegends.com/cdn/16.23.1/data/en_US/tft-champion.json",
+  "rightsEvidence": "https://developer.riotgames.com/docs/tft",
+  "adapter": "riot-legacy",
+  "exclude": [
+    {
+      "apiId": "DA_18_GnarSmall",
+      "reason": "The Riot TFT record links an orange base Gnar splash. The standalone 18.7 shop texture shows the green Elderwood appearance."
+    },
+    {
+      "apiId": "DA_18_Xayah",
+      "reason": "The Riot TFT record links a red-haired chroma. The standalone 18.7 shop texture and portrait show the green-haired Elderwood appearance."
+    }
+  ],
+  "compatiblePatches": []
+}

@@ -10,7 +10,7 @@ import { loadSetBundle, loadedSetBundle } from '../../data/set-datasets';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
-import { squareSrc } from '../../lib/set19/set19-art';
+import { ChampionImage } from '../common/ChampionImage';
 import {
   buildGuFeng,
   buildKda,
@@ -33,7 +33,7 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSlider } from '../primitives/TftSlider';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { DelayedReveal, LoadingStatus, Skeleton, SkeletonLine } from '../primitives/loading-states';
-import { TraitCrest, artFallback, followSet19Link } from '../set19/set19-ui';
+import { TraitCrest, followSet19Link } from '../set19/set19-ui';
 
 const SET19 = 19;
 
@@ -72,8 +72,10 @@ const Num = ({ children, className = '' }: { children: ReactNode; className?: st
 function Portrait({ champ, en, size }: { champ: ChainChamp; en: boolean; size: number }) {
   const name = en ? champ.nameEn : champ.name;
   return (
-    <img
-      src={squareSrc(champ.apiName)}
+    <ChampionImage
+      championId={champ.apiName}
+      kind="square"
+      setNumber={19}
       alt={name}
       title={name}
       width={size}
@@ -81,7 +83,6 @@ function Portrait({ champ, en, size }: { champ: ChainChamp; en: boolean; size: n
       loading="lazy"
       decoding="async"
       draggable={false}
-      onError={artFallback(champ.squareIcon)}
       className="shrink-0 rounded-[6px] bg-[#1F222B] object-cover"
       style={{ width: size, height: size, boxShadow: `0 0 0 1px ${getCostColor(champ.cost).border}` }}
     />
@@ -139,7 +140,7 @@ function KdaCalculator({ data, en }: { data: KdaData; en: boolean }) {
             return (
               <li key={c.apiName} className="flex items-center gap-3 py-2">
                 <Portrait
-                  champ={{ apiName: c.apiName, name: c.name, nameEn: c.nameEn || c.name, cost: c.cost, squareIcon: c.squareIcon || c.tileIcon }}
+                  champ={{ apiName: c.apiName, name: c.name, nameEn: c.nameEn || c.name, cost: c.cost }}
                   en={en}
                   size={36}
                 />

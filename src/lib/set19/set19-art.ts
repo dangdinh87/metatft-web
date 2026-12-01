@@ -1,16 +1,6 @@
 /**
- * Self-hosted Set 19 art (public/art/splash, public/art/square, public/tft/set19). Static paths, so
- * the hero and the home teaser paint before the Set 19 dataset chunk arrives.
+ * Self-hosted Set 19 key art and trait crests. Champion art is resolved by canonical champion ID.
  */
-
-/** Same file-key rule as scripts/build-art-thumbs.mjs and gameData.artKey. */
-const artKey = (apiName: string) => apiName.replace(/[^A-Za-z0-9_-]/g, '_');
-
-/** 640x360 WebP splash of a Set 19 champion. */
-export const splashSrc = (apiName: string) => `/art/splash/${artKey(apiName)}.webp`;
-
-/** Square portrait. */
-export const squareSrc = (apiName: string) => `/art/square/${artKey(apiName)}.webp`;
 
 /** Key art used as the stage backdrop (official Riot "Prismatic Tour" overview). */
 export const SET19_STAGE_ART = { narrow: '/art/ambient/set19-640.webp', wide: '/art/ambient/set19-1320.webp' };

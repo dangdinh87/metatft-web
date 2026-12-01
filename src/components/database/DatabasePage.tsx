@@ -1,3 +1,4 @@
+import { ChampionImage } from '../common/ChampionImage';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   baseComponents,
@@ -26,7 +27,6 @@ import {
   TraitTooltipTrigger,
 } from '../common/TftTooltip';
 import { TftGoldCoinIcon, TftGoldStackIcon } from '../common/TftIcons';
-import { splashThumb } from '../../lib/champ-splash';
 import { getExactCostPalette } from '../common/ChampPortrait';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
@@ -349,8 +349,9 @@ const ChampionsTab: React.FC = () => {
                           id={c.apiName}
                           className="group relative block h-[148px] rounded-[12px] overflow-hidden bg-[#181B22] cursor-pointer outline-none transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-white/60"
                         >
-                          <img
-                            src={splashThumb(c) || c.tileIcon}
+                          <ChampionImage
+                            championId={c.apiName}
+                            kind="splash"
                             alt=""
                             loading="lazy"
                             decoding="async"
@@ -811,8 +812,9 @@ const TraitsTab: React.FC = () => {
                                           className="inline-block w-7 h-7 rounded-[4px] overflow-hidden relative bg-[#1F222B] cursor-pointer hover:brightness-110 transition"
                                           style={{ border: `1.5px solid ${rarity.border}` }}
                                         >
-                                          <img
-                                            src={c.squareIcon || c.tileIcon}
+                                          <ChampionImage
+                                            championId={c.apiName}
+                                            kind="square"
                                             alt=""
                                             loading="lazy"
                                             className="w-full h-full object-cover"

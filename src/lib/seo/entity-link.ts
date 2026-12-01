@@ -4,10 +4,11 @@
  */
 import type { MouseEvent } from 'react';
 import type { DetailEntityKind } from '../../components/details/detailTypes';
+import { ACTIVE_SET } from '../../data/set-registry';
 import { langFromPathname } from './site-config';
 import { DETAIL_PARENT_TAB, buildSitePath } from './site-routes';
 
-/** Pretty URL of an entity detail page in the current locale, e.g. "/ko/champions/ahri". */
+/** Entity detail URL for the selected locale and, for archived champions, set. */
 export function entityHref(kind: DetailEntityKind, id: string): string {
   const lang = typeof window !== 'undefined' ? langFromPathname(window.location.pathname) : 'vi';
   const { pathname, fallbackDetail } = buildSitePath({
@@ -16,7 +17,9 @@ export function entityHref(kind: DetailEntityKind, id: string): string {
     detail: { kind, id },
   });
   // Entities without a public slug (e.g. summons) keep the legacy query form
-  return fallbackDetail ? `${pathname}?detail=${kind}&id=${encodeURIComponent(id)}` : pathname;
+  if (!fallbackDetail) return pathname;
+  const set = kind === 'unit' && ACTIVE_SET.status === 'archive' ? `&set=${ACTIVE_SET.setNumber}` : '';
+  return `${pathname}?detail=${kind}&id=${encodeURIComponent(id)}${set}`;
 }
 
 /** True when the browser should handle the click itself (new tab/window, download, …). */

@@ -2,16 +2,16 @@
  * Build a PROVISIONAL TFT Set 19 (Prismatic Tour / Nhạc Hội Muôn Màu) dataset.
  *
  * Why provisional: as of 2026-11-27 Set 19 only ships inside Riot's new encrypted
- * Unreal TFT client, so CommunityDragon / Data Dragon have no Set 19 data yet.
- * Replace with `npm run sync-data` (official CDragon / Data Dragon) once 19.1 goes live.
+ * Unreal TFT client. Static unit data and versioned champion pictures are updated separately.
+ * Review and import champion art with the assets:sync tooling.
  *
  * Source priority (see plans/reports/research-261127-1851-tft-set19-data-analysis.md):
  *   1. Riot official "TFT Set 19 Prismatic Tour Overview" (VI + EN)  -> band/unique trait
  *      breakpoints + descriptions          (.cache/set19-riot/overview_{en,vi}.txt)
  *   2. Blitz PBE static JSON (user-approved temporary fill)          -> costs, classes,
  *      abilities, stats, items, augments, unlocks, PBE comps        (.cache/set19-raw/)
- *   3. Images: CommunityDragon (previous TFT appearances, item/augment icons by name)
- *      -> Riot Data Dragon LoL champion art -> generated SVG placeholder.
+ *   3. Item and augment icons from CommunityDragon. Champion images are selected at runtime
+ *      from the common Set/patch/variant asset registry.
  *
  * Outputs: src/data/tft-set19.json, src/data/meta-comps-set19.json
  *
@@ -111,7 +111,6 @@ function placeholderIcon(label, color = '#6b7280') {
     `</svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
-const COST_COLOR = { 1: '#64748b', 2: '#22c55e', 3: '#3b82f6', 4: '#c084fc', 5: '#f59e0b', 7: '#f43f5e' };
 
 const toCdragonPng = (p) =>
   p && typeof p === 'string' && p.includes('/') && !/^none$/i.test(p)
@@ -177,21 +176,10 @@ const cdEn = readJson(path.join(CD, 'en_us.json'));
 // Vietnamese translations for lines the VI source left in English (scripts/data/set19-vi-overrides.json)
 const VI_OVERRIDES = readJson(path.join(ROOT, 'scripts/data/set19-vi-overrides.json'));
 const viLines = (text) => text.split('\n').map((l) => VI_OVERRIDES.lines[l.trim()] ?? l).join('\n');
-const ddChamps = readJson(path.join(CD, 'ddragon-champion-en.json')).data;
 
 // ---------------------------------------------------------------------------
 // Image lookups (official Riot/CDragon only)
 // ---------------------------------------------------------------------------
-// Latest TFT appearance of each champion name in CDragon (sets 13..18)
-const cdChampByName = new Map();
-for (const s of [...cdEn.setData].sort((a, b) => a.number - b.number)) {
-  if (!/^TFTSet\d+$/.test(s.mutator)) continue;
-  for (const c of s.champions || []) {
-    const square = toCdragonPng(c.squareIcon) || toCdragonPng(c.tileIcon);
-    if (c.name && square) cdChampByName.set(normKey(c.name), { square, tile: toCdragonPng(c.tileIcon) || square, splash: toCdragonPng(c.icon) || square });
-  }
-}
-const ddByName = new Map(Object.values(ddChamps).map((c) => [normKey(c.name), c.id]));
 const cdTraitIconByName = new Map();
 for (const s of cdEn.setData) for (const t of s.traits || []) {
   const icon = toCdragonPng(t.icon);
@@ -219,31 +207,10 @@ const set18ItemByName = new Map(set18.items.map((i) => [normKey(i.nameEn), i]));
 const set18ItemByApi = new Map(set18.items.map((i) => [i.apiName, i]));
 
 // ---------------------------------------------------------------------------
-// Set 19 skin art: the set reuses real LoL skin lines (K/DA FIRESTARTER, HEARTSTEEL Live My Life,
-// True Damage Know My Name, Pentakill III). Pick the exact skin named by the LoL Wiki unit data,
-// else the newest skin of the champion's band line; art from CommunityDragon (official files).
-// TFT-only skins (Superfan, Ionic Spark, Hyperpop, R&B) are not in LoL, so those keep older art.
-// ---------------------------------------------------------------------------
-const CDRAGON_LCU = 'https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/';
-const SET19_EVENT_LINES = /FIRESTARTER|Live My Life|Know My Name|Pentakill III|Lost Chapter/i;
-// Trait -> LoL skin line with strong evidence (wiki-confirmed line, internal trait id, or near-exact theme name).
-// Weak theme guesses (Pool Party for Beach Pop, Demoncursed for Rock) are deliberately NOT included.
-const THEME_SKIN_LINES = {
-  Classical: 'Masque of the Black Rose', // wiki: Katarina = Prestige Masque of the Black Rose
-  'Beach Pop': 'Ocean Song', // internal trait id DA_OceanSong19
-  'Record Mogul': 'Corporate', // Riot Set 19 overview shows Corporate Mundo art
-  Indie: 'K/DA ALL OUT Seraphine Indie', // Indie -> Rising Star -> Superstar progression
-  Producer: 'DJ Sona',
-  Tango: 'Tango',
-  Emo: 'Emumu',
-  '8-Bit': 'Arcade',
-  Country: 'Longhorn',
-};
-const SKIN_LINES = { 'K/DA': 'K/DA', 'True Damage': 'True Damage', Heartsteel: 'HEARTSTEEL', Pentakill: 'Pentakill' };
+// The legacy spell reference is for ability icons.
 const ddFullByName = new Map(
   Object.values(readJson(path.join(CD, 'ddragon-championFull.json')).data).map((c) => [normKey(c.name), c])
 );
-const wikiSkinByUnit = new Map();
 const wikiAbilityIconByUnit = new Map();
 {
   const wikiLua = path.join(ROOT, '.cache/set19-wiki/TFTUnitData.lua');
@@ -251,8 +218,6 @@ const wikiAbilityIconByUnit = new Map();
     const parts = fs.readFileSync(wikiLua, 'utf-8').split(/\n {2}\["([^"]+)"\] = \{/);
     for (let i = 1; i < parts.length; i += 2) {
       const m = parts[i + 1].match(/\n {6}\[19\] = \{([\s\S]*?)\n {6}\},/);
-      const skin = m && (m[1].match(/\["skin"\] = "([^"]+)"/) || [])[1];
-      if (skin) wikiSkinByUnit.set(parts[i], skin);
       const abilityIcon = m && (m[1].match(/\["abilityicon"\] = "([^"]+)"/) || [])[1];
       if (abilityIcon) wikiAbilityIconByUnit.set(parts[i], abilityIcon);
     }
@@ -292,71 +257,6 @@ async function abilityIconFor(apiKey, nameEn) {
   }
   return rel;
 }
-async function cdChampionJson(key) {
-  const dir = path.join(CD, 'champions');
-  const file = path.join(dir, `${key}.json`);
-  if (fs.existsSync(file)) return readJson(file);
-  const res = await fetch(`${CDRAGON_LCU}v1/champions/${key}.json`);
-  if (!res.ok) return null;
-  const json = await res.json();
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(json));
-  return json;
-}
-const lcuAsset = (p) => (p ? CDRAGON_LCU + p.replace(/^\/lol-game-data\/assets\//i, '').toLowerCase() : '');
-async function pickSkinArt(apiKey, nameEn, traitsEn) {
-  const champ = ddFullByName.get(normKey(nameEn));
-  if (!champ) return null;
-  const skins = champ.skins.filter((s) => s.num > 0 && !s.name.includes('('));
-  const wikiUnit = wikiUnitName(apiKey, nameEn);
-  const wikiSkin = wikiSkinByUnit.get(wikiUnit);
-  // literal, case-insensitive match ("KDA" in wiki = "K/DA" in Data Dragon); no normKey here,
-  // otherwise short names like "R&B" -> "rb" match inside "WinteRBlessed"
-  const wikiNeedle = wikiSkin && wikiSkin.replace(/\bKDA\b/g, 'K/DA').toLowerCase();
-  let skin = wikiNeedle && skins.find((s) => s.name.toLowerCase().includes(wikiNeedle));
-  if (!skin && !wikiSkin) {
-    for (const t of traitsEn) {
-      const line = SKIN_LINES[t];
-      if (!line) continue;
-      const inLine = skins.filter((s) => s.name.toLowerCase().includes(line.toLowerCase()));
-      // the 2026 music event lines first, then the newest non-Prestige skin of the band
-      const event = inLine.filter((s) => SET19_EVENT_LINES.test(s.name));
-      skin =
-        [...event].reverse().find((s) => !/^Prestige/.test(s.name)) || event[event.length - 1] ||
-        [...inLine].reverse().find((s) => !/^Prestige/.test(s.name)) || inLine[inLine.length - 1];
-      if (skin) break;
-    }
-    for (const t of traitsEn) {
-      if (skin) break;
-      const line = THEME_SKIN_LINES[t];
-      if (!line) continue;
-      const inLine = skins.filter((s) => s.name.toLowerCase().includes(line.toLowerCase()));
-      skin = [...inLine].reverse().find((s) => !/^Prestige/.test(s.name)) || inLine[inLine.length - 1];
-    }
-  }
-  if (!skin) return null;
-  const cd = await cdChampionJson(champ.key);
-  const s = cd?.skins?.find((x) => x.id === Number(champ.key) * 1000 + skin.num);
-  if (!s?.tilePath) return null;
-  return { tileIcon: lcuAsset(s.tilePath), squareIcon: lcuAsset(s.tilePath), splashIcon: lcuAsset(s.splashPath) || lcuAsset(s.tilePath), source: 'skin', skinName: skin.name };
-}
-
-function championImages(nameEn, cost) {
-  const cd = cdChampByName.get(normKey(nameEn));
-  if (cd) return { tileIcon: cd.tile, squareIcon: cd.square, splashIcon: cd.splash, source: 'cdragon' };
-  const ddId = ddByName.get(normKey(nameEn));
-  if (ddId) {
-    return {
-      tileIcon: `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VERSION}/img/champion/${ddId}.png`,
-      squareIcon: `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VERSION}/img/champion/${ddId}.png`,
-      splashIcon: `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${ddId}_0.jpg`,
-      source: 'ddragon',
-    };
-  }
-  const ph = placeholderIcon(nameEn, COST_COLOR[cost] || '#6b7280');
-  return { tileIcon: ph, squareIcon: ph, splashIcon: ph, source: 'placeholder' };
-}
-
 // ---------------------------------------------------------------------------
 // Traits
 // ---------------------------------------------------------------------------
@@ -496,23 +396,16 @@ function mapRole(roleKey) {
   return 'APCaster';
 }
 const champions = [];
-const skinArtByKey = new Map();
 const abilityIconByKey = new Map();
 for (const key of liveUnitKeys) {
   const u = unitsVi[key];
-  const traitsEnOf = [...u.origin, ...u.class].map((t) => traitsEn[t]?.name).filter(Boolean);
-  const art = await pickSkinArt(key, (unitsEn[key] || u).name, traitsEnOf);
-  if (art) skinArtByKey.set(key, art);
   const abilityIcon = await abilityIconFor(key, (unitsEn[key] || u).name);
   if (abilityIcon) abilityIconByKey.set(key, abilityIcon);
 }
-const champImgSources = { skin: 0, cdragon: 0, ddragon: 0, placeholder: 0 };
 for (const key of liveUnitKeys) {
   const uVi = unitsVi[key];
   const uEn = unitsEn[key] || uVi;
   const st = unitStats.get(key); // only the item suggestions are kept, never its numbers
-  const img = skinArtByKey.get(key) || championImages(uEn.name, uVi.cost);
-  champImgSources[img.source]++;
   const traitKeys = [...uVi.origin, ...uVi.class].filter((t) => traitNameVi.has(t));
   const unlock = unlockVi[key];
   champions.push({
@@ -528,9 +421,9 @@ for (const key of liveUnitKeys) {
     roleLabelEn: rolesEn[uVi.role]?.name || '',
     isSummon: false,
     teamPlannerCode: uVi.code, // unverified vs Riot Team Planner until official data
-    tileIcon: img.tileIcon,
-    squareIcon: img.squareIcon,
-    splashIcon: img.splashIcon,
+    tileIcon: '',
+    squareIcon: '',
+    splashIcon: '',
     stats: {
       armor: uVi.stats?.defense?.armor ?? 30,
       attackSpeed: uVi.stats?.offense?.attackSpeed ?? 0.7,
@@ -790,9 +683,8 @@ fs.writeFileSync(OUT_COMPS.replace('.json', '-coaching-en.json'), JSON.stringify
 // Report
 // ---------------------------------------------------------------------------
 console.log(`Set 19 provisional dataset -> ${path.relative(ROOT, OUT_DATASET)}`);
-console.log(`  champions ${champions.length} (images: ${JSON.stringify(champImgSources)})`);
+console.log('  champions ' + champions.length + ' (art comes from the shared registry)');
 console.log(`  ability icons (wiki): ${abilityIconByKey.size}`);
-console.log(`  Set 19 skin art: ${[...skinArtByKey.values()].map((a) => a.skinName).join(', ')}`);
 console.log(`  traits ${traits.length} (icons: ${JSON.stringify(traitIconSources)})`);
 console.log(`  items ${items.length} (icons: ${JSON.stringify(itemIconSources)}), aliases ${Object.keys(itemAliases).length}`);
 console.log(`  augments ${augments.length} (icons: ${JSON.stringify(augIconSources)}), skipped ${augSkipped} non-standard`);
@@ -801,4 +693,3 @@ console.log(`  meta comps ${metaComps.length} -> ${path.relative(ROOT, OUT_COMPS
 console.log(`  Riot vs Blitz breakpoint mismatches (Riot used): ${riotMismatches.length ? '\n    ' + riotMismatches.join('\n    ') : 'none'}`);
 const riotTraitsUnmatched = [...riotEn.keys()].filter((k) => !traits.some((t) => normKey(t.nameEn) === k));
 console.log(`  Riot traits not matched to data: ${riotTraitsUnmatched.join(', ') || 'none'}`);
-console.log(`  champions with placeholder art: ${champions.filter((c) => c.squareIcon.startsWith('data:')).map((c) => c.nameEn).join(', ') || 'none'}`);

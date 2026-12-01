@@ -205,6 +205,11 @@ export function switchActiveSet(setNumber: number): void {
   if (setNumber === LIVE_SET_NUMBER) url.searchParams.delete('set');
   else url.searchParams.set('set', String(setNumber));
   url.searchParams.delete('comp');
+  // Query-based champion details carry an exact ID for the current set.
+  if (url.searchParams.get('detail') === 'unit') {
+    url.searchParams.delete('detail');
+    url.searchParams.delete('id');
+  }
   const next = `${url.pathname}${url.search}${url.hash}`;
   void applyActiveSet(setNumber, () => window.history.pushState(null, '', next));
 }

@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { splashThumb } from '../../lib/champ-splash';
+import { ChampionImage } from './ChampionImage';
 import { createPortal } from 'react-dom';
 import {
   augmentById,
@@ -923,18 +923,13 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
     return (
       <div className="text-[#E8E6E1]">
         <div className="relative h-[168px] overflow-hidden bg-[#0F1218]">
-          <SafeSquareImg
-            src={splashThumb(champ)}
+          <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }} />
+          <ChampionImage
+            championId={champ.apiName}
+            kind="splash"
+            hideMissing
             alt=""
             className="absolute inset-0 w-full h-full object-cover object-[62%_20%]"
-            fallback={
-              <SafeSquareImg
-                src={champ.splashIcon}
-                alt=""
-                className="absolute inset-0 w-full h-full object-cover object-[62%_20%]"
-                fallback={<div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }} />}
-              />
-            }
           />
           <div
             aria-hidden="true"
@@ -1353,14 +1348,11 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
                         className="w-8 h-8 rounded-[5px] overflow-hidden bg-[#1F222B] group-hover:brightness-110 transition-[filter]"
                         style={{ border: `1.5px solid ${cc.border}` }}
                       >
-                        <SafeSquareImg
-                          src={c.tileIcon}
+                        <ChampionImage
+                          championId={c.apiName}
+                          kind="square"
                           alt={cName}
-                          fallback={
-                            <div className="w-full h-full flex items-center justify-center text-[9px] font-bold text-[#9CA3AF]">
-                              {cName.slice(0, 2)}
-                            </div>
-                          }
+                          className="w-full h-full object-cover"
                         />
                       </div>
                       <span className="w-full text-center text-[9px] leading-tight text-[#C9CDD4] truncate">{cName}</span>

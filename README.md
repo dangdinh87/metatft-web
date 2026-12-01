@@ -18,6 +18,12 @@ npm run dev
 
 Mở địa chỉ Vite in ra (mặc định http://localhost:5173).
 
+### Roll Academy Preview
+
+Mở `/roll-academy` trên địa chỉ Vite, chọn **Roll Down**, cấp 8, 60 vàng và bấm **Bắt đầu luyện**. D đổi shop, F mua XP, W đưa tướng lên sân hoặc về hàng chờ, E bán và Esc mở menu. Bài luyện chạy trong trình duyệt với bảy đối thủ mô phỏng và không cần API key.
+
+Bộ luật Set 19.1 đang ở mức thử nghiệm. Nếu trình duyệt từ chối fullscreen, bài luyện dùng toàn bộ tab. Xem cách dùng, cách nhập ảnh Preview và các giới hạn trong [hướng dẫn Roll Academy](docs/ai/roll-academy/USAGE.md).
+
 ### Biến môi trường
 
 Sửa trong `.env.local`. Mọi biến đều không bắt buộc:

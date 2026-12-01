@@ -1,3 +1,4 @@
+import { ChampionImage } from './common/ChampionImage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { champById, getPlaceTextColor, playableChampions, tftData } from '../data/gameData';
 import { META_COMPS } from '../data/metaComps';
@@ -431,8 +432,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       }}
                       className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#1F222B] text-left cursor-pointer"
                     >
-                      <img
-                        src={ch.tileIcon}
+                      <ChampionImage
+                        championId={ch.apiName}
+                        kind="portrait"
                         alt={chName}
                         className="w-8 h-8 rounded-[3px] object-cover shrink-0"
                         style={{ border: `1.5px solid ${getExactCostPalette(ch.cost).border}` }}
