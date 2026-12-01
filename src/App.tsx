@@ -29,6 +29,7 @@ import { ScrollToTopButton } from './components/common/ScrollToTopButton';
 import { SetBackdrop } from './components/common/SetBackdrop';
 import { applyClientSeo } from './lib/seo/apply-client-seo';
 import { readRollAcademyPreset, ROLL_ACADEMY_PARAMS } from './lib/seo/roll-academy-link';
+import { RollAcademyPhoneGate } from './components/roll-academy/RollAcademyPhoneGate';
 import { LOCALES, type SiteLang } from './lib/seo/site-config';
 import {
   ENTITY_HUBS,
@@ -819,7 +820,9 @@ export function App() {
                 <RankToolsPage onOpenInBuilder={handleOpenInBuilder} />
               )}
               {activeTab === 'rollAcademy' && (
-                <RollAcademyPage preset={readRollAcademyPreset(window.location.search)} />
+                <RollAcademyPhoneGate homeHref={buildSitePath({ lang, tab: 'comps', detail: null }).pathname}>
+                  <RollAcademyPage preset={readRollAcademyPreset(window.location.search)} />
+                </RollAcademyPhoneGate>
               )}
             </motion.div>
           )}

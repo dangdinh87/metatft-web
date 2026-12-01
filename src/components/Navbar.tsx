@@ -15,6 +15,7 @@ import { loadSetBundle } from '../data/set-datasets';
 import { preloadSetBackdrop } from './common/SetBackdrop';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
+import { useIsPhone } from '../lib/ui/use-is-phone';
 
 let otherSetArtWarmed = false;
 function preloadOtherSetArt(): void {
@@ -247,6 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigate ? onNavigate(tab, extra) : onTabChange(tab);
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
+  const isPhone = useIsPhone();
   const navEntries: Array<NavLink | NavGroup> = useMemo(
     () => [
       {
@@ -274,7 +276,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         links: [
           { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
           { key: 'tools', label: tx('Roll odds & augment picker', 'Tỉ Lệ Roll & Chọn Nâng Cấp'), route: { tab: 'tools', detail: null }, active: onPage && activeTab === 'tools', open: go('tools'), preload: () => onPreloadTab?.('tools') },
-          { key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') },
+          // Roll Academy is desktop-only: no entry on phones
+          ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
           ...(onOpenSet19
             ? [{ key: 'set19', label: tx('Set {n} overview', 'Tổng Quan Mùa {n}', { n: ACTIVE_SET.setNumber }), route: { tab: 'comps' as PageTab, detail: null, set19: true }, active: set19Active, open: onOpenSet19, preload: onPreloadSet19 }]
             : []),
@@ -298,7 +301,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, onNavigate, onOpenSet19, onOpenNews, rollAcademyNew]
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, onNavigate, onOpenSet19, onOpenNews, rollAcademyNew, isPhone]
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);

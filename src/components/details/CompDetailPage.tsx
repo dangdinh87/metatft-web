@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
+import { useIsPhone } from '../../lib/ui/use-is-phone';
 import { parseLevelPlan } from '../../lib/comp-level-plan';
 import { ChampionImage } from '../common/ChampionImage';
 import { useTrackLiveLoad } from './detail-live-loading';
@@ -790,6 +791,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const [codeCopied, setCodeCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const isPhone = useIsPhone(); // Roll Academy is desktop-only: no practice link on phones
 
   useEffect(() => {
     setStageTab('final');
@@ -1139,7 +1141,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           <button type="button" onClick={() => setShareOpen(true)} className={BTN}>
             {tx('Share', 'Chia sẻ')}
           </button>
-          {academyPreset && (
+          {academyPreset && !isPhone && (
             <a href={buildRollAcademyLink(locale, academyPreset)} className={BTN}>
               {tx('Practice rolling this comp', 'Luyện roll đội hình này')}
             </a>
