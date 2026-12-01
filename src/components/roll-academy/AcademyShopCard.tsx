@@ -40,7 +40,8 @@ function useFitTraits(count: number) {
         need += parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
           + (icon ? icon.offsetWidth + (parseFloat(style.columnGap) || 0) : 0) + (label?.scrollWidth ?? 0);
       }
-      const fits = need <= element.clientWidth + 1;
+      // scrollWidth is rounded to whole pixels and a sub-pixel squeeze still prints an ellipsis, so keep a few pixels spare
+      const fits = need + 3 <= element.getBoundingClientRect().width;
       if (had && fits === false) element.setAttribute('data-compact', 'true');
       setCompact(!fits);
     };

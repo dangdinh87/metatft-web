@@ -118,7 +118,7 @@ html:has(.ra2-shell),body:has(.ra2-shell) { overflow:hidden; overscroll-behavior
 .ra2-rival-name { display:flex; align-items:center; gap:3px; min-width:0; }
 .ra2-rival-name > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ra2-rival .ra2-rival-target { flex:none; width:13px; height:13px; border-radius:3px; }
-.ra2-rival small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ra2-rival small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#aab5cd; font-size:10px; }
 .ra2-rival .ra2-rival-sub { display:flex; align-items:center; gap:3px; min-width:0; }
 .ra2-rival-sub > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .ra2-avatar { display:block; overflow:hidden; width:clamp(28px,4.6vh,44px); aspect-ratio:1; border-radius:50%; background:#222c4a; }
