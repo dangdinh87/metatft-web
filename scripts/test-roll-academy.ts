@@ -199,6 +199,33 @@ test('full bench blocks a normal buy but can merge into occupied board space', (
   checkConservation(moved);
 });
 
+test('a purchase that completes a 2-star and then a 3-star is allowed with a full bench, across board and bench', () => {
+  const gamma = { ...alpha, id: 'gamma' };
+  const slotRules = { ...rules, benchSlots: 2 };
+  let state: Session | undefined;
+  for (let index = 0; index < 200 && !state; index++) {
+    // 8 copies = two 2-stars and one 1-star on the board, one more 1-star on the bench
+    const candidate = fixture({ ownedCopies: { alpha: 8 }, seed: `cascade-${index}`, gold: 50 }, slotRules, [alpha, gamma]);
+    const ids = new Set(candidate.player.shop.map(offer => offer?.championId));
+    if (ids.has('alpha') && ids.has('gamma')) state = candidate;
+  }
+  assert.ok(state);
+  assert.deepEqual(state.player.board.slice(0, 3).map(unit => unit?.stars), [2, 2, 1]);
+  assert.deepEqual(state.player.bench[0], { championId: 'alpha', stars: 1 });
+  const gammaSlot = state.player.shop.findIndex(offer => offer?.championId === 'gamma');
+  const alphaSlot = state.player.shop.findIndex(offer => offer?.championId === 'alpha');
+  const filled = applyAction(state, { type: 'buy', slot: gammaSlot });
+  assert.ok(filled.player.bench.every(Boolean), 'the bench is full');
+  const merged = applyAction(filled, { type: 'buy', slot: alphaSlot });
+  assert.ok(merged.lastResult.ok, 'completing a star-up needs no free bench slot');
+  assert.equal(merged.player.gold, filled.player.gold - 1);
+  assert.equal(getOwnedCopies(merged.player, 'alpha'), 9);
+  const stars = [...merged.player.board, ...merged.player.bench].filter(unit => unit?.championId === 'alpha').map(unit => unit?.stars);
+  assert.deepEqual(stars, [3], 'one 3-star and nothing left over');
+  assert.deepEqual(merged.player.bench.filter(Boolean), [{ championId: 'gamma', stars: 1 }]);
+  checkConservation(merged);
+});
+
 test('sale of upgraded higher-cost unit returns all copies and modeled refund', () => {
   const goldUnit = { ...alpha, cost: 4 as const };
   const state = fixture({ level: 8, ownedCopies: { alpha: 9 } }, rules, [goldUnit]);
@@ -441,6 +468,47 @@ test('rapid refresh plus dynamic catch-up keeps stock nonnegative and state boun
   assert.ok(paused.opponents.every(opponent => opponent.nextActionAt === null));
   checkConservation(paused);
   t.diagnostic(`495 consecutive actions with timed bots in ${durationMs.toFixed(1)} ms; browser/device performance is separate`);
+});
+
+test('random play never leaves three of a kind unmerged, gold below zero, or the board over its level cap', () => {
+  // Real-game rules: three 1-star copies (bench and board alike) become a 2-star, three 2-stars a 3-star, at once on purchase
+  let seed = 20261201;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  const zoneAt = () => (random() < 0.5 ? 'bench' : 'board') as 'bench' | 'board';
+  const slotIn = (zone: 'bench' | 'board') => ({ zone, index: Math.floor(random() * (zone === 'bench' ? 9 : 28)) });
+  const modes = ['rolldown', 'reroll', 'contested', 'daily', 'reaction'] as const;
+  const lobbies = ['free', 'realistic', 'contested', 'dynamic'] as const;
+  let starUps = 0;
+  for (let run = 0; run < 24; run++) {
+    let state = createSession(rules, roster, {
+      mode: modes[run % modes.length], lobby: lobbies[run % lobbies.length], level: 3 + (run % 8), gold: 300,
+      seed: `merge-${run}`, targetIds: ['unit-1-0', 'unit-1-1', 'unit-2-0'], durationMs: 300_000, opponentCount: run % 3,
+    });
+    let clock = 0;
+    for (let step = 0; step < 260 && state.status === 'active'; step++) {
+      clock += Math.floor(random() * 600);
+      const roll = random();
+      let action: AcademyAction = { type: 'advance' };
+      if (roll < 0.25) action = { type: 'refresh' };
+      else if (roll < 0.55) action = { type: 'buy', slot: Math.floor(random() * 5) };
+      else if (roll < 0.65) action = { type: 'sell', at: slotIn(zoneAt()) };
+      else if (roll < 0.85) action = { type: 'move', from: slotIn(zoneAt()), to: slotIn(zoneAt()) };
+      else if (roll < 0.92) action = { type: 'buyXp' };
+      state = applyAction(state, action, clock);
+      checkConservation(state);
+      for (const actor of [state.player, ...state.opponents]) {
+        const seen = new Map<string, number>();
+        for (const unit of [...actor.board, ...actor.bench]) {
+          if (!unit) continue;
+          const key = `${unit.championId}#${unit.stars}`;
+          seen.set(key, (seen.get(key) ?? 0) + 1);
+          if (unit.stars > 1) starUps++;
+        }
+        for (const [key, count] of seen) assert.ok(count < 3, `${actor.id} holds ${count} x ${key} unmerged (run ${run}, step ${step})`);
+      }
+    }
+  }
+  assert.ok(starUps > 0, 'the random games exercised star-ups');
 });
 
 test('idle time updates reuse inventory, pool and metrics instead of keeping snapshots', () => {

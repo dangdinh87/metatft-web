@@ -14,7 +14,7 @@ Open [Roll Academy](http://127.0.0.1:5173/roll-academy) with **Set 19** selected
 ## Try one session
 
 1. Select **Roll Down**, level 8, 60 gold, and a target. Start the exercise.
-2. Use **D** to refresh the shop and **F** to buy XP. Click a card to purchase it. Drag units between the board and bench or swap units. **W** moves a hovered or selected unit to the first available slot in the other area. **E** sells the selected or hovered unit. You can also drag a unit to the sell control.
+2. Use **D** to refresh the shop and **F** to buy XP. Click a card to purchase it. Drag units between the board and bench or swap units. **W** moves a hovered or selected unit to the first available slot in the other area. **E** sells the selected or hovered unit. You can also drag a unit onto the shop row (it turns into a sell zone while you hold a unit) or onto the sell control.
 3. Use **Esc** for settings, replay, or finishing the exercise. Timed exercises continue while the menu or a permitted opponent board is open. Unlimited free practice pauses in the menu.
 4. Finish to see the session report. Replay with the same seed to reproduce the starting shop. The fullscreen control falls back to a full-tab view if the browser denies fullscreen.
 

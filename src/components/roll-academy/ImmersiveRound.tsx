@@ -14,6 +14,7 @@ import { AcademyShopBand } from './AcademyShopBand';
 import { AcademyLobby, rivalName } from './AcademyLobby';
 import { EnterFullscreenIcon, ExitFullscreenIcon, MenuIcon, NoticeIcon } from './academy-icons';
 import { AcademyStars, academyModeName, clockLabel, useAcademyNames } from './academy-display';
+import { useFitText } from './academy-fit';
 import { AcademyFlights, pressButton, prefersReducedMotion, rectOf, useDeparting, useTween, type Flight, type FlightRect } from './academy-motion';
 import type { AcademyCue } from './academy-audio';
 import type { AcademySettings } from './academy-storage';
@@ -42,6 +43,12 @@ function UnitPiece({ session, unit, label, arrive }: { session: Session; unit: A
     <span className="ra2-piece-stars" aria-hidden="true"><AcademyStars count={unit.stars} /></span>
     <span className="ra2-sr">{label}</span>
   </span>;
+}
+
+/** A one-line name in a narrow rail: it shrinks a little before it would be cut with an ellipsis. */
+function FitName({ className, text }: { className: string; text: string }) {
+  const ref = useFitText<HTMLSpanElement>(text, 0.82);
+  return <span ref={ref} className={className}>{text}</span>;
 }
 
 function explain(reason: string, level?: number) {
@@ -270,7 +277,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
               const need = 3 ** (session.scenario.targetStars - 1);
               return <div className="ra2-target" key={id} data-done={have >= need}>
                 <AcademyArtwork rules={session.rules} id={id} cost={session.champions[id]?.cost} type="square" className="ra2-target-art" />
-                <span className="ra2-target-name">{name(id)}</span>
+                <FitName className="ra2-target-name" text={name(id)} />
                 <b>{have}/{need}</b>
                 <span className="ra2-meter" aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, have / need)})` }} /></span>
               </div>;
@@ -282,7 +289,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
               const icon = getAcademyAsset(session.rules.setNumber, session.rules.patch, trait.apiName, 'trait')?.url ?? trait.icon;
               return <div className="ra2-trait" key={trait.apiName} title={trait.desc.replace(/<[^>]*>/g, ' ')} data-active={style > 0}>
                 <span className="ra2-trait-mark"><AcademyAssetImage key={icon} url={icon} /></span>
-                <span className="ra2-trait-name">{locName(trait)}</span>
+                <FitName className="ra2-trait-name" text={locName(trait)} />
                 <b>{count}{nextBreakpoint ? `/${nextBreakpoint}` : ''}</b>
               </div>;
             })}
@@ -318,7 +325,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
         <span className="ra2-alert" role="status">{toast && <span key={toast.id} className="ra2-toast"><NoticeIcon />{toast.text}</span>}</span>
         <AcademyShopBand session={session} settings={settings} name={name} motion={motion} disabled={menuOpen || scout !== null}
           highlightTargets={highlightTargets} purchased={purchased} leaving={leaving} sellGain={sellGain} sellTarget={sellTarget}
-          sellDrop={input.dragging?.target === 'sell'} onAction={run} onSell={input.sellSelected} onDeploy={input.deploySelected} />
+          sellDrop={input.dragging?.target === 'sell'} sellZone={Boolean(input.dragging)} onAction={run} onSell={input.sellSelected} onDeploy={input.deploySelected} />
       </footer>
       {input.dragging && <div ref={input.ghost} className="ra2-ghost" aria-hidden="true"
         style={{ transform: `translate3d(${input.dragging.x}px,${input.dragging.y}px,0)` }}>

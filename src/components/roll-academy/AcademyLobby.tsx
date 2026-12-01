@@ -53,10 +53,11 @@ export function AcademyLobby({ session, legendId, scout, canScout, onScout }: {
           onClick={() => onScout(row.index)}>
           <span className="ra2-avatar"><img src={row.legend.src} alt="" draggable={false} /></span>
           <span className="ra2-rival-text">
-            <span className="ra2-rival-name"><span>{row.label}</span>
+            <span className="ra2-rival-name"><span>{row.label}</span></span>
+            {/* the contested targets sit on the second line so the name is never cut by them */}
+            <small className="ra2-rival-sub"><span>{row.sub}</span>
               {row.contested.map(id => <AcademyArtwork key={id} rules={session.rules} id={id} cost={session.champions[id]?.cost} type="square" className="ra2-rival-target" />)}
-            </span>
-            <small>{row.sub}</small>
+            </small>
           </span>
           <b>{row.hp}</b>
           <span className="ra2-hp" aria-hidden="true"><i data-low={row.hp < LOW_HP} style={{ transform: `scaleX(${row.hp / MAX_HP})` }} /></span>

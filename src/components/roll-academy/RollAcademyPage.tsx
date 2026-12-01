@@ -22,6 +22,10 @@ type Session = ReturnType<typeof createSession>;
 type Action = Parameters<typeof applyAction>[1];
 const URGENT_MS = 10_000;
 
+/** Chromium's Keyboard Lock: in full screen Esc reaches the page (menu / pause) instead of leaving full screen; holding Esc still leaves. */
+type KeyboardLock = { lock?: (codes: string[]) => Promise<void>; unlock?: () => void };
+const keyboardLock = (): KeyboardLock | undefined => (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
+
 export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const championName = useAcademyNames();
   const activeSet = useActiveSetNumber();
@@ -51,7 +55,8 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const runId = useRef('');
   const [audio] = useState(createAcademyAudio);
   const sessionActive = session?.status === 'active';
-  const pauseAllowed = session?.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && session.scenario.durationMs === null;
+  // No clock, nothing to lose by stopping: an untimed round of any lobby pauses (bots only move on the clock)
+  const pauseAllowed = session?.scenario.durationMs === null;
   const settingsOpenRef = useRef(false);
   settingsOpenRef.current = settingsOpen;
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -93,7 +98,10 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const enterFullscreen = () => {
     const target = shell.current;
     if (!target?.requestFullscreen) { setFullscreenMessage(true); return; }
-    void target.requestFullscreen().then(() => setFullscreenMessage(false), () => setFullscreenMessage(true));
+    void target.requestFullscreen().then(() => {
+      setFullscreenMessage(false);
+      void keyboardLock()?.lock?.(['Escape'])?.catch(() => undefined);
+    }, () => setFullscreenMessage(true));
   };
 
   const toggleMenu = useCallback(() => {
@@ -114,7 +122,11 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     const wasInert = app?.inert ?? false;
     if (app) app.inert = true;
     shell.current?.focus();
-    const syncFullscreen = () => setFullscreen(Boolean(shell.current && document.fullscreenElement === shell.current));
+    const syncFullscreen = () => {
+      const active = Boolean(shell.current && document.fullscreenElement === shell.current);
+      setFullscreen(active);
+      if (!active) keyboardLock()?.unlock?.();
+    };
     const esc = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || settingsOpenRef.current) return;
       event.stopPropagation();
@@ -125,6 +137,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     window.addEventListener('keydown', esc);
     return () => {
       if (app) app.inert = wasInert;
+      keyboardLock()?.unlock?.();
       document.removeEventListener('fullscreenchange', syncFullscreen);
       window.removeEventListener('keydown', esc);
     };
@@ -227,7 +240,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
         <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">
           <h2 id="ra2-menu-title">{tx('Practice menu', 'Menu luyện tập')}</h2>
           <p>{pauseAllowed
-            ? tx('Untimed free practice is paused.', 'Luyện tự do không giới hạn đã tạm dừng.')
+            ? tx('Untimed practice is paused.', 'Bài không giới hạn giờ đã tạm dừng.')
             : tx('The clock continues in this exercise.', 'Đồng hồ tiếp tục chạy trong bài này.')}</p>
           {fullscreenMessage && <p role="status">{tx('Using the full browser tab.', 'Đang luyện trên toàn bộ tab trình duyệt.')}</p>}
           {session.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && <details className="ra2-learning-pool">
