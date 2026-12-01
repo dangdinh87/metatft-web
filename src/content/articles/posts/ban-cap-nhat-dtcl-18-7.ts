@@ -7,7 +7,7 @@ Bài này tóm tắt những thay đổi ảnh hưởng trực tiếp tới các
 ## Ba điểm cần nhớ
 
 1. **Kennen sang Tinh Nghịch, Ivern sang Thần Rừng.** Hai tộc/hệ này giờ có thêm tướng 5 vàng nên được giảm chỉ số ở mốc cao để bù lại.
-2. **Reroll 1 vàng trở lại**: Sỏi, Mầm Non và Kobuko được tăng sức mạnh rõ rệt, Riot nói thẳng muốn đưa đội hình reroll Quái Rừng quay lại.
+2. **Reroll 1 vàng trở lại**: Sỏi, Mầm Non và Kobuko được tăng sức mạnh rõ rệt, Riot nói muốn đưa một trong những đội hình reroll được yêu thích quay lại.
 3. **Búa Rèn không còn đổi ngược về trang bị cũ.** Rèn Cung ra Kiếm thì lần rèn kế tiếp trên trang bị đó sẽ không ra lại Cung.
 
 ## Thay đổi hệ thống: Búa Rèn

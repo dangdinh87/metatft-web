@@ -14,7 +14,7 @@ Mùa 19 có khoảng 20 thể loại nhạc và 94 tướng. Để chứa chừn
 - Tướng giá cao đã mở khóa không ai tranh được, nên tỉ lệ ra thêm bản sao để lên 3 sao bị hạ thấp.
 - Không cần tướng đó thì đừng mua, hoặc bán đi; tướng sẽ dần thôi xuất hiện.
 
-Video lấy ví dụ Sett, "quản lý" của Heartsteel, mở khi có 3 tướng Heartsteel. **Lưu ý:** dữ liệu PBE hiện xếp Sett là tướng 1 vàng không cần mở khóa, còn hệ Quản Lý nằm ở Alune. Smeech của Jazz là kiểu khó hơn: video nói cần **8 tộc/hệ** trở lên đang kích hoạt, dữ liệu PBE ghi **Cấp 9 và 9 tộc/hệ không độc nhất**. Jazz trở lại từ Mùa 10, cho chỉ số theo số tộc/hệ đang bật, và Smeech tích cộng dồn để làm ra Ấn.
+Video lấy ví dụ Alune, "quản lý" của Heartsteel: đưa 3 tướng Heartsteel ra sân là mở khóa Alune. Dữ liệu PBE hiện ghi điều kiện khó hơn: Cấp 7 và 4 tướng Heartsteel hoặc Phi Thường khác nhau. Smeech của Jazz là kiểu khó hơn: video nói cần **8 tộc/hệ** trở lên đang kích hoạt, dữ liệu PBE ghi **Cấp 9 và 9 tộc/hệ không độc nhất**. Jazz trở lại từ Mùa 10, cho chỉ số theo số tộc/hệ đang bật, và Smeech tích cộng dồn để làm ra Ấn.
 
 Điều kiện của từng tướng có trong [hướng dẫn mở khóa tướng Mùa 19](/news/cach-mo-khoa-tuong-dtcl-mua-19).
 
@@ -39,12 +39,12 @@ Cổ Phong gần như toàn tướng mở khóa và khó nhất mùa, bắt đ�
 
 Quái thú **nuốt bạn, tức về hạng 8**, nếu bạn thua hai giao tranh người chơi liên tiếp. Lên được Cấp 10 thì có cơ hội làm nó no và mở khóa Cấp 11. Riot thừa nhận đây là lối chơi cực khó.
 
-## Sáu tộc/hệ lớn
+## Các tộc/hệ lớn
 
-Thường mỗi mùa có hai, ba tộc/hệ từ 7 tướng trở lên. Mùa 19 có sáu; video nhắc tới Ionic Spark, K/DA, Heartsteel, Pentakill, Beach Pop và Cổ Điển.
+Thường mỗi mùa có hai, ba tộc/hệ từ 7 tướng trở lên. Video nói Mùa 19 có sáu: Ionic Spark, K/DA, Heartsteel, Pentakill, Beach Pop và Cổ Điển. Tính cả Rock (7 tướng theo bài tổng quan của Riot) thì thực ra là bảy.
 
-- **Ionic Spark** đông nhất, 10 tướng. Fan cạnh bàn gửi quà hồi Máu, Tốc Độ Đánh hoặc chỉ số tấn công; mốc cao cho chiến lợi phẩm. Annie mở Tibbers làm cặp tuyến đầu, cuối trận có Aurora, Jinx làm chủ lực và Shyvana đỡ đòn. Gwen 5 vàng tạo hào quang chống chịu và giúp chạm mốc 10.
-- **K/DA** lên mốc bằng tổng cấp sao, mỗi mốc là một bài hát: POP/STARS giảm Năng Lượng, DRUM GO DUM cho Lá chắn, VILLAIN tăng Tốc Độ Đánh, I'LL SHOW YOU cường hóa các bài trước, FIRESTARTER thiêu Máu tối đa của kẻ địch. Video đặt FIRESTARTER ở **16 sao** và mốc Kim Cương ở **22 sao**; dữ liệu PBE ghi mốc 3/5/7/10/13/15, FIRESTARTER ở 15, cộng mốc Kim Cương ở 21 sao (GIRLS: thành viên K/DA lên 4 sao).
+- **Ionic Spark** đông nhất, 10 tướng. Fan cạnh bàn gửi quà hồi Máu, Tốc Độ Đánh hoặc chỉ số tấn công; mốc cao cho chiến lợi phẩm. Annie mở Tibbers làm cặp tuyến đầu, cuối trận có Aurora, Jinx làm chủ lực và Shyvana đỡ đòn. Gwen 5 vàng tạo hào quang chống chịu và giúp chạm mốc 10, mốc Kim Cương của Ionic Spark (chỉ mở qua Nhiệm Vụ Kim Cương).
+- **K/DA** lên mốc bằng tổng cấp sao, mỗi mốc là một bài hát: POP/STARS giảm Năng Lượng, DRUM GO DUM cho Lá chắn, VILLAIN tăng Tốc Độ Đánh, I'LL SHOW YOU cường hóa các bài trước, FIRESTARTER thiêu Máu tối đa của kẻ địch. Video đặt FIRESTARTER ở **16 sao** và mốc Kim Cương ở **22 sao**; dữ liệu PBE ghi mốc 3/5/7/10/13/15, FIRESTARTER ở 15, cộng mốc Kim Cương ở 21 sao (GIRLS: thành viên K/DA lên 4 sao). Mốc Kim Cương chỉ mở qua Nhiệm Vụ Kim Cương, không đạt được chỉ bằng cách gom sao.
 
 ## Hai Akali riêng biệt
 

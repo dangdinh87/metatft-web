@@ -16,7 +16,7 @@ Mỗi trận có 8 người chơi. Mỗi vòng có hai phần: giai đoạn dàn
 
 ### Mở khóa tướng
 
-Theo Riot, Mùa 19 có 94 đơn vị, trong đó **32 đơn vị phải mở khóa** bằng nhiệm vụ ngay trong trận. Xong nhiệm vụ, tướng đó xuất hiện ở lần làm mới cửa hàng kế tiếp. Có nhiệm vụ dễ, như mở Tibbers bằng cách đưa một Annie 2 sao có trang bị ra sân, và có nhiệm vụ khó, như Mordekaiser đòi tổng 10 cấp sao từ các tướng Pentakill khác nhau.
+Theo Riot, Mùa 19 có 94 đơn vị, trong đó **32 đơn vị phải mở khóa** bằng nhiệm vụ ngay trong trận. Xong nhiệm vụ, tướng đó xuất hiện ở lần làm mới cửa hàng kế tiếp. Có nhiệm vụ dễ, như mở Tibbers bằng cách đưa một Annie 2 sao có trang bị ra sân, và có nhiệm vụ khó, như Mordekaiser đòi tổng 10 cấp sao từ các tướng Pentakill khác nhau (bài của Riot ghi 10; dữ liệu game trên PBE hiện ghi 9, sẽ chốt theo ghi chú bản 19.1).
 
 Người mới không cần mở mọi thứ. Hãy chọn một tướng mở khóa gắn với đội hình đang chơi, chẳng hạn Tibbers khi bạn đã có Annie trong đội Ionic Spark.
 

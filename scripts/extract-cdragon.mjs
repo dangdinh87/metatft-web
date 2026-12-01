@@ -1082,7 +1082,7 @@ async function main() {
 
   const output = {
     setNumber: sd18.number || 18,
-    setName: 'Mùa 18: Khu Rừng Mê Hoặc',
+    setName: 'Mùa 18: Đại Ngàn Kỳ Bí',
     setNameEn: 'Set 18: Enchanted Woodlands',
     patchLabel: 'Bản 18.7 • Mùa 18',
     patchLabelEn: 'Patch 18.7 • Set 18',

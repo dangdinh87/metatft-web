@@ -68,6 +68,8 @@ export interface TraitEffect {
   minUnits: number;
   maxUnits: number;
   style: number; // 1=Bronze, 3=Silver, 4=Unique, 5=Gold, 6=Prismatic
+  /** Tier granted only by a quest (Set 19 Prismatic Quests), never by unit count. */
+  questOnly?: boolean;
 }
 
 export interface Trait {

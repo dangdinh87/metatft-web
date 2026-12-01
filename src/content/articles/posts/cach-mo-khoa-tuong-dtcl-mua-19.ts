@@ -63,7 +63,7 @@ Nhóm này đòi hỏi bạn đầu tư sâu vào một tộc/hệ.
 | Pyke | Cấp 7, còn từ 85 vàng trở lên khi kết thúc giao tranh |
 | Vladimir | Cấp 8, chỉ có 1 tướng ở 2 hàng trên của bàn |
 
-Mordekaiser là chỗ lệch: bài tổng quan của Riot nói **10 cấp sao**, dữ liệu PBE ghi **9**. Hai Akali loại trừ nhau, nên phải chọn sớm theo ban nhạc mình đang đi. Pyke hợp với lối giữ vàng ăn lợi tức. Vladimir buộc bạn dồn gần hết đội xuống hàng sau, chỉ đáng làm khi đội hình chịu được.
+Mordekaiser là chỗ lệch: bài tổng quan của Riot nói **10 cấp sao**, dữ liệu game trên PBE ghi **9**. Con số chốt sẽ theo ghi chú bản 19.1. Hai Akali loại trừ nhau, nên phải chọn sớm theo ban nhạc mình đang đi. Pyke hợp với lối giữ vàng ăn lợi tức. Vladimir buộc bạn dồn gần hết đội xuống hàng sau, chỉ đáng làm khi đội hình chịu được.
 
 ## Chuỗi Hyperpop
 

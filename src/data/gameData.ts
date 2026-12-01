@@ -371,6 +371,7 @@ export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
     let nextBreakpoint: number | null = null;
 
     for (const eff of trait.effects) {
+      if (eff.questOnly) continue; // e.g. Set 19 Prismatic tiers: a quest grants them, not unit count
       if (count >= eff.minUnits) {
         style = eff.style;
         currentMin = eff.minUnits;

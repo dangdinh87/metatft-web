@@ -11,7 +11,7 @@ Cơ chế mở khóa từ mùa Truyền Thuyết & Huyền Thoại quay lại. T
 Riot chia điều kiện mở khóa thành ba nhóm:
 
 - **Lựa chọn linh hoạt**: mở được ở bất kỳ lúc nào trong trận, dùng để hoàn thiện đội hình cuối trận. Ví dụ dễ nhất là Tibbers: đưa một Annie 2 sao có trang bị ra sân.
-- **Cột mốc**: tướng 5 vàng mở khi bạn đầu tư sâu vào tộc/hệ tương ứng. Ví dụ Mordekaiser cần tổng cộng 10 cấp sao từ các tướng Pentakill khác nhau.
+- **Cột mốc**: tướng 5 vàng mở khi bạn đầu tư sâu vào tộc/hệ tương ứng. Ví dụ Mordekaiser cần tổng cộng 10 cấp sao từ các tướng Pentakill khác nhau (bài của Riot ghi 10; dữ liệu game trên PBE hiện ghi 9, sẽ chốt theo ghi chú bản 19.1).
 - **Mục tiêu đặc biệt**: điều kiện khó, không phải trận nào cũng gặp, nhưng làm được thì rất đáng nhớ.
 
 ## Nhiệm Vụ Kim Cương

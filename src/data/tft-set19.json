@@ -732,9 +732,9 @@
       },
       "ability": {
         "name": "Cú Nện Dồn Nhịp",
-        "desc": "Nhận (SMPT + Máu) 385/435/485 Lá Chắn trong 4 giây. Sau đó, nện mạnh xuống đất, gây (SMPT) 120/180/300 sát thương phép lên các kẻ địch liền kề và Làm Choáng chúng trong 1.5 giây.",
+        "desc": "Nhận (SMPT + Máu) 385/523/731 Lá Chắn trong 4 giây. Sau đó, nện mạnh xuống đất, gây (SMPT) 120/180/300 sát thương phép lên các kẻ địch liền kề và Làm Choáng chúng trong 1.5 giây.",
         "nameEn": "Percussive Slam",
-        "descEn": "Gain (AP + Health) 385/435/485 Shield for 4 seconds. Then slam the ground, dealing (AP) 120/180/300 magic damage to adjacent enemies and Stunning them for 1.5 seconds.",
+        "descEn": "Gain (AP + Health) 385/523/731 Shield for 4 seconds. Then slam the ground, dealing (AP) 120/180/300 magic damage to adjacent enemies and Stunning them for 1.5 seconds.",
         "icon": ""
       },
       "avgPlace": 4.56,
@@ -888,9 +888,9 @@
       },
       "ability": {
         "name": "Làm Ăn Lớn",
-        "desc": "Nội Tại: Khi Dr. Mundo có 3000 Máu tối đa trở lên, hắn sẽ trở nên Máu Chiến, nhận 25% Máu tối đa và làm cho các đòn đánh gây thêm (Máu) 89/114/2300 sát thương phép.\n\nKích Hoạt: Hồi phục (Máu) 555/605/4300 Máu trong 5 giây và gây (Máu + SMPT) 25/29/102 sát thương phép mỗi giây cho mọi kẻ địch trong phạm vi 2 ô.",
+        "desc": "Nội Tại: Khi Dr. Mundo có 3000 Máu tối đa trở lên, hắn sẽ trở nên Máu Chiến, nhận 25% Máu tối đa và làm cho các đòn đánh gây thêm (Máu) 89/145/5212 sát thương phép.\n\nKích Hoạt: Hồi phục (Máu) 555/709/7212 Máu trong 5 giây và gây (Máu + SMPT) 25/39.4/218 sát thương phép mỗi giây cho mọi kẻ địch trong phạm vi 2 ô.",
         "nameEn": "Big Business",
-        "descEn": "Passive: While Dr. Mundo has 3000 max Health or more, he becomes Pumped Up, gaining 25% max Health and causing attacks to deal an additional (Health) 89/114/2300 magic damage.\n\nActive: Restore (Health) 555/605/4300 Health over 5 seconds and deal (Health + AP) 25/29/102 magic damage each second to all enemies within 2 hexes.",
+        "descEn": "Passive: While Dr. Mundo has 3000 max Health or more, he becomes Pumped Up, gaining 25% max Health and causing attacks to deal an additional (Health) 89/145/5212 magic damage.\n\nActive: Restore (Health) 555/709/7212 Health over 5 seconds and deal (Health + AP) 25/39.4/218 magic damage each second to all enemies within 2 hexes.",
         "icon": ""
       },
       "avgPlace": 4.22,
@@ -1204,9 +1204,9 @@
       },
       "ability": {
         "name": "Hô Phong Hoán Vũ",
-        "desc": "Nhận (Máu + SMPT) 435/510/660 Lá Chắn trong 4 giây. Làm choáng kẻ địch gây nhiều sát thương nhất trong giao tranh này trong 1 giây và gây (SMPT) 120/180/300 sát thương phép lên chúng.",
+        "desc": "Nhận (Máu + SMPT) 435/598/906 Lá Chắn trong 4 giây. Làm choáng kẻ địch gây nhiều sát thương nhất trong giao tranh này trong 1 giây và gây (SMPT) 120/180/300 sát thương phép lên chúng.",
         "nameEn": "Blow Up a Storm",
-        "descEn": "Gain (Health + AP) 435/510/660 Shield for 4 seconds. Stun for 1 second and deal (AP) 120/180/300 magic damage to the enemy that's dealt the most damage this combat.",
+        "descEn": "Gain (Health + AP) 435/598/906 Shield for 4 seconds. Stun for 1 second and deal (AP) 120/180/300 magic damage to the enemy that's dealt the most damage this combat.",
         "icon": ""
       },
       "avgPlace": 4.47,
@@ -1256,9 +1256,9 @@
       },
       "ability": {
         "name": "Thanh Kiếm Chân Lý",
-        "desc": "Hồi (Máu + SMPT) 506/556/2556 Máu, sau đó bắn một luồng sóng về phía mục tiêu hiện tại, gây (SMCK) 70/105/2800 sát thương vật lý lên kẻ địch trúng chiêu và Làm Suy Yếu chúng 10% trong 4 giây.\n\nSuy Yếu: Giảm Sát Thương Gây Ra",
+        "desc": "Hồi (Máu + SMPT) 506/681/2905 Máu, sau đó bắn một luồng sóng về phía mục tiêu hiện tại, gây (SMCK) 70/105/2800 sát thương vật lý lên kẻ địch trúng chiêu và Làm Suy Yếu chúng 10% trong 4 giây.\n\nSuy Yếu: Giảm Sát Thương Gây Ra",
         "nameEn": "Sword of Truth",
-        "descEn": "Heal (Health + AP) 506/556/2556, then fire a wave towards the current target, dealing (AD) 70/105/2800 physical damage to enemies hit and 10% Weakening them for 4 seconds.\n\nWeaken: Reduce Damage Dealt",
+        "descEn": "Heal (Health + AP) 506/681/2905, then fire a wave towards the current target, dealing (AD) 70/105/2800 physical damage to enemies hit and 10% Weakening them for 4 seconds.\n\nWeaken: Reduce Damage Dealt",
         "icon": ""
       },
       "avgPlace": 3.96,
@@ -1360,9 +1360,9 @@
       },
       "ability": {
         "name": "Hội Hâm Mộ Đi Quẩy",
-        "desc": "Trở nên náo nhiệt trong 5 giây, hồi 79/85/93 Máu mỗi giây và gây thêm 117/137/157 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%. (Tổng mức tăng: ?)",
+        "desc": "Trở nên náo nhiệt trong 5 giây, hồi 79/100/136 Máu mỗi giây và gây thêm 117/183/285 sát thương phép mỗi đòn đánh.\n\nVới mỗi đồng minh K/DA 3 sao, tăng cả hai hiệu ứng thêm 12%. (Tổng mức tăng: ?)",
         "nameEn": "Fan Clubbing",
-        "descEn": "Become boisterous for 5 seconds, restoring (Health + AP) 79/85/93 Health per second and dealing (Health + AP) 117/137/157 bonus magic damage on attack.\n\nFor every 3-star K/DA ally, increase both effects by 12%. (Total Increase: ?)",
+        "descEn": "Become boisterous for 5 seconds, restoring (Health + AP) 79/100/136 Health per second and dealing (Health + AP) 117/183/285 bonus magic damage on attack.\n\nFor every 3-star K/DA ally, increase both effects by 12%. (Total Increase: ?)",
         "icon": ""
       },
       "avgPlace": 4.64,
@@ -2152,9 +2152,9 @@
       },
       "ability": {
         "name": "Khuấy Động Nào!",
-        "desc": "Nội Tại: Kobuko mạnh nhất của bạn nhận Máu cộng thêm bằng 75% lượng Phấn Khích Hyperpop của bạn. (Máu Hiện Tại: 0)\n\nKích Hoạt: Tăng Cường Sức Mạnh trong 8 giây, hồi (Máu + SMPT) 42/52/67 máu mỗi giây.",
+        "desc": "Nội Tại: Kobuko mạnh nhất của bạn nhận Máu cộng thêm bằng 75% lượng Phấn Khích Hyperpop của bạn. (Máu Hiện Tại: 0)\n\nKích Hoạt: Tăng Cường Sức Mạnh trong 8 giây, hồi (Máu + SMPT) 42/57.6/82.7 máu mỗi giây.",
         "nameEn": "Pump It Up!",
-        "descEn": "Passive: Your strongest Kobuko gains bonus Health equal to 75% of your Hyperpop Hype. (Current Health: 0)\n\nActive: Amp Up for 8 seconds, healing (Health + AP) 42/52/67 each second.",
+        "descEn": "Passive: Your strongest Kobuko gains bonus Health equal to 75% of your Hyperpop Hype. (Current Health: 0)\n\nActive: Amp Up for 8 seconds, healing (Health + AP) 42/57.6/82.7 each second.",
         "icon": "/tft/set19/abilities/kobuko-game-over.png"
       },
       "avgPlace": 3.99,
@@ -2942,9 +2942,9 @@
       },
       "ability": {
         "name": "Đã đến giờ nhảy Disco!",
-        "desc": "Nội Tại: Nhận 10 Hồi Năng Lượng. Từ từ lăn một quả cầu disco, gây (SMPT) 156/234/4500 sát thương phép lên tất cả kẻ địch nó đi qua.\n\nKích Hoạt: Trong thời gian giao tranh còn lại, di chuyển nhanh hơn, đồng thời tăng kích thước cũng như sát thương của quả cầu disco thêm 30%.",
+        "desc": "Nội Tại: Nhận 10 Hồi Năng Lượng. Từ từ lăn một quả cầu disco, gây (SMPT) 120/180/1500 sát thương phép lên tất cả kẻ địch nó đi qua.\n\nKích Hoạt: Trong thời gian giao tranh còn lại, di chuyển nhanh hơn, đồng thời tăng kích thước cũng như sát thương của quả cầu disco thêm 30%.",
         "nameEn": "It's the Time to Disco!",
-        "descEn": "Passive: Gain 10 Mana Regen. Slowly roll around a disco ball, dealing (AP) 156/234/4500 magic damage to all enemies it passes through.\n\nActive: For the rest of combat, move faster and increase the size and damage of the disco ball by 30%.",
+        "descEn": "Passive: Gain 10 Mana Regen. Slowly roll around a disco ball, dealing (AP) 120/180/1500 magic damage to all enemies it passes through.\n\nActive: For the rest of combat, move faster and increase the size and damage of the disco ball by 30%.",
         "icon": ""
       },
       "avgPlace": 3.99,
@@ -2996,9 +2996,9 @@
       },
       "ability": {
         "name": "Ragnarok 'n' Roll",
-        "desc": "Nội Tại: Khi tấn công, hồi (Máu + SMPT) 18.5/22.5/31.5 máu.\n\nKhi bị hạ gục, thay vào đó hồi đầy máu và nhận thêm 100% Tốc Độ Đánh, nhưng liên tục mất 22% Máu tối đa mỗi giây.",
+        "desc": "Nội Tại: Khi tấn công, hồi (Máu + SMPT) 18.5/27.7/46.1 máu.\n\nKhi bị hạ gục, thay vào đó hồi đầy máu và nhận thêm 100% Tốc Độ Đánh, nhưng liên tục mất 22% Máu tối đa mỗi giây.",
         "nameEn": "Ragnarok 'n' Roll",
-        "descEn": "Passive: On attack, heal (Health + AP) 18.5/22.5/31.5.\n\nOn death, instead heal to full and gain 100% Attack Speed, but continuously lose 22% max Health each second.",
+        "descEn": "Passive: On attack, heal (Health + AP) 18.5/27.7/46.1.\n\nOn death, instead heal to full and gain 100% Attack Speed, but continuously lose 22% max Health each second.",
         "icon": "/tft/set19/abilities/olaf-ragnarok.png"
       },
       "avgPlace": 4.54,
@@ -3312,9 +3312,9 @@
       },
       "ability": {
         "name": "Rock Cá Sấu",
-        "desc": "Hóa lớn, nhận (SMPT) 180/230/325 Máu tối đa cho đến hết giao tranh. Sau đó xoay tròn, gây (Máu + SMCK) 176/221/316 sát thương vật lý lên những kẻ địch liền kề.",
+        "desc": "Hóa lớn, nhận (SMPT) 180/230/325 Máu tối đa cho đến hết giao tranh. Sau đó xoay tròn, gây (Máu + SMCK) 176/282/486 sát thương vật lý lên những kẻ địch liền kề.",
         "nameEn": "Crocodile Rock",
-        "descEn": "Grow larger, gaining (AP) 180/230/325 max Health for the rest of combat. Then spin, dealing (Health + AD) 176/221/316 physical damage to adjacent enemies.",
+        "descEn": "Grow larger, gaining (AP) 180/230/325 max Health for the rest of combat. Then spin, dealing (Health + AD) 176/282/486 physical damage to adjacent enemies.",
         "icon": ""
       },
       "avgPlace": 4.69,
@@ -3520,9 +3520,9 @@
       },
       "ability": {
         "name": "Live My Life",
-        "desc": "Nội Tại: Nhận thêm 30% Máu tối đa từ mọi nguồn.\n\nKích Hoạt: Hồi (SMPT + Máu) 228/238/248 Máu. Sau đó đánh mục tiêu hai lần, gây (Máu) 49 sát thương vật lý mỗi đòn.\n\nNâng Cấp Heartsteel: Mỗi 4 giây, hồi 4% Máu tối đa, tăng thêm tối đa 100% dựa trên Máu đã mất.",
+        "desc": "Nội Tại: Nhận thêm 30% Máu tối đa từ mọi nguồn.\n\nKích Hoạt: Hồi (SMPT + Máu) 228/260/311 Máu. Sau đó đánh mục tiêu hai lần, gây (Máu) 49/88.2/159 sát thương vật lý mỗi đòn.\n\nNâng Cấp Heartsteel: Mỗi 4 giây, hồi 4% Máu tối đa, tăng thêm tối đa 100% dựa trên Máu đã mất.",
         "nameEn": "Live My Life",
-        "descEn": "Passive: Gain 30% more max Health from all sources.\n\nActive: Heal (AP + Health) 228/238/248. Strike the target twice, dealing (Health) 49 physical damage on each hit.\n\nHeartsteel Upgrade: Every 4 seconds, heal 4% max Health, increased by up to 100% based on missing Health.",
+        "descEn": "Passive: Gain 30% more max Health from all sources.\n\nActive: Heal (AP + Health) 228/260/311. Strike the target twice, dealing (Health) 49/88.2/159 physical damage on each hit.\n\nHeartsteel Upgrade: Every 4 seconds, heal 4% max Health, increased by up to 100% based on missing Health.",
         "icon": "/tft/set19/abilities/sett-pit-grit.png"
       },
       "avgPlace": 4.75,
@@ -4476,9 +4476,9 @@
       },
       "ability": {
         "name": "Thiên Biến Vạn Hóa",
-        "desc": "Hồi (Máu + SMPT) 483/558/2108 Máu và phóng ra 6 phân thân theo vòng tròn 2 ô rồi nhanh chóng quay lại. Các phân thân đánh cắp 5 Giáp và Kháng Phép từ những kẻ địch chúng đi qua và gây (SMCK) 30/45/2500 sát thương vật lý. Khi phân thân quay lại, Ngộ Không nhận được chỉ số chống chịu đã đánh cắp.",
+        "desc": "Hồi (Máu + SMPT) 483/644/2350 Máu và phóng ra 6 phân thân theo vòng tròn 2 ô rồi nhanh chóng quay lại. Các phân thân đánh cắp 5 Giáp và Kháng Phép từ những kẻ địch chúng đi qua và gây (SMCK) 30/45/2500 sát thương vật lý. Khi phân thân quay lại, Ngộ Không nhận được chỉ số chống chịu đã đánh cắp.",
         "nameEn": "The Tricks of the Many Mythical Tricksters",
-        "descEn": "Heal (Health + AP) 483/558/2108 and send out 6 clones in a 2 Hex circle that quickly return. Clones steal 5 Armor and Magic Resist from enemies they pass through and deal (AD) 30/45/2500 physical damage. When they return, Wukong gains the stolen defenses.",
+        "descEn": "Heal (Health + AP) 483/644/2350 and send out 6 clones in a 2 Hex circle that quickly return. Clones steal 5 Armor and Magic Resist from enemies they pass through and deal (AD) 30/45/2500 physical damage. When they return, Wukong gains the stolen defenses.",
         "icon": ""
       },
       "avgPlace": 4.5,
@@ -4688,9 +4688,9 @@
       },
       "ability": {
         "name": "Vũ Khúc Tử Thần",
-        "desc": "Chơi một bản solo hoành tráng, hồi (Máu + SMPT) 544/629/2104 Máu và tạo ra một khu vực 2 ô gây (SMPT) 25/40/1250 sát thương phép mỗi giây cho các kẻ địch. Nốt nhạc cuối cùng gây (SMPT) 100/150/2400 sát thương lên những kẻ địch bên trong và Làm Chậm chúng đi 20% trong 4 giây.\n\nLàm Chậm: Giảm Tốc Độ Đánh",
+        "desc": "Chơi một bản solo hoành tráng, hồi (Máu + SMPT) 544/712/2337 Máu và tạo ra một khu vực 2 ô gây (SMPT) 25/40/1250 sát thương phép mỗi giây cho các kẻ địch. Nốt nhạc cuối cùng gây (SMPT) 100/150/2400 sát thương lên những kẻ địch bên trong và Làm Chậm chúng đi 20% trong 4 giây.\n\nLàm Chậm: Giảm Tốc Độ Đánh",
         "nameEn": "Danse Macabre",
-        "descEn": "Play an epic solo, restoring (Health + AP) 544/629/2104 Health and creating a 2 Hex zone that deals (AP) 25/40/1250 magic damage each second to enemies. The final note deals (AP) 100/150/2400 damage to enemies within and 20% Slows them for 4 seconds.\n\nSlow: Reduce Attack Speed",
+        "descEn": "Play an epic solo, restoring (Health + AP) 544/712/2337 Health and creating a 2 Hex zone that deals (AP) 25/40/1250 magic damage each second to enemies. The final note deals (AP) 100/150/2400 damage to enemies within and 20% Slows them for 4 seconds.\n\nSlow: Reduce Attack Speed",
         "icon": ""
       },
       "avgPlace": 4.38,
@@ -4844,9 +4844,9 @@
       },
       "ability": {
         "name": "Đạn Đại Bác!",
-        "desc": "Vận sức trong 2 giây, nhận 15% Chống Chịu và hồi lại (SMPT + Máu) 631/681/2656 Máu. Sau đó nhảy và giáng xuống mục tiêu, gây (SMPT) 250/375/3500 sát thương phép lên kẻ địch liền kề và hất tung chúng trong thoáng chốc.",
+        "desc": "Vận sức trong 2 giây, nhận 15% Chống Chịu và hồi lại (SMPT + Máu) 631/806/3005 Máu. Sau đó nhảy và giáng xuống mục tiêu, gây (SMPT) 250/375/3500 sát thương phép lên kẻ địch liền kề và hất tung chúng trong thoáng chốc.",
         "nameEn": "Cannonball!",
-        "descEn": "Charge up for 2 seconds, gaining 15% Durability and healing for (AP + Health) 631/681/2656. Then leap and crash on the target, dealing (AP) 250/375/3500 magic damage to adjacent enemies and briefly knocking them up.",
+        "descEn": "Charge up for 2 seconds, gaining 15% Durability and healing for (AP + Health) 631/806/3005. Then leap and crash on the target, dealing (AP) 250/375/3500 magic damage to adjacent enemies and briefly knocking them up.",
         "icon": ""
       },
       "avgPlace": 4.31,
@@ -5471,8 +5471,8 @@
       "apiName": "DA_IonicSpark19",
       "name": "Ionic Spark",
       "nameEn": "Ionic Spark",
-      "desc": "Người hâm mộ gửi quà cho các thành viên Ionic SpaaNgười hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.\n\n(3) (Máu) 100; Những lá thư giúp hồi 2% Máu và cho thêm (Tốc Độ Đánh) 7%\n(5) (Máu) 225; Những món quà được cá nhân hóa, cho (SMCK) 22% hoặc (SMPT) 22%\n(7) (Máu) 400; Sau mỗi 2 giao tranh người chơi, nhận vàng và 1 vật phẩm tiêu thụ!\n(10) Người hâm mộ tràn lên sân khấu!",
-      "descEn": "Fans deliver gifts to Ionic Spark members every few seconds, and Ionic Spark members gain Health. Gifts include healing letters, stat-boosting personalized gifts, and permanent rewards at higher breakpoints.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage!",
+      "desc": "Người hâm mộ gửi quà cho các thành viên Ionic SpaaNgười hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.\n\n(3) (Máu) 100; Những lá thư giúp hồi 2% Máu và cho thêm (Tốc Độ Đánh) 7%\n(5) (Máu) 225; Những món quà được cá nhân hóa, cho (SMCK) 22% hoặc (SMPT) 22%\n(7) (Máu) 400; Sau mỗi 2 giao tranh người chơi, nhận vàng và 1 vật phẩm tiêu thụ!\n(10) Người hâm mộ tràn lên sân khấu! (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
+      "descEn": "Fans deliver gifts to Ionic Spark members every few seconds, and Ionic Spark members gain Health. Gifts include healing letters, stat-boosting personalized gifts, and permanent rewards at higher breakpoints.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)",
       "icon": "/tft/set19/traits/ionic-spark.svg",
       "effects": [
         {
@@ -5493,7 +5493,8 @@
         {
           "minUnits": 10,
           "maxUnits": 25000,
-          "style": 6
+          "style": 6,
+          "questOnly": true
         }
       ],
       "kind": "origin"
@@ -5570,8 +5571,8 @@
       "apiName": "DA_KDA19",
       "name": "K/DA",
       "nameEn": "K/DA",
-      "desc": "Các tướng K/DA phát hành bài hát mới dựa trên tổng cấp sao của họ. Khi Bắt Đầu Giao Tranh và một lần nữa trong giao tranh, họ nhận sức mạnh với mỗi bài hát của mình.\n\n(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 10% Năng Lượng.\n(5) DRUM GO DUM: 12% (Máu) Lá chắn trong 8 giây.\n(7) VILLAIN: 45% (Tốc Độ Đánh) giảm dần theo thời gian trong 8 giây.\n(10) I'LL SHOW YOU: Cường hóa tất cả hiệu ứng trước đó thêm 1.25.\n(13) WATCH ME: Làm Choáng tất cả kẻ địch trong 0.8 giây.\n(15) FIRESTARTER: Kẻ địch chịu 10% sát thương phép theo Máu tối đa trong 8 giây.\n(21) GIRLS: Các thành viên K/DA thăng lên 4 sao.",
-      "descEn": "K/DA champions release new songs based on their total star level. At Combat Start and again during combat, they gain power for each of their songs.\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star.",
+      "desc": "Các tướng K/DA phát hành bài hát mới dựa trên tổng cấp sao của họ. Khi Bắt Đầu Giao Tranh và một lần nữa trong giao tranh, họ nhận sức mạnh với mỗi bài hát của mình.\n\n(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 10% Năng Lượng.\n(5) DRUM GO DUM: 12% (Máu) Lá chắn trong 8 giây.\n(7) VILLAIN: 45% (Tốc Độ Đánh) giảm dần theo thời gian trong 8 giây.\n(10) I'LL SHOW YOU: Cường hóa tất cả hiệu ứng trước đó thêm 1.25.\n(13) WATCH ME: Làm Choáng tất cả kẻ địch trong 0.8 giây.\n(15) FIRESTARTER: Kẻ địch chịu 10% sát thương phép theo Máu tối đa trong 8 giây.\n(21) GIRLS: Các thành viên K/DA thăng lên 4 sao. (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
+      "descEn": "K/DA champions release new songs based on their total star level. At Combat Start and again during combat, they gain power for each of their songs.\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)",
       "icon": "/tft/set19/traits/k-da.svg",
       "effects": [
         {
@@ -5607,7 +5608,8 @@
         {
           "minUnits": 21,
           "maxUnits": 25000,
-          "style": 6
+          "style": 6,
+          "questOnly": true
         }
       ],
       "kind": "origin"

@@ -68,9 +68,9 @@ Ionic Spark là tộc/hệ đông nhất mùa (10 tướng). Fan đứng cạnh 
 | 3 | +100 Máu; thư hồi 2% Máu và cho 7% Tốc Độ Đánh |
 | 5 | +225 Máu; quà cá nhân cho 22% SMCK hoặc 22% SMPT |
 | 7 | +400 Máu; cứ 2 giao tranh người chơi nhận vàng và 1 vật phẩm tiêu thụ |
-| 10 | Fan tràn lên sân khấu |
+| 10 (Kim Cương) | Fan tràn lên sân khấu; chỉ mở qua Nhiệm Vụ Kim Cương |
 
-Mốc 7 là mốc kinh tế, nên đáng giữ khi bạn có Jinx, Aurora hoặc Shyvana. Gwen 5 vàng mở khi fan cổ vũ 250 lần, và giúp đạt mốc 10.
+Mốc 7 là mốc kinh tế, nên đáng giữ khi bạn có Jinx, Aurora hoặc Shyvana. Gwen 5 vàng mở khi fan cổ vũ 250 lần. Mốc 10 là mốc Kim Cương: theo Riot, mốc Kim Cương của các ban nhạc lớn chỉ mở qua Nhiệm Vụ Kim Cương nhận từ Nâng Cấp, gom đủ 10 tướng thôi là chưa đủ.
 
 ## Cổ Phong: chỉ số theo cấp và Cuộn
 

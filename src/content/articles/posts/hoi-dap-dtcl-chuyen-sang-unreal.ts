@@ -56,7 +56,7 @@ Phần game đổi sang Unreal từ Mùa 18, nhưng client trên PC vẫn chạy
 
 ### PBE diễn ra thế nào?
 
-Mùa 18 có PBE kéo dài 4 tuần, bắt đầu từ 14/07. Thời gian này dài hơn thường lệ vì là mùa đầu tiên trên Unreal và Riot đoán sẽ có nhiều lỗi hơn. Client mới cũng có giai đoạn PBE dài hơn.
+Mùa 18 có PBE kéo dài 4 tuần. Riot dự kiến bắt đầu từ 14/07, sau đó dời sang 28/07. Thời gian này dài hơn thường lệ vì là mùa đầu tiên trên Unreal và Riot đoán sẽ có nhiều lỗi hơn. Client mới cũng có giai đoạn PBE dài hơn.
 
 ### Cân bằng và lỗi có bị ảnh hưởng?
 

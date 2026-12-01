@@ -40,7 +40,7 @@ Ba tướng 3 vàng lên 3 sao là cốt lõi: **Viego** (Áo Choàng Bóng Tố
 | Vệ Sĩ Renata Glasc | Slow Roll 6 | Renata Glasc, Jax, Nasus | Ba tướng 2 vàng 3 sao, Renata cầm Quyền Trượng Thiên Thần, Bùa Xanh |
 | Phi Thường Malzahar | Slow Roll 7 | Malzahar, Ekko, Braum | Gom đủ năm nhạc cụ và đạt yêu cầu sát thương để mở khóa Baron Nashor |
 | Rock Vayne Swain | Fast 9 | Vayne, Pyke, Swain | Vayne cầm Cuồng Đao Guinsoo, Thịnh Nộ Thủy Quái, Cung Xanh |
-| Pentakill Kayle | Fast 9 | Kayle, Yorick, Mordekaiser | Mordekaiser cần tổng 10 cấp sao Pentakill để mở khóa |
+| Pentakill Kayle | Fast 9 | Kayle, Yorick, Mordekaiser | Mordekaiser cần tổng 10 cấp sao Pentakill để mở khóa theo Riot (dữ liệu PBE: 9) |
 | Heartsteel Aphelios | Fast 9 | Aphelios, Alune, Yone | Aphelios 5 vàng cầm Cuồng Đao Guinsoo, Vô Cực Kiếm |
 
 ## Chọn đội hình nào?

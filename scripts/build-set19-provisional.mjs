@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { starScaledFixes, applyStarScaledFixes } from './lib/star-scaled-ability-values.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, '.cache/set19-raw');
@@ -272,6 +273,7 @@ for (const k of liveUnitKeys) for (const t of [...unitsVi[k].origin, ...unitsVi[
   traitMembers.set(t, (traitMembers.get(t) || 0) + 1);
 }
 
+const PRISMATIC_TIER_NOTE = [' (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)', ' (Prismatic tier: unlocked only by its Prismatic Quest)'];
 const traits = [];
 const traitNameVi = new Map();
 const traitNameEn = new Map();
@@ -300,13 +302,17 @@ for (const [key, tVi] of Object.entries(traitsVi)) {
     minUnits: b.needed,
     maxUnits: bonuses[i + 1] ? bonuses[i + 1].needed - 1 : 25000,
     style: BLITZ_STYLE_TO_PROJECT[b.style] ?? 1,
+    // Riot: a band's Prismatic tier comes only from its Prismatic Quest
+    ...(BLITZ_STYLE_TO_PROJECT[b.style] === 6 ? { questOnly: true } : {}),
   }));
   const bonusLines = (lang) =>
     bonuses
       .map((b) => {
         const src = (lang === 'en' ? tEn : tVi).bonuses?.find((x) => x.needed === b.needed);
         const txt = cleanText(src?.effect || '', lang);
-        return txt ? `(${b.needed}) ${txt}` : '';
+        // Riot: the Prismatic tier of a band is granted only by its Prismatic Quest, not by unit count
+        const isPrismatic = BLITZ_STYLE_TO_PROJECT[b.style] === 6;
+        return txt ? `(${b.needed}) ${txt}${isPrismatic ? PRISMATIC_TIER_NOTE[lang === 'en' ? 1 : 0] : ''}` : '';
       })
       .filter(Boolean)
       .join('\n');
@@ -408,6 +414,8 @@ for (const key of liveUnitKeys) {
   const st = unitStats.get(key); // only the item suggestions are kept, never its numbers
   const traitKeys = [...uVi.origin, ...uVi.class].filter((t) => traitNameVi.has(t));
   const unlock = unlockVi[key];
+  // Source rendered Health-scaled 2★/3★ numbers with 1★ Health; recompute them from the formulas
+  const abilityFixes = starScaledFixes(uEn.ability, uVi.stats?.defense?.health);
   champions.push({
     apiName: key,
     name: uVi.name,
@@ -438,9 +446,9 @@ for (const key of liveUnitKeys) {
     },
     ability: {
       name: uVi.ability?.name || '',
-      desc: VI_OVERRIDES.abilities[key] ?? cleanText(uVi.ability?.description),
+      desc: applyStarScaledFixes(VI_OVERRIDES.abilities[key] ?? cleanText(uVi.ability?.description), abilityFixes),
       nameEn: uEn.ability?.name || '',
-      descEn: cleanText(uEn.ability?.description, 'en'),
+      descEn: applyStarScaledFixes(cleanText(uEn.ability?.description, 'en'), abilityFixes),
       icon: abilityIconByKey.get(key) || ddragonAbilityIcon(uEn.name, uEn.ability?.name),
     },
     ...BASELINE,
