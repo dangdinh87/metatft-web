@@ -1,0 +1,74 @@
+[
+  {
+    "id": "112",
+    "name": "K/DA Tại Đồng Quy Giới",
+    "src": "/art/roll-academy/arenas/112.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/112.png"
+  },
+  {
+    "id": "1025",
+    "name": "Đỉnh Cực Quang",
+    "src": "/art/roll-academy/arenas/1025.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/1025.png"
+  },
+  {
+    "id": "1018",
+    "name": "Phòng Trà Yên Bình",
+    "src": "/art/roll-academy/arenas/1018.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/1018.png"
+  },
+  {
+    "id": "1022",
+    "name": "Vọng Đài Shurima",
+    "src": "/art/roll-academy/arenas/1022.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/1022.png"
+  },
+  {
+    "id": "1003",
+    "name": "Quán Giọt Cuối Cùng",
+    "src": "/art/roll-academy/arenas/1003.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/1003.png"
+  },
+  {
+    "id": "1030",
+    "name": "Đường Phố Phong Cách Graffiti",
+    "src": "/art/roll-academy/arenas/1030.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/1030.png"
+  },
+  {
+    "id": "1026",
+    "name": "Tinh Tú Hắc Ám",
+    "src": "/art/roll-academy/arenas/1026.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/1026.png"
+  },
+  {
+    "id": "42",
+    "name": "Sân Đấu Tiệc Bãi Biển",
+    "src": "/art/roll-academy/arenas/42.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/42.png"
+  },
+  {
+    "id": "47",
+    "name": "Quán Rượu Viễn Tây",
+    "src": "/art/roll-academy/arenas/47.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/47.png"
+  },
+  {
+    "id": "52",
+    "name": "Phòng Tập của Vi",
+    "src": "/art/roll-academy/arenas/52.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/52.png"
+  },
+  {
+    "id": "67",
+    "name": "Thánh Địa Thần Long",
+    "src": "/art/roll-academy/arenas/67.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/67.png"
+  },
+  {
+    "id": "1023",
+    "name": "Chân Trời Mộng Ước",
+    "src": "/art/roll-academy/arenas/1023.webp",
+    "source": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-arena/1023.png"
+  }
+]

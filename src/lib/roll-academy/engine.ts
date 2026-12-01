@@ -2,6 +2,7 @@ import { copiesForStars, getOwnedCopies, planPurchase } from './inventory';
 import { createActor, createOpponents, placeStartingCopies, playOpponentTurn } from './opponents';
 import { buildScenario } from './scenarios';
 import { ACADEMY_COSTS, replaceShop } from './shop';
+import { actionSubject, timelineEvent } from './timeline';
 import { buyOffer, buyXp, moveUnit, sellUnit } from './transactions';
 import type {
   AcademyAction, AcademyChampion, AcademyCost, AcademyRules, ActionResult, Actor,
@@ -50,7 +51,7 @@ function createMetrics(targetIds: readonly string[]): SessionMetrics {
     rolls: 0, goldSpent: 0, targetsSeen: 0, targetsBought: 0, scoredTargetsBought: 0, targetsMissed: 0, wrongPurchases: 0,
     benchFullAttempts: 0, insufficientGoldAttempts: 0, refreshesWithBuyableTarget: 0,
     deliberateSkips: 0, surplusTargetOffers: 0, unavailableTargetOffers: 0, reactionTimesMs: [],
-    targets: Object.fromEntries(targetIds.map(id => [id, { appeared: 0, bought: 0 }])),
+    targets: Object.fromEntries(targetIds.map(id => [id, { appeared: 0, bought: 0, missed: 0 }])),
   };
 }
 
@@ -82,6 +83,7 @@ export function createSession(rules: AcademyRules, roster: readonly AcademyChamp
     status: 'active',
     lastResult: OK,
     metrics: createMetrics(scenario.targetIds),
+    timeline: [],
   };
 
   for (const id of scenario.targetIds) {
@@ -137,12 +139,14 @@ function accountForDepartingOffers(state: Session, isManualRefresh: boolean): vo
   const goal = copiesForStars(state.scenario.targetStars);
   for (let slot = 0; slot < state.player.shop.length; slot++) {
     const offer = state.player.shop[slot];
-    if (!offer || !targetCounter(state, offer.championId)) continue;
+    const counter = offer && targetCounter(state, offer.championId);
+    if (!offer || !counter) continue;
     if (offer.skipped) state.metrics.deliberateSkips++;
     else if (state.scenario.mode !== 'reaction' && getOwnedCopies(hypothetical, offer.championId) >= goal) {
       state.metrics.surplusTargetOffers++;
     } else if (buyOffer(state, hypothetical, slot).ok) {
       state.metrics.targetsMissed++;
+      counter.missed++;
     } else state.metrics.unavailableTargetOffers++;
   }
 }
@@ -278,12 +282,15 @@ export function applyAction(state: Session, action: AcademyAction, elapsedMs = s
   };
   runScheduledTurns(next, time);
   if (action.type === 'advance') return next;
+  const before = { subject: actionSubject(next, action), bought: next.metrics.targetsBought, missed: next.metrics.targetsMissed };
   const result = next.status === 'finished' ? { ok: false, reason: 'finished' } as const : applyPlayerAction(next, action);
   if (!result.ok) {
     if (result.reason === 'bench') next.metrics.benchFullAttempts++;
     if (result.reason === 'gold' && action.type === 'buy') next.metrics.insufficientGoldAttempts++;
   }
   next.lastResult = result;
+  const event = result.ok ? timelineEvent(next, action, before) : null;
+  if (event) next.timeline = [...next.timeline, event];
   return next;
 }
 

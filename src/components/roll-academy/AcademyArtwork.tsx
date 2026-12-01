@@ -1,11 +1,14 @@
 import { useState, type CSSProperties } from 'react';
-import { getCostColor } from '../../data/gameData';
+import { COST_HUES, getCostColor } from '../../data/gameData';
 import { getAcademyAsset, hasAcademyAssetFailed, markAcademyAssetFailed, type AcademyAssetType } from '../../lib/roll-academy/academy-assets';
 import type { AcademyRules } from '../../lib/roll-academy/types';
 
+/** The cost colour as `r,g,b`, for frames that read `rgb(var(--cost-rgb))`. */
+export const costStyle = (cost = 1) => ({ '--cost-rgb': (COST_HUES[Math.min(Math.max(cost, 1), 5)] ?? COST_HUES[5]).rgb }) as CSSProperties;
+
 export function artworkStyle(id: string, cost = 1) {
   const sum = [...id].reduce((hash, value) => (Math.imul(hash, 31) + value.charCodeAt(0)) >>> 0, 0);
-  return { '--unit-hue': sum % 360, '--unit-type': sum % 4, '--rarity': getCostColor(cost).border } as CSSProperties;
+  return { '--unit-hue': sum % 360, '--unit-type': sum % 4, '--rarity': getCostColor(cost).border, ...costStyle(cost) } as CSSProperties;
 }
 
 export function AcademyAssetImage({ url, onFailure }: { url: string | undefined; onFailure?: () => void }) {

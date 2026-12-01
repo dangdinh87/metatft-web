@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import type { AcademyChampion, AcademyDifficulty, AcademyRules, LobbyPreset } from '../../lib/roll-academy/types';
+import { ChevronIcon } from '../common/ui-icons';
 import { TftSelect } from '../primitives/TftSelect';
 import { academyLobbyName, useAcademyNames } from './academy-display';
 import type { ChallengeDef } from './challenge-catalog';
@@ -34,7 +35,7 @@ function NumberField({ label, value, onChange, min, max }: {
   );
 }
 
-/** Everything the quick strip leaves out: lobby, difficulty, exact numbers, seed, pool and owned copies. */
+/** Everything the quick setup leaves out: lobby, difficulty, exact numbers, seed, pool and owned copies. */
 export function AdvancedSetup({ def, state, set, rules, roster, onLobby }: {
   def: ChallengeDef;
   state: SetupState;
@@ -54,7 +55,7 @@ export function AdvancedSetup({ def, state, set, rules, roster, onLobby }: {
 
   return (
     <details className="ra-preferences ra-advanced">
-      <summary>{tx('Advanced', 'Tùy chỉnh nâng cao')}</summary>
+      <summary>{tx('Advanced', 'Tùy chỉnh nâng cao')}<ChevronIcon className="ra-advanced-chevron" /></summary>
       <div className="ra-preferences-body">
         <div className="ra-setup-fields">
           <div className="ra-field">

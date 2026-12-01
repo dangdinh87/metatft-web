@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { applyAction, createSession, getOwnedCopies, getPoolSnapshot, getRemainingMs } from '../src/lib/roll-academy/engine';
-import { buildReport } from '../src/lib/roll-academy/report';
+import { buildReport, coachingFindings, comparisonKey, gradeFor, previousBest } from '../src/lib/roll-academy/report';
 import { starUpPreview } from '../src/lib/roll-academy/inventory';
 import { SET19_ACADEMY_RULES, interestFor, streakGoldFor } from '../src/lib/roll-academy/rules';
 import { TACTICIANS, assignTacticians } from '../src/lib/roll-academy/tacticians';
+import { ARENAS, DEFAULT_ARENA_ID, SEASON_ART, arenaById, isArenaId } from '../src/lib/roll-academy/arenas';
 import { sellValue } from '../src/lib/roll-academy/transactions';
 import { buildDailyScenario } from '../src/lib/roll-academy/scenarios';
 import { academyFeedback } from '../src/components/roll-academy/academy-audio';
+import { MUSIC_TRACK_IDS, isMusicTrackId, scheduleBar } from '../src/components/roll-academy/academy-music';
+import {
+  DEFAULT_SETTINGS, LEGACY_SETTINGS_KEY, SETTINGS_KEY, parseAcademySettings, readAcademySettings, recordAcademySession, writeAcademySettings,
+} from '../src/components/roll-academy/academy-storage';
 import type { AcademyAction, AcademyChampion, AcademyCost, AcademyRules, ScenarioDraft, Session } from '../src/lib/roll-academy/types';
 
 const rules = SET19_ACADEMY_RULES;
@@ -515,4 +521,241 @@ test('lobby legends: the player keeps one, bots get distinct ones, and the same 
   assert.equal(custom.player.id, chosen.id);
   assert.ok(!custom.bots.some(bot => bot.id === chosen.id), 'the player legend is never reused by a bot');
   assert.equal(assignTacticians('seed-a', 7, 'unknown').player.id, TACTICIANS[0].id);
+});
+
+test('legend picks: every legend works for the player and no bot ever shares it', () => {
+  for (const seed of ['seed-a', 'seed-b', 'daily:2026-11-30']) {
+    for (const legend of TACTICIANS) {
+      const { player, bots } = assignTacticians(seed, 7, legend.id);
+      assert.equal(player.id, legend.id);
+      assert.equal(new Set([player, ...bots].map(item => item.id)).size, 8, `${legend.name} / ${seed}: all eight rows differ`);
+    }
+  }
+  // Changing your legend mid-round must not reshuffle the lobby: at most the one bot that held it is replaced
+  const before = new Set(assignTacticians('seed-a', 7, TACTICIANS[0].id).bots.map(item => item.id));
+  const after = new Set(assignTacticians('seed-a', 7, TACTICIANS[3].id).bots.map(item => item.id));
+  assert.ok([...before].filter(id => !after.has(id)).length <= 1);
+});
+
+test('arenas: 12 official maps with unique ids, real files and a safe default', () => {
+  assert.equal(ARENAS.length, 12);
+  assert.equal(new Set(ARENAS.map(arena => arena.id)).size, 12);
+  for (const arena of ARENAS) {
+    assert.ok(existsSync(`public${arena.src}`), `${arena.id} image exists`);
+    assert.equal(arenaById(arena.id)?.src, arena.src);
+    assert.ok(isArenaId(arena.id));
+  }
+  assert.ok(existsSync(`public${SEASON_ART}`));
+  assert.ok(isArenaId(DEFAULT_ARENA_ID));
+  assert.equal(arenaById(DEFAULT_ARENA_ID), undefined, 'the default arena is the key art, not a map');
+  for (const bad of ['dusk', 'ember', 'glacier', '', '../x', 7, null, undefined]) assert.equal(isArenaId(bad), false);
+});
+
+/** Browser storage stand-in: a Map, or a store that throws like a blocked/private-mode one. */
+function withStorage(initial: Record<string, string>, run: (store: Map<string, string>) => void, broken = false) {
+  const store = new Map(Object.entries(initial));
+  const stub = broken
+    ? { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } }
+    : { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); } };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { value: stub, configurable: true });
+  try { run(store); } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
+}
+
+test('settings defaults: nothing stored, junk stored, or storage blocked all give the defaults without throwing', () => {
+  assert.deepEqual(parseAcademySettings(null, null), DEFAULT_SETTINGS);
+  assert.equal(DEFAULT_SETTINGS.arena, DEFAULT_ARENA_ID);
+  assert.equal(DEFAULT_SETTINGS.sound, false, 'sound stays opt-in');
+  for (const junk of ['{oops', 'null', '42', '"text"', '[]', '[1,2]', '{"shortcuts":5,"masterVolume":"loud","arena":{},"quality":9}']) {
+    withStorage({ [SETTINGS_KEY]: junk, [LEGACY_SETTINGS_KEY]: junk }, () => {
+      assert.deepEqual(readAcademySettings(), DEFAULT_SETTINGS, `junk ${junk}`);
+    });
+  }
+  withStorage({}, () => {
+    assert.deepEqual(readAcademySettings(), DEFAULT_SETTINGS);
+    assert.doesNotThrow(() => writeAcademySettings(DEFAULT_SETTINGS));
+  }, true);
+});
+
+test('settings v2: every field is validated on its own', () => {
+  const good = { ...DEFAULT_SETTINGS, arena: ARENAS[3].id, tacticianId: TACTICIANS[6].id, musicTrack: 'lofi' as const, sound: true, music: false, showOdds: false };
+  assert.deepEqual(parseAcademySettings(good), good, 'a valid record survives untouched');
+  const mixed = parseAcademySettings({
+    ...good, arena: 'deleted-map', tacticianId: 'nobody', musicTrack: 'metal', masterVolume: 7, sfxVolume: -3, musicVolume: Number.NaN,
+    quality: 'ultra', effects: 'yes', showSellValue: null, shortcuts: { refresh: 'KeyD', sell: 'KeyD', buyXp: 'KeyF', assign: 'KeyW' },
+  });
+  assert.equal(mixed.arena, DEFAULT_ARENA_ID);
+  assert.equal(mixed.tacticianId, DEFAULT_SETTINGS.tacticianId);
+  assert.equal(mixed.musicTrack, DEFAULT_SETTINGS.musicTrack);
+  assert.equal(mixed.masterVolume, 1);
+  assert.equal(mixed.sfxVolume, 0);
+  assert.equal(mixed.musicVolume, DEFAULT_SETTINGS.musicVolume);
+  assert.equal(mixed.quality, 'medium');
+  assert.equal(mixed.effects, true);
+  assert.equal(mixed.showSellValue, true);
+  assert.deepEqual(mixed.shortcuts, DEFAULT_SETTINGS.shortcuts, 'duplicate keys fall back as a set');
+  assert.equal(mixed.sound, true, 'valid fields next to bad ones are kept');
+  assert.equal(mixed.music, false);
+  assert.equal(mixed.showOdds, false);
+});
+
+test('settings v1 -> v2: old choices carry over, old abstract arenas reset, music starts off', () => {
+  const v1 = {
+    shortcuts: { refresh: 'KeyQ', sell: 'KeyE', buyXp: 'KeyF', assign: 'KeyZ' },
+    sound: true, masterVolume: 0.3, sfxVolume: 0.9, effects: false, quality: 'high', arena: 'ember',
+  };
+  const moved = parseAcademySettings(null, v1);
+  assert.deepEqual(moved.shortcuts, v1.shortcuts);
+  assert.equal(moved.sound, true);
+  assert.equal(moved.masterVolume, 0.3);
+  assert.equal(moved.sfxVolume, 0.9);
+  assert.equal(moved.effects, false);
+  assert.equal(moved.quality, 'high');
+  assert.equal(moved.arena, DEFAULT_ARENA_ID, 'dusk/ember/glacier were palettes, not maps');
+  assert.equal(moved.music, false, 'a returning player did not opt in to music');
+  assert.equal(moved.musicTrack, DEFAULT_SETTINGS.musicTrack);
+  assert.equal(moved.tacticianId, DEFAULT_SETTINGS.tacticianId);
+  assert.equal(moved.showOdds && moved.showSellValue && moved.highlightTargets, true, 'new display options default on');
+  // v1 only ever reserved three keys: a profile without `assign` keeps them and gets a free fourth
+  const threeKeys = parseAcademySettings(null, { shortcuts: { refresh: 'KeyW', sell: 'KeyE', buyXp: 'KeyF' } });
+  assert.deepEqual(threeKeys.shortcuts, { refresh: 'KeyW', sell: 'KeyE', buyXp: 'KeyF', assign: 'KeyR' });
+  // a v2 record always wins over a leftover v1 one
+  assert.equal(parseAcademySettings({ ...DEFAULT_SETTINGS, quality: 'low' }, v1).quality, 'low');
+});
+
+test('settings storage: read migrates v1 in place, write only touches v2 and round-trips', () => {
+  const v1 = { sound: true, masterVolume: 0.2, arena: 'glacier', quality: 'low' };
+  withStorage({ [LEGACY_SETTINGS_KEY]: JSON.stringify(v1) }, store => {
+    const migrated = readAcademySettings();
+    assert.equal(migrated.masterVolume, 0.2);
+    assert.equal(migrated.arena, DEFAULT_ARENA_ID);
+    assert.equal(store.has(SETTINGS_KEY), false, 'reading never writes');
+    const next = { ...migrated, arena: ARENAS[0].id, tacticianId: TACTICIANS[2].id, musicTrack: 'synth' as const };
+    writeAcademySettings(next);
+    assert.deepEqual(JSON.parse(store.get(SETTINGS_KEY)!), next);
+    assert.equal(store.get(LEGACY_SETTINGS_KEY), JSON.stringify(v1), 'the v1 record is left alone');
+    assert.deepEqual(readAcademySettings(), next);
+  });
+});
+
+/** Minimal AudioContext stand-in that records every scheduled note so the music generator can run in Node. */
+function fakeAudio() {
+  const starts: number[] = [];
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
+  const node = (record = false) => {
+    const self: Record<string, unknown> = {
+      frequency: param(), gain: param(), detune: param(), Q: param(), type: '', onended: null,
+      connect: (next: unknown) => next, disconnect() {}, stop() {},
+      start: (at: number) => { if (record) starts.push(at); },
+    };
+    return self;
+  };
+  const ctx = {
+    createOscillator: () => node(true), createGain: () => node(), createBiquadFilter: () => node(), createBufferSource: () => node(true),
+  } as unknown as BaseAudioContext;
+  return { ctx, starts, noise: { duration: 1 } as unknown as AudioBuffer };
+}
+
+test('music: three original loops schedule a bounded, deterministic bar of notes', () => {
+  assert.deepEqual([...MUSIC_TRACK_IDS], ['chill', 'lofi', 'synth']);
+  assert.equal(isMusicTrackId('lofi'), true);
+  for (const bad of ['', 'metal', 3, null]) assert.equal(isMusicTrackId(bad), false);
+  const bpm = { chill: 68, lofi: 76, synth: 100 };
+  for (const id of MUSIC_TRACK_IDS) {
+    for (let bar = 0; bar < 8; bar++) {
+      const a = fakeAudio();
+      const length = scheduleBar(id, a.ctx, {} as AudioNode, a.noise, 10, bar);
+      assert.ok(Math.abs(length - 240 / bpm[id]) < 1e-9, `${id} bar length`);
+      assert.ok(a.starts.length > 4 && a.starts.length <= 70, `${id} bar ${bar}: ${a.starts.length} voices keeps CPU low`);
+      assert.ok(a.starts.every(time => time >= 10 - 1e-9 && time < 10 + length), `${id} bar ${bar}: every note starts inside its bar`);
+      const again = fakeAudio();
+      scheduleBar(id, again.ctx, {} as AudioNode, again.noise, 10, bar);
+      assert.deepEqual(again.starts, a.starts, `${id} bar ${bar} is deterministic`);
+    }
+  }
+});
+
+test('report timeline: every successful roll, buy, sale and XP buy is logged with the gold left after it', () => {
+  let state = fixture({ gold: 10, level: 5 });
+  assert.deepEqual(state.timeline, []);
+  state = applyAction(state, { type: 'buy', slot: 0 }, 400);
+  state = applyAction(state, { type: 'refresh' }, 900);
+  state = applyAction(state, { type: 'buyXp' }, 1200);
+  state = applyAction(state, { type: 'sell', at: { zone: 'bench', index: 0 } }, 1500);
+  state = applyAction(state, { type: 'buy', slot: 99 }, 1600);
+  state = applyAction(state, { type: 'advance' }, 1700);
+  assert.deepEqual(state.timeline.map(event => [event.kind, event.t, event.gold]), [['buy', 400, 9], ['roll', 900, 7], ['xp', 1200, 3], ['sell', 1500, 4]]);
+  assert.deepEqual([state.timeline[0].championId, state.timeline[0].target, state.timeline[0].reactionMs], ['alpha', true, 400]);
+  assert.equal(state.timeline[3].championId, 'alpha');
+  assert.equal(buildReport(state).timeline, state.timeline);
+});
+
+test('report: per-target misses add up, rolls log what they left behind, fastest reaction comes from target buys', () => {
+  let state = fixture({ gold: 20, level: 5 });
+  state = applyAction(state, { type: 'refresh' }, 300);
+  state = applyAction(state, { type: 'buy', slot: 0 }, 900);
+  state = applyAction(state, { type: 'buy', slot: 1 }, 1500);
+  state = applyAction(state, { type: 'finish' }, 2000);
+  const report = buildReport(state);
+  assert.equal(report.targets[0].missed, report.targetsMissed);
+  assert.ok(report.targetsMissed > 0);
+  assert.equal(state.timeline[0].missed, 3, 'rolling past the opening shop leaves the three copies a 2-star needs');
+  const reactions = state.timeline.flatMap(event => event.reactionMs === undefined ? [] : [event.reactionMs]);
+  assert.equal(report.targets[0].fastestReactionMs, Math.min(...reactions));
+  assert.equal(report.targets[0].firstBuyMs, reactions[0]);
+  const rolled = applyAction(applyAction(fixture({ gold: 20, level: 5 }), { type: 'refresh' }, 300), { type: 'refresh' }, 700);
+  assert.equal(rolled.timeline[1].missed, 3, 'each roll over a buyable shop logs what it left');
+  assert.equal(rolled.metrics.targetsMissed, 6);
+});
+
+test('report: letter grade floors are S 90, A 80, B 65, C 50 and a missing score has no grade', () => {
+  assert.equal(gradeFor(null), null);
+  const expected: [number, string][] = [[100, 'S'], [90, 'S'], [89, 'A'], [80, 'A'], [79, 'B'], [65, 'B'], [64, 'C'], [50, 'C'], [49, 'D'], [0, 'D']];
+  for (const [score, grade] of expected) assert.equal(gradeFor(score), grade, `score ${score}`);
+});
+
+test('report: interest given up is interest on the starting gold minus interest on what is left', () => {
+  let state = fixture({ gold: 50, level: 5 });
+  assert.equal(buildReport(applyAction(state, { type: 'finish' }, 100)).interestLost, 0);
+  for (let roll = 1; roll <= 6; roll++) state = applyAction(state, { type: 'refresh' }, roll * 100);
+  assert.equal(state.player.gold, 38);
+  assert.equal(buildReport(applyAction(state, { type: 'finish' }, 900)).interestLost, 2);
+});
+
+test('report: previous best only counts earlier scored runs of the same challenge under the same rules', () => {
+  const key = comparisonKey(fixture().scenario);
+  const run = (score: number | null, comparison = key, version = 'v1') => ({ score, comparison, version });
+  assert.equal(previousBest([], key, 'v1'), null);
+  assert.equal(previousBest([run(null), run(40, 'other'), run(90, key, 'v0')], key, 'v1'), null);
+  assert.equal(previousBest([run(40), run(72), run(55), run(100, 'other')], key, 'v1'), 72);
+  assert.equal(comparisonKey(fixture({ seed: 'one' }).scenario), comparisonKey(fixture({ seed: 'two' }).scenario), 'the seed is not part of the challenge');
+  const state = applyAction(fixture(), { type: 'finish' }, 100);
+  withStorage({}, () => {
+    assert.equal(recordAcademySession('run-1', state, buildReport(state))[0].comparison, comparisonKey(state.scenario), 'matches what history stores');
+  });
+});
+
+test('report coaching: worst findings first, at most three, each tied to the data', () => {
+  let state = fixture({ gold: 20, level: 5 });
+  state = applyAction(state, { type: 'refresh' }, 300);
+  state = applyAction(state, { type: 'refresh' }, 700);
+  state = applyAction(state, { type: 'finish' }, 1000);
+  const report = buildReport(state);
+  const findings = coachingFindings(state, report);
+  assert.ok(findings.length >= 1 && findings.length <= 3);
+  assert.deepEqual(findings[0], { kind: 'missed', championId: 'alpha', count: report.targetsMissed, weight: 30 + 10 * report.targetsMissed });
+  assert.deepEqual([...findings].sort((a, b) => b.weight - a.weight), findings);
+
+  let clean = fixture({ gold: 20, level: 5, targetStars: 1 });
+  clean = applyAction(clean, { type: 'buy', slot: 0 }, 200);
+  clean = applyAction(clean, { type: 'finish' }, 300);
+  assert.deepEqual(coachingFindings(clean, buildReport(clean)), [], 'a clean run has nothing to fix');
+
+  let slow = fixture({ gold: 20, level: 5, targetStars: 1 });
+  slow = applyAction(slow, { type: 'buy', slot: 0 }, 2100);
+  slow = applyAction(slow, { type: 'finish' }, 2200);
+  assert.deepEqual(coachingFindings(slow, buildReport(slow)).map(finding => finding.kind), ['slow']);
 });

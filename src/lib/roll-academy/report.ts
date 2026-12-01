@@ -1,6 +1,7 @@
 import { getPoolSnapshot } from './engine';
 import { copiesForStars } from './inventory';
-import type { Session } from './types';
+import { interestFor, SET19_ECONOMY } from './rules';
+import type { Session, TrainingScenario } from './types';
 
 function median(values: readonly number[]): number | null {
   if (values.length === 0) return null;
@@ -9,12 +10,47 @@ function median(values: readonly number[]): number | null {
   return sorted.length % 2 === 1 ? sorted[upperCenter] : (sorted[upperCenter - 1] + sorted[upperCenter]) / 2;
 }
 
+export type Grade = 'S' | 'A' | 'B' | 'C' | 'D';
+
+/** Letter grade floors on the 0-100 skill score: S 90+, A 80+, B 65+, C 50+, otherwise D. No score, no grade. */
+export const GRADE_FLOORS: readonly (readonly [Grade, number])[] = [['S', 90], ['A', 80], ['B', 65], ['C', 50]];
+
+export function gradeFor(score: number | null): Grade | null {
+  if (score === null) return null;
+  return GRADE_FLOORS.find(([, floor]) => score >= floor)?.[0] ?? 'D';
+}
+
+/** Runs of the same challenge share this key; it must match what `recordAcademySession` stores as `comparison`. */
+export function comparisonKey(scenario: TrainingScenario): string {
+  return JSON.stringify({ ...scenario, seed: undefined });
+}
+
+/** Best score among earlier runs of the same challenge under the same rules, or null for a first attempt. */
+export function previousBest(
+  older: readonly { score: number | null; comparison?: string; version: string }[],
+  key: string,
+  version: string,
+): number | null {
+  let best: number | null = null;
+  for (const entry of older) {
+    if (entry.comparison !== key || entry.version !== version || entry.score === null) continue;
+    if (best === null || entry.score > best) best = entry.score;
+  }
+  return best;
+}
+
+/** Slowest first purchase of a target worth coaching, in ms. */
+export const SLOW_FIRST_BUY_MS = 1_500;
+
 export function buildReport(state: Session) {
   const { metrics, scenario } = state;
   const pool = getPoolSnapshot(state);
   const goalCopies = copiesForStars(scenario.targetStars);
   const targets = scenario.targetIds.map(championId => {
     const entry = pool.find(value => value.championId === championId)!;
+    const reactions = state.timeline.flatMap(event => (
+      event.kind === 'buy' && event.target && event.championId === championId && event.reactionMs !== undefined ? [event.reactionMs] : []
+    ));
     return {
       championId, goalCopies,
       ownedCopies: entry.playerCopies,
@@ -23,6 +59,10 @@ export function buildReport(state: Session) {
       opponentCopies: entry.opponentCopies,
       appeared: metrics.targets[championId].appeared,
       bought: metrics.targets[championId].bought,
+      missed: metrics.targets[championId].missed,
+      /** Quickest purchase of this champion, and the very first one (the "did you spot it" time). */
+      fastestReactionMs: reactions.length > 0 ? Math.min(...reactions) : null,
+      firstBuyMs: reactions.length > 0 ? reactions[0] : null,
     };
   });
   const achieved = targets.reduce((total, target) => total + Math.min(goalCopies, target.ownedCopies), 0);
@@ -53,9 +93,61 @@ export function buildReport(state: Session) {
     surplusTargetOffers: metrics.surplusTargetOffers,
     unavailableTargetOffers: metrics.unavailableTargetOffers,
     score,
+    grade: gradeFor(score),
+    /** Of the target offers that could be bought, the share that was; null when none could. */
+    hitRatePct: actionable === 0 ? null : Math.round(100 * metrics.scoredTargetsBought / actionable),
+    /** Round income given up: interest on the starting gold minus interest on what is left. */
+    interestLost: Math.max(0, interestFor(scenario.gold, state.rules) - interestFor(state.player.gold, state.rules)),
     completionPct: Math.round(100 * achieved / (goalCopies * targets.length)),
+    completed: targets.every(target => target.ownedCopies >= goalCopies),
     contestingOpponents: state.opponents.filter(opponent => opponent.archetype === 'contester').length,
     targets,
+    timeline: state.timeline,
     finishReason: state.finishReason ?? 'manual' as const,
   };
+}
+
+type Report = ReturnType<typeof buildReport>;
+
+export type Finding =
+  | { kind: 'missed'; championId: string; count: number; weight: number }
+  | { kind: 'slow'; championId: string; ms: number; weight: number }
+  | { kind: 'offTarget'; count: number; gold: number; weight: number }
+  | { kind: 'bench'; count: number; weight: number }
+  | { kind: 'broke'; count: number; weight: number }
+  | { kind: 'interest'; gold: number; belowGold: number; atMs: number; weight: number }
+  | { kind: 'idle'; gold: number; weight: number };
+
+/** The few concrete things the data says to fix, worst first. Wording lives in the UI. */
+export function coachingFindings(state: Session, report: Report, limit = 3): Finding[] {
+  const out: Finding[] = [];
+  for (const target of report.targets) {
+    if (target.missed > 0) out.push({ kind: 'missed', championId: target.championId, count: target.missed, weight: 30 + 10 * target.missed });
+  }
+  const slowest = report.targets.reduce<Report['targets'][number] | null>((worst, target) => (
+    target.firstBuyMs !== null && target.firstBuyMs >= SLOW_FIRST_BUY_MS && (!worst || target.firstBuyMs > worst.firstBuyMs!) ? target : worst
+  ), null);
+  if (slowest) {
+    out.push({ kind: 'slow', championId: slowest.championId, ms: slowest.firstBuyMs!, weight: 20 + Math.min(20, (slowest.firstBuyMs! - SLOW_FIRST_BUY_MS) / 100) });
+  }
+  if (report.wrongPurchases > 0) {
+    const gold = state.timeline.reduce((sum, event) => (
+      event.kind === 'buy' && !event.target && event.championId ? sum + (state.champions[event.championId]?.cost ?? 0) : sum
+    ), 0);
+    out.push({ kind: 'offTarget', count: report.wrongPurchases, gold, weight: 20 + 5 * report.wrongPurchases });
+  }
+  if (report.benchFullAttempts > 0) out.push({ kind: 'bench', count: report.benchFullAttempts, weight: 25 + 5 * report.benchFullAttempts });
+  if (report.insufficientGoldAttempts > 0) out.push({ kind: 'broke', count: report.insufficientGoldAttempts, weight: 15 + 5 * report.insufficientGoldAttempts });
+  if (state.scenario.mode !== 'reaction' && !report.completed) {
+    const startInterest = interestFor(state.scenario.gold, state.rules);
+    const drop = state.timeline.find(event => interestFor(event.gold, state.rules) < startInterest);
+    if (drop && report.interestLost > 0) {
+      const step = (state.rules.economy ?? SET19_ECONOMY).interestStepGold;
+      out.push({ kind: 'interest', gold: report.interestLost, belowGold: startInterest * step, atMs: drop.t, weight: 22 });
+    }
+    if (report.finishReason === 'timer' && report.goldRemaining >= state.rules.refreshCost) {
+      out.push({ kind: 'idle', gold: report.goldRemaining, weight: 28 });
+    }
+  }
+  return out.sort((a, b) => b.weight - a.weight).slice(0, limit);
 }

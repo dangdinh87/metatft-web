@@ -1,4 +1,5 @@
 import type { AcademyAction, Session } from '../../lib/roll-academy/types';
+import { createMusicPlayer } from './academy-music';
 import type { AcademySettings } from './academy-storage';
 
 const tones = {
@@ -7,7 +8,11 @@ const tones = {
   star3: [440, 554, 659, 880], level: [330, 440, 660],
   lock: [260, 310], gold: [138, 110], bench: [120, 145],
   warning: [700], end: [660, 440, 330],
+  // Challenge tiles on the setup screen: a barely-there tick on hover, a short low thock on press
+  tick: [1480], thock: [168, 126],
 } as const;
+/** Cues quieter / shorter than the 0.1 peak and 90ms of the rest (seconds). */
+const SOFT: Partial<Record<AcademyCue, { peak: number; length: number }>> = { tick: { peak: 0.022, length: 0.045 }, thock: { peak: 0.085, length: 0.075 } };
 export type AcademyCue = keyof typeof tones;
 
 export function academyFeedback(before: Session, after: Session, action: AcademyAction): AcademyCue | undefined {
@@ -35,31 +40,78 @@ export function academyFeedback(before: Session, after: Session, action: Academy
   }
 }
 
+/** What the page wants from the music right now; the engine combines it with the saved settings. */
+export interface MusicRequest { playing: boolean; ducked: boolean }
+
+/**
+ * The loops are written quiet (about -28 dBFS RMS, peaks under 0.4) so layers never clip; this lifts them to a
+ * background level that still sits under the effects at the default slider position.
+ */
+const MUSIC_MIX = 2;
+const DUCK_LEVEL = 0.5;
+
 export function createAcademyAudio() {
   let context: AudioContext | undefined;
-  let output: GainNode | undefined;
-  let settings: Pick<AcademySettings, 'sound' | 'masterVolume' | 'sfxVolume'> | undefined;
+  let sfx: GainNode | undefined;
+  let master: GainNode | undefined;
+  let musicBus: GainNode | undefined;
+  let duck: GainNode | undefined;
+  let player: ReturnType<typeof createMusicPlayer> | undefined;
+  let settings: AcademySettings | undefined;
+  let request: MusicRequest = { playing: false, ducked: false };
   const voices = new Set<OscillatorNode>();
+
+  function levels() {
+    if (!context || !settings || !master || !sfx || !musicBus || !duck) return;
+    const now = context.currentTime;
+    master.gain.setTargetAtTime(settings.sound ? settings.masterVolume : 0, now, 0.012);
+    sfx.gain.setTargetAtTime(settings.sfxVolume, now, 0.012);
+    musicBus.gain.setTargetAtTime(settings.musicVolume * MUSIC_MIX, now, 0.05);
+    duck.gain.setTargetAtTime(request.ducked ? DUCK_LEVEL : 1, now, 0.35);
+  }
+
+  /** Starts, switches or stops the loop so it matches settings + request. Idempotent, cheap to call often. */
+  function syncMusic() {
+    if (!context || !player || !settings) return;
+    const audible = settings.sound && settings.music && settings.musicVolume > 0 && request.playing && context.state === 'running';
+    player.set(audible ? settings.musicTrack : null);
+  }
+
   return {
     configure(next: AcademySettings) {
       settings = next;
-      if (context && output) output.gain.setTargetAtTime(next.sound ? next.masterVolume * next.sfxVolume : 0, context.currentTime, 0.012);
+      levels();
+      syncMusic();
     },
+    /** Must be called from a user gesture: browsers only let a context start (or resume) after one. */
     unlock() {
       if (!settings?.sound || typeof AudioContext === 'undefined') return;
       try {
         if (!context) {
           context = new AudioContext();
-          output = context.createGain();
-          output.gain.value = settings.masterVolume * settings.sfxVolume;
-          output.connect(context.destination);
+          master = context.createGain();
+          sfx = context.createGain();
+          musicBus = context.createGain();
+          duck = context.createGain();
+          sfx.connect(master);
+          musicBus.connect(duck).connect(master);
+          master.connect(context.destination);
+          player = createMusicPlayer(context, musicBus);
+          levels();
         }
-        if (context.state === 'suspended') void context.resume().catch(() => undefined);
+        if (context.state === 'suspended') {
+          void context.resume().then(() => { levels(); syncMusic(); }, () => undefined);
+        } else syncMusic();
       } catch { /* optional browser audio */ }
+    },
+    music(next: MusicRequest) {
+      request = next;
+      levels();
+      syncMusic();
     },
     play(cue: AcademyCue) {
       const ctx = context;
-      const destination = output;
+      const destination = sfx;
       if (!settings?.sound || !ctx || !destination || voices.size >= 24) return;
       // A suspended context (iOS/Safari interruption) would queue silent voices that never end
       if (ctx.state !== 'running') {
@@ -75,20 +127,23 @@ export function createAcademyAudio() {
         voice.type = cue === 'gold' || cue === 'bench' ? 'triangle' : 'sine';
         voice.frequency.setValueAtTime(pitch, start);
         envelope.gain.setValueAtTime(0.001, start);
-        envelope.gain.linearRampToValueAtTime(0.1, start + 0.009);
-        envelope.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+        const { peak, length } = SOFT[cue] ?? { peak: 0.1, length: 0.09 };
+        envelope.gain.linearRampToValueAtTime(peak, start + 0.009);
+        envelope.gain.exponentialRampToValueAtTime(0.001, start + length);
         voice.connect(envelope).connect(destination);
         voices.add(voice);
         voice.onended = () => { voices.delete(voice); voice.disconnect(); envelope.disconnect(); };
         voice.start(start);
-        voice.stop(start + 0.096);
+        voice.stop(start + length + 0.006);
       });
     },
     close() {
+      player?.dispose();
       if (context && context.state !== 'closed') void context.close().catch(() => undefined);
       voices.clear();
       context = undefined;
-      output = undefined;
+      sfx = master = musicBus = duck = undefined;
+      player = undefined;
     },
   };
 }

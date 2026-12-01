@@ -13,8 +13,10 @@ const LOW_HP = 30;
 const MAX_HP = 100;
 
 /** Lobby list like the game's: Little Legend avatars, ordered by HP, thin HP bars, contested targets beside the bot. */
-export function AcademyLobby({ session, scout, canScout, onScout }: {
+export function AcademyLobby({ session, legendId, scout, canScout, onScout }: {
   session: Session;
+  /** The player's Little Legend from settings; bots never get the same one. */
+  legendId?: string;
   scout: number | null;
   canScout: boolean;
   onScout: (index: number | null) => void;
@@ -22,8 +24,8 @@ export function AcademyLobby({ session, scout, canScout, onScout }: {
   const name = useAcademyNames();
   const { seed, targetIds, level } = session.scenario;
   const legends = useMemo(
-    () => assignTacticians(seed, session.opponents.length, session.scenario.tacticianId),
-    [seed, session.opponents.length, session.scenario.tacticianId],
+    () => assignTacticians(seed, session.opponents.length, legendId ?? session.scenario.tacticianId),
+    [seed, session.opponents.length, legendId, session.scenario.tacticianId],
   );
   // HP is illustrative (the practice round has no combat); the list still sorts by it so a live value would reorder rows
   const rows = [
@@ -38,7 +40,6 @@ export function AcademyLobby({ session, scout, canScout, onScout }: {
 
   return (
     <aside className="ra2-rail ra2-lobby" aria-label={tx('Simulated players', 'Người chơi mô phỏng')}>
-      <h2>{tx('Lobby', 'Lobby')} <small>{tx('HP', 'Máu')}</small></h2>
       {rows.map(row => {
         const mine = row.index === null;
         const owner = mine ? { 'data-academy-own': '' } : { 'data-academy-scout': row.index };

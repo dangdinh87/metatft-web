@@ -28,7 +28,7 @@ export function TargetPicker({ rules, roster, targetIds, single, onToggle }: {
   });
   return (
     <div className="ra-picker">
-      <TftSearchInput value={search} onChange={setSearch} aria-label={tx('Find a champion', 'Tìm tướng')} placeholder={tx('Find a champion…', 'Tìm tướng…')} type="search" />
+      <TftSearchInput autoFocus value={search} onChange={setSearch} aria-label={tx('Find a champion', 'Tìm tướng')} placeholder={tx('Find a champion…', 'Tìm tướng…')} type="search" />
       <div className="ra-roster" role="group" aria-label={tx('Practice roster', 'Danh sách tướng luyện tập')}>
         {available.map((champion) => {
           const chosen = targetIds.includes(champion.id);

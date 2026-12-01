@@ -1,0 +1,142 @@
+/*
+ * Roll Academy setup modal (one challenge). Flat: fills and space only, no borders, dividers, rings or shadows
+ * (the 1px keyboard focus ring aside). It renders in a portal, so it carries its own palette. Motion is
+ * transform / opacity only and is cut for prefers-reduced-motion.
+ */
+.rcm {
+  --ra-gold: #e9b949;
+  --ra-muted: #9ca3af;
+  --ra-body: #d1d5db;
+  --ra-error-color: #fda4af;
+  --ra-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #eef1f6;
+  font: 500 13px/1.35 'Be Vietnam Pro', system-ui, sans-serif;
+}
+:where(.rcm) :is(h2, h3, p, ul, dl, dd) { margin: 0; }
+:where(.rcm) :is(button, input, summary) { font: inherit; }
+:where(.rcm) button { cursor: pointer; touch-action: manipulation; }
+:where(.rcm) button:disabled { cursor: default; }
+.rcm :is(button, input, summary):focus-visible { outline: 1px solid var(--border-focus); outline-offset: 2px; }
+
+/* The page behind dims and blurs a little; the panel rises out of the tile that was clicked */
+.rcm-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 5, 10, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.rcm-panel {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(660px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--bg-panel);
+  opacity: 0;
+  transform: translate(var(--rcm-dx, 0px), var(--rcm-dy, 0px)) scale(0.96);
+  transition: transform 300ms var(--ra-ease), opacity 200ms ease-out;
+}
+.rcm-panel:focus { outline: none; }
+.rcm[data-open="true"] .rcm-scrim { opacity: 1; }
+.rcm[data-open="true"] .rcm-panel { opacity: 1; transform: none; }
+.rcm[data-open="false"] .rcm-scrim, .rcm[data-open="false"] .rcm-panel { transition-duration: 170ms; }
+
+/* Header: the challenge's Riot art as a wide crop, darkened toward the bottom where the name sits */
+.rcm-head { position: relative; display: flex; align-items: flex-end; min-height: 188px; }
+.rcm-art { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.rcm-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% var(--rcm-focus, 22%);
+  transform: scale(1.07);
+  transition: transform 700ms var(--ra-ease);
+}
+.rcm[data-open="true"] .rcm-art img { transform: none; }
+.rcm-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(24, 27, 34, 0.05) 0%, rgba(24, 27, 34, 0.5) 55%, var(--bg-panel) 100%);
+}
+.rcm-head-body { position: relative; display: grid; justify-items: start; gap: 6px; width: 100%; padding: 0 26px 14px; }
+.rcm-head-body h2 { font-size: 26px; font-weight: 800; line-height: 1.15; color: #f3f4f6; }
+.rcm-head-body p { color: #c8ccd3; font-size: 14px; }
+.rcm-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(11, 14, 20, 0.5);
+  color: #e5e7eb;
+  transition: background-color 200ms var(--ra-ease), transform 160ms var(--ra-ease);
+}
+.rcm-close:hover { background: rgba(11, 14, 20, 0.75); }
+.rcm-close:active { transform: scale(0.98); }
+
+.rcm-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 26px 4px; scrollbar-width: thin; scrollbar-color: #2b3243 transparent; }
+
+/* Footer: gold Start, quiet Cancel; the key hints say what Enter and Esc do */
+.rcm-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 26px 22px; }
+.rcm-foot kbd { margin-left: 10px; padding: 1px 6px; border-radius: 5px; font: 600 11px/1.5 inherit; }
+.rcm-cancel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ra-muted);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 200ms var(--ra-ease), color 200ms var(--ra-ease), transform 160ms var(--ra-ease);
+}
+.rcm-cancel:hover { background: var(--bg-elevated); color: var(--ra-body); }
+.rcm-cancel:active { transform: scale(0.98); }
+.rcm-cancel kbd { background: var(--bg-elevated); color: var(--ra-muted); }
+.rcm-cancel:hover kbd { background: var(--bg-control); }
+.rcm-start { min-width: 168px; padding: 0 18px 0 26px; }
+.rcm-start kbd { background: rgba(26, 20, 7, 0.14); color: rgba(26, 20, 7, 0.72); }
+
+/* Short laptop screens: a slimmer header leaves room for the picker and the footer */
+@media (max-height: 820px) {
+  .rcm { padding: 16px; }
+  .rcm-head { min-height: 152px; }
+  .rcm-head-body h2 { font-size: 23px; }
+  .rcm-foot { padding-bottom: 18px; }
+}
+
+@media (max-width: 760px) {
+  .rcm { align-items: end; padding: 0; }
+  .rcm-panel { width: 100%; max-height: 92%; border-radius: 16px 16px 0 0; }
+  .rcm-head { min-height: 150px; }
+  .rcm-head-body { padding: 0 18px 12px; }
+  .rcm-body { padding: 6px 18px 4px; }
+  .rcm-foot { padding: 12px 18px 18px; }
+  .rcm-foot kbd { display: none; }
+  .rcm-start { flex: 1; padding: 0 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rcm-scrim, .rcm-panel, .rcm-art img, .rcm-close, .rcm-cancel { transition: none; }
+  .rcm-panel { transform: none; }
+  .rcm-art img { transform: none; }
+}

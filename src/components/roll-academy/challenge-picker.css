@@ -83,37 +83,99 @@
 .ra-hero-targets { display: flex; gap: 8px; }
 .ra-hero-art-chip { width: 44px; height: 44px; border-radius: 9px; }
 
-/* ---- Challenge tiles ---- */
+/* ---- Challenge tiles ----
+ * .ra-tile is a static hit area; .ra-tile-card inside it tilts and lifts (challenge-tilt.ts drives the pointer
+ * part with springs). Depth comes from layers sliding against each other, never from zooming the art, and the
+ * art is never filtered. Transform and opacity only. */
+@keyframes ra-breathe { from { scale: 1; } to { scale: 1.012; } }
 .ra-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .ra-tile {
   position: relative;
+  display: block;
   aspect-ratio: 4 / 5;
   min-width: 0;
   padding: 0;
   border: 0;
   border-radius: 12px;
-  overflow: hidden;
-  background: var(--bg-panel);
+  background: none;
   color: #f3f4f6;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  animation: ra-rise 520ms var(--ra-ease) backwards;
-  animation-delay: calc(140ms + var(--i, 0) * 50ms);
+  /* Entrance, then a slow idle breath (each tile a different phase) that pauses while it is the one in hand */
+  animation: ra-rise 520ms var(--ra-ease) backwards, ra-breathe 3.2s ease-in-out infinite alternate;
+  animation-delay: calc(140ms + var(--i, 0) * 50ms), calc(var(--i, 0) * -640ms);
+  transition: opacity 280ms var(--ra-ease);
 }
-.ra-tile-art { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.ra-tile-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transition: transform 600ms var(--ra-ease); }
-.ra-tile-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 14, 20, 0) 40%, rgba(11, 14, 20, 0.95) 100%); }
-.ra-tile-body { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; justify-items: start; gap: 4px; transition: transform 240ms var(--ra-ease); }
-.ra-tile-name { position: relative; display: inline-block; margin-top: 2px; padding-bottom: 4px; font-size: 16px; font-weight: 800; line-height: 1.2; transition: color 240ms var(--ra-ease); }
-.ra-tile[data-selected="true"] .ra-tile-name { color: var(--ra-gold); }
-/* Brass underline: one shared element that slides between tiles. */
-.ra-tile-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 1px; background: var(--ra-gold); }
-.ra-tile-meta { color: #c8ccd3; font-size: 13px; }
-@media (hover: hover) {
-  .ra-tile:hover .ra-tile-art img { transform: scale(1.04); }
-  .ra-tile:hover .ra-tile-body { transform: translateY(-2px); }
+.ra-tile:is(:hover, :focus-visible) { animation-play-state: running, paused; }
+/* The others step back a touch so the one in hand stands out */
+.ra-tiles:has(.ra-tile:is(:hover, :focus-visible)) .ra-tile:not(:is(:hover, :focus-visible)) { opacity: 0.85; }
+
+.ra-tile-card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg-panel);
+  backface-visibility: hidden;
+  transition: transform 240ms var(--ra-ease);
 }
+/* Keyboard focus holds the same lifted pose the pointer reaches */
+.ra-tile:focus-visible .ra-tile-card { transform: perspective(900px) translate3d(0, -6px, 0); }
+/* Static shade: the title stays readable wherever the art has slid to */
+.ra-tile-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(11, 14, 20, 0) 38%, rgba(11, 14, 20, 0.95) 100%);
+}
+/* Art layer is framed a little larger than the card so it can slide without showing an edge (no zoom) */
+.ra-tile-art { position: absolute; inset: -8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ra-tile-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+/* Soft highlight that follows the pointer: blended, faint, no glow */
+.ra-tile-sheen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 130%;
+  aspect-ratio: 1;
+  margin: -65% 0 0 -65%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.4) 45%, rgba(255, 255, 255, 0));
+  mix-blend-mode: overlay;
+}
+.ra-tile-body { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 12px; display: grid; justify-items: start; gap: 5px; }
+.ra-tile-name { margin-top: 2px; font-size: 16px; font-weight: 800; line-height: 1.2; transition: transform 320ms var(--ra-ease); }
+.ra-tile:is(:hover, :focus-visible) .ra-tile-name { transform: translateY(-2px); }
+.ra-tile-reveal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 20px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms var(--ra-ease), transform 340ms var(--ra-ease);
+}
+.ra-tile-meta { color: #c8ccd3; font-size: 13px; white-space: nowrap; }
+.ra-tile-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--ra-gold);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-8px);
+  transition: transform 380ms var(--ra-ease) 50ms;
+}
+.ra-tile:is(:hover, :focus-visible) .ra-tile-reveal { opacity: 1; transform: none; transition-delay: 30ms; }
+.ra-tile:is(:hover, :focus-visible) .ra-tile-go { transform: none; }
 
 @media (max-width: 760px) {
   .ra-hero { display: block; min-height: 0; }
@@ -127,6 +189,19 @@
   .ra-tile:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 2.3; }
 }
 
+@media (hover: none) {
+  .ra-tile-reveal { opacity: 1; transform: none; }
+  .ra-tile-go { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ra-setup, .ra-hero, .ra-hero-art img, .ra-tile, .ra-tile-art img, .ra-tile-body, .ra-tile-name, .ra-cta { animation: none; transition: none; }
+  .ra-setup, .ra-hero, .ra-hero-art img, .ra-tile, .ra-cta { animation: none; transition: none; }
+  .ra-tile { transition: opacity 120ms linear; }
+  /* A plain lift: no tilt, sheen, breathing or sliding layers */
+  .ra-tile-card, .ra-tile-name, .ra-tile-reveal, .ra-tile-go { transition: none; }
+  .ra-tile-card { transition: transform 120ms linear; }
+  .ra-tile:hover .ra-tile-card, .ra-tile:focus-visible .ra-tile-card { transform: translateY(-4px); }
+  .ra-tile:is(:hover, :focus-visible) .ra-tile-name, .ra-tile-go, .ra-tile-reveal { transform: none; }
+  .ra-tile-reveal { transition: opacity 120ms linear; }
+  .ra-tile-sheen { display: none; }
 }

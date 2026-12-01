@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { calculateSynergies, getCostColor } from '../../data/gameData';
+import { calculateSynergies } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { getAcademyAsset } from '../../lib/roll-academy/academy-assets';
+import { arenaById, DEFAULT_ARENA_ID, SEASON_ART } from '../../lib/roll-academy/arenas';
 import { getOwnedCopies, getRemainingMs } from '../../lib/roll-academy/engine';
-import { planPurchase, starUpPreview } from '../../lib/roll-academy/inventory';
-import { interestFor } from '../../lib/roll-academy/rules';
+import { planPurchase } from '../../lib/roll-academy/inventory';
 import { canMoveUnit, countBoard, sellValue } from '../../lib/roll-academy/transactions';
 import type { AcademyAction, AcademyUnit, ActionFailure, Session, ShopOffer, UnitLocation } from '../../lib/roll-academy/types';
-import { TftGoldCoinIcon } from '../common/TftIcons';
-import { BrandMark } from '../primitives/BrandMark';
-import { AcademyArtwork, AcademyAssetImage } from './AcademyArtwork';
+import { AcademyArtwork, AcademyAssetImage, costStyle } from './AcademyArtwork';
+import { AcademyEconomy } from './AcademyEconomy';
+import { AcademyShopBand } from './AcademyShopBand';
 import { AcademyLobby, rivalName } from './AcademyLobby';
-import { OfferFace, offerAriaLabel, offerStyle } from './AcademyShopCard';
-import { academyModeName, clockLabel, useAcademyNames } from './academy-display';
-import { AcademyFlights, prefersReducedMotion, rectOf, useDeparting, useTween, type Flight, type FlightRect } from './academy-motion';
+import { EnterFullscreenIcon, ExitFullscreenIcon, MenuIcon, NoticeIcon } from './academy-icons';
+import { AcademyStars, academyModeName, clockLabel, useAcademyNames } from './academy-display';
+import { AcademyFlights, pressButton, prefersReducedMotion, rectOf, useDeparting, useTween, type Flight, type FlightRect } from './academy-motion';
 import type { AcademyCue } from './academy-audio';
-import { keyLabel, type AcademySettings } from './academy-storage';
-import { useAcademyInput } from './use-academy-input';
+import type { AcademySettings } from './academy-storage';
+import { useAcademyInput, type PressName } from './use-academy-input';
 import './immersive-round.css';
 
 const stageForLevel = (level: number) => level >= 9 ? '5-1' : level >= 8 ? '4-2' : level >= 7 ? '4-1' : level >= 6 ? '3-2' : '2-5';
@@ -34,14 +34,13 @@ const chip = (rect: FlightRect | null, side: number): FlightRect | null => rect 
   x: rect.x + rect.width / 2 - side / 2, y: rect.y + rect.height / 2 - side / 2, width: side, height: side,
 };
 
+/** A unit on a tile: a cost-coloured frame around the art (hex or bench slot), official star icons on the top edge. */
 function UnitPiece({ session, unit, label, arrive }: { session: Session; unit: AcademyUnit; label: string; arrive?: 'buy' | 'combine' }) {
-  return <span className="ra2-piece" data-stars={unit.stars} data-arrive={arrive}>
-    <span className="ra2-piece-stars" aria-hidden="true">
-      {Array.from({ length: unit.stars }, (_, n) => <i key={n} style={{ '--n': n } as CSSProperties}>★</i>)}
-    </span>
-    <AcademyArtwork rules={session.rules} id={unit.championId} cost={session.champions[unit.championId]?.cost} type="board" />
-    <span className="ra2-piece-health" aria-hidden="true" />
-    <span className="ra2-piece-name">{label}</span>
+  const cost = session.champions[unit.championId]?.cost;
+  return <span className="ra2-piece" data-stars={unit.stars} data-arrive={arrive} data-cost={cost} style={costStyle(cost)}>
+    <AcademyArtwork rules={session.rules} id={unit.championId} cost={cost} type="board" />
+    <span className="ra2-piece-stars" aria-hidden="true"><AcademyStars count={unit.stars} /></span>
+    <span className="ra2-sr">{label}</span>
   </span>;
 }
 
@@ -79,6 +78,9 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   const [flights, setFlights] = useState<Flight[]>([]);
   const [arrival, setArrival] = useState<Arrival | null>(null);
   const [leaving, setLeaving] = useState<readonly (ShopOffer | null)[] | null>(null);
+  const [focused, setFocused] = useState<UnitLocation | null>(null);
+  const [tagPos, setTagPos] = useState<{ x: number; y: number } | null>(null);
+  const arenaBox = useRef<HTMLDivElement>(null);
   const toastId = useRef(0);
   const motionId = useRef(0);
   const goldDelay = useRef(0);
@@ -111,10 +113,10 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
       const to = plan ? chip(rectOf(slot(plan.to)), 44) : null;
       if (!offer || !plan || !from || !to) return null;
       const cost = session.champions[offer.championId].cost;
-      const flights: Flight[] = [{ id: ++motionId.current, championId: offer.championId, cost, art: 'shop', from, to, duration: 240 }];
+      const flights: Flight[] = [{ id: ++motionId.current, championId: offer.championId, cost, art: 'shop', from, to, duration: 280 }];
       for (const at of plan.removed) {
         const start = art(at);
-        if (start) flights.push({ id: ++motionId.current, championId: offer.championId, cost, art: 'board', from: start, to, duration: 200 });
+        if (start) flights.push({ id: ++motionId.current, championId: offer.championId, cost, art: 'board', hex: at.zone === 'board', from: start, to, duration: 200 });
       }
       return {
         flights, goldDelay: 0,
@@ -127,7 +129,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
       const to = chip(rectOf(el.querySelector('.ra2-gold')), 20);
       if (!unit || !from || !to) return null;
       return {
-        flights: [{ id: ++motionId.current, championId: unit.championId, cost: session.champions[unit.championId].cost, art: 'board', from, to, scale: 0.3, duration: 280 }],
+        flights: [{ id: ++motionId.current, championId: unit.championId, cost: session.champions[unit.championId].cost, art: 'board', hex: action.at.zone === 'board', from, to, scale: 0.3, duration: 280 }],
         arrival: null, goldDelay: 200,
       };
     }
@@ -151,7 +153,11 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
     return next;
   };
   const dropFlight = useCallback((id: number) => setFlights(previous => previous.filter(flight => flight.id !== id)), []);
-  const input = useAcademyInput(session, settings, menuOpen || scout !== null, run, onLift, refuse);
+  // A shortcut flashes its button like a click would, so the keyboard and the mouse feel the same
+  const flash = useCallback((press: PressName) => {
+    if (motion) pressButton(root.current?.querySelector<HTMLElement>(`[data-press="${press}"]`));
+  }, [motion]);
+  const input = useAcademyInput(session, settings, menuOpen || scout !== null, run, onLift, refuse, flash);
 
   // A roll swaps the whole row: remember what was on it so it can slide out while the new row deals in
   const shopVersion = session.player.shopVersion;
@@ -173,20 +179,31 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   const seconds = timer === null ? null : Math.ceil(timer / 1000);
   const urgent = timer !== null && timer <= URGENT_MS;
   const level = session.player.level;
-  const xp = session.rules.xpToNextLevel[level];
   const previousLevel = useDeparting(level, 260);
   const goldShown = useTween(session.player.gold, motion, goldDelay);
-  const interest = interestFor(session.player.gold, session.rules);
-  const hint = (shortcut: keyof AcademySettings['shortcuts']) => <kbd>{keyLabel(settings.shortcuts[shortcut])}</kbd>;
-  const style = settings.quality !== 'low'
-    ? { '--arena-image': 'url("/art/ambient/set19-wide-1920.webp")' } as CSSProperties : undefined;
+  // Both the Set 19 key art and a chosen arena fill the whole screen behind the HUD (low quality keeps the plain gradient)
+  const arena = settings.arena === DEFAULT_ARENA_ID ? undefined : arenaById(settings.arena);
+  const style = settings.quality !== 'low' ? { '--arena-image': `url("${arena?.src ?? SEASON_ART}")` } as CSSProperties : undefined;
   const chosen = input.dragging ?? input.selected;
 
   // E sells the unit under the pointer; a click-selected unit is the fallback, a dragged unit wins while it is held
   const hoverUnit = input.hovered ? session.player[input.hovered.zone][input.hovered.index] : null;
   const selectedUnit = input.selected && session.player[input.selected.from.zone][input.selected.from.index] === input.selected.unit ? input.selected.unit : null;
   const sellTarget = scout === null && !menuOpen ? input.dragging?.unit ?? hoverUnit ?? selectedUnit : null;
-  const sellGain = sellTarget ? sellValue(session, sellTarget) : null;
+  const sellGain = sellTarget && settings.showSellValue ? sellValue(session, sellTarget) : null;
+
+  // The name tag floats above the hovered or keyboard-focused unit; a dragged unit carries its own tag
+  const tagAt = input.dragging ? null : input.hovered ?? focused;
+  const tagUnit = tagAt ? viewing[tagAt.zone][tagAt.index] : null;
+  const tagZone = tagAt?.zone;
+  const tagIndex = tagAt?.index;
+  const tagId = tagUnit?.championId;
+  useLayoutEffect(() => {
+    const slotEl = tagId && tagZone ? root.current?.querySelector(`[data-slot="${tagZone}-${tagIndex}"]`) : null;
+    const box = arenaBox.current?.getBoundingClientRect();
+    const rect = rectOf(slotEl);
+    setTagPos(rect && box ? { x: rect.x + rect.width / 2 - box.x, y: rect.y - box.y } : null);
+  }, [tagId, tagZone, tagIndex, menuOpen, scout]);
 
   function slot(zone: UnitLocation['zone'], index: number) {
     const point = { zone, index };
@@ -209,34 +226,40 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
       onPointerDown={(event) => input.pick(point, event)}
       onPointerEnter={() => input.hover(point)}
       onPointerLeave={() => input.hover(null)}
+      onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setFocused(point); }}
+      onBlur={() => setFocused(null)}
       onClick={() => input.click(point)}
-    >{unit && <UnitPiece key={`${unit.championId}-${unit.stars}`} session={session} unit={unit} label={name(unit.championId)}
-      arrive={scout === null ? arrival?.slots[slotKey(point)] : undefined} />}</button>;
+    >{unit && <UnitPiece key={`${unit.championId}-${unit.stars}`} session={session} unit={unit}
+      label={name(unit.championId)} arrive={scout === null ? arrival?.slots[slotKey(point)] : undefined} />}</button>;
   }
 
   const cueText = !cue ? '' : cue.name === 'level' ? tx('Level {n}', 'Cấp {n}', { n: level })
     : (cue.name === 'star2' || cue.name === 'star3') && arrival ? `${name(arrival.championId)} ${'★'.repeat(arrival.stars)}` : '';
-  const oddsRow = (forLevel: number, ghost = false) => <div className="ra2-odds" key={forLevel} aria-hidden={ghost || undefined} data-ghost={ghost || undefined}>
-    {session.rules.oddsByLevel[forLevel]?.map((rate, index) => <span key={index} style={{ color: getCostColor(index + 1).border }}>{rate}%</span>)}
-  </div>;
 
   return (
     <section ref={root} className="ra2-round" inert={menuOpen} aria-label={tx('Immersive practice', 'Phòng luyện toàn màn hình')}
-      data-arena={settings.arena} data-quality={settings.quality} data-effects={settings.effects}
+      data-arena={settings.arena} data-arena-art={arena ? 'true' : undefined} data-quality={settings.quality} data-effects={settings.effects} data-motion={motion}
       data-warning={timer !== null && timer <= WARNING_MS} data-urgent={urgent} data-ending={timer !== null && timer <= ENDING_MS} style={style}>
       <div className="ra2-backdrop" aria-hidden="true" />
+      {timer !== null && <span className="ra2-clock-line" aria-hidden="true" style={{ transform: `scaleX(${timer / (session.scenario.durationMs || 1)})` }} />}
       <header className="ra2-top">
-        <div className="ra2-brand"><BrandMark className="size-8" /><span>{tx('Roll Academy', 'Luyện roll')}</span></div>
         <div className="ra2-stage">
-          <span>{tx('Stage', 'Vòng')} <b>{stageForLevel(session.scenario.level)}</b></span>
-          <strong key={urgent ? seconds : 'steady'} data-academy-timer data-urgent={urgent} role="timer">{timer === null ? '∞' : clockLabel(timer)}</strong>
-          <span>{tx('Preparation', 'Chuẩn bị')} <small>{academyModeName(session.scenario.mode)}</small></span>
+          <span className="ra2-stage-line">
+            <span className="ra2-stage-no"><span className="ra2-sr">{tx('Stage', 'Vòng')} </span>{stageForLevel(session.scenario.level)}</span>
+            <strong key={urgent ? seconds : 'steady'} data-academy-timer data-urgent={urgent} data-untimed={timer === null || undefined} role="timer">{timer === null ? '∞' : clockLabel(timer)}</strong>
+          </span>
+          <small>{academyModeName(session.scenario.mode)}</small>
         </div>
         <div className="ra2-top-actions">
-          <button type="button" onClick={onToggleFullscreen}>{fullscreen ? tx('Exit full screen', 'Thoát toàn màn hình') : tx('Full screen', 'Toàn màn hình')}</button>
-          <button type="button" onClick={onOpenMenu}>{tx('Menu', 'Menu')} <kbd>Esc</kbd></button>
+          <button type="button" className="ra2-icon-btn" onClick={onToggleFullscreen}
+            aria-label={fullscreen ? tx('Exit full screen', 'Thoát toàn màn hình') : tx('Full screen', 'Toàn màn hình')}
+            data-tip={fullscreen ? tx('Exit full screen', 'Thoát toàn màn hình') : tx('Full screen', 'Toàn màn hình')}>
+            {fullscreen ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}
+          </button>
+          <button type="button" className="ra2-icon-btn" onClick={onOpenMenu} aria-label={tx('Menu (Esc)', 'Menu (Esc)')} data-tip={tx('Menu · Esc', 'Menu · Esc')}>
+            <MenuIcon />
+          </button>
         </div>
-        <span className="ra2-clock-line" aria-hidden="true" style={{ transform: `scaleX(${timer === null ? 1 : timer / (session.scenario.durationMs || 1)})` }} />
       </header>
       <div className="ra2-field">
         <div className="ra2-left">
@@ -254,7 +277,6 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
             })}
           </aside>
           <aside className="ra2-rail ra2-traits" aria-label={tx('Traits', 'Tộc hệ')}>
-            <h2>{tx('Traits', 'Tộc hệ')}</h2>
             {!traits.length && <p>{tx('None yet', 'Chưa có')}</p>}
             {traits.map(({ trait, count, style, nextBreakpoint }) => {
               const icon = getAcademyAsset(session.rules.setNumber, session.rules.patch, trait.apiName, 'trait')?.url ?? trait.icon;
@@ -266,7 +288,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
             })}
           </aside>
         </div>
-        <div className="ra2-arena">
+        <div className="ra2-arena" ref={arenaBox}>
           <div className="ra2-arena-banner">
             {scout === null ? tx('Your board', 'Sân của bạn') : `${rivalName(scout)} · ${tx('Read only', 'Chỉ xem')}`}
             <b>{countBoard(viewing)}/{viewing.level}</b>
@@ -285,98 +307,23 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
             <span className="ra2-bench-count">{viewing.bench.filter(Boolean).length}/9</span>
             {viewing.bench.map((_, index) => slot('bench', index))}
           </div>
+          {tagUnit && tagPos && <span className="ra2-tag" style={{ left: tagPos.x, top: tagPos.y }} aria-hidden="true">{name(tagUnit.championId)}</span>}
         </div>
-        <AcademyLobby session={session} scout={scout} canScout={canScout} onScout={setScout} />
+        <AcademyLobby session={session} legendId={settings.tacticianId} scout={scout} canScout={canScout} onScout={setScout} />
       </div>
       <footer className="ra2-dock" aria-label={tx('Shop and controls', 'Cửa hàng và điều khiển')}>
-        <div className="ra2-economy">
-          <div className="ra2-eco-left">
-            <div className="ra2-level"><span>{tx('Level', 'Cấp')}</span><b key={level} data-academy-level data-pop={previousLevel !== null}>{level}</b></div>
-            <div className="ra2-xp" title={tx('Buy XP gives +{n} XP', 'Mua XP được +{n} XP', { n: session.rules.xpPerPurchase })}>
-              <span>XP {session.player.xp}/{xp ?? '—'}</span>
-              <span className="ra2-meter" aria-hidden="true"><i style={{ transform: `scaleX(${xp ? Math.min(1, session.player.xp / xp) : 1})` }} /></span>
-            </div>
-            <div className="ra2-odds-stack" data-academy-odds title={tx('Shop odds', 'Tỉ lệ shop')}>
-              {previousLevel !== null && motion && oddsRow(previousLevel, true)}
-              {oddsRow(level)}
-            </div>
-          </div>
-          <div className="ra2-eco-center">
-            <div className="ra2-gold">
-              <TftGoldCoinIcon className="ra2-gold-coin" />
-              <strong aria-hidden="true">{goldShown}</strong>
-              <strong className="ra2-sr" data-academy-gold>{session.player.gold}</strong>
-              {goldChange && settings.effects && <span key={goldChange.id} className="ra2-gold-change" data-positive={goldChange.delta > 0} aria-hidden="true"
-                style={goldChange.delta > 0 && motion ? { animationDelay: '200ms' } : undefined}>
-                {goldChange.delta > 0 ? '+' : ''}{goldChange.delta}
-              </span>}
-            </div>
-            {interest > 0 && <span className="ra2-interest" title={tx('Interest next round: 1 gold per 10 saved, max 5', 'Lãi vòng sau: 1 vàng mỗi 10 vàng, tối đa 5')}>
-              +{interest}<span> {tx('interest', 'vàng lãi')}</span>
-            </span>}
-          </div>
-          <div className="ra2-eco-right">
-            {scout !== null && <button type="button" onClick={() => setScout(null)}>{tx('Return to your board', 'Về sân của bạn')}</button>}
-          </div>
-        </div>
-        <span className="ra2-alert" role="status">{toast && <span key={toast.id} className="ra2-toast">{toast.text}</span>}</span>
-        <div className="ra2-tray">
-          <div className="ra2-actions">
-            <button type="button" className="ra2-buy-xp" disabled={menuOpen || scout !== null || !xp} onClick={() => run({ type: 'buyXp' })}>
-              <span>{tx('Buy XP', 'Mua XP')} <b>{session.rules.xpCost}</b> {hint('buyXp')}</span>
-              <small>+{session.rules.xpPerPurchase} XP</small>
-            </button>
-            <button type="button" data-academy-refresh disabled={menuOpen || scout !== null} onClick={() => run({ type: 'refresh' })}>{tx('Roll', 'Roll')} <b>{session.rules.refreshCost}</b> {hint('refresh')}</button>
-          </div>
-          <div className="ra2-shop" data-academy-shop>
-            {leaving && motion && <div className="ra2-departing" aria-hidden="true">
-              {leaving.map((offer, index) => offer && session.champions[offer.championId]
-                ? <div className="ra2-departing-card" key={index} style={offerStyle(offer.championId, session.champions[offer.championId].cost)}>
-                  <div className="ra2-departing-body" style={{ '--i': index } as CSSProperties}>
-                    <OfferFace rules={session.rules} id={offer.championId} cost={session.champions[offer.championId].cost} label={name(offer.championId)} />
-                  </div>
-                </div>
-                : <div key={index} />)}
-            </div>}
-            {session.player.shop.map((offer, index) => {
-              const champion = offer && session.champions[offer.championId];
-              const label = offer ? name(offer.championId) : '';
-              const highlighted = Boolean(offer && highlightTargets && session.scenario.difficulty !== 'hard' && session.scenario.targetIds.includes(offer.championId));
-              const wasPurchased = !offer && purchased.version === session.player.shopVersion && purchased.slots.includes(index);
-              const preview = offer && champion ? starUpPreview(session.player, champion.id) : null;
-              const benchBlocked = Boolean(offer && !planPurchase(session.player, offer.championId));
-              return <div className="ra2-offer" key={`${shopVersion}-${index}`} data-highlight={highlighted} data-empty={!offer} data-purchased={wasPurchased}
-                style={{ ...(champion ? offerStyle(champion.id, champion.cost) : undefined), '--i': index } as CSSProperties}>
-                {offer && champion ? <>
-                  <button type="button" className="ra2-offer-buy" data-shop-buy={index} data-unaffordable={session.player.gold < champion.cost} data-blocked={benchBlocked}
-                    disabled={menuOpen || scout !== null} aria-label={offerAriaLabel(label, champion.cost, preview)}
-                    onClick={() => run({ type: 'buy', slot: index, expectedToken: offer.token })}>
-                    <OfferFace rules={session.rules} id={champion.id} cost={champion.cost} label={label} preview={preview} />
-                  </button>
-                  <button type="button" className="ra2-skip" disabled={menuOpen || scout !== null} aria-pressed={offer.skipped}
-                    onClick={() => run({ type: 'skip', slot: index, expectedToken: offer.token })} aria-label={tx('Skip {name}', 'Bỏ qua {name}', { name: label })}>
-                    {offer.skipped ? '✓' : '↷'}
-                  </button>
-                </> : <span>{wasPurchased ? tx('Purchased', 'Đã mua') : tx('Empty', 'Trống')}</span>}
-              </div>;
-            })}
-          </div>
-          <div className="ra2-actions">
-            <button type="button" disabled={menuOpen || scout !== null} aria-pressed={session.player.locked} onClick={() => run({ type: 'toggleLock' })}>
-              {session.player.locked ? tx('Unlock', 'Mở khóa') : tx('Lock', 'Khóa')}
-            </button>
-            <button type="button" data-drop-sell={scout === null ? '' : undefined} data-hover-drop={input.dragging?.target === 'sell'}
-              data-target={sellGain !== null} disabled={menuOpen || scout !== null} onClick={input.sellSelected}
-              aria-label={sellTarget && sellGain !== null ? tx('Sell {name} for {n} gold', 'Bán {name} được {n} vàng', { name: name(sellTarget.championId), n: sellGain }) : undefined}>
-              <span>{tx('Sell', 'Bán')}{sellGain !== null && <b className="ra2-sell-gain"> +{sellGain}<span> {tx('gold', 'vàng')}</span></b>}</span> {hint('sell')}
-            </button>
-            <button type="button" disabled={menuOpen || scout !== null} onClick={input.deploySelected}>{tx('Deploy / recall', 'Lên / về')} {hint('assign')}</button>
-          </div>
-        </div>
+        <AcademyEconomy session={session} settings={settings} motion={motion} goldShown={goldShown} goldChange={goldChange} previousLevel={previousLevel}>
+          {scout !== null && <button type="button" onClick={() => setScout(null)}>{tx('Return to your board', 'Về sân của bạn')}</button>}
+        </AcademyEconomy>
+        <span className="ra2-alert" role="status">{toast && <span key={toast.id} className="ra2-toast"><NoticeIcon />{toast.text}</span>}</span>
+        <AcademyShopBand session={session} settings={settings} name={name} motion={motion} disabled={menuOpen || scout !== null}
+          highlightTargets={highlightTargets} purchased={purchased} leaving={leaving} sellGain={sellGain} sellTarget={sellTarget}
+          sellDrop={input.dragging?.target === 'sell'} onAction={run} onSell={input.sellSelected} onDeploy={input.deploySelected} />
       </footer>
       {input.dragging && <div ref={input.ghost} className="ra2-ghost" aria-hidden="true"
         style={{ transform: `translate3d(${input.dragging.x}px,${input.dragging.y}px,0)` }}>
         <UnitPiece session={session} unit={input.dragging.unit} label={name(input.dragging.unit.championId)} />
+        <span className="ra2-tag ra2-tag-ghost">{name(input.dragging.unit.championId)}</span>
       </div>}
       <AcademyFlights rules={session.rules} flights={flights} onDone={dropFlight} />
       {cue && settings.effects && <div key={cue.id} className="ra2-cue" data-cue={cue.name} aria-hidden="true">{cueText && <span>{cueText}</span>}</div>}
