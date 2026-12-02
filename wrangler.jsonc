@@ -55,19 +55,19 @@
     }
   ],
   "triggers": {
-    "crons": ["*/15 * * * *"]
+    "crons": ["*/30 * * * *"]
   },
   "vars": {
     // Canonical production origin (canonicals, hreflang, sitemap, OG URLs)
     "SITE_URL": "https://metatft.cc",
-    // Riot requests per 15-min cron tick: VN2 ~40%, two rotating servers ~30% each → ~6,000+
+    // Riot requests per 30-min cron tick: VN2 ~40%, two rotating servers ~30% each → ~3,000
     // ranked matches/day. Sized for a Riot DEV key (100 requests / 2 min per routing cluster): no
     // cluster gets more than ~70 per tick, leaving room for live player lookups on the same key.
     // Needs Workers Paid (Free caps an invocation at 50 fetches + 50 D1 queries).
     // With a Riot production key, raise to 300-600.
-    // 2026-12-02 (Set 19 launch): 140 → VN2 56 + 2 × 42. Worst case VN2 + OC1 on the same SEA cluster
-    // in one tick is 98 calls, still under the dev key's 100 per 2 minutes.
-    "CRAWL_FETCH_BUDGET": "140"
+    // 2026-12-02: owner wants minimal resource use: 100 per 30-min tick, and the crawl skips a server
+    // that already has 1,500 matches in the last 7 days (worker/index.ts CRAWL_TARGET_MATCHES_7D).
+    "CRAWL_FETCH_BUDGET": "100"
   },
   "observability": {
     "enabled": true,

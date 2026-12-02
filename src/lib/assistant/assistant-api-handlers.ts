@@ -134,7 +134,7 @@ function sanitizeMessages(raw: unknown): AssistantChatMessage[] | null {
 
 /**
  * Grounding data is recomputed from the match DB (clustering + augment stats), which took several
- * seconds per question. Cache it per isolate for 5 minutes (the site syncs every 15) and load both
+ * seconds per question. Cache it per isolate for 5 minutes (the site syncs every 30) and load both
  * in parallel.
  */
 const GROUNDING_TTL_MS = 5 * 60_000;

@@ -22,6 +22,7 @@ import {
   rebuildAllBrackets,
 } from '../src/lib/clustering/meta-engine';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
+import { getRegionCounts } from '../src/lib/db/adapter';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
@@ -1131,7 +1132,8 @@ export default {
         const budget = Math.max(6, Math.min(5_000, Number(env.CRAWL_FETCH_BUDGET) || 45));
         // VN2 keeps ~40% of every tick; two other servers rotate through the remaining ~60%.
         // Riot rate limits are per routing cluster, so spreading servers also spreads API load.
-        const slot = Math.floor((controller.scheduledTime || Date.now()) / (15 * 60_000));
+        const now = controller.scheduledTime || Date.now();
+        const slot = Math.floor(now / CRON_TICK_MS);
         const others = SUPPORTED_REGIONS.filter((r) => r !== 'VN2');
         const picks = [others[(slot * 2) % others.length], others[(slot * 2 + 1) % others.length]];
         const vnBudget = Math.ceil(budget * 0.4);
@@ -1142,6 +1144,8 @@ export default {
         // One server failing (Riot outage, D1 hiccup) must not skip the others
         for (const [region, regionBudget] of plan) {
           try {
+            // Enough recent matches for the tier list: skip this server (saves Riot calls, D1 writes, rebuilds)
+            if (await regionHasEnoughMatches(db, region, now)) continue;
             const res = await syncRegionMatches(db, riotClient, region, regionBudget);
             added += res.addedMatches;
             const stop = res.sync.lastError || '';
@@ -1160,6 +1164,25 @@ export default {
   },
 };
 
+/** Cron cadence: every 30 minutes (wrangler.jsonc triggers). Slot maths and reminder windows follow it. */
+const CRON_TICK_MS = 30 * 60_000;
+/**
+ * Stop crawling a server once its last 7 days hold this many ranked matches of the live set: the
+ * tier list analyses at most ~12,000 boards (≈1,500 matches) per server, so more would never be used.
+ * Crawling resumes on its own as older matches leave the 7-day window.
+ */
+const CRAWL_TARGET_MATCHES_7D = 1_500;
+const CRAWL_TARGET_WINDOW_MS = 7 * 86_400_000;
+
+/** True when a server already has enough recent matches for the tier list (no Riot calls needed). */
+async function regionHasEnoughMatches(db: ReturnType<typeof createD1Adapter>, region: RegionCode, nowMs: number): Promise<boolean> {
+  const { matchesCount } = await getRegionCounts(db, region, {
+    setNumber: tftData.setNumber,
+    sinceMs: nowMs - CRAWL_TARGET_WINDOW_MS,
+  });
+  return matchesCount >= CRAWL_TARGET_MATCHES_7D;
+}
+
 /**
  * Appended cron step. Snapshots Master+ ladder standings into rank_snapshots (no Riot calls), then
  * posts new articles / the weekly top comps to Telegram + Discord when those secrets are set.
@@ -1169,7 +1192,9 @@ async function runCronExtras(env: WorkerEnv, scheduledTime: number): Promise<voi
   await remindRiotKeyExpiry(env, scheduledTime).catch(() => undefined);
   const db = createD1Adapter(env.DB);
   // Hourly is plenty: roster rows only change every ~6h, and the copy scans the roster tables
-  if (Math.floor(scheduledTime / (15 * 60_000)) % 4 === 0) await snapshotCrawlRoster(db).catch(() => 0);
+  if (Math.floor(scheduledTime / CRON_TICK_MS) % Math.max(1, Math.round(3_600_000 / CRON_TICK_MS)) === 0) {
+    await snapshotCrawlRoster(db).catch(() => 0);
+  }
   await runDistribution(db, env, scheduledTime).catch(() => undefined);
 }
 
@@ -1187,7 +1212,7 @@ async function remindRiotKeyExpiry(env: WorkerEnv, scheduledTime: number): Promi
   const setAt = Number(env.RIOT_KEY_SET_AT);
   if (!Number.isFinite(setAt) || setAt <= 0) return;
   const age = scheduledTime - setAt;
-  const tick = 15 * 60_000;
+  const tick = CRON_TICK_MS;
   if (!RIOT_KEY_REMIND_AT_MS.some((at) => age >= at && age < at + tick)) return;
   const leftMin = Math.max(0, Math.round((RIOT_DEV_KEY_TTL_MS - age) / 60_000));
   const left = leftMin >= 60 ? `${Math.floor(leftMin / 60)}h${String(leftMin % 60).padStart(2, '0')}` : `${leftMin} phút`;
