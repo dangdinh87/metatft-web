@@ -6,12 +6,7 @@
   "sourceUrl": "https://explore.communitydragon.org/tft/19.1.0/cdragon/export.json",
   "rightsEvidence": "https://www.riotgames.com/en/legal",
   "adapter": "cdragon-reviewed",
-  "exclude": [
-    {
-      "apiId": "DA_Sona19",
-      "reason": "The standalone package has a bound Producer data asset and multiple band portraits. The labeled PBE roster crop shows Ionic Spark Sona, which does not independently verify the default Producer form. All four kinds remain pending for DA_Sona19."
-    }
-  ],
+  "exclude": [],
   "compatiblePatches": [],
   "mappings": [
     {
@@ -761,6 +756,18 @@
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_teamplanner_portrait.png"
+      }
+    },
+    {
+      "apiId": "DA_Sona19",
+      "sourceId": "sona",
+      "bindingPath": "/Set_19/Champions/Sona/Champion/DA_Sona19",
+      "evidence": "DA_Sona19 is bound under /Set_19/Champions/Sona/Champion/ in the 19.1.0 PBE asset registry. Default (no band) art chosen by the site owner on 2026-12-02: the unsuffixed t_19_sona_pc / t_19_sona_teamplanner_portrait textures, named like every other Set 19 unit (band forms carry _heartsteel/_ionicspark/_kda/_pentakill/_truedamage suffixes; the older t_sona19_base_* DJ Sona set is not used). The default art shows the same red-visor Sona as the K/DA unlock card, in a different crop. The 128×128 crop is shared by square, portrait and the 2D board.",
+      "kinds": {
+        "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_pc.png",
+        "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_teamplanner_portrait.png",
+        "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_teamplanner_portrait.png",
+        "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_teamplanner_portrait.png"
       }
     },
     {

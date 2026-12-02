@@ -1,0 +1,22 @@
+{
+  "_note": "Manual apiName -> CDragon TFT export path for names the matcher cannot derive. null = known: no official icon, keep the placeholder. Paths must exist in the pinned export.",
+  "augments": {
+    "DA_FamilyHeirlooms": "tft/plugins/gamefeatures/mode_doubleup_shared/content/augments/familyheirlooms/t_augmenticon_family_heirlooms.png",
+    "DA_Annie19_HeroAugment": "tft/plugins/gamefeatures/set_19/content/augments/annie19_heroaugment/t_augmenticon_annie_augment.png"
+  },
+  "abilities": {
+    "DA_Braum19": "tft/plugins/gamefeatures/set_19/content/champions/braum/textures/t_braum19_spellnew.png",
+    "DA_Lillia19": "tft/plugins/gamefeatures/set_19/content/champions/lillia/t_lillia_w.png",
+    "DA_Olaf19": "tft/plugins/gamefeatures/set_19/content/champions/olaf/ui/t_olaf19icon_new.png",
+    "DA_SeraphineIndie19": "tft/plugins/gamefeatures/set_19/content/champions/seraphine/t_seraphine19_abilityicon.png",
+    "DA_Tristana19": "tft/plugins/gamefeatures/set_19/content/champions/tristana/t_tristana19_e.png",
+    "DA_Yorick19": "tft/plugins/gamefeatures/set_19/content/champions/yorick/textures/t_yorick19_r.png",
+    "DA_Ziggs19": "tft/plugins/gamefeatures/set_19/content/champions/ziggs/t_ziggs19_e.png"
+  },
+  "items": {
+    "DA_Bard19_UniqueItem": "tft/plugins/gamefeatures/set_19/content/champions/bard/bard19_uniqueitem/t_bard19_uniqueitemicon.png",
+    "DA_Heavenscale19_DangerousItem": "tft/plugins/gamefeatures/set_19/content/traits/heavenscale/trait/items/dangerousitem/t_guofeng19_beastscroll_itemicon.png",
+    "DA_Heavenscale19_HeavenlyPrayer": "tft/plugins/gamefeatures/set_19/content/traits/heavenscale/trait/items/heavenscale19_heavenlyprayer/t_guofeng19_heavenlyscroll_itemicon.png"
+  },
+  "_circlets": "DA_19_*Circlet: no circlet texture in the 19.1.0 export (only *_crown). Left on the placeholder on purpose; do not reuse the Crown art."
+}
