@@ -2459,15 +2459,27 @@ async function readOfflinePlayerProfile(
   riotId: string,
   cached: { profile_json: string; updated_at: number } | null
 ): Promise<PlayerProfile | null> {
+  let cachedProfile: PlayerProfile | null = null;
   if (cached?.profile_json) {
     try {
-      const profile = JSON.parse(cached.profile_json) as PlayerProfile;
-      return { ...profile, stale: true, dataUpdatedAt: cached.updated_at };
+      cachedProfile = { ...(JSON.parse(cached.profile_json) as PlayerProfile), stale: true, dataUpdatedAt: cached.updated_at };
     } catch {
       // corrupt cache row: rebuild from stored matches below
     }
   }
-  return buildStoredPlayerProfile(db, region, riotId);
+  const stored = await buildStoredPlayerProfile(db, region, riotId).catch(() => null);
+  if (!stored) return cachedProfile;
+  if (!cachedProfile) return stored;
+  // The crawler may hold games newer than the cached lookup: take those, keep the cached icon and rank
+  // when the stored copy has no ladder snapshot
+  if ((stored.dataUpdatedAt ?? 0) <= (cachedProfile.dataUpdatedAt ?? 0)) return cachedProfile;
+  return {
+    ...stored,
+    profileIconUrl: stored.profileIconUrl ?? cachedProfile.profileIconUrl,
+    ...(stored.tierKey === 'Provisional'
+      ? { tierName: cachedProfile.tierName, tierKey: cachedProfile.tierKey, lp: cachedProfile.lp }
+      : {}),
+  };
 }
 
 /** Profile rebuilt from stored match payloads (newest 16) plus the latest ladder snapshot for the rank. */
