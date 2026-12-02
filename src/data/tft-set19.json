@@ -6970,8 +6970,8 @@
     },
     {
       "apiName": "DA_CrownguardRadiant",
-      "name": "Vương Miện Hoàng Gia Kim Cương",
-      "nameEn": "Prismatic Crownguard",
+      "name": "Vương Miện Hoàng Gia Ánh Sáng",
+      "nameEn": "Radiant Crownguard",
       "desc": "Bắt đầu giao tranh: Nhận Lá Chắn bằng 30% Máu tối đa trong 8 giây.\n\nMọi hiệu ứng hồi máu và lá chắn lên chủ sở hữu được tăng thêm 50%.",
       "descEn": "Combat start: Gain a 30% max Health Shield for 8 seconds.\n\nAll healing and shielding applied to the holder is increased by 50%.",
       "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft5_item_crownguardradiant.png",
@@ -16499,6 +16499,5 @@
       "queueType": "PROMETHIUM_TFT",
       "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/tft-queue/TFTM_ModeIcon_PM.png"
     }
-  ],
-  "pbeStats": true
+  ]
 }

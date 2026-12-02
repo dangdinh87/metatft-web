@@ -1,6 +1,6 @@
 // Summary of Riot's dev update on macOS, the standalone TFT client, a Set 19 tease and thank-you rewards (source: Riot "ĐNPT ĐTCL: macOS, Client, Hé Lộ Mùa Tiếp Theo & Nhiệm Vụ Tri Ân").
 export default `
-Ngày 2/11, đội ngũ ĐTCL đăng bài phát triển về bốn chuyện: macOS được hỗ trợ bản gốc trở lại, ĐTCL có client riêng tách khỏi client Liên Minh Huyền Thoại từ bản 18.6, vài thông tin đầu tiên về Mùa 19, và chuỗi nhiệm vụ tặng quà cho mọi người chơi ở bản 19.1. Đây là tóm tắt những gì ảnh hưởng tới bạn.
+Ngày 3/11 (giờ Việt Nam), đội ngũ ĐTCL đăng bài phát triển về bốn chuyện: macOS được hỗ trợ bản gốc trở lại, ĐTCL có client riêng tách khỏi client Liên Minh Huyền Thoại từ bản 18.6, vài thông tin đầu tiên về Mùa 19, và chuỗi nhiệm vụ tặng quà cho mọi người chơi ở bản 19.1. Đây là tóm tắt những gì ảnh hưởng tới bạn.
 
 ## Điểm chính
 

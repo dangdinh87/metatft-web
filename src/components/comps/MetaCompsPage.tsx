@@ -883,7 +883,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const id = window.setInterval(() => setNowTick(Date.now()), 60_000);
     return () => window.clearInterval(id);
   }, []);
-  const updatedLabel = formatTimeAgo(syncStatus?.lastSyncAt, lang, nowTick);
+  // Ranked games behind the numbers. Without any (a new set on its bundled PBE preview, source
+  // 'bootstrap') there is no "updated N min ago" and nothing to split by rank.
+  const hasRankedSample = (syncStatus?.matchesSampled ?? 0) > 0 && syncStatus?.source !== 'bootstrap';
+  const updatedLabel = hasRankedSample ? formatTimeAgo(syncStatus?.lastSyncAt, lang, nowTick) : null;
+  // Disabled only on the default "all ranks" view once the status is known: a picked rank with no
+  // games keeps the picker so the user can switch back
+  const rankFilterDisabled =
+    syncStatus !== null && !hasRankedSample && (rankFilter === 'AUTO' || rankFilter === 'ALL');
   const patchNumber = (syncStatus?.patchLabel || tftData.patchLabel || '').match(/\d+\.\d+/)?.[0] ?? null;
 
   return (
@@ -1020,7 +1027,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               )
             : tx(
                 'Rates from PBE games until Set {n} ranked data arrives.',
-                'Tỉ lệ tạm tính từ máy chủ PBE, sẽ thay bằng trận rank thật khi Mùa {n} ra mắt.',
+                'Tỉ lệ tạm tính từ máy chủ PBE, sẽ thay bằng trận rank thật khi có dữ liệu xếp hạng Mùa {n}.',
                 { n: tftData.setNumber }
               )}
         </p>
@@ -1032,7 +1039,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             <FilterIcon className="w-4 h-4" />
           </span>
 
-          {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" />}
+          {onRankFilterChange && (
+            <RankFilterSelect
+              value={rankFilter}
+              onChange={onRankFilterChange}
+              size="sm"
+              disabled={rankFilterDisabled}
+            />
+          )}
 
           <TftSelect<TierRank | 'ALL'>
             ariaLabel={tx('Tier', 'Bậc')}

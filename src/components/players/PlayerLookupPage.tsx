@@ -10,12 +10,19 @@ import {
   tftData,
   traitByName,
 } from '../../data/gameData';
-import { onActiveSetChange } from '../../data/set-registry';
+import {
+  LIVE_SET_NUMBER,
+  LIVE_SET_RANKED_START_MS,
+  SETS,
+  onActiveSetChange,
+  switchActiveSet,
+} from '../../data/set-registry';
 import { META_COMPS } from '../../data/metaComps';
 import type {
   BoardUnit,
   LeaderboardEntry,
   LeakFinderResult,
+  MatchParticipant,
   PlayerProfile,
   RadarScores,
   RegionCode,
@@ -63,6 +70,9 @@ export interface PlayerLookupPageProps {
 
 const REGIONS: RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
 
+/** How long after a set's ranked start the ladder note stays up */
+const LADDER_RESET_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+
 /**
  * App.tsx still seeds the player search with this personal Riot ID.
  * Treat it as "no query" so the page opens empty and never auto-searches it.
@@ -90,6 +100,31 @@ function normalizeUnits(units: BoardUnit[]): BoardUnit[] {
     ...u,
     items: (u.items || []).map((iid) => resolveCanonicalItemId(iid)),
   }));
+}
+
+/**
+ * Set a game was played in: the payload's own number, else read off its unit ids (profiles cached
+ * before the number was stored). Ids of the shown set count for it; others carry their set number
+ * (DA_18_Camille, DA_Ahri19, TFT18_Camille).
+ */
+function matchSetNumber(m: MatchParticipant): number {
+  if (typeof m.setNumber === 'number' && m.setNumber > 0) return m.setNumber;
+  const votes = new Map<number, number>();
+  for (const u of m.units ?? []) {
+    const hit = champById.has(u.champId)
+      ? tftData.setNumber
+      : Number((/^(?:TFT|DA_)(\d{1,2})_/i.exec(u.champId) ?? /[A-Za-z](\d{2})$/.exec(u.champId))?.[1] ?? 0);
+    if (hit > 0) votes.set(hit, (votes.get(hit) ?? 0) + 1);
+  }
+  let best = tftData.setNumber;
+  let bestVotes = 0;
+  for (const [set, n] of votes) {
+    if (n > bestVotes) {
+      best = set;
+      bestVotes = n;
+    }
+  }
+  return best;
 }
 
 function normalizeProfileItems(raw: PlayerProfile, fallbackRegion: RegionCode): PlayerProfile {
@@ -284,7 +319,7 @@ function ensureLocalizedLeakResult(
       ? {
           severity: 'CAO',
           title: 'Dying with unspent gold in bottom-4 games',
-          evidence: `Averaging ${avgGoldBot4}g left unspent across ${bot4.length} bottom-4 finishes.`,
+          evidence: `Averaging ${avgGoldBot4}g left unspent in bottom-4 finishes.`,
           fix: 'Below 35 HP or on Stage 4-5, roll down to 0–10g for 2★ upgrades instead of saving for interest.',
         }
       : {
@@ -310,13 +345,13 @@ function ensureLocalizedLeakResult(
       ? {
           severity: 'TRUNG BÌNH',
           title: 'Narrow comp pool',
-          evidence: `Played only ${uniqueComps} distinct archetypes across ${total} recent ranked games.`,
+          evidence: `Played only ${uniqueComps} distinct archetypes in recent ranked games.`,
           fix: 'Add one AD line and one AP line so you can pivot off any item opener.',
         }
       : {
           severity: 'TỐT',
           title: 'Flexible comp choices',
-          evidence: `Piloted ${uniqueComps} distinct comps across ${total} games (${top4.length}/${total} Top 4).`,
+          evidence: `Piloted ${uniqueComps} distinct comps in recent games (${Math.round((top4.length / total) * 100)}% Top 4).`,
           fix: 'Work on Stage 5 positioning to turn more Top 4 finishes into wins.',
         },
   ];
@@ -537,12 +572,14 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   }, [profile?.recentPlacements]);
 
   const maxPlacementBucket = Math.max(...placementCounts, 1);
+  const placementTotal = Math.max(1, placementCounts.reduce((a, b) => a + b, 0));
 
   const topSignatures = useMemo(() => {
     const champStats = new Map<string, { games: number; sumPlace: number }>();
     const traitCounts = new Map<string, number>();
 
-    for (const m of profile?.matches ?? []) {
+    // Units and traits are looked up in the shown set's data: games from another set would count nothing
+    for (const m of (profile?.matches ?? []).filter((x) => matchSetNumber(x) === tftData.setNumber)) {
       for (const u of m.units) {
         const cur = champStats.get(u.champId) ?? { games: 0, sumPlace: 0 };
         cur.games += 1;
@@ -603,6 +640,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   };
 
   const mixedTiers = new Set(leaderboard.map((r) => r.tierKey)).size > 1;
+  // Riot's ladder keeps the last set's standings for a while after a launch
+  const [ladderMayBeStale] = useState(
+    () => LIVE_SET_RANKED_START_MS > 0 && Date.now() < LIVE_SET_RANKED_START_MS + LADDER_RESET_GRACE_MS
+  );
 
   const leaderboardCard = (
     // Narrow column: 4 numeric columns stay close to the player name instead of the far edge
@@ -629,6 +670,15 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
           </span>
         </div>
+        {ladderMayBeStale && (
+          <p className="pb-2 text-[12px] text-[#8B919C]">
+            {tx(
+              'Set {set} just launched: until Riot resets the ladder, it may still show last set\'s standings.',
+              'Mùa {set} vừa ra mắt: bảng có thể vẫn hiện thứ hạng mùa trước cho tới khi Riot làm mới.',
+              { set: LIVE_SET_NUMBER }
+            )}
+          </p>
+        )}
 
         {/* Region switch with a ladder on screen: keep it, thin bar on top until the new one lands */}
         <div className="relative overflow-x-auto">
@@ -742,6 +792,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
       recent.length ? Math.round((recent.filter(pred).length / recent.length) * 100) : 0;
     const recentTop4 = pctOf((p) => p <= 4);
     const recentWins = pctOf((p) => p === 1);
+    // Sets of the listed games, newest first (Set 18 games stay in the history after the Set 19 launch)
+    const historySets = [...new Set(profile.matches.slice(0, 20).map(matchSetNumber))].sort((a, b) => b - a);
+    if (historySets.length === 0) historySets.push(tftData.setNumber);
 
     return (
       // Loading another player while one is shown: keep it readable (no fade), thin bar on top
@@ -782,7 +835,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     </span>
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] mt-0.5">
-                    {profile.region} · <Num>{profile.gamesPlayed}</Num> {tx('games', 'trận')}
+                    {profile.region}
                   </div>
                 </div>
               </div>
@@ -813,9 +866,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 <h3 className={sectionTitle}>
                   {tx('Recent placements', 'Hạng các trận gần nhất')}
                 </h3>
-                <span className="text-[11px] text-[#9CA3AF]">
-                  <Num>{recent.length}</Num> {tx('games', 'trận')}
-                </span>
               </div>
 
               <div className="flex flex-wrap gap-1">
@@ -855,9 +905,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     <div
                       key={rank}
                       className="flex-1 flex flex-col items-center gap-1"
-                      title={tx('Place {rank}: {count} games', 'Hạng {rank}: {count} trận', {
+                      title={tx('Place {rank}: {pct}%', 'Hạng {rank}: {pct}%', {
                         rank,
-                        count: cnt,
+                        pct: Math.round((cnt / placementTotal) * 100),
                       })}
                     >
                       <div className="w-full h-10 flex items-end">
@@ -882,9 +932,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                   <div key={tc.champId} className="flex flex-col items-center">
                     <ChampPortrait champId={tc.champId} size="xs" />
                     <span className="text-[10px] text-[#9CA3AF] mt-0.5">
-                      <Num>{tc.games}</Num> {tx('games', 'trận')}
-                    </span>
-                    <span className="text-[10px] text-[#9CA3AF]">
                       <Num>{tc.avgPlace.toFixed(2)}</Num>
                     </span>
                   </div>
@@ -892,7 +939,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {topSignatures.topTraits.map(([tName, cnt]) => {
+                {topSignatures.topTraits.map(([tName]) => {
                   const trObj = traitByName.get(tName);
                   return (
                     <TraitTooltipTrigger key={tName} traitNameOrId={tName}>
@@ -901,8 +948,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                         id={trObj?.apiName ?? tName}
                         className="inline-block leading-6 h-6 px-2 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] text-[#D1D5DB] hover:text-white cursor-pointer transition-colors"
                       >
-                        {locName(trObj) || tName}{' '}
-                        <span className="text-[#9CA3AF] font-mono-num">{cnt}</span>
+                        {locName(trObj) || tName}
                       </EntityLink>
                     </TraitTooltipTrigger>
                   );
@@ -919,9 +965,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 <h2 className={sectionTitle}>
                   {tx('Areas to improve', 'Điểm cần cải thiện')}
                 </h2>
-                <span className="text-[11px] text-[#9CA3AF]">
-                  <Num>{profile.matches.length}</Num> {tx('recent games', 'trận gần nhất')}
-                </span>
               </div>
 
               {localizedLeak ? (
@@ -969,15 +1012,11 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             <section className="bg-[#181B22] rounded-[10px] overflow-hidden">
               <div className="px-4 pt-3 pb-2">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className={sectionTitle}>
-                    {tx('Match history', 'Lịch sử trận')}{' '}
-                    <span className="font-mono-num font-normal text-[#9CA3AF]">
-                      ({profile.matches.length})
-                    </span>
-                  </h2>
+                  <h2 className={sectionTitle}>{tx('Match history', 'Lịch sử trận')}</h2>
                   <span className="text-[11px] text-[#9CA3AF]">
+                    {/* Each game's own set: right after a set launch the history mixes both */}
                     {tx('Set {set} · Ranked · 8 players', 'Mùa {set} · Xếp hạng · 8 người chơi', {
-                      set: tftData.setNumber,
+                      set: historySets.join(' / '),
                     })}
                   </span>
                 </div>
@@ -985,15 +1024,22 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
               <div className="">
                 {profile.matches.slice(0, 20).map((m, idx) => {
-                  const normUnits = normalizeUnits(m.units);
+                  const matchSet = matchSetNumber(m);
+                  // A game from another set (e.g. Set 18 games after the Set 19 launch): the shown set's
+                  // data can't draw its board, so the row names its set and offers that set's view instead
+                  const otherSet = matchSet !== tftData.setNumber;
+                  const matchSetKnown = SETS.some((st) => st.setNumber === matchSet);
+                  const normUnits = otherSet ? [] : normalizeUnits(m.units);
                   const boardGold = calculateBoardGoldCost(normUnits);
                   const syns = calculateSynergies(normUnits).filter((s) => s.style > 0);
                   const sortedLobby = m.lobby
                     ? [...m.lobby].sort((a, b) => a.placement - b.placement)
                     : [];
-                  const hasLobby = sortedLobby.length > 0;
+                  const hasLobby = !otherSet && sortedLobby.length > 0;
                   const isExpanded = expandedMatchIdx === idx;
-                  const displayCompName = localizeMatchCompName(m.compName, normUnits, lang);
+                  const displayCompName = otherSet
+                    ? tx('Set {set} game', 'Trận Mùa {set}', { set: matchSet })
+                    : localizeMatchCompName(m.compName, normUnits, lang);
                   const displayTimeAgo = localizeTimeAgo(m.timeAgo, lang);
                   const toggleLobby = () => {
                     if (!hasLobby) return;
@@ -1041,15 +1087,17 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                             <span className="text-[11px] text-[#9CA3AF]">
                               {tx('Lv', 'Cấp')} <Num>{m.level}</Num>
                             </span>
-                            <span
-                              className="inline-flex items-center gap-1 text-[11px] text-[#9CA3AF]"
-                              title={tx('Board value: {gold} gold', 'Tổng giá đội hình: {gold} vàng', {
-                                gold: boardGold,
-                              })}
-                            >
-                              <TftGoldCoinIcon className="w-3 h-3 shrink-0" />
-                              <Num className="text-[#F5A623]">{boardGold}</Num>
-                            </span>
+                            {!otherSet && (
+                              <span
+                                className="inline-flex items-center gap-1 text-[11px] text-[#9CA3AF]"
+                                title={tx('Board value: {gold} gold', 'Tổng giá đội hình: {gold} vàng', {
+                                  gold: boardGold,
+                                })}
+                              >
+                                <TftGoldCoinIcon className="w-3 h-3 shrink-0" />
+                                <Num className="text-[#F5A623]">{boardGold}</Num>
+                              </span>
+                            )}
                             {m.damageDealt > 0 && (
                               <span className="text-[11px] text-[#9CA3AF]">
                                 <Num>{m.damageDealt}</Num> {tx('damage', 'sát thương')}
@@ -1068,7 +1116,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5">
-                            {m.augments.map((aid) => {
+                            {(otherSet ? [] : m.augments).map((aid) => {
                               const aug = augmentById.get(aid);
                               if (!aug) return null;
                               return (
@@ -1104,18 +1152,34 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                             ))}
                           </div>
 
-                          <div className="flex items-center gap-1 overflow-x-auto xl:overflow-visible py-1">
-                            {normUnits.map((u, uIdx) => (
-                              <ChampPortrait
-                                key={`${u.champId}-${uIdx}`}
-                                champId={u.champId}
-                                stars={u.stars}
-                                items={u.items}
-                                luxElement={u.luxElement}
-                                size="xs"
-                              />
-                            ))}
-                          </div>
+                          {otherSet ? (
+                            matchSetKnown ? (
+                              <button
+                                type="button"
+                                onClick={() => switchActiveSet(matchSet)}
+                                className="text-[11px] text-[#9CA3AF] hover:text-[#E5E7EB] hover:underline cursor-pointer"
+                              >
+                                {tx('View this board in Set {set}', 'Xem đội hình này ở Mùa {set}', { set: matchSet })}
+                              </button>
+                            ) : (
+                              <p className="text-[11px] text-[#9CA3AF]">
+                                {tx('No Set {set} data on this site', 'Trang chưa có dữ liệu Mùa {set}', { set: matchSet })}
+                              </p>
+                            )
+                          ) : (
+                            <div className="flex items-center gap-1 overflow-x-auto xl:overflow-visible py-1">
+                              {normUnits.map((u, uIdx) => (
+                                <ChampPortrait
+                                  key={`${u.champId}-${uIdx}`}
+                                  champId={u.champId}
+                                  stars={u.stars}
+                                  items={u.items}
+                                  luxElement={u.luxElement}
+                                  size="xs"
+                                />
+                              ))}
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5 md:justify-end shrink-0">
@@ -1137,15 +1201,17 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                               />
                             </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenInBuilder(normUnits, `${displayCompName} (${profile.riotId})`)
-                            }
-                            className={ghostBtn}
-                          >
-                            {tx('Open builder', 'Mở Xếp bài')}
-                          </button>
+                          {!otherSet && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenInBuilder(normUnits, `${displayCompName} (${profile.riotId})`)
+                              }
+                              className={ghostBtn}
+                            >
+                              {tx('Open builder', 'Mở Xếp bài')}
+                            </button>
+                          )}
                         </div>
                       </div>
 

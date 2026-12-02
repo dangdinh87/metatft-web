@@ -10,6 +10,20 @@ const RIOT_NEWS = 'https://teamfighttactics.leagueoflegends.com/vi-vn/news';
 
 const ENTRIES: ArticleMeta[] = [
   {
+    slug: 'ban-cap-nhat-dtcl-19-1',
+    title: 'Bản cập nhật ĐTCL 19.1: ra mắt Mùa 19, luật mở khóa và làm lại trang bị',
+    description:
+      'Tóm tắt ĐTCL 19.1: luật mở khóa tướng, Nhiệm Vụ Kim Cương, XP cấp 8 lên 60, bỏ Vòng Đi Chợ 2/3 vàng, Kỳ Ngộ mới, làm lại Kiếm Tử Thần, Rabadon, Bùa Xanh.',
+    category: 'patch',
+    publishedAt: '2026-12-02',
+    coversDate: '2026-12-01',
+    cover: '/art/set19-key-1280.webp',
+    coverLabel: 'Cập nhật ĐTCL 19.1',
+    patch: '19.1',
+    tags: ['ĐTCL 19.1', 'Mùa 19', 'Nhạc Hội Muôn Màu', 'mở khóa', 'Nâng Cấp', 'Trang bị'],
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 19.1 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-19-1/` }],
+  },
+  {
     slug: 'ban-cap-nhat-dtcl-18-7',
     title: 'Bản cập nhật ĐTCL 18.7: tóm tắt thay đổi tướng, tộc/hệ và nâng cấp',
     description:
@@ -88,7 +102,7 @@ const ENTRIES: ArticleMeta[] = [
     coverLabel: 'Cập nhật ĐTCL 18.3',
     patch: '18.3',
     tags: ['ĐTCL 18.3', 'Mùa 18', 'Đại Ngàn Kỳ Bí', 'Quái Rừng', 'Tướng', 'Nâng Cấp'],
-    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.3 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-3' }],
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.3 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-3' }, { title: 'Teamfight Tactics patch 18.3 notes (Riot Games, tiếng Anh, có cập nhật giữa phiên bản)', url: 'https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-18-3/' }],
   },
   {
     slug: 'ban-cap-nhat-dtcl-18-4',
@@ -102,13 +116,13 @@ const ENTRIES: ArticleMeta[] = [
     coverLabel: 'Cập nhật ĐTCL 18.4',
     patch: '18.4',
     tags: ['ĐTCL', 'Mùa 18', '18.4', 'bản cập nhật', 'cân bằng'],
-    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.4 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-4' }],
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.4 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-4' }, { title: 'Teamfight Tactics patch 18.4 notes (Riot Games, tiếng Anh, có cập nhật giữa phiên bản)', url: 'https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-18-4/' }],
   },
   {
     slug: 'ban-cap-nhat-dtcl-18-5',
-    title: 'Bản cập nhật ĐTCL 18.5: tóm tắt thay đổi tướng, tộc/hệ và bản 18.5B',
+    title: 'Bản cập nhật ĐTCL 18.5: tóm tắt thay đổi tướng, tộc/hệ và các bản giữa phiên bản',
     description:
-      'ĐTCL 18.5: Azir bị giảm cùng Gai Đen và Thực Vật, Soraka, Morgana, Taric được tăng, Nâng Cấp ra hợp hướng SMCK/SMPT; bản 18.5B giảm hồi máu Bụi Gai Đỏ.',
+      'ĐTCL 18.5: Azir bị giảm cùng Gai Đen và Thực Vật; Soraka, Morgana, Taric được tăng; giữa phiên bản 22/10 và 27/10 giảm Bụi Gai Đỏ, Kha\'Zix, Bàn Tay Công Lý.',
     category: 'patch',
     publishedAt: '2026-11-28',
     coversDate: '2026-10-20',
@@ -116,7 +130,7 @@ const ENTRIES: ArticleMeta[] = [
     coverLabel: 'Cập nhật ĐTCL 18.5',
     patch: '18.5',
     tags: ['ĐTCL', 'Mùa 18', '18.5', '18.5B', 'bản cập nhật', 'cân bằng'],
-    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.5 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-5' }],
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 18.5 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-5' }, { title: 'Teamfight Tactics patch 18.5 notes (Riot Games, tiếng Anh, có cập nhật giữa phiên bản)', url: 'https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-18-5/' }],
   },
   {
     slug: 'ban-cap-nhat-dtcl-18-6',
@@ -139,7 +153,7 @@ const ENTRIES: ArticleMeta[] = [
       'Client ĐTCL độc lập ra mắt bản 18.6, macOS trở lại, True Damage hai mặt đĩa ở Mùa 19 và quà 19.1: 500 Kỉ Vật Kho Báu, Tí Nị Thần Thoại.',
     category: 'news',
     publishedAt: '2026-11-28',
-    coversDate: '2026-11-02',
+    coversDate: '2026-11-03',
     cover: '/art/news/dtcl-macos-client-moi-va-nhiem-vu-tri-an.webp',
     coverLabel: 'Client ĐTCL mới',
     patch: '18.6',
@@ -167,7 +181,7 @@ const ENTRIES: ArticleMeta[] = [
       'ĐTCL chuyển từ Hextech sang Unreal từ Mùa 18: không cần tài khoản mới, cài đặt bị đặt lại, RP và vật phẩm giữ nguyên, cấu hình tối thiểu Windows 10.',
     category: 'news',
     publishedAt: '2026-11-28',
-    coversDate: '2026-06-12',
+    coversDate: '2026-06-13',
     cover: '/art/news/hoi-dap-dtcl-chuyen-sang-unreal.webp',
     coverLabel: 'ĐTCL lên Unreal',
     tags: ['Unreal', 'Mùa 18', 'Client ĐTCL', 'Cấu hình', 'Hỏi đáp'],
@@ -190,13 +204,14 @@ const ENTRIES: ArticleMeta[] = [
     slug: 'kinh-nghiem-len-cap-dtcl',
     title: 'XP lên cấp ĐTCL: bảng Kinh Nghiệm từng cấp và khi nào nên lên cấp',
     description:
-      'Bảng XP lên cấp ĐTCL mới nhất: cấp 8 cần 56, cấp 9 và 10 cần 68 XP sau bản 18.2. Giá Mua XP, Nâng Cấp liên quan và cách chọn lúc lên cấp.',
+      'Bảng XP lên cấp ĐTCL mới nhất: cấp 8 cần 60 XP từ bản 19.1, cấp 9 và 10 cần 68 XP. Giá Mua XP, Nâng Cấp liên quan và cách chọn lúc lên cấp.',
     category: 'guide',
     publishedAt: '2026-11-28',
     cover: '/art/news/kinh-nghiem-len-cap-dtcl.webp',
     coverLabel: 'XP lên cấp ĐTCL',
     tags: ['hướng dẫn', 'kinh tế', 'lên cấp'],
-    sources: [{ title: 'Đấu Trường Chân Lý phiên bản 18.2 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-2/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.4 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-4/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.3 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-3/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-1/' }, { title: 'ĐTCL phiên bản 14.23 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-23-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.15 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-15-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 13.23 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-13-23-notes/' }],
+    updatedAt: '2026-12-02',
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 19.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-19-1/' }, { title: 'Đấu Trường Chân Lý phiên bản 18.2 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-18-2/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.4 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-4/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.3 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-3/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 16.1 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-16-1/' }, { title: 'ĐTCL phiên bản 14.23 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-23-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.15 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-14-15-notes/' }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 13.23 (Riot Games)', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-13-23-notes/' }],
   },
   {
     slug: 'loi-tuc-va-chuoi-thang-thua-dtcl',
@@ -329,6 +344,7 @@ const ENTRIES: ArticleMeta[] = [
 
 /** Bodies load on demand (separate chunks in the browser, inlined in the Worker bundle). */
 const BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
+  'ban-cap-nhat-dtcl-19-1': () => import('./posts/ban-cap-nhat-dtcl-19-1'),
   'ban-cap-nhat-dtcl-18-7': () => import('./posts/ban-cap-nhat-dtcl-18-7'),
   'dtcl-mua-19-nhac-hoi-muon-mau': () => import('./posts/dtcl-mua-19-nhac-hoi-muon-mau'),
   'cach-doc-tier-list-doi-hinh-dtcl': () => import('./posts/cach-doc-tier-list-doi-hinh-dtcl'),

@@ -57,9 +57,8 @@ Tệ nhất là thắng một, thua một. Bạn vừa mất máu, vừa không 
 
 Một số Nâng Cấp trong dữ liệu Mùa 18 bẻ cong các con số trên:
 
-- **Tài Khoản Tiết Kiệm**: trần lợi tức lên 7; sau khi nhận đủ 50 vàng lợi tức thì được thêm 25 vàng.
 - **Quỹ Phòng Hộ**: nhận 22 vàng ngay và trần lợi tức lên 10. Đây là Nâng Cấp dành cho người muốn giữ cả trăm vàng.
-- **Chiến Thuật Đầu Tư I/II**: tướng nhận Máu vĩnh viễn theo mỗi vàng lợi tức. Bản 18.7 giảm lượng Máu này (I: 9 ⇒ 8, II: 12 ⇒ 10).
+- **Chiến Thuật Đầu Tư I/II**: tướng nhận Máu vĩnh viễn theo mỗi vàng lợi tức, bản II còn nâng trần lợi tức thêm 2. Bản 18.7 giảm lượng Máu này (I: 9 ⇒ 8, II: 12 ⇒ 10).
 - **Sống Vội**: mất toàn bộ lợi tức, đổi lại nhận 3 vàng đầu mỗi vòng giao tranh người chơi. Hợp với lối chơi tiêu sạch tiền mỗi vòng.
 - **Đòn Quyết Định**: đặt ngay chuỗi thắng về 4 và cho 4 vàng.
 

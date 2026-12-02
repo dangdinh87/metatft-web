@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 import { itemById, resolveCanonicalItemId } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { playstyleLabel } from './comp-badges';
 import type { MetaComp, TftItem } from '../../types/tft';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftGoldCoinIcon } from '../common/TftIcons';
@@ -128,10 +129,8 @@ export const CompEconomyPanel: React.FC<CompEconomyPanelProps> = ({ comp, timing
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <SectionTitle>
               {tx('Leveling & Economy Curve ({style})', 'Lộ trình Kinh tế & Lên cấp ({style})', {
-                // Same words as the row badges: "Slow Roll 6" reads "Cấp 6" in Vietnamese
-                style: comp.playstyle.startsWith('Slow Roll ')
-                  ? tx('Lv {n} reroll', 'Cấp {n}', { n: comp.playstyle.slice('Slow Roll '.length) })
-                  : comp.playstyle,
+                // Same words as the row badges: "Slow Roll 6" reads "Cấp 6", "Standard" "Tiêu chuẩn"
+                style: playstyleLabel(comp.playstyle),
               })}
             </SectionTitle>
             <span className="inline-flex items-center gap-1 text-[11px] text-[#8B919C]">

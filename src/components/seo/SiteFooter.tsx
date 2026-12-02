@@ -149,9 +149,10 @@ export const SiteFooter: React.FC = () => {
             </picture>
           </a>
           <p className="mt-3 text-[13px] leading-relaxed text-[#9CA3AF]">
+            {/* No data-source claim here: the footer can't tell ranked numbers from the PBE preview */}
             {tx(
-              'TFT stats: meta comps, items and augments from Challenger games.',
-              'Thống kê ĐTCL: đội hình Meta, trang bị và Lõi Công Nghệ từ các trận Thách Đấu.'
+              'TFT stats: meta comps, items and augments for the current patch.',
+              'Thống kê ĐTCL: đội hình Meta, trang bị và Lõi Công Nghệ của phiên bản hiện tại.'
             )}
           </p>
           {/* Language picker lives here: the bottom-right corner belongs to the floating assistant */}

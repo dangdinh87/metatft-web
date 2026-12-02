@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { playstyleLabel } from './comp-badges';
 import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
@@ -308,7 +309,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 
         {timings.length > 0 && (
           <SubCard
-            title={tx('Leveling: {style}', 'Lên cấp: {style}', { style: comp.playstyle })}
+            title={tx('Leveling: {style}', 'Lên cấp: {style}', { style: playstyleLabel(comp.playstyle) })}
             subtitle={rollStep ? `${rollStep.stage} · ${rollStep.note}` : undefined}
           >
             {/* One timeline strip: level → stage → gold per step, hairlines between steps, no boxes */}

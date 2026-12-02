@@ -1,8 +1,8 @@
-// Summary of Riot's official 18.3 patch notes, in our own words (source: Riot "Đấu Trường Chân Lý - Bản Cập Nhật 18.3").
+// Summary of Riot's official 18.3 patch notes and its Sept 24 / Sept 28 mid-patch updates, in our own words (source: Riot "Teamfight Tactics patch 18.3" en-us; the vi-vn page "Đấu Trường Chân Lý - Bản Cập Nhật 18.3" lacks the mid-patch section).
 export default `
 Bản 18.3 là bản cập nhật quy mô vừa, nhắm vào các đội hình reroll từng xuất hiện trên PBE nhưng gần như biến mất khỏi máy chủ chính thức, nhất là bộ đôi Sói. Riot cũng cắt bớt sức mạnh của Hoa Linh và vài Tinh Linh "bắt buộc phải mua", đồng thời tăng cho nhóm Nâng Cấp giao tranh thường bị bỏ qua.
 
-Bài này chọn ra những thay đổi đáng chú ý cho lối chơi. Danh sách đầy đủ có ở ghi chú gốc của Riot (link cuối bài).
+Bài này chọn ra những thay đổi đáng chú ý cho lối chơi, gồm cả hai đợt cập nhật giữa phiên bản ngày 24/9 và 28/9. Danh sách đầy đủ có ở ghi chú gốc của Riot (link cuối bài).
 
 ## Điểm chính
 
@@ -67,7 +67,7 @@ Riot gợi ý chơi bộ đôi Sói như reroll cấp 6: hiến tế một Đấ
 Phần lớn là tăng cho Nâng Cấp giao tranh, vốn bị lép vế so với Nâng Cấp kinh tế ở mùa này:
 
 - Giữ Vững Hàng Ngũ: SMCK 9% ⇒ 11%, SMPT 10% ⇒ 11%.
-- Ân Huệ Thách Đấu: bùa lợi 3 ⇒ 4 giây. Khảm Bảo Thạch I: Tỉ Lệ Chí Mạng 10% ⇒ 15%.
+- Ân Huệ Thách Đấu: bùa lợi 3 ⇒ 4 giây, nhưng Nâng Cấp này bị tạm tắt do lỗi từ ngày 24/9. Khảm Bảo Thạch I: Tỉ Lệ Chí Mạng 10% ⇒ 15%.
 - To Lớn & Mạnh Mẽ: 200 ⇒ 225 Máu. Ôm Tập Thể I/II: Chống Chịu 6 ⇒ 7 và 9 ⇒ 10. Linh Hồn Chuộc Tội: hồi máu 7,5% ⇒ 9%.
 - Tinh Túy Kim Long trễ 8 ⇒ 6 vòng, hai trang bị trao ra giờ cố định là Kiếm Của Tay Bạc và Giáp Đại Hãn.
 - Bị giảm: Báo Oán (Tỉ Lệ Chí Mạng 25% ⇒ 15%, vì hưởng lợi từ đợt tăng Bàn Tay Công Lý), Bài Học Sơ Khai (5% ⇒ 3%), Tụ Điện I, Định Hướng Tương Lai (8 ⇒ 5 vàng), Chiết Xuất Trang Bị (4 ⇒ 3 lần).
@@ -76,6 +76,25 @@ Phần lớn là tăng cho Nâng Cấp giao tranh, vốn bị lép vế so với
 ## Tinh Linh
 
 Vài Tinh Linh bị giảm vì quá đáng mua: Tăng Chỉ Số (Giáp/Kháng Phép 10 ⇒ 8, Tốc Độ Đánh 8% ⇒ 6%), Máu và Sắt 3 ⇒ 4 vàng, Bốc Cháy 18% ⇒ 15%, Đất Giàu Năng Lượng 18% ⇒ 15%, Ba Chúng Tôi 9 ⇒ 10 vàng.
+
+## Cập nhật giữa phiên bản
+
+Hai đợt này có trên trang tiếng Anh của Riot, trang tiếng Việt chưa cập nhật.
+
+### Ngày 24/9 (18.3B)
+
+Riot xử lý vài hướng meta mới nổi sau khi đã chốt số cho 18.3, và trả lại mấy thay đổi của 18.2B lỡ bị hoàn tác khi lên 18.3:
+
+- **[Gai Đen](/traits/blackthorn)**: Khuếch Đại Sát Thương cơ bản khi hiến tế tướng SMPT 14% ⇒ 12%.
+- **[Kha'Zix](/champions/kha-zix)**: sát thương cơ bản 285/400/580 ⇒ 265/370/535, sát thương cô lập 310/445/660 ⇒ 285/410/605 (SMPT).
+- **Bụi Gai Đỏ**: tung chiêu nhanh hơn một chút.
+- **Áp lại thay đổi 18.2B**: Camille 160/240/410/700 ⇒ 150/225/375/640 (SMCK); LeBlanc tỉ lệ tạo phân thân 10/15/40% ⇒ 10/15/30%; nấm nhỏ của Teemo 60/90/135 ⇒ 55/82/130 (SMPT); Ashe thời gian vệt 4 ⇒ 3 giây nhưng sát thương theo thời gian 5/8 ⇒ 9/14 (SMCK); Thợ Săn Tiền Thưởng của Draven khó rút thưởng hơn (số lần tung chiêu để nhận tướng 4 vàng 5 ⇒ 6, thưởng mốc 8 lần tung chiêu 10 ⇒ 6 lượt làm mới, số đòn đánh để nhận tướng 5 vàng 50 ⇒ 60, sát thương để nhận 7 vàng 8.000 ⇒ 10.000, mạng hạ gục để nhận 12 vàng 6 ⇒ 8).
+- **Tạm tắt bốn Nâng Cấp**: Ân Huệ Thách Đấu, Bảo Hộ Vô Tận và Nesting Dolls do lỗi, cùng Tà Thuật.
+- Riot cũng giải thích 18.3 cố ý hoàn tác một thay đổi nhỏ về chọn mục tiêu từ 18.2 (một bản sửa lỗi di chuyển gây tác dụng phụ), trong lúc tìm cách khác để tướng cận chiến chọn mục tiêu đầu giao tranh giống hệt Mùa 17.
+
+### Ngày 28/9
+
+Cuối tuần đó xuất hiện một chiến thuật lợi dụng lỗi của Tinh Linh Biến Hóa Để Đời để có tướng 5 vàng 2 sao sớm hơn nhiều so với dự tính. Riot tạm tắt **Biến Hóa Để Đời** cho tới bản 18.4.
 
 ## Ngoài lối chơi
 

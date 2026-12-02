@@ -34,17 +34,17 @@ Trang Bị Ánh Sáng chủ yếu đến từ Nâng Cấp và Tinh Linh:
 
 Tạo Tác thường đến dưới dạng **Gói Trang Bị Tạo Tác**: mở ra để chọn một món.
 
-- **Vòng Kỳ Ngộ Gói Trang Bị Tạo Tác**: một biến thể cho mọi người chơi một gói ở vòng 3-3, một biến thể khác cho gói ngay từ đầu trận.
+- **Vòng Kỳ Ngộ Gói Trang Bị Tạo Tác**: dữ liệu game có biến thể cho mọi người chơi một gói ở vòng 3-3. Biến thể cho gói ngay từ đầu trận thì đã bị Riot loại khỏi nhóm Vòng Kỳ Ngộ Khai Cuộc ở bản 18.1 vì tác động quá lớn.
 - **[Ornn](/champions/ornn)** (1 vàng): mỗi giao tranh người chơi, Ornn tích lượng sát thương đã chặn thành Sức Mạnh Lò Rèn, đủ ngưỡng thì cho một Gói Trang Bị Tạo Tác. Bản 18.7 sửa lại danh sách ngưỡng thành 90.000, 210.000 và 370.000 Sức Mạnh Lò Rèn, giúp Ornn "in" được nhiều Tạo Tác hơn. Trước đó ở bản 18.3, Riot đã phải kìm Ornn 3 sao vì ông ra Tạo Tác quá dễ, giúp đội hình [Mặt Trời](/traits/solar) bùng nổ cuối trận.
 - **Nâng Cấp**: Lò Rèn Thần Thoại (chọn 1 trong 4 Tạo Tác), Lò Rèn Tiềm Ẩn (sau 8 giao tranh người chơi nhận một gói 4 lựa chọn), Chế Tạo Tại Chỗ (một gói ngay và thêm gói định kỳ), Món Quà Ngọt Ngào (một gói cộng Máu cho đội theo số trang bị đang mang), Kim Long Lấp Lánh (chọn một Tạo Tác sinh vàng).
-- **Tôi Luyện Sức Mạnh**: cho 1 Tạo Tác ngay và thêm phần thưởng khi máu xuống thấp. Bản 18.1 nâng ngưỡng máu từ 30 lên 35 nhưng đổi phần thưởng từ 3 Tạo Tác thành 1 Tạo Tác, 1 trang bị hoàn chỉnh và 2 mảnh trang bị.
+- **Tôi Luyện Sức Mạnh**: cho 1 Tạo Tác ngay và thêm phần thưởng khi máu xuống thấp. Bản 18.1 nâng ngưỡng máu từ 30 lên 35 nhưng đổi phần thưởng từ 3 Tạo Tác thành 1 Tạo Tác, 1 trang bị hoàn chỉnh và 2 mảnh trang bị; bản 18.7 tăng số mảnh trang bị từ 2 lên 3.
 - **Tinh Linh Hóa Tạo Tác**: đổi 3 mảnh trang bị (tính cả mảnh đã nằm trong trang bị hoàn chỉnh) lấy một Gói Trang Bị Tạo Tác. Đây là cách biến đồ thừa thành một món có cơ chế riêng.
 
 ## Tạo Tác đáng chú ý trong Mùa 18
 
-- **Súng Hải Tặc**: Riot gọi đây là một trong những Tạo Tác mạnh nhất mùa, nhất là trên [Draven](/champions/draven) và [Aphelios](/champions/aphelios), vì vừa cho sức mạnh giao tranh vừa có giá trị kinh tế. Bản 18.3 giảm SMCK từ 40% xuống 35%.
+- **Súng Hải Tặc**: Riot xếp nó vào nhóm Tạo Tác mạnh của mùa, nhất là trên [Draven](/champions/draven) và [Aphelios](/champions/aphelios), vì vừa cho sức mạnh giao tranh vừa có giá trị kinh tế. Bản 18.3 giảm SMCK từ 40% xuống 35%.
 - **Dao Điện Statikk**: được làm lại ở 18.1 (tia sét nảy 4 ⇒ 6 mục tiêu), nhưng theo Riot chỉ [Kayle](/champions/kayle) thực sự tận dụng tốt. Bản 18.3 tăng SMPT cơ bản từ 15% lên 25% để nó bớt vô dụng khi về muộn.
-- **Dị Vật Tai Ương** và **Thánh Kiếm Manazane**: hai Tạo Tác từng bị loại, được đưa lại ở 18.1. Dị Vật Tai Ương cho 400 Máu, 2 Hồi Năng Lượng và chuyển 40% giá trị lá chắn thành Máu tối đa. Thánh Kiếm Manazane cho 15% SMCK, 15% SMPT và 1 Hồi Năng Lượng.
+- **Dị Vật Tai Ương** và **Thánh Kiếm Manazane**: hai Tạo Tác từng bị loại, được đưa lại ở 18.1. Dị Vật Tai Ương lúc quay lại cho 400 Máu (bản 18.2 tăng lên 500), 2 Hồi Năng Lượng và chuyển 40% giá trị lá chắn thành Máu tối đa. Thánh Kiếm Manazane cho 15% SMCK, 15% SMPT và 1 Hồi Năng Lượng.
 - **Bị loại ở 18.1**: Vũ Khúc Tử Thần, Thần Búa Tiến Công và Kính Nhắm Thiện Xạ.
 
 Tạo Tác cũng ảnh hưởng tới cân bằng tướng. Bản 18.1 giảm phòng thủ của [Master Yi](/champions/master-yi) vì hắn quá mạnh khi có một hai Tạo Tác, còn bản 18.4 nói đội hình [Veigar](/champions/veigar) vẫn sẽ tốt nếu khởi đầu thuận lợi và có đúng Tạo Tác.

@@ -1,6 +1,6 @@
 // Summary of Riot's official 18.6 patch notes in our own words (source: Riot "Đấu Trường Chân Lý - Bản Cập Nhật 18.6"). Numbers are Riot's.
 export default `
-Bản 18.6 là bản cập nhật dùng cho Tactician's Crown, giải đấu lớn nhất Mùa 18, và cũng là bản ra mắt client ĐTCL độc lập. Vì vậy Riot báo trước việc triển khai trên PC và di động sẽ lâu hơn thường lệ. Phần cân bằng khá nhẹ: sau khi [18.5](/news/ban-cap-nhat-dtcl-18-5) đã kéo Kha'Zix và Bụi Gai Đỏ xuống, bản này chủ yếu tăng sức mạnh cho nhóm tướng 4 vàng và vài tướng rẻ ít được dùng.
+Bản 18.6 là bản cập nhật dùng cho Tactician's Crown, giải đấu lớn nhất Mùa 18, và cũng là bản ra mắt client ĐTCL độc lập. Vì vậy Riot báo trước việc triển khai trên PC và di động sẽ lâu hơn thường lệ. Phần cân bằng khá nhẹ: sau khi các bản cập nhật giữa phiên bản [18.5](/news/ban-cap-nhat-dtcl-18-5) (22/10 và 27/10) đã kéo Kha'Zix và Bụi Gai Đỏ xuống, bản này chủ yếu tăng sức mạnh cho nhóm tướng 4 vàng và vài tướng rẻ ít được dùng.
 
 ## Điểm chính
 

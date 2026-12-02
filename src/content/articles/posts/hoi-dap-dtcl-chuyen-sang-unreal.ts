@@ -1,6 +1,6 @@
 // Q&A for players on TFT moving from Hextech to Unreal, in our own words (source: Riot "Câu Hỏi Thường Gặp Về Việc ĐTCL Chuyển Sang Unreal").
 export default `
-Từ Mùa 18, ĐTCL không còn chạy trên Hextech, công cụ dùng chung với Liên Minh Huyền Thoại, mà chuyển sang Unreal. Riot đăng bài hỏi đáp về chuyện này ngày 12/6/2026. Dưới đây là các câu hỏi người chơi hay thắc mắc nhất, viết lại cho gọn.
+Từ Mùa 18, ĐTCL không còn chạy trên Hextech, công cụ dùng chung với Liên Minh Huyền Thoại, mà chuyển sang Unreal. Riot đăng bài hỏi đáp về chuyện này ngày 13/6/2026 (giờ Việt Nam). Dưới đây là các câu hỏi người chơi hay thắc mắc nhất, viết lại cho gọn.
 
 > **Lưu ý về mốc thời gian:** bài hỏi đáp gốc đăng từ tháng 6 nên một số ngày đã khác. Bài tổng quan [Mùa 18 Đại Ngàn Kỳ Bí](/news/dtcl-mua-18-dai-ngan-ky-bi) ghi bản 18.1 ra mắt 26/08, còn bài phát triển tháng 11 cho biết [client ĐTCL độc lập](/news/dtcl-macos-client-moi-va-nhiem-vu-tri-an) đến cùng bản 18.6.
 

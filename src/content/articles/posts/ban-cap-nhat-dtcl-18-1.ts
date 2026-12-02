@@ -10,7 +10,7 @@ Danh sách đầy đủ, gồm cả vật phẩm trang trí và sửa lỗi, n�
 2. **Tướng không còn "quên" mục tiêu sau khi bị khống chế.** Sát thủ đã lẻn được vào tuyến sau giờ giữ được mục tiêu sau khi hết choáng, thay vì quay sang kẻ địch gần nhất.
 3. **Vòng Đi Chợ trở lại** và có thể bày nhiều tướng hơn hoặc tướng đắt tiền hơn bình thường.
 4. **Hơn 40 Nâng Cấp bị loại, hơn 20 Nâng Cấp cũ quay lại**, kèm hai Tạo Tác từng bị cấm được mở lại.
-5. **Cuối tuần đầu, Riot giảm Quái Rừng (7), Mầm Non, Cassiopeia, Master Yi** và tăng cho Amumu, Draven cùng vài tướng 5 vàng.
+5. **Cuối tuần đầu, Riot giảm Quái Rừng (7), Mầm Non, Cassiopeia, Master Yi**, cùng Ahri và Morgana; tăng cho Amumu, Soraka và hai tướng 5 vàng Draven, Rồng Ngàn Tuổi. Lux được tăng sát thương kỹ năng nhưng giảm khuếch đại Mặt Trăng.
 
 ## Hệ thống và cơ chế
 
@@ -73,7 +73,9 @@ Riot tung ba đợt trong tuần đầu. Hai đợt 27/08 và 28/08 chủ yếu 
 - **[Master Yi](/champions/master-yi)**: Chống Chịu 60 ⇒ 55, để Yi có Tạo Tác vẫn bị hạ được.
 - **[Ahri](/champions/ahri)**: sát thương kỹ năng 450/675 ⇒ 425/640 SMPT. **Morgana**: Năng Lượng 0/60 ⇒ 0/65.
 - **[Amumu](/champions/amumu)**: Năng Lượng 30/140 ⇒ 30/125, hồi 2,2% ⇒ 2,5% Máu tối đa.
+- **[Soraka](/champions/soraka)**: sát thương sao khởi điểm 190/285 ⇒ 225/335 SMPT.
 - **[Draven](/champions/draven)**: Năng Lượng 0/120 ⇒ 0/110, Tốc Độ Đánh cơ bản 0,8 ⇒ 0,85. Đây là tướng 5 vàng yếu nhất lúc ra mắt nên được tăng mạnh, và Tốc Độ Đánh càng đáng ghép cho hắn.
+- **[Rồng Ngàn Tuổi](/champions/elder-dragon)**: SMCK cơ bản 115 ⇒ 125.
 - **[Lux](/champions/lux)**: sát thương kỹ năng 330/520 ⇒ 355/550 SMPT, nhưng khuếch đại sát thương Mặt Trăng 10% ⇒ 8%.
 
 Đợt 01/09 sửa lỗi Nam Châm Ma Thuật đưa tướng [Thích Ứng](/traits/adaptor) đã nâng sao về sức mạnh 1 sao, đồng thời giúp kéo thả tướng nhạy hơn.

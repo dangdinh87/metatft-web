@@ -3,7 +3,7 @@
  * FAQPage JSON-LD (page-seo.ts) and the visible FAQ section in the app (HomeFaq.tsx), so the
  * structured data always matches what users see. VI/EN only.
  */
-import { augmentById, champById, itemById } from '../../data/gameData';
+import { augmentById, champById, itemById, tftData } from '../../data/gameData';
 import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { SiteLang } from './site-config';
 
@@ -37,6 +37,14 @@ const MIN_ENTITY_GAMES = 40;
 const MIN_COMP_GAMES = 20;
 
 const TIER_ORDER: Record<string, number> = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+
+/**
+ * True while the numbers are still the bundled PBE preview: a provisional set before its first synced
+ * ranked games. Same test as the Dataset JSON-LD (page-seo.ts datasetJsonLd).
+ */
+export function isPbePreview(matchesSampled: number | null | undefined): boolean {
+  return Boolean(tftData.provisional) && !((matchesSampled ?? 0) > 0);
+}
 
 /** Tier list order: trusted comps first, then tier, then average placement. */
 export function rankComps(comps: MetaComp[]): MetaComp[] {
@@ -99,8 +107,9 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
   const [c1, c2, c3] = trusted;
 
   // Sample size (match / player counts, thresholds) is never shown publicly — only where the data comes from
-  const sourceEn = 'In recent ranked games';
-  const sourceVi = 'Theo các trận xếp hạng gần đây';
+  const preview = isPbePreview(ctx.matchesSampled);
+  const sourceEn = preview ? 'In the PBE preview numbers' : 'In recent ranked games';
+  const sourceVi = preview ? 'Theo số liệu xem trước từ PBE' : 'Theo các trận xếp hạng gần đây';
 
   const faq: FaqEntry[] = [];
 
@@ -129,12 +138,12 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
     faq.push(
       en
         ? {
-            question: `Which comp is played the most in ranked right now?`,
-            answer: `${name(popular)} shows up on ${pct(popular.pickRate)} of ranked boards (average placement ${avg(popular.avgPlace)}, tier ${popular.tier}). Expect it to be contested; if two players in your lobby already go for it, pivot to another top comp.`,
+            question: preview ? 'Which comp is played the most right now?' : 'Which comp is played the most in ranked right now?',
+            answer: `${name(popular)} shows up on ${pct(popular.pickRate)} of ${preview ? 'PBE preview' : 'ranked'} boards (average placement ${avg(popular.avgPlace)}, tier ${popular.tier}). Expect it to be contested; if two players in your lobby already go for it, pivot to another top comp.`,
           }
         : {
             question: 'Đội hình nào đang được chơi nhiều nhất hiện nay?',
-            answer: `${name(popular)} xuất hiện ở ${pct(popular.pickRate)} số bàn cờ xếp hạng (hạng TB ${avg(popular.avgPlace)}, hạng ${popular.tier}). Đội hình này dễ bị tranh tướng; nếu sảnh đã có 2 người theo thì nên chuyển sang đội hình mạnh khác.`,
+            answer: `${name(popular)} xuất hiện ở ${pct(popular.pickRate)} số bàn cờ ${preview ? 'PBE' : 'xếp hạng'} (hạng TB ${avg(popular.avgPlace)}, hạng ${popular.tier}). Đội hình này dễ bị tranh tướng; nếu sảnh đã có 2 người theo thì nên chuyển sang đội hình mạnh khác.`,
           }
     );
   }
@@ -198,16 +207,27 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
     );
   }
 
+  const set = tftData.setNumber;
   faq.push(
-    en
-      ? {
-          question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
-          answer: `Every 15 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}. Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
-        }
-      : {
-          question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-          answer: `Cứ 15 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}. Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
-        }
+    preview
+      ? en
+        ? {
+            question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
+            answer: `Until Set ${set} ranked games come in, the tier list shows preview numbers from the PBE test server. Then every 15 minutes we pull ranked games of every rank, Iron to Challenger, from the Riot Games API. Tiers rank comps on average placement adjusted for how often they are played.`,
+          }
+        : {
+            question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
+            answer: `Cho tới khi có trận xếp hạng Mùa ${set}, tier list dùng số liệu xem trước từ máy chủ thử nghiệm (PBE). Sau đó, cứ 15 phút hệ thống lấy trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, từ Riot Games API. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến.`,
+          }
+      : en
+        ? {
+            question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
+            answer: `Every 15 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}. Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
+          }
+        : {
+            question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
+            answer: `Cứ 15 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}. Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
+          }
   );
 
   if (ctx.pbeSet) {

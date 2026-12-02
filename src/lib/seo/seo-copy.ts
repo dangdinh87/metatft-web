@@ -96,7 +96,7 @@ const vi: SeoCopy = {
     tools: 'Công cụ ĐTCL: tính xác suất roll, phân tích lõi',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `MetaTFT.cc — Bảng xếp hạng đội hình Meta TFT & Đấu Trường Chân Lý Mùa ${set} tỷ lệ thắng cao nhất hôm nay. Tra cứu cách lên đồ chuẩn (BIS), Lõi Công Nghệ, Tộc Hệ & dữ liệu xếp hạng cập nhật mỗi 15 phút.`,
+    comps: `MetaTFT.cc — Bảng xếp hạng đội hình Meta TFT & Đấu Trường Chân Lý Mùa ${set} tỷ lệ thắng cao nhất hôm nay. Tra cứu cách lên đồ chuẩn (BIS), Lõi Công Nghệ, Tộc Hệ & số liệu hạng trung bình, Top 4 của từng đội hình.`,
     explorer: `Thống kê tướng, trang bị và tộc hệ ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank. Có mô tả đầy đủ các lõi nâng cấp.`,
     builder: 'Công cụ xếp đội hình ĐTCL trực quan: kéo thả tướng lên bàn cờ, xem tộc hệ kích hoạt, ghép trang bị và chia sẻ đội hình bằng một đường link.',
     players: 'Tra cứu hồ sơ kỳ thủ ĐTCL theo Riot ID: rank, lịch sử 20 trận gần nhất, đội hình hay chơi và phân tích điểm yếu.',
@@ -154,7 +154,7 @@ const en: SeoCopy = {
     tools: 'TFT Tools: Rolldown Odds & Augment Coach',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Best TFT comps for patch ${patch} from ranked games of every rank: average placement, top 4 rate, item builds and positioning for every comp.`,
+    comps: `Best TFT comps for patch ${patch}: average placement, top 4 rate, item builds and positioning for every comp.`,
     explorer: `TFT ${patch} stats for champions, items and traits: average placement and top 4 rate by region and rank. Every augment is listed with its description.`,
     builder: 'Visual TFT team builder: drag champions onto the board, see active traits, plan items and share your comp with one link.',
     players: 'Look up any TFT player by Riot ID: rank, last 20 matches, favourite comps and improvement tips.',
@@ -212,7 +212,7 @@ const ko: SeoCopy = {
     tools: '롤토체스 도구: 리롤 확률 계산기 & 증강 코치',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `챌린저 게임 기반 롤토체스(TFT) ${patch} 추천 덱 티어표: 평균 등수, 순방률(Top 4), 아이템 빌드와 배치.`,
+    comps: `롤토체스(TFT) ${patch} 추천 덱 티어표: 평균 등수, 순방률(Top 4), 아이템 빌드와 배치.`,
     explorer: `롤토체스 ${patch} 챔피언·아이템·시너지·증강 통계: 지역과 티어별 평균 등수와 순방률.`,
     builder: '직관적인 롤토체스 덱 빌더: 챔피언을 보드에 배치하고 활성 시너지와 아이템을 확인한 뒤 링크 하나로 공유하세요.',
     players: 'Riot ID로 롤토체스 전적 검색: 티어, 최근 20게임, 자주 쓰는 덱과 개선 팁.',
@@ -270,7 +270,7 @@ const ja: SeoCopy = {
     tools: 'TFT ツール: リロール確率計算・オーグメントコーチ',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `チャレンジャー帯の試合から集計した TFT ${patch} の最強構成ティアリスト。平均順位、トップ4率、アイテムと配置を構成ごとに掲載。`,
+    comps: `TFT ${patch} の最強構成ティアリスト。平均順位、トップ4率、アイテムと配置を構成ごとに掲載。`,
     explorer: `TFT ${patch} のチャンピオン・アイテム・特性・オーグメント統計。地域とランク別の平均順位とトップ4率。`,
     builder: 'ビジュアルな TFT チームビルダー。チャンピオンを盤面に置き、発動中の特性とアイテムを確認してリンクで共有。',
     players: 'Riot ID で TFT プレイヤーを検索: ランク、直近20試合、よく使う構成と改善のヒント。',
@@ -328,7 +328,7 @@ const zhTw: SeoCopy = {
     tools: '聯盟戰棋工具: 洗牌機率計算與強化建議',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `依菁英對戰統計的聯盟戰棋 ${patch} 最強陣容排行: 平均名次、前四率、各陣容的出裝與站位。`,
+    comps: `聯盟戰棋 ${patch} 最強陣容排行: 平均名次、前四率、各陣容的出裝與站位。`,
     explorer: `聯盟戰棋 ${patch} 英雄、裝備、羈絆與強化數據: 依伺服器與牌位的平均名次和前四率。`,
     builder: '視覺化聯盟戰棋陣容模擬器: 把英雄放上棋盤、查看啟動的羈絆與裝備，一個連結即可分享。',
     players: '用 Riot ID 查詢聯盟戰棋玩家: 牌位、最近 20 場、常用陣容與改進建議。',
@@ -386,7 +386,7 @@ const th: SeoCopy = {
     tools: 'เครื่องมือ TFT: คำนวณโอกาสรีโรล และโค้ชออคเมนต์',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `เทียร์ลิสต์คอมพ์ TFT แพตช์ ${patch} จากเกมแรงก์ทุกระดับ: อันดับเฉลี่ย อัตราท็อป 4 การออกไอเทม และการวางตำแหน่ง`,
+    comps: `เทียร์ลิสต์คอมพ์ TFT แพตช์ ${patch}: อันดับเฉลี่ย อัตราท็อป 4 การออกไอเทม และการวางตำแหน่ง`,
     explorer: `สถิติ TFT ${patch} ของแชมเปี้ยน ไอเทม เทรท และออคเมนต์: อันดับเฉลี่ยและอัตราท็อป 4 แยกตามภูมิภาคและแรงก์`,
     builder: 'เครื่องมือจัดทีม TFT แบบเห็นภาพ: วางแชมเปี้ยนบนกระดาน ดูเทรทที่ทำงาน วางแผนไอเทม และแชร์ด้วยลิงก์เดียว',
     players: 'ค้นหาผู้เล่น TFT ด้วย Riot ID: แรงก์ 20 เกมล่าสุด คอมพ์ที่ใช้บ่อย และคำแนะนำ',
@@ -444,7 +444,7 @@ const id: SeoCopy = {
     tools: 'Alat TFT: Peluang Reroll & Pelatih Augment',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Tier list comp TFT patch ${patch} dari game ranked semua rank: rata-rata peringkat, rasio top 4, build item dan posisi untuk setiap comp.`,
+    comps: `Tier list comp TFT patch ${patch}: rata-rata peringkat, rasio top 4, build item dan posisi untuk setiap comp.`,
     explorer: `Statistik TFT ${patch} untuk champion, item, trait dan augment: rata-rata peringkat dan rasio top 4 per region dan rank.`,
     builder: 'Team builder TFT visual: taruh champion di papan, lihat trait aktif, rencanakan item dan bagikan comp dengan satu link.',
     players: 'Cari pemain TFT dengan Riot ID: rank, 20 match terakhir, comp favorit dan tips perbaikan.',
@@ -502,7 +502,7 @@ const ptBr: SeoCopy = {
     tools: 'Ferramentas TFT: Chances de Rolagem e Coach de Aumentos',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Tier list das melhores comps de TFT no patch ${patch} com partidas de Desafiante: colocação média, taxa de top 4, itens e posicionamento de cada comp.`,
+    comps: `Tier list das melhores comps de TFT no patch ${patch}: colocação média, taxa de top 4, itens e posicionamento de cada comp.`,
     explorer: `Estatísticas de TFT ${patch} para campeões, itens, traços e aumentos: colocação média e taxa de top 4 por região e elo.`,
     builder: 'Montador de time de TFT visual: coloque campeões no tabuleiro, veja traços ativos, planeje itens e compartilhe com um link.',
     players: 'Busque qualquer jogador de TFT pelo Riot ID: elo, últimas 20 partidas, comps favoritas e dicas de melhoria.',
@@ -560,7 +560,7 @@ const es: SeoCopy = {
     tools: 'Herramientas de TFT: Probabilidades de Reroll y Coach de Aumentos',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Tier list de las mejores comps de TFT en el parche ${patch} con partidas de Retador: posición media, tasa de top 4, objetos y posicionamiento de cada comp.`,
+    comps: `Tier list de las mejores comps de TFT en el parche ${patch}: posición media, tasa de top 4, objetos y posicionamiento de cada comp.`,
     explorer: `Estadísticas de TFT ${patch} de campeones, objetos, rasgos y aumentos: posición media y tasa de top 4 por región y rango.`,
     builder: 'Creador de equipos de TFT visual: coloca campeones en el tablero, mira los rasgos activos, planea objetos y compártelo con un enlace.',
     players: 'Busca a cualquier jugador de TFT por Riot ID: rango, últimas 20 partidas, comps favoritas y consejos de mejora.',
@@ -622,115 +622,106 @@ export const SEO_COPY: Record<SiteLang, SeoCopy> = {
 export interface PlayerCopy {
   title: (riotId: string, region: string) => string;
   h1: (riotId: string) => string;
-  intro: (riotId: string, region: string, games: number, avg: string, top4: string, win: string) => string;
+  /** Rates only: match counts are never shown publicly */
+  intro: (riotId: string, region: string, avg: string, top4: string, win: string) => string;
   /** Description for a player we hold no games for yet (page stays noindex). */
   noData: (riotId: string, region: string) => string;
   rank: (tier: string, lp: number) => string;
   recentPlacements: string;
   mostPlayedComps: string;
   mostPlayedChampions: string;
-  games: (n: number) => string;
 }
 
 export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   vi: {
     title: (r, reg) => `${r} – Hồ sơ ĐTCL ${reg}: lịch sử đấu, hạng TB, đội hình`,
     h1: (r) => `${r} – hồ sơ kỳ thủ ĐTCL`,
-    intro: (r, reg, g, a, f, w) => `${r} (${reg}) có ${g} trận xếp hạng trong dữ liệu: hạng trung bình #${a}, Top 4 ${f}%, Top 1 ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) trong các trận xếp hạng gần đây: hạng trung bình #${a}, Top 4 ${f}%, Top 1 ${w}%.`,
     noData: (r, reg) => `Tra cứu hồ sơ ĐTCL của ${r} (${reg}): rank, lịch sử đấu gần nhất và đội hình hay chơi.`,
     rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
     recentPlacements: 'Thứ hạng gần đây',
     mostPlayedComps: 'Đội hình hay chơi',
     mostPlayedChampions: 'Tướng hay dùng',
-    games: (n) => `${n} trận`,
   },
   en: {
     title: (r, reg) => `${r} – TFT Profile ${reg}: Match History, Avg Place, Comps`,
     h1: (r) => `${r} – TFT player profile`,
-    intro: (r, reg, g, a, f, w) => `${r} (${reg}) has ${g} ranked games in our data: average placement #${a}, top 4 ${f}%, win ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) in recent ranked games: average placement #${a}, top 4 ${f}%, win ${w}%.`,
     noData: (r, reg) => `TFT profile of ${r} (${reg}): rank, recent match history and favourite comps.`,
     rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
     recentPlacements: 'Recent placements',
     mostPlayedComps: 'Most played comps',
     mostPlayedChampions: 'Most played champions',
-    games: (n) => `${n} games`,
   },
   ko: {
     title: (r, reg) => `${r} – 롤토체스 전적 ${reg}: 매치 기록, 평균 등수, 덱`,
     h1: (r) => `${r} – 롤토체스 전적`,
-    intro: (r, reg, g, a, f, w) => `${r} (${reg})의 챌린저 게임 ${g}판 기록: 평균 등수 #${a}, 순방률 ${f}%, 1등률 ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg})의 최근 랭크 게임: 평균 등수 #${a}, 순방률 ${f}%, 1등률 ${w}%.`,
     noData: (r, reg) => `${r} (${reg})의 롤토체스 전적: 티어, 최근 매치 기록, 자주 쓰는 덱.`,
     rank: (t, lp) => `티어: ${t} ${lp} LP.`,
     recentPlacements: '최근 등수',
     mostPlayedComps: '자주 쓰는 덱',
     mostPlayedChampions: '자주 쓰는 챔피언',
-    games: (n) => `${n}게임`,
   },
   ja: {
     title: (r, reg) => `${r} – TFT 戦績 ${reg}: 試合履歴・平均順位・構成`,
     h1: (r) => `${r} – TFT プレイヤー戦績`,
-    intro: (r, reg, g, a, f, w) => `${r}（${reg}）のチャレンジャー帯 ${g} 試合: 平均順位 #${a}、トップ4率 ${f}%、1位率 ${w}%。`,
+    intro: (r, reg, a, f, w) => `${r}（${reg}）の最近のランク戦: 平均順位 #${a}、トップ4率 ${f}%、1位率 ${w}%。`,
     noData: (r, reg) => `${r}（${reg}）の TFT 戦績: ランク、最近の試合履歴、よく使う構成。`,
     rank: (t, lp) => `ランク: ${t} ${lp} LP。`,
     recentPlacements: '最近の順位',
     mostPlayedComps: 'よく使う構成',
     mostPlayedChampions: 'よく使うチャンピオン',
-    games: (n) => `${n}試合`,
   },
   'zh-tw': {
     title: (r, reg) => `${r} – 聯盟戰棋戰績 ${reg}: 對戰紀錄、平均名次、陣容`,
     h1: (r) => `${r} – 聯盟戰棋玩家戰績`,
-    intro: (r, reg, g, a, f, w) => `${r}（${reg}）在我們資料中有 ${g} 場菁英對戰: 平均名次 #${a}、前四率 ${f}%、吃雞率 ${w}%。`,
+    intro: (r, reg, a, f, w) => `${r}（${reg}）近期積分對戰: 平均名次 #${a}、前四率 ${f}%、吃雞率 ${w}%。`,
     noData: (r, reg) => `${r}（${reg}）的聯盟戰棋戰績: 牌位、最近對戰紀錄與常用陣容。`,
     rank: (t, lp) => `牌位: ${t} ${lp} LP。`,
     recentPlacements: '最近名次',
     mostPlayedComps: '常用陣容',
     mostPlayedChampions: '常用英雄',
-    games: (n) => `${n} 場`,
   },
   th: {
     title: (r, reg) => `${r} – โปรไฟล์ TFT ${reg}: ประวัติการแข่ง อันดับเฉลี่ย คอมพ์`,
     h1: (r) => `${r} – โปรไฟล์ผู้เล่น TFT`,
-    intro: (r, reg, g, a, f, w) => `${r} (${reg}) มี ${g} เกมแรงก์ในข้อมูลของเรา: อันดับเฉลี่ย #${a} ท็อป 4 ${f}% ชนะ ${w}%`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) ในเกมแรงก์ล่าสุด: อันดับเฉลี่ย #${a} ท็อป 4 ${f}% ชนะ ${w}%`,
     noData: (r, reg) => `โปรไฟล์ TFT ของ ${r} (${reg}): แรงก์ ประวัติการแข่งล่าสุด และคอมพ์ที่ใช้บ่อย`,
     rank: (t, lp) => `แรงก์: ${t} ${lp} LP`,
     recentPlacements: 'อันดับล่าสุด',
     mostPlayedComps: 'คอมพ์ที่ใช้บ่อย',
     mostPlayedChampions: 'แชมเปี้ยนที่ใช้บ่อย',
-    games: (n) => `${n} เกม`,
   },
   id: {
     title: (r, reg) => `${r} – Profil TFT ${reg}: Riwayat Match, Rata-rata, Comp`,
     h1: (r) => `${r} – profil pemain TFT`,
-    intro: (r, reg, g, a, f, w) => `${r} (${reg}) punya ${g} game ranked di data kami: rata-rata peringkat #${a}, top 4 ${f}%, menang ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) di game ranked terbaru: rata-rata peringkat #${a}, top 4 ${f}%, menang ${w}%.`,
     noData: (r, reg) => `Profil TFT ${r} (${reg}): rank, riwayat match terbaru dan comp favorit.`,
     rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
     recentPlacements: 'Peringkat terbaru',
     mostPlayedComps: 'Comp paling sering',
     mostPlayedChampions: 'Champion paling sering',
-    games: (n) => `${n} game`,
   },
   'pt-br': {
     title: (r, reg) => `${r} – Perfil TFT ${reg}: Histórico, Colocação Média, Comps`,
     h1: (r) => `${r} – perfil de jogador de TFT`,
-    intro: (r, reg, g, a, f, w) => `${r} (${reg}) tem ${g} partidas de Desafiante nos nossos dados: colocação média #${a}, top 4 ${f}%, vitória ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) nas partidas ranqueadas recentes: colocação média #${a}, top 4 ${f}%, vitória ${w}%.`,
     noData: (r, reg) => `Perfil de TFT de ${r} (${reg}): elo, histórico recente e comps favoritas.`,
     rank: (t, lp) => `Elo: ${t} ${lp} PDL.`,
     recentPlacements: 'Colocações recentes',
     mostPlayedComps: 'Comps mais jogadas',
     mostPlayedChampions: 'Campeões mais usados',
-    games: (n) => `${n} partidas`,
   },
   es: {
     title: (r, reg) => `${r} – Perfil de TFT ${reg}: Historial, Posición Media, Comps`,
     h1: (r) => `${r} – perfil de jugador de TFT`,
-    intro: (r, reg, g, a, f, w) => `${r} (${reg}) tiene ${g} partidas de Retador en nuestros datos: posición media #${a}, top 4 ${f}%, victoria ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) en partidas clasificatorias recientes: posición media #${a}, top 4 ${f}%, victoria ${w}%.`,
     noData: (r, reg) => `Perfil de TFT de ${r} (${reg}): rango, historial reciente y comps favoritas.`,
     rank: (t, lp) => `Rango: ${t} ${lp} PL.`,
     recentPlacements: 'Posiciones recientes',
     mostPlayedComps: 'Comps más jugadas',
     mostPlayedChampions: 'Campeones más usados',
-    games: (n) => `${n} partidas`,
   },
 };
 

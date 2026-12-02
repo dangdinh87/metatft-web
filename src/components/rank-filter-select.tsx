@@ -30,10 +30,12 @@ export interface RankFilterSelectProps {
   value: RankFilter | string;
   onChange: (rank: RankFilter) => void;
   size?: 'sm' | 'md';
+  /** No ranked games to split by rank yet (e.g. a new set still on its PBE preview numbers) */
+  disabled?: boolean;
 }
 
 /** Rank bracket picker that sits in a page's filter bar (comps, stats explorer). */
-export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size }) => {
+export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, disabled }) => {
   const { t } = useLanguage();
   const [busy, markBusy] = useBusyUntilDataLands();
   const current: RankFilter =
@@ -50,6 +52,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
         onChange(next);
       }}
       busy={busy}
+      disabled={disabled}
       size={size}
       menuMinWidth={190}
       options={RANK_SELECT_OPTIONS.map((rank) => {

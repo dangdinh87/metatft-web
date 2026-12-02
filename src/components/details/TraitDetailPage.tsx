@@ -17,6 +17,7 @@ import { traitKind } from '../../lib/trait-kind';
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { playstyleLabel } from '../comps/comp-badges';
 import type {
   BoardUnit,
   Champion,
@@ -1202,7 +1203,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] text-[#8B919C]">
-                      {comp.playstyle}
+                      {playstyleLabel(comp.playstyle)}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <EntityLink kind="comp" id={comp.id} className={GHOST_BTN_SM}>

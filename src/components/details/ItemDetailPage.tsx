@@ -16,6 +16,7 @@ import {
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { playstyleLabel } from '../comps/comp-badges';
 import type {
   Champion,
   EntityStatRow,
@@ -1716,7 +1717,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] text-[#8B919C]">
-                        {comp.playstyle}
+                        {playstyleLabel(comp.playstyle)}
                         {hasObservedSample(comp) && (
                           <>
                             {' · '}{tx('Win', 'Top 1')}:{' '}

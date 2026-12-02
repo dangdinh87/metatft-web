@@ -359,6 +359,8 @@ export interface MatchParticipant {
   duration: string;
   queueType: 'Xếp hạng' | 'Thường' | 'Double Up' | string;
   queueId?: number;
+  /** TFT set the game was played in (Riot's info.tft_set_number); absent in profiles cached before it was stored */
+  setNumber?: number;
   tacticianIcon?: string;
   compName: string;
   augments: string[];

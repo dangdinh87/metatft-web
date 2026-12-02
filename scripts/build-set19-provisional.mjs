@@ -349,6 +349,10 @@ for (const [key, tVi] of Object.entries(traitsVi)) {
 // ---------------------------------------------------------------------------
 // Items (canonicalize to Set 18 TFT_Item_* ids where the item carries over)
 // ---------------------------------------------------------------------------
+// Names Riot's 19.1 notes use where the PBE source still had a placeholder name
+const ITEM_NAME_OVERRIDES = {
+  DA_CrownguardRadiant: { vi: 'Vương Miện Hoàng Gia Ánh Sáng', en: 'Radiant Crownguard' },
+};
 const BOARD_MISC_ITEMS = new Set(['DA_Heavenscale19_DangerousItem', 'DA_Heavenscale19_HeavenlyPrayer', 'DA_Bard19_UniqueItem']);
 const KIND_TO_CATEGORY = { basic: 'component', normal: 'craftable', radiant: 'radiant', artifact: 'artifact', support: 'artifact', emblem: 'emblem', spatula: 'craftable' };
 const itemAliases = {};
@@ -379,8 +383,8 @@ for (const [key, iVi] of Object.entries(itemsVi)) {
   }
   items.push({
     apiName,
-    name: iVi.name,
-    nameEn: iEn.name,
+    name: ITEM_NAME_OVERRIDES[key]?.vi ?? iVi.name,
+    nameEn: ITEM_NAME_OVERRIDES[key]?.en ?? iEn.name,
     desc: cleanText(iVi.description),
     descEn: cleanText(iEn.description, 'en'),
     icon,

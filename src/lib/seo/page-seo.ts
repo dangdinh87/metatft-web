@@ -780,9 +780,11 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
   const title = vi ? 'Câu hỏi thường gặp về ĐTCL và MetaTFT.cc' : 'TFT and MetaTFT.cc FAQ';
   return {
     title,
+    // No ranked-data claim: the browser rebuilds this head without the sync status, so it must hold
+    // both before and after a new set's first ranked games (the answers themselves say which applies)
     description: vi
-      ? 'Đội hình ĐTCL mạnh nhất, đội hình phổ biến nhất, nguồn dữ liệu và cách MetaTFT.cc xếp hạng đội hình, cập nhật theo trận xếp hạng mới nhất.'
-      : 'Strongest and most played TFT comps, where MetaTFT.cc gets its data and how comps are ranked, updated from the latest ranked games.',
+      ? 'Đội hình ĐTCL mạnh nhất, đội hình phổ biến nhất, nguồn dữ liệu và cách MetaTFT.cc xếp hạng đội hình.'
+      : 'Strongest and most played TFT comps, where MetaTFT.cc gets its data and how comps are ranked.',
     h1: vi ? 'Câu hỏi thường gặp' : 'Frequently asked questions',
     body: faqHtml(faq, vi ? 'Câu hỏi thường gặp' : 'Frequently asked questions'),
     extraJsonLd: [faqJsonLd(faq)],
@@ -1143,7 +1145,6 @@ function buildPlayerPage(
   const intro = copy.intro(
     riotId,
     ref.region,
-    data.games,
     data.avgPlace.toFixed(2),
     data.top4Rate.toFixed(1),
     data.winRate.toFixed(1)
@@ -1156,14 +1157,15 @@ function buildPlayerPage(
       return {
         href: pathFor(lang, 'comps', { kind: 'comp', id: c.id }),
         text: compName(lang, c),
-        note: `${copy.games(tc.games)} · #${tc.avgPlace.toFixed(2)}`,
+        // Average placement only: match counts are never shown publicly
+        note: `#${tc.avgPlace.toFixed(2)}`,
       };
     })
     .filter(nonNull);
   const champLinks = data.topUnits
     .map((u) => {
       const l = champLink(lang, u.apiName);
-      return l ? { ...l, note: copy.games(u.games) } : null;
+      return l ?? null;
     })
     .filter(nonNull);
   return {

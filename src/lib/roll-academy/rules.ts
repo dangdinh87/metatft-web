@@ -41,7 +41,8 @@ export const SET19_ACADEMY_RULES: AcademyRules = {
   refreshCost: 2,
   xpCost: 4,
   xpPerPurchase: 4,
-  xpToNextLevel: { 3: 6, 4: 10, 5: 20, 6: 36, 7: 56, 8: 68, 9: 68 },
+  // 19.1 notes: Lv 7→8 back to 60 ("returning XP cost from level 7 to 8 to pre-Enchanted Wilds levels")
+  xpToNextLevel: { 3: 6, 4: 10, 5: 20, 6: 36, 7: 60, 8: 68, 9: 68 },
   oddsByLevel: {
     3: [75, 25, 0, 0, 0],
     4: [55, 30, 15, 0, 0],

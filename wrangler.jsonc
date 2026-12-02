@@ -65,7 +65,9 @@
     // cluster gets more than ~70 per tick, leaving room for live player lookups on the same key.
     // Needs Workers Paid (Free caps an invocation at 50 fetches + 50 D1 queries).
     // With a Riot production key, raise to 300-600.
-    "CRAWL_FETCH_BUDGET": "100"
+    // 2026-12-02 (Set 19 launch): 140 → VN2 56 + 2 × 42. Worst case VN2 + OC1 on the same SEA cluster
+    // in one tick is 98 calls, still under the dev key's 100 per 2 minutes.
+    "CRAWL_FETCH_BUDGET": "140"
   },
   "observability": {
     "enabled": true,

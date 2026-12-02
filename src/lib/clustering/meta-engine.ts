@@ -2343,6 +2343,7 @@ export async function lookupOrFetchPlayerProfile(
         duration: `${durMin}:${durRem}`,
         queueType: queueMap.get(qId) || (qId === 1160 ? 'Double Up' : 'Xếp hạng'),
         queueId: qId,
+        ...(typeof info.tft_set_number === 'number' && info.tft_set_number > 0 ? { setNumber: info.tft_set_number } : {}),
         tacticianIcon: tacMap.get(tacId),
         compName: inferCompTitleFromUnits(meUnits, 'vi'),
         augments: Array.isArray(me.augments) ? me.augments : [],

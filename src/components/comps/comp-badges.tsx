@@ -30,6 +30,18 @@ export { FastGlyph, RerollGlyph };
 const BADGE_INK = '#FFFFFF';
 const BADGE = 'inline-flex items-center gap-1 h-5 px-1.5 rounded-[5px] text-[11px] font-semibold leading-none cursor-help whitespace-nowrap';
 
+/**
+ * Plain-text playstyle in the badges' own words ("Standard" → "Tiêu chuẩn", "Slow Roll 6" → "Cấp 6"),
+ * for text spots that can't hold a badge. Fast 8 / Fast 9 are the game's terms in every language.
+ */
+export function playstyleLabel(playstyle: PlaystyleTag): string {
+  if (playstyle === 'Standard') return tx('Standard', 'Tiêu chuẩn');
+  if (playstyle.startsWith('Slow Roll ')) {
+    return tx('Lv {n} reroll', 'Cấp {n}', { n: playstyle.slice('Slow Roll '.length) });
+  }
+  return playstyle;
+}
+
 export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
   if (playstyle === 'Standard') {
     return (
