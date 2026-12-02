@@ -252,7 +252,7 @@ export function localizeCompEnglishFields(comp: MetaComp): { nameEn: string; sub
   return { nameEn, subtitleEn };
 }
 
-function normalizeBoardParticipant(
+export function normalizeBoardParticipant(
   p: RiotMatchParticipantDto,
   matchSeed: string
 ): {

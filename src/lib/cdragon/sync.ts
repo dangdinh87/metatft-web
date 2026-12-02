@@ -25,6 +25,20 @@ const LUX_FORM_UNIT_MAP: Record<string, { canonicalId: string; luxElement: strin
   DA_18_Lux_Sunbeam: { canonicalId: 'DA_Lux18_Base', luxElement: 'Mặt Trời' },
 };
 
+/**
+ * Ids Riot's ranked match API sends that differ from the dataset apiName (seen in live Set 19
+ * games on 2026-12-02). Only applied when the target exists in the dataset being resolved against.
+ */
+const MATCH_UNIT_ALIASES: Record<string, string> = {
+  DA_19_Ahri: 'DA_Ahri19',
+  DA_Seraphine19_Indie: 'DA_SeraphineIndie19',
+};
+/** Seraphine's unique trait changes name as it levels up (Indie → Rising Star → Superstar) */
+const MATCH_TRAIT_ALIASES: Record<string, string> = {
+  DA_Seraphine19_RisingStarTrait: 'DA_Seraphine19_IndieTrait',
+  DA_Seraphine19_SuperstarTrait: 'DA_Seraphine19_IndieTrait',
+};
+
 const NON_SHOP_SUMMON_PATTERN =
   /Minion|Clone|Summon|Dummy|Turret|Golem|ArmoryKey|MercenaryChest|Voidspawn|RiftHerald/i;
 
@@ -186,6 +200,8 @@ export function resolveMatchUnitId(
   }
   const idx = getIndexes(dataset);
   if (idx.champById.has(rawUnitId)) return rawUnitId;
+  const alias = MATCH_UNIT_ALIASES[rawUnitId];
+  if (alias && idx.champById.has(alias)) return alias;
   const ci = idx.champLowerMap.get(rawUnitId.toLowerCase());
   return ci ?? rawUnitId;
 }
@@ -245,6 +261,8 @@ export function resolveMatchTraitId(
   if (!rawTraitId) return '';
   const idx = getIndexes(dataset);
   if (idx.traitById.has(rawTraitId)) return rawTraitId;
+  const alias = MATCH_TRAIT_ALIASES[rawTraitId];
+  if (alias && idx.traitById.has(alias)) return alias;
 
   const lower = rawTraitId.toLowerCase();
   const direct = idx.traitLookupMap.get(lower);
