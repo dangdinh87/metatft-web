@@ -5,6 +5,8 @@
   "define": { "import.meta.env.DEV": "false" },
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
+  // Worker version id: part of the SEO HTML cache key, so a Worker-only deploy re-renders pages
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // Serve on the apex domain bought in this Cloudflare account (wrangler creates the DNS record + cert)
   "routes": [
     { "pattern": "metatft.cc", "custom_domain": true },

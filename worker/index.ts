@@ -106,6 +106,8 @@ function publicSync(sync: MetaSyncStatus): MetaSyncStatus {
 
 export interface WorkerEnv {
   DB: D1DatabaseLike;
+  /** Version metadata binding (wrangler.jsonc): `id` changes with every deploy */
+  CF_VERSION_METADATA?: { id: string; tag?: string; timestamp?: string };
   ASSETS: {
     fetch(request: Request): Promise<Response>;
   };
@@ -1027,8 +1029,10 @@ async function renderSeoPage(
   // The SPA shell is fetched first (cheap, served from the asset store) so its ETag can be part of
   // the cache key: every deploy changes hashed /assets/* names, and a key without the build
   // version would keep serving HTML that points at deleted bundles for up to the TTL.
+  // The Worker version id joins it: a deploy that only changes SSR code (titles, sitemap) leaves the
+  // shell untouched, and without it the old rendering stayed cached.
   const shellRes = await env.ASSETS.fetch(new Request(new URL('/', reqUrl).toString(), { method: 'GET' }));
-  const buildTag = (shellRes.headers.get('etag') || '').replace(/[^A-Za-z0-9]/g, '');
+  const buildTag = `${shellRes.headers.get('etag') || ''}${env.CF_VERSION_METADATA?.id || ''}`.replace(/[^A-Za-z0-9]/g, '');
   const cacheUrl = new URL(reqUrl);
   cacheUrl.searchParams.set('__build', buildTag);
   const cache = getEdgeCache();

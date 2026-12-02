@@ -35,7 +35,8 @@ jobs:
   deploy:
     name: Deploy to Cloudflare (metatft.cc)
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # A manual run on main deploys too (GitHub sometimes never creates the run for a push)
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
