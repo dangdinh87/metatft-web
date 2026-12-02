@@ -8,7 +8,14 @@
  *   @[youtube](VIDEO_ID "Title")   on its own line: a lite YouTube embed (thumbnail link; the
  *   article page swaps it for an iframe on click, see `mountYoutubeEmbed`)
  *
- * Styling comes from `.article-prose` in index.css (no per-element classes).
+ * Patch-note shapes get their own layout, with no extra syntax for writers:
+ *   "55% ⇒ 60%" anywhere              → old value struck, new value bold (`.diff`)
+ *   table whose 2nd header is "Thay đổi" → change list: entity icon, name, one chip per ";" part
+ *                                         ("Bỏ …" red, "Thêm …" green), optional 3rd column as reason
+ *   numbered list under "## Điểm chính" → key-point tiles; a "A ⇒ B" in the item becomes its big number
+ *   bullet list where every item is "**Label**: text" → label cards
+ *
+ * Styling comes from `.article-prose` in index.css.
  */
 
 export interface ArticleHeading {
@@ -22,6 +29,11 @@ export interface ArticleVideo {
   id: string;
   /** Caption given in the syntax, '' when there is none */
   title: string;
+}
+
+export interface RenderOptions {
+  /** Icon for an item/augment display name (change-list rows); null when the name is unknown. */
+  entityIcon?: (name: string) => string | null;
 }
 
 export interface RenderedArticle {
@@ -65,15 +77,24 @@ function safeHref(raw: string): string | null {
   return null;
 }
 
+/** "55% ⇒ 60%", "1,5/2,5/4 ⇒ 1/2/3,5", "22 ⇒ 24": number-ish values on both sides of ⇒. */
+const NUM = String.raw`\d(?:[\d.,/]*\d)?%?`;
+const DIFF = new RegExp(`(${NUM})\\s*⇒\\s*(${NUM})`, 'g');
+
+/** Escapes plain text, then marks old ⇒ new values (safe: the matched values are digits and punctuation). */
+function textHtml(raw: string): string {
+  return escapeHtml(raw).replace(DIFF, '<span class="diff"><s>$1</s> → <b>$2</b></span>');
+}
+
 const INLINE = /\*\*(.+?)\*\*|\*(.+?)\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 /** Inline markup on already-escaped text is unsafe, so this escapes each piece as it goes. */
-function inline(text: string): string {
+function inline(src: string): string {
   let out = '';
   let last = 0;
-  for (const m of text.matchAll(INLINE)) {
+  for (const m of src.matchAll(INLINE)) {
     const idx = m.index ?? 0;
-    out += escapeHtml(text.slice(last, idx));
+    out += textHtml(src.slice(last, idx));
     if (m[1] !== undefined) out += `<strong>${inline(m[1])}</strong>`;
     else if (m[2] !== undefined) out += `<em>${inline(m[2])}</em>`;
     else if (m[3] !== undefined) out += `<code>${escapeHtml(m[3])}</code>`;
@@ -86,7 +107,7 @@ function inline(text: string): string {
     }
     last = idx + m[0].length;
   }
-  return out + escapeHtml(text.slice(last));
+  return out + textHtml(src.slice(last));
 }
 
 function plain(text: string): string {
@@ -106,6 +127,62 @@ function tableCells(line: string): string[] {
     .map((c) => c.trim());
 }
 
+/** First letter up: the text after a label or a lead now starts its own line. */
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "**Label**: text" (also with a full-width colon). */
+const LABELLED = /^\*\*(.+?)\*\*\s*[:：]\s*(.+)$/;
+/** h2 titles whose numbered list becomes key-point tiles. */
+const KEY_POINTS_HEADING = /^<h2 id="[^"]*">(Điểm chính|Ba điểm cần nhớ|Tóm tắt nhanh|Key points|Highlights)<\/h2>$/i;
+/** 2nd table header that marks a change list. */
+const CHANGE_HEADER = /^(thay đổi|changes?)$/i;
+
+function chipClass(part: string): string {
+  const p = plain(part).trim();
+  // \b does not work after Vietnamese letters ("bỏ"), so the word must end at a space
+  if (/^(bỏ|loại bỏ|removed?)(?=\s|$)/i.test(p)) return 'chip chip-rm';
+  if (/^(thêm|added?|new)(?=\s|$)/i.test(p)) return 'chip chip-add';
+  return 'chip';
+}
+
+/** Change list: one row per table row, the change cell split into chips on ";". */
+function changeList(rows: string[][], hasReason: boolean, entityIcon?: RenderOptions['entityIcon']): string {
+  const items = rows.map((r) => {
+    const name = r[0] ?? '';
+    const icon = entityIcon?.(plain(name));
+    const img = icon
+      ? `<img class="change-icon" src="${escapeHtml(icon)}" alt="" width="48" height="48" loading="lazy" decoding="async" />`
+      : '';
+    const chips = (r[1] ?? '')
+      .split(';')
+      .map((c) => c.trim())
+      .filter(Boolean)
+      .map((c) => `<span class="${chipClass(c)}">${inline(capitalize(c))}</span>`)
+      .join('');
+    const reason = hasReason ? (r[2] ?? '').trim() : '';
+    const why = reason && reason !== '—' && reason !== '-' ? `<p class="change-why">${inline(reason)}</p>` : '';
+    return `<li class="change${icon ? ' has-icon' : ''}">${img}<div><p class="change-name">${inline(name)}</p><div class="chips">${chips}</div>${why}</div></li>`;
+  });
+  return `<ul class="article-changes">${items.join('')}</ul>`;
+}
+
+/** Key-point tile: bold lead as the title, the first "A ⇒ B" as a big number. */
+function keyTile(item: string): string {
+  // "**Title**: text", "**Title.** Text" or "**Title**, rest of the sentence"
+  const m = item.match(/^\*\*(.+?)\*\*\s*[:：]?\s*(.*)$/);
+  const title = m ? m[1].replace(/[.:]$/, '') : '';
+  const rest = m ? m[2].replace(/^[,;]\s*/, '') : item;
+  const body = capitalize(rest);
+  const diff = body.match(new RegExp(`(${NUM})\\s*⇒\\s*(${NUM})(\\s+(?:XP|vàng|Máu|giây))?`));
+  // Long values ("175/300/550 ⇒ 175/350/600") don't fit the big size; they stay in the text only
+  const big = diff && diff[1].length + diff[2].length <= 12
+    ? `<span class="key-big" aria-hidden="true">${escapeHtml(diff[1])} → ${escapeHtml(diff[2])}${diff[3] ? `<small>${escapeHtml(diff[3].trim())}</small>` : ''}</span>`
+    : '';
+  const head = title ? `<strong class="key-title">${inline(title)}</strong>` : '';
+  const text = body ? `<span class="key-body">${inline(body)}</span>` : '';
+  return `<li class="key">${big}${head}${text}</li>`;
+}
+
 export const youtubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 export const youtubeThumbUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 export const youtubeEmbedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
@@ -122,7 +199,7 @@ function youtubeFigure(id: string, title: string): string {
   );
 }
 
-export function renderArticleMarkdown(markdown: string): RenderedArticle {
+export function renderArticleMarkdown(markdown: string, options: RenderOptions = {}): RenderedArticle {
   const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
   const html: string[] = [];
   const headings: ArticleHeading[] = [];
@@ -144,7 +221,20 @@ export function renderArticleMarkdown(markdown: string): RenderedArticle {
     if (!list) return;
     const tag = list.ordered ? 'ol' : 'ul';
     for (const it of list.items) words += plain(it).split(/\s+/).filter(Boolean).length;
-    html.push(`<${tag}>${list.items.map((it) => `<li>${inline(it)}</li>`).join('')}</${tag}>`);
+    if (list.ordered && KEY_POINTS_HEADING.test(html[html.length - 1] ?? '')) {
+      html.push(`<ol class="article-keys">${list.items.map(keyTile).join('')}</ol>`);
+    } else if (!list.ordered && list.items.length <= 8 && list.items.every((it) => LABELLED.test(it))) {
+      html.push(
+        `<ul class="article-points">${list.items
+          .map((it) => {
+            const [, label, rest] = it.match(LABELLED)!;
+            return `<li><strong class="point-label">${inline(label)}</strong>${inline(capitalize(rest))}</li>`;
+          })
+          .join('')}</ul>`
+      );
+    } else {
+      html.push(`<${tag}>${list.items.map((it) => `<li>${inline(it)}</li>`).join('')}</${tag}>`);
+    }
     list = null;
   };
   const flushQuote = () => {
@@ -219,6 +309,10 @@ export function renderArticleMarkdown(markdown: string): RenderedArticle {
         i++;
       }
       i--;
+      if (head.length >= 2 && head.length <= 3 && CHANGE_HEADER.test(plain(head[1]))) {
+        html.push(changeList(rows, head.length === 3, options.entityIcon));
+        continue;
+      }
       html.push(
         `<div class="article-table"><table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows
           .map((r) => `<tr>${head.map((_, j) => `<td>${inline(r[j] ?? '')}</td>`).join('')}</tr>`)

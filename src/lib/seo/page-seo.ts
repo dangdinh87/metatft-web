@@ -32,6 +32,7 @@ import { absoluteCover, articleBySlug, mergeArticles } from '../../content/artic
 import type { ArticleMeta } from '../../content/articles/article-types';
 import { ARTICLE_CATEGORY_LABEL } from '../../content/articles/article-types';
 import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-markdown';
+import { articleEntityIcon } from '../articles/article-entity-icon';
 import { SET19_ARTICLE_SLUG, SET19_KEY_ART } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
 import { hasObservedSample } from '../observed-stats';
@@ -867,7 +868,7 @@ function buildArticlePage(
   const copy = newsCopy(lang);
   const modified = meta.updatedAt || meta.publishedAt;
   const image = absoluteCover(meta.cover, origin);
-  const rendered = markdown ? renderArticleMarkdown(markdown) : null;
+  const rendered = markdown ? renderArticleMarkdown(markdown, { entityIcon: articleEntityIcon }) : null;
   const articleUrl = `${origin}${articlePath('vi', slug)}`;
   // Google needs name, thumbnailUrl and uploadDate. The real upload date is unknown, so the article's
   // publish date stands in; contentUrl is left out (it must be a media file, a YouTube page is not).

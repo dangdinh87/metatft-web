@@ -7,7 +7,7 @@ Một lời khuyên nhỏ từ chính Riot: bật nhạc và âm thanh khi chơi
 
 ## Điểm chính
 
-1. **Lên cấp 8 đắt lại**: từ cấp 7 lên 8 cần 60 XP thay vì 56, vì Tinh Linh của Mùa 18 đã không còn.
+1. **Lên cấp 8 đắt lại**: XP từ cấp 7 lên 8 tăng 56 ⇒ 60 XP, vì Tinh Linh của Mùa 18 đã không còn.
 2. **Khởi đầu và Vòng Đi Chợ đều đặn hơn**: bỏ các khởi đầu chỉ cho 1 mảnh trang bị, bỏ Vòng Đi Chợ toàn tướng 2 vàng và toàn tướng 3 vàng.
 3. **Trận nào cũng có Vòng Kỳ Ngộ**: "Không Có Vòng Kỳ Ngộ" bị loại, thêm 5 Kỳ Ngộ mới như Siêu Sao và Nhạc Hội Muôn Màu.
 4. **Năm ban nhạc lớn có Nhiệm Vụ Kim Cương**: mốc Kim Cương của Heartsteel, K/DA, Pentakill, True Damage và Ionic Spark chỉ mở được qua nhiệm vụ.

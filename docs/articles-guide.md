@@ -38,6 +38,14 @@ Bài viết là file trong repo, deploy cùng site. Không có trang quản tr�
 
 `##`, `###`, đoạn văn, `**đậm**`, `*nghiêng*`, `` `code` ``, danh sách `-` / `1.`, `>` trích dẫn, `---`, bảng `| a | b |`, ảnh `![alt](src "chú thích")`, link `/đường-dẫn` (điều hướng trong app) hoặc `https://` (mở tab mới). Mọi thứ khác hiển thị như chữ thường. Bộ render nằm ở `src/lib/articles/article-markdown.ts`, dùng chung cho SSR và trình duyệt.
 
+### Dạng ghi chú bản cập nhật (tự nhận, không cần cú pháp riêng)
+
+- `55% ⇒ 60%` ở bất kỳ đâu: số cũ gạch mờ, số mới sáng. Hai bên phải là số (`1,5/2,5/4`, `22`, `30%`).
+- Bảng có cột thứ 2 tên **Thay đổi** (2 hoặc 3 cột) thành danh sách thay đổi: icon (trang bị, Nâng Cấp, tướng của mùa hiện tại, tra theo tên trong cột 1), tên, mỗi phần cách nhau bằng `;` là một nhãn. Phần bắt đầu bằng "Bỏ" nhãn đỏ, "Thêm" nhãn xanh. Cột 3 (lý do) hiện mờ bên dưới, `—` thì bỏ qua. Tộc/hệ không có icon (site luôn vẽ tộc/hệ bằng huy hiệu lục giác).
+- Danh sách `1.` ngay dưới `## Điểm chính` (hoặc "Ba điểm cần nhớ", "Tóm tắt nhanh") thành các ô. Mỗi mục viết `**Tiêu đề**: mô tả` hoặc `**Tiêu đề.** Mô tả`. Nếu mô tả có một `A ⇒ B` ngắn (kèm đơn vị XP/vàng/Máu/giây nếu có) thì nó thành số lớn màu vàng.
+- Danh sách `-` tối đa 8 mục mà mục nào cũng là `**Nhãn**: nội dung` thành các thẻ có nhãn.
+- Trang chi tiết lấy ảnh bìa làm đầu bài, tiêu đề dạng `Phần chính: phần phụ` thì phần trước dấu `:` in hoa cỡ lớn (Oswald), phần sau là dòng phụ.
+
 ### Nhúng video YouTube
 
 Một dòng riêng, ID video 11 ký tự (phần sau `v=` trong link YouTube), tiêu đề trong ngoặc kép là tùy chọn:

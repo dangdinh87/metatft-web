@@ -11,7 +11,8 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { navigateInApp, resolveAssistantHref } from '../assistant/assistant-navigate';
 import { PatchImpactBlock } from '../details/PatchImpactBlock';
-import { ArticleCover } from './ArticleCover';
+import { articleEntityIcon } from '../../lib/articles/article-entity-icon';
+import { ArticleHero } from './ArticleHero';
 import { ArticleCard, ArticleMetaLine, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
 
 /** Swaps a lite YouTube figure (thumbnail link) for the privacy-enhanced player, which starts playing. */
@@ -122,7 +123,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
     };
   }, [slug, bundled]);
 
-  const rendered = useMemo(() => (body ? renderArticleMarkdown(body) : null), [body]);
+  const rendered = useMemo(() => (body ? renderArticleMarkdown(body, { entityIcon: articleEntityIcon }) : null), [body]);
   // Same category first, then newest
   const related = useMemo(() => {
     const others = articles.filter((a) => a.slug !== slug && !a.unfeatured);
@@ -154,10 +155,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
 
   return (
     <article className="mx-auto max-w-[1060px] py-2">
-      {/* Article column + contents rail, one centered unit (the rail starts level with the title) */}
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-12">
-        <div className="min-w-0">
-      <nav aria-label="Breadcrumb" className="text-[12px] text-[#848B98]">
+      <nav aria-label="Breadcrumb" className="mb-3 text-[12px] text-[#848B98]">
         <a href={href(null)} onClick={onInAppClick} className="hover:text-[#F3F4F6]">
           {tx('Articles', 'Bài viết')}
         </a>
@@ -165,36 +163,40 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
         <span className="text-[#9CA3AF]">{meta.coverLabel}</span>
       </nav>
 
-      <header className="mt-3">
-        <ArticleMetaLine
-          meta={meta}
-          extra={
-            rendered ? (
-              <>
-                <span aria-hidden> · </span>
-                {tx('{n} min read', '{n} phút đọc', { n: readingMinutes(rendered.words) })}
-              </>
-            ) : null
-          }
-        />
-        <h1 className="mt-2 font-tft-display text-[26px] leading-tight text-[#F3F4F6] sm:text-[30px]">{meta.title}</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-[#9CA3AF]">{meta.description}</p>
-        {locale !== 'vi' && (
-          <p className="mt-2 text-[12px] text-[#848B98]">{tx('This article is written in Vietnamese.', '')}</p>
-        )}
-      </header>
+      <ArticleHero
+        cover={meta.cover}
+        title={meta.title}
+        top={
+          <div className="text-[12px] sm:text-[13px] sm:[&_*]:text-[#C9CDD4]">
+            <ArticleMetaLine
+              meta={meta}
+              extra={
+                rendered ? (
+                  <>
+                    <span aria-hidden> · </span>
+                    {tx('{n} min read', '{n} phút đọc', { n: readingMinutes(rendered.words) })}
+                  </>
+                ) : null
+              }
+            />
+          </div>
+        }
+      />
+      {locale !== 'vi' && (
+        <p className="mt-3 text-[12px] text-[#848B98]">{tx('This article is written in Vietnamese.', '')}</p>
+      )}
 
-        <div className="mt-6">
-          <ArticleCover src={meta.cover} label={meta.coverLabel} eager />
-
+      {/* Article column + contents rail (the rail starts level with the first line of the body) */}
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-14">
+        <div className="min-w-0 max-w-[760px]">
           {failed ? (
-            <p className="mt-6 text-[14px] text-[#9CA3AF]">
+            <p className="text-[14px] text-[#9CA3AF]">
               {tx('This article could not be loaded. Refresh to try again.', 'Không tải được bài viết. Tải lại trang để thử lại.')}
             </p>
           ) : rendered ? (
-            <div className="article-prose mt-6" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: rendered.html }} />
+            <div className="article-prose" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: rendered.html }} />
           ) : (
-            <div className="mt-6 space-y-3" aria-busy="true">
+            <div className="space-y-3" aria-busy="true">
               {[92, 100, 84, 96, 70].map((w, i) => (
                 <div key={i} className="h-3.5 rounded bg-[#181B22]" style={{ width: `${w}%` }} />
               ))}
@@ -224,8 +226,6 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
               </p>
             </section>
           ) : null}
-        </div>
-
         </div>
 
         {toc.length > 2 && (

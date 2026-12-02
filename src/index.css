@@ -402,36 +402,44 @@
   }
 }
 
-/* Site articles (/news/{slug}). The Markdown renderer emits plain elements (lib/articles/article-markdown.ts);
-   the same HTML is server-rendered, so styles live here instead of on each element. */
+/* Site articles (/news/{slug}). The Markdown renderer emits plain elements plus a few patch-note shapes
+   (lib/articles/article-markdown.ts); the same HTML is server-rendered, so styles live here.
+   Look (owner pick A, 02/12): poster section titles in Oswald (the wordmark face), bright body text,
+   sections split by space, blocks on the site card fill (#181B22, 10px). No borders or rules anywhere. */
 .article-prose {
-  color: #C9CDD4;
-  font-size: 15px;
-  line-height: 1.75;
+  color: #D5D9E0;
+  font-size: 16px;
+  line-height: 1.8;
 }
 .article-prose > * + * {
   margin-top: 1em;
 }
 .article-prose h2 {
-  margin-top: 2em;
-  padding-top: 1.25em;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  color: #F3F4F6;
-  font-size: 19px;
+  margin-top: 72px;
+  color: #fff;
+  font-family: 'Oswald', 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(28px, 3.4vw, 40px);
   font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   scroll-margin-top: 112px;
 }
+.article-prose > h2:first-child {
+  margin-top: 8px;
+}
+.article-prose h2 + * {
+  margin-top: 20px;
+}
 .article-prose h3 {
-  margin-top: 1.6em;
-  color: #E4E7EC;
-  font-size: 16px;
-  font-weight: 650;
+  margin-top: 40px;
+  color: #F3F4F6;
+  font-size: 18px;
+  font-weight: 700;
   scroll-margin-top: 112px;
 }
 .article-prose strong {
-  color: #F3F4F6;
+  color: #fff;
   font-weight: 650;
 }
 .article-prose a {
@@ -460,9 +468,10 @@
   color: #6B7685;
 }
 .article-prose blockquote {
-  border-left: 2px solid rgba(255, 255, 255, 0.14);
-  padding-left: 1em;
-  color: #9CA3AF;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #181B22;
+  color: #B8BEC8;
 }
 .article-prose code {
   padding: 0 4px;
@@ -472,8 +481,7 @@
 }
 .article-prose hr {
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  margin: 2em 0;
+  margin: 3em 0;
 }
 .article-prose figure img {
   width: 100%;
@@ -485,6 +493,148 @@
   font-size: 12px;
   text-align: center;
 }
+
+/* Old ⇒ new values: old one muted and struck, new one bright. */
+.article-prose .diff {
+  white-space: nowrap;
+}
+.article-prose .diff s {
+  color: #7C8390;
+  text-decoration-thickness: 1.5px;
+}
+.article-prose .diff b {
+  color: #fff;
+  font-weight: 650;
+}
+
+/* "## Điểm chính" numbered list → tiles; the item's "A ⇒ B" is the big gold number. */
+.article-prose .article-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.article-prose .article-keys .key {
+  margin: 0;
+  padding: 16px 18px 18px;
+  border-radius: 10px;
+  background: #181B22;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #9CA3AF;
+}
+.article-prose .article-keys .key:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.article-prose .key-big {
+  display: block;
+  margin-bottom: 10px;
+  color: #F5D388;
+  font-family: 'Oswald', 'Be Vietnam Pro', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+.article-prose .key-big small {
+  margin-left: 6px;
+  color: #9CA3AF;
+  font-size: 16px;
+}
+.article-prose .key-title {
+  display: block;
+  margin-bottom: 4px;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.article-prose .article-keys .diff s,
+.article-prose .article-keys .diff b {
+  color: inherit;
+  font-weight: inherit;
+}
+
+/* Bullet list of "**Label**: text" → label cards. */
+.article-prose .article-points {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.article-prose .article-points li {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #181B22;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #B8BEC8;
+}
+.article-prose .article-points .point-label {
+  display: block;
+  margin-bottom: 2px;
+  color: #fff;
+}
+
+/* Change tables (2nd header "Thay đổi") → rows: entity icon, name, one chip per change. */
+.article-prose .article-changes {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.article-prose .change {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #181B22;
+}
+.article-prose .change.has-icon {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 14px;
+}
+.article-prose .change-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+.article-prose .change-name {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.article-prose .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.article-prose .chip {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #D5D9E0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* Site delta colours (getDeltaTextColor): green = gained, red = removed. */
+.article-prose .chip-add {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34D399;
+}
+.article-prose .chip-rm {
+  background: rgba(244, 63, 94, 0.12);
+  color: #FB7185;
+}
+.article-prose .change-why {
+  margin-top: 8px;
+  color: #848B98;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 /* Lite YouTube embed (@[youtube](ID "Title")): thumbnail link, swapped for an iframe on click.
    hqdefault is 4:3 with black bars, so a 16:9 cover crop trims exactly the bars. */
 .article-prose .article-video a {
@@ -537,32 +687,32 @@
   border-radius: 10px;
   background: #000;
 }
-/* Wide tables scroll inside their own box instead of widening the page on phones */
+/* Other tables: scroll inside their own box on phones; rows split by fill, not lines. */
 .article-prose .article-table {
   overflow-x: auto;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  border-radius: 10px;
+  background: #181B22;
 }
 .article-prose table {
   width: 100%;
   min-width: 520px;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
 }
 .article-prose th {
-  background: #181B22;
+  background: #1F232C;
   color: #E4E7EC;
   font-weight: 600;
   text-align: left;
 }
 .article-prose th,
 .article-prose td {
-  padding: 8px 12px;
+  padding: 10px 14px;
   vertical-align: top;
 }
-.article-prose tbody tr {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+.article-prose tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
 }
 
 /*

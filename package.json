@@ -12,6 +12,7 @@
     "build-set19": "node scripts/build-set19-provisional.mjs",
     "validate-set19": "node scripts/validate-set19-against-wiki.mjs",
     "verify-set": "esbuild scripts/verify-set-cutover.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/verify-set-cutover.mjs && node --no-warnings .cache/verify-set-cutover.mjs",
+    "test:article-markdown": "esbuild scripts/test-article-markdown.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-article-markdown.mjs && node --test .cache/test-article-markdown.mjs",
     "test:roll-academy": "esbuild scripts/test-roll-academy.ts scripts/test-roll-academy-integration.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outdir=.cache/roll-academy-tests --out-extension:.js=.mjs && node --test .cache/roll-academy-tests/test-roll-academy.mjs .cache/roll-academy-tests/test-roll-academy-integration.mjs",
     "i18n:phrases": "node scripts/extract-tx-phrases.mjs",
     "i18n:entities": "node scripts/build-entity-locales.mjs",
@@ -26,6 +27,7 @@
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",
+    "@fontsource/oswald": "^5.3.0",
     "@google/genai": "^3.6.1",
     "@resvg/resvg-wasm": "^2.6.2",
     "@solar-icons/react": "^2.8.0",
