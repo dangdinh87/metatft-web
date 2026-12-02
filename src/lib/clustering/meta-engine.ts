@@ -11,7 +11,7 @@ import {
 } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
 import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
-import { encodeRawMatch } from '../db/raw-match-codec';
+import { decodeRawMatch, encodeRawMatch } from '../db/raw-match-codec';
 import type {
   BoardUnit,
   EntityStatRow,
@@ -2213,6 +2213,152 @@ export function localizePlayerProfile(
   };
 }
 
+/** Rank entry as the profile needs it (Riot league entry, or a stored ladder snapshot). */
+interface ProfileRankEntry {
+  tier?: string;
+  rank?: string;
+  leaguePoints?: number;
+  wins?: number;
+  losses?: number;
+}
+
+/** Builds the profile shown on a player page from that player's match payloads (newest first). */
+function buildPlayerProfileFromMatches(args: {
+  region: RegionCode;
+  puuid: string;
+  resolvedId: string;
+  rankedEntry?: ProfileRankEntry;
+  profileIconId?: number;
+  matchDtos: Array<{ mid: string; dto: RiotMatchDto }>;
+}): PlayerProfile {
+  const { region, puuid, resolvedId, rankedEntry, profileIconId, matchDtos } = args;
+  const queueMap = new Map((tftData.queues || []).map((q) => [q.id, q.name]));
+  const tacMap = new Map((tftData.tacticians || []).map((t) => [t.id, t.icon]));
+
+  const matches: MatchParticipant[] = [];
+  const placements: number[] = [];
+
+  for (const { mid, dto } of matchDtos) {
+    const info = dto.info;
+    const me = info?.participants?.find((p) => p.puuid === puuid);
+    if (!info || !me) continue;
+
+    placements.push(me.placement);
+    const sortedLobby = [...(info.participants || [])].sort(
+      (a, b) => (a.placement || 8) - (b.placement || 8)
+    );
+
+    let meUnits: BoardUnit[] = [];
+    const lobby: LobbyParticipant[] = sortedLobby.map((p, idx) => {
+      const pUnits = normalizeDisplayBoardUnits(p.units);
+      const isMe = p.puuid === puuid;
+      if (isMe) meUnits = pUnits;
+
+      const pGn = typeof p.riotIdGameName === 'string' ? p.riotIdGameName.trim() : '';
+      const pTl =
+        typeof p.riotIdTagline === 'string'
+          ? p.riotIdTagline.trim()
+          : typeof p.riotIdTagLine === 'string'
+            ? p.riotIdTagLine.trim()
+            : '';
+      const pPlace = p.placement || idx + 1;
+      const pRiotId = isMe
+        ? resolvedId
+        : pGn && pTl
+          ? `${pGn}#${pTl}`
+          : `Kỳ thủ Hạng #${pPlace}`;
+
+      return {
+        placement: pPlace,
+        riotId: pRiotId,
+        ...(p.puuid ? { puuid: p.puuid } : {}),
+        level: p.level || 8,
+        goldLeft: p.gold_left || 0,
+        damageDealt: p.total_damage_to_players || 0,
+        augments: Array.isArray(p.augments) ? p.augments : [],
+        units: pUnits,
+        ...(isMe ? { isMe: true } : {}),
+      };
+    });
+
+    if (meUnits.length === 0) {
+      meUnits = normalizeDisplayBoardUnits(me.units);
+    }
+
+    const durSec = Math.round(info.game_length || 1800);
+    const durMin = Math.floor(durSec / 60);
+    const durRem = String(durSec % 60).padStart(2, '0');
+    const qId = Number(info.queue_id ?? info.queueId ?? 1100);
+    const tacId = me.companion?.item_ID ? String(me.companion.item_ID) : '';
+
+    matches.push({
+      matchId: mid,
+      placement: me.placement,
+      level: me.level || 8,
+      timeAgo: formatTimeAgo(info.game_datetime, 'vi'),
+      duration: `${durMin}:${durRem}`,
+      queueType: queueMap.get(qId) || (qId === 1160 ? 'Double Up' : 'Xếp hạng'),
+      queueId: qId,
+      ...(typeof info.tft_set_number === 'number' && info.tft_set_number > 0 ? { setNumber: info.tft_set_number } : {}),
+      tacticianIcon: tacMap.get(tacId),
+      compName: inferCompTitleFromUnits(meUnits, 'vi'),
+      augments: Array.isArray(me.augments) ? me.augments : [],
+      units: meUnits,
+      damageDealt: me.total_damage_to_players || 0,
+      goldLeft: me.gold_left || 0,
+      lobby,
+    });
+  }
+
+  const tierKey = rankedEntry?.tier
+    ? rankedEntry.tier.charAt(0).toUpperCase() + rankedEntry.tier.slice(1).toLowerCase()
+    : 'Provisional';
+  const tierVi = rankedEntry?.tier
+    ? `${TIER_VI_LABELS[rankedEntry.tier] || TIER_EN_LABELS[rankedEntry.tier] || rankedEntry.tier}${
+        ['CHALLENGER', 'GRANDMASTER', 'MASTER'].includes(rankedEntry.tier)
+          ? ''
+          : ` ${rankedEntry.rank || ''}`
+      }`.trim()
+    : 'Chưa xếp hạng';
+
+  const lp = rankedEntry?.leaguePoints ?? 0;
+  const wins = rankedEntry?.wins ?? 0;
+  const losses = rankedEntry?.losses ?? 0;
+  const totalGames = wins + losses || matches.length;
+  const avgPlace =
+    placements.length > 0
+      ? round2(placements.reduce((a, b) => a + b, 0) / placements.length)
+      : 4.5;
+  const top4Rate =
+    placements.length > 0
+      ? round1((placements.filter((p) => p <= 4).length / placements.length) * 100)
+      : 50;
+  const winRate =
+    placements.length > 0
+      ? round1((placements.filter((p) => p === 1).length / placements.length) * 100)
+      : 12.5;
+
+  const profile: PlayerProfile = {
+    riotId: resolvedId,
+    puuid,
+    profileIconUrl: profileIconId
+      ? `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${profileIconId}.jpg`
+      : undefined,
+    region,
+    tierName: tierVi,
+    tierKey,
+    lp,
+    gamesPlayed: totalGames,
+    avgPlace,
+    top4Rate,
+    winRate,
+    recentPlacements: placements,
+    matches,
+    source: 'live',
+  };
+  return profile;
+}
+
 export async function lookupOrFetchPlayerProfile(
   db: DbAdapter,
   riotClient: RiotApiClient,
@@ -2235,15 +2381,8 @@ export async function lookupOrFetchPlayerProfile(
   }
 
   if (!riotClient.hasValidKey) {
-    if (cached?.profile_json) {
-      try {
-        const parsed = localizePlayerProfile(JSON.parse(cached.profile_json) as PlayerProfile, lang);
-        return { mode: 'live', profile: parsed };
-      } catch {
-        // fall through
-      }
-    }
-    return { mode: 'demo' };
+    const offline = await readOfflinePlayerProfile(db, region, `${gameName}#${tagLine}`, cached);
+    return offline ? { mode: 'live', profile: localizePlayerProfile(offline, lang) } : { mode: 'demo' };
   }
 
   try {
@@ -2262,8 +2401,6 @@ export async function lookupOrFetchPlayerProfile(
     const matchIds = matchIdsRes.status === 'fulfilled' ? matchIdsRes.value.slice(0, 16) : [];
 
     const rankedEntry = entries.find((e) => e.queueType === 'RANKED_TFT') || entries[0];
-    const queueMap = new Map((tftData.queues || []).map((q) => [q.id, q.name]));
-    const tacMap = new Map((tftData.tacticians || []).map((t) => [t.id, t.icon]));
 
     const matchDtos: Array<{ mid: string; dto: RiotMatchDto }> = [];
     for (const mid of matchIds) {
@@ -2279,135 +2416,22 @@ export async function lookupOrFetchPlayerProfile(
       }
     }
 
-    const matches: MatchParticipant[] = [];
-    const placements: number[] = [];
-
-    for (const { mid, dto } of matchDtos) {
-      const info = dto.info;
-      const me = info?.participants?.find((p) => p.puuid === puuid);
-      if (!info || !me) continue;
-
-      placements.push(me.placement);
-      const sortedLobby = [...(info.participants || [])].sort(
-        (a, b) => (a.placement || 8) - (b.placement || 8)
-      );
-
-      let meUnits: BoardUnit[] = [];
-      const lobby: LobbyParticipant[] = sortedLobby.map((p, idx) => {
-        const pUnits = normalizeDisplayBoardUnits(p.units);
-        const isMe = p.puuid === puuid;
-        if (isMe) meUnits = pUnits;
-
-        const pGn = typeof p.riotIdGameName === 'string' ? p.riotIdGameName.trim() : '';
-        const pTl =
-          typeof p.riotIdTagline === 'string'
-            ? p.riotIdTagline.trim()
-            : typeof p.riotIdTagLine === 'string'
-              ? p.riotIdTagLine.trim()
-              : '';
-        const pPlace = p.placement || idx + 1;
-        const pRiotId = isMe
-          ? resolvedId
-          : pGn && pTl
-            ? `${pGn}#${pTl}`
-            : `Kỳ thủ Hạng #${pPlace}`;
-
-        return {
-          placement: pPlace,
-          riotId: pRiotId,
-          ...(p.puuid ? { puuid: p.puuid } : {}),
-          level: p.level || 8,
-          goldLeft: p.gold_left || 0,
-          damageDealt: p.total_damage_to_players || 0,
-          augments: Array.isArray(p.augments) ? p.augments : [],
-          units: pUnits,
-          ...(isMe ? { isMe: true } : {}),
-        };
-      });
-
-      if (meUnits.length === 0) {
-        meUnits = normalizeDisplayBoardUnits(me.units);
-      }
-
-      const durSec = Math.round(info.game_length || 1800);
-      const durMin = Math.floor(durSec / 60);
-      const durRem = String(durSec % 60).padStart(2, '0');
-      const qId = Number(info.queue_id ?? info.queueId ?? 1100);
-      const tacId = me.companion?.item_ID ? String(me.companion.item_ID) : '';
-
-      matches.push({
-        matchId: mid,
-        placement: me.placement,
-        level: me.level || 8,
-        timeAgo: formatTimeAgo(info.game_datetime, 'vi'),
-        duration: `${durMin}:${durRem}`,
-        queueType: queueMap.get(qId) || (qId === 1160 ? 'Double Up' : 'Xếp hạng'),
-        queueId: qId,
-        ...(typeof info.tft_set_number === 'number' && info.tft_set_number > 0 ? { setNumber: info.tft_set_number } : {}),
-        tacticianIcon: tacMap.get(tacId),
-        compName: inferCompTitleFromUnits(meUnits, 'vi'),
-        augments: Array.isArray(me.augments) ? me.augments : [],
-        units: meUnits,
-        damageDealt: me.total_damage_to_players || 0,
-        goldLeft: me.gold_left || 0,
-        lobby,
-      });
-    }
-
-    const tierKey = rankedEntry?.tier
-      ? rankedEntry.tier.charAt(0).toUpperCase() + rankedEntry.tier.slice(1).toLowerCase()
-      : 'Provisional';
-    const tierVi = rankedEntry?.tier
-      ? `${TIER_VI_LABELS[rankedEntry.tier] || TIER_EN_LABELS[rankedEntry.tier] || rankedEntry.tier}${
-          ['CHALLENGER', 'GRANDMASTER', 'MASTER'].includes(rankedEntry.tier)
-            ? ''
-            : ` ${rankedEntry.rank || ''}`
-        }`.trim()
-      : 'Chưa xếp hạng';
-
-    const lp = rankedEntry?.leaguePoints ?? 0;
-    const wins = rankedEntry?.wins ?? 0;
-    const losses = rankedEntry?.losses ?? 0;
-    const totalGames = wins + losses || matches.length;
-    const avgPlace =
-      placements.length > 0
-        ? round2(placements.reduce((a, b) => a + b, 0) / placements.length)
-        : 4.5;
-    const top4Rate =
-      placements.length > 0
-        ? round1((placements.filter((p) => p <= 4).length / placements.length) * 100)
-        : 50;
-    const winRate =
-      placements.length > 0
-        ? round1((placements.filter((p) => p === 1).length / placements.length) * 100)
-        : 12.5;
-
-    const profile: PlayerProfile = {
-      riotId: resolvedId,
-      puuid,
-      profileIconUrl: summoner?.profileIconId
-        ? `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${summoner.profileIconId}.jpg`
-        : undefined,
+    const profile = buildPlayerProfileFromMatches({
       region,
-      tierName: tierVi,
-      tierKey,
-      lp,
-      gamesPlayed: totalGames,
-      avgPlace,
-      top4Rate,
-      winRate,
-      recentPlacements: placements,
-      matches,
-      source: 'live',
-    };
+      puuid,
+      resolvedId,
+      rankedEntry,
+      profileIconId: summoner?.profileIconId,
+      matchDtos,
+    });
 
     await upsertCachedPlayerRow(db, {
       region,
       riot_id_lower: riotIdLower,
       puuid,
       riot_id: resolvedId,
-      tier: tierKey,
-      lp,
+      tier: profile.tierKey ?? null,
+      lp: profile.lp,
       profile_json: JSON.stringify(profile),
       updated_at: now,
     });
@@ -2416,16 +2440,92 @@ export async function lookupOrFetchPlayerProfile(
 
     return { mode: 'live', profile: localizePlayerProfile(profile, lang) };
   } catch (err) {
-    if (cached?.profile_json) {
-      try {
-        const parsed = localizePlayerProfile(JSON.parse(cached.profile_json) as PlayerProfile, lang);
-        return { mode: 'live', profile: parsed };
-      } catch {
-        // rethrow original error
-      }
-    }
+    // Riot unreachable (expired key, rate limit, outage): show the last copy we hold instead of an error.
+    // A real "no such player" (404 with a working key) still surfaces as not-found.
+    if (err instanceof RiotApiHttpError && err.status === 404) throw err;
+    const offline = await readOfflinePlayerProfile(db, region, `${gameName}#${tagLine}`, cached).catch(() => null);
+    if (offline) return { mode: 'live', profile: localizePlayerProfile(offline, lang) };
     throw err;
   }
+}
+
+/**
+ * The player's last known profile without calling Riot: the cached profile if we have one, else one
+ * rebuilt from the matches the crawler already stored for this Riot ID. Marked stale.
+ */
+async function readOfflinePlayerProfile(
+  db: DbAdapter,
+  region: RegionCode,
+  riotId: string,
+  cached: { profile_json: string; updated_at: number } | null
+): Promise<PlayerProfile | null> {
+  if (cached?.profile_json) {
+    try {
+      const profile = JSON.parse(cached.profile_json) as PlayerProfile;
+      return { ...profile, stale: true, dataUpdatedAt: cached.updated_at };
+    } catch {
+      // corrupt cache row: rebuild from stored matches below
+    }
+  }
+  return buildStoredPlayerProfile(db, region, riotId);
+}
+
+/** Profile rebuilt from stored match payloads (newest 16) plus the latest ladder snapshot for the rank. */
+export async function buildStoredPlayerProfile(
+  db: DbAdapter,
+  region: RegionCode,
+  riotId: string
+): Promise<PlayerProfile | null> {
+  await db.ensureInitialized();
+  const rows = await db.queryAll<{
+    match_id: string;
+    puuid: string;
+    riot_id: string | null;
+    raw_json: string;
+    game_datetime: number | null;
+  }>(
+    `SELECT p.match_id, p.puuid, p.riot_id, m.raw_json, m.game_datetime
+       FROM participants p JOIN matches m ON m.match_id = p.match_id
+      WHERE p.region = ? AND LOWER(p.riot_id) = LOWER(?)
+      ORDER BY m.game_datetime DESC
+      LIMIT 16`,
+    [region, riotId]
+  );
+  if (rows.length === 0) return null;
+  const puuid = rows[0].puuid;
+
+  const matchDtos: Array<{ mid: string; dto: RiotMatchDto }> = [];
+  for (const r of rows) {
+    try {
+      matchDtos.push({ mid: r.match_id, dto: await decodeRawMatch<RiotMatchDto>(r.raw_json) });
+    } catch {
+      // skip an undecodable row
+    }
+  }
+  if (matchDtos.length === 0) return null;
+
+  const snap =
+    (await db
+      .queryFirst<{ tier: string; rank: string | null; lp: number }>(
+        'SELECT tier, rank, lp FROM rank_snapshots WHERE puuid = ? AND region = ? ORDER BY captured_at DESC LIMIT 1',
+        [puuid, region]
+      )
+      .catch(() => null)) ??
+    (await db
+      .queryFirst<{ tier: string; rank: null; lp: number }>(
+        'SELECT tier, NULL AS rank, lp FROM crawl_players WHERE region = ? AND puuid = ? LIMIT 1',
+        [region, puuid]
+      )
+      .catch(() => null));
+
+  const profile = buildPlayerProfileFromMatches({
+    region,
+    puuid,
+    resolvedId: rows[0].riot_id || riotId,
+    rankedEntry: snap ? { tier: snap.tier.toUpperCase(), rank: snap.rank ?? undefined, leaguePoints: snap.lp } : undefined,
+    matchDtos,
+  });
+  return { ...profile, stale: true, dataUpdatedAt: rows[0].game_datetime ?? Date.now() };
 }
 
 export const getPlayerProfileFromRiotOrCache = lookupOrFetchPlayerProfile;

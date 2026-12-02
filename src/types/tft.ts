@@ -390,6 +390,10 @@ export interface PlayerProfile {
   recentLpTrend?: number[];
   matches: MatchParticipant[];
   source?: 'live' | 'demo';
+  /** Served from the site's own copy because Riot could not be reached (e.g. expired key) */
+  stale?: boolean;
+  /** When the served copy was built (ms epoch); set together with stale */
+  dataUpdatedAt?: number;
 }
 
 export interface LeaderboardEntry {

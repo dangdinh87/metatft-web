@@ -29,6 +29,7 @@ import type {
 } from '../../types/tft';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { formatTimeAgo } from '../../utils/timeAgo';
 import {
   fetchRiotLeaderboard,
   fetchTftPlayer,
@@ -401,6 +402,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [leaderboardIsDemo, setLeaderboardIsDemo] = useState(false);
+  /** Set when the server answered with its saved ladder because Riot was unreachable */
+  const [leaderboardSavedAt, setLeaderboardSavedAt] = useState<number | null>(null);
   const [loadingLb, setLoadingLb] = useState(false);
   const [lbFailed, setLbFailed] = useState(false);
   const lbSeqRef = useRef(0);
@@ -468,6 +471,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
       if (res.entries && res.entries.length > 0) {
         setLeaderboard(res.entries);
         setLeaderboardIsDemo(res.mode !== 'live');
+        setLeaderboardSavedAt(res.stale && res.dataUpdatedAt ? res.dataUpdatedAt : null);
       } else {
         // Riot unreachable (e.g. the dev key expired): say so, never show a made-up ladder
         setLeaderboard([]);
@@ -667,7 +671,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             {tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })}
           </h2>
           <span className="text-[12px] text-[#9CA3AF]">
-
+            {leaderboardSavedAt !== null &&
+              tx('Updated {ago}', 'Cập nhật {ago}', {
+                ago: formatTimeAgo(new Date(leaderboardSavedAt).toISOString(), 'vi') ?? '',
+              })}
           </span>
         </div>
         {ladderMayBeStale && (
@@ -836,6 +843,12 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] mt-0.5">
                     {profile.region}
+                    {/* Riot unreachable: this is the last copy the site holds */}
+                    {profile.stale && profile.dataUpdatedAt
+                      ? ` · ${tx('Updated {ago}', 'Cập nhật {ago}', {
+                          ago: formatTimeAgo(new Date(profile.dataUpdatedAt).toISOString(), 'vi') ?? '',
+                        })}`
+                      : null}
                   </div>
                 </div>
               </div>

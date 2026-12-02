@@ -28,6 +28,7 @@ import {
 } from '../src/lib/clustering/meta-engine';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { getRegionCounts } from '../src/lib/db/adapter';
+import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
@@ -709,16 +710,33 @@ app.get('/api/riot/leaderboard', async (c) => {
     apiKey: c.env.RIOT_API_KEY || '',
     tier: c.env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
   });
+  const db = createD1Adapter(c.env.DB);
+  const snapshotKey = `leaderboard:${region}`;
+  // Riot unreachable (expired dev key, rate limit, outage): the last complete ladder we saved, marked stale.
+  // Kept out of the edge cache so the live ladder returns as soon as the key works again.
+  const serveSnapshot = async () => {
+    const snap = await readApiSnapshot<{ entries?: unknown[] }>(db, snapshotKey);
+    if (!snap?.body.entries?.length) return null;
+    c.header(NO_EDGE_CACHE_HEADER, '1');
+    return c.json({ mode: 'live', entries: snap.body.entries, stale: true, dataUpdatedAt: snap.updatedAt });
+  };
   try {
     const lb = await fetchRegionChallengerLeaderboard(riotClient, region);
+    if (lb.mode !== 'live') {
+      const fallback = await serveSnapshot();
+      if (fallback) return fallback;
+    }
     // Don't pin an incomplete ladder at the edge for 10 min: placeholder names ('Kỳ Thủ #N' when a name
     // lookup hit the rate limit) or a non-live answer must refill on the next load
     const partial =
       lb.mode !== 'live' ||
       (lb.entries ?? []).some((e: { riotId?: string }) => /^(Kỳ Thủ #|Top #)/.test(e.riotId ?? ''));
     if (partial) c.header(NO_EDGE_CACHE_HEADER, '1');
+    else c.executionCtx.waitUntil(writeApiSnapshot(db, snapshotKey, { entries: lb.entries }));
     return c.json(lb);
   } catch (err) {
+    const fallback = await serveSnapshot();
+    if (fallback) return fallback;
     if (err instanceof RiotApiRateLimitError) {
       c.header('Retry-After', String(err.retryAfterSec));
       return c.json({ mode: 'error', error: err.message }, 429);

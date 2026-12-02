@@ -277,6 +277,12 @@ export const INIT_SQL_STATEMENTS: string[] = [
     posted_at INTEGER NOT NULL,
     channels TEXT
   )`,
+  // Last good Riot-backed answer per endpoint key, served when Riot is unreachable (migrations/0008)
+  `CREATE TABLE IF NOT EXISTS api_snapshots (
+    key TEXT PRIMARY KEY,
+    body_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`,
 ];
 
 export const INIT_SCHEMA_SQL = INIT_SQL_STATEMENTS.map((s) => `${s};`).join('\n\n');

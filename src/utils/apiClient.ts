@@ -442,7 +442,14 @@ export async function fetchRiotProfile(
 export async function fetchRiotLeaderboard(
   region: string,
   lang?: 'vi' | 'en'
-): Promise<{ mode: 'live' | 'demo' | 'error'; entries?: LeaderboardEntry[]; error?: string }> {
+): Promise<{
+  mode: 'live' | 'demo' | 'error';
+  entries?: LeaderboardEntry[];
+  error?: string;
+  /** Riot unreachable: the server's last saved ladder, taken at dataUpdatedAt (ms) */
+  stale?: boolean;
+  dataUpdatedAt?: number;
+}> {
   const resolvedLang = resolveClientLang(lang);
   const key = `lb:${region.trim().toUpperCase()}:${resolvedLang}`;
   return dedupeClient(key, async () => {
@@ -455,6 +462,8 @@ export async function fetchRiotLeaderboard(
         entries?: LeaderboardEntry[];
         error?: string;
         retryAfterSec?: number;
+        stale?: boolean;
+        dataUpdatedAt?: number;
       }>(res);
 
       if (res.status === 429 || !res.ok) {
@@ -485,6 +494,7 @@ export async function fetchRiotLeaderboard(
         mode: data.mode || 'demo',
         entries: data.entries,
         error: data.error,
+        ...(data.stale ? { stale: true, dataUpdatedAt: data.dataUpdatedAt } : {}),
       };
     } catch {
       return { mode: 'demo' };
