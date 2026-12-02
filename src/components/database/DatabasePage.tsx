@@ -18,6 +18,7 @@ import { EntityLink } from '../common/EntityLink';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftSelect } from '../primitives/TftSelect';
+import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import {
@@ -561,8 +562,6 @@ const TraitsTab: React.FC = () => {
                   : roleKind === 'class'
                     ? t('db.traitClass')
                     : t('db.traitUnique');
-              const topStyle = tr.effects.length > 0 ? tr.effects[tr.effects.length - 1].style : 0;
-              const badgePalette = getTraitStyleBadge(topStyle);
 
               const directChamps = CHAMPS_BY_TRAIT.get(tr.name) || [];
               const displayChamps = directChamps;
@@ -576,23 +575,7 @@ const TraitsTab: React.FC = () => {
                   <div className="space-y-2.5">
                     <div className="flex items-start gap-2.5">
                       <TraitTooltipTrigger traitNameOrId={tr.name}>
-                        <div
-                          className="w-9 h-9 hex-badge-clip bg-[#111318] flex items-center justify-center shrink-0"
-                          style={{ border: `1px solid ${badgePalette.border}` }}
-                        >
-                          {tr.icon ? (
-                            <img
-                              src={tr.icon}
-                              alt=""
-                              loading="lazy"
-                              className="w-4.5 h-4.5 object-contain brightness-125"
-                            />
-                          ) : (
-                            <span className="text-[12px] font-semibold text-[#D1D5DB]">
-                              {locName(tr)[0]}
-                            </span>
-                          )}
-                        </div>
+                        <TraitHexCrest icon={tr.icon} label={locName(tr)} size={34} />
                       </TraitTooltipTrigger>
 
                       <div className="min-w-0 flex-1">

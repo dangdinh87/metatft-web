@@ -15,6 +15,7 @@ import { ChevronIcon, CloseIcon, ExternalLinkIcon, SearchIcon } from './common/u
 import { openEntityDetail } from './details/detailTypes';
 import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
 import { MetallicTierBadge } from './primitives/MetallicTierBadge';
+import { TraitHexCrest } from './primitives/TraitHexCrest';
 import { hasObservedSample } from '../lib/observed-stats';
 
 export interface CommandPaletteProps {
@@ -509,19 +510,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     }}
                     className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[6px] hover:bg-[#1F222B] text-left cursor-pointer"
                   >
-                    <div className="w-7 h-7 hex-badge-clip bg-[#111318] flex items-center justify-center shrink-0">
-                      {tr.icon ? (
-                        <img
-                          src={tr.icon}
-                          alt={trName}
-                          className="w-4 h-4 object-contain brightness-125"
-                        />
-                      ) : (
-                        <span className="text-[10px] font-medium text-[#9CA3AF]">
-                          {trName.charAt(0)}
-                        </span>
-                      )}
-                    </div>
+                    <TraitHexCrest icon={tr.icon} label={trName} size={26} />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-bold text-[#F8FAFC] truncate">{trName}</div>
                       <div className="text-[11px] text-[#94A3B8] truncate">{trDesc}</div>

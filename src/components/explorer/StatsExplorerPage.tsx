@@ -8,7 +8,6 @@ import {
   champById,
   getCostColor,
   getPlaceTextColor,
-  getTraitStyleBadge,
   itemById,
   playableChampions,
   resolveCanonicalItemId,
@@ -16,6 +15,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
+import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { traitKind } from '../../lib/trait-kind';
 import { onActiveSetChange } from '../../data/set-registry';
 import { META_COMPS } from '../../data/metaComps';
@@ -1389,33 +1389,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                           (() => {
                             const tr = traitById.get(row.id) ?? traitByName.get(row.id);
                             if (!tr) return null;
-                            const topStyle =
-                              tr.effects.length > 0
-                                ? tr.effects[tr.effects.length - 1].style
-                                : 3;
-                            const badgeSt = getTraitStyleBadge(topStyle);
                             return (
                               <div className="flex items-center justify-between gap-2">
                                 <TraitTooltipTrigger traitNameOrId={tr.name}>
                                   <div className="flex items-center gap-2.5 min-w-0">
-                                    <div
-                                      className="w-8 h-8 hex-badge-clip bg-[#111318] flex items-center justify-center shrink-0"
-                                      style={{ border: `1px solid ${badgeSt.border}` }}
-                                    >
-                                      {tr.icon ? (
-                                        <ResilientEntityImg
-                                          src={tr.icon}
-                                          alt={locName(tr)}
-                                          className="w-4 h-4 object-contain brightness-125"
-                                          fallbackClassName="text-[10px] font-bold text-[#D4A853]"
-                                          fallbackText={locName(tr).slice(0, 1)}
-                                        />
-                                      ) : (
-                                        <span className="text-[10px] font-bold text-[#D4A853]">
-                                          {locName(tr)[0]}
-                                        </span>
-                                      )}
-                                    </div>
+                                    <TraitHexCrest icon={tr.icon} label={locName(tr)} size={30} />
                                     <div className="min-w-0">
                                       <div className="font-bold text-[#F8FAFC] group-hover:text-[#D4A853] truncate leading-tight">
                                         <EntityLink kind="trait" id={row.id}>
