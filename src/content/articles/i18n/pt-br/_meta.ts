@@ -14,6 +14,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Atualização de TFT 18.2",
     "hash": "13tmeop"
   },
+  "ban-cap-nhat-dtcl-18-3": {
+    "title": "Nota de atualização do TFT 18.3: resumo de mudanças em campeões, traços e itens",
+    "description": "Resumo do TFT 18.3: nerfs em Florescer e nos marcos altos de Caçador e Defendente; buffs em Warwick, Lobo Trevoguari e Karma; nerfs em Veigar e Ornn 3 estrelas; correção de bug de monstros de PvE.",
+    "coverLabel": "Atualização TFT 18.3",
+    "hash": "1p2f5mg"
+  },
   "ban-cap-nhat-dtcl-18-4": {
     "title": "Notas da atualização do TFT 18.4: resumo de mudanças em campeões, atributos e itens",
     "description": "TFT 18.4: lutas 2 segundos mais curtas, reroll Solar com Xayah, Rakan, Varus buffados, Veigar nerfado, Emblema de Sabugueiro enfraquecido, Florescer buffado.",
@@ -118,7 +124,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "lich-trinh-phat-trien-dtcl-mua-19": {
     "title": "Cronograma de desenvolvimento do TFT Set 19: desbloqueio, Gu Feng Nível 11, Illbeats e True Damage",
-    "description": "Resumo do vídeo de Cronograma de Desenvolvimento do TFT Set 19: regras de desbloqueio, duas Akali, Gu Feng Nível 11, mixagem Illbeats, Lado A/B True Damage, música dinâmica, Convergence Fest.",
+    "description": "Resumo do vídeo de cronograma do TFT Set 19: regras de desbloqueio, duas Akalis, Gu Feng Nível 11, painel Illbeats, Lado A/B de True Damage, música dinâmica e Convergence Fest.",
     "coverLabel": "Cronograma do Set 19",
     "hash": "scotti"
   },

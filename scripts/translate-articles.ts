@@ -7,6 +7,7 @@
 //
 // Run: npm run translate-articles -- [--lang=en,ko] [--slug=ban-cap-nhat-dtcl-19-1] [--concurrency=4] [--force] [--index-only]
 // Needs GEMINI_API_KEY in .env.local (never printed).
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARTICLES, loadArticleBody } from '../src/content/articles/articles-index';
@@ -63,47 +64,14 @@ function writeBody(lang: string, slug: string, body: string) {
   fs.writeFileSync(path.join(OUT, lang, `${slug}.ts`), `${HEADER}export default ${JSON.stringify(body)};\n`);
 }
 
-/** index.ts from what is on disk (a translation counts only with both meta and body). */
-function writeIndex() {
-  const bySlug = new Map<string, string[]>();
-  const metaLangs: string[] = [];
-  const bodies: string[] = [];
-  for (const lang of TRANSLATED_LANGS) {
-    const meta = readMeta(lang);
-    if (!Object.keys(meta).length) continue;
-    metaLangs.push(lang);
-    for (const slug of Object.keys(meta)) {
-      if (!fs.existsSync(path.join(OUT, lang, `${slug}.ts`))) continue;
-      bySlug.set(slug, [...(bySlug.get(slug) ?? []), lang]);
-      bodies.push(`${lang}/${slug}`);
-    }
-  }
-  const translations = Object.fromEntries([...bySlug.entries()].sort(([a], [b]) => a.localeCompare(b)));
-  const src = `${HEADER}/**
- * Translations of the hand-written articles: which languages each slug has, and lazy loaders for
- * the per-language metadata and bodies (each body is its own chunk, like the Vietnamese posts).
- */
-import type { SiteLang } from '../../../lib/seo/site-config';
-import type { LocalizedArticleMeta } from '../article-types';
-
-export const ARTICLE_TRANSLATIONS: Readonly<Record<string, readonly SiteLang[]>> = ${JSON.stringify(translations)};
-
-export const LOCALIZED_META_LOADERS: Partial<Record<SiteLang, () => Promise<{ default: Record<string, LocalizedArticleMeta> }>>> = {
-${metaLangs.map((l) => `  '${l}': () => import('./${l}/_meta'),`).join('\n')}
-};
-
-export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
-${bodies.map((k) => `  '${k}': () => import('./${k}'),`).join('\n')}
-};
-`;
-  fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'index.ts'), src);
-  return bodies.length;
+/** index.ts from what is on disk: scripts/articles-i18n-index.mjs (also run before this script is built). */
+function writeIndex(): string {
+  return execFileSync(process.execPath, [path.join(ROOT, 'scripts/articles-i18n-index.mjs')], { encoding: 'utf8' }).trim();
 }
 
 async function main() {
   if (process.argv.includes('--index-only')) {
-    console.log(`index: ${writeIndex()} translations on disk.`);
+    console.log(writeIndex());
     return;
   }
   const key = geminiKey();
@@ -153,8 +121,7 @@ async function main() {
   };
   await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
 
-  const total = writeIndex();
-  console.log(`\nindex: ${total} translations on disk. ${failures.length} failed this run.`);
+  console.log(`\n${writeIndex()} ${failures.length} failed this run.`);
   if (failures.length) {
     console.log(failures.join('\n'));
     process.exitCode = 1;

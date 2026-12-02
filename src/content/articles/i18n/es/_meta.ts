@@ -14,6 +14,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Versión 18.2 de TFT",
     "hash": "13tmeop"
   },
+  "ban-cap-nhat-dtcl-18-3": {
+    "title": "Notas de la versión 18.3 de TFT: resumen de cambios a campeones, rasgos y objetos",
+    "description": "Resumen de TFT 18.3: nerfeos a Floración y niveles altos de Cazador y Defensor; buffs a Warwick, Lóbrego y Grompo; ajustes a Veigar y Ornn 3 estrellas; error de PvE corregido.",
+    "coverLabel": "Actualización TFT 18.3",
+    "hash": "1p2f5mg"
+  },
   "ban-cap-nhat-dtcl-18-4": {
     "title": "Notas de la versión de TFT 18.4: Resumen de cambios a campeones, rasgos y objetos",
     "description": "TFT 18.4: combates 2 segundos más cortos, subidas a Solar con Xayah, Rakan y Varus, nerfs a Veigar y al Emblema de Bosqueviejo, y buff a los umbrales altos de Floración.",
@@ -135,10 +141,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
-    "title": "Rasgos especiales de TFT Set 19: K/DA, True Damage, Illbeats y más",
-    "description": "Explicación de los rasgos especiales de TFT Set 19: umbrales de estrellas de K/DA, Lado A/B de True Damage, mezcla de Illbeats, Hype Man de Hyperpop, Ionic Spark, Gu Feng y Barón.",
-    "coverLabel": "Rasgos de Set 19",
+    "title": "Rasgos de TFT Set 19 con mecánicas especiales: K/DA, True Damage, Illbeats y más",
+    "description": "Explicación de las mecánicas especiales de los rasgos de TFT Set 19: niveles de estrellas de K/DA, Lados A/B de True Damage, mesa de mezclas de Illbeats, Hype de Hyperpop, Ionic Spark, Gu Feng, Baron.",
+    "coverLabel": "Rasgos del Set 19",
     "hash": "3gxa7x"
+  },
+  "trang-bi-anh-sang-va-tao-tac-dtcl": {
+    "title": "Objetos Radiantes y Artefactos en TFT: qué son, dónde conseguirlos y los más destacados",
+    "description": "Objetos Radiantes y Artefactos en TFT Set 18: diferencias, cómo obtenerlos mediante Aumentos, Espíritus, Ornn y objetos destacados como el Cañón de Pirata.",
+    "coverLabel": "Radiantes y Artefactos",
+    "hash": "11blee3"
   }
 };
 export default META;

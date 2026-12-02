@@ -3,9 +3,9 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "Pembaruan TFT 18.1: peluncuran Set 18, Spirit, dan Shared Draft",
-    "description": "Ringkasan TFT 18.1: mekanisme Spirit, Shared Draft kembali, champion tetap mengunci target setelah CC, Augment & Artifact dirombak, nerf Riftbeast (7).",
-    "coverLabel": "Pembaruan TFT 18.1",
+    "title": "Catatan Patch TFT 18.1: Peluncuran Set 18, Spirit, dan Shared Draft",
+    "description": "Ringkasan TFT 18.1: mekanika Spirit, kembalinya Shared Draft, target champion setelah CC, perombakan Augment & Artifact, serta nerf Riftbeast (7).",
+    "coverLabel": "Patch TFT 18.1",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
@@ -15,15 +15,15 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
-    "title": "Catatan patch TFT 18.3: ringkasan perubahan champion, trait, dan item",
-    "description": "Ringkasan TFT 18.3: nerf Blossom serta tier tinggi Hunter, Defender; buff Warwick, Murkwolf, Karma; nerf Veigar dan Ornn 3-bintang; perbaikan bug PvE.",
+    "title": "Catatan Patch TFT 18.3: Ringkasan Perubahan Champion, Trait, dan Item",
+    "description": "Ringkasan TFT 18.3: Buff Blossom dan Hunter, Warden tingkat tinggi; buff Warwick, Murkwolf, Karma; nerf Veigar dan Ornn bintang 3; perbaikan bug PvE.",
     "coverLabel": "Patch TFT 18.3",
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "Catatan patch TFT 18.4: ringkasan perubahan champion, trait, dan item",
-    "description": "TFT 18.4: pertarungan lebih cepat 2 detik, reroll Solar dengan Xayah, Rakan, Varus ditingkatkan, Veigar dilemahkan, Elderwood Emblem melemah.",
-    "coverLabel": "Catatan Patch TFT 18.4",
+    "title": "Catatan patch TFT 18.4: ringkasan perubahan juara, trait, dan item",
+    "description": "TFT 18.4: pertempuran 2 detik lebih cepat, reroll Solar dengan Xayah, Rakan, Varus ditingkatkan, Veigar dilemahkan, Elderwood Emblem melemah, trait Blossom tingkat tinggi diperkuat.",
+    "coverLabel": "Patch TFT 18.4",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
@@ -33,8 +33,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
-    "title": "Catatan Patch TFT 18.6: Klien mandiri, perubahan champion serta trait",
-    "description": "TFT 18.6: Klien mandiri dirilis, Little Legend baru terpisah dari League mulai 19.1, Blossom dan Sprykin tier tinggi diperkuat, Elderwood (9) dilemahkan.",
+    "title": "Catatan Patch TFT 18.6: Klien mandiri, penyesuaian champion serta trait",
+    "description": "Patch 18.6: klien mandiri rilis, Little Legend baru tidak lagi berbagi dengan LoL mulai 19.1, Blossom dan Sprykin tier tinggi buff, Elderwood (9) nerf.",
     "coverLabel": "Patch TFT 18.6",
     "hash": "nehh2j"
   },

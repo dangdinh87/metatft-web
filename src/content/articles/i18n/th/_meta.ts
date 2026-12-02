@@ -27,13 +27,13 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
-    "title": "บันทึกแพตช์ TFT 18.5: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และการปรับสมดุลมิดแพตช์",
-    "description": "TFT 18.5: เนิร์ฟ Azir พร้อม Blackthorn และ Flora Fatalis; บัฟ Soraka, Morgana, Taric; มิดแพตช์ 22/10 และ 27/10 เนิร์ฟ Brambleback, Kha'Zix, Hand Of Justice",
+    "title": "บันทึกแพตช์ TFT 18.5: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และมิดแพตช์",
+    "description": "TFT 18.5: เนิร์ฟ Azir พร้อมกับ Blackthorn และ Flora Fatalis; บัฟ Soraka, Morgana, Taric; มิดแพตช์ 22/10 และ 27/10 เนิร์ฟ Brambleback, Kha'Zix, Hand Of Justice",
     "coverLabel": "อัปเดต TFT 18.5",
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
-    "title": "แพตช์ TFT 18.6: ไคลเอนต์แยก, การปรับเปลี่ยนแชมเปี้ยนและคุณสมบัติ",
+    "title": "แพตช์ TFT 18.6: ไคลเอนต์แยก, การปรับเปลี่ยนแชมเปี้ยนและยูนิต/คลาส",
     "description": "TFT 18.6: เปิดตัวไคลเอนต์แยก, Little Legend ใหม่จะไม่ใช้ร่วมกับ LoL ตั้งแต่ 19.1, บัฟ Blossom และ Sprykin ขั้นสูง, เนิร์ฟ Elderwood (9)",
     "coverLabel": "อัปเดต TFT 18.6",
     "hash": "nehh2j"
@@ -45,8 +45,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "แพทช์ TFT 19.1: เซ็ต 19 Prismatic Tour, ระบบปลดล็อก และการปรับปรุงไอเทม",
-    "description": "สรุป TFT 19.1: ระบบปลดล็อกแชมเปี้ยน, ภารกิจระดับ Prismatic, EXP เลเวล 8 เป็น 60, ลบวงดราฟต์แชมเปี้ยน 2/3 ทอง, เอ็นकाउंटเทอร์ใหม่, ปรับปรุง Deathblade, Rabadon, Blue Buff",
+    "title": "แพตช์ TFT 19.1: เปิดตัวเซ็ต 19, กฎการปลดล็อก และการปรับปรุงไอเทม",
+    "description": "สรุป TFT 19.1: กฎการปลดล็อกแชมเปี้ยน, ภารกิจระดับ Prismatic, XP เลเวล 8 เป็น 60, ลบ Shared Draft 2/3 ทอง, Encounter ใหม่, ปรับปรุง Deathblade, Rabadon, Blue Buff",
     "coverLabel": "อัปเดต TFT 19.1",
     "hash": "1sprhmf"
   },
@@ -57,9 +57,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "10irp1r"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
-    "title": "วิธีปลดล็อกตัวละคร TFT เซ็ต 19: เงื่อนไขของทั้ง 32 ตัวละครและเคล็ดลับการเลือก",
-    "description": "คู่มือปลดล็อก 32 ตัวละคร TFT เซ็ต 19: ตัวละครราคาถูก, ตัวละคร 4 ทอง เลเวล 7, ตัวละคร 5 ทองตามเผ่า/คลาส, สาย Hyperpop, Gu Feng และตัวละคร 7 ทอง",
-    "coverLabel": "ปลดล็อกตัวละครเซ็ต 19",
+    "title": "วิธีปลดล็อกแชมเปี้ยน TFT เซ็ต 19: เงื่อนไขของแชมเปี้ยนทั้ง 32 ตัวและเคล็ดลับการเลือก",
+    "description": "คู่มือการปลดล็อก 32 แชมเปี้ยน TFT เซ็ต 19: แชมเปี้ยนราคาถูก, แชมเปี้ยน 4 ทองที่เลเวล 7, แชมเปี้ยน 5 ทองตาม Trait, สาย Hyperpop, Gu Feng และแชมเปี้ยน 7 ทอง",
+    "coverLabel": "ปลดล็อกแชมเปี้ยนเซ็ต 19",
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {

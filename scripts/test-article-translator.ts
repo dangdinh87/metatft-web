@@ -48,3 +48,11 @@ test('long bodies split on h2 boundaries only', () => {
   assert.ok(chunks.every((c) => c.startsWith('## ')));
   assert.equal(chunks.join('\n'), body);
 });
+
+test('a single heading or a few names left in Vietnamese are caught line by line', () => {
+  const body = ['## Key points', '', 'Level 8 costs more again: XP 56 ⇒ 60 this patch, as described by Riot in the notes.'].join('\n');
+  const src = ['## Điểm chính', '', 'Lên cấp 8 đắt lại: XP 56 ⇒ 60 ở bản này, như Riot viết trong ghi chú.'].join('\n');
+  assert.deepEqual(translationProblems(src, body, 'en'), []);
+  assert.match(translationProblems(src, body.replace('## Key points', '## Nâng Cấp'), 'en').join(), /Vietnamese left untranslated/);
+  assert.match(translationProblems(src, body.replace('Level 8', 'Đồ Tể và Tốc Kích level 8'), 'en').join(), /Vietnamese/);
+});

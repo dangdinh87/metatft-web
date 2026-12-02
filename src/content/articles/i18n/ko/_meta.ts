@@ -15,9 +15,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
-    "title": "롤토체스 18.3 패치 노트: 챔피언, 특성, 아이템 변경 사항 요약",
-    "description": "롤토체스 18.3 패치 요약: 개화 및 사냥꾼, 엄호대 높은 구간 너프; 워윅, 어스름늑대, 카르마 버프; 베이가 및 3성 오른 하향; PvE 몬스터 증발 버그 수정.",
-    "coverLabel": "롤토체스 18.3 패치 노트",
+    "title": "롤토체스 18.3 패치 노트: 챔피언, 특성 및 아이템 변경 사항 요약",
+    "description": "롤토체스 18.3 요약: 개화 및 상위 사냥꾼, 엄호대 하향; 워윅, 어스름늑대, 카르마 상향; 베이가와 오른 3성 조정; PvE 몬스터 증발 버그 수정.",
+    "coverLabel": "롤토체스 18.3 패치",
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
@@ -45,9 +45,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "롤토체스 19.1 패치 노트: 시즌 19 출시, 챔피언 잠금 해제 규칙 및 아이템 리워크",
-    "description": "롤토체스 19.1 요약: 챔피언 잠금 해제 규칙, 프리즘 퀘스트, 8레벨 경험치 60으로 증가, 2/3골드 공동 선택 삭제, 신규 조우, 죽음의 검/라바돈/푸른 파수꾼 리워크.",
-    "coverLabel": "롤토체스 19.1 업데이트",
+    "title": "롤토체스 패치 노트 19.1: 시즌 19 개막, 해제 규칙 및 아이템 대규모 리워크",
+    "description": "롤토체스 19.1 요약: 챔피언 해제 규칙, 프리즘 퀘스트, 8레벨 경험치 60으로 변경, 2/3골드 공동 선택 삭제, 신규 조우자, 죽음의 검·라바돈·푸른 파수꾼 리워크.",
+    "coverLabel": "롤토체스 19.1 패치",
     "hash": "1sprhmf"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
@@ -94,7 +94,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "롤토체스 시즌 19 초보자 가이드: 플레이 방법, 챔피언 해금 및 특성",
-    "description": "롤토체스 시즌 19 초보자 가이드: 게임 단계, 경제, 32명의 챔피언 해금, 프리즘 퀘스트 및 Ionic Spark 같은 쉽게 익힐 수 있는 밴드 특성.",
+    "description": "롤토체스 시즌 19 초보자 가이드: 게임 단계, 경제, 32명의 챔피언 해금, 프리즘 퀘스트 및 Ionic Spark 같은 쉽게 적응할 수 있는 밴드 특성.",
     "coverLabel": "시즌 19 가이드",
     "hash": "t6k7hr"
   },

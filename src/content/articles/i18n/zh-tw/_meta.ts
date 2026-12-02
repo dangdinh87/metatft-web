@@ -88,7 +88,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "聯盟戰棋第19季新手指南：玩法、解鎖英雄與羈絆",
-    "description": "聯盟戰棋第19季新手指南：對戰回合、經濟、解鎖32隻英雄、稜鏡任務以及容易上手的樂團羈絆，如Ionic Spark。",
+    "description": "聯盟戰棋第19季新手指南：對局階段、經濟、解鎖32隻英雄、稜鏡任務以及容易上手的樂團羈絆，例如Ionic Spark。",
     "coverLabel": "第19季指南",
     "hash": "t6k7hr"
   },

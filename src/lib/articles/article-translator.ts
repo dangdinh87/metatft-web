@@ -218,6 +218,21 @@ export function translationProblems(source: string, out: string, lang?: Translat
   const problems: string[] = [];
   const wrongLanguage = lang ? languageProblem(lang, out) : null;
   if (wrongLanguage) problems.push(wrongLanguage);
+  // Line by line too: one heading or a few names left in Vietnamese pass the whole-text share
+  if (lang) {
+    const leftovers = out
+      .split('\n')
+      .map((l) => l.replace(/\]\([^)]*\)/g, ']'))
+      .filter((l) => (l.match(VIETNAMESE_ONLY) ?? []).length >= 3 || (/^#{2,3}\s/.test(l) && VIETNAMESE_ONLY.test(l)));
+    VIETNAMESE_ONLY.lastIndex = 0;
+    if (leftovers.length) {
+      const words = [...new Set(leftovers.join(' ').match(/[\p{L}]*[đơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ][\p{L}]*/giu) ?? [])];
+      problems.push(
+        `Vietnamese left untranslated on ${leftovers.length} line(s), e.g. ${words.slice(0, 12).join(', ')}. ` +
+          'Translate every name too; when a name has no official translation, use its English name or translate its meaning'
+      );
+    }
+  }
   const same = (label: string, re: RegExp) => {
     const a = countLines(source, re);
     const b = countLines(out, re);
