@@ -21,7 +21,8 @@
     "not_found_handling": "none",
     "run_worker_first": [
       "/*",
-      "!/assets/*",
+      // /assets/* runs the Worker too: a missing hashed file must answer 404 with no-store, not the
+      // year-long immutable header public/_headers gives every /assets/* response (serveHashedAsset)
       "!/art/*",
       "!/brand/*",
       "!/icons/*",

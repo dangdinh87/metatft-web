@@ -1110,6 +1110,28 @@ const SECURITY_HEADERS: Record<string, string> = {
   'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests",
 };
 
+/**
+ * Vite's content-hashed /assets/* files: a hit is cached for a year (the name changes with the content),
+ * a miss must not be. Served from the asset store directly (public/_headers would stamp the year-long
+ * immutable header on the 404 too, and a browser that kept that 404 for a chunk right after a deploy
+ * stayed broken until a hard reload).
+ */
+async function serveHashedAsset(request: Request, env: WorkerEnv): Promise<Response> {
+  const res = await env.ASSETS.fetch(request);
+  if (res.status === 404) {
+    return new Response('Not found', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+  if (res.ok && !(res.headers.get('Cache-Control') || '').includes('immutable')) {
+    const out = new Response(res.body, res);
+    out.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    return out;
+  }
+  return res;
+}
+
 async function handleFetch(request: Request, env: WorkerEnv, ctx: unknown): Promise<Response> {
   const url = new URL(request.url);
   // Plain http:// is answered by a redirect only (the zone has no "Always Use HTTPS"). The visitor's
@@ -1120,6 +1142,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx: unknown): Prom
     url.protocol = 'https:';
     return Response.redirect(url.toString(), 301);
   }
+  if (url.pathname.startsWith('/assets/')) return serveHashedAsset(request, env);
   const res = await app.fetch(request, env, ctx as never);
   // Upgrade / opaque responses can't be rewrapped
   if (res.status === 101 || res.webSocket) return res;
