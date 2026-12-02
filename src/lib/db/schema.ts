@@ -248,6 +248,19 @@ export const INIT_SQL_STATEMENTS: string[] = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_auto_articles_status
     ON auto_articles (status, published_at DESC)`,
+  // Translations of auto-written articles, one row per slug + language (migrations/0007)
+  `CREATE TABLE IF NOT EXISTS auto_article_translations (
+    slug TEXT NOT NULL,
+    lang TEXT NOT NULL,
+    status TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    source_hash TEXT NOT NULL,
+    meta_json TEXT,
+    body_md TEXT,
+    last_error TEXT,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (slug, lang)
+  )`,
   // Rank / LP history per ladder player, one row per ~6h at most (migrations/0005)
   `CREATE TABLE IF NOT EXISTS rank_snapshots (
     puuid TEXT NOT NULL,

@@ -18,7 +18,8 @@ Bài viết là file trong repo, deploy cùng site. Không có trang quản tr�
    Không dùng dấu backtick (`) trong nội dung vì file là template string.
 
 2. Thêm metadata vào `ENTRIES` và loader vào `BODY_LOADERS` trong `src/content/articles/articles-index.ts`.
-3. `npm run check`, rồi deploy như bình thường.
+3. Dịch sang 8 ngôn ngữ còn lại: `npm run translate-articles` (xem mục "Bản dịch" bên dưới).
+4. `npm run check`, rồi deploy như bình thường.
 
 ## Metadata
 
@@ -88,9 +89,22 @@ Cron 15 phút của Worker gọi `runAutoNewsPipeline` (`src/lib/articles/auto-n
 
 Slug theo key của Riot (`teamfight-tactics-patch-19-1` → `ban-cap-nhat-dtcl-19-1`). Ảnh bìa dùng ảnh của Riot (`cmsassets…&w=1280`).
 
+Bài tự động cũng được dịch: sau mỗi lần chạy, cron dịch thêm 2 bản (ngôn ngữ × bài, các bài mới nhất trước) vào bảng D1 `auto_article_translations` (migration 0007). Bản dịch làm lại khi bài tiếng Việt thay đổi; một ngôn ngữ trượt kiểm tra 3 lần với cùng phiên bản thì thôi.
+
 Thao tác tay:
 
+- Dịch ngay vài bản: `curl -X POST -H "Authorization: Bearer $ADMIN_SYNC_TOKEN" "https://metatft.cc/api/news/sync?translate=1&jobs=4"`.
 - Chạy ngay: `curl -X POST -H "Authorization: Bearer $ADMIN_SYNC_TOKEN" https://metatft.cc/api/news/sync`
 - Ép một bài cụ thể: thêm `?key=<riot-key>`.
 - Gỡ một bài tự động: `npx wrangler d1 execute metatft-db --remote --command "UPDATE auto_articles SET status='failed', attempts=9 WHERE slug='<slug>'"`.
 - Muốn sửa tay một bài tự động: chép nội dung sang `posts/{slug}.ts` cùng slug. Bài viết tay luôn được ưu tiên hơn bài tự động trùng slug.
+
+## Bản dịch (en, ko, ja, zh-tw, th, id, pt-br, es)
+
+Bài viết tay được dịch bằng Gemini (`GEMINI_API_KEY` trong `.env.local`) qua `npm run translate-articles`. Script chỉ làm bản còn thiếu hoặc đã cũ (bài tiếng Việt đổi thì mã băm đổi), ghi vào `src/content/articles/i18n/{lang}/` và sinh lại `i18n/index.ts`. Không sửa tay các file đó: sửa bài tiếng Việt rồi chạy lại.
+
+- Tuỳ chọn: `--lang=en,ko`, `--slug=<slug>`, `--concurrency=4` (cao hơn dễ dính giới hạn mỗi phút của Gemini), `--force`, `--index-only`.
+- Mỗi bản dịch phải qua kiểm tra máy (`src/lib/articles/article-translator.ts`, test: `npm run test:article-translator`): đúng chữ viết của ngôn ngữ đích, giữ nguyên số đo đếm (trừ ngày giờ), link, mũi tên `⇒`, số tiêu đề, mục danh sách, dòng bảng. Không qua thì thử lại tối đa 4 lần, sau đó bỏ: trang đó hiện bản tiếng Việt, kèm dòng "bài viết bằng tiếng Việt", và để noindex ở ngôn ngữ đó.
+- Tên tướng, trang bị, tộc/hệ, Nâng Cấp lấy từ bảng tên chính thức của Riot (`src/data/i18n`), tên mùa lấy theo bảng `OFFICIAL` trong translator.
+- Các từ cố định của bố cục (`Thay đổi`, `Điểm chính`, `Bỏ`, `Thêm`) có bản tương ứng cho từng ngôn ngữ trong `src/lib/articles/article-vocab.ts`; bản dịch phải dùng đúng các từ đó.
+- Bài có bản dịch thì được index ở ngôn ngữ đó, có `hreflang` và nằm trong sitemap của ngôn ngữ đó.

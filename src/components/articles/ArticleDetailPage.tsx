@@ -3,9 +3,16 @@
  * Worker uses for the crawlable HTML, so what readers and Googlebot see is identical.
  */
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { articleBySlug, loadArticleBody } from '../../content/articles/articles-index';
-import type { ArticleMeta } from '../../content/articles/article-types';
-import { fetchAutoArticle, useAllArticles } from './use-all-articles';
+import {
+  articleBySlug,
+  hasArticleTranslation,
+  loadArticleBody,
+  loadLocalizedArticleBody,
+  loadLocalizedArticleMeta,
+  localizeArticleMeta,
+} from '../../content/articles/articles-index';
+import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/article-types';
+import { fetchAutoArticle, registerTranslatedTitles, useAllArticles } from './use-all-articles';
 import { readingMinutes, renderArticleMarkdown, youtubeEmbedUrl } from '../../lib/articles/article-markdown';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -96,32 +103,50 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
   const href = useArticleHref();
   const bundled = articleBySlug(slug);
   const [autoMeta, setAutoMeta] = useState<ArticleMeta | null>(null);
-  const meta = bundled ?? autoMeta ?? undefined;
+  // Translated title/description/cover label for this page's language (null = show Vietnamese)
+  const [localMeta, setLocalMeta] = useState<LocalizedArticleMeta | null>(null);
+  const baseMeta = bundled ?? autoMeta ?? undefined;
+  const meta = baseMeta ? localizeArticleMeta(baseMeta, localMeta) : undefined;
   const [body, setBody] = useState<string | null>(null);
+  /** The body shown is in the page's language (false: the Vietnamese original). */
+  const [translated, setTranslated] = useState(locale === 'vi');
   const [failed, setFailed] = useState(false);
   const { articles } = useAllArticles();
 
-  // Hand-written body from its chunk; otherwise an auto-written article from the API
+  // Hand-written body from its chunk (translated one when it exists); otherwise an auto-written
+  // article from the API, which answers in the page's language when it has a translation
   useEffect(() => {
     let alive = true;
     setBody(null);
     setFailed(false);
     setAutoMeta(null);
+    setLocalMeta(null);
     const load = bundled
-      ? loadArticleBody(slug).then((md) => (md == null ? null : { meta: bundled, body: md }))
-      : fetchAutoArticle(slug);
+      ? (async () => {
+          const useTranslation = hasArticleTranslation(slug, locale) && locale !== 'vi';
+          const [md, metas] = await Promise.all([
+            useTranslation ? loadLocalizedArticleBody(slug, locale) : loadArticleBody(slug),
+            useTranslation ? loadLocalizedArticleMeta(locale) : Promise.resolve(null),
+          ]);
+          if (md == null) return null;
+          return { meta: bundled, body: md, translated: locale === 'vi' || (useTranslation && Boolean(metas?.[slug])), local: metas?.[slug] ?? null };
+        })()
+      : fetchAutoArticle(slug, locale).then((res) => (res ? { ...res, translated: locale === 'vi' || res.translated, local: null } : null));
     load
       .then((res) => {
         if (!alive) return;
         if (!res) return setFailed(true);
         if (!bundled) setAutoMeta(res.meta);
+        setLocalMeta(res.local);
+        if (res.local) registerTranslatedTitles(locale, { [slug]: res.local });
+        setTranslated(res.translated);
         setBody(res.body);
       })
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [slug, bundled]);
+  }, [slug, bundled, locale]);
 
   const rendered = useMemo(() => (body ? renderArticleMarkdown(body, { entityIcon: articleEntityIcon }) : null), [body]);
   // Same category first, then newest
@@ -182,8 +207,12 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
           </div>
         }
       />
-      {locale !== 'vi' && (
-        <p className="mt-3 text-[12px] text-[#848B98]">{tx('This article is written in Vietnamese.', '')}</p>
+      {locale !== 'vi' && body && (
+        <p className="mt-3 text-[12px] text-[#848B98]">
+          {translated
+            ? tx('Translated from the Vietnamese original by MetaTFT.cc.', '')
+            : tx('This article is written in Vietnamese.', '')}
+        </p>
       )}
 
       {/* Article column + contents rail (the rail starts level with the first line of the body) */}

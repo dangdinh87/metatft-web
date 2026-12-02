@@ -11,7 +11,7 @@ import { slugify } from '../seo/entity-slugs';
 import type { RiotNewsEntry } from './riot-news-source';
 
 /** Tried in order; quality first, then the cheaper models when a quota runs out. */
-const MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
+const MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
 const SOURCE_CHAR_LIMIT = 40_000;
 const MIN_WORDS = 250;
 /** Share of 10-word runs that may appear verbatim in Riot's text (stat lines, ability names). */
@@ -76,11 +76,19 @@ interface GeminiResponse {
   candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
 }
 
-async function callGemini(apiKey: string, system: string, user: string): Promise<string> {
+export interface GeminiCallOptions {
+  temperature?: number;
+  maxOutputTokens?: number;
+  /** Per-model timeout in ms. */
+  timeoutMs?: number;
+}
+
+/** One JSON answer from the first model that responds; throws with the last error. */
+export async function callGemini(apiKey: string, system: string, user: string, opts: GeminiCallOptions = {}): Promise<string> {
   let lastError = 'no model answered';
   for (const model of MODELS) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 150_000);
+    const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 150_000);
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
@@ -92,8 +100,8 @@ async function callGemini(apiKey: string, system: string, user: string): Promise
             systemInstruction: { parts: [{ text: system }] },
             contents: [{ role: 'user', parts: [{ text: user }] }],
             generationConfig: {
-              temperature: 0.5,
-              maxOutputTokens: 16_000,
+              temperature: opts.temperature ?? 0.5,
+              maxOutputTokens: opts.maxOutputTokens ?? 16_000,
               responseMimeType: 'application/json',
               thinkingConfig: /^gemini-2\./.test(model) ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' },
             },

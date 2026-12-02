@@ -10,9 +10,11 @@ import '@fontsource/oswald/latin-700.css';
 import '@fontsource/oswald/vietnamese-700.css';
 
 function splitTitle(title: string): { head: string; rest: string } {
-  const at = title.indexOf(': ');
-  if (at < 8 || at > 48) return { head: title, rest: '' };
-  const rest = title.slice(at + 2);
+  // ": " in most languages, a full-width "：" in Japanese and Chinese
+  const m = title.match(/: |：/);
+  const at = m?.index ?? -1;
+  if (at < 4 || at > 48) return { head: title, rest: '' };
+  const rest = title.slice(at + m![0].length).trim();
   return { head: title.slice(0, at), rest: rest.charAt(0).toUpperCase() + rest.slice(1) };
 }
 

@@ -1,3 +1,5 @@
+import { CHANGE_HEADER_RE, KEY_POINTS_HEADING_RE, changeKind } from './article-vocab';
+
 /**
  * Small Markdown → HTML renderer for site articles. Pure string code, so the Worker (SSR), the Vite
  * dev server and the browser render identical HTML. Everything is escaped first; only the syntax
@@ -34,7 +36,12 @@ export interface ArticleVideo {
 export interface RenderOptions {
   /** Icon for an item/augment display name (change-list rows); null when the name is unknown. */
   entityIcon?: (name: string) => string | null;
+  /** Site path → same page in the reader's language ("/set-19" → "/ko/set-19"). Server render only. */
+  localizeHref?: (href: string) => string;
 }
+
+/** Options of the render in progress (rendering is synchronous, so one slot is enough). */
+let activeOptions: RenderOptions = {};
 
 export interface RenderedArticle {
   html: string;
@@ -102,12 +109,20 @@ function inline(src: string): string {
       const href = safeHref(m[5]);
       const label = inline(m[4]);
       if (!href) out += label;
-      else if (href.startsWith('/') || href.startsWith('#')) out += `<a href="${escapeHtml(href)}">${label}</a>`;
+      else if (href.startsWith('#')) out += `<a href="${escapeHtml(href)}">${label}</a>`;
+      else if (href.startsWith('/')) out += `<a href="${escapeHtml(activeOptions.localizeHref?.(href) ?? href)}">${label}</a>`;
       else out += `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     }
     last = idx + m[0].length;
   }
   return out + textHtml(src.slice(last));
+}
+
+/** Words for reading time: space-separated words (Korean included), plus ja/zh/th text (no spaces) at ~2 characters a word. */
+function countWords(text: string): number {
+  const dense = text.match(/[\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF]/g)?.length ?? 0;
+  const spaced = text.replace(/[\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF]+/g, ' ').split(/\s+/).filter(Boolean).length;
+  return spaced + Math.round(dense / 2);
 }
 
 function plain(text: string): string {
@@ -132,17 +147,10 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "**Label**: text" (also with a full-width colon). */
 const LABELLED = /^\*\*(.+?)\*\*\s*[:：]\s*(.+)$/;
-/** h2 titles whose numbered list becomes key-point tiles. */
-const KEY_POINTS_HEADING = /^<h2 id="[^"]*">(Điểm chính|Ba điểm cần nhớ|Tóm tắt nhanh|Key points|Highlights)<\/h2>$/i;
-/** 2nd table header that marks a change list. */
-const CHANGE_HEADER = /^(thay đổi|changes?)$/i;
 
 function chipClass(part: string): string {
-  const p = plain(part).trim();
-  // \b does not work after Vietnamese letters ("bỏ"), so the word must end at a space
-  if (/^(bỏ|loại bỏ|removed?)(?=\s|$)/i.test(p)) return 'chip chip-rm';
-  if (/^(thêm|added?|new)(?=\s|$)/i.test(p)) return 'chip chip-add';
-  return 'chip';
+  const kind = changeKind(plain(part));
+  return kind === 'removed' ? 'chip chip-rm' : kind === 'added' ? 'chip chip-add' : 'chip';
 }
 
 /** Change list: one row per table row, the change cell split into chips on ";". */
@@ -200,6 +208,15 @@ function youtubeFigure(id: string, title: string): string {
 }
 
 export function renderArticleMarkdown(markdown: string, options: RenderOptions = {}): RenderedArticle {
+  activeOptions = options;
+  try {
+    return render(markdown);
+  } finally {
+    activeOptions = {};
+  }
+}
+
+function render(markdown: string): RenderedArticle {
   const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
   const html: string[] = [];
   const headings: ArticleHeading[] = [];
@@ -209,19 +226,21 @@ export function renderArticleMarkdown(markdown: string, options: RenderOptions =
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let quote: string[] = [];
+  /** Text of the latest heading if it was an h2 (the list must also directly follow it). */
+  let lastH2Text: string | null = null;
 
   const flushParagraph = () => {
     if (!paragraph.length) return;
     const text = paragraph.join(' ');
-    words += plain(text).split(/\s+/).filter(Boolean).length;
+    words += countWords(plain(text));
     html.push(`<p>${inline(text)}</p>`);
     paragraph = [];
   };
   const flushList = () => {
     if (!list) return;
     const tag = list.ordered ? 'ol' : 'ul';
-    for (const it of list.items) words += plain(it).split(/\s+/).filter(Boolean).length;
-    if (list.ordered && KEY_POINTS_HEADING.test(html[html.length - 1] ?? '')) {
+    for (const it of list.items) words += countWords(plain(it));
+    if (list.ordered && lastH2Text !== null && html[html.length - 1]?.startsWith('<h2') && KEY_POINTS_HEADING_RE.test(lastH2Text)) {
       html.push(`<ol class="article-keys">${list.items.map(keyTile).join('')}</ol>`);
     } else if (!list.ordered && list.items.length <= 8 && list.items.every((it) => LABELLED.test(it))) {
       html.push(
@@ -267,6 +286,7 @@ export function renderArticleMarkdown(markdown: string, options: RenderOptions =
       usedIds.add(id);
       headings.push({ id, text, level });
       html.push(`<h${level} id="${id}">${inline(heading[2])}</h${level}>`);
+      lastH2Text = level === 2 ? text.trim() : null;
       continue;
     }
 
@@ -309,8 +329,8 @@ export function renderArticleMarkdown(markdown: string, options: RenderOptions =
         i++;
       }
       i--;
-      if (head.length >= 2 && head.length <= 3 && CHANGE_HEADER.test(plain(head[1]))) {
-        html.push(changeList(rows, head.length === 3, options.entityIcon));
+      if (head.length >= 2 && head.length <= 3 && CHANGE_HEADER_RE.test(plain(head[1]).trim())) {
+        html.push(changeList(rows, head.length === 3, activeOptions.entityIcon));
         continue;
       }
       html.push(

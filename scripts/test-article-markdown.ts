@@ -66,3 +66,26 @@ test('key tiles accept "**Title.** Text" and "**Title**, rest" leads', () => {
   assert.match(html, /<strong class="key-title">Trận nhanh hơn<\/strong><span class="key-body">Mỗi vòng/);
   assert.match(html, /<strong class="key-title">Mốc cao bị giảm<\/strong><span class="key-body">Cùng lúc với Ấn.<\/span>/);
 });
+
+test('translated shapes use each language vocabulary', () => {
+  const ko = renderArticleMarkdown('| 아이템 | 변경 사항 |\n| --- | --- |\n| 죽음의 검 | 삭제 피해 증폭; 추가 15% 공격력 |');
+  assert.match(ko.html, /chip chip-rm">삭제 피해 증폭/);
+  assert.match(ko.html, /chip chip-add">추가 15% 공격력/);
+  const ja = renderArticleMarkdown('## 要点\n\n1. **レベル8が高くなった**：56 ⇒ 60 XP');
+  assert.match(ja.html, /<ol class="article-keys">/);
+  const en = renderArticleMarkdown('| Item | Change |\n| --- | --- |\n| Deathblade | Removed Damage Amp; Added 15% AD |');
+  assert.match(en.html, /chip chip-rm">Removed Damage Amp/);
+  assert.match(en.html, /chip chip-add">Added 15% AD/);
+});
+
+test('key-point tiles only when the list comes right after the heading', () => {
+  const { html } = renderArticleMarkdown('## Điểm chính\n\nMở đầu.\n\n1. **A**: b');
+  assert.doesNotMatch(html, /article-keys/);
+});
+
+test('verb-last languages mark removed/added parts at the end', () => {
+  const { html } = renderArticleMarkdown('| 아이템 | 변경 사항 |\n| --- | --- |\n| 죽음의 검 | 피해량 증폭 삭제; 모든 원천으로부터 공격력 15% 추가; 공격력 55% ⇒ 60% |');
+  assert.match(html, /chip chip-rm">피해량 증폭 삭제/);
+  assert.match(html, /chip chip-add">모든 원천으로부터 공격력 15% 추가/);
+  assert.match(html, /<span class="chip">공격력/);
+});

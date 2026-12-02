@@ -64,7 +64,7 @@ export default function NewsListPage() {
           <h1 className="font-tft-display text-[24px] text-[#F3F4F6]">{tx('Latest articles', 'Bài viết mới nhất')}</h1>
           <p className="mt-1 text-[13px] text-[#9CA3AF]">
             {tx(
-              'Patch summaries, new sets and guides. Articles are written in Vietnamese.',
+              'Patch summaries, new sets and guides.',
               'Tóm tắt bản cập nhật, mùa mới và hướng dẫn chơi ĐTCL.'
             )}
           </p>

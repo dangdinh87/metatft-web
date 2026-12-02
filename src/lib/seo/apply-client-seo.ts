@@ -4,6 +4,8 @@
  * Unknown/live-only entities (404 on the static dataset) leave the server head untouched.
  */
 import { buildPageSeo, setEntityDataProbe } from './page-seo';
+// Translated article titles (loaded lazily by the /news pages) feed the same builder
+export { registerLocalizedArticleMeta } from './page-seo';
 import { hasEntityLocaleData } from '../i18n/entity-locale';
 
 // Same index/noindex answer as the Worker: a locale is indexable on entity pages only with its data

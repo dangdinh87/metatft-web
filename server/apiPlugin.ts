@@ -2,8 +2,12 @@ import crypto from 'node:crypto';
 import { loadSetBundles } from '../src/data/set-datasets';
 import { SETS } from '../src/data/set-registry';
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
-import { listAutoArticlesSafe, loadNewsSsrData } from '../src/lib/articles/article-server-data';
-import { getPublishedAutoArticle } from '../src/lib/articles/auto-article-store';
+import {
+  getLocalizedAutoArticleSafe,
+  listAutoArticlesSafe,
+  listLocalizedAutoArticlesSafe,
+  loadNewsSsrData,
+} from '../src/lib/articles/article-server-data';
 import { runAutoNewsPipeline } from '../src/lib/articles/auto-news-pipeline';
 import { getRankHistory } from '../src/lib/players/rank-snapshots';
 import fs from 'node:fs';
@@ -43,7 +47,7 @@ import {
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
 import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { parseSitePath } from '../src/lib/seo/site-routes';
-import { DEFAULT_SITE_ORIGIN, normalizeOrigin } from '../src/lib/seo/site-config';
+import { DEFAULT_SITE_ORIGIN, SITE_LANGS, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
 import {
   handleAssistantChat,
   handleAssistantReport,
@@ -1196,13 +1200,15 @@ export function metatftApiPlugin(): Plugin {
 
       try {
         // Auto-written articles (D1/SQLite), merged with the bundled ones by the client
+        const qLang = urlObj.searchParams.get('lang') ?? '';
+        const newsLang: SiteLang = (SITE_LANGS as readonly string[]).includes(qLang) ? (qLang as SiteLang) : 'vi';
         if (req.method === 'GET' && urlObj.pathname === '/news/articles') {
-          sendJson(res, 200, { items: await listAutoArticlesSafe(db) });
+          sendJson(res, 200, { items: await listLocalizedAutoArticlesSafe(db, newsLang) });
           return;
         }
         const articleMatch = /^\/news\/articles\/([a-z0-9-]{1,101})$/.exec(urlObj.pathname);
         if (req.method === 'GET' && articleMatch) {
-          const article = await getPublishedAutoArticle(db, articleMatch[1]).catch(() => null);
+          const article = await getLocalizedAutoArticleSafe(db, articleMatch[1], newsLang);
           sendJson(res, article ? 200 : 404, article ?? { error: 'not found' });
           return;
         }

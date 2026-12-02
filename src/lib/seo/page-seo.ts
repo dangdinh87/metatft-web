@@ -28,9 +28,9 @@ import { listCanonicalEntityIds } from './entity-slugs';
 import { HUB_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
 import { LEGAL_UPDATED, legalCopy } from '../legal-content';
-import { absoluteCover, articleBySlug, mergeArticles } from '../../content/articles/articles-index';
-import type { ArticleMeta } from '../../content/articles/article-types';
-import { ARTICLE_CATEGORY_LABEL } from '../../content/articles/article-types';
+import { absoluteCover, articleBySlug, articleLangs, localizeArticleMeta, mergeArticles } from '../../content/articles/articles-index';
+import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/article-types';
+import { articleCategoryLabel } from '../../content/articles/article-types';
 import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-markdown';
 import { articleEntityIcon } from '../articles/article-entity-icon';
 import { SET19_ARTICLE_SLUG, SET19_KEY_ART } from '../set19/set19-art';
@@ -106,6 +106,13 @@ export interface BuildPageSeoInput {
   articleMeta?: ArticleMeta | null;
   /** Published auto-written articles (server only), merged into /news and its JSON-LD. */
   autoArticles?: ArticleMeta[];
+  /**
+   * Translated title/description/cover label of every article in the page's language (hand-written
+   * and auto-written). The browser registers its lazily loaded ones (registerLocalizedArticleMeta).
+   */
+  articleLocalizedMeta?: Record<string, Pick<LocalizedArticleMeta, 'title' | 'description' | 'coverLabel'>>;
+  /** articleMarkdown is the translation into the page's language (false: the Vietnamese original). */
+  articleTranslated?: boolean;
 }
 
 export interface SeoSyncInfo {
@@ -208,8 +215,25 @@ function locDesc(lang: SiteLang, entity: { apiName?: string; desc: string; descE
  */
 const COMP_TEXT_LANGS: readonly SiteLang[] = ['vi', 'en'];
 
-/** Articles are written in Vietnamese only; other locales render them but stay noindex. */
-const ARTICLE_LANGS: readonly SiteLang[] = ['vi'];
+/**
+ * An article is indexable in Vietnamese and in each language it has a checked translation in
+ * (hand-written: i18n/index.ts; auto-written: meta.langs from D1). Other locales still render it
+ * (Vietnamese text) but stay noindex.
+ */
+function articleIndexLangs(slug: string, autoLangs?: readonly string[]): readonly SiteLang[] {
+  const own = articleBySlug(slug) ? articleLangs(slug) : (['vi', ...(autoLangs ?? [])] as SiteLang[]);
+  return INDEXABLE_LANGS.filter((l) => own.includes(l));
+}
+
+const localizedMetaRegistry = new Map<SiteLang, Record<string, Pick<LocalizedArticleMeta, 'title' | 'description' | 'coverLabel'>>>();
+
+/** Browser: translated article titles loaded for the page's language, so <head> sync uses them too. */
+export function registerLocalizedArticleMeta(
+  lang: SiteLang,
+  meta: Record<string, Pick<LocalizedArticleMeta, 'title' | 'description' | 'coverLabel'>>
+): void {
+  localizedMetaRegistry.set(lang, { ...localizedMetaRegistry.get(lang), ...meta });
+}
 
 /**
  * Entity pages and the database (/champions, /items, …) only carry real content in a locale that has an
@@ -230,8 +254,8 @@ function localeHasSetEntities(lang: SiteLang): boolean {
   return COMP_TEXT_LANGS.includes(lang) || entityDataProbe(lang, tftData.setNumber);
 }
 
-function routeIndexableLangs(route: SiteRoute): readonly SiteLang[] {
-  if (route.news) return INDEXABLE_LANGS.filter((l) => ARTICLE_LANGS.includes(l));
+function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly string[]): readonly SiteLang[] {
+  if (route.news) return route.news.slug ? articleIndexLangs(route.news.slug, autoArticleLangs) : INDEXABLE_LANGS;
   if (route.tab === 'rollAcademy' || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.leaderboard) {
     return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   }
@@ -792,7 +816,7 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
   };
 }
 
-const NEWS_COPY = {
+const NEWS_COPY: Record<SiteLang, { title: string; h1: string; description: string; sources: string; related: string; all: string }> = {
   vi: {
     title: 'Bài viết ĐTCL: cập nhật phiên bản, mùa mới và hướng dẫn',
     h1: 'Bài viết mới nhất',
@@ -803,16 +827,71 @@ const NEWS_COPY = {
     all: 'Tất cả bài viết',
   },
   en: {
-    title: 'TFT articles: patch summaries, new sets and guides (Vietnamese)',
+    title: 'TFT articles: patch summaries, new sets and guides',
     h1: 'Latest articles',
-    description:
-      'TFT patch summaries, new set overviews and guides by MetaTFT.cc, based on official Riot sources. Articles are written in Vietnamese.',
+    description: 'TFT patch summaries, new set overviews and guides by MetaTFT.cc, based on official Riot sources.',
     sources: 'Official sources',
     related: 'Related articles',
     all: 'All articles',
   },
+  ko: {
+    title: '롤토체스 아티클: 패치 요약, 새 시즌, 가이드',
+    h1: '최신 아티클',
+    description: 'MetaTFT.cc가 Riot 공식 자료를 바탕으로 정리한 롤토체스 패치 요약, 새 시즌 소개, 가이드.',
+    sources: '공식 출처',
+    related: '관련 아티클',
+    all: '모든 아티클',
+  },
+  ja: {
+    title: 'TFT記事：パッチ要約・新セット・ガイド',
+    h1: '最新記事',
+    description: 'Riot公式情報をもとにMetaTFT.ccがまとめたTFTのパッチ要約、新セット紹介、ガイド。',
+    sources: '公式ソース',
+    related: '関連記事',
+    all: 'すべての記事',
+  },
+  'zh-tw': {
+    title: '聯盟戰棋文章：更新摘要、新賽季與攻略',
+    h1: '最新文章',
+    description: 'MetaTFT.cc 根據 Riot 官方資料整理的聯盟戰棋更新摘要、新賽季介紹與攻略。',
+    sources: '官方來源',
+    related: '相關文章',
+    all: '所有文章',
+  },
+  th: {
+    title: 'บทความ TFT: สรุปแพตช์ เซ็ตใหม่ และคู่มือ',
+    h1: 'บทความล่าสุด',
+    description: 'สรุปแพตช์ TFT ภาพรวมเซ็ตใหม่ และคู่มือ โดย MetaTFT.cc จากข้อมูลทางการของ Riot',
+    sources: 'แหล่งข้อมูลทางการ',
+    related: 'บทความที่เกี่ยวข้อง',
+    all: 'บทความทั้งหมด',
+  },
+  id: {
+    title: 'Artikel TFT: ringkasan patch, set baru, dan panduan',
+    h1: 'Artikel terbaru',
+    description: 'Ringkasan patch TFT, ulasan set baru, dan panduan dari MetaTFT.cc berdasarkan sumber resmi Riot.',
+    sources: 'Sumber resmi',
+    related: 'Artikel terkait',
+    all: 'Semua artikel',
+  },
+  'pt-br': {
+    title: 'Artigos de TFT: resumos de atualização, novos sets e guias',
+    h1: 'Artigos recentes',
+    description: 'Resumos de atualizações de TFT, visões gerais de novos sets e guias do MetaTFT.cc, com base nas fontes oficiais da Riot.',
+    sources: 'Fontes oficiais',
+    related: 'Artigos relacionados',
+    all: 'Todos os artigos',
+  },
+  es: {
+    title: 'Artículos de TFT: resúmenes de parches, nuevos sets y guías',
+    h1: 'Artículos recientes',
+    description: 'Resúmenes de parches de TFT, presentaciones de nuevos sets y guías de MetaTFT.cc, basados en fuentes oficiales de Riot.',
+    sources: 'Fuentes oficiales',
+    related: 'Artículos relacionados',
+    all: 'Todos los artículos',
+  },
 };
-const newsCopy = (lang: SiteLang) => (lang === 'vi' ? NEWS_COPY.vi : NEWS_COPY.en);
+const newsCopy = (lang: SiteLang) => NEWS_COPY[lang];
 
 function formatViDate(iso: string): string {
   const [y, m, d] = iso.split('-');
@@ -823,12 +902,28 @@ function articlePath(lang: SiteLang, slug: string | null): string {
   return buildSitePath({ lang, tab: 'comps', detail: null, news: { slug } }).pathname;
 }
 
-/** /news: every article, newest first. */
-function buildNewsListPage(lang: SiteLang, origin: string, articles: readonly ArticleMeta[]): PageParts {
+type LocalizedMetaMap = Record<string, Pick<LocalizedArticleMeta, 'title' | 'description' | 'coverLabel'>>;
+
+/** Translated metadata for the page's language: what the server passed, else what the browser registered. */
+function localizedMetaFor(lang: SiteLang, given?: LocalizedMetaMap): LocalizedMetaMap {
+  return lang === 'vi' ? {} : given ?? localizedMetaRegistry.get(lang) ?? {};
+}
+
+/** Site path → the same page in `lang` (internal links inside a translated article body). */
+function localizePath(href: string, lang: SiteLang): string {
+  if (lang === 'vi') return href;
+  const [path, rest = ''] = href.split(/(?=[?#])/);
+  const route = parseSitePath(path);
+  return route ? `${buildSitePath({ ...route, lang }).pathname}${rest}` : href;
+}
+
+/** /news: every article, newest first (translated titles where they exist). */
+function buildNewsListPage(lang: SiteLang, origin: string, articles: readonly ArticleMeta[], localized: LocalizedMetaMap): PageParts {
   const copy = newsCopy(lang);
-  const items = articles.map(
+  const shown = articles.map((a) => localizeArticleMeta(a, localized[a.slug]));
+  const items = shown.map(
     (a) =>
-      `<li class="mt-3"><a href="${escapeHtml(articlePath(lang, a.slug))}" class="text-[15px] font-semibold text-[#F5D388] hover:underline">${escapeHtml(a.title)}</a><p class="mt-1 text-[13px] text-[#C9CDD4]">${escapeHtml(a.description)}</p><p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(ARTICLE_CATEGORY_LABEL[a.category].vi)} · ${formatViDate(a.publishedAt)}</p></li>`
+      `<li class="mt-3"><a href="${escapeHtml(articlePath(lang, a.slug))}" class="text-[15px] font-semibold text-[#F5D388] hover:underline">${escapeHtml(a.title)}</a><p class="mt-1 text-[13px] text-[#C9CDD4]">${escapeHtml(a.description)}</p><p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(articleCategoryLabel(a.category, lang))} · ${formatViDate(a.publishedAt)}</p></li>`
   ).join('');
   return {
     title: copy.title,
@@ -840,13 +935,14 @@ function buildNewsListPage(lang: SiteLang, origin: string, articles: readonly Ar
         '@type': 'CollectionPage',
         name: copy.title,
         url: `${origin}${articlePath(lang, null)}`,
-        inLanguage: 'vi-VN',
+        inLanguage: LOCALES[lang].hreflang,
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: articles.map((a, i) => ({
+          itemListElement: shown.map((a, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            url: `${origin}${articlePath('vi', a.slug)}`,
+            // An article without a translation in this language is listed with its Vietnamese URL
+            url: `${origin}${articlePath(localized[a.slug] ? lang : 'vi', a.slug)}`,
             name: a.title,
           })),
         },
@@ -861,15 +957,27 @@ function buildArticlePage(
   slug: string,
   markdown: string | null | undefined,
   origin: string,
-  autoMeta?: ArticleMeta | null
+  autoMeta: ArticleMeta | null | undefined,
+  localized: LocalizedMetaMap,
+  translatedBody: boolean
 ): PageParts | null {
-  const meta = articleBySlug(slug) ?? (autoMeta?.slug === slug ? autoMeta : undefined);
-  if (!meta) return null;
+  const base = articleBySlug(slug) ?? (autoMeta?.slug === slug ? autoMeta : undefined);
+  if (!base) return null;
+  const translated = lang !== 'vi' && Boolean(localized[slug]);
+  const meta = translated ? localizeArticleMeta(base, localized[slug]) : base;
+  // The page's own language when translated; otherwise the Vietnamese original is what it holds
+  const contentLang: SiteLang = translated ? lang : 'vi';
   const copy = newsCopy(lang);
   const modified = meta.updatedAt || meta.publishedAt;
   const image = absoluteCover(meta.cover, origin);
-  const rendered = markdown ? renderArticleMarkdown(markdown, { entityIcon: articleEntityIcon }) : null;
-  const articleUrl = `${origin}${articlePath('vi', slug)}`;
+  const rendered = markdown
+    ? renderArticleMarkdown(markdown, {
+        entityIcon: articleEntityIcon,
+        localizeHref: (href) => localizePath(href, translatedBody ? lang : 'vi'),
+      })
+    : null;
+  const articleUrl = `${origin}${articlePath(contentLang, slug)}`;
+  const inLanguage = LOCALES[contentLang].hreflang;
   // Google needs name, thumbnailUrl and uploadDate. The real upload date is unknown, so the article's
   // publish date stands in; contentUrl is left out (it must be a media file, a YouTube page is not).
   const videoNodes = (rendered?.videos ?? []).map((v) => ({
@@ -880,9 +988,9 @@ function buildArticlePage(
     thumbnailUrl: [youtubeThumbUrl(v.id)],
     uploadDate: meta.publishedAt,
     embedUrl: `https://www.youtube.com/embed/${v.id}`,
-    inLanguage: 'vi-VN',
+    inLanguage,
   }));
-  const byline = `<p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(ARTICLE_CATEGORY_LABEL[meta.category].vi)} · ${formatViDate(meta.publishedAt)} · ${escapeHtml(meta.author || BRAND_NAME)}</p>`;
+  const byline = `<p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(articleCategoryLabel(meta.category, lang))} · ${formatViDate(meta.publishedAt)} · ${escapeHtml(meta.author || BRAND_NAME)}</p>`;
   const sources = meta.sources?.length
     ? section(
         copy.sources,
@@ -906,18 +1014,19 @@ function buildArticlePage(
     extraJsonLd: [
       {
         '@type': meta.category === 'guide' ? 'Article' : 'NewsArticle',
-        '@id': `${origin}${articlePath('vi', slug)}#article`,
+        '@id': `${articleUrl}#article`,
         headline: meta.title,
         description: meta.description,
         image: [image],
         datePublished: meta.publishedAt,
         dateModified: modified,
-        inLanguage: 'vi-VN',
+        inLanguage,
+        ...(translated ? { translationOfWork: { '@id': `${origin}${articlePath('vi', slug)}#article` } } : {}),
         author: meta.author
           ? { '@type': 'Person', name: meta.author }
           : { '@id': `${origin}/#organization` },
         publisher: { '@id': `${origin}/#organization` },
-        mainEntityOfPage: `${origin}${articlePath('vi', slug)}`,
+        mainEntityOfPage: articleUrl,
         ...(meta.tags?.length ? { keywords: meta.tags.join(', ') } : {}),
         ...(rendered ? { wordCount: rendered.words } : {}),
         ...(meta.sources?.length ? { isBasedOn: meta.sources.map((src) => src.url) } : {}),
@@ -1249,9 +1358,10 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   } else if (route.faq) {
     parts = buildFaqPage(lang, comps, input.sync);
   } else if (route.news) {
+    const localized = localizedMetaFor(lang, input.articleLocalizedMeta);
     parts = route.news.slug
-      ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin, input.articleMeta)
-      : buildNewsListPage(lang, origin, mergeArticles(input.autoArticles));
+      ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin, input.articleMeta, localized, input.articleTranslated === true)
+      : buildNewsListPage(lang, origin, mergeArticles(input.autoArticles), localized);
   } else if (route.set19) {
     parts = buildSet19Page(lang, origin);
   } else if (route.pbe) {
@@ -1279,7 +1389,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
 
   const canonicalPath = buildSitePath(route).pathname;
   const alternates = alternatePaths(route);
-  const pageLangs = routeIndexableLangs(route);
+  const pageLangs = routeIndexableLangs(route, input.articleMeta?.langs);
   const pageIndexable = parts.indexable !== false && pageLangs.includes(lang);
   const leafName =
     route.detail || route.player
@@ -1487,7 +1597,8 @@ export function buildLocaleSitemapXml(
   const playerRoutes: SiteRoute[] = players.map((p) => ({ lang: 'vi', tab: 'players', detail: null, player: p }));
   const articles = mergeArticles(autoArticles);
   for (const route of [...sitemapRoutes(comps, articles), ...playerRoutes]) {
-    const langs = routeIndexableLangs(route);
+    const slug = route.news?.slug;
+    const langs = routeIndexableLangs(route, slug ? articles.find((a) => a.slug === slug)?.langs : undefined);
     if (!langs.includes(lang)) continue;
     const alt = alternatePaths(route);
     const altLinks = [

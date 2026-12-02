@@ -2,7 +2,7 @@
  * Shared bits for the article pages and the home strip: in-app links, dates and the article card.
  */
 import type { MouseEvent, ReactNode } from 'react';
-import { ARTICLE_CATEGORY_LABEL, type ArticleMeta } from '../../content/articles/article-types';
+import { articleCategoryLabel, type ArticleMeta } from '../../content/articles/article-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { navigateInApp } from '../assistant/assistant-navigate';
@@ -27,7 +27,7 @@ export function formatArticleDate(iso: string): string {
 }
 
 export function categoryLabel(meta: Pick<ArticleMeta, 'category'>, locale: string): string {
-  return locale === 'vi' ? ARTICLE_CATEGORY_LABEL[meta.category].vi : ARTICLE_CATEGORY_LABEL[meta.category].en;
+  return articleCategoryLabel(meta.category, locale);
 }
 
 export function ArticleMetaLine({ meta, extra }: { meta: ArticleMeta; extra?: ReactNode }) {

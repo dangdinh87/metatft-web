@@ -1,0 +1,50 @@
+// Mechanical checks a translation must pass before it is stored (src/lib/articles/article-translator.ts).
+// Run: npm run test:article-translator
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { languageProblem, splitSections, translationProblems } from '../src/lib/articles/article-translator';
+
+const SRC = [
+  '## Điểm chính',
+  '',
+  '1. **Lên cấp 8 đắt lại**: XP 56 ⇒ 60, xem [bảng XP](/news/kinh-nghiem-len-cap-dtcl) vào ngày 2/12.',
+  '',
+  '| Trang bị | Thay đổi |',
+  '| --- | --- |',
+  '| Kiếm Tử Thần | SMCK 55% ⇒ 60%; Bỏ Khuếch Đại Sát Thương |',
+].join('\n');
+
+const EN = [
+  '## Key points',
+  '',
+  '1. **Level 8 costs more again**: XP 56 ⇒ 60, see the [XP table](/news/kinh-nghiem-len-cap-dtcl) on December 2.',
+  '',
+  '| Item | Change |',
+  '| --- | --- |',
+  '| Deathblade | AD 55% ⇒ 60%; Removed Damage Amp |',
+].join('\n');
+
+test('a faithful translation passes (dates may change format)', () => {
+  assert.deepEqual(translationProblems(SRC, EN, 'en'), []);
+});
+
+test('a changed link target, a lost number or a dropped row is caught', () => {
+  assert.match(translationProblems(SRC, EN.replace('/news/kinh-nghiem-len-cap-dtcl', '/en/news/x'), 'en').join(), /link targets/);
+  assert.match(translationProblems(SRC, EN.replace('55%', '50%'), 'en').join(), /numbers missing: 55/);
+  assert.match(translationProblems(SRC, EN.split('\n').slice(0, -1).join('\n'), 'en').join(), /table rows/);
+  assert.match(translationProblems(SRC, EN.replace(' ⇒ 60%', ' 60%'), 'en').join(), /"⇒"/);
+});
+
+test('the source handed back untranslated is rejected', () => {
+  assert.match(languageProblem('ko', SRC) ?? '', /not in the target language/);
+  assert.match(languageProblem('en', SRC) ?? '', /still contains Vietnamese/);
+  assert.equal(languageProblem('ko', '레벨 8이 다시 비싸졌습니다. 경험치가 56에서 60으로 늘어났고, 아이템 변경도 있습니다.'), null);
+});
+
+test('long bodies split on h2 boundaries only', () => {
+  const body = ['## A', 'x'.repeat(50), '## B', 'y'.repeat(50), '## C', 'z'.repeat(50)].join('\n');
+  const chunks = splitSections(body, 120);
+  assert.ok(chunks.length >= 2);
+  assert.ok(chunks.every((c) => c.startsWith('## ')));
+  assert.equal(chunks.join('\n'), body);
+});

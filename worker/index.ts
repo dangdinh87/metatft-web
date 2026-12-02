@@ -1,8 +1,13 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 // resvg's wasm, bundled by wrangler as a WebAssembly.Module: lets /api/og answer PNG (in-app share cards)
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
-import { listAutoArticlesSafe, loadNewsSsrData } from '../src/lib/articles/article-server-data';
-import { getPublishedAutoArticle } from '../src/lib/articles/auto-article-store';
+import {
+  getLocalizedAutoArticleSafe,
+  listAutoArticlesSafe,
+  listLocalizedAutoArticlesSafe,
+  loadNewsSsrData,
+} from '../src/lib/articles/article-server-data';
+import { runAutoTranslationStep } from '../src/lib/articles/auto-article-translation-step';
 import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
 import { runDistribution } from '../src/lib/distribution/run';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
@@ -47,7 +52,7 @@ setEntityDataProbe((lang, setNumber) => {
 });
 import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
-import { DEFAULT_SITE_ORIGIN, normalizeOrigin } from '../src/lib/seo/site-config';
+import { DEFAULT_SITE_ORIGIN, SITE_LANGS, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
 import {
   handleAssistantChat,
   handleAssistantReport,
@@ -463,15 +468,21 @@ app.use(INSIGHTS_PATH, edgeCachedApi);
 app.use('/api/riot/leaderboard', edgeCachedApi);
 
 // Auto-written articles (D1), merged with the bundled ones by the client
+/** ?lang= of the news API: a known site language, else Vietnamese. */
+function newsLang(raw: string | undefined): SiteLang {
+  return raw && (SITE_LANGS as readonly string[]).includes(raw) ? (raw as SiteLang) : 'vi';
+}
+
 app.get('/api/news/articles', async (c) => {
-  const items = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+  const items = await listLocalizedAutoArticlesSafe(createD1Adapter(c.env.DB), newsLang(c.req.query('lang')));
   return c.json({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=300' });
 });
 
+// Body in ?lang= when that translation exists; the answer's `lang` says which one it is
 app.get('/api/news/articles/:slug', async (c) => {
   const slug = c.req.param('slug');
   if (!/^[a-z0-9-]{1,101}$/.test(slug)) return c.json({ error: 'not found' }, 404);
-  const article = await getPublishedAutoArticle(createD1Adapter(c.env.DB), slug).catch(() => null);
+  const article = await getLocalizedAutoArticleSafe(createD1Adapter(c.env.DB), slug, newsLang(c.req.query('lang')));
   if (!article) return c.json({ error: 'not found' }, 404);
   return c.json(article, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
 });
@@ -481,6 +492,11 @@ app.post('/api/news/sync', async (c) => {
   const expected = c.env.ADMIN_SYNC_TOKEN;
   if (!expected || (c.req.header('authorization') || '') !== `Bearer ${expected}`) {
     return c.json({ error: 'Forbidden' }, 403);
+  }
+  // ?translate=1: run only the translation step (up to ?jobs=, default 2) instead of writing articles
+  if (c.req.query('translate')) {
+    const jobs = Math.min(8, Math.max(1, Number(c.req.query('jobs')) || 2));
+    return c.json(await runAutoTranslationStep(createD1Adapter(c.env.DB), { geminiKey: c.env.GEMINI_API_KEY?.trim(), maxJobs: jobs }));
   }
   const result = await runAutoNewsPipeline(createD1Adapter(c.env.DB), {
     geminiKey: c.env.GEMINI_API_KEY?.trim(),
@@ -1116,6 +1132,9 @@ export default {
     ctx.waitUntil(
       runAutoNewsPipeline(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim() })
         .then((result) => notifyAutoNews(env, result))
+        .catch(() => undefined)
+        // Then a couple of translations of the newest auto articles (all site languages over a few runs)
+        .then(() => runAutoTranslationStep(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim(), maxJobs: 2 }))
         .catch(() => undefined)
     );
     ctx.waitUntil(
