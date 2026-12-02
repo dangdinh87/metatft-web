@@ -600,7 +600,10 @@ function buildItemPage(lang: SiteLang, id: string): PageParts | null {
 
   return {
     title: copy.itemTitle(name),
-    description: truncate(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, 158),
+    description: truncate(
+      withDescTail(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, copy.itemDescTail),
+      158
+    ),
     h1: copy.itemH1(name),
     body: para(desc) + section(copy.recipe, linkList(recipe)) + section(copy.buildsInto, linkList(usedIn)),
     // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
@@ -635,6 +638,13 @@ function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
   };
 }
 
+/** Appends a locale's closing sentence to a description shorter than ~90 characters. */
+function withDescTail(text: string, tail: string | undefined): string {
+  const trimmed = text.trim();
+  if (!tail || trimmed.length >= 90) return trimmed;
+  return `${/[.!?。]$/.test(trimmed) ? trimmed : `${trimmed}.`} ${tail}`;
+}
+
 function buildAugmentPage(lang: SiteLang, id: string): PageParts | null {
   const a = tftData.augments.find((x) => x.apiName === id);
   if (!a) return null;
@@ -644,7 +654,8 @@ function buildAugmentPage(lang: SiteLang, id: string): PageParts | null {
   const tierLabel = copy.augmentTier[a.tierLevel] ?? '';
   return {
     title: copy.augmentTitle(name, tierLabel),
-    description: truncate(`${name} (${tierLabel}): ${desc}`, 158),
+    // Short effects ("Gain 2 gold") get a closing line so the snippet is not a bare fragment
+    description: truncate(withDescTail(`${name} (${tierLabel}): ${desc}`, copy.augmentDescTail), 158),
     h1: copy.augmentH1(name),
     body: para(`${tierLabel}. ${desc}`),
     // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
@@ -818,7 +829,7 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
 
 const NEWS_COPY: Record<SiteLang, { title: string; h1: string; description: string; sources: string; related: string; all: string }> = {
   vi: {
-    title: 'Bài viết ĐTCL: cập nhật phiên bản, mùa mới và hướng dẫn',
+    title: 'Tin tức ĐTCL: bản cập nhật, mùa mới và hướng dẫn',
     h1: 'Bài viết mới nhất',
     description:
       'Tóm tắt bản cập nhật ĐTCL, tổng quan mùa mới và hướng dẫn chơi Đấu Trường Chân Lý, viết bởi MetaTFT.cc dựa trên nguồn chính thức của Riot.',
@@ -1181,7 +1192,7 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
 
 const LEADERBOARD_COPY = {
   vi: {
-    title: 'Bảng Xếp Hạng ĐTCL: Top Thách Đấu TFT Việt Nam & Các Server',
+    title: 'Bảng Xếp Hạng ĐTCL: Top Thách Đấu TFT Việt Nam',
     h1: 'Bảng xếp hạng ĐTCL Thách Đấu',
     description:
       'Bảng xếp hạng Đấu Trường Chân Lý (TFT) trực tiếp từ Riot Games: top Thách Đấu server Việt Nam, Hàn Quốc, NA, EU… kèm LP, tỉ lệ thắng và hồ sơ từng kỳ thủ.',
@@ -1315,12 +1326,26 @@ function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null):
   return crumbs;
 }
 
+/** Longest <title> that still gets the brand suffix; Google cuts titles at about 60 characters. */
+const BRANDED_TITLE_MAX = 60;
+
+/**
+ * Adds the "| MetaTFT.cc" suffix only when it still fits: a long page title keeps its keywords
+ * visible instead of being cut off in results (Google shows the site name separately).
+ * Titles that already name the brand (home, /pbe) are left as they are.
+ */
+function withBrand(title: string): string {
+  if (/metatft/i.test(title)) return title;
+  const branded = `${title} | ${BRAND_NAME}`;
+  return branded.length <= BRANDED_TITLE_MAX ? branded : title;
+}
+
 function notFoundSeo(lang: SiteLang, origin: string): PageSeo {
   const title = copyOf(lang).notFound;
   return {
     status: 404,
     lang,
-    title: `${title} | ${BRAND_NAME}`,
+    title: withBrand(title),
     description: copyOf(lang).tabDesc(COPY_CTX).comps,
     canonical: `${origin}${pathFor(lang, 'comps')}`,
     alternates: null,
@@ -1451,8 +1476,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   return {
     status: 200,
     lang,
-    // Titles that already lead with the brand (home, /pbe) skip the "| MetaTFT.cc" suffix
-    title: /metatft/i.test(parts.title) ? parts.title : `${parts.title} | ${BRAND_NAME}`,
+    title: withBrand(parts.title),
     description: parts.description,
     canonical: `${origin}${canonicalPath}`,
     alternates,
@@ -1594,6 +1618,8 @@ export function buildLocaleSitemapXml(
   // Live pages change with each match sync; fall back to today when the sync time is unknown
   const today = (sync?.lastSyncAt || new Date().toISOString()).slice(0, 10);
   const urls: string[] = [];
+  // A comp id or Riot ID without a public slug falls back to its parent path ("/", "/players"): list each URL once
+  const seenLocs = new Set<string>();
   const playerRoutes: SiteRoute[] = players.map((p) => ({ lang: 'vi', tab: 'players', detail: null, player: p }));
   const articles = mergeArticles(autoArticles);
   for (const route of [...sitemapRoutes(comps, articles), ...playerRoutes]) {
@@ -1601,6 +1627,8 @@ export function buildLocaleSitemapXml(
     const langs = routeIndexableLangs(route, slug ? articles.find((a) => a.slug === slug)?.langs : undefined);
     if (!langs.includes(lang)) continue;
     const alt = alternatePaths(route);
+    if (seenLocs.has(alt[lang])) continue;
+    seenLocs.add(alt[lang]);
     const altLinks = [
       ...langs.map(
         (l) => `<xhtml:link rel="alternate" hreflang="${LOCALES[l].hreflang}" href="${escapeHtml(origin + alt[l])}"/>`

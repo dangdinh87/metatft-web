@@ -58,8 +58,13 @@ jobs:
         run: npx wrangler deploy
       - name: Smoke test
         run: |
+          # The first requests right after a deploy can hit a cold or half-rolled-out Worker: retry before failing
           for p in / /champions /api/status; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "https://metatft.cc$p")
-            echo "$p $code"
+            for attempt in 1 2 3 4 5; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://metatft.cc$p")
+              echo "$p $code (attempt $attempt)"
+              [ "$code" = "200" ] && break
+              sleep 5
+            done
             [ "$code" = "200" ] || exit 1
           done
