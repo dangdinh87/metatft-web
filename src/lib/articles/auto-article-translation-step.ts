@@ -4,6 +4,7 @@
  * A translation is redone when the Vietnamese article changed (source hash), and a language that
  * keeps failing the checks is given up after MAX_ATTEMPTS tries of the same version.
  */
+import { articleBySlug } from '../../content/articles/articles-index';
 import type { DbAdapter } from '../db/adapter';
 import { TRANSLATED_LANGS, sourceHash, translateArticle, type TranslatedLang } from './article-translator';
 import {
@@ -31,6 +32,8 @@ export async function runAutoTranslationStep(
   let budget = opts.maxJobs ?? 2;
   for (const { meta, body } of await listPublishedAutoArticleBodies(db, NEWEST)) {
     if (budget <= 0) break;
+    // A hand-written article with the same slug is the one shown; its translations ship in the bundle
+    if (articleBySlug(meta.slug)) continue;
     const source = { title: meta.title, description: meta.description, coverLabel: meta.coverLabel, body };
     const hash = sourceHash(source);
     const states = await getAutoTranslationStates(db, meta.slug);
