@@ -15,6 +15,8 @@ const SET_BACKDROPS: Record<number, { narrow: string; wide: string }> = {
 };
 const WIDE_QUERY = '(min-width: 1280px)';
 const backdropFor = (setNumber: number) => SET_BACKDROPS[setNumber] ?? SET_BACKDROPS[LIVE_SET_NUMBER];
+/** The live set's key art (hero bands, splash states): same files as the page backdrop, already cached */
+export const liveSetArt = (): { narrow: string; wide: string } => backdropFor(LIVE_SET_NUMBER);
 
 /** Preload a set's art (hover on the set picker, before a switch) so it never pops in late. */
 export function preloadSetBackdrop(setNumber: number): Promise<void> {

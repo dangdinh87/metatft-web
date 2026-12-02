@@ -1,3 +1,5 @@
+import '@fontsource/oswald/latin-700.css';
+import '@fontsource/oswald/vietnamese-700.css';
 import { useEffect, useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import type { SiteLang } from '../../lib/seo/site-config';
@@ -73,22 +75,38 @@ export function ServerStatusBanner({ region, lang }: { region: RegionCode; lang:
         return (
           <div
             key={noticeKey(region, n)}
-            className={`flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-[13px] ${
-              critical ? 'bg-[#2C1517] text-[#F7C9CB]' : 'bg-[#2A2412] text-[#F5E3B0]'
-            }`}
+            className={`flex items-stretch rounded-[10px] overflow-hidden ${critical ? 'bg-[#24121A]' : 'bg-[#1E1A10]'}`}
           >
-            <span className={`w-2 h-2 rounded-full shrink-0 ${critical ? 'bg-[#F05252]' : 'bg-[#E9C86F]'}`} />
-            <p className="min-w-0 flex-1 line-clamp-2">
-              <span className={`font-semibold ${critical ? 'text-[#FFE1E2]' : 'text-[#FFF1CC]'}`}>{n.title}</span>
-              {n.body && <span className="opacity-85"> · {n.body}</span>}
+            {/* In-game notice: a solid tag (Oswald) names the kind, the message follows */}
+            <span
+              className={`flex items-center gap-2 px-3 sm:px-3.5 shrink-0 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold uppercase tracking-[0.02em] text-[14px] sm:text-[15px] ${
+                critical ? 'bg-[#E5484D] text-white' : 'bg-[#E9C86F] text-[#191409]'
+              }`}
+            >
+              {n.kind === 'maintenance' ? <WrenchIcon /> : <AlertIcon />}
+              <span className="hidden sm:inline">
+                {n.kind === 'maintenance' ? tx('Maintenance', 'Bảo trì') : tx('Incident', 'Sự cố')}
+              </span>
+            </span>
+            <p
+              className={`min-w-0 flex-1 px-3 sm:px-3.5 py-2.5 text-[13px] line-clamp-2 ${critical ? 'text-[#F7C9CB]' : 'text-[#F5E3B0]'}`}
+            >
+              <b className={`font-semibold ${critical ? 'text-[#FFE1E2]' : 'text-[#FFF1CC]'}`}>{n.title}</b>
+              {n.body && <span> · {n.body}</span>}
             </p>
-            {ago && <span className="hidden sm:inline text-[12px] opacity-75 whitespace-nowrap">Riot · {ago}</span>}
+            {ago && (
+              <span className={`hidden sm:flex items-center text-[12px] opacity-70 whitespace-nowrap ${critical ? 'text-[#F7C9CB]' : 'text-[#F5E3B0]'}`}>
+                Riot · {ago}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => dismiss(n)}
               aria-label={tx('Dismiss', 'Ẩn thông báo')}
               title={tx('Dismiss', 'Ẩn thông báo')}
-              className="w-6 h-6 shrink-0 grid place-items-center rounded-[6px] opacity-70 hover:opacity-100 hover:bg-white/[0.06] cursor-pointer transition-opacity"
+              className={`w-9 shrink-0 grid place-items-center opacity-70 hover:opacity-100 cursor-pointer transition-opacity ${
+                critical ? 'text-[#F7C9CB]' : 'text-[#F5E3B0]'
+              }`}
             >
               <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                 <path d="M4 4l8 8M12 4l-8 8" />
@@ -98,5 +116,22 @@ export function ServerStatusBanner({ region, lang }: { region: RegionCode; lang:
         );
       })}
     </div>
+  );
+}
+
+function WrenchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />
+    </svg>
+  );
+}
+
+function AlertIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 8v5M12 17h.01" />
+      <path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+    </svg>
   );
 }

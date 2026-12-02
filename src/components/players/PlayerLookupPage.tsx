@@ -33,6 +33,8 @@ import { formatTimeAgo } from '../../utils/timeAgo';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { langFromPathname } from '../../lib/seo/site-config';
 import { LadderNotOpenYet } from './ladder-not-open-yet';
+import { LadderHero } from './ladder-hero';
+import { LadderPodium } from './ladder-podium';
 import {
   fetchRiotLeaderboard,
   fetchTftPlayer,
@@ -664,6 +666,20 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   };
 
   const earlySeasonLadder = leaderboardScope === 'division' && leaderboard.length > 0;
+  /** Riot answered, nobody ranked yet: the locked-ladder splash replaces header and table */
+  const showLadderSplash = leaderboard.length === 0 && !loadingLb && leaderboardEmpty;
+  const showPodium = leaderboard.length >= 3 && !leaderboardIsDemo;
+  // Server falls back to "Kỳ Thủ #N (puuid)" when it could not resolve the Riot ID
+  const isUnresolvedLadderRow = (row: LeaderboardEntry) => /^(Kỳ Thủ #\d+|Top #\d+)/.test(row.riotId);
+  const openLadderRow = (row: LeaderboardEntry) => {
+    if (isUnresolvedLadderRow(row)) return;
+    setQuery(row.riotId);
+    setViewMode('profile');
+    loadPlayer(row.riotId, activeRegion, lang);
+  };
+  /** tierKey is the English tier name (Challenger, Emerald…): localized via rank.*, plus I–IV below Master */
+  const ladderTierLabel = (row: LeaderboardEntry) =>
+    `${t(`rank.${row.tierKey.toUpperCase()}`)}${row.division ? ` ${row.division}` : ''}`;
   // Early-season rows always carry a tier + division (Lục Bảo IV), even when they share one tier
   const mixedTiers = earlySeasonLadder || new Set(leaderboard.map((r) => r.tierKey)).size > 1;
   // Riot's ladder keeps the last set's standings for a while after a launch
@@ -680,53 +696,80 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         />
       )}
       <div>
-        {/* Section heading outside the table: no card around a ranking list */}
-        <div className="flex items-center justify-between gap-2 pb-2">
-          <h2 className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#F3F4F6]">
-            {getRegaliaUrl(leaderboard[0]?.tierKey ?? 'CHALLENGER') && (
-              <img
-                src={getRegaliaUrl(leaderboard[0]?.tierKey ?? 'CHALLENGER')}
-                alt=""
-                className="w-5 h-5 object-contain"
-              />
-            )}
-            {earlySeasonLadder
-              ? tx('Top {region}', 'Top {region}', { region: activeRegionName })
-              : tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })}
-          </h2>
-          <span className="text-[12px] text-[#9CA3AF]">
-            {leaderboardSavedAt !== null &&
-              tx('Updated {ago}', 'Cập nhật {ago}', {
-                ago: formatTimeAgo(new Date(leaderboardSavedAt).toISOString(), 'vi') ?? '',
-              })}
-          </span>
-        </div>
-        {earlySeasonLadder && (
-          <p className="pb-2 text-[12px] text-[#8B919C]">
-            {tx(
-              'Set {set} just opened: nobody is Master yet. Ranked by the highest tiers so far.',
-              'Mùa {set} mới mở, chưa ai lên Cao Thủ. Bảng xếp theo bậc cao nhất hiện có.',
-              { set: LIVE_SET_NUMBER }
-            )}
-          </p>
+        {/* In-game ranked-screen header: key art band, top tier crest, poster title */}
+        {!showLadderSplash && (
+          <LadderHero
+            crest={getRegaliaUrl(leaderboard[0]?.tierKey ?? 'Challenger')}
+            kicker={tx('SET {set} · RANKED', 'MÙA {set} · XẾP HẠNG', { set: LIVE_SET_NUMBER })}
+            title={
+              earlySeasonLadder
+                ? tx('Top {region}', 'Top {region}', { region: activeRegionName })
+                : tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })
+            }
+            subtitle={
+              earlySeasonLadder
+                ? tx(
+                    'Nobody is Master yet: ranked by the highest tiers so far.',
+                    'Chưa ai lên Cao Thủ, bảng xếp theo bậc cao nhất hiện có.'
+                  )
+                : ladderMayBeStale && leaderboard.length > 0
+                  ? tx(
+                      "Set {set} just launched: until Riot resets the ladder, it may still show last set's standings.",
+                      'Mùa {set} vừa ra mắt: bảng có thể vẫn hiện thứ hạng mùa trước cho tới khi Riot làm mới.',
+                      { set: LIVE_SET_NUMBER }
+                    )
+                  : undefined
+            }
+            chips={
+              earlySeasonLadder
+                ? [
+                    { icon: getRegaliaUrl('Challenger'), label: tx('Challenger · not open yet', 'Thách Đấu · chưa mở') },
+                    {
+                      icon: getRegaliaUrl(leaderboard[0].tierKey),
+                      label: tx('Highest: {tier}', 'Cao nhất: {tier}', { tier: ladderTierLabel(leaderboard[0]) }),
+                    },
+                  ]
+                : undefined
+            }
+            aside={
+              leaderboardSavedAt !== null
+                ? tx('Updated {ago}', 'Cập nhật {ago}', {
+                    ago: formatTimeAgo(new Date(leaderboardSavedAt).toISOString(), 'vi') ?? '',
+                  })
+                : undefined
+            }
+          />
         )}
-        {ladderMayBeStale && !earlySeasonLadder && !leaderboardEmpty && leaderboard.length > 0 && (
-          <p className="pb-2 text-[12px] text-[#8B919C]">
-            {tx(
-              'Set {set} just launched: until Riot resets the ladder, it may still show last set\'s standings.',
-              'Mùa {set} vừa ra mắt: bảng có thể vẫn hiện thứ hạng mùa trước cho tới khi Riot làm mới.',
-              { set: LIVE_SET_NUMBER }
-            )}
-          </p>
+        {showLadderSplash && (
+          <LadderNotOpenYet
+            setNumber={LIVE_SET_NUMBER}
+            regionName={activeRegionName}
+            tierName={(key) => t(`rank.${key}`)}
+            compsHref={buildSitePath({ lang: langFromPathname(window.location.pathname), tab: 'comps', detail: null }).pathname}
+            onLookup={() => setViewMode('profile')}
+          />
+        )}
+        {showPodium && (
+          <div className="mt-2.5">
+            <LadderPodium
+              rows={leaderboard.slice(0, 3)}
+              tierLabel={ladderTierLabel}
+              lpUnit={lpUnit}
+              isUnresolved={isUnresolvedLadderRow}
+              unresolvedLabel={tx('Name not loaded', 'Chưa có tên')}
+              onOpen={openLadderRow}
+            />
+          </div>
         )}
 
         {/* Region switch with a ladder on screen: keep it, thin bar on top until the new one lands */}
-        <div className="relative overflow-x-auto">
+        <div className={`relative overflow-x-auto mt-2 ${showLadderSplash ? 'hidden' : ''}`}>
           <FrameProgressBar
             active={loadingLb && leaderboard.length > 0}
             label={tx('Loading the ladder', 'Đang tải bảng xếp hạng')}
           />
-          <table className="w-full text-left border-collapse text-[13px]">
+          {/* One line per cell; narrow screens scroll the table sideways instead of wrapping tier names */}
+          <table className="w-full min-w-[600px] whitespace-nowrap text-left border-collapse text-[13px]">
             <thead>
               <tr className="text-[11px] text-[#8B919C]">
                 <th className="py-2 pl-2 pr-2 w-12 font-medium">#</th>
@@ -743,15 +786,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             </thead>
             <tbody className="">
               {showLbSkeleton && leaderboard.length === 0 && <LeaderboardSkeletonRows rows={12} />}
-              {leaderboard.map((row) => {
-                // Server falls back to "Kỳ Thủ #N (puuid)" when it could not resolve the Riot ID.
-                const unresolved = /^(Kỳ Thủ #\d+|Top #\d+)/.test(row.riotId);
-                const open = () => {
-                  if (unresolved) return;
-                  setQuery(row.riotId);
-                  setViewMode('profile');
-                  loadPlayer(row.riotId, activeRegion, lang);
-                };
+              {(showPodium ? leaderboard.slice(3) : leaderboard).map((row, i) => {
+                const unresolved = isUnresolvedLadderRow(row);
+                const open = () => openLadderRow(row);
+                const zebra = i % 2 === 0 ? 'bg-white/[0.02]' : '';
                 return (
                   <tr
                     key={`${row.rank}-${row.riotId}`}
@@ -760,13 +798,14 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') open();
                     }}
-                    className={`h-10 outline-none transition-colors ${
-                      unresolved ? '' : 'hover:bg-white/[0.03] focus-visible:bg-white/[0.04] cursor-pointer'
+                    className={`h-[42px] outline-none transition-colors ${zebra} ${
+                      unresolved ? '' : 'hover:bg-white/[0.05] focus-visible:bg-white/[0.06] cursor-pointer'
                     }`}
                   >
+                    {/* Poster rank number (Oswald), gold for #1 when there is no podium */}
                     <td
-                      className={`pl-2 pr-2 font-mono-num ${
-                        row.rank === 1 ? 'text-[#F5A623] font-semibold' : 'text-[#8B919C]'
+                      className={`pl-3 pr-2 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold text-[16px] ${
+                        row.rank === 1 ? 'text-[#E9C86F]' : 'text-[#8B919C]'
                       }`}
                     >
                       {row.rank}
@@ -789,11 +828,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                       <td className="px-2">
                         <span className="inline-flex items-center gap-1.5 text-[#D1D5DB]">
                           {getRegaliaUrl(row.tierKey) && (
-                            <img src={getRegaliaUrl(row.tierKey)} alt="" className="w-4 h-4 object-contain" />
+                            <img src={getRegaliaUrl(row.tierKey)} alt="" className="w-5 h-5 object-contain" />
                           )}
-                          {/* tierKey is the English tier name (Challenger, Emerald…): localize via rank.* */}
-                          {t(`rank.${row.tierKey.toUpperCase()}`)}
-                          {row.division ? ` ${row.division}` : ''}
+                          {ladderTierLabel(row)}
                         </span>
                       </td>
                     )}
@@ -813,13 +850,6 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           )}
           {leaderboard.length === 0 && loadingLb && (
             <LoadingStatus label={tx('Loading the ladder', 'Đang tải bảng xếp hạng')} />
-          )}
-          {leaderboard.length === 0 && !loadingLb && leaderboardEmpty && (
-            <LadderNotOpenYet
-              setNumber={LIVE_SET_NUMBER}
-              compsHref={buildSitePath({ lang: langFromPathname(window.location.pathname), tab: 'comps', detail: null }).pathname}
-              onLookup={() => setViewMode('profile')}
-            />
           )}
           {leaderboard.length === 0 && !loadingLb && !leaderboardEmpty && (
             <div className="px-2 pt-14 pb-10 text-center">
