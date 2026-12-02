@@ -420,7 +420,10 @@ function mapRole(roleKey) {
 }
 const champions = [];
 const abilityIconByKey = new Map();
+// Units with a TFT-client ability icon (set19-cdragon-icons.json) skip the LoL Wiki mirror entirely
+const cdragonAbilityKeys = new Set(Object.keys(readSet19IconManifest(ROOT)?.entries?.abilities ?? {}));
 for (const key of liveUnitKeys) {
+  if (cdragonAbilityKeys.has(key)) continue;
   const u = unitsVi[key];
   const abilityIcon = await abilityIconFor(key, (unitsEn[key] || u).name);
   if (abilityIcon) abilityIconByKey.set(key, abilityIcon);
