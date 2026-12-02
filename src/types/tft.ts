@@ -405,6 +405,8 @@ export interface LeaderboardEntry {
   losses: number;
   winRate: number;
   tierKey: string;
+  /** I–IV for sub-Master rows (early-season ladder) */
+  division?: string;
 }
 
 export interface SpotAnalysisRequest {

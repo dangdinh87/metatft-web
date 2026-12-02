@@ -2365,7 +2365,9 @@ export async function lookupOrFetchPlayerProfile(
   region: RegionCode,
   gameName: string,
   tagLine: string,
-  lang: 'vi' | 'en' = 'vi'
+  lang: 'vi' | 'en' = 'vi',
+  /** Off on the second pass, after the server was already switched to the player's own */
+  detectRegion = true
 ): Promise<{ mode: 'live' | 'demo'; profile?: PlayerProfile }> {
   const riotIdLower = `${gameName.toLowerCase()}#${tagLine.toLowerCase()}`;
   const cached = await getCachedPlayerRow(db, region, riotIdLower);
@@ -2389,6 +2391,12 @@ export async function lookupOrFetchPlayerProfile(
     const acc = await riotClient.getAccountByRiotId(region, gameName, tagLine);
     const puuid = acc.puuid;
     const resolvedId = `${acc.gameName}#${acc.tagLine}`;
+    // Players often search with the wrong server picked: look up the one they actually play TFT on.
+    // A failed lookup keeps the requested server.
+    const detected = detectRegion ? await riotClient.getActiveTftRegion(region, puuid).catch(() => null) : null;
+    if (detected && detected !== region) {
+      return lookupOrFetchPlayerProfile(db, riotClient, detected, gameName, tagLine, lang, false);
+    }
 
     const [summRes, entriesRes, matchIdsRes] = await Promise.allSettled([
       riotClient.getSummonerByPuuid(region, puuid),
@@ -2557,16 +2565,38 @@ function readCachedRiotId(puuid: string): string | null {
   return hit.riotId;
 }
 
+/** Rows shown on the ladder page */
+const LEADERBOARD_SIZE = 30;
+/**
+ * Early in a set nobody is Master+ yet: the ladder falls back to the highest divisions that have
+ * players, top down. Stops at Platinum IV (12 calls at most; the answer is edge-cached 10 min).
+ */
+const EARLY_SEASON_DIVISIONS: Array<[tier: string, division: 'I' | 'II' | 'III' | 'IV']> = (
+  ['DIAMOND', 'EMERALD', 'PLATINUM'] as const
+).flatMap((t) => (['I', 'II', 'III', 'IV'] as const).map((d) => [t, d] as [string, 'I' | 'II' | 'III' | 'IV']));
+
+type LadderRow = { puuid?: string; leaguePoints: number; wins: number; losses: number; tierKey: string; division?: string };
+
+export interface RegionLeaderboard {
+  mode: 'live' | 'demo';
+  entries?: LeaderboardEntry[];
+  /** 'apex' = Challenger/GM/Master ladder; 'division' = early season, highest populated divisions */
+  scope?: 'apex' | 'division';
+  /** Riot answered, but nobody has a ranked placement high enough yet (first hours of a set) */
+  empty?: boolean;
+}
+
 export async function fetchRegionChallengerLeaderboard(
   riotClient: RiotApiClient,
   region: RegionCode
-): Promise<{ mode: 'live' | 'demo'; entries?: LeaderboardEntry[] }> {
+): Promise<RegionLeaderboard> {
   if (!riotClient.hasValidKey) {
     return { mode: 'demo' };
   }
 
-  let league: { entries: Array<{ puuid?: string; leaguePoints: number; wins: number; losses: number }> } | null = null;
-  let tierLabel = 'Challenger';
+  let rows: LadderRow[] = [];
+  let scope: 'apex' | 'division' = 'apex';
+  let riotAnswered = false;
   for (const [tierApi, label] of [
     ['challenger', 'Challenger'],
     ['grandmaster', 'Grandmaster'],
@@ -2574,21 +2604,40 @@ export async function fetchRegionChallengerLeaderboard(
   ] as const) {
     try {
       const res = await riotClient.getLeagueByTier(region, tierApi);
+      riotAnswered = true;
       if (res.entries?.length > 0) {
-        league = res;
-        tierLabel = label;
+        rows = res.entries.map((e) => ({ ...e, tierKey: label }));
         break;
       }
     } catch {
       // try next
     }
   }
-
-  if (!league) {
+  // Every apex call failed (expired key, outage): an error, never an "empty ladder"
+  if (!riotAnswered) {
     throw new Error(`Không thể tải BXH Thách Đấu ${region}.`);
   }
 
-  const top30 = [...league.entries].sort((a, b) => b.leaguePoints - a.leaguePoints).slice(0, 30);
+  if (rows.length === 0) {
+    scope = 'division';
+    for (const [tier, division] of EARLY_SEASON_DIVISIONS) {
+      const page = await riotClient.getLeagueEntriesPage(region, tier, division, 1);
+      const tierKey = tier.charAt(0) + tier.slice(1).toLowerCase();
+      rows.push(
+        ...page
+          .sort((a, b) => b.leaguePoints - a.leaguePoints)
+          .map((e) => ({ ...e, tierKey, division }))
+      );
+      if (rows.length >= LEADERBOARD_SIZE) break;
+    }
+    if (rows.length === 0) return { mode: 'live', entries: [], scope, empty: true };
+  }
+
+  // Apex: one tier, sort by LP. Division rows are already in ladder order (tier, division, LP).
+  const top30 = (scope === 'apex' ? [...rows].sort((a, b) => b.leaguePoints - a.leaguePoints) : rows).slice(
+    0,
+    LEADERBOARD_SIZE
+  );
   // Resolve at most LEADERBOARD_NAME_LOOKUPS uncached names per request (Riot rate limits);
   // cached names cost nothing, so the ladder fills in over a few loads.
   let lookupsLeft = LEADERBOARD_NAME_LOOKUPS;
@@ -2621,11 +2670,12 @@ export async function fetchRegionChallengerLeaderboard(
         wins: e.wins,
         losses: e.losses,
         winRate: round1((e.wins / total) * 100),
-        tierKey: tierLabel,
+        tierKey: e.tierKey,
+        ...(e.division ? { division: e.division } : {}),
       };
     })
   );
 
-  return { mode: 'live', entries };
+  return { mode: 'live', entries, scope };
 }
 

@@ -29,6 +29,7 @@ import {
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { getRegionCounts } from '../src/lib/db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
+import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
@@ -424,11 +425,12 @@ app.use('*', async (c, next) => {
 
 // Aggregated stats change only when the 15-minute cron sync lands, so they are cached at the edge
 // (2 min) and in the browser (1 min, then served stale for 5 min while revalidating).
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard']);
+const SERVER_STATUS_PATH = '/api/tft/server-status';
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH]);
 const EDGE_API_TTL_SECONDS = 120;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
-const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 600 };
+const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 600, [SERVER_STATUS_PATH]: 300 };
 /** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
 const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
 
@@ -467,6 +469,24 @@ app.use('/api/tft/stats', edgeCachedApi);
 app.use(INSIGHTS_PATH, edgeCachedApi);
 // Registered before the Riot rate limit below: a cached ladder answers without spending a request
 app.use('/api/riot/leaderboard', edgeCachedApi);
+app.use(SERVER_STATUS_PATH, edgeCachedApi);
+
+// Maintenance / incident banner. One Riot call per region + language per 5 min (edge cache). When
+// Riot can't be reached the answer is just "no notices": the banner stays hidden, nothing breaks.
+app.get(SERVER_STATUS_PATH, async (c) => {
+  const region = parseRegionCode(c.req.query('region'), 'VN2');
+  if (!region) return c.json({ notices: [] }, 400);
+  const riotClient = new RiotApiClient({
+    apiKey: c.env.RIOT_API_KEY || '',
+    tier: c.env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
+  });
+  try {
+    const data = await riotClient.getPlatformStatus(region);
+    return c.json({ region, notices: toServerStatusNotices(data, newsLang(c.req.query('lang'))) });
+  } catch {
+    return c.json({ region, notices: [] });
+  }
+});
 
 // Auto-written articles (D1), merged with the bundled ones by the client
 /** ?lang= of the news API: a known site language, else Vietnamese. */
@@ -715,10 +735,16 @@ app.get('/api/riot/leaderboard', async (c) => {
   // Riot unreachable (expired dev key, rate limit, outage): the last complete ladder we saved, marked stale.
   // Kept out of the edge cache so the live ladder returns as soon as the key works again.
   const serveSnapshot = async () => {
-    const snap = await readApiSnapshot<{ entries?: unknown[] }>(db, snapshotKey);
+    const snap = await readApiSnapshot<{ entries?: unknown[]; scope?: string }>(db, snapshotKey);
     if (!snap?.body.entries?.length) return null;
     c.header(NO_EDGE_CACHE_HEADER, '1');
-    return c.json({ mode: 'live', entries: snap.body.entries, stale: true, dataUpdatedAt: snap.updatedAt });
+    return c.json({
+      mode: 'live',
+      entries: snap.body.entries,
+      scope: snap.body.scope ?? 'apex',
+      stale: true,
+      dataUpdatedAt: snap.updatedAt,
+    });
   };
   try {
     const lb = await fetchRegionChallengerLeaderboard(riotClient, region);
@@ -732,7 +758,8 @@ app.get('/api/riot/leaderboard', async (c) => {
       lb.mode !== 'live' ||
       (lb.entries ?? []).some((e: { riotId?: string }) => /^(Kỳ Thủ #|Top #)/.test(e.riotId ?? ''));
     if (partial) c.header(NO_EDGE_CACHE_HEADER, '1');
-    else c.executionCtx.waitUntil(writeApiSnapshot(db, snapshotKey, { entries: lb.entries }));
+    else if (lb.entries?.length)
+      c.executionCtx.waitUntil(writeApiSnapshot(db, snapshotKey, { entries: lb.entries, scope: lb.scope }));
     return c.json(lb);
   } catch (err) {
     const fallback = await serveSnapshot();

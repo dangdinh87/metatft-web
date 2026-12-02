@@ -449,6 +449,10 @@ export async function fetchRiotLeaderboard(
   /** Riot unreachable: the server's last saved ladder, taken at dataUpdatedAt (ms) */
   stale?: boolean;
   dataUpdatedAt?: number;
+  /** 'division' = early season, nobody Master+ yet: top of the highest populated divisions */
+  scope?: 'apex' | 'division';
+  /** Riot answered but nobody is ranked high enough yet */
+  empty?: boolean;
 }> {
   const resolvedLang = resolveClientLang(lang);
   const key = `lb:${region.trim().toUpperCase()}:${resolvedLang}`;
@@ -464,6 +468,8 @@ export async function fetchRiotLeaderboard(
         retryAfterSec?: number;
         stale?: boolean;
         dataUpdatedAt?: number;
+        scope?: 'apex' | 'division';
+        empty?: boolean;
       }>(res);
 
       if (res.status === 429 || !res.ok) {
@@ -495,6 +501,8 @@ export async function fetchRiotLeaderboard(
         entries: data.entries,
         error: data.error,
         ...(data.stale ? { stale: true, dataUpdatedAt: data.dataUpdatedAt } : {}),
+        ...(data.scope ? { scope: data.scope } : {}),
+        ...(data.empty ? { empty: true } : {}),
       };
     } catch {
       return { mode: 'demo' };

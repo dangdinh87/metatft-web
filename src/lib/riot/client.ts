@@ -154,6 +154,25 @@ export interface RiotLeagueListDto {
   entries: RiotLeagueItemDto[];
 }
 
+/** tft-status-v1 platform-data (only the fields the site reads) */
+export interface RiotStatusDto {
+  id: number;
+  maintenance_status?: 'scheduled' | 'in_progress' | 'complete' | null;
+  incident_severity?: 'info' | 'warning' | 'critical' | null;
+  titles?: Array<{ locale: string; content: string }>;
+  updates?: Array<{ translations?: Array<{ locale: string; content: string }>; updated_at?: string; created_at?: string }>;
+  archive_at?: string | null;
+  updated_at?: string | null;
+  created_at?: string;
+}
+
+export interface RiotPlatformStatusDto {
+  id: string;
+  name: string;
+  maintenances: RiotStatusDto[];
+  incidents: RiotStatusDto[];
+}
+
 export interface RiotLeagueEntryDto {
   puuid?: string;
   leagueId?: string;
@@ -445,6 +464,12 @@ export class RiotApiClient {
     });
   }
 
+  /** TFT server status: active maintenances and incidents (tft-status-v1) */
+  async getPlatformStatus(region: RegionCode): Promise<RiotPlatformStatusDto> {
+    const { platform } = this.getRouting(region);
+    return this.getJson<RiotPlatformStatusDto>(`https://${platform}/tft/status/v1/platform-data`);
+  }
+
   async getLeagueByTier(
     region: RegionCode,
     tier: 'challenger' | 'grandmaster' | 'master' = 'challenger'
@@ -490,6 +515,18 @@ export class RiotApiClient {
     return this.getJson<RiotSummonerDto>(
       `https://${platform}/tft/summoner/v1/summoners/${encodeURIComponent(summonerId)}`
     );
+  }
+
+  /**
+   * The server a player plays TFT on (account-v1 region/by-game), as one of our region codes; null when
+   * Riot names a server the site doesn't cover. Any regional cluster answers for every player.
+   */
+  async getActiveTftRegion(region: RegionCode, puuid: string): Promise<RegionCode | null> {
+    const { accountRegional } = this.getRouting(region);
+    const res = await this.getJson<{ region?: string }>(
+      `https://${accountRegional}/riot/account/v1/region/by-game/tft/by-puuid/${encodeURIComponent(puuid)}`
+    );
+    return res.region ? parseRegionCode(res.region, 'VN2') : null;
   }
 
   async getAccountByRiotId(

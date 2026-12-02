@@ -30,6 +30,9 @@ import type {
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { formatTimeAgo } from '../../utils/timeAgo';
+import { buildSitePath } from '../../lib/seo/site-routes';
+import { langFromPathname } from '../../lib/seo/site-config';
+import { LadderNotOpenYet } from './ladder-not-open-yet';
 import {
   fetchRiotLeaderboard,
   fetchTftPlayer,
@@ -383,6 +386,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     onViewModeChange?.(viewMode);
   }, [viewMode, onViewModeChange]);
   const [activeRegion, setActiveRegion] = useState<RegionCode>(regionProp ?? 'VN2');
+  /** Set when the last lookup moved to the player's own server (the picked one was wrong) */
+  const [switchedFromRegion, setSwitchedFromRegion] = useState<RegionCode | null>(null);
   // Compare mode (two Riot IDs); a shared link carries them as ?vs=A&vs=B. `ids` seeds the form.
   const [compare, setCompare] = useState<{ ids: [string, string] | null } | null>(() => {
     const ids = typeof window !== 'undefined' ? readCompareIds(window.location.search) : null;
@@ -404,6 +409,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   const [leaderboardIsDemo, setLeaderboardIsDemo] = useState(false);
   /** Set when the server answered with its saved ladder because Riot was unreachable */
   const [leaderboardSavedAt, setLeaderboardSavedAt] = useState<number | null>(null);
+  /** 'division' = early season: nobody Master+ yet, rows come from the highest populated divisions */
+  const [leaderboardScope, setLeaderboardScope] = useState<'apex' | 'division'>('apex');
+  /** Riot answered, nobody is ranked yet (first hours of a set): an empty state, not an error */
+  const [leaderboardEmpty, setLeaderboardEmpty] = useState(false);
   const [loadingLb, setLoadingLb] = useState(false);
   const [lbFailed, setLbFailed] = useState(false);
   const lbSeqRef = useRef(0);
@@ -436,8 +445,12 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
       if (seq !== reqSeqRef.current) return;
 
       if (res.mode === 'live' && res.profile) {
-        setProfile(normalizeProfileItems(res.profile, reg));
-        onPlayerLoaded?.(res.profile.riotId || trimmed, reg);
+        // The server finds the player's own TFT server: follow it when the picked one was wrong
+        const loadedRegion = res.profile.region && res.profile.region !== reg ? res.profile.region : reg;
+        setSwitchedFromRegion(loadedRegion !== reg ? reg : null);
+        if (loadedRegion !== reg) changeRegion(loadedRegion);
+        setProfile(normalizeProfileItems(res.profile, loadedRegion));
+        onPlayerLoaded?.(res.profile.riotId || trimmed, loadedRegion);
       } else if (res.mode === 'error') {
         setProfile(null);
         const rawErr = res.error || '';
@@ -465,6 +478,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     const seq = ++lbSeqRef.current;
     setLoadingLb(true);
     setLbFailed(false);
+    setLeaderboardEmpty(false);
     try {
       const res = await fetchRiotLeaderboard(reg);
       if (seq !== lbSeqRef.current) return;
@@ -472,11 +486,14 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         setLeaderboard(res.entries);
         setLeaderboardIsDemo(res.mode !== 'live');
         setLeaderboardSavedAt(res.stale && res.dataUpdatedAt ? res.dataUpdatedAt : null);
+        setLeaderboardScope(res.scope ?? 'apex');
       } else {
-        // Riot unreachable (e.g. the dev key expired): say so, never show a made-up ladder
+        // Riot unreachable (e.g. the dev key expired): say so, never show a made-up ladder.
+        // Riot reachable but nobody ranked yet: the empty state instead.
         setLeaderboard([]);
         setLeaderboardIsDemo(false);
-        setLbFailed(res.mode !== 'live');
+        setLeaderboardEmpty(res.mode === 'live' && Boolean(res.empty));
+        setLbFailed(res.mode !== 'live' || !res.empty);
       }
     } catch {
       if (seq === lbSeqRef.current) {
@@ -632,6 +649,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   const goldSuffix = tx('g', 'v');
 
   const sectionTitle = 'text-[13px] font-semibold text-[#F3F4F6]';
+  /** Secondary action at full size (empty / error states) */
+  const quietActionBtn =
+    'h-9 px-3.5 rounded-[8px] text-[13px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] inline-flex items-center cursor-pointer transition-colors';
   const ghostBtn =
     'h-7 px-2.5 rounded-[8px] text-[11px] font-medium bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors';
 
@@ -643,7 +663,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     endgame: tx('Endgame', 'Cuối trận'),
   };
 
-  const mixedTiers = new Set(leaderboard.map((r) => r.tierKey)).size > 1;
+  const earlySeasonLadder = leaderboardScope === 'division' && leaderboard.length > 0;
+  // Early-season rows always carry a tier + division (Lục Bảo IV), even when they share one tier
+  const mixedTiers = earlySeasonLadder || new Set(leaderboard.map((r) => r.tierKey)).size > 1;
   // Riot's ladder keeps the last set's standings for a while after a launch
   const [ladderMayBeStale] = useState(
     () => LIVE_SET_RANKED_START_MS > 0 && Date.now() < LIVE_SET_RANKED_START_MS + LADDER_RESET_GRACE_MS
@@ -668,7 +690,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 className="w-5 h-5 object-contain"
               />
             )}
-            {tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })}
+            {earlySeasonLadder
+              ? tx('Top {region}', 'Top {region}', { region: activeRegionName })
+              : tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })}
           </h2>
           <span className="text-[12px] text-[#9CA3AF]">
             {leaderboardSavedAt !== null &&
@@ -677,7 +701,16 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
               })}
           </span>
         </div>
-        {ladderMayBeStale && (
+        {earlySeasonLadder && (
+          <p className="pb-2 text-[12px] text-[#8B919C]">
+            {tx(
+              'Set {set} just opened: nobody is Master yet. Ranked by the highest tiers so far.',
+              'Mùa {set} mới mở, chưa ai lên Cao Thủ. Bảng xếp theo bậc cao nhất hiện có.',
+              { set: LIVE_SET_NUMBER }
+            )}
+          </p>
+        )}
+        {ladderMayBeStale && !earlySeasonLadder && !leaderboardEmpty && leaderboard.length > 0 && (
           <p className="pb-2 text-[12px] text-[#8B919C]">
             {tx(
               'Set {set} just launched: until Riot resets the ladder, it may still show last set\'s standings.',
@@ -758,7 +791,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                           {getRegaliaUrl(row.tierKey) && (
                             <img src={getRegaliaUrl(row.tierKey)} alt="" className="w-4 h-4 object-contain" />
                           )}
-                          {locTierName(row.tierKey)}
+                          {/* tierKey is the English tier name (Challenger, Emerald…): localize via rank.* */}
+                          {t(`rank.${row.tierKey.toUpperCase()}`)}
+                          {row.division ? ` ${row.division}` : ''}
                         </span>
                       </td>
                     )}
@@ -779,10 +814,28 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
           {leaderboard.length === 0 && loadingLb && (
             <LoadingStatus label={tx('Loading the ladder', 'Đang tải bảng xếp hạng')} />
           )}
-          {leaderboard.length === 0 && !loadingLb && (
-            <p className="px-2 py-8 text-center text-[12px] text-[#9CA3AF]">
-              {lbFailed ? riotUnavailable() : tx('No data yet.', 'Chưa có dữ liệu.')}
-            </p>
+          {leaderboard.length === 0 && !loadingLb && leaderboardEmpty && (
+            <LadderNotOpenYet
+              setNumber={LIVE_SET_NUMBER}
+              compsHref={buildSitePath({ lang: langFromPathname(window.location.pathname), tab: 'comps', detail: null }).pathname}
+              onLookup={() => setViewMode('profile')}
+            />
+          )}
+          {leaderboard.length === 0 && !loadingLb && !leaderboardEmpty && (
+            <div className="px-2 pt-14 pb-10 text-center">
+              <p className="text-[17px] font-semibold text-[#F3F4F6]">
+                {lbFailed ? tx('Riot is not responding', 'Riot đang không phản hồi') : tx('No data yet', 'Chưa có dữ liệu')}
+              </p>
+              <p className="mt-1.5 mb-4 text-[13px] text-[#9CA3AF]">
+                {tx(
+                  'The ladder comes straight from Riot. Try again in a few minutes.',
+                  'Bảng xếp hạng lấy trực tiếp từ Riot. Thử lại sau ít phút.'
+                )}
+              </p>
+              <button type="button" className={quietActionBtn} onClick={() => loadLeaderboard(activeRegion)}>
+                {tx('Try again', 'Thử lại')}
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -843,6 +896,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] mt-0.5">
                     {profile.region}
+                    {switchedFromRegion &&
+                      ` · ${tx('Found on this server, not {from}', 'Tự chuyển từ {from}', {
+                        from: regionName(t(`region.${switchedFromRegion}`)),
+                      })}`}
                     {/* Riot unreachable: this is the last copy the site holds */}
                     {profile.stale && profile.dataUpdatedAt
                       ? ` · ${tx('Updated {ago}', 'Cập nhật {ago}', {
@@ -1433,8 +1490,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         variant="empty-search"
         title={tx('Enter a Riot ID', 'Nhập Riot ID để tra cứu')}
         subtitle={tx(
-          'For example Name#TAG. Choose the matching server first.',
-          'Ví dụ Tên#TAG. Chọn đúng máy chủ trước khi tra cứu.'
+          'For example Name#TAG. The server is found for you.',
+          'Ví dụ Tên#TAG. Máy chủ được tự nhận.'
         )}
         actionLabel={tx('View {region} ladder', 'Xem bảng xếp hạng {region}', { region: activeRegionName })}
         onAction={() => setViewMode('leaderboard')}
@@ -1531,7 +1588,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             { value: 'profile', label: tx('Profile', 'Hồ sơ') },
             {
               value: 'leaderboard',
-              label: tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName }),
+              label: earlySeasonLadder
+                ? tx('Top {region}', 'Top {region}', { region: activeRegionName })
+                : tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName }),
             },
           ]}
         />
@@ -1555,9 +1614,9 @@ const EstimateTag: React.FC = () => (
   </span>
 );
 
-/** Riot's API is unreachable (expired dev key, outage): an honest message, never sample data. */
+/** Riot's API is unreachable (expired dev key, outage): an honest message, never sample data. Copy names our system, not Riot (owner, 2026-12-02). */
 function riotUnavailable(): string {
-  return tx("Couldn't reach Riot right now. Try again in a few minutes.", 'Chưa lấy được dữ liệu từ Riot. Thử lại sau ít phút.');
+  return tx("The system couldn't load the data. Try again in a few minutes.", 'Hệ thống chưa lấy được dữ liệu. Thử lại sau ít phút.');
 }
 
 const SampleNotice: React.FC<{ text: string }> = ({ text }) => (
