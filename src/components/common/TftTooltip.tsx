@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { ChampionImage } from './ChampionImage';
+import { AbilityDescription } from './ability-description';
 import { createPortal } from 'react-dom';
 import {
   augmentById,
@@ -25,7 +26,7 @@ import type { Champion, TftItem } from '../../types/tft';
 import { getUnitGoldValue } from '../../utils/tftGold';
 import type { DetailEntityKind } from '../details/detailTypes';
 import { EntityLink } from './EntityLink';
-import { HexCrestLogo, TftGoldStackIcon } from './TftIcons';
+import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
 import { traitTierFill } from '../primitives/TraitTierChip';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
@@ -819,48 +820,6 @@ export interface ChampionTooltipTriggerProps {
   children: React.ReactNode;
 }
 
-/** Small line glyphs for the champion stat grid (in-game style: icon + value). */
-const glyph = (d: string) => (
-  <svg viewBox="0 0 16 16" className="w-full h-full" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d={d} />
-  </svg>
-);
-const StatGlyph = {
-  ad: glyph('M3 13 11.5 4.5M11.5 4.5 13 3M9 2.5l4.5 4.5M3 13l-.5.5M4.5 9.5l2 2'),
-  as: glyph('M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z'),
-  armor: glyph('M8 1.5 2.5 3.5v4c0 3.4 2.4 5.9 5.5 7 3.1-1.1 5.5-3.6 5.5-7v-4z'),
-  mr: glyph('M8 1.5 2.5 3.5v4c0 3.4 2.4 5.9 5.5 7 3.1-1.1 5.5-3.6 5.5-7v-4zM8 5v5M5.5 7.5h5'),
-  crit: glyph('M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M8 5.5A2.5 2.5 0 1 0 8 10.5 2.5 2.5 0 0 0 8 5.5z'),
-  range: glyph('M2 14 14 2M14 2H9M14 2v5M2 14l2.5-.5L2.5 11.5z'),
-  mana: glyph('M8 1.5C6 4.5 3.5 7.2 3.5 10a4.5 4.5 0 0 0 9 0c0-2.8-2.5-5.5-4.5-8.5z'),
-};
-
-/** "25/38/124" → the value for this star level in bold gold, the others dimmed. */
-export function highlightStarValues(text: string, stars: number): React.ReactNode[] {
-  const idx = Math.min(Math.max(stars, 1), 3) - 1;
-  const out: React.ReactNode[] = [];
-  const re = /(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)\/(\d+(?:[.,]\d+)?%?)/g;
-  let last = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index));
-    const vals = [m[1], m[2], m[3]];
-    out.push(
-      <span key={m.index} className="font-mono-num">
-        {vals.map((v, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && <span className="text-[#5B616C]">/</span>}
-            <span className={i === idx ? 'text-[#F5C451] font-semibold' : 'text-[#6B717C]'}>{v}</span>
-          </React.Fragment>
-        ))}
-      </span>
-    );
-    last = m.index + m[0].length;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
-}
-
 /** Trait icon on a filled dark hexagon (no rim): the game's trait badge, readable over any splash. */
 export const TraitHexBadge: React.FC<{ icon?: string; className?: string }> = ({ icon, className = 'w-6 h-6' }) => (
   <span
@@ -926,10 +885,10 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
           <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }} />
           <ChampionImage
             championId={champ.apiName}
-            kind="splash"
+            kind="hero"
             hideMissing
             alt=""
-            className="absolute inset-0 w-full h-full object-cover object-[62%_20%]"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
           />
           <div
             aria-hidden="true"
@@ -992,13 +951,13 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
               <span className="text-[13px] font-semibold text-[#F3F4F6] truncate">{abilityName(champ)}</span>
               {st && st.mana > 0 && (
                 <span className="ml-auto shrink-0 inline-flex items-center gap-1 text-[12px] font-mono-num text-[#D1D5DB]">
-                  <span className="w-3 h-3 text-[#60A5FA]">{StatGlyph.mana}</span>
+                  <TftStatIcon stat="mana" className="w-3.5 h-3.5" />
                   {st.initialMana}/{st.mana}
                 </span>
               )}
             </div>
             <p className="mt-2 text-[12.5px] leading-[1.55] text-[#D1D5DB] line-clamp-6 whitespace-pre-line">
-              {highlightStarValues(abilityDesc(champ), stars)}
+              <AbilityDescription text={abilityDesc(champ)} stars={stars} />
             </p>
           </div>
         )}
@@ -1006,7 +965,7 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
         {itemRow.length > 0 && (
           <div className="px-3.5 pt-3 pb-3 flex items-center gap-2">
             <span className="text-[11px] text-[#8B919C] shrink-0">
-              {equippedList.length > 0 ? tx('Items', 'Trang bị') : tx('Best items', 'Nên cầm')}
+              {equippedList.length > 0 ? tx('Build in this comp', 'Đồ trong đội hình') : tx('Best items', 'Nên cầm')}
             </span>
             <div className="flex items-center gap-1.5">
               {itemRow.map((it, idx) => (

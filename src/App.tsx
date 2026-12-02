@@ -727,7 +727,6 @@ export function App() {
         leaderboardActive={activeTab === 'players' && leaderboardOpen}
         onPreloadTab={preloadPageChunk}
         region={region}
-        onRegionChange={setRegion}
         onQuickPlayerSearch={handleQuickPlayerSearch}
         onOpenCommandPalette={() => setCmdOpen(true)}
       />
@@ -777,6 +776,7 @@ export function App() {
                 <>
                   <MetaCompsPage
                     region={region}
+                    onRegionChange={setRegion}
                     rankFilter={rankFilter}
                     onRankFilterChange={setRankFilter}
                     onOpenInBuilder={handleOpenInBuilder}
@@ -787,6 +787,7 @@ export function App() {
               {activeTab === 'explorer' && (
                 <StatsExplorerPage
                   region={region}
+                  onRegionChange={setRegion}
                   rankFilter={rankFilter}
                   onRankFilterChange={setRankFilter}
                   onOpenInBuilder={handleOpenInBuilder}

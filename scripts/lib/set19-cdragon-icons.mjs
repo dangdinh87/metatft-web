@@ -7,8 +7,12 @@ import path from 'node:path';
 
 export const AUGMENT_PLACEHOLDER = '/tft/augment-unknown.svg';
 
-/** True for an icon that is a stand-in, not real art: empty, the "?" augment tile or a generated data: SVG. */
-export const isPlaceholderIcon = (icon) => !icon || icon === AUGMENT_PLACEHOLDER || icon.startsWith('data:');
+/**
+ * True for an icon that is a stand-in, not real art: empty, the "?" augment tile, a generated data: SVG,
+ * or Riot's own "missing-t1/2/3.png" hexcore tile (what the client data points at before an augment's art lands).
+ */
+export const isPlaceholderIcon = (icon) =>
+  !icon || icon === AUGMENT_PLACEHOLDER || icon.startsWith('data:') || /\/hexcore\/missing-t\d\.png$/.test(icon);
 
 export function readSet19IconManifest(root) {
   const file = path.join(root, 'scripts/data/set19-cdragon-icons.json');
@@ -17,7 +21,8 @@ export function readSet19IconManifest(root) {
 
 /**
  * Mutates `dataset`. Policy per kind:
- * - augments, items: fill placeholders only (existing real art stays as is)
+ * - augments, items: fill placeholders; an entry from an explicit override (`override: true`) or a Set 19
+ *   restyle of an older-set augment icon (`restyle: true`) also replaces existing art
  * - abilities: always prefer the TFT client's own ability icon over wiki/LoL-spell fallbacks
  * Returns counts of what changed.
  */
@@ -25,10 +30,17 @@ export function applySet19CdragonIcons(dataset, manifest) {
   const counts = { augments: 0, items: 0, abilities: 0 };
   if (!manifest) return counts;
   const icon = (kind, apiName) => manifest.entries?.[kind]?.[apiName]?.icon;
+  // override: a reviewed mapping; restyle: an older-set icon swapped for its Set 19 tier-material render
+  // A stale file from an earlier sync (/art/set19-icons/…) is ours too, so the current render replaces it.
+  const fills = (kind, x) =>
+    isPlaceholderIcon(x.icon) ||
+    x.icon?.startsWith('/art/set19-icons/') ||
+    manifest.entries?.[kind]?.[x.apiName]?.override === true ||
+    manifest.entries?.[kind]?.[x.apiName]?.restyle === true;
 
   for (const augment of dataset.augments ?? []) {
     const next = icon('augments', augment.apiName);
-    if (next && isPlaceholderIcon(augment.icon)) {
+    if (next && next !== augment.icon && fills('augments', augment)) {
       augment.icon = next;
       delete augment.iconPending;
       counts.augments++;
@@ -36,7 +48,7 @@ export function applySet19CdragonIcons(dataset, manifest) {
   }
   for (const item of dataset.items ?? []) {
     const next = icon('items', item.apiName);
-    if (next && isPlaceholderIcon(item.icon)) {
+    if (next && next !== item.icon && fills('items', item)) {
       item.icon = next;
       counts.items++;
     }

@@ -125,7 +125,7 @@ export default function NewsListPage() {
           </div>
         ) : official.length === 0 ? (
           <p className="mt-3 text-[13px] text-[#848B98]">
-            {tx("Riot's news page is not reachable right now.", 'Chưa tải được tin từ trang của Riot, thử lại sau nhé.')}
+            {tx("The system couldn't load the news right now.", 'Hệ thống chưa tải được tin, thử lại sau nhé.')}
           </p>
         ) : (
           <ul className="mt-4 grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">

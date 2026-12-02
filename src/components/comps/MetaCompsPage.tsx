@@ -1,5 +1,13 @@
 import { ChampionImage } from '../common/ChampionImage';
-import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
 import {
@@ -7,9 +15,7 @@ import {
   calculateSynergies,
   champById,
   getCostColor,
-  getPlaceTextColor,
   itemById,
-  mirrorBoardUnits,
   adoptObservedPatch,
   resolveCanonicalItemId,
   tftData,
@@ -18,49 +24,35 @@ import { applyClientSeo } from '../../lib/seo/apply-client-seo';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
-  ActiveTrait,
-  Augment,
   BoardUnit,
-  Champion,
-  ItemComboStat,
   MetaComp,
   MetaSyncStatus,
-  PlaystyleTag,
   StatsRegion,
-  TftWisp,
   TierRank,
 } from '../../types/tft';
 import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
-import { EntityLink } from '../common/EntityLink';
+import { CompDetailTabs } from './comp-detail-tabs';
+import { CompFullscreenView } from './comp-fullscreen-view';
+import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { FittedTraitRow } from './fitted-trait-row';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { DifficultyBadge, PlaystyleBadge } from './comp-badges';
-import { HexBoard } from '../common/HexBoard';
-import { CompQuickStartPanel } from './CompQuickStartPanel';
 import { PatchTrendChip } from './comp-signals-ui';
-import { PositioningNote, RevealRow, SortDirectionButton, TierStrip } from './comp-list-ui';
-import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
-import { CompEconomyPanel } from './comp-economy-panel';
-import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
-import { CompItemsPanel, type CompItemHolder } from './comp-items-panel';
+import { RevealRow, SortDirectionButton, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
-import { parseLevelPlan } from '../../lib/comp-level-plan';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
   CheckIcon,
   ChevronIcon,
   CopyIcon,
-  ExternalLinkIcon,
   FilterIcon,
-  GuideIcon,
   LinkIcon,
-  MirrorIcon,
   PinIcon,
 } from '../common/ui-icons';
-import { ChampionTooltipTrigger } from '../common/TftTooltip';
+import { ChampionTooltipTrigger, HintTooltip as ExplainTooltip } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { HintTooltip } from '../primitives/HintTooltip';
@@ -69,51 +61,47 @@ import { FrameProgressBar } from '../primitives/loading-states';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
+import { RegionFilterSelect } from '../region-filter-select';
 import type { RankFilter } from '../Navbar';
 import {
-  AP_CORE_ITEM_IDS,
   evaluateCompItemBagFit,
   getCompCoreRoles,
   ItemBagOptimizer,
   MAX_BAG_SLOTS,
-  suggestCarryAltItems,
-  suggestTankAltItems,
   type CompBagFit,
 } from './ItemBagOptimizer';
 import { formatTimeAgo } from '../../utils/timeAgo';
-import { ACTIVE_SET, LIVE_SET_NUMBER, onActiveSetChange } from '../../data/set-registry';
-import { buildSearchHaystack, countMatchingTerms, matchesAllTerms, parseSearchTerms } from './comp-search';
+import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
+import {
+  buildSearchHaystack,
+  countMatchingTerms,
+  matchesAllTerms,
+  parseSearchTerms,
+} from './comp-search';
 import { aliasesOf } from '../../lib/tft-aliases';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
-import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
+import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
+  onRegionChange?: (region: StatsRegion) => void;
   rankFilter?: string;
   onRankFilterChange?: (rank: RankFilter) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
 }
 
 type SortKey = 'bagFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
-/** Columns whose best-first order runs from low to high numbers (avg place, tier S→D, biggest climb); the rest run high to low. */
-const SORT_BEST_FIRST_ASCENDING: Record<SortKey, boolean> = {
-  bagFit: false,
-  avgPlace: true,
-  tier: true,
-  top4Rate: false,
-  winRate: false,
-  pickRate: false,
-  trend: true,
+/** The order each sort shows, best-first then reversed, in words that fit that stat (the sort names carry no direction). */
+const SORT_ORDER_WORDS: Record<SortKey, () => [best: string, worst: string]> = {
+  tier: () => [tx('S to D', 'S → D'), tx('D to S', 'D → S')],
+  avgPlace: () => [tx('Best first', 'Tốt nhất trước'), tx('Worst first', 'Kém nhất trước')],
+  top4Rate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
+  winRate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
+  pickRate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
+  trend: () => [tx('Biggest climb first', 'Lên hạng mạnh nhất trước'), tx('Biggest drop first', 'Tụt hạng mạnh nhất trước')],
+  bagFit: () => [tx('Best fit first', 'Hợp nhất trước'), tx('Worst fit first', 'Ít hợp nhất trước')],
 };
-type DrawerTab = 'quickstart' | 'board' | 'bis' | 'economy' | 'augments';
-
-const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon);
-let FIVE_COST_CHAMPS = fiveCostChamps();
-onActiveSetChange(() => {
-  FIVE_COST_CHAMPS = fiveCostChamps();
-});
-
 function compRequiresEmblem(comp: MetaComp): boolean {
   return comp.units.some((u) =>
     u.items.some((id) => resolveCanonicalItemId(id).includes('Emblem') || id.includes('Emblem'))
@@ -183,248 +171,6 @@ function getCompText(comp: MetaComp, lang: Language): {
   };
 }
 
-function localizeContested(contested: MetaComp['contested'], lang: Language): string {
-  if (!contested) return '—'; // unobserved guide: the rating comes from a pick rate
-  if (lang === 'vi') return contested;
-  if (contested === 'Cao') return 'High';
-  if (contested === 'Trung bình') return 'Medium';
-  return 'Low';
-}
-
-function suggestLv9CapUnits(
-  comp: MetaComp,
-  synergies: ActiveTrait[],
-  lang: Language
-): { champ: Champion; sharedTrait?: string }[] {
-  const placedIds = new Set(comp.units.map((u) => u.champId));
-  const synergyByTrait = new Map<string, ActiveTrait>(
-    synergies.map((s) => [s.trait.name, s])
-  );
-
-  const utilityBonus: Record<string, number> = {
-    DA_18_Ivern: 18,
-    DA_Taric18: 16,
-    DA_Lux18_Base: 14,
-    DA_18_Maokai: 13,
-    DA_18_Alune: 12,
-    DA_18_GnarSmall: 10,
-    DA_18_Kennen: 10,
-    DA_18_Ashe: 10,
-    DA_Draven18: 8,
-  };
-
-  const hasRiftbeast = synergyByTrait.has('Quái Rừng');
-
-  const scored = FIVE_COST_CHAMPS.filter((c) => !placedIds.has(c.apiName)).map((c) => {
-    let score = utilityBonus[c.apiName] ?? 6;
-    let bestTrait: string | undefined;
-
-    if (c.apiName === 'DA_18_ElderDragon') {
-      score += hasRiftbeast ? 52 : -30;
-      if (hasRiftbeast) bestTrait = lang === 'en' ? 'Riftbeast' : 'Quái Rừng';
-    }
-
-    for (let idx = 0; idx < c.traits.length; idx++) {
-      const tName = c.traits[idx];
-      const tDisplay = lang === 'en' ? c.traitsEn?.[idx] || tName : tName;
-      const syn = synergyByTrait.get(tName);
-      if (!syn) continue;
-      if (syn.nextBreakpoint !== null && syn.count + 1 >= syn.nextBreakpoint) {
-        score += 40;
-        bestTrait = `${tDisplay} (${syn.nextBreakpoint})`;
-      } else {
-        score += 22;
-        if (!bestTrait) bestTrait = tDisplay;
-      }
-    }
-
-    if (!bestTrait && c.traits.length > 0) {
-      bestTrait = lang === 'en' ? c.traitsEn?.[0] || c.traits[0] : c.traits[0];
-    }
-
-    return { champ: c, score, sharedTrait: bestTrait };
-  });
-
-  scored.sort((a, b) => b.score - a.score || a.champ.avgPlace - b.champ.avgPlace);
-  return scored.slice(0, 3).map(({ champ, sharedTrait }) => ({ champ, sharedTrait }));
-}
-
-function buildPositioningTip(
-  comp: MetaComp,
-  carryUnit: BoardUnit,
-  lang: Language,
-  carryChamp?: Champion,
-  tankChamp?: Champion
-): { badge: string; text: string } {
-  const carryName =
-    lang === 'en'
-      ? carryChamp?.nameEn || carryChamp?.name || 'Carry'
-      : carryChamp?.name || 'Chủ lực';
-  const tankName =
-    lang === 'en'
-      ? tankChamp?.nameEn || tankChamp?.name || 'Frontline'
-      : tankChamp?.name || 'tuyến đầu';
-  const range = carryChamp?.stats.range ?? 1;
-
-  const isCovenCenter =
-    carryUnit.row === 2 &&
-    comp.units.some((u) => champById.get(u.champId)?.traits.includes('Tiên Hắc Ám'));
-
-  if (isCovenCenter) {
-    return {
-      badge: tx('Range {range} · Row 3 Coven Pocket', 'Tầm {range} ô · Trục Giữa Hàng 3', { range }),
-      text: tx(
-        'Keep {carry} centered in the Coven triangle to absorb Leader mana surges and maximize spell coverage; anchor {tank} directly ahead to soak initial aggro.',
-        'Đặt {carry} ở ô trung tâm giữa khung Tiên Hắc Ám để nhận bùa Thủ Lĩnh hồi năng lượng và phủ kỹ năng diện rộng; giữ {tank} chắn trực diện ngay phía trước để hút mục tiêu đầu giao tranh.',
-        { carry: carryName, tank: tankName }
-      ),
-    };
-  }
-
-  if (range >= 3) {
-    const isSpellSniper =
-      carryChamp?.apiName === 'DA_Lux18_Base' ||
-      carryChamp?.role === 'APCaster' ||
-      carryUnit.items.some((id) => AP_CORE_ITEM_IDS.has(resolveCanonicalItemId(id)));
-
-    if (isSpellSniper) {
-      return {
-        badge: tx('Range {range} · Row 4 Diagonal Snipe', 'Tầm {range} ô · góc hàng 4', { range }),
-        text: tx(
-          'Corner {carry} in Row 4 diagonal from the enemy carry to maximize piercing spell angles; place a bait unit adjacent against assassins and stack {tank} on the weak side.',
-          'Xếp {carry} ở góc hàng 4, chéo với chủ lực đối thủ để kỹ năng bắn xuyên hàng. Đặt 1 tướng phụ cạnh bên để chặn sát thủ, cho {tank} đứng cùng cánh.',
-          { carry: carryName, tank: tankName }
-        ),
-      };
-    }
-
-    return {
-      badge: tx('Range {range} · Same-Side Focus Fire', 'Tầm {range} ô · Góc Hàng 4 Cùng Cánh Tank', { range }),
-      text: tx(
-        'Position {carry} in the Row 4 corner on the same side as {tank} to focus targets affected by Armor/MR shred; use Mirror to flip corners against Lux or Ezreal snipes.',
-        'Giữ {carry} ở góc hàng 4 cùng bên với {tank} để bắn xuyên mục tiêu đã bị bào giáp/kháng phép; dùng nút Lật góc đảo sang cánh đối diện nếu do thám thấy sát thủ hoặc kỹ năng chéo góc (Lux, Ezreal).',
-        { carry: carryName, tank: tankName }
-      ),
-    };
-  }
-
-  return {
-    badge: tx('Range {range} · Row 1–2 Flank Wrap', 'Tầm {range} ô · rìa cánh hàng 1–2', { range }),
-    text: tx(
-      'Place {carry} on the outer edge of Row 1–2 beside {tank} so {tank} takes initial target lock, allowing {carry} to wrap onto the enemy backline safely.',
-      'Xếp {carry} ở rìa cánh hàng 1–2 ngay sát {tank} để né đợt khóa mục tiêu đầu tiên, tạo góc vòng cánh luồn thẳng vào tuyến sau địch ngay khi hàng thủ đối phương bị kéo nhịp.',
-      { carry: carryName, tank: tankName }
-    ),
-  };
-}
-
-interface EconomyTimingStep {
-  stage: string;
-  lv: string;
-  gold: string;
-  note: string;
-}
-
-function templateLevelTimings(playstyle: PlaystyleTag): EconomyTimingStep[] {
-  if (playstyle === 'Fast 9') {
-    return [
-      { stage: '2-1', lv: 'Lv 4', gold: tx('10g+', '10v+'), note: tx('Play strongest board / Win streak', 'Giữ máu / Đánh chuỗi thắng') },
-      { stage: '2-5', lv: 'Lv 5', gold: tx('20g+', '20v+'), note: tx('Push tempo & Slam carry items', 'Kích hệ sớm & Ghép đồ luôn') },
-      { stage: '3-2', lv: 'Lv 6', gold: tx('50g', '50v'), note: tx('Hold max 50g interest floor', 'Giữ mốc 50v tối đa lợi tức') },
-      { stage: '4-2', lv: 'Lv 8', gold: tx('30g+', '30v+'), note: tx('Light stabilize roll if low HP', 'Roll nhẹ giữ máu nếu thấp HP') },
-      { stage: '5-2', lv: 'Lv 9', gold: tx('Roll → 0g', 'Xả → 0v'), note: tx('Cap board with 2★ 5-costs', 'Xoay dàn chủ lực 5v 2★') },
-    ];
-  }
-  if (playstyle === 'Slow Roll 5') {
-    return [
-      { stage: '2-1', lv: 'Lv 3', gold: tx('10g+', '10v+'), note: tx('Never buy XP; hold pairs', 'Không mua XP, bắt cặp 1 vàng') },
-      { stage: '2-5', lv: 'Lv 4', gold: tx('30g+', '30v+'), note: tx('Loss streak cleanly for carousel', 'Tích lợi tức & ưu tiên đi chợ') },
-      { stage: '3-1', lv: 'Lv 5', gold: tx('>50g Roll', 'Roll >50v'), note: tx('Slow Roll above 50g for 1g 3★', 'Slow Roll >50v dát vàng 1v 3★') },
-      { stage: '4-1', lv: 'Lv 6–7', gold: tx('20g+', '20v+'), note: tx('Finish 3★ then push levels', 'Chốt 3★ rồi đẩy cấp kẹp hệ') },
-      { stage: '5-1', lv: 'Lv 8', gold: tx('Cap', 'Hoàn thiện'), note: tx('Add high-cost trait synergies', 'Kẹp thêm tướng 4–5v cuối trận') },
-    ];
-  }
-  if (playstyle.startsWith('Slow Roll')) {
-    const targetLv = playstyle.replace('Slow Roll ', '');
-    const rollStage = targetLv === '6' ? '3-2' : targetLv === '7' ? '3-5 / 4-1' : '4-2';
-    return [
-      { stage: '2-1', lv: 'Lv 4', gold: tx('10g+', '10v+'), note: tx('Build econ & Slam core BiS', 'Tích kinh tế & Ghép đồ chuẩn') },
-      { stage: '2-5', lv: 'Lv 5', gold: tx('20g+', '20v+'), note: tx('Field 2★ frontline holders', 'Đưa khung chắn 2★ giữ máu') },
-      { stage: '3-2', lv: 'Lv 6', gold: tx('50g', '50v'), note: tx('Stabilize mid-game synergies', 'Ổn định khung Tộc/Hệ giữa trận') },
-      { stage: rollStage, lv: `Lv ${targetLv}`, gold: tx('>50g Roll', 'Roll >50v'), note: tx('Slow Roll >50g to hit 3★ carry', 'Slow Roll >50v kiếm chủ lực 3★') },
-      { stage: '5-1', lv: 'Lv 8–9', gold: tx('Cap', 'Đẩy cấp'), note: tx('Push levels once 3★ is online', 'Lên cấp kẹp tướng 5v khóa bài') },
-    ];
-  }
-
-  return [
-    { stage: '2-1', lv: 'Lv 4', gold: tx('10g+', '10v+'), note: tx('Itemize early 2★ carry holder', 'Lắp đồ sớm trên tướng giữ hộ') },
-    { stage: '2-5', lv: 'Lv 5', gold: tx('20g+', '20v+'), note: tx('Upgrade frontline & Scout lobby', 'Ổn định tuyến đầu & Check lobby') },
-    { stage: '3-2', lv: 'Lv 6', gold: tx('50g', '50v'), note: tx('Level to 6 while holding 50g', 'Lên cấp 6 giữ lợi tức 50 vàng') },
-    { stage: '4-1 / 4-2', lv: 'Lv 8', gold: tx('Roll → 10g', 'Roll → 10v'), note: tx('Roll deep for 2★ 4-cost core', 'Xả tiền kiếm bộ đôi 4v 2★') },
-    { stage: '5-2', lv: 'Lv 9', gold: tx('50g → Cap', '50v → Cap'), note: tx('Rebuild econ & Cap with 5-cost', 'Hồi tiền lên 9 kẹp tướng 5 vàng') },
-  ];
-}
-
-/**
- * Leveling steps for a comp. Every comp carries its own plan in its guide; the playstyle template used
- * to replace it and could contradict it (template "Lv 9 @ 5-2" for a comp that stops at Lv 8 @ 4-2).
- * The comp's plan drives the steps; the template only lends its gold/tip line to a matching level.
- */
-function getLevelTimings(comp: MetaComp): EconomyTimingStep[] {
-  const template = templateLevelTimings(comp.playstyle);
-  const plan = parseLevelPlan(comp.guide);
-  if (plan.length === 0) return template;
-  return plan.map(({ lv, stage }) => {
-    const t = template.find((x) => x.lv === `Lv ${lv}`);
-    return { stage, lv: `Lv ${lv}`, gold: t?.gold ?? '', note: t?.note ?? '' };
-  });
-}
-
-function resolveKnownItemIds(rawItems: string[]): string[] {
-  const out: string[] = [];
-  for (const rawId of rawItems) {
-    const cid = resolveCanonicalItemId(rawId);
-    const resolved = itemById.has(cid) ? cid : itemById.has(rawId) ? rawId : '';
-    if (resolved) out.push(resolved);
-  }
-  return out;
-}
-
-/** Observed item combos for a unit, exactly as sampled. Empty when the sample has none. */
-function buildUnitBisCombos(comp: MetaComp, unit: BoardUnit): ItemComboStat[] {
-  const live = hasObservedSample(comp) ? comp.bisDeltas?.[unit.champId] ?? [] : [];
-  const out: ItemComboStat[] = [];
-  for (const entry of live) {
-    const items = resolveKnownItemIds(entry.items);
-    if (items.length === 0) continue;
-    out.push({ ...entry, items });
-    if (out.length >= 3) break;
-  }
-  return out;
-}
-
-/** Observed per-item placement deltas for the comp. Empty when the sample has none. */
-function buildCompItemDeltas(
-  comp: MetaComp
-): Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }> {
-  return hasObservedSample(comp) ? (comp.itemDeltas ?? []).slice(0, 8) : [];
-}
-
-function getRecommendedAugmentsByTier(comp: MetaComp): Augment[] {
-  const result: Augment[] = [];
-  const seen = new Set<string>();
-
-  for (const id of comp.bestAugments) {
-    const aug = augmentById.get(id);
-    if (aug && !seen.has(aug.apiName)) {
-      seen.add(aug.apiName);
-      result.push(aug);
-    }
-  }
-
-  // Only the comp's own augments: never pad missing tiers with generic picks unrelated to the comp
-  return result.sort((a, b) => a.tierLevel - b.tierLevel || a.avgPlace - b.avgPlace);
-}
 
 /** Ids + avg places: equal signatures sort the same, so the list can keep its nodes. */
 function compsSignature(list: MetaComp[]): string {
@@ -454,6 +200,7 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
 
 export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   region = 'GLOBAL',
+  onRegionChange,
   rankFilter = 'AUTO',
   onRankFilterChange,
   onOpenInBuilder,
@@ -474,7 +221,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [search, setSearch] = useState('');
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
   const [tierFilter, setTierFilter] = useState<TierRank | 'ALL'>('ALL');
-  const [sortBy, setSortBy] = useState<SortKey>('avgPlace');
+  const [sortBy, setSortBy] = useState<SortKey>('tier');
   // Column whose order the user reversed: any other column starts again from best-first
   const [reversedSort, setReversedSort] = useState<SortKey | null>(null);
   const [bag, setBag] = useState<string[]>([]);
@@ -483,7 +230,17 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [bagTrayOpen, setBagTrayOpen] = useState(false);
   // The trigger alone opens/closes the tray (a non-empty bag used to pin it open: the button did nothing)
   const bagTrayVisible = bagTrayOpen;
-  const [expandedId, setExpandedId] = useState<string | null>(() => getInitialExpandedCompId());
+  // Full-screen comp view (opened from the highlight cards). Its history entry carries `compOverlay`,
+  // so Back closes it and coming back to that entry (e.g. from the builder) reopens it.
+  const [overlay, setOverlay] = useState<{ id: string; rect: DOMRect | null } | null>(() => {
+    const id = typeof window !== 'undefined' ? (window.history.state as { compOverlay?: string } | null)?.compOverlay : undefined;
+    return id ? { id, rect: null } : null;
+  });
+  const overlayOpenRef = useRef(overlay !== null);
+  overlayOpenRef.current = overlay !== null;
+  const [expandedId, setExpandedId] = useState<string | null>(() =>
+    overlay ? null : getInitialExpandedCompId()
+  );
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
   // Pinned comps stay at the top of the list; kept in localStorage so they survive reloads
@@ -544,6 +301,17 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const syncUrlComp = () => {
+      const overlayId = (window.history.state as { compOverlay?: string } | null)?.compOverlay;
+      if (overlayId) {
+        setOverlay((prev) => (prev?.id === overlayId ? prev : { id: overlayId, rect: null }));
+        return;
+      }
+      // Back from the full-screen view: just close it. The page stays where it was (the URL may still hold an
+      // older ?comp from a row opened earlier, which must not expand that row and scroll down to it).
+      if (overlayOpenRef.current) {
+        setOverlay(null);
+        return;
+      }
       const urlCompId = new URLSearchParams(window.location.search).get('comp')?.trim();
       if (urlCompId) {
         setExpandedId(urlCompId);
@@ -573,7 +341,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     setBag((prev) => {
       const next = prev.filter((_, idx) => idx !== index);
       if (next.length < 2) {
-        setSortBy((s) => (s === 'bagFit' ? 'avgPlace' : s));
+        setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
       }
       return next;
     });
@@ -581,7 +349,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
   const handleClearBag = useCallback(() => {
     setBag([]);
-    setSortBy((s) => (s === 'bagFit' ? 'avgPlace' : s));
+    setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
   }, []);
 
   // Precompute Greedy Item Bag Fit across all comps
@@ -609,12 +377,22 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const source = comps.filter((c) => hasObservedSample(c) && !c.lowSample);
     if (source.length === 0) return [];
     const usedIds = new Set<string>();
+    // Comps picked although a better one in the same pool was already featured on an earlier card:
+    // their tooltip says so, otherwise "most top 4s" at 59% sits next to a listed comp at 82%
+    const passedOver = new Set<string>();
     /** First comp of `pool` (already sorted best-first) not featured yet; none → the card is dropped. */
     const take = (pool: MetaComp[]): MetaComp | undefined => {
       const pick = pool.find((c) => !usedIds.has(c.id));
-      if (pick) usedIds.add(pick.id);
+      if (pick) {
+        usedIds.add(pick.id);
+        if (pool[0] && pool[0].id !== pick.id) passedOver.add(pick.id);
+      }
       return pick;
     };
+    const passedOverNote = (c: MetaComp) =>
+      passedOver.has(c.id)
+        ? ' ' + tx('The higher comp is already on another card, so it is not repeated.', 'Đội cao hơn đã có ở thẻ khác nên không lặp lại.')
+        : '';
 
     const topWinComp = take([...source].sort((a, b) => b.winRate - a.winRate || a.avgPlace - b.avgPlace));
     const byTop4 = (a: MetaComp, b: MetaComp) => b.top4Rate - a.top4Rate || a.avgPlace - b.avgPlace;
@@ -624,6 +402,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const bestRerollComp = take(
       [...source]
         .filter((c) => c.playstyle.startsWith('Slow Roll'))
+        // Best = best average placement (the page's main ranking, so the tier badge agrees with the pick)
         .sort((a, b) => a.avgPlace - b.avgPlace || b.top4Rate - a.top4Rate)
     );
     const strong = (c: MetaComp) => c.tier === 'S' || c.tier === 'A';
@@ -640,7 +419,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         label: tx('Most 1st places', 'Top 1 nhiều nhất'),
         metric: `${topWinComp.winRate.toFixed(1)}%`,
         metricCls: 'text-[#F3F4F6]',
-        sub: `${tx('Avg', 'TB')} ${topWinComp.avgPlace.toFixed(2)} · ${topWinComp.playstyle}`,
+        sub: `${tx('Avg', 'TB')} ${topWinComp.avgPlace.toFixed(2)}`,
+        hint: tx(
+          'Takes 1st place most often: about {n} in 100 games.',
+          'Đội hình top 1 nhiều nhất: khoảng {n}/100 trận.',
+          { n: Math.round(topWinComp.winRate) }
+        ),
         comp: topWinComp,
       },
       top4Comp && {
@@ -648,15 +432,27 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         label: tx('Most top 4s', 'Top 4 ổn định nhất'),
         metric: `${top4Comp.top4Rate.toFixed(1)}%`,
         metricCls: 'text-[#F3F4F6]',
-        sub: `${tx('Avg', 'TB')} ${top4Comp.avgPlace.toFixed(2)} · ${top4Comp.playstyle}`,
+        sub: `${tx('Avg', 'TB')} ${top4Comp.avgPlace.toFixed(2)}`,
+        hint: tx(
+          'Top 4 in about {n} in 100 games: the highest among comps that skip Fast 9 and need no emblem.',
+          'Lọt top 4 khoảng {n}/100 trận, cao nhất trong các đội không lên 9 nhanh và không cần ấn.',
+          { n: Math.round(top4Comp.top4Rate) }
+        ) + passedOverNote(top4Comp),
         comp: top4Comp,
       },
       bestRerollComp && {
         key: 'reroll',
         label: tx('Best reroll', 'Reroll tốt nhất'),
-        metric: bestRerollComp.avgPlace.toFixed(2),
-        metricCls: 'text-[#2DD4BF]',
-        sub: `${bestRerollComp.top4Rate.toFixed(1)}% Top 4 · ${bestRerollComp.playstyle}`,
+        // Same shape as the other cards (a % headline, "Avg x.xx · playstyle" below): the headline used to be
+        // the bare average placement in teal, which read as a different stat from its neighbours
+        metric: `${bestRerollComp.top4Rate.toFixed(1)}%`,
+        metricCls: 'text-[#F3F4F6]',
+        sub: `${tx('Avg', 'TB')} ${bestRerollComp.avgPlace.toFixed(2)}`,
+        hint: tx(
+          'The reroll comp with the best average placement. Top 4 in about {n} in 100 games.',
+          'Đội reroll có hạng TB tốt nhất. Lọt top 4 khoảng {n}/100 trận.',
+          { n: Math.round(bestRerollComp.top4Rate) }
+        ) + passedOverNote(bestRerollComp),
         comp: bestRerollComp,
       },
       lowContestedComp && {
@@ -664,24 +460,35 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         label: tx('Strong, rarely played', 'Mạnh mà ít người chơi'),
         metric: `${lowContestedComp.pickRate.toFixed(2)}%`,
         metricCls: 'text-[#F3F4F6]',
-        sub: `${tx('Avg', 'TB')} ${lowContestedComp.avgPlace.toFixed(2)} · ${localizeContested(
-          lowContestedComp.contested,
-          lang
-        )}`,
+        // No bare contest level ("Thấp" read as a mystery word): every comp on this card is low-contest anyway
+        sub: `${tx('Avg', 'TB')} ${lowContestedComp.avgPlace.toFixed(2)}`,
+        hint: tx(
+          'The least picked S or A tier comp: only {pct} of players, so its units are rarely contested.',
+          'Đội bậc S/A ít người chọn nhất: chỉ {pct} người chơi, nên ít bị tranh tướng.',
+          { pct: `${lowContestedComp.pickRate.toFixed(2)}%` }
+        ) + passedOverNote(lowContestedComp),
         comp: lowContestedComp,
       },
     ];
     return cards.filter((c): c is NonNullable<typeof c> => Boolean(c));
   }, [comps, lang]);
 
-  const effectiveSort: SortKey = bag.length >= 2 ? sortBy : sortBy === 'bagFit' ? 'avgPlace' : sortBy;
+  // First patch of a set (or a filter with too few games on both patches): the API sends no patchTrend,
+  // so "change vs last patch" has nothing to sort by. Hide the option and fall back to tier order.
+  const hasPatchTrend = useMemo(() => comps.some((c) => c.patchTrend), [comps]);
+  const effectiveSort: SortKey =
+    sortBy === 'bagFit' && bag.length < 2 ? 'tier' : sortBy === 'trend' && !hasPatchTrend ? 'tier' : sortBy;
   const sortReversed = reversedSort === effectiveSort;
-  // Arrow = numeric direction of the sorted column (the column's best-first order, flipped when reversed)
-  const sortAscending = SORT_BEST_FIRST_ASCENDING[effectiveSort] !== sortReversed;
-  const toggleSortDirection = useCallback(
-    () => setReversedSort((cur) => (cur === effectiveSort ? null : effectiveSort)),
-    [effectiveSort]
-  );
+  // Reverse click: the button spins and the list dims for a beat, then the re-sorted rows ease in
+  // (a bare instant swap read as nothing happening)
+  const [sortBusy, setSortBusy] = useState(false);
+  const toggleSortDirection = useCallback(() => {
+    setSortBusy(true);
+    window.setTimeout(() => {
+      setReversedSort((cur) => (cur === effectiveSort ? null : effectiveSort));
+      setSortBusy(false);
+    }, 320);
+  }, [effectiveSort]);
 
   // Normalized search text per comp, built once per data change (not per keystroke).
   // `name` holds only the comp's own names so name hits can rank above trait/item hits.
@@ -814,22 +621,27 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     });
   }, []);
 
-  const handleSelectPulseComp = useCallback(
-    (compId: string) => {
-      const isVisible = filteredComps.some((c) => c.id === compId);
-      if (!isVisible) {
-        resetAllFilters();
-      }
-      setExpandedId(compId);
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          const el = document.getElementById(`comp-row-${compId}`);
-          el?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
-        });
-      });
-    },
-    [filteredComps, resetAllFilters]
+  // Highlight card → full-screen view growing out of the card (no scroll to the row: rows above it can
+  // collapse or resize mid-scroll, so the landing spot was unreliable)
+  const openCompOverlay = useCallback((compId: string, card: HTMLElement) => {
+    const rect = card.getBoundingClientRect();
+    const url = new URL(window.location.href);
+    url.searchParams.set('comp', compId);
+    window.history.pushState({ ...(window.history.state ?? {}), compOverlay: compId }, '', `${url.pathname}${url.search}${url.hash}`);
+    setOverlay({ id: compId, rect });
+  }, []);
+
+  const closeCompOverlay = useCallback(() => {
+    // Our own entry: step back so Back/Forward stay consistent (popstate then clears the state)
+    if ((window.history.state as { compOverlay?: string } | null)?.compOverlay) window.history.back();
+    else setOverlay(null);
+  }, []);
+
+  const overlayComp = useMemo(
+    () => (overlay ? comps.find((c) => c.id === overlay.id) ?? null : null),
+    [overlay, comps]
   );
+  const overlayLocalized = useMemo(() => (overlayComp ? getCompText(overlayComp, lang) : null), [overlayComp, lang]);
 
   const handleCopyRiotCode = useCallback(async (comp: MetaComp) => {
     const code = encodeRiotTeamCode(comp.units);
@@ -937,7 +749,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             {metaPulseItems.map((item, idx) => {
               const { primaryCarry, carryChamp } = getCompCoreRoles(item.comp.units);
               const costColors = getCostColor(carryChamp?.cost ?? 4);
-              const isSelected = expandedId === item.comp.id;
+              const isSelected = overlay?.id === item.comp.id;
               const localized = getCompText(item.comp, lang);
 
               return (
@@ -945,11 +757,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   key={item.key}
                   role="button"
                   tabIndex={0}
-                  onClick={() => handleSelectPulseComp(item.comp.id)}
+                  onClick={(e) => openCompOverlay(item.comp.id, e.currentTarget)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      handleSelectPulseComp(item.comp.id);
+                      openCompOverlay(item.comp.id, e.currentTarget);
                     }
                   }}
                   className={`px-3 py-2 text-left transition-colors cursor-pointer select-none ${
@@ -960,14 +772,31 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                       : 'hover:bg-[#1F222B]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[11px] text-[#9CA3AF] truncate">{item.label}</span>
+                  {/* Hover the label row for a plain-language reading of the card and its number */}
+                  <ExplainTooltip
+                    title={item.label}
+                    text={
+                      <>
+                        {item.hint}
+                        <span className="block mt-1.5 text-[#8B919C]">
+                          {tx(
+                            'Avg = average placement (1–8), lower is better.',
+                            'TB = hạng trung bình (1–8), càng thấp càng tốt.'
+                          )}
+                        </span>
+                      </>
+                    }
+                    className="flex items-center justify-between gap-2 mb-1 cursor-help"
+                  >
+                    <span className="text-[12px] font-semibold text-[#E5E7EB] truncate underline decoration-dotted decoration-[#6B7280] underline-offset-[3px]">
+                      {item.label}
+                    </span>
                     <span
                       className={`text-[12px] font-mono-num font-semibold shrink-0 ${item.metricCls}`}
                     >
                       {item.metric}
                     </span>
-                  </div>
+                  </ExplainTooltip>
 
                   <div className="flex items-center gap-2.5 min-w-0">
                     {/* Carry portrait with the tier tile on its corner, so name and subline share one left edge */}
@@ -1004,7 +833,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
                     <div className="min-w-0 flex-1 leading-tight">
                       <div className="text-[13px] font-semibold text-[#F3F4F6] truncate">{localized.name}</div>
-                      <div className="mt-0.5 text-[11px] text-[#8B919C] truncate">{item.sub}</div>
+                      {/* Same playstyle badge as the comp rows below (hover explains it), then the average */}
+                      <div className="mt-1 flex items-center gap-1.5 min-w-0">
+                        <PlaystyleBadge playstyle={item.comp.playstyle} />
+                        <span className="text-[11px] text-[#8B919C] font-mono-num truncate">{item.sub}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1038,6 +871,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           <span className="text-[#8B919C] shrink-0" aria-hidden>
             <FilterIcon className="w-4 h-4" />
           </span>
+
+          {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
 
           {onRankFilterChange && (
             <RankFilterSelect
@@ -1096,16 +931,20 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               bagTrayVisible ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
             }`}
           >
-            <span aria-hidden className="text-[14px] leading-none">+</span>
+            {itemById.get('TFT_Item_BFSword')?.icon ? (
+              <img src={itemById.get('TFT_Item_BFSword')!.icon} alt="" aria-hidden="true" className="w-4 h-4 rounded-[3px] object-cover" draggable={false} />
+            ) : (
+              <span aria-hidden className="text-[14px] leading-none">+</span>
+            )}
             <span>{tx('Item bag', 'Túi mảnh đồ')}</span>
             {bag.length > 0 && <span className="font-mono-num text-[12px] text-[#F5A623]">{bag.length}/8</span>}
           </button>
 
           {/* Right side: sort + quick filter */}
           <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
-            <span className="hidden md:inline text-[12px] text-[#8B919C] shrink-0">{tx('Sort by', 'Sắp xếp theo')}</span>
+            <span className="hidden xl:inline text-[12px] text-[#8B919C] shrink-0">{tx('Sort by', 'Xếp theo')}</span>
             <TftSelect<SortKey>
-              ariaLabel={tx('Sort by', 'Sắp xếp theo')}
+              ariaLabel={tx('Sort by', 'Xếp theo')}
               value={effectiveSort}
               onChange={(next) => {
                 setSortBy(next);
@@ -1114,23 +953,42 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               size="sm"
               menuMinWidth={190}
               options={[
-                ...(bag.length >= 2 ? [{ value: 'bagFit' as const, label: tx('Item bag fit', 'Độ hợp túi đồ') }] : []),
+                ...(bag.length >= 2 ? [{ value: 'bagFit' as const, label: tx('Item bag fit', 'Hợp túi mảnh đồ') }] : []),
                 { value: 'tier', label: t('comps.sort.tier') },
                 { value: 'avgPlace', label: t('comps.sort.avgPlace') },
                 { value: 'top4Rate', label: t('comps.sort.top4Rate') },
                 { value: 'winRate', label: t('comps.sort.winRate') },
                 { value: 'pickRate', label: t('comps.sort.pickRate') },
-                { value: 'trend', label: tx('Biggest climb vs last patch', 'Biến động hạng') },
+                ...(hasPatchTrend
+                  ? [{
+                      value: 'trend' as const,
+                      // Short on the trigger so the filter row stays on one line; full wording in the menu
+                      label: tx('Patch change', 'Biến động'),
+                      textLabel: tx('Change vs last patch', 'Biến động so với bản trước'),
+                      menuLabel: tx('Change vs last patch', 'Biến động so với bản trước'),
+                    }]
+                  : []),
               ]}
             />
-            <SortDirectionButton ascending={sortAscending} onToggle={toggleSortDirection} />
+            {(() => {
+              const [best, worst] = SORT_ORDER_WORDS[effectiveSort]();
+              return (
+                <SortDirectionButton
+                  bestFirst={!sortReversed}
+                  label={sortReversed ? worst : best}
+                  nextLabel={sortReversed ? best : worst}
+                  busy={sortBusy}
+                  onToggle={toggleSortDirection}
+                />
+              );
+            })()}
             <TftSearchInput
               value={search}
               onChange={setSearch}
-              aria-label={tx('Filter comps', 'Lọc đội hình')}
-              placeholder={tx('Filter comps…', 'Lọc đội hình…')}
+              aria-label={tx('Search comps by unit, trait or item', 'Tìm đội hình theo tướng, tộc hệ hoặc trang bị')}
+              placeholder={tx('Unit, trait, item…', 'Tướng, tộc hệ, trang bị…')}
               size="sm"
-              wrapperClassName="flex-1 min-w-[140px] sm:flex-none sm:w-[200px]"
+              wrapperClassName="flex-1 min-w-[140px] sm:flex-none sm:w-[180px] xl:w-[200px]"
             />
           </div>
         </div>
@@ -1168,7 +1026,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       </div>
 
       {/* Comp table: one container, row dividers, one sortable header. Dims while a deferred search re-filters. */}
-      <div className={`transition-opacity duration-150 ${isFiltering ? 'opacity-60' : 'opacity-100'}`}>
+      <div aria-busy={sortBusy} className={`transition-opacity duration-150 ${isFiltering || sortBusy ? 'opacity-50' : 'opacity-100'}`}>
         <div
           // New data, filter or sort order → fresh nodes, so the rows ease in again (each row via RevealRow).
           // Typing in the search keeps the nodes: rows that stay don't replay, rows that appear ease in.
@@ -1177,6 +1035,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           className={`group/list relative ${filteredComps.length > 0 ? 'flex flex-col gap-1' : ''}`}
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
+          {/* Re-sort in progress: the gold bar runs along the list's top edge at once (no 300ms grace) */}
+          {sortBusy && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-1 z-10 h-0.5 overflow-hidden">
+              <div className="frame-progress-slide h-full w-1/3 bg-[#D4A853]" />
+            </div>
+          )}
           {filteredComps.length === 0 ? (
             // Empty result: plain text where the table would be, no frame around it
             <div>
@@ -1218,6 +1082,32 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </div>
       </div>
 
+      {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {overlayComp && overlayLocalized && (
+              <CompFullscreenView
+                key={overlayComp.id}
+                comp={overlayComp}
+                lang={lang}
+                localized={overlayLocalized}
+                originRect={overlay?.rect ?? null}
+                bagFit={bag.length >= 2 ? bagFitMap.get(overlayComp.id) : undefined}
+                isCodeCopied={copiedCodeId === overlayComp.id}
+                isShareCopied={copiedShareId === overlayComp.id}
+                onCopyCode={handleCopyRiotCode}
+                onShareLink={handleShareCompLink}
+                onOpenInBuilder={(units, title) => {
+                  setOverlay(null);
+                  stableOpenInBuilder(units, title);
+                }}
+                onClose={closeCompOverlay}
+              />
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 };
@@ -1271,9 +1161,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   // `expanded` trails it by one low-priority render: the drawer's data and panel are built from it, so
   // the click paints first and the heavy body mounts in time slices instead of one long task.
   const expanded = useDeferredValue(isOpen);
-  const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
-  const [boardPhase, setBoardPhase] = useState<'late' | 'early'>('late');
-  const [mirrored, setMirrored] = useState(false);
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
   const compGoldCost = useMemo(() => calculateBoardGoldCost(comp.units), [comp.units]);
@@ -1285,173 +1172,20 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   );
 
   const sortedUnits = useMemo(
-    () =>
-      [...comp.units].sort((a, b) => {
-        const isCarryA = a.champId === coreRoles.primaryCarry?.champId ? 1 : 0;
-        const isCarryB = b.champId === coreRoles.primaryCarry?.champId ? 1 : 0;
-        if (isCarryA !== isCarryB) return isCarryB - isCarryA;
-        const ca = champById.get(a.champId)?.cost ?? 1;
-        const cb = champById.get(b.champId)?.cost ?? 1;
-        return b.items.length - a.items.length || cb - ca;
-      }),
+    () => sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId),
     [comp.units, coreRoles.primaryCarry]
   );
 
-  // Lazy-computed drawer data so collapsed rows render in ~0ms
-  const earlyBoardUnits = useMemo<BoardUnit[]>(() => {
-    if (!expanded) return [];
-    let fCol = 2;
-    let bCol = 6;
-    const carryItems = coreRoles.primaryCarry?.items.slice(0, 2) ?? [];
-    let assignedItems = false;
-
-    return comp.earlyUnits.map((cid) => {
-      const ch = champById.get(cid);
-      const isRanged = (ch?.stats.range ?? 1) >= 3;
-      const row = isRanged ? 3 : 0;
-      const col = isRanged ? Math.max(0, bCol--) : Math.min(6, fCol++);
-      const items = !assignedItems && isRanged && carryItems.length > 0 ? carryItems : [];
-      if (items.length > 0) assignedItems = true;
-      return {
-        champId: cid,
-        row,
-        col,
-        stars: 2,
-        items,
-      };
-    });
-  }, [expanded, comp.earlyUnits, coreRoles.primaryCarry]);
-
-  const displayedBoard = useMemo(() => {
-    if (!expanded) return comp.units;
-    const base = boardPhase === 'early' ? earlyBoardUnits : comp.units;
-    return mirrored ? mirrorBoardUnits(base) : base;
-  }, [expanded, boardPhase, earlyBoardUnits, comp.units, mirrored]);
-
-  const positioningTip = useMemo(
-    () =>
-      expanded && coreRoles.primaryCarry
-        ? buildPositioningTip(
-            comp,
-            coreRoles.primaryCarry,
-            lang,
-            coreRoles.carryChamp,
-            coreRoles.tankChamp
-          )
-        : null,
-    [expanded, comp, coreRoles, lang]
-  );
-
-  const lv9CapUnits = useMemo(
-    () => (expanded ? suggestLv9CapUnits(comp, synergies, lang) : []),
-    [expanded, comp, synergies, lang]
-  );
-
-  const carryBisCombos = useMemo(
-    () =>
-      expanded && coreRoles.primaryCarry
-        ? buildUnitBisCombos(comp, coreRoles.primaryCarry)
-        : [],
-    [expanded, comp, coreRoles.primaryCarry]
-  );
-
-  const tankBisCombos = useMemo(
-    () =>
-      expanded && coreRoles.primaryTank
-        ? buildUnitBisCombos(comp, coreRoles.primaryTank)
-        : [],
-    [expanded, comp, coreRoles.primaryTank]
-  );
-
-  const itemDeltaRows = useMemo(
-    () => (expanded ? buildCompItemDeltas(comp) : []),
-    [expanded, comp]
-  );
-
-  const carryAltItems = useMemo(
-    () =>
-      expanded && coreRoles.primaryCarry
-        ? suggestCarryAltItems(coreRoles.primaryCarry, coreRoles.carryChamp, 4)
-        : [],
-    [expanded, coreRoles.primaryCarry, coreRoles.carryChamp]
-  );
-
-  const tankAltItems = useMemo(
-    () =>
-      expanded && coreRoles.primaryTank ? suggestTankAltItems(coreRoles.primaryTank, 4) : [],
-    [expanded, coreRoles.primaryTank]
-  );
-
-  // Item holders for the "Trang bị" tab: carry then tank, each with its observed combos or guide build
-  const itemHolders = useMemo<CompItemHolder[]>(() => {
-    const out: CompItemHolder[] = [];
-    const add = (
-      unit: BoardUnit | undefined,
-      champ: Champion | undefined,
-      role: CompItemHolder['role'],
-      combos: ItemComboStat[],
-      flexItems: CompItemHolder['flexItems']
-    ) => {
-      if (!unit || !champ) return;
-      const guideItems = resolveKnownItemIds(unit.items);
-      if (combos.length === 0 && guideItems.length === 0) return;
-      out.push({ unit, champ, role, combos, guideItems, flexItems });
-    };
-    add(coreRoles.primaryCarry, coreRoles.carryChamp, 'carry', carryBisCombos, carryAltItems);
-    add(coreRoles.primaryTank, coreRoles.tankChamp, 'tank', tankBisCombos, tankAltItems);
-    // Every other unit the comp itemizes (secondary carries, utility holders), board order
-    const shown = new Set(out.map((h) => h.unit.champId));
-    for (const u of sortedUnits) {
-      if (shown.has(u.champId) || u.items.length === 0) continue;
-      shown.add(u.champId);
-      add(u, champById.get(u.champId), 'flex', buildUnitBisCombos(comp, u), []);
-    }
-    return out;
-  }, [comp, sortedUnits, coreRoles, carryBisCombos, tankBisCombos, carryAltItems, tankAltItems]);
-
-  const timings = useMemo(
-    () => (expanded ? getLevelTimings(comp) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
-    [expanded, comp, lang]
-  );
-
-  const recommendedAugments = useMemo(
-    () => (expanded ? getRecommendedAugmentsByTier(comp) : []),
-    [expanded, comp]
-  );
-
-  // Wisps were picked from a hash of the comp id ("variety"), not from any data about the comp: none
-  // until a real per-comp source exists (Set 19 has no wisps anyway)
-  const recommendedWisps: TftWisp[] = [];
-  const hasAugmentsContent =
-    recommendedAugments.length + recommendedWisps.length + uniqueGuideNotes(localized.guide).length > 0;
-
-  const bagCraftableSet = useMemo(
-    () => new Set((bagFit?.craftableItems ?? []).map((i) => i.apiName)),
-    [bagFit]
-  );
 
   // Seeded comps with no ranked boards behind them carry placeholder numbers: the row shows dashes
   const observed = hasObservedSample(comp);
-  const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB';
+  const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#D4A853' : '#E5E7EB';
 
   // Blitz groups the lineup into Core ("Trấn Phái") and Flex ("Linh Hoạt") units.
-  const { coreUnits, flexUnits } = useMemo(() => {
-    // Observed first: a unit on 80%+ of the comp's ranked boards is core, whatever the template board holds
-    const observedCore = new Set((comp.coreUnits ?? []).map((u) => u.champId));
-    if (observedCore.size > 0) {
-      const core = sortedUnits.filter((u) => observedCore.has(u.champId));
-      if (core.length > 0) return { coreUnits: core, flexUnits: sortedUnits.filter((u) => !observedCore.has(u.champId)) };
-    }
-    const isCore = (u: BoardUnit) =>
-      u.items.length > 0 ||
-      u.stars === 3 ||
-      u.champId === coreRoles.primaryCarry?.champId ||
-      u.champId === coreRoles.primaryTank?.champId;
-    const core = sortedUnits.filter(isCore);
-    const flex = sortedUnits.filter((u) => !isCore(u));
-    return core.length === 0 ? { coreUnits: sortedUnits, flexUnits: [] } : { coreUnits: core, flexUnits: flex };
-  }, [sortedUnits, comp.coreUnits, coreRoles.primaryCarry, coreRoles.primaryTank]);
+  const { coreUnits, flexUnits } = useMemo(
+    () => splitCoreFlexUnits(comp, sortedUnits, coreRoles.primaryCarry?.champId, coreRoles.primaryTank?.champId),
+    [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]
+  );
 
 
   const squareBtn =
@@ -1492,12 +1226,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 w-[46%] max-h-[120px] overflow-hidden ${DIM_WHEN_OTHER_OPEN}`}>
           <ChampionImage
             championId={coreRoles.carryChamp.apiName}
-            kind="splash"
+            kind="hero"
             hideMissing
             alt=""
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover object-[center_20%] opacity-[0.13]"
+            className="w-full h-full object-cover object-[50%_28%] opacity-[0.13]"
             style={{
               maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
               WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
@@ -1624,7 +1358,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             {[
               { k: tx('Avg', 'TB'), v: observed ? comp.avgPlace.toFixed(2) : '—', color: avgPlaceColor, bold: true },
               { k: tx('Pick', 'TL chọn'), v: observed ? `${comp.pickRate.toFixed(1)}%` : '—' },
-              { k: tx('Win', 'Hạng 1'), v: observed ? `${comp.winRate.toFixed(1)}%` : '—' },
+              { k: tx('Win', 'Top 1'), v: observed ? `${comp.winRate.toFixed(1)}%` : '—' },
               { k: 'Top 4', v: observed ? `${comp.top4Rate.toFixed(1)}%` : '—' },
             ].map((m) => (
               <div key={m.k} className="xl:text-right">
@@ -1716,319 +1450,16 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             id={`comp-body-${comp.id}`}
             className="relative overflow-hidden"
           >
-            {/* Tactical Drawer Sub-Tab Header */}
-            <div className="px-3 pt-1.5 flex flex-wrap items-end justify-between gap-2">
-              <div
-                role="tablist"
-                aria-label={tx('Comp details', 'Chi tiết đội hình')}
-                className="flex items-end gap-0.5 min-w-0 max-w-full scroll-row"
-                // Arrow keys move between tabs (roving tabindex: only the active tab is in the Tab order)
-                onKeyDown={(e) => {
-                  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
-                  const tabs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-                  const i = tabs.findIndex((el) => el === document.activeElement);
-                  if (i < 0) return;
-                  e.preventDefault();
-                  const next =
-                    e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-                  tabs[next].focus();
-                  tabs[next].click();
-                }}
-              >
-                {(
-                  [
-                    ['quickstart', tx('Quick start', 'Bắt đầu nhanh')],
-                    ['bis', tx('Items', 'Trang bị')],
-                    ['board', tx('Suggested positioning', 'Gợi ý xếp vị trí')],
-                    ['economy', tx('Economy', 'Tiêu vàng')],
-                    ['augments', tx('Augments', 'Lõi & Bùa')],
-                  ] as const
-                )
-                  // No augments, wisps or notes for this comp: hide the tab rather than open an empty box
-                  .filter(([tabKey]) => tabKey !== 'augments' || hasAugmentsContent)
-                  .map(([tabKey, tabLabel]) => (
-                  <button
-                    key={tabKey}
-                    type="button"
-                    role="tab"
-                    id={`comp-tab-${comp.id}-${tabKey}`}
-                    aria-selected={activeTab === tabKey}
-                    aria-controls={`comp-panel-${comp.id}`}
-                    tabIndex={activeTab === tabKey ? 0 : -1}
-                    onClick={() => setActiveTab(tabKey)}
-                    className={`relative h-8 px-3 rounded-t-[8px] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                      activeTab === tabKey ? 'text-white' : 'text-[#8B919C] hover:text-[#E5E7EB]'
-                    }`}
-                  >
-                    {activeTab === tabKey && (
-                      <motion.span
-                        layoutId={`drawer-tab-${comp.id}`}
-                        transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.8 }}
-                        className="absolute inset-0 rounded-t-[8px] bg-[#171A20]"
-                      />
-                    )}
-                    <span className="relative z-10">{tabLabel}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5 pb-1.5">
-                <EntityLink
-                  kind="comp"
-                  id={comp.id}
-                  className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <GuideIcon className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
-                  <span>{tx('Full guide', 'Hướng dẫn chi tiết')}</span>
-                </EntityLink>
-
-                <button
-                  type="button"
-                  onClick={() => onShareLink(comp)}
-                  className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  {isShareCopied ? (
-                    <CheckIcon className="w-3 h-3 text-[#10B981] shrink-0" />
-                  ) : (
-                    <LinkIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
-                  )}
-                  <span>
-                    {isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
-                  className="btn-primary h-7 px-3 text-xs shrink-0"
-                >
-                  <ExternalLinkIcon className="w-3 h-3 shrink-0" />
-                  <span>{t('comps.action.openBuilder')}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Drawer tab body */}
-            {/* The row opens at once with a skeleton that reserves the body's height; the real body mounts a
-                render later (deferred, see `expanded` above) and cross-fades in over it. */}
-            <div aria-busy={!expanded} className={`relative bg-[#171A20] ${expanded ? '' : DRAWER_BODY_MIN_H}`}>
-              <AnimatePresence initial={false}>{!expanded && <CompDrawerSkeleton key="skeleton" />}</AnimatePresence>
-              {expanded && (
-            // Tab body on the same surface as the active tab; content eases up a few px on switch
-            <motion.div
-              key={activeTab}
-              className="bg-[#171A20]"
-              role="tabpanel"
-              id={`comp-panel-${comp.id}`}
-              aria-labelledby={`comp-tab-${comp.id}-${activeTab}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {/* TAB 0: BLITZ-STYLE QUICK START (2-column 47/53) */}
-              {activeTab === 'quickstart' && (
-                <div>
-                  <CompQuickStartPanel
-                    comp={comp}
-                    lang={lang}
-                    earlyBoard={earlyBoardUnits}
-                    capUnits={lv9CapUnits}
-                    timings={timings}
-                    primaryCarryId={coreRoles.primaryCarry?.champId}
-                    primaryTankId={coreRoles.primaryTank?.champId}
-                  />
-                </div>
-              )}
-
-              {/* TAB 1: 4x7 BOARD (suggested positioning) & LV9 CAP */}
-              {activeTab === 'board' && (
-                <div className="grid grid-cols-1 lg:grid-cols-12">
-                  <div className="lg:col-span-7 p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center rounded-[6px] overflow-hidden bg-[#111318]">
-                        <button
-                          type="button"
-                          onClick={() => setBoardPhase('late')}
-                          aria-pressed={boardPhase === 'late'}
-                          className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                            boardPhase === 'late'
-                              ? 'bg-[#D4A853] text-[#111318]'
-                              : 'text-[#8B93A5] hover:text-white'
-                          }`}
-                        >
-                          {tx('Final Board ({n})', 'Đội hình cuối ({n})', { n: comp.units.length })}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setBoardPhase('early')}
-                          aria-pressed={boardPhase === 'early'}
-                          className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer   ${
-                            boardPhase === 'early'
-                              ? 'bg-[#38BDF8] text-[#111318]'
-                              : 'text-[#8B93A5] hover:text-white'
-                          }`}
-                        >
-                          {tx('Stage 2–3 Opener', 'Giữ máu Stage 2–3')}
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setMirrored((v) => !v)}
-                          aria-pressed={mirrored}
-                          className={`h-7 px-2.5 rounded-[6px] border text-[11px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 cursor-pointer ${
-                            mirrored
-                              ? 'bg-white/[0.10] text-white border-transparent'
-                              : 'hover:bg-white/[0.06] text-[#CBD5E1] border-transparent'
-                          }`}
-                        >
-                          <MirrorIcon className="w-3.5 h-3.5 shrink-0" />
-                          <span>{tx('Mirror', 'Lật góc')}</span>
-                        </button>
-                        </div>
-                      </div>
-
-                      <div className="bg-[#111318] rounded-[10px] p-2.5 overflow-x-auto flex justify-center">
-                        <HexBoard
-                          units={displayedBoard}
-                          compact={false}
-                        />
-                      </div>
-
-                      {positioningTip && (
-                        <PositioningNote
-                          title={tx('Positioning', 'Lưu ý xếp vị trí')}
-                          summary={positioningTip.badge}
-                          text={positioningTip.text}
-                        />
-                      )}
-                    </div>
-
-                    <div className="lg:col-span-5">
-                      {/* Active Trait Synergies */}
-                      <div className="p-4">
-                        <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
-                          {t('builder.synergies')} ({activeSynergies.length})
-                        </div>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {activeSynergies.map((syn) => (
-                            <TraitBadge key={syn.trait.apiName} activeTrait={syn} />
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Early Opener Units & Stage 2-3 Item Holders */}
-                      <div className="p-4">
-                        <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
-                          {tx('Stage 2–3 opener & item holders', 'Khung đầu trận & Tướng giữ đồ Stage 2–3')}
-                        </div>
-                        <div className="flex flex-wrap items-start gap-3">
-                          {comp.earlyUnits.map((cid, idx) => {
-                            const earlyChamp = champById.get(cid);
-                            return (
-                              <div key={cid} className="flex flex-col items-center w-[64px]">
-                                <ChampPortrait
-                                  champId={cid}
-                                  stars={2}
-                                  items={
-                                    idx === 0 && coreRoles.primaryCarry
-                                      ? coreRoles.primaryCarry.items.slice(0, 2)
-                                      : []
-                                  }
-                                  size="sm"
-                                />
-                                {earlyChamp && (
-                                  <span
-                                    className="mt-1 text-[10px] font-medium text-[#CBD5E1] truncate max-w-[64px] text-center leading-tight"
-                                    title={locName(earlyChamp)}
-                                  >
-                                    {locName(earlyChamp)}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Level 9 Cap Unit Recommendations */}
-                      <div className="p-4">
-                        <div className="text-[11px] font-bold text-[#D4A853] mb-2">
-                          {t('comps.drawer.lv9Cap')}
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          {lv9CapUnits.map(({ champ, sharedTrait }) => (
-                            <div
-                              key={champ.apiName}
-                              className="bg-[#111318] rounded-[6px] p-2 flex items-center gap-2 min-w-0"
-                            >
-                              <ChampPortrait
-                                champId={champ.apiName}
-                                size="xs"
-                                className="shrink-0"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <div
-                                  className="text-xs font-bold text-white truncate max-w-[96px]"
-                                  title={locName(champ)}
-                                >
-                                  {locName(champ)}
-                                </div>
-                                {sharedTrait && (
-                                  <div
-                                    className="text-[10px] font-mono-num text-[#D4A853] truncate max-w-[96px]"
-                                    title={`+${sharedTrait}`}
-                                  >
-                                    +{sharedTrait}
-                                  </div>
-                                )}
-                                {/* pickRate 0 = no PBE row behind it: the 4.5 is a placeholder, not a stat */}
-                                {bundledStatsObserved() && champ.pickRate > 0 && (
-                                  <div
-                                    className="text-[10px] font-mono-num"
-                                    style={{ color: getPlaceTextColor(champ.avgPlace) }}
-                                  >
-                                    {champ.avgPlace.toFixed(2)}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 2: ITEMS — Blitz-style holder rows + observed extras (comp-items-panel.tsx) */}
-                {activeTab === 'bis' && (
-                  <CompItemsPanel
-                    comp={comp}
-                    holders={itemHolders}
-                    itemDeltaRows={itemDeltaRows}
-                    starUnits={sortedUnits}
-                    bagCraftable={bagCraftableSet}
-                  />
-                )}
-
-                {/* TAB 3: COMMIT CONDITIONS, CAROUSEL PRIORITY & LEVELING STEPPER (comp-economy-panel.tsx) */}
-                {activeTab === 'economy' && (
-                  <CompEconomyPanel comp={comp} timings={timings} whenToPlay={localized.whenToPlay} />
-                )}
-
-                {/* TAB 4: AUGMENTS, SET WISPS & ANY HAND-WRITTEN COACHING (comp-augments-panel.tsx) */}
-                {activeTab === 'augments' && (
-                  <CompAugmentsPanel
-                    augments={recommendedAugments}
-                    wisps={recommendedWisps}
-                    notes={uniqueGuideNotes(localized.guide)}
-                    provisional={Boolean(tftData.provisional)}
-                  />
-                )}
-            </motion.div>
-              )}
-            </div>
+            <CompDetailTabs
+              comp={comp}
+              lang={lang}
+              localized={localized}
+              bagFit={bagFit}
+              ready={expanded}
+              isShareCopied={isShareCopied}
+              onShareLink={onShareLink}
+              onOpenInBuilder={onOpenInBuilder}
+            />
           </motion.div>
         )}
       </AnimatePresence>

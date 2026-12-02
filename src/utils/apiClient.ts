@@ -500,7 +500,8 @@ export async function fetchRiotLeaderboard(
         mode: data.mode || 'demo',
         entries: data.entries,
         error: data.error,
-        ...(data.stale ? { stale: true, dataUpdatedAt: data.dataUpdatedAt } : {}),
+        ...(data.stale ? { stale: true } : {}),
+        ...(typeof data.dataUpdatedAt === 'number' ? { dataUpdatedAt: data.dataUpdatedAt } : {}),
         ...(data.scope ? { scope: data.scope } : {}),
         ...(data.empty ? { empty: true } : {}),
       };

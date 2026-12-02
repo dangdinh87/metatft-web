@@ -42,6 +42,7 @@ import { TacticalStateView } from '../primitives/TacticalStateView';
 import { DelayedReveal, LoadingStatus, Skeleton, SkeletonLine } from '../primitives/loading-states';
 import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
+import { RegionFilterSelect } from '../region-filter-select';
 import type { RankFilter } from '../Navbar';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -59,6 +60,7 @@ import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 
 export interface StatsExplorerPageProps {
   region?: StatsRegion;
+  onRegionChange?: (region: StatsRegion) => void;
   rankFilter?: string;
   onRankFilterChange?: (rank: RankFilter) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
@@ -388,6 +390,7 @@ function writeExplorerFilters(filters: ExplorerFilters): void {
 
 export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   region = 'GLOBAL',
+  onRegionChange,
   rankFilter = 'AUTO',
   onRankFilterChange,
   onOpenInBuilder,
@@ -818,15 +821,15 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           <EntityLink
             kind="item"
             id={pairedItem.apiName}
-            className="inline-flex items-center gap-1 rounded-[4px] hover:brightness-125 transition-[filter] cursor-pointer"
+            className="inline-flex flex-col items-center gap-1 rounded-[4px] hover:brightness-125 transition-[filter] cursor-pointer"
           >
             <ResilientEntityImg
               src={pairedItem.icon}
               alt={locName(pairedItem)}
-              className="w-5 h-5 rounded-[3px] object-cover shrink-0"
+              className="w-6 h-6 rounded-[3px] object-cover shrink-0"
               fallbackText={locName(pairedItem).slice(0, 1)}
             />
-            <span className={`text-[10px] font-mono-num font-bold leading-none ${deltaCls}`}>
+            <span className={`text-[12px] font-mono-num font-bold leading-none whitespace-nowrap ${deltaCls}`}>
               <PlaceDelta delta={pair.delta} />
             </span>
           </EntityLink>
@@ -841,16 +844,16 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           <EntityLink
             kind="unit"
             id={pairedChamp.apiName}
-            className="inline-flex items-center gap-1 rounded-[4px] hover:brightness-125 transition-[filter] cursor-pointer"
+            className="inline-flex flex-col items-center gap-1 rounded-[4px] hover:brightness-125 transition-[filter] cursor-pointer"
           >
             <ChampionImage
               championId={pairedChamp.apiName}
               kind="portrait"
               alt={locName(pairedChamp)}
-              className="w-5 h-5 rounded-[3px] object-cover shrink-0"
+              className="w-6 h-6 rounded-[3px] object-cover shrink-0"
               style={{ border: `1.5px solid ${cc.border}` }}
             />
-            <span className={`text-[10px] font-mono-num font-bold leading-none ${deltaCls}`}>
+            <span className={`text-[12px] font-mono-num font-bold leading-none whitespace-nowrap ${deltaCls}`}>
               <PlaceDelta delta={pair.delta} />
             </span>
           </EntityLink>
@@ -917,6 +920,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         {/* Conditional Delta Explorer Filter + Search + Quick Filters */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
+            {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
             {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" />}
 
             {/* Conditional Delta Pairing Box */}
@@ -1207,7 +1211,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   </th>
                   {renderSortHeader('tier', t('stats.col.tier'), 'left')}
                   {/* Phones: the name column stays pinned while the numbers scroll under it */}
-                  <th className="py-2.5 px-3 text-[#8B93A5] min-w-[150px] sm:min-w-[230px] max-sm:sticky max-sm:left-0 max-sm:z-[2] max-sm:bg-[#14161C] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
+                  <th className="py-2.5 px-3 text-[#8B93A5] min-w-[150px] sm:min-w-[230px] sm:w-full max-sm:sticky max-sm:left-0 max-sm:z-[2] max-sm:bg-[#14161C] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
                     {t('stats.col.name')}
                   </th>
                   {renderSortHeader('avgPlace', t('stats.col.avgPlace'))}
@@ -1218,7 +1222,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   <th className="py-2.5 px-2.5 text-[#8B93A5] text-center">
                     {t('stats.col.placeHist')}
                   </th>
-                  <th className="py-2.5 pl-2.5 pr-3.5 text-[#8B93A5] min-w-[196px]">
+                  <th className="py-2.5 pl-2.5 pr-3.5 text-[#8B93A5] whitespace-nowrap">
                     {t('stats.col.topPairings')}
                   </th>
                 </tr>
@@ -1268,7 +1272,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       </td>
 
                       {/* Entity Cell */}
-                      <td className="py-2 px-3 max-sm:[&>*]:max-w-[150px] max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:bg-[#181B22] max-sm:group-hover:bg-[#1F222B] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
+                      <td className="py-2 px-3 sm:max-w-0 max-sm:[&>*]:max-w-[150px] max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:bg-[#181B22] max-sm:group-hover:bg-[#1F222B] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
                         {row.entityType === 'units' &&
                           (() => {
                             const ch = champById.get(row.id);
@@ -1536,9 +1540,9 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                         </div>
                       </td>
 
-                      {/* Best pairings: icon + placement delta, spaced apart instead of boxed */}
+                      {/* Best pairings: placement delta under each icon, so all three stay on one row */}
                       <td className="py-2 pl-2.5 pr-3.5">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <div className="flex flex-nowrap items-start gap-2.5">
                           {row.topPairings.length === 0 && <span className="text-[#848B98]">—</span>}
                           {row.topPairings.slice(0, 3).map((pair) => renderPairingChip(pair))}
                         </div>

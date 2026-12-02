@@ -2,7 +2,12 @@ import manifest from './manifest.json';
 import previewManifest from './pbe-manifest.json';
 
 export const CHAMPION_PLACEHOLDER = '/art/champion-placeholder.svg';
-export const CHAMPION_ART_KINDS = ['square', 'portrait', 'splash', 'board'] as const;
+/**
+ * splash = the 256×152 shop-card texture (Riot's _pc file; only that size exists).
+ * hero   = Riot's 512×512 _mobile texture of the same painting, for banners that are wider than
+ *          the shop card (tooltips, detail heroes). Upscaling the shop texture there looked blurry.
+ */
+export const CHAMPION_ART_KINDS = ['square', 'portrait', 'splash', 'hero', 'board'] as const;
 export type ChampionArtKind = typeof CHAMPION_ART_KINDS[number];
 export type ChampionAssetChannel = 'live' | 'pbe';
 export type AssetAuditStatus = 'verified' | 'provisional' | 'missing' | 'invalid' | 'wrongSet' | 'wrongVariant';

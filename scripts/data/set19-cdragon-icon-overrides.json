@@ -2,7 +2,33 @@
   "_note": "Manual apiName -> CDragon TFT export path for names the matcher cannot derive. null = known: no official icon, keep the placeholder. Paths must exist in the pinned export.",
   "augments": {
     "DA_FamilyHeirlooms": "tft/plugins/gamefeatures/mode_doubleup_shared/content/augments/familyheirlooms/t_augmenticon_family_heirlooms.png",
-    "DA_Annie19_HeroAugment": "tft/plugins/gamefeatures/set_19/content/augments/annie19_heroaugment/t_augmenticon_annie_augment.png"
+    "DA_Annie19_HeroAugment": "tft/plugins/gamefeatures/set_19/content/augments/annie19_heroaugment/t_augmenticon_annie_augment.png",
+    "DA_19_ArcanistCirclet": "tft/plugins/gamefeatures/set_19/content/traits/arcanist/augment/t_augmenticon_arcanist_crown.png",
+    "DA_19_ChoreographerCirclet": "tft/plugins/gamefeatures/set_19/content/traits/choreographer/augment/t_augmenticon_choreographer_crown.png",
+    "DA_19_DemonVisionCirclet": "tft/plugins/gamefeatures/set_19/content/traits/demonvision/augment/t_augmenticon_rock_crown.png",
+    "DA_19_HeartsteelCirclet": "tft/plugins/gamefeatures/set_19/content/traits/heartsteel/augment/t_augmenticon_heartsteel_crown.png",
+    "DA_19_HitmakerCirclet": "tft/plugins/gamefeatures/set_19/content/traits/hitmaker/augment/t_augmenticon_hitmaker_crown.png",
+    "DA_19_IllBeatsCirclet": "tft/plugins/gamefeatures/set_19/content/traits/illbeats/augment/t_augmenticon_illbeats_crown.png",
+    "DA_19_IonicSparkCirclet": "tft/plugins/gamefeatures/set_19/content/traits/ionicspark/augment/t_augmenticon_ionicspark_crown.png",
+    "DA_19_JazzCirclet": "tft/plugins/gamefeatures/set_19/content/traits/jazz/augment/t_augmenticon_jazz_crown.png",
+    "DA_19_KDACirclet": "tft/plugins/gamefeatures/set_19/content/traits/kda/augment/t_augmenticon_kda_crown.png",
+    "DA_19_OceanSongCirclet": "tft/plugins/gamefeatures/set_19/content/traits/oceansong/augment/t_augmenticon_beachpop_crown.png",
+    "DA_19_PentakillCirclet": "tft/plugins/gamefeatures/set_19/content/traits/pentakill/augment/t_augmenticon_pentakill_crown.png",
+    "DA_19_RenegadeCirclet": "tft/plugins/gamefeatures/set_19/content/traits/renegade/augment/t_augmenticon_renegade_crown.png",
+    "DA_19_SwiftstrikerCirclet": "tft/plugins/gamefeatures/set_19/content/traits/swiftstriker/augment/t_augmenticon_swiftstriker_crown.png",
+    "DA_19_TrueDamageCirclet": "tft/plugins/gamefeatures/set_19/content/traits/truedamage/augment/t_augmenticon_truedamage_crown.png",
+    "DA_19_VirtuososCirclet": "tft/plugins/gamefeatures/set_19/content/traits/virtuosos/augment/t_augmenticon_classical_crown.png",
+    "DA_KDA19_StarPower": "tft/plugins/gamefeatures/set_19/content/traits/kda/augment/starpower/t_augmenticon_star_power.png",
+    "DA_19_MosherCrown": "tft/plugins/gamefeatures/set_19/content/traits/mosher/augment/t_augmenticon_slayer_crown.png",
+    "DA_19_MosherCirclet": "tft/plugins/gamefeatures/set_19/content/traits/mosher/augment/t_augmenticon_slayer_crown.png",
+    "DA_PartnersUnited_III": "tft/plugins/gamefeatures/mode_doubleup_shared/content/augments/partnersunited/t_augmenticon_partnersunited_gold_big.png",
+    "DA_SilverDestiny": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
+    "DA_SilverDestinyPlus": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
+    "DA_SilverDestinyPlusPlus": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
+    "DA_GoldDestiny": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
+    "DA_GoldDestinyPlus": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
+    "DA_PrismaticDestiny": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png",
+    "DA_PrismaticDestinyPlus": "tft/plugins/gamefeatures/augment_shared/content/destiny/t_augmenticon_destiny.png"
   },
   "abilities": {
     "DA_Braum19": "tft/plugins/gamefeatures/set_19/content/champions/braum/textures/t_braum19_spellnew.png",
@@ -16,7 +42,14 @@
   "items": {
     "DA_Bard19_UniqueItem": "tft/plugins/gamefeatures/set_19/content/champions/bard/bard19_uniqueitem/t_bard19_uniqueitemicon.png",
     "DA_Heavenscale19_DangerousItem": "tft/plugins/gamefeatures/set_19/content/traits/heavenscale/trait/items/dangerousitem/t_guofeng19_beastscroll_itemicon.png",
-    "DA_Heavenscale19_HeavenlyPrayer": "tft/plugins/gamefeatures/set_19/content/traits/heavenscale/trait/items/heavenscale19_heavenlyprayer/t_guofeng19_heavenlyscroll_itemicon.png"
+    "DA_Heavenscale19_HeavenlyPrayer": "tft/plugins/gamefeatures/set_19/content/traits/heavenscale/trait/items/heavenscale19_heavenlyprayer/t_guofeng19_heavenlyscroll_itemicon.png",
+    "DA_Arcanist19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_arcanist19_emblem.png",
+    "DA_Juggernaut19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_juggernaut19_emblem.png",
+    "DA_Mosher19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_slayer19_emblem.png",
+    "DA_Prodigy19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_prodigy19_emblem.png",
+    "DA_Heartsteel19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_heartsteel19_emblem.png"
   },
-  "_circlets": "DA_19_*Circlet: no circlet texture in the 19.1.0 export (only *_crown). Left on the placeholder on purpose; do not reuse the Crown art."
+  "_circlets": "DA_19_*Circlet: the 19.1.0 export ships no circlet texture; each Circlet DA sits in its trait's Augment folder next to T_AugmentIcon_<trait>_crown only, and Riot's own data already gives a Circlet/Crown pair one icon (Slayer: slayercrown_iii; Arcanist: missing-t3). So Circlets use their trait's crown art. Revisit if a *_circlet texture appears in a later pin.",
+  "_wrongEra": "Overrides replace existing art too: Star Power had Star Guardian's starsailors_ii; Slayer Crown/Circlet had an older set's slayercrown_iii; 4 Set 19 emblems had Set 15/16/18 spatula art from CDragon latest; Heartsteel Emblem had an older red Heartsteel tile. Partners United III had a stick-figure placeholder (du_augment_partnersunited.png); the Double Up folder has its real Set 19 mask.",
+  "_destiny": "Silver/Gold/Prismatic Destiny share the client's single destiny/t_augmenticon_destiny.png; the tier material tells them apart."
 }

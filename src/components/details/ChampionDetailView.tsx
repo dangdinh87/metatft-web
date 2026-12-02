@@ -5,7 +5,6 @@ import {
   getCostColor,
   itemById,
   playableChampions,
-  resolveCanonicalItemId,
   traitByName,
 } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
@@ -16,7 +15,9 @@ import type { UnitItemInsight, UnitPatchTrend } from '../../lib/stats/insights-t
 import type { Champion, MetaComp, Trait } from '../../types/tft';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftGoldStackIcon, TftStatIcon, type TftStatKey } from '../common/TftIcons';
-import { ChampionTooltipTrigger, highlightStarValues, ItemTooltipTrigger, TraitHexBadge, TraitTooltipTrigger } from '../common/TftTooltip';
+import { AbilityDescription, cleanTemplateText } from '../common/ability-description';
+import { liveItemSuggestions, staticItemSuggestions } from '../common/champion-item-suggestions';
+import { ChampionTooltipTrigger, ItemTooltipTrigger, TraitHexBadge, TraitTooltipTrigger } from '../common/TftTooltip';
 import { PlaystyleBadge } from '../comps/comp-badges';
 import { getUnitGoldValue } from '../../utils/tftGold';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
@@ -37,54 +38,6 @@ import { TraitTierChip } from '../primitives/TraitTierChip';
  * ranked games (items and patch trend appear only once the sample is solid, else the static
  * recommendation stays).
  */
-
-/** Stat placeholders left in CDragon text after its numbers were stripped, mapped to Riot's stat glyphs. */
-const STAT_WORD = 'SMPT|AP|SMCK|AD|Máu|HP|Giáp|Armor|KP|MR|TĐĐ|AS';
-/** "(SMPT)" or combos like "(SMCK / SMPT)"; the capture group holds the inner text. */
-const STAT_TOKEN_RE = new RegExp(`\\(((?:${STAT_WORD})(?:\\s*\\/\\s*(?:${STAT_WORD}))*)\\)`, 'g');
-const STAT_TOKEN_KEY: Record<string, TftStatKey> = {
-  SMPT: 'ap',
-  AP: 'ap',
-  SMCK: 'ad',
-  AD: 'ad',
-  Máu: 'hp',
-  HP: 'hp',
-  Giáp: 'armor',
-  Armor: 'armor',
-  KP: 'mr',
-  MR: 'mr',
-  TĐĐ: 'as',
-  AS: 'as',
-};
-
-function cleanTemplateText(text: string): string {
-  return text
-    .replace(/(^|\s)%(?=\s|$|[,.])/g, '$1')
-    .replace(/\s+([,.])/g, '$1')
-    .replace(/[ \t]{2,}/g, ' ')
-    .trim();
-}
-
-/** Renders ability text with stat glyphs in place of "(SMPT)", "(AD)", … */
-const AbilityText: React.FC<{ text: string; star: number }> = ({ text, star }) => {
-  const parts = cleanTemplateText(text).split(STAT_TOKEN_RE);
-  return (
-    <>
-      {parts.map((part, i) =>
-        i % 2 === 1 ? (
-          <span key={i} className="inline-flex items-center gap-0.5 mx-0.5 align-[-2px]">
-            {part.split(/\s*\/\s*/).map((w, j) => (
-              <TftStatIcon key={j} stat={STAT_TOKEN_KEY[w] ?? 'ap'} className="w-3.5 h-3.5" />
-            ))}
-          </span>
-        ) : (
-          // "25/38/124": the selected star's number in gold, the others dimmed
-          <React.Fragment key={i}>{highlightStarValues(part, star)}</React.Fragment>
-        )
-      )}
-    </>
-  );
-};
 
 /** Value at a star level: health ×1.8 per star, attack damage ×1.5 per star (Riot's scaling). */
 function atStar(base: number, mult: number, star: number): string {
@@ -249,21 +202,8 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
   // Live best items first; without them, recommended items then the ones this unit carries most often in comps.
   const items = useMemo(() => {
     if (!champ) return [];
-    const live = (liveItems?.items ?? []).map((i) => i.id).filter((iid) => itemById.has(iid));
-    if (live.length > 0) return live.slice(0, 8);
-    const counts = new Map<string, number>();
-    for (const c of META_COMPS) {
-      for (const u of c.units) {
-        if (u.champId !== champ.apiName) continue;
-        for (const raw of u.items) {
-          const iid = resolveCanonicalItemId(raw);
-          counts.set(iid, (counts.get(iid) ?? 0) + 1);
-        }
-      }
-    }
-    const fromComps = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([iid]) => iid);
-    const ordered = [...champ.recommendedItems.map(resolveCanonicalItemId), ...fromComps];
-    return [...new Set(ordered)].filter((iid) => itemById.has(iid)).slice(0, 8);
+    const live = liveItemSuggestions(liveItems);
+    return live.length > 0 ? live : staticItemSuggestions(champ);
   }, [champ, liveItems]);
 
   if (!champ) {
@@ -305,10 +245,10 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           >
             <ChampionImage
               championId={champ.apiName}
-              kind="splash"
+              kind="hero"
               loading="eager"
               alt=""
-              className="absolute inset-0 w-full h-full object-cover object-[50%_20%]"
+              className="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
             />
             <div
               aria-hidden="true"
@@ -373,7 +313,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
               </span>
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-[#C9CDD4] whitespace-pre-line">
-              <AbilityText text={abilityDesc} star={star} />
+              <AbilityDescription text={abilityDesc} stars={star} />
             </p>
             {champ.ability.valuesMissing && (
               <p className="mt-1.5 text-[11px] text-[#848B98]">

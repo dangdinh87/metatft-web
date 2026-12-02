@@ -15,7 +15,7 @@
     --border-focus: rgba(255, 255, 255, 0.55);
     --accent-gold: #D4A853;
     --accent-amber: #F5A623;  /* active set indicator, S-tier */
-    --accent-teal: #2DD4BF;   /* standout avg placement */
+    --accent-teal: #2DD4BF;
     --accent-cyan: #38BDF8;
   }
 
@@ -91,11 +91,19 @@
     pointer-events: none;
   }
 
-  /* Page headings: same family as UI, sentence case. */
+  /* Page headings site-wide: Oswald, the game-poster face (owner, 03/12). Sentence case, never uppercase. */
   .font-tft-display {
-    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
-    letter-spacing: -0.01em;
-    font-weight: 700;
+    font-family: 'Oswald', 'Be Vietnam Pro', system-ui, sans-serif;
+    letter-spacing: 0.01em;
+    font-weight: 600;
+  }
+
+  /* Big stat numbers (KPIs, placement chips, avg place): same face as the headings */
+  .font-display-num {
+    font-family: 'Oswald', 'Be Vietnam Pro', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    font-weight: 600;
   }
 
   /* Logo wordmark only. */
@@ -869,5 +877,52 @@
   to {
     opacity: 0;
     transform: scale(26);
+  }
+}
+
+/* ---------- Type floor (owner, 03/12: "font chữ quá nhỏ") ----------
+ * Hand-written 9–11px sizes across the site are lifted here instead of in 30+ files: no running text
+ * below 12px. Unlayered, so it beats Tailwind's @layer utilities. 9px only lives on digits stamped on
+ * art (cost/star badges), which go to 10px so they still fit their tiles. */
+.text-\[11px\],
+.text-\[10px\] {
+  font-size: 12px;
+}
+.text-\[9px\] {
+  font-size: 10px;
+}
+
+/* ---------- Entrance motion (profile and other game-style views) ----------
+ * .anim-rise: fade + 10px lift, staggered with --i. .anim-grow-y / .anim-fill-x: bars grow from 0. */
+@keyframes mt-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mt-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes mt-fill-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.anim-rise {
+  animation: mt-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.anim-grow-y {
+  transform-origin: bottom;
+  animation: mt-grow-y 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(200ms + var(--i, 0) * 50ms);
+}
+.anim-fill-x {
+  transform-origin: left;
+  animation: mt-fill-x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-grow-y,
+  .anim-fill-x {
+    animation: none;
   }
 }

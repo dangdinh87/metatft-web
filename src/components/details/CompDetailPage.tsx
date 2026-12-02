@@ -1185,10 +1185,10 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           >
             <ChampionImage
               championId={coreRoles.carryChamp.apiName}
-              kind="splash"
+              kind="hero"
               hideMissing
               alt=""
-              className="h-full w-full object-cover object-top opacity-15"
+              className="h-full w-full object-cover object-[50%_28%] opacity-15"
             />
           </div>
         )}

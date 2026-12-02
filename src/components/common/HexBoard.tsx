@@ -1,4 +1,5 @@
 import { ChampionImage } from './ChampionImage';
+import { UnlockBadge } from './UnlockBadge';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
@@ -8,7 +9,7 @@ import {
   useReducedMotion,
   type Variants,
 } from 'framer-motion';
-import { champById, itemById, traitByName } from '../../data/gameData';
+import { champById, itemById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit } from '../../types/tft';
@@ -159,7 +160,7 @@ const UnitItems: React.FC<{ items: string[]; pop: boolean; locName: (entity?: { 
 }) => {
   const settled = useSettled();
   return (
-    <div className="absolute -bottom-1 z-20 flex items-center justify-center gap-[1px]">
+    <div className="absolute bottom-[2px] z-20 flex items-center justify-center gap-[2px]">
       {items.slice(0, 3).map((itemId, idx) => {
         const it = itemById.get(itemId);
         if (!it) return null;
@@ -168,7 +169,7 @@ const UnitItems: React.FC<{ items: string[]; pop: boolean; locName: (entity?: { 
             <motion.img
               src={it.icon}
               alt={locName(it)}
-              className="w-[15px] h-[15px] rounded-[2px] border border-[#111318] bg-[#111318] object-cover"
+              className="w-[14px] h-[14px] rounded-[3px] bg-[#111318] object-cover"
               initial={pop && settled.current ? { scale: 0.3, opacity: 0 } : false}
               animate={{ scale: 1, opacity: 1 }}
               transition={POP_SPRING}
@@ -227,12 +228,13 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   const hexH = compact
     ? 'h-[calc(var(--hx)*1.136)] sm:h-[54px]'
     : 'h-[calc(var(--hx)*1.125)] sm:h-[64px] xl:h-[68px]';
+  // Odd rows shift by half a hex plus half the gap (gap-1 = 4px on phones, gap-2 = 8px from sm).
   const oddOffset = compact
-    ? 'ml-[calc(var(--hx)/2+2px)] sm:ml-[27px]'
-    : 'ml-[calc(var(--hx)/2+2px)] sm:ml-[31px] xl:ml-[33px]';
-  const rowOverlap = compact
-    ? '-mt-[calc(var(--hx)*0.227)] sm:-mt-3'
-    : '-mt-[calc(var(--hx)*0.25)] sm:-mt-3.5';
+    ? 'ml-[calc(var(--hx)/2+2px)] sm:ml-[28px]'
+    : 'ml-[calc(var(--hx)/2+2px)] sm:ml-[32px] xl:ml-[34px]';
+  // Rows sit almost a full hex apart (not the tight 75% honeycomb): the items tucked into a hex's
+  // bottom must clear the stars on the top tip of the hexes in the row below.
+  const rowOverlap = '-mt-[2px]';
   const fluidHex = {
     '--hx': compact ? 'min(44px, calc((100vw - 112px) / 7.5))' : 'min(48px, calc((100vw - 92px) / 7.5))',
   } as React.CSSProperties;
@@ -273,7 +275,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
       {ROWS.map((row) => (
         <div
           key={row}
-          className={`flex items-center gap-1 sm:gap-1.5 ${row > 0 ? rowOverlap : ''} ${
+          className={`flex items-center gap-1 sm:gap-2 ${row > 0 ? rowOverlap : ''} ${
             row % 2 === 1 ? oddOffset : ''
           }`}
         >
@@ -284,8 +286,6 @@ export const HexBoard: React.FC<HexBoardProps> = ({
             const costPalette = champ ? getExactCostPalette(champ.cost) : null;
 
             const champDisplayName = champ ? locName(champ) : '';
-            const luxTrait = unit?.luxElement ? traitByName.get(unit.luxElement) : undefined;
-            const luxLabel = luxTrait ? locName(luxTrait) : unit?.luxElement;
 
             const id = cellId(row, col);
             const unitKey = keyed.byCell.get(id);
@@ -303,16 +303,15 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
             const hexPolygon = champ ? (
               <div
-                className={`w-full h-full hex-clip flex items-center justify-center transition-[background-color,filter] duration-150 group-data-[drop]/hex:drop-shadow-[0_0_8px_rgba(44,234,163,0.55)] ${
-                  isSelected ? 'drop-shadow-[0_0_8px_rgba(255,185,59,0.5)]' : ''
-                }`}
+                className="w-full h-full hex-clip flex items-center justify-center transition-[background-color] duration-150 group-data-[drop]/hex:!bg-[#2CEAA3]"
                 style={{
+                  // Cost-coloured frame (gold when selected); a solid fill, so no glow is needed
                   backgroundColor: isSelected
                     ? '#FFB93B'
                     : costPalette
                       ? costPalette.border
                       : '#7A8699',
-                  padding: isSelected ? '2px' : '1.5px',
+                  padding: '2px',
                 }}
               >
                 <div className="w-full h-full hex-clip bg-[#181B22] relative flex items-center justify-center overflow-hidden">
@@ -326,33 +325,22 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 </div>
               </div>
             ) : (
+              /* Empty tile: a flat filled hex, no outline. Hover / drop target / selected only lift the fill. */
               <div
-                className={`w-full h-full relative flex items-center justify-center transition-[filter] duration-150 ${
+                className={`w-full h-full hex-clip relative flex items-center justify-center transition-colors duration-150 ${
                   isSelected
-                    ? 'drop-shadow-[0_0_8px_rgba(255,185,59,0.48)]'
-                    : 'group-hover/hex:drop-shadow-[0_0_6px_rgba(44,234,163,0.34)]'
+                    ? 'bg-[#FFB93B]/30'
+                    : interactive
+                      ? 'bg-[#16303A]/80 group-hover/hex:bg-[#1F4552]/90 group-data-[drop]/hex:bg-[#2CEAA3]/30'
+                      : 'bg-[#16303A]/72'
                 }`}
               >
-                <svg
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                  className="absolute inset-0 w-full h-full pointer-events-none"
-                  aria-hidden="true"
-                >
-                  <polygon
-                    points="50,1.5 95,25.5 95,74.5 50,98.5 5,74.5 5,25.5"
-                    vectorEffect="non-scaling-stroke"
-                    strokeWidth={isSelected ? 2 : 1.35}
-                    className={`transition-colors duration-150 ${
-                      isSelected
-                        ? 'fill-[rgba(38,28,10,0.82)] stroke-[#FFB93B]'
-                        : 'fill-[rgba(14,34,44,0.74)] stroke-[rgba(71,215,196,0.36)] group-hover/hex:stroke-[#2CEAA3] group-hover/hex:fill-[rgba(16,44,54,0.84)] group-data-[drop]/hex:stroke-[#2CEAA3] group-data-[drop]/hex:fill-[rgba(16,44,54,0.84)]'
-                    }`}
-                  />
-                </svg>
-
                 {interactive && (
-                  <span className="relative z-10 text-[10px] text-[#47D7C4]/50 group-hover/hex:text-[#2CEAA3] font-mono-num transition-colors pointer-events-none">
+                  <span
+                    className={`relative z-10 text-[12px] leading-none font-mono-num transition-colors pointer-events-none ${
+                      isSelected ? 'text-[#FFB93B]' : 'text-[#5FA9A6]/60 group-hover/hex:text-[#7FE3D2]'
+                    }`}
+                  >
                     +
                   </span>
                 )}
@@ -378,42 +366,23 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 {/* Top apex exclusively reserved for clean floating star badge and 2-slot indicator */}
                 {unit && unit.stars > 1 && <UnitStars stars={unit.stars} pop={animateEdits} />}
 
+                {/* Side badges sit on the hex's left / right edge, clear of the stars (top tip) and items (bottom) */}
                 {champ && champ.slots === 2 && (
-                  <div
-                    className={`absolute ${
-                      unit && unit.stars > 1 ? 'top-2.5' : 'top-0'
-                    } right-0 z-20 px-1 rounded-[2px] bg-[#F43F5E] text-white text-[8px] font-bold font-mono-num leading-tight pointer-events-none`}
-                  >
+                  <div className="absolute top-1/2 -translate-y-1/2 -right-1.5 z-20 px-1 rounded-[3px] bg-[#F43F5E] text-white text-[8px] font-bold font-mono-num leading-[12px] pointer-events-none">
                     {tx('2SL', '2 Ô')}
                   </div>
                 )}
 
                 {/* Unlock-only champion (Set 19 unlocks): it never shows in the shop until its quest is done */}
                 {champ && champ.unlockCondition && (
-                  <div
-                    className="absolute top-0 left-0 z-20 w-[15px] h-[15px] rounded-[3px] bg-[#D9B66A] text-[#111318] inline-flex items-center justify-center pointer-events-none"
-                    aria-label={tx('Unlock required', 'Cần mở khóa')}
-                    role="img"
-                  >
-                    <svg viewBox="0 0 16 16" className="w-[10px] h-[10px]" fill="currentColor" aria-hidden="true">
-                      <path d="M8 1.5a3.5 3.5 0 0 0-3.5 3.5v2H4a1 1 0 0 0-1 1V14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-.5V5A3.5 3.5 0 0 0 8 1.5Zm2 5.5H6V5a2 2 0 1 1 4 0v2Z" />
-                    </svg>
-                  </div>
+                  <UnlockBadge className="absolute top-1/2 -translate-y-1/2 -left-1.5 z-20 w-[18px] h-[18px]" />
                 )}
 
                 {/* Equipped items row */}
                 {unit && unit.items.length > 0 && (
                   <UnitItems items={unit.items} pop={animateEdits} locName={locName} />
                 )}
-
-                {/* Bottom nameplate band: unit name */}
-                {!compact && champ && (
-                  <div className="absolute bottom-3 inset-x-1 z-10 text-center pointer-events-none">
-                    <span className="px-1 py-[1px] rounded-[2px] bg-[#111318]/88 text-[9px] font-semibold text-[#F8FAFC] truncate inline-block max-w-full">
-                      {luxLabel ? `Lux·${luxLabel}` : champDisplayName}
-                    </span>
-                  </div>
-                )}
+                {/* No nameplate: it covered the face; the tooltip (hover / tap) names the unit and its Lux element */}
               </>
             );
 
@@ -540,8 +509,8 @@ export const HexBoard: React.FC<HexBoardProps> = ({
 
   return (
     <div
-      className={`rounded-[10px] border border-[#C8AA6E]/35 bg-[#0A141C] shadow-[inset_0_1px_0_rgba(200,170,110,0.2),0_8px_24px_rgba(0,0,0,0.45)] overflow-hidden relative inline-flex flex-col items-center justify-center select-none ${
-        compact ? 'px-2.5 pt-3.5 pb-3' : 'px-3.5 sm:px-4 pt-4 pb-3.5'
+      className={`rounded-[10px] bg-[#0A141C] overflow-hidden relative inline-flex flex-col items-center justify-center select-none ${
+        compact ? 'px-3 py-3' : 'px-3.5 sm:px-4 py-3.5'
       } ${className}`}
     >
       <div

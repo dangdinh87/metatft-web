@@ -6,6 +6,7 @@ const kinds = [
   { id: 'square', label: 'Ảnh vuông' },
   { id: 'portrait', label: 'Chân dung' },
   { id: 'splash', label: 'Splash cửa hàng' },
+  { id: 'hero', label: 'Ảnh lớn 512' },
   { id: 'board', label: 'Ảnh bàn cờ' },
 ] as const;
 

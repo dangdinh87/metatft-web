@@ -23,7 +23,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applySet19CdragonIcons, isPlaceholderIcon } from './lib/set19-cdragon-icons.mjs';
+import {
+  PRISMATIC_TEXTURE_SOURCE,
+  TIER_MATERIAL_VERSION,
+  augmentTier,
+  decodePng,
+  encodePng,
+  glyphSimilarity,
+  isTierMaskIcon,
+  renderTierMaterial,
+} from './lib/augment-tier-material.mjs';
+import { AUGMENT_PLACEHOLDER, applySet19CdragonIcons, isPlaceholderIcon } from './lib/set19-cdragon-icons.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -92,6 +102,21 @@ function augmentApiKey(apiName) {
 }
 const augmentNameKey = (nameEn) => norm(nameEn.replace(/\s*(\+|III|II|I)$/u, ''));
 
+/**
+ * Extra keys tried after the two above: the apiName with no suffix cut (DA_GainGold: "Gold" is part of the name,
+ * not a tier) and with every stacked suffix cut (DA_BandOfThievesIIPlusPlus → bandofthieves).
+ */
+function augmentFallbackKeys(augment) {
+  const bare = augment.apiName.replace(/^DA_/, '').replace(/^Augment19_[A-Za-z]+_/, '').replace(/^19_/, '');
+  let stripped = bare;
+  for (let prev; prev !== stripped; ) {
+    prev = stripped;
+    stripped = stripped.replace(/_?(PlusPlus|Plus|Minus|Late|Gold|Silver|Prismatic|III|II|I|[123])$/, '');
+  }
+  const name = augment.nameEn.replace(/(\s*(\+|III|II|I))+$/u, '');
+  return [norm(bare), norm(stripped), norm(name)];
+}
+
 /** Tier preference: a gold augment prefers a _gold/_ii file, else the plain one. */
 function tierOrder(augment) {
   const n = augment.apiName;
@@ -100,8 +125,11 @@ function tierOrder(augment) {
   return ['silver', 'i', 'i_ii', '1', '', 'gold', 'ii'];
 }
 
-function matchAugment(augment) {
-  const keys = [...new Set([augmentNameKey(augment.nameEn), augmentApiKey(augment.apiName)].filter((k) => k.length > 3))];
+/** Key from an older icon's file name: .../hexcore/swordsmith_ii.png → swordsmith */
+const legacyIconKey = (url) => norm(url.slice(url.lastIndexOf('/') + 1).replace(/\.png$/, '').replace(/[-_]?(iii|ii|i|[123])$/, ''));
+
+function matchAugment(augment, extraKeys = []) {
+  const keys = [...new Set([augmentNameKey(augment.nameEn), augmentApiKey(augment.apiName), ...augmentFallbackKeys(augment), ...extraKeys].filter((k) => k.length > 3))];
   for (const key of keys) {
     let hits = augmentFiles.filter((f) => f.key === key);
     // Hero augments: the folder is named after the apiName (set_19/content/augments/elise19_heroaugment/)
@@ -139,10 +167,29 @@ function matchAbility(champion) {
 // ---------------------------------------------------------------------------
 // 3) Resolve every gap (and every ability) to a source file
 // ---------------------------------------------------------------------------
+// Re-runs must keep what earlier syncs filled: an entry still counts as a gap if its icon is the one the
+// previous manifest gave it (otherwise it would drop out of the manifest and its file would be pruned below).
+const previous = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf-8')) : { entries: {} };
+// An explicit override also counts: it is a reviewed mapping and may replace wrong-era art (an old-set emblem, say).
+const isGap = (kind, x) =>
+  isPlaceholderIcon(x.icon) || x.icon === previous.entries?.[kind]?.[x.apiName]?.icon || overrides[kind]?.[x.apiName] != null;
 const wanted = { augments: [], abilities: [], items: [] };
-for (const a of dataset.augments) if (isPlaceholderIcon(a.icon)) wanted.augments.push({ apiName: a.apiName, name: a.nameEn, tier: a.tierLevel, source: overrides.augments?.[a.apiName] ?? matchAugment(a) });
+// An entry the matcher cannot re-derive keeps the source an earlier (reviewed) sync found, e.g. one matched
+// through its old icon's file name, which is gone once the dataset points at the local render.
+for (const a of dataset.augments) if (isGap('augments', a)) wanted.augments.push({ apiName: a.apiName, name: a.nameEn, tier: augmentTier(a), source: overrides.augments?.[a.apiName] ?? matchAugment(a) ?? previous.entries?.augments?.[a.apiName]?.source });
+// Augments still on an older-set icon from CommunityDragon `latest` move to their Set 19 mask too, so every
+// augment shows the same tier-material look. A match on the augment's own name (its client folder/file) is
+// authoritative, even when Riot redrew the glyph for Set 19. A match found only through the OLD icon's file name
+// is a guess, so it must also draw the same glyph (glyphSimilarity ≥ RESTYLE_MIN_SIMILARITY) or the old icon stays.
+const isLegacyCdragonIcon = (icon) => /^https:\/\/raw\.communitydragon\.org\/latest\/.*\.png$/.test(icon ?? '');
+for (const a of dataset.augments) {
+  if (wanted.augments.some((w) => w.apiName === a.apiName) || !isLegacyCdragonIcon(a.icon)) continue;
+  const byName = overrides.augments?.[a.apiName] ?? matchAugment(a);
+  const source = byName ?? matchAugment(a, [legacyIconKey(a.icon)]);
+  if (source) wanted.augments.push({ apiName: a.apiName, name: a.nameEn, tier: augmentTier(a), source, restyleFrom: a.icon, needsGlyphCheck: !byName });
+}
 for (const c of dataset.champions) wanted.abilities.push({ apiName: c.apiName, name: `${c.nameEn}: ${c.ability?.nameEn ?? ''}`, source: overrides.abilities?.[c.apiName] ?? matchAbility(c) });
-for (const i of dataset.items) if (isPlaceholderIcon(i.icon)) wanted.items.push({ apiName: i.apiName, name: i.nameEn, source: overrides.items?.[i.apiName] });
+for (const i of dataset.items) if (isGap('items', i)) wanted.items.push({ apiName: i.apiName, name: i.nameEn, source: overrides.items?.[i.apiName] });
 
 // Overrides may mark an entry `null` = "known: no official icon yet, keep the placeholder"
 const pngSet = new Set(pngs);
@@ -153,25 +200,65 @@ for (const list of Object.values(wanted)) {
 // ---------------------------------------------------------------------------
 // 4) Download → WebP (content-hashed) → manifest
 // ---------------------------------------------------------------------------
-const previous = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf-8')) : { entries: {} };
 const manifest = { source: { host: 'CommunityDragon (Riot TFT client files)', base: BASE, pin, syncedAt: new Date().toISOString() }, entries: {} };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'set19-icons-'));
 let downloaded = 0;
+const RESTYLE_MIN_SIMILARITY = 0.6;
+const restyleRejected = [];
+// Set 19 augment icons are shader masks: they are painted with their tier material before encoding
+// (scripts/lib/augment-tier-material.mjs). The prismatic material is the client's own texture.
+let prismaticTexture;
+const loadPrismatic = async () => (prismaticTexture ??= decodePng(await fetchOk(BASE + PRISMATIC_TEXTURE_SOURCE, 'buffer')));
+/** What a cached entry must match to be reused: augments also carry the material they were rendered with. */
+const materialKey = (kind, w) => (kind === 'augments' ? { tier: w.tier, version: TIER_MATERIAL_VERSION } : undefined);
+const sameMaterial = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 for (const [kind, list] of Object.entries(wanted)) {
   manifest.entries[kind] = {};
   for (const w of list) {
     if (!w.source) continue;
     const prev = previous.entries?.[kind]?.[w.apiName];
-    if (prev?.source === w.source && prev.pin === pin && fs.existsSync(path.join(ROOT, 'public', prev.icon))) {
-      manifest.entries[kind][w.apiName] = prev;
+    const wantMaterial = materialKey(kind, w);
+    const prevMaterial = prev?.material === null ? materialKey(kind, w) : prev?.material; // null = checked: not a mask
+    if (prev?.source === w.source && prev.pin === pin && sameMaterial(prevMaterial, wantMaterial) && fs.existsSync(path.join(ROOT, 'public', prev.icon))) {
+      const { override: _, ...rest } = prev;
+      manifest.entries[kind][w.apiName] = overrides[kind]?.[w.apiName] ? { ...rest, override: true } : rest;
       continue;
     }
     const png = await fetchOk(BASE + w.source, 'buffer');
     if (png.subarray(0, 4).toString('hex') !== '89504e47') throw new Error(`not a PNG: ${w.source}`);
     const inFile = path.join(tmp, 'in.png');
     const outFile = path.join(tmp, 'out.webp');
-    fs.writeFileSync(inFile, png);
+    // Mask → tier material; anything that is not a mask (or not a plain RGB/RGBA PNG) is used as is.
+    let material;
+    let source = png;
+    if (wantMaterial) {
+      let decoded;
+      try {
+        decoded = decodePng(png);
+      } catch {
+        decoded = undefined;
+      }
+      if (w.restyleFrom) {
+        // Only swap when the Set 19 mask draws the same glyph as the icon it replaces
+        let similarity = 0;
+        try {
+          if (decoded && isTierMaskIcon(decoded)) similarity = glyphSimilarity(decodePng(await fetchOk(w.restyleFrom, 'buffer')), decoded);
+        } catch {
+          similarity = 0;
+        }
+        if (w.needsGlyphCheck && similarity < RESTYLE_MIN_SIMILARITY) {
+          restyleRejected.push({ ...w, similarity });
+          continue;
+        }
+        w.similarity = Number(similarity.toFixed(3));
+      }
+      if (decoded && isTierMaskIcon(decoded)) {
+        source = encodePng(renderTierMaterial(decoded, w.tier, w.tier === 3 ? await loadPrismatic() : undefined));
+        material = wantMaterial;
+      } else material = null;
+    }
+    fs.writeFileSync(inFile, source);
     const width = Number(execFileSync('sips', ['-g', 'pixelWidth', inFile]).toString().match(/pixelWidth: (\d+)/)?.[1]);
     const resize = width > MAX_EDGE[kind] ? ['-resize', String(MAX_EDGE[kind]), '0'] : [];
     execFileSync('cwebp', ['-quiet', '-q', '90', '-alpha_q', '100', ...resize, inFile, '-o', outFile]);
@@ -180,7 +267,7 @@ for (const [kind, list] of Object.entries(wanted)) {
     const icon = `${OUT_DIR}/${kind}/${slug(w.apiName)}-${sha256.slice(0, 8)}.webp`;
     fs.mkdirSync(path.dirname(path.join(ROOT, 'public', icon)), { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'public', icon), bytes);
-    manifest.entries[kind][w.apiName] = { icon, source: w.source, pin, sourceSha256: createHash('sha256').update(png).digest('hex'), sha256 };
+    manifest.entries[kind][w.apiName] = { icon, source: w.source, pin, sourceSha256: createHash('sha256').update(png).digest('hex'), sha256, ...(material !== undefined ? { material } : {}), ...(w.restyleFrom || prev?.restyle ? { restyle: true, similarity: w.similarity ?? prev?.similarity } : {}), ...(overrides[kind]?.[w.apiName] ? { override: true } : {}) };
     downloaded++;
   }
 }
@@ -229,9 +316,20 @@ for (const [kind, list] of Object.entries(wanted)) {
   const missing = list.filter((w) => !manifest.entries[kind][w.apiName]).map((w) => w.apiName);
   if (missing.length) console.log(`  unmatched ${kind}: ${missing.join(', ')}`);
 }
+fs.writeFileSync(path.join(ROOT, '.cache/set19-restyle-rejected.json'), `${JSON.stringify(restyleRejected.map(({ apiName, name, tier, source, restyleFrom, similarity }) => ({ apiName, name, tier, source, restyleFrom, similarity: Number(similarity.toFixed(3)) })), null, 2)}\n`);
+if (restyleRejected.length) {
+  console.log(`  kept older icon (glyph mismatch < ${RESTYLE_MIN_SIMILARITY}): ${restyleRejected.map((w) => `${w.apiName} ${w.similarity.toFixed(2)}`).join(', ')}`);
+}
 console.log(`review: ${REVIEW}`);
 
 if (APPLY) {
+  // Icons from the previous sync go back to the placeholder first, so a re-download (new pin/hash) is applied too
+  for (const kind of ['augments', 'items']) {
+    for (const x of dataset[kind] ?? []) {
+      // only where this run has an entry to refill it; otherwise the icon would be lost
+      if (x.icon && x.icon === previous.entries?.[kind]?.[x.apiName]?.icon && manifest.entries[kind]?.[x.apiName]) x.icon = AUGMENT_PLACEHOLDER;
+    }
+  }
   const counts = applySet19CdragonIcons(dataset, manifest);
   fs.writeFileSync(DATASET, JSON.stringify(dataset, null, 2));
   console.log(`applied to src/data/tft-set19.json: ${JSON.stringify(counts)}`);

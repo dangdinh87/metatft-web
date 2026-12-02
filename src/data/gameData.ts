@@ -42,7 +42,9 @@ export function championArtRequestForSet(setNumber: number, apiId: string, kind:
 
 export function getChampionArtRecordForSet(setNumber: number, apiId: string, kind: ChampionArtKind, variantId?: string, patch?: string) {
   const request = championArtRequestForSet(setNumber, apiId, kind, variantId, patch);
-  return request && resolveChampionAsset(request);
+  if (!request) return undefined;
+  // Sets synced before the hero kind existed (Set 18) only carry the shop splash: use that.
+  return resolveChampionAsset(request) ?? (kind === 'hero' ? resolveChampionAsset({ ...request, kind: 'splash' }) : undefined);
 }
 
 export function getChampionArtForSet(setNumber: number, apiId: string, kind: ChampionArtKind, variantId?: string, patch?: string) {
@@ -267,8 +269,26 @@ export function resolveCanonicalItemId(rawId: string): string {
   return tftData.itemAliases?.[rawId] ?? rawId;
 }
 
+/**
+ * Tier crests are self-hosted (public/art/regalia, 192px WebP from Data Dragon's tft-regalia): the
+ * ddragon host answers in ~0.9s and they show on every ladder row. Unknown URLs pass through.
+ */
+const localRegaliaCache = new WeakMap<object, Record<string, string>>();
+function localRegalia(reg: Record<string, string> | undefined): Record<string, string> {
+  if (!reg) return {};
+  const hit = localRegaliaCache.get(reg);
+  if (hit) return hit;
+  const out: Record<string, string> = {};
+  for (const [k, url] of Object.entries(reg)) {
+    const file = /\/tft-regalia\/(TFT_Regalia_\w+)\.png$/.exec(url)?.[1];
+    out[k] = file ? `/art/regalia/${file}.webp` : url;
+  }
+  localRegaliaCache.set(reg, out);
+  return out;
+}
+
 export function getRegaliaUrl(tierNameOrKey: string): string {
-  const reg = tftData.regalia || {};
+  const reg = localRegalia(tftData.regalia);
   const t = tierNameOrKey.toLowerCase();
   if (t.includes('challenger') || t.includes('thách đấu')) return reg.Challenger || '';
   if (t.includes('grandmaster') || t.includes('đại cao thủ')) return reg.Grandmaster || '';

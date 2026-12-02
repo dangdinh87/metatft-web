@@ -14,6 +14,10 @@ import {
 interface Props {
   region: string;
   riotId: string;
+  /** Only plot points from this moment on (the live set's ranked start): a season reset is not a fall */
+  sinceMs?: number;
+  /** Every fetched point, before the sinceMs cut (the profile reads last season's peak from it) */
+  onPoints?: (points: RankHistoryPoint[]) => void;
 }
 
 /** Chart height; the width follows the card so text stays at its real pixel size. */
@@ -36,7 +40,7 @@ function niceStep(span: number): number {
  * Rank / LP history of one player as a hand-drawn SVG line (no chart library). The data comes
  * from rank_snapshots; with fewer than two plottable points nothing is rendered.
  */
-export const RankHistoryChart: React.FC<Props> = ({ region, riotId }) => {
+export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0, onPoints }) => {
   const { lang } = useLanguage();
   const [points, setPoints] = useState<RankHistoryPoint[]>([]);
   const [active, setActive] = useState<number | null>(null);
@@ -57,10 +61,13 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId }) => {
     setPoints([]);
     setActive(null);
     void fetchRankHistory(region, riotId, ctrl.signal).then((p) => {
-      if (!ctrl.signal.aborted) setPoints(p);
+      if (ctrl.signal.aborted) return;
+      onPoints?.(p);
+      setPoints(p.filter((x) => x.t >= sinceMs));
     });
     return () => ctrl.abort();
-  }, [region, riotId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onPoints is a callback, not data
+  }, [region, riotId, sinceMs]);
 
   const tierLabel = (tier: string) => (lang === 'en' ? TIER_LABEL_EN : TIER_LABEL_VI)[tier] ?? tier;
   const lpUnit = tx('LP', 'ĐNG');

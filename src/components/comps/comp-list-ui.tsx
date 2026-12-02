@@ -8,6 +8,7 @@ import { tx } from '../../lib/i18n/tx';
 import type { TierRank } from '../../types/tft';
 import { ChevronIcon } from '../common/ui-icons';
 import { HintTooltip } from '../primitives/HintTooltip';
+import { ButtonSpinner } from '../primitives/loading-states';
 import { TIER_FILL } from '../primitives/MetallicTierBadge';
 
 /** Width of the tier strip; the row header's left padding (pl-11 sm:pl-12) clears it plus 12px. */
@@ -89,31 +90,57 @@ export const RevealRow: React.FC<{ index: number; children: React.ReactNode }> =
 );
 
 /** Reverses the current sort. The arrow shows the numeric direction of the sorted column. */
-export const SortDirectionButton: React.FC<{ ascending: boolean; onToggle: () => void }> = ({ ascending, onToggle }) => (
-  <HintTooltip
-    label={ascending ? tx('Ascending', 'Tăng dần') : tx('Descending', 'Giảm dần')}
-    description={tx('Click to reverse the order.', 'Bấm để đảo chiều sắp xếp.')}
-  >
+export const SortDirectionButton: React.FC<{
+  /** True when the list shows the best comps first (the default for every sort). */
+  bestFirst: boolean;
+  /** Current order and the order a click switches to, in the sort's own words ("S → D", "Cao nhất trước"). */
+  label: string;
+  nextLabel: string;
+  busy?: boolean;
+  onToggle: () => void;
+}> = ({ bestFirst, label, nextLabel, busy = false, onToggle }) => (
+  <HintTooltip label={label} description={tx('Click to switch to: {next}', 'Bấm để đổi sang: {next}', { next: nextLabel })}>
     <button
       type="button"
       onClick={onToggle}
-      aria-label={tx('Reverse sort order (now {dir})', 'Đảo chiều sắp xếp (đang {dir})', {
-        dir: ascending ? tx('ascending', 'tăng dần') : tx('descending', 'giảm dần'),
-      })}
-      className="touch-hit h-8 w-8 shrink-0 rounded-[8px] inline-flex items-center justify-center bg-[#181B22] hover:bg-[#1F222B] text-[#D1D5DB] cursor-pointer focus-ring-brand"
+      disabled={busy}
+      aria-busy={busy}
+      aria-label={tx('Order: {now}. Switch to: {next}', 'Thứ tự: {now}. Đổi sang: {next}', { now: label, next: nextLabel })}
+      className="touch-hit relative h-8 w-8 shrink-0 rounded-[8px] inline-flex items-center justify-center bg-[#181B22] hover:bg-[#1F222B] text-[#D1D5DB] cursor-pointer disabled:cursor-progress focus-ring-brand"
     >
-      <svg
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${ascending ? '' : 'rotate-180'}`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
-      </svg>
+      {/* While the list re-sorts the arrow gives way to a spinner, then comes back pointing the new way */}
+      <AnimatePresence initial={false}>
+        {busy ? (
+          <motion.span
+            key="busy"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.6 }}
+            transition={{ duration: 0.12 }}
+            className="absolute inset-0 m-auto w-4 h-4 inline-flex text-[#D4A853]"
+          >
+            <ButtonSpinner className="w-4 h-4" />
+          </motion.span>
+        ) : (
+          <motion.svg
+            key={bestFirst ? 'best' : 'worst'}
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            className="absolute inset-0 m-auto w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ opacity: 0, y: bestFirst ? -6 : 6, rotate: bestFirst ? 180 : 0 }}
+            animate={{ opacity: 1, y: 0, rotate: bestFirst ? 180 : 0 }}
+            exit={{ opacity: 0, scale: 0.6 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 28 }}
+          >
+            <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
+          </motion.svg>
+        )}
+      </AnimatePresence>
     </button>
   </HintTooltip>
 );

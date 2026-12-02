@@ -11,6 +11,7 @@ import { runAutoTranslationStep } from '../src/lib/articles/auto-article-transla
 import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
 import { runDistribution } from '../src/lib/distribution/run';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
+import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { META_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
@@ -21,6 +22,8 @@ import {
   computeEntityStats,
   fetchRegionChallengerLeaderboard,
   getClusteredMetaComps,
+  primeLeaderboardCaches,
+  type RegionLeaderboard,
   getMetaSyncStatus,
   lookupOrFetchPlayerProfile,
   syncRegionMatches,
@@ -74,11 +77,10 @@ import {
 } from '../src/lib/riot/client';
 import { toServerRegion } from '../src/types/tft';
 import type {
-  LeakFinderResult,
+  LeaderboardEntry,
   MetaComp,
   MetaSyncStatus,
   PlayerProfile,
-  RadarScores,
   RegionCode,
   SpotAnalysisRequest,
   SpotAnalysisResult,
@@ -366,39 +368,6 @@ function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResul
   };
 }
 
-function computeWorkerLeakHeuristic(profile: PlayerProfile): LeakFinderResult {
-  const matches = profile.matches || [];
-  const total = Math.max(1, matches.length);
-  const bot4 = matches.filter((m) => m.placement >= 5);
-  const avgGoldBot4 =
-    bot4.length > 0 ? Math.round(bot4.reduce((a, m) => a + m.goldLeft, 0) / bot4.length) : 10;
-  const uniqueComps = new Set(matches.map((m) => m.compName)).size;
-
-  const radar: RadarScores = {
-    economy: Math.max(25, Math.min(98, Math.round(88 - Math.max(0, avgGoldBot4 - 12) * 1.4))),
-    itemization: 76,
-    flexibility: Math.max(28, Math.min(98, Math.round((uniqueComps / total) * 120 + 25))),
-    tempo: Math.max(30, Math.min(98, Math.round(profile.top4Rate * 1.15))),
-    endgame: Math.max(25, Math.min(98, Math.round(profile.winRate * 3.1 + 25))),
-  };
-
-  const topComp = matches[0]?.compName || `Flex Mùa ${tftData.setNumber}`;
-  return {
-    source: 'heuristic-set18',
-    headline: `${profile.riotId}: Hạng TB #${profile.avgPlace.toFixed(2)} (${profile.top4Rate}% Top 4)`,
-    radar,
-    leaks: [
-      {
-        severity: avgGoldBot4 >= 20 ? 'CAO' : 'TỐT',
-        title: avgGoldBot4 >= 20 ? 'Chết ôm vàng ở các trận Out Top' : 'Quản lý vàng cuối trận tốt',
-        evidence: `Trung bình còn ${avgGoldBot4}v khi dừng bước ở nhóm dưới.`,
-        fix: 'Chủ động xả vàng nâng cấp 2★ khi máu xuống dưới 35 HP.',
-      },
-    ],
-    strongestStyle: topComp,
-  };
-}
-
 const app = new Hono<{ Bindings: WorkerEnv }>();
 
 // The PBE set (for /pbe and its SEO), when there is one, is a lazy chunk in the browser build; load
@@ -430,7 +399,8 @@ const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PA
 const EDGE_API_TTL_SECONDS = 120;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
-const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 600, [SERVER_STATUS_PATH]: 300 };
+// Ladder: the answer is the D1 snapshot (cheap), so a short edge TTL keeps "updated N min ago" honest
+const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300 };
 /** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
 const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
 
@@ -438,6 +408,8 @@ app.use('/api/*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
   c.header('Referrer-Policy', 'no-referrer');
+  // Image proxies set their own (year-long) caching
+  if (c.req.path.startsWith(PROFILE_ICON_PREFIX)) return;
   if (c.req.path.startsWith('/api/og')) {
     c.header('Cache-Control', 'public, max-age=86400');
   } else if (EDGE_CACHED_API.has(c.req.path) && c.res.status === 200 && !c.res.headers.get(NO_EDGE_CACHE_HEADER)) {
@@ -445,6 +417,34 @@ app.use('/api/*', async (c, next) => {
   } else {
     c.header('Cache-Control', 'no-store');
   }
+});
+
+/**
+ * Riot profile icons through our own domain: fetched from CommunityDragon once, then kept a year at the
+ * edge (an icon id never changes its art). The ladder shows 30 per view; hot-linking cost ~0.25s each.
+ */
+const PROFILE_ICON_PREFIX = '/api/img/profile-icon/';
+const PROFILE_ICON_TTL_SECONDS = 365 * 24 * 3600;
+app.get(`${PROFILE_ICON_PREFIX}:file`, async (c) => {
+  const id = /^(\d{1,7})\.jpg$/.exec(c.req.param('file'))?.[1];
+  if (!id) return c.text('Not found', 404, { 'Cache-Control': 'public, max-age=3600' });
+  const cache = (globalThis.caches as unknown as { default?: Cache } | undefined)?.default;
+  const key = new Request(c.req.url, { method: 'GET' });
+  const hit = cache ? await cache.match(key) : undefined;
+  if (hit) return hit;
+  const upstream = await fetch(
+    `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${id}.jpg`
+  ).catch(() => null);
+  if (!upstream?.ok) return c.text('Not found', 404, { 'Cache-Control': 'public, max-age=3600' });
+  const res = new Response(upstream.body, {
+    headers: {
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': `public, max-age=${PROFILE_ICON_TTL_SECONDS}, immutable`,
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+  if (cache) c.executionCtx.waitUntil(cache.put(key, res.clone()));
+  return res;
 });
 
 /** Edge cache (Cache API, keyed by full URL) in front of the aggregated stats endpoints. */
@@ -723,47 +723,75 @@ app.get('/api/riot/profile', async (c) => {
   return c.json(out.body, out.status as 200);
 });
 
+/** Ladder snapshot (D1 api_snapshots) younger than this is served as is, without asking Riot */
+const LADDER_FRESH_MS = 15 * 60_000;
+
+interface LadderSnapshotBody {
+  entries: LeaderboardEntry[];
+  scope?: 'apex' | 'division';
+  empty?: boolean;
+}
+
+const ladderSnapshotKey = (region: RegionCode) => `leaderboard:${region}`;
+
+/**
+ * Builds the ladder from Riot and saves it as the region's snapshot. Names and podium icons already in
+ * the previous snapshot are reused, so a refresh only asks Riot for new players. Placeholder names
+ * (a name lookup hit the rate limit) are not saved over a complete copy. Returns the fresh ladder.
+ */
+async function refreshLadderSnapshot(env: WorkerEnv, region: RegionCode): Promise<RegionLeaderboard> {
+  const db = createD1Adapter(env.DB);
+  const riotClient = new RiotApiClient({
+    apiKey: env.RIOT_API_KEY || '',
+    tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
+  });
+  const prev = await readApiSnapshot<LadderSnapshotBody>(db, ladderSnapshotKey(region));
+  if (prev?.body.entries?.length) primeLeaderboardCaches(prev.body.entries, prev.updatedAt);
+  const lb = await fetchRegionChallengerLeaderboard(riotClient, region);
+  if (lb.mode !== 'live') return lb;
+  const entries = lb.entries ?? [];
+  const partial = entries.some((e) => /^(Kỳ Thủ #|Top #)/.test(e.riotId ?? ''));
+  if (!partial || !prev?.body.entries?.length) {
+    await writeApiSnapshot(db, ladderSnapshotKey(region), {
+      entries,
+      scope: lb.scope,
+      ...(lb.empty ? { empty: true } : {}),
+    } satisfies LadderSnapshotBody);
+  }
+  return lb;
+}
+
 app.get('/api/riot/leaderboard', async (c) => {
   const region = parseRegionCode(c.req.query('region'), 'VN2');
   if (!region) return c.json({ mode: 'error', error: 'Khu vực không hợp lệ.' }, 400);
-  const riotClient = new RiotApiClient({
-    apiKey: c.env.RIOT_API_KEY || '',
-    tier: c.env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
-  });
   const db = createD1Adapter(c.env.DB);
-  const snapshotKey = `leaderboard:${region}`;
-  // Riot unreachable (expired dev key, rate limit, outage): the last complete ladder we saved, marked stale.
-  // Kept out of the edge cache so the live ladder returns as soon as the key works again.
-  const serveSnapshot = async () => {
-    const snap = await readApiSnapshot<{ entries?: unknown[]; scope?: string }>(db, snapshotKey);
-    if (!snap?.body.entries?.length) return null;
-    c.header(NO_EDGE_CACHE_HEADER, '1');
-    return c.json({
+  // The server's own copy first (cron keeps VN2 fresh; other servers refresh on demand): a ladder
+  // costs ~45 Riot calls early in a set, far too slow to build on every page view
+  const snap = await readApiSnapshot<LadderSnapshotBody>(db, ladderSnapshotKey(region));
+  const fromSnapshot = (stale: boolean) =>
+    c.json({
       mode: 'live',
-      entries: snap.body.entries,
-      scope: snap.body.scope ?? 'apex',
-      stale: true,
-      dataUpdatedAt: snap.updatedAt,
+      entries: snap!.body.entries,
+      scope: snap!.body.scope ?? 'apex',
+      ...(snap!.body.empty ? { empty: true } : {}),
+      ...(stale ? { stale: true } : {}),
+      dataUpdatedAt: snap!.updatedAt,
     });
-  };
+  if (snap && Array.isArray(snap.body.entries)) {
+    if (Date.now() - snap.updatedAt < LADDER_FRESH_MS) return fromSnapshot(false);
+    // Older copy: answer with it now, rebuild in the background (stale-while-revalidate)
+    c.executionCtx.waitUntil(refreshLadderSnapshot(c.env, region).catch(() => undefined));
+    c.header(NO_EDGE_CACHE_HEADER, '1');
+    return fromSnapshot(false);
+  }
   try {
-    const lb = await fetchRegionChallengerLeaderboard(riotClient, region);
-    if (lb.mode !== 'live') {
-      const fallback = await serveSnapshot();
-      if (fallback) return fallback;
-    }
-    // Don't pin an incomplete ladder at the edge for 10 min: placeholder names ('Kỳ Thủ #N' when a name
-    // lookup hit the rate limit) or a non-live answer must refill on the next load
+    const lb = await refreshLadderSnapshot(c.env, region);
     const partial =
       lb.mode !== 'live' ||
       (lb.entries ?? []).some((e: { riotId?: string }) => /^(Kỳ Thủ #|Top #)/.test(e.riotId ?? ''));
     if (partial) c.header(NO_EDGE_CACHE_HEADER, '1');
-    else if (lb.entries?.length)
-      c.executionCtx.waitUntil(writeApiSnapshot(db, snapshotKey, { entries: lb.entries, scope: lb.scope }));
-    return c.json(lb);
+    return c.json({ ...lb, dataUpdatedAt: Date.now() });
   } catch (err) {
-    const fallback = await serveSnapshot();
-    if (fallback) return fallback;
     if (err instanceof RiotApiRateLimitError) {
       c.header('Retry-After', String(err.retryAfterSec));
       return c.json({ mode: 'error', error: err.message }, 429);
@@ -818,7 +846,7 @@ app.post('/api/ai/leak-finder', async (c) => {
   }
   p.matches = p.matches.slice(0, 20);
   p.recentPlacements = p.recentPlacements.slice(0, 20);
-  return c.json(computeWorkerLeakHeuristic(p));
+  return c.json(computeLeakHeuristic(p, c.req.query('lang') === 'en' ? 'en' : 'vi'));
 });
 
 function assistantEnv(env: WorkerEnv): AssistantHandlerEnv {
@@ -1283,6 +1311,8 @@ async function runCronExtras(env: WorkerEnv, scheduledTime: number): Promise<voi
     await snapshotCrawlRoster(db).catch(() => 0);
   }
   await runDistribution(db, env, scheduledTime).catch(() => undefined);
+  // Keep the Vietnam ladder ready so /leaderboards opens instantly (other servers refresh on demand)
+  await refreshLadderSnapshot(env, 'VN2').catch(() => undefined);
 }
 
 /** Riot development keys die 24h after they are generated */

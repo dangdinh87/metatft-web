@@ -407,6 +407,8 @@ export interface LeaderboardEntry {
   tierKey: string;
   /** I–IV for sub-Master rows (early-season ladder) */
   division?: string;
+  /** Riot profile icon id; image from CommunityDragon profile-icons */
+  profileIconId?: number;
 }
 
 export interface SpotAnalysisRequest {

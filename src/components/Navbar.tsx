@@ -9,7 +9,6 @@ import { triggerMetaSync } from '../utils/apiClient';
 import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
 import { Keycap } from './primitives/TftSearchInput';
 import { TftSelect } from './primitives/TftSelect';
-import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
 import { loadSetBundle } from '../data/set-datasets';
 import { preloadSetBackdrop } from './common/SetBackdrop';
@@ -171,8 +170,8 @@ export interface NavbarProps {
   activeTab: PageTab;
   onTabChange: (tab: PageTab) => void;
   onPreloadTab?: (tab: PageTab) => void;
+  /** Stats region; only the admin sync button reads it (the picker lives in each page's filter bar) */
   region: StatsRegion;
-  onRegionChange: (region: StatsRegion) => void;
   /** Kept for API stability; the navbar no longer has its own player search box. */
   onQuickPlayerSearch?: (riotId: string) => void;
   onOpenCommandPalette: () => void;
@@ -197,7 +196,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onTabChange,
   onPreloadTab,
   region,
-  onRegionChange,
   onOpenCommandPalette,
   newsActive = false,
   onOpenNews,
@@ -210,8 +208,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   leaderboardActive = false,
 }) => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
-  // The picker you touched spins until the data for its new value has landed
-  const [regionBusy, markRegionBusy] = useBusyUntilDataLands();
   const [syncingManual, setSyncingManual] = useState(false);
 
   const isAdmin = useMemo(() => {
@@ -602,7 +598,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
 
-        {/* Right: Clean Match Pill, Region, Rank, VI|EN, Cmd+K & Riot ID Search */}
+        {/* Right: search, language (region and rank pickers live in each page's filter bar) */}
         <div className="inline-flex items-center gap-1 xl:gap-1.5 shrink-0 whitespace-nowrap [&_button[aria-haspopup]]:max-sm:!pl-2 [&_button[aria-haspopup]]:max-sm:!pr-1.5 [&_button[aria-haspopup]]:max-sm:!gap-1">
 
           {/* Admin-Only Sync Trigger (?admin=1) */}
@@ -641,30 +637,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <Keycap>⌘K</Keycap>
           </button>
 
-          {/* Region filter (rank lives in each page's filter bar) */}
-          <TftSelect<StatsRegion>
-            ariaLabel={tx('Region', 'Khu vực')}
-            value={region}
-            onChange={(next) => {
-              markRegionBusy();
-              onRegionChange(next);
-            }}
-            busy={regionBusy}
-            size="sm"
-            align="end"
-            menuMinWidth={180}
-            options={REGION_OPTIONS.map((reg) => ({
-              value: reg,
-              label: regionName(t(`region.${reg}`)),
-              textLabel: t(`region.${reg}`),
-              menuLabel: (
-                <span className="inline-flex items-baseline gap-2">
-                  <span>{regionName(t(`region.${reg}`))}</span>
-                  {reg !== 'GLOBAL' && <span className="font-mono-num text-[11px] text-[#848B98]">{reg}</span>}
-                </span>
-              ),
-            }))}
-          />
           {/* Locale picker (9 languages; the URL prefix follows the selection) */}
           <TftSelect<SiteLang>
             ariaLabel={t('nav.langSwitchTitle')}

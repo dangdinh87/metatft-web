@@ -10,6 +10,7 @@ import {
 } from '../src/lib/articles/article-server-data';
 import { runAutoNewsPipeline } from '../src/lib/articles/auto-news-pipeline';
 import { getRankHistory } from '../src/lib/players/rank-snapshots';
+import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -21,6 +22,7 @@ import { bundledStatsObserved, hasObservedSample } from '../src/lib/observed-sta
 import {
   computeEntityStats,
   fetchRegionChallengerLeaderboard,
+  type RegionLeaderboard,
   getClusteredMetaComps,
   getMetaSyncStatus,
   ingestCachedApiEntries,
@@ -29,6 +31,7 @@ import {
   lookupOrFetchPlayerProfile,
   normalizePlayerProfileItems,
   syncRegionMatches,
+  rebuildAllBrackets,
 } from '../src/lib/clustering/meta-engine';
 import { upsertCachedPlayerRow, type DbAdapter } from '../src/lib/db/adapter';
 import { getNodeSqliteDb } from '../src/lib/db/nodeSqlite';
@@ -60,9 +63,10 @@ import {
   RiotApiClient,
   RiotApiHttpError,
   RiotApiRateLimitError,
+  type RiotPlatformStatusDto,
 } from '../src/lib/riot/client';
+import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import type {
-  LeaderboardEntry,
   LeakFinderResult,
   MetaComp,
   PlayerProfile,
@@ -671,181 +675,6 @@ async function handleSpotAnalyze(
   sendJson(res, 200, value);
 }
 
-export function computeDeterministicLeaks(
-  profile: PlayerProfile,
-  lang: 'vi' | 'en' = 'vi'
-): LeakFinderResult {
-  const isEn = lang === 'en';
-  const matches = profile.matches || [];
-  const total = Math.max(1, matches.length);
-  const bot4 = matches.filter((m) => m.placement >= 5);
-  const top4 = matches.filter((m) => m.placement <= 4);
-
-  const avgGoldBot4 =
-    bot4.length > 0
-      ? Math.round(bot4.reduce((a, m) => a + m.goldLeft, 0) / bot4.length)
-      : 10;
-
-  const uniqueComps = new Set(matches.map((m) => m.compName)).size;
-  const antiHealSet = new Set([
-    'TFT_Item_RedBuff',
-    'TFT_Item_Morellonomicon',
-    'TFT_Item_RapidFireCannon',
-  ]);
-  const shredSet = new Set([
-    'TFT_Item_LastWhisper',
-    'TFT_Item_SpectralGauntlet',
-    'TFT_Item_IonicSpark',
-    'TFT_Item_StatikkShiv',
-  ]);
-  let antiHealGames = 0;
-  let shredGames = 0;
-  for (const m of matches) {
-    const allItems = m.units.flatMap((u) => u.items);
-    if (allItems.some((id) => antiHealSet.has(id))) antiHealGames += 1;
-    if (allItems.some((id) => shredSet.has(id))) shredGames += 1;
-  }
-
-  const antiHealPct = Math.round((antiHealGames / total) * 100);
-  const shredPct = Math.round((shredGames / total) * 100);
-  const highLevelRate = matches.filter((m) => m.level >= 8).length / total;
-
-  const radar: RadarScores = {
-    economy: Math.max(25, Math.min(98, Math.round(88 - Math.max(0, avgGoldBot4 - 12) * 1.4))),
-    itemization: Math.max(30, Math.min(98, Math.round((antiHealPct + shredPct) * 0.55 + 22))),
-    flexibility: Math.max(28, Math.min(98, Math.round((uniqueComps / total) * 120 + 25))),
-    tempo: Math.max(30, Math.min(98, Math.round(profile.top4Rate * 1.15))),
-    endgame: Math.max(25, Math.min(98, Math.round(profile.winRate * 3.1 + highLevelRate * 35))),
-  };
-
-  type LeakSeverity = LeakFinderResult['leaks'][number]['severity'];
-  const sevHigh = (isEn ? 'HIGH' : 'CAO') as LeakSeverity;
-  const sevMed = (isEn ? 'MED' : 'TRUNG BÌNH') as LeakSeverity;
-  const sevGood = (isEn ? 'GOOD' : 'TỐT') as LeakSeverity;
-
-  const leaks: LeakFinderResult['leaks'] = [];
-  if (avgGoldBot4 >= 20) {
-    leaks.push(
-      isEn
-        ? {
-            severity: sevHigh,
-            title: 'Dying with unspent gold in Bot 4 losses',
-            evidence: `Averaged ${avgGoldBot4}g left unspent across ${bot4.length} Bot 4 (5th–8th) finishes.`,
-            fix: 'Below 35 HP or by Stage 4-5, roll down to 0–10g to hit 2★ upgrades instead of greeding interest.',
-          }
-        : {
-            severity: sevHigh,
-            title: 'Chết ôm vàng ở các trận Out Top',
-            evidence: `Trung bình còn thừa ${avgGoldBot4} vàng khi bị loại trong ${bot4.length} trận hạng 5–8.`,
-            fix: 'Khi máu dưới 35 hoặc vòng 4-5, hãy Roll cạn xuống 0–10v tìm nâng cấp 2★ thay vì cố giữ lợi tức.',
-          }
-    );
-  } else {
-    leaks.push(
-      isEn
-        ? {
-            severity: sevGood,
-            title: 'Disciplined rolldown & gold spending',
-            evidence: `Only ${avgGoldBot4}g average leftover gold in losses — willing to spend gold when low HP.`,
-            fix: 'Keep scouting the lobby on Stage 3-2 and rolling one turn ahead of contested players when weak.',
-          }
-        : {
-            severity: sevGood,
-            title: 'Kỷ luật xả vàng giữ máu ổn định',
-            evidence: `Lượng vàng thừa TB khi thua chỉ ${avgGoldBot4}v, biết chấp nhận roll khi máu thấp.`,
-            fix: 'Tiếp tục duy trì thói quen check lobby vòng 3-2 và roll trước 1 nhịp nếu bài yếu.',
-          }
-    );
-  }
-
-  if (antiHealPct < 45 || shredPct < 45) {
-    leaks.push(
-      isEn
-        ? {
-            severity: sevHigh,
-            title: 'Missing Anti-Heal (Burn) or Armor/MR Shred',
-            evidence: `Only ${antiHealPct}% of games had Anti-Heal and ${shredPct}% had Sunder/Shred.`,
-            fix: `Prioritize Red Buff / Morellonomicon and Last Whisper / Ionic Spark early so you do not stall on Set ${tftData.setNumber} frontlines.`,
-          }
-        : {
-            severity: sevHigh,
-            title: 'Thiếu trang bị trừ hồi máu / xuyên giáp',
-            evidence: `Chỉ ${antiHealPct}% trận có Giảm Hồi Máu và ${shredPct}% trận có Xuyên Giáp/Kháng Phép.`,
-            fix: `Ưu tiên ghép sớm Bùa Đỏ / Quỷ Thư hoặc Cung Xanh / Nỏ Sét để không kẹt trước dàn tank Mùa ${tftData.setNumber}.`,
-          }
-    );
-  } else {
-    leaks.push(
-      isEn
-        ? {
-            severity: sevGood,
-            title: 'Consistent utility itemization (Burn & Shred)',
-            evidence: `${antiHealPct}% of games included Anti-Heal and ${shredPct}% included Sunder/Shred.`,
-            fix: 'Push early item slams on 2-1 / 2-5 to convert early HP advantages into Stage 5 cap.',
-          }
-        : {
-            severity: sevGood,
-            title: 'Tư duy ghép đồ đa dụng tốt',
-            evidence: `${antiHealPct}% trận có Giảm Hồi Máu và ${shredPct}% trận có Xuyên Kháng.`,
-            fix: 'Tối ưu thêm thời điểm slam đồ sớm ở 2-1/2-5 để bảo toàn chuỗi máu.',
-          }
-    );
-  }
-
-  if (uniqueComps <= 4 && total >= 8) {
-    leaks.push(
-      isEn
-        ? {
-            severity: sevMed,
-            title: 'Narrow comp pool (vulnerable when contested)',
-            evidence: `Played only ${uniqueComps} distinct archetypes across your last ${total} games.`,
-            fix: 'Add at least one AD Marksman line and one AP Caster line to pivot cleanly off dropped components.',
-          }
-        : {
-            severity: sevMed,
-            title: 'Biên độ xoay bài còn hẹp (Dễ bị tranh bài)',
-            evidence: `Chỉ dùng ${uniqueComps} bộ khung trong ${total} trận gần nhất.`,
-            fix: 'Luyện thêm 1 bài STVL (Thợ Săn/Xạ Thủ) và 1 bài SMPT (Hoa Linh/Thuật Sư) để linh hoạt theo mảnh đồ.',
-          }
-    );
-  } else {
-    leaks.push(
-      isEn
-        ? {
-            severity: sevGood,
-            title: 'Strong multi-line comp flexibility',
-            evidence: `Piloted ${uniqueComps} distinct comps across ${total} games with ${top4.length}/${total} Top 4 finishes.`,
-            fix: 'Refine Stage 5-x cross-corner carry positioning to convert more Top 4s into 1st-place wins.',
-          }
-        : {
-            severity: sevGood,
-            title: 'Khả năng xoay bài (Flex) đa dạng',
-            evidence: `Vận hành ${uniqueComps} đội hình khác nhau trong ${total} trận, tỉ lệ Top 4 đạt ${top4.length}/${total}.`,
-            fix: 'Tập trung tối ưu vị trí carry góc chéo ở giai đoạn 5-x để chuyển Top 4 thành Top 1.',
-          }
-    );
-  }
-
-  const rawTopComp =
-    Array.from(
-      matches
-        .reduce((map, m) => map.set(m.compName, (map.get(m.compName) ?? 0) + 1), new Map<string, number>())
-        .entries()
-    ).sort((a, b) => b[1] - a[1])[0]?.[0] || (isEn ? `Set ${tftData.setNumber} Flex` : `Flex Mùa ${tftData.setNumber}`);
-
-  const topComp = isEn ? localizeCompTitle(rawTopComp, undefined, 'en') : rawTopComp;
-
-  return {
-    source: 'heuristic-set18',
-    headline: isEn
-      ? `${profile.riotId}: #${profile.avgPlace.toFixed(2)} Avg Place (${profile.top4Rate}% Top 4) · Signature "${topComp}"`
-      : `${profile.riotId}: Hạng TB #${profile.avgPlace.toFixed(2)} (${profile.top4Rate}% Top 4) · Sở trường "${topComp}"`,
-    radar,
-    leaks,
-    strongestStyle: topComp,
-  };
-}
-
 async function handleLeakFinder(
   profile: PlayerProfile,
   geminiKey: string,
@@ -868,6 +697,8 @@ async function handleLeakFinder(
     matchCount: profile.matches?.length ?? 0,
     lang,
     ai: Boolean(geminiKey),
+    // Bump when the heuristic's copy or rules change so disk-cached answers are not served
+    v: 2,
   });
   const cacheKey = `ai:leak:${crypto.createHash('sha256').update(sigPayload).digest('hex')}`;
 
@@ -875,7 +706,7 @@ async function handleLeakFinder(
     cacheKey,
     { freshMs: 30 * 60_000, staleMs: 6 * 60 * 60_000, persistDisk: true, volatile: true },
     async () => {
-      const base = computeDeterministicLeaks(profile, lang);
+      const base = computeLeakHeuristic(profile, lang);
       if (!geminiKey) return base;
 
       try {
@@ -936,7 +767,8 @@ async function handleLeakFinder(
             ...base,
             source: 'gemini-4-hydrogen',
             headline: parsed.headline || base.headline,
-            leaks: base.leaks.map((l, idx) => (fixes[idx] ? { ...l, fix: fixes[idx]! } : l)),
+            // Strengths carry no fix; Gemini may only reword the fix of a real weakness
+            leaks: base.leaks.map((l, idx) => (l.fix && fixes[idx] ? { ...l, fix: fixes[idx]! } : l)),
           };
         }
       } catch (err) {
@@ -1147,9 +979,12 @@ export function metatftApiPlugin(): Plugin {
         if (envRiotKey && !backgroundSyncTriggered) {
           backgroundSyncTriggered = true;
           setTimeout(() => {
-            syncRegionMatches(db, riotClient, 'VN2', 12).catch(() => {
-              // Gentle background sync ignores transient network errors
-            });
+            syncRegionMatches(db, riotClient, 'VN2', 12)
+              // The pooled all-server view (the stats page default) is rebuilt too, as the worker cron does
+              .then((r) => (r.addedMatches > 0 ? rebuildAllBrackets(db, 'GLOBAL') : undefined))
+              .catch(() => {
+                // Gentle background sync ignores transient network errors
+              });
           }, 350);
         }
       })
@@ -1265,6 +1100,8 @@ export function metatftApiPlugin(): Plugin {
           }
           const sampleSize = Math.max(1, Math.min(32, Number(body.sampleSize) || 12));
           const { addedMatches, sync } = await syncRegionMatches(db, riotClient, region, sampleSize);
+          // Same as the worker cron: a server's new games also refresh the pooled GLOBAL view
+          if (addedMatches > 0) await rebuildAllBrackets(db, 'GLOBAL');
           sendJson(res, 200, { ok: true, addedMatches, sync });
           return;
         }
@@ -1407,9 +1244,10 @@ export function metatftApiPlugin(): Plugin {
             sendJson(res, 200, { mode: 'demo', reason: 'NO_KEY' });
             return;
           }
-          const lbKey = `lb:v3:${region}`;
+          // v4: the whole answer is cached (early-season 'division' scope and 'empty' flag, as the Worker sends)
+          const lbKey = `lb:v6:${region}`;
           try {
-            const { value, cacheStatus } = await cache.singleflight<LeaderboardEntry[]>(
+            const { value, cacheStatus } = await cache.singleflight<RegionLeaderboard>(
               lbKey,
               {
                 freshMs: 10 * 60_000,
@@ -1418,13 +1256,15 @@ export function metatftApiPlugin(): Plugin {
                 volatile: true,
                 allowStaleOnError: true,
               },
-              async () => {
-                const lb = await fetchRegionChallengerLeaderboard(riotClient, region as RegionCode);
-                return lb.entries || [];
-              }
+              async () => fetchRegionChallengerLeaderboard(riotClient, region as RegionCode)
             );
             res.setHeader('X-Cache', cacheStatus);
-            sendJson(res, 200, { mode: 'live', entries: value });
+            sendJson(res, 200, {
+              mode: 'live',
+              entries: value.entries || [],
+              ...(value.scope ? { scope: value.scope } : {}),
+              ...(value.empty ? { empty: true } : {}),
+            });
           } catch (err) {
             if (err instanceof RiotApiRateLimitError || err instanceof RiotRateLimitError) {
               res.setHeader('Retry-After', String(err.retryAfterSec));
@@ -1435,6 +1275,46 @@ export function metatftApiPlugin(): Plugin {
               mode: 'error',
               error: redactSecrets(err instanceof Error ? err.message : 'Không thể tải BXH.'),
             });
+          }
+          return;
+        }
+
+        // Same as the Worker's profile-icon proxy (dev: straight pass-through, browser caches a year)
+        if (req.method === 'GET' && urlObj.pathname.startsWith('/img/profile-icon/')) {
+          const id = /^(\d{1,7})\.jpg$/.exec(urlObj.pathname.slice('/img/profile-icon/'.length))?.[1];
+          const upstream = id
+            ? await fetch(
+                `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${id}.jpg`
+              ).catch(() => null)
+            : null;
+          if (!upstream?.ok) {
+            res.statusCode = 404;
+            res.end('Not found');
+            return;
+          }
+          res.setHeader('Content-Type', 'image/jpeg');
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.end(Buffer.from(await upstream.arrayBuffer()));
+          return;
+        }
+
+        // Same answer as the Worker's /api/tft/server-status (banner under the nav); quiet on any failure
+        if (req.method === 'GET' && urlObj.pathname === '/tft/server-status') {
+          const region = validateRegion(urlObj.searchParams.get('region'));
+          if (!region || !envRiotKey) {
+            sendJson(res, 200, { region, notices: [] });
+            return;
+          }
+          const lang = urlObj.searchParams.get('lang') || 'vi';
+          try {
+            const { value } = await cache.singleflight<RiotPlatformStatusDto>(
+              `tft:status:${region}`,
+              { freshMs: 5 * 60_000, staleMs: 30 * 60_000, persistDisk: true, volatile: true },
+              async () => riotClient.getPlatformStatus(region as RegionCode)
+            );
+            sendJson(res, 200, { region, notices: toServerStatusNotices(value, lang) });
+          } catch {
+            sendJson(res, 200, { region, notices: [] });
           }
           return;
         }

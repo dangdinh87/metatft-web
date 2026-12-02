@@ -244,7 +244,7 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
               );
             })}
           </Row>
-          {statRow(tx('Avg place', 'Hạng TB'), sides[0].avgPlace, sides[1].avgPlace, (n) => n.toFixed(2), true, (n) => (n <= 4.15 ? '#2DD4BF' : undefined))}
+          {statRow(tx('Avg place', 'Hạng TB'), sides[0].avgPlace, sides[1].avgPlace, (n) => n.toFixed(2), true, (n) => (n <= 4.15 ? '#D4A853' : undefined))}
           {statRow('Top 4', sides[0].top4Rate, sides[1].top4Rate, (n) => `${n}%`, false)}
           {statRow(tx('Win rate', 'Top 1'), sides[0].winRate, sides[1].winRate, (n) => `${n}%`, false)}
           <Row label={tx('Recent placements', 'Hạng gần đây')}>

@@ -2555,6 +2555,28 @@ const RIOT_ID_TTL_MS = 24 * 60 * 60 * 1000;
 const LEADERBOARD_NAME_LOOKUPS = 30; // response is cached 10 min upstream, so ≤31 calls per refresh
 const riotIdCache = new Map<string, { riotId: string; at: number }>();
 
+/** puuid → profile icon id for ladder rows; icons change rarely, same TTL as names */
+const profileIconCache = new Map<string, { iconId: number; at: number }>();
+/** Every ladder row shows the player's icon; the saved ladder primes the cache, so a refresh only asks
+ *  Riot (summoner-v1, 1600/min) for players new to the board */
+const LEADERBOARD_ICON_ROWS = 30;
+
+/**
+ * Seeds the name / icon caches from a saved ladder (the server's own copy), so a refresh only asks
+ * Riot for players it has not seen: a cron isolate starts with empty in-memory caches.
+ */
+export function primeLeaderboardCaches(entries: Array<Pick<LeaderboardEntry, 'puuid' | 'riotId' | 'profileIconId'>>, at: number): void {
+  for (const e of entries) {
+    if (!e.puuid) continue;
+    if (e.riotId && !/^(Kỳ Thủ #|Top #)/.test(e.riotId) && !riotIdCache.has(e.puuid)) {
+      riotIdCache.set(e.puuid, { riotId: e.riotId, at });
+    }
+    if (typeof e.profileIconId === 'number' && !profileIconCache.has(e.puuid)) {
+      profileIconCache.set(e.puuid, { iconId: e.profileIconId, at });
+    }
+  }
+}
+
 function readCachedRiotId(puuid: string): string | null {
   const hit = riotIdCache.get(puuid);
   if (!hit) return null;
@@ -2661,11 +2683,30 @@ export async function fetchRegionChallengerLeaderboard(
           }
         }
       }
+      // Each row shows the player's own profile icon (summoner-v1), cached like names
+      let profileIconId: number | undefined;
+      if (e.puuid && idx < LEADERBOARD_ICON_ROWS) {
+        const hit = profileIconCache.get(e.puuid);
+        if (hit && Date.now() - hit.at <= RIOT_ID_TTL_MS) {
+          profileIconId = hit.iconId;
+        } else {
+          try {
+            const summoner = await riotClient.getSummonerByPuuid(region, e.puuid);
+            if (typeof summoner.profileIconId === 'number') {
+              profileIconId = summoner.profileIconId;
+              profileIconCache.set(e.puuid, { iconId: profileIconId, at: Date.now() });
+            }
+          } catch {
+            // no icon: the podium falls back to the tier crest
+          }
+        }
+      }
       const total = Math.max(1, e.wins + e.losses);
       return {
         rank: idx + 1,
         riotId,
         puuid: e.puuid,
+        ...(profileIconId !== undefined ? { profileIconId } : {}),
         lp: e.leaguePoints,
         wins: e.wins,
         losses: e.losses,

@@ -13,6 +13,13 @@ import '@fontsource/be-vietnam-pro/latin-600.css';
 import '@fontsource/be-vietnam-pro/vietnamese-600.css';
 import '@fontsource/be-vietnam-pro/latin-700.css';
 import '@fontsource/be-vietnam-pro/vietnamese-700.css';
+// Display face for page headings and big numbers (.font-tft-display / .font-display-num)
+import '@fontsource/oswald/latin-500.css';
+import '@fontsource/oswald/vietnamese-500.css';
+import '@fontsource/oswald/latin-600.css';
+import '@fontsource/oswald/vietnamese-600.css';
+import '@fontsource/oswald/latin-700.css';
+import '@fontsource/oswald/vietnamese-700.css';
 import './index.css';
 import './styles/flat-ui.css';
 import App from './App';

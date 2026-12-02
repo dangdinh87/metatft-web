@@ -3,6 +3,7 @@ import React from 'react';
 import { champById, itemById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { ChampionImage } from './ChampionImage';
+import { UnlockBadge } from './UnlockBadge';
 import { EntityLink } from './EntityLink';
 import { TftGoldCoinIcon } from './TftIcons';
 import { ChampionTooltipTrigger, ItemTooltipTrigger, useResilientImg } from './TftTooltip';
@@ -38,6 +39,16 @@ const SIZE_MAP: Record<ChampPortraitSize, string> = {
   sm: 'w-11 h-11',
   md: 'w-13 h-13',
   lg: 'w-16 h-16',
+};
+
+// Top-left corner, but starting at the portrait's top edge (top-0): the star row sits directly
+// above the portrait, and a badge poking up into it covered the first star (3★ read as 2★).
+const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
+  xs: 'w-4 h-4 top-0 -left-1',
+  sm9: 'w-[18px] h-[18px] top-0 -left-1.5',
+  sm: 'w-[18px] h-[18px] top-0 -left-1.5',
+  md: 'w-5 h-5 top-0 -left-1.5',
+  lg: 'w-[22px] h-[22px] top-0 -left-1.5',
 };
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
@@ -155,6 +166,8 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         items={items}
         luxElement={luxElement}
       >
+        {/* Outer box (unclipped) carries the unlock marker over the corner; the inner one clips the art */}
+        <div className="relative">
         <div
           // Circle (comp rows) has no hover effect at all: the row's gold ring is the only hover cue
           className={`${SIZE_MAP[size]} overflow-hidden relative bg-[#181B22] ${
@@ -172,6 +185,9 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
               <span>{champ.cost}</span>
             </span>
           )}
+        </div>
+          {/* Set 19+ unlockable unit: Riot's marker on the top-left corner */}
+          {champ.unlockCondition && <UnlockBadge className={`absolute z-10 ${UNLOCK_BADGE_MAP[size]}`} />}
         </div>
       </ChampionTooltipTrigger>
 

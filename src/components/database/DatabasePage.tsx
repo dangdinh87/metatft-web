@@ -352,11 +352,11 @@ const ChampionsTab: React.FC = () => {
                         >
                           <ChampionImage
                             championId={c.apiName}
-                            kind="splash"
+                            kind="hero"
                             alt=""
                             loading="lazy"
                             decoding="async"
-                            className="absolute inset-0 w-full h-full object-cover object-[50%_22%] transition-transform duration-300 group-hover:scale-105"
+                            className="absolute inset-0 w-full h-full object-cover object-[50%_28%] transition-transform duration-300 group-hover:scale-105"
                           />
                           <span
                             aria-hidden="true"

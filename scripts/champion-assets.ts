@@ -36,6 +36,20 @@ interface RiotUnit { id: string; image?: { group?: string; full?: string; icon?:
 interface LegacyUnit { apiName: string; tileIcon?: string; squareIcon?: string }
 interface Candidate { unit: Unit; sourceId: string; sourceUrl: string; evidenceUrl: string; kind: ChampionArtKind; reviewNote?: string }
 
+/**
+ * Served width per kind, and the smallest source width accepted for it. The resizer only ever
+ * shrinks, so a source below the minimum would ship small and look blurry once the UI stretches it:
+ * fail the sync instead of letting that through silently.
+ */
+const ART_SIZE: Record<ChampionArtKind, { width: number; minSourceWidth: number }> = {
+  splash: { width: 640, minSourceWidth: 256 },
+  hero: { width: 512, minSourceWidth: 512 },
+  square: { width: 128, minSourceWidth: 128 },
+  portrait: { width: 128, minSourceWidth: 128 },
+  board: { width: 128, minSourceWidth: 128 },
+};
+const isWideArt = (kind: ChampionArtKind) => kind === 'splash';
+
 function getOption(args: string[], name: string) {
   const index = args.indexOf(name);
   return index === -1 ? undefined : args[index + 1];
@@ -200,18 +214,21 @@ async function sync(file: string, args: string[]) {
     async function worker() {
       for (let index = cursor++; index < candidates.length; index = cursor++) {
         const candidate = candidates[index];
-        const plan = `${candidate.sourceUrl}|${candidate.kind === 'splash' ? 'splash' : 'portrait'}`;
+        const size = ART_SIZE[candidate.kind];
+        const plan = `${candidate.sourceUrl}|${size.width}`;
         let work = photos.get(plan);
         if (!work) {
           work = request(candidate.sourceUrl, 5_000_000, true, offline).then(async original => {
             const { width, height } = pngDimensions(original);
-            if (candidate.kind !== 'splash' && width !== height) throw new Error(`Expected a square texture, received ${width}×${height}`);
+            // Riot's square textures are sometimes off by one (Akali True Damage mobile is 512×513)
+            if (!isWideArt(candidate.kind) && Math.abs(width - height) > 1) throw new Error(`Expected a square texture, received ${width}×${height}`);
+            if (width < size.minSourceWidth) throw new Error(`Source ${width}×${height} is below the ${size.minSourceWidth}px minimum for ${candidate.kind}`);
             const sourceSha256 = hash(original);
             if (!temp) return { bytes: original, sourceSha256, ext: 'png' };
             const input = join(temp, `${sourceSha256}.png`);
-            const output = join(temp, `${sourceSha256}-${candidate.kind}.webp`);
+            const output = join(temp, `${sourceSha256}-${size.width}.webp`);
             await writeFile(input, original);
-            execFileSync(process.env.CHAMPION_ASSET_PYTHON ?? 'python', ['scripts/resize-champion-asset.py', input, output, candidate.kind === 'splash' ? '640' : '128']);
+            execFileSync(process.env.CHAMPION_ASSET_PYTHON ?? 'python', ['scripts/resize-champion-asset.py', input, output, String(size.width)]);
             return { bytes: await readFile(output), sourceSha256, ext: 'webp' };
           });
           photos.set(plan, work);

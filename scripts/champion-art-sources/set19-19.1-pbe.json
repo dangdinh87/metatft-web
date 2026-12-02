@@ -15,6 +15,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. K/DA fox ears, purple tails, and orange lighting match the Set 19 roster reference. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/ahri.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ahri/ui/t_19_ahri_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ahri/ui/t_19_ahri_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ahri/ui/t_19_ahri_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ahri/ui/t_19_ahri_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ahri/ui/t_19_ahri_teamplanner_portrait.png"
@@ -26,6 +27,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. True Damage Akali has sea-green hair, red headband, and gold accessories. Distinct from the K/DA form. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/akali-true-damage.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_truedamage/ui/t_19_akalitruedamage_pc1.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_truedamage/ui/t_set19_akali_mobile_512x513.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_truedamage/ui/t_set19_akali_portrait_128x128.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_truedamage/ui/t_set19_akali_portrait_128x128.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_truedamage/ui/t_set19_akali_portrait_128x128.png"
@@ -37,6 +39,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. K/DA Akali has the white fur hood and pink linework. The splash and square both match this exact form. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/akali-kda.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_kda/ui/t_19_akalikda_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_kda/ui/t_set19_akali_mobile_512x512.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_kda/ui/t_set19_akali_portrait_128x128.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_kda/ui/t_set19_akali_portrait_128x128.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/akali_kda/ui/t_set19_akali_portrait_128x128.png"
@@ -48,6 +51,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/alistar.webp. Affine image registration retained 141 and 158 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alistar/ui/t_19_alistar_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alistar/ui/t_19_alistar_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alistar/ui/t_19_alistar_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alistar/ui/t_19_alistar_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alistar/ui/t_19_alistar_teamplanner_portrait.png"
@@ -59,6 +63,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Heartsteel Alune has a white hair streak, black-blue costume, and graphic Heartsteel lines. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/alune.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alune/ui/t_19_alune_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alune/ui/t_19_alune_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alune/ui/t_19_alune_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alune/ui/t_19_alune_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/alune/ui/t_19_alune_teamplanner_portrait.png"
@@ -70,6 +75,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/amumu.webp. Affine image registration retained 91 and 91 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/amumu/ui/t_19_amumu_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/amumu/ui/t_19_amumu_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/amumu/ui/t_19_amumu_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/amumu/ui/t_19_amumu_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/amumu/ui/t_19_amumu_teamplanner_portrait.png"
@@ -81,6 +87,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/annie.webp. Affine image registration retained 128 and 117 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/annie/ui/t_19_annie_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/annie/ui/t_19_annie_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/annie/ui/t_19_annie_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/annie/ui/t_19_annie_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/annie/ui/t_19_annie_teamplanner_portrait.png"
@@ -92,6 +99,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/aphelios.webp. Affine image registration retained 141 and 73 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aphelios/ui/t_19_aphelios_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aphelios/ui/t_19_aphelios_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aphelios/ui/t_19_aphelios_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aphelios/ui/t_19_aphelios_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aphelios/ui/t_19_aphelios_teamplanner_portrait.png"
@@ -103,6 +111,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/ashe.webp. Affine image registration retained 109 and 73 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ashe/ui/t_19_ashe_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ashe/ui/t_19_ashe_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ashe/ui/t_19_ashe_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ashe/ui/t_19_ashe_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ashe/ui/t_19_ashe_teamplanner_portrait.png"
@@ -114,6 +123,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/aurora.webp. Affine image registration retained 114 and 77 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aurora/ui/t_19_aurora_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aurora/ui/t_19_aurora_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aurora/ui/t_19_aurora_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aurora/ui/t_19_aurora_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/aurora/ui/t_19_aurora_teamplanner_portrait.png"
@@ -125,6 +135,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/bard.webp. Affine image registration retained 133 and 76 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/bard/ui/t_19_bard_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/bard/ui/t_19_bard_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/bard/ui/t_19_bard_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/bard/ui/t_19_bard_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/bard/ui/t_19_bard_teamplanner_portrait.png"
@@ -136,6 +147,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/baron-nashor.webp. Affine image registration retained 107 and 139 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/baronnashor/ui/t_19_baronnashor_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/baronnashor/ui/t_19_baronnashor_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/baronnashor/ui/t_19_baronnashor_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/baronnashor/ui/t_19_baronnashor_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/baronnashor/ui/t_19_baronnashor_teamplanner_portrait.png"
@@ -148,6 +160,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/braum.webp. Affine image registration retained 80 and 44 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/braum/ui/t_19_braum_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/braum/ui/t_19_braum_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/braum/ui/t_19_braum_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/braum/ui/t_19_braum_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/braum/ui/t_19_braum_teamplanner_portrait.png"
@@ -159,6 +172,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/briar.webp. Affine image registration retained 97 and 88 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/briar/ui/t_19_briar_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/briar/ui/t_19_briar_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/briar/ui/t_19_briar_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/briar/ui/t_19_briar_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/briar/ui/t_19_briar_teamplanner_portrait.png"
@@ -170,6 +184,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/camille.webp. Affine image registration retained 74 and 45 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/camille_/ui/t_19_camille_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/camille_/ui/t_19_camille_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/camille_/ui/t_19_camille_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/camille_/ui/t_19_camille_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/camille_/ui/t_19_camille_teamplanner_portrait.png"
@@ -181,6 +196,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/draven.webp. Affine image registration retained 153 and 117 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/draven/ui/t_19_draven_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/draven/ui/t_19_draven_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/draven/ui/t_19_draven_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/draven/ui/t_19_draven_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/draven/ui/t_19_draven_teamplanner_portrait.png"
@@ -192,6 +208,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Record Mogul Mundo has a blue face, dark suit, red tie, and dark glasses. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/dr-mundo.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/drmundo/ui/t_19_drmundo_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/drmundo/ui/t_19_drmundo_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/drmundo/ui/t_19_drmundo_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/drmundo/ui/t_19_drmundo_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/drmundo/ui/t_19_drmundo_teamplanner_portrait.png"
@@ -203,6 +220,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/ekko.webp. Affine image registration retained 129 and 114 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ekko/ui/t_19_ekko_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ekko/ui/t_19_ekko_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ekko/ui/t_19_ekko_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ekko/ui/t_19_ekko_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ekko/ui/t_19_ekko_teamplanner_portrait.png"
@@ -214,6 +232,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/elise.webp. Affine image registration retained 117 and 86 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/elise/ui/t_19_elise_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/elise/ui/t_19_elise_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/elise/ui/t_19_elise_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/elise/ui/t_19_elise_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/elise/ui/t_19_elise_teamplanner_portrait.png"
@@ -225,6 +244,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/evelynn.webp. Affine image registration retained 90 and 86 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/evelynn/ui/t_19_evelynn_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/evelynn/ui/t_19_evelynn_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/evelynn/ui/t_19_evelynn_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/evelynn/ui/t_19_evelynn_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/evelynn/ui/t_19_evelynn_teamplanner_portrait.png"
@@ -236,6 +256,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Heartsteel Ezreal has pink hair, bright yellow backdrop, and green star accessory. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/ezreal.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ezreal/ui/t_19_ezreal_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ezreal/ui/t_19_ezreal_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ezreal/ui/t_19_ezreal_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ezreal/ui/t_19_ezreal_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ezreal/ui/t_19_ezreal_teamplanner_portrait.png"
@@ -247,6 +268,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Jazz Galio has the blocky silver face, white suit, and red lapel accessory. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/galio.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/galio/ui/t_19_galio_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/galio/ui/t_19_galio_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/galio/ui/t_19_galio_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/galio/ui/t_19_galio_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/galio/ui/t_19_galio_teamplanner_portrait.png"
@@ -258,6 +280,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/garen.webp. Affine image registration retained 97 and 50 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/garen/ui/t_19_garen_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/garen/ui/t_19_garen_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/garen/ui/t_19_garen_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/garen/ui/t_19_garen_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/garen/ui/t_19_garen_teamplanner_portrait.png"
@@ -269,6 +292,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/gnar.webp. Affine image registration retained 97 and 112 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gnar/ui/t_19_gnar_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gnar/ui/t_19_gnar_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gnar/ui/t_19_gnar_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gnar/ui/t_19_gnar_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gnar/ui/t_19_gnar_teamplanner_portrait.png"
@@ -280,6 +304,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/gragas.webp. Affine image registration retained 75 and 69 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gragas/ui/t_19_gragas_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gragas/ui/t_19_gragas_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gragas/ui/t_19_gragas_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gragas/ui/t_19_gragas_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gragas/ui/t_19_gragas_teamplanner_portrait.png"
@@ -291,6 +316,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/graves.webp. Affine image registration retained 62 and 82 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/graves/ui/t_19_graves_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/graves/ui/t_19_graves_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/graves/ui/t_19_graves_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/graves/ui/t_19_graves_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/graves/ui/t_19_graves_teamplanner_portrait.png"
@@ -302,6 +328,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/gwen.webp. Affine image registration retained 145 and 124 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gwen/ui/t_19_gwen_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gwen/ui/t_19_gwen_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gwen/ui/t_19_gwen_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gwen/ui/t_19_gwen_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/gwen/ui/t_19_gwen_teamplanner_portrait.png"
@@ -313,6 +340,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/illaoi.webp. Affine image registration retained 136 and 73 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/illaoi/ui/t_19_illaoi_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/illaoi/ui/t_19_illaoi_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/illaoi/ui/t_19_illaoi_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/illaoi/ui/t_19_illaoi_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/illaoi/ui/t_19_illaoi_teamplanner_portrait.png"
@@ -324,6 +352,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Gu Feng Janna has white hair, turquoise ornaments, and the warm gold backdrop. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/janna.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/janna/ui/t_19_janna_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/janna/ui/t_19_janna_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/janna/ui/t_19_janna_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/janna/ui/t_19_janna_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/janna/ui/t_19_janna_teamplanner_portrait.png"
@@ -335,6 +364,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/jax.webp. Affine image registration retained 82 and 76 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jax/ui/t_19_jax_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jax/ui/t_19_jax_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jax/ui/t_19_jax_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jax/ui/t_19_jax_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jax/ui/t_19_jax_teamplanner_portrait.png"
@@ -346,6 +376,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Classical Jhin wears a blue coat and white mask while playing a brass string instrument. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/jhin.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jhin/ui/t_19_jhin_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jhin/ui/t_19_jhin_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jhin/ui/t_19_jhin_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jhin/ui/t_19_jhin_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jhin/ui/t_19_jhin_teamplanner_portrait.png"
@@ -357,6 +388,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/jinx.webp. Affine image registration retained 100 and 63 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jinx/ui/t_19_jinx_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jinx/ui/t_19_jinx_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jinx/ui/t_19_jinx_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jinx/ui/t_19_jinx_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/jinx/ui/t_19_jinx_teamplanner_portrait.png"
@@ -368,6 +400,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/kai-sa.webp. Affine image registration retained 97 and 67 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kaisa/ui/t_19_kaisa_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kaisa/ui/t_19_kaisa_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kaisa/ui/t_19_kaisa_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kaisa/ui/t_19_kaisa_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kaisa/ui/t_19_kaisa_teamplanner_portrait.png"
@@ -379,6 +412,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/karthus.webp. Affine image registration retained 90 and 61 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/karthus/ui/t_19_karthus_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/karthus/ui/t_19_karthus_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/karthus/ui/t_19_karthus_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/karthus/ui/t_19_karthus_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/karthus/ui/t_19_karthus_teamplanner_portrait.png"
@@ -390,6 +424,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/katarina.webp. Affine image registration retained 94 and 79 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/katarina/ui/t_19_katarina_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/katarina/ui/t_19_katarina_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/katarina/ui/t_19_katarina_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/katarina/ui/t_19_katarina_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/katarina/ui/t_19_katarina_teamplanner_portrait.png"
@@ -401,6 +436,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/kayle.webp. Affine image registration retained 86 and 67 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayle/ui/t_19_kayle_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayle/ui/t_19_kayle_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayle/ui/t_19_kayle_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayle/ui/t_19_kayle_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayle/ui/t_19_kayle_teamplanner_portrait.png"
@@ -412,6 +448,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/kayn.webp. Affine image registration retained 157 and 98 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayn/ui/t_19_kayn_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayn/ui/t_19_kayn_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayn/ui/t_19_kayn_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayn/ui/t_19_kayn_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kayn/ui/t_19_kayn_teamplanner_portrait.png"
@@ -423,6 +460,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/kennen.webp. Affine image registration retained 87 and 92 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kennen/ui/t_19_kennen_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kennen/ui/t_19_kennen_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kennen/ui/t_19_kennen_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kennen/ui/t_19_kennen_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kennen/ui/t_19_kennen_teamplanner_portrait.png"
@@ -434,6 +472,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/kobuko.webp. Affine image registration retained 123 and 103 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kobuko/ui/t_19_kobuko_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kobuko/ui/t_19_kobuko_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kobuko/ui/t_19_kobuko_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kobuko/ui/t_19_kobuko_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/kobuko/ui/t_19_kobuko_teamplanner_portrait.png"
@@ -445,6 +484,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Heartsteel K’Sante has blond hair and blue-and-gold outerwear. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/k-sante.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ksante/ui/t_19_ksante_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ksante/ui/t_19_ksante_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ksante/ui/t_19_ksante_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ksante/ui/t_19_ksante_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ksante/ui/t_19_ksante_teamplanner_portrait.png"
@@ -456,6 +496,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Gu Feng Lee Sin has the white hair, gold eye covering, and large jade beads. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/lee-sin.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leesin/ui/t_19_leesin_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leesin/ui/t_19_leesin_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leesin/ui/t_19_leesin_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leesin/ui/t_19_leesin_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leesin/ui/t_19_leesin_teamplanner_portrait.png"
@@ -467,6 +508,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/leona.webp. Affine image registration retained 68 and 93 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leona/ui/t_19_leona_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leona/ui/t_19_leona_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leona/ui/t_19_leona_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leona/ui/t_19_leona_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/leona/ui/t_19_leona_teamplanner_portrait.png"
@@ -478,6 +520,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/lillia.webp. Affine image registration retained 98 and 91 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lillia/ui/t_19_lillia_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lillia/ui/t_19_lillia_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lillia/ui/t_19_lillia_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lillia/ui/t_19_lillia_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lillia/ui/t_19_lillia_teamplanner_portrait.png"
@@ -489,6 +532,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/locke.webp. Affine image registration retained 64 and 73 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/locke/ui/t_19_locke_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/locke/ui/t_19_locke_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/locke/ui/t_19_locke_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/locke/ui/t_19_locke_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/locke/ui/t_19_locke_teamplanner_portrait.png"
@@ -500,6 +544,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Jazz Lucian has the red jacket, white shirt, and horn with the purple backdrop. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/lucian.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lucian/ui/t_19_lucian_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lucian/ui/t_19_lucian_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lucian/ui/t_19_lucian_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lucian/ui/t_19_lucian_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lucian/ui/t_19_lucian_teamplanner_portrait.png"
@@ -511,6 +556,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/lulu.webp. Affine image registration retained 157 and 106 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lulu/ui/t_19_lulu_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lulu/ui/t_19_lulu_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lulu/ui/t_19_lulu_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lulu/ui/t_19_lulu_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lulu/ui/t_19_lulu_teamplanner_portrait.png"
@@ -522,6 +568,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/lux.webp. Affine image registration retained 105 and 96 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lux/ui/t_set19_ionic_spark_lux_pc_256x152__1_.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lux/ui/t_19_lux_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lux/ui/t_19_lux_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lux/ui/t_19_lux_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/lux/ui/t_19_lux_teamplanner_portrait.png"
@@ -533,6 +580,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/malzahar.webp. Affine image registration retained 74 and 51 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/malzahar/ui/t_19_malzahar_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/malzahar/ui/t_19_malzahar_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/malzahar/ui/t_19_malzahar_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/malzahar/ui/t_19_malzahar_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/malzahar/ui/t_19_malzahar_teamplanner_portrait.png"
@@ -544,6 +592,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/mel.webp. Affine image registration retained 81 and 48 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mel/ui/t_19_mel_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mel/ui/t_19_mel_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mel/ui/t_19_mel_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mel/ui/t_19_mel_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mel/ui/t_19_mel_teamplanner_portrait.png"
@@ -555,6 +604,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/miss-fortune.webp. Affine image registration retained 135 and 60 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/missfortune/ui/t_19_missfortune_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/missfortune/ui/t_19_missfortune_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/missfortune/ui/t_19_missfortune_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/missfortune/ui/t_19_missfortune_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/missfortune/ui/t_19_missfortune_teamplanner_portrait.png"
@@ -566,6 +616,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/mordekaiser.webp. Affine image registration retained 100 and 73 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mordekaiser/ui/t_19_mordekaiser_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mordekaiser/ui/t_19_mordekaiser_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mordekaiser/ui/t_19_mordekaiser_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mordekaiser/ui/t_19_mordekaiser_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/mordekaiser/ui/t_19_mordekaiser_teamplanner_portrait.png"
@@ -577,6 +628,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Classical Nasus has gold-rimmed round glasses and a white ruffled collar. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/nasus.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nasus/ui/t_19_nasus_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nasus/ui/t_19_nasus_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nasus/ui/t_19_nasus_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nasus/ui/t_19_nasus_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nasus/ui/t_19_nasus_teamplanner_portrait.png"
@@ -588,6 +640,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/neeko.webp. Affine image registration retained 117 and 102 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/neeko/ui/t_19_neeko_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/neeko/ui/t_19_neeko_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/neeko/ui/t_19_neeko_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/neeko/ui/t_19_neeko_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/neeko/ui/t_19_neeko_teamplanner_portrait.png"
@@ -599,6 +652,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/nidalee.webp. Affine image registration retained 76 and 65 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nidalee/ui/t_19_nidalee_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nidalee/ui/t_19_nidalee_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nidalee/ui/t_19_nidalee_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nidalee/ui/t_19_nidalee_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nidalee/ui/t_19_nidalee_teamplanner_portrait.png"
@@ -610,6 +664,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Disco Nunu has the red hairstyle, yellow light-up visor, and purple stage. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/nunu-willump.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nunu/ui/t_19_nunu_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nunu/ui/t_19_nunu_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nunu/ui/t_19_nunu_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nunu/ui/t_19_nunu_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/nunu/ui/t_19_nunu_teamplanner_portrait.png"
@@ -621,6 +676,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/olaf.webp. Affine image registration retained 74 and 51 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/olaf/ui/t_19_olaf_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/olaf/ui/t_19_olaf_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/olaf/ui/t_19_olaf_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/olaf/ui/t_19_olaf_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/olaf/ui/t_19_olaf_teamplanner_portrait.png"
@@ -632,6 +688,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/pyke.webp. Affine image registration retained 80 and 69 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/pyke/ui/t_19_pyke_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/pyke/ui/t_19_pyke_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/pyke/ui/t_19_pyke_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/pyke/ui/t_19_pyke_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/pyke/ui/t_19_pyke_teamplanner_portrait.png"
@@ -643,6 +700,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/qiyana.webp. Affine image registration retained 109 and 104 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/qiyana/ui/t_19_qiyana_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/qiyana/ui/t_19_qiyana_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/qiyana/ui/t_19_qiyana_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/qiyana/ui/t_19_qiyana_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/qiyana/ui/t_19_qiyana_teamplanner_portrait.png"
@@ -654,6 +712,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/rakan.webp. Affine image registration retained 114 and 84 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rakan/ui/t_19_rakan_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rakan/ui/t_19_rakan_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rakan/ui/t_19_rakan_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rakan/ui/t_19_rakan_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rakan/ui/t_19_rakan_teamplanner_portrait.png"
@@ -665,6 +724,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/rell.webp. Affine image registration retained 72 and 54 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rell/ui/t_19_rell_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rell/ui/t_19_rell_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rell/ui/t_19_rell_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rell/ui/t_19_rell_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/rell/ui/t_19_rell_teamplanner_portrait.png"
@@ -676,6 +736,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/renata-glasc.webp. Affine image registration retained 79 and 80 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renataglasc/ui/adjusted/t_set19_renata_pc_adj_256x152.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renataglasc/ui/adjusted/t_set19_renata_mobile_adj_512x512.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renataglasc/ui/adjusted/t_set19_renata_portrait_adj_128x128.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renataglasc/ui/adjusted/t_set19_renata_portrait_adj_128x128.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renataglasc/ui/adjusted/t_set19_renata_portrait_adj_128x128.png"
@@ -687,6 +748,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/renekton.webp. Affine image registration retained 69 and 74 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renekton/ui/t_19_renekton_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renekton/ui/t_19_renekton_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renekton/ui/t_19_renekton_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renekton/ui/t_19_renekton_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/renekton/ui/t_19_renekton_teamplanner_portrait.png"
@@ -698,6 +760,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/samira.webp. Affine image registration retained 71 and 59 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/samira/ui/adjusted/t_set19_samira_pc_adj_256x152.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/samira/ui/adjusted/t_set19_samira_mobile_adj_512x512.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/samira/ui/adjusted/t_set19_samira_portrait_adj_128x128.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/samira/ui/adjusted/t_set19_samira_portrait_adj_128x128.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/samira/ui/adjusted/t_set19_samira_portrait_adj_128x128.png"
@@ -709,6 +772,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/senna.webp. Affine image registration retained 101 and 46 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/senna/ui/t_19_senna_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/senna/ui/t_19_senna_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/senna/ui/t_19_senna_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/senna/ui/t_19_senna_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/senna/ui/t_19_senna_teamplanner_portrait.png"
@@ -720,6 +784,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/seraphine.webp. Affine image registration retained 90 and 44 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/seraphine/ui/t_set19_seraphinef1_photoshop_pc_256x152.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/seraphine/ui/t_set19_seraphinef1_photoshop_mobile_512x512.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/seraphine/ui/t_set19_seraphinef1_portrait_128x128.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/seraphine/ui/t_set19_seraphinef1_portrait_128x128.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/seraphine/ui/t_set19_seraphinef1_portrait_128x128.png"
@@ -731,6 +796,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Heartsteel Sett has a fur-lined light blue jacket and the gold wrist wrap. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/sett.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sett/ui/t_19_sett_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sett/ui/t_19_sett_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sett/ui/t_19_sett_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sett/ui/t_19_sett_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sett/ui/t_19_sett_teamplanner_portrait.png"
@@ -742,6 +808,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/shyvana.webp. Affine image registration retained 124 and 80 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/shyvana/ui/t_19_shyvana_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/shyvana/ui/t_19_shyvana_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/shyvana/ui/t_19_shyvana_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/shyvana/ui/t_19_shyvana_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/shyvana/ui/t_19_shyvana_teamplanner_portrait.png"
@@ -753,6 +820,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Jazz Smeech has the distinct gray muzzle, open mouth, and dark red jacket. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/smeech.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/smeech/ui/t_19_smeech_teamplanner_portrait.png"
@@ -765,6 +833,7 @@
       "evidence": "DA_Sona19 is bound under /Set_19/Champions/Sona/Champion/ in the 19.1.0 PBE asset registry. Default (no band) art chosen by the site owner on 2026-12-02: the unsuffixed t_19_sona_pc / t_19_sona_teamplanner_portrait textures, named like every other Set 19 unit (band forms carry _heartsteel/_ionicspark/_kda/_pentakill/_truedamage suffixes; the older t_sona19_base_* DJ Sona set is not used). The default art shows the same red-visor Sona as the K/DA unlock card, in a different crop. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/sona/ui/t_19_sona_teamplanner_portrait.png"
@@ -776,6 +845,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/swain.webp. Affine image registration retained 71 and 26 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/swain/ui/t_19_swain_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/swain/ui/t_19_swain_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/swain/ui/t_19_swain_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/swain/ui/t_19_swain_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/swain/ui/t_19_swain_teamplanner_portrait.png"
@@ -787,6 +857,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/syndra.webp. Affine image registration retained 74 and 74 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/syndra/ui/t_19_syndra_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/syndra/ui/t_19_syndra_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/syndra/ui/t_19_syndra_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/syndra/ui/t_19_syndra_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/syndra/ui/t_19_syndra_teamplanner_portrait.png"
@@ -798,6 +869,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/taliyah.webp. Affine image registration retained 103 and 61 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taliyah/ui/t_19_taliyah_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taliyah/ui/t_19_taliyah_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taliyah/ui/t_19_taliyah_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taliyah/ui/t_19_taliyah_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taliyah/ui/t_19_taliyah_teamplanner_portrait.png"
@@ -809,6 +881,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/taric.webp. Affine image registration retained 75 and 62 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taric/ui/t_19_taric_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taric/ui/t_19_taric_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taric/ui/t_19_taric_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taric/ui/t_19_taric_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/taric/ui/t_19_taric_teamplanner_portrait.png"
@@ -820,6 +893,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/teemo.webp. Affine image registration retained 129 and 137 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/teemo/ui/t_19_teemo_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/teemo/ui/t_19_teemo_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/teemo/ui/t_19_teemo_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/teemo/ui/t_19_teemo_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/teemo/ui/t_19_teemo_teamplanner_portrait.png"
@@ -832,6 +906,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Classical Thresh has the blue hair, top hat, and swept blue-and-gold accents. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/thresh.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/thresh/ui/t_19_thresh_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/thresh/ui/t_19_thresh_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/thresh/ui/t_19_thresh_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/thresh/ui/t_19_thresh_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/thresh/ui/t_19_thresh_teamplanner_portrait.png"
@@ -843,6 +918,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/tibbers.webp. Affine image registration retained 112 and 57 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tibbers/ui/t_19_tibbers_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tibbers/ui/t_19_tibbers_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tibbers/ui/t_19_tibbers_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tibbers/ui/t_19_tibbers_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tibbers/ui/t_19_tibbers_teamplanner_portrait.png"
@@ -854,6 +930,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/tristana.webp. Affine image registration retained 92 and 83 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tristana/ui/t_19_tristana_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tristana/ui/t_19_tristana_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tristana/ui/t_19_tristana_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tristana/ui/t_19_tristana_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/tristana/ui/t_19_tristana_teamplanner_portrait.png"
@@ -865,6 +942,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/twisted-fate.webp. Affine image registration retained 84 and 90 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/twisted_fate/ui/t_19_twistedfate_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/twisted_fate/ui/t_19_twistedfate_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/twisted_fate/ui/t_19_twistedfate_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/twisted_fate/ui/t_19_twistedfate_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/twisted_fate/ui/t_19_twistedfate_teamplanner_portrait.png"
@@ -876,6 +954,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/varus.webp. Affine image registration retained 117 and 67 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/varus/ui/t_19_varus_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/varus/ui/t_19_varus_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/varus/ui/t_19_varus_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/varus/ui/t_19_varus_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/varus/ui/t_19_varus_teamplanner_portrait.png"
@@ -887,6 +966,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/vayne.webp. Affine image registration retained 73 and 69 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vayne/ui/t_set19_vayne_photoshop5.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vayne/ui/t_19_vayne_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vayne/ui/t_set19_vayne_portrait_128x128.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vayne/ui/t_set19_vayne_portrait_128x128.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vayne/ui/t_set19_vayne_portrait_128x128.png"
@@ -898,6 +978,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/vi.webp. Affine image registration retained 67 and 52 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vi/ui/t_19_vi_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vi/ui/t_19_vi_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vi/ui/t_19_vi_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vi/ui/t_19_vi_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vi/ui/t_19_vi_teamplanner_portrait.png"
@@ -909,6 +990,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/viego.webp. Affine image registration retained 120 and 91 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/viego/ui/t_19_viego_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/viego/ui/t_19_viego_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/viego/ui/t_19_viego_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/viego/ui/t_19_viego_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/viego/ui/t_19_viego_teamplanner_portrait.png"
@@ -920,6 +1002,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Classical Vladimir has silver hair, blue shoulder spikes, and a gold backdrop. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/vladimir.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vladimir/ui/t_19_vladimir_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vladimir/ui/t_19_vladimir_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vladimir/ui/t_19_vladimir_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vladimir/ui/t_19_vladimir_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/vladimir/ui/t_19_vladimir_teamplanner_portrait.png"
@@ -931,6 +1014,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Gu Feng Wukong has the white beard, red mask, and swirling green accents. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/wukong.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/wukong/ui/t_19_wukong_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/wukong/ui/t_19_wukong_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/wukong/ui/t_19_wukong_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/wukong/ui/t_19_wukong_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/wukong/ui/t_19_wukong_teamplanner_portrait.png"
@@ -942,6 +1026,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Gu Feng Xayah has white hair, gold wing ornaments, and a red feather cape. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/xayah.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/xayah/ui/t_19_xayah_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/xayah/ui/t_19_xayah_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/xayah/ui/t_19_xayah_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/xayah/ui/t_19_xayah_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/xayah/ui/t_19_xayah_teamplanner_portrait.png"
@@ -953,6 +1038,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/yasuo.webp. Affine image registration retained 67 and 59 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yasuo/ui/t_19_yasuo_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yasuo/ui/t_19_yasuo_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yasuo/ui/t_19_yasuo_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yasuo/ui/t_19_yasuo_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yasuo/ui/t_19_yasuo_teamplanner_portrait.png"
@@ -964,6 +1050,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/yone.webp. Affine image registration retained 112 and 63 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yone/ui/t_19_yone_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yone/ui/t_19_yone_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yone/ui/t_19_yone_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yone/ui/t_19_yone_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yone/ui/t_19_yone_teamplanner_portrait.png"
@@ -975,6 +1062,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/yorick.webp. Affine image registration retained 65 and 39 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yorick/ui/t_19_yorick_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yorick/ui/t_19_yorick_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yorick/ui/t_19_yorick_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yorick/ui/t_19_yorick_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yorick/ui/t_19_yorick_teamplanner_portrait.png"
@@ -986,6 +1074,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/yunara.webp. Affine image registration retained 124 and 82 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yunara/ui/t_set19_ionic_spark_yunara_pc_256x153.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yunara/ui/t_19_yunara_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yunara/ui/t_19_yunara_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yunara/ui/t_19_yunara_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yunara/ui/t_19_yunara_teamplanner_portrait.png"
@@ -997,6 +1086,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. Illbeats Yuumi has bright orange headwear, goggles, and a DJ deck. Both textures were decoded and visually cross-checked against the labeled Set 19 PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/yuumi.webp. Riot identifies the unit and its band in the Prismatic Tour overview. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yuumi/ui/t_19_yuumi_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yuumi/ui/t_19_yuumi_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yuumi/ui/t_19_yuumi_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yuumi/ui/t_19_yuumi_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/yuumi/ui/t_19_yuumi_teamplanner_portrait.png"
@@ -1008,6 +1098,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/zac.webp. Affine image registration retained 118 and 67 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zac/ui/t_19_zac_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zac/ui/t_19_zac_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zac/ui/t_19_zac_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zac/ui/t_19_zac_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zac/ui/t_19_zac_teamplanner_portrait.png"
@@ -1019,6 +1110,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/zeri.webp. Affine image registration retained 109 and 89 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zeri/ui/t_19_zeri_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zeri/ui/t_19_zeri_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zeri/ui/t_19_zeri_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zeri/ui/t_19_zeri_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zeri/ui/t_19_zeri_teamplanner_portrait.png"
@@ -1030,6 +1122,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/ziggs.webp. Affine image registration retained 115 and 152 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ziggs/ui/t_19_ziggs_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ziggs/ui/t_19_ziggs_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ziggs/ui/t_19_ziggs_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ziggs/ui/t_19_ziggs_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/ziggs/ui/t_19_ziggs_teamplanner_portrait.png"
@@ -1041,6 +1134,7 @@
       "evidence": "Exact Unreal package membership was confirmed in the 19.1.0 PBE asset registry. The 256×152 PC splash and 128×128 square were decoded and visually checked against the labeled PBE roster crop at https://www.tftclimb.com/assets/img/set19/champions/zoe.webp. Affine image registration retained 90 and 98 inliers. The 128×128 crop is shared by square, portrait and the 2D board.",
       "kinds": {
         "splash": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zoe/ui/t_19_zoe_pc.png",
+        "hero": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zoe/ui/t_19_zoe_mobile.png",
         "square": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zoe/ui/t_19_zoe_teamplanner_portrait.png",
         "portrait": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zoe/ui/t_19_zoe_teamplanner_portrait.png",
         "board": "https://explore.communitydragon.org/tft/19.1.0/tft/plugins/gamefeatures/set_19/content/champions/zoe/ui/t_19_zoe_teamplanner_portrait.png"
