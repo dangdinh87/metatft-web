@@ -255,11 +255,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         open: go('comps'),
         preload: () => onPreloadTab?.('comps'),
       },
+      // Stats explorer is a top-level entry (like Blitz's "Statistics"), not buried in the database menu
+      {
+        key: 'explorer',
+        label: tx('Stats', 'Thống Kê'),
+        route: { tab: 'explorer', detail: null },
+        active: onPage && activeTab === 'explorer',
+        open: go('explorer'),
+        preload: () => onPreloadTab?.('explorer'),
+      },
       {
         key: 'data',
-        label: tx('Stats', 'Số Liệu'),
+        label: tx('Database', 'Dữ Liệu'),
         links: [
-          { key: 'explorer', label: tx('Stats explorer', 'Thống Kê'), route: { tab: 'explorer', detail: null }, active: onPage && activeTab === 'explorer', open: go('explorer'), preload: () => onPreloadTab?.('explorer') },
           { key: 'champions', label: tx('Champions', 'Tướng'), route: { tab: 'database', detail: null, hub: 'champions' }, active: onPage && activeTab === 'database' && (dbHub ?? 'champions') === 'champions', open: go('database', { hub: 'champions' }), preload: () => onPreloadTab?.('database') },
           { key: 'items', label: tx('Items', 'Trang Bị'), route: { tab: 'database', detail: null, hub: 'items' }, active: onPage && activeTab === 'database' && dbHub === 'items', open: go('database', { hub: 'items' }), preload: () => onPreloadTab?.('database') },
           { key: 'traits', label: tx('Traits', 'Tộc/Hệ'), route: { tab: 'database', detail: null, hub: 'traits' }, active: onPage && activeTab === 'database' && dbHub === 'traits', open: go('database', { hub: 'traits' }), preload: () => onPreloadTab?.('database') },
