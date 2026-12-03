@@ -1510,5 +1510,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archive": "เก็บถาวร",
   "Archived set (snapshot, no longer updated)": "ซีซันที่เก็บถาวร (ภาพรวม ณ ช่วงหนึ่ง ไม่มีการอัปเดตอีก)",
   "Loading standout comps": "กำลังโหลดคอมพ์เด่น",
-  "Bag fit": "เข้ากับไอเทมในมือ"
+  "Bag fit": "เข้ากับไอเทมในมือ",
+  "Ask now": "ถามเลย",
+  "Comps, items and augments for the current patch.": "คอมพ์ ไอเทม และออคเมนต์ของแพตช์ปัจจุบัน",
+  "TFT stats for the current patch.": "สถิติ TFT ของแพตช์ปัจจุบัน",
 };

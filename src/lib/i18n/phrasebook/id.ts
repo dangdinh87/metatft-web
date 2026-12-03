@@ -1510,5 +1510,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archive": "Arsip",
   "Archived set (snapshot, no longer updated)": "Set arsip (rekaman, tidak diperbarui lagi)",
   "Loading standout comps": "Memuat comp unggulan",
-  "Bag fit": "Cocok dengan item"
+  "Bag fit": "Cocok dengan item",
+  "Ask now": "Tanya sekarang",
+  "Comps, items and augments for the current patch.": "Comp, item, dan augment untuk patch saat ini.",
+  "TFT stats for the current patch.": "Statistik TFT untuk patch saat ini.",
 };

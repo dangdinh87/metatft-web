@@ -1510,5 +1510,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archive": "封存",
   "Archived set (snapshot, no longer updated)": "已封存賽季(快照,不再更新)",
   "Loading standout comps": "正在載入亮點陣容",
-  "Bag fit": "符合手上裝備"
+  "Bag fit": "符合手上裝備",
+  "Ask now": "立即詢問",
+  "Comps, items and augments for the current patch.": "目前版本的陣容、裝備與強化符文。",
+  "TFT stats for the current patch.": "目前版本的聯盟戰棋數據。",
 };

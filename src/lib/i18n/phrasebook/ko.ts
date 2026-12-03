@@ -1510,5 +1510,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archive": "보관",
   "Archived set (snapshot, no longer updated)": "보관된 시즌 (스냅숏, 더 이상 업데이트되지 않음)",
   "Loading standout comps": "주목할 덱 불러오는 중",
-  "Bag fit": "보유 아이템 궁합"
+  "Bag fit": "보유 아이템 궁합",
+  "Ask now": "지금 묻기",
+  "Comps, items and augments for the current patch.": "현재 패치의 덱, 아이템, 증강.",
+  "TFT stats for the current patch.": "현재 패치의 TFT 통계.",
 };

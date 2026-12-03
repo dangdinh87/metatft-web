@@ -1510,5 +1510,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archive": "Archivo",
   "Archived set (snapshot, no longer updated)": "Set archivado (instantánea, sin más actualizaciones)",
   "Loading standout comps": "Cargando comps destacadas",
-  "Bag fit": "Encaja con tus ítems"
+  "Bag fit": "Encaja con tus ítems",
+  "Ask now": "Preguntar ahora",
+  "Comps, items and augments for the current patch.": "Comps, objetos y aumentos del parche actual.",
+  "TFT stats for the current patch.": "Estadísticas de TFT del parche actual.",
 };

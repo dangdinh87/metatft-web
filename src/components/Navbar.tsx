@@ -101,6 +101,9 @@ export const RANK_SELECT_OPTIONS: readonly RankFilter[] = [
 /** The "New" tag on the Roll Academy link hides itself after this UTC day. */
 const ROLL_ACADEMY_NEW_UNTIL = '2026-12-31';
 
+/** Locales whose nav labels fit in one row next to the search box at 1280px+. */
+const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'ja', 'zh-tw']);
+
 const LANG_FLAG: Record<SiteLang, string> = {
   vi: 'vn.svg',
   en: 'gb.svg',
@@ -245,6 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
   const isPhone = useIsPhone();
+  const inlineNav = INLINE_NAV_LOCALES.has(locale);
   const navEntries: Array<NavLink | NavGroup> = useMemo(
     () => [
       {
@@ -531,7 +535,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onChange={(v) => (v === 'overview' ? onOpenSet19?.() : switchActiveSet(Number(v)))}
             size="sm"
             menuMinWidth={250}
-            className="!h-8 !pl-2.5 max-sm:!pl-2 max-sm:!pr-1.5 max-sm:!gap-1 [&_.set-status-note]:hidden [&_.set-patch]:hidden"
+            // Trigger: "Set 19" + Live/PBE badge; never the patch next to it (19.1 already says Set 19)
+            className="!h-8 !pl-2.5 max-sm:!pl-2 max-sm:!pr-1.5 max-sm:!gap-1 max-sm:[&_.set-status-note]:hidden [&_.set-patch]:hidden"
             options={[...SETS.map((set) => ({
               value: String(set.setNumber),
               textLabel: `${set.setNumber}`,
@@ -604,6 +609,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
           </span>
 
+          {/* One-row header on wide screens: the links sit inline after the set picker. Long
+              locales (es, pt-br, th, id) keep them in the second row, where they never collide
+              with the search box. */}
+          {inlineNav && renderNav('hidden xl:flex h-full items-center gap-0.5 ml-1', 'nav-active-indicator-inline')}
         </div>
 
         {/* Right: search, language (region and rank pickers live in each page's filter bar) */}
@@ -638,7 +647,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenCommandPalette}
             title={`${t('nav.quickSearch')} (Cmd+K / Ctrl+K)`}
             // Same look as TftSearchInput size="sm" (fill, padding, glyph, text colors) so both searches match
-            className="hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand"
+            className="hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] xl:w-[200px] pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand"
           >
             <SearchGlyph className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1 text-left truncate">{tx('Search', 'Tìm kiếm')}</span>
@@ -667,7 +676,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
       {renderNav(
-        'relative max-w-[1120px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row',
+        `relative max-w-[1120px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row ${inlineNav ? 'xl:hidden' : ''}`,
         'nav-active-indicator-row',
         rowNavRef
       )}
