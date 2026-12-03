@@ -162,7 +162,6 @@ async function loadSeoComps(env: WorkerEnv): Promise<MetaComp[]> {
   return (await loadSeoContext(env)).comps;
 }
 
-/** Comps + latest VN2 sync (sample size, window, time, top entity stats) for SSR pages, FAQ and sitemap lastmod. */
 /** Runs `fn`, retrying once after a short pause: D1 sheds load under crawler bursts. */
 async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   try {
@@ -174,34 +173,62 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 type SeoContext = { comps: MetaComp[]; sync: SeoSyncInfo | null; failed?: boolean };
+type EntityStatKind = 'units' | 'items' | 'augments';
+type EntityStatRows = Awaited<ReturnType<typeof computeEntityStats>>['rows'];
 
-// One context per isolate for a minute: every uncached page miss otherwise runs the comps query
-// plus three entity-stat queries, and a crawler burst of misses overloads D1. Data only changes on
-// the 15-minute cron, so a 60 s copy is never meaningfully stale.
+// One context per isolate for a minute: every uncached page miss otherwise re-reads the comps and,
+// for the pages that quote them, the entity stats; a crawler burst of misses overloads D1. Data only
+// changes on the cron, so a 60 s copy is never meaningfully stale.
 const SEO_CONTEXT_TTL_MS = 60_000;
 // Only settled values are shared: a Worker request may not await another request's pending I/O
 let seoContextMemo: { at: number; value: SeoContext } | null = null;
+const entityStatsMemo = new Map<EntityStatKind, { at: number; rows: EntityStatRows }>();
 
-async function loadSeoContext(env: WorkerEnv): Promise<SeoContext> {
-  if (seoContextMemo && Date.now() - seoContextMemo.at < SEO_CONTEXT_TTL_MS) return seoContextMemo.value;
+/**
+ * Comps + latest sync for SSR pages, sitemap lastmod and llms.txt. Entity stats are opt-in: only
+ * /faq (all three) and item pages (items) quote them, and the augments aggregate alone takes ~2.5 s,
+ * so loading them for every page made each cache miss (every page after a deploy, per data centre)
+ * wait that long for numbers it never printed.
+ */
+async function loadSeoContext(
+  env: WorkerEnv,
+  options: { entityStats?: readonly EntityStatKind[] } = {}
+): Promise<SeoContext> {
+  let base: SeoContext;
+  if (seoContextMemo && Date.now() - seoContextMemo.at < SEO_CONTEXT_TTL_MS) {
+    base = seoContextMemo.value;
+  } else {
+    try {
+      base = await withRetry(() => loadSeoContextUncached(env));
+      seoContextMemo = { at: Date.now(), value: base };
+    } catch {
+      // Not memoized: the next request tries D1 again
+      return { comps: [], sync: null, failed: true };
+    }
+  }
+  const kinds = options.entityStats ?? [];
+  // Bootstrap (no live data) entity rows are synthetic — never quote them
+  if (!kinds.length || !base.sync || base.sync.matchesSampled <= 0) return base;
+  const rows = await Promise.all(kinds.map((kind) => loadEntityStatRows(env, kind)));
+  const entityStats = { units: [] as EntityStatRows, items: [] as EntityStatRows, augments: [] as EntityStatRows };
+  kinds.forEach((kind, i) => (entityStats[kind] = rows[i]));
+  return { ...base, sync: { ...base.sync, entityStats } };
+}
+
+async function loadEntityStatRows(env: WorkerEnv, kind: EntityStatKind): Promise<EntityStatRows> {
+  const hit = entityStatsMemo.get(kind);
+  if (hit && Date.now() - hit.at < SEO_CONTEXT_TTL_MS) return hit.rows;
   try {
-    const value = await withRetry(() => loadSeoContextUncached(env));
-    seoContextMemo = { at: Date.now(), value };
-    return value;
+    const rows = (await computeEntityStats(createD1Adapter(env.DB), { type: kind, region: 'GLOBAL' })).rows;
+    entityStatsMemo.set(kind, { at: Date.now(), rows });
+    return rows;
   } catch {
-    // Not memoized: the next request tries D1 again
-    return { comps: [], sync: null, failed: true };
+    return []; // the page renders without the numbers, as before
   }
 }
 
 async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
-  const db = createD1Adapter(env.DB);
-  const [{ comps, sync }, units, items, augments] = await Promise.all([
-    getClusteredMetaComps(db, { region: 'GLOBAL' }),
-    computeEntityStats(db, { type: 'units', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-    computeEntityStats(db, { type: 'items', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-    computeEntityStats(db, { type: 'augments', region: 'GLOBAL' }).then((r) => r.rows).catch(() => []),
-  ]);
+  const { comps, sync } = await getClusteredMetaComps(createD1Adapter(env.DB), { region: 'GLOBAL' });
   return {
     comps,
     sync: sync
@@ -210,11 +237,17 @@ async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
           lastSyncAt: sync.lastSyncAt,
           windowDays: sync.windowDays ?? null,
           ladderPlayers: sync.ladderPlayers,
-          // Bootstrap (no live data) entity rows are synthetic — never quote them in the FAQ
-          entityStats: sync.matchesSampled > 0 ? { units, items, augments } : undefined,
         }
       : null,
   };
+}
+
+/** Entity stats a page quotes in its server-rendered text (see loadSeoContext). */
+function entityStatsForPath(pathname: string): readonly EntityStatKind[] {
+  const route = parseSitePath(pathname);
+  if (route?.faq) return ['units', 'items', 'augments'];
+  if (route?.detail?.kind === 'item') return ['items'];
+  return [];
 }
 
 type PlayerRefList = Array<{ region: string; riotId: string }>;
@@ -1094,7 +1127,9 @@ async function renderSeoMiss(
 ): Promise<Response> {
   const shellHtml = await shellRes.text();
   const origin = resolveSiteOrigin(env, reqUrl.toString());
-  const { comps, sync, failed: seoContextFailed } = await loadSeoContext(env);
+  const { comps, sync, failed: seoContextFailed } = await loadSeoContext(env, {
+    entityStats: entityStatsForPath(reqUrl.pathname),
+  });
   const playerRef = parseSitePath(reqUrl.pathname)?.player;
   // A failed lookup must not render as "no data" (that page is noindex and would be edge-cached):
   // answer 503 so crawlers come back later instead of dropping the profile from the index
