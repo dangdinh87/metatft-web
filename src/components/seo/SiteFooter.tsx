@@ -20,7 +20,8 @@ import { buildSitePath, parseSitePath, type SiteRoute } from '../../lib/seo/site
 import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
 import { SupportActions } from '../support/SupportActions';
-import { openSiteReport } from '../assistant/assistant-events';
+import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
+import { PenguMascot } from '../assistant/pengu-mascot';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 /**
@@ -241,7 +242,19 @@ export const SiteFooter: React.FC = () => {
       <div className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-14">
         <h2 className="sr-only">{tx('Site navigation', 'Điều hướng trang')}</h2>
         {/* Shop bar: game buttons + five cards (two columns on phones, the fifth card full width) */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[96px_repeat(5,minmax(0,1fr))]">
+        <div className="relative grid grid-cols-2 gap-2 sm:grid-cols-[96px_repeat(5,minmax(0,1fr))]">
+          {/* Shopkeeper: the mascot perches on the last card and watches the cursor; a click opens MetaTFT AI */}
+          <button
+            type="button"
+            onClick={() => openAssistant()}
+            onPointerEnter={preloadAssistantPanel}
+            onFocus={preloadAssistantPanel}
+            aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+            title={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+            className="absolute right-3 -top-[62px] z-10 hidden sm:block cursor-pointer rounded-[10px] focus-ring-brand"
+          >
+            <PenguMascot size={72} interactive={false} className="block" />
+          </button>
           <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:grid-cols-1">
             <GameButtonLink href="#top" icon="/art/roll-academy/ui/levelup.png" label={tx('Back to top', 'Lên đầu trang')} onClick={backToTop} />
             <GameButtonLink

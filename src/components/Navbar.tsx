@@ -15,6 +15,8 @@ import { liveSetArt, preloadSetBackdrop } from './common/SetBackdrop';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { useIsPhone } from '../lib/ui/use-is-phone';
+import { PenguMascot } from './assistant/pengu-mascot';
+import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
 
 let otherSetArtWarmed = false;
 function preloadOtherSetArt(): void {
@@ -639,6 +641,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
+          {/* The mascot sits on the band's bottom edge and watches the cursor; a click opens MetaTFT AI.
+              Phones skip it: the floating assistant button is already there. */}
+          <button
+            type="button"
+            onClick={() => openAssistant()}
+            onPointerEnter={preloadAssistantPanel}
+            onFocus={preloadAssistantPanel}
+            aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+            title={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+            className="hidden sm:block self-end shrink-0 mr-1 cursor-pointer rounded-[8px] focus-ring-brand"
+          >
+            <PenguMascot size={scrolled ? 48 : 60} interactive={false} className="block -mb-1 transition-[width,height] duration-300" />
+          </button>
           {/* Below 768px: icon-only search */}
           <button
             type="button"
