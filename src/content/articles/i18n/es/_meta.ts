@@ -3,39 +3,39 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "Actualización de TFT 18.1: Lanzamiento del Set 18, Espíritus y Carrousel",
-    "description": "Resumen de TFT 18.1: mecánicas de Espíritus, regreso del carrusel, fijación de objetivos tras control de masas, cambios a aumentos y artefactos, y nerfs a Grietozoico (7).",
-    "coverLabel": "Actualización TFT 18.1",
+    "title": "Nota del parche 18.1 de TFT: Lanzamiento del Set 18, Elementales y Carrusel",
+    "description": "Resumen de TFT 18.1: mecánicas de Elementales, regreso del Carrousel, los campeones mantienen su objetivo tras control de masas, cambios en Augmentos y Artefactos, y reducción a Grietozoico (7).",
+    "coverLabel": "Parche 18.1 de TFT",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
-    "title": "Nota de versión de TFT 18.2: resumen de cambios a campeones, rasgos y objetos",
-    "description": "Resumen de TFT 18.2: costo de XP de nivel 8 reducido en 4, Espíritus de combate más baratos, se potencian Espina Negra y Cazador, y se debilitan Centinela y Solar.",
-    "coverLabel": "Versión 18.2 de TFT",
+    "title": "Notas de la versión 18.2 de TFT: resumen de cambios a campeones, rasgos y objetos",
+    "description": "Resumen de TFT 18.2: XP para nivel 8 reducida, cambios a Elementales, mejoras a Espina Negra y Cazador, ajustes a Centinela y Solar, y mejoras a casi todos los 5 costos.",
+    "coverLabel": "Actualización TFT 18.2",
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
     "title": "Notas de la versión 18.3 de TFT: resumen de cambios a campeones, rasgos y objetos",
-    "description": "Resumen de TFT 18.3: nerfeos a Floración y niveles altos de Cazador y Defensor; buffs a Warwick, Lóbrego y Grompo; ajustes a Veigar y Ornn 3 estrellas; error de PvE corregido.",
-    "coverLabel": "Actualización TFT 18.3",
+    "description": "Resumen de TFT 18.3: nerfs a Floración y los niveles altos de Cazador y Defensor; buffs a Warwick, Lóbrego y Karma; ajustes a Veigar y Ornn de 3 estrellas; se corrigió un error de PvE.",
+    "coverLabel": "Versión 18.3 de TFT",
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "Notas de la versión de TFT 18.4: Resumen de cambios a campeones, rasgos y objetos",
-    "description": "TFT 18.4: combates 2 segundos más cortos, subidas a Solar con Xayah, Rakan y Varus, nerfs a Veigar y al Emblema de Bosqueviejo, y buff a los umbrales altos de Floración.",
+    "title": "Notas de la versión de TFT 18.4: resumen de cambios a campeones, rasgos y objetos",
+    "description": "TFT 18.4: combates 2 segundos más rápidos, suben las composiciones de reroll de Solar con Xayah, Rakan y Varus, nerofuncionan a Veigar y Bosqueviejo, y se fortalecen los rasgos altos de Floración.",
     "coverLabel": "Actualización TFT 18.4",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
-    "title": "Actualización de TFT 18.5: resumen de cambios a campeones, rasgos y parches intermedios",
-    "description": "TFT 18.5: Nerfeo a Azir, Espina Negra y Flora Fatalis; buffs a Soraka, Morgana y Taric; parches del 22/10 y 27/10 nerfean a Espino Rojo, Kha'Zix y Mano de la Justicia.",
-    "coverLabel": "Actualización de TFT 18.5",
+    "title": "Parche 18.5 de TFT: resumen de cambios a campeones, rasgos y actualizaciones de mitad de versión",
+    "description": "TFT 18.5: Nerfeo a Azir, Espina Negra y Flora Fatalis; buffs a Soraka, Morgana y Taric; actualizaciones del 22/10 y 27/10 a Espino Rojo, Kha'Zix y Mano de la Justicia.",
+    "coverLabel": "Parche 18.5 de TFT",
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
     "title": "Notas de la versión 18.6 de TFT: cliente independiente, cambios a campeones y rasgos",
-    "description": "TFT 18.6: llega el cliente independiente, las nuevas Minileyendas ya no se comparten con LoL desde la 19.1, mejoras a Floración y Aluxe, nerfeo a Bosqueviejo (9).",
-    "coverLabel": "Actualización de TFT 18.6",
+    "description": "TFT 18.6: llega el cliente independiente, los Elementales ya no se comparten con LoL desde la 19.1, mejoras a Floración y Aluxe, nerfeo a Bosqueviejo (9).",
+    "coverLabel": "Actualización 18.6 de TFT",
     "hash": "nehh2j"
   },
   "ban-cap-nhat-dtcl-18-7": {
@@ -45,9 +45,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "Actualización de TFT 19.1: lanzamiento del Set 19, reglas de desbloqueo y reajuste de objetos",
-    "description": "Resumen de TFT 19.1: reglas de desbloqueo de campeones, Misiones prismáticas, XP de nivel 8 a 60, adiós al Carrusel de 2/3 de oro, nuevos Encuentros, reajuste de Filo de la Muerte, Rabadon, Mejora azu",
-    "coverLabel": "Actualización de TFT 19.1",
+    "title": "Notas de la versión de TFT 19.1: Lanzamiento del Set 19, reglas de desbloqueo y rework de objetos",
+    "description": "Resumen de TFT 19.1: reglas de desbloqueo de campeones, Misiones prismáticas, XP de nivel 8 a 60, adiós a las fases de Carrusel de oro 2/3, nuevos Encuentros, reworks a Filo de la Muerte, Rabadon y Me",
+    "coverLabel": "Actualización TFT 19.1",
     "hash": "1sprhmf"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
@@ -75,9 +75,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "cuec2p"
   },
   "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "TFT Set 18 Tour Prismático: descripción general de Espíritus, rasgos y campeones",
-    "description": "Descripción general de TFT Set 18 Tour Prismático: mecánica de Espíritus, rasgos como Floración, Grietozoico y Bosqueviejo, con Lux Avatar e Ivern Padre Árbol.",
-    "coverLabel": "Set 18 Tour Prismático",
+    "title": "Set 18 de TFT Tierras Encantadas: resumen de Elementales, rasgos y campeones",
+    "description": "Resumen de TFT Set 18 Tierras Encantadas: mecánica de Elementales, rasgos Floración, Grietozoico, Bosqueviejo, y Lux Avatar e Ivern Padre Árbol.",
+    "coverLabel": "Set 18 Tierras Encantadas",
     "hash": "14odf3k"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
@@ -87,9 +87,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "Preguntas frecuentes sobre el cambio de TFT a Unreal: cuenta, instalación y requisitos",
-    "description": "TFT cambia de Hextech a Unreal desde el Set 18: no se necesita cuenta nueva, la configuración se reinicia, el RP y los objetos se conservan, y se requiere Windows 10 como mínimo.",
-    "coverLabel": "TFT se pasa a Unreal",
+    "title": "Preguntas frecuentes sobre el cambio de TFT a Unreal: cuenta, instalación y configuración",
+    "description": "TFT cambia de Hextech a Unreal desde el Set 18: sin cuenta nueva, configuración restablecida, RP y contenido intactos, y requisitos de Windows 10.",
+    "coverLabel": "TFT pasa a Unreal",
     "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
@@ -117,9 +117,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "xg2vsc"
   },
   "kinh-nghiem-len-cap-dtcl": {
-    "title": "XP de nivel en TFT: tabla de experiencia por nivel y cuándo subir de nivel",
-    "description": "Tabla de XP para subir de nivel en TFT más reciente: el nivel 8 requiere 60 XP desde la versión 19.1, y los niveles 9 y 10 requieren 68 XP. Costo de compra de XP, Aumentos relacionados y cómo elegir c",
-    "coverLabel": "XP para subir de nivel en TFT",
+    "title": "XP de nivel en TFT: tabla de experiencia por nivel y cuándo subir",
+    "description": "Tabla de XP de nivel de TFT actualizada: nivel 8 cuesta 60 XP desde la versión 19.1, niveles 9 y 10 cuestan 68 XP. Costo de compra de XP, augumentos y cuándo subir.",
+    "coverLabel": "XP de nivel en TFT",
     "hash": "a3fhhe"
   },
   "lich-trinh-phat-trien-dtcl-mua-19": {
@@ -129,14 +129,14 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
-    "title": "Interés y racha de victorias/derrotas en TFT: umbrales de oro y economía",
-    "description": "Interés en TFT: 1 de oro por cada 10 retenidos, límite de 5. Oro por racha de 1 a 3 según su longitud, cuándo jugar a racha de derrotas y aumentos económicos.",
-    "coverLabel": "Interés y rachas",
+    "title": "Interés y racha de victorias/derrotas en TFT: umbrales de oro y cómo administrar tu economía",
+    "description": "Interés en TFT: 1 de oro cada 10 de oro guardado, límite de 5. Oro por racha de 1 a 3 según su duración, cuándo jugar a racha de derrotas y Aumentos económicos.",
+    "coverLabel": "Interés y racha",
     "hash": "1cux6rt"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Probabilidades de campeones de TFT por nivel y tamaño de la reserva",
-    "description": "Probabilidades de la tienda de TFT del nivel 6 al 10 según las últimas notas de Riot, copias por costo (30/25/18/10/9) y cómo calcular probabilidades al hacer reroll.",
+    "description": "Probabilidades de la tienda de TFT del nivel 6 al 10 según las últimas notas de Riot, copias por costo (30/25/18/10/9) y cómo calcular la probabilidad al rerollear.",
     "coverLabel": "Probabilidades de campeones",
     "hash": "1wou14h"
   },
@@ -147,8 +147,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3gxa7x"
   },
   "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "Objetos Radiantes y Artefactos en TFT: qué son, dónde conseguirlos y los más destacados",
-    "description": "Objetos Radiantes y Artefactos en TFT Set 18: diferencias, cómo obtenerlos mediante Aumentos, Espíritus, Ornn y objetos destacados como el Cañón de Pirata.",
+    "title": "Objetos Radiantes y Artefactos en TFT: qué son, dónde conseguirlos y objetos destacados",
+    "description": "Objetos Radiantes y Artefactos en TFT Set 18: diferencias, cómo obtenerlos mediante Aumentos, Elementales, Ornn y objetos destacados como el Pistola de Pirata.",
     "coverLabel": "Radiantes y Artefactos",
     "hash": "11blee3"
   }

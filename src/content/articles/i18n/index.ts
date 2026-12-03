@@ -6,7 +6,7 @@
 import type { SiteLang } from '../../../lib/seo/site-config';
 import type { LocalizedArticleMeta } from '../article-types';
 
-export const ARTICLE_TRANSLATIONS: Readonly<Record<string, readonly SiteLang[]>> = {"ban-cap-nhat-dtcl-18-1":["en","ko","ja","zh-tw","id","pt-br","es"],"ban-cap-nhat-dtcl-18-2":["en","ko","ja","zh-tw","id","pt-br","es"],"ban-cap-nhat-dtcl-18-3":["en","ko","ja","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-4":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-5":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-6":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-7":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-19-1":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-doc-tier-list-doi-hinh-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-mo-khoa-tuong-dtcl-mua-19":["en","ja","zh-tw","th","id","pt-br","es"],"doi-hinh-dtcl-mua-19-manh-nhat":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-macos-client-moi-va-nhiem-vu-tri-an":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-mua-18-dai-ngan-ky-bi":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-mua-19-nhac-hoi-muon-mau":["en","ko","ja","zh-tw","th","id","pt-br","es"],"hoi-dap-dtcl-chuyen-sang-unreal":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-dtcl-mua-19-cho-nguoi-moi":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-luyen-roll-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-su-dung-metatft":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-tai-dtcl-pbe":["en","ko","ja","zh-tw","th","id","pt-br","es"],"kinh-nghiem-len-cap-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"lich-trinh-phat-trien-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"loi-tuc-va-chuoi-thang-thua-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ti-le-ra-tuong-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"toc-he-mua-19-co-che-dac-biet":["en","ko","ja","zh-tw","th","id","pt-br","es"],"trang-bi-anh-sang-va-tao-tac-dtcl":["en","ko","ja","zh-tw","id","pt-br","es"]};
+export const ARTICLE_TRANSLATIONS: Readonly<Record<string, readonly SiteLang[]>> = {"ban-cap-nhat-dtcl-18-1":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-2":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-3":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-4":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-5":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-6":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-18-7":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-19-1":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-doc-tier-list-doi-hinh-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-mo-khoa-tuong-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"doi-hinh-dtcl-mua-19-manh-nhat":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-macos-client-moi-va-nhiem-vu-tri-an":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-mua-18-dai-ngan-ky-bi":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-mua-19-nhac-hoi-muon-mau":["en","ko","ja","zh-tw","th","id","pt-br","es"],"hoi-dap-dtcl-chuyen-sang-unreal":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-dtcl-mua-19-cho-nguoi-moi":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-luyen-roll-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-su-dung-metatft":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-tai-dtcl-pbe":["en","ko","ja","zh-tw","th","id","pt-br","es"],"kinh-nghiem-len-cap-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"lich-trinh-phat-trien-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"loi-tuc-va-chuoi-thang-thua-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ti-le-ra-tuong-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"toc-he-mua-19-co-che-dac-biet":["en","ko","ja","zh-tw","th","id","pt-br","es"],"trang-bi-anh-sang-va-tao-tac-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"]};
 
 export const LOCALIZED_META_LOADERS: Partial<Record<SiteLang, () => Promise<{ default: Record<string, LocalizedArticleMeta> }>>> = {
   'en': () => import('./en/_meta'),
@@ -54,6 +54,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'ko/ban-cap-nhat-dtcl-18-7': () => import('./ko/ban-cap-nhat-dtcl-18-7'),
   'ko/ban-cap-nhat-dtcl-19-1': () => import('./ko/ban-cap-nhat-dtcl-19-1'),
   'ko/cach-doc-tier-list-doi-hinh-dtcl': () => import('./ko/cach-doc-tier-list-doi-hinh-dtcl'),
+  'ko/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./ko/cach-mo-khoa-tuong-dtcl-mua-19'),
   'ko/doi-hinh-dtcl-mua-19-manh-nhat': () => import('./ko/doi-hinh-dtcl-mua-19-manh-nhat'),
   'ko/dtcl-macos-client-moi-va-nhiem-vu-tri-an': () => import('./ko/dtcl-macos-client-moi-va-nhiem-vu-tri-an'),
   'ko/dtcl-mua-18-dai-ngan-ky-bi': () => import('./ko/dtcl-mua-18-dai-ngan-ky-bi'),
@@ -96,6 +97,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'ja/trang-bi-anh-sang-va-tao-tac-dtcl': () => import('./ja/trang-bi-anh-sang-va-tao-tac-dtcl'),
   'zh-tw/ban-cap-nhat-dtcl-18-1': () => import('./zh-tw/ban-cap-nhat-dtcl-18-1'),
   'zh-tw/ban-cap-nhat-dtcl-18-2': () => import('./zh-tw/ban-cap-nhat-dtcl-18-2'),
+  'zh-tw/ban-cap-nhat-dtcl-18-3': () => import('./zh-tw/ban-cap-nhat-dtcl-18-3'),
   'zh-tw/ban-cap-nhat-dtcl-18-4': () => import('./zh-tw/ban-cap-nhat-dtcl-18-4'),
   'zh-tw/ban-cap-nhat-dtcl-18-5': () => import('./zh-tw/ban-cap-nhat-dtcl-18-5'),
   'zh-tw/ban-cap-nhat-dtcl-18-6': () => import('./zh-tw/ban-cap-nhat-dtcl-18-6'),
@@ -118,6 +120,8 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'zh-tw/ti-le-ra-tuong-dtcl': () => import('./zh-tw/ti-le-ra-tuong-dtcl'),
   'zh-tw/toc-he-mua-19-co-che-dac-biet': () => import('./zh-tw/toc-he-mua-19-co-che-dac-biet'),
   'zh-tw/trang-bi-anh-sang-va-tao-tac-dtcl': () => import('./zh-tw/trang-bi-anh-sang-va-tao-tac-dtcl'),
+  'th/ban-cap-nhat-dtcl-18-1': () => import('./th/ban-cap-nhat-dtcl-18-1'),
+  'th/ban-cap-nhat-dtcl-18-2': () => import('./th/ban-cap-nhat-dtcl-18-2'),
   'th/ban-cap-nhat-dtcl-18-3': () => import('./th/ban-cap-nhat-dtcl-18-3'),
   'th/ban-cap-nhat-dtcl-18-4': () => import('./th/ban-cap-nhat-dtcl-18-4'),
   'th/ban-cap-nhat-dtcl-18-5': () => import('./th/ban-cap-nhat-dtcl-18-5'),
@@ -140,6 +144,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'th/loi-tuc-va-chuoi-thang-thua-dtcl': () => import('./th/loi-tuc-va-chuoi-thang-thua-dtcl'),
   'th/ti-le-ra-tuong-dtcl': () => import('./th/ti-le-ra-tuong-dtcl'),
   'th/toc-he-mua-19-co-che-dac-biet': () => import('./th/toc-he-mua-19-co-che-dac-biet'),
+  'th/trang-bi-anh-sang-va-tao-tac-dtcl': () => import('./th/trang-bi-anh-sang-va-tao-tac-dtcl'),
   'id/ban-cap-nhat-dtcl-18-1': () => import('./id/ban-cap-nhat-dtcl-18-1'),
   'id/ban-cap-nhat-dtcl-18-2': () => import('./id/ban-cap-nhat-dtcl-18-2'),
   'id/ban-cap-nhat-dtcl-18-3': () => import('./id/ban-cap-nhat-dtcl-18-3'),

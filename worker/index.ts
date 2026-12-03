@@ -57,7 +57,7 @@ setEntityDataProbe((lang, setNumber) => {
 });
 import { isIndexablePlayer, listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
-import { DEFAULT_SITE_ORIGIN, SITE_LANGS, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
+import { DEFAULT_SITE_ORIGIN, SITE_LANGS, isSiteLang, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
 import {
   handleAssistantChat,
   handleAssistantReport,
@@ -548,7 +548,8 @@ app.post('/api/news/sync', async (c) => {
 
 // Newest official Riot TFT articles for the /news page (titles, dates, covers; links go to Riot)
 app.get('/api/news/official', async (c) => {
-  const lang = c.req.query('lang') === 'en' ? 'en' : 'vi';
+  const q = c.req.query('lang');
+  const lang = isSiteLang(q) ? q : 'vi';
   const items = await listOfficialNews(lang).catch(() => []);
   return c.json({ items }, 200, {
     // An empty list (Riot down) is cached briefly so the next request retries

@@ -244,7 +244,7 @@ export function registerLocalizedArticleMeta(
 
 /**
  * Entity pages and the database (/champions, /items, …) only carry real content in a locale that has an
- * entity table for the live set. Without one (Set 19 has only set18 tables today) a ko/ja/… entity page is
+ * entity table for the live set. Without one (Set 19 tables are names-only until CommunityDragon ships the set) a ko/ja/… entity page is
  * the English page under another hreflang: thousands of near-duplicates. Keep those noindex.
  */
 let entityDataProbe: (lang: SiteLang, setNumber: number) => boolean = () => false;
@@ -272,7 +272,7 @@ function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly strin
 
 function tabLabel(lang: SiteLang, tab: PageTab): string {
   return tab === 'rollAcademy'
-    ? ROLL_ACADEMY_SEO[lang === 'vi' ? 'vi' : 'en'].h1
+    ? ROLL_ACADEMY_SEO[lang].h1
     : copyOf(lang).tabLabel[tab];
 }
 
@@ -453,7 +453,7 @@ function buildTabPage(
   sync: SeoSyncInfo | null | undefined
 ): PageParts {
   if (tab === 'rollAcademy') {
-    const copy = ROLL_ACADEMY_SEO[lang === 'vi' ? 'vi' : 'en'];
+    const copy = ROLL_ACADEMY_SEO[lang];
     return { ...copy, body: para(copy.description) };
   }
   const copy = copyOf(lang);
@@ -1310,6 +1310,45 @@ function buildSet19Page(lang: SiteLang, origin: string): PageParts | null {
   };
 }
 
+/** Title / h1 / description of the ladder page in the other locales (body copy falls back to English). */
+const LEADERBOARD_HEAD: Partial<Record<SiteLang, { title: string; h1: string; description: string }>> = {
+  ko: {
+    title: '롤토체스 랭킹: 서버별 챌린저 순위',
+    h1: '롤토체스 챌린저 랭킹',
+    description: 'Riot Games API에서 가져온 실시간 롤토체스 랭킹: 베트남, 한국, 북미, 유럽 서부 등 서버별 챌린저 플레이어의 LP, 승률, 프로필.',
+  },
+  ja: {
+    title: 'TFT ランキング：サーバー別チャレンジャー順位',
+    h1: 'TFT チャレンジャーランキング',
+    description: 'Riot Games APIから取得したリアルタイムのTFTランキング：ベトナム、韓国、北米、EU西など各サーバーのチャレンジャーのLP、勝率、プロフィール。',
+  },
+  'zh-tw': {
+    title: '聯盟戰棋排行榜：各伺服器菁英排名',
+    h1: '聯盟戰棋菁英排行榜',
+    description: '來自 Riot Games API 的即時聯盟戰棋排行榜：越南、韓國、北美、歐西等伺服器的菁英玩家 LP、勝率與個人資料。',
+  },
+  th: {
+    title: 'ลีดเดอร์บอร์ด TFT: อันดับชาเลนเจอร์ทุกเซิร์ฟเวอร์',
+    h1: 'ลีดเดอร์บอร์ดชาเลนเจอร์ TFT',
+    description: 'ลีดเดอร์บอร์ด TFT แบบเรียลไทม์จาก Riot Games API: ผู้เล่นชาเลนเจอร์ของเวียดนาม เกาหลี อเมริกาเหนือ ยุโรปตะวันตก และอื่น ๆ พร้อม LP อัตราชนะ และโปรไฟล์',
+  },
+  id: {
+    title: 'Papan Peringkat TFT: Challenger di Setiap Server',
+    h1: 'Papan peringkat Challenger TFT',
+    description: 'Papan peringkat TFT langsung dari Riot Games API: pemain Challenger teratas di Vietnam, Korea, NA, EUW, dan lainnya, lengkap dengan LP, win rate, dan profil.',
+  },
+  'pt-br': {
+    title: 'Ranking de TFT: Desafiantes de Cada Servidor',
+    h1: 'Ranking de Desafiantes do TFT',
+    description: 'Ranking de TFT ao vivo pela API da Riot Games: os melhores Desafiantes do Vietnã, Coreia, NA, EUW e outros servidores, com PDL, taxa de vitória e perfis.',
+  },
+  es: {
+    title: 'Clasificación de TFT: Retadores de Cada Servidor',
+    h1: 'Clasificación de Retadores de TFT',
+    description: 'Clasificación de TFT en vivo desde la API de Riot Games: los mejores Retadores de Vietnam, Corea, NA, EUW y más servidores, con PL, tasa de victorias y perfiles.',
+  },
+};
+
 const LEADERBOARD_COPY = {
   vi: {
     title: 'Bảng Xếp Hạng ĐTCL: Top Thách Đấu TFT Việt Nam',
@@ -1342,7 +1381,7 @@ function buildLeaderboardPage(
   lang: SiteLang,
   players: ReadonlyArray<{ region: string; riotId: string }>
 ): PageParts {
-  const c = lang === 'vi' ? LEADERBOARD_COPY.vi : LEADERBOARD_COPY.en;
+  const c = lang === 'vi' ? LEADERBOARD_COPY.vi : { ...LEADERBOARD_COPY.en, ...LEADERBOARD_HEAD[lang] };
   const profileLinks = players.slice(0, 60).flatMap((p) => {
     const href = buildSitePath({ lang, tab: 'players', detail: null, player: p }).pathname;
     return href.includes('/players/') ? [{ href, text: p.riotId, note: p.region }] : [];

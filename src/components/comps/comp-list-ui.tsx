@@ -19,7 +19,7 @@ export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {
   const letter = String(tier || 'B').trim().toUpperCase().charAt(0) || 'B';
   return (
     <span
-      title={`Tier ${letter}`}
+      title={tx('Tier {tier}', 'Bậc {tier}', { tier: letter })}
       className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex items-center justify-center select-none text-[18px] sm:text-[20px] font-bold leading-none text-[#15171C]`}
       style={{ backgroundColor: TIER_FILL[letter] ?? TIER_FILL.D }}
     >

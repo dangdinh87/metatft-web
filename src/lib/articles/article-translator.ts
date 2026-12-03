@@ -45,7 +45,7 @@ const LANGUAGE_NAME: Record<TranslatedLang, string> = {
 const TERMS: Array<[string, string]> = [
   ['Đấu Trường Chân Lý / ĐTCL', 'Teamfight Tactics / TFT'],
   ['Nhạc Hội Muôn Màu', 'Prismatic Tour (Set 19 name)'],
-  ['Đại Ngàn Kỳ Bí', 'Set 18 name (use the official Set 18 name of the region)'],
+  ['Đại Ngàn Kỳ Bí', 'Enchanted Wilds (Set 18 name; never Prismatic Tour, which is Set 19)'],
   ['Nâng Cấp', 'Augment'],
   ['Vòng Kỳ Ngộ / Kỳ Ngộ', 'Encounter'],
   ['Vòng Đi Chợ', 'Shared Draft (carousel)'],
@@ -65,7 +65,7 @@ const TERMS: Array<[string, string]> = [
   ['Tí Nị', 'Chibi'],
   ['Kỉ Vật Kho Báu', 'Treasure Tokens'],
   ['Huy Chương Thần Thoại', 'Mythic Medallions'],
-  ['Tinh Linh', 'Spirit (Set 18 mechanic)'],
+  ['Tinh Linh', 'Wisp (Set 18 shop mechanic)'],
   ['SMCK', 'AD (Attack Damage)'],
   ['SMPT', 'AP (Ability Power)'],
   ['Khuếch Đại Sát Thương', 'Damage Amp'],
@@ -88,18 +88,19 @@ const TERMS: Array<[string, string]> = [
 ];
 
 /**
- * Official per-language names the site already uses (phrasebooks, Riot's localized Set 19 overview):
- * the game, the set and Set 19's Prismatic Quests. They win over the English pivot in TERMS.
+ * Official per-language names the site already uses (phrasebooks, Riot's localized Set 19 overview and
+ * Set 18 "Enchanted Wilds Overview"; es follows es-mx): the game, both sets, Set 19's Prismatic Quests
+ * and Set 18's Wisps. They win over the English pivot in TERMS.
  */
 const OFFICIAL: Record<TranslatedLang, Array<[string, string]>> = {
-  en: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Prismatic Tour'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'Set 18: Enchanted Woodlands'], ['Nhiệm Vụ Kim Cương', 'Prismatic Quest']],
-  ko: [['ĐTCL', '롤토체스'], ['Mùa 19: Nhạc Hội Muôn Màu', '시즌 19: 프리즘 투어'], ['Nhạc Hội Muôn Màu', '프리즘 투어'], ['Nhiệm Vụ Kim Cương', '프리즘 퀘스트']],
-  ja: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'セット19: プリズムツアー'], ['Nhạc Hội Muôn Màu', 'プリズムツアー'], ['Nhiệm Vụ Kim Cương', 'プリズムクエスト']],
-  'zh-tw': [['ĐTCL', '聯盟戰棋'], ['Mùa 19: Nhạc Hội Muôn Màu', '第19季：稜鏡巡演'], ['Nhạc Hội Muôn Màu', '稜鏡巡演'], ['Nhiệm Vụ Kim Cương', '稜鏡任務'], ['Kim Cương (bậc)', '稜鏡']],
-  th: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'เซ็ต 19: Prismatic Tour'], ['Nhạc Hội Muôn Màu', 'Prismatic Tour'], ['Nhiệm Vụ Kim Cương', 'ภารกิจระดับ Prismatic']],
-  id: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Prismatic Tour'], ['Nhạc Hội Muôn Màu', 'Prismatic Tour'], ['Nhiệm Vụ Kim Cương', 'Prismatic Quest']],
-  'pt-br': [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Turnê Prismática'], ['Nhạc Hội Muôn Màu', 'Turnê Prismática'], ['Nhiệm Vụ Kim Cương', 'Missões Prismáticas']],
-  es: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Tour Prismático'], ['Nhạc Hội Muôn Màu', 'Tour Prismático'], ['Nhiệm Vụ Kim Cương', 'Misiones prismáticas']],
+  en: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Prismatic Tour'], ['Nhạc Hội Muôn Màu', 'Prismatic Tour'], ['Nhiệm Vụ Kim Cương', 'Prismatic Quest'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'Set 18: Enchanted Wilds'], ['Đại Ngàn Kỳ Bí', 'Enchanted Wilds'], ['Tinh Linh', 'Wisp']],
+  ko: [['ĐTCL', '롤토체스'], ['Mùa 19: Nhạc Hội Muôn Màu', '시즌 19: 프리즘 투어'], ['Nhạc Hội Muôn Màu', '프리즘 투어'], ['Nhiệm Vụ Kim Cương', '프리즘 퀘스트'], ['Mùa 18: Đại Ngàn Kỳ Bí', '시즌 18: 신비의 숲'], ['Đại Ngàn Kỳ Bí', '신비의 숲'], ['Tinh Linh', '수호령']],
+  ja: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'セット19: プリズムツアー'], ['Nhạc Hội Muôn Màu', 'プリズムツアー'], ['Nhiệm Vụ Kim Cương', 'プリズムクエスト'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'セット18: 神秘の森'], ['Đại Ngàn Kỳ Bí', '神秘の森'], ['Tinh Linh', 'ウィスプ']],
+  'zh-tw': [['ĐTCL', '聯盟戰棋'], ['Mùa 19: Nhạc Hội Muôn Màu', '第19季：稜鏡巡演'], ['Nhạc Hội Muôn Màu', '稜鏡巡演'], ['Nhiệm Vụ Kim Cương', '稜鏡任務'], ['Kim Cương (bậc)', '稜鏡'], ['Mùa 18: Đại Ngàn Kỳ Bí', '第18季：蒼林祕境'], ['Đại Ngàn Kỳ Bí', '蒼林祕境'], ['Tinh Linh', '神火']],
+  th: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'เซ็ต 19: Prismatic Tour'], ['Nhạc Hội Muôn Màu', 'Prismatic Tour'], ['Nhiệm Vụ Kim Cương', 'ภารกิจระดับ Prismatic'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'เซ็ต 18: Enchanted Wilds'], ['Đại Ngàn Kỳ Bí', 'Enchanted Wilds'], ['Tinh Linh', 'Wisp'], ['bản cập nhật (patch)', 'แพตช์']],
+  id: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Prismatic Tour'], ['Nhạc Hội Muôn Màu', 'Prismatic Tour'], ['Nhiệm Vụ Kim Cương', 'Prismatic Quest'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'Set 18: Enchanted Wilds'], ['Đại Ngàn Kỳ Bí', 'Enchanted Wilds'], ['Tinh Linh', 'Wisp']],
+  'pt-br': [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Turnê Prismática'], ['Nhạc Hội Muôn Màu', 'Turnê Prismática'], ['Nhiệm Vụ Kim Cương', 'Missões Prismáticas'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'Set 18: Selvas Encantadas'], ['Đại Ngàn Kỳ Bí', 'Selvas Encantadas'], ['Tinh Linh', 'Fogo-Fátuo (plural Fogos-Fátuos)']],
+  es: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Tour Prismático'], ['Nhạc Hội Muôn Màu', 'Tour Prismático'], ['Nhiệm Vụ Kim Cương', 'Misiones prismáticas'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'Set 18: Tierras Encantadas'], ['Đại Ngàn Kỳ Bí', 'Tierras Encantadas'], ['Tinh Linh', 'Elemental (plural Elementales)']],
 };
 
 const entityGlossaryCache = new Map<string, Array<[string, string]>>();
@@ -213,6 +214,24 @@ export function languageProblem(lang: TranslatedLang, text: string): string | nu
   return null;
 }
 
+/** Set and mechanic names a translation must carry whenever the Vietnamese source names them. */
+const REQUIRED_OFFICIAL = new Set(['Đại Ngàn Kỳ Bí', 'Nhạc Hội Muôn Màu', 'Tinh Linh', 'Nhiệm Vụ Kim Cương']);
+
+/**
+ * Official names the source mentions but the translation lacks. Catches a model that swaps one set
+ * for the other ("Patch 18.1 launches Set 19: Prismatic Tour") or keeps its own word for Wisps.
+ */
+function missingOfficialNames(source: string, out: string, lang: TranslatedLang): string[] {
+  const missing: string[] = [];
+  for (const [vi, target] of OFFICIAL[lang]) {
+    if (!REQUIRED_OFFICIAL.has(vi) || !source.includes(vi)) continue;
+    // "Fogo-Fátuo (plural Fogos-Fátuos)" → either form counts
+    const forms = [target.split(' (')[0], ...(target.match(/\(plural ([^)]+)\)/)?.slice(1) ?? [])];
+    if (!forms.some((f) => out.includes(f))) missing.push(`${vi} → ${forms[0]}`);
+  }
+  return missing;
+}
+
 /** Why a translation must not be stored ([] = fine). Exported for tests. */
 export function translationProblems(source: string, out: string, lang?: TranslatedLang): string[] {
   const problems: string[] = [];
@@ -263,6 +282,8 @@ export function translationProblems(source: string, out: string, lang?: Translat
     problems.push(`numbers missing: ${[...new Set(missing)].slice(0, 12).join(', ')}`);
   }
   if (out.trim().length < source.trim().length * 0.25) problems.push('translation is far shorter than the source');
+  const names = lang ? missingOfficialNames(source, out, lang) : [];
+  if (names.length) problems.push(`official names missing (use exactly): ${names.join('; ')}`);
   return problems;
 }
 

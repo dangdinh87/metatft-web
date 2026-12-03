@@ -3,39 +3,39 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "TFT Patch 18.1 Notes: Set 19 Prismatic Tour, Spirits, and Shared Draft Return",
-    "description": "TFT 18.1 summary: Spirits mechanic, Shared Draft returns, target retention after CC, Augments & Artifacts overhaul, Riftbeast (7) nerfs.",
+    "title": "TFT Patch 18.1: Set 18: Enchanted Wilds Launch, Wisps, and Shared Draft",
+    "description": "TFT 18.1 summary: Wisp mechanic, Shared Draft returns, target lock fixes, massive Augment and Artifact shakeup, Riftbeast (7) nerfs.",
     "coverLabel": "Patch 18.1 Notes",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
-    "title": "TFT Patch 18.2: Champion, Trait, and Item Changes Summary",
-    "description": "TFT 18.2 Summary: Level 8 XP reduced by 4 (9-10 reduced then reverted mid-patch), Combat Spirits cheaper, Blackthorn/Hunter buffed, Sentinel/Solar nerfed.",
-    "coverLabel": "TFT Patch 18.2",
+    "title": "TFT 18.2 patch notes: summary of champion, trait, and item changes",
+    "description": "TFT 18.2 summary: Level 8 XP cost reduced by 4 (Levels 9-10 reduced then reverted mid-patch), cheaper Fighting Wisps, Blackthorn and Hunter buffs, Sentinel and Solar nerfs, almost all 5-costs buffed.",
+    "coverLabel": "TFT 18.2 Patch",
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
-    "title": "TFT Patch 18.3: Champion, Trait, and Item Changes Summary",
-    "description": "TFT 18.3 Summary: Nerfs to Blossom and high-tier Hunter/Defender; buffs to Warwick, Murkwolf, Karma; Veigar/Ornn 3-star adjusted; PvE monster bug fixed.",
-    "coverLabel": "TFT Patch 18.3",
+    "title": "TFT Patch 18.3 Notes: Champion, Trait, and Item Changes",
+    "description": "TFT 18.3 rundown: nerfs Blossom and high-tier Hunter, Defender; buffs Warwick, Murkwolf, Karma; reins in 3-star Veigar and Ornn; fixes PvE creep loss.",
+    "coverLabel": "Patch 18.3 Notes",
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "TFT Patch 18.4 notes: champion, trait, and item changes summary",
-    "description": "TFT 18.4: shorter combat, buffed Solar reroll with Xayah, Rakan, Varus, nerfs to Veigar and Elderwood Emblem, and stronger high-tier Blossom.",
-    "coverLabel": "Patch 18.4 Notes",
+    "title": "TFT 18.4 patch notes: champion, trait, and item changes summary",
+    "description": "TFT 18.4: 2 seconds shorter combat, Solar reroll with Xayah, Rakan, Varus buffed, Veigar nerfed, Elderwood Emblem weakened, high Blossom upgraded.",
+    "coverLabel": "TFT 18.4 Patch",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
-    "title": "TFT patch 18.5 notes: champion, trait, and mid-patch changes",
-    "description": "TFT 18.5: Nerfs to Azir, Blackthorn, and Flora Fatalis; buffs to Soraka, Morgana, Taric; mid-patch 10/22 and 10/27 nerfs to Brambleback, Kha'Zix, Hand Of Justice.",
-    "coverLabel": "TFT Patch 18.5 Notes",
+    "title": "TFT Patch 18.5: Summary of champion, trait, and mid-patch changes",
+    "description": "TFT 18.5: Azir, Blackthorn, and Flora Fatalis nerfed; Soraka, Morgana, Taric buffed; Oct 22/27 mid-patch nerfs to Brambleback, Kha'Zix, Hand Of Justice.",
+    "coverLabel": "TFT 18.5 Update",
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
-    "title": "TFT Patch 18.6 notes: standalone client, champion and trait changes",
-    "description": "TFT 18.6: standalone client launches, new Little Legends split from LoL starting in 19.1, high-tier Blossom and Sprykin buffed, Elderwood (9) nerfed.",
-    "coverLabel": "Patch 18.6 Notes",
+    "title": "TFT 18.6 patch notes: standalone client, champion and trait changes",
+    "description": "TFT 18.6: Standalone client launches, new Little Legends no longer shared with LoL starting 19.1, high-tier Blossom and Sprykin buffed, Elderwood (9) nerfed.",
+    "coverLabel": "TFT 18.6 Patch Notes",
     "hash": "nehh2j"
   },
   "ban-cap-nhat-dtcl-18-7": {
@@ -45,8 +45,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "TFT Patch 19.1 Notes: Set 19 Launch, Unlock Rules, and Item Reworks",
-    "description": "TFT 19.1 summary: champion unlock rules, Prismatic Quests, level 8 XP cost to 60, removed 2/3g carousels, new Encounters, Deathblade/Rabadon/Blue Buff reworks.",
+    "title": "TFT 19.1 Patch Notes: Set 19 Launch, Unlock Rules, and Item Reworks",
+    "description": "TFT 19.1 summary: champion unlock rules, Prismatic Quests, level 8 XP at 60, removal of 2/3 gold carousels, new Encounters, and reworks to Deathblade, Rabadon's, and Blue Buff.",
     "coverLabel": "Patch 19.1 Notes",
     "hash": "1sprhmf"
   },
@@ -75,9 +75,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "cuec2p"
   },
   "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "Set 18 Enchanted Woodlands: Spirit, trait, and champion overview",
-    "description": "TFT Set 18 Enchanted Woodlands overview: Spirit mechanic, Blossom, Riftbeast, and Elderwood traits, plus Avatar Lux and Greenfather Ivern.",
-    "coverLabel": "Set 18 Enchanted Woodlands",
+    "title": "TFT Set 18 Enchanted Wilds: Overview of Wisps, traits, and champions",
+    "description": "Overview of TFT Set 18 Enchanted Wilds: Wisp mechanic, Blossom, Riftbeast, Elderwood traits, and Avatar Lux and Greenfather Ivern.",
+    "coverLabel": "Set 18 Enchanted Wilds",
     "hash": "14odf3k"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
@@ -87,9 +87,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "TFT Unreal Engine FAQ: accounts, settings, configuration",
-    "description": "TFT moves from Hextech to Unreal in Set 18: no new account needed, settings reset, RP and items kept, minimum configuration Windows 10.",
-    "coverLabel": "TFT moves to Unreal",
+    "title": "TFT Unreal Migration FAQ: Accounts, Settings, Specs",
+    "description": "TFT moves from Hextech to Unreal in Set 18: no new account needed, settings reset, RP and items kept, Windows 10 minimum requirement.",
+    "coverLabel": "TFT Goes to Unreal",
     "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
@@ -117,8 +117,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "xg2vsc"
   },
   "kinh-nghiem-len-cap-dtcl": {
-    "title": "TFT Leveling XP: Experience Table per Level and When to Level Up",
-    "description": "Latest TFT leveling XP table: Level 8 requires 60 XP starting in patch 19.1, while levels 9 and 10 require 68 XP. XP costs, related Augments, and leveling tips.",
+    "title": "TFT Leveling XP: Leveling XP table and when to level up",
+    "description": "Latest TFT leveling XP table: Level 8 requires 60 XP from patch 19.1, levels 9 and 10 require 68 XP. XP purchase costs, related Augments, and when to level up.",
     "coverLabel": "TFT Leveling XP",
     "hash": "a3fhhe"
   },
@@ -129,15 +129,15 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
-    "title": "TFT Interest and Win/Loss Streaks: Gold Thresholds and Economy Management",
-    "description": "TFT Interest: 1 gold per 10 gold saved, cap of 5. Win/loss streak gold is 1-3 gold based on streak length. When to loss streak and economy Augments.",
-    "coverLabel": "Interest & Streaks",
+    "title": "TFT Interest and Win/Loss Streaks: Gold Milestones and Economy Management",
+    "description": "TFT interest: 1 gold per 10 gold saved, cap 5. Streak gold 1-3 gold based on streak length, when to play loss streaks and economy Augments.",
+    "coverLabel": "Interest & streaks",
     "hash": "1cux6rt"
   },
   "ti-le-ra-tuong-dtcl": {
-    "title": "TFT champion drop rates by level and champion pool size",
-    "description": "TFT shop odds from level 6 to 10 per Riot's latest notes, champion pool sizes (30/25/18/10/9), and how to calculate probabilities when rolling.",
-    "coverLabel": "Champion drop rates",
+    "title": "TFT champion odds by level and pool size",
+    "description": "TFT shop odds from level 6 to 10 per Riot's latest notes, copies per tier (30/25/18/10/9), and how to calculate roll probabilities.",
+    "coverLabel": "Champion Odds",
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
@@ -147,8 +147,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3gxa7x"
   },
   "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "TFT Radiant Items and Artifacts: What they are, where to get them, and top picks",
-    "description": "Radiant Items and Artifacts in TFT Set 18: how they differ, getting them from Augments, Spirits, Ornn, and standout items like Seeker's Armguard.",
+    "title": "TFT Radiant Items and Artifacts: What they are, how to get them, and top picks",
+    "description": "Radiant Items and Artifacts in TFT Set 18: how they differ, where to get them from Augments, Wisps, Ornn, and notable items like Prowler's Claw.",
     "coverLabel": "Radiant & Artifacts",
     "hash": "11blee3"
   }

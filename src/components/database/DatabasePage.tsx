@@ -1256,8 +1256,7 @@ const AugmentsTab: React.FC = () => {
           <Num className="text-[#F3F4F6]">{filtered.length}</Num> {tx('augments', 'lõi')}
           {filtered.length > 120 && (
             <span>
-              {isEn ? ', showing the first ' : ', hiển thị 120 lõi đầu'}
-              {isEn && <Num>120</Num>}
+              {tx(', showing the first {n}', ', hiển thị {n} lõi đầu', { n: 120 })}
             </span>
           )}
         </span>

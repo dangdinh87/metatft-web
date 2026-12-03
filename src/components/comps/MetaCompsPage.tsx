@@ -908,7 +908,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             options={(['ALL', 'S', 'A', 'B', 'C', 'D'] as const).map((key) => ({
               value: key,
               textLabel: key,
-              label: key === 'ALL' ? tx('All tiers', 'Mọi bậc') : tx(`Tier ${key}`, `Bậc ${key}`),
+              label: key === 'ALL' ? tx('All tiers', 'Mọi bậc') : tx('Tier {tier}', 'Bậc {tier}', { tier: key }),
               icon: key === 'ALL' ? undefined : <MetallicTierBadge tier={key} size="sm" />,
             }))}
           />

@@ -1,4 +1,5 @@
 import React from 'react';
+import { tx } from '../../lib/i18n/tx';
 import type { TierRank } from '../../types/tft';
 
 /**
@@ -40,7 +41,7 @@ export const MetallicTierBadge: React.FC<MetallicTierBadgeProps> = ({
   const fill = TIER_FILL[letter] ?? TIER_FILL.D;
   return (
     <span
-      title={`Tier ${normalized}`}
+      title={tx('Tier {tier}', 'Bậc {tier}', { tier: normalized })}
       className={`inline-flex items-center justify-center shrink-0 select-none font-bold leading-none ${
         tone === 'solid' ? 'text-[#15171C]' : ''
       } ${SIZE_MAP[size]} ${className}`}

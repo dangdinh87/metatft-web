@@ -3,15 +3,15 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "Catatan Patch TFT 18.1: Peluncuran Set 18, Spirit, dan Shared Draft",
-    "description": "Ringkasan TFT 18.1: mekanika Spirit, kembalinya Shared Draft, target champion setelah CC, perombakan Augment & Artifact, serta nerf Riftbeast (7).",
-    "coverLabel": "Patch TFT 18.1",
+    "title": "Catatan Patch TFT 18.1: Set 18 Enchanted Wilds, Wisp, dan Shared Draft",
+    "description": "Ringkasan TFT 18.1: Mekanik Wisp, kembalinya Shared Draft, target champion tidak lagi reset setelah CC, Augment dan Artifact dirombak, dan nerf Riftbeast (7).",
+    "coverLabel": "Catatan Patch TFT 18.1",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
-    "title": "Catatan Patch TFT 18.2: ringkasan perubahan champion, trait, dan item",
-    "description": "Ringkasan TFT 18.2: XP naik level 8 dikurangi 4 (level 9-10 dikurangi lalu dikembalikan di tengah patch), Spirit lebih murah, buff Blackthorn dan Hunter, nerf Sentinel dan Solar, hampir semua champion",
-    "coverLabel": "Update TFT 18.2",
+    "title": "Catatan patch TFT 18.2: ringkasan perubahan juara, trait, dan item",
+    "description": "Ringkasan TFT 18.2: XP level 8 dikurangi 4, Wisp Pertempuran lebih murah, Blackthorn dan Hunter diperkuat, Sentinel dan Solar dilemahkan, hampir semua juara bintang 5 dibuff.",
+    "coverLabel": "Patch TFT 18.2",
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
@@ -21,21 +21,21 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "Catatan patch TFT 18.4: ringkasan perubahan juara, trait, dan item",
-    "description": "TFT 18.4: pertempuran 2 detik lebih cepat, reroll Solar dengan Xayah, Rakan, Varus ditingkatkan, Veigar dilemahkan, Elderwood Emblem melemah, trait Blossom tingkat tinggi diperkuat.",
+    "title": "Catatan Patch TFT 18.4: Rangkuman Perubahan Champion, Trait, dan Item",
+    "description": "TFT 18.4: Pertarungan 2 detik lebih cepat, reroll Solar dengan Xayah, Rakan, Varus ditingkatkan, Veigar dilemahkan, Elderwood Emblem melemah, dan trait Blossom tinggi diperkuat.",
     "coverLabel": "Patch TFT 18.4",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
-    "title": "Catatan Patch TFT 18.5: Ringkasan Perubahan Champion, Trait, dan Mid-Patch",
-    "description": "TFT 18.5: Azir nerf bersama Blackthorn dan Flora Fatalis; Soraka, Morgana, Taric buff; patch 22/10 dan 27/10 nerf Brambleback, Kha'Zix, Hand Of Justice.",
-    "coverLabel": "Patch TFT 18.5",
+    "title": "Catatan patch TFT 18.5: ringkasan perubahan champion, trait, dan pembaruan tengah patch",
+    "description": "TFT 18.5: Azir di-nerf bersama Blackthorn dan Flora Fatalis; Soraka, Morgana, Taric di-buff; patch tengah 22/10 & 27/10 nerf Brambleback, Kha'Zix, Hand Of Justice.",
+    "coverLabel": "Update TFT 18.5",
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
-    "title": "Catatan Patch TFT 18.6: Klien mandiri, penyesuaian champion serta trait",
-    "description": "Patch 18.6: klien mandiri rilis, Little Legend baru tidak lagi berbagi dengan LoL mulai 19.1, Blossom dan Sprykin tier tinggi buff, Elderwood (9) nerf.",
-    "coverLabel": "Patch TFT 18.6",
+    "title": "Catatan Patch TFT 18.6: Klien mandiri, perubahan champion dan trait",
+    "description": "TFT 18.6: Klien mandiri rilis, Little Legend baru terpisah dari LoL mulai 19.1, Blossom dan Sprykin tinggi buff, Elderwood (9) nerf.",
+    "coverLabel": "Patch 18.6 TFT",
     "hash": "nehh2j"
   },
   "ban-cap-nhat-dtcl-18-7": {
@@ -45,9 +45,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "Patch TFT 19.1: peluncuran Set 19, aturan unlock, dan rework item",
-    "description": "Ringkasan TFT 19.1: aturan unlock champion, Prismatic Quest, XP level 8 jadi 60, hapus Shared Draft 2/3 gold, Encounter baru, rework Deathblade, Rabadon, Blue Buff.",
-    "coverLabel": "Update TFT 19.1",
+    "title": "Bahan pembaruan TFT 19.1: Peluncuran Set 19, aturan buka kunci, dan pengerjaan ulang item",
+    "description": "Ringkasan TFT 19.1: aturan buka kunci champion, Prismatic Quest, XP level 8 menjadi 60, menghapus Shared Draft 2/3 emas, Encounter baru, pengerjaan ulang Deathblade, Rabadon, Blue Buff.",
+    "coverLabel": "Pembaruan TFT 19.1",
     "hash": "1sprhmf"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
@@ -75,8 +75,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "cuec2p"
   },
   "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "TFT Set 18 Enchanted Wilds: ikhtisar Spirit, trait, dan champion",
-    "description": "Ikhtisar TFT Set 18 Enchanted Wilds: mekanik Spirit, trait Blossom, Riftbeast, Elderwood, serta Lux Avatar dan Ivern Greenfather.",
+    "title": "TFT Set 18 Enchanted Wilds: Ikhtisar Wisp, Trait, dan Champion",
+    "description": "Ikhtisar TFT Set 18 Enchanted Wilds: mekanisme Wisp, trait Blossom, Riftbeast, Elderwood, serta Lux Avatar dan Ivern Greenfather.",
     "coverLabel": "Set 18 Enchanted Wilds",
     "hash": "14odf3k"
   },
@@ -87,9 +87,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "Tanya Jawab TFT pindah ke Unreal: akun, pengaturan, konfigurasi",
-    "description": "TFT pindah dari Hextech ke Unreal mulai Set 18: tidak perlu akun baru, pengaturan diatur ulang, RP dan item tetap ada, konfigurasi minimum Windows 10.",
-    "coverLabel": "TFT pindah ke Unreal",
+    "title": "Tanya Jawab TFT Pindah ke Unreal: Akun, Instalasi, Spesifikasi",
+    "description": "TFT pindah dari Hextech ke Unreal mulai Set 18: tidak perlu akun baru, pengaturan direset, RP dan item aman, spesifikasi minimum Windows 10.",
+    "coverLabel": "TFT ke Unreal",
     "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
@@ -117,8 +117,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "xg2vsc"
   },
   "kinh-nghiem-len-cap-dtcl": {
-    "title": "XP naik level TFT: tabel Pengalaman per level dan kapan waktu yang tepat untuk naik level",
-    "description": "Tabel XP naik level TFT terbaru: level 8 butuh 60 XP dari patch 19.1, level 9 dan 10 butuh 68 XP. Harga Beli XP, Augment terkait, dan cara memilih waktu naik level.",
+    "title": "XP naik level TFT: tabel Pengalaman per level dan kapan harus naik level",
+    "description": "Tabel XP naik level TFT terbaru: level 8 butuh 60 XP sejak patch 19.1, level 9 dan 10 butuh 68 XP. Harga Beli XP, Augment terkait, dan cara memilih waktu naik level.",
     "coverLabel": "XP naik level TFT",
     "hash": "a3fhhe"
   },
@@ -129,15 +129,15 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
-    "title": "Bunga dan rentetan menang/kalah TFT: ambang emas, cara mengelola ekonomi",
-    "description": "Bunga TFT: 1 emas per 10 emas yang disimpan, maksimal 5. Emas rentetan menang/kalah 1-3 emas berdasarkan panjang rentetan, kapan harus main rentetan kalah dan Augment ekonomi.",
+    "title": "Bunga Emas dan Rentetan Kemenangan/Kekalahan TFT: Ambang Batas Emas, Cara Mengelola Ekonomi",
+    "description": "Bunga emas TFT: 1 emas per 10 emas yang disimpan, maks 5. Emas rentetan 1-3 emas tergantung panjang rentetan, kapan harus melakukan rentetan kekalahan dan Augment ekonomi.",
     "coverLabel": "Bunga & rentetan",
     "hash": "1cux6rt"
   },
   "ti-le-ra-tuong-dtcl": {
-    "title": "Peluang Juara TFT Berdasarkan Level dan Ukuran Pool Juara",
-    "description": "Peluang toko TFT dari level 6 sampai 10 berdasarkan catatan terbaru Riot, jumlah salinan tiap tier juara (30/25/18/10/9) dan cara menghitung probabilitas saat melakukan reroll.",
-    "coverLabel": "Peluang Juara",
+    "title": "Tingkat kemunculan champion TFT berdasarkan level dan ukuran pool champion",
+    "description": "Tingkat kemunculan toko TFT dari level 6 hingga 10 menurut catatan terbaru Riot, jumlah salinan per tier champion (30/25/18/10/9), dan cara menghitung probabilitas saat melakukan reroll.",
+    "coverLabel": "Tingkat kemunculan champion",
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
@@ -148,7 +148,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "trang-bi-anh-sang-va-tao-tac-dtcl": {
     "title": "Item Radiant dan Artifact TFT: Apa Itu, Cara Mendapatkannya, Item Unggulan",
-    "description": "Item Radiant dan Artifact di TFT Set 18: perbedaan keduanya, cara mendapatkannya dari Augment, Spirit, Ornn, serta item unggulan seperti Collector.",
+    "description": "Item Radiant dan Artifact di TFT Set 18: perbedaan keduanya, didapat dari Augment, Wisp, Ornn, serta item unggulan seperti Prowler's Claw.",
     "coverLabel": "Radiant & Artifact",
     "hash": "11blee3"
   }

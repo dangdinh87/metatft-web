@@ -8,6 +8,8 @@
  * so the chat never breaks because Riot's site is slow.
  */
 import { foldVi, patchNumberIn, setNumberIn } from './official-news-intent';
+import type { SiteLang } from '../seo/site-config';
+import { RIOT_NEWS_LOCALE } from '../articles/riot-news-locale';
 
 const RIOT_ORIGIN = 'https://teamfighttactics.leagueoflegends.com';
 const LIST_TTL_MS = 30 * 60_000;
@@ -34,9 +36,10 @@ export interface OfficialNews {
 }
 
 type Lang = 'vi' | 'en';
-const locale = (lang: Lang) => (lang === 'en' ? 'en-us' : 'vi-vn');
 
-const listCache = new Map<Lang, { at: number; items: RiotArticleRef[] }>();
+const locale = (lang: SiteLang) => RIOT_NEWS_LOCALE[lang];
+
+const listCache = new Map<SiteLang, { at: number; items: RiotArticleRef[] }>();
 const articleCache = new Map<string, { at: number; text: string }>();
 
 export async function fetchNextData(path: string): Promise<unknown> {
@@ -104,7 +107,7 @@ function coverUrl(raw: string | undefined): string | undefined {
 }
 
 /** Newest official articles for the /news page (links out to Riot; nothing is copied). */
-export async function listOfficialNews(lang: Lang, limit = 8): Promise<RiotArticleRef[]> {
+export async function listOfficialNews(lang: SiteLang, limit = 8): Promise<RiotArticleRef[]> {
   const items = await listArticles(lang);
   return [...items]
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
@@ -112,7 +115,7 @@ export async function listOfficialNews(lang: Lang, limit = 8): Promise<RiotArtic
     .map(({ description, ...rest }) => ({ ...rest, description: description.slice(0, 160) }));
 }
 
-async function listArticles(lang: Lang): Promise<RiotArticleRef[]> {
+async function listArticles(lang: SiteLang): Promise<RiotArticleRef[]> {
   const hit = listCache.get(lang);
   if (hit && Date.now() - hit.at < LIST_TTL_MS) return hit.items;
   const data = await fetchNextData(`/${locale(lang)}/news/`);

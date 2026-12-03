@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ArticleCategory } from '../../content/articles/article-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { riotNewsIndexUrl } from '../../lib/articles/riot-news-locale';
+import type { SiteLang } from '../../lib/seo/site-config';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { ArticleCover } from './ArticleCover';
 import { useAllArticles } from './use-all-articles';
@@ -22,7 +24,7 @@ interface OfficialNewsItem {
 
 type Filter = 'all' | ArticleCategory;
 
-function useOfficialNews(lang: 'vi' | 'en') {
+function useOfficialNews(lang: SiteLang) {
   const [items, setItems] = useState<OfficialNewsItem[] | null>(null);
   useEffect(() => {
     const ctrl = new AbortController();
@@ -41,7 +43,7 @@ export default function NewsListPage() {
   const { locale } = useLanguage();
   const href = useArticleHref();
   const [filter, setFilter] = useState<Filter>('all');
-  const official = useOfficialNews(locale === 'vi' ? 'vi' : 'en');
+  const official = useOfficialNews(locale);
   const { articles: ARTICLES } = useAllArticles();
 
   // Only categories that have at least one article get a filter pill
@@ -106,7 +108,7 @@ export default function NewsListPage() {
             {tx('Official news from Riot', 'Tin chính thức từ Riot')}
           </h2>
           <a
-            href={`https://teamfighttactics.leagueoflegends.com/${locale === 'vi' ? 'vi-vn' : 'en-us'}/news/`}
+            href={riotNewsIndexUrl(locale)}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[12px] text-[#9CA3AF] hover:text-[#F3F4F6]"

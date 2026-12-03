@@ -141,35 +141,30 @@ function normalizeProfileItems(raw: PlayerProfile, fallbackRegion: RegionCode): 
 }
 
 /**
- * Localizes relative timestamps on the client in case a cached/demo profile contains VI strings.
+ * Localizes relative timestamps on the client: the server or a cached/demo profile may send either
+ * Vietnamese ("3 giờ trước") or English ("3h ago"); both are re-read and shown in the page's locale.
  */
-function localizeTimeAgo(raw: string, lang: Language): string {
+function localizeTimeAgo(raw: string): string {
   if (!raw) return '';
   const s = raw.trim();
-  if (lang === 'en') {
-    if (/^vừa xong$/i.test(s)) return 'Just now';
-    if (/^hôm qua$/i.test(s)) return 'Yesterday';
-    const minMatch = s.match(/^(\d+)\s*phút(?:\s*trước)?$/i);
-    if (minMatch) return `${minMatch[1]}m ago`;
-    const hrMatch = s.match(/^(\d+)\s*giờ(?:\s*trước)?$/i);
-    if (hrMatch) return `${hrMatch[1]}h ago`;
-    const dayMatch = s.match(/^(\d+)\s*ngày(?:\s*trước)?$/i);
-    if (dayMatch) return `${dayMatch[1]}d ago`;
-    const wkMatch = s.match(/^(\d+)\s*tuần(?:\s*trước)?$/i);
-    if (wkMatch) return `${wkMatch[1]}w ago`;
-    return s;
+  if (/^(vừa xong|just now)$/i.test(s)) return tx('Just now', 'Vừa xong');
+  if (/^(hôm qua|yesterday)$/i.test(s)) return tx('Yesterday', 'Hôm qua');
+  const m = s.match(/^(\d+)\s*(phút|giờ|ngày|tuần|m|h|d|w)(?:\s*(?:trước|ago))?$/i);
+  if (!m) return s;
+  const n = m[1];
+  switch (m[2].toLowerCase()) {
+    case 'phút':
+    case 'm':
+      return tx('{n}m ago', '{n} phút trước', { n });
+    case 'giờ':
+    case 'h':
+      return tx('{n}h ago', '{n} giờ trước', { n });
+    case 'ngày':
+    case 'd':
+      return tx('{n}d ago', '{n} ngày trước', { n });
+    default:
+      return tx('{n}w ago', '{n} tuần trước', { n });
   }
-  if (/^just now$/i.test(s)) return 'Vừa xong';
-  if (/^yesterday$/i.test(s)) return 'Hôm qua';
-  const mEn = s.match(/^(\d+)m\s*ago$/i);
-  if (mEn) return `${mEn[1]} phút trước`;
-  const hEn = s.match(/^(\d+)h\s*ago$/i);
-  if (hEn) return `${hEn[1]} giờ trước`;
-  const dEn = s.match(/^(\d+)d\s*ago$/i);
-  if (dEn) return `${dEn[1]} ngày trước`;
-  const wEn = s.match(/^(\d+)w\s*ago$/i);
-  if (wEn) return `${wEn[1]} tuần trước`;
-  return s;
 }
 
 const COMP_WORD_EN_REPLACEMENTS: Array<[RegExp, string]> = [
@@ -781,7 +776,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     normalizeUnits,
     matchSetNumber,
     compName: (raw, units) => localizeMatchCompName(raw, units, lang),
-    timeAgo: (raw) => localizeTimeAgo(raw, lang),
+    timeAgo: (raw) => localizeTimeAgo(raw),
     handle: (riotId) => localizeParticipantHandle(riotId, lang),
     setKnown: (set) => SETS.some((st) => st.setNumber === set),
     switchSet: switchActiveSet,

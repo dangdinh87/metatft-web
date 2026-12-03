@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Champion, ChampionAbility, RegionCode } from '../../types/tft';
 import { LOCALES, isSiteLang, langFromPathname, swapLocalePrefix, type SiteLang } from '../seo/site-config';
-import { EXTRA_DICTIONARIES } from './dictionaries';
+import { EXTRA_DICTIONARIES, EXTRA_DICTIONARIES_SET, SET_SPECIFIC_KEYS } from './dictionaries';
 import { setActiveLocale } from './tx';
 import { ACTIVE_SET, onActiveSetChange } from '../../data/set-registry';
 
@@ -574,7 +574,9 @@ function buildContextHelpers(
     key: TranslationKey | (string & {}),
     params?: Record<string, string | number>
   ): string => {
-    const raw = localeDict[key] ?? dict[key] ?? fallbackDict[key] ?? key;
+    const setMatches = ACTIVE_SET.setNumber === EXTRA_DICTIONARIES_SET && ACTIVE_SET.status === 'live';
+    const localized = !setMatches && SET_SPECIFIC_KEYS.has(key) ? undefined : localeDict[key];
+    const raw = localized ?? dict[key] ?? fallbackDict[key] ?? key;
     return formatTemplate(raw, params);
   };
 
@@ -648,18 +650,20 @@ function buildContextHelpers(
     const upper = tierNameOrKey.toUpperCase();
     const divMatch = tierNameOrKey.match(/\b(IV|III|II|I)\b/);
     const divSuffix = divMatch ? ` ${divMatch[1]}` : '';
-    if (upper.includes('CHALLENGER') || upper.includes('THÁCH ĐẤU')) return 'Challenger';
-    if (upper.includes('GRANDMASTER') || upper.includes('ĐẠI CAO THỦ')) return 'Grandmaster';
-    if (upper.includes('MASTER') || upper.includes('CAO THỦ')) return 'Master';
-    if (upper.includes('DIAMOND') || upper.includes('KIM CƯƠNG')) return `Diamond${divSuffix}`;
-    if (upper.includes('EMERALD') || upper.includes('LỤC BẢO')) return `Emerald${divSuffix}`;
-    if (upper.includes('PLATINUM') || upper.includes('BẠCH KIM')) return `Platinum${divSuffix}`;
-    if (upper.includes('GOLD') || upper.includes('VÀNG')) return `Gold${divSuffix}`;
-    if (upper.includes('SILVER') || upper.includes('BẠC')) return `Silver${divSuffix}`;
-    if (upper.includes('BRONZE') || upper.includes('ĐỒNG')) return `Bronze${divSuffix}`;
-    if (upper.includes('IRON') || upper.includes('SẮT')) return `Iron${divSuffix}`;
+    // Riot tier → dictionary key; every locale's dictionary carries its official rank names
+    const rankKey = (key: string) => t(`rank.${key}` as TranslationKey);
+    if (upper.includes('CHALLENGER') || upper.includes('THÁCH ĐẤU')) return rankKey('CHALLENGER');
+    if (upper.includes('GRANDMASTER') || upper.includes('ĐẠI CAO THỦ')) return rankKey('GRANDMASTER');
+    if (upper.includes('MASTER') || upper.includes('CAO THỦ')) return rankKey('MASTER');
+    if (upper.includes('DIAMOND') || upper.includes('KIM CƯƠNG')) return `${rankKey('DIAMOND')}${divSuffix}`;
+    if (upper.includes('EMERALD') || upper.includes('LỤC BẢO')) return `${rankKey('EMERALD')}${divSuffix}`;
+    if (upper.includes('PLATINUM') || upper.includes('BẠCH KIM')) return `${rankKey('PLATINUM')}${divSuffix}`;
+    if (upper.includes('GOLD') || upper.includes('VÀNG')) return `${rankKey('GOLD')}${divSuffix}`;
+    if (upper.includes('SILVER') || upper.includes('BẠC')) return `${rankKey('SILVER')}${divSuffix}`;
+    if (upper.includes('BRONZE') || upper.includes('ĐỒNG')) return `${rankKey('BRONZE')}${divSuffix}`;
+    if (upper.includes('IRON') || upper.includes('SẮT')) return `${rankKey('IRON')}${divSuffix}`;
     if (upper.includes('CHƯA XẾP HẠNG') || upper.includes('UNRANKED') || upper.includes('PROVISIONAL')) {
-      return 'Unranked';
+      return rankKey('UNRANKED');
     }
     return tierNameOrKey;
   };

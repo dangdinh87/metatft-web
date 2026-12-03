@@ -73,7 +73,7 @@ export interface SeoCopy {
   howToPlay: string;
 }
 
-export const ROLL_ACADEMY_SEO = {
+export const ROLL_ACADEMY_SEO: Record<SiteLang, { title: string; h1: string; description: string }> = {
   vi: {
     title: 'Luyện roll ĐTCL: tập roll down, reroll 3 sao | MetaTFT',
     h1: 'Luyện roll',
@@ -83,6 +83,41 @@ export const ROLL_ACADEMY_SEO = {
     title: 'TFT Roll Academy: practise rolling down and rerolling | MetaTFT',
     h1: 'Roll Academy',
     description: 'Practise TFT rolling in a shared pool like the real game: roll downs, 3-star rerolls, contested units. Every run is graded S to D with the mistakes marked.',
+  },
+  ko: {
+    title: '롤토체스 리롤 아카데미: 리롤·3성 연습 | MetaTFT',
+    h1: '리롤 아카데미',
+    description: '실제 게임처럼 공용 챔피언 풀에서 롤토체스 리롤을 연습하세요: 레벨 리롤, 3성 리롤, 봇과의 경쟁. 매 판 S~D 등급과 실수를 알려 드립니다.',
+  },
+  ja: {
+    title: 'TFT ロールアカデミー：リロールと★3集めの練習 | MetaTFT',
+    h1: 'ロールアカデミー',
+    description: '実際のゲームと同じ共有プールでTFTのリロールを練習：ロールダウン、★3リロール、ボットとの取り合い。毎回S〜Dで評価し、ミスを指摘します。',
+  },
+  'zh-tw': {
+    title: '聯盟戰棋搜牌特訓：練習搜牌與 3 星慢搜 | MetaTFT',
+    h1: '搜牌特訓',
+    description: '在和實戰一樣的共用卡池中練習聯盟戰棋搜牌：升級搜牌、3 星慢搜、與機器人搶牌。每局以 S 到 D 評分並標出失誤。',
+  },
+  th: {
+    title: 'ฝึกโรล TFT: ฝึกรีโรลและเก็บ 3 ดาว | MetaTFT',
+    h1: 'ฝึกโรล',
+    description: 'ฝึกโรล TFT ในพูลแชมเปี้ยนร่วมเหมือนเกมจริง: roll down, รีโรล 3 ดาว และแย่งยูนิตกับบอท ทุกรอบได้เกรด S ถึง D พร้อมบอกจุดที่พลาด',
+  },
+  id: {
+    title: 'Akademi Roll TFT: latihan roll down dan reroll | MetaTFT',
+    h1: 'Akademi Roll',
+    description: 'Latihan roll TFT di pool bersama seperti game aslinya: roll down, reroll bintang 3, dan rebutan unit dengan bot. Tiap putaran dinilai S sampai D beserta kesalahannya.',
+  },
+  'pt-br': {
+    title: 'Academia de Roll do TFT: treine roll down e reroll | MetaTFT',
+    h1: 'Academia de Roll',
+    description: 'Treine roll no TFT com um pool compartilhado como no jogo: roll down, reroll de 3 estrelas e disputa de unidades com bots. Cada rodada recebe nota de S a D com os erros apontados.',
+  },
+  es: {
+    title: 'Academia de Roll de TFT: practica roll down y reroll | MetaTFT',
+    h1: 'Academia de Roll',
+    description: 'Practica el roll en TFT con un pool compartido como en el juego: roll down, reroll de 3 estrellas y disputa de unidades con bots. Cada ronda recibe nota de S a D con los errores marcados.',
   },
 };
 

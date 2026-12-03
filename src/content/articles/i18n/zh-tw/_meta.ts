@@ -3,32 +3,38 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "聯盟戰棋 18.1 版本更新：第19季：稜鏡巡演、精靈與聯賽 PVE 回歸",
-    "description": "聯盟戰棋 18.1 版本重點摘要：精靈機制、聯賽 PVE 回歸、英雄受控制後保持目標、強化與神器大換血，以及削弱峽谷巨獸 (7)。",
-    "coverLabel": "18.1 版本更新",
+    "title": "聯盟戰棋 18.1 版本更新：第18季：蒼林祕境、神火與選秀登場",
+    "description": "聯盟戰棋 18.1 摘要：神火機制、選秀回歸、英雄控制後鎖定目標、增幅裝置與神器大換血，以及削弱峽谷巨獸 (7)。",
+    "coverLabel": "聯盟戰棋 18.1 更新",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
-    "title": "版本 18.2 聯盟戰棋更新：英雄、特性與裝備改動總結",
-    "description": "聯盟戰棋 18.2 總結：8 級經驗值減少 4（9-10 級調降後在版本中期調回），精靈交戰變便宜，黑荊棘與獵手增強，守望者與日輝之光削弱，近乎所有 5 費英雄獲得加強。",
-    "coverLabel": "聯盟戰棋 18.2 更新",
+    "title": "聯盟戰棋 18.2 版本更新：英雄、特性與裝備改動總結",
+    "description": "聯盟戰棋 18.2 總結：升 8 級經驗值減少 4（9-10 級先降後調回），神火交戰更便宜，黑荊棘與獵手增強，守望者與日輝之光削弱，近乎所有 5 費英雄獲得加強。",
+    "coverLabel": "聯盟戰棋 18.2 版本更新",
     "hash": "13tmeop"
   },
+  "ban-cap-nhat-dtcl-18-3": {
+    "title": "聯盟戰棋 18.3 版本更新：英雄、特性與裝備變更摘要",
+    "description": "聯盟戰棋 18.3 摘要：削弱盛放繁花與高階獵手、捍衛者；增強沃維克、魔狼、卡瑪；維迦與鄂爾 3 星遭限；修復 PvE 野怪消失錯誤。",
+    "coverLabel": "聯盟戰棋 18.3 更新",
+    "hash": "1p2f5mg"
+  },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "聯盟戰棋 18.4 版本更新：英雄、特質與裝備變更摘要",
-    "description": "聯盟戰棋 18.4：戰鬥縮短 2 秒，日輝之光重抽流（剎雅、銳空、法洛士）增強，維迦削弱，神木精靈徽章削弱，高階盛放繁花增強。",
-    "coverLabel": "聯盟戰棋 18.4 更新",
+    "title": "聯盟戰棋 18.4 版本更新：英雄、特性與裝備改動總覽",
+    "description": "18.4版本：戰鬥時間縮短2秒，加強札雅、銳空、法洛士的日輝之光重抽陣容，威迦遭到削弱，神木精靈徽章變弱，盛放繁花高階層數變強。",
+    "coverLabel": "18.4 版本更新",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
-    "title": "聯盟戰棋 18.5 版本更新說明：英雄、特性調整與版本中期更新總結",
-    "description": "聯盟戰棋 18.5：阿祈爾、黑荊棘與絕命花華遭到削弱；索拉卡、魔甘娜與塔里克獲得加強。10/22 與 10/27 版本中期調整削弱了樹精長老、卡力斯與正義手套。",
-    "coverLabel": "18.5 版本更新",
+    "title": "聯盟戰棋 18.5 版本更新：英雄、特性與季中更新總結",
+    "description": "聯盟戰棋 18.5：阿祈爾、黑荊棘與絕命花華遭削弱；索拉卡、魔甘娜、塔里克獲得增強；10/22 與 10/27 季中更新削弱樹精長老、卡力斯與正義手套。",
+    "coverLabel": "聯盟戰棋 18.5 版本更新",
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
     "title": "聯盟戰棋 18.6 版本更新：獨立客戶端、英雄與特性改動",
-    "description": "聯盟戰棋 18.6：獨立客戶端推出，19.1起小小英雄不再與英雄聯盟共用，盛放繁花與百戰老兵高階層增強，神木精靈（9）削弱。",
+    "description": "聯盟戰棋 18.6：獨立客戶端推出，19.1 起神火不再與英雄聯盟共用，盛放繁花與百戰老兵高階層增強，神木精靈（9）遭到削弱。",
     "coverLabel": "18.6 版本更新",
     "hash": "nehh2j"
   },
@@ -39,8 +45,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "聯盟戰棋 19.1 版本更新：第19季登場、解鎖機制與道具重製",
-    "description": "聯盟戰棋 19.1 重點：英雄解鎖機制、稜鏡任務、8升9改為60經驗值、移除2/3費聯合選秀、全新奇遇、死神之刃與死亡之帽重製、藍Buff改動。",
+    "title": "聯盟戰棋 19.1 版本更新：第19季：稜鏡巡演登場、解鎖機制與道具重製",
+    "description": "聯盟戰棋 19.1 重點摘要：英雄解鎖機制、稜鏡任務、8升9等經驗值改為60、移除2/3金幣 مشترك حي، 全新奇遇、死神之刃、死亡之帽、藍Buff重製。",
     "coverLabel": "19.1 版本更新",
     "hash": "1sprhmf"
   },
@@ -69,9 +75,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "cuec2p"
   },
   "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "聯盟戰棋 第18季：大荒奇境：精靈、羈絆與英雄總覽",
-    "description": "聯盟戰棋 第18季：大荒奇境總覽：精靈機制、花靈、峽谷巨獸、神木精靈羈絆，以及聖靈使拉克絲與綠林埃爾文。",
-    "coverLabel": "第18季：大荒奇境",
+    "title": "聯盟戰棋 第18季 蒼林祕境：總觀神火、特性與英雄",
+    "description": "總觀聯盟戰棋第18季蒼林祕境：神火機制，盛放繁花、峽谷巨獸、神木精靈等特性，以及聖靈使拉克絲與綠林埃爾文。",
+    "coverLabel": "第18季 蒼林祕境",
     "hash": "14odf3k"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
@@ -81,9 +87,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "聯盟戰棋轉移至 Unreal 問答：帳號、設定與系統需求",
-    "description": "聯盟戰棋自第18季起從 Hextech 轉移至 Unreal：無須新帳號、設定將重置、聯盟幣與道具完整保留，Windows 10 為最低系統需求。",
-    "coverLabel": "聯盟戰棋轉轉移至 Unreal",
+    "title": "聯盟戰棋轉移至 Unreal 引擎 Q&A：帳號、安裝與系統需求",
+    "description": "聯盟戰棋從第18季起由 Hextech 轉移至 Unreal 引擎：無需新帳號、設定將重置、RP與道具保留，PC最低需求為 Windows 10。",
+    "coverLabel": "聯盟戰棋登上 Unreal",
     "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
@@ -111,8 +117,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "xg2vsc"
   },
   "kinh-nghiem-len-cap-dtcl": {
-    "title": "聯盟戰棋升級XP：各級經驗值表格與何時該升級",
-    "description": "最新聯盟戰棋升級XP表格：19.1版本起8等需60經驗值，9等與10等需68經驗值。購買經驗值費用、相關增幅裝置與如何選擇升級時機。",
+    "title": "聯盟戰棋升級XP：各等級經驗值表格與何時該升級",
+    "description": "最新聯盟戰棋升級XP表格：19.1版本起8等需要60經驗值，9等與10等需要68經驗值。購買經驗值成本、相關強化及升級時機選擇方式。",
     "coverLabel": "聯盟戰棋升級XP",
     "hash": "a3fhhe"
   },
@@ -123,15 +129,15 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
-    "title": "聯盟戰棋利息與連勝／連敗：金幣門檻、如何維持經濟",
-    "description": "聯盟戰棋利息：每保留10金幣獲得1金幣，上限5。連勝／連敗金幣依連勝／連敗長度為1至3金幣，何時該打連敗以及經濟類強化。至多160字。",
+    "title": "聯盟戰棋利息與連勝／連敗：金錢門檻與經濟管理",
+    "description": "聯盟戰棋利息：每保留10金錢獲得1金，上限5。連勝／連敗可得1至3金獎勵，何時該打連敗以及經濟類強化。詩意盎然。",
     "coverLabel": "利息與連勝",
     "hash": "1cux6rt"
   },
   "ti-le-ra-tuong-dtcl": {
-    "title": "聯盟戰棋升級經驗與棋子出現機率總覽",
-    "description": "根據Riot最新版本公告的聯盟戰棋商店機率（6至10等）、各費用棋子總數（30/25/18/10/9）以及刷牌機率計算方式。",
-    "coverLabel": "棋子出現機率",
+    "title": "聯盟戰棋升級英雄機率與棋子號碼池大小",
+    "description": "根據Riot最新版本筆記，從6級到10級的聯盟戰棋商店機率、每階英雄的複製數量（30/25/18/10/9）以及抽卡時的機率計算方式。",
+    "coverLabel": "英雄出現機率",
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
@@ -141,8 +147,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3gxa7x"
   },
   "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "聯盟戰棋聖光道具與神器：是什麼、如何取得、熱門裝備",
-    "description": "聯盟戰棋第18季：稜鏡巡演中的聖光道具與神器有何不同？透過升級、精靈、鄂爾獲取，並了解海賊槍等熱門裝備。",
+    "title": "聯盟戰棋聖光道具與神器：是什麼、在哪取得、熱門道具",
+    "description": "聯盟戰棋第18季：蒼林祕境中的聖光道具與神器有何不同？從增幅裝置、神火、鄂爾取得，以及海克斯科技槍刃等熱門道具。",
     "coverLabel": "聖光與神器",
     "hash": "11blee3"
   }

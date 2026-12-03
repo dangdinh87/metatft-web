@@ -3,38 +3,38 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "แพตช์ TFT 18.1: เปิดตัวเซ็ต 18, Tinh Linh และ Shared Draft",
-    "description": "สรุป TFT 18.1: กลไก Tinh Linh, Shared Draft กลับมา, ยูนิตล็อกเป้าหมายหลังติด CC, ปรับปรุง Augment และ Artifact, เนิร์ฟ Riftbeast (7).",
+    "title": "แพตช์ TFT 18.1: ra mắt เซ็ต 18: Enchanted Wilds, Wisp และรอบจัดอันดับ",
+    "description": "สรุปแพตช์ TFT 18.1: ระบบ Wisp, การกลับมาของ Shared Draft, แชมเปี้ยนรักษามเป้าหมายหลังโดนซีซี, การยกเครื่อง Augment และ Artifact, เนิฟ Riftbeast (7).",
     "coverLabel": "อัปเดต TFT 18.1",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
-    "title": "บันทึกการอัปเดต TFT 18.2: สรุปการเปลี่ยนแปลงแชมเปี้ยน, ทักษะ และไอเทม",
-    "description": "สรุป TFT 18.2: XP เลเวล 8 ลดลง 4 (เลเวล 9-10 ลดแล้วคืนค่ากลางแพตช์), ภูตพิทักษ์ถูกลง, บัฟหนามดำและฮันเตอร์, เนิฟเซนทินอลและโซลาร์, แชมเปี้ยน 5 ทองเกือบทั้งหมดถูกบัฟ",
+    "title": "แพตช์ TFT 18.2: สรุปการเปลี่ยนแปลงแชมเปี้ยน เทรต และไอเทม",
+    "description": "สรุป TFT 18.2: XP เลเวล 7 ไป 8 ลดลง 4 (เลเวล 9-10 ลดแล้วคืนค่ากลางแพตช์), Wisp ถูกลง, บัฟ Blackthorn และ Hunter, เนิร์ฟ Sentinel และ Solar, แชมเปี้ยน 5 ทองเกือบทั้งหมดถูกบัฟ",
     "coverLabel": "อัปเดต TFT 18.2",
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
-    "title": "แพทช์ TFT 18.3: สรุปการเปลี่ยนแปลงแชมเปี้ยน, องค์ประกอบ และไอเทม",
-    "description": "สรุป TFT 18.3: เนิฟ Blossom, ฮันเตอร์ขั้นสูง, ดีเฟนเดอร์; บัฟ Warwick, เมิร์ควูล์ฟ, คาร์มา; เวการ์และออร์น 3 ดาวถูกจำกัด; แก้บัค PvE หาย.",
+    "title": "แพตช์ TFT 18.3: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และไอเทม",
+    "description": "สรุป TFT 18.3: เนิฟ Blossom, Hunter ขั้นสูง และ Defender; บัฟ Warwick, Murkwolf, Karma; ปรับลดความเก่ง Veigar และ Ornn 3 ดาว; แก้บักลบยูนิต PvE",
     "coverLabel": "อัปเดต TFT 18.3",
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "บันทึกแพตช์ TFT 18.4: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และไอเทม",
-    "description": "TFT 18.4: การต่อสู้สั้นลง 2 วินาที, Reroll Solar กลับมา, Xayah, Rakan, Varus บัฟ, Veigar เนิร์ฟ, Elderwood Emblem อ่อนลง, Blossom ขั้นสูงแกร่งขึ้น",
+    "title": "แพตช์ TFT 18.4: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และไอเทม",
+    "description": "TFT 18.4: การต่อสู้สั้นลง 2 วินาที, Reroll Solar กับ Xayah, Rakan, Varus ได้รับการบัฟ, Veigar ถูกเนิร์ฟ, Elderwood Emblem อ่อนลง, Blossom ขั้นสูงเก่งขึ้น",
     "coverLabel": "อัปเดต TFT 18.4",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
-    "title": "บันทึกแพตช์ TFT 18.5: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และมิดแพตช์",
-    "description": "TFT 18.5: เนิร์ฟ Azir พร้อมกับ Blackthorn และ Flora Fatalis; บัฟ Soraka, Morgana, Taric; มิดแพตช์ 22/10 และ 27/10 เนิร์ฟ Brambleback, Kha'Zix, Hand Of Justice",
+    "title": "แพตช์ TFT 18.5: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และการอัปเดตกลางแพตช์",
+    "description": "TFT 18.5: เนิร์ฟ Azir พร้อม Blackthorn และ Flora Fatalis; บัฟ Soraka, Morgana, Taric; ระหว่างแพตช์ 22/10 และ 27/10 เนิร์ฟ Brambleback, Kha'Zix, Hand Of Justice",
     "coverLabel": "อัปเดต TFT 18.5",
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
-    "title": "แพตช์ TFT 18.6: ไคลเอนต์แยก, การปรับเปลี่ยนแชมเปี้ยนและยูนิต/คลาส",
-    "description": "TFT 18.6: เปิดตัวไคลเอนต์แยก, Little Legend ใหม่จะไม่ใช้ร่วมกับ LoL ตั้งแต่ 19.1, บัฟ Blossom และ Sprykin ขั้นสูง, เนิร์ฟ Elderwood (9)",
+    "title": "แพตช์ TFT 18.6: ไคลเอนต์แยก, ปรับสมดุลแชมเปี้ยนและสายสัมพันธ์",
+    "description": "TFT 18.6: เปิดตัวไคลเอนต์แยก, Wisp ใหม่จะไม่แชร์กับ LoL ตั้งแต่ 19.1, บัฟ Blossom และ Sprykin ขั้นสูง, เนิร์ฟ Elderwood (9).",
     "coverLabel": "อัปเดต TFT 18.6",
     "hash": "nehh2j"
   },
@@ -75,9 +75,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "cuec2p"
   },
   "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "TFT เซ็ต 18 Prismatic Tour: ประเด็นสำคัญของ Tinh Linh, เทริต และแชมเปี้ยน",
-    "description": "ภาพรวม TFT เซ็ต 18 Prismatic Tour: กลไก Tinh Linh, เทริต Blossom, Riftbeast, Elderwood, รวมถึง Lux Avatar และ Ivern Greenfather",
-    "coverLabel": "เซ็ต 18 Prismatic Tour",
+    "title": "เซ็ต 18 Enchanted Wilds: ภาพรวม Tisp, เทรท และแชมเปี้ยน",
+    "description": "ภาพรวม TFT เซ็ต 18 Enchanted Wilds: กลไก Wisp, เทรท Blossom, Riftbeast, Elderwood พร้อมกับ Lux Avatar และ Ivern Greenfather",
+    "coverLabel": "เซ็ต 18 Enchanted Wilds",
     "hash": "14odf3k"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
@@ -87,9 +87,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "ถาม-ตอบเรื่องการย้าย TFT ไปยัง Unreal: บัญชี, การตั้งค่า, และสเปกเครื่อง",
-    "description": "TFT ย้ายจาก Hextech ไปยัง Unreal ตั้งแต่เซ็ต 18: ไม่ต้องใช้บัญชีใหม่, การตั้งค่าถูกรีเซ็ต, RP และไอเทมยังอยู่ครบ, สเปกขั้นต่ำ Windows 10",
-    "coverLabel": "TFT ย้ายสู่ Unreal",
+    "title": "ถามตอบ TFT ย้ายสู่ Unreal: บัญชี, การตั้งค่า, สเปกเครื่อง",
+    "description": "TFT ย้ายจาก Hextech สู่ Unreal ตั้งแต่ เซ็ต 18: ไม่ต้องใช้บัญชีใหม่, รีเซ็ตการตั้งค่า, RP และไอเทมคงเดิม, สเปกขั้นต่ำ Windows 10.",
+    "coverLabel": "TFT สู่ Unreal",
     "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
@@ -117,7 +117,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "xg2vsc"
   },
   "kinh-nghiem-len-cap-dtcl": {
-    "title": "XP เลเวลอัป TFT: ตารางค่าประสบการณ์แต่ละเลเวลและเวลาที่ควรเลเวลอัป",
+    "title": "XP เลเวลอัป TFT: ตารางประสบการณ์ในแต่ละเลเวลและเวลาที่ควรเลเวลอัป",
     "description": "ตาราง XP เลเวลอัป TFT ล่าสุด: เลเวล 8 ต้องการ 60 XP ตั้งแต่แพตช์ 19.1, เลเวล 9 และ 10 ต้องการ 68 XP ราคาซื้อ XP, Augment ที่เกี่ยวข้อง และวิธีเลือกเวลาเลเวลอัป",
     "coverLabel": "XP เลเวลอัป TFT",
     "hash": "a3fhhe"
@@ -129,15 +129,15 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
-    "title": "ดอกเบี้ยและสตรีークชนะ/แพ้ TFT: ขีดจำกัดทอง, วิธีจัดการเศรษฐกิจ",
-    "description": "ดอกเบี้ย TFT: 1 ทองต่อทุกๆ 10 ทองที่เก็บไว้ สูงสุด 5 ทอง ทองสตรีークชนะ/แพ้ 1-3 ทองตามความยาวสตรีーク เมื่อไหร่ควรเล่นสตรีークแพ้และสตรีークเศรษฐกิจ",
-    "coverLabel": "ดอกเบี้ย & สตรีーク",
+    "title": "รายได้และสตรีทชนะ/แพ้ TFT: ขีดจำกัดทอง, วิธีจัดการเศรษฐกิจ",
+    "description": "รายได้ TFT: 1 ทองต่อทุกๆ 10 ทองที่เก็บไว้, สูงสุด 5 ทอง ทองสตรีทชนะ/แพ้ 1-3 ทองตามความยาวสตรีท, ควรเล่นสตรีทแพ้ตอนไหนและAugment เศรษฐกิจ",
+    "coverLabel": "รายได้ & สตรีท",
     "hash": "1cux6rt"
   },
   "ti-le-ra-tuong-dtcl": {
-    "title": "อัตราการออกแชมเปี้ยน TFT ตามเลเวลและขนาดของพูลแชมเปี้ยน",
-    "description": "อัตราการออกร้านค้า TFT ตั้งแต่เลเวล 6 ถึง 10 ตามบันทึกแพตช์ล่าสุดของ Riot, จำนวนสำเนาของแชมเปี้ยนแต่ละเทียร์ (30/25/18/10/9) และวิธีคำนวณความน่าจะเป็นเมื่อทำการรีรอล",
-    "coverLabel": "อัตราการออกแชมเปี้ยน",
+    "title": "อัตราการสุ่มแชมเปี้ยนใน TFT ตามเลเวลและขนาดของพูลแชมเปี้ยน",
+    "description": "อัตราการสุ่มร้านค้า TFT ตั้งแต่เลเวล 6 ถึง 10 ตามบันทึกแพตช์ล่าสุดของ Riot, จำนวนสำเนาต่อระดับแชมเปี้ยน (30/25/18/10/9) และวิธีคำนวณความน่าจะเป็นเมื่อรีโรล",
+    "coverLabel": "อัตราการสุ่มแชมเปี้ยน",
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
@@ -147,9 +147,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3gxa7x"
   },
   "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "ไอเทมแห่งแสงและ Artifact ใน TFT: คืออะไร, หาได้จากไหน, และไอเทมที่น่าสนใจ",
-    "description": "ไอเทมแห่งแสงและ Artifact ใน TFT เซ็ต 18: แตกต่างกันอย่างไร, รับจาก Augment, Spirit, Ornn และไอเทมเด่นอย่าง Sniper's Focus",
-    "coverLabel": "ไอเทมแห่งแสง & Artifact",
+    "title": "ไอเทมแห่งแสงและไอเทม Ornn ใน TFT: คืออะไร, หาได้จากไหน, ไอเทมเด่น",
+    "description": "ไอเทมแห่งแสงและไอเทม Ornn ใน TFT เซ็ต 18: แตกต่างกันอย่างไร, รับได้จาก Augment, Wisp, Ornn และไอเทมเด่นต่างๆ",
+    "coverLabel": "ไอเทมแห่งแสง & Ornn",
     "hash": "11blee3"
   }
 };

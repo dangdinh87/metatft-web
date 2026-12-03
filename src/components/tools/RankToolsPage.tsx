@@ -185,8 +185,7 @@ const SERIES = {
 } as const;
 
 const RolldownCalculator: React.FC = () => {
-  const { lang, locName } = useLanguage();
-  const isEn = lang === 'en';
+  const { locName } = useLanguage();
   const [level, setLevel] = useState(8);
   // Default to a 4-cost unit of the active set (the classic Lv 8 roll-down target)
   const [targetChampId, setTargetChampId] = useState(
@@ -429,15 +428,9 @@ const RolldownCalculator: React.FC = () => {
 
         <div>
           <div className="text-[12px] text-[#D1D5DB] mb-1.5">
-            {isEn ? (
-              <>
-                Probability by gold spent (0 to <Num>{gold}g</Num>)
-              </>
-            ) : (
-              <>
-                Xác suất theo số vàng đã roll (0 đến <Num>{gold}v</Num>)
-              </>
-            )}
+            {tx('Probability by gold spent (0 to {gold})', 'Xác suất theo số vàng đã roll (0 đến {gold})', {
+              gold: `${gold}${tx('g', 'v')}`,
+            })}
           </div>
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}

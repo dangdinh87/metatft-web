@@ -50,7 +50,7 @@ import {
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
 import { isIndexablePlayer, listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { parseSitePath } from '../src/lib/seo/site-routes';
-import { DEFAULT_SITE_ORIGIN, SITE_LANGS, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
+import { DEFAULT_SITE_ORIGIN, SITE_LANGS, isSiteLang, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
 import {
   handleAssistantChat,
   handleAssistantReport,
@@ -1073,7 +1073,8 @@ export function metatftApiPlugin(): Plugin {
         }
 
         if (req.method === 'GET' && urlObj.pathname === '/news/official') {
-          const lang = urlObj.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+          const q = urlObj.searchParams.get('lang');
+          const lang = isSiteLang(q) ? q : 'vi';
           const items = await listOfficialNews(lang).catch(() => []);
           sendJson(res, 200, { items });
           return;

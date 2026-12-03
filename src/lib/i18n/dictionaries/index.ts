@@ -21,3 +21,22 @@ export const EXTRA_DICTIONARIES: Partial<Record<SiteLang, Partial<Record<Transla
   'pt-br': PT_BR_DICTIONARY,
   es: ES_DICTIONARY,
 };
+
+/**
+ * The extra dictionaries spell out the set number and name of the set they were written for. When a
+ * different set (or a PBE/archived one) is active, these keys fall back to the VI/EN dictionaries,
+ * which follow the active set, instead of naming the wrong set.
+ */
+export const EXTRA_DICTIONARIES_SET = 19;
+export const SET_SPECIFIC_KEYS: ReadonlySet<string> = new Set([
+  'nav.database',
+  'footer.tagline',
+  'set18.name',
+  'set18.fullTitle',
+  'sync.bootstrap',
+  'cmd.sectionComps',
+  'cmd.sectionChamps',
+  'cmd.sectionWisps',
+  'comps.title',
+  'db.sub.wisps',
+]);

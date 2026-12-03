@@ -3,27 +3,27 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "롤토체스 18.1 패치: 시즌 18, 정령 및 공동 선택 라운드 출시",
-    "description": "롤토체스 18.1 요약: 정령 메커니즘, 공동 선택 라운드 복귀, 군중 제어기 이후 대상 유지, 증강 및 유물 대격변, 협곡야수(7) 하향.",
-    "coverLabel": "롤토체스 18.1 패치",
+    "title": "롤토체스 패치 노트 18.1: 시즌 18 신비의 숲, 수호령 및 공동 선택 라운드 출시",
+    "description": "롤토체스 18.1 패치 요약: 수호령 체계, 공동 선택 라운드 복귀, 군중 제어기 이후 타겟 유지, 증강 및 찬란한 아이템 대규모 변경, 협곡야수 (7) 하향.",
+    "coverLabel": "패치 18.1 노트",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
-    "title": "롤토체스 18.2 패치: 챔피언, 특성 및 아이템 변경 사항 요약",
-    "description": "롤토체스 18.2 요약: 8레벨 경험치 4 감소, 정령 가격 인하, 검은 가시 및 사냥꾼 상향, 파수꾼 및 햇빛 하향, 대부분의 5코스트 챔피언 상향.",
+    "title": "롤토체스 18.2 패치 노트: 챔피언, 특성 및 아이템 변경 사항 요약",
+    "description": "롤토체스 18.2 요약: 8레벨 경험치 4 감소(9~10레벨 패치 중반 원복), 수호령 비용 인하, 검은 가시 및 사냥꾼 상향, 파수꾼 및 햇빛 하향, 5코스트 챔피언 대거 상향.",
     "coverLabel": "롤토체스 18.2 패치",
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
     "title": "롤토체스 18.3 패치 노트: 챔피언, 특성 및 아이템 변경 사항 요약",
-    "description": "롤토체스 18.3 요약: 개화 및 상위 사냥꾼, 엄호대 하향; 워윅, 어스름늑대, 카르마 상향; 베이가와 오른 3성 조정; PvE 몬스터 증발 버그 수정.",
+    "description": "롤토체스 18.3 요약: 개화 및 상위 사냥꾼, 엄호대 하향; 워윅, 어스름늑대, 카르마 상향; 베이가와 오른 3성 조정; PvE 몬스터 소실 버그 수정.",
     "coverLabel": "롤토체스 18.3 패치",
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "롤토체스 18.4 패치 노트: 챔피언, 특성 및 아이템 변경 사항 요약",
-    "description": "롤토체스 18.4: 전투 시간 2초 단축, 자야·라칸·바루스·태양 리롤 버프, 베이가 너프, 나무정령 상징 약화, 개화 고효율 상향.",
-    "coverLabel": "롤토체스 18.4 패치",
+    "title": "롤토체스 패치 노트 18.4: 챔피언, 특성 및 아이템 변경 사항 요약",
+    "description": "롤토체스 18.4: 전투 시간 2초 단축, 자يا, 라칸, 바루스의 태양 리롤 상향, 베이가 하향, 나무정령 상징 약화, 개화 고단계 강화.",
+    "coverLabel": "롤토체스 18.4 업데이트",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
@@ -34,8 +34,8 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "ban-cap-nhat-dtcl-18-6": {
     "title": "롤토체스 패치 노트 18.6: 독립 클라이언트, 챔피언 및 특성 변경 사항",
-    "description": "롤토체스 18.6: 독립 클라이언트 출시, 19.1부터 리그 오브 레전드와 꼬마 전설이 분리, 개화 및 날렵이 고위 단계 상향, 나무정령(9) 하향.",
-    "coverLabel": "롤토체스 18.6 패치",
+    "description": "롤토체스 18.6: 독립 클라이언트 출시, 19.1부터 소호령 리그 오브 레전드와 공유 중단, 개화 및 날렵이 고단계 상향, 나무정령 (9) 하향.",
+    "coverLabel": "패치 노트 18.6",
     "hash": "nehh2j"
   },
   "ban-cap-nhat-dtcl-18-7": {
@@ -45,8 +45,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "롤토체스 패치 노트 19.1: 시즌 19 개막, 해제 규칙 및 아이템 대규모 리워크",
-    "description": "롤토체스 19.1 요약: 챔피언 해제 규칙, 프리즘 퀘스트, 8레벨 경험치 60으로 변경, 2/3골드 공동 선택 삭제, 신규 조우자, 죽음의 검·라바돈·푸른 파수꾼 리워크.",
+    "title": "롤토체스 19.1 패치 노트: 시즌 19 개막, 해제 규칙 및 아이템 대규모 변경",
+    "description": "롤토체스 19.1 요약: 챔피언 해제 규칙, 프리즘 퀘스트, 8레벨 경험치 60으로 증가, 2/3골드 공동 선택 삭제, 새로운 수호령, 죽음의 검·라바돈·푸른 파수꾼 리워크.",
     "coverLabel": "롤토체스 19.1 패치",
     "hash": "1sprhmf"
   },
@@ -57,9 +57,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "10irp1r"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
-    "title": "롤토체스 시즌 19 챔피언 잠금 해제 방법: 32마리 조건 및 선택 팁",
-    "description": "롤토체스 시즌 19의 32마리 챔피언 잠금 해제 가이드: 저렴한 챔피언, 7레벨 4골드 챔피언, 특성별 5골드 챔피언, 하이퍼팝, 고풍 연계 및 7골드 챔피언.",
-    "coverLabel": "시즌 19 챔피언 잠금 해제",
+    "title": "롤토체스 시즌 19 프리즘 투어 챔피언 해제 방법: 32개 챔피언 조건 및 선택 팁",
+    "description": "롤토체스 시즌 19 32개 챔피언 해제 가이드: 저비용 챔피언, 7레벨 4골드 챔피언, 특성별 5골드 챔피언, 하이퍼팝, 고풍 연계 및 7골드 챔피언.",
+    "coverLabel": "시즌 19 챔피언 해제",
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
@@ -75,9 +75,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "cuec2p"
   },
   "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "롤토체스 시즌 18 대자연의 신비: 정령, 특성 및 챔피언 개요",
-    "description": "롤토체스 시즌 18 대자연의 신비 개요: 정령 메커니즘, 개화, 협곡야수, 나무정령 특성, 그리고 화신 럭스와 자연의 아버지 아이번 정보.",
-    "coverLabel": "시즌 18 대자연의 신비",
+    "title": "롤토체스 시즌 18 신비의 숲: 수호령, 특성 및 챔피언 총정리",
+    "description": "롤토체스 시즌 18 신비의 숲 총정리: 수호령 메커니즘, 개화, 협곡야수, 나무정령 특성과 화신 럭스, 자연의 아버지 아이번.",
+    "coverLabel": "시즌 18 신비의 숲",
     "hash": "14odf3k"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
@@ -88,8 +88,8 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "hoi-dap-dtcl-chuyen-sang-unreal": {
     "title": "롤토체스 언리얼 엔진 전환 Q&A: 계정, 설정, 사양",
-    "description": "롤토체스가 시즌 18부터 헥테크에서 언리얼 엔진으로 전환됩니다. 신규 계정 불필요, 설정 초기화, RP 및 아이템 유지, 최소 사양 윈도우 10.",
-    "coverLabel": "롤토체스 언리얼 엔진 전환",
+    "description": "롤토체스가 시즌 18부터 헥스테크에서 언리얼 엔진으로 전환됩니다. 신규 계정 불필요, 설정 초기화, RP 및 아이템 유지, 최소 사양 Windows 10.",
+    "coverLabel": "롤토체스 언리얼 엔진",
     "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
@@ -118,7 +118,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "롤토체스 레벨 업 XP: 레벨별 경험치 표 및 레벨 업 타이밍",
-    "description": "최신 롤토체스 레벨 업 XP 표: 패치 19.1부터 8레벨은 60 XP 필요, 9 및 10레벨은 68 XP 필요. XP 구매 비용, 관련 증강 및 레벨 업 타이밍 선택 방법.",
+    "description": "최신 롤토체스 레벨 업 XP 표: 19.1 패치 기준 8레벨 60 XP, 9/10레벨 68 XP. XP 구매 비용, 관련 증강 및 레벨 업 타이밍 선택 방법.",
     "coverLabel": "롤토체스 레벨 업 XP",
     "hash": "a3fhhe"
   },
@@ -130,13 +130,13 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
     "title": "롤토체스 이자와 연승/연패: 골드 구간, 경제 관리 방법",
-    "description": "롤토체스 이자: 10골드당 1골드, 최대 5골드. 연승/연패 골드는 연승 길이에 따라 1~3골드. 연패 운영과 경제 강화 증강체 활용법.",
-    "coverLabel": "이자 및 연승연패",
+    "description": "롤토체스 이자: 보유 골드 10당 1골드, 최대 5. 연승/연패 골드는 연속 횟수에 따라 1~3골드, 고의 패배 및 경제 증강 활용 시기.",
+    "coverLabel": "이자 & 연승연패",
     "hash": "1cux6rt"
   },
   "ti-le-ra-tuong-dtcl": {
-    "title": "롤토체스 레벨별 챔피언 등장 확률 및 챔피언 풀 크기",
-    "description": "라이엇의 최신 패치 노트를 기준으로 한 6~10레벨 롤토체스 상점 확률, 챔피언 등급별 복사본 개수(30/25/18/10/9), 그리고 리롤 시 확률 계산법을 정리했습니다.",
+    "title": "레벨별 롤토체스 챔피언 등장 확률 및 챔피언 풀 크기",
+    "description": "라이엇의 최신 패치 노트에 따른 6~10레벨 롤토체스 상점 확률, 비용 등급별 복사본 수(30/25/18/10/9), 그리고 리롤 시 확률 계산법.",
     "coverLabel": "챔피언 등장 확률",
     "hash": "1wou14h"
   },
@@ -147,8 +147,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3gxa7x"
   },
   "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "롤토체스 찬란한 아이템과 유물: 종류, 획득처, 주요 아이템",
-    "description": "롤토체스 시즌 18의 찬란한 아이템과 유물: 차이점, 증강체, 정령, 오른을 통한 획득 방법, 그리고 수은 같은 주요 아이템을 알아보세요.",
+    "title": "롤토체스 찬란한 아이템 및 유물 가이드: 종류, 획득처, 주요 아이템",
+    "description": "시즌 18 신비의 숲의 찬란한 아이템과 유물의 차이점, 증강체, 수호령, 오른을 통한 획득 방법, 그리고 죽음의 불꽃",
     "coverLabel": "찬란한 아이템 & 유물",
     "hash": "11blee3"
   }

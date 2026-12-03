@@ -56,3 +56,14 @@ test('a single heading or a few names left in Vietnamese are caught line by line
   assert.match(translationProblems(src, body.replace('## Key points', '## Nâng Cấp'), 'en').join(), /Vietnamese left untranslated/);
   assert.match(translationProblems(src, body.replace('Level 8', 'Đồ Tể và Tốc Kích level 8'), 'en').join(), /Vietnamese/);
 });
+
+test('a set or mechanic name the source uses must come out as the official name', () => {
+  const src = 'Bản 18.1 mở màn **Mùa 18: Đại Ngàn Kỳ Bí** cùng các Tinh Linh trong cửa hàng.';
+  const good = 'Patch 18.1 opens **Set 18: Enchanted Wilds** with Wisps in the shop.';
+  assert.deepEqual(translationProblems(src, good, 'en'), []);
+  // The model once wrote the next set's name here, and its own word for Wisps
+  const swapped = 'Patch 18.1 opens **Set 19: Prismatic Tour** with Spirits in the shop.';
+  assert.match(translationProblems(src, swapped, 'en').join(), /official names missing.*Enchanted Wilds.*Wisp/);
+  assert.match(translationProblems(src, '18.1 패치는 **시즌 18: 신비의 숲**과 상점의 정령을 엽니다.', 'ko').join(), /수호령/);
+  assert.deepEqual(translationProblems(src, 'O patch 18.1 abre o **Set 18: Selvas Encantadas** com Fogos-Fátuos na loja.', 'pt-br'), []);
+});

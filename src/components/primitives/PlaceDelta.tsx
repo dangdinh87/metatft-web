@@ -1,4 +1,5 @@
 import React from 'react';
+import { tx } from '../../lib/i18n/tx';
 
 /**
  * Placement delta vs baseline (avg place 4.5 or a unit/comp baseline).
@@ -26,12 +27,13 @@ const Caret: React.FC<{ dir: 'up' | 'down' | 'flat' }> = ({ dir }) => (
 export const PlaceDelta: React.FC<PlaceDeltaProps> = ({ delta, threshold = 0.005, digits = 2, className = '' }) => {
   if (!Number.isFinite(delta)) return <span className={className}>—</span>;
   const dir = delta <= -threshold ? 'up' : delta >= threshold ? 'down' : 'flat';
+  const n = Math.abs(delta).toFixed(digits);
   const label =
     dir === 'up'
-      ? `Hạng TB tốt hơn ${Math.abs(delta).toFixed(digits)}`
+      ? tx('Avg place {n} better', 'Hạng TB tốt hơn {n}', { n })
       : dir === 'down'
-        ? `Hạng TB kém hơn ${Math.abs(delta).toFixed(digits)}`
-        : 'Không chênh lệch';
+        ? tx('Avg place {n} worse', 'Hạng TB kém hơn {n}', { n })
+        : tx('No difference', 'Không chênh lệch');
   return (
     <span
       className={`inline-flex items-center gap-[0.25em] font-mono-num tabular-nums whitespace-nowrap ${className}`}
@@ -39,7 +41,7 @@ export const PlaceDelta: React.FC<PlaceDeltaProps> = ({ delta, threshold = 0.005
       aria-label={label}
     >
       <Caret dir={dir} />
-      {Math.abs(delta).toFixed(digits)}
+      {n}
     </span>
   );
 };

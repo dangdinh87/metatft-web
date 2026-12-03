@@ -337,13 +337,12 @@ function readInitialRoute(): InitialRouteState {
 
 /** Lazy tab chunk still loading: a page-shaped skeleton, revealed after 300ms so fast switches show nothing. */
 function TacticalTabFallback() {
-  const { lang } = useLanguage();
   return (
     <div aria-busy="true" className="min-h-[520px]">
       <DelayedReveal>
         <PageSkeleton />
       </DelayedReveal>
-      <LoadingStatus label={lang === 'en' ? 'Loading page' : 'Đang tải trang'} />
+      <LoadingStatus label={tx('Loading page', 'Đang tải trang')} />
     </div>
   );
 }

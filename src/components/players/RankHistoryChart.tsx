@@ -1,11 +1,11 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
-import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { useLanguage, type TranslationKey } from '../../lib/i18n/LanguageContext';
+import { LOCALES } from '../../lib/seo/site-config';
 import { tx } from '../../lib/i18n/tx';
 import { fetchRankHistory } from '../../lib/players/rank-history-client';
 import {
   APEX_BASE,
   TIER_LABEL_EN,
-  TIER_LABEL_VI,
   describeScore,
   rankScore,
   type RankHistoryPoint,
@@ -41,7 +41,7 @@ function niceStep(span: number): number {
  * from rank_snapshots; with fewer than two plottable points nothing is rendered.
  */
 export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0, onPoints }) => {
-  const { lang } = useLanguage();
+  const { locale, t } = useLanguage();
   const [points, setPoints] = useState<RankHistoryPoint[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const titleId = useId();
@@ -69,7 +69,7 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onPoints is a callback, not data
   }, [region, riotId, sinceMs]);
 
-  const tierLabel = (tier: string) => (lang === 'en' ? TIER_LABEL_EN : TIER_LABEL_VI)[tier] ?? tier;
+  const tierLabel = (tier: string) => (tier in TIER_LABEL_EN ? t(`rank.${tier}` as TranslationKey) : tier);
   const lpUnit = tx('LP', 'ĐNG');
 
   const plotted = useMemo<Plotted[]>(() => {
@@ -83,7 +83,7 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
     return out;
     // tierLabel / lpUnit only depend on the (fixed per document) language
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, lang]);
+  }, [points, locale]);
 
   const geometry = useMemo(() => {
     if (plotted.length < 2) return null;
@@ -115,7 +115,7 @@ export const RankHistoryChart: React.FC<Props> = ({ region, riotId, sinceMs = 0,
   const last = plotted[plotted.length - 1];
   const delta = Math.round(last.score - first.score);
   const fmtDate = (t: number) =>
-    new Date(t).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN', { day: 'numeric', month: 'short' });
+    new Date(t).toLocaleDateString(LOCALES[locale].htmlLang, { day: 'numeric', month: 'short' });
   const showDots = plotted.length <= 40;
   const cur = active !== null ? plotted[active] : null;
 

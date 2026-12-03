@@ -19,6 +19,7 @@ import {
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
 import type { BoardUnit, RegionCode, SavedComp, TftItem } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { LOCALES } from '../../lib/seo/site-config';
 import { tx } from '../../lib/i18n/tx';
 import { buildOgImageUrl } from '../../utils/apiClient';
 import {
@@ -110,7 +111,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   onChangeUnits,
   onChangeTitle,
 }) => {
-  const { lang, t, locName, locRole } = useLanguage();
+  const { lang, locale, t, locName, locRole } = useLanguage();
 
   const [targetLevel, setTargetLevel] = useState<number>(() =>
     Math.min(10, Math.max(8, countBoardSlots(units)))
@@ -638,13 +639,13 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       setShowSavedDrawer(true);
       return;
     }
-    const locale = lang === 'en' ? 'en-US' : 'vi-VN';
-    const fallback = tx('Comp {date}', 'Đội hình {date}', { date: new Date().toLocaleDateString(locale) });
+    const dateLocale = LOCALES[locale].htmlLang;
+    const fallback = tx('Comp {date}', 'Đội hình {date}', { date: new Date().toLocaleDateString(dateLocale) });
     const name = compTitle.trim() || fallback;
     const entry: SavedComp = {
       id: `${Date.now()}`,
       name,
-      updatedAt: new Date().toLocaleString(locale),
+      updatedAt: new Date().toLocaleString(dateLocale),
       units,
     };
     setSavedComps(saveCompToStorage(entry));

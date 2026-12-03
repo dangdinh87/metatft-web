@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { getRegaliaUrl } from '../../../data/gameData';
-import { useLanguage } from '../../../lib/i18n/LanguageContext';
+import { useLanguage, type TranslationKey } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
-import { APEX_TIERS, TIER_LABEL_EN, TIER_LABEL_VI, type RankHistoryPoint } from '../../../lib/players/rank-score';
+import { APEX_TIERS, TIER_LABEL_EN, type RankHistoryPoint } from '../../../lib/players/rank-score';
 import type { PlayerProfile } from '../../../types/tft';
 import { ChampionImage } from '../../common/ChampionImage';
 import { formatDuration, type ProfileFacts } from './profile-stats';
@@ -37,7 +37,7 @@ const KpiNumber: React.FC<{ value: number; decimals: number; suffix?: string; go
 
 /** Game-style banner: splash art, Riot ID, rank crest with LP bar, last season's peak, 7 KPIs. */
 export const ProfileHero: React.FC<Props> = ({ profile, facts, splashChampId, lastSeasonPeak, lastSeasonNumber, note }) => {
-  const { lang, locTierName } = useLanguage();
+  const { t, locTierName } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [name, tag] = profile.riotId.split('#');
   const tierKey = (profile.tierKey || '').toUpperCase();
@@ -47,7 +47,7 @@ export const ProfileHero: React.FC<Props> = ({ profile, facts, splashChampId, la
   const lpToNext = Math.max(0, 100 - profile.lp);
   const hasGames = profile.recentPlacements.length > 0;
   const lpUnit = tx('LP', 'ĐNG');
-  const tierLabel = (k: string) => (lang === 'en' ? TIER_LABEL_EN : TIER_LABEL_VI)[k] ?? k;
+  const tierLabel = (k: string) => (k in TIER_LABEL_EN ? t(`rank.${k}` as TranslationKey) : k);
 
   const copyId = () => {
     void navigator.clipboard?.writeText(profile.riotId).then(() => {

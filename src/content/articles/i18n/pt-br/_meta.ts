@@ -3,39 +3,39 @@ import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-18-1": {
-    "title": "Atualização de TFT 18.1: Lançamento do Set 18, Espíritos e Carrossel",
-    "description": "Resumo do TFT 18.1: mecânica de Espíritos, retorno do Carrossel, alvos mantidos após CC, mudanças em Aprimoramentos e Artefatos, e nerf na Fera do Rift (7).",
-    "coverLabel": "Atualização de TFT 18.1",
+    "title": "Nota de atualização do TFT 18.1: lançamento do Set 18, Fogos-Fátuos e Carrossel",
+    "description": "Resumo do TFT 18.1: mecanismo de Fogos-Fátuos, retorno do Carrossel, alvejamento de campeões corrigido, reformulação de Aprimoramentos e Artefatos, e nerf na Fera do Rift (7).",
+    "coverLabel": "Atualização TFT 18.1",
     "hash": "qz8gvk"
   },
   "ban-cap-nhat-dtcl-18-2": {
-    "title": "Atualização de TFT 18.2: resumo de mudanças em campeões, traços e itens",
-    "description": "Resumo de TFT 18.2: XP para o nível 8 reduzido em 4 (níveis 9-10 reduzidos e revertidos no meio da versão), Espíritos de Batalha mais baratos, buffs em Espinhos Negros e Caçador, nerfs em Azuporã e So",
-    "coverLabel": "Atualização de TFT 18.2",
+    "title": "Atualização 18.2 do TFT: resumo de mudanças em campeões, atributos e itens",
+    "description": "Resumo do TFT 18.2: XP para o nível 8 reduzida em 4, Fogos-Fátuos mais baratos, buffs em Espinhos Negros e Caçador, nerfs em Azuporã e Solar, buffs em quase todos os 5 de custo.",
+    "coverLabel": "Atualização TFT 18.2",
     "hash": "13tmeop"
   },
   "ban-cap-nhat-dtcl-18-3": {
-    "title": "Nota de atualização do TFT 18.3: resumo de mudanças em campeões, traços e itens",
-    "description": "Resumo do TFT 18.3: nerfs em Florescer e nos marcos altos de Caçador e Defendente; buffs em Warwick, Lobo Trevoguari e Karma; nerfs em Veigar e Ornn 3 estrelas; correção de bug de monstros de PvE.",
+    "title": "Notas da Atualização 18.3 do TFT: resumo de mudanças em campeões, atributos e itens",
+    "description": "Resumo do TFT 18.3: nerfs em Florescer e nos níveis altos de Caçador e Defendente; buffs em Warwick, Lobo Trevoguari e Karma; ajustes em Veigar e Ornn 3 estrelas; correção de bug de PvE.",
     "coverLabel": "Atualização TFT 18.3",
     "hash": "1p2f5mg"
   },
   "ban-cap-nhat-dtcl-18-4": {
-    "title": "Notas da atualização do TFT 18.4: resumo de mudanças em campeões, atributos e itens",
-    "description": "TFT 18.4: lutas 2 segundos mais curtas, reroll Solar com Xayah, Rakan, Varus buffados, Veigar nerfado, Emblema de Sabugueiro enfraquecido, Florescer buffado.",
-    "coverLabel": "Atualização do TFT 18.4",
+    "title": "Notas da atualização 18.4 do TFT: resumo de campeões, traites e itens",
+    "description": "TFT 18.4: combates 2 segundos mais curtos, re-reroll Solar com Xayah, Rakan e Varus buffados, Veigar nerfado, Emblema de Sabugueiro enfraquecido e topos de Florescer fortalecidos.",
+    "coverLabel": "Atualização TFT 18.4",
     "hash": "1qf8knd"
   },
   "ban-cap-nhat-dtcl-18-5": {
-    "title": "Nota de atualização do TFT 18.5: resumo de mudanças em campeões, traços e patches intermediários",
-    "description": "TFT 18.5: Azir é nerfado junto com Espinhos Negros e Flora Fatalis; Soraka, Morgana e Taric recebem buffs; entre 22/10 e 27/10, Rubrivira, Kha'Zix e Mão da Justiça são nerfados.",
+    "title": "Notas da atualização de TFT 18.5: resumo de mudanças em campeões, traços e atualizações intermediárias",
+    "description": "TFT 18.5: Azir é nerfado junto com Espinhos Negros e Flora Fatalis; Soraka, Morgana e Taric são buffados; ajustes de Rubrivira, Kha'Zix e Mão da Justiça.",
     "coverLabel": "Atualização TFT 18.5",
     "hash": "vf5e5"
   },
   "ban-cap-nhat-dtcl-18-6": {
-    "title": "Atualização de TFT 18.6: cliente independente, mudanças em campeões e traços",
-    "description": "TFT 18.6: cliente independente lançado, Pequenas Lendas deixarão de ser compartilhadas com o LoL a partir da 19.1, Florescer e Vivaz altos buffados, Sabugueiro (9) nerfado.",
-    "coverLabel": "Atualização de TFT 18.6",
+    "title": "Atualização de TFT 18.6: cliente independente, mudanças de campeões e traços",
+    "description": "TFT 18.6: lançamento do cliente independente, novas Lendas não serão compartilhadas com o LoL a partir da 19.1, buffs em Florescer e Vivaz, nerfs em Sabugueiro (9).",
+    "coverLabel": "Atualização TFT 18.6",
     "hash": "nehh2j"
   },
   "ban-cap-nhat-dtcl-18-7": {
@@ -45,8 +45,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3nedpx"
   },
   "ban-cap-nhat-dtcl-19-1": {
-    "title": "Atualização de TFT 19.1: lançamento do Set 19, regras de desbloqueio e reworks de itens",
-    "description": "Resumo de TFT 19.1: regras de desbloqueio de campeões, Missões Prismáticas, XP de nível 8 para 60, remoção de Carrosséis de 2/3 de ouro, novos Encounters e mais.",
+    "title": "Atualização de TFT 19.1: lançamento do Set 19, regras de desbloqueio e reparações de itens",
+    "description": "Resumo de TFT 19.1: regras de desbloqueio de campeões, Missões Prismáticas, XP do nível 8 para 60, remoção de Carrosséis de ouro 2/3, novos Encontros, rework de Lâmina Mortal, Rabadon e Efeito Azul.",
     "coverLabel": "Atualização de TFT 19.1",
     "hash": "1sprhmf"
   },
@@ -75,9 +75,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "cuec2p"
   },
   "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "TFT Set 18 Turnê Prismática: visão geral de Espíritos, traites e campeões",
-    "description": "Visão geral de TFT Set 18 Turnê Prismática: mecânica de Espíritos, traites Florescer, Fera do Rift, Sabugueiro, além de Lux Avatar e Ivern Pai do Verde.",
-    "coverLabel": "Set 18 Turnê Prismática",
+    "title": "Set 18: Selvas Encantadas - Visão geral dos Fogos-Fátuos, trais e campeões",
+    "description": "Visão geral do TFT Set 18 Selvas Encantadas: mecânica de Fogos-Fátuos, trais Florescer, Fera do Rift, Sabugueiro, além de Lux Avatar e Ivern Pai do Verde.",
+    "coverLabel": "Set 18 Selvas Encantadas",
     "hash": "14odf3k"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
@@ -87,8 +87,8 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "Perguntas e respostas sobre a migração do TFT para a Unreal: conta, configurações, requisitos",
-    "description": "O TFT migra do Hextech para a Unreal no Set 18: sem necessidade de nova conta, configurações redefinidas, RP e itens mantidos, requisitos mínimos Windows 10.",
+    "title": "Perguntas frequentes sobre a transição do TFT para a Unreal: conta, instalação e requisitos",
+    "description": "O TFT migra do Hextech para a Unreal no Set 18: sem nova conta, configurações redefinidas, RP e espólios mantidos, requisitos mínimos no Windows 10.",
     "coverLabel": "TFT na Unreal",
     "hash": "8xlptu"
   },
@@ -117,9 +117,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "xg2vsc"
   },
   "kinh-nghiem-len-cap-dtcl": {
-    "title": "XP para subir de nível no TFT: tabela de Experiência por nível e quando subir",
-    "description": "Tabela de XP para subir de nível no TFT atualizada: nível 8 precisa de 60 XP na 19.1, níveis 9 e 10 precisam de 68 XP. Custo de XP, Aprimoramentos e dicas.",
-    "coverLabel": "XP para subir de nível no TFT",
+    "title": "XP de nível do TFT: tabela de Experiência por nível e quando subir de nível",
+    "description": "Tabela de XP de nível do TFT atualizada: nível 8 precisa de 60 XP desde a 19.1, níveis 9 e 10 precisam de 68 XP. Preço da compra de XP, Aprimoramentos e dicas.",
+    "coverLabel": "XP de nível do TFT",
     "hash": "a3fhhe"
   },
   "lich-trinh-phat-trien-dtcl-mua-19": {
@@ -129,15 +129,15 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
-    "title": "Juros e sequências de vitórias/derrotas no TFT: limites de ouro e como manter a economia",
-    "description": "Juros no TFT: 1 de ouro a cada 10 de ouro acumulado, limite de 5. Ouro de sequência: 1-3 de ouro dependendo da sequência. Quando fazer sequência de derrotas e Aprimoramentos de economia.",
+    "title": "Juros e sequências de vitória/derrota no TFT: marcos de ouro e como gerenciar sua economia",
+    "description": "Juros no TFT: 1 de ouro a cada 10 de ouro retido, limite de 5. Ouro de sequência de 1 a 3 de ouro dependendo do tamanho, quando jogar na sequência de derrotas e Aprimoramentos de economia.",
     "coverLabel": "Juros e sequências",
     "hash": "1cux6rt"
   },
   "ti-le-ra-tuong-dtcl": {
-    "title": "Probabilidades de campeões no TFT por nível e tamanho do pool",
-    "description": "Probabilidades da loja do TFT do nível 6 ao 10, número de cópias por custo (30/25/18/10/9) e como calcular a chance ao rolar.",
-    "coverLabel": "Probabilidades de Campeões",
+    "title": "Taxas de aparição de campeões no TFT por nível e tamanho da reserva",
+    "description": "Taxas da loja do TFT do nível 6 ao 10 conforme as notas mais recentes da Riot, número de cópias por tier (30/25/18/10/9) e como calcular probabilidades ao rolar.",
+    "coverLabel": "Taxas de campeões",
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
@@ -147,9 +147,9 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "3gxa7x"
   },
   "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "Itens Radiantes e Artefatos no TFT: o que são, onde conseguir e destaques",
-    "description": "Itens Radiantes e Artefatos no TFT Set 18: entenda as diferenças, obtenção via Aprimoramentos, Espíritos, Ornn e destaques como o Mata-Cractes.",
-    "coverLabel": "Radiantes e Artefatos",
+    "title": "Itens Radiantes e Artefatos no TFT: o que são, onde conseguir, destaques",
+    "description": "Itens Radiantes e Artefatos no TFT Set 18: entenda as diferenças, como obtê-los com Aprimoramentos, Fogos-Fátuos e Ornn, e os destaques das atualizações.",
+    "coverLabel": "Radiantes & Artefatos",
     "hash": "11blee3"
   }
 };
