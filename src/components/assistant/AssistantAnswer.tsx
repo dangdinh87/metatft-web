@@ -9,7 +9,7 @@ import { needsOfficialNews } from '../../lib/assistant/official-news-intent';
 import { tx } from '../../lib/i18n/tx';
 import { AssistantCompCard, compIdsInText, stripStandaloneCompLinks } from './AssistantCompCard';
 import { AssistantMarkdown } from './AssistantMarkdown';
-import { SpinnerGlyph } from './assistant-icons';
+import { AssistantThinkingStatus } from './assistant-thinking-status';
 import { CheckIcon, CopyIcon, FlagIcon, ResetIcon } from '../common/ui-icons';
 import type { ChatBubble } from './use-assistant-chat';
 import { useSmoothedText } from './use-smoothed-text';
@@ -78,15 +78,7 @@ export function AssistantAnswer({
   }
 
   if (live && !text) {
-    const readingRiot = question ? needsOfficialNews(question) : false;
-    return (
-      <p className="flex items-center gap-2 text-[13px] text-[#9CA3AF]">
-        <SpinnerGlyph className="size-4" />
-        {readingRiot
-          ? tx("Checking Riot's patch notes…", 'Đang xem ghi chú cập nhật của Riot…')
-          : tx('Thinking…', 'Đang trả lời…')}
-      </p>
-    );
+    return <AssistantThinkingStatus readingRiot={question ? needsOfficialNews(question) : false} />;
   }
 
   return (

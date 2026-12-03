@@ -227,6 +227,31 @@
   .skeleton-block { animation: none; background-image: none; }
 }
 
+/* Choncc's waiting line (assistant-thinking-status.tsx): grey text with a gold sheen (the TFT
+   button gold #E9C86F) running across it, and each new line rises in. */
+.assistant-thinking-line {
+  color: #9CA3AF;
+  background-image: linear-gradient(100deg, #9CA3AF 35%, #E9C86F 50%, #9CA3AF 65%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    thinking-line-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    thinking-sheen 1.8s linear infinite;
+}
+@keyframes thinking-line-in {
+  from { opacity: 0; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes thinking-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-thinking-line { animation: none; background-image: none; -webkit-text-fill-color: currentColor; }
+}
+
 /* Thin reload bar on a frame's top edge (FrameProgressBar) */
 @keyframes frame-progress-slide {
   from { translate: -100% 0; }
