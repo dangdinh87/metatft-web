@@ -67,7 +67,7 @@ export function AssistantAnswer({
             type="button"
             onClick={onRegenerate}
             disabled={busy}
-            className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[#263040] px-3 text-[13px] text-[#F3F4F6] hover:border-[#3A4659] disabled:opacity-40 cursor-pointer transition-colors"
+            className="mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[#1F222B] px-3 text-[13px] text-[#F3F4F6] hover:bg-[#262A34] disabled:opacity-40 cursor-pointer transition-colors"
           >
             <ResetIcon className="size-3.5" />
             {tx('Try again', 'Thử lại')}
