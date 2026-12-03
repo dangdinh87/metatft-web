@@ -236,8 +236,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <MascotAvatar size={22} className="-my-0.5" />
         <span className="min-w-0 flex-1 text-xs font-semibold text-[#F3F4F6] truncate">
           {draft
-            ? tx('Ask the assistant: "{query}"', 'Hỏi trợ lý: "{query}"', { query: draft })
-            : tx('Ask the MetaTFT assistant', 'Hỏi trợ lý MetaTFT')}
+            ? tx('Ask Choncc: "{query}"', 'Hỏi Choncc: "{query}"', { query: draft })
+            : tx('Ask Choncc', 'Hỏi Choncc')}
         </span>
         <kbd className="font-sans text-[10px] text-[#848B98] shrink-0">Ctrl/⌘ J</kbd>
       </button>
