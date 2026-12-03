@@ -1,6 +1,6 @@
 /**
- * Pengu, the face of MetaTFT AI: a sprite mascot that follows the cursor, blinks,
- * and swaps to an expression when the caller hands it a mood.
+ * Choncc, MetaTFT's mascot (the AI assistant's face, also used in the site chrome): a sprite
+ * that follows the cursor, blinks, and swaps to an expression when the caller hands it a mood.
  *
  * Ported from page-mascot (https://github.com/nilbuild/page-mascot), MIT License,
  * Copyright (c) Kamran Ahmed, via the owl mascot in the author's cv-app. Changes
@@ -9,9 +9,10 @@
  * sheets have decoded, and the element is kept out of the tab order and the
  * accessibility tree (the surrounding control carries the meaning).
  *
- * Sheets: public/mascots/pengu-{directions,reactions}{,-sm}.webp, 3x3 cells each.
- * Built by scripts/mascot/build-pengu-sheets.py from Nano Banana Pro drawings
- * (prompts next to the script) referencing Riot's official Pengu art.
+ * Sheets: public/mascots/choncc-{directions,reactions}{,-sm}.webp, 3x3 cells each.
+ * Built by scripts/mascot/build-mascot-sheets.py from Nano Banana Pro drawings
+ * (prompts next to the script) referencing Riot's official Choncc art. To swap the
+ * character, build new sheets and change MASCOT below.
  */
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
 
@@ -26,8 +27,9 @@ export type MascotMood = (typeof REACTIONS)[number];
 
 // Two resolutions: 120px cells (sharp up to 60px on 2x screens, ~35 KB a sheet)
 // for the always-on button and the header; 250px cells for anything bigger.
-const LARGE = { directions: '/mascots/pengu-directions.webp', reactions: '/mascots/pengu-reactions.webp' };
-const SMALL = { directions: '/mascots/pengu-directions-sm.webp', reactions: '/mascots/pengu-reactions-sm.webp' };
+const MASCOT = 'choncc';
+const LARGE = { directions: `/mascots/${MASCOT}-directions.webp`, reactions: `/mascots/${MASCOT}-reactions.webp` };
+const SMALL = { directions: `/mascots/${MASCOT}-directions-sm.webp`, reactions: `/mascots/${MASCOT}-reactions-sm.webp` };
 const SMALL_MAX = 64;
 
 const sheetsFor = (size: number) => (size <= SMALL_MAX ? SMALL : LARGE);
@@ -77,8 +79,8 @@ const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 const layer: CSSProperties = { position: 'absolute', inset: 0, backgroundSize: '300% 300%', backgroundRepeat: 'no-repeat' };
 
-/** Static Pengu face: no listeners, no state. For small or repeated spots (command palette row). */
-export function PenguAvatar({
+/** Static face: no listeners, no state. For small or repeated spots (command palette row). */
+export function MascotAvatar({
   size = 24,
   mood = null,
   look = 'center',
@@ -108,7 +110,7 @@ export function PenguAvatar({
   );
 }
 
-export function PenguMascot({
+export function Mascot({
   size = 120,
   className,
   mood = null,
@@ -138,7 +140,7 @@ export function PenguMascot({
   const [blink, setBlink] = useState(false);
   const [ready, setReady] = useState(false);
 
-  // Hold Pengu back until both sheets are decoded, so it never paints half-drawn.
+  // Hold the mascot back until both sheets are decoded, so it never paints half-drawn.
   // The reactions sheet is needed even with no mood: the idle blink lives there.
   useEffect(() => {
     let live = true;
@@ -220,7 +222,7 @@ export function PenguMascot({
     };
   }, [tracking]);
 
-  // Idle blink so a still Pengu does not read as a picture. Only facing forward:
+  // Idle blink so a still mascot does not read as a picture. Only facing forward:
   // the reactions sheet is drawn front-on, so a blink mid head-turn would snap.
   const facing = look ?? direction;
   const idle = !mood && !boop && facing === 'center';

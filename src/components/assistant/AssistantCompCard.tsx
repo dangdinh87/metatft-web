@@ -1,10 +1,10 @@
 /**
  * Compact comp card rendered under an assistant answer whenever the answer links a comp
  * (/comps/<id>): tier badge, comp name, avg placement, board with cost-coloured borders,
- * carry + BIS items, and an in-app link button. Reuses the site's ChampPortrait / ItemIcon so
- * the card looks exactly like the tier list.
+ * carry + best items ("Đồ chuẩn"), and a "Copy game code" action. Reuses the site's ChampPortrait /
+ * ItemIcon so the card looks exactly like the tier list.
  */
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { META_COMPS } from '../../data/metaComps';
 import { champById, getPlaceTextColor } from '../../data/gameData';
 import { isModifiedClick } from '../../lib/seo/entity-link';
@@ -12,6 +12,9 @@ import { tx } from '../../lib/i18n/tx';
 import type { MetaComp } from '../../types/tft';
 import { pickCarry } from '../../lib/assistant/comp-carry';
 import { fetchMetaComps } from '../../utils/apiClient';
+import { encodeRiotTeamCode } from '../../utils/boardCodec';
+import { copyText } from '../../lib/ui/copy-text';
+import { CheckIcon, CopyIcon } from '../common/ui-icons';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
@@ -77,6 +80,10 @@ export function AssistantCompCard({
     (a, b) => (champById.get(a.champId)?.cost ?? 0) - (champById.get(b.champId)?.cost ?? 0)
   );
 
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+
   const open = (e: MouseEvent<HTMLAnchorElement>) => {
     if (isModifiedClick(e)) return;
     e.preventDefault();
@@ -84,45 +91,65 @@ export function AssistantCompCard({
     onNavigate?.();
   };
 
-  // The whole card is the link (no separate button): header with → , board, carry + BIS items
+  // Same code as "Copy game code" on the comp page, for the in-game team planner. Say "copied"
+  // only when it really is (blocked clipboard in webviews / plain HTTP).
+  const copyCode = async () => {
+    if (!(await copyText(encodeRiotTeamCode(comp.units)))) return;
+    setCopied(true);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  // The card body is the link: header with → , board, carry + best items. The copy action sits
+  // outside the <a> (a button inside a link is invalid), pinned to the bottom-left corner.
   return (
-    <a
-      href={href}
-      onClick={open}
-      aria-label={tx('Open comp {name}', 'Mở đội hình {name}', { name })}
-      className="group/card block rounded-[10px] border border-[#263040] bg-[#141A23] px-3 py-2.5 hover:border-[#3A4659] hover:bg-[#18202B] transition-colors"
-    >
-      <div className="flex items-center gap-2 min-w-0">
-        {/* Same solid tier tile as the tier list */}
-        <MetallicTierBadge tier={comp.tier} size="md" className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#F5C451]" title={name}>
-          {name}
-        </span>
-        {hasObservedSample(comp) && (
-          <span className={`shrink-0 text-xs font-mono-num ${getPlaceTextColor(comp.avgPlace)}`}>
-            {tx('Avg {n}', 'TB {n}', { n: comp.avgPlace.toFixed(2) })}
+    <div className="group/card relative rounded-[10px] border border-[#263040] bg-[#141A23] hover:border-[#3A4659] hover:bg-[#18202B] transition-colors">
+      <a
+        href={href}
+        onClick={open}
+        aria-label={tx('Open comp {name}', 'Mở đội hình {name}', { name })}
+        className="block rounded-[10px] px-3 pt-2.5 pb-10"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          {/* Same solid tier tile as the tier list */}
+          <MetallicTierBadge tier={comp.tier} size="md" className="shrink-0" />
+          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#F5C451]" title={name}>
+            {name}
           </span>
-        )}
-        <span aria-hidden className="shrink-0 text-[#6B7685] group-hover/card:text-[#F3F4F6] transition-colors">→</span>
-      </div>
-
-      <div className="mt-2 flex flex-wrap gap-1">
-        {units.map((u, i) => (
-          <ChampPortrait key={`${u.champId}-${i}`} champId={u.champId} size="xs" link={false} />
-        ))}
-      </div>
-
-      {carry && carry.items.length > 0 && (
-        <div className="mt-2 flex items-center gap-1.5 min-w-0 text-xs">
-          <span className="shrink-0 text-[#6B7685]">BIS</span>
-          <span className="min-w-0 truncate text-[#D1D5DB]">{carryName}</span>
-          <span className="flex shrink-0 gap-1">
-            {carry.items.slice(0, 3).map((id, i) => (
-              <ItemIcon key={`${id}-${i}`} itemId={id} size="xs" showTooltip={false} />
-            ))}
-          </span>
+          {hasObservedSample(comp) && (
+            <span className={`shrink-0 text-xs font-mono-num ${getPlaceTextColor(comp.avgPlace)}`}>
+              {tx('Avg {n}', 'TB {n}', { n: comp.avgPlace.toFixed(2) })}
+            </span>
+          )}
+          <span aria-hidden className="shrink-0 text-[#6B7685] group-hover/card:text-[#F3F4F6] transition-colors">→</span>
         </div>
-      )}
-    </a>
+
+        <div className="mt-2 flex flex-wrap gap-1">
+          {units.map((u, i) => (
+            <ChampPortrait key={`${u.champId}-${i}`} champId={u.champId} size="xs" link={false} />
+          ))}
+        </div>
+
+        {carry && carry.items.length > 0 && (
+          <div className="mt-2 flex items-center gap-1.5 min-w-0 text-xs">
+            <span className="shrink-0 text-[#6B7685]">{tx('Best items', 'Đồ chuẩn')}</span>
+            <span className="min-w-0 truncate text-[#D1D5DB]">{carryName}</span>
+            <span className="flex shrink-0 gap-1">
+              {carry.items.slice(0, 3).map((id, i) => (
+                <ItemIcon key={`${id}-${i}`} itemId={id} size="xs" showTooltip={false} />
+              ))}
+            </span>
+          </div>
+        )}
+      </a>
+      <button
+        type="button"
+        onClick={() => void copyCode()}
+        className="absolute bottom-2 left-1.5 inline-flex h-7 items-center gap-1.5 rounded-[6px] px-1.5 text-xs text-[#9CA3AF] hover:bg-[#232B38] hover:text-[#F3F4F6] cursor-pointer transition-colors"
+      >
+        {copied ? <CheckIcon className="size-3.5 text-[#4ADE80]" /> : <CopyIcon className="size-3.5" />}
+        <span>{copied ? tx('Copied', 'Đã chép') : tx('Copy game code', 'Chép mã game')}</span>
+      </button>
+    </div>
   );
 }

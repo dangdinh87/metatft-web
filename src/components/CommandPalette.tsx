@@ -17,7 +17,7 @@ import { openAssistant, preloadAssistantPanel } from './assistant/assistant-even
 import { MetallicTierBadge } from './primitives/MetallicTierBadge';
 import { TraitHexCrest } from './primitives/TraitHexCrest';
 import { hasObservedSample } from '../lib/observed-stats';
-import { PenguAvatar } from './assistant/pengu-mascot';
+import { MascotAvatar } from './common/mascot';
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -233,7 +233,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         }}
         className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] hover:bg-[#1F222B] text-left cursor-pointer transition-colors"
       >
-        <PenguAvatar size={22} className="-my-0.5" />
+        <MascotAvatar size={22} className="-my-0.5" />
         <span className="min-w-0 flex-1 text-xs font-semibold text-[#F3F4F6] truncate">
           {draft
             ? tx('Ask the assistant: "{query}"', 'Hỏi trợ lý: "{query}"', { query: draft })

@@ -1,0 +1,6 @@
+A 3x3 sprite sheet of ONE cute chibi mascot character: exactly the same Choncc as the character reference (chubby teal-blue fluffy dinosaur-cat, cream muzzle and belly, small pointed ears with pink insides, small pink spikes on top of the head, pink claws on the little paws, pink cheek blush, thick dark-brown outline, soft cel shading), on a pure flat white background.
+IMPORTANT: in EVERY cell the head is perfectly front-facing and symmetric, exactly like the center cell of the Choncc sprite sheet reference: no head tilt, no turning, same size, same position, bust only, centered with generous white space. No text, no grid lines.
+Copy the expression layout of the owl reactions reference, cell by cell:
+top row: 1) happy closed eyes (upside-down U curves), gentle closed smile; 2) happy closed eyes with a small red heart floating above the head; 3) happy closed eyes with three small yellow sparkles above the head;
+middle row: 4) surprised: wide round eyes, small round open mouth; 5) starstruck: yellow star-shaped eyes, big open happy mouth; 6) bashful: closed happy eyes, extra strong pink blush, small smile;
+bottom row: 7) sleepy: eyes closed, small blue "z Z Z" floating above the head; 8) dizzy: swirl spiral eyes, wobbly zig-zag mouth; 9) delighted: closed happy eyes, big open laughing mouth.

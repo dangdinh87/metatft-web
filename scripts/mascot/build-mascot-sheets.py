@@ -1,41 +1,43 @@
-"""Turn the two generated 1024px Pengu sheets into transparent 3x3 sprite sheets
-in cv-app's owl format: 750px (250px cells) and 360px (120px cells), webp.
+"""Turn two generated 1024px mascot sheets (look directions + moods) into
+transparent 3x3 sprite sheets in cv-app's owl format: 750px (250px cells) and
+360px (120px cells), webp -> <out>/<name>-{directions,reactions}{,-sm}.webp.
+
+Usage (current mascot, Choncc):
+  python3 build-mascot-sheets.py <directions.png> <reactions.png> public/mascots choncc --mirror-down-right
+--mirror-down-right: the model keeps leaving a faint ghost sparkle on the face in
+  the down-right cell; that cell is rebuilt as a mirror of down-left.
+--wipe-badge: clear Flow's "AI" badge in the bottom-right corner of the reactions
+  sheet (only when it is there and the character does not reach that corner).
 
 - background: flood fill the white from every cell border (enclosed white such as
   the belly stays), shave 1px into the dark outline and feather.
 - specks: foreground blobs under MIN_BLOB px are dropped (sparkles and "z"s are
   far bigger, so they stay).
-- sticker rim: Pengu's navy head vanishes on MetaTFT's near-black page, so a
+- sticker rim: dark outlines vanish on MetaTFT's near-black page, so a
   light rim is laid under the silhouette (like a die-cut sticker).
 - scale: the reactions sheet is drawn bigger than the directions sheet; one
   uniform scale per sheet gives both centre cells the same head width, so a
-  look -> mood swap never changes Pengu's size or position.
+  look -> mood swap never changes the mascot's size or position.
 """
-import sys
+import argparse
 from collections import deque
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-DIR_SRC, REACT_SRC, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+ap = argparse.ArgumentParser()
+ap.add_argument("directions")
+ap.add_argument("reactions")
+ap.add_argument("out")
+ap.add_argument("name")
+ap.add_argument("--mirror-down-right", action="store_true")
+ap.add_argument("--wipe-badge", action="store_true")
+args = ap.parse_args()
 MARK = (255, 0, 255)
 MIN_BLOB = 60
 MARGIN = 70
 RIM = (232, 236, 244)
 RIM_PX = 9  # MaxFilter size at 1024px source (~4px rim); ~2px once scaled to a 250px cell
-
-
-def patch_directions(im):
-    """The model left a faint ghost wedge where the bandana meets the face in the
-    down-right cell (x 848-858, y 819-828 of the 1024px sheet). Rebuild those
-    pixels row by row from the clean pixels either side."""
-    a = np.array(im).astype(float)
-    x0, x1 = 847, 859
-    for y in range(819, 829):
-        for x in range(x0 + 1, x1):
-            t = (x - x0) / (x1 - x0)
-            a[y, x] = a[y, x0] * (1 - t) + a[y, x1] * t
-    return Image.fromarray(a.round().astype("uint8"))
 
 
 def components(mask):
@@ -130,13 +132,15 @@ def place(cl, k, b, cell_px):
     return out
 
 
-d = sheet_cells(patch_directions(Image.open(DIR_SRC).convert("RGB")))
-r = sheet_cells(Image.open(REACT_SRC), wipe=(940, 950, 1023, 1023))
+d = sheet_cells(Image.open(args.directions))
+if args.mirror_down_right:
+    d[8] = d[6].transpose(Image.FLIP_LEFT_RIGHT)
+r = sheet_cells(Image.open(args.reactions), wipe=(940, 950, 1023, 1023) if args.wipe_badge else None)
 bd, br = bbox(d[4]), bbox(r[4])
 ratio = (bd[2] - bd[0]) / (br[2] - br[0])  # reactions -> directions head width
 
 for suffix, cell_px in (("", 250), ("-sm", 120)):
     k = 0.9 * cell_px / max(extent(d), extent(r) * ratio)
-    place(d, k, bd, cell_px).save(f"{OUT}/pengu-directions{suffix}.webp", quality=90, method=6)
-    place(r, k * ratio, br, cell_px).save(f"{OUT}/pengu-reactions{suffix}.webp", quality=90, method=6)
+    place(d, k, bd, cell_px).save(f"{args.out}/{args.name}-directions{suffix}.webp", quality=90, method=6)
+    place(r, k * ratio, br, cell_px).save(f"{args.out}/{args.name}-reactions{suffix}.webp", quality=90, method=6)
 print("ok, reactions scaled by", round(ratio, 3))
