@@ -1,6 +1,6 @@
 """Turn two generated 1024px mascot sheets (look directions + moods) into
 transparent 3x3 sprite sheets in cv-app's owl format: 750px (250px cells) and
-360px (120px cells), webp -> <out>/<name>-{directions,reactions}{,-sm}.webp.
+432px (144px cells), webp -> <out>/<name>-{directions,reactions}{,-sm}.webp.
 
 Usage (current mascot, Choncc):
   python3 build-mascot-sheets.py <directions.png> <reactions.png> public/mascots choncc --mirror-down-right
@@ -139,7 +139,7 @@ r = sheet_cells(Image.open(args.reactions), wipe=(940, 950, 1023, 1023) if args.
 bd, br = bbox(d[4]), bbox(r[4])
 ratio = (bd[2] - bd[0]) / (br[2] - br[0])  # reactions -> directions head width
 
-for suffix, cell_px in (("", 250), ("-sm", 120)):
+for suffix, cell_px in (("", 250), ("-sm", 144)):
     k = 0.9 * cell_px / max(extent(d), extent(r) * ratio)
     place(d, k, bd, cell_px).save(f"{args.out}/{args.name}-directions{suffix}.webp", quality=90, method=6)
     place(r, k * ratio, br, cell_px).save(f"{args.out}/{args.name}-reactions{suffix}.webp", quality=90, method=6)
