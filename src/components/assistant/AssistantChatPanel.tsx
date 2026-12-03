@@ -1,8 +1,10 @@
 /**
  * Floating chat panel (bottom-right popover on desktop, near-full-screen sheet on mobile).
  * Follows the chat pattern (evon ui-ux `components/chat.md`) on DESIGN.md tokens:
- *  - no avatars: the user side is a filled bubble, answers are plain text on the panel
- *  - new chat = "Try asking" suggestions right above the composer, no big greeting
+ *  - no per-message avatars: the user side is a filled bubble, answers are plain text on the panel;
+ *    Pengu sits in the header and his face carries the state (looks up while answering, dizzy on
+ *    an error, asleep while rate-limited)
+ *  - new chat = Pengu (boop-able) in the empty space + suggestions right above the composer
  *  - streaming caret, stop keeps partial text, two-tier error with Retry
  *  - action row (copy / regenerate / report) under each finished answer
  *  - follow the stream only while the reader is at the bottom; otherwise offer a ↓ button
@@ -18,6 +20,7 @@ import { useAssistantComps } from './AssistantCompCard';
 import { useChatScrollAnchor } from './use-chat-scroll-anchor';
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon, FlagIcon, NewChatIcon, StopIcon } from '../common/ui-icons';
 import { useAssistantChat, type ChatBubble } from './use-assistant-chat';
+import { PenguMascot, type MascotMood } from './pengu-mascot';
 import type { ReportTarget } from './ReportToTelegramModal';
 
 const COMPOSER_MAX_HEIGHT = 160;
@@ -121,6 +124,8 @@ export default function AssistantChatPanel({
   const canSend = !over && !limited && draft.trim().length >= ASSISTANT_LIMITS.minPromptChars;
   const isEmpty = messages.length === 0;
   const lastIdx = messages.length - 1;
+  const last = messages[lastIdx];
+  const penguMood: MascotMood | null = limited ? 'sleepy' : last?.role === 'assistant' && last.status === 'error' ? 'dizzy' : null;
 
   const motionProps = reduceMotion
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
@@ -138,7 +143,7 @@ export default function AssistantChatPanel({
       className="fixed z-[45] right-3 bottom-3 sm:right-4 sm:bottom-4 w-[400px] max-w-[calc(100vw-1.5rem)] h-[600px] max-h-[calc(100dvh-1.5rem)] flex flex-col bg-[#0D1117] border border-[#263040] rounded-[14px] shadow-[0_24px_64px_rgba(0,0,0,0.6)] overflow-hidden"
     >
       <header className="flex items-center gap-1 pl-3 pr-2 h-12 shrink-0 bg-[#141A23] border-b border-[#263040]">
-        <img src="/metatft-ai-icon.svg" alt="" width={26} height={26} className="size-[26px] shrink-0" />
+        <PenguMascot size={34} interactive={false} mood={penguMood} look={streaming && !penguMood ? 'up' : undefined} className="-my-1" />
         <div className="ml-1.5 min-w-0 flex-1">
           <h2 className="text-sm font-bold tracking-wide leading-5">
             <span className="text-white">META</span>
@@ -166,6 +171,11 @@ export default function AssistantChatPanel({
           aria-live="polite"
           aria-busy={streaming}
         >
+          {isEmpty && (
+            <div className="grid h-full place-items-center">
+              <PenguMascot size={96} />
+            </div>
+          )}
           <ol ref={listRef} className="space-y-5">
             {messages.map((m, idx) =>
               m.role === 'user' ? (
