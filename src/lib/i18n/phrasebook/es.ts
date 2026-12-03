@@ -1419,5 +1419,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Search comps by unit, trait or item": "Buscar comps por unidad, rasgo u objeto",
   "Unit, trait, item…": "Unidad, rasgo, objeto…",
   "Click to switch to: {next}": "Haz clic para cambiar a: {next}",
-  "Order: {now}. Switch to: {next}": "Orden: {now}. Cambiar a: {next}"
+  "Order: {now}. Switch to: {next}": "Orden: {now}. Cambiar a: {next}",
+  "Ask now": "Preguntar ahora",
+  "Comps, items and augments for the current patch.": "Comps, objetos y aumentos del parche actual.",
+  "TFT stats for the current patch.": "Estadísticas de TFT del parche actual.",
 };

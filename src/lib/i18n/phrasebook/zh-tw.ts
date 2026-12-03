@@ -1419,5 +1419,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Search comps by unit, trait or item": "依英雄、羈絆或裝備搜尋陣容",
   "Unit, trait, item…": "英雄、羈絆、裝備…",
   "Click to switch to: {next}": "點擊切換為：{next}",
-  "Order: {now}. Switch to: {next}": "排序：{now}。切換為：{next}"
+  "Order: {now}. Switch to: {next}": "排序：{now}。切換為：{next}",
+  "Ask now": "立即詢問",
+  "Comps, items and augments for the current patch.": "目前版本的陣容、裝備與強化符文。",
+  "TFT stats for the current patch.": "目前版本的聯盟戰棋數據。",
 };
