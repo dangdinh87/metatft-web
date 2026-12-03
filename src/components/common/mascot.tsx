@@ -49,9 +49,16 @@ const DIZZY_WINDOW = 1600;
 const DIZZY_END = 1100;
 const BLINK_MS = 140;
 const TAP_LOOK_MS = 1600;
-// Cells cross-fade instead of snapping, so a head turn reads as motion.
-const TURN_FADE_MS = 140;
-const FACE_FADE = 'opacity 80ms ease';
+// Cells swap instantly: a cross-fade showed two faces at once and read as the picture blinking.
+// The motion comes from LEAN instead: the whole body eases toward the pointer continuously, so the
+// discrete cell swap lands inside a smooth movement. Distances in px from the mascot's centre.
+const LEAN_REACH = 280; // pointer distance that gives the full lean
+const LEAN_SHIFT_X = 5; // % of size
+const LEAN_SHIFT_Y = 3; // % of size
+const LEAN_TILT = 6; // degrees
+const LEAN_EASE = 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+// A tiny squash on each head turn so the swap has a physical beat.
+const TURN: Keyframe[] = [{ transform: 'scale(0.97, 1.03)' }, { transform: 'scale(1, 1)' }];
 
 const BREATHE: Keyframe[] = [{ transform: 'translateY(0) scale(1, 1)' }, { transform: 'translateY(-1.5%) scale(1.01, 0.995)' }];
 const HOP: Keyframe[] = [
@@ -131,8 +138,7 @@ export function Mascot({
   const squashRef = useRef<HTMLSpanElement>(null);
   const hopRef = useRef<HTMLSpanElement>(null);
   const breatheRef = useRef<HTMLSpanElement>(null);
-  const turnFromRef = useRef<HTMLSpanElement>(null);
-  const turnToRef = useRef<HTMLSpanElement>(null);
+  const leanRef = useRef<HTMLSpanElement>(null);
   const timersRef = useRef<number[]>([]);
   const boopsRef = useRef({ count: 0, at: 0 });
   const [direction, setDirection] = useState<Direction>('center');
@@ -170,6 +176,10 @@ export function Mascot({
     let sector = -1;
     let pointer: { x: number; y: number } | null = null;
     let frame = 0;
+    const lean = (nx: number, ny: number) => {
+      const el = leanRef.current;
+      if (el) el.style.transform = `translate(${nx * LEAN_SHIFT_X}%, ${ny * LEAN_SHIFT_Y}%) rotate(${nx * LEAN_TILT}deg)`;
+    };
 
     // getBoundingClientRect forces layout: measure at most once per frame.
     const aim = () => {
@@ -179,6 +189,9 @@ export function Mascot({
       const box = root.getBoundingClientRect();
       const dx = pointer.x - (box.left + box.width / 2);
       const dy = pointer.y - (box.top + box.height / 2);
+      // Continuous lean toward the pointer (eased by LEAN_EASE), independent of the 8 cells.
+      const clamp = (v: number) => Math.max(-1, Math.min(1, v / LEAN_REACH));
+      lean(clamp(dx), clamp(dy));
       if (Math.hypot(dx, dy) < DEAD_ZONE) {
         sector = -1;
         setDirection('center');
@@ -204,6 +217,7 @@ export function Mascot({
       settle = window.setTimeout(() => {
         sector = -1;
         setDirection('center');
+        lean(0, 0);
       }, TAP_LOOK_MS);
     };
 
@@ -216,6 +230,7 @@ export function Mascot({
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settle);
+      lean(0, 0);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('pointerdown', onTap);
@@ -247,17 +262,12 @@ export function Mascot({
     };
   }, [idle]);
 
-  // Head turn: the cell being left fades out while the new one fades in.
+  // Head turn: the cell has already swapped; give it a small squash beat.
   const lastFacing = useRef(facing);
   useEffect(() => {
-    const prev = lastFacing.current;
+    if (lastFacing.current === facing) return;
     lastFacing.current = facing;
-    const from = turnFromRef.current;
-    const to = turnToRef.current;
-    if (prev === facing || !from || !to || reducedMotion()) return;
-    Object.assign(from.style, cell(DIRECTIONS.indexOf(prev)));
-    from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TURN_FADE_MS, fill: 'forwards' });
-    to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TURN_FADE_MS });
+    if (!reducedMotion()) squashRef.current?.animate(TURN, { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   }, [facing]);
 
   // Idle breathing, and a small hop whenever the caller hands over a new mood.
@@ -334,31 +344,37 @@ export function Mascot({
     >
       <span ref={hopRef} style={{ display: 'block', width: '100%', height: '100%', transformOrigin: '50% 90%' }}>
         <span ref={breatheRef} style={{ display: 'block', width: '100%', height: '100%', transformOrigin: '50% 90%' }}>
-          <span
-            ref={squashRef}
-            style={{
-              position: 'relative',
-              display: 'block',
-              width: '100%',
-              height: '100%',
-              transformOrigin: '50% 78%',
-              opacity: ready ? 1 : 0,
-              transition: 'opacity 0.18s ease',
-            }}
-          >
-            <span style={{ ...layer, opacity: reaction ? 0 : 1, transition: FACE_FADE }}>
-              <span ref={turnFromRef} style={{ ...layer, backgroundImage: `url(${sheets.directions})`, opacity: 0 }} />
-              <span ref={turnToRef} style={{ ...layer, backgroundImage: `url(${sheets.directions})`, ...cell(DIRECTIONS.indexOf(facing)) }} />
-            </span>
+          <span ref={leanRef} style={{ display: 'block', width: '100%', height: '100%', transformOrigin: '50% 85%', transition: LEAN_EASE }}>
             <span
+              ref={squashRef}
               style={{
-                ...layer,
-                backgroundImage: `url(${sheets.reactions})`,
-                ...cell(REACTIONS.indexOf(reaction ?? 'blink')),
-                opacity: reaction ? 1 : 0,
-                transition: FACE_FADE,
+                position: 'relative',
+                display: 'block',
+                width: '100%',
+                height: '100%',
+                transformOrigin: '50% 78%',
+                opacity: ready ? 1 : 0,
+                transition: 'opacity 0.18s ease',
               }}
-            />
+            >
+              {/* Both layers stay mounted (sheets decoded up front) and swap by visibility, never a fade. */}
+              <span
+                style={{
+                  ...layer,
+                  backgroundImage: `url(${sheets.directions})`,
+                  ...cell(DIRECTIONS.indexOf(facing)),
+                  visibility: reaction ? 'hidden' : 'visible',
+                }}
+              />
+              <span
+                style={{
+                  ...layer,
+                  backgroundImage: `url(${sheets.reactions})`,
+                  ...cell(REACTIONS.indexOf(reaction ?? 'blink')),
+                  visibility: reaction ? 'visible' : 'hidden',
+                }}
+              />
+            </span>
           </span>
         </span>
       </span>
