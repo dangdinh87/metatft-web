@@ -40,6 +40,7 @@ import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import type { DetailPageCommonProps } from './detailTypes';
 import { SECTION, ROW_HOVER, placeColor, deltaColor, SectionHead, Stat, PlaceBars, cleanDescLines } from './detail-ui';
+import { Mascot } from '../common/mascot';
 
 /* ---------- Surfaces and small shared pieces (DESIGN.md) ---------- */
 
@@ -516,6 +517,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           <span>{tx('Back', 'Quay lại')}</span>
         </button>
         <div className="py-6 text-center text-[13px] font-semibold text-[#F3F4F6]">
+          <Mascot size={64} mood="surprised" className="mx-auto mb-3" />
           {tx('Augment not found in Set {set}', 'Không tìm thấy lõi công nghệ trong Mùa {set}', { set: tftData.setNumber })}
         </div>
       </div>

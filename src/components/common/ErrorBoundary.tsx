@@ -1,6 +1,7 @@
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { isChunkLoadError, reloadOnceForChunkError } from '../../lib/chunk-reload';
+import { Mascot } from './mascot';
 
 /**
  * Catches render errors in one page so a bad payload does not blank the whole app.
@@ -46,6 +47,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         role="alert"
         className="rounded-[10px] bg-[#181B22] px-5 py-8 text-center"
       >
+        <Mascot size={64} mood="dizzy" className="mx-auto mb-3" />
         <h2 className="text-[15px] font-semibold text-[#F3F4F6]">
           {tx('This page failed to load', 'Trang này không tải được')}
         </h2>

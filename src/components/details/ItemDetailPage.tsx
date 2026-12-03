@@ -44,6 +44,7 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import type { DetailPageCommonProps } from './detailTypes';
 import { SECTION, SECTION_FLUSH, ROW_HOVER, placeColor, deltaColor, EstimatedTag, SectionHead, Stat, PlaceBars, cleanDescLines } from './detail-ui';
 import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
+import { Mascot } from '../common/mascot';
 
 const CATEGORY_ORDER: readonly ItemCategory[] = [
   'craftable',
@@ -871,6 +872,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
           <span className="text-[11px] text-[#848B98] truncate">{id}</span>
         </div>
         <div className="py-6 text-center space-y-1.5">
+          <Mascot size={64} mood="surprised" className="mx-auto mb-3" />
           <div className="text-[13px] font-semibold text-[#F3F4F6]">
             {tx('Item not found in Set {set}', 'Không tìm thấy trang bị trong dữ liệu Mùa {set}', { set: tftData.setNumber })}
           </div>

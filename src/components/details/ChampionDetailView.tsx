@@ -28,6 +28,7 @@ import { UnitLiveItems, UnitPatchTrendBlock } from './UnitLiveStats';
 import { EntityLink } from '../common/EntityLink';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { TraitTierChip } from '../primitives/TraitTierChip';
+import { Mascot } from '../common/mascot';
 
 /**
  * Champion detail, info-first (layout after DataTFT's unit page):
@@ -209,6 +210,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
   if (!champ) {
     return (
       <div className="py-16 text-center">
+        <Mascot size={64} mood="surprised" className="mx-auto mb-3" />
         <p className="text-[14px] text-[#E5E7EB]">{tx('Champion not found', 'Không tìm thấy tướng')}</p>
         <button
           type="button"
