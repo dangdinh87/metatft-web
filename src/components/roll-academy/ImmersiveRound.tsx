@@ -3,6 +3,7 @@ import { calculateSynergies } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { getAcademyAsset } from '../../lib/roll-academy/academy-assets';
+import type { ArenaLootDrop } from '../../lib/roll-academy/arena-loot';
 import { arenaById, DEFAULT_ARENA_ID, SEASON_ART } from '../../lib/roll-academy/arenas';
 import { getOwnedCopies, getRemainingMs } from '../../lib/roll-academy/engine';
 import { planPurchase } from '../../lib/roll-academy/inventory';
@@ -12,8 +13,8 @@ import { AcademyArtwork, AcademyAssetImage, costStyle } from './AcademyArtwork';
 import { AcademyEconomy } from './AcademyEconomy';
 import { AcademyShopBand } from './AcademyShopBand';
 import { AcademyLobby, rivalName } from './AcademyLobby';
-import { AcademyArmories, AcademyItemBench, AcademyItemIcon, AcademyLoot, equippedAcademyItems, itemActionMessage, useAcademyItems } from './AcademyItems';
-import { AcademyTacticianToggle, AcademyTacticianToken, useTrainingTactician } from './AcademyTactician';
+import { AcademyArmories, AcademyItemBench, AcademyItemIcon, equippedAcademyItems, itemActionMessage, useAcademyItems } from './AcademyItems';
+import { AcademyArenaPlay, AcademyLootControls } from './AcademyTactician';
 import { EnterFullscreenIcon, ExitFullscreenIcon, MenuIcon, NoticeIcon } from './academy-icons';
 import { AcademyStars, academyModeName, clockLabel, useAcademyNames } from './academy-display';
 import { useFitText } from './academy-fit';
@@ -99,12 +100,16 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   const [leaving, setLeaving] = useState<readonly (ShopOffer | null)[] | null>(null);
   const [focused, setFocused] = useState<UnitLocation | null>(null);
   const [tagPos, setTagPos] = useState<{ x: number; y: number } | null>(null);
+  const [directLoot, setDirectLoot] = useState(false);
   const arenaBox = useRef<HTMLDivElement>(null);
+  const arenaTable = useRef<HTMLDivElement>(null);
   const toastId = useRef(0);
   const motionId = useRef(0);
   const goldDelay = useRef(0);
   const leaveTimer = useRef(0);
   const lastShop = useRef({ version: session.player.shopVersion, shop: session.player.shop });
+  const latestItemInventory = useRef(session.items?.inventory);
+  useLayoutEffect(() => { latestItemInventory.current = session.items?.inventory; }, [session.items?.inventory]);
   // Motion is cosmetic: reduced-motion, the effects setting and low quality each switch it off without touching state
   const motion = settings.effects && settings.quality !== 'low' && !prefersReducedMotion();
   const viewing = scout !== null ? session.opponents[scout] : session.player;
@@ -175,10 +180,12 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   const run = (action: AcademyAction) => {
     const plan = motion ? planMotion(action) : null;
     const itemOrigin = motion ? itemMotionOrigin(action) : null;
+    const previousItems = latestItemInventory.current;
     const effect = action.type === 'useItem' ? session.items?.inventory.find((item) => item.id === action.itemId)?.itemId : undefined;
     const effectType = effect && session.items?.definitions[effect]?.effect;
     goldDelay.current = 0;
     const next = onAction(action);
+    latestItemInventory.current = next.items?.inventory;
     if (!next.lastResult.ok) showFeedback(explain(next.lastResult.reason, next.player.level));
     else if (action.type === 'combineItems' || (action.type === 'equipItem'
       && (next.items?.metrics.itemsCombined ?? 0) > (session.items?.metrics.itemsCombined ?? 0))) {
@@ -206,7 +213,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
     if (moved && plan) setFlights(previous => [...previous, ...plan.flights]);
     const itemDestination = itemOrigin && chip(rectOf(root.current?.querySelector('.ra2-gear')), 25);
     if (itemOrigin && itemDestination && next.lastResult.ok && next.status === 'active') {
-      const prevIds = new Set(session.items?.inventory.map(({ id }) => id));
+      const prevIds = new Set(previousItems?.map(({ id }) => id));
       const added = (next.items?.inventory ?? []).filter(({ id }) => !prevIds.has(id)).slice(0, 4);
       if (added.length) {
         const burst = added.map(({ itemId }) => ({ id: ++motionId.current, itemId, from: itemOrigin, to: itemDestination }));
@@ -216,13 +223,14 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
     return next;
   };
 
-  function openArmory(armoryId: string, keyboard: boolean) {
-    const next = run({ type: 'openArmory', armoryId });
-    if (next.lastResult.ok && keyboard) {
+  function collectArenaDrop(drop: ArenaLootDrop, keyboard: boolean) {
+    const next = run(drop.kind === 'armory' ? { type: 'openArmory', armoryId: drop.id } : { type: 'collectLoot', orbId: drop.id });
+    if (next.lastResult.ok && keyboard && drop.kind === 'armory') {
       requestAnimationFrame(() => {
-        root.current?.querySelector<HTMLButtonElement>(`[data-armory-panel="${CSS.escape(armoryId)}"] button`)?.focus();
+        root.current?.querySelector<HTMLButtonElement>(`[data-armory-panel="${CSS.escape(drop.id)}"] button`)?.focus();
       });
     }
+    return next;
   }
   const dropFlight = useCallback((id: number) => setFlights(previous => previous.filter(flight => flight.id !== id)), []);
   // A shortcut flashes its button like a click would, so the keyboard and the mouse feel the same
@@ -231,7 +239,6 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   }, [motion]);
   const itemInput = useAcademyItems(session, menuOpen || scout !== null, run, showFeedback);
   const input = useAcademyInput(session, settings, menuOpen || scout !== null, run, onLift, refuse, flash, Boolean(itemInput.picked));
-  const tactician = useTrainingTactician(arenaBox, menuOpen || scout !== null, motion, (orbId) => run({ type: 'collectLoot', orbId }));
 
   // A roll swaps the whole row: remember what was on it so it can slide out while the new row deals in
   const shopVersion = session.player.shopVersion;
@@ -323,8 +330,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
       onBlur={() => setFocused(null)}
       onClick={(event) => {
         if (itemInput.clickUnit(point, event.detail > 0)) return;
-        if (tactician.enabled && !unit && !chosen && zone === 'board') tactician.move(event.currentTarget);
-        else input.click(point);
+        input.click(point);
       }}
     >{unit && <UnitPiece key={`${unit.championId}-${unit.stars}`} rules={session.rules} unit={unit} cost={session.champions[unit.championId]?.cost}
       label={name(unit.championId)} equipment={equipment} definitions={definitions}
@@ -397,12 +403,9 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
               {scout === null ? tx('Your board', 'Sân của bạn') : `${rivalName(scout)} · ${tx('Read only', 'Chỉ xem')}`}
               <b>{countBoard(viewing)}/{viewing.level}</b>
             </div>
-            {session.items && scout === null && <>
-              <AcademyLoot items={session.items} disabled={menuOpen} motion={motion} collect={tactician.pickup} open={openArmory} />
-              {session.items.orbs.length > 0 && <AcademyTacticianToggle enabled={tactician.enabled} disabled={menuOpen} onToggle={tactician.toggle} />}
-            </>}
+            {session.items && scout === null && <AcademyLootControls direct={directLoot} onToggle={() => setDirectLoot(previous => !previous)} />}
           </div>
-          <div className="ra2-table">
+          <div className="ra2-table" ref={arenaTable} data-arena-movement={Boolean(session.items) && scout === null ? true : undefined}>
             <div className="ra2-far" aria-hidden="true">{[0,1].map(row => <div className="ra2-hex-row" key={row}>
               {Array.from({ length: 7 }, (_, index) => <span className="ra2-distant" key={index} />)}
             </div>)}</div>
@@ -411,12 +414,13 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
                 {Array.from({ length: 7 }, (_, column) => slot('board', row * 7 + column))}
               </div>)}
             </div>
+            {session.items && <AcademyArenaPlay arena={arenaTable} session={session} items={session.items} direct={directLoot}
+              blocked={menuOpen || scout !== null} hidden={scout !== null} motion={motion} collect={collectArenaDrop} />}
           </div>
           <div className="ra2-bench" aria-label={tx('Bench', 'Hàng chờ')}>
             <span className="ra2-bench-count">{viewing.bench.filter(Boolean).length}/9</span>
             {viewing.bench.map((_, index) => slot('bench', index))}
           </div>
-          {tactician.enabled && scout === null && <AcademyTacticianToken position={tactician.position} pending={tactician.pending} motion={motion} />}
           {tagUnit && tagPos && <span className="ra2-tag" style={{ left: tagPos.x, top: tagPos.y }} aria-hidden="true">
             {tagItem ? tx('Combines into {item}', 'Ghép thành {item}', { item: locName(tagItem) }) : name(tagUnit.championId)}
           </span>}

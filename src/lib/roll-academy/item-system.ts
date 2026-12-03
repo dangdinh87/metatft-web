@@ -1,5 +1,6 @@
 import { copiesForStars, type PurchasePlacement } from './inventory';
 import { createAcademyArmories, planAcademyArmory } from './item-armory';
+import { academyLootRestAt } from './arena-loot';
 import { readAcademyReforgePools, rollAcademyReforge, type AcademyReforgeResult } from './item-reforge';
 import { hashSeed, nextRandomState } from './seed';
 import type {
@@ -141,11 +142,12 @@ export function createAcademyItems(state: Session): AcademyItemsState | undefine
 
   const items: AcademyItemsState = {
     definitions, recipes: buildRecipeIndex(definitions), inventory: [], equipped: {}, orbs: [],
-    armories: createAcademyArmories(state, definitions), reforgePools: readAcademyReforgePools(state, definitions),
+    armories: createAcademyArmories(state, definitions), pickups: [], reforgePools: readAcademyReforgePools(state, definitions),
     inventoryCapacity: ACADEMY_ITEM_BENCH_CAPACITY, nextItemId: 1, nextUnitId: 1,
     metrics: {
       orbsCollected: 0, lootGold: 0, itemsCombined: 0, itemsEquipped: 0, itemsRemoved: 0, starsGained: 0, invalidActions: 0,
-      invalidEquips: 0, resourceRefusals: 0, unitMoves: 0, armoriesOpened: 0, armoryItemsChosen: 0, reforges: 0, goldenRemoverUses: 0,
+      invalidEquips: 0, resourceRefusals: 0, unitMoves: 0, armoriesOpened: 0, armoryItemsChosen: 0, reforges: 0,
+      goldenRemoverUses: 0, consumableUses: 0,
     },
   };
   if (setup.goldenRemoverConvertsTo !== undefined) {
@@ -180,7 +182,7 @@ export function createAcademyItems(state: Session): AcademyItemsState | undefine
   const orbIds = new Set<string>();
   let configuredGold = state.player.gold;
   for (const { id, label, labelEn, kind, reward, rewards } of setup.loot ?? []) {
-    if (!id || orbIds.has(id) || (kind !== 'orb' && kind !== 'box')
+    if (!id || orbIds.has(id) || items.armories.some(armory => armory.id === id) || (kind !== 'orb' && kind !== 'box')
       || (reward ? rewards !== undefined : !rewards?.length)) {
       throw new RangeError(`Invalid or duplicate practice loot: ${id}`);
     }
@@ -191,6 +193,12 @@ export function createAcademyItems(state: Session): AcademyItemsState | undefine
     configuredGold += selected.gold;
     if (!Number.isSafeInteger(configuredGold)) throw new RangeError('Practice loot gold exceeds numeric capacity');
     items.orbs.push({ id, label, labelEn, kind, collected: false, reward: selected });
+  }
+  for (const [id, spawnAt] of Object.entries(setup.arenaLoot ?? {})) {
+    if (!Number.isSafeInteger(spawnAt) || !Number.isSafeInteger(academyLootRestAt(spawnAt)) || spawnAt < 0
+      || (!orbIds.has(id) && !items.armories.some(armory => armory.id === id))) {
+      throw new RangeError(`Invalid practice arena drop: ${id}`);
+    }
   }
   for (const target of setup.equipmentTargets ?? []) {
     if (!Object.hasOwn(state.champions, target.championId) || !target.itemIds.length
@@ -312,6 +320,7 @@ export function applyAcademyItemAction(state: Session, action: AcademyItemAction
       if (action.expectedUnit && unitAt(state, action.to) !== action.expectedUnit) return reject('staleUnit');
       const plan = planUse(state, action.itemId, action.to);
       if (!plan.ok) return plan;
+      next.metrics.consumableUses++;
       next.equipped = { ...items.equipped };
       delete next.equipped[plan.owner];
       const stock = plan.effect === 'golden-item-remover' ? items.inventory : items.inventory.filter(item => item !== plan.consumable);
@@ -337,12 +346,15 @@ export function applyAcademyItemAction(state: Session, action: AcademyItemAction
     case 'collectLoot': {
       const orb = items.orbs.find(entry => entry.id === action.orbId);
       if (!orb || orb.collected) return reject('lootUnavailable');
+      const spawnAt = state.scenario.itemSetup?.arenaLoot?.[orb.id];
+      if (spawnAt !== undefined && state.elapsedMs < academyLootRestAt(spawnAt)) return reject('lootUnavailable');
       if (items.inventory.length + orb.reward.itemIds.length > items.inventoryCapacity) return reject('itemCapacity');
       if (!Number.isSafeInteger(state.player.gold + orb.reward.gold)) return reject('invalid');
       grantItems(next, orb.reward.itemIds, 'loot');
       next.orbs = items.orbs.map(entry => entry === orb ? { ...entry, collected: true } : entry);
       next.metrics.orbsCollected++;
       next.metrics.lootGold += orb.reward.gold;
+      next.pickups = [...items.pickups, { id: orb.id, elapsedMs: state.elapsedMs }];
       state.player.gold += orb.reward.gold;
       break;
     }
@@ -351,6 +363,7 @@ export function applyAcademyItemAction(state: Session, action: AcademyItemAction
       if (!plan.ok) return plan;
       next.armories = items.armories.map(armory => armory === plan.armory ? { ...armory, status: 'open' } : armory);
       next.metrics.armoriesOpened++;
+      next.pickups = [...items.pickups, { id: plan.armory.id, elapsedMs: state.elapsedMs }];
       break;
     }
     case 'chooseArmoryItem': {

@@ -83,8 +83,8 @@ export function RealisticSetup({ rules, roster, disabled, onStart }: {
 
   return <section className="ra-realistic" aria-labelledby="ra-realistic-title">
     <h2 id="ra-realistic-title">{tx('Realistic Roll Down', 'Roll thực chiến')}</h2>
-    <p>{tx('Roll, open loot and equip your units under a timer. The item bench sits to the left of your board.',
-      'Roll, mở cầu và gắn đồ trong thời gian giới hạn. Kho trang bị nằm bên trái sân đấu.')}</p>
+    <p>{tx('Right-click to move your tactician and walk over loot while you roll and equip your units.',
+      'Dùng chuột phải để linh thú chạy qua cầu và nhặt đồ trong lúc roll, ghép và gắn trang bị.')}</p>
     <form onSubmit={submit}>
       <div className="ra-realistic-presets" aria-label={tx('Practice scenarios', 'Kịch bản luyện tập')}>
         {REALISTIC_PRESETS.map(preset => <button type="button" key={preset.id} data-realistic-preset={preset.id}

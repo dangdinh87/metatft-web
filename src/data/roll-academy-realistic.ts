@@ -25,6 +25,8 @@ export interface RealisticDraft {
   startingItems: string[];
   loot: string[];
   armories?: string[];
+  /** Spread available drops over reproducible scenario waves. */
+  lootWaves?: boolean;
   equipment: { championId: string; itemId: string }[];
 }
 
@@ -128,6 +130,14 @@ export const REALISTIC_PRESETS: readonly Preset[] = [
     startingItems: [GOLDEN_REMOVER, REFORGER, sword, cloak, chain, bow], loot: ['gold', 'tools'], armories: ['components', 'completed'],
     equipment: [{ championId: katarina, itemId: bloodthirster }, { championId: katarina, itemId: titans }],
   } },
+  { id: 'arena-loot', vi: 'Roll và nhặt cầu 4-2', en: '4-2 roll & loot', draft: {
+    level: 8, gold: 72, seconds: 75, difficulty: 'standard', lobby: 'dynamic', opponentCount: 2,
+    targetIds: [jhin, leona], targetStars: 2,
+    startingUnits: [unit(neeko), unit(jhin, 'bench'), unit(jhin, 'bench'), unit(leona, 'bench')],
+    startingItems: [sword, glove, chain, cloak],
+    loot: ['gold', 'carry', 'frontline', 'variation', 'tools'], armories: ['components', 'completed'], lootWaves: true,
+    equipment: [{ championId: jhin, itemId: edge }],
+  } },
 ];
 
 export function realisticDraft(preset = REALISTIC_PRESETS[0]): RealisticDraft {
@@ -160,6 +170,9 @@ export function buildRealisticScenario(rules: AcademyRules, roster: readonly Aca
     if (!armory) throw new RangeError('Unknown training armory');
     return { ...armory, id: `${id}-${index}` };
   });
+  const drops = [...loot, ...armories];
+  const waveInterval = Math.min(6_000, Math.floor(draft.seconds * 550 / Math.max(1, drops.length - 2)));
+  const arenaLoot = draft.lootWaves ? Object.fromEntries(drops.map(({ id }, index) => [id, Math.max(0, index - 1) * waveInterval])) : undefined;
 
   return buildScenario(rules, {
     mode: draft.lobby === 'contested' ? 'contested' : 'rolldown', lobby: draft.lobby,
@@ -167,7 +180,7 @@ export function buildRealisticScenario(rules: AcademyRules, roster: readonly Aca
     difficulty: draft.difficulty, opponentCount: draft.lobby === 'free' ? 0 : draft.opponentCount,
     durationMs: draft.seconds * 1_000,
     itemSetup: {
-      catalog, startingUnits, startingItems: draft.startingItems, loot, armories,
+      catalog, startingUnits, startingItems: draft.startingItems, loot, armories, ...(arenaLoot && { arenaLoot }),
       reforgePools: trainingReforgePools, goldenRemoverConvertsTo: REFORGER,
       equipmentTargets: Array.from(goals, ([championId, itemIds]) => ({ championId, itemIds, minStars: draft.targetStars })),
     },

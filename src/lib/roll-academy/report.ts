@@ -1,4 +1,5 @@
 import { getPoolSnapshot } from './engine';
+import { academyLootRestAt } from './arena-loot';
 import { copiesForStars } from './inventory';
 import { interestFor, SET19_ECONOMY } from './rules';
 import { hashSeed } from './seed';
@@ -67,11 +68,15 @@ function buildItemReport(state: Session) {
   });
   const boardTargets = state.scenario.targetIds.filter(id => board.some(unit => unit?.championId === id
     && unit.stars >= state.scenario.targetStars)).length;
+  const lootDelays = items.pickups.map(({ id, elapsedMs }) =>
+    Math.max(0, elapsedMs - academyLootRestAt(state.scenario.itemSetup?.arenaLoot?.[id] ?? 0)));
   return {
     ...items.metrics, goals, boardTargets, targetCount: state.scenario.targetIds.length, deliberateSkips: state.metrics.deliberateSkips,
     remainingMs: Math.max(0, (state.scenario.durationMs ?? state.elapsedMs) - state.elapsedMs),
     inventory: items.inventory.map(item => item.itemId),
     unresolvedRewards: items.orbs.filter(orb => !orb.collected).length + items.armories.filter(armory => armory.status !== 'resolved').length,
+    groundDropsLeft: items.orbs.filter(orb => !orb.collected).length + items.armories.filter(armory => armory.status === 'ready').length,
+    medianPickupDelayMs: median(lootDelays), lastPickupAtMs: items.pickups.at(-1)?.elapsedMs ?? null,
     selectedItems: items.armories.flatMap(armory => armory.chosenItemId ? [armory.chosenItemId] : []),
   };
 }

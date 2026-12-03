@@ -1,0 +1,101 @@
+.ra3-loot-controls { display:flex; align-items:center; gap:6px; color:#cbdaf2; font-size:11px; }
+.ra3-move-hint,.ra3-direct-loot {
+  padding:3px 8px; border-radius:7px; background:#0b1730e8; color:inherit; white-space:nowrap;
+}
+.ra3-direct-loot { border:1px solid #7991ad; }
+.ra3-direct-loot[aria-pressed="true"] { color:#e1fff0; border-color:#9cd6b0; background:#194637; }
+.ra3-direct-loot:focus-visible,.ra3-drop-button:focus-visible { outline:2px solid #fff4bb; outline-offset:3px; }
+
+.ra3-arena-play { position:absolute; inset:0; z-index:4; pointer-events:none; }
+.ra3-arena-play[hidden],.ra3-waypoint[hidden] { display:none; }
+.ra3-waypoint,.ra3-drop,.ra3-tactician { position:absolute; left:0; top:0; }
+.ra3-waypoint,.ra3-tactician { will-change:transform; }
+.ra3-waypoint::before {
+  content:""; display:block; width:22px; height:13px; translate:-50% -50%;
+  border:2px solid #9affe3; border-radius:50%; background:#9affe33b; box-shadow:0 0 9px #182c42;
+}
+.ra3-waypoint::after {
+  content:""; position:absolute; width:6px; height:6px; top:-3px; left:-3px;
+  border-radius:50%; background:#c4ffee;
+}
+.ra3-drop { --loot-accent:#7ed7ff; --loot-mid:#266aa8; width:0; height:0; }
+.ra3-drop[data-prize="gold"] { --loot-accent:#ffdb79; --loot-mid:#8b601b; }
+.ra3-drop[data-prize="gear"] { --loot-accent:#ffa276; --loot-mid:#8c4935; }
+.ra3-drop[data-prize="mixed"] { --loot-accent:#98ffe3; --loot-mid:#32876c; }
+.ra3-drop[data-prize="armory"] { --loot-accent:#dfb6ff; --loot-mid:#6d469c; }
+.ra3-drop[data-phase="waiting"],.ra3-drop[data-phase="collected"] { visibility:hidden; }
+.ra3-drop-shadow {
+  position:absolute; display:block; left:-16px; top:-5px; width:32px; height:11px; border-radius:50%;
+  background:#050511bd; box-shadow:0 0 5px #090717b5; opacity:.9;
+}
+.ra3-drop:is([data-phase="dropping"],[data-phase="bouncing"]) .ra3-drop-shadow { opacity:.55; }
+.ra3-drop-button {
+  position:absolute; bottom:0; left:0; width:clamp(29px,3.3vh,37px); height:clamp(29px,3.3vh,37px);
+  display:grid; place-items:center; padding:2px; transform:translate(-50%,calc(2px - var(--loot-height,0px)));
+  isolation:isolate; border:0; border-radius:50%; background:none; color:var(--loot-accent);
+  pointer-events:none;
+}
+.ra3-drop-button:not(:disabled) { pointer-events:auto; cursor:pointer; }
+.ra3-drop-button:not(:disabled):hover,.ra3-drop-button:focus-visible { filter:brightness(1.25); }
+.ra3-drop-spark {
+  position:absolute; z-index:-1; inset:1px; border-radius:50%;
+  background:radial-gradient(ellipse,var(--loot-accent),transparent 70%); opacity:.4;
+}
+.ra3-drop-art {
+  width:100%; height:100%; fill:var(--loot-mid); stroke:currentColor; stroke-width:1.75; stroke-linejoin:round;
+  filter:drop-shadow(0 1px 2px #080918) drop-shadow(0 0 3px var(--loot-accent));
+}
+.ra3-drop[data-prize="gold"] .ra3-drop-art path,.ra3-drop[data-prize="item"] .ra3-drop-art path,
+.ra3-drop[data-prize="gear"] .ra3-drop-art path,.ra3-drop[data-prize="mixed"] .ra3-drop-art path { fill:currentColor; }
+.ra3-drop[data-full="true"] .ra3-drop-shadow { background:#7d190b; outline:1px solid #ffb092; }
+.ra3-drop[data-phase="collecting"] { pointer-events:none; }
+.ra3-drop[data-phase="collecting"] .ra3-drop-button { animation:ra3-loot-collect .24s ease-out forwards; }
+.ra3-drop[data-phase="collecting"] .ra3-drop-shadow { opacity:0; }
+@keyframes ra3-loot-collect {
+  0% { opacity:1; scale:1; }
+  38% { opacity:.92; scale:1.25; }
+  100% { opacity:0; scale:.62; translate:0 -24px; }
+}
+
+.ra3-tactician { width:0; height:0; color:#d9fff5; }
+.ra3-tactician-shadow {
+  position:absolute; left:-17px; top:-5px; width:34px; height:12px; border-radius:50%;
+  background:#020917d6; box-shadow:0 0 5px #050a1f; opacity:.88;
+}
+.ra3-tactician-pose {
+  position:absolute; left:-19px; bottom:-2px; width:38px; height:32px;
+  transform-origin:50% 85%; --heading:1; transform:scaleX(var(--heading));
+}
+.ra3-tactician[data-facing="left"] .ra3-tactician-pose { --heading:-1; }
+.ra3-tactician-body {
+  position:absolute; right:2px; bottom:1px; width:28px; height:23px; display:flex;
+  align-items:center; justify-content:end; gap:3px; padding:2px 4px 0 0;
+  border:2px solid #c6fff3; border-radius:61% 66% 43% 54%;
+  background:radial-gradient(circle at 70% 33%,#a3e8eb,#427e93 66%,#275063 98%);
+  box-shadow:0 2px 4px #0c2030e6,inset 0 -4px 0 #274c7852;
+}
+.ra3-tactician-body i { display:block; width:3px; height:5px; border-radius:50%; background:#06172f; }
+.ra3-tactician-crest,.ra3-tactician-tail {
+  position:absolute; display:block; border:2px solid #a7f8df; background:#55a9a7;
+}
+.ra3-tactician-crest { top:1px; left:13px; width:10px; height:16px; border-radius:65% 95% 35% 45%; rotate:-23deg; }
+.ra3-tactician-tail { bottom:5px; left:1px; width:12px; height:14px; border-radius:85% 33% 20% 80%; rotate:-19deg; }
+.ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="running"] .ra3-tactician-pose { animation:ra3-tactician-run .32s ease-in-out infinite; }
+.ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="turning"] .ra3-tactician-pose { animation:ra3-tactician-turn .13s ease-out; }
+.ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="stopping"] .ra3-tactician-pose { animation:ra3-tactician-stop .23s ease-out; }
+.ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="collecting"] .ra3-tactician-pose { animation:ra3-tactician-pickup .24s ease-out; }
+@keyframes ra3-tactician-run {
+  0%,100% { translate:0 1px; rotate:3deg; }
+  50% { translate:0 -3px; rotate:-3deg; }
+}
+@keyframes ra3-tactician-turn { from { scale:.76 1; rotate:13deg; } }
+@keyframes ra3-tactician-stop { 42% { scale:1.13 .84; translate:2px 1px; } }
+@keyframes ra3-tactician-pickup {
+  40% { translate:0 -6px; scale:1.12; filter:brightness(1.3); }
+}
+@media (max-width:760px) {
+  .ra3-move-hint { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ra3-arena-play .ra3-tactician-pose,.ra3-arena-play .ra3-drop-button { animation:none !important; }
+}

@@ -318,34 +318,3 @@ export function AcademyArmories({ session, items, disabled, choose }: {
     </div>)}
   </section>;
 }
-
-export function AcademyLoot({ items, disabled, motion, collect, open }: {
-  items: ItemState; disabled: boolean; motion: boolean;
-  collect: (orbId: string, element: HTMLButtonElement) => void; open: (armoryId: string, keyboard: boolean) => void;
-}) {
-  const { locName } = useLanguage();
-  if (items.orbs.length === 0 && items.armories.length === 0) return null;
-  return <div className="ra2-loot" aria-label={tx('Scripted loot', 'Phần thưởng theo kịch bản')} data-motion={motion}>
-    {items.orbs.map((orb) => {
-      const name = locName({ name: orb.label, nameEn: orb.labelEn });
-      const label = tx('Collect {name}', 'Nhận {name}', { name });
-      return <button type="button" className="ra2-loot-button" key={orb.id} data-loot-orb={orb.id}
-        data-kind={orb.kind} data-collected={orb.collected} title={label}
-        aria-label={label} disabled={disabled || orb.collected} aria-hidden={orb.collected}
-        onClick={(event) => collect(orb.id, event.currentTarget)}>
-        {orb.kind === 'orb'
-          ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="m12 6 1.6 4.4L18 12l-4.4 1.6L12 18l-1.6-4.4L6 12l4.4-1.6Z" /></svg>
-          : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5m-11 0v5h4v-5" /></svg>}
-      </button>;
-    })}
-    {items.armories.map((armory) => {
-      const label = tx('Open {name}', 'Mở {name}', { name: locName({ name: armory.label, nameEn: armory.labelEn }) });
-      const unavailable = armory.status !== 'ready';
-      return <button type="button" className="ra2-loot-button" key={armory.id} data-armory-open={armory.id}
-        data-kind="armory" data-collected={unavailable} title={label} aria-label={label} disabled={disabled || unavailable}
-        aria-hidden={unavailable} onClick={(event) => open(armory.id, event.detail === 0)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5m-14 5h2m3 0h2m3 0h1" /></svg>
-      </button>;
-    })}
-  </div>;
-}

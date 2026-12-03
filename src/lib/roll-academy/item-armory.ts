@@ -1,4 +1,5 @@
 import { hashSeed, nextRandomState } from './seed';
+import { academyLootRestAt } from './arena-loot';
 import type { AcademyArmory, AcademyArmoryKind, AcademyItemDefinition, AcademyItemsState, ActionFailure, ActionResult, Session } from './types';
 
 const kinds: readonly AcademyArmoryKind[] = ['component', 'completed', 'radiant', 'artifact', 'support', 'special'];
@@ -40,6 +41,10 @@ export function planAcademyArmory(state: Session, armoryId: string, kind: 'open'
   const items = state.items;
   const armory = items?.armories.find(entry => entry.id === armoryId);
   if (!items || !armory || armory.status !== (kind === 'open' ? 'ready' : 'open')) return { ok: false, reason: 'armoryUnavailable' };
+  const spawnAt = state.scenario.itemSetup?.arenaLoot?.[armoryId];
+  if (kind === 'open' && spawnAt !== undefined && state.elapsedMs < academyLootRestAt(spawnAt)) {
+    return { ok: false, reason: 'armoryUnavailable' };
+  }
   if (kind === 'choose') {
     if (!itemId || !armory.options.includes(itemId)) return { ok: false, reason: 'armoryChoice' };
     if (items.inventory.length >= items.inventoryCapacity) return { ok: false, reason: 'itemCapacity' };

@@ -28,8 +28,8 @@ test('the practice catalog projects only exact Set 19 identities and well-formed
   assert.equal(catalog.find(item => item.id === 'DA_Consumable_GoldenItemRemover')?.effect, 'golden-item-remover');
 });
 
-test('the seven practical setups replay identically and conserve the shared champion pool', () => {
-  assert.equal(REALISTIC_PRESETS.length, 7);
+test('the eight practical setups replay identically and conserve the shared champion pool', () => {
+  assert.equal(REALISTIC_PRESETS.length, 8);
   for (const preset of REALISTIC_PRESETS) {
     const draft = buildRealisticScenario(rules, roster, catalog, realisticDraft(preset));
     const before = createSession(rules, roster, draft);
@@ -45,6 +45,34 @@ test('the seven practical setups replay identically and conserve the shared cham
     assert.ok(getPoolSnapshot(after).every(value => value.totalCopies === value.availableCopies
       + value.playerCopies + value.opponentCopies + value.reservedCopies + value.removedCopies));
   }
+});
+
+test('scheduled ground rewards require landing, record each successful pickup once and preserve the shop', () => {
+  const preset = REALISTIC_PRESETS.find(entry => entry.id === 'arena-loot');
+  assert.ok(preset);
+  const draft = buildRealisticScenario(rules, roster, catalog, realisticDraft(preset));
+  const state = createSession(rules, roster, draft);
+  const [orb] = state.items!.orbs;
+  const [armory] = state.items!.armories;
+  assert.ok((draft.itemSetup?.arenaLoot?.[armory.id] ?? 0) > 0);
+  const early = applyAction(state, { type: 'collectLoot', orbId: orb.id }, 100);
+  assert.deepEqual(early.lastResult, { ok: false, reason: 'lootUnavailable' });
+  const rolled = applyAction(early, { type: 'refresh' }, 200);
+  assert.ok(rolled.lastResult.ok);
+  const first = applyAction(rolled, { type: 'collectLoot', orbId: orb.id }, 750);
+  assert.ok(first.lastResult.ok);
+  assert.deepEqual(first.player.shop, rolled.player.shop);
+  const duplicate = applyAction(first, { type: 'collectLoot', orbId: orb.id }, 751);
+  assert.equal(duplicate.player.gold, first.player.gold);
+  assert.equal(duplicate.items?.pickups.length, 1);
+  const earlyArmory = applyAction(duplicate, { type: 'openArmory', armoryId: armory.id }, 1_000);
+  assert.deepEqual(earlyArmory.lastResult, { ok: false, reason: 'armoryUnavailable' });
+  const opened = applyAction(earlyArmory, { type: 'openArmory', armoryId: armory.id }, draft.itemSetup!.arenaLoot![armory.id] + 1000);
+  assert.ok(opened.lastResult.ok);
+  const report = buildReport(opened);
+  assert.equal(report.items?.groundDropsLeft, 5);
+  assert.ok((report.items?.medianPickupDelayMs ?? 0) > 0);
+  assert.equal(report.items?.lastPickupAtMs, opened.elapsedMs);
 });
 
 test('recorded realistic reports use a compact stable history key and record completion separately', () => {

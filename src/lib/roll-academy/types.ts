@@ -112,6 +112,8 @@ export interface AcademyItemSetup {
   startingUnits?: readonly { championId: string; stars: AcademyStars; at: UnitLocation; itemIds?: readonly string[] }[];
   loot?: readonly AcademyLootOrbSetup[];
   armories?: readonly AcademyArmorySetup[];
+  /** Scenario drop times in elapsed milliseconds, keyed by orb or armory ID. */
+  arenaLoot?: Readonly<Record<string, number>>;
   reforgePools?: Readonly<Record<string, readonly string[]>>;
   goldenRemoverConvertsTo?: string;
   equipmentTargets?: readonly AcademyEquipmentTarget[];
@@ -152,6 +154,7 @@ export interface AcademyItemMetrics {
   armoryItemsChosen: number;
   reforges: number;
   goldenRemoverUses: number;
+  consumableUses: number;
 }
 
 export interface AcademyItemsState {
@@ -161,6 +164,7 @@ export interface AcademyItemsState {
   equipped: Record<string, AcademyItemInstance[]>;
   orbs: AcademyLootOrb[];
   armories: AcademyArmory[];
+  pickups: readonly { id: string; elapsedMs: number }[];
   reforgePools: Readonly<Record<string, readonly string[]>>;
   goldenRemoverConvertsTo?: string;
   metrics: AcademyItemMetrics;
