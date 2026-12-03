@@ -1,6 +1,7 @@
 import { getPoolSnapshot } from './engine';
 import { copiesForStars } from './inventory';
 import { interestFor, SET19_ECONOMY } from './rules';
+import { hashSeed } from './seed';
 import type { Session, TrainingScenario } from './types';
 
 function median(values: readonly number[]): number | null {
@@ -23,9 +24,11 @@ export function gradeFor(score: number | null): Grade | null {
 /** Runs of the same challenge share this key; it must match what `recordAcademySession` stores as `comparison`. */
 export function comparisonKey(scenario: TrainingScenario): string {
   if (!scenario.itemSetup) return JSON.stringify({ ...scenario, seed: undefined });
-  const { catalog, ...itemSetup } = scenario.itemSetup;
+  const { catalog, reforgePools, ...itemSetup } = scenario.itemSetup;
   // Catalog descriptions and icons do not change scenario identity or belong in the history store.
-  return JSON.stringify({ ...scenario, seed: undefined, itemSetup: { ...itemSetup, rules: 'items-v1', patch: catalog[0]?.patch } });
+  const rules = reforgePools || itemSetup.armories?.length || itemSetup.goldenRemoverConvertsTo ? 'items-v2' : 'items-v1';
+  const poolSignature = reforgePools && hashSeed(JSON.stringify(Object.entries(reforgePools).sort(([left], [right]) => left.localeCompare(right))));
+  return JSON.stringify({ ...scenario, seed: undefined, itemSetup: { ...itemSetup, rules, patch: catalog[0]?.patch, poolSignature } });
 }
 
 /** Best score among earlier runs of the same challenge under the same rules, or null for a first attempt. */
@@ -65,9 +68,11 @@ function buildItemReport(state: Session) {
   const boardTargets = state.scenario.targetIds.filter(id => board.some(unit => unit?.championId === id
     && unit.stars >= state.scenario.targetStars)).length;
   return {
-    ...items.metrics, goals, boardTargets, targetCount: state.scenario.targetIds.length,
+    ...items.metrics, goals, boardTargets, targetCount: state.scenario.targetIds.length, deliberateSkips: state.metrics.deliberateSkips,
     remainingMs: Math.max(0, (state.scenario.durationMs ?? state.elapsedMs) - state.elapsedMs),
     inventory: items.inventory.map(item => item.itemId),
+    unresolvedRewards: items.orbs.filter(orb => !orb.collected).length + items.armories.filter(armory => armory.status !== 'resolved').length,
+    selectedItems: items.armories.flatMap(armory => armory.chosenItemId ? [armory.chosenItemId] : []),
   };
 }
 

@@ -145,10 +145,11 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
 
   return (
     <div className="ra-setup" data-leaving={leaving}>
+      <RealisticSetup rules={rules} roster={roster} disabled={preloading || leaving} onStart={launch} />
       <DailyHero day={day} scenario={daily} rules={rules} best={best} disabled={preloading || leaving}
         onPlay={startDaily} onRollover={() => setDay(utcDay())} />
+      <h2 className="ra-pure-heading">{tx('Roll-only challenges', 'Bài luyện chỉ roll')}</h2>
       <ChallengeTiles onOpen={openChallenge} onCue={onCue} />
-      <RealisticSetup rules={rules} roster={roster} disabled={preloading || leaving} onStart={launch} />
       <BadgeShelf earned={badges} />
       {error && !modalOpen && <p role="alert" className="ra-error">{error}</p>}
       <ChallengeModal open={modalOpen} def={def} opener={opener} startDisabled={preloading || leaving} onStart={start} onCancel={cancel}>

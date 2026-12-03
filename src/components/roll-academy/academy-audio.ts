@@ -8,7 +8,7 @@ const tones = {
   star3: [440, 554, 659, 880], level: [330, 440, 660],
   lock: [260, 310], gold: [138, 110], bench: [120, 145],
   warning: [700], end: [660, 440, 330],
-  loot: [440, 587, 784], craft: [392, 587, 659],
+  loot: [440, 587, 784], craft: [392, 587, 659], reforge: [250, 460, 720],
   // Challenge tiles on the setup screen: a barely-there tick on hover, a short low thock on press
   tick: [1480], thock: [168, 126],
 } as const;
@@ -26,9 +26,11 @@ export function academyFeedback(before: Session, after: Session, action: Academy
   if (!after.lastResult.ok) return after.lastResult.reason === 'gold' || after.lastResult.reason === 'bench' ? after.lastResult.reason : undefined;
   switch (action.type) {
     case 'collectLoot': return 'loot';
+    case 'openArmory': return 'loot';
+    case 'chooseArmoryItem': return 'loot';
     case 'combineItems': return 'craft';
     case 'equipItem': return (after.items?.metrics.itemsCombined ?? 0) > (before.items?.metrics.itemsCombined ?? 0) ? 'craft' : 'drop';
-    case 'useItem': return 'drop';
+    case 'useItem': return (after.items?.metrics.reforges ?? 0) > (before.items?.metrics.reforges ?? 0) ? 'reforge' : 'drop';
     case 'refresh': return 'refresh';
     case 'sell': return 'sell';
     case 'toggleLock': return 'lock';

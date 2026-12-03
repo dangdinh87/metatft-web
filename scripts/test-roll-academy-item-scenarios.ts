@@ -24,11 +24,12 @@ test('the practice catalog projects only exact Set 19 identities and well-formed
   assert.ok(recipes.every(recipe => recipe.every(component => components.has(component))));
   assert.equal(new Set(recipes.map(recipe => [...recipe].sort().join('|'))).size, recipes.length);
   assert.equal(catalog.find(item => item.id === ITEM_REMOVER)?.supported, true);
-  assert.equal(catalog.find(item => item.id === 'DA_Reforger')?.supported, false);
+  assert.equal(catalog.find(item => item.id === 'DA_Reforger')?.effect, 'reforger');
+  assert.equal(catalog.find(item => item.id === 'DA_Consumable_GoldenItemRemover')?.effect, 'golden-item-remover');
 });
 
-test('the five practical setups replay identically and conserve the shared champion pool', () => {
-  assert.equal(REALISTIC_PRESETS.length, 5);
+test('the seven practical setups replay identically and conserve the shared champion pool', () => {
+  assert.equal(REALISTIC_PRESETS.length, 7);
   for (const preset of REALISTIC_PRESETS) {
     const draft = buildRealisticScenario(rules, roster, catalog, realisticDraft(preset));
     const before = createSession(rules, roster, draft);
@@ -36,6 +37,11 @@ test('the five practical setups replay identically and conserve the shared champ
     assert.ok(before.items?.orbs.length, preset.id);
     assert.deepEqual(before.player, after.player);
     assert.deepEqual(before.items, after.items);
+    if (preset.id === 'preparation') {
+      assert.equal(after.opponents.length, 7);
+      assert.equal(after.opponents.filter(opponent => opponent.archetype === 'contester').length, 2);
+      assert.equal(after.items?.armories.length, 2);
+    }
     assert.ok(getPoolSnapshot(after).every(value => value.totalCopies === value.availableCopies
       + value.playerCopies + value.opponentCopies + value.reservedCopies + value.removedCopies));
   }

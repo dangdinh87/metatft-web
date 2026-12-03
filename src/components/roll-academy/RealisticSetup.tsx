@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { getAcademyItemCatalog } from '../../data/roll-academy-items';
-import { buildRealisticScenario, realisticDraft, REALISTIC_PRESETS, TRAINING_LOOT, type RealisticDraft } from '../../data/roll-academy-realistic';
+import { buildRealisticScenario, realisticDraft, REALISTIC_PRESETS, TRAINING_ARMORIES, TRAINING_LOOT, type RealisticDraft } from '../../data/roll-academy-realistic';
 import { tx } from '../../lib/i18n/tx';
 import { preloadAcademyIcons } from '../../lib/roll-academy/academy-assets';
 import type { AcademyChampion, AcademyRules, AcademyStars, TrainingScenario } from '../../lib/roll-academy/types';
@@ -44,7 +44,7 @@ export function RealisticSetup({ rules, roster, disabled, onStart }: {
   const [selected, setSelected] = useState(REALISTIC_PRESETS[0].id);
   const [draft, setDraft] = useState(realisticDraft);
   const [error, setError] = useState('');
-  const { startingItems, startingUnits, equipment: goals, loot } = draft;
+  const { startingItems, startingUnits, equipment: goals, loot, armories } = draft;
   useEffect(() => {
     const needed = new Set(startingItems);
     for (const { itemId } of startingUnits) if (itemId) needed.add(itemId);
@@ -55,16 +55,20 @@ export function RealisticSetup({ rules, roster, disabled, onStart }: {
         for (const id of reward.itemIds ?? []) needed.add(id);
       }
     }
+    for (const armory of TRAINING_ARMORIES) {
+      if (armories?.includes(armory.id)) for (const id of armory.itemIds) needed.add(id);
+    }
     const icons = catalog.flatMap(item => item.icon && (needed.has(item.id)
       || (item.supported !== false && item.recipe?.every(ingredient => needed.has(ingredient)))) ? [item.icon] : []);
     void preloadAcademyIcons(icons);
-  }, [catalog, startingItems, startingUnits, goals, loot]);
+  }, [catalog, startingItems, startingUnits, goals, loot, armories]);
   if (catalog.length === 0 || roster.length === 0) return null;
   const champions = roster.map(({ id }) => ({ id, label: name(id) })).sort((a, b) => a.label.localeCompare(b.label));
   const items = catalog.filter(item => item.supported !== false).map(item => ({ id: item.id, label: tx(item.nameEn, item.name) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const equipment = items.filter(option => catalog.some(item => option.id === item.id && item.category !== 'consumable'));
   const rewards = TRAINING_LOOT.map(orb => ({ id: orb.id, label: tx(orb.labelEn ?? orb.label, orb.label) }));
+  const armoryOptions = TRAINING_ARMORIES.map(armory => ({ id: armory.id, label: tx(armory.labelEn ?? armory.label, armory.label) }));
   const targetOptions = champions.filter(champion => draft.targetIds.includes(champion.id));
   const choose = <K extends keyof RealisticDraft>(key: K, value: RealisticDraft[K]) => {
     setError('');
@@ -79,8 +83,8 @@ export function RealisticSetup({ rules, roster, disabled, onStart }: {
 
   return <section className="ra-realistic" aria-labelledby="ra-realistic-title">
     <h2 id="ra-realistic-title">{tx('Realistic Roll Down', 'Roll thực chiến')}</h2>
-    <p>{tx('Roll, collect loot and equip your board under a timer. Rewards are set by the training scenario.',
-      'Roll, nhặt cầu và gắn đồ trong thời gian giới hạn. Phần thưởng theo kịch bản luyện tập.')}</p>
+    <p>{tx('Roll, open loot and equip your units under a timer. The item bench sits to the left of your board.',
+      'Roll, mở cầu và gắn đồ trong thời gian giới hạn. Kho trang bị nằm bên trái sân đấu.')}</p>
     <form onSubmit={submit}>
       <div className="ra-realistic-presets" aria-label={tx('Practice scenarios', 'Kịch bản luyện tập')}>
         {REALISTIC_PRESETS.map(preset => <button type="button" key={preset.id} data-realistic-preset={preset.id}
@@ -118,7 +122,7 @@ export function RealisticSetup({ rules, roster, disabled, onStart }: {
               { id: 'contested', label: tx('Target contesters', 'Đối thủ tranh bài') }, { id: 'dynamic', label: tx('Timed roll downs', 'Đối thủ roll theo thời gian') },
             ]} value={draft.lobby} onChange={value => choose('lobby', value as RealisticDraft['lobby'])} />
           </label>
-          {draft.lobby !== 'free' && <label>{tx('Opponents', 'Số đối thủ')}<input type="number" min={0} max={7}
+          {draft.lobby !== 'free' && <label>{tx('Opponents contesting your targets', 'Số đối thủ tranh tướng mục tiêu')}<input type="number" min={0} max={7}
             value={Number.isNaN(draft.opponentCount) ? '' : draft.opponentCount} onChange={event => choose('opponentCount', event.target.valueAsNumber)} required /></label>}
           <label>{tx('Target stars', 'Số sao mục tiêu')}<Choice label={tx('Target stars', 'Số sao mục tiêu')}
             values={starOptions} value={String(draft.targetStars)} onChange={value => choose('targetStars', Number(value) as AcademyStars)} /></label>
@@ -140,6 +144,8 @@ export function RealisticSetup({ rules, roster, disabled, onStart }: {
           set={next => choose('startingItems', next)} render={(value, change) => <Choice label={tx('Starting item', 'Đồ khởi đầu')} values={items} value={value} onChange={change} />} />
         <Rows title={tx('Training rewards', 'Phần thưởng luyện tập')} values={draft.loot} limit={8} addValue={rewards[0].id}
           set={next => choose('loot', next)} render={(value, change) => <Choice label={tx('Training reward', 'Phần thưởng luyện tập')} values={rewards} value={value} onChange={change} />} />
+        <Rows title={tx('Practice armories', 'Rương chọn đồ luyện tập')} values={armories ?? []} limit={6} addValue={armoryOptions[0].id}
+          set={next => choose('armories', next)} render={(value, change) => <Choice label={tx('Practice armory', 'Rương chọn đồ luyện tập')} values={armoryOptions} value={value} onChange={change} />} />
         {targetOptions.length > 0 && <Rows title={tx('Target equipment', 'Trang bị mục tiêu')} values={draft.equipment} limit={12}
           addValue={{ championId: targetOptions[0].id, itemId: equipment[0].id }} set={next => choose('equipment', next)}
           render={(value, change) => <>

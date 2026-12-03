@@ -1,4 +1,5 @@
 .ra-realistic { display: grid; gap: .55rem; padding: 1rem; background: #191d28; border-radius: .65rem; }
+.ra-pure-heading { margin: 0; font-size: 1.05rem; font-weight: 700; color: #f5efe2; }
 .ra-realistic h2 { margin: 0; font-size: 1.3rem; font-weight: 700; color: #f5efe2; }
 .ra-realistic p, .ra-realistic-summary { margin: 0; color: #b8bfcc; font-size: .86rem; }
 .ra-realistic form { display: grid; gap: .7rem; min-width: 0; }

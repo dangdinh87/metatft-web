@@ -28,6 +28,20 @@
 .ra2-gear[data-motion="true"] .ra2-gear-item { animation:ra2-item-arrive .22s ease-out; }
 .ra2-gear-selection { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ra2-gear .ra2-gear-selection { color:#f0d7a2; margin:1px 0 0; }
+.ra2-gear-item[data-consumable-effect="golden-item-remover"] { border-color:#c49c5b; }
+.ra2-gear-item[data-consumable-effect="reforger"] { border-color:#799aab; }
+.ra2-armories {
+  display:flex; flex-direction:column; gap:4px; flex:none;
+  max-height:min(28vh,190px); overflow:hidden auto; scrollbar-width:thin;
+}
+.ra2-armory { flex:none; align-self:stretch; max-height:none; overflow:visible; background:#161b2a; border:1px solid #997d53; }
+.ra2-armory h2 { color:#f5dba3; }
+.ra2-armory-options { display:flex; flex-wrap:wrap; gap:3px; padding:0 3px 3px; }
+.ra2-armory-option { display:contents; }
+.ra2-armory-option .ra2-gear-item { width:clamp(24px,2.3vw,34px); }
+.ra2-armory-option .ra2-gear-item[data-can-choose="true"]:hover { border-color:#9beab6; }
+.ra2-armory-option .ra2-gear-item[data-can-choose="false"] { border-color:#d18072; }
+.ra2-armory-hint { color:#ffc4b6; }
 .ra2-gear-tooltip {
   position:fixed; z-index:15; display:grid; gap:3px; width:min(290px,calc(100vw - 12px));
   max-height:min(64vh,360px); overflow:hidden; padding:9px 11px; background:#10182b; color:#f2f4fa;
@@ -61,6 +75,7 @@
   background:#163460; border:1px solid #8eaede; border-radius:6px;
 }
 .ra2-loot-button[data-kind="box"] { background:#553d24; color:#f5d899; border-color:#d2ac66; }
+.ra2-loot-button[data-kind="armory"] { background:#383056; color:#e4d3ff; border-color:#b39acb; }
 .ra2-loot-button svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
 .ra2-loot-button:hover:not(:disabled) { color:#fff; filter:brightness(1.22); }
 .ra2-loot-button[data-collected="true"] { visibility:hidden; pointer-events:none; }
@@ -70,6 +85,40 @@
   65% { opacity:.6; box-shadow:0 0 13px 2px currentColor; }
   100% { visibility:hidden; opacity:0; scale:1.62; box-shadow:0 0 17px 5px currentColor; }
 }
+
+.ra2-item-flights { position:fixed; inset:0; z-index:7; pointer-events:none; }
+.ra2-item-flight {
+  position:absolute; display:block; width:25px; height:25px; margin:-12.5px 0 0 -12.5px;
+  animation:ra2-item-flight .28s cubic-bezier(.28,.74,.39,1) var(--flight-delay,0ms) both;
+}
+@keyframes ra2-item-flight {
+  0% { transform:scale(.68); opacity:.3; }
+  25% { opacity:1; }
+  100% { transform:translate(var(--dx),var(--dy)) scale(.78); opacity:.35; }
+}
+
+.ra2-tactician-toggle {
+  display:grid; place-items:center; width:27px; height:25px; background:#19283b; color:#9bbaca;
+  border:1px solid #688395; border-radius:6px;
+}
+.ra2-tactician-toggle[aria-pressed="true"] { color:#c6f3dd; border-color:#9beab6; background:#245044; }
+.ra2-tactician-mark {
+  position:relative; display:block; width:10px; height:10px; border:1px solid currentColor;
+  border-radius:50% 50% 42% 42%; background:#214050;
+}
+.ra2-tactician-mark::before,.ra2-tactician-mark::after {
+  content:""; position:absolute; top:3px; width:2px; height:2px; border-radius:50%; background:currentColor;
+}
+.ra2-tactician-mark::before { left:2px; }
+.ra2-tactician-mark::after { right:2px; }
+.ra2-tactician-token {
+  position:absolute; z-index:4; display:grid; place-items:center; width:18px; height:18px; color:#d5ffea;
+  transform:translate(-50%,-50%); background:#183546; border:1px solid #c6f3dd; border-radius:50%;
+  pointer-events:none;
+}
+.ra2-tactician-token[data-moving="true"] { transition:left .22s ease-out,top .22s ease-out; }
+.ra2-tactician-token[data-pickup-pending] { color:#ffe39d; border-color:#ffe39d; }
+
 @media (max-width:760px) {
   .ra2-field:has(.ra2-gear) { grid-template-rows:26px auto auto minmax(0,1fr); }
   .ra2-field:has(.ra2-gear) .ra2-arena { grid-row:4; }
@@ -78,9 +127,15 @@
   .ra2-gear-grid { display:flex; overflow:auto hidden; }
   .ra2-gear-item { width:26px; flex:none; }
   .ra2-gear .ra2-gear-selection { display:none; }
+  .ra2-field:has(.ra2-armories) { grid-template-rows:26px auto auto auto minmax(0,1fr); }
+  .ra2-field:has(.ra2-armories) .ra2-armories { grid-row:3; flex-direction:row; gap:4px; }
+  .ra2-field:has(.ra2-armories) .ra2-gear { grid-row:4; }
+  .ra2-field:has(.ra2-armories) .ra2-arena { grid-row:5; }
 }
 @media (prefers-reduced-motion:reduce) {
   .ra2-gear[data-motion="true"] .ra2-gear-item,
   .ra2-loot[data-motion="true"] .ra2-loot-button[data-collected="true"],
-  .ra2-round[data-effects="true"] .ra2-piece-items > span { animation:none; }
+  .ra2-round[data-effects="true"] .ra2-piece-items > span,
+  .ra2-item-flight { animation:none; }
+  .ra2-item-flights { display:none; }
 }

@@ -205,7 +205,12 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
         setUnlocked(earned.unlocked);
       }
     }
-    setSession(next);
+    // The simulation clock still advances at full cadence. An idle tick only updates the HUD on a new displayed second.
+    const clockOnly = action.type === 'advance' && next.player === current.player && next.opponents === current.opponents
+      && next.status === current.status;
+    if (!clockOnly || Math.ceil((getRemainingMs(current) ?? 0) / 1000) !== Math.ceil((getRemainingMs(next) ?? 0) / 1000)) {
+      setSession(next);
+    }
     return next;
   }, [feedback]);
 

@@ -55,10 +55,16 @@ export function ReportItemPractice({ report, definitions }: {
 }) {
   const name = useAcademyNames();
   const seconds = useSeconds();
+  const itemName = (id: string) => definitions[id] ? tx(definitions[id].nameEn, definitions[id].name) : id;
   const counters = [
     [tx('Loot opened', 'Cầu và hộp đã mở'), report.orbsCollected], [tx('Loot gold', 'Vàng từ phần thưởng'), report.lootGold],
+    [tx('Armory picks', 'Đồ đã chọn trong rương'), `${report.armoryItemsChosen}/${report.armoriesOpened}`],
     [tx('Items crafted', 'Đồ đã ghép'), report.itemsCombined], [tx('Items equipped', 'Đồ đã gắn'), report.itemsEquipped],
-    [tx('Star upgrades', 'Lượt nâng sao'), report.starsGained], [tx('Invalid actions', 'Thao tác chưa hợp lệ'), report.invalidActions],
+    [tx('Invalid equips', 'Lần gắn đồ bị từ chối'), report.invalidEquips], [tx('Unit moves', 'Lượt di chuyển tướng'), report.unitMoves],
+    [tx('Reforges', 'Lượt dùng Búa Rèn'), report.reforges], [tx('Golden remover uses', 'Lượt dùng Nam Châm Hoàng Kim'), report.goldenRemoverUses],
+    [tx('Star upgrades', 'Lượt nâng sao'), report.starsGained], [tx('Refused actions', 'Thao tác bị từ chối'), report.invalidActions],
+    [tx('Resource limits', 'Từ chối do thiếu tài nguyên'), report.resourceRefusals],
+    [tx('Intentional skips', 'Lượt chủ động bỏ qua'), report.deliberateSkips], [tx('Rewards left', 'Phần thưởng chưa xử lý'), report.unresolvedRewards],
     [tx('Board targets', 'Tướng mục tiêu trên sân'), `${report.boardTargets}/${report.targetCount}`],
     [tx('Time left', 'Thời gian còn lại'), seconds(report.remainingMs)],
   ] as const;
@@ -69,12 +75,13 @@ export function ReportItemPractice({ report, definitions }: {
       <h3>{tx('Equipment goals', 'Mục tiêu trang bị')}</h3>
       <ul>{report.goals.map(goal => <li key={goal.championId}>{name(goal.championId)} · {goal.equipped}/{goal.required}</li>)}</ul>
     </div>}
+    {report.selectedItems.length > 0 && <div>
+      <h3>{tx('Selected rewards', 'Đồ đã chọn')}</h3>
+      <p>{report.selectedItems.map(itemName).join(' · ')}</p>
+    </div>}
     <div>
       <h3>{tx('Items left in inventory', 'Đồ còn trong kho')}</h3>
-      <p>{report.inventory.length ? report.inventory.map(id => {
-        const item = definitions[id];
-        return item ? tx(item.nameEn, item.name) : id;
-      }).join(' · ') : tx('Empty', 'Trống')}</p>
+      <p>{report.inventory.length ? report.inventory.map(itemName).join(' · ') : tx('Empty', 'Trống')}</p>
     </div>
   </section>;
 }

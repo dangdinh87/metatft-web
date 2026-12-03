@@ -1,8 +1,8 @@
 import { buildScenario } from '../lib/roll-academy/scenarios';
 import type {
-  AcademyChampion, AcademyDifficulty, AcademyItemDefinition, AcademyLootOrbSetup, AcademyRules, AcademyStars, LobbyPreset,
+  AcademyArmorySetup, AcademyChampion, AcademyDifficulty, AcademyItemDefinition, AcademyLootOrbSetup, AcademyRules, AcademyStars, LobbyPreset,
 } from '../lib/roll-academy/types';
-import { ITEM_REMOVER } from './roll-academy-items';
+import { GOLDEN_REMOVER, ITEM_REMOVER, REFORGER } from './roll-academy-items';
 
 export interface StartingUnit {
   championId: string;
@@ -24,6 +24,7 @@ export interface RealisticDraft {
   startingUnits: StartingUnit[];
   startingItems: string[];
   loot: string[];
+  armories?: string[];
   equipment: { championId: string; itemId: string }[];
 }
 
@@ -33,6 +34,8 @@ const bow = 'TFT_Item_RecurveBow';
 const cloak = 'TFT_Item_NegatronCloak';
 const chain = 'TFT_Item_ChainVest';
 const belt = 'TFT_Item_GiantsBelt';
+const rod = 'TFT_Item_NeedlesslyLargeRod';
+const tear = 'TFT_Item_TearOfTheGoddess';
 const edge = 'TFT_Item_InfinityEdge';
 const bloodthirster = 'TFT_Item_Bloodthirster';
 const titans = 'TFT_Item_TitansResolve';
@@ -42,6 +45,23 @@ const jhin = 'DA_Jhin19';
 const katarina = 'DA_Katarina19';
 const yone = 'DA_Yone19';
 const neeko = 'DA_Neeko19';
+const leona = 'DA_Leona19';
+const ordinaryComponents = [sword, glove, bow, cloak, chain, belt, rod, tear];
+const trainingCompleted = [edge, bloodthirster, titans, stoneplate, warmogs];
+const trainingRadiant = ['DA_BloodthirsterRadiant', 'DA_GargoyleStoneplate_Radiant', 'DA_TitansResolve_Radiant', 'DA_WarmogsArmorRadiant'];
+const trainingArtifacts = ['DA_Artifact_Dawncore', 'DA_Artifact_LudensTempest', 'DA_Artifact_LightshieldCrest', 'DA_Artifact_DeathsDefiance'];
+const trainingEmblems = ['DA_DemonVision19_Emblem', 'DA_Bodyguard19_Emblem', 'DA_Jazz19_Emblem', 'DA_Choreographer19_Emblem'];
+
+// Explicit scenario pools. These do not represent the distribution of rewards in Ranked TFT.
+const trainingReforgePools = Object.fromEntries([ordinaryComponents, trainingCompleted, trainingRadiant, trainingArtifacts, trainingEmblems]
+  .flatMap(group => group.map(id => [id, group.filter(other => other !== id)] as const)));
+
+export const TRAINING_ARMORIES: readonly AcademyArmorySetup[] = [
+  { id: 'components', kind: 'component', label: 'Rương chọn linh kiện', labelEn: 'Component armory', itemIds: ordinaryComponents, offerCount: 3 },
+  { id: 'completed', kind: 'completed', label: 'Rương chọn đồ hoàn chỉnh', labelEn: 'Completed item armory', itemIds: trainingCompleted, offerCount: 3 },
+  { id: 'radiant', kind: 'radiant', label: 'Rương chọn đồ Ánh Sáng', labelEn: 'Radiant item armory', itemIds: trainingRadiant, offerCount: 3 },
+  { id: 'artifact', kind: 'artifact', label: 'Rương chọn Tạo Tác', labelEn: 'Artifact armory', itemIds: trainingArtifacts, offerCount: 3 },
+];
 
 export const TRAINING_LOOT: readonly AcademyLootOrbSetup[] = [
   { id: 'carry', kind: 'orb', label: 'Cầu linh kiện', labelEn: 'Component orb', reward: { itemIds: [sword, glove] } },
@@ -50,6 +70,7 @@ export const TRAINING_LOOT: readonly AcademyLootOrbSetup[] = [
   { id: 'gold', kind: 'orb', label: 'Cầu vàng', labelEn: 'Gold orb', reward: { gold: 6 } },
   { id: 'variation', kind: 'orb', label: 'Cầu đổi bài theo seed', labelEn: 'Seeded practice orb',
     rewards: [{ itemIds: [belt] }, { itemIds: [chain] }] },
+  { id: 'tools', kind: 'box', label: 'Hộp vật phẩm tiêu hao', labelEn: 'Consumable box', reward: { itemIds: [ITEM_REMOVER, REFORGER] } },
 ];
 
 const unit = (championId: string, zone: StartingUnit['zone'] = 'board', stars: AcademyStars = 1, itemId?: string): StartingUnit =>
@@ -63,7 +84,7 @@ interface Preset {
 }
 
 export const REALISTIC_PRESETS: readonly Preset[] = [
-  { id: 'fast8', vi: 'Fast 8', en: 'Fast 8', draft: {
+  { id: 'fast8', vi: 'Fast 8 · Roll và gắn đồ', en: 'Fast 8 · Roll & equip', draft: {
     level: 8, gold: 55, seconds: 50, difficulty: 'standard', lobby: 'realistic', opponentCount: 1,
     targetIds: [jhin], targetStars: 2, startingUnits: [unit(neeko), unit(jhin, 'bench')],
     startingItems: [bow, chain], loot: ['carry', 'frontline'], equipment: [{ championId: jhin, itemId: edge }],
@@ -87,11 +108,25 @@ export const REALISTIC_PRESETS: readonly Preset[] = [
     startingItems: [sword], loot: ['pivot', 'gold'],
     equipment: [{ championId: jhin, itemId: edge }],
   } },
-  { id: 'pressure', vi: 'Áp lực cao', en: 'High pressure', draft: {
+  { id: 'pressure', vi: 'Roll khẩn cấp', en: 'Emergency roll down', draft: {
     level: 8, gold: 40, seconds: 25, difficulty: 'hard', lobby: 'dynamic', opponentCount: 2,
-    targetIds: [jhin, 'DA_Leona19'], targetStars: 2, startingUnits: [unit(jhin), unit(jhin, 'bench'), unit('DA_Leona19', 'bench')],
+    targetIds: [jhin, leona], targetStars: 2, startingUnits: [unit(jhin), unit(jhin, 'bench'), unit(leona, 'bench')],
     startingItems: [glove, belt, belt], loot: ['carry', 'gold', 'frontline'],
     equipment: [{ championId: jhin, itemId: edge }],
+  } },
+  { id: 'loot', vi: 'Quản lý chiến lợi phẩm', en: 'Loot management', draft: {
+    level: 8, gold: 25, seconds: 60, difficulty: 'easy', lobby: 'free', opponentCount: 0,
+    targetIds: [jhin, leona], targetStars: 2, startingUnits: [unit(jhin, 'board', 2), unit(leona, 'board', 2)],
+    startingItems: [sword, glove], loot: ['gold', 'tools'], armories: ['components', 'completed', 'radiant', 'artifact'],
+    equipment: [{ championId: jhin, itemId: edge }],
+  } },
+  { id: 'preparation', vi: 'Chuẩn bị toàn diện', en: 'Full preparation', draft: {
+    level: 5, gold: 65, seconds: 75, difficulty: 'standard', lobby: 'dynamic', opponentCount: 2,
+    targetIds: [katarina], targetStars: 3,
+    startingUnits: [unit(katarina, 'board', 2), unit('DA_Gnar19', 'board', 2, edge), unit(neeko, 'board', 1, bow),
+      unit(katarina, 'bench', 2), unit(katarina, 'bench'), unit(katarina, 'bench')],
+    startingItems: [GOLDEN_REMOVER, REFORGER, sword, cloak, chain, bow], loot: ['gold', 'tools'], armories: ['components', 'completed'],
+    equipment: [{ championId: katarina, itemId: bloodthirster }, { championId: katarina, itemId: titans }],
   } },
 ];
 
@@ -120,6 +155,11 @@ export function buildRealisticScenario(rules: AcademyRules, roster: readonly Aca
     if (!result) throw new RangeError('Unknown training reward');
     return { ...result, id: `${id}-${index}` };
   });
+  const armories = (draft.armories ?? []).map((id, index) => {
+    const armory = TRAINING_ARMORIES.find(candidate => candidate.id === id);
+    if (!armory) throw new RangeError('Unknown training armory');
+    return { ...armory, id: `${id}-${index}` };
+  });
 
   return buildScenario(rules, {
     mode: draft.lobby === 'contested' ? 'contested' : 'rolldown', lobby: draft.lobby,
@@ -127,7 +167,8 @@ export function buildRealisticScenario(rules: AcademyRules, roster: readonly Aca
     difficulty: draft.difficulty, opponentCount: draft.lobby === 'free' ? 0 : draft.opponentCount,
     durationMs: draft.seconds * 1_000,
     itemSetup: {
-      catalog, startingUnits, startingItems: draft.startingItems, loot,
+      catalog, startingUnits, startingItems: draft.startingItems, loot, armories,
+      reforgePools: trainingReforgePools, goldenRemoverConvertsTo: REFORGER,
       equipmentTargets: Array.from(goals, ([championId, itemIds]) => ({ championId, itemIds, minStars: draft.targetStars })),
     },
   });

@@ -3,6 +3,8 @@ import type { AcademyItemDefinition, AcademyRules } from '../lib/roll-academy/ty
 import { loadedSetBundle } from './set-datasets';
 
 export const ITEM_REMOVER = 'DA_Consumable_ItemRemover';
+export const GOLDEN_REMOVER = 'DA_Consumable_GoldenItemRemover';
+export const REFORGER = 'DA_Reforger';
 export const CATALOG_VERSION = '16.23.1';
 
 const threeSlotItems = new Set(['TFT_Item_ThiefsGloves', 'DA_ThiefsGlovesRadiant']);
@@ -16,8 +18,16 @@ const consumables = [
     description: 'Dùng lên tướng để trả toàn bộ trang bị về kho.',
     descriptionEn: 'Use on a champion to return all their equipment to the item bench.',
   },
-  { id: 'DA_Reforger', name: 'Búa Rèn', nameEn: 'Reforger', supported: false },
-  { id: 'DA_Consumable_GoldenItemRemover', name: 'Nam Châm Hoàng Kim', nameEn: 'Golden Item Remover', supported: false },
+  {
+    id: REFORGER, name: 'Búa Rèn', nameEn: 'Reforger', effect: 'reforger', supported: true,
+    description: 'Tháo và đổi toàn bộ đồ của tướng sang món cùng nhóm trong danh sách của bài luyện. Tiêu hao khi đổi thành công.',
+    descriptionEn: 'Remove and reforge all items on the champion into the same categories from this scenario’s pools. Consumed on success.',
+  },
+  {
+    id: GOLDEN_REMOVER, name: 'Nam Châm Hoàng Kim', nameEn: 'Golden Item Remover', effect: 'golden-item-remover', supported: true,
+    description: 'Trả toàn bộ đồ của tướng về kho, rồi giữ Nam Châm để dùng lại. Nam Châm thường chuyển thành Búa Rèn trong bài luyện.',
+    descriptionEn: 'Return all items on the champion to the bench and keep this remover. Standard removers turn into Reforgers in practice.',
+  },
 ] as const;
 
 function plain(value?: string) {
