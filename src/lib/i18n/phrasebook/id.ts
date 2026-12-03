@@ -462,7 +462,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{trait} trait": "Trait {trait}",
   "Augment stats": "Statistik augment",
   "Placement distribution": "Distribusi posisi",
-  "Riot does not publish augment data per match, so this section only has descriptions.": "Riot tidak merilis data augment per match, jadi bagian ini hanya berisi deskripsi.",
   "When to take it": "Kapan diambil",
   "Average place of ranked games that took it at each stage": "Rata-rata posisi game ranked yang mengambilnya di tiap Stage",
   "Advice by stage, based on the augment category": "Saran per Stage, berdasarkan kategori augment",

@@ -462,7 +462,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{trait} trait": "เทรต {trait}",
   "Augment stats": "สถิติออคเมนต์",
   "Placement distribution": "การกระจายอันดับ",
-  "Riot does not publish augment data per match, so this section only has descriptions.": "Riot ไม่เปิดเผยข้อมูลออคเมนต์รายแมตช์ ส่วนนี้จึงมีแค่คำอธิบาย",
   "When to take it": "ควรเลือกเมื่อไร",
   "Average place of ranked games that took it at each stage": "อันดับเฉลี่ยของเกมแรงค์ที่เลือกออคเมนต์นี้ในแต่ละสเตจ",
   "Advice by stage, based on the augment category": "คำแนะนำตามสเตจ อิงจากหมวดของออคเมนต์",
