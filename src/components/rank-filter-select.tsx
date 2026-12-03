@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
+import { RANK_LEVEL } from '../lib/rank-brackets';
 import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import { TftSelect } from './primitives/TftSelect';
 import {
@@ -32,16 +33,33 @@ export interface RankFilterSelectProps {
   size?: 'sm' | 'md';
   /** No ranked games to split by rank yet (e.g. a new set still on its PBE preview numbers) */
   disabled?: boolean;
+  /**
+   * Highest tier anyone has reached this season (RANK_LEVEL, from the API's sync.topRankLevel).
+   * Brackets above it have no games at that rank yet: shown greyed out as "none yet".
+   */
+  maxLevel?: number;
+}
+
+/** RANK_LEVEL of the lowest tier in a picker bracket ("Diamond+" → Diamond); 0 for all ranks */
+function bracketLevel(rank: RankFilter): number {
+  return RANK_LEVEL[rank] ?? 0;
 }
 
 /** Rank bracket picker that sits in a page's filter bar (comps, stats explorer). */
-export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, disabled }) => {
+export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, disabled, maxLevel }) => {
   const { t } = useLanguage();
   const [busy, markBusy] = useBusyUntilDataLands();
   const current: RankFilter =
     value === 'ALL' || !(RANK_SELECT_OPTIONS as readonly string[]).includes(String(value))
       ? 'AUTO'
       : (value as RankFilter);
+  const locked = (rank: RankFilter) => maxLevel != null && bracketLevel(rank) > maxLevel;
+
+  // A saved pick (URL / storage) that has no games this season yet falls back to all ranks
+  const currentLocked = locked(current);
+  useEffect(() => {
+    if (currentLocked) onChange('AUTO');
+  }, [currentLocked, onChange]);
 
   return (
     <TftSelect<RankFilter>
@@ -57,6 +75,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
       menuMinWidth={190}
       options={RANK_SELECT_OPTIONS.map((rank) => {
         const label = rankScopeLabel(rank, t);
+        const isLocked = locked(rank);
         return {
           value: rank,
           label: (
@@ -73,8 +92,10 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
                 <RankCrest tier={rank} className="w-5 h-5" />
               )}
               <span>{label}</span>
+              {isLocked && <span className="text-[12px] text-[#848B98]">{tx('none yet', 'chưa có')}</span>}
             </span>
           ),
+          disabled: isLocked,
           textLabel: label,
           accent: RANK_ACCENT[rank] ?? '#D4A853',
         };

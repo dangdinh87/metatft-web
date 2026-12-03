@@ -328,6 +328,11 @@ export interface MetaSyncStatus {
   ladderPlayers?: number;
   /** Last crawl problem (e.g. expired Riot key), null when healthy */
   lastError?: string | null;
+  /**
+   * Highest ladder tier anyone has reached this season (RANK_LEVEL, 1 = Iron … 10 = Challenger), from the
+   * crawler's roster. Rank brackets above it have no real games yet; the rank picker greys them out.
+   */
+  topRankLevel?: number;
 }
 
 export interface SavedComp {

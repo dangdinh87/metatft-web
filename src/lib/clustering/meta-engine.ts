@@ -66,6 +66,8 @@ import {
   upsertMatchBundle,
   upsertSyncStateRow,
   type DbAdapter,
+  listSeasonRosterTiers,
+  getSeasonLadderStarts,
 } from '../db/adapter';
 import type {
   EntityStatDbRow,
@@ -1263,18 +1265,25 @@ export async function rebuildRegionAnalytics(
   return { comps: mergedComps, sync };
 }
 
+/** Highest RANK_LEVEL among this season's roster tiers; Iron (only "all ranks") while none is known yet. */
+function seasonTopRankLevel(tiers: readonly string[]): number {
+  const levels = tiers.map((t) => RANK_LEVEL[t] ?? 0).filter((l) => l > 0);
+  return levels.length > 0 ? Math.max(...levels) : RANK_LEVEL.IRON;
+}
+
 export async function getMetaSyncStatus(
   db: DbAdapter,
   region: StatsRegion = 'VN2',
   bracket: RankBracket = DEFAULT_RANK_BRACKET
 ): Promise<MetaSyncStatus> {
   const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
-  const [stateRow, counts, totals, ladderPlayers, latestPatch] = await Promise.all([
+  const [stateRow, counts, totals, ladderPlayers, latestPatch, seasonTiers] = await Promise.all([
     getSyncStateRow(db, region),
     getRegionCounts(db, region, scope),
     getRegionCounts(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
     countCrawlPlayers(db, region),
     getLatestPatch(db, region, tftData.setNumber).catch(() => null),
+    listSeasonRosterTiers(db, region, tftData.setNumber).catch(() => [] as string[]),
   ]);
   // A newer patch in the crawled games replaces the dataset's label (titles follow the live game)
   adoptObservedPatch(latestPatch);
@@ -1293,6 +1302,7 @@ export async function getMetaSyncStatus(
     windowDays,
     ladderPlayers,
     lastError: stateRow?.last_error || null,
+    topRankLevel: seasonTopRankLevel(seasonTiers),
   };
 }
 
@@ -1798,6 +1808,7 @@ export async function syncRegionMatches(
     }
     const rankedStartSec = Math.floor(LIVE_SET_RANKED_START_MS / 1000);
 
+    const seasonLadderStart = (await getSeasonLadderStarts(db, tftData.setNumber)).get(region) ?? null;
     const exhaustedGroups = new Set<number>();
     while (rankedOpen && !stop && used < budget) {
       const pending = await takePendingMatchIds(db, region, Math.min(25, budget - used));
@@ -1823,7 +1834,10 @@ export async function syncRegionMatches(
           );
           try {
             const ids = await riotClient.getMatchIdsByPuuid(region, pl.puuid, MATCH_IDS_PER_PLAYER, sinceSec);
-            await enqueueMatchIds(db, region, ids, RANK_LEVEL[pl.tier] ?? 1, Date.now());
+            // A tier recorded before this server's season ladder started is last season's (the reset
+            // ladder hasn't re-listed the player yet): their games still count, but only for all ranks
+            const seasonTier = seasonLadderStart != null && pl.updated_at >= seasonLadderStart;
+            await enqueueMatchIds(db, region, ids, seasonTier ? RANK_LEVEL[pl.tier] ?? 1 : 1, Date.now());
             await markCrawlPlayerCrawled(db, region, pl.puuid, Date.now());
           } catch (err) {
             stop = crawlStopReason(err);

@@ -320,6 +320,47 @@ export async function countCrawlPlayers(db: DbAdapter, region: string): Promise<
   return Number(row?.cnt ?? 0);
 }
 
+/** After a server's first game of the set, Riot's league endpoints can still serve the old ladder a while */
+const SEASON_LADDER_GRACE_MS = 3_600_000;
+
+/**
+ * When each server's ladder started this set: its first stored ranked game of the set plus a grace hour.
+ * Servers launch a set hours apart (VN/OCE first, NA last) and the league endpoints keep answering with
+ * last season's ladder until then, so a roster tier recorded before this time is last season's.
+ */
+export async function getSeasonLadderStarts(db: DbAdapter, setNumber: number): Promise<Map<string, number>> {
+  await db.ensureInitialized();
+  const rows = await db.queryAll<{ region: string; first_game: number | null }>(
+    `SELECT region, MIN(game_datetime) AS first_game FROM matches
+     WHERE tft_set_number = ? AND queue_id = ${RANKED_TFT_QUEUE_ID} GROUP BY region`,
+    [setNumber]
+  );
+  const starts = new Map<string, number>();
+  for (const r of rows) {
+    const first = Number(r.first_game);
+    if (Number.isFinite(first) && first > 0) starts.set(r.region, first + SEASON_LADDER_GRACE_MS);
+  }
+  return starts;
+}
+
+/**
+ * Ladder tiers seen this season: roster rows refreshed after their server's season ladder start
+ * (see getSeasonLadderStarts). GLOBAL pools every server.
+ */
+export async function listSeasonRosterTiers(db: DbAdapter, region: string, setNumber: number): Promise<string[]> {
+  await db.ensureInitialized();
+  const regionFilter = region === GLOBAL_REGION ? '' : 'AND p.region = ?';
+  const rows = await db.queryAll<{ tier: string }>(
+    `SELECT DISTINCT p.tier AS tier FROM crawl_players p
+     JOIN (SELECT region, MIN(game_datetime) AS first_game FROM matches
+           WHERE tft_set_number = ? AND queue_id = ${RANKED_TFT_QUEUE_ID} GROUP BY region) s
+       ON s.region = p.region
+     WHERE p.updated_at >= s.first_game + ${SEASON_LADDER_GRACE_MS} ${regionFilter}`,
+    region === GLOBAL_REGION ? [setNumber] : [setNumber, region]
+  );
+  return rows.map((r) => String(r.tier || '').toUpperCase()).filter(Boolean);
+}
+
 /** Next players of the given tiers to crawl: least recently crawled first, higher LP breaks ties */
 export async function pickCrawlPlayers(
   db: DbAdapter,

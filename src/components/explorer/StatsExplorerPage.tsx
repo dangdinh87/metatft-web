@@ -921,7 +921,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
             {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
-            {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" />}
+            {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" maxLevel={syncMeta?.topRankLevel} />}
 
             {/* Conditional Delta Pairing Box */}
             <div className="flex flex-wrap items-center gap-1.5">
