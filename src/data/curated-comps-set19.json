@@ -2,10 +2,10 @@
   "comps": [
     {
       "id": "s19-sp-ionicspark19-gwen19-vi19",
-      "name": "Ionic Spark Gwen Vi",
-      "nameEn": "Ionic Spark Gwen Vi",
-      "subtitle": "Chủ lực: Gwen, Mel, Vi",
-      "subtitleEn": "Carries: Gwen, Mel, Vi",
+      "name": "Ionic Spark Gwen Zeri",
+      "nameEn": "Ionic Spark Gwen Zeri",
+      "subtitle": "Chủ lực: Gwen, Zeri, Vi",
+      "subtitleEn": "Carries: Gwen, Zeri, Vi",
       "tier": "S+",
       "curated": true,
       "playstyle": "Fast 9",
@@ -15,65 +15,137 @@
       "winRate": 0,
       "pickRate": 0,
       "units": [
-        { "champId": "DA_Elise19", "row": 0, "col": 1, "stars": 2, "items": [] },
-        { "champId": "DA_Annie19", "row": 0, "col": 2, "stars": 2, "items": [] },
+        {
+          "champId": "DA_Annie19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
         {
           "champId": "DA_Shyvana19",
           "row": 0,
           "col": 3,
           "stars": 2,
-          "items": ["TFT_Item_GargoyleStoneplate", "TFT_Item_Redemption", "TFT_Item_WarmogsArmor"]
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Redemption",
+            "TFT_Item_WarmogsArmor"
+          ]
         },
-        { "champId": "DA_KSante19", "row": 0, "col": 4, "stars": 2, "items": [] },
-        { "champId": "DA_Jax19", "row": 0, "col": 5, "stars": 2, "items": [] },
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
         {
           "champId": "DA_Gwen19",
           "row": 1,
           "col": 3,
           "stars": 2,
-          "items": ["TFT_Item_JeweledGauntlet", "TFT_Item_UnstableConcoction", "TFT_Item_GuardianAngel"]
+          "items": [
+            "TFT_Item_JeweledGauntlet",
+            "TFT_Item_UnstableConcoction",
+            "TFT_Item_GuardianAngel"
+          ]
         },
         {
           "champId": "DA_Vi19",
           "row": 1,
           "col": 4,
           "stars": 2,
-          "items": ["TFT_Item_Bloodthirster", "TFT_Item_TitansResolve", "TFT_Item_SteraksGage"]
+          "items": [
+            "TFT_Item_Bloodthirster",
+            "TFT_Item_TitansResolve",
+            "TFT_Item_SteraksGage"
+          ]
+        },
+        {
+          "champId": "DA_Nunu19",
+          "row": 1,
+          "col": 6,
+          "stars": 2,
+          "items": []
         },
         {
           "champId": "DA_Mel19",
           "row": 3,
           "col": 0,
           "stars": 2,
-          "items": ["TFT_Item_JeweledGauntlet", "TFT_Item_SpearOfShojin", "TFT_Item_StatikkShiv"]
+          "items": []
         },
-        { "champId": "DA_Yunara19", "row": 3, "col": 6, "stars": 2, "items": [] }
+        {
+          "champId": "DA_Zeri19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_GuinsoosRageblade"
+          ]
+        }
       ],
-      "earlyUnits": ["DA_Elise19", "DA_Yunara19", "DA_Annie19", "DA_Jax19"],
-      "carouselPriority": ["TFT_Item_SparringGloves", "TFT_Item_NeedlesslyLargeRod", "TFT_Item_TearOfTheGoddess"],
+      "earlyUnits": [
+        "DA_Elise19",
+        "DA_Yunara19",
+        "DA_Annie19",
+        "DA_Jax19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_SparringGloves",
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_BFSword"
+      ],
       "bestAugments": [
         "DA_IonicSpark19_LightUpTheSky",
         "DA_IonicSpark19_OurHeartsAligned",
         "DA_IonicSpark19_ForeverBurningBrighter"
       ],
-      "whenToPlay": ["Elise, Yunara, Annie 2★ sớm", "Có Găng Bảo Thạch cho Gwen"],
+      "whenToPlay": [
+        "Elise, Yunara, Annie 2★ sớm",
+        "Có Găng Bảo Thạch cho Gwen"
+      ],
       "guide": [
         "Lên cấp: Cấp 4 @ 2-1, Cấp 5 @ 2-5, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9",
-        "Ưu tiên đồ: Găng Đấu Tập, Gậy Quá Khổ, Nước Mắt Nữ Thần"
+        "Cấp 9: bỏ Elise và Yunara, vào Nunu và Zeri để giữ Hát Chính 2 và Tốc Kích 2",
+        "Ưu tiên đồ: Găng Đấu Tập, Gậy Quá Khổ, Kiếm B.F."
       ],
-      "tags": ["Ionic Spark", "Fast 9"],
+      "tags": [
+        "Ionic Spark",
+        "Fast 9"
+      ],
       "gamesSampled": 0,
       "lowSample": true
     }
   ],
   "coachingEn": {
     "s19-sp-ionicspark19-gwen19-vi19": {
-      "tags": ["Ionic Spark", "Fast 9"],
-      "whenToPlay": ["Early 2★ Elise, Yunara, Annie", "Jeweled Gauntlet ready for Gwen"],
+      "tags": [
+        "Ionic Spark",
+        "Fast 9"
+      ],
+      "whenToPlay": [
+        "Early 2★ Elise, Yunara, Annie",
+        "Jeweled Gauntlet ready for Gwen"
+      ],
       "guide": [
         "Leveling: Lv 4 @ 2-1, Lv 5 @ 2-5, Lv 6 @ 3-2, Lv 7 @ 3-5, Lv 8 @ 4-2, then Lv 9",
-        "Item priority: Sparring Gloves, Needlessly Large Rod, Tear of the Goddess"
+        "At Lv 9: drop Elise and Yunara for Nunu and Zeri to keep Frontman 2 and Swiftstriker 2",
+        "Item priority: Sparring Gloves, Needlessly Large Rod, B.F. Sword"
       ]
     }
-  }
+  },
+  "hiddenIds": [
+    "s19-swiftstriker19-jazz19-zeri19"
+  ]
 }

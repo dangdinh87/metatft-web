@@ -9,7 +9,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
-import { META_COMPS } from '../../data/metaComps';
+import { HIDDEN_COMP_IDS, META_COMPS } from '../../data/metaComps';
 import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
 import { decodeRawMatch, encodeRawMatch } from '../db/raw-match-codec';
 import type {
@@ -1150,7 +1150,8 @@ export async function rebuildRegionAnalytics(
   const patchPair = resolvePatchPair(boards);
 
   const mergedComps: MetaComp[] = [];
-  const knownIds = new Set<string>();
+  // Hidden comps count as known, so their boards never come back as a "newly discovered" cluster
+  const knownIds = new Set<string>(HIDDEN_COMP_IDS);
   const keepUnseenArchetypes = counts.matchesCount < MIN_MATCHES_TO_DROP_UNSEEN_ARCHETYPES;
 
   for (const arch of META_COMPS) {
@@ -1330,6 +1331,7 @@ export async function getClusteredMetaComps(
       try {
         const parsed = JSON.parse(r.payload_json) as MetaComp;
         const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
+        if (HIDDEN_COMP_IDS.has(parsed.id)) continue; // stored before the owner hid it
         const curated = curatedById.get(parsed.id);
         comps.push({ ...parsed, nameEn, subtitleEn, ...(curated ? { tier: curated.tier, curated: true } : {}) });
       } catch {

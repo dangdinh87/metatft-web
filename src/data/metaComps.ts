@@ -1,6 +1,7 @@
 import type { MetaComp } from '../types/tft';
 import { ACTIVE_SET_NUMBER, onActiveSetChange } from './set-registry';
 import { loadedSetBundle, type CompCoachingEn } from './set-datasets';
+export { HIDDEN_COMP_IDS } from './set-datasets';
 // gameData.ts awaits the active set's bundle at load; importing it first keeps that order here.
 import './gameData';
 

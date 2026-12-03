@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
+import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS } from '../../data/metaComps';
 import {
   augmentById,
   calculateSynergies,
@@ -182,7 +182,8 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   if (!liveComps || liveComps.length === 0) return META_COMPS;
   const staticById = new Map(META_COMPS.map((c) => [c.id, c]));
 
-  const merged = liveComps.map((lc) => {
+  // A payload cached in the browser can still hold a comp the owner has since hidden
+  const merged = liveComps.filter((lc) => !HIDDEN_COMP_IDS.has(lc.id)).map((lc) => {
     const base = staticById.get(lc.id);
     if (!base) return lc;
     return {
