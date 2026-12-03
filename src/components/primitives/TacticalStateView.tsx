@@ -1,8 +1,10 @@
 import React from 'react';
+import { Mascot, type MascotMood } from '../common/mascot';
 
 /**
- * Empty / error state: one line of text, an optional hint and an optional
- * reset action. No illustration, no card, no badge. It sits where the list would have been.
+ * Empty / error state: Choncc (the site mascot) with a face for the case, one line of text,
+ * an optional hint and an optional reset action. No card, no badge. It sits where the list
+ * would have been.
  */
 export interface TacticalStateViewProps {
   variant: 'empty-search' | 'empty-cache' | 'error';
@@ -12,6 +14,13 @@ export interface TacticalStateViewProps {
   onAction?: () => void;
   className?: string;
 }
+
+/** Nothing matched -> surprised; nothing stored yet -> asleep; something broke -> dizzy. */
+const MOOD: Record<TacticalStateViewProps['variant'], MascotMood> = {
+  'empty-search': 'surprised',
+  'empty-cache': 'sleepy',
+  error: 'dizzy',
+};
 
 export const TacticalStateView: React.FC<TacticalStateViewProps> = ({
   variant,
@@ -25,6 +34,7 @@ export const TacticalStateView: React.FC<TacticalStateViewProps> = ({
     role={variant === 'error' ? 'alert' : 'status'}
     className={`px-4 py-10 flex flex-col items-center text-center ${className}`}
   >
+    <Mascot size={64} mood={MOOD[variant]} className="mb-3" />
     <p className={`text-[14px] font-medium ${variant === 'error' ? 'text-[#FB7185]' : 'text-[#E5E7EB]'}`}>
       {title}
     </p>

@@ -45,6 +45,7 @@ import { TraitHexBadge } from '../primitives/TraitHexBadge';
 import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
 import type { DetailPageCommonProps } from './detailTypes';
 import { SECTION, SECTION_FLUSH, ROW_HOVER, placeColor, deltaColor, SectionHead, Stat } from './detail-ui';
+import { Mascot } from '../common/mascot';
 
 /* ---------- Surfaces and small shared pieces (DESIGN.md) ---------- */
 
@@ -596,6 +597,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
           <span>{tx('Back', 'Quay lại')}</span>
         </button>
         <div className="py-6 text-center text-[13px] font-semibold text-[#F3F4F6]">
+          <Mascot size={64} mood="surprised" className="mx-auto mb-3" />
           {tx('Trait not found in Set {set}', 'Không tìm thấy tộc/hệ trong Mùa {set}', { set: tftData.setNumber })}
         </div>
       </div>
