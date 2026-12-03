@@ -1,6 +1,6 @@
 /**
  * Site footer. Opens with the "lobby": official Little Legend art (Riot ddragon tooltips, see
- * public/art/little-legends) behind Choncc, who opens MetaTFT AI. Then brand + language picker, four navigation columns (Meta, Database, Tools, Info),
+ * public/art/little-legends) behind Choncc, who opens the assistant. Then brand + language picker, four navigation columns (Meta, Database, Tools, Info),
  * a support strip (Buy Me a Coffee; MoMo for Vietnamese readers) and the Riot Games
  * "Legal Jibber Jabber" notice. Navigation only — no comp listings.
  *
@@ -90,7 +90,7 @@ const LOBBY_LEGENDS = ['146001', '144001', '158001', '147001', '169001', '139001
 
 /**
  * Lobby strip: a row of Little Legend art fading into the panel on the left, where Choncc
- * (watching the cursor) and one short line invite people to ask MetaTFT AI.
+ * (watching the cursor) and one short line invite people to ask Choncc (the assistant).
  */
 const FooterLobby: React.FC = () => (
   <section
@@ -126,14 +126,14 @@ const FooterLobby: React.FC = () => (
         onClick={() => openAssistant()}
         onPointerEnter={preloadAssistantPanel}
         onFocus={preloadAssistantPanel}
-        aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+        aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
         className="shrink-0 cursor-pointer rounded-[12px] focus-ring-brand"
       >
         <Mascot size={104} interactive={false} className="block max-sm:!size-[76px]" />
       </button>
       <div className="min-w-0">
         <h2 id="footer-lobby-title" className="font-tft-display text-[22px] sm:text-[26px] leading-[1.1] text-[#F8FAFC]">
-          {tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+          {tx('Ask Choncc', 'Hỏi Choncc')}
         </h2>
         <p className="mt-1 text-[13px] leading-snug text-[#C9CDD4]">
           {tx('Comps, items and augments for the current patch.', 'Đội hình, trang bị, Lõi Công Nghệ cho bản hiện tại.')}
