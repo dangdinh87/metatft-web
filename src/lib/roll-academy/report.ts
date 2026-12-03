@@ -22,7 +22,10 @@ export function gradeFor(score: number | null): Grade | null {
 
 /** Runs of the same challenge share this key; it must match what `recordAcademySession` stores as `comparison`. */
 export function comparisonKey(scenario: TrainingScenario): string {
-  return JSON.stringify({ ...scenario, seed: undefined });
+  if (!scenario.itemSetup) return JSON.stringify({ ...scenario, seed: undefined });
+  const { catalog, ...itemSetup } = scenario.itemSetup;
+  // Catalog descriptions and icons do not change scenario identity or belong in the history store.
+  return JSON.stringify({ ...scenario, seed: undefined, itemSetup: { ...itemSetup, rules: 'items-v1', patch: catalog[0]?.patch } });
 }
 
 /** Best score among earlier runs of the same challenge under the same rules, or null for a first attempt. */
@@ -41,6 +44,32 @@ export function previousBest(
 
 /** Slowest first purchase of a target worth coaching, in ms. */
 export const SLOW_FIRST_BUY_MS = 1_500;
+
+function buildItemReport(state: Session) {
+  const items = state.items;
+  if (!items) return undefined;
+  const board = state.player.board;
+  const goals = (state.scenario.itemSetup?.equipmentTargets ?? []).map(goal => {
+    const counts = [...state.player.board, ...state.player.bench].flatMap(unit => {
+      if (!unit?.instanceId || unit.championId !== goal.championId || unit.stars < (goal.minStars ?? 1)) return [];
+      const available = items.equipped[unit.instanceId]?.map(item => item.itemId) ?? [];
+      return [goal.itemIds.filter(itemId => {
+        const found = available.indexOf(itemId);
+        if (found < 0) return false;
+        available.splice(found, 1);
+        return true;
+      }).length];
+    });
+    return { championId: goal.championId, equipped: Math.max(0, ...counts), required: goal.itemIds.length };
+  });
+  const boardTargets = state.scenario.targetIds.filter(id => board.some(unit => unit?.championId === id
+    && unit.stars >= state.scenario.targetStars)).length;
+  return {
+    ...items.metrics, goals, boardTargets, targetCount: state.scenario.targetIds.length,
+    remainingMs: Math.max(0, (state.scenario.durationMs ?? state.elapsedMs) - state.elapsedMs),
+    inventory: items.inventory.map(item => item.itemId),
+  };
+}
 
 export function buildReport(state: Session) {
   const { metrics, scenario } = state;
@@ -75,7 +104,9 @@ export function buildReport(state: Session) {
     - Math.min(20, 5 * resourceFailures),
   ));
   const reactionTimes = metrics.reactionTimesMs;
+  const items = buildItemReport(state);
   return {
+    ...(items && { items }),
     durationMs: state.elapsedMs,
     rolls: metrics.rolls,
     goldSpent: metrics.goldSpent,

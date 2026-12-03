@@ -20,7 +20,7 @@ const TICKS = [5, 10, 15, 20, 30, 60, 120];
 
 interface Point { event: TimelineEvent; x: number; y: number; delta: number; index: number }
 
-/** Gold over time as a step line, with every roll, purchase and sale on it. Target buys carry the champion's art. */
+/** Gold over time as a step line tracking rolls, purchases, sales and gold loot. */
 export function ReportChart({ session, report }: { session: Session; report: Report }) {
   const name = useAcademyNames();
   const seconds = useSeconds();
@@ -68,6 +68,7 @@ export function ReportChart({ session, report }: { session: Session; report: Rep
     if (event.kind === 'roll') return tx('Roll {change}', 'Roll {change}', { change });
     if (event.kind === 'xp') return tx('Buy XP {change}', 'Mua XP {change}', { change });
     if (event.kind === 'sell') return tx('Sold {name} {change}', 'Bán {name} {change}', { name: who, change });
+    if (event.kind === 'loot') return tx('Loot gold {change}', 'Nhận vàng từ cầu hoặc hộp {change}', { change });
     return tx('Bought {name} {change}', 'Mua {name} {change}', { name: who, change });
   };
 
@@ -99,6 +100,9 @@ export function ReportChart({ session, report }: { session: Session; report: Rep
           {points.filter((point) => point.event.kind === 'xp').map((point) => (
             <rect key={point.index} className="rr-dot rr-xp" x={point.x - 4} y={point.y - 4} width={8} height={8} rx={1.5} style={{ '--at': point.x / W } as CSSProperties} />
           ))}
+          {points.filter((point) => point.event.kind === 'loot').map((point) => (
+            <path key={point.index} className="rr-dot" fill="var(--ra-gold)" d={`M${point.x} ${point.y - 5}l5 5-5 5-5-5z`} style={{ '--at': point.x / W } as CSSProperties} />
+          ))}
         </svg>
         <div className="rr-pins" aria-hidden="true">
           {points.filter((point) => point.event.kind === 'buy' && point.event.target && point.event.championId).map((point) => (
@@ -125,6 +129,10 @@ export function ReportChart({ session, report }: { session: Session; report: Rep
         {has((event) => event.kind === 'buy' && event.target === false) && <li><i className="rr-key-dot" />{tx('Wrong buy', 'Mua nhầm')}</li>}
         {has((event) => event.kind === 'sell') && <li><i className="rr-key-sell" />{tx('Sold', 'Bán')}</li>}
         {has((event) => event.kind === 'xp') && <li><i className="rr-key-xp" />{tx('Buy XP', 'Mua XP')}</li>}
+        {has((event) => event.kind === 'loot') && <li>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path fill="var(--ra-gold)" d="M5 0l5 5-5 5-5-5z" /></svg>
+          {tx('Loot gold', 'Vàng từ phần thưởng')}
+        </li>}
       </ul>
     </section>
   );

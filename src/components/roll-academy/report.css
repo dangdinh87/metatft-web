@@ -92,6 +92,12 @@ li[data-done="false"] .rr-mark { color: var(--rr-bad); }
 
 /* ---- Stat tiles ---- */
 .rr-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.rr-item-practice { display: grid; gap: .6rem; padding: 1rem; background: #191d28; border-radius: .6rem; }
+.rr-item-practice h2 { color: #f8df9e; font-size: 1.15rem; font-weight: 700; }
+.rr-item-practice h3, .rr-item-practice dt { color: #c9cfda; font-size: .85rem; }
+.rr-item-practice dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem; }
+.rr-item-practice dd { margin: .16rem 0 0; color: #fff5de; font-weight: 700; }
+.rr-item-practice p, .rr-item-practice ul { margin: .25rem 0 0; color: #f2f3f7; }
 .rr-tile {
   display: grid;
   align-content: start;

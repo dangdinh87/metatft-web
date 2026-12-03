@@ -34,7 +34,7 @@ export function deployRefusal(from: UnitLocation): ActionFailure {
 export function useAcademyInput(
   session: Session, settings: AcademySettings, blocked: boolean,
   run: (action: AcademyAction) => Session, lift: () => void, refuse?: (reason: ActionFailure) => void,
-  onPress?: (name: PressName) => void,
+  onPress?: (name: PressName) => void, itemSelection = false,
 ) {
   const [selected, setSelected] = useState<Picked | null>(null);
   const [dragging, setDragging] = useState<Drag | null>(null);
@@ -52,6 +52,9 @@ export function useAcademyInput(
   useEffect(() => {
     if (blocked) { cancel(); hovered.current = null; setHoverAt(null); }
   }, [blocked, cancel]);
+  useEffect(() => {
+    if (itemSelection) { cancel(); setSelected(null); }
+  }, [itemSelection, cancel]);
 
   useEffect(() => {
     const move = (event: PointerEvent) => {
@@ -121,12 +124,12 @@ export function useAcademyInput(
 
   function pick(from: UnitLocation, event: ReactPointerEvent) {
     const unit = session.player[from.zone][from.index];
-    if (blocked || event.button !== 0 || !unit) return;
+    if (blocked || itemSelection || event.button !== 0 || !unit) return;
     drag.current = { from, unit, pointer: event.pointerId, x: event.clientX, y: event.clientY, started: false, target: null };
   }
 
   function click(at: UnitLocation) {
-    if (blocked || performance.now() < suppressClick.current) return;
+    if (blocked || itemSelection || performance.now() < suppressClick.current) return;
     if (selected) {
       if (!equal(selected.from, at)) run({ type: 'move', from: selected.from, to: at, expectedUnit: selected.unit });
       setSelected(null);

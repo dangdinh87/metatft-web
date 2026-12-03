@@ -2,7 +2,9 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { buildReport } from '../../lib/roll-academy/report';
+import type { AcademyItemDefinition } from '../../lib/roll-academy/types';
 import { TftGoldStackIcon } from '../common/TftIcons';
+import { useAcademyNames } from './academy-display';
 
 type Report = ReturnType<typeof buildReport>;
 
@@ -46,4 +48,33 @@ export function ReportStats({ report }: { report: Report }) {
         tip={tx('Targets you could afford and fit, but left behind.', 'Tướng mục tiêu đủ vàng, đủ chỗ mà bạn vẫn để trôi.')} />
     </div>
   );
+}
+
+export function ReportItemPractice({ report, definitions }: {
+  report: NonNullable<Report['items']>; definitions: Readonly<Record<string, AcademyItemDefinition>>;
+}) {
+  const name = useAcademyNames();
+  const seconds = useSeconds();
+  const counters = [
+    [tx('Loot opened', 'Cầu và hộp đã mở'), report.orbsCollected], [tx('Loot gold', 'Vàng từ phần thưởng'), report.lootGold],
+    [tx('Items crafted', 'Đồ đã ghép'), report.itemsCombined], [tx('Items equipped', 'Đồ đã gắn'), report.itemsEquipped],
+    [tx('Star upgrades', 'Lượt nâng sao'), report.starsGained], [tx('Invalid actions', 'Thao tác chưa hợp lệ'), report.invalidActions],
+    [tx('Board targets', 'Tướng mục tiêu trên sân'), `${report.boardTargets}/${report.targetCount}`],
+    [tx('Time left', 'Thời gian còn lại'), seconds(report.remainingMs)],
+  ] as const;
+  return <section className="rr-item-practice" data-item-practice-report aria-labelledby="rr-item-title">
+    <h2 id="rr-item-title">{tx('Realistic Roll Down', 'Roll thực chiến')}</h2>
+    <dl>{counters.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {report.goals.length > 0 && <div>
+      <h3>{tx('Equipment goals', 'Mục tiêu trang bị')}</h3>
+      <ul>{report.goals.map(goal => <li key={goal.championId}>{name(goal.championId)} · {goal.equipped}/{goal.required}</li>)}</ul>
+    </div>}
+    <div>
+      <h3>{tx('Items left in inventory', 'Đồ còn trong kho')}</h3>
+      <p>{report.inventory.length ? report.inventory.map(id => {
+        const item = definitions[id];
+        return item ? tx(item.nameEn, item.name) : id;
+      }).join(' · ') : tx('Empty', 'Trống')}</p>
+    </div>
+  </section>;
 }

@@ -199,9 +199,11 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
       setSettingsOpen(false);
       const report = buildReport(next);
       setHistory(recordAcademySession(runId.current, next, report));
-      const earned = recordAcademyBadges(runFactsFor(next, report));
-      setBadges(earned.progress);
-      setUnlocked(earned.unlocked);
+      if (!next.items) {
+        const earned = recordAcademyBadges(runFactsFor(next, report));
+        setBadges(earned.progress);
+        setUnlocked(earned.unlocked);
+      }
     }
     setSession(next);
     return next;

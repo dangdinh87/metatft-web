@@ -11,7 +11,7 @@ export function actionSubject(state: Session, action: AcademyAction): string | u
 export function timelineEvent(
   next: Session,
   action: AcademyAction,
-  before: { subject: string | undefined; bought: number; missed: number },
+  before: { subject: string | undefined; bought: number; missed: number; gold: number },
 ): TimelineEvent | null {
   const base = { t: next.elapsedMs, gold: next.player.gold };
   switch (action.type) {
@@ -21,6 +21,8 @@ export function timelineEvent(
       return { ...base, kind: 'xp' };
     case 'sell':
       return { ...base, kind: 'sell', championId: before.subject };
+    case 'collectLoot':
+      return base.gold > before.gold ? { ...base, kind: 'loot' } : null;
     case 'buy': {
       const target = next.metrics.targetsBought > before.bought;
       const times = next.metrics.reactionTimesMs;

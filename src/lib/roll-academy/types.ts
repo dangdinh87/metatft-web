@@ -40,6 +40,97 @@ export interface AcademyRules {
   economy?: AcademyEconomy;
 }
 
+export type AcademyItemCategory = 'component' | 'completed' | 'radiant' | 'artifact' | 'support' | 'emblem' | 'consumable' | 'special';
+
+export interface AcademyItemDefinition {
+  id: string;
+  setNumber: number;
+  patch: string;
+  category: AcademyItemCategory;
+  name: string;
+  nameEn: string;
+  description?: string;
+  descriptionEn?: string;
+  icon?: string;
+  stats?: Readonly<Record<string, number | string>>;
+  recipe?: readonly [string, string];
+  slots?: 1 | 2 | 3;
+  unique?: boolean;
+  effect?: 'magnetic-remover';
+  supported?: boolean;
+  requiresChampionId?: string;
+  excludesChampionIds?: readonly string[];
+}
+
+export interface AcademyLootRewardSetup {
+  itemIds?: readonly string[];
+  gold?: number;
+}
+
+export interface AcademyLootOrbSetup {
+  id: string;
+  label: string;
+  labelEn?: string;
+  kind: 'orb' | 'box';
+  reward?: AcademyLootRewardSetup;
+  rewards?: readonly AcademyLootRewardSetup[];
+}
+
+export interface AcademyEquipmentTarget {
+  championId: string;
+  itemIds: readonly string[];
+  minStars?: AcademyStars;
+}
+
+export interface AcademyItemSetup {
+  catalog: readonly AcademyItemDefinition[];
+  startingItems?: readonly string[];
+  startingUnits?: readonly { championId: string; stars: AcademyStars; at: UnitLocation; itemIds?: readonly string[] }[];
+  loot?: readonly AcademyLootOrbSetup[];
+  equipmentTargets?: readonly AcademyEquipmentTarget[];
+  allowInventoryCombine?: boolean;
+}
+
+export interface AcademyItemInstance {
+  id: string;
+  itemId: string;
+  category: AcademyItemCategory;
+  setNumber: number;
+  patch: string;
+  source: 'starting' | 'loot' | 'crafted';
+}
+
+export interface AcademyLootOrb {
+  id: string;
+  label: string;
+  labelEn?: string;
+  kind: 'orb' | 'box';
+  collected: boolean;
+  reward: { itemIds: readonly string[]; gold: number };
+}
+
+export interface AcademyItemMetrics {
+  orbsCollected: number;
+  lootGold: number;
+  itemsCombined: number;
+  itemsEquipped: number;
+  itemsRemoved: number;
+  starsGained: number;
+  invalidActions: number;
+}
+
+export interface AcademyItemsState {
+  definitions: Readonly<Record<string, AcademyItemDefinition>>;
+  recipes: Readonly<Record<string, string>>;
+  inventory: AcademyItemInstance[];
+  equipped: Record<string, AcademyItemInstance[]>;
+  orbs: AcademyLootOrb[];
+  metrics: AcademyItemMetrics;
+  inventoryCapacity: number;
+  nextItemId: number;
+  nextUnitId: number;
+}
+
 export interface ScenarioDraft {
   mode?: TrainingMode;
   lobby?: LobbyPreset;
@@ -57,6 +148,7 @@ export interface ScenarioDraft {
   progressive?: boolean;
   /** Little Legend shown as the player's lobby avatar. Optional: falls back to the first legend. */
   tacticianId?: string;
+  itemSetup?: AcademyItemSetup;
 }
 
 export interface TrainingScenario {
@@ -75,11 +167,13 @@ export interface TrainingScenario {
   autoRefreshMs?: number;
   progressive: boolean;
   tacticianId?: string;
+  itemSetup?: AcademyItemSetup;
 }
 
 export interface AcademyUnit {
   championId: string;
   stars: AcademyStars;
+  instanceId?: string;
 }
 
 export interface ShopOffer {
@@ -113,13 +207,21 @@ export interface UnitLocation {
   index: number;
 }
 
+export type AcademyItemAction =
+  | { type: 'equipItem' | 'useItem'; itemId: string; to: UnitLocation; expectedUnit?: AcademyUnit }
+  | { type: 'combineItems'; itemId: string; withItemId: string }
+  | { type: 'collectLoot'; orbId: string };
+
 export type AcademyAction =
   | { type: 'advance' | 'refresh' | 'toggleLock' | 'buyXp' | 'finish' }
   | { type: 'buy' | 'skip'; slot: number; expectedToken?: number }
   | { type: 'sell'; at: UnitLocation; expectedUnit?: AcademyUnit }
-  | { type: 'move'; from: UnitLocation; to: UnitLocation; expectedUnit?: AcademyUnit };
+  | { type: 'move'; from: UnitLocation; to: UnitLocation; expectedUnit?: AcademyUnit }
+  | AcademyItemAction;
 
-export type ActionFailure = 'gold' | 'bench' | 'board' | 'empty' | 'invalid' | 'finished' | 'maxLevel' | 'staleOffer' | 'staleUnit';
+export type ActionFailure =
+  | 'gold' | 'bench' | 'board' | 'empty' | 'invalid' | 'finished' | 'maxLevel' | 'staleOffer' | 'staleUnit'
+  | 'itemMissing' | 'itemTarget' | 'itemSlots' | 'itemUnique' | 'itemUnsupported' | 'itemRecipe' | 'itemCapacity' | 'lootUnavailable';
 export type ActionResult = { ok: true } | { ok: false; reason: ActionFailure };
 
 export interface TargetCounters {
@@ -132,7 +234,7 @@ export interface TargetCounters {
 /** One successful player action, kept so the report can draw gold over time. `gold` is the balance after it. */
 export interface TimelineEvent {
   t: number;
-  kind: 'roll' | 'buy' | 'sell' | 'xp';
+  kind: 'roll' | 'buy' | 'sell' | 'xp' | 'loot';
   gold: number;
   /** Bought or sold champion. */
   championId?: string;
@@ -178,6 +280,7 @@ export interface Session {
   lastResult: ActionResult;
   metrics: SessionMetrics;
   timeline: readonly TimelineEvent[];
+  items?: AcademyItemsState;
 }
 
 export interface PoolEntry {
