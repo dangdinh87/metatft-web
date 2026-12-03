@@ -29,7 +29,7 @@ export const ScrollToTopButton: React.FC = () => {
       aria-label={tx('Back to top', 'Lên đầu trang')}
       title={tx('Back to top', 'Lên đầu trang')}
       tabIndex={visible ? 0 : -1}
-      className={`fixed z-40 right-3 sm:right-4 bottom-[68px] sm:bottom-[72px] grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 text-[#C9CDD4] backdrop-blur-sm cursor-pointer transition-[opacity,transform,background-color,color] duration-200 hover:bg-[#232834] hover:text-white ${
+      className={`fixed z-40 right-[22px] sm:right-[18px] bottom-[72px] grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 text-[#C9CDD4] backdrop-blur-sm cursor-pointer transition-[opacity,transform,background-color,color] duration-200 hover:bg-[#232834] hover:text-white ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >

@@ -101,7 +101,7 @@ export function AssistantDock() {
           title={tx('Choncc (Ctrl/⌘ + J)', 'Choncc (Ctrl/⌘ + J)')}
           aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
           aria-keyshortcuts="Control+J Meta+J"
-          className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4 grid size-12 place-items-center rounded-full cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+          className="fixed z-40 right-5 bottom-4 sm:right-4 grid size-12 place-items-center rounded-full cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
         >
           {/* The 68px sprite is bigger than the button and mostly transparent: it takes no pointer
               events, so the click area stays the 48px circle. */}
