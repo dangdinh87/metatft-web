@@ -1,9 +1,13 @@
 import { copiesForStars, type PurchasePlacement } from './inventory';
+import { createAcademyArmories, planAcademyArmory } from './item-armory';
+import { readAcademyReforgePools, rollAcademyReforge, type AcademyReforgeResult } from './item-reforge';
 import { hashSeed, nextRandomState } from './seed';
 import type {
   AcademyItemAction, AcademyItemCategory, AcademyItemDefinition, AcademyItemInstance, AcademyItemsState,
   AcademyLootOrb, AcademyLootRewardSetup, AcademyUnit, ActionFailure, ActionResult, Session, UnitLocation,
 } from './types';
+
+export { canChooseAcademyArmoryItem, canOpenAcademyArmory } from './item-armory';
 
 export const ACADEMY_ITEM_BENCH_CAPACITY = 20;
 export const ACADEMY_UNIT_ITEM_SLOTS = 3;
@@ -60,6 +64,21 @@ function normalizeReward(items: AcademyItemsState, reward: AcademyLootRewardSetu
 function spawnItem(items: AcademyItemsState, itemId: string, source: AcademyItemInstance['source']): AcademyItemInstance {
   const { category, setNumber, patch } = items.definitions[itemId];
   return { id: `item-${items.nextItemId++}`, itemId, category, setNumber, patch, source };
+}
+
+function grantItems(items: AcademyItemsState, itemIds: readonly string[], source: AcademyItemInstance['source']): void {
+  if (!itemIds.length) return;
+  const inventory = [...items.inventory, ...itemIds.map(id => spawnItem(items, id, source))];
+  const reforgeId = items.goldenRemoverConvertsTo;
+  const hasGolden = reforgeId && inventory.some(item => {
+    const definition = items.definitions[item.itemId];
+    return definition.category === 'consumable' && definition.effect === 'golden-item-remover' && definition.supported === true;
+  });
+  items.inventory = hasGolden ? inventory.map(item => {
+    const definition = items.definitions[item.itemId];
+    if (definition.category !== 'consumable' || definition.effect !== 'magnetic-remover') return item;
+    return spawnItem(items, reforgeId, 'converted');
+  }) : inventory;
 }
 
 function newUnitId(items: AcademyItemsState): string {
@@ -122,13 +141,24 @@ export function createAcademyItems(state: Session): AcademyItemsState | undefine
 
   const items: AcademyItemsState = {
     definitions, recipes: buildRecipeIndex(definitions), inventory: [], equipped: {}, orbs: [],
+    armories: createAcademyArmories(state, definitions), reforgePools: readAcademyReforgePools(state, definitions),
     inventoryCapacity: ACADEMY_ITEM_BENCH_CAPACITY, nextItemId: 1, nextUnitId: 1,
-    metrics: { orbsCollected: 0, lootGold: 0, itemsCombined: 0, itemsEquipped: 0, itemsRemoved: 0, starsGained: 0, invalidActions: 0 },
+    metrics: {
+      orbsCollected: 0, lootGold: 0, itemsCombined: 0, itemsEquipped: 0, itemsRemoved: 0, starsGained: 0, invalidActions: 0,
+      invalidEquips: 0, resourceRefusals: 0, unitMoves: 0, armoriesOpened: 0, armoryItemsChosen: 0, reforges: 0, goldenRemoverUses: 0,
+    },
   };
+  if (setup.goldenRemoverConvertsTo !== undefined) {
+    const result = definitions[setup.goldenRemoverConvertsTo];
+    if (result?.category !== 'consumable' || result.effect !== 'reforger' || result.supported !== true) {
+      throw new RangeError('Invalid practice Golden Item Remover conversion target');
+    }
+    items.goldenRemoverConvertsTo = result.id;
+  }
   const startingItems = setup.startingItems ?? [];
   requireDefinitions(items, startingItems);
   if (startingItems.length > items.inventoryCapacity) throw new RangeError('Starting items exceed item bench capacity');
-  items.inventory = startingItems.map(id => spawnItem(items, id, 'starting'));
+  grantItems(items, startingItems, 'starting');
 
   for (const unit of [...state.player.board, ...state.player.bench]) {
     if (unit) unit.instanceId = newUnitId(items);
@@ -196,24 +226,37 @@ function planEquip(
   return refused ?? { ok: true, owner: unit.instanceId, item, held, component, resultItemId };
 }
 
-function planUse(state: Session, itemId: string, to: UnitLocation): ItemPlan<{
-  owner: string; item: AcademyItemInstance; held: AcademyItemInstance[];
-}> {
+type UseEffect =
+  | { effect: 'magnetic-remover' | 'golden-item-remover'; returned: AcademyItemInstance[]; remaining: AcademyItemInstance[] }
+  | { effect: 'reforger'; outputs: AcademyReforgeResult[] };
+
+function planUse(state: Session, itemId: string, to: UnitLocation): ItemPlan<UseEffect & { owner: string; consumable: AcademyItemInstance }> {
   if (state.status === 'finished') return reject('finished');
   const items = state.items;
   if (!items) return reject('invalid');
-  const item = items.inventory.find(entry => entry.id === itemId);
-  if (!item) return reject('itemMissing');
-  const definition = items.definitions[item.itemId];
-  if (definition.category !== 'consumable' || definition.effect !== 'magnetic-remover' || definition.supported !== true) {
+  const consumable = items.inventory.find(entry => entry.id === itemId);
+  if (!consumable) return reject('itemMissing');
+  const definition = items.definitions[consumable.itemId];
+  const effect = definition.effect;
+  if (definition.category !== 'consumable' || !effect || definition.supported !== true) {
     return reject('itemUnsupported');
   }
   const unit = unitAt(state, to);
   if (!unit?.instanceId) return reject('itemTarget');
   const held = items.equipped[unit.instanceId] ?? [];
   if (!held.length) return reject('itemTarget');
-  if (items.inventory.length - 1 + held.length > items.inventoryCapacity) return reject('itemCapacity');
-  return { ok: true, owner: unit.instanceId, item, held };
+  const inventoryAfterUse = items.inventory.length - (effect === 'golden-item-remover' ? 0 : 1);
+  if (effect === 'reforger') {
+    const outputs = held.map(item => rollAcademyReforge(state, items, item));
+    if (!outputs.every((output): output is AcademyReforgeResult => output !== undefined)) return reject('reforgeUnavailable');
+    if (inventoryAfterUse + outputs.length > items.inventoryCapacity) return reject('itemCapacity');
+    return { ok: true, owner: unit.instanceId, consumable, effect, outputs };
+  }
+  const returned = held.filter(item => items.definitions[item.itemId].removable !== false);
+  if (!returned.length) return reject('itemTarget');
+  if (inventoryAfterUse + returned.length > items.inventoryCapacity) return reject('itemCapacity');
+  const remaining = held.filter(item => !returned.includes(item));
+  return { ok: true, owner: unit.instanceId, consumable, effect, returned, remaining };
 }
 
 function planCombine(state: Session, itemId: string, withItemId: string): ItemPlan<{
@@ -269,10 +312,19 @@ export function applyAcademyItemAction(state: Session, action: AcademyItemAction
       if (action.expectedUnit && unitAt(state, action.to) !== action.expectedUnit) return reject('staleUnit');
       const plan = planUse(state, action.itemId, action.to);
       if (!plan.ok) return plan;
-      next.inventory = [...items.inventory.filter(item => item !== plan.item), ...plan.held];
       next.equipped = { ...items.equipped };
       delete next.equipped[plan.owner];
-      next.metrics.itemsRemoved += plan.held.length;
+      const stock = plan.effect === 'golden-item-remover' ? items.inventory : items.inventory.filter(item => item !== plan.consumable);
+      if (plan.effect === 'reforger') {
+        const outputs = plan.outputs.map(({ itemId, history }) => ({ ...spawnItem(next, itemId, 'reforged'), reforgeHistory: history }));
+        next.inventory = [...stock, ...outputs];
+        next.metrics.reforges++;
+      } else {
+        next.inventory = [...stock, ...plan.returned];
+        if (plan.remaining.length) next.equipped[plan.owner] = plan.remaining;
+        next.metrics.itemsRemoved += plan.returned.length;
+        if (plan.effect === 'golden-item-remover') next.metrics.goldenRemoverUses++;
+      }
       break;
     }
     case 'combineItems': {
@@ -287,11 +339,26 @@ export function applyAcademyItemAction(state: Session, action: AcademyItemAction
       if (!orb || orb.collected) return reject('lootUnavailable');
       if (items.inventory.length + orb.reward.itemIds.length > items.inventoryCapacity) return reject('itemCapacity');
       if (!Number.isSafeInteger(state.player.gold + orb.reward.gold)) return reject('invalid');
-      next.inventory = [...items.inventory, ...orb.reward.itemIds.map(id => spawnItem(next, id, 'loot'))];
+      grantItems(next, orb.reward.itemIds, 'loot');
       next.orbs = items.orbs.map(entry => entry === orb ? { ...entry, collected: true } : entry);
       next.metrics.orbsCollected++;
       next.metrics.lootGold += orb.reward.gold;
       state.player.gold += orb.reward.gold;
+      break;
+    }
+    case 'openArmory': {
+      const plan = planAcademyArmory(state, action.armoryId, 'open');
+      if (!plan.ok) return plan;
+      next.armories = items.armories.map(armory => armory === plan.armory ? { ...armory, status: 'open' } : armory);
+      next.metrics.armoriesOpened++;
+      break;
+    }
+    case 'chooseArmoryItem': {
+      const plan = planAcademyArmory(state, action.armoryId, 'choose', action.itemId);
+      if (!plan.ok) return plan;
+      grantItems(next, [action.itemId], 'armory');
+      next.armories = items.armories.map(armory => armory === plan.armory ? { ...armory, status: 'resolved', chosenItemId: action.itemId } : armory);
+      next.metrics.armoryItemsChosen++;
       break;
     }
   }

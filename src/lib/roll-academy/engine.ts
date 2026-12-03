@@ -217,6 +217,8 @@ function applyPlayerAction(state: Session, action: AcademyAction): ActionResult 
     case 'useItem':
     case 'combineItems':
     case 'collectLoot':
+    case 'openArmory':
+    case 'chooseArmoryItem':
       return applyAcademyItemAction(state, action);
     case 'toggleLock':
       state.player.locked = !state.player.locked;
@@ -299,8 +301,18 @@ export function applyAction(state: Session, action: AcademyAction, elapsedMs = s
     if (result.reason === 'bench') next.metrics.benchFullAttempts++;
     if (result.reason === 'gold' && action.type === 'buy') next.metrics.insufficientGoldAttempts++;
     if (next.items && next.status === 'active') {
-      next.items = { ...next.items, metrics: { ...next.items.metrics, invalidActions: next.items.metrics.invalidActions + 1 } };
+      const metrics = next.items.metrics;
+      const resourceRefusal = result.reason === 'gold' || result.reason === 'bench' || result.reason === 'board' || result.reason === 'itemCapacity';
+      next.items = { ...next.items, metrics: {
+        ...metrics,
+        invalidActions: metrics.invalidActions + 1,
+        invalidEquips: metrics.invalidEquips + (action.type === 'equipItem' ? 1 : 0),
+        resourceRefusals: metrics.resourceRefusals + (resourceRefusal ? 1 : 0),
+      } };
     }
+  } else if (next.items && action.type === 'move' && (action.from.zone !== action.to.zone || action.from.index !== action.to.index)) {
+    const metrics = next.items.metrics;
+    next.items = { ...next.items, metrics: { ...metrics, unitMoves: metrics.unitMoves + 1 } };
   }
   next.lastResult = result;
   const event = result.ok ? timelineEvent(next, action, before) : null;

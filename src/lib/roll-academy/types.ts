@@ -56,8 +56,10 @@ export interface AcademyItemDefinition {
   recipe?: readonly [string, string];
   slots?: 1 | 2 | 3;
   unique?: boolean;
-  effect?: 'magnetic-remover';
+  effect?: 'magnetic-remover' | 'golden-item-remover' | 'reforger';
   supported?: boolean;
+  /** False if item consumables must leave this equipment on its holder. */
+  removable?: boolean;
   requiresChampionId?: string;
   excludesChampionIds?: readonly string[];
 }
@@ -76,6 +78,28 @@ export interface AcademyLootOrbSetup {
   rewards?: readonly AcademyLootRewardSetup[];
 }
 
+export type AcademyArmoryKind = 'component' | 'completed' | 'radiant' | 'artifact' | 'support' | 'special';
+
+export interface AcademyArmorySetup {
+  id: string;
+  label: string;
+  labelEn?: string;
+  kind: AcademyArmoryKind;
+  itemIds: readonly string[];
+  offerCount?: number;
+}
+
+export interface AcademyArmory {
+  id: string;
+  label: string;
+  labelEn?: string;
+  kind: AcademyArmoryKind;
+  options: readonly string[];
+  status: 'ready' | 'open' | 'resolved';
+  chosenItemId?: string;
+  provenance: 'scenario';
+}
+
 export interface AcademyEquipmentTarget {
   championId: string;
   itemIds: readonly string[];
@@ -87,6 +111,9 @@ export interface AcademyItemSetup {
   startingItems?: readonly string[];
   startingUnits?: readonly { championId: string; stars: AcademyStars; at: UnitLocation; itemIds?: readonly string[] }[];
   loot?: readonly AcademyLootOrbSetup[];
+  armories?: readonly AcademyArmorySetup[];
+  reforgePools?: Readonly<Record<string, readonly string[]>>;
+  goldenRemoverConvertsTo?: string;
   equipmentTargets?: readonly AcademyEquipmentTarget[];
   allowInventoryCombine?: boolean;
 }
@@ -97,7 +124,8 @@ export interface AcademyItemInstance {
   category: AcademyItemCategory;
   setNumber: number;
   patch: string;
-  source: 'starting' | 'loot' | 'crafted';
+  source: 'starting' | 'loot' | 'crafted' | 'armory' | 'reforged' | 'converted';
+  reforgeHistory?: readonly string[];
 }
 
 export interface AcademyLootOrb {
@@ -117,6 +145,13 @@ export interface AcademyItemMetrics {
   itemsRemoved: number;
   starsGained: number;
   invalidActions: number;
+  invalidEquips: number;
+  resourceRefusals: number;
+  unitMoves: number;
+  armoriesOpened: number;
+  armoryItemsChosen: number;
+  reforges: number;
+  goldenRemoverUses: number;
 }
 
 export interface AcademyItemsState {
@@ -125,6 +160,9 @@ export interface AcademyItemsState {
   inventory: AcademyItemInstance[];
   equipped: Record<string, AcademyItemInstance[]>;
   orbs: AcademyLootOrb[];
+  armories: AcademyArmory[];
+  reforgePools: Readonly<Record<string, readonly string[]>>;
+  goldenRemoverConvertsTo?: string;
   metrics: AcademyItemMetrics;
   inventoryCapacity: number;
   nextItemId: number;
@@ -210,7 +248,9 @@ export interface UnitLocation {
 export type AcademyItemAction =
   | { type: 'equipItem' | 'useItem'; itemId: string; to: UnitLocation; expectedUnit?: AcademyUnit }
   | { type: 'combineItems'; itemId: string; withItemId: string }
-  | { type: 'collectLoot'; orbId: string };
+  | { type: 'collectLoot'; orbId: string }
+  | { type: 'openArmory'; armoryId: string }
+  | { type: 'chooseArmoryItem'; armoryId: string; itemId: string };
 
 export type AcademyAction =
   | { type: 'advance' | 'refresh' | 'toggleLock' | 'buyXp' | 'finish' }
@@ -221,7 +261,8 @@ export type AcademyAction =
 
 export type ActionFailure =
   | 'gold' | 'bench' | 'board' | 'empty' | 'invalid' | 'finished' | 'maxLevel' | 'staleOffer' | 'staleUnit'
-  | 'itemMissing' | 'itemTarget' | 'itemSlots' | 'itemUnique' | 'itemUnsupported' | 'itemRecipe' | 'itemCapacity' | 'lootUnavailable';
+  | 'itemMissing' | 'itemTarget' | 'itemSlots' | 'itemUnique' | 'itemUnsupported' | 'itemRecipe' | 'itemCapacity' | 'lootUnavailable'
+  | 'armoryUnavailable' | 'armoryChoice' | 'reforgeUnavailable';
 export type ActionResult = { ok: true } | { ok: false; reason: ActionFailure };
 
 export interface TargetCounters {

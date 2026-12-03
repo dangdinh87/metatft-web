@@ -3,7 +3,7 @@ import type { AcademyAction, Session, TimelineEvent } from './types';
 /** The champion an action is about, read before it runs (a buy empties its slot, a sell empties its tile). */
 export function actionSubject(state: Session, action: AcademyAction): string | undefined {
   if (action.type === 'buy') return state.player.shop[action.slot]?.championId;
-  if (action.type === 'sell') return state.player[action.at.zone][action.at.index]?.championId;
+  if (action.type === 'sell') return state.player[action.at.zone]?.[action.at.index]?.championId;
   return undefined;
 }
 
