@@ -140,9 +140,9 @@ export default function AssistantChatPanel({
       {...motionProps}
       style={{ transformOrigin: 'bottom right' }}
       aria-label={tx('TFT assistant', 'Trợ lý ĐTCL')}
-      className="fixed z-[45] right-3 bottom-3 sm:right-4 sm:bottom-4 w-[400px] max-w-[calc(100vw-1.5rem)] h-[600px] max-h-[calc(100dvh-1.5rem)] flex flex-col bg-[#0D1117] border border-[#263040] rounded-[14px] shadow-[0_24px_64px_rgba(0,0,0,0.6)] overflow-hidden"
+      className="fixed z-[45] right-3 bottom-3 sm:right-4 sm:bottom-4 w-[400px] max-w-[calc(100vw-1.5rem)] h-[600px] max-h-[calc(100dvh-1.5rem)] flex flex-col bg-[#181B22] rounded-[14px] overflow-hidden"
     >
-      <header className="flex items-center gap-1 pl-3 pr-2 h-12 shrink-0 bg-[#141A23] border-b border-[#263040]">
+      <header className="flex items-center gap-1 pl-3 pr-2 h-12 shrink-0 bg-[#111318]">
         <Mascot size={34} interactive={false} mood={mascotMood} look={streaming && !mascotMood ? 'up' : undefined} className="-my-1" />
         <div className="ml-1.5 min-w-0 flex-1">
           <h2 className="text-sm font-bold tracking-wide leading-5">
@@ -180,7 +180,7 @@ export default function AssistantChatPanel({
             {messages.map((m, idx) =>
               m.role === 'user' ? (
                 <li key={m.id} data-msg-id={m.id} className="flex justify-end">
-                  <p className="w-fit max-w-[85%] rounded-[12px] bg-[#1C2430] border border-[#263040] px-3 py-1.5 text-[13.5px] leading-[22px] text-[#F3F4F6] whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  <p className="w-fit max-w-[85%] rounded-[12px] bg-[#262A34] px-3 py-1.5 text-[13.5px] leading-[22px] text-[#F3F4F6] whitespace-pre-wrap [overflow-wrap:anywhere]">
                     {m.content}
                   </p>
                 </li>
@@ -209,14 +209,14 @@ export default function AssistantChatPanel({
 
         {hasBelow && !isEmpty && (
           // Fade the last visible lines into the panel so the jump button never sits on text
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0D1117] via-[#0D1117]/80 to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#181B22] via-[#181B22]/80 to-transparent" />
         )}
         {hasBelow && !isEmpty && (
           <button
             type="button"
             onClick={() => jumpToLatest(!reduceMotion)}
             aria-label={tx('Jump to latest', 'Xuống tin mới nhất')}
-            className="absolute bottom-2 left-1/2 -translate-x-1/2 grid size-8 place-items-center rounded-full border border-[#263040] bg-[#141A23] text-[#D1D5DB] hover:text-white hover:border-[#3A4659] shadow-[0_6px_16px_rgba(0,0,0,0.5)] cursor-pointer"
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 grid size-8 place-items-center rounded-full bg-[#262A34] text-[#D1D5DB] hover:text-white hover:bg-[#2E3340] cursor-pointer transition-colors"
           >
             <ArrowDownIcon className="size-4" />
           </button>
@@ -234,7 +234,7 @@ export default function AssistantChatPanel({
                   type="button"
                   onClick={() => submit(s)}
                   disabled={limited}
-                  className="disabled:opacity-40 disabled:pointer-events-none rounded-full border border-[#263040] bg-[#141A23] px-3 py-1.5 text-left text-[12.5px] leading-5 text-[#D1D5DB] hover:border-[#3A4659] hover:text-white cursor-pointer transition-colors"
+                  className="disabled:opacity-40 disabled:pointer-events-none rounded-full bg-[#1F222B] px-3 py-1.5 text-left text-[12.5px] leading-5 text-[#D1D5DB] hover:bg-[#262A34] hover:text-white cursor-pointer transition-colors"
                 >
                   {s}
                 </button>
@@ -254,8 +254,8 @@ export default function AssistantChatPanel({
             e.preventDefault();
             submit();
           }}
-          className={`flex items-end gap-2 rounded-[14px] border bg-[#141A23] p-1.5 transition-colors ${
-            over ? 'border-[#F43F5E]/70' : 'border-[#263040] focus-within:border-[#4A5568]'
+          className={`flex items-end gap-2 rounded-[14px] p-1.5 transition-colors ${
+            over ? 'bg-[#2A1A20]' : 'bg-[#111318] focus-within:bg-[#0D0F13]'
           }`}
         >
           <textarea
