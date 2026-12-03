@@ -5,7 +5,7 @@ import { useIsPhone } from '../../lib/ui/use-is-phone';
 import { parseLevelPlan } from '../../lib/comp-level-plan';
 import { ChampionImage } from '../common/ChampionImage';
 import { useTrackLiveLoad } from './detail-live-loading';
-import { COMP_COACHING_EN, META_COMPS } from '../../data/metaComps';
+import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import {
   augmentById,
   calculateSynergies,
@@ -296,10 +296,11 @@ function normalizeHistBuckets(hist: number[] | undefined): number[] | null {
 function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   if (!liveComps || liveComps.length === 0) return META_COMPS;
   const staticById = new Map(META_COMPS.map((c) => [c.id, c]));
-  const merged = liveComps.map((lc) => {
+  // A payload cached in the browser can still hold a comp the owner has since hidden
+  const merged = liveComps.filter((lc) => !HIDDEN_COMP_IDS.has(lc.id)).map((lc) => {
     const base = staticById.get(lc.id);
     if (!base) return lc;
-    return {
+    return withCuratedDefinition({
       ...base,
       ...lc,
       nameEn: lc.nameEn || base.nameEn,
@@ -309,7 +310,7 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
       bestAugments: lc.bestAugments?.length ? lc.bestAugments : base.bestAugments,
       whenToPlay: lc.whenToPlay?.length ? lc.whenToPlay : base.whenToPlay,
       guide: lc.guide?.length ? lc.guide : base.guide,
-    };
+    });
   });
   // Static comps the live engine dropped on purpose (unseen in ranked) stay reachable by direct link and
   // in the switcher, but without their bundled numbers: 'gamesSampled: 0' makes every stat render '—'

@@ -9,7 +9,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
-import { HIDDEN_COMP_IDS, META_COMPS } from '../../data/metaComps';
+import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
 import { decodeRawMatch, encodeRawMatch } from '../db/raw-match-codec';
 import type {
@@ -1325,15 +1325,13 @@ export async function getClusteredMetaComps(
 
   if (storedRows.length > 0 && sync.matchesSampled > 0) {
     const comps: MetaComp[] = [];
-    // Owner-picked comps take their tier from the bundle, not from a payload stored before the pick
-    const curatedById = new Map(META_COMPS.filter((c) => c.curated).map((c) => [c.id, c]));
     for (const r of storedRows) {
       try {
         const parsed = JSON.parse(r.payload_json) as MetaComp;
         const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
         if (HIDDEN_COMP_IDS.has(parsed.id)) continue; // stored before the owner hid it
-        const curated = curatedById.get(parsed.id);
-        comps.push({ ...parsed, nameEn, subtitleEn, ...(curated ? { tier: curated.tier, curated: true } : {}) });
+        // Owner-picked comps take lineup, tier and text from the bundle, not from a payload stored before an edit
+        comps.push(withCuratedDefinition({ ...parsed, nameEn, subtitleEn }));
       } catch {
         // skip corrupted
       }

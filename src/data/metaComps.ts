@@ -25,3 +25,15 @@ onActiveSetChange((setNumber) => {
   META_COMPS = bundle?.comps ?? [];
   COMP_COACHING_EN = bundle?.coachingEn ?? {};
 });
+
+/**
+ * An owner-picked comp's definition (lineup, items, name, guide, tier) always comes from the bundle; a live or
+ * stored payload only adds its numbers. Without this, a payload stored before the owner edited the comp keeps
+ * showing the old lineup until the next rebuild. Other comps pass through unchanged.
+ */
+export function withCuratedDefinition(comp: MetaComp): MetaComp {
+  const def = META_COMPS.find((c) => c.curated && c.id === comp.id);
+  if (!def) return comp;
+  const { name, nameEn, subtitle, subtitleEn, tier, playstyle, difficulty, units, earlyUnits, carouselPriority, bestAugments, whenToPlay, guide } = def;
+  return { ...comp, name, nameEn, subtitle, subtitleEn, tier, curated: true, playstyle, difficulty, units, earlyUnits, carouselPriority, bestAugments, whenToPlay, guide };
+}

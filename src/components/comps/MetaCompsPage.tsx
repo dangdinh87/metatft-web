@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS } from '../../data/metaComps';
+import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import {
   augmentById,
   calculateSynergies,
@@ -186,7 +186,7 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   const merged = liveComps.filter((lc) => !HIDDEN_COMP_IDS.has(lc.id)).map((lc) => {
     const base = staticById.get(lc.id);
     if (!base) return lc;
-    return {
+    return withCuratedDefinition({
       ...base,
       ...lc,
       nameEn: lc.nameEn || base.nameEn,
@@ -196,7 +196,7 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
       bestAugments: lc.bestAugments?.length ? lc.bestAugments : base.bestAugments,
       whenToPlay: lc.whenToPlay?.length ? lc.whenToPlay : base.whenToPlay,
       guide: lc.guide?.length ? lc.guide : base.guide,
-    };
+    });
   });
   // Owner-picked comps are always listed, even when the live payload predates them or matched no board
   const seen = new Set(merged.map((c) => c.id));
