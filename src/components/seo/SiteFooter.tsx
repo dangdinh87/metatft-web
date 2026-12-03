@@ -21,7 +21,7 @@ import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
 import { SupportActions } from '../support/SupportActions';
 import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
-import { Mascot } from '../common/mascot';
+import { MascotAvatar } from '../common/mascot';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 /**
@@ -97,7 +97,7 @@ const LOBBY_TILES = [...LOBBY_LEGENDS, ...LOBBY_LEGENDS].slice(0, 11);
 
 /**
  * Lobby strip, full width: a row of Little Legend art across the whole screen, fading into a dark
- * centre where Choncc (watching the cursor) and one short line invite people to ask it.
+ * centre where Choncc (static, facing front) and one short line invite people to ask it.
  */
 const FooterLobby: React.FC = () => (
   <section
@@ -136,7 +136,8 @@ const FooterLobby: React.FC = () => (
         aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
         className="shrink-0 cursor-pointer rounded-[12px] focus-ring-brand"
       >
-        <Mascot size={104} interactive={false} className="block max-sm:!size-[76px]" />
+        {/* Static scene: Choncc faces front, no cursor tracking */}
+        <MascotAvatar size={104} className="!block max-sm:!size-[76px]" />
       </button>
       <div className="min-w-0">
         <h2 id="footer-lobby-title" className="font-tft-display text-[22px] sm:text-[26px] leading-[1.1] text-[#F8FAFC]">
