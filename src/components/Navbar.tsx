@@ -15,7 +15,7 @@ import { liveSetArt, preloadSetBackdrop } from './common/SetBackdrop';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { useIsPhone } from '../lib/ui/use-is-phone';
-import { PenguMascot } from './assistant/pengu-mascot';
+import { Mascot } from './common/mascot';
 import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
 
 let otherSetArtWarmed = false;
@@ -652,7 +652,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             title={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
             className="hidden sm:block self-end shrink-0 mr-1 cursor-pointer rounded-[8px] focus-ring-brand"
           >
-            <PenguMascot size={scrolled ? 48 : 60} interactive={false} className="block -mb-1 transition-[width,height] duration-300" />
+            <Mascot size={scrolled ? 48 : 60} interactive={false} className="block -mb-1 transition-[width,height] duration-300" />
           </button>
           {/* Below 768px: icon-only search */}
           <button

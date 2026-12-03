@@ -21,7 +21,7 @@ import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
 import { SupportActions } from '../support/SupportActions';
 import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
-import { PenguMascot } from '../assistant/pengu-mascot';
+import { Mascot } from '../common/mascot';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
 /**
@@ -251,9 +251,9 @@ export const SiteFooter: React.FC = () => {
             onFocus={preloadAssistantPanel}
             aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
             title={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
-            className="absolute right-3 -top-[62px] z-10 hidden sm:block cursor-pointer rounded-[10px] focus-ring-brand"
+            className="absolute right-3 -top-[50px] z-10 hidden sm:block cursor-pointer rounded-[10px] focus-ring-brand"
           >
-            <PenguMascot size={72} interactive={false} className="block" />
+            <Mascot size={64} interactive={false} className="block" />
           </button>
           <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:grid-cols-1">
             <GameButtonLink href="#top" icon="/art/roll-academy/ui/levelup.png" label={tx('Back to top', 'Lên đầu trang')} onClick={backToTop} />
