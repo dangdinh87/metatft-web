@@ -502,20 +502,25 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {/* Horizontal brand logo (transparent PNG/WebP cut from the brand file, 96px tall for 3x) */}
             {/* Square mark on phones, where the horizontal logo would crowd the filters */}
-            <picture className="shrink-0">
-              <source media="(max-width: 639px)" srcSet="/brand/metatft-mark-96.webp" type="image/webp" />
-              <source media="(max-width: 639px)" srcSet="/brand/metatft-mark-96.png" />
-              <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
-              <img
-                src="/brand/metatft-logo-horizontal.png"
-                alt="MetaTFT"
-                width={264}
-                height={96}
-                decoding="async"
-                fetchPriority="high"
-                className="h-8 sm:h-9 w-8 sm:w-auto object-contain select-none"
-              />
-            </picture>
+            {/* Idle motion (index.css .brand-logo): every few seconds a light glint, clipped to the
+                logo's own shape, sweeps across it while the logo lifts a hair. Purely decorative. */}
+            <span className="brand-logo relative inline-flex shrink-0">
+              <picture className="shrink-0">
+                <source media="(max-width: 639px)" srcSet="/brand/metatft-mark-96.webp" type="image/webp" />
+                <source media="(max-width: 639px)" srcSet="/brand/metatft-mark-96.png" />
+                <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
+                <img
+                  src="/brand/metatft-logo-horizontal.png"
+                  alt="MetaTFT"
+                  width={264}
+                  height={96}
+                  decoding="async"
+                  fetchPriority="high"
+                  className="h-8 sm:h-9 w-8 sm:w-auto object-contain select-none"
+                />
+              </picture>
+              <span aria-hidden="true" className="brand-logo-glint" />
+            </span>
 
 
           </button>
