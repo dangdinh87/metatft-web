@@ -42,7 +42,7 @@ function reasonLabel(key: string): string {
 type SendState = 'idle' | 'sending' | 'done' | 'error';
 
 const fieldClass =
-  'w-full rounded-[8px] bg-[#0D1117] border border-[#263040] focus:border-[#4A5568] outline-none px-3 py-2 text-sm text-[#F3F4F6] placeholder:text-[#5B6676] transition-colors';
+  'w-full rounded-[8px] bg-[#111318] focus:bg-[#0D0F13] outline-none px-3 py-2 text-sm text-[#F3F4F6] placeholder:text-[#5B6676] transition-colors';
 
 export default function ReportToTelegramModal({ target, onClose }: { target: ReportTarget; onClose: () => void }) {
   const [reasons, setReasons] = useState<string[]>([]);
@@ -139,7 +139,7 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onFormKeyDown}
-        className="w-full max-w-[400px] max-h-[calc(100dvh-24px)] flex flex-col bg-[#141A23] border border-[#263040] rounded-[10px] shadow-[0_16px_48px_rgba(0,0,0,0.5)] overflow-hidden"
+        className="w-full max-w-[400px] max-h-[calc(100dvh-24px)] flex flex-col bg-[#181B22] rounded-[10px] overflow-hidden"
       >
         <div className="flex items-center justify-between gap-3 pl-4 pr-2 h-12 shrink-0">
           <h2 id={titleId} className="text-sm font-semibold text-[#F3F4F6]">{title}</h2>
@@ -165,10 +165,10 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggle(k)}
-                      className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-[13px] cursor-pointer transition-colors ${
+                      className={`inline-flex h-7 items-center gap-1 rounded-[6px] px-2.5 text-[13px] cursor-pointer transition-colors ${
                         on
-                          ? 'bg-[#263040] border-[#4A5568] text-[#F3F4F6]'
-                          : 'border-[#263040] text-[#B4BDC9] hover:text-[#F3F4F6] hover:border-[#3A4659]'
+                          ? 'bg-[#2E3340] text-[#F3F4F6]'
+                          : 'bg-[#1F222B] text-[#B4BDC9] hover:text-[#F3F4F6] hover:bg-[#262A34]'
                       }`}
                     >
                       {on && <CheckIcon className="size-3" />}
@@ -217,7 +217,7 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
               )}
             </div>
 
-            <div className="shrink-0 px-4 py-3 border-t border-[#263040] flex justify-end gap-2">
+            <div className="shrink-0 px-4 py-3 bg-[#14161C] flex justify-end gap-2">
               <button type="button" onClick={onClose} className="h-8 px-3 rounded-[8px] text-[13px] text-[#B4BDC9] hover:text-[#F3F4F6] hover:bg-white/[0.05] cursor-pointer transition-colors">
                 {tx('Cancel', 'Huỷ')}
               </button>

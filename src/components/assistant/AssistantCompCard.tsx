@@ -103,7 +103,7 @@ export function AssistantCompCard({
   // The card body is the link: header with → , board, carry + best items. The copy action sits
   // outside the <a> (a button inside a link is invalid), pinned to the bottom-left corner.
   return (
-    <div className="group/card relative rounded-[10px] border border-[#263040] bg-[#141A23] hover:border-[#3A4659] hover:bg-[#18202B] transition-colors">
+    <div className="group/card relative rounded-[10px] bg-[#1F222B] hover:bg-[#262A34] transition-colors">
       <a
         href={href}
         onClick={open}
@@ -145,7 +145,7 @@ export function AssistantCompCard({
       <button
         type="button"
         onClick={() => void copyCode()}
-        className="absolute bottom-2 left-1.5 inline-flex h-7 items-center gap-1.5 rounded-[6px] px-1.5 text-xs text-[#9CA3AF] hover:bg-[#232B38] hover:text-[#F3F4F6] cursor-pointer transition-colors"
+        className="absolute bottom-2 left-1.5 inline-flex h-7 items-center gap-1.5 rounded-[6px] px-1.5 text-xs text-[#9CA3AF] hover:bg-[#2E3340] hover:text-[#F3F4F6] cursor-pointer transition-colors"
       >
         {copied ? <CheckIcon className="size-3.5 text-[#4ADE80]" /> : <CopyIcon className="size-3.5" />}
         <span>{copied ? tx('Copied', 'Đã chép') : tx('Copy game code', 'Chép mã game')}</span>
