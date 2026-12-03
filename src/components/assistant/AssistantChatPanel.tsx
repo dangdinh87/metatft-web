@@ -26,7 +26,7 @@ import type { ReportTarget } from './ReportToTelegramModal';
 const COMPOSER_MAX_HEIGHT = 160;
 
 
-/** Starter quick chips (MetaTFT AI spec). */
+/** Starter quick chips (assistant spec). */
 function starterChips(): string[] {
   return [
     tx('Easiest comp to climb with this patch?', 'Bản này chơi đội hình nào dễ leo rank?'),
@@ -145,11 +145,7 @@ export default function AssistantChatPanel({
       <header className="flex items-center gap-1 pl-3 pr-2 h-12 shrink-0 bg-[#111318]">
         <Mascot size={34} interactive={false} mood={mascotMood} look={streaming && !mascotMood ? 'up' : undefined} className="-my-1" />
         <div className="ml-1.5 min-w-0 flex-1">
-          <h2 className="text-sm font-bold tracking-wide leading-5">
-            <span className="text-white">META</span>
-            <span className="text-[#D4A853]">TFT</span>
-            <span className="ml-1 text-[#28C8DC]">AI</span>
-          </h2>
+          <h2 className="text-sm font-bold tracking-wide leading-5 text-white">Choncc</h2>
           <p className="text-[11px] text-[#8B98A9] leading-4 truncate">{tx('Comps, items, patch notes', 'Đội hình, lên đồ, bản cập nhật')}</p>
         </div>
         <button type="button" onClick={reset} disabled={isEmpty} title={tx('New chat', 'Cuộc trò chuyện mới')} aria-label={tx('New chat', 'Cuộc trò chuyện mới')} className={iconBtn}>

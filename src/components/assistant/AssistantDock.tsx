@@ -1,7 +1,7 @@
 /**
  * Assistant host: the mascot (Choncc) stands in the bottom-right corner as the open button,
  * hidden while the panel is open. No backing: the 56px mascot overflows the 44px hit area evenly, and its
- * die-cut light rim keeps it readable on the dark page. The panel also opens from the command palette (⌘K → "Ask the assistant", which can
+ * die-cut light rim keeps it readable on the dark page. The panel also opens from the command palette (⌘K → "Ask Choncc", which can
  * carry the typed query over) and with Ctrl/⌘ + J from anywhere.
  * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
  * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
@@ -98,8 +98,8 @@ export function AssistantDock() {
           onClick={openFromButton}
           onPointerEnter={preloadPanel}
           onFocus={preloadPanel}
-          title="MetaTFT AI (Ctrl/⌘ + J)"
-          aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+          title={tx('Choncc (Ctrl/⌘ + J)', 'Choncc (Ctrl/⌘ + J)')}
+          aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
           aria-keyshortcuts="Control+J Meta+J"
           className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4 grid size-11 place-items-center rounded-full cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
         >

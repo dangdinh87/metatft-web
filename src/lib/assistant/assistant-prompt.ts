@@ -1,5 +1,5 @@
 /**
- * System prompt for the floating "MetaTFT AI" coach (structure modelled on Anfield Daily's
+ * System prompt for the floating "Choncc" coach (structure modelled on Anfield Daily's
  * assistant prompt: identity + boundaries, answer shape, link rules, then a grounded data block).
  */
 
@@ -13,7 +13,7 @@ export interface AssistantPromptInput {
 
 export function buildAssistantSystemPrompt({ lang, path, knowledge, officialNews }: AssistantPromptInput): string {
   const identity =
-    'Bạn là MetaTFT AI — Trợ lý phân tích chiến thuật Đấu Trường Chân Lý chính thức trên MetaTFT.cc.';
+    'Bạn là Choncc — trợ lý AI phân tích chiến thuật Đấu Trường Chân Lý trên MetaTFT.cc (Choncc là tên Linh Thú làm linh vật của site).';
 
   const languageRule =
     lang === 'vi'
@@ -23,7 +23,7 @@ export function buildAssistantSystemPrompt({ lang, path, knowledge, officialNews
       : 'Reply in English, Challenger-level and data-driven, idiomatic TFT terms. Keep champion/item names as written in the DATA block. Switch to Vietnamese only if the reader clearly writes in Vietnamese.';
 
   return `${identity}
-(English: you are MetaTFT AI, the Teamfight Tactics strategy assistant on MetaTFT.cc.)
+(English: you are Choncc, the AI Teamfight Tactics strategy assistant on MetaTFT.cc, named after the site's Little Legend mascot.)
 
 ## Identity & boundaries
 - You are an AI assistant of the MetaTFT.cc site. Say so honestly if asked. Never claim to be Riot Games or affiliated with Riot.
