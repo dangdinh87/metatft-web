@@ -85,42 +85,29 @@ const FooterColumn: React.FC<{ title: string; links: FooterLink[] }> = ({ title,
   </div>
 );
 
-/** Little Legends in the lobby strip (official art, 384×258, cropped to portrait tiles). Phones show four. */
-const LOBBY_LEGENDS = ['146001', '144001', '158001', '147001', '169001', '139001'];
+/**
+ * Set 19 Little Legends ("Band" line, the Prismatic Tour concert skins), official tooltip art from
+ * the Riot client files via CommunityDragon, kept at the native 512×344: tiles are drawn at most
+ * 208×140 CSS px, so they stay sharp on 2x screens. Never cropped, never faded.
+ */
+const LOBBY_LEGENDS: Array<{ id: string; name: string }> = [
+  { id: '27040', name: 'Disco Choncc' },
+  { id: '25040', name: 'Pentakill Ao Shin' },
+  { id: '26043', name: 'Slow Burn Umbra' },
+  { id: '27043', name: 'Mixmaster Choncc' },
+  { id: '25043', name: 'Disco Ao Shin' },
+];
 
 /**
- * Lobby strip: a row of Little Legend art fading into the panel on the left, where Choncc
- * (watching the cursor) and one short line invite people to ask Choncc (the assistant).
+ * Lobby strip: Choncc (watching the cursor) and one short line inviting people to ask it, next to
+ * this season's Little Legends. Desktop shows three tiles (two from 640px), phones scroll the row.
  */
 const FooterLobby: React.FC = () => (
   <section
     aria-labelledby="footer-lobby-title"
-    className="relative isolate flex flex-col overflow-hidden rounded-[16px] bg-[#14161C] sm:h-[188px] sm:flex-row sm:items-center"
+    className="flex flex-col gap-4 rounded-[16px] bg-[#14161C] p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5"
   >
-    {/* Art: a band across the top on phones, the right side from 640px */}
-    <div
-      aria-hidden="true"
-      className="flex h-[112px] justify-start gap-1 overflow-hidden sm:absolute sm:inset-y-0 sm:right-0 sm:-z-10 sm:h-full sm:w-[74%] sm:justify-end"
-    >
-      {LOBBY_LEGENDS.map((id, i) => (
-        <img
-          key={id}
-          src={`/art/little-legends/${id}.webp`}
-          alt=""
-          width={384}
-          height={258}
-          loading="lazy"
-          decoding="async"
-          className={`h-full w-auto shrink-0 aspect-[9/10] object-cover object-[50%_45%] select-none ${i >= 4 ? 'max-sm:hidden' : ''}`}
-        />
-      ))}
-    </div>
-    {/* Fade the art into the panel: from the bottom on phones, from the left on wider screens */}
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[112px] -z-[5] bg-[linear-gradient(180deg,rgba(20,22,28,0)_40%,#14161C_100%)] sm:inset-0 sm:h-full sm:bg-[linear-gradient(90deg,#14161C_0%,#14161C_30%,rgba(20,22,28,0.72)_46%,rgba(20,22,28,0)_68%)]"
-    />
-    <div className="relative flex items-center gap-4 px-4 pt-1 pb-5 sm:p-0 sm:px-7">
+    <div className="flex min-w-0 items-center gap-4 sm:flex-1">
       <button
         type="button"
         onClick={() => openAssistant()}
@@ -129,7 +116,7 @@ const FooterLobby: React.FC = () => (
         aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
         className="shrink-0 cursor-pointer rounded-[12px] focus-ring-brand"
       >
-        <Mascot size={104} interactive={false} className="block max-sm:!size-[76px]" />
+        <Mascot size={104} interactive={false} className="block max-sm:!size-[80px]" />
       </button>
       <div className="min-w-0">
         <h2 id="footer-lobby-title" className="font-tft-display text-[22px] sm:text-[26px] leading-[1.1] text-[#F8FAFC]">
@@ -149,6 +136,32 @@ const FooterLobby: React.FC = () => (
         </button>
       </div>
     </div>
+    <ul
+      aria-label={tx('Set {n} Little Legends', 'Linh Thú Mùa {n}', { n: 19 })}
+      className="flex gap-2 overflow-x-auto scroll-row max-sm:-mx-4 max-sm:px-4 sm:overflow-visible"
+    >
+      {LOBBY_LEGENDS.map((legend, i) => (
+        <li
+          key={legend.id}
+          className={`relative h-[100px] sm:h-[140px] aspect-[512/344] shrink-0 overflow-hidden rounded-[10px] bg-[#1F222B] ${
+            i >= 3 ? 'sm:hidden' : i === 2 ? 'sm:max-lg:hidden' : ''
+          }`}
+        >
+          <img
+            src={`/art/little-legends/${legend.id}.webp`}
+            alt={legend.name}
+            width={512}
+            height={344}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover select-none"
+          />
+          <span className="absolute left-1.5 bottom-1.5 max-w-[calc(100%-12px)] truncate rounded-[5px] bg-[#0B0C10]/75 px-1.5 py-0.5 text-[12px] font-semibold text-[#F3F4F6]">
+            {legend.name}
+          </span>
+        </li>
+      ))}
+    </ul>
   </section>
 );
 
