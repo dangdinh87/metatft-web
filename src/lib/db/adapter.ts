@@ -553,6 +553,16 @@ export async function getRegionEntityStats(
   );
 }
 
+/** True once the post-sync rebuild has stored any entity stats for this region and rank bracket. */
+export async function hasRegionEntityStats(db: DbAdapter, region: string, bracket: string): Promise<boolean> {
+  await db.ensureInitialized();
+  const row = await db.queryFirst<{ one: number }>(
+    'SELECT 1 AS one FROM entity_stats_by_rank WHERE region = ? AND bracket = ? LIMIT 1',
+    [region, bracket]
+  );
+  return row != null;
+}
+
 /** One precomputed stat row (e.g. a champion's item stats); null when it was never stored. */
 export async function getRegionEntityStat(
   db: DbAdapter,

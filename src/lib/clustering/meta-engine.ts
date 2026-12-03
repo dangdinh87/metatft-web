@@ -44,6 +44,7 @@ import {
   getParticipantsForRegion,
   getRegionCounts,
   getRegionEntityStats,
+  hasRegionEntityStats,
   markCrawlPlayerCrawled,
   pickCrawlPlayers,
   pruneCrawlQueue,
@@ -1608,6 +1609,12 @@ export async function computeEntityStats(
         }
       }
       if (rows.length > 0) return { rows, sync };
+    }
+    // The rebuild stores all four types from the same boards. When it stored others for this view,
+    // an empty type is the answer (augments: Riot's match data carries none), not a missing
+    // precompute: re-parsing every board would take ~2.5 s only to find nothing again.
+    if (stored.length === 0 && sync.matchesSampled > 0 && (await hasRegionEntityStats(db, region, bracket))) {
+      return { rows: [], sync };
     }
   }
 
