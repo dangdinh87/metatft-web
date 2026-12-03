@@ -1,0 +1,5 @@
+Redraw the Choncc sprite sheet reference EXACTLY: same 3x3 layout, same character, same art style, same size and position of every cell, pure flat white background, no text, no grid lines.
+Keep the middle row and the bottom row exactly as they are.
+Change ONLY the top row so the head clearly LOOKS UP: the head is tilted far back with the chin raised high, the face is seen slightly from below (the underside of the chin and jaw is visible, the cream muzzle is foreshortened), the eyes are rolled up so the pupils touch the top of the eyes, and the ears and pink spikes lean backward. Mouth still open in a happy smile.
+Top row, left to right: looking up and to the upper-left (head tilted back and turned left), looking straight up at the sky (head tilted back, facing forward), looking up and to the upper-right (head tilted back and turned right).
+The upward tilt must be obvious even at a tiny size: compare with the middle-center cell, the top-center cell must look clearly upward.
