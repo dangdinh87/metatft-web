@@ -43,9 +43,9 @@ export function LadderNotOpenYet({
         <p className="mt-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#E9C86F]">
           {tx('SET {set} · {region}', 'MÙA {set} · {region}', { set: setNumber, region: regionName.toUpperCase() })}
         </p>
-        <h2 className="mt-1.5 mb-2 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold uppercase leading-none tracking-[0.02em] text-white text-[34px] sm:text-[48px]">
+        <h1 className="mt-1.5 mb-2 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold uppercase leading-none tracking-[0.02em] text-white text-[34px] sm:text-[48px]">
           {tx('The ladder is not open yet', 'Bảng xếp hạng chưa mở')}
-        </h2>
+        </h1>
         <p className="mx-auto mb-5 max-w-[460px] text-[13px] sm:text-[14px] text-[#C9CDD5]">
           {tx(
             'The new set just started and nobody has a ranked placement yet. The ladder appears as soon as players climb.',

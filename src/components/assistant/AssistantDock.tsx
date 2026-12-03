@@ -8,6 +8,7 @@
  * AnimatePresence lets them animate out before unmounting.
  */
 import { AnimatePresence } from 'framer-motion';
+import { useTuckedOnScrollDown } from '../../lib/ui/use-tucked-on-scroll-down';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { Mascot } from '../common/mascot';
@@ -84,6 +85,9 @@ export function AssistantDock() {
     });
   }, [chatOpen, report]);
 
+  // Phones: step out of the way while the visitor scrolls down through cards
+  const tucked = useTuckedOnScrollDown();
+
   const openFromButton = (e: MouseEvent<HTMLButtonElement>) => {
     returnFocusRef.current = e.currentTarget;
     setChatDraft('');
@@ -101,7 +105,9 @@ export function AssistantDock() {
           title={tx('Choncc (Ctrl/⌘ + J)', 'Choncc (Ctrl/⌘ + J)')}
           aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
           aria-keyshortcuts="Control+J Meta+J"
-          className="fixed z-40 right-5 bottom-4 sm:right-4 grid size-12 place-items-center rounded-full cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+          className={`fixed z-40 right-5 bottom-4 sm:right-4 grid size-12 place-items-center rounded-full cursor-pointer transition-[translate,scale,opacity] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 ${
+            tucked ? 'translate-y-[calc(100%+28px)] opacity-0 pointer-events-none' : ''
+          }`}
         >
           {/* The 68px sprite is bigger than the button and mostly transparent: it takes no pointer
               events, so the click area stays the 48px circle. */}

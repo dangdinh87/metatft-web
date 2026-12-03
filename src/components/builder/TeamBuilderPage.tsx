@@ -677,6 +677,17 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   const saveLabel = isCurrentSaved ? tx('Saved', 'Đã lưu') : tx('Save comp', 'Lưu đội hình');
   const clearLabel = tx('Clear board', 'Xóa bàn cờ');
+  const clearTrigger = (
+    <button
+      type="button"
+      onClick={() => setConfirmClear(true)}
+      disabled={units.length === 0}
+      aria-label={clearLabel}
+      className={`${iconBtn} hover:text-[#FB7185]`}
+    >
+      <TrashIcon className="w-3.5 h-3.5" />
+    </button>
+  );
 
   const costPills = <CostSegmented value={costFilter} onChange={setCostFilter} />;
 
@@ -812,17 +823,13 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             </button>
 
             <div className="relative">
-              <HintTooltip title={clearLabel}>
-                <button
-                  type="button"
-                  onClick={() => setConfirmClear(true)}
-                  disabled={units.length === 0}
-                  aria-label={clearLabel}
-                  className={`${iconBtn} hover:text-[#FB7185]`}
-                >
-                  <TrashIcon className="w-3.5 h-3.5" />
-                </button>
-              </HintTooltip>
+              {/* The confirm bar covers this button; drop the hint while it is up so the
+                  tooltip doesn't hang over the tabs below */}
+              {confirmClear ? (
+                clearTrigger
+              ) : (
+                <HintTooltip title={clearLabel}>{clearTrigger}</HintTooltip>
+              )}
               <AnimatePresence>
                 {confirmClear && (
                 <motion.div

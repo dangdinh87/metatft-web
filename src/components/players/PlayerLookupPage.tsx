@@ -879,6 +879,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
   return (
     <div className="space-y-3">
+      {/* The lookup screen has no visible title (the ladder and profile bring their own h1) */}
+      {viewMode !== 'leaderboard' && !profile && (
+        <h1 className="sr-only">{tx('TFT player lookup', 'Tra cứu kỳ thủ ĐTCL')}</h1>
+      )}
       <div className="flex flex-col lg:flex-row gap-2 lg:items-center justify-between">
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 flex-1 lg:max-w-2xl">
           <TftSelect<RegionCode>

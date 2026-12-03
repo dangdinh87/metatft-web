@@ -49,9 +49,9 @@ export function LadderHero({
             {kicker}
             {aside && <span className="ml-2 font-normal tracking-normal text-[#9CA3AF]">· {aside}</span>}
           </p>
-          <h2 className="mt-0.5 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold uppercase leading-none tracking-[0.02em] text-white text-[26px] sm:text-[32px]">
+          <h1 className="mt-0.5 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold uppercase leading-none tracking-[0.02em] text-white text-[26px] sm:text-[32px]">
             {title}
-          </h2>
+          </h1>
           {(subtitle || (chips && chips.length > 0)) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {subtitle && <p className="text-[12px] sm:text-[13px] text-[#C9CDD5]">{subtitle}</p>}

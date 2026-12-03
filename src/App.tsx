@@ -27,6 +27,8 @@ import { toServerRegion, type BoardUnit, type RegionCode, type StatsRegion } fro
 import { decodeBoardState } from './utils/boardCodec';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTopButton } from './components/common/ScrollToTopButton';
+import { NotFoundPage } from './components/common/not-found-page';
+import { fetchMetaComps } from './utils/apiClient';
 import { SetBackdrop } from './components/common/SetBackdrop';
 import { applyClientSeo } from './lib/seo/apply-client-seo';
 import { readRollAcademyPreset, ROLL_ACADEMY_PARAMS } from './lib/seo/roll-academy-link';
@@ -416,6 +418,14 @@ export function App() {
   );
   const [playerSearchQuery, setPlayerSearchQuery] = useState<string>(() => activePlayer?.riotId ?? '');
   const [cmdOpen, setCmdOpen] = useState(false);
+  // The server answered this URL with 404 (see renderSeoHead): show the 404 view and keep the
+  // URL as typed until the visitor navigates somewhere real
+  const notFoundPathRef = useRef<string | null>(
+    typeof document !== 'undefined' && document.querySelector('meta[name="mt-status"][content="404"]') !== null
+      ? window.location.pathname
+      : null
+  );
+  const [notFound, setNotFound] = useState(notFoundPathRef.current !== null);
   // Launch-week teaser above the tier list: live set, VI/EN, gone after 2026-12-09
 
   // Latest URL-relevant state for stable callbacks (avoids re-creating every navigation handler)
@@ -450,6 +460,7 @@ export function App() {
 
   const pushAppUrl = useCallback(
     (patch: Partial<AppUrlState>, opts?: { dropParams?: string[]; state?: unknown }) => {
+      setNotFound(false);
       const next = composeAppUrl({ ...urlStateRef.current, ...patch }, opts?.dropParams);
       if (next !== currentRelativeUrl()) {
         window.history.pushState(opts?.state ?? null, '', next);
@@ -550,15 +561,31 @@ export function App() {
     news: newsRoute,
     set19: set19Open,
     });
+    document.documentElement.lang = LOCALES[locale].htmlLang;
+    if (notFound) return;
     if (next !== currentRelativeUrl()) {
       window.history.replaceState(window.history.state, '', next);
     }
-    document.documentElement.lang = LOCALES[locale].htmlLang;
     applyClientSeo(window.location.pathname);
-  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, faqOpen, newsRoute, set19Open]);
+  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, faqOpen, newsRoute, set19Open, notFound]);
+
+  // Cold loads: ask for live comps as soon as the app mounts, not after the page chunk arrives
+  // (detail pages are lazy). fetchMetaComps caches and dedupes by params, so the page reuses it.
+  useEffect(() => {
+    if (notFound) return;
+    const needsComps = detailRoute
+      ? detailRoute.kind !== 'unit'
+      : activeTab === 'comps' && !legalOpen && !faqOpen && !newsRoute && !set19Open;
+    if (needsComps) void fetchMetaComps({ region, tier: rankFilter, lang });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- boot only
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
+      // Back to the URL that 404'd: show the 404 view again instead of rerouting it
+      const backOnMissing = window.location.pathname === notFoundPathRef.current;
+      setNotFound(backOnMissing);
+      if (backOnMissing) return;
       const params = new URLSearchParams(window.location.search);
       const fromLocation = readRouteFromLocation();
       setDetailRoute(fromLocation.detail);
@@ -774,7 +801,13 @@ export function App() {
           lang={lang}
         >
         <Suspense fallback={<TacticalTabFallback />}>
-          {legalOpen && !detailRoute ? (
+          {notFound ? (
+            <NotFoundPage
+              hrefFor={(tab) => buildSitePath({ lang, tab, detail: null }).pathname}
+              onNavigate={(tab) => handleNavigate(tab)}
+              onSearch={() => setCmdOpen(true)}
+            />
+          ) : legalOpen && !detailRoute ? (
             <LegalPage />
           ) : faqOpen && !detailRoute ? (
             <FaqPage region={region} />

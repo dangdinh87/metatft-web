@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { ArrowUpIcon } from './ui-icons';
+import { useTuckedOnScrollDown } from '../../lib/ui/use-tucked-on-scroll-down';
 
 /**
  * Back-to-top button. Appears after the page scrolls past ~600px in the bottom-right corner, stacked
@@ -8,10 +9,13 @@ import { ArrowUpIcon } from './ui-icons';
  * No border, no label: one arrow, a quiet surface, a hover lift.
  */
 export const ScrollToTopButton: React.FC = () => {
-  const [visible, setVisible] = useState(false);
+  const [scrolledFar, setScrolledFar] = useState(false);
+  // Narrow screens: hide while scrolling down (it covered buttons), back on the way up
+  const tucked = useTuckedOnScrollDown();
+  const visible = scrolledFar && !tucked;
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600);
+    const onScroll = () => setScrolledFar(window.scrollY > 600);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

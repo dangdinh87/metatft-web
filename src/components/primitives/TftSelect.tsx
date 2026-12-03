@@ -162,6 +162,19 @@ export function TftSelect<T extends string = string>({
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open, closeMenu]);
 
+  // Escape closes even when focus is not on the trigger: Safari does not focus a
+  // clicked button, so the trigger's own onKeyDown never sees the key there.
+  useEffect(() => {
+    if (!open) return;
+    const onDocKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      closeMenu();
+    };
+    document.addEventListener('keydown', onDocKey);
+    return () => document.removeEventListener('keydown', onDocKey);
+  }, [open, closeMenu]);
+
   // Scroll the active option into view when navigating with the keyboard.
   useEffect(() => {
     if (!open || activeIndex < 0) return;

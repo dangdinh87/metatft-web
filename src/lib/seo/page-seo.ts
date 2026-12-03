@@ -1669,6 +1669,8 @@ export function renderSeoHead(seo: PageSeo, origin: string): string {
     `<meta name="robots" content="${escapeHtml(seo.robots)}" />`,
     `<link rel="canonical" href="${escapeHtml(seo.canonical)}" />`,
   ];
+  // Tells the client app to show its 404 view instead of rerouting to the tier list
+  if (seo.status === 404) lines.push(`<meta name="mt-status" content="404" />`);
   // hreflang only links indexable locales — pointing Google at noindex pages invalidates the cluster
   if (seo.alternates && seo.hreflangLangs.length > 1) {
     for (const l of seo.hreflangLangs) {
