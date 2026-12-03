@@ -1,7 +1,0 @@
-A 3x3 sprite sheet of ONE cute chibi mascot character, exactly the same character in all 9 cells, on a pure flat white background. Copy the layout and art style of the owl sprite sheet reference exactly: bust only (big round head + small shoulders and the top of the round belly), centered in each cell with generous white space around it, thick dark outline, soft cel shading, pink cheek blush, clean sticker-like cartoon illustration, no text, no grid lines, no background shadows.
-The character is Pengu, the little penguin from the other reference: round body, dark navy-black back and head, white face and white belly, big shiny dark eyes with white highlights, small orange triangular beak, a blue cloth bandana tied around the forehead with two short tails at the back. No sword, no props. Friendly, curious expression.
-Each cell shows the head turned and the eyes looking in a different direction, like a character tracking a mouse cursor:
-top row: looking up-left, looking straight up, looking up-right;
-middle row: looking left, facing the viewer straight on, looking right;
-bottom row: looking down-left, looking straight down, looking down-right.
-Same size, same position, same outfit in every cell; only head angle and gaze change.

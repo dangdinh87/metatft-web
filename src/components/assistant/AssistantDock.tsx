@@ -1,6 +1,6 @@
 /**
- * Assistant host: Pengu (MetaTFT AI's mascot) stands in the bottom-right corner as the open button,
- * hidden while the panel is open. No backing: a 56px Pengu overflows the 44px hit area evenly, and its
+ * Assistant host: the mascot (Choncc) stands in the bottom-right corner as the open button,
+ * hidden while the panel is open. No backing: the 56px mascot overflows the 44px hit area evenly, and its
  * die-cut light rim keeps it readable on the dark page. The panel also opens from the command palette (⌘K → "Ask the assistant", which can
  * carry the typed query over) and with Ctrl/⌘ + J from anywhere.
  * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
@@ -10,7 +10,7 @@
 import { AnimatePresence } from 'framer-motion';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { tx } from '../../lib/i18n/tx';
-import { PenguMascot } from './pengu-mascot';
+import { Mascot } from '../common/mascot';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
 
@@ -105,7 +105,7 @@ export function AssistantDock() {
         >
           {/* The 56px sprite is bigger than the button and mostly transparent: it takes no pointer
               events, so the click area stays the 44px circle. */}
-          <PenguMascot size={56} interactive={false} className="pointer-events-none -m-1.5 -mt-3" />
+          <Mascot size={56} interactive={false} className="pointer-events-none -m-1.5 -mt-3" />
         </button>
       )}
 

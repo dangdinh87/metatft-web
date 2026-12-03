@@ -1,0 +1,7 @@
+A 3x3 sprite sheet of ONE cute chibi mascot character, exactly the same character in all 9 cells, on a pure flat white background. Copy the layout of the owl sprite sheet reference exactly: bust only (big round head + chubby shoulders, little paws and the top of the cream belly), centered in each cell with generous white space around it, every cell the same size and position.
+The character is exactly the Choncc from the character reference image: chubby teal-blue fluffy dinosaur-cat, cream face muzzle and belly, small pointed ears with pink insides, small pink spikes on top of the head, big shiny brown eyes, pink cheek blush, pink claws on the little paws, thick dark-brown outline, soft cel shading, same sticker-like cartoon art style. Expression: happy friendly smile with the mouth slightly open.
+Each cell shows the head turned and the eyes looking in a different direction, like a character tracking a mouse cursor:
+top row: looking up-left, looking straight up, looking up-right;
+middle row: looking left, facing the viewer straight on, looking right;
+bottom row: looking down-left, looking straight down, looking down-right.
+Same size, same position in every cell; only head angle and gaze change. No text, no grid lines, no background shadows.
