@@ -55,7 +55,7 @@ setEntityDataProbe((lang, setNumber) => {
   const table = getEntityLocaleTable(lang, setNumber);
   return table !== null && !table.partial;
 });
-import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
+import { isIndexablePlayer, listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
 import { DEFAULT_SITE_ORIGIN, SITE_LANGS, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
 import {
@@ -214,6 +214,23 @@ async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
         }
       : null,
   };
+}
+
+type PlayerRefList = Array<{ region: string; riotId: string }>;
+
+// The sitemap's player set (most active PLAYER_INDEX_LIMIT players), shared by /sitemaps/*.xml and
+// every profile render that decides index vs noindex. The query groups the whole participants table,
+// so one copy per isolate for 10 minutes; a failed query is not kept.
+const INDEXABLE_PLAYERS_TTL_MS = 10 * 60_000;
+let indexablePlayersMemo: { at: number; value: PlayerRefList } | null = null;
+
+async function loadIndexablePlayers(env: WorkerEnv): Promise<PlayerRefList> {
+  if (indexablePlayersMemo && Date.now() - indexablePlayersMemo.at < INDEXABLE_PLAYERS_TTL_MS) {
+    return indexablePlayersMemo.value;
+  }
+  const value = await withRetry(() => listIndexablePlayers(createD1Adapter(env.DB)));
+  indexablePlayersMemo = { at: Date.now(), value };
+  return value;
 }
 
 /** Edge cache for rendered HTML pages / sitemap — TTL matches the 15-min cron. */
@@ -965,7 +982,7 @@ app.get('/sitemap.xml', (c) => {
 app.get('/sitemaps/:file', async (c) => {
   const locale = c.req.param('file').replace(/\.xml$/, '');
   const origin = resolveSiteOrigin(c.env, c.req.url);
-  const players = await listIndexablePlayers(createD1Adapter(c.env.DB)).catch(() => []);
+  const players = await loadIndexablePlayers(c.env).catch(() => []);
   const { comps, sync } = await loadSeoContext(c.env);
   const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
   const xml = buildLocaleSitemapXml(origin, locale, comps, players, sync, autoArticles);
@@ -1080,9 +1097,15 @@ async function renderSeoMiss(
   // A failed lookup must not render as "no data" (that page is noindex and would be edge-cached):
   // answer 503 so crawlers come back later instead of dropping the profile from the index
   let player: Awaited<ReturnType<typeof loadPlayerSeoData>> | undefined;
+  let playerIndexable: boolean | undefined;
   if (playerRef) {
     try {
-      player = await withRetry(() => loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId));
+      const [data, indexable] = await Promise.all([
+        withRetry(() => loadPlayerSeoData(createD1Adapter(env.DB), playerRef.region, playerRef.riotId)),
+        loadIndexablePlayers(env),
+      ]);
+      player = data;
+      playerIndexable = isIndexablePlayer(indexable, playerRef);
     } catch {
       return temporarilyUnavailable();
     }
@@ -1098,6 +1121,7 @@ async function renderSeoMiss(
     comps,
     entityTables: (locale) => getEntityLocaleTable(locale, tftData.setNumber),
     player,
+    playerIndexable,
     leaderboardPlayers,
     ...newsData,
     sync,

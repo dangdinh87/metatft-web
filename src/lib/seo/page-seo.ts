@@ -38,6 +38,7 @@ import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
 import { hasObservedSample } from '../observed-stats';
 import { buildBands, buildUnlockables, countUnits } from '../set19/set19-data';
 import type { PlayerSeoData } from './player-seo-data';
+import { augmentCategoryKey, entityPageGuide, type AugmentStage } from './entity-page-guides';
 import {
   BRAND_NAME,
   SITE_ALTERNATE_NAMES,
@@ -93,6 +94,12 @@ export interface BuildPageSeoInput {
   entityTables?: (lang: SiteLang) => EntityLocaleTable | null;
   /** Server-loaded stats for a /players/{region}/{name-tag} page (null → no games in our DB). */
   player?: PlayerSeoData | null;
+  /**
+   * False when the profile is not among the PLAYER_INDEX_LIMIT most active players (the sitemap's
+   * set): the page renders but stays noindex. Undefined (the browser, which cannot tell) keeps the
+   * games-only rule.
+   */
+  playerIndexable?: boolean;
   /** /leaderboards: most active high-elo players in our DB (crawlable links; the live ladder loads client-side). */
   leaderboardPlayers?: ReadonlyArray<{ region: string; riotId: string }>;
   /** Latest match sync (FAQ freshness, Dataset dateModified, sitemap lastmod). */
@@ -579,7 +586,15 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
   };
 }
 
-function buildItemPage(lang: SiteLang, id: string): PageParts | null {
+/** Item stats are quoted only from a sample this large (the count itself is never shown). */
+const ITEM_STATS_MIN_GAMES = 100;
+
+function buildItemPage(
+  lang: SiteLang,
+  id: string,
+  comps: MetaComp[],
+  sync: SeoSyncInfo | null | undefined
+): PageParts | null {
   const it = itemById.get(id);
   if (!it) return null;
   const name = loc(lang, it);
@@ -598,6 +613,46 @@ function buildItemPage(lang: SiteLang, id: string): PageParts | null {
   // snippet answers "what does this make" instead of a 40-character description
   const usedInText = usedIn.length ? ` ${copy.buildsInto}: ${usedIn.slice(0, 5).map((l) => l.text).join(', ')}.` : '';
 
+  const guide = entityPageGuide(lang);
+  let extra = '';
+  if (guide) {
+    const emblemTrait = it.emblemTraitName ? traitLinkByName(lang, it.emblemTraitName) : null;
+    const stat = sync?.entityStats?.items.find((r) => r.id === it.apiName);
+    const statsText =
+      stat && stat.games >= ITEM_STATS_MIN_GAMES
+        ? `${guide.itemStats(name, stat.tier, stat.avgPlace.toFixed(2), stat.top4Rate.toFixed(1), stat.winRate.toFixed(1))} ${guide.itemVsAverage(stat.avgPlace)}`
+        : '';
+    const holders = playableChampions
+      .filter((c) => c.recommendedItems.includes(it.apiName))
+      // Late-game holders first: they are who the item is usually built for
+      .sort((a, b) => b.cost - a.cost)
+      .slice(0, 12)
+      .map((c) => ({ ...champLink(lang, c.apiName)!, note: copy.gold(c.cost) }));
+    const compUses = sortComps(comps)
+      .flatMap((m) => {
+        const holder = m.units.find((u) => u.items?.includes(it.apiName));
+        const champ = holder ? champById.get(holder.champId) : undefined;
+        return champ
+          ? [{ href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }), text: compName(lang, m), note: guide.heldBy(loc(lang, champ)) }]
+          : [];
+      })
+      .slice(0, 8);
+    const related = indexableItemIds()
+      .map((rid) => itemById.get(rid)!)
+      .filter((x) => x.category === it.category && x.apiName !== it.apiName)
+      .slice(0, 12)
+      .map((x) => itemLink(lang, x.apiName))
+      .filter(nonNull);
+    extra =
+      (emblemTrait ? para(guide.emblemGrants(name, emblemTrait.text)) : '') +
+      section(guide.inGames, para(statsText)) +
+      section(guide.howToUse, para(guide.itemCategoryGuide[it.category] ?? '')) +
+      (emblemTrait ? section(copy.traits, linkList([emblemTrait])) : '') +
+      section(guide.holders(name), linkList(holders)) +
+      section(guide.compsUsing(name), linkList(compUses)) +
+      section(guide.relatedItems, linkList(related));
+  }
+
   return {
     title: copy.itemTitle(name),
     description: truncate(
@@ -605,10 +660,18 @@ function buildItemPage(lang: SiteLang, id: string): PageParts | null {
       158
     ),
     h1: copy.itemH1(name),
-    body: para(desc) + section(copy.recipe, linkList(recipe)) + section(copy.buildsInto, linkList(usedIn)),
+    body: para(desc) + section(copy.recipe, linkList(recipe)) + section(copy.buildsInto, linkList(usedIn)) + extra,
     // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
     indexable: cleanText(it.desc).length >= 20,
   };
+}
+
+/** Canonical item ids that own an indexable page (the sitemap's item set). */
+function indexableItemIds(): string[] {
+  return listCanonicalEntityIds('item').filter((rid) => {
+    const x = itemById.get(rid);
+    return Boolean(x && cleanText(x.desc).length >= 20);
+  });
 }
 
 function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
@@ -645,19 +708,76 @@ function withDescTail(text: string, tail: string | undefined): string {
   return `${/[.!?。]$/.test(trimmed) ? trimmed : `${trimmed}.`} ${tail}`;
 }
 
-function buildAugmentPage(lang: SiteLang, id: string): PageParts | null {
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Traits, items and champions whose names appear in an effect text ("Gain 1 Thief's Gloves" →
+ * Thief's Gloves), as links. Whole-word matches only, names under 3 characters skipped.
+ */
+function mentionedEntityLinks(lang: SiteLang, text: string, limit = 8) {
+  const candidates = [
+    ...tftData.traits.map((t) => ({ name: loc(lang, t), href: pathFor(lang, 'database', { kind: 'trait', id: t.apiName }) })),
+    ...indexableItemIds().map((rid) => {
+      const x = itemById.get(rid)!;
+      return { name: loc(lang, x), href: pathFor(lang, 'database', { kind: 'item', id: x.apiName }) };
+    }),
+    ...playableChampions.map((c) => ({ name: loc(lang, c), href: pathFor(lang, 'database', { kind: 'unit', id: c.apiName }) })),
+  ];
+  const seen = new Set<string>();
+  const out: Array<{ href: string; text: string }> = [];
+  // Longest names first, so "Thief's Gloves" wins over a shorter name inside it
+  for (const c of candidates.sort((a, b) => b.name.length - a.name.length)) {
+    if (out.length >= limit) break;
+    if (c.name.length < 3 || seen.has(c.href)) continue;
+    if (!new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(c.name)}(?![\\p{L}\\p{N}])`, 'iu').test(text)) continue;
+    seen.add(c.href);
+    out.push({ href: c.href, text: c.name });
+  }
+  return out;
+}
+
+function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts | null {
   const a = tftData.augments.find((x) => x.apiName === id);
   if (!a) return null;
   const name = loc(lang, a);
   const desc = locDesc(lang, a);
   const copy = copyOf(lang);
   const tierLabel = copy.augmentTier[a.tierLevel] ?? '';
+  const guide = entityPageGuide(lang);
+
+  let body = para(`${tierLabel}. ${desc}`);
+  if (guide) {
+    const catKey = augmentCategoryKey(a.category);
+    const catName = catKey ? guide.augmentCategoryName[catKey] : null;
+    const stages = (a.stages ?? []).filter((st): st is AugmentStage => st in guide.augmentStageAdvice);
+    const picking = sortComps(comps.filter((m) => m.bestAugments?.includes(a.apiName)))
+      .slice(0, 8)
+      .map((m) => ({ href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }), text: compName(lang, m), note: `${copy.tier} ${m.tier}` }));
+    const related = listCanonicalEntityIds('augment')
+      .map((rid) => tftData.augments.find((x) => x.apiName === rid))
+      .filter(
+        (x): x is NonNullable<typeof x> =>
+          Boolean(x) && x!.apiName !== a.apiName && x!.tierLevel === a.tierLevel && x!.category === a.category && cleanText(x!.desc).length >= 20
+      )
+      .slice(0, 12)
+      .map((x) => ({ href: pathFor(lang, 'database', { kind: 'augment', id: x.apiName }), text: loc(lang, x) }));
+    body =
+      para(`${guide.augmentIntro(name, tierLabel, catName, SET_NUMBER, PATCH)} ${desc}`) +
+      section(guide.howToUse, para(catKey ? guide.augmentCategoryGuide[catKey] : '') + para(guide.augmentTierGuide[a.tierLevel])) +
+      section(guide.whenOffered, stages.length ? para(`${guide.augmentStages(stages)} ${guide.augmentStageAdvice[stages[0]]}`) : '') +
+      section(guide.mentioned, linkList(mentionedEntityLinks(lang, desc))) +
+      section(guide.compsPicking(name), linkList(picking)) +
+      section(guide.relatedAugments(catName, tierLabel), linkList(related));
+  }
+
   return {
     title: copy.augmentTitle(name, tierLabel),
     // Short effects ("Gain 2 gold") get a closing line so the snippet is not a bare fragment
     description: truncate(withDescTail(`${name} (${tierLabel}): ${desc}`, copy.augmentDescTail), 158),
     h1: copy.augmentH1(name),
-    body: para(`${tierLabel}. ${desc}`),
+    body,
     // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
     indexable: cleanText(a.desc).length >= 20,
   };
@@ -1248,7 +1368,8 @@ function buildPlayerPage(
   lang: SiteLang,
   ref: { region: string; riotId: string },
   data: PlayerSeoData | null | undefined,
-  comps: MetaComp[]
+  comps: MetaComp[],
+  inIndexSet: boolean | undefined
 ): PageParts {
   const copy = PLAYER_COPY[lang];
   const riotId = data?.riotId || ref.riotId;
@@ -1298,7 +1419,7 @@ function buildPlayerPage(
       section(copy.recentPlacements, para(data.recentPlacements.map((p) => `#${p}`).join(' · '))) +
       section(copy.mostPlayedComps, linkList(compLinks)) +
       section(copy.mostPlayedChampions, linkList(champLinks)),
-    indexable: data.games >= PLAYER_INDEX_MIN_GAMES,
+    indexable: data.games >= PLAYER_INDEX_MIN_GAMES && inIndexSet !== false,
   };
 }
 
@@ -1377,7 +1498,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
 
   let parts: PageParts | null;
   if (route.player) {
-    parts = buildPlayerPage(lang, route.player, input.player, comps);
+    parts = buildPlayerPage(lang, route.player, input.player, comps, input.playerIndexable);
   } else if (route.legal) {
     parts = buildLegalPage(lang);
   } else if (route.faq) {
@@ -1403,11 +1524,11 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
       d.kind === 'unit'
         ? buildUnitPage(lang, d.id, comps)
         : d.kind === 'item'
-          ? buildItemPage(lang, d.id)
+          ? buildItemPage(lang, d.id, comps, input.sync)
           : d.kind === 'trait'
             ? buildTraitPage(lang, d.id)
             : d.kind === 'augment'
-              ? buildAugmentPage(lang, d.id)
+              ? buildAugmentPage(lang, d.id, comps)
               : buildCompPage(lang, d.id, comps);
   }
   if (!parts) return notFoundSeo(lang, origin);

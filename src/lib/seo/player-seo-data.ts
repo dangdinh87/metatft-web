@@ -6,7 +6,7 @@
 import { tftData } from '../../data/gameData';
 import type { DbAdapter } from '../db/adapter';
 import { resolveMatchUnitId } from '../cdragon/sync';
-import { PLAYER_INDEX_MIN_GAMES } from './site-config';
+import { PLAYER_INDEX_LIMIT, PLAYER_INDEX_MIN_GAMES } from './site-config';
 
 export interface PlayerSeoData {
   riotId: string;
@@ -115,10 +115,10 @@ export async function loadPlayerSeoData(
   };
 }
 
-/** Players with enough games to deserve an indexable page, most active first. */
+/** Players with enough games to deserve an indexable page, most active first (the sitemap's player set). */
 export async function listIndexablePlayers(
   db: DbAdapter,
-  limit = 5000
+  limit = PLAYER_INDEX_LIMIT
 ): Promise<Array<{ region: string; riotId: string }>> {
   await db.ensureInitialized();
   const rows = await db.queryAll<{ region: string; riot_id: string }>(
@@ -132,4 +132,14 @@ export async function listIndexablePlayers(
     [PLAYER_INDEX_MIN_GAMES, limit]
   );
   return rows.map((r) => ({ region: r.region, riotId: r.riot_id }));
+}
+
+/** True when the profile is one of the indexable players listed by listIndexablePlayers. */
+export function isIndexablePlayer(
+  indexable: ReadonlyArray<{ region: string; riotId: string }>,
+  ref: { region: string; riotId: string }
+): boolean {
+  const id = ref.riotId.toLowerCase();
+  const region = ref.region.toUpperCase();
+  return indexable.some((p) => p.region.toUpperCase() === region && p.riotId.toLowerCase() === id);
 }

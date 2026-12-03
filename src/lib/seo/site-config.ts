@@ -77,6 +77,14 @@ export const LOCALES: Record<SiteLang, LocaleMeta> = {
 /** Players with at least this many games in our DB get an indexable /players/… page. */
 export const PLAYER_INDEX_MIN_GAMES = 5;
 
+/**
+ * Only the this-many most active players (by games in our DB) are indexable and in the sitemap.
+ * A profile is a short list of numbers: Google crawled ~1,100 of them and indexed none ("Crawled –
+ * currently not indexed"), and a mass of thin pages drags down how it rates the whole site. The
+ * rest still render for visitors, as noindex.
+ */
+export const PLAYER_INDEX_LIMIT = 100;
+
 /** Locales that appear in hreflang + sitemap. */
 export const INDEXABLE_LANGS: readonly SiteLang[] = SITE_LANGS.filter((l) => LOCALES[l].indexable);
 

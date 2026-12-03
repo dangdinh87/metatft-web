@@ -48,7 +48,7 @@ import {
   retiredPbeRedirect,
 } from '../src/lib/seo/page-seo';
 import { getEntityLocaleTable } from '../src/lib/i18n/entity-locale-tables';
-import { listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
+import { isIndexablePlayer, listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
 import { parseSitePath } from '../src/lib/seo/site-routes';
 import { DEFAULT_SITE_ORIGIN, SITE_LANGS, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
 import {
@@ -878,6 +878,9 @@ async function renderSeoHtmlForDevWithStatus(
   const leaderboardPlayers = parseSitePath(urlObj.pathname)?.leaderboard
     ? await listIndexablePlayers(db, 60).catch(() => [])
     : undefined;
+  const playerIndexable = playerRef
+    ? isIndexablePlayer(await listIndexablePlayers(db).catch(() => []), playerRef)
+    : undefined;
   const newsData = await loadNewsSsrData(db, urlObj.pathname);
   const seo = buildPageSeo({
     pathname: urlObj.pathname,
@@ -885,9 +888,10 @@ async function renderSeoHtmlForDevWithStatus(
     comps,
     entityTables: (locale) => getEntityLocaleTable(locale, tftData.setNumber),
     player,
+    playerIndexable,
     leaderboardPlayers,
     ...newsData,
-    sync: sync ? { matchesSampled: sync.matchesSampled, lastSyncAt: sync.lastSyncAt } : null,
+    sync: sync ? { matchesSampled: sync.matchesSampled, lastSyncAt: sync.lastSyncAt, entityStats: await devEntityStats(db, sync.matchesSampled) } : null,
   });
   let out = injectSeoIntoHtml(html, seo, origin);
   if (
@@ -902,6 +906,15 @@ async function renderSeoHtmlForDevWithStatus(
 
 async function renderSeoHtmlForDev(html: string, originalUrl: string, fallbackOrigin: string) {
   return (await renderSeoHtmlForDevWithStatus(html, originalUrl, fallbackOrigin)).html;
+}
+
+/** Entity stats for dev SSR, the same GLOBAL rows the Worker hands buildPageSeo (none without live data). */
+async function devEntityStats(db: DbAdapter, matchesSampled: number) {
+  if (matchesSampled <= 0) return undefined;
+  const rows = (type: 'units' | 'items' | 'augments') =>
+    computeEntityStats(db, { type, region: 'GLOBAL' }).then((r) => r.rows).catch(() => []);
+  const [units, items, augments] = await Promise.all([rows('units'), rows('items'), rows('augments')]);
+  return { units, items, augments };
 }
 
 /**
