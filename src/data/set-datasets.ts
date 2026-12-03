@@ -1,9 +1,8 @@
 // Per-set data bundles (dataset JSON + meta comps + EN coaching), keyed by set number.
 //
 // The live set (today: Set 19) ships in the initial bundle (static import below), so the tier list
-// renders with no extra request. Every other set (today: Set 18, archived) is a separate chunk
-// fetched on demand:
-// - gameData.ts awaits it at load when the page opens on that set (?set=18, or /pbe for a PBE set),
+// renders with no extra request. Every other set (none today) is a separate chunk fetched on demand:
+// - gameData.ts awaits it at load when the page opens on that set (?set=N, or /pbe for a PBE set),
 // - set-registry.ts awaits it before an in-place set switch,
 // - the Navbar set menu warms it on hover.
 // Keeping the other sets out of the first load cuts ~0.9 MB of JS parse from every live-set visit.
@@ -39,16 +38,8 @@ const LOADED = new Map<number, SetBundle>([
   ],
 ]);
 
-const LOADERS: Record<number, () => Promise<SetBundle>> = {
-  18: async () => {
-    const [data, comps] = await Promise.all([import('./tft-set18.json'), import('./meta-comps-set18')]);
-    return {
-      data: data.default as unknown as TftSetDataset,
-      comps: comps.META_COMPS,
-      coachingEn: comps.COMP_COACHING_EN,
-    };
-  },
-};
+// Lazy loaders for sets other than the live one (none today: Set 18 was dropped from the site)
+const LOADERS: Record<number, () => Promise<SetBundle>> = {};
 
 // In-flight loads in this tab, so a hover warm-up and the switch itself share one fetch
 const PENDING = new Map<number, Promise<SetBundle | undefined>>();

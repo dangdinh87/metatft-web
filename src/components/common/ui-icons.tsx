@@ -37,6 +37,7 @@ import { EyeIcon as EyeBold } from '@solar-icons/react/bold-duotone/eye';
 import { FilterIcon as FilterBold } from '@solar-icons/react/bold-duotone/filter';
 import { FlagIcon as FlagBold } from '@solar-icons/react/bold-duotone/flag';
 import { FlipHorizontalIcon as FlipHorizontalLine } from '@solar-icons/react/line-duotone/flip-horizontal';
+import { GlobalIcon as GlobusBold } from '@solar-icons/react/bold-duotone/global';
 import { ImportIcon as ImportLine } from '@solar-icons/react/line-duotone/import';
 import { InfoCircleIcon as InfoCircleBold } from '@solar-icons/react/bold-duotone/info-circle';
 import { LinkRoundIcon as LinkRoundLine } from '@solar-icons/react/line-duotone/link-round';
@@ -123,6 +124,8 @@ export const ExternalLinkIcon = line(SquareArrowRightUpLine, 'ExternalLinkIcon')
 export const GuideIcon = bold(NotebookBold, 'GuideIcon');
 /** "All" in a filter menu: a grid of tiles. */
 export const GridIcon = bold(WidgetBold, 'GridIcon');
+/** "All servers" (Global) in a region picker. */
+export const GlobeIcon = bold(GlobusBold, 'GlobeIcon');
 
 /* ---------- Direction ---------- */
 const CHEVRONS = {

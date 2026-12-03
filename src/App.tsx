@@ -22,6 +22,7 @@ import { tx } from './lib/i18n/tx';
 import { useLanguage } from './lib/i18n/LanguageContext';
 import { PageSkeleton } from './components/common/page-skeletons';
 import { DelayedReveal, LoadingStatus } from './components/primitives/loading-states';
+import { readVisitorCountry, regionForCountry } from './lib/geo/visitor-geo';
 import { toServerRegion, type BoardUnit, type RegionCode, type StatsRegion } from './types/tft';
 import { decodeBoardState } from './utils/boardCodec';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -141,6 +142,31 @@ function isValidPageTab(val: string | null): val is PageTab {
 
 function isValidDetailKind(val: string | null): val is DetailEntityKind {
   return val !== null && (VALID_DETAIL_KINDS as readonly string[]).includes(val);
+}
+
+const REGION_STORAGE_KEY = 'metatft_region';
+
+/**
+ * No ?region= in the link: the server the visitor last picked, else their own server by IP country
+ * (GLOBAL when unknown). Only the picker saves a choice, so opening a KR profile doesn't stick.
+ */
+function regionForVisitor(): StatsRegion {
+  try {
+    const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
+    if (isValidRegion(saved)) return saved.toUpperCase() as StatsRegion;
+  } catch {
+    // storage blocked: fall back to the IP guess
+  }
+  const country = readVisitorCountry();
+  return country ? regionForCountry(country) : 'GLOBAL';
+}
+
+function saveRegionChoice(region: StatsRegion): void {
+  try {
+    window.localStorage.setItem(REGION_STORAGE_KEY, region);
+  } catch {
+    // ignore storage errors
+  }
 }
 
 function isValidRegion(val: string | null): val is StatsRegion {
@@ -288,7 +314,7 @@ function readInitialRoute(): InitialRouteState {
   const rawRegion = params.get('region');
   const region: StatsRegion = isValidRegion(rawRegion)
     ? (rawRegion.toUpperCase() as StatsRegion)
-    : 'GLOBAL';
+    : regionForVisitor();
 
   const rawRank = params.get('tier') || params.get('rank');
   const rankFilter: RankFilter = isValidRankFilter(rawRank)
@@ -355,6 +381,11 @@ export function App() {
     const fromProfile = parseSitePath(window.location.pathname)?.player?.region ?? null;
     return isValidRegion(fromProfile) ? (fromProfile as StatsRegion) : initialRoute.region;
   });
+  // The region picker: remembered for the next visit without a ?region= link
+  const chooseRegion = useCallback((next: StatsRegion) => {
+    saveRegionChoice(next);
+    setRegion(next);
+  }, []);
   const [rankFilter, setRankFilter] = useState<RankFilter>(initialRoute.rankFilter);
   const [builderUnits, setBuilderUnits] = useState<BoardUnit[]>(initialRoute.units);
   const [builderTitle, setBuilderTitle] = useState<string>(initialRoute.title);
@@ -772,7 +803,7 @@ export function App() {
                 <>
                   <MetaCompsPage
                     region={region}
-                    onRegionChange={setRegion}
+                    onRegionChange={chooseRegion}
                     rankFilter={rankFilter}
                     onRankFilterChange={setRankFilter}
                     onOpenInBuilder={handleOpenInBuilder}
@@ -783,7 +814,7 @@ export function App() {
               {activeTab === 'explorer' && (
                 <StatsExplorerPage
                   region={region}
-                  onRegionChange={setRegion}
+                  onRegionChange={chooseRegion}
                   rankFilter={rankFilter}
                   onRankFilterChange={setRankFilter}
                   onOpenInBuilder={handleOpenInBuilder}
@@ -802,7 +833,7 @@ export function App() {
                 <PlayerLookupPage
                   initialQuery={playerSearchQuery}
                   region={toServerRegion(region)}
-                  onRegionChange={setRegion}
+                  onRegionChange={chooseRegion}
                   onOpenInBuilder={handleOpenInBuilder}
                   onPlayerLoaded={handlePlayerLoaded}
                   initialView={leaderboardOpen ? 'leaderboard' : 'profile'}

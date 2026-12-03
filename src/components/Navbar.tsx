@@ -9,34 +9,11 @@ import { triggerMetaSync } from '../utils/apiClient';
 import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
 import { Keycap } from './primitives/TftSearchInput';
 import { TftSelect } from './primitives/TftSelect';
-import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
-import { loadSetBundle } from '../data/set-datasets';
-import { preloadSetBackdrop } from './common/SetBackdrop';
+import { ACTIVE_SET } from '../data/set-registry';
+import { GlobeIcon } from './common/ui-icons';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { useIsPhone } from '../lib/ui/use-is-phone';
-
-let otherSetArtWarmed = false;
-function preloadOtherSetArt(): void {
-  if (otherSetArtWarmed) return;
-  otherSetArtWarmed = true;
-  for (const set of SETS) {
-    if (set.setNumber === ACTIVE_SET.setNumber) continue;
-    void preloadSetBackdrop(set.setNumber);
-  }
-}
-
-let otherSetDataWarmed = false;
-/** The other set's data chunk (~780 KB) only on real intent (press / key on the picker), not when the
- *  pointer merely crosses the logo area: still early enough for an instant switch. */
-function preloadOtherSetData(): void {
-  if (otherSetDataWarmed) return;
-  otherSetDataWarmed = true;
-  for (const set of SETS) {
-    if (set.setNumber === ACTIVE_SET.setNumber) continue;
-    void loadSetBundle(set.setNumber).catch(() => undefined);
-  }
-}
 
 export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy';
 
@@ -124,6 +101,30 @@ export const LangFlag: React.FC<{ lang: SiteLang; className?: string }> = ({ lan
     className={`w-[18px] h-[12px] rounded-[2px] object-cover shrink-0 ${className}`}
   />
 );
+
+/** Flag per Riot server (public/icons/flags, from flagcdn): NA → US, EUW → EU, OC → Australia. */
+const REGION_FLAG: Partial<Record<StatsRegion, string>> = {
+  VN2: 'vn.svg',
+  KR: 'kr.svg',
+  NA1: 'us.svg',
+  EUW1: 'eu.svg',
+  OC1: 'au.svg',
+  JP1: 'jp.svg',
+};
+
+/** Region picker icon: the server's flag, or a globe for "all servers". */
+export const RegionFlag: React.FC<{ region: StatsRegion; className?: string }> = ({ region, className = '' }) => {
+  const flag = REGION_FLAG[region];
+  if (!flag) return <GlobeIcon className={`w-[18px] h-[18px] text-[#848B98] shrink-0 ${className}`} aria-hidden="true" />;
+  return (
+    <img
+      src={`/icons/flags/${flag}`}
+      alt=""
+      aria-hidden="true"
+      className={`w-[18px] h-[12px] rounded-[2px] object-cover shrink-0 ${className}`}
+    />
+  );
+};
 
 /** "Việt Nam (VN2)" → "Việt Nam": people know the country, not Riot's server code. */
 export const regionName = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
@@ -519,95 +520,32 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           </button>
 
-          {/* Set / patch switcher with live status. Hover/focus warms the other sets' season art so
-              the in-place switch cross-fades onto a finished frame. */}
-          <span
-            className="contents"
-            onPointerOver={preloadOtherSetArt}
-            onFocus={preloadOtherSetArt}
-            onPointerDown={preloadOtherSetData}
-            onKeyDown={preloadOtherSetData}
-          >
-          <TftSelect<string>
-            ariaLabel={tx('Set and patch', 'Mùa và bản')}
-            value={String(ACTIVE_SET.setNumber)}
-            // "overview" is not a set: it opens the current season's overview page (/set-19)
-            onChange={(v) => (v === 'overview' ? onOpenSet19?.() : switchActiveSet(Number(v)))}
-            size="sm"
-            menuMinWidth={250}
-            // Trigger: "Set 19" + Live/PBE badge; never the patch next to it (19.1 already says Set 19)
-            className="!h-8 !pl-2.5 max-sm:!pl-2 max-sm:!pr-1.5 max-sm:!gap-1 max-sm:[&_.set-status-note]:hidden [&_.set-patch]:hidden"
-            options={[...SETS.map((set) => ({
-              value: String(set.setNumber),
-              textLabel: `${set.setNumber}`,
-              label: (
-                <span className="inline-flex items-baseline gap-1.5">
-                  {/* Under 360px the trigger shows the number alone */}
-                  <span className="max-[359px]:hidden">{tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}</span>
-                  <span className="hidden max-[359px]:inline">{set.setNumber}</span>
-                  <span className="set-patch font-mono-num font-normal text-[#9CA3AF]">{set.patch}</span>
-                  {/* Solid status badge (no outline), only in the menu; the trigger hides it */}
-                  {/* Only Live / PBE get a badge; an older set needs none */}
-                  {set.status !== 'archive' && (
-                    <span
-                      className={`set-status-note self-center inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
-                        set.status === 'live'
-                          ? 'bg-[#10B981] text-[#06281C]'
-                          : set.status === 'pbe'
-                            ? 'bg-[#F5A623] text-[#2B1A02]'
-                            : 'bg-white/[0.14] text-[#C9CDD4]'
-                      }`}
-                    >
-                      {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Old set', 'Mùa cũ')}
-                    </span>
-                  )}
-                </span>
-              ),
-              // In the menu each set is a small banner on its own key art (the trigger stays plain)
-              menuLabel: (
-                <span className="flex items-center gap-1.5 w-full">
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-[7px] bg-cover bg-[center_30%]"
-                    style={{
-                      backgroundImage: `linear-gradient(90deg, rgba(20,22,29,0.94) 0%, rgba(20,22,29,0.7) 55%, rgba(20,22,29,0.35) 100%), url(/art/ambient/set${set.setNumber}-640.webp)`,
-                    }}
-                  />
-                  <span className="font-semibold text-white">{tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}</span>
-                  <span className="font-mono-num font-normal text-[#C9CDD4]">{set.patch}</span>
-                  {/* Only Live / PBE get a badge; an older set needs none */}
-                  {set.status !== 'archive' && (
-                    <span
-                      className={`inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
-                        set.status === 'live'
-                          ? 'bg-[#10B981] text-[#06281C]'
-                          : set.status === 'pbe'
-                            ? 'bg-[#F5A623] text-[#2B1A02]'
-                            : 'bg-black/50 text-[#C9CDD4]'
-                      }`}
-                    >
-                      {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Old set', 'Mùa cũ')}
-                    </span>
-                  )}
-                </span>
-              ),
-            })),
-            ...(onOpenSet19
-              ? [
-                  {
-                    value: 'overview',
-                    textLabel: tx('Set {n} overview', 'Tổng quan Mùa {n}', { n: ACTIVE_SET.setNumber }),
-                    label: (
-                      <span className="inline-flex items-center gap-1.5 text-[#F5D388]">
-                        {tx('Set {n} overview', 'Tổng quan Mùa {n}', { n: ACTIVE_SET.setNumber })}
-                        <span aria-hidden>→</span>
-                      </span>
-                    ),
-                  },
-                ]
-              : [])]}
-          />
-          </span>
+          {/* Season badge (no picker: the site only carries the live set): small flat pill "Mùa 19 · 19.1".
+              Opens the season overview; hover only lifts the fill. */}
+          {(() => {
+            const label = (
+              <>
+                {tx('Set {n}', 'Mùa {n}', { n: ACTIVE_SET.setNumber })}
+                <span className="font-mono-num text-[#E9C86F]">{ACTIVE_SET.patch}</span>
+              </>
+            );
+            const cls =
+              'shrink-0 inline-flex items-center gap-1.5 h-[22px] px-2 rounded-[6px] bg-white/[0.08] text-[12px] font-semibold leading-none text-[#E5E7EB] whitespace-nowrap';
+            return onOpenSet19 ? (
+              <button
+                type="button"
+                onClick={onOpenSet19}
+                onPointerEnter={onPreloadSet19}
+                onFocus={onPreloadSet19}
+                aria-label={tx('Set {n} overview', 'Tổng quan Mùa {n}', { n: ACTIVE_SET.setNumber })}
+                className={`${cls} cursor-pointer transition-colors duration-150 hover:bg-white/[0.13] focus-ring-brand`}
+              >
+                {label}
+              </button>
+            ) : (
+              <span className={cls}>{label}</span>
+            );
+          })()}
 
           {/* One-row header on wide screens: the links sit inline after the set picker. Long
               locales (es, pt-br, th, id) keep them in the second row, where they never collide

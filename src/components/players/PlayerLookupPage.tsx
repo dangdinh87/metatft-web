@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { regionName } from '../Navbar';
+import { RegionFlag, regionName } from '../Navbar';
 import {
   calculateSynergies,
   champById,
@@ -895,6 +895,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             options={REGIONS.map((r) => ({
               value: r,
               label: regionName(t(`region.${r}`)),
+              icon: <RegionFlag region={r} />,
               menuLabel: (
                 <span className="inline-flex items-baseline gap-2">
                   <span>{regionName(t(`region.${r}`))}</span>

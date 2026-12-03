@@ -4,13 +4,6 @@
  * only its own locale through entity-locale.ts instead of importing this module.
  */
 import type { EntityLocaleTable } from './entity-locale';
-import set18_es from '../../data/i18n/set18/es.json';
-import set18_id from '../../data/i18n/set18/id.json';
-import set18_ja from '../../data/i18n/set18/ja.json';
-import set18_ko from '../../data/i18n/set18/ko.json';
-import set18_pt_br from '../../data/i18n/set18/pt-br.json';
-import set18_th from '../../data/i18n/set18/th.json';
-import set18_zh_tw from '../../data/i18n/set18/zh-tw.json';
 import set19_es from '../../data/i18n/set19/es.json';
 import set19_id from '../../data/i18n/set19/id.json';
 import set19_ja from '../../data/i18n/set19/ja.json';
@@ -20,13 +13,6 @@ import set19_th from '../../data/i18n/set19/th.json';
 import set19_zh_tw from '../../data/i18n/set19/zh-tw.json';
 
 const TABLES: Record<string, EntityLocaleTable> = {
-  '18:es': set18_es as EntityLocaleTable,
-  '18:id': set18_id as EntityLocaleTable,
-  '18:ja': set18_ja as EntityLocaleTable,
-  '18:ko': set18_ko as EntityLocaleTable,
-  '18:pt-br': set18_pt_br as EntityLocaleTable,
-  '18:th': set18_th as EntityLocaleTable,
-  '18:zh-tw': set18_zh_tw as EntityLocaleTable,
   '19:es': set19_es as EntityLocaleTable,
   '19:id': set19_id as EntityLocaleTable,
   '19:ja': set19_ja as EntityLocaleTable,

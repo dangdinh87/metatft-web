@@ -299,6 +299,18 @@
   view-transition-name: set-content;
 }
 
+/* ── List re-order (runListTransition in lib/ui/list-view-transition.ts) ───────────────
+   Sort, filter and item-bag changes keep the comp rows and slide each visible row from its old
+   place to its new one; rows that leave or arrive cross-fade. Short, decelerating, no overshoot. */
+::view-transition-group(*.list-row) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(*.list-row),
+::view-transition-new(*.list-row) {
+  animation-duration: 200ms;
+}
+
 /* Assistant chat: caret at the end of a reply that is still streaming (components/chat.md).
    Sits after the last text block, or after the last item when the reply ends in a list.
    No blink — the arriving text is already the motion. */

@@ -30,7 +30,8 @@ import './lib/ui/btn-primary-ripple';
 import { LanguageProvider } from './lib/i18n/LanguageContext';
 import { applyEntityLocale } from './lib/i18n/entity-locale';
 import { loadPhrasebook } from './lib/i18n/tx';
-import { langFromPathname } from './lib/seo/site-config';
+import { langFromPathname, swapLocalePrefix } from './lib/seo/site-config';
+import { langForCountry, readVisitorCountry } from './lib/geo/visitor-geo';
 import { setActiveSetCommitRenderer } from './data/set-registry';
 import { useActiveSetNumber } from './lib/sets/use-active-set';
 import { reloadOnceForChunkError } from './lib/chunk-reload';
@@ -55,6 +56,30 @@ function ActiveSetScope({ children }: { children: ReactNode }) {
   return <Fragment key={setNumber}>{children}</Fragment>;
 }
 
+/**
+ * First visit with no language choice yet, landing on an unprefixed (Vietnamese) URL: move to the
+ * visitor's language by IP country before anything renders. An explicit choice (switcher, saved in
+ * localStorage) or a prefixed URL always wins; crawlers carry no country cookie and are never moved.
+ */
+function ipLocaleRedirect(): string | null {
+  const { pathname, search } = window.location;
+  if (langFromPathname(pathname) !== 'vi' || new URLSearchParams(search).has('lang')) return null;
+  try {
+    if (window.localStorage.getItem('metatft_lang')) return null;
+  } catch {
+    return null;
+  }
+  const country = readVisitorCountry();
+  const lang = country ? langForCountry(country) : 'vi';
+  if (lang === 'vi') return null;
+  const url = new URL(window.location.href);
+  url.pathname = swapLocalePrefix(pathname, lang);
+  return url.toString();
+}
+
+const ipRedirect = ipLocaleRedirect();
+if (ipRedirect) window.location.replace(ipRedirect);
+
 // Fetch the locale's phrasebook (UI copy) and game-data names (ko, ja, …) before the first render so
 // the page never flashes English text; vi/en resolve immediately. The SSR HTML stays visible meanwhile.
 const initialLocale = langFromPathname(window.location.pathname);
@@ -71,7 +96,7 @@ function appStylesReady(): Promise<void> {
   });
 }
 
-void Promise.all([loadPhrasebook(initialLocale), applyEntityLocale(initialLocale), appStylesReady()]).finally(() => {
+if (!ipRedirect) void Promise.all([loadPhrasebook(initialLocale), applyEntityLocale(initialLocale), appStylesReady()]).finally(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {/* framer-motion follows the OS "reduce motion" setting everywhere (transforms off, fades kept) */}

@@ -1,5 +1,6 @@
 import { Hono, type MiddlewareHandler } from 'hono';
 // resvg's wasm, bundled by wrangler as a WebAssembly.Module: lets /api/og answer PNG (in-app share cards)
+import { COUNTRY_COOKIE, isLikelyBot, normalizeCountry } from '../src/lib/geo/visitor-geo';
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
 import {
   getLocalizedAutoArticleSafe,
@@ -1069,14 +1070,14 @@ async function renderSeoPage(
           .finally(() => seoRefreshing.delete(cacheKey.url));
         ctx.waitUntil(refresh);
       }
-      if (request.method === 'HEAD') return withBrowserHtmlCaching(new Response(null, hit));
-      return withBrowserHtmlCaching(hit);
+      if (request.method === 'HEAD') return withBrowserHtmlCaching(new Response(null, hit), request);
+      return withBrowserHtmlCaching(hit, request);
     }
   }
 
   const response = await renderSeoMiss(env, request, reqUrl, shellRes, request.method === 'GET' ? cache : null, cacheKey);
   // Redirects and 503s keep their own headers, as before
-  return (response.headers.get('content-type') || '').startsWith('text/html') ? withBrowserHtmlCaching(response) : response;
+  return (response.headers.get('content-type') || '').startsWith('text/html') ? withBrowserHtmlCaching(response, request) : response;
 }
 
 /**
@@ -1175,10 +1176,16 @@ function temporarilyUnavailable(): Response {
  * the old ones, so an HTML copy kept in the browser (the zone default stretched it to 4 h) would
  * load a blank app. The edge copy (s-maxage, keyed by build) still absorbs the traffic.
  */
-function withBrowserHtmlCaching(res: Response): Response {
+function withBrowserHtmlCaching(res: Response, request: Request): Response {
   const out = new Response(res.body, res);
   out.headers.set('Cache-Control', 'no-cache');
   out.headers.delete(RENDERED_AT_HEADER);
+  // Visitor country for first-visit language/server defaults (src/lib/geo/visitor-geo.ts). Added after
+  // the edge cache, so cached HTML stays shared; crawlers get none and keep the URL's language.
+  const country = normalizeCountry((request as Request & { cf?: { country?: string } }).cf?.country);
+  if (country && !isLikelyBot(request.headers.get('user-agent'))) {
+    out.headers.append('Set-Cookie', `${COUNTRY_COOKIE}=${country}; Path=/; Max-Age=86400; SameSite=Lax; Secure`);
+  }
   return out;
 }
 

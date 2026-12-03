@@ -82,6 +82,7 @@ import { aliasesOf } from '../../lib/tft-aliases';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
+import { runListTransition } from '../../lib/ui/list-view-transition';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -217,6 +218,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [liveLoading, setLiveLoading] = useState(() => !cachedLive);
   const [listVersion, setListVersion] = useState(0);
   const compsRef = useRef(comps);
+  // Sort / filter / bag changes keep the row nodes and move them under a View Transition
+  const listRef = useRef<HTMLDivElement>(null);
+  const inListTransition = useCallback((update: () => void) => runListTransition(listRef.current, update), []);
+  const changeTierFilter = useCallback((next: TierRank | 'ALL') => inListTransition(() => setTierFilter(next)), [inListTransition]);
+  const changeArchetype = useCallback((next: ArchetypeFilter) => inListTransition(() => setArchetype(next)), [inListTransition]);
   compsRef.current = comps;
   const [search, setSearch] = useState('');
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
@@ -340,30 +346,36 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   }, []);
 
   const handleAddComponent = useCallback((componentId: string) => {
-    setBag((prev) => {
-      if (prev.length >= MAX_BAG_SLOTS) return prev;
-      const next = [...prev, componentId];
-      if (next.length >= 2) {
-        setSortBy('bagFit');
-      }
-      return next;
-    });
-  }, []);
+    inListTransition(() =>
+      setBag((prev) => {
+        if (prev.length >= MAX_BAG_SLOTS) return prev;
+        const next = [...prev, componentId];
+        if (next.length >= 2) {
+          setSortBy('bagFit');
+        }
+        return next;
+      })
+    );
+  }, [inListTransition]);
 
   const handleRemoveBagSlot = useCallback((index: number) => {
-    setBag((prev) => {
-      const next = prev.filter((_, idx) => idx !== index);
-      if (next.length < 2) {
-        setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
-      }
-      return next;
-    });
-  }, []);
+    inListTransition(() =>
+      setBag((prev) => {
+        const next = prev.filter((_, idx) => idx !== index);
+        if (next.length < 2) {
+          setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
+        }
+        return next;
+      })
+    );
+  }, [inListTransition]);
 
   const handleClearBag = useCallback(() => {
-    setBag([]);
-    setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
-  }, []);
+    inListTransition(() => {
+      setBag([]);
+      setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
+    });
+  }, [inListTransition]);
 
   // Precompute Greedy Item Bag Fit across all comps
   const bagFitMap = useMemo(() => {
@@ -492,16 +504,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const effectiveSort: SortKey =
     sortBy === 'bagFit' && bag.length < 2 ? 'tier' : sortBy === 'trend' && !hasPatchTrend ? 'tier' : sortBy;
   const sortReversed = reversedSort === effectiveSort;
-  // Reverse click: the button spins and the list dims for a beat, then the re-sorted rows ease in
-  // (a bare instant swap read as nothing happening)
-  const [sortBusy, setSortBusy] = useState(false);
+  // Reverse click: applies at once, the rows on screen slide to their new places (runListTransition)
   const toggleSortDirection = useCallback(() => {
-    setSortBusy(true);
-    window.setTimeout(() => {
-      setReversedSort((cur) => (cur === effectiveSort ? null : effectiveSort));
-      setSortBusy(false);
-    }, 320);
-  }, [effectiveSort]);
+    inListTransition(() => setReversedSort((cur) => (cur === effectiveSort ? null : effectiveSort)));
+  }, [effectiveSort, inListTransition]);
 
   // Normalized search text per comp, built once per data change (not per keystroke).
   // `name` holds only the comp's own names so name hits can rank above trait/item hits.
@@ -543,10 +549,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const deferredSearch = useDeferredValue(search);
   const isFiltering = deferredSearch !== search;
 
-  const filteredComps = useMemo(() => {
+  // Every comp in display order, plus which ones the filters keep. Rows that don't match stay mounted
+  // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
+  const { orderedComps, visibleIds } = useMemo(() => {
     const terms = parseSearchTerms(deferredSearch);
-    return comps
-      .filter((comp) => {
+    const matches = (comp: MetaComp): boolean => {
         if (archetype === 'FAST' && comp.playstyle !== 'Fast 8' && comp.playstyle !== 'Fast 9') {
           return false;
         }
@@ -564,8 +571,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         }
         if (terms.length === 0) return true;
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
-      })
-      .sort((a, b) => {
+    };
+    const ordered = [...comps].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
         if (terms.length > 0) {
@@ -606,13 +613,18 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (effectiveSort === 'trend' && !a.patchTrend !== !b.patchTrend) return a.patchTrend ? -1 : 1;
         return sortReversed ? -byColumn() : byColumn();
       });
+    return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
   }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, sortReversed, bag.length, bagFitMap, pinnedIds]);
+  const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
+  const visibleIndex = useMemo(() => new Map(filteredComps.map((c, i) => [c.id, i])), [filteredComps]);
 
   const resetAllFilters = useCallback(() => {
-    setSearch('');
-    setArchetype('ALL');
-    setTierFilter('ALL');
-  }, []);
+    inListTransition(() => {
+      setSearch('');
+      setArchetype('ALL');
+      setTierFilter('ALL');
+    });
+  }, [inListTransition]);
 
   const toggleExpand = useCallback((id: string) => {
     setExpandedId((prev) => {
@@ -902,7 +914,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           <TftSelect<TierRank | 'ALL'>
             ariaLabel={tx('Tier', 'Bậc')}
             value={tierFilter}
-            onChange={setTierFilter}
+            onChange={changeTierFilter}
             size="sm"
             menuMinWidth={150}
             options={(['ALL', 'S', 'A', 'B', 'C', 'D'] as const).map((key) => ({
@@ -916,7 +928,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           <TftSelect<ArchetypeFilter>
             ariaLabel={tx('Playstyle', 'Cách chơi')}
             value={archetype}
-            onChange={setArchetype}
+            onChange={changeArchetype}
             size="sm"
             menuMinWidth={210}
             options={playstyleFilterOptions(
@@ -957,19 +969,31 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </button>
 
           {/* Right side: sort + quick filter */}
-          <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
+          {/* Takes the rest of the row and lets the search box shrink first, so a longer trigger
+              (bag count, "bag fit" sort) narrows the search instead of dropping this group a line */}
+          <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0">
             <span className="hidden xl:inline text-[12px] text-[#8B919C] shrink-0">{tx('Sort by', 'Xếp theo')}</span>
             <TftSelect<SortKey>
               ariaLabel={tx('Sort by', 'Xếp theo')}
               value={effectiveSort}
-              onChange={(next) => {
-                setSortBy(next);
-                setReversedSort(null);
-              }}
+              onChange={(next) =>
+                inListTransition(() => {
+                  setSortBy(next);
+                  setReversedSort(null);
+                })
+              }
               size="sm"
               menuMinWidth={190}
               options={[
-                ...(bag.length >= 2 ? [{ value: 'bagFit' as const, label: tx('Item bag fit', 'Hợp túi mảnh đồ') }] : []),
+                ...(bag.length >= 2
+                  ? [{
+                      value: 'bagFit' as const,
+                      // Short on the trigger (keeps the row on one line); full wording in the menu
+                      label: tx('Bag fit', 'Hợp túi'),
+                      textLabel: tx('Item bag fit', 'Hợp túi mảnh đồ'),
+                      menuLabel: tx('Item bag fit', 'Hợp túi mảnh đồ'),
+                    }]
+                  : []),
                 { value: 'tier', label: t('comps.sort.tier') },
                 { value: 'avgPlace', label: t('comps.sort.avgPlace') },
                 { value: 'top4Rate', label: t('comps.sort.top4Rate') },
@@ -993,7 +1017,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   bestFirst={!sortReversed}
                   label={sortReversed ? worst : best}
                   nextLabel={sortReversed ? best : worst}
-                  busy={sortBusy}
                   onToggle={toggleSortDirection}
                 />
               );
@@ -1004,7 +1027,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               aria-label={tx('Search comps by unit, trait or item', 'Tìm đội hình theo tướng, tộc hệ hoặc trang bị')}
               placeholder={tx('Unit, trait, item…', 'Tướng, tộc hệ, trang bị…')}
               size="sm"
-              wrapperClassName="flex-1 min-w-[140px] sm:flex-none sm:w-[180px] xl:w-[200px]"
+              wrapperClassName="flex-1 min-w-[140px] sm:max-w-[200px]"
             />
           </div>
         </div>
@@ -1042,22 +1065,17 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       </div>
 
       {/* Comp table: one container, row dividers, one sortable header. Dims while a deferred search re-filters. */}
-      <div aria-busy={sortBusy} className={`transition-opacity duration-150 ${isFiltering || sortBusy ? 'opacity-50' : 'opacity-100'}`}>
+      <div className={`transition-opacity duration-150 ${isFiltering ? 'opacity-50' : 'opacity-100'}`}>
         <div
-          // New data, filter or sort order → fresh nodes, so the rows ease in again (each row via RevealRow).
-          // Typing in the search keeps the nodes: rows that stay don't replay, rows that appear ease in.
-          key={`${listVersion}|${archetype}|${tierFilter}|${effectiveSort}|${sortReversed}`}
+          ref={listRef}
+          // New data → fresh nodes, so the rows ease in again (each row via RevealRow). Sort, filter and
+          // search keep the nodes: rows only move (runListTransition), rows that appear ease in.
+          key={listVersion}
           data-has-open={hasAnyExpanded}
-          className={`group/list relative ${filteredComps.length > 0 ? 'flex flex-col gap-1' : ''}`}
+          className="group/list relative flex flex-col gap-1"
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
-          {/* Re-sort in progress: the gold bar runs along the list's top edge at once (no 300ms grace) */}
-          {sortBusy && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-1 z-10 h-0.5 overflow-hidden">
-              <div className="frame-progress-slide h-full w-1/3 bg-[#D4A853]" />
-            </div>
-          )}
-          {filteredComps.length === 0 ? (
+          {filteredComps.length === 0 && (
             // Empty result: plain text where the table would be, no frame around it
             <div>
               <TacticalStateView
@@ -1075,9 +1093,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 onAction={resetAllFilters}
               />
             </div>
-          ) : (
-            filteredComps.map((comp, index) => (
-              <RevealRow key={comp.id} index={index}>
+          )}
+          {orderedComps.map((comp) => (
+              <RevealRow key={comp.id} index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)}>
                 <CompLedgerRow
                   comp={comp}
                   lang={lang}
@@ -1093,8 +1111,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   onOpenInBuilder={stableOpenInBuilder}
                 />
               </RevealRow>
-            ))
-          )}
+          ))}
         </div>
       </div>
 

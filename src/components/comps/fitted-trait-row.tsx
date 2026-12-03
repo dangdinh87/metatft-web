@@ -4,6 +4,7 @@
  * reserved only when something overflows, so a row that fits shows every crest.
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { HintTooltip } from '../common/TftTooltip';
 import { tx } from '../../lib/i18n/tx';
 
@@ -28,6 +29,8 @@ export function FittedTraitRow({
     if (!row) return;
     const measure = () => {
       const width = row.clientWidth;
+      // Hidden (a filtered-out comp row is display: none): keep the last fit, measure once shown
+      if (width === 0) return;
       const kids = Array.from(row.querySelectorAll<HTMLElement>('[data-crest]'));
       // Widths are measured with every crest laid out (hidden ones use visibility, not display)
       const widths = kids.map((k) => k.offsetWidth);
@@ -43,7 +46,8 @@ export function FittedTraitRow({
       setVisible(Math.max(1, fit));
     };
     measure();
-    const ro = new ResizeObserver(measure);
+    // Applied before the frame paints, so a row that becomes visible never flashes the wrong crest count
+    const ro = new ResizeObserver(() => flushSync(measure));
     ro.observe(row);
     return () => ro.disconnect();
   }, [items.length]);

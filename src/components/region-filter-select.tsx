@@ -4,7 +4,7 @@ import { tx } from '../lib/i18n/tx';
 import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import type { StatsRegion } from '../types/tft';
 import { TftSelect } from './primitives/TftSelect';
-import { REGION_OPTIONS, regionName } from './Navbar';
+import { REGION_OPTIONS, RegionFlag, regionName } from './Navbar';
 
 export interface RegionFilterSelectProps {
   value: StatsRegion;
@@ -36,6 +36,7 @@ export const RegionFilterSelect: React.FC<RegionFilterSelectProps> = ({ value, o
       options={REGION_OPTIONS.map((reg) => ({
         value: reg,
         label: regionName(t(`region.${reg}`)),
+        icon: <RegionFlag region={reg} />,
         textLabel: t(`region.${reg}`),
         menuLabel: (
           <span className="inline-flex items-baseline gap-2">

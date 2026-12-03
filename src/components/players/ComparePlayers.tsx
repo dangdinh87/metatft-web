@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { regionName } from '../Navbar';
+import { RegionFlag, regionName } from '../Navbar';
 import { getRegaliaUrl } from '../../data/gameData';
 import type { RegionCode } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -155,6 +155,7 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
           options={REGIONS.map((r) => ({
             value: r,
             label: regionName(t(`region.${r}`)),
+            icon: <RegionFlag region={r} />,
             menuLabel: (
               <span className="inline-flex items-baseline gap-2">
                 <span>{regionName(t(`region.${r}`))}</span>

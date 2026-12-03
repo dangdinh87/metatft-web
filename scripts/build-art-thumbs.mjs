@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SETS = ['src/data/tft-set18.json', 'src/data/tft-set19.json'];
+const SETS = ['src/data/tft-set19.json'];
 const MANIFEST = path.join(ROOT, 'src/data/local-art.json');
 const force = process.argv.includes('--force');
 
