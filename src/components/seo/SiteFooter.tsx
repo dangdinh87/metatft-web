@@ -87,47 +87,52 @@ const FooterColumn: React.FC<{ title: string; links: FooterLink[] }> = ({ title,
 
 /**
  * Set 19 Little Legends ("Band" line, the Prismatic Tour concert skins): official tooltip art from
- * the Riot client files via CommunityDragon, kept at the native 512×344 so the portrait crops stay
- * sharp. Phones show four.
+ * the Riot client files via CommunityDragon, at the native 512×344, shown full frame (never cropped).
+ * Six different legends, no repeats; the two in the middle sit under the centre card.
  */
-const LOBBY_LEGENDS = ['27040', '25040', '26043', '27043', '25043', '26052'];
+const LOBBY_LEGENDS = ['25040', '27040', '26052', '27043', '25043', '26043'];
 
-/** Enough tiles (the list repeated) to fill a 1920px+ screen edge to edge. */
-const LOBBY_TILES = [...LOBBY_LEGENDS, ...LOBBY_LEGENDS].slice(0, 11);
+/** Fade the full-width row out on all four edges (mask, so it works on any background). */
+const LOBBY_FADE: React.CSSProperties = {
+  maskImage:
+    'linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%)',
+  maskComposite: 'intersect',
+  WebkitMaskImage:
+    'linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%)',
+  WebkitMaskComposite: 'source-in',
+};
 
 /**
- * Lobby strip, full width: a row of Little Legend art across the whole screen, fading into a dark
- * centre where Choncc (static, facing front) and one short line invite people to ask it.
+ * Lobby strip, full width: this season's Little Legends as separate tiles across the screen and a
+ * dark card in the centre where Choncc (static, facing front) and one short line invite people to
+ * ask it. Phones: a scrolling row of tiles with the ask block under it.
  */
 const FooterLobby: React.FC = () => (
   <section
     aria-labelledby="footer-lobby-title"
-    className="relative isolate flex flex-col items-center overflow-hidden bg-[#14161C] sm:h-[200px] sm:justify-center"
+    className="relative flex flex-col gap-4 sm:h-[220px] sm:flex-row sm:items-center sm:justify-center sm:overflow-hidden"
   >
-    {/* Art: a band across the top on phones, the whole strip from 640px (centred row) */}
     <div
       aria-hidden="true"
-      className="flex h-[112px] w-full justify-start gap-1 overflow-hidden sm:absolute sm:inset-0 sm:-z-10 sm:h-full sm:justify-center"
+      className="flex h-[104px] gap-2 overflow-x-auto scroll-row px-3 sm:absolute sm:inset-0 sm:h-full sm:justify-center sm:overflow-hidden sm:px-0"
     >
-      {LOBBY_TILES.map((id, i) => (
-        <img
-          key={`${id}-${i}`}
-          src={`/art/little-legends/${id}.webp`}
-          alt=""
-          width={512}
-          height={344}
-          loading="lazy"
-          decoding="async"
-          className={`h-full w-auto shrink-0 aspect-[9/10] object-cover object-[50%_45%] select-none ${i >= 4 ? 'max-sm:hidden' : ''}`}
-        />
-      ))}
+      {/* Mask only from 640px (display: contents on phones renders no box, so no fade there) */}
+      <div className="contents sm:flex sm:h-full sm:gap-2" style={LOBBY_FADE}>
+        {LOBBY_LEGENDS.map((id) => (
+          <img
+            key={id}
+            src={`/art/little-legends/${id}.webp`}
+            alt=""
+            width={512}
+            height={344}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-auto shrink-0 aspect-[512/344] rounded-[12px] object-cover select-none"
+          />
+        ))}
+      </div>
     </div>
-    {/* Fade the art: from the bottom on phones; on wider screens a dark centre for the text */}
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[112px] -z-[5] bg-[linear-gradient(180deg,rgba(20,22,28,0)_40%,#14161C_100%)] sm:inset-0 sm:h-full sm:bg-[linear-gradient(90deg,rgba(20,22,28,0)_0%,rgba(20,22,28,0.78)_24%,#14161C_36%,#14161C_64%,rgba(20,22,28,0.78)_76%,rgba(20,22,28,0)_100%)]"
-    />
-    <div className="relative flex items-center gap-4 px-4 pt-1 pb-5 sm:p-0">
+    <div className="relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md">
       <button
         type="button"
         onClick={() => openAssistant()}
@@ -137,7 +142,7 @@ const FooterLobby: React.FC = () => (
         className="shrink-0 cursor-pointer rounded-[12px] focus-ring-brand"
       >
         {/* Static scene: Choncc faces front, no cursor tracking */}
-        <MascotAvatar size={104} className="!block max-sm:!size-[76px]" />
+        <MascotAvatar size={96} className="!block max-sm:!size-[76px]" />
       </button>
       <div className="min-w-0">
         <h2 id="footer-lobby-title" className="font-tft-display text-[22px] sm:text-[26px] leading-[1.1] text-[#F8FAFC]">
