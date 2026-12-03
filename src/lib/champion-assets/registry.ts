@@ -150,18 +150,32 @@ function sameSetFallbackRank(asset: ChampionAsset, request: ChampionAssetRequest
   return asset.channel === 'live' ? 0.6 : 0.5;
 }
 
-export function createChampionAssetRegistry(entries: readonly ChampionAsset[]) {
-  const candidates = new Map<string, ChampionAsset[]>();
+/** Entries that may be served: identity is unique and provenance validates. */
+export function validChampionAssets(entries: readonly ChampionAsset[]): ChampionAsset[] {
   const counts = new Map<string, number>();
+  for (const asset of entries) {
+    const identity = championAssetIdentity(asset);
+    counts.set(identity, (counts.get(identity) ?? 0) + 1);
+  }
+  return entries.filter(asset => counts.get(championAssetIdentity(asset)) === 1 && !validateChampionAsset(asset));
+}
+
+export function createChampionAssetRegistry(
+  entries: readonly ChampionAsset[],
+  options: {
+    /** The browser build already dropped invalid entries and their provenance fields
+     *  (vite.config.ts slimChampionManifests), so re-validating would reject everything. */
+    prevalidated?: boolean;
+  } = {}
+) {
+  const candidates = new Map<string, ChampionAsset[]>();
   for (const asset of entries) {
     const key = candidateKey(asset);
     const group = candidates.get(key) ?? [];
     group.push(asset);
     candidates.set(key, group);
-    const identity = championAssetIdentity(asset);
-    counts.set(identity, (counts.get(identity) ?? 0) + 1);
   }
-  const valid = new Set(entries.filter(asset => counts.get(championAssetIdentity(asset)) === 1 && !validateChampionAsset(asset)));
+  const valid = new Set(options.prevalidated ? entries : validChampionAssets(entries));
 
   function resolve(request: ChampionAssetRequest): ChampionAsset | undefined {
     let rank = 0;
@@ -197,6 +211,9 @@ export const championAssetEntries = [
   // Reviewed PBE art ships too: only requests with allowPbePreview (a PBE or provisional set) can pick it
   ...(previewManifest.entries as ChampionAsset[]),
 ];
-const registry = createChampionAssetRegistry(championAssetEntries);
+const registry = createChampionAssetRegistry(championAssetEntries, {
+  prevalidated: (manifest as { prevalidated?: boolean }).prevalidated === true
+    && (previewManifest as { prevalidated?: boolean }).prevalidated === true,
+});
 export const resolveChampionAsset = registry.resolve;
 export const auditChampionArt = registry.audit;

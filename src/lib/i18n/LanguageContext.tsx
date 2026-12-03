@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Champion, ChampionAbility, RegionCode } from '../../types/tft';
 import { LOCALES, isSiteLang, langFromPathname, swapLocalePrefix, type SiteLang } from '../seo/site-config';
-import { EXTRA_DICTIONARIES, EXTRA_DICTIONARIES_SET, SET_SPECIFIC_KEYS } from './dictionaries';
+import { EXTRA_DICTIONARIES_SET, SET_SPECIFIC_KEYS, extraDictionary } from './dictionaries';
 import { setActiveLocale } from './tx';
 import { ACTIVE_SET, onActiveSetChange } from '../../data/set-registry';
 
@@ -566,7 +566,7 @@ function buildContextHelpers(
   toggleLang: () => void
 ): Omit<LanguageContextValue, 'switchingLocale'> {
   const lang: Language = LOCALES[locale].contentLang;
-  const localeDict = (EXTRA_DICTIONARIES[locale] ?? {}) as Record<string, string>;
+  const localeDict = (extraDictionary(locale) ?? {}) as Record<string, string>;
   const dict = UI_DICTIONARY[lang] as Record<string, string>;
   const fallbackDict = UI_DICTIONARY.vi as Record<string, string>;
 

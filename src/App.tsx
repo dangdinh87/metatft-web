@@ -30,7 +30,7 @@ import { ScrollToTopButton } from './components/common/ScrollToTopButton';
 import { NotFoundPage } from './components/common/not-found-page';
 import { fetchMetaComps } from './utils/apiClient';
 import { SetBackdrop } from './components/common/SetBackdrop';
-import { applyClientSeo } from './lib/seo/apply-client-seo';
+import { applyClientSeoLazy } from './lib/seo/apply-client-seo-lazy';
 import { readRollAcademyPreset, ROLL_ACADEMY_PARAMS } from './lib/seo/roll-academy-link';
 import { RollAcademyPhoneGate } from './components/roll-academy/RollAcademyPhoneGate';
 import { LOCALES, type SiteLang } from './lib/seo/site-config';
@@ -426,6 +426,8 @@ export function App() {
       : null
   );
   const [notFound, setNotFound] = useState(notFoundPathRef.current !== null);
+  // Path whose <head> is current (the server rendered the landing one)
+  const seoPathRef = useRef(typeof window !== 'undefined' ? window.location.pathname : '');
   // Launch-week teaser above the tier list: live set, VI/EN, gone after 2026-12-09
 
   // Latest URL-relevant state for stable callbacks (avoids re-creating every navigation handler)
@@ -566,7 +568,11 @@ export function App() {
     if (next !== currentRelativeUrl()) {
       window.history.replaceState(window.history.state, '', next);
     }
-    applyClientSeo(window.location.pathname);
+    // The server already rendered the landing URL's head: rebuild it only once the path changes
+    if (window.location.pathname !== seoPathRef.current) {
+      seoPathRef.current = window.location.pathname;
+      applyClientSeoLazy(window.location.pathname);
+    }
   }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, faqOpen, newsRoute, set19Open, notFound]);
 
   // Cold loads: ask for live comps as soon as the app mounts, not after the page chunk arrives

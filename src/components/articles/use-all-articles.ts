@@ -13,6 +13,8 @@ import {
 import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/article-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { langFromPathname, type SiteLang } from '../../lib/seo/site-config';
+import { applyClientSeoLazy, registerLocalizedArticleMetaLazy } from '../../lib/seo/apply-client-seo-lazy';
+import { parseSitePath } from '../../lib/seo/site-routes';
 
 /** The page's language (fixed per page load; switching languages reloads). */
 function pageLang(): SiteLang {
@@ -40,10 +42,9 @@ export function registerTranslatedTitles(
   meta: Record<string, Pick<LocalizedArticleMeta, 'title' | 'description' | 'coverLabel'>>
 ): void {
   if (lang === 'vi' || !Object.keys(meta).length) return;
-  void import('../../lib/seo/apply-client-seo').then((m) => {
-    m.registerLocalizedArticleMeta(lang, meta);
-    m.applyClientSeo(window.location.pathname);
-  });
+  registerLocalizedArticleMetaLazy(lang, meta);
+  // Only a /news page shows these titles in its head; elsewhere the next navigation picks them up
+  if (parseSitePath(window.location.pathname)?.news) applyClientSeoLazy(window.location.pathname);
 }
 
 let localizedCache: { lang: SiteLang; meta: Record<string, LocalizedArticleMeta> } | null = null;

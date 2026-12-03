@@ -20,7 +20,7 @@ import {
   resolveCanonicalItemId,
   tftData,
 } from '../../data/gameData';
-import { applyClientSeo } from '../../lib/seo/apply-client-seo';
+import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
@@ -309,7 +309,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           setSyncStatus(payload.sync);
           // The server saw a newer live patch than this bundle's label: retitle the page to match SSR
           const livePatch = payload.sync.setNumber === LIVE_SET_NUMBER ? /\d+\.\d+/.exec(payload.sync.patchLabel || '')?.[0] : null;
-          if (adoptObservedPatch(livePatch)) applyClientSeo(window.location.pathname);
+          if (adoptObservedPatch(livePatch)) applyClientSeoLazy(window.location.pathname);
         }
       })
       .catch(() => {

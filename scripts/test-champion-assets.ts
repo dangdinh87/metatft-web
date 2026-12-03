@@ -105,3 +105,31 @@ test('website and Academy use the same Set 19 identity; switching to an archive 
     }
   }
 });
+
+test('browser build manifests (slimmed, prevalidated) resolve exactly like the full manifests', async () => {
+  const { buildSlimChampionManifests } = await import('../server/slim-champion-manifest-plugin');
+  const { championAssetEntries } = await import('../src/lib/champion-assets/registry');
+  const slimFiles = Object.values(buildSlimChampionManifests());
+  const slimEntries = slimFiles.flatMap((f, i) =>
+    (i === 0 ? f.entries.filter(a => a.channel === 'live') : f.entries)) as unknown as ChampionAsset[];
+  const full = createChampionAssetRegistry(championAssetEntries);
+  const slim = createChampionAssetRegistry(slimEntries, { prevalidated: true });
+  let checked = 0;
+  for (const a of championAssetEntries) {
+    for (const patch of [a.patch, `${a.setNumber}.99`]) {
+      for (const channel of ['live', 'pbe'] as const) {
+        for (const allowPbePreview of [false, true]) {
+          const request = { setNumber: a.setNumber, patch, channel, apiId: a.apiId, variantId: a.variantId, kind: a.kind, allowPbePreview };
+          const want = full.resolve(request);
+          const got = slim.resolve(request);
+          assert.equal(got?.url, want?.url, JSON.stringify(request));
+          assert.equal(got?.channel, want?.channel, JSON.stringify(request));
+          checked++;
+        }
+      }
+    }
+  }
+  assert.ok(checked > 1000, `checked ${checked} requests`);
+  // and the slim files really dropped provenance
+  assert.ok(slimFiles.every(f => f.entries.every(e => !('sourceUrl' in e) && !('sha256' in e))));
+});

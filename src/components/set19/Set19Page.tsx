@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadSetBundle, loadedSetBundle } from '../../data/set-datasets';
 import { datasetForSet } from '../../data/gameData';
-import { applyClientSeo } from '../../lib/seo/apply-client-seo';
+import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { buildBands, buildUnlockables, countUnits } from '../../lib/set19/set19-data';
 import type { TftSetDataset } from '../../types/tft';
 import { Set19Hero } from './Set19Hero';
@@ -40,7 +40,7 @@ function useSet19Dataset() {
 
   // The page <head> is built from this same dataset: refresh it once the data has arrived
   useEffect(() => {
-    if (dataset) applyClientSeo(window.location.pathname);
+    if (dataset) applyClientSeoLazy(window.location.pathname);
   }, [dataset]);
 
   const retry = useCallback(() => {
