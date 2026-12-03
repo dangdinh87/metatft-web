@@ -11,12 +11,10 @@ import { Keycap } from './primitives/TftSearchInput';
 import { TftSelect } from './primitives/TftSelect';
 import { ACTIVE_SET, SETS, switchActiveSet } from '../data/set-registry';
 import { loadSetBundle } from '../data/set-datasets';
-import { liveSetArt, preloadSetBackdrop } from './common/SetBackdrop';
+import { preloadSetBackdrop } from './common/SetBackdrop';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { useIsPhone } from '../lib/ui/use-is-phone';
-import { Mascot } from './common/mascot';
-import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
 
 let otherSetArtWarmed = false;
 function preloadOtherSetArt(): void {
@@ -102,6 +100,9 @@ export const RANK_SELECT_OPTIONS: readonly RankFilter[] = [
 /** Flag per site language (public/icons/flags, from flagcdn). Spain ships as a small PNG. */
 /** The "New" tag on the Roll Academy link hides itself after this UTC day. */
 const ROLL_ACADEMY_NEW_UNTIL = '2026-12-31';
+
+/** Locales whose nav labels fit in one row next to the search box at 1280px+. */
+const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'ja', 'zh-tw']);
 
 const LANG_FLAG: Record<SiteLang, string> = {
   vi: 'vn.svg',
@@ -247,6 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
   const isPhone = useIsPhone();
+  const inlineNav = INLINE_NAV_LOCALES.has(locale);
   const navEntries: Array<NavLink | NavGroup> = useMemo(
     () => [
       {
@@ -345,8 +347,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
 
 
-  // The season band compacts once the page scrolls (72px → 56px).
-  const bandArt = liveSetArt();
+  // Transparent over the season art at the top; solid once the page scrolls.
   const [scrolled, setScrolled] = useState(() => typeof window !== 'undefined' && window.scrollY > 8);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -481,29 +482,15 @@ export const Navbar: React.FC<NavbarProps> = ({
     ) : null;
 
   return (
-    <header style={{ position: 'sticky', top: 0 }} className="sticky top-0 z-40">
-      {/* Season band: the live set's key art (same files as the page backdrop, already cached) under
-          the logo and the season title. 72px at the top of the page, 56px once it scrolls, so the
-          sticky header stays 96px tall (sticky sidebars use top-24). */}
-      <div
-        className={`relative overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
-          scrolled ? 'h-14' : 'h-14 sm:h-[72px]'
-        }`}
-      >
-        <picture aria-hidden="true" className="absolute inset-0 pointer-events-none">
-          <source media="(min-width: 1280px)" srcSet={bandArt.wide} />
-          <img
-            src={bandArt.narrow}
-            alt=""
-            decoding="async"
-            className="w-full h-full object-cover object-[70%_32%] select-none"
-          />
-        </picture>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#0B0C10_0%,rgba(11,12,16,0.92)_32%,rgba(11,12,16,0.4)_70%,rgba(11,12,16,0.65)_100%)]"
-        />
-      <div className="relative max-w-[1120px] mx-auto px-3 sm:px-5 h-full flex items-center justify-between gap-2">
+    <header
+      style={{ position: 'sticky', top: 0 }}
+      className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200 ${
+        scrolled
+          ? 'bg-[#0B0C10]/80 backdrop-blur-md'
+          : 'bg-transparent border-transparent'
+      }`}
+    >
+      <div className="max-w-[1120px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
         {/* Left: Commanding Esports Brand Lockup + Primary Navigation */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3.5 h-full min-w-0">
           <button
@@ -548,32 +535,32 @@ export const Navbar: React.FC<NavbarProps> = ({
             onChange={(v) => (v === 'overview' ? onOpenSet19?.() : switchActiveSet(Number(v)))}
             size="sm"
             menuMinWidth={250}
-            // Trigger = the season title in the band: name on top, "Set 19" + status under it. Once
-            // the band compacts on scroll only the name stays; phones show "Set 19" + status alone.
-            className={`!h-auto !py-1 !pl-2 !pr-1.5 !gap-1.5 !bg-transparent hover:!bg-white/[0.07] ${
-              scrolled ? 'sm:[&_.set-sub]:hidden' : ''
-            }`}
+            // Trigger: "Set 19" + Live/PBE badge; never the patch next to it (19.1 already says Set 19)
+            className="!h-8 !pl-2.5 max-sm:!pl-2 max-sm:!pr-1.5 max-sm:!gap-1 max-sm:[&_.set-status-note]:hidden [&_.set-patch]:hidden"
             options={[...SETS.map((set) => ({
               value: String(set.setNumber),
               textLabel: `${set.setNumber}`,
               label: (
-                <span className="inline-flex flex-col items-start gap-1 leading-none">
-                  <span className="max-sm:hidden font-tft-display text-[20px] leading-none text-[#F8FAFC] tracking-[0.2px]">
-                    {tx(set.nameEn, set.nameVi)}
-                  </span>
-                  {/* Season and status only, never the patch next to it (19.1 already says Set 19) */}
-                  <span className="set-sub inline-flex items-center gap-1.5 text-[12px] font-medium text-[#D1D5DB] max-sm:text-[13px] max-sm:font-semibold max-sm:text-[#F8FAFC]">
-                    {tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}
-                    {set.status !== 'archive' && (
-                      <span
-                        className={`inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[12px] font-bold leading-none ${
-                          set.status === 'live' ? 'bg-[#10B981] text-[#06281C]' : 'bg-[#F5A623] text-[#2B1A02]'
-                        }`}
-                      >
-                        {set.status === 'live' ? 'Live' : 'PBE'}
-                      </span>
-                    )}
-                  </span>
+                <span className="inline-flex items-baseline gap-1.5">
+                  {/* Under 360px the trigger shows the number alone */}
+                  <span className="max-[359px]:hidden">{tx('Set {n}', 'Mùa {n}', { n: set.setNumber })}</span>
+                  <span className="hidden max-[359px]:inline">{set.setNumber}</span>
+                  <span className="set-patch font-mono-num font-normal text-[#9CA3AF]">{set.patch}</span>
+                  {/* Solid status badge (no outline), only in the menu; the trigger hides it */}
+                  {/* Only Live / PBE get a badge; an older set needs none */}
+                  {set.status !== 'archive' && (
+                    <span
+                      className={`set-status-note self-center inline-flex items-center h-[18px] px-1.5 rounded-[4px] text-[10px] font-semibold leading-none ${
+                        set.status === 'live'
+                          ? 'bg-[#10B981] text-[#06281C]'
+                          : set.status === 'pbe'
+                            ? 'bg-[#F5A623] text-[#2B1A02]'
+                            : 'bg-white/[0.14] text-[#C9CDD4]'
+                      }`}
+                    >
+                      {set.status === 'live' ? 'Live' : set.status === 'pbe' ? 'PBE' : tx('Old set', 'Mùa cũ')}
+                    </span>
+                  )}
                 </span>
               ),
               // In the menu each set is a small banner on its own key art (the trigger stays plain)
@@ -622,6 +609,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
           </span>
 
+          {/* One-row header on wide screens: the links sit inline after the set picker. Long
+              locales (es, pt-br, th, id) keep them in the second row, where they never collide
+              with the search box. */}
+          {inlineNav && renderNav('hidden xl:flex h-full items-center gap-0.5 ml-1', 'nav-active-indicator-inline')}
         </div>
 
         {/* Right: search, language (region and rank pickers live in each page's filter bar) */}
@@ -641,25 +632,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* The mascot sits on the band's bottom edge and watches the cursor; a click opens MetaTFT AI.
-              Phones skip it: the floating assistant button is already there. */}
-          <button
-            type="button"
-            onClick={() => openAssistant()}
-            onPointerEnter={preloadAssistantPanel}
-            onFocus={preloadAssistantPanel}
-            aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
-            title={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
-            className="hidden sm:block self-end shrink-0 mr-1 cursor-pointer rounded-[8px] focus-ring-brand"
-          >
-            <Mascot size={scrolled ? 48 : 60} interactive={false} className="block -mb-1 transition-[width,height] duration-300" />
-          </button>
           {/* Below 768px: icon-only search */}
           <button
             type="button"
             onClick={onOpenCommandPalette}
             aria-label={tx('Search', 'Tìm kiếm')}
-            className="touch-hit md:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#0B0C10]/70 backdrop-blur-sm text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
+            className="touch-hit md:hidden grid place-items-center size-8 shrink-0 rounded-[8px] bg-[#181B22] text-[#C9CDD4] hover:bg-[#1D2028] hover:text-white cursor-pointer transition-colors"
           >
             <SearchGlyph className="w-4 h-4" />
           </button>
@@ -669,7 +647,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenCommandPalette}
             title={`${t('nav.quickSearch')} (Cmd+K / Ctrl+K)`}
             // Same look as TftSearchInput size="sm" (fill, padding, glyph, text colors) so both searches match
-            className="hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] pl-3 pr-2 rounded-[8px] bg-[#0B0C10]/70 backdrop-blur-sm hover:bg-[#1F222B] text-[12px] text-[#9CA3AF] cursor-pointer transition-colors focus-ring-brand"
+            className="hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] xl:w-[200px] pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand"
           >
             <SearchGlyph className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1 text-left truncate">{tx('Search', 'Tìm kiếm')}</span>
@@ -697,15 +675,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
       </div>
-      </div>
-      {/* Solid navigation row under the band */}
-      <div className="bg-[#0B0C10]">
-        {renderNav(
-          'relative max-w-[1120px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row',
-          'nav-active-indicator-row',
-          rowNavRef
-        )}
-      </div>
+      {renderNav(
+        `relative max-w-[1120px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row ${inlineNav ? 'xl:hidden' : ''}`,
+        'nav-active-indicator-row',
+        rowNavRef
+      )}
       {navMenu}
     </header>
   );

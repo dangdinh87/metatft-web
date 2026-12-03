@@ -1,7 +1,8 @@
 /**
- * Site footer, styled after the in-game shop bar: two square "game buttons" (back to top, roll odds)
- * and five shop cards with real champion art, each opening a main section, then one line of links,
- * language + support, and the Riot Games "Legal Jibber Jabber" notice. Navigation only.
+ * Site footer. Opens with the "lobby": official Little Legend art (Riot ddragon tooltips, see
+ * public/art/little-legends) behind Choncc, who opens MetaTFT AI. Then brand + language picker, four navigation columns (Meta, Database, Tools, Info),
+ * a support strip (Buy Me a Coffee; MoMo for Vietnamese readers) and the Riot Games
+ * "Legal Jibber Jabber" notice. Navigation only — no comp listings.
  *
  * The background fades in from transparent instead of starting as a hard dark slab, so the
  * season art above blends into it on short pages.
@@ -9,8 +10,7 @@
  * Same-locale links navigate in-app (pushState + popstate → App re-reads the URL).
  */
 import React from 'react';
-import { ACTIVE_SET, PBE_SET, isPbeActive } from '../../data/set-registry';
-import { COST_HUES, getChampionArtRecord, playableChampions, tftData } from '../../data/gameData';
+import { PBE_SET, isPbeActive } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL } from '../../lib/legal-content';
@@ -55,116 +55,101 @@ interface FooterLink {
   action?: () => void;
 }
 
-const linkClass = 'text-[13px] text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer';
-
-/** Every footer link in one wrapping line (no columns, no dividers). */
-const FooterLinkLine: React.FC<{ links: FooterLink[] }> = ({ links }) => (
-  <ul className="flex flex-wrap gap-x-5 gap-y-2.5">
-    {links.map((l) => (
-      <li key={l.href}>
-        {l.action ? (
-          <button type="button" onClick={l.action} className={linkClass}>
-            {l.label}
-          </button>
-        ) : (
-          <a
-            href={l.href}
-            onClick={l.external ? undefined : (e) => followFooterLink(e, l.href)}
-            {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className={linkClass}
-          >
-            {l.label}
-          </a>
-        )}
-      </li>
-    ))}
-  </ul>
+const FooterColumn: React.FC<{ title: string; links: FooterLink[] }> = ({ title, links }) => (
+  <div className="min-w-0">
+    <h2 className="font-tft-display text-[15px] leading-tight tracking-[0.2px] text-[#F3F4F6]">{title}</h2>
+    <ul className="mt-3 space-y-2">
+      {links.map((l) => (
+        <li key={l.href} className="min-w-0">
+          {l.action ? (
+            <button
+              type="button"
+              onClick={l.action}
+              className="block max-w-full truncate text-left text-[13px] text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer"
+            >
+              {l.label}
+            </button>
+          ) : (
+            <a
+              href={l.href}
+              onClick={l.external ? undefined : (e) => followFooterLink(e, l.href)}
+              {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="block truncate text-[13px] text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors"
+            >
+              {l.label}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
 );
 
-/** Shop-card champion per cost (Set 19 picks); other sets take the first unit of that cost with art. */
-const SHOP_PICKS: Record<number, string[]> = {
-  19: ['DA_AkaliKDA19', 'DA_Ahri19', 'DA_Ekko19', 'DA_Jax19', 'DA_Kennen19'],
-};
+/** Little Legends in the lobby strip (official art, 384×258, cropped to portrait tiles). Phones show four. */
+const LOBBY_LEGENDS = ['146001', '144001', '158001', '147001', '169001', '139001'];
 
-function shopChampion(cost: number): { apiName: string; cost: number; art: string } | null {
-  const picks = SHOP_PICKS[ACTIVE_SET.setNumber] ?? [];
-  const pool = [
-    ...picks.map((id) => playableChampions.find((c) => c.apiName === id && c.cost === cost)),
-    ...playableChampions.filter((c) => c.cost === cost),
-  ];
-  for (const c of pool) {
-    const art = c && getChampionArtRecord(c.apiName, 'hero')?.url;
-    if (c && art) return { apiName: c.apiName, cost: c.cost, art };
-  }
-  return null;
-}
-
-interface ShopCard {
-  href: string;
-  title: string;
-  sub: string;
-  cost: number;
-}
-
-/** One shop card: full-bleed art, a wash in the cost colour from the bottom, white title, solid cost pill. */
-const ShopCardLink: React.FC<{ card: ShopCard }> = ({ card }) => {
-  const champ = shopChampion(card.cost);
-  const hue = COST_HUES[champ?.cost ?? card.cost] ?? COST_HUES[1];
-  return (
-    <a
-      href={card.href}
-      onClick={(e) => followFooterLink(e, card.href)}
-      className="group relative isolate flex h-[132px] flex-col justify-end overflow-hidden rounded-[10px] bg-[#1F222B] px-2.5 pb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-[3px] focus-ring-brand"
+/**
+ * Lobby strip: a row of Little Legend art fading into the panel on the left, where Choncc
+ * (watching the cursor) and one short line invite people to ask MetaTFT AI.
+ */
+const FooterLobby: React.FC = () => (
+  <section
+    aria-labelledby="footer-lobby-title"
+    className="relative isolate flex flex-col overflow-hidden rounded-[16px] bg-[#14161C] sm:h-[188px] sm:flex-row sm:items-center"
+  >
+    {/* Art: a band across the top on phones, the right side from 640px */}
+    <div
+      aria-hidden="true"
+      className="flex h-[112px] justify-start gap-1 overflow-hidden sm:absolute sm:inset-y-0 sm:right-0 sm:-z-10 sm:h-full sm:w-[74%] sm:justify-end"
     >
-      {champ && (
+      {LOBBY_LEGENDS.map((id, i) => (
         <img
-          src={champ.art}
+          key={id}
+          src={`/art/little-legends/${id}.webp`}
           alt=""
+          width={384}
+          height={258}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_22%] select-none"
+          className={`h-full w-auto shrink-0 aspect-[9/10] object-cover object-[50%_45%] select-none ${i >= 4 ? 'max-sm:hidden' : ''}`}
         />
-      )}
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 -z-10"
-        style={{
-          background: `linear-gradient(180deg, rgba(0,0,0,0) 36%, rgba(${hue.rgb},0.42) 70%, rgba(14,15,20,0.95) 100%)`,
-        }}
-      />
-      <span className="truncate text-[12px] text-[#D7DCE3]">{card.sub}</span>
-      <span className="mt-0.5 flex items-center justify-between gap-1.5">
-        <span className="truncate font-tft-display text-[17px] leading-[1.05] text-white">{card.title}</span>
-        {champ && (
-          <span
-            className="inline-flex h-[22px] shrink-0 items-center gap-1 rounded-[5px] px-1.5 text-[12px] font-bold leading-none"
-            style={{ backgroundColor: hue.border, color: hue.badgeText }}
-            aria-hidden="true"
-          >
-            <img src="/ui/tft-gold-coin.svg" alt="" className="size-[13px]" />
-            {champ.cost}
-          </span>
-        )}
-      </span>
-    </a>
-  );
-};
-
-/** Square "game button" (in-game Level up / Reroll look): icon over a short label. */
-const GameButtonLink: React.FC<{ href: string; icon: string; label: string; onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void }> = ({
-  href,
-  icon,
-  label,
-  onClick,
-}) => (
-  <a
-    href={href}
-    onClick={onClick}
-    className="flex flex-col items-center justify-center gap-1 rounded-[10px] bg-[#181B22] p-1.5 text-center text-[12px] font-semibold leading-tight text-[#D1D5DB] transition-colors hover:bg-[#1F222B] max-sm:h-11 max-sm:flex-row max-sm:gap-2 focus-ring-brand"
-  >
-    <img src={icon} alt="" aria-hidden="true" className="size-[30px] object-contain max-sm:size-6" />
-    {label}
-  </a>
+      ))}
+    </div>
+    {/* Fade the art into the panel: from the bottom on phones, from the left on wider screens */}
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 h-[112px] -z-[5] bg-[linear-gradient(180deg,rgba(20,22,28,0)_40%,#14161C_100%)] sm:inset-0 sm:h-full sm:bg-[linear-gradient(90deg,#14161C_0%,#14161C_30%,rgba(20,22,28,0.72)_46%,rgba(20,22,28,0)_68%)]"
+    />
+    <div className="relative flex items-center gap-4 px-4 pt-1 pb-5 sm:p-0 sm:px-7">
+      <button
+        type="button"
+        onClick={() => openAssistant()}
+        onPointerEnter={preloadAssistantPanel}
+        onFocus={preloadAssistantPanel}
+        aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+        className="shrink-0 cursor-pointer rounded-[12px] focus-ring-brand"
+      >
+        <Mascot size={104} interactive={false} className="block max-sm:!size-[76px]" />
+      </button>
+      <div className="min-w-0">
+        <h2 id="footer-lobby-title" className="font-tft-display text-[22px] sm:text-[26px] leading-[1.1] text-[#F8FAFC]">
+          {tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
+        </h2>
+        <p className="mt-1 text-[13px] leading-snug text-[#C9CDD4]">
+          {tx('Comps, items and augments for the current patch.', 'Đội hình, trang bị, Lõi Công Nghệ cho bản hiện tại.')}
+        </p>
+        <button
+          type="button"
+          onClick={() => openAssistant()}
+          onPointerEnter={preloadAssistantPanel}
+          onFocus={preloadAssistantPanel}
+          className="btn-primary mt-3 h-9 px-4 text-[13px]"
+        >
+          {tx('Ask now', 'Hỏi ngay')}
+        </button>
+      </div>
+    </div>
+  </section>
 );
 
 export const SiteFooter: React.FC = () => {
@@ -206,30 +191,6 @@ export const SiteFooter: React.FC = () => {
     { href: `mailto:${LEGAL_CONTACT_EMAIL}`, label: 'Email', external: true },
   ];
 
-  const cards: ShopCard[] = [
-    { href: tierListHref, title: tx('Meta comps', 'Đội Hình Meta'), sub: tx('Tier list', 'Tier list mới nhất'), cost: 5 },
-    {
-      href: href({ tab: 'database', detail: null, hub: 'champions' }),
-      title: tx('Champions', 'Tướng'),
-      sub: tx('{n} champions', '{n} tướng', { n: playableChampions.length }),
-      cost: 4,
-    },
-    {
-      href: href({ tab: 'database', detail: null, hub: 'traits' }),
-      title: tx('Traits', 'Tộc/Hệ'),
-      sub: tx('{n} traits', '{n} tộc hệ', { n: tftData.traits.length }),
-      cost: 3,
-    },
-    { href: href({ tab: 'database', detail: null, hub: 'items' }), title: tx('Items', 'Trang Bị'), sub: tx('Item recipes', 'Bảng ghép đồ'), cost: 2 },
-    { href: href({ tab: 'database', detail: null, hub: 'augments' }), title: tx('Augments', 'Nâng Cấp'), sub: tx('Augments by tier', 'Lõi Công Nghệ'), cost: 1 },
-  ];
-  const toolsHref = href({ tab: 'tools', detail: null });
-  const backToTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (isModifiedClick(e)) return;
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
-  };
-
   return (
     <footer
       className="mt-16"
@@ -240,69 +201,82 @@ export const SiteFooter: React.FC = () => {
       }}
     >
       <div className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-14">
-        <h2 className="sr-only">{tx('Site navigation', 'Điều hướng trang')}</h2>
-        {/* Shop bar: game buttons + five cards (two columns on phones, the fifth card full width) */}
-        <div className="relative grid grid-cols-2 gap-2 sm:grid-cols-[96px_repeat(5,minmax(0,1fr))]">
-          {/* Shopkeeper: the mascot perches on the last card and watches the cursor; a click opens MetaTFT AI */}
-          <button
-            type="button"
-            onClick={() => openAssistant()}
-            onPointerEnter={preloadAssistantPanel}
-            onFocus={preloadAssistantPanel}
-            aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
-            title={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
-            className="absolute right-3 -top-[50px] z-10 hidden sm:block cursor-pointer rounded-[10px] focus-ring-brand"
-          >
-            <Mascot size={64} interactive={false} className="block" />
-          </button>
-          <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:grid-cols-1">
-            <GameButtonLink href="#top" icon="/art/roll-academy/ui/levelup.png" label={tx('Back to top', 'Lên đầu trang')} onClick={backToTop} />
-            <GameButtonLink
-              href={toolsHref}
-              icon="/art/roll-academy/ui/reroll.png"
-              label={tx('Roll odds', 'Tỉ lệ roll')}
-              onClick={(e) => followFooterLink(e, toolsHref)}
+        <FooterLobby />
+      </div>
+      <div className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-12 pb-8 flex flex-col gap-10 lg:flex-row lg:justify-between">
+        {/* Brand: the navbar's own horizontal logo */}
+        <div className="min-w-0 lg:max-w-[320px]">
+          <a href={tierListHref} onClick={(e) => followFooterLink(e, tierListHref)} className="inline-block">
+            <picture>
+              <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
+              <img
+                src="/brand/metatft-logo-horizontal.png"
+                alt="MetaTFT.cc"
+                width={264}
+                height={96}
+                loading="lazy"
+                decoding="async"
+                className="h-9 w-auto select-none"
+              />
+            </picture>
+          </a>
+          <p className="mt-3 text-[13px] leading-relaxed text-[#9CA3AF]">
+            {/* No data-source claim here: the footer can't tell ranked numbers from the PBE preview */}
+            {tx(
+              'TFT stats: meta comps, items and augments for the current patch.',
+              'Thống kê ĐTCL: đội hình Meta, trang bị và Lõi Công Nghệ của phiên bản hiện tại.'
+            )}
+          </p>
+          {/* Language picker lives here: the bottom-right corner belongs to the floating assistant */}
+          <div className="mt-4">
+            <TftSelect<SiteLang>
+              ariaLabel={t('nav.langSwitchTitle')}
+              value={locale}
+              onChange={setLocale}
+              busy={switchingLocale}
+              size="sm"
+              align="start"
+              menuMinWidth={200}
+              options={SITE_LANGS.map((l) => ({
+                value: l,
+                label: LOCALES[l].nativeName,
+                textLabel: LOCALES[l].nativeName,
+                menuLabel: <span lang={LOCALES[l].htmlLang}>{LOCALES[l].nativeName}</span>,
+                icon: <LangFlag lang={l} />,
+              }))}
             />
           </div>
-          {cards.map((card, i) => (
-            <div key={card.href} className={i === cards.length - 1 ? 'max-sm:col-span-2' : undefined}>
-              <ShopCardLink card={card} />
-            </div>
-          ))}
         </div>
 
-        <nav aria-label={tx('Footer', 'Chân trang')} className="mt-7">
-          <FooterLinkLine links={[...metaLinks, ...dataLinks, ...toolLinks, ...infoLinks]} />
-        </nav>
+        {/* Link columns grouped on the right at a fixed width, not spread across the row */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-10 gap-y-8 lg:w-max lg:grid-cols-[repeat(4,minmax(140px,auto))]">
+          <FooterColumn title={tx('Meta comps', 'Đội hình Meta')} links={metaLinks} />
+          <FooterColumn title={tx('Database', 'Dữ liệu')} links={dataLinks} />
+          <FooterColumn title={tx('Tools', 'Công cụ')} links={toolLinks} />
+          <FooterColumn title={tx('Info', 'Thông tin')} links={infoLinks} />
+        </div>
+      </div>
 
-        {/* Language (the bottom-right corner belongs to the floating assistant) + support */}
-        <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <TftSelect<SiteLang>
-            ariaLabel={t('nav.langSwitchTitle')}
-            value={locale}
-            onChange={setLocale}
-            busy={switchingLocale}
-            size="sm"
-            align="start"
-            menuMinWidth={200}
-            options={SITE_LANGS.map((l) => ({
-              value: l,
-              label: LOCALES[l].nativeName,
-              textLabel: LOCALES[l].nativeName,
-              menuLabel: <span lang={LOCALES[l].htmlLang}>{LOCALES[l].nativeName}</span>,
-              icon: <LangFlag lang={l} />,
-            }))}
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[13px] text-[#9CA3AF]">
-              {tx('Free and ad-free. Support MetaTFT.cc', 'Miễn phí, không quảng cáo. Ủng hộ MetaTFT.cc')}
-            </span>
-            <SupportActions />
+      {/* Support strip */}
+      <div className="max-w-[1120px] mx-auto px-3 sm:px-5">
+        <div className="py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-[13px] font-semibold text-[#F3F4F6]">{tx('Support MetaTFT.cc', 'Ủng hộ MetaTFT.cc')}</h2>
+            <p className="mt-1 text-[12px] leading-relaxed text-[#9CA3AF]">
+              {tx(
+                'Free and ad-free. Support helps cover servers and match data.',
+                'Miễn phí, không quảng cáo. Sự ủng hộ giúp duy trì máy chủ và dữ liệu trận đấu.'
+              )}
+            </p>
           </div>
+          <SupportActions />
         </div>
+      </div>
 
-        {/* Legal row. Extra bottom space on small screens: the floating assistant sits over the page end */}
-        <div className="pt-6 pb-28 sm:pb-8 grid gap-2 text-[11px] leading-relaxed text-[#848B98]">
+      {/* Legal row */}
+      <div className="max-w-[1120px] mx-auto px-3 sm:px-5">
+        {/* Extra bottom space on small screens: the floating assistant buttons sit over the page end */}
+        <div className="pt-5 pb-28 sm:pb-8 grid gap-2 text-[11px] leading-relaxed text-[#848B98] max-w-[860px] sm:max-w-none">
           <p>© {new Date().getFullYear()} MetaTFT.cc</p>
           <p className="max-w-[860px]">
             {tx(
