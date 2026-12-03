@@ -238,6 +238,19 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   });
   const overlayOpenRef = useRef(overlay !== null);
   overlayOpenRef.current = overlay !== null;
+  // After the full-screen view closes, the card under the old click point would keep its hover fill
+  // (Chrome re-checks :hover only when the pointer moves): no hover fill on the pulse cards until it does
+  const [pulseHoverOff, setPulseHoverOff] = useState(false);
+  const overlayWasOpenRef = useRef(overlay !== null);
+  useEffect(() => {
+    const wasOpen = overlayWasOpenRef.current;
+    overlayWasOpenRef.current = overlay !== null;
+    if (!wasOpen || overlay !== null) return;
+    setPulseHoverOff(true);
+    const onMove = () => setPulseHoverOff(false);
+    window.addEventListener('pointermove', onMove, { once: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [overlay]);
   const [expandedId, setExpandedId] = useState<string | null>(() =>
     overlay ? null : getInitialExpandedCompId()
   );
@@ -769,7 +782,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   } ${idx >= 2 ? '' : ''} ${
                     isSelected
                       ? 'bg-[#1F222B]'
-                      : 'hover:bg-[#1F222B]'
+                      : pulseHoverOff
+                        ? ''
+                        : 'hover:bg-[#1F222B]'
                   }`}
                 >
                   {/* Hover the label row for a plain-language reading of the card and its number */}
@@ -880,6 +895,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               onChange={onRankFilterChange}
               size="sm"
               disabled={rankFilterDisabled}
+              maxLevel={syncStatus?.topRankLevel}
             />
           )}
 

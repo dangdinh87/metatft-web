@@ -129,21 +129,18 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
   const observed = hasObservedSample(comp);
   const carryCost = getCostColor(coreRoles.carryChamp?.cost ?? 4);
 
-  // Page behind stays put: lock its scroll (compensating the scrollbar so nothing shifts), restore on close
+  // The page's scroll is NOT locked: the dialog covers the whole viewport with an opaque shell whose own
+  // scroller has overscroll-behavior: contain, so wheel and touch never reach the page behind. Toggling
+  // overflow on <html>/<body> made Chrome drop the scrollbar lane (scrollbar-gutter or not), and the
+  // fixed backdrop, the corner button and centred content all jumped a few pixels as the dialog opened.
   useEffect(() => {
-    const { body } = document;
-    const prevOverflow = body.style.overflow;
-    const prevPad = body.style.paddingRight;
-    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
-    body.style.overflow = 'hidden';
-    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
     const prevFocus = document.activeElement as HTMLElement | null;
     closeRef.current?.focus({ preventScroll: true });
-    const t = window.setTimeout(() => setReady(true), reduce ? 0 : 260);
+    // The heavy tab content mounts when the opening animation ends (onAnimationComplete on the shell);
+    // this is only a fallback. Mounting it at 260 ms, inside the 300 ms grow, stalled its last frames.
+    const t = window.setTimeout(() => setReady(true), reduce ? 0 : 600);
     return () => {
       window.clearTimeout(t);
-      body.style.overflow = prevOverflow;
-      body.style.paddingRight = prevPad;
       prevFocus?.focus?.({ preventScroll: true });
     };
   }, [reduce]);
@@ -270,7 +267,10 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
       <motion.div
         ref={scrollerRef}
         {...shell}
-        className="absolute inset-0 overflow-y-auto overscroll-contain bg-[#111318] will-change-[clip-path]"
+        onAnimationComplete={() => setReady(true)}
+        // Gutter reserved from the first frame: the content grows once `ready` flips, and a scrollbar
+        // appearing then would nudge everything inside sideways
+        className="absolute inset-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] bg-[#111318] will-change-[clip-path]"
       >
         {/* ---------- Header: title, numbers and lineup on one screen; the carry's splash is a faded band on
             the right (same treatment as the comp rows), never a half-screen picture ---------- */}
