@@ -20,7 +20,6 @@ import {
 import { META_COMPS } from './data/metaComps';
 import { tx } from './lib/i18n/tx';
 import { useLanguage } from './lib/i18n/LanguageContext';
-import { ServerStatusBanner } from './components/common/server-status-banner';
 import { PageSkeleton } from './components/common/page-skeletons';
 import { DelayedReveal, LoadingStatus } from './components/primitives/loading-states';
 import { toServerRegion, type BoardUnit, type RegionCode, type StatsRegion } from './types/tft';
@@ -730,8 +729,6 @@ export function App() {
         onQuickPlayerSearch={handleQuickPlayerSearch}
         onOpenCommandPalette={() => setCmdOpen(true)}
       />
-      {/* Riot maintenance / incident notice for the picked server (GLOBAL → Vietnam); hidden when quiet */}
-      <ServerStatusBanner region={toServerRegion(region)} lang={locale} />
 
       <main className="flex-1 max-w-[1120px] w-full mx-auto px-3 sm:px-5 py-4">
         <ErrorBoundary
