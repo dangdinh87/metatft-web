@@ -21,6 +21,7 @@ import { PatchImpactBlock } from '../details/PatchImpactBlock';
 import { articleEntityIcon } from '../../lib/articles/article-entity-icon';
 import { ArticleHero } from './ArticleHero';
 import { ArticleCard, ArticleMetaLine, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
+import { Mascot } from '../common/mascot';
 
 /** Swaps a lite YouTube figure (thumbnail link) for the privacy-enhanced player, which starts playing. */
 function mountYoutubeEmbed(figure: HTMLElement): void {
@@ -170,6 +171,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
   if (!meta) {
     return (
       <div className="py-10 text-center">
+        <Mascot size={64} mood="surprised" className="mx-auto mb-3" />
         <p className="text-[14px] text-[#9CA3AF]">{tx('Article not found.', 'Không tìm thấy bài viết.')}</p>
         <a href={href(null)} onClick={onInAppClick} className="mt-3 inline-block text-[13px] text-[#F5D388] hover:underline">
           {tx('All articles', 'Tất cả bài viết')}
