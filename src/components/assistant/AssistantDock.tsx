@@ -1,6 +1,7 @@
 /**
- * Assistant host: a flat 44px MetaTFT AI button in the bottom-right corner (hidden while the panel
- * is open). The panel also opens from the command palette (⌘K → "Ask the assistant", which can
+ * Assistant host: Pengu (MetaTFT AI's mascot) stands in the bottom-right corner as the open button,
+ * hidden while the panel is open. No backing: a 56px Pengu overflows the 44px hit area evenly, and its
+ * die-cut light rim keeps it readable on the dark page. The panel also opens from the command palette (⌘K → "Ask the assistant", which can
  * carry the typed query over) and with Ctrl/⌘ + J from anywhere.
  * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
  * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
@@ -9,6 +10,7 @@
 import { AnimatePresence } from 'framer-motion';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { PenguMascot } from './pengu-mascot';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
 
@@ -99,9 +101,11 @@ export function AssistantDock() {
           title="MetaTFT AI (Ctrl/⌘ + J)"
           aria-label={tx('Ask MetaTFT AI', 'Hỏi MetaTFT AI')}
           aria-keyshortcuts="Control+J Meta+J"
-          className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4 grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 backdrop-blur-sm cursor-pointer transition-[background-color,transform] duration-200 hover:bg-[#232834] hover:-translate-y-0.5"
+          className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4 grid size-11 place-items-center rounded-full cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
         >
-          <img src="/metatft-ai-icon.svg" alt="" width={26} height={26} className="size-[26px]" />
+          {/* The 56px sprite is bigger than the button and mostly transparent: it takes no pointer
+              events, so the click area stays the 44px circle. */}
+          <PenguMascot size={56} interactive={false} className="pointer-events-none -m-1.5 -mt-3" />
         </button>
       )}
 
