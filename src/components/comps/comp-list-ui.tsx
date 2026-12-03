@@ -9,7 +9,7 @@ import type { TierRank } from '../../types/tft';
 import { ChevronIcon } from '../common/ui-icons';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { ButtonSpinner } from '../primitives/loading-states';
-import { TIER_FILL } from '../primitives/MetallicTierBadge';
+import { DIAMOND_INK, DIAMOND_TIER_BG, DiamondGlyph, TIER_FILL } from '../primitives/MetallicTierBadge';
 import { LIST_ROW_ATTR } from '../../lib/ui/list-view-transition';
 
 /** Width of the tier strip; the row header's left padding (pl-11 sm:pl-12) clears it plus 12px. */
@@ -17,7 +17,23 @@ const TIER_STRIP_W = 'w-8 sm:w-9';
 
 /** Full-height colour strip on a row's left edge holding the tier letter (S coral, A orange, B yellow, C green, D grey). */
 export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {
-  const letter = String(tier || 'B').trim().toUpperCase().charAt(0) || 'B';
+  const normalized = String(tier || 'B').trim().toUpperCase();
+  if (normalized === 'S+') {
+    // Owner-picked comp: a diamond strip (faceted ice-blue face, small gem over "S+" in Oswald) and a sheen
+    // that sweeps down it once per row hover
+    return (
+      <span
+        title={tx('Tier S+ · hand-picked', 'Bậc S+ · đội hình chọn lọc')}
+        data-tier-sheen=""
+        className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex flex-col items-center justify-center gap-1 select-none overflow-hidden font-display-num font-bold leading-none`}
+        style={{ background: DIAMOND_TIER_BG, color: DIAMOND_INK }}
+      >
+        <DiamondGlyph className="relative w-4 h-4" />
+        <span className="relative text-[17px] sm:text-[19px] tracking-[-0.02em]">S+</span>
+      </span>
+    );
+  }
+  const letter = normalized.charAt(0) || 'B';
   return (
     <span
       title={tx('Tier {tier}', 'Bậc {tier}', { tier: letter })}

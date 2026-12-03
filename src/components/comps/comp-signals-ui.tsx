@@ -72,12 +72,12 @@ export const UnitPresenceBlock: React.FC<{ comp: MetaComp; className?: string }>
   return (
     <div className={`space-y-3.5 ${className}`}>
       <PresenceGroup
-        label={tx('Core', 'Cốt lõi')}
+        label={tx('Core', 'Tướng chính')}
         hint={tx('On at least 80% of boards', 'Có trong từ 80% đội hình trở lên')}
         units={core}
       />
       <PresenceGroup
-        label={tx('Flex', 'Linh hoạt')}
+        label={tx('Swappable', 'Có thể thay')}
         hint={tx('On 30% to 80% of boards', 'Có trong 30% đến 80% đội hình')}
         units={flex}
       />

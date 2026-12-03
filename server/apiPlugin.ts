@@ -365,7 +365,7 @@ export function computeDeterministicSpot(
       }
     }
     score += compMatches * 9;
-    if (comp.tier === 'S') score += 8;
+    if (comp.tier === 'S+' || comp.tier === 'S') score += 8;
     if (comp.tier === 'A') score += 4;
     if (spot.hp <= 42 && comp.playstyle === 'Fast 9') score -= 22;
 

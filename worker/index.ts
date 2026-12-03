@@ -340,7 +340,7 @@ function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResul
         pool.splice(idx, 1);
       }
     }
-    score += compMatches * 9 + (comp.tier === 'S' ? 8 : comp.tier === 'A' ? 4 : 0);
+    score += compMatches * 9 + (comp.tier === 'S+' || comp.tier === 'S' ? 8 : comp.tier === 'A' ? 4 : 0);
     return { comp, score, compMatches };
   }).sort((a, b) => b.score - a.score || a.comp.avgPlace - b.comp.avgPlace);
 

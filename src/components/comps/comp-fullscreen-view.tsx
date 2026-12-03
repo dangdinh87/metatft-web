@@ -376,14 +376,14 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
               <div className="flex items-end gap-6 overflow-x-auto max-w-full pb-1">
                 <div className="shrink-0">
                   <motion.div variants={rise} custom={2} className="mb-1 text-[11px] text-[#9CA3AF]">
-                    {tx('Core', 'Cốt lõi')}
+                    {tx('Core', 'Tướng chính')}
                   </motion.div>
                   <div className="flex items-end gap-1.5">{coreUnits.map((u) => renderUnit(u, false))}</div>
                 </div>
                 {flexUnits.length > 0 && (
                   <div className="shrink-0">
                     <motion.div variants={rise} custom={3} className="mb-1 text-[11px] text-[#9CA3AF]">
-                      {tx('Flex', 'Linh hoạt')}
+                      {tx('Swappable', 'Có thể thay')}
                     </motion.div>
                     <div className="flex items-end gap-1.5">{flexUnits.map((u) => renderUnit(u, true))}</div>
                   </div>

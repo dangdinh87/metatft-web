@@ -14,6 +14,9 @@ import type { MetaComp, TftSetDataset } from '../types/tft';
 import liveDataset from './tft-set19.json';
 import liveCompsJson from './meta-comps-set19.json';
 import liveCoachingEn from './meta-comps-set19-coaching-en.json';
+// Comps the site owner adds by hand (tier S+). Kept apart from the generated file so a re-run of
+// scripts/build-set19-provisional.mjs never wipes them; they list first.
+import curatedSet19 from './curated-comps-set19.json';
 
 export interface CompCoachingEn {
   tags: string[];
@@ -32,8 +35,8 @@ const LOADED = new Map<number, SetBundle>([
     19,
     {
       data: liveDataset as unknown as TftSetDataset,
-      comps: liveCompsJson as unknown as MetaComp[],
-      coachingEn: liveCoachingEn as Record<string, CompCoachingEn>,
+      comps: [...(curatedSet19.comps as unknown as MetaComp[]), ...(liveCompsJson as unknown as MetaComp[])],
+      coachingEn: { ...(liveCoachingEn as Record<string, CompCoachingEn>), ...curatedSet19.coachingEn },
     },
   ],
 ]);

@@ -112,6 +112,7 @@ type SortKey =
   | 'pickRate';
 
 const TIER_ORDER: Record<TierRank, number> = {
+  'S+': -1,
   S: 0,
   A: 1,
   B: 2,

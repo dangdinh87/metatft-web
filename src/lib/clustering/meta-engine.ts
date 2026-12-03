@@ -1059,10 +1059,13 @@ function shrunkAvgPlace(avgPlace: number, games: number): number {
   return (avgPlace * games + 4.5 * TIER_PRIOR_GAMES) / (games + TIER_PRIOR_GAMES);
 }
 
-const TIER_SORT_ORDER: Record<TierRank, number> = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+const TIER_SORT_ORDER: Record<TierRank, number> = { 'S+': -1, S: 0, A: 1, B: 2, C: 3, D: 4 };
 
 /** Tier-list order: trusted comps first, then tier, then sample-adjusted average placement */
 export function compareCompsForTierList(a: MetaComp, b: MetaComp): number {
+  // Owner-picked comps head the list whatever their sample
+  const curated = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
+  if (curated !== 0) return curated;
   const low = (a.lowSample ? 1 : 0) - (b.lowSample ? 1 : 0);
   if (low !== 0) return low;
   const tier = (TIER_SORT_ORDER[a.tier] ?? 3) - (TIER_SORT_ORDER[b.tier] ?? 3);
@@ -1156,7 +1159,8 @@ export async function rebuildRegionAnalytics(
     if (clusterBoards.length === 0) {
       // No ranked board matched this archetype: with a real sample that means nobody plays it, so drop it.
       // With a thin sample keep it listed, flagged, so the tier list isn't empty — never with invented numbers.
-      if (keepUnseenArchetypes) {
+      // Owner-picked comps (curated) stay listed too: the owner put them there, boards or not
+      if (keepUnseenArchetypes || arch.curated) {
         mergedComps.push({ ...enrichSeededCompFallback(arch, nowIso), gamesSampled: 0, lowSample: true, isLiveClustered: false });
       }
       continue;
@@ -1173,7 +1177,8 @@ export async function rebuildRegionAnalytics(
       nameEn,
       subtitleEn,
       // Rank on the shrunk average so a lucky handful of games can't top the list; show the raw numbers
-      tier: tierFromAvgPlace(blended ? rates.avgPlace : shrunkAvgPlace(metrics.avgPlace, n), 4.5),
+      // An owner-picked comp keeps its hand-set tier (S+); the rest are ranked on the shrunk average
+      tier: arch.curated ? arch.tier : tierFromAvgPlace(blended ? rates.avgPlace : shrunkAvgPlace(metrics.avgPlace, n), 4.5),
       contested:
         metrics.pickRate >= 6.5 ? 'Cao' : metrics.pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
       avgPlace: rates.avgPlace,
@@ -1319,11 +1324,14 @@ export async function getClusteredMetaComps(
 
   if (storedRows.length > 0 && sync.matchesSampled > 0) {
     const comps: MetaComp[] = [];
+    // Owner-picked comps take their tier from the bundle, not from a payload stored before the pick
+    const curatedById = new Map(META_COMPS.filter((c) => c.curated).map((c) => [c.id, c]));
     for (const r of storedRows) {
       try {
         const parsed = JSON.parse(r.payload_json) as MetaComp;
         const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
-        comps.push({ ...parsed, nameEn, subtitleEn });
+        const curated = curatedById.get(parsed.id);
+        comps.push({ ...parsed, nameEn, subtitleEn, ...(curated ? { tier: curated.tier, curated: true } : {}) });
       } catch {
         // skip corrupted
       }

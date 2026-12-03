@@ -1,4 +1,5 @@
-export type TierRank = 'S' | 'A' | 'B' | 'C' | 'D';
+/** 'S+' is never computed from stats: only a comp the owner adds by hand (`MetaComp.curated`) carries it. */
+export type TierRank = 'S+' | 'S' | 'A' | 'B' | 'C' | 'D';
 
 export type RegionCode = 'VN2' | 'KR' | 'NA1' | 'EUW1' | 'OC1' | 'JP1';
 
@@ -259,6 +260,9 @@ export interface MetaComp {
   subtitle: string;
   subtitleEn?: string;
   tier: TierRank;
+  /** Added by the site owner (src/data/curated-comps-set19.json): its tier is locked (S+) and live stats
+   *  never drop it from the list, even before any ranked board matches it. */
+  curated?: boolean;
   playstyle: PlaystyleTag;
   difficulty: 'Dễ' | 'Trung bình' | 'Khó';
   contested?: 'Cao' | 'Trung bình' | 'Thấp';

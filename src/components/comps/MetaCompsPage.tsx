@@ -39,7 +39,7 @@ import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { FittedTraitRow } from './fitted-trait-row';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
-import { DifficultyBadge, PlaystyleBadge } from './comp-badges';
+import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
 import { RevealRow, SortDirectionButton, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
@@ -182,7 +182,7 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   if (!liveComps || liveComps.length === 0) return META_COMPS;
   const staticById = new Map(META_COMPS.map((c) => [c.id, c]));
 
-  return liveComps.map((lc) => {
+  const merged = liveComps.map((lc) => {
     const base = staticById.get(lc.id);
     if (!base) return lc;
     return {
@@ -197,6 +197,12 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
       guide: lc.guide?.length ? lc.guide : base.guide,
     };
   });
+  // Owner-picked comps are always listed, even when the live payload predates them or matched no board
+  const seen = new Set(merged.map((c) => c.id));
+  for (const sc of META_COMPS) {
+    if (sc.curated && !seen.has(sc.id)) merged.unshift({ ...sc, gamesSampled: 0 });
+  }
+  return merged;
 }
 
 export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
@@ -430,7 +436,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         // Best = best average placement (the page's main ranking, so the tier badge agrees with the pick)
         .sort((a, b) => a.avgPlace - b.avgPlace || b.top4Rate - a.top4Rate)
     );
-    const strong = (c: MetaComp) => c.tier === 'S' || c.tier === 'A';
+    const strong = (c: MetaComp) => c.tier === 'S+' || c.tier === 'S' || c.tier === 'A';
     const lowContestedComp =
       take(
         [...source]
@@ -575,6 +581,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const ordered = [...comps].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
+        // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column
+        const curatedDiff = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
+        if (curatedDiff !== 0) return curatedDiff;
         if (terms.length > 0) {
           const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms);
           const nameDiff = nameHits(b.id) - nameHits(a.id);
@@ -584,7 +593,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         const lowDiff = (a.lowSample ? 1 : 0) - (b.lowSample ? 1 : 0);
         if (lowDiff !== 0) return lowDiff;
         // Unobserved guides tie on every number (all neutral), so the editorial tier settles them
-        const tierOrder: Record<TierRank, number> = { S: 0, A: 1, B: 2, C: 3, D: 4 };
+        const tierOrder: Record<TierRank, number> = { 'S+': -1, S: 0, A: 1, B: 2, C: 3, D: 4 };
         const tierDiff = tierOrder[a.tier] - tierOrder[b.tier];
         // Best-first order of the chosen column; the direction toggle flips it (pins and search rank stay on top)
         const byColumn = (): number => {
@@ -926,7 +935,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             onChange={changeTierFilter}
             size="sm"
             menuMinWidth={150}
-            options={(['ALL', 'S', 'A', 'B', 'C', 'D'] as const).map((key) => ({
+            options={(['ALL', 'S+', 'S', 'A', 'B', 'C', 'D'] as const).map((key) => ({
               value: key,
               textLabel: key,
               label: key === 'ALL' ? tx('All tiers', 'Mọi bậc') : tx('Tier {tier}', 'Bậc {tier}', { tier: key }),
@@ -1221,9 +1230,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
   // Seeded comps with no ranked boards behind them carry placeholder numbers: the row shows dashes
   const observed = hasObservedSample(comp);
+  // Owner-picked (S+) comp: brighter carry art and an "Editor's pick" pill. Until it has a reliable ranked
+  // sample its stats block is hidden (dashes, or "100% top 4" off two games, under a gold S+ read as broken)
+  const curated = comp.curated === true;
+  const showKpis = !curated || (observed && !comp.lowSample);
   const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#D4A853' : '#E5E7EB';
 
-  // Blitz groups the lineup into Core ("Trấn Phái") and Flex ("Linh Hoạt") units.
+  // The lineup splits into core units ("Tướng chính") and swappable ones ("Có thể thay").
   const { coreUnits, flexUnits } = useMemo(
     () => splitCoreFlexUnits(comp, sortedUnits, coreRoles.primaryCarry?.champId, coreRoles.primaryTank?.champId),
     [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]
@@ -1263,9 +1276,16 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           isOpen ? '' : 'group-hover/row:opacity-100 group-hover/row:duration-[240ms]'
         }`}
       />
+      {/* S+ only: a faint ice-blue wash off the diamond strip, so the row reads as the featured one at a glance */}
+      {curated && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 left-0 w-[55%] max-h-[120px] bg-[linear-gradient(90deg,rgba(130,205,245,0.12),rgba(130,205,245,0)_100%)] ${DIM_WHEN_OTHER_OPEN}`}
+        />
+      )}
       {/* Faded carry splash art on the right, masked from transparent (left) to ~22% (right) */}
       {coreRoles.carryChamp && (
-        <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 w-[46%] max-h-[120px] overflow-hidden ${DIM_WHEN_OTHER_OPEN}`}>
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 ${curated ? 'w-[58%]' : 'w-[46%]'} max-h-[120px] overflow-hidden ${DIM_WHEN_OTHER_OPEN}`}>
           <ChampionImage
             championId={coreRoles.carryChamp.apiName}
             kind="hero"
@@ -1273,7 +1293,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             alt=""
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover object-[50%_28%] opacity-[0.13]"
+            className={`w-full h-full object-cover object-[50%_28%] ${curated ? 'opacity-[0.3]' : 'opacity-[0.13]'}`}
             style={{
               maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
               WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
@@ -1320,6 +1340,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             />
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0">
               {/* Playstyle + difficulty badges (solid fill, no outline); hover explains each */}
+              {curated && <CuratedBadge />}
               <PlaystyleBadge playstyle={comp.playstyle} />
               <DifficultyBadge difficulty={comp.difficulty} />
               <span
@@ -1346,7 +1367,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
           <div className="shrink-0">
             <div className="mb-0.5 text-[11px] text-[#8B919C]">
-              {tx('Core', 'Cốt lõi')}
+              {tx('Core', 'Tướng chính')}
             </div>
           <div className="flex items-end gap-1 shrink-0">
             {coreUnits.map((u) => (
@@ -1367,7 +1388,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           {flexUnits.length > 0 && (
             <div className="shrink-0">
             <div className="mb-0.5 text-[11px] text-[#8B919C]">
-              {tx('Flex', 'Linh hoạt')}
+              {tx('Swappable', 'Có thể thay')}
             </div>
             <div className="flex items-end gap-1 shrink-0">
               {flexUnits.map((u) => (
@@ -1393,8 +1414,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             the numbers into each other. */}
         <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
           {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist */}
+          {/* Hidden, not removed, on xl: it still holds the third column's width so the lineup lines up with other rows.
+              Below xl it sits on its own line with the buttons, so it collapses there. */}
           <dl
-            className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num`}
+            aria-hidden={showKpis ? undefined : true}
+            className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num ${showKpis ? '' : 'invisible max-xl:hidden'}`}
             title={observed ? undefined : tx('Waiting for ranked games this set', 'Đang chờ trận rank mùa này')}
           >
             {[

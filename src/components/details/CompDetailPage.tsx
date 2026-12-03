@@ -1416,15 +1416,15 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       {/* Core / flex units, from the comp's observed boards */}
       {hasPresence && (
         <section className={CARD}>
-          <SectionHead lang={lang} title={tx('Core and flex units', 'Tướng cốt lõi và linh hoạt')} />
+          <SectionHead lang={lang} title={tx('Core and swappable units', 'Tướng chính và tướng có thể thay')} />
           <div className="mt-3 grid gap-1.5 md:grid-cols-2">
             <UnitShareRow
-              label={tx('Core', 'Cốt lõi')}
+              label={tx('Core', 'Tướng chính')}
               hint={tx('On at least 80% of boards', 'Có trong từ 80% đội hình trở lên')}
               units={comp.coreUnits ?? []}
             />
             <UnitShareRow
-              label={tx('Flex', 'Linh hoạt')}
+              label={tx('Swappable', 'Có thể thay')}
               hint={tx('On 30% to 80% of boards', 'Có trong 30% đến 80% đội hình')}
               units={comp.flexUnits ?? []}
             />
