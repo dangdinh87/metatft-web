@@ -1,6 +1,6 @@
 /**
  * Assistant host: the mascot (Choncc) stands in the bottom-right corner as the open button,
- * hidden while the panel is open. No backing: the 56px mascot overflows the 44px hit area evenly, and its
+ * hidden while the panel is open. No backing: the 68px mascot overflows the 48px hit area evenly, and its
  * die-cut light rim keeps it readable on the dark page. The panel also opens from the command palette (⌘K → "Ask Choncc", which can
  * carry the typed query over) and with Ctrl/⌘ + J from anywhere.
  * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
@@ -101,11 +101,11 @@ export function AssistantDock() {
           title={tx('Choncc (Ctrl/⌘ + J)', 'Choncc (Ctrl/⌘ + J)')}
           aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
           aria-keyshortcuts="Control+J Meta+J"
-          className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4 grid size-11 place-items-center rounded-full cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+          className="fixed z-40 right-3 bottom-3 sm:right-4 sm:bottom-4 grid size-12 place-items-center rounded-full cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
         >
-          {/* The 56px sprite is bigger than the button and mostly transparent: it takes no pointer
-              events, so the click area stays the 44px circle. */}
-          <Mascot size={56} interactive={false} className="pointer-events-none -m-1.5 -mt-3" />
+          {/* The 68px sprite is bigger than the button and mostly transparent: it takes no pointer
+              events, so the click area stays the 48px circle. */}
+          <Mascot size={68} interactive={false} className="pointer-events-none -mx-2.5 -mt-[13px] -mb-[7px]" />
         </button>
       )}
 

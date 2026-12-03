@@ -25,12 +25,12 @@ type Direction = (typeof DIRECTIONS)[number];
 export type MascotLook = Direction;
 export type MascotMood = (typeof REACTIONS)[number];
 
-// Two resolutions: 120px cells (sharp up to 60px on 2x screens, ~35 KB a sheet)
+// Two resolutions: 144px cells (sharp up to 72px on 2x screens, ~70 KB a sheet)
 // for the always-on button and the header; 250px cells for anything bigger.
 const MASCOT = 'choncc';
 const LARGE = { directions: `/mascots/${MASCOT}-directions.webp`, reactions: `/mascots/${MASCOT}-reactions.webp` };
 const SMALL = { directions: `/mascots/${MASCOT}-directions-sm.webp`, reactions: `/mascots/${MASCOT}-reactions-sm.webp` };
-const SMALL_MAX = 64;
+const SMALL_MAX = 72;
 
 const sheetsFor = (size: number) => (size <= SMALL_MAX ? SMALL : LARGE);
 
