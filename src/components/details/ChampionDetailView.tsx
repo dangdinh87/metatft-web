@@ -28,6 +28,7 @@ import { UnitLiveItems, UnitPatchTrendBlock } from './UnitLiveStats';
 import { EntityLink } from '../common/EntityLink';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { TraitTierChip } from '../primitives/TraitTierChip';
+import { UnlockConditionCallout } from '../common/unlock-condition-callout';
 
 /**
  * Champion detail, info-first (layout after DataTFT's unit page):
@@ -286,12 +287,10 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           </div>
 
           {champ.unlockCondition && (
-            <section className="bg-[#1A1712] px-3 py-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#D9B66A]">{tx('How to unlock', 'Cách mở khóa')}</div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-[#E5E7EB]">
-                {lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
-              </p>
-            </section>
+            <UnlockConditionCallout
+              label={tx('How to unlock', 'Cách mở khóa')}
+              text={lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
+            />
           )}
 
           <div className="flex items-center justify-between gap-2 pt-1">

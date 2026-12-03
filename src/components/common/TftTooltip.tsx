@@ -28,6 +28,7 @@ import type { DetailEntityKind } from '../details/detailTypes';
 import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
 import { traitTierFill } from '../primitives/TraitTierChip';
+import { UnlockConditionCallout } from './unlock-condition-callout';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
 
@@ -932,12 +933,11 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
         </div>
 
         {champ.unlockCondition && (
-          <div className="mx-3.5 mt-3 rounded-[6px] bg-[#1A1712] px-2.5 py-2">
-            <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#D9B66A]">{tx('How to unlock', 'Cách mở khóa')}</div>
-            <p className="mt-0.5 text-[12px] leading-[1.5] text-[#E5E7EB]">
-              {lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
-            </p>
-          </div>
+          <UnlockConditionCallout
+            className="mx-3.5 mt-3"
+            label={tx('How to unlock', 'Cách mở khóa')}
+            text={lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
+          />
         )}
 
         {champ.ability?.desc && (
