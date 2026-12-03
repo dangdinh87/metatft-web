@@ -30,6 +30,9 @@ export function AcademyEconomy({ session, settings, motion, goldShown, goldChang
   const ratio = need ? Math.min(1, player.xp / need) : 1;
   const interest = interestFor(player.gold, rules);
   const pips = rules.economy?.interestMax ?? DEFAULT_PIPS;
+  const oddsLabel = rules.experimental
+    ? tx('Estimated shop odds', 'Tỉ lệ shop ước tính')
+    : tx('Shop odds', 'Tỉ lệ shop');
   const oddsRow = (forLevel: number, ghost = false) => <div className="ra2-odds" key={forLevel} aria-hidden={ghost || undefined} data-ghost={ghost || undefined}>
     {rules.oddsByLevel[forLevel]?.map((rate, index) => <span key={index} style={{ color: ODDS_COLORS[index] }}>{rate}%</span>)}
   </div>;
@@ -50,7 +53,8 @@ export function AcademyEconomy({ session, settings, motion, goldShown, goldChang
           <span>XP {player.xp}/{need ?? '—'}</span>
           <span className="ra2-meter" aria-hidden="true"><i style={{ transform: `scaleX(${ratio})` }} /></span>
         </div>
-        {settings.showOdds && <div className="ra2-odds-stack" data-academy-odds title={tx('Shop odds', 'Tỉ lệ shop')}>
+        {settings.showOdds && <div className="ra2-odds-stack" data-academy-odds role="group" aria-label={oddsLabel} title={oddsLabel}>
+          {rules.experimental && <span className="ra2-odds-label" aria-hidden="true">{oddsLabel}</span>}
           {previousLevel !== null && motion && oddsRow(previousLevel, true)}
           {oddsRow(level)}
         </div>}

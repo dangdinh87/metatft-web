@@ -2,9 +2,9 @@
 
 **READY_FOR_MANUAL_GAMEPLAY_REVIEW**
 
-- Nhánh local `feature/roll-academy-item-system`. Checkpoint `checkpoint/roll-academy-phase3` giữ commit Phase 2 `1b8df91e38779b9a7e52f4d0f6f19611d3d57c02`. Lấy SHA bàn giao bằng `git log -1 --format=%H -- docs/ai/roll-academy/phase3/FINAL_REPORT.md`.
+- Kết quả Phase 3 bên dưới được ghi tại checkpoint trước khi tích hợp `1962046bf6dce523ebb64833cf9e245eb9b24840`. Checkpoint `checkpoint/roll-academy-phase3` giữ commit Phase 2 `1b8df91e38779b9a7e52f4d0f6f19611d3d57c02`.
 - Mở [bản VI](http://127.0.0.1:5217/roll-academy) hoặc [bản EN](http://127.0.0.1:5217/en/roll-academy). Chọn **Roll và nhặt cầu 4-2** / **4-2 roll & loot**.
-- Quay một lượt chơi liên tục 68 giây ở 1920×1080. Lượt ghi hình nhặt 7/7 chiến lợi phẩm, mua tướng, ghép và gắn Vô Cực Kiếm, đặt tướng lên sân, chọn đồ ở cả hai rương và mở báo cáo. [Video MP4 local](../../../../.cache/roll-academy-phase3/roll-academy-phase3-demo.mp4) · [16 ảnh QA local](../../../../.cache/roll-academy-phase3/phase3-screenshots.zip)
+- Đã quay một lượt chơi liên tục 68 giây ở 1920×1080 trên checkpoint trước tích hợp. Lượt ghi hình nhặt 7/7 chiến lợi phẩm, mua tướng, ghép và gắn Vô Cực Kiếm, đặt tướng lên sân, chọn đồ ở cả hai rương và mở báo cáo. Video và 16 ảnh QA lưu local trong `.cache/roll-academy-phase3/`.
 
 | Yêu cầu | Bàn giao |
 | --- | --- |

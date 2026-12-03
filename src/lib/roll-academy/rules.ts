@@ -1,3 +1,4 @@
+import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL } from '../tft-shop';
 import type { AcademyEconomy, AcademyRules } from './types';
 
 /**
@@ -31,7 +32,7 @@ export function streakGoldFor(streak: number, rules: Pick<AcademyRules, 'economy
 export const SET19_ACADEMY_RULES: AcademyRules = {
   setNumber: 19,
   patch: '19.1',
-  version: 'roll-academy-v1-experimental',
+  version: 'roll-academy-19.1-training-r2',
   experimental: true,
   minLevel: 3,
   maxLevel: 10,
@@ -43,16 +44,7 @@ export const SET19_ACADEMY_RULES: AcademyRules = {
   xpPerPurchase: 4,
   // 19.1 notes: Lv 7→8 back to 60 ("returning XP cost from level 7 to 8 to pre-Enchanted Wilds levels")
   xpToNextLevel: { 3: 6, 4: 10, 5: 20, 6: 36, 7: 60, 8: 68, 9: 68 },
-  oddsByLevel: {
-    3: [75, 25, 0, 0, 0],
-    4: [55, 30, 15, 0, 0],
-    5: [45, 33, 20, 2, 0],
-    6: [30, 40, 25, 5, 0],
-    7: [19, 30, 40, 10, 1],
-    8: [15, 20, 32, 30, 3],
-    9: [10, 17, 25, 33, 15],
-    10: [5, 10, 20, 40, 25],
-  },
-  poolByCost: { 1: 30, 2: 25, 3: 18, 4: 10, 5: 9 },
+  oddsByLevel: SHOP_ODDS_BY_LEVEL,
+  poolByCost: POOL_SIZE_BY_COST,
   economy: SET19_ECONOMY,
 };

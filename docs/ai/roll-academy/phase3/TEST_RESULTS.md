@@ -1,6 +1,20 @@
 # Kết quả kiểm thử Phase 3
 
-## Bộ kiểm thử và hồi quy
+## Đối chiếu sau khi tích hợp với `main` tại `52692d4`
+
+| Kiểm tra | Kết quả sau tích hợp |
+| --- | --- |
+| `npm run check` | **PASS** typecheck, lint và build. ESLint ghi bốn cảnh báo ở file ngoài Roll Academy. |
+| `npm run test:roll-academy` | **FAIL** với 97 ca đạt và 2 ca bị hủy. Ca chuyển sang Set 18 đợi dữ liệu mùa đã bị gỡ khỏi `main`. Ca SSR kế tiếp đạt khi chạy riêng. Tổng cộng có 98 ca đạt qua các lượt chạy. `main` nguyên bản tái hiện cùng hai ca bị hủy. |
+| `npm run test:champion-assets` | **FAIL**, 4/5 đạt. Ca cần dữ liệu tướng Set 18 lỗi trên cả `main` và bản tích hợp. |
+| `npm run verify-set` | **FAIL** khi dọn SQLite tạm trên Windows với lỗi `EBUSY`, sau khi các assertion đã chạy đều đạt. Cùng lỗi xảy ra trên `main` nguyên bản. |
+| `npm run validate-set19` | **PASS** khi chạy công cụ, với 15 sai biệt Wiki trên cả hai bản. |
+| `npm run test:seo-pages`, `test:article-markdown`, `test:article-translator` | **PASS** 5/5, 11/11 và 6/6. |
+| Item Lab và Featured Comps | Hai bộ riêng đạt 33/33 và 13/13 trên checkpoint trước tích hợp. `main` không có hai lệnh này. Phần giao diện Featured hiện có được giữ theo `main`. |
+
+Ba ca bổ sung trong tổng 102 trên checkpoint đến từ nhánh tích hợp Set 19 trước Phase 1, gồm hợp đồng cấu hình shop và hai ca suy ra mốc nhiệm vụ. Bản PR giữ dữ liệu và các mốc của `main`. So sánh tập dữ liệu dùng trong Academy xác nhận cùng 62 tướng, cùng 148 định nghĩa vật phẩm, cùng tỷ lệ shop và kết quả mốc K/DA trên catalog hiện tại.
+
+## Bộ kiểm thử và hồi quy trước tích hợp
 
 | Kiểm tra | Kết quả |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Khả thi của hình thể tướng trên sân
 
-RA-044 giữ hình đại diện 2D trên ô lục giác. Audit của repo kiểm đủ 94 mục ảnh Live 19.1 cho splash và ảnh vuông, cùng đầy đủ API ID và biến thể. Data Dragon tài liệu hóa `image.full` cho splash và `image.icon` cho icon vuông. Chưa có nguồn hình toàn thân hoặc mô hình Set 19 Live đã kiểm định kèm căn cứ sử dụng cho prototype. Chỉ mục TFT standalone CommunityDragon `19.1.0` đang trỏ bản PBE. [Audit ảnh](../../set19-audit/ASSET_AUDIT.md) · [Tài liệu Riot](https://developer.riotgames.com/docs/tft#data-dragon) · [Pin CommunityDragon](https://explore.communitydragon.org/tft/19.1.0/cdragon/export.json) · [Điều khoản tài nguyên Riot](https://www.riotgames.com/en/legal)
+RA-044 giữ hình đại diện 2D trên ô lục giác. Audit của repo kiểm đủ 94 mục ảnh Live 19.1 cho splash và ảnh vuông, cùng đầy đủ API ID và biến thể. Data Dragon tài liệu hóa `image.full` cho splash và `image.icon` cho icon vuông. Chưa có nguồn hình toàn thân hoặc mô hình Set 19 Live đã kiểm định kèm căn cứ sử dụng cho prototype. Chỉ mục TFT standalone CommunityDragon `19.1.0` đang trỏ bản PBE. [Đánh giá nguồn ảnh Phase 2](../phase2/CHAMPION_VISUAL_FEASIBILITY.md) · [Tài liệu Riot](https://developer.riotgames.com/docs/tft#data-dragon) · [Pin CommunityDragon](https://explore.communitydragon.org/tft/19.1.0/cdragon/export.json) · [Điều khoản tài nguyên Riot](https://www.riotgames.com/en/legal)
 
 | Phương án | Điều kiện và ảnh hưởng kỹ thuật |
 | --- | --- |
