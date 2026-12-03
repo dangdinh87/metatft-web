@@ -91,7 +91,7 @@ export function Set19Hero({ facts }: { facts?: Set19Facts | null }) {
         <div className="min-w-0">
           <p className="text-[12px] font-semibold text-[#F5A623]">{tx('New set', 'Mùa mới')}</p>
           <h1 id="s19-title" className="mt-1.5 font-tft-display text-[26px] leading-[1.15] text-[#F3F4F6] sm:text-[32px]">
-            {tx('TFT Set 19: Prismatic Tour', 'ĐTCL Mùa 19: Nhạc Hội Muôn Màu')}
+            {tx('TFT Set 19: Prismatic Tour', 'ĐTCL Mùa 19 (TFT Set 19): Nhạc Hội Muôn Màu')}
           </h1>
           <p className="mt-1.5 text-[14px] text-[#C9CDD4]">
             {tx('Music festival set: bands become traits, some champions are unlocked in-game.', 'Mùa lễ hội âm nhạc: ban nhạc thành tộc/hệ, một số tướng mở khóa trong trận.')}
