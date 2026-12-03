@@ -92,23 +92,26 @@ const FooterColumn: React.FC<{ title: string; links: FooterLink[] }> = ({ title,
  */
 const LOBBY_LEGENDS = ['27040', '25040', '26043', '27043', '25043', '26052'];
 
+/** Enough tiles (the list repeated) to fill a 1920px+ screen edge to edge. */
+const LOBBY_TILES = [...LOBBY_LEGENDS, ...LOBBY_LEGENDS].slice(0, 11);
+
 /**
- * Lobby strip: a row of Little Legend art fading into the panel on the left, where Choncc
- * (watching the cursor) and one short line invite people to ask Choncc (the assistant).
+ * Lobby strip, full width: a row of Little Legend art across the whole screen, fading into a dark
+ * centre where Choncc (watching the cursor) and one short line invite people to ask it.
  */
 const FooterLobby: React.FC = () => (
   <section
     aria-labelledby="footer-lobby-title"
-    className="relative isolate flex flex-col overflow-hidden rounded-[16px] bg-[#14161C] sm:h-[188px] sm:flex-row sm:items-center"
+    className="relative isolate flex flex-col items-center overflow-hidden bg-[#14161C] sm:h-[200px] sm:justify-center"
   >
-    {/* Art: a band across the top on phones, the right side from 640px */}
+    {/* Art: a band across the top on phones, the whole strip from 640px (centred row) */}
     <div
       aria-hidden="true"
-      className="flex h-[112px] justify-start gap-1 overflow-hidden sm:absolute sm:inset-y-0 sm:right-0 sm:-z-10 sm:h-full sm:w-[74%] sm:justify-end"
+      className="flex h-[112px] w-full justify-start gap-1 overflow-hidden sm:absolute sm:inset-0 sm:-z-10 sm:h-full sm:justify-center"
     >
-      {LOBBY_LEGENDS.map((id, i) => (
+      {LOBBY_TILES.map((id, i) => (
         <img
-          key={id}
+          key={`${id}-${i}`}
           src={`/art/little-legends/${id}.webp`}
           alt=""
           width={512}
@@ -119,12 +122,12 @@ const FooterLobby: React.FC = () => (
         />
       ))}
     </div>
-    {/* Fade the art into the panel: from the bottom on phones, from the left on wider screens */}
+    {/* Fade the art: from the bottom on phones; on wider screens a dark centre for the text */}
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[112px] -z-[5] bg-[linear-gradient(180deg,rgba(20,22,28,0)_40%,#14161C_100%)] sm:inset-0 sm:h-full sm:bg-[linear-gradient(90deg,#14161C_0%,#14161C_30%,rgba(20,22,28,0.72)_46%,rgba(20,22,28,0)_68%)]"
+      className="pointer-events-none absolute inset-x-0 top-0 h-[112px] -z-[5] bg-[linear-gradient(180deg,rgba(20,22,28,0)_40%,#14161C_100%)] sm:inset-0 sm:h-full sm:bg-[linear-gradient(90deg,rgba(20,22,28,0)_0%,rgba(20,22,28,0.78)_24%,#14161C_36%,#14161C_64%,rgba(20,22,28,0.78)_76%,rgba(20,22,28,0)_100%)]"
     />
-    <div className="relative flex items-center gap-4 px-4 pt-1 pb-5 sm:p-0 sm:px-7">
+    <div className="relative flex items-center gap-4 px-4 pt-1 pb-5 sm:p-0">
       <button
         type="button"
         onClick={() => openAssistant()}
@@ -204,7 +207,8 @@ export const SiteFooter: React.FC = () => {
           'linear-gradient(180deg, rgba(11,12,16,0) 0px, rgba(11,12,16,0.82) 110px, #0B0C10 220px)',
       }}
     >
-      <div className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-14">
+      {/* Full width, no page container */}
+      <div className="pt-14">
         <FooterLobby />
       </div>
       <div className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-12 pb-8 flex flex-col gap-10 lg:flex-row lg:justify-between">
