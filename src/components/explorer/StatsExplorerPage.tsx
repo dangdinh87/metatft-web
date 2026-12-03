@@ -287,18 +287,10 @@ const ExplorerTableSkeleton: React.FC<{ label: string }> = ({ label }) => (
  * Augments with their description and no numbers. Riot's match API does not report augments, so there
  * is nothing observed to rank them by; this is what the tab shows until real picks exist.
  */
-const AugmentInfoList: React.FC<{ augments: Augment[]; showNote: boolean }> = ({ augments, showNote }) => {
+const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
   const { lang, t, locName, locDesc } = useLanguage();
   return (
     <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
-      {showNote && (
-        <p className="px-4 py-2.5 bg-[#14161C] text-[12px] text-[#9CA3AF]">
-          {tx(
-            'Riot does not publish augment data per match, so this section only has descriptions.',
-            'Riot không công bố dữ liệu Lõi Nâng Cấp theo trận, nên mục này chỉ có mô tả.'
-          )}
-        </p>
-      )}
       <ul className="">
         {augments.map((aug) => {
           const lvLabel = t(`aug.level.${aug.tierLevel}` as const);
@@ -1199,7 +1191,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           onAction={resetAllFilters}
         />
       ) : augmentCatalogMode ? (
-        <AugmentInfoList augments={augmentCatalog} showNote={!loadingLive} />
+        <AugmentInfoList augments={augmentCatalog} />
       ) : (
         <div className="relative bg-[#181B22] rounded-[10px] overflow-hidden">
           <div className="overflow-x-auto">

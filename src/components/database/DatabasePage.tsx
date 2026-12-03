@@ -1,8 +1,7 @@
 import { ChampionImage } from '../common/ChampionImage';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   baseComponents,
-  getTraitStyleBadge,
   lookupRecipe,
   playableChampions,
   tftData,
@@ -10,15 +9,15 @@ import {
 } from '../../data/gameData';
 import { isUniqueTrait } from '../../lib/trait-kind';
 import { onActiveSetChange } from '../../data/set-registry';
-import type { BoardUnit, Champion, ItemCategory, TftItem, Trait } from '../../types/tft';
+import type { BoardUnit, Champion, EntityStatRow, ItemCategory, StatsRegion, TftItem, Trait } from '../../types/tft';
+import { fetchEntityStats } from '../../utils/apiClient';
+import { TraitStatsTable, type TraitRoleKind, type TraitSortKey } from './trait-stats-table';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { getTftShopRarity } from '../../utils/tftGold';
-import { openEntityDetail } from '../details/detailTypes';
 import { EntityLink } from '../common/EntityLink';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { TftSelect } from '../primitives/TftSelect';
-import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import {
@@ -42,6 +41,9 @@ export interface DatabasePageProps {
   initialSubTab?: DbSubTab;
   /** Lets the app mirror the sub-tab in the URL. */
   onSubTabChange?: (tab: DbSubTab) => void;
+  /** Region + rank filter for the live rates on the traits list. */
+  region?: StatsRegion;
+  rankFilter?: string;
 }
 
 // Set 19 'wisps' are Baron's Mystical Instruments; Set 18 they were Forest Wisps (Bùa Rừng).
@@ -195,7 +197,7 @@ const CARD = 'bg-[#181B22] rounded-[10px]';
 /** Recipe grid icon: fills its square cell, no frame of its own. */
 const RECIPE_ICON = '!w-full !h-full !border-0 !rounded-[5px]';
 
-export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSubTabChange }) => {
+export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSubTabChange, region, rankFilter }) => {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const [subTab, setSubTabState] = useState<DbSubTab>(initialSubTab ?? 'champions');
@@ -252,7 +254,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
       />
 
       {subTab === 'champions' && <ChampionsTab />}
-      {subTab === 'traits' && <TraitsTab />}
+      {subTab === 'traits' && <TraitsTab region={region} rankFilter={rankFilter} />}
       {subTab === 'items' && <ItemsTab />}
       {subTab === 'wisps' && <WispsTab />}
       {subTab === 'augments' && <AugmentsTab />}
@@ -398,60 +400,72 @@ const ChampionsTab: React.FC = () => {
 
 /* ---------------- TRAITS TAB ---------------- */
 
-type TraitFilterMode = 'ALL' | 'CRAFTABLE_EMBLEM' | 'VERTICAL_6';
+type TraitGroupFilter = 'ALL' | TraitRoleKind;
 type TraitViewMode = 'list' | 'matrix';
 
-const TraitsTab: React.FC = () => {
-  const { lang, t, locName, locDesc } = useLanguage();
+const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ region = 'VN2', rankFilter }) => {
+  const { lang, locName, locDesc } = useLanguage();
   const [search, setSearch] = useState('');
-  const [filterMode, setFilterMode] = useState<TraitFilterMode>('ALL');
+  const [group, setGroup] = useState<TraitGroupFilter>('ALL');
+  const [sort, setSort] = useState<TraitSortKey>('default');
+  const [openId, setOpenId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<TraitViewMode>('list');
+  const [stats, setStats] = useState<Map<string, EntityStatRow>>(() => new Map());
   const [hoveredMatrixCell, setHoveredMatrixCell] = useState<{
     origin: string;
     cls: string;
   } | null>(null);
 
-  const matchesTraitFilter = useCallback(
-    (trait: Trait) => {
-      if (filterMode === 'CRAFTABLE_EMBLEM') {
-        const emb = EMBLEM_BY_TRAIT.get(trait.name);
-        return Boolean(emb && emb.composition.length === 2);
-      }
-      if (filterMode === 'VERTICAL_6') {
-        return trait.effects.some((e) => e.minUnits >= 6);
-      }
-      return true;
-    },
-    [filterMode]
-  );
+  // Live trait rates (tier, avg place, top 4/1, pick). Empty for sets without observed games:
+  // the table then drops its stat columns instead of showing dashes.
+  useEffect(() => {
+    let cancelled = false;
+    fetchEntityStats({ type: 'traits', region, tier: rankFilter, lang }).then((res) => {
+      if (!cancelled) setStats(new Map(res.rows.map((r) => [r.id, r])));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [region, rankFilter, lang]);
+
+  const groupCounts = useMemo(() => {
+    const counts: Record<TraitGroupFilter, number> = { ALL: tftData.traits.length, origin: 0, class: 0, unique: 0 };
+    for (const tr of tftData.traits) counts[getTraitRoleKind(tr)] += 1;
+    return counts;
+  }, []);
 
   const filteredTraits = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return [...tftData.traits]
+    const stat = (tr: Trait) => stats.get(tr.apiName);
+    const byName = (a: Trait, b: Trait) => locName(a).localeCompare(locName(b), lang);
+    const compare: Record<TraitSortKey, (a: Trait, b: Trait) => number> = {
+      default: byName,
+      name: byName,
+      avg: (a, b) => (stat(a)?.avgPlace ?? 9) - (stat(b)?.avgPlace ?? 9) || byName(a, b),
+      top4: (a, b) => (stat(b)?.top4Rate ?? -1) - (stat(a)?.top4Rate ?? -1) || byName(a, b),
+      win: (a, b) => (stat(b)?.winRate ?? -1) - (stat(a)?.winRate ?? -1) || byName(a, b),
+      pick: (a, b) => (stat(b)?.pickRate ?? -1) - (stat(a)?.pickRate ?? -1) || byName(a, b),
+    };
+    return tftData.traits
       .filter((tr) => {
-        if (!matchesTraitFilter(tr)) return false;
+        if (group !== 'ALL' && getTraitRoleKind(tr) !== group) return false;
         if (!q) return true;
         const champs = CHAMPS_BY_TRAIT.get(tr.name) || [];
         return (
+          locName(tr).toLowerCase().includes(q) ||
           tr.name.toLowerCase().includes(q) ||
           (tr.nameEn && tr.nameEn.toLowerCase().includes(q)) ||
-          tr.desc.toLowerCase().includes(q) ||
-          (tr.descEn && tr.descEn.toLowerCase().includes(q)) ||
+          locDesc(tr).toLowerCase().includes(q) ||
           champs.some(
             (c) =>
+              locName(c).toLowerCase().includes(q) ||
               c.name.toLowerCase().includes(q) ||
               (c.nameEn && c.nameEn.toLowerCase().includes(q))
           )
         );
       })
-      .sort((a, b) => {
-        const order = { origin: 0, class: 1, unique: 2 };
-        const ak = getTraitRoleKind(a);
-        const bk = getTraitRoleKind(b);
-        if (order[ak] !== order[bk]) return order[ak] - order[bk];
-        return locName(a).localeCompare(locName(b), lang);
-      });
-  }, [search, matchesTraitFilter, lang, locName]);
+      .sort(compare[sort]);
+  }, [search, group, sort, stats, lang, locName, locDesc]);
 
   const matrixOrigins = useMemo(
     () =>
@@ -485,25 +499,20 @@ const TraitsTab: React.FC = () => {
               onChange={setSearch}
               size="sm"
               wrapperClassName="min-w-[210px] flex-1 max-w-xs"
-              placeholder={tx(
-                'Search traits, effects or champions',
-                'Tìm tộc/hệ, hiệu ứng hoặc tên tướng'
-              )}
+              placeholder={tx('Search traits or champions', 'Tìm tộc/hệ hoặc tướng')}
               aria-label={tx('Search traits', 'Tìm tộc/hệ')}
             />
 
-            <ResponsiveTabs<TraitFilterMode>
+            <ResponsiveTabs<TraitGroupFilter>
               size="sm"
-              value={filterMode}
-              onChange={setFilterMode}
-              ariaLabel={tx('Trait filter', 'Lọc tộc/hệ')}
+              value={group}
+              onChange={setGroup}
+              ariaLabel={tx('Trait group', 'Nhóm tộc/hệ')}
               options={[
-                { value: 'ALL', label: tx('All', 'Tất cả') },
-                {
-                  value: 'CRAFTABLE_EMBLEM',
-                  label: tx('Craftable emblem', 'Có ấn ghép được'),
-                },
-                { value: 'VERTICAL_6', label: tx('Breakpoint 6+', 'Mốc từ 6 tướng') },
+                { value: 'ALL', label: tx('All', 'Tất cả'), count: groupCounts.ALL },
+                { value: 'origin', label: tx('Origins', 'Tộc'), count: groupCounts.origin },
+                { value: 'class', label: tx('Classes', 'Hệ'), count: groupCounts.class },
+                { value: 'unique', label: tx('Unique', 'Độc nhất'), count: groupCounts.unique },
               ]}
             />
           </div>
@@ -538,121 +547,18 @@ const TraitsTab: React.FC = () => {
       </div>
 
       {viewMode === 'list' ? (
-        <div className={`${CARD} overflow-hidden`}>
-          <div className="px-4 pt-3 pb-2 flex items-baseline justify-between gap-2">
-            <span className="text-[11px] text-[#9CA3AF]">
-              {tx(
-                'Select a champion to open stats, ability and comps.',
-                'Nhấn vào tướng để mở chỉ số, kỹ năng và đội hình.'
-              )}
-            </span>
-            <span className="text-[11px] text-[#9CA3AF] shrink-0">
-              <Num className="text-[#F3F4F6]">{filteredTraits.length}</Num>{' '}
-              {tx('traits', 'tộc/hệ')}
-            </span>
-          </div>
-
-          <div className="">
-            {filteredTraits.map((tr) => {
-              const emblem = EMBLEM_BY_TRAIT.get(tr.name);
-              const roleKind = getTraitRoleKind(tr);
-              const roleLabel =
-                roleKind === 'origin'
-                  ? t('db.traitOrigin')
-                  : roleKind === 'class'
-                    ? t('db.traitClass')
-                    : t('db.traitUnique');
-
-              const directChamps = CHAMPS_BY_TRAIT.get(tr.name) || [];
-              const displayChamps = directChamps;
-
-              return (
-                <div
-                  key={tr.apiName}
-                  onClick={() => openEntityDetail('trait', tr.apiName)}
-                  className="p-4 hover:bg-[#1D2028] transition-colors grid grid-cols-1 xl:grid-cols-[270px_1fr_340px] gap-4 items-start cursor-pointer"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-start gap-2.5">
-                      <TraitTooltipTrigger traitNameOrId={tr.name}>
-                        <TraitHexCrest icon={tr.icon} label={locName(tr)} size={34} />
-                      </TraitTooltipTrigger>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline gap-2 flex-wrap">
-                          <EntityLink
-                            kind="trait"
-                            id={tr.apiName}
-                            className="text-[13px] font-semibold text-[#F3F4F6]"
-                          >
-                            {locName(tr)}
-                          </EntityLink>
-                          <span className="text-[11px] text-[#9CA3AF]">{roleLabel}</span>
-                        </div>
-
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                          {tr.effects.map((eff) => {
-                            const st = getTraitStyleBadge(eff.style);
-                            return (
-                              <span
-                                key={eff.minUnits}
-                                className="px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono-num font-semibold border"
-                                style={{
-                                  backgroundColor: st.bg,
-                                  borderColor: st.border,
-                                  color: st.text,
-                                }}
-                              >
-                                {eff.minUnits}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                    {emblem && (
-                      <EntityLink
-                        kind="item"
-                        id={emblem.apiName}
-                        className="inline-flex items-center gap-1.5 text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors"
-                      >
-                        <ItemIcon itemId={emblem.apiName} size="xs" />
-                        {emblem.composition.length === 2 ? (
-                          <>
-                            <span className="text-[11px]">=</span>
-                            <ItemIcon itemId={emblem.composition[0]} size="xs" />
-                            <span className="text-[11px]">+</span>
-                            <ItemIcon itemId={emblem.composition[1]} size="xs" />
-                          </>
-                        ) : (
-                          <span className="text-[11px]">{locName(emblem)}</span>
-                        )}
-                      </EntityLink>
-                    )}
-                  </div>
-
-                  <div className="text-[12px] text-[#D1D5DB] leading-relaxed whitespace-pre-line">
-                    {locDesc(tr)}
-                  </div>
-
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <div className="text-[11px] text-[#9CA3AF] mb-1.5">
-                      {tx('Champions with this trait', 'Tướng thuộc tộc/hệ này')}{' '}
-                      <Num>({displayChamps.length})</Num>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {displayChamps.map((c) => (
-                        // Default link mode: a real, keyboard-reachable and crawlable link to the champion
-                        <ChampPortrait key={c.apiName} champId={c.apiName} size="xs" showName />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <TraitStatsTable
+          traits={filteredTraits}
+          grouped={group === 'ALL' && sort === 'default'}
+          kindOf={getTraitRoleKind}
+          champsOf={(tr) => CHAMPS_BY_TRAIT.get(tr.name) || []}
+          emblemOf={(tr) => EMBLEM_BY_TRAIT.get(tr.name)}
+          stats={stats}
+          sort={sort}
+          onSort={setSort}
+          openId={openId}
+          onToggle={(id) => setOpenId((cur) => (cur === id ? null : id))}
+        />
       ) : (
         <div className="space-y-3">
           <div className={`${CARD} overflow-hidden`}>

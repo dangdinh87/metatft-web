@@ -1,11 +1,10 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
 import {
   calculateSynergies,
   champById,
   getCostColor,
-  getTraitStyleBadge,
   itemById,
   playableChampions,
   resolveCanonicalItemId,
@@ -36,9 +35,10 @@ import { ArrowLeftIcon } from '../common/ui-icons';
 import {
   ItemTooltipTrigger,
   TraitTooltipTrigger,
-  useResilientImg,
 } from '../common/TftTooltip';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
+import { TraitTierChip } from '../primitives/TraitTierChip';
+import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TraitHexBadge } from '../primitives/TraitHexBadge';
@@ -136,60 +136,6 @@ function deriveTierFromAvg(avgPlace: number): TierRank {
   if (avgPlace <= 4.74) return 'C';
   return 'D';
 }
-
-const HeroHexCrest: React.FC<{ icon?: string; alt: string; topStyle: number }> = ({
-  icon,
-  alt,
-  topStyle,
-}) => {
-  const gradId = useId();
-  const { resolvedSrc, err, retrying, retryCount, handleError } = useResilientImg(icon);
-  const isPrismatic = topStyle >= 6;
-  const stroke =
-    topStyle === 4 ? '#EA580C' : topStyle >= 5 ? '#D4A853' : '#94A3B8';
-
-  return (
-    <div className="relative w-14 h-15 flex items-center justify-center shrink-0 select-none">
-      <svg viewBox="0 0 56 60" fill="none" className="absolute inset-0 w-full h-full" aria-hidden="true">
-        <defs>
-          <linearGradient id={gradId} x1="4" y1="4" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="50%" stopColor="#FDE68A" />
-            <stop offset="100%" stopColor="#C084FC" />
-          </linearGradient>
-        </defs>
-        <polygon
-          points="28,2 53,16 53,44 28,58 3,44 3,16"
-          fill="#111318"
-          stroke={isPrismatic ? `url(#${gradId})` : stroke}
-          strokeWidth="2.2"
-          strokeLinejoin="miter"
-        />
-        <polygon
-          points="28,7 48,18.5 48,41.5 28,53 8,41.5 8,18.5"
-          fill="#181B22"
-          stroke="#262A34"
-          strokeWidth="1"
-          strokeLinejoin="miter"
-        />
-      </svg>
-      {resolvedSrc && !err && !retrying ? (
-        <img
-          key={retryCount}
-          src={resolvedSrc}
-          alt={alt}
-          decoding="async"
-          onError={handleError}
-          className="relative z-10 w-7 h-7 object-contain brightness-125"
-        />
-      ) : (
-        <span className="relative z-10 text-base font-semibold text-[#E5E7EB]">
-          {alt.charAt(0).toUpperCase()}
-        </span>
-      )}
-    </div>
-  );
-};
 
 function buildTraitBoardLayout(champions: Champion[], trait: Trait): BoardUnit[] {
   const sorted = [...champions].sort((a, b) => a.cost - b.cost);
@@ -610,8 +556,6 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
     trait.effects.length
   );
   const unitWord = tx('units', 'tướng');
-  const topEffectStyle =
-    trait.effects.length > 0 ? Math.max(...trait.effects.map((e) => e.style)) : 5;
   const kindLabel =
     traitKind === 'origin'
       ? t('db.traitOrigin')
@@ -700,7 +644,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-0">
           <div className="xl:col-span-7 xl:pr-6">
             <div className="flex items-start gap-3">
-              <HeroHexCrest icon={trait.icon} alt={traitName} topStyle={topEffectStyle} />
+              <TraitHexCrest icon={trait.icon} label={traitName} size={56} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
                   {overallKpi && <MetallicTierBadge tier={overallKpi.tier} size="lg" />}
@@ -731,19 +675,14 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                 </div>
                 <ul className="mt-2 space-y-1.5">
                   {trait.effects.map((eff, idx) => {
-                    const badge = getTraitStyleBadge(eff.style);
-                    const effText = effectTexts[idx];
+                    // Riot prefixes each line with its count ("(3) POP/STARS…"); the chip already shows it
+                    const effText = effectTexts[idx]?.replace(/^\(\d+\)\s*/, '');
                     return (
                       <li
                         key={eff.minUnits}
                         className="flex items-start gap-2.5 text-[12px] leading-snug"
                       >
-                        <span
-                          style={{ backgroundColor: badge.bg, color: badge.text }}
-                          className="shrink-0 min-w-[24px] h-5 px-1 inline-flex items-center justify-center rounded-[4px] font-mono-num text-[11px] font-semibold"
-                        >
-                          {eff.minUnits}
-                        </span>
+                        <TraitTierChip count={eff.minUnits} style={eff.style} className="shrink-0 min-w-[26px]" />
                         <span className="text-[#D1D5DB]">
                           {effText ?? (
                             <>
@@ -753,9 +692,6 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                               {unitWord}
                             </>
                           )}
-                        </span>
-                        <span className="text-[#8B919C] whitespace-nowrap">
-                          {t(`trait.style.${eff.style}`)}
                         </span>
                       </li>
                     );
@@ -908,15 +844,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                 <tr key={row.minUnits} className={row.isPeak ? 'bg-white/[0.03]' : ''}>
                   <td className="py-3 px-3 sm:px-4">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span
-                        style={{
-                          backgroundColor: getTraitStyleBadge(row.style).bg,
-                          color: getTraitStyleBadge(row.style).text,
-                        }}
-                        className="shrink-0 min-w-[24px] h-5 px-1 inline-flex items-center justify-center rounded-[4px] font-mono-num text-[11px] font-semibold"
-                      >
-                        {row.minUnits}
-                      </span>
+                      <TraitTierChip count={row.minUnits} style={row.style} className="shrink-0 min-w-[26px]" />
                       <span className="font-medium text-[#E5E7EB]">
                         {t(`trait.style.${row.style}`)}
                       </span>

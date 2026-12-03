@@ -501,7 +501,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{trait} trait": "{trait} 特性",
   "Augment stats": "オーグメント統計",
   "Placement distribution": "順位分布",
-  "Riot does not publish augment data per match, so this section only has descriptions.": "Riotは試合ごとのオーグメントデータを公開していないため、このセクションには説明のみを掲載しています。",
   "When to take it": "選ぶタイミング",
   "Average place of ranked games that took it at each stage": "各ステージでこれを選んだランク戦の平均順位",
   "Advice by stage, based on the augment category": "オーグメントの分類に基づくステージ別アドバイス",

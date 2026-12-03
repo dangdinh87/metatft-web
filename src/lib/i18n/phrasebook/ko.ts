@@ -501,7 +501,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{trait} trait": "{trait} 시너지",
   "Augment stats": "증강 통계",
   "Placement distribution": "등수 분포",
-  "Riot does not publish augment data per match, so this section only has descriptions.": "Riot은 게임별 증강 데이터를 공개하지 않아 이 섹션에는 설명만 있습니다.",
   "When to take it": "선택 시점",
   "Average place of ranked games that took it at each stage": "스테이지별로 이 증강을 선택한 랭크 게임의 평균 등수",
   "Advice by stage, based on the augment category": "증강 분류에 따른 스테이지별 조언",

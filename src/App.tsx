@@ -845,6 +845,8 @@ export function App() {
                   onOpenInBuilder={handleOpenInBuilder}
                   initialSubTab={dbHub ?? undefined}
                   onSubTabChange={(sub: DbSubTab) => setDbHub(isEntityHub(sub) ? sub : null)}
+                  region={region}
+                  rankFilter={rankFilter}
                 />
               )}
               {activeTab === 'tools' && (

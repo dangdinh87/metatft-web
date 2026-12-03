@@ -501,7 +501,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{trait} trait": "Rasgo {trait}",
   "Augment stats": "Estadísticas del aumento",
   "Placement distribution": "Distribución de puestos",
-  "Riot does not publish augment data per match, so this section only has descriptions.": "Riot no publica datos de aumentos por partida, así que esta sección solo tiene descripciones.",
   "When to take it": "Cuándo tomarlo",
   "Average place of ranked games that took it at each stage": "Puesto medio de las partidas clasificatorias que lo eligieron en cada etapa",
   "Advice by stage, based on the augment category": "Consejos por etapa, según la categoría del aumento",

@@ -501,7 +501,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{trait} trait": "{trait} 羈絆",
   "Augment stats": "強化符文數據",
   "Placement distribution": "名次分布",
-  "Riot does not publish augment data per match, so this section only has descriptions.": "Riot 不提供每場對戰的強化符文數據，因此本區只有說明。",
   "When to take it": "何時選擇",
   "Average place of ranked games that took it at each stage": "各階段選擇此強化符文的積分對戰平均名次",
   "Advice by stage, based on the augment category": "依階段給出建議，根據強化符文的分類",

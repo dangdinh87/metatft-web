@@ -654,7 +654,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           </div>
         )}
 
-        <div className="h-6" aria-hidden="true" />
+        {kpi && <div className="h-6" aria-hidden="true" />}
 
         {kpi ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5">
@@ -696,14 +696,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
               </div>
             )}
           </div>
-        ) : (
-          <p className="text-[12px] text-[#9CA3AF]">
-            {tx(
-              'Riot does not publish augment data per match, so this section only has descriptions.',
-              'Riot không công bố dữ liệu Lõi Nâng Cấp theo trận, nên mục này chỉ có mô tả.'
-            )}
-          </p>
-        )}
+        ) : null}
       </div>
 
       {/* 3. Stage fit and when to pick or reroll */}

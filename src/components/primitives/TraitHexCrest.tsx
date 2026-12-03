@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 
 /**
- * Trait crest for a trait as a whole (tier lists, database, search): dark hexagon with a closed light
- * rim and a white glyph, the way Blitz and MetaTFT draw an overall trait row. Tier colours belong to a
+ * Trait crest for a trait as a whole (tier lists, database, search): solid dark hexagon (no rim: the
+ * owner rejects outlines) and a white glyph, the way Blitz and MetaTFT draw an overall trait row. Tier colours belong to a
  * specific breakpoint (TraitBadge / TraitTierChip), not to this crest.
  * Drawn in SVG: a CSS border on a clip-path hexagon gets clipped to two dots at the tips.
  */
@@ -24,10 +24,7 @@ export const TraitHexCrest: React.FC<{
       <svg viewBox="0 0 24 26" aria-hidden="true" className="absolute inset-0 w-full h-full">
         <polygon
           points="12,1 22.6,7 22.6,19 12,25 1.4,19 1.4,7"
-          fill="#15171C"
-          stroke="#C9CFD9"
-          strokeWidth="1.3"
-          strokeLinejoin="round"
+          fill="#2A2E39"
         />
       </svg>
       {icon && !failed ? (
