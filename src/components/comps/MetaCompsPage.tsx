@@ -57,7 +57,7 @@ import { TraitBadge } from '../common/TraitBadge';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { TacticalStateView } from '../primitives/TacticalStateView';
-import { FrameProgressBar } from '../primitives/loading-states';
+import { FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
@@ -768,8 +768,17 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       </header>
 
       {/* Top Meta Pulse Strip: no card frame (the comp list below is the one framed block); a hairline closes it */}
+      {/* Cold load: the bundled comps carry no ranked sample, so the strip only exists once live stats land.
+          Hold its exact height meanwhile, otherwise it pops in and shoves the filters and list down. */}
+      {metaPulseItems.length === 0 && liveLoading && <MetaPulseSkeleton />}
       {metaPulseItems.length > 0 && (
-        <div className="pb-1.5">
+        <motion.div
+          className="pb-1.5"
+          // Fades over its placeholder on a cold load; a cached visit renders it at once
+          initial={cachedLive ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
             {metaPulseItems.map((item, idx) => {
               const { primaryCarry, carryChamp } = getCompCoreRoles(item.comp.units);
@@ -871,7 +880,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               );
             })}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Bundled PBE numbers are shown (alone or blended into early ranked games): say so in one quiet line */}
@@ -1502,3 +1511,34 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
 const CompLedgerRow = React.memo(CompLedgerRowComponent);
 
+
+/**
+ * Placeholder for the meta pulse strip while the first live stats load. Mirrors a real card line for line
+ * (12px label row, 36px portrait beside a 13px name and a 20px badge row) so the swap moves nothing below.
+ * A zero-width space in each text row gives it the real line height around the bar.
+ */
+const MetaPulseSkeleton: React.FC = () => (
+  <div className="pb-1.5">
+    <LoadingStatus label={tx('Loading standout comps', 'Đang tải đội hình nổi bật')} />
+    <div aria-hidden="true" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="px-3 py-2">
+          <div className="flex items-center justify-between gap-2 mb-1 text-[12px] font-semibold">
+            <span className="flex items-center">&#8203;<Skeleton className="h-3 w-28 rounded-full" /></span>
+            <Skeleton className="h-3 w-10 rounded-full" />
+          </div>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Skeleton className="w-9 h-9 shrink-0 rounded-[6px]" />
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="flex items-center text-[13px] font-semibold">&#8203;<Skeleton className="h-3 w-3/4 rounded-full" /></div>
+              <div className="mt-1 flex items-center gap-1.5">
+                <Skeleton className="h-5 w-14 rounded-[5px]" />
+                <Skeleton className="h-3 w-12 rounded-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
