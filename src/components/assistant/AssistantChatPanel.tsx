@@ -143,7 +143,7 @@ export default function AssistantChatPanel({
       className="fixed z-[45] right-3 bottom-3 sm:right-4 sm:bottom-4 w-[400px] max-w-[calc(100vw-1.5rem)] h-[600px] max-h-[calc(100dvh-1.5rem)] flex flex-col bg-[#181B22] rounded-[14px] overflow-hidden"
     >
       <header className="flex items-center gap-1 pl-3 pr-2 h-12 shrink-0 bg-[#111318]">
-        <Mascot size={34} interactive={false} mood={mascotMood} look={streaming && !mascotMood ? 'up' : undefined} className="-my-1" />
+        <Mascot size={40} interactive={false} mood={mascotMood} look={streaming && !mascotMood ? 'up' : undefined} className="-my-1.5" />
         <div className="ml-1.5 min-w-0 flex-1">
           <h2 className="text-sm font-bold tracking-wide leading-5 text-white">Choncc</h2>
           <p className="text-[11px] text-[#8B98A9] leading-4 truncate">{tx('Comps, items, patch notes', 'Đội hình, lên đồ, bản cập nhật')}</p>
