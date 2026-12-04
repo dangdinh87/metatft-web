@@ -68,6 +68,10 @@ const cache = createAcademyAssetCache(url => new Promise<boolean>(resolve => {
 export const hasAcademyAssetFailed = cache.hasFailed;
 export const markAcademyAssetFailed = cache.markFailed;
 
+export function preloadAcademyIcons(urls: readonly string[]) {
+  return Promise.all(Array.from(new Set(urls), cache.load));
+}
+
 export function getAcademyAsset(setNumber: number, patch: string, id: string, type: AcademyAssetType) {
   if (type === 'trait' || type === 'item') return verified.get(key(setNumber, patch, id, type));
   return getChampionArtRecordForSet(setNumber, id, type === 'shop' ? 'splash' : type, undefined, patch);

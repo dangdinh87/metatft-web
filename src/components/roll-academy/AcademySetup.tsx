@@ -12,6 +12,7 @@ import { challengeById, type ChallengeId } from './challenge-catalog';
 import { challengeState, importedTargets, initialSetup, MAX_TARGETS, type AcademyPreset, type SetupState } from './challenge-state';
 import type { HistoryEntry } from './academy-storage';
 import { BadgeShelf } from './academy-badges';
+import { RealisticSetup } from './RealisticSetup';
 import type { BadgeProgress } from '../../lib/roll-academy/achievements';
 import './challenge-picker.css';
 import './challenge-config.css';
@@ -144,8 +145,10 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
 
   return (
     <div className="ra-setup" data-leaving={leaving}>
+      <RealisticSetup rules={rules} roster={roster} disabled={preloading || leaving} onStart={launch} />
       <DailyHero day={day} scenario={daily} rules={rules} best={best} disabled={preloading || leaving}
         onPlay={startDaily} onRollover={() => setDay(utcDay())} />
+      <h2 className="ra-pure-heading">{tx('Roll-only challenges', 'Bài luyện chỉ roll')}</h2>
       <ChallengeTiles onOpen={openChallenge} onCue={onCue} />
       <BadgeShelf earned={badges} />
       {error && !modalOpen && <p role="alert" className="ra-error">{error}</p>}

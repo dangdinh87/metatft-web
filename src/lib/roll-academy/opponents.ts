@@ -28,7 +28,7 @@ export function createActor(rules: AcademyRules, id: string, level: number, gold
 
 export function placeStartingCopies(state: Session, actor: Actor, championId: string, copies: number): void {
   if (state.available[championId] < copies) throw new RangeError('Starting ownership exceeds champion availability');
-  const boardEmpty = actor.board.slice(0, actor.level).filter(unit => unit === null).length;
+  let boardEmpty = actor.level - countBoard(actor);
   const benchEmpty = actor.bench.filter(unit => unit === null).length;
   const copiesAsUnits = Math.floor(copies / 9) + Math.floor((copies % 9) / 3) + (copies % 3);
   if (copiesAsUnits > boardEmpty + benchEmpty) throw new RangeError('Starting ownership exceeds inventory capacity');
@@ -36,11 +36,11 @@ export function placeStartingCopies(state: Session, actor: Actor, championId: st
   for (const stars of [3, 2, 1] as const) {
     const value = copiesForStars(stars);
     while (copies >= value) {
-      const nextBoard = actor.board.indexOf(null);
-      const onBoard = nextBoard >= 0 && nextBoard < actor.level;
+      const onBoard = boardEmpty > 0;
       const zone = onBoard ? 'board' : 'bench';
-      const index = onBoard ? nextBoard : actor.bench.indexOf(null);
+      const index = actor[zone].indexOf(null);
       actor[zone][index] = { championId, stars };
+      if (onBoard) boardEmpty--;
       state.available[championId] -= value;
       copies -= value;
     }

@@ -12,7 +12,7 @@ import { ReportCoaching } from './report-coaching';
 import { ReportHero } from './report-hero';
 import { HISTORY_ID } from './report-history';
 import { ReportPool } from './report-pool';
-import { ReportStats } from './report-stats';
+import { ReportItemPractice, ReportStats } from './report-stats';
 import { ReportTargets } from './report-targets';
 import './report.css';
 
@@ -82,6 +82,7 @@ export function AcademyReport({ session, report, unlockedBadges = [], onReplay, 
         onReplay={onReplay} onSetup={onSetup} onHistory={showHistory} />
       <ReportBadges unlocked={unlockedBadges} />
       <ReportStats report={report} />
+      {report.items && session.items && <ReportItemPractice report={report.items} definitions={session.items.definitions} />}
       <div className="rr-split rr-split-chart">
         <ReportChart session={session} report={report} />
         <ReportCoaching session={session} report={report} />

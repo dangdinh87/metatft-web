@@ -1,6 +1,8 @@
 import { getPoolSnapshot } from './engine';
+import { academyLootRestAt } from './arena-loot';
 import { copiesForStars } from './inventory';
 import { interestFor, SET19_ECONOMY } from './rules';
+import { hashSeed } from './seed';
 import type { Session, TrainingScenario } from './types';
 
 function median(values: readonly number[]): number | null {
@@ -22,7 +24,12 @@ export function gradeFor(score: number | null): Grade | null {
 
 /** Runs of the same challenge share this key; it must match what `recordAcademySession` stores as `comparison`. */
 export function comparisonKey(scenario: TrainingScenario): string {
-  return JSON.stringify({ ...scenario, seed: undefined });
+  if (!scenario.itemSetup) return JSON.stringify({ ...scenario, seed: undefined });
+  const { catalog, reforgePools, ...itemSetup } = scenario.itemSetup;
+  // Catalog descriptions and icons do not change scenario identity or belong in the history store.
+  const rules = reforgePools || itemSetup.armories?.length || itemSetup.goldenRemoverConvertsTo ? 'items-v2' : 'items-v1';
+  const poolSignature = reforgePools && hashSeed(JSON.stringify(Object.entries(reforgePools).sort(([left], [right]) => left.localeCompare(right))));
+  return JSON.stringify({ ...scenario, seed: undefined, itemSetup: { ...itemSetup, rules, patch: catalog[0]?.patch, poolSignature } });
 }
 
 /** Best score among earlier runs of the same challenge under the same rules, or null for a first attempt. */
@@ -41,6 +48,38 @@ export function previousBest(
 
 /** Slowest first purchase of a target worth coaching, in ms. */
 export const SLOW_FIRST_BUY_MS = 1_500;
+
+function buildItemReport(state: Session) {
+  const items = state.items;
+  if (!items) return undefined;
+  const board = state.player.board;
+  const goals = (state.scenario.itemSetup?.equipmentTargets ?? []).map(goal => {
+    const counts = [...state.player.board, ...state.player.bench].flatMap(unit => {
+      if (!unit?.instanceId || unit.championId !== goal.championId || unit.stars < (goal.minStars ?? 1)) return [];
+      const available = items.equipped[unit.instanceId]?.map(item => item.itemId) ?? [];
+      return [goal.itemIds.filter(itemId => {
+        const found = available.indexOf(itemId);
+        if (found < 0) return false;
+        available.splice(found, 1);
+        return true;
+      }).length];
+    });
+    return { championId: goal.championId, equipped: Math.max(0, ...counts), required: goal.itemIds.length };
+  });
+  const boardTargets = state.scenario.targetIds.filter(id => board.some(unit => unit?.championId === id
+    && unit.stars >= state.scenario.targetStars)).length;
+  const lootDelays = items.pickups.map(({ id, elapsedMs }) =>
+    Math.max(0, elapsedMs - academyLootRestAt(state.scenario.itemSetup?.arenaLoot?.[id] ?? 0)));
+  return {
+    ...items.metrics, goals, boardTargets, targetCount: state.scenario.targetIds.length, deliberateSkips: state.metrics.deliberateSkips,
+    remainingMs: Math.max(0, (state.scenario.durationMs ?? state.elapsedMs) - state.elapsedMs),
+    inventory: items.inventory.map(item => item.itemId),
+    unresolvedRewards: items.orbs.filter(orb => !orb.collected).length + items.armories.filter(armory => armory.status !== 'resolved').length,
+    groundDropsLeft: items.orbs.filter(orb => !orb.collected).length + items.armories.filter(armory => armory.status === 'ready').length,
+    medianPickupDelayMs: median(lootDelays), lastPickupAtMs: items.pickups.at(-1)?.elapsedMs ?? null,
+    selectedItems: items.armories.flatMap(armory => armory.chosenItemId ? [armory.chosenItemId] : []),
+  };
+}
 
 export function buildReport(state: Session) {
   const { metrics, scenario } = state;
@@ -75,7 +114,9 @@ export function buildReport(state: Session) {
     - Math.min(20, 5 * resourceFailures),
   ));
   const reactionTimes = metrics.reactionTimesMs;
+  const items = buildItemReport(state);
   return {
+    ...(items && { items }),
     durationMs: state.elapsedMs,
     rolls: metrics.rolls,
     goldSpent: metrics.goldSpent,

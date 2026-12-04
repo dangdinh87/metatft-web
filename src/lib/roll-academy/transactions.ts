@@ -1,4 +1,5 @@
 import { copiesForStars, placePurchase, planPurchase } from './inventory';
+import { planAcademyItemPurchase, planAcademyItemSale } from './item-system';
 import type { AcademyRules, ActionResult, Actor, AcademyUnit, Session, UnitLocation } from './types';
 
 function validLocation(actor: Actor, location: UnitLocation): boolean {
@@ -13,10 +14,13 @@ export function buyOffer(state: Session, actor: Actor, index: number): ActionRes
   if (actor.gold < cost) return { ok: false, reason: 'gold' };
   const placement = planPurchase(actor, offer.championId);
   if (!placement) return { ok: false, reason: 'bench' };
+  const itemPlan = state.items && actor === state.player ? planAcademyItemPurchase(state, state.items, offer.championId, placement) : undefined;
+  if (itemPlan && !itemPlan.ok) return itemPlan;
 
   actor.gold -= cost;
   actor.shop[index] = null;
-  placePurchase(actor, offer.championId, placement);
+  placePurchase(actor, offer.championId, placement, itemPlan?.instanceId);
+  if (itemPlan) state.items = itemPlan.items;
   return { ok: true };
 }
 
@@ -30,9 +34,13 @@ export function sellUnit(state: Session, actor: Actor, at: UnitLocation): Action
   if (!validLocation(actor, at)) return { ok: false, reason: 'invalid' };
   const unit = actor[at.zone][at.index];
   if (!unit) return { ok: false, reason: 'empty' };
+  const itemPlan = state.items && actor === state.player && unit.instanceId ? planAcademyItemSale(state.items, unit.instanceId) : undefined;
+  if (itemPlan && !itemPlan.ok) return itemPlan;
+
   actor[at.zone][at.index] = null;
   state.available[unit.championId] += copiesForStars(unit.stars);
   actor.gold += sellValue(state, unit);
+  if (itemPlan) state.items = itemPlan.items;
   return { ok: true };
 }
 

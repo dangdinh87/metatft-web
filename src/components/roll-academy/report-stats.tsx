@@ -2,7 +2,9 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { buildReport } from '../../lib/roll-academy/report';
+import type { AcademyItemDefinition } from '../../lib/roll-academy/types';
 import { TftGoldStackIcon } from '../common/TftIcons';
+import { useAcademyNames } from './academy-display';
 
 type Report = ReturnType<typeof buildReport>;
 
@@ -46,4 +48,44 @@ export function ReportStats({ report }: { report: Report }) {
         tip={tx('Targets you could afford and fit, but left behind.', 'Tướng mục tiêu đủ vàng, đủ chỗ mà bạn vẫn để trôi.')} />
     </div>
   );
+}
+
+export function ReportItemPractice({ report, definitions }: {
+  report: NonNullable<Report['items']>; definitions: Readonly<Record<string, AcademyItemDefinition>>;
+}) {
+  const name = useAcademyNames();
+  const seconds = useSeconds();
+  const itemName = (id: string) => definitions[id] ? tx(definitions[id].nameEn, definitions[id].name) : id;
+  const counters = [
+    [tx('Loot collected', 'Cầu và hộp đã nhặt'), report.orbsCollected + report.armoriesOpened], [tx('Loot gold', 'Vàng từ phần thưởng'), report.lootGold],
+    [tx('Drops left', 'Cầu và hộp chưa nhặt'), report.groundDropsLeft],
+    [tx('Typical time after landing', 'Thời gian nhặt sau khi rơi'), seconds(report.medianPickupDelayMs)],
+    [tx('Last pickup at', 'Nhặt lần cuối lúc'), seconds(report.lastPickupAtMs)],
+    [tx('Armory picks', 'Đồ đã chọn trong rương'), `${report.armoryItemsChosen}/${report.armoriesOpened}`],
+    [tx('Items crafted', 'Đồ đã ghép'), report.itemsCombined], [tx('Items equipped', 'Đồ đã gắn'), report.itemsEquipped],
+    [tx('Invalid equips', 'Lần gắn đồ bị từ chối'), report.invalidEquips], [tx('Unit moves', 'Lượt di chuyển tướng'), report.unitMoves],
+    [tx('Reforges', 'Lượt dùng Búa Rèn'), report.reforges], [tx('Golden remover uses', 'Lượt dùng Nam Châm Hoàng Kim'), report.goldenRemoverUses],
+    [tx('Consumables used', 'Vật phẩm tiêu hao đã dùng'), report.consumableUses],
+    [tx('Star upgrades', 'Lượt nâng sao'), report.starsGained], [tx('Refused actions', 'Thao tác bị từ chối'), report.invalidActions],
+    [tx('Resource limits', 'Từ chối do thiếu tài nguyên'), report.resourceRefusals],
+    [tx('Intentional skips', 'Lượt chủ động bỏ qua'), report.deliberateSkips], [tx('Rewards left', 'Phần thưởng chưa xử lý'), report.unresolvedRewards],
+    [tx('Board targets', 'Tướng mục tiêu trên sân'), `${report.boardTargets}/${report.targetCount}`],
+    [tx('Time left', 'Thời gian còn lại'), seconds(report.remainingMs)],
+  ] as const;
+  return <section className="rr-item-practice" data-item-practice-report aria-labelledby="rr-item-title">
+    <h2 id="rr-item-title">{tx('Realistic Roll Down', 'Roll thực chiến')}</h2>
+    <dl>{counters.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {report.goals.length > 0 && <div>
+      <h3>{tx('Equipment goals', 'Mục tiêu trang bị')}</h3>
+      <ul>{report.goals.map(goal => <li key={goal.championId}>{name(goal.championId)} · {goal.equipped}/{goal.required}</li>)}</ul>
+    </div>}
+    {report.selectedItems.length > 0 && <div>
+      <h3>{tx('Selected rewards', 'Đồ đã chọn')}</h3>
+      <p>{report.selectedItems.map(itemName).join(' · ')}</p>
+    </div>}
+    <div>
+      <h3>{tx('Items left in inventory', 'Đồ còn trong kho')}</h3>
+      <p>{report.inventory.length ? report.inventory.map(itemName).join(' · ') : tx('Empty', 'Trống')}</p>
+    </div>
+  </section>;
 }

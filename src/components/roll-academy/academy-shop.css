@@ -29,6 +29,8 @@
 .ra2-xp .ra2-meter { height:6px; border-radius:9px; background:rgba(255,255,255,.08); --fill:#7cb8f0; }
 .ra2-xp .ra2-meter i { border-radius:9px; }
 .ra2-odds-stack { display:grid; }
+.ra2-odds-label { grid-area:1/1; color:#c3cbda; font-size:clamp(9px,1.35vh,11px); white-space:nowrap; }
+.ra2-odds-label ~ .ra2-odds { grid-area:2/1; }
 .ra2-odds { grid-area:1/1; display:flex; gap:clamp(8px,.9vw,12px); font-size:clamp(12px,1.9vh,14px); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .ra2-round[data-motion="true"] .ra2-odds:not([data-ghost]) { animation:ra2-odds-in .24s ease-out; }
 .ra2-odds[data-ghost] { animation:ra2-odds-out .24s ease-out both; }

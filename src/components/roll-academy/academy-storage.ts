@@ -2,7 +2,7 @@ import {
   BADGE_IDS, CHALLENGE_KEYS, emptyBadgeProgress, evaluateRun, type BadgeId, type BadgeProgress, type RunFacts,
 } from '../../lib/roll-academy/achievements';
 import { DEFAULT_ARENA_ID, isArenaId } from '../../lib/roll-academy/arenas';
-import type { buildReport } from '../../lib/roll-academy/report';
+import { comparisonKey, type buildReport } from '../../lib/roll-academy/report';
 import type { createSession } from '../../lib/roll-academy/engine';
 import { TACTICIANS, isTacticianId } from '../../lib/roll-academy/tacticians';
 import { isMusicTrackId, type MusicTrackId } from './academy-music';
@@ -190,7 +190,7 @@ export function recordAcademySession(id: string, session: Session, report: Repor
     completionPct: report.completionPct,
     rolls: report.rolls,
     // Compare runs by their rules, not the random seed (a fresh seed per start would never match)
-    comparison: JSON.stringify({ ...session.scenario, seed: undefined }),
+    comparison: comparisonKey(session.scenario),
   };
   const next = [entry, ...entries.filter((stored) => stored.id !== id)].slice(0, HISTORY_LIMIT);
   writeStorage(HISTORY_KEY, next);

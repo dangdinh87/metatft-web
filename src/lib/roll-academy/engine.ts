@@ -1,4 +1,5 @@
 import { copiesForStars, getOwnedCopies, planPurchase } from './inventory';
+import { applyAcademyItemAction, createAcademyItems, placeAcademyItemStarters, planAcademyItemPurchase } from './item-system';
 import { createActor, createOpponents, placeStartingCopies, playOpponentTurn } from './opponents';
 import { buildScenario } from './scenarios';
 import { ACADEMY_COSTS, replaceShop } from './shop';
@@ -95,12 +96,15 @@ export function createSession(rules: AcademyRules, roster: readonly AcademyChamp
     }
     available[id] -= copies;
   }
+  if (scenario.itemSetup) placeAcademyItemStarters(state);
   for (const [id, copies] of Object.entries(scenario.ownedCopies).sort()) {
     if (!Object.prototype.hasOwnProperty.call(available, id) || !Number.isInteger(copies) || copies < 0 || copies > available[id]) {
       throw new RangeError(`Invalid starting ownership: ${id}`);
     }
     placeStartingCopies(state, state.player, id, copies);
   }
+  const items = createAcademyItems(state);
+  if (items) state.items = items;
 
   state.opponents = createOpponents(state);
   state.initialAvailable = { ...available };
@@ -128,14 +132,16 @@ function accountForDepartingOffers(state: Session, isManualRefresh: boolean): vo
   // Only offers the player still needed count: skipped offers and units already at the star goal
   // are not "a buyable target left behind"
   const refreshGoal = copiesForStars(state.scenario.targetStars);
-  if (isManualRefresh && candidates.some(offer => offer
-    && !offer.skipped
-    && (state.scenario.mode === 'reaction' || getOwnedCopies(state.player, offer.championId) < refreshGoal)
-    && state.player.gold >= state.champions[offer.championId].cost
-    && planPurchase(state.player, offer.championId) !== null)) {
+  if (isManualRefresh && candidates.some(offer => {
+    if (!offer || offer.skipped || state.player.gold < state.champions[offer.championId].cost
+      || (state.scenario.mode !== 'reaction' && getOwnedCopies(state.player, offer.championId) >= refreshGoal)) return false;
+    const placement = planPurchase(state.player, offer.championId);
+    return placement !== null && (!state.items || planAcademyItemPurchase(state, state.items, offer.championId, placement).ok);
+  })) {
     state.metrics.refreshesWithBuyableTarget++;
   }
   const hypothetical = cloneActor(state.player);
+  const hypotheticalState = { ...state, player: hypothetical };
   const goal = copiesForStars(state.scenario.targetStars);
   for (let slot = 0; slot < state.player.shop.length; slot++) {
     const offer = state.player.shop[slot];
@@ -144,7 +150,7 @@ function accountForDepartingOffers(state: Session, isManualRefresh: boolean): vo
     if (offer.skipped) state.metrics.deliberateSkips++;
     else if (state.scenario.mode !== 'reaction' && getOwnedCopies(hypothetical, offer.championId) >= goal) {
       state.metrics.surplusTargetOffers++;
-    } else if (buyOffer(state, hypothetical, slot).ok) {
+    } else if (buyOffer(hypotheticalState, hypothetical, slot).ok) {
       state.metrics.targetsMissed++;
       counter.missed++;
     } else state.metrics.unavailableTargetOffers++;
@@ -207,6 +213,13 @@ function applyPlayerAction(state: Session, action: AcademyAction): ActionResult 
       return sellUnit(state, state.player, action.at);
     case 'move':
       return moveUnit(state.player, action.from, action.to);
+    case 'equipItem':
+    case 'useItem':
+    case 'combineItems':
+    case 'collectLoot':
+    case 'openArmory':
+    case 'chooseArmoryItem':
+      return applyAcademyItemAction(state, action);
     case 'toggleLock':
       state.player.locked = !state.player.locked;
       return OK;
@@ -282,11 +295,24 @@ export function applyAction(state: Session, action: AcademyAction, elapsedMs = s
   };
   runScheduledTurns(next, time);
   if (action.type === 'advance') return next;
-  const before = { subject: actionSubject(next, action), bought: next.metrics.targetsBought, missed: next.metrics.targetsMissed };
+  const before = { subject: actionSubject(next, action), bought: next.metrics.targetsBought, missed: next.metrics.targetsMissed, gold: next.player.gold };
   const result = next.status === 'finished' ? { ok: false, reason: 'finished' } as const : applyPlayerAction(next, action);
   if (!result.ok) {
     if (result.reason === 'bench') next.metrics.benchFullAttempts++;
     if (result.reason === 'gold' && action.type === 'buy') next.metrics.insufficientGoldAttempts++;
+    if (next.items && next.status === 'active') {
+      const metrics = next.items.metrics;
+      const resourceRefusal = result.reason === 'gold' || result.reason === 'bench' || result.reason === 'board' || result.reason === 'itemCapacity';
+      next.items = { ...next.items, metrics: {
+        ...metrics,
+        invalidActions: metrics.invalidActions + 1,
+        invalidEquips: metrics.invalidEquips + (action.type === 'equipItem' ? 1 : 0),
+        resourceRefusals: metrics.resourceRefusals + (resourceRefusal ? 1 : 0),
+      } };
+    }
+  } else if (next.items && action.type === 'move' && (action.from.zone !== action.to.zone || action.from.index !== action.to.index)) {
+    const metrics = next.items.metrics;
+    next.items = { ...next.items, metrics: { ...metrics, unitMoves: metrics.unitMoves + 1 } };
   }
   next.lastResult = result;
   const event = result.ok ? timelineEvent(next, action, before) : null;

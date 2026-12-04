@@ -49,9 +49,9 @@ export function planPurchase(actor: Actor, championId: string): PurchasePlacemen
   return index < 0 ? null : { to: { zone: 'bench', index }, removed: [], stars: 1 };
 }
 
-export function placePurchase(actor: Actor, championId: string, placement: PurchasePlacement): void {
+export function placePurchase(actor: Actor, championId: string, placement: PurchasePlacement, instanceId?: string): void {
   for (const { zone, index } of placement.removed) actor[zone][index] = null;
-  actor[placement.to.zone][placement.to.index] = { championId, stars: placement.stars };
+  actor[placement.to.zone][placement.to.index] = { championId, stars: placement.stars, ...(instanceId ? { instanceId } : {}) };
 }
 
 export interface StarUpPreview {

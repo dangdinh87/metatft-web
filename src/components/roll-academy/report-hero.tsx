@@ -58,7 +58,8 @@ export const ReportHero = forwardRef<HTMLHeadingElement, {
       </span>
       <div className="rr-hero-body">
         <div className="rr-hero-title">
-          <h2 ref={headingRef} tabIndex={-1}>{challengeTitle(scenario.mode, scenario.targetIds, day)}</h2>
+          <h2 ref={headingRef} tabIndex={-1}>{session.items
+            ? tx('Realistic Roll Down', 'Roll thực chiến') : challengeTitle(scenario.mode, scenario.targetIds, day)}</h2>
           <p>
             {report.finishReason === 'timer' ? tx('Time expired', 'Hết giờ') : tx('Ended early', 'Kết thúc sớm')}
             {' · '}
