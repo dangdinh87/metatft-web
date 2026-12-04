@@ -41,7 +41,7 @@ import { FittedTraitRow } from './fitted-trait-row';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
-import { RevealRow, SortDirectionButton, TierStrip } from './comp-list-ui';
+import { RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
@@ -1321,6 +1321,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
             <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words" title={localized.name}>
               {localized.name}
+              {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
             </h2>
             {/* One line of trait crests; extras collapse into "+N" */}
             {/* As many crests as the column fits; the rest collapse into "+N" (measured, never clipped) */}

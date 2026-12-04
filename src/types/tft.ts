@@ -265,6 +265,8 @@ export interface MetaComp {
   curated?: boolean;
   /** S+ from the daily pick (our numbers + public tier-list consensus, src/lib/consensus); set at read time */
   consensusPick?: boolean;
+  /** Tier rose / fell since yesterday's 06:00 snapshot (src/lib/stats/tier-history.ts); set at read time */
+  tierMove?: 'up' | 'down';
   playstyle: PlaystyleTag;
   difficulty: 'Dễ' | 'Trung bình' | 'Khó';
   contested?: 'Cao' | 'Trung bình' | 'Thấp';

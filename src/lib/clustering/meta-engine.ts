@@ -93,6 +93,7 @@ import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '..
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
 import { readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
+import { applyTierMoves } from '../stats/tier-history';
 import {
   computeDerivedTags,
   computePatchTrend,
@@ -1395,9 +1396,15 @@ export async function getClusteredMetaComps(
   options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' }
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
   const [res, overlay] = await Promise.all([loadClusteredMetaComps(db, options), readSplusOverlay(db)]);
-  if (overlay.picks.length === 0 && Object.keys(overlay.consensus).length === 0) return res;
-  const nudged = applyConsensusTiers(res.comps, overlay.consensus);
-  return { ...res, comps: applySplusPicks(nudged, overlay.picks).sort(compareCompsForTierList) };
+  let comps = res.comps;
+  if (overlay.picks.length > 0 || Object.keys(overlay.consensus).length > 0) {
+    comps = applySplusPicks(applyConsensusTiers(comps, overlay.consensus), overlay.picks).sort(compareCompsForTierList);
+  }
+  // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
+  if (parseRankBracket(options?.tier) === DEFAULT_RANK_BRACKET) {
+    comps = await applyTierMoves(db, options?.region || 'VN2', comps);
+  }
+  return comps === res.comps ? res : { ...res, comps };
 }
 
 /**

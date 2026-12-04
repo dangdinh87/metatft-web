@@ -45,6 +45,33 @@ export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {
   );
 };
 
+/** Path of the TFT client's own up arrow (rcp-fe-lol-tft/images/tft_up_arrow.svg, CommunityDragon) */
+const TFT_UP_ARROW_PATH =
+  'M31,26.6l5-5.1L20,5L4,21.5l5.1,5.3L20,16L31,26.6z M27.9,29.9L24,34l-4-4.1L16,34l-4-4.1l8-8.3L27.9,29.9z';
+
+/**
+ * Tier moved since yesterday: the game's gold double chevron (up), turned over in red (down). Direction
+ * only, no "from" tier (owner's call). Shown right after the comp name.
+ */
+export const TierMoveIcon: React.FC<{ move: 'up' | 'down' }> = ({ move }) => {
+  const up = move === 'up';
+  const label = up ? tx('Tier up since yesterday', 'Lên bậc so với hôm qua') : tx('Tier down since yesterday', 'Xuống bậc so với hôm qua');
+  return (
+    <HintTooltip label={label}>
+      <span role="img" aria-label={label} className="inline-flex align-[-1px] ml-1.5">
+        <svg
+          viewBox="0 0 40 40"
+          aria-hidden="true"
+          className={`w-3 h-3 ${up ? '' : 'rotate-180'}`}
+          style={{ color: up ? '#C8AA6E' : '#F87171' }}
+        >
+          <path fill="currentColor" fillRule="evenodd" d={TFT_UP_ARROW_PATH} />
+        </svg>
+      </span>
+    </HintTooltip>
+  );
+};
+
 /** Title of a section inside an open comp's drawer: one neutral style for every tab (13px semibold). */
 export const DrawerSectionTitle: React.FC<{ children: React.ReactNode; note?: React.ReactNode }> = ({ children, note }) => (
   <h3 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[13px] font-semibold leading-tight text-[#E5E7EB]">

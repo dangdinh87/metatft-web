@@ -32,6 +32,7 @@ import {
   rebuildRegionAnalytics,
 } from '../src/lib/clustering/meta-engine';
 import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates';
+import { captureTierSnapshot } from '../src/lib/stats/tier-history';
 import { crawlBudgetsForTick, pruneOldMatches, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
@@ -1413,6 +1414,13 @@ async function runDailySplusAndNotify(env: WorkerEnv, notify: boolean) {
   const db = createD1Adapter(env.DB);
   const { comps } = await getClusteredMetaComps(db, { region: 'GLOBAL' });
   const result = await runDailySplus(db, comps);
+  // Morning run: snapshot every server's tier list (after today's S+ and site nudges) for the up/down arrows
+  if (notify) {
+    for (const region of [...SUPPORTED_REGIONS, 'GLOBAL'] as const) {
+      const { comps: list } = await getClusteredMetaComps(db, { region }).catch(() => ({ comps: [] as MetaComp[] }));
+      if (list.length > 0) await captureTierSnapshot(db, region, list).catch(() => undefined);
+    }
+  }
   if (notify) {
     await sendTelegramMessage(
       { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
