@@ -26,10 +26,10 @@ export interface Set19SeoCopy {
 
 export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
   vi: {
-    title: 'ĐTCL Mùa 19: Mở Khóa Tướng, Điều Kiện & Ngày Ra Mắt',
+    title: 'Meta TFT Set 19 - ĐTCL Mùa 19: Mở Khóa Tướng & Ngày Ra Mắt',
     description: (locked) =>
-      `ĐTCL Mùa 19 Nhạc Hội Muôn Màu ra mắt 2/12/2026: điều kiện mở khóa ${locked} tướng, Nhiệm Vụ Kim Cương, tộc hệ ban nhạc K/DA, Pentakill, Heartsteel.`,
-    h1: 'ĐTCL Mùa 19: Nhạc Hội Muôn Màu',
+      `ĐTCL Mùa 19 (TFT Set 19) Nhạc Hội Muôn Màu ra mắt 2/12/2026: điều kiện mở khóa ${locked} tướng, Nhiệm Vụ Kim Cương, tộc hệ ban nhạc K/DA, Pentakill, Heartsteel.`,
+    h1: 'ĐTCL Mùa 19 (TFT Set 19): Nhạc Hội Muôn Màu',
     intro: (units, locked) =>
       `Mùa 19 Đấu Trường Chân Lý (Nhạc Hội Muôn Màu, Prismatic Tour) ra mắt ngày 2/12/2026 với chủ đề lễ hội âm nhạc. Mùa này có ${units} đơn vị, trong đó ${locked} tướng phải mở khóa bằng nhiệm vụ ngay trong trận. Trang này liệt kê điều kiện mở khóa từng tướng và cho bạn đánh dấu tiến độ.`,
     provisional: 'Điều kiện mở khóa theo dữ liệu máy chủ thử nghiệm (PBE) hiện tại, chưa phải ghi chú chính thức của bản 19.1, và có thể thay đổi theo các bản cập nhật.',
