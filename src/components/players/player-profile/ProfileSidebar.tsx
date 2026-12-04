@@ -5,7 +5,7 @@ import { tx } from '../../../lib/i18n/tx';
 import { ChampPortrait } from '../../common/ChampPortrait';
 import { EntityLink } from '../../common/EntityLink';
 import { TraitBadge } from '../../common/TraitBadge';
-import { ItemTooltipTrigger, TraitTooltipTrigger } from '../../common/TftTooltip';
+import { ItemTooltipTrigger } from '../../common/TftTooltip';
 import type { ProfileFacts } from './profile-stats';
 import { top4Streak } from './profile-stats';
 import { PLACE_BG, PlaceChip } from './place-chip';
@@ -230,8 +230,9 @@ export const ProfileSidebar: React.FC<Props> = ({ recent, facts, leaks, compLabe
           <h2 className={title}>{tx('Most activated traits', 'Tộc/hệ hay kích hoạt')}</h2>
           <div className="mt-2.5 grid grid-cols-2 gap-1.5">
             {facts.traits.slice(0, 6).map((t) => (
-              <TraitTooltipTrigger key={t.sample.trait.apiName} traitNameOrId={t.sample.trait.name}>
+              // The badge carries its own tooltip on the crest; the rest of the tile is just the link
                 <EntityLink
+                  key={t.sample.trait.apiName}
                   kind="trait"
                   id={t.sample.trait.apiName}
                   className="flex min-w-0 items-center gap-2 rounded-[8px] bg-[#1F222B] p-2 transition-colors hover:bg-[#262A34] cursor-pointer"
@@ -244,7 +245,6 @@ export const ProfileSidebar: React.FC<Props> = ({ recent, facts, leaks, compLabe
                     </span>
                   </span>
                 </EntityLink>
-              </TraitTooltipTrigger>
             ))}
           </div>
         </section>

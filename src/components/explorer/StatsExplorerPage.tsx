@@ -73,12 +73,15 @@ const ResilientEntityImg: React.FC<{
   style?: React.CSSProperties;
   fallbackClassName?: string;
   fallbackText?: string;
-}> = ({ src, alt, className, style, fallbackClassName, fallbackText }) => {
+  /** Marks this image as the only part of its row that opens the row's tooltip */
+  'data-tooltip-hotspot'?: boolean;
+}> = ({ src, alt, className, style, fallbackClassName, fallbackText, 'data-tooltip-hotspot': hotspot }) => {
   const { resolvedSrc, err, retrying, retryCount, handleError } = useResilientImg(src);
   if (!resolvedSrc || err || retrying) {
     const label = (fallbackText ?? alt.slice(0, 2)).toUpperCase();
     return (
       <span
+        data-tooltip-hotspot={hotspot || undefined}
         style={style}
         className={
           fallbackClassName ||
@@ -99,6 +102,7 @@ const ResilientEntityImg: React.FC<{
       onError={handleError}
       className={className}
       style={style}
+      data-tooltip-hotspot={hotspot || undefined}
     />
   );
 };
@@ -303,11 +307,13 @@ const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
                   onClick={() => openEntityDetail('augment', aug.apiName)}
                   className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#1F222B] transition-colors cursor-pointer group"
                 >
-                  <ResilientEntityImg
-                    src={aug.icon}
-                    alt={locName(aug)}
-                    className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
-                  />
+                  <span data-tooltip-hotspot className="contents">
+                    <ResilientEntityImg
+                      src={aug.icon}
+                      alt={locName(aug)}
+                      className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
+                    />
+                  </span>
                   <div className="min-w-0">
                     <div className="font-bold text-[13px] text-[#F8FAFC] group-hover:text-[#D4A853] truncate leading-tight">
                       <EntityLink kind="augment" id={aug.apiName}>
@@ -817,6 +823,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             className="inline-flex flex-col items-center gap-1 rounded-[4px] hover:brightness-125 transition-[filter] cursor-pointer"
           >
             <ResilientEntityImg
+              data-tooltip-hotspot
               src={pairedItem.icon}
               alt={locName(pairedItem)}
               className="w-6 h-6 rounded-[3px] object-cover shrink-0"
@@ -1114,6 +1121,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   <ChampionTooltipTrigger champId={activeCondChamp.apiName}>
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] font-bold text-[#F8FAFC]">
                       <ChampionImage
+                        data-tooltip-hotspot
                         championId={activeCondChamp.apiName}
                         kind="portrait"
                         alt={locName(activeCondChamp)}
@@ -1133,6 +1141,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] font-bold text-[#D4A853]">
                       {activeCondTrait.icon && (
                         <ResilientEntityImg
+                          data-tooltip-hotspot
                           src={activeCondTrait.icon}
                           alt={locName(activeCondTrait)}
                           className="w-3.5 h-3.5 object-contain brightness-125 shrink-0"
@@ -1152,6 +1161,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   <ItemTooltipTrigger itemId={activeCondItem.apiName}>
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#181B22] font-bold text-[#F8FAFC]">
                       <ResilientEntityImg
+                        data-tooltip-hotspot
                         src={activeCondItem.icon}
                         alt={locName(activeCondItem)}
                         className="w-4 h-4 rounded-[2px] object-cover shrink-0"
@@ -1279,6 +1289,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                 <ChampionTooltipTrigger champId={ch.apiName}>
                                   <div className="flex items-center gap-2.5 min-w-0">
                                     <div
+                                      data-tooltip-hotspot
                                       className="w-9 h-9 rounded-[6px] overflow-hidden shrink-0 relative bg-[#111318]"
                                       style={{ border: `1.5px solid ${cc.border}` }}
                                     >
@@ -1342,6 +1353,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                               <ItemTooltipTrigger itemId={it.apiName}>
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <ResilientEntityImg
+                                    data-tooltip-hotspot
                                     src={it.icon}
                                     alt={locName(it)}
                                     className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
@@ -1390,7 +1402,9 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                               <div className="flex items-center justify-between gap-2">
                                 <TraitTooltipTrigger traitNameOrId={tr.name}>
                                   <div className="flex items-center gap-2.5 min-w-0">
-                                    <TraitHexCrest icon={tr.icon} label={locName(tr)} size={30} />
+                                    <span data-tooltip-hotspot className="contents">
+                                      <TraitHexCrest icon={tr.icon} label={locName(tr)} size={30} />
+                                    </span>
                                     <div className="min-w-0">
                                       <div className="font-bold text-[#F8FAFC] group-hover:text-[#D4A853] truncate leading-tight">
                                         <EntityLink kind="trait" id={row.id}>
@@ -1438,6 +1452,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                               <AugmentTooltipTrigger augmentId={aug.apiName}>
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <ResilientEntityImg
+                                    data-tooltip-hotspot
                                     src={aug.icon}
                                     alt={locName(aug)}
                                     className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"

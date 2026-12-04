@@ -626,6 +626,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                 >
                   {sib.icon && (
                     <img
+                      data-tooltip-hotspot
                       src={sib.icon}
                       alt=""
                       className="w-3.5 h-3.5 object-contain brightness-125"
@@ -724,7 +725,9 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({
                     className={`mt-2 w-full flex items-center justify-between gap-2.5 p-2 rounded-[8px] bg-white/[0.04] hover:bg-white/[0.08] text-left cursor-pointer transition-colors`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <ItemIcon itemId={traitEmblem.apiName} size="md" showTooltip={false} />
+                      <span data-tooltip-hotspot className="contents">
+                        <ItemIcon itemId={traitEmblem.apiName} size="md" showTooltip={false} />
+                      </span>
                       <span className="min-w-0">
                         <span className="block text-[12px] font-semibold text-[#F3F4F6] truncate">
                           {locName(traitEmblem)}

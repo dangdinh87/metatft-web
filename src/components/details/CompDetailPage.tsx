@@ -1480,6 +1480,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                     className={`${WELL} group flex cursor-pointer items-center gap-2.5 p-2`}
                   >
                     <img
+                      data-tooltip-hotspot
                       src={aug.icon}
                       alt={locName(aug)}
                       className="h-8 w-8 shrink-0 rounded-[6px] bg-[#181B22] object-cover"

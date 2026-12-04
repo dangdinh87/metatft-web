@@ -1433,6 +1433,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                           className="w-full flex flex-col items-stretch gap-1 cursor-pointer group text-center"
                         >
                           <div
+                            data-tooltip-hotspot
                             className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-[#111318] transition-[border-color] duration-150"
                             style={{
                               border: `1.5px solid ${isPending ? '#F3F4F6' : rarity.border}`,

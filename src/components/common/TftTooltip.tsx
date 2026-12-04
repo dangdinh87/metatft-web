@@ -181,6 +181,22 @@ function resolveAnchorRect(
 const MAX_TOOLTIP_DEPTH = 1;
 
 /**
+ * A trigger that wraps a whole row (icon + name + numbers) opens only over the element marked with
+ * this attribute, usually the icon: hovering the text next to it must not pop a tooltip.
+ * Triggers with no marked element keep the old behaviour (the whole wrapped content is live).
+ */
+export const TOOLTIP_HOTSPOT_ATTR = 'data-tooltip-hotspot';
+const HOTSPOT_SELECTOR = `[${TOOLTIP_HOTSPOT_ATTR}]`;
+
+/** null = the trigger has no hotspot (whole content live); otherwise the hotspot under the pointer, or false. */
+function hotspotUnder(wrap: HTMLElement | null, target: EventTarget | null): HTMLElement | false | null {
+  if (!wrap || !wrap.querySelector(HOTSPOT_SELECTOR)) return null;
+  if (!(target instanceof Element)) return false;
+  const hit = target.closest(HOTSPOT_SELECTOR) as HTMLElement | null;
+  return hit && wrap.contains(hit) ? hit : false;
+}
+
+/**
  * Handoff between tooltips of the same depth (Blitz / Tippy-singleton feel): when one closes because
  * the pointer moved to another trigger, the next one opens without the hover delay and glides from
  * the old box to its own spot (FLIP on transform) instead of fading out and popping back in.
@@ -234,6 +250,8 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   const instanceIdRef = useRef<symbol>(Symbol('tft-tooltip'));
 
   const wrapRef = useRef<HTMLSpanElement | null>(null);
+  /** What the popover sits against: the hovered hotspot, else the whole trigger. */
+  const anchorElRef = useRef<HTMLElement | null>(null);
   const popRef = useRef<HTMLDivElement | null>(null);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -538,13 +556,25 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       }
       return;
     }
+    const hotspot = hotspotUnder(wrapRef.current, e.target);
+    if (hotspot === false) {
+      // Pointer is on the row but off the icon: behave as if it left the trigger
+      inTriggerRef.current = false;
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+        openTimerRef.current = null;
+      }
+      if (open) scheduleClose(120);
+      return;
+    }
+    anchorElRef.current = hotspot ?? wrapRef.current;
     native.__tftTooltipClaimedDepth = depth;
     pointerRef.current = { x: e.clientX, y: e.clientY };
     inTriggerRef.current = true;
     cancelCloseTimer();
 
     if (open) {
-      const nextRect = resolveAnchorRect(wrapRef.current, pointerRef.current, depth);
+      const nextRect = resolveAnchorRect(anchorElRef.current, pointerRef.current, depth);
       if (nextRect) setAnchorRect(nextRect);
       return;
     }
@@ -557,7 +587,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       if (!inTriggerRef.current) return;
       // The pointer was only passing through on its way into the open tooltip: leave that one open
       if (switching && popoverHoveredAtDepth.get(depth)) return;
-      const rect = resolveAnchorRect(wrapRef.current, pointerRef.current, depth);
+      const rect = resolveAnchorRect(anchorElRef.current, pointerRef.current, depth);
       if (!rect) return;
       registerActiveTooltipAtDepth(depth, closeImmediate);
       setAnchorRect(rect);
@@ -594,7 +624,9 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
       if (!focusedRef.current) return;
-      const rect = resolveAnchorRect(wrapRef.current, null, depth);
+      const hot = wrapRef.current?.querySelector(HOTSPOT_SELECTOR) as HTMLElement | null;
+      anchorElRef.current = hot ?? wrapRef.current;
+      const rect = resolveAnchorRect(anchorElRef.current, null, depth);
       if (!rect) return;
       registerActiveTooltipAtDepth(depth, closeImmediate);
       setAnchorRect(rect);
@@ -908,8 +940,10 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
                 const isLuxBonus = luxElement === tName && !champ.traits.includes(tName);
                 return (
                   <TraitTooltipTrigger key={tName} traitNameOrId={tName}>
-                    <span className={`inline-flex items-center gap-2 text-[13px] font-semibold cursor-help ${isLuxBonus ? 'text-[#F5C451]' : 'text-white'}`}>
-                      <TraitHexBadge icon={tr?.icon} />
+                    <span className={`inline-flex items-center gap-2 text-[13px] font-semibold ${isLuxBonus ? 'text-[#F5C451]' : 'text-white'}`}>
+                      <span data-tooltip-hotspot className="inline-flex cursor-help">
+                        <TraitHexBadge icon={tr?.icon} />
+                      </span>
                       {tr ? locName(tr) : tName}
                     </span>
                   </TraitTooltipTrigger>
@@ -1312,9 +1346,10 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
                 const cName = locName(c);
                 return (
                   <ChampionTooltipTrigger key={c.apiName} champId={c.apiName}>
-                    <div className="w-9 flex flex-col items-center gap-0.5 cursor-help group">
+                    <div className="w-9 flex flex-col items-center gap-0.5 group">
                       <div
-                        className="w-8 h-8 rounded-[5px] overflow-hidden bg-[#1F222B] group-hover:brightness-110 transition-[filter]"
+                        data-tooltip-hotspot
+                        className="cursor-help w-8 h-8 rounded-[5px] overflow-hidden bg-[#1F222B] group-hover:brightness-110 transition-[filter]"
                         style={{ border: `1.5px solid ${cc.border}` }}
                       >
                         <ChampionImage

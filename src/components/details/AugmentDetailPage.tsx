@@ -582,7 +582,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                       : 'text-[#9CA3AF] hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
-                  <span className="w-5 h-5 rounded-[4px] overflow-hidden shrink-0">
+                  <span data-tooltip-hotspot className="w-5 h-5 rounded-[4px] overflow-hidden shrink-0">
                     <ResilientAugIcon src={sib.icon} alt={sibName} />
                   </span>
                   <span className="max-w-[136px] truncate">{sibName}</span>
@@ -633,6 +633,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
               <EntityLink kind="trait" id={linkedTrait.apiName} className={GHOST_BTN}>
                 {linkedTrait.icon && (
                   <img
+                    data-tooltip-hotspot
                     src={linkedTrait.icon}
                     alt=""
                     className="w-4 h-4 object-contain brightness-125"
@@ -993,7 +994,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-9 h-9 rounded-[6px] overflow-hidden bg-[#111318] shrink-0">
+                    <span data-tooltip-hotspot className="w-9 h-9 rounded-[6px] overflow-hidden bg-[#111318] shrink-0">
                       <ResilientAugIcon src={alt.aug.icon} alt={locName(alt.aug)} />
                     </span>
                     <span className="min-w-0">

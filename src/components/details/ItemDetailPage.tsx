@@ -970,7 +970,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                       : 'text-[#9CA3AF] hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
-                  <span className="w-5 h-5 rounded-[4px] overflow-hidden shrink-0">
+                  <span data-tooltip-hotspot className="w-5 h-5 rounded-[4px] overflow-hidden shrink-0">
                     <ResilientSquareIcon src={sib.icon} alt={sibName} />
                   </span>
                   <span className="max-w-[116px] truncate">{sibName}</span>
@@ -1025,6 +1025,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
               <EntityLink kind="trait" id={emblemTrait.apiName} className={GHOST_BTN}>
                 {emblemTrait.icon && (
                   <img
+                    data-tooltip-hotspot
                     src={emblemTrait.icon}
                     alt=""
                     className="w-4 h-4 object-contain brightness-125"
@@ -1238,7 +1239,9 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                       id={alt.item.apiName}
                       className="w-full flex items-center gap-2 p-2 rounded-[8px] text-left cursor-pointer transition-colors hover:bg-white/[0.04]"
                     >
-                      <ItemIcon itemId={alt.item.apiName} size="sm" showTooltip={false} />
+                      <span data-tooltip-hotspot className="contents">
+                        <ItemIcon itemId={alt.item.apiName} size="sm" showTooltip={false} />
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[12px] font-semibold text-[#F3F4F6] truncate">
                           {locName(alt.item)}
@@ -1349,7 +1352,9 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
                     <td className="py-2.5 px-3">
                       <ItemTooltipTrigger itemId={row.result.apiName}>
                         <span className="inline-flex items-center gap-2">
-                          <ItemIcon itemId={row.result.apiName} size="sm" showTooltip={false} />
+                          <span data-tooltip-hotspot className="contents">
+                            <ItemIcon itemId={row.result.apiName} size="sm" showTooltip={false} />
+                          </span>
                           <span>
                             <span className="block font-semibold text-[#F3F4F6]">
                               <EntityLink kind="item" id={row.result.apiName}>

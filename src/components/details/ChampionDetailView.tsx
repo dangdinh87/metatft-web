@@ -131,16 +131,17 @@ const TraitSection: React.FC<{ trait: Trait; currentId: string }> = ({ trait, cu
   return (
     <section className="py-4 first:pt-0">
       <div className="flex items-center gap-2">
-        <TraitHexBadge icon={trait.icon} className="w-[26px] h-[26px]" />
+        {/* Tooltip on the crest only; the name is a plain link */}
         <TraitTooltipTrigger traitNameOrId={trait.apiName || trait.name}>
-          <EntityLink
-            kind="trait"
-            id={trait.apiName}
-            className="inline-block text-[15px] font-semibold text-[#F3F4F6] hover:text-white cursor-pointer"
-          >
-            {locName(trait)}
-          </EntityLink>
+          <TraitHexBadge icon={trait.icon} className="w-[26px] h-[26px]" />
         </TraitTooltipTrigger>
+        <EntityLink
+          kind="trait"
+          id={trait.apiName}
+          className="inline-block text-[15px] font-semibold text-[#F3F4F6] hover:text-white cursor-pointer"
+        >
+          {locName(trait)}
+        </EntityLink>
       </div>
       {intro && <p className="mt-1.5 text-[12px] leading-relaxed text-[#C9CDD4]">{intro}</p>}
 
@@ -347,7 +348,9 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
                     // Tooltip trigger outside the anchor so clicks in the portaled tooltip don't bubble into the link
                     <ItemTooltipTrigger key={iid} itemId={iid}>
                       <EntityLink kind="item" id={iid} className="flex items-center gap-2.5 bg-[#15181F] hover:bg-[#1B1F27] px-2 py-1.5 cursor-pointer">
-                        <ItemIcon itemId={iid} size="md" showTooltip={false} />
+                        <span data-tooltip-hotspot className="contents">
+                          <ItemIcon itemId={iid} size="md" showTooltip={false} />
+                        </span>
                         <span className="text-[13px] font-medium text-[#E5E7EB] truncate">{it ? locName(it) : iid}</span>
                       </EntityLink>
                     </ItemTooltipTrigger>

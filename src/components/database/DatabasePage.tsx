@@ -587,7 +587,7 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
                               id={cls.apiName}
                               className="w-full flex flex-col items-center gap-0.5 cursor-pointer"
                             >
-                              <div className="flex items-center gap-1">
+                              <div data-tooltip-hotspot className="flex items-center gap-1">
                                 <img
                                   src={cls.icon}
                                   alt=""
@@ -638,6 +638,7 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
                             >
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <img
+                                  data-tooltip-hotspot
                                   src={origin.icon}
                                   alt=""
                                   className="w-3.5 h-3.5 object-contain brightness-125 shrink-0"
@@ -1180,6 +1181,7 @@ const AugmentsTab: React.FC = () => {
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <img
+                    data-tooltip-hotspot
                     src={aug.icon}
                     alt=""
                     loading="lazy"

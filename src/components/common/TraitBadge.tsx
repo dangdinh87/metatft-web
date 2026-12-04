@@ -131,7 +131,9 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
           aria-label={`${count} ${displayName}`}
           className={`inline-flex items-center gap-1 select-none text-[13px] font-mono-num font-semibold text-[#E5E7EB] cursor-help ${className}`}
         >
-          <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="lg" solidStyle={style} />
+          <span data-tooltip-hotspot className="contents">
+            <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="lg" solidStyle={style} />
+          </span>
           {count}
         </span>
       </TraitTooltipTrigger>
@@ -147,7 +149,9 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
             onClick ? 'cursor-pointer hover:text-white' : ''
           } ${className}`}
         >
-          <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="sm" solidStyle={style} />
+          <span data-tooltip-hotspot className="contents">
+            <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="sm" solidStyle={style} />
+          </span>
           <span className="font-mono-num font-bold">{count}</span>
           <span className="truncate max-w-[86px]">{displayName}</span>
         </div>
@@ -165,7 +169,9 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
         } ${onClick ? 'cursor-pointer' : ''} ${className}`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="md" solidStyle={style} />
+          <span data-tooltip-hotspot className="contents">
+            <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="md" solidStyle={style} />
+          </span>
           <div className="min-w-0">
             <div className="text-[12px] font-semibold text-[#E5E7EB] truncate leading-tight">{displayName}</div>
             {trait.effects.length > 1 && (

@@ -53,8 +53,8 @@ export const CompAugmentsPanel: React.FC<CompAugmentsPanelProps> = ({ augments, 
             {augments.map((aug) => (
               <li key={aug.apiName}>
                 <AugmentTooltipTrigger augmentId={aug.apiName} className="block">
-                  <div className={`${ROW} cursor-help`}>
-                    <img src={aug.icon} alt={locName(aug)} className="w-8 h-8 rounded-[6px] object-cover bg-[#181B22] shrink-0" />
+                  <div className={ROW}>
+                    <img data-tooltip-hotspot src={aug.icon} alt={locName(aug)} className="cursor-help w-8 h-8 rounded-[6px] object-cover bg-[#181B22] shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline gap-2">
                         <span className="text-[12px] font-semibold text-white truncate">{locName(aug)}</span>
