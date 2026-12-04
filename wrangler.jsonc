@@ -58,18 +58,21 @@
     }
   ],
   "triggers": {
-    "crons": ["*/30 * * * *"]
+    "crons": ["*/15 * * * *"]
   },
+  // Each cron tick re-clusters every rank bracket over up to ~48,000 boards: allow up to 5 min CPU
+  "limits": { "cpu_ms": 300000 },
   "vars": {
     // Canonical production origin (canonicals, hreflang, sitemap, OG URLs)
     "SITE_URL": "https://metatft.cc",
-    // Riot requests per 30-min cron tick: VN2 ~40%, two rotating servers ~30% each → ~3,000
+    // Riot requests per cron tick (every 15 min): VN2 ~40%, two rotating servers ~30% each → ~3,000
     // ranked matches/day. Sized for a Riot DEV key (100 requests / 2 min per routing cluster): no
     // cluster gets more than ~70 per tick, leaving room for live player lookups on the same key.
     // Needs Workers Paid (Free caps an invocation at 50 fetches + 50 D1 queries).
     // With a Riot production key, raise to 300-600.
     // 2026-12-02: owner wants minimal resource use: 100 per 30-min tick, and the crawl skips a server
     // that already has 1,500 matches in the last 7 days (worker/index.ts CRAWL_TARGET_MATCHES_7D).
+    // 2026-12-04: owner wants a bigger sample: cron every 15 min, a server stops at 6,000 matches/7d.
     "CRAWL_FETCH_BUDGET": "100"
   },
   "observability": {

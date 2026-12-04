@@ -213,20 +213,20 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
       ? en
         ? {
             question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
-            answer: `Until Set ${set} ranked games come in, the tier list shows preview numbers from the PBE test server. Then every 30 minutes we pull ranked games of every rank, Iron to Challenger, from the Riot Games API. Tiers rank comps on average placement adjusted for how often they are played.`,
+            answer: `Until Set ${set} ranked games come in, the tier list shows preview numbers from the PBE test server. Then every 15 minutes we pull ranked games of every rank, Iron to Challenger, from the Riot Games API. Tiers rank comps on average placement adjusted for how often they are played.`,
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cho tới khi có trận xếp hạng Mùa ${set}, tier list dùng số liệu xem trước từ máy chủ thử nghiệm (PBE). Sau đó, cứ 30 phút hệ thống lấy trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, từ Riot Games API. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến.`,
+            answer: `Cho tới khi có trận xếp hạng Mùa ${set}, tier list dùng số liệu xem trước từ máy chủ thử nghiệm (PBE). Sau đó, cứ 15 phút hệ thống lấy trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, từ Riot Games API. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến.`,
           }
       : en
         ? {
             question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
-            answer: `Every 30 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}. Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
+            answer: `Every 15 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}. Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cứ 30 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}. Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
+            answer: `Cứ 15 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}. Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
           }
   );
 

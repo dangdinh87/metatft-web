@@ -1350,14 +1350,14 @@ export default {
   },
 };
 
-/** Cron cadence: every 30 minutes (wrangler.jsonc triggers). Slot maths and reminder windows follow it. */
-const CRON_TICK_MS = 30 * 60_000;
+/** Cron cadence: every 15 minutes (wrangler.jsonc triggers). Slot maths and reminder windows follow it. */
+const CRON_TICK_MS = 15 * 60_000;
 /**
  * Stop crawling a server once its last 7 days hold this many ranked matches of the live set: the
- * tier list analyses at most ~12,000 boards (≈1,500 matches) per server, so more would never be used.
+ * tier list analyses at most ~48,000 boards (≈6,000 matches) per server, so more would never be used.
  * Crawling resumes on its own as older matches leave the 7-day window.
  */
-const CRAWL_TARGET_MATCHES_7D = 1_500;
+const CRAWL_TARGET_MATCHES_7D = 6_000;
 const CRAWL_TARGET_WINDOW_MS = 7 * 86_400_000;
 
 /** True when a server already has enough recent matches for the tier list (no Riot calls needed). */

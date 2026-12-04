@@ -40,7 +40,8 @@ const LOADED = new Map<number, SetBundle>([
     {
       data: liveDataset as unknown as TftSetDataset,
       comps: [
-        ...(curatedSet19.comps as unknown as MetaComp[]),
+        // An owner-picked comp listed in hiddenIds is off the site too (its definition stays in the file)
+        ...(curatedSet19.comps as unknown as MetaComp[]).filter((c) => !HIDDEN_COMP_IDS.has(c.id)),
         ...(liveCompsJson as unknown as MetaComp[]).filter((c) => !HIDDEN_COMP_IDS.has(c.id)),
       ],
       coachingEn: { ...(liveCoachingEn as Record<string, CompCoachingEn>), ...curatedSet19.coachingEn },
