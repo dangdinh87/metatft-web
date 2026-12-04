@@ -30,6 +30,7 @@ import './lib/ui/btn-primary-ripple';
 import { LanguageProvider } from './lib/i18n/LanguageContext';
 import { applyEntityLocale } from './lib/i18n/entity-locale';
 import { loadPhrasebook } from './lib/i18n/tx';
+import { loadExtraDictionary } from './lib/i18n/dictionaries';
 import { langFromPathname, swapLocalePrefix } from './lib/seo/site-config';
 import { langForCountry, readVisitorCountry } from './lib/geo/visitor-geo';
 import { setActiveSetCommitRenderer } from './data/set-registry';
@@ -96,7 +97,7 @@ function appStylesReady(): Promise<void> {
   });
 }
 
-if (!ipRedirect) void Promise.all([loadPhrasebook(initialLocale), applyEntityLocale(initialLocale), appStylesReady()]).finally(() => {
+if (!ipRedirect) void Promise.all([loadPhrasebook(initialLocale), loadExtraDictionary(initialLocale), applyEntityLocale(initialLocale), appStylesReady()]).finally(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {/* framer-motion follows the OS "reduce motion" setting everywhere (transforms off, fades kept) */}

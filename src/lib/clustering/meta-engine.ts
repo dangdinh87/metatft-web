@@ -44,6 +44,7 @@ import {
   getParticipantsForRegion,
   getRegionCounts,
   getRegionEntityStats,
+  hasRegionEntityStats,
   markCrawlPlayerCrawled,
   pickCrawlPlayers,
   pruneCrawlQueue,
@@ -87,6 +88,8 @@ import {
 } from '../riot/client';
 import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
+import { applySplusPicks } from '../consensus/consensus-splus-scoring';
+import { readSplusPicks } from '../consensus/daily-splus-job';
 import {
   computeDerivedTags,
   computePatchTrend,
@@ -1312,7 +1315,20 @@ export async function getMetaSyncStatus(
   };
 }
 
+/**
+ * Tier list of a server/rank. Today's S+ picks (daily job: our numbers + public tier-list consensus,
+ * src/lib/consensus) are laid over the stored tiers here, at read time, so a new pick shows without a rebuild.
+ */
 export async function getClusteredMetaComps(
+  db: DbAdapter,
+  options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' }
+): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
+  const [res, picks] = await Promise.all([loadClusteredMetaComps(db, options), readSplusPicks(db)]);
+  if (picks.length === 0) return res;
+  return { ...res, comps: applySplusPicks(res.comps, picks).sort(compareCompsForTierList) };
+}
+
+async function loadClusteredMetaComps(
   db: DbAdapter,
   options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' }
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
@@ -1349,10 +1365,10 @@ export async function getClusteredMetaComps(
   // Nothing in this server/rank yet: show the pooled view (same rank, then all ranks) rather than
   // the hand-authored seed numbers below
   if (region !== 'GLOBAL') {
-    return getClusteredMetaComps(db, { ...options, region: 'GLOBAL' });
+    return loadClusteredMetaComps(db, { ...options, region: 'GLOBAL' });
   }
   if (bracket !== DEFAULT_RANK_BRACKET) {
-    return getClusteredMetaComps(db, { ...options, region: 'GLOBAL', tier: DEFAULT_RANK_BRACKET });
+    return loadClusteredMetaComps(db, { ...options, region: 'GLOBAL', tier: DEFAULT_RANK_BRACKET });
   }
 
   return {
@@ -1608,6 +1624,12 @@ export async function computeEntityStats(
         }
       }
       if (rows.length > 0) return { rows, sync };
+    }
+    // The rebuild stores all four types from the same boards. When it stored others for this view,
+    // an empty type is the answer (augments: Riot's match data carries none), not a missing
+    // precompute: re-parsing every board would take ~2.5 s only to find nothing again.
+    if (stored.length === 0 && sync.matchesSampled > 0 && (await hasRegionEntityStats(db, region, bracket))) {
+      return { rows: [], sync };
     }
   }
 

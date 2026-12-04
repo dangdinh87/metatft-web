@@ -20,7 +20,7 @@ import {
   resolveCanonicalItemId,
   tftData,
 } from '../../data/gameData';
-import { applyClientSeo } from '../../lib/seo/apply-client-seo';
+import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
@@ -309,7 +309,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           setSyncStatus(payload.sync);
           // The server saw a newer live patch than this bundle's label: retitle the page to match SSR
           const livePatch = payload.sync.setNumber === LIVE_SET_NUMBER ? /\d+\.\d+/.exec(payload.sync.patchLabel || '')?.[0] : null;
-          if (adoptObservedPatch(livePatch)) applyClientSeo(window.location.pathname);
+          if (adoptObservedPatch(livePatch)) applyClientSeoLazy(window.location.pathname);
         }
       })
       .catch(() => {
@@ -582,9 +582,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const ordered = [...comps].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
-        // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column
+        // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column,
+        // then today's S+ picks (daily consensus job)
         const curatedDiff = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
         if (curatedDiff !== 0) return curatedDiff;
+        const pickDiff = (b.consensusPick ? 1 : 0) - (a.consensusPick ? 1 : 0);
+        if (pickDiff !== 0) return pickDiff;
         if (terms.length > 0) {
           const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms);
           const nameDiff = nameHits(b.id) - nameHits(a.id);

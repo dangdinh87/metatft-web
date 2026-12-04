@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { metatftApiPlugin } from './server/apiPlugin';
 import { assetGalleryPlugin } from './server/assetGalleryPlugin';
+import { slimChampionManifests } from './server/slim-champion-manifest-plugin';
 
 /**
  * The app stylesheet must not block first paint: until React mounts, the screen is the boot splash,
@@ -28,9 +29,24 @@ function nonBlockingCss(): Plugin {
   };
 }
 
+type ModuleInfoLookup = (id: string) => { isEntry: boolean; importers: readonly string[] } | null;
+const staticFromEntry = new Map<string, boolean>();
+
+/** True when a chain of static imports leads from the app entry to this module. */
+function isStaticFromEntry(id: string, getModuleInfo: ModuleInfoLookup, seen = new Set<string>()): boolean {
+  const known = staticFromEntry.get(id);
+  if (known !== undefined) return known;
+  if (seen.has(id)) return false; // cycle: decided by the other paths
+  seen.add(id);
+  const info = getModuleInfo(id);
+  const result = !!info && (info.isEntry || info.importers.some((importer) => isStaticFromEntry(importer, getModuleInfo, seen)));
+  staticFromEntry.set(id, result);
+  return result;
+}
+
 export default defineConfig({
   envPrefix: 'VITE_',
-  plugins: [react(), tailwindcss(), assetGalleryPlugin(), metatftApiPlugin(), nonBlockingCss()],
+  plugins: [slimChampionManifests(), react(), tailwindcss(), assetGalleryPlugin(), metatftApiPlugin(), nonBlockingCss()],
   build: {
     // es2022 for top-level await: gameData.ts waits for a lazily loaded set's chunk at startup
     target: 'es2022',
@@ -38,7 +54,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
-        manualChunks(id) {
+        manualChunks(id, { getModuleInfo }) {
           if (
             id.includes('node_modules/react-dom') ||
             id.includes('node_modules/react/') ||
@@ -53,6 +69,11 @@ export default defineConfig({
           // The live set is a static import (first load); other sets are fetched on demand.
           const setFile = id.match(/(?:tft-set|meta-comps-set)(\d+)/);
           if (setFile) return `dataset-set${setFile[1]}`;
+          // Everything the entry imports statically loads on every first visit anyway. Left alone,
+          // Rollup split it by which lazy pages also use each module: ~40 chunks of 1-3 KB, each a
+          // round trip, queued for seconds on a slow phone network after the big files were done.
+          // One chunk instead; code only lazy pages use still splits per page.
+          if (!/\.css($|\?)/.test(id) && isStaticFromEntry(id, getModuleInfo)) return 'app-core';
         },
       },
     },
