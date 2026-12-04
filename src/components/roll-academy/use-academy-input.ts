@@ -43,10 +43,10 @@ export function useAcademyInput(
   const hovered = useRef<UnitLocation | null>(null);
   const [hoverAt, setHoverAt] = useState<UnitLocation | null>(null);
   const suppressClick = useRef(0);
-  const current = useRef({ session, settings, blocked, run, lift, selected, refuse, onPress });
+  const current = useRef({ session, settings, blocked, run, lift, selected, refuse, onPress, itemSelection });
   useLayoutEffect(() => {
-    current.current = { session, settings, blocked, run, lift, selected, refuse, onPress };
-  }, [session, settings, blocked, run, lift, selected, refuse, onPress]);
+    current.current = { session, settings, blocked, run, lift, selected, refuse, onPress, itemSelection };
+  }, [session, settings, blocked, run, lift, selected, refuse, onPress, itemSelection]);
   const cancel = useCallback(() => { drag.current = null; setDragging(null); }, []);
 
   useEffect(() => {
@@ -92,6 +92,8 @@ export function useAcademyInput(
       if (event.code === key.refresh) { state.onPress?.('refresh'); dispatch({ type: 'refresh' }); }
       else if (event.code === key.buyXp && state.session.player.level < state.session.rules.maxLevel) { state.onPress?.('buyXp'); dispatch({ type: 'buyXp' }); }
       else if (event.code === key.sell || event.code === key.assign) {
+        // With an item in hand the pointer is aiming the item, so E / W must not sell or move the unit under it
+        if (state.itemSelection) return;
         // The unit under the pointer is the target; a click-selected unit only counts when nothing is hovered
         const under = hovered.current && state.session.player[hovered.current.zone][hovered.current.index] ? hovered.current : null;
         const from = under ?? state.selected?.from;

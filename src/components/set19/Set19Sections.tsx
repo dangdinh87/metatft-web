@@ -8,12 +8,15 @@ import {
   SET19_ARTICLE_SLUG,
   SET19_STAGE_ART,
 } from '../../lib/set19/set19-art';
-import type { BandTrait } from '../../lib/set19/set19-data';
-import { getCostColor } from '../../data/gameData';
+import type { BandTrait, PrismaticTrait } from '../../lib/set19/set19-data';
+import { ChampPortrait } from '../common/ChampPortrait';
+import { TRAIT_HEX_RATIO, traitTierTexture } from '../primitives/game-textures';
 import { ArticleCard, onInAppClick, useArticleHref } from '../articles/article-ui';
 import { useAllArticles } from '../articles/use-all-articles';
+import { getCostColor } from '../../data/gameData';
 import { ChampionImage } from '../common/ChampionImage';
-import { TraitCrest, followSet19Link } from './set19-ui';
+import { TraitHexCrest } from '../primitives/TraitHexCrest';
+import { followSet19Link } from './set19-ui';
 
 const SET19_TAG = 'Mùa 19';
 
@@ -46,7 +49,7 @@ function BandRow({ band, locale }: { band: BandTrait; locale: string }) {
   const name = en ? band.nameEn : band.name;
   return (
     <li className="flex gap-3 bg-[#181B22] px-3.5 py-3">
-      <TraitCrest icon={band.icon} size={28} />
+      <TraitHexCrest icon={band.icon} label={name} size={28} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h3 className="text-[15px] font-semibold text-[#F3F4F6]">{name}</h3>
@@ -92,6 +95,100 @@ export function BandTraits({ bands }: { bands: BandTrait[] | null }) {
         <ul className="mt-3 grid gap-[3px] sm:grid-cols-2 lg:grid-cols-3">
           {bands.map((b) => (
             <BandRow key={b.apiName} band={b} locale={locale} />
+          ))}
+        </ul>
+      ) : (
+        <div className="mt-4 min-h-[480px]" aria-hidden="true" />
+      )}
+    </section>
+  );
+}
+
+/** Game trait hex (Riot texture) with the trait glyph in black, as the client draws a reached tier. */
+function TierHex({ style, icon, size }: { style: number; icon?: string | null; size: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex shrink-0 items-center justify-center bg-no-repeat"
+      style={{ width: size, height: Math.round(size * TRAIT_HEX_RATIO), backgroundImage: `url(${traitTierTexture(style)})`, backgroundSize: '100% 100%' }}
+    >
+      {icon && <img src={icon} alt="" draggable={false} className="brightness-0 opacity-85" style={{ width: size * 0.5, height: size * 0.5 }} />}
+    </span>
+  );
+}
+
+function PrismaticCard({ t, locale }: { t: PrismaticTrait; locale: string }) {
+  const en = locale !== 'vi';
+  const tierText = (x: { text: string; textEn: string }) => (en ? x.textEn || x.text : x.text);
+  return (
+    <li className="flex flex-col gap-3 bg-[#181B22] px-4 py-4">
+      <div className="flex items-center gap-3">
+        <TierHex style={6} icon={t.icon} size={44} />
+        <h3 className="font-tft-display text-[18px] leading-tight text-[#F3F4F6]">{en ? t.nameEn : t.name}</h3>
+      </div>
+      <div className="bg-[#14161C] px-3 py-2.5">
+        <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#C9B8F5]">
+          <TierHex style={6} size={14} />
+          {tx('Prismatic Quest', 'Nhiệm vụ Kim Cương')}
+        </p>
+        <p className="mt-1 text-[13.5px] leading-snug text-[#E5E7EB]">{en ? t.questEn : t.quest}</p>
+        {(en ? t.giftEn : t.gift) && (
+          <p className="mt-1 text-[12px] leading-snug text-[#8E94A3]">
+            {tx('Augment gives', 'Nâng cấp tặng')}: {en ? t.giftEn : t.gift}
+          </p>
+        )}
+      </div>
+      <dl className="grid gap-1.5 text-[12.5px] leading-snug">
+        {t.top && (
+          <div className="flex gap-2">
+            <dt className="flex shrink-0 items-center gap-1.5 font-semibold text-[#E8B94E]">
+              <TierHex style={5} size={14} />
+              {t.top.count}
+            </dt>
+            <dd className="text-[#C9CED8]">{tierText(t.top)}</dd>
+          </div>
+        )}
+        <div className="flex gap-2">
+          <dt className="flex shrink-0 items-center gap-1.5 font-semibold text-[#C9B8F5]">
+            <TierHex style={6} size={14} />
+            {t.prismatic ? t.prismatic.count : tx('Prismatic', 'Kim Cương')}
+          </dt>
+          <dd className="text-[#C9CED8]">
+            {t.prismatic ? tierText(t.prismatic) : tx('Not published by Riot yet.', 'Riot chưa công bố.')}
+          </dd>
+        </div>
+      </dl>
+      <ul className="flex flex-wrap gap-1" aria-label={tx('Champions', 'Tướng')}>
+        {t.champions.map((c) => (
+          <li key={c.apiName}>
+            <ChampPortrait champId={c.apiName} size="sm" showName />
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+/** The five bands with a quest-only Prismatic tier (patch 19.1): Riot's quest text, top tiers, members. */
+export function PrismaticTraits({ traits }: { traits: PrismaticTrait[] | null }) {
+  const { locale } = useLanguage();
+  if (traits && traits.length === 0) return null;
+  return (
+    <section className="mt-10" aria-labelledby="s19-prismatic-title">
+      <h2 id="s19-prismatic-title" className="flex items-center gap-2 font-tft-display text-[18px] leading-tight text-[#F3F4F6]">
+        <TierHex style={6} size={20} />
+        {tx('Prismatic traits', 'Tộc Kim Cương')}
+      </h2>
+      <p className="mt-1 text-[13px] text-[#8E94A3]">
+        {tx(
+          'Five bands have a Prismatic tier that only its Prismatic Tour augment quest unlocks.',
+          '5 tộc có mốc Kim Cương, chỉ mở được bằng nhiệm vụ của nâng cấp Nhạc Hội Muôn Màu.'
+        )}
+      </p>
+      {traits ? (
+        <ul className="mt-3 grid gap-[3px] sm:grid-cols-2 lg:grid-cols-3">
+          {traits.map((t) => (
+            <PrismaticCard key={t.apiName} t={t} locale={locale} />
           ))}
         </ul>
       ) : (

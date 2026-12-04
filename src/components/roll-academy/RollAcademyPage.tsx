@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { getAcademyRoster } from '../../data/roll-academy';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -8,7 +8,7 @@ import { buildReport } from '../../lib/roll-academy/report';
 import { SET19_ACADEMY_RULES } from '../../lib/roll-academy/rules';
 import { preloadAcademyAssets } from '../../lib/roll-academy/academy-assets';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
-import { SettingsIcon } from '../common/ui-icons';
+import { ArrowLeftIcon, ExternalLinkIcon, FlagIcon, GuideIcon, RefreshIcon, SettingsIcon } from '../common/ui-icons';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { AcademySettingsSheet, type SettingsTab } from './AcademySettingsSheet';
 import { AcademyHistory, AcademyReport } from './AcademyReport';
@@ -259,24 +259,40 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
         onToggleFullscreen={fullscreen ? leaveFullscreen : enterFullscreen} cue={cue} goldChange={goldChange} onLift={() => feedback('lift')} />
       {menu && <div className="ra2-menu" inert={settingsOpen}>
         <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">
-          <h2 id="ra2-menu-title">{tx('Menu', 'Menu')}</h2>
-          <p>{pauseAllowed
-            ? tx('No clock here, so the round is paused.', 'Không giới hạn giờ nên đã tạm dừng.')
-            : tx('The clock keeps running.', 'Đồng hồ vẫn chạy.')}</p>
-          {fullscreenMessage && <p role="status">{tx('Your browser blocked full screen. Practising in this tab.', 'Trình duyệt chặn toàn màn hình, đang luyện ngay trong tab.')}</p>}
+          <header className="ra2-menu-head">
+            <h2 id="ra2-menu-title" className="font-tft-display">{pauseAllowed ? tx('Paused', 'Tạm dừng') : tx('Menu', 'Menu')}</h2>
+            <p data-running={!pauseAllowed}>{pauseAllowed
+              ? tx('No clock here, so the round is paused.', 'Không giới hạn giờ nên đã tạm dừng.')
+              : tx('The clock keeps running.', 'Đồng hồ vẫn chạy.')}</p>
+            {fullscreenMessage && <p role="status">{tx('Your browser blocked full screen. Practising in this tab.', 'Trình duyệt chặn toàn màn hình, đang luyện ngay trong tab.')}</p>}
+          </header>
+          <button ref={resumeButton} type="button" className="ra2-menu-resume btn-primary h-12 w-full text-[15px]" onClick={toggleMenu}>
+            {tx('Resume', 'Tiếp tục')}<kbd aria-hidden="true">Esc</kbd>
+          </button>
+          <div className="ra2-menu-list">
+            <button type="button" style={{ '--i': 0 } as CSSProperties} onClick={() => begin(session.scenario, highlight)}>
+              <RefreshIcon />{tx('Play again', 'Chơi lại')}
+            </button>
+            <button type="button" style={{ '--i': 1 } as CSSProperties} data-academy-settings-open onClick={() => setSettingsOpen(true)}>
+              <SettingsIcon />{tx('Settings', 'Cài đặt')}
+            </button>
+            <a style={{ '--i': 2 } as CSSProperties} href={academyGuideHref(locale)} target="_blank" rel="noopener" data-academy-guide>
+              <GuideIcon />{tx('Guide', 'Hướng dẫn')}<ExternalLinkIcon className="ra2-menu-ext" />
+            </a>
+          </div>
           {session.scenario.lobby === 'free' && session.scenario.mode !== 'daily' && <details className="ra2-learning-pool">
             <summary>{tx('Target copies left in the pool', 'Số bản mục tiêu còn trong bể')}</summary>
             <ul>{getPoolSnapshot(session).filter(entry => session.scenario.targetIds.includes(entry.championId)).map(entry => (
               <li key={entry.championId}>{championName(entry.championId)} <b>{entry.availableCopies}/{entry.totalCopies}</b></li>
             ))}</ul>
           </details>}
-          <div className="ra2-menu-buttons">
-            <button ref={resumeButton} type="button" onClick={toggleMenu}>{tx('Resume', 'Tiếp tục')}</button>
-            <button type="button" data-academy-settings-open onClick={() => setSettingsOpen(true)}>{tx('Settings', 'Cài đặt')}</button>
-            <a href={academyGuideHref(locale)} target="_blank" rel="noopener" data-academy-guide>{tx('Guide', 'Hướng dẫn')}</a>
-            <button type="button" onClick={() => begin(session.scenario, highlight)}>{tx('Play again', 'Chơi lại')}</button>
-            <button type="button" onClick={() => interact({ type: 'finish' })}>{tx('Finish and see results', 'Kết thúc, xem kết quả')}</button>
-            <button type="button" onClick={abandon}>{tx('Leave', 'Thoát')}</button>
+          <div className="ra2-menu-list ra2-menu-end">
+            <button type="button" style={{ '--i': 3 } as CSSProperties} onClick={() => interact({ type: 'finish' })}>
+              <FlagIcon />{tx('Finish and see results', 'Kết thúc, xem kết quả')}
+            </button>
+            <button type="button" style={{ '--i': 4 } as CSSProperties} data-tone="leave" onClick={abandon}>
+              <ArrowLeftIcon />{tx('Leave', 'Thoát')}
+            </button>
           </div>
         </section>
       </div>}

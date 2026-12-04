@@ -133,7 +133,7 @@
 }
 /* Art layer is framed a little larger than the card so it can slide without showing an edge (no zoom) */
 .ra-tile-art { position: absolute; inset: -8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.ra-tile-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.ra-tile-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--tile-focus, 22%); }
 /* Soft highlight that follows the pointer: blended, faint, no glow */
 .ra-tile-sheen {
   position: absolute;

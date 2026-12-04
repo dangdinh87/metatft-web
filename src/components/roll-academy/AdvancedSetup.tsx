@@ -11,7 +11,7 @@ import type { SetupState } from './challenge-state';
 const LOBBIES: readonly LobbyPreset[] = ['realistic', 'contested', 'dynamic', 'free', 'custom'];
 const DIFFICULTIES: readonly AcademyDifficulty[] = ['easy', 'standard', 'hard'];
 
-function NumberField({ label, value, onChange, min, max }: {
+export function NumberField({ label, value, onChange, min, max }: {
   label: string;
   value: number;
   onChange: (value: number) => void;

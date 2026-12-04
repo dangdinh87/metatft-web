@@ -2,13 +2,23 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { createPortal } from 'react-dom';
 import { tx } from '../../lib/i18n/tx';
 import { CloseIcon } from '../common/ui-icons';
-import { challengeText, type ChallengeDef } from './challenge-catalog';
+import type { AcademyDifficulty } from '../../lib/roll-academy/types';
 import { DifficultyPill } from './challenge-pills';
 import './challenge-modal.css';
 
 const CLOSE_MS = 200;
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 /** Enter keeps its own meaning on these; anywhere else in the modal it starts the exercise. */
+/** Header of the setup modal: Riot art, difficulty, title and a one-line brief. */
+export interface ModalHead {
+  id: string;
+  title: string;
+  help: string;
+  difficulty: AcademyDifficulty;
+  art: readonly string[];
+  artFocus?: number;
+}
+
 const OWN_ENTER = 'button, summary, a, [role="combobox"], [role="option"], [role="tab"], input[type="search"], input[type="checkbox"]';
 
 /** Keeps the modal mounted while it animates out. `shown` flips a frame after mount so the entry transition runs. */
@@ -34,9 +44,9 @@ function usePresence(open: boolean) {
  * tile that was clicked, traps focus, closes on Esc or a click on the scrim, starts on Enter and hands focus back
  * to the tile. The page behind is inert while it is up.
  */
-export function ChallengeModal({ open, def, opener, startDisabled, onStart, onCancel, children }: {
+export function ChallengeModal({ open, head, opener, startDisabled, onStart, onCancel, children }: {
   open: boolean;
-  def: ChallengeDef;
+  head: ModalHead;
   opener: HTMLElement | null;
   startDisabled: boolean;
   onStart: () => void;
@@ -47,7 +57,7 @@ export function ChallengeModal({ open, def, opener, startDisabled, onStart, onCa
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
-  const { title, help } = challengeText(def.id);
+  const { title, help } = head;
 
   // Grow out of the tile: the panel starts nudged toward where the tile sits
   useLayoutEffect(() => {
@@ -113,18 +123,18 @@ export function ChallengeModal({ open, def, opener, startDisabled, onStart, onCa
 
   if (!mounted) return null;
   return createPortal(
-    <div ref={root} className="rcm" data-open={shown} data-challenge-modal={def.id} onKeyDown={onKeyDown}>
+    <div ref={root} className="rcm" data-open={shown} data-challenge-modal={head.id} onKeyDown={onKeyDown}>
       <div className="rcm-scrim" onPointerDown={(event) => { if (event.target === event.currentTarget) onCancel(); }} />
       <section ref={panel} className="rcm-panel" role="dialog" aria-modal="true" aria-labelledby="rcm-title" aria-describedby="rcm-help" tabIndex={-1}>
         <header className="rcm-head">
-          <span className="rcm-art" aria-hidden="true" style={{ '--rcm-focus': `${def.artFocus ?? 22}%` } as CSSProperties}>
-            {def.art.map((src) => <img key={src} src={src} alt="" width={512} height={512} decoding="async" draggable={false} />)}
+          <span className="rcm-art" aria-hidden="true" style={{ '--rcm-focus': `${head.artFocus ?? 22}%` } as CSSProperties}>
+            {head.art.map((src) => <img key={src} src={src} alt="" width={512} height={512} decoding="async" draggable={false} />)}
           </span>
           <button type="button" className="rcm-close" aria-label={tx('Close', 'Đóng')} onClick={onCancel}>
             <CloseIcon className="size-4" />
           </button>
           <div className="rcm-head-body">
-            <DifficultyPill difficulty={def.difficulty} />
+            <DifficultyPill difficulty={head.difficulty} />
             <h2 id="rcm-title">{title}</h2>
             <p id="rcm-help">{help}</p>
           </div>

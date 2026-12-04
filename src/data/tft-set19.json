@@ -5365,6 +5365,7 @@
     },
     {
       "apiName": "DA_Heartsteel19",
+      "prismaticQuest": "DA_19_HeartsteelPrismaticTour",
       "name": "Heartsteel",
       "nameEn": "Heartsteel",
       "desc": "Các thành viên Heartsteel trao hiệu ứng cộng thêm cho toàn đội. Chọn một Bias ở mốc (3) để cường hóa Kỹ Năng của họ, rồi chọn thêm một Bias thứ hai ở mốc (5).\n\n(1) Các thành viên Heartsteel trao cho đội của bạn hiệu ứng thưởng.\n(3) Chọn 1 Bias, cường hóa Kỹ Năng của tướng đó.\n(5) Chọn Bias thứ 2.\n(7) Tướng Heartsteel nhận thêm 120% hiệu ứng thưởng Heartsteel đang kích hoạt.",
@@ -5469,6 +5470,7 @@
     },
     {
       "apiName": "DA_IonicSpark19",
+      "prismaticQuest": "DA_19_IonicSparkPrismaticTour",
       "name": "Ionic Spark",
       "nameEn": "Ionic Spark",
       "desc": "Người hâm mộ sẽ gửi quà đến các thành viên Ionic Spark sau mỗi vài giây, đồng thời các thành viên Ionic Spark được tăng Máu. Quà tặng bao gồm thư hồi Máu, quà cá nhân hóa giúp tăng chỉ số và phần thưởng vĩnh viễn ở các mốc cao hơn.\n\n(3) (Máu) 100; Những lá thư giúp hồi 2% Máu và cho thêm (Tốc Độ Đánh) 7%\n(5) (Máu) 225; Những món quà được cá nhân hóa, cho (SMCK) 22% hoặc (SMPT) 22%\n(7) (Máu) 400; Sau mỗi 2 giao tranh người chơi, nhận vàng và 1 vật phẩm tiêu thụ!\n(10) Người hâm mộ tràn lên sân khấu! (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
@@ -5569,6 +5571,7 @@
     },
     {
       "apiName": "DA_KDA19",
+      "prismaticQuest": "DA_19_KDAPrismaticTour",
       "name": "K/DA",
       "nameEn": "K/DA",
       "desc": "Các tướng K/DA phát hành bài hát mới dựa trên tổng cấp sao của họ. Khi Bắt Đầu Giao Tranh và một lần nữa trong giao tranh, họ nhận sức mạnh với mỗi bài hát của mình.\n\n(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 10% Năng Lượng.\n(5) DRUM GO DUM: 12% (Máu) Lá chắn trong 8 giây.\n(7) VILLAIN: 45% (Tốc Độ Đánh) giảm dần theo thời gian trong 8 giây.\n(10) I'LL SHOW YOU: Cường hóa tất cả hiệu ứng trước đó thêm 1.25.\n(13) WATCH ME: Làm Choáng tất cả kẻ địch trong 0.8 giây.\n(15) FIRESTARTER: Kẻ địch chịu 10% sát thương phép theo Máu tối đa trong 8 giây.\n(21) GIRLS: Các thành viên K/DA thăng lên 4 sao. (mốc Kim Cương: chỉ mở qua Nhiệm Vụ Kim Cương)",
@@ -5758,6 +5761,7 @@
     },
     {
       "apiName": "DA_Pentakill19",
+      "prismaticQuest": "DA_19_PentakillPrismaticTour",
       "name": "Pentakill",
       "nameEn": "Pentakill",
       "desc": "Các thành viên Pentakill nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật. Vài kẻ địch đầu tiên tụt xuống dưới một ngưỡng Máu sẽ bị hành quyết và được thay bằng ma sương đồng minh.\n\n(3) 15% (SMCK + SMPT), 2 kẻ địch\n(5) 30% (SMCK + SMPT), 3 kẻ địch\n(7) 35% (SMCK + SMPT), 4 kẻ địch. Kẻ địch đầu tiên bị hạ gục thay vào đó sẽ triệu hồi Nữ Kỵ Sĩ Thép.",
@@ -6004,6 +6008,7 @@
     },
     {
       "apiName": "DA_TrueDamage19",
+      "prismaticQuest": "DA_19_TrueDamagePrismaticTour",
       "name": "True Damage",
       "nameEn": "True Damage",
       "desc": "Kiếm Hào Nhoáng bằng cách thắng ở Mặt A hoặc thua ở Mặt B. Định kỳ chọn quy đổi Hào Nhoáng lấy phần thưởng hoặc tiếp tục tăng tiến; mỗi mặt cho hiệu ứng thưởng khác nhau\n\n(3) Mặt A: Thắng\nCác thành viên True Damage gây 18% sát thương chuẩn cộng thêm. Nhận 2 Hào Nhoáng khi hạ gục + 15 nếu bạn thắng giao tranh.\n(5) 30% sát thương chuẩn. 4 Hào Nhoáng khi hạ gục + 20 nếu bạn thắng giao tranh.",

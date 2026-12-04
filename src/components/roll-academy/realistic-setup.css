@@ -1,18 +1,95 @@
-.ra-realistic { display: grid; gap: .55rem; padding: 1rem; background: #191d28; border-radius: .65rem; }
-.ra-pure-heading { margin: 0; font-size: 1.05rem; font-weight: 700; color: #f5efe2; }
-.ra-realistic h2 { margin: 0; font-size: 1.3rem; font-weight: 700; color: #f5efe2; }
-.ra-realistic p, .ra-realistic-summary { margin: 0; color: #b8bfcc; font-size: .86rem; }
-.ra-realistic form { display: grid; gap: .7rem; min-width: 0; }
-.ra-realistic-presets, .ra-realistic-summary { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
-.ra-realistic-summary { justify-content: space-between; }
-.ra-realistic-presets button, .ra-realistic-add, .ra-realistic-remove { padding: .36rem .64rem; background: #2a3040; border-radius: .38rem; color: #f2f3f7; }
-.ra-realistic-presets [aria-pressed="true"] { background: #514326; color: #ffe3a4; }
-.ra-realistic details summary { width: fit-content; cursor: pointer; color: #f6d992; font-size: .86rem; }
-.ra-realistic-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .55rem; margin-block: .75rem; }
-.ra-realistic-fields label { display: grid; gap: .25rem; color: #c8ceda; font-size: .8rem; }
-.ra-realistic input, .ra-realistic select { min-width: 0; padding: .35rem .4rem; border-radius: .3rem; background: #2a3040; color: #f2f3f7; }
-.ra-realistic-rows { display: grid; gap: .35rem; margin: .5rem 0; padding: .35rem; }
-.ra-realistic-rows legend { color: #c8ceda; font-size: .82rem; }
-.ra-realistic-row { display: flex; flex-wrap: wrap; gap: .35rem; }
-.ra-realistic-add { width: fit-content; }
-.ra-realistic button:disabled { opacity: .5; }
+/*
+ * Realistic roll down: the same picker language as the roll-only challenges (art tiles, setup modal).
+ * Flat: fills and gaps only, no borders, rings, shadows or glows. Type floor 12px.
+ */
+.ra-section-heading { margin: 10px 0 -2px; color: #f3f4f6; font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: 0.005em; }
+
+/* Eight scenarios: landscape tiles, four to a row */
+.ra-tiles[data-variant="wide"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ra-tiles[data-variant="wide"] .ra-tile { aspect-ratio: 16 / 10; }
+.ra-tiles[data-variant="wide"] .ra-tile-card::after { background: linear-gradient(180deg, rgba(11, 14, 20, 0) 25%, rgba(11, 14, 20, 0.95) 100%); }
+
+/* ---- Modal body ---- */
+.ra-rs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+
+.ra-rs-units { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.ra-rs-unit { display: grid; justify-items: center; gap: 3px; }
+.ra-rs-unit-frame { position: relative; display: block; width: 40px; height: 40px; }
+.ra-rs-unit-art { display: block; width: 40px; height: 40px; border-radius: 8px; }
+/* The item a starting unit already wears sits on its corner, like on the board */
+.ra-rs-unit-item { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; overflow: hidden; border-radius: 5px; }
+.ra-rs-stars { color: var(--ra-gold); font-size: 12px; line-height: 1; letter-spacing: -1px; }
+
+.ra-rs-item { display: block; width: 40px; height: 40px; overflow: hidden; border-radius: 8px; }
+.ra-rs-item-sm { width: 26px; height: 26px; border-radius: 6px; }
+.ra-rs-item .ra2-item-icon, .ra-rs-unit-item .ra2-item-icon { border-radius: inherit; font-size: 12px; }
+
+/* Drops and build goals: a filled chip (glyph + label), same fill as the target chips */
+.ra-rs-drop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--ra-body);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ra-rs-arrow { color: var(--ra-muted); }
+.ra-rs-glyph { flex-shrink: 0; width: 24px; height: 24px; }
+.ra-rs-glyph path, .ra-rs-glyph circle { stroke: none; }
+.ra-rs-glyph[data-kind="orb"] circle { fill: #e9b949; }
+.ra-rs-glyph[data-kind="orb"] path { fill: #fff3cf; }
+.ra-rs-glyph[data-kind="box"] path:first-child { fill: #b77b33; }
+.ra-rs-glyph[data-kind="box"] path:last-child { fill: #f6d48a; }
+.ra-rs-glyph[data-kind="armory"] path:first-child { fill: #7b62d6; }
+.ra-rs-glyph[data-kind="armory"] path:last-child { fill: #e8defd; }
+
+.ra-rs-lobby { margin: 0; color: var(--ra-muted); font-size: 13px; }
+
+/* ---- Advanced lists ---- */
+.ra-rs-advanced { display: grid; gap: 18px; }
+.ra-rs-rows { display: grid; gap: 6px; }
+.ra-rs-row { display: flex; align-items: center; gap: 6px; }
+.ra-rs-row > :not(.ra-rs-remove) { flex: 1 1 0; min-width: 0; }
+.ra-rs-remove, .ra-rs-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ra-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms var(--ra-ease), color 200ms var(--ra-ease), transform 160ms var(--ra-ease);
+}
+.ra-rs-remove { flex: none; width: 36px; height: 36px; }
+.ra-rs-add { justify-self: start; height: 34px; padding: 0 12px 0 10px; }
+.ra-rs-remove:hover, .ra-rs-add:hover:not(:disabled) { background: var(--bg-elevated); color: var(--ra-body); }
+.ra-rs-add:active:not(:disabled) { transform: scale(0.98); }
+.ra-rs-add:disabled { opacity: 0.5; cursor: default; }
+
+@media (max-width: 1100px) {
+  .ra-tiles[data-variant="wide"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ra-rs-cols { grid-template-columns: minmax(0, 1fr); }
+  .ra-rs-row { flex-wrap: wrap; }
+  .ra-rs-row > :not(.ra-rs-remove) { flex: 1 1 140px; }
+  .ra-tiles[data-variant="wide"] .ra-tile:last-child:nth-child(odd) { grid-column: auto; aspect-ratio: 16 / 10; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ra-rs-remove, .ra-rs-add { transition: none; }
+}
+
+/* Row selects fill their share of the row and sit one step above the modal fill, like the fields above them */
+.ra-rs-row > button[role="combobox"] { width: 100%; min-width: 0; justify-content: space-between; }
+.ra-rs-row > button[role="combobox"]:not([aria-expanded="true"]) { background: var(--bg-elevated); }
+.ra-rs-row > button[role="combobox"]:not([aria-expanded="true"]):hover { background: var(--bg-control); }
+.ra-rs-start { display: grid; gap: 10px; }

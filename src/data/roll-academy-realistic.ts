@@ -82,47 +82,59 @@ interface Preset {
   id: string;
   vi: string;
   en: string;
+  /** One-line brief under the title in the setup modal. */
+  helpVi: string;
+  helpEn: string;
+  /** Champions whose official art fronts the tile and modal (one, or a left|right split). */
+  art: readonly string[];
   draft: Omit<RealisticDraft, 'seed'>;
 }
 
 export const REALISTIC_PRESETS: readonly Preset[] = [
-  { id: 'fast8', vi: 'Fast 8 · Roll và gắn đồ', en: 'Fast 8 · Roll & equip', draft: {
+  { id: 'fast8', vi: 'Fast 8 · Roll và gắn đồ', en: 'Fast 8 · Roll & equip',
+    helpVi: 'Lên 8, roll tìm Jhin 2★ và ghép Vô Cực Kiếm.', helpEn: 'Level 8: roll for Jhin 2★ and build Infinity Edge.', art: [jhin], draft: {
     level: 8, gold: 55, seconds: 50, difficulty: 'standard', lobby: 'realistic', opponentCount: 1,
     targetIds: [jhin], targetStars: 2, startingUnits: [unit(neeko), unit(jhin, 'bench')],
     startingItems: [bow, chain], loot: ['carry', 'frontline'], equipment: [{ championId: jhin, itemId: edge }],
   } },
-  { id: 'reroll3', vi: 'Reroll 3 sao', en: 'Three-star reroll', draft: {
+  { id: 'reroll3', vi: 'Reroll 3 sao', en: 'Three-star reroll',
+    helpVi: 'Reroll Katarina lên 3★, vừa roll vừa nhặt đồ.', helpEn: 'Reroll Katarina to 3★ while you pick up loot.', art: [katarina], draft: {
     level: 5, gold: 38, seconds: 50, difficulty: 'easy', lobby: 'free', opponentCount: 0,
     targetIds: [katarina], targetStars: 3,
     startingUnits: [unit(katarina, 'board', 2), unit(katarina, 'bench', 2), unit(katarina, 'bench'), unit(katarina, 'bench')],
     startingItems: [sword, cloak, bow, chain], loot: ['gold', 'frontline'],
     equipment: [{ championId: katarina, itemId: bloodthirster }, { championId: katarina, itemId: titans }],
   } },
-  { id: 'contested', vi: 'Tranh bài', en: 'Contested lobby', draft: {
+  { id: 'contested', vi: 'Tranh bài', en: 'Contested lobby',
+    helpVi: 'Ba đối thủ cũng săn Yone, bể cạn nhanh.', helpEn: 'Three opponents hunt Yone too, so the pool runs dry.', art: [yone], draft: {
     level: 8, gold: 60, seconds: 55, difficulty: 'hard', lobby: 'contested', opponentCount: 3,
     targetIds: [yone], targetStars: 2, startingUnits: [unit(neeko), unit(yone, 'bench')],
     startingItems: [sword, cloak, chain, bow], loot: ['gold', 'variation'],
     equipment: [{ championId: yone, itemId: bloodthirster }],
   } },
-  { id: 'pivot', vi: 'Chuyển bài', en: 'Pivot', draft: {
+  { id: 'pivot', vi: 'Chuyển bài', en: 'Pivot',
+    helpVi: 'Tháo Vô Cực Kiếm khỏi Gnar, lắp sang Jhin.', helpEn: 'Take Infinity Edge off Gnar and move it to Jhin.', art: ['DA_Gnar19', jhin], draft: {
     level: 8, gold: 52, seconds: 55, difficulty: 'standard', lobby: 'dynamic', opponentCount: 2,
     targetIds: [jhin], targetStars: 2, startingUnits: [unit(neeko), unit('DA_Gnar19', 'board', 2, edge), unit(jhin, 'bench')],
     startingItems: [sword], loot: ['pivot', 'gold'],
     equipment: [{ championId: jhin, itemId: edge }],
   } },
-  { id: 'pressure', vi: 'Roll khẩn cấp', en: 'Emergency roll down', draft: {
+  { id: 'pressure', vi: 'Roll khẩn cấp', en: 'Emergency roll down',
+    helpVi: '25 giây, 40 vàng, tìm đủ hai chủ lực.', helpEn: '25 seconds, 40 gold, two carries to find.', art: [leona, jhin], draft: {
     level: 8, gold: 40, seconds: 25, difficulty: 'hard', lobby: 'dynamic', opponentCount: 2,
     targetIds: [jhin, leona], targetStars: 2, startingUnits: [unit(jhin), unit(jhin, 'bench'), unit(leona, 'bench')],
     startingItems: [glove, belt, belt], loot: ['carry', 'gold', 'frontline'],
     equipment: [{ championId: jhin, itemId: edge }],
   } },
-  { id: 'loot', vi: 'Quản lý chiến lợi phẩm', en: 'Loot management', draft: {
+  { id: 'loot', vi: 'Quản lý chiến lợi phẩm', en: 'Loot management',
+    helpVi: 'Ít vàng, bốn rương chọn đồ. Chọn đúng món.', helpEn: 'Low gold and four armories. Pick the right items.', art: [leona], draft: {
     level: 8, gold: 25, seconds: 60, difficulty: 'easy', lobby: 'free', opponentCount: 0,
     targetIds: [jhin, leona], targetStars: 2, startingUnits: [unit(jhin, 'board', 2), unit(leona, 'board', 2)],
     startingItems: [sword, glove], loot: ['gold', 'tools'], armories: ['components', 'completed', 'radiant', 'artifact'],
     equipment: [{ championId: jhin, itemId: edge }],
   } },
-  { id: 'preparation', vi: 'Chuẩn bị toàn diện', en: 'Full preparation', draft: {
+  { id: 'preparation', vi: 'Chuẩn bị toàn diện', en: 'Full preparation',
+    helpVi: 'Rèn lại, tháo đồ, lắp lại trước giao tranh.', helpEn: 'Reforge, remove and re-equip before the fight.', art: [katarina, neeko], draft: {
     level: 5, gold: 65, seconds: 75, difficulty: 'standard', lobby: 'dynamic', opponentCount: 2,
     targetIds: [katarina], targetStars: 3,
     startingUnits: [unit(katarina, 'board', 2), unit('DA_Gnar19', 'board', 2, edge), unit(neeko, 'board', 1, bow),
@@ -130,7 +142,8 @@ export const REALISTIC_PRESETS: readonly Preset[] = [
     startingItems: [GOLDEN_REMOVER, REFORGER, sword, cloak, chain, bow], loot: ['gold', 'tools'], armories: ['components', 'completed'],
     equipment: [{ championId: katarina, itemId: bloodthirster }, { championId: katarina, itemId: titans }],
   } },
-  { id: 'arena-loot', vi: 'Roll và nhặt cầu 4-2', en: '4-2 roll & loot', draft: {
+  { id: 'arena-loot', vi: 'Roll và nhặt cầu 4-2', en: '4-2 roll & loot',
+    helpVi: 'Cầu rơi theo đợt trong lúc roll ở 4-2.', helpEn: 'Loot drops in waves while you roll at 4-2.', art: [jhin, leona], draft: {
     level: 8, gold: 72, seconds: 75, difficulty: 'standard', lobby: 'dynamic', opponentCount: 2,
     targetIds: [jhin, leona], targetStars: 2,
     startingUnits: [unit(neeko), unit(jhin, 'bench'), unit(jhin, 'bench'), unit(leona, 'bench')],

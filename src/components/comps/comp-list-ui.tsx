@@ -23,7 +23,7 @@ export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {
     // that sweeps down it once per row hover
     return (
       <span
-        title={tx('Tier S+ · hand-picked', 'Bậc S+ · đội hình chọn lọc')}
+        title={tx('Tier S+ · MetaTFT pick', 'Bậc S+ · MetaTFT đề xuất')}
         data-tier-sheen=""
         className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex flex-col items-center justify-center gap-1 select-none overflow-hidden font-display-num font-bold leading-none`}
         style={{ background: DIAMOND_TIER_BG, color: DIAMOND_INK }}

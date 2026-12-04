@@ -1,7 +1,8 @@
 // Guide to Roll Academy (Luyện roll). Every number below is read from src/lib/roll-academy (rules.ts, scoring in report.ts)
-// and src/components/roll-academy/challenge-catalog.ts. Roll odds in the trainer are the latest published ones until Riot posts Set 19's.
+// and src/components/roll-academy/challenge-catalog.ts; the Roll thực chiến section from src/data/roll-academy-realistic.ts
+// and src/lib/roll-academy/item-system.ts. Roll odds in the trainer are the latest published ones until Riot posts Set 19's.
 export default `
-**Luyện roll** là trình mô phỏng shop ĐTCL ngay trên MetaTFT: 5 ô shop, bể tướng chung với 7 bot, nút roll và mua XP như trong game, nhưng mỗi lượt chỉ 30 đến 60 giây và cuối lượt có bảng chấm điểm. Bài này chỉ cách dùng, giải thích từng thử thách bằng một ví dụ có số, và cách đọc hạng từ S đến D.
+**Luyện roll** là trình mô phỏng shop ĐTCL ngay trên MetaTFT: 5 ô shop, bể tướng chung với 7 bot, nút roll và mua XP như trong game, nhưng mỗi lượt chỉ 30 đến 60 giây và cuối lượt có bảng chấm điểm. Trang có hai nhóm bài: **Bài luyện chỉ roll** (5 thử thách và Thử thách ngày) và **Roll thực chiến** (8 kịch bản vừa roll vừa nhặt cầu, ghép và lắp đồ). Bài này chỉ cách dùng, giải thích từng bài bằng một ví dụ có số, và cách đọc hạng từ S đến D.
 
 [Vào Luyện roll](/roll-academy) và chơi song song với bài này sẽ dễ hiểu hơn.
 
@@ -135,6 +136,58 @@ Mỗi ngày có **một đề chung cho mọi người**, đổi lúc 00:00 gi�
 
 Vậy đề ngày đo gì? Vẫn là điều đo ở các thử thách khác: bạn có bắt hết những bản mua được không, trong lúc bể bị bot rút dần. Khi ba tướng cùng hiện ra mà vàng chỉ đủ mua hai, ưu tiên tướng đã có sẵn bản hoặc gần lên sao nhất. Vì ai cũng chơi cùng một đề, bạn dễ so điểm với bạn bè, và mỗi ngày một lượt là cách đều đặn nhất để giữ tay.
 
+## Roll thực chiến: roll, nhặt cầu và lắp đồ
+
+Nhóm bài thứ hai nằm ngay dưới Bài luyện chỉ roll. Shop, bể tướng và cách chấm điểm vẫn như trên, nhưng giờ bạn còn có **kho đồ**, **linh thú** chạy trên sân và **cầu, hộp, rương** rơi xuống trong lúc roll. Nói gọn: đây là giai đoạn chuẩn bị của một vòng đấu thật, khi bạn phải roll, nhặt đồ, ghép đồ và xếp sân cùng một lúc.
+
+Bấm một thẻ để mở bảng thiết lập. Bảng cho biết bạn bắt đầu với tướng và đồ gì, những gì sẽ rơi trong lượt, và món nào cần lắp cho ai. Cấp, vàng và thời gian chọn nhanh ở đó. Mục Nâng cao cho đổi lobby, độ khó, seed, sân khởi đầu, đồ trong kho, cầu và rương. Để trống seed thì mỗi lần chơi là một chuỗi shop mới.
+
+| Kịch bản | Cấp | Vàng | Thời gian | Mục tiêu | Rơi trong lượt | Độ khó |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fast 8 · Roll và gắn đồ | 8 | 55 | 50 giây | Jhin 2★, lắp Vô Cực Kiếm | Cầu linh kiện, hộp đồ chống chịu | Vừa |
+| Reroll 3 sao | 5 | 38 | 50 giây | Katarina 3★, lắp Huyết Kiếm và Quyền Năng Khổng Lồ | Cầu vàng, hộp đồ chống chịu | Dễ |
+| Tranh bài | 8 | 60 | 55 giây | Yone 2★, lắp Huyết Kiếm, 3 đối thủ cùng săn | Cầu vàng, cầu đổi bài | Khó |
+| Chuyển bài | 8 | 52 | 55 giây | Jhin 2★, chuyển Vô Cực Kiếm từ Gnar sang | Hộp chuyển bài, cầu vàng | Vừa |
+| Roll khẩn cấp | 8 | 40 | 25 giây | Jhin và Leona 2★, lắp Vô Cực Kiếm | Cầu linh kiện, cầu vàng, hộp đồ chống chịu | Khó |
+| Quản lý chiến lợi phẩm | 8 | 25 | 60 giây | Jhin và Leona 2★, lắp Vô Cực Kiếm | Cầu vàng, hộp tiêu hao, 4 rương chọn đồ | Dễ |
+| Chuẩn bị toàn diện | 5 | 65 | 75 giây | Katarina 3★, lắp Huyết Kiếm và Quyền Năng Khổng Lồ, 2 đối thủ tranh | Cầu vàng, hộp tiêu hao, 2 rương chọn đồ | Vừa |
+| Roll và nhặt cầu 4-2 | 8 | 72 | 75 giây | Jhin và Leona 2★, lắp Vô Cực Kiếm | 5 cầu và hộp rơi theo đợt, 2 rương chọn đồ | Vừa |
+
+### Điều khiển thêm
+
+| Thao tác | Cách làm |
+| --- | --- |
+| Di chuyển linh thú | **Chuột phải** lên sân. Giữ chuột phải và rê thì linh thú chạy theo con trỏ |
+| Nhặt cầu, hộp | Cho linh thú chạy qua khi cầu đã chạm đất. Hoặc bật **Nhặt trực tiếp** để bấm thẳng vào cầu (dùng được cả Tab và Enter) |
+| Mở rương chọn đồ | Nhặt rương rồi chọn **1 trong 3** món. Rương mở rồi vẫn roll được |
+| Lắp đồ | Kéo món từ kho thả lên tướng, hoặc bấm món rồi bấm tướng |
+| Ghép đồ | Kéo một linh kiện thả lên linh kiện kia trong kho, hoặc lên tướng đang cầm linh kiện ghép được |
+| Xem đồ | Rê chuột lên món để xem chỉ số và món ghép ra |
+
+Phím D, F, E, W vẫn dùng như cũ trong lúc linh thú đang chạy. Khi đang cầm một món đồ, E và W tạm không có tác dụng để bạn không lỡ tay bán tướng; bấm **Esc** để bỏ món đang cầm.
+
+### Kho đồ và vật phẩm
+
+- Mỗi tướng có **3 ô đồ**. Kho chứa tối đa 20 món: đây là luật của bài luyện. Kho đầy thì cầu và rương vẫn nằm đó chờ bạn dọn chỗ.
+- **Nam Châm Ma Thuật**: dùng lên tướng để trả toàn bộ đồ về kho, mất sau một lần dùng.
+- **Nam Châm Hoàng Kim**: như trên nhưng giữ lại để dùng tiếp. Có nó trong kho thì Nam Châm thường nhặt được sẽ đổi thành Búa Rèn.
+- **Búa Rèn**: đổi toàn bộ đồ trên tướng sang món khác cùng nhóm (linh kiện ra linh kiện, đồ hoàn chỉnh ra đồ hoàn chỉnh). Đồ mới về kho.
+- **Cầu vàng** cho thêm 6 vàng, tính vào lãi như vàng thường.
+
+> Nội dung cầu, hộp và rương trong bài là luật luyện tập do MetaTFT đặt, không phải tỉ lệ rơi đồ của ván xếp hạng. Tỉ lệ shop và bể tướng thì vẫn theo bảng ở trên.
+
+### Ví dụ: Fast 8 · Roll và gắn đồ
+
+Bạn vào cấp 8 với 55 vàng, Neeko trên sân, một Jhin ở hàng chờ, và Cung Gỗ, Giáp Lưới trong kho. Cầu linh kiện sẽ rơi ra Kiếm B.F. và Găng Đấu Tập, đúng công thức Vô Cực Kiếm.
+
+Jhin 2★ cần thêm 2 bản, tức 8 vàng mua, còn khoảng 47 vàng cho chừng 23 lần roll. Ở cấp 8, mỗi lần roll có khoảng 11% thấy Jhin, nên trung bình cứ 9 lần roll ra một bản: 23 lần roll là dư cho 2 bản nếu bạn không để trôi. Thứ tự hợp lý:
+
+1. Chuột phải cho linh thú chạy ra chỗ cầu sắp rơi, rồi quay về roll luôn. Đừng đứng chờ cầu.
+2. Cầu chạm đất thì chạy qua nhặt. Kéo Kiếm B.F. thả lên Găng Đấu Tập trong kho để ghép Vô Cực Kiếm trước, rồi mới lắp cả món lên Jhin.
+3. Roll tiếp cho tới khi đủ 3 bản Jhin. Ghép xong 2★ thì Jhin giữ nguyên đồ.
+
+Bảng kết quả của Roll thực chiến có thêm một phần riêng cho trang bị và chiến lợi phẩm: số cầu và hộp đã nhặt, vàng từ phần thưởng, thời gian nhặt sau khi rơi, đồ đã ghép và đã lắp, lần lắp bị từ chối, lượt dùng Búa Rèn và Nam Châm.
+
 ## Cách chấm điểm và hạng
 
 Mỗi lượt bắt đầu từ 100 điểm, rồi trừ ba thứ:
@@ -189,6 +242,8 @@ Sau mỗi lượt, kết quả được so với điểm cao nhất trước đ�
 - Khi mới tập, bật "Tô vàng tướng mục tiêu trong shop" ở mục Nâng cao (Reroll 3★ mở sẵn, độ khó Khó thì không có). Quen tay rồi thì tắt đi.
 - Muốn tập từng thao tác mà không bị đếm giờ, chọn lobby "Luyện tự do" trong Nâng cao: không bot, không giờ, Esc tạm dừng và menu cho biết số bản mục tiêu còn trong bể.
 - Sau khi tập xong, đọc lại [bảng XP lên cấp](/news/kinh-nghiem-len-cap-dtcl): biết khi nào nên lên cấp quan trọng ngang biết roll thế nào.
+
+- Quen tay với shop rồi thì chuyển sang Roll thực chiến, bắt đầu từ **Fast 8 · Roll và gắn đồ** (độ khó Vừa, ít thứ phải lo) trước khi thử Roll và nhặt cầu 4-2.
 
 Chúc bạn roll trúng. [Vào Luyện roll](/roll-academy) và thử Roll Down 4-1 trước.
 `;

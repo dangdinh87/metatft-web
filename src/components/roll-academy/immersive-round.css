@@ -63,11 +63,11 @@ html:has(.ra2-shell),body:has(.ra2-shell) { overflow:hidden; overscroll-behavior
 }
 .ra2-icon-btn:focus-visible::after,.ra2-icon-btn:hover::after { opacity:1; transform:none; }
 .ra2-icon-btn:hover::after { transition-delay:.4s; }
-.ra2-eco-right button,.ra2-menu button {
+.ra2-eco-right button {
   color:#ecf0f8; border:0; background:var(--btn); border-radius:8px; padding:6px 10px;
   font-size:11px; font-weight:650; white-space:nowrap; transition:background-color 240ms cubic-bezier(0.23,1,0.32,1);
 }
-.ra2-eco-right button:hover,.ra2-menu button:hover { background:var(--btn-hover); }
+.ra2-eco-right button:hover { background:var(--btn-hover); }
 .ra2-eco-right button:active { transform:scale(.98); }
 .ra2-round kbd { background:#0a1020; color:#b7c3e0; padding:1px 4px; border-radius:4px; font-size:10px; border:0; }
 .ra2-clock-line { position:absolute; top:0; left:0; right:0; z-index:2; height:2px; background:var(--accent); transform-origin:left; pointer-events:none; }
@@ -228,17 +228,45 @@ html:has(.ra2-shell),body:has(.ra2-shell) { overflow:hidden; overscroll-behavior
 @keyframes ra2-finished { from { opacity:0; transform:translateY(18px); } }
 
 /* pause menu (rendered by the page inside the shell; settings live in the sheet) */
-.ra2-menu { position:absolute; z-index:6; inset:0; display:grid; place-items:center; padding:12px; background:#030e14bc; }
-.ra2-menu-panel { width:min(100%,550px); max-height:95%; overflow:auto; background:#111318; border-radius:12px; padding:18px; }
-.ra2-menu-panel h2 { font-size:20px; color:#f3f4f6; }
-.ra2-menu-panel p { margin:5px 0 10px; color:#9ca3af; font-size:12px; }
-.ra2-menu .ra2-menu-buttons :is(button, a) { background:#1f222b; padding:8px 12px; }
-.ra2-menu .ra2-menu-buttons :is(button, a):hover { background:#262a34; }
-.ra2-menu .ra2-menu-buttons a { display:inline-flex; align-items:center; border-radius:8px; color:#f3f4f6; font-size:12px; font-weight:600; text-decoration:none; }
-.ra2-menu .ra2-menu-buttons button:first-child { background:#d4a853; color:#111318; }
-.ra2-menu .ra2-menu-buttons button:first-child:hover { background:#ddb463; }
-.ra2-menu-buttons { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-.ra2-learning-pool { margin-top:8px; padding:8px 12px; border-radius:8px; background:#181b22; color:#d1d5db; }
+/* Like the game's own Esc menu: a narrow column over a dimmed, blurred board. Resume is the one gold
+   button; the rest are quiet rows (icon + label) that lift on hover. Leaving actions sit apart, by space only. */
+.ra2-menu {
+  position:absolute; z-index:6; inset:0; display:grid; place-items:center; padding:16px;
+  background:rgba(5,8,12,.6); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  animation:ra2-menu-fade .18s ease-out both;
+}
+.ra2-menu-panel {
+  display:grid; gap:14px; width:min(100%,360px); max-height:95%; overflow:auto; padding:24px 20px 18px;
+  border-radius:16px; background:#14161c; animation:ra2-menu-pop .34s cubic-bezier(.23,1,.32,1) both;
+}
+.ra2-menu-head { display:grid; gap:4px; padding:0 4px; }
+.ra2-menu-head h2 { color:#f3f4f6; font-size:30px; font-weight:600; line-height:1.1; letter-spacing:.005em; }
+.ra2-menu-head p { color:#9ca3af; font-size:13px; }
+.ra2-menu-head p[data-running="true"] { color:#e9c86f; }
+.ra2-menu-resume { gap:10px; }
+.ra2-menu-resume kbd { padding:2px 6px; border-radius:5px; background:rgba(25,20,9,.16); color:inherit; font:inherit; font-size:12px; }
+.ra2-menu-list { display:grid; gap:2px; }
+.ra2-menu-list :is(button, a) {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:44px; padding:0 12px;
+  border:0; border-radius:10px; background:transparent; color:#e5e7eb;
+  font:inherit; font-size:14px; font-weight:600; text-align:left; text-decoration:none; cursor:pointer;
+  transition:background-color .2s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+  animation:ra2-menu-row .36s cubic-bezier(.23,1,.32,1) both; animation-delay:calc(70ms + var(--i, 0) * 35ms);
+}
+.ra2-menu-list :is(button, a):hover { background:#1f222b; }
+.ra2-menu-list :is(button, a):active { transform:scale(.98); }
+.ra2-menu-list svg { flex-shrink:0; width:18px; height:18px; color:#8b919c; }
+.ra2-menu-list .ra2-menu-ext { width:14px; height:14px; margin-left:auto; }
+.ra2-menu-end { padding-top:8px; }
+.ra2-menu-list [data-tone="leave"] { color:#f3a395; }
+.ra2-menu-list [data-tone="leave"] svg { color:#f3a395; }
+@keyframes ra2-menu-fade { from { opacity:0; } }
+@keyframes ra2-menu-pop { from { opacity:0; transform:translateY(10px) scale(.97); } }
+@keyframes ra2-menu-row { from { opacity:0; transform:translateY(6px); } }
+@media (prefers-reduced-motion:reduce) {
+  .ra2-menu, .ra2-menu-panel, .ra2-menu-list :is(button, a) { animation:none; transition:none; }
+}
+.ra2-learning-pool { padding:10px 12px; border-radius:10px; background:#1b1e26; color:#d1d5db; font-size:13px; }
 .ra2-learning-pool summary { cursor:pointer; }
 .ra2-learning-pool ul { margin-top:5px; font-size:12px; }
 .ra2-learning-pool li { display:flex; justify-content:space-between; }

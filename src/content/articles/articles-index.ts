@@ -231,9 +231,10 @@ const ENTRIES: ArticleMeta[] = [
     slug: 'huong-dan-luyen-roll-dtcl',
     title: 'Hướng dẫn Luyện roll ĐTCL: tập roll down, reroll 3 sao',
     description:
-      'Hướng dẫn dùng Luyện roll của MetaTFT: phím D/F/E/W, 5 thử thách kèm ví dụ có số, cách chấm hạng S đến D và các lỗi roll hay gặp khi tập ĐTCL.',
+      'Hướng dẫn dùng Luyện roll của MetaTFT: phím D/F/E/W, 5 thử thách roll, 8 kịch bản Roll thực chiến có nhặt cầu và lắp đồ, cách chấm hạng S đến D.',
     category: 'guide',
     publishedAt: '2026-12-01',
+    updatedAt: '2026-12-04',
     cover: '/art/news/huong-dan-luyen-roll-dtcl.webp',
     coverLabel: 'Luyện roll ĐTCL',
     patch: '19.1',

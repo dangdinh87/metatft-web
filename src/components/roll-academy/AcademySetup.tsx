@@ -8,7 +8,7 @@ import { ChallengeConfig } from './ChallengeConfig';
 import { ChallengeModal } from './ChallengeModal';
 import { ChallengeTiles, type TileCue } from './ChallengeTiles';
 import { DailyHero, utcDay } from './DailyHero';
-import { challengeById, type ChallengeId } from './challenge-catalog';
+import { challengeById, challengeText, type ChallengeId } from './challenge-catalog';
 import { challengeState, importedTargets, initialSetup, MAX_TARGETS, type AcademyPreset, type SetupState } from './challenge-state';
 import type { HistoryEntry } from './academy-storage';
 import { BadgeShelf } from './academy-badges';
@@ -145,14 +145,14 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
 
   return (
     <div className="ra-setup" data-leaving={leaving}>
-      <RealisticSetup rules={rules} roster={roster} disabled={preloading || leaving} onStart={launch} />
       <DailyHero day={day} scenario={daily} rules={rules} best={best} disabled={preloading || leaving}
         onPlay={startDaily} onRollover={() => setDay(utcDay())} />
-      <h2 className="ra-pure-heading">{tx('Roll-only challenges', 'Bài luyện chỉ roll')}</h2>
+      <h2 className="ra-section-heading font-tft-display">{tx('Roll-only challenges', 'Bài luyện chỉ roll')}</h2>
       <ChallengeTiles onOpen={openChallenge} onCue={onCue} />
+      <RealisticSetup rules={rules} roster={roster} disabled={preloading || leaving} onStart={launch} onCue={onCue} />
       <BadgeShelf earned={badges} />
       {error && !modalOpen && <p role="alert" className="ra-error">{error}</p>}
-      <ChallengeModal open={modalOpen} def={def} opener={opener} startDisabled={preloading || leaving} onStart={start} onCancel={cancel}>
+      <ChallengeModal open={modalOpen} head={{ id: def.id, ...challengeText(def.id), difficulty: def.difficulty, art: def.art, artFocus: def.artFocus }} opener={opener} startDisabled={preloading || leaving} onStart={start} onCancel={cancel}>
         <ChallengeConfig def={def} state={state} set={set} rules={rules} roster={roster} preset={preset} absent={absent}
           error={error} preparing={preloading} onToggleTarget={toggleTarget} />
         <AdvancedSetup def={def} state={state} set={set} rules={rules} roster={roster} onLobby={changeLobby} />

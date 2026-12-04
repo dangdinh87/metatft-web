@@ -5,7 +5,7 @@
 import type { MetaComp, PlaystyleTag } from '../../types/tft';
 import { tx } from '../../lib/i18n/tx';
 import { HintTooltip } from '../common/TftTooltip';
-import { DIAMOND_INK, DIAMOND_TIER_BG, DiamondGlyph } from '../primitives/MetallicTierBadge';
+import { DIAMOND_INK, DIAMOND_TIER_BG } from '../primitives/MetallicTierBadge';
 
 // The game's own HUD icons (CommunityDragon): Buy XP for fast-level plans, the shop Refresh for reroll
 const GLYPH = 'w-3.5 h-3.5 shrink-0 object-contain pointer-events-none select-none';
@@ -128,15 +128,14 @@ export function DifficultyBadge({ difficulty }: { difficulty: MetaComp['difficul
   );
 }
 
-/** Owner-picked comp (tier S+): the same diamond face and gem as the S+ strip. */
+/** Owner-picked comp (tier S+): the S+ strip's diamond face, text only. */
 export function CuratedBadge() {
   return (
     <HintTooltip
-      title={tx('Hand-picked comp', 'Đội hình chọn lọc')}
-      text={tx('Picked by MetaTFT and listed above the stats-ranked comps.', 'MetaTFT chọn tay, xếp trên các đội hình xếp theo số liệu.')}
+      title={tx('MetaTFT pick', 'MetaTFT đề xuất')}
+      text={tx('Hand-picked and researched by MetaTFT, pinned to the top of the list.', 'Đội hình được MetaTFT chọn lọc và nghiên cứu kỹ, ghim lên đầu danh sách.')}
     >
       <span className={`${BADGE} font-bold`} style={{ background: DIAMOND_TIER_BG, color: DIAMOND_INK }}>
-        <DiamondGlyph className="w-3 h-3 shrink-0" />
         {tx("Editor's pick", 'Đề xuất')}
       </span>
     </HintTooltip>

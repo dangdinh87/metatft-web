@@ -116,3 +116,77 @@ export function splitCondition(raw: string): { level: number | null; text: strin
   const m = LEVEL_PREFIX.exec(raw);
   return m ? { level: Number(m[1]), text: raw.slice(m[0].length) } : { level: null, text: raw };
 }
+
+export interface PrismaticTrait {
+  apiName: string;
+  name: string;
+  nameEn: string;
+  icon: string | null;
+  /** Riot's quest text from the Prismatic Tour augment (after "Gain the … Prismatic Quest, …"). */
+  quest: string;
+  questEn: string;
+  /** What picking the augment hands you (units, items, gold). */
+  gift: string;
+  giftEn: string;
+  /** Highest unit-count tier (the gold one) and its line of trait text. */
+  top: { count: number; text: string; textEn: string } | null;
+  /** The quest-only Prismatic tier, when Riot's trait text lists it (Ionic Spark 10, K/DA 21). */
+  prismatic: { count: number; text: string; textEn: string } | null;
+  champions: Pick<Champion, 'apiName' | 'name' | 'nameEn' | 'cost'>[];
+}
+
+/** Easiest to hardest by quest requirement; the order the page lists them in. */
+const PRISMATIC_ORDER = ['DA_Heartsteel19', 'DA_Pentakill19', 'DA_IonicSpark19', 'DA_TrueDamage19', 'DA_KDA19'];
+
+/** "(7) text" line of a trait description, without the quest-only marker in parentheses. */
+function tierLine(desc: string | undefined, count: number): string {
+  const line = (desc || '').split('\n').find((l) => l.trim().startsWith(`(${count})`)) || '';
+  return line
+    .replace(`(${count})`, '')
+    .replace(/\s*\((mốc Kim Cương|Prismatic tier)[^)]*\)\s*$/i, '')
+    .trim();
+}
+
+/** Split Riot's augment text "Gain …, <gift>.  <quest>" into gift and quest. */
+function splitQuest(desc: string | undefined): { gift: string; quest: string } {
+  const flat = (desc || '').replace(/\n/g, ' ');
+  const at = flat.indexOf('.  ');
+  const head = at >= 0 ? flat.slice(0, at) : flat;
+  const quest = at >= 0 ? flat.slice(at + 3).trim() : '';
+  const comma = head.indexOf(',');
+  return { gift: comma >= 0 ? head.slice(comma + 1).trim() : '', quest };
+}
+
+/** The five band traits with a quest-only Prismatic tier (patch 19.1), with Riot's quest text. */
+export function buildPrismaticTraits(dataset: TftSetDataset): PrismaticTrait[] {
+  const augById = new Map(dataset.augments.map((a) => [a.apiName, a]));
+  return dataset.traits
+    .filter((t) => t.prismaticQuest && augById.has(t.prismaticQuest))
+    .map<PrismaticTrait>((t) => {
+      const aug = augById.get(t.prismaticQuest!)!;
+      const vi = splitQuest(aug.desc);
+      const en = splitQuest(aug.descEn || aug.desc);
+      const normal = t.effects.filter((e) => !e.questOnly);
+      const topCount = normal.length ? normal[normal.length - 1].minUnits : 0;
+      const prism = t.effects.find((e) => e.questOnly);
+      return {
+        apiName: t.apiName,
+        name: t.name,
+        nameEn: t.nameEn || t.name,
+        icon: t.icon || null,
+        quest: vi.quest,
+        questEn: en.quest,
+        gift: vi.gift,
+        giftEn: en.gift,
+        top: topCount ? { count: topCount, text: tierLine(t.desc, topCount), textEn: tierLine(t.descEn, topCount) } : null,
+        prismatic: prism
+          ? { count: prism.minUnits, text: tierLine(t.desc, prism.minUnits), textEn: tierLine(t.descEn, prism.minUnits) }
+          : null,
+        champions: dataset.champions
+          .filter((c) => !c.isSummon && c.traits.includes(t.name))
+          .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, 'vi'))
+          .map(({ apiName, name, nameEn, cost }) => ({ apiName, name, nameEn, cost })),
+      };
+    })
+    .sort((a, b) => PRISMATIC_ORDER.indexOf(a.apiName) - PRISMATIC_ORDER.indexOf(b.apiName));
+}

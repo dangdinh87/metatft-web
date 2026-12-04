@@ -7,10 +7,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadSetBundle, loadedSetBundle } from '../../data/set-datasets';
 import { datasetForSet } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
-import { buildBands, buildUnlockables, countUnits } from '../../lib/set19/set19-data';
+import { buildBands, buildPrismaticTraits, buildUnlockables, countUnits } from '../../lib/set19/set19-data';
 import type { TftSetDataset } from '../../types/tft';
 import { Set19Hero } from './Set19Hero';
-import { BandTraits, Set19Articles, WhatsNew } from './Set19Sections';
+import { BandTraits, PrismaticTraits, Set19Articles, WhatsNew } from './Set19Sections';
 import { UnlockTracker } from './UnlockTracker';
 
 const SET19 = 19;
@@ -54,6 +54,7 @@ export function Set19Page() {
   const { dataset, failed, retry } = useSet19Dataset();
   const unlockables = useMemo(() => (dataset ? buildUnlockables(dataset) : null), [dataset]);
   const bands = useMemo(() => (dataset ? buildBands(dataset) : null), [dataset]);
+  const prismatic = useMemo(() => (dataset ? buildPrismaticTraits(dataset) : null), [dataset]);
 
   return (
     <div className="pb-4">
@@ -61,6 +62,7 @@ export function Set19Page() {
       {/* Short first, long last: what's new (3 lines), the unlock tracker, the bands, then articles */}
       <WhatsNew />
       <UnlockTracker items={unlockables} error={failed} onRetry={retry} />
+      <PrismaticTraits traits={prismatic} />
       <BandTraits bands={bands} />
       <Set19Articles />
     </div>

@@ -75,6 +75,8 @@ export interface TraitEffect {
 
 export interface Trait {
   apiName: string;
+  /** Set 19: apiName of the Prismatic Tour augment whose quest unlocks this trait's Prismatic tier (Riot text). */
+  prismaticQuest?: string;
   name: string;
   nameEn?: string;
   desc: string;

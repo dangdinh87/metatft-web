@@ -1,8 +1,8 @@
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import type { ActiveTrait } from '../../types/tft';
 import { TraitTooltipTrigger } from './TftTooltip';
-import { traitTierFill } from '../primitives/TraitTierChip';
+import { TRAIT_HEX_RATIO, traitTierTexture } from '../primitives/game-textures';
 
 export interface TraitBadgeProps {
   activeTrait: ActiveTrait;
@@ -81,85 +81,30 @@ const HexEmblemCrest: React.FC<{
   alt: string;
   palette: HexTraitStyle;
   size: 'sm' | 'md' | 'lg';
-  /** In-game look: hex filled with the tier color (bronze/silver/gold/prismatic), dark icon on top. */
+  /** Breakpoint style to draw; falls back to the palette's own tier. */
   solidStyle?: number;
 }> = ({ icon, alt, palette, size, solidStyle }) => {
   const [imgErr, setImgErr] = useState(false);
-  const gradId = useId();
-  const dims = size === 'sm' ? 'w-4 h-[18px]' : size === 'lg' ? 'w-[22px] h-[24px]' : 'w-6 h-[26px]';
-  const iconDims = size === 'sm' ? 'w-2.5 h-2.5' : size === 'lg' ? 'w-[13px] h-[13px]' : 'w-3.5 h-3.5';
-
-  if (solidStyle !== undefined) {
-    const inactive = solidStyle === 0;
-    const prismatic = solidStyle === 6;
-    const fill = inactive ? '#3A3F4B' : prismatic ? `url(#${gradId})` : traitTierFill(solidStyle);
-    return (
-      <span className={`relative inline-flex items-center justify-center shrink-0 ${dims}`}>
-        <svg viewBox="0 0 24 26" aria-hidden="true" className="absolute inset-0 w-full h-full">
-          {prismatic && (
-            <defs>
-              <linearGradient id={gradId} x1="2" y1="2" x2="22" y2="24" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#FF9AD5" />
-                <stop offset="40%" stopColor="#C9A7FF" />
-                <stop offset="75%" stopColor="#8EC5FF" />
-                <stop offset="100%" stopColor="#7EE8D8" />
-              </linearGradient>
-            </defs>
-          )}
-          <polygon points="12,0.5 23.5,6.75 23.5,19.25 12,25.5 0.5,19.25 0.5,6.75" fill={fill} />
-        </svg>
-        {!imgErr && icon ? (
-          <img
-            src={icon}
-            alt={alt}
-            onError={() => setImgErr(true)}
-            className={`relative z-10 ${iconDims} object-contain pointer-events-none ${
-              inactive ? 'opacity-70 brightness-150' : 'brightness-0 opacity-80'
-            }`}
-          />
-        ) : (
-          <span className="relative z-10 text-[10px] font-bold leading-none text-[#15171C]">
-            {alt.charAt(0).toUpperCase()}
-          </span>
-        )}
-      </span>
-    );
-  }
-
+  // Same hexes as the game: Riot's trait tier textures, dark glyph on a reached tier, light glyph when inactive
+  const style = solidStyle ?? (palette.isPrismatic ? 6 : undefined) ?? 0;
+  const inactive = !style;
+  const width = size === 'sm' ? 16 : size === 'lg' ? 22 : 24;
+  const glyph = size === 'sm' ? 10 : size === 'lg' ? 13 : 14;
   return (
-    <span className={`relative inline-flex items-center justify-center shrink-0 ${dims}`}>
-      <svg
-        viewBox="0 0 24 26"
-        fill="none"
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full"
-      >
-        {palette.isPrismatic && (
-          <defs>
-            <linearGradient id={gradId} x1="2" y1="2" x2="22" y2="24" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#38BDF8" />
-              <stop offset="52%" stopColor="#E0F2FE" />
-              <stop offset="100%" stopColor="#C084FC" />
-            </linearGradient>
-          </defs>
-        )}
-        <polygon
-          points="12,1 22.5,6.8 22.5,19.2 12,25 1.5,19.2 1.5,6.8"
-          fill={palette.hexFill}
-          stroke={palette.isPrismatic ? `url(#${gradId})` : palette.hexStroke}
-          strokeWidth="1.7"
-          strokeLinejoin="miter"
-        />
-      </svg>
+    <span
+      className="relative inline-flex items-center justify-center shrink-0 bg-no-repeat bg-center"
+      style={{ width, height: Math.round(width * TRAIT_HEX_RATIO), backgroundImage: `url(${traitTierTexture(style)})`, backgroundSize: '100% 100%' }}
+    >
       {!imgErr && icon ? (
         <img
           src={icon}
           alt={alt}
           onError={() => setImgErr(true)}
-          className={`relative z-10 ${iconDims} object-contain brightness-125 pointer-events-none`}
+          className={`relative z-10 object-contain pointer-events-none ${inactive ? 'brightness-0 invert opacity-80' : 'brightness-0 opacity-85'}`}
+          style={{ width: glyph, height: glyph }}
         />
       ) : (
-        <span className="relative z-10 text-[9px] font-bold leading-none">
+        <span className={`relative z-10 text-[10px] font-bold leading-none ${inactive ? 'text-[#E2E8F0]' : 'text-[#15171C]'}`}>
           {alt.charAt(0).toUpperCase()}
         </span>
       )}

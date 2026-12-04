@@ -99,7 +99,7 @@ async function check(name, run) {
 const shell = doc('[data-academy-shell]');
 const startBtn = text('.rcm-foot button:not(:disabled)','Bắt đầu');
 const full = '.ra2-top-actions button:first-child';
-const menu = label => text('.ra2-menu-buttons button',label);
+const menu = label => text('.ra2-menu-panel button',label);
 const piece = (zone,index) => doc('[data-slot='+zone+'-'+index+']');
 const buy = index => doc('[data-shop-buy="'+index+'"]');
 const activeV2 = () => wait(shell);

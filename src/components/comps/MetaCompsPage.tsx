@@ -1221,10 +1221,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const compGoldCost = useMemo(() => calculateBoardGoldCost(comp.units), [comp.units]);
   const coreRoles = useMemo(() => getCompCoreRoles(comp.units), [comp.units]);
   const synergies = useMemo(() => calculateSynergies(comp.units), [comp.units]);
-  const activeSynergies = useMemo(
-    () => synergies.filter((s) => s.style > 0),
-    [synergies]
-  );
+  // Row crests: the traits that make the comp first. A one-champion unique trait (style 4, count 1) is on
+  // by default and says nothing about the comp, so it goes last (still listed under "+N")
+  const activeSynergies = useMemo(() => {
+    const active = synergies.filter((s) => s.style > 0);
+    const solo = (s: (typeof active)[number]) => (s.style === 4 && s.count <= 1 ? 1 : 0);
+    return [...active].sort((a, b) => solo(a) - solo(b));
+  }, [synergies]);
 
   const sortedUnits = useMemo(
     () => sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId),
@@ -1323,10 +1326,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               {localized.name}
               {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
             </h2>
-            {/* One line of trait crests; extras collapse into "+N" */}
+            {/* Up to two lines of trait crests; extras collapse into "+N" */}
             {/* As many crests as the column fits; the rest collapse into "+N" (measured, never clipped) */}
             <FittedTraitRow
               className="mt-1.5"
+              maxRows={2}
               items={activeSynergies.map((syn) => (
                 <TraitBadge key={syn.trait.apiName} activeTrait={syn} mini className="shrink-0" />
               ))}
