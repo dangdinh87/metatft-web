@@ -65,12 +65,12 @@
     // Canonical production origin (canonicals, hreflang, sitemap, OG URLs)
     "SITE_URL": "https://metatft.cc",
     // Stored ranked matches per day across all servers (2026-12-04, owner: as much data as possible
-    // without exceeding the Workers Paid allowance). Each match costs ~45 D1 rows written (+~45 when
-    // retention deletes it after 20 days); with hourly/daily rebuilds this keeps writes under the
-    // 50M rows/month allowance and storage under 5 GB. Split by server share and spread evenly over
-    // the day (src/lib/stats/data-pipeline-tick.ts). With a Riot production key the cap, not Riot, is
-    // the limit — raise only after checking `wrangler d1 info metatft-db`.
-    "CRAWL_DAILY_MATCH_CAP": "10000"
+    // without exceeding the Workers Paid allowance). Compact storage (migrations/0011) costs ~18 D1 rows
+    // written per match (+~16 when retention deletes it after 7 days): with packed hourly/daily rebuilds
+    // that is ~1.1M rows/day (2/3 of 50M/month), and 7 days × 25k × ~22 KB stays under 5 GB.
+    // Split by server share, spread evenly over the day (src/lib/stats/data-pipeline-tick.ts). Check
+    // `wrangler d1 info metatft-db` before raising it.
+    "CRAWL_DAILY_MATCH_CAP": "25000"
   },
   "observability": {
     "enabled": true,

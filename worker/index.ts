@@ -1368,10 +1368,11 @@ const CRON_TICK_MS = 10 * 60_000;
 /** Older jobs (news, channel posts, ladder snapshot) keep their 30-minute rhythm */
 const SLOW_JOB_EVERY_TICKS = 3;
 /**
- * Stored matches per day across all servers. ~45 written rows each (plus ~45 again when retention
- * deletes it) on top of scheduled rebuilds keeps D1 inside its 50M rows/month allowance.
+ * Stored matches per day across all servers. ~18 written rows each (+~16 when retention deletes it after
+ * 7 days) plus scheduled rebuilds keeps D1 near 2/3 of its 50M rows/month allowance; 7 days × 25k matches
+ * × ~22 KB stays under 5 GB.
  */
-const DEFAULT_DAILY_MATCH_CAP = 10_000;
+const DEFAULT_DAILY_MATCH_CAP = 25_000;
 
 /** Running totals, scheduled rebuilds and retention — each step isolated so one failing never skips the rest */
 async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number): Promise<void> {
