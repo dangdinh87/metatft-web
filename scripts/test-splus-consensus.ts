@@ -76,3 +76,15 @@ test('applySplusPicks marks picks S+ and leaves curated comps alone', () => {
   assert.equal(out[0].consensusPick, true);
   assert.equal(out[1].consensusPick, undefined);
 });
+
+test('consensus map needs 3 listing sites and averages only those', () => {
+  const c = comp('jinx', LINEUP, { avgPlace: 4.4 });
+  const two = scoreSplus([c], [src('opgg', 'OP', 1, LINEUP), src('blitz', 'A', 0.6, LINEUP)], []);
+  assert.equal(two.consensus?.jinx, undefined);
+  const three = scoreSplus(
+    [c],
+    [src('opgg', 'OP', 1, LINEUP), src('blitz', 'A', 0.6, LINEUP), src('tencent', 'B', 0.3, LINEUP), src('tftflow', 'S', 1, ['Ashe', 'Lulu'])],
+    []
+  );
+  assert.deepEqual(three.consensus?.jinx, { c: 0.63, n: 3 });
+});

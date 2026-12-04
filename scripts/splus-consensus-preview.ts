@@ -21,3 +21,11 @@ for (const c of result.candidates) {
     `${c.splus ? 'S+' : '  '} ${c.name.slice(0, 30).padEnd(30)} n=${String(c.games).padStart(4)} avg=${c.avgPlace.toFixed(2)} sh=${c.shrunkAvg.toFixed(2)} t4=${c.top4Rate} | ours=${c.ours.toFixed(2)} cons=${c.consensus.toFixed(2)} comb=${c.combined.toFixed(2)} ${c.reason ?? ''} | ${votes}`
   );
 }
+
+// Tier nudges from the site consensus (70% ours / 30% theirs)
+const listed = Object.entries(result.consensus ?? {});
+console.log(`\nconsensus: ${listed.length} comps listed by >= 3 sites`);
+for (const c of compsRes.comps.slice(0, 25)) {
+  const v = result.consensus?.[c.id];
+  if (v) console.log(`  ${c.tier.padEnd(2)} ${c.name.slice(0, 30).padEnd(30)} sites=${v.n} c=${v.c.toFixed(2)}`);
+}

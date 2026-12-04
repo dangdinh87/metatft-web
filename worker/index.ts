@@ -29,9 +29,11 @@ import {
   lookupOrFetchPlayerProfile,
   syncRegionMatches,
   rebuildAllBrackets,
+  rebuildRegionAnalytics,
 } from '../src/lib/clustering/meta-engine';
+import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates';
+import { crawlBudgetsForTick, pruneOldMatches, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
-import { getRegionCounts } from '../src/lib/db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
 import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
@@ -122,11 +124,8 @@ export interface WorkerEnv {
    * endpoint is closed: the 15-min cron does the syncing, and the public must not spend the Riot key.
    */
   ADMIN_SYNC_TOKEN?: string;
-  /**
-   * Riot requests the cron may spend per 15-min tick (default 45, safe under the Workers Free
-   * 50-subrequest cap). On Workers Paid raise it (e.g. 600) to crawl several thousand matches/day.
-   */
-  CRAWL_FETCH_BUDGET?: string;
+  /** Stored matches per day across all servers (default DEFAULT_DAILY_MATCH_CAP; D1 write allowance) */
+  CRAWL_DAILY_MATCH_CAP?: string;
   GEMINI_API_KEY?: string;
   /** Optional chat model override; comma-separated chain (default gemini-3.8-flash → gemini-2.5-flash). */
   GEMINI_CHAT_MODEL?: string;
@@ -1314,7 +1313,9 @@ export default {
     ctx: ExecutionContextLike
   ): void {
     // News runs on its own promise: a slow or dead match crawl must not delay new articles
-    ctx.waitUntil(
+    const tickSlot = Math.floor((controller.scheduledTime || Date.now()) / CRON_TICK_MS);
+    const slowTick = tickSlot % SLOW_JOB_EVERY_TICKS === 0;
+    if (slowTick) ctx.waitUntil(
       runAutoNewsPipeline(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim() })
         .then((result) => notifyAutoNews(env, result))
         .catch(() => undefined)
@@ -1333,25 +1334,18 @@ export default {
           // A cron tick can afford to wait out Riot's 2-minute window instead of giving up after 8s
           maxQueueWaitMs: 30_000,
         });
-        const budget = Math.max(6, Math.min(5_000, Number(env.CRAWL_FETCH_BUDGET) || 45));
-        // VN2 keeps ~40% of every tick; two other servers rotate through the remaining ~60%.
-        // Riot rate limits are per routing cluster, so spreading servers also spreads API load.
+        // Crawl paced by a daily match cap (D1 write allowance), spread over the day's ticks and split
+        // by server share; rebuilds, running totals and retention follow (src/lib/stats/data-pipeline-tick.ts)
         const now = controller.scheduledTime || Date.now();
         const slot = Math.floor(now / CRON_TICK_MS);
-        const others = SUPPORTED_REGIONS.filter((r) => r !== 'VN2');
-        const picks = [others[(slot * 2) % others.length], others[(slot * 2 + 1) % others.length]];
-        const vnBudget = Math.ceil(budget * 0.4);
-        const otherBudget = Math.floor((budget - vnBudget) / picks.length);
-        const plan: [RegionCode, number][] = [['VN2', vnBudget], ...picks.map((r) => [r, otherBudget] as [RegionCode, number])];
+        const dailyCap = Math.max(0, Number(env.CRAWL_DAILY_MATCH_CAP) || DEFAULT_DAILY_MATCH_CAP);
+        const { budgets, today } = await crawlBudgetsForTick(db, now, dailyCap, CRON_TICK_MS);
         let added = 0;
         const problems: string[] = [];
         // One server failing (Riot outage, D1 hiccup) must not skip the others
-        for (const [region, regionBudget] of plan) {
+        for (const [region, regionBudget] of budgets) {
           try {
-            // Enough recent matches for the tier list: crawl only a small slice so the newest games keep
-            // flowing in (analysis reads newest boards first; a skipped server's list froze for hours)
-            const full = await regionHasEnoughMatches(db, region, now);
-            const res = await syncRegionMatches(db, riotClient, region, full ? Math.min(regionBudget, CRAWL_FRESH_BUDGET) : regionBudget);
+            const res = await syncRegionMatches(db, riotClient, region, regionBudget, { rebuild: false });
             added += res.addedMatches;
             const stop = res.sync.lastError || '';
             if (/key rejected/i.test(stop)) problems.push(`${region}: ${stop}`);
@@ -1359,35 +1353,33 @@ export default {
             problems.push(`${region}: ${redactRiotSecrets(err instanceof Error ? err.message : String(err))}`);
           }
         }
-        // Pooled all-server view (the default) is rebuilt once per tick, after every server synced
-        if (added > 0) await rebuildAllBrackets(db, 'GLOBAL').catch(() => undefined);
+        await recordCrawledMatches(db, now, added, today).catch(() => undefined);
+        await runDataUpkeep(db, now);
         await alertCronProblems(env, slot, problems);
       })()
     );
     // Rank history + channel posts: independent of the crawl, and a failure here never reaches it
-    ctx.waitUntil(runCronExtras(env, controller.scheduledTime || Date.now()));
+    ctx.waitUntil(runCronExtras(env, controller.scheduledTime || Date.now(), slowTick));
   },
 };
 
-/** Cron cadence: every 30 minutes (wrangler.jsonc triggers). Slot maths and reminder windows follow it. */
-const CRON_TICK_MS = 30 * 60_000;
+/** Cron cadence: every 10 minutes (wrangler.jsonc triggers). Slot maths and reminder windows follow it. */
+const CRON_TICK_MS = 10 * 60_000;
+/** Older jobs (news, channel posts, ladder snapshot) keep their 30-minute rhythm */
+const SLOW_JOB_EVERY_TICKS = 3;
 /**
- * Once a server's last 7 days hold this many ranked matches of the live set, it only gets
- * CRAWL_FRESH_BUDGET per tick: the tier list analyses at most ~12,000 boards (≈1,500 matches), newest
- * first, so a small steady trickle keeps it current without spending the full budget.
+ * Stored matches per day across all servers. ~45 written rows each (plus ~45 again when retention
+ * deletes it) on top of scheduled rebuilds keeps D1 inside its 50M rows/month allowance.
  */
-const CRAWL_TARGET_MATCHES_7D = 1_500;
-/** Riot requests per tick for a server already at the target: keeps it fresh, leaves room for live lookups */
-const CRAWL_FRESH_BUDGET = 30;
-const CRAWL_TARGET_WINDOW_MS = 7 * 86_400_000;
+const DEFAULT_DAILY_MATCH_CAP = 10_000;
 
-/** True when a server already has enough recent matches for the tier list (no Riot calls needed). */
-async function regionHasEnoughMatches(db: ReturnType<typeof createD1Adapter>, region: RegionCode, nowMs: number): Promise<boolean> {
-  const { matchesCount } = await getRegionCounts(db, region, {
-    setNumber: tftData.setNumber,
-    sinceMs: nowMs - CRAWL_TARGET_WINDOW_MS,
-  });
-  return matchesCount >= CRAWL_TARGET_MATCHES_7D;
+/** Running totals, scheduled rebuilds and retention — each step isolated so one failing never skips the rest */
+async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number): Promise<void> {
+  await foldNewMatchesIntoDayStats(db).catch(() => 0);
+  await runRebuildSchedule(db, [...SUPPORTED_REGIONS, 'GLOBAL'], now, (region, bracket) =>
+    rebuildRegionAnalytics(db, region, bracket)
+  ).catch(() => []);
+  await pruneOldMatches(db, now).catch(() => undefined);
 }
 
 /**
@@ -1395,21 +1387,24 @@ async function regionHasEnoughMatches(db: ReturnType<typeof createD1Adapter>, re
  * posts new articles / the weekly top comps to Telegram + Discord when those secrets are set.
  * Each part is isolated so one failing never skips the other, and nothing here can throw.
  */
-async function runCronExtras(env: WorkerEnv, scheduledTime: number): Promise<void> {
+async function runCronExtras(env: WorkerEnv, scheduledTime: number, slowTick: boolean): Promise<void> {
   await remindRiotKeyExpiry(env, scheduledTime).catch(() => undefined);
   const db = createD1Adapter(env.DB);
   // Hourly is plenty: roster rows only change every ~6h, and the copy scans the roster tables
   if (Math.floor(scheduledTime / CRON_TICK_MS) % Math.max(1, Math.round(3_600_000 / CRON_TICK_MS)) === 0) {
     await snapshotCrawlRoster(db).catch(() => 0);
   }
-  await runDistribution(db, env, scheduledTime).catch(() => undefined);
+  // Channel posts and the VN ladder copy keep their 30-minute rhythm
+  if (slowTick) await runDistribution(db, env, scheduledTime).catch(() => undefined);
   // Daily S+ pick at 06:00 Vietnam time (23:00 UTC tick): our numbers + public tier-list consensus
   const at = new Date(scheduledTime);
-  if (at.getUTCHours() === 23 && at.getUTCMinutes() < 30) {
-    await runDailySplusAndNotify(env, true).catch(() => undefined);
+  // ...and again at 18:00 (site tiers nudge ours twice a day; Telegram only in the morning)
+  const firstTickOfHour = at.getUTCMinutes() < CRON_TICK_MS / 60_000;
+  if (firstTickOfHour && (at.getUTCHours() === 23 || at.getUTCHours() === 11)) {
+    await runDailySplusAndNotify(env, at.getUTCHours() === 23).catch(() => undefined);
   }
   // Keep the Vietnam ladder ready so /leaderboards opens instantly (other servers refresh on demand)
-  await refreshLadderSnapshot(env, 'VN2').catch(() => undefined);
+  if (slowTick) await refreshLadderSnapshot(env, 'VN2').catch(() => undefined);
 }
 
 /** Daily S+ job over the pooled (all servers) tier list; Telegram summary when asked */
@@ -1467,7 +1462,8 @@ async function notifyAutoNews(env: WorkerEnv, result: AutoNewsResult): Promise<v
  * first tick of every 3-hour block so a dead key doesn't page every 15 minutes.
  */
 async function alertCronProblems(env: WorkerEnv, slot: number, problems: string[]): Promise<void> {
-  if (problems.length === 0 || slot % 12 !== 0) return;
+  // At most one alert every 6 hours
+  if (problems.length === 0 || slot % Math.round((6 * 3_600_000) / CRON_TICK_MS) !== 0) return;
   const cfg = { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID };
   const body = problems.map((p) => `• ${escapeTelegramHtml(p.slice(0, 300))}`).join('\n');
   await sendTelegramMessage(cfg, `<b>metatft.cc cron</b>\n${body}`).catch(() => false);

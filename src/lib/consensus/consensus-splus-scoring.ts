@@ -53,6 +53,21 @@ export interface SplusDailyResult {
   sources: { source: ExternalSourceId; comps: number; error?: string }[];
   picks: string[];
   candidates: SplusCandidate[];
+  /**
+   * Every comp listed by ≥ CONSENSUS_MIN_SOURCES sites: mean tier score over the sites that list it (c)
+   * and how many do (n). Nudges tier letters toward the other sites (applyConsensusTiers).
+   */
+  consensus?: Record<string, { c: number; n: number }>;
+}
+
+/** Sites that must list a comp before their tiers nudge ours */
+export const CONSENSUS_MIN_SOURCES = 3;
+/** Share of the tier decided by the other sites (the rest is our own numbers) */
+export const CONSENSUS_TIER_WEIGHT = 0.3;
+
+/** Mean site tier score (1 = top tier) as a placement-equivalent on our scale: S ≈ 3.85, A ≈ 4.25, B ≈ 4.55 */
+export function consensusToPlacement(c: number): number {
+  return 4.85 - c;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -139,6 +154,13 @@ export function scoreSplus(
     })
     .sort((a, b) => b.combined - a.combined);
 
+  const consensus: Record<string, { c: number; n: number }> = {};
+  for (const [id, v] of votes) {
+    const listed = Object.values(v);
+    if (listed.length < CONSENSUS_MIN_SOURCES) continue;
+    consensus[id] = { c: round2(listed.reduce((sum, x) => sum + (x?.score ?? 0), 0) / listed.length), n: listed.length };
+  }
+
   const picks: string[] = [];
   for (const c of candidates) {
     if (!c.splus) continue;
@@ -156,6 +178,7 @@ export function scoreSplus(
     sources: sources.map((s) => ({ source: s.source, comps: s.comps.length, ...(s.error ? { error: s.error } : {}) })),
     picks,
     candidates: candidates.slice(0, 15),
+    consensus,
   };
 }
 

@@ -88,8 +88,10 @@ import {
 } from '../riot/client';
 import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
-import { applySplusPicks } from '../consensus/consensus-splus-scoring';
-import { readSplusPicks } from '../consensus/daily-splus-job';
+import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '../consensus/consensus-splus-scoring';
+import { readSplusOverlay } from '../consensus/daily-splus-job';
+import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
+import { readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
 import {
   computeDerivedTags,
   computePatchTrend,
@@ -105,6 +107,11 @@ import {
   rankLevelOf,
   type RankBracket,
 } from '../rank-brackets';
+
+/** Match/board counts: running totals when caught up (cheap), else an exact count of the tables */
+async function countRegion(db: DbAdapter, region: string, scope: MatchScope): Promise<{ matchesCount: number; participantsCount: number }> {
+  return (await readAggregateCounts(db, region, scope)) ?? getRegionCounts(db, region, scope);
+}
 
 const SPAWNED_TOKEN_IDS = new Set(['DA_Cinderling18', 'DA_Krug18']);
 
@@ -1090,7 +1097,7 @@ async function resolveAnalysisScope(
 ): Promise<AnalysisScope> {
   const minRankLevel = BRACKET_MIN_LEVEL[bracket];
   const sinceMs = Date.now() - ANALYSIS_WINDOW_DAYS * 86_400_000;
-  const recent = await getRegionCounts(db, region, { setNumber: tftData.setNumber, sinceMs, minRankLevel });
+  const recent = await countRegion(db, region, { setNumber: tftData.setNumber, sinceMs, minRankLevel });
   if (recent.matchesCount >= MIN_WINDOW_MATCHES) {
     return { scope: { setNumber: tftData.setNumber, sinceMs, minRankLevel }, windowDays: ANALYSIS_WINDOW_DAYS };
   }
@@ -1117,8 +1124,8 @@ export async function rebuildRegionAnalytics(
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
   const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
   const [counts, totals, rawParticipants] = await Promise.all([
-    getRegionCounts(db, region, scope),
-    getRegionCounts(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
+    countRegion(db, region, scope),
+    countRegion(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
     getParticipantsForRegion(db, region, ANALYSIS_BOARD_LIMIT, scope),
   ]);
 
@@ -1213,6 +1220,28 @@ export async function rebuildRegionAnalytics(
     mergedComps.push(buildDiscoveredLiveComp(clusterId, clusterBoards, totalBoards, nowIso, patchPair));
   }
 
+  // Headline numbers from every stored match of the set, recency-weighted (comp_day_stats), once the
+  // running totals cover at least the boards sampled above. Detail blocks (items, stars, signals) stay
+  // on the newest-boards sample.
+  const weighted = await readWeightedCompStats(db, region, tftData.setNumber, scope.minRankLevel ?? 0, nowMs);
+  for (let i = 0; i < mergedComps.length; i++) {
+    const c = mergedComps[i];
+    const w = weighted.get(c.id);
+    if (!w || c.pbeBlended || w.games < (c.gamesSampled ?? 0)) continue;
+    mergedComps[i] = {
+      ...c,
+      avgPlace: w.avgPlace,
+      top4Rate: w.top4Rate,
+      winRate: w.winRate,
+      pickRate: w.pickRate,
+      placeHist: w.placeHist,
+      gamesSampled: w.games,
+      lowSample: w.games < MIN_RELIABLE_GAMES,
+      contested: w.pickRate >= 6.5 ? 'Cao' : w.pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
+      tier: c.curated ? c.tier : tierFromAvgPlace(shrunkAvgPlace(w.avgPlace, w.effGames), 4.5),
+    };
+  }
+
   mergedComps.sort(compareCompsForTierList);
 
   const clusterDbRows: MetaClusterRow[] = mergedComps.map((c) => ({
@@ -1256,6 +1285,8 @@ export async function rebuildRegionAnalytics(
       last_error: null,
     });
   }
+  // Refresh the stored counts page views read (getMetaSyncStatus) while the numbers just changed
+  await computeMetaSyncStatus(db, region, bracket).catch(() => undefined);
 
   const sync: MetaSyncStatus = {
     region,
@@ -1280,7 +1311,44 @@ function seasonTopRankLevel(tiers: readonly string[]): number {
   return levels.length > 0 ? Math.max(...levels) : RANK_LEVEL.IRON;
 }
 
+/** Counts behind the sync line, stored at rebuild: page views read this row instead of counting tables */
+interface StoredSyncCounts {
+  status: MetaSyncStatus;
+  latestPatch: string | null;
+}
+const SYNC_COUNTS_MAX_AGE_MS = 6 * 3_600_000;
+const syncCountsKey = (region: StatsRegion, bracket: RankBracket) => `sync-counts:${region}:${bracket}`;
+
+/**
+ * Sync status for the page header / API. The heavy counts (matches, roster size, season tiers) used to
+ * run on every page view — ~2 billion D1 rows read a day. They are now computed when the region is
+ * rebuilt (computeMetaSyncStatus) and read back from one api_snapshots row; only the cheap sync_state
+ * row (last sync time, errors) is read live. Falls back to counting when no fresh copy exists.
+ */
 export async function getMetaSyncStatus(
+  db: DbAdapter,
+  region: StatsRegion = 'VN2',
+  bracket: RankBracket = DEFAULT_RANK_BRACKET
+): Promise<MetaSyncStatus> {
+  const [stored, stateRow] = await Promise.all([
+    readApiSnapshot<StoredSyncCounts>(db, syncCountsKey(region, bracket)),
+    getSyncStateRow(db, region),
+  ]);
+  if (!stored || Date.now() - stored.updatedAt > SYNC_COUNTS_MAX_AGE_MS) {
+    return computeMetaSyncStatus(db, region, bracket);
+  }
+  adoptObservedPatch(stored.body.latestPatch);
+  return {
+    ...stored.body.status,
+    patchLabel: tftData.patchLabel,
+    lastSyncAt: stateRow?.last_sync_at || stored.body.status.lastSyncAt,
+    isSyncing: Boolean(stateRow?.is_syncing),
+    lastError: stateRow?.last_error || null,
+  };
+}
+
+/** Full count of a region's sync status (expensive); stores the result for getMetaSyncStatus */
+export async function computeMetaSyncStatus(
   db: DbAdapter,
   region: StatsRegion = 'VN2',
   bracket: RankBracket = DEFAULT_RANK_BRACKET
@@ -1288,8 +1356,8 @@ export async function getMetaSyncStatus(
   const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
   const [stateRow, counts, totals, ladderPlayers, latestPatch, seasonTiers] = await Promise.all([
     getSyncStateRow(db, region),
-    getRegionCounts(db, region, scope),
-    getRegionCounts(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
+    countRegion(db, region, scope),
+    countRegion(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
     countCrawlPlayers(db, region),
     getLatestPatch(db, region, tftData.setNumber).catch(() => null),
     listSeasonRosterTiers(db, region, tftData.setNumber).catch(() => [] as string[]),
@@ -1298,7 +1366,7 @@ export async function getMetaSyncStatus(
   adoptObservedPatch(latestPatch);
 
   const hasData = counts.matchesCount > 0;
-  return {
+  const status: MetaSyncStatus = {
     region,
     matchesSampled: counts.matchesCount,
     participantsSampled: counts.participantsCount,
@@ -1313,6 +1381,8 @@ export async function getMetaSyncStatus(
     lastError: stateRow?.last_error || null,
     topRankLevel: seasonTopRankLevel(seasonTiers),
   };
+  await writeApiSnapshot(db, syncCountsKey(region, bracket), { status, latestPatch: latestPatch ?? null } satisfies StoredSyncCounts);
+  return status;
 }
 
 /**
@@ -1323,9 +1393,26 @@ export async function getClusteredMetaComps(
   db: DbAdapter,
   options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' }
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
-  const [res, picks] = await Promise.all([loadClusteredMetaComps(db, options), readSplusPicks(db)]);
-  if (picks.length === 0) return res;
-  return { ...res, comps: applySplusPicks(res.comps, picks).sort(compareCompsForTierList) };
+  const [res, overlay] = await Promise.all([loadClusteredMetaComps(db, options), readSplusOverlay(db)]);
+  if (overlay.picks.length === 0 && Object.keys(overlay.consensus).length === 0) return res;
+  const nudged = applyConsensusTiers(res.comps, overlay.consensus);
+  return { ...res, comps: applySplusPicks(nudged, overlay.picks).sort(compareCompsForTierList) };
+}
+
+/**
+ * Keep tier letters close to the other big sites: for a comp at least 3 of them list, the tier is set
+ * on 70% our sample-shrunk average placement + 30% their mean tier (as a placement). Numbers shown stay
+ * ours; curated / thin-sample comps are left alone.
+ */
+function applyConsensusTiers(comps: MetaComp[], consensus: Record<string, { c: number; n: number }>): MetaComp[] {
+  return comps.map((c) => {
+    const v = consensus[c.id];
+    if (!v || c.curated || c.lowSample || !(c.gamesSampled && c.gamesSampled > 0)) return c;
+    const ours = shrunkAvgPlace(c.avgPlace, c.gamesSampled);
+    const blended = (1 - CONSENSUS_TIER_WEIGHT) * ours + CONSENSUS_TIER_WEIGHT * consensusToPlacement(v.c);
+    const tier = tierFromAvgPlace(blended, 4.5);
+    return tier === c.tier ? c : { ...c, tier };
+  });
 }
 
 async function loadClusteredMetaComps(
@@ -1790,11 +1877,13 @@ export async function syncRegionMatches(
   db: DbAdapter,
   riotClient: RiotApiClient,
   region: RegionCode = 'VN2',
-  fetchBudget = 16
+  fetchBudget = 16,
+  /** Rebuild the region's tier list after adding matches (the cron rebuilds on its own schedule) */
+  options: { rebuild?: boolean } = {}
 ): Promise<{ addedMatches: number; sync: MetaSyncStatus }> {
   const budget = Math.max(1, Math.min(5_000, Math.floor(fetchBudget)));
   const setScope = { setNumber: tftData.setNumber };
-  const prevCounts = await getRegionCounts(db, region, setScope);
+  const prevCounts = await countRegion(db, region, setScope);
 
   if (!riotClient.hasValidKey) {
     const sync = await getMetaSyncStatus(db, region);
@@ -1901,8 +1990,8 @@ export async function syncRegionMatches(
     }
 
     await pruneCrawlQueue(db, region, Date.now(), CRAWL_QUEUE_MAX_AGE_MS);
-    if (addedMatches > 0) await rebuildAllBrackets(db, region);
-    const afterCounts = await getRegionCounts(db, region, setScope);
+    if (addedMatches > 0 && options.rebuild !== false) await rebuildAllBrackets(db, region);
+    const afterCounts = await countRegion(db, region, setScope);
     await upsertSyncStateRow(db, {
       region,
       last_sync_at: new Date().toISOString(),
@@ -1914,7 +2003,7 @@ export async function syncRegionMatches(
     const sync = await getMetaSyncStatus(db, region);
     return { addedMatches, sync };
   } catch (err) {
-    const afterCounts = await getRegionCounts(db, region, setScope);
+    const afterCounts = await countRegion(db, region, setScope);
     await upsertSyncStateRow(db, {
       region,
       last_sync_at: new Date().toISOString(),

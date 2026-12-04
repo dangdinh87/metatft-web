@@ -7,7 +7,17 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any -- third-party payloads, read defensively field by field */
 
-export type ExternalSourceId = 'opgg' | 'metatft' | 'tftacademy' | 'lolchess' | 'tftactics';
+export type ExternalSourceId =
+  | 'opgg'
+  | 'metatft'
+  | 'tftacademy'
+  | 'lolchess'
+  | 'tftactics'
+  | 'blitz'
+  | 'tencent'
+  | 'tftflow'
+  | 'tftcoach'
+  | 'tacticstools';
 
 export interface ExternalComp {
   source: ExternalSourceId;
@@ -167,12 +177,151 @@ async function fetchTftactics(): Promise<ExternalComp[]> {
   return out;
 }
 
+
+/** Grade comps of a stats-only source by average placement quantiles: top 15% S, next 30% A, next 30% B */
+function gradeByPlacement<T extends { place: number }>(rows: T[]): Array<T & { label: string }> {
+  const sorted = [...rows].sort((a, b) => a.place - b.place);
+  return sorted.map((r, i) => {
+    const q = i / Math.max(1, sorted.length);
+    return { ...r, label: q < 0.15 ? 'S' : q < 0.45 ? 'A' : q < 0.75 ? 'B' : 'C' };
+  });
+}
+
+/** Blitz.gg analysed comps (Plat+, ranked), stats tier 1–5 (1 = S) */
+async function fetchBlitz(): Promise<ExternalComp[]> {
+  const base = 'https://data.v2.iesdev.com/api/v1/query_objects/prod/tft';
+  const info = JSON.parse(await getText(`${base}/patch_info?patch_type=latest`));
+  const patch = String(info?.data?.[0]?.patch || '');
+  if (!patch) throw new Error('no patch');
+  const j = JSON.parse(
+    await getText(`${base}/analyzed_comps?region=WORLD&rank=PLATINUM%2B&mode=RANKED&portal=ALL&patch=${encodeURIComponent(patch)}`)
+  );
+  const labels = ['', 'S', 'A', 'B', 'C', 'C'];
+  return ((j?.data || []) as any[])
+    .filter((c) => c.status === 'live' && labels[Number(c.stats?.tier)])
+    .map((c) => {
+      const label = labels[Number(c.stats.tier)];
+      return {
+        source: 'blitz' as const,
+        title: String(c.slug || c.name),
+        tierLabel: label,
+        score: LETTER_SCORE[label],
+        units: ((c.units || []) as any[]).map((u) => championToken(u.name || u.api_name)).filter(Boolean),
+      };
+    });
+}
+
+/** Tencent's official 云顶之弈 lineup guides (editorial; SS above S) */
+async function fetchTencent(): Promise<ExternalComp[]> {
+  const j = JSON.parse(
+    await getText('https://game.gtimg.cn/images/lol/act/tftzlkauto/json/lineupJson/s19/6/lineup_detail_total.json')
+  );
+  const score: Record<string, number> = { SS: 1, S: 0.8, A: 0.6, B: 0.3, C: 0.1 };
+  const out: ExternalComp[] = [];
+  for (const l of (j?.lineup_list || []) as any[]) {
+    const label = String(l.quality || '').toUpperCase();
+    if (score[label] == null) continue;
+    try {
+      // `detail` is a JSON string with raw control characters
+      const d = JSON.parse(String(l.detail).replace(/[\u0000-\u001f]/g, ' '));
+      const units = ((d.hero_location || []) as any[]).map((h) => championToken(h.hero_id)).filter(Boolean);
+      out.push({ source: 'tencent', title: String(d.line_name || l.id), tierLabel: label, score: score[label], units });
+    } catch {
+      // one malformed guide never drops the rest
+    }
+  }
+  return out;
+}
+
+/** TFT Flow tier list (editorial base tier S+…D); boards come from each comp page */
+async function fetchTftFlow(): Promise<ExternalComp[]> {
+  const html = await getText('https://tftflow.com/tier-list');
+  const cards = new Map<string, { tier: string; url: string; title: string }>();
+  for (const m of html.matchAll(
+    /data-comp-id="(\d+)"[^>]*?data-current-base-tier="([^"]*)"[\s\S]*?href="([^"]*composition\/set19\/[^"]+)"[\s\S]*?tier-comp-name">([^<]*)/g
+  )) {
+    if (!cards.has(m[1])) cards.set(m[1], { tier: m[2].toUpperCase(), url: m[3], title: m[4].trim() });
+  }
+  const score: Record<string, number> = { 'S+': 1, S: 1, A: 0.6, B: 0.3, C: 0.1, D: 0 };
+  const list = [...cards.values()].filter((c) => score[c.tier] != null);
+  const out: ExternalComp[] = [];
+  // A few pages at a time: polite to a small site, and well inside the Worker's subrequest allowance
+  for (let i = 0; i < list.length; i += 6) {
+    const pages = await Promise.all(list.slice(i, i + 6).map((c) => getText(c.url).catch(() => '')));
+    pages.forEach((page, k) => {
+      const c = list[i + k];
+      const units = [
+        ...new Set(
+          [...page.matchAll(/<image href="[^"]*teamplanner_portrait[^>]*data-champion-apiname="([^"]+)"/g)].map((m) =>
+            championToken(m[1])
+          )
+        ),
+      ];
+      if (units.length >= 4) out.push({ source: 'tftflow', title: c.title, tierLabel: c.tier, score: score[c.tier], units });
+    });
+  }
+  return out;
+}
+
+/** TFT Coach comps (stats tiers S/A/B/C by smoothed placement; boards include flex units) */
+async function fetchTftCoach(): Promise<ExternalComp[]> {
+  const html = await getText('https://tftcoach.com/comps');
+  let stream = '';
+  for (const m of html.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)) stream += JSON.parse(`"${m[1]}"`);
+  const key = '"entries":[';
+  const at = stream.indexOf(key);
+  if (at < 0) throw new Error('no entries');
+  let depth = 0;
+  let end = at + key.length - 1;
+  for (; end < stream.length; end++) {
+    if (stream[end] === '[') depth++;
+    else if (stream[end] === ']' && --depth === 0) break;
+  }
+  const entries = JSON.parse(stream.slice(at + key.length - 1, end + 1)) as any[];
+  return entries
+    .filter((e) => LETTER_SCORE[String(e.tier).toUpperCase()] != null)
+    .map((e) => ({
+      source: 'tftcoach' as const,
+      title: String(e.id),
+      tierLabel: String(e.tier).toUpperCase(),
+      score: LETTER_SCORE[String(e.tier).toUpperCase()],
+      units: ((e.units || []) as string[]).map(championToken).filter(Boolean),
+    }));
+}
+
+/** tactics.tools comp groups (stats only, no tiers: graded by placement among groups with ≥ 100 games) */
+async function fetchTacticsTools(): Promise<ExternalComp[]> {
+  const page = nextData(await getText('https://tactics.tools/team-compositions'));
+  const patch = Number(page?.props?.pageProps?.aperture?.patch?._0);
+  if (!patch) throw new Error('no patch');
+  const j = JSON.parse(await getText(`https://api.tft.tools/team-compositions/1/${patch}`, { headers: { 'accept-encoding': 'gzip' } }));
+  const groups = ((j?.groups || []) as any[])
+    .map((g) => g.full)
+    .filter((f) => f && Number(f.count) >= 100)
+    .map((f) => ({
+      place: Number(f.place),
+      units: ((f.units || []) as any[]).filter((u) => Number(u[2]) / Number(f.count) > 0.5).map((u) => championToken(u[0])),
+    }));
+  return gradeByPlacement(groups).map((g, i) => ({
+    source: 'tacticstools' as const,
+    title: `group ${i + 1}`,
+    tierLabel: g.label,
+    score: LETTER_SCORE[g.label],
+    units: g.units,
+  }));
+}
+
 const FETCHERS: Record<ExternalSourceId, () => Promise<ExternalComp[]>> = {
   opgg: fetchOpgg,
   metatft: fetchMetatft,
   tftacademy: fetchTftAcademy,
   lolchess: fetchLolchess,
   tftactics: fetchTftactics,
+  blitz: fetchBlitz,
+  tencent: fetchTencent,
+  tftflow: fetchTftFlow,
+  tftcoach: fetchTftCoach,
+  tacticstools: fetchTacticsTools,
 };
 
 export const EXTERNAL_SOURCES = Object.keys(FETCHERS) as ExternalSourceId[];

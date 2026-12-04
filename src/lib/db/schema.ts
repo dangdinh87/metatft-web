@@ -283,6 +283,24 @@ export const INIT_SQL_STATEMENTS: string[] = [
     body_json TEXT NOT NULL,
     updated_at INTEGER NOT NULL
   )`,
+  // Per-day comp totals for the recency-weighted tier list + ledger of folded matches (migrations/0009)
+  `CREATE TABLE IF NOT EXISTS comp_day_stats (
+    region TEXT NOT NULL,
+    set_number INTEGER NOT NULL,
+    day INTEGER NOT NULL,
+    patch TEXT NOT NULL,
+    rank_level INTEGER NOT NULL,
+    cluster_id TEXT NOT NULL,
+    games INTEGER NOT NULL,
+    p1 INTEGER NOT NULL, p2 INTEGER NOT NULL, p3 INTEGER NOT NULL, p4 INTEGER NOT NULL,
+    p5 INTEGER NOT NULL, p6 INTEGER NOT NULL, p7 INTEGER NOT NULL, p8 INTEGER NOT NULL,
+    PRIMARY KEY (region, set_number, day, patch, rank_level, cluster_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS comp_day_folded (
+    match_id TEXT PRIMARY KEY
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_matches_ingested_at ON matches (ingested_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_matches_set_queue_time ON matches (tft_set_number, queue_id, game_datetime DESC)`,
 ];
 
 export const INIT_SCHEMA_SQL = INIT_SQL_STATEMENTS.map((s) => `${s};`).join('\n\n');

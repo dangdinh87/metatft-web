@@ -14,7 +14,13 @@ export const SPLUS_SNAPSHOT_KEY = 'splus:daily';
 const MAX_PICK_AGE_MS = 3 * 86_400_000;
 const READ_CACHE_MS = 5 * 60_000;
 
-let cache: { at: number; picks: string[] } | null = null;
+export interface SplusOverlay {
+  picks: string[];
+  consensus: NonNullable<SplusDailyResult['consensus']>;
+}
+const EMPTY_OVERLAY: SplusOverlay = { picks: [], consensus: {} };
+
+let cache: { at: number; overlay: SplusOverlay } | null = null;
 
 export async function runDailySplus(db: DbAdapter, globalComps: MetaComp[]): Promise<SplusDailyResult> {
   const prev = await readApiSnapshot<SplusDailyResult>(db, SPLUS_SNAPSHOT_KEY);
@@ -26,7 +32,7 @@ export async function runDailySplus(db: DbAdapter, globalComps: MetaComp[]): Pro
     return { ...result, picks: prev.body.picks };
   }
   await writeApiSnapshot(db, SPLUS_SNAPSHOT_KEY, result);
-  cache = { at: Date.now(), picks: result.picks };
+  cache = { at: Date.now(), overlay: { picks: result.picks, consensus: result.consensus ?? {} } };
   return result;
 }
 
@@ -35,14 +41,15 @@ export async function readSplusResult(db: DbAdapter): Promise<SplusDailyResult |
   return snap?.body ?? null;
 }
 
-/** Today's S+ comp ids ([] when the job never ran or its last result is too old). Never throws. */
-export async function readSplusPicks(db: DbAdapter): Promise<string[]> {
+/** Today's S+ picks and site consensus (empty when the job never ran or its result is too old). Never throws. */
+export async function readSplusOverlay(db: DbAdapter): Promise<SplusOverlay> {
   const now = Date.now();
-  if (cache && now - cache.at < READ_CACHE_MS) return cache.picks;
+  if (cache && now - cache.at < READ_CACHE_MS) return cache.overlay;
   const snap = await readApiSnapshot<SplusDailyResult>(db, SPLUS_SNAPSHOT_KEY);
-  const picks = snap && now - snap.body.computedAt < MAX_PICK_AGE_MS ? snap.body.picks : [];
-  cache = { at: now, picks };
-  return picks;
+  const fresh = snap && now - snap.body.computedAt < MAX_PICK_AGE_MS;
+  const overlay = fresh ? { picks: snap.body.picks, consensus: snap.body.consensus ?? {} } : EMPTY_OVERLAY;
+  cache = { at: now, overlay };
+  return overlay;
 }
 
 /** One-line-per-pick Telegram summary (HTML) */
