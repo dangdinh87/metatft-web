@@ -1027,12 +1027,15 @@ function enrichSeededCompFallback(comp: MetaComp, updatedIso?: string): MetaComp
 /** A comp needs this many ranked boards before its numbers are shown as trustworthy */
 export const MIN_RELIABLE_GAMES = 20;
 /** Tier is ranked on avg placement shrunk toward the lobby mean (4.5) by this many pseudo-games */
-const TIER_PRIOR_GAMES = 15;
+const TIER_PRIOR_GAMES = 40;
+/** A comp needs this many boards before it can rank S, and this many before it can rank A */
+const MIN_GAMES_FOR_S = 100;
+const MIN_GAMES_FOR_A = 40;
 /** Analyse the last N days once they hold enough matches, otherwise the whole set */
 const ANALYSIS_WINDOW_DAYS = 7;
 const MIN_WINDOW_MATCHES = 300;
-/** Boards loaded per rebuild (8 per match → ~1,500 most recent matches) */
-const ANALYSIS_BOARD_LIMIT = 12_000;
+/** Boards loaded per rebuild (8 per match → ~6,000 most recent matches) */
+const ANALYSIS_BOARD_LIMIT = 48_000;
 /** Below this many analysed matches, hand-authored archetypes without live boards are still listed (flagged) */
 const MIN_MATCHES_TO_DROP_UNSEEN_ARCHETYPES = 100;
 
@@ -1065,6 +1068,13 @@ function blendWithPbeRates(
     winRate: round1(mix(live.winRate, arch.winRate)),
     priorGames: k,
   };
+}
+
+/** A thin sample can't hold a top tier: below the S/A floors the comp drops to the next tier down. */
+function capTierBySample(tier: TierRank, games: number): TierRank {
+  if (tier === 'S' && games < MIN_GAMES_FOR_S) return games >= MIN_GAMES_FOR_A ? 'A' : 'B';
+  if (tier === 'A' && games < MIN_GAMES_FOR_A) return 'B';
+  return tier;
 }
 
 function shrunkAvgPlace(avgPlace: number, games: number): number {
@@ -1191,7 +1201,9 @@ export async function rebuildRegionAnalytics(
       subtitleEn,
       // Rank on the shrunk average so a lucky handful of games can't top the list; show the raw numbers
       // An owner-picked comp keeps its hand-set tier (S+); the rest are ranked on the shrunk average
-      tier: arch.curated ? arch.tier : tierFromAvgPlace(blended ? rates.avgPlace : shrunkAvgPlace(metrics.avgPlace, n), 4.5),
+      tier: arch.curated
+        ? arch.tier
+        : capTierBySample(tierFromAvgPlace(blended ? rates.avgPlace : shrunkAvgPlace(metrics.avgPlace, n), 4.5), n),
       contested:
         metrics.pickRate >= 6.5 ? 'Cao' : metrics.pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
       avgPlace: rates.avgPlace,
