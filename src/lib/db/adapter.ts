@@ -23,6 +23,48 @@ export interface DbAdapter {
   batch(statements: DbStatement[]): Promise<void>;
 }
 
+/** A board as stored inside match_boards.boards_json (ParticipantRow without match_id / region) */
+type StoredBoard = Omit<ParticipantRow, 'match_id' | 'region'>;
+
+function toStoredBoard(p: ParticipantRow): StoredBoard {
+  return {
+    puuid: p.puuid,
+    riot_id: p.riot_id,
+    placement: p.placement,
+    level: p.level,
+    gold_left: p.gold_left,
+    damage_dealt: p.damage_dealt,
+    cluster_id: p.cluster_id,
+    augments_json: p.augments_json,
+    traits_json: p.traits_json,
+    units_json: p.units_json,
+  };
+}
+
+function expandBoards(matchId: string, region: string, boardsJson: string): ParticipantRow[] {
+  try {
+    return (JSON.parse(boardsJson) as StoredBoard[]).map((b) => ({ ...b, match_id: matchId, region }));
+  } catch {
+    return [];
+  }
+}
+
+/** Boards of the given matches (any order). D1 allows 100 bound parameters per statement. */
+export async function getMatchBoards(db: DbAdapter, matchIds: string[]): Promise<ParticipantRow[]> {
+  await db.ensureInitialized();
+  const out: ParticipantRow[] = [];
+  for (let i = 0; i < matchIds.length; i += 90) {
+    const part = matchIds.slice(i, i + 90);
+    const rows = await db.queryAll<{ match_id: string; region: string; boards_json: string }>(
+      `SELECT b.match_id, m.region, b.boards_json FROM match_boards b JOIN matches m ON m.match_id = b.match_id
+       WHERE b.match_id IN (${part.map(() => '?').join(',')})`,
+      part
+    );
+    for (const r of rows) out.push(...expandBoards(r.match_id, r.region, r.boards_json));
+  }
+  return out;
+}
+
 export async function getExistingMatchIds(
   db: DbAdapter,
   candidateIds: string[]
@@ -92,34 +134,27 @@ export async function upsertMatchBundle(
     },
   ];
 
+  // One row holding all 8 boards (analysis) + one clustered row per named player (player pages).
+  // See migrations/0011: ~18 billed writes per match instead of ~40 with per-board rows + indexes.
+  statements.push({
+    sql: 'INSERT OR REPLACE INTO match_boards (match_id, boards_json) VALUES (?, ?)',
+    params: [match.match_id, JSON.stringify(participants.map(toStoredBoard))],
+  });
   for (const p of participants) {
+    if (!p.riot_id) continue;
     statements.push({
-      sql: `INSERT INTO participants (
-        match_id, puuid, riot_id, region, placement, level, gold_left, damage_dealt, cluster_id, augments_json, traits_json, units_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(match_id, puuid) DO UPDATE SET
-        riot_id = COALESCE(excluded.riot_id, participants.riot_id),
-        region = excluded.region,
-        placement = excluded.placement,
-        level = excluded.level,
-        gold_left = excluded.gold_left,
-        damage_dealt = excluded.damage_dealt,
-        cluster_id = excluded.cluster_id,
-        augments_json = excluded.augments_json,
-        traits_json = excluded.traits_json,
-        units_json = excluded.units_json`,
+      sql: `INSERT OR REPLACE INTO player_games (
+        region, riot_id_lower, game_datetime, match_id, puuid, riot_id, placement, cluster_id, units_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       params: [
+        p.region,
+        p.riot_id.toLowerCase(),
+        match.game_datetime ?? 0,
         p.match_id,
         p.puuid,
         p.riot_id,
-        p.region,
         p.placement,
-        p.level,
-        p.gold_left,
-        p.damage_dealt,
         p.cluster_id,
-        p.augments_json,
-        p.traits_json,
         p.units_json,
       ],
     });
@@ -182,23 +217,13 @@ export async function getRegionCounts(
   await db.ensureInitialized();
   const f = buildScopeFilter(scope);
   const rm = regionPredicate('m', region);
-  const rp = regionPredicate('p', region);
-  const [mRow, pRow] = await Promise.all([
-    db.queryFirst<{ cnt: number }>(
-      `SELECT COUNT(*) AS cnt FROM matches m${f.join} WHERE ${rm.sql}${f.sql}`,
-      [...rm.params, ...f.params]
-    ),
-    db.queryFirst<{ cnt: number }>(
-      `SELECT COUNT(*) AS cnt FROM participants p
-       JOIN matches m ON m.match_id = p.match_id${f.join}
-       WHERE ${rp.sql}${f.sql}`,
-      [...rp.params, ...f.params]
-    ),
-  ]);
-  return {
-    matchesCount: Number(mRow?.cnt ?? 0),
-    participantsCount: Number(pRow?.cnt ?? 0),
-  };
+  const mRow = await db.queryFirst<{ cnt: number }>(
+    `SELECT COUNT(*) AS cnt FROM matches m${f.join} WHERE ${rm.sql}${f.sql}`,
+    [...rm.params, ...f.params]
+  );
+  const matchesCount = Number(mRow?.cnt ?? 0);
+  // Every ranked TFT match has 8 boards (boards live packed in match_boards, not as rows)
+  return { matchesCount, participantsCount: matchesCount * 8 };
 }
 
 /** Patch ("18.8") of the newest ranked game of a set, read from Riot's game_version; null when none. */
@@ -226,16 +251,22 @@ export async function getParticipantsForRegion(
 ): Promise<ParticipantWithPatch[]> {
   await db.ensureInitialized();
   const f = buildScopeFilter(scope);
-  const rp = regionPredicate('p', region);
-  return db.queryAll<ParticipantWithPatch>(
-    `SELECT p.*, m.patch AS patch
-     FROM participants p
-     JOIN matches m ON m.match_id = p.match_id${f.join}
-     WHERE ${rp.sql}${f.sql}
+  const rm = regionPredicate('m', region);
+  // Newest matches first, 8 boards each
+  const rows = await db.queryAll<{ match_id: string; region: string; patch: string | null; boards_json: string }>(
+    `SELECT m.match_id, m.region, m.patch, b.boards_json
+     FROM matches m
+     JOIN match_boards b ON b.match_id = m.match_id${f.join}
+     WHERE ${rm.sql}${f.sql}
      ORDER BY COALESCE(m.game_datetime, 0) DESC
      LIMIT ?`,
-    [...rp.params, ...f.params, limit]
+    [...rm.params, ...f.params, Math.ceil(limit / 8)]
   );
+  const out: ParticipantWithPatch[] = [];
+  for (const r of rows) {
+    for (const b of expandBoards(r.match_id, r.region, r.boards_json)) out.push({ ...b, patch: r.patch });
+  }
+  return out.slice(0, limit);
 }
 
 /* ==================== FULL-LADDER CRAWLER STATE ==================== */

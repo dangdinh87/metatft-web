@@ -2643,12 +2643,12 @@ export async function buildStoredPlayerProfile(
     raw_json: string;
     game_datetime: number | null;
   }>(
-    `SELECT p.match_id, p.puuid, p.riot_id, m.raw_json, m.game_datetime
-       FROM participants p JOIN matches m ON m.match_id = p.match_id
-      WHERE p.region = ? AND LOWER(p.riot_id) = LOWER(?)
-      ORDER BY m.game_datetime DESC
+    `SELECT g.match_id, g.puuid, g.riot_id, m.raw_json, g.game_datetime
+       FROM player_games g JOIN matches m ON m.match_id = g.match_id
+      WHERE g.region = ? AND g.riot_id_lower = ?
+      ORDER BY g.game_datetime DESC
       LIMIT 16`,
-    [region, riotId]
+    [region, riotId.toLowerCase()]
   );
   if (rows.length === 0) return null;
   const puuid = rows[0].puuid;

@@ -10,7 +10,7 @@
  * Cost: a fold reads only the new matches' boards and writes one row per touched (day, comp) bucket; a
  * read is a few thousand small rows. Matches are never counted twice (comp_day_folded ledger).
  */
-import { GLOBAL_REGION, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
+import { getMatchBoards, GLOBAL_REGION, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
 import { readApiSnapshot } from '../db/api-snapshots';
 
 const DAY_MS = 86_400_000;
@@ -87,19 +87,14 @@ export async function foldNewMatchesIntoDayStats(db: DbAdapter, limit = FOLD_BAT
   const byId = new Map(counted.map((m) => [m.match_id, m]));
 
   const rank = new Map<string, number>();
-  const boards: Array<{ match_id: string; cluster_id: string | null; placement: number }> = [];
   for (const part of chunks([...byId.keys()], IN_CHUNK)) {
-    const ph = part.map(() => '?').join(',');
-    const [rk, ps] = await Promise.all([
-      db.queryAll<{ match_id: string; rank_level: number }>(`SELECT match_id, rank_level FROM match_rank WHERE match_id IN (${ph})`, part),
-      db.queryAll<{ match_id: string; cluster_id: string | null; placement: number }>(
-        `SELECT match_id, cluster_id, placement FROM participants WHERE match_id IN (${ph})`,
-        part
-      ),
-    ]);
+    const rk = await db.queryAll<{ match_id: string; rank_level: number }>(
+      `SELECT match_id, rank_level FROM match_rank WHERE match_id IN (${part.map(() => '?').join(',')})`,
+      part
+    );
     for (const r of rk) rank.set(r.match_id, Number(r.rank_level) || 0);
-    boards.push(...ps);
   }
+  const boards = await getMatchBoards(db, [...byId.keys()]);
 
   // region|set|day|patch|rank|cluster → games + histogram
   const buckets = new Map<string, { key: [string, number, number, string, number, string]; hist: number[] }>();

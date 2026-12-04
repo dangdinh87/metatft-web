@@ -129,8 +129,6 @@ export const INIT_SQL_STATEMENTS: string[] = [
   )`,
   // (idx_participants_region_cluster dropped in migrations/0010: unused, 2 billed writes per board)
   `DROP INDEX IF EXISTS idx_participants_region_cluster`,
-  `CREATE INDEX IF NOT EXISTS idx_participants_puuid
-    ON participants (puuid)`,
   `CREATE TABLE IF NOT EXISTS meta_clusters (
     region TEXT NOT NULL,
     cluster_id TEXT NOT NULL,
@@ -301,6 +299,38 @@ export const INIT_SQL_STATEMENTS: string[] = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_matches_ingested_at ON matches (ingested_at)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_set_queue_time ON matches (tft_set_number, queue_id, game_datetime DESC)`,
+  // Compact match storage (migrations/0011): one row of boards per match + per-player game rows
+  `CREATE TABLE IF NOT EXISTS match_boards (
+    match_id TEXT PRIMARY KEY,
+    boards_json TEXT NOT NULL
+  ) WITHOUT ROWID`,
+  `CREATE TABLE IF NOT EXISTS player_games (
+    region TEXT NOT NULL,
+    riot_id_lower TEXT NOT NULL,
+    game_datetime INTEGER NOT NULL,
+    match_id TEXT NOT NULL,
+    puuid TEXT NOT NULL,
+    riot_id TEXT NOT NULL,
+    placement INTEGER NOT NULL,
+    cluster_id TEXT,
+    units_json TEXT,
+    PRIMARY KEY (region, riot_id_lower, game_datetime, match_id)
+  ) WITHOUT ROWID`,
+  // Local DBs created before 0011: copy their participants once (no-op when match_boards has rows)
+  `INSERT OR IGNORE INTO match_boards (match_id, boards_json)
+    SELECT match_id, json_group_array(json_object(
+      'puuid', puuid, 'riot_id', riot_id, 'placement', placement, 'level', level,
+      'gold_left', gold_left, 'damage_dealt', damage_dealt, 'cluster_id', cluster_id,
+      'augments_json', augments_json, 'traits_json', traits_json, 'units_json', units_json))
+    FROM participants
+    WHERE NOT EXISTS (SELECT 1 FROM match_boards LIMIT 1)
+    GROUP BY match_id`,
+  `INSERT OR IGNORE INTO player_games (region, riot_id_lower, game_datetime, match_id, puuid, riot_id, placement, cluster_id, units_json)
+    SELECT p.region, LOWER(p.riot_id), COALESCE(m.game_datetime, 0), p.match_id, p.puuid, p.riot_id, p.placement, p.cluster_id, p.units_json
+    FROM participants p JOIN matches m ON m.match_id = p.match_id
+    WHERE p.riot_id IS NOT NULL AND p.riot_id <> '' AND NOT EXISTS (SELECT 1 FROM player_games LIMIT 1)`,
+  `DROP INDEX IF EXISTS idx_participants_puuid`,
+  `DROP INDEX IF EXISTS idx_participants_region_riot_id_lower`,
 ];
 
 export const INIT_SCHEMA_SQL = INIT_SQL_STATEMENTS.map((s) => `${s};`).join('\n\n');

@@ -83,7 +83,7 @@ async function resolvePuuid(db: DbAdapter, region: string, riotId: string): Prom
   );
   if (cached?.puuid) return cached.puuid;
   const seen = await db.queryFirst<{ puuid: string }>(
-    'SELECT puuid FROM participants WHERE region = ? AND LOWER(riot_id) = ? LIMIT 1',
+    'SELECT puuid FROM player_games WHERE region = ? AND riot_id_lower = ? LIMIT 1',
     [region, lower]
   );
   return seen?.puuid ?? null;

@@ -40,12 +40,13 @@ export async function loadPlayerSeoData(
 ): Promise<PlayerSeoData | null> {
   await db.ensureInitialized();
   const rows = await db.queryAll<ParticipantRow>(
-    `SELECT p.riot_id, p.placement, p.cluster_id, p.units_json
-       FROM participants p LEFT JOIN matches m ON m.match_id = p.match_id
-      WHERE p.region = ? AND LOWER(p.riot_id) = LOWER(?)
-      ORDER BY m.game_datetime DESC
+    // player_games is clustered on (region, riot id, time): a key-order range read, newest first
+    `SELECT riot_id, placement, cluster_id, units_json
+       FROM player_games
+      WHERE region = ? AND riot_id_lower = ?
+      ORDER BY game_datetime DESC
       LIMIT 200`,
-    [region, riotId]
+    [region, riotId.toLowerCase()]
   );
   const cached = await db.queryFirst<{ riot_id: string | null; profile_json: string }>(
     'SELECT riot_id, profile_json FROM players_cache WHERE region = ? AND riot_id_lower = ? LIMIT 1',
@@ -123,9 +124,9 @@ export async function listIndexablePlayers(
   await db.ensureInitialized();
   const rows = await db.queryAll<{ region: string; riot_id: string }>(
     `SELECT region, MAX(riot_id) AS riot_id
-       FROM participants
-      WHERE riot_id IS NOT NULL AND riot_id LIKE '%#%'
-      GROUP BY region, LOWER(riot_id)
+       FROM player_games
+      WHERE riot_id LIKE '%#%'
+      GROUP BY region, riot_id_lower
      HAVING COUNT(*) >= ?
       ORDER BY COUNT(*) DESC
       LIMIT ?`,
