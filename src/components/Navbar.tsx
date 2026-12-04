@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
@@ -318,6 +318,36 @@ export const Navbar: React.FC<NavbarProps> = ({
   const menuTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const focusFirstLinkRef = React.useRef(false);
   const menuPanelRef = React.useRef<HTMLDivElement | null>(null);
+  // Hover intent (mouse only): a short delay before opening so sweeping across the bar opens nothing, a grace
+  // period before closing so the pointer can cross the gap into the panel. Touch and keyboard keep click-to-open.
+  const reduceMotion = useReducedMotion();
+  const hoverTimer = React.useRef<number | undefined>(undefined);
+  const openedByHover = React.useRef(false);
+  const [slideDir, setSlideDir] = useState(0);
+  const [hoverLink, setHoverLink] = useState<string | null>(null);
+  const clearHoverTimer = () => window.clearTimeout(hoverTimer.current);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  const groupKeys = navEntries.filter((e): e is NavGroup => 'links' in e).map((e) => e.key);
+  const showGroup = (trigger: HTMLElement, key: string) => {
+    const r = trigger.getBoundingClientRect();
+    menuTriggerRef.current = trigger as HTMLButtonElement;
+    setMenuPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 248)), top: r.bottom + 4 });
+    setSlideDir(openGroup ? Math.sign(groupKeys.indexOf(key) - groupKeys.indexOf(openGroup)) : 0);
+    setOpenGroup(key);
+    setHoverLink(null);
+  };
+  const hoverOpen = (trigger: HTMLElement, group: NavGroup) => {
+    clearHoverTimer();
+    group.links.forEach((l) => l.preload?.());
+    // Moving between triggers while a panel is up switches at once; a fresh open waits a beat
+    if (openGroup) { openedByHover.current = true; showGroup(trigger, group.key); return; }
+    hoverTimer.current = window.setTimeout(() => { openedByHover.current = true; showGroup(trigger, group.key); }, 90);
+  };
+  const hoverClose = () => {
+    clearHoverTimer();
+    if (!openedByHover.current) return;
+    hoverTimer.current = window.setTimeout(() => { openedByHover.current = false; setOpenGroup(null); }, 180);
+  };
   useEffect(() => {
     if (!openGroup || !focusFirstLinkRef.current) return;
     focusFirstLinkRef.current = false;
@@ -373,7 +403,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const linkHref = (route: Omit<SiteRoute, 'lang'>) => buildSitePath({ ...route, lang: locale } as SiteRoute).pathname;
   const plainClick = (e: React.MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
   const itemClass = (active: boolean) =>
-    `relative h-full px-2 inline-flex items-center gap-1 shrink-0 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+    `relative h-full px-2 inline-flex items-center gap-1 shrink-0 font-tft-display text-[15px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
       active ? 'text-[#F8FAFC]' : 'text-[#94A3B8] hover:text-[#E4E7EC]'
     }`;
   const indicator = (indicatorId: string) => (
@@ -420,19 +450,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-expanded={expanded}
             aria-controls="nav-menu-panel"
             aria-current={groupActive ? 'page' : undefined}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') hoverOpen(e.currentTarget, entry); }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') hoverClose(); }}
             onClick={(e) => {
-              menuTriggerRef.current = e.currentTarget;
+              clearHoverTimer();
+              // A click on a menu the pointer already opened pins it instead of closing it under the cursor
+              if (expanded && openedByHover.current && e.detail > 0) { openedByHover.current = false; return; }
+              openedByHover.current = false;
               // Opened from the keyboard (Enter/Space report detail 0): move focus into the list
               focusFirstLinkRef.current = !expanded && e.detail === 0;
-              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-              setMenuPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 248)), top: r.bottom + 4 });
-              setOpenGroup(expanded ? null : entry.key);
+              if (expanded) setOpenGroup(null);
+              else showGroup(e.currentTarget, entry.key);
               entry.links.forEach((l) => l.preload?.());
             }}
             className={itemClass(groupActive || expanded)}
           >
             <span>{entry.label}</span>
-            <svg aria-hidden viewBox="0 0 12 12" className={`w-2.5 h-2.5 transition-transform ${expanded ? 'rotate-180' : ''}`}>
+            <svg aria-hidden viewBox="0 0 12 12" className={`w-2.5 h-2.5 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`}>
               <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             {groupActive && indicator(indicatorId)}
@@ -442,45 +476,88 @@ export const Navbar: React.FC<NavbarProps> = ({
     </nav>
   );
 
-  // One dropdown panel, fixed-positioned so the horizontally scrolling nav row can't clip it
-  const navMenu =
-    activeGroup && menuPos ? (
-      // Navigation disclosure (a list of links), not an ARIA menu: role=menu promised arrow-key handling
-      // that never existed. Flat panel: fill only, no border or shadow.
-      <div
-        ref={menuPanelRef}
-        id="nav-menu-panel"
-        data-nav-menu
-        aria-label={activeGroup.label}
-        style={{ position: 'fixed', left: menuPos.left, top: menuPos.top }}
-        className="z-50 w-60 py-1.5 rounded-lg bg-[#1A1D25]"
-      >
-        {activeGroup.links.map((l) => (
-          <a
-            key={l.key}
-            href={linkHref(l.route)}
-            aria-current={l.active ? 'page' : undefined}
-            onClick={(e) => {
-              if (!plainClick(e)) return;
-              e.preventDefault();
-              setOpenGroup(null);
-              l.open();
-            }}
-            onMouseEnter={l.preload}
-            className={`flex items-center px-3.5 h-10 text-[13.5px] font-medium transition-colors ${
-              l.active ? 'text-[#F5D388] bg-white/[0.04]' : 'text-[#C9CDD4] hover:text-[#F8FAFC] hover:bg-white/[0.05]'
-            }`}
-          >
-            {l.label}
-            {l.isNew && (
-              <span className="ml-2 inline-flex items-center h-[17px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[#191409] text-[10px] font-bold leading-none">
-                {tx('New', 'Mới')}
-              </span>
-            )}
-          </a>
-        ))}
-      </div>
-    ) : null;
+  // One dropdown panel, fixed-positioned so the horizontally scrolling nav row can't clip it. Game-menu feel:
+  // it drops in on a spring, slides across and resizes when the pointer moves to another group, the rows rise
+  // in one after another and a fill glides behind the row under the pointer. Flat: fill only, no border/shadow.
+  const ROW_H = 40;
+  const PAD_Y = 6;
+  const spring = { type: 'spring', stiffness: 520, damping: 40, mass: 0.8 } as const;
+  const navMenu = (
+    <AnimatePresence>
+      {activeGroup && menuPos && (
+        // Navigation disclosure (a list of links), not an ARIA menu: role=menu promised arrow-key handling
+        // that never existed.
+        <motion.div
+          key="nav-menu"
+          ref={menuPanelRef}
+          id="nav-menu-panel"
+          data-nav-menu
+          aria-label={activeGroup.label}
+          style={{ position: 'fixed', top: menuPos.top, transformOrigin: 'top left' }}
+          initial={reduceMotion ? { opacity: 0, left: menuPos.left } : { opacity: 0, y: -8, scale: 0.96, left: menuPos.left }}
+          animate={{ opacity: 1, y: 0, scale: 1, left: menuPos.left, height: activeGroup.links.length * ROW_H + PAD_Y * 2 }}
+          exit={reduceMotion ? { opacity: 0, transition: { duration: 0.1 } } : { opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12, ease: 'easeIn' } }}
+          transition={reduceMotion ? { duration: 0 } : { ...spring, opacity: { duration: 0.16 } }}
+          onPointerEnter={(e) => { if (e.pointerType === 'mouse') clearHoverTimer(); }}
+          onPointerLeave={(e) => { if (e.pointerType === 'mouse') { setHoverLink(null); hoverClose(); } }}
+          className="z-50 w-60 rounded-lg bg-[#1A1D25] overflow-hidden"
+        >
+          <AnimatePresence initial={false} mode="popLayout" custom={slideDir}>
+            <motion.div
+              key={activeGroup.key}
+              custom={slideDir}
+              className="absolute inset-x-0 top-0"
+              style={{ paddingBlock: PAD_Y }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: slideDir * 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: slideDir * -18, transition: { duration: 0.12 } }}
+              transition={reduceMotion ? { duration: 0.1 } : { ...spring, opacity: { duration: 0.14 } }}
+            >
+              {activeGroup.links.map((l, index) => (
+                <motion.a
+                  key={l.key}
+                  href={linkHref(l.route)}
+                  aria-current={l.active ? 'page' : undefined}
+                  initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={reduceMotion ? { duration: 0 } : { ...spring, delay: 0.03 + index * 0.028, opacity: { duration: 0.16, delay: 0.03 + index * 0.028 } }}
+                  onClick={(e) => {
+                    if (!plainClick(e)) return;
+                    e.preventDefault();
+                    openedByHover.current = false;
+                    setOpenGroup(null);
+                    l.open();
+                  }}
+                  onPointerEnter={() => { setHoverLink(l.key); l.preload?.(); }}
+                  onFocus={() => setHoverLink(l.key)}
+                  className={`relative flex items-center px-3.5 h-10 font-tft-display text-[15px] font-medium transition-colors duration-150 ${
+                    l.active ? 'text-[#F5D388]' : hoverLink === l.key ? 'text-[#F8FAFC]' : 'text-[#C9CDD4]'
+                  }`}
+                >
+                  {/* The fill that glides from row to row; the current page keeps a faint one of its own */}
+                  {hoverLink === l.key && (
+                    <motion.span
+                      layoutId="nav-menu-hover"
+                      aria-hidden
+                      className="absolute inset-x-1.5 inset-y-0.5 rounded-md bg-white/[0.07]"
+                      transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 640, damping: 44 }}
+                    />
+                  )}
+                  {l.active && hoverLink !== l.key && <span aria-hidden className="absolute inset-x-1.5 inset-y-0.5 rounded-md bg-white/[0.04]" />}
+                  <span className="relative">{l.label}</span>
+                  {l.isNew && (
+                    <span className="relative ml-2 inline-flex items-center h-[17px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[#191409] text-[10px] font-bold leading-none">
+                      {tx('New', 'Mới')}
+                    </span>
+                  )}
+                </motion.a>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
     <header

@@ -748,7 +748,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       {/* Page header: title + data freshness (what MetaTFT, tactics.tools, Mobalytics and Blitz all show) */}
       <header className="pt-1 pb-1">
         <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
-          {tx('Best TFT Set {set} comps', 'Đội hình ĐTCL Mùa {set}', { set: tftData.setNumber })}
+          {tx('Best TFT Set {set} comps', 'Đội hình ĐTCL mạnh nhất Mùa {set}', { set: tftData.setNumber })}
         </h1>
         {/* Live set: patch + freshness sit under the filter bar (see below); PBE and archive keep their own note here */}
         {ACTIVE_SET.status !== 'live' && (
