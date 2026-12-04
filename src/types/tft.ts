@@ -263,6 +263,8 @@ export interface MetaComp {
   /** Added by the site owner (src/data/curated-comps-set19.json): its tier is locked (S+) and live stats
    *  never drop it from the list, even before any ranked board matches it. */
   curated?: boolean;
+  /** S+ from the daily pick (our numbers + public tier-list consensus, src/lib/consensus); set at read time */
+  consensusPick?: boolean;
   playstyle: PlaystyleTag;
   difficulty: 'Dễ' | 'Trung bình' | 'Khó';
   contested?: 'Cao' | 'Trung bình' | 'Thấp';

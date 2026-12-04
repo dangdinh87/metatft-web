@@ -66,6 +66,7 @@ import {
   type AssistantHandlerEnv,
 } from '../src/lib/assistant/assistant-api-handlers';
 import { escapeTelegramHtml, sendTelegramMessage } from '../src/lib/assistant/telegram-notify';
+import { formatSplusTelegram, readSplusResult, runDailySplus } from '../src/lib/consensus/daily-splus-job';
 import {
   parseRegionCode,
   parseStatsRegion,
@@ -637,6 +638,23 @@ app.post('/api/tft/sync', async (c) => {
   });
   const { addedMatches, sync } = await syncRegionMatches(db, riotClient, region, sampleSize);
   return c.json({ ok: true, addedMatches, sync });
+});
+
+/** Admin: today's S+ result (scores + third-party votes; never public). POST re-runs the job now. */
+app.get('/api/tft/splus', async (c) => {
+  if (!c.env.ADMIN_SYNC_TOKEN || c.req.header('authorization') !== `Bearer ${c.env.ADMIN_SYNC_TOKEN}`) {
+    return c.json({ error: 'Forbidden' }, 403);
+  }
+  return c.json({ ok: true, result: await readSplusResult(createD1Adapter(c.env.DB)) });
+});
+
+app.post('/api/tft/splus', async (c) => {
+  if (!c.env.ADMIN_SYNC_TOKEN || c.req.header('authorization') !== `Bearer ${c.env.ADMIN_SYNC_TOKEN}`) {
+    return c.json({ error: 'Forbidden' }, 403);
+  }
+  const body = (await c.req.json().catch(() => ({}))) as { notify?: boolean };
+  const result = await runDailySplusAndNotify(c.env, body.notify === true);
+  return c.json({ ok: true, result });
 });
 
 app.get('/api/tft/comps', async (c) => {
@@ -1382,8 +1400,27 @@ async function runCronExtras(env: WorkerEnv, scheduledTime: number): Promise<voi
     await snapshotCrawlRoster(db).catch(() => 0);
   }
   await runDistribution(db, env, scheduledTime).catch(() => undefined);
+  // Daily S+ pick at 06:00 Vietnam time (23:00 UTC tick): our numbers + public tier-list consensus
+  const at = new Date(scheduledTime);
+  if (at.getUTCHours() === 23 && at.getUTCMinutes() < 30) {
+    await runDailySplusAndNotify(env, true).catch(() => undefined);
+  }
   // Keep the Vietnam ladder ready so /leaderboards opens instantly (other servers refresh on demand)
   await refreshLadderSnapshot(env, 'VN2').catch(() => undefined);
+}
+
+/** Daily S+ job over the pooled (all servers) tier list; Telegram summary when asked */
+async function runDailySplusAndNotify(env: WorkerEnv, notify: boolean) {
+  const db = createD1Adapter(env.DB);
+  const { comps } = await getClusteredMetaComps(db, { region: 'GLOBAL' });
+  const result = await runDailySplus(db, comps);
+  if (notify) {
+    await sendTelegramMessage(
+      { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
+      formatSplusTelegram(result, env.SITE_URL || 'https://metatft.cc')
+    ).catch(() => false);
+  }
+  return result;
 }
 
 /** Riot development keys die 24h after they are generated */

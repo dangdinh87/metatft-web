@@ -582,9 +582,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const ordered = [...comps].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
-        // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column
+        // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column,
+        // then today's S+ picks (daily consensus job)
         const curatedDiff = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
         if (curatedDiff !== 0) return curatedDiff;
+        const pickDiff = (b.consensusPick ? 1 : 0) - (a.consensusPick ? 1 : 0);
+        if (pickDiff !== 0) return pickDiff;
         if (terms.length > 0) {
           const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms);
           const nameDiff = nameHits(b.id) - nameHits(a.id);
