@@ -68,9 +68,12 @@
     // cluster gets more than ~70 per tick, leaving room for live player lookups on the same key.
     // Needs Workers Paid (Free caps an invocation at 50 fetches + 50 D1 queries).
     // With a Riot production key, raise to 300-600.
-    // 2026-12-02: owner wants minimal resource use: 100 per 30-min tick, and the crawl skips a server
-    // that already has 1,500 matches in the last 7 days (worker/index.ts CRAWL_TARGET_MATCHES_7D).
-    "CRAWL_FETCH_BUDGET": "100"
+    // 2026-12-02: owner wanted minimal resource use (100 per tick). 2026-12-04: owner wants a much
+    // stronger crawl: 300 per 30-min tick (VN2 ~120, two rotating servers ~90 each). A dev-key tick
+    // waits out Riot's 2-minute window (maxQueueWaitMs 30s), so a tick can run a few minutes.
+    // The crawl still skips a server that already has 1,500 matches in the last 7 days
+    // (worker/index.ts CRAWL_TARGET_MATCHES_7D).
+    "CRAWL_FETCH_BUDGET": "300"
   },
   "observability": {
     "enabled": true,
