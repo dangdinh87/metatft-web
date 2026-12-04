@@ -1348,9 +1348,10 @@ export default {
         // One server failing (Riot outage, D1 hiccup) must not skip the others
         for (const [region, regionBudget] of plan) {
           try {
-            // Enough recent matches for the tier list: skip this server (saves Riot calls, D1 writes, rebuilds)
-            if (await regionHasEnoughMatches(db, region, now)) continue;
-            const res = await syncRegionMatches(db, riotClient, region, regionBudget);
+            // Enough recent matches for the tier list: crawl only a small slice so the newest games keep
+            // flowing in (analysis reads newest boards first; a skipped server's list froze for hours)
+            const full = await regionHasEnoughMatches(db, region, now);
+            const res = await syncRegionMatches(db, riotClient, region, full ? Math.min(regionBudget, CRAWL_FRESH_BUDGET) : regionBudget);
             added += res.addedMatches;
             const stop = res.sync.lastError || '';
             if (/key rejected/i.test(stop)) problems.push(`${region}: ${stop}`);
@@ -1371,11 +1372,13 @@ export default {
 /** Cron cadence: every 30 minutes (wrangler.jsonc triggers). Slot maths and reminder windows follow it. */
 const CRON_TICK_MS = 30 * 60_000;
 /**
- * Stop crawling a server once its last 7 days hold this many ranked matches of the live set: the
- * tier list analyses at most ~12,000 boards (≈1,500 matches) per server, so more would never be used.
- * Crawling resumes on its own as older matches leave the 7-day window.
+ * Once a server's last 7 days hold this many ranked matches of the live set, it only gets
+ * CRAWL_FRESH_BUDGET per tick: the tier list analyses at most ~12,000 boards (≈1,500 matches), newest
+ * first, so a small steady trickle keeps it current without spending the full budget.
  */
 const CRAWL_TARGET_MATCHES_7D = 1_500;
+/** Riot requests per tick for a server already at the target: keeps it fresh, leaves room for live lookups */
+const CRAWL_FRESH_BUDGET = 30;
 const CRAWL_TARGET_WINDOW_MS = 7 * 86_400_000;
 
 /** True when a server already has enough recent matches for the tier list (no Riot calls needed). */
