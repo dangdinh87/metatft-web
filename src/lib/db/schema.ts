@@ -127,8 +127,8 @@ export const INIT_SQL_STATEMENTS: string[] = [
     units_json TEXT,
     PRIMARY KEY (match_id, puuid)
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_participants_region_cluster
-    ON participants (region, cluster_id)`,
+  // (idx_participants_region_cluster dropped in migrations/0010: unused, 2 billed writes per board)
+  `DROP INDEX IF EXISTS idx_participants_region_cluster`,
   `CREATE INDEX IF NOT EXISTS idx_participants_puuid
     ON participants (puuid)`,
   `CREATE TABLE IF NOT EXISTS meta_clusters (

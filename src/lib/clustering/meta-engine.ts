@@ -43,6 +43,7 @@ import {
   getLadderCursor,
   getParticipantsForRegion,
   getRegionCounts,
+  getLadderCursorState,
   getRegionEntityStats,
   hasRegionEntityStats,
   markCrawlPlayerCrawled,
@@ -1745,6 +1746,8 @@ const DIVISIONS = ['I', 'II', 'III', 'IV'] as const;
 const PAGES_PER_DIVISION = 2;
 const LADDER_STEPS = LOWER_TIERS.length * DIVISIONS.length * PAGES_PER_DIVISION;
 const LADDER_PAGES_PER_CALL = 2;
+/** Lower-ladder paging cadence per server */
+const LOWER_LADDER_EVERY_MS = 55 * 60_000;
 /** Sub-Master players not re-seen by paging for this long may have changed rank */
 const LOWER_ROSTER_MAX_AGE_MS = 3 * 86_400_000;
 /** First crawl of a player looks back this far; later crawls only ask for games since the last one */
@@ -1911,8 +1914,11 @@ export async function syncRegionMatches(
       used += res.requests;
       stop = res.stop;
     }
-    // Small budgets go to matches first; ladder paging only takes a slice when there is room
-    if (!stop && budget - used >= 8) {
+    // Small budgets go to matches first; ladder paging only takes a slice when there is room, at most
+    // hourly per server (each page re-stamps ~200 players: paging on every 10-min tick of every server
+    // would be ~700k D1 rows written a day). A full pass still finishes in ~28 h, inside the 3-day age-out.
+    const ladder = await getLadderCursorState(db, region);
+    if (!stop && budget - used >= 8 && tickStart - ladder.updatedAt >= LOWER_LADDER_EVERY_MS) {
       const res = await pageLowerLadder(db, riotClient, region, LADDER_PAGES_PER_CALL);
       used += res.requests;
       stop = res.stop;

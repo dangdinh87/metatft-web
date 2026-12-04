@@ -243,6 +243,9 @@ export async function getParticipantsForRegion(
 export const HIGH_ELO_TIERS = ['CHALLENGER', 'GRANDMASTER', 'MASTER'] as const;
 
 /** Replace a region's Master+ roster: upsert current entries (keeping crawl cursors), drop players who left it */
+/** How often an unchanged crawl_players row is re-stamped (see upsertCrawlPlayerStatement) */
+const CRAWL_PLAYER_RESTAMP_MS = 24 * 3_600_000;
+
 export async function replaceHighEloCrawlPlayers(
   db: DbAdapter,
   region: string,
@@ -251,10 +254,12 @@ export async function replaceHighEloCrawlPlayers(
 ): Promise<void> {
   await db.ensureInitialized();
   const statements: DbStatement[] = players.map((p) => upsertCrawlPlayerStatement(region, p, nowMs));
+  // Unchanged players are only re-stamped daily (upsertCrawlPlayerStatement), so "left the ladder" means
+  // not re-stamped for a day plus a margin (the 6-hourly refresh re-stamps everyone still listed in time)
   statements.push({
     sql: `DELETE FROM crawl_players WHERE region = ? AND updated_at < ?
       AND tier IN ('CHALLENGER', 'GRANDMASTER', 'MASTER')`,
-    params: [region, nowMs],
+    params: [region, nowMs - CRAWL_PLAYER_RESTAMP_MS - 3_600_000],
   });
   await db.batch(statements);
 }
@@ -282,7 +287,11 @@ function upsertCrawlPlayerStatement(
       ON CONFLICT(region, puuid) DO UPDATE SET
         tier = excluded.tier,
         lp = excluded.lp,
-        updated_at = excluded.updated_at`,
+        updated_at = excluded.updated_at
+      -- An unchanged player is re-stamped at most once a day: every D1 row write is billed
+      WHERE crawl_players.tier IS NOT excluded.tier
+         OR crawl_players.lp IS NOT excluded.lp
+         OR crawl_players.updated_at < excluded.updated_at - ${CRAWL_PLAYER_RESTAMP_MS}`,
     params: [region, p.puuid, p.tier, p.lp, nowMs],
   };
 }
@@ -393,12 +402,17 @@ export async function markCrawlPlayerCrawled(
 }
 
 export async function getLadderCursor(db: DbAdapter, region: string): Promise<number> {
+  return (await getLadderCursorState(db, region)).step;
+}
+
+/** Cursor step and when the lower ladders were last paged (0 = never) */
+export async function getLadderCursorState(db: DbAdapter, region: string): Promise<{ step: number; updatedAt: number }> {
   await db.ensureInitialized();
-  const row = await db.queryFirst<{ step: number }>(
-    'SELECT step FROM crawl_ladder_cursor WHERE region = ? LIMIT 1',
+  const row = await db.queryFirst<{ step: number; updated_at: number }>(
+    'SELECT step, updated_at FROM crawl_ladder_cursor WHERE region = ? LIMIT 1',
     [region]
   );
-  return Number(row?.step ?? 0);
+  return { step: Number(row?.step ?? 0), updatedAt: Number(row?.updated_at ?? 0) };
 }
 
 export async function setLadderCursor(db: DbAdapter, region: string, step: number, nowMs: number): Promise<void> {
@@ -479,6 +493,14 @@ export async function pruneCrawlQueue(db: DbAdapter, region: string, nowMs: numb
   ]);
 }
 
+/**
+ * A server/bracket's whole tier list (or a whole entity-stat type) is stored as ONE row under this id.
+ * D1 bills every written row plus its index entries: rewriting ~60 cluster rows or ~150 entity rows on
+ * each rebuild (after deleting the old ones) was ~1.7M rows written a day. One row is ~4.
+ * Readers fall back to the legacy one-row-per-item layout until the first rebuild rewrites it.
+ */
+const PACKED_ID = '~all';
+
 export async function replaceRegionMetaClusters(
   db: DbAdapter,
   region: string,
@@ -486,18 +508,17 @@ export async function replaceRegionMetaClusters(
   rows: MetaClusterRow[]
 ): Promise<void> {
   await db.ensureInitialized();
-  const statements: DbStatement[] = [
-    { sql: 'DELETE FROM meta_clusters_by_rank WHERE region = ? AND bracket = ?', params: [region, bracket] },
-  ];
-  for (const r of rows) {
-    statements.push({
+  const packed = rows.map((r) => [r.cluster_id, r.payload_json, r.games_sampled, r.avg_place, r.updated_at]);
+  await db.batch([
+    // Legacy per-cluster rows (no-op once gone)
+    { sql: 'DELETE FROM meta_clusters_by_rank WHERE region = ? AND bracket = ? AND cluster_id <> ?', params: [region, bracket, PACKED_ID] },
+    {
       sql: `INSERT OR REPLACE INTO meta_clusters_by_rank (
         region, bracket, cluster_id, payload_json, games_sampled, avg_place, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      params: [region, bracket, r.cluster_id, r.payload_json, r.games_sampled, r.avg_place, r.updated_at],
-    });
-  }
-  await db.batch(statements);
+      params: [region, bracket, PACKED_ID, JSON.stringify(packed), rows.length, 0, Math.max(0, ...rows.map((r) => r.updated_at))],
+    },
+  ]);
 }
 
 export async function getRegionMetaClusters(
@@ -506,6 +527,24 @@ export async function getRegionMetaClusters(
   bracket: string
 ): Promise<MetaClusterRow[]> {
   await db.ensureInitialized();
+  const packed = await db.queryFirst<{ payload_json: string }>(
+    'SELECT payload_json FROM meta_clusters_by_rank WHERE region = ? AND bracket = ? AND cluster_id = ?',
+    [region, bracket, PACKED_ID]
+  );
+  if (packed) {
+    const list = JSON.parse(packed.payload_json) as [string, string, number, number, number][];
+    return list
+      .map(([cluster_id, payload_json, games_sampled, avg_place, updated_at]) => ({
+        region,
+        cluster_id,
+        tier_filter: bracket,
+        payload_json,
+        games_sampled,
+        avg_place,
+        updated_at,
+      }))
+      .sort((a, b) => a.avg_place - b.avg_place);
+  }
   return db.queryAll<MetaClusterRow>(
     `SELECT region, cluster_id, ? AS tier_filter, payload_json, games_sampled, avg_place, updated_at
      FROM meta_clusters_by_rank WHERE region = ? AND bracket = ? ORDER BY avg_place ASC`,
@@ -521,21 +560,43 @@ export async function replaceRegionEntityStats(
   rows: EntityStatDbRow[]
 ): Promise<void> {
   await db.ensureInitialized();
-  const statements: DbStatement[] = [
+  const packed = rows.map((r) => [r.entity_id, r.payload_json, r.games, r.avg_place, r.updated_at]);
+  await db.batch([
     {
-      sql: 'DELETE FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ?',
-      params: [region, bracket, entityType],
+      sql: 'DELETE FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ? AND entity_id <> ?',
+      params: [region, bracket, entityType, PACKED_ID],
     },
-  ];
-  for (const r of rows) {
-    statements.push({
+    {
       sql: `INSERT OR REPLACE INTO entity_stats_by_rank (
         region, bracket, entity_type, entity_id, payload_json, games, avg_place, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      params: [region, bracket, r.entity_type, r.entity_id, r.payload_json, r.games, r.avg_place, r.updated_at],
-    });
-  }
-  await db.batch(statements);
+      params: [region, bracket, entityType, PACKED_ID, JSON.stringify(packed), rows.length, 0, Math.max(0, ...rows.map((r) => r.updated_at))],
+    },
+  ]);
+}
+
+/** A type's rows from its packed row; null when the type is still in the legacy layout (or never stored) */
+async function readPackedEntityStats(
+  db: DbAdapter,
+  region: string,
+  bracket: string,
+  entityType: string
+): Promise<EntityStatDbRow[] | null> {
+  const packed = await db.queryFirst<{ payload_json: string }>(
+    'SELECT payload_json FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ? AND entity_id = ?',
+    [region, bracket, entityType, PACKED_ID]
+  );
+  if (!packed) return null;
+  const list = JSON.parse(packed.payload_json) as [string, string, number, number, number][];
+  return list.map(([entity_id, payload_json, games, avg_place, updated_at]) => ({
+    region,
+    entity_type: entityType,
+    entity_id,
+    payload_json,
+    games,
+    avg_place,
+    updated_at,
+  }));
 }
 
 export async function getRegionEntityStats(
@@ -545,6 +606,8 @@ export async function getRegionEntityStats(
   entityType: string
 ): Promise<EntityStatDbRow[]> {
   await db.ensureInitialized();
+  const packed = await readPackedEntityStats(db, region, bracket, entityType);
+  if (packed) return packed.sort((a, b) => a.avg_place - b.avg_place);
   return db.queryAll<EntityStatDbRow>(
     `SELECT region, entity_type, entity_id, payload_json, games, avg_place, updated_at
      FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ?
@@ -572,6 +635,8 @@ export async function getRegionEntityStat(
   entityId: string
 ): Promise<EntityStatDbRow | null> {
   await db.ensureInitialized();
+  const packed = await readPackedEntityStats(db, region, bracket, entityType);
+  if (packed) return packed.find((r) => r.entity_id === entityId) ?? null;
   return db.queryFirst<EntityStatDbRow>(
     `SELECT region, entity_type, entity_id, payload_json, games, avg_place, updated_at
      FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ? AND entity_id = ?`,
@@ -588,6 +653,8 @@ export async function getRecentRegionEntityStats(
   limit: number
 ): Promise<EntityStatDbRow[]> {
   await db.ensureInitialized();
+  const packed = await readPackedEntityStats(db, region, bracket, entityType);
+  if (packed) return packed.sort((a, b) => b.updated_at - a.updated_at).slice(0, limit);
   return db.queryAll<EntityStatDbRow>(
     `SELECT region, entity_type, entity_id, payload_json, games, avg_place, updated_at
      FROM entity_stats_by_rank WHERE region = ? AND bracket = ? AND entity_type = ?
