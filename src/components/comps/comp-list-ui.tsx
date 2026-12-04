@@ -45,27 +45,28 @@ export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {
   );
 };
 
-/** Path of the TFT client's own up arrow (rcp-fe-lol-tft/images/tft_up_arrow.svg, CommunityDragon) */
-const TFT_UP_ARROW_PATH =
-  'M31,26.6l5-5.1L20,5L4,21.5l5.1,5.3L20,16L31,26.6z M27.9,29.9L24,34l-4-4.1L16,34l-4-4.1l8-8.3L27.9,29.9z';
-
 /**
- * Tier moved since yesterday: the game's gold double chevron (up), turned over in red (down). Direction
- * only, no "from" tier (owner's call). Shown right after the comp name.
+ * Tier moved since yesterday: a plain arrow after the comp name, green up / red down (owner picked this over
+ * the game's double chevron, which read as unclear at 12px). Direction only, no "from" tier.
  */
 export const TierMoveIcon: React.FC<{ move: 'up' | 'down' }> = ({ move }) => {
   const up = move === 'up';
   const label = up ? tx('Tier up since yesterday', 'Lên bậc so với hôm qua') : tx('Tier down since yesterday', 'Xuống bậc so với hôm qua');
   return (
     <HintTooltip label={label}>
-      <span role="img" aria-label={label} className="inline-flex align-[-1px] ml-1.5">
+      <span role="img" aria-label={label} className="inline-flex align-[-2px] ml-1">
         <svg
-          viewBox="0 0 40 40"
+          viewBox="0 0 24 24"
           aria-hidden="true"
-          className={`w-3 h-3 ${up ? '' : 'rotate-180'}`}
-          style={{ color: up ? '#C8AA6E' : '#F87171' }}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-3.5 h-3.5"
+          style={{ color: up ? '#4ADE80' : '#F87171' }}
         >
-          <path fill="currentColor" fillRule="evenodd" d={TFT_UP_ARROW_PATH} />
+          <path d={up ? 'M12 19V5M5.5 11.5 12 5l6.5 6.5' : 'M12 5v14M5.5 12.5 12 19l6.5-6.5'} />
         </svg>
       </span>
     </HintTooltip>
