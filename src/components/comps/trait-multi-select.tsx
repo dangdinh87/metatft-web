@@ -5,7 +5,8 @@ import type { Trait } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { normalizeSearch } from '../../lib/tft-aliases';
-import { ChevronIcon } from '../common/ui-icons';
+import { ChevronIcon, CloseIcon } from '../common/ui-icons';
+import { HintTooltip } from '../primitives/HintTooltip';
 import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -64,6 +65,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
   // Tile order frozen at open time (apiNames)
   const [frozenOrder, setFrozenOrder] = useState<string[]>([]);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const clearRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
@@ -133,7 +135,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
       const target = e.target as Node;
       // A press during a page View Transition lands on <html> (the snapshot overlay): not "outside"
       if (target === document.documentElement) return;
-      if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target) || clearRef.current?.contains(target) || panelRef.current?.contains(target)) return;
       closeMenu(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -246,8 +248,13 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
     );
   };
 
+  const hasPicks = pickedTraits.length > 0;
   return (
     <>
+      {/* Trigger + its clear button are siblings (no button inside a button): with picks, hovering the
+          trigger (or focusing the clear button) swaps the chevron for a ×; touch screens, which never
+          hover, always show the × instead of the chevron */}
+      <span className="group/traits relative inline-flex shrink-0">
       <button
         ref={triggerRef}
         type="button"
@@ -294,9 +301,36 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
           </span>
         )}
         <ChevronIcon
-          className={`w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''} ${
+            hasPicks
+              ? 'group-hover/traits:opacity-0 group-hover/traits:scale-50 group-has-[[data-clear]:focus-visible]/traits:opacity-0 [@media(hover:none)]:opacity-0'
+              : ''
+          }`}
         />
       </button>
+      {hasPicks && (
+        // Positioning box over the chevron; it never takes clicks itself (only the visible × does), so a
+        // click there while the × is hidden still reaches the trigger underneath
+        <span className="absolute right-1 top-1/2 -translate-y-1/2 flex pointer-events-none">
+        <HintTooltip label={tx('Clear traits', 'Bỏ chọn tộc/hệ')}>
+          <button
+            ref={clearRef}
+            type="button"
+            data-clear
+            aria-label={tx('Clear traits', 'Bỏ chọn tộc/hệ')}
+            onClick={() => {
+              onChange([]);
+              triggerRef.current?.focus();
+            }}
+            // Invisible until the trigger is hovered or this button is focused
+            className="w-6 h-6 rounded-[6px] flex items-center justify-center text-[#C9CDD4] cursor-pointer outline-none opacity-0 scale-50 rotate-[-90deg] pointer-events-none transition-[opacity,transform,background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/traits:opacity-100 group-hover/traits:scale-100 group-hover/traits:rotate-0 group-hover/traits:pointer-events-auto focus-visible:opacity-100 focus-visible:scale-100 focus-visible:rotate-0 focus-visible:pointer-events-auto focus-visible:ring-1 focus-visible:ring-white/50 [@media(hover:none)]:opacity-100 [@media(hover:none)]:scale-100 [@media(hover:none)]:rotate-0 [@media(hover:none)]:pointer-events-auto hover:bg-white/[0.1] hover:text-white active:scale-90"
+          >
+            <CloseIcon className="w-3.5 h-3.5" />
+          </button>
+        </HintTooltip>
+        </span>
+      )}
+      </span>
 
       {typeof document !== 'undefined' &&
         createPortal(
