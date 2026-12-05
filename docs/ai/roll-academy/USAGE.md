@@ -18,6 +18,14 @@ Open [Roll Academy](http://127.0.0.1:5173/roll-academy) with **Set 19** selected
 3. Use **Esc** for settings, replay, or finishing the exercise. Timed exercises continue while the menu or a permitted opponent board is open. Unlimited free practice pauses in the menu.
 4. Finish to see the session report. Replay with the same seed to reproduce the starting shop. The fullscreen control falls back to a full-tab view if the browser denies fullscreen.
 
+## Practice layouts
+
+**Immersive** is the default layout. It shows a compact shop and roster, nine bench platforms, and a board grid that appears when positioning units, equipping items, or moving focus onto a board cell. The board counter shows how many units are deployed out of the current level limit.
+
+Choose **Training** in the room header to show targets, a persistent board grid, movement hints and bot details. Press the same button to return to Immersive. This preference is also in **Settings → Display** and switches views during the current run.
+
+In a **Realistic Roll Down** preset, the item bench is on the left of the board and fills from the top on desktop. Select or drag an item to combine or equip it. Right-click the arena to move the tactician within pickup distance of landed loot, or turn on **Direct pickup** to use a click or keyboard instead. [Layout reference audit](layout-review/REFERENCE_AUDIT.md)
+
 Other modes include contested practice, reaction drills, rolling to three stars, and a seeded daily challenge. The board, health, opponent behavior, and feedback represent a local training scenario.
 
 ## Set 19.1 preview and art
