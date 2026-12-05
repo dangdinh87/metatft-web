@@ -579,8 +579,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   /** tierKey is the English tier name (Challenger, Emerald…): localized via rank.*, plus I–IV below Master */
   const ladderTierLabel = (row: LeaderboardEntry) =>
     `${t(`rank.${row.tierKey.toUpperCase()}`)}${row.division ? ` ${row.division}` : ''}`;
-  // Early-season rows always carry a tier + division (Lục Bảo IV), even when they share one tier
-  const mixedTiers = earlySeasonLadder || new Set(leaderboard.map((r) => r.tierKey)).size > 1;
+  // Early in a set the top populated tier can be GM, Master or lower: never title that "Thách Đấu"
+  const challengerNotOpen = leaderboard.length > 0 && leaderboard[0].tierKey !== 'Challenger';
   // Riot's ladder keeps the last set's standings for a while after a launch
   const [ladderMayBeStale] = useState(
     () => LIVE_SET_RANKED_START_MS > 0 && Date.now() < LIVE_SET_RANKED_START_MS + LADDER_RESET_GRACE_MS
@@ -601,7 +601,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             crest={getRegaliaUrl(leaderboard[0]?.tierKey ?? 'Challenger')}
             kicker={tx('SET {set} · RANKED', 'MÙA {set} · XẾP HẠNG', { set: LIVE_SET_NUMBER })}
             title={
-              earlySeasonLadder
+              challengerNotOpen
                 ? tx('Top {region}', 'Top {region}', { region: activeRegionName })
                 : tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })
             }
@@ -611,6 +611,11 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     'Nobody is Master yet: ranked by the highest tiers so far.',
                     'Chưa ai lên Cao Thủ, bảng xếp theo bậc cao nhất hiện có.'
                   )
+                : challengerNotOpen
+                  ? tx(
+                      'Nobody is Challenger yet: ranked by the highest tiers so far.',
+                      'Chưa ai lên Thách Đấu, bảng xếp theo bậc cao nhất hiện có.'
+                    )
                 : ladderMayBeStale && leaderboard.length > 0
                   ? tx(
                       "Set {set} just launched: until Riot resets the ladder, it may still show last set's standings.",
@@ -620,7 +625,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                   : undefined
             }
             chips={
-              earlySeasonLadder
+              challengerNotOpen
                 ? [
                     { icon: getRegaliaUrl('Challenger'), label: tx('Challenger · not open yet', 'Thách Đấu · chưa mở') },
                     {
@@ -661,7 +666,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
               <tr className="text-[11px] text-[#8B919C]">
                 <th className="py-2 pl-2 pr-2 w-12 font-medium">#</th>
                 <th className="py-2 px-2 font-medium">Riot ID</th>
-                {mixedTiers && <th className="py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>}
+                {/* Always shown: early in a set the ladder mixes Master, Diamond I, II… (owner, 05/12) */}
+                <th className="py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>
                 <th className="py-2 px-2 w-20 text-right font-medium">{lpUnit}</th>
                 {/* TFT league entries: wins = top-4 finishes, losses = bottom 4 (live ladder: ~60% for
                     Challengers, impossible as a 1st-place rate) */}
@@ -724,16 +730,14 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                         )}
                       </span>
                     </td>
-                    {mixedTiers && (
-                      <td className="px-2">
-                        <span className="inline-flex items-center gap-1.5 text-[#D1D5DB]">
-                          {getRegaliaUrl(row.tierKey) && (
-                            <img src={getRegaliaUrl(row.tierKey)} alt="" className="w-5 h-5 object-contain" />
-                          )}
-                          {ladderTierLabel(row)}
-                        </span>
-                      </td>
-                    )}
+                    <td className="px-2">
+                      <span className="inline-flex items-center gap-1.5 text-[#D1D5DB]">
+                        {getRegaliaUrl(row.tierKey) && (
+                          <img src={getRegaliaUrl(row.tierKey)} alt="" className="w-5 h-5 object-contain" />
+                        )}
+                        {ladderTierLabel(row)}
+                      </span>
+                    </td>
                     <td className="px-2 text-right font-mono-num text-[#F3F4F6]">{row.lp}</td>
                     <td className="px-2 text-right font-mono-num text-[#9CA3AF]">
                       {row.wins} / {row.losses}

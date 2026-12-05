@@ -2774,8 +2774,11 @@ export async function fetchRegionChallengerLeaderboard(
     return { mode: 'demo' };
   }
 
-  let rows: LadderRow[] = [];
-  let scope: 'apex' | 'division' = 'apex';
+  // Rows are built in ladder order: tier by tier, LP descending inside each tier. Early in a set the
+  // top tiers hold only a handful of players (VN 05/12: 0 Challenger, 0 GM, 5 Master), so keep going
+  // down the ladder until LEADERBOARD_SIZE rows are filled.
+  const rows: LadderRow[] = [];
+  const byLp = (a: { leaguePoints: number }, b: { leaguePoints: number }) => b.leaguePoints - a.leaguePoints;
   let riotAnswered = false;
   for (const [tierApi, label] of [
     ['challenger', 'Challenger'],
@@ -2785,39 +2788,37 @@ export async function fetchRegionChallengerLeaderboard(
     try {
       const res = await riotClient.getLeagueByTier(region, tierApi);
       riotAnswered = true;
-      if (res.entries?.length > 0) {
-        rows = res.entries.map((e) => ({ ...e, tierKey: label }));
-        break;
-      }
+      rows.push(...(res.entries ?? []).sort(byLp).map((e) => ({ ...e, tierKey: label })));
     } catch {
       // try next
     }
+    if (rows.length >= LEADERBOARD_SIZE) break;
   }
   // Every apex call failed (expired key, outage): an error, never an "empty ladder"
   if (!riotAnswered) {
     throw new Error(`Không thể tải BXH Thách Đấu ${region}.`);
   }
 
-  if (rows.length === 0) {
-    scope = 'division';
+  // 'division' = nobody is Master+ yet; a part-filled apex ladder stays 'apex' with sub-Master rows below
+  const scope: 'apex' | 'division' = rows.length > 0 ? 'apex' : 'division';
+  if (rows.length < LEADERBOARD_SIZE) {
     for (const [tier, division] of EARLY_SEASON_DIVISIONS) {
-      const page = await riotClient.getLeagueEntriesPage(region, tier, division, 1);
+      let page: Awaited<ReturnType<typeof riotClient.getLeagueEntriesPage>>;
+      try {
+        page = await riotClient.getLeagueEntriesPage(region, tier, division, 1);
+      } catch (err) {
+        // With apex rows in hand, show what we have rather than failing the whole ladder
+        if (rows.length === 0) throw err;
+        break;
+      }
       const tierKey = tier.charAt(0) + tier.slice(1).toLowerCase();
-      rows.push(
-        ...page
-          .sort((a, b) => b.leaguePoints - a.leaguePoints)
-          .map((e) => ({ ...e, tierKey, division }))
-      );
+      rows.push(...page.sort(byLp).map((e) => ({ ...e, tierKey, division })));
       if (rows.length >= LEADERBOARD_SIZE) break;
     }
     if (rows.length === 0) return { mode: 'live', entries: [], scope, empty: true };
   }
 
-  // Apex: one tier, sort by LP. Division rows are already in ladder order (tier, division, LP).
-  const top30 = (scope === 'apex' ? [...rows].sort((a, b) => b.leaguePoints - a.leaguePoints) : rows).slice(
-    0,
-    LEADERBOARD_SIZE
-  );
+  const top30 = rows.slice(0, LEADERBOARD_SIZE);
   // Resolve at most LEADERBOARD_NAME_LOOKUPS uncached names per request (Riot rate limits);
   // cached names cost nothing, so the ladder fills in over a few loads.
   let lookupsLeft = LEADERBOARD_NAME_LOOKUPS;
