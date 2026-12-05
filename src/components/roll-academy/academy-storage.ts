@@ -20,7 +20,7 @@ export interface AcademySettings {
   musicTrack: MusicTrackId;
   effects: boolean;
   quality: Quality;
-  /** `DEFAULT_ARENA_ID` (Set 19 key art) or an id from arenas.json. */
+  /** Default Academy arena or a cosmetic arena ID from arenas.json. */
   arena: string;
   /** Little Legend id from tacticians.json shown on the player's lobby row. */
   tacticianId: string;

@@ -37,10 +37,10 @@ export function itemActionMessage(reason: ActionFailure): string | undefined {
 }
 
 function itemTargetAt(x: number, y: number) {
-  const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-academy-item], [data-drop-slot]');
+  const target = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-academy-item], [data-drop-slot], [data-item-unit]');
   if (!target) return null;
   if (target.dataset.academyItem) return { item: target.dataset.academyItem };
-  const [zone, index] = (target.dataset.dropSlot ?? '').split(':');
+  const [zone, index] = (target.dataset.itemUnit ?? target.dataset.dropSlot ?? '').split(':');
   return zone === 'bench' || zone === 'board' ? { unit: { zone, index: Number(index) } as UnitLocation } : null;
 }
 

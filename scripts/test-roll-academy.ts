@@ -8,7 +8,7 @@ import { isNewBadgeActive } from '../src/lib/ui/new-badge';
 import { starUpPreview } from '../src/lib/roll-academy/inventory';
 import { SET19_ACADEMY_RULES, interestFor, streakGoldFor } from '../src/lib/roll-academy/rules';
 import { TACTICIANS, assignTacticians } from '../src/lib/roll-academy/tacticians';
-import { ARENAS, DEFAULT_ARENA_ID, SEASON_ART, arenaById, isArenaId } from '../src/lib/roll-academy/arenas';
+import { ARENAS, DEFAULT_ARENA_ART, DEFAULT_ARENA_ID, arenaById, isArenaId } from '../src/lib/roll-academy/arenas';
 import { sellValue } from '../src/lib/roll-academy/transactions';
 import { buildDailyScenario } from '../src/lib/roll-academy/scenarios';
 import { academyFeedback } from '../src/components/roll-academy/academy-audio';
@@ -616,9 +616,11 @@ test('arenas: 12 official maps with unique ids, real files and a safe default', 
     assert.equal(arenaById(arena.id)?.src, arena.src);
     assert.ok(isArenaId(arena.id));
   }
-  assert.ok(existsSync(`public${SEASON_ART}`));
+  assert.equal(DEFAULT_ARENA_ID, 'season', 'saved default ID remains valid');
+  assert.equal(DEFAULT_ARENA_ART, '/art/roll-academy/observatory-stage.webp');
+  assert.ok(existsSync(`public${DEFAULT_ARENA_ART}`));
   assert.ok(isArenaId(DEFAULT_ARENA_ID));
-  assert.equal(arenaById(DEFAULT_ARENA_ID), undefined, 'the default arena is the key art, not a map');
+  assert.equal(arenaById(DEFAULT_ARENA_ID), undefined, 'the original default remains separate from the 12 cosmetic maps');
   for (const bad of ['dusk', 'ember', 'glacier', '', '../x', 7, null, undefined]) assert.equal(isArenaId(bad), false);
 });
 

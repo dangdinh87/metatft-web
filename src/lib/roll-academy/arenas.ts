@@ -7,9 +7,9 @@ export interface Arena {
   src: string;
 }
 
-/** Default backdrop: the Set 19 key art, which keeps the round looking exactly as it always has. */
+/** Keep the saved default ID while pointing it at the original training backdrop. */
 export const DEFAULT_ARENA_ID = 'season';
-export const SEASON_ART = '/art/ambient/set19-wide-1920.webp';
+export const DEFAULT_ARENA_ART = '/art/roll-academy/observatory-stage.webp';
 
 export const ARENAS: readonly Arena[] = list.map(({ id, name, src }) => ({ id, name, src }));
 

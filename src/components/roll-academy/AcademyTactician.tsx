@@ -3,14 +3,16 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { findAcademyLootContacts, getAcademyLootPose, layoutAcademyLoot, type ArenaLootDrop } from '../../lib/roll-academy/arena-loot';
 import {
-  ACADEMY_ARENA_HEIGHT, ACADEMY_ARENA_WIDTH, academyArenaPointFromClient, createAcademyMovement,
+  ACADEMY_ARENA_HEIGHT, createAcademyMovement,
   setAcademyMovementTarget, stepAcademyMovement, stopAcademyMovement, type ArenaPoint,
 } from '../../lib/roll-academy/arena-movement';
+import { academyArenaDepth, academyArenaPointFromProjectedClient, projectAcademyArenaPoint } from '../../lib/roll-academy/arena-projection';
 import type { Session } from '../../lib/roll-academy/types';
 import './academy-arena.css';
 
 const COLLECTION_MS = 240;
 const RIGHT_BUTTON_MASK = 2;
+const lastTransforms = new WeakMap<HTMLElement, string>();
 type ItemState = NonNullable<Session['items']>;
 type ArenaPlayProps = {
   arena: RefObject<HTMLDivElement | null>;
@@ -23,8 +25,15 @@ type ArenaPlayProps = {
   collect: (drop: ArenaLootDrop, keyboard: boolean) => Session;
 };
 
-function position(node: HTMLElement, point: ArenaPoint, width: number, height: number, elevation = 0) {
-  node.style.transform = `translate3d(${point.x / ACADEMY_ARENA_WIDTH * width}px,${(point.y - elevation) / ACADEMY_ARENA_HEIGHT * height}px,0)`;
+function position(node: HTMLElement, point: ArenaPoint, width: number, height: number, groundMarker = false) {
+  const frame = projectAcademyArenaPoint(point);
+  const transform = `translate3d(${frame.x * width}px,${frame.y * height}px,0px) scale(${frame.scale})`;
+  const depth = String(groundMarker ? 1 : academyArenaDepth(frame.y));
+  if (lastTransforms.get(node) !== transform) {
+    lastTransforms.set(node, transform);
+    node.style.transform = transform;
+  }
+  if (node.style.zIndex !== depth) node.style.zIndex = depth;
 }
 
 function setPhase(node: HTMLElement, phase: string) {
@@ -59,7 +68,7 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
       ...(setup.loot ?? []).map(({ id, kind }) => ({ id, kind, spawnAtMs: setup.arenaLoot?.[id] })),
       ...(setup.armories ?? []).map(({ id }) => ({ id, kind: 'armory' as const, spawnAtMs: setup.arenaLoot?.[id] })),
     ];
-    return layoutAcademyLoot(scenario.seed, inputs);
+    return layoutAcademyLoot(scenario.seed, inputs).map(drop => ({ ...drop, screen: projectAcademyArenaPoint(drop.position) }));
   }, [scenario]);
   const token = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLDivElement>(null);
@@ -144,7 +153,7 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
       setPhase(avatarElement, current.motion && timestamp < collectUntil ? 'collecting' : movement.phase);
       const moving = movement.phase !== 'idle';
       waypointElement.hidden = !moving || !current.motion || !active;
-      if (!waypointElement.hidden) position(waypointElement, movement.target, width, height);
+      if (!waypointElement.hidden) position(waypointElement, movement.target, width, height, true);
 
       let animating = current.motion && timestamp < collectUntil;
       for (const drop of drops) {
@@ -170,7 +179,8 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
         animating ||= showFlight;
         const ground = showFlight ? pose.position : drop.position;
         position(node, ground, width, height);
-        node.style.setProperty('--loot-height', `${showFlight ? pose.height / ACADEMY_ARENA_HEIGHT * height : 0}px`);
+        const heightStyle = `${showFlight ? pose.height / ACADEMY_ARENA_HEIGHT * height : 0}px`;
+        if (node.style.getPropertyValue('--loot-height') !== heightStyle) node.style.setProperty('--loot-height', heightStyle);
         setPhase(node, pose.phase);
         if (capacityWait.has(drop.id)) node.dataset.full = 'true';
         else if (node.dataset.full) delete node.dataset.full;
@@ -190,13 +200,14 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
     }
 
     function measure() {
-      width = surfaceElement.clientWidth;
-      height = surfaceElement.clientHeight;
+      const rect = surfaceElement.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
       schedule();
     }
 
     function aim(event: MouseEvent) {
-      const point = academyArenaPointFromClient(event.clientX, event.clientY, surfaceElement.getBoundingClientRect());
+      const point = academyArenaPointFromProjectedClient(event.clientX, event.clientY, surfaceElement.getBoundingClientRect());
       if (!point) return false;
       movement = setAcademyMovementTarget(movement, point);
       schedule();
@@ -236,7 +247,8 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
     }
 
     function contextMenu(event: MouseEvent) {
-      if (!latest.current.blocked && latest.current.session.status === 'active') event.preventDefault();
+      if (!latest.current.blocked && latest.current.session.status === 'active'
+        && academyArenaPointFromProjectedClient(event.clientX, event.clientY, surfaceElement.getBoundingClientRect())) event.preventDefault();
     }
 
     wake.current = schedule;
@@ -276,7 +288,7 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
       const label = armory ? tx('Open {name}', 'Mở {name}', { name }) : tx('Collect {name}', 'Nhận {name}', { name });
       const enabled = direct && !blocked && session.status === 'active' && session.elapsedMs >= drop.restAtMs && available(items, drop);
       return <div key={drop.id} className="ra3-drop" data-arena-drop={drop.id} data-phase="waiting" data-prize={prize}
-        data-x={drop.position.x} data-y={drop.position.y}>
+        data-x={drop.position.x} data-y={drop.position.y} data-screen-x={drop.screen.x} data-screen-y={drop.screen.y}>
         <span className="ra3-drop-shadow" aria-hidden="true" />
         <button type="button" className="ra3-drop-button" aria-label={label} title={enabled ? label : undefined}
           data-loot-orb={orb?.id} data-armory-open={armory?.id} disabled={!enabled} aria-hidden={!enabled}
