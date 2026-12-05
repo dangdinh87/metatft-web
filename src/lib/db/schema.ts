@@ -297,6 +297,24 @@ export const INIT_SQL_STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS comp_day_folded (
     match_id TEXT PRIMARY KEY
   )`,
+  // Choncc chat log (migrations/0012_assistant_chats.sql)
+  `CREATE TABLE IF NOT EXISTS assistant_chats (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    conv TEXT NOT NULL,
+    turn INTEGER NOT NULL,
+    lang TEXT NOT NULL,
+    region TEXT NOT NULL,
+    path TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    source TEXT NOT NULL,
+    focus TEXT,
+    unclear TEXT,
+    ms INTEGER NOT NULL,
+    complete INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_assistant_chats_created ON assistant_chats (created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_ingested_at ON matches (ingested_at)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_set_queue_time ON matches (tft_set_number, queue_id, game_datetime DESC)`,
   // Compact match storage (migrations/0011): one row of boards per match + per-player game rows

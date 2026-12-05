@@ -933,7 +933,7 @@ export function App() {
       />
 
       <ScrollToTopButton />
-      <AssistantDock />
+      <AssistantDock region={region} />
 
       <SiteFooter />
     </div>

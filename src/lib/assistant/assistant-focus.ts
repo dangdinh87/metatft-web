@@ -38,7 +38,85 @@ function championsInText(text: string): string[] {
     });
     if (hit) found.push(c.apiName);
   }
+  for (const [alias, nameEn] of PLAYER_NICKNAMES) {
+    if (!q.includes(` ${alias} `)) continue;
+    const c = playableChampions.find((x) => x.nameEn === nameEn);
+    if (c && !found.includes(c.apiName)) found.push(c.apiName);
+  }
+  if (!found.length) {
+    const typo = championFromTypo(q);
+    if (typo) found.push(typo);
+  }
   return found;
+}
+
+/**
+ * Vietnamese player nicknames (accent-free, as slugify leaves them) → English champion name.
+ * Only names players really use: "cá sấu" for Renekton came from a live chat the bot missed.
+ */
+const PLAYER_NICKNAMES: Array<[string, string]> = [
+  ['ca sau', 'Renekton'],
+];
+
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cur = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+  }
+  return row[b.length];
+}
+
+/**
+ * Misspelt champion name ("reketon" → Renekton) or a first name alone ("renata"): one word of
+ * 5+ letters within 1 edit (2 for 7+ letter names) of exactly one champion. Ties are skipped.
+ */
+function championFromTypo(q: string): string | null {
+  const words = q.trim().split(/\s+/).filter((w) => w.length >= 5);
+  let best: { id: string; d: number } | null = null;
+  let tie = false;
+  for (const c of playableChampions) {
+    // Whole name and each long part ("renata" of Renata Glasc), so a first name alone also counts
+    const parts = slugify(c.nameEn ?? c.name).split('-');
+    const forms = [parts.join(''), ...(parts.length > 1 ? parts : [])].filter((n) => n.length >= 5);
+    for (const n of forms) for (const w of words) {
+      const max = n.length >= 7 ? 2 : 1;
+      const d = editDistance(w, n);
+      if (d > max) continue;
+      if (!best || d < best.d) { best = { id: c.apiName, d }; tie = false; }
+      else if (d === best.d && best.id !== c.apiName) tie = true;
+    }
+  }
+  return best && !tie ? best.id : null;
+}
+
+/**
+ * When the latest question names no champion we can be sure of, the champions its long words are
+ * closest to ("renatok" → Renata Glasc, Renekton), as apiNames. Their data goes into the focus block
+ * and their names into an "unclear" line, so the model asks which one is meant — and can answer
+ * right away for either — instead of guessing or replying "no such thing".
+ */
+export function guessUnclearChampions(messages: AssistantChatMessage[]): string[] {
+  const latest = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  if (championsInText(latest).length) return [];
+  const words = ` ${slugify(latest).replace(/-/g, ' ')} `.trim().split(/\s+/).filter((w) => w.length >= 5);
+  const scored = new Map<string, number>();
+  for (const c of playableChampions) {
+    const parts = slugify(c.nameEn ?? c.name).split('-');
+    const forms = [parts.join(''), ...(parts.length > 1 ? parts : [])].filter((n) => n.length >= 5);
+    for (const n of forms) for (const w of words) {
+      const d = editDistance(w, n);
+      // A guess must share the opening letters too, so everyday words don't pass as names
+      if (d > (w.length >= 7 ? 3 : 2) || w.slice(0, 2) !== n.slice(0, 2)) continue;
+      scored.set(c.apiName, Math.min(d, scored.get(c.apiName) ?? d));
+    }
+  }
+  return [...scored.entries()].sort((a, b) => a[1] - b[1]).slice(0, MAX_FOCUS).map(([id]) => id);
 }
 
 /** Champion of a /champions/<slug> page the reader is on (locale prefix allowed). */
@@ -83,6 +161,24 @@ function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight |
       insight ? ` · ${tb} ${insight.avgPlace.toFixed(2)} ${vi ? 'khi ra sân' : 'when fielded'}` : ''
     }`,
   ];
+
+  // Set 19 locks some champions behind an in-game condition; without this line the model claimed
+  // "TFT has no unlocks" when asked how to unlock Taliyah.
+  const unlock = lang === 'en' ? c.unlockConditionEn ?? c.unlockCondition : c.unlockCondition;
+  lines.push(
+    unlock
+      ? `  ${vi ? 'tướng cần mở khóa, điều kiện' : 'locked champion, unlock condition'}: ${unlock}`
+      : `  ${vi ? 'không cần mở khóa (có sẵn trong cửa hàng)' : 'no unlock needed (always in the shop pool)'}`
+  );
+  // Hero augment ("Lõi Anh Hùng") for this champion, if the set has one
+  const hero = tftData.augments.find((a) => a.apiName === `${id}_HeroAugment`);
+  if (hero) {
+    const desc = (lang === 'en' ? hero.descEn ?? hero.desc : hero.desc)?.replace(/\s+/g, ' ').trim();
+    const hp = pathFor('augment', hero.apiName, 'augments');
+    lines.push(
+      `  ${vi ? 'Lõi Anh Hùng' : 'hero augment'}: ${lang === 'en' ? hero.nameEn || hero.name : hero.name}${hp ? ` ${hp}` : ''}${desc ? ` — ${desc}` : ''}`
+    );
+  }
 
   const ranked = (insight?.items ?? [])
     .filter((i) => i.pickRate >= MIN_ITEM_PICK && knownItem(i.id))
