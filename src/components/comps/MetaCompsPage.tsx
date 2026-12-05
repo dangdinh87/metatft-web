@@ -658,25 +658,36 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     });
   }, [inListTransition]);
 
+  // The open comp lives in ?comp= so the link reopens it
+  const writeCompParam = useCallback((compId: string | null) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (compId) url.searchParams.set('comp', compId);
+    else url.searchParams.delete('comp');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
   const toggleExpand = useCallback((id: string) => {
     setExpandedId((prev) => {
       const next = prev === id ? null : id;
-      if (typeof window !== 'undefined') {
-        const url = new URL(window.location.href);
-        if (next) {
-          url.searchParams.set('comp', next);
-        } else {
-          url.searchParams.delete('comp');
-        }
-        window.history.replaceState(
-          window.history.state,
-          '',
-          `${url.pathname}${url.search}${url.hash}`
-        );
-      }
+      writeCompParam(next);
       return next;
     });
-  }, []);
+  }, [writeCompParam]);
+
+  // A filter change closes the open comp: it may be filtered out, and while one is open every other row
+  // is dimmed, so the new list would show up all faded. The first render is skipped (a ?comp= link opens
+  // its comp on load); search does not close it (the dimming below only applies while it is listed).
+  const filterKey = `${tierFilter}|${archetype}|${traitFilter.join(',')}`;
+  const lastFilterKeyRef = useRef(filterKey);
+  useEffect(() => {
+    if (lastFilterKeyRef.current === filterKey) return;
+    lastFilterKeyRef.current = filterKey;
+    setExpandedId((prev) => {
+      if (prev) writeCompParam(null);
+      return null;
+    });
+  }, [filterKey, writeCompParam]);
 
   // Highlight card → full-screen view growing out of the card (no scroll to the row: rows above it can
   // collapse or resize mid-scroll, so the landing spot was unreliable)
@@ -745,6 +756,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
 
   const hasAnyExpanded = expandedId !== null;
+  // Tier-list rows dim while a comp is open, unless that comp is a tier-list comp the filters hide now
+  // (then nothing on screen is open and the whole list would just look faded)
+  const listHasOpen =
+    expandedId !== null && (visibleIds.has(expandedId) || !orderedComps.some((c) => c.id === expandedId));
 
   // Filter row pinned under the header (md+): `filterStuck` turns on its frosted fill. It is stuck when its
   // top sits at the header's bottom edge (56px): observed 1px above that line, it reads as cut off.
@@ -1049,7 +1064,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 ...(traitFilter.length >= 2
                   ? [{
                       value: 'traitFit' as const,
-                      label: tx('Trait fit', 'Hợp tộc'),
+                      label: tx('Trait fit', 'Hợp tộc/hệ'),
                       textLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
                       menuLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
                     }]
@@ -1123,7 +1138,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           // New data → fresh nodes, so the rows ease in again (each row via RevealRow). Sort, filter and
           // search keep the nodes: rows only move (runListTransition), rows that appear ease in.
           key={listVersion}
-          data-has-open={hasAnyExpanded}
+          data-has-open={listHasOpen}
           className="group/list relative flex flex-col gap-1"
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
