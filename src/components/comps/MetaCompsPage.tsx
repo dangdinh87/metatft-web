@@ -35,14 +35,14 @@ import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CompDetailTabs } from './comp-detail-tabs';
-import { OffbeatCompsSection, isOffbeatCurrent } from './offbeat-comps-section';
+import { OffbeatNote, isOffbeatCurrent } from './offbeat-comp-note';
 import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { FittedTraitRow } from './fitted-trait-row';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
-import { RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
+import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
@@ -1186,21 +1186,38 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </div>
       </div>
 
-      {/* Bài dị: their own cards under the tier list (on the "Bài dị" filter, right under the filters) */}
-      <OffbeatCompsSection
-        comps={currentOffbeat}
-        lang={lang}
-        getText={(c) => getCompText(c, lang)}
-        region={region}
-        rankFilter={rankFilter}
-        expandedId={expandedId}
-        copiedCodeId={copiedCodeId}
-        copiedShareId={copiedShareId}
-        onToggle={toggleExpand}
-        onCopyCode={handleCopyRiotCode}
-        onShareLink={handleShareCompLink}
-        onOpenInBuilder={stableOpenInBuilder}
-      />
+      {/* Bài dị: ordinary comp rows in their own block under the tier list (on the "Bài dị" filter, right
+          under the filters). Never ranked: a violet DỊ strip, no stats column, a description line under each. */}
+      {currentOffbeat.length > 0 && (
+        <section aria-labelledby="offbeat-comps-title" className="pt-8">
+          <h2 id="offbeat-comps-title" className="font-tft-display text-[22px] leading-tight text-[#F3F4F6]">
+            {tx('Offbeat comps', 'Bài dị')}
+          </h2>
+          <p className="mt-0.5 mb-2.5 text-[12px] text-[#8B919C]">
+            {tx('Odd builds from the Chinese server, kept outside the tier list.', 'Giáo án lạ từ server Trung, nằm ngoài bảng xếp bậc.')}
+          </p>
+          <div data-has-open={hasAnyExpanded} className="group/list flex flex-col gap-1">
+            {currentOffbeat.map((comp) => (
+              <CompLedgerRow
+                key={comp.id}
+                comp={comp}
+                lang={lang}
+                expanded={expandedId === comp.id}
+                isCodeCopied={copiedCodeId === comp.id}
+                isShareCopied={copiedShareId === comp.id}
+                onToggle={toggleExpand}
+                onCopyCode={handleCopyRiotCode}
+                onShareLink={handleShareCompLink}
+                isPinned={false}
+                onTogglePin={togglePin}
+                onOpenInBuilder={stableOpenInBuilder}
+                region={region}
+                rankFilter={rankFilter}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {typeof document !== 'undefined' &&
@@ -1247,6 +1264,9 @@ interface CompLedgerRowProps {
   isPinned: boolean;
   onTogglePin: (id: string) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
+  /** Region / rank of the page: a bài dị row looks up its signature stats with them */
+  region?: StatsRegion;
+  rankFilter?: string;
 }
 
 /** Shared column layout so the table header and every comp row line up. */
@@ -1275,6 +1295,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   isPinned,
   onTogglePin,
   onOpenInBuilder,
+  region = 'GLOBAL',
+  rankFilter = 'AUTO',
 }) => {
   const { t, locName } = useLanguage();
   // `isOpen` flips on the click and drives everything cheap (ring, chevron, drawer shell + skeleton).
@@ -1305,7 +1327,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   // Owner-picked (S+) comp: brighter carry art and an "Editor's pick" pill. Until it has a reliable ranked
   // sample its stats block is hidden (dashes, or "100% top 4" off two games, under a gold S+ read as broken)
   const curated = comp.curated === true;
-  const showKpis = !curated || (observed && !comp.lowSample);
+  // A bài dị has no comp stats: its column stays empty (width kept) and its numbers, if any, sit in the note
+  const offbeat = comp.offbeat !== undefined;
+  const showKpis = !offbeat && (!curated || (observed && !comp.lowSample));
   const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#D4A853' : '#E5E7EB';
 
   // The lineup splits into core units ("Tướng chính") and swappable ones ("Có thể thay").
@@ -1382,7 +1406,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
         className={`relative py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer`}
       >
-        <TierStrip tier={comp.tier} />
+        {offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} />}
         {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="min-w-0 flex-1">
@@ -1544,6 +1568,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
+            {!offbeat && (
             <HintTooltip
               label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}
               description={tx('Pinned comps stay at the top of the list.', 'Đội hình đã ghim luôn nằm đầu danh sách.')}
@@ -1558,6 +1583,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <PinIcon className="w-4 h-4" filled={isPinned} />
               </button>
             </HintTooltip>
+            )}
             <button
               type="button"
               onClick={() => onToggle(comp.id)}
@@ -1573,6 +1599,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             </button>
           </div>
         </div>
+        {/* Bài dị: one description line across the row, under the lineup */}
+        {offbeat && <OffbeatNote comp={comp} region={region} rankFilter={rankFilter} className="col-span-full" />}
       </div>
 
       {/* Multi-Tab Expanded Tactical Drawer (Smooth 60fps Framer Motion) */}

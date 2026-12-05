@@ -73,6 +73,17 @@ export const TierMoveIcon: React.FC<{ move: 'up' | 'down' }> = ({ move }) => {
   );
 };
 
+/** Same strip for a "bài dị" row: no tier letter (these comps are never ranked), a violet "DỊ" instead. */
+export const OffbeatStrip: React.FC = () => (
+  <span
+    title={tx('Offbeat comp: not ranked', 'Bài dị: không xếp bậc')}
+    className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex items-center justify-center select-none text-[13px] sm:text-[14px] font-bold leading-none text-[#15171C]`}
+    style={{ backgroundColor: '#A78BFA' }}
+  >
+    {tx('ODD', 'DỊ')}
+  </span>
+);
+
 /** Title of a section inside an open comp's drawer: one neutral style for every tab (13px semibold). */
 export const DrawerSectionTitle: React.FC<{ children: React.ReactNode; note?: React.ReactNode }> = ({ children, note }) => (
   <h3 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-[13px] font-semibold leading-tight text-[#E5E7EB]">
