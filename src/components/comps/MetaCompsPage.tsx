@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -19,6 +20,7 @@ import {
   adoptObservedPatch,
   resolveCanonicalItemId,
   tftData,
+  traitById,
 } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
@@ -63,13 +65,10 @@ import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
 import { RegionFilterSelect } from '../region-filter-select';
 import type { RankFilter } from '../Navbar';
-import {
-  evaluateCompItemBagFit,
-  getCompCoreRoles,
-  ItemBagOptimizer,
-  MAX_BAG_SLOTS,
-  type CompBagFit,
-} from './ItemBagOptimizer';
+import { getCompCoreRoles } from './ItemBagOptimizer';
+import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
+import { TraitMultiSelect } from './trait-multi-select';
+import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
 import {
@@ -82,7 +81,7 @@ import { aliasesOf } from '../../lib/tft-aliases';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
-import { runListTransition } from '../../lib/ui/list-view-transition';
+import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../lib/ui/list-flip';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -92,7 +91,7 @@ export interface MetaCompsPageProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
 }
 
-type SortKey = 'bagFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
+type SortKey = 'traitFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
 /** The order each sort shows, best-first then reversed, in words that fit that stat (the sort names carry no direction). */
 const SORT_ORDER_WORDS: Record<SortKey, () => [best: string, worst: string]> = {
   tier: () => [tx('S to D', 'S → D'), tx('D to S', 'D → S')],
@@ -101,7 +100,7 @@ const SORT_ORDER_WORDS: Record<SortKey, () => [best: string, worst: string]> = {
   winRate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
   pickRate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
   trend: () => [tx('Biggest climb first', 'Lên hạng mạnh nhất trước'), tx('Biggest drop first', 'Tụt hạng mạnh nhất trước')],
-  bagFit: () => [tx('Best fit first', 'Hợp nhất trước'), tx('Worst fit first', 'Ít hợp nhất trước')],
+  traitFit: () => [tx('Best fit first', 'Hợp nhất trước'), tx('Worst fit first', 'Ít hợp nhất trước')],
 };
 function compRequiresEmblem(comp: MetaComp): boolean {
   return comp.units.some((u) =>
@@ -225,11 +224,21 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [liveLoading, setLiveLoading] = useState(() => !cachedLive);
   const [listVersion, setListVersion] = useState(0);
   const compsRef = useRef(comps);
-  // Sort / filter / bag changes keep the row nodes and move them under a View Transition
+  // Sort / filter changes keep the row nodes and animate them (FLIP, lib/ui/list-flip): the layout on
+  // screen is captured here, the motion plays once the change is committed (effect below). Nothing
+  // covers the page meanwhile, so clicks (e.g. in the trait menu) keep working.
   const listRef = useRef<HTMLDivElement>(null);
-  const inListTransition = useCallback((update: () => void) => runListTransition(listRef.current, update), []);
+  const pendingFlipRef = useRef<ListLayoutSnapshot | null>(null);
+  const inListTransition = useCallback((update: () => void) => {
+    pendingFlipRef.current = captureListLayout(listRef.current);
+    update();
+  }, []);
   const changeTierFilter = useCallback((next: TierRank | 'ALL') => inListTransition(() => setTierFilter(next)), [inListTransition]);
   const changeArchetype = useCallback((next: ArchetypeFilter) => inListTransition(() => setArchetype(next)), [inListTransition]);
+  // Tộc/Hệ filter: picked trait apiNames (OR + ranked, see comp-trait-filter). The list follows the
+  // deferred value, so the open menu answers each click at once and the rows move a moment later.
+  const [traitFilter, setTraitFilter] = useState<string[]>([]);
+  const deferredTraitFilter = useDeferredValue(traitFilter);
   compsRef.current = comps;
   const [search, setSearch] = useState('');
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
@@ -237,12 +246,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [sortBy, setSortBy] = useState<SortKey>('tier');
   // Column whose order the user reversed: any other column starts again from best-first
   const [reversedSort, setReversedSort] = useState<SortKey | null>(null);
-  const [bag, setBag] = useState<string[]>([]);
-  // Item bag tray opens from its trigger in the filter row (the bag starts empty on every load; when the
-  // user closes the tray with items in it the list stays filtered and the trigger shows n/8)
-  const [bagTrayOpen, setBagTrayOpen] = useState(false);
-  // The trigger alone opens/closes the tray (a non-empty bag used to pin it open: the button did nothing)
-  const bagTrayVisible = bagTrayOpen;
   // Full-screen comp view (opened from the highlight cards). Its history entry carries `compOverlay`,
   // so Back closes it and coming back to that entry (e.g. from the builder) reopens it.
   const [overlay, setOverlay] = useState<{ id: string; rect: DOMRect | null } | null>(() => {
@@ -352,56 +355,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     return () => window.removeEventListener('popstate', syncUrlComp);
   }, []);
 
-  const handleAddComponent = useCallback((componentId: string) => {
-    inListTransition(() =>
-      setBag((prev) => {
-        if (prev.length >= MAX_BAG_SLOTS) return prev;
-        const next = [...prev, componentId];
-        if (next.length >= 2) {
-          setSortBy('bagFit');
-        }
-        return next;
-      })
-    );
-  }, [inListTransition]);
-
-  const handleRemoveBagSlot = useCallback((index: number) => {
-    inListTransition(() =>
-      setBag((prev) => {
-        const next = prev.filter((_, idx) => idx !== index);
-        if (next.length < 2) {
-          setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
-        }
-        return next;
-      })
-    );
-  }, [inListTransition]);
-
-  const handleClearBag = useCallback(() => {
-    inListTransition(() => {
-      setBag([]);
-      setSortBy((s) => (s === 'bagFit' ? 'tier' : s));
-    });
-  }, [inListTransition]);
-
-  // Precompute Greedy Item Bag Fit across all comps
-  const bagFitMap = useMemo(() => {
-    const map = new Map<string, CompBagFit>();
-    if (bag.length < 2) return map;
-    for (const comp of comps) {
-      map.set(comp.id, evaluateCompItemBagFit(comp, bag));
-    }
-    return map;
-  }, [comps, bag]);
-
-  const positiveBagFitCount = useMemo(() => {
-    let count = 0;
-    for (const fit of bagFitMap.values()) {
-      if (fit.fitScore > 0) count++;
-    }
-    return count;
-  }, [bagFitMap]);
-
   // Top 4 Standout Comps for Tactical Hex Pulse Strip
   const metaPulseItems = useMemo(() => {
     // Only comps with enough ranked boards behind them can be called best at anything: a 2-game comp
@@ -509,9 +462,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // so "change vs last patch" has nothing to sort by. Hide the option and fall back to tier order.
   const hasPatchTrend = useMemo(() => comps.some((c) => c.patchTrend), [comps]);
   const effectiveSort: SortKey =
-    sortBy === 'bagFit' && bag.length < 2 ? 'tier' : sortBy === 'trend' && !hasPatchTrend ? 'tier' : sortBy;
+    (sortBy === 'traitFit' && traitFilter.length < 2) || (sortBy === 'trend' && !hasPatchTrend) ? 'tier' : sortBy;
   const sortReversed = reversedSort === effectiveSort;
-  // Reverse click: applies at once, the rows on screen slide to their new places (runListTransition)
+  // Reverse click: applies at once, the rows on screen slide to their new places (list FLIP)
   const toggleSortDirection = useCallback(() => {
     inListTransition(() => setReversedSort((cur) => (cur === effectiveSort ? null : effectiveSort)));
   }, [effectiveSort, inListTransition]);
@@ -552,15 +505,42 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     return index;
   }, [comps]);
 
+  // Traits each comp's final board plays + emblems its build uses (see comp-trait-filter), and how many
+  // tier-list comps play each trait (menu order). "Bài dị" comps get profiles too (their own list).
+  const traitProfileById = useMemo(
+    () => new Map([...comps, ...OFFBEAT_COMPS].map((c) => [c.id, compTraitProfile(c)])),
+    [comps]
+  );
+  const traitUsage = useMemo(() => {
+    const usage = new Map<string, number>();
+    for (const c of comps) for (const id of traitProfileById.get(c.id)?.played ?? []) usage.set(id, (usage.get(id) ?? 0) + 1);
+    return usage;
+  }, [comps, traitProfileById]);
+  // Fit of every comp to the picked traits (null = plays none of them); rows read it for their chip
+  const traitFitById = useMemo(() => {
+    const map = new Map<string, CompTraitFit | null>();
+    for (const [id, profile] of traitProfileById) map.set(id, compTraitFit(profile, deferredTraitFilter));
+    return map;
+  }, [traitProfileById, deferredTraitFilter]);
+  // Picking a 2nd trait ranks by fit; dropping below 2 goes back to tier
+  const changeTraitFilter = useCallback(
+    (next: string[]) =>
+      inListTransition(() => {
+        setTraitFilter(next);
+        if (next.length >= 2) setSortBy('traitFit');
+        else setSortBy((s) => (s === 'traitFit' ? 'tier' : s));
+      }),
+    [inListTransition]
+  );
+
   // Typing stays instant; the list re-filters at lower priority.
   const deferredSearch = useDeferredValue(search);
   const isFiltering = deferredSearch !== search;
 
-  // Every comp in display order, plus which ones the filters keep. Rows that don't match stay mounted
-  // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
-  const { orderedComps, visibleIds } = useMemo(() => {
+  // Every filter except Tộc/Hệ: the trait menu counts how many of these comps play each trait
+  const matchesOtherFilters = useMemo(() => {
     const terms = parseSearchTerms(deferredSearch);
-    const matches = (comp: MetaComp): boolean => {
+    return (comp: MetaComp): boolean => {
         // "Bài dị" filter: the list holds only those comps (never ranked, so the tier filter does not apply)
         if (archetype === 'OFFBEAT') return terms.length === 0 || matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
         if (archetype === 'FAST' && comp.playstyle !== 'Fast 8' && comp.playstyle !== 'Fast 9') {
@@ -581,9 +561,30 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (terms.length === 0) return true;
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
     };
+  }, [deferredSearch, searchIndex, archetype, tierFilter]);
+  const traitPool = useMemo(
+    () =>
+      (archetype === 'OFFBEAT' ? OFFBEAT_COMPS : comps)
+        .filter(matchesOtherFilters)
+        .flatMap((c) => traitProfileById.get(c.id) ?? []),
+    [archetype, comps, matchesOtherFilters, traitProfileById]
+  );
+
+  // Every comp in display order, plus which ones the filters keep. Rows that don't match stay mounted
+  // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
+  const { orderedComps, visibleIds } = useMemo(() => {
+    const terms = parseSearchTerms(deferredSearch);
+    const matches = (comp: MetaComp): boolean =>
+      matchesOtherFilters(comp) && (deferredTraitFilter.length === 0 || traitFitById.get(comp.id) != null);
     const ordered = [...(archetype === 'OFFBEAT' ? OFFBEAT_COMPS : comps)].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
+        // Ranking by picked traits: how many of them a comp plays outranks the S+ pick (a 1/2 S+ comp
+        // must not sit above 2/2 comps). The direction toggle flips it like any column.
+        if (effectiveSort === 'traitFit') {
+          const fitDiff = traitFitScore(traitFitById.get(b.id)) - traitFitScore(traitFitById.get(a.id));
+          if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
+        }
         // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column,
         // then today's S+ picks (daily consensus job)
         const curatedDiff = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
@@ -603,14 +604,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         const tierDiff = tierOrder[a.tier] - tierOrder[b.tier];
         // Best-first order of the chosen column; the direction toggle flips it (pins and search rank stay on top)
         const byColumn = (): number => {
-          if (effectiveSort === 'bagFit' && bag.length >= 2) {
-            const fitA = bagFitMap.get(a.id);
-            const fitB = bagFitMap.get(b.id);
-            const scoreDiff = (fitB?.fitScore ?? 0) - (fitA?.fitScore ?? 0);
-            if (Math.abs(scoreDiff) > 0.001) return scoreDiff;
-            const bisDiff = (fitB?.bisHits ?? 0) - (fitA?.bisHits ?? 0);
-            if (bisDiff !== 0) return bisDiff;
-            return a.avgPlace - b.avgPlace || tierDiff;
+          if (effectiveSort === 'traitFit') {
+            const fitDiff = traitFitScore(traitFitById.get(b.id)) - traitFitScore(traitFitById.get(a.id));
+            return fitDiff || a.avgPlace - b.avgPlace || tierDiff;
           }
           if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace || tierDiff;
           if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
@@ -629,8 +625,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         return sortReversed ? -byColumn() : byColumn();
       });
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
-  }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, sortReversed, bag.length, bagFitMap, pinnedIds]);
+  }, [comps, deferredSearch, searchIndex, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, effectiveSort, sortReversed, pinnedIds]);
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
+  // Play the captured FLIP once the new order / visibility is on screen (deferred values included)
+  useLayoutEffect(() => {
+    if (!pendingFlipRef.current) return;
+    playListFlip(listRef.current, pendingFlipRef.current);
+    pendingFlipRef.current = null;
+  }, [orderedComps, visibleIds]);
   const visibleIndex = useMemo(() => new Map(filteredComps.map((c, i) => [c.id, i])), [filteredComps]);
 
   const resetAllFilters = useCallback(() => {
@@ -638,6 +640,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       setSearch('');
       setArchetype('ALL');
       setTierFilter('ALL');
+      setTraitFilter([]);
     });
   }, [inListTransition]);
 
@@ -1035,30 +1038,19 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             )}
           />
 
-          {/* Item bag is a filter: one trigger in this row; its tray opens under the row */}
-          <button
-            type="button"
-            aria-expanded={bagTrayVisible}
-            aria-controls="comps-item-bag"
-            onClick={() => setBagTrayOpen((v) => !v)}
-            className={`h-8 pl-2.5 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
-              bagTrayVisible ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
-            }`}
-          >
-            {itemById.get('TFT_Item_BFSword')?.icon ? (
-              <img src={itemById.get('TFT_Item_BFSword')!.icon} alt="" aria-hidden="true" className="w-4 h-4 rounded-[3px] object-cover" draggable={false} />
-            ) : (
-              <span aria-hidden className="text-[14px] leading-none">+</span>
-            )}
-            <span>{tx('Item bag', 'Túi mảnh đồ')}</span>
-            {bag.length > 0 && <span className="font-mono-num text-[12px] text-[#F5A623]">{bag.length}/8</span>}
-          </button>
+          <TraitMultiSelect
+            traits={tftData.traits}
+            value={traitFilter}
+            onChange={changeTraitFilter}
+            pool={traitPool}
+            usage={traitUsage}
+          />
 
           {/* Right side: sort + quick filter */}
           {/* Takes the rest of the row and lets the search box shrink first, so a longer trigger
-              (bag count, "bag fit" sort) narrows the search instead of dropping this group a line */}
+              (picked trait crests, "trait fit" sort) narrows the search instead of dropping this group a line */}
           <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0">
-            <span className="hidden xl:inline text-[12px] text-[#8B919C] shrink-0">{tx('Sort by', 'Xếp theo')}</span>
+            <span className="hidden 2xl:inline text-[12px] text-[#8B919C] shrink-0">{tx('Sort by', 'Xếp theo')}</span>
             <TftSelect<SortKey>
               ariaLabel={tx('Sort by', 'Xếp theo')}
               value={effectiveSort}
@@ -1071,13 +1063,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               size="sm"
               menuMinWidth={190}
               options={[
-                ...(bag.length >= 2
+                ...(traitFilter.length >= 2
                   ? [{
-                      value: 'bagFit' as const,
-                      // Short on the trigger (keeps the row on one line); full wording in the menu
-                      label: tx('Bag fit', 'Hợp túi'),
-                      textLabel: tx('Item bag fit', 'Hợp túi mảnh đồ'),
-                      menuLabel: tx('Item bag fit', 'Hợp túi mảnh đồ'),
+                      value: 'traitFit' as const,
+                      label: tx('Trait fit', 'Hợp tộc'),
+                      textLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
+                      menuLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
                     }]
                   : []),
                 { value: 'tier', label: t('comps.sort.tier') },
@@ -1119,20 +1110,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </div>
       </div>
 
-      {/* Item bag tray + patch line: scroll with the page (the tray is too tall to pin) */}
+      {/* Patch line: scrolls with the page */}
       <div className="flex flex-col gap-2 empty:hidden">
-
-        {bagTrayVisible && (
-          <div id="comps-item-bag">
-            <ItemBagOptimizer
-              bag={bag}
-              onAddComponent={handleAddComponent}
-              onRemoveAt={handleRemoveBagSlot}
-              onClearBag={handleClearBag}
-              topMatchCount={positiveBagFitCount}
-            />
-          </div>
-        )}
 
         {/* Patch + freshness: only for the live set (PBE / archive say their own thing in the header);
             hidden when neither is known. Never a match count; servers and ranks are not spelled out. */}
@@ -1189,7 +1168,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 <CompLedgerRow
                   comp={comp}
                   lang={lang}
-                  bagFit={bag.length >= 2 ? bagFitMap.get(comp.id) : undefined}
+                  traitFit={deferredTraitFilter.length >= 2 ? traitFitById.get(comp.id) ?? undefined : undefined}
                   expanded={expandedId === comp.id}
                   isCodeCopied={copiedCodeId === comp.id}
                   isShareCopied={copiedShareId === comp.id}
@@ -1216,7 +1195,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 lang={lang}
                 localized={overlayLocalized}
                 originRect={overlay?.rect ?? null}
-                bagFit={bag.length >= 2 ? bagFitMap.get(overlayComp.id) : undefined}
                 isCodeCopied={copiedCodeId === overlayComp.id}
                 isShareCopied={copiedShareId === overlayComp.id}
                 onCopyCode={handleCopyRiotCode}
@@ -1240,7 +1218,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 interface CompLedgerRowProps {
   comp: MetaComp;
   lang: Language;
-  bagFit?: CompBagFit;
+  /** Fit to the picked traits (only with 2+ picked): chip "2/3" with their crests. */
+  traitFit?: CompTraitFit;
   expanded: boolean;
   isCodeCopied: boolean;
   isShareCopied: boolean;
@@ -1268,7 +1247,7 @@ const DIM_WHEN_OTHER_OPEN =
 const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   comp,
   lang,
-  bagFit,
+  traitFit,
   expanded: isOpen,
   isCodeCopied,
   isShareCopied,
@@ -1430,13 +1409,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {compGoldCost}
               </span>
               {comp.patchTrend && <PatchTrendChip trend={comp.patchTrend} />}
-              {bagFit && bagFit.craftableItems.length > 0 && (
-                <span className="h-5 px-1.5 inline-flex items-center bg-[#10B981]/[0.16] font-semibold text-[#34D399] whitespace-nowrap">
-                  {bagFit.bisHits > 0
-                    ? tx('{n} BiS', '{n} đồ chuẩn', { n: bagFit.bisHits })
-                    : tx('{n} flex', '{n} đồ tạm', { n: bagFit.flexHits })}
-                </span>
-              )}
+              {traitFit && <TraitFitChip fit={traitFit} />}
             </div>
           </div>
         </div>
@@ -1615,7 +1588,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               comp={comp}
               lang={lang}
               localized={localized}
-              bagFit={bagFit}
               ready={expanded}
               isShareCopied={isShareCopied}
               onShareLink={onShareLink}
@@ -1629,6 +1601,68 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 };
 
 const CompLedgerRow = React.memo(CompLedgerRowComponent);
+
+/**
+ * "2/3" + the picked traits this comp plays; "· Ấn" when its build already uses one of their emblems.
+ * Matching is animated: the chip springs in, each crest pops in turn, the count rolls when it changes,
+ * and a full match (every picked trait) gets one brass sheen across the chip.
+ */
+const SPRING_POP = { type: 'spring', stiffness: 520, damping: 22 } as const;
+const TraitFitChip: React.FC<{ fit: CompTraitFit }> = ({ fit }) => {
+  const { locName } = useLanguage();
+  const names = fit.hits.map((id) => traitById.get(id)).filter((t): t is NonNullable<typeof t> => Boolean(t));
+  const full = fit.hits.length === fit.total;
+  return (
+    <motion.span
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+      className={`relative overflow-hidden h-6 pl-1 pr-2 rounded-[4px] inline-flex items-center gap-1 font-semibold whitespace-nowrap transition-colors duration-300 ${
+        full ? 'bg-[#D4A853]/[0.18] text-[#E9C86F]' : 'bg-white/[0.06] text-[#C9CDD4]'
+      }`}
+      title={tx('Plays {list}', 'Chơi {list}', { list: names.map((t) => locName(t)).join(', ') })}
+    >
+      <AnimatePresence initial mode="popLayout">
+        {names.map((t, i) => (
+          <motion.span
+            key={t.apiName}
+            className="inline-flex"
+            initial={{ opacity: 0, scale: 0.3, rotate: -30 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0, transition: { ...SPRING_POP, delay: 0.05 + i * 0.07 } }}
+            exit={{ opacity: 0, scale: 0.3, transition: { duration: 0.12 } }}
+          >
+            <TraitHexCrest icon={t.icon} label={locName(t)} size={18} selected={full} />
+          </motion.span>
+        ))}
+      </AnimatePresence>
+      <span className="relative inline-flex overflow-hidden">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span
+            key={`${fit.hits.length}/${fit.total}`}
+            className="font-mono-num text-[12px]"
+            initial={{ y: 10, opacity: 0 }}
+            animate={{ y: 0, opacity: 1, transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
+            exit={{ y: -10, opacity: 0, transition: { duration: 0.14 } }}
+          >
+            {fit.hits.length}/{fit.total}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      {fit.emblemHits.length > 0 && <span className="text-[12px]">· {tx('Emblem', 'Ấn')}</span>}
+      {full && (
+        // One sweep per full match (keyed by the pick count, so a new full match sweeps again)
+        <motion.span
+          key={`sheen-${fit.total}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#F3D88E]/45 to-transparent"
+          initial={{ x: '-120%' }}
+          animate={{ x: '260%' }}
+          transition={{ duration: 0.85, delay: 0.25, ease: [0.4, 0, 0.2, 1] }}
+        />
+      )}
+    </motion.span>
+  );
+};
 
 
 /**
