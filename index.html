@@ -95,6 +95,24 @@
       #set-backdrop .vignette{position:absolute;inset:0;background:linear-gradient(to right,#111318 0%,rgba(17,19,24,0) 22%,rgba(17,19,24,0) 78%,#111318 100%)}
     </style>
     <noscript><style>#boot-splash{display:none}#root{visibility:visible}</style></noscript>
+    <!-- Google Analytics 4 (property "metatft.cc", G-FBC2TK37ZL). Production host only, so local dev
+         and preview deploys never pollute the numbers. gtag.js loads after the page's own load event
+         to stay off the LCP path; SPA route changes are counted by GA4 enhanced measurement
+         (history events), so the app needs no per-route calls. -->
+    <script>
+      if (/(^|\.)metatft\.cc$/.test(location.hostname)) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', 'G-FBC2TK37ZL');
+        window.addEventListener('load', function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-FBC2TK37ZL';
+          document.head.appendChild(s);
+        });
+      }
+    </script>
   </head>
   <body class="bg-[#111318] text-[#E4E7EC] antialiased selection:bg-[#D4A853]/25 selection:text-[#F5D388]">
     <div id="set-backdrop" aria-hidden="true"></div>
