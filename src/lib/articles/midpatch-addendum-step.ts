@@ -185,6 +185,9 @@ export function formatAddendumTelegram(item: AddendumItem, vi: Localized, articl
   return `<b>Bản vá nhỏ: ${esc(vi.title)}</b>\n${esc(clipped)}\n\nTrên web: ${articleUrl}\nGhi chú gốc: ${item.riotUrl}`;
 }
 
+/** Quota (429) or overload (503) on the models: not the section's fault, so no attempt is spent. */
+const isTransient = (message: string) => /\b(429|503)\b/.test(message);
+
 export interface AddendumStepResult {
   written: string[];
   translated: string[];
@@ -231,7 +234,10 @@ export async function runMidPatchAddendumStep(
   // 2. write Vietnamese, 3. translate
   let viBudget = opts.maxViWrites ?? 1;
   let trBudget = opts.maxTranslations ?? 3;
+  // After a quota/overload error no more model calls this run (the next run retries)
+  let rateLimited = false;
   for (const [slug, row] of rows) {
+    if (rateLimited) break;
     for (const item of [...row.items].sort((a, b) => b.seenAt.localeCompare(a.seenAt))) {
       const id = `${slug}/${item.heading}`;
       if (!item.vi && item.viAttempts < MAX_ATTEMPTS && viBudget > 0) {
@@ -244,8 +250,13 @@ export async function runMidPatchAddendumStep(
             item.notify = false;
           }
         } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          result.failed.push(`vi ${id}: ${message.slice(0, 300)}`);
+          if (isTransient(message)) {
+            rateLimited = true;
+            break;
+          }
           item.viAttempts++;
-          result.failed.push(`vi ${id}: ${(err instanceof Error ? err.message : String(err)).slice(0, 160)}`);
           if (item.viAttempts >= MAX_ATTEMPTS && item.notify) {
             const article = { key: item.riotKey, title: item.riotTitle, url: item.riotUrl, path: '' };
             await opts.notify(formatMidPatchFallback(article, item.heading, item.entries)).catch(() => undefined);
@@ -269,11 +280,17 @@ export async function runMidPatchAddendumStep(
           item.tr[lang] = { title: out.title, body: out.body };
           result.translated.push(`${lang} ${id}`);
         } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          result.failed.push(`${lang} ${id}: ${message.slice(0, 300)}`);
+          if (isTransient(message)) {
+            rateLimited = true;
+            break;
+          }
           item.trAttempts[lang] = (item.trAttempts[lang] ?? 0) + 1;
-          result.failed.push(`${lang} ${id}: ${(err instanceof Error ? err.message : String(err)).slice(0, 160)}`);
         }
         await writeApiSnapshot(db, storeKey(slug), row);
       }
+      if (rateLimited) break;
     }
   }
   return result;
