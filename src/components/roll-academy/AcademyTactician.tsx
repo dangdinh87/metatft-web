@@ -46,18 +46,6 @@ function available(items: Session['items'], drop: ArenaLootDrop) {
     : items?.orbs.some(entry => entry.id === drop.id && !entry.collected);
 }
 
-export function AcademyLootControls({ direct, onToggle }: { direct: boolean; onToggle: () => void }) {
-  return <div className="ra3-loot-controls">
-    <span className="ra3-move-hint" title={tx('Right-click or hold on the board to move', 'Nhấp hoặc giữ chuột phải trên sân để di chuyển')}>
-      {tx('Right-click to move', 'Chuột phải để di chuyển')}
-    </span>
-    <button type="button" data-direct-loot className="ra3-direct-loot" aria-pressed={direct} onClick={onToggle}
-      title={tx('Pick up landed loot using a click or the keyboard', 'Nhặt chiến lợi phẩm đã chạm đất bằng chuột hoặc bàn phím')}>
-      {tx('Direct pickup', 'Nhặt trực tiếp')}
-    </button>
-  </div>;
-}
-
 export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidden, motion, collect }: ArenaPlayProps) {
   const { locName } = useLanguage();
   const scenario = session.scenario;

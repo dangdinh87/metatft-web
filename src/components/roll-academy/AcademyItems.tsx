@@ -158,9 +158,21 @@ export function useAcademyItems(
 
 type ItemInput = ReturnType<typeof useAcademyItems>;
 
+const componentMarks: Readonly<Record<string, string>> = {
+  TFT_Item_BFSword: 'AD',
+  TFT_Item_RecurveBow: 'AS',
+  TFT_Item_NeedlesslyLargeRod: 'AP',
+  TFT_Item_TearOfTheGoddess: 'MP',
+  TFT_Item_ChainVest: 'AR',
+  TFT_Item_NegatronCloak: 'MR',
+  TFT_Item_GiantsBelt: 'HP',
+  TFT_Item_SparringGloves: 'CR',
+};
+
 export function AcademyItemIcon({ definition }: { definition: ItemDefinition | undefined }) {
   return <span className="ra2-item-icon" aria-hidden="true">
-    <span>?</span><AcademyAssetImage key={definition?.icon} url={definition?.icon} />
+    <span className="ra6-item-mark">{definition ? componentMarks[definition.id] ?? '◇' : '?'}</span>
+    <AcademyAssetImage key={definition?.icon} url={definition?.icon} />
   </span>;
 }
 

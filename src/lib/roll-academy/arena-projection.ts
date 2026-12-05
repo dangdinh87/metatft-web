@@ -48,7 +48,7 @@ export function academyArenaDepth(screenY: number): number {
 }
 
 const HEX_X = 54;
-const farRows = [58, 118, 178, 238];
+const farRows = [101, 152, 203, 254];
 const boardRows = [341, 416, 491, 566];
 
 function arenaRows(rows: readonly number[], staggerStart: number, halfHeight: number) {
@@ -70,4 +70,4 @@ function arenaRows(rows: readonly number[], staggerStart: number, halfHeight: nu
 }
 
 export const ACADEMY_ARENA_PLAYER_CELLS = arenaRows(boardRows, 0, 47);
-export const ACADEMY_ARENA_FAR_CELLS = arenaRows(farRows, 1, 40);
+export const ACADEMY_ARENA_FAR_CELLS = arenaRows(farRows, 1, 32);

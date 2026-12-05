@@ -5,7 +5,7 @@ import { Section } from './SettingsControls';
 
 export function SettingsArena({ value, onChange }: { value: string; onChange: (arena: string) => void }) {
   const options = [
-    { id: DEFAULT_ARENA_ID, name: tx('Observatory', 'Đài quan sát'), src: DEFAULT_ARENA_ART },
+    { id: DEFAULT_ARENA_ID, name: tx('Basalt Foundry', 'Xưởng đúc đá'), src: DEFAULT_ARENA_ART },
     ...ARENAS,
   ];
   return <Section title={tx('Arena', 'Sân đấu')} help={tx('Backdrop behind the round.', 'Hình nền phía sau khi luyện.')}>

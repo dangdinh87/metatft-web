@@ -17,9 +17,9 @@ import { AcademyEconomy } from './AcademyEconomy';
 import { AcademyShopActions, AcademyShopBand } from './AcademyShopBand';
 import { AcademyLobby, rivalName } from './AcademyLobby';
 import { AcademyArmories, AcademyItemBench, AcademyItemIcon, equippedAcademyItems, itemActionMessage, useAcademyItems } from './AcademyItems';
-import { AcademyArenaPlay, AcademyLootControls } from './AcademyTactician';
+import { AcademyArenaPlay } from './AcademyTactician';
 import { ACADEMY_BOARD_VIEW, AcademyPerspectiveFloor } from './AcademyPerspective';
-import { EnterFullscreenIcon, ExitFullscreenIcon, MenuIcon, NoticeIcon } from './academy-icons';
+import { EnterFullscreenIcon, ExitFullscreenIcon, LegendTabIcon, MenuIcon, NoticeIcon, RollIcon } from './academy-icons';
 import { AcademyStars, academyModeName, clockLabel, useAcademyNames } from './academy-display';
 import { useFitText } from './academy-fit';
 import { AcademyFlights, pressButton, prefersReducedMotion, rectOf, useDeparting, useTween, type Flight, type FlightRect } from './academy-motion';
@@ -84,7 +84,7 @@ function explain(reason: ActionFailure, level?: number) {
   }
 }
 
-export function ImmersiveRound({ session, settings, highlightTargets, onAction, menuOpen, fullscreen, onToggleFullscreen, onToggleLayout, onOpenMenu, cue, goldChange, onLift }: {
+export function ImmersiveRound({ session, settings, highlightTargets, onAction, menuOpen, fullscreen, onToggleFullscreen, directLoot, onOpenMenu, cue, goldChange, onLift }: {
   session: Session;
   settings: AcademySettings;
   highlightTargets: boolean;
@@ -92,7 +92,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   menuOpen: boolean;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
-  onToggleLayout: () => void;
+  directLoot: boolean;
   onOpenMenu: () => void;
   cue: { name: AcademyCue; id: number } | null;
   goldChange: { delta: number; id: number } | null;
@@ -110,7 +110,6 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   const [leaving, setLeaving] = useState<readonly (ShopOffer | null)[] | null>(null);
   const [focused, setFocused] = useState<UnitLocation | null>(null);
   const [tagPos, setTagPos] = useState<{ x: number; y: number } | null>(null);
-  const [directLoot, setDirectLoot] = useState(false);
   const arenaBox = useRef<HTMLDivElement>(null);
   const arenaTable = useRef<HTMLDivElement>(null);
   const toastId = useRef(0);
@@ -378,23 +377,19 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
 
   return (
     <section ref={root} className="ra2-round" inert={menuOpen} aria-label={tx('Practice room', 'Phòng luyện')}
-      data-arena={settings.arena} data-arena-art={arena ? 'true' : undefined} data-quality={settings.quality} data-graphics={graphicsMode[settings.quality]}
+      data-arena={settings.arena} data-arena-look={arena ? 'alternate' : 'foundry'} data-arena-art={settings.quality !== 'low' || undefined}
+      data-quality={settings.quality} data-graphics={graphicsMode[settings.quality]}
       data-effects={settings.effects} data-motion={motion} data-layout={settings.layout}
       data-warning={timer !== null && timer <= WARNING_MS} data-urgent={urgent} data-ending={timer !== null && timer <= ENDING_MS} style={style}>
       <div className="ra2-backdrop" aria-hidden="true" />
-      {timer !== null && <span className="ra2-clock-line" aria-hidden="true" style={{ transform: `scaleX(${timer / (session.scenario.durationMs || 1)})` }} />}
       <header className="ra2-top">
-        <div className="ra5-mode-cluster">
-          <button type="button" className="ra5-mode-toggle" data-academy-layout-toggle aria-pressed={training} onClick={onToggleLayout}>
-            {tx('Training', 'Luyện tập')}
-          </button>
-          {session.items && scout === null && <AcademyLootControls direct={directLoot} onToggle={() => setDirectLoot(previous => !previous)} />}
-        </div>
         <div className="ra2-stage">
           <span className="ra2-stage-line">
+            <span className="ra6-stage-mode" aria-hidden="true">{session.items ? <LegendTabIcon /> : <RollIcon />}</span>
             <span className="ra2-stage-no"><span className="ra2-sr">{tx('Stage', 'Vòng')} </span>{stageForLevel(session.scenario.level)}</span>
             <strong key={urgent ? seconds : 'steady'} data-academy-timer data-urgent={urgent} data-untimed={timer === null || undefined} role="timer">{timer === null ? '∞' : clockLabel(timer)}</strong>
           </span>
+          {timer !== null && <span className="ra6-stage-progress" aria-hidden="true"><i className="ra2-clock-line" style={{ transform: `scaleX(${timer / (session.scenario.durationMs || 1)})` }} /></span>}
           {training && <small>{session.items ? tx('Realistic Roll Down', 'Roll thực chiến') : academyModeName(session.scenario.mode)}</small>}
         </div>
         <div className="ra2-top-actions">
@@ -447,6 +442,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
               {scout === null ? tx('Your board', 'Sân của bạn') : `${rivalName(scout)} · ${tx('Read only', 'Chỉ xem')}`}
               <b>{boardCount}/{viewing.level}</b>
             </div>
+            {training && session.items && scout === null && <span className="ra3-move-hint">{tx('Right-click to move', 'Chuột phải để di chuyển')}</span>}
           </div>}
           <div className="ra2-table ra4-table" ref={arenaTable} data-arena-movement={Boolean(session.items) && scout === null ? true : undefined}
             data-arena-dragging={Boolean(input.dragging || itemInput.dragging)} data-unit-dragging={Boolean(input.dragging)}

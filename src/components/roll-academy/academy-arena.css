@@ -1,10 +1,7 @@
-.ra3-loot-controls { display:flex; align-items:center; gap:6px; color:#cbdaf2; font-size:11px; }
-.ra3-move-hint,.ra3-direct-loot {
+.ra3-move-hint {
   padding:3px 8px; border-radius:7px; background:#0b1730e8; color:inherit; white-space:nowrap;
 }
-.ra3-direct-loot { border:1px solid #7991ad; }
-.ra3-direct-loot[aria-pressed="true"] { color:#e1fff0; border-color:#9cd6b0; background:#194637; }
-.ra3-direct-loot:focus-visible,.ra3-drop-button:focus-visible { outline:2px solid #fff4bb; outline-offset:3px; }
+.ra3-drop-button:focus-visible { outline:2px solid #fff4bb; outline-offset:3px; }
 
 .ra3-arena-play { position:absolute; inset:0; z-index:4; pointer-events:none; }
 .ra3-arena-play[hidden],.ra3-waypoint[hidden] { display:none; }

@@ -5,10 +5,8 @@ import { ACADEMY_ARENA_FAR_CELLS, ACADEMY_ARENA_PLAYER_CELLS, academyArenaDepth,
 const percent = (value: number) => `${100 * value}%`;
 const svgPoints = (points: readonly ArenaPoint[]) => points.map(({ x, y }) => `${x * ACADEMY_ARENA_WIDTH},${y * ACADEMY_ARENA_HEIGHT}`).join(' ');
 
-function floorShape(left: number, right: number, top: number, bottom: number) {
-  return svgPoints([
-    { x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom },
-  ].map(projectAcademyArenaPoint));
+function floorShape(points: readonly (readonly [number, number])[]) {
+  return svgPoints(points.map(([x, y]) => projectAcademyArenaPoint({ x, y })));
 }
 
 export const ACADEMY_BOARD_VIEW = ACADEMY_ARENA_PLAYER_CELLS.map(cell => ({
@@ -22,16 +20,26 @@ export const ACADEMY_BOARD_VIEW = ACADEMY_ARENA_PLAYER_CELLS.map(cell => ({
   } satisfies CSSProperties,
 }));
 
-const near = floorShape(26, ACADEMY_ARENA_WIDTH - 26, 291, ACADEMY_ARENA_HEIGHT - 12);
-const trim = floorShape(21, ACADEMY_ARENA_WIDTH - 21, 284, 286);
-const far = floorShape(26, ACADEMY_ARENA_WIDTH - 26, 13, 280);
+const near = floorShape([[108, 292], [888, 292], [943, 342], [955, 548], [890, 620], [119, 620], [46, 548], [57, 355]]);
+const far = floorShape([[163, 23], [835, 23], [923, 92], [928, 223], [886, 283], [111, 283], [66, 224], [85, 96]]);
+const farBench = Array.from({ length: 9 }, (_, index) => {
+  const x = 500 + (index - 4) * 77;
+  return {
+    x,
+    base: floorShape([[x - 27, 44], [x - 17, 36], [x + 17, 36], [x + 27, 44], [x + 27, 51], [x + 17, 59], [x - 17, 59], [x - 27, 51]]),
+    face: floorShape([[x - 25, 39], [x - 15, 32], [x + 15, 32], [x + 25, 39], [x + 25, 46], [x + 15, 53], [x - 15, 53], [x - 25, 46]]),
+  };
+});
 
 /** The cell outlines and hitboxes use the same already-projected corner sets. */
 export const AcademyPerspectiveFloor = memo(function AcademyPerspectiveFloor() {
   return <svg className="ra4-plane" viewBox={`0 0 ${ACADEMY_ARENA_WIDTH} ${ACADEMY_ARENA_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
     <polygon className="ra4-plane-far" points={far} />
     <polygon className="ra4-plane-near" points={near} />
-    <polygon className="ra4-plane-seam" points={trim} />
+    {farBench.map((plinth, index) => <g key={plinth.x} className="ra4-far-plinth" data-opponent-bench={index}>
+      <polygon className="ra4-far-plinth-base" points={plinth.base} />
+      <polygon className="ra4-far-plinth-face" points={plinth.face} vectorEffect="non-scaling-stroke" />
+    </g>)}
     {ACADEMY_ARENA_FAR_CELLS.map(cell => <polygon key={cell.index} className="ra4-hex ra4-hex-opponent"
       points={svgPoints(cell.corners)} vectorEffect="non-scaling-stroke" />)}
     {ACADEMY_ARENA_PLAYER_CELLS.map(cell => <polygon key={cell.index} className="ra4-hex ra4-hex-player"

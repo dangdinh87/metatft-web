@@ -62,12 +62,9 @@
 .ra2-round[data-graphics] .ra2-hp { background:#314852; }
 
 .ra2-round[data-graphics] .ra2-arena-toolbar { align-items:center; }
-.ra2-round[data-graphics] .ra2-arena-banner,.ra2-round[data-graphics] .ra3-move-hint,
-.ra2-round[data-graphics] .ra3-direct-loot {
+.ra2-round[data-graphics] .ra2-arena-banner,.ra2-round[data-graphics] .ra3-move-hint {
   border:1px solid #83b0b958; border-radius:4px; background:#142a32eb; color:#d5e8e9;
 }
-.ra2-round[data-graphics] .ra3-direct-loot:hover { background:#284751; }
-.ra2-round[data-graphics] .ra3-direct-loot[aria-pressed='true'] { border-color:#9be0b5; background:#225441; color:#f0fff6; }
 
 .ra2-round[data-graphics] .ra2-gear {
   border-color:#ad946077; background:linear-gradient(155deg,#344449,#12262f 61%);

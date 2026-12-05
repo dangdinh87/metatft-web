@@ -9,7 +9,7 @@ export interface Arena {
 
 /** Keep the saved default ID while pointing it at the original training backdrop. */
 export const DEFAULT_ARENA_ID = 'season';
-export const DEFAULT_ARENA_ART = '/art/roll-academy/observatory-stage.webp';
+export const DEFAULT_ARENA_ART = '/art/roll-academy/basalt-foundry.webp';
 
 export const ARENAS: readonly Arena[] = list.map(({ id, name, src }) => ({ id, name, src }));
 

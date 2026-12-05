@@ -17,6 +17,7 @@ import { AcademySetup, type AcademyPreset } from './AcademySetup';
 import { academyFeedback, createAcademyAudio, type AcademyCue } from './academy-audio';
 import { useAcademyNames } from './academy-display';
 import { academyGuideHref } from './academy-guide';
+import { DisplayTabIcon, LegendTabIcon } from './academy-icons';
 import {
   type AcademySettings, readAcademyBadges, readAcademyHistory, readAcademySettings, recordAcademyBadges, recordAcademySession, writeAcademySettings,
 } from './academy-storage';
@@ -47,6 +48,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
   const [previous, setPrevious] = useState<Session['scenario'] | null>(null);
   const [highlight, setHighlight] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [directLoot, setDirectLoot] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [cue, setCue] = useState<{ name: AcademyCue; id: number } | null>(null);
   const [goldChange, setGoldChange] = useState<{ delta: number; id: number } | null>(null);
@@ -171,6 +173,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     runId.current = `${Date.now()}-${globalThis.crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
     flushSync(() => {
       setMenu(false);
+      setDirectLoot(false);
       setSettingsOpen(false);
       setCue(null);
       setGoldChange(null);
@@ -256,7 +259,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     <div className="ra2-shell" ref={shell} tabIndex={-1} data-academy-shell data-fullscreen={fullscreen}>
       <ImmersiveRound key={runId.current} session={session} settings={settings} highlightTargets={highlight}
         onAction={interact} menuOpen={menu} fullscreen={fullscreen} onOpenMenu={toggleMenu}
-        onToggleLayout={() => changeSettings({ ...settings, layout: settings.layout === 'training' ? 'immersive' : 'training' })}
+        directLoot={directLoot}
         onToggleFullscreen={fullscreen ? leaveFullscreen : enterFullscreen} cue={cue} goldChange={goldChange} onLift={() => feedback('lift')} />
       {menu && <div className="ra2-menu" inert={settingsOpen}>
         <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">
@@ -271,6 +274,15 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
             {tx('Resume', 'Tiếp tục')}<kbd aria-hidden="true">Esc</kbd>
           </button>
           <div className="ra2-menu-list">
+            <button type="button" data-academy-layout-toggle aria-pressed={settings.layout === 'training'}
+              onClick={() => changeSettings({ ...settings, layout: settings.layout === 'training' ? 'immersive' : 'training' })}>
+              <DisplayTabIcon />{tx('Training view', 'Giao diện luyện tập')}
+              <span className="ra6-menu-state" aria-hidden="true">{settings.layout === 'training' ? tx('On', 'Bật') : tx('Off', 'Tắt')}</span>
+            </button>
+            {session.items && <button type="button" data-direct-loot aria-pressed={directLoot} onClick={() => setDirectLoot(active => !active)}>
+              <LegendTabIcon />{tx('Direct pickup', 'Nhặt trực tiếp')}
+              <span className="ra6-menu-state" aria-hidden="true">{directLoot ? tx('On', 'Bật') : tx('Off', 'Tắt')}</span>
+            </button>}
             <button type="button" style={{ '--i': 0 } as CSSProperties} onClick={() => begin(session.scenario, highlight)}>
               <RefreshIcon />{tx('Play again', 'Chơi lại')}
             </button>
