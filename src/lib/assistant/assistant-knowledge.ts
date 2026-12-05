@@ -8,7 +8,8 @@
  */
 import { augmentById, champById, playableChampions, tftData } from '../../data/gameData';
 import { entitySlugFromId, slugify } from '../seo/entity-slugs';
-import type { EntityStatRow, MetaComp } from '../../types/tft';
+import type { EntityStatRow, MetaComp, TierRank } from '../../types/tft';
+import { OFFBEAT_COMPS } from '../../data/metaComps';
 import { hasObservedSample } from '../observed-stats';
 
 type Lang = 'vi' | 'en';
@@ -71,6 +72,26 @@ function compLine(c: MetaComp, lang: Lang): string {
   } · path /comps/${c.id}`;
 }
 
+/** Same order as the site's tier list: tier first (S+ on top), then avg placement. */
+const TIER_ORDER: Record<TierRank, number> = { 'S+': -1, S: 0, A: 1, B: 2, C: 3, D: 4 };
+
+/**
+ * "Bài dị" (src/data/offbeat-comps-set19.json): hand-picked off-meta comps shown above the tier list.
+ * They are never ranked, so the line carries the hook, board and items but no tier or numbers.
+ */
+function offbeatLine(c: MetaComp, lang: Lang): string {
+  const name = lang === 'en' ? c.nameEn || c.name : c.name;
+  const hook = lang === 'en' ? c.offbeat?.hookEn : c.offbeat?.hook;
+  const carries = c.units
+    .filter((u) => u.items.length >= 2)
+    .slice(0, 3)
+    .map((u) => `${champName(u.champId, lang)} (${u.items.map((i) => itemName(i, lang)).join(', ')})`);
+  const board = c.units.map((u) => champName(u.champId, lang)).join(', ');
+  return `- ${name}${hook ? ` — ${hook}` : ''} · ${c.playstyle} · board: ${board}${
+    carries.length ? ` · carries: ${carries.join('; ')}` : ''
+  } · path /?comp=${c.id}`;
+}
+
 /** Live prismatic augment ranking, or an explicit "no data" line so the model never guesses. */
 function augmentLines(rows: EntityStatRow[] | undefined, lang: Lang): string[] {
   const prismatic = (rows ?? [])
@@ -92,7 +113,9 @@ let cache: { key: string; at: number; text: string } | null = null;
 
 /** Knowledge block text, cached per language + comp snapshot for 10 minutes. */
 export function buildAssistantKnowledge(comps: MetaComp[], lang: Lang, augmentStats?: EntityStatRow[]): string {
-  const top = [...comps].sort((a, b) => a.avgPlace - b.avgPlace).slice(0, MAX_COMPS);
+  const top = [...comps]
+    .sort((a, b) => (TIER_ORDER[a.tier] ?? 9) - (TIER_ORDER[b.tier] ?? 9) || a.avgPlace - b.avgPlace)
+    .slice(0, MAX_COMPS);
   const key = `${lang}:${top.map((c) => `${c.id}@${c.avgPlace}`).join('|')}:aug${augmentStats?.length ?? 0}`;
   if (cache && cache.key === key && Date.now() - cache.at < CACHE_TTL_MS) return cache.text;
 
@@ -124,8 +147,11 @@ export function buildAssistantKnowledge(comps: MetaComp[], lang: Lang, augmentSt
   const text = [
     `SET: ${setName} · ${patch}`,
     '',
-    `META COMPS (best avg placement first, from site match data):`,
+    `META COMPS (same order as the site's tier list: best tier first, then avg placement; site match data):`,
     ...(top.length ? top.map((c) => compLine(c, lang)) : ['- (no comp data loaded right now)']),
+    '',
+    'BÀI DỊ (off-meta comps the site features above the tier list; never ranked: no tier, no TB, no top 4):',
+    ...(OFFBEAT_COMPS.length ? OFFBEAT_COMPS.map((c) => offbeatLine(c, lang)) : ['- (none right now)']),
     '',
     'TOP PRISMATIC AUGMENTS (Lõi Kim Cương, live, best avg placement first):',
     ...augmentLines(augmentStats, lang),

@@ -13,6 +13,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useTuckedOnScrollDown } from '../../lib/ui/use-tucked-on-scroll-down';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { tx } from '../../lib/i18n/tx';
+import type { StatsRegion } from '../../types/tft';
 import { Mascot } from '../common/mascot';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
@@ -23,7 +24,8 @@ const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
 
 const preloadPanel = () => void import('./AssistantChatPanel');
 
-export function AssistantDock() {
+/** `region`: the stats server the reader is viewing, so Choncc quotes the same numbers the page shows. */
+export function AssistantDock({ region }: { region: StatsRegion }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatDraft, setChatDraft] = useState('');
   const [report, setReport] = useState<ReportTarget | null>(null);
@@ -132,7 +134,7 @@ export function AssistantDock() {
       <AnimatePresence>
         {chatOpen && (
           <Suspense key="panel" fallback={null}>
-            <AssistantChatPanel onClose={closeChat} onReport={setReport} initialDraft={chatDraft} />
+            <AssistantChatPanel onClose={closeChat} onReport={setReport} initialDraft={chatDraft} region={region} />
           </Suspense>
         )}
         {report && (

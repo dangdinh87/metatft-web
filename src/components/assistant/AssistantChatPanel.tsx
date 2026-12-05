@@ -15,6 +15,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { ASSISTANT_LIMITS, type RateLimitReason } from '../../lib/assistant/assistant-shared-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import type { StatsRegion } from '../../types/tft';
 import { AssistantAnswer, iconBtn } from './AssistantAnswer';
 import { useAssistantComps } from './AssistantCompCard';
 import { useChatScrollAnchor } from './use-chat-scroll-anchor';
@@ -31,7 +32,8 @@ function starterChips(): string[] {
   return [
     tx('Easiest comp to climb with this patch?', 'Bản này chơi đội hình nào dễ leo rank?'),
     tx('Early Recurve Bow + B.F. Sword: what do I play?', 'Đầu trận có Cung Gỗ + Kiếm B.F. thì chơi gì?'),
-    tx('Which prismatic augment wins the most?', 'Lõi Kim Cương nào đang thắng nhiều nhất?'),
+    // Only questions the site has data for: augment stats are not live yet, so no augment chip
+    tx('Any off-meta comp worth a try?', 'Có bài dị nào đáng thử không?'),
     tx('My carry is contested. What do I pivot to?', 'Bị tranh tướng chủ lực thì xoay sang gì?'),
   ];
 }
@@ -60,16 +62,19 @@ export default function AssistantChatPanel({
   onClose,
   onReport,
   initialDraft = '',
+  region,
 }: {
   onClose: () => void;
   onReport: (target: ReportTarget) => void;
+  /** Stats server the reader is viewing; sent with each question */
+  region: StatsRegion;
   /** Question carried over from the command palette; the reader sends it with Enter */
   initialDraft?: string;
 }) {
   const { lang } = useLanguage();
   const contentLang = lang === 'en' ? 'en' : 'vi';
   const comps = useAssistantComps(contentLang);
-  const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft } = useAssistantChat(contentLang);
+  const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft } = useAssistantChat(contentLang, region);
   const limited = cooldownLeft > 0;
   const [draft, setDraft] = useState(initialDraft);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -274,6 +279,15 @@ export default function AssistantChatPanel({
             </button>
           )}
         </form>
+
+        {isEmpty && (
+          <p className="mt-1.5 px-0.5 text-xs text-[#6B7F95]">
+            {tx(
+              'Questions are saved anonymously to make Choncc better.',
+              'Câu hỏi được lưu ẩn danh để Choncc trả lời tốt hơn.'
+            )}
+          </p>
+        )}
 
         {draft.length > ASSISTANT_LIMITS.maxPromptChars * 0.8 && (
           <p className={`mt-1 px-0.5 text-right text-[11px] font-mono-num ${over ? 'text-[#F43F5E]' : 'text-[#6B7F95]'}`}>

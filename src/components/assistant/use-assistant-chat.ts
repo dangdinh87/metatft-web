@@ -15,6 +15,7 @@ import {
   type RateLimitReason,
 } from '../../lib/assistant/assistant-shared-types';
 import { tx } from '../../lib/i18n/tx';
+import type { StatsRegion } from '../../types/tft';
 
 export type ReplyStatus = 'streaming' | 'done' | 'stopped' | 'error';
 
@@ -103,7 +104,10 @@ export interface ChatCooldown {
 
 export type SendResult = 'sent' | 'limited' | 'ignored';
 
-export function useAssistantChat(lang: 'vi' | 'en') {
+export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
+  // Read at send time: the reader may switch server while the panel stays open
+  const regionRef = useRef(region);
+  regionRef.current = region;
   const [messages, setMessages] = useState<ChatBubble[]>(() => loadStored());
   const [streaming, setStreaming] = useState(false);
   const [cooldown, setCooldown] = useState<ChatCooldown | null>(null);
@@ -161,6 +165,7 @@ export function useAssistantChat(lang: 'vi' | 'en') {
               .map(({ role, content }) => ({ role, content })),
             path: window.location.pathname,
             lang,
+            region: regionRef.current,
           }),
         });
         if (res.status === 429) {

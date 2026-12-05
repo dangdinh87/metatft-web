@@ -40,6 +40,7 @@ import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
 import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { readUnitItems } from '../src/lib/stats/insights-store';
+import { insertAssistantChat, readAssistantChats } from '../src/lib/assistant/assistant-chat-log';
 import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
@@ -924,7 +925,7 @@ app.post('/api/ai/leak-finder', async (c) => {
   return c.json(computeLeakHeuristic(p, c.req.query('lang') === 'en' ? 'en' : 'vi'));
 });
 
-function assistantEnv(env: WorkerEnv): AssistantHandlerEnv {
+function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown>): void }): AssistantHandlerEnv {
   return {
     workersAi: {
       accountId: env.CF_AIG_ACCOUNT_ID,
@@ -935,12 +936,24 @@ function assistantEnv(env: WorkerEnv): AssistantHandlerEnv {
     geminiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_CHAT_MODEL,
     telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
-    loadComps: () => loadSeoComps(env),
+    // GLOBAL reuses the memoized SEO context; a server region reads that region's tier list
+    loadComps: async (region) =>
+      region === 'GLOBAL' ? loadSeoComps(env) : (await getClusteredMetaComps(createD1Adapter(env.DB), { region })).comps,
     fallbackComps: META_COMPS,
     edgeLimiter: env.ASSISTANT_RATE_LIMITER,
     // Shares the isolate's 60 s augment-stats memo with /faq instead of recomputing (~2.5 s) per isolate
     loadAugmentStats: () => loadEntityStatRows(env, 'augments'),
     loadUnitItems: (unitId) => readUnitItems(createD1Adapter(env.DB), 'GLOBAL', DEFAULT_RANK_BRACKET, unitId),
+    // Written after the answer has streamed; waitUntil keeps the Worker alive for the D1 insert
+    logChat: ctx
+      ? (entry) =>
+          ctx.waitUntil(
+            insertAssistantChat(createD1Adapter(env.DB), entry).catch((err) =>
+              console.warn('[assistant] chat log failed:', err instanceof Error ? err.message : err)
+            )
+          )
+      : undefined,
+    chatLogSalt: env.ADMIN_SYNC_TOKEN,
   };
 }
 
@@ -950,8 +963,18 @@ app.post('/api/assistant/chat', async (c) => {
   return handleAssistantChat(
     body,
     { ip: workerClientIp(c.req.raw), signal: c.req.raw.signal },
-    assistantEnv(c.env)
+    assistantEnv(c.env, c.executionCtx)
   );
+});
+
+/** Choncc chat log for the owner: GET ?days=7&limit=200 (newest first), Bearer ADMIN_SYNC_TOKEN. */
+app.get('/api/admin/assistant-chats', async (c) => {
+  if (!c.env.ADMIN_SYNC_TOKEN || c.req.header('authorization') !== `Bearer ${c.env.ADMIN_SYNC_TOKEN}`) {
+    return c.json({ error: 'Forbidden' }, 403);
+  }
+  const days = Math.min(90, Math.max(0.01, Number(c.req.query('days')) || 7));
+  const rows = await readAssistantChats(createD1Adapter(c.env.DB), Date.now() - days * 86_400_000, Number(c.req.query('limit')) || 200);
+  return c.json({ ok: true, rows }, 200, { 'Cache-Control': 'no-store' });
 });
 
 app.post('/api/assistant/report', async (c) => {

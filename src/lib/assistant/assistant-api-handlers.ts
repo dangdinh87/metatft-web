@@ -7,11 +7,13 @@
  * deterministic link list so the widget never dead-ends.
  * Report: validates reasons/note and forwards to Telegram (pattern from cv-app).
  */
-import type { EntityStatRow, MetaComp } from '../../types/tft';
+import type { EntityStatRow, MetaComp, StatsRegion } from '../../types/tft';
+import { parseStatsRegion } from '../riot/client';
 import type { UnitItemInsight } from '../stats/insights-types';
 import { buildAssistantKnowledge, buildFallbackReply, champName } from './assistant-knowledge';
 import { buildFocusBlock, findFocusChampions, guessUnclearChampions } from './assistant-focus';
 import { buildAssistantSystemPrompt } from './assistant-prompt';
+import { conversationKey, teeAnswerText, type AssistantChatLogEntry } from './assistant-chat-log';
 import {
   ANSWER_REPORT_REASONS,
   ASSISTANT_LIMITS,
@@ -39,8 +41,8 @@ export interface AssistantHandlerEnv {
   geminiKey?: string;
   geminiModel?: string;
   telegram: TelegramConfig;
-  /** Live comps (D1 / SQLite); falls back to bundled META_COMPS when empty. */
-  loadComps: () => Promise<MetaComp[]>;
+  /** Live comps of a stats region (D1 / SQLite), as the tier list shows them; bundled META_COMPS when empty. */
+  loadComps: (region: StatsRegion) => Promise<MetaComp[]>;
   fallbackComps: MetaComp[];
   /** Optional live augment stats (computeEntityStats type 'augments'); failures are ignored. */
   loadAugmentStats?: () => Promise<EntityStatRow[]>;
@@ -48,6 +50,10 @@ export interface AssistantHandlerEnv {
   loadUnitItems?: (unitId: string) => Promise<UnitItemInsight | null>;
   /** Cloudflare `ratelimits` binding (Worker only); in-memory limits still apply without it. */
   edgeLimiter?: EdgeRateLimiter;
+  /** Stores each answered question (assistant-chat-log). Must not throw; the caller keeps it alive. */
+  logChat?: (entry: AssistantChatLogEntry) => void;
+  /** Server secret salting the conversation key, so it can't be traced back to an IP. */
+  chatLogSalt?: string;
 }
 
 export interface AssistantRequestMeta {
@@ -146,17 +152,20 @@ type Grounding = { comps: MetaComp[]; augmentStats?: EntityStatRow[] };
 // Cache the RESOLVED data, never a pending Promise: on Cloudflare Workers a request that awaits a
 // promise created by another request hangs until the runtime cancels it ("code had hung"), which
 // broke every chat question for 5 minutes after the first one.
-let grounding: { at: number; data: Grounding } | null = null;
+/** Per stats region; settled values only (a failed load is retried on the next question) */
+const grounding = new Map<StatsRegion, { at: number; data: Grounding }>();
 
-async function loadGrounding(env: AssistantHandlerEnv): Promise<Grounding> {
-  if (grounding && Date.now() - grounding.at < GROUNDING_TTL_MS) return grounding.data;
+async function loadGrounding(env: AssistantHandlerEnv, region: StatsRegion): Promise<Grounding> {
+  const hit = grounding.get(region);
+  if (hit && Date.now() - hit.at < GROUNDING_TTL_MS) return hit.data;
   const [live, augmentStats] = await Promise.all([
-    env.loadComps().catch(() => [] as MetaComp[]),
+    env.loadComps(region).catch(() => [] as MetaComp[]),
     env.loadAugmentStats ? env.loadAugmentStats().catch(() => undefined) : Promise.resolve(undefined),
   ]);
   const data: Grounding = { comps: live.length ? live : env.fallbackComps, augmentStats };
   // Nothing live: serve bundled comps but retry the DB on the next question
-  grounding = live.length ? { at: Date.now(), data } : null;
+  if (live.length) grounding.set(region, { at: Date.now(), data });
+  else grounding.delete(region);
   return data;
 }
 
@@ -197,7 +206,8 @@ export async function handleAssistantChat(
   meta: AssistantRequestMeta,
   env: AssistantHandlerEnv
 ): Promise<Response> {
-  const payload = (body ?? {}) as { messages?: unknown; path?: unknown; lang?: unknown };
+  const startedAt = Date.now();
+  const payload = (body ?? {}) as { messages?: unknown; path?: unknown; lang?: unknown; region?: unknown };
   const all = sanitizeMessages(payload.messages);
   if (!all?.length) return fail(400, 'bad_request');
 
@@ -216,12 +226,14 @@ export async function handleAssistantChat(
 
   const lang = payload.lang === 'en' ? 'en' : 'vi';
   const path = str(payload.path, 200).replace(/[^\w\-/.%~]/g, '') || '/';
+  // The server the reader is viewing (tier list numbers differ per region); GLOBAL when unknown
+  const region = parseStatsRegion(payload.region) ?? 'GLOBAL';
   // Unsure which champion a misspelt word means: load every candidate and let the model ask back
   const unclearIds = guessUnclearChampions(windowed);
   const focusIds = [...new Set([...findFocusChampions(windowed, path), ...unclearIds])];
   // Site data, the asked champions' item stats and (for patch/news questions) Riot's posts, in parallel
   const [{ comps, augmentStats }, focusInsights, news] = await Promise.all([
-    loadGrounding(env),
+    loadGrounding(env, region),
     loadFocusInsights(focusIds, env),
     needsOfficialNews(latest.content)
       ? loadOfficialNews(latest.content, lang).catch((err) => {
@@ -252,15 +264,40 @@ export async function handleAssistantChat(
     providers.push(['gemini', () => streamGeminiChat({ apiKey, model: env.geminiModel, system, messages: windowed, signal: meta.signal })]);
   }
 
+  // Chat log: one row per answer, written once the stream has ended (or the reader left)
+  const users = all.filter((m) => m.role === 'user');
+  const log = env.logChat
+    ? async (source: string, answer: string, complete: boolean) => {
+        env.logChat?.({
+          conv: await conversationKey(env.chatLogSalt ?? '', meta.ip, users[0].content),
+          turn: users.length,
+          lang,
+          region,
+          path,
+          question: latest.content,
+          answer,
+          source,
+          focus: focusIds,
+          unclear: unclearIds,
+          ms: Date.now() - startedAt,
+          complete,
+        });
+      }
+    : null;
+
   for (const [name, open] of providers) {
     try {
-      return textResponse(await open(), 'ai', news?.sources, compSnapshot(comps));
+      const stream = await open();
+      const body = log ? teeAnswerText(stream, (text, complete) => void log(name, text, complete).catch(() => {})) : stream;
+      return textResponse(body, 'ai', news?.sources, compSnapshot(comps));
     } catch (err) {
       if (meta.signal?.aborted) break;
       console.warn(`[assistant] ${name} failed:`, err instanceof Error ? err.message : err);
     }
   }
-  return textResponse(buildFallbackReply(latest.content, comps, lang), 'fallback', news?.sources, compSnapshot(comps));
+  const fallback = buildFallbackReply(latest.content, comps, lang);
+  void log?.('fallback', fallback, true).catch(() => {});
+  return textResponse(fallback, 'fallback', news?.sources, compSnapshot(comps));
 }
 
 const REASON_LABELS: Record<string, string> = {
