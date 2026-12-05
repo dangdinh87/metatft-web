@@ -654,11 +654,12 @@ test('settings defaults: nothing stored, junk stored, or storage blocked all giv
 });
 
 test('settings v2: every field is validated on its own', () => {
-  const good = { ...DEFAULT_SETTINGS, arena: ARENAS[3].id, tacticianId: TACTICIANS[6].id, musicTrack: 'lofi' as const, sound: true, music: false, showOdds: false };
+  const good = { ...DEFAULT_SETTINGS, arena: ARENAS[3].id, tacticianId: TACTICIANS[6].id, musicTrack: 'lofi' as const,
+    layout: 'training' as const, sound: true, music: false, showOdds: false };
   assert.deepEqual(parseAcademySettings(good), good, 'a valid record survives untouched');
   const mixed = parseAcademySettings({
     ...good, arena: 'deleted-map', tacticianId: 'nobody', musicTrack: 'metal', masterVolume: 7, sfxVolume: -3, musicVolume: Number.NaN,
-    quality: 'ultra', effects: 'yes', showSellValue: null, shortcuts: { refresh: 'KeyD', sell: 'KeyD', buyXp: 'KeyF', assign: 'KeyW' },
+    quality: 'ultra', layout: 'unknown', effects: 'yes', showSellValue: null, shortcuts: { refresh: 'KeyD', sell: 'KeyD', buyXp: 'KeyF', assign: 'KeyW' },
   });
   assert.equal(mixed.arena, DEFAULT_ARENA_ID);
   assert.equal(mixed.tacticianId, DEFAULT_SETTINGS.tacticianId);
@@ -667,6 +668,7 @@ test('settings v2: every field is validated on its own', () => {
   assert.equal(mixed.sfxVolume, 0);
   assert.equal(mixed.musicVolume, DEFAULT_SETTINGS.musicVolume);
   assert.equal(mixed.quality, 'medium');
+  assert.equal(mixed.layout, 'immersive');
   assert.equal(mixed.effects, true);
   assert.equal(mixed.showSellValue, true);
   assert.deepEqual(mixed.shortcuts, DEFAULT_SETTINGS.shortcuts, 'duplicate keys fall back as a set');

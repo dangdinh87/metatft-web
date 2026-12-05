@@ -256,6 +256,7 @@ export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
     <div className="ra2-shell" ref={shell} tabIndex={-1} data-academy-shell data-fullscreen={fullscreen}>
       <ImmersiveRound key={runId.current} session={session} settings={settings} highlightTargets={highlight}
         onAction={interact} menuOpen={menu} fullscreen={fullscreen} onOpenMenu={toggleMenu}
+        onToggleLayout={() => changeSettings({ ...settings, layout: settings.layout === 'training' ? 'immersive' : 'training' })}
         onToggleFullscreen={fullscreen ? leaveFullscreen : enterFullscreen} cue={cue} goldChange={goldChange} onLift={() => feedback('lift')} />
       {menu && <div className="ra2-menu" inert={settingsOpen}>
         <section className="ra2-menu-panel" role="dialog" aria-modal="true" aria-labelledby="ra2-menu-title">

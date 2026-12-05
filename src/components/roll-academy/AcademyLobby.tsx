@@ -47,9 +47,9 @@ export function AcademyLobby({ session, legendId, scout, canScout, onScout }: {
           layout="position" transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
           key={row.key} type="button" className="ra2-rival" {...owner}
           aria-pressed={mine ? scout === null : scout === row.index} disabled={!mine && !canScout}
-          title={row.contested.length
-            ? tx('{legend} · contesting {units}', '{legend} · đang tranh {units}', { legend: row.legend.name, units: row.contested.map(name).join(', ') })
-            : row.legend.name}
+          aria-label={tx('{name} · {hp} health · {behavior}', '{name} · {hp} máu · {behavior}', { name: row.label, hp: row.hp, behavior: row.sub })}
+          title={[row.legend.name, row.sub, row.contested.length > 0
+            ? tx('Contesting {units}', 'Đang tranh {units}', { units: row.contested.map(name).join(', ') }) : ''].filter(Boolean).join(' · ')}
           onClick={() => onScout(row.index)}>
           <span className="ra2-avatar"><img src={row.legend.src} alt="" draggable={false} /></span>
           <span className="ra2-rival-text">

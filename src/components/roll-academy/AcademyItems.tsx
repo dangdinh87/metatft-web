@@ -232,11 +232,10 @@ export function AcademyItemBench({ items, input, disabled, motion }: {
   const preview = tipItem && input.combinePreview(tipItem);
   const result = preview && preview.ok && preview.resultItemId ? items.definitions[preview.resultItemId] : undefined;
   const pickedDefinition = input.picked && items.definitions[input.picked.itemId];
-  return <aside className="ra2-gear ra2-rail" aria-label={tx('Item bench', 'Kho trang bị')} data-motion={motion}>
-    <h2>{tx('Item bench', 'Kho trang bị')} <small>{items.inventory.length}/{items.inventoryCapacity}</small></h2>
-    {items.inventory.length === 0
-      ? <p>{tx('No items in the bench', 'Kho chưa có trang bị')}</p>
-      : <div className="ra2-gear-grid">
+  return <aside className="ra2-gear ra2-rail" aria-label={tx('Item bench', 'Kho trang bị')} data-motion={motion} data-layout-inventory>
+    <h2 className="ra2-sr">{tx('Item bench', 'Kho trang bị')}</h2>
+    <div className="ra5-gear-count" data-inventory-count title={tx('Item bench', 'Kho trang bị')}>{items.inventory.length}/{items.inventoryCapacity}</div>
+    <div className="ra2-gear-grid">
         {items.inventory.map((item) => {
           const definition = items.definitions[item.itemId];
           const combination = input.combinePreview(item);
@@ -252,7 +251,9 @@ export function AcademyItemBench({ items, input, disabled, motion }: {
             <AcademyItemIcon definition={definition} />
           </button>;
         })}
-      </div>}
+      {Array.from({ length: Math.max(0, items.inventoryCapacity - items.inventory.length) }, (_, index) =>
+        <span key={index} className="ra5-gear-empty" data-gear-empty aria-hidden="true" />)}
+    </div>
     {pickedDefinition && <p className="ra2-gear-selection" aria-live="polite">{pickedDefinition.category === 'consumable'
       ? tx('Use {item} on a champion', 'Dùng {item} lên tướng', { item: locName(pickedDefinition) })
       : tx('{item} selected', 'Đã chọn {item}', { item: locName(pickedDefinition) })}</p>}

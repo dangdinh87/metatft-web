@@ -9,6 +9,7 @@ import { isMusicTrackId, type MusicTrackId } from './academy-music';
 
 export type Shortcut = 'refresh' | 'sell' | 'buyXp' | 'assign';
 export type Quality = 'low' | 'medium' | 'high';
+export type AcademyLayout = 'immersive' | 'training';
 export interface AcademySettings {
   shortcuts: Record<Shortcut, string>;
   /** Master switch: nothing plays (effects or music) while this is off. */
@@ -20,6 +21,7 @@ export interface AcademySettings {
   musicTrack: MusicTrackId;
   effects: boolean;
   quality: Quality;
+  layout: AcademyLayout;
   /** Default Academy arena or a cosmetic arena ID from arenas.json. */
   arena: string;
   /** Little Legend id from tacticians.json shown on the player's lobby row. */
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: AcademySettings = {
   music: true,
   musicTrack: 'chill',
   quality: 'medium',
+  layout: 'immersive',
   arena: DEFAULT_ARENA_ID,
   tacticianId: TACTICIANS[0].id,
   effects: true,
@@ -143,6 +146,7 @@ export function parseAcademySettings(v2: unknown, v1: unknown = null): AcademySe
     music: fromV1 && stored ? false : flag('music', DEFAULT_SETTINGS.music),
     musicTrack: isMusicTrackId(stored?.musicTrack) ? stored.musicTrack : DEFAULT_SETTINGS.musicTrack,
     quality: quality === 'low' || quality === 'high' ? quality : 'medium',
+    layout: stored?.layout === 'training' ? 'training' : DEFAULT_SETTINGS.layout,
     arena: isArenaId(stored?.arena) ? stored.arena : DEFAULT_SETTINGS.arena,
     tacticianId: isTacticianId(stored?.tacticianId) ? stored.tacticianId : DEFAULT_SETTINGS.tacticianId,
     effects: flag('effects', true),

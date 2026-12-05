@@ -1,11 +1,18 @@
 import { tx } from '../../lib/i18n/tx';
 import { Section, SegmentedRow, ToggleRow } from './SettingsControls';
-import type { AcademySettings, Quality } from './academy-storage';
+import type { AcademyLayout, AcademySettings, Quality } from './academy-storage';
 
 export function SettingsDisplay({ value, onChange }: { value: AcademySettings; onChange: (next: AcademySettings) => void }) {
   const set = (patch: Partial<AcademySettings>) => onChange({ ...value, ...patch });
   return <Section title={tx('Display', 'Hiển thị')}>
     <div className="ras-rows">
+      <SegmentedRow<AcademyLayout> hook="layout" title={tx('Round layout', 'Bố cục trong lượt')}
+        help={tx('Training shows targets and bot cues during the round.', 'Chế độ Luyện tập hiện mục tiêu và thông tin bot trong lượt.')}
+        value={value.layout} onChange={layout => set({ layout })}
+        options={[
+          { value: 'immersive', label: tx('Immersive', 'Thực chiến') },
+          { value: 'training', label: tx('Training', 'Luyện tập') },
+        ]} />
       <ToggleRow hook="effects" title={tx('Effects', 'Hiệu ứng')}
         help={tx('Motion for shop, tactician and loot.', 'Chuyển động của shop, linh thú và chiến lợi phẩm.')}
         checked={value.effects} onChange={effects => set({ effects })} />
