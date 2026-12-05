@@ -1066,7 +1066,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 ...(traitFilter.length >= 2
                   ? [{
                       value: 'traitFit' as const,
-                      label: tx('Trait fit', 'Hợp tộc'),
+                      label: tx('Trait fit', 'Hợp tộc/hệ'),
                       textLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
                       menuLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
                     }]

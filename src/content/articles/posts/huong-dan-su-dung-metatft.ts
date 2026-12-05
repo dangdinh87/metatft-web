@@ -25,7 +25,7 @@ Lựa chọn khu vực và rank áp dụng cho mọi trang dùng số liệu: ti
 
 - **Ô tìm đội hình**: gõ tên tướng, tộc/hệ hoặc trang bị để lọc.
 - **Xếp theo** và **Bậc**: đổi thứ tự (hạng trung bình, top 4...) hoặc chỉ xem một bậc.
-- **Tộc/Hệ**: chọn một hay nhiều tộc/hệ, ví dụ ba Ấn game vừa cho bạn. Bảng hiện các đội hình chơi những tộc đó, đội hợp nhiều tộc nhất lên đầu, và mỗi dòng ghi rõ hợp mấy tộc (2/3).
+- **Tộc/Hệ**: chọn một hay nhiều tộc/hệ, ví dụ ba Ấn game vừa cho bạn. Bảng hiện các đội hình chơi những tộc/hệ đó, đội hợp nhiều tộc/hệ nhất lên đầu, và mỗi dòng ghi rõ hợp mấy tộc/hệ (2/3).
 - **Lối chơi** (Fast 8/9, Slow Roll, Cần ấn...): lọc theo cách lên cấp hoặc reroll.
 
 Bấm vào một đội hình để mở rộng: bàn cờ gợi ý, tướng cốt lõi và linh hoạt, trang bị cho chủ lực, đồ ghép tình thế, cách chơi theo giai đoạn. Nút **Chia sẻ đội hình** tạo đường dẫn và ảnh để gửi qua Discord, Facebook.
