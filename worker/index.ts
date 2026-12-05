@@ -10,6 +10,7 @@ import {
 } from '../src/lib/articles/article-server-data';
 import { runAutoTranslationStep } from '../src/lib/articles/auto-article-translation-step';
 import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
+import { runPatchNotesWatch } from '../src/lib/articles/riot-patch-notes-watch';
 import { runDistribution } from '../src/lib/distribution/run';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
 import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
@@ -1320,6 +1321,12 @@ export default {
     // News runs on its own promise: a slow or dead match crawl must not delay new articles
     const tickSlot = Math.floor((controller.scheduledTime || Date.now()) / CRON_TICK_MS);
     const slowTick = tickSlot % SLOW_JOB_EVERY_TICKS === 0;
+    // Riot patch notes + mid-patch (B/C patch) watch: Telegram ping to the owner, own promise
+    if (slowTick) ctx.waitUntil(
+      runPatchNotesWatch(createD1Adapter(env.DB), (html) =>
+        sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html)
+      ).catch(() => undefined)
+    );
     if (slowTick) ctx.waitUntil(
       runAutoNewsPipeline(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim() })
         .then((result) => notifyAutoNews(env, result))
