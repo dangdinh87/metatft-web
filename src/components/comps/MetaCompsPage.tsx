@@ -1368,33 +1368,34 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           className={`pointer-events-none absolute inset-y-0 left-0 w-[55%] max-h-[120px] bg-[linear-gradient(90deg,rgba(130,205,245,0.12),rgba(130,205,245,0)_100%)] ${DIM_WHEN_OTHER_OPEN}`}
         />
       )}
-      {/* Faded carry splash art on the right, masked from transparent (left) to ~22% (right) */}
-      {coreRoles.carryChamp && (
-        <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 ${curated ? 'w-[58%]' : 'w-[46%]'} max-h-[120px] overflow-hidden ${DIM_WHEN_OTHER_OPEN}`}>
-          <ChampionImage
-            championId={coreRoles.carryChamp.apiName}
-            kind="hero"
-            hideMissing
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className={`w-full h-full object-cover object-[50%_28%] ${curated ? 'opacity-[0.3]' : 'opacity-[0.13]'}`}
-            style={{
-              maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
-            }}
-          />
-        </div>
-      )}
-
       {/* Single-row header: a click anywhere toggles the body (mouse convenience). It holds links and
           buttons, so it is not itself a role=button (that flattened them for screen readers); keyboard
           users toggle with the chevron button, which carries aria-expanded / aria-controls. */}
       <div
         onClick={() => onToggle(comp.id)}
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
-        className={`relative py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer`}
+        className={`relative isolate py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer`}
       >
+        {/* Faded carry splash art on the right, masked from transparent (left) to ~22% (right). Inside the
+            header (isolated, art at -z-10) so it is exactly as tall as the header at every width and never
+            ends in a visible edge; the header's own dimming covers it. */}
+        {coreRoles.carryChamp && (
+          <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 -z-10 ${curated ? 'w-[58%]' : 'w-[46%]'} overflow-hidden`}>
+            <ChampionImage
+              championId={coreRoles.carryChamp.apiName}
+              kind="hero"
+              hideMissing
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className={`w-full h-full object-cover object-[50%_28%] ${curated ? 'opacity-[0.3]' : 'opacity-[0.13]'}`}
+              style={{
+                maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
+                WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
+              }}
+            />
+          </div>
+        )}
         {offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} />}
         {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
         <div className="flex items-center gap-2.5 min-w-0">
