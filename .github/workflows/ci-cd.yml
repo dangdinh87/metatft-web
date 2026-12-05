@@ -2,6 +2,8 @@
 # Required repo secrets: CLOUDFLARE_API_TOKEN (Workers Scripts:Edit, D1:Edit, Workers Routes:Edit,
 # Account Settings:Read), CLOUDFLARE_ACCOUNT_ID. Worker runtime secrets (RIOT_API_KEY, …) live in
 # Cloudflare and are not needed here.
+# Optional: DEPLOY_BOT_TOKEN + DEPLOY_CHAT_ID (the owner's Telegram deploy bot, same as `npm run deploy`
+# uses locally): every deploy on main pings the chat with its result. Without them the ping is skipped.
 name: CI/CD
 
 on:
@@ -56,7 +58,12 @@ jobs:
       - name: Apply pending D1 migrations
         run: npx wrangler d1 migrations apply metatft-db --remote
       - name: Deploy Worker
-        run: npx wrangler deploy
+        id: deploy
+        run: |
+          # pipefail: a failed deploy must fail the step even though its output goes through tee
+          set -o pipefail
+          npx wrangler deploy | tee wrangler-deploy.log
+          echo "version=$(grep -oE 'Current Version ID: [0-9a-f-]+' wrangler-deploy.log | awk '{print $4}' | cut -c1-8)" >> "$GITHUB_OUTPUT"
       - name: Smoke test
         run: |
           # The first requests right after a deploy can hit a cold or half-rolled-out Worker: retry before failing
@@ -69,3 +76,35 @@ jobs:
             done
             [ "$code" = "200" ] || exit 1
           done
+      - name: Telegram deploy ping
+        # Success or failure alike; never fails the job (a missing secret or Telegram hiccup just logs)
+        if: always()
+        env:
+          DEPLOY_BOT_TOKEN: ${{ secrets.DEPLOY_BOT_TOKEN }}
+          DEPLOY_CHAT_ID: ${{ secrets.DEPLOY_CHAT_ID }}
+          JOB_STATUS: ${{ job.status }}
+          VERSION: ${{ steps.deploy.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          if [ -z "$DEPLOY_BOT_TOKEN" ] || [ -z "$DEPLOY_CHAT_ID" ]; then
+            echo "DEPLOY_BOT_TOKEN / DEPLOY_CHAT_ID not set: Telegram ping skipped"; exit 0
+          fi
+          esc() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+          SHORT=$(git rev-parse --short=7 HEAD)
+          SUBJ=$(git log -1 --format='%s')
+          AUTHOR=$(git log -1 --format='%an')
+          if [ "$JOB_STATUS" = "success" ]; then HEAD_LINE="🚀 <b>metatft.cc</b> — deploy thành công"; else HEAD_LINE="❌ <b>metatft.cc</b> — deploy lỗi ($JOB_STATUS)"; fi
+          TEXT="$HEAD_LINE"
+          TEXT+=$'\n'"🌐 <a href=\"https://metatft.cc\">metatft.cc</a>"
+          TEXT+=$'\n'"🏷 production${VERSION:+ · $VERSION}"
+          TEXT+=$'\n'"🌿 main · <a href=\"$COMMIT_URL\">$SHORT</a> — $(esc "$SUBJ")"
+          TEXT+=$'\n'"👤 $(esc "$AUTHOR")"
+          TEXT+=$'\n'"⚙️ <a href=\"$RUN_URL\">GitHub Actions #$GITHUB_RUN_NUMBER</a>"
+          TEXT+=$'\n'"🕐 $(TZ=Asia/Ho_Chi_Minh date '+%H:%M %d/%m/%Y')"
+          curl -sS --max-time 15 -o /dev/null -w 'telegram %{http_code}\n' \
+            "https://api.telegram.org/bot${DEPLOY_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${DEPLOY_CHAT_ID}" \
+            --data-urlencode "parse_mode=HTML" \
+            --data-urlencode "disable_web_page_preview=true" \
+            --data-urlencode "text=${TEXT}" || echo "Telegram ping failed"

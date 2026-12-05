@@ -10,6 +10,7 @@ import {
   traitByName,
 } from '../../data/gameData';
 import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
+import { disambiguateCompNames } from './comp-name-dedupe';
 import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
 import { decodeRawMatch, encodeRawMatch } from '../db/raw-match-codec';
 import type {
@@ -615,6 +616,25 @@ interface ParsedBoardRecord {
   traits: StoredParticipantTrait[];
   units: StoredParticipantUnit[];
 }
+
+/** Units fielded in at least half of a cluster's boards (its typical lineup, cheap to compute). */
+function typicalUnitIds(boards: ParsedBoardRecord[]): Set<string> {
+  const seen = new Map<string, number>();
+  for (const b of boards) {
+    for (const id of new Set(b.units.map((u) => u.champId))) seen.set(id, (seen.get(id) ?? 0) + 1);
+  }
+  return new Set([...seen].filter(([, n]) => n * 2 >= boards.length).map(([id]) => id));
+}
+
+/** Share of the larger lineup the two have in common (1 = same units). */
+function lineupOverlap(a: Set<string>, b: Set<string>): number {
+  let shared = 0;
+  for (const id of a) if (b.has(id)) shared += 1;
+  return shared / Math.max(1, a.size, b.size);
+}
+
+/** New clusters whose typical lineups share at least this much are one comp (see the discovery loop). */
+const DISCOVERED_MERGE_OVERLAP = 0.75;
 
 function parseStoredParticipants(rows: ParticipantWithPatch[]): ParsedBoardRecord[] {
   const out: ParsedBoardRecord[] = [];
@@ -1226,12 +1246,24 @@ export async function rebuildRegionAnalytics(
     });
   }
 
-  // Newly discovered live clusters need a real share of the sample, not 3 boards
+  // Newly discovered live clusters need a real share of the sample, not 3 boards. A new cluster's id is
+  // "top trait + main carry", so one lineup splits in two when some games put the items on another unit
+  // (same nine units listed twice as "Synthwave Ahri"): clusters with nearly the same typical lineup are
+  // folded into the biggest of them (its id stays) before the size check and the build.
   const minDiscovered = Math.max(MIN_RELIABLE_GAMES, Math.round(totalBoards * 0.002));
-  for (const [clusterId, clusterBoards] of byCluster.entries()) {
-    if (knownIds.has(clusterId)) continue;
-    if (clusterBoards.length < minDiscovered) continue;
-    mergedComps.push(buildDiscoveredLiveComp(clusterId, clusterBoards, totalBoards, nowIso, patchPair));
+  const discovered = [...byCluster.entries()]
+    .filter(([clusterId]) => !knownIds.has(clusterId))
+    .sort((a, b) => b[1].length - a[1].length);
+  const discoveredGroups: Array<{ id: string; boards: ParsedBoardRecord[]; lineup: Set<string> }> = [];
+  for (const [clusterId, clusterBoards] of discovered) {
+    const lineup = typicalUnitIds(clusterBoards);
+    const home = discoveredGroups.find((g) => lineupOverlap(g.lineup, lineup) >= DISCOVERED_MERGE_OVERLAP);
+    if (home) home.boards = home.boards.concat(clusterBoards);
+    else discoveredGroups.push({ id: clusterId, boards: clusterBoards, lineup });
+  }
+  for (const g of discoveredGroups) {
+    if (g.boards.length < minDiscovered) continue;
+    mergedComps.push(buildDiscoveredLiveComp(g.id, g.boards, totalBoards, nowIso, patchPair));
   }
 
   // Headline numbers from every stored match of the set, recency-weighted (comp_day_stats), once the
@@ -1256,6 +1288,8 @@ export async function rebuildRegionAnalytics(
     };
   }
 
+  // Different comps that ended up with the same name get the champion that sets each apart
+  mergedComps.splice(0, mergedComps.length, ...disambiguateCompNames(mergedComps));
   mergedComps.sort(compareCompsForTierList);
 
   const clusterDbRows: MetaClusterRow[] = mergedComps.map((c) => ({

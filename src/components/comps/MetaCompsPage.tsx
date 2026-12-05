@@ -70,6 +70,7 @@ import { getCompCoreRoles } from './ItemBagOptimizer';
 import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
 import { TraitMultiSelect } from './trait-multi-select';
 import { TraitMatchMark } from './trait-match-mark';
+import { disambiguateCompNames } from '../../lib/clustering/comp-name-dedupe';
 import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
 import {
@@ -222,8 +223,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
   // Live comps fetched moments ago (e.g. switching back from the PBE set) render at once, no re-sort
   const [cachedLive] = useState(() => peekMetaComps({ region, tier: rankFilter, lang }));
+  // Same-named comps get a telling champion appended (the server does it too; this covers the bundled list)
   const [comps, setComps] = useState<MetaComp[]>(() =>
-    cachedLive ? mergeStaticAndLiveComps(cachedLive.comps) : META_COMPS
+    disambiguateCompNames(cachedLive ? mergeStaticAndLiveComps(cachedLive.comps) : META_COMPS)
   );
   const [syncStatus, setSyncStatus] = useState<MetaSyncStatus | null>(() => cachedLive?.sync ?? null);
   // True while live numbers are on their way; the static baseline stays on screen meanwhile
@@ -311,7 +313,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       .then((payload) => {
         if (cancelled) return;
         if (payload?.comps && payload.comps.length > 0) {
-          const next = mergeStaticAndLiveComps(payload.comps);
+          const next = disambiguateCompNames(mergeStaticAndLiveComps(payload.comps));
           // Different numbers → new list nodes: the re-sorted list fades in fresh instead of rows
           // jumping to new positions (which also counted as layout shift). Same data: keep nodes.
           if (compsSignature(next) !== compsSignature(compsRef.current)) setListVersion((v) => v + 1);

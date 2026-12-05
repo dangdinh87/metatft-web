@@ -1,0 +1,100 @@
+import { champById } from '../../data/gameData';
+import type { BoardUnit, MetaComp } from '../../types/tft';
+
+/**
+ * Tier-list comps must not share a display name: two "Đồ Tể Viego" rows read as one comp listed twice.
+ *
+ * 1. Same name and nearly the same lineup (≥ 75% of units shared) is the same comp counted twice (a live
+ *    cluster split by which unit held the items): only one stays, the owner-picked one, else the one
+ *    with the most games, else the most picked.
+ * 2. Remaining name collisions are different comps: each of the group gets the champion that sets it apart
+ * appended ("Đồ Tể Viego Yasuo" / "Đồ Tể Viego Olaf"): a unit none of the same-named comps field,
+ * preferring the one carrying the most items, then the highest cost. Comps whose name is already
+ * unique are returned untouched, so running this twice changes nothing.
+ * Vietnamese (`name`) and English (`nameEn`, used by every other language) get the same champion.
+ */
+
+const normalizeName = (name: string) => name.trim().toLocaleLowerCase('vi');
+const SAME_COMP_OVERLAP = 0.75;
+
+function lineupOverlap(a: MetaComp, b: MetaComp): number {
+  const ua = new Set(a.units.map((u) => u.champId));
+  const ub = new Set(b.units.map((u) => u.champId));
+  let shared = 0;
+  for (const id of ua) if (ub.has(id)) shared += 1;
+  return shared / Math.max(1, ua.size, ub.size);
+}
+
+/** Which of two copies of one comp to keep: owner-picked, then more games, then more picked. */
+function keepScore(c: MetaComp): number[] {
+  return [c.curated ? 1 : 0, c.gamesSampled ?? 0, c.pickRate ?? 0];
+}
+function keepFirst(a: MetaComp, b: MetaComp): boolean {
+  const sa = keepScore(a);
+  const sb = keepScore(b);
+  for (let i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return sa[i] > sb[i];
+  return true;
+}
+
+function dropRepeatedComps<T extends MetaComp>(comps: T[]): T[] {
+  const dropped = new Set<number>();
+  for (let i = 0; i < comps.length; i++) {
+    if (dropped.has(i)) continue;
+    for (let j = i + 1; j < comps.length; j++) {
+      if (dropped.has(j)) continue;
+      if (normalizeName(comps[i].name) !== normalizeName(comps[j].name)) continue;
+      if (lineupOverlap(comps[i], comps[j]) < SAME_COMP_OVERLAP) continue;
+      if (keepFirst(comps[i], comps[j])) dropped.add(j);
+      else {
+        dropped.add(i);
+        break;
+      }
+    }
+  }
+  return dropped.size ? comps.filter((_, i) => !dropped.has(i)) : comps;
+}
+
+function distinctiveUnit(units: BoardUnit[], othersUnitIds: Set<string>, name: string): BoardUnit | undefined {
+  const lower = normalizeName(name);
+  return [...units]
+    .filter((u) => !othersUnitIds.has(u.champId))
+    // A champion already in the name would not tell the two apart
+    .filter((u) => {
+      const ch = champById.get(u.champId);
+      return ch ? !lower.includes(normalizeName(ch.name)) : false;
+    })
+    .sort(
+      (a, b) =>
+        b.items.length - a.items.length ||
+        (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0)
+    )[0];
+}
+
+export function disambiguateCompNames<T extends MetaComp>(input: T[]): T[] {
+  const comps = dropRepeatedComps(input);
+  const groups = new Map<string, number[]>();
+  comps.forEach((c, i) => {
+    const key = normalizeName(c.name);
+    groups.set(key, [...(groups.get(key) ?? []), i]);
+  });
+  if ([...groups.values()].every((g) => g.length < 2)) return comps;
+
+  const out = [...comps];
+  for (const idxs of groups.values()) {
+    if (idxs.length < 2) continue;
+    idxs.forEach((i) => {
+      const others = new Set(
+        idxs.filter((j) => j !== i).flatMap((j) => comps[j].units.map((u) => u.champId))
+      );
+      const unit = distinctiveUnit(comps[i].units, others, comps[i].name);
+      const ch = unit ? champById.get(unit.champId) : undefined;
+      if (!ch) return;
+      out[i] = {
+        ...comps[i],
+        name: `${comps[i].name} ${ch.name}`,
+        ...(comps[i].nameEn ? { nameEn: `${comps[i].nameEn} ${ch.nameEn || ch.name}` } : {}),
+      };
+    });
+  }
+  return out;
+}
