@@ -1,0 +1,37 @@
+.ra-loot-ground-art {
+  display:block; width:100%; height:100%; overflow:visible;
+  filter:drop-shadow(0 2px 2px #050910c7) drop-shadow(0 0 3px var(--loot-glow));
+}
+.ra-loot-inventory-art { display:block; width:100%; height:100%; }
+.ra3-drop-spark {
+  position:absolute; z-index:-1; inset:5%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse,var(--loot-accent),transparent 67%); opacity:.32;
+}
+.ra-loot-lid { transform-box:fill-box; transform-origin:70% 80%; }
+.ra-loot-burst {
+  position:absolute; inset:9%; pointer-events:none; opacity:0;
+  background:
+    radial-gradient(circle at 17% 36%,var(--loot-accent) 0 2px,transparent 3px),
+    radial-gradient(circle at 52% 16%,var(--loot-accent) 0 2px,transparent 3px),
+    radial-gradient(circle at 83% 52%,var(--loot-accent) 0 1.5px,transparent 2px),
+    radial-gradient(circle at 42% 87%,var(--loot-accent) 0 1.5px,transparent 2px);
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='collecting'] .ra-loot-burst {
+  animation:ra-loot-burst .24s ease-out both;
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='collecting'][data-loot-interaction='choice'] .ra-loot-lid {
+  animation:ra-loot-open .24s ease-out both;
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='dropping'] .ra-loot-ground-art {
+  animation:ra-loot-flight .38s ease-out both;
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='bouncing'] .ra-loot-ground-art {
+  animation:ra-loot-bounce .18s ease-in-out both;
+}
+@keyframes ra-loot-burst { 0% { scale:.55; opacity:0; } 24% { opacity:.95; } 100% { scale:1.85; opacity:0; } }
+@keyframes ra-loot-open { to { transform:translateY(-11px) rotate(-23deg); opacity:.55; } }
+@keyframes ra-loot-flight { from { rotate:-20deg; scale:.82; opacity:.6; } to { rotate:0deg; scale:1; opacity:1; } }
+@keyframes ra-loot-bounce { 0%,100% { scale:1.08 .92; } 44% { scale:.94 1.07; } }
+@media (prefers-reduced-motion:reduce) {
+  .ra3-arena-play :is(.ra-loot-ground-art,.ra-loot-lid,.ra-loot-burst) { animation:none !important; }
+}

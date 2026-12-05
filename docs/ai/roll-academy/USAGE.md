@@ -26,6 +26,8 @@ Open the round menu and toggle **Training view** to show targets, a persistent b
 
 In a **Realistic Roll Down** preset, the item bench is on the left of the board. The twenty slots fill down the first column and then the second, and stay visible together on desktop. Very short windows arrange them in four columns. Select or drag an item to combine or equip it. Right-click the arena to move the tactician within pickup distance of landed loot, or turn on **Direct pickup** in the round menu to use a click or keyboard. [Layout reference audit](layout-review/REFERENCE_AUDIT.md) · [Final visual polish](layout-review/FINAL_VISUAL_POLISH.md)
 
+Regular orbs and practice supply crates award their scripted contents on pickup. Approaching an anvil or activating it with **Direct pickup** opens the choice tray, where you choose one item. For visual checks run the dev server and open `/roll-academy?loot-gallery=1`. The gallery shows separate ground and reference marks, and replays the drop and pickup animations. [Loot review and source audit](loot-accuracy/LOOT_REVIEW.md)
+
 Other modes include contested practice, reaction drills, rolling to three stars, and a seeded daily challenge. The board, health, opponent behavior, and feedback represent a local training scenario.
 
 ## Set 19.1 preview and art

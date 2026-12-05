@@ -1,9 +1,11 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { canChooseAcademyArmoryItem, canCombineAcademyItems, canEquipAcademyItem, canUseAcademyItem } from '../../lib/roll-academy/item-system';
-import type { AcademyAction, ActionFailure, Session, UnitLocation } from '../../lib/roll-academy/types';
+import type { AcademyAction, AcademyArmoryKind, ActionFailure, Session, UnitLocation } from '../../lib/roll-academy/types';
 import { AcademyAssetImage } from './AcademyArtwork';
+import { AcademyLootArt } from './AcademyLootArt';
+import { armoryLootAppearance } from './academy-loot-appearance';
 import './academy-items.css';
 
 type ItemState = NonNullable<Session['items']>;
@@ -280,6 +282,23 @@ export function AcademyItemBench({ items, input, disabled, motion }: {
   </aside>;
 }
 
+export function AcademyLootChoiceTray({ armoryId, kind, title, instruction, blocked, children }: {
+  armoryId?: string; kind: AcademyArmoryKind; title: string; instruction: string; blocked?: boolean; children: ReactNode;
+}) {
+  const headingId = useId();
+  return <section className="ra2-armory" data-armory-panel={armoryId} data-loot-choice={kind}
+    data-choice-blocked={blocked || undefined} aria-labelledby={headingId}>
+    <header className="ra2-armory-heading">
+      <span className="ra2-armory-emblem" aria-hidden="true">
+        <AcademyLootArt appearance={armoryLootAppearance(kind)} form="inventory" />
+      </span>
+      <h2 id={headingId}>{title}</h2>
+    </header>
+    <p className="ra2-armory-instruction" role={blocked ? 'status' : undefined}>{instruction}</p>
+    <div className="ra2-armory-options">{children}</div>
+  </section>;
+}
+
 export function AcademyArmories({ session, items, disabled, choose }: {
   session: Session; items: ItemState; disabled: boolean; choose: (armoryId: string, itemId: string) => void;
 }) {
@@ -287,6 +306,7 @@ export function AcademyArmories({ session, items, disabled, choose }: {
   const tooltipId = useId();
   const list = useRef<HTMLElement>(null);
   const opened = useRef(new Set<string>());
+  const keyboardChoice = useRef<{ armoryId: string; round: Element | null } | null>(null);
   const [hover, setHover] = useState<SelectionTarget | null>(null);
   const [focus, setFocus] = useState<SelectionTarget | null>(null);
   useLayoutEffect(() => {
@@ -296,41 +316,55 @@ export function AcademyArmories({ session, items, disabled, choose }: {
     opened.current = next;
     const panel = added && group?.querySelector(`[data-armory-panel="${CSS.escape(added)}"]`);
     if (group && panel) {
-      group.scrollTop += Math.max(0, panel.getBoundingClientRect().bottom - group.getBoundingClientRect().bottom);
+      const groupBox = group.getBoundingClientRect();
+      const panelBox = panel.getBoundingClientRect();
+      group.scrollTop += Math.max(0, panelBox.bottom - groupBox.bottom);
+      group.scrollLeft += Math.max(0, panelBox.right - groupBox.right);
+    }
+    const chosen = keyboardChoice.current;
+    if (chosen && !next.has(chosen.armoryId)) {
+      keyboardChoice.current = null;
+      const nextChoice = group?.querySelector<HTMLButtonElement>('[data-armory-option]:not(:disabled)');
+      const itemBench = chosen.round?.querySelector<HTMLButtonElement>('[data-academy-item]:not(:disabled)');
+      (nextChoice ?? itemBench)?.focus();
     }
   }, [items.armories]);
   const active = items.armories.filter((armory) => armory.status === 'open');
   const tip = disabled ? null : focus ?? hover;
+  const full = items.inventory.length >= items.inventoryCapacity;
   if (active.length === 0) return null;
   return <section ref={list} className="ra2-armories" aria-label={tx('Scenario choice boxes', 'Rương chọn trang bị theo kịch bản')}>
-    {active.map((armory) => <div className="ra2-armory ra2-rail" key={armory.id} data-armory-panel={armory.id}>
-      <h2>{locName({ name: armory.label, nameEn: armory.labelEn })}</h2>
-      <p>{items.inventory.length >= items.inventoryCapacity
-        ? itemActionMessage('itemCapacity')
-        : tx('Choose one · scenario reward', 'Chọn một · phần thưởng kịch bản')}</p>
-      <div className="ra2-armory-options">
+    {active.map((armory) => <AcademyLootChoiceTray key={armory.id} armoryId={armory.id} kind={armory.kind}
+      title={locName({ name: armory.label, nameEn: armory.labelEn })} blocked={full}
+      instruction={full ? itemActionMessage('itemCapacity') ?? '' : tx('Choose one item', 'Chọn một trang bị')}>
         {armory.options.map((itemId) => {
           const optionId = `${armory.id}:${itemId}`;
           const definition = items.definitions[itemId];
+          const label = definition ? locName(definition) : itemId;
           const preview = canChooseAcademyArmoryItem(session, armory.id, itemId);
           const examining = tip?.id === optionId && definition;
           return <div className="ra2-armory-option" key={itemId}>
-            <button type="button" className="ra2-gear-item" data-armory-option={optionId} data-item-category={definition?.category}
+            <button type="button" className="ra2-armory-option-card" data-armory-option={optionId} data-item-category={definition?.category}
               data-can-choose={preview.ok} disabled={disabled}
-              aria-label={tx('Choose {item}', 'Chọn {item}', { item: definition ? locName(definition) : itemId })}
+              aria-label={tx('Choose {item}', 'Chọn {item}', { item: label })}
               aria-describedby={examining ? tooltipId : undefined}
-              onClick={() => choose(armory.id, itemId)}
+              onClick={(event) => {
+                if (event.detail === 0 && preview.ok) {
+                  keyboardChoice.current = { armoryId: armory.id, round: event.currentTarget.closest('.ra2-round') };
+                }
+                choose(armory.id, itemId);
+              }}
               onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHover(tooltipAt(optionId, event.currentTarget)); }}
               onPointerLeave={() => setHover(null)}
               onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setFocus(tooltipAt(optionId, event.currentTarget)); }}
               onBlur={() => setFocus(null)}>
               <AcademyItemIcon definition={definition} />
+              <span className="ra2-armory-option-name">{label}</span>
             </button>
             {examining && tip && <ItemDetails id={tooltipId} tip={tip} detail={definition}
               note={preview.ok ? undefined : itemActionMessage(preview.reason)} />}
           </div>;
         })}
-      </div>
-    </div>)}
+    </AcademyLootChoiceTray>)}
   </section>;
 }

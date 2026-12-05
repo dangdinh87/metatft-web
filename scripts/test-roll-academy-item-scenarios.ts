@@ -7,9 +7,27 @@ import { applyAction, createSession, getPoolSnapshot } from '../src/lib/roll-aca
 import { buildReport, comparisonKey } from '../src/lib/roll-academy/report';
 import { SET19_ACADEMY_RULES as rules } from '../src/lib/roll-academy/rules';
 import { recordAcademySession } from '../src/components/roll-academy/academy-storage';
+import { armoryLootAppearance, LOOT_APPEARANCES, rewardLootAppearance } from '../src/components/roll-academy/academy-loot-appearance';
 
 const roster = getAcademyRoster();
 const catalog = getAcademyItemCatalog(rules);
+
+test('loot art distinguishes four orb tiers, three anvils, and two chests without reclassifying scripted supply crates', () => {
+  const shapes = Object.values(LOOT_APPEARANCES).map(({ shape }) => shape);
+  assert.equal(shapes.filter(shape => shape === 'orb').length, 4);
+  assert.equal(shapes.filter(shape => shape === 'anvil').length, 3);
+  assert.equal(shapes.filter(shape => shape === 'chest').length, 2);
+  const armoryKinds = ['component', 'completed', 'artifact', 'radiant'] as const;
+  assert.deepEqual(armoryKinds.map(armoryLootAppearance), ['anvil-component', 'anvil-completed', 'anvil-artifact', 'chest-radiant']);
+
+  const preset = REALISTIC_PRESETS.find(entry => entry.id === 'arena-loot');
+  assert.ok(preset);
+  const session = createSession(rules, roster, buildRealisticScenario(rules, roster, catalog, realisticDraft(preset)));
+  assert.ok(session.items);
+  assert.deepEqual(Object.fromEntries(session.items.orbs.map(orb => [orb.id, rewardLootAppearance(orb)])), {
+    'gold-0': 'orb-gold', 'carry-1': 'orb-blue', 'frontline-2': 'training-crate', 'variation-3': 'orb-silver', 'tools-4': 'training-crate',
+  });
+});
 
 test('the practice catalog projects only exact Set 19 identities and well-formed unique recipes', () => {
   assert.ok(catalog.length >= 100);

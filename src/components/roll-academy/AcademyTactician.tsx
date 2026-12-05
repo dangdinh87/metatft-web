@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { findAcademyLootContacts, getAcademyLootPose, layoutAcademyLoot, type ArenaLootDrop } from '../../lib/roll-academy/arena-loot';
@@ -8,6 +8,8 @@ import {
 } from '../../lib/roll-academy/arena-movement';
 import { academyArenaDepth, academyArenaPointFromProjectedClient, projectAcademyArenaPoint } from '../../lib/roll-academy/arena-projection';
 import type { Session } from '../../lib/roll-academy/types';
+import { AcademyGroundLoot } from './AcademyLootArt';
+import { armoryLootAppearance, lootPalette, rewardLootAppearance } from './academy-loot-appearance';
 import './academy-arena.css';
 
 const COLLECTION_MS = 240;
@@ -267,15 +269,17 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
   return <div ref={overlay} className="ra3-arena-play" data-motion={motion} hidden={hidden}>
     <div ref={marker} className="ra3-waypoint" aria-hidden="true" hidden />
     {drops.map(drop => {
-      const orb = items.orbs.find(entry => entry.id === drop.id);
-      const armory = items.armories.find(entry => entry.id === drop.id);
-      if (!orb && !armory) return null;
-      const prize = armory ? 'armory' : orb?.reward.gold && orb.reward.itemIds.length ? 'mixed'
-        : orb?.reward.gold ? 'gold' : orb?.reward.itemIds.some(id => items.definitions[id]?.category !== 'component') ? 'gear' : 'item';
-      const name = locName({ name: armory?.label ?? orb!.label, nameEn: armory?.labelEn ?? orb?.labelEn });
+      const armory = drop.kind === 'armory' ? items.armories.find(entry => entry.id === drop.id) : undefined;
+      const orb = drop.kind !== 'armory' ? items.orbs.find(entry => entry.id === drop.id) : undefined;
+      const loot = armory ?? orb;
+      if (!loot) return null;
+      const appearance = armory ? armoryLootAppearance(armory.kind) : rewardLootAppearance(orb!);
+      const { glow } = lootPalette(appearance);
+      const name = locName({ name: loot.label, nameEn: loot.labelEn });
       const label = armory ? tx('Open {name}', 'Mở {name}', { name }) : tx('Collect {name}', 'Nhận {name}', { name });
       const enabled = direct && !blocked && session.status === 'active' && session.elapsedMs >= drop.restAtMs && available(items, drop);
-      return <div key={drop.id} className="ra3-drop" data-arena-drop={drop.id} data-phase="waiting" data-prize={prize}
+      return <div key={drop.id} className="ra3-drop" data-arena-drop={drop.id} data-phase="waiting" data-loot-appearance={appearance}
+        data-loot-interaction={armory ? 'choice' : 'reward'} style={{ '--loot-accent': glow } as CSSProperties}
         data-x={drop.position.x} data-y={drop.position.y} data-screen-x={drop.screen.x} data-screen-y={drop.screen.y}>
         <span className="ra3-drop-shadow" aria-hidden="true" />
         <button type="button" className="ra3-drop-button" aria-label={label} title={enabled ? label : undefined}
@@ -286,12 +290,7 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
             latest.current.receivedAt = performance.now();
             wake.current?.();
           }}>
-          <span className="ra3-drop-spark" aria-hidden="true" />
-          <svg className="ra3-drop-art" viewBox="0 0 28 28" aria-hidden="true">
-            {drop.kind === 'orb'
-              ? <><circle cx="14" cy="14" r="10" /><path d="M14 7l2 4.9L21 14l-5 2.1L14 21l-2-4.9L7 14l5-2.1Z" /></>
-              : <><path d="M4 11h20v12H4zM4 11l2-5h16l2 5M14 6v9M9 23v-3m10 3v-3" /><path d="M12 12h4v5h-4z" /></>}
-          </svg>
+          <AcademyGroundLoot appearance={appearance} />
         </button>
       </div>;
     })}

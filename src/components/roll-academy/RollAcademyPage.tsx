@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { getAcademyRoster } from '../../data/roll-academy';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -28,12 +28,20 @@ import './roll-academy.css';
 type Session = ReturnType<typeof createSession>;
 type Action = Parameters<typeof applyAction>[1];
 const URGENT_MS = 10_000;
+const LootGallery = import.meta.env.DEV ? lazy(() => import('./AcademyLootGallery')) : null;
 
 /** Chromium's Keyboard Lock: in full screen Esc reaches the page (menu / pause) instead of leaving full screen; holding Esc still leaves. */
 type KeyboardLock = { lock?: (codes: string[]) => Promise<void>; unlock?: () => void };
 const keyboardLock = (): KeyboardLock | undefined => (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard;
 
 export function RollAcademyPage({ preset }: { preset?: AcademyPreset }) {
+  if (LootGallery && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('loot-gallery') === '1') {
+    return <Suspense><LootGallery /></Suspense>;
+  }
+  return <RollAcademySessionPage preset={preset} />;
+}
+
+function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
   const championName = useAcademyNames();
   const { locale } = useLanguage();
   const activeSet = useActiveSetNumber();

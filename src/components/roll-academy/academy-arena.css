@@ -18,11 +18,7 @@
   border-radius:1px; rotate:45deg; background:#ebffcf; box-shadow:0 0 4px #82d7a588;
 }
 
-.ra3-drop { --loot-accent:#7ed7ff; --loot-mid:#266aa8; width:0; height:0; }
-.ra3-drop[data-prize="gold"] { --loot-accent:#ffdb79; --loot-mid:#8b601b; }
-.ra3-drop[data-prize="gear"] { --loot-accent:#ffa276; --loot-mid:#8c4935; }
-.ra3-drop[data-prize="mixed"] { --loot-accent:#98ffe3; --loot-mid:#32876c; }
-.ra3-drop[data-prize="armory"] { --loot-accent:#dfb6ff; --loot-mid:#6d469c; }
+.ra3-drop { --loot-accent:#a4d7db; width:0; height:0; }
 .ra3-drop[data-phase="waiting"],.ra3-drop[data-phase="collected"] { visibility:hidden; }
 .ra3-drop-shadow {
   position:absolute; display:block; left:-15px; top:-5px; width:30px; height:10px; border-radius:50%;
@@ -34,24 +30,14 @@
   border:1px solid color-mix(in srgb,var(--loot-accent) 55%,transparent);
 }
 .ra3-drop-button {
-  position:absolute; bottom:0; left:0; width:clamp(29px,3.3vh,37px); height:clamp(29px,3.3vh,37px);
-  display:grid; place-items:center; padding:2px; transform:translate(-50%,calc(2px - var(--loot-height,0px)));
+  position:absolute; bottom:0; left:0; width:clamp(40px,5vh,58px); height:clamp(40px,5vh,58px);
+  display:grid; place-items:center; padding:0; transform:translate(-50%,calc(7px - var(--loot-height,0px)));
   isolation:isolate; border:0; border-radius:50%; background:none; color:var(--loot-accent);
   pointer-events:none;
 }
 .ra3-arena-play .ra3-drop-button:disabled { opacity:1; }
 .ra3-drop-button:not(:disabled) { pointer-events:auto; cursor:pointer; }
 .ra3-drop-button:not(:disabled):hover,.ra3-drop-button:focus-visible { filter:brightness(1.25); }
-.ra3-drop-spark {
-  position:absolute; z-index:-1; inset:-3px; border-radius:50%;
-  background:radial-gradient(ellipse,var(--loot-accent),transparent 68%); opacity:.38;
-}
-.ra3-drop-art {
-  width:100%; height:100%; fill:var(--loot-mid); stroke:currentColor; stroke-width:1.75; stroke-linejoin:round;
-  filter:drop-shadow(0 1px 2px #080918) drop-shadow(0 0 2px var(--loot-accent));
-}
-.ra3-drop[data-prize="gold"] .ra3-drop-art path,.ra3-drop[data-prize="item"] .ra3-drop-art path,
-.ra3-drop[data-prize="gear"] .ra3-drop-art path,.ra3-drop[data-prize="mixed"] .ra3-drop-art path { fill:currentColor; }
 .ra3-drop[data-full="true"] .ra3-drop-shadow { background:#7d190b; border-color:#ffb092; outline:1px solid #ffb092; }
 .ra3-arena-play[data-motion="true"] .ra3-drop[data-phase="bouncing"] .ra3-drop-shadow::after {
   content:""; position:absolute; inset:0; border:1px solid var(--loot-accent); border-radius:inherit;

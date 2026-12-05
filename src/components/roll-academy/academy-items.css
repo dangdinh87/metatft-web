@@ -31,16 +31,47 @@
 .ra2-gear-item[data-consumable-effect="golden-item-remover"] { border-color:#c49c5b; }
 .ra2-gear-item[data-consumable-effect="reforger"] { border-color:#799aab; }
 .ra2-armories {
-  display:flex; flex-direction:column; gap:4px; flex:none;
-  max-height:min(28vh,190px); overflow:hidden auto; scrollbar-width:thin;
+  display:flex; flex-direction:column; gap:6px; flex:none;
+  max-height:min(33vh,224px); overflow:hidden auto; scrollbar-width:thin;
 }
-.ra2-armory { flex:none; align-self:stretch; max-height:none; overflow:visible; background:#161b2a; border:1px solid #997d53; }
-.ra2-armory h2 { color:#f5dba3; }
-.ra2-armory-options { display:flex; flex-wrap:wrap; gap:3px; padding:0 3px 3px; }
+.ra2-armory[data-loot-choice],
+.ra2-round[data-graphics] .ra2-armory[data-loot-choice] {
+  --choice-accent:#d6b37c; --choice-rule:#866746;
+  display:grid; align-content:start; gap:5px; min-width:0; flex:none; padding:6px;
+  border:1px solid var(--choice-rule); border-radius:3px; color:#f2e8d7;
+  background:linear-gradient(150deg,#31271f,#131a1b 72%); box-shadow:inset 0 0 0 2px #0a1012ac;
+}
+.ra2-armory[data-loot-choice="component"] { --choice-accent:#aedbd5; --choice-rule:#547f79; }
+.ra2-armory[data-loot-choice="radiant"] { --choice-accent:#fff0ba; --choice-rule:#ac9251; }
+.ra2-armory[data-loot-choice="artifact"] { --choice-accent:#e1c5fa; --choice-rule:#9277a5; }
+.ra2-armory[data-loot-choice="support"] { --choice-accent:#b7ebd4; --choice-rule:#58866e; }
+.ra2-armory[data-loot-choice="special"] { --choice-accent:#f6cca2; --choice-rule:#9e7652; }
+.ra2-armory-heading {
+  display:grid; grid-template-columns:24px minmax(0,1fr); align-items:center; gap:5px;
+  padding-bottom:3px; border-bottom:1px solid color-mix(in srgb,var(--choice-rule),transparent 32%);
+}
+.ra2-armory-heading h2 { margin:0; color:var(--choice-accent); font-size:12px; font-weight:720; line-height:1.2; overflow-wrap:anywhere; }
+.ra2-armory-emblem { display:grid; width:24px; height:24px; place-items:center; color:var(--choice-accent); }
+.ra2-armory-emblem > * { width:100%; max-height:100%; }
+.ra2-armory-instruction { margin:0; color:#e1d5c1; font-size:11px; line-height:1.25; }
+.ra2-armory[data-choice-blocked="true"] .ra2-armory-instruction { color:#ffcebe; }
+.ra2-armory-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,44px),1fr)); gap:4px; }
 .ra2-armory-option { display:contents; }
-.ra2-armory-option .ra2-gear-item { width:clamp(24px,2.3vw,34px); }
-.ra2-armory-option .ra2-gear-item[data-can-choose="true"]:hover { border-color:#9beab6; }
-.ra2-armory-option .ra2-gear-item[data-can-choose="false"] { border-color:#d18072; }
+.ra2-armory-option-card {
+  display:grid; align-content:start; justify-items:center; gap:3px; min-width:0; min-height:52px;
+  padding:4px 2px 3px; border:1px solid var(--choice-rule); border-radius:3px;
+  background:linear-gradient(#27312f,#191c1c); color:#f2e8d7; line-height:1.15; text-align:center;
+  cursor:pointer; touch-action:manipulation;
+}
+.ra2-armory-option-card > .ra2-item-icon { width:28px; height:28px; border:1px solid #807262; }
+.ra2-armory-option-name {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  min-width:0; font-size:10px; font-weight:600; overflow-wrap:anywhere;
+}
+.ra2-armory-option-card:not(:disabled):hover { background:#37443b; border-color:var(--choice-accent); }
+.ra2-armory-option-card:focus-visible { outline:2px solid #fff0bd; outline-offset:-2px; }
+.ra2-armory-option-card[data-can-choose="false"] { border-color:#b8796b; background:#352820; }
+.ra2-armory-option-card:disabled { cursor:default; opacity:.55; }
 .ra2-armory-hint { color:#ffc4b6; }
 .ra2-gear-tooltip {
   position:fixed; z-index:15; display:grid; gap:3px; width:min(290px,calc(100vw - 12px));
@@ -89,7 +120,10 @@
   .ra2-gear-item { width:26px; flex:none; }
   .ra2-gear .ra2-gear-selection { display:none; }
   .ra2-field:has(.ra2-armories) { grid-template-rows:26px auto auto auto minmax(0,1fr); }
-  .ra2-field:has(.ra2-armories) .ra2-armories { grid-row:3; flex-direction:row; gap:4px; }
+  .ra2-field:has(.ra2-armories) .ra2-armories {
+    grid-row:3; flex-direction:row; max-height:min(26vh,156px); overflow:auto; scrollbar-width:thin;
+  }
+  .ra2-armories .ra2-armory[data-loot-choice] { width:min(270px,100%); }
   .ra2-field:has(.ra2-armories) .ra2-gear { grid-row:4; }
   .ra2-field:has(.ra2-armories) .ra2-arena { grid-row:5; }
 }
