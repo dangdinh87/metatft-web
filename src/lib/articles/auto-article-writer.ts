@@ -85,7 +85,8 @@ export interface GeminiCallOptions {
 
 /** One JSON answer from the first model that responds; throws with the last error. */
 export async function callGemini(apiKey: string, system: string, user: string, opts: GeminiCallOptions = {}): Promise<string> {
-  let lastError = 'no model answered';
+  // Every model's reason, so a failure says whether it was quota (429), overload (503) or a bad request
+  const errors: string[] = [];
   for (const model of MODELS) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 150_000);
@@ -109,7 +110,8 @@ export async function callGemini(apiKey: string, system: string, user: string, o
         }
       );
       if (!res.ok) {
-        lastError = `${model} ${res.status}`;
+        const reason = (await res.text().catch(() => '')).match(/"message":\s*"([^"]{0,120})/)?.[1] ?? '';
+        errors.push(`${model} ${res.status}${reason ? ` (${reason})` : ''}`);
         continue;
       }
       const data = (await res.json()) as GeminiResponse;
@@ -118,14 +120,14 @@ export async function callGemini(apiKey: string, system: string, user: string, o
         .map((p) => p.text)
         .join('');
       if (text) return text;
-      lastError = `${model} empty answer`;
+      errors.push(`${model} empty answer`);
     } catch (err) {
-      lastError = `${model} ${err instanceof Error ? err.message : String(err)}`;
+      errors.push(`${model} ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       clearTimeout(timer);
     }
   }
-  throw new Error(`Gemini failed: ${lastError}`);
+  throw new Error(`Gemini failed: ${errors.join('; ') || 'no model answered'}`);
 }
 
 const words = (text: string) => text.toLowerCase().match(/[\p{L}]+/gu) ?? [];

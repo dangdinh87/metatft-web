@@ -12,7 +12,8 @@ import {
   localizeArticleMeta,
 } from '../../content/articles/articles-index';
 import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/article-types';
-import { fetchAutoArticle, registerTranslatedTitles, useAllArticles } from './use-all-articles';
+import { fetchAutoArticle, fetchMidPatchAddenda, registerTranslatedTitles, useAllArticles } from './use-all-articles';
+import { mergeMidPatchAddenda, type MidPatchAddendum } from '../../lib/articles/midpatch-addendum-merge';
 import { readingMinutes, renderArticleMarkdown, youtubeEmbedUrl } from '../../lib/articles/article-markdown';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -149,7 +150,24 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
     };
   }, [slug, bundled, locale]);
 
-  const rendered = useMemo(() => (body ? renderArticleMarkdown(body, { entityIcon: articleEntityIcon }) : null), [body]);
+  // Mid-patch (B/C patch) sections added after publishing, in the body's language; patch articles only
+  const [addenda, setAddenda] = useState<MidPatchAddendum[]>([]);
+  const bodyLang = translated && locale !== 'vi' ? locale : 'vi';
+  const isPatchArticle = baseMeta?.category === 'patch';
+  useEffect(() => {
+    setAddenda([]);
+    if (!isPatchArticle) return;
+    let alive = true;
+    fetchMidPatchAddenda(slug, bodyLang).then((items) => alive && setAddenda(items));
+    return () => {
+      alive = false;
+    };
+  }, [slug, bodyLang, isPatchArticle]);
+
+  const rendered = useMemo(
+    () => (body ? renderArticleMarkdown(mergeMidPatchAddenda(body, addenda), { entityIcon: articleEntityIcon }) : null),
+    [body, addenda]
+  );
   // Same category first, then newest
   const related = useMemo(() => {
     const others = articles.filter((a) => a.slug !== slug && !a.unfeatured);

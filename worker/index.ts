@@ -10,7 +10,8 @@ import {
 } from '../src/lib/articles/article-server-data';
 import { runAutoTranslationStep } from '../src/lib/articles/auto-article-translation-step';
 import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
-import { runPatchNotesWatch } from '../src/lib/articles/riot-patch-notes-watch';
+import { runPatchNotesCron } from '../src/lib/articles/patch-notes-cron';
+import { getMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
 import { runDistribution } from '../src/lib/distribution/run';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
 import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
@@ -566,11 +567,30 @@ app.get('/api/news/articles/:slug', async (c) => {
   return c.json(article, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
 });
 
+// Mid-patch (B/C patch) sections of a patch article, in ?lang= (only sections written in that language)
+app.get('/api/news/midpatch/:slug', async (c) => {
+  const slug = c.req.param('slug');
+  if (!/^[a-z0-9-]{1,101}$/.test(slug)) return c.json({ items: [] }, 404);
+  const items = await getMidPatchAddenda(createD1Adapter(c.env.DB), slug, newsLang(c.req.query('lang')));
+  return c.json({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
+});
+
 // Runs the auto-article pipeline now (the cron does it every 15 min). ?key= forces one Riot post.
 app.post('/api/news/sync', async (c) => {
   const expected = c.env.ADMIN_SYNC_TOKEN;
   if (!expected || (c.req.header('authorization') || '') !== `Bearer ${expected}`) {
     return c.json({ error: 'Forbidden' }, 403);
+  }
+  // ?patch=1: run the Riot patch notes watch + mid-patch sections now (same as the 30-min cron)
+  if (c.req.query('patch')) {
+    const env = c.env;
+    return c.json(
+      await runPatchNotesCron(createD1Adapter(env.DB), {
+        geminiKey: env.GEMINI_API_KEY?.trim(),
+        siteOrigin: env.SITE_URL || 'https://metatft.cc',
+        notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
+      })
+    );
   }
   // ?translate=1: run only the translation step (up to ?jobs=, default 2) instead of writing articles
   if (c.req.query('translate')) {
@@ -1345,11 +1365,13 @@ export default {
     // News runs on its own promise: a slow or dead match crawl must not delay new articles
     const tickSlot = Math.floor((controller.scheduledTime || Date.now()) / CRON_TICK_MS);
     const slowTick = tickSlot % SLOW_JOB_EVERY_TICKS === 0;
-    // Riot patch notes + mid-patch (B/C patch) watch: Telegram ping to the owner, own promise
+    // Riot patch notes in every locale + mid-patch (B/C patch) sections for /news: Telegram to the owner, own promise
     if (slowTick) ctx.waitUntil(
-      runPatchNotesWatch(createD1Adapter(env.DB), (html) =>
-        sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html)
-      ).catch(() => undefined)
+      runPatchNotesCron(createD1Adapter(env.DB), {
+        geminiKey: env.GEMINI_API_KEY?.trim(),
+        siteOrigin: env.SITE_URL || 'https://metatft.cc',
+        notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
+      }).catch(() => undefined)
     );
     if (slowTick) ctx.waitUntil(
       runAutoNewsPipeline(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim() })

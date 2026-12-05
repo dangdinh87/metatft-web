@@ -42,7 +42,7 @@ const LANGUAGE_NAME: Record<TranslatedLang, string> = {
  * Game terms that are not entity names, Vietnamese → English (Riot's en-us wording). The model
  * uses Riot's official term of the target region; the English one pins down the meaning.
  */
-const TERMS: Array<[string, string]> = [
+export const TERMS: Array<[string, string]> = [
   ['Đấu Trường Chân Lý / ĐTCL', 'Teamfight Tactics / TFT'],
   ['Nhạc Hội Muôn Màu', 'Prismatic Tour (Set 19 name)'],
   ['Đại Ngàn Kỳ Bí', 'Enchanted Wilds (Set 18 name; never Prismatic Tour, which is Set 19)'],
@@ -106,7 +106,7 @@ const OFFICIAL: Record<TranslatedLang, Array<[string, string]>> = {
 const entityGlossaryCache = new Map<string, Array<[string, string]>>();
 
 /** Vietnamese → target-language official names of every champion, trait, item and augment of Sets 18–19. */
-async function entityNames(lang: TranslatedLang): Promise<Array<[string, string]>> {
+export async function entityNames(lang: TranslatedLang): Promise<Array<[string, string]>> {
   const cached = entityGlossaryCache.get(lang);
   if (cached) return cached;
   const out = new Map<string, string>();
@@ -120,6 +120,8 @@ async function entityNames(lang: TranslatedLang): Promise<Array<[string, string]
     };
     const d = bundle.data;
     for (const c of d.champions) pick(c.name, c.nameEn, table?.champions[c.apiName]?.name);
+    // Ability names too (a localized one only when the locale table has it, else English)
+    for (const c of d.champions) pick(c.ability?.name, c.ability?.nameEn, table?.champions[c.apiName]?.abilityName);
     for (const t of d.traits) pick(t.name, t.nameEn, table?.traits[t.apiName]?.name);
     for (const i of d.items) pick(i.name, i.nameEn, table?.items[i.apiName]?.name);
     for (const a of d.augments) pick(a.name, a.nameEn, table?.augments[a.apiName]?.name);
@@ -233,6 +235,31 @@ function missingOfficialNames(source: string, out: string, lang: TranslatedLang)
 }
 
 /** Why a translation must not be stored ([] = fine). Exported for tests. */
+/** Unit word right after each number on both sides of every "⇒" ("1240 SMPT ⇒ 1160 SMPT" → SMPT, SMPT). */
+function arrowUnits(text: string): Array<[string, string]> {
+  const re = /\d[\d.,/%]*\s*([^\s\d⇒;|:()]*)\s*⇒\s*[^\s\d⇒;|]*\s?\d[\d.,/%]*\s*([^\s\d⇒;|:()]*)/g;
+  return [...text.matchAll(re)].map((m) => [m[1], m[2]]);
+}
+
+/**
+ * Catches a stat that changes meaning inside one change, e.g. zh-tw "1240 物理傷害 ⇒ 1160 魔法傷害" for
+ * "1240 SMPT ⇒ 1160 SMPT". Only flags pairs whose source unit is the same on both sides and whose
+ * translation names two different, non-empty units (dropping a repeated unit is fine).
+ */
+export function arrowUnitFlips(source: string, out: string): string[] {
+  const a = arrowUnits(source);
+  const b = arrowUnits(out);
+  if (a.length !== b.length) return [];
+  const flips: string[] = [];
+  a.forEach(([l, r], i) => {
+    const [tl, tr] = b[i];
+    // "segundo ⇒ segundos", "second ⇒ seconds": plural forms are the same unit
+    const same = tl.startsWith(tr) || tr.startsWith(tl);
+    if (l && l === r && tl && tr && !same) flips.push(`${tl} ⇒ ${tr}`);
+  });
+  return flips;
+}
+
 export function translationProblems(source: string, out: string, lang?: TranslatedLang): string[] {
   const problems: string[] = [];
   const wrongLanguage = lang ? languageProblem(lang, out) : null;
@@ -267,6 +294,13 @@ export function translationProblems(source: string, out: string, lang?: Translat
   if (la !== linkTargets(out).join(' ')) problems.push('link targets changed (they must stay identical)');
   const arrows = (s: string) => (s.match(/⇒/g) ?? []).length;
   if (arrows(source) !== arrows(out)) problems.push(`"⇒": ${arrows(source)} in the source, ${arrows(out)} in the translation`);
+  const unitFlips = arrowUnitFlips(source, out);
+  if (unitFlips.length) {
+    problems.push(
+      `a "⇒" change has different stat words on its two sides where the source has the same one (${unitFlips.slice(0, 3).join('; ')}). ` +
+        'SMPT is AP (ability power, magic), SMCK is AD (attack damage, physical): keep the same stat on both sides'
+    );
+  }
   const outNums = new Map<string, number>();
   for (const n of numbers(out)) outNums.set(n, (outNums.get(n) ?? 0) + 1);
   const missing: string[] = [];

@@ -15,6 +15,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { langFromPathname, type SiteLang } from '../../lib/seo/site-config';
 import { applyClientSeoLazy, registerLocalizedArticleMetaLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { parseSitePath } from '../../lib/seo/site-routes';
+import type { MidPatchAddendum } from '../../lib/articles/midpatch-addendum-merge';
 
 /** The page's language (fixed per page load; switching languages reloads). */
 function pageLang(): SiteLang {
@@ -83,6 +84,18 @@ export function useAllArticles(): { articles: readonly ArticleMeta[]; ready: boo
 }
 
 /** Body + metadata of an auto-written article, or null when the slug is unknown. */
+/** Mid-patch (B/C patch) sections of a patch article in `lang` ([] when none or offline). */
+export async function fetchMidPatchAddenda(slug: string, lang: SiteLang): Promise<MidPatchAddendum[]> {
+  try {
+    const res = await fetch(`/api/news/midpatch/${encodeURIComponent(slug)}?lang=${lang}`);
+    if (!res.ok) return [];
+    const data = (await res.json()) as { items?: MidPatchAddendum[] };
+    return Array.isArray(data.items) ? data.items : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchAutoArticle(
   slug: string,
   lang: SiteLang = 'vi'
