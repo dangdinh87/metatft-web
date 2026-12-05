@@ -1254,13 +1254,14 @@ interface CompLedgerRowProps {
 }
 
 /** Shared column layout so the table header and every comp row line up. */
-// Name/traits column takes the slack, units get a fixed 468px (fits 10 tiles + divider), stats stay auto.
-// The full table needs ~1150px (240 + 468 + 388 + gaps + padding), so it starts at xl (1280px).
+// Name/traits column takes the slack, units get up to 610px (10 tiles of 60px, names in full), stats stay
+// auto: on xl they stack 2×2 above the buttons (~150px), so the full row fits the 1080px page.
 // From lg (1024px) name and units share a line and the stat strip spans below; under lg each row
 // stacks: name, units, stats.
 const COMP_ROW_GRID =
-  'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_500px] xl:grid-cols-[minmax(240px,1fr)_500px_auto] items-center gap-x-4 gap-y-2';
-const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
+  'grid grid-cols-1 lg:grid-cols-[minmax(220px,1fr)_minmax(0,610px)] xl:grid-cols-[minmax(220px,1fr)_minmax(0,610px)_auto] items-center gap-x-4 gap-y-2';
+// xl: the four stats sit 2×2 above the buttons, so the lineup gets the width for full names
+const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(2,60px)] xl:gap-x-3 xl:gap-y-1';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 /** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
 const DIM_WHEN_OTHER_OPEN =
@@ -1340,7 +1341,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       // Hover only adds the gold ring and a faint fill lift; it never changes the content's colours.
       // From lg up, rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights),
       // which is what keeps the open/close height animation cheap with ~50 rows on the page.
-      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_143px] xl:[contain-intrinsic-size:auto_123px]${
+      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_150px] xl:[contain-intrinsic-size:auto_131px]${
         isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
       }`}
     >
@@ -1446,8 +1447,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
         {/* Lineup: core units, then the swappable ones (a wider gap and a slight fade, no labels: the owner
             dropped "Tướng chính / Có thể thay" so rows sit shorter) */}
-        <div className="flex items-end gap-4 overflow-x-auto xl:overflow-visible min-w-0">
-          <div className="flex items-end gap-1 shrink-0">
+        {/* Top-aligned: a two-line name ("Miss Fortune") hangs below instead of lifting its portrait */}
+        <div className="flex items-start gap-4 overflow-x-auto xl:overflow-visible min-w-0">
+          <div className="flex items-start gap-1 shrink-0">
             {coreUnits.map((u) => (
               <ChampPortrait
                 key={`${u.champId}-${u.row}-${u.col}`}
@@ -1463,7 +1465,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             ))}
           </div>
           {flexUnits.length > 0 && (
-            <div className="flex items-end gap-1 shrink-0">
+            <div className="flex items-start gap-1 shrink-0">
               {flexUnits.map((u) => (
                 <ChampPortrait
                   key={`${u.champId}-${u.row}-${u.col}`}
@@ -1484,7 +1486,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         {/* KPIs + actions (spans the row on lg, its own column on xl). The stats keep their natural
             width; on narrow phones the action buttons wrap to their own line instead of squeezing
             the numbers into each other. */}
-        <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
+        <div className="flex flex-wrap items-center justify-between xl:flex-col xl:flex-nowrap xl:items-end xl:justify-center gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
           {/* Hidden, not removed, on xl when an owner-picked comp has no reliable sample: it still holds the third
               column's width so the lineup lines up with other rows. Below xl it collapses with the buttons. */}
           {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist */}

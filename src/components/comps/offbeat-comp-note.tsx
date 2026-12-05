@@ -61,8 +61,17 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
   const sigUnit = offbeat.signature ? champById.get(offbeat.signature.unit) : undefined;
   const sigItem = offbeat.signature ? itemById.get(offbeat.signature.item) : undefined;
   return (
-    <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-snug text-[#D1D5DB] ${className}`}>
-      <span>{lang === 'en' ? offbeat.hookEn : offbeat.hook}</span>
+    <p className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] leading-snug text-[#D1D5DB] ${className}`}>
+      {/* The hook reads as a headline (Oswald), its big number in the DỊ strip's violet */}
+      <span className="font-tft-display text-[17px] leading-tight text-[#F3F4F6]">
+        {(lang === 'en' ? offbeat.hookEn : offbeat.hook).split(/(\d[\d.,]{2,}\d)/).map((part, i) =>
+          i % 2 === 1 ? (
+            <span key={i} className="text-[#C4B5FD]">{part}</span>
+          ) : (
+            part
+          )
+        )}
+      </span>
       {/* Our TikTok guide: a link inside the clickable row header, so it must not toggle the row */}
       {offbeat.videoUrl && (
         <a
@@ -70,10 +79,11 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-1.5 font-semibold text-[#E5E7EB] hover:text-white underline decoration-white/30 underline-offset-[3px] hover:decoration-white/70 transition-colors"
+          // A quiet filled pill (no outline): the same weight as the row's other secondary actions
+          className="h-7 px-2.5 rounded-[6px] inline-flex items-center gap-1.5 bg-white/[0.08] hover:bg-white/[0.13] text-[12px] font-semibold text-[#F3F4F6] transition-colors"
         >
-          <SocialMark id="tiktok" size={14} />
-          {tx('Video guide', 'Video hướng dẫn')}
+          <SocialMark id="tiktok" size={13} />
+          {tx('Watch the guide', 'Xem video hướng dẫn')}
         </a>
       )}
       {stats && sigUnit && sigItem && (
