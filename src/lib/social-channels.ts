@@ -20,13 +20,16 @@ export interface SocialChannel {
   action: readonly [string, string];
   /** Only listed on the Vietnamese site. */
   viOnly?: boolean;
+  /** A group invite (chat community), not a MetaTFT.cc profile page: Choncc invites new visitors to
+   *  these, and they stay out of Organization.sameAs. */
+  invite?: boolean;
 }
 
 export const SOCIAL_CHANNELS: readonly SocialChannel[] = [
   { id: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@metatft.cc', handle: '@metatft.cc', action: ['Follow', 'Theo dõi'] },
   { id: 'youtube', name: 'YouTube', url: null, action: ['Subscribe', 'Đăng ký'] },
-  { id: 'discord', name: 'Discord', url: null, action: ['Join', 'Tham gia'] },
-  { id: 'zalo', name: 'Zalo', url: 'https://zalo.me/g/e19m23cafyjgik3qnvru', action: ['Join group', 'Vào nhóm'], viOnly: true },
+  { id: 'zalo', name: 'Zalo', url: 'https://zalo.me/g/e19m23cafyjgik3qnvru', action: ['Join group', 'Vào nhóm'], viOnly: true, invite: true },
+  { id: 'discord', name: 'Discord', url: 'https://discord.gg/VgcUgFGXd', action: ['Join', 'Tham gia'], invite: true },
 ];
 
 /** Live channels for one site language (Zalo only in Vietnamese). */
@@ -35,9 +38,9 @@ export function socialChannelsFor(lang: SiteLang): SocialChannel[] {
 }
 
 /**
- * Every live channel URL (all languages), for Organization.sameAs. Zalo is left out: its link is a
- * group invite, not a MetaTFT.cc profile page, so it is not "the same entity".
+ * Every live channel URL (all languages), for Organization.sameAs. Group invites (Zalo, Discord) are
+ * left out: they are chat communities, not MetaTFT.cc profile pages, so not "the same entity".
  */
 export const SOCIAL_CHANNEL_URLS: readonly string[] = SOCIAL_CHANNELS.flatMap((c) =>
-  c.url && c.id !== 'zalo' ? [c.url] : []
+  c.url && !c.invite ? [c.url] : []
 );

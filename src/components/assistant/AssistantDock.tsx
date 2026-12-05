@@ -6,7 +6,7 @@
  * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
  * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
  * AnimatePresence lets them animate out before unmounting.
- * New Vietnamese visitors also get a one-time invite bubble to the Zalo group (zalo-invite-bubble.tsx),
+ * New visitors also get a one-time invite bubble to the community groups (community-invite-bubble.tsx),
  * with Choncc looking up at it.
  */
 import { AnimatePresence } from 'framer-motion';
@@ -16,7 +16,7 @@ import { tx } from '../../lib/i18n/tx';
 import { Mascot } from '../common/mascot';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
-import { useZaloInvite, ZaloInviteBubble } from './zalo-invite-bubble';
+import { CommunityInviteBubble, useCommunityInvite } from './community-invite-bubble';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
@@ -91,8 +91,8 @@ export function AssistantDock() {
   // Phones: step out of the way while the visitor scrolls down through cards
   const tucked = useTuckedOnScrollDown();
 
-  // First visit (Vietnamese site): Choncc invites the visitor to the Zalo group. Never over the chat.
-  const [inviteOpen, closeInvite] = useZaloInvite(chatOpen || report !== null);
+  // First visit: Choncc invites the visitor to the community (Zalo + Discord in Vietnamese, Discord elsewhere). Never over the chat.
+  const [inviteOpen, closeInvite] = useCommunityInvite(chatOpen || report !== null);
 
   const openFromButton = (e: MouseEvent<HTMLButtonElement>) => {
     returnFocusRef.current = e.currentTarget;
@@ -127,7 +127,7 @@ export function AssistantDock() {
         </button>
       )}
 
-      <ZaloInviteBubble open={inviteOpen} hidden={chatOpen || tucked} onClose={closeInvite} />
+      <CommunityInviteBubble open={inviteOpen} hidden={chatOpen || tucked} onClose={closeInvite} />
 
       <AnimatePresence>
         {chatOpen && (
