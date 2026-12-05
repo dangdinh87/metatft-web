@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
 import { playstyleLabel } from './comp-badges';
 import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
@@ -71,22 +72,39 @@ function placeExtraUnit(board: BoardUnit[], champ: Champion): BoardUnit | null {
   return null;
 }
 
+/** A cost is plannable at a level once its shop odds reach this share per slot (Lv 5 4-costs at 2% are luck). */
+const PLANNABLE_ODDS_PCT = 3;
+/** Cost-7 unlock rewards sit outside the shop pool; treat them as late-game pieces. */
+const UNLOCK_REWARD_LEVEL = 8;
+
+/** Lowest level whose shop odds make a unit of this cost a realistic piece of the board. */
+function minLevelForCost(cost: number): number {
+  if (cost > 5) return UNLOCK_REWARD_LEVEL;
+  const levels = Object.keys(SHOP_ODDS_BY_LEVEL).map(Number).sort((a, b) => a - b);
+  return levels.find((lv) => (SHOP_ODDS_BY_LEVEL[lv]?.[cost - 1] ?? 0) >= PLANNABLE_ODDS_PCT) ?? 10;
+}
+
+/**
+ * The board at a given level: the most core final-board units the shop can actually offer by then
+ * (no 4-costs at Lv 4, whose odds are 55/30/15/0/0), topped up with the comp's own opener units and
+ * then its cap suggestions, under the same cost gate. Fewer than `level` units when nothing fits.
+ */
 function buildLevelBoard(
   comp: MetaComp,
   level: number,
+  earlyBoard: BoardUnit[],
   capUnits: CompQuickStartPanelProps['capUnits'],
   carryId?: string,
   tankId?: string
 ): BoardUnit[] {
-  const ranked = rankCoreUnits(comp.units, carryId, tankId);
-  if (level <= ranked.length) {
-    const keep = new Set(ranked.slice(0, level));
-    return comp.units.filter((u) => keep.has(u));
-  }
-  const board = [...comp.units];
-  for (const cap of capUnits) {
+  const fits = (champId: string) => level >= minLevelForCost(champById.get(champId)?.cost ?? 3);
+  const keep = new Set(rankCoreUnits(comp.units.filter((u) => fits(u.champId)), carryId, tankId).slice(0, level));
+  const board = comp.units.filter((u) => keep.has(u));
+  const fillers = [...earlyBoard.map((u) => champById.get(u.champId)), ...capUnits.map((c) => c.champ)];
+  for (const champ of fillers) {
     if (board.length >= level) break;
-    const placed = placeExtraUnit(board, cap.champ);
+    if (!champ || !fits(champ.apiName) || board.some((u) => u.champId === champ.apiName)) continue;
+    const placed = placeExtraUnit(board, champ);
     if (placed) board.push(placed);
   }
   return board;
@@ -174,7 +192,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 
   const variations = useMemo<BoardVariation[]>(() => {
     if (mode === 'early') {
-      const midBoard = buildLevelBoard(comp, 6, capUnits, primaryCarryId, primaryTankId);
+      const midBoard = buildLevelBoard(comp, 6, earlyBoard, capUnits, primaryCarryId, primaryTankId);
       return [
         { key: 'opener', label: tx('Stage 2 opener', 'Mở màn Stage 2'), units: earlyBoard },
         { key: 'mid', label: tx('Stage 3 core (Lv 6)', 'Khung giữa trận (Cấp 6)'), units: midBoard },
@@ -193,7 +211,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
       });
       return [base, ...caps];
     }
-    const units = buildLevelBoard(comp, level, capUnits, primaryCarryId, primaryTankId);
+    const units = buildLevelBoard(comp, level, earlyBoard, capUnits, primaryCarryId, primaryTankId);
     return [{ key: `lv-${level}`, label: tx('Level {level} board', 'Bàn cờ Cấp {level}', { level }), units }];
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [mode, level, comp, capUnits, earlyBoard, en, lang, primaryCarryId, primaryTankId]);
