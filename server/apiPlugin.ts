@@ -980,6 +980,8 @@ export function metatftApiPlugin(): Plugin {
   let envGeminiChatModel = '';
   let envTelegram = { botToken: '', chatId: '' };
   let envWorkersAi = { accountId: '', token: '', gatewayId: '', model: '' };
+  // Paid fallback model for article jobs (WORKERS_AI_ARTICLE_MODEL); the assistant keeps its own model
+  let envArticleModel = '';
   let riotTier: 'dev' | 'prod' = 'dev';
   let allowedOrigins = new Set<string>(['http://127.0.0.1:5174', 'http://localhost:5174']);
 
@@ -1077,7 +1079,14 @@ export function metatftApiPlugin(): Plugin {
             return;
           }
           const onlyKey = urlObj.searchParams.get('key') || undefined;
-          sendJson(res, 200, await runAutoNewsPipeline(db, { geminiKey: envGeminiKey || undefined, onlyKey }));
+          sendJson(
+            res,
+            200,
+            await runAutoNewsPipeline(db, {
+              llm: { geminiKey: envGeminiKey || undefined, workersAi: { ...envWorkersAi, model: envArticleModel } },
+              onlyKey,
+            })
+          );
           return;
         }
 
@@ -1495,6 +1504,7 @@ export function metatftApiPlugin(): Plugin {
         gatewayId: pick('CF_AIG_GATEWAY_ID'),
         model: pick('WORKERS_AI_CHAT_MODEL'),
       };
+      envArticleModel = pick('WORKERS_AI_ARTICLE_MODEL');
       envTelegram = {
         botToken: (env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '').trim(),
         chatId: (env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_CHAT_ID || '').trim(),

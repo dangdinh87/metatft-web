@@ -11,6 +11,7 @@ import {
 import { runAutoTranslationStep } from '../src/lib/articles/auto-article-translation-step';
 import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
 import { runPatchNotesCron } from '../src/lib/articles/patch-notes-cron';
+import type { ArticleLlmConfig } from '../src/lib/articles/article-llm';
 import { getMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
 import { runDistribution } from '../src/lib/distribution/run';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
@@ -133,6 +134,8 @@ export interface WorkerEnv {
   /** Stored matches per day across all servers (default DEFAULT_DAILY_MATCH_CAP; D1 write allowance) */
   CRAWL_DAILY_MATCH_CAP?: string;
   GEMINI_API_KEY?: string;
+  /** Paid fallback model(s) for article jobs after Gemini (comma-separated), see src/lib/articles/article-llm.ts */
+  WORKERS_AI_ARTICLE_MODEL?: string;
   /** Optional chat model override; comma-separated chain (default gemini-3.8-flash → gemini-2.5-flash). */
   GEMINI_CHAT_MODEL?: string;
   /** Cloudflare Workers AI for the assistant (same vars as Anfield Daily; wrangler secret put …). */
@@ -586,7 +589,7 @@ app.post('/api/news/sync', async (c) => {
     const env = c.env;
     return c.json(
       await runPatchNotesCron(createD1Adapter(env.DB), {
-        geminiKey: env.GEMINI_API_KEY?.trim(),
+        llm: articleLlm(env),
         siteOrigin: env.SITE_URL || 'https://metatft.cc',
         notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
       })
@@ -595,10 +598,10 @@ app.post('/api/news/sync', async (c) => {
   // ?translate=1: run only the translation step (up to ?jobs=, default 2) instead of writing articles
   if (c.req.query('translate')) {
     const jobs = Math.min(8, Math.max(1, Number(c.req.query('jobs')) || 2));
-    return c.json(await runAutoTranslationStep(createD1Adapter(c.env.DB), { geminiKey: c.env.GEMINI_API_KEY?.trim(), maxJobs: jobs }));
+    return c.json(await runAutoTranslationStep(createD1Adapter(c.env.DB), { llm: articleLlm(c.env), maxJobs: jobs }));
   }
   const result = await runAutoNewsPipeline(createD1Adapter(c.env.DB), {
-    geminiKey: c.env.GEMINI_API_KEY?.trim(),
+    llm: articleLlm(c.env),
     onlyKey: c.req.query('key') || undefined,
   });
   await notifyAutoNews(c.env, result);
@@ -944,6 +947,19 @@ app.post('/api/ai/leak-finder', async (c) => {
   p.recentPlacements = p.recentPlacements.slice(0, 20);
   return c.json(computeLeakHeuristic(p, c.req.query('lang') === 'en' ? 'en' : 'vi'));
 });
+
+/** Model config for article jobs: Gemini (free) first, Workers AI on the assistant's account as fallback. */
+function articleLlm(env: WorkerEnv): ArticleLlmConfig {
+  return {
+    geminiKey: env.GEMINI_API_KEY?.trim() || undefined,
+    workersAi: {
+      accountId: env.CF_AIG_ACCOUNT_ID,
+      token: env.CF_AIG_TOKEN,
+      gatewayId: env.CF_AIG_GATEWAY_ID,
+      model: env.WORKERS_AI_ARTICLE_MODEL,
+    },
+  };
+}
 
 function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown>): void }): AssistantHandlerEnv {
   return {
@@ -1365,20 +1381,21 @@ export default {
     // News runs on its own promise: a slow or dead match crawl must not delay new articles
     const tickSlot = Math.floor((controller.scheduledTime || Date.now()) / CRON_TICK_MS);
     const slowTick = tickSlot % SLOW_JOB_EVERY_TICKS === 0;
-    // Riot patch notes in every locale + mid-patch (B/C patch) sections for /news: Telegram to the owner, own promise
-    if (slowTick) ctx.waitUntil(
+    // Riot patch notes in every locale + mid-patch (B/C patch) sections for /news: Telegram to the owner, own
+    // promise. Every 10-min tick: ~25 light Riot requests; model calls happen only when there is work
+    ctx.waitUntil(
       runPatchNotesCron(createD1Adapter(env.DB), {
-        geminiKey: env.GEMINI_API_KEY?.trim(),
+        llm: articleLlm(env),
         siteOrigin: env.SITE_URL || 'https://metatft.cc',
         notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
       }).catch(() => undefined)
     );
     if (slowTick) ctx.waitUntil(
-      runAutoNewsPipeline(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim() })
+      runAutoNewsPipeline(createD1Adapter(env.DB), { llm: articleLlm(env) })
         .then((result) => notifyAutoNews(env, result))
         .catch(() => undefined)
         // Then a couple of translations of the newest auto articles (all site languages over a few runs)
-        .then(() => runAutoTranslationStep(createD1Adapter(env.DB), { geminiKey: env.GEMINI_API_KEY?.trim(), maxJobs: 2 }))
+        .then(() => runAutoTranslationStep(createD1Adapter(env.DB), { llm: articleLlm(env), maxJobs: 2 }))
         .catch(() => undefined)
     );
     ctx.waitUntil(

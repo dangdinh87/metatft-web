@@ -9,9 +9,8 @@ import { playableChampions, tftData } from '../../data/gameData';
 import { buildSitePath, parseSitePath } from '../seo/site-routes';
 import { slugify } from '../seo/entity-slugs';
 import type { RiotNewsEntry } from './riot-news-source';
+import { callArticleLlm, type ArticleLlmConfig } from './article-llm';
 
-/** Tried in order; quality first, then the cheaper models when a quota runs out. */
-const MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
 const SOURCE_CHAR_LIMIT = 40_000;
 const MIN_WORDS = 250;
 /** Share of 10-word runs that may appear verbatim in Riot's text (stat lines, ability names). */
@@ -72,63 +71,6 @@ Trả về JSON đúng dạng:
 {"title": "tiêu đề ≤ 70 ký tự, bắt đầu bằng cụm từ người chơi hay tìm, có chữ ĐTCL", "description": "130–155 ký tự, nêu 2–3 thay đổi lớn nhất", "coverLabel": "chữ ngắn ≤ 22 ký tự cho ảnh bìa, ví dụ Cập nhật ĐTCL 19.1", "tags": ["2-4 thẻ ngắn"], "body": "nội dung Markdown"}`;
 }
 
-interface GeminiResponse {
-  candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
-}
-
-export interface GeminiCallOptions {
-  temperature?: number;
-  maxOutputTokens?: number;
-  /** Per-model timeout in ms. */
-  timeoutMs?: number;
-}
-
-/** One JSON answer from the first model that responds; throws with the last error. */
-export async function callGemini(apiKey: string, system: string, user: string, opts: GeminiCallOptions = {}): Promise<string> {
-  // Every model's reason, so a failure says whether it was quota (429), overload (503) or a bad request
-  const errors: string[] = [];
-  for (const model of MODELS) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 150_000);
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: 'POST',
-          signal: ctrl.signal,
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: system }] },
-            contents: [{ role: 'user', parts: [{ text: user }] }],
-            generationConfig: {
-              temperature: opts.temperature ?? 0.5,
-              maxOutputTokens: opts.maxOutputTokens ?? 16_000,
-              responseMimeType: 'application/json',
-              thinkingConfig: /^gemini-2\./.test(model) ? { thinkingBudget: 1024 } : { thinkingLevel: 'low' },
-            },
-          }),
-        }
-      );
-      if (!res.ok) {
-        const reason = (await res.text().catch(() => '')).match(/"message":\s*"([^"]{0,120})/)?.[1] ?? '';
-        errors.push(`${model} ${res.status}${reason ? ` (${reason})` : ''}`);
-        continue;
-      }
-      const data = (await res.json()) as GeminiResponse;
-      const text = (data.candidates?.[0]?.content?.parts ?? [])
-        .filter((p) => !p.thought && typeof p.text === 'string')
-        .map((p) => p.text)
-        .join('');
-      if (text) return text;
-      errors.push(`${model} empty answer`);
-    } catch (err) {
-      errors.push(`${model} ${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw new Error(`Gemini failed: ${errors.join('; ') || 'no model answered'}`);
-}
 
 const words = (text: string) => text.toLowerCase().match(/[\p{L}]+/gu) ?? [];
 
@@ -183,7 +125,7 @@ function clean(text: unknown, max: number): string {
 
 /** Writes and checks the article. Throws with a readable reason when it must not be published. */
 export async function writeArticleFromRiot(
-  apiKey: string,
+  llm: ArticleLlmConfig,
   entry: RiotNewsEntry,
   sourceText: string,
   today: string
@@ -195,7 +137,7 @@ Tiêu đề: ${entry.title}
 Ngày đăng: ${entry.publishedAt.slice(0, 10)}
 ---
 ${sourceText.slice(0, SOURCE_CHAR_LIMIT)}`;
-  const raw = await callGemini(apiKey, systemPrompt(), user);
+  const raw = await callArticleLlm(llm, systemPrompt(), user);
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));

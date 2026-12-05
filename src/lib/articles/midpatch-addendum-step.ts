@@ -2,7 +2,7 @@
  * Mid-patch (B/C patch) sections for our /news patch articles, run by the cron after the watch:
  *   1. sync: every dated group in Riot's en-us "MID-PATCH UPDATES" becomes an item on the matching
  *      site article (hand-written or auto-written); a changed group resets that item;
- *   2. write: Gemini writes the Vietnamese section in our own words (Riot's numbers, checked), and the
+ *   2. write: the article model (article-llm.ts) writes the Vietnamese section in our own words (Riot's numbers, checked), and the
  *      owner gets it on Telegram when the watch reported it as news;
  *   3. translate: the existing article translator turns it into the other site languages.
  * A few model calls per run, state in api_snapshots rows "midpatch-addenda:{slug}".
@@ -11,7 +11,8 @@ import { ARTICLES } from '../../content/articles/articles-index';
 import type { DbAdapter } from '../db/adapter';
 import { writeApiSnapshot } from '../db/api-snapshots';
 import { TERMS, TRANSLATED_LANGS, entityNames, translateArticle } from './article-translator';
-import { callGemini, copiedShare, sanitizeLinks, sourcedNumberShare } from './auto-article-writer';
+import { copiedShare, sanitizeLinks, sourcedNumberShare } from './auto-article-writer';
+import { callArticleLlm, isArticleLlmConfigured, type ArticleLlmConfig } from './article-llm';
 import { readAddendaRow as readRow, addendaStoreKey as storeKey, type AddendaRow, type AddendumItem, type Localized } from './midpatch-addendum-store';
 import {
   digest,
@@ -129,7 +130,7 @@ Quy tắc bắt buộc:
 Trả về JSON đúng dạng: {"body": "nội dung Markdown của mục"}`;
 
 /** Writes and checks the Vietnamese section. Throws with a readable reason when it must not be shown. */
-export async function writeAddendumVi(apiKey: string, item: AddendumItem): Promise<Localized> {
+export async function writeAddendumVi(llm: ArticleLlmConfig, item: AddendumItem): Promise<Localized> {
   const source = midPatchPlainLines(item.entries).join('\n');
   if (source.length < 40) throw new Error('mid-patch source too short');
   const user = `${await viGlossary(source)}
@@ -138,7 +139,7 @@ Bài gốc của Riot: ${item.riotTitle}
 Bản vá nhỏ: ${item.heading}
 ---
 ${source.slice(0, 20_000)}`;
-  const raw = await callGemini(apiKey, WRITER_SYSTEM, user, { temperature: 0.4, maxOutputTokens: 8_000, timeoutMs: 120_000 });
+  const raw = await callArticleLlm(llm, WRITER_SYSTEM, user, { temperature: 0.4, maxOutputTokens: 8_000, timeoutMs: 120_000 });
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
@@ -206,7 +207,7 @@ export async function runMidPatchAddendumStep(
   db: DbAdapter,
   run: { observed: LocaleObservation[]; events: PatchWatchEvent[] },
   opts: {
-    geminiKey?: string;
+    llm: ArticleLlmConfig;
     notify: (html: string) => Promise<unknown>;
     siteOrigin: string;
     now?: number;
@@ -233,7 +234,7 @@ export async function runMidPatchAddendumStep(
     rows.set(slug, row);
     if (mergeObservedGroups(row, article, groups, news, nowIso)) await writeApiSnapshot(db, storeKey(slug), row);
   }
-  if (!opts.geminiKey) return result;
+  if (!isArticleLlmConfigured(opts.llm)) return result;
 
   // 2. write Vietnamese, 3. translate
   let viBudget = opts.maxViWrites ?? 1;
@@ -247,7 +248,7 @@ export async function runMidPatchAddendumStep(
       if (!item.vi && item.viAttempts < MAX_ATTEMPTS && viBudget > 0) {
         viBudget--;
         try {
-          item.vi = await writeAddendumVi(opts.geminiKey, item);
+          item.vi = await writeAddendumVi(opts.llm, item);
           result.written.push(id);
           if (item.notify) {
             await opts.notify(formatAddendumTelegram(item, item.vi, `${opts.siteOrigin}/news/${slug}`)).catch(() => undefined);
@@ -275,7 +276,7 @@ export async function runMidPatchAddendumStep(
         if (item.tr[lang] || (item.trAttempts[lang] ?? 0) >= MAX_ATTEMPTS) continue;
         trBudget--;
         try {
-          const out = await translateArticle(opts.geminiKey, lang, {
+          const out = await translateArticle(opts.llm, lang, {
             title: item.vi.title,
             description: item.vi.title,
             coverLabel: '',

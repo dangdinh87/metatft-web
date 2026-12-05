@@ -15,7 +15,7 @@ import type { SiteLang } from '../seo/site-config';
 import { loadSetBundle } from '../../data/set-datasets';
 import { getEntityLocaleTable } from '../i18n/entity-locale-tables';
 import { ARTICLE_VOCAB } from './article-vocab';
-import { callGemini } from './auto-article-writer';
+import { callArticleLlm, type ArticleLlmConfig } from './article-llm';
 
 export interface LocalizedArticleText {
   title: string;
@@ -354,7 +354,7 @@ function parseJson(raw: string): Record<string, unknown> {
 }
 
 async function translateChunk(
-  apiKey: string,
+  llm: ArticleLlmConfig,
   lang: TranslatedLang,
   chunk: string,
   glossary: string,
@@ -371,7 +371,7 @@ async function translateChunk(
     const target = LANGUAGE_NAME[lang];
     const user = `Translate from Vietnamese into ${target}. Every title, sentence and table cell of your answer must be in ${target}; returning Vietnamese text is wrong.\n\n${glossary}\n\n${wantHead}\n${feedback}\nMarkdown to translate:\n<article>\n${chunk}\n</article>\n\nRemember: the whole answer in ${target}, not Vietnamese.`;
     try {
-      const raw = await callGemini(apiKey, systemPrompt(lang), user, { temperature: 0.2, maxOutputTokens: 32_000, timeoutMs: 240_000 });
+      const raw = await callArticleLlm(llm, systemPrompt(lang), user, { temperature: 0.2, maxOutputTokens: 32_000, timeoutMs: 240_000 });
       if (typeof process !== 'undefined' && process.env?.TRANSLATE_DEBUG) console.log(`--- raw ${lang} (${raw.length} chars)\n${raw.slice(0, 700)}`);
       const parsed = parseJson(raw);
       const body = String(parsed.body ?? '').replace(/<\/?article>/g, '').trim();
@@ -412,7 +412,7 @@ async function translateChunk(
 
 /** Full translation of one article; throws (with a readable reason) when the checks never pass. */
 export async function translateArticle(
-  apiKey: string,
+  llm: ArticleLlmConfig,
   lang: TranslatedLang,
   source: LocalizedArticleText
 ): Promise<LocalizedArticleText> {
@@ -421,7 +421,7 @@ export async function translateArticle(
   const parts: string[] = [];
   let head: Omit<LocalizedArticleText, 'body'> | undefined;
   for (let i = 0; i < chunks.length; i++) {
-    const res = await translateChunk(apiKey, lang, chunks[i], glossary, i === 0 ? source : null);
+    const res = await translateChunk(llm, lang, chunks[i], glossary, i === 0 ? source : null);
     parts.push(res.body);
     if (res.head) head = res.head;
   }

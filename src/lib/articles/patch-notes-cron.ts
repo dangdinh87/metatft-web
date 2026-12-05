@@ -7,6 +7,7 @@
  *   - Riot adding the same article/section in more languages later: one summary line per run.
  */
 import type { DbAdapter } from '../db/adapter';
+import type { ArticleLlmConfig } from './article-llm';
 import { runMidPatchAddendumStep, dayMonthOf, patchOfRiotKey, type AddendumStepResult } from './midpatch-addendum-step';
 import { readApiSnapshot } from '../db/api-snapshots';
 import { PATCH_WATCH_STATE_KEY, runPatchNotesWatch, type PatchWatchEvent, type PatchWatchState } from './riot-patch-notes-watch';
@@ -66,7 +67,7 @@ export function formatWatchMessages(events: PatchWatchEvent[], knownArticleKeys:
 
 export async function runPatchNotesCron(
   db: DbAdapter,
-  opts: { geminiKey?: string; notify: (html: string) => Promise<unknown>; siteOrigin: string; now?: number }
+  opts: { llm: ArticleLlmConfig; notify: (html: string) => Promise<unknown>; siteOrigin: string; now?: number }
 ): Promise<{ events: number; errors: string[]; addenda: AddendumStepResult }> {
   const before = await readApiSnapshot<PatchWatchState>(db, PATCH_WATCH_STATE_KEY);
   const knownArticleKeys = new Set(Object.keys(before?.body?.articles ?? {}).map((k) => k.split('/').pop() ?? k));

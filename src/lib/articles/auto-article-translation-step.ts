@@ -6,6 +6,7 @@
  */
 import { articleBySlug } from '../../content/articles/articles-index';
 import type { DbAdapter } from '../db/adapter';
+import { isArticleLlmConfigured, type ArticleLlmConfig } from './article-llm';
 import { TRANSLATED_LANGS, sourceHash, translateArticle, type TranslatedLang } from './article-translator';
 import {
   getAutoTranslationStates,
@@ -25,10 +26,10 @@ export interface AutoTranslationResult {
 
 export async function runAutoTranslationStep(
   db: DbAdapter,
-  opts: { geminiKey?: string; maxJobs?: number }
+  opts: { llm: ArticleLlmConfig; maxJobs?: number }
 ): Promise<AutoTranslationResult> {
   const result: AutoTranslationResult = { done: [], failed: [] };
-  if (!opts.geminiKey) return result;
+  if (!isArticleLlmConfigured(opts.llm)) return result;
   let budget = opts.maxJobs ?? 2;
   for (const { meta, body } of await listPublishedAutoArticleBodies(db, NEWEST)) {
     if (budget <= 0) break;
@@ -45,7 +46,7 @@ export async function runAutoTranslationStep(
     for (const lang of todo) {
       if (budget-- <= 0) break;
       try {
-        const out = await translateArticle(opts.geminiKey, lang as TranslatedLang, source);
+        const out = await translateArticle(opts.llm, lang as TranslatedLang, source);
         await saveAutoTranslation(db, meta.slug, lang, hash, {
           meta: { title: out.title, description: out.description, coverLabel: out.coverLabel },
           body: out.body,

@@ -8,6 +8,7 @@
  */
 import { ARTICLES } from '../../content/articles/articles-index';
 import type { DbAdapter } from '../db/adapter';
+import { isArticleLlmConfigured, type ArticleLlmConfig } from './article-llm';
 import {
   getAutoArticleState,
   isAutoSlugTaken,
@@ -41,9 +42,9 @@ function vnToday(now: number): string {
 
 export async function runAutoNewsPipeline(
   db: DbAdapter,
-  opts: { geminiKey?: string; now?: number; onlyKey?: string }
+  opts: { llm: ArticleLlmConfig; now?: number; onlyKey?: string }
 ): Promise<AutoNewsResult> {
-  if (!opts.geminiKey) return { status: 'idle', error: 'GEMINI_API_KEY missing' };
+  if (!isArticleLlmConfigured(opts.llm)) return { status: 'idle', error: 'no article model configured (GEMINI_API_KEY / CF_AIG_*)' };
   const now = opts.now ?? Date.now();
   const list = await fetchRiotNewsList();
 
@@ -71,7 +72,7 @@ export async function runAutoNewsPipeline(
       throw new Error(`slug ${plan.slug} already used`);
     }
     const text = await fetchRiotArticleText(candidate);
-    const article = await writeArticleFromRiot(opts.geminiKey, candidate, text, vnToday(now));
+    const article = await writeArticleFromRiot(opts.llm, candidate, text, vnToday(now));
     await savePublishedAutoArticle(db, candidate.key, article.meta, article.body);
     return { status: 'published', riotKey: candidate.key, slug: article.meta.slug, title: article.meta.title };
   } catch (err) {
