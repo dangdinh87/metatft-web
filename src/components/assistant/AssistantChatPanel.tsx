@@ -43,7 +43,10 @@ function cooldownCopy(reason: RateLimitReason, secs: number): string {
   const mins = Math.ceil(secs / 60);
   switch (reason) {
     case 'daily':
-      return tx("That's today's question limit. Back in {m} min.", 'Hôm nay bạn đã hỏi đủ lượt. Quay lại sau {m} phút.', { m: mins });
+      // The daily window can be hours long: "1380 phút" reads as broken, say hours instead
+      return mins > 90
+        ? tx("That's today's question limit. Back in about {h} h.", 'Hôm nay bạn đã hỏi đủ lượt. Quay lại sau khoảng {h} giờ.', { h: Math.ceil(mins / 60) })
+        : tx("That's today's question limit. Back in {m} min.", 'Hôm nay bạn đã hỏi đủ lượt. Quay lại sau {m} phút.', { m: mins });
     case 'duplicate':
       return tx('You just asked that. The answer is above.', 'Câu này bạn vừa hỏi rồi, kéo lên xem nhé.');
     case 'busy':

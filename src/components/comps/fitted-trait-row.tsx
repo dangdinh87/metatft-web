@@ -9,6 +9,8 @@ import { HintTooltip } from '../common/TftTooltip';
 import { tx } from '../../lib/i18n/tx';
 
 const GAP_PX = 10; // gap-x-2.5
+/** Room on every side of the clipped row for effects drawn over a crest. */
+const BLEED_PX = 8;
 const MORE_PX = 36; // room for "+N" (chip ~32px with two digits; a short reserve pushed it onto an extra line)
 
 export function FittedTraitRow({
@@ -31,9 +33,10 @@ export function FittedTraitRow({
     const row = rowRef.current;
     if (!row) return;
     const measure = () => {
-      const width = row.clientWidth;
+      // The row carries BLEED_PX padding on every side (room for crest effects to draw past the clip)
+      const width = row.clientWidth - BLEED_PX * 2;
       // Hidden (a filtered-out comp row is display: none): keep the last fit, measure once shown
-      if (width === 0) return;
+      if (width <= 0) return;
       const kids = Array.from(row.querySelectorAll<HTMLElement>('[data-crest]'));
       // Widths are measured with every crest laid out (hidden ones use visibility, not display)
       const widths = kids.map((k) => k.offsetWidth);
@@ -65,7 +68,15 @@ export function FittedTraitRow({
 
   const hidden = items.length - visible;
   return (
-    <div ref={rowRef} className={`relative flex ${maxRows > 1 ? 'flex-wrap gap-y-1.5' : 'flex-nowrap'} items-center gap-x-2.5 min-w-0 overflow-hidden ${className}`}>
+    // Outer box keeps the caller's spacing; the measured row inside clips overflowing crests but bleeds
+    // BLEED_PX past its box (padding + equal negative margin, layout unchanged) so marks drawn over a
+    // crest (TraitMatchMark's tick and ring) are not cut off
+    <div className={`min-w-0 ${className}`}>
+    <div
+      ref={rowRef}
+      className={`relative flex ${maxRows > 1 ? 'flex-wrap gap-y-1.5' : 'flex-nowrap'} items-center gap-x-2.5 min-w-0 overflow-hidden`}
+      style={{ padding: BLEED_PX, margin: -BLEED_PX }}
+    >
       {items.map((item, i) => (
         <span
           key={i}
@@ -90,6 +101,7 @@ export function FittedTraitRow({
           </span>
         </HintTooltip>
       )}
+    </div>
     </div>
   );
 }

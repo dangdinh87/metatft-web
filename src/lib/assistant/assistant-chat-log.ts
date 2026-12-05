@@ -81,6 +81,15 @@ export async function insertAssistantChat(db: DbAdapter, e: AssistantChatLogEntr
   }
 }
 
+/** Answers the AI model wrote since `sinceMs` (site-wide; bundled fallback replies don't count). */
+export async function countAiAnswersSince(db: DbAdapter, sinceMs: number): Promise<number> {
+  const row = await db.queryFirst<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM assistant_chats WHERE created_at >= ? AND source <> 'fallback'",
+    [sinceMs]
+  );
+  return Number(row?.n ?? 0);
+}
+
 /** Newest first. `sinceMs` filters by created_at; `limit` is capped at 500. */
 export async function readAssistantChats(db: DbAdapter, sinceMs: number, limit: number): Promise<AssistantChatRow[]> {
   return db.queryAll<AssistantChatRow>(

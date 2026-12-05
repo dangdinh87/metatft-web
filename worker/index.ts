@@ -40,7 +40,7 @@ import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
 import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { readUnitItems } from '../src/lib/stats/insights-store';
-import { insertAssistantChat, readAssistantChats } from '../src/lib/assistant/assistant-chat-log';
+import { countAiAnswersSince, insertAssistantChat, readAssistantChats } from '../src/lib/assistant/assistant-chat-log';
 import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
@@ -954,6 +954,7 @@ function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown
           )
       : undefined,
     chatLogSalt: env.ADMIN_SYNC_TOKEN,
+    countAiAnswersSince: (sinceMs) => countAiAnswersSince(createD1Adapter(env.DB), sinceMs),
   };
 }
 

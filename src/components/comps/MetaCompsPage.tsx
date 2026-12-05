@@ -69,7 +69,7 @@ import type { RankFilter } from '../Navbar';
 import { getCompCoreRoles } from './ItemBagOptimizer';
 import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
 import { TraitMultiSelect } from './trait-multi-select';
-import { TraitHexCrest } from '../primitives/TraitHexCrest';
+import { TraitMatchMark } from './trait-match-mark';
 import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
 import {
@@ -1152,6 +1152,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   comp={comp}
                   lang={lang}
                   traitFit={deferredTraitFilter.length >= 2 ? traitFitById.get(comp.id) ?? undefined : undefined}
+                  matchedTraits={traitFitById.get(comp.id)?.hits}
                   expanded={expandedId === comp.id}
                   isCodeCopied={copiedCodeId === comp.id}
                   isShareCopied={copiedShareId === comp.id}
@@ -1234,8 +1235,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 interface CompLedgerRowProps {
   comp: MetaComp;
   lang: Language;
-  /** Fit to the picked traits (only with 2+ picked): chip "2/3" with their crests. */
+  /** Fit to the picked traits (only with 2+ picked): chip "2/3". */
   traitFit?: CompTraitFit;
+  /** Picked traits this comp plays: their crests go first and get the activation mark. */
+  matchedTraits?: readonly string[];
   expanded: boolean;
   isCodeCopied: boolean;
   isShareCopied: boolean;
@@ -1267,6 +1270,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   comp,
   lang,
   traitFit,
+  matchedTraits,
   expanded: isOpen,
   isCodeCopied,
   isShareCopied,
@@ -1290,12 +1294,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const coreRoles = useMemo(() => getCompCoreRoles(comp.units), [comp.units]);
   const synergies = useMemo(() => calculateSynergies(comp.units), [comp.units]);
   // Row crests: the traits that make the comp first. A one-champion unique trait (style 4, count 1) is on
-  // by default and says nothing about the comp, so it goes last (still listed under "+N")
+  // by default and says nothing about the comp, so it goes last (still listed under "+N"). Traits picked
+  // in the Tộc/Hệ filter that this comp plays go before all of them, so their marks never hide in "+N".
+  const matchedSet = useMemo(() => new Set(matchedTraits ?? []), [matchedTraits]);
   const activeSynergies = useMemo(() => {
     const active = synergies.filter((s) => s.style > 0);
     const solo = (s: (typeof active)[number]) => (s.style === 4 && s.count <= 1 ? 1 : 0);
-    return [...active].sort((a, b) => solo(a) - solo(b));
-  }, [synergies]);
+    const picked = (s: (typeof active)[number]) => (matchedSet.has(s.trait.apiName) ? 0 : 1);
+    return [...active].sort((a, b) => picked(a) - picked(b) || solo(a) - solo(b));
+  }, [synergies, matchedSet]);
 
   const sortedUnits = useMemo(
     () => sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId),
@@ -1401,8 +1408,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             <FittedTraitRow
               className="mt-1.5"
               maxRows={2}
-              items={activeSynergies.map((syn) => (
-                <TraitBadge key={syn.trait.apiName} activeTrait={syn} mini className="shrink-0" />
+              items={activeSynergies.map((syn, i) => (
+                <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
+                  <TraitBadge activeTrait={syn} mini className="shrink-0" />
+                </TraitMatchMark>
               ))}
               // "+N": a plain list (icon · name · count) of the traits that did not fit
               renderHidden={(from) => (
@@ -1602,11 +1611,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 const CompLedgerRow = React.memo(CompLedgerRowComponent);
 
 /**
- * "2/3" + the picked traits this comp plays; "· Ấn" when its build already uses one of their emblems.
- * Matching is animated: the chip springs in, each crest pops in turn, the count rolls when it changes,
+ * "2/3": how many picked traits this comp plays (their crests are ticked on the row itself); "· Ấn" when
+ * its build already uses one of their emblems. The chip springs in, the count rolls when it changes,
  * and a full match (every picked trait) gets one brass sheen across the chip.
  */
-const SPRING_POP = { type: 'spring', stiffness: 520, damping: 22 } as const;
 const TraitFitChip: React.FC<{ fit: CompTraitFit }> = ({ fit }) => {
   const { locName } = useLanguage();
   const names = fit.hits.map((id) => traitById.get(id)).filter((t): t is NonNullable<typeof t> => Boolean(t));
@@ -1616,24 +1624,11 @@ const TraitFitChip: React.FC<{ fit: CompTraitFit }> = ({ fit }) => {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-      className={`relative overflow-hidden h-6 pl-1 pr-2 rounded-[4px] inline-flex items-center gap-1 font-semibold whitespace-nowrap transition-colors duration-300 ${
+      className={`relative overflow-hidden h-6 px-2 rounded-[4px] inline-flex items-center gap-1 font-semibold whitespace-nowrap transition-colors duration-300 ${
         full ? 'bg-[#D4A853]/[0.18] text-[#E9C86F]' : 'bg-white/[0.06] text-[#C9CDD4]'
       }`}
       title={tx('Plays {list}', 'Chơi {list}', { list: names.map((t) => locName(t)).join(', ') })}
     >
-      <AnimatePresence initial mode="popLayout">
-        {names.map((t, i) => (
-          <motion.span
-            key={t.apiName}
-            className="inline-flex"
-            initial={{ opacity: 0, scale: 0.3, rotate: -30 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0, transition: { ...SPRING_POP, delay: 0.05 + i * 0.07 } }}
-            exit={{ opacity: 0, scale: 0.3, transition: { duration: 0.12 } }}
-          >
-            <TraitHexCrest icon={t.icon} label={locName(t)} size={18} selected={full} />
-          </motion.span>
-        ))}
-      </AnimatePresence>
       <span className="relative inline-flex overflow-hidden">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
