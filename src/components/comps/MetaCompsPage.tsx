@@ -35,13 +35,14 @@ import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CompDetailTabs } from './comp-detail-tabs';
+import { OffbeatCompsSection, isOffbeatCurrent } from './offbeat-comps-section';
 import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { FittedTraitRow } from './fitted-trait-row';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
-import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
+import { RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
@@ -528,7 +529,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // `name` holds only the comp's own names so name hits can rank above trait/item hits.
   const searchIndex = useMemo(() => {
     const index = new Map<string, { all: string; name: string }>();
-    for (const comp of [...comps, ...OFFBEAT_COMPS]) {
+    for (const comp of comps) {
       const vi = getCompText(comp, 'vi');
       const en = getCompText(comp, 'en');
       const parts: Array<string | undefined> = [
@@ -573,8 +574,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const hiddenThin = (comp: MetaComp) =>
       isThinComp(comp) && !pinnedIds.includes(comp.id) && comp.id !== deepLinkedCompId;
     const matches = (comp: MetaComp): boolean => {
-        // "Bài dị" filter: the list holds only those comps (never ranked, so the tier filter does not apply)
-        if (archetype === 'OFFBEAT') return terms.length === 0 || matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
         if (archetype === 'FAST' && comp.playstyle !== 'Fast 8' && comp.playstyle !== 'Fast 9') {
           return false;
         }
@@ -593,7 +592,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (terms.length === 0) return !hiddenThin(comp);
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
     };
-    const ordered = [...(archetype === 'OFFBEAT' ? OFFBEAT_COMPS : comps)].sort((a, b) => {
+    // "Bài dị" filter: the tier list empties and the bài dị cards (below it) are all that shows
+    const ordered = [...(archetype === 'OFFBEAT' ? [] : comps)].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
         // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column,
@@ -690,7 +690,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   }, []);
 
   const overlayComp = useMemo(
-    () => (overlay ? comps.find((c) => c.id === overlay.id) ?? OFFBEAT_COMPS.find((c) => c.id === overlay.id) ?? null : null),
+    () => (overlay ? comps.find((c) => c.id === overlay.id) ?? null : null),
     [overlay, comps]
   );
   const overlayLocalized = useMemo(() => (overlayComp ? getCompText(overlayComp, lang) : null), [overlayComp, lang]);
@@ -776,6 +776,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const rankFilterDisabled =
     syncStatus !== null && !hasRankedSample && (rankFilter === 'AUTO' || rankFilter === 'ALL');
   const patchNumber = (syncStatus?.patchLabel || tftData.patchLabel || '').match(/\d+\.\d+/)?.[0] ?? null;
+  // Bài dị live for the patch they were added on; a newer live patch hides them
+  const currentOffbeat = useMemo(() => OFFBEAT_COMPS.filter((c) => isOffbeatCurrent(c, patchNumber)), [patchNumber]);
 
   return (
     <div className="space-y-2.5 pb-12">
@@ -948,39 +950,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               )}
         </p>
       )}
-      {/* "Bài dị": hand-picked off-meta comps, above the filters (which act on the tier list only).
-          Never ranked: a violet "DỊ" strip instead of a tier letter and a one-line hook instead of stats. */}
-      {OFFBEAT_COMPS.length > 0 && archetype !== 'OFFBEAT' && (
-        <section aria-labelledby="offbeat-comps-title" className="pb-1.5">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mb-1.5">
-            <h2 id="offbeat-comps-title" className="font-tft-display text-[17px] leading-tight text-[#F3F4F6]">
-              {tx('Offbeat comps', 'Bài dị')}
-            </h2>
-            <p className="text-[12px] text-[#8B919C]">
-              {tx('Odd builds from the Chinese server, kept out of the tier list', 'Giáo án lạ từ server Trung, không tính vào bảng xếp bậc')}
-            </p>
-          </div>
-          <div data-has-open={hasAnyExpanded} className="group/list flex flex-col gap-1">
-            {OFFBEAT_COMPS.map((comp) => (
-              <CompLedgerRow
-                key={comp.id}
-                comp={comp}
-                lang={lang}
-                expanded={expandedId === comp.id}
-                isCodeCopied={copiedCodeId === comp.id}
-                isShareCopied={copiedShareId === comp.id}
-                onToggle={toggleExpand}
-                onCopyCode={handleCopyRiotCode}
-                onShareLink={handleShareCompLink}
-                isPinned={false}
-                onTogglePin={togglePin}
-                onOpenInBuilder={stableOpenInBuilder}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Filter bar (MetaTFT-style): filters on the left, sort + search on the right */}
       {/* From lg up (one-row site header) the filter row sticks under the header while the list scrolls. Stuck, it gets the
           header's frosted fill, stretched edge to edge by a clipped box-shadow (no horizontal overflow).
@@ -1034,7 +1003,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 REROLL: listedComps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
                 EMBLEM: listedComps.filter(compRequiresEmblem).length,
                 EASY: listedComps.filter((c) => c.difficulty === 'Dễ').length,
-                OFFBEAT: OFFBEAT_COMPS.length,
+                OFFBEAT: currentOffbeat.length,
               },
               {
                 ALL: tx('All playstyles', 'Mọi cách chơi'),
@@ -1177,7 +1146,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           className="group/list relative flex flex-col gap-1"
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
-          {filteredComps.length === 0 && (
+          {filteredComps.length === 0 && archetype !== 'OFFBEAT' && (
             // Empty result: plain text where the table would be, no frame around it
             <div>
               <TacticalStateView
@@ -1216,6 +1185,22 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Bài dị: their own cards under the tier list (on the "Bài dị" filter, right under the filters) */}
+      <OffbeatCompsSection
+        comps={currentOffbeat}
+        lang={lang}
+        getText={(c) => getCompText(c, lang)}
+        region={region}
+        rankFilter={rankFilter}
+        expandedId={expandedId}
+        copiedCodeId={copiedCodeId}
+        copiedShareId={copiedShareId}
+        onToggle={toggleExpand}
+        onCopyCode={handleCopyRiotCode}
+        onShareLink={handleShareCompLink}
+        onOpenInBuilder={stableOpenInBuilder}
+      />
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {typeof document !== 'undefined' &&
@@ -1321,8 +1306,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   // sample its stats block is hidden (dashes, or "100% top 4" off two games, under a gold S+ read as broken)
   const curated = comp.curated === true;
   const showKpis = !curated || (observed && !comp.lowSample);
-  // "Bài dị" rows: no tier, no stats, no pin (they sit in their own block above the tier list)
-  const offbeat = comp.offbeat;
   const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#D4A853' : '#E5E7EB';
 
   // The lineup splits into core units ("Tướng chính") and swappable ones ("Có thể thay").
@@ -1399,7 +1382,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
         className={`relative py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer`}
       >
-        {offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} />}
+        <TierStrip tier={comp.tier} />
         {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="min-w-0 flex-1">
@@ -1506,20 +1489,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         <div className="flex flex-wrap items-center justify-between xl:justify-end gap-x-4 gap-y-2 lg:col-span-2 xl:col-span-1">
           {/* Hidden, not removed, on xl when an owner-picked comp has no reliable sample: it still holds the third
               column's width so the lineup lines up with other rows. Below xl it collapses with the buttons. */}
-          {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist.
-              A "bài dị" has no stats: its one-line hook stands there instead. */}
-          {offbeat ? (
-            <p className="min-w-0 flex-1 xl:flex-none xl:w-[236px] font-tft-display text-[17px] leading-tight text-[#F3F4F6] line-clamp-2">
-              {/* The big number carries the hook ("34.000 Máu"): violet like the DỊ strip */}
-              {(lang === 'en' ? offbeat.hookEn : offbeat.hook).split(/(\d[\d.,]{2,}\d)/).map((part, i) =>
-                i % 2 === 1 ? (
-                  <span key={i} className="text-[#C4B5FD]">{part}</span>
-                ) : (
-                  part
-                )
-              )}
-            </p>
-          ) : (
+          {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist */}
           <dl
             aria-hidden={showKpis ? undefined : true}
             className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num ${showKpis ? '' : 'invisible max-xl:hidden'}`}
@@ -1542,7 +1512,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </div>
             ))}
           </dl>
-          )}
 
           <div className={`flex items-center justify-end gap-1 max-xl:pointer-coarse:gap-3 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
@@ -1575,7 +1544,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
-            {!offbeat && (
             <HintTooltip
               label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}
               description={tx('Pinned comps stay at the top of the list.', 'Đội hình đã ghim luôn nằm đầu danh sách.')}
@@ -1590,7 +1558,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <PinIcon className="w-4 h-4" filled={isPinned} />
               </button>
             </HintTooltip>
-            )}
             <button
               type="button"
               onClick={() => onToggle(comp.id)}

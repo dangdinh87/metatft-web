@@ -305,7 +305,14 @@ export interface MetaComp {
    * "Bài dị": an off-meta comp the owner adds by hand (src/data/offbeat-comps-set19.json). Listed in its
    * own block above the tier list, never ranked: `tier` and the rates are placeholders no page shows.
    */
-  offbeat?: { hook: string; hookEn: string };
+  offbeat?: {
+    hook: string;
+    hookEn: string;
+    /** Live patch it was added on ("19.1"): listed during that patch only, hidden once a newer one is live. */
+    addedPatch: string;
+    /** The comp's tell (carry + its key item): its live item stats are shown when the API has them. */
+    signature?: { unit: string; item: string };
+  };
 }
 
 export type StatsEntityType = 'units' | 'items' | 'traits' | 'augments';
