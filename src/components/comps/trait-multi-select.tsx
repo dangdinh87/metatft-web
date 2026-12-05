@@ -39,6 +39,8 @@ const VIEWPORT_PAD = 8;
 const GAP = 6;
 /** Below this width the panel is a bottom sheet: a wrapping filter row would move the trigger anyway. */
 const SHEET_MAX_VW = 640;
+/** Filter rows up to this wide get a panel spanning the whole row when it can't start under the trigger. */
+const FULL_ROW_MAX_PX = 860;
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
 interface PanelPosition {
@@ -65,6 +67,8 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
   // Tile order frozen at open time (apiNames)
   const [frozenOrder, setFrozenOrder] = useState<string[]>([]);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Trigger + clear button wrapper: its parent is the filter row the panel lines up with
+  const wrapRef = useRef<HTMLSpanElement>(null);
   const clearRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -83,11 +87,23 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
       setPosition({ sheet: true, top: 0, left: 0, width: vw, maxHeight: Math.round(window.innerHeight * 0.82) });
       return;
     }
-    const width = Math.min(PANEL_MAX_WIDTH, vw - VIEWPORT_PAD * 2);
-    // Starts under the trigger; never runs past the filter row's right edge (the content column)
-    const rowRight = trigger.parentElement?.getBoundingClientRect().right ?? vw;
-    const right = Math.min(vw - VIEWPORT_PAD, Math.max(rowRight, rect.right));
-    const left = Math.max(VIEWPORT_PAD, Math.min(rect.left, right - width));
+    // Stays inside the filter row (the content column): under the trigger when it fits there; on a narrow
+    // row it spans the row edge to edge; otherwise it sits flush with the row's right edge
+    const row = wrapRef.current?.parentElement?.getBoundingClientRect();
+    const rowLeft = Math.max(VIEWPORT_PAD, row?.left ?? VIEWPORT_PAD);
+    const rowRight = Math.min(vw - VIEWPORT_PAD, Math.max(row?.right ?? vw, rect.right));
+    const rowWidth = rowRight - rowLeft;
+    let width = Math.min(PANEL_MAX_WIDTH, rowWidth);
+    let left = rect.left;
+    if (rect.left + width > rowRight) {
+      if (rowWidth <= FULL_ROW_MAX_PX) {
+        width = rowWidth;
+        left = rowLeft;
+      } else {
+        left = rowRight - width;
+      }
+    }
+    left = Math.max(rowLeft, left);
     const top = rect.bottom + GAP;
     setPosition({ sheet: false, top, left, width, maxHeight: Math.max(260, window.innerHeight - top - VIEWPORT_PAD) });
   }, []);
@@ -194,7 +210,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
     const unkinded = main.filter((t) => t.kind !== 'origin' && t.kind !== 'class');
     if (unkinded.length && tab === 'all') groups.push({ key: 'other', label: '', items: unkinded });
     if (showUnique && foldedUnique.length) {
-      groups.push({ key: 'unique', label: tx('One-champion traits', 'Tộc riêng 1 tướng'), items: foldedUnique });
+      groups.push({ key: 'unique', label: tx('One-champion traits', 'Tộc/hệ riêng 1 tướng'), items: foldedUnique });
     }
   }
 
@@ -254,7 +270,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
       {/* Trigger + its clear button are siblings (no button inside a button): with picks, hovering the
           trigger (or focusing the clear button) swaps the chevron for a ×; touch screens, which never
           hover, always show the × instead of the chevron */}
-      <span className="group/traits relative inline-flex shrink-0">
+      <span ref={wrapRef} className="group/traits relative inline-flex shrink-0">
       <button
         ref={triggerRef}
         type="button"
@@ -425,8 +441,8 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
                       className="mt-2.5 text-[12px] text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-[4px]"
                     >
                       {showUnique
-                        ? tx('Hide one-champion traits', 'Ẩn tộc riêng 1 tướng')
-                        : tx('{n} more one-champion traits', 'Thêm {n} tộc riêng 1 tướng', { n: foldedUnique.length })}
+                        ? tx('Hide one-champion traits', 'Ẩn tộc/hệ riêng 1 tướng')
+                        : tx('{n} more one-champion traits', 'Thêm {n} tộc/hệ riêng 1 tướng', { n: foldedUnique.length })}
                     </button>
                   )}
                 </div>
@@ -440,7 +456,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
                         ))}
                         <span className="ml-1.5 truncate">
                           {pickedTraits.length > 1
-                            ? tx('Best match first', 'Đội hợp nhiều tộc nhất lên đầu')
+                            ? tx('Best match first', 'Đội hợp nhiều tộc/hệ nhất lên đầu')
                             : tx('{n} picked', '{n} đã chọn', { n: pickedTraits.length })}
                         </span>
                       </>
