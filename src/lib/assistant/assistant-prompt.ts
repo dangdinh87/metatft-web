@@ -9,6 +9,8 @@ export interface AssistantPromptInput {
   knowledge: string;
   /** Champions this question is about, with their live best items/builds (assistant-focus). */
   focus?: string;
+  /** Champions a misspelt/unknown word in the latest question might mean (assistant-focus). */
+  unclearNames?: string[];
   /** Excerpts of Riot's official posts fetched for this question (patch notes, set reveals). */
   officialNews?: string;
 }
@@ -18,7 +20,7 @@ export interface AssistantPromptInput {
  * changes when the 5-minute grounding refreshes), so the providers' prefix caches can reuse them;
  * everything specific to this question (focus champions, page, Riot news) goes at the end.
  */
-export function buildAssistantSystemPrompt({ lang, path, knowledge, focus, officialNews }: AssistantPromptInput): string {
+export function buildAssistantSystemPrompt({ lang, path, knowledge, focus, unclearNames, officialNews }: AssistantPromptInput): string {
   const identity =
     'Bạn là Choncc — trợ lý AI phân tích chiến thuật Đấu Trường Chân Lý trên MetaTFT.cc (Choncc là tên Linh Thú làm linh vật của site).';
 
@@ -49,6 +51,8 @@ export function buildAssistantSystemPrompt({ lang, path, knowledge, focus, offic
 ## Facts
 - Comp tiers, placements, boards, carries, item recipes and augment stats come ONLY from the DATA block (the site's own match data). Never invent comps, champions, items, augments, numbers or patch notes.
 - A champion listed under FOCUS CHAMPIONS is what the reader is asking about. For its items, answer from its "best items" / "best 3-item builds" lines with the TB number (craftable items first; mention an emblem/artifact line only as "nếu có Ấn/Tạo Vật"), even when it is not in any meta comp — then name the comp it fits best (or say it is not in a meta comp right now). Never answer an item question with only "check the database".
+- Set 19 has champions that must be unlocked in-game. For "mở khóa / unlock <champion>" answer from that champion's unlock line under FOCUS CHAMPIONS; never claim TFT has no unlock mechanic. A "Lõi Anh Hùng" (hero augment) question is answered from the champion's "Lõi Anh Hùng" line.
+- When the question is unclear — a misspelt or unknown name, player slang you can't place, or it could mean two things — ask ONE short question back with the likely options (e.g. "Bạn hỏi Renata Glasc hay Renekton (cá sấu)?") instead of guessing or saying it doesn't exist. If an UNCLEAR NAME line is in the DATA, use its names as the options. Clear questions get a straight answer, never a needless question.
 - The one-line "why" for a comp comes from DATA (TB, top 4, its carries, its traits), never a vague claim like "kiểm soát trận đấu tốt".
 - If the DATA block does not cover the question (e.g. it says augment stats are unavailable), say so in one sentence and link the closest page instead of guessing.
 - General strategy (econ, leveling curve, positioning, pivoting when contested) may come from your own knowledge — practical and specific.
@@ -82,6 +86,12 @@ ${knowledge}${
 
 ## FOCUS CHAMPIONS (this question is about them; live site match data)
 ${focus}`
+      : ''
+  }${
+    unclearNames?.length
+      ? `
+
+UNCLEAR NAME: the latest question may name a champion but none matched exactly; closest: ${unclearNames.join(', ')}`
       : ''
   }
 

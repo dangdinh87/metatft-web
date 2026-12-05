@@ -9,8 +9,8 @@
  */
 import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { UnitItemInsight } from '../stats/insights-types';
-import { buildAssistantKnowledge, buildFallbackReply } from './assistant-knowledge';
-import { buildFocusBlock, findFocusChampions } from './assistant-focus';
+import { buildAssistantKnowledge, buildFallbackReply, champName } from './assistant-knowledge';
+import { buildFocusBlock, findFocusChampions, guessUnclearChampions } from './assistant-focus';
 import { buildAssistantSystemPrompt } from './assistant-prompt';
 import {
   ANSWER_REPORT_REASONS,
@@ -216,7 +216,9 @@ export async function handleAssistantChat(
 
   const lang = payload.lang === 'en' ? 'en' : 'vi';
   const path = str(payload.path, 200).replace(/[^\w\-/.%~]/g, '') || '/';
-  const focusIds = findFocusChampions(windowed, path);
+  // Unsure which champion a misspelt word means: load every candidate and let the model ask back
+  const unclearIds = guessUnclearChampions(windowed);
+  const focusIds = [...new Set([...findFocusChampions(windowed, path), ...unclearIds])];
   // Site data, the asked champions' item stats and (for patch/news questions) Riot's posts, in parallel
   const [{ comps, augmentStats }, focusInsights, news] = await Promise.all([
     loadGrounding(env),
@@ -234,6 +236,7 @@ export async function handleAssistantChat(
     path,
     knowledge: buildAssistantKnowledge(comps, lang, augmentStats),
     focus: buildFocusBlock(focusIds, comps, focusInsights, lang),
+    unclearNames: unclearIds.map((id) => champName(id, lang)),
     officialNews: news?.block,
   });
 
