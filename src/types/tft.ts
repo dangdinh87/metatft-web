@@ -301,6 +301,11 @@ export interface MetaComp {
   pbeBlended?: boolean;
   /** Too few ranked boards for the stats to be trusted — UI should de-emphasise and say so */
   lowSample?: boolean;
+  /**
+   * "Bài dị": an off-meta comp the owner adds by hand (src/data/offbeat-comps-set19.json). Listed in its
+   * own block above the tier list, never ranked: `tier` and the rates are placeholders no page shows.
+   */
+  offbeat?: { hook: string; hookEn: string };
 }
 
 export type StatsEntityType = 'units' | 'items' | 'traits' | 'augments';

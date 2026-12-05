@@ -289,6 +289,8 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 pb-1.5">
+          {/* A "bài dị" has no detail page (that page is built around tier and stats): its drawer is the guide */}
+          {!comp.offbeat && (
           <EntityLink
             kind="comp"
             id={comp.id}
@@ -297,6 +299,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
             <GuideIcon className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
             <span>{tx('Full guide', 'Hướng dẫn chi tiết')}</span>
           </EntityLink>
+          )}
 
           <button
             type="button"

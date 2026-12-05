@@ -1,0 +1,117 @@
+{
+  "comps": [
+    {
+      "id": "baidi-renekton-prodigy-emblem",
+      "name": "Renekton Ấn Phi Thường",
+      "nameEn": "Prodigy Emblem Renekton",
+      "subtitle": "Chủ lực: Renekton",
+      "subtitleEn": "Carry: Renekton",
+      "offbeat": {
+        "hook": "Renekton 2 vàng hơn 34.000 Máu",
+        "hookEn": "A 2-cost Renekton with 34,000+ HP"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 6",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        { "champId": "DA_Renekton19", "row": 0, "col": 3, "stars": 3, "items": ["DA_Prodigy19_Emblem", "TFT_Item_SpearOfShojin", "TFT_Item_ArchangelsStaff"] },
+        { "champId": "DA_Galio19", "row": 0, "col": 0, "stars": 2, "items": [] },
+        { "champId": "DA_Nunu19", "row": 0, "col": 1, "stars": 2, "items": [] },
+        { "champId": "DA_Illaoi19", "row": 0, "col": 2, "stars": 2, "items": [] },
+        { "champId": "DA_Swain19", "row": 0, "col": 4, "stars": 2, "items": [] },
+        { "champId": "DA_Sett19", "row": 0, "col": 5, "stars": 2, "items": [] },
+        { "champId": "DA_Malzahar19", "row": 3, "col": 2, "stars": 2, "items": [] },
+        { "champId": "DA_Neeko19", "row": 3, "col": 3, "stars": 2, "items": [] },
+        { "champId": "DA_Lux19", "row": 3, "col": 4, "stars": 2, "items": [] }
+      ],
+      "earlyUnits": ["DA_Renekton19", "DA_Sett19", "DA_Kobuko19", "DA_Elise19", "DA_Illaoi19"],
+      "carouselPriority": ["TFT_Item_FryingPan", "TFT_Item_Spatula", "TFT_Item_TearOfTheGoddess"],
+      "bestAugments": [],
+      "whenToPlay": ["Có Chảo Vàng hoặc Xẻng Vàng sớm", "Có Nước Mắt để ghép Ấn Phi Thường"],
+      "guide": [
+        "Đầu trận hoặc đi chợ: lấy Xẻng Vàng hoặc Chảo Vàng",
+        "Chảo Vàng + Nước Mắt ra Ấn Phi Thường, đưa cho Renekton",
+        "Chưa đủ tướng thì dùng Hát Chính rẻ (Sett, Kobuko, Elise, Illaoi), roll Renekton lên 3 sao",
+        "Đội hình cuối: 6 Hát Chính, 4 Phi Thường",
+        "Renekton cầm Ấn, Shojin, Quyền Trượng; Malzahar không cần đồ",
+        "Để Renekton đứng giữa hàng đầu, đừng cho bị đánh đầu tiên"
+      ],
+      "tags": ["Bài dị", "Hát Chính", "Phi Thường"],
+      "gamesSampled": 0
+    },
+    {
+      "id": "baidi-ksante-heartsteel",
+      "name": "K'Sante Heartsteel Vệ Sĩ",
+      "nameEn": "Heartsteel Bodyguard K'Sante",
+      "subtitle": "Chủ lực: K'Sante",
+      "subtitleEn": "Carry: K'Sante",
+      "offbeat": {
+        "hook": "Đỡ đòn mà gánh team: giáp càng dày, đánh càng đau",
+        "hookEn": "A tank that carries: more armor, more damage"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 8",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        { "champId": "DA_Leona19", "row": 0, "col": 2, "stars": 2, "items": ["TFT_Item_SpectralGauntlet", "TFT_Item_WarmogsArmor", "TFT_Item_Redemption"] },
+        { "champId": "DA_KSante19", "row": 0, "col": 3, "stars": 3, "items": ["TFT_Item_GuinsoosRageblade", "TFT_Item_Bloodthirster", "TFT_Item_TitansResolve"] },
+        { "champId": "DA_Nasus19", "row": 0, "col": 4, "stars": 2, "items": [] },
+        { "champId": "DA_Jax19", "row": 0, "col": 5, "stars": 2, "items": [] },
+        { "champId": "DA_Lillia19", "row": 1, "col": 1, "stars": 2, "items": [] },
+        { "champId": "DA_Kennen19", "row": 1, "col": 5, "stars": 2, "items": [] },
+        { "champId": "DA_Alune19", "row": 3, "col": 1, "stars": 2, "items": [] },
+        { "champId": "DA_Aphelios19", "row": 3, "col": 6, "stars": 1, "items": [] }
+      ],
+      "earlyUnits": ["DA_KSante19", "DA_Nasus19", "DA_Jax19", "DA_Lillia19"],
+      "carouselPriority": ["TFT_Item_RecurveBow"],
+      "bestAugments": ["DA_GroupHugII", "DA_CelestialBlessingII", "DA_PortableForge"],
+      "whenToPlay": ["Chọn K'Sante làm Bias của Heartsteel", "Có Cung Gỗ sớm để ghép Cuồng Đao"],
+      "guide": [
+        "Giai đoạn 2: chuỗi thắng hay chuỗi thua đều được",
+        "Đi chợ giành Cung Gỗ ghép Cuồng Đao",
+        "Giữ 50 vàng, cấp 6 roll nhẹ tìm K'Sante",
+        "Cấp 7: đủ 4 Heartsteel hoặc Phi Thường là mở khóa Alune",
+        "Alune 2 sao mở khóa Aphelios",
+        "Lên cấp 8, tìm K'Sante 3 sao",
+        "K'Sante cầm Cuồng Đao, Huyết Kiếm, Quyền Năng Khổng Lồ (hoặc Vô Cực Kiếm); Leona cầm Nguyệt Thần, Giáp Máu, Tâm Linh"
+      ],
+      "tags": ["Bài dị", "Heartsteel", "Vệ Sĩ"],
+      "gamesSampled": 0
+    }
+  ],
+  "coachingEn": {
+    "baidi-renekton-prodigy-emblem": {
+      "tags": ["Offbeat", "Frontman", "Prodigy"],
+      "whenToPlay": ["Early Frying Pan or Spatula", "A Tear to build the Prodigy Emblem"],
+      "guide": [
+        "Opener or carousel: take a Spatula or Frying Pan",
+        "Frying Pan + Tear makes the Prodigy Emblem: give it to Renekton",
+        "Fill with cheap Frontmen (Sett, Kobuko, Elise, Illaoi) and roll Renekton to 3 stars",
+        "Final board: 6 Frontman, 4 Prodigy",
+        "Renekton holds the Emblem, Shojin and Archangel's; Malzahar needs no items",
+        "Keep Renekton in the middle of the front row, never the first one hit"
+      ]
+    },
+    "baidi-ksante-heartsteel": {
+      "tags": ["Offbeat", "Heartsteel", "Bodyguard"],
+      "whenToPlay": ["K'Sante as your Heartsteel Bias", "An early Recurve Bow for Guinsoo's"],
+      "guide": [
+        "Stage 2: win streak or loss streak, both work",
+        "Take a Recurve Bow on carousel for Guinsoo's",
+        "Hold 50 gold and roll a little at level 6 for K'Sante",
+        "Level 7: 4 different Heartsteel or Prodigy units unlock Alune",
+        "A 2-star Alune unlocks Aphelios",
+        "Level 8 and find a 3-star K'Sante",
+        "K'Sante holds Guinsoo's, Bloodthirster and Titan's (or Infinity Edge); Leona holds Spectral Gauntlet, Warmog's and Redemption"
+      ]
+    }
+  }
+}

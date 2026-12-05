@@ -17,12 +17,16 @@ export let META_COMPS: MetaComp[] = loadedSetBundle(ACTIVE_SET_NUMBER)?.comps ??
 export function compsForSet(setNumber: number): MetaComp[] | undefined {
   return loadedSetBundle(setNumber)?.comps;
 }
+/** Active set's hand-picked off-meta comps ("bài dị"): listed apart from the tier list, never ranked. */
+export let OFFBEAT_COMPS: MetaComp[] = loadedSetBundle(ACTIVE_SET_NUMBER)?.offbeatComps ?? [];
+
 export let COMP_COACHING_EN: Record<string, CompCoachingEn> =
   loadedSetBundle(ACTIVE_SET_NUMBER)?.coachingEn ?? {};
 
 onActiveSetChange((setNumber) => {
   const bundle = loadedSetBundle(setNumber);
   META_COMPS = bundle?.comps ?? [];
+  OFFBEAT_COMPS = bundle?.offbeatComps ?? [];
   COMP_COACHING_EN = bundle?.coachingEn ?? {};
 });
 

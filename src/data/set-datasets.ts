@@ -22,6 +22,10 @@ import curatedSet19 from './curated-comps-set19.json';
 /** Comp ids the owner removed: kept out of the bundle, the live clustering output and the stored payload. */
 export const HIDDEN_COMP_IDS: ReadonlySet<string> = new Set(curatedSet19.hiddenIds);
 
+// "Bài dị": off-meta comps the owner adds by hand. Kept out of the generated comps file (a re-run of
+// scripts/build-set19-provisional.mjs never wipes them) and out of `comps`: they are never ranked.
+import offbeatSet19 from './offbeat-comps-set19.json';
+
 export interface CompCoachingEn {
   tags: string[];
   whenToPlay: string[];
@@ -31,6 +35,8 @@ export interface CompCoachingEn {
 export interface SetBundle {
   data: TftSetDataset;
   comps: MetaComp[];
+  /** Hand-picked off-meta comps ("bài dị"), shown above the tier list and never ranked */
+  offbeatComps?: MetaComp[];
   coachingEn: Record<string, CompCoachingEn>;
 }
 
@@ -44,7 +50,8 @@ const LOADED = new Map<number, SetBundle>([
         ...(curatedSet19.comps as unknown as MetaComp[]).filter((c) => !HIDDEN_COMP_IDS.has(c.id)),
         ...(liveCompsJson as unknown as MetaComp[]).filter((c) => !HIDDEN_COMP_IDS.has(c.id)),
       ],
-      coachingEn: { ...(liveCoachingEn as Record<string, CompCoachingEn>), ...curatedSet19.coachingEn },
+      offbeatComps: offbeatSet19.comps as unknown as MetaComp[],
+      coachingEn: { ...(liveCoachingEn as Record<string, CompCoachingEn>), ...curatedSet19.coachingEn, ...offbeatSet19.coachingEn },
     },
   ],
 ]);
