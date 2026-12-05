@@ -45,6 +45,11 @@ export async function streamWorkersAiChat(
     signal?: AbortSignal;
     maxTokens?: number;
     temperature?: number;
+    /**
+     * Sent as `x-session-affinity`: requests with the same key land on the model instance that
+     * already holds the cached prompt prefix (Workers AI prefix caching), so prefill is skipped.
+     */
+    cacheKey?: string;
   }
 ): Promise<ReadableStream<Uint8Array>> {
   const custom = (cfg.model ?? '')
@@ -59,6 +64,7 @@ export async function streamWorkersAiChat(
     'Content-Type': 'application/json',
     Authorization: `Bearer ${cfg.token!.trim()}`,
   };
+  if (opts.cacheKey) headers['x-session-affinity'] = opts.cacheKey;
   if (cfg.gatewayId?.trim()) {
     headers['cf-aig-gateway-id'] = cfg.gatewayId.trim();
     headers['cf-aig-metadata'] = JSON.stringify({ feature: 'metatft-assistant' });
@@ -76,7 +82,7 @@ export async function streamWorkersAiChat(
             model,
             stream: true,
             temperature: opts.temperature ?? 0.4,
-            max_tokens: opts.maxTokens ?? 1200,
+            max_tokens: opts.maxTokens ?? 900,
             // Gemma 4 thinks by default; hidden reasoning would eat the token budget
             chat_template_kwargs: { enable_thinking: false },
             messages: [{ role: 'system', content: opts.system }, ...opts.messages],

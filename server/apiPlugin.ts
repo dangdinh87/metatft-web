@@ -36,6 +36,8 @@ import {
 import { upsertCachedPlayerRow, type DbAdapter } from '../src/lib/db/adapter';
 import { getNodeSqliteDb } from '../src/lib/db/nodeSqlite';
 import { handleInsightsRequest } from '../src/lib/stats/insights-api';
+import { readUnitItems } from '../src/lib/stats/insights-store';
+import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
   buildPageSeo,
@@ -1416,6 +1418,7 @@ export function metatftApiPlugin(): Plugin {
             loadComps: async () => (await getClusteredMetaComps(db, { region: 'VN2' })).comps,
             fallbackComps: META_COMPS,
             loadAugmentStats: async () => (await computeEntityStats(db, { type: 'augments', region: 'GLOBAL' })).rows,
+            loadUnitItems: (unitId) => readUnitItems(db, 'GLOBAL', DEFAULT_RANK_BRACKET, unitId),
           };
           const abort = new AbortController();
           res.on('close', () => {

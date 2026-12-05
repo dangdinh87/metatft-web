@@ -8,7 +8,9 @@
  * Report: validates reasons/note and forwards to Telegram (pattern from cv-app).
  */
 import type { EntityStatRow, MetaComp } from '../../types/tft';
+import type { UnitItemInsight } from '../stats/insights-types';
 import { buildAssistantKnowledge, buildFallbackReply } from './assistant-knowledge';
+import { buildFocusBlock, findFocusChampions } from './assistant-focus';
 import { buildAssistantSystemPrompt } from './assistant-prompt';
 import {
   ANSWER_REPORT_REASONS,
@@ -42,6 +44,8 @@ export interface AssistantHandlerEnv {
   fallbackComps: MetaComp[];
   /** Optional live augment stats (computeEntityStats type 'augments'); failures are ignored. */
   loadAugmentStats?: () => Promise<EntityStatRow[]>;
+  /** Optional live best items / builds of one champion (precomputed insights); failures are ignored. */
+  loadUnitItems?: (unitId: string) => Promise<UnitItemInsight | null>;
   /** Cloudflare `ratelimits` binding (Worker only); in-memory limits still apply without it. */
   edgeLimiter?: EdgeRateLimiter;
 }
@@ -156,6 +160,38 @@ async function loadGrounding(env: AssistantHandlerEnv): Promise<Grounding> {
   return data;
 }
 
+const UNIT_ITEMS_TTL_MS = 10 * 60_000;
+/** A focus champion's items may not hold the answer up longer than this: it is extra, not required. */
+const FOCUS_LOAD_BUDGET_MS = 1_200;
+// Settled values only, same rule as `grounding` above
+const unitItemsCache = new Map<string, { at: number; data: UnitItemInsight | null }>();
+
+async function loadFocusInsights(ids: string[], env: AssistantHandlerEnv): Promise<Map<string, UnitItemInsight | null>> {
+  const out = new Map<string, UnitItemInsight | null>();
+  const load = env.loadUnitItems;
+  if (!ids.length || !load) return out;
+  const pending = ids.filter((id) => {
+    const hit = unitItemsCache.get(id);
+    if (hit && Date.now() - hit.at < UNIT_ITEMS_TTL_MS) {
+      out.set(id, hit.data);
+      return false;
+    }
+    return true;
+  });
+  if (!pending.length) return out;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const budget = new Promise<null>((r) => (timer = setTimeout(() => r(null), FOCUS_LOAD_BUDGET_MS)));
+  await Promise.all(
+    pending.map(async (id) => {
+      const data = await Promise.race([load(id).catch(() => null), budget]);
+      out.set(id, data);
+      if (data) unitItemsCache.set(id, { at: Date.now(), data });
+    })
+  );
+  clearTimeout(timer);
+  return out;
+}
+
 export async function handleAssistantChat(
   body: unknown,
   meta: AssistantRequestMeta,
@@ -180,9 +216,11 @@ export async function handleAssistantChat(
 
   const lang = payload.lang === 'en' ? 'en' : 'vi';
   const path = str(payload.path, 200).replace(/[^\w\-/.%~]/g, '') || '/';
-  // Site data and (when the question is about patches/news) Riot's official posts, in parallel
-  const [{ comps, augmentStats }, news] = await Promise.all([
+  const focusIds = findFocusChampions(windowed, path);
+  // Site data, the asked champions' item stats and (for patch/news questions) Riot's posts, in parallel
+  const [{ comps, augmentStats }, focusInsights, news] = await Promise.all([
     loadGrounding(env),
+    loadFocusInsights(focusIds, env),
     needsOfficialNews(latest.content)
       ? loadOfficialNews(latest.content, lang).catch((err) => {
           console.warn('[assistant] Riot news unavailable:', err instanceof Error ? err.message : err);
@@ -195,6 +233,7 @@ export async function handleAssistantChat(
     lang,
     path,
     knowledge: buildAssistantKnowledge(comps, lang, augmentStats),
+    focus: buildFocusBlock(focusIds, comps, focusInsights, lang),
     officialNews: news?.block,
   });
 
@@ -203,7 +242,7 @@ export async function handleAssistantChat(
   const providers: Array<[name: string, open: () => Promise<ReadableStream<Uint8Array>>]> = [];
   if (isWorkersAiConfigured(env.workersAi)) {
     const cfg = env.workersAi;
-    providers.push(['workers-ai', () => streamWorkersAiChat(cfg, { system, messages: windowed, signal: meta.signal })]);
+    providers.push(['workers-ai', () => streamWorkersAiChat(cfg, { system, messages: windowed, signal: meta.signal, cacheKey: `metatft-assistant-${lang}` })]);
   }
   if (env.geminiKey) {
     const apiKey = env.geminiKey;

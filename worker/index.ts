@@ -38,6 +38,8 @@ import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
 import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
+import { readUnitItems } from '../src/lib/stats/insights-store';
+import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
   setEntityDataProbe,
@@ -935,7 +937,9 @@ function assistantEnv(env: WorkerEnv): AssistantHandlerEnv {
     loadComps: () => loadSeoComps(env),
     fallbackComps: META_COMPS,
     edgeLimiter: env.ASSISTANT_RATE_LIMITER,
-    loadAugmentStats: async () => (await computeEntityStats(createD1Adapter(env.DB), { type: 'augments', region: 'GLOBAL' })).rows,
+    // Shares the isolate's 60 s augment-stats memo with /faq instead of recomputing (~2.5 s) per isolate
+    loadAugmentStats: () => loadEntityStatRows(env, 'augments'),
+    loadUnitItems: (unitId) => readUnitItems(createD1Adapter(env.DB), 'GLOBAL', DEFAULT_RANK_BRACKET, unitId),
   };
 }
 

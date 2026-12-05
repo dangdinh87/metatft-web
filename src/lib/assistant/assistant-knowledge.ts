@@ -29,19 +29,19 @@ export const ASSISTANT_PAGE_DIRECTORY: Array<{ path: string; vi: string; en: str
   { path: '/tools', vi: 'Công cụ: phân tích tình huống, bắt bệnh 20 trận, tính vàng', en: 'Tools: spot analyzer, leak finder, gold calculator' },
 ];
 
-function champName(id: string, lang: Lang): string {
+export function champName(id: string, lang: Lang): string {
   const c = champById.get(id);
   if (!c) return id.replace(/^TFT\d+_|^DA_/, '');
   return lang === 'en' ? c.nameEn || c.name : c.name;
 }
 
-function itemName(id: string, lang: Lang): string {
+export function itemName(id: string, lang: Lang): string {
   const item = tftData.items.find((i) => i.apiName === id || i.apiName === tftData.itemAliases?.[id]);
   if (!item) return id;
   return lang === 'en' ? item.nameEn || item.name : item.name;
 }
 
-function pathFor(kind: 'unit' | 'item' | 'trait' | 'augment', id: string, segment: string): string | null {
+export function pathFor(kind: 'unit' | 'item' | 'trait' | 'augment', id: string, segment: string): string | null {
   const slug = entitySlugFromId(kind, id, 'en');
   return slug ? `/${segment}/${slug}` : null;
 }
