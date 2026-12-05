@@ -8,6 +8,7 @@ import {
   listLocalizedAutoArticlesSafe,
   loadNewsSsrData,
 } from '../src/lib/articles/article-server-data';
+import { getMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
 import { runAutoNewsPipeline } from '../src/lib/articles/auto-news-pipeline';
 import { getRankHistory } from '../src/lib/players/rank-snapshots';
 import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
@@ -1061,6 +1062,11 @@ export function metatftApiPlugin(): Plugin {
         if (req.method === 'GET' && articleMatch) {
           const article = await getLocalizedAutoArticleSafe(db, articleMatch[1], newsLang);
           sendJson(res, article ? 200 : 404, article ?? { error: 'not found' });
+          return;
+        }
+        const midpatchMatch = /^\/news\/midpatch\/([a-z0-9-]{1,101})$/.exec(urlObj.pathname);
+        if (req.method === 'GET' && midpatchMatch) {
+          sendJson(res, 200, { items: await getMidPatchAddenda(db, midpatchMatch[1], newsLang) });
           return;
         }
         // Dev trigger for the auto-article pipeline (the Worker cron runs it in production)

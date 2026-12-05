@@ -1,25 +1,27 @@
 /**
- * Watches Riot's official TFT patch notes (en-us + vi-vn) and reports two kinds of news:
+ * Watches Riot's official TFT patch notes in every site language's Riot locale and reports two kinds of news:
  *   1. a new patch notes article (teamfight-tactics-patch-19-2, ...);
  *   2. a mid-patch update (B/C patch). Riot posts no separate article for these: it appends dated
  *      entries ("DECEMBER 2ND", ...) to the "MID-PATCH UPDATES" section of the current article.
- *      The vi-vn copy usually gets that section days after en-us, so both locales are tracked.
+ *      Other locales get that section days after en-us, so each locale is tracked on its own.
  *
- * State is one api_snapshots row. The first run (no row yet) records what exists without reporting,
- * so a deploy never re-announces old notes. Pure helpers are exported for scripts/test-patch-notes-watch.ts.
+ * State is one api_snapshots row. A locale seen for the first time is recorded without reporting, so a
+ * deploy (or a newly watched locale) never re-announces old notes. Pure helpers are exported for
+ * scripts/test-patch-notes-watch.ts; the cron glue (Telegram, web sections) is in patch-notes-cron.ts.
  */
 import type { DbAdapter } from '../db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
 import { fetchNextData, htmlToText } from '../assistant/riot-official-news';
+import { RIOT_NEWS_LOCALE } from './riot-news-locale';
 
 export const PATCH_WATCH_STATE_KEY = 'riot-patch-notes-watch';
 const RIOT_ORIGIN = 'https://teamfighttactics.leagueoflegends.com';
 const LIST_URL = (locale: string) =>
   `https://content.publishing.riotgames.com/publishing-content/v2.0/public/channel/teamfight_tactics_website/list/tft_news?locale=${locale}&from=0&limit=25`;
-const LOCALES = [
-  { api: 'en_US', path: 'en-us', label: 'EN' },
-  { api: 'vi_VN', path: 'vi-vn', label: 'VN' },
-] as const;
+/** en-us first: it is the source of our mid-patch sections. "vi-vn" → list API locale "vi_VN". */
+export const WATCHED_LOCALES = Object.values(RIOT_NEWS_LOCALE)
+  .sort((a, b) => Number(b === 'en-us') - Number(a === 'en-us'))
+  .map((path) => ({ path, api: path.replace(/-(\w+)$/, (_, r: string) => `_${r.toUpperCase()}`) }));
 const PATCH_KEY = /^teamfight-tactics-patch-\d+-\d+[a-z]?$/;
 const MIDPATCH = /mid[- ]?patch|giữa phiên bản/i;
 /** Headings that open one B/C patch inside the mid-patch section ("DECEMBER 2ND", "NGÀY 2/12"). */
@@ -146,15 +148,17 @@ export interface LocaleObservation {
 export function diffPatchWatch(
   state: PatchWatchState,
   observed: LocaleObservation[],
-  opts: { firstRun: boolean; nowIso: string }
+  opts: { nowIso: string }
 ): PatchWatchEvent[] {
   const events: PatchWatchEvent[] = [];
   for (const obs of observed) {
+    // First time this locale is watched: record silently
+    const firstRun = !Object.keys(state.articles).some((k) => k.startsWith(`${obs.locale}/`));
     obs.articles.forEach((article, i) => {
       const akey = `${obs.locale}/${article.key}`;
       if (!state.articles[akey]) {
         state.articles[akey] = opts.nowIso;
-        if (i === 0 && !opts.firstRun) events.push({ kind: 'article', locale: obs.locale, article });
+        if (i === 0 && !firstRun) events.push({ kind: 'article', locale: obs.locale, article });
       }
       const groups = obs.midpatch.get(article.key);
       if (!groups) return;
@@ -164,7 +168,7 @@ export function diffPatchWatch(
         if (known[heading] === d) continue;
         const edited = heading in known;
         known[heading] = d;
-        if (!opts.firstRun) events.push({ kind: 'midpatch', locale: obs.locale, article, heading, edited, entries });
+        if (!firstRun) events.push({ kind: 'midpatch', locale: obs.locale, article, heading, edited, entries });
       }
     });
   }
@@ -172,27 +176,25 @@ export function diffPatchWatch(
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const labelOf = (locale: string) => LOCALES.find((l) => l.path === locale)?.label ?? locale;
 
-/** Telegram HTML for one event; the change list is cut to MAX_LINES. */
-export function formatPatchWatchEvent(e: PatchWatchEvent, maxLines = 16): string {
-  const label = labelOf(e.locale);
-  if (e.kind === 'article') {
-    return `<b>Patch notes mới (${label}): ${esc(e.article.title)}</b>\nRiot vừa đăng bài cập nhật.\n${e.article.url}`;
-  }
+/** Riot's own text of one B/C patch, as plain lines (heading lines start with "»"). */
+export function midPatchPlainLines(entries: MidPatchEntry[]): string[] {
   const lines: string[] = [];
-  for (const entry of e.entries) {
+  for (const entry of entries) {
     if (entry.heading) lines.push(`» ${entry.heading}`);
     for (const raw of entry.text.split('\n')) {
       const ln = raw.trim();
-      if (!ln) continue;
-      const cut = ln.length > 160 ? `${ln.slice(0, 157)}...` : ln;
-      lines.push(/^[•-]/.test(cut) ? cut : `• ${cut}`);
+      if (ln) lines.push(/^[•-]/.test(ln) ? ln : `• ${ln}`);
     }
   }
+  return lines;
+}
+
+/** Fallback Telegram HTML with Riot's English lines (used when our Vietnamese section can't be written). */
+export function formatMidPatchFallback(article: PatchArticle, heading: string, entries: MidPatchEntry[], maxLines = 16): string {
+  const lines = midPatchPlainLines(entries).map((ln) => (ln.length > 160 ? `${ln.slice(0, 157)}...` : ln));
   const shown = lines.length > maxLines ? [...lines.slice(0, maxLines), '… (xem bài đầy đủ)'] : lines;
-  const kind = e.edited ? 'Bản vá nhỏ được sửa' : 'Bản vá nhỏ mới';
-  return `<b>${kind} (${label}) ${esc(e.article.title)}: ${esc(e.heading)}</b>\n${esc(shown.join('\n'))}\n${e.article.url}`;
+  return `<b>Bản vá nhỏ ${esc(article.title)}: ${esc(heading)}</b>\n(Chưa viết được bản tiếng Việt, đây là ghi chú gốc của Riot.)\n${esc(shown.join('\n'))}\n${article.url}`;
 }
 
 async function fetchList(locale: string): Promise<ListItem[]> {
@@ -201,24 +203,25 @@ async function fetchList(locale: string): Promise<ListItem[]> {
   return ((await res.json()) as { data?: ListItem[] }).data ?? [];
 }
 
+export interface PatchWatchRun {
+  events: PatchWatchEvent[];
+  observed: LocaleObservation[];
+  errors: string[];
+}
+
 /**
- * One watch run: reads Riot, diffs against D1 state, sends each event through `notify`, saves state.
- * A locale whose list fails is skipped (its state is kept); a page that fails is retried next run.
+ * One watch run: reads Riot, diffs against D1 state and saves it. A locale whose list fails is skipped
+ * (its state is kept); a page that fails is retried next run.
  */
-export async function runPatchNotesWatch(
-  db: DbAdapter,
-  notify: (html: string) => Promise<unknown>,
-  now = Date.now()
-): Promise<{ events: number; firstRun: boolean; errors: string[] }> {
+export async function runPatchNotesWatch(db: DbAdapter, now = Date.now()): Promise<PatchWatchRun> {
   const saved = await readApiSnapshot<PatchWatchState>(db, PATCH_WATCH_STATE_KEY);
-  const firstRun = !saved;
   const state: PatchWatchState = saved?.body ?? { articles: {}, midpatch: {} };
   state.articles ??= {};
   state.midpatch ??= {};
   const errors: string[] = [];
   const observed: LocaleObservation[] = [];
 
-  for (const loc of LOCALES) {
+  for (const loc of WATCHED_LOCALES) {
     let articles: PatchArticle[];
     try {
       articles = pickPatchArticles(await fetchList(loc.api), loc.path).slice(0, ARTICLES_PER_LOCALE);
@@ -237,8 +240,7 @@ export async function runPatchNotesWatch(
     observed.push({ locale: loc.path, articles, midpatch });
   }
 
-  const events = diffPatchWatch(state, observed, { firstRun, nowIso: new Date(now).toISOString() });
-  for (const e of events) await notify(formatPatchWatchEvent(e)).catch(() => undefined);
+  const events = diffPatchWatch(state, observed, { nowIso: new Date(now).toISOString() });
   if (observed.length) await writeApiSnapshot(db, PATCH_WATCH_STATE_KEY, state);
-  return { events: events.length, firstRun, errors };
+  return { events, observed, errors };
 }

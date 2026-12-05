@@ -16,6 +16,8 @@ import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/a
 import type { DbAdapter } from '../db/adapter';
 import type { SiteLang } from '../seo/site-config';
 import { parseSitePath } from '../seo/site-routes';
+import { mergeMidPatchAddenda } from './midpatch-addendum-merge';
+import { getMidPatchAddenda } from './midpatch-addendum-store';
 import {
   getAutoTranslation,
   getPublishedAutoArticle,
@@ -70,6 +72,11 @@ export interface NewsSsrData {
 }
 
 /** Empty for non-/news paths, so other pages pay no DB query. */
+/** Body plus the mid-patch sections written in the body's language (see midpatch-addendum-merge.ts). */
+async function withMidPatch(db: DbAdapter, slug: string, markdown: string, lang: SiteLang): Promise<string> {
+  return mergeMidPatchAddenda(markdown, await getMidPatchAddenda(db, slug, lang));
+}
+
 export async function loadNewsSsrData(db: DbAdapter, pathname: string): Promise<NewsSsrData> {
   const route = parseSitePath(pathname);
   const news = route?.news;
@@ -85,19 +92,22 @@ export async function loadNewsSsrData(db: DbAdapter, pathname: string): Promise<
 
   if (articleBySlug(news.slug)) {
     const translated = lang !== 'vi' && Boolean(bundledMeta[news.slug]);
-    const articleMarkdown = await (translated ? loadLocalizedArticleBody(news.slug, lang) : loadArticleBody(news.slug)).catch(() => null);
-    return { autoArticles, articleLocalizedMeta, articleMarkdown, articleTranslated: translated && articleMarkdown != null };
+    const md = await (translated ? loadLocalizedArticleBody(news.slug, lang) : loadArticleBody(news.slug)).catch(() => null);
+    const articleTranslated = translated && md != null;
+    const articleMarkdown = md == null ? null : await withMidPatch(db, news.slug, md, articleTranslated ? lang : 'vi');
+    return { autoArticles, articleLocalizedMeta, articleMarkdown, articleTranslated };
   }
   const auto = await getLocalizedAutoArticleSafe(db, news.slug, lang);
   const base =
     autoArticles.find((a) => a.slug === news.slug) ??
     (auto ? (await getPublishedAutoArticle(db, news.slug).catch(() => null))?.meta : undefined);
+  const autoTranslated = auto?.lang === lang && lang !== 'vi';
   return {
     autoArticles,
     articleLocalizedMeta,
-    articleMarkdown: auto?.body ?? null,
+    articleMarkdown: auto?.body == null ? null : await withMidPatch(db, news.slug, auto.body, autoTranslated ? lang : 'vi'),
     // Untranslated Vietnamese metadata (with langs), the translated one is in articleLocalizedMeta
     articleMeta: base ?? null,
-    articleTranslated: auto?.lang === lang && lang !== 'vi',
+    articleTranslated: autoTranslated,
   };
 }
