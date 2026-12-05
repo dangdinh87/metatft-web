@@ -1,0 +1,38 @@
+/**
+ * MetaTFT.cc's own community channels (TikTok, YouTube, Discord, Zalo). One list feeds the footer's
+ * "Join the community" block, the /lien-he page and Organization.sameAs in the JSON-LD.
+ *
+ * A channel without a URL is not shown anywhere: set `url` when the channel goes live. Zalo is a
+ * Vietnamese app, so it is offered on the Vietnamese site only.
+ */
+import type { SiteLang } from './seo/site-config';
+
+export type SocialChannelId = 'tiktok' | 'youtube' | 'discord' | 'zalo';
+
+export interface SocialChannel {
+  id: SocialChannelId;
+  name: string;
+  /** Public page or invite link; null = not launched yet (hidden). */
+  url: string | null;
+  /** Handle shown next to the name, e.g. "@metatft.cc". */
+  handle?: string;
+  /** Call to action on the button: [English, Vietnamese]. */
+  action: readonly [string, string];
+  /** Only listed on the Vietnamese site. */
+  viOnly?: boolean;
+}
+
+export const SOCIAL_CHANNELS: readonly SocialChannel[] = [
+  { id: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@metatft.cc', handle: '@metatft.cc', action: ['Follow', 'Theo dõi'] },
+  { id: 'youtube', name: 'YouTube', url: null, action: ['Subscribe', 'Đăng ký'] },
+  { id: 'discord', name: 'Discord', url: null, action: ['Join', 'Tham gia'] },
+  { id: 'zalo', name: 'Zalo', url: null, action: ['Join group', 'Vào nhóm'], viOnly: true },
+];
+
+/** Live channels for one site language (Zalo only in Vietnamese). */
+export function socialChannelsFor(lang: SiteLang): SocialChannel[] {
+  return SOCIAL_CHANNELS.filter((c) => c.url && (!c.viOnly || lang === 'vi'));
+}
+
+/** Every live channel URL (all languages), for Organization.sameAs. */
+export const SOCIAL_CHANNEL_URLS: readonly string[] = SOCIAL_CHANNELS.flatMap((c) => (c.url ? [c.url] : []));

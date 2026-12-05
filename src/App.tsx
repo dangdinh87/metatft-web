@@ -44,6 +44,7 @@ import {
 } from './lib/seo/site-routes';
 import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER, isPbeActive } from './data/set-registry';
 import { FaqPage } from './components/seo/HomeFaq';
+import { ContactPage } from './components/legal/ContactPage';
 import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
 import { SiteFooter } from './components/seo/SiteFooter';
@@ -223,6 +224,8 @@ interface AppUrlState {
   legal: boolean;
   /** /faq page open (shown instead of the tab content) */
   faq: boolean;
+  /** /lien-he contact page open (shown instead of the tab content) */
+  contact: boolean;
   /** /leaderboards: the players tab in ladder view */
   leaderboard: boolean;
   /** /news (slug null) or /news/{slug} open (shown instead of the tab content) */
@@ -247,6 +250,7 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     leaderboard: state.tab === 'players' && !player && !state.detail && state.leaderboard,
     legal: state.legal && !state.detail,
     faq: state.faq && !state.detail,
+    contact: state.contact && !state.detail,
     news: state.detail ? null : state.news,
     set19: state.set19 && !state.detail,
     // The PBE set is shown (via /pbe or ?set=); its tier list lives at /pbe
@@ -276,7 +280,7 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     for (const key of ROLL_ACADEMY_PARAMS) url.searchParams.delete(key);
   }
   // The explorer's filters (?type=&unit=&trait=&item=) ride the URL only while the explorer itself is shown
-  const explorerShown = state.tab === 'explorer' && !state.detail && !state.legal && !state.faq && !state.news && !state.set19;
+  const explorerShown = state.tab === 'explorer' && !state.detail && !state.legal && !state.faq && !state.contact && !state.news && !state.set19;
   if (!explorerShown) for (const key of EXPLORER_PARAMS) url.searchParams.delete(key);
   // A non-live set (PBE or archive) rides along on ?set= so a reload keeps it; the PBE tier list
   // is the exception, its set is implied by the /pbe path
@@ -401,6 +405,9 @@ export function App() {
   const [faqOpen, setFaqOpen] = useState<boolean>(
     () => Boolean(parseSitePath(window.location.pathname)?.faq)
   );
+  const [contactOpen, setContactOpen] = useState<boolean>(
+    () => Boolean(parseSitePath(window.location.pathname)?.contact)
+  );
   const [newsRoute, setNewsRoute] = useState<{ slug: string | null } | null>(
     () => parseSitePath(window.location.pathname)?.news ?? null
   );
@@ -442,6 +449,7 @@ export function App() {
     leaderboard: leaderboardOpen,
     legal: legalOpen,
     faq: faqOpen,
+    contact: contactOpen,
     news: newsRoute,
     set19: set19Open,
   });
@@ -456,6 +464,7 @@ export function App() {
     leaderboard: leaderboardOpen,
     legal: legalOpen,
     faq: faqOpen,
+    contact: contactOpen,
     news: newsRoute,
     set19: set19Open,
   };
@@ -504,9 +513,10 @@ export function App() {
   const handleNavigateDetail = useCallback(
     (nextRoute: DetailRoute) => {
       void loadEntityDetailRouter();
-      pushAppUrl({ detail: nextRoute, legal: false, faq: false, news: null, set19: false }, { state: { tftDetail: true } });
+      pushAppUrl({ detail: nextRoute, legal: false, faq: false, contact: false, news: null, set19: false }, { state: { tftDetail: true } });
       setLegalOpen(false);
       setFaqOpen(false);
+      setContactOpen(false);
       setNewsRoute(null);
       setSet19Open(false);
       setDetailRoute(nextRoute);
@@ -560,6 +570,7 @@ export function App() {
     leaderboard: leaderboardOpen,
     legal: legalOpen,
     faq: faqOpen,
+    contact: contactOpen,
     news: newsRoute,
     set19: set19Open,
     });
@@ -573,7 +584,7 @@ export function App() {
       seoPathRef.current = window.location.pathname;
       applyClientSeoLazy(window.location.pathname);
     }
-  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, faqOpen, newsRoute, set19Open, notFound]);
+  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, faqOpen, contactOpen, newsRoute, set19Open, notFound]);
 
   // Cold loads: ask for live comps as soon as the app mounts, not after the page chunk arrives
   // (detail pages are lazy). fetchMetaComps caches and dedupes by params, so the page reuses it.
@@ -581,7 +592,7 @@ export function App() {
     if (notFound) return;
     const needsComps = detailRoute
       ? detailRoute.kind !== 'unit'
-      : activeTab === 'comps' && !legalOpen && !faqOpen && !newsRoute && !set19Open;
+      : activeTab === 'comps' && !legalOpen && !faqOpen && !contactOpen && !newsRoute && !set19Open;
     if (needsComps) void fetchMetaComps({ region, tier: rankFilter, lang });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- boot only
   }, []);
@@ -601,6 +612,7 @@ export function App() {
       setLeaderboardOpen(Boolean(parseSitePath(window.location.pathname)?.leaderboard));
       setLegalOpen(Boolean(parseSitePath(window.location.pathname)?.legal));
       setFaqOpen(Boolean(parseSitePath(window.location.pathname)?.faq));
+      setContactOpen(Boolean(parseSitePath(window.location.pathname)?.contact));
       setNewsRoute(parseSitePath(window.location.pathname)?.news ?? null);
       setSet19Open(Boolean(parseSitePath(window.location.pathname)?.set19));
       if (profile) {
@@ -654,10 +666,11 @@ export function App() {
 
   const handleTabChange = useCallback(
     (nextTab: PageTab) => {
-      pushAppUrl({ tab: nextTab, detail: null, hub: null, leaderboard: false, legal: false, faq: false, news: null, set19: false });
+      pushAppUrl({ tab: nextTab, detail: null, hub: null, leaderboard: false, legal: false, faq: false, contact: false, news: null, set19: false });
       setLeaderboardOpen(false);
       setLegalOpen(false);
       setFaqOpen(false);
+      setContactOpen(false);
       setNewsRoute(null);
       setSet19Open(false);
       setDbHub(null);
@@ -680,10 +693,11 @@ export function App() {
       const hub = tab === 'database' ? extra?.hub ?? null : null;
       const leaderboard = tab === 'players' && Boolean(extra?.leaderboard);
       if (leaderboard) setActivePlayer(null);
-      pushAppUrl({ tab, detail: null, hub, leaderboard, legal: false, faq: false, news: null, set19: false, ...(leaderboard ? { player: null } : {}) });
+      pushAppUrl({ tab, detail: null, hub, leaderboard, legal: false, faq: false, contact: false, news: null, set19: false, ...(leaderboard ? { player: null } : {}) });
       setLeaderboardOpen(leaderboard);
       setLegalOpen(false);
       setFaqOpen(false);
+      setContactOpen(false);
       setNewsRoute(null);
       setSet19Open(false);
       setDbHub(hub);
@@ -696,9 +710,10 @@ export function App() {
   );
 
   const handleOpenNews = useCallback(() => {
-    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, news: { slug: null }, set19: false });
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, news: { slug: null }, set19: false });
     setLegalOpen(false);
     setFaqOpen(false);
+    setContactOpen(false);
     setSet19Open(false);
     setDbHub(null);
     setDetailRoute(null);
@@ -709,9 +724,10 @@ export function App() {
 
   const handleOpenSet19 = useCallback(() => {
     void loadSet19Page();
-    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, news: null, set19: true });
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, news: null, set19: true });
     setLegalOpen(false);
     setFaqOpen(false);
+    setContactOpen(false);
     setNewsRoute(null);
     setDbHub(null);
     setDetailRoute(null);
@@ -723,13 +739,14 @@ export function App() {
   const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
     void loadTeamBuilderPage();
     pushAppUrl(
-      { tab: 'builder', detail: null, legal: false, faq: false, news: null, set19: false },
+      { tab: 'builder', detail: null, legal: false, faq: false, contact: false, news: null, set19: false },
       { dropParams: ['build', 'title', 'comp'] }
     );
     setDetailRoute(null);
     setSet19Open(false);
     setLegalOpen(false);
     setFaqOpen(false);
+    setContactOpen(false);
     setNewsRoute(null);
     setBuilderUnits(units.map((u) => ({ ...u, items: [...u.items] })));
     if (title) setBuilderTitle(title);
@@ -744,11 +761,12 @@ export function App() {
         ? (profileRegion.toUpperCase() as RegionCode)
         : urlStateRef.current.region;
     const player = riotId.includes('#') ? { region: nextRegion, riotId } : null;
-    pushAppUrl({ tab: 'players', detail: null, region: nextRegion, player, legal: false, faq: false, news: null, set19: false });
+    pushAppUrl({ tab: 'players', detail: null, region: nextRegion, player, legal: false, faq: false, contact: false, news: null, set19: false });
     setDetailRoute(null);
     setSet19Open(false);
     setLegalOpen(false);
     setFaqOpen(false);
+    setContactOpen(false);
     setNewsRoute(null);
     setActivePlayer(player);
     setRegion(nextRegion);
@@ -776,7 +794,7 @@ export function App() {
       <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer' || activeTab === 'rollAcademy' || (set19Open && !detailRoute)} />
       <Navbar
         // The legal page is not a tab: no nav item is highlighted while it is open
-        activeTab={(legalOpen || faqOpen || newsRoute || set19Open) && !detailRoute ? ('' as PageTab) : activeTab}
+        activeTab={(legalOpen || faqOpen || contactOpen || newsRoute || set19Open) && !detailRoute ? ('' as PageTab) : activeTab}
         newsActive={Boolean(newsRoute) && !detailRoute}
         set19Active={set19Open && !detailRoute}
         onOpenSet19={handleOpenSet19}
@@ -817,6 +835,8 @@ export function App() {
             <LegalPage />
           ) : faqOpen && !detailRoute ? (
             <FaqPage region={region} />
+          ) : contactOpen && !detailRoute ? (
+            <ContactPage />
           ) : set19Open && !detailRoute ? (
             <Set19Page />
           ) : newsRoute && !detailRoute ? (

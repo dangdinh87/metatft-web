@@ -1,7 +1,8 @@
 /**
  * Site footer. Opens with the "lobby": official Little Legend art (Riot ddragon tooltips, see
- * public/art/little-legends) behind Choncc, who opens the assistant. Then brand + language picker, four navigation columns (Meta, Database, Tools, Info),
- * a support strip (Buy Me a Coffee; MoMo for Vietnamese readers) and the Riot Games
+ * public/art/little-legends) behind Choncc, who opens the assistant. Then brand + community channels,
+ * four navigation columns (Meta, Database, Tools, Info; Info links the /lien-he contact page, which
+ * holds contact details, problem reports and support), the language picker and the Riot Games
  * "Legal Jibber Jabber" notice. Navigation only — no comp listings.
  *
  * The background fades in from transparent instead of starting as a hard dark slab, so the
@@ -13,14 +14,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PBE_SET, isPbeActive } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL } from '../../lib/legal-content';
 import { isModifiedClick } from '../../lib/seo/entity-link';
 import { LOCALES, SITE_LANGS, type SiteLang } from '../../lib/seo/site-config';
 import { buildSitePath, parseSitePath, type SiteRoute } from '../../lib/seo/site-routes';
 import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
-import { SupportActions } from '../support/SupportActions';
-import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
+import { CommunityLinks } from '../support/community-links';
+import { openAssistant, preloadAssistantPanel } from '../assistant/assistant-events';
 import { MascotAvatar } from '../common/mascot';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 
@@ -224,6 +224,7 @@ export const SiteFooter: React.FC = () => {
   const tierListHref = href({ tab: 'comps', detail: null });
   const pbeHref = PBE_SET ? href({ tab: 'comps', detail: null, pbe: true }) : null;
   const legalHref = href({ tab: 'comps', detail: null, legal: true });
+  const contactHref = href({ tab: 'comps', detail: null, contact: true });
 
   const metaLinks: FooterLink[] = [
     { href: tierListHref, label: tx('Meta comps tier list', 'Tier list đội hình Meta') },
@@ -251,6 +252,7 @@ export const SiteFooter: React.FC = () => {
     { href: `${legalHref}#privacy`, label: tx('Privacy policy', 'Chính sách bảo mật') },
     { href: `${legalHref}#terms`, label: tx('Terms of use', 'Điều khoản sử dụng') },
     { href: `${legalHref}#sources`, label: tx('Data sources', 'Nguồn dữ liệu') },
+    { href: contactHref, label: tx('Contact', 'Liên hệ') },
   ];
   const [mainRef, mainState] = useRevealOnce<HTMLDivElement>();
   const bottom = reveal(mainState, 5);
@@ -268,7 +270,7 @@ export const SiteFooter: React.FC = () => {
       <div className="pt-14">
         <FooterLobby />
       </div>
-      {/* Compact main block: brand + four columns, then one bottom bar (contact, language, support) */}
+      {/* Compact main block: brand + community, four columns, then the language picker */}
       <div ref={mainRef} className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-10">
         <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
           <div className={`min-w-0 ${reveal(mainState, 0).className}`} style={reveal(mainState, 0).style}>
@@ -287,8 +289,16 @@ export const SiteFooter: React.FC = () => {
               </picture>
             </a>
             <p className="mt-2.5 text-[13px] leading-relaxed text-[#9CA3AF]">
-              {tx('TFT stats for the current patch.', 'Thống kê ĐTCL cho bản hiện tại.')}
+              {tx(
+                'Strong comps, the right items, the best augments, updated every TFT patch.',
+                'Đội hình mạnh, đồ chuẩn, lõi hay — cập nhật theo từng bản ĐTCL.'
+              )}
             </p>
+            {/* Community channels (not contact details: those live on /lien-he) */}
+            <h2 className="mt-5 font-tft-display text-[15px] leading-tight tracking-[0.2px] text-[#F3F4F6]">
+              {tx('Join the community', 'Tham gia cộng đồng')}
+            </h2>
+            <CommunityLinks className="mt-2" />
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 sm:gap-x-8">
             <FooterColumn title={tx('Meta comps', 'Đội hình Meta')} links={metaLinks} state={mainState} index={1} />
@@ -298,39 +308,25 @@ export const SiteFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom bar. Language sits here: the bottom-right corner belongs to the floating assistant */}
-        <div
-          className={`mt-8 flex flex-col gap-3 rounded-[12px] bg-[#14161C] px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${bottom.className}`}
-          style={bottom.style}
-        >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <TftSelect<SiteLang>
-              ariaLabel={t('nav.langSwitchTitle')}
-              value={locale}
-              onChange={setLocale}
-              busy={switchingLocale}
-              size="sm"
-              align="start"
-              menuMinWidth={200}
-              options={SITE_LANGS.map((l) => ({
-                value: l,
-                label: LOCALES[l].nativeName,
-                textLabel: LOCALES[l].nativeName,
-                menuLabel: <span lang={LOCALES[l].htmlLang}>{LOCALES[l].nativeName}</span>,
-                icon: <LangFlag lang={l} />,
-              }))}
-            />
-            <button type="button" onClick={openSiteReport} className={footerLinkClass}>
-              {tx('Report a problem', 'Báo lỗi / góp ý')}
-            </button>
-            <a href={CONTACT_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className={footerLinkClass}>
-              Telegram
-            </a>
-            <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className={footerLinkClass}>
-              Email
-            </a>
-          </div>
-          <SupportActions />
+        {/* Language only: contact, problem reports and support live on /lien-he (owner, 05/12).
+            Bottom-left: the bottom-right corner belongs to the floating assistant */}
+        <div className={`mt-8 flex ${bottom.className}`} style={bottom.style}>
+          <TftSelect<SiteLang>
+            ariaLabel={t('nav.langSwitchTitle')}
+            value={locale}
+            onChange={setLocale}
+            busy={switchingLocale}
+            size="sm"
+            align="start"
+            menuMinWidth={200}
+            options={SITE_LANGS.map((l) => ({
+              value: l,
+              label: LOCALES[l].nativeName,
+              textLabel: LOCALES[l].nativeName,
+              menuLabel: <span lang={LOCALES[l].htmlLang}>{LOCALES[l].nativeName}</span>,
+              icon: <LangFlag lang={l} />,
+            }))}
+          />
         </div>
 
         {/* Legal. Extra bottom space on small screens: the floating assistant sits over the page end */}

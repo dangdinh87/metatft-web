@@ -2,6 +2,7 @@
  * Central SEO / brand configuration.
  * Brand name and production origin live here so a rename or domain switch is a one-line change.
  */
+import { SOCIAL_CHANNEL_URLS } from '../social-channels';
 
 /** Brand suffix in <title> ("… | MetaTFT.cc") and og:site_name. */
 export const BRAND_NAME = 'MetaTFT.cc';
@@ -18,9 +19,10 @@ export const SITE_ALTERNATE_NAMES: readonly string[] = [
 
 /**
  * Public profiles of this site (Organization.sameAs). Add each official social page here when it is
- * created (Facebook page, YouTube, Discord…): Google uses them to tie brand searches to this entity.
+ * created: Google uses them to tie brand searches to this entity. Community channels come from
+ * lib/social-channels.ts, so a channel added there lands here too.
  */
-export const SITE_SAME_AS: readonly string[] = ['https://github.com/dangdinh87/metatft-web'];
+export const SITE_SAME_AS: readonly string[] = ['https://github.com/dangdinh87/metatft-web', ...SOCIAL_CHANNEL_URLS];
 
 /**
  * Production origin (no trailing slash). Canonicals, hreflang, sitemap and OG URLs always use it,

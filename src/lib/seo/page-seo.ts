@@ -27,7 +27,8 @@ import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp
 import { listCanonicalEntityIds } from './entity-slugs';
 import { HUB_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
-import { LEGAL_UPDATED, legalCopy } from '../legal-content';
+import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalCopy } from '../legal-content';
+import { socialChannelsFor } from '../social-channels';
 import { absoluteCover, articleBySlug, articleLangs, localizeArticleMeta, mergeArticles } from '../../content/articles/articles-index';
 import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/article-types';
 import { articleCategoryLabel } from '../../content/articles/article-types';
@@ -263,7 +264,7 @@ function localeHasSetEntities(lang: SiteLang): boolean {
 
 function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly string[]): readonly SiteLang[] {
   if (route.news) return route.news.slug ? articleIndexLangs(route.news.slug, autoArticleLangs) : INDEXABLE_LANGS;
-  if (route.tab === 'rollAcademy' || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.leaderboard) {
+  if (route.tab === 'rollAcademy' || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.leaderboard) {
     return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   }
   if (route.detail || route.hub || route.tab === 'database') return INDEXABLE_LANGS.filter(localeHasSetEntities);
@@ -915,6 +916,35 @@ function buildLegalPage(lang: SiteLang): PageParts {
   };
 }
 
+/** /lien-he (VI) · /{lang}/contact: contact channels, community channels, support (VI/EN copy). */
+function buildContactPage(lang: SiteLang): PageParts {
+  const vi = lang === 'vi';
+  const channels = socialChannelsFor(lang);
+  return {
+    title: vi ? 'Liên hệ MetaTFT.cc' : 'Contact MetaTFT.cc',
+    description: vi
+      ? 'Liên hệ MetaTFT.cc qua Telegram, email hoặc báo lỗi ngay trên web. Theo dõi kênh cộng đồng để xem đội hình ĐTCL mỗi ngày.'
+      : 'Reach MetaTFT.cc on Telegram, by email or with the on-site report form, and follow the community channels for daily TFT comps.',
+    h1: vi ? 'Liên hệ' : 'Contact',
+    body:
+      para(
+        vi
+          ? 'Góp ý, báo lỗi, hợp tác hay hỏi về số liệu: nhắn MetaTFT.cc qua kênh nào bên dưới cũng được.'
+          : 'Feedback, bug reports, partnerships or questions about the data: message MetaTFT.cc on any channel below.'
+      ) +
+      linkList([
+        { href: CONTACT_TELEGRAM_URL, text: `Telegram: ${CONTACT_TELEGRAM_LABEL}` },
+        { href: `mailto:${LEGAL_CONTACT_EMAIL}`, text: `Email: ${LEGAL_CONTACT_EMAIL}` },
+      ]) +
+      (channels.length
+        ? section(
+            vi ? 'Tham gia cộng đồng' : 'Join the community',
+            linkList(channels.map((c) => ({ href: c.url!, text: `${c.name}${c.handle ? ` ${c.handle}` : ''}` })))
+          )
+        : ''),
+  };
+}
+
 /** /faq: the tier-list FAQ with live numbers (VI; other locales read English, indexable VI/EN). */
 function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | null | undefined): PageParts | null {
   const faqLang: SiteLang = lang === 'vi' ? 'vi' : 'en';
@@ -1480,7 +1510,7 @@ function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null):
       path: buildSitePath({ lang, tab: 'database', detail: null, hub: detailHub }).pathname,
     });
   }
-  if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq) && leafName) {
+  if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.contact) && leafName) {
     crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
   }
   return crumbs;
@@ -1542,6 +1572,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
     parts = buildLegalPage(lang);
   } else if (route.faq) {
     parts = buildFaqPage(lang, comps, input.sync);
+  } else if (route.contact) {
+    parts = buildContactPage(lang);
   } else if (route.news) {
     const localized = localizedMetaFor(lang, input.articleLocalizedMeta);
     parts = route.news.slug
@@ -1579,7 +1611,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   const leafName =
     route.detail || route.player
       ? parts.h1.split(' – ')[0]
-      : route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.news?.slug
+      : route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.contact || route.news?.slug
         ? parts.h1
         : null;
   const crumbs = breadcrumbs(lang, route, leafName);
@@ -1744,6 +1776,7 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): Sit
   routes.push({ lang: 'vi', tab: 'players', detail: null, leaderboard: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, legal: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, faq: true });
+  routes.push({ lang: 'vi', tab: 'comps', detail: null, contact: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: null } });
   for (const a of articles) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
   const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id));
@@ -1867,6 +1900,7 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[], autoArticle
     '',
     '## About',
     `- [Privacy, terms and data sources](${en({ tab: 'comps', detail: null, legal: true })})`,
+    `- [Contact and community channels](${en({ tab: 'comps', detail: null, contact: true })})`,
     `- MetaTFT.cc isn't endorsed by Riot Games. Game data: Riot Games API, CommunityDragon, Riot Data Dragon.`,
     '',
   ];
