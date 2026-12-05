@@ -275,9 +275,29 @@ export function sortUnitsCarryFirst(units: BoardUnit[], primaryCarryId: string |
   });
 }
 
+/** Whole-word, case-insensitive match of a champion name inside a comp title ("Vi" must not hit "Vladimir"). */
+function titleNamesChampion(title: string, champName: string | undefined): boolean {
+  if (!title || !champName) return false;
+  const escaped = champName.toLocaleLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^\\p{L}\\p{N}'])${escaped}($|[^\\p{L}\\p{N}'])`, 'u').test(title.toLocaleLowerCase());
+}
+
+/** Units the comp is named after ("Cổ Điển Jhin Vladimir" → Jhin, Vladimir), in either language's title. */
+function unitsNamedInTitle(comp: MetaComp, units: BoardUnit[]): Set<string> {
+  const titles = [comp.name, comp.nameEn ?? ''];
+  const named = new Set<string>();
+  for (const u of units) {
+    const champ = champById.get(u.champId);
+    if (titles.some((t) => titleNamesChampion(t, champ?.name) || titleNamesChampion(t, champ?.nameEn))) named.add(u.champId);
+  }
+  return named;
+}
+
 /**
  * Blitz groups the lineup into Core and Flex units. Observed first: a unit on 80%+ of the comp's ranked
  * boards is core, whatever the template board holds; otherwise item holders, 3-stars, carry and tank.
+ * Either way a unit the comp is named after is always core: "Pentakill Rock Kayle" with Kayle under
+ * "Swappable" reads as a contradiction, whatever its board share is.
  */
 export function splitCoreFlexUnits(
   comp: MetaComp,
@@ -285,13 +305,19 @@ export function splitCoreFlexUnits(
   primaryCarryId: string | undefined,
   primaryTankId: string | undefined
 ): { coreUnits: BoardUnit[]; flexUnits: BoardUnit[] } {
+  const named = unitsNamedInTitle(comp, sortedUnits);
   const observedCore = new Set((comp.coreUnits ?? []).map((u) => u.champId));
   if (observedCore.size > 0) {
-    const core = sortedUnits.filter((u) => observedCore.has(u.champId));
-    if (core.length > 0) return { coreUnits: core, flexUnits: sortedUnits.filter((u) => !observedCore.has(u.champId)) };
+    const inCore = (u: BoardUnit) => observedCore.has(u.champId) || named.has(u.champId);
+    const core = sortedUnits.filter(inCore);
+    if (core.length > 0) return { coreUnits: core, flexUnits: sortedUnits.filter((u) => !inCore(u)) };
   }
   const isCore = (u: BoardUnit) =>
-    u.items.length > 0 || u.stars === 3 || u.champId === primaryCarryId || u.champId === primaryTankId;
+    u.items.length > 0 ||
+    u.stars === 3 ||
+    u.champId === primaryCarryId ||
+    u.champId === primaryTankId ||
+    named.has(u.champId);
   const core = sortedUnits.filter(isCore);
   const flex = sortedUnits.filter((u) => !isCore(u));
   return core.length === 0 ? { coreUnits: sortedUnits, flexUnits: [] } : { coreUnits: core, flexUnits: flex };
