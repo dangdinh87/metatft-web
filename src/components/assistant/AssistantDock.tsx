@@ -6,6 +6,8 @@
  * The host also owns the "Report a problem" modal (→ Telegram); it opens from the footer link
  * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
  * AnimatePresence lets them animate out before unmounting.
+ * New Vietnamese visitors also get a one-time invite bubble to the Zalo group (zalo-invite-bubble.tsx),
+ * with Choncc looking up at it.
  */
 import { AnimatePresence } from 'framer-motion';
 import { useTuckedOnScrollDown } from '../../lib/ui/use-tucked-on-scroll-down';
@@ -14,6 +16,7 @@ import { tx } from '../../lib/i18n/tx';
 import { Mascot } from '../common/mascot';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
+import { useZaloInvite, ZaloInviteBubble } from './zalo-invite-bubble';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
@@ -88,8 +91,12 @@ export function AssistantDock() {
   // Phones: step out of the way while the visitor scrolls down through cards
   const tucked = useTuckedOnScrollDown();
 
+  // First visit (Vietnamese site): Choncc invites the visitor to the Zalo group. Never over the chat.
+  const [inviteOpen, closeInvite] = useZaloInvite(chatOpen || report !== null);
+
   const openFromButton = (e: MouseEvent<HTMLButtonElement>) => {
     returnFocusRef.current = e.currentTarget;
+    closeInvite();
     setChatDraft('');
     setChatOpen(true);
   };
@@ -111,9 +118,16 @@ export function AssistantDock() {
         >
           {/* The 68px sprite is bigger than the button and mostly transparent: it takes no pointer
               events, so the click area stays the 48px circle. */}
-          <Mascot size={68} interactive={false} className="pointer-events-none -mx-2.5 -mt-[13px] -mb-[7px]" />
+          <Mascot
+            size={68}
+            interactive={false}
+            look={inviteOpen && !tucked ? 'up-left' : undefined}
+            className="pointer-events-none -mx-2.5 -mt-[13px] -mb-[7px]"
+          />
         </button>
       )}
+
+      <ZaloInviteBubble open={inviteOpen} hidden={chatOpen || tucked} onClose={closeInvite} />
 
       <AnimatePresence>
         {chatOpen && (
