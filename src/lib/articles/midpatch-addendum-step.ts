@@ -185,8 +185,12 @@ export function formatAddendumTelegram(item: AddendumItem, vi: Localized, articl
   return `<b>Bản vá nhỏ: ${esc(vi.title)}</b>\n${esc(clipped)}\n\nTrên web: ${articleUrl}\nGhi chú gốc: ${item.riotUrl}`;
 }
 
-/** Quota (429) or overload (503) on the models: not the section's fault, so no attempt is spent. */
-const isTransient = (message: string) => /\b(429|503)\b/.test(message);
+/**
+ * Quota (429), overload (503) or "User location is not supported" (the Worker ran in a Cloudflare
+ * location Google blocks; the next cron run usually lands elsewhere): not the section's fault, so no
+ * attempt is spent.
+ */
+const isTransient = (message: string) => /\b(429|503)\b|location is not supported/i.test(message);
 
 export interface AddendumStepResult {
   written: string[];
