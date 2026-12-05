@@ -109,6 +109,11 @@ function compRequiresEmblem(comp: MetaComp): boolean {
   );
 }
 
+/** Too few ranked games to rank: hidden from the tier list unless searched (owner-picked S+ comps always show). */
+function isThinComp(comp: MetaComp): boolean {
+  return comp.lowSample === true && !comp.curated;
+}
+
 function getInitialExpandedCompId(): string | null {
   if (typeof window === 'undefined') return null;
   const raw = new URLSearchParams(window.location.search).get('comp')?.trim();
@@ -232,6 +237,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const changeArchetype = useCallback((next: ArchetypeFilter) => inListTransition(() => setArchetype(next)), [inListTransition]);
   compsRef.current = comps;
   const [search, setSearch] = useState('');
+  // A shared ?comp= link opens that comp even when it is a thin one the list would hide
+  const [deepLinkedCompId] = useState(getInitialExpandedCompId);
+  const listedComps = useMemo(() => comps.filter((c) => !isThinComp(c)), [comps]);
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
   const [tierFilter, setTierFilter] = useState<TierRank | 'ALL'>('ALL');
   const [sortBy, setSortBy] = useState<SortKey>('tier');
@@ -560,6 +568,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
   const { orderedComps, visibleIds } = useMemo(() => {
     const terms = parseSearchTerms(deferredSearch);
+    // Comps with too few ranked games stay off the list (a 3-game "100% top 4" read as nonsense next to
+    // ranked tiers). A search still finds them, and pinned or deep-linked ones stay where the user put them.
+    const hiddenThin = (comp: MetaComp) =>
+      isThinComp(comp) && !pinnedIds.includes(comp.id) && comp.id !== deepLinkedCompId;
     const matches = (comp: MetaComp): boolean => {
         // "Bài dị" filter: the list holds only those comps (never ranked, so the tier filter does not apply)
         if (archetype === 'OFFBEAT') return terms.length === 0 || matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
@@ -578,7 +590,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (tierFilter !== 'ALL' && comp.tier !== tierFilter) {
           return false;
         }
-        if (terms.length === 0) return true;
+        if (terms.length === 0) return !hiddenThin(comp);
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
     };
     const ordered = [...(archetype === 'OFFBEAT' ? OFFBEAT_COMPS : comps)].sort((a, b) => {
@@ -629,7 +641,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         return sortReversed ? -byColumn() : byColumn();
       });
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
-  }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, sortReversed, bag.length, bagFitMap, pinnedIds]);
+  }, [comps, deferredSearch, searchIndex, archetype, tierFilter, effectiveSort, sortReversed, bag.length, bagFitMap, pinnedIds, deepLinkedCompId]);
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
   const visibleIndex = useMemo(() => new Map(filteredComps.map((c, i) => [c.id, i])), [filteredComps]);
 
@@ -1017,11 +1029,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             menuMinWidth={210}
             options={playstyleFilterOptions(
               {
-                ALL: comps.length,
-                FAST: comps.filter((c) => c.playstyle === 'Fast 8' || c.playstyle === 'Fast 9').length,
-                REROLL: comps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
-                EMBLEM: comps.filter(compRequiresEmblem).length,
-                EASY: comps.filter((c) => c.difficulty === 'Dễ').length,
+                ALL: listedComps.length,
+                FAST: listedComps.filter((c) => c.playstyle === 'Fast 8' || c.playstyle === 'Fast 9').length,
+                REROLL: listedComps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
+                EMBLEM: listedComps.filter(compRequiresEmblem).length,
+                EASY: listedComps.filter((c) => c.difficulty === 'Dễ').length,
                 OFFBEAT: OFFBEAT_COMPS.length,
               },
               {
