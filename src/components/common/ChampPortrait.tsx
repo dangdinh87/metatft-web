@@ -69,8 +69,7 @@ const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
 
 const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 max-w-[38px]',
-  // Tier-list lineups: full names (owner: "show tên luôn"), two lines at most, never cut
-  sm9: 'w-[60px]',
+  sm9: 'w-[46px] max-w-[48px]',
   sm: 'w-11 max-w-[46px]',
   md: 'w-13 max-w-[54px]',
   lg: 'w-16 max-w-[64px]',
@@ -230,7 +229,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         ) : (
           <span
             title={displayName}
-            className={`mt-0.5 ${NAME_WIDTH_MAP[size]} px-0.5 ${size === 'sm9' ? 'whitespace-normal [overflow-wrap:normal]' : 'truncate'} text-center text-[10px] font-medium text-[#CBD5E1] leading-tight`}
+            className={`mt-0.5 ${NAME_WIDTH_MAP[size]} px-0.5 truncate text-center text-[10px] font-medium text-[#CBD5E1] leading-tight`}
           >
             {displayName}
           </span>
