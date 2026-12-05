@@ -9,6 +9,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { fetchUnitItems } from '../../lib/stats/insights-client';
 import type { MetaComp, StatsRegion } from '../../types/tft';
+import { SocialMark } from '../support/community-links';
 
 /** "19.1" → [19, 1]; anything else → null. */
 function parsePatch(label: string | null | undefined): [number, number] | null {
@@ -46,7 +47,7 @@ function useSignatureStats(comp: MetaComp, region: StatsRegion, rankFilter: stri
   return stats;
 }
 
-/** The line under a bài dị row: its hook, then "Renekton cầm Ấn Phi Thường · TB 4.20 · Top 4 55%" when known. */
+/** The line under a bài dị row: its hook, our TikTok guide link, then "Renekton cầm Ấn Phi Thường · TB 4.20 · Top 4 55%" when known. */
 export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFilter: string; className?: string }> = ({
   comp,
   region,
@@ -62,6 +63,19 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
   return (
     <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-snug text-[#D1D5DB] ${className}`}>
       <span>{lang === 'en' ? offbeat.hookEn : offbeat.hook}</span>
+      {/* Our TikTok guide: a link inside the clickable row header, so it must not toggle the row */}
+      {offbeat.videoUrl && (
+        <a
+          href={offbeat.videoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center gap-1.5 font-semibold text-[#E5E7EB] hover:text-white underline decoration-white/30 underline-offset-[3px] hover:decoration-white/70 transition-colors"
+        >
+          <SocialMark id="tiktok" size={14} />
+          {tx('Video guide', 'Video hướng dẫn')}
+        </a>
+      )}
       {stats && sigUnit && sigItem && (
         <span className="inline-flex flex-wrap items-center gap-x-2 text-[#9CA3AF]">
           <span>{tx('{unit} with {item}', '{unit} cầm {item}', { unit: locName(sigUnit), item: locName(sigItem) })}</span>

@@ -312,6 +312,8 @@ export interface MetaComp {
     addedPatch: string;
     /** The comp's tell (carry + its key item): its live item stats are shown when the API has them. */
     signature?: { unit: string; item: string };
+    /** Our own TikTok guide video for this comp (@metatft.cc) */
+    videoUrl?: string;
   };
 }
 

@@ -542,7 +542,9 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
               augments={recommendedAugments}
               wisps={recommendedWisps}
               notes={uniqueGuideNotes(localized.guide)}
-              provisional={Boolean(tftData.provisional)}
+              // "PBE data" only for the bundled PBE guides: live-clustered comps pick augments from ranked boards,
+              // a bài dị from its creator's guide
+              provisional={Boolean(tftData.provisional) && !comp.isLiveClustered && !comp.offbeat}
             />
           )}
       </motion.div>

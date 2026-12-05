@@ -1333,7 +1333,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       // Hover only adds the gold ring and a faint fill lift; it never changes the content's colours.
       // From lg up, rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights),
       // which is what keeps the open/close height animation cheap with ~50 rows on the page.
-      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_157px] xl:[contain-intrinsic-size:auto_115px]${
+      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_143px] xl:[contain-intrinsic-size:auto_123px]${
         isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
       }`}
     >
@@ -1435,13 +1435,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
         </div>
 
-        {/* Lineup: Core | Flex */}
+        {/* Lineup: core units, then the swappable ones (a wider gap and a slight fade, no labels: the owner
+            dropped "Tướng chính / Có thể thay" so rows sit shorter) */}
         <div className="flex items-end gap-4 overflow-x-auto xl:overflow-visible min-w-0">
-          {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
-          <div className="shrink-0">
-            <div className="mb-0.5 text-[11px] text-[#8B919C]">
-              {tx('Core', 'Tướng chính')}
-            </div>
           <div className="flex items-end gap-1 shrink-0">
             {coreUnits.map((u) => (
               <ChampPortrait
@@ -1457,12 +1453,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               />
             ))}
           </div>
-          </div>
           {flexUnits.length > 0 && (
-            <div className="shrink-0">
-            <div className="mb-0.5 text-[11px] text-[#8B919C]">
-              {tx('Swappable', 'Có thể thay')}
-            </div>
             <div className="flex items-end gap-1 shrink-0">
               {flexUnits.map((u) => (
                 <ChampPortrait
@@ -1477,7 +1468,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   className="shrink-0 opacity-80"
                 />
               ))}
-            </div>
             </div>
           )}
         </div>
