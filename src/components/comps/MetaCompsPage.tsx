@@ -520,7 +520,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // `name` holds only the comp's own names so name hits can rank above trait/item hits.
   const searchIndex = useMemo(() => {
     const index = new Map<string, { all: string; name: string }>();
-    for (const comp of comps) {
+    for (const comp of [...comps, ...OFFBEAT_COMPS]) {
       const vi = getCompText(comp, 'vi');
       const en = getCompText(comp, 'en');
       const parts: Array<string | undefined> = [
@@ -561,6 +561,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const { orderedComps, visibleIds } = useMemo(() => {
     const terms = parseSearchTerms(deferredSearch);
     const matches = (comp: MetaComp): boolean => {
+        // "Bài dị" filter: the list holds only those comps (never ranked, so the tier filter does not apply)
+        if (archetype === 'OFFBEAT') return terms.length === 0 || matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
         if (archetype === 'FAST' && comp.playstyle !== 'Fast 8' && comp.playstyle !== 'Fast 9') {
           return false;
         }
@@ -579,7 +581,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (terms.length === 0) return true;
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
     };
-    const ordered = [...comps].sort((a, b) => {
+    const ordered = [...(archetype === 'OFFBEAT' ? OFFBEAT_COMPS : comps)].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
         if (pinDiff !== 0) return pinDiff;
         // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column,
@@ -726,6 +728,26 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
 
   const hasAnyExpanded = expandedId !== null;
+
+  // Filter row pinned under the header (md+): `filterStuck` turns on its frosted fill. It is stuck when its
+  // top sits at the header's bottom edge (56px): observed 1px above that line, it reads as cut off.
+  const filterBarRef = useRef<HTMLDivElement>(null);
+  const [filterStuck, setFilterStuck] = useState(false);
+  useEffect(() => {
+    const el = filterBarRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      // Stuck = held at the header line. On phones (not sticky) it only passes that line on its way out:
+      // the 0 threshold fires once it is gone and clears the flag again.
+      ([entry]) => {
+        const top = entry.boundingClientRect.top;
+        setFilterStuck(entry.intersectionRatio < 1 && top >= 54 && top <= 57);
+      },
+      { rootMargin: '-57px 0px 0px 0px', threshold: [0, 1] }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Re-render once a minute so "Cập nhật N phút trước" stays current.
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -916,14 +938,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       )}
       {/* "Bài dị": hand-picked off-meta comps, above the filters (which act on the tier list only).
           Never ranked: a violet "DỊ" strip instead of a tier letter and a one-line hook instead of stats. */}
-      {OFFBEAT_COMPS.length > 0 && (
+      {OFFBEAT_COMPS.length > 0 && archetype !== 'OFFBEAT' && (
         <section aria-labelledby="offbeat-comps-title" className="pb-1.5">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mb-1.5">
             <h2 id="offbeat-comps-title" className="font-tft-display text-[17px] leading-tight text-[#F3F4F6]">
               {tx('Offbeat comps', 'Bài dị')}
             </h2>
             <p className="text-[12px] text-[#8B919C]">
-              {tx('Odd comps from the Chinese server, not ranked', 'Đội hình lạ từ máy chủ Trung Quốc, không xếp bậc')}
+              {tx('Odd builds from the Chinese server, kept out of the tier list', 'Giáo án lạ từ server Trung, không tính vào bảng xếp bậc')}
             </p>
           </div>
           <div data-has-open={hasAnyExpanded} className="group/list flex flex-col gap-1">
@@ -948,7 +970,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       )}
 
       {/* Filter bar (MetaTFT-style): filters on the left, sort + search on the right */}
-      <div className="flex flex-col gap-2">
+      {/* From lg up (one-row site header) the filter row sticks under the header while the list scrolls. Stuck, it gets the
+          header's frosted fill, stretched edge to edge by a clipped box-shadow (no horizontal overflow).
+          Below lg it stays in the flow: the header itself wraps to two rows there and the filters to two or three. */}
+      <div
+        ref={filterBarRef}
+        data-stuck={filterStuck}
+        className="relative z-30 lg:sticky lg:top-14 py-1.5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[#0B0C10]/85 before:backdrop-blur-md before:shadow-[0_0_0_100vmax_rgba(11,12,16,0.85)] before:[clip-path:inset(0_-100vmax)] before:opacity-0 before:transition-opacity before:duration-200 data-[stuck=true]:before:opacity-100"
+      >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
           <span className="text-[#8B919C] shrink-0" aria-hidden>
             <FilterIcon className="w-4 h-4" />
@@ -993,6 +1022,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 REROLL: comps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
                 EMBLEM: comps.filter(compRequiresEmblem).length,
                 EASY: comps.filter((c) => c.difficulty === 'Dễ').length,
+                OFFBEAT: OFFBEAT_COMPS.length,
               },
               {
                 ALL: tx('All playstyles', 'Mọi cách chơi'),
@@ -1000,6 +1030,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 REROLL: t('comps.filter.reroll'),
                 EMBLEM: t('comps.filter.emblem'),
                 EASY: t('comps.filter.easy'),
+                OFFBEAT: tx('Offbeat comps', 'Bài dị'),
               }
             )}
           />
@@ -1086,6 +1117,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             />
           </div>
         </div>
+      </div>
+
+      {/* Item bag tray + patch line: scroll with the page (the tray is too tall to pin) */}
+      <div className="flex flex-col gap-2 empty:hidden">
 
         {bagTrayVisible && (
           <div id="comps-item-bag">
@@ -1298,7 +1333,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       // Hover only adds the gold ring and a faint fill lift; it never changes the content's colours.
       // From lg up, rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights),
       // which is what keeps the open/close height animation cheap with ~50 rows on the page.
-      className={`group/row relative overflow-hidden transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_157px] xl:[contain-intrinsic-size:auto_115px]${
+      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_157px] xl:[contain-intrinsic-size:auto_115px]${
         isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
       }`}
     >
@@ -1462,8 +1497,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist.
               A "bài dị" has no stats: its one-line hook stands there instead. */}
           {offbeat ? (
-            <p className="min-w-0 flex-1 xl:flex-none xl:w-[236px] text-[13px] leading-snug text-[#C4B5FD] line-clamp-2">
-              {lang === 'en' ? offbeat.hookEn : offbeat.hook}
+            <p className="min-w-0 flex-1 xl:flex-none xl:w-[236px] font-tft-display text-[17px] leading-tight text-[#F3F4F6] line-clamp-2">
+              {/* The big number carries the hook ("34.000 Máu"): violet like the DỊ strip */}
+              {(lang === 'en' ? offbeat.hookEn : offbeat.hook).split(/(\d[\d.,]{2,}\d)/).map((part, i) =>
+                i % 2 === 1 ? (
+                  <span key={i} className="text-[#C4B5FD]">{part}</span>
+                ) : (
+                  part
+                )
+              )}
             </p>
           ) : (
           <dl

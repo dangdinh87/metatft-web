@@ -7,8 +7,8 @@
       "subtitle": "Chủ lực: Renekton",
       "subtitleEn": "Carry: Renekton",
       "offbeat": {
-        "hook": "Renekton 2 vàng hơn 34.000 Máu",
-        "hookEn": "A 2-cost Renekton with 34,000+ HP"
+        "hook": "Tướng 2 vàng mà gồng hơn 34.000 Máu",
+        "hookEn": "A 2-cost that swells past 34,000 HP"
       },
       "tier": "B",
       "playstyle": "Slow Roll 6",
@@ -18,20 +18,91 @@
       "winRate": 0,
       "pickRate": 0,
       "units": [
-        { "champId": "DA_Renekton19", "row": 0, "col": 3, "stars": 3, "items": ["DA_Prodigy19_Emblem", "TFT_Item_SpearOfShojin", "TFT_Item_ArchangelsStaff"] },
-        { "champId": "DA_Galio19", "row": 0, "col": 0, "stars": 2, "items": [] },
-        { "champId": "DA_Nunu19", "row": 0, "col": 1, "stars": 2, "items": [] },
-        { "champId": "DA_Illaoi19", "row": 0, "col": 2, "stars": 2, "items": [] },
-        { "champId": "DA_Swain19", "row": 0, "col": 4, "stars": 2, "items": [] },
-        { "champId": "DA_Sett19", "row": 0, "col": 5, "stars": 2, "items": [] },
-        { "champId": "DA_Malzahar19", "row": 3, "col": 2, "stars": 2, "items": [] },
-        { "champId": "DA_Neeko19", "row": 3, "col": 3, "stars": 2, "items": [] },
-        { "champId": "DA_Lux19", "row": 3, "col": 4, "stars": 2, "items": [] }
+        {
+          "champId": "DA_Renekton19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "DA_Prodigy19_Emblem",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_ArchangelsStaff"
+          ]
+        },
+        {
+          "champId": "DA_Galio19",
+          "row": 0,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Nunu19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Illaoi19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Swain19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Sett19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Malzahar19",
+          "row": 3,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Neeko19",
+          "row": 3,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Lux19",
+          "row": 3,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        }
       ],
-      "earlyUnits": ["DA_Renekton19", "DA_Sett19", "DA_Kobuko19", "DA_Elise19", "DA_Illaoi19"],
-      "carouselPriority": ["TFT_Item_FryingPan", "TFT_Item_Spatula", "TFT_Item_TearOfTheGoddess"],
+      "earlyUnits": [
+        "DA_Renekton19",
+        "DA_Sett19",
+        "DA_Kobuko19",
+        "DA_Elise19",
+        "DA_Illaoi19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_FryingPan",
+        "TFT_Item_Spatula",
+        "TFT_Item_TearOfTheGoddess"
+      ],
       "bestAugments": [],
-      "whenToPlay": ["Có Chảo Vàng hoặc Xẻng Vàng sớm", "Có Nước Mắt để ghép Ấn Phi Thường"],
+      "whenToPlay": [
+        "Có Chảo Vàng hoặc Xẻng Vàng sớm",
+        "Có Nước Mắt để ghép Ấn Phi Thường"
+      ],
       "guide": [
         "Đầu trận hoặc đi chợ: lấy Xẻng Vàng hoặc Chảo Vàng",
         "Chảo Vàng + Nước Mắt ra Ấn Phi Thường, đưa cho Renekton",
@@ -40,7 +111,11 @@
         "Renekton cầm Ấn, Shojin, Quyền Trượng; Malzahar không cần đồ",
         "Để Renekton đứng giữa hàng đầu, đừng cho bị đánh đầu tiên"
       ],
-      "tags": ["Bài dị", "Hát Chính", "Phi Thường"],
+      "tags": [
+        "Bài dị",
+        "Hát Chính",
+        "Phi Thường"
+      ],
       "gamesSampled": 0
     },
     {
@@ -50,8 +125,8 @@
       "subtitle": "Chủ lực: K'Sante",
       "subtitleEn": "Carry: K'Sante",
       "offbeat": {
-        "hook": "Đỡ đòn mà gánh team: giáp càng dày, đánh càng đau",
-        "hookEn": "A tank that carries: more armor, more damage"
+        "hook": "Vừa đỡ đòn vừa gánh team: giáp càng dày, đánh càng đau",
+        "hookEn": "Tanks and carries: the more armor, the harder it hits"
       },
       "tier": "B",
       "playstyle": "Slow Roll 8",
@@ -61,19 +136,89 @@
       "winRate": 0,
       "pickRate": 0,
       "units": [
-        { "champId": "DA_Leona19", "row": 0, "col": 2, "stars": 2, "items": ["TFT_Item_SpectralGauntlet", "TFT_Item_WarmogsArmor", "TFT_Item_Redemption"] },
-        { "champId": "DA_KSante19", "row": 0, "col": 3, "stars": 3, "items": ["TFT_Item_GuinsoosRageblade", "TFT_Item_Bloodthirster", "TFT_Item_TitansResolve"] },
-        { "champId": "DA_Nasus19", "row": 0, "col": 4, "stars": 2, "items": [] },
-        { "champId": "DA_Jax19", "row": 0, "col": 5, "stars": 2, "items": [] },
-        { "champId": "DA_Lillia19", "row": 1, "col": 1, "stars": 2, "items": [] },
-        { "champId": "DA_Kennen19", "row": 1, "col": 5, "stars": 2, "items": [] },
-        { "champId": "DA_Alune19", "row": 3, "col": 1, "stars": 2, "items": [] },
-        { "champId": "DA_Aphelios19", "row": 3, "col": 6, "stars": 1, "items": [] }
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": [
+            "TFT_Item_SpectralGauntlet",
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_Redemption"
+          ]
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_Bloodthirster",
+            "TFT_Item_TitansResolve"
+          ]
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Lillia19",
+          "row": 1,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 1,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Alune19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Aphelios19",
+          "row": 3,
+          "col": 6,
+          "stars": 1,
+          "items": []
+        }
       ],
-      "earlyUnits": ["DA_KSante19", "DA_Nasus19", "DA_Jax19", "DA_Lillia19"],
-      "carouselPriority": ["TFT_Item_RecurveBow"],
-      "bestAugments": ["DA_GroupHugII", "DA_CelestialBlessingII", "DA_PortableForge"],
-      "whenToPlay": ["Chọn K'Sante làm Bias của Heartsteel", "Có Cung Gỗ sớm để ghép Cuồng Đao"],
+      "earlyUnits": [
+        "DA_KSante19",
+        "DA_Nasus19",
+        "DA_Jax19",
+        "DA_Lillia19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow"
+      ],
+      "bestAugments": [
+        "DA_GroupHugII",
+        "DA_CelestialBlessingII",
+        "DA_PortableForge"
+      ],
+      "whenToPlay": [
+        "Chọn K'Sante làm Bias của Heartsteel",
+        "Có Cung Gỗ sớm để ghép Cuồng Đao"
+      ],
       "guide": [
         "Giai đoạn 2: chuỗi thắng hay chuỗi thua đều được",
         "Đi chợ giành Cung Gỗ ghép Cuồng Đao",
@@ -83,14 +228,25 @@
         "Lên cấp 8, tìm K'Sante 3 sao",
         "K'Sante cầm Cuồng Đao, Huyết Kiếm, Quyền Năng Khổng Lồ (hoặc Vô Cực Kiếm); Leona cầm Nguyệt Thần, Giáp Máu, Tâm Linh"
       ],
-      "tags": ["Bài dị", "Heartsteel", "Vệ Sĩ"],
+      "tags": [
+        "Bài dị",
+        "Heartsteel",
+        "Vệ Sĩ"
+      ],
       "gamesSampled": 0
     }
   ],
   "coachingEn": {
     "baidi-renekton-prodigy-emblem": {
-      "tags": ["Offbeat", "Frontman", "Prodigy"],
-      "whenToPlay": ["Early Frying Pan or Spatula", "A Tear to build the Prodigy Emblem"],
+      "tags": [
+        "Offbeat",
+        "Frontman",
+        "Prodigy"
+      ],
+      "whenToPlay": [
+        "Early Frying Pan or Spatula",
+        "A Tear to build the Prodigy Emblem"
+      ],
       "guide": [
         "Opener or carousel: take a Spatula or Frying Pan",
         "Frying Pan + Tear makes the Prodigy Emblem: give it to Renekton",
@@ -101,8 +257,15 @@
       ]
     },
     "baidi-ksante-heartsteel": {
-      "tags": ["Offbeat", "Heartsteel", "Bodyguard"],
-      "whenToPlay": ["K'Sante as your Heartsteel Bias", "An early Recurve Bow for Guinsoo's"],
+      "tags": [
+        "Offbeat",
+        "Heartsteel",
+        "Bodyguard"
+      ],
+      "whenToPlay": [
+        "K'Sante as your Heartsteel Bias",
+        "An early Recurve Bow for Guinsoo's"
+      ],
       "guide": [
         "Stage 2: win streak or loss streak, both work",
         "Take a Recurve Bow on carousel for Guinsoo's",

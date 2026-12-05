@@ -9,7 +9,7 @@ import { itemById } from '../../data/gameData';
 import { TftSpatulaIcon } from '../common/TftIcons';
 import { CheckCircleIcon, GridIcon } from '../common/ui-icons';
 
-export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY';
+export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY' | 'OFFBEAT';
 
 function SpatulaIcon() {
   const src = itemById.get('TFT_Item_Spatula')?.icon;
@@ -30,13 +30,19 @@ const ICONS: Record<ArchetypeFilter, ReactNode> = {
   EMBLEM: <SpatulaIcon />,
   // Green check, same 2-cost hue as the "Dễ" difficulty badge
   EASY: <CheckCircleIcon className="w-4 h-4 text-[#11B288]" />,
+  // "Bài dị": the same violet as the DỊ strip on those rows
+  OFFBEAT: (
+    <span className="w-4 h-4 rounded-[3px] bg-[#A78BFA] inline-flex items-center justify-center text-[8px] font-bold leading-none text-[#15171C]">
+      DỊ
+    </span>
+  ),
 };
 
 export function playstyleFilterOptions(
   counts: Record<ArchetypeFilter, number>,
   labels: Record<ArchetypeFilter, string>
 ): TftSelectOption<ArchetypeFilter>[] {
-  return (['ALL', 'FAST', 'REROLL', 'EMBLEM', 'EASY'] as const)
+  return (['ALL', 'FAST', 'REROLL', 'EMBLEM', 'EASY', 'OFFBEAT'] as const)
     // An option that matches nothing is noise: hide it (the "all" row always stays)
     .filter((key) => key === 'ALL' || counts[key] > 0)
     .map((key) => ({
