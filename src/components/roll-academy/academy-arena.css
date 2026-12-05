@@ -8,13 +8,16 @@
 .ra3-waypoint,.ra3-drop,.ra3-tactician { position:absolute; left:0; top:0; }
 .ra3-waypoint,.ra3-tactician { will-change:transform; }
 .ra3-waypoint::before {
-  content:""; display:block; width:22px; height:13px; translate:-50% -50%;
-  border:2px solid #9affe3; border-radius:50%; background:#9affe33b; box-shadow:0 0 9px #182c42;
+  content:""; display:block; width:27px; height:15px; translate:-50% -50%;
+  border:1px solid #e0ffe9; border-radius:50%;
+  background:radial-gradient(ellipse,#baffd63d,transparent 72%);
+  box-shadow:0 0 0 3px #80dbb557,0 2px 6px #08141b;
 }
 .ra3-waypoint::after {
   content:""; position:absolute; width:6px; height:6px; top:-3px; left:-3px;
-  border-radius:50%; background:#c4ffee;
+  border-radius:1px; rotate:45deg; background:#ebffcf; box-shadow:0 0 4px #82d7a588;
 }
+
 .ra3-drop { --loot-accent:#7ed7ff; --loot-mid:#266aa8; width:0; height:0; }
 .ra3-drop[data-prize="gold"] { --loot-accent:#ffdb79; --loot-mid:#8b601b; }
 .ra3-drop[data-prize="gear"] { --loot-accent:#ffa276; --loot-mid:#8c4935; }
@@ -22,112 +25,136 @@
 .ra3-drop[data-prize="armory"] { --loot-accent:#dfb6ff; --loot-mid:#6d469c; }
 .ra3-drop[data-phase="waiting"],.ra3-drop[data-phase="collected"] { visibility:hidden; }
 .ra3-drop-shadow {
-  position:absolute; display:block; left:-16px; top:-5px; width:32px; height:11px; border-radius:50%;
-  background:#050511bd; box-shadow:0 0 5px #090717b5; opacity:.9;
+  position:absolute; display:block; left:-15px; top:-5px; width:30px; height:10px; border-radius:50%;
+  background:radial-gradient(ellipse,#040711e8 24%,#09071783 66%,transparent 78%);
 }
-.ra3-drop:is([data-phase="dropping"],[data-phase="bouncing"]) .ra3-drop-shadow { opacity:.55; }
+.ra3-drop[data-phase="dropping"] .ra3-drop-shadow { opacity:.48; scale:.74; }
+.ra3-drop[data-phase="bouncing"] .ra3-drop-shadow { opacity:.72; scale:.89; }
+.ra3-drop[data-phase="resting"] .ra3-drop-shadow {
+  border:1px solid color-mix(in srgb,var(--loot-accent) 55%,transparent);
+}
 .ra3-drop-button {
   position:absolute; bottom:0; left:0; width:clamp(29px,3.3vh,37px); height:clamp(29px,3.3vh,37px);
   display:grid; place-items:center; padding:2px; transform:translate(-50%,calc(2px - var(--loot-height,0px)));
   isolation:isolate; border:0; border-radius:50%; background:none; color:var(--loot-accent);
   pointer-events:none;
 }
+.ra3-arena-play .ra3-drop-button:disabled { opacity:1; }
 .ra3-drop-button:not(:disabled) { pointer-events:auto; cursor:pointer; }
 .ra3-drop-button:not(:disabled):hover,.ra3-drop-button:focus-visible { filter:brightness(1.25); }
 .ra3-drop-spark {
-  position:absolute; z-index:-1; inset:1px; border-radius:50%;
-  background:radial-gradient(ellipse,var(--loot-accent),transparent 70%); opacity:.4;
+  position:absolute; z-index:-1; inset:-3px; border-radius:50%;
+  background:radial-gradient(ellipse,var(--loot-accent),transparent 68%); opacity:.38;
 }
 .ra3-drop-art {
   width:100%; height:100%; fill:var(--loot-mid); stroke:currentColor; stroke-width:1.75; stroke-linejoin:round;
-  filter:drop-shadow(0 1px 2px #080918) drop-shadow(0 0 3px var(--loot-accent));
+  filter:drop-shadow(0 1px 2px #080918) drop-shadow(0 0 2px var(--loot-accent));
 }
 .ra3-drop[data-prize="gold"] .ra3-drop-art path,.ra3-drop[data-prize="item"] .ra3-drop-art path,
 .ra3-drop[data-prize="gear"] .ra3-drop-art path,.ra3-drop[data-prize="mixed"] .ra3-drop-art path { fill:currentColor; }
-.ra3-drop[data-full="true"] .ra3-drop-shadow { background:#7d190b; outline:1px solid #ffb092; }
-.ra3-drop[data-phase="collecting"] { pointer-events:none; }
-.ra3-drop[data-phase="collecting"] .ra3-drop-button { animation:ra3-loot-collect .24s ease-out forwards; }
-.ra3-drop[data-phase="collecting"] .ra3-drop-shadow { opacity:0; }
+.ra3-drop[data-full="true"] .ra3-drop-shadow { background:#7d190b; border-color:#ffb092; outline:1px solid #ffb092; }
+.ra3-arena-play[data-motion="true"] .ra3-drop[data-phase="bouncing"] .ra3-drop-shadow::after {
+  content:""; position:absolute; inset:0; border:1px solid var(--loot-accent); border-radius:inherit;
+  animation:ra3-loot-contact .18s ease-out both;
+}
+.ra3-drop[data-phase="collecting"] .ra3-drop-button { pointer-events:none; }
+.ra3-arena-play[data-motion="true"] .ra3-drop[data-phase="collecting"] .ra3-drop-button {
+  animation:ra3-loot-collect .24s ease-out both;
+}
+.ra3-arena-play[data-motion="true"] .ra3-drop[data-phase="collecting"] .ra3-drop-shadow {
+  background:none; border:1px solid var(--loot-accent); animation:ra3-loot-contact .24s ease-out both;
+}
+@keyframes ra3-loot-contact {
+  from { scale:.75; opacity:.85; }
+  to { scale:1.65; opacity:0; }
+}
 @keyframes ra3-loot-collect {
   0% { opacity:1; scale:1; }
-  38% { opacity:.92; scale:1.25; }
-  100% { opacity:0; scale:.62; translate:0 -24px; }
+  32% { opacity:1; scale:1.24; translate:0 -4px; }
+  100% { opacity:0; scale:.65; translate:0 -22px; }
 }
 
 .ra3-tactician { width:0; height:0; color:#d9fff5; }
 .ra3-tactician-shadow {
-  position:absolute; left:-17px; top:-5px; width:34px; height:12px; border-radius:50%;
-  background:#020917d6; box-shadow:0 0 5px #050a1f; opacity:.88;
+  position:absolute; left:-17px; top:-4px; width:34px; height:10px; border-radius:50%;
+  background:radial-gradient(ellipse,#020917e8 30%,#0209177d 65%,transparent 78%);
 }
 .ra3-tactician-pose {
   position:absolute; left:-19px; bottom:-2px; width:38px; height:32px;
-  transform-origin:50% 85%; --heading:1; transform:scaleX(var(--heading));
+  --heading:1; transform-origin:50% 84%; transform:scaleX(var(--heading));
 }
 .ra3-tactician[data-facing="left"] .ra3-tactician-pose { --heading:-1; }
 .ra3-tactician-body {
   position:absolute; right:2px; bottom:1px; width:28px; height:23px; display:flex;
   align-items:center; justify-content:end; gap:3px; padding:2px 4px 0 0;
-  border:2px solid #c6fff3; border-radius:61% 66% 43% 54%;
-  background:radial-gradient(circle at 70% 33%,#a3e8eb,#427e93 66%,#275063 98%);
-  box-shadow:0 2px 4px #0c2030e6,inset 0 -4px 0 #274c7852;
+  border:1.5px solid #bcebdd; border-radius:62% 65% 46% 54%;
+  background:radial-gradient(ellipse at 67% 24%,#cbf5df,#6bc6ad 38%,#286375 85%);
+  box-shadow:0 2px 3px #07131ee8,inset 0 -4px #2c56708a;
 }
-.ra3-tactician-body i { display:block; width:3px; height:5px; border-radius:50%; background:#06172f; }
+.ra3-tactician-body i {
+  display:block; width:3px; height:5px; border-radius:50%;
+  background:radial-gradient(circle at 60% 26%,#d9fbdf 0 .65px,#071b24 .9px);
+}
 .ra3-tactician-crest,.ra3-tactician-tail {
-  position:absolute; display:block; border:2px solid #a7f8df; background:#55a9a7;
+  position:absolute; display:block; border:1.5px solid #a5e2c9;
 }
-.ra3-tactician-crest { top:1px; left:13px; width:10px; height:16px; border-radius:65% 95% 35% 45%; rotate:-23deg; }
-.ra3-tactician-tail { bottom:5px; left:1px; width:12px; height:14px; border-radius:85% 33% 20% 80%; rotate:-19deg; }
+.ra3-tactician-crest {
+  top:1px; left:13px; width:11px; height:16px; border-radius:64% 92% 39% 42%; rotate:-23deg;
+  border-color:#f5e4ac; background:linear-gradient(140deg,#fff0b3,#d5ab6a 67%,#92604a);
+}
+.ra3-tactician-tail {
+  bottom:5px; left:1px; width:12px; height:14px; border-radius:85% 33% 20% 80%; rotate:-19deg;
+  background:linear-gradient(145deg,#8bddbb,#387d83 75%);
+}
 .ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="running"] .ra3-tactician-pose { animation:ra3-tactician-run .32s ease-in-out infinite; }
 .ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="turning"] .ra3-tactician-pose { animation:ra3-tactician-turn .13s ease-out; }
 .ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="stopping"] .ra3-tactician-pose { animation:ra3-tactician-stop .23s ease-out; }
 .ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="collecting"] .ra3-tactician-pose { animation:ra3-tactician-pickup .24s ease-out; }
 .ra3-arena-play[data-motion="true"] .ra3-tactician[data-phase="idle"] .ra3-tactician-pose { animation:ra4-tactician-idle 2.5s ease-in-out infinite; }
 @keyframes ra3-tactician-run {
-  0%,100% { translate:0 1px; rotate:3deg; }
-  50% { translate:0 -3px; rotate:-3deg; }
+  0%,100% { translate:0 1px; rotate:calc(6deg * var(--heading)); transform:scaleX(var(--heading)) scale(1.07,.94); }
+  50% { translate:0 -4px; rotate:calc(-3deg * var(--heading)); transform:scaleX(var(--heading)) scale(.97,1.03); }
 }
-@keyframes ra3-tactician-turn { from { scale:.76 1; rotate:13deg; } }
-@keyframes ra3-tactician-stop { 42% { scale:1.13 .84; translate:2px 1px; } }
+@keyframes ra3-tactician-turn { from { transform:scaleX(var(--heading)) scale(.78,1.02); rotate:calc(12deg * var(--heading)); } }
+@keyframes ra3-tactician-stop {
+  40% { transform:scaleX(var(--heading)) scale(1.13,.84); translate:calc(2px * var(--heading)) 1px; }
+}
 @keyframes ra3-tactician-pickup {
-  40% { translate:0 -6px; scale:1.12; filter:brightness(1.3); }
+  44% { translate:0 -6px; transform:scaleX(var(--heading)) scale(1.12); }
 }
-@keyframes ra4-tactician-idle { 50% { translate:0 -2px; rotate:2deg; } }
+@keyframes ra4-tactician-idle { 50% { translate:0 -1.8px; rotate:calc(2deg * var(--heading)); } }
 
-.ra2-round[data-graphics] .ra3-tactician-body {
-  border-color:#adf0df; background:radial-gradient(circle at 68% 26%,#c8f7eb,#60c2b6 35%,#27667c 80%);
-  box-shadow:inset 0 -4px #27577981, 0 2px 3px #050e16ab;
-}
-.ra2-round[data-graphics] .ra3-tactician-tail { background:#44988f; border-color:#95dcd1; }
-.ra2-round[data-graphics] .ra3-tactician-crest { background:#eec488; border-color:#fae4a3; }
-.ra2-round[data-graphics='quality'] .ra3-tactician-shadow { box-shadow:0 0 7px 2px #020914b3; }
-.ra2-round[data-graphics='quality'] .ra3-tactician-body { box-shadow:inset 0 -4px #27577981, 0 0 10px #83dbc892; }
-.ra2-round[data-graphics='performance'] .ra3-tactician-shadow { box-shadow:none; }
-
-.ra2-round[data-graphics] .ra3-waypoint::before {
-  width:25px; height:13px; border:1px solid #c7ffec;
-  background:#78e4cf24; box-shadow:0 0 0 3px #62d1bd30;
-}
-.ra2-round[data-graphics] .ra3-waypoint::after {
-  height:7px; width:7px; top:-4px; left:-4px; border-radius:1px; rotate:45deg; background:#c6fff1;
-}
-.ra2-round[data-graphics] .ra3-drop-spark { inset:2px; }
-.ra2-round[data-graphics] .ra3-drop[data-phase='resting'] .ra3-drop-shadow {
-  border:1px solid color-mix(in srgb,var(--loot-accent),transparent 56%);
-}
-.ra2-round[data-graphics] .ra3-drop[data-phase='collecting'] .ra3-drop-shadow {
-  opacity:1; background:none; border:1px solid var(--loot-accent);
-  animation:ra4-reward-ring .24s ease-out forwards;
-}
-.ra2-round[data-graphics='quality'] .ra3-drop-spark { opacity:.76; }
+.ra2-round[data-graphics='quality'] .ra3-drop-spark { opacity:.61; }
 .ra2-round[data-graphics='quality'] .ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='dropping'] .ra3-drop-button::after {
   content:""; position:absolute; z-index:-2; inset:-62% 36% 38%; border-radius:60%;
   background:linear-gradient(transparent,var(--loot-accent)); opacity:.38; pointer-events:none;
 }
+.ra2-round[data-graphics='performance'] .ra3-drop-spark { display:none; }
 .ra2-round[data-graphics='performance'] :is(.ra3-drop-shadow,.ra3-drop-art) { filter:none; box-shadow:none; }
-@keyframes ra4-reward-ring { from { scale:.6; opacity:1; } to { scale:1.75; opacity:0; } }
+
+/* The coordinates follow the extent of the original Foundry painting. */
+.ra2-round[data-arena-look='foundry'][data-effects='true'][data-motion='true']:is([data-graphics='balanced'],[data-graphics='quality']) .ra2-backdrop::before {
+  content:""; position:absolute; inset:0 0 auto; height:var(--ra6-foundry-art-height,84%); pointer-events:none;
+  background:
+    radial-gradient(ellipse 7% 4% at 15% 22%,#57efd144,transparent 78%),
+    radial-gradient(ellipse 2.5% 7% at 17% 31%,#79ffe736,transparent 78%),
+    radial-gradient(ellipse 6% 4% at 86.5% 24%,#ffb36f55,transparent 80%),
+    radial-gradient(ellipse 5.5% 4.5% at 92% 42%,#ffb97448,transparent 76%),
+    radial-gradient(circle at 23% 20%,#dff7ba85 0 .6px,transparent 1.3px),
+    radial-gradient(circle at 79% 29%,#f9d9a574 0 .7px,transparent 1.4px),
+    radial-gradient(circle at 88% 17%,#ffa36e85 0 .8px,transparent 1.5px);
+  opacity:.55;
+}
+.ra2-round[data-arena-look='foundry'][data-effects='true'][data-motion='true'][data-graphics='quality'] .ra2-backdrop::before {
+  animation:ra3-foundry-light 5.5s ease-in-out infinite alternate;
+}
+@keyframes ra3-foundry-light { from { opacity:.42; } to { opacity:.82; } }
+
 @media (max-width:760px) {
   .ra3-move-hint { display:none; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .ra3-arena-play .ra3-tactician-pose,.ra3-arena-play .ra3-drop-button,.ra3-arena-play .ra3-drop-shadow { animation:none !important; }
+  .ra3-arena-play :is(.ra3-tactician-pose,.ra3-drop-button,.ra3-drop-shadow),
+  .ra3-arena-play .ra3-drop-shadow::after { animation:none !important; }
+  .ra2-round[data-arena-look='foundry'] .ra2-backdrop::before { display:none; }
 }

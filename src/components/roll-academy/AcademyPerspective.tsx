@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, useId, type CSSProperties } from 'react';
 import { ACADEMY_ARENA_HEIGHT, ACADEMY_ARENA_WIDTH, type ArenaPoint } from '../../lib/roll-academy/arena-movement';
 import { ACADEMY_ARENA_FAR_CELLS, ACADEMY_ARENA_PLAYER_CELLS, academyArenaDepth, projectAcademyArenaPoint } from '../../lib/roll-academy/arena-projection';
 
@@ -15,7 +15,7 @@ export const ACADEMY_BOARD_VIEW = ACADEMY_ARENA_PLAYER_CELLS.map(cell => ({
     left: percent(cell.left), top: percent(cell.top), width: percent(cell.width), height: percent(cell.height), clipPath: cell.clipPath,
   } satisfies CSSProperties,
   actor: {
-    left: percent(cell.center.x), top: percent(cell.center.y), width: percent(cell.width * 0.54),
+    left: percent(cell.center.x), top: percent(cell.center.y), width: `min(${percent(cell.width * 0.58)}, 8.2vh, 74px)`,
     zIndex: academyArenaDepth(cell.center.y),
   } satisfies CSSProperties,
 }));
@@ -33,9 +33,22 @@ const farBench = Array.from({ length: 9 }, (_, index) => {
 
 /** The cell outlines and hitboxes use the same already-projected corner sets. */
 export const AcademyPerspectiveFloor = memo(function AcademyPerspectiveFloor() {
+  const paint = useId();
+  const farPaint = `${paint}-far`;
+  const nearPaint = `${paint}-near`;
   return <svg className="ra4-plane" viewBox={`0 0 ${ACADEMY_ARENA_WIDTH} ${ACADEMY_ARENA_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
-    <polygon className="ra4-plane-far" points={far} />
-    <polygon className="ra4-plane-near" points={near} />
+    <defs>
+      <linearGradient id={farPaint} x1="0" y1="0" x2="0" y2="1">
+        <stop className="ra4-far-shade" offset="0" />
+        <stop className="ra4-floor-clear" offset="1" />
+      </linearGradient>
+      <linearGradient id={nearPaint} x1="0" y1="0" x2="0" y2="1">
+        <stop className="ra4-floor-clear" offset="0" />
+        <stop className="ra4-near-shade" offset="1" />
+      </linearGradient>
+    </defs>
+    <polygon className="ra4-plane-far" points={far} fill={`url(#${farPaint})`} />
+    <polygon className="ra4-plane-near" points={near} fill={`url(#${nearPaint})`} />
     {farBench.map((plinth, index) => <g key={plinth.x} className="ra4-far-plinth" data-opponent-bench={index}>
       <polygon className="ra4-far-plinth-base" points={plinth.base} />
       <polygon className="ra4-far-plinth-face" points={plinth.face} vectorEffect="non-scaling-stroke" />

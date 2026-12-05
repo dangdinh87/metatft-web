@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { canChooseAcademyArmoryItem, canCombineAcademyItems, canEquipAcademyItem, canUseAcademyItem } from '../../lib/roll-academy/item-system';
@@ -247,7 +247,10 @@ export function AcademyItemBench({ items, input, disabled, motion }: {
   return <aside className="ra2-gear ra2-rail" aria-label={tx('Item bench', 'Kho trang bị')} data-motion={motion} data-layout-inventory>
     <h2 className="ra2-sr">{tx('Item bench', 'Kho trang bị')}</h2>
     <div className="ra5-gear-count" data-inventory-count title={tx('Item bench', 'Kho trang bị')}>{items.inventory.length}/{items.inventoryCapacity}</div>
-    <div className="ra2-gear-grid">
+    <div className="ra2-gear-grid" style={{
+      '--rack-rows': Math.max(1, Math.ceil(items.inventoryCapacity / 2)),
+      '--rack-short-rows': Math.max(1, Math.ceil(items.inventoryCapacity / 4)),
+    } as CSSProperties}>
         {items.inventory.map((item) => {
           const definition = items.definitions[item.itemId];
           const combination = input.combinePreview(item);

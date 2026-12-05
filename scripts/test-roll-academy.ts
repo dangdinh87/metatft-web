@@ -617,7 +617,7 @@ test('arenas: 12 official maps with unique ids, real files and a safe default', 
     assert.ok(isArenaId(arena.id));
   }
   assert.equal(DEFAULT_ARENA_ID, 'season', 'saved default ID remains valid');
-  assert.equal(DEFAULT_ARENA_ART, '/art/roll-academy/observatory-stage.webp');
+  assert.equal(DEFAULT_ARENA_ART, '/art/roll-academy/basalt-foundry.webp');
   assert.ok(existsSync(`public${DEFAULT_ARENA_ART}`));
   assert.ok(isArenaId(DEFAULT_ARENA_ID));
   assert.equal(arenaById(DEFAULT_ARENA_ID), undefined, 'the original default remains separate from the 12 cosmetic maps');

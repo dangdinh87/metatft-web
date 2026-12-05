@@ -426,7 +426,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
               const icon = getAcademyAsset(session.rules.setNumber, session.rules.patch, trait.apiName, 'trait')?.url ?? trait.icon;
               return <div className="ra2-trait" key={trait.apiName} title={trait.desc.replace(/<[^>]*>/g, ' ')} data-active={style > 0}>
                 <span className="ra2-trait-mark"><AcademyAssetImage key={icon} url={icon} /></span>
-                <FitName className="ra2-trait-name" text={locName(trait)} />
+                <span className="ra2-trait-name">{locName(trait)}</span>
                 <b>{count}{nextBreakpoint ? `/${nextBreakpoint}` : ''}</b>
               </div>;
             })}
