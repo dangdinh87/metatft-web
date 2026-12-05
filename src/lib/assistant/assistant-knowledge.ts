@@ -223,11 +223,18 @@ export function findEntitiesInText(question: string, comps: MetaComp[], lang: La
 }
 
 /** Markdown reply built without the model — still useful: top comps + matched entity links. */
-export function buildFallbackReply(question: string, comps: MetaComp[], lang: Lang): string {
+/** `reason`: 'down' = the model failed; 'budget' = today's site-wide AI budget is used up. */
+export function buildFallbackReply(question: string, comps: MetaComp[], lang: Lang, reason: 'down' | 'budget' = 'down'): string {
   const hits = findEntitiesInText(question, comps, lang);
   const top = comps.filter(hasObservedSample).sort((a, b) => a.avgPlace - b.avgPlace).slice(0, 3);
   const lines: string[] = [];
-  if (lang === 'en') {
+  if (reason === 'budget') {
+    lines.push(
+      lang === 'en'
+        ? "Choncc has answered all it can for today, back tomorrow! Meanwhile, here's what the site has:"
+        : 'Hôm nay Choncc trả lời hết lượt rồi, mai quay lại nha! Trong lúc chờ, đây là những gì có sẵn trên site:'
+    );
+  } else if (lang === 'en') {
     lines.push("The AI can't answer right now. Here's what the site has:");
   } else {
     lines.push('AI chưa trả lời được lúc này. Đây là những gì có sẵn trên site:');

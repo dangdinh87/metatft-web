@@ -54,7 +54,16 @@ export interface AssistantHandlerEnv {
   logChat?: (entry: AssistantChatLogEntry) => void;
   /** Server secret salting the conversation key, so it can't be traced back to an IP. */
   chatLogSalt?: string;
+  /** AI answers written site-wide since `sinceMs` (the chat log); unset = no daily budget. */
+  countAiAnswersSince?: (sinceMs: number) => Promise<number>;
 }
+
+/**
+ * Site-wide AI answers per UTC day. Workers AI gives 10,000 free neurons a day (reset 00:00 UTC) and a
+ * Choncc answer costs ~75–80, so ~125 fit; 100 leaves room for the other apps on the same account.
+ * Past it, readers get the bundled reply (no model call) until the next UTC day.
+ */
+export const AI_ANSWERS_PER_DAY = 100;
 
 export interface AssistantRequestMeta {
   ip: string;
@@ -284,6 +293,16 @@ export async function handleAssistantChat(
         });
       }
     : null;
+
+  // Daily site-wide budget, counted from the chat log so every isolate sees the same number.
+  // A failed count never blocks the chat.
+  const dayStart = Math.floor(Date.now() / 86_400_000) * 86_400_000;
+  const usedToday = env.countAiAnswersSince ? await env.countAiAnswersSince(dayStart).catch(() => 0) : 0;
+  if (usedToday >= AI_ANSWERS_PER_DAY) {
+    const capped = buildFallbackReply(latest.content, comps, lang, 'budget');
+    void log?.('fallback', capped, true).catch(() => {});
+    return textResponse(capped, 'fallback', news?.sources, compSnapshot(comps));
+  }
 
   for (const [name, open] of providers) {
     try {

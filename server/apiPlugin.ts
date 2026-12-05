@@ -37,7 +37,7 @@ import { upsertCachedPlayerRow, type DbAdapter } from '../src/lib/db/adapter';
 import { getNodeSqliteDb } from '../src/lib/db/nodeSqlite';
 import { handleInsightsRequest } from '../src/lib/stats/insights-api';
 import { readUnitItems } from '../src/lib/stats/insights-store';
-import { insertAssistantChat } from '../src/lib/assistant/assistant-chat-log';
+import { countAiAnswersSince, insertAssistantChat } from '../src/lib/assistant/assistant-chat-log';
 import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
@@ -1424,6 +1424,7 @@ export function metatftApiPlugin(): Plugin {
               insertAssistantChat(db, entry).catch((err) => console.warn('[assistant] chat log failed:', err));
             },
             chatLogSalt: envAdminToken,
+            countAiAnswersSince: (sinceMs) => countAiAnswersSince(db, sinceMs),
           };
           const abort = new AbortController();
           res.on('close', () => {

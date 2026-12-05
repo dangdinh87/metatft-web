@@ -30,9 +30,10 @@ const DAY = 24 * HOUR;
 const CHAT_WINDOWS: Array<[string, number, number]> = [
   ['burst', 3, 8_000],
   ['min', 10, MIN],
-  ['hour', 80, HOUR],
+  ['hour', 30, HOUR],
 ];
-const CHAT_DAILY_MAX = 300;
+/** One reader can't use up the site-wide daily AI budget (AI_ANSWERS_PER_DAY) alone. */
+const CHAT_DAILY_MAX = 30;
 /** Whole-isolate ceiling so a botnet of IPs cannot drain the AI quota in a minute. */
 const CHAT_GLOBAL_PER_MIN = 300;
 /** Same question this many times inside the window → blocked until it ages out. */
