@@ -7,7 +7,7 @@
  * (champion games × pick rate), so a carry seen in thousands of boards outweighs a rare one.
  * No sample size leaves this module (owner rule: never show match counts); the thresholds stay inside.
  */
-import type { RoleItemInsight, UnitItemInsight } from './insights-types';
+import type { ItemHolderInsight, RoleItemInsight, UnitItemInsight } from './insights-types';
 
 /** A pooled item must show up on this many different champions of the role… */
 export const ROLE_ITEM_MIN_UNITS = 3;
@@ -52,4 +52,25 @@ export function aggregateRoleItems(sources: readonly RoleItemSource[]): RoleItem
     .sort((x, y) => x.placeDelta - y.placeDelta)
     .slice(0, ROLE_ITEM_LIMIT);
   return items.length > 0 ? { items } : null;
+}
+
+/** A champion counts as a holder of an item once it held it in about this many boards. */
+export const ITEM_HOLDER_MIN_BOARDS = 60;
+/** Holders served per item. */
+export const ITEM_HOLDER_LIMIT = 10;
+
+/**
+ * "Champions that do best with this item": from the same stored rows, every champion whose own item
+ * stats include `itemId` with enough boards, best placement change first. Pure, no sample sizes out.
+ */
+export function itemHolders(sources: readonly RoleItemSource[], itemId: string): ItemHolderInsight | null {
+  const units = sources
+    .flatMap(({ games, insight }) => {
+      const item = insight.items.find((i) => i.id === itemId);
+      if (!item || !(games > 0) || (games * item.pickRate) / 100 < ITEM_HOLDER_MIN_BOARDS) return [];
+      return [{ unit: insight.unit, placeDelta: item.placeDelta, top4Rate: item.top4Rate, pickRate: item.pickRate }];
+    })
+    .sort((a, b) => a.placeDelta - b.placeDelta)
+    .slice(0, ITEM_HOLDER_LIMIT);
+  return units.length > 0 ? { units } : null;
 }

@@ -10,7 +10,7 @@ import { tx } from '../../../lib/i18n/tx';
 import type { RoleItemInsight, UnitItemInsight } from '../../../lib/stats/insights-types';
 import type { Champion } from '../../../types/tft';
 import { ItemTooltipTrigger } from '../../common/TftTooltip';
-import { deltaTone, GameItemSlot, GameSection, percent, signedDelta } from './champion-game-primitives';
+import { deltaTone, GameItemSlot, GameSection, percent, signedDelta } from '../detail-game/game-primitives';
 
 interface ItemNumbers {
   placeDelta: number;

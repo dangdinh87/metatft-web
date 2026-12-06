@@ -13,9 +13,9 @@
 import { parseStatsRegion } from '../riot/client';
 import { parseRankBracket } from '../rank-brackets';
 import type { DbAdapter } from '../db/adapter';
-import { readAugmentStages, readPatchImpact, readRoleItems, readUnitItems, readUnitPatchTrend } from './insights-store';
+import { readAugmentStages, readItemHolders, readPatchImpact, readRoleItems, readUnitItems, readUnitPatchTrend } from './insights-store';
 
-export type InsightKind = 'unit-items' | 'role-items' | 'augment-stages' | 'patch-impact' | 'patch-trend';
+export type InsightKind = 'unit-items' | 'role-items' | 'item-holders' | 'augment-stages' | 'patch-impact' | 'patch-trend';
 
 const ID_RE = /^[A-Za-z0-9_.-]{1,80}$/;
 const PATCH_RE = /^\d{1,2}\.\d{1,2}$/;
@@ -50,6 +50,11 @@ export async function handleInsightsRequest(
         return { status: 400, body: { error: 'Danh sách tướng không hợp lệ.' } };
       }
       return { status: 200, body: { data: await readRoleItems(db, region, bracket, units) } };
+    }
+    case 'item-holders': {
+      const item = params.get('item') || '';
+      if (!ID_RE.test(item)) return { status: 400, body: { error: 'Thiếu mã trang bị.' } };
+      return { status: 200, body: { data: await readItemHolders(db, region, bracket, item) } };
     }
     case 'augment-stages':
       if (augment && !ID_RE.test(augment)) return { status: 400, body: { error: 'Mã lõi không hợp lệ.' } };

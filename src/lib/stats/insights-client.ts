@@ -8,6 +8,7 @@ import type { StatsRegion } from '../../types/tft';
 import type {
   AugmentStageInsight,
   PatchImpact,
+  ItemHolderInsight,
   RoleItemInsight,
   UnitItemInsight,
   UnitPatchTrend,
@@ -52,6 +53,10 @@ export const fetchUnitItems = (unit: string, region?: StatsRegion, tier?: string
 /** Flex items pooled over the given champions (one role). Sorted ids keep the cache key stable. */
 export const fetchRoleItems = (units: readonly string[], region?: StatsRegion, tier?: string) =>
   request<RoleItemInsight>({ kind: 'role-items', units: [...units].sort().join(',') }, region, tier);
+
+/** Champions that place best holding `item` (their own stats with vs without it). */
+export const fetchItemHolders = (item: string, region?: StatsRegion, tier?: string) =>
+  request<ItemHolderInsight>({ kind: 'item-holders', item }, region, tier);
 
 export const fetchUnitPatchTrend = (unit: string, region?: StatsRegion, tier?: string) =>
   request<UnitPatchTrend>({ kind: 'patch-trend', unit }, region, tier);

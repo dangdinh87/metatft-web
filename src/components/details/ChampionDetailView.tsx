@@ -9,7 +9,7 @@ import { UnlockConditionCallout } from '../common/unlock-condition-callout';
 import { Mascot } from '../common/mascot';
 import { type DetailPageCommonProps } from './detailTypes';
 import { UnitPatchTrendBlock } from './UnitLiveStats';
-import { GameSection } from './champion-page/champion-game-primitives';
+import { GameSection } from './detail-game/game-primitives';
 import { ChampionHeroBanner, statAtStar } from './champion-page/champion-hero-banner';
 import { ChampionItemsPanel } from './champion-page/champion-items-panel';
 import { ChampionTraitsPanel } from './champion-page/champion-traits-panel';

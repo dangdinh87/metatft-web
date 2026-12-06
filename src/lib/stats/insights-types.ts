@@ -44,6 +44,19 @@ export interface RoleItemInsight {
   items: RoleItemStat[];
 }
 
+/** A champion holding a given item: its numbers with the item vs its own average (no counts). */
+export interface ItemHolderStat {
+  unit: string;
+  placeDelta: number;
+  top4Rate: number;
+  /** Share (%) of the champion's boards in which it held the item. */
+  pickRate: number;
+}
+
+export interface ItemHolderInsight {
+  units: ItemHolderStat[];
+}
+
 export type AugmentStage = '2-1' | '3-2' | '4-2';
 /** Augments are picked in this order, so pick N happens at stage AUGMENT_STAGES[N]. */
 export const AUGMENT_STAGES: readonly AugmentStage[] = ['2-1', '3-2', '4-2'];

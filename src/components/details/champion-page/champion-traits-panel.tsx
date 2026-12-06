@@ -10,7 +10,7 @@ import type { Champion, Trait } from '../../../types/tft';
 import { EntityLink } from '../../common/EntityLink';
 import { TraitTooltipTrigger } from '../../common/TftTooltip';
 import { traitTopStyle } from './champion-hero-banner';
-import { CostPortrait, GameSection, GameTraitHex, TraitBreakpointHex } from './champion-game-primitives';
+import { CostPortrait, GameSection, GameTraitHex, TraitBreakpointHex } from '../detail-game/game-primitives';
 
 const TraitRow: React.FC<{ trait: Trait; currentId: string }> = ({ trait, currentId }) => {
   const { locName } = useLanguage();

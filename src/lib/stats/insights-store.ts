@@ -24,10 +24,11 @@ import {
   PATCH_MIN_GAMES,
   type InsightBoard,
 } from './insights-compute';
-import { aggregateRoleItems } from './role-item-insights';
+import { aggregateRoleItems, itemHolders, type RoleItemSource } from './role-item-insights';
 import {
   INSIGHT_ENTITY,
   type AugmentStageInsight,
+  type ItemHolderInsight,
   type RoleItemInsight,
   type PatchImpact,
   type StoredPatchSnapshot,
@@ -136,14 +137,22 @@ export function readUnitItems(db: DbAdapter, region: string, bracket: string, un
  */
 export function readRoleItems(db: DbAdapter, region: string, bracket: string, units: readonly string[]): Promise<RoleItemInsight | null> {
   const wanted = new Set(units);
-  return withGlobalFallback(region, async (r) => {
-    const rows = await getRegionEntityStats(db, r, bracket, INSIGHT_ENTITY.unitItems);
-    const sources = rows.flatMap((row) => {
-      if (!wanted.has(row.entity_id)) return [];
-      const insight = parseJson<UnitItemInsight>(row.payload_json);
-      return insight ? [{ games: row.games, insight }] : [];
-    });
-    return aggregateRoleItems(sources);
+  return withGlobalFallback(region, async (r) =>
+    aggregateRoleItems((await readUnitItemSources(db, r, bracket)).filter((s) => wanted.has(s.insight.unit)))
+  );
+}
+
+/** Champions that do best holding one item, from the same stored rows (one query). */
+export function readItemHolders(db: DbAdapter, region: string, bracket: string, item: string): Promise<ItemHolderInsight | null> {
+  return withGlobalFallback(region, async (r) => itemHolders(await readUnitItemSources(db, r, bracket), item));
+}
+
+/** Every stored champion item row of a region and bracket, with the champion's game count. */
+async function readUnitItemSources(db: DbAdapter, region: string, bracket: string): Promise<RoleItemSource[]> {
+  const rows = await getRegionEntityStats(db, region, bracket, INSIGHT_ENTITY.unitItems);
+  return rows.flatMap((row) => {
+    const insight = parseJson<UnitItemInsight>(row.payload_json);
+    return insight ? [{ games: row.games, insight }] : [];
   });
 }
 

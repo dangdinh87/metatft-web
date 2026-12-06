@@ -2,7 +2,7 @@
 // Run: npm run test:role-items
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { aggregateRoleItems, type RoleItemSource } from '../src/lib/stats/role-item-insights';
+import { aggregateRoleItems, itemHolders, type RoleItemSource } from '../src/lib/stats/role-item-insights';
 
 const unit = (id: string, games: number, items: Array<[string, number, number, number]>): RoleItemSource => ({
   games,
@@ -48,4 +48,20 @@ test('best first, null when nothing qualifies, never exposes sample sizes', () =
   assert.ok(out);
   assert.deepEqual(out.items.map((i) => i.id), ['GOOD', 'MEH']);
   assert.deepEqual(Object.keys(out.items[0]).sort(), ['id', 'placeDelta', 'top4Rate']);
+});
+
+test('item holders: best placement change first, thin holders dropped, no counts served', () => {
+  const out = itemHolders(
+    [
+      unit('A', 1000, [['BT', 20, -0.4, 66]]), // 200 boards
+      unit('B', 1000, [['BT', 10, -0.6, 70]]), // 100 boards
+      unit('C', 1000, [['BT', 3, -2, 99]]), // 30 boards: too thin
+      unit('D', 1000, [['IE', 50, -1, 80]]), // other item
+    ],
+    'BT'
+  );
+  assert.ok(out);
+  assert.deepEqual(out.units.map((u) => u.unit), ['B', 'A']);
+  assert.deepEqual(Object.keys(out.units[0]).sort(), ['pickRate', 'placeDelta', 'top4Rate', 'unit']);
+  assert.equal(itemHolders([unit('A', 1000, [['IE', 50, -1, 80]])], 'BT'), null);
 });
