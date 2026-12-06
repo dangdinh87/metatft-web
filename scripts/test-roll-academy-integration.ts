@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createElement, Fragment } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server.edge';
+import { AcademyLootArt } from '../src/components/roll-academy/AcademyLootArt';
 import { champById } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
 import { getAcademyCompPreset, getAcademyRoster } from '../src/data/roll-academy';
@@ -9,6 +12,34 @@ import { entityHref } from '../src/lib/seo/entity-link';
 import { buildLocaleSitemapXml, buildPageSeo } from '../src/lib/seo/page-seo';
 import { buildRollAcademyLink, readRollAcademyPreset } from '../src/lib/seo/roll-academy-link';
 import { buildSitePath, canonicalRedirectPath, parseSitePath } from '../src/lib/seo/site-routes';
+
+test('the blue ground orb uses its own shell and mark with unique paint servers per drop', () => {
+  const markup = renderToStaticMarkup(createElement(Fragment, null,
+    createElement(AcademyLootArt, { appearance: 'orb-blue' }),
+    createElement(AcademyLootArt, { appearance: 'orb-blue' }),
+    createElement(AcademyLootArt, { appearance: 'orb-blue', form: 'inventory' }),
+    createElement(AcademyLootArt, { appearance: 'orb-silver' }),
+  ));
+  const sprites = [...markup.matchAll(/<svg\b.*?<\/svg>/g)].map(match => match[0]);
+  const blueGround = sprites.filter(sprite => sprite.includes('data-blue-orb-shell'));
+  assert.equal(sprites.length, 4);
+  assert.equal(blueGround.length, 2);
+  const usedIds = new Set<string>();
+  for (const sprite of blueGround) {
+    assert.match(sprite, /data-blue-orb-mark/);
+    const localIds = new Set([...sprite.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
+    assert.ok(localIds.size > 0);
+    for (const id of localIds) {
+      assert.ok(!usedIds.has(id), 'separate orbs must not share paint IDs');
+      usedIds.add(id);
+    }
+    const references = [...sprite.matchAll(/url\(#([^)]+)\)/g)];
+    assert.ok(references.length > 0);
+    for (const [, reference] of references) {
+      assert.ok(localIds.has(reference), 'each orb must resolve its own gradient');
+    }
+  }
+});
 
 test('the auxiliary asset index requires exact set, patch, API ID, type and verified provenance', () => {
   const candidate: AcademyAsset = { setNumber: 19, patch: '19.1', apiId: 'DA_KDA', type: 'trait',

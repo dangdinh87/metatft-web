@@ -1,4 +1,5 @@
 import { memo, useId, type CSSProperties } from 'react';
+import { AcademyBlueLootOrb } from './AcademyBlueLootOrb';
 import { lootPalette, type AcademyLootAppearance } from './academy-loot-appearance';
 import { AcademyLootVessel } from './AcademyLootVessels';
 import './academy-loot-art.css';
@@ -38,6 +39,8 @@ export const AcademyLootArt = memo(function AcademyLootArt({ appearance, form = 
       {shape === 'chest' && <><path d="M16 31l5-8h26l5 8v17H16zm0 1h36" stroke={glow} /><path d={ornate ? 'm34 27 5 9-5 7-5-7z' : 'M30 31h8v9h-8z'} /></>}
     </g>
   </svg>;
+
+  if (appearance === 'orb-blue') return <AcademyBlueLootOrb style={color} />;
 
   return <svg className="ra3-drop-art ra-loot-ground-art" data-loot-art={appearance} style={color}
     viewBox="0 0 68 68" aria-hidden="true" focusable="false">
