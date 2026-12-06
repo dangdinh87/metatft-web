@@ -1,14 +1,6 @@
 import crypto from 'node:crypto';
 import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
 import { readTierChangeLog } from '../src/lib/stats/tier-history';
-import {
-  handleHideComment,
-  handleListComments,
-  handlePostComment,
-  handleRiotIdCheck,
-  handleRiotIdStart,
-  type CommentsEnv,
-} from '../src/lib/comments/comments-handlers';
 import { loadSetBundles } from '../src/data/set-datasets';
 import { SETS } from '../src/data/set-registry';
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
@@ -1106,32 +1098,6 @@ export function metatftApiPlugin(): Plugin {
           const items = await listOfficialNews(lang).catch(() => []);
           sendJson(res, 200, { items });
           return;
-        }
-
-        if (urlObj.pathname === '/comments' || urlObj.pathname.startsWith('/comments/')) {
-          const commentsEnv: CommentsEnv = {
-            db,
-            adminToken: envAdminToken || undefined,
-            riot: () => (envRiotKey ? riotClient : null),
-            telegram: envTelegram,
-            patchFallback: tftData.patchLabel,
-            siteOrigin: `http://${req.headers.host || '127.0.0.1:5174'}`,
-          };
-          const meta = { ip: clientIp, authorization: (req.headers.authorization as string | undefined) ?? null };
-          const hideId = /^\/comments\/(\d+)$/.exec(urlObj.pathname)?.[1];
-          let webRes: Response | null = null;
-          if (req.method === 'GET' && urlObj.pathname === '/comments') webRes = await handleListComments(urlObj, commentsEnv);
-          else if (req.method === 'POST' && urlObj.pathname === '/comments')
-            webRes = await handlePostComment(await readJsonBody<unknown>(req, 16 * 1024), meta, commentsEnv);
-          else if (req.method === 'DELETE' && hideId) webRes = await handleHideComment(Number(hideId), meta, commentsEnv);
-          else if (req.method === 'POST' && urlObj.pathname === '/comments/riot-id/start')
-            webRes = await handleRiotIdStart(await readJsonBody<unknown>(req, 4 * 1024), commentsEnv);
-          else if (req.method === 'POST' && urlObj.pathname === '/comments/riot-id/check')
-            webRes = await handleRiotIdCheck(await readJsonBody<unknown>(req, 8 * 1024), commentsEnv);
-          if (webRes) {
-            await sendWebResponse(res, webRes);
-            return;
-          }
         }
 
         if (req.method === 'GET' && urlObj.pathname === '/tft/tier-changes') {

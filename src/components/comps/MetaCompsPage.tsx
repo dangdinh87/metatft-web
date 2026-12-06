@@ -46,7 +46,6 @@ import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
 import { CompPeekTrigger } from './comp-peek-card';
-import { CommentsSection } from '../comments/comments-section';
 import { TierChangeLog } from './tier-change-log';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
@@ -1278,11 +1277,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </section>
       )}
 
-      {/* Reader comments: patch-stamped, optional verified Riot ID + rank, owner replies marked */}
       {/* What moved on the tier list each morning (daily snapshots) */}
       {ACTIVE_SET.status === 'live' && <TierChangeLog region={region} comps={comps} />}
-
-      {ACTIVE_SET.status === 'live' && <CommentsSection />}
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {typeof document !== 'undefined' &&
