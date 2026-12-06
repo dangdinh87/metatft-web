@@ -1,5 +1,5 @@
 /**
- * MetaTFT.cc's own community channels (TikTok, YouTube, Discord, Zalo). One list feeds the footer's
+ * MetaTFT.cc's own community channels (TikTok, Facebook, YouTube, Discord, Zalo). One list feeds the footer's
  * "Join the community" block, the /lien-he page and Organization.sameAs in the JSON-LD.
  *
  * A channel without a URL is not shown anywhere: set `url` when the channel goes live. Zalo is a
@@ -7,7 +7,7 @@
  */
 import type { SiteLang } from './seo/site-config';
 
-export type SocialChannelId = 'tiktok' | 'youtube' | 'discord' | 'zalo';
+export type SocialChannelId = 'tiktok' | 'facebook' | 'youtube' | 'discord' | 'zalo';
 
 export interface SocialChannel {
   id: SocialChannelId;
@@ -27,6 +27,7 @@ export interface SocialChannel {
 
 export const SOCIAL_CHANNELS: readonly SocialChannel[] = [
   { id: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@metatft.cc', handle: '@metatft.cc', action: ['Follow', 'Theo dõi'] },
+  { id: 'facebook', name: 'Facebook', url: 'https://www.facebook.com/people/Metatftcc/61597127195307/', action: ['Follow', 'Theo dõi'] },
   { id: 'youtube', name: 'YouTube', url: null, action: ['Subscribe', 'Đăng ký'] },
   { id: 'zalo', name: 'Zalo', url: 'https://zalo.me/g/e19m23cafyjgik3qnvru', action: ['Join group', 'Vào nhóm'], viOnly: true, invite: true },
   { id: 'discord', name: 'Discord', url: 'https://discord.gg/VgcUgFGXd', action: ['Join', 'Tham gia'], invite: true },
