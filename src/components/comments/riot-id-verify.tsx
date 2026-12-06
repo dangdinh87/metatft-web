@@ -71,7 +71,7 @@ export const RiotIdVerify: React.FC<{ onVerified: (p: StoredRiotProof) => void; 
       {!challenge ? (
         <>
           <p className="text-[12px] text-[#9CA3AF]">
-            {tx('Comment under your Riot name with your real rank. One-time check: switch your profile icon once.', 'Bình luận bằng tên Riot kèm rank thật. Xác minh một lần: đổi biểu tượng hồ sơ là xong.')}
+            {tx('Show your rank next to your name. We check it is your account through your profile icon.', 'Hiện rank cạnh tên bạn. Web xác minh tài khoản là của bạn qua biểu tượng hồ sơ.')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <input

@@ -144,11 +144,8 @@ export async function handlePostComment(body: unknown, meta: CommentsRequestMeta
   if (text.length < COMMENT_LIMITS.bodyMin) return fail(400, 'body_too_short');
   if ((text.match(LINK_RE)?.length ?? 0) > COMMENT_LIMITS.maxLinks) return fail(400, 'too_many_links');
 
-  // A verified Riot ID (signed proof from the riot-id check) names the writer and earns the rank badge
-  const proof = !owner && env.adminToken && p.riotProof ? await verifyToken(env.adminToken, p.riotProof, 'proof') : null;
-  const typed = cleanLine(p.name, COMMENT_LIMITS.nameMax);
-  const name = owner ? 'MetaTFT' : proof ? (typed || proof.riotId.split('#')[0]).slice(0, COMMENT_LIMITS.nameMax) : typed;
-  if (!owner && !proof) {
+  const name = owner ? 'MetaTFT' : cleanLine(p.name, COMMENT_LIMITS.nameMax);
+  if (!owner) {
     if (name.length < COMMENT_LIMITS.nameMin) return fail(400, 'name_too_short');
     if (RESERVED_NAME.test(name) || HAS_LINK.test(name)) return fail(400, 'name_reserved');
   }
@@ -174,9 +171,18 @@ export async function handlePostComment(body: unknown, meta: CommentsRequestMeta
     parentId = target.parentId ?? target.id;
   }
 
-  const riotId: string | null = proof?.riotId ?? null;
-  const region: RegionCode | null = proof?.region ?? null;
-  const rank: PublicComment['rank'] = proof ? await rankOf(env, proof.region, proof.puuid) : null;
+  // A verified Riot ID (signed proof from the riot-id check) earns the rank badge
+  let riotId: string | null = null;
+  let region: RegionCode | null = null;
+  let rank: PublicComment['rank'] = null;
+  if (!owner && env.adminToken && p.riotProof) {
+    const proof = await verifyToken(env.adminToken, p.riotProof, 'proof');
+    if (proof) {
+      riotId = proof.riotId;
+      region = proof.region;
+      rank = await rankOf(env, proof.region, proof.puuid);
+    }
+  }
 
   const patch = await currentPatchLabel(env.db, env.patchFallback);
   const comment = await insertComment(env.db, { thread, parentId, patch, name, body: text, riotId, region, rank, owner, ipHash: hash });

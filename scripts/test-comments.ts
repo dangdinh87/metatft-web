@@ -68,17 +68,6 @@ test('post, reply under the root, list, owner badge, hide', async () => {
   assert.equal(after.comments.length, 0);
 });
 
-test('a verified Riot ID names the comment and skips the typed-name checks', async () => {
-  const e = env();
-  const proof = await signToken(SECRET, { kind: 'proof', puuid: 'p1', riotId: 'Levyn#Lev', region: 'VN2', exp: Date.now() + 60_000 });
-  const r = await post(e, { name: '', body: 'Azir đang mạnh', riotProof: proof });
-  assert.equal(r.status, 200);
-  assert.equal(r.json.comment.name, 'Levyn');
-  assert.equal(r.json.comment.riotId, 'Levyn#Lev');
-  // A forged proof is ignored: back to the typed-name rules
-  assert.equal((await post(e, { name: '', body: 'giả mạo', riotProof: proof.slice(0, -3) + 'abc' })).json.error, 'name_too_short');
-});
-
 test('spam guards: honeypot, instant submit, links, reserved names, duplicates, rate limit', async () => {
   const e = env();
   assert.equal((await post(e, { name: 'Bot', body: 'hello', website: 'x' })).json.comment, null);
