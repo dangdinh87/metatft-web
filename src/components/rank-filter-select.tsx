@@ -14,7 +14,7 @@ import {
 } from './Navbar';
 
 /** Tier colour of each rank crest: tints the selected row of the rank picker */
-const RANK_ACCENT: Partial<Record<string, string>> = {
+export const RANK_ACCENT: Partial<Record<string, string>> = {
   CHALLENGER: '#F3C969',
   GRANDMASTER: '#E0525A',
   MASTER: '#B06BE6',

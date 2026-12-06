@@ -6,10 +6,7 @@
  * UI rules: flat fills, no borders/dividers, text >= 12px, no comment count (see hide-sample-size).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { tftData } from '../../data/gameData';
 import { tx } from '../../lib/i18n/tx';
-import { TIER_LABEL_EN, TIER_LABEL_VI } from '../../lib/players/rank-score';
-import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { TftSegmented } from '../primitives/TftSegmented';
 import {
   fetchComments,
@@ -25,15 +22,13 @@ import {
   type StoredRiotProof,
 } from './comments-api';
 import { RiotIdVerify } from './riot-id-verify';
+import { AdminAvatar, AdminBadge, RankPill, VerifiedMark } from './comment-badges';
+import { LinkIcon } from '../common/ui-icons';
 
 const INPUT =
   'rounded-[8px] bg-[#111318] px-3 text-[13px] text-[#F3F4F6] placeholder:text-[#6B7280] outline-none focus-visible:ring-1 focus-visible:ring-[#D4A853]/70';
 const LINK_BTN = 'text-[12px] font-semibold text-[#8B919C] hover:text-white transition-colors';
 
-function regaliaFor(tier: string): string | undefined {
-  const key = Object.keys(tftData.regalia ?? {}).find((k) => k.toUpperCase() === tier.toUpperCase());
-  return key ? tftData.regalia?.[key] : undefined;
-}
 
 function whenText(ms: number, now: number): string {
   const min = Math.max(0, Math.round((now - ms) / 60_000));
@@ -54,7 +49,7 @@ function postError(e: ApiError): string {
     case 'name_too_short':
       return tx('Add a name (2+ characters).', 'Thêm tên hiển thị (từ 2 ký tự).');
     case 'name_reserved':
-      return tx('Please pick another name.', 'Tên này đã được dùng cho trang, chọn tên khác nhé.');
+      return tx('That name is reserved for the admin, pick another.', 'Tên này dành cho admin, chọn tên khác nhé.');
     case 'too_many_links':
       return tx('At most one link per comment.', 'Mỗi bình luận chỉ được một đường link.');
     case 'duplicate':
@@ -66,23 +61,17 @@ function postError(e: ApiError): string {
   }
 }
 
-const RankTag: React.FC<{ c: PublicComment }> = ({ c }) => {
-  const { lang } = useLanguage();
+/** Verified Riot ID (check + name#tag) and its rank pill */
+const RiotIdentity: React.FC<{ c: PublicComment }> = ({ c }) => {
   if (!c.riotId) return null;
-  const icon = c.rank ? regaliaFor(c.rank.tier) : undefined;
-  const label = c.rank ? `${(lang === 'vi' ? TIER_LABEL_VI : TIER_LABEL_EN)[c.rank.tier] ?? c.rank.tier}${c.rank.division ? ` ${c.rank.division}` : ''}` : null;
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12px] text-[#9CA3AF] min-w-0">
-      <span className="truncate">{c.riotId}</span>
-      {c.region && <span className="font-mono-num text-[#6B7280]">{c.region}</span>}
-      {label && (
-        <span className="inline-flex items-center gap-1 text-[#E5E7EB]">
-          {icon && <img src={icon} alt="" width={16} height={16} className="w-4 h-4 object-contain" />}
-          {label}
-          <span className="font-mono-num text-[#9CA3AF]">{c.rank!.lp} LP</span>
-        </span>
-      )}
-    </span>
+    <>
+      <span className="inline-flex items-center gap-1 text-[12px] text-[#9CA3AF] min-w-0" title={tx('Riot ID verified', 'Riot ID đã xác minh')}>
+        <VerifiedMark />
+        <span className="truncate">{c.riotId}</span>
+      </span>
+      {c.rank && <RankPill tier={c.rank.tier} division={c.rank.division} lp={c.rank.lp} />}
+    </>
   );
 };
 
@@ -112,13 +101,14 @@ const CommentForm: React.FC<FormProps> = ({ parentId = null, autoFocus, onPosted
       const r = await postComment({
         thread: 'tier-list',
         parentId,
-        name,
+        // Connected: the server names the comment after the Riot ID
+        name: proof ? '' : name,
         body,
         riotProof: proof?.proof,
         website,
         elapsedMs: Date.now() - shownAt.current,
       });
-      saveName(name);
+      if (!proof) saveName(name);
       setBody('');
       if (r.comment) onPosted(r.comment);
     } catch (err) {
@@ -153,40 +143,49 @@ const CommentForm: React.FC<FormProps> = ({ parentId = null, autoFocus, onPosted
       />
       <div className="flex flex-wrap items-center gap-2">
         {owner ? (
-          <span className="text-[12px] font-semibold text-[#E9C86F]">{tx('Posting as MetaTFT', 'Đăng với tên MetaTFT')}</span>
+          <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#F3F4F6]">
+            <AdminAvatar />
+            MetaTFT
+            <AdminBadge />
+          </span>
+        ) : proof ? (
+          // Connected: the Riot name is the display name, no typing
+          <span className="inline-flex items-center gap-2 h-9 pl-2.5 pr-1 rounded-[8px] bg-[#111318] text-[13px]">
+            <VerifiedMark />
+            <span className="font-semibold text-[#F3F4F6]">{proof.riotId}</span>
+            <button
+              type="button"
+              className="h-7 px-2 rounded-[6px] text-[12px] font-semibold text-[#8B919C] hover:text-white hover:bg-white/[0.06] transition-colors"
+              onClick={() => {
+                saveProof(null);
+                setProof(null);
+              }}
+            >
+              {tx('Disconnect', 'Ngắt')}
+            </button>
+          </span>
         ) : (
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={tx('Display name', 'Tên hiển thị')}
-            aria-label={tx('Display name', 'Tên hiển thị')}
-            maxLength={32}
-            className={`${INPUT} h-9 w-[170px]`}
-          />
-        )}
-        {!owner &&
-          (proof ? (
-            <span className="inline-flex items-center gap-2 text-[12px] text-[#9CA3AF]">
-              <span className="text-[#86EFAC]">{tx('Verified', 'Đã xác minh')}</span>
-              <span className="text-[#E5E7EB]">{proof.riotId}</span>
+          <>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={tx('Display name', 'Tên hiển thị')}
+              aria-label={tx('Display name', 'Tên hiển thị')}
+              maxLength={32}
+              className={`${INPUT} h-9 w-[170px]`}
+            />
+            {!verifying && (
               <button
                 type="button"
-                className={LINK_BTN}
-                onClick={() => {
-                  saveProof(null);
-                  setProof(null);
-                }}
+                onClick={() => setVerifying(true)}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[8px] bg-white/[0.06] hover:bg-white/[0.1] text-[13px] font-semibold text-[#C9CDD4] transition-colors"
               >
-                {tx('Remove', 'Bỏ')}
+                <LinkIcon className="w-4 h-4" />
+                {tx('Connect Riot ID', 'Kết nối Riot ID')}
               </button>
-            </span>
-          ) : (
-            !verifying && (
-              <button type="button" className={LINK_BTN} onClick={() => setVerifying(true)}>
-                {tx('Add Riot ID + rank', 'Gắn Riot ID + rank')}
-              </button>
-            )
-          ))}
+            )}
+          </>
+        )}
         <div className="ml-auto flex items-center gap-2">
           {onCancel && (
             <button type="button" onClick={onCancel} className="h-9 px-2 text-[13px] text-[#8B919C] hover:text-white">
@@ -222,13 +221,10 @@ const CommentItem: React.FC<{
   <article id={`comment-${c.id}`} className={`scroll-mt-24 ${reply ? 'pl-4 sm:pl-10' : ''}`}>
     <div className={`rounded-[8px] px-3.5 py-3 ${c.owner ? 'bg-[#E9C86F]/[0.07]' : reply ? 'bg-[#15181F]' : 'bg-[#181B22]'}`}>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        {c.owner && <AdminAvatar />}
         <span className="text-[13px] font-semibold text-[#F3F4F6]">{c.name}</span>
-        {c.owner && (
-          <span className="inline-flex items-center h-[18px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[12px] font-bold leading-none text-[#191409]">
-            {tx('Site owner', 'Chủ trang')}
-          </span>
-        )}
-        <RankTag c={c} />
+        {c.owner && <AdminBadge />}
+        <RiotIdentity c={c} />
         <span className="ml-auto text-[12px] text-[#6B7280] whitespace-nowrap">
           <span className="font-mono-num">{c.patch}</span> · {whenText(c.createdAt, now)}
         </span>
@@ -333,7 +329,7 @@ export const CommentsSection: React.FC = () => {
             {tx('Comments', 'Bình luận')}
           </h2>
           <p className="mt-0.5 text-[12px] text-[#8B919C]">
-            {tx('Tell us what the tier list gets wrong. We read every one.', 'Góp ý cho tier list, MetaTFT đọc hết từng bình luận.')}
+            {tx('Comps we missed, tiers that feel off: the admin reads and replies.', 'Đội hình còn thiếu, bậc chưa hợp lý: admin đọc và trả lời.')}
           </p>
         </div>
         {patch && (
