@@ -1,5 +1,7 @@
 # Roll Academy Set 19 loot review
 
+The visual correction after `f319b74` is documented in [Authentic loot visual review](AUTHENTIC_LOOT_REVIEW.md). The results below describe the earlier nine-variant build.
+
 ## Local preview
 
 - [Practice build](http://127.0.0.1:5238/roll-academy) · Choose **4-2 roll & loot** for waves and **Loot management** for all four scripted choice categories.

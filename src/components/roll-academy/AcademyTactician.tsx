@@ -3,7 +3,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { findAcademyLootContacts, getAcademyLootPose, layoutAcademyLoot, type ArenaLootDrop } from '../../lib/roll-academy/arena-loot';
 import {
-  ACADEMY_ARENA_HEIGHT, createAcademyMovement,
+  ACADEMY_ARENA_HEIGHT, ACADEMY_LOOT_PICKUP_RADIUS, createAcademyMovement,
   setAcademyMovementTarget, stepAcademyMovement, stopAcademyMovement, type ArenaPoint,
 } from '../../lib/roll-academy/arena-movement';
 import { academyArenaDepth, academyArenaPointFromProjectedClient, projectAcademyArenaPoint } from '../../lib/roll-academy/arena-projection';
@@ -13,6 +13,7 @@ import { armoryLootAppearance, lootPalette, rewardLootAppearance } from './acade
 import './academy-arena.css';
 
 const COLLECTION_MS = 240;
+const LOOT_CUE_RADIUS_SQUARED = (ACADEMY_LOOT_PICKUP_RADIUS * 2.15) ** 2;
 const RIGHT_BUTTON_MASK = 2;
 const lastTransforms = new WeakMap<HTMLElement, string>();
 type ItemState = NonNullable<Session['items']>;
@@ -172,6 +173,10 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
         const heightStyle = `${showFlight ? pose.height / ACADEMY_ARENA_HEIGHT * height : 0}px`;
         if (node.style.getPropertyValue('--loot-height') !== heightStyle) node.style.setProperty('--loot-height', heightStyle);
         setPhase(node, pose.phase);
+        // The approach cue only paints the orb. Contacts still use the pickup radius above.
+        const nearby = active && current.motion && pose.phase === 'resting'
+          && (at.x - ground.x) ** 2 + (at.y - ground.y) ** 2 < LOOT_CUE_RADIUS_SQUARED;
+        node.toggleAttribute('data-loot-nearby', nearby);
         if (capacityWait.has(drop.id)) node.dataset.full = 'true';
         else if (node.dataset.full) delete node.dataset.full;
       }

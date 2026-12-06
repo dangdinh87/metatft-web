@@ -5,9 +5,23 @@
 .ra-loot-inventory-art { display:block; width:100%; height:100%; }
 .ra3-drop-spark {
   position:absolute; z-index:-1; inset:5%; border-radius:50%; pointer-events:none;
-  background:radial-gradient(ellipse,var(--loot-accent),transparent 67%); opacity:.32;
+  background:radial-gradient(ellipse,var(--loot-accent),transparent 64%); opacity:.24;
 }
-.ra-loot-lid { transform-box:fill-box; transform-origin:70% 80%; }
+.ra-loot-lid,.ra-loot-orb-body { transform-box:fill-box; }
+.ra-loot-lid { transform-origin:70% 80%; }
+.ra-loot-orb-body { transform-origin:center; }
+.ra-loot-motes,.ra-loot-flare {
+  position:absolute; inset:3%; pointer-events:none; opacity:0;
+}
+.ra-loot-motes {
+  background:
+    radial-gradient(circle at 20% 33%,#fff 0 .6px,var(--loot-accent) 1.2px,transparent 2.1px),
+    radial-gradient(circle at 70% 18%,#fff 0 .6px,var(--loot-accent) 1.35px,transparent 2.4px),
+    radial-gradient(circle at 81% 66%,var(--loot-accent) 0 .8px,transparent 1.8px);
+}
+.ra-loot-flare {
+  background:radial-gradient(ellipse at 50% 54%,#fffbd7 1%,var(--loot-accent) 19%,transparent 57%);
+}
 .ra-loot-burst {
   position:absolute; inset:9%; pointer-events:none; opacity:0;
   background:
@@ -19,8 +33,14 @@
 .ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='collecting'] .ra-loot-burst {
   animation:ra-loot-burst .24s ease-out both;
 }
-.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='collecting'][data-loot-interaction='choice'] .ra-loot-lid {
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='collecting'] .ra-loot-flare {
+  animation:ra-loot-release .24s ease-out both;
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='collecting'] .ra-loot-lid {
   animation:ra-loot-open .24s ease-out both;
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='collecting'] .ra-loot-orb-body {
+  animation:ra-loot-orb-open .24s ease-out both;
 }
 .ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='dropping'] .ra-loot-ground-art {
   animation:ra-loot-flight .38s ease-out both;
@@ -28,10 +48,25 @@
 .ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='bouncing'] .ra-loot-ground-art {
   animation:ra-loot-bounce .18s ease-in-out both;
 }
-@keyframes ra-loot-burst { 0% { scale:.55; opacity:0; } 24% { opacity:.95; } 100% { scale:1.85; opacity:0; } }
-@keyframes ra-loot-open { to { transform:translateY(-11px) rotate(-23deg); opacity:.55; } }
-@keyframes ra-loot-flight { from { rotate:-20deg; scale:.82; opacity:.6; } to { rotate:0deg; scale:1; opacity:1; } }
-@keyframes ra-loot-bounce { 0%,100% { scale:1.08 .92; } 44% { scale:.94 1.07; } }
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='resting'] .ra-loot-orb-body {
+  animation:ra-loot-hover 2.3s ease-in-out infinite;
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='resting'] .ra-loot-motes {
+  animation:ra-loot-twinkle 2.6s ease-in-out infinite;
+}
+.ra3-arena-play[data-motion='true'] .ra3-drop[data-phase='resting'][data-loot-nearby] .ra3-drop-spark { opacity:.72; }
+@keyframes ra-loot-burst { 0% { scale:.46; opacity:0; } 21% { opacity:.93; } 100% { scale:1.9; opacity:0; } }
+@keyframes ra-loot-release { 0% { scale:.45; opacity:0; } 26% { opacity:.93; } 100% { scale:1.9; opacity:0; } }
+@keyframes ra-loot-open { 35% { opacity:1; } to { transform:translateY(-14px) rotate(-28deg); opacity:.24; } }
+@keyframes ra-loot-orb-open { 29% { scale:1.13; opacity:.85; } to { scale:1.58; opacity:0; } }
+@keyframes ra-loot-flight {
+  0% { rotate:-22deg; scale:.58; opacity:0; }
+  24% { scale:1.07; opacity:.97; }
+  100% { rotate:0deg; scale:1; opacity:1; }
+}
+@keyframes ra-loot-bounce { 0%,100% { scale:1.035 .97; } 46% { scale:.98 1.045; } }
+@keyframes ra-loot-hover { 50% { translate:0 -3px; } }
+@keyframes ra-loot-twinkle { 0%,100% { opacity:.15; } 50% { translate:0 -3px; opacity:.57; } }
 @media (prefers-reduced-motion:reduce) {
-  .ra3-arena-play :is(.ra-loot-ground-art,.ra-loot-lid,.ra-loot-burst) { animation:none !important; }
+  .ra3-arena-play :is(.ra-loot-ground-art,.ra-loot-lid,.ra-loot-orb-body,.ra-loot-burst,.ra-loot-motes,.ra-loot-flare) { animation:none !important; }
 }

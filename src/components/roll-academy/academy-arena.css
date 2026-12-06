@@ -21,12 +21,12 @@
 .ra3-drop { --loot-accent:#a4d7db; width:0; height:0; }
 .ra3-drop[data-phase="waiting"],.ra3-drop[data-phase="collected"] { visibility:hidden; }
 .ra3-drop-shadow {
-  position:absolute; display:block; left:-15px; top:-5px; width:30px; height:10px; border-radius:50%;
-  background:radial-gradient(ellipse,#040711e8 24%,#09071783 66%,transparent 78%);
+  position:absolute; display:block; left:-17px; top:-5px; width:34px; height:11px; border-radius:50%;
+  background:radial-gradient(ellipse,#030711bd 14%,#090d167d 42%,#12151838 63%,transparent 76%);
 }
 .ra3-drop[data-phase="dropping"] .ra3-drop-shadow { opacity:.48; scale:.74; }
 .ra3-drop[data-phase="bouncing"] .ra3-drop-shadow { opacity:.72; scale:.89; }
-.ra3-drop[data-phase="resting"] .ra3-drop-shadow {
+.ra3-drop[data-phase="resting"][data-loot-nearby] .ra3-drop-shadow {
   border:1px solid color-mix(in srgb,var(--loot-accent) 55%,transparent);
 }
 .ra3-drop-button {
@@ -115,7 +115,7 @@
   content:""; position:absolute; z-index:-2; inset:-62% 36% 38%; border-radius:60%;
   background:linear-gradient(transparent,var(--loot-accent)); opacity:.38; pointer-events:none;
 }
-.ra2-round[data-graphics='performance'] .ra3-drop-spark { display:none; }
+.ra2-round[data-graphics='performance'] :is(.ra3-drop-spark,.ra-loot-motes,.ra-loot-flare) { display:none; }
 .ra2-round[data-graphics='performance'] :is(.ra3-drop-shadow,.ra3-drop-art) { filter:none; box-shadow:none; }
 
 /* The coordinates follow the extent of the original Foundry painting. */

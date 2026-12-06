@@ -14,7 +14,11 @@
 .rag-page .rag-sample .ra3-drop-button { width:63px; height:63px; }
 .rag-item { padding:3px; background:#10191d; }
 .rag-item svg { width:43px; height:43px; }
+.rag-item img { width:100%; height:63px; object-fit:contain; }
 .rag-card footer { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .rag-card button { padding:4px 8px; border:1px solid #997c56; border-radius:3px; background:#29271f; color:#ffdfa9; font-size:12px; }
 .rag-card button:focus-visible { outline:2px solid #e1c186; outline-offset:2px; }
 .rag-card button:disabled { opacity:.6; }
+.rag-reference { margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; font-size:11px; }
+.rag-reference a,.rag-reference label { text-decoration:underline; color:#abdace; cursor:pointer; }
+.rag-reference:focus-within label { text-decoration-thickness:2px; }
