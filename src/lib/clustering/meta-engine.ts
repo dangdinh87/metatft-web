@@ -126,6 +126,9 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** Fewest boards with an item before it can be listed as lifting a comp (beyond the comp's top 12 items). */
+const ITEM_BOOST_MIN_GAMES = 6;
+
 function tierFromAvgPlace(avgPlace: number, baseline = 4.5): TierRank {
   const diff = avgPlace - baseline;
   if (diff <= -0.45) return 'S';
@@ -816,7 +819,7 @@ function computeClusterMetricsForBoards(
     }
   }
 
-  const itemDeltas = Array.from(compItemPlaces.entries())
+  const allItemDeltas = Array.from(compItemPlaces.entries())
     .map(([itemId, places]) => {
       const iAvg = round2(places.reduce((a, b) => a + b, 0) / places.length);
       return {
@@ -826,8 +829,17 @@ function computeClusterMetricsForBoards(
         placeDelta: round2(iAvg - avgPlace),
       };
     })
-    .sort((a, b) => b.games - a.games || a.placeDelta - b.placeDelta)
-    .slice(0, 12);
+    .sort((a, b) => b.games - a.games || a.placeDelta - b.placeDelta);
+  // The 12 most used items (what the comp builds), plus up to 6 rarer ones that clearly lift it
+  // (artifacts, radiants, emblems): "stronger when you have X" on comp views and item pages.
+  const topItemDeltas = allItemDeltas.slice(0, 12);
+  const minBoostGames = Math.max(ITEM_BOOST_MIN_GAMES, Math.round(gamesSampled * 0.03));
+  const boostItemDeltas = allItemDeltas
+    .slice(12)
+    .filter((d) => d.games >= minBoostGames && d.placeDelta <= -0.2)
+    .sort((a, b) => a.placeDelta - b.placeDelta)
+    .slice(0, 6);
+  const itemDeltas = [...topItemDeltas, ...boostItemDeltas];
 
   // Representative 8-9 units (positions are a suggested layout, not observed)
   let representativeUnits: BoardUnit[];

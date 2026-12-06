@@ -44,7 +44,7 @@ import {
   rebuildRegionAnalytics,
 } from '../src/lib/clustering/meta-engine';
 import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates';
-import { captureTierSnapshot } from '../src/lib/stats/tier-history';
+import { captureTierSnapshot, readTierChangeLog } from '../src/lib/stats/tier-history';
 import { crawlBudgetsForTick, pruneOldMatches, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
@@ -467,12 +467,13 @@ app.use('*', async (c, next) => {
 // (2 min) and in the browser (1 min, then served stale for 5 min while revalidating).
 const SERVER_STATUS_PATH = '/api/tft/server-status';
 const DISABLED_AUGMENTS_PATH = '/api/tft/disabled-augments';
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH]);
+const TIER_CHANGES_PATH = '/api/tft/tier-changes';
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, TIER_CHANGES_PATH]);
 const EDGE_API_TTL_SECONDS = 120;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
 // Ladder: the answer is the D1 snapshot (cheap), so a short edge TTL keeps "updated N min ago" honest
-const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600 };
+const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600, [TIER_CHANGES_PATH]: 600 };
 /** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
 const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
 
@@ -543,6 +544,14 @@ app.use(INSIGHTS_PATH, edgeCachedApi);
 app.use('/api/riot/leaderboard', edgeCachedApi);
 app.use(SERVER_STATUS_PATH, edgeCachedApi);
 app.use(DISABLED_AUGMENTS_PATH, edgeCachedApi);
+app.use(TIER_CHANGES_PATH, edgeCachedApi);
+
+// Tier list change log (daily snapshots in tier-history.ts): one api_snapshots read, 10 min at the edge
+app.get(TIER_CHANGES_PATH, async (c) => {
+  const region = parseStatsRegion(c.req.query('region'));
+  if (!region) return c.json({ days: [] }, 400);
+  return c.json({ days: await readTierChangeLog(createD1Adapter(c.env.DB), region) });
+});
 
 // Augments Riot switched off in the current patch notes (read by the patch-notes cron): pages mark them
 // "Đang tắt". One api_snapshots row, 10 min at the edge.

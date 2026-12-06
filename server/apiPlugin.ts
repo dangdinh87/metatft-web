@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
+import { readTierChangeLog } from '../src/lib/stats/tier-history';
 import {
   handleHideComment,
   handleListComments,
@@ -1131,6 +1132,12 @@ export function metatftApiPlugin(): Plugin {
             await sendWebResponse(res, webRes);
             return;
           }
+        }
+
+        if (req.method === 'GET' && urlObj.pathname === '/tft/tier-changes') {
+          const region = parseStatsRegion(urlObj.searchParams.get('region'));
+          sendJson(res, region ? 200 : 400, { days: region ? await readTierChangeLog(db, region) : [] });
+          return;
         }
 
         if (req.method === 'GET' && urlObj.pathname === '/tft/disabled-augments') {

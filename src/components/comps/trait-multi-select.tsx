@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Trait } from '../../types/tft';
@@ -11,6 +11,7 @@ import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { isUniqueTrait, traitPlayCounts, type CompTraitProfile } from './comp-trait-filter';
+import { PANEL_EASE_OUT, useBigFilterPanel } from './use-big-filter-panel';
 
 /**
  * "Tộc/Hệ" filter of the comp tier list: a large dropdown (grid of trait tiles) where any number of
@@ -35,21 +36,6 @@ export interface TraitMultiSelectProps {
 }
 
 const PANEL_MAX_WIDTH = 720;
-const VIEWPORT_PAD = 8;
-const GAP = 6;
-/** Below this width the panel is a bottom sheet: a wrapping filter row would move the trigger anyway. */
-const SHEET_MAX_VW = 640;
-/** Filter rows up to this wide get a panel spanning the whole row when it can't start under the trigger. */
-const FULL_ROW_MAX_PX = 860;
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
-
-interface PanelPosition {
-  sheet: boolean;
-  top: number;
-  left: number;
-  width: number;
-  maxHeight: number;
-}
 
 const CheckGlyph: React.FC<{ className?: string }> = ({ className = '' }) => (
   <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="none" stroke="#D4A853" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -59,54 +45,19 @@ const CheckGlyph: React.FC<{ className?: string }> = ({ className = '' }) => (
 
 export function TraitMultiSelect({ traits, value, onChange, pool, usage }: TraitMultiSelectProps) {
   const { locName } = useLanguage();
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<KindTab>('all');
   const [showUnique, setShowUnique] = useState(false);
-  const [position, setPosition] = useState<PanelPosition | null>(null);
   // Tile order frozen at open time (apiNames)
   const [frozenOrder, setFrozenOrder] = useState<string[]>([]);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  // Trigger + clear button wrapper: its parent is the filter row the panel lines up with
-  const wrapRef = useRef<HTMLSpanElement>(null);
   const clearRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const { open, position, triggerRef, wrapRef, panelRef, show, close, computePosition } = useBigFilterPanel(PANEL_MAX_WIDTH, [clearRef]);
   const panelId = useId();
 
   const selected = useMemo(() => new Set(value), [value]);
   const traitById = useMemo(() => new Map(traits.map((t) => [t.apiName, t])), [traits]);
   const facets = useMemo(() => traitPlayCounts(pool), [pool]);
   const facetOf = useCallback((id: string) => facets.get(id) ?? 0, [facets]);
-
-  const computePosition = useCallback(() => {
-    const trigger = triggerRef.current;
-    if (!trigger) return;
-    const rect = trigger.getBoundingClientRect();
-    const vw = window.innerWidth;
-    if (vw < SHEET_MAX_VW) {
-      setPosition({ sheet: true, top: 0, left: 0, width: vw, maxHeight: Math.round(window.innerHeight * 0.82) });
-      return;
-    }
-    // Stays inside the filter row (the content column): under the trigger when it fits there; on a narrow
-    // row it spans the row edge to edge; otherwise it sits flush with the row's right edge
-    const row = wrapRef.current?.parentElement?.getBoundingClientRect();
-    const rowLeft = Math.max(VIEWPORT_PAD, row?.left ?? VIEWPORT_PAD);
-    const rowRight = Math.min(vw - VIEWPORT_PAD, Math.max(row?.right ?? vw, rect.right));
-    const rowWidth = rowRight - rowLeft;
-    let width = Math.min(PANEL_MAX_WIDTH, rowWidth);
-    let left = rect.left;
-    if (rect.left + width > rowRight) {
-      if (rowWidth <= FULL_ROW_MAX_PX) {
-        width = rowWidth;
-        left = rowLeft;
-      } else {
-        left = rowRight - width;
-      }
-    }
-    left = Math.max(rowLeft, left);
-    const top = rect.bottom + GAP;
-    setPosition({ sheet: false, top, left, width, maxHeight: Math.max(260, window.innerHeight - top - VIEWPORT_PAD) });
-  }, []);
 
   const openMenu = useCallback(() => {
     // Most played first (over the whole list, so the order does not shift with other filters)
@@ -118,60 +69,19 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
       )
       .map((t) => t.apiName);
     setFrozenOrder(order);
-    computePosition();
-    setOpen(true);
-  }, [traits, usage, locName, computePosition]);
+    setQuery('');
+    show();
+  }, [traits, usage, locName, show]);
 
   const closeMenu = useCallback((refocus = true) => {
-    setOpen(false);
+    close(refocus);
     setQuery('');
-    if (refocus) triggerRef.current?.focus();
-  }, []);
+  }, [close]);
 
-  // Keep the panel under its trigger while the page scrolls or resizes
-  useLayoutEffect(() => {
-    if (!open) return;
-    const onMove = () => computePosition();
-    window.addEventListener('resize', onMove);
-    window.addEventListener('scroll', onMove, true);
-    return () => {
-      window.removeEventListener('resize', onMove);
-      window.removeEventListener('scroll', onMove, true);
-    };
-  }, [open, computePosition]);
   // A pick can widen the trigger (its crests) and move it: follow it
   useLayoutEffect(() => {
     if (open) computePosition();
   }, [open, value, computePosition]);
-
-  // Click outside closes; Escape closes and gives focus back to the trigger
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      // A press during a page View Transition lands on <html> (the snapshot overlay): not "outside"
-      if (target === document.documentElement) return;
-      if (triggerRef.current?.contains(target) || clearRef.current?.contains(target) || panelRef.current?.contains(target)) return;
-      closeMenu(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      closeMenu();
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open, closeMenu]);
-
-  // Mouse users can type right away; on touch screens the keyboard would cover the grid
-  useEffect(() => {
-    if (!open || !window.matchMedia('(pointer: fine)').matches) return;
-    panelRef.current?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
-  }, [open]);
 
   const toggle = (id: string) => {
     if (selected.has(id)) onChange(value.filter((x) => x !== id));
@@ -308,7 +218,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
                 key={pickedTraits.length}
                 className="font-mono-num text-[13px] font-semibold text-[#F5A623]"
                 initial={{ y: 10, opacity: 0 }}
-                animate={{ y: 0, opacity: 1, transition: { duration: 0.22, ease: EASE_OUT } }}
+                animate={{ y: 0, opacity: 1, transition: { duration: 0.22, ease: PANEL_EASE_OUT } }}
                 exit={{ y: -10, opacity: 0, transition: { duration: 0.14 } }}
               >
                 {pickedTraits.length > 3 ? `+${pickedTraits.length - 3}` : pickedTraits.length}
@@ -373,8 +283,8 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
                 initial={position.sheet ? { y: '100%' } : { opacity: 0, y: -6, scale: 0.98 }}
                 animate={
                   position.sheet
-                    ? { y: 0, transition: { duration: 0.32, ease: EASE_OUT } }
-                    : { opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: EASE_OUT } }
+                    ? { y: 0, transition: { duration: 0.32, ease: PANEL_EASE_OUT } }
+                    : { opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: PANEL_EASE_OUT } }
                 }
                 exit={
                   position.sheet

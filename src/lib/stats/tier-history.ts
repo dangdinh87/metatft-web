@@ -5,17 +5,24 @@
  * api_snapshots row per server (comp id → tier, last HISTORY_DAYS days). Reads compare the live tier with
  * the newest snapshot from an earlier Vietnam day (only the direction is shown). Cost: 7 rows written a
  * day; reads are cached.
+ *
+ * The same history feeds the tier list's change log ("Nhật ký tier list"): what moved between two
+ * consecutive snapshots, with the average placement and names saved alongside (older rows have only tiers).
  */
 import type { DbAdapter } from '../db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
 import type { MetaComp, TierRank } from '../../types/tft';
 
-const HISTORY_DAYS = 8;
+const HISTORY_DAYS = 30;
 const READ_CACHE_MS = 10 * 60_000;
 
 interface TierHistory {
   /** Vietnam calendar day (YYYY-MM-DD) → comp id → tier */
   days: Record<string, Record<string, TierRank>>;
+  /** Same days → comp id → average placement that day (snapshots from the change-log release on) */
+  avg?: Record<string, Record<string, number>>;
+  /** Comp id → its names, kept so a comp that left the list still has a name in the log */
+  names?: Record<string, { vi: string; en: string }>;
 }
 
 const historyKey = (region: string) => `tier-history:${region}`;
@@ -29,9 +36,20 @@ export function vnDay(ms: number): string {
 export async function captureTierSnapshot(db: DbAdapter, region: string, comps: MetaComp[], nowMs = Date.now()): Promise<void> {
   const prev = (await readApiSnapshot<TierHistory>(db, historyKey(region)))?.body ?? { days: {} };
   const today = vnDay(nowMs);
+  // Only comps the tier list shows (thin samples stay hidden there, so they don't log moves either)
+  comps = comps.filter((c) => (!c.lowSample || c.curated) && !c.offbeat);
   const days = { ...prev.days, [today]: Object.fromEntries(comps.map((c) => [c.id, c.tier])) };
+  const avg = { ...(prev.avg ?? {}), [today]: Object.fromEntries(comps.map((c) => [c.id, Math.round(c.avgPlace * 100) / 100])) };
   const kept = Object.keys(days).sort().slice(-HISTORY_DAYS);
-  const history: TierHistory = { days: Object.fromEntries(kept.map((d) => [d, days[d]])) };
+  const names = { ...(prev.names ?? {}) };
+  for (const c of comps) names[c.id] = { vi: c.name, en: c.nameEn || c.name };
+  // Names of comps no longer in any kept day are dropped
+  const live = new Set(kept.flatMap((d) => Object.keys(days[d])));
+  const history: TierHistory = {
+    days: Object.fromEntries(kept.map((d) => [d, days[d]])),
+    avg: Object.fromEntries(kept.filter((d) => avg[d]).map((d) => [d, avg[d]])),
+    names: Object.fromEntries(Object.entries(names).filter(([id]) => live.has(id))),
+  };
   await writeApiSnapshot(db, historyKey(region), history);
   cache.set(region, { at: nowMs, history });
 }
@@ -63,4 +81,81 @@ export async function applyTierMoves(db: DbAdapter, region: string, comps: MetaC
     const delta = (TIER_ORDER[before] ?? 3) - (TIER_ORDER[c.tier] ?? 3);
     return delta === 0 ? c : { ...c, tierMove: delta > 0 ? ('up' as const) : ('down' as const) };
   });
+}
+
+/* ---------------- Change log ---------------- */
+
+export type TierChangeKind = 'up' | 'down' | 'new' | 'gone';
+
+export interface TierChange {
+  id: string;
+  name: string;
+  nameEn: string;
+  kind: TierChangeKind;
+  from: TierRank | null;
+  to: TierRank | null;
+  avgFrom: number | null;
+  avgTo: number | null;
+}
+
+export interface TierChangeDay {
+  /** Vietnam day (YYYY-MM-DD) of the snapshot that shows the change */
+  day: string;
+  changes: TierChange[];
+}
+
+const KIND_ORDER: Record<TierChangeKind, number> = { up: 0, new: 1, down: 2, gone: 3 };
+
+/**
+ * One entry per snapshot day that differs from the day before it, newest first: tier moves, comps that
+ * joined the list and comps that left it. A day with no change is left out. `currentNames` names comps
+ * the stored history has no names for (rows saved before names were kept).
+ */
+export function buildTierChangeLog(history: TierHistory | null, currentNames: ReadonlyMap<string, { vi: string; en: string }> = new Map()): TierChangeDay[] {
+  if (!history) return [];
+  const days = Object.keys(history.days).sort();
+  const out: TierChangeDay[] = [];
+  const nameOf = (id: string) => history.names?.[id] ?? currentNames.get(id) ?? null;
+  for (let i = 1; i < days.length; i++) {
+    const before = history.days[days[i - 1]];
+    const after = history.days[days[i]];
+    const avgBefore = history.avg?.[days[i - 1]] ?? {};
+    const avgAfter = history.avg?.[days[i]] ?? {};
+    const changes: TierChange[] = [];
+    const push = (id: string, kind: TierChangeKind) => {
+      // Unnamed (rows saved before names were kept): the page fills the name from its own comp list
+      const n = nameOf(id);
+      changes.push({
+        id,
+        name: n?.vi ?? '',
+        nameEn: n?.en ?? '',
+        kind,
+        from: before[id] ?? null,
+        to: after[id] ?? null,
+        avgFrom: before[id] ? avgBefore[id] ?? null : null,
+        avgTo: after[id] ? avgAfter[id] ?? null : null,
+      });
+    };
+    for (const id of Object.keys(after)) {
+      const was = before[id];
+      if (!was) push(id, 'new');
+      else if (was !== after[id]) push(id, (TIER_ORDER[was] ?? 3) > (TIER_ORDER[after[id]] ?? 3) ? 'up' : 'down');
+    }
+    for (const id of Object.keys(before)) if (!after[id]) push(id, 'gone');
+    if (changes.length) {
+      changes.sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (TIER_ORDER[a.to ?? 'D'] ?? 5) - (TIER_ORDER[b.to ?? 'D'] ?? 5));
+      out.push({ day: days[i], changes });
+    }
+  }
+  return out.reverse();
+}
+
+export async function readTierChangeLog(
+  db: DbAdapter,
+  region: string,
+  currentNames: ReadonlyMap<string, { vi: string; en: string }> = new Map(),
+  nowMs = Date.now()
+): Promise<TierChangeDay[]> {
+  const history = await readTierHistory(db, region, nowMs).catch(() => null);
+  return buildTierChangeLog(history, currentNames);
 }

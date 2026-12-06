@@ -1,0 +1,339 @@
+/**
+ * "Đồ đang có" filter of the comp tier list (TFTFlow calls it line selection): pick the components and
+ * items you hold, the list keeps the comps that use them and labels them Cốt lõi / Tốt / Tạm được
+ * (comp-item-signals.ts, from ranked boards). Same large dropdown as the Tộc/Hệ filter.
+ *
+ * Components can be picked more than once (two swords); a picked component tile shows its count and
+ * a minus. Tile counts say how many comps use the item; tiles at 0 are dimmed.
+ */
+import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { itemById, resolveCanonicalItemId, tftData } from '../../data/gameData';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import { normalizeSearch } from '../../lib/tft-aliases';
+import type { TftItem } from '../../types/tft';
+import { ChevronIcon, CloseIcon } from '../common/ui-icons';
+import { HintTooltip } from '../primitives/HintTooltip';
+import { TftSearchInput } from '../primitives/TftSearchInput';
+import { TftSegmented } from '../primitives/TftSegmented';
+import { PANEL_EASE_OUT, useBigFilterPanel } from './use-big-filter-panel';
+
+type ItemTab = 'component' | 'craftable' | 'special';
+
+export interface ItemMultiSelectProps {
+  /** Picked canonical item ids, in pick order; a component may repeat */
+  value: ReadonlyArray<string>;
+  onChange: (next: string[]) => void;
+  /** Comps (left by the other filters) that use each item or component: tile counts */
+  usage: ReadonlyMap<string, number>;
+}
+
+const PANEL_MAX_WIDTH = 760;
+const MAX_COPIES = 4;
+const MAX_PICKS = 10;
+
+const ItemImg: React.FC<{ item: TftItem; size: number; className?: string }> = ({ item, size, className = '' }) => (
+  <img
+    src={item.icon}
+    alt=""
+    width={size}
+    height={size}
+    loading="lazy"
+    draggable={false}
+    className={`rounded-[5px] bg-[#0F1218] object-cover shrink-0 ${className}`}
+    style={{ width: size, height: size }}
+  />
+);
+
+/** Items worth offering: components, craftable completed items, then artifacts / radiants / emblems. */
+function itemsOf(tab: ItemTab): TftItem[] {
+  return tftData.items.filter((i) => {
+    if (!i.icon) return false;
+    if (tab === 'component') return i.category === 'component';
+    if (tab === 'craftable') return i.category === 'craftable';
+    return i.category === 'artifact' || i.category === 'radiant' || i.category === 'emblem';
+  });
+}
+
+export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps) {
+  const { locName } = useLanguage();
+  const [query, setQuery] = useState('');
+  const [tab, setTab] = useState<ItemTab>('component');
+  const clearRef = useRef<HTMLButtonElement>(null);
+  const { open, position, triggerRef, wrapRef, panelRef, show, close, computePosition } = useBigFilterPanel(PANEL_MAX_WIDTH, [clearRef]);
+  const panelId = useId();
+
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const id of value) m.set(id, (m.get(id) ?? 0) + 1);
+    return m;
+  }, [value]);
+  const picked = value.map((id) => itemById.get(id)).filter((i): i is TftItem => Boolean(i));
+
+  const openMenu = useCallback(() => {
+    setQuery('');
+    show();
+  }, [show]);
+  useLayoutEffect(() => {
+    if (open) computePosition();
+  }, [open, value, computePosition]);
+
+  const add = (item: TftItem) => {
+    const id = resolveCanonicalItemId(item.apiName);
+    const have = counts.get(id) ?? 0;
+    if (value.length >= MAX_PICKS) return;
+    if (item.category === 'component') {
+      if (have < MAX_COPIES) onChange([...value, id]);
+    } else if (have === 0) {
+      onChange([...value, id]);
+    } else {
+      onChange(value.filter((x) => x !== id));
+    }
+  };
+  const removeOne = (id: string) => {
+    const i = value.lastIndexOf(id);
+    if (i >= 0) onChange([...value.slice(0, i), ...value.slice(i + 1)]);
+  };
+
+  const needle = normalizeSearch(query.trim());
+  const visible = useMemo(() => {
+    const pool = needle
+      ? tftData.items.filter(
+          (i) => i.icon && ['component', 'craftable', 'artifact', 'radiant', 'emblem'].includes(i.category ?? '')
+        )
+      : itemsOf(tab);
+    return pool
+      .filter((i) => !needle || normalizeSearch(locName(i)).includes(needle) || normalizeSearch(i.nameEn ?? '').includes(needle))
+      .sort(
+        (a, b) =>
+          (usage.get(resolveCanonicalItemId(b.apiName)) ?? 0) - (usage.get(resolveCanonicalItemId(a.apiName)) ?? 0) ||
+          locName(a).localeCompare(locName(b), 'vi')
+      );
+  }, [needle, tab, usage, locName]);
+
+  const renderTile = (item: TftItem) => {
+    const id = resolveCanonicalItemId(item.apiName);
+    const have = counts.get(id) ?? 0;
+    const count = usage.get(id) ?? 0;
+    const dead = have === 0 && count === 0;
+    const name = locName(item);
+    return (
+      <div key={item.apiName} className="relative">
+        <button
+          type="button"
+          aria-pressed={have > 0}
+          disabled={dead}
+          title={name}
+          onClick={() => add(item)}
+          className={`w-full h-11 pl-1.5 pr-2.5 rounded-[8px] flex items-center gap-2 text-left text-[13px] outline-none focus-visible:ring-1 focus-visible:ring-white/50 transition-[background-color,color,opacity,transform] duration-150 ease-out ${
+            have > 0
+              ? 'bg-[#2A2618] text-[#D4A853] cursor-pointer active:scale-[0.98]'
+              : dead
+                ? 'bg-[#1F222A] text-[#D1D5DB] opacity-35 cursor-default'
+                : 'bg-[#1F222A] text-[#D1D5DB] cursor-pointer hover:bg-[#262A33] active:scale-[0.98]'
+          }`}
+        >
+          <ItemImg item={item} size={30} />
+          <span className="flex-1 min-w-0 truncate">{name}</span>
+          <span className={`font-mono-num text-[12px] ${have > 0 ? 'text-[#E9C86F] font-semibold' : 'text-[#848B98]'} ${have > 0 && item.category === 'component' ? 'mr-6' : ''}`}>
+            {have > 0 ? (item.category === 'component' ? `×${have}` : '✓') : count}
+          </span>
+        </button>
+        {have > 0 && item.category === 'component' && (
+          <button
+            type="button"
+            aria-label={tx('Remove one {name}', 'Bớt một {name}', { name })}
+            onClick={() => removeOne(id)}
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-[6px] flex items-center justify-center text-[15px] leading-none text-[#E9C86F] hover:bg-white/[0.1] cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50"
+          >
+            −
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const hasPicks = picked.length > 0;
+  return (
+    <>
+      <span ref={wrapRef} className="group/items relative inline-flex shrink-0">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
+          aria-label={tx('Items you have', 'Đồ đang có')}
+          onClick={() => (open ? close() : openMenu())}
+          className={`h-8 pl-2 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
+            open ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
+          }`}
+        >
+          <span className="inline-flex items-center gap-0.5">
+            <AnimatePresence initial={false} mode="popLayout">
+              {(hasPicks ? picked.slice(0, 4) : [itemById.get('TFT_Item_BFSword')].filter((i): i is TftItem => Boolean(i))).map((it, i) => (
+                <motion.span
+                  key={hasPicks ? `${it.apiName}-${i}` : 'hint'}
+                  className="inline-flex"
+                  initial={{ opacity: 0, scale: 0.3 }}
+                  animate={{ opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 520, damping: 22 } }}
+                  exit={{ opacity: 0, scale: 0.3, transition: { duration: 0.12 } }}
+                >
+                  <ItemImg item={it} size={20} className="rounded-[4px]" />
+                </motion.span>
+              ))}
+            </AnimatePresence>
+          </span>
+          {!hasPicks && <span>{tx('Items you have', 'Đồ đang có')}</span>}
+          {picked.length > 4 && <span className="font-mono-num text-[13px] font-semibold text-[#F5A623]">+{picked.length - 4}</span>}
+          <ChevronIcon
+            className={`w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''} ${
+              hasPicks
+                ? 'group-hover/items:opacity-0 group-hover/items:scale-50 group-has-[[data-clear]:focus-visible]/items:opacity-0 [@media(hover:none)]:opacity-0'
+                : ''
+            }`}
+          />
+        </button>
+        {hasPicks && (
+          <span className="absolute right-1 top-1/2 -translate-y-1/2 flex pointer-events-none">
+            <HintTooltip label={tx('Clear items', 'Bỏ chọn đồ')}>
+              <button
+                ref={clearRef}
+                type="button"
+                data-clear
+                aria-label={tx('Clear items', 'Bỏ chọn đồ')}
+                onClick={() => {
+                  onChange([]);
+                  triggerRef.current?.focus();
+                }}
+                className="w-6 h-6 rounded-[6px] flex items-center justify-center text-[#C9CDD4] cursor-pointer outline-none opacity-0 scale-50 rotate-[-90deg] pointer-events-none transition-[opacity,transform,background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/items:opacity-100 group-hover/items:scale-100 group-hover/items:rotate-0 group-hover/items:pointer-events-auto focus-visible:opacity-100 focus-visible:scale-100 focus-visible:rotate-0 focus-visible:pointer-events-auto focus-visible:ring-1 focus-visible:ring-white/50 [@media(hover:none)]:opacity-100 [@media(hover:none)]:scale-100 [@media(hover:none)]:rotate-0 [@media(hover:none)]:pointer-events-auto hover:bg-white/[0.1] hover:text-white active:scale-90"
+              >
+                <CloseIcon className="w-3.5 h-3.5" />
+              </button>
+            </HintTooltip>
+          </span>
+        )}
+      </span>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {open && position && position.sheet && (
+              <motion.div
+                key="item-sheet-scrim"
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.2 } }}
+                exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                className="fixed inset-0 z-[199] bg-black/55"
+              />
+            )}
+            {open && position && (
+              <motion.div
+                key="item-panel"
+                ref={panelRef}
+                id={panelId}
+                role="dialog"
+                aria-label={tx('Pick your items', 'Chọn đồ đang có')}
+                initial={position.sheet ? { y: '100%' } : { opacity: 0, y: -6, scale: 0.98 }}
+                animate={
+                  position.sheet
+                    ? { y: 0, transition: { duration: 0.32, ease: PANEL_EASE_OUT } }
+                    : { opacity: 1, y: 0, scale: 1, transition: { duration: 0.2, ease: PANEL_EASE_OUT } }
+                }
+                exit={
+                  position.sheet
+                    ? { y: '100%', transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }
+                    : { opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12, ease: [0.4, 0, 1, 1] } }
+                }
+                style={
+                  position.sheet
+                    ? { position: 'fixed', left: 0, right: 0, bottom: 0, maxHeight: position.maxHeight }
+                    : { position: 'fixed', top: position.top, left: position.left, width: position.width, maxHeight: position.maxHeight, transformOrigin: 'top left' }
+                }
+                className={`z-[200] flex flex-col bg-[#1A1D24] overflow-hidden ${
+                  position.sheet ? 'rounded-t-[16px] pb-[env(safe-area-inset-bottom)]' : 'rounded-[12px]'
+                }`}
+              >
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-3 pb-2">
+                  <TftSearchInput
+                    value={query}
+                    onChange={setQuery}
+                    aria-label={tx('Search items', 'Tìm trang bị')}
+                    placeholder={tx('Search items…', 'Tìm trang bị…')}
+                    wrapperClassName="w-full sm:w-auto sm:flex-1 min-w-0"
+                  />
+                  <div className="w-full sm:w-auto shrink-0">
+                    <TftSegmented<ItemTab>
+                      value={tab}
+                      onChange={setTab}
+                      size="md"
+                      ariaLabel={tx('Item kind', 'Loại đồ')}
+                      fullWidth
+                      options={[
+                        { value: 'component', label: tx('Components', 'Mảnh đồ') },
+                        { value: 'craftable', label: tx('Items', 'Trang bị') },
+                        { value: 'special', label: tx('Special', 'Đồ đặc biệt') },
+                      ]}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-3">
+                  {visible.length === 0 ? (
+                    <p className="py-6 text-center text-[13px] text-[#848B98]">{tx('No item found', 'Không thấy trang bị nào')}</p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1 pt-1">{visible.map(renderTile)}</div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-4 px-3.5 py-2.5 bg-[#16181E] text-[13px]">
+                  <span className="flex-1 min-w-0 flex items-center gap-1 text-[#848B98] overflow-hidden">
+                    {hasPicks ? (
+                      <>
+                        {picked.map((it, i) => (
+                          <button
+                            key={`${it.apiName}-${i}`}
+                            type="button"
+                            title={tx('Remove {name}', 'Bỏ {name}', { name: locName(it) })}
+                            onClick={() => removeOne(resolveCanonicalItemId(it.apiName))}
+                            className="inline-flex cursor-pointer rounded-[4px] outline-none focus-visible:ring-1 focus-visible:ring-white/50"
+                          >
+                            <ItemImg item={it} size={22} className="rounded-[4px]" />
+                          </button>
+                        ))}
+                        <span className="ml-1.5 truncate">{tx('Best match first', 'Đội hợp đồ nhất lên đầu')}</span>
+                      </>
+                    ) : (
+                      <span className="truncate">{tx('Pick the components and items you hold', 'Chọn mảnh đồ, trang bị bạn đang có')}</span>
+                    )}
+                  </span>
+                  {hasPicks && (
+                    <button
+                      type="button"
+                      onClick={() => onChange([])}
+                      className="text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-[4px]"
+                    >
+                      {tx('Clear', 'Bỏ chọn')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => close()}
+                    className="text-[#F3F4F6] font-semibold cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50 rounded-[4px]"
+                  >
+                    {tx('Done', 'Xong')}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+    </>
+  );
+}
+
+export default ItemMultiSelect;

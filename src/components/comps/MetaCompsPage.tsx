@@ -47,6 +47,7 @@ import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
 import { CompPeekTrigger } from './comp-peek-card';
 import { CommentsSection } from '../comments/comments-section';
+import { TierChangeLog } from './tier-change-log';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
@@ -71,6 +72,8 @@ import { RegionFilterSelect } from '../region-filter-select';
 import type { RankFilter } from '../Navbar';
 import { getCompCoreRoles } from './ItemBagOptimizer';
 import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
+import { ItemMultiSelect } from './item-multi-select';
+import { compItemUsage, itemPoolCounts, rankCompItemFits, ITEM_FIT_ORDER, type CompItemFit } from './comp-item-signals';
 import { TraitMultiSelect } from './trait-multi-select';
 import { TraitMatchMark } from './trait-match-mark';
 import { disambiguateCompNames } from '../../lib/clustering/comp-name-dedupe';
@@ -96,7 +99,7 @@ export interface MetaCompsPageProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
 }
 
-type SortKey = 'traitFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
+type SortKey = 'itemFit' | 'traitFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
 /** The order each sort shows, best-first then reversed, in words that fit that stat (the sort names carry no direction). */
 const SORT_ORDER_WORDS: Record<SortKey, () => [best: string, worst: string]> = {
   tier: () => [tx('S to D', 'S → D'), tx('D to S', 'D → S')],
@@ -106,6 +109,7 @@ const SORT_ORDER_WORDS: Record<SortKey, () => [best: string, worst: string]> = {
   pickRate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
   trend: () => [tx('Biggest climb first', 'Lên hạng mạnh nhất trước'), tx('Biggest drop first', 'Tụt hạng mạnh nhất trước')],
   traitFit: () => [tx('Best fit first', 'Hợp nhất trước'), tx('Worst fit first', 'Ít hợp nhất trước')],
+  itemFit: () => [tx('Best fit first', 'Hợp nhất trước'), tx('Worst fit first', 'Ít hợp nhất trước')],
 };
 function compRequiresEmblem(comp: MetaComp): boolean {
   return comp.units.some((u) =>
@@ -250,6 +254,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // deferred value, so the open menu answers each click at once and the rows move a moment later.
   const [traitFilter, setTraitFilter] = useState<string[]>([]);
   const deferredTraitFilter = useDeferredValue(traitFilter);
+  // "Đồ đang có": components / items the player holds (canonical ids, components may repeat)
+  const [itemPicks, setItemPicks] = useState<string[]>([]);
+  const deferredItemPicks = useDeferredValue(itemPicks);
   compsRef.current = comps;
   const [search, setSearch] = useState('');
   // A shared ?comp= link opens that comp even when it is a thin one the list would hide
@@ -476,7 +483,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // so "change vs last patch" has nothing to sort by. Hide the option and fall back to tier order.
   const hasPatchTrend = useMemo(() => comps.some((c) => c.patchTrend), [comps]);
   const effectiveSort: SortKey =
-    (sortBy === 'traitFit' && traitFilter.length < 2) || (sortBy === 'trend' && !hasPatchTrend) ? 'tier' : sortBy;
+    (sortBy === 'traitFit' && traitFilter.length < 2) ||
+    (sortBy === 'itemFit' && itemPicks.length === 0) ||
+    (sortBy === 'trend' && !hasPatchTrend)
+      ? 'tier'
+      : sortBy;
   const sortReversed = reversedSort === effectiveSort;
   // Reverse click: applies at once, the rows on screen slide to their new places (list FLIP)
   const toggleSortDirection = useCallback(() => {
@@ -588,12 +599,41 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     [archetype, comps, matchesOtherFilters, traitProfileById]
   );
 
+  // How each comp's ranked boards use every item (comp-item-signals), the picker's tile counts over the
+  // comps left by the other filters, and the fit levels of those comps to the picked items
+  const itemUsageById = useMemo(() => new Map(comps.map((c) => [c.id, compItemUsage(c)])), [comps]);
+  const itemPoolComps = useMemo(
+    () => (archetype === 'OFFBEAT' ? [] : comps).filter(matchesOtherFilters),
+    [archetype, comps, matchesOtherFilters]
+  );
+  const itemUsageCounts = useMemo(
+    () => itemPoolCounts(itemPoolComps.map((c) => itemUsageById.get(c.id) ?? new Map())),
+    [itemPoolComps, itemUsageById]
+  );
+  const itemFitById = useMemo(
+    () => rankCompItemFits(new Map(itemPoolComps.map((c) => [c.id, itemUsageById.get(c.id) ?? new Map()])), deferredItemPicks),
+    [itemPoolComps, itemUsageById, deferredItemPicks]
+  );
+  const itemFitRank = (fit: CompItemFit | undefined) => (fit ? 10 - ITEM_FIT_ORDER[fit.level] * 3 + fit.score : -1);
+  // Picking items ranks by fit; clearing them goes back to tier
+  const changeItemPicks = useCallback(
+    (next: string[]) =>
+      inListTransition(() => {
+        setItemPicks(next);
+        if (next.length > 0) setSortBy('itemFit');
+        else setSortBy((s) => (s === 'itemFit' ? 'tier' : s));
+      }),
+    [inListTransition]
+  );
+
   // Every comp in display order, plus which ones the filters keep. Rows that don't match stay mounted
   // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
   const { orderedComps, visibleIds } = useMemo(() => {
     const terms = parseSearchTerms(deferredSearch);
     const matches = (comp: MetaComp): boolean =>
-      matchesOtherFilters(comp) && (deferredTraitFilter.length === 0 || traitFitById.get(comp.id) != null);
+      matchesOtherFilters(comp) &&
+      (deferredTraitFilter.length === 0 || traitFitById.get(comp.id) != null) &&
+      (deferredItemPicks.length === 0 || itemFitById.has(comp.id));
     // "Bài dị" filter: the tier list empties and the bài dị cards (below it) are all that shows
     const ordered = [...(archetype === 'OFFBEAT' ? [] : comps)].sort((a, b) => {
         const pinDiff = (pinnedIds.includes(b.id) ? 1 : 0) - (pinnedIds.includes(a.id) ? 1 : 0);
@@ -602,6 +642,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         // must not sit above 2/2 comps). The direction toggle flips it like any column.
         if (effectiveSort === 'traitFit') {
           const fitDiff = traitFitScore(traitFitById.get(b.id)) - traitFitScore(traitFitById.get(a.id));
+          if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
+        }
+        // Ranking by held items: Cốt lõi, Tốt, Tạm được, best score first (outranks the S+ pick too)
+        if (effectiveSort === 'itemFit') {
+          const fitDiff = itemFitRank(itemFitById.get(b.id)) - itemFitRank(itemFitById.get(a.id));
           if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
         }
         // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column,
@@ -644,7 +689,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         return sortReversed ? -byColumn() : byColumn();
       });
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
-  }, [comps, deferredSearch, searchIndex, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, effectiveSort, sortReversed, pinnedIds]);
+  }, [comps, deferredSearch, searchIndex, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, pinnedIds]);
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
   // Play the captured FLIP once the new order / visibility is on screen (deferred values included)
   useLayoutEffect(() => {
@@ -660,6 +705,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       setArchetype('ALL');
       setTierFilter('ALL');
       setTraitFilter([]);
+      setItemPicks([]);
     });
   }, [inListTransition]);
 
@@ -683,7 +729,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // A filter change closes the open comp: it may be filtered out, and while one is open every other row
   // is dimmed, so the new list would show up all faded. The first render is skipped (a ?comp= link opens
   // its comp on load); search does not close it (the dimming below only applies while it is listed).
-  const filterKey = `${tierFilter}|${archetype}|${traitFilter.join(',')}`;
+  const filterKey = `${tierFilter}|${archetype}|${traitFilter.join(',')}|${itemPicks.join(',')}`;
   const lastFilterKeyRef = useRef(filterKey);
   useEffect(() => {
     if (lastFilterKeyRef.current === filterKey) return;
@@ -1049,6 +1095,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             usage={traitUsage}
           />
 
+          <ItemMultiSelect value={itemPicks} onChange={changeItemPicks} usage={itemUsageCounts} />
+
           {/* Right side: sort + quick filter */}
           {/* Takes the rest of the row and lets the search box shrink first, so a longer trigger
               (picked trait crests, "trait fit" sort) narrows the search instead of dropping this group a line */}
@@ -1066,6 +1114,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               size="sm"
               menuMinWidth={190}
               options={[
+                ...(itemPicks.length > 0
+                  ? [{
+                      value: 'itemFit' as const,
+                      label: tx('Item fit', 'Hợp đồ'),
+                      textLabel: tx('Fits your items', 'Hợp đồ đang có'),
+                      menuLabel: tx('Fits your items', 'Hợp đồ đang có'),
+                    }]
+                  : []),
                 ...(traitFilter.length >= 2
                   ? [{
                       value: 'traitFit' as const,
@@ -1173,6 +1229,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   lang={lang}
                   traitFit={deferredTraitFilter.length >= 2 ? traitFitById.get(comp.id) ?? undefined : undefined}
                   matchedTraits={traitFitById.get(comp.id)?.hits}
+                  itemFit={deferredItemPicks.length > 0 ? itemFitById.get(comp.id) : undefined}
                   expanded={expandedId === comp.id}
                   isCodeCopied={copiedCodeId === comp.id}
                   isShareCopied={copiedShareId === comp.id}
@@ -1222,6 +1279,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       )}
 
       {/* Reader comments: patch-stamped, optional verified Riot ID + rank, owner replies marked */}
+      {/* What moved on the tier list each morning (daily snapshots) */}
+      {ACTIVE_SET.status === 'live' && <TierChangeLog region={region} comps={comps} />}
+
       {ACTIVE_SET.status === 'live' && <CommentsSection />}
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
@@ -1260,6 +1320,8 @@ interface CompLedgerRowProps {
   lang: Language;
   /** Fit to the picked traits (only with 2+ picked): chip "2/3". */
   traitFit?: CompTraitFit;
+  /** Fit to the held items ("Đồ đang có"): Cốt lõi / Tốt / Tạm được chip. */
+  itemFit?: CompItemFit;
   /** Picked traits this comp plays: their crests go first and get the activation mark. */
   matchedTraits?: readonly string[];
   expanded: boolean;
@@ -1293,6 +1355,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   comp,
   lang,
   traitFit,
+  itemFit,
   matchedTraits,
   expanded: isOpen,
   isCodeCopied,
@@ -1467,6 +1530,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </span>
               {comp.patchTrend && <PatchTrendChip trend={comp.patchTrend} />}
               {traitFit && <TraitFitChip fit={traitFit} />}
+              {itemFit && <ItemFitChip fit={itemFit} />}
             </div>
           </div>
         </div>
@@ -1652,6 +1716,35 @@ const CompLedgerRow = React.memo(CompLedgerRowComponent);
  * its build already uses one of their emblems. The chip springs in, the count rolls when it changes,
  * and a full match (every picked trait) gets one brass sheen across the chip.
  */
+/** "Cốt lõi / Tốt / Tạm được" for the held items, with the items (or components) this comp uses. */
+const ITEM_FIT_LABEL: Record<CompItemFit['level'], () => string> = {
+  core: () => tx('Core', 'Cốt lõi'),
+  good: () => tx('Good', 'Tốt'),
+  ok: () => tx('Okay', 'Tạm được'),
+};
+const ItemFitChip: React.FC<{ fit: CompItemFit }> = ({ fit }) => {
+  const { locName } = useLanguage();
+  const items = fit.hits.map((id) => itemById.get(id)).filter((i): i is NonNullable<typeof i> => Boolean(i));
+  return (
+    <motion.span
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+      className={`h-6 pl-2 pr-1 rounded-[4px] inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-[12px] ${
+        fit.level === 'core' ? 'bg-[#D4A853]/[0.18] text-[#E9C86F]' : fit.level === 'good' ? 'bg-[#10B981]/[0.14] text-[#6EE7B7]' : 'bg-white/[0.06] text-[#C9CDD4]'
+      }`}
+      title={tx('Uses {list}', 'Dùng {list}', { list: items.map((i) => locName(i)).join(', ') })}
+    >
+      {ITEM_FIT_LABEL[fit.level]()}
+      <span className="inline-flex gap-0.5">
+        {items.slice(0, 3).map((it) => (
+          <img key={it.apiName} src={it.icon} alt="" width={16} height={16} className="w-4 h-4 rounded-[3px] object-cover" />
+        ))}
+      </span>
+    </motion.span>
+  );
+};
+
 const TraitFitChip: React.FC<{ fit: CompTraitFit }> = ({ fit }) => {
   const { locName } = useLanguage();
   const names = fit.hits.map((id) => traitById.get(id)).filter((t): t is NonNullable<typeof t> => Boolean(t));

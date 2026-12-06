@@ -16,6 +16,7 @@ import type { BoardUnit, MetaComp } from '../../types/tft';
 import { ChampionImage } from '../common/ChampionImage';
 import { RichTooltipTrigger } from '../common/TftTooltip';
 import { playstyleLabel } from './comp-badges';
+import { CompBoostIcons } from './comp-item-boosts-ui';
 
 /** Lines the clustering engine / EN fallback write for every comp: they say nothing about this one. */
 const GENERIC_WHEN_TO_PLAY = [
@@ -128,6 +129,8 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
           )}
         </div>
       )}
+
+      <CompBoostIcons comp={comp} />
 
       {holders.length > 0 && (
         <div>

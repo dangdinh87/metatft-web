@@ -21,6 +21,7 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { CompItemBoostsSection } from './comp-item-boosts-ui';
 
 export interface CompItemHolder {
   unit: BoardUnit;
@@ -150,6 +151,8 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
           </div>
         </section>
       )}
+
+      <CompItemBoostsSection comp={comp} />
 
       {(itemDeltaRows.length > 0 || hasStarRates) && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

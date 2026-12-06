@@ -1,4 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
+import { CompsLiftedByItem } from '../comps/comp-item-boosts-ui';
 import React, { useEffect, useMemo, useState } from 'react';
 import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
@@ -1656,6 +1657,19 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({
               </div>
             </div>
           )}
+
+          <CompsLiftedByItem
+            itemId={item.apiName}
+            comps={comps}
+            className={SECTION}
+            title={
+              <SectionHead
+                lang={lang}
+                title={tx('Comps this item lifts', 'Đội hình mạnh lên khi có món này')}
+                sub={tx('Average placement of ranked boards holding it vs the comp overall', 'Thứ hạng trung bình khi đội hình có món này so với bình thường, theo trận rank')}
+              />
+            }
+          />
 
           <div className={SECTION}>
             <SectionHead

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { CompItemBoostsSection } from '../comps/comp-item-boosts-ui';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
 import { useIsPhone } from '../../lib/ui/use-is-phone';
@@ -1432,6 +1433,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           </div>
         </section>
       )}
+
+      {/* Items whose ranked boards place clearly better: "+1 bậc khi có X" */}
+      <CompItemBoostsSection comp={comp} className={CARD} />
 
       {/* Leveling plan as a short stage timeline; the action text sits in each tile's hint */}
       <section className={CARD}>
