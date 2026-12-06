@@ -246,6 +246,392 @@
         "Vệ Sĩ"
       ],
       "gamesSampled": 0
+    },
+    {
+      "id": "baidi-senna-true-damage",
+      "name": "Senna True Damage",
+      "nameEn": "True Damage Senna",
+      "subtitle": "Chủ lực: Senna",
+      "subtitleEn": "Carry: Senna",
+      "offbeat": {
+        "hook": "Senna 3 vàng mà một phát gần 2.000 sát thương",
+        "hookEn": "A 3-cost Senna that hits for almost 2,000 in one shot",
+        "addedPatch": "19.1",
+        "signature": {
+          "unit": "DA_Senna19",
+          "item": "TFT_Item_InfinityEdge"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716033592480058676"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 7",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Senna19",
+          "row": 3,
+          "col": 6,
+          "stars": 3,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_Deathblade"
+          ]
+        },
+        {
+          "champId": "DA_Amumu19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_Redemption"
+          ]
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 2,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yone19",
+          "row": 2,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jinx19",
+          "row": 2,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Ekko19",
+          "row": 2,
+          "col": 5,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Yasuo19",
+          "row": 2,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GuardianAngel",
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_Bloodthirster"
+          ]
+        },
+        {
+          "champId": "DA_Akali_TrueDamage19",
+          "row": 3,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Senna19",
+        "DA_Kennen19",
+        "DA_Qiyana19",
+        "DA_Ekko19",
+        "DA_Amumu19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_SparringGloves",
+        "TFT_Item_BFSword"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Ra Senna sớm, có đồ ghép Vô Cực Kiếm",
+        "Có Amumu để lên 3 sao đỡ đòn"
+      ],
+      "guide": [
+        "Đầu trận ra Senna thì ghép đồ luôn; chưa có thì đứng tạm 3 True Damage, Vệ Sĩ, Dũng Sĩ",
+        "Đỡ đòn: một tướng 3 vàng lên 3 sao. Amumu là số 1, hoặc K'Sante (kèm Kennen), Ekko (kèm Yorick/Braum)",
+        "Mở khóa Jinx (Senna cầm đủ 3 món) và Yasuo (6 cấp sao True Damage hoặc Đồ Tể) ở cấp 7",
+        "Có Akali True Damage (320 Hào Nhoáng) thì thay Qiyana",
+        "Giai đoạn 3-5 lên cấp 7, roll Senna 3 sao; cấp 8 thêm Yone, cấp 9 thêm K'Sante hoặc Rell",
+        "True Damage chỉ chọn Mặt A; gom 400-500 Hào Nhoáng rồi quy đổi, sắp hết trận thì đổi hết",
+        "Senna cầm Vô Cực Kiếm (bắt buộc), Shojin, Kiếm Tử Thần; Yasuo cầm Áo Choàng Bóng Tối, Vô Cực Kiếm, Huyết Kiếm; Amumu cầm đồ thủ"
+      ],
+      "tags": [
+        "Bài dị",
+        "True Damage",
+        "Hitmaker"
+      ],
+      "gamesSampled": 0
+    },
+    {
+      "id": "baidi-draven-juggernaut",
+      "name": "Draven Dũng Sĩ",
+      "nameEn": "Juggernaut Draven",
+      "subtitle": "Chủ lực: Draven",
+      "subtitleEn": "Carry: Draven",
+      "offbeat": {
+        "hook": "Draven né hàng trước, đánh thẳng hàng sau",
+        "hookEn": "Draven skips the frontline and hits the backline",
+        "addedPatch": "19.1",
+        "signature": {
+          "unit": "DA_Draven19",
+          "item": "TFT_Item_BlueBuff"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716034851173928213"
+      },
+      "tier": "B",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "playstyle": "Slow Roll 7",
+      "difficulty": "Trung bình",
+      "units": [
+        {
+          "champId": "DA_Draven19",
+          "row": 3,
+          "col": 5,
+          "stars": 3,
+          "items": [
+            "TFT_Item_BlueBuff",
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_LastWhisper"
+          ]
+        },
+        {
+          "champId": "DA_Vayne19",
+          "row": 3,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_RunaansHurricane",
+            "TFT_Item_InfinityEdge"
+          ]
+        },
+        {
+          "champId": "DA_Zac19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_Redemption"
+          ]
+        },
+        {
+          "champId": "DA_Rell19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yorick19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Olaf19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Braum19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Gnar19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_TwistedFate19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Gnar19",
+        "DA_Olaf19",
+        "DA_Taric19",
+        "DA_Gragas19",
+        "DA_Draven19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow"
+      ],
+      "whenToPlay": [
+        "Có Cung Gỗ sớm để ghép Cuồng Đao",
+        "Draven không bị nhiều người tranh"
+      ],
+      "guide": [
+        "Đầu trận cho Gnar cầm đồ, đi chợ giành Cung Gỗ ghép Cuồng Đao",
+        "Giữ Dũng Sĩ và Beach Pop rẻ (Olaf, Taric, Gragas), đi chuỗi thắng; đồ tiếp theo là Vô Cực Kiếm, Shojin cho Draven",
+        "Giai đoạn 3-5 lên cấp 7, roll nhẹ Draven 2 sao; không ai tranh thì roll Draven, Kai'Sa, Braum 3 sao, bị tranh thì để vàng lên cấp",
+        "Mở khóa Vayne (cấp 7, 5 cấp sao Rock hoặc Xạ Thuật Sư) và Zac (5 Dũng Sĩ hoặc Beach Pop khác nhau); ván đang mạnh thì Pyke (giữ 85 vàng)",
+        "4-2 lên cấp 8, tìm Vayne và hàng trước 2 sao; cấp 9 thêm Rell, hoặc Pyke nếu ván mạnh",
+        "Twisted Fate là món nâng cấp: bạn nhảy được tốc đánh, Vết Thương Sâu, roll ở cấp 7 dễ ra tứ quý thêm vàng và đồ",
+        "Draven cầm Bùa Xanh, Vô Cực Kiếm, Cung Xanh (thay: Shojin); Vayne cầm Cuồng Đao, Thịnh Nộ Thủy Quái, Vô Cực Kiếm; Zac cầm đồ thủ, dư thì cho Yorick",
+        "Draven đứng hàng sau, Dũng Sĩ gánh đòn phía trước"
+      ],
+      "tags": [
+        "Bài dị",
+        "Xạ Thuật Sư",
+        "Dũng Sĩ"
+      ]
+    },
+    {
+      "id": "baidi-ashe-lulu",
+      "name": "Ashe + Lulu Pháo Nước",
+      "nameEn": "Ashe + Lulu Water Cannon",
+      "subtitle": "Chủ lực: Lulu, Ashe",
+      "subtitleEn": "Carry: Lulu, Ashe",
+      "offbeat": {
+        "hook": "Lulu hỗ trợ mà gánh hơn 8.000 sát thương",
+        "hookEn": "A support Lulu that deals over 8,000 damage",
+        "addedPatch": "19.1",
+        "signature": {
+          "unit": "DA_Lulu19",
+          "item": "TFT_Item_ArchangelsStaff"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716035023052344597"
+      },
+      "tier": "B",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "playstyle": "Slow Roll 6",
+      "difficulty": "Khó",
+      "units": [
+        {
+          "champId": "DA_Lulu19",
+          "row": 3,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_ArchangelsStaff",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_AdaptiveHelm"
+          ]
+        },
+        {
+          "champId": "DA_Ashe19",
+          "row": 3,
+          "col": 2,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Annie19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_Crownguard"
+          ]
+        },
+        {
+          "champId": "DA_Taric19",
+          "row": 0,
+          "col": 2,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Zac19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Vi19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Taliyah19",
+          "row": 2,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Syndra19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Ziggs19",
+          "row": 3,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Ziggs19",
+        "DA_Kobuko19",
+        "DA_Annie19",
+        "DA_Taric19",
+        "DA_Ashe19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_NeedlesslyLargeRod"
+      ],
+      "whenToPlay": [
+        "Ra Ziggs sớm để mở khóa Kobuko rồi Lulu",
+        "Có đồ năng lượng cho Lulu"
+      ],
+      "guide": [
+        "Mở khóa Lulu: Ziggs 2 sao cầm 1 món mở Kobuko, rồi 2 Hyperpop dùng kỹ năng 10 lần; chưa có Ziggs 2 sao thì giai đoạn 2 roll nhẹ",
+        "Mở khóa Ashe: 1 tướng Beach Pop cầm 2 món",
+        "Đội 6 người: Ashe, Lulu, Ziggs, Annie đỡ đòn (cùng Ziggs mở 2 Pháp Sư), thêm Taric và Syndra",
+        "Cấp 6 roll Ashe, Lulu, Annie, Taric lên 3 sao",
+        "Cấp 7 mở khóa Zac (5 Beach Pop hoặc Dũng Sĩ khác nhau); cấp 8 thêm Vi hoặc Yorick cho 4 Dũng Sĩ; cấp 9 Taliyah cho 5 Beach Pop (chưa có thì Graves); cấp 10 thêm Nidalee",
+        "Lulu cầm Quyền Trượng Thiên Thần + 2 món năng lượng; Annie cầm Thạch Giáp (bắt buộc) + 2 món chống chịu; Ashe đồ đánh nào cũng được, cuối trận đưa Cuồng Đao cho Ziggs",
+        "Không cần đồ giảm hồi máu vì Annie có sẵn Vết Thương Sâu; có Ấn Beach Pop thì đưa Lulu",
+        "Ashe đứng hàng sau cạnh Lulu; càng về cuối, đồ chí mạng cho Ashe càng mạnh"
+      ],
+      "tags": [
+        "Bài dị",
+        "Beach Pop",
+        "Dũng Sĩ"
+      ]
     }
   ],
   "coachingEn": {
@@ -286,6 +672,68 @@
         "A 2-star Alune unlocks Aphelios",
         "Level 8 and find a 3-star K'Sante",
         "K'Sante holds Guinsoo's, Bloodthirster and Titan's (or Infinity Edge); Leona holds Spectral Gauntlet, Warmog's and Redemption"
+      ]
+    },
+    "baidi-senna-true-damage": {
+      "tags": [
+        "Offbeat",
+        "True Damage",
+        "Hitmaker"
+      ],
+      "whenToPlay": [
+        "An early Senna and the parts for Infinity Edge",
+        "An Amumu to 3-star as your tank"
+      ],
+      "guide": [
+        "Hit Senna early and slam items; until then hold 3 True Damage, Bodyguard or Brawler units",
+        "Tank: one 3-cost at 3 stars. Amumu is best, or K'Sante (with Kennen) or Ekko (with Yorick/Braum)",
+        "At level 7 unlock Jinx (Senna holds 3 full items) and Yasuo (6 star levels of True Damage or Slayer)",
+        "With True Damage Akali (320 Bling) swap out Qiyana",
+        "Level 7 at stage 3-5 and roll for 3-star Senna; add Yone at 8, K'Sante or Rell at 9",
+        "Take only True Damage side A; cash in at 400-500 Bling, and spend it all before the game ends",
+        "Senna holds Infinity Edge (must have), Shojin and Deathblade; Yasuo holds Edge of Night, Infinity Edge and Bloodthirster; Amumu takes tank items"
+      ]
+    },
+    "baidi-draven-juggernaut": {
+      "tags": [
+        "Offbeat",
+        "Trickshot",
+        "Juggernaut"
+      ],
+      "whenToPlay": [
+        "An early Recurve Bow for Guinsoo's",
+        "Few players contesting Draven"
+      ],
+      "guide": [
+        "Opener: give items to Gnar and take a Recurve Bow on carousel for Guinsoo's",
+        "Hold cheap Juggernaut and Beach Pop units (Olaf, Taric, Gragas) and win streak; Draven's next items are Infinity Edge and Shojin",
+        "Level 7 at stage 3-5 and roll a little for 2-star Draven; uncontested, roll Draven, Kai'Sa and Braum to 3 stars; contested, save gold and level",
+        "Unlock Vayne (level 7, 5 star levels of Rock or Trickshot) and Zac (5 unique Juggernaut or Beach Pop); when the game is going well, Pyke (hold 85 gold)",
+        "Level 8 at 4-2 and find Vayne and a 2-star frontline; at 9 add Rell, or Pyke in a strong game",
+        "Twisted Fate is the upgrade: his partner gets attack speed and Wound, and rolling at level 7 often gives four-of-a-kinds for gold and items",
+        "Draven holds Blue Buff, Infinity Edge and Last Whisper (alt: Shojin); Vayne holds Guinsoo's, Runaan's and Infinity Edge; Zac takes tank items, spares go to Yorick",
+        "Draven stands in the back, the Juggernauts tank in front"
+      ]
+    },
+    "baidi-ashe-lulu": {
+      "tags": [
+        "Offbeat",
+        "Beach Pop",
+        "Juggernaut"
+      ],
+      "whenToPlay": [
+        "An early Ziggs to unlock Kobuko and then Lulu",
+        "Mana items for Lulu"
+      ],
+      "guide": [
+        "Unlock Lulu: a 2-star Ziggs with 1 item unlocks Kobuko, then 2 Hyperpop cast 10 times; no 2-star Ziggs yet, roll a little in stage 2",
+        "Unlock Ashe: 1 Beach Pop unit holding 2 items",
+        "Six-unit board: Ashe, Lulu, Ziggs, Annie as tank (with Ziggs for 2 Arcanist), plus Taric and Syndra",
+        "Roll at level 6 for 3-star Ashe, Lulu, Annie and Taric",
+        "Level 7 unlocks Zac (5 unique Beach Pop or Juggernaut); at 8 add Vi or Yorick for 4 Juggernaut; at 9 Taliyah for 5 Beach Pop (or Graves); at 10 add Nidalee",
+        "Lulu holds Archangel's + 2 mana items; Annie holds Gargoyle (must have) + 2 tank items; Ashe takes any attack items, late game give Guinsoo's to Ziggs",
+        "No anti-heal item needed, Annie already applies Wound; a Beach Pop Emblem goes to Lulu",
+        "Ashe stands in the back next to Lulu; crit items on Ashe get stronger late"
       ]
     }
   }
