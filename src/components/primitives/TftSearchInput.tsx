@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { MOD_KEY_LABEL } from '../../lib/ui/modifier-key-label';
 
 /**
  * Blitz-style search field.
@@ -96,7 +97,7 @@ export const TftSearchInput = forwardRef<HTMLInputElement, TftSearchInputProps>(
           ) : (
             showShortcut && (
               <>
-                <Keycap>⌘</Keycap>
+                <Keycap>{MOD_KEY_LABEL}</Keycap>
                 <Keycap>K</Keycap>
               </>
             )

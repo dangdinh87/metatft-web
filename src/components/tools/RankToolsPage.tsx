@@ -1,5 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { playableChampions, traitByName } from '../../data/gameData';
 import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
 import type { BoardUnit } from '../../types/tft';
@@ -228,9 +228,26 @@ const RolldownCalculator: React.FC = () => {
   const levelWord = tx('Lv', 'Cấp');
   const svgW = 540;
   const svgH = 148;
+  // The chart scales its viewBox to fit (about 0.6x on a phone), so axis labels are sized in
+  // viewBox units that come out at 12px on screen whatever the chart's rendered size.
+  const chartRef = useRef<SVGSVGElement>(null);
+  const [chartScale, setChartScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = chartRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width > 0 && height > 0) setChartScale(Math.min(width / svgW, height / svgH));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const labelSize = Math.round(12 / chartScale);
   const maxG = Math.max(gold, 2);
   const padTop = 10;
-  const padBottom = 18;
+  const padBottom = Math.max(18, labelSize + 6);
   const plotH = svgH - padTop - padBottom;
 
   const toPath = (key: 'p1' | 'p2Star' | 'p3Star') =>
@@ -433,6 +450,7 @@ const RolldownCalculator: React.FC = () => {
             })}
           </div>
           <svg
+            ref={chartRef}
             viewBox={`0 0 ${svgW} ${svgH}`}
             className="w-full h-36 block"
             role="img"
@@ -451,7 +469,7 @@ const RolldownCalculator: React.FC = () => {
                     strokeDasharray={pct === 0 ? undefined : '3 3'}
                   />
                   {pct > 0 && (
-                    <text x={4} y={y - 3} fill="#848B98" fontSize="10">
+                    <text x={4} y={y - 3} fill="#848B98" fontSize={labelSize}>
                       {pct}%
                     </text>
                   )}
@@ -468,7 +486,7 @@ const RolldownCalculator: React.FC = () => {
                   y={svgH - 4}
                   textAnchor={anchor}
                   fill="#848B98"
-                  fontSize="10"
+                  fontSize={labelSize}
                  
                 >
                   {gTick}

@@ -8,6 +8,7 @@ import { toServerRegion, type StatsRegion } from '../types/tft';
 import { triggerMetaSync } from '../utils/apiClient';
 import { SearchGlyph, TftRerollIcon } from './common/TftIcons';
 import { Keycap } from './primitives/TftSearchInput';
+import { IS_APPLE_PLATFORM, MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
 import { TftSelect } from './primitives/TftSelect';
 import { ACTIVE_SET } from '../data/set-registry';
 import { GlobeIcon } from './common/ui-icons';
@@ -665,13 +666,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            title={`${t('nav.quickSearch')} (Cmd+K / Ctrl+K)`}
+            title={`${t('nav.quickSearch')} (${IS_APPLE_PLATFORM ? 'Cmd' : 'Ctrl'}+K)`}
             // Same look as TftSearchInput size="sm" (fill, padding, glyph, text colors) so both searches match
             className="hidden md:inline-flex items-center shrink-0 gap-2.5 h-8 w-[168px] lg:w-[240px] xl:w-[200px] pl-3 pr-2 rounded-[8px] bg-[#181B22] hover:bg-[#1F222B] text-[12px] text-[#848B98] cursor-pointer transition-colors focus-ring-brand"
           >
             <SearchGlyph className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1 text-left truncate">{tx('Search', 'Tìm kiếm')}</span>
-            <Keycap>⌘K</Keycap>
+            <Keycap>{MOD_KEY_LABEL} K</Keycap>
           </button>
 
           {/* Locale picker (9 languages; the URL prefix follows the selection) */}

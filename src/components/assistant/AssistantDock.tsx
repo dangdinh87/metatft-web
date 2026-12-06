@@ -11,6 +11,7 @@
  */
 import { AnimatePresence } from 'framer-motion';
 import { useTuckedOnScrollDown } from '../../lib/ui/use-tucked-on-scroll-down';
+import { MOD_KEY_LABEL } from '../../lib/ui/modifier-key-label';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import type { StatsRegion } from '../../types/tft';
@@ -111,7 +112,7 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
           onClick={openFromButton}
           onPointerEnter={preloadPanel}
           onFocus={preloadPanel}
-          title={tx('Choncc (Ctrl/⌘ + J)', 'Choncc (Ctrl/⌘ + J)')}
+          title={`Choncc (${MOD_KEY_LABEL} + J)`}
           aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
           aria-keyshortcuts="Control+J Meta+J"
           className={`fixed z-40 right-5 bottom-4 sm:right-4 grid size-12 place-items-center rounded-full cursor-pointer transition-[translate,scale,opacity] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 ${

@@ -1273,7 +1273,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                 </div>
               </div>
 
-              <div className={`${WELL} flex justify-center overflow-x-auto p-3`}>
+              <div className={`${WELL} flex justify-center overflow-x-auto p-1.5 sm:p-3`}>
                 <HexBoard
                   units={displayedBoard}
                   onHexClick={(row, col) => {

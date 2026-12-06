@@ -197,6 +197,31 @@ function hotspotUnder(wrap: HTMLElement | null, target: EventTarget | null): HTM
 }
 
 /**
+ * Touch: phones fire emulated mouseover/mouseenter after a tap (and Safari does it again when a tap
+ * makes something appear under the finger, e.g. a unit placed on the builder board). On a trigger
+ * that is itself a link or button the tap already does something, so a tooltip popping up from those
+ * fake hover events only covers the page and never closes (there is no mouseleave on touch).
+ * Only triggers that are or sit in a link/button are skipped; passive ones are left as they were.
+ */
+const TOUCH_GHOST_HOVER_MS = 1000;
+let lastTouchAt = -Infinity;
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'touchstart',
+    () => {
+      lastTouchAt = performance.now();
+    },
+    { capture: true, passive: true }
+  );
+}
+function isTouchHoverOnAction(wrap: HTMLElement | null, target: EventTarget | null): boolean {
+  if (performance.now() - lastTouchAt > TOUCH_GHOST_HOVER_MS) return false;
+  if (!wrap || !(target instanceof Element)) return false;
+  const action = target.closest('a[href], button, [role="button"]');
+  return Boolean(action && (wrap.contains(action) || action.contains(wrap)));
+}
+
+/**
  * Handoff between tooltips of the same depth (Blitz / Tippy-singleton feel): when one closes because
  * the pointer moved to another trigger, the next one opens without the hover delay and glides from
  * the old box to its own spot (FLIP on transform) instead of fading out and popping back in.
@@ -545,6 +570,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   }
 
   const handleTriggerEnter = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (isTouchHoverOnAction(wrapRef.current, e.target)) return;
     const native = e.nativeEvent as NativeClaimedEvent;
     if (native.__tftTooltipClaimedDepth !== undefined && native.__tftTooltipClaimedDepth >= depth) {
       inTriggerRef.current = false;

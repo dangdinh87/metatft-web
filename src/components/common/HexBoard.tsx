@@ -62,6 +62,35 @@ function keyUnits(units: BoardUnit[]): KeyedUnits {
   return { byCell, byKey };
 }
 
+/**
+ * Phone hex width (px) that fits the space the board's host gives it: a row spans 7.5 hexes plus
+ * 6.5 phone gaps of 4px, inside the board's own horizontal padding. From sm up the hexes have fixed
+ * sizes and ignore --hx, so this only matters below 640px. Null until measured.
+ */
+function useFittedHexWidth(gridRef: React.RefObject<HTMLDivElement | null>, cap: number): number | null {
+  const [hx, setHx] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const board = gridRef.current?.parentElement;
+    const host = board?.parentElement;
+    if (!board || !host || typeof ResizeObserver === 'undefined') return;
+    const px = (v: string) => parseFloat(v) || 0;
+    const measure = () => {
+      const hs = getComputedStyle(host);
+      const bs = getComputedStyle(board);
+      const room =
+        host.clientWidth - px(hs.paddingLeft) - px(hs.paddingRight) - px(bs.paddingLeft) - px(bs.paddingRight);
+      if (room <= 0) return;
+      const next = Math.floor(Math.min(cap, (room - 6.5 * 4) / 7.5) * 10) / 10;
+      setHx((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, [gridRef, cap]);
+  return hx;
+}
+
 const POP_SPRING = { type: 'spring', stiffness: 500, damping: 30 } as const;
 const GLIDE_SPRING = { type: 'spring', stiffness: 620, damping: 42 } as const;
 
@@ -235,8 +264,17 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   // Rows sit almost a full hex apart (not the tight 75% honeycomb): the items tucked into a hex's
   // bottom must clear the stars on the top tip of the hexes in the row below.
   const rowOverlap = '-mt-[2px]';
+  // The vw guess can't know how much padding the page wraps around the board (the comp page nests
+  // two padded wells), so the hex width is re-fitted to the real space the board's host leaves.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const fitHx = useFittedHexWidth(gridRef, compact ? 44 : 48);
   const fluidHex = {
-    '--hx': compact ? 'min(44px, calc((100vw - 112px) / 7.5))' : 'min(48px, calc((100vw - 92px) / 7.5))',
+    '--hx':
+      fitHx != null
+        ? `${fitHx}px`
+        : compact
+          ? 'min(44px, calc((100vw - 112px) / 7.5))'
+          : 'min(48px, calc((100vw - 112px) / 7.5))',
   } as React.CSSProperties;
 
   const handleDragStart = (e: React.DragEvent, row: number, col: number) => {
@@ -271,7 +309,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   };
 
   const hexGrid = (
-    <div className="relative z-10 inline-flex flex-col items-start select-none" style={fluidHex}>
+    <div ref={gridRef} className="relative z-10 inline-flex flex-col items-start select-none" style={fluidHex}>
       {ROWS.map((row) => (
         <div
           key={row}

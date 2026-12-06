@@ -1018,3 +1018,13 @@
     transition: transform 750ms cubic-bezier(0.45, 0, 0.2, 1);
   }
 }
+
+/* iOS Safari zooms the whole page when a field under 16px takes focus, and stays zoomed after.
+   Touch-only, so desktop inputs keep their compact size. Unlayered, so it beats text-[12px]. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}

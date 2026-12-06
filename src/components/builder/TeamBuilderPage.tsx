@@ -689,7 +689,13 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     </button>
   );
 
-  const costPills = <CostSegmented value={costFilter} onChange={setCostFilter} />;
+  const costPills = (
+    <CostSegmented
+      value={costFilter}
+      onChange={setCostFilter}
+      className="lg:max-xl:[&>button]:min-w-0 lg:max-xl:[&>button]:px-1.5"
+    />
+  );
 
   return (
     <div className="space-y-3">
@@ -1001,13 +1007,16 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         </AnimatePresence>
 
         {/* Workbench: traits | board | picker */}
-        <div className="grid grid-cols-1 xl:grid-cols-[192px_minmax(0,1fr)_340px]">
+        {/* One column below lg (board first, then the picker, then traits) so a phone opens on the board.
+            Three columns from lg: Windows laptops at 125% scaling are ~1090px wide and should get the
+            side-by-side workbench too. */}
+        <div className="grid grid-cols-1 lg:grid-cols-[184px_minmax(0,1fr)_272px] xl:grid-cols-[192px_minmax(0,1fr)_340px]">
           {/* LEFT: active traits + board check */}
-          <div className="flex flex-col">
+          <div className="flex flex-col order-last lg:order-none">
             <div className="p-3 flex-1 flex flex-col">
-              <div className="flex items-baseline justify-between mb-2">
-                <h3 className={smallTitle}>{tx('Traits', 'Tộc/hệ')}</h3>
-                <span className="text-[11px] text-[#9CA3AF]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-2">
+                <h3 className={`${smallTitle} whitespace-nowrap`}>{tx('Traits', 'Tộc/hệ')}</h3>
+                <span className="text-[11px] text-[#9CA3AF] whitespace-nowrap">
                   <Num>{synergies.filter((s) => s.style > 0).length}</Num>{' '}
                   {tx('active', 'đang kích hoạt')}
                 </span>
@@ -1038,10 +1047,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             </div>
 
             <div className="p-3">
-              <div className="flex items-baseline justify-between mb-1.5">
-                <h3 className={smallTitle}>{tx('Board check', 'Kiểm tra đội hình')}</h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 mb-1.5">
+                <h3 className={`${smallTitle} whitespace-nowrap`}>{tx('Board check', 'Kiểm tra đội hình')}</h3>
                 <span
-                  className="text-[11px] text-[#9CA3AF]"
+                  className="text-[11px] text-[#9CA3AF] whitespace-nowrap"
                   title={tx(
                     'Graded from the four checks below, not from match data',
                     'Chấm theo 4 mục bên dưới, không dùng dữ liệu trận đấu'
@@ -1077,7 +1086,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           </div>
 
           {/* CENTER: shop odds, board, selected unit */}
-          <div className="p-3 flex flex-col gap-3 min-w-0">
+          <div className="p-3 flex flex-col gap-3 min-w-0 order-first lg:order-none">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="text-[12px] font-semibold text-[#F3F4F6]">
@@ -1267,7 +1276,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                   onClick={() => removeItemFromSelected(slotIdx)}
                                   title={tx('Remove item', 'Gỡ trang bị')}
                                   aria-label={tx('Remove item', 'Gỡ trang bị')}
-                                  className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#262A34] text-[#F3F4F6] leading-none flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer"
+                                  className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#262A34] text-[#F3F4F6] leading-none flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 cursor-pointer"
                                 >
                                   <CloseIcon className="w-2 h-2" />
                                 </button>
@@ -1328,10 +1337,17 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               })()
             ) : (
               <div className="pt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-[#9CA3AF]">
-                <span>
+                {/* Mouse vs touch: phones have no right-click and the picker sits below the board */}
+                <span className="pointer-coarse:hidden">
                   {tx(
                     'Drag from the right panel, or select a unit to edit stars and items. Right-click removes a unit.',
                     'Kéo thả từ khung bên phải hoặc nhấn tướng trên sân để chỉnh sao và lắp đồ. Chuột phải để gỡ tướng.'
+                  )}
+                </span>
+                <span className="hidden pointer-coarse:inline">
+                  {tx(
+                    'Tap a champion below, then a hex to place it. Tap a unit on the board to edit stars, items or remove it.',
+                    'Chạm tướng bên dưới rồi chạm một ô để đặt. Chạm tướng trên sân để chỉnh sao, lắp đồ hoặc gỡ.'
                   )}
                 </span>
               </div>
@@ -1366,7 +1382,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
             {pickerMode === 'champions' ? (
               <motion.div key="champions" {...fadeSwap} className="p-3 space-y-2.5 flex-1 flex flex-col">
-                <div className="flex items-center gap-1.5">
+                {/* lg–xl: the picker column is only 272px, so the trait filter takes its own line */}
+                <div className="flex flex-wrap items-center gap-1.5">
                   <TftSearchInput
                     value={champSearch}
                     onChange={setChampSearch}
@@ -1380,7 +1397,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     value={traitFilter}
                     onChange={setTraitFilter}
                     size="sm"
-                    className="w-36 justify-between"
+                    className="w-36 lg:max-xl:w-full justify-between"
                     menuMinWidth={180}
                     align="end"
                     ariaLabel={tx('Filter by trait', 'Lọc theo tộc/hệ')}
@@ -1399,7 +1416,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 <motion.div
                   key={`${costFilter}|${traitFilter}`}
                   {...fadeSwap}
-                  className="grid grid-cols-6 gap-x-1.5 gap-y-2 max-h-[372px] overflow-y-auto pr-1 [scrollbar-gutter:stable]"
+                  className="grid grid-cols-6 lg:max-xl:grid-cols-5 gap-x-1.5 gap-y-2 max-h-[372px] overflow-y-auto pr-1 [scrollbar-gutter:stable]"
                 >
                   {filteredChampions.map((c) => {
                     const isPending = pendingChampId === c.apiName;
@@ -1757,7 +1774,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.12 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[calc(100vh-2rem)] overflow-y-auto bg-[#181B22] rounded-[10px]"
+              className="w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto bg-[#181B22] rounded-[10px]"
             >
               <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
                 <div>

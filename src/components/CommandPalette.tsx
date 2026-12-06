@@ -17,6 +17,7 @@ import { MetallicTierBadge } from './primitives/MetallicTierBadge';
 import { TraitHexCrest } from './primitives/TraitHexCrest';
 import { hasObservedSample } from '../lib/observed-stats';
 import { MascotAvatar } from './common/mascot';
+import { MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -222,7 +223,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             ? tx('Ask Choncc: "{query}"', 'Hỏi Choncc: "{query}"', { query: draft })
             : tx('Ask Choncc', 'Hỏi Choncc')}
         </span>
-        <kbd className="font-sans text-[10px] text-[#848B98] shrink-0">Ctrl/⌘ J</kbd>
+        <kbd className="font-sans text-[10px] text-[#848B98] shrink-0">{MOD_KEY_LABEL} J</kbd>
       </button>
     </div>
   );

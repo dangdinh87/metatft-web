@@ -6,6 +6,7 @@
 import React from 'react';
 import { Mascot } from './mascot';
 import { tx } from '../../lib/i18n/tx';
+import { MOD_KEY_LABEL } from '../../lib/ui/modifier-key-label';
 import type { PageTab } from '../Navbar';
 
 interface NotFoundPageProps {
@@ -72,7 +73,7 @@ export function NotFoundPage({ hrefFor, onNavigate, onSearch }: NotFoundPageProp
               className="h-10 px-3.5 rounded-[8px] bg-white/[0.05] hover:bg-white/[0.09] inline-flex items-center gap-2 text-[14px] font-medium text-[#E5E7EB] cursor-pointer transition-colors"
             >
               {tx('Search', 'Tìm kiếm')}
-              <kbd className="max-sm:hidden rounded-[4px] bg-[#1F222B] px-1.5 py-px text-[12px] font-semibold text-[#9CA3AF]">⌘K</kbd>
+              <kbd className="max-sm:hidden rounded-[4px] bg-[#1F222B] px-1.5 py-px text-[12px] font-semibold text-[#9CA3AF]">{MOD_KEY_LABEL} K</kbd>
             </button>
           </div>
         </div>
