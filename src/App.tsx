@@ -23,7 +23,7 @@ import { useLanguage } from './lib/i18n/LanguageContext';
 import { PageSkeleton } from './components/common/page-skeletons';
 import { DelayedReveal, LoadingStatus } from './components/primitives/loading-states';
 import { readVisitorCountry, regionForCountry } from './lib/geo/visitor-geo';
-import { toServerRegion, type BoardUnit, type RegionCode, type StatsRegion } from './types/tft';
+import { DEFAULT_URL_REGION, regionFromUrlParam, regionToUrlParam, toServerRegion, type BoardUnit, type RegionCode, type StatsRegion } from './types/tft';
 import { decodeBoardState } from './utils/boardCodec';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTopButton } from './components/common/ScrollToTopButton';
@@ -151,7 +151,7 @@ const REGION_STORAGE_KEY = 'metatft_region';
 
 /**
  * No ?region= in the link: the server the visitor last picked, else their own server by IP country
- * (GLOBAL when unknown). Only the picker saves a choice, so opening a KR profile doesn't stick.
+ * (VN2 when unknown). Only the picker saves a choice, so opening a KR profile doesn't stick.
  */
 function regionForVisitor(): StatsRegion {
   try {
@@ -161,7 +161,8 @@ function regionForVisitor(): StatsRegion {
     // storage blocked: fall back to the IP guess
   }
   const country = readVisitorCountry();
-  return country ? regionForCountry(country) : 'GLOBAL';
+  // Unknown visitor (no cookie, bots): the site's home server, which is also the link without ?region=
+  return country ? regionForCountry(country) : 'VN2';
 }
 
 function saveRegionChoice(region: StatsRegion): void {
@@ -266,8 +267,9 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     url.searchParams.delete('detail');
     url.searchParams.delete('id');
   }
-  // A profile URL already carries its region in the path
-  if (state.region !== 'GLOBAL' && !player) url.searchParams.set('region', state.region);
+  // A profile URL already carries its region in the path; VN2 (default) stays out, all servers = `all`
+  const regionParam = player ? null : regionToUrlParam(state.region);
+  if (regionParam) url.searchParams.set('region', regionParam);
   else url.searchParams.delete('region');
   if (state.rankFilter !== 'AUTO') url.searchParams.set('tier', state.rankFilter);
   else url.searchParams.delete('tier');
@@ -317,10 +319,7 @@ function readInitialRoute(): InitialRouteState {
   }
 
   const params = new URLSearchParams(window.location.search);
-  const rawRegion = params.get('region');
-  const region: StatsRegion = isValidRegion(rawRegion)
-    ? (rawRegion.toUpperCase() as StatsRegion)
-    : regionForVisitor();
+  const region: StatsRegion = regionFromUrlParam(params.get('region')) ?? regionForVisitor();
 
   const rawRank = params.get('tier') || params.get('rank');
   const rankFilter: RankFilter = isValidRankFilter(rawRank)
@@ -620,10 +619,10 @@ export function App() {
         if (isValidRegion(profile.region)) setRegion(profile.region as StatsRegion);
       }
 
-      const rawRegion = params.get('region');
-      if (isValidRegion(rawRegion)) {
-        setRegion(rawRegion.toUpperCase() as RegionCode);
-      }
+      // No ?region= on a page URL means the default server (VN2); a profile path carries its own
+      const urlRegion = regionFromUrlParam(params.get('region'));
+      if (urlRegion) setRegion(urlRegion);
+      else if (!profile) setRegion(DEFAULT_URL_REGION);
       const rawRank = params.get('tier') || params.get('rank');
       if (isValidRankFilter(rawRank)) {
         setRankFilter(rawRank.toUpperCase() as RankFilter);

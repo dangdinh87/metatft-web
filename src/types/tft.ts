@@ -11,6 +11,27 @@ export function toServerRegion(region: StatsRegion): RegionCode {
   return region === 'GLOBAL' ? 'VN2' : region;
 }
 
+/** The site's home server: page URLs leave `?region=` out for it */
+export const DEFAULT_URL_REGION: StatsRegion = 'VN2';
+
+/**
+ * `?region=` value for a page URL: none for VN2 (the default), `all` for every server pooled,
+ * else the server code. Old links with `region=GLOBAL` still parse via {@link regionFromUrlParam}.
+ */
+export function regionToUrlParam(region: StatsRegion): string | null {
+  if (region === DEFAULT_URL_REGION) return null;
+  return region === 'GLOBAL' ? 'all' : region;
+}
+
+/** Inverse of {@link regionToUrlParam}; null when the value is missing or not a known region. */
+export function regionFromUrlParam(raw: string | null | undefined): StatsRegion | null {
+  const upper = (raw || '').trim().toUpperCase();
+  if (!upper) return null;
+  if (upper === 'ALL' || upper === 'GLOBAL') return 'GLOBAL';
+  const codes: readonly RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
+  return (codes as readonly string[]).includes(upper) ? (upper as RegionCode) : null;
+}
+
 export interface ChampionStats {
   armor: number;
   attackSpeed: number;

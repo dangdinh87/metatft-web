@@ -13,12 +13,14 @@
 import { parseStatsRegion } from '../riot/client';
 import { parseRankBracket } from '../rank-brackets';
 import type { DbAdapter } from '../db/adapter';
-import { readAugmentStages, readPatchImpact, readUnitItems, readUnitPatchTrend } from './insights-store';
+import { readAugmentStages, readPatchImpact, readRoleItems, readUnitItems, readUnitPatchTrend } from './insights-store';
 
-export type InsightKind = 'unit-items' | 'augment-stages' | 'patch-impact' | 'patch-trend';
+export type InsightKind = 'unit-items' | 'role-items' | 'augment-stages' | 'patch-impact' | 'patch-trend';
 
 const ID_RE = /^[A-Za-z0-9_.-]{1,80}$/;
 const PATCH_RE = /^\d{1,2}\.\d{1,2}$/;
+/** A role has ~15 champions in a set; the cap only bounds the query string. */
+const MAX_ROLE_UNITS = 40;
 
 export const INSIGHTS_PATH = '/api/tft/insights';
 
@@ -41,6 +43,14 @@ export async function handleInsightsRequest(
     case 'patch-trend':
       if (!ID_RE.test(unit)) return { status: 400, body: { error: 'Thiếu mã tướng.' } };
       return { status: 200, body: { data: await readUnitPatchTrend(db, region, bracket, unit) } };
+    case 'role-items': {
+      // Champions of one role, comma-separated (the client picks them from the set data)
+      const units = (params.get('units') || '').split(',').filter(Boolean);
+      if (units.length === 0 || units.length > MAX_ROLE_UNITS || !units.every((u) => ID_RE.test(u))) {
+        return { status: 400, body: { error: 'Danh sách tướng không hợp lệ.' } };
+      }
+      return { status: 200, body: { data: await readRoleItems(db, region, bracket, units) } };
+    }
     case 'augment-stages':
       if (augment && !ID_RE.test(augment)) return { status: 400, body: { error: 'Mã lõi không hợp lệ.' } };
       return { status: 200, body: { data: await readAugmentStages(db, region, bracket, augment || undefined) } };

@@ -32,6 +32,18 @@ export interface UnitItemInsight {
   builds: UnitBuildStat[];
 }
 
+/** An item pooled over every champion of one role (see role-item-insights.ts). */
+export interface RoleItemStat {
+  id: string;
+  /** Weighted avg of (avg place with the item − that champion's own avg); negative = better. */
+  placeDelta: number;
+  top4Rate: number;
+}
+
+export interface RoleItemInsight {
+  items: RoleItemStat[];
+}
+
 export type AugmentStage = '2-1' | '3-2' | '4-2';
 /** Augments are picked in this order, so pick N happens at stage AUGMENT_STAGES[N]. */
 export const AUGMENT_STAGES: readonly AugmentStage[] = ['2-1', '3-2', '4-2'];

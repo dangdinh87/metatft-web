@@ -32,6 +32,7 @@ import type {
   StatsRegion,
   TierRank,
 } from '../../types/tft';
+import { regionToUrlParam } from '../../types/tft';
 import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
@@ -729,9 +730,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       const url = new URL(window.location.href);
       url.searchParams.set('tab', 'comps');
       url.searchParams.set('comp', comp.id);
-      if (region && region !== 'VN2') {
-        url.searchParams.set('region', region);
-      }
+      const regionParam = regionToUrlParam(region);
+      if (regionParam) url.searchParams.set('region', regionParam);
+      else url.searchParams.delete('region');
       if (lang === 'en') {
         url.searchParams.set('lang', 'en');
       }

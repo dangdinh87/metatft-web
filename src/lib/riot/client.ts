@@ -58,7 +58,8 @@ export const SUPPORTED_REGIONS: RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1
 export function parseStatsRegion(raw: unknown, fallback: StatsRegion = 'GLOBAL'): StatsRegion | null {
   const upper = String(raw ?? '').trim().toUpperCase();
   if (!upper) return fallback;
-  if (upper === 'GLOBAL') return 'GLOBAL';
+  // `all` is the page-URL spelling of GLOBAL (see regionToUrlParam)
+  if (upper === 'GLOBAL' || upper === 'ALL') return 'GLOBAL';
   return parseRegionCode(upper, 'VN2');
 }
 

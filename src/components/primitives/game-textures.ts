@@ -3,6 +3,7 @@
  * Files live in public/art/tft-ui/:
  * - trait-{bronze,silver,gold,unique,chromatic,none,empty}.png — Team Planner active-trait hexes
  *   (plugins/rcp-fe-lol-tft-team-planner/.../cteamplanner_activetrait_k*.png, 45×51).
+ * - stars-{1,2,3}.png — in-game star badges, cropped from game/assets/ux/tft/tft_hud_texture_atlas.png (93×26).
  * Owned by Riot Games, used under Riot's "Legal Jibber Jabber" policy (see the site footer notice).
  */
 
@@ -28,6 +29,11 @@ export function traitTierTexture(style: number): string {
 
 /** Hex for a trait as a whole (no breakpoint reached / tier lists): the game's inactive hex. */
 export const TRAIT_NEUTRAL_TEXTURE = `${BASE}/trait-none.png`;
+
+/** In-game 1★ / 2★ / 3★ badge. */
+export function starBadgeTexture(stars: 1 | 2 | 3): string {
+  return `${BASE}/stars-${stars}.png`;
+}
 
 /** Width : height of the trait hex textures (45×51). */
 export const TRAIT_HEX_RATIO = 51 / 45;

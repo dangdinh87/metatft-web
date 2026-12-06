@@ -1120,7 +1120,8 @@ export function injectDynamicOgMeta(
   }
 
   const rawTitle = urlObj.searchParams.get('title') || undefined;
-  const region = (urlObj.searchParams.get('region') || 'VN2').toUpperCase();
+  const rawRegion = (urlObj.searchParams.get('region') || 'VN2').toUpperCase();
+  const region = rawRegion === 'ALL' ? 'GLOBAL' : rawRegion;
   const lang = urlObj.searchParams.get('lang') === 'en' ? 'en' : 'vi';
 
   const model = resolveOgCardModel({

@@ -24,9 +24,11 @@ import {
   PATCH_MIN_GAMES,
   type InsightBoard,
 } from './insights-compute';
+import { aggregateRoleItems } from './role-item-insights';
 import {
   INSIGHT_ENTITY,
   type AugmentStageInsight,
+  type RoleItemInsight,
   type PatchImpact,
   type StoredPatchSnapshot,
   type UnitItemInsight,
@@ -126,6 +128,23 @@ export function readUnitItems(db: DbAdapter, region: string, bracket: string, un
   return withGlobalFallback(region, async (r) =>
     parseJson<UnitItemInsight>((await getRegionEntityStat(db, r, bracket, INSIGHT_ENTITY.unitItems, unit))?.payload_json)
   );
+}
+
+/**
+ * Flex items for a role: every stored champion item row of the region (one query), keeping the champions
+ * the caller names (same role, decided client-side from the set data), pooled by aggregateRoleItems.
+ */
+export function readRoleItems(db: DbAdapter, region: string, bracket: string, units: readonly string[]): Promise<RoleItemInsight | null> {
+  const wanted = new Set(units);
+  return withGlobalFallback(region, async (r) => {
+    const rows = await getRegionEntityStats(db, r, bracket, INSIGHT_ENTITY.unitItems);
+    const sources = rows.flatMap((row) => {
+      if (!wanted.has(row.entity_id)) return [];
+      const insight = parseJson<UnitItemInsight>(row.payload_json);
+      return insight ? [{ games: row.games, insight }] : [];
+    });
+    return aggregateRoleItems(sources);
+  });
 }
 
 /** One augment's stage stats, or every augment's when `augment` is omitted. */
