@@ -45,6 +45,8 @@ import { FittedTraitRow } from './fitted-trait-row';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
+import { CompPeekTrigger } from './comp-peek-card';
+import { CommentsSection } from '../comments/comments-section';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
@@ -1219,6 +1221,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </section>
       )}
 
+      {/* Reader comments: patch-stamped, optional verified Riot ID + rank, owner replies marked */}
+      {ACTIVE_SET.status === 'live' && <CommentsSection />}
+
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {typeof document !== 'undefined' &&
         createPortal(
@@ -1418,10 +1423,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="min-w-0 flex-1">
             {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
-            <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words" title={localized.name}>
-              {localized.name}
-              {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
-            </h2>
+            {/* Hover the name (mouse): when to play + core items, without opening the row */}
+            <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block">
+              <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
+                {localized.name}
+                {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
+              </h2>
+            </CompPeekTrigger>
             {/* Up to two lines of trait crests; extras collapse into "+N" */}
             {/* As many crests as the column fits; the rest collapse into "+N" (measured, never clipped) */}
             <FittedTraitRow

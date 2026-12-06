@@ -207,6 +207,8 @@ export interface PatchWatchRun {
   events: PatchWatchEvent[];
   observed: LocaleObservation[];
   errors: string[];
+  /** __NEXT_DATA__ of the newest en-us patch notes page, when it could be read (disabled-augment scan) */
+  latestEn?: { article: PatchArticle; nextData: unknown };
 }
 
 /**
@@ -220,6 +222,7 @@ export async function runPatchNotesWatch(db: DbAdapter, now = Date.now()): Promi
   state.midpatch ??= {};
   const errors: string[] = [];
   const observed: LocaleObservation[] = [];
+  let latestEn: PatchWatchRun['latestEn'];
 
   for (const loc of WATCHED_LOCALES) {
     let articles: PatchArticle[];
@@ -232,7 +235,9 @@ export async function runPatchNotesWatch(db: DbAdapter, now = Date.now()): Promi
     const midpatch = new Map<string, Map<string, MidPatchEntry[]>>();
     for (const a of articles) {
       try {
-        midpatch.set(a.key, groupByDate(extractMidPatchEntries(await fetchNextData(a.path))));
+        const nextData = await fetchNextData(a.path);
+        if (loc.path === 'en-us' && a === articles[0]) latestEn = { article: a, nextData };
+        midpatch.set(a.key, groupByDate(extractMidPatchEntries(nextData)));
       } catch (err) {
         errors.push(`${loc.path}/${a.key}: ${err instanceof Error ? err.message : String(err)}`);
       }
@@ -242,5 +247,5 @@ export async function runPatchNotesWatch(db: DbAdapter, now = Date.now()): Promi
 
   const events = diffPatchWatch(state, observed, { nowIso: new Date(now).toISOString() });
   if (observed.length) await writeApiSnapshot(db, PATCH_WATCH_STATE_KEY, state);
-  return { events, observed, errors };
+  return { events, observed, errors, latestEn };
 }

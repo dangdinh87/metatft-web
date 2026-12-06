@@ -11,6 +11,8 @@ import type { ArticleLlmConfig } from './article-llm';
 import { runMidPatchAddendumStep, dayMonthOf, patchOfRiotKey, type AddendumStepResult } from './midpatch-addendum-step';
 import { readApiSnapshot } from '../db/api-snapshots';
 import { PATCH_WATCH_STATE_KEY, runPatchNotesWatch, type PatchWatchEvent, type PatchWatchState } from './riot-patch-notes-watch';
+import { findDisabledAugments, nextDataText, storeDisabledAugments } from './disabled-augments';
+import { augmentById, tftData } from '../../data/gameData';
 
 const LOCALE_NAME_VI: Record<string, string> = {
   'en-us': 'Anh',
@@ -65,6 +67,16 @@ export function formatWatchMessages(events: PatchWatchEvent[], knownArticleKeys:
   return messages;
 }
 
+/** Owner ping when Riot switches augments off or back on ('' when nothing changed). */
+export function formatDisabledAugmentsMessage(patch: string, added: string[], removed: string[], url: string): string {
+  const name = (id: string) => esc(augmentById.get(id)?.name ?? augmentById.get(id)?.nameEn ?? id);
+  const lines: string[] = [];
+  if (added.length) lines.push(`Riot tạm tắt: ${added.map(name).join(', ')}`);
+  if (removed.length) lines.push(`Bật lại: ${removed.map(name).join(', ')}`);
+  if (!lines.length) return '';
+  return `<b>Lõi nâng cấp bản ${esc(patch)}</b>\n${lines.join('\n')}\nWeb đã gắn nhãn "Đang tắt" cho các lõi này.\n${url}`;
+}
+
 export async function runPatchNotesCron(
   db: DbAdapter,
   opts: { llm: ArticleLlmConfig; notify: (html: string) => Promise<unknown>; siteOrigin: string; now?: number }
@@ -73,6 +85,13 @@ export async function runPatchNotesCron(
   const knownArticleKeys = new Set(Object.keys(before?.body?.articles ?? {}).map((k) => k.split('/').pop() ?? k));
   const run = await runPatchNotesWatch(db, opts.now);
   for (const html of formatWatchMessages(run.events, knownArticleKeys)) await opts.notify(html).catch(() => undefined);
+  if (run.latestEn) {
+    const { article, nextData } = run.latestEn;
+    const ids = findDisabledAugments(nextDataText(nextData).join("\n"), tftData.augments);
+    const diff = await storeDisabledAugments(db, { patch: patchOfRiotKey(article.key), ids, sourceUrl: article.url });
+    const html = formatDisabledAugmentsMessage(patchOfRiotKey(article.key), diff.added, diff.removed, article.url);
+    if (html) await opts.notify(html).catch(() => undefined);
+  }
   const addenda = await runMidPatchAddendumStep(db, run, opts);
   return { events: run.events.length, errors: run.errors, addenda };
 }

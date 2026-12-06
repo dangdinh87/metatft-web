@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { DisabledAugmentNote } from './disabled-augment-note';
 import { ChampionImage } from './ChampionImage';
 import { AbilityDescription } from './ability-description';
 import { createPortal } from 'react-dom';
@@ -111,6 +112,8 @@ interface TooltipShellProps {
   disabled?: boolean;
   className?: string;
   widthClass?: string;
+  /** Hover delay before opening (default 40ms). Big triggers a pointer crosses often want longer. */
+  openDelayMs?: number;
   renderContent: (closeTooltip: () => void) => React.ReactNode;
   children: React.ReactNode;
 }
@@ -268,6 +271,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   disabled = false,
   className = '',
   widthClass = 'w-[310px]',
+  openDelayMs = 40,
   renderContent,
   children,
 }) => {
@@ -618,7 +622,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       registerActiveTooltipAtDepth(depth, closeImmediate);
       setAnchorRect(rect);
       setOpen(true);
-    }, switching ? SWITCH_INTENT_MS : 40);
+    }, switching ? Math.max(SWITCH_INTENT_MS, openDelayMs / 2) : openDelayMs);
   };
 
   const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
@@ -1476,6 +1480,8 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
           </div>
         </div>
 
+        <DisabledAugmentNote apiName={aug.apiName} className="mx-3 mb-1" />
+
         {/* Description */}
         {augDesc && (
           <div className="px-3 py-2.5">
@@ -1508,6 +1514,28 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
     </PortalTooltipShell>
   );
 };
+
+/* ==================== 4b. RICH TOOLTIP (custom card) ==================== */
+
+/** A tooltip with any card as content (e.g. the comp peek on the tier list), same behaviour as the entity tooltips. */
+export const RichTooltipTrigger: React.FC<{
+  renderContent: () => React.ReactNode;
+  widthClass?: string;
+  openDelayMs?: number;
+  disabled?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}> = ({ renderContent, widthClass, openDelayMs, disabled, className, children }) => (
+  <PortalTooltipShell
+    disabled={disabled}
+    className={className}
+    widthClass={widthClass}
+    openDelayMs={openDelayMs}
+    renderContent={renderContent}
+  >
+    {children}
+  </PortalTooltipShell>
+);
 
 /* ==================== 5. HINT TOOLTIP (badges, icons) ==================== */
 

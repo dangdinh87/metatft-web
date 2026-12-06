@@ -315,6 +315,26 @@ export const INIT_SQL_STATEMENTS: string[] = [
     complete INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_assistant_chats_created ON assistant_chats (created_at)`,
+  // Reader comments (migrations/0013_comments.sql)
+  `CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread TEXT NOT NULL,
+    parent_id INTEGER,
+    created_at INTEGER NOT NULL,
+    patch TEXT NOT NULL,
+    name TEXT NOT NULL,
+    body TEXT NOT NULL,
+    riot_id TEXT,
+    riot_region TEXT,
+    rank_tier TEXT,
+    rank_division TEXT,
+    rank_lp INTEGER,
+    is_owner INTEGER NOT NULL DEFAULT 0,
+    ip_hash TEXT NOT NULL,
+    hidden INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments (thread, hidden, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_comments_ip ON comments (ip_hash, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_ingested_at ON matches (ingested_at)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_set_queue_time ON matches (tft_set_number, queue_id, game_datetime DESC)`,
   // Compact match storage (migrations/0011): one row of boards per match + per-player game rows

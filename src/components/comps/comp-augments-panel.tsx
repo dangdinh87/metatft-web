@@ -10,6 +10,8 @@ import type { Augment, TftWisp } from '../../types/tft';
 import { AugmentTooltipTrigger } from '../common/TftTooltip';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { DisabledAugmentPill } from '../common/disabled-augment-note';
+import { useDisabledAugments } from '../../lib/use-disabled-augments';
 
 const AUGMENT_LEVEL_TEXT: Record<number, string> = {
   3: 'text-[#D7B8F5]',
@@ -39,6 +41,11 @@ export interface CompAugmentsPanelProps {
 
 export const CompAugmentsPanel: React.FC<CompAugmentsPanelProps> = ({ augments, wisps, notes, provisional }) => {
   const { t, locName, locDesc } = useLanguage();
+  // Augments Riot switched off this patch stay listed (players look for them) but go last, marked
+  const { ids: disabledIds } = useDisabledAugments();
+  const ordered = disabledIds.size
+    ? [...augments].sort((a, b) => Number(disabledIds.has(a.apiName)) - Number(disabledIds.has(b.apiName)))
+    : augments;
 
   return (
     <div className="p-4 space-y-7">
@@ -50,24 +57,28 @@ export const CompAugmentsPanel: React.FC<CompAugmentsPanelProps> = ({ augments, 
             {t('comps.drawer.augments')} ({tx('Silver · Gold · Prismatic', 'Bạc · Vàng · Kim Cương')})
           </DrawerSectionTitle>
           <ul className="mt-2.5">
-            {augments.map((aug) => (
+            {ordered.map((aug) => {
+              const off = disabledIds.has(aug.apiName);
+              return (
               <li key={aug.apiName}>
                 <AugmentTooltipTrigger augmentId={aug.apiName} className="block">
                   <div className={ROW}>
-                    <img data-tooltip-hotspot src={aug.icon} alt={locName(aug)} className="cursor-help w-8 h-8 rounded-[6px] object-cover bg-[#181B22] shrink-0" />
+                    <img data-tooltip-hotspot src={aug.icon} alt={locName(aug)} className={`cursor-help w-8 h-8 rounded-[6px] object-cover bg-[#181B22] shrink-0 ${off ? 'opacity-40' : ''}`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline gap-2">
                         <span className="text-[12px] font-semibold text-white truncate">{locName(aug)}</span>
                         <span className={`text-[10px] font-semibold shrink-0 ${AUGMENT_LEVEL_TEXT[aug.tierLevel] ?? AUGMENT_LEVEL_TEXT[1]}`}>
                           {t(`aug.level.${aug.tierLevel}` as const)}
                         </span>
+                        {off && <DisabledAugmentPill className="self-center" />}
                       </div>
                       <div className="mt-0.5 text-[11px] leading-snug text-[#8B93A5] truncate">{locDesc(aug)}</div>
                     </div>
                   </div>
                 </AugmentTooltipTrigger>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       )}

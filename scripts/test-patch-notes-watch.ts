@@ -182,3 +182,31 @@ test('translator check: a stat must not change meaning across "⇒"', () => {
   assert.deepEqual(arrowUnitFlips('Máu 550 ⇒ 650', 'HP 550 ⇒ 650'), []);
   assert.deepEqual(arrowUnitFlips('1 giây ⇒ 2 giây', '1 segundo ⇒ 2 segundos'), []);
 });
+
+test('findDisabledAugments reads Riot wording, whole names only, re-enabled wins', async () => {
+  const { findDisabledAugments, nextDataText } = await import('../src/lib/articles/disabled-augments');
+  const augs = [
+    { apiName: 'A_Grace', nameEn: "Challenger's Grace" },
+    { apiName: 'A_Ritual', nameEn: 'Dark Ritual' },
+    { apiName: 'A_Infinity', nameEn: 'Infinity Protection' },
+    { apiName: 'A_Heart', nameEn: 'Heart of Steel' },
+    { apiName: 'A_Invest1', nameEn: 'Investment Strategy I' },
+    { apiName: 'A_Invest2', nameEn: 'Investment Strategy II' },
+    { apiName: 'A_Dolls', nameEn: 'Nesting Dolls' },
+    { apiName: 'A_Early', nameEn: 'Early Learnings' },
+  ];
+  // Real 18.3 / 18.5 sentences (curly apostrophe as Riot writes it)
+  const text = [
+    'AUGMENTS TEMPORARILY DISABLED We’ve also run into some issues with four Augments.',
+    'Challenger’s Grace has been temporarily disabled due to a bug. Dark Ritual has been temporarily disabled.',
+    'Early Learnings Baseline AD/AP: 5% ⇒ 3% Infinity Protection Disabled due to a bug',
+    'Heart of Steel Re-disabled due to a bug. Investment Strategy II Initial Gold: 10 ⇒ 6',
+    'Nesting Dolls has been temporarily disabled due to a bug.',
+    'OCTOBER 2ND Nesting Dolls has been re-enabled.',
+  ].join('\n');
+  assert.deepEqual(findDisabledAugments(text, augs), ['A_Grace', 'A_Ritual', 'A_Infinity', 'A_Heart']);
+  assert.deepEqual(findDisabledAugments('Investment Strategy II has been disabled.', augs), ['A_Invest2']);
+  // __NEXT_DATA__ strings are walked and their HTML stripped
+  const data = { props: { blades: [{ richText: { body: '<p><strong>Dark Ritual</strong> has been disabled.</p>' } }] } };
+  assert.deepEqual(findDisabledAugments(nextDataText(data).join('\n'), augs), ['A_Ritual']);
+});

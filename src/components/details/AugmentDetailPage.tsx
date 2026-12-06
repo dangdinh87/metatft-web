@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { DisabledAugmentNote } from '../common/disabled-augment-note';
 import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
 import {
@@ -615,6 +616,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                 {` · ${catLabel}`}
                 {syncLabel ? ` · ${syncLabel}` : ''}
               </p>
+
+              <DisabledAugmentNote apiName={aug.apiName} withLink className="mt-2 max-w-[560px]" />
 
               {/* Offered stages as one plain line; stages it never appears in are simply left out */}
               <p className="mt-2 text-[12px] text-[#8B919C]">

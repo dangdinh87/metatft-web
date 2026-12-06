@@ -10,6 +10,15 @@ import {
 } from '../src/lib/articles/article-server-data';
 import { runAutoTranslationStep } from '../src/lib/articles/auto-article-translation-step';
 import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/auto-news-pipeline';
+import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
+import {
+  handleHideComment,
+  handleListComments,
+  handlePostComment,
+  handleRiotIdCheck,
+  handleRiotIdStart,
+  type CommentsEnv,
+} from '../src/lib/comments/comments-handlers';
 import { runPatchNotesCron } from '../src/lib/articles/patch-notes-cron';
 import type { ArticleLlmConfig } from '../src/lib/articles/article-llm';
 import { getMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
@@ -457,12 +466,13 @@ app.use('*', async (c, next) => {
 // Aggregated stats change only when the 15-minute cron sync lands, so they are cached at the edge
 // (2 min) and in the browser (1 min, then served stale for 5 min while revalidating).
 const SERVER_STATUS_PATH = '/api/tft/server-status';
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH]);
+const DISABLED_AUGMENTS_PATH = '/api/tft/disabled-augments';
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH]);
 const EDGE_API_TTL_SECONDS = 120;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
 // Ladder: the answer is the D1 snapshot (cheap), so a short edge TTL keeps "updated N min ago" honest
-const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300 };
+const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600 };
 /** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
 const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
 
@@ -532,6 +542,14 @@ app.use(INSIGHTS_PATH, edgeCachedApi);
 // Registered before the Riot rate limit below: a cached ladder answers without spending a request
 app.use('/api/riot/leaderboard', edgeCachedApi);
 app.use(SERVER_STATUS_PATH, edgeCachedApi);
+app.use(DISABLED_AUGMENTS_PATH, edgeCachedApi);
+
+// Augments Riot switched off in the current patch notes (read by the patch-notes cron): pages mark them
+// "Đang tắt". One api_snapshots row, 10 min at the edge.
+app.get(DISABLED_AUGMENTS_PATH, async (c) => {
+  const snap = await readDisabledAugments(createD1Adapter(c.env.DB));
+  return c.json(snap ?? { patch: '', ids: [], sourceUrl: '' });
+});
 
 // Maintenance / incident banner. One Riot call per region + language per 5 min (edge cache). When
 // Riot can't be reached the answer is just "no notices": the banner stays hidden, nothing breaks.
@@ -1012,6 +1030,41 @@ app.get('/api/admin/assistant-chats', async (c) => {
   const days = Math.min(90, Math.max(0.01, Number(c.req.query('days')) || 7));
   const rows = await readAssistantChats(createD1Adapter(c.env.DB), Date.now() - days * 86_400_000, Number(c.req.query('limit')) || 200);
   return c.json({ ok: true, rows }, 200, { 'Cache-Control': 'no-store' });
+});
+
+// Reader comments (src/lib/comments/comments-handlers.ts): same-origin writes, Bearer ADMIN_SYNC_TOKEN for the owner
+function commentsEnv(env: WorkerEnv, requestUrl: string): CommentsEnv {
+  return {
+    db: createD1Adapter(env.DB),
+    adminToken: env.ADMIN_SYNC_TOKEN,
+    riot: () =>
+      env.RIOT_API_KEY ? new RiotApiClient({ apiKey: env.RIOT_API_KEY, tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev' }) : null,
+    telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
+    patchFallback: tftData.patchLabel,
+    siteOrigin: resolveSiteOrigin(env, requestUrl),
+  };
+}
+const commentsMeta = (c: { req: { raw: Request; header: (k: string) => string | undefined } }) => ({
+  ip: workerClientIp(c.req.raw),
+  authorization: c.req.header('authorization') ?? null,
+});
+
+app.get('/api/comments', (c) => handleListComments(new URL(c.req.url), commentsEnv(c.env, c.req.url)));
+app.post('/api/comments', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
+  const body = await c.req.json().catch(() => null);
+  return handlePostComment(body, commentsMeta(c), commentsEnv(c.env, c.req.url));
+});
+app.delete('/api/comments/:id', (c) => handleHideComment(Number(c.req.param('id')), commentsMeta(c), commentsEnv(c.env, c.req.url)));
+// Riot ID check spends the shared Riot key: same per-IP limit as profile lookups
+app.use('/api/comments/riot-id/*', riotRateLimit);
+app.post('/api/comments/riot-id/start', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
+  return handleRiotIdStart(await c.req.json().catch(() => null), commentsEnv(c.env, c.req.url));
+});
+app.post('/api/comments/riot-id/check', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
+  return handleRiotIdCheck(await c.req.json().catch(() => null), commentsEnv(c.env, c.req.url));
 });
 
 app.post('/api/assistant/report', async (c) => {
