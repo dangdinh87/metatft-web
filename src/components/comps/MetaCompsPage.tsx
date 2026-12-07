@@ -1037,7 +1037,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       <div
         ref={filterBarRef}
         data-stuck={filterStuck}
-        className="relative z-30 lg:sticky lg:top-14 py-1.5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[#0B0C10]/85 before:backdrop-blur-md before:shadow-[0_0_0_100vmax_rgba(11,12,16,0.85)] before:[clip-path:inset(0_-100vmax)] before:opacity-0 before:transition-opacity before:duration-200 data-[stuck=true]:before:opacity-100"
+        className="relative z-30 lg:sticky lg:top-14 py-1.5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[#0B0C10] before:shadow-[0_0_0_100vmax_#0B0C10] before:[clip-path:inset(0_-100vmax)] before:opacity-0 before:transition-opacity before:duration-200 data-[stuck=true]:before:opacity-100"
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
           <span className="text-[#8B919C] shrink-0" aria-hidden>

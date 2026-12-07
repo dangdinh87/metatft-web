@@ -122,6 +122,8 @@ test('level boards: share and avg place per final level, exact lineups with ≥3
   assert.equal(lv8.share, 80);
   assert.equal(lv8.games, 8);
   assert.deepEqual(lv8.variants.map((v) => [v.avgPlace, v.games]), [[2, 4], [6, 3]]);
+  // share of the same sample the games were counted in (10 boards), not of a weighted season total
+  assert.deepEqual(lv8.variants.map((v) => v.share), [40, 30]);
   assert.deepEqual(lv8.variants[0].units, ['A', 'B', 'C']);
   assert.equal(out.find((l) => l.level === 9)!.variants.length, 0);
 });

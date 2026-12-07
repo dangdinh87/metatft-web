@@ -310,6 +310,9 @@ export interface MetaComp {
   /** Final levels players end this comp at (share + avg place) and the most common lineups at each;
    *  observed only (src/lib/clustering/level-boards.ts) */
   levelBoards?: import('../lib/clustering/level-boards').LevelBoardStat[];
+  /** Boards in the analysed sample behind bisDeltas / levelBoards (gamesSampled may be the larger
+   *  recency-weighted season total, so per-build shares must divide by this one) */
+  analysedBoards?: number;
   itemDeltas?: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
   starRates?: Record<string, UnitStarStat[]>;
   /** Units on at least 80% of the comp's observed boards, most common first. Absent without a reliable sample */

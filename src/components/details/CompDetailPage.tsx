@@ -572,6 +572,12 @@ function suggestLv9CapUnits(comp: MetaComp, synergies: ActiveTrait[]): Champion[
   return scored.slice(0, 3).map(({ champ }) => champ);
 }
 
+/** "12%" / "<1%": a build's share of the boards it was counted in */
+function shareLabel(games: number, base: number): string {
+  const pct = (games / Math.max(1, base)) * 100;
+  return pct < 1 ? '<1%' : `${Math.round(pct)}%`;
+}
+
 /** Observed builds for a unit exactly as sampled; falls back to the comp's listed items (no numbers). */
 function buildUnitBisTrios(
   comp: MetaComp,
@@ -1376,12 +1382,12 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                             >
                               <PlaceDelta delta={combo.placeDelta} />
                             </span>
-                            {(comp.gamesSampled ?? 0) > 0 && (
+                            {(comp.analysedBoards ?? comp.gamesSampled ?? 0) > 0 && (
                               <span
                                 className="w-10 text-right font-mono-num text-[#8B919C]"
                                 title={tx('Share of this comp\'s games with this build', 'Tỉ lệ trận của đội hình dùng bộ đồ này')}
                               >
-                                {Math.max(1, Math.round((combo.games / (comp.gamesSampled ?? 1)) * 100))}%
+                                {shareLabel(combo.games, comp.analysedBoards ?? comp.gamesSampled ?? 1)}
                               </span>
                             )}
                           </div>

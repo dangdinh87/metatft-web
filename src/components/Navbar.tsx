@@ -564,8 +564,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       style={{ position: 'sticky', top: 0 }}
       className={`sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200 ${
+        // Solid once the page scrolls (DESIGN.md: the header is a solid band): at 80% + blur the comp
+        // rows' bright tier strips and labels showed through it
         scrolled
-          ? 'bg-[#0B0C10]/80 backdrop-blur-md'
+          ? 'bg-[#0B0C10]'
           : 'bg-transparent border-transparent'
       }`}
     >

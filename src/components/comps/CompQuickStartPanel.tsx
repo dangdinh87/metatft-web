@@ -257,13 +257,22 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     // Observed: the lineups players really end on at this level, each with its avg place
     const observed = levelStats.get(level);
     if (observed && observed.variants.length > 0) {
+      const first = new Set(observed.variants[0].units);
       return observed.variants.map((v, i) => {
         const units = placeVariant(comp, v);
+        // Two lineups often light the same traits: the later one names what it swaps in ("+ Ahri")
+        const swapIn = i > 0 ? v.units.filter((id) => !first.has(id)) : [];
+        const swapNames = swapIn
+          .map((id) => champById.get(id))
+          .map((c) => (c ? (en ? c.nameEn ?? c.name : c.name) : ''))
+          .filter(Boolean);
+        const traits = traitLine(units, en) || tx('Level {level} board', 'Bàn cờ Cấp {level}', { level });
         return {
           key: `lv-${level}-${i}`,
-          label: traitLine(units, en) || tx('Level {level} board', 'Bàn cờ Cấp {level}', { level }),
+          label: swapNames.length > 0 ? `${traits} · + ${swapNames.join(', ')}` : traits,
           units,
-          stats: { avgPlace: v.avgPlace, share: (v.games / Math.max(1, comp.gamesSampled ?? v.games)) * 100 },
+          // Share within the analysed sample the lineup was counted in (older payloads: of the level's boards)
+          stats: { avgPlace: v.avgPlace, share: v.share ?? (v.games / Math.max(1, observed.games)) * observed.share },
         };
       });
     }

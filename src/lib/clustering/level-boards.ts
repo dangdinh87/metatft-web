@@ -13,6 +13,9 @@ export interface LevelBoardVariant {
   stars: Array<1 | 2 | 3>;
   games: number;
   avgPlace: number;
+  /** % of the comp's analysed boards with exactly this lineup (same sample as `games`; the comp's
+   *  gamesSampled is the recency-weighted total of the whole set, a different, larger base) */
+  share?: number;
 }
 
 export interface LevelBoardStat {
@@ -88,6 +91,7 @@ export function computeLevelBoards(boards: ReadonlyArray<LevelBoardInput>): Leve
           stars: units.map((id) => modeStar(l.stars.get(id) ?? [])),
           games: l.places.length,
           avgPlace: round2(avg(l.places)),
+          share: round1((l.places.length / boards.length) * 100),
         };
       })
       .sort((a, b) => a.avgPlace - b.avgPlace);
