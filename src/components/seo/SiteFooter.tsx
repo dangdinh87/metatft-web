@@ -271,7 +271,7 @@ export const SiteFooter: React.FC = () => {
         <FooterLobby />
       </div>
       {/* Compact main block: brand + community, four columns, then the language picker */}
-      <div ref={mainRef} className="max-w-[1120px] mx-auto px-3 sm:px-5 pt-10">
+      <div ref={mainRef} className="max-w-[1280px] mx-auto px-3 sm:px-5 pt-10">
         <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
           <div className={`min-w-0 ${reveal(mainState, 0).className}`} style={reveal(mainState, 0).style}>
             <a href={tierListHref} onClick={(e) => followFooterLink(e, tierListHref)} className="inline-block">

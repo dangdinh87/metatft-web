@@ -53,7 +53,7 @@ const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-[11px] h-[11px]',
-  sm9: 'w-[14px] h-[14px]',
+  sm9: 'w-4 h-4',
   sm: 'w-[13px] h-[13px]',
   md: 'w-[15px] h-[15px]',
   lg: 'w-[18px] h-[18px]',
@@ -69,7 +69,9 @@ const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
 
 const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 max-w-[38px]',
-  sm9: 'w-[46px] max-w-[48px]',
+  // 58px label under a 52px slot (bleeds 3px into each 4px gap). Names render at the site's 12px type floor
+  // (index.css), so one-word names ("Renekton", "Malzahar") fit; two-word ones truncate with a tooltip
+  sm9: 'w-[58px] max-w-[58px] -mx-[3px] tracking-[-0.2px]',
   sm: 'w-11 max-w-[46px]',
   md: 'w-13 max-w-[54px]',
   lg: 'w-16 max-w-[64px]',

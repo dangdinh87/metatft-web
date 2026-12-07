@@ -569,7 +569,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-transparent border-transparent'
       }`}
     >
-      <div className="max-w-[1120px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
         {/* Left: Commanding Esports Brand Lockup + Primary Navigation */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3.5 h-full min-w-0">
           <button
@@ -697,7 +697,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
       {renderNav(
-        `relative max-w-[1120px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row ${inlineNav ? 'xl:hidden' : ''}`,
+        `relative max-w-[1280px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row ${inlineNav ? 'xl:hidden' : ''}`,
         'nav-active-indicator-row',
         rowNavRef
       )}

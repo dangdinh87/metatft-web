@@ -840,7 +840,17 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Ranked games behind the numbers. Without any (a new set on its bundled PBE preview, source
   // 'bootstrap') there is no "updated N min ago" and nothing to split by rank.
   const hasRankedSample = (syncStatus?.matchesSampled ?? 0) > 0 && syncStatus?.source !== 'bootstrap';
-  const updatedLabel = hasRankedSample ? formatTimeAgo(syncStatus?.lastSyncAt, lang, nowTick) : null;
+  // When the tier list itself was computed (newest comp build), not when matches were last crawled: the
+  // crawl ran every 10 min while the comp build was stuck for days, and the label said "9 phút trước".
+  const builtAt = useMemo(() => {
+    let max = 0;
+    for (const c of comps) {
+      const t = c.isLiveClustered && c.updatedAt ? Date.parse(c.updatedAt) : NaN;
+      if (Number.isFinite(t) && t > max) max = t;
+    }
+    return max > 0 ? new Date(max).toISOString() : syncStatus?.lastSyncAt;
+  }, [comps, syncStatus?.lastSyncAt]);
+  const updatedLabel = hasRankedSample ? formatTimeAgo(builtAt, lang, nowTick) : null;
   // Disabled only on the default "all ranks" view once the status is known: a picked rank with no
   // games keeps the picker so the user can switch back
   const rankFilterDisabled =
@@ -1335,12 +1345,13 @@ interface CompLedgerRowProps {
 }
 
 /** Shared column layout so the table header and every comp row line up. */
-// Name/traits column takes the slack, units get a fixed 468px (fits 10 tiles + divider), stats stay auto.
-// The full table needs ~1150px (240 + 468 + 388 + gaps + padding), so it starts at xl (1280px).
+// Name/traits column takes the slack, units get a fixed 560px (10 tiles of 52px + group gap; a longer lineup
+// scrolls inside its column, never over the stats), stats stay auto. The page is 1280px wide, so the full table
+// fits a 1366px screen and a 1536px one (Windows 125%) after the 17px Windows scrollbar.
 // From lg (1024px) name and units share a line and the stat strip spans below; under lg each row
 // stacks: name, units, stats.
 const COMP_ROW_GRID =
-  'grid grid-cols-1 lg:grid-cols-[minmax(240px,1fr)_500px] xl:grid-cols-[minmax(240px,1fr)_500px_auto] items-center gap-x-4 gap-y-2';
+  'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(200px,1fr)_560px_auto] items-center gap-x-4 gap-y-2';
 const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 /** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
@@ -1422,7 +1433,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       // Hover only adds the gold ring and a faint fill lift; it never changes the content's colours.
       // From lg up, rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights),
       // which is what keeps the open/close height animation cheap with ~50 rows on the page.
-      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_157px] xl:[contain-intrinsic-size:auto_115px]${
+      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_132px] xl:[contain-intrinsic-size:auto_104px] ${
         isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
       }`}
     >
@@ -1489,11 +1500,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
               </h2>
             </CompPeekTrigger>
-            {/* Up to two lines of trait crests; extras collapse into "+N" */}
-            {/* As many crests as the column fits; the rest collapse into "+N" (measured, never clipped) */}
+            {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
+                Two lines made every row ~40px taller than the big sites' 100px rows. */}
             <FittedTraitRow
               className="mt-1.5"
-              maxRows={2}
+              maxRows={1}
               items={activeSynergies.map((syn, i) => (
                 <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
                   <TraitBadge activeTrait={syn} mini className="shrink-0" />
@@ -1532,7 +1543,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         </div>
 
         {/* Lineup: Core | Flex */}
-        <div className="flex items-end gap-4 overflow-x-auto xl:overflow-visible min-w-0">
+        <div className="flex items-end gap-3 overflow-x-auto overflow-y-hidden scroll-row min-w-0">
           {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
           <div className="shrink-0">
             <div className="mb-0.5 text-[11px] text-[#8B919C]">

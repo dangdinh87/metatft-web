@@ -810,7 +810,7 @@ export function App() {
         onOpenCommandPalette={() => setCmdOpen(true)}
       />
 
-      <main className="flex-1 max-w-[1120px] w-full mx-auto px-3 sm:px-5 py-4">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-3 sm:px-5 py-4">
         <ErrorBoundary
           key={
             detailRoute

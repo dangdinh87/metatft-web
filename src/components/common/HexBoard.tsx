@@ -64,7 +64,7 @@ function keyUnits(units: BoardUnit[]): KeyedUnits {
 
 /**
  * Phone hex width (px) that fits the space the board's host gives it: a row spans 7.5 hexes plus
- * 6.5 phone gaps of 4px, inside the board's own horizontal padding. From sm up the hexes have fixed
+ * 6.5 phone gaps of 3px, inside the board's own horizontal padding. From sm up the hexes have fixed
  * sizes and ignore --hx, so this only matters below 640px. Null until measured.
  */
 function useFittedHexWidth(gridRef: React.RefObject<HTMLDivElement | null>, cap: number): number | null {
@@ -80,7 +80,8 @@ function useFittedHexWidth(gridRef: React.RefObject<HTMLDivElement | null>, cap:
       const room =
         host.clientWidth - px(hs.paddingLeft) - px(hs.paddingRight) - px(bs.paddingLeft) - px(bs.paddingRight);
       if (room <= 0) return;
-      const next = Math.floor(Math.min(cap, (room - 6.5 * 4) / 7.5) * 10) / 10;
+      // A row spans 7.5 hexes + 6.5 gaps of 3px (the phone --hg)
+      const next = Math.floor(Math.min(cap, (room - 6.5 * 3) / 7.5) * 10) / 10;
       setHx((prev) => (prev === next ? prev : next));
     };
     measure();
@@ -172,7 +173,7 @@ const UnitStars: React.FC<{ stars: number; pop: boolean }> = ({ stars, pop }) =>
       initial={pop && settled.current ? { scale: 1.6, opacity: 0.4 } : false}
       animate={{ scale: 1, opacity: 1 }}
       transition={POP_SPRING}
-      className={`absolute top-0 left-1/2 -translate-x-1/2 z-20 text-[10px] leading-none tracking-[1px] font-bold whitespace-nowrap pointer-events-none ${
+      className={`absolute -top-[7px] left-1/2 -translate-x-1/2 z-20 text-[10px] leading-none tracking-[1px] font-bold whitespace-nowrap pointer-events-none ${
         stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'
       }`}
       style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 2px #000' }}
@@ -189,7 +190,9 @@ const UnitItems: React.FC<{ items: string[]; pop: boolean; locName: (entity?: { 
 }) => {
   const settled = useSettled();
   return (
-    <div className="absolute bottom-[2px] z-20 flex items-center justify-center gap-[2px]">
+    // Inside the hex's lower body: icons are 27% of the hex width and start at 54% of its height, so
+    // their bottom edge (77%) is where the hex is still 90% wide — the row (81% + 4px) always fits
+    <div className="absolute top-[54%] left-1/2 -translate-x-1/2 z-20 flex items-center justify-center gap-[2px]">
       {items.slice(0, 3).map((itemId, idx) => {
         const it = itemById.get(itemId);
         if (!it) return null;
@@ -198,7 +201,7 @@ const UnitItems: React.FC<{ items: string[]; pop: boolean; locName: (entity?: { 
             <motion.img
               src={it.icon}
               alt={locName(it)}
-              className="w-[14px] h-[14px] rounded-[3px] bg-[#111318] object-cover"
+              className="w-[calc(var(--hw)*0.27)] h-[calc(var(--hw)*0.27)] rounded-[3px] bg-[#111318] object-cover ring-1 ring-black/70"
               initial={pop && settled.current ? { scale: 0.3, opacity: 0 } : false}
               animate={{ scale: 1, opacity: 1 }}
               transition={POP_SPRING}
@@ -250,20 +253,20 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   const unitAt = (row: number, col: number) =>
     units.find((u) => u.row === row && u.col === col);
 
-  // Exact 0.5 * (hexWidth + gap) odd-row honeycomb stagger
-  // Below 640px the hex width is fluid (--hx, set on the root) so seven hexes plus the odd-row
-  // stagger fit a phone: a row spans 7.5 hexes + 6.5 gaps. From sm up the sizes are fixed.
-  const hexW = compact ? 'w-[var(--hx)] sm:w-[48px]' : 'w-[var(--hx)] sm:w-[56px] xl:w-[60px]';
-  const hexH = compact
-    ? 'h-[calc(var(--hx)*1.136)] sm:h-[54px]'
-    : 'h-[calc(var(--hx)*1.125)] sm:h-[64px] xl:h-[68px]';
-  // Odd rows shift by half a hex plus half the gap (gap-1 = 4px on phones, gap-2 = 8px from sm).
-  const oddOffset = compact
-    ? 'ml-[calc(var(--hx)/2+2px)] sm:ml-[28px]'
-    : 'ml-[calc(var(--hx)/2+2px)] sm:ml-[32px] xl:ml-[34px]';
-  // Rows sit almost a full hex apart (not the tight 75% honeycomb): the items tucked into a hex's
-  // bottom must clear the stars on the top tip of the hexes in the row below.
-  const rowOverlap = '-mt-[2px]';
+  // True honeycomb, the way MetaTFT / Blitz draw it. Every hex is a regular pointy-top hexagon:
+  // height = width × 1.1547 (2/√3). Neighbours in a row sit one gap apart; odd rows shift half a pitch;
+  // rows overlap by the hexes' top/bottom quarter so the diagonal gap equals the side gap:
+  //   row pitch = 0.75 × height + 0.866 × gap  →  margin-top = 0.866 × gap − 0.2887 × width.
+  // --hw (hex width) and --hg (gap) drive it all; below 640px --hw follows --hx (fitted to the space).
+  // Stars sit just above the top tip (in the notch between the two hexes above) and items inside the
+  // hex's lower body, so nothing pokes into a neighbour and rows can lock together.
+  const sizeVars = compact
+    ? '[--hw:var(--hx)] sm:[--hw:48px] [--hg:3px] sm:[--hg:5px]'
+    : '[--hw:var(--hx)] sm:[--hw:56px] xl:[--hw:60px] [--hg:3px] sm:[--hg:5px]';
+  const hexW = 'w-[var(--hw)]';
+  const hexH = 'h-[calc(var(--hw)*1.1547)]';
+  const oddOffset = 'ml-[calc((var(--hw)+var(--hg))/2)]';
+  const rowOverlap = 'mt-[calc(var(--hg)*0.866_-_var(--hw)*0.2887)]';
   // The vw guess can't know how much padding the page wraps around the board (the comp page nests
   // two padded wells), so the hex width is re-fitted to the real space the board's host leaves.
   const gridRef = useRef<HTMLDivElement>(null);
@@ -309,11 +312,11 @@ export const HexBoard: React.FC<HexBoardProps> = ({
   };
 
   const hexGrid = (
-    <div ref={gridRef} className="relative z-10 inline-flex flex-col items-start select-none" style={fluidHex}>
+    <div ref={gridRef} className={`relative z-10 inline-flex flex-col items-start select-none ${sizeVars}`} style={fluidHex}>
       {ROWS.map((row) => (
         <div
           key={row}
-          className={`flex items-center gap-1 sm:gap-2 ${row > 0 ? rowOverlap : ''} ${
+          className={`flex items-center gap-[var(--hg)] ${row > 0 ? rowOverlap : ''} ${
             row % 2 === 1 ? oddOffset : ''
           }`}
         >
@@ -369,14 +372,14 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                   isSelected
                     ? 'bg-[#FFB93B]/30'
                     : interactive
-                      ? 'bg-[#16303A]/80 group-hover/hex:bg-[#1F4552]/90 group-data-[drop]/hex:bg-[#2CEAA3]/30'
-                      : 'bg-[#16303A]/72'
+                      ? 'bg-[#22262E] group-hover/hex:bg-[#2C313B] group-data-[drop]/hex:bg-[#2CEAA3]/30'
+                      : 'bg-[#1E2128]'
                 }`}
               >
                 {interactive && (
                   <span
                     className={`relative z-10 text-[12px] leading-none font-mono-num transition-colors pointer-events-none ${
-                      isSelected ? 'text-[#FFB93B]' : 'text-[#5FA9A6]/60 group-hover/hex:text-[#7FE3D2]'
+                      isSelected ? 'text-[#FFB93B]' : 'text-[#6B7280] group-hover/hex:text-[#D1D5DB]'
                     }`}
                   >
                     +
@@ -545,21 +548,14 @@ export const HexBoard: React.FC<HexBoardProps> = ({
     );
   }
 
+  // Flat board, like MetaTFT / Blitz: one dark panel, neutral empty hexes, the units' cost frames carry
+  // the colour. (The faded arena photo + teal hexes behind the units read as noise and hid the grid.)
   return (
     <div
-      className={`rounded-[10px] bg-[#0A141C] overflow-hidden relative inline-flex flex-col items-center justify-center select-none ${
-        compact ? 'px-3 py-3' : 'px-3.5 sm:px-4 py-3.5'
+      className={`rounded-[10px] bg-[#111419] relative inline-flex flex-col items-center justify-center select-none ${
+        compact ? 'px-3 pt-4 pb-3' : 'px-3.5 sm:px-4 pt-5 pb-4'
       } ${className}`}
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-cover bg-center opacity-55 pointer-events-none"
-        style={{ backgroundImage: "url('/art/tft-arena-stage.jpg')" }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,22,30,0.48)_0%,rgba(9,11,16,0.82)_85%)] pointer-events-none"
-      />
       {hexGrid}
     </div>
   );
