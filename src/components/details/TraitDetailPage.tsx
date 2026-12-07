@@ -18,6 +18,7 @@ import type { DetailPageCommonProps } from './detailTypes';
 import { TraitBreakpointsPanel } from './trait-page/trait-breakpoints-panel';
 import { traitCompStats } from './trait-page/trait-comp-stats';
 import { buildTraitBoardLayout, CORE_ORIGIN_NAMES, getTraitKind, parseTraitDesc } from './trait-page/trait-detail-helpers';
+import { traitScoreTable } from '../../lib/trait-desc-lines';
 import { TraitMembersPanel } from './trait-page/trait-members-panel';
 
 /**
@@ -112,6 +113,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
 
   const name = locName(trait);
   const { intro, effectTexts } = parseTraitDesc(locDesc(trait), trait.effects.length);
+  const scoreTable = traitScoreTable(locDesc(trait));
   const kindLabel = kind === 'origin' ? t('db.traitOrigin') : kind === 'class' ? t('db.traitClass') : t('db.traitUnique');
   const topStyle = trait.effects.reduce((best, e) => Math.max(best, e.style), 1);
   const emblemParts = emblem?.composition.map((c) => itemById.get(c)).filter((x): x is TftItem => Boolean(x)) ?? [];
@@ -180,6 +182,14 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
                 // A one-line unique trait reads "(1) …": the count adds nothing here
                 <p key={i}>{l.replace(/^\(\d+\)\s*/, '')}</p>
               ))}
+              {scoreTable && (
+                <p>
+                  <span className="font-semibold text-[#E5E7EB]">
+                    {scoreTable.label === 'High Scores' ? tx('High scores', 'Mốc kỷ lục') : scoreTable.label}:
+                  </span>{' '}
+                  <span className="font-mono-num">{scoreTable.values.join(' · ')}</span>
+                </p>
+              )}
             </div>
           )}
         </div>

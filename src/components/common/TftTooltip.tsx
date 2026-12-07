@@ -30,6 +30,7 @@ import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
 import { traitTierFill } from '../primitives/TraitTierChip';
 import { UnlockConditionCallout } from './unlock-condition-callout';
+import { cleanTraitDescLines } from '../../lib/trait-desc-lines';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
 
@@ -1234,28 +1235,7 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
 
     // The dataset has no structured per-breakpoint text. Several traits ship their
     // description as "intro + one line per breakpoint"; pair only when that shape is clean.
-    // CDragon text arrives with its numeric variables stripped ("% (SMPT) , +% (SMPT)").
-    // Drop orphan "%" tokens, and treat digit-less breakpoint lines as empty templates.
-    const cleanLine = (l: string) => l.replace(/(^|\s)%(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim();
-    // Riot's text also carries in-game counters and score tables ("Current Score: ?", "High Scores:",
-    // a column of numbers) and sometimes repeats the intro as "(1) …": none of that helps on a website.
-    const isNumbers = (l: string) => /^[\d\s.,%+-]+$/.test(l);
-    const isNoise = (l: string, next: string | undefined) =>
-      isNumbers(l) || // bare numbers (score tables)
-      /\?\s*$/.test(l) || // live counters with no value outside a game ("Current Score: ?")
-      (/:\s*$/.test(l) && next !== undefined && isNumbers(next)); // a label heading a column of numbers ("High Scores:")
-    const words = (l: string) => new Set(l.toLowerCase().replace(/^\(\d+\)\s*/, '').split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
-    const nearDuplicate = (a: string, b: string) => {
-      const wa = words(a);
-      const wb = words(b);
-      if (wa.size === 0 || wb.size === 0) return false;
-      let shared = 0;
-      for (const w of wa) if (wb.has(w)) shared++;
-      return shared / Math.min(wa.size, wb.size) >= 0.6;
-    };
-    const descLines = (traitDesc ? traitDesc.split(/\n+/).map((s) => cleanLine(s)).filter(Boolean) : [])
-      .filter((l, i, arr) => !isNoise(l, arr[i + 1]))
-      .filter((l, i, arr) => i === 0 || !nearDuplicate(arr[0], l));
+    const descLines = cleanTraitDescLines(traitDesc);
     const tailLines = descLines.slice(1);
     const tailIsTemplateOnly = tailLines.length > 0 && tailLines.every((l) => !/\d/.test(l));
     const pairable =

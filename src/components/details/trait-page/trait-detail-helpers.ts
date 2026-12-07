@@ -4,6 +4,7 @@
  */
 import { itemById, resolveCanonicalItemId } from '../../../data/gameData';
 import { traitKind } from '../../../lib/trait-kind';
+import { cleanTraitDescLines } from '../../../lib/trait-desc-lines';
 import type { BoardUnit, Champion, Trait } from '../../../types/tft';
 
 export function formatBreakpointRange(minUnits: number, maxUnits: number): string {
@@ -15,22 +16,17 @@ export function formatBreakpointRange(minUnits: number, maxUnits: number): strin
  * Dataset trait text ships with its numeric variables stripped
  * ("% (SMPT) , +% (SMPT) mỗi lần thi triển"). Keep the intro line, and pair one
  * effect line per breakpoint only when that shape is clean. Otherwise the caller
- * falls back to the unit range ("2–3 tướng").
+ * falls back to the unit range ("2–3 tướng"). Score tables and a "(1) …" repeat of the intro are
+ * dropped (shared with the tooltip).
  */
 export function parseTraitDesc(
   desc: string,
   effectCount: number
 ): { intro: string[]; effectTexts: string[] } {
-  const cleanLine = (l: string) =>
-    l.replace(/(^|\s)%(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim();
-  const lines = desc
-    .split(/\n+/)
-    .map((l) => l.trim())
-    .filter((l) => l && !/[:：]\s*[,;%][,;\s%]*$/.test(l))
-    .map(cleanLine)
-    .filter(Boolean);
+  const lines = cleanTraitDescLines(desc, (l) => !/[:：]\s*[,;%][,;\s%]*$/.test(l));
   const tail = lines.slice(1);
-  const tailIsTemplateOnly = tail.length > 0 && tail.every((l) => !/\d/.test(l));
+  // Digit-less breakpoint lines are empty templates, but a unique trait's extra lines are prose
+  const tailIsTemplateOnly = effectCount >= 2 && tail.length > 0 && tail.every((l) => !/\d/.test(l));
   const pairable =
     !tailIsTemplateOnly &&
     effectCount >= 2 &&
