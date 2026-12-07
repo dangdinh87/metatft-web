@@ -127,7 +127,7 @@ const vi: SeoCopy = {
   game: 'ĐTCL',
   tabLabel: { comps: 'Đội hình Meta', explorer: 'Thống kê', builder: 'Xếp đội hình', players: 'Tra cứu kỳ thủ', database: 'Dữ liệu', tools: 'Công cụ' },
   tabTitle: ({ patch, set }) => ({
-    comps: `MetaTFT - Đội Hình Meta TFT & ĐTCL Mùa ${set} Mạnh Nhất (${patch})`,
+    comps: `Đội Hình ĐTCL Mùa ${set} Mạnh Nhất ${patch} – Meta TFT`,
     explorer: `Thống kê tướng, trang bị, lõi ĐTCL ${patch}`,
     builder: `Xếp Đội Hình ĐTCL Mùa ${set} – Team Builder TFT`,
     players: 'Tra cứu ĐTCL – Lịch sử đấu & hồ sơ kỳ thủ TFT',
@@ -135,7 +135,7 @@ const vi: SeoCopy = {
     tools: 'Công cụ ĐTCL: tính xác suất roll, phân tích lõi',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Đội hình Meta TFT & ĐTCL Mùa ${set} mạnh nhất hôm nay: hạng trung bình, tỉ lệ Top 4, cách lên đồ chuẩn, Lõi Công Nghệ và tộc hệ của từng đội hình.`,
+    comps: `Top đội hình ĐTCL Mùa ${set} mạnh nhất hôm nay (${patch}), cập nhật mỗi ngày: hạng trung bình, tỉ lệ Top 4, cách lên đồ chuẩn, Lõi Công Nghệ và tộc hệ của từng đội hình.`,
     explorer: `Thống kê tướng, trang bị và tộc hệ ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank. Có mô tả đầy đủ các lõi nâng cấp.`,
     builder: 'Công cụ xếp đội hình ĐTCL trực quan: kéo thả tướng lên bàn cờ, xem tộc hệ kích hoạt, ghép trang bị và chia sẻ đội hình bằng một đường link.',
     players: 'Tra cứu hồ sơ kỳ thủ ĐTCL theo Riot ID: rank, lịch sử 20 trận gần nhất, đội hình hay chơi và phân tích điểm yếu.',
@@ -151,7 +151,7 @@ const vi: SeoCopy = {
   traits: 'Tộc / Hệ',
   craftableItems: 'Trang bị ghép',
   gold: (n) => `${n} vàng`,
-  unitTitle: (n, { set }) => `${n} TFT Mùa ${set}: Đồ Chuẩn, Đội Hình, Kỹ Năng`,
+  unitTitle: (n, { set }) => `${n} ĐTCL Mùa ${set}: Lên Đồ Chuẩn & Đội Hình Mạnh`,
   unitH1: (n, { set }) => `${n} – tướng ĐTCL Mùa ${set}`,
   unitIntro: (n, cost, tr, { set }) => `${n} là tướng ${cost} vàng trong ĐTCL Mùa ${set}${tr.length ? `, thuộc tộc hệ ${list(tr)}` : ''}.`,
   recommendedItems: 'Trang bị đề xuất',
@@ -187,7 +187,7 @@ const en: SeoCopy = {
   game: 'TFT',
   tabLabel: { comps: 'Meta comps', explorer: 'Stats', builder: 'Team builder', players: 'Player lookup', database: 'Database', tools: 'Tools' },
   tabTitle: ({ patch, set }) => ({
-    comps: `MetaTFT.cc – Best TFT Comps Set ${set} Meta Tier List (${patch})`,
+    comps: `Best TFT Comps & Meta Tier List Set ${set} (${patch})`,
     explorer: `TFT ${patch} Stats: Champions, Items, Augments`,
     builder: `TFT Team Builder – Set ${set} Comp Planner`,
     players: 'TFT Player Lookup – Match History & Profiles',
@@ -195,7 +195,7 @@ const en: SeoCopy = {
     tools: 'TFT Tools: Rolldown Odds & Augment Coach',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Best TFT comps for patch ${patch}: average placement, top 4 rate, item builds and positioning for every comp.`,
+    comps: `Best TFT comps and Set ${set} meta tier list for patch ${patch}, updated daily: average placement, top 4 rate, item builds, augments and positioning for every comp.`,
     explorer: `TFT ${patch} stats for champions, items and traits: average placement and top 4 rate by region and rank. Every augment is listed with its description.`,
     builder: 'Visual TFT team builder: drag champions onto the board, see active traits, plan items and share your comp with one link.',
     players: 'Look up any TFT player by Riot ID: rank, last 20 matches, favourite comps and improvement tips.',
@@ -211,7 +211,7 @@ const en: SeoCopy = {
   traits: 'Traits',
   craftableItems: 'Craftable items',
   gold: (n) => `${n} gold`,
-  unitTitle: (n, { patch }) => `${n} TFT ${patch} Build: Items, Traits, Ability`,
+  unitTitle: (n, { set }) => `${n} TFT Set ${set} Build: Best Items & Comps`,
   unitH1: (n, { set }) => `${n} – TFT Set ${set} champion`,
   unitIntro: (n, cost, tr, { set }) => `${n} is a ${cost}-cost champion in TFT Set ${set}${tr.length ? ` with the ${list(tr)} traits` : ''}.`,
   recommendedItems: 'Recommended items',

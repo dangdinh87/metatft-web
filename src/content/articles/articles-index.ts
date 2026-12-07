@@ -343,6 +343,19 @@ const ENTRIES: ArticleMeta[] = [
     tags: ['Mùa 19', 'hướng dẫn', 'tộc/hệ', 'K/DA', 'True Damage'],
     sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Lịch Trình Phát Triển ĐTCL: Nhạc Hội Muôn Màu (Riot Games, YouTube)', url: 'https://www.youtube.com/watch?v=wJT7IFCofN8' }],
   },
+  {
+    slug: 'cach-len-do-dtcl-mua-19',
+    title: 'Cách lên đồ ĐTCL Mùa 19: trang bị theo vai tướng sau bản 19.1',
+    description:
+      'Cách lên đồ ĐTCL Mùa 19 cho xạ thủ, pháp sư, đấu sĩ và tướng đỡ đòn: công thức ghép, món nên ưu tiên và các trang bị đổi cách dùng ở bản 19.1.',
+    category: 'guide',
+    publishedAt: '2026-12-08',
+    cover: '/art/news/ban-cap-nhat-dtcl-19-1.webp',
+    coverLabel: 'Cách lên đồ Mùa 19',
+    patch: '19.1',
+    tags: ['hướng dẫn', 'Mùa 19', 'trang bị', 'lên đồ'],
+    sources: [{ title: 'Đấu Trường Chân Lý - Bản Cập Nhật 19.1 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-19-1/` }],
+  },
 ];
 
 /** Bodies load on demand (separate chunks in the browser, inlined in the Worker bundle). */
@@ -372,6 +385,7 @@ const BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   'lich-trinh-phat-trien-dtcl-mua-19': () => import('./posts/lich-trinh-phat-trien-dtcl-mua-19'),
   'cach-mo-khoa-tuong-dtcl-mua-19': () => import('./posts/cach-mo-khoa-tuong-dtcl-mua-19'),
   'toc-he-mua-19-co-che-dac-biet': () => import('./posts/toc-he-mua-19-co-che-dac-biet'),
+  'cach-len-do-dtcl-mua-19': () => import('./posts/cach-len-do-dtcl-mua-19'),
 };
 
 const orderDate = (a: ArticleMeta) => a.coversDate || a.publishedAt;
