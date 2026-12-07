@@ -243,18 +243,29 @@ export async function getLatestPatch(db: DbAdapter, region: string, setNumber: n
 /** A stored board plus the patch of its match (the patch-impact stats group boards by it). */
 export type ParticipantWithPatch = ParticipantRow & { patch?: string | null };
 
-export async function getParticipantsForRegion(
+/** Matches whose boards are read per D1 query: ≤ 90 bound parameters, ~20 KB of boards_json each ≈ 2 MB */
+const BOARD_PAGE_MATCHES = 90;
+
+/**
+ * Newest boards of a region, yielded one page (≤ 90 matches) at a time, at most `limit` boards in all.
+ *
+ * One query returning every boards_json broke once the sample grew: 6,000 matches × ~20 KB is ~118 MB,
+ * past D1's 50 MB result cap ("D1 query result exceeded the maximum response size limit", VN2 07/12).
+ * So: one small ordered query for the ids, then the boards by primary key in pages. The caller parses
+ * each page before asking for the next, so the raw JSON of the whole sample is never held at once.
+ */
+export async function* iterateRegionBoardPages(
   db: DbAdapter,
   region: string,
   limit = 4000,
   scope?: MatchScope
-): Promise<ParticipantWithPatch[]> {
+): AsyncGenerator<ParticipantWithPatch[]> {
   await db.ensureInitialized();
   const f = buildScopeFilter(scope);
   const rm = regionPredicate('m', region);
   // Newest matches first, 8 boards each
-  const rows = await db.queryAll<{ match_id: string; region: string; patch: string | null; boards_json: string }>(
-    `SELECT m.match_id, m.region, m.patch, b.boards_json
+  const ids = await db.queryAll<{ match_id: string; region: string; patch: string | null }>(
+    `SELECT m.match_id, m.region, m.patch
      FROM matches m
      JOIN match_boards b ON b.match_id = m.match_id${f.join}
      WHERE ${rm.sql}${f.sql}
@@ -262,11 +273,25 @@ export async function getParticipantsForRegion(
      LIMIT ?`,
     [...rm.params, ...f.params, Math.ceil(limit / 8)]
   );
-  const out: ParticipantWithPatch[] = [];
-  for (const r of rows) {
-    for (const b of expandBoards(r.match_id, r.region, r.boards_json)) out.push({ ...b, patch: r.patch });
+  let left = limit;
+  for (let i = 0; i < ids.length && left > 0; i += BOARD_PAGE_MATCHES) {
+    const part = ids.slice(i, i + BOARD_PAGE_MATCHES);
+    const rows = await db.queryAll<{ match_id: string; boards_json: string }>(
+      `SELECT match_id, boards_json FROM match_boards WHERE match_id IN (${part.map(() => '?').join(',')})`,
+      part.map((r) => r.match_id)
+    );
+    const json = new Map(rows.map((r) => [r.match_id, r.boards_json]));
+    const page: ParticipantWithPatch[] = [];
+    // Keep the newest-first order of the id query
+    for (const m of part) {
+      const boardsJson = json.get(m.match_id);
+      if (!boardsJson) continue;
+      for (const b of expandBoards(m.match_id, m.region, boardsJson)) page.push({ ...b, patch: m.patch });
+    }
+    if (page.length > left) page.length = left;
+    left -= page.length;
+    if (page.length > 0) yield page;
   }
-  return out.slice(0, limit);
 }
 
 /* ==================== FULL-LADDER CRAWLER STATE ==================== */

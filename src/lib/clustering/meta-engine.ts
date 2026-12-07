@@ -42,7 +42,7 @@ import {
   getCachedPlayerRow,
   getHighEloRosterInfo,
   getLadderCursor,
-  getParticipantsForRegion,
+  iterateRegionBoardPages,
   getRegionCounts,
   getLadderCursorState,
   getRegionEntityStats,
@@ -664,6 +664,15 @@ function parseStoredParticipants(rows: ParticipantWithPatch[]): ParsedBoardRecor
   return out;
 }
 
+/** The analysed sample, parsed page by page so only one page of raw boards_json is in memory at a time */
+async function loadAnalysisBoards(db: DbAdapter, region: StatsRegion, scope: MatchScope): Promise<ParsedBoardRecord[]> {
+  const out: ParsedBoardRecord[] = [];
+  for await (const page of iterateRegionBoardPages(db, region, ANALYSIS_BOARD_LIMIT, scope)) {
+    for (const b of parseStoredParticipants(page)) out.push(b);
+  }
+  return out;
+}
+
 function computeClusterMetricsForBoards(
   boards: ParsedBoardRecord[],
   totalBoardsInRegion: number,
@@ -1066,8 +1075,12 @@ const MIN_GAMES_FOR_A = 40;
 /** Analyse the last N days once they hold enough matches, otherwise the whole set */
 const ANALYSIS_WINDOW_DAYS = 7;
 const MIN_WINDOW_MATCHES = 300;
-/** Boards loaded per rebuild (8 per match → ~6,000 most recent matches) */
-const ANALYSIS_BOARD_LIMIT = 48_000;
+/**
+ * Boards loaded per rebuild (8 per match → the 2,000 most recent matches). Bounded by Worker memory
+ * (128 MB): a parsed board takes ~3.6 KB of heap (measured on VN2 boards, 07/12), so 16k ≈ 57 MB.
+ * 48k (~171 MB) only ever worked while servers held fewer games, then failed every rebuild.
+ */
+const ANALYSIS_BOARD_LIMIT = 16_000;
 /** Below this many analysed matches, hand-authored archetypes without live boards are still listed (flagged) */
 const MIN_MATCHES_TO_DROP_UNSEEN_ARCHETYPES = 100;
 
@@ -1167,16 +1180,16 @@ export async function rebuildRegionAnalytics(
   bracket: RankBracket = DEFAULT_RANK_BRACKET
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
   const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
-  const [counts, totals, rawParticipants] = await Promise.all([
+  const [counts, totals, boards] = await Promise.all([
     countRegion(db, region, scope),
     countRegion(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
-    getParticipantsForRegion(db, region, ANALYSIS_BOARD_LIMIT, scope),
+    loadAnalysisBoards(db, region, scope),
   ]);
 
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
 
-  if (rawParticipants.length === 0) {
+  if (boards.length === 0) {
     const seeded = META_COMPS.map((c) => enrichSeededCompFallback(c)).sort(compareCompsForTierList);
     const sync: MetaSyncStatus = {
       region,
@@ -1191,7 +1204,6 @@ export async function rebuildRegionAnalytics(
     return { comps: seeded, sync };
   }
 
-  const boards = parseStoredParticipants(rawParticipants);
   const totalBoards = boards.length;
   const byCluster = new Map<string, ParsedBoardRecord[]>();
   for (const b of boards) {
@@ -1787,14 +1799,13 @@ export async function computeEntityStats(
   }
 
   const { scope } = await resolveAnalysisScope(db, region, bracket);
-  const [rawParticipants, sync] = await Promise.all([
-    getParticipantsForRegion(db, region, ANALYSIS_BOARD_LIMIT, scope),
+  const [boards, sync] = await Promise.all([
+    loadAnalysisBoards(db, region, scope),
     getMetaSyncStatus(db, region, bracket),
   ]);
 
-  if (rawParticipants.length === 0) return { rows: [], sync };
+  if (boards.length === 0) return { rows: [], sync };
 
-  const boards = parseStoredParticipants(rawParticipants);
   const rows = computeEntityStatsFromBoards(boards, params.type, { withUnit, withTrait, withItem });
   return { rows, sync };
 }
