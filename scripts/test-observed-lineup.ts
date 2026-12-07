@@ -1,0 +1,127 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  buildObservedLineup,
+  medianBoardSize,
+  observedUnitItems,
+  observedUnitStars,
+  type ObservedUnitStats,
+} from '../src/lib/clustering/observed-lineup';
+
+const st = (count: number, items: Record<string, number> = {}, stars: ObservedUnitStats['stars'] = { 2: count }, hexes = [{ row: 3, col: 3 }]): ObservedUnitStats => ({
+  count,
+  stars,
+  items: new Map(Object.entries(items)),
+  hexes,
+});
+
+test('a carry the template left empty gets the items players build on it (K/DA Neeko)', () => {
+  const template = [
+    { champId: 'Neeko', row: 3, col: 0, stars: 3 as const, items: [] },
+    { champId: 'Gragas', row: 0, col: 4, stars: 2 as const, items: [] },
+    { champId: 'Leona', row: 0, col: 3, stars: 2 as const, items: ['Stoneplate', 'Redemption', 'Warmog'] },
+  ];
+  const stats = new Map([
+    ['Neeko', st(740, { JG: 600, PowerGauntlet: 400, Shojin: 500, Deathcap: 100 }, { 3: 500, 2: 240 })],
+    ['Gragas', st(745, { Crownguard: 300, Stoneplate: 350, Redemption: 280 })],
+    ['Leona', st(550, { Stoneplate: 40 })],
+  ]);
+  const out = buildObservedLineup(template, stats, 770, 3);
+  const neeko = out.find((u) => u.champId === 'Neeko')!;
+  assert.deepEqual(neeko.items, ['JG', 'Shojin', 'PowerGauntlet']);
+  assert.equal(neeko.stars, 3);
+  assert.equal(neeko.row, 3);
+  assert.equal(out.find((u) => u.champId === 'Gragas')!.items.length, 3);
+  // Leona rarely holds items on real boards: the template's three are not shown
+  assert.deepEqual(out.find((u) => u.champId === 'Leona')!.items, []);
+});
+
+test('template units nobody fields make room for the units players do field', () => {
+  const template = [
+    { champId: 'A', row: 0, col: 0, stars: 2 as const, items: [] },
+    { champId: 'Ghost', row: 0, col: 1, stars: 2 as const, items: [] },
+  ];
+  const stats = new Map([
+    ['A', st(100)],
+    ['Ghost', st(10)],
+    ['Real', st(70, {}, { 2: 70 }, [{ row: 0, col: 0 }, { row: 2, col: 5 }])],
+    ['OneOff', st(5)],
+  ]);
+  const out = buildObservedLineup(template, stats, 100, 3);
+  assert.deepEqual(out.map((u) => u.champId), ['A', 'Real']);
+  // Real's favourite hex is taken by A: it goes to its next most common one
+  assert.deepEqual([out[1].row, out[1].col], [2, 5]);
+});
+
+test('no boards → template unchanged', () => {
+  const template = [{ champId: 'A', row: 0, col: 0, stars: 2 as const, items: ['X'] }];
+  assert.deepEqual(buildObservedLineup(template, new Map(), 0, 8), template);
+});
+
+test('items need a real share of the unit\'s boards; stars follow the boards', () => {
+  assert.deepEqual(observedUnitItems(st(100, { a: 24, b: 25, c: 90 })), ['c', 'b']);
+  assert.equal(observedUnitStars(st(10, {}, { 3: 4, 2: 6 })), 3);
+  assert.equal(observedUnitStars(st(10, {}, { 1: 6, 2: 4 })), 1);
+  assert.equal(observedUnitStars(st(10, {}, { 2: 7, 3: 3 })), 2);
+  assert.equal(medianBoardSize([8, 9, 9, 3]), 9);
+  assert.equal(medianBoardSize([]), 8);
+  assert.equal(medianBoardSize([14, 14]), 10);
+});
+
+test('item holders show their most common full build; rarely itemized units show none', () => {
+  const template = [
+    { champId: 'Carry', row: 3, col: 3, stars: 2 as const, items: [] },
+    { champId: 'Tank', row: 0, col: 3, stars: 2 as const, items: [] },
+    { champId: 'Support', row: 3, col: 0, stars: 2 as const, items: [] },
+    { champId: 'Spare', row: 3, col: 1, stars: 2 as const, items: [] },
+  ];
+  const stats = new Map<string, ObservedUnitStats>([
+    ['Carry', { ...st(100, { IE: 80, GS: 60, LW: 50, BT: 30 }), itemized: 90, builds: new Map([['GS+IE+LW', 30], ['BT+IE+LW', 12]]) }],
+    ['Tank', { ...st(100, { Warmog: 40, Gargoyle: 35 }), itemized: 20, builds: new Map([['Gargoyle+Redemption+Warmog', 8]]) }],
+    ['Support', { ...st(100, { Shojin: 30, Morello: 28 }), itemized: 45, builds: new Map() }],
+    ['Spare', { ...st(100, { Shojin: 50 }), itemized: 45, builds: new Map() }],
+  ]);
+  const out = buildObservedLineup(template, stats, 100, 4);
+  assert.deepEqual(out.find((u) => u.champId === 'Carry')!.items, ['IE', 'GS', 'LW']);
+  // itemized on 20% of its boards: not an item holder
+  assert.deepEqual(out.find((u) => u.champId === 'Tank')!.items, []);
+  // holder without a repeated full build: the items it holds often enough
+  assert.deepEqual(out.find((u) => u.champId === 'Support')!.items, ['Shojin', 'Morello']);
+  // a single spare item is not a build: nothing shown
+  assert.deepEqual(out.find((u) => u.champId === 'Spare')!.items, []);
+});
+
+test('the unit a comp is named after stays even when the sample rarely has it', () => {
+  const template = [
+    { champId: 'Kayle', row: 3, col: 3, stars: 2 as const, items: [] },
+    { champId: 'B', row: 0, col: 3, stars: 2 as const, items: [] },
+  ];
+  const stats = new Map([['Kayle', st(10)], ['B', st(100)]]);
+  assert.deepEqual(buildObservedLineup(template, stats, 100, 2, new Set(['Kayle'])).map((u) => u.champId), ['Kayle', 'B']);
+  assert.deepEqual(buildObservedLineup(template, stats, 100, 2).map((u) => u.champId), ['B']);
+});
+
+import { computeLevelBoards } from '../src/lib/clustering/level-boards';
+
+test('level boards: share and avg place per final level, exact lineups with ≥3 boards as variants', () => {
+  const b = (level: number, placement: number, ids: string[], stars = 2) => ({
+    level,
+    placement,
+    units: ids.map((champId) => ({ champId, stars })),
+  });
+  const boards = [
+    ...Array.from({ length: 4 }, () => b(8, 2, ['A', 'B', 'C'])),
+    ...Array.from({ length: 3 }, () => b(8, 6, ['A', 'B', 'D'])),
+    b(8, 1, ['A', 'X', 'Y']), // one-off lineup: no variant of its own
+    b(9, 3, ['A', 'B', 'C', 'E'], 3),
+    b(5, 8, ['A']), // died early: not a level to play the comp at
+  ];
+  const out = computeLevelBoards(boards);
+  assert.deepEqual(out.map((l) => l.level), [9, 8].sort());
+  const lv8 = out.find((l) => l.level === 8)!;
+  assert.equal(lv8.share, 80);
+  assert.equal(lv8.games, 8);
+  assert.deepEqual(lv8.variants.map((v) => [v.avgPlace, v.games]), [[2, 4], [6, 3]]);
+  assert.deepEqual(lv8.variants[0].units, ['A', 'B', 'C']);
+  assert.equal(out.find((l) => l.level === 9)!.variants.length, 0);
+});

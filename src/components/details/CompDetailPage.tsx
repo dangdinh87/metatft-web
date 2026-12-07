@@ -581,11 +581,15 @@ function buildUnitBisTrios(
     ids.map(resolveCanonicalItemId).filter((id) => itemById.has(id));
   const bisCombos: ItemComboStat[] = [];
   const observed = hasObservedSample(comp) ? comp.bisDeltas?.[unit.champId] ?? [] : [];
-  for (const entry of observed) {
+  // Full 3-item builds first (a 2-item entry is a build caught half-way), then the rest; a build seen on
+  // fewer than 3 boards is noise ("5.38 ▼1.29" off two games) unless nothing better exists
+  const ordered = [...observed].sort((a, b) => Number(b.items.length >= 3) - Number(a.items.length >= 3));
+  for (const entry of ordered) {
     const items = known(entry.items);
     if (items.length === 0) continue;
+    if (entry.games < 3 && bisCombos.length > 0) continue;
     bisCombos.push({ ...entry, items });
-    if (bisCombos.length >= 2) break;
+    if (bisCombos.length >= 3) break;
   }
   return { bisCombos, bisGuideItems: bisCombos.length === 0 ? known(unit.items) : [] };
 }
@@ -1231,7 +1235,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
               <StatBlock label={tx('Pick', 'TL chọn')}>
                 {observed ? <span className="font-mono-num">{comp.pickRate.toFixed(1)}%</span> : <Dash />}
               </StatBlock>
-              <StatBlock label={tx('Win', 'Hạng 1')}>
+              <StatBlock label={tx('Win', 'Top 1')}>
                 {observed ? <span className="font-mono-num">{comp.winRate.toFixed(1)}%</span> : <Dash />}
               </StatBlock>
               <StatBlock label="Top 4">
@@ -1372,6 +1376,14 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                             >
                               <PlaceDelta delta={combo.placeDelta} />
                             </span>
+                            {(comp.gamesSampled ?? 0) > 0 && (
+                              <span
+                                className="w-10 text-right font-mono-num text-[#8B919C]"
+                                title={tx('Share of this comp\'s games with this build', 'Tỉ lệ trận của đội hình dùng bộ đồ này')}
+                              >
+                                {Math.max(1, Math.round((combo.games / (comp.gamesSampled ?? 1)) * 100))}%
+                              </span>
+                            )}
                           </div>
                         </div>
                       ))}

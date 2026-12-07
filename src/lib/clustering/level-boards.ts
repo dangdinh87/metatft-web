@@ -1,0 +1,117 @@
+/**
+ * "Cấp 8 · 38,8%" + the boards players actually end on at that level, each with its avg place — the part
+ * of MetaTFT's comp view that makes it easy to read. Built from a comp's ranked boards at rebuild time.
+ *
+ * Stored compactly (champion ids + stars only): the client places the units with the comp's own lineup
+ * positions and items, so the comps payload grows by a few KB, not by full boards.
+ */
+
+export interface LevelBoardVariant {
+  /** Champion ids, most played first */
+  units: string[];
+  /** Stars per unit, same order */
+  stars: Array<1 | 2 | 3>;
+  games: number;
+  avgPlace: number;
+}
+
+export interface LevelBoardStat {
+  level: number;
+  /** % of the comp's boards that ended at this level */
+  share: number;
+  games: number;
+  avgPlace: number;
+  /** Most common exact lineups at this level (≥ MIN_VARIANT_GAMES boards), best-played first */
+  variants: LevelBoardVariant[];
+}
+
+export interface LevelBoardInput {
+  level: number;
+  placement: number;
+  units: Array<{ champId: string; stars: number; isSummon?: boolean }>;
+}
+
+/** A level is listed once this share of the comp's boards end there */
+export const MIN_LEVEL_SHARE = 5;
+/** A lineup needs this many boards before it is shown as a variant with its own avg place */
+export const MIN_VARIANT_GAMES = 3;
+export const MAX_VARIANTS_PER_LEVEL = 2;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export function computeLevelBoards(boards: ReadonlyArray<LevelBoardInput>): LevelBoardStat[] {
+  if (boards.length === 0) return [];
+  const byLevel = new Map<number, LevelBoardInput[]>();
+  for (const b of boards) {
+    // Level 4–6 boards are games that died early, not a way to play the comp
+    if (b.level < 7) continue;
+    const lv = Math.min(10, b.level);
+    const arr = byLevel.get(lv) ?? [];
+    arr.push(b);
+    byLevel.set(lv, arr);
+  }
+
+  const out: LevelBoardStat[] = [];
+  for (const [level, list] of byLevel) {
+    const share = (list.length / boards.length) * 100;
+    if (share < MIN_LEVEL_SHARE) continue;
+
+    // Unit frequency at this level orders each lineup (most played first) and breaks ties
+    const freq = new Map<string, number>();
+    for (const b of list) for (const u of b.units) if (!u.isSummon) freq.set(u.champId, (freq.get(u.champId) ?? 0) + 1);
+
+    const lineups = new Map<string, { units: string[]; places: number[]; stars: Map<string, number[]> }>();
+    for (const b of list) {
+      const ids = [...new Set(b.units.filter((u) => !u.isSummon).map((u) => u.champId))].sort();
+      if (ids.length === 0) continue;
+      const key = ids.join('+');
+      const entry = lineups.get(key) ?? { units: ids, places: [] as number[], stars: new Map<string, number[]>() };
+      entry.places.push(b.placement);
+      for (const u of b.units) {
+        if (u.isSummon) continue;
+        const s = entry.stars.get(u.champId) ?? [];
+        s.push(u.stars);
+        entry.stars.set(u.champId, s);
+      }
+      lineups.set(key, entry);
+    }
+
+    const variants = [...lineups.values()]
+      .filter((l) => l.places.length >= MIN_VARIANT_GAMES)
+      .sort((a, b) => b.places.length - a.places.length)
+      .slice(0, MAX_VARIANTS_PER_LEVEL)
+      .map((l) => {
+        const units = [...l.units].sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0) || a.localeCompare(b));
+        return {
+          units,
+          stars: units.map((id) => modeStar(l.stars.get(id) ?? [])),
+          games: l.places.length,
+          avgPlace: round2(avg(l.places)),
+        };
+      })
+      .sort((a, b) => a.avgPlace - b.avgPlace);
+
+    out.push({
+      level,
+      share: round1(share),
+      games: list.length,
+      avgPlace: round2(avg(list.map((b) => b.placement))),
+      variants,
+    });
+  }
+  return out.sort((a, b) => a.level - b.level);
+}
+
+function avg(xs: number[]): number {
+  return xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+}
+
+/** Most common star level (ties → higher) */
+function modeStar(stars: number[]): 1 | 2 | 3 {
+  const c = [0, 0, 0, 0];
+  for (const s of stars) if (s >= 1 && s <= 3) c[s]++;
+  if (c[3] >= c[2] && c[3] >= c[1] && c[3] > 0) return 3;
+  if (c[2] >= c[1] && c[2] > 0) return 2;
+  return c[1] > 0 ? 1 : 2;
+}

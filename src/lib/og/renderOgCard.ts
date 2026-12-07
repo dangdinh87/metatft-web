@@ -1144,16 +1144,16 @@ export function injectDynamicOgMeta(
   const st = model.stats;
   const fullTitle = st
     ? lang === 'en'
-      ? `${model.title} [${model.tier}-Tier • #${st.avgPlace.toFixed(2)}] · MetaTFT`
-      : `${model.title} [Hạng ${model.tier} • #${st.avgPlace.toFixed(2)} TB] · MetaTFT`
+      ? `${model.title} · ${model.tier} Tier · Avg ${st.avgPlace.toFixed(2)} · MetaTFT`
+      : `${model.title} · Bậc ${model.tier} · TB ${st.avgPlace.toFixed(2)} · MetaTFT`
     : `${model.title} · MetaTFT`;
   const where = `${model.region} Patch ${model.patch}`;
   const fullDesc = st
     ? lang === 'en'
-      ? `${model.subtitle} • Avg Place #${st.avgPlace.toFixed(2)} • Top 4 ${st.top4Rate.toFixed(
+      ? `${model.subtitle} • Avg place ${st.avgPlace.toFixed(2)} • Top 4 ${st.top4Rate.toFixed(
           1
         )}% • Win ${st.winRate.toFixed(1)}% (${where})`
-      : `${model.subtitle} • Hạng TB #${st.avgPlace.toFixed(2)} • Top 4 ${st.top4Rate.toFixed(
+      : `${model.subtitle} • Hạng TB ${st.avgPlace.toFixed(2)} • Top 4 ${st.top4Rate.toFixed(
           1
         )}% • Top 1 ${st.winRate.toFixed(1)}% (${where})`
     : `${model.subtitle} (${where})`;

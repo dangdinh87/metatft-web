@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
+import { calculateSynergies, champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
@@ -9,7 +9,10 @@ import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
 import { ItemIcon } from '../common/ItemIcon';
-import { EyeIcon } from '../common/ui-icons';
+import { CheckIcon, CopyIcon, EyeIcon } from '../common/ui-icons';
+import { encodeRiotTeamCode } from '../../utils/boardCodec';
+import { copyText } from '../../lib/ui/copy-text';
+import type { LevelBoardVariant } from '../../lib/clustering/level-boards';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { UnitPresenceBlock } from './comp-signals-ui';
 
@@ -46,6 +49,37 @@ interface BoardVariation {
   key: string;
   label: string;
   units: BoardUnit[];
+  /** Observed lineup (level boards): its own avg place and share of the comp's boards */
+  stats?: { avgPlace: number; share: number };
+}
+
+/**
+ * An observed lineup on the board: units the comp's own lineup has keep their hex and items, the rest
+ * go to a free hex next to it. Stars come from the boards.
+ */
+function placeVariant(comp: MetaComp, v: LevelBoardVariant): BoardUnit[] {
+  const board: BoardUnit[] = [];
+  const extra: Array<{ champId: string; stars: 1 | 2 | 3 }> = [];
+  v.units.forEach((champId, i) => {
+    const own = comp.units.find((u) => u.champId === champId);
+    if (own) board.push({ ...own, stars: v.stars[i] ?? own.stars });
+    else extra.push({ champId, stars: v.stars[i] ?? 2 });
+  });
+  for (const e of extra) {
+    const champ = champById.get(e.champId);
+    const placed = champ ? placeExtraUnit(board, champ) : null;
+    if (placed) board.push({ ...placed, stars: e.stars });
+  }
+  return board;
+}
+
+/** "5 K/DA · 2 Dũng Sĩ · 2 Vệ Sĩ" — the traits a lineup turns on, biggest first */
+function traitLine(units: BoardUnit[], en: boolean): string {
+  return calculateSynergies(units)
+    .filter((s) => s.style > 0 && !(s.style === 4 && s.count <= 1))
+    .slice(0, 4)
+    .map((s) => `${s.count} ${en ? s.trait.nameEn || s.trait.name : s.trait.name}`)
+    .join(' · ');
 }
 
 const LEVELS = [4, 5, 6, 7, 8, 9, 10] as const;
@@ -186,9 +220,18 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 }) => {
   const en = lang === 'en';
   const [mode, setMode] = useState<VariationMode>('level');
-  const finalLevel = Math.min(10, Math.max(4, comp.units.length));
+  // Observed final levels (share of boards + avg place); the most played one opens first
+  const levelStats = useMemo(() => new Map((comp.levelBoards ?? []).map((l) => [l.level, l])), [comp.levelBoards]);
+  const mostPlayedLevel = [...levelStats.values()].sort((a, b) => b.share - a.share)[0]?.level;
+  const finalLevel = mostPlayedLevel ?? Math.min(10, Math.max(4, comp.units.length));
   const [level, setLevel] = useState<number>(finalLevel);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyBoard = async (key: string, units: BoardUnit[]) => {
+    if (!(await copyText(encodeRiotTeamCode(units)))) return;
+    setCopiedKey(key);
+    window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
+  };
 
   const variations = useMemo<BoardVariation[]>(() => {
     if (mode === 'early') {
@@ -211,10 +254,23 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
       });
       return [base, ...caps];
     }
+    // Observed: the lineups players really end on at this level, each with its avg place
+    const observed = levelStats.get(level);
+    if (observed && observed.variants.length > 0) {
+      return observed.variants.map((v, i) => {
+        const units = placeVariant(comp, v);
+        return {
+          key: `lv-${level}-${i}`,
+          label: traitLine(units, en) || tx('Level {level} board', 'Bàn cờ Cấp {level}', { level }),
+          units,
+          stats: { avgPlace: v.avgPlace, share: (v.games / Math.max(1, comp.gamesSampled ?? v.games)) * 100 },
+        };
+      });
+    }
     const units = buildLevelBoard(comp, level, earlyBoard, capUnits, primaryCarryId, primaryTankId);
     return [{ key: `lv-${level}`, label: tx('Level {level} board', 'Bàn cờ Cấp {level}', { level }), units }];
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
-  }, [mode, level, comp, capUnits, earlyBoard, en, lang, primaryCarryId, primaryTankId]);
+  }, [mode, level, comp, capUnits, earlyBoard, en, lang, primaryCarryId, primaryTankId, levelStats]);
 
   const activeVariation = variations.find((v) => v.key === selectedKey) ?? variations[0];
   const winConditions = useMemo(
@@ -262,7 +318,19 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
               setLevel(Number(v));
               setSelectedKey(null);
             }}
-            options={LEVELS.map((lv) => ({ value: String(lv), label: tx('Lv {lv}', 'Cấp {lv}', { lv }) }))}
+            // Like MetaTFT: each level says how many of the comp's games end there
+            options={LEVELS.map((lv) => {
+              const st = levelStats.get(lv);
+              return {
+                value: String(lv),
+                label: (
+                  <span className="inline-flex flex-col items-center leading-tight">
+                    <span>{tx('Lv {lv}', 'Cấp {lv}', { lv })}</span>
+                    {st && <span className="font-mono-num text-[11px] text-[#8B919C]">{Math.round(st.share)}%</span>}
+                  </span>
+                ),
+              };
+            })}
           />
         )}
 
@@ -274,20 +342,38 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.12, ease: 'easeOut' }}
         >
+          {mode === 'level' && levelStats.get(level) && (
+            <p className="px-1 text-[12px] text-[#8B919C]">
+              {tx('{share}% of games end at level {level} · avg place {avg}', '{share}% trận dừng ở Cấp {level} · Hạng TB {avg}', {
+                share: Math.round(levelStats.get(level)!.share),
+                level,
+                avg: levelStats.get(level)!.avgPlace.toFixed(2),
+              })}
+            </p>
+          )}
           {variations.map((v) => {
             const isActive = v.key === activeVariation?.key;
+            const copied = copiedKey === v.key;
             return (
-              <button
-                key={mode === 'level' ? 'level-board' : v.key}
-                type="button"
+              // A div, not a button: it holds its own copy button (no button inside a button)
+              <div
+                key={mode === 'level' ? `level-board-${v.key}` : v.key}
+                role="button"
+                tabIndex={0}
                 aria-pressed={isActive}
                 onClick={() => setSelectedKey(v.key)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedKey(v.key);
+                  }
+                }}
                 className={`w-full text-left rounded-[8px] px-2.5 py-2 transition-colors duration-150 cursor-pointer outline-none focus-visible:bg-white/[0.06] ${
                   isActive ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[12px]">
-                  <span className="text-[#D1D5DB] font-semibold truncate">
+                  <span className="text-[#D1D5DB] font-semibold truncate min-w-0">
                     {v.label}
                     <span className="text-[#848B98] font-normal">
                       {' '}
@@ -295,32 +381,65 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] text-[#8B919C] whitespace-nowrap shrink-0">
-                    {isActive ? (
-                      tx('Current board', 'Bàn cờ hiện tại')
-                    ) : (
-                      <>
-                        <EyeIcon className="w-3.5 h-3.5 shrink-0" />
-                        {tx('Click to view board', 'Nhấp để xem bàn cờ')}
-                      </>
-                    )}
+                    {!v.stats &&
+                      (isActive ? (
+                        tx('Current board', 'Bàn cờ hiện tại')
+                      ) : (
+                        <>
+                          <EyeIcon className="w-3.5 h-3.5 shrink-0" />
+                          {tx('Click to view board', 'Nhấp để xem bàn cờ')}
+                        </>
+                      ))}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void copyBoard(v.key, v.units);
+                      }}
+                      title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào Team Planner')}
+                      aria-label={tx('Copy team code', 'Chép mã đội hình')}
+                      className={`touch-hit w-7 h-7 rounded-[6px] inline-flex items-center justify-center cursor-pointer transition-colors ${
+                        copied ? 'text-[#10B981]' : 'text-[#8B919C] hover:bg-white/[0.06] hover:text-white'
+                      }`}
+                    >
+                      {copied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
+                    </button>
                   </span>
                 </div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {v.units.map((u, i) => (
-                    // Keyed by unit (not by level): a unit kept from the previous level stays put,
-                    // a new one slides in from the right
-                    <motion.span
-                      key={`${u.champId}-${v.units.slice(0, i).filter((x) => x.champId === u.champId).length}`}
-                      className="inline-flex"
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.2, ease: 'easeOut', delay: Math.min(i, 9) * 0.025 }}
-                    >
-                      <ChampPortrait champId={u.champId} stars={u.stars} size="xs" link={false} />
-                    </motion.span>
-                  ))}
+                <div className="mt-1 flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-1 min-w-0">
+                    {v.units.map((u, i) => (
+                      // Keyed by unit (not by level): a unit kept from the previous level stays put,
+                      // a new one slides in from the right
+                      <motion.span
+                        key={`${u.champId}-${v.units.slice(0, i).filter((x) => x.champId === u.champId).length}`}
+                        className="inline-flex"
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.2, ease: 'easeOut', delay: Math.min(i, 9) * 0.025 }}
+                      >
+                        <ChampPortrait champId={u.champId} stars={u.stars} size="xs" link={false} />
+                      </motion.span>
+                    ))}
+                  </div>
+                  {v.stats && (
+                    // Avg place of this exact lineup, then how often it is played (MetaTFT's "1.60 Hạng TB")
+                    <div className="shrink-0 text-right">
+                      <div
+                        className="font-mono-num text-[18px] font-semibold leading-none"
+                        style={{ color: v.stats.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB' }}
+                      >
+                        {v.stats.avgPlace.toFixed(2)}
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#8B919C] whitespace-nowrap">
+                        {tx('Avg · {share}% games', 'Hạng TB · {share}% trận', {
+                          share: v.stats.share < 1 ? '<1' : Math.round(v.stats.share),
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </button>
+              </div>
             );
           })}
         </motion.div>

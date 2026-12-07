@@ -9,6 +9,8 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
+import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
+import { computeLevelBoards, type LevelBoardStat } from './level-boards';
 import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import { disambiguateCompNames } from './comp-name-dedupe';
 import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
@@ -231,6 +233,33 @@ function getArchetypeSignatures(): ArchetypeSignature[] {
     };
   });
   return cachedSignatures;
+}
+
+/** Template units whose name appears in the comp's (vi or en) name: "Pentakill Rock Kayle" → Kayle */
+function unitsNamedIn(comp: MetaComp): Set<string> {
+  const names = `${comp.name} ${comp.nameEn ?? ''}`.toLowerCase();
+  const out = new Set<string>();
+  for (const u of comp.units) {
+    const ch = champById.get(u.champId);
+    for (const n of [ch?.name, ch?.nameEn]) if (n && names.includes(n.toLowerCase())) out.add(u.champId);
+  }
+  return out;
+}
+
+/** "Chủ lực: A, B, C" from the units that hold the most items (cost breaks ties); null if nobody holds 2+ */
+function carrySubtitles(units: BoardUnit[]): { vi: string; en: string } | null {
+  const holders = units
+    .filter((u) => u.items.length >= 2)
+    .sort((a, b) => {
+      const ca = champById.get(a.champId)?.cost ?? 1;
+      const cb = champById.get(b.champId)?.cost ?? 1;
+      return b.items.length - a.items.length || cb - ca;
+    })
+    .slice(0, 3);
+  if (holders.length === 0) return null;
+  const vi = holders.map((u) => champById.get(u.champId)?.name || u.champId);
+  const en = holders.map((u) => champById.get(u.champId)?.nameEn || champById.get(u.champId)?.name || u.champId);
+  return { vi: `Chủ lực: ${vi.join(', ')}`, en: `Carries: ${en.join(', ')}` };
 }
 
 export function localizeCompEnglishFields(comp: MetaComp): { nameEn: string; subtitleEn: string } {
@@ -676,7 +705,9 @@ async function loadAnalysisBoards(db: DbAdapter, region: StatsRegion, scope: Mat
 function computeClusterMetricsForBoards(
   boards: ParsedBoardRecord[],
   totalBoardsInRegion: number,
-  templateUnits?: BoardUnit[]
+  templateUnits?: BoardUnit[],
+  /** Units the comp is named after: the observed lineup always keeps them */
+  namedUnits: ReadonlySet<string> = new Set()
 ): {
   gamesSampled: number;
   avgPlace: number;
@@ -688,6 +719,7 @@ function computeClusterMetricsForBoards(
   itemDeltas: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
   starRates: Record<string, UnitStarStat[]>;
   representativeUnits: BoardUnit[];
+  levelBoards: LevelBoardStat[];
 } {
   const gamesSampled = boards.length;
   const placements = boards.map((b) => b.placement);
@@ -853,7 +885,29 @@ function computeClusterMetricsForBoards(
   // Representative 8-9 units (positions are a suggested layout, not observed)
   let representativeUnits: BoardUnit[];
   if (templateUnits && templateUnits.length > 0) {
-    representativeUnits = templateUnits;
+    // Template positions; units, items and stars from the boards once there are enough of them
+    // (src/lib/clustering/observed-lineup.ts). Thin samples keep the template as written.
+    if (gamesSampled >= MIN_RELIABLE_GAMES) {
+      const stats = new Map<string, ObservedUnitStats>();
+      for (const [champId, rec] of unitApps) {
+        stats.set(champId, {
+          count: rec.count,
+          stars: {
+            1: rec.starsMap.get(1)?.length ?? 0,
+            2: rec.starsMap.get(2)?.length ?? 0,
+            3: rec.starsMap.get(3)?.length ?? 0,
+          },
+          items: new Map([...rec.singleItemsMap.entries()].map(([iid, pl]) => [iid, pl.length])),
+          builds: new Map([...rec.combosMap.entries()].filter(([, c]) => c.items.length === 3).map(([k, c]) => [k, c.places.length])),
+          itemized: [...rec.combosMap.values()].reduce((a, c) => a + c.places.length, 0),
+          hexes: [...rec.hexMap.values()].sort((a, b) => b.places.length - a.places.length).map(({ row, col }) => ({ row, col })),
+        });
+      }
+      const sizes = boards.map((b) => b.units.filter((u) => !u.isSummon).length);
+      representativeUnits = buildObservedLineup(templateUnits, stats, gamesSampled, medianBoardSize(sizes), namedUnits);
+    } else {
+      representativeUnits = templateUnits;
+    }
   } else {
     const usedCells = new Set<string>();
     representativeUnits = sortedUnitsByFreq.slice(0, 9).map(([champId, rec]) => {
@@ -902,6 +956,8 @@ function computeClusterMetricsForBoards(
     itemDeltas,
     starRates,
     representativeUnits,
+    // Thin samples would show one or two boards as "the" level-8 board: only with a reliable sample
+    levelBoards: gamesSampled >= MIN_RELIABLE_GAMES ? computeLevelBoards(boards) : [],
   };
 }
 
@@ -1036,6 +1092,7 @@ function buildDiscoveredLiveComp(
     bisDeltas: metrics.bisDeltas,
     itemDeltas: metrics.itemDeltas,
     starRates: metrics.starRates,
+    ...(metrics.levelBoards.length > 0 ? { levelBoards: metrics.levelBoards } : {}),
     ...observedBoardSignals(boards, patchPair),
     updatedAt: updatedIso,
     isLiveClustered: true,
@@ -1180,11 +1237,11 @@ export async function rebuildRegionAnalytics(
   bracket: RankBracket = DEFAULT_RANK_BRACKET
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
   const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
-  const [counts, totals, boards] = await Promise.all([
-    countRegion(db, region, scope),
-    countRegion(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
-    loadAnalysisBoards(db, region, scope),
-  ]);
+  // One after another, not Promise.all: three heavy reads at once (GLOBAL) tripped D1's per-10-second
+  // resource limit ("D1 DB is overloaded") and the whole rebuild threw
+  const counts = await countRegion(db, region, scope);
+  const totals = await countRegion(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel });
+  const boards = await loadAnalysisBoards(db, region, scope);
 
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
@@ -1233,16 +1290,21 @@ export async function rebuildRegionAnalytics(
       continue;
     }
 
-    const metrics = computeClusterMetricsForBoards(clusterBoards, totalBoards, arch.units);
+    const metrics = computeClusterMetricsForBoards(clusterBoards, totalBoards, arch.units, unitsNamedIn(arch));
     const { nameEn, subtitleEn } = localizeCompEnglishFields(arch);
     const n = metrics.gamesSampled;
     const blended = blendWithPbeRates(arch, metrics, n);
     const rates = blended ?? metrics;
 
+    // Observed lineup (items/stars/units from the boards); its item holders name the carries
+    const lineupObserved = n >= MIN_RELIABLE_GAMES;
+    const carriesLine = lineupObserved ? carrySubtitles(metrics.representativeUnits) : null;
+
     mergedComps.push({
       ...arch,
       nameEn,
-      subtitleEn,
+      subtitleEn: carriesLine?.en ?? subtitleEn,
+      ...(carriesLine ? { subtitle: carriesLine.vi, units: metrics.representativeUnits } : {}),
       // Rank on the shrunk average so a lucky handful of games can't top the list; show the raw numbers
       // An owner-picked comp keeps its hand-set tier (S+); the rest are ranked on the shrunk average
       tier: arch.curated
@@ -1260,6 +1322,7 @@ export async function rebuildRegionAnalytics(
       bisDeltas: metrics.bisDeltas,
       itemDeltas: metrics.itemDeltas,
       starRates: metrics.starRates,
+      ...(metrics.levelBoards.length > 0 ? { levelBoards: metrics.levelBoards } : {}),
       tags: appendDerivedTags(arch.tags, computeDerivedTags(clusterBoards, MIN_RELIABLE_GAMES)),
       ...observedBoardSignals(clusterBoards, patchPair),
       updatedAt: nowIso,
