@@ -191,12 +191,15 @@ function buildScopeFilter(scope?: MatchScope): { join: string; sql: string; para
   const join = ' JOIN match_rank r ON r.match_id = m.match_id';
   let sql = ` AND m.queue_id = ${RANKED_TFT_QUEUE_ID} AND r.rank_level >= ?`;
   const params: DbParam[] = [scope?.minRankLevel ?? 1];
+  // Bare columns, never COALESCE(...): a wrapped column can't use idx_matches_set_queue_time, and the
+  // GLOBAL board query fell back to a full scan + temp sort (9 s), tripping D1's "DB is overloaded" limit
+  // and stalling every tier-list rebuild from 04/12 to 08/12. Same rows: stored matches always carry both.
   if (scope?.setNumber != null) {
-    sql += ' AND COALESCE(m.tft_set_number, 0) = ?';
+    sql += scope.setNumber === 0 ? ' AND COALESCE(m.tft_set_number, 0) = ?' : ' AND m.tft_set_number = ?';
     params.push(scope.setNumber);
   }
   if (scope?.sinceMs) {
-    sql += ' AND COALESCE(m.game_datetime, 0) >= ?';
+    sql += ' AND m.game_datetime >= ?';
     params.push(Math.floor(scope.sinceMs));
   }
   return { join, sql, params };
@@ -232,8 +235,8 @@ export async function getLatestPatch(db: DbAdapter, region: string, setNumber: n
   const rm = regionPredicate('m', region);
   const row = await db.queryFirst<{ patch: string | null }>(
     `SELECT m.patch FROM matches m
-     WHERE ${rm.sql} AND m.queue_id = ${RANKED_TFT_QUEUE_ID} AND COALESCE(m.tft_set_number, 0) = ?
-     ORDER BY COALESCE(m.game_datetime, 0) DESC
+     WHERE ${rm.sql} AND m.queue_id = ${RANKED_TFT_QUEUE_ID} AND m.tft_set_number = ?
+     ORDER BY m.game_datetime DESC
      LIMIT 1`,
     [...rm.params, setNumber]
   );
@@ -269,7 +272,7 @@ export async function* iterateRegionBoardPages(
      FROM matches m
      JOIN match_boards b ON b.match_id = m.match_id${f.join}
      WHERE ${rm.sql}${f.sql}
-     ORDER BY COALESCE(m.game_datetime, 0) DESC
+     ORDER BY m.game_datetime DESC
      LIMIT ?`,
     [...rm.params, ...f.params, Math.ceil(limit / 8)]
   );

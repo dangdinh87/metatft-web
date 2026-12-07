@@ -1448,7 +1448,7 @@ export default {
           }
         }
         await recordCrawledMatches(db, now, added, today).catch(() => undefined);
-        await runDataUpkeep(db, now);
+        problems.push(...(await runDataUpkeep(db, now)));
         await alertCronProblems(env, slot, problems);
       })()
     );
@@ -1469,12 +1469,16 @@ const SLOW_JOB_EVERY_TICKS = 3;
 const DEFAULT_DAILY_MATCH_CAP = 25_000;
 
 /** Running totals, scheduled rebuilds and retention — each step isolated so one failing never skips the rest */
-async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number): Promise<void> {
+async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number): Promise<string[]> {
   await foldNewMatchesIntoDayStats(db).catch(() => 0);
-  await runRebuildSchedule(db, [...SUPPORTED_REGIONS, 'GLOBAL'], now, (region, bracket) =>
+  // Stale tier lists (with the last rebuild error) go into the 6-hourly cron alert instead of vanishing
+  const problems = await runRebuildSchedule(db, [...SUPPORTED_REGIONS, 'GLOBAL'], now, (region, bracket) =>
     rebuildRegionAnalytics(db, region, bracket)
-  ).catch(() => []);
+  )
+    .then((r) => r.stale)
+    .catch((err) => [`rebuild schedule: ${err instanceof Error ? err.message : String(err)}`]);
   await pruneOldMatches(db, now).catch(() => undefined);
+  return problems;
 }
 
 /**

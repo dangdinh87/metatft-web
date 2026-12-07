@@ -63,28 +63,43 @@ const DEFAULT_REBUILD_EVERY_MS = 55 * 60_000;
 const OTHER_REBUILD_EVERY_MS = 24 * 3_600_000;
 const DEFAULT_REBUILDS_PER_TICK = 2;
 
+/** A rebuild that failed waits this long before it is tried again, so it can't hold the queue */
+const FAILED_REBUILD_RETRY_MS = 30 * 60_000;
+/** A default tier list older than this is reported to the owner (cron alert) */
+export const STALE_DEFAULT_REBUILD_MS = 3 * 3_600_000;
+
 /**
  * Pick this tick's rebuilds: up to two servers' default bracket (oldest first, once an hour) and one
- * other (server, bracket) pair older than a day. Returns what was rebuilt.
+ * other (server, bracket) pair older than a day. Returns what was rebuilt, what failed (with the error)
+ * and which default tier lists are stale.
+ *
+ * A failed key used to keep its old timestamp and so stay "oldest" forever: GLOBAL failed on every tick
+ * from 04/12 (D1 "overloaded" on a full-scan query) and, being picked first each time, starved every other
+ * server — the whole site's tier list froze for four days with no error anywhere. Failures are now stored
+ * (`fail:<key>` → time, `err:<key>` → message), wait FAILED_REBUILD_RETRY_MS, and surface in the cron alert.
  */
 export async function runRebuildSchedule(
   db: DbAdapter,
   regions: readonly StatsRegion[],
   nowMs: number,
   rebuild: (region: StatsRegion, bracket: RankBracket) => Promise<unknown>
-): Promise<string[]> {
-  const state = (await readApiSnapshot<Record<string, number>>(db, REBUILD_STATE_KEY))?.body ?? {};
-  const age = (key: string) => nowMs - (state[key] ?? 0);
+): Promise<{ done: string[]; failed: string[]; stale: string[] }> {
+  const raw = (await readApiSnapshot<Record<string, number | string>>(db, REBUILD_STATE_KEY))?.body ?? {};
+  const state: Record<string, number | string> = { ...raw };
+  const num = (k: string) => (typeof state[k] === 'number' ? (state[k] as number) : 0);
+  const age = (key: string) => nowMs - num(key);
+  const coolingDown = (key: string) => nowMs - num(`fail:${key}`) < FAILED_REBUILD_RETRY_MS;
   const done: string[] = [];
+  const failed: string[] = [];
 
   const defaults = regions
     .map((r) => `${r}|${DEFAULT_RANK_BRACKET}`)
-    .filter((k) => age(k) >= DEFAULT_REBUILD_EVERY_MS)
+    .filter((k) => age(k) >= DEFAULT_REBUILD_EVERY_MS && !coolingDown(k))
     .sort((a, b) => age(b) - age(a))
     .slice(0, DEFAULT_REBUILDS_PER_TICK);
   const other = regions
     .flatMap((r) => RANK_BRACKETS.filter((b) => b !== DEFAULT_RANK_BRACKET).map((b) => `${r}|${b}`))
-    .filter((k) => age(k) >= OTHER_REBUILD_EVERY_MS)
+    .filter((k) => age(k) >= OTHER_REBUILD_EVERY_MS && !coolingDown(k))
     .sort((a, b) => age(b) - age(a))
     .slice(0, 1);
 
@@ -93,13 +108,25 @@ export async function runRebuildSchedule(
     try {
       await rebuild(region, bracket);
       state[key] = nowMs;
+      delete state[`fail:${key}`];
+      delete state[`err:${key}`];
       done.push(key);
-    } catch {
-      // try again next tick
+    } catch (err) {
+      state[`fail:${key}`] = nowMs;
+      state[`err:${key}`] = (err instanceof Error ? err.message : String(err)).slice(0, 200);
+      failed.push(`${key}: ${state[`err:${key}`]}`);
     }
   }
-  if (done.length > 0) await writeApiSnapshot(db, REBUILD_STATE_KEY, state);
-  return done;
+  if (done.length > 0 || failed.length > 0) await writeApiSnapshot(db, REBUILD_STATE_KEY, state);
+
+  const stale = regions
+    .map((r) => `${r}|${DEFAULT_RANK_BRACKET}`)
+    .filter((k) => num(k) > 0 && !done.includes(k) && age(k) >= STALE_DEFAULT_REBUILD_MS)
+    .map((k) => {
+      const err = typeof state[`err:${k}`] === 'string' ? ` — ${state[`err:${k}`]}` : '';
+      return `${k} tier list ${Math.round(age(k) / 3_600_000)}h old${err}`;
+    });
+  return { done, failed, stale };
 }
 
 export const RAW_KEEP_DAYS = 3;
