@@ -120,13 +120,16 @@ function haystackOf(entity: Searchable): string {
 
 /**
  * True when a normalized query matches the entity's VI/EN name, its accent-free form or an alias.
- * Short queries (≤ 3 chars, e.g. "ie", "j4") must match a whole word so they don't hit everything.
+ * Short queries can't match mid-word so they don't hit everything: 1 char must be a whole word,
+ * 2–3 chars must start a word ("amu" → Amumu, "ahr" → Ahri; "ie", "j4" still hit their aliases).
  */
 export function entityMatchesSearch(entity: Searchable, normalizedQuery: string): boolean {
   if (!normalizedQuery) return true;
   const hay = haystackOf(entity);
   if (normalizedQuery.length <= 3) {
-    return new RegExp(`(^|[ |])${normalizedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[ |])`).test(hay);
+    const escaped = normalizedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const end = normalizedQuery.length === 1 ? '($|[ |])' : '';
+    return new RegExp(`(^|[ |])${escaped}${end}`).test(hay);
   }
   return hay.includes(normalizedQuery);
 }
