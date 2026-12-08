@@ -59,6 +59,7 @@ import { FittedTraitRow } from '../comps/fitted-trait-row';
 import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { CompAugmentList, CompEndLevels, CompGamePlan, CompStarTable } from './comp-guide-sections';
 import { CompLevelBoardsSection } from './comp-level-boards-section';
+import { CompLobbySection } from './comp-lobby-section';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -1253,6 +1254,11 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
       {/* Items whose ranked boards place clearly better: "+1 bậc khi có X" */}
       <CompItemBoostsSection comp={comp} className={CARD} />
+
+      {/* Contest rate and matchups, from the comp's ranked lobbies */}
+      {observed && (
+        <CompLobbySection comp={comp} comps={comps} nameOf={(c) => getCompLocalizedBundle(c, lang).name} />
+      )}
 
       {/* Leveling plan as a short stage timeline; the action text sits in each tile's hint */}
       <section className={CARD}>

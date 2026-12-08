@@ -1,3 +1,4 @@
+import type { CompContest, CompMatchup } from '../lib/clustering/lobby-signals';
 /** 'S+' is never computed from stats: only a comp the owner adds by hand (`MetaComp.curated`) carries it. */
 export type TierRank = 'S+' | 'S' | 'A' | 'B' | 'C' | 'D';
 
@@ -325,6 +326,12 @@ export interface MetaComp {
   flexUnits?: UnitPresence[];
   /** Units on 10-30% of the boards, with their avg place (MetaTFT's unit options). Absent without a reliable sample */
   optionUnits?: UnitPresence[];
+  /** From the comp's lobbies: how often another player plays it too, and its avg place then vs alone */
+  contestStats?: CompContest;
+  /** Comps whose presence in the lobby costs this comp places (beyond what they do to everyone), worst first */
+  hardMatchups?: CompMatchup[];
+  /** Comps this one does better against than their strength explains, best first */
+  easyMatchups?: CompMatchup[];
   /** Only when two patches both have a reliable sample for this comp */
   patchTrend?: CompPatchTrend;
   hexHeatmap?: HexHeatPoint[];

@@ -10,6 +10,7 @@ import {
   traitByName,
 } from '../../data/gameData';
 import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
+import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, type LevelBoardStat } from './level-boards';
 import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import { disambiguateCompNames } from './comp-name-dedupe';
@@ -1284,9 +1285,12 @@ export async function rebuildRegionAnalytics(
   const knownIds = new Set<string>(HIDDEN_COMP_IDS);
   const keepUnseenArchetypes = counts.matchesCount < MIN_MATCHES_TO_DROP_UNSEEN_ARCHETYPES;
 
+  // Which comp each cluster ended up in (archetypes keep their id; discovered clusters fold into groups)
+  const compOfCluster = new Map<string, string>();
   for (const arch of META_COMPS) {
     knownIds.add(arch.id);
     const clusterBoards = byCluster.get(arch.id) ?? [];
+    if (clusterBoards.length > 0) compOfCluster.set(arch.id, arch.id);
     if (clusterBoards.length === 0) {
       // No ranked board matched this archetype: with a real sample that means nobody plays it, so drop it.
       // With a thin sample keep it listed, flagged, so the tier list isn't empty — never with invented numbers.
@@ -1349,16 +1353,39 @@ export async function rebuildRegionAnalytics(
   const discovered = [...byCluster.entries()]
     .filter(([clusterId]) => !knownIds.has(clusterId))
     .sort((a, b) => b[1].length - a[1].length);
-  const discoveredGroups: Array<{ id: string; boards: ParsedBoardRecord[]; lineup: Set<string> }> = [];
+  const discoveredGroups: Array<{ id: string; boards: ParsedBoardRecord[]; lineup: Set<string>; clusters: string[] }> = [];
   for (const [clusterId, clusterBoards] of discovered) {
     const lineup = typicalUnitIds(clusterBoards);
     const home = discoveredGroups.find((g) => lineupOverlap(g.lineup, lineup) >= DISCOVERED_MERGE_OVERLAP);
-    if (home) home.boards = home.boards.concat(clusterBoards);
-    else discoveredGroups.push({ id: clusterId, boards: clusterBoards, lineup });
+    if (home) {
+      home.boards = home.boards.concat(clusterBoards);
+      home.clusters.push(clusterId);
+    } else discoveredGroups.push({ id: clusterId, boards: clusterBoards, lineup, clusters: [clusterId] });
   }
   for (const g of discoveredGroups) {
     if (g.boards.length < minDiscovered) continue;
+    for (const c of g.clusters) compOfCluster.set(c, g.id);
     mergedComps.push(buildDiscoveredLiveComp(g.id, g.boards, totalBoards, nowIso, patchPair));
+  }
+
+  // Lobby signals (contest rate, matchups) from the 8 boards of each analysed match
+  const listed = new Set(mergedComps.map((c) => c.id));
+  const lobby = computeLobbySignals(
+    boards.map((b) => {
+      const compId = compOfCluster.get(b.clusterId) ?? null;
+      return { matchId: b.matchId, placement: b.placement, compId: compId && listed.has(compId) ? compId : null };
+    }),
+    MIN_RELIABLE_GAMES
+  );
+  for (let i = 0; i < mergedComps.length; i++) {
+    const sig = lobby.get(mergedComps[i].id);
+    if (!sig) continue;
+    mergedComps[i] = {
+      ...mergedComps[i],
+      ...(sig.contest ? { contestStats: sig.contest } : {}),
+      ...(sig.hardMatchups.length > 0 ? { hardMatchups: sig.hardMatchups } : {}),
+      ...(sig.easyMatchups.length > 0 ? { easyMatchups: sig.easyMatchups } : {}),
+    };
   }
 
   // Headline numbers from every stored match of the set, recency-weighted (comp_day_stats), once the
