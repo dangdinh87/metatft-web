@@ -6,6 +6,7 @@
  * Copy only states facts from the dataset (cost, traits, recipes, descriptions) plus the
  * same comp numbers the UI already shows — no invented statistics.
  */
+import { cleanTraitDescLines } from '../trait-desc-lines';
 import { COMP_COACHING_EN, META_COMPS, compsForSet } from '../../data/metaComps';
 import { PBE_SET, onActiveSetChange } from '../../data/set-registry';
 import {
@@ -43,6 +44,7 @@ import { augmentCategoryKey, entityPageGuide, type AugmentStage } from './entity
 import {
   BRAND_NAME,
   SITE_ALTERNATE_NAMES,
+  SITE_DISAMBIGUATION,
   SITE_SAME_AS,
   SITE_ENTITY_NAME,
   INDEXABLE_LANGS,
@@ -148,11 +150,20 @@ export function escapeHtml(raw: string): string {
 }
 
 function cleanText(raw: string | undefined): string {
-  return (raw || '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/@[A-Za-z0-9_.*]+@/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    (raw || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/@[A-Za-z0-9_.*]+@/g, '')
+      // CDragon leaves stage-scaled values as a bare "?" ("heal ? of the holder's Armor", "gây thêm ?
+      // sát thương phép"): printed as-is it reads as a broken page. Reword the two shapes that need it,
+      // then drop the token where the sentence stands without it.
+      .replace(/\bheal \? of /g, 'heal based on ')
+      .replace(/\breduced by \? for /g, 'reduced for ')
+      .replace(/giảm đi \? với /g, 'giảm dần với ')
+      .replace(/(\s)\?(?=\s+[\p{L}\p{N}(])/gu, '$1')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 function truncate(text: string, max: number): string {
@@ -209,6 +220,11 @@ function loc(lang: SiteLang, entity: { apiName?: string; name: string; nameEn?: 
   const localized = tableEntry(entity.apiName)?.name;
   if (localized) return localized;
   return usesEn(lang) ? entity.nameEn || entity.name : entity.name;
+}
+
+/** Localized description before cleanText (keeps line breaks for line-based cleaners). */
+function locRawDesc(lang: SiteLang, entity: { apiName?: string; desc: string; descEn?: string }): string {
+  return tableEntry(entity.apiName)?.desc || (usesEn(lang) ? entity.descEn || entity.desc : entity.desc) || '';
 }
 
 function locDesc(lang: SiteLang, entity: { apiName?: string; desc: string; descEn?: string }): string {
@@ -657,7 +673,7 @@ function buildItemPage(
   }
 
   return {
-    title: copy.itemTitle(name),
+    title: copy.itemTitle(name, COPY_CTX),
     description: truncate(
       withDescTail(`${name}: ${/[.!?…]$/.test(desc.trim()) ? desc.trim() : `${desc.trim()}.`}${recipeText}${usedInText}`, copy.itemDescTail),
       158
@@ -681,7 +697,10 @@ function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
   const t = traitById.get(id);
   if (!t) return null;
   const name = loc(lang, t);
-  const desc = locDesc(lang, t);
+  // Same cleaning as the trait page/tooltip: no "(1) …" repeat of the intro, no score tables
+  const descLines = cleanTraitDescLines(locRawDesc(lang, t)).map((l) => cleanText(l)).filter(Boolean);
+  const desc = descLines.join(' ') || locDesc(lang, t);
+  const intro = descLines[0] ?? desc;
   const breakpoints = [...new Set(t.effects.map((e) => e.minUnits))].sort((a, b) => a - b);
   const champs = playableChampions
     .filter((c) => c.traits.includes(t.name) || (t.nameEn && c.traitsEn?.includes(t.nameEn)))
@@ -692,7 +711,7 @@ function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
 
   return {
     title: copy.traitTitle(name, COPY_CTX),
-    description: truncate(`${name}:${bpText}${champText} ${desc}`, 158),
+    description: truncate(`${name}: ${intro.replace(/[.。]$/, '')}.${bpText}${champText}`, 158),
     h1: copy.traitH1(name, COPY_CTX),
     body:
       para(desc) +
@@ -776,7 +795,7 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[]): PagePa
   }
 
   return {
-    title: copy.augmentTitle(name, tierLabel),
+    title: copy.augmentTitle(name, tierLabel, COPY_CTX),
     // Short effects ("Gain 2 gold") get a closing line so the snippet is not a bare fragment
     description: truncate(withDescTail(`${name} (${tierLabel}): ${desc}`, copy.augmentDescTail), 158),
     h1: copy.augmentH1(name),
@@ -799,9 +818,14 @@ function buildCompPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
   const statLine = hasObservedSample(c)
     ? copy.compStatLine(c.tier, c.avgPlace.toFixed(2), c.top4Rate.toFixed(1), c.winRate.toFixed(1))
     : `${copy.tier} ${c.tier}.`;
-  const carryText = carries.length
-    ? copy.carriesText(carries.map((u) => loc(lang, champById.get(u.champId) ?? { name: u.champId })))
-    : '';
+  // The subtitle often already names the carries from real games ("Chủ lực: Malzahar, Alune, …");
+  // adding the guide's own carry list after it printed "Chủ lực:" twice with two different lists
+  const carryLabel = copy.carriesText(['§']).split('§')[0].trim();
+  const subtitleNamesCarries = Boolean(carryLabel) && cleanText(subtitle).includes(carryLabel);
+  const carryText =
+    carries.length && !subtitleNamesCarries
+      ? copy.carriesText(carries.map((u) => loc(lang, champById.get(u.champId) ?? { name: u.champId })))
+      : '';
 
   return {
     title: copy.compTitle(name, COPY_CTX),
@@ -1526,7 +1550,19 @@ const BRANDED_TITLE_MAX = 60;
  * visible instead of being cut off in results (Google shows the site name separately).
  * Titles that already name the brand (home, /pbe) are left as they are.
  */
-function withBrand(title: string): string {
+/**
+ * Titles past ~60 characters get cut by Google mid-phrase (news titles ran 65–97, their translations
+ * more). Keep the clause before the last ":", " – " or "," that still leaves a full title.
+ */
+function fitTitle(title: string, max = 62): string {
+  if (title.length <= max) return title;
+  const head = title.slice(0, max);
+  const cut = Math.max(head.lastIndexOf(': '), head.lastIndexOf(' – '), head.lastIndexOf(' - '), head.lastIndexOf(', '));
+  return cut >= 30 ? title.slice(0, cut).trim() : title;
+}
+
+function withBrand(rawTitle: string): string {
+  const title = fitTitle(rawTitle);
   if (/metatft/i.test(title)) return title;
   const branded = `${title} | ${BRAND_NAME}`;
   return branded.length <= BRANDED_TITLE_MAX ? branded : title;
@@ -1640,6 +1676,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
       url: `${origin}/`,
       logo: { '@type': 'ImageObject', url: `${origin}/logo.png`, width: 512, height: 512 },
       image: `${origin}/logo.png`,
+      disambiguatingDescription: SITE_DISAMBIGUATION[lang === 'vi' ? 'vi' : 'en'],
+      knowsAbout: ['Teamfight Tactics', 'Đấu Trường Chân Lý', `TFT Set ${SET_NUMBER}`],
       sameAs: SITE_SAME_AS,
     },
   ];

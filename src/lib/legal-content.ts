@@ -4,7 +4,7 @@
  * VI and EN; other locales read the English text.
  *
  * Statements match what the site actually does (checked against the code, 2026-11-28): no accounts,
- * no ads or trackers, browser storage only for preferences and chat history, Riot ID lookups via the
+ * no ads, Google Analytics 4 page-view counting on the production host (index.html), browser storage only for preferences and chat history, Riot ID lookups via the
  * Riot Games API, AI answers via Cloudflare Workers AI / Google Gemini, problem reports to Telegram,
  * hosting on Cloudflare. Update the copy when any of that changes.
  */
@@ -16,7 +16,7 @@ export const CONTACT_TELEGRAM_URL = 'https://t.me/dangdinh87';
 export const CONTACT_TELEGRAM_LABEL = 't.me/dangdinh87';
 
 /** Date shown as "last updated" on the legal page (YYYY-MM-DD). */
-export const LEGAL_UPDATED = '2026-11-28';
+export const LEGAL_UPDATED = '2026-12-08';
 
 /** Optional reader support. MoMo is offered to Vietnamese readers only. */
 export const SUPPORT_LINKS = {
@@ -56,7 +56,7 @@ const vi: LegalCopy = {
       id: 'privacy',
       title: 'Chính sách bảo mật',
       paragraphs: [
-        'MetaTFT.cc không có tài khoản, không quảng cáo và không theo dõi người dùng.',
+        'MetaTFT.cc không có tài khoản và không quảng cáo. Trang dùng Google Analytics để đếm lượt xem và trang được xem nhiều (số liệu tổng hợp, không gắn với tên hay tài khoản của bạn).',
         'Trình duyệt của bạn tự lưu ngôn ngữ, mùa giải đang xem và lịch sử chat với trợ lý AI. Dữ liệu này chỉ nằm trên máy bạn.',
         'Khi tra cứu kỳ thủ, Riot ID bạn nhập được dùng để lấy dữ liệu trận công khai từ Riot Games API.',
         'Câu hỏi gửi trợ lý AI được xử lý qua Cloudflare Workers AI hoặc Google Gemini. Báo lỗi được gửi tới quản trị viên qua Telegram.',
@@ -98,7 +98,7 @@ const en: LegalCopy = {
       id: 'privacy',
       title: 'Privacy policy',
       paragraphs: [
-        'MetaTFT.cc has no accounts, no ads and no user tracking.',
+        'MetaTFT.cc has no accounts and no ads. It uses Google Analytics to count visits and popular pages (aggregate numbers, not tied to your name or any account).',
         'Your browser saves your language, the set you are viewing and your AI assistant chat history. This data stays on your device.',
         'When you look up a player, the Riot ID you enter is used to fetch public match data from the Riot Games API.',
         'Questions to the AI assistant are processed by Cloudflare Workers AI or Google Gemini. Problem reports are sent to the site owner via Telegram.',

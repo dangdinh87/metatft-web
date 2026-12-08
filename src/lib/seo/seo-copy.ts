@@ -43,7 +43,7 @@ export interface SeoCopy {
   /** Shown under an ability whose numbers Riot has not published yet */
   abilityValuesPending: string;
   // Item
-  itemTitle: (name: string) => string;
+  itemTitle: (name: string, c: SeoCopyContext) => string;
   itemH1: (name: string) => string;
   recipe: string;
   /** Item hub section headings per category (the hub printed raw keys like 'emblem') */
@@ -58,7 +58,7 @@ export interface SeoCopy {
   traitChampions: (name: string) => string;
   // Augment
   augmentTier: Record<1 | 2 | 3, string>;
-  augmentTitle: (name: string, tierLabel: string) => string;
+  augmentTitle: (name: string, tierLabel: string, c: SeoCopyContext) => string;
   /** Closing sentence for augment descriptions shorter than ~90 characters (optional per locale). */
   augmentDescTail?: string;
   /** Same closing sentence for short item descriptions (optional per locale). */
@@ -159,7 +159,7 @@ const vi: SeoCopy = {
   ability: 'Kỹ năng',
   compsWith: (n) => `Đội hình có ${n}`,
   abilityValuesPending: 'Riot chưa công bố chỉ số kỹ năng của mùa này.',
-  itemTitle: (n) => `${n} ĐTCL: Công Thức Ghép & Tướng Nên Cầm`,
+  itemTitle: (n, { set }) => `${n} ĐTCL Mùa ${set}: Công Thức & Tướng Nên Cầm`,
   itemH1: (n) => `${n} – trang bị ĐTCL`,
   recipe: 'Công thức ghép',
   itemCategory: { component: 'Mảnh trang bị', emblem: 'Ấn', radiant: 'Trang bị Ánh Sáng', artifact: 'Tạo Tác' },
@@ -171,7 +171,7 @@ const vi: SeoCopy = {
   championsText: (xs) => ` Tướng: ${list(xs)}.`,
   traitChampions: (n) => `Tướng ${n}`,
   augmentTier: { 1: 'Lõi Bạc', 2: 'Lõi Vàng', 3: 'Lõi Kim Cương' },
-  augmentTitle: (n) => `Lõi Công Nghệ ${n} ĐTCL: Hiệu Ứng & Cách Dùng`,
+  augmentTitle: (n, _t, { set }) => `Lõi ${n} ĐTCL Mùa ${set}: Hiệu Ứng & Cách Dùng`,
   augmentDescTail: 'Xem hiệu ứng đầy đủ, bậc lõi và đội hình hợp với lõi này trong ĐTCL.',
   itemDescTail: 'Xem công thức, công dụng và tướng nên cầm món này trong ĐTCL.',
   augmentH1: (n) => `${n} – Lõi Công Nghệ ĐTCL`,

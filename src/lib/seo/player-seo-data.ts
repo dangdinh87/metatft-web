@@ -5,6 +5,7 @@
  */
 import { tftData } from '../../data/gameData';
 import type { DbAdapter } from '../db/adapter';
+import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
 import { resolveMatchUnitId } from '../cdragon/sync';
 import { PLAYER_INDEX_LIMIT, PLAYER_INDEX_MIN_GAMES } from './site-config';
 
@@ -116,11 +117,24 @@ export async function loadPlayerSeoData(
   };
 }
 
+/**
+ * The list is shared through one api_snapshots row for an hour: it groups all of player_games (~700k rows
+ * read a run) and was recomputed in each Worker isolate, 243 times a day (08/12), since a per-isolate memo
+ * barely lives across the thousands of isolates a day spins up.
+ */
+const INDEXABLE_SNAPSHOT_KEY = 'indexable-players';
+const INDEXABLE_SNAPSHOT_TTL_MS = 3_600_000;
+
 /** Players with enough games to deserve an indexable page, most active first (the sitemap's player set). */
 export async function listIndexablePlayers(
   db: DbAdapter,
   limit = PLAYER_INDEX_LIMIT
 ): Promise<Array<{ region: string; riotId: string }>> {
+  const want = Math.max(limit, PLAYER_INDEX_LIMIT);
+  const snap = await readApiSnapshot<{ limit: number; players: Array<{ region: string; riotId: string }> }>(db, INDEXABLE_SNAPSHOT_KEY);
+  if (snap && Date.now() - snap.updatedAt < INDEXABLE_SNAPSHOT_TTL_MS && snap.body.limit >= want) {
+    return snap.body.players.slice(0, limit);
+  }
   await db.ensureInitialized();
   const rows = await db.queryAll<{ region: string; riot_id: string }>(
     `SELECT region, MAX(riot_id) AS riot_id
@@ -130,9 +144,11 @@ export async function listIndexablePlayers(
      HAVING COUNT(*) >= ?
       ORDER BY COUNT(*) DESC
       LIMIT ?`,
-    [PLAYER_INDEX_MIN_GAMES, limit]
+    [PLAYER_INDEX_MIN_GAMES, want]
   );
-  return rows.map((r) => ({ region: r.region, riotId: r.riot_id }));
+  const players = rows.map((r) => ({ region: r.region, riotId: r.riot_id }));
+  await writeApiSnapshot(db, INDEXABLE_SNAPSHOT_KEY, { limit: want, players });
+  return players.slice(0, limit);
 }
 
 /** True when the profile is one of the indexable players listed by listIndexablePlayers. */

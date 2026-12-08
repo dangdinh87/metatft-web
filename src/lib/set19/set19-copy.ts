@@ -26,7 +26,7 @@ export interface Set19SeoCopy {
 
 export const SET19_SEO_COPY: Record<'vi' | 'en', Set19SeoCopy> = {
   vi: {
-    title: 'Meta TFT Set 19 - ĐTCL Mùa 19: Mở Khóa Tướng & Ngày Ra Mắt',
+    title: 'ĐTCL Mùa 19 Nhạc Hội Muôn Màu: Mở Khóa Tướng & Tộc Hệ',
     description: (locked) =>
       `ĐTCL Mùa 19 (TFT Set 19) Nhạc Hội Muôn Màu ra mắt 2/12/2026: điều kiện mở khóa ${locked} tướng, Nhiệm Vụ Kim Cương, tộc hệ ban nhạc K/DA, Pentakill, Heartsteel.`,
     h1: 'ĐTCL Mùa 19 (TFT Set 19): Nhạc Hội Muôn Màu',

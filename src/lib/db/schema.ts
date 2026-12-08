@@ -334,7 +334,18 @@ export const INIT_SQL_STATEMENTS: string[] = [
     units_json TEXT,
     PRIMARY KEY (region, riot_id_lower, game_datetime, match_id)
   ) WITHOUT ROWID`,
-  // Local DBs created before 0011: copy their participants once (no-op when match_boards has rows)
+  `DROP INDEX IF EXISTS idx_participants_puuid`,
+  `DROP INDEX IF EXISTS idx_participants_region_riot_id_lower`,
+];
+
+/**
+ * One-time copy for local DBs created before migration 0011 (participants → match_boards / player_games).
+ * Local SQLite only: D1 got these tables from its migrations. On D1 they ran in every isolate's init batch
+ * (~9,500 times a day) and each run scanned all of participants whatever the NOT EXISTS guard said:
+ * ~140k rows read a run, 1.3B of D1's 1.7B rows read a day (08/12), on track to pass the 25B monthly
+ * allowance by the 13th.
+ */
+export const LOCAL_BACKFILL_SQL_STATEMENTS: string[] = [
   `INSERT OR IGNORE INTO match_boards (match_id, boards_json)
     SELECT match_id, json_group_array(json_object(
       'puuid', puuid, 'riot_id', riot_id, 'placement', placement, 'level', level,
@@ -347,8 +358,6 @@ export const INIT_SQL_STATEMENTS: string[] = [
     SELECT p.region, LOWER(p.riot_id), COALESCE(m.game_datetime, 0), p.match_id, p.puuid, p.riot_id, p.placement, p.cluster_id, p.units_json
     FROM participants p JOIN matches m ON m.match_id = p.match_id
     WHERE p.riot_id IS NOT NULL AND p.riot_id <> '' AND NOT EXISTS (SELECT 1 FROM player_games LIMIT 1)`,
-  `DROP INDEX IF EXISTS idx_participants_puuid`,
-  `DROP INDEX IF EXISTS idx_participants_region_riot_id_lower`,
 ];
 
-export const INIT_SCHEMA_SQL = INIT_SQL_STATEMENTS.map((s) => `${s};`).join('\n\n');
+export const INIT_SCHEMA_SQL = [...INIT_SQL_STATEMENTS, ...LOCAL_BACKFILL_SQL_STATEMENTS].map((s) => `${s};`).join('\n\n');

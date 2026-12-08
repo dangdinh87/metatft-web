@@ -10,12 +10,18 @@ export const BRAND_NAME = 'MetaTFT.cc';
 /** Entity name in WebSite / Organization JSON-LD. */
 export const SITE_ENTITY_NAME = 'MetaTFT.cc';
 
-/** Names users search for this site; associates the entity with those queries. */
-export const SITE_ALTERNATE_NAMES: readonly string[] = [
-  'MetaTFT',
-  'Meta TFT',
-  'Meta ĐTCL',
-];
+/**
+ * Other names of this entity. Not "MetaTFT" / "Meta TFT": those are metatft.com, a different site —
+ * claiming them told Google (and AI answers) the two are one entity, and the 4K+ impressions they
+ * brought were people looking for metatft.com (CTR 0.2%, GSC 08/12/2026).
+ */
+export const SITE_ALTERNATE_NAMES: readonly string[] = ['metatft.cc', 'Meta ĐTCL'];
+
+/** Organization.disambiguatingDescription: what this site is, and what it is not. */
+export const SITE_DISAMBIGUATION: Record<'vi' | 'en', string> = {
+  vi: 'Trang thống kê Đấu Trường Chân Lý độc lập tại tên miền metatft.cc, không liên quan tới metatft.com và không được Riot Games bảo trợ.',
+  en: 'Independent Teamfight Tactics stats site at metatft.cc; not affiliated with metatft.com and not endorsed by Riot Games.',
+};
 
 /**
  * Public profiles of this site (Organization.sameAs). Add each official social page here when it is

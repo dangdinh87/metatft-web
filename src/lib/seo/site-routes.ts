@@ -27,6 +27,7 @@ import type { PageTab } from '../../components/Navbar';
 import type { DetailEntityKind, DetailRoute } from '../../components/details/detailTypes';
 import { ACTIVE_SET } from '../../data/set-registry';
 import { entityIdFromSlug, entitySlugFromId } from './entity-slugs';
+import retiredEntitySlugs from '../../data/retired-entity-slugs.json';
 import { ARTICLE_SLUG_PATTERN } from '../../content/articles/articles-index';
 import { LANG_PATH_PREFIX, SITE_LANGS, isSiteLang, type SiteLang } from './site-config';
 
@@ -370,6 +371,9 @@ export function canonicalRedirectPath(rawPathname: string): string | null {
  * to the closest list page (the tier list for comps, the hub for entities) passes those on instead
  * of throwing them away with a 404. Returns null for paths that are not "/{kind}/{slug}".
  * `permanent` picks 301 (entity gone with its set) over 302 (comp may come back this set).
+ * Entity slugs that never existed (typos, made-up links) are NOT redirected: a 301 of every unknown
+ * slug to the hub is what Google reports as a soft 404. Only slugs of a past set
+ * (src/data/retired-entity-slugs.json) are passed on; the rest get the real 404 page.
  */
 export function retiredDetailFallbackPath(rawPathname: string): { path: string; permanent: boolean } | null {
   let decoded: string;
@@ -392,6 +396,8 @@ export function retiredDetailFallbackPath(rawPathname: string): { path: string; 
   if (!kind) return null;
   // Comps can return within the same set (temporary); entities left with their set (permanent)
   if (kind === 'comp') return { path: buildSitePath({ lang, tab: 'comps', detail: null }).pathname, permanent: false };
+  const retired = (retiredEntitySlugs as unknown as Record<string, readonly string[] | undefined>)[kind];
+  if (!retired?.includes(segments[1].toLowerCase())) return null;
   const hub = PATH_DETAIL_SEGMENTS[kind] as EntityHub;
   return { path: buildSitePath({ lang, tab: 'database', detail: null, hub }).pathname, permanent: true };
 }

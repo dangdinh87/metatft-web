@@ -1,3 +1,4 @@
+import { readApiSnapshot, writeApiSnapshot } from './api-snapshots';
 import type {
   CrawlPlayerRow,
   DbParam,
@@ -397,34 +398,47 @@ const SEASON_LADDER_GRACE_MS = 3_600_000;
  * last season's ladder until then, so a roster tier recorded before this time is last season's.
  */
 export async function getSeasonLadderStarts(db: DbAdapter, setNumber: number): Promise<Map<string, number>> {
+  // Kept in api_snapshots and only ever moved earlier: the scan over matches (~160k rows) ran 839 times a
+  // day (08/12), and with 7-day retention a fresh MIN() drifts later every day while the real start does not
+  const key = `season-ladder-starts:${setNumber}`;
+  const snap = await readApiSnapshot<Record<string, number>>(db, key);
+  const known = new Map(Object.entries(snap?.body ?? {}).filter(([, v]) => Number.isFinite(v) && v > 0));
+  if (snap && Date.now() - snap.updatedAt < SEASON_STARTS_TTL_MS && known.size > 0) return known;
+
   await db.ensureInitialized();
   const rows = await db.queryAll<{ region: string; first_game: number | null }>(
     `SELECT region, MIN(game_datetime) AS first_game FROM matches
      WHERE tft_set_number = ? AND queue_id = ${RANKED_TFT_QUEUE_ID} GROUP BY region`,
     [setNumber]
   );
-  const starts = new Map<string, number>();
+  const starts = new Map(known);
   for (const r of rows) {
     const first = Number(r.first_game);
-    if (Number.isFinite(first) && first > 0) starts.set(r.region, first + SEASON_LADDER_GRACE_MS);
+    if (!Number.isFinite(first) || first <= 0) continue;
+    const start = first + SEASON_LADDER_GRACE_MS;
+    starts.set(r.region, Math.min(starts.get(r.region) ?? start, start));
   }
+  await writeApiSnapshot(db, key, Object.fromEntries(starts));
   return starts;
 }
+
+/** Season starts are re-read from matches at most this often (a new server's first games, a new set) */
+const SEASON_STARTS_TTL_MS = 6 * 3_600_000;
 
 /**
  * Ladder tiers seen this season: roster rows refreshed after their server's season ladder start
  * (see getSeasonLadderStarts). GLOBAL pools every server.
  */
 export async function listSeasonRosterTiers(db: DbAdapter, region: string, setNumber: number): Promise<string[]> {
+  // Season starts from the cached map (getSeasonLadderStarts), not a MIN() over matches joined in each run
+  const starts = await getSeasonLadderStarts(db, setNumber);
+  const pairs = [...starts.entries()].filter(([r]) => region === GLOBAL_REGION || r === region);
+  if (pairs.length === 0) return [];
   await db.ensureInitialized();
-  const regionFilter = region === GLOBAL_REGION ? '' : 'AND p.region = ?';
   const rows = await db.queryAll<{ tier: string }>(
     `SELECT DISTINCT p.tier AS tier FROM crawl_players p
-     JOIN (SELECT region, MIN(game_datetime) AS first_game FROM matches
-           WHERE tft_set_number = ? AND queue_id = ${RANKED_TFT_QUEUE_ID} GROUP BY region) s
-       ON s.region = p.region
-     WHERE p.updated_at >= s.first_game + ${SEASON_LADDER_GRACE_MS} ${regionFilter}`,
-    region === GLOBAL_REGION ? [setNumber] : [setNumber, region]
+     WHERE ${pairs.map(() => '(p.region = ? AND p.updated_at >= ?)').join(' OR ')}`,
+    pairs.flatMap(([r, start]) => [r, start])
   );
   return rows.map((r) => String(r.tier || '').toUpperCase()).filter(Boolean);
 }
