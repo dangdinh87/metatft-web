@@ -4,15 +4,21 @@ import type { LocalizedArticleMeta } from '../../article-types';
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-19-1": {
     "title": "Notas de la versión de TFT 19.1: Lanzamiento del Set 19, reglas de desbloqueo y rework de objetos",
-    "description": "Resumen de TFT 19.1: reglas de desbloqueo de campeones, Misiones prismáticas, XP de nivel 8 a 60, adiós a las fases de Carrusel de oro 2/3, nuevos Encuentros, reworks a Filo de la Muerte, Rabadon y Me",
+    "description": "Resumen de TFT 19.1: desbloqueo de campeones, Misiones prismáticas, XP de nivel 8 a 60, nuevos Encuentros y reworks de Filo de la Muerte, Rabadon y Mejora azul.",
     "coverLabel": "Actualización TFT 19.1",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Cómo leer la tier list de composiciones de TFT: posición promedio, top 4 y rangos S–D",
     "description": "Cómo se calcula la tier list de composiciones de TFT de MetaTFT: posición promedio, tasa de top 4, rangos S, A, B, C y filtros por rango y región.",
     "coverLabel": "Cómo leer la tier list",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "Cómo armar objetos en TFT Set 19: objetos según el rol del campeón tras el parche 19.1",
+    "description": "Objetos en TFT Set 19 para tiradores, magos, luchadores y tanques: recetas, qué priorizar y los objetos que cambiaron de uso en el parche 19.1.",
+    "coverLabel": "Objetos del Set 19",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Cómo desbloquear campeones de TFT Set 19: condiciones de los 32 y consejos",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "Composiciones de TFT Set 19 para jugar: carries, objetos y estilo de juego",
-    "description": "Sugerencias de composiciones para TFT Set 19: Heartsteel Ezreal, Gu Feng Xayah, Sinfonía Jhin, Ionic Spark Jinx. Carries, objetos y estilo de juego.",
-    "coverLabel": "Compres de Set 19",
-    "hash": "bjaglk"
+    "title": "Las comps más fuertes de TFT 19.1: top composiciones del Set 19 para subir de rango",
+    "description": "Comps más fuertes de TFT 19.1 según partidas clasificatorias reales: Pentakill Rock Kayle, Sinfonía Jhin Vladimir, Prodigy Malzahar. Carries, objetos, niveles.",
+    "coverLabel": "Comps más fuertes 19.1",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Nuevo cliente de TFT y macOS: hoja de ruta, revelación del Set 19 y recompensas de la 19.1",
-    "description": "El cliente independiente de TFT llega en la versión 18.6, vuelve macOS, True Damage con dos caras en el Set 19 y regalos en la 19.1: 500 Fragmentos de Tesoro, Chibi Mítico.",
+    "description": "Cliente independiente de TFT en la 18.6, vuelve macOS, True Damage de doble cara en el Set 19 y regalos de la 19.1: 500 Fragmentos de Tesoro y Chibi Mítico.",
     "coverLabel": "Nuevo cliente de TFT",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19: Tour Prismático: rasgos, mecánicas de desbloqueo y fecha de lanzamiento",
@@ -46,21 +52,21 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "Guía de entrenamiento de roll en TFT: práctica de roll down y reroll a 3 estrellas",
-    "description": "Guía para usar el entrenamiento de roll de MetaTFT: teclas D/F/E/W, 5 desafíos con ejemplos numéricos, cómo obtener rango S a D y errores comunes al practicar en TFT.",
-    "coverLabel": "Entrenamiento de roll en TFT",
-    "hash": "1yfiwl9"
+    "description": "Guía del entrenamiento de roll de MetaTFT: teclas D/F/E/W, 5 desafíos de roll, 8 escenarios de Roll realista con orbes y objetos, y rangos S a D.",
+    "coverLabel": "Entrenamiento de roll TFT",
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "Guía de uso de MetaTFT: tier list, estadísticas, armador de equipos y herramientas de TFT",
-    "description": "Cómo usar MetaTFT.cc: filtra tier list por región y rango, lee la página de composiciones, arma equipos, busca perfiles de jugadores, usa las probabilidades de roll, elige aumentos y sigue las misione",
+    "description": "Cómo usar MetaTFT.cc: filtra la tier list por región y rango, arma equipos, busca perfiles, usa probabilidades de roll, elige Augments y sigue desbloqueos.",
     "coverLabel": "Guía de uso",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "Guía para descargar el PBE de TFT: crea una cuenta y juega en el servidor de prueba",
     "description": "Cómo jugar TFT en el PBE: crea una cuenta PBE, entra por el cliente de Riot, versiones de Android e iOS, servidor de Norteamérica y reglas.",
     "coverLabel": "Guía del PBE",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "XP de nivel en TFT: tabla de experiencia por nivel y cuándo subir",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Interés y racha de victorias/derrotas en TFT: umbrales de oro y cómo administrar tu economía",
     "description": "Interés en TFT: 1 de oro cada 10 de oro guardado, límite de 5. Oro por racha de 1 a 3 según su duración, cuándo jugar a racha de derrotas y Aumentos económicos.",
     "coverLabel": "Interés y racha",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Probabilidades de campeones de TFT por nivel y tamaño de la reserva",

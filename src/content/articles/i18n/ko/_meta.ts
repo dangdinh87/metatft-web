@@ -6,13 +6,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "롤토체스 19.1 패치 노트: 시즌 19 개막, 해제 규칙 및 아이템 대규모 변경",
     "description": "롤토체스 19.1 요약: 챔피언 해제 규칙, 프리즘 퀘스트, 8레벨 경험치 60으로 증가, 2/3골드 공동 선택 삭제, 새로운 수호령, 죽음의 검·라바돈·푸른 파수꾼 리워크.",
     "coverLabel": "롤토체스 19.1 패치",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "롤토체스 티어표 보는 법: 평균 순위, 톱 4, S~D 등급",
     "description": "MetaTFT 롤토체스 티어표 계산 방식(평균 순위, 톱 4 비율, S, A, B, C 등급 산정 및 랭크·지역별 필터링 사용법)을 안내해 드립니다.",
     "coverLabel": "티어표 보는 법",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "롤토체스 시즌 19 아이템 가이드: 19.1 패치 이후 역할별 아이템",
+    "description": "원거리 딜러, 마법사, 전사, 탱커를 위한 롤토체스 시즌 19 아이템 가이드: 조합법, 우선할 아이템, 19.1 패치에서 쓰임새가 바뀐 아이템.",
+    "coverLabel": "시즌 19 아이템 가이드",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "롤토체스 시즌 19 프리즘 투어 챔피언 해제 방법: 32개 챔피언 조건 및 선택 팁",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "롤토체스 시즌 19 추천 조합: 주력, 아이템 및 플레이 스타일",
-    "description": "롤토체스 시즌 19 추천 조합: 하트스틸 이즈리얼, 고풍 자야, 클래식 진, Ionic Spark 징크스. 주력, 아이템 및 플레이 스타일.",
-    "coverLabel": "시즌 19 조합",
-    "hash": "bjaglk"
+    "title": "롤토체스 19.1 최강 조합: 랭크 올리기 좋은 시즌 19 상위 조합",
+    "description": "실제 랭크 게임 기반 롤토체스 19.1 최강 조합: 펜타킬 락 케일, 클래식 진 블라디미르, Prodigy 말자하. 주력, 아이템, 레벨업 정리.",
+    "coverLabel": "19.1 최강 조합",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "새로운 롤토체스 클라이언트 및 macOS: 로드맵, 시즌 19 공개 및 19.1 감사 보상",
     "description": "패치 18.6에서 독립형 롤토체스 클라이언트 출시, macOS 지원 재개, 시즌 19의 True Damage 양면 디스크 및 19.1 보상: 500개의 보물 토큰, 신화급 치비.",
     "coverLabel": "새로운 롤토체스 클라이언트",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "롤토체스 시즌 19 프리즘 투어: 특성, 해제 메커니즘 및 출시일",
@@ -46,21 +52,21 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "롤토체스 롤 연습 가이드: 롤다운, 3성 리롤 연습하기",
-    "description": "MetaTFT 롤 연습 사용법 안내: D/F/E/W 단축키, 숫자가 포함된 5가지 도전 과제와 예시, S부터 D까지의 등급 산정 방식 및 롤 연습 시 자주 하는 실수들.",
+    "description": "MetaTFT 롤 연습 사용법: D/F/E/W 단축키, 5가지 리롤 도전 과제, 구슬 줍기와 아이템 장착이 있는 실전 리롤 시나리오 8개, S부터 D까지 등급 산정 방식.",
     "coverLabel": "롤토체스 롤 연습",
-    "hash": "1yfiwl9"
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT 사용 가이드: 티어 리스트, 통계, 팀 빌더 및 롤토체스 도구",
     "description": "MetaTFT.cc 사용법: 지역 및 랭크별 티어 리스트 필터링, 덱 페이지 확인, 팀 빌더, 플레이어 전적 검색, 리롤 확률 계산기, 증강 선택 및 시즌 19 잠금 해제 추적.",
     "coverLabel": "사용 가이드",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "롤토체스 PBE 가이드: 계정 생성 및 테스트 서버 플레이 방법",
     "description": "PBE에서 롤토체스를 플레이하는 방법: 전용 PBE 계정 생성, Riot Client를 통한 접속, Android 및 iOS(TestFlight, 10,000명 한정), 북미 서버 및 알아두어야 할 규칙.",
     "coverLabel": "PBE 가이드",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "롤토체스 레벨 업 XP: 레벨별 경험치 표 및 레벨 업 타이밍",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "롤토체스 이자와 연승/연패: 골드 구간, 경제 관리 방법",
     "description": "롤토체스 이자: 보유 골드 10당 1골드, 최대 5. 연승/연패 골드는 연속 횟수에 따라 1~3골드, 고의 패배 및 경제 증강 활용 시기.",
     "coverLabel": "이자 & 연승연패",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "레벨별 롤토체스 챔피언 등장 확률 및 챔피언 풀 크기",

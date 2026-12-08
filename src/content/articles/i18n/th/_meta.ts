@@ -4,15 +4,21 @@ import type { LocalizedArticleMeta } from '../../article-types';
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-19-1": {
     "title": "แพตช์ TFT 19.1: เปิดตัวเซ็ต 19, กฎการปลดล็อก และการปรับปรุงไอเทม",
-    "description": "สรุป TFT 19.1: กฎการปลดล็อกแชมเปี้ยน, ภารกิจระดับ Prismatic, XP เลเวล 8 เป็น 60, ลบ Shared Draft 2/3 ทอง, Encounter ใหม่, ปรับปรุง Deathblade, Rabadon, Blue Buff",
+    "description": "สรุป TFT 19.1: กฎการปลดล็อกแชมเปี้ยน, ภารกิจระดับ Prismatic, XP เลเวล 8 เป็น 60, ลบ Shared Draft 2/3 ทอง, Encounter ใหม่, ปรับ Deathblade, Rabadon, Blue Buff",
     "coverLabel": "อัปเดต TFT 19.1",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "วิธีอ่านเทียร์ลิสต์จัดทีม TFT: อันดับเฉลี่ย, Top 4 และระดับ S–D",
     "description": "เทียร์ลิสต์จัดทีม TFT ของ MetaTFT คำนวณอย่างไร: อันดับเฉลี่ย, อัตรา Top 4, วิธีจัดระดับ S, A, B, C และวิธีคัดกรองตามแรงค์และภูมิภาค",
     "coverLabel": "วิธีอ่านเทียร์ลิสต์",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "วิธีออกไอเทม TFT เซ็ต 19: ไอเทมตามบทบาทแชมเปี้ยนหลังแพตช์ 19.1",
+    "description": "วิธีออกไอเทม TFT เซ็ต 19 สำหรับมือปืน เวทมนตร์ นักสู้ และแท็งก์: สูตรรวมไอเทม ไอเทมที่ควรเน้น และไอเทมที่เปลี่ยนวิธีใช้ในแพตช์ 19.1",
+    "coverLabel": "วิธีออกไอเทมเซ็ต 19",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "วิธีปลดล็อกแชมเปี้ยน TFT เซ็ต 19: เงื่อนไขของแชมเปี้ยนทั้ง 32 ตัวและเคล็ดลับการเลือก",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "ทีมเด็ด TFT เซ็ต 19 ที่ควรเล่น: ตัวหลัก, ไอเทม และแนวทางการเล่น",
-    "description": "แนะนำทีม TFT เซ็ต 19: Heartsteel Ezreal, Gu Feng Xayah, Classical Jhin, Ionic Spark Jinx ตัวหลัก, ไอเทม และแนวทางการเล่น",
-    "coverLabel": "ทีมเซ็ต 19",
-    "hash": "bjaglk"
+    "title": "ทีมที่แข็งแกร่งที่สุด TFT 19.1: ท็อปทีมเซ็ต 19 สำหรับไต่แรงค์",
+    "description": "ทีมที่แข็งแกร่งที่สุด TFT 19.1 จากแมตช์จัดอันดับจริง: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar พร้อมแครี่ ไอเทม และการเลเวลอัป",
+    "coverLabel": "ทีมแกร่ง 19.1",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Client TFT ใหม่และ macOS: เส้นทาง, การเผย Prismatic Tour และของขวัญขอบคุณ 19.1",
     "description": "Client TFT แบบสแตนด์อโลนเปิดตัวในแพตช์ 18.6, macOS กลับมา, True Damage สองหน้าแผ่นใน Prismatic Tour และของขวัญ 19.1: 500 เหรียญตราสมบัติ, Chibi ระดับ Mythic",
     "coverLabel": "Client TFT ใหม่",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT เซ็ต 19: Prismatic Tour: Trait, กลไกการปลดล็อก และวันเปิดตัว",
@@ -46,21 +52,21 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "คู่มือฝึกซ้อมการ Roll ใน TFT: วิธีฝึก roll down, reroll 3 ดาว",
-    "description": "วิธีใช้ระบบฝึกซ้อม Roll ของ MetaTFT: ปุ่ม D/F/E/W, 5 แบบฝึกหัดพร้อมตัวอย่างที่มีตัวเลข, วิธีให้คะแนนตั้งแต่ S ถึง D และข้อผิดพลาดที่พบบ่อยในการฝึก TFT.",
+    "description": "วิธีใช้ระบบฝึกซ้อม Roll ของ MetaTFT: ปุ่ม D/F/E/W, 5 ความท้าทายการโรล, 8 สถานการณ์ Realistic Roll Down ที่ต้องเก็บออร์บและใส่ไอเทม, วิธีให้เกรด S ถึง D",
     "coverLabel": "ฝึกซ้อม Roll TFT",
-    "hash": "1yfiwl9"
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "คู่มือการใช้งาน MetaTFT: เทียร์ลิสต์, สถิติ, จัดทีม และเครื่องมือ TFT",
-    "description": "วิธีใช้ MetaTFT.cc: กรองเทียร์ลิสต์ตามภูมิภาคและแรมก, อ่านหน้าทีม, จัดทีม, ค้นหาโปรไฟล์ผู้เล่น, เครื่องมือคำนวณความน่าจะเป็นในการรีเซ็ต, เลือกเสริมพลัง และติดตามการปลดล็อกเซ็ต 19",
+    "description": "วิธีใช้ MetaTFT.cc: กรองเทียร์ลิสต์ตามภูมิภาคและแรงค์, อ่านหน้าทีม, จัดทีม, ค้นโปรไฟล์ผู้เล่น, เครื่องคำนวณโอกาสรีโรล, เลือก Augment และติดตามการปลดล็อกเซ็ต 19",
     "coverLabel": "คู่มือการใช้งาน",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "คู่มือการดาวน์โหลด TFT PBE: การสร้างบัญชีและการเล่นบนเซิร์ฟเวอร์ทดสอบ",
     "description": "วิธีเล่น TFT บน PBE: สร้างบัญชี PBE แยก, เข้าผ่าน Riot Client, เวอร์ชัน Android และ iOS (TestFlight, 10,000 ที่นั่ง), เซิร์ฟเวอร์อเมริกาเหนือ และกฎที่ควรรู้",
     "coverLabel": "คู่มือ PBE",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "XP เลเวลอัป TFT: ตารางประสบการณ์ในแต่ละเลเวลและเวลาที่ควรเลเวลอัป",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "รายได้และสตรีทชนะ/แพ้ TFT: ขีดจำกัดทอง, วิธีจัดการเศรษฐกิจ",
     "description": "รายได้ TFT: 1 ทองต่อทุกๆ 10 ทองที่เก็บไว้, สูงสุด 5 ทอง ทองสตรีทชนะ/แพ้ 1-3 ทองตามความยาวสตรีท, ควรเล่นสตรีทแพ้ตอนไหนและAugment เศรษฐกิจ",
     "coverLabel": "รายได้ & สตรีท",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "อัตราการสุ่มแชมเปี้ยนใน TFT ตามเลเวลและขนาดของพูลแชมเปี้ยน",

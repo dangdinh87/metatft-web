@@ -6,13 +6,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Bahan pembaruan TFT 19.1: Peluncuran Set 19, aturan buka kunci, dan pengerjaan ulang item",
     "description": "Ringkasan TFT 19.1: aturan buka kunci champion, Prismatic Quest, XP level 8 menjadi 60, menghapus Shared Draft 2/3 emas, Encounter baru, pengerjaan ulang Deathblade, Rabadon, Blue Buff.",
     "coverLabel": "Pembaruan TFT 19.1",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Cara membaca tier list komposisi TFT: rata-rata peringkat, top 4 dan tier S–D",
     "description": "Bagaimana tier list komposisi TFT MetaTFT dihitung: rata-rata peringkat, persentase top 4, cara mengurutkan tier S, A, B, C, dan cara memfilter berdasarkan rank, region.",
     "coverLabel": "Cara membaca tier list",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "Cara build item TFT Set 19: item berdasarkan peran champion setelah patch 19.1",
+    "description": "Cara build item TFT Set 19 untuk marksman, caster, fighter, dan tank: resep, item yang diprioritaskan, dan item yang berubah fungsi di patch 19.1.",
+    "coverLabel": "Build item Set 19",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Cara membuka kunci champion TFT Set 19: syarat untuk ke-32 champion dan tips pemilihan",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "Komposisi Tim TFT Set 19 Terbaik: Carry, Item, dan Cara Bermain",
-    "description": "Rekomendasi komposisi tim TFT Set 19: Heartsteel Ezreal, Gu Feng Xayah, Classical Jhin, Ionic Spark Jinx. Carry, item, dan cara bermain.",
-    "coverLabel": "Komposisi Set 19",
-    "hash": "bjaglk"
+    "title": "Komposisi terkuat TFT 19.1: top komposisi Set 19 untuk naik rank",
+    "description": "Komposisi terkuat TFT 19.1 dari match ranked nyata: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar. Carry, item, level up.",
+    "coverLabel": "Komposisi terkuat 19.1",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Client TFT baru dan macOS: peta jalan, pratinjau Set 19, dan hadiah apresiasi 19.1",
     "description": "Client TFT mandiri rilis di patch 18.6, macOS kembali, True Damage dua sisi piringan di Set 19, dan hadiah 19.1: 500 Token Harta Karun, Chibi Mitos.",
     "coverLabel": "Client TFT baru",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19 Prismatic Tour: trait, mekanisme buka kunci, dan tanggal rilis",
@@ -48,19 +54,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Panduan Latihan roll TFT: cara roll down, reroll bintang 3",
     "description": "Panduan menggunakan Latihan roll MetaTFT: tombol D/F/E/W, 5 tantangan dengan contoh angka, cara membaca peringkat S ke D, dan kesalahan umum saat latihan TFT.",
     "coverLabel": "Latihan roll TFT",
-    "hash": "1yfiwl9"
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "Panduan Penggunaan MetaTFT: tier list, statistik, team builder, dan alat bantu TFT",
     "description": "Cara menggunakan MetaTFT.cc: filter tier list berdasarkan region dan rank, membaca halaman komposisi tim, team builder, profil pemain, kalkulator peluang roll, pemilihan Augment, dan pelacakan champio",
     "coverLabel": "Panduan Penggunaan",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "Panduan Mengunduh TFT PBE: Buat Akun dan Mainkan Server Uji Coba",
     "description": "Cara bermain TFT di PBE: buat akun PBE terpisah, masuk lewat Riot Client, versi Android dan iOS (TestFlight, 10.000 slot), server Amerika Utara dan aturan penting.",
     "coverLabel": "Panduan PBE",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "XP naik level TFT: tabel Pengalaman per level dan kapan harus naik level",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Bunga Emas dan Rentetan Kemenangan/Kekalahan TFT: Ambang Batas Emas, Cara Mengelola Ekonomi",
     "description": "Bunga emas TFT: 1 emas per 10 emas yang disimpan, maks 5. Emas rentetan 1-3 emas tergantung panjang rentetan, kapan harus melakukan rentetan kekalahan dan Augment ekonomi.",
     "coverLabel": "Bunga & rentetan",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Tingkat kemunculan champion TFT berdasarkan level dan ukuran pool champion",

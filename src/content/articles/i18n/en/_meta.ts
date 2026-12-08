@@ -6,13 +6,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFT 19.1 Patch Notes: Set 19 Launch, Unlock Rules, and Item Reworks",
     "description": "TFT 19.1 summary: champion unlock rules, Prismatic Quests, level 8 XP at 60, removal of 2/3 gold carousels, new Encounters, and reworks to Deathblade, Rabadon's, and Blue Buff.",
     "coverLabel": "Patch 19.1 Notes",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "How to Read the TFT Comp Tier List: Avg Place, Top 4 Rate, and S–D Tiers",
     "description": "How the MetaTFT comp tier list works: average place, top 4 rate, S-to-D tier thresholds, and how to filter by ranked tier and region.",
     "coverLabel": "Reading the tier list",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "How to itemize in TFT Set 19: items by champion role after patch 19.1",
+    "description": "How to build items in TFT Set 19 for marksmen, casters, fighters, and tanks: recipes, items to prioritize, and the items that changed role in patch 19.1.",
+    "coverLabel": "Set 19 itemization",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "How to unlock TFT Set 19 champions: conditions for all 32 and selection tips",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "TFT Set 19 Comps to Play: carries, items, and playstyle",
-    "description": "TFT Set 19 team comp guide: Heartsteel Ezreal, Gu Feng Xayah, Classical Jhin, Ionic Spark Jinx. Carries, items, and playstyle.",
-    "coverLabel": "Set 19 Comps",
-    "hash": "bjaglk"
+    "title": "Best TFT 19.1 Comps: top Set 19 team comps to climb ranked",
+    "description": "Best TFT 19.1 comps from real ranked games: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar. Carries, items, leveling.",
+    "coverLabel": "Best comps 19.1",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "New TFT client and macOS: roadmap, Set 19 teaser and 19.1 thank-you gifts",
     "description": "Standalone TFT client launches in patch 18.6, macOS returns, True Damage has a two-sided disk mechanic in Set 19 and patch 19.1 gifts: 500 Treasure Tokens, Mythic Chibi.",
     "coverLabel": "New TFT client",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19 Prismatic Tour: traits, unlock mechanics, and release date",
@@ -46,21 +52,21 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "TFT Roll Academy Guide: practicing roll downs and 3-star rerolls",
-    "description": "Learn to use the MetaTFT Roll Academy: D/F/E/W keys, 5 challenges with math examples, S-D grading, and common rolling mistakes in TFT.",
+    "description": "How to use MetaTFT's Roll Academy: D/F/E/W keys, 5 roll challenges, 8 Realistic Roll Down scenarios with orb pickups and itemizing, and S to D grading.",
     "coverLabel": "TFT Roll Academy",
-    "hash": "1yfiwl9"
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT User Guide: tier lists, stats, team builder, and TFT tools",
     "description": "How to use MetaTFT.cc: filter tier lists by region/rank, read team pages, build teams, check player profiles, roll odds, pick Augments, and track Set 19 unlocks.",
     "coverLabel": "User Guide",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "How to download TFT PBE: create an account and play on the test server",
     "description": "How to play TFT on PBE: create a PBE account, access via Riot Client, Android and iOS versions (TestFlight, 10,000 slots), North American server, and rules to know.",
     "coverLabel": "PBE Guide",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "TFT Leveling XP: Leveling XP table and when to level up",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFT Interest and Win/Loss Streaks: Gold Milestones and Economy Management",
     "description": "TFT interest: 1 gold per 10 gold saved, cap 5. Streak gold 1-3 gold based on streak length, when to play loss streaks and economy Augments.",
     "coverLabel": "Interest & streaks",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "TFT champion odds by level and pool size",

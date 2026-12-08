@@ -6,13 +6,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Atualização de TFT 19.1: lançamento do Set 19, regras de desbloqueio e reparações de itens",
     "description": "Resumo de TFT 19.1: regras de desbloqueio de campeões, Missões Prismáticas, XP do nível 8 para 60, remoção de Carrosséis de ouro 2/3, novos Encontros, rework de Lâmina Mortal, Rabadon e Efeito Azul.",
     "coverLabel": "Atualização de TFT 19.1",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Como ler a tier list de composições do TFT: colocação média, top 4 e tiers S–D",
     "description": "Como a tier list de composições do MetaTFT é calculada: colocação média, taxa de top 4, tiers S, A, B, C e filtros por ranque e região.",
     "coverLabel": "Como ler a tier list",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "Como montar itens no TFT Set 19: itens por função do campeão após a 19.1",
+    "description": "Itens no TFT Set 19 para atiradores, magos, lutadores e tanques: receitas, itens prioritários e os itens que mudaram de uso na atualização 19.1.",
+    "coverLabel": "Itens do Set 19",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Como desbloquear campeões no TFT Set 19: condições dos 32 e dicas",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "Composições para jogar no TFT Set 19: carries, itens e estilo de jogo",
-    "description": "Sugestões de comps para o TFT Set 19: Heartsteel Ezreal, Gu Feng Xayah, Música Clássica Jhin, Ionic Spark Jinx. Carries, itens e estilo de jogo.",
-    "coverLabel": "Comps do Set 19",
-    "hash": "bjaglk"
+    "title": "Composições mais fortes do TFT 19.1: top comps do Set 19 para subir no ranqueado",
+    "description": "Comps mais fortes do TFT 19.1 em partidas ranqueadas reais: Pentakill Rock Kayle, Música Clássica Jhin Vladimir, Prodigy Malzahar. Carries, itens e níveis.",
+    "coverLabel": "Comps fortes da 19.1",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Novo cliente de TFT e macOS: roadmap, prévia do Set 19 e recompensas 19.1",
     "description": "Cliente independente de TFT chega na 18.6, macOS retorna, True Damage com dois lados no Set 19 e brindes da 19.1: 500 Emblemas do Tesouro, Chibi Mítico.",
     "coverLabel": "Novo cliente de TFT",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19: Turnê Prismática: atributos, mecânicas de desbloqueio e data de lançamento",
@@ -46,21 +52,21 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "Guia de Treino de Reroll no TFT: como fazer roll down e reroll 3 estrelas",
-    "description": "Aprenda a usar o Treino de Reroll do MetaTFT: teclas D/F/E/W, 5 desafios com exemplos numéricos, sistema de notas S a D e erros comuns ao treinar.",
+    "description": "Guia do Treino de Reroll do MetaTFT: teclas D/F/E/W, 5 desafios de roll, 8 cenários de Realistic Roll Down com orbes e itens, notas de S a D.",
     "coverLabel": "Treino de Reroll TFT",
-    "hash": "1yfiwl9"
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "Guia de uso do MetaTFT: tier list, estatísticas, construtor de composições e ferramentas de TFT",
     "description": "Como usar o MetaTFT.cc: filtre tier lists por região e ranque, leia páginas de composições, monte times, consulte perfis, calcule probabilidades de reroll, escolha Aprimoramentos e acompanhe o desbloq",
     "coverLabel": "Guia de uso",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "Guia de download do PBE do TFT: como criar uma conta e jogar no servidor de testes",
     "description": "Como jogar TFT no PBE: crie sua conta PBE, acesse pelo Riot Client, versões para Android e iOS (TestFlight, 10.000 vagas), servidor da América do Norte e regras essenciais.",
     "coverLabel": "Guia do PBE",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "XP de nível do TFT: tabela de Experiência por nível e quando subir de nível",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Juros e sequências de vitória/derrota no TFT: marcos de ouro e como gerenciar sua economia",
     "description": "Juros no TFT: 1 de ouro a cada 10 de ouro retido, limite de 5. Ouro de sequência de 1 a 3 de ouro dependendo do tamanho, quando jogar na sequência de derrotas e Aprimoramentos de economia.",
     "coverLabel": "Juros e sequências",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Taxas de aparição de campeões no TFT por nível e tamanho da reserva",

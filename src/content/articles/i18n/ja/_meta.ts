@@ -6,13 +6,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFTパッチ19.1：セット19開幕、アンロックルール、アイテムリワーク",
     "description": "TFTパッチ19.1の概要：チャンピオンのアンロックルール、プリズムクエスト、レベル8のXPが60に増加、ステージ2/3のコスト2/3全チャンピオンカルーセル削除、新エンカウンター、デスブレード、ラバドン デスキャップ、ブルーバフのリワーク。",
     "coverLabel": "パッチ19.1ノート",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "TFT構成tierリストの見方：平均順位、トップ4、S〜Dランク",
     "description": "MetaTFTのTFT構成tierリストの算出方法：平均順位、トップ4率、S・A・B・Cランクの付け方、ランクや地域の絞り込み方法について解説。",
     "coverLabel": "tierリストの見方",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "TFTセット19のアイテム構成：パッチ19.1以降の役割別アイテム",
+    "description": "TFTセット19のマークスマン、メイジ、ファイター、タンク向けアイテム構成：組み合わせレシピ、優先すべきアイテム、パッチ19.1で使い方が変わったアイテム。",
+    "coverLabel": "セット19アイテム構成",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "TFTセット19：チャンピオンのアンロック方法：全32体の条件とコツ",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "TFTセット19のおすすめ構成：キャリー、アイテム、プレイスタイル",
-    "description": "TFTセット19のおすすめ構成を紹介：Heartsteel Ezreal、グォ・フォン Xayah、クラシック Jhin、Ionic Spark Jinx。キャリー、アイテム、プレイスタイルを解説。",
-    "coverLabel": "セット19の構成",
-    "hash": "bjaglk"
+    "title": "TFT 19.1最強構成：セット19でランクを上げるトップ構成",
+    "description": "実際のランク戦データによるTFT 19.1最強構成：Pentakill ロック ケイル、クラシック ジン ブラッドミア、Prodigy マルザハール。キャリー、アイテム、レベル上げ。",
+    "coverLabel": "19.1最強構成",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "新TFTクライアントとmacOS：ロードマップ、セット19の発表、およびパッチ19.1の謝礼",
     "description": "パッチ18.6で独立したTFTクライアントが登場しmacOSが復活、セット19のTrue Damageは両面ディスク仕様、パッチ19.1では500お宝トークンや神話級リトルレジェンドをプレゼント。",
     "coverLabel": "新TFTクライアント",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT セット19 プリズムツアー：特性、解放メカニクス、リリース日",
@@ -46,21 +52,21 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "TFTリロール練習ガイド：ロールダウンとスタースリーリロールの練習",
-    "description": "MetaTFTのリロール練習ツールの使い方：D/F/E/Wキー、数字付きの例を用いた5つのチャレンジ、S〜Dランクの評価方法、練習時によくあるロールのエラー。",
+    "description": "MetaTFTのリロール練習の使い方：D/F/E/Wキー、5つのロールチャレンジ、オーブ拾いとアイテム装備がある8つの実戦ロールシナリオ、S〜Dランクの評価方法。",
     "coverLabel": "TFTリロール練習",
-    "hash": "1yfiwl9"
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT.ccの使い方：ティアリスト、統計、チームビルダー、TFTツール",
     "description": "MetaTFT.ccの使い方：地域やランクごとのティアリスト絞り込み、構成ページの読み方、チームビルダー、プレイヤー検索、ロール確率計算、オーグメント選択、セット19のアンロック追跡方法を解説。",
     "coverLabel": "使い方ガイド",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "TFT PBE導入ガイド：アカウント作成とテストサーバーでのプレイ方法",
     "description": "TFTをPBEでプレイする方法：専用PBEアカウントの作成、Riot Client経由のアクセス、AndroidおよびiOS（TestFlight、定員10,000名）版、NAサーバー、知っておくべきルールについて解説します。",
     "coverLabel": "PBEガイド",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "TFTのレベルアップXP：レベルごとの経験値テーブルとレベルアップのタイミング",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFTの利子と連勝・連敗：ゴールドの基準とエコノミー管理の方法",
     "description": "TFTの利子：10ゴールドごとに1ゴールド、上限5。連勝・連敗ボーナスは1〜3ゴールド。連敗を狙うべきタイミングとエコノミーオーグメントについて。",
     "coverLabel": "利子と連系",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "TFTのレベル別チャンピオン出現率とプールサイズ",

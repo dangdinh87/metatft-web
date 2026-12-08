@@ -6,13 +6,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "聯盟戰棋 19.1 版本更新：第19季：稜鏡巡演登場、解鎖機制與道具重製",
     "description": "聯盟戰棋 19.1 重點摘要：英雄解鎖機制、稜鏡任務、8升9等經驗值改為60、移除2/3金幣 مشترك حي، 全新奇遇、死神之刃、死亡之帽、藍Buff重製。",
     "coverLabel": "19.1 版本更新",
-    "hash": "1sprhmf"
+    "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "如何閱讀聯盟戰棋陣容階級表：平均名次、前 4 名與 S–D 級",
     "description": "MetaTFT 的聯盟戰棋陣容階級表是如何計算的：平均名次、前 4 名比例、S、A、B、C 級的排法，以及如何依牌位與地區進行篩選。",
     "coverLabel": "如何閱讀階級表",
     "hash": "10irp1r"
+  },
+  "cach-len-do-dtcl-mua-19": {
+    "title": "聯盟戰棋第19季出裝指南：19.1 版本依英雄定位選道具",
+    "description": "聯盟戰棋第19季射手、法師、鬥士與坦克的出裝方式：合成公式、優先道具，以及 19.1 版本改變用法的道具。",
+    "coverLabel": "第19季出裝指南",
+    "hash": "jodi3w"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "聯盟戰棋第19季英雄解鎖指南：32位英雄條件與選擇技巧",
@@ -21,16 +27,16 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "第19季聯盟戰棋陣容推薦：主C、裝備與玩法",
-    "description": "聯盟戰棋第19季陣容建議：心鋼之聲伊澤瑞爾、古風剎雅、古典樂燼、Ionic Spark吉茵珂絲。包含主C、裝備與玩法。",
-    "coverLabel": "第19季陣容",
-    "hash": "bjaglk"
+    "title": "聯盟戰棋 19.1 最強陣容：第19季上分陣容排行",
+    "description": "以真實積分對戰數據整理的聯盟戰棋 19.1 最強陣容：殺五社搖滾樂凱爾、古典樂燼弗拉迪米爾、Prodigy 馬爾札哈。主C、出裝與升級節奏。",
+    "coverLabel": "19.1 強勢陣容",
+    "hash": "oqrh7c"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "聯盟戰棋全新客戶端與 macOS：時程表、第19季揭露與 19.1 版本感謝禮",
     "description": "聯盟戰棋獨立客戶端於 18.6 版本推出，macOS 回歸，第19季 True Damage 雙面唱片機制，以及 19.1 版本獎勵：500 寶藏代幣與神話聯萌英雄。",
     "coverLabel": "全新聯盟戰棋客戶端",
-    "hash": "cuec2p"
+    "hash": "3pban9"
   },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "聯盟戰棋第19季稜鏡巡演：羈絆、解鎖機制與上線日期",
@@ -48,19 +54,19 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "聯盟戰棋練習抽牌指南：練習抽牌、3星重抽",
     "description": "MetaTFT 聯盟戰棋練習抽牌使用指南：D/F/E/W 鍵、5 個附帶具體數字範例的挑戰、S 到 D 級評分方式，以及練習時常見的抽牌失誤。",
     "coverLabel": "聯盟戰棋練習抽牌",
-    "hash": "1yfiwl9"
+    "hash": "1on7ufn"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT 使用指南：陣容階級表、數據統計、陣容編排與聯盟戰棋工具",
     "description": "MetaTFT.cc 使用方式：依地區與牌階篩選陣容階級表、閱讀陣容頁面、編排陣容、查詢玩家戰績、抽卡機率計算、選擇增幅裝置以及追蹤第19季解鎖進度。",
     "coverLabel": "使用指南",
-    "hash": "1jxqvff"
+    "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "聯盟戰棋 PBE 下載指南：建立帳號與遊玩測試伺服器",
     "description": "如何遊玩聯盟戰棋 PBE：建立專屬 PBE 帳號、透過 Riot Client 進入、Android 與 iOS 版本（TestFlight，1 萬名額）、北美伺服器與須知規則。",
     "coverLabel": "PBE 指南",
-    "hash": "xg2vsc"
+    "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "聯盟戰棋升級XP：各等級經驗值表格與何時該升級",
@@ -78,7 +84,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "聯盟戰棋利息與連勝／連敗：金錢門檻與經濟管理",
     "description": "聯盟戰棋利息：每保留10金錢獲得1金，上限5。連勝／連敗可得1至3金獎勵，何時該打連敗以及經濟類強化。詩意盎然。",
     "coverLabel": "利息與連勝",
-    "hash": "1cux6rt"
+    "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "聯盟戰棋升級英雄機率與棋子號碼池大小",

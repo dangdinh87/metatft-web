@@ -169,7 +169,9 @@ for (const [locale, src] of Object.entries(LOCALES)) {
     Object.entries(ddEn.data).map(([id, c]) => [normKey(c.name), dd.data[id]?.name]).filter(([, n]) => n)
   );
   for (const c of set19.champions) {
-    let name = aligned.champs.get(c.nameEn);
+    // A footnote / list number can stick to a name in the article text ("9멜" for Mel, ko 08/12/2026):
+    // a champion name never starts with a digit
+    let name = aligned.champs.get(c.nameEn)?.replace(/^\d+\s*/, '') || undefined;
     if (name) stats.champsArticle++;
     else if ((name = ddByEnName.get(normKey(c.nameEn)))) stats.champsDDragon++;
     if (name) table.champions[c.apiName] = { name };
