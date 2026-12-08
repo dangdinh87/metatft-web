@@ -19,6 +19,9 @@ test('Korean question → Korean, even on the English site', () => {
 test('other scripts', () => {
   assert.equal(detectReplyLanguage('このオーグメントはどう発動する？')?.code, 'ja');
   assert.equal(detectReplyLanguage('现在最强的阵容是什么')?.code, 'zh');
+  // mostly kanji with only two kana is still Japanese (it was answered in Chinese)
+  assert.equal(detectReplyLanguage('今一番強い構成は何？')?.code, 'ja');
+  assert.equal(detectReplyLanguage('現在最強陣容是什麼')?.code, 'zh');
   assert.equal(detectReplyLanguage('ตอนนี้คอมพ์ไหนแรงสุด')?.code, 'th');
   assert.equal(detectReplyLanguage('какая сборка сейчас лучшая')?.code, 'ru');
 });

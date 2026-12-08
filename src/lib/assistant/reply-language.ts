@@ -16,11 +16,14 @@ export interface ReplyLanguage {
   scripts: string[];
 }
 
+const KANA = /[\u3040-\u30ff]/g;
+const HAN = /[\u4e00-\u9fff]/g;
+const JAPANESE: ReplyLanguage = { code: 'ja', name: 'Japanese (日本語)', scripts: ['Hiragana', 'Katakana', 'Han'] };
+
+// Japanese is checked before these (kana + kanji); Han alone means Chinese
 const SCRIPTS: Array<[RegExp, ReplyLanguage]> = [
   [/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/g, { code: 'ko', name: 'Korean (한국어)', scripts: ['Hangul'] }],
-  // Kana before Han: Japanese mixes kanji with kana, Chinese has no kana
-  [/[\u3040-\u30ff]/g, { code: 'ja', name: 'Japanese (日本語)', scripts: ['Hiragana', 'Katakana', 'Han'] }],
-  [/[\u4e00-\u9fff]/g, { code: 'zh', name: 'Chinese (中文)', scripts: ['Han'] }],
+  [HAN, { code: 'zh', name: 'Chinese (中文)', scripts: ['Han'] }],
   [/[\u0e00-\u0e7f]/g, { code: 'th', name: 'Thai (ภาษาไทย)', scripts: ['Thai'] }],
   [/[\u0400-\u04ff]/g, { code: 'ru', name: 'Russian (русский)', scripts: ['Cyrillic'] }],
 ];
@@ -35,6 +38,10 @@ const VIETNAMESE = /[đơưăạảấầẩẫậắằẳẵặẹẻẽếề
 export function detectReplyLanguage(text: string): ReplyLanguage | null {
   const letters = text.replace(/[\s\d\p{P}\p{S}]/gu, '').length;
   if (!letters) return null;
+  // Japanese is mostly kanji: one kana among CJK text decides it ("今一番強い構成は何？" has two)
+  const kana = text.match(KANA)?.length ?? 0;
+  const cjk = kana + (text.match(HAN)?.length ?? 0);
+  if (kana >= 1 && cjk >= 2 && cjk / letters >= 0.3) return JAPANESE;
   for (const [re, lang] of SCRIPTS) {
     // A couple of foreign characters inside a Vietnamese/English question (a pasted name) do not count
     const hits = text.match(re)?.length ?? 0;
