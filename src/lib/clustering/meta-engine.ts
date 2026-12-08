@@ -965,11 +965,17 @@ function computeClusterMetricsForBoards(
 function observedBoardSignals(
   boards: ParsedBoardRecord[],
   patchPair: ReturnType<typeof resolvePatchPair>
-): Pick<MetaComp, 'coreUnits' | 'flexUnits' | 'patchTrend'> {
+): Pick<MetaComp, 'coreUnits' | 'flexUnits' | 'optionUnits' | 'patchTrend'> {
   const presence = computeUnitPresence(boards, MIN_RELIABLE_GAMES);
   const patchTrend = computePatchTrend(boards, patchPair, MIN_RELIABLE_GAMES);
   return {
-    ...(presence ? { coreUnits: presence.core, flexUnits: presence.flex } : {}),
+    ...(presence
+      ? {
+          coreUnits: presence.core,
+          flexUnits: presence.flex,
+          ...(presence.options.length > 0 ? { optionUnits: presence.options } : {}),
+        }
+      : {}),
     ...(patchTrend ? { patchTrend } : {}),
   };
 }

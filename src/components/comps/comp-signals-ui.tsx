@@ -38,7 +38,14 @@ export const PatchTrendChip: React.FC<{ trend: CompPatchTrend; withLabel?: boole
   );
 };
 
-const PresenceGroup: React.FC<{ label: string; hint: string; units: UnitPresence[] }> = ({ label, hint, units }) => {
+/** `withDelta`: under the share, how the comp's avg place moves when the unit is on the board (flex and options;
+ *  a core unit is on nearly every board, its gap is ~0 by definition) */
+const PresenceGroup: React.FC<{ label: string; hint: string; units: UnitPresence[]; withDelta?: boolean }> = ({
+  label,
+  hint,
+  units,
+  withDelta = false,
+}) => {
   const { locName } = useLanguage();
   if (units.length === 0) return null;
   return (
@@ -51,11 +58,20 @@ const PresenceGroup: React.FC<{ label: string; hint: string; units: UnitPresence
         {units.map((u) => {
           const champ = champById.get(u.champId);
           return (
-            <div key={u.champId} className="flex flex-col items-center w-[44px]" title={champ ? locName(champ) : u.champId}>
+            <div key={u.champId} className="flex flex-col items-center w-[48px]" title={champ ? locName(champ) : u.champId}>
               <ChampPortrait champId={u.champId} size="xs" />
               <span className="mt-1 font-mono-num text-[11px] font-semibold text-[#D1D5DB] leading-none">
                 {Math.round(u.share)}%
               </span>
+              {withDelta && u.placeDelta !== undefined && (
+                <span
+                  className="mt-0.5 text-[11px] leading-none"
+                  style={{ color: Math.abs(u.placeDelta) < TREND_FLAT_BAND ? '#9CA3AF' : getDeltaTextColor(u.placeDelta) }}
+                  title={tx('Comp avg place with this unit: {avg}', 'Hạng TB của đội khi có tướng này: {avg}', { avg: u.avgPlace?.toFixed(2) ?? '—' })}
+                >
+                  <PlaceDelta delta={u.placeDelta} threshold={TREND_FLAT_BAND} />
+                </span>
+              )}
             </div>
           );
         })}
@@ -68,6 +84,7 @@ const PresenceGroup: React.FC<{ label: string; hint: string; units: UnitPresence
 export const UnitPresenceBlock: React.FC<{ comp: MetaComp; className?: string }> = ({ comp, className = '' }) => {
   const core = comp.coreUnits ?? [];
   const flex = comp.flexUnits ?? [];
+  const options = comp.optionUnits ?? [];
   if (core.length === 0 && flex.length === 0) return null;
   return (
     <div className={`space-y-3.5 ${className}`}>
@@ -80,6 +97,13 @@ export const UnitPresenceBlock: React.FC<{ comp: MetaComp; className?: string }>
         label={tx('Swappable', 'Có thể thay')}
         hint={tx('On 30% to 80% of boards', 'Có trong 30% đến 80% đội hình')}
         units={flex}
+        withDelta
+      />
+      <PresenceGroup
+        label={tx('Other options', 'Lựa chọn khác')}
+        hint={tx('On 10% to 30% of boards', 'Có trong 10% đến 30% đội hình')}
+        units={options}
+        withDelta
       />
     </div>
   );

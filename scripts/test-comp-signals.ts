@@ -61,3 +61,23 @@ test('item boosts: shrunk gain → tier steps, capped at S, two steps need enoug
   assert.equal(tierAfter('S+', 1), 'S+');
   assert.deepEqual(compItemBoosts({ ...comp, tier: 'S' } as MetaComp), []);
 });
+
+import { computeUnitPresence as presenceWithPlaces } from '../src/lib/clustering/comp-signals';
+import { champById } from '../src/data/gameData';
+
+test('unit presence: avg place with the unit and its difference from the comp average', () => {
+  const ids = [...champById.keys()].slice(0, 4);
+  const [A, B, C, D] = ids;
+  const unit = (champId: string) => ({ champId, stars: 2, items: [] }) as never;
+  const boards = [
+    // 20 boards with C: place 2; 20 without: place 6 → comp avg 4
+    ...Array.from({ length: 20 }, () => ({ placement: 2, level: 8, patch: null, units: [unit(A), unit(B), unit(C)] })),
+    ...Array.from({ length: 20 }, () => ({ placement: 6, level: 8, patch: null, units: [unit(A), unit(B)] })),
+  ];
+  // D on 5 boards (12.5%): an option, but too few boards to get an avg place → not listed
+  for (let i = 0; i < 5; i++) boards[20 + i].units.push(unit(D));
+  const out = presenceWithPlaces(boards, 20)!;
+  assert.deepEqual(out.core.map((u) => [u.champId, u.avgPlace, u.placeDelta]), [[A, 4, 0], [B, 4, 0]].sort((x, y) => String(x[0]).localeCompare(String(y[0]))));
+  assert.deepEqual(out.flex.map((u) => [u.champId, u.share, u.avgPlace, u.placeDelta]), [[C, 50, 2, -2]]);
+  assert.deepEqual(out.options, []);
+});

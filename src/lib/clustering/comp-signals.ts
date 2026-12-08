@@ -38,25 +38,54 @@ function boardChampIds(board: SignalBoard): string[] {
   return [...ids];
 }
 
-/** Share of the comp's boards each unit appears on, split into core (>= 80%) and flex (30-80%) */
+/** Units on this share of the boards (and under FLEX_MIN_SHARE) are listed as options */
+export const OPTION_MIN_SHARE = 0.1;
+const OPTION_LIST_CAP = 8;
+/** A unit's avg place is given once this many of the comp's boards field it */
+export const UNIT_MIN_BOARDS = 15;
+
+/**
+ * Share of the comp's boards each unit appears on, split into core (>= 80%), flex (30-80%) and options
+ * (10-30%), each with the comp's avg place on the boards that field the unit and its difference from the
+ * comp's avg place (the "unit options with delta" of the big sites).
+ */
 export function computeUnitPresence(
   boards: SignalBoard[],
   minGames: number
-): { core: UnitPresence[]; flex: UnitPresence[] } | null {
+): { core: UnitPresence[]; flex: UnitPresence[]; options: UnitPresence[] } | null {
   if (boards.length < minGames) return null;
-  const counts = new Map<string, number>();
+  const stats = new Map<string, { count: number; placeSum: number }>();
+  let placeSum = 0;
   for (const b of boards) {
-    for (const id of boardChampIds(b)) counts.set(id, (counts.get(id) ?? 0) + 1);
+    placeSum += b.placement;
+    for (const id of boardChampIds(b)) {
+      const st = stats.get(id) ?? { count: 0, placeSum: 0 };
+      st.count += 1;
+      st.placeSum += b.placement;
+      stats.set(id, st);
+    }
   }
+  const compAvg = placeSum / boards.length;
   const core: UnitPresence[] = [];
   const flex: UnitPresence[] = [];
-  for (const [champId, count] of counts) {
-    const share = count / boards.length;
-    if (share >= CORE_SHARE) core.push({ champId, share: round1(share * 100) });
-    else if (share >= FLEX_MIN_SHARE) flex.push({ champId, share: round1(share * 100) });
+  const options: UnitPresence[] = [];
+  for (const [champId, st] of stats) {
+    const share = st.count / boards.length;
+    const entry: UnitPresence = { champId, share: round1(share * 100) };
+    if (st.count >= UNIT_MIN_BOARDS) {
+      entry.avgPlace = round2(st.placeSum / st.count);
+      entry.placeDelta = round2(st.placeSum / st.count - compAvg);
+    }
+    if (share >= CORE_SHARE) core.push(entry);
+    else if (share >= FLEX_MIN_SHARE) flex.push(entry);
+    else if (share >= OPTION_MIN_SHARE && entry.avgPlace !== undefined) options.push(entry);
   }
   const byShare = (a: UnitPresence, b: UnitPresence) => b.share - a.share || a.champId.localeCompare(b.champId);
-  return { core: core.sort(byShare), flex: flex.sort(byShare).slice(0, FLEX_LIST_CAP) };
+  return {
+    core: core.sort(byShare),
+    flex: flex.sort(byShare).slice(0, FLEX_LIST_CAP),
+    options: options.sort(byShare).slice(0, OPTION_LIST_CAP),
+  };
 }
 
 /**

@@ -14,13 +14,14 @@ import {
   type CompAugmentReason,
 } from '../../lib/comp-guide-facts';
 import { useDisabledAugments } from '../../lib/use-disabled-augments';
-import type { Champion, MetaComp } from '../../types/tft';
+import type { Champion, MetaComp, UnitPresence } from '../../types/tft';
+import { PlaceDelta } from '../primitives/PlaceDelta';
 import type { LevelBoardStat } from '../../lib/clustering/level-boards';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { AugmentTooltipTrigger, HintTooltip } from '../common/TftTooltip';
 import { DisabledAugmentPill } from '../common/disabled-augment-note';
-import { placeColor, SectionHead } from './detail-ui';
+import { deltaColor, placeColor, SectionHead } from './detail-ui';
 
 const CARD = 'rounded-[10px] bg-[#181B22] p-4';
 const WELL = 'rounded-[8px] bg-[#111318]';
@@ -42,13 +43,21 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
     const rates = comp.starRates ?? {};
     const presence = [...(comp.coreUnits ?? []), ...(comp.flexUnits ?? [])];
     const ids = presence.length > 0 ? presence.map((p) => p.champId) : comp.units.map((u) => u.champId);
-    const share = new Map(presence.map((p) => [p.champId, p.share]));
+    const byId = new Map(presence.map((p) => [p.champId, p]));
     return ids
       .filter((id) => rates[id]?.length && champById.has(id))
-      .map((id) => ({ champ: champById.get(id) as Champion, share: share.get(id), stars: rates[id] }));
+      .map((id) => ({ champ: champById.get(id) as Champion, presence: byId.get(id), stars: rates[id] }));
   }, [comp]);
+  // Units on 10-30% of the boards: what players swap in, with the avg place when they do
+  const options = useMemo(
+    () =>
+      (comp.optionUnits ?? [])
+        .filter((o) => champById.has(o.champId) && o.avgPlace !== undefined)
+        .sort((a, b) => (a.avgPlace ?? 9) - (b.avgPlace ?? 9)),
+    [comp.optionUnits]
+  );
 
-  if (rows.length === 0) return null;
+  if (rows.length === 0 && options.length === 0) return null;
   const boards = comp.analysedBoards ?? 0;
   // Phones: 46px number columns leave the name ~80px at 360px wide ("Seraphine" fits, not "Gra…")
   const COLS = 'grid grid-cols-[minmax(0,1fr)_repeat(3,46px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,84px)] items-center gap-x-1.5 sm:gap-x-2';
@@ -59,8 +68,8 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
         lang={lang}
         title={tx('Units and star levels', 'Tướng và số sao')}
         sub={tx(
-          'How often each unit ends at each star level, and the comp\'s avg place when it does (ranked games)',
-          'Tướng kết thúc trận ở mấy sao, và hạng TB của đội hình khi đó (trận rank)'
+          'How often each unit is on the board and at each star level, and the comp\'s avg place when it is; ▲ = the comp places better with the unit (ranked games)',
+          'Tướng có mặt bao nhiêu % trận, ở mấy sao, và hạng TB của đội khi đó; ▲ = đội đạt hạng tốt hơn khi có tướng này (trận rank)'
         )}
       />
       <div className="mt-3">
@@ -76,7 +85,7 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
           ))}
         </div>
         <ul className="space-y-1">
-          {rows.map(({ champ, share, stars }) => {
+          {rows.map(({ champ, presence, stars }) => {
             const by = new Map(stars.map((s) => [s.stars, s]));
             const mostCommon = [...stars].sort((a, b) => b.rate - a.rate)[0]?.stars;
             return (
@@ -91,9 +100,7 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
                     >
                       {locName(champ)}
                     </EntityLink>
-                    {share !== undefined && (
-                      <span className="font-mono-num text-[12px] text-[#8B919C]">{fmtPct(share)}</span>
-                    )}
+                    {presence && <PresenceLine p={presence} />}
                   </div>
                 </div>
                 {([1, 2, 3] as const).map((s) => {
@@ -126,9 +133,52 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
           })}
         </ul>
       </div>
+      {options.length > 0 && (
+        <div className="mt-4">
+          <div className={LABEL}>
+            {tx('Other options (on 10–30% of boards)', 'Lựa chọn khác (có mặt 10–30% trận)')}
+          </div>
+          <ul className="mt-1.5 grid grid-cols-1 gap-1 sm:grid-cols-2">
+            {options.map((o) => {
+              const champ = champById.get(o.champId) as Champion;
+              return (
+                <li key={o.champId} className={`${WELL} flex items-center gap-2 px-2 py-1.5`}>
+                  <ChampPortrait champId={o.champId} size="xs" />
+                  <div className="min-w-0">
+                    <EntityLink
+                      kind="unit"
+                      id={o.champId}
+                      className="block cursor-pointer truncate text-[13px] font-semibold text-[#F3F4F6] hover:text-white"
+                    >
+                      {locName(champ)}
+                    </EntityLink>
+                    <PresenceLine p={o} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </section>
   );
 };
+
+/** "77% · TB 3.56 ▲0.24": on-board share, then the comp's avg place with the unit and its gap to the comp */
+const PresenceLine: React.FC<{ p: UnitPresence }> = ({ p }) => (
+  <span className="flex flex-wrap items-baseline gap-x-1.5 font-mono-num text-[12px] text-[#8B919C]">
+    <span>{fmtPct(p.share)}</span>
+    {/* A core unit is on nearly every board: its gap is ~0 by definition, so under 0.05 nothing is shown */}
+    {p.avgPlace !== undefined && p.placeDelta !== undefined && Math.abs(p.placeDelta) >= 0.05 && (
+      <span className="inline-flex items-baseline gap-1 whitespace-nowrap" title={tx('Avg place with this unit · vs the comp average', 'Hạng TB khi có tướng · so với TB đội hình')}>
+        <span style={{ color: placeColor(p.avgPlace) }}>{fmtPlace(p.avgPlace)}</span>
+        <span style={{ color: deltaColor(p.placeDelta) }}>
+          <PlaceDelta delta={p.placeDelta} />
+        </span>
+      </span>
+    )}
+  </span>
+);
 
 /* ------------------------------------------------------------ end levels */
 

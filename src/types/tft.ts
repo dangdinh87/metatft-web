@@ -264,6 +264,10 @@ export interface HexHeatPoint {
 export interface UnitPresence {
   champId: string;
   share: number;
+  /** The comp's avg place on the boards that field this unit (absent: under UNIT_MIN_BOARDS of them) */
+  avgPlace?: number;
+  /** avgPlace minus the comp's avg place: negative = the comp places better with this unit */
+  placeDelta?: number;
 }
 
 /** A comp's avg place on the latest patch against the patch before it (same comp, same analysis window) */
@@ -319,6 +323,8 @@ export interface MetaComp {
   coreUnits?: UnitPresence[];
   /** Units on 30-80% of them. Absent without a reliable sample */
   flexUnits?: UnitPresence[];
+  /** Units on 10-30% of the boards, with their avg place (MetaTFT's unit options). Absent without a reliable sample */
+  optionUnits?: UnitPresence[];
   /** Only when two patches both have a reliable sample for this comp */
   patchTrend?: CompPatchTrend;
   hexHeatmap?: HexHeatPoint[];
