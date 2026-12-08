@@ -905,8 +905,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </h1>
           <p className="mt-1 text-[13px] text-[#9CA3AF]">
             {tx(
-              'Odd builds from the Chinese server, kept outside the tier list. Each one has our guide video.',
-              'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc. Bài nào cũng có video hướng dẫn.'
+              'Odd builds from the Chinese server, kept outside the tier list, with our guide videos.',
+              'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc, kèm video hướng dẫn.'
             )}
           </p>
         </header>
@@ -1364,7 +1364,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               {tx('Offbeat comps', 'Bài dị')} <span className="font-mono-num text-[#8B919C]">{currentOffbeat.length}</span>
             </span>
             <span className="block truncate text-[12px] text-[#8B919C]">
-              {tx('Odd builds from the Chinese server, each with our guide video.', 'Giáo án lạ của pháp sư Trung Hoa, bài nào cũng có video hướng dẫn.')}
+              {tx('Odd builds from the Chinese server, with our guide videos.', 'Giáo án lạ của pháp sư Trung Hoa, kèm video hướng dẫn.')}
             </span>
           </span>
           <span className="shrink-0 text-[13px] font-semibold text-[#C9CDD4] group-hover:text-white">{tx('View', 'Xem')} →</span>

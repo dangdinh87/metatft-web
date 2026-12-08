@@ -1,6 +1,125 @@
 {
   "comps": [
     {
+      "id": "baidi-ezreal-encore",
+      "name": "Ezreal Hạt Nhân",
+      "nameEn": "Nuke Ezreal",
+      "subtitle": "Chủ lực: Ezreal",
+      "subtitleEn": "Carry: Ezreal",
+      "offbeat": {
+        "hook": "Ezreal 2 vàng mà bắn như bom hạt nhân",
+        "hookEn": "A 2-cost Ezreal that fires like a nuke",
+        "addedPatch": "19.1",
+        "signature": {
+          "unit": "DA_Ezreal19",
+          "item": "TFT_Item_BlueBuff"
+        }
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 6",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Illaoi19",
+          "row": 0,
+          "col": 2,
+          "stars": 3,
+          "items": [
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_Redemption",
+            "TFT_Item_GargoyleStoneplate"
+          ]
+        },
+        {
+          "champId": "DA_Sett19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Ezreal19",
+          "row": 3,
+          "col": 0,
+          "stars": 3,
+          "items": [
+            "TFT_Item_BlueBuff",
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_LastWhisper"
+          ]
+        },
+        {
+          "champId": "DA_Lucian19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yuumi19",
+          "row": 3,
+          "col": 5,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Jhin19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Ezreal19",
+        "DA_Illaoi19",
+        "DA_Sett19",
+        "DA_Lucian19",
+        "DA_Neeko19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_BFSword"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Ra sớm Ezreal và Illaoi",
+        "Có Nước Mắt cho Bùa Xanh"
+      ],
+      "guide": [
+        "Cấp 6 roll Ezreal và Illaoi lên 3 sao: Illaoi đỡ, Ezreal gánh",
+        "Cấp 8 thêm Yuumi và Jhin cho đủ 4 Encore: kỹ năng bắn thêm một phát phụ",
+        "Jhin 2 sao mạnh hơn Lucian 3 sao, có Jhin thì chuyển đồ sang; chưa có thì giữ Neeko",
+        "Chọn Ezreal làm Bias của Heartsteel: phát kích nổ lan cả vùng",
+        "Ezreal cầm Bùa Xanh, Vô Cực Kiếm, Cung Xanh; Illaoi cầm Giáp Máu Warmog, Giáp Tâm Linh, Thú Tượng Thạch Giáp",
+        "Lên được cấp 9 thì thêm Rell"
+      ],
+      "tags": [
+        "Bài dị",
+        "Encore",
+        "Heartsteel"
+      ],
+      "gamesSampled": 0
+    },
+    {
       "id": "baidi-tibbers-annie-sacrifice",
       "name": "Tibbers Quyền Vương",
       "nameEn": "Boxing King Tibbers",
@@ -1152,6 +1271,25 @@
         "Once Tibbers has his items, sell the 2-star Annie for a 1-star: she dies sooner, he goes berserk sooner",
         "Tibbers holds Guinsoo's Rageblade, Titan's Resolve, Deathblade",
         "Annie alone at the front, right in front of the enemy carry"
+      ]
+    },
+    "baidi-ezreal-encore": {
+      "tags": [
+        "Offbeat",
+        "Encore",
+        "Heartsteel"
+      ],
+      "whenToPlay": [
+        "Early Ezreal and Illaoi",
+        "A Tear for Blue Buff"
+      ],
+      "guide": [
+        "Level 6: roll Ezreal and Illaoi to 3 stars, Illaoi tanks, Ezreal carries",
+        "Level 8: add Yuumi and Jhin for 4 Encore, each cast fires one extra shot",
+        "A 2-star Jhin beats a 3-star Lucian: move the items once you have him, keep Neeko until then",
+        "Pick Ezreal as the Heartsteel Bias: the detonation hits the whole area",
+        "Ezreal holds Blue Buff, Infinity Edge, Last Whisper; Illaoi holds Warmog's, Redemption, Gargoyle Stoneplate",
+        "At level 9 add Rell"
       ]
     }
   }

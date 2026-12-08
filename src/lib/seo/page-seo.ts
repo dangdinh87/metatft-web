@@ -1067,14 +1067,14 @@ function buildOffbeatPage(lang: SiteLang): PageParts {
   return {
     title: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}: giáo án lạ có video` : `Offbeat TFT Set ${SET_NUMBER} comps with guide videos`,
     description: vi
-      ? `${comps.length} bài dị ĐTCL Mùa ${SET_NUMBER} từ server Trung: đội hình, đồ, cách lên và video hướng dẫn cho từng bài.`
-      : `${comps.length} offbeat TFT Set ${SET_NUMBER} comps from the Chinese server: board, items, how to play and a guide video for each.`,
+      ? `${comps.length} bài dị ĐTCL Mùa ${SET_NUMBER} từ server Trung: đội hình, đồ, cách lên cấp và video hướng dẫn.`
+      : `${comps.length} offbeat TFT Set ${SET_NUMBER} comps from the Chinese server: board, items, how to play and guide videos.`,
     h1: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}` : `Offbeat TFT Set ${SET_NUMBER} comps`,
     body:
       para(
         vi
-          ? 'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc. Mỗi bài có đội hình đầy đủ, đồ cho chủ lực, cách lên cấp và video hướng dẫn.'
-          : 'Odd builds from the Chinese server, kept outside the tier list. Each comes with its full board, carry items, levelling plan and a guide video.'
+          ? 'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc. Mỗi bài có đội hình đầy đủ, đồ cho chủ lực, cách lên cấp, kèm video hướng dẫn trên TikTok.'
+          : 'Odd builds from the Chinese server, kept outside the tier list. Each comes with its full board, carry items and levelling plan, with our TikTok guide videos.'
       ) + list,
     indexable: comps.length > 0,
   };
