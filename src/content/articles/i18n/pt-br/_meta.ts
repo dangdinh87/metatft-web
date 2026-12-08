@@ -4,7 +4,7 @@ import type { LocalizedArticleMeta } from '../../article-types';
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-19-1": {
     "title": "Atualização de TFT 19.1: lançamento do Set 19, regras de desbloqueio e reparações de itens",
-    "description": "Resumo de TFT 19.1: regras de desbloqueio de campeões, Missões Prismáticas, XP do nível 8 para 60, remoção de Carrosséis de ouro 2/3, novos Encontros, rework de Lâmina Mortal, Rabadon e Efeito Azul.",
+    "description": "Resumo do TFT 19.1: desbloqueio de campeões, Missões Prismáticas, nível 8 com 60 de XP, fim dos Carrosséis de ouro 2/3, novos Encontros e reworks de itens.",
     "coverLabel": "Atualização de TFT 19.1",
     "hash": "3svd75"
   },
@@ -23,7 +23,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Como desbloquear campeões no TFT Set 19: condições dos 32 e dicas",
     "description": "Guia para desbloquear os 32 campeões do TFT Set 19: campeões baratos, de custo 4 no Nível 7, de custo 5 por traço, sequências Hyperpop, Gu Feng e de custo 7.",
-    "coverLabel": "Desbloquear campeões do Set 19",
+    "coverLabel": "Desbloqueios do Set 19",
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
@@ -46,7 +46,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "Guia de TFT Set 19 para iniciantes: como jogar, desbloquear campeões e traits",
-    "description": "Guia de TFT Set 19 para iniciantes: fases do jogo, economia, desbloqueio de 32 campeões, Missões Prismáticas e traits de bandas fáceis de aprender como Ionic Spark.",
+    "description": "Guia do TFT Set 19 para iniciantes: fases da partida, economia, desbloqueio de 32 campeões, Missões Prismáticas e traits de banda fáceis como Ionic Spark.",
     "coverLabel": "Guia do Set 19",
     "hash": "t6k7hr"
   },
@@ -58,13 +58,13 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-su-dung-metatft": {
     "title": "Guia de uso do MetaTFT: tier list, estatísticas, construtor de composições e ferramentas de TFT",
-    "description": "Como usar o MetaTFT.cc: filtre tier lists por região e ranque, leia páginas de composições, monte times, consulte perfis, calcule probabilidades de reroll, escolha Aprimoramentos e acompanhe o desbloq",
+    "description": "Como usar o MetaTFT.cc: tier lists por região e ranque, páginas de composições, montador de times, perfis, chances de reroll, Aprimoramentos e desbloqueios.",
     "coverLabel": "Guia de uso",
     "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "Guia de download do PBE do TFT: como criar uma conta e jogar no servidor de testes",
-    "description": "Como jogar TFT no PBE: crie sua conta PBE, acesse pelo Riot Client, versões para Android e iOS (TestFlight, 10.000 vagas), servidor da América do Norte e regras essenciais.",
+    "description": "Como jogar TFT no PBE: crie a conta PBE, entre pelo Riot Client, versões Android e iOS (TestFlight, 10.000 vagas), servidor da América do Norte e regras.",
     "coverLabel": "Guia do PBE",
     "hash": "w8iqf4"
   },
@@ -76,19 +76,19 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "lich-trinh-phat-trien-dtcl-mua-19": {
     "title": "Cronograma de desenvolvimento do TFT Set 19: desbloqueio, Gu Feng Nível 11, Illbeats e True Damage",
-    "description": "Resumo do vídeo de cronograma do TFT Set 19: regras de desbloqueio, duas Akalis, Gu Feng Nível 11, painel Illbeats, Lado A/B de True Damage, música dinâmica e Convergence Fest.",
+    "description": "Resumo do cronograma do TFT Set 19: desbloqueios, duas Akalis, Gu Feng Nível 11, painel Illbeats, Lado A/B de True Damage, música dinâmica e Convergence Fest.",
     "coverLabel": "Cronograma do Set 19",
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
     "title": "Juros e sequências de vitória/derrota no TFT: marcos de ouro e como gerenciar sua economia",
-    "description": "Juros no TFT: 1 de ouro a cada 10 de ouro retido, limite de 5. Ouro de sequência de 1 a 3 de ouro dependendo do tamanho, quando jogar na sequência de derrotas e Aprimoramentos de economia.",
+    "description": "Juros no TFT: 1 de ouro a cada 10 guardados, até 5. Sequência dá 1 a 3 de ouro conforme o tamanho, quando perder de propósito e Aprimoramentos de economia.",
     "coverLabel": "Juros e sequências",
     "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Taxas de aparição de campeões no TFT por nível e tamanho da reserva",
-    "description": "Taxas da loja do TFT do nível 6 ao 10 conforme as notas mais recentes da Riot, número de cópias por tier (30/25/18/10/9) e como calcular probabilidades ao rolar.",
+    "description": "Chances da loja do TFT do nível 6 ao 10 segundo as notas da Riot, cópias por tier (30/25/18/10/9) e como calcular probabilidades ao rolar.",
     "coverLabel": "Taxas de campeões",
     "hash": "1wou14h"
   },

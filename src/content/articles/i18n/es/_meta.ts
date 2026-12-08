@@ -23,7 +23,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Cómo desbloquear campeones de TFT Set 19: condiciones de los 32 y consejos",
     "description": "Guía para desbloquear los 32 campeones de TFT Set 19: barata, de 4 de coste al Nivel 7, de 5 de coste por rasgo, cadenas Hyperpop, Gu Feng y de 7 de coste.",
-    "coverLabel": "Desbloquear campeones Set 19",
+    "coverLabel": "Desbloqueos del Set 19",
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
@@ -70,13 +70,13 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "XP de nivel en TFT: tabla de experiencia por nivel y cuándo subir",
-    "description": "Tabla de XP de nivel de TFT actualizada: nivel 8 cuesta 60 XP desde la versión 19.1, niveles 9 y 10 cuestan 68 XP. Costo de compra de XP, augumentos y cuándo subir.",
+    "description": "Tabla de XP de TFT: el nivel 8 cuesta 60 XP desde la 19.1 y los niveles 9 y 10 cuestan 68 XP. Precio de comprar XP, aumentos y cuándo subir de nivel.",
     "coverLabel": "XP de nivel en TFT",
     "hash": "a3fhhe"
   },
   "lich-trinh-phat-trien-dtcl-mua-19": {
     "title": "Cronograma de desarrollo de TFT Set 19: desbloqueos, Gu Feng Nivel 11, Illbeats y True Damage",
-    "description": "Resumen del video del Cronograma de desarrollo de TFT Set 19: reglas de desbloqueo, dos Akali, Gu Feng Nivel 11, mesa de mezclas Illbeats, Lado A/B True Damage, música dinámica, Convergence Fest.",
+    "description": "Resumen del cronograma de TFT Set 19: desbloqueos, dos Akali, Gu Feng Nivel 11, mesa de mezclas Illbeats, Lado A/B de True Damage y Convergence Fest.",
     "coverLabel": "Cronograma Set 19",
     "hash": "scotti"
   },
@@ -88,13 +88,13 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Probabilidades de campeones de TFT por nivel y tamaño de la reserva",
-    "description": "Probabilidades de la tienda de TFT del nivel 6 al 10 según las últimas notas de Riot, copias por costo (30/25/18/10/9) y cómo calcular la probabilidad al rerollear.",
-    "coverLabel": "Probabilidades de campeones",
+    "description": "Probabilidades de la tienda de TFT del nivel 6 al 10 según Riot, copias por costo (30/25/18/10/9) y cómo calcular tus chances al rerollear.",
+    "coverLabel": "Probabilidades de tienda",
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
     "title": "Rasgos de TFT Set 19 con mecánicas especiales: K/DA, True Damage, Illbeats y más",
-    "description": "Explicación de las mecánicas especiales de los rasgos de TFT Set 19: niveles de estrellas de K/DA, Lados A/B de True Damage, mesa de mezclas de Illbeats, Hype de Hyperpop, Ionic Spark, Gu Feng, Baron.",
+    "description": "Mecánicas especiales de rasgos en TFT Set 19: estrellas de K/DA, Lados A/B de True Damage, mesa Illbeats, Hype de Hyperpop, Ionic Spark, Gu Feng y Baron.",
     "coverLabel": "Rasgos del Set 19",
     "hash": "3gxa7x"
   }

@@ -4,7 +4,7 @@ import type { LocalizedArticleMeta } from '../../article-types';
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-19-1": {
     "title": "TFT 19.1 Patch Notes: Set 19 Launch, Unlock Rules, and Item Reworks",
-    "description": "TFT 19.1 summary: champion unlock rules, Prismatic Quests, level 8 XP at 60, removal of 2/3 gold carousels, new Encounters, and reworks to Deathblade, Rabadon's, and Blue Buff.",
+    "description": "TFT 19.1 recap: champion unlocks, Prismatic Quests, level 8 at 60 XP, no more 2/3 gold carousels, new Encounters, Deathblade, Rabadon's and Blue Buff reworks.",
     "coverLabel": "Patch 19.1 Notes",
     "hash": "3svd75"
   },
@@ -34,7 +34,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "New TFT client and macOS: roadmap, Set 19 teaser and 19.1 thank-you gifts",
-    "description": "Standalone TFT client launches in patch 18.6, macOS returns, True Damage has a two-sided disk mechanic in Set 19 and patch 19.1 gifts: 500 Treasure Tokens, Mythic Chibi.",
+    "description": "Standalone TFT client from patch 18.6, macOS is back, True Damage's two-sided disk in Set 19, and 19.1 gifts: 500 Treasure Tokens and a Mythic Chibi.",
     "coverLabel": "New TFT client",
     "hash": "3pban9"
   },
@@ -58,13 +58,13 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT User Guide: tier lists, stats, team builder, and TFT tools",
-    "description": "How to use MetaTFT.cc: filter tier lists by region/rank, read team pages, build teams, check player profiles, roll odds, pick Augments, and track Set 19 unlocks.",
+    "description": "How to use MetaTFT.cc: filter tier lists by region and rank, read comp pages, build teams, look up players, roll odds, pick Augments and track Set 19 unlocks.",
     "coverLabel": "User Guide",
     "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "How to download TFT PBE: create an account and play on the test server",
-    "description": "How to play TFT on PBE: create a PBE account, access via Riot Client, Android and iOS versions (TestFlight, 10,000 slots), North American server, and rules to know.",
+    "description": "How to play TFT on PBE: create a PBE account, launch it from the Riot Client, Android and iOS (TestFlight, 10,000 slots), the NA server and the rules to know.",
     "coverLabel": "PBE Guide",
     "hash": "w8iqf4"
   },
@@ -76,7 +76,7 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "lich-trinh-phat-trien-dtcl-mua-19": {
     "title": "TFT Set 19 Dev Schedule: unlocks, Gu Feng Level 11, Illbeats, and True Damage",
-    "description": "Summary of the TFT Set 19 Dev Schedule video: unlock rules, two Akalis, Gu Feng Level 11, Illbeats mixing board, True Damage Side A/B, dynamic music, Convergence Fest.",
+    "description": "TFT Set 19 Dev Schedule recap: unlock rules, two Akalis, Gu Feng Level 11, the Illbeats mixing board, True Damage Side A/B, dynamic music, Convergence Fest.",
     "coverLabel": "Set 19 Schedule",
     "hash": "scotti"
   },

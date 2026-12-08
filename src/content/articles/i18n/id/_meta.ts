@@ -4,13 +4,13 @@ import type { LocalizedArticleMeta } from '../../article-types';
 const META: Record<string, LocalizedArticleMeta> = {
   "ban-cap-nhat-dtcl-19-1": {
     "title": "Bahan pembaruan TFT 19.1: Peluncuran Set 19, aturan buka kunci, dan pengerjaan ulang item",
-    "description": "Ringkasan TFT 19.1: aturan buka kunci champion, Prismatic Quest, XP level 8 menjadi 60, menghapus Shared Draft 2/3 emas, Encounter baru, pengerjaan ulang Deathblade, Rabadon, Blue Buff.",
+    "description": "Ringkasan TFT 19.1: aturan buka kunci champion, Prismatic Quest, XP level 8 jadi 60, Shared Draft 2/3 emas dihapus, Encounter baru, rework Deathblade, Rabadon.",
     "coverLabel": "Pembaruan TFT 19.1",
     "hash": "3svd75"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Cara membaca tier list komposisi TFT: rata-rata peringkat, top 4 dan tier S–D",
-    "description": "Bagaimana tier list komposisi TFT MetaTFT dihitung: rata-rata peringkat, persentase top 4, cara mengurutkan tier S, A, B, C, dan cara memfilter berdasarkan rank, region.",
+    "description": "Cara tier list komposisi TFT di MetaTFT dihitung: rata-rata peringkat, persentase top 4, urutan tier S, A, B, C, dan filter berdasarkan rank serta region.",
     "coverLabel": "Cara membaca tier list",
     "hash": "10irp1r"
   },
@@ -22,8 +22,8 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Cara membuka kunci champion TFT Set 19: syarat untuk ke-32 champion dan tips pemilihan",
-    "description": "Panduan membuka kunci 32 champion TFT Set 19: champion murah, champion 4-cost di Level 7, champion 5-cost berdasarkan trait, rantai Hyperpop, Gu Feng, dan champion 7-cost.",
-    "coverLabel": "Membuka kunci champion Set 19",
+    "description": "Panduan buka kunci 32 champion TFT Set 19: champion murah, 4-cost di Level 7, 5-cost lewat trait, rantai Hyperpop, Gu Feng, dan champion 7-cost.",
+    "coverLabel": "Buka kunci champion",
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
@@ -58,38 +58,38 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-su-dung-metatft": {
     "title": "Panduan Penggunaan MetaTFT: tier list, statistik, team builder, dan alat bantu TFT",
-    "description": "Cara menggunakan MetaTFT.cc: filter tier list berdasarkan region dan rank, membaca halaman komposisi tim, team builder, profil pemain, kalkulator peluang roll, pemilihan Augment, dan pelacakan champio",
+    "description": "Cara memakai MetaTFT.cc: filter tier list per region dan rank, halaman komposisi, team builder, profil pemain, peluang roll, pilih Augment, buka kunci Set 19.",
     "coverLabel": "Panduan Penggunaan",
     "hash": "977ik6"
   },
   "huong-dan-tai-dtcl-pbe": {
     "title": "Panduan Mengunduh TFT PBE: Buat Akun dan Mainkan Server Uji Coba",
-    "description": "Cara bermain TFT di PBE: buat akun PBE terpisah, masuk lewat Riot Client, versi Android dan iOS (TestFlight, 10.000 slot), server Amerika Utara dan aturan penting.",
+    "description": "Cara main TFT di PBE: buat akun PBE, masuk lewat Riot Client, versi Android dan iOS (TestFlight, 10.000 slot), server Amerika Utara, dan aturan penting.",
     "coverLabel": "Panduan PBE",
     "hash": "w8iqf4"
   },
   "kinh-nghiem-len-cap-dtcl": {
     "title": "XP naik level TFT: tabel Pengalaman per level dan kapan harus naik level",
-    "description": "Tabel XP naik level TFT terbaru: level 8 butuh 60 XP sejak patch 19.1, level 9 dan 10 butuh 68 XP. Harga Beli XP, Augment terkait, dan cara memilih waktu naik level.",
+    "description": "Tabel XP naik level TFT: level 8 butuh 60 XP sejak 19.1, level 9 dan 10 butuh 68 XP. Harga Beli XP, Augment terkait, dan kapan sebaiknya naik level.",
     "coverLabel": "XP naik level TFT",
     "hash": "a3fhhe"
   },
   "lich-trinh-phat-trien-dtcl-mua-19": {
     "title": "Jadwal Pengembangan TFT Set 19: Buka Kunci, Gu Feng Level 11, Illbeats, dan True Damage",
-    "description": "Ringkasan video Jadwal Pengembangan TFT Set 19: aturan buka kunci, dua Akali, Gu Feng Level 11, papan remix Illbeats, Sisi A/B True Damage, musik dinamis, Convergence Fest.",
+    "description": "Ringkasan jadwal pengembangan TFT Set 19: aturan buka kunci, dua Akali, Gu Feng Level 11, papan Illbeats, Sisi A/B True Damage, dan Convergence Fest.",
     "coverLabel": "Jadwal Set 19",
     "hash": "scotti"
   },
   "loi-tuc-va-chuoi-thang-thua-dtcl": {
     "title": "Bunga Emas dan Rentetan Kemenangan/Kekalahan TFT: Ambang Batas Emas, Cara Mengelola Ekonomi",
-    "description": "Bunga emas TFT: 1 emas per 10 emas yang disimpan, maks 5. Emas rentetan 1-3 emas tergantung panjang rentetan, kapan harus melakukan rentetan kekalahan dan Augment ekonomi.",
+    "description": "Bunga emas TFT: 1 emas per 10 emas disimpan, maks 5. Emas rentetan 1-3 tergantung panjangnya, kapan sengaja kalah beruntun, dan Augment ekonomi.",
     "coverLabel": "Bunga & rentetan",
     "hash": "1b7w1df"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Tingkat kemunculan champion TFT berdasarkan level dan ukuran pool champion",
-    "description": "Tingkat kemunculan toko TFT dari level 6 hingga 10 menurut catatan terbaru Riot, jumlah salinan per tier champion (30/25/18/10/9), dan cara menghitung probabilitas saat melakukan reroll.",
-    "coverLabel": "Tingkat kemunculan champion",
+    "description": "Peluang toko TFT level 6 sampai 10 menurut catatan Riot terbaru, jumlah salinan per tier (30/25/18/10/9), dan cara menghitung peluang saat reroll.",
+    "coverLabel": "Peluang champion",
     "hash": "1wou14h"
   },
   "toc-he-mua-19-co-che-dac-biet": {
