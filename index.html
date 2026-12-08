@@ -155,7 +155,7 @@
         </span>
         <span class="boot-word"><i class="dim"></i><i class="lit"></i></span>
       </div>
-      <div class="boot-pct">0%</div>
+      <div class="boot-pct"></div>
     </div>
     <script>
       // Splash progress: eases toward 90% while the app bundle loads (the real end is unknown), then
@@ -170,7 +170,7 @@
         // tEnd: when the app is ready, the bar runs from where it is to 100% in FINISH_MS of wall
         // time. Easing per frame instead held a painted app behind the splash for seconds on slow
         // phones, where a busy main thread only gets a frame every few hundred ms.
-        var FINISH_MS = 250;
+        var FINISH_MS = 180;
         var t0 = performance.now(), shown = 0, target = null, finished = false, tEnd = 0, from = 0;
         function paint(p) {
           for (var i = 0; i < fills.length; i++) fills[i].style.strokeDashoffset = String(674 * (1 - p));
@@ -185,11 +185,12 @@
           if (shown >= 1 && !finished) {
             finished = true;
             s.classList.add('is-full');
+            // Short hold on the full ring (was 380 ms): every first visit waited it on top of the load
             setTimeout(function () {
               document.documentElement.classList.add('app-ready');
               s.classList.add('is-done');
               setTimeout(function () { s.remove(); }, 320);
-            }, 380);
+            }, 120);
             return;
           }
           requestAnimationFrame(frame);

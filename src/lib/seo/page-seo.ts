@@ -27,7 +27,7 @@ import type { EntityLocaleTable } from '../i18n/entity-locale';
 import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp-name';
 import { listCanonicalEntityIds } from './entity-slugs';
 import { HUB_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
-import { buildHomeFaq, rankComps, type FaqEntry } from './home-faq';
+import { buildHomeFaq, formatSyncTime, rankComps, trustedComps, type FaqEntry } from './home-faq';
 import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalCopy } from '../legal-content';
 import { socialChannelsFor } from '../social-channels';
 import { absoluteCover, articleBySlug, articleLangs, localizeArticleMeta, mergeArticles } from '../../content/articles/articles-index';
@@ -147,6 +147,31 @@ export function escapeHtml(raw: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// Stored profiles carry the Vietnamese rank name ("Kim Cương III"); English pages printed it as is
+const TIER_NAMES_EN: Array<[string, string]> = [
+  ['Đại Cao Thủ', 'Grandmaster'],
+  ['Thách Đấu', 'Challenger'],
+  ['Cao Thủ', 'Master'],
+  ['Kim Cương', 'Diamond'],
+  ['Lục Bảo', 'Emerald'],
+  ['Bạch Kim', 'Platinum'],
+  ['Vàng', 'Gold'],
+  ['Bạc', 'Silver'],
+  ['Đồng', 'Bronze'],
+  ['Sắt', 'Iron'],
+];
+
+function localizeTierName(name: string, lang: SiteLang): string {
+  if (lang === 'vi') return name;
+  const hit = TIER_NAMES_EN.find(([vi]) => name.startsWith(vi));
+  return hit ? hit[1] + name.slice(hit[0].length) : name;
+}
+
+/** "2026-12-02" → "2026-12-02T00:00:00+07:00": Google asks article dates to carry a time zone. */
+function withVnZone(date: string | undefined): string | undefined {
+  return date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+07:00` : date;
 }
 
 function cleanText(raw: string | undefined): string {
@@ -464,6 +489,54 @@ function compNumbersHtml(c: MetaComp): string {
   return hasObservedSample(c) ? ` · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}` : '';
 }
 
+/**
+ * Home tier list lead: one self-contained answer (best comp + its numbers, the most played comp, data
+ * source, last update) that search snippets and AI answers can quote as is. Same trust rule as the FAQ
+ * (enough games), so a thin-sample comp is never called "the strongest". Followed by links to the
+ * pages crawlers otherwise only reach through the JS menu. VI/EN only (the copy is not translated).
+ */
+function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | null | undefined): string {
+  if (lang !== 'vi' && lang !== 'en') return '';
+  const vi = lang === 'vi';
+  const trusted = trustedComps(comps).filter(hasObservedSample);
+  const best = trusted[0];
+  const popular = [...trusted].sort((a, b) => b.pickRate - a.pickRate)[0];
+  const time = formatSyncTime(sync?.lastSyncAt, lang);
+  const parts: string[] = [];
+  if (best) {
+    const n = compName(lang, best);
+    parts.push(
+      vi
+        ? `Đội hình mạnh nhất ĐTCL ${PATCH} lúc này là ${n} (hạng ${best.tier}): hạng trung bình #${best.avgPlace.toFixed(2)}, Top 4 ${best.top4Rate.toFixed(1)}%, Top 1 ${best.winRate.toFixed(1)}%.`
+        : `The strongest TFT comp in patch ${PATCH} right now is ${n} (tier ${best.tier}): average placement #${best.avgPlace.toFixed(2)}, top 4 ${best.top4Rate.toFixed(1)}%, win ${best.winRate.toFixed(1)}%.`
+    );
+  }
+  if (popular && popular !== best) {
+    const n = compName(lang, popular);
+    parts.push(
+      vi
+        ? `Đội hình được chơi nhiều nhất: ${n} (${popular.pickRate.toFixed(1)}% số bàn, hạng TB #${popular.avgPlace.toFixed(2)}).`
+        : `Most played: ${n} (${popular.pickRate.toFixed(1)}% of boards, average #${popular.avgPlace.toFixed(2)}).`
+    );
+  }
+  parts.push(
+    vi
+      ? `Số liệu tính từ trận Xếp hạng mọi rank (Sắt đến Thách Đấu) lấy qua Riot Games API, làm mới khoảng 30 phút một lần${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
+      : `Numbers come from ranked games of every rank (Iron to Challenger) via the Riot Games API, refreshed about every 30 minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
+  );
+  const links: Array<[string, string]> = [
+    [buildSitePath({ lang, tab: 'comps', detail: null, set19: true }).pathname, vi ? `ĐTCL Mùa ${SET_NUMBER}: mở khóa tướng, tộc hệ` : `TFT Set ${SET_NUMBER}: unlocks and traits`],
+    [pathFor(lang, 'explorer'), vi ? 'Thống kê tướng, trang bị, lõi' : 'Champion, item and augment stats'],
+    [articlePath(lang, null), vi ? 'Tin tức & hướng dẫn ĐTCL' : 'TFT news and guides'],
+    [buildSitePath({ lang, tab: 'comps', detail: null, faq: true }).pathname, vi ? 'Câu hỏi thường gặp & cách tính số liệu' : 'FAQ and how the numbers work'],
+    [buildSitePath({ lang, tab: 'database', detail: null, hub: 'items' }).pathname, vi ? 'Công thức ghép đồ' : 'Item recipes'],
+  ];
+  return (
+    para(parts.join(' ')) +
+    `<p class="mt-2 text-[13px]">${links.map(([href, text]) => link(href, text)).join(' · ')}</p>`
+  );
+}
+
 function buildTabPage(
   lang: SiteLang,
   tab: PageTab,
@@ -483,6 +556,7 @@ function buildTabPage(
   if (tab === 'comps') {
     const ranked = sortComps(comps).slice(0, 40);
     base.h1 = copy.compsH1(COPY_CTX);
+    base.body += homeSummaryHtml(lang, comps, sync);
     base.body += section(
       copy.compTierList,
       `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
@@ -499,7 +573,6 @@ function buildTabPage(
         name: base.h1,
         itemListOrder: 'https://schema.org/ItemListOrderAscending',
         numberOfItems: ranked.length,
-        ...(sync?.lastSyncAt ? { dateModified: sync.lastSyncAt } : {}),
         itemListElement: ranked.map((c, i) => ({
           '@type': 'ListItem',
           position: i + 1,
@@ -700,7 +773,8 @@ function buildTraitPage(lang: SiteLang, id: string): PageParts | null {
   // Same cleaning as the trait page/tooltip: no "(1) …" repeat of the intro, no score tables
   const descLines = cleanTraitDescLines(locRawDesc(lang, t)).map((l) => cleanText(l)).filter(Boolean);
   const desc = descLines.join(' ') || locDesc(lang, t);
-  const intro = descLines[0] ?? desc;
+  // Unique traits have only a "(1) …" line: keep its text, not the breakpoint marker
+  const intro = (descLines[0] ?? desc).replace(/^\(\d+\)\s*/, '');
   const breakpoints = [...new Set(t.effects.map((e) => e.minUnits))].sort((a, b) => a - b);
   const champs = playableChampions
     .filter((c) => c.traits.includes(t.name) || (t.nameEn && c.traitsEn?.includes(t.nameEn)))
@@ -1205,14 +1279,15 @@ function buildArticlePage(
         headline: meta.title,
         description: meta.description,
         image: [image],
-        datePublished: meta.publishedAt,
-        dateModified: modified,
+        datePublished: withVnZone(meta.publishedAt),
+        dateModified: withVnZone(modified),
         inLanguage,
         ...(translated ? { translationOfWork: { '@id': `${origin}${articlePath('vi', slug)}#article` } } : {}),
+        // Inline name + url: Google resolves a bare @id inside the graph, simpler readers (AI crawlers) don't
         author: meta.author
           ? { '@type': 'Person', name: meta.author }
-          : { '@id': `${origin}/#organization` },
-        publisher: { '@id': `${origin}/#organization` },
+          : { '@type': 'Organization', '@id': `${origin}/#organization`, name: SITE_ENTITY_NAME, url: `${origin}/` },
+        publisher: { '@type': 'Organization', '@id': `${origin}/#organization`, name: SITE_ENTITY_NAME, url: `${origin}/` },
         mainEntityOfPage: articleUrl,
         ...(meta.tags?.length ? { keywords: meta.tags.join(', ') } : {}),
         ...(rendered ? { wordCount: rendered.words } : {}),
@@ -1476,7 +1551,7 @@ function buildPlayerPage(
     indexable: false,
   };
   if (!data || data.games === 0) {
-    if (data?.tierName) base.body += para(copy.rank(data.tierName, data.lp ?? 0));
+    if (data?.tierName) base.body += para(copy.rank(localizeTierName(data.tierName, lang), data.lp ?? 0));
     return base;
   }
   const intro = copy.intro(
@@ -1486,7 +1561,7 @@ function buildPlayerPage(
     data.top4Rate.toFixed(1),
     data.winRate.toFixed(1)
   );
-  const rank = data.tierName ? ` ${copy.rank(data.tierName, data.lp ?? 0)}` : '';
+  const rank = data.tierName ? ` ${copy.rank(localizeTierName(data.tierName, lang), data.lp ?? 0)}` : '';
   const compLinks = data.topComps
     .map((tc) => {
       const c = comps.find((x) => x.id === tc.id) ?? META_COMPS.find((x) => x.id === tc.id);

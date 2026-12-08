@@ -81,3 +81,85 @@ test('only the sitemap player set is indexable', () => {
   assert.ok(isIndexablePlayer([{ region: 'KR', riotId: 'Deafen#DND' }], { region: 'kr', riotId: 'deafen#dnd' }));
   assert.ok(!isIndexablePlayer([{ region: 'VN2', riotId: 'deafen#dnd' }], ref));
 });
+
+// --- SEO audit 08/12/2026 ------------------------------------------------------------------------
+
+test('a made-up entity slug is a 404; only past-set slugs pass their rankings on with a 301', async () => {
+  const { retiredDetailFallbackPath } = await import('../src/lib/seo/site-routes');
+  assert.equal(retiredDetailFallbackPath('/champions/khong-ton-tai'), null);
+  assert.equal(retiredDetailFallbackPath('/en/items/fake'), null);
+  const retired = retiredDetailFallbackPath('/champions/zyra');
+  assert.deepEqual(retired, { path: '/champions', permanent: true });
+  // Comps may return this set: still a temporary redirect to the tier list
+  assert.equal(retiredDetailFallbackPath('/comps/some-old-comp')?.permanent, false);
+});
+
+test('stage-scaled "?" values never reach page text', () => {
+  for (const id of ['DA_Artifact_AegisOfDawn', 'DA_Artifact_LichBane', 'DA_Swiftstriker19_Emblem']) {
+    if (!tftData.items.some((x) => x.apiName === id)) continue;
+    for (const lang of ['vi', 'en'] as const) {
+      const seo = buildPageSeo({ pathname: pathOf(lang, 'item', id), origin });
+      assert.doesNotMatch(seo.description, /\s\?\s/, `${lang} ${id}: ${seo.description}`);
+      assert.doesNotMatch(seo.bodyHtml.replace(/<[^>]+>/g, ' '), /\s\?\s+[\p{L}\p{N}]/u, `${lang} ${id} body`);
+    }
+  }
+});
+
+test('comp descriptions name the carries once', () => {
+  for (const c of META_COMPS.slice(0, 20)) {
+    const seo = buildPageSeo({ pathname: buildSitePath({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id: c.id } }).pathname, origin });
+    if (seo.status !== 200) continue;
+    assert.ok((seo.description.match(/Chủ lực:/g) ?? []).length <= 1, seo.description);
+  }
+});
+
+test('trait descriptions are prose, not the raw "(1) …" breakpoint dump', () => {
+  for (const t of tftData.traits.slice(0, 30)) {
+    const seo = buildPageSeo({ pathname: buildSitePath({ lang: 'vi', tab: 'database', detail: { kind: 'trait', id: t.apiName } }).pathname, origin });
+    if (seo.status !== 200) continue;
+    // the old dump: "Freestyle: Mốc kích hoạt: 1. Tướng: Akali. (1) …" (prose like "ở mốc (3)" is fine)
+    assert.doesNotMatch(seo.description, /^[^:]+:\s*\(\d+\)|[.:]\s\(\d+\)\s/, seo.description);
+  }
+});
+
+test('builder / tools / players hub are indexable in VI and EN only', () => {
+  for (const tab of ['builder', 'tools', 'players'] as const) {
+    for (const lang of ['ko', 'ja', 'es'] as const) {
+      const seo = buildPageSeo({ pathname: buildSitePath({ lang, tab, detail: null }).pathname, origin });
+      assert.match(seo.robots, /noindex/, `${lang} ${tab}`);
+    }
+    const vi = buildPageSeo({ pathname: buildSitePath({ lang: 'vi', tab, detail: null }).pathname, origin });
+    assert.match(vi.robots, /^index/);
+  }
+});
+
+test('home lead quotes a trusted comp, the source and the update time; links the set, news and FAQ', () => {
+  const comps = META_COMPS.map((c, i) => ({ ...c, gamesSampled: 5000, lowSample: false, avgPlace: 3.5 + i * 0.05, top4Rate: 60 - i, winRate: 20, pickRate: 1 + (i % 7) }));
+  const sync: SeoSyncInfo = { matchesSampled: 50_000, lastSyncAt: '2026-12-08T07:12:36.261Z', windowDays: 3, ladderPlayers: 1000 };
+  const seo = buildPageSeo({ pathname: '/', origin, comps, sync });
+  const text = seo.bodyHtml.replace(/<[^>]+>/g, ' ');
+  assert.match(text, /Đội hình mạnh nhất ĐTCL .* lúc này là/);
+  assert.match(text, /Riot Games API/);
+  assert.match(text, /cập nhật lần cuối \d{2}:\d{2}/);
+  for (const href of ['/set-19', '/news', '/faq']) assert.ok(seo.bodyHtml.includes(`href="${href}"`), href);
+  // ItemList carries no dateModified (not a schema.org property of ItemList; Dataset has it)
+  assert.doesNotMatch(JSON.stringify(seo.jsonLd ?? ''), /"@type":"ItemList","name":[^}]*"dateModified"/);
+});
+
+test('the site does not claim metatft.com names as its own', async () => {
+  const { SITE_ALTERNATE_NAMES } = await import('../src/lib/seo/site-config');
+  for (const n of SITE_ALTERNATE_NAMES) assert.doesNotMatch(n, /^meta ?tft$/i);
+});
+
+test('English player pages print the rank in English', () => {
+  const seo = buildPageSeo({
+    pathname: '/en/players/euw1/Ging-dgg',
+    origin,
+    player: {
+      riotId: 'Ging#dgg', region: 'EUW1', games: 20, avgPlace: 4, top4Rate: 50, winRate: 10,
+      recentPlacements: [1, 4], topComps: [], topUnits: [], tierName: 'Kim Cương III', lp: 72,
+    } as never,
+    playerIndexable: true,
+  });
+  assert.doesNotMatch(seo.description, /Kim Cương/);
+});

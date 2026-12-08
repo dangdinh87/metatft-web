@@ -47,6 +47,11 @@ export function isPbePreview(matchesSampled: number | null | undefined): boolean
 }
 
 /** Tier list order: trusted comps first, then tier, then average placement. */
+/** Tier-list order, keeping only comps with enough games to quote as "the strongest". */
+export function trustedComps(comps: MetaComp[]): MetaComp[] {
+  return rankComps(comps).filter((c) => !c.lowSample && (c.gamesSampled == null || c.gamesSampled >= MIN_COMP_GAMES));
+}
+
 export function rankComps(comps: MetaComp[]): MetaComp[] {
   return [...comps].sort(
     (a, b) =>
@@ -56,7 +61,7 @@ export function rankComps(comps: MetaComp[]): MetaComp[] {
   );
 }
 
-function formatSyncTime(iso: string | null | undefined, lang: SiteLang): string | null {
+export function formatSyncTime(iso: string | null | undefined, lang: SiteLang): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
@@ -101,9 +106,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
   const pct = (n: number) => `${n.toFixed(1)}%`;
 
   const time = formatSyncTime(ctx.lastSyncAt, ctx.lang);
-  const trusted = rankComps(ctx.comps).filter(
-    (c) => !c.lowSample && (c.gamesSampled == null || c.gamesSampled >= MIN_COMP_GAMES)
-  );
+  const trusted = trustedComps(ctx.comps);
   const [c1, c2, c3] = trusted;
 
   // Sample size (match / player counts, thresholds) is never shown publicly — only where the data comes from
