@@ -201,7 +201,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     { tab: 'explorer', title: tx('Stats', 'Thống kê') },
     { tab: 'builder', title: tx('Team Builder', 'Xếp bài') },
     { tab: 'database', title: tx('Database', 'Dữ liệu') },
-    { tab: 'tools', title: tx('Tools', 'Công cụ') },
   ];
 
   /** Hands the reader over to the assistant (the typed query becomes the draft question). */

@@ -241,7 +241,6 @@ export const SiteFooter: React.FC = () => {
     { href: href({ tab: 'builder', detail: null }), label: tx('Team builder', 'Xếp đội hình') },
     { href: href({ tab: 'players', detail: null }), label: tx('Player lookup', 'Tra cứu kỳ thủ') },
     { href: href({ tab: 'players', detail: null, leaderboard: true }), label: tx('Challenger leaderboard', 'Bảng xếp hạng Thách Đấu') },
-    { href: href({ tab: 'tools', detail: null }), label: tx('Roll odds & augment tools', 'Xác suất roll & chọn lõi') },
   ];
   const infoLinks: FooterLink[] = [
     {

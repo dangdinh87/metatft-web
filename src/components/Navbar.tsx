@@ -285,12 +285,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         label: tx('Tools', 'Công Cụ'),
         links: [
           { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
-          { key: 'tools', label: tx('Roll odds & augment picker', 'Tỉ Lệ Roll & Chọn Nâng Cấp'), route: { tab: 'tools', detail: null }, active: onPage && activeTab === 'tools', open: go('tools'), preload: () => onPreloadTab?.('tools') },
+          // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
+          // pages still open by URL, the set overview also from the "Mùa N" chip in the header
           // Roll Academy is desktop-only: no entry on phones
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
-          ...(onOpenSet19
-            ? [{ key: 'set19', label: tx('Set {n} overview', 'Tổng Quan Mùa {n}', { n: ACTIVE_SET.setNumber }), route: { tab: 'comps' as PageTab, detail: null, set19: true }, active: set19Active, open: onOpenSet19, preload: onPreloadSet19 }]
-            : []),
         ],
       },
       {
