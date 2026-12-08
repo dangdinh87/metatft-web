@@ -6,6 +6,7 @@ import {
   playableChampions,
   tftData,
   traitByName,
+  getCostFill,
 } from '../../data/gameData';
 import { isUniqueTrait } from '../../lib/trait-kind';
 import { onActiveSetChange } from '../../data/set-registry';
@@ -27,7 +28,6 @@ import {
   TraitTooltipTrigger,
 } from '../common/TftTooltip';
 import { TftGoldCoinIcon, TftGoldStackIcon } from '../common/TftIcons';
-import { getExactCostPalette } from '../common/ChampPortrait';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
@@ -327,7 +327,7 @@ const ChampionsTab: React.FC = () => {
           .map((cost) => ({ cost, champs: list.filter((c) => c.cost === cost) }))
           .filter((g) => g.champs.length > 0)
           .map(({ cost, champs }) => {
-            const rarity = getTftShopRarity(Math.min(cost, 5));
+            const rarity = getTftShopRarity(cost);
             return (
               <section key={cost} aria-label={tx('{cost} cost', '{cost} vàng', { cost })}>
                 <h2 className="mb-2 inline-flex items-center gap-1.5 text-[12px] text-[#9CA3AF]">
@@ -372,7 +372,7 @@ const ChampionsTab: React.FC = () => {
                           </span>
                           <span
                             className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold text-white"
-                            style={{ background: getExactCostPalette(c.cost).border }}
+                            style={{ background: getCostFill(c.cost) }}
                           >
                             <TftGoldStackIcon className="w-3.5 h-3.5" />
                             {c.cost}

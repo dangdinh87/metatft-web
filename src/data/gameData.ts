@@ -433,7 +433,19 @@ export const COST_HUES: Record<number, { border: string; text: string; badgeText
   3: { border: '#207AC7', text: '#8CC4F2', badgeText: '#F8FAFC', rgb: '32,122,199' },
   4: { border: '#C440DA', text: '#E7A6F2', badgeText: '#F8FAFC', rgb: '196,64,218' },
   5: { border: '#FFB93B', text: '#FFD98C', badgeText: '#1F1400', rgb: '255,185,59' },
+  // Cost 7 (Set 19 unlockables): the in-game shop card is a pearl-white frame over a blue-violet → ice name
+  // bar (sampled from the client, Định 08/12/2026), not the 5-cost gold. Border = pearl, tint = the bar's violet.
+  7: { border: '#ECE8D2', text: '#DCE3FF', badgeText: '#141833', rgb: '122,144,240' },
 };
+
+/**
+ * Solid fill for a cost pill / badge. Cost 7 gets the in-game name-bar gradient (blue-violet → ice) instead
+ * of a flat colour: on the client that bar, not the pearl frame, is where the "7" sits.
+ */
+export const COST7_BAR_GRADIENT = 'linear-gradient(90deg, #5560E0 0%, #7A90F0 55%, #A8E6F5 100%)';
+export function getCostFill(cost: number): string {
+  return cost === 7 ? COST7_BAR_GRADIENT : getCostColor(cost).border;
+}
 
 export function getCostColor(cost: number): {
   border: string;
@@ -442,7 +454,7 @@ export function getCostColor(cost: number): {
   glow: string;
   badgeText: string;
 } {
-  const h = COST_HUES[Math.min(Math.max(cost, 1), 5)] ?? COST_HUES[5];
+  const h = COST_HUES[cost] ?? COST_HUES[Math.min(Math.max(cost, 1), 5)] ?? COST_HUES[5];
   return {
     border: h.border,
     bg: `rgba(${h.rgb},0.22)`,

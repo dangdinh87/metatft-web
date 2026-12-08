@@ -44,6 +44,14 @@ export const TFT_SHOP_RARITY: Record<number, TftShopRarityPalette> = {
     text: '#FEF08A',
     glow: 'rgba(255,185,59,0.40)',
   },
+  // Cost 7: pearl frame + blue-violet bar, like the in-game shop card (see COST_HUES[7])
+  7: {
+    border: '#ECE8D2',
+    barBg: '#2B3470',
+    pillBg: '#20264D',
+    text: '#DCE3FF',
+    glow: 'rgba(122,144,240,0.45)',
+  },
 };
 
 export function getTftShopRarity(cost: number): TftShopRarityPalette {

@@ -87,7 +87,7 @@ const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
 
 /** Derived from the single site palette (gameData COST_HUES), kept for existing callers. */
 export const CHAMP_COST_COLORS: Record<number, { border: string; badgeText: string }> = Object.fromEntries(
-  [1, 2, 3, 4, 5].map((c) => [c, { border: getCostColor(c).border, badgeText: getCostColor(c).badgeText }])
+  [1, 2, 3, 4, 5, 7].map((c) => [c, { border: getCostColor(c).border, badgeText: getCostColor(c).badgeText }])
 );
 
 export function getExactCostPalette(cost: number): { border: string; badgeText: string } {
