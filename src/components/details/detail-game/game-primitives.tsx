@@ -7,7 +7,6 @@
 import React from 'react';
 import { getCostColor, itemById } from '../../../data/gameData';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
-import { tx } from '../../../lib/i18n/tx';
 import type { Champion } from '../../../types/tft';
 import { ChampionImage } from '../../common/ChampionImage';
 import { EntityLink } from '../../common/EntityLink';
@@ -135,23 +134,3 @@ export const CostPortrait: React.FC<{ champ: Champion; size?: number; stars?: nu
   );
 };
 
-/** 1★ / 2★ / 3★ picker drawn with the in-game star badges. */
-export const StarBadgePicker: React.FC<{ value: 1 | 2 | 3; onChange: (n: 1 | 2 | 3) => void }> = ({ value, onChange }) => (
-  <div role="radiogroup" aria-label={tx('Star level', 'Số sao')} className="inline-flex gap-0.5 rounded-[8px] bg-[rgba(11,12,16,0.8)] p-[3px]">
-    {([1, 2, 3] as const).map((n) => (
-      <button
-        key={n}
-        type="button"
-        role="radio"
-        aria-checked={value === n}
-        title={tx('{n} star', '{n} sao', { n })}
-        onClick={() => onChange(n)}
-        className={`grid place-items-center w-[58px] h-[26px] rounded-[6px] cursor-pointer transition-[opacity,background-color] active:scale-[0.97] ${
-          value === n ? 'bg-[#262A34] opacity-100' : 'opacity-45 hover:opacity-80'
-        }`}
-      >
-        <img src={starBadgeTexture(n)} alt={tx('{n} star', '{n} sao', { n })} className="w-[52px] h-auto" />
-      </button>
-    ))}
-  </div>
-);

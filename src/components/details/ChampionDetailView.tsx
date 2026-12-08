@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { champById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -19,16 +19,23 @@ import { useChampionPageData } from './champion-page/use-champion-page-data';
 /**
  * Champion detail, look "B" (owner pick 2026-12-06 from three previews):
  * site surfaces + in-game pieces, compact.
- *   top    = inspect card (art, cost, core items, traits, HP/AD by star) | performance (tier, avg place,
+ *   top    = inspect card (art, cost, core items, traits) | performance (tier, avg place,
  *            top 4, top 1, pick, placement spread) for the selected server and rank;
  *   left   = ability, base stats, traits (one row each, text in the tooltip);
  *   right  = items (core with recipe + flex), comps fielding the champion, patch trend when it exists.
  * Every number comes from our own Riot match data or the set data; panels without data hide or show "—".
  */
 
-const STAT_ROWS: Array<{ stat: TftStatKey; vi: string; en: string; value: (s: StatsLike, star: number) => string; scaled?: boolean }> = [
-  { stat: 'hp', en: 'Health', vi: 'Máu', value: (s, star) => statAtStar(s.hp, 1.8, star), scaled: true },
-  { stat: 'ad', en: 'Attack damage', vi: 'Sát thương', value: (s, star) => statAtStar(s.damage, 1.5, star), scaled: true },
+/** Health and attack damage at 1★ / 2★ / 3★, Mobalytics style: no star picker, all three shown, 2★ emphasised. */
+const SCALED_ROWS: Array<{ stat: TftStatKey; vi: string; en: string; value: (s: StatsLike, star: number) => string }> = [
+  { stat: 'hp', en: 'Health', vi: 'Máu', value: (s, star) => statAtStar(s.hp, 1.8, star) },
+  { stat: 'ad', en: 'Attack damage', vi: 'Sát thương', value: (s, star) => statAtStar(s.damage, 1.5, star) },
+];
+
+/** The star level boards field most; ability numbers and scaled stats emphasise it. */
+const EMPHASIS_STAR = 2;
+
+const STAT_ROWS: Array<{ stat: TftStatKey; vi: string; en: string; value: (s: StatsLike) => string }> = [
   { stat: 'mana', en: 'Mana', vi: 'Năng lượng', value: (s) => `${s.initialMana}/${s.mana}` },
   { stat: 'as', en: 'Attack speed', vi: 'Tốc độ đánh', value: (s) => String(s.attackSpeed) },
   { stat: 'armor', en: 'Armor', vi: 'Giáp', value: (s) => String(s.armor) },
@@ -52,8 +59,6 @@ interface StatsLike {
 export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
   const { lang, locName, locDesc } = useLanguage();
   const champ = champById.get(id);
-  // Star level drives HP/AD and the highlighted ability numbers (2★ is what most boards field)
-  const [star, setStar] = useState<1 | 2 | 3>(2);
   const { unitRow, liveItems, roleItems, trend, comps } = useChampionPageData(champ, region, rankFilter);
 
   // Live best items first; without them, recommended items then the ones this unit carries most often in comps.
@@ -95,7 +100,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
       </button>
 
       <div className="anim-rise">
-        <ChampionHeroBanner champ={champ} coreItems={coreItems} star={star} onStar={setStar} unitRow={unitRow} region={region} />
+        <ChampionHeroBanner champ={champ} coreItems={coreItems} unitRow={unitRow} region={region} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-2.5 items-start">
@@ -131,7 +136,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
               </div>
             </div>
             <p className="mt-2 text-[12px] leading-relaxed text-[#C9CDD4] whitespace-pre-line">
-              <AbilityDescription text={abilityDesc} stars={star} />
+              <AbilityDescription text={abilityDesc} stars={EMPHASIS_STAR} />
             </p>
             {champ.ability.valuesMissing && (
               <p className="mt-1.5 text-[12px] text-[#848B98]">
@@ -140,14 +145,28 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
             )}
           </GameSection>
 
-          <GameSection title={tx('Stats', 'Chỉ số')} right={`${star}★`} className="anim-rise [--i:2]">
-            <div className="grid grid-cols-2 gap-x-3">
+          <GameSection title={tx('Stats', 'Chỉ số')} right="1★ / 2★ / 3★" className="anim-rise [--i:2]">
+            {SCALED_ROWS.map((r) => (
+              <div key={r.stat} className="flex items-center gap-1.5 py-[3px]">
+                <TftStatIcon stat={r.stat} className="w-[15px] h-[15px]" />
+                <span className="flex-1 truncate text-[12px] text-[#8B919C]">{lang === 'en' ? r.en : r.vi}</span>
+                <span className="font-display-num text-[14px] text-[#E9C86F]">
+                  {([1, 2, 3] as const).map((n) => (
+                    <React.Fragment key={n}>
+                      {n > 1 && <span className="mx-1 opacity-40">/</span>}
+                      <span className={n === EMPHASIS_STAR ? 'font-semibold' : 'opacity-60'}>{r.value(s, n)}</span>
+                    </React.Fragment>
+                  ))}
+                </span>
+              </div>
+            ))}
+            <div className="mt-1 grid grid-cols-2 gap-x-3 border-t border-[#2B303B] pt-1">
               {STAT_ROWS.map((r) => (
                 <div key={r.stat} className="flex items-center gap-1.5 py-[3px]">
                   <TftStatIcon stat={r.stat} className="w-[15px] h-[15px]" />
                   <span className="flex-1 truncate text-[12px] text-[#8B919C]">{lang === 'en' ? r.en : r.vi}</span>
-                  <span className={`font-display-num text-[14px] font-semibold ${r.scaled ? 'text-[#E9C86F]' : 'text-[#F3F4F6]'}`}>
-                    {r.value(s, star)}
+                  <span className="font-display-num text-[14px] font-semibold text-[#F3F4F6]">
+                    {r.value(s)}
                   </span>
                 </div>
               ))}
