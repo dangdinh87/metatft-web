@@ -11,41 +11,18 @@
  * Same-locale links navigate in-app (pushState + popstate → App re-reads the URL).
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { PBE_SET, isPbeActive } from '../../data/set-registry';
+import { PBE_SET } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { isModifiedClick } from '../../lib/seo/entity-link';
 import { LOCALES, SITE_LANGS, type SiteLang } from '../../lib/seo/site-config';
-import { buildSitePath, parseSitePath, type SiteRoute } from '../../lib/seo/site-routes';
+import { buildSitePath, type SiteRoute } from '../../lib/seo/site-routes';
 import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
 import { CommunityLinks } from '../support/community-links';
 import { openAssistant, preloadAssistantPanel } from '../assistant/assistant-events';
 import { MascotAvatar } from '../common/mascot';
-import { scrollBehavior } from '../../lib/ui/scroll-behavior';
+import { followSiteLink } from '../../lib/ui/follow-site-link';
 
-/**
- * In-app navigation for same-document links. Opening /pbe switches the dataset in place (the
- * popstate below lets set-registry.ts pick the set from the URL). Links out of the PBE set do a
- * full navigation so the saved set choice decides, as on a fresh visit.
- */
-function followFooterLink(e: React.MouseEvent<HTMLAnchorElement>, href: string): void {
-  if (isModifiedClick(e)) return;
-  const target = parseSitePath(href.split(/[?#]/)[0]);
-  if (!target || (isPbeActive() && !target.pbe)) return; // full navigation
-  e.preventDefault();
-  if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== href) {
-    window.history.pushState(null, '', href);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  }
-  const hash = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
-  // Section links (/legal#terms) scroll after the page renders; others go to the top
-  window.setTimeout(() => {
-    const el = hash ? document.getElementById(hash) : null;
-    if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-    else window.scrollTo({ top: 0, behavior: scrollBehavior() });
-  }, 60);
-}
 
 interface FooterLink {
   href: string;
@@ -114,7 +91,7 @@ const FooterColumn: React.FC<{ title: string; links: FooterLink[]; state: 'idle'
             ) : (
               <a
                 href={l.href}
-                onClick={l.external ? undefined : (e) => followFooterLink(e, l.href)}
+                onClick={l.external ? undefined : (e) => followSiteLink(e, l.href)}
                 {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className={footerLinkClass}
               >
@@ -273,7 +250,7 @@ export const SiteFooter: React.FC = () => {
       <div ref={mainRef} className="max-w-[1280px] mx-auto px-3 sm:px-5 pt-10">
         <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
           <div className={`min-w-0 ${reveal(mainState, 0).className}`} style={reveal(mainState, 0).style}>
-            <a href={tierListHref} onClick={(e) => followFooterLink(e, tierListHref)} className="inline-block">
+            <a href={tierListHref} onClick={(e) => followSiteLink(e, tierListHref)} className="inline-block">
               <picture>
                 <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
                 <img

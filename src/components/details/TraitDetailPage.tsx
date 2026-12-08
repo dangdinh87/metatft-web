@@ -13,7 +13,7 @@ import { DetailCompsPanel } from './detail-game/comps-panel';
 import { GameItemSlot, GameSection, GameTraitHex, TraitBreakpointHex } from './detail-game/game-primitives';
 import { DetailPerformancePanel } from './detail-game/performance-panel';
 import { useTrackLiveLoad } from './detail-live-loading';
-import { placeColor } from './detail-ui';
+import { HubCrumb, placeColor } from './detail-ui';
 import type { DetailPageCommonProps } from './detailTypes';
 import { TraitBreakpointsPanel } from './trait-page/trait-breakpoints-panel';
 import { traitCompStats } from './trait-page/trait-comp-stats';
@@ -130,7 +130,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
               {tx('Back', 'Quay lại')}
             </button>
             <span className="text-[#848B98] select-none">/</span>
-            <span className="shrink-0 whitespace-nowrap text-[#9CA3AF]">{t('stats.entity.traits')}</span>
+            <HubCrumb hub="traits" label={t('stats.entity.traits')} />
             <span className="text-[#848B98] select-none">/</span>
             <span className="truncate font-semibold text-[#F3F4F6]">{name}</span>
           </div>

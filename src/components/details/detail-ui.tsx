@@ -1,7 +1,9 @@
 import React from 'react';
 import { getDeltaTextColor, getPlaceTextColor } from '../../data/gameData';
-import type { Language } from '../../lib/i18n/LanguageContext';
+import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { buildSitePath, type EntityHub } from '../../lib/seo/site-routes';
+import { followSiteLink } from '../../lib/ui/follow-site-link';
 
 /**
  * Shared building blocks for the five detail pages (champion, comp, item, trait, augment).
@@ -148,3 +150,18 @@ export function cleanDescLines(text: string): string[] {
     .map((l) => l.replace(/(^|\s)%(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim())
     .filter((l) => /\p{L}/u.test(l));
 }
+
+/** Breadcrumb link from a detail page back to its list (/augments, /traits, /items): a real link, in-app */
+export const HubCrumb: React.FC<{ hub: EntityHub; label: string }> = ({ hub, label }) => {
+  const { locale } = useLanguage();
+  const href = buildSitePath({ tab: 'database', detail: null, hub, lang: locale }).pathname;
+  return (
+    <a
+      href={href}
+      onClick={(e) => followSiteLink(e, href)}
+      className="shrink-0 whitespace-nowrap text-[#9CA3AF] underline-offset-2 hover:text-white hover:underline"
+    >
+      {label}
+    </a>
+  );
+};

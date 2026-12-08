@@ -33,7 +33,7 @@ import {
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import type { DetailPageCommonProps } from './detailTypes';
-import { placeColor, deltaColor, SectionHead, Stat, PlaceBars, cleanDescLines } from './detail-ui';
+import { placeColor, deltaColor, SectionHead, Stat, PlaceBars, cleanDescLines, HubCrumb } from './detail-ui';
 import { Mascot } from '../common/mascot';
 
 /* ---------- Surfaces and small shared pieces (DESIGN.md) ---------- */
@@ -364,7 +364,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           <span>{tx('Back', 'Quay lại')}</span>
         </button>
         <span className="text-[#848B98] select-none">/</span>
-        <span className="text-[#9CA3AF] whitespace-nowrap shrink-0">{t('stats.entity.augments')}</span>
+        <HubCrumb hub="augments" label={t('stats.entity.augments')} />
         <span className="text-[#848B98] select-none">/</span>
         <span className="font-semibold text-[#F3F4F6] truncate">{augName}</span>
       </div>
