@@ -14,6 +14,7 @@ import {
   tftData,
   traitById,
   traitByName,
+  costRingStyle,
 } from '../../data/gameData';
 import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { traitKind } from '../../lib/trait-kind';
@@ -959,7 +960,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                         alt=""
                         loading="lazy"
                         className="w-5 h-5 rounded-[4px] object-cover border"
-                        style={{ borderColor: getCostColor(c.cost).border }}
+                        style={costRingStyle(c.cost, 1, '#181B22')}
                       />
                     ),
                   })),

@@ -450,6 +450,22 @@ export function getCostFill(cost: number): string {
   return cost === 7 ? COST7_PRISMATIC : getCostColor(cost).border;
 }
 
+/** Solid cost pill/badge: fill + text. `fg` is the text on 1–5 (default the palette's badge ink); cost 7
+ *  always takes a dark ink, the prismatic sheen is too light for white. */
+export function costFillStyle(cost: number, fg?: string): { background: string; color: string } {
+  return cost === 7
+    ? { background: COST7_PRISMATIC, color: '#1E1438' }
+    : { background: getCostColor(cost).border, color: fg ?? getCostColor(cost).badgeText };
+}
+
+/** Cost-coloured frame around a portrait. Cost 7 draws the prismatic sheen with the gradient-border trick
+ *  (gradient on the border box under a solid padding box), so `inner` must be the box's own background. */
+export function costRingStyle(cost: number, width = 1.5, inner = '#181B22'): { border: string; background?: string } {
+  return cost === 7
+    ? { border: `${width}px solid transparent`, background: `linear-gradient(${inner}, ${inner}) padding-box, ${COST7_PRISMATIC} border-box` }
+    : { border: `${width}px solid ${getCostColor(cost).border}` };
+}
+
 export function getCostColor(cost: number): {
   border: string;
   bg: string;

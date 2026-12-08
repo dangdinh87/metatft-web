@@ -5,7 +5,10 @@
  * Lazy chunk: the Set 19 dataset is fetched when this sub-tab opens, not with the tools page.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { datasetForSet, getCostColor } from '../../data/gameData';
+import {
+  datasetForSet,
+  costRingStyle,
+} from '../../data/gameData';
 import { loadSetBundle, loadedSetBundle } from '../../data/set-datasets';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -87,7 +90,7 @@ function Portrait({ champ, en, size }: { champ: ChainChamp; en: boolean; size: n
       decoding="async"
       draggable={false}
       className="shrink-0 rounded-[6px] bg-[#1F222B] object-cover"
-      style={{ width: size, height: size, boxShadow: `0 0 0 1px ${getCostColor(champ.cost).border}` }}
+      style={{ width: size, height: size, ...costRingStyle(champ.cost, 1, '#1F222B') }}
     />
   );
 }

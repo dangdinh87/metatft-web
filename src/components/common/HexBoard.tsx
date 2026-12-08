@@ -9,7 +9,11 @@ import {
   useReducedMotion,
   type Variants,
 } from 'framer-motion';
-import { champById, itemById } from '../../data/gameData';
+import {
+  champById,
+  itemById,
+  getCostFill,
+} from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit } from '../../types/tft';
@@ -347,10 +351,10 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 className="w-full h-full hex-clip flex items-center justify-center transition-[background-color] duration-150 group-data-[drop]/hex:!bg-[#2CEAA3]"
                 style={{
                   // Cost-coloured frame (gold when selected); a solid fill, so no glow is needed
-                  backgroundColor: isSelected
+                  background: isSelected
                     ? '#FFB93B'
                     : costPalette
-                      ? costPalette.border
+                      ? getCostFill(champ.cost)
                       : '#7A8699',
                   padding: '2px',
                 }}

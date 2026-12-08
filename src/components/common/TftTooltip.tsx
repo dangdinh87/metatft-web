@@ -19,6 +19,7 @@ import {
   tftData,
   traitById,
   traitByName,
+  costFillStyle,
 } from '../../data/gameData';
 import { onActiveSetChange } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -989,7 +990,7 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
           )}
           <span
             className="absolute right-0 bottom-0 h-7 min-w-[44px] px-2.5 rounded-tl-[8px] inline-flex items-center justify-center gap-1.5 text-[14px] font-bold text-white"
-            style={{ background: costColors.border }}
+            style={costFillStyle(champ.cost, '#FFFFFF')}
             title={`1★: ${goldScale[0]}${goldUnit} · 2★: ${goldScale[1]}${goldUnit} · 3★: ${goldScale[2]}${goldUnit}`}
           >
             <TftGoldStackIcon className="w-3.5 h-3.5" />

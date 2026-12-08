@@ -15,6 +15,8 @@ import {
   playableChampions,
   tftData,
   traitByName,
+  getCostFill,
+  costRingStyle,
 } from '../../data/gameData';
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
 import type { BoardUnit, RegionCode, SavedComp, TftItem } from '../../types/tft';
@@ -1132,7 +1134,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                       transition={{ layout: { duration: 0.2, ease: EASE_OUT } }}
                       style={{
                         width: `${pct}%`,
-                        backgroundColor: getCostColor(tier).border,
+                        background: getCostFill(tier),
                       }}
                     />
                   );
@@ -1214,7 +1216,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                             kind="square"
                             alt={locName(ch)}
                             className="w-9 h-9 rounded-[6px] object-cover shrink-0 cursor-pointer"
-                            style={{ border: `1.5px solid ${getCostColor(ch.cost).border}` }}
+                            style={costRingStyle(ch.cost, 1.5, '#181B22')}
                           />
                         </ChampionTooltipTrigger>
                         <div className="min-w-0">
@@ -1452,9 +1454,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                           <div
                             data-tooltip-hotspot
                             className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-[#111318] transition-[border-color] duration-150"
-                            style={{
-                              border: `1.5px solid ${isPending ? '#F3F4F6' : rarity.border}`,
-                            }}
+                            style={isPending ? { border: '1.5px solid #F3F4F6' } : costRingStyle(c.cost, 1.5, '#111318')}
                           >
                             <ChampionImage
                               championId={c.apiName}

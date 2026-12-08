@@ -1,6 +1,12 @@
 import { ChampionImage } from './common/ChampionImage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { champById, getPlaceTextColor, playableChampions, tftData } from '../data/gameData';
+import {
+  champById,
+  getPlaceTextColor,
+  playableChampions,
+  tftData,
+  costFillStyle,
+} from '../data/gameData';
 import { META_COMPS } from '../data/metaComps';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
@@ -8,7 +14,6 @@ import { entityMatchesSearch, normalizeSearch } from '../lib/tft-aliases';
 import type { BoardUnit, MetaComp, StatsRegion } from '../types/tft';
 import { fetchMetaComps } from '../utils/apiClient';
 import type { PageTab, RankFilter } from './Navbar';
-import { getExactCostPalette } from './common/ChampPortrait';
 import { TftGoldCoinIcon } from './common/TftIcons';
 import { CloseIcon, ExternalLinkIcon, SearchIcon } from './common/ui-icons';
 import { openEntityDetail } from './details/detailTypes';
@@ -388,7 +393,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   const chName = locName(ch);
                   const chTraits =
                     lang === 'en' && ch.traitsEn?.length ? ch.traitsEn : ch.traits;
-                  const costHue = getExactCostPalette(ch.cost);
                   return (
                     <button
                       key={ch.apiName}
@@ -410,7 +414,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           <span className="truncate">{chName}</span>
                           <span
                             className="inline-flex items-center gap-0.5 px-1 rounded-[4px] text-[11px] font-mono-num font-bold shrink-0"
-                            style={{ background: costHue.border, color: costHue.badgeText }}
+                            style={costFillStyle(ch.cost)}
                           >
                             <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
                             {ch.cost}

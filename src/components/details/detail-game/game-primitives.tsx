@@ -5,7 +5,11 @@
  * underline, Riot trait-tier hex and star-badge textures, gold-bevel item slots, cost-coloured portrait frames.
  */
 import React from 'react';
-import { getCostColor, itemById } from '../../../data/gameData';
+import {
+  getCostColor,
+  itemById,
+  COST7_PRISMATIC,
+} from '../../../data/gameData';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import type { Champion } from '../../../types/tft';
 import { ChampionImage } from '../../common/ChampionImage';
@@ -111,7 +115,7 @@ export const CostPortrait: React.FC<{ champ: Champion; size?: number; stars?: nu
   const face = (
     <span
       className={`relative block shrink-0 rounded-[4px] p-[2px] ${current ? 'outline outline-2 outline-offset-1 outline-[#E9C86F]' : ''}`}
-      style={{ width: size, height: size, background: `linear-gradient(160deg, ${color}, ${color}99)` }}
+      style={{ width: size, height: size, background: champ.cost === 7 ? COST7_PRISMATIC : `linear-gradient(160deg, ${color}, ${color}99)` }}
     >
       <ChampionImage championId={champ.apiName} kind="square" alt="" loading="lazy" className="block w-full h-full rounded-[2px] object-cover" />
       {stars && stars >= 3 ? (

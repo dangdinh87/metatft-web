@@ -15,12 +15,12 @@ import {
   augmentById,
   calculateSynergies,
   champById,
-  getCostColor,
   itemById,
   adoptObservedPatch,
   resolveCanonicalItemId,
   tftData,
   traitById,
+  costRingStyle,
 } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
@@ -913,7 +913,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
             {metaPulseItems.map((item, idx) => {
               const { primaryCarry, carryChamp } = compCoreRoles(item.comp);
-              const costColors = getCostColor(carryChamp?.cost ?? 4);
               const isSelected = overlay?.id === item.comp.id;
               const localized = getCompText(item.comp, lang);
 
@@ -977,7 +976,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                         >
                           <div
                             className="w-9 h-9 rounded-[6px] overflow-hidden bg-[#111318]"
-                            style={{ border: `1.5px solid ${costColors.border}` }}
+                            style={costRingStyle(carryChamp?.cost ?? 4, 1.5, '#111318')}
                           >
                             <ChampionImage
                               championId={carryChamp.apiName}

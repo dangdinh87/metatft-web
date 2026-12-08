@@ -13,7 +13,9 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { TRAIT_HEX_RATIO, traitTierTexture } from '../primitives/game-textures';
 import { ArticleCard, onInAppClick, useArticleHref } from '../articles/article-ui';
 import { useAllArticles } from '../articles/use-all-articles';
-import { getCostColor } from '../../data/gameData';
+import {
+  costRingStyle,
+} from '../../data/gameData';
 import { ChampionImage } from '../common/ChampionImage';
 import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import { followSet19Link } from './set19-ui';
@@ -73,7 +75,7 @@ function BandRow({ band, locale }: { band: BandTrait; locale: string }) {
                 decoding="async"
                 draggable={false}
                 className="size-7 rounded-[6px] bg-[#1F222B] object-cover"
-                style={{ boxShadow: `0 0 0 1px ${getCostColor(c.cost).border}` }}
+                style={costRingStyle(c.cost, 1, '#1F222B')}
               />
             </li>
           ))}

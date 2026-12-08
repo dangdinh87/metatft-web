@@ -6,7 +6,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { getCostColor } from '../../data/gameData';
+import {
+  getCostColor,
+  costRingStyle,
+} from '../../data/gameData';
 import { ChampionImage } from '../common/ChampionImage';
 import { foldText, splitCondition, type UnlockableChamp } from '../../lib/set19/set19-data';
 import { CheckIcon } from '../common/ui-icons';
@@ -37,7 +40,7 @@ function UnlockRow({ champ, done, onToggle, en }: { champ: UnlockableChamp; done
         decoding="async"
         draggable={false}
         className={`size-10 rounded-[6px] border bg-[#1F222B] object-cover transition-opacity motion-reduce:transition-none ${done ? 'opacity-100' : 'opacity-80'}`}
-        style={{ borderColor: cost.border }}
+        style={costRingStyle(champ.cost, 1, '#1F222B')}
       />
       <div className="min-w-0">
         <p className="truncate text-[14px] font-semibold text-[#F3F4F6]">

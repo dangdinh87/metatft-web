@@ -10,7 +10,12 @@
  */
 import { compCarouselPriority } from './ItemBagOptimizer';
 import React from 'react';
-import { champById, getCostColor, itemById, resolveCanonicalItemId } from '../../data/gameData';
+import {
+  champById,
+  itemById,
+  resolveCanonicalItemId,
+  costRingStyle,
+} from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit, MetaComp } from '../../types/tft';
@@ -63,7 +68,7 @@ const UnitFace: React.FC<{ champId: string; size: number }> = ({ champId, size }
   return (
     <span
       className="rounded-full overflow-hidden bg-[#0F1218] shrink-0"
-      style={{ width: size, height: size, boxShadow: `inset 0 0 0 1.5px ${getCostColor(champ.cost).border}` }}
+      style={{ width: size, height: size, ...costRingStyle(champ.cost, 1.5, '#0F1218') }}
       title={locName(champ)}
     >
       <ChampionImage championId={champ.apiName} kind="portrait" alt={locName(champ)} loading="lazy" className="w-full h-full object-cover" />

@@ -6,7 +6,8 @@ import {
   playableChampions,
   tftData,
   traitByName,
-  getCostFill,
+  costFillStyle,
+  costRingStyle,
 } from '../../data/gameData';
 import { isUniqueTrait } from '../../lib/trait-kind';
 import { onActiveSetChange } from '../../data/set-registry';
@@ -371,10 +372,8 @@ const ChampionsTab: React.FC = () => {
                             {locName(c)}
                           </span>
                           <span
-                            className={`absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold ${
-                              c.cost === 7 ? 'text-[#1E1438]' : 'text-white'
-                            }`}
-                            style={{ background: getCostFill(c.cost) }}
+                            className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold"
+                            style={costFillStyle(c.cost, '#FFFFFF')}
                           >
                             <TftGoldStackIcon className="w-3.5 h-3.5" />
                             {c.cost}
@@ -704,7 +703,7 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
                                           id={c.apiName}
                                           aria-label={locName(c)}
                                           className="inline-block w-7 h-7 rounded-[4px] overflow-hidden relative bg-[#1F222B] cursor-pointer hover:brightness-110 transition"
-                                          style={{ border: `1.5px solid ${rarity.border}` }}
+                                          style={costRingStyle(c.cost, 1.5, '#1F222B')}
                                         >
                                           <ChampionImage
                                             championId={c.apiName}
