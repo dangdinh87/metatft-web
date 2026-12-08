@@ -331,7 +331,9 @@ const ChampionsTab: React.FC = () => {
             return (
               <section key={cost} aria-label={tx('{cost} cost', '{cost} vàng', { cost })}>
                 <h2 className="mb-2 inline-flex items-center gap-1.5 text-[12px] text-[#9CA3AF]">
-                  <TftGoldCoinIcon className="w-3.5 h-3.5" />
+                  <span className="inline-flex" style={{ color: rarity.border }}>
+                    <TftGoldStackIcon className="w-3.5 h-3.5" />
+                  </span>
                   <span className="font-mono-num font-semibold" style={{ color: rarity.text }}>
                     {cost}
                   </span>

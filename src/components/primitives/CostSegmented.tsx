@@ -2,6 +2,7 @@ import React from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { getTftShopRarity } from '../../utils/tftGold';
 import { playableChampions } from '../../data/gameData';
+import { TftGoldStackIcon } from '../common/TftIcons';
 
 export type CostFilterValue = 'ALL' | 1 | 2 | 3 | 4 | 5 | 7;
 
@@ -12,8 +13,9 @@ function costOptions(): readonly CostFilterValue[] {
 }
 
 /**
- * Champion cost filter as one segmented control. Each number is drawn in its shop
- * rarity color, so the options need no coin icon or colored border.
+ * Champion cost filter as one segmented control, styled like the in-game cost tiers: every option
+ * carries the site's one gold glyph (stacked coins, as on cost pills) and a number in the rarity colour; the chosen one is lit in that colour
+ * (tinted fill, 1px ring, 2px bar along the bottom) so the active tier is obvious from across the row.
  */
 export const CostSegmented: React.FC<{
   value: number | 'ALL';
@@ -27,20 +29,46 @@ export const CostSegmented: React.FC<{
   >
     {costOptions().map((cost) => {
       const active = value === cost;
-      const rarity = cost === 'ALL' ? null : getTftShopRarity(cost);
+      if (cost === 'ALL') {
+        return (
+          <button
+            key={cost}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(cost)}
+            className={`flex-auto min-w-9 px-2.5 rounded-[6px] text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors outline-none focus-visible:bg-white/[0.08] ${
+              active ? 'bg-[#2A2E39] text-white' : 'text-[#9CA3AF] hover:bg-white/[0.04] hover:text-[#E5E7EB]'
+            }`}
+          >
+            {tx('All', 'Tất cả')}
+          </button>
+        );
+      }
+      const rarity = getTftShopRarity(cost);
       return (
         <button
           key={cost}
           type="button"
           aria-pressed={active}
-          aria-label={cost === 'ALL' ? undefined : tx('{n} cost', 'Tướng {n} vàng', { n: cost })}
+          aria-label={tx('{n} cost', 'Tướng {n} vàng', { n: cost })}
           onClick={() => onChange(cost)}
-          style={rarity ? { color: rarity.text } : undefined}
-          className={`flex-auto min-w-9 px-2.5 rounded-[6px] text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors outline-none focus-visible:bg-white/[0.08] ${
-            active ? 'bg-[#2A2E39]' : 'hover:bg-white/[0.04]'
-          } ${rarity ? 'font-mono-num' : active ? 'text-white' : 'text-[#9CA3AF]'}`}
+          style={
+            {
+              '--gem': rarity.border,
+              '--gem-fill': rarity.pillBg,
+              color: active ? '#FFFFFF' : rarity.text,
+              backgroundColor: active ? rarity.pillBg : undefined,
+              boxShadow: active ? `inset 0 0 0 1px ${rarity.border}, inset 0 -2px 0 ${rarity.border}` : undefined,
+            } as React.CSSProperties
+          }
+          className={`group relative flex-auto min-w-11 px-2 inline-flex items-center justify-center gap-1 rounded-[6px] text-[13px] font-bold font-mono-num whitespace-nowrap cursor-pointer transition-[background-color,box-shadow,color] duration-150 outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--gem)] ${
+            active ? '' : 'hover:bg-[var(--gem-fill)]'
+          }`}
         >
-          {cost === 'ALL' ? tx('All', 'Tất cả') : cost}
+          <span className="inline-flex shrink-0" style={{ color: rarity.border }}>
+            <TftGoldStackIcon className="w-3.5 h-3.5" />
+          </span>
+          {cost}
         </button>
       );
     })}

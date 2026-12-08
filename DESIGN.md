@@ -82,7 +82,8 @@ Use these instead of raw elements. All live in `src/components/primitives/`.
 - `TacticalStateView`: empty/error state. One line, optional hint, optional reset button. No illustration, no card.
 - `detail-ui.tsx`: `SECTION`, `SECTION_FLUSH`, `Panel`, `SectionHead`, `Stat`, `StatBlock`, `EstimatedTag` (dotted-underline muted text, not a pill), `PlaceBars`, `Games` for detail pages.
 - `ChampPortrait`: reserves the 12px star row only when `stars` is passed (board lineups). Picker grids and rosters omit it. Pass `onClick` when the tile selects something, or it opens the champion page.
-- `CostSegmented`: champion cost filter. One segmented control, numbers in shop rarity color, no coin icons.
+- `CostSegmented`: champion cost filter. One segmented control; each cost shows the gold glyph tinted in its rarity colour + the number, the chosen cost lights up in its colour (tinted fill, 1px ring, 2px bottom bar). Cost 7 (Set 19 unlockables) keeps the 5-cost gold, as Riot (`tier: 5`) and MetaTFT / tactics.tools / Mobalytics do.
+- Gold glyph: ONE icon site-wide, `TftGoldStackIcon` = two flat overlapping round coins (Riot's client gold icon shape; every big TFT site uses it). `TftGoldCoinIcon` is the same glyph pre-tinted gold. Never draw a hexagonal or bevelled coin (Định 08/12/2026: "đồng nhất").
 - `TftStatIcon`: Riot's tooltip stat glyphs from `public/icons/stats/` (ap, ad, as, hp, armor, mr, mana, crit, critdmg, range, omnivamp, dmgamp, durability).
 
 ## Comp table
@@ -92,7 +93,7 @@ Use these instead of raw elements. All live in `src/components/primitives/`.
 - The carry's splash sits behind the right side at 13% opacity, masked to transparent on the left.
 - The open comp gets a lighter surface (`#20242D`) and a full 1px amber ring (rounded 10px) that fades in; the other comps dim to 40% (hover restores).
 - Units sit in two labeled groups, "Cốt lõi" / "Linh hoạt" (Core / Flex), each with a hairline label row.
-- Playstyle is a solid badge: Fast amber tint, Slow Roll teal tint, no border. Board gold cost uses the stacked-coin glyph (`TftGoldStackIcon`).
+- Playstyle is a solid badge: Fast amber tint, Slow Roll teal tint, no border. Board gold cost uses the gold glyph (`TftGoldStackIcon`).
 - Search ranks comps whose own name matches the query above comps that only match through units, traits or items.
 - Expanded: folder tabs, then the "Bắt Đầu Nhanh" body in two columns (47/53). Keep the open card under one viewport height at 1440×900.
 
