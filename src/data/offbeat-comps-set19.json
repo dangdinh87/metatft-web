@@ -1,6 +1,368 @@
 {
   "comps": [
     {
+      "id": "baidi-tibbers-annie-sacrifice",
+      "name": "Tibbers Quyền Vương",
+      "nameEn": "Boxing King Tibbers",
+      "subtitle": "Chủ lực: Tibbers",
+      "subtitleEn": "Carry: Tibbers",
+      "offbeat": {
+        "hook": "Cố tình cho Annie chết để gấu Tibbers hóa điên",
+        "hookEn": "Let Annie die on purpose so Tibbers goes berserk",
+        "addedPatch": "19.1",
+        "signature": {
+          "unit": "DA_Tibbers19",
+          "item": "TFT_Item_GuinsoosRageblade"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716400340907691316"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 8",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Annie19",
+          "row": 0,
+          "col": 3,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Lillia19",
+          "row": 1,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 1,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 1,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 1,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 1,
+          "col": 5,
+          "stars": 3,
+          "items": [
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Redemption"
+          ]
+        },
+        {
+          "champId": "DA_Jinx19",
+          "row": 3,
+          "col": 5,
+          "stars": 2,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_LastWhisper",
+            "TFT_Item_RunaansHurricane"
+          ]
+        },
+        {
+          "champId": "DA_Tibbers19",
+          "row": 3,
+          "col": 6,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_TitansResolve",
+            "TFT_Item_Deathblade"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Annie19",
+        "DA_Lillia19",
+        "DA_Nasus19",
+        "DA_Jax19",
+        "DA_KSante19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow",
+        "TFT_Item_BFSword"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Có Annie 2 sao sớm",
+        "Có Cung Gỗ cho Cuồng Đao Guinsoo"
+      ],
+      "guide": [
+        "Annie 2 sao cầm 1 món là mở khóa Tibbers",
+        "3-2 lên cấp 6, roll tối đa 30 vàng tìm Annie 2 sao",
+        "3-5 hoặc 4-1 lên cấp 7; cấp 8 đủ 6 Vệ Sĩ, roll chậm Tibbers và K'Sante",
+        "Tibbers đủ đồ thì bán Annie 2 sao, thay bằng Annie 1 sao: Annie chết sớm, Tibbers nổi điên sớm",
+        "Tibbers cầm Cuồng Đao Guinsoo, Quyền Năng Khổng Lồ, Kiếm Tử Thần",
+        "Annie đứng một mình hàng đầu, ngay trước chủ lực đối thủ"
+      ],
+      "tags": [
+        "Bài dị",
+        "Vệ Sĩ",
+        "Ionic Spark"
+      ],
+      "gamesSampled": 0
+    },
+    {
+      "id": "baidi-yunara-reroll",
+      "name": "Yunara Thiên Mã Lưu Tinh Quyền",
+      "nameEn": "Pegasus Meteor Fist Yunara",
+      "subtitle": "Chủ lực: Yunara",
+      "subtitleEn": "Carry: Yunara",
+      "offbeat": {
+        "hook": "Tướng 1 vàng mà giai đoạn 6 vẫn hạ Mundo cả vạn máu",
+        "hookEn": "A 1-cost that still kills a 10,000 HP Mundo at stage 6",
+        "addedPatch": "19.1",
+        "signature": {
+          "unit": "DA_Yunara19",
+          "item": "TFT_Item_GuinsoosRageblade"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716494193446702356"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 5",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Tibbers19",
+          "row": 0,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Lillia19",
+          "row": 0,
+          "col": 1,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 0,
+          "col": 4,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Shyvana19",
+          "row": 1,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Vi19",
+          "row": 2,
+          "col": 5,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Yunara19",
+          "row": 3,
+          "col": 0,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_SpearOfShojin"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Yunara19",
+        "DA_Lillia19",
+        "DA_Kennen19",
+        "DA_Jax19",
+        "DA_Nasus19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow",
+        "TFT_Item_NeedlesslyLargeRod"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Ra sớm Yunara, Lillia, Kennen",
+        "Có Cung Gỗ cho Cuồng Đao Guinsoo"
+      ],
+      "guide": [
+        "Yunara, Lillia và Kennen đều 1 vàng: roll lên 3 sao cùng lúc",
+        "Jax ghép với Yunara đủ 2 Tốc Kích, còn gánh phụ",
+        "Yunara cầm Cuồng Đao Guinsoo và Ngọn Giáo Shojin: mỗi lần tung chiêu, đòn đánh bắn thêm 1 quả cầu",
+        "Đội 1 vàng lên sớm, dễ thắng chuỗi: không cần giữ tiền, lấy Lõi chiến lợi phẩm",
+        "Đội hình cuối: 6 Vệ Sĩ đỡ đòn, Yunara đứng góc sau"
+      ],
+      "tags": [
+        "Bài dị",
+        "Vệ Sĩ",
+        "Tốc Kích"
+      ],
+      "gamesSampled": 0
+    },
+    {
+      "id": "baidi-nasus-archangel",
+      "name": "Nasus Bất Tử",
+      "nameEn": "Undying Nasus",
+      "subtitle": "Chủ lực: Nasus",
+      "subtitleEn": "Carry: Nasus",
+      "offbeat": {
+        "hook": "Nasus 5 giây hồi gần 5.000 máu",
+        "hookEn": "A Nasus that heals almost 5,000 HP in 5 seconds",
+        "addedPatch": "19.1",
+        "signature": {
+          "unit": "DA_Nasus19",
+          "item": "TFT_Item_ArchangelsStaff"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716674725098818837"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 6",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Lillia19",
+          "row": 0,
+          "col": 0,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 0,
+          "col": 2,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_TitansResolve",
+            "TFT_Item_ArchangelsStaff",
+            "TFT_Item_ArchangelsStaff"
+          ]
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 0,
+          "col": 4,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_SeraphineIndie19",
+          "row": 3,
+          "col": 1,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_RenataGlasc19",
+          "row": 3,
+          "col": 4,
+          "stars": 3,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_SeraphineIndie19",
+        "DA_Nasus19",
+        "DA_Lillia19",
+        "DA_Kennen19",
+        "DA_Jax19",
+        "DA_RenataGlasc19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_TearOfTheGoddess"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Có nhiều đồ phép (Gậy Quá Khổ, Nước Mắt)",
+        "Có Lõi cho đồ"
+      ],
+      "guide": [
+        "Trước 2-3: đổi lại 4 lần để mở khóa Seraphine",
+        "Giữ tiền lên cấp 6: Seraphine, 4 Vệ Sĩ và Renata",
+        "Roll ra 4 tướng 2 vàng 3 sao (có Nasus) rồi lên cấp 8",
+        "Cấp 8 đủ 6 Vệ Sĩ: Giáp và Kháng Phép rất cao",
+        "Nasus cầm Quyền Năng Khổng Lồ và 2 Quyền Trượng Thiên Thần",
+        "Nasus đứng giữa hàng trước; kẻ địch có máu tối đa thấp hơn Nasus bị Mê Hoặc"
+      ],
+      "tags": [
+        "Bài dị",
+        "Vệ Sĩ",
+        "Cổ Điển"
+      ],
+      "gamesSampled": 0
+    },
+    {
       "id": "baidi-renekton-prodigy-emblem",
       "name": "Renekton Ấn Phi Thường",
       "nameEn": "Prodigy Emblem Renekton",
@@ -734,6 +1096,62 @@
         "Lulu holds Archangel's + 2 mana items; Annie holds Gargoyle (must have) + 2 tank items; Ashe takes any attack items, late game give Guinsoo's to Ziggs",
         "No anti-heal item needed, Annie already applies Wound; a Beach Pop Emblem goes to Lulu",
         "Ashe stands in the back next to Lulu; crit items on Ashe get stronger late"
+      ]
+    },
+    "baidi-nasus-archangel": {
+      "tags": [
+        "Offbeat",
+        "Bodyguard",
+        "Classical"
+      ],
+      "whenToPlay": [
+        "Plenty of AP items (Rod, Tear)",
+        "An item augment"
+      ],
+      "guide": [
+        "Before 2-3: reroll 4 times to unlock Seraphine",
+        "Save gold to level 6: Seraphine, 4 Bodyguards and Renata",
+        "Roll for four 3-star 2-costs (Nasus included), then go to level 8",
+        "Level 8 for 6 Bodyguard: very high Armor and Magic Resist",
+        "Nasus holds Titan's Resolve and 2 Archangel's Staffs",
+        "Nasus in the middle of the front row; enemies with less max HP than him are Charmed"
+      ]
+    },
+    "baidi-yunara-reroll": {
+      "tags": [
+        "Offbeat",
+        "Bodyguard",
+        "Swiftstriker"
+      ],
+      "whenToPlay": [
+        "Early Yunara, Lillia, Kennen",
+        "A Recurve Bow for Guinsoo's Rageblade"
+      ],
+      "guide": [
+        "Yunara, Lillia and Kennen are all 1-costs: roll them to 3 stars together",
+        "Jax gives the 2nd Swiftstriker and side damage",
+        "Yunara holds Guinsoo's Rageblade and Spear of Shojin: each cast adds one more orb to her attacks",
+        "A 1-cost reroll that streaks early: spend freely and take loot augments",
+        "Final board: 6 Bodyguard in front, Yunara in a back corner"
+      ]
+    },
+    "baidi-tibbers-annie-sacrifice": {
+      "tags": [
+        "Offbeat",
+        "Bodyguard",
+        "Ionic Spark"
+      ],
+      "whenToPlay": [
+        "An early 2-star Annie",
+        "A Recurve Bow for Guinsoo's Rageblade"
+      ],
+      "guide": [
+        "A 2-star Annie holding one item unlocks Tibbers",
+        "3-2 level 6, roll up to 30 gold for a 2-star Annie",
+        "3-5 or 4-1 level 7; level 8 for 6 Bodyguard, slow roll Tibbers and K'Sante",
+        "Once Tibbers has his items, sell the 2-star Annie for a 1-star: she dies sooner, he goes berserk sooner",
+        "Tibbers holds Guinsoo's Rageblade, Titan's Resolve, Deathblade",
+        "Annie alone at the front, right in front of the enemy carry"
       ]
     }
   }

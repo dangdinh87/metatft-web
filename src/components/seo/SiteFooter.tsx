@@ -228,6 +228,7 @@ export const SiteFooter: React.FC = () => {
   const metaLinks: FooterLink[] = [
     { href: tierListHref, label: tx('Meta comps tier list', 'Tier list đội hình Meta') },
     ...(pbeHref ? [{ href: pbeHref, label: tx('Set {n} PBE comps', 'Đội hình PBE Mùa {n}', { n: PBE_SET!.setNumber }) }] : []),
+    { href: href({ tab: 'comps', detail: null, offbeat: true }), label: tx('Offbeat comps', 'Bài dị') },
     { href: href({ tab: 'explorer', detail: null }), label: tx('Stats', 'Thống kê') },
   ];
   const dataLinks: FooterLink[] = [

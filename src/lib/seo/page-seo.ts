@@ -7,7 +7,7 @@
  * same comp numbers the UI already shows — no invented statistics.
  */
 import { cleanTraitDescLines } from '../trait-desc-lines';
-import { COMP_COACHING_EN, META_COMPS, compsForSet } from '../../data/metaComps';
+import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS, compsForSet } from '../../data/metaComps';
 import { PBE_SET, onActiveSetChange } from '../../data/set-registry';
 import {
   champById,
@@ -307,7 +307,7 @@ function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly strin
   if (route.news) return route.news.slug ? articleIndexLangs(route.news.slug, autoArticleLangs) : INDEXABLE_LANGS;
   // builder / tools / players hub: an app shell with ~20–60 words of pre-rendered text in a locale
   // with no translated copy — indexed in 9 locales they were thin near-duplicates
-  if (route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.leaderboard) {
+  if (route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.offbeat || route.leaderboard) {
     return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   }
   if (route.detail || route.hub || route.tab === 'database') return INDEXABLE_LANGS.filter(localeHasSetEntities);
@@ -1045,6 +1045,41 @@ function buildContactPage(lang: SiteLang): PageParts {
   };
 }
 
+/**
+ * /bai-di (VI) · /{lang}/offbeat-comps: the hand-picked off-meta comps, each with its hook, how it is played
+ * and our TikTok guide video. Static data (offbeat-comps-set19.json), so the crawlable copy is the real list.
+ */
+function buildOffbeatPage(lang: SiteLang): PageParts {
+  const vi = lang === 'vi';
+  const comps = OFFBEAT_COMPS;
+  const list = comps.length
+    ? `<ol class="mt-3 grid gap-2 text-[13px] leading-snug text-[#C9CDD4] list-decimal pl-5">${comps
+        .map((c) => {
+          const en = COMP_COACHING_EN[c.id];
+          const name = vi ? c.name : c.nameEn || c.name;
+          const hook = vi ? c.offbeat?.hook : c.offbeat?.hookEn;
+          const tip = (vi ? c.guide : en?.guide ?? c.guide)?.[0];
+          const video = c.offbeat?.videoUrl ? ` ${link(c.offbeat.videoUrl, vi ? 'Xem video' : 'Watch the video')}` : '';
+          return `<li><strong class="text-[#E4E7EC]">${escapeHtml(name)}</strong>${hook ? `: ${escapeHtml(hook)}.` : ''}${tip ? ` ${escapeHtml(tip)}.` : ''}${video}</li>`;
+        })
+        .join('')}</ol>`
+    : '';
+  return {
+    title: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}: giáo án lạ có video` : `Offbeat TFT Set ${SET_NUMBER} comps with guide videos`,
+    description: vi
+      ? `${comps.length} bài dị ĐTCL Mùa ${SET_NUMBER} từ server Trung: đội hình, đồ, cách lên và video hướng dẫn cho từng bài.`
+      : `${comps.length} offbeat TFT Set ${SET_NUMBER} comps from the Chinese server: board, items, how to play and a guide video for each.`,
+    h1: vi ? `Bài dị ĐTCL Mùa ${SET_NUMBER}` : `Offbeat TFT Set ${SET_NUMBER} comps`,
+    body:
+      para(
+        vi
+          ? 'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc. Mỗi bài có đội hình đầy đủ, đồ cho chủ lực, cách lên cấp và video hướng dẫn.'
+          : 'Odd builds from the Chinese server, kept outside the tier list. Each comes with its full board, carry items, levelling plan and a guide video.'
+      ) + list,
+    indexable: comps.length > 0,
+  };
+}
+
 /** /faq: the tier-list FAQ with live numbers (VI; other locales read English, indexable VI/EN). */
 function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | null | undefined): PageParts | null {
   const faqLang: SiteLang = lang === 'vi' ? 'vi' : 'en';
@@ -1611,7 +1646,7 @@ function breadcrumbs(lang: SiteLang, route: SiteRoute, leafName: string | null):
       path: buildSitePath({ lang, tab: 'database', detail: null, hub: detailHub }).pathname,
     });
   }
-  if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.contact) && leafName) {
+  if ((route.detail || route.player || route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.contact || route.offbeat) && leafName) {
     crumbs.push({ name: leafName, path: buildSitePath(route).pathname });
   }
   return crumbs;
@@ -1687,6 +1722,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
     parts = buildFaqPage(lang, comps, input.sync);
   } else if (route.contact) {
     parts = buildContactPage(lang);
+  } else if (route.offbeat) {
+    parts = buildOffbeatPage(lang);
   } else if (route.news) {
     const localized = localizedMetaFor(lang, input.articleLocalizedMeta);
     parts = route.news.slug
@@ -1724,7 +1761,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   const leafName =
     route.detail || route.player
       ? parts.h1.split(' – ')[0]
-      : route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.contact || route.news?.slug
+      : route.hub || route.pbe || route.set19 || route.leaderboard || route.legal || route.faq || route.contact || route.offbeat || route.news?.slug
         ? parts.h1
         : null;
   const crumbs = breadcrumbs(lang, route, leafName);
@@ -1892,6 +1929,7 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): Sit
   routes.push({ lang: 'vi', tab: 'comps', detail: null, legal: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, faq: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, contact: true });
+  if (OFFBEAT_COMPS.length > 0) routes.push({ lang: 'vi', tab: 'comps', detail: null, offbeat: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: null } });
   for (const a of articles) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
   const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id));
@@ -1954,7 +1992,7 @@ export function buildLocaleSitemapXml(
     // ladder). Static pages (legal, faq copy, contact, tools, builder, set page, hubs) and entity
     // pages change with the dataset — stamping them "today" taught Google to ignore our lastmod.
     const isStatic =
-      route.legal || route.contact || route.set19 || route.pbe || route.hub || route.tab === 'database' ||
+      route.legal || route.contact || route.offbeat || route.set19 || route.pbe || route.hub || route.tab === 'database' ||
       route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
       (route.tab === 'players' && !route.player && !route.leaderboard);
     const isLive =

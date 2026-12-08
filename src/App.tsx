@@ -234,6 +234,8 @@ interface AppUrlState {
   news: { slug: string | null } | null;
   /** /set-19 launch landing open (shown instead of the tab content) */
   set19: boolean;
+  /** /bai-di: the comps tab showing only the offbeat comps (Định 09/12/2026: "bài dị nên để 1 page khác") */
+  offbeat: boolean;
 }
 
 /** Query params owned by the stats explorer (see StatsExplorerPage) */
@@ -255,6 +257,7 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     contact: state.contact && !state.detail,
     news: state.detail ? null : state.news,
     set19: state.set19 && !state.detail,
+    offbeat: state.offbeat && state.tab === 'comps' && !state.detail,
     // The PBE set is shown (via /pbe or ?set=); its tier list lives at /pbe
     pbe: isPbeActive(),
   });
@@ -414,6 +417,9 @@ export function App() {
   const [set19Open, setSet19Open] = useState<boolean>(
     () => Boolean(parseSitePath(window.location.pathname)?.set19)
   );
+  const [offbeatOpen, setOffbeatOpen] = useState<boolean>(
+    () => Boolean(parseSitePath(window.location.pathname)?.offbeat)
+  );
   const [leaderboardOpen, setLeaderboardOpen] = useState<boolean>(
     () => Boolean(parseSitePath(window.location.pathname)?.leaderboard)
   );
@@ -452,6 +458,7 @@ export function App() {
     contact: contactOpen,
     news: newsRoute,
     set19: set19Open,
+    offbeat: offbeatOpen,
   });
   urlStateRef.current = {
     lang: locale,
@@ -467,6 +474,7 @@ export function App() {
     contact: contactOpen,
     news: newsRoute,
     set19: set19Open,
+    offbeat: offbeatOpen,
   };
 
   const pushAppUrl = useCallback(
@@ -513,10 +521,11 @@ export function App() {
   const handleNavigateDetail = useCallback(
     (nextRoute: DetailRoute) => {
       void loadEntityDetailRouter();
-      pushAppUrl({ detail: nextRoute, legal: false, faq: false, contact: false, news: null, set19: false }, { state: { tftDetail: true } });
+      pushAppUrl({ detail: nextRoute, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false }, { state: { tftDetail: true } });
       setLegalOpen(false);
       setFaqOpen(false);
       setContactOpen(false);
+      setOffbeatOpen(false);
       setNewsRoute(null);
       setSet19Open(false);
       setDetailRoute(nextRoute);
@@ -573,6 +582,7 @@ export function App() {
     contact: contactOpen,
     news: newsRoute,
     set19: set19Open,
+    offbeat: offbeatOpen,
     });
     document.documentElement.lang = LOCALES[locale].htmlLang;
     if (notFound) return;
@@ -584,7 +594,7 @@ export function App() {
       seoPathRef.current = window.location.pathname;
       applyClientSeoLazy(window.location.pathname);
     }
-  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, faqOpen, contactOpen, newsRoute, set19Open, notFound]);
+  }, [locale, activeTab, region, rankFilter, detailRoute, activePlayer, dbHub, leaderboardOpen, legalOpen, faqOpen, contactOpen, newsRoute, set19Open, offbeatOpen, notFound]);
 
   // Cold loads: ask for live comps as soon as the app mounts, not after the page chunk arrives
   // (detail pages are lazy). fetchMetaComps caches and dedupes by params, so the page reuses it.
@@ -615,6 +625,7 @@ export function App() {
       setContactOpen(Boolean(parseSitePath(window.location.pathname)?.contact));
       setNewsRoute(parseSitePath(window.location.pathname)?.news ?? null);
       setSet19Open(Boolean(parseSitePath(window.location.pathname)?.set19));
+      setOffbeatOpen(Boolean(parseSitePath(window.location.pathname)?.offbeat));
       if (profile) {
         setPlayerSearchQuery(profile.riotId);
         if (isValidRegion(profile.region)) setRegion(profile.region as StatsRegion);
@@ -666,11 +677,12 @@ export function App() {
 
   const handleTabChange = useCallback(
     (nextTab: PageTab) => {
-      pushAppUrl({ tab: nextTab, detail: null, hub: null, leaderboard: false, legal: false, faq: false, contact: false, news: null, set19: false });
+      pushAppUrl({ tab: nextTab, detail: null, hub: null, leaderboard: false, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false });
       setLeaderboardOpen(false);
       setLegalOpen(false);
       setFaqOpen(false);
       setContactOpen(false);
+      setOffbeatOpen(false);
       setNewsRoute(null);
       setSet19Open(false);
       setDbHub(null);
@@ -693,11 +705,12 @@ export function App() {
       const hub = tab === 'database' ? extra?.hub ?? null : null;
       const leaderboard = tab === 'players' && Boolean(extra?.leaderboard);
       if (leaderboard) setActivePlayer(null);
-      pushAppUrl({ tab, detail: null, hub, leaderboard, legal: false, faq: false, contact: false, news: null, set19: false, ...(leaderboard ? { player: null } : {}) });
+      pushAppUrl({ tab, detail: null, hub, leaderboard, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false, ...(leaderboard ? { player: null } : {}) });
       setLeaderboardOpen(leaderboard);
       setLegalOpen(false);
       setFaqOpen(false);
       setContactOpen(false);
+      setOffbeatOpen(false);
       setNewsRoute(null);
       setSet19Open(false);
       setDbHub(hub);
@@ -710,10 +723,11 @@ export function App() {
   );
 
   const handleOpenNews = useCallback(() => {
-    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, news: { slug: null }, set19: false });
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: false, news: { slug: null }, set19: false });
     setLegalOpen(false);
     setFaqOpen(false);
     setContactOpen(false);
+    setOffbeatOpen(false);
     setSet19Open(false);
     setDbHub(null);
     setDetailRoute(null);
@@ -724,10 +738,11 @@ export function App() {
 
   const handleOpenSet19 = useCallback(() => {
     void loadSet19Page();
-    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, news: null, set19: true });
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: true });
     setLegalOpen(false);
     setFaqOpen(false);
     setContactOpen(false);
+    setOffbeatOpen(false);
     setNewsRoute(null);
     setDbHub(null);
     setDetailRoute(null);
@@ -736,10 +751,26 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [pushAppUrl]);
 
+  /** /bai-di: the comps tab with only the offbeat comps (nav item "Bài Dị", the link under the tier list) */
+  const handleOpenOffbeat = useCallback(() => {
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: true, news: null, set19: false });
+    setLegalOpen(false);
+    setFaqOpen(false);
+    setContactOpen(false);
+    setNewsRoute(null);
+    setSet19Open(false);
+    setDbHub(null);
+    setDetailRoute(null);
+    setOffbeatOpen(true);
+    setActiveTab('comps');
+    setNavNonce((n) => n + 1);
+    window.scrollTo({ top: 0 });
+  }, [pushAppUrl]);
+
   const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
     void loadTeamBuilderPage();
     pushAppUrl(
-      { tab: 'builder', detail: null, legal: false, faq: false, contact: false, news: null, set19: false },
+      { tab: 'builder', detail: null, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false },
       { dropParams: ['build', 'title', 'comp'] }
     );
     setDetailRoute(null);
@@ -747,6 +778,7 @@ export function App() {
     setLegalOpen(false);
     setFaqOpen(false);
     setContactOpen(false);
+    setOffbeatOpen(false);
     setNewsRoute(null);
     setBuilderUnits(units.map((u) => ({ ...u, items: [...u.items] })));
     if (title) setBuilderTitle(title);
@@ -761,12 +793,13 @@ export function App() {
         ? (profileRegion.toUpperCase() as RegionCode)
         : urlStateRef.current.region;
     const player = riotId.includes('#') ? { region: nextRegion, riotId } : null;
-    pushAppUrl({ tab: 'players', detail: null, region: nextRegion, player, legal: false, faq: false, contact: false, news: null, set19: false });
+    pushAppUrl({ tab: 'players', detail: null, region: nextRegion, player, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false });
     setDetailRoute(null);
     setSet19Open(false);
     setLegalOpen(false);
     setFaqOpen(false);
     setContactOpen(false);
+    setOffbeatOpen(false);
     setNewsRoute(null);
     setActivePlayer(player);
     setRegion(nextRegion);
@@ -794,7 +827,9 @@ export function App() {
       <SetBackdrop dim={activeTab === 'players' || activeTab === 'explorer' || activeTab === 'rollAcademy' || (set19Open && !detailRoute)} />
       <Navbar
         // The legal page is not a tab: no nav item is highlighted while it is open
-        activeTab={(legalOpen || faqOpen || contactOpen || newsRoute || set19Open) && !detailRoute ? ('' as PageTab) : activeTab}
+        activeTab={(legalOpen || faqOpen || contactOpen || newsRoute || set19Open || offbeatOpen) && !detailRoute ? ('' as PageTab) : activeTab}
+        offbeatActive={offbeatOpen && activeTab === 'comps' && !detailRoute}
+        onOpenOffbeat={handleOpenOffbeat}
         newsActive={Boolean(newsRoute) && !detailRoute}
         set19Active={set19Open && !detailRoute}
         onOpenSet19={handleOpenSet19}
@@ -861,6 +896,8 @@ export function App() {
               {activeTab === 'comps' && (
                 <>
                   <MetaCompsPage
+                    view={offbeatOpen ? 'offbeat' : 'tierList'}
+                    onOpenOffbeat={handleOpenOffbeat}
                     region={region}
                     onRegionChange={chooseRegion}
                     rankFilter={rankFilter}

@@ -59,6 +59,8 @@ export interface SiteRoute {
   news?: { slug: string | null } | null;
   /** /set-19: Set 19 launch landing page (unlock tracker, bands; tab is 'comps') */
   set19?: boolean;
+  /** /bai-di (VI) or /{lang}/offbeat-comps: hand-picked off-meta comps with our guide videos (tab is 'comps') */
+  offbeat?: boolean;
 }
 
 /** Entity list pages, each a sub-tab of the database page. */
@@ -186,6 +188,10 @@ export function parseSitePath(rawPathname: string): SiteRoute | null {
     // Existence is checked by the caller: auto-written articles live in D1, not in the bundle
     return ARTICLE_SLUG_PATTERN.test(slug) ? { lang, tab: 'comps', detail: null, news: { slug } } : null;
   }
+  // Either spelling parses in every locale; buildSitePath picks the canonical one per language
+  if (segments.length === 1 && OFFBEAT_SEGMENTS.has(segments[0])) {
+    return { lang, tab: 'comps', detail: null, offbeat: true };
+  }
   if (segments.length === 1 && segments[0] === 'set-19') {
     return { lang, tab: 'comps', detail: null, set19: true };
   }
@@ -271,6 +277,7 @@ export function buildSitePath(route: SiteRoute): { pathname: string; fallbackDet
   if (route.faq) return { pathname: `${prefix}/faq`, fallbackDetail: false };
   if (route.contact) return { pathname: `${prefix}/${route.lang === 'vi' ? 'lien-he' : 'contact'}`, fallbackDetail: false };
   if (route.set19) return { pathname: `${prefix}/set-19`, fallbackDetail: false };
+  if (route.offbeat) return { pathname: `${prefix}/${route.lang === 'vi' ? 'bai-di' : 'offbeat-comps'}`, fallbackDetail: false };
   if (route.news) {
     return { pathname: `${prefix}/news${route.news.slug ? `/${route.news.slug}` : ''}`, fallbackDetail: false };
   }
@@ -318,6 +325,9 @@ const SEGMENT_ALIASES: Record<string, string> = {
   'cau-hoi-thuong-gap': 'faq',
   lienhe: 'lien-he',
   'contact-us': 'contact',
+  baidi: 'bai-di',
+  'giao-an-di': 'bai-di',
+  offbeat: 'offbeat-comps',
   'season-19': 'set-19',
   'tin-tuc': 'news',
   leaderboard: 'leaderboards',
@@ -327,6 +337,8 @@ const SEGMENT_ALIASES: Record<string, string> = {
 };
 /** Contact page segments: "lien-he" is canonical for Vietnamese (root), "contact" for other locales. */
 const CONTACT_SEGMENTS = new Set(['lien-he', 'contact']);
+/** Bài dị page segments: "bai-di" is canonical for Vietnamese (root), "offbeat-comps" for other locales. */
+const OFFBEAT_SEGMENTS = new Set(['bai-di', 'offbeat-comps']);
 const TIER_LIST_ALIASES = new Set(['comps', 'tier-list', 'tierlist', 'meta']);
 
 /**

@@ -25,6 +25,7 @@ import {
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { buildSitePath } from '../../lib/seo/site-routes';
 import type {
   BoardUnit,
   MetaComp,
@@ -97,6 +98,10 @@ export interface MetaCompsPageProps {
   rankFilter?: string;
   onRankFilterChange?: (rank: RankFilter) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
+  /** 'offbeat' = the /bai-di page: only the bài dị rows, no tier list (Định 09/12/2026: own page). */
+  view?: 'tierList' | 'offbeat';
+  /** Opens /bai-di (the link under the tier list). */
+  onOpenOffbeat?: () => void;
 }
 
 type SortKey = 'itemFit' | 'traitFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
@@ -225,8 +230,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   rankFilter = 'AUTO',
   onRankFilterChange,
   onOpenInBuilder,
+  view = 'tierList',
+  onOpenOffbeat,
 }) => {
-  const { lang, t, locName } = useLanguage();
+  const { lang, locale, t, locName } = useLanguage();
 
   // Live comps fetched moments ago (e.g. switching back from the PBE set) render at once, no re-sort
   const [cachedLive] = useState(() => peekMetaComps({ region, tier: rankFilter, lang }));
@@ -861,6 +868,79 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Bài dị live for the patch they were added on; a newer live patch hides them
   const currentOffbeat = useMemo(() => OFFBEAT_COMPS.filter((c) => isOffbeatCurrent(c, patchNumber)), [patchNumber]);
 
+  // Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`)
+  const overlayPortal =
+    typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {overlayComp && overlayLocalized && (
+              <CompFullscreenView
+                key={overlayComp.id}
+                comp={overlayComp}
+                lang={lang}
+                localized={overlayLocalized}
+                originRect={overlay?.rect ?? null}
+                isCodeCopied={copiedCodeId === overlayComp.id}
+                isShareCopied={copiedShareId === overlayComp.id}
+                onCopyCode={handleCopyRiotCode}
+                onShareLink={handleShareCompLink}
+                onOpenInBuilder={(units, title) => {
+                  setOverlay(null);
+                  stableOpenInBuilder(units, title);
+                }}
+                onClose={closeCompOverlay}
+              />
+            )}
+          </AnimatePresence>,
+          document.body
+        );
+
+  // /bai-di: the offbeat comps alone, same rows (expand, copy code, open in builder) as on the tier list
+  if (view === 'offbeat') {
+    return (
+      <div className="space-y-2.5 pb-12">
+        <header className="pt-1 pb-1">
+          <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
+            {tx('Offbeat TFT Set {set} comps', 'Bài dị ĐTCL Mùa {set}', { set: tftData.setNumber })}
+          </h1>
+          <p className="mt-1 text-[13px] text-[#9CA3AF]">
+            {tx(
+              'Odd builds from the Chinese server, kept outside the tier list. Each one has our guide video.',
+              'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc. Bài nào cũng có video hướng dẫn.'
+            )}
+          </p>
+        </header>
+        {currentOffbeat.length === 0 ? (
+          <p className="py-10 text-center text-[13px] text-[#8B919C]">
+            {tx('No offbeat comps for this patch yet.', 'Bản này chưa có bài dị nào.')}
+          </p>
+        ) : (
+          <div data-has-open={hasAnyExpanded} className="group/list flex flex-col gap-1">
+            {currentOffbeat.map((comp) => (
+              <CompLedgerRow
+                key={comp.id}
+                comp={comp}
+                lang={lang}
+                expanded={expandedId === comp.id}
+                isCodeCopied={copiedCodeId === comp.id}
+                isShareCopied={copiedShareId === comp.id}
+                onToggle={toggleExpand}
+                onCopyCode={handleCopyRiotCode}
+                onShareLink={handleShareCompLink}
+                isPinned={false}
+                onTogglePin={togglePin}
+                onOpenInBuilder={stableOpenInBuilder}
+                region={region}
+                rankFilter={rankFilter}
+              />
+            ))}
+          </div>
+        )}
+        {overlayPortal}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-2.5 pb-12">
       {/* Page header: title + data freshness (what MetaTFT, tactics.tools, Mobalytics and Blitz all show) */}
@@ -1088,7 +1168,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 REROLL: listedComps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
                 EMBLEM: listedComps.filter(compRequiresEmblem).length,
                 EASY: listedComps.filter((c) => c.difficulty === 'Dễ').length,
-                OFFBEAT: currentOffbeat.length,
+                // Bài dị have their own page (/bai-di) now: no filter option here
+                OFFBEAT: 0,
               },
               {
                 ALL: tx('All playstyles', 'Mọi lối chơi'),
@@ -1260,67 +1341,41 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </div>
       </div>
 
-      {/* Bài dị: ordinary comp rows in their own block under the tier list (on the "Bài dị" filter, right
-          under the filters). Never ranked: a violet DỊ strip, no stats column, a description line under each. */}
-      {currentOffbeat.length > 0 && (
-        <section aria-labelledby="offbeat-comps-title" className="pt-8">
-          <h2 id="offbeat-comps-title" className="font-tft-display text-[22px] leading-tight text-[#F3F4F6]">
-            {tx('Offbeat comps', 'Bài dị')}
-          </h2>
-          <p className="mt-0.5 mb-2.5 text-[12px] text-[#8B919C]">
-            {tx('Odd builds from the Chinese server, kept outside the tier list.', 'Giáo án lạ từ server Trung, nằm ngoài bảng xếp bậc.')}
-          </p>
-          <div data-has-open={hasAnyExpanded} className="group/list flex flex-col gap-1">
-            {currentOffbeat.map((comp) => (
-              <CompLedgerRow
-                key={comp.id}
-                comp={comp}
-                lang={lang}
-                expanded={expandedId === comp.id}
-                isCodeCopied={copiedCodeId === comp.id}
-                isShareCopied={copiedShareId === comp.id}
-                onToggle={toggleExpand}
-                onCopyCode={handleCopyRiotCode}
-                onShareLink={handleShareCompLink}
-                isPinned={false}
-                onTogglePin={togglePin}
-                onOpenInBuilder={stableOpenInBuilder}
-                region={region}
-                rankFilter={rankFilter}
-              />
-            ))}
-          </div>
-        </section>
+      {/* Bài dị live on their own page (/bai-di): one line here points there */}
+      {currentOffbeat.length > 0 && onOpenOffbeat && (
+        <a
+          href={buildSitePath({ lang: locale, tab: 'comps', detail: null, offbeat: true }).pathname}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            onOpenOffbeat();
+          }}
+          className="group mt-8 flex items-center gap-3 rounded-[10px] bg-[#181B22] px-4 py-3 transition-colors hover:bg-[#1D2028] cursor-pointer"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[13px] font-bold text-[#15171C]"
+            style={{ backgroundColor: '#A78BFA' }}
+          >
+            {tx('ODD', 'DỊ')}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold text-[#F3F4F6]">
+              {tx('Offbeat comps', 'Bài dị')} <span className="font-mono-num text-[#8B919C]">{currentOffbeat.length}</span>
+            </span>
+            <span className="block truncate text-[12px] text-[#8B919C]">
+              {tx('Odd builds from the Chinese server, each with our guide video.', 'Giáo án lạ của pháp sư Trung Hoa, bài nào cũng có video hướng dẫn.')}
+            </span>
+          </span>
+          <span className="shrink-0 text-[13px] font-semibold text-[#C9CDD4] group-hover:text-white">{tx('View', 'Xem')} →</span>
+        </a>
       )}
 
       {/* What moved on the tier list each morning (daily snapshots) */}
       {ACTIVE_SET.status === 'live' && <TierChangeLog region={region} comps={comps} />}
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {overlayComp && overlayLocalized && (
-              <CompFullscreenView
-                key={overlayComp.id}
-                comp={overlayComp}
-                lang={lang}
-                localized={overlayLocalized}
-                originRect={overlay?.rect ?? null}
-                isCodeCopied={copiedCodeId === overlayComp.id}
-                isShareCopied={copiedShareId === overlayComp.id}
-                onCopyCode={handleCopyRiotCode}
-                onShareLink={handleShareCompLink}
-                onOpenInBuilder={(units, title) => {
-                  setOverlay(null);
-                  stableOpenInBuilder(units, title);
-                }}
-                onClose={closeCompOverlay}
-              />
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
+      {overlayPortal}
     </div>
   );
 };

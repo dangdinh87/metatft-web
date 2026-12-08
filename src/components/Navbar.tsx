@@ -187,6 +187,9 @@ export interface NavbarProps {
   /** /set-19 is open: the "Mùa 19" item is highlighted (it is not a tab). */
   set19Active?: boolean;
   onOpenSet19?: () => void;
+  /** /bai-di is open: the "Bài Dị" item is highlighted. */
+  offbeatActive?: boolean;
+  onOpenOffbeat?: () => void;
   onPreloadSet19?: () => void;
   /** Opens a tab, optionally on a database hub or the ladder (dropdown items). */
   onNavigate?: (tab: PageTab, extra?: { hub?: EntityHub; leaderboard?: boolean }) => void;
@@ -207,6 +210,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onPreloadNews,
   set19Active = false,
   onOpenSet19,
+  offbeatActive = false,
+  onOpenOffbeat,
   onPreloadSet19,
   onNavigate,
   dbHub = null,
@@ -261,6 +266,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         open: go('comps'),
         preload: () => onPreloadTab?.('comps'),
       },
+      // Off-meta comps with our guide videos, their own page since 09/12/2026 (Định: "bài dị nên để 1 page khác")
+      {
+        key: 'offbeat',
+        label: tx('Offbeat', 'Bài Dị'),
+        route: { tab: 'comps', detail: null, offbeat: true },
+        active: offbeatActive,
+        open: () => (onOpenOffbeat ? onOpenOffbeat() : go('comps')()),
+        preload: () => onPreloadTab?.('comps'),
+      },
       // Stats explorer is a top-level entry (like Blitz's "Statistics"), not buried in the database menu
       {
         key: 'explorer',
@@ -309,7 +323,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, onNavigate, onOpenSet19, onOpenNews, rollAcademyNew, isPhone]
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, isPhone]
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);
