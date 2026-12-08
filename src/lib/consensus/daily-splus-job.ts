@@ -3,7 +3,7 @@
  * result in D1 (api_snapshots key SPLUS_SNAPSHOT_KEY). Reads are cached per isolate for a few minutes.
  */
 import type { DbAdapter } from '../db/adapter';
-import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
+import { readApiSnapshot, readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import type { MetaComp } from '../../types/tft';
 import { fetchAllExternalTiers } from './external-tier-sources';
 import { scoreSplus, type SplusDailyResult } from './consensus-splus-scoring';
@@ -41,13 +41,26 @@ export async function readSplusResult(db: DbAdapter): Promise<SplusDailyResult |
   return snap?.body ?? null;
 }
 
-/** Today's S+ picks and site consensus (empty when the job never ran or its result is too old). Never throws. */
+/**
+ * Today's S+ picks and site consensus (empty when the job never ran or its result is too old).
+ * A failed D1 read is NOT "no overlay": that turned the tier list into the raw tiers (S=5 instead of
+ * S=1 on 08/12/2026) and the edge cached it. On a failed read the last good overlay is kept, even if
+ * past READ_CACHE_MS; with none in this isolate the error propagates so the page is not cached.
+ */
 export async function readSplusOverlay(db: DbAdapter): Promise<SplusOverlay> {
   const now = Date.now();
   if (cache && now - cache.at < READ_CACHE_MS) return cache.overlay;
-  const snap = await readApiSnapshot<SplusDailyResult>(db, SPLUS_SNAPSHOT_KEY);
-  const fresh = snap && now - snap.body.computedAt < MAX_PICK_AGE_MS;
-  const overlay = fresh ? { picks: snap.body.picks, consensus: snap.body.consensus ?? {} } : EMPTY_OVERLAY;
+  let snap: Awaited<ReturnType<typeof readApiSnapshotStrict<SplusDailyResult>>> = null;
+  try {
+    snap = await readApiSnapshotStrict<SplusDailyResult>(db, SPLUS_SNAPSHOT_KEY);
+  } catch (err) {
+    if (cache) return cache.overlay;
+    throw err;
+  }
+  const overlay =
+    snap && now - snap.body.computedAt < MAX_PICK_AGE_MS
+      ? { picks: snap.body.picks, consensus: snap.body.consensus ?? {} }
+      : EMPTY_OVERLAY;
   cache = { at: now, overlay };
   return overlay;
 }

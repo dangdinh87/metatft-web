@@ -95,7 +95,7 @@ import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
-import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
+import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
 import { applyTierMoves } from '../stats/tier-history';
 import {
@@ -1500,8 +1500,10 @@ export async function getMetaSyncStatus(
   region: StatsRegion = 'VN2',
   bracket: RankBracket = DEFAULT_RANK_BRACKET
 ): Promise<MetaSyncStatus> {
+  // Strict read: a failed read must not fall into the full recount below (that recount is what an
+  // overloaded D1 can least afford) nor be mistaken for "no data yet"
   const [stored, stateRow] = await Promise.all([
-    readApiSnapshot<StoredSyncCounts>(db, syncCountsKey(region, bracket)),
+    readApiSnapshotStrict<StoredSyncCounts>(db, syncCountsKey(region, bracket)),
     getSyncStateRow(db, region),
   ]);
   if (!stored || Date.now() - stored.updatedAt > SYNC_COUNTS_MAX_AGE_MS) {

@@ -21,6 +21,24 @@ export async function readApiSnapshot<T>(db: DbAdapter, key: string): Promise<Ap
   }
 }
 
+/**
+ * Same read, but a D1 failure throws instead of looking like "no snapshot". Use it wherever an empty
+ * answer changes what is shown (tier overlays, sync counts): during a D1 overload the silent variant
+ * turned "couldn't read" into "nothing there" and pages were rendered — and edge-cached — without it.
+ */
+export async function readApiSnapshotStrict<T>(db: DbAdapter, key: string): Promise<ApiSnapshot<T> | null> {
+  const row = await db.queryFirst<{ body_json: string; updated_at: number }>(
+    'SELECT body_json, updated_at FROM api_snapshots WHERE key = ? LIMIT 1',
+    [key]
+  );
+  if (!row) return null;
+  try {
+    return { body: JSON.parse(row.body_json) as T, updatedAt: Number(row.updated_at) };
+  } catch {
+    return null; // a corrupt row really is "no snapshot"
+  }
+}
+
 export async function writeApiSnapshot(db: DbAdapter, key: string, body: unknown): Promise<void> {
   try {
     await db.execute(

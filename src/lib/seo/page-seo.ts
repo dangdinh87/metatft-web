@@ -264,7 +264,9 @@ function localeHasSetEntities(lang: SiteLang): boolean {
 
 function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly string[]): readonly SiteLang[] {
   if (route.news) return route.news.slug ? articleIndexLangs(route.news.slug, autoArticleLangs) : INDEXABLE_LANGS;
-  if (route.tab === 'rollAcademy' || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.leaderboard) {
+  // builder / tools / players hub: an app shell with ~20–60 words of pre-rendered text in a locale
+  // with no translated copy — indexed in 9 locales they were thin near-duplicates
+  if (route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.leaderboard) {
     return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   }
   if (route.detail || route.hub || route.tab === 'database') return INDEXABLE_LANGS.filter(localeHasSetEntities);
@@ -1798,6 +1800,11 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): Sit
  * Per-locale sitemap: only that locale's URLs as <loc>, each with the full hreflang cluster.
  * Returns null for a locale that is not indexable (→ 404).
  */
+/** A locale that has its own /sitemaps/{locale}.xml. */
+export function isSitemapLocale(locale: string): boolean {
+  return (INDEXABLE_LANGS as readonly string[]).includes(locale);
+}
+
 export function buildLocaleSitemapXml(
   origin: string,
   locale: string,
@@ -1830,8 +1837,16 @@ export function buildLocaleSitemapXml(
       ),
       `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(origin + alt.vi)}"/>`,
     ].join('');
-    // Tier list, tab pages and comps change with every sync; entity pages change with the dataset
-    const isLive = !route.detail || route.detail.kind === 'comp' || Boolean(route.player);
+    // Only pages that print live numbers change with every sync (tier list, stats, comps, profiles,
+    // ladder). Static pages (legal, faq copy, contact, tools, builder, set page, hubs) and entity
+    // pages change with the dataset — stamping them "today" taught Google to ignore our lastmod.
+    const isStatic =
+      route.legal || route.contact || route.set19 || route.pbe || route.hub || route.tab === 'database' ||
+      route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
+      (route.tab === 'players' && !route.player && !route.leaderboard);
+    const isLive =
+      route.detail?.kind === 'comp' || Boolean(route.player) || Boolean(route.leaderboard) || Boolean(route.faq) ||
+      (!route.detail && !isStatic);
     const article = route.news?.slug ? articles.find((a) => a.slug === route.news?.slug) : null;
     const newestArticle = articles[0];
     const mod = article
@@ -1864,8 +1879,15 @@ export function buildSitemapIndexXml(origin: string): string {
  * English URLs, since most assistants answer in English; the Vietnamese root is listed as primary.
  * No match counts (sample sizes are not shown publicly).
  */
-export function buildLlmsTxt(origin: string, liveComps?: MetaComp[], autoArticles?: ArticleMeta[]): string {
+export function buildLlmsTxt(
+  origin: string,
+  liveComps?: MetaComp[],
+  autoArticles?: ArticleMeta[],
+  sync?: SeoSyncInfo | null
+): string {
   const comps = rankComps(liveComps && liveComps.length > 0 ? liveComps : META_COMPS).slice(0, 10);
+  const updated = sync?.lastSyncAt ? new Date(sync.lastSyncAt).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
+  const vi = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'vi' }).pathname;
   const en = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'en' }).pathname;
   const hubLabel: Record<(typeof ENTITY_HUBS)[number], string> = {
     champions: 'traits, ability and recommended items',
@@ -1878,10 +1900,17 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[], autoArticle
     '',
     `> Teamfight Tactics (TFT, Vietnamese: Đấu Trường Chân Lý / ĐTCL) stats for Set ${SET_NUMBER}${PATCH ? `, patch ${PATCH}` : ''}: a meta comp tier list, champion builds, items, traits and augments, calculated from ranked games of every rank (Iron to Challenger, filterable per rank) fetched through the Riot Games API. Primary language Vietnamese (${origin}/), also available in English, Korean, Japanese, Traditional Chinese, Thai, Indonesian, Portuguese (Brazil) and Spanish.`,
     '',
-    'Tiers rank comps by average placement and top 4 rate in recent games and are updated as new games come in.',
+    'Tiers (S+, S, A, B, C, D) rank comps by average placement, shrunk toward the mean for small samples and blended 30% with the consensus of public tier lists; only ranked games of the current set count. New games are fetched about every 30 minutes.',
+    ...(updated ? ['', `Last data update: ${updated}`] : []),
+    '',
+    '## Tiếng Việt (primary)',
+    `- [Đội hình mạnh nhất ĐTCL Mùa ${SET_NUMBER}](${origin}/): tier list đội hình, hạng trung bình, tỉ lệ Top 4`,
+    `- [Thống kê tướng, trang bị, lõi](${vi({ tab: 'explorer', detail: null })})`,
+    `- [Câu hỏi thường gặp và cách tính số liệu](${vi({ tab: 'comps', detail: null, faq: true })})`,
+    `- [Tin tức và hướng dẫn ĐTCL](${origin}${articlePath('vi', null)})`,
     '',
     '## Main pages',
-    `- [Meta comps tier list](${en({ tab: 'comps', detail: null })}): best TFT comps right now, ranked S to C`,
+    `- [Meta comps tier list](${en({ tab: 'comps', detail: null })}): best TFT comps right now, ranked S+ to D`,
     `- [Stats](${en({ tab: 'explorer', detail: null })}): average placement, top 4 rate and win rate of champions and items, plus augment descriptions`,
     `- [Team builder](${en({ tab: 'builder', detail: null })}): plan a board with trait breakpoints`,
     `- [Player lookup](${en({ tab: 'players', detail: null })}): profiles and recent games by Riot ID`,
@@ -1899,6 +1928,7 @@ export function buildLlmsTxt(origin: string, liveComps?: MetaComp[], autoArticle
     ...mergeArticles(autoArticles).filter((a) => !a.unfeatured).slice(0, 10).map((a) => `- [${a.title}](${origin}${articlePath('vi', a.slug)}): ${a.description}`),
     '',
     '## About',
+    `- [FAQ and methodology](${en({ tab: 'comps', detail: null, faq: true })})`,
     `- [Privacy, terms and data sources](${en({ tab: 'comps', detail: null, legal: true })})`,
     `- [Contact and community channels](${en({ tab: 'comps', detail: null, contact: true })})`,
     `- MetaTFT.cc isn't endorsed by Riot Games. Game data: Riot Games API, CommunityDragon, Riot Data Dragon.`,

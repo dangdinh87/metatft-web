@@ -50,6 +50,7 @@ import {
   setEntityDataProbe,
   buildPageSeo,
   buildLlmsTxt,
+  isSitemapLocale,
   buildRobotsTxt,
   buildLocaleSitemapXml,
   buildSitemapIndexXml,
@@ -182,7 +183,12 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-type SeoContext = { comps: MetaComp[]; sync: SeoSyncInfo | null; failed?: boolean };
+/**
+ * failed: comps could not be read at all. degraded: the page can render, but something it quotes
+ * (entity stats) failed — such a render is served but never edge-cached, so a D1 hiccup can't pin a
+ * thinner page for the whole stale window.
+ */
+type SeoContext = { comps: MetaComp[]; sync: SeoSyncInfo | null; failed?: boolean; degraded?: boolean };
 type EntityStatKind = 'units' | 'items' | 'augments';
 type EntityStatRows = Awaited<ReturnType<typeof computeEntityStats>>['rows'];
 
@@ -221,11 +227,12 @@ async function loadSeoContext(
   if (!kinds.length || !base.sync || base.sync.matchesSampled <= 0) return base;
   const rows = await Promise.all(kinds.map((kind) => loadEntityStatRows(env, kind)));
   const entityStats = { units: [] as EntityStatRows, items: [] as EntityStatRows, augments: [] as EntityStatRows };
-  kinds.forEach((kind, i) => (entityStats[kind] = rows[i]));
-  return { ...base, sync: { ...base.sync, entityStats } };
+  kinds.forEach((kind, i) => (entityStats[kind] = rows[i] ?? []));
+  return { ...base, degraded: rows.some((r) => r === null), sync: { ...base.sync, entityStats } };
 }
 
-async function loadEntityStatRows(env: WorkerEnv, kind: EntityStatKind): Promise<EntityStatRows> {
+/** null = the query failed (the page renders without the numbers but is not cached). */
+async function loadEntityStatRows(env: WorkerEnv, kind: EntityStatKind): Promise<EntityStatRows | null> {
   const hit = entityStatsMemo.get(kind);
   if (hit && Date.now() - hit.at < SEO_CONTEXT_TTL_MS) return hit.rows;
   try {
@@ -233,7 +240,7 @@ async function loadEntityStatRows(env: WorkerEnv, kind: EntityStatKind): Promise
     entityStatsMemo.set(kind, { at: Date.now(), rows });
     return rows;
   } catch {
-    return []; // the page renders without the numbers, as before
+    return null;
   }
 }
 
@@ -997,7 +1004,7 @@ function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown
     fallbackComps: META_COMPS,
     edgeLimiter: env.ASSISTANT_RATE_LIMITER,
     // Shares the isolate's 60 s augment-stats memo with /faq instead of recomputing (~2.5 s) per isolate
-    loadAugmentStats: () => loadEntityStatRows(env, 'augments'),
+    loadAugmentStats: async () => (await loadEntityStatRows(env, 'augments')) ?? [],
     loadUnitItems: (unitId) => readUnitItems(createD1Adapter(env.DB), 'GLOBAL', DEFAULT_RANK_BRACKET, unitId),
     // Written after the answer has streamed; waitUntil keeps the Worker alive for the D1 insert
     logChat: ctx
@@ -1098,15 +1105,16 @@ app.get('/robots.txt', (c) => {
   return c.text(buildRobotsTxt(origin), 200, { 'Cache-Control': 'public, max-age=3600' });
 });
 
-app.get('/llms.txt', async (c) => {
-  const origin = resolveSiteOrigin(c.env, c.req.url);
-  const { comps } = await loadSeoContext(c.env);
-  const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
-  return c.body(buildLlmsTxt(origin, comps, autoArticles), 200, {
-    'Content-Type': 'text/markdown; charset=utf-8',
-    'Cache-Control': `public, max-age=${SEO_CACHE_TTL_SECONDS}`,
-  });
-});
+app.get('/llms.txt', (c) =>
+  serveDerivedWithEdgeSwr(c.req.raw, c.env, c.executionCtx, 'text/markdown; charset=utf-8', async () => {
+    const origin = resolveSiteOrigin(c.env, c.req.url);
+    const { comps, sync, failed } = await loadSeoContext(c.env);
+    // Without live comps the file would list the hand-written seeds as "top comps right now"
+    if (failed) return null;
+    const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+    return buildLlmsTxt(origin, comps, autoArticles, sync);
+  })
+);
 
 app.get('/sitemap.xml', (c) => {
   const origin = resolveSiteOrigin(c.env, c.req.url);
@@ -1116,19 +1124,76 @@ app.get('/sitemap.xml', (c) => {
   });
 });
 
-app.get('/sitemaps/:file', async (c) => {
+app.get('/sitemaps/:file', (c) => {
   const locale = c.req.param('file').replace(/\.xml$/, '');
-  const origin = resolveSiteOrigin(c.env, c.req.url);
-  const players = await loadIndexablePlayers(c.env).catch(() => []);
-  const { comps, sync } = await loadSeoContext(c.env);
-  const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
-  const xml = buildLocaleSitemapXml(origin, locale, comps, players, sync, autoArticles);
-  if (!xml) return c.notFound();
-  return c.body(xml, 200, {
-    'Content-Type': 'application/xml; charset=utf-8',
-    'Cache-Control': `public, max-age=${SEO_CACHE_TTL_SECONDS}`,
+  if (!isSitemapLocale(locale)) return c.notFound();
+  return serveDerivedWithEdgeSwr(c.req.raw, c.env, c.executionCtx, 'application/xml; charset=utf-8', async () => {
+    const origin = resolveSiteOrigin(c.env, c.req.url);
+    // A failed read must not publish a shorter sitemap (08/12/2026: vi.xml lost 102 URLs for minutes
+    // while D1 was overloaded, and that copy was cached 15 min): 503 so crawlers retry
+    let players: PlayerRefList;
+    try {
+      players = await loadIndexablePlayers(c.env);
+    } catch {
+      return null;
+    }
+    const { comps, sync, failed } = await loadSeoContext(c.env);
+    if (failed) return null;
+    const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+    return buildLocaleSitemapXml(origin, locale, comps, players, sync, autoArticles);
   });
 });
+
+/**
+ * Sitemaps and llms.txt used to be rebuilt on every request (vi.xml 1–4 s TTFB: players + comps +
+ * articles each time). Edge copy keyed by URL + Worker version: fresh for SEO_CACHE_TTL_SECONDS, then
+ * served stale while one background render refreshes it. render() returning null = data unavailable:
+ * a stale copy is still served if there is one, otherwise 503 (never cached).
+ */
+async function serveDerivedWithEdgeSwr(
+  request: Request,
+  env: WorkerEnv,
+  ctx: { waitUntil(promise: Promise<unknown>): void },
+  contentType: string,
+  render: () => Promise<string | null>
+): Promise<Response> {
+  const cache = getEdgeCache();
+  const keyUrl = new URL(request.url);
+  keyUrl.search = '';
+  keyUrl.searchParams.set('__v', (env.CF_VERSION_METADATA?.id || 'dev').replace(/[^A-Za-z0-9-]/g, ''));
+  const cacheKey = new Request(keyUrl.toString(), { method: 'GET' });
+  const toClient = (res: Response) => {
+    const out = new Response(request.method === 'HEAD' ? null : res.body, res);
+    out.headers.set('Cache-Control', `public, max-age=${SEO_CACHE_TTL_SECONDS}`);
+    out.headers.delete(RENDERED_AT_HEADER);
+    return out;
+  };
+  const renderAndStore = async (): Promise<Response | null> => {
+    const body = await render();
+    if (body == null) return null;
+    const res = new Response(body, {
+      status: 200,
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': `public, max-age=0, s-maxage=${SEO_CACHE_STALE_SECONDS}`,
+        [RENDERED_AT_HEADER]: String(Date.now()),
+      },
+    });
+    if (cache) await cache.put(cacheKey, res.clone());
+    return res;
+  };
+  const hit = cache ? await cache.match(cacheKey) : undefined;
+  if (hit) {
+    const renderedAt = Number(hit.headers.get(RENDERED_AT_HEADER)) || 0;
+    if (Date.now() - renderedAt > SEO_CACHE_TTL_SECONDS * 1000 && !seoRefreshing.has(cacheKey.url)) {
+      seoRefreshing.add(cacheKey.url);
+      ctx.waitUntil(renderAndStore().catch(() => null).finally(() => seoRefreshing.delete(cacheKey.url)));
+    }
+    return toClient(hit);
+  }
+  const fresh = await renderAndStore().catch(() => null);
+  return fresh ? toClient(fresh) : temporarilyUnavailable();
+}
 
 // Any uncaught throw (a D1 hiccup, a bad input that slipped past validation): JSON for the API with no
 // caching, instead of Hono's plain-text 500 that the client can't parse and an edge might keep
@@ -1229,9 +1294,17 @@ async function renderSeoMiss(
 ): Promise<Response> {
   const shellHtml = await shellRes.text();
   const origin = resolveSiteOrigin(env, reqUrl.toString());
-  const { comps, sync, failed: seoContextFailed } = await loadSeoContext(env, {
+  const {
+    comps,
+    sync,
+    failed: seoContextFailed,
+    degraded: seoContextDegraded,
+  } = await loadSeoContext(env, {
     entityStats: entityStatsForPath(reqUrl.pathname),
   });
+  // No live comps: the page would fall back to the hand-written seeds. Crawlers get a 503 (retry
+  // later) instead of indexing that; visitors still get the shell, whose app loads its own data.
+  if (seoContextFailed && isLikelyBot(request.headers.get('user-agent'))) return temporarilyUnavailable();
   const playerRef = parseSitePath(reqUrl.pathname)?.player;
   // A failed lookup must not render as "no data" (that page is noindex and would be edge-cached):
   // answer 503 so crawlers come back later instead of dropping the profile from the index
@@ -1250,8 +1323,12 @@ async function renderSeoMiss(
     }
   }
   // /leaderboards links the most active high-elo profiles we hold; the live ladder loads client-side
+  let leaderboardFailed = false;
   const leaderboardPlayers = parseSitePath(reqUrl.pathname)?.leaderboard
-    ? await listIndexablePlayers(createD1Adapter(env.DB), 60).catch(() => [])
+    ? await listIndexablePlayers(createD1Adapter(env.DB), 60).catch(() => {
+        leaderboardFailed = true;
+        return [];
+      })
     : undefined;
   const newsData = await loadNewsSsrData(createD1Adapter(env.DB), reqUrl.pathname);
   const seo = buildPageSeo({
@@ -1294,7 +1371,9 @@ async function renderSeoMiss(
       [RENDERED_AT_HEADER]: String(Date.now()),
     },
   });
-  if (cache && seo.status === 200 && request.method === 'GET') {
+  // A render missing live data is served once, never kept: the next request renders again
+  const complete = !seoContextFailed && !seoContextDegraded && !leaderboardFailed;
+  if (cache && complete && seo.status === 200 && request.method === 'GET') {
     await cache.put(cacheKey, response.clone());
   }
   return response;
