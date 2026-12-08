@@ -19,7 +19,7 @@ import { buildSitePath, type SiteRoute } from '../../lib/seo/site-routes';
 import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
 import { CommunityLinks } from '../support/community-links';
-import { openAssistant, preloadAssistantPanel } from '../assistant/assistant-events';
+import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
 import { MascotAvatar } from '../common/mascot';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
 
@@ -229,6 +229,8 @@ export const SiteFooter: React.FC = () => {
     { href: `${legalHref}#terms`, label: tx('Terms of use', 'Điều khoản sử dụng') },
     { href: `${legalHref}#sources`, label: tx('Data sources', 'Nguồn dữ liệu') },
     { href: contactHref, label: tx('Contact', 'Liên hệ') },
+    // Opens the report form (→ Telegram) for the current page, like the flag button in the corner
+    { href: '#report', label: tx('Report a problem', 'Báo lỗi / góp ý'), action: openSiteReport },
   ];
   const [mainRef, mainState] = useRevealOnce<HTMLDivElement>();
   const bottom = reveal(mainState, 5);

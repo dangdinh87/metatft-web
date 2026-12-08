@@ -27,6 +27,7 @@ import { DEFAULT_URL_REGION, regionFromUrlParam, regionToUrlParam, toServerRegio
 import { decodeBoardState } from './utils/boardCodec';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTopButton } from './components/common/ScrollToTopButton';
+import { FloatingReportButton } from './components/common/FloatingReportButton';
 import { NotFoundPage } from './components/common/not-found-page';
 import { fetchMetaComps } from './utils/apiClient';
 import { SetBackdrop } from './components/common/SetBackdrop';
@@ -932,6 +933,7 @@ export function App() {
       />
 
       <ScrollToTopButton />
+      <FloatingReportButton />
       <AssistantDock region={region} />
 
       <SiteFooter />
