@@ -199,8 +199,10 @@ function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight |
         .join('; ')}`
     );
   }
+  // A build that places worse than the champion's own average is not advice: Choncc offered Kayle's
+  // TB 4.81 build (placeDelta +0.33) as an "or" option on 08/12/2026.
   const builds = (insight?.builds ?? [])
-    .filter((b) => b.pickRate >= MIN_BUILD_PICK && b.items.every(craftable))
+    .filter((b) => b.pickRate >= MIN_BUILD_PICK && b.items.every(craftable) && b.avgPlace <= insight!.avgPlace)
     .sort((a, b) => a.avgPlace - b.avgPlace)
     .slice(0, MAX_BUILDS);
   if (builds.length) {
@@ -243,4 +245,75 @@ export function buildFocusBlock(
   lang: Lang
 ): string {
   return ids.flatMap((id) => championLines(id, comps, insights.get(id) ?? null, lang)).join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Items named in the question ("Vô Cực Kiếm cho tướng nào?"): recipe + who holds it in the meta comps.
+// ---------------------------------------------------------------------------
+
+const MAX_FOCUS_ITEMS = 2;
+const MAX_HOLDERS = 4;
+
+/** Common short names players write for completed items (accent-free, as slugify leaves them). */
+const ITEM_NICKNAMES: Array<[string, string]> = [
+  ['vo cuc', 'Infinity Edge'],
+  ['cuong dao', "Guinsoo's Rageblade"],
+  ['rabadon', "Rabadon's Deathcap"],
+  ['shojin', 'Spear of Shojin'],
+  ['warmog', "Warmog's Armor"],
+  ['morello', 'Morellonomicon'],
+  ['nashor', "Nashor's Tooth"],
+  ['sterak', "Sterak's Gage"],
+];
+
+/** Completed item apiNames named in the latest user message, longest names first. */
+export function findFocusItems(messages: AssistantChatMessage[]): string[] {
+  const latest = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const q = ` ${slugify(latest).replace(/-/g, ' ')} `;
+  const candidates = tftData.items.filter((i) => i.category === 'craftable' && i.composition.length === 2);
+  const found: string[] = [];
+  const named = candidates
+    .flatMap((i) => [i.name, i.nameEn].filter(Boolean).map((n) => ({ id: i.apiName, n: slugify(n as string).replace(/-/g, ' ') })))
+    .filter((x) => x.n.length >= 4)
+    .sort((a, b) => b.n.length - a.n.length);
+  for (const { id, n } of named) if (q.includes(` ${n} `) && !found.includes(id)) found.push(id);
+  for (const [alias, nameEn] of ITEM_NICKNAMES) {
+    const item = candidates.find((i) => i.nameEn === nameEn);
+    if (item && q.includes(` ${alias} `) && !found.includes(item.apiName)) found.push(item.apiName);
+  }
+  return found.slice(0, MAX_FOCUS_ITEMS);
+}
+
+/** Recipe and the champions holding the item in the meta comps (best comp first). */
+export function buildItemFocusBlock(ids: string[], comps: MetaComp[], lang: Lang): string {
+  const vi = lang === 'vi';
+  const tb = vi ? 'TB' : 'avg';
+  const observed = comps.filter(hasObservedSample);
+  // Live comps carry ranked stats; the bundled fallback has none, so then keep the tier-list order
+  const ranked = observed.length ? [...observed].sort((a, b) => a.avgPlace - b.avgPlace) : comps;
+  return ids
+    .flatMap((id) => {
+      const item = itemOf(id);
+      if (!item) return [];
+      const recipe = item.composition.map((x) => itemName(x, lang)).join(' + ');
+      const holders: string[] = [];
+      for (const m of ranked) {
+        for (const u of m.units) {
+          if (!u.items.some((x) => x === id || tftData.itemAliases?.[x] === id)) continue;
+          if (holders.some((h) => h.startsWith(champName(u.champId, lang) + ' '))) continue;
+          const cp = pathFor('unit', u.champId, 'champions');
+          holders.push(
+            `${champName(u.champId, lang)}${cp ? ` ${cp}` : ''} (${vi ? 'trong' : 'in'} ${lang === 'en' ? m.nameEn || m.name : m.name}, ${vi ? 'hạng' : 'tier'} ${m.tier}, ${tb} ${m.avgPlace.toFixed(2)}, /comps/${m.id})`
+          );
+        }
+        if (holders.length >= MAX_HOLDERS) break;
+      }
+      return [
+        `- ${itemRef(id, lang)} = ${recipe}`,
+        holders.length
+          ? `  ${vi ? 'tướng cầm món này trong đội hình meta' : 'held in meta comps by'}: ${holders.slice(0, MAX_HOLDERS).join('; ')}`
+          : `  ${vi ? '(không tướng nào trong đội hình meta ở DATA cầm món này)' : '(no meta comp in DATA uses this item)'}`,
+      ];
+    })
+    .join('\n');
 }

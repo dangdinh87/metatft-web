@@ -11,7 +11,7 @@ import type { EntityStatRow, MetaComp, StatsRegion } from '../../types/tft';
 import { parseStatsRegion } from '../riot/client';
 import type { UnitItemInsight } from '../stats/insights-types';
 import { buildAssistantKnowledge, buildFallbackReply, champName } from './assistant-knowledge';
-import { buildFocusBlock, findFocusChampions, guessUnclearChampions } from './assistant-focus';
+import { buildFocusBlock, buildItemFocusBlock, findFocusChampions, findFocusItems, guessUnclearChampions } from './assistant-focus';
 import { buildAssistantSystemPrompt } from './assistant-prompt';
 import { conversationKey, teeAnswerText, type AssistantChatLogEntry } from './assistant-chat-log';
 import {
@@ -256,7 +256,9 @@ export async function handleAssistantChat(
     lang,
     path,
     knowledge: buildAssistantKnowledge(comps, lang, augmentStats),
-    focus: buildFocusBlock(focusIds, comps, focusInsights, lang),
+    focus: [buildFocusBlock(focusIds, comps, focusInsights, lang), buildItemFocusBlock(findFocusItems(windowed), comps, lang)]
+      .filter(Boolean)
+      .join('\n'),
     unclearNames: unclearIds.map((id) => champName(id, lang)),
     officialNews: news?.block,
   });

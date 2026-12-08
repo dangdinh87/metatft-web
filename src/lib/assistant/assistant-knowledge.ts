@@ -11,6 +11,7 @@ import { entitySlugFromId, slugify } from '../seo/entity-slugs';
 import type { EntityStatRow, MetaComp, TierRank } from '../../types/tft';
 import { OFFBEAT_COMPS } from '../../data/metaComps';
 import { hasObservedSample } from '../observed-stats';
+import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL } from '../tft-shop';
 
 type Lang = 'vi' | 'en';
 
@@ -27,8 +28,20 @@ export const ASSISTANT_PAGE_DIRECTORY: Array<{ path: string; vi: string; en: str
   { path: '/team-builder', vi: 'Xếp bài — tự dựng đội hình, xem tộc hệ kích hoạt', en: 'Team builder' },
   { path: '/players', vi: 'Tra cứu hồ sơ kỳ thủ theo Riot ID (Tên#TAG)', en: 'Player lookup by Riot ID' },
   { path: '/database', vi: 'Dữ liệu mùa: tướng, trang bị, tộc hệ, lõi nâng cấp', en: 'Set database: champions, items, traits, augments' },
-  { path: '/tools', vi: 'Công cụ: phân tích tình huống, bắt bệnh 20 trận, tính vàng', en: 'Tools: spot analyzer, leak finder, gold calculator' },
+  { path: '/tools', vi: 'Công cụ: tính xác suất roll ra tướng, phân tích tình huống, bắt bệnh 20 trận, tính vàng', en: 'Tools: rolldown odds calculator, spot analyzer, leak finder, gold calculator' },
 ];
+
+/** Evergreen Vietnamese guides the assistant may link for strategy questions (/news articles). */
+export const ASSISTANT_GUIDES: Array<{ path: string; vi: string; en: string }> = [
+  { path: '/news/huong-dan-dtcl-mua-19-cho-nguoi-moi', vi: 'Hướng dẫn cho người mới (vòng chơi, kinh tế, mở khóa)', en: 'Beginner guide (rounds, economy, unlocks)' },
+  { path: '/news/loi-tuc-va-chuoi-thang-thua-dtcl', vi: 'Lợi tức, chuỗi thắng/thua, giữ kinh tế', en: 'Interest and win/loss streaks' },
+  { path: '/news/kinh-nghiem-len-cap-dtcl', vi: 'XP từng cấp, khi nào lên cấp', en: 'XP per level and when to level' },
+  { path: '/news/ti-le-ra-tuong-dtcl', vi: 'Tỉ lệ ra tướng theo cấp, kích thước bể tướng', en: 'Shop odds per level and pool sizes' },
+  { path: '/news/huong-dan-luyen-roll-dtcl', vi: 'Luyện roll down, reroll 3 sao', en: 'Practising rolldowns and rerolls' },
+  { path: '/news/cach-len-do-dtcl-mua-19', vi: 'Cách lên đồ theo vai tướng', en: 'Item builds by champion role' },
+];
+
+const DIFFICULTY_EN: Record<string, string> = { 'Dễ': 'easy', 'Trung bình': 'medium', 'Khó': 'hard' };
 
 export function champName(id: string, lang: Lang): string {
   const c = champById.get(id);
@@ -67,7 +80,8 @@ function compLine(c: MetaComp, lang: Lang): string {
     : vi
       ? 'chưa có số liệu xếp hạng'
       : 'no ranked stats yet';
-  return `- [${c.tier}] ${name} · ${c.playstyle} · ${stats} · board: ${board}${
+  const difficulty = vi ? `độ khó ${c.difficulty}` : `difficulty ${DIFFICULTY_EN[c.difficulty] ?? c.difficulty}`;
+  return `- [${c.tier}] ${name} · ${c.playstyle} · ${difficulty} · ${stats} · board: ${board}${
     carries.length ? ` · carries: ${carries.join('; ')}` : ''
   } · path /comps/${c.id}`;
 }
@@ -141,6 +155,9 @@ export function buildAssistantKnowledge(comps: MetaComp[], lang: Lang, augmentSt
   });
 
   const pages = ASSISTANT_PAGE_DIRECTORY.map((p) => `- ${p.path} — ${p[lang]}`);
+  const guides = ASSISTANT_GUIDES.map((g) => `- ${g.path} — ${g[lang]}`);
+  const odds = Object.entries(SHOP_ODDS_BY_LEVEL).map(([lv, o]) => `${lv}: ${o.join('/')}`);
+  const pool = Object.entries(POOL_SIZE_BY_COST).map(([cost, n]) => `${cost}g ${n}`);
   const setName = lang === 'en' ? tftData.setNameEn || tftData.setName : tftData.setName;
   const patch = lang === 'en' ? tftData.patchLabelEn || tftData.patchLabel : tftData.patchLabel;
 
@@ -158,6 +175,12 @@ export function buildAssistantKnowledge(comps: MetaComp[], lang: Lang, augmentSt
     '',
     'SITE PAGES:',
     ...pages,
+    '',
+    lang === 'en' ? 'GUIDES (articles, written in Vietnamese):' : 'BÀI HƯỚNG DẪN:',
+    ...guides,
+    '',
+    `SHOP ODDS (% chance per shop slot of a 1/2/3/4/5-cost champion, by player level): ${odds.join('; ')}`,
+    `POOL SIZE (copies of each champion in the shared pool, by cost): ${pool.join(', ')}`,
     '',
     `CHAMPIONS (name (cost, traits) path): ${champions.join('; ')}`,
     '',
