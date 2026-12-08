@@ -11,6 +11,7 @@ import type { MetaComp } from '../../types/tft';
 import type { UnitItemInsight } from '../stats/insights-types';
 import { hasObservedSample } from '../observed-stats';
 import { champName, itemName, pathFor } from './assistant-knowledge';
+import { cleanTraitDescLines } from '../trait-desc-lines';
 import type { AssistantChatMessage } from './assistant-shared-types';
 
 type Lang = 'vi' | 'en';
@@ -314,6 +315,57 @@ export function buildItemFocusBlock(ids: string[], comps: MetaComp[], lang: Lang
           ? `  ${vi ? 'tướng cầm món này trong đội hình meta' : 'held in meta comps by'}: ${holders.slice(0, MAX_HOLDERS).join('; ')}`
           : `  ${vi ? '(không tướng nào trong đội hình meta ở DATA cầm món này)' : '(no meta comp in DATA uses this item)'}`,
       ];
+    })
+    .join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Traits named in the question ("8-Bit kích hoạt mốc mấy?"): breakpoints, champions and the effect.
+// Without this the model answered "8-Bit does not exist" on 08/12/2026 (the DATA block only lists names).
+// ---------------------------------------------------------------------------
+
+const MAX_FOCUS_TRAITS = 2;
+
+/** Trait apiNames named in the latest user message (whole-word, accent-insensitive). */
+export function findFocusTraits(messages: AssistantChatMessage[]): string[] {
+  const latest = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const q = ` ${slugify(latest).replace(/-/g, ' ')} `;
+  const named = tftData.traits
+    .flatMap((t) => [t.name, t.nameEn].filter(Boolean).map((n) => ({ id: t.apiName, n: slugify(n as string).replace(/-/g, ' ') })))
+    .filter((x) => x.n.length >= 3)
+    .sort((a, b) => b.n.length - a.n.length);
+  const found: string[] = [];
+  for (const { id, n } of named) if (q.includes(` ${n} `) && !found.includes(id)) found.push(id);
+  return found.slice(0, MAX_FOCUS_TRAITS);
+}
+
+export function buildTraitFocusBlock(ids: string[], lang: Lang): string {
+  const vi = lang === 'vi';
+  return ids
+    .flatMap((id) => {
+      const t = tftData.traits.find((x) => x.apiName === id);
+      if (!t) return [];
+      const name = vi ? t.name : t.nameEn || t.name;
+      const p = pathFor('trait', id, 'traits');
+      const breakpoints = [...new Set((t.effects ?? []).map((e) => e.minUnits))].sort((a, b) => a - b);
+      const champs = playableChampions
+        .filter((c) => c.traits.includes(t.name) || (c.traitsEn ?? []).includes(t.nameEn ?? ''))
+        .map((c) => {
+          const cp = pathFor('unit', c.apiName, 'champions');
+          return `${champName(c.apiName, lang)} (${c.cost}g)${cp ? ` ${cp}` : ''}`;
+        });
+      const desc = cleanTraitDescLines(vi ? t.desc ?? '' : t.descEn ?? t.desc ?? '')
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .slice(0, 500);
+      const unique = breakpoints.length === 1 && breakpoints[0] === 1 && champs.length <= 1;
+      return [
+        `- ${vi ? 'tộc/hệ' : 'trait'} ${name}${p ? ` ${p}` : ''} · ${vi ? 'mốc kích hoạt' : 'breakpoints'}: ${breakpoints.join(' / ') || '?'}${
+          unique ? (vi ? ' (tộc/hệ độc nhất: có 1 tướng là kích hoạt)' : ' (unique trait: active with its one champion)') : ''
+        }`,
+        `  ${vi ? 'tướng' : 'champions'}: ${champs.join('; ') || (vi ? '(không có)' : '(none)')}`,
+        desc ? `  ${vi ? 'hiệu ứng' : 'effect'}: ${desc}` : '',
+      ].filter(Boolean);
     })
     .join('\n');
 }
