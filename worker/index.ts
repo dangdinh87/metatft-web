@@ -1475,7 +1475,9 @@ async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number
   const problems = await runRebuildSchedule(db, [...SUPPORTED_REGIONS, 'GLOBAL'], now, (region, bracket) =>
     rebuildRegionAnalytics(db, region, bracket)
   )
-    .then((r) => r.stale)
+    // Plus the scheduler's own breakdowns (state not read/saved, a rebuild cut off): those stopped every
+    // rebuild for 10 hours on 07-08/12 without a word. One-off rebuild errors stay out (they retry)
+    .then((r) => [...r.stale, ...r.failed.filter((f) => /rebuild-state|cut off/.test(f))])
     .catch((err) => [`rebuild schedule: ${err instanceof Error ? err.message : String(err)}`]);
   await pruneOldMatches(db, now).catch(() => undefined);
   return problems;

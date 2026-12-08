@@ -65,6 +65,12 @@ const DEFAULT_REBUILDS_PER_TICK = 2;
 
 /** A rebuild that failed waits this long before it is tried again, so it can't hold the queue */
 const FAILED_REBUILD_RETRY_MS = 30 * 60_000;
+/**
+ * A rebuild marked started (`start:<key>`) but not finished this long after is taken as cut off: the
+ * Worker was stopped mid-rebuild (time or query limit), so nothing after it ran. It waits KILLED_RETRY_MS.
+ */
+const CUT_OFF_AFTER_MS = 20 * 60_000;
+const KILLED_RETRY_MS = 6 * 3_600_000;
 /** A default tier list older than this is reported to the owner (cron alert) */
 export const STALE_DEFAULT_REBUILD_MS = 3 * 3_600_000;
 
@@ -78,46 +84,124 @@ export const STALE_DEFAULT_REBUILD_MS = 3 * 3_600_000;
  * server — the whole site's tier list froze for four days with no error anywhere. Failures are now stored
  * (`fail:<key>` → time, `err:<key>` → message), wait FAILED_REBUILD_RETRY_MS, and surface in the cron alert.
  */
+/** D1's "overloaded … within a 10 second window": passes once that window has gone by */
+const D1_OVERLOAD_RE = /overloaded|too many resources/i;
+const OVERLOAD_WAIT_MS = 11_000;
+const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Runs `fn`; on a D1 overload error waits out the 10 s window and tries once more */
+async function withOverloadRetry<T>(fn: () => Promise<T>, sleep: (ms: number) => Promise<void>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (!D1_OVERLOAD_RE.test(err instanceof Error ? err.message : String(err))) throw err;
+    await sleep(OVERLOAD_WAIT_MS);
+    return fn();
+  }
+}
+
 export async function runRebuildSchedule(
   db: DbAdapter,
   regions: readonly StatsRegion[],
   nowMs: number,
-  rebuild: (region: StatsRegion, bracket: RankBracket) => Promise<unknown>
+  rebuild: (region: StatsRegion, bracket: RankBracket) => Promise<unknown>,
+  opts: { sleep?: (ms: number) => Promise<void> } = {}
 ): Promise<{ done: string[]; failed: string[]; stale: string[] }> {
-  const raw = (await readApiSnapshot<Record<string, number | string>>(db, REBUILD_STATE_KEY))?.body ?? {};
+  const sleep = opts.sleep ?? realSleep;
+  // Read with errors surfaced: readApiSnapshot turns a failed read into "no state", and writing that back
+  // erased every server's rebuild time (08/12: an overloaded read left 8 of ~70 keys, stale alerts went quiet)
+  let raw: Record<string, number | string>;
+  try {
+    const row = await withOverloadRetry(
+      () => db.queryFirst<{ body_json: string }>('SELECT body_json FROM api_snapshots WHERE key = ? LIMIT 1', [REBUILD_STATE_KEY]),
+      sleep
+    );
+    raw = row ? (JSON.parse(row.body_json) as Record<string, number | string>) : {};
+  } catch (err) {
+    const msg = (err instanceof Error ? err.message : String(err)).slice(0, 160);
+    return { done: [], failed: [`rebuild-state: not read (${msg}), tick skipped`], stale: [] };
+  }
   const state: Record<string, number | string> = { ...raw };
   const num = (k: string) => (typeof state[k] === 'number' ? (state[k] as number) : 0);
   const age = (key: string) => nowMs - num(key);
-  const coolingDown = (key: string) => nowMs - num(`fail:${key}`) < FAILED_REBUILD_RETRY_MS;
   const done: string[] = [];
   const failed: string[] = [];
 
+  // Rebuilds a previous tick started and never finished were cut off with the Worker: record them as
+  // failed (with a long wait) instead of starting them again first thing and losing the tick the same way
+  for (const k of Object.keys(state)) {
+    if (!k.startsWith('start:')) continue;
+    const key = k.slice('start:'.length);
+    const started = num(k);
+    if (num(key) >= started) {
+      delete state[k];
+    } else if (nowMs - started >= CUT_OFF_AFTER_MS) {
+      delete state[k];
+      state[`fail:${key}`] = started;
+      state[`retry:${key}`] = KILLED_RETRY_MS;
+      state[`err:${key}`] = 'cut off mid-rebuild (Worker stopped: time or query limit)';
+      failed.push(`${key}: ${state[`err:${key}`]}`);
+    }
+  }
+  const retryAfter = (key: string) => (typeof state[`retry:${key}`] === 'number' ? (state[`retry:${key}`] as number) : FAILED_REBUILD_RETRY_MS);
+  const coolingDown = (key: string) => nowMs - num(`fail:${key}`) < retryAfter(key);
+  // Started by a tick that may still be running (ticks overlap when a crawl is slow): not started twice,
+  // and its start time is kept so a real cut-off is still seen
+  const inFlight = (key: string) => typeof state[`start:${key}`] === 'number';
+  // Saved after every step: the Worker can be stopped at any point, and an end-of-tick write was then lost
+  // with all the tick's rebuilds (08/12: the state froze 10 hours, only VN2 and GLOBAL kept rebuilding)
+  // writeApiSnapshot swallows errors (an overloaded write was silently lost every tick from 21:45 on 07/12):
+  // this one retries once and says when it still failed, so the tick stops instead of rebuilding blind
+  const save = async (): Promise<boolean> => {
+    try {
+      await withOverloadRetry(
+        () =>
+          db.execute(
+            `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES (?, ?, ?)
+             ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json, updated_at = excluded.updated_at`,
+            [REBUILD_STATE_KEY, JSON.stringify(state), Date.now()]
+          ),
+        sleep
+      );
+      return true;
+    } catch (err) {
+      failed.push(`rebuild-state: not saved (${(err instanceof Error ? err.message : String(err)).slice(0, 160)}), tick stopped`);
+      return false;
+    }
+  };
+  if (failed.length > 0 && !(await save())) return { done, failed, stale: [] };
+
   const defaults = regions
     .map((r) => `${r}|${DEFAULT_RANK_BRACKET}`)
-    .filter((k) => age(k) >= DEFAULT_REBUILD_EVERY_MS && !coolingDown(k))
+    .filter((k) => age(k) >= DEFAULT_REBUILD_EVERY_MS && !coolingDown(k) && !inFlight(k))
     .sort((a, b) => age(b) - age(a))
     .slice(0, DEFAULT_REBUILDS_PER_TICK);
   const other = regions
     .flatMap((r) => RANK_BRACKETS.filter((b) => b !== DEFAULT_RANK_BRACKET).map((b) => `${r}|${b}`))
-    .filter((k) => age(k) >= OTHER_REBUILD_EVERY_MS && !coolingDown(k))
+    .filter((k) => age(k) >= OTHER_REBUILD_EVERY_MS && !coolingDown(k) && !inFlight(k))
     .sort((a, b) => age(b) - age(a))
     .slice(0, 1);
 
   for (const key of [...defaults, ...other]) {
     const [region, bracket] = key.split('|') as [StatsRegion, RankBracket];
+    state[`start:${key}`] = nowMs;
+    if (!(await save())) break;
     try {
-      await rebuild(region, bracket);
+      await withOverloadRetry(() => rebuild(region, bracket), sleep);
       state[key] = nowMs;
       delete state[`fail:${key}`];
       delete state[`err:${key}`];
+      delete state[`retry:${key}`];
       done.push(key);
     } catch (err) {
       state[`fail:${key}`] = nowMs;
+      delete state[`retry:${key}`];
       state[`err:${key}`] = (err instanceof Error ? err.message : String(err)).slice(0, 200);
       failed.push(`${key}: ${state[`err:${key}`]}`);
     }
+    delete state[`start:${key}`];
+    if (!(await save())) break;
   }
-  if (done.length > 0 || failed.length > 0) await writeApiSnapshot(db, REBUILD_STATE_KEY, state);
 
   const stale = regions
     .map((r) => `${r}|${DEFAULT_RANK_BRACKET}`)
