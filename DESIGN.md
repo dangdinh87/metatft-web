@@ -14,7 +14,7 @@ A dense, flat stats UI. Dark charcoal surfaces, thin alpha borders, one accent p
 - `scroll-row` fades its right edge only while more items sit past it (scroll-driven animation), so a row that fits never fades its last item.
 - Comp table: full table from 1280px; 1024–1279px puts name and units on one line with the stat strip below; under 1024px rows stack.
 - Hex boards size their hexes from the viewport below 640px (`--hx`), so seven hexes plus the stagger fit a 360px phone.
-- Filter bars (comps, stats) use the compact `sm` size: 32px, 12px text, flat fills, no text prefixes ("Rank:", "Xếp theo:"). Each value names itself ("Mọi bậc", "Mọi cách chơi"); the sort control carries a sort icon instead of a label.
+- Filter bars (comps, stats) use the compact `sm` size: 32px, 12px text, flat fills. Each dropdown names its filter with a grey `prefix` (no colon) and shows the value after it: "Rank Tất cả", "Bậc Tất cả", "Lối chơi Tất cả", "Xếp theo Bậc"; the unfiltered value is always "Tất cả", the menu keeps the full option names. The sort direction is a separate icon button. (Định 08/12/2026: values that name themselves, "Mọi bậc" / "Mọi cách chơi", were hard to read.) Exception: "Đồ đang có" (item bag) keeps its own label, no prefix.
 - Nothing may push the page wider than the viewport at 390px. Segmented controls and chip rows scroll sideways instead.
 
 ## Surfaces
