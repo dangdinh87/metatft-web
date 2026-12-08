@@ -148,18 +148,30 @@ export function carouselFromHolders(
 }
 
 /**
- * What an augment is tied to, read from its id: Set 19 trait augments are `DA_<Trait>19_<Name>` (trait
- * `DA_<Trait>19`), hero augments `DA_<Champ>19_<Name>` (unit `DA_<Champ>19`).
+ * What an augment is tied to, read from its id. Set 19 has two shapes:
+ * - `DA_<Trait>19_<Name>` / `DA_<Champ>19_<Name>`: trait `DA_<Trait>19`, hero augment of `DA_<Champ>19`;
+ * - `DA_19_<Trait>Circlet|Crown|PrismaticTour[Plus]`: the trait's emblem augments (`DA_19_IllBeatsCrown`
+ *   belongs to `DA_Illbeats19`, so ids are matched without case).
+ * The resolvers return the canonical id of a known trait / unit, or undefined.
  */
 export function augmentOwnerId(
   augmentId: string,
-  isTrait: (id: string) => boolean,
-  isUnit: (id: string) => boolean
+  traitOf: (id: string) => string | undefined,
+  unitOf: (id: string) => string | undefined
 ): { kind: 'trait' | 'unit'; id: string } | null {
-  const m = /^(DA_[A-Za-z]+\d{2})_/.exec(augmentId);
-  if (!m) return null;
-  if (isTrait(m[1])) return { kind: 'trait', id: m[1] };
-  if (isUnit(m[1])) return { kind: 'unit', id: m[1] };
+  const named = /^(DA_[A-Za-z]+\d{2})_/.exec(augmentId);
+  if (named) {
+    const trait = traitOf(named[1]);
+    if (trait) return { kind: 'trait', id: trait };
+    const unit = unitOf(named[1]);
+    if (unit) return { kind: 'unit', id: unit };
+    return null;
+  }
+  const emblem = /^DA_(\d{2})_([A-Za-z]+?)(?:Circlet|Crown|PrismaticTour(?:Plus)?)$/.exec(augmentId);
+  if (emblem) {
+    const trait = traitOf(`DA_${emblem[2]}${emblem[1]}`);
+    if (trait) return { kind: 'trait', id: trait };
+  }
   return null;
 }
 

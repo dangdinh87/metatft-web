@@ -214,9 +214,12 @@ export const CompEndLevels: React.FC<{ levelBoards: LevelBoardStat[] }> = ({ lev
 
 /* -------------------------------------------------------------- augments */
 
-const isTraitId = (id: string) => tftData.traits.some((t) => t.apiName === id);
-const isUnitId = (id: string) => champById.has(id);
-export const augmentOwner = (augmentId: string) => augmentOwnerId(augmentId, isTraitId, isUnitId);
+const traitIdOf = (id: string) => {
+  const low = id.toLowerCase();
+  return tftData.traits.find((t) => t.apiName.toLowerCase() === low)?.apiName;
+};
+const unitIdOf = (id: string) => (champById.has(id) ? id : undefined);
+export const augmentOwner = (augmentId: string) => augmentOwnerId(augmentId, traitIdOf, unitIdOf);
 
 const AUG_LEVEL_TEXT: Record<number, string> = { 3: 'text-[#D7B8F5]', 2: 'text-[#F5C451]', 1: 'text-[#CBD5E1]' };
 

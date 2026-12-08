@@ -73,9 +73,17 @@ test('carousel: components of the items the holders build, carry first', () => {
 test('augments: listed picks, then augments of the comp\'s traits and units, never unrelated ones', () => {
   const traits = new Set(['DA_KDA19', 'DA_Pentakill19']);
   const units = new Set(['DA_Neeko19', 'DA_Elise19']);
-  const owner = (id: string) => augmentOwnerId(id, (t) => traits.has(t) || t === 'DA_Jazz19', (u) => units.has(u) || u === 'DA_Sett19');
+  const allTraits = [...traits, 'DA_Jazz19', 'DA_Illbeats19'];
+  const traitOf = (t: string) => allTraits.find((x) => x.toLowerCase() === t.toLowerCase());
+  const owner = (id: string) =>
+    augmentOwnerId(id, traitOf, (u) => (units.has(u) || u === 'DA_Sett19' ? u : undefined));
   assert.deepEqual(owner('DA_KDA19_StarPower'), { kind: 'trait', id: 'DA_KDA19' });
   assert.equal(owner('DA_19_AugmentedPower'), null);
+  // Emblem augments of a trait: DA_19_<Trait>Circlet / Crown / PrismaticTour[Plus], case-insensitive trait id
+  assert.deepEqual(owner('DA_19_KDACirclet'), { kind: 'trait', id: 'DA_KDA19' });
+  assert.deepEqual(owner('DA_19_PentakillPrismaticTourPlus'), { kind: 'trait', id: 'DA_Pentakill19' });
+  assert.deepEqual(owner('DA_19_IllBeatsCrown'), { kind: 'trait', id: 'DA_Illbeats19' });
+  assert.equal(owner('DA_19_RareCollection'), null);
   const all = ['DA_KDA19_StarPower', 'DA_KDA19_RunningWild', 'DA_Jazz19_Solo', 'DA_Elise19_Bite', 'DA_Sett19_Pump', 'DA_19_Prism'];
   const out = augmentsForComp(['DA_19_Prism', 'DA_KDA19_StarPower', 'missing'], all, new Set(['DA_KDA19']), units, owner);
   assert.deepEqual(out.map((a) => [a.id, a.reason]), [
