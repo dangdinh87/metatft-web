@@ -6,6 +6,7 @@
  *    what each component builds into lives in its hover / focus tooltip.
  *  - Leveling: a stepper (thin line, one node per stage) like Mobalytics: stage, "Lv N · gold", one line of advice.
  */
+import { compCarouselPriority } from './ItemBagOptimizer';
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { itemById, resolveCanonicalItemId } from '../../data/gameData';
@@ -31,7 +32,7 @@ interface CarouselSlot {
 
 function buildCarouselSlots(comp: MetaComp): CarouselSlot[] {
   const slots: CarouselSlot[] = [];
-  for (const raw of comp.carouselPriority) {
+  for (const raw of compCarouselPriority(comp)) {
     const normId = resolveCanonicalItemId(raw);
     const item = itemById.get(normId);
     if (!item) continue;

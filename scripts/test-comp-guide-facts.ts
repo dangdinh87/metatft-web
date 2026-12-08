@@ -91,3 +91,29 @@ test('generated guide lines are recognised', () => {
   assert.equal(isGeneratedGuideLine('Ưu tiên đồ: Găng Đấu Tập'), true);
   assert.equal(isGeneratedGuideLine('Cấp 9: bỏ Elise, vào Nunu'), false);
 });
+
+import { nextStage, planLevelSteps } from '../src/lib/comp-guide-facts';
+
+test('level steps: the comp plan borrows template lines by level and reaches the level most games end at', () => {
+  const tpl = [
+    { stage: '2-1', levels: [3], gold: '10+', hp: '88+', action: 'no XP' },
+    { stage: '3-2', levels: [5], gold: 'Roll >50', hp: '62+', action: 'slow roll' },
+    { stage: '4-2', levels: [6, 7], gold: '20+', hp: '42+', action: 'level up' },
+    { stage: '5-2', levels: [8], gold: 'Hold', hp: '28+', action: 'add 4-5 costs' },
+  ];
+  const plan = [{ lv: 4, stage: '2-3' }, { lv: 5, stage: '3-2' }, { lv: 6, stage: '4-2' }, { lv: 7, stage: '5-1' }];
+  const out = planLevelSteps(plan, tpl, 8, (n) => `Lv ${n}`);
+  assert.deepEqual(out.map((s) => [s.stage, s.levels[0], s.gold]), [
+    ['2-3', 4, ''], ['3-2', 5, 'Roll >50'], ['4-2', 6, '20+'], ['5-1', 7, '20+'], ['5-2', 8, 'Hold'],
+  ]);
+  assert.equal(out[4].fromData, true);
+  assert.equal(out[0].action, 'Lv 4');
+  // plan already reaches it: unchanged
+  assert.equal(planLevelSteps(plan, tpl, 7, String).length, 4);
+  // template stage earlier than the plan's last step: the next round instead
+  assert.equal(planLevelSteps([{ lv: 6, stage: '4-2' }, { lv: 7, stage: '5-3' }], tpl, 8, String).at(-1)!.stage, '5-4');
+  assert.equal(planLevelSteps([{ lv: 6, stage: '4-2' }, { lv: 7, stage: '5-5' }], tpl, 8, String).at(-1)!.stage, '5-6');
+  // no plan: the template as is
+  assert.equal(planLevelSteps([], tpl, null, String).length, 4);
+  assert.equal(nextStage('3-7'), '4-1');
+});

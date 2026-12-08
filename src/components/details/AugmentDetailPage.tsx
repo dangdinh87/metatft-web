@@ -808,7 +808,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                           {reason === 'pick'
                             ? tx('Guide pick', 'Theo hướng dẫn')
                             : reason === 'trait' && linkedTrait
-                              ? tx('Has {name}', 'Có tộc {name}', { name: locName(linkedTrait) })
+                              ? tx('Plays {name}', 'Có tộc {name}', { name: locName(linkedTrait) })
                               : linkedUnit
                                 ? tx('Has {name}', 'Có {name}', { name: locName(linkedUnit) })
                                 : ''}

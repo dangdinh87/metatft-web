@@ -324,7 +324,7 @@ export const CompGamePlan: React.FC<{
           {tx('Most games end at', 'Đa số trận kết thúc ở')} {lv} <span className="font-mono-num">{common.level}</span> (
           {tx('avg', 'TB')} <Num v={common.avgPlace} place />
           ), {tx('games that reach', 'trận lên được')} {lv} <span className="font-mono-num">{best.level}</span>{' '}
-          {tx('place', 'đạt')} <Num v={best.avgPlace} place />.
+          {tx('average', 'đạt')} <Num v={best.avgPlace} place />.
         </>
       )
     );

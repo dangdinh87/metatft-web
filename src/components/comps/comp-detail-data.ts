@@ -19,7 +19,13 @@ import type {
   PlaystyleTag,
 } from '../../types/tft';
 import { parseLevelPlan } from '../../lib/comp-level-plan';
-import { capAdditionsFromLevelBoards } from '../../lib/comp-guide-facts';
+import {
+  capAdditionsFromLevelBoards,
+  endLevelAdvice,
+  planLevelSteps,
+  type LevelStep,
+  type LevelStepTemplate,
+} from '../../lib/comp-guide-facts';
 import { AP_CORE_ITEM_IDS } from './ItemBagOptimizer';
 
 /** Drawer / full-screen comp view data: level timings, item holders, positioning tip, augments. */
@@ -155,59 +161,93 @@ export interface EconomyTimingStep {
   note: string;
 }
 
-function templateLevelTimings(playstyle: PlaystyleTag): EconomyTimingStep[] {
+/**
+ * Leveling template per playstyle: the one source for the comp drawer's stepper and the comp page's
+ * leveling plan (they used to carry two copies, the drawer's in shorthand: "dát vàng 1v 3★", "Cap").
+ */
+function levelStepTemplate(playstyle: PlaystyleTag): LevelStepTemplate[] {
+  const gold = (n: string) => tx('{n} gold', '{n} vàng', { n });
+  const hp = (n: string) => tx('{n} HP', '{n} máu', { n });
+  const mk = (stage: string, levels: number[], g: string, h: string, action: string): LevelStepTemplate => ({
+    stage,
+    levels,
+    gold: g,
+    hp: h,
+    action,
+  });
+
   if (playstyle === 'Fast 9') {
     return [
-      { stage: '2-1', lv: 'Lv 4', gold: tx('10g+', '10v+'), note: tx('Play strongest board / Win streak', 'Giữ máu / Đánh chuỗi thắng') },
-      { stage: '2-5', lv: 'Lv 5', gold: tx('20g+', '20v+'), note: tx('Push tempo & Slam carry items', 'Kích hệ sớm & Ghép đồ luôn') },
-      { stage: '3-2', lv: 'Lv 6', gold: tx('50g', '50v'), note: tx('Hold max 50g interest floor', 'Giữ mốc 50v tối đa lợi tức') },
-      { stage: '4-2', lv: 'Lv 8', gold: tx('30g+', '30v+'), note: tx('Light stabilize roll if low HP', 'Roll nhẹ giữ máu nếu thấp HP') },
-      { stage: '5-2', lv: 'Lv 9', gold: tx('Roll → 0g', 'Xả → 0v'), note: tx('Cap board with 2★ 5-costs', 'Xoay dàn chủ lực 5v 2★') },
+      mk('2-1', [4], gold('10+'), hp('90+'), tx('Level to 4 with your strongest 2★ units to start a win streak.', 'Lên cấp 4 với các tướng 2★ mạnh nhất để bắt chuỗi thắng.')),
+      mk('2-5', [5], gold('20+'), hp('82+'), tx('Level to 5 and build the first item for your carry and your frontline.', 'Lên cấp 5, ghép món đầu tiên cho chủ lực và tuyến đầu.')),
+      mk('3-2', [6], gold('50'), hp('72+'), tx('Hold 50 gold for interest. Do not roll.', 'Giữ 50 vàng để ăn lãi. Không roll.')),
+      mk('4-1', [7], gold('50'), hp('60+'), tx('Buy XP only with the gold above 50.', 'Chỉ dùng số vàng trên 50 để mua kinh nghiệm.')),
+      mk('4-2', [8], gold('30–40'), hp('48+'), tx('Roll 10–20 gold only if you are losing HP fast; otherwise save for level 9.', 'Chỉ roll 10–20 vàng nếu đang mất máu nhanh, còn lại để dành lên cấp 9.')),
+      mk('5-2', [9], tx('Roll down', 'Roll hết'), hp('30+'), tx('Level to 9 and roll down for 2★ 5-cost units.', 'Lên cấp 9 rồi roll hết vàng tìm tướng 5 vàng 2★.')),
     ];
   }
   if (playstyle === 'Slow Roll 5') {
     return [
-      { stage: '2-1', lv: 'Lv 3', gold: tx('10g+', '10v+'), note: tx('Never buy XP; hold pairs', 'Không mua XP, bắt cặp 1 vàng') },
-      { stage: '2-5', lv: 'Lv 4', gold: tx('30g+', '30v+'), note: tx('Loss streak cleanly for carousel', 'Tích lợi tức & ưu tiên đi chợ') },
-      { stage: '3-1', lv: 'Lv 5', gold: tx('>50g Roll', 'Roll >50v'), note: tx('Slow Roll above 50g for 1g 3★', 'Slow Roll >50v dát vàng 1v 3★') },
-      { stage: '4-1', lv: 'Lv 6–7', gold: tx('20g+', '20v+'), note: tx('Finish 3★ then push levels', 'Chốt 3★ rồi đẩy cấp kẹp hệ') },
-      { stage: '5-1', lv: 'Lv 8', gold: tx('Cap', 'Hoàn thiện'), note: tx('Add high-cost trait synergies', 'Kẹp thêm tướng 4–5v cuối trận') },
+      mk('2-1', [3], gold('10+'), hp('88+'), tx('Do not buy XP. Keep the 1-cost pairs you need.', 'Không mua kinh nghiệm. Giữ các cặp tướng 1 vàng cần lên 3★.')),
+      mk('2-5', [4], gold('30+'), hp('72+'), tx('Losing is fine: you build interest and pick earlier on carousel.', 'Thua cũng được: tích lãi và được chọn đồ sớm ở vòng đi chợ.')),
+      mk('3-2', [5], tx('Roll >50 gold', 'Roll >50 vàng'), hp('62+'), tx('At level 5, roll only the gold above 50 until your 1-costs are 3★.', 'Ở cấp 5, chỉ roll số vàng trên 50 cho tới khi tướng 1 vàng lên 3★.')),
+      mk('4-1', [5, 6], tx('Roll → 20 gold', 'Roll → 20 vàng'), hp('50+'), tx('Still missing copies: roll down to 20 gold to finish your 3★ units.', 'Còn thiếu bản sao: roll xuống 20 vàng để chốt các tướng 3★.')),
+      mk('4-2', [6, 7], gold('20+'), hp('42+'), tx('Your 3★ units are done: level up to reach higher trait tiers.', 'Đã đủ 3★: lên cấp để mở mốc tộc/hệ cao hơn.')),
+      mk('5-2', [8], tx('Keep the board', 'Giữ bài'), hp('28+'), tx('Reach level 8 and add 4–5 cost units around your core.', 'Lên cấp 8, thêm tướng 4–5 vàng quanh bộ khung.')),
     ];
   }
   if (playstyle.startsWith('Slow Roll')) {
-    const targetLv = playstyle.replace('Slow Roll ', '');
-    const rollStage = targetLv === '6' ? '3-2' : targetLv === '7' ? '3-5 / 4-1' : '4-2';
+    const target = Number(playstyle.replace('Slow Roll ', '')) || 7;
     return [
-      { stage: '2-1', lv: 'Lv 4', gold: tx('10g+', '10v+'), note: tx('Build econ & Slam core BiS', 'Tích kinh tế & Ghép đồ chuẩn') },
-      { stage: '2-5', lv: 'Lv 5', gold: tx('20g+', '20v+'), note: tx('Field 2★ frontline holders', 'Đưa khung chắn 2★ giữ máu') },
-      { stage: '3-2', lv: 'Lv 6', gold: tx('50g', '50v'), note: tx('Stabilize mid-game synergies', 'Ổn định khung Tộc/Hệ giữa trận') },
-      { stage: rollStage, lv: `Lv ${targetLv}`, gold: tx('>50g Roll', 'Roll >50v'), note: tx('Slow Roll >50g to hit 3★ carry', 'Slow Roll >50v kiếm chủ lực 3★') },
-      { stage: '5-1', lv: 'Lv 8–9', gold: tx('Cap', 'Đẩy cấp'), note: tx('Push levels once 3★ is online', 'Lên cấp kẹp tướng 5v khóa bài') },
+      mk('2-1', [4], gold('10+'), hp('88+'), tx('Build interest and keep copies of your reroll carry and tank.', 'Tích lãi, giữ bản sao của chủ lực và tướng chống chịu reroll.')),
+      mk('2-5', [5], gold('25+'), hp('76+'), tx('Build 1–2 finished items early to save HP in stage 2.', 'Ghép sớm 1–2 món hoàn chỉnh để giữ máu ở vòng 2.')),
+      mk('3-2', [6], gold('50'), hp('66+'), target === 6
+        ? tx('At level 6, roll only the gold above 50 for your 2-cost 3★ units.', 'Ở cấp 6, chỉ roll số vàng trên 50 để lên 3★ tướng 2 vàng.')
+        : tx('Hold a 2★ board at level 6 and keep 50 gold.', 'Giữ đội hình 2★ ở cấp 6 và giữ 50 vàng.')),
+      mk('4-1', [target], tx('Roll >50 gold', 'Roll >50 vàng'), hp('54+'), tx('Each round at level {lv}, roll the gold above 50 for your 3★ carry.', 'Mỗi vòng ở cấp {lv}, roll số vàng trên 50 để lên 3★ chủ lực.', { lv: target })),
+      mk('4-2', [target], tx('Roll → 20 gold', 'Roll → 20 vàng'), hp('42+'), tx('1–2 copies from 3★: roll down to 20 gold to keep up with the lobby.', 'Chỉ thiếu 1–2 bản sao lên 3★: roll xuống 20 vàng để theo kịp sảnh.')),
+      mk('5-2', [8, 9], tx('Keep the board', 'Giữ bài'), hp('28+'), tx('With your 3★ carry done, level to 8–9 and add 5-cost units.', 'Có chủ lực 3★ rồi thì lên cấp 8–9 và thêm tướng 5 vàng.')),
     ];
   }
-
   return [
-    { stage: '2-1', lv: 'Lv 4', gold: tx('10g+', '10v+'), note: tx('Itemize early 2★ carry holder', 'Lắp đồ sớm trên tướng giữ hộ') },
-    { stage: '2-5', lv: 'Lv 5', gold: tx('20g+', '20v+'), note: tx('Upgrade frontline & Scout lobby', 'Ổn định tuyến đầu & Check lobby') },
-    { stage: '3-2', lv: 'Lv 6', gold: tx('50g', '50v'), note: tx('Level to 6 while holding 50g', 'Lên cấp 6 giữ lợi tức 50 vàng') },
-    { stage: '4-1 / 4-2', lv: 'Lv 8', gold: tx('Roll → 10g', 'Roll → 10v'), note: tx('Roll deep for 2★ 4-cost core', 'Xả tiền kiếm bộ đôi 4v 2★') },
-    { stage: '5-2', lv: 'Lv 9', gold: tx('50g → Cap', '50v → Cap'), note: tx('Rebuild econ & Cap with 5-cost', 'Hồi tiền lên 9 kẹp tướng 5 vàng') },
+    mk('2-1', [4], gold('10+'), hp('88+'), tx('Level to 4 with a 2★ frontline and one item holder to save HP.', 'Lên cấp 4 với tuyến đầu 2★ và một tướng cầm đồ để giữ máu.')),
+    mk('2-5', [5], gold('20+'), hp('78+'), tx('Level to 5, activate 2–3 traits and build your first items.', 'Lên cấp 5, kích 2–3 tộc/hệ và ghép những món đầu tiên.')),
+    mk('3-2', [6], gold('50'), hp('68+'), tx('Level to 6 and keep 50 gold. Scout who plays your units.', 'Lên cấp 6, giữ 50 vàng. Xem các nhà khác ai đang chơi cùng tướng.')),
+    mk('4-1', [7], gold('50'), hp('55+'), tx('Level to 7 and save 30–40 gold above 50 for the level 8 roll.', 'Lên cấp 7, để dành thêm 30–40 vàng trên mốc 50 cho lần roll ở cấp 8.')),
+    mk('4-2', [8], tx('Roll → 10 gold', 'Roll → 10 vàng'), hp('42+'), tx('Main roll: get your 4-cost carry and tank to 2★.', 'Lần roll chính: đưa chủ lực và tướng chống chịu 4 vàng lên 2★.')),
+    mk('5-2', [9], gold('40+'), hp('25+'), tx('Rebuild gold, then level to 9 for 5-cost units.', 'Tích lại vàng rồi lên cấp 9 lấy tướng 5 vàng.')),
   ];
 }
 
 /**
- * Leveling steps for a comp. Every comp carries its own plan in its guide; the playstyle template used
- * to replace it and could contradict it (template "Lv 9 @ 5-2" for a comp that stops at Lv 8 @ 4-2).
- * The comp's plan drives the steps; the template only lends its gold/tip line to a matching level.
+ * Leveling steps for a comp: its own plan (each step borrows gold, HP and the tip of the template step for
+ * its level), plus the level most of its ranked games end at when the plan stops short of it.
  */
+export function getLevelSteps(comp: MetaComp): LevelStep[] {
+  const end = endLevelAdvice(comp.levelBoards)?.common.level ?? null;
+  return planLevelSteps(parseLevelPlan(comp.guide), levelStepTemplate(comp.playstyle), end, (n) =>
+    tx('Level to {n}.', 'Lên cấp {n}.', { n })
+  ).map((st) =>
+    st.fromData
+      ? { ...st, action: `${tx('Most ranked games of this comp end at this level.', 'Đa số trận rank của đội hình kết thúc ở cấp này.')} ${st.action}` }
+      : st
+  );
+}
+
+/** "Lv 6–7" from a step's levels */
+export function levelStepLabel(levels: number[]): string {
+  return `${tx('Lv', 'Cấp')} ${levels.length > 1 ? `${levels[0]}–${levels[levels.length - 1]}` : levels[0]}`;
+}
+
+/** The drawer's compact stepper reads the same steps */
 export function getLevelTimings(comp: MetaComp): EconomyTimingStep[] {
-  const template = templateLevelTimings(comp.playstyle);
-  const plan = parseLevelPlan(comp.guide);
-  if (plan.length === 0) return template;
-  return plan.map(({ lv, stage }) => {
-    const t = template.find((x) => x.lv === `Lv ${lv}`);
-    return { stage, lv: `Lv ${lv}`, gold: t?.gold ?? '', note: t?.note ?? '' };
-  });
+  return getLevelSteps(comp).map((s) => ({
+    stage: s.stage,
+    // already localized ("Cấp 6–7"): the economy tab prints it as is
+    lv: levelStepLabel(s.levels),
+    gold: s.gold,
+    note: s.action,
+  }));
 }
 
 export function resolveKnownItemIds(rawItems: string[]): string[] {

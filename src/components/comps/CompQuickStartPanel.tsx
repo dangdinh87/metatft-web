@@ -476,7 +476,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     i === 0 ? 'pl-0' : i === 3 ? 'max-sm:pl-0' : ''
                   }`}
                 >
-                  <div className="text-[11px] text-[#8B919C] truncate">{en ? step.lv : step.lv.replace('Lv', 'Cấp')}</div>
+                  <div className="text-[11px] text-[#8B919C] truncate">{step.lv}</div>
                   <div className="mt-0.5 font-mono-num text-[14px] font-semibold text-[#F3F4F6]">{step.stage}</div>
                   <div className="font-mono-num text-[11px] text-[#F5C451] truncate">{step.gold}</div>
                 </li>

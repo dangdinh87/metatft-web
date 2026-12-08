@@ -21,6 +21,7 @@ export const MAX_BAG_SLOTS = 8;
 // One list of armour items, shared with the real-carry ranking
 export { PURE_TANK_ITEM_IDS } from '../../lib/clustering/comp-real-carry';
 import { PURE_TANK_ITEM_IDS } from '../../lib/clustering/comp-real-carry';
+import { carouselFromHolders } from '../../lib/comp-guide-facts';
 
 export const AP_CORE_ITEM_IDS = new Set([
   'TFT_Item_JeweledGauntlet',
@@ -101,6 +102,27 @@ onActiveSetChange(() => {
 });
 
 /** getCompCoreRoles for a whole comp: the champion in its name is the carry when on the board. */
+/**
+ * Carousel order for a comp: the components its item holders really build from (main carry ×3, main tank ×2,
+ * other holders ×1), most needed first. The comp's hand-written list only when no unit holds items: that
+ * list put B.F. Sword first for an AP comp like K/DA Neeko.
+ */
+export function compCarouselPriority(comp: MetaComp, limit = 4): string[] {
+  const { primaryCarry, primaryTank } = compCoreRoles(comp);
+  const holders = comp.units
+    .filter((u) => u.items.length > 0)
+    .map((u) => ({
+      weight: u.champId === primaryCarry?.champId ? 3 : u.champId === primaryTank?.champId ? 2 : 1,
+      items: u.items.map(resolveCanonicalItemId),
+    }));
+  const derived = carouselFromHolders(
+    holders,
+    (id) => (itemById.get(id)?.composition ?? []).map(resolveCanonicalItemId).filter((c) => itemById.has(c)),
+    limit
+  );
+  return derived.length > 0 ? derived : comp.carouselPriority.slice(0, limit);
+}
+
 export function compCoreRoles(comp: MetaComp): ReturnType<typeof getCompCoreRoles> {
   return getCompCoreRoles(comp.units, namedCarryId(comp));
 }
@@ -388,7 +410,7 @@ export function evaluateCompItemBagFit(
 
   // Subtle tie-breaker for leftover odd component matching carousel priority
   if (matches.length > 0) {
-    const carouselSet = new Set(comp.carouselPriority.map(resolveCanonicalItemId));
+    const carouselSet = new Set(compCarouselPriority(comp));
     for (const [compId, leftCount] of pool.entries()) {
       if (leftCount > 0 && carouselSet.has(compId)) {
         rawScore += 0.05;

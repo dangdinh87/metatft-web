@@ -8,6 +8,7 @@
  *   - "Khởi đầu" / "Mảnh đồ ưu tiên": early units and the item components to take;
  *   - "Đồ chính": up to three item holders, carry first, three items each.
  */
+import { compCarouselPriority } from './ItemBagOptimizer';
 import React from 'react';
 import { champById, getCostColor, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -82,7 +83,7 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
   const { locName } = useLanguage();
   const lines = meaningfulWhenToPlay(whenToPlay).slice(0, 3);
   const early = comp.earlyUnits.filter((id) => champById.has(id)).slice(0, 4);
-  const components = comp.carouselPriority.slice(0, 3);
+  const components = compCarouselPriority(comp, 3);
   const holders = units.filter((u) => u.items.length > 0 && champById.has(u.champId)).slice(0, 3);
 
   return (
@@ -94,7 +95,7 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
 
       {lines.length > 0 && (
         <div>
-          <Label>{tx('When to play', 'Khi nào chơi')}</Label>
+          <Label>{tx('When to play', 'Khi nào nên chơi')}</Label>
           <ul className="space-y-1">
             {lines.map((l) => (
               <li key={l} className="text-[12px] leading-snug text-[#E5E7EB]">

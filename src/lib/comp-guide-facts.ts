@@ -201,3 +201,67 @@ export function augmentsForComp(
 export function isGeneratedGuideLine(line: string): boolean {
   return /^(Lên cấp|Ưu tiên đồ|Leveling|Item priority)\s*:/i.test(line.trim()) || line.includes(' @ ');
 }
+
+/** One step of a playstyle's leveling template; `levels` lists every level it covers ("Lv 6–7" = [6, 7]) */
+export interface LevelStepTemplate {
+  stage: string;
+  levels: number[];
+  gold: string;
+  hp: string;
+  action: string;
+}
+
+export interface LevelStep extends LevelStepTemplate {
+  /** Added because most ranked games end at this level, past where the comp's own plan stops */
+  fromData?: boolean;
+}
+
+/** "5-1" → "5-2", "3-7" → "4-1" (a stage has 7 rounds) */
+export function nextStage(stage: string): string {
+  const m = /^(\d)-(\d)$/.exec(stage);
+  if (!m) return stage;
+  const [s, r] = [Number(m[1]), Number(m[2])];
+  return r < 7 ? `${s}-${r + 1}` : `${s + 1}-1`;
+}
+
+const stageKey = (stage: string) => {
+  const m = /^(\d)-(\d)/.exec(stage);
+  return m ? Number(m[1]) * 10 + Number(m[2]) : 0;
+};
+
+/**
+ * Leveling steps for a comp: its own plan when it has one (each step borrows gold, HP and the tip from the
+ * template step that covers its level), else the template. When most ranked games end above the plan's last
+ * level, that level is added after it (the K/DA Neeko plan stopped at Lv 7 @ 5-1 while 41% of its games
+ * ended at Lv 8).
+ */
+export function planLevelSteps(
+  plan: ReadonlyArray<{ lv: number; stage: string }>,
+  template: ReadonlyArray<LevelStepTemplate>,
+  endLevel: number | null,
+  fallbackAction: (level: number) => string
+): LevelStep[] {
+  const covering = (lv: number) => template.find((t) => t.levels.includes(lv));
+  const steps: LevelStep[] =
+    plan.length === 0
+      ? template.map((t) => ({ ...t, levels: [...t.levels] }))
+      : plan.map(({ lv, stage }) => {
+          const t = covering(lv);
+          return { stage, levels: [lv], gold: t?.gold ?? '', hp: t?.hp ?? '', action: t?.action ?? fallbackAction(lv) };
+        });
+  if (endLevel === null || steps.length === 0) return steps;
+  const top = Math.max(...steps.flatMap((s) => s.levels));
+  if (endLevel <= top) return steps;
+  const last = steps[steps.length - 1].stage;
+  const t = covering(endLevel);
+  const stage = t && stageKey(t.stage) > stageKey(last) ? t.stage : nextStage(last);
+  steps.push({
+    stage,
+    levels: [endLevel],
+    gold: t?.gold ?? '',
+    hp: t?.hp ?? '',
+    action: t?.action ?? fallbackAction(endLevel),
+    fromData: true,
+  });
+  return steps;
+}

@@ -3,7 +3,6 @@ import { CompItemBoostsSection } from '../comps/comp-item-boosts-ui';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
 import { useIsPhone } from '../../lib/ui/use-is-phone';
-import { parseLevelPlan } from '../../lib/comp-level-plan';
 import { ChampionImage } from '../common/ChampionImage';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
@@ -24,7 +23,6 @@ import type {
   Champion,
   ItemComboStat,
   MetaComp,
-  PlaystyleTag,
   TftItem,
 } from '../../types/tft';
 import { buildOgImageUrl, fetchMetaComps } from '../../utils/apiClient';
@@ -40,6 +38,7 @@ import { HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import {
   AP_CORE_ITEM_IDS,
+  compCarouselPriority,
   compCoreRoles,
   PURE_TANK_ITEM_IDS,
   suggestCarryAltItems,
@@ -55,8 +54,8 @@ import { placeColor, deltaColor, EstimatedTag, PlaceBars, SectionHead, StatBlock
 import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
 import { hasObservedSample } from '../../lib/observed-stats';
-import { suggestLv9CapUnits } from '../comps/comp-detail-data';
-import { carouselFromHolders, isGeneratedGuideLine } from '../../lib/comp-guide-facts';
+import { getLevelSteps, levelStepLabel, suggestLv9CapUnits } from '../comps/comp-detail-data';
+import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { CompAugmentList, CompEndLevels, CompGamePlan, CompStarTable } from './comp-guide-sections';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
@@ -512,97 +511,6 @@ function buildUnitBisTrios(
   return { bisCombos, bisGuideItems: bisCombos.length === 0 ? known(unit.items) : [] };
 }
 
-function templateCheckpoints(playstyle: PlaystyleTag): EconomyCheckpoint[] {
-  const gold = tx('gold', 'vàng');
-  const hp = tx('HP', 'máu');
-  const lv = tx('Lv', 'Cấp');
-  const roll = 'Roll';
-  const hold = tx('Hold board', 'Chốt bài');
-  const mk = (
-    stage: EconomyCheckpoint['stage'],
-    level: string,
-    goldFloor: string,
-    safeHp: string,
-    action: string
-  ): EconomyCheckpoint => ({ stage, level, goldFloor, safeHp, action });
-
-  if (playstyle === 'Fast 9') {
-    return [
-      mk('2-1', `${lv} 4`, `10+ ${gold}`, `90+ ${hp}`, tx('Level to 4 with a strong 2★ opener to start a win streak.', 'Lên cấp 4 với khung 2★ mạnh để bắt chuỗi thắng.')),
-      mk('2-5', `${lv} 5`, `20+ ${gold}`, `82+ ${hp}`, tx('Hit level 5 and slot your first carry and frontline items.', 'Lên cấp 5, ghép ngay món đầu tiên cho chủ lực và tuyến đầu.')),
-      mk('3-2', `${lv} 6`, `50 ${gold}`, `72+ ${hp}`, tx('Hold 50 gold for interest. Skip unnecessary rolls.', 'Giữ 50 vàng lấy lãi. Không roll lẻ.')),
-      mk('4-1', `${lv} 7`, `50 ${gold}`, `60+ ${hp}`, tx('Spend only the gold above 50 on levels. Add midgame trait bridges.', 'Chỉ dùng số vàng trên 50 để mua XP. Thêm tướng nối tộc/hệ.')),
-      mk('4-2', `${lv} 8`, `30–40 ${gold}`, `48+ ${hp}`, tx('Roll 10–20 gold only if you are losing HP. Otherwise save for level 9.', 'Chỉ roll 10–20 vàng nếu đang mất máu. Còn lại để dành cho cấp 9.')),
-      mk('5-2', `${lv} 9`, `${roll} → 0 ${gold}`, `30+ ${hp}`, tx('Level to 9 and roll down for 2★ 5-cost units.', 'Lên cấp 9 và roll hết để lấy tướng 5 vàng 2★.')),
-    ];
-  }
-
-  if (playstyle === 'Slow Roll 5') {
-    return [
-      mk('2-1', `${lv} 3`, `10+ ${gold}`, `88+ ${hp}`, tx('Do not buy XP in Stage 2. Hold the 1-cost pairs you need.', 'Không mua XP ở Stage 2. Giữ các cặp tướng 1 vàng cần lên 3★.')),
-      mk('2-5', `${lv} 4`, `30+ ${gold}`, `72+ ${hp}`, tx('Take clean losses for early carousel priority and interest.', 'Chấp nhận thua để lấy ưu tiên đi chợ sớm và tích lãi.')),
-      mk('3-2', `${lv} 5`, tx('Roll above 50 gold', 'Roll trên 50 vàng'), `62+ ${hp}`, tx('Slow roll the gold above 50 at level 5 for 3★ 1-cost units.', 'Slow roll số vàng trên 50 ở cấp 5 để lên 3★ tướng 1 vàng.')),
-      mk('4-1', `${lv} 5 → 6`, `${roll} → 20 ${gold}`, `50+ ${hp}`, tx('Roll down before 4-2 to finish the remaining 3★ units.', 'Roll hết trước 4-2 để chốt các tướng 3★ còn thiếu.')),
-      mk('4-2', `${lv} 6–7`, `20+ ${gold}`, `42+ ${hp}`, tx('Once 3★ is done, level up to unlock higher trait tiers.', 'Xong 3★ thì lên cấp để mở mốc tộc/hệ cao hơn.')),
-      mk('5-2', `${lv} 8`, hold, `28+ ${hp}`, tx('Reach level 8 and add 4–5 cost units to finish the board.', 'Lên cấp 8, thêm tướng 4–5 vàng để hoàn thiện đội hình.')),
-    ];
-  }
-
-  if (playstyle.startsWith('Slow Roll')) {
-    const targetLv = playstyle.replace('Slow Roll ', '');
-    return [
-      mk('2-1', `${lv} 4`, `10+ ${gold}`, `88+ ${hp}`, tx('Build economy and keep copies of your reroll carry and tank.', 'Tích lãi sớm, giữ bản sao của chủ lực và chống chịu reroll.')),
-      mk('2-5', `${lv} 5`, `25+ ${gold}`, `76+ ${hp}`, tx('Slot 1–2 finished items early to save HP in Stage 2.', 'Ghép sớm 1–2 trang bị hoàn chỉnh để giữ máu ở Stage 2.')),
-      mk(
-        '3-2',
-        `${lv} 6`,
-        `50 ${gold}`,
-        `66+ ${hp}`,
-        targetLv === '6'
-          ? tx(
-              'Start slow rolling above 50 gold at level 6 for 2-cost 3★ units.',
-              'Bắt đầu slow roll số vàng trên 50 ở cấp 6 để lên 3★ tướng 2 vàng.'
-            )
-          : tx('Stabilize a 2★ board at level 6 and keep 50 gold.', 'Giữ khung 2★ ổn định ở cấp 6 và giữ 50 vàng.')
-      ),
-      mk('4-1', `${lv} ${targetLv}`, tx('Roll above 50 gold', 'Roll trên 50 vàng'), `54+ ${hp}`, tx('Slow roll each turn above 50 gold at level {level} for your 3★ core.', 'Slow roll mỗi vòng số vàng trên 50 ở cấp {level} để lên 3★ tướng chủ lực.', { level: targetLv })),
-      mk('4-2', `${lv} ${targetLv}`, `${roll} → 20 ${gold}`, `42+ ${hp}`, tx('If you are 1–2 copies from 3★, roll down to 20 gold to keep up with Fast 8 lobbies.', 'Nếu chỉ thiếu 1–2 bản sao lên 3★, roll xuống 20 vàng để kịp nhịp lobby Fast 8.')),
-      mk('5-2', `${lv} 8–9`, hold, `28+ ${hp}`, tx('With a 3★ carry online, push level 8–9 and add 5-cost utility.', 'Có 3★ chủ lực thì lên cấp 8–9 và thêm tướng 5 vàng hỗ trợ.')),
-    ];
-  }
-
-  return [
-    mk('2-1', `${lv} 4`, `10+ ${gold}`, `88+ ${hp}`, tx('Level to 4 with a 2★ frontline and an item holder to protect HP.', 'Lên cấp 4 với tuyến đầu 2★ và tướng cầm đồ để giữ máu.')),
-    mk('2-5', `${lv} 5`, `20+ ${gold}`, `78+ ${hp}`, tx('Hit level 5, activate 2–3 traits, and slot anti-heal, shred or carry items.', 'Lên cấp 5, kích 2–3 tộc/hệ, ghép món giảm hồi máu, xuyên giáp hoặc đồ chủ lực.')),
-    mk('3-2', `${lv} 6`, `50 ${gold}`, `68+ ${hp}`, tx('Level to 6 while holding 50 gold. Scout the lobby for contested lines.', 'Lên cấp 6, giữ 50 vàng. Do thám lobby xem ai tranh bài.')),
-    mk('4-1', `${lv} 7 → 8`, `50 ${gold}`, `55+ ${hp}`, tx('Save 30–40 gold above the floor so you can roll hard at level 8.', 'Để dành thêm 30–40 vàng trên mốc 50 để roll mạnh ở cấp 8.')),
-    mk('4-2', `${lv} 8`, `${roll} → 10 ${gold}`, `42+ ${hp}`, tx('Main roll down: get your 4-cost carry and tank to 2★ to stabilize.', 'Roll chính: đưa chủ lực và chống chịu 4 vàng lên 2★ để ổn định.')),
-    mk('5-2', `${lv} 9`, `40+ ${gold}`, `25+ ${hp}`, tx('Rebuild gold on a Stage 4 win streak, then level 9 for 5-cost units.', 'Tích lại vàng khi thắng chuỗi Vòng 4, rồi lên cấp 9 lấy tướng 5 vàng.')),
-  ];
-}
-
-/**
- * The comp's own leveling plan drives the timeline (the playstyle template used to contradict it, e.g.
- * "Lv 9 @ 5-2" for a comp that stops at Lv 8). Gold floor, safe HP and the tip are borrowed from the
- * template step at the same level when there is one.
- */
-function buildSixCheckpoints(comp: MetaComp): EconomyCheckpoint[] {
-  const template = templateCheckpoints(comp.playstyle);
-  const plan = parseLevelPlan(comp.guide);
-  if (plan.length === 0) return template;
-  const lv = tx('Lv', 'Cấp');
-  return plan.map(({ lv: n, stage }) => {
-    const t = template.find((x) => x.level === `${lv} ${n}`);
-    return {
-      stage,
-      level: `${lv} ${n}`,
-      goldFloor: t?.goldFloor ?? '',
-      safeHp: t?.safeHp ?? '',
-      action: t?.action ?? tx('Level to {n}.', 'Lên cấp {n}.', { n }),
-    };
-  });
-}
-
 function buildScoutingMatchupChecklist(
   comp: MetaComp,
   carryChamp: Champion | undefined,
@@ -839,8 +747,18 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [comp, coreRoles, lang]);
 
+  // One leveling source with the comp drawer: the comp's plan + template lines + the level most games end at
   const checkpoints = useMemo(
-    () => (comp ? buildSixCheckpoints(comp) : []),
+    (): EconomyCheckpoint[] =>
+      comp
+        ? getLevelSteps(comp).map((st) => ({
+            stage: st.stage,
+            level: levelStepLabel(st.levels),
+            goldFloor: st.gold,
+            safeHp: st.hp,
+            action: st.action,
+          }))
+        : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
     [comp, lang]
   );
@@ -887,12 +805,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   // the finished items of this comp it goes into. The guide's list only when no holder has items.
   const carouselPlan = useMemo(() => {
     if (!comp) return [];
-    const fromHolders = carouselFromHolders(
-      roleMatrixRows.map((r) => ({ weight: r.weight, items: r.unit.items.map(resolveCanonicalItemId) })),
-      (id) => (itemById.get(id)?.composition ?? []).map(resolveCanonicalItemId).filter((c) => itemById.has(c))
-    );
     const plan: Array<{ itemId: string; buildsInto: string[] }> = [];
-    for (const rawId of fromHolders.length > 0 ? fromHolders : comp.carouselPriority) {
+    for (const rawId of compCarouselPriority(comp)) {
       const normId = resolveCanonicalItemId(rawId);
       const item = itemById.get(normId);
       if (!item) continue;
@@ -908,7 +822,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       plan.push({ itemId: item.apiName, buildsInto: buildsInto.slice(0, 3) });
     }
     return plan;
-  }, [comp, roleMatrixRows]);
+  }, [comp]);
 
   const stageBoardGoldCost = useMemo(
     () => calculateBoardGoldCost(displayedBoard),
