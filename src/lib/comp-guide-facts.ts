@@ -1,0 +1,203 @@
+/**
+ * Facts for a comp's guide that come from its ranked boards, not from a template: which star levels
+ * matter, which final level places best, which units players add at 9/10, which components to take on
+ * carousel, and which augments belong to the comp's traits and units.
+ *
+ * Pure functions over plain data (no game-data imports) so scripts/test-comp-guide-facts.ts runs them
+ * directly. Callers pass the lookups they need.
+ */
+import type { LevelBoardStat } from './clustering/level-boards';
+
+export interface StarStat {
+  stars: 1 | 2 | 3;
+  /** % of the comp's boards with the unit at this star level */
+  rate: number;
+  avgPlace: number;
+}
+
+/** A star level that clearly changes how the comp places ("Evelynn 3★: 2.94 vs 5.41 at 2★"). */
+export interface StarBreakpoint {
+  champId: string;
+  stars: 2 | 3;
+  rate: number;
+  avgPlace: number;
+  /** Avg place one star lower */
+  belowAvgPlace: number;
+  /** How often the unit stays one star lower */
+  belowRate: number;
+}
+
+/** Both star levels need this share of boards before their avg places are compared */
+export const STAR_MIN_RATE = 10;
+/** The higher star level must place at least this much better to be called a breakpoint */
+export const STAR_MIN_GAIN = 0.8;
+/** Each of the two star levels needs this many boards behind it (a 2.80 vs 8.00 off six boards is noise) */
+export const STAR_MIN_BOARDS = 15;
+
+/**
+ * Units whose next star level places clearly better, biggest gain first. A star level reached on almost
+ * every board (≥ 90%) is not a breakpoint, it is the comp; one seen on under 10% is too rare to plan for.
+ */
+export function starBreakpoints(
+  starRates: Record<string, StarStat[]> | undefined,
+  /** Boards the rates were counted on (the comp's analysed sample); 0/unknown → no breakpoints */
+  boards: number,
+  limit = 4
+): StarBreakpoint[] {
+  if (!starRates || !(boards > 0)) return [];
+  const enough = (rate: number) => (rate / 100) * boards >= STAR_MIN_BOARDS;
+  const out: Array<StarBreakpoint & { gain: number }> = [];
+  for (const [champId, rows] of Object.entries(starRates)) {
+    const by = new Map(rows.map((r) => [r.stars, r]));
+    for (const stars of [3, 2] as const) {
+      const hi = by.get(stars);
+      const lo = by.get((stars - 1) as 1 | 2);
+      if (!hi || !lo) continue;
+      if (hi.rate < STAR_MIN_RATE || lo.rate < STAR_MIN_RATE || hi.rate >= 90) continue;
+      if (!enough(hi.rate) || !enough(lo.rate)) continue;
+      const gain = lo.avgPlace - hi.avgPlace;
+      if (gain < STAR_MIN_GAIN) continue;
+      out.push({ champId, stars, rate: hi.rate, avgPlace: hi.avgPlace, belowAvgPlace: lo.avgPlace, belowRate: lo.rate, gain });
+      break; // one breakpoint per unit: the higher one
+    }
+  }
+  return out
+    .sort((a, b) => b.gain - a.gain || a.champId.localeCompare(b.champId))
+    .slice(0, limit)
+    .map(({ gain: _gain, ...rest }) => rest);
+}
+
+/** Final levels played often enough to compare (share ≥ 10% and this many boards) */
+export const END_LEVEL_MIN_SHARE = 10;
+export const END_LEVEL_MIN_BOARDS = 15;
+
+export interface EndLevelAdvice {
+  /** Level most boards end on */
+  common: LevelBoardStat;
+  /** Level with the best avg place among the common ones (may equal `common`) */
+  best: LevelBoardStat;
+}
+
+export function endLevelAdvice(levelBoards: LevelBoardStat[] | undefined): EndLevelAdvice | null {
+  const usable = (levelBoards ?? []).filter((l) => l.share >= END_LEVEL_MIN_SHARE && l.games >= END_LEVEL_MIN_BOARDS);
+  if (usable.length === 0) return null;
+  const common = [...usable].sort((a, b) => b.share - a.share || a.level - b.level)[0];
+  const best = [...usable].sort((a, b) => a.avgPlace - b.avgPlace || a.level - b.level)[0];
+  return { common, best };
+}
+
+export interface CapAddition {
+  champId: string;
+  level: number;
+}
+
+/**
+ * Units players add when they level past the comp's lineup: taken from the lineups they really end on at
+ * the higher levels. A level's lineup only counts when it keeps every unit of the comp's lineup (an
+ * extension of this comp, not a different board), and a unit is listed once, at the lowest level it shows.
+ */
+export function capAdditionsFromLevelBoards(
+  lineup: readonly string[],
+  levelBoards: LevelBoardStat[] | undefined,
+  limit = 3
+): CapAddition[] {
+  if (!levelBoards?.length || lineup.length === 0) return [];
+  const base = new Set(lineup);
+  const out: CapAddition[] = [];
+  const seen = new Set<string>();
+  for (const lv of [...levelBoards].sort((a, b) => a.level - b.level)) {
+    if (lv.level <= lineup.length) continue;
+    for (const v of lv.variants) {
+      const kept = v.units.filter((id) => base.has(id)).length;
+      if (kept < base.size) continue;
+      for (const id of v.units) {
+        if (base.has(id) || seen.has(id)) continue;
+        seen.add(id);
+        out.push({ champId: id, level: lv.level });
+      }
+    }
+  }
+  return out.slice(0, limit);
+}
+
+export interface HolderItems {
+  /** Holder weight: the main carry counts more than a utility holder */
+  weight: number;
+  items: string[];
+}
+
+/**
+ * Carousel order from the items the comp's holders really build: each finished item's components,
+ * weighted by holder, most needed first. `compositionOf` returns [] for a component or unknown id.
+ */
+export function carouselFromHolders(
+  holders: HolderItems[],
+  compositionOf: (itemId: string) => string[],
+  limit = 4
+): string[] {
+  const score = new Map<string, number>();
+  for (const h of holders) {
+    for (const it of h.items) {
+      for (const comp of compositionOf(it)) score.set(comp, (score.get(comp) ?? 0) + h.weight);
+    }
+  }
+  return [...score.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([id]) => id);
+}
+
+/**
+ * What an augment is tied to, read from its id: Set 19 trait augments are `DA_<Trait>19_<Name>` (trait
+ * `DA_<Trait>19`), hero augments `DA_<Champ>19_<Name>` (unit `DA_<Champ>19`).
+ */
+export function augmentOwnerId(
+  augmentId: string,
+  isTrait: (id: string) => boolean,
+  isUnit: (id: string) => boolean
+): { kind: 'trait' | 'unit'; id: string } | null {
+  const m = /^(DA_[A-Za-z]+\d{2})_/.exec(augmentId);
+  if (!m) return null;
+  if (isTrait(m[1])) return { kind: 'trait', id: m[1] };
+  if (isUnit(m[1])) return { kind: 'unit', id: m[1] };
+  return null;
+}
+
+export type CompAugmentReason = 'pick' | 'trait' | 'unit';
+
+/**
+ * The comp's augments: its listed picks first, then every augment tied to one of its active traits or
+ * its units. Never generic augments the comp has no link to.
+ */
+export function augmentsForComp(
+  picks: readonly string[],
+  allAugmentIds: readonly string[],
+  activeTraitIds: ReadonlySet<string>,
+  unitIds: ReadonlySet<string>,
+  ownerOf: (augmentId: string) => { kind: 'trait' | 'unit'; id: string } | null,
+  limit = 8
+): Array<{ id: string; reason: CompAugmentReason; ownerId?: string }> {
+  const out: Array<{ id: string; reason: CompAugmentReason; ownerId?: string }> = [];
+  const seen = new Set<string>();
+  const known = new Set(allAugmentIds);
+  for (const id of picks) {
+    if (!known.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    const owner = ownerOf(id);
+    out.push({ id, reason: 'pick', ...(owner ? { ownerId: owner.id } : {}) });
+  }
+  for (const id of allAugmentIds) {
+    if (seen.has(id)) continue;
+    const owner = ownerOf(id);
+    if (!owner) continue;
+    if (owner.kind === 'trait' ? !activeTraitIds.has(owner.id) : !unitIds.has(owner.id)) continue;
+    seen.add(id);
+    out.push({ id, reason: owner.kind, ownerId: owner.id });
+  }
+  return out.slice(0, limit);
+}
+
+/** Guide lines that only repeat the leveling timeline or the carousel row (shown as their own sections) */
+export function isGeneratedGuideLine(line: string): boolean {
+  return /^(Lên cấp|Ưu tiên đồ|Leveling|Item priority)\s*:/i.test(line.trim()) || line.includes(' @ ');
+}

@@ -471,13 +471,14 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
                   </div>
                 </div>
 
-                {/* Level 9 Cap Unit Recommendations */}
+                {/* Units players add past the lineup (from their real level 9/10 boards) */}
+                {lv9CapUnits.length > 0 && (
                 <div className="p-4">
                   <div className="text-[11px] font-bold text-[#D4A853] mb-2">
                     {t('comps.drawer.lv9Cap')}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {lv9CapUnits.map(({ champ, sharedTrait }) => (
+                    {lv9CapUnits.map(({ champ, sharedTrait, level }) => (
                       <div
                         key={champ.apiName}
                         className="bg-[#111318] rounded-[6px] p-2 flex items-center gap-2 min-w-0"
@@ -492,7 +493,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
                             className="text-xs font-bold text-white truncate max-w-[96px]"
                             title={locName(champ)}
                           >
-                            {locName(champ)}
+                            {level ? `${tx('Lv', 'Cấp')} ${level} · ` : ''}{locName(champ)}
                           </div>
                           {sharedTrait && (
                             <div
@@ -516,6 +517,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
                     ))}
                   </div>
                 </div>
+                )}
               </div>
             </div>
           )}

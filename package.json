@@ -37,7 +37,8 @@
     "test:observed-lineup": "esbuild scripts/test-observed-lineup.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-observed-lineup.mjs && node --test .cache/test-observed-lineup.mjs",
     "test:rebuild-schedule": "esbuild scripts/test-rebuild-schedule.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-rebuild-schedule.mjs && node --test .cache/test-rebuild-schedule.mjs",
     "test:headline-picks": "esbuild scripts/test-comp-headline-picks.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-comp-headline-picks.mjs && node --test .cache/test-comp-headline-picks.mjs",
-    "test:comp-name-tidy": "esbuild scripts/test-comp-name-tidy.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-comp-name-tidy.mjs && node --test .cache/test-comp-name-tidy.mjs"
+    "test:comp-name-tidy": "esbuild scripts/test-comp-name-tidy.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-comp-name-tidy.mjs && node --test .cache/test-comp-name-tidy.mjs",
+    "test:comp-guide-facts": "esbuild scripts/test-comp-guide-facts.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-comp-guide-facts.mjs && node --test .cache/test-comp-guide-facts.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",

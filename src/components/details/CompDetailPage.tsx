@@ -8,7 +8,6 @@ import { ChampionImage } from '../common/ChampionImage';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import {
-  augmentById,
   calculateSynergies,
   champById,
   itemById,
@@ -16,21 +15,17 @@ import {
   resolveCanonicalItemId,
   tftData,
 } from '../../data/gameData';
-import { onActiveSetChange } from '../../data/set-registry';
 import { getAcademyCompPreset } from '../../data/roll-academy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildRollAcademyLink } from '../../lib/seo/roll-academy-link';
 import type {
-  ActiveTrait,
-  Augment,
   BoardUnit,
   Champion,
   ItemComboStat,
   MetaComp,
   PlaystyleTag,
   TftItem,
-  UnitPresence,
 } from '../../types/tft';
 import { buildOgImageUrl, fetchMetaComps } from '../../utils/apiClient';
 import { encodeBoardState, encodeRiotTeamCode } from '../../utils/boardCodec';
@@ -41,7 +36,7 @@ import { EntityLink } from '../common/EntityLink';
 import { ItemIcon, type ItemIconProps } from '../common/ItemIcon';
 import { TftGoldCoinIcon, TftStatIcon } from '../common/TftIcons';
 import { CheckIcon, ChevronIcon, CloseIcon, CopyIcon, ImportIcon } from '../common/ui-icons';
-import { AugmentTooltipTrigger, HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
+import { HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import {
   AP_CORE_ITEM_IDS,
@@ -60,6 +55,9 @@ import { placeColor, deltaColor, EstimatedTag, PlaceBars, SectionHead, StatBlock
 import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
 import { hasObservedSample } from '../../lib/observed-stats';
+import { suggestLv9CapUnits } from '../comps/comp-detail-data';
+import { carouselFromHolders, isGeneratedGuideLine } from '../../lib/comp-guide-facts';
+import { CompAugmentList, CompEndLevels, CompGamePlan, CompStarTable } from './comp-guide-sections';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -82,9 +80,9 @@ const ItemIconLink: React.FC<{ itemId: string; size?: ItemIconProps['size'] }> =
   ) : null;
 
 interface CompRoleAssignment {
-  roleKey: 'primaryCarry' | 'mainTank' | 'duoCarry' | 'support';
-  priorityRank: 1 | 2 | 3 | 4;
   roleTitle: string;
+  /** Carousel weight of this holder's items: main carry 3, main tank 2, others 1 */
+  weight: number;
   unit: BoardUnit;
   champ: Champion;
   bisCombos: ItemComboStat[];
@@ -102,9 +100,6 @@ interface EconomyCheckpoint {
   action: string;
 }
 
-// Unlock-only champions never show in the shop on their own, so they are not a "just add one" suggestion
-const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon && !c.unlockCondition);
-
 /** Level a champion's unlock quest needs ("Req. Lvl 7 - …"), 0 when it has no level gate, -1 when it is not locked. */
 function unlockLevelOf(champId: string): number {
   const c = champById.get(champId);
@@ -119,10 +114,6 @@ const fitsMidgame = (champId: string) => {
   const c = champById.get(champId);
   return !!c && unlockLevelOf(champId) < 7 && c.cost <= 5 && c.slots !== 2;
 };
-let FIVE_COST_CHAMPS = fiveCostChamps();
-onActiveSetChange(() => {
-  FIVE_COST_CHAMPS = fiveCostChamps();
-});
 
 // Flat UI: blocks are separated by fill and small gaps, never by neutral borders or shadows.
 const CARD = 'rounded-[10px] bg-[#181B22] p-4';
@@ -137,13 +128,6 @@ const TOGGLE_BASE =
   'h-7 px-2.5 rounded-[8px] text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 cursor-pointer';
 const TOGGLE_ON = 'bg-[#2B303C] text-[#F3F4F6]';
 const TOGGLE_OFF = 'bg-[#1F222B] hover:bg-[#262A34] text-[#E5E7EB]';
-
-/** Augment tier label colour: silver grey, gold amber, prismatic light. */
-function augLevelColor(level: number): string {
-  if (level === 3) return 'text-[#E5E7EB]';
-  if (level === 2) return 'text-[#F5A623]';
-  return 'text-[#9CA3AF]';
-}
 
 const Dash: React.FC = () => <span className="font-mono-num text-[#848B98]">—</span>;
 
@@ -162,14 +146,6 @@ const MonoNums: React.FC<{ text: string }> = ({ text }) => (
   </>
 );
 
-/** One bullet of the game plan. */
-const PlanLine: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <li className="flex items-start gap-2 text-xs leading-relaxed text-[#D1D5DB]">
-    <span aria-hidden="true" className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#848B98]" />
-    <span>{children}</span>
-  </li>
-);
-
 /** Collapsed-by-default block for secondary info. */
 const Fold: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <details className="group rounded-[10px] bg-[#181B22]">
@@ -182,28 +158,6 @@ const Fold: React.FC<{ title: string; children: React.ReactNode }> = ({ title, c
     <div className="px-4 pb-4">{children}</div>
   </details>
 );
-
-/** Units on a share of this comp's observed boards: portrait with the percentage under it. */
-const UnitShareRow: React.FC<{ label: string; hint: string; units: UnitPresence[] }> = ({ label, hint, units }) => {
-  if (units.length === 0) return null;
-  return (
-    <div className={`${WELL} p-2.5`}>
-      <HintTooltip title={label} text={hint}>
-        <span className="cursor-help text-xs font-semibold text-[#F3F4F6]">{label}</span>
-      </HintTooltip>
-      <div className="mt-2 flex flex-wrap gap-x-2 gap-y-2.5">
-        {units.map((u) => (
-          <div key={u.champId} className="flex w-9 flex-col items-center">
-            <ChampPortrait champId={u.champId} size="xs" />
-            <span className="mt-1 font-mono-num text-[11px] font-semibold leading-none text-[#D1D5DB]">
-              {Math.round(u.share)}%
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 /** Share image preview, opened from the Share action so it stays out of the page flow. */
 const ShareImageDialog: React.FC<{
@@ -265,17 +219,6 @@ const ShareImageDialog: React.FC<{
     document.body
   );
 };
-
-const UTILITY_SUPPORT_ITEMS = [
-  'TFT_Item_Morellonomicon',
-  'TFT_Item_StatikkShiv',
-  'TFT_Item_IonicSpark',
-  'TFT_Item_Redemption',
-  'TFT_Item_RedBuff',
-  'TFT_Item_SpectralGauntlet',
-  'TFT_Item_AdaptiveHelm',
-  'TFT_Item_FrozenHeart',
-];
 
 const VI_DIACRITIC_RE =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -538,40 +481,6 @@ function buildThreeStageBoards(comp: MetaComp): {
   };
 }
 
-function suggestLv9CapUnits(comp: MetaComp, synergies: ActiveTrait[]): Champion[] {
-  const placedIds = new Set(comp.units.map((u) => u.champId));
-  const synergyByTrait = new Map<string, ActiveTrait>(synergies.map((s) => [s.trait.name, s]));
-  const hasRiftbeast = synergyByTrait.has('Quái Rừng');
-
-  const utilityBonus: Record<string, number> = {
-    DA_18_Ivern: 18,
-    DA_Taric18: 16,
-    DA_Lux18_Base: 15,
-    DA_18_Maokai: 13,
-    DA_18_Alune: 12,
-    DA_18_GnarSmall: 10,
-    DA_18_Kennen: 10,
-    DA_18_Ashe: 10,
-  };
-
-  const scored = FIVE_COST_CHAMPS.filter((c) => !placedIds.has(c.apiName)).map((c) => {
-    let score = utilityBonus[c.apiName] ?? 6;
-
-    if (c.apiName === 'DA_18_ElderDragon') score += hasRiftbeast ? 52 : -30;
-
-    for (const tName of c.traits) {
-      const syn = synergyByTrait.get(tName);
-      if (!syn) continue;
-      score += syn.nextBreakpoint !== null && syn.count + 1 >= syn.nextBreakpoint ? 40 : 22;
-    }
-
-    return { champ: c, score };
-  });
-
-  scored.sort((a, b) => b.score - a.score || a.champ.avgPlace - b.champ.avgPlace);
-  return scored.slice(0, 3).map(({ champ }) => champ);
-}
-
 /** "12%" / "<1%": a build's share of the boards it was counted in */
 function shareLabel(games: number, base: number): string {
   const pct = (games / Math.max(1, base)) * 100;
@@ -590,34 +499,17 @@ function buildUnitBisTrios(
   // Full 3-item builds first (a 2-item entry is a build caught half-way), then the rest; a build seen on
   // fewer than 3 boards is noise ("5.38 ▼1.29" off two games) unless nothing better exists
   const ordered = [...observed].sort((a, b) => Number(b.items.length >= 3) - Number(a.items.length >= 3));
+  // Past the first, a build needs 1% of the analysed boards (and at least 3): "1.33 ▲3.14" off three
+  // games on a unit that rarely holds items is noise, not a build
+  const minGames = Math.max(3, Math.round((comp.analysedBoards ?? 0) * 0.01));
   for (const entry of ordered) {
     const items = known(entry.items);
     if (items.length === 0) continue;
-    if (entry.games < 3 && bisCombos.length > 0) continue;
+    if (entry.games < minGames && bisCombos.length > 0) continue;
     bisCombos.push({ ...entry, items });
     if (bisCombos.length >= 3) break;
   }
   return { bisCombos, bisGuideItems: bisCombos.length === 0 ? known(unit.items) : [] };
-}
-
-function buildSupportReplacements(unit: BoardUnit, limit = 4): TftItem[] {
-  const equipped = new Set(unit.items.map(resolveCanonicalItemId));
-  const champ = champById.get(unit.champId);
-  const candidates = [
-    ...UTILITY_SUPPORT_ITEMS,
-    ...(champ?.recommendedItems || []).map(resolveCanonicalItemId),
-  ];
-  const out: TftItem[] = [];
-  const seen = new Set<string>();
-  for (const id of candidates) {
-    if (equipped.has(id) || seen.has(id)) continue;
-    const it = itemById.get(id);
-    if (!it || it.category === 'component') continue;
-    seen.add(it.apiName);
-    out.push(it);
-    if (out.length >= limit) break;
-  }
-  return out;
 }
 
 function templateCheckpoints(playstyle: PlaystyleTag): EconomyCheckpoint[] {
@@ -709,22 +601,6 @@ function buildSixCheckpoints(comp: MetaComp): EconomyCheckpoint[] {
       action: t?.action ?? tx('Level to {n}.', 'Lên cấp {n}.', { n }),
     };
   });
-}
-
-function getRecommendedAugments(comp: MetaComp): Augment[] {
-  const result: Augment[] = [];
-  const seen = new Set<string>();
-
-  for (const id of comp.bestAugments) {
-    const aug = augmentById.get(id);
-    if (aug && !seen.has(aug.apiName)) {
-      seen.add(aug.apiName);
-      result.push(aug);
-    }
-  }
-
-  // Only the comp's own augments: never pad tiers with generic picks unrelated to the comp
-  return result.sort((a, b) => a.tierLevel - b.tierLevel || a.avgPlace - b.avgPlace).slice(0, 6);
 }
 
 function buildScoutingMatchupChecklist(
@@ -913,101 +789,49 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     [comp]
   );
 
+  // Units players add past the lineup, from their real level 9/10 boards
   const lv9CapUnits = useMemo(
-    () => (comp ? suggestLv9CapUnits(comp, finalSynergies) : []),
-    [comp, finalSynergies]
+    () => (comp ? suggestLv9CapUnits(comp, finalSynergies, lang) : []),
+    [comp, finalSynergies, lang]
   );
+  const activeTraitIds = useMemo(() => new Set(finalSynergies.map((s) => s.trait.apiName)), [finalSynergies]);
 
-  // Unit-by-Unit Itemization Priority & BiS Delta Matrix (Primary Carry, Main Tank, Duo Carry, Support)
+  // One row per unit that really holds items on this comp's boards (the lineup's items come from them):
+  // main carry, main tank, then the other holders. A unit without items is not an item row.
   const roleMatrixRows = useMemo((): CompRoleAssignment[] => {
     if (!comp) return [];
-    const usedIds = new Set<string>();
-    const rows: CompRoleAssignment[] = [];
-
-    const pCarry = coreRoles.primaryCarry;
-    const pCarryChamp = pCarry ? champById.get(pCarry.champId) : undefined;
-    if (pCarry && pCarryChamp) {
-      usedIds.add(pCarry.champId);
-      rows.push({
-        roleKey: 'primaryCarry',
-        priorityRank: 1,
-        roleTitle: tx('Primary carry', 'Chủ lực chính'),
-        unit: pCarry,
-        champ: pCarryChamp,
-        ...buildUnitBisTrios(comp, pCarry),
-        replacements: suggestCarryAltItems(pCarry, pCarryChamp, 4),
-      });
-    }
-
-    const pTank = coreRoles.primaryTank;
-    const pTankChamp = pTank ? champById.get(pTank.champId) : undefined;
-    if (pTank && pTankChamp && !usedIds.has(pTank.champId)) {
-      usedIds.add(pTank.champId);
-      rows.push({
-        roleKey: 'mainTank',
-        priorityRank: 2,
-        roleTitle: tx('Main tank', 'Chống chịu chính'),
-        unit: pTank,
-        champ: pTankChamp,
-        ...buildUnitBisTrios(comp, pTank),
-        replacements: suggestTankAltItems(pTank, 4),
-      });
-    }
-
-    const remainingForDuo = comp.units
-      .filter((u) => !usedIds.has(u.champId) && champById.has(u.champId))
+    const carryId = coreRoles.primaryCarry?.champId;
+    const tankId = coreRoles.primaryTank?.champId;
+    const holders = comp.units
+      .filter((u) => u.items.length > 0 && champById.has(u.champId))
       .sort((a, b) => {
-        const ca = champById.get(a.champId)!;
-        const cb = champById.get(b.champId)!;
-        const score = (u: BoardUnit, ch: Champion) => {
-          const nonTankItems = u.items.filter(
-            (id) => !PURE_TANK_ITEM_IDS.has(resolveCanonicalItemId(id))
-          ).length;
-          const roleBonus = ch.role !== 'Tank' ? 20 : 0;
-          return nonTankItems * 12 + roleBonus + ch.cost * 3 + (u.stars === 3 ? 10 : 0);
-        };
-        return score(b, cb) - score(a, ca);
+        const rank = (u: BoardUnit) => (u.champId === carryId ? 0 : u.champId === tankId ? 1 : 2);
+        return (
+          rank(a) - rank(b) ||
+          b.items.length - a.items.length ||
+          (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0)
+        );
       });
-
-    const duoUnit = remainingForDuo[0];
-    const duoChamp = duoUnit ? champById.get(duoUnit.champId) : undefined;
-    if (duoUnit && duoChamp) {
-      usedIds.add(duoUnit.champId);
-      rows.push({
-        roleKey: 'duoCarry',
-        priorityRank: 3,
-        roleTitle: tx('Duo carry', 'Phụ sát thương'),
-        unit: duoUnit,
-        champ: duoChamp,
-        ...buildUnitBisTrios(comp, duoUnit),
-        replacements: suggestCarryAltItems(duoUnit, duoChamp, 4),
-      });
-    }
-
-    const remainingForSupport = comp.units
-      .filter((u) => !usedIds.has(u.champId) && champById.has(u.champId))
-      .sort((a, b) => {
-        const ca = champById.get(a.champId)!;
-        const cb = champById.get(b.champId)!;
-        return b.items.length * 10 + cb.cost * 3 - (a.items.length * 10 + ca.cost * 3);
-      });
-
-    const supUnit = remainingForSupport[0];
-    const supChamp = supUnit ? champById.get(supUnit.champId) : undefined;
-    if (supUnit && supChamp) {
-      usedIds.add(supUnit.champId);
-      rows.push({
-        roleKey: 'support',
-        priorityRank: 4,
-        roleTitle: tx('Support and utility', 'Hỗ trợ và hiệu ứng'),
-        unit: supUnit,
-        champ: supChamp,
-        ...buildUnitBisTrios(comp, supUnit),
-        replacements: buildSupportReplacements(supUnit, 4),
-      });
-    }
-
-    return rows;
+    return holders.map((unit) => {
+      const champ = champById.get(unit.champId)!;
+      const isCarry = unit.champId === carryId;
+      const isTank = unit.champId === tankId;
+      const tanky = isTank || champ.role === 'Tank' || unit.items.every((id) => PURE_TANK_ITEM_IDS.has(resolveCanonicalItemId(id)));
+      return {
+        roleTitle: isCarry
+          ? tx('Primary carry', 'Chủ lực chính')
+          : isTank
+            ? tx('Main tank', 'Chống chịu chính')
+            : tanky
+              ? tx('Second tank', 'Chống chịu phụ')
+              : tx('Second carry', 'Phụ sát thương'),
+        weight: isCarry ? 3 : isTank ? 2 : 1,
+        unit,
+        champ,
+        ...buildUnitBisTrios(comp, unit),
+        replacements: tanky ? suggestTankAltItems(unit, 4) : suggestCarryAltItems(unit, champ, 4),
+      };
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [comp, coreRoles, lang]);
 
@@ -1017,10 +841,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     [comp, lang]
   );
 
-  const recommendedAugments = useMemo(
-    () => (comp ? getRecommendedAugments(comp) : []),
-    [comp]
-  );
   const scoutingChecklist = useMemo(
     () =>
       comp
@@ -1059,11 +879,16 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     return current && !top.includes(current) ? [...top, current] : top;
   }, [comps, comp]);
 
-  // Carousel order: each component with the finished items of this comp it builds into
+  // Carousel order: the components the holders' real items are built from (main carry first), each with
+  // the finished items of this comp it goes into. The guide's list only when no holder has items.
   const carouselPlan = useMemo(() => {
     if (!comp) return [];
+    const fromHolders = carouselFromHolders(
+      roleMatrixRows.map((r) => ({ weight: r.weight, items: r.unit.items.map(resolveCanonicalItemId) })),
+      (id) => (itemById.get(id)?.composition ?? []).map(resolveCanonicalItemId).filter((c) => itemById.has(c))
+    );
     const plan: Array<{ itemId: string; buildsInto: string[] }> = [];
-    for (const rawId of comp.carouselPriority) {
+    for (const rawId of fromHolders.length > 0 ? fromHolders : comp.carouselPriority) {
       const normId = resolveCanonicalItemId(rawId);
       const item = itemById.get(normId);
       if (!item) continue;
@@ -1079,7 +904,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       plan.push({ itemId: item.apiName, buildsInto: buildsInto.slice(0, 3) });
     }
     return plan;
-  }, [comp]);
+  }, [comp, roleMatrixRows]);
 
   const stageBoardGoldCost = useMemo(
     () => calculateBoardGoldCost(displayedBoard),
@@ -1106,7 +931,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
   const observed = hasObservedSample(comp);
   const goldWord = tx('gold', 'vàng');
-  const hasPresence = observed && ((comp.coreUnits?.length ?? 0) > 0 || (comp.flexUnits?.length ?? 0) > 0);
 
   const siblingOptions: TftSelectOption<string>[] = siblingComps.map((sib) => {
     const name = getCompLocalizedBundle(sib, lang).name;
@@ -1312,10 +1136,15 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
               {lv9CapUnits.length > 0 && (
                 <div>
-                  <h2 className={SECTION_TITLE}>{tx('Add at level 9', 'Thêm ở cấp 9')}</h2>
-                  <div className="mt-2 flex items-center gap-1.5">
-                    {lv9CapUnits.map((champ) => (
-                      <ChampPortrait key={champ.apiName} champId={champ.apiName} size="xs" />
+                  <h2 className={SECTION_TITLE}>{tx('Add when you level up', 'Thêm khi lên cấp')}</h2>
+                  <div className="mt-2 flex flex-wrap items-start gap-3">
+                    {lv9CapUnits.map(({ champ, level }) => (
+                      <div key={champ.apiName} className="flex w-[52px] flex-col items-center gap-1">
+                        <ChampPortrait champId={champ.apiName} size="xs" />
+                        <span className="whitespace-nowrap text-[12px] text-[#8B919C]">
+                          {tx('Lv', 'Cấp')} <span className="font-mono-num">{level ?? 9}</span>
+                        </span>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -1334,7 +1163,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
               {roleMatrixRows.map((row) => (
                 <div
                   key={row.unit.champId}
-                  className={`${WELL} grid gap-x-5 gap-y-2 p-2 sm:grid-cols-[190px_minmax(0,1fr)] sm:items-center`}
+                  className={`${WELL} grid gap-x-5 gap-y-2 p-2 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <ChampPortrait champId={row.unit.champId} stars={row.unit.stars} size="xs" />
@@ -1350,7 +1179,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-10 gap-y-2">
                     <div className="space-y-1.5">
                       {row.bisCombos.length === 0 && row.bisGuideItems.length === 0 && <Dash />}
                       {row.bisGuideItems.length > 0 && (
@@ -1433,24 +1262,21 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         </section>
       )}
 
-      {/* Core / flex units, from the comp's observed boards */}
-      {hasPresence && (
-        <section className={CARD}>
-          <SectionHead lang={lang} title={tx('Core and swappable units', 'Tướng chính và tướng có thể thay')} />
-          <div className="mt-3 grid gap-1.5 md:grid-cols-2">
-            <UnitShareRow
-              label={tx('Core', 'Tướng chính')}
-              hint={tx('On at least 80% of boards', 'Có trong từ 80% đội hình trở lên')}
-              units={comp.coreUnits ?? []}
-            />
-            <UnitShareRow
-              label={tx('Swappable', 'Có thể thay')}
-              hint={tx('On 30% to 80% of boards', 'Có trong 30% đến 80% đội hình')}
-              units={comp.flexUnits ?? []}
-            />
-          </div>
-        </section>
-      )}
+      {/* How to play (facts from ranked boards + the guide's own lines) beside the units' star levels;
+          either one alone takes the full width */}
+      <div className="grid items-start gap-3 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2">
+        <div className="space-y-3">
+          <CompGamePlan
+            comp={comp}
+            whenToPlay={localized.whenToPlay}
+            notes={localized.guide.filter((line) => !isGeneratedGuideLine(line))}
+            capUnits={lv9CapUnits}
+          />
+          {/* The comp's augments (guide picks + its traits' and units' augments) */}
+          <CompAugmentList comp={comp} activeTraitIds={activeTraitIds} singleColumn={observed} />
+        </div>
+        {observed && <CompStarTable comp={comp} />}
+      </div>
 
       {/* Items whose ranked boards place clearly better: "+1 bậc khi có X" */}
       <CompItemBoostsSection comp={comp} className={CARD} />
@@ -1458,7 +1284,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       {/* Leveling plan as a short stage timeline; the action text sits in each tile's hint */}
       <section className={CARD}>
         <SectionHead lang={lang} title={tx('Leveling plan', 'Lộ trình lên cấp')} estimated />
-        <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
           {checkpoints.map((cp) => (
             <HintTooltip
               key={cp.stage}
@@ -1486,62 +1312,13 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             </HintTooltip>
           ))}
         </div>
+        {observed && (comp.levelBoards?.length ?? 0) > 0 && (
+          <div className="mt-4 max-w-[560px]">
+            <CompEndLevels levelBoards={comp.levelBoards!} />
+          </div>
+        )}
       </section>
 
-      {/* Augments and the short game plan */}
-      <div className="grid gap-3 lg:grid-cols-12">
-        {recommendedAugments.length > 0 && (
-          <section className={`${CARD} lg:col-span-7`}>
-            <SectionHead lang={lang} title={t('comps.drawer.augments')} />
-            <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
-              {recommendedAugments.map((aug) => (
-                <AugmentTooltipTrigger key={aug.apiName} augmentId={aug.apiName} className="block">
-                  <EntityLink
-                    kind="augment"
-                    id={aug.apiName}
-                    className={`${WELL} group flex cursor-pointer items-center gap-2.5 p-2`}
-                  >
-                    <img
-                      data-tooltip-hotspot
-                      src={aug.icon}
-                      alt={locName(aug)}
-                      className="h-8 w-8 shrink-0 rounded-[6px] bg-[#181B22] object-cover"
-                    />
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-[#F3F4F6]">{locName(aug)}</div>
-                      <div className={`text-[11px] font-medium ${augLevelColor(aug.tierLevel)}`}>
-                        {t(`aug.level.${aug.tierLevel}` as const)}
-                      </div>
-                    </div>
-                  </EntityLink>
-                </AugmentTooltipTrigger>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className={`${CARD} ${recommendedAugments.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'}`}>
-          <SectionHead lang={lang} title={tx('Game plan', 'Hướng dẫn chơi')} />
-          <div className="mt-3 space-y-3">
-            <div>
-              <div className={LABEL}>{tx('When to play', 'Khi nào nên chơi')}</div>
-              <ul className="mt-1.5 space-y-1">
-                {localized.whenToPlay.map((cond, idx) => (
-                  <PlanLine key={idx}>{cond}</PlanLine>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <div className={LABEL}>{tx('Stage by stage', 'Lộ trình theo vòng')}</div>
-              <ul className="mt-1.5 space-y-1">
-                {localized.guide.map((step, idx) => (
-                  <PlanLine key={idx}>{step}</PlanLine>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      </div>
 
       {/* Secondary, collapsed */}
       {placeBuckets && (

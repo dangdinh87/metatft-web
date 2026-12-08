@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { DisabledAugmentNote } from '../common/disabled-augment-note';
 import { regionName } from '../Navbar';
 import { useTrackLiveLoad } from './detail-live-loading';
@@ -26,6 +26,7 @@ import type {
 } from '../../types/tft';
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import { fetchAugmentStages } from '../../lib/stats/insights-client';
+import { augmentOwner } from './comp-guide-sections';
 import type { AugmentStageInsight, AugmentStageStat } from '../../lib/stats/insights-types';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
@@ -141,6 +142,8 @@ function detectLinkedTrait(aug: Augment): Trait | undefined {
   return undefined;
 }
 
+const OFFERED_COLS: Record<number, string> = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3' };
+
 interface StageEvaluation {
   stage: '2-1' | '3-2' | '4-2';
   offered: boolean;
@@ -226,9 +229,21 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
     [aug]
   );
 
-  const linkedTrait = useMemo(
-    () => (aug ? detectLinkedTrait(aug) : undefined),
-    [aug]
+  // Set 19 trait and hero augments name their owner in the id (DA_KDA19_…, DA_Elise19_…); older ids fall
+  // back to finding a trait name in the text
+  const owner = useMemo(() => (aug ? augmentOwner(aug.apiName) : null), [aug]);
+  const linkedTrait = useMemo(() => {
+    if (!aug) return undefined;
+    if (owner?.kind === 'trait') return tftData.traits.find((tr) => tr.apiName === owner.id);
+    return owner ? undefined : detectLinkedTrait(aug);
+  }, [aug, owner]);
+  const linkedUnit = owner?.kind === 'unit' ? champById.get(owner.id) : undefined;
+
+  // Stages it is offered at ([] = every stage); advice that names another stage does not apply
+  const offeredStages = useMemo(() => (aug?.stages?.length ? new Set<string>(aug.stages) : null), [aug]);
+  const appliesToOffered = useCallback(
+    (text: string) => !offeredStages || (text.match(/\b[2-6]-[1-7]\b/g) ?? []).every((st) => offeredStages.has(st)),
+    [offeredStages]
   );
 
   // Observed stats only. Riot's match API does not report augments, so usually there are none and the
@@ -408,55 +423,32 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
   }, [catKey, linkedTrait, locName, lang]);
 
-  // Best Meta Comps for This Augment
+  // Comps tied to this augment: the guide picks it, it belongs to one of the comp's active traits, or to
+  // one of its units. No padding with unrelated top comps.
   const bestCompsForAugment = useMemo(() => {
     if (!aug) return [];
-    const results: Array<{ comp: MetaComp; isDirectBis: boolean }> = [];
+    const results: Array<{ comp: MetaComp; reason: 'pick' | 'trait' | 'unit' }> = [];
     const seen = new Set<string>();
-
-    // 1. Direct bestAugments match
-    for (const mc of comps) {
-      if (mc.bestAugments.includes(aug.apiName)) {
-        seen.add(mc.id);
-        results.push({ comp: mc, isDirectBis: true });
-      }
-    }
-
-    // 2. Linked trait active match
+    const byPlace = [...comps].sort((a, b) => a.avgPlace - b.avgPlace);
+    const add = (mc: MetaComp, reason: 'pick' | 'trait' | 'unit') => {
+      if (seen.has(mc.id)) return;
+      seen.add(mc.id);
+      results.push({ comp: mc, reason });
+    };
+    for (const mc of byPlace) if (mc.bestAugments.includes(aug.apiName)) add(mc, 'pick');
     if (linkedTrait) {
-      for (const mc of comps) {
-        if (seen.has(mc.id)) continue;
-        const syns = calculateSynergies(mc.units);
-        if (syns.some((s) => s.trait.apiName === linkedTrait.apiName && s.style > 0)) {
-          seen.add(mc.id);
-          results.push({ comp: mc, isDirectBis: false });
-        }
+      for (const mc of byPlace) {
+        if (calculateSynergies(mc.units).some((s) => s.trait.apiName === linkedTrait.apiName && s.style > 0)) add(mc, 'trait');
       }
     }
-
-    // 3. Category / Playstyle synergy fit
-    if (results.length < 6) {
-      const sortedComps = [...comps].sort((a, b) => a.avgPlace - b.avgPlace);
-      for (const mc of sortedComps) {
-        if (results.length >= 6) break;
-        if (seen.has(mc.id)) continue;
-        const fit =
-          catKey === 'economy'
-            ? mc.playstyle === 'Fast 9' || mc.playstyle === 'Fast 8'
-            : catKey === 'traits'
-              ? mc.tags.some((tg) => tg.includes('Ấn')) || mc.units.length >= 8
-              : catKey === 'items'
-                ? mc.units.filter((u) => u.items.length >= 2).length >= 2
-                : true;
-        if (fit) {
-          seen.add(mc.id);
-          results.push({ comp: mc, isDirectBis: false });
-        }
-      }
+    if (linkedUnit) {
+      for (const mc of byPlace) if (mc.units.some((u) => u.champId === linkedUnit.apiName)) add(mc, 'unit');
     }
-
     return results.slice(0, 6);
-  }, [aug, comps, linkedTrait, catKey]);
+  }, [aug, comps, linkedTrait, linkedUnit]);
+
+  const pickPoints = executionChecklist.pickPoints.filter(appliesToOffered);
+  const rerollPoints = executionChecklist.rerollPoints.filter(appliesToOffered);
 
   // Best Synergy Champions for This Augment: sampled pairings, plus carries of comps that list
   // this augment as a guide pick (no numbers for those)
@@ -488,8 +480,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
       }
     }
 
-    for (const { comp, isDirectBis } of bestCompsForAugment) {
-      if (!isDirectBis) continue;
+    for (const { comp, reason } of bestCompsForAugment) {
+      if (reason !== 'pick') continue;
       const carries = [...comp.units].sort((a, b) => {
         const ca = champById.get(a.champId)?.cost ?? 1;
         const cb = champById.get(b.champId)?.cost ?? 1;
@@ -537,6 +529,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
   const synergyEstimated = hasLiveSynergy && synergyChampions.some((r) => !r.live);
 
   const hasLiveStages = stageEvaluations.some((ev) => ev.live);
+  // The header already lists the stages it is offered at: no card for the ones it never appears in
+  const offeredEvaluations = stageEvaluations.filter((ev) => ev.offered);
 
   const toneColor: Record<StageEvaluation['verdictTone'], string> = {
     good: '#10B981',
@@ -721,11 +715,11 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
           }
         />
 
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-y-4 md:gap-y-0">
-          {stageEvaluations.map((ev) => (
+        <div className={`mt-4 grid grid-cols-1 gap-y-4 md:gap-y-0 ${OFFERED_COLS[offeredEvaluations.length] ?? 'md:grid-cols-3'}`}>
+          {offeredEvaluations.map((ev) => (
             <div
               key={ev.stage}
-              className={`md:px-5 md:first:pl-0 md:last:pr-0 ${ev.offered ? '' : 'opacity-70'}`}
+              className="md:px-5 md:first:pl-0 md:last:pr-0 max-w-[420px]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-semibold text-[#F3F4F6]">
@@ -757,10 +751,10 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         <div className="mt-5 pt-5 grid grid-cols-1 lg:grid-cols-2 gap-y-5 lg:gap-y-0">
           {(
             [
-              [tx('Take it when', 'Nên chốt khi'), executionChecklist.pickPoints],
-              [tx('Reroll when', 'Nên đổi lõi khi'), executionChecklist.rerollPoints],
+              [tx('Take it when', 'Nên chốt khi'), pickPoints],
+              [tx('Reroll when', 'Nên đổi lõi khi'), rerollPoints],
             ] as const
-          ).map(([title, points], col) => (
+          ).filter(([, points]) => points.length > 0).map(([title, points], col) => (
             <div key={title} className={col === 1 ? 'lg:pl-6' : 'lg:pr-6'}>
               <h3 className="text-[12px] font-semibold text-[#F3F4F6]">{title}</h3>
               <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-[#D1D5DB]">
@@ -776,16 +770,23 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         </div>
       </div>
 
-      {/* 4. Comps */}
+      {/* 4. Comps tied to the augment (guide pick, trait, unit); a generic augment says so instead */}
       <div className={SECTION}>
         <SectionHead
           lang={lang}
           title={tx('Comps that use this augment', 'Đội hình hợp với lõi này')}
-          sub={tx('Open the guide or load the board in the builder', 'Mở hướng dẫn hoặc đưa đội hình vào Xếp bài')}
+          sub={
+            bestCompsForAugment.length > 0
+              ? tx('Open the guide or load the board in the builder', 'Mở hướng dẫn hoặc đưa đội hình vào Xếp bài')
+              : tx(
+                  'A general augment: not tied to a trait or a unit, and no comp guide lists it.',
+                  'Lõi dùng chung: không gắn với tộc/hệ hay tướng nào, chưa đội hình nào chọn theo hướng dẫn.'
+                )
+          }
         />
 
         <div className="mt-2 grid grid-cols-1 xl:grid-cols-2 gap-x-8">
-          {bestCompsForAugment.map(({ comp, isDirectBis }) => {
+          {bestCompsForAugment.map(({ comp, reason }) => {
             const compTitle = locName(comp);
             const compSub = en ? comp.subtitleEn || comp.subtitle : comp.subtitle;
             return (
@@ -803,7 +804,13 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
                           {compTitle}
                         </span>
                         <span className="text-[11px] text-[#8B919C] whitespace-nowrap">
-                          {isDirectBis ? tx('Core augment', 'Lõi chủ chốt') : tx('Good fit', 'Hợp lối chơi')}
+                          {reason === 'pick'
+                            ? tx('Guide pick', 'Theo hướng dẫn')
+                            : reason === 'trait' && linkedTrait
+                              ? tx('Has {name}', 'Có tộc {name}', { name: locName(linkedTrait) })
+                              : linkedUnit
+                                ? tx('Has {name}', 'Có {name}', { name: locName(linkedUnit) })
+                                : ''}
                         </span>
                       </div>
                       <div className="text-[10px] text-[#8B919C] truncate">{compSub}</div>

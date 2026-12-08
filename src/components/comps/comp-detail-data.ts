@@ -19,6 +19,7 @@ import type {
   PlaystyleTag,
 } from '../../types/tft';
 import { parseLevelPlan } from '../../lib/comp-level-plan';
+import { capAdditionsFromLevelBoards } from '../../lib/comp-guide-facts';
 import { AP_CORE_ITEM_IDS } from './ItemBagOptimizer';
 
 /** Drawer / full-screen comp view data: level timings, item holders, positioning tip, augments. */
@@ -29,62 +30,53 @@ onActiveSetChange(() => {
   FIVE_COST_CHAMPS = fiveCostChamps();
 });
 
+/**
+ * Units to add past the comp's lineup ("Cấp 9: + Ahri"). From the lineups players really end on at the
+ * higher levels when the comp has them; comps that have them but never extend there get none. Without any
+ * level data, only a Fast 9 comp gets the 5-costs that push its active traits (a reroll comp never goes 9).
+ * The trait label is the active trait the unit adds to, if any.
+ */
 export function suggestLv9CapUnits(
   comp: MetaComp,
   synergies: ActiveTrait[],
   lang: Language
-): { champ: Champion; sharedTrait?: string }[] {
-  const placedIds = new Set(comp.units.map((u) => u.champId));
-  const synergyByTrait = new Map<string, ActiveTrait>(
-    synergies.map((s) => [s.trait.name, s])
-  );
-
-  const utilityBonus: Record<string, number> = {
-    DA_18_Ivern: 18,
-    DA_Taric18: 16,
-    DA_Lux18_Base: 14,
-    DA_18_Maokai: 13,
-    DA_18_Alune: 12,
-    DA_18_GnarSmall: 10,
-    DA_18_Kennen: 10,
-    DA_18_Ashe: 10,
-    DA_Draven18: 8,
+): { champ: Champion; sharedTrait?: string; level?: number }[] {
+  const synergyByTrait = new Map<string, ActiveTrait>(synergies.map((s) => [s.trait.name, s]));
+  const traitLabel = (c: Champion): string | undefined => {
+    let label: string | undefined;
+    for (let idx = 0; idx < c.traits.length; idx++) {
+      const syn = synergyByTrait.get(c.traits[idx]);
+      if (!syn) continue;
+      const name = lang === 'en' ? c.traitsEn?.[idx] || c.traits[idx] : c.traits[idx];
+      if (syn.nextBreakpoint !== null && syn.count + 1 >= syn.nextBreakpoint) return `${name} (${syn.nextBreakpoint})`;
+      label ??= name;
+    }
+    return label;
   };
 
-  const hasRiftbeast = synergyByTrait.has('Quái Rừng');
+  if (comp.levelBoards?.length) {
+    return capAdditionsFromLevelBoards(comp.units.map((u) => u.champId), comp.levelBoards)
+      .map(({ champId, level }) => ({ champ: champById.get(champId), level }))
+      .filter((x): x is { champ: Champion; level: number } => Boolean(x.champ && !x.champ.isSummon))
+      .map(({ champ, level }) => ({ champ, level, sharedTrait: traitLabel(champ) }));
+  }
+  if (comp.playstyle !== 'Fast 9') return [];
 
+  const placedIds = new Set(comp.units.map((u) => u.champId));
   const scored = FIVE_COST_CHAMPS.filter((c) => !placedIds.has(c.apiName)).map((c) => {
-    let score = utilityBonus[c.apiName] ?? 6;
-    let bestTrait: string | undefined;
-
-    if (c.apiName === 'DA_18_ElderDragon') {
-      score += hasRiftbeast ? 52 : -30;
-      if (hasRiftbeast) bestTrait = lang === 'en' ? 'Riftbeast' : 'Quái Rừng';
-    }
-
-    for (let idx = 0; idx < c.traits.length; idx++) {
-      const tName = c.traits[idx];
-      const tDisplay = lang === 'en' ? c.traitsEn?.[idx] || tName : tName;
+    let score = 0;
+    for (const tName of c.traits) {
       const syn = synergyByTrait.get(tName);
       if (!syn) continue;
-      if (syn.nextBreakpoint !== null && syn.count + 1 >= syn.nextBreakpoint) {
-        score += 40;
-        bestTrait = `${tDisplay} (${syn.nextBreakpoint})`;
-      } else {
-        score += 22;
-        if (!bestTrait) bestTrait = tDisplay;
-      }
+      score += syn.nextBreakpoint !== null && syn.count + 1 >= syn.nextBreakpoint ? 40 : 22;
     }
-
-    if (!bestTrait && c.traits.length > 0) {
-      bestTrait = lang === 'en' ? c.traitsEn?.[0] || c.traits[0] : c.traits[0];
-    }
-
-    return { champ: c, score, sharedTrait: bestTrait };
+    return { champ: c, score };
   });
-
-  scored.sort((a, b) => b.score - a.score || a.champ.avgPlace - b.champ.avgPlace);
-  return scored.slice(0, 3).map(({ champ, sharedTrait }) => ({ champ, sharedTrait }));
+  return scored
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score || a.champ.apiName.localeCompare(b.champ.apiName))
+    .slice(0, 3)
+    .map(({ champ }) => ({ champ, level: 9, sharedTrait: traitLabel(champ) }));
 }
 
 export function buildPositioningTip(

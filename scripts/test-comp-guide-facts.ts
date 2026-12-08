@@ -1,0 +1,93 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  augmentOwnerId,
+  augmentsForComp,
+  capAdditionsFromLevelBoards,
+  carouselFromHolders,
+  endLevelAdvice,
+  isGeneratedGuideLine,
+  starBreakpoints,
+} from '../src/lib/comp-guide-facts';
+
+test('star breakpoints: a star level that places clearly better, not one every board has', () => {
+  const out = starBreakpoints({
+    // K/DA Neeko, 08/12: Evelynn 3★ on 43% of boards, 2.94 vs 5.41 at 2★
+    Evelynn: [{ stars: 1, rate: 3.4, avgPlace: 6.25 }, { stars: 2, rate: 53.6, avgPlace: 5.41 }, { stars: 3, rate: 43, avgPlace: 2.94 }],
+    // 3★ on 88.6%: that is the comp itself, not a breakpoint; 2★ vs 1★ has too few 1★ boards
+    Neeko: [{ stars: 1, rate: 1.5, avgPlace: 4.33 }, { stars: 2, rate: 9.9, avgPlace: 5.14 }, { stars: 3, rate: 88.6, avgPlace: 4.49 }],
+    // 3★ too rare; 2★ vs 1★ is the breakpoint
+    Leona: [{ stars: 1, rate: 51.9, avgPlace: 4.82 }, { stars: 2, rate: 48, avgPlace: 2.63 }, { stars: 3, rate: 0.1, avgPlace: 1 }],
+    // gain under 0.8: not worth calling out
+    Ekko: [{ stars: 1, rate: 15.4, avgPlace: 4.2 }, { stars: 2, rate: 77, avgPlace: 3.79 }],
+  }, 1073);
+  assert.deepEqual(out.map((b) => [b.champId, b.stars]), [['Evelynn', 3], ['Leona', 2]]);
+  assert.equal(out[0].belowAvgPlace, 5.41);
+  assert.deepEqual(starBreakpoints(undefined, 1000), []);
+  // same rates on 20 boards: 3.4 boards of 3★ is not a sample
+  assert.deepEqual(starBreakpoints({ X: [{ stars: 2, rate: 83, avgPlace: 5 }, { stars: 3, rate: 17, avgPlace: 2 }] }, 20), []);
+  assert.deepEqual(starBreakpoints({ X: [{ stars: 2, rate: 83, avgPlace: 5 }, { stars: 3, rate: 17, avgPlace: 2 }] }, 0), []);
+});
+
+const lb = (level: number, share: number, avgPlace: number, variants: string[][] = [], games = 50) => ({
+  level,
+  share,
+  games,
+  avgPlace,
+  variants: variants.map((units) => ({ units, stars: units.map(() => 2 as const), games: 5, avgPlace: 4 })),
+});
+
+test('end level: the most played level and the best placing one among the common ones', () => {
+  const out = endLevelAdvice([lb(7, 29.9, 5.78), lb(8, 36, 4.1), lb(9, 15.5, 3.2), lb(10, 4, 1.5)])!;
+  assert.equal(out.common.level, 8);
+  // level 10 places best but is under 10% of boards
+  assert.equal(out.best.level, 9);
+  // a level with few boards is not compared
+  assert.equal(endLevelAdvice([lb(8, 60, 4.1), lb(9, 30, 2.0, [], 8)])!.best.level, 8);
+  assert.equal(endLevelAdvice([]), null);
+});
+
+test('cap units: only from higher-level lineups that extend this comp', () => {
+  const lineup = ['A', 'B', 'C', 'D'];
+  const out = capAdditionsFromLevelBoards(lineup, [
+    lb(4, 30, 5, [['A', 'B', 'C', 'D']]),
+    lb(5, 40, 4, [['A', 'B', 'C', 'D', 'Ahri'], ['A', 'B', 'C', 'X', 'Y']]), // second one is another board
+    lb(6, 20, 3, [['A', 'B', 'C', 'D', 'Ahri', 'Rell']]),
+  ]);
+  assert.deepEqual(out, [{ champId: 'Ahri', level: 5 }, { champId: 'Rell', level: 6 }]);
+  assert.deepEqual(capAdditionsFromLevelBoards(lineup, undefined), []);
+});
+
+test('carousel: components of the items the holders build, carry first', () => {
+  const comp: Record<string, string[]> = { JG: ['Gloves', 'Rod'], Shojin: ['Sword', 'Tear'], Warmog: ['Belt', 'Belt'] };
+  const out = carouselFromHolders(
+    [
+      { weight: 3, items: ['JG', 'Shojin'] },
+      { weight: 2, items: ['Warmog'] },
+    ],
+    (id) => comp[id] ?? []
+  );
+  assert.deepEqual(out, ['Belt', 'Gloves', 'Rod', 'Sword']);
+});
+
+test('augments: listed picks, then augments of the comp\'s traits and units, never unrelated ones', () => {
+  const traits = new Set(['DA_KDA19', 'DA_Pentakill19']);
+  const units = new Set(['DA_Neeko19', 'DA_Elise19']);
+  const owner = (id: string) => augmentOwnerId(id, (t) => traits.has(t) || t === 'DA_Jazz19', (u) => units.has(u) || u === 'DA_Sett19');
+  assert.deepEqual(owner('DA_KDA19_StarPower'), { kind: 'trait', id: 'DA_KDA19' });
+  assert.equal(owner('DA_19_AugmentedPower'), null);
+  const all = ['DA_KDA19_StarPower', 'DA_KDA19_RunningWild', 'DA_Jazz19_Solo', 'DA_Elise19_Bite', 'DA_Sett19_Pump', 'DA_19_Prism'];
+  const out = augmentsForComp(['DA_19_Prism', 'DA_KDA19_StarPower', 'missing'], all, new Set(['DA_KDA19']), units, owner);
+  assert.deepEqual(out.map((a) => [a.id, a.reason]), [
+    ['DA_19_Prism', 'pick'],
+    ['DA_KDA19_StarPower', 'pick'],
+    ['DA_KDA19_RunningWild', 'trait'],
+    ['DA_Elise19_Bite', 'unit'],
+  ]);
+});
+
+test('generated guide lines are recognised', () => {
+  assert.equal(isGeneratedGuideLine('Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-2'), true);
+  assert.equal(isGeneratedGuideLine('Ưu tiên đồ: Găng Đấu Tập'), true);
+  assert.equal(isGeneratedGuideLine('Cấp 9: bỏ Elise, vào Nunu'), false);
+});
