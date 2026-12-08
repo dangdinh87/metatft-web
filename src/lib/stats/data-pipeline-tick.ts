@@ -219,8 +219,11 @@ export const RETENTION_DAYS = 7;
 const RAW_CLEAR_PER_TICK = 300;
 /** ≤ 90 per batch so one IN list covers it (D1: 100 bound parameters per statement) */
 const DELETE_BATCH = 90;
-/** Batches per tick: 2 × 90 × 144 ticks ≈ 26k matches a day, ahead of the daily crawl cap */
-const DELETE_BATCHES_PER_TICK = 2;
+/**
+ * Batches per tick: 4 × 90 × 144 ticks ≈ 52k matches a day. 2 (≈ 26k) was level with the crawl
+ * (~28k a day on 07-08/12), so any skipped tick would have left the store growing.
+ */
+const DELETE_BATCHES_PER_TICK = 4;
 
 /**
  * Clear old raw payloads (profiles then ask Riot for those games) and delete matches past retention,

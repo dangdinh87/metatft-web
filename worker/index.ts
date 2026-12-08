@@ -1550,6 +1550,13 @@ const DEFAULT_DAILY_MATCH_CAP = 25_000;
 /** Running totals, scheduled rebuilds and retention — each step isolated so one failing never skips the rest */
 async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number): Promise<string[]> {
   await foldNewMatchesIntoDayStats(db).catch(() => 0);
+  // Retention before the rebuilds: it is small and bounded, while a rebuild can run for minutes and get cut
+  // off with the rest of the tick. After them it was skipped often enough that raw payloads 4 days old
+  // were still stored on 08/12 (it keeps 3), and its errors were swallowed.
+  const pruneProblem = await pruneOldMatches(db, now).then(
+    () => null,
+    (err: unknown) => `retention: ${err instanceof Error ? err.message : String(err)}`
+  );
   // Stale tier lists (with the last rebuild error) go into the 6-hourly cron alert instead of vanishing
   const problems = await runRebuildSchedule(db, [...SUPPORTED_REGIONS, 'GLOBAL'], now, (region, bracket) =>
     rebuildRegionAnalytics(db, region, bracket)
@@ -1558,8 +1565,7 @@ async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number
     // rebuild for 10 hours on 07-08/12 without a word. One-off rebuild errors stay out (they retry)
     .then((r) => [...r.stale, ...r.failed.filter((f) => /rebuild-state|cut off/.test(f))])
     .catch((err) => [`rebuild schedule: ${err instanceof Error ? err.message : String(err)}`]);
-  await pruneOldMatches(db, now).catch(() => undefined);
-  return problems;
+  return pruneProblem ? [pruneProblem, ...problems] : problems;
 }
 
 /**
