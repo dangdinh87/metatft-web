@@ -1,4 +1,5 @@
 import { readApiSnapshot, writeApiSnapshot } from './api-snapshots';
+import { decodeBoards, encodeBoards, encodePlayerUnits, type DecodedBoard } from './board-codec';
 import type {
   CrawlPlayerRow,
   DbParam,
@@ -24,36 +25,17 @@ export interface DbAdapter {
   batch(statements: DbStatement[]): Promise<void>;
 }
 
-/** A board as stored inside match_boards.boards_json (ParticipantRow without match_id / region) */
-type StoredBoard = Omit<ParticipantRow, 'match_id' | 'region'>;
+/** A board read back from match_boards (see board-codec.ts), with its match id and region */
+export type StoredBoardRow = DecodedBoard & { match_id: string; region: string };
 
-function toStoredBoard(p: ParticipantRow): StoredBoard {
-  return {
-    puuid: p.puuid,
-    riot_id: p.riot_id,
-    placement: p.placement,
-    level: p.level,
-    gold_left: p.gold_left,
-    damage_dealt: p.damage_dealt,
-    cluster_id: p.cluster_id,
-    augments_json: p.augments_json,
-    traits_json: p.traits_json,
-    units_json: p.units_json,
-  };
-}
-
-function expandBoards(matchId: string, region: string, boardsJson: string): ParticipantRow[] {
-  try {
-    return (JSON.parse(boardsJson) as StoredBoard[]).map((b) => ({ ...b, match_id: matchId, region }));
-  } catch {
-    return [];
-  }
+function expandBoards(matchId: string, region: string, boardsJson: string): StoredBoardRow[] {
+  return decodeBoards(boardsJson).map((b) => ({ ...b, match_id: matchId, region }));
 }
 
 /** Boards of the given matches (any order). D1 allows 100 bound parameters per statement. */
-export async function getMatchBoards(db: DbAdapter, matchIds: string[]): Promise<ParticipantRow[]> {
+export async function getMatchBoards(db: DbAdapter, matchIds: string[]): Promise<StoredBoardRow[]> {
   await db.ensureInitialized();
-  const out: ParticipantRow[] = [];
+  const out: StoredBoardRow[] = [];
   for (let i = 0; i < matchIds.length; i += 90) {
     const part = matchIds.slice(i, i + 90);
     const rows = await db.queryAll<{ match_id: string; region: string; boards_json: string }>(
@@ -139,7 +121,7 @@ export async function upsertMatchBundle(
   // See migrations/0011: ~18 billed writes per match instead of ~40 with per-board rows + indexes.
   statements.push({
     sql: 'INSERT OR REPLACE INTO match_boards (match_id, boards_json) VALUES (?, ?)',
-    params: [match.match_id, JSON.stringify(participants.map(toStoredBoard))],
+    params: [match.match_id, encodeBoards(participants)],
   });
   for (const p of participants) {
     if (!p.riot_id) continue;
@@ -156,7 +138,8 @@ export async function upsertMatchBundle(
         p.riot_id,
         p.placement,
         p.cluster_id,
-        p.units_json,
+        // Champion ids only: the player page counts them; the full board is in match_boards
+        encodePlayerUnits(p.units_json),
       ],
     });
   }
@@ -245,9 +228,9 @@ export async function getLatestPatch(db: DbAdapter, region: string, setNumber: n
 }
 
 /** A stored board plus the patch of its match (the patch-impact stats group boards by it). */
-export type ParticipantWithPatch = ParticipantRow & { patch?: string | null };
+export type ParticipantWithPatch = StoredBoardRow & { patch?: string | null };
 
-/** Matches whose boards are read per D1 query: ≤ 90 bound parameters, ~20 KB of boards_json each ≈ 2 MB */
+/** Matches whose boards are read per D1 query: ≤ 90 bound parameters, ≤ 20 KB of boards_json each ≈ 2 MB */
 const BOARD_PAGE_MATCHES = 90;
 
 /**

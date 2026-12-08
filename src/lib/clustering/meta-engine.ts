@@ -672,24 +672,18 @@ const DISCOVERED_MERGE_OVERLAP = 0.75;
 function parseStoredParticipants(rows: ParticipantWithPatch[]): ParsedBoardRecord[] {
   const out: ParsedBoardRecord[] = [];
   for (const r of rows) {
-    try {
-      const units = (r.units_json ? JSON.parse(r.units_json) : []) as StoredParticipantUnit[];
-      const traits = (r.traits_json ? JSON.parse(r.traits_json) : []) as StoredParticipantTrait[];
-      const augments = (r.augments_json ? JSON.parse(r.augments_json) : []) as string[];
-      out.push({
-        matchId: r.match_id,
-        puuid: r.puuid,
-        placement: Number(r.placement) || 8,
-        level: Number(r.level) || 8,
-        clusterId: r.cluster_id || 'live-flex',
-        patch: r.patch ?? null,
-        augments: Array.isArray(augments) ? augments : [],
-        traits: Array.isArray(traits) ? traits : [],
-        units: Array.isArray(units) ? units : [],
-      });
-    } catch {
-      // skip malformed row
-    }
+    // Already parsed by board-codec (malformed rows decode to nothing)
+    out.push({
+      matchId: r.match_id,
+      puuid: r.puuid,
+      placement: Number(r.placement) || 8,
+      level: Number(r.level) || 8,
+      clusterId: r.cluster_id || 'live-flex',
+      patch: r.patch ?? null,
+      augments: r.augments,
+      traits: r.traits,
+      units: r.units,
+    });
   }
   return out;
 }

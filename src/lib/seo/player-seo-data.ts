@@ -6,6 +6,7 @@
 import { tftData } from '../../data/gameData';
 import type { DbAdapter } from '../db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
+import { decodePlayerUnits } from '../db/board-codec';
 import { resolveMatchUnitId } from '../cdragon/sync';
 import { PLAYER_INDEX_LIMIT, PLAYER_INDEX_MIN_GAMES } from './site-config';
 
@@ -79,20 +80,12 @@ export async function loadPlayerSeoData(
       s.sum += r.placement;
       compStats.set(r.cluster_id, s);
     }
-    if (r.units_json) {
-      try {
-        const units = JSON.parse(r.units_json) as Array<{ champId?: string; isSummon?: boolean }>;
-        const seen = new Set<string>();
-        for (const u of units) {
-          if (!u.champId || u.isSummon) continue;
-          const id = resolveMatchUnitId(u.champId, tftData);
-          if (seen.has(id)) continue;
-          seen.add(id);
-          unitCounts.set(id, (unitCounts.get(id) ?? 0) + 1);
-        }
-      } catch {
-        // skip malformed rows
-      }
+    const seen = new Set<string>();
+    for (const champId of decodePlayerUnits(r.units_json)) {
+      const id = resolveMatchUnitId(champId, tftData);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      unitCounts.set(id, (unitCounts.get(id) ?? 0) + 1);
     }
   }
 
