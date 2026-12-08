@@ -117,3 +117,16 @@ test('level steps: the comp plan borrows template lines by level and reaches the
   assert.equal(planLevelSteps([], tpl, null, String).length, 4);
   assert.equal(nextStage('3-7'), '4-1');
 });
+
+import { sameCompVariants } from '../src/lib/comp-guide-facts';
+
+test('level variants: a lineup that swaps in 4+ units is another comp', () => {
+  const base = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+  const v = [
+    { units: base },
+    { units: [...base.slice(0, 8), 'Kai'] },
+    { units: ['A', 'B', 'C', 'W', 'X', 'Y', 'Z', 'Q', 'R'] },
+  ];
+  assert.deepEqual(sameCompVariants(v).map((x) => x.units.at(-1)), ['I', 'Kai']);
+  assert.deepEqual(sameCompVariants([]), []);
+});

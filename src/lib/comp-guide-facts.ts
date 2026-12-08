@@ -265,3 +265,12 @@ export function planLevelSteps(
   });
   return steps;
 }
+
+/** A level lineup this many units away from the level's most played one is another comp, not a variant */
+export const MAX_VARIANT_SWAPS = 3;
+
+/** Lineups at one level worth showing as this comp: the first, then those within MAX_VARIANT_SWAPS of it */
+export function sameCompVariants<T extends { units: string[] }>(variants: readonly T[]): T[] {
+  const first = new Set(variants[0]?.units ?? []);
+  return variants.filter((v, i) => i === 0 || v.units.filter((id) => !first.has(id)).length <= MAX_VARIANT_SWAPS);
+}

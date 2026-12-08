@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { placeExtraUnit, placeVariant, traitLine } from './comp-detail-data';
 import { motion } from 'framer-motion';
 import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
@@ -220,7 +221,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     const observed = levelStats.get(level);
     if (observed && observed.variants.length > 0) {
       const first = new Set(observed.variants[0].units);
-      return observed.variants.map((v, i) => {
+      // A lineup swapping in 4+ units is another comp that landed in this cluster: not shown as a variant
+      return sameCompVariants(observed.variants).map((v, i) => {
         const units = placeVariant(comp, v);
         // Two lineups often light the same traits: the later one names what it swaps in ("+ Ahri")
         const swapIn = i > 0 ? v.units.filter((id) => !first.has(id)) : [];
