@@ -296,6 +296,12 @@ const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
   const { lang, t, locName, locDesc } = useLanguage();
   return (
     <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
+      <p className="px-4 pt-3 pb-1 text-[12px] text-[#8B93A5]">
+        {tx(
+          "Riot's match data does not include augments, so there are no avg place or pick rates for them yet: each augment with its tier, type and the stages it can appear at.",
+          'Dữ liệu trận của Riot không có lõi nên chưa có Hạng TB hay tỉ lệ chọn: đây là danh sách lõi kèm bậc, loại và vòng có thể xuất hiện.'
+        )}
+      </p>
       <ul className="">
         {augments.map((aug) => {
           const lvLabel = t(`aug.level.${aug.tierLevel}` as const);
@@ -319,13 +325,13 @@ const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
                       <EntityLink kind="augment" id={aug.apiName}>
                         {locName(aug)}
                       </EntityLink>
-                      <span className="ml-2 text-[10px] font-normal text-[#8B93A5]">
+                      <span className="ml-2 text-[12px] font-normal text-[#8B93A5]">
                         {lvLabel}
                         {catText ? ` · ${catText}` : ''}
                         {aug.stages && aug.stages.length > 0 ? ` · ${aug.stages.join('/')}` : ''}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#8B93A5] truncate mt-0.5">{locDesc(aug)}</div>
+                    <div className="text-[12px] text-[#8B93A5] truncate mt-0.5">{locDesc(aug)}</div>
                   </div>
                 </div>
               </AugmentTooltipTrigger>
@@ -920,10 +926,14 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         {/* Conditional Delta Explorer Filter + Search + Quick Filters */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
-            {onRankFilterChange && <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" maxLevel={syncMeta?.topRankLevel} />}
+            {/* Server, rank and "paired with" only change numbers: the augment list has none, so they go */}
+            {!augmentCatalogMode && onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
+            {!augmentCatalogMode && onRankFilterChange && (
+              <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" maxLevel={syncMeta?.topRankLevel} />
+            )}
 
             {/* Conditional Delta Pairing Box */}
+            {!augmentCatalogMode && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">
                 {tx('Paired with:', 'Khi kết hợp cùng:')}
@@ -1010,6 +1020,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 </button>
               )}
             </div>
+            )}
 
             {/* Search Input */}
             <TftSearchInput
@@ -1105,7 +1116,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           </div>
 
           {/* Active Conditional Delta Banner */}
-          {(activeCondChamp || activeCondTrait || activeCondItem) && (
+          {!augmentCatalogMode && (activeCondChamp || activeCondTrait || activeCondItem) && (
             <motion.div
               initial={{ opacity: 0, y: -3 }}
               animate={{ opacity: 1, y: 0 }}
