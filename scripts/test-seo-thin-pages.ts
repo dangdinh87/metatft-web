@@ -163,3 +163,14 @@ test('English player pages print the rank in English', () => {
   });
   assert.doesNotMatch(seo.description, /Kim Cương/);
 });
+
+test('S+ comps rank above S in the FAQ / home lead order', async () => {
+  const { rankComps } = await import('../src/lib/seo/home-faq');
+  const base = META_COMPS.slice(0, 3).map((c) => ({ ...c, lowSample: false }));
+  const ranked = rankComps([
+    { ...base[0], tier: 'S', avgPlace: 3.1 },
+    { ...base[1], tier: 'S+', avgPlace: 3.8 },
+    { ...base[2], tier: 'A', avgPlace: 3.0 },
+  ] as typeof base);
+  assert.deepEqual(ranked.map((c) => c.tier), ['S+', 'S', 'A']);
+});
