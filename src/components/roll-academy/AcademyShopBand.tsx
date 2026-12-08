@@ -1,21 +1,49 @@
 import type { CSSProperties, PointerEvent } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { planPurchase, starUpPreview } from '../../lib/roll-academy/inventory';
-import type { AcademyAction, AcademyUnit, Session, ShopOffer } from '../../lib/roll-academy/types';
+import type { AcademyAction, Session, ShopOffer } from '../../lib/roll-academy/types';
 import { costStyle } from './AcademyArtwork';
 import { OfferFace } from './AcademyShopCard';
 import { ShopSlot } from './AcademyShopSlot';
+import { DeployIcon, LockShopIcon, SellIcon, UnlockShopIcon } from './academy-icons';
 import { pressButton } from './academy-motion';
 import { keyLabel, type AcademySettings } from './academy-storage';
 import './academy-shop.css';
 
 const ICON = '/art/roll-academy/ui';
 
-/**
- * The bottom band: Buy XP and Roll on the left, the five shop cards, then lock, sell and deploy on the right.
- * Nothing wraps it: the cards and buttons sit straight on the arena's floor fade.
- */
-export function AcademyShopBand({ session, settings, name, motion, disabled, highlightTargets, purchased, leaving, sellGain, sellTarget, sellDrop, sellZone, onAction, onSell, onDeploy }: {
+export function AcademyShopActions({ locked, settings, disabled, sellGain, sellName, sellDrop, onLock, onSell, onDeploy }: {
+  locked: boolean;
+  settings: AcademySettings;
+  disabled: boolean;
+  sellGain: number | null;
+  sellName: string | null;
+  sellDrop: boolean;
+  onLock: () => void;
+  onSell: () => void;
+  onDeploy: () => void;
+}) {
+  const lockLabel = locked ? tx('Unlock shop', 'Mở khóa shop') : tx('Lock shop', 'Khóa shop');
+  const sellLabel = sellName && sellGain !== null
+    ? tx('Sell {name} for {n} gold', 'Bán {name} được {n} vàng', { name: sellName, n: sellGain })
+    : tx('Sell champion', 'Bán tướng');
+  const assignLabel = tx('Deploy / return to bench', 'Lên sân / Xuống hàng chờ');
+  const sellTip = `${sellLabel} · ${keyLabel(settings.shortcuts.sell)}`;
+  const assignTip = `${assignLabel} · ${keyLabel(settings.shortcuts.assign)}`;
+  return <div className="ra5-shop-actions" role="group" aria-label={tx('Shop actions', 'Thao tác shop')}>
+    <button type="button" className="ra2-btn ra2-btn-quiet" data-press="lock" disabled={disabled} aria-pressed={locked}
+      onClick={onLock} data-tip={lockLabel} aria-label={lockLabel}>{locked ? <LockShopIcon /> : <UnlockShopIcon />}</button>
+    <button type="button" className="ra2-btn ra2-btn-quiet" data-press="sell" data-drop-sell={disabled ? undefined : ''}
+      data-hover-drop={sellDrop} disabled={disabled} onClick={onSell} aria-label={sellTip} data-tip={sellTip}>
+      <SellIcon />{sellGain !== null && <b>+{sellGain}</b>}
+    </button>
+    <button type="button" className="ra2-btn ra2-btn-quiet" data-press="assign" disabled={disabled} onClick={onDeploy}
+      aria-label={assignTip} data-tip={assignTip}><DeployIcon /></button>
+  </div>;
+}
+
+/** Buy XP and Roll beside the five shop cards. */
+export function AcademyShopBand({ session, settings, name, motion, disabled, highlightTargets, purchased, leaving, sellGain, sellDrop, sellZone, onAction }: {
   session: Session;
   settings: AcademySettings;
   name: (id: string) => string;
@@ -27,13 +55,10 @@ export function AcademyShopBand({ session, settings, name, motion, disabled, hig
   /** The row that was just rolled away, kept for the short leave animation. */
   leaving: readonly (ShopOffer | null)[] | null;
   sellGain: number | null;
-  sellTarget: AcademyUnit | null;
   sellDrop: boolean;
   /** A unit is being dragged: the shop row turns into a sell zone, like the game's. */
   sellZone: boolean;
   onAction: (action: AcademyAction) => Session;
-  onSell: () => void;
-  onDeploy: () => void;
 }) {
   const { player, rules, scenario, champions } = session;
   const xpMaxed = !rules.xpToNextLevel[player.level];
@@ -87,22 +112,6 @@ export function AcademyShopBand({ session, settings, name, motion, disabled, hig
             onBuy={() => offer && onAction({ type: 'buy', slot: index, expectedToken: offer.token })}
             onSkip={() => offer && onAction({ type: 'skip', slot: index, expectedToken: offer.token })} />;
         })}
-      </div>
-      <div className="ra2-actions">
-        <button type="button" className="ra2-btn ra2-btn-quiet" data-press="lock" disabled={disabled} aria-pressed={player.locked}
-          onClick={() => onAction({ type: 'toggleLock' })}>
-          <img src={`${ICON}/${player.locked ? 'lock-closed' : 'lock-open'}.png`} alt="" draggable={false} />
-          <span>{player.locked ? tx('Locked', 'Đã khóa') : tx('Lock shop', 'Khóa shop')}</span>
-        </button>
-        <button type="button" className="ra2-btn ra2-btn-quiet" data-press="sell" data-drop-sell={disabled ? undefined : ''}
-          data-hover-drop={sellDrop} data-target={sellGain !== null} disabled={disabled} onClick={onSell}
-          aria-label={sellTarget && sellGain !== null ? tx('Sell {name} for {n} gold', 'Bán {name} được {n} vàng', { name: name(sellTarget.championId), n: sellGain }) : undefined}>
-          <span>{tx('Sell', 'Bán')}{sellGain !== null && <b className="ra2-sell-gain"> +{sellGain}<span> {tx('gold', 'vàng')}</span></b>}</span>
-          {hint('sell')}
-        </button>
-        <button type="button" className="ra2-btn ra2-btn-quiet" data-press="assign" disabled={disabled} onClick={onDeploy}>
-          <span>{tx('Deploy / recall', 'Lên / xuống')}</span>{hint('assign')}
-        </button>
       </div>
     </div>
   );

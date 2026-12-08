@@ -8,7 +8,7 @@ import { isNewBadgeActive } from '../src/lib/ui/new-badge';
 import { starUpPreview } from '../src/lib/roll-academy/inventory';
 import { SET19_ACADEMY_RULES, interestFor, streakGoldFor } from '../src/lib/roll-academy/rules';
 import { TACTICIANS, assignTacticians } from '../src/lib/roll-academy/tacticians';
-import { ARENAS, DEFAULT_ARENA_ID, SEASON_ART, arenaById, isArenaId } from '../src/lib/roll-academy/arenas';
+import { ARENAS, DEFAULT_ARENA_ART, DEFAULT_ARENA_ID, arenaById, isArenaId } from '../src/lib/roll-academy/arenas';
 import { sellValue } from '../src/lib/roll-academy/transactions';
 import { buildDailyScenario } from '../src/lib/roll-academy/scenarios';
 import { academyFeedback } from '../src/components/roll-academy/academy-audio';
@@ -616,9 +616,11 @@ test('arenas: 12 official maps with unique ids, real files and a safe default', 
     assert.equal(arenaById(arena.id)?.src, arena.src);
     assert.ok(isArenaId(arena.id));
   }
-  assert.ok(existsSync(`public${SEASON_ART}`));
+  assert.equal(DEFAULT_ARENA_ID, 'season', 'saved default ID remains valid');
+  assert.equal(DEFAULT_ARENA_ART, '/art/roll-academy/basalt-foundry.webp');
+  assert.ok(existsSync(`public${DEFAULT_ARENA_ART}`));
   assert.ok(isArenaId(DEFAULT_ARENA_ID));
-  assert.equal(arenaById(DEFAULT_ARENA_ID), undefined, 'the default arena is the key art, not a map');
+  assert.equal(arenaById(DEFAULT_ARENA_ID), undefined, 'the original default remains separate from the 12 cosmetic maps');
   for (const bad of ['dusk', 'ember', 'glacier', '', '../x', 7, null, undefined]) assert.equal(isArenaId(bad), false);
 });
 
@@ -638,6 +640,7 @@ function withStorage(initial: Record<string, string>, run: (store: Map<string, s
 
 test('settings defaults: nothing stored, junk stored, or storage blocked all give the defaults without throwing', () => {
   assert.deepEqual(parseAcademySettings(null, null), DEFAULT_SETTINGS);
+  assert.equal(DEFAULT_SETTINGS.layout, 'training');
   assert.equal(DEFAULT_SETTINGS.arena, DEFAULT_ARENA_ID);
   assert.equal(DEFAULT_SETTINGS.sound, false, 'sound stays opt-in');
   for (const junk of ['{oops', 'null', '42', '"text"', '[]', '[1,2]', '{"shortcuts":5,"masterVolume":"loud","arena":{},"quality":9}']) {
@@ -652,11 +655,12 @@ test('settings defaults: nothing stored, junk stored, or storage blocked all giv
 });
 
 test('settings v2: every field is validated on its own', () => {
-  const good = { ...DEFAULT_SETTINGS, arena: ARENAS[3].id, tacticianId: TACTICIANS[6].id, musicTrack: 'lofi' as const, sound: true, music: false, showOdds: false };
+  const good = { ...DEFAULT_SETTINGS, arena: ARENAS[3].id, tacticianId: TACTICIANS[6].id, musicTrack: 'lofi' as const,
+    layout: 'immersive' as const, sound: true, music: false, showOdds: false };
   assert.deepEqual(parseAcademySettings(good), good, 'a valid record survives untouched');
   const mixed = parseAcademySettings({
     ...good, arena: 'deleted-map', tacticianId: 'nobody', musicTrack: 'metal', masterVolume: 7, sfxVolume: -3, musicVolume: Number.NaN,
-    quality: 'ultra', effects: 'yes', showSellValue: null, shortcuts: { refresh: 'KeyD', sell: 'KeyD', buyXp: 'KeyF', assign: 'KeyW' },
+    quality: 'ultra', layout: 'unknown', effects: 'yes', showSellValue: null, shortcuts: { refresh: 'KeyD', sell: 'KeyD', buyXp: 'KeyF', assign: 'KeyW' },
   });
   assert.equal(mixed.arena, DEFAULT_ARENA_ID);
   assert.equal(mixed.tacticianId, DEFAULT_SETTINGS.tacticianId);
@@ -665,6 +669,7 @@ test('settings v2: every field is validated on its own', () => {
   assert.equal(mixed.sfxVolume, 0);
   assert.equal(mixed.musicVolume, DEFAULT_SETTINGS.musicVolume);
   assert.equal(mixed.quality, 'medium');
+  assert.equal(mixed.layout, 'training');
   assert.equal(mixed.effects, true);
   assert.equal(mixed.showSellValue, true);
   assert.deepEqual(mixed.shortcuts, DEFAULT_SETTINGS.shortcuts, 'duplicate keys fall back as a set');
@@ -710,6 +715,24 @@ test('settings storage: read migrates v1 in place, write only touches v2 and rou
     assert.equal(store.get(LEGACY_SETTINGS_KEY), JSON.stringify(v1), 'the v1 record is left alone');
     assert.deepEqual(readAcademySettings(), next);
   });
+});
+
+test('switching layout and reloading preserves target highlights and other saved preferences', () => {
+  for (const key of [SETTINGS_KEY, LEGACY_SETTINGS_KEY]) {
+    for (const layout of ['training', 'immersive'] as const) {
+      for (const highlightTargets of [false, true]) {
+        const saved = { layout, highlightTargets, showOdds: false, quality: 'high', masterVolume: 0.4 };
+        withStorage({ [key]: JSON.stringify(saved) }, store => {
+          const loaded = readAcademySettings();
+          assert.deepEqual(loaded, { ...loaded, ...saved });
+          const next: typeof loaded = { ...loaded, layout: layout === 'training' ? 'immersive' : 'training' };
+          writeAcademySettings(next);
+          assert.deepEqual(readAcademySettings(), next);
+          if (key === LEGACY_SETTINGS_KEY) assert.deepEqual(JSON.parse(store.get(key)!), saved);
+        });
+      }
+    }
+  }
 });
 
 /** Minimal AudioContext stand-in that records every scheduled note so the music generator can run in Node. */

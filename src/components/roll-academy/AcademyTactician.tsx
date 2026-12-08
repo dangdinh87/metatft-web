@@ -1,16 +1,21 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { findAcademyLootContacts, getAcademyLootPose, layoutAcademyLoot, type ArenaLootDrop } from '../../lib/roll-academy/arena-loot';
 import {
-  ACADEMY_ARENA_HEIGHT, ACADEMY_ARENA_WIDTH, academyArenaPointFromClient, createAcademyMovement,
+  ACADEMY_ARENA_HEIGHT, ACADEMY_LOOT_PICKUP_RADIUS, createAcademyMovement,
   setAcademyMovementTarget, stepAcademyMovement, stopAcademyMovement, type ArenaPoint,
 } from '../../lib/roll-academy/arena-movement';
+import { academyArenaDepth, academyArenaPointFromProjectedClient, projectAcademyArenaPoint } from '../../lib/roll-academy/arena-projection';
 import type { Session } from '../../lib/roll-academy/types';
+import { AcademyGroundLoot } from './AcademyLootArt';
+import { armoryLootAppearance, lootPalette, rewardLootAppearance } from './academy-loot-appearance';
 import './academy-arena.css';
 
 const COLLECTION_MS = 240;
+const LOOT_CUE_RADIUS_SQUARED = (ACADEMY_LOOT_PICKUP_RADIUS * 2.15) ** 2;
 const RIGHT_BUTTON_MASK = 2;
+const lastTransforms = new WeakMap<HTMLElement, string>();
 type ItemState = NonNullable<Session['items']>;
 type ArenaPlayProps = {
   arena: RefObject<HTMLDivElement | null>;
@@ -23,8 +28,15 @@ type ArenaPlayProps = {
   collect: (drop: ArenaLootDrop, keyboard: boolean) => Session;
 };
 
-function position(node: HTMLElement, point: ArenaPoint, width: number, height: number, elevation = 0) {
-  node.style.transform = `translate3d(${point.x / ACADEMY_ARENA_WIDTH * width}px,${(point.y - elevation) / ACADEMY_ARENA_HEIGHT * height}px,0)`;
+function position(node: HTMLElement, point: ArenaPoint, width: number, height: number, groundMarker = false) {
+  const frame = projectAcademyArenaPoint(point);
+  const transform = `translate3d(${frame.x * width}px,${frame.y * height}px,0px) scale(${frame.scale})`;
+  const depth = String(groundMarker ? 1 : academyArenaDepth(frame.y));
+  if (lastTransforms.get(node) !== transform) {
+    lastTransforms.set(node, transform);
+    node.style.transform = transform;
+  }
+  if (node.style.zIndex !== depth) node.style.zIndex = depth;
 }
 
 function setPhase(node: HTMLElement, phase: string) {
@@ -37,18 +49,6 @@ function available(items: Session['items'], drop: ArenaLootDrop) {
     : items?.orbs.some(entry => entry.id === drop.id && !entry.collected);
 }
 
-export function AcademyLootControls({ direct, onToggle }: { direct: boolean; onToggle: () => void }) {
-  return <div className="ra3-loot-controls">
-    <span className="ra3-move-hint" title={tx('Right-click or hold on the board to move', 'Nhấp hoặc giữ chuột phải trên sân để di chuyển')}>
-      {tx('Right-click to move', 'Chuột phải để di chuyển')}
-    </span>
-    <button type="button" data-direct-loot className="ra3-direct-loot" aria-pressed={direct} onClick={onToggle}
-      title={tx('Pick up landed loot using a click or the keyboard', 'Nhặt chiến lợi phẩm đã chạm đất bằng chuột hoặc bàn phím')}>
-      {tx('Direct pickup', 'Nhặt trực tiếp')}
-    </button>
-  </div>;
-}
-
 export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidden, motion, collect }: ArenaPlayProps) {
   const { locName } = useLanguage();
   const scenario = session.scenario;
@@ -59,7 +59,7 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
       ...(setup.loot ?? []).map(({ id, kind }) => ({ id, kind, spawnAtMs: setup.arenaLoot?.[id] })),
       ...(setup.armories ?? []).map(({ id }) => ({ id, kind: 'armory' as const, spawnAtMs: setup.arenaLoot?.[id] })),
     ];
-    return layoutAcademyLoot(scenario.seed, inputs);
+    return layoutAcademyLoot(scenario.seed, inputs).map(drop => ({ ...drop, screen: projectAcademyArenaPoint(drop.position) }));
   }, [scenario]);
   const token = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLDivElement>(null);
@@ -144,7 +144,7 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
       setPhase(avatarElement, current.motion && timestamp < collectUntil ? 'collecting' : movement.phase);
       const moving = movement.phase !== 'idle';
       waypointElement.hidden = !moving || !current.motion || !active;
-      if (!waypointElement.hidden) position(waypointElement, movement.target, width, height);
+      if (!waypointElement.hidden) position(waypointElement, movement.target, width, height, true);
 
       let animating = current.motion && timestamp < collectUntil;
       for (const drop of drops) {
@@ -170,8 +170,13 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
         animating ||= showFlight;
         const ground = showFlight ? pose.position : drop.position;
         position(node, ground, width, height);
-        node.style.setProperty('--loot-height', `${showFlight ? pose.height / ACADEMY_ARENA_HEIGHT * height : 0}px`);
+        const heightStyle = `${showFlight ? pose.height / ACADEMY_ARENA_HEIGHT * height : 0}px`;
+        if (node.style.getPropertyValue('--loot-height') !== heightStyle) node.style.setProperty('--loot-height', heightStyle);
         setPhase(node, pose.phase);
+        // The approach cue only paints the orb. Contacts still use the pickup radius above.
+        const nearby = active && current.motion && pose.phase === 'resting'
+          && (at.x - ground.x) ** 2 + (at.y - ground.y) ** 2 < LOOT_CUE_RADIUS_SQUARED;
+        node.toggleAttribute('data-loot-nearby', nearby);
         if (capacityWait.has(drop.id)) node.dataset.full = 'true';
         else if (node.dataset.full) delete node.dataset.full;
       }
@@ -190,13 +195,14 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
     }
 
     function measure() {
-      width = surfaceElement.clientWidth;
-      height = surfaceElement.clientHeight;
+      const rect = surfaceElement.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
       schedule();
     }
 
     function aim(event: MouseEvent) {
-      const point = academyArenaPointFromClient(event.clientX, event.clientY, surfaceElement.getBoundingClientRect());
+      const point = academyArenaPointFromProjectedClient(event.clientX, event.clientY, surfaceElement.getBoundingClientRect());
       if (!point) return false;
       movement = setAcademyMovementTarget(movement, point);
       schedule();
@@ -236,7 +242,8 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
     }
 
     function contextMenu(event: MouseEvent) {
-      if (!latest.current.blocked && latest.current.session.status === 'active') event.preventDefault();
+      if (!latest.current.blocked && latest.current.session.status === 'active'
+        && academyArenaPointFromProjectedClient(event.clientX, event.clientY, surfaceElement.getBoundingClientRect())) event.preventDefault();
     }
 
     wake.current = schedule;
@@ -267,16 +274,18 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
   return <div ref={overlay} className="ra3-arena-play" data-motion={motion} hidden={hidden}>
     <div ref={marker} className="ra3-waypoint" aria-hidden="true" hidden />
     {drops.map(drop => {
-      const orb = items.orbs.find(entry => entry.id === drop.id);
-      const armory = items.armories.find(entry => entry.id === drop.id);
-      if (!orb && !armory) return null;
-      const prize = armory ? 'armory' : orb?.reward.gold && orb.reward.itemIds.length ? 'mixed'
-        : orb?.reward.gold ? 'gold' : orb?.reward.itemIds.some(id => items.definitions[id]?.category !== 'component') ? 'gear' : 'item';
-      const name = locName({ name: armory?.label ?? orb!.label, nameEn: armory?.labelEn ?? orb?.labelEn });
+      const armory = drop.kind === 'armory' ? items.armories.find(entry => entry.id === drop.id) : undefined;
+      const orb = drop.kind !== 'armory' ? items.orbs.find(entry => entry.id === drop.id) : undefined;
+      const loot = armory ?? orb;
+      if (!loot) return null;
+      const appearance = armory ? armoryLootAppearance(armory.kind) : rewardLootAppearance(orb!);
+      const { glow } = lootPalette(appearance);
+      const name = locName({ name: loot.label, nameEn: loot.labelEn });
       const label = armory ? tx('Open {name}', 'Mở {name}', { name }) : tx('Collect {name}', 'Nhận {name}', { name });
       const enabled = direct && !blocked && session.status === 'active' && session.elapsedMs >= drop.restAtMs && available(items, drop);
-      return <div key={drop.id} className="ra3-drop" data-arena-drop={drop.id} data-phase="waiting" data-prize={prize}
-        data-x={drop.position.x} data-y={drop.position.y}>
+      return <div key={drop.id} className="ra3-drop" data-arena-drop={drop.id} data-phase="waiting" data-loot-appearance={appearance}
+        data-loot-interaction={armory ? 'choice' : 'reward'} style={{ '--loot-accent': glow } as CSSProperties}
+        data-x={drop.position.x} data-y={drop.position.y} data-screen-x={drop.screen.x} data-screen-y={drop.screen.y}>
         <span className="ra3-drop-shadow" aria-hidden="true" />
         <button type="button" className="ra3-drop-button" aria-label={label} title={enabled ? label : undefined}
           data-loot-orb={orb?.id} data-armory-open={armory?.id} disabled={!enabled} aria-hidden={!enabled}
@@ -286,12 +295,7 @@ export function AcademyArenaPlay({ arena, session, items, direct, blocked, hidde
             latest.current.receivedAt = performance.now();
             wake.current?.();
           }}>
-          <span className="ra3-drop-spark" aria-hidden="true" />
-          <svg className="ra3-drop-art" viewBox="0 0 28 28" aria-hidden="true">
-            {drop.kind === 'orb'
-              ? <><circle cx="14" cy="14" r="10" /><path d="M14 7l2 4.9L21 14l-5 2.1L14 21l-2-4.9L7 14l5-2.1Z" /></>
-              : <><path d="M4 11h20v12H4zM4 11l2-5h16l2 5M14 6v9M9 23v-3m10 3v-3" /><path d="M12 12h4v5h-4z" /></>}
-          </svg>
+          <AcademyGroundLoot appearance={appearance} />
         </button>
       </div>;
     })}

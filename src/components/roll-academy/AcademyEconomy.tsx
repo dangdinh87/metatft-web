@@ -21,7 +21,7 @@ export function AcademyEconomy({ session, settings, motion, goldShown, goldChang
   goldChange: { delta: number; id: number } | null;
   /** The level before the latest change, for a short cross-fade of the odds. */
   previousLevel: number | null;
-  /** Right-hand slot, used for the "back to your board" button while scouting. */
+  /** Compact shop actions, or the return button while scouting. */
   children?: ReactNode;
 }) {
   const { player, rules } = session;
@@ -53,12 +53,12 @@ export function AcademyEconomy({ session, settings, motion, goldShown, goldChang
           <span>XP {player.xp}/{need ?? '—'}</span>
           <span className="ra2-meter" aria-hidden="true"><i style={{ transform: `scaleX(${ratio})` }} /></span>
         </div>
-        {settings.showOdds && <div className="ra2-odds-stack" data-academy-odds role="group" aria-label={oddsLabel} title={oddsLabel}>
+      </div>
+      {settings.showOdds && <div className="ra2-odds-stack" data-academy-odds role="group" aria-label={oddsLabel} title={oddsLabel}>
           {rules.experimental && <span className="ra2-odds-label" aria-hidden="true">{oddsLabel}</span>}
           {previousLevel !== null && motion && oddsRow(previousLevel, true)}
           {oddsRow(level)}
-        </div>}
-      </div>
+      </div>}
       <div className="ra2-eco-center">
         <div className="ra2-gold">
           <TftGoldCoinIcon className="ra2-gold-coin" />

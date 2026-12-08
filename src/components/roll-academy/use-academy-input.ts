@@ -19,7 +19,12 @@ export function getDeployTarget(player: Session['player'], from: UnitLocation): 
 const equal = (a: UnitLocation, b: UnitLocation) => a.zone === b.zone && a.index === b.index;
 
 function dropTarget(x: number, y: number): Target {
-  const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-slot],[data-drop-sell]');
+  const selector = '[data-drop-slot],[data-drop-sell]';
+  const top = document.elementFromPoint(x, y);
+  // The first drag event can arrive before React disables the portrait's pointer target.
+  const el = top?.hasAttribute('data-item-unit')
+    ? document.elementsFromPoint(x, y).map(element => element.closest<HTMLElement>(selector)).find(Boolean)
+    : top?.closest<HTMLElement>(selector);
   if (!el) return null;
   if (el.hasAttribute('data-drop-sell')) return 'sell';
   const [zone, index] = (el.dataset.dropSlot ?? '').split(':');

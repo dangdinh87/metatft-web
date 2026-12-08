@@ -1,21 +1,29 @@
 import { tx } from '../../lib/i18n/tx';
 import { Section, SegmentedRow, ToggleRow } from './SettingsControls';
-import type { AcademySettings, Quality } from './academy-storage';
+import type { AcademyLayout, AcademySettings, Quality } from './academy-storage';
 
 export function SettingsDisplay({ value, onChange }: { value: AcademySettings; onChange: (next: AcademySettings) => void }) {
   const set = (patch: Partial<AcademySettings>) => onChange({ ...value, ...patch });
   return <Section title={tx('Display', 'Hiển thị')}>
     <div className="ras-rows">
+      <SegmentedRow<AcademyLayout> hook="layout" title={tx('Round layout', 'Bố cục trong lượt')}
+        help={tx('Training shows targets and bot cues during the round.', 'Chế độ Luyện tập hiện mục tiêu và thông tin bot trong lượt.')}
+        value={value.layout} onChange={layout => set({ layout })}
+        options={[
+          { value: 'immersive', label: tx('Immersive', 'Thực chiến') },
+          { value: 'training', label: tx('Training', 'Luyện tập') },
+        ]} />
       <ToggleRow hook="effects" title={tx('Effects', 'Hiệu ứng')}
-        help={tx('Motion on buy, merge and roll.', 'Chuyển động khi mua, ghép sao và roll.')}
+        help={tx('Motion for shop, tactician and loot.', 'Chuyển động của shop, linh thú và chiến lợi phẩm.')}
         checked={value.effects} onChange={effects => set({ effects })} />
-      <SegmentedRow<Quality> hook="quality" title={tx('Quality', 'Chất lượng')}
-        help={tx('Low turns off backdrop and motion, for slow machines.', 'Thấp: tắt hình nền và chuyển động, cho máy yếu.')}
+      <SegmentedRow<Quality> hook="quality" title={tx('Graphics', 'Đồ họa')}
+        help={tx('Performance uses a simple floor and fewer effects. Quality adds softer shadows and more lighting.',
+          'Hiệu năng dùng nền đơn giản và giảm hiệu ứng. Chất lượng thêm bóng mềm và ánh sáng.')}
         value={value.quality} onChange={quality => set({ quality })}
         options={[
-          { value: 'low', label: tx('Low', 'Thấp') },
-          { value: 'medium', label: tx('Medium', 'Vừa') },
-          { value: 'high', label: tx('High', 'Cao') },
+          { value: 'low', label: tx('Performance', 'Hiệu năng') },
+          { value: 'medium', label: tx('Balanced', 'Cân bằng') },
+          { value: 'high', label: tx('Quality', 'Chất lượng') },
         ]} />
       <ToggleRow hook="odds" title={tx('Shop odds', 'Tỉ lệ shop')}
         help={tx('Chance of each cost at your level.', 'Hiện tỉ lệ ra tướng theo cấp.')}

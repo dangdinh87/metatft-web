@@ -1,11 +1,11 @@
 import { tx } from '../../lib/i18n/tx';
-import { ARENAS, DEFAULT_ARENA_ID, SEASON_ART } from '../../lib/roll-academy/arenas';
+import { ARENAS, DEFAULT_ARENA_ART, DEFAULT_ARENA_ID } from '../../lib/roll-academy/arenas';
 import { CheckIcon } from '../common/ui-icons';
 import { Section } from './SettingsControls';
 
 export function SettingsArena({ value, onChange }: { value: string; onChange: (arena: string) => void }) {
   const options = [
-    { id: DEFAULT_ARENA_ID, name: tx('Set 19', 'Mùa 19'), src: SEASON_ART },
+    { id: DEFAULT_ARENA_ID, name: tx('Basalt Foundry', 'Xưởng đúc đá'), src: DEFAULT_ARENA_ART },
     ...ARENAS,
   ];
   return <Section title={tx('Arena', 'Sân đấu')} help={tx('Backdrop behind the round.', 'Hình nền phía sau khi luyện.')}>
