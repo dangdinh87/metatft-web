@@ -4,7 +4,8 @@
  * The rules mirror docs/articles-guide.md and the hand-written articles in src/content/articles.
  */
 import type { ArticleCategory, ArticleMeta } from '../../content/articles/article-types';
-import STYLE_EXAMPLE from '../../content/articles/posts/ban-cap-nhat-dtcl-18-7';
+// The 18.7 summary, kept only as the style sample (the site no longer publishes Set 18 articles)
+import STYLE_EXAMPLE from './auto-article-style-example';
 import { playableChampions, tftData } from '../../data/gameData';
 import { buildSitePath, parseSitePath } from '../seo/site-routes';
 import { slugify } from '../seo/entity-slugs';

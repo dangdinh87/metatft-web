@@ -157,5 +157,5 @@ Danh sách sửa lỗi của bản này rất dài, đây là vài mục ảnh h
 
 ## Nên chơi gì ở 19.1?
 
-Ghi chú bản ra mắt chỉ cho biết khung luật, còn đội hình nào thật sự mạnh thì phải chờ kết quả trận đấu. Bảng [đội hình mạnh nhất](/) của MetaTFT cập nhật liên tục từ trận xếp hạng Mùa 19, trang [Mùa 19](/set-19) có điều kiện mở khóa của từng tướng, còn [Thống kê](/stats) cho thấy tướng, trang bị và Nâng Cấp nào đang có thứ hạng trung bình tốt nhất. Bản trước đó: [Bản cập nhật ĐTCL 18.7](/news/ban-cap-nhat-dtcl-18-7).
+Ghi chú bản ra mắt chỉ cho biết khung luật, còn đội hình nào thật sự mạnh thì phải chờ kết quả trận đấu. Bảng [đội hình mạnh nhất](/) của MetaTFT cập nhật liên tục từ trận xếp hạng Mùa 19, trang [Mùa 19](/set-19) có điều kiện mở khóa của từng tướng, còn [Thống kê](/stats) cho thấy tướng, trang bị và Nâng Cấp nào đang có thứ hạng trung bình tốt nhất.
 `;

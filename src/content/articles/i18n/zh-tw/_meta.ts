@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "聯盟戰棋 18.1 版本更新：第18季：蒼林祕境、神火與選秀登場",
-    "description": "聯盟戰棋 18.1 摘要：神火機制、選秀回歸、英雄控制後鎖定目標、增幅裝置與神器大換血，以及削弱峽谷巨獸 (7)。",
-    "coverLabel": "聯盟戰棋 18.1 更新",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "聯盟戰棋 18.2 版本更新：英雄、特性與裝備改動總結",
-    "description": "聯盟戰棋 18.2 總結：升 8 級經驗值減少 4（9-10 級先降後調回），神火交戰更便宜，黑荊棘與獵手增強，守望者與日輝之光削弱，近乎所有 5 費英雄獲得加強。",
-    "coverLabel": "聯盟戰棋 18.2 版本更新",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "聯盟戰棋 18.3 版本更新：英雄、特性與裝備變更摘要",
-    "description": "聯盟戰棋 18.3 摘要：削弱盛放繁花與高階獵手、捍衛者；增強沃維克、魔狼、卡瑪；維迦與鄂爾 3 星遭限；修復 PvE 野怪消失錯誤。",
-    "coverLabel": "聯盟戰棋 18.3 更新",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "聯盟戰棋 18.4 版本更新：英雄、特性與裝備改動總覽",
-    "description": "18.4版本：戰鬥時間縮短2秒，加強札雅、銳空、法洛士的日輝之光重抽陣容，威迦遭到削弱，神木精靈徽章變弱，盛放繁花高階層數變強。",
-    "coverLabel": "18.4 版本更新",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "聯盟戰棋 18.5 版本更新：英雄、特性與季中更新總結",
-    "description": "聯盟戰棋 18.5：阿祈爾、黑荊棘與絕命花華遭削弱；索拉卡、魔甘娜、塔里克獲得增強；10/22 與 10/27 季中更新削弱樹精長老、卡力斯與正義手套。",
-    "coverLabel": "聯盟戰棋 18.5 版本更新",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "聯盟戰棋 18.6 版本更新：獨立客戶端、英雄與特性改動",
-    "description": "聯盟戰棋 18.6：獨立客戶端推出，19.1 起神火不再與英雄聯盟共用，盛放繁花與百戰老兵高階層增強，神木精靈（9）遭到削弱。",
-    "coverLabel": "18.6 版本更新",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "聯盟戰棋 18.7版本更新：棋子、特化與增幅裝置改動總結",
-    "description": "聯盟戰棋18.7總結：凱能加入百戰老兵、埃爾文加入神木精靈、柯布柯reroll回歸、鐵砧不再重複以及增幅裝置改動。",
-    "coverLabel": "18.7版本更新",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "聯盟戰棋 19.1 版本更新：第19季：稜鏡巡演登場、解鎖機制與道具重製",
     "description": "聯盟戰棋 19.1 重點摘要：英雄解鎖機制、稜鏡任務、8升9等經驗值改為60、移除2/3金幣 مشترك حي، 全新奇遇、死神之刃、死亡之帽、藍Buff重製。",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "全新聯盟戰棋客戶端",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "聯盟戰棋 第18季 蒼林祕境：總觀神火、特性與英雄",
-    "description": "總觀聯盟戰棋第18季蒼林祕境：神火機制，盛放繁花、峽谷巨獸、神木精靈等特性，以及聖靈使拉克絲與綠林埃爾文。",
-    "coverLabel": "第18季 蒼林祕境",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "聯盟戰棋第19季稜鏡巡演：羈絆、解鎖機制與上線日期",
     "description": "聯盟戰棋第19季稜鏡巡演總覽：94位英雄、32位解鎖英雄、稜鏡任務、K/DA、殺五社、True Damage等樂團羈絆，12月2日正式上線。",
     "coverLabel": "聯盟戰棋第19季",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "聯盟戰棋轉移至 Unreal 引擎 Q&A：帳號、安裝與系統需求",
-    "description": "聯盟戰棋從第18季起由 Hextech 轉移至 Unreal 引擎：無需新帳號、設定將重置、RP與道具保留，PC最低需求為 Windows 10。",
-    "coverLabel": "聯盟戰棋登上 Unreal",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "聯盟戰棋第19季新手指南：玩法、解鎖英雄與羈絆",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "解析聯盟戰棋第19季特殊羈絆機制：K/DA 星級門檻、True Damage A/B 面、Illbeats 混音台、Hyperpop 興奮值、Ionic Spark、古風、巴龍納什。",
     "coverLabel": "第19季羈絆",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "聯盟戰棋聖光道具與神器：是什麼、在哪取得、熱門道具",
-    "description": "聯盟戰棋第18季：蒼林祕境中的聖光道具與神器有何不同？從增幅裝置、神火、鄂爾取得，以及海克斯科技槍刃等熱門道具。",
-    "coverLabel": "聖光與神器",
-    "hash": "11blee3"
   }
 };
 export default META;

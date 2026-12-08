@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "TFT Patch 18.1: Set 18: Enchanted Wilds Launch, Wisps, and Shared Draft",
-    "description": "TFT 18.1 summary: Wisp mechanic, Shared Draft returns, target lock fixes, massive Augment and Artifact shakeup, Riftbeast (7) nerfs.",
-    "coverLabel": "Patch 18.1 Notes",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "TFT 18.2 patch notes: summary of champion, trait, and item changes",
-    "description": "TFT 18.2 summary: Level 8 XP cost reduced by 4 (Levels 9-10 reduced then reverted mid-patch), cheaper Fighting Wisps, Blackthorn and Hunter buffs, Sentinel and Solar nerfs, almost all 5-costs buffed.",
-    "coverLabel": "TFT 18.2 Patch",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "TFT Patch 18.3 Notes: Champion, Trait, and Item Changes",
-    "description": "TFT 18.3 rundown: nerfs Blossom and high-tier Hunter, Defender; buffs Warwick, Murkwolf, Karma; reins in 3-star Veigar and Ornn; fixes PvE creep loss.",
-    "coverLabel": "Patch 18.3 Notes",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "TFT 18.4 patch notes: champion, trait, and item changes summary",
-    "description": "TFT 18.4: 2 seconds shorter combat, Solar reroll with Xayah, Rakan, Varus buffed, Veigar nerfed, Elderwood Emblem weakened, high Blossom upgraded.",
-    "coverLabel": "TFT 18.4 Patch",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "TFT Patch 18.5: Summary of champion, trait, and mid-patch changes",
-    "description": "TFT 18.5: Azir, Blackthorn, and Flora Fatalis nerfed; Soraka, Morgana, Taric buffed; Oct 22/27 mid-patch nerfs to Brambleback, Kha'Zix, Hand Of Justice.",
-    "coverLabel": "TFT 18.5 Update",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "TFT 18.6 patch notes: standalone client, champion and trait changes",
-    "description": "TFT 18.6: Standalone client launches, new Little Legends no longer shared with LoL starting 19.1, high-tier Blossom and Sprykin buffed, Elderwood (9) nerfed.",
-    "coverLabel": "TFT 18.6 Patch Notes",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "TFT Patch 18.7: champion, trait, and augment changes summary",
-    "description": "TFT 18.7 summary: Kennen to Sprykin, Ivern to Elderwood, Kobuko reroll is back, Reforger no longer repeats items, and augment changes.",
-    "coverLabel": "Patch 18.7 Notes",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "TFT 19.1 Patch Notes: Set 19 Launch, Unlock Rules, and Item Reworks",
     "description": "TFT 19.1 summary: champion unlock rules, Prismatic Quests, level 8 XP at 60, removal of 2/3 gold carousels, new Encounters, and reworks to Deathblade, Rabadon's, and Blue Buff.",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "New TFT client",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "TFT Set 18 Enchanted Wilds: Overview of Wisps, traits, and champions",
-    "description": "Overview of TFT Set 18 Enchanted Wilds: Wisp mechanic, Blossom, Riftbeast, Elderwood traits, and Avatar Lux and Greenfather Ivern.",
-    "coverLabel": "Set 18 Enchanted Wilds",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19 Prismatic Tour: traits, unlock mechanics, and release date",
     "description": "Overview of TFT Set 19 Prismatic Tour: 94 units, 32 unlockable units, Prismatic Quests, K/DA, Pentakill, True Damage bands, and the Dec 2 release date.",
     "coverLabel": "TFT Set 19",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "TFT Unreal Migration FAQ: Accounts, Settings, Specs",
-    "description": "TFT moves from Hextech to Unreal in Set 18: no new account needed, settings reset, RP and items kept, Windows 10 minimum requirement.",
-    "coverLabel": "TFT Goes to Unreal",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "TFT Set 19 beginner's guide: how to play, champion unlocks and traits",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "Explaining special TFT Set 19 traits mechanics: K/DA star tiers, True Damage A/B sides, Illbeats mixing board, Hyperpop Hype, Ionic Spark, Gu Feng, Baron.",
     "coverLabel": "Set 19 Traits",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "TFT Radiant Items and Artifacts: What they are, how to get them, and top picks",
-    "description": "Radiant Items and Artifacts in TFT Set 18: how they differ, where to get them from Augments, Wisps, Ornn, and notable items like Prowler's Claw.",
-    "coverLabel": "Radiant & Artifacts",
-    "hash": "11blee3"
   }
 };
 export default META;

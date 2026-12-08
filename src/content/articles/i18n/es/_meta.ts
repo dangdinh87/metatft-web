@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "Nota del parche 18.1 de TFT: Lanzamiento del Set 18, Elementales y Carrusel",
-    "description": "Resumen de TFT 18.1: mecánicas de Elementales, regreso del Carrousel, los campeones mantienen su objetivo tras control de masas, cambios en Augmentos y Artefactos, y reducción a Grietozoico (7).",
-    "coverLabel": "Parche 18.1 de TFT",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "Notas de la versión 18.2 de TFT: resumen de cambios a campeones, rasgos y objetos",
-    "description": "Resumen de TFT 18.2: XP para nivel 8 reducida, cambios a Elementales, mejoras a Espina Negra y Cazador, ajustes a Centinela y Solar, y mejoras a casi todos los 5 costos.",
-    "coverLabel": "Actualización TFT 18.2",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "Notas de la versión 18.3 de TFT: resumen de cambios a campeones, rasgos y objetos",
-    "description": "Resumen de TFT 18.3: nerfs a Floración y los niveles altos de Cazador y Defensor; buffs a Warwick, Lóbrego y Karma; ajustes a Veigar y Ornn de 3 estrellas; se corrigió un error de PvE.",
-    "coverLabel": "Versión 18.3 de TFT",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "Notas de la versión de TFT 18.4: resumen de cambios a campeones, rasgos y objetos",
-    "description": "TFT 18.4: combates 2 segundos más rápidos, suben las composiciones de reroll de Solar con Xayah, Rakan y Varus, nerofuncionan a Veigar y Bosqueviejo, y se fortalecen los rasgos altos de Floración.",
-    "coverLabel": "Actualización TFT 18.4",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "Parche 18.5 de TFT: resumen de cambios a campeones, rasgos y actualizaciones de mitad de versión",
-    "description": "TFT 18.5: Nerfeo a Azir, Espina Negra y Flora Fatalis; buffs a Soraka, Morgana y Taric; actualizaciones del 22/10 y 27/10 a Espino Rojo, Kha'Zix y Mano de la Justicia.",
-    "coverLabel": "Parche 18.5 de TFT",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "Notas de la versión 18.6 de TFT: cliente independiente, cambios a campeones y rasgos",
-    "description": "TFT 18.6: llega el cliente independiente, los Elementales ya no se comparten con LoL desde la 19.1, mejoras a Floración y Aluxe, nerfeo a Bosqueviejo (9).",
-    "coverLabel": "Actualización 18.6 de TFT",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "Parche 18.7 de TFT: resumen de cambios a campeones, rasgos y aumentos",
-    "description": "Resumen de TFT 18.7: Kennen a Aluxe, Ivern a Bosqueviejo, vuelve el reroll de Kobuko, el Reforger ya no se revierte y cambios a aumentos.",
-    "coverLabel": "Actualización de TFT 18.7",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "Notas de la versión de TFT 19.1: Lanzamiento del Set 19, reglas de desbloqueo y rework de objetos",
     "description": "Resumen de TFT 19.1: reglas de desbloqueo de campeones, Misiones prismáticas, XP de nivel 8 a 60, adiós a las fases de Carrusel de oro 2/3, nuevos Encuentros, reworks a Filo de la Muerte, Rabadon y Me",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Nuevo cliente de TFT",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "Set 18 de TFT Tierras Encantadas: resumen de Elementales, rasgos y campeones",
-    "description": "Resumen de TFT Set 18 Tierras Encantadas: mecánica de Elementales, rasgos Floración, Grietozoico, Bosqueviejo, y Lux Avatar e Ivern Padre Árbol.",
-    "coverLabel": "Set 18 Tierras Encantadas",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19: Tour Prismático: rasgos, mecánicas de desbloqueo y fecha de lanzamiento",
     "description": "Resumen de TFT Set 19: Tour Prismático: 94 campeones, 32 desbloqueables, Misiones prismáticas, bandas K/DA, Pentakill, True Damage y lanzamiento el 2/12.",
     "coverLabel": "TFT Set 19",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "Preguntas frecuentes sobre el cambio de TFT a Unreal: cuenta, instalación y configuración",
-    "description": "TFT cambia de Hextech a Unreal desde el Set 18: sin cuenta nueva, configuración restablecida, RP y contenido intactos, y requisitos de Windows 10.",
-    "coverLabel": "TFT pasa a Unreal",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "Guía de TFT Set 19 para principiantes: cómo jugar, desbloquear campeones y rasgos",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "Explicación de las mecánicas especiales de los rasgos de TFT Set 19: niveles de estrellas de K/DA, Lados A/B de True Damage, mesa de mezclas de Illbeats, Hype de Hyperpop, Ionic Spark, Gu Feng, Baron.",
     "coverLabel": "Rasgos del Set 19",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "Objetos Radiantes y Artefactos en TFT: qué son, dónde conseguirlos y objetos destacados",
-    "description": "Objetos Radiantes y Artefactos en TFT Set 18: diferencias, cómo obtenerlos mediante Aumentos, Elementales, Ornn y objetos destacados como el Pistola de Pirata.",
-    "coverLabel": "Radiantes y Artefactos",
-    "hash": "11blee3"
   }
 };
 export default META;

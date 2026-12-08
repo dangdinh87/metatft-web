@@ -114,5 +114,5 @@ Thêm một tướng trên sân là một mốc tộc/hệ hoặc một chủ l�
 
 ## Kiểm tra bằng số liệu
 
-Bài này nói món nào hợp vai nào. Còn với một tướng cụ thể, bộ ba món nào đang cho thứ hạng tốt nhất thì xem số liệu thật: mỗi trang tướng trên MetaTFT có mục trang bị đề xuất, [Thống kê](/stats) xếp trang bị theo hạng trung bình, còn [bảng đội hình mạnh nhất](/) có sẵn đồ của chủ lực từng đội hình. Bản Ánh Sáng của các món trên được giải thích ở bài [Trang bị Ánh Sáng và Tạo Tác](/news/trang-bi-anh-sang-va-tao-tac-dtcl). Toàn bộ thay đổi trang bị của bản 19.1 nằm trong bài [Bản cập nhật ĐTCL 19.1](/news/ban-cap-nhat-dtcl-19-1).
+Bài này nói món nào hợp vai nào. Còn với một tướng cụ thể, bộ ba món nào đang cho thứ hạng tốt nhất thì xem số liệu thật: mỗi trang tướng trên MetaTFT có mục trang bị đề xuất, [Thống kê](/stats) xếp trang bị theo hạng trung bình, còn [bảng đội hình mạnh nhất](/) có sẵn đồ của chủ lực từng đội hình. Toàn bộ thay đổi trang bị của bản 19.1 nằm trong bài [Bản cập nhật ĐTCL 19.1](/news/ban-cap-nhat-dtcl-19-1).
 `;

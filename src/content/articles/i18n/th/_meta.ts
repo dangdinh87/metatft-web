@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "แพตช์ TFT 18.1: ra mắt เซ็ต 18: Enchanted Wilds, Wisp และรอบจัดอันดับ",
-    "description": "สรุปแพตช์ TFT 18.1: ระบบ Wisp, การกลับมาของ Shared Draft, แชมเปี้ยนรักษามเป้าหมายหลังโดนซีซี, การยกเครื่อง Augment และ Artifact, เนิฟ Riftbeast (7).",
-    "coverLabel": "อัปเดต TFT 18.1",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "แพตช์ TFT 18.2: สรุปการเปลี่ยนแปลงแชมเปี้ยน เทรต และไอเทม",
-    "description": "สรุป TFT 18.2: XP เลเวล 7 ไป 8 ลดลง 4 (เลเวล 9-10 ลดแล้วคืนค่ากลางแพตช์), Wisp ถูกลง, บัฟ Blackthorn และ Hunter, เนิร์ฟ Sentinel และ Solar, แชมเปี้ยน 5 ทองเกือบทั้งหมดถูกบัฟ",
-    "coverLabel": "อัปเดต TFT 18.2",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "แพตช์ TFT 18.3: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และไอเทม",
-    "description": "สรุป TFT 18.3: เนิฟ Blossom, Hunter ขั้นสูง และ Defender; บัฟ Warwick, Murkwolf, Karma; ปรับลดความเก่ง Veigar และ Ornn 3 ดาว; แก้บักลบยูนิต PvE",
-    "coverLabel": "อัปเดต TFT 18.3",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "แพตช์ TFT 18.4: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และไอเทม",
-    "description": "TFT 18.4: การต่อสู้สั้นลง 2 วินาที, Reroll Solar กับ Xayah, Rakan, Varus ได้รับการบัฟ, Veigar ถูกเนิร์ฟ, Elderwood Emblem อ่อนลง, Blossom ขั้นสูงเก่งขึ้น",
-    "coverLabel": "อัปเดต TFT 18.4",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "แพตช์ TFT 18.5: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และการอัปเดตกลางแพตช์",
-    "description": "TFT 18.5: เนิร์ฟ Azir พร้อม Blackthorn และ Flora Fatalis; บัฟ Soraka, Morgana, Taric; ระหว่างแพตช์ 22/10 และ 27/10 เนิร์ฟ Brambleback, Kha'Zix, Hand Of Justice",
-    "coverLabel": "อัปเดต TFT 18.5",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "แพตช์ TFT 18.6: ไคลเอนต์แยก, ปรับสมดุลแชมเปี้ยนและสายสัมพันธ์",
-    "description": "TFT 18.6: เปิดตัวไคลเอนต์แยก, Wisp ใหม่จะไม่แชร์กับ LoL ตั้งแต่ 19.1, บัฟ Blossom และ Sprykin ขั้นสูง, เนิร์ฟ Elderwood (9).",
-    "coverLabel": "อัปเดต TFT 18.6",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "แพตช์อัปเดต TFT 18.7: สรุปการเปลี่ยนแปลงแชมเปี้ยน, Trait และ Augment",
-    "description": "สรุป TFT 18.7: Kennen ย้ายเข้า Sprykin, Ivern ย้ายเข้า Elderwood, Kobuko reroll กลับมา, Reforger ไม่สุ่มซ้ำ และการปรับเปลี่ยน Augment ต่างๆ",
-    "coverLabel": "อัปเดต TFT 18.7",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "แพตช์ TFT 19.1: เปิดตัวเซ็ต 19, กฎการปลดล็อก และการปรับปรุงไอเทม",
     "description": "สรุป TFT 19.1: กฎการปลดล็อกแชมเปี้ยน, ภารกิจระดับ Prismatic, XP เลเวล 8 เป็น 60, ลบ Shared Draft 2/3 ทอง, Encounter ใหม่, ปรับปรุง Deathblade, Rabadon, Blue Buff",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Client TFT ใหม่",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "เซ็ต 18 Enchanted Wilds: ภาพรวม Tisp, เทรท และแชมเปี้ยน",
-    "description": "ภาพรวม TFT เซ็ต 18 Enchanted Wilds: กลไก Wisp, เทรท Blossom, Riftbeast, Elderwood พร้อมกับ Lux Avatar และ Ivern Greenfather",
-    "coverLabel": "เซ็ต 18 Enchanted Wilds",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT เซ็ต 19: Prismatic Tour: Trait, กลไกการปลดล็อก และวันเปิดตัว",
     "description": "ภาพรวม TFT เซ็ต 19: Prismatic Tour: 94 แชมเปี้ยน, 32 แชมเปี้ยนที่ต้องปลดล็อก, ภารกิจระดับ Prismatic, วงดนตรี K/DA, Pentakill, True Damage และวันเปิดตัว 2 ธ.ค.",
     "coverLabel": "TFT เซ็ต 19",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "ถามตอบ TFT ย้ายสู่ Unreal: บัญชี, การตั้งค่า, สเปกเครื่อง",
-    "description": "TFT ย้ายจาก Hextech สู่ Unreal ตั้งแต่ เซ็ต 18: ไม่ต้องใช้บัญชีใหม่, รีเซ็ตการตั้งค่า, RP และไอเทมคงเดิม, สเปกขั้นต่ำ Windows 10.",
-    "coverLabel": "TFT สู่ Unreal",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "คู่มือ TFT เซ็ต 19 สำหรับผู้เล่นใหม่: วิธีเล่น, การปลดล็อกแชมเปี้ยน และ trait",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "อธิบายกลไก Trait พิเศษของ TFT เซ็ต 19: แต้มดาว K/DA, True Damage ด้าน A/B, มิกซ์เพลง Illbeats, ความตื่นเต้น Hyperpop, Ionic Spark, Gu Feng และ Baron",
     "coverLabel": "Trait เซ็ต 19",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "ไอเทมแห่งแสงและไอเทม Ornn ใน TFT: คืออะไร, หาได้จากไหน, ไอเทมเด่น",
-    "description": "ไอเทมแห่งแสงและไอเทม Ornn ใน TFT เซ็ต 18: แตกต่างกันอย่างไร, รับได้จาก Augment, Wisp, Ornn และไอเทมเด่นต่างๆ",
-    "coverLabel": "ไอเทมแห่งแสง & Ornn",
-    "hash": "11blee3"
   }
 };
 export default META;

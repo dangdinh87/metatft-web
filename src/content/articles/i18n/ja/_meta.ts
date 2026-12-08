@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "TFTパッチ18.1：セット18「神秘の森」、ウィスプ、そしてドラフトの到来",
-    "description": "TFTパッチ18.1のまとめ：ウィスプシステム、ドラフトの復活、CC後のターゲット維持、オーガストとアーティファクトの大幅な刷新、リフトビースト（7）のナーフ。",
-    "coverLabel": "パッチ18.1ノート",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "TFTパッチ18.2：チャンピオン、特性、アイテムの変更点まとめ",
-    "description": "TFTパッチ18.2まとめ：レベル8へのXPが4減少（パッチ中盤に9-10とともに元に戻る）、ウィスプのショップが安くなり、ブラックソーンとハンターが強化、センチネルとソーラーが弱体化。ほとんどの5コストがバフ。",
-    "coverLabel": "パッチ18.2アップデート",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "TFTパッチ18.3：チャンピオン、特性、アイテムの変更点まとめ",
-    "description": "TFTパッチ18.3のまとめ：ブロッサムおよびハンター、ディフェンダーの高段階を弱体化；ワーウィック、マークウルフ、カルマを強化；ベイガーとオーンの3スターを調整；PvEミニオン消失の不具合を修正。",
-    "coverLabel": "パッチ 18.3",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "TFTパッチ18.4：チャンピオン、トレイスト、アイテムの変更点まとめ",
-    "description": "TFT 18.4：戦闘時間が2秒短縮。ザヤ、ラカン、ヴァルスを使うソーラーリロールが強化され、ベイガーは弱体化。エルダーウッドの紋章が弱体化し、高段階のブロッサムが強化。",
-    "coverLabel": "パッチ18.4の更新",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "TFT パッチ18.5：チャンピオン、特性、ミッドパッチの変更点まとめ",
-    "description": "TFT 18.5：アジール、ブラックソーン、フローラ・ファターリスが弱体化。ソラカ、モルガナ、タリックが強化。10/22と10/27のミッドパッチでブランブルバック、カ＝ジックス、ハンド オブ ジャスティスを調整。",
-    "coverLabel": "TFT パッチ18.5",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "TFT パッチノート 18.6：独立クライアント、チャンピオンと特性の調整",
-    "description": "TFT 18.6：独立クライアントが登場。19.1以降、リトルレジェンドがLoLと共有されなくなる。ブロッサムとスプライキンの上位段階が強化され、エルダーウッド（9）が弱体化。",
-    "coverLabel": "パッチ 18.6 変更点",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "TFTパッチ18.7：チャンピオン、トライト、オーグメントの変更点まとめ",
-    "description": "TFTパッチ18.7まとめ：ケネンがスプライキンへ、アイバーンがエルダーウッドへ移行、コブコのrerollが復活、オーンの鍛冶屋のランダム性が改善、およびオーグメントの調整。",
-    "coverLabel": "パッチ18.7情報",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "TFTパッチ19.1：セット19開幕、アンロックルール、アイテムリワーク",
     "description": "TFTパッチ19.1の概要：チャンピオンのアンロックルール、プリズムクエスト、レベル8のXPが60に増加、ステージ2/3のコスト2/3全チャンピオンカルーセル削除、新エンカウンター、デスブレード、ラバドン デスキャップ、ブルーバフのリワーク。",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "新TFTクライアント",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "セット18神秘の森：ウィスプ、特性、チャンピオンの概要",
-    "description": "TFTセット18神秘の森の概要：ウィスプシステム、ブロッサム、リフトビースト、エルダーウッドの各特性、ならびにアバターのラックスと翠の父のアイバーンについて解説。",
-    "coverLabel": "セット18 神秘の森",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT セット19 プリズムツアー：特性、解放メカニクス、リリース日",
     "description": "TFTセット19「プリズムツアー」全構成概要：94体のチャンピオン、32体の解放チャンピオン、プリズムクエスト、K/DA、Pentakill、True Damage、そして12月2日のリリース日について。",
     "coverLabel": "TFT セット19",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "TFTのUnreal移行に関するQ&A：アカウント、設定、動作環境",
-    "description": "TFTはセット18よりHextechからUnrealへ移行します：新規アカウント不要、設定リセット、RPやアイテムはそのまま引き継ぎ、Windows 10以上が必要となります。",
-    "coverLabel": "Unrealへ移行するTFT",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "初心者向けTFTセット19ガイド：プレイ方法、チャンピオン解放、特性",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "TFT セット19の特殊な特性メカニクスを解説：K/DAの星レベル、True DamageのA/B面、Illbeatsのミキシングボード、Hyperpopの興奮度、Ionic Spark、グォ・フォン、バロン。",
     "coverLabel": "セット19の特性",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "TFTのレディアントアイテムとアーティファクト：概要、入手方法、注目アイテム",
-    "description": "セット18「神秘の森」におけるレディアントアイテムとアーティファクトの違い、オーグメントやウィスプ、オーンからの入手方法、コレクターなどの注目アイテムを解説。",
-    "coverLabel": "レディアント＆アーティファクト",
-    "hash": "11blee3"
   }
 };
 export default META;

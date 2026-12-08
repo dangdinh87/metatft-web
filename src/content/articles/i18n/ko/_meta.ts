@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "롤토체스 패치 노트 18.1: 시즌 18 신비의 숲, 수호령 및 공동 선택 라운드 출시",
-    "description": "롤토체스 18.1 패치 요약: 수호령 체계, 공동 선택 라운드 복귀, 군중 제어기 이후 타겟 유지, 증강 및 찬란한 아이템 대규모 변경, 협곡야수 (7) 하향.",
-    "coverLabel": "패치 18.1 노트",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "롤토체스 18.2 패치 노트: 챔피언, 특성 및 아이템 변경 사항 요약",
-    "description": "롤토체스 18.2 요약: 8레벨 경험치 4 감소(9~10레벨 패치 중반 원복), 수호령 비용 인하, 검은 가시 및 사냥꾼 상향, 파수꾼 및 햇빛 하향, 5코스트 챔피언 대거 상향.",
-    "coverLabel": "롤토체스 18.2 패치",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "롤토체스 18.3 패치 노트: 챔피언, 특성 및 아이템 변경 사항 요약",
-    "description": "롤토체스 18.3 요약: 개화 및 상위 사냥꾼, 엄호대 하향; 워윅, 어스름늑대, 카르마 상향; 베이가와 오른 3성 조정; PvE 몬스터 소실 버그 수정.",
-    "coverLabel": "롤토체스 18.3 패치",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "롤토체스 패치 노트 18.4: 챔피언, 특성 및 아이템 변경 사항 요약",
-    "description": "롤토체스 18.4: 전투 시간 2초 단축, 자يا, 라칸, 바루스의 태양 리롤 상향, 베이가 하향, 나무정령 상징 약화, 개화 고단계 강화.",
-    "coverLabel": "롤토체스 18.4 업데이트",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "롤토체스 18.5 패치 노트: 챔피언, 특성 변경 사항 및 중간 패치 요약",
-    "description": "롤토체스 18.5: 아지르, 검은 가시, 치명적인 꽃 하향; 소라카, 모르가나, 타릭 상향; 10/22 및 10/27 중간 패치로 덩굴정령, 카직스, 정의의 손길 하향.",
-    "coverLabel": "롤토체스 18.5 패치",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "롤토체스 패치 노트 18.6: 독립 클라이언트, 챔피언 및 특성 변경 사항",
-    "description": "롤토체스 18.6: 독립 클라이언트 출시, 19.1부터 소호령 리그 오브 레전드와 공유 중단, 개화 및 날렵이 고단계 상향, 나무정령 (9) 하향.",
-    "coverLabel": "패치 노트 18.6",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "롤토체스 18.7 패치 노트: 챔피언, 특성 및 증강체 변경 사항 요약",
-    "description": "롤토체스 18.7 요약: 케넨 날렵이 합류, 아이번 나무정령 합류, 코부코 리롤 부활, 대장장이의 장갑 역방향 방지 및 증강체 변경 사항.",
-    "coverLabel": "롤토체스 18.7 패치",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "롤토체스 19.1 패치 노트: 시즌 19 개막, 해제 규칙 및 아이템 대규모 변경",
     "description": "롤토체스 19.1 요약: 챔피언 해제 규칙, 프리즘 퀘스트, 8레벨 경험치 60으로 증가, 2/3골드 공동 선택 삭제, 새로운 수호령, 죽음의 검·라바돈·푸른 파수꾼 리워크.",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "새로운 롤토체스 클라이언트",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "롤토체스 시즌 18 신비의 숲: 수호령, 특성 및 챔피언 총정리",
-    "description": "롤토체스 시즌 18 신비의 숲 총정리: 수호령 메커니즘, 개화, 협곡야수, 나무정령 특성과 화신 럭스, 자연의 아버지 아이번.",
-    "coverLabel": "시즌 18 신비의 숲",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "롤토체스 시즌 19 프리즘 투어: 특성, 해제 메커니즘 및 출시일",
     "description": "롤토체스 시즌 19 프리즘 투어 개요: 94명의 챔피언, 32명의 해제 챔피언, 프리즘 퀘스트, K/DA, 펜타킬, True Damage 밴드 및 12월 2일 출시.",
     "coverLabel": "롤토체스 시즌 19",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "롤토체스 언리얼 엔진 전환 Q&A: 계정, 설정, 사양",
-    "description": "롤토체스가 시즌 18부터 헥스테크에서 언리얼 엔진으로 전환됩니다. 신규 계정 불필요, 설정 초기화, RP 및 아이템 유지, 최소 사양 Windows 10.",
-    "coverLabel": "롤토체스 언리얼 엔진",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "롤토체스 시즌 19 초보자 가이드: 플레이 방법, 챔피언 해금 및 특성",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "롤토체스 시즌 19 특수 특성 메커니즘 설명: K/DA 성급, True Damage A/B면, 일류 비트 믹스, 하이퍼팝 흥분, Ionic Spark, 고풍, 내셔 남작.",
     "coverLabel": "시즌 19 특성",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "롤토체스 찬란한 아이템 및 유물 가이드: 종류, 획득처, 주요 아이템",
-    "description": "시즌 18 신비의 숲의 찬란한 아이템과 유물의 차이점, 증강체, 수호령, 오른을 통한 획득 방법, 그리고 죽음의 불꽃",
-    "coverLabel": "찬란한 아이템 & 유물",
-    "hash": "11blee3"
   }
 };
 export default META;

@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "Catatan Patch TFT 18.1: Set 18 Enchanted Wilds, Wisp, dan Shared Draft",
-    "description": "Ringkasan TFT 18.1: Mekanik Wisp, kembalinya Shared Draft, target champion tidak lagi reset setelah CC, Augment dan Artifact dirombak, dan nerf Riftbeast (7).",
-    "coverLabel": "Catatan Patch TFT 18.1",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "Catatan patch TFT 18.2: ringkasan perubahan juara, trait, dan item",
-    "description": "Ringkasan TFT 18.2: XP level 8 dikurangi 4, Wisp Pertempuran lebih murah, Blackthorn dan Hunter diperkuat, Sentinel dan Solar dilemahkan, hampir semua juara bintang 5 dibuff.",
-    "coverLabel": "Patch TFT 18.2",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "Catatan Patch TFT 18.3: Ringkasan Perubahan Champion, Trait, dan Item",
-    "description": "Ringkasan TFT 18.3: Buff Blossom dan Hunter, Warden tingkat tinggi; buff Warwick, Murkwolf, Karma; nerf Veigar dan Ornn bintang 3; perbaikan bug PvE.",
-    "coverLabel": "Patch TFT 18.3",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "Catatan Patch TFT 18.4: Rangkuman Perubahan Champion, Trait, dan Item",
-    "description": "TFT 18.4: Pertarungan 2 detik lebih cepat, reroll Solar dengan Xayah, Rakan, Varus ditingkatkan, Veigar dilemahkan, Elderwood Emblem melemah, dan trait Blossom tinggi diperkuat.",
-    "coverLabel": "Patch TFT 18.4",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "Catatan patch TFT 18.5: ringkasan perubahan champion, trait, dan pembaruan tengah patch",
-    "description": "TFT 18.5: Azir di-nerf bersama Blackthorn dan Flora Fatalis; Soraka, Morgana, Taric di-buff; patch tengah 22/10 & 27/10 nerf Brambleback, Kha'Zix, Hand Of Justice.",
-    "coverLabel": "Update TFT 18.5",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "Catatan Patch TFT 18.6: Klien mandiri, perubahan champion dan trait",
-    "description": "TFT 18.6: Klien mandiri rilis, Little Legend baru terpisah dari LoL mulai 19.1, Blossom dan Sprykin tinggi buff, Elderwood (9) nerf.",
-    "coverLabel": "Patch 18.6 TFT",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "Catatan patch TFT 18.7: Ringkasan perubahan champion, trait, dan augment",
-    "description": "Ringkasan patch TFT 18.7: Kennen bergabung dengan Sprykin, Ivern ke Elderwood, Kobuko reroll kembali, Reforger tidak berulang, dan perubahan augment.",
-    "coverLabel": "Catatan Patch TFT 18.7",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "Bahan pembaruan TFT 19.1: Peluncuran Set 19, aturan buka kunci, dan pengerjaan ulang item",
     "description": "Ringkasan TFT 19.1: aturan buka kunci champion, Prismatic Quest, XP level 8 menjadi 60, menghapus Shared Draft 2/3 emas, Encounter baru, pengerjaan ulang Deathblade, Rabadon, Blue Buff.",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Client TFT baru",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "TFT Set 18 Enchanted Wilds: Ikhtisar Wisp, Trait, dan Champion",
-    "description": "Ikhtisar TFT Set 18 Enchanted Wilds: mekanisme Wisp, trait Blossom, Riftbeast, Elderwood, serta Lux Avatar dan Ivern Greenfather.",
-    "coverLabel": "Set 18 Enchanted Wilds",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19 Prismatic Tour: trait, mekanisme buka kunci, dan tanggal rilis",
     "description": "Ringkasan TFT Set 19 Prismatic Tour: 94 champion, 32 champion terbuka, Prismatic Quest, band K/DA, Pentakill, True Damage, dan tanggal rilis 2/12.",
     "coverLabel": "TFT Set 19",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "Tanya Jawab TFT Pindah ke Unreal: Akun, Instalasi, Spesifikasi",
-    "description": "TFT pindah dari Hextech ke Unreal mulai Set 18: tidak perlu akun baru, pengaturan direset, RP dan item aman, spesifikasi minimum Windows 10.",
-    "coverLabel": "TFT ke Unreal",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "Panduan TFT Set 19 untuk Pemula: Cara Bermain, Membuka Kunci Champion, dan Trait",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "Penjelasan mekanik trait khusus TFT Set 19: ambang batas bintang K/DA, Sisi A/B True Damage, konsol Illbeats, Hype, Ionic Spark, Gu Feng, Baron.",
     "coverLabel": "Trait Set 19",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "Item Radiant dan Artifact TFT: Apa Itu, Cara Mendapatkannya, Item Unggulan",
-    "description": "Item Radiant dan Artifact di TFT Set 18: perbedaan keduanya, didapat dari Augment, Wisp, Ornn, serta item unggulan seperti Prowler's Claw.",
-    "coverLabel": "Radiant & Artifact",
-    "hash": "11blee3"
   }
 };
 export default META;

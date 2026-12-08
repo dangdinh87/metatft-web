@@ -47,7 +47,7 @@ Bạn nhận vàng chuỗi và giữ được máu, nên về cuối trận có 
 
 Bạn tiết kiệm tối đa, nhận cả vàng chuỗi lẫn lợi tức đầy, rồi tiêu một lần để vượt lên. Cái giá là máu. Sát thương lên người chơi gồm một phần cố định theo giai đoạn cộng thêm 1 cho mỗi tướng địch còn sống. Ở bản 16.1, phần cố định của Giai Đoạn 3 tăng từ 5 lên 6, Giai Đoạn 4 giảm từ 8 xuống 7, để Giai Đoạn 3 "đau" hơn. Nghĩa là chuỗi thua kéo quá sâu vào Giai Đoạn 3 tốn máu hơn trước.
 
-Chuỗi thua chỉ đáng khi bạn có kế hoạch tiêu tiền rõ ràng: đội hình reroll cần nhiều vàng một lúc, hoặc một tộc/hệ thưởng thêm khi thua. Ví dụ ở Mùa 18, [Tiên Hắc Ám](/traits/coven) cho Tinh Hoa mỗi trận thua, và bản 18.7 tăng mốc cao nhất từ 60 lên 70.
+Chuỗi thua chỉ đáng khi bạn có kế hoạch tiêu tiền rõ ràng: đội hình reroll cần nhiều vàng một lúc, hoặc một tộc/hệ thưởng thêm khi thua.
 
 ### Đừng đứng giữa
 

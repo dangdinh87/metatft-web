@@ -4,7 +4,7 @@ Ngày 3/11 (giờ Việt Nam), đội ngũ ĐTCL đăng bài phát triển về 
 
 ## Điểm chính
 
-1. **Client ĐTCL độc lập ra mắt cùng bản 18.6.** Lần cập nhật đó có bản tải về trên PC và macOS nặng hơn bình thường ([xem tóm tắt 18.6](/news/ban-cap-nhat-dtcl-18-6)).
+1. **Client ĐTCL độc lập ra mắt cùng bản 18.6.** Lần cập nhật đó có bản tải về trên PC và macOS nặng hơn bình thường.
 2. **Bạn vẫn chuyển qua lại với Liên Minh Huyền Thoại bằng một cú nhấp**, gồm cả Summoner's Rift và ARAM.
 3. **Bản 19.1 tặng quà cho mọi người**: 500 Kỉ Vật Kho Báu sau 1 trận và 1 Tí Nị Thần Thoại ngẫu nhiên sau 20 trận Mùa 19.
 4. **Ai có vật phẩm trang trí bậc cao từ trước 18.7 được bù thêm**, nhận tự động khi đăng nhập sau 19.1.
@@ -26,7 +26,7 @@ Từ khi ra mắt, ĐTCL sống chung trong client của Liên Minh Huyền Tho�
 
 Chuyện giao diện trông trống trên màn hình lớn là phản hồi từ PBE. Riot đồng ý với nhận xét này nhưng chưa hẹn bản sửa.
 
-Về macOS, ghi chú [bản 18.7](/news/ban-cap-nhat-dtcl-18-7) cho biết ĐTCL chạy lại trên máy Mac chip M-series, có hỗ trợ màn hình Retina.
+Về macOS, ghi chú bản 18.7 cho biết ĐTCL chạy lại trên máy Mac chip M-series, có hỗ trợ màn hình Retina.
 
 ## Hé lộ Mùa 19
 
@@ -37,7 +37,7 @@ Về macOS, ghi chú [bản 18.7](/news/ban-cap-nhat-dtcl-18-7) cho biết ĐTCL
 
 ## Nhiệm vụ tri ân ở bản 19.1
 
-Riot thừa nhận quá trình chuyển sang Unreal còn một số trở ngại (xem [hỏi đáp về Unreal](/news/hoi-dap-dtcl-chuyen-sang-unreal)), và một số vật phẩm trang trí không dùng được trong suốt Mùa 18. Phần quà dưới đây là để cảm ơn người chơi và bù cho chuyện đó:
+Riot thừa nhận quá trình chuyển sang Unreal còn một số trở ngại, và một số vật phẩm trang trí không dùng được trong suốt Mùa 18. Phần quà dưới đây là để cảm ơn người chơi và bù cho chuyện đó:
 
 | Ai nhận | Điều kiện | Phần thưởng |
 | --- | --- | --- |

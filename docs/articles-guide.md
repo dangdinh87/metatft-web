@@ -83,7 +83,7 @@ Danh sách bài chính thức (tiếng Việt): `https://content.publishing.riot
 Cron 15 phút của Worker gọi `runAutoNewsPipeline` (`src/lib/articles/auto-news-pipeline.ts`):
 
 1. Đọc 20 tin mới nhất của Riot (vi-vn). Chỉ xét bài trên trang ĐTCL, đăng trong **14 ngày**, thuộc `game-updates`, `dev` hoặc `media`, và chưa có bài viết tay nào trỏ tới nó trong `sources`.
-2. Mỗi lần chạy xử lý tối đa 1 bài: tải nội dung, nhờ Gemini (`GEMINI_API_KEY`) viết lại theo đúng văn phong của bài 18.7.
+2. Mỗi lần chạy xử lý tối đa 1 bài: tải nội dung, nhờ Gemini (`GEMINI_API_KEY`) viết lại theo đúng văn phong của bài 18.7 (giữ làm mẫu ở `src/lib/articles/auto-article-style-example.ts`; site không còn đăng bài Mùa 18).
 3. Kiểm tra trước khi đăng (`auto-article-writer.ts`): ít nhất 250 từ; ≤ 6% chuỗi 10 từ trùng nguyên văn Riot; ≥ 90% con số (> 31 hoặc có dấu phân cách) phải có trong bài gốc; link sai thì bỏ link giữ chữ; bài về mùa khác mùa đang chạy thì không link tướng/tộc hệ.
 4. Đạt thì lưu vào D1 (`auto_articles`) và hiện ngay trên `/news`, trang chủ, sitemap. Trượt thì thử lại ở các lần cron sau, tối đa 3 lần. Mỗi lần đăng hoặc trượt đều báo qua Telegram.
 

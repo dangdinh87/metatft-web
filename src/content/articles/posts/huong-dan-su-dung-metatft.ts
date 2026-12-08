@@ -14,7 +14,7 @@ Phím tắt: **⌘K** (Ctrl+K trên Windows) mở ô tìm nhanh tướng, tộc/
 
 - **Khu vực**: số liệu lấy theo máy chủ. "Toàn cầu" gộp mọi máy chủ; chọn Việt Nam để xem meta riêng của server VN.
 - **Rank**: mỗi mốc là "từ rank đó trở lên". Chọn Kim Cương nghĩa là chỉ tính trận của Kim Cương, Cao Thủ, Đại Cao Thủ và Thách Đấu.
-- **Mùa**: chuyển giữa Mùa 19 (mùa hiện tại) và Mùa 18 (đã lưu trữ).
+- **Mùa**: số liệu của Mùa 19, mùa đang diễn ra; khi có mùa mới trên PBE, trang có thêm lựa chọn xem đội hình PBE.
 - **Ngôn ngữ**: site có 9 ngôn ngữ; bài viết hiện chỉ có tiếng Việt.
 
 Lựa chọn khu vực và rank áp dụng cho mọi trang dùng số liệu: tier list, thống kê, trang tướng và trang đội hình.

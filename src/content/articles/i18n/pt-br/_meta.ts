@@ -2,48 +2,6 @@
 import type { LocalizedArticleMeta } from '../../article-types';
 
 const META: Record<string, LocalizedArticleMeta> = {
-  "ban-cap-nhat-dtcl-18-1": {
-    "title": "Nota de atualização do TFT 18.1: lançamento do Set 18, Fogos-Fátuos e Carrossel",
-    "description": "Resumo do TFT 18.1: mecanismo de Fogos-Fátuos, retorno do Carrossel, alvejamento de campeões corrigido, reformulação de Aprimoramentos e Artefatos, e nerf na Fera do Rift (7).",
-    "coverLabel": "Atualização TFT 18.1",
-    "hash": "qz8gvk"
-  },
-  "ban-cap-nhat-dtcl-18-2": {
-    "title": "Atualização 18.2 do TFT: resumo de mudanças em campeões, atributos e itens",
-    "description": "Resumo do TFT 18.2: XP para o nível 8 reduzida em 4, Fogos-Fátuos mais baratos, buffs em Espinhos Negros e Caçador, nerfs em Azuporã e Solar, buffs em quase todos os 5 de custo.",
-    "coverLabel": "Atualização TFT 18.2",
-    "hash": "13tmeop"
-  },
-  "ban-cap-nhat-dtcl-18-3": {
-    "title": "Notas da Atualização 18.3 do TFT: resumo de mudanças em campeões, atributos e itens",
-    "description": "Resumo do TFT 18.3: nerfs em Florescer e nos níveis altos de Caçador e Defendente; buffs em Warwick, Lobo Trevoguari e Karma; ajustes em Veigar e Ornn 3 estrelas; correção de bug de PvE.",
-    "coverLabel": "Atualização TFT 18.3",
-    "hash": "1p2f5mg"
-  },
-  "ban-cap-nhat-dtcl-18-4": {
-    "title": "Notas da atualização 18.4 do TFT: resumo de campeões, traites e itens",
-    "description": "TFT 18.4: combates 2 segundos mais curtos, re-reroll Solar com Xayah, Rakan e Varus buffados, Veigar nerfado, Emblema de Sabugueiro enfraquecido e topos de Florescer fortalecidos.",
-    "coverLabel": "Atualização TFT 18.4",
-    "hash": "1qf8knd"
-  },
-  "ban-cap-nhat-dtcl-18-5": {
-    "title": "Notas da atualização de TFT 18.5: resumo de mudanças em campeões, traços e atualizações intermediárias",
-    "description": "TFT 18.5: Azir é nerfado junto com Espinhos Negros e Flora Fatalis; Soraka, Morgana e Taric são buffados; ajustes de Rubrivira, Kha'Zix e Mão da Justiça.",
-    "coverLabel": "Atualização TFT 18.5",
-    "hash": "vf5e5"
-  },
-  "ban-cap-nhat-dtcl-18-6": {
-    "title": "Atualização de TFT 18.6: cliente independente, mudanças de campeões e traços",
-    "description": "TFT 18.6: lançamento do cliente independente, novas Lendas não serão compartilhadas com o LoL a partir da 19.1, buffs em Florescer e Vivaz, nerfs em Sabugueiro (9).",
-    "coverLabel": "Atualização TFT 18.6",
-    "hash": "nehh2j"
-  },
-  "ban-cap-nhat-dtcl-18-7": {
-    "title": "Atualização de TFT 18.7: resumo de mudanças em campeões, trais e aprimoramentos",
-    "description": "Resumo do patch 18.7 de TFT: Kennen em Vivaz, Ivern em Sabugueiro, retorno do reroll de Kobuko, Reforger sem repetições e ajustes de aprimoramentos.",
-    "coverLabel": "Atualização de TFT 18.7",
-    "hash": "3nedpx"
-  },
   "ban-cap-nhat-dtcl-19-1": {
     "title": "Atualização de TFT 19.1: lançamento do Set 19, regras de desbloqueio e reparações de itens",
     "description": "Resumo de TFT 19.1: regras de desbloqueio de campeões, Missões Prismáticas, XP do nível 8 para 60, remoção de Carrosséis de ouro 2/3, novos Encontros, rework de Lâmina Mortal, Rabadon e Efeito Azul.",
@@ -74,23 +32,11 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Novo cliente de TFT",
     "hash": "cuec2p"
   },
-  "dtcl-mua-18-dai-ngan-ky-bi": {
-    "title": "Set 18: Selvas Encantadas - Visão geral dos Fogos-Fátuos, trais e campeões",
-    "description": "Visão geral do TFT Set 18 Selvas Encantadas: mecânica de Fogos-Fátuos, trais Florescer, Fera do Rift, Sabugueiro, além de Lux Avatar e Ivern Pai do Verde.",
-    "coverLabel": "Set 18 Selvas Encantadas",
-    "hash": "14odf3k"
-  },
   "dtcl-mua-19-nhac-hoi-muon-mau": {
     "title": "TFT Set 19: Turnê Prismática: atributos, mecânicas de desbloqueio e data de lançamento",
     "description": "Visão geral do TFT Set 19: Turnê Prismática: 94 campeões, 32 desbloqueáveis, Missões Prismáticas, bandas K/DA, Pentakill, True Damage e lançamento em 02/12.",
     "coverLabel": "TFT Set 19",
     "hash": "ndca8v"
-  },
-  "hoi-dap-dtcl-chuyen-sang-unreal": {
-    "title": "Perguntas frequentes sobre a transição do TFT para a Unreal: conta, instalação e requisitos",
-    "description": "O TFT migra do Hextech para a Unreal no Set 18: sem nova conta, configurações redefinidas, RP e espólios mantidos, requisitos mínimos no Windows 10.",
-    "coverLabel": "TFT na Unreal",
-    "hash": "8xlptu"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "Guia de TFT Set 19 para iniciantes: como jogar, desbloquear campeões e traits",
@@ -145,12 +91,6 @@ const META: Record<string, LocalizedArticleMeta> = {
     "description": "Explaining special TFT Set 19 traits: K/DA star levels, True Damage A/B sides, Illbeats mixing, Hyperpop Hype, Ionic Spark, Gu Feng, and Baron.",
     "coverLabel": "Traits Set 19",
     "hash": "3gxa7x"
-  },
-  "trang-bi-anh-sang-va-tao-tac-dtcl": {
-    "title": "Itens Radiantes e Artefatos no TFT: o que são, onde conseguir, destaques",
-    "description": "Itens Radiantes e Artefatos no TFT Set 18: entenda as diferenças, como obtê-los com Aprimoramentos, Fogos-Fátuos e Ornn, e os destaques das atualizações.",
-    "coverLabel": "Radiantes & Artefatos",
-    "hash": "11blee3"
   }
 };
 export default META;
