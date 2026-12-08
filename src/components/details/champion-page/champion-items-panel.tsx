@@ -85,8 +85,12 @@ export const ChampionItemsPanel: React.FC<{
   const { flex, ownStats, numbersFor } = useMemo(() => {
     const own = new Map((liveItems?.items ?? []).map((i) => [i.id, i]));
     const pooled = new Map((roleItems?.items ?? []).map((i) => [i.id, i]));
-    // "Good" means it beats the champion's own average: items that place worse never make the flex list
-    const isFlex = (i: { id: string; placeDelta: number }) => itemById.has(i.id) && !core.includes(i.id) && i.placeDelta < 0;
+    // "Good" means it beats the champion's own average: items that place worse never make the flex list.
+    // Emblems add a trait, they are not an item for this champion (Định 08/12/2026), so they never show here.
+    const isFlex = (i: { id: string; placeDelta: number }) => {
+      const it = itemById.get(i.id);
+      return Boolean(it) && it?.category !== 'emblem' && !core.includes(i.id) && i.placeDelta < 0;
+    };
     const ownList = (liveItems?.items ?? []).filter(isFlex);
     const useOwn = ownList.length >= 3;
     const source = useOwn

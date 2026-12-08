@@ -9,11 +9,17 @@ import type { Champion, StatsRegion } from '../../types/tft';
 export const MAX_ITEM_SUGGESTIONS = 8;
 
 /**
- * Items from our own Riot match stats, in the order the API serves them (best average place first).
- * Only ids the active set's item table knows survive.
+ * The champion's standard build from our own Riot match stats: craftable items only, most often held first.
+ * The API serves them best average place first, which put emblems, artifacts, radiants and 1–3% picks on top
+ * (Smeech showed three emblems, Jinx a Mosher emblem + Gold Collector instead of Guinsoo/IE/Last Whisper;
+ * Định 08/12/2026: "đồ gì kì z"). Only ids the active set's item table knows survive.
  */
 export function liveItemSuggestions(insight: UnitItemInsight | null | undefined, limit = MAX_ITEM_SUGGESTIONS): string[] {
-  return (insight?.items ?? []).map((i) => i.id).filter((id) => itemById.has(id)).slice(0, limit);
+  return (insight?.items ?? [])
+    .filter((i) => itemById.get(i.id)?.category === 'craftable')
+    .sort((a, b) => b.pickRate - a.pickRate)
+    .map((i) => i.id)
+    .slice(0, limit);
 }
 
 /**
