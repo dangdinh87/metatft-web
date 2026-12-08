@@ -3,7 +3,9 @@
  * 06:00 daily snapshots in tier-history.ts). Comps that rose or fell a tier, joined or left the list,
  * with their average placement before → after when the snapshot kept it. Loads when scrolled near.
  *
- * Flat rows, no borders; dates are the snapshot days (never "last N days" wording).
+ * One day at a time (day chips, newest first), its moves split into four groups (up, down, new, left) with a
+ * fixed tier column so names line up; 4 compact rows a group before "+n", the four side by side on desktop
+ * (Định 09/12/2026: the old 25-row wall of kind pills read as a mess; big cards then took too much room). Flat cards, no borders; dates are the snapshot days (never "last N days" wording).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -13,59 +15,116 @@ import type { TierChange, TierChangeDay, TierChangeKind } from '../../lib/stats/
 import { EntityLink } from '../common/EntityLink';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 
-const DAYS_SHOWN = 3;
+/** Rows a group shows before "+n more"; a busy morning (25 moves) stays one screen tall. */
+const GROUP_ROWS = 4;
 
-const KIND_STYLE: Record<TierChangeKind, { label: () => string; cls: string }> = {
-  up: { label: () => tx('Up', 'Lên bậc'), cls: 'bg-[#10B981]/[0.14] text-[#6EE7B7]' },
-  down: { label: () => tx('Down', 'Xuống bậc'), cls: 'bg-[#EF4444]/[0.14] text-[#FCA5A5]' },
-  new: { label: () => tx('New', 'Mới vào bảng'), cls: 'bg-[#D4A853]/[0.16] text-[#E9C86F]' },
-  gone: { label: () => tx('Left', 'Rời bảng'), cls: 'bg-white/[0.06] text-[#9CA3AF]' },
-};
+const TIER_ORDER: Record<string, number> = { 'S+': -1, S: 0, A: 1, B: 2, C: 3, D: 4 };
 
-function dayLabel(day: string): string {
+/** The four groups of one day, in reading order: what to play more of on the left, less of on the right. */
+const GROUPS: { kind: TierChangeKind; label: () => string; icon: string; tone: string }[] = [
+  { kind: 'up', label: () => tx('Moved up', 'Lên bậc'), icon: '▲', tone: 'text-[#6EE7B7]' },
+  { kind: 'down', label: () => tx('Moved down', 'Xuống bậc'), icon: '▼', tone: 'text-[#FCA5A5]' },
+  { kind: 'new', label: () => tx('New on the list', 'Mới vào bảng'), icon: '+', tone: 'text-[#E9C86F]' },
+  { kind: 'gone', label: () => tx('Left the list', 'Rời bảng'), icon: '−', tone: 'text-[#9CA3AF]' },
+];
+
+function dayLabel(day: string, short = false): string {
   const [y, m, d] = day.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
   const weekday = date.getUTCDay();
-  const wd = weekday === 0 ? tx('Sun', 'Chủ nhật') : tx('Day {n}', 'Thứ {n}', { n: weekday + 1 });
+  const wd = short
+    ? weekday === 0
+      ? tx('Sun', 'CN')
+      : tx('Day {n}', 'T{n}', { n: weekday + 1 })
+    : weekday === 0
+      ? tx('Sun', 'Chủ nhật')
+      : tx('Day {n}', 'Thứ {n}', { n: weekday + 1 });
   return `${wd}, ${d}/${m}`;
 }
 
+/** One tier slot of a fixed width, so every name in a group starts on the same line. */
+const TierSlot: React.FC<{ tier: TierChange['from'] }> = ({ tier }) => (
+  <span className="inline-flex w-[22px] justify-center">
+    {tier ? <MetallicTierBadge tier={tier} size="sm" /> : <span className="text-[12px] text-[#4B5563]">—</span>}
+  </span>
+);
+
+/** Average placement before → after; the new value green when it got better (lower), red when worse. */
+const AvgCell: React.FC<{ c: TierChange }> = ({ c }) => {
+  if (c.avgTo === null && c.avgFrom === null) return null;
+  const to = c.avgTo ?? c.avgFrom!;
+  const tone =
+    c.avgFrom !== null && c.avgTo !== null
+      ? c.avgTo < c.avgFrom - 0.005
+        ? 'text-[#6EE7B7]'
+        : c.avgTo > c.avgFrom + 0.005
+          ? 'text-[#FCA5A5]'
+          : 'text-[#C9CDD4]'
+      : 'text-[#C9CDD4]';
+  return (
+    <span
+      className={`shrink-0 whitespace-nowrap font-mono-num text-[12px] ${tone}`}
+      title={c.avgFrom !== null && c.avgTo !== null ? `${c.avgFrom.toFixed(2)} → ${c.avgTo.toFixed(2)}` : undefined}
+    >
+      {to.toFixed(2)}
+    </span>
+  );
+};
+
 const ChangeRow: React.FC<{ c: TierChange }> = ({ c }) => {
   const { lang } = useLanguage();
-  const style = KIND_STYLE[c.kind];
   const name = (lang === 'vi' ? c.name : c.nameEn) || c.name;
-  const avg =
-    c.avgFrom !== null && c.avgTo !== null
-      ? `${c.avgFrom.toFixed(2)} → ${c.avgTo.toFixed(2)}`
-      : c.avgTo !== null
-        ? c.avgTo.toFixed(2)
-        : c.avgFrom !== null
-          ? c.avgFrom.toFixed(2)
-          : null;
   const body = (
     <>
-      <span className={`inline-flex items-center h-[22px] px-1.5 rounded-[4px] text-[12px] font-semibold whitespace-nowrap shrink-0 ${style.cls}`}>
-        {style.label()}
+      <span className="inline-flex shrink-0 items-center">
+        <TierSlot tier={c.from} />
+        <span className="w-2.5 text-center text-[10px] text-[#4B5563]">→</span>
+        <TierSlot tier={c.to} />
       </span>
-      <span className="inline-flex items-center gap-1 shrink-0 w-[68px]">
-        {c.from && <MetallicTierBadge tier={c.from} size="sm" />}
-        {c.from && c.to && <span className="text-[12px] text-[#6B7280]">→</span>}
-        {c.to && <MetallicTierBadge tier={c.to} size="sm" />}
+      <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-[#E5E7EB] group-hover:underline" title={name}>
+        {name}
       </span>
-      <span className="flex-1 min-w-0 truncate text-[13px] font-medium text-[#E5E7EB] group-hover:underline">{name}</span>
-      {avg && (
-        <span className="hidden sm:inline text-[12px] text-[#8B919C] whitespace-nowrap">
-          {tx('Avg', 'TB')} <span className="font-mono-num text-[#C9CDD4]">{avg}</span>
-        </span>
-      )}
+      <AvgCell c={c} />
     </>
   );
+  const row = 'flex h-7 items-center gap-2 rounded-[5px] px-1.5';
   return c.kind === 'gone' ? (
-    <div className="flex items-center gap-2.5 px-3 py-2 rounded-[8px] bg-[#181B22] opacity-70">{body}</div>
+    <div className={`${row} opacity-70`}>{body}</div>
   ) : (
-    <EntityLink kind="comp" id={c.id} className="group flex items-center gap-2.5 px-3 py-2 rounded-[8px] bg-[#181B22] hover:bg-[#1D2028] transition-colors cursor-pointer">
+    <EntityLink kind="comp" id={c.id} className={`group ${row} cursor-pointer transition-colors hover:bg-white/[0.04]`}>
       {body}
     </EntityLink>
+  );
+};
+
+/** One kind of move for the chosen day: small coloured heading with its count, then up to GROUP_ROWS rows. */
+const ChangeGroup: React.FC<{ group: (typeof GROUPS)[number]; changes: TierChange[] }> = ({ group, changes }) => {
+  const [open, setOpen] = useState(false);
+  const shown = open ? changes : changes.slice(0, GROUP_ROWS);
+  const more = changes.length - GROUP_ROWS;
+  return (
+    <div className="min-w-0 rounded-[8px] bg-[#181B22] p-1.5">
+      <div className="flex items-center gap-1.5 px-1.5 pb-0.5 text-[12px] font-semibold">
+        <span aria-hidden="true" className={`w-3 text-center ${group.tone}`}>
+          {group.icon}
+        </span>
+        <span className={group.tone}>{group.label()}</span>
+        <span className="font-mono-num text-[#6B7280]">{changes.length}</span>
+        <span className="ml-auto font-normal text-[11px] text-[#6B7280]">{tx('Avg', 'TB')}</span>
+      </div>
+      {shown.map((c) => (
+        <ChangeRow key={c.id} c={c} />
+      ))}
+      {more > 0 && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="h-6 w-full rounded-[5px] text-[11.5px] font-semibold text-[#9CA3AF] transition-colors hover:bg-white/[0.04] hover:text-[#E5E7EB] cursor-pointer"
+        >
+          {open ? tx('Show less', 'Thu gọn') : tx('+{n} more', '+{n} đội hình', { n: more })}
+        </button>
+      )}
+    </div>
   );
 };
 
@@ -73,7 +132,7 @@ export const TierChangeLog: React.FC<{ region: StatsRegion; comps: readonly Meta
   const ref = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
   const [days, setDays] = useState<TierChangeDay[] | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -117,37 +176,56 @@ export const TierChangeLog: React.FC<{ region: StatsRegion; comps: readonly Meta
 
   // Nothing logged yet (first days of a set): the section stays out of the page
   if (filled && filled.length === 0) return <section ref={ref} aria-hidden="true" />;
-  const shown = filled ? (showAll ? filled : filled.slice(0, DAYS_SHOWN)) : [];
+  const day = filled ? (filled.find((d) => d.day === picked) ?? filled[0]) : null;
+  const byKind = (kind: TierChangeKind) =>
+    (day?.changes ?? [])
+      .filter((c) => c.kind === kind)
+      .sort(
+        (a, b) =>
+          (TIER_ORDER[a.to ?? a.from ?? 'D'] ?? 9) - (TIER_ORDER[b.to ?? b.from ?? 'D'] ?? 9) ||
+          (a.avgTo ?? a.avgFrom ?? 9) - (b.avgTo ?? b.avgFrom ?? 9)
+      );
+  const groups = GROUPS.map((g) => ({ g, changes: byKind(g.kind) })).filter((x) => x.changes.length > 0);
+
 
   return (
     <section ref={ref} aria-labelledby="tier-log-title" className="pt-10">
-      <h2 id="tier-log-title" className="font-tft-display text-[22px] leading-tight text-[#F3F4F6]">
-        {tx('Tier list changes', 'Nhật ký tier list')}
-      </h2>
-      <p className="mt-0.5 mb-3 text-[12px] text-[#8B919C]">
-        {tx('What moved each morning, from ranked games.', 'Đội hình lên, xuống bậc mỗi sáng, tính từ trận rank.')}
-      </p>
-      {!filled && near && <div className="h-[120px] rounded-[8px] bg-[#181B22] animate-pulse" />}
-      <div className="space-y-5">
-        {shown.map((d) => (
-          <div key={d.day}>
-            <div className="mb-1.5 text-[13px] font-semibold text-[#C9CDD4]">{dayLabel(d.day)}</div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-1">
-              {d.changes.map((c) => (
-                <ChangeRow key={`${d.day}-${c.id}`} c={c} />
-              ))}
-            </div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 id="tier-log-title" className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">
+          {tx('Tier list changes', 'Nhật ký tier list')}
+          <span className="ml-2 align-middle font-sans text-[12px] font-normal text-[#8B919C]">
+            {tx('each morning, from ranked games', 'mỗi sáng, từ trận rank')}
+          </span>
+        </h2>
+        {filled && filled.length > 1 && (
+          <div role="group" aria-label={tx('Day', 'Ngày')} className="flex gap-1 overflow-x-auto scroll-row">
+            {filled.map((d) => {
+              const active = d.day === day?.day;
+              return (
+                <button
+                  key={d.day}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setPicked(d.day)}
+                  className={`h-7 shrink-0 rounded-full px-2.5 text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    active ? 'bg-[#E9C86F] text-[#14161C]' : 'bg-white/[0.06] text-[#C9CDD4] hover:bg-white/[0.1]'
+                  }`}
+                >
+                  {dayLabel(d.day, true)}
+                  <span className={`ml-1.5 font-mono-num ${active ? 'text-[#14161C]/70' : 'text-[#6B7280]'}`}>{d.changes.length}</span>
+                </button>
+              );
+            })}
           </div>
-        ))}
+        )}
       </div>
-      {filled && filled.length > DAYS_SHOWN && (
-        <button
-          type="button"
-          onClick={() => setShowAll((v) => !v)}
-          className="mt-3 h-9 px-3 rounded-[8px] text-[13px] font-semibold text-[#C9CDD4] bg-white/[0.06] hover:bg-white/[0.1] transition-colors cursor-pointer"
-        >
-          {showAll ? tx('Show less', 'Thu gọn') : tx('Earlier days', 'Xem các ngày trước')}
-        </button>
+      {!filled && near && <div className="h-[150px] rounded-[8px] bg-[#181B22] animate-pulse" />}
+      {day && (
+        <div key={day.day} className="grid grid-cols-1 items-start gap-1.5 sm:grid-cols-2 xl:grid-cols-4">
+          {groups.map(({ g, changes }) => (
+            <ChangeGroup key={g.kind} group={g} changes={changes} />
+          ))}
+        </div>
       )}
     </section>
   );

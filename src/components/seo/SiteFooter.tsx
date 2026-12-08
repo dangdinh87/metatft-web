@@ -18,7 +18,8 @@ import { LOCALES, SITE_LANGS, type SiteLang } from '../../lib/seo/site-config';
 import { buildSitePath, type SiteRoute } from '../../lib/seo/site-routes';
 import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
-import { CommunityLinks } from '../support/community-links';
+import { CommunityLinks, SocialMark } from '../support/community-links';
+import { socialChannelsFor } from '../../lib/social-channels';
 import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
 import { MascotAvatar } from '../common/mascot';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
@@ -130,6 +131,8 @@ const LOBBY_FADE: React.CSSProperties = {
 const FooterLobby: React.FC = () => {
   const [ref, state] = useRevealOnce<HTMLElement>();
   const card = reveal(state, 2);
+  const { locale } = useLanguage();
+  const invites = socialChannelsFor(locale).filter((c) => c.invite);
   return (
   <section
     ref={ref}
@@ -177,17 +180,36 @@ const FooterLobby: React.FC = () => {
           {tx('Ask Choncc', 'Hỏi Choncc')}
         </h2>
         <p className="mt-1 text-[13px] leading-snug text-[#C9CDD4]">
-          {tx('Comps, items and augments for the current patch.', 'Đội hình, trang bị, Lõi Công Nghệ cho bản hiện tại.')}
+          {tx(
+            'Comps, items and augments for the current patch, or ask other players in the group.',
+            'Đội hình, trang bị, Lõi Công Nghệ cho bản hiện tại, hoặc vào nhóm hỏi anh em.'
+          )}
         </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => openAssistant()}
           onPointerEnter={preloadAssistantPanel}
           onFocus={preloadAssistantPanel}
-          className="btn-primary mt-3 h-9 px-4 text-[13px]"
+          className="btn-primary h-9 px-4 text-[13px]"
         >
           {tx('Ask now', 'Hỏi ngay')}
         </button>
+        {/* Join the community (Định 09/12/2026): the chat groups from lib/social-channels.ts, Zalo first on the
+            Vietnamese site; flat secondary buttons so "Hỏi ngay" stays the main action */}
+        {invites.map((c) => (
+          <a
+            key={c.id}
+            href={c.url!}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-white/[0.08] px-3.5 text-[13px] font-semibold text-[#E5E7EB] transition-colors hover:bg-white/[0.13] focus-ring-brand"
+          >
+            <SocialMark id={c.id} size={16} />
+            {c.id === 'zalo' ? tx('Zalo group', 'Vào nhóm Zalo') : tx('Join Discord', 'Discord')}
+          </a>
+        ))}
+        </div>
       </div>
     </div>
   </section>
