@@ -48,6 +48,8 @@ type VariationMode = 'early' | 'level' | 'flex';
 interface BoardVariation {
   key: string;
   label: string;
+  /** What this lineup swaps in ("+ Ahri"): never truncated, it is what tells two lineups apart */
+  swapIn?: string;
   units: BoardUnit[];
   /** Observed lineup (level boards): its own avg place and share of the comp's boards */
   stats?: { avgPlace: number; share: number };
@@ -269,7 +271,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         const traits = traitLine(units, en) || tx('Level {level} board', 'Bàn cờ Cấp {level}', { level });
         return {
           key: `lv-${level}-${i}`,
-          label: swapNames.length > 0 ? `${traits} · + ${swapNames.join(', ')}` : traits,
+          label: traits,
+          ...(swapNames.length > 0 ? { swapIn: `+ ${swapNames.join(', ')}` } : {}),
           units,
           // Share within the analysed sample the lineup was counted in (older payloads: of the level's boards)
           stats: { avgPlace: v.avgPlace, share: v.share ?? (v.games / Math.max(1, observed.games)) * observed.share },
@@ -334,7 +337,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                 value: String(lv),
                 label: (
                   <span className="inline-flex flex-col items-center leading-tight">
-                    <span>{tx('Lv {lv}', 'Cấp {lv}', { lv })}</span>
+                    {/* Seven tabs fit a 360px phone only as bare numbers; the line under the tabs names the level */}
+                    <span className="max-sm:hidden">{tx('Lv {lv}', 'Cấp {lv}', { lv })}</span>
+                    <span className="sm:hidden font-mono-num">{lv}</span>
                     {st && <span className="font-mono-num text-[11px] text-[#8B919C]">{Math.round(st.share)}%</span>}
                   </span>
                 ),
@@ -382,11 +387,14 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[12px]">
-                  <span className="text-[#D1D5DB] font-semibold truncate min-w-0">
-                    {v.label}
-                    <span className="text-[#848B98] font-normal">
-                      {' '}
-                      · {v.units.length} {tx('units', 'tướng')}
+                  <span className="flex min-w-0 items-baseline gap-1.5">
+                    {v.swapIn && <span className="shrink-0 font-semibold text-[#F3F4F6]">{v.swapIn}</span>}
+                    <span className="text-[#D1D5DB] font-semibold truncate min-w-0">
+                      {v.swapIn ? <span className="font-normal text-[#9CA3AF]">{v.label}</span> : v.label}
+                      <span className="text-[#848B98] font-normal">
+                        {' '}
+                        · {v.units.length} {tx('units', 'tướng')}
+                      </span>
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] text-[#8B919C] whitespace-nowrap shrink-0">

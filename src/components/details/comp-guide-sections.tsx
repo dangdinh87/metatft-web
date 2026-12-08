@@ -50,7 +50,8 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
 
   if (rows.length === 0) return null;
   const boards = comp.analysedBoards ?? 0;
-  const COLS = 'grid grid-cols-[minmax(0,1fr)_repeat(3,60px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,84px)] items-center gap-x-2';
+  // Phones: 46px number columns leave the name ~80px at 360px wide ("Seraphine" fits, not "Gra…")
+  const COLS = 'grid grid-cols-[minmax(0,1fr)_repeat(3,46px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,84px)] items-center gap-x-1.5 sm:gap-x-2';
 
   return (
     <section className={CARD}>
@@ -64,7 +65,10 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
       />
       <div className="mt-3">
         <div className={`${COLS} px-2 pb-1.5 ${LABEL}`}>
-          <span>{tx('Unit · on boards', 'Tướng · có mặt')}</span>
+          <span className="truncate">
+            {tx('Unit', 'Tướng')}
+            <span className="max-sm:hidden">{tx(' · on boards', ' · có mặt')}</span>
+          </span>
           {[1, 2, 3].map((s) => (
             <span key={s} className="text-right text-[#F5C451]">
               {STAR.repeat(s)}
@@ -77,7 +81,7 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
             const mostCommon = [...stars].sort((a, b) => b.rate - a.rate)[0]?.stars;
             return (
               <li key={champ.apiName} className={`${WELL} ${COLS} px-2 py-1.5`}>
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                   <ChampPortrait champId={champ.apiName} size="xs" />
                   <div className="min-w-0">
                     <EntityLink

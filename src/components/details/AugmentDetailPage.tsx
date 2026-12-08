@@ -438,7 +438,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
     for (const mc of byPlace) if (mc.bestAugments.includes(aug.apiName)) add(mc, 'pick');
     if (linkedTrait) {
       for (const mc of byPlace) {
-        if (calculateSynergies(mc.units).some((s) => s.trait.apiName === linkedTrait.apiName && s.style > 0)) add(mc, 'trait');
+        // past the trait's first breakpoint: a bronze splash of the trait is not a comp that plays it
+        if (calculateSynergies(mc.units).some((s) => s.trait.apiName === linkedTrait.apiName && s.style > 1)) add(mc, 'trait');
       }
     }
     if (linkedUnit) {

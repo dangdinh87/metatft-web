@@ -794,7 +794,11 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     () => (comp ? suggestLv9CapUnits(comp, finalSynergies, lang) : []),
     [comp, finalSynergies, lang]
   );
-  const activeTraitIds = useMemo(() => new Set(finalSynergies.map((s) => s.trait.apiName)), [finalSynergies]);
+  // A trait's augments belong to the comp only past its first breakpoint (bronze K/DA 3 is a splash, not the comp)
+  const activeTraitIds = useMemo(
+    () => new Set(finalSynergies.filter((s) => s.style > 1).map((s) => s.trait.apiName)),
+    [finalSynergies]
+  );
 
   // One row per unit that really holds items on this comp's boards (the lineup's items come from them):
   // main carry, main tank, then the other holders. A unit without items is not an item row.
