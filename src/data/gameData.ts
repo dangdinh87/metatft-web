@@ -433,18 +433,21 @@ export const COST_HUES: Record<number, { border: string; text: string; badgeText
   3: { border: '#207AC7', text: '#8CC4F2', badgeText: '#F8FAFC', rgb: '32,122,199' },
   4: { border: '#C440DA', text: '#E7A6F2', badgeText: '#F8FAFC', rgb: '196,64,218' },
   5: { border: '#FFB93B', text: '#FFD98C', badgeText: '#1F1400', rgb: '255,185,59' },
-  // Cost 7 (Set 19 unlockables): the in-game shop card is a pearl-white frame over a blue-violet → ice name
-  // bar (sampled from the client, Định 08/12/2026), not the 5-cost gold. Border = pearl, tint = the bar's violet.
-  7: { border: '#ECE8D2', text: '#DCE3FF', badgeText: '#141833', rgb: '122,144,240' },
+  // Cost 7 (Set 19 unlockables): prismatic like the "Kim Cương" trait tier (see COST7_PRISMATIC); solid
+  // fallbacks = its lavender, for places that can only take one colour.
+  7: { border: '#CEB4FF', text: '#E9DEFF', badgeText: '#1E1438', rgb: '206,180,255' },
 };
 
 /**
- * Solid fill for a cost pill / badge. Cost 7 gets the in-game name-bar gradient (blue-violet → ice) instead
- * of a flat colour: on the client that bar, not the pearl frame, is where the "7" sits.
+ * Cost 7 (Set 19 unlockables) wears the PRISMATIC look of the in-game shop card, the same pastel
+ * holographic sheen as the "Kim Cương" trait tier (sampled from the client's trait-chromatic texture:
+ * ice #A7E9FF, lavender #CEB4FF, pink #F498F4, cream #F5FED7, mint #C0FCC1). Định 08/12/2026.
  */
-export const COST7_BAR_GRADIENT = 'linear-gradient(90deg, #5560E0 0%, #7A90F0 55%, #A8E6F5 100%)';
+export const COST7_PRISMATIC =
+  'conic-gradient(from 210deg at 50% 50%, #A7E9FF, #CEB4FF, #F498F4, #F5FED7, #C0FCC1, #A7E9FF)';
+/** Fill for a cost pill / badge: the prismatic sheen for cost 7, the flat rarity colour otherwise. */
 export function getCostFill(cost: number): string {
-  return cost === 7 ? COST7_BAR_GRADIENT : getCostColor(cost).border;
+  return cost === 7 ? COST7_PRISMATIC : getCostColor(cost).border;
 }
 
 export function getCostColor(cost: number): {

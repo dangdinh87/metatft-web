@@ -1,7 +1,7 @@
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { getTftShopRarity } from '../../utils/tftGold';
-import { playableChampions } from '../../data/gameData';
+import { COST7_PRISMATIC, playableChampions } from '../../data/gameData';
 import { TftGoldStackIcon } from '../common/TftIcons';
 
 export type CostFilterValue = 'ALL' | 1 | 2 | 3 | 4 | 5 | 7;
@@ -58,7 +58,11 @@ export const CostSegmented: React.FC<{
               '--gem-fill': rarity.pillBg,
               color: active ? '#FFFFFF' : rarity.text,
               backgroundColor: active ? rarity.pillBg : undefined,
-              boxShadow: active ? `inset 0 0 0 1px ${rarity.border}, inset 0 -2px 0 ${rarity.border}` : undefined,
+              boxShadow: active && cost !== 7 ? `inset 0 0 0 1px ${rarity.border}, inset 0 -2px 0 ${rarity.border}` : undefined,
+              // Cost 7 lit = prismatic ring (Kim Cương look) instead of a flat colour
+              ...(active && cost === 7
+                ? { border: '1px solid transparent', background: `linear-gradient(${rarity.pillBg}, ${rarity.pillBg}) padding-box, ${COST7_PRISMATIC} border-box` }
+                : {}),
             } as React.CSSProperties
           }
           className={`group relative flex-auto min-w-11 px-2 inline-flex items-center justify-center gap-1 rounded-[6px] text-[13px] font-bold font-mono-num whitespace-nowrap cursor-pointer transition-[background-color,box-shadow,color] duration-150 outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--gem)] ${

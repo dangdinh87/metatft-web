@@ -371,7 +371,9 @@ const ChampionsTab: React.FC = () => {
                             {locName(c)}
                           </span>
                           <span
-                            className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold text-white"
+                            className={`absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold ${
+                              c.cost === 7 ? 'text-[#1E1438]' : 'text-white'
+                            }`}
                             style={{ background: getCostFill(c.cost) }}
                           >
                             <TftGoldStackIcon className="w-3.5 h-3.5" />

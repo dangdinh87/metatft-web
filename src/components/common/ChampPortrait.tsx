@@ -1,4 +1,4 @@
-import { getCostColor } from '../../data/gameData';
+import { COST7_PRISMATIC, getCostColor } from '../../data/gameData';
 import React from 'react';
 import { champById, itemById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -184,9 +184,15 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
           className={`${SIZE_MAP[size]} overflow-hidden relative bg-[#181B22] ${
             circle ? 'rounded-full' : 'rounded-[6px] group-hover:brightness-110 transition-[filter] duration-150'
           }`}
-          style={{
-            border: `${circle ? 2 : 1.5}px solid ${costPalette.border}`,
-          }}
+          style={
+            champ.cost === 7
+              ? {
+                  // Prismatic ring (Kim Cương look): gradient on the border box under a solid padding box
+                  border: `${circle ? 2 : 1.5}px solid transparent`,
+                  background: `linear-gradient(#181B22, #181B22) padding-box, ${COST7_PRISMATIC} border-box`,
+                }
+              : { border: `${circle ? 2 : 1.5}px solid ${costPalette.border}` }
+          }
         >
           <ChampionImage championId={champId} alt={displayName} className="w-full h-full object-cover" />
 

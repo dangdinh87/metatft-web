@@ -44,13 +44,13 @@ export const TFT_SHOP_RARITY: Record<number, TftShopRarityPalette> = {
     text: '#FEF08A',
     glow: 'rgba(255,185,59,0.40)',
   },
-  // Cost 7: pearl frame + blue-violet bar, like the in-game shop card (see COST_HUES[7])
+  // Cost 7: prismatic like the "Kim Cương" trait tier (see COST7_PRISMATIC in gameData)
   7: {
-    border: '#ECE8D2',
-    barBg: '#2B3470',
-    pillBg: '#20264D',
-    text: '#DCE3FF',
-    glow: 'rgba(122,144,240,0.45)',
+    border: '#CEB4FF',
+    barBg: '#2E2448',
+    pillBg: '#241B3A',
+    text: '#E9DEFF',
+    glow: 'rgba(206,180,255,0.45)',
   },
 };
 
