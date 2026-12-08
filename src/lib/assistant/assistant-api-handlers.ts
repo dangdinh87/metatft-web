@@ -11,7 +11,18 @@ import type { EntityStatRow, MetaComp, StatsRegion } from '../../types/tft';
 import { parseStatsRegion } from '../riot/client';
 import type { UnitItemInsight } from '../stats/insights-types';
 import { buildAssistantKnowledge, buildFallbackReply, champName } from './assistant-knowledge';
-import { buildFocusBlock, buildItemFocusBlock, buildTraitFocusBlock, findFocusChampions, findFocusItems, findFocusTraits, guessUnclearChampions } from './assistant-focus';
+import {
+  buildAugmentFocusBlock,
+  buildFocusBlock,
+  buildItemFocusBlock,
+  buildTraitFocusBlock,
+  findFocusAugments,
+  findFocusChampions,
+  findFocusItems,
+  findFocusTraits,
+  guessUnclearChampions,
+} from './assistant-focus';
+import { detectReplyLanguage } from './reply-language';
 import { buildAssistantSystemPrompt } from './assistant-prompt';
 import { conversationKey, teeAnswerText, type AssistantChatLogEntry } from './assistant-chat-log';
 import {
@@ -233,7 +244,10 @@ export async function handleAssistantChat(
   let windowed = all.slice(-ASSISTANT_LIMITS.historyWindow);
   while (windowed.length && windowed[0].role !== 'user') windowed = windowed.slice(1);
 
-  const lang = payload.lang === 'en' ? 'en' : 'vi';
+  // The language of the question beats the site language: a Korean question on the English site is
+  // answered in Korean (with English DATA names), a Vietnamese one on the English site in Vietnamese.
+  const replyLanguage = detectReplyLanguage(latest.content);
+  const lang = replyLanguage ? (replyLanguage.code === 'vi' ? 'vi' : 'en') : payload.lang === 'en' ? 'en' : 'vi';
   const path = str(payload.path, 200).replace(/[^\w\-/.%~]/g, '') || '/';
   // The server the reader is viewing (tier list numbers differ per region); GLOBAL when unknown
   const region = parseStatsRegion(payload.region) ?? 'GLOBAL';
@@ -254,9 +268,10 @@ export async function handleAssistantChat(
 
   const system = buildAssistantSystemPrompt({
     lang,
+    replyLanguage: replyLanguage && replyLanguage.code !== 'vi' ? replyLanguage.name : undefined,
     path,
     knowledge: buildAssistantKnowledge(comps, lang, augmentStats),
-    focus: [buildFocusBlock(focusIds, comps, focusInsights, lang), buildItemFocusBlock(findFocusItems(windowed), comps, lang), buildTraitFocusBlock(findFocusTraits(windowed), lang)]
+    focus: [buildFocusBlock(focusIds, comps, focusInsights, lang), buildItemFocusBlock(findFocusItems(windowed), comps, lang), buildTraitFocusBlock(findFocusTraits(windowed), lang), buildAugmentFocusBlock(findFocusAugments(windowed), lang, augmentStats)]
       .filter(Boolean)
       .join('\n'),
     unclearNames: unclearIds.map((id) => champName(id, lang)),

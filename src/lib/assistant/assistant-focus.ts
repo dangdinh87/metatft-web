@@ -7,7 +7,7 @@
  */
 import { champById, playableChampions, tftData } from '../../data/gameData';
 import { slugify } from '../seo/entity-slugs';
-import type { MetaComp } from '../../types/tft';
+import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { UnitItemInsight } from '../stats/insights-types';
 import { hasObservedSample } from '../observed-stats';
 import { champName, itemName, pathFor } from './assistant-knowledge';
@@ -315,6 +315,72 @@ export function buildItemFocusBlock(ids: string[], comps: MetaComp[], lang: Lang
           ? `  ${vi ? 'tướng cầm món này trong đội hình meta' : 'held in meta comps by'}: ${holders.slice(0, MAX_HOLDERS).join('; ')}`
           : `  ${vi ? '(không tướng nào trong đội hình meta ở DATA cầm món này)' : '(no meta comp in DATA uses this item)'}`,
       ];
+    })
+    .join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Augments named in the question ("Battle of the Bands kích hoạt sao?"): effect, tier, stages and
+// live numbers. On 08/12/2026 Choncc answered "no data, check /stats" although the set data has the
+// effect — the DATA block only ranks the top prismatic augments, it never describes one.
+// ---------------------------------------------------------------------------
+
+const MAX_FOCUS_AUGMENTS = 2;
+const MIN_FOCUS_AUGMENT_GAMES = 30;
+/** Small words readers drop or add ("battle of bands" for "Battle of the Bands") */
+const AUGMENT_STOPWORDS = new Set(['the', 'of', 'a', 'an', 'cua', 'la']);
+
+function augmentWords(text: string): string {
+  return ` ${slugify(text)
+    .split('-')
+    .filter((w) => w && !AUGMENT_STOPWORDS.has(w))
+    .join(' ')} `;
+}
+
+/** Augment apiNames named in the latest user message: longest name wins, so "Băng Trộm II+" beats "Băng Trộm". */
+export function findFocusAugments(messages: AssistantChatMessage[]): string[] {
+  const latest = [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+  let q = augmentWords(latest);
+  const named = tftData.augments
+    .flatMap((a) => [a.name, a.nameEn].filter(Boolean).map((n) => ({ id: a.apiName, n: augmentWords(n as string).trim() })))
+    // one short word ("Tank", "Gold") is too likely to be an ordinary word in a question
+    .filter((x) => (x.n.includes(' ') ? x.n.length >= 6 : x.n.length >= 8))
+    .sort((a, b) => b.n.length - a.n.length);
+  const found: string[] = [];
+  for (const { id, n } of named) {
+    if (found.length >= MAX_FOCUS_AUGMENTS) break;
+    if (!q.includes(` ${n} `) || found.includes(id)) continue;
+    found.push(id);
+    q = q.replace(` ${n} `, ' ');
+  }
+  return found;
+}
+
+const AUGMENT_TIER: Record<1 | 2 | 3, { vi: string; en: string }> = {
+  1: { vi: 'Bạc', en: 'Silver' },
+  2: { vi: 'Vàng', en: 'Gold' },
+  3: { vi: 'Kim Cương', en: 'Prismatic' },
+};
+
+export function buildAugmentFocusBlock(ids: string[], lang: Lang, stats?: EntityStatRow[]): string {
+  const vi = lang === 'vi';
+  return ids
+    .flatMap((id) => {
+      const a = tftData.augments.find((x) => x.apiName === id);
+      if (!a) return [];
+      const p = pathFor('augment', id, 'augments');
+      const desc = (vi ? a.desc : a.descEn ?? a.desc)?.replace(/\s+/g, ' ').trim().slice(0, 500);
+      const row = stats?.find((r) => r.id === id && r.games >= MIN_FOCUS_AUGMENT_GAMES);
+      const tier = AUGMENT_TIER[a.tierLevel]?.[vi ? 'vi' : 'en'];
+      return [
+        `- ${vi ? 'lõi nâng cấp' : 'augment'} ${vi ? a.name : a.nameEn || a.name}${p ? ` ${p}` : ''} · ${vi ? 'bậc' : 'tier'} ${tier}${
+          a.stages?.length ? ` · ${vi ? 'xuất hiện ở' : 'offered at'} ${a.stages.join(', ')}` : ''
+        }`,
+        desc ? `  ${vi ? 'hiệu ứng / điều kiện kích hoạt' : 'effect / how it activates'}: ${desc}` : '',
+        row
+          ? `  ${vi ? 'số liệu' : 'stats'}: ${vi ? 'hạng trung bình' : 'avg placement'} ${row.avgPlace.toFixed(2)} · ${row.games} ${vi ? 'trận' : 'games'}`
+          : `  ${vi ? 'chưa đủ trận để có số liệu thứ hạng — nói rõ, đừng bịa số' : 'not enough games for placement stats — say so, never invent numbers'}`,
+      ].filter(Boolean);
     })
     .join('\n');
 }
