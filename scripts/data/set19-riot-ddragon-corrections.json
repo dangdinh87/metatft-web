@@ -1,0 +1,233 @@
+{
+  "source": "Riot Data Dragon 16.23.1 (tft-augments.json: vi_VN, en_US, ko_KR, ja_JP, zh_TW, th_TH, id_ID, pt_BR, es_MX)",
+  "checkedAt": "2026-12-08",
+  "augments": {
+    "DA_GainGold": {
+      "mergeFrom": "DA_KnowledgeDownloadII",
+      "name": "Tải Xuống Tri Thức II",
+      "nameEn": "Knowledge Download II",
+      "desc": "Nhận 30 XP.",
+      "descEn": "Gain 30 XP.",
+      "locales": {
+        "ko": "지식 다운로드 II",
+        "ja": "知識のダウンロード II",
+        "zh-tw": "下載知識II",
+        "th": "Knowledge Download II",
+        "id": "Gain 21 Gold",
+        "pt-br": "Download de Conhecimento II",
+        "es": "Descarga de conocimiento II"
+      }
+    },
+    "DA_CritQuintessence": {
+      "mergeFrom": "DA_CritQuintessencePlus",
+      "name": "Ngọc Chí Mạng+",
+      "nameEn": "Crit Rune+",
+      "desc": "Nhận 14 vàng. Đội của bạn nhận 1% Tỉ Lệ Chí Mạng.",
+      "descEn": "Gain 14 gold. Your team gains 1% Critical Strike Chance.",
+      "locales": {
+        "ko": "치명타 룬+",
+        "ja": "クリティカルルーン+",
+        "zh-tw": "暴擊符文+",
+        "th": "Crit Rune+",
+        "pt-br": "Runa de Crítico+",
+        "es": "Runa de Golpe Crítico+"
+      }
+    },
+    "DA_FeelingLucky": {
+      "mergeFrom": "DA_FeelingLuckyPlus",
+      "name": "Cảm Thấy May Mắn+",
+      "nameEn": "Feeling Lucky+",
+      "desc": "Nhận 18 vàng, sau đó tung đồng xu. Nếu ra mặt ngửa, nhận thêm 6 vàng.",
+      "descEn": "Gain 18 gold, then flip a coin. If heads, gain 6 more gold.",
+      "locales": {
+        "ko": "행운의 기운+",
+        "ja": "ツイてる気分+",
+        "zh-tw": "鴻運當頭+",
+        "th": "Feeling Lucky+",
+        "id": "Feeling Lucky",
+        "pt-br": "Sorte em Alta+",
+        "es": "¿Te sientes con suerte? +"
+      }
+    },
+    "DA_Augment19_Manager_ManagementTrack": {
+      "name": "Tiến Trình Quản Lý",
+      "nameEn": "Management Track",
+      "desc": "Nhận 1 Ấn Quản Lý và 1 Leona. Khi tướng nhận hiệu ứng thưởng từ Quản Lý, có 50% tỉ lệ nhận 1 vàng.\n\nSau khi thu được 35 vàng từ tộc/hệ Quản Lý, nhận 1 Dr. Mundo và 1 Giáp Máu Warmog.",
+      "descEn": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 50% chance to gain 1 gold.\n\nAfter collecting 35 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
+      "locales": {
+        "ko": "매니지먼트의 길",
+        "ja": "マネジメント コース",
+        "zh-tw": "管理進度",
+        "th": "Management Track",
+        "pt-br": "Jornada Empresarial",
+        "es": "Itinerario de gestión"
+      }
+    },
+    "DA_Augment19_Manager_ManagementTrackPlus": {
+      "name": "Tiến Trình Quản Lý+",
+      "nameEn": "Management Track+",
+      "desc": "Nhận 1 Ấn Quản Lý và 1 Leona. Khi tướng nhận hiệu ứng thưởng từ Quản Lý, có 50% tỉ lệ nhận 1 vàng.\n\nSau khi thu được 25 vàng từ tộc/hệ Quản Lý, nhận 1 Dr. Mundo và 1 Giáp Máu Warmog.",
+      "descEn": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 50% chance to gain 1 gold.\n\nAfter collecting 25 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
+      "locales": {
+        "ko": "매니지먼트의 길+",
+        "ja": "マネジメント コース+",
+        "zh-tw": "管理進度+",
+        "th": "Management Track+",
+        "pt-br": "Jornada Empresarial+",
+        "es": "Itinerario de gestión+"
+      }
+    },
+    "DA_PrismaticDestiny": {
+      "name": "Vận Mệnh Kim Cương",
+      "nameEn": "Prismatic Destiny",
+      "desc": "Nhận 1 Nâng Cấp Kim Cương ngẫu nhiên và 2 vàng.",
+      "descEn": "Gain a random Prismatic Augment and 2 gold.",
+      "locales": {
+        "ko": "프리즘 운명",
+        "ja": "プリズムの運命",
+        "zh-tw": "稜鏡命運",
+        "th": "Prismatic Destiny",
+        "id": "Prismatic Destiny",
+        "pt-br": "Destino Prismático",
+        "es": "Destino Prismático"
+      }
+    },
+    "DA_PandorasItemsI": {
+      "name": "Trang Bị Pandora",
+      "nameEn": "Pandora's Items",
+      "desc": "Bắt đầu vòng đấu: Các trang bị trên hàng chờ được đánh tráo ngẫu nhiên.\n\nNhận 1 trang bị thành phần ngẫu nhiên.",
+      "descEn": "Round start: items on your bench are randomized.\n\nGain 1 random component.",
+      "locales": {
+        "ko": "판도라의 아이템",
+        "ja": "パンドラのアイテム",
+        "zh-tw": "潘朵拉的道具",
+        "th": "Pandora's Items",
+        "id": "Pandora's Items I",
+        "pt-br": "Itens de Pandora",
+        "es": "Objetos de Pandora"
+      }
+    },
+    "DA_PandorasItemsIIMinus": {
+      "name": "Trang Bị Pandora II",
+      "nameEn": "Pandora's Items II",
+      "desc": "Bắt đầu vòng đấu: Các trang bị trên hàng chờ được đánh tráo ngẫu nhiên.\n\nNhận 2 trang bị thành phần ngẫu nhiên và 1 vàng.",
+      "descEn": "Round start: items on your bench are randomized.\n\nGain 2 random components and 1 gold.",
+      "locales": {
+        "ko": "판도라의 아이템 II",
+        "ja": "パンドラのアイテム II",
+        "zh-tw": "潘朵拉的道具 II",
+        "th": "Pandora's Items II",
+        "id": "Pandora's Items II",
+        "pt-br": "Itens de Pandora II",
+        "es": "Objetos de Pandora II"
+      }
+    },
+    "DA_PandorasItemsIIPlus": {
+      "name": "Trang Bị Pandora II+",
+      "nameEn": "Pandora's Items II+",
+      "desc": "Bắt đầu vòng đấu: Các trang bị trên hàng chờ được đánh tráo ngẫu nhiên.\n\nNhận 2 trang bị thành phần ngẫu nhiên và 4 vàng.",
+      "descEn": "Round start: items on your bench are randomized.\n\nGain 2 random components and 4 gold.",
+      "locales": {
+        "ko": "판도라의 아이템 II+",
+        "ja": "パンドラのアイテム II+",
+        "zh-tw": "潘朵拉的道具II+",
+        "th": "Pandora's Items II+",
+        "id": "Pandora's Items II+",
+        "pt-br": "Itens de Pandora II+",
+        "es": "Objetos de Pandora II+"
+      }
+    },
+    "DA_PandorasItemsIIPlusPlus": {
+      "name": "Trang Bị Pandora II++",
+      "nameEn": "Pandora's Items II++",
+      "desc": "Bắt đầu vòng đấu: Các trang bị trên hàng chờ được đánh tráo ngẫu nhiên.\n\nNhận 2 trang bị thành phần ngẫu nhiên và 7 vàng.",
+      "descEn": "Round start: items on your bench are randomized.\n\nGain 2 random components and 7 gold.",
+      "locales": {
+        "ko": "판도라의 아이템 II++",
+        "ja": "パンドラのアイテム II++",
+        "zh-tw": "潘朵拉的道具II++",
+        "th": "Pandora's Items II++",
+        "id": "Pandora's Items II++",
+        "pt-br": "Itens de Pandora II++",
+        "es": "Objetos de Pandora II++"
+      }
+    },
+    "DA_PandorasItemsIII": {
+      "name": "Trang Bị Pandora III",
+      "nameEn": "Pandora's Items III",
+      "desc": "Bắt đầu vòng đấu: Các trang bị trên hàng chờ được đánh tráo ngẫu nhiên.\n\nNhận 1 trang bị Ánh Sáng.",
+      "descEn": "Round start: items on your bench are randomized.\n\nGain 1 Radiant item.",
+      "locales": {
+        "ko": "판도라의 아이템 III",
+        "ja": "パンドラのアイテム III",
+        "zh-tw": "潘朵拉的道具III",
+        "th": "Pandora's Items III",
+        "id": "Pandora's Items III",
+        "pt-br": "Itens de Pandora III",
+        "es": "Objetos de Pandora III"
+      }
+    }
+  },
+  "augmentsNotInGame": [
+    {
+      "apiName": "DA_BlindBox",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_BlindBoxPlus",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_BlindBoxPlusPlus",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_BlindBoxII",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_BlindBoxIIPlus",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_BundleOShroomsSilver",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_BundleOShroomsGold",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_KeepingTempo",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_KnowledgeDownloadI",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_StrangeDuet",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_StrangeDuetII",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_StrangeDuetIII",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_GainGoldPlus",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_FamilyHeirlooms",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    },
+    {
+      "apiName": "DA_PartnersUnited_III",
+      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+    }
+  ]
+}

@@ -808,10 +808,7 @@
    "name": "追加のバックル"
   },
   "DA_FeelingLucky": {
-   "name": "ツイてる気分"
-  },
-  "DA_FeelingLuckyPlus": {
-   "name": "ツイてる気分"
+   "name": "ツイてる気分+"
   },
   "DA_FindYourCenter": {
    "name": "ここがセンター"
@@ -1021,7 +1018,7 @@
    "name": "前衛の礎"
   },
   "DA_GainGold": {
-   "name": "21ゴールドを獲得"
+   "name": "知識のダウンロード II"
   },
   "DA_GildedSteel": {
    "name": "金ピカの鋼"
@@ -1096,10 +1093,10 @@
    "name": "パンドラのアイテム II"
   },
   "DA_PandorasItemsIIPlus": {
-   "name": "パンドラのアイテム II"
+   "name": "パンドラのアイテム II+"
   },
   "DA_PandorasItemsIIPlusPlus": {
-   "name": "パンドラのアイテム II"
+   "name": "パンドラのアイテム II++"
   },
   "DA_PatientStudy": {
    "name": "研究熱心"
@@ -1358,6 +1355,15 @@
   },
   "DA_WorththeWaitII": {
    "name": "待つ価値あり II"
+  },
+  "DA_CritQuintessence": {
+   "name": "クリティカルルーン+"
+  },
+  "DA_Augment19_Manager_ManagementTrack": {
+   "name": "マネジメント コース"
+  },
+  "DA_Augment19_Manager_ManagementTrackPlus": {
+   "name": "マネジメント コース+"
   }
  }
 }

@@ -28,6 +28,7 @@ import { starScaledFixes, applyStarScaledFixes } from './lib/star-scaled-ability
 import { stripLiveCounters } from './lib/strip-live-counters.mjs';
 import { sanitizeSet19Comp } from './lib/set19-comp-sanity.mjs';
 import { applySet19CdragonIcons, readSet19IconManifest } from './lib/set19-cdragon-icons.mjs';
+import { applySet19RiotCorrections, readSet19RiotCorrections } from './lib/set19-riot-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, '.cache/set19-raw');
@@ -713,6 +714,9 @@ for (let i = 0; i < metaComps.length; i++) {
 // Reviewed icons from Riot's TFT client (CommunityDragon), see scripts/sync-set19-cdragon-icons.mjs
 const cdragonIconCounts = applySet19CdragonIcons(dataset, readSet19IconManifest(ROOT));
 console.log(`  CDragon TFT icons applied: ${JSON.stringify(cdragonIconCounts)}`);
+// Riot Data Dragon wins over the PBE snapshot where they disagree, see scripts/fix-set19-from-riot.mjs
+const riotCounts = applySet19RiotCorrections(dataset, readSet19RiotCorrections(ROOT));
+console.log(`  Riot Data Dragon corrections applied: ${JSON.stringify(riotCounts)}`);
 fs.writeFileSync(OUT_DATASET, JSON.stringify(dataset, null, 2));
 fs.writeFileSync(OUT_COMPS, JSON.stringify(metaComps, null, 2));
 fs.writeFileSync(OUT_COMPS.replace('.json', '-coaching-en.json'), JSON.stringify(coachingEn, null, 2));

@@ -808,10 +808,7 @@
    "name": "Extra Buckles"
   },
   "DA_FeelingLucky": {
-   "name": "Feeling Lucky"
-  },
-  "DA_FeelingLuckyPlus": {
-   "name": "Feeling Lucky"
+   "name": "Feeling Lucky+"
   },
   "DA_FindYourCenter": {
    "name": "Find Your Center"
@@ -1021,7 +1018,7 @@
    "name": "Frontline Foundation"
   },
   "DA_GainGold": {
-   "name": "Gain 21 Gold"
+   "name": "Knowledge Download II"
   },
   "DA_GildedSteel": {
    "name": "Gilded Steel"
@@ -1096,10 +1093,10 @@
    "name": "Pandora's Items II"
   },
   "DA_PandorasItemsIIPlus": {
-   "name": "Pandora's Items II"
+   "name": "Pandora's Items II+"
   },
   "DA_PandorasItemsIIPlusPlus": {
-   "name": "Pandora's Items II"
+   "name": "Pandora's Items II++"
   },
   "DA_PatientStudy": {
    "name": "Patient Study"
@@ -1358,6 +1355,15 @@
   },
   "DA_WorththeWaitII": {
    "name": "Worth the Wait II"
+  },
+  "DA_CritQuintessence": {
+   "name": "Crit Rune+"
+  },
+  "DA_Augment19_Manager_ManagementTrack": {
+   "name": "Management Track"
+  },
+  "DA_Augment19_Manager_ManagementTrackPlus": {
+   "name": "Management Track+"
   }
  }
 }

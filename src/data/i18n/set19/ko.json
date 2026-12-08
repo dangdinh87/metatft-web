@@ -808,10 +808,7 @@
    "name": "추가 버클"
   },
   "DA_FeelingLucky": {
-   "name": "행운의 기운"
-  },
-  "DA_FeelingLuckyPlus": {
-   "name": "행운의 기운"
+   "name": "행운의 기운+"
   },
   "DA_FindYourCenter": {
    "name": "중심 잡기"
@@ -1021,7 +1018,7 @@
    "name": "전방의 토대"
   },
   "DA_GainGold": {
-   "name": "21골드 획득"
+   "name": "지식 다운로드 II"
   },
   "DA_GildedSteel": {
    "name": "도금 강철"
@@ -1096,10 +1093,10 @@
    "name": "판도라의 아이템 II"
   },
   "DA_PandorasItemsIIPlus": {
-   "name": "판도라의 아이템 II"
+   "name": "판도라의 아이템 II+"
   },
   "DA_PandorasItemsIIPlusPlus": {
-   "name": "판도라의 아이템 II"
+   "name": "판도라의 아이템 II++"
   },
   "DA_PatientStudy": {
    "name": "끈질긴 연구"
@@ -1358,6 +1355,15 @@
   },
   "DA_WorththeWaitII": {
    "name": "기다림의 미학 II"
+  },
+  "DA_CritQuintessence": {
+   "name": "치명타 룬+"
+  },
+  "DA_Augment19_Manager_ManagementTrack": {
+   "name": "매니지먼트의 길"
+  },
+  "DA_Augment19_Manager_ManagementTrackPlus": {
+   "name": "매니지먼트의 길+"
   }
  }
 }

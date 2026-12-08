@@ -808,10 +808,7 @@
    "name": "額外扣環"
   },
   "DA_FeelingLucky": {
-   "name": "鴻運當頭"
-  },
-  "DA_FeelingLuckyPlus": {
-   "name": "鴻運當頭"
+   "name": "鴻運當頭+"
   },
   "DA_FindYourCenter": {
    "name": "中堅自強"
@@ -1021,7 +1018,7 @@
    "name": "前線基礎"
   },
   "DA_GainGold": {
-   "name": "獲得21金錢"
+   "name": "下載知識II"
   },
   "DA_GildedSteel": {
    "name": "不破金鋼"
@@ -1096,10 +1093,10 @@
    "name": "潘朵拉的道具 II"
   },
   "DA_PandorasItemsIIPlus": {
-   "name": "潘朵拉的道具 II"
+   "name": "潘朵拉的道具II+"
   },
   "DA_PandorasItemsIIPlusPlus": {
-   "name": "潘朵拉的道具 II"
+   "name": "潘朵拉的道具II++"
   },
   "DA_PatientStudy": {
    "name": "耐心學習"
@@ -1358,6 +1355,15 @@
   },
   "DA_WorththeWaitII": {
    "name": "值得等待II"
+  },
+  "DA_CritQuintessence": {
+   "name": "暴擊符文+"
+  },
+  "DA_Augment19_Manager_ManagementTrack": {
+   "name": "管理進度"
+  },
+  "DA_Augment19_Manager_ManagementTrackPlus": {
+   "name": "管理進度+"
   }
  }
 }

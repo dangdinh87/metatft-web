@@ -808,10 +808,7 @@
    "name": "Cintos Adicionais"
   },
   "DA_FeelingLucky": {
-   "name": "Sorte em Alta"
-  },
-  "DA_FeelingLuckyPlus": {
-   "name": "Sorte em Alta"
+   "name": "Sorte em Alta+"
   },
   "DA_FindYourCenter": {
    "name": "Em Busca do Centro"
@@ -1021,7 +1018,7 @@
    "name": "Fundação da Linha de Frente"
   },
   "DA_GainGold": {
-   "name": "Recebe 21 de ouro."
+   "name": "Download de Conhecimento II"
   },
   "DA_GildedSteel": {
    "name": "Aço Áureo"
@@ -1096,10 +1093,10 @@
    "name": "Itens de Pandora II"
   },
   "DA_PandorasItemsIIPlus": {
-   "name": "Itens de Pandora II"
+   "name": "Itens de Pandora II+"
   },
   "DA_PandorasItemsIIPlusPlus": {
-   "name": "Itens de Pandora II"
+   "name": "Itens de Pandora II++"
   },
   "DA_PatientStudy": {
    "name": "Estudo Paciente"
@@ -1358,6 +1355,15 @@
   },
   "DA_WorththeWaitII": {
    "name": "Vale a Espera II"
+  },
+  "DA_CritQuintessence": {
+   "name": "Runa de Crítico+"
+  },
+  "DA_Augment19_Manager_ManagementTrack": {
+   "name": "Jornada Empresarial"
+  },
+  "DA_Augment19_Manager_ManagementTrackPlus": {
+   "name": "Jornada Empresarial+"
   }
  }
 }

@@ -683,9 +683,6 @@
   "DA_FeelingLucky": {
    "name": "Feeling Lucky"
   },
-  "DA_FeelingLuckyPlus": {
-   "name": "Feeling Lucky"
-  },
   "DA_FindYourCenter": {
    "name": "Find Your Center"
   },
@@ -726,7 +723,7 @@
    "name": "Pandora's Bench"
   },
   "DA_PandorasItemsI": {
-   "name": "Pandora's Items"
+   "name": "Pandora's Items I"
   },
   "DA_PartialAscension": {
    "name": "Partial Ascension"
@@ -969,10 +966,10 @@
    "name": "Pandora's Items II"
   },
   "DA_PandorasItemsIIPlus": {
-   "name": "Pandora's Items II"
+   "name": "Pandora's Items II+"
   },
   "DA_PandorasItemsIIPlusPlus": {
-   "name": "Pandora's Items II"
+   "name": "Pandora's Items II++"
   },
   "DA_PatientStudy": {
    "name": "Patient Study"

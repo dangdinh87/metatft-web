@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeServerRegistry } from './lib/entity-locale-registry.mjs';
+import { applySet19RiotLocaleCorrections, readSet19RiotCorrections } from './lib/set19-riot-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, '.cache/riot-set19-overview');
@@ -196,6 +197,8 @@ for (const [locale, src] of Object.entries(LOCALES)) {
     }
   }
 
+  // Official Riot names for the augments Data Dragon corrects (scripts/fix-set19-from-riot.mjs)
+  applySet19RiotLocaleCorrections(table, locale, readSet19RiotCorrections(ROOT));
   fs.writeFileSync(path.join(OUT, `${locale}.json`), JSON.stringify(table, null, 1) + '\n');
   console.log(`set 19 ${locale}:`, JSON.stringify(stats));
 }

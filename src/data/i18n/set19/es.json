@@ -808,10 +808,7 @@
    "name": "Hebillas Adicionales"
   },
   "DA_FeelingLucky": {
-   "name": "¿Te Sientes con Suerte?"
-  },
-  "DA_FeelingLuckyPlus": {
-   "name": "¿Te Sientes con Suerte?"
+   "name": "¿Te sientes con suerte? +"
   },
   "DA_FindYourCenter": {
    "name": "Encuentra tu Centro"
@@ -1021,7 +1018,7 @@
    "name": "Cimientos de Línea Frontal"
   },
   "DA_GainGold": {
-   "name": "Obtienes 21 de oro"
+   "name": "Descarga de conocimiento II"
   },
   "DA_GildedSteel": {
    "name": "Acero Dorado"
@@ -1096,10 +1093,10 @@
    "name": "Objetos de Pandora II"
   },
   "DA_PandorasItemsIIPlus": {
-   "name": "Objetos de Pandora II"
+   "name": "Objetos de Pandora II+"
   },
   "DA_PandorasItemsIIPlusPlus": {
-   "name": "Objetos de Pandora II"
+   "name": "Objetos de Pandora II++"
   },
   "DA_PatientStudy": {
    "name": "Estudio Paciente"
@@ -1358,6 +1355,15 @@
   },
   "DA_WorththeWaitII": {
    "name": "Vale la Pena la Espera II"
+  },
+  "DA_CritQuintessence": {
+   "name": "Runa de Golpe Crítico+"
+  },
+  "DA_Augment19_Manager_ManagementTrack": {
+   "name": "Itinerario de gestión"
+  },
+  "DA_Augment19_Manager_ManagementTrackPlus": {
+   "name": "Itinerario de gestión+"
   }
  }
 }
