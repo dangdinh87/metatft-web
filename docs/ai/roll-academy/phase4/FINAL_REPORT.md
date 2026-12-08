@@ -2,7 +2,7 @@
 
 **READY_FOR_VISUAL_REVIEW**
 
-Nhánh local `feature/roll-academy-visual-overhaul` xuất phát từ upstream `a67e6c4`, đã chứa các thay đổi của [PR Phase 3](https://github.com/dangdinh87/metatft-web/pull/2) và cải tiến giao diện thiết lập của Lead. Commit Phase 3 trước tích hợp `1962046` được giữ làm mốc hồi quy.
+Báo cáo lưu bản bàn giao Phase 4 `231f50e` với nền Đài quan sát. Nhánh `feature/roll-academy-visual-overhaul` xuất phát từ upstream `a67e6c4`, đã chứa [PR Phase 3](https://github.com/dangdinh87/metatft-web/pull/2) và cải tiến giao diện thiết lập của Lead. Commit Phase 3 trước tích hợp `1962046` là mốc hồi quy. Nền mặc định hiện tại là Basalt Foundry. [Thiết kế Basalt Foundry](../layout-review/FIDELITY_CORRECTION.md)
 
 [Preview tiếng Việt](http://127.0.0.1:5229/roll-academy) · [Preview tiếng Anh](http://127.0.0.1:5229/en/roll-academy). Chọn **Roll và nhặt cầu 4-2**. Trong **Menu → Cài đặt → Hiển thị**, đổi Hiệu năng, Cân bằng và Chất lượng để so sánh ngay trong lượt.
 

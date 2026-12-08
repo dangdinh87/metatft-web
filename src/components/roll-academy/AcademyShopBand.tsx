@@ -26,17 +26,19 @@ export function AcademyShopActions({ locked, settings, disabled, sellGain, sellN
   const lockLabel = locked ? tx('Unlock shop', 'Mở khóa shop') : tx('Lock shop', 'Khóa shop');
   const sellLabel = sellName && sellGain !== null
     ? tx('Sell {name} for {n} gold', 'Bán {name} được {n} vàng', { name: sellName, n: sellGain })
-    : tx('Sell', 'Bán');
-  const assignLabel = tx('Deploy / recall', 'Lên / xuống');
+    : tx('Sell champion', 'Bán tướng');
+  const assignLabel = tx('Deploy / return to bench', 'Lên sân / Xuống hàng chờ');
+  const sellTip = `${sellLabel} · ${keyLabel(settings.shortcuts.sell)}`;
+  const assignTip = `${assignLabel} · ${keyLabel(settings.shortcuts.assign)}`;
   return <div className="ra5-shop-actions" role="group" aria-label={tx('Shop actions', 'Thao tác shop')}>
     <button type="button" className="ra2-btn ra2-btn-quiet" data-press="lock" disabled={disabled} aria-pressed={locked}
-      onClick={onLock} title={lockLabel} aria-label={lockLabel}>{locked ? <LockShopIcon /> : <UnlockShopIcon />}</button>
+      onClick={onLock} data-tip={lockLabel} aria-label={lockLabel}>{locked ? <LockShopIcon /> : <UnlockShopIcon />}</button>
     <button type="button" className="ra2-btn ra2-btn-quiet" data-press="sell" data-drop-sell={disabled ? undefined : ''}
-      data-hover-drop={sellDrop} disabled={disabled} onClick={onSell} aria-label={sellLabel} title={`${sellLabel} · ${keyLabel(settings.shortcuts.sell)}`}>
+      data-hover-drop={sellDrop} disabled={disabled} onClick={onSell} aria-label={sellTip} data-tip={sellTip}>
       <SellIcon />{sellGain !== null && <b>+{sellGain}</b>}
     </button>
     <button type="button" className="ra2-btn ra2-btn-quiet" data-press="assign" disabled={disabled} onClick={onDeploy}
-      aria-label={assignLabel} title={`${assignLabel} · ${keyLabel(settings.shortcuts.assign)}`}><DeployIcon /></button>
+      aria-label={assignTip} data-tip={assignTip}><DeployIcon /></button>
   </div>;
 }
 

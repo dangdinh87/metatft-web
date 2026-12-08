@@ -1,5 +1,7 @@
 # Kết quả kiểm thử Phase 4
 
+Kết quả thuộc bản bàn giao `231f50e`, lúc Đài quan sát còn là nền mặc định. Kiểm thử hiện tại dùng Basalt Foundry với cùng ID lưu `season`. [Nguồn tài sản](ASSET_LICENSE_REGISTRY.md)
+
 ## Engine và hồi quy repository
 
 | Lệnh | Kết quả |

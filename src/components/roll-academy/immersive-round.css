@@ -96,8 +96,12 @@ html:has(.ra2-shell),body:has(.ra2-shell) { overflow:hidden; overscroll-behavior
 .ra2-trait { display:grid; grid-template-columns:clamp(22px,3vh,28px) minmax(0,1fr) auto; align-items:center; gap:7px; padding:3px 5px; color:#a3afcb; font-size:11px; }
 .ra2-trait-mark { position:relative; display:block; aspect-ratio:1; border-radius:7px; background:#222c4a; }
 .ra2-trait-mark img { position:absolute; inset:15%; width:70%; height:70%; object-fit:contain; opacity:.6; }
-.ra2-trait-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:calc(1em * var(--fit,1)); }
-.ra2-trait b { font-variant-numeric:tabular-nums; }
+.ra2-trait-name {
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:normal; overflow-wrap:normal; word-break:normal;
+  font-size:calc(1em * var(--fit,1)); line-height:1.25;
+}
+.ra2-trait-name > span { white-space:nowrap; }
+.ra2-trait b { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .ra2-trait[data-active="true"] { color:var(--gold); }
 .ra2-trait[data-active="true"] .ra2-trait-mark { background:#3b3322; }
 .ra2-trait[data-active="true"] .ra2-trait-mark img { opacity:1; }

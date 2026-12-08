@@ -640,6 +640,7 @@ function withStorage(initial: Record<string, string>, run: (store: Map<string, s
 
 test('settings defaults: nothing stored, junk stored, or storage blocked all give the defaults without throwing', () => {
   assert.deepEqual(parseAcademySettings(null, null), DEFAULT_SETTINGS);
+  assert.equal(DEFAULT_SETTINGS.layout, 'training');
   assert.equal(DEFAULT_SETTINGS.arena, DEFAULT_ARENA_ID);
   assert.equal(DEFAULT_SETTINGS.sound, false, 'sound stays opt-in');
   for (const junk of ['{oops', 'null', '42', '"text"', '[]', '[1,2]', '{"shortcuts":5,"masterVolume":"loud","arena":{},"quality":9}']) {
@@ -655,7 +656,7 @@ test('settings defaults: nothing stored, junk stored, or storage blocked all giv
 
 test('settings v2: every field is validated on its own', () => {
   const good = { ...DEFAULT_SETTINGS, arena: ARENAS[3].id, tacticianId: TACTICIANS[6].id, musicTrack: 'lofi' as const,
-    layout: 'training' as const, sound: true, music: false, showOdds: false };
+    layout: 'immersive' as const, sound: true, music: false, showOdds: false };
   assert.deepEqual(parseAcademySettings(good), good, 'a valid record survives untouched');
   const mixed = parseAcademySettings({
     ...good, arena: 'deleted-map', tacticianId: 'nobody', musicTrack: 'metal', masterVolume: 7, sfxVolume: -3, musicVolume: Number.NaN,
@@ -668,7 +669,7 @@ test('settings v2: every field is validated on its own', () => {
   assert.equal(mixed.sfxVolume, 0);
   assert.equal(mixed.musicVolume, DEFAULT_SETTINGS.musicVolume);
   assert.equal(mixed.quality, 'medium');
-  assert.equal(mixed.layout, 'immersive');
+  assert.equal(mixed.layout, 'training');
   assert.equal(mixed.effects, true);
   assert.equal(mixed.showSellValue, true);
   assert.deepEqual(mixed.shortcuts, DEFAULT_SETTINGS.shortcuts, 'duplicate keys fall back as a set');
@@ -714,6 +715,24 @@ test('settings storage: read migrates v1 in place, write only touches v2 and rou
     assert.equal(store.get(LEGACY_SETTINGS_KEY), JSON.stringify(v1), 'the v1 record is left alone');
     assert.deepEqual(readAcademySettings(), next);
   });
+});
+
+test('switching layout and reloading preserves target highlights and other saved preferences', () => {
+  for (const key of [SETTINGS_KEY, LEGACY_SETTINGS_KEY]) {
+    for (const layout of ['training', 'immersive'] as const) {
+      for (const highlightTargets of [false, true]) {
+        const saved = { layout, highlightTargets, showOdds: false, quality: 'high', masterVolume: 0.4 };
+        withStorage({ [key]: JSON.stringify(saved) }, store => {
+          const loaded = readAcademySettings();
+          assert.deepEqual(loaded, { ...loaded, ...saved });
+          const next: typeof loaded = { ...loaded, layout: layout === 'training' ? 'immersive' : 'training' };
+          writeAcademySettings(next);
+          assert.deepEqual(readAcademySettings(), next);
+          if (key === LEGACY_SETTINGS_KEY) assert.deepEqual(JSON.parse(store.get(key)!), saved);
+        });
+      }
+    }
+  }
 });
 
 /** Minimal AudioContext stand-in that records every scheduled note so the music generator can run in Node. */

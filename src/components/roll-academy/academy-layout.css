@@ -40,6 +40,16 @@
 .ra2-round[data-layout][data-motion='true'] .ra2-clock-line { transition:transform .18s linear; }
 .ra2-round[data-layout][data-warning='true'] .ra2-clock-line { background:#f39273; }
 .ra2-round[data-layout] .ra2-top-actions .ra2-icon-btn { border-color:#8b704e9c; border-radius:3px; background:#201d1beb; }
+.ra2-round[data-layout] .ra6-direct-loot {
+  position:relative; z-index:2; display:inline-flex; align-items:center;
+  grid-column:1; grid-row:1; justify-self:start; min-width:0; height:clamp(24px,3.15vh,32px);
+  padding:0 6px; gap:5px; border:1px solid #8b704e9c; border-radius:3px; background:#201d1beb;
+  font-size:clamp(9px,1.15vh,12px); white-space:nowrap;
+}
+.ra6-direct-loot svg { width:14px; height:14px; flex:none; }
+.ra6-direct-loot > span { color:#c6c8c1; }
+.ra6-direct-loot[aria-pressed='true'] > span { color:#b7e6c7; }
+.ra6-direct-loot[data-tip]::after { right:auto; left:0; }
 .ra2-menu-list .ra6-menu-state { margin-inline-start:auto; color:#a8b6b8; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
 .ra2-menu-list [aria-pressed='true'] .ra6-menu-state { color:#b7e6c7; }
 
@@ -102,6 +112,7 @@
 }
 .ra2-round[data-layout] .ra2-eco-left { grid-column:1; gap:5px; }
 .ra2-round[data-layout] .ra2-odds-stack { grid-column:2; justify-self:start; }
+.ra2-round[data-layout='training'] .ra2-odds-stack { margin-inline-start:clamp(5px,.65vw,12px); }
 .ra2-round[data-layout='immersive'] .ra2-odds-label { display:none; }
 .ra2-round[data-layout] .ra2-eco-center {
   position:relative; isolation:isolate; grid-column:3; gap:6px; padding-inline:13px; margin-top:-6px;
@@ -128,10 +139,17 @@
 .ra2-round[data-layout] .ra2-offer-plate b { font-size:calc(clamp(11px,1.6vh,15px) * var(--fit,1)); }
 .ra5-shop-actions { display:flex; gap:3px; }
 .ra2-round[data-layout] .ra5-shop-actions button {
-  flex:none; width:auto; min-width:27px; height:27px; gap:2px; padding:0 4px;
+  flex:none; width:auto; min-width:27px; height:27px; gap:2px; padding:0 4px; overflow:visible;
 }
 .ra5-shop-actions svg { width:15px; height:15px; flex:none; }
 .ra5-shop-actions b { color:var(--gold); font-size:10px; }
+.ra5-shop-actions [data-tip]::before {
+  content:attr(data-tip); position:absolute; z-index:5; inset-inline-end:0; bottom:calc(100% + 7px);
+  max-width:min(232px,70vw); width:max-content; padding:4px 7px; border:1px solid #8b704e;
+  border-radius:3px; background:#171b1b; color:#f4e7cf; font-size:11px; line-height:1.35;
+  text-align:start; white-space:normal; pointer-events:none; visibility:hidden;
+}
+.ra5-shop-actions [data-tip]:is(:hover,:focus-visible)::before { visibility:visible; }
 
 @media (min-width:761px) {
   .ra2-round[data-layout] .ra2-field {
@@ -158,7 +176,6 @@
     grid-template-columns:clamp(16px,1.8vh,22px) minmax(0,1fr) auto; gap:4px; padding:3px 4px;
     border:1px solid #a4805769; border-radius:2px; background:linear-gradient(105deg,#171f20,#221b16ce);
   }
-  .ra2-round[data-layout] .ra2-trait-name { white-space:normal; overflow:visible; overflow-wrap:anywhere; line-height:1.25; }
   .ra2-round[data-layout] .ra2-trait[data-active='true'] { border-color:#c6a16b; background:linear-gradient(105deg,#4d3c23,#362917e3); }
   .ra2-round[data-layout] .ra2-trait-mark { border-radius:2px; background:#233332; }
   .ra2-round[data-layout] .ra2-traits p { padding:4px 5px; background:#151d1ddb; }
@@ -190,6 +207,7 @@
   .ra2-round[data-layout] .ra2-lobby { padding:0; }
   .ra2-round[data-layout] .ra2-dock { width:100%; grid-template-rows:30px minmax(0,1fr); }
   .ra2-round[data-layout] .ra2-economy { display:flex; gap:4px; }
+  .ra2-round[data-layout='training'] .ra2-odds-stack { margin-inline-start:0; }
   .ra2-round[data-layout] .ra2-eco-left { flex:none; gap:3px; }
   .ra2-round[data-layout] .ra2-level > span:first-child,.ra2-round[data-layout] .ra2-odds-label { display:none; }
   .ra2-round[data-layout] .ra2-eco-center { margin:0 0 0 auto; gap:3px; padding-inline:4px; }

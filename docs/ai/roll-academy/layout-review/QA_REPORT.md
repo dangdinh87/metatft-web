@@ -1,5 +1,7 @@
 # Bàn giao bố cục Roll Academy
 
+Báo cáo lưu lần kiểm tra bố cục Đài quan sát, trước thay đổi nền mặc định sang Basalt Foundry. [Thiết kế và tài nguyên hiện tại](FIDELITY_CORRECTION.md)
+
 ## Chạy thử
 
 Mở [preview local VI](http://127.0.0.1:5232/roll-academy) hoặc [EN](http://127.0.0.1:5232/en/roll-academy). Nếu preview đã tắt, chạy `npm run build` rồi `npm run preview -- --host 127.0.0.1 --port 5232 --strictPort` từ worktree visual overhaul. Chọn một bài Roll thực chiến để thử đủ kho đồ, rương, linh thú và cầu rơi. [Hướng dẫn sử dụng](../USAGE.md)

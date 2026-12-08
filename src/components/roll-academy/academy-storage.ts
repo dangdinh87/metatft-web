@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS: AcademySettings = {
   music: true,
   musicTrack: 'chill',
   quality: 'medium',
-  layout: 'immersive',
+  layout: 'training',
   arena: DEFAULT_ARENA_ID,
   tacticianId: TACTICIANS[0].id,
   effects: true,
@@ -137,6 +137,7 @@ export function parseAcademySettings(v2: unknown, v1: unknown = null): AcademySe
     return typeof value === 'boolean' ? value : fallback;
   };
   const quality = stored?.quality;
+  const layout = stored?.layout;
   return {
     shortcuts: readShortcuts(stored?.shortcuts),
     sound: stored?.sound === true,
@@ -146,13 +147,13 @@ export function parseAcademySettings(v2: unknown, v1: unknown = null): AcademySe
     music: fromV1 && stored ? false : flag('music', DEFAULT_SETTINGS.music),
     musicTrack: isMusicTrackId(stored?.musicTrack) ? stored.musicTrack : DEFAULT_SETTINGS.musicTrack,
     quality: quality === 'low' || quality === 'high' ? quality : 'medium',
-    layout: stored?.layout === 'training' ? 'training' : DEFAULT_SETTINGS.layout,
+    layout: layout === 'training' || layout === 'immersive' ? layout : DEFAULT_SETTINGS.layout,
     arena: isArenaId(stored?.arena) ? stored.arena : DEFAULT_SETTINGS.arena,
     tacticianId: isTacticianId(stored?.tacticianId) ? stored.tacticianId : DEFAULT_SETTINGS.tacticianId,
     effects: flag('effects', true),
     showOdds: flag('showOdds', true),
     showSellValue: flag('showSellValue', true),
-    highlightTargets: flag('highlightTargets', true),
+    highlightTargets: flag('highlightTargets', DEFAULT_SETTINGS.highlightTargets),
   };
 }
 

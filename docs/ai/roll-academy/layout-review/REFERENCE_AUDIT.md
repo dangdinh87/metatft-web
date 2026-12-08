@@ -1,5 +1,7 @@
 # Đối chiếu bố cục chức năng Roll Academy
 
+Đối chiếu này sử dụng ảnh Phase 4 của Đài quan sát. Basalt Foundry là nền mặc định kể từ lần rà soát tiếp theo. [Thiết kế Basalt Foundry](FIDELITY_CORRECTION.md)
+
 ## Phạm vi tham chiếu
 
 - Đã xem trực tiếp ảnh gameplay người dùng gửi, **1285×723**. Các tộc như Encore, Beach Pop và K/DA phù hợp với chủ đề Set 19. Ảnh chưa xác nhận ngày trận, phiên bản client, arena, chế độ HUD hoặc mức scale; vì vậy giữ nhãn **cùng chủ đề Set 19, chưa xác minh patch của khung hình**. Riot công bố patch 19.1 và ghi bản sửa nóng ngày 02/12 trong cùng trang. [Tổng quan Set 19 của Riot](https://teamfighttactics.leagueoflegends.com/en-us/news/media/tft-set-19-prismatic-tour-overview/) · [Ghi chú 19.1 và 19.1B](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/)

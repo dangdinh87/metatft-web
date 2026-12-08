@@ -66,10 +66,12 @@ const UnitPiece = memo(function UnitPiece({ rules, cost, unit, label, arrive, eq
   </span>;
 });
 
-/** A one-line name in a narrow rail: it shrinks a little before it would be cut with an ellipsis. */
-function FitName({ className, text }: { className: string; text: string }) {
+/** Shrinks overflowing names before ellipsis. Trait rows can wrap between whole words. */
+function FitName({ className, text, keepWords = false }: { className: string; text: string; keepWords?: boolean }) {
   const ref = useFitText<HTMLSpanElement>(text, 0.82);
-  return <span ref={ref} className={className}>{text}</span>;
+  return <span ref={ref} className={className}>{keepWords
+    ? text.split(/(\s+)/u).map((part, index) => index % 2 ? part : <span key={index}>{part}</span>)
+    : text}</span>;
 }
 
 function explain(reason: ActionFailure, level?: number) {
@@ -84,7 +86,7 @@ function explain(reason: ActionFailure, level?: number) {
   }
 }
 
-export function ImmersiveRound({ session, settings, highlightTargets, onAction, menuOpen, fullscreen, onToggleFullscreen, directLoot, onOpenMenu, cue, goldChange, onLift }: {
+export function ImmersiveRound({ session, settings, highlightTargets, onAction, menuOpen, fullscreen, onToggleFullscreen, directLoot, onToggleDirectLoot, onOpenMenu, cue, goldChange, onLift }: {
   session: Session;
   settings: AcademySettings;
   highlightTargets: boolean;
@@ -93,13 +95,14 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
   fullscreen: boolean;
   onToggleFullscreen: () => void;
   directLoot: boolean;
+  onToggleDirectLoot: () => void;
   onOpenMenu: () => void;
   cue: { name: AcademyCue; id: number } | null;
   goldChange: { delta: number; id: number } | null;
   onLift: () => void;
 }) {
   const name = useAcademyNames();
-  const { locName } = useLanguage();
+  const { locName, locDesc } = useLanguage();
   const root = useRef<HTMLElement>(null);
   const [scout, setScout] = useState<number | null>(null);
   const [toast, setToast] = useState<{ text: string; id: number; success: boolean } | null>(null);
@@ -383,6 +386,13 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
       data-warning={timer !== null && timer <= WARNING_MS} data-urgent={urgent} data-ending={timer !== null && timer <= ENDING_MS} style={style}>
       <div className="ra2-backdrop" aria-hidden="true" />
       <header className="ra2-top">
+        {session.items && scout === null && <button type="button" className="ra2-icon-btn ra6-direct-loot" data-direct-loot-toggle
+          aria-pressed={directLoot} onClick={onToggleDirectLoot}
+          data-tip={tx('Click landed loot to collect it. Right-click movement still works.', 'Bấm vào đồ đã rơi để nhặt. Vẫn di chuyển bằng chuột phải.')}>
+          <LegendTabIcon />
+          {tx('Direct pickup', 'Nhặt trực tiếp')}
+          <span aria-hidden="true">{directLoot ? tx('On', 'Bật') : tx('Off', 'Tắt')}</span>
+        </button>}
         <div className="ra2-stage">
           <span className="ra2-stage-line">
             <span className="ra6-stage-mode" aria-hidden="true">{session.items ? <LegendTabIcon /> : <RollIcon />}</span>
@@ -424,9 +434,11 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
             {!traits.length && <p>{tx('None yet', 'Chưa có tộc/hệ')}</p>}
             {traits.map(({ trait, count, style, nextBreakpoint }) => {
               const icon = getAcademyAsset(session.rules.setNumber, session.rules.patch, trait.apiName, 'trait')?.url ?? trait.icon;
-              return <div className="ra2-trait" key={trait.apiName} title={trait.desc.replace(/<[^>]*>/g, ' ')} data-active={style > 0}>
+              const traitName = locName(trait);
+              const description = locDesc(trait).replace(/<[^>]*>/g, ' ').trim();
+              return <div className="ra2-trait" key={trait.apiName} title={description ? `${traitName}\n${description}` : traitName} data-active={style > 0}>
                 <span className="ra2-trait-mark"><AcademyAssetImage key={icon} url={icon} /></span>
-                <span className="ra2-trait-name">{locName(trait)}</span>
+                <FitName className="ra2-trait-name" text={traitName} keepWords />
                 <b>{count}{nextBreakpoint ? `/${nextBreakpoint}` : ''}</b>
               </div>;
             })}
@@ -479,7 +491,7 @@ export function ImmersiveRound({ session, settings, highlightTargets, onAction, 
           {toast.success ? <span aria-hidden="true">✓</span> : <NoticeIcon />}{toast.text}
         </span>}</span>
         <AcademyShopBand session={session} settings={settings} name={name} motion={motion} disabled={menuOpen || scout !== null}
-          highlightTargets={training && highlightTargets} purchased={purchased} leaving={leaving} sellGain={sellGain}
+          highlightTargets={highlightTargets} purchased={purchased} leaving={leaving} sellGain={sellGain}
           sellDrop={input.dragging?.target === 'sell'} sellZone={Boolean(input.dragging)} onAction={run} />
       </footer>
       {input.dragging && <div ref={input.ghost} className="ra2-ghost" aria-hidden="true"

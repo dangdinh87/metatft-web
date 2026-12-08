@@ -30,14 +30,13 @@
 .ra4-board-capacity {
   display:none;
   position:absolute;
-  z-index:3;
-  top:28%;
-  left:48.75%;
-  transform:translate(-50%,-50%);
+  z-index:1;
+  top:4px;
+  inset-inline-end:clamp(6px,1.2vw,24px);
   gap:.34em;
   align-items:center;
-  color:#f4dfaa94;
-  font:730 clamp(26px,5.3vh,58px)/.92 system-ui,sans-serif;
+  color:#f4dfaad9;
+  font:730 clamp(13px,2.1vh,23px)/1 system-ui,sans-serif;
   font-variant-numeric:tabular-nums;
   letter-spacing:-.06em;
   text-shadow:0 1px 2px #12201985,0 0 8px #37423a3d;
