@@ -216,7 +216,11 @@ export async function runRebuildSchedule(
 export const RAW_KEEP_DAYS = 3;
 /** Detailed boards kept this long (storage: ~22 KB a match; season totals live on in comp_day_stats) */
 export const RETENTION_DAYS = 7;
-const RAW_CLEAR_PER_TICK = 300;
+/**
+ * 1,000 a tick ≈ 144k a day against ~28k matches crossing the 3-day line. 300 (≈ 43k) left an 8k backlog
+ * shrinking ~300 an hour on 08/12. Writes only happen for rows that still hold a payload.
+ */
+const RAW_CLEAR_PER_TICK = 1000;
 /** ≤ 90 per batch so one IN list covers it (D1: 100 bound parameters per statement) */
 const DELETE_BATCH = 90;
 /**
