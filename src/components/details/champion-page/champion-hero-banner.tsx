@@ -2,7 +2,7 @@
  * Top band of the champion page: the inspect card (art, name, cost, core items, traits) beside the "Hiệu quả" numbers (tier, avg place, top 4, top 1, pick rate, placement spread).
  */
 import React from 'react';
-import { getCostColor, traitByName } from '../../../data/gameData';
+import { costFillStyle, traitByName } from '../../../data/gameData';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
 import type { Champion, EntityStatRow, StatsRegion, Trait } from '../../../types/tft';
@@ -34,7 +34,6 @@ const InspectCard: React.FC<{
 }> = ({ champ, coreItems }) => {
   const { locName, locRole } = useLanguage();
   const traits = champ.traits.map((n) => traitByName.get(n)).filter((t): t is Trait => Boolean(t));
-  const cost = getCostColor(champ.cost);
   return (
     <div className="flex flex-col">
       <div className="relative h-[150px] md:h-[164px] overflow-hidden">
@@ -51,7 +50,7 @@ const InspectCard: React.FC<{
         />
         <span
           className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 font-display-num text-[13px] font-bold"
-          style={{ background: cost.border, color: cost.badgeText }}
+          style={costFillStyle(champ.cost)}
           title={tx('{n} gold', '{n} vàng', { n: champ.cost })}
         >
           <TftGoldStackIcon className="w-3.5 h-3.5" />

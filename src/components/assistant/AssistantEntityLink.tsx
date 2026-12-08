@@ -8,7 +8,7 @@
  * Clicking navigates in-app (no reload) through the same path as every other link.
  */
 import type { MouseEvent } from 'react';
-import { augmentById, champById, getCostColor, itemById, traitById } from '../../data/gameData';
+import { augmentById, champById, costRingStyle, getCostColor, itemById, traitById } from '../../data/gameData';
 import { isModifiedClick } from '../../lib/seo/entity-link';
 import { parseSitePath } from '../../lib/seo/site-routes';
 import { ChampionImage } from '../common/ChampionImage';
@@ -21,7 +21,7 @@ function entityVisual(href: string): { icon?: string; championId?: string; color
     case 'unit': {
       const c = champById.get(detail.id);
       const cost = c ? getCostColor(c.cost) : undefined;
-      return { kind: 'unit', championId: c?.apiName, color: cost?.text, ring: cost?.border };
+      return { kind: 'unit', championId: c?.apiName, color: cost?.text, ring: c ? String(c.cost) : undefined };
     }
     case 'item':
       return { kind: 'item', icon: itemById.get(detail.id)?.icon };
@@ -74,7 +74,7 @@ export function AssistantEntityLink({
           width={16}
           height={16}
           className="mr-1 inline-block size-4 align-[-3px] rounded-[3px] object-cover"
-          style={v.ring ? { boxShadow: `0 0 0 1px ${v.ring}` } : undefined}
+          style={v.ring ? costRingStyle(Number(v.ring), 1, '#181B22') : undefined}
         />
       ) : v.icon && (
         <img

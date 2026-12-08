@@ -6,7 +6,6 @@ import { motion } from 'framer-motion';
 import {
   augmentById,
   champById,
-  getCostColor,
   getPlaceTextColor,
   itemById,
   playableChampions,
@@ -34,7 +33,6 @@ import type {
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { fetchEntityStats } from '../../utils/apiClient';
-import { getTftShopRarity } from '../../utils/tftGold';
 import { openEntityDetail } from '../details/detailTypes';
 import { EntityLink } from '../common/EntityLink';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
@@ -845,7 +843,6 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     }
 
     if (pairedChamp) {
-      const cc = getCostColor(pairedChamp.cost);
       return (
         <ChampionTooltipTrigger key={pair.id} champId={pairedChamp.apiName}>
           <EntityLink
@@ -858,7 +855,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
               kind="portrait"
               alt={locName(pairedChamp)}
               className="w-6 h-6 rounded-[3px] object-cover shrink-0"
-              style={{ border: `1.5px solid ${cc.border}` }}
+              style={costRingStyle(pairedChamp.cost, 1.5, '#181B22')}
             />
             <span className={`text-[12px] font-mono-num font-bold leading-none whitespace-nowrap ${deltaCls}`}>
               <PlaceDelta delta={pair.delta} />
@@ -1292,7 +1289,6 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                           (() => {
                             const ch = champById.get(row.id);
                             if (!ch) return null;
-                            const cc = getTftShopRarity(ch.cost);
                             const traitLabels = ch.traits
                               .map((tn) => locName(traitByName.get(tn)) || tn)
                               .join(' · ');
@@ -1303,7 +1299,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                     <div
                                       data-tooltip-hotspot
                                       className="w-9 h-9 rounded-[6px] overflow-hidden shrink-0 relative bg-[#111318]"
-                                      style={{ border: `1.5px solid ${cc.border}` }}
+                                      style={costRingStyle(ch.cost, 1.5, '#111318')}
                                     >
                                       <ChampionImage
                                         championId={ch.apiName}
