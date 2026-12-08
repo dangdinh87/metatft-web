@@ -17,16 +17,32 @@ export const RETRYABLE_STATUS = new Set([402, 429, 500, 502, 503, 504]);
  * emoji (pictographs + skin tones, joiners, variation selectors) — the coach answers in plain
  * text. Arrows like "→" are not pictographs and survive (used in the comp link label).
  */
-export function stripForeignScript(text: string): string {
+export function stripForeignScript(text: string, keepScripts: string[] = []): string {
   return text
     // Anything outside Latin/Common/combining marks: Cyrillic, CJK, Thai, Bengali, Arabic… (one
     // reply leaked "https:// ফো.com"). Vietnamese is Latin + combining marks, so it stays.
-    .replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]+/gu, '')
+    // A reader who asks in Korean/Japanese/… is answered in it: their script is kept (reply-language).
+    .replace(foreignScriptPattern(keepScripts), '')
     // Emoji: pictographs + skin tones, zero-width joiner, variation selector (and the space before)
     // ★/☆ are kept: comp names use them ("Veigar 3★")
     // The class lists emoji building blocks one by one (ZWJ, VS16, skin tones) on purpose
     // eslint-disable-next-line no-misleading-character-class
     .replace(/ ?(?:(?![\u2605\u2606])[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F])+/gu, '');
+}
+
+const SCRIPT_NAME = /^[A-Z][a-z]+$/;
+const patternCache = new Map<string, RegExp>();
+
+function foreignScriptPattern(keepScripts: string[]): RegExp {
+  const keep = ['Latin', 'Common', 'Inherited', ...keepScripts.filter((s) => SCRIPT_NAME.test(s))];
+  const key = keep.join(',');
+  let re = patternCache.get(key);
+  if (!re) {
+    re = new RegExp(`[^${keep.map((s) => `\\p{Script=${s}}`).join('')}]+`, 'gu');
+    patternCache.set(key, re);
+  }
+  re.lastIndex = 0;
+  return re;
 }
 
 // ---------------------------------------------------------------------------
@@ -91,7 +107,9 @@ export async function fetchWithHeadersTimeout(
 export function sseToTextStream(
   body: ReadableStream<Uint8Array>,
   extract: (event: unknown) => string,
-  isFinal?: (event: unknown) => boolean
+  isFinal?: (event: unknown) => boolean,
+  /** Scripts the reply is meant to be written in, besides Latin (reply-language) */
+  keepScripts: string[] = []
 ): ReadableStream<Uint8Array> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -121,7 +139,7 @@ export function sseToTextStream(
         if (text) {
           emittedAny = true;
           enqueuedCount += 1;
-          controller.enqueue(encoder.encode(stripForeignScript(text)));
+          controller.enqueue(encoder.encode(stripForeignScript(text, keepScripts)));
         }
         if (isFinal?.(event)) {
           finished = true;

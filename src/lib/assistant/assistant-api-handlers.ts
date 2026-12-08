@@ -247,6 +247,7 @@ export async function handleAssistantChat(
   // The language of the question beats the site language: a Korean question on the English site is
   // answered in Korean (with English DATA names), a Vietnamese one on the English site in Vietnamese.
   const replyLanguage = detectReplyLanguage(latest.content);
+  const keepScripts = replyLanguage?.scripts ?? [];
   const lang = replyLanguage ? (replyLanguage.code === 'vi' ? 'vi' : 'en') : payload.lang === 'en' ? 'en' : 'vi';
   const path = str(payload.path, 200).replace(/[^\w\-/.%~]/g, '') || '/';
   // The server the reader is viewing (tier list numbers differ per region); GLOBAL when unknown
@@ -283,11 +284,11 @@ export async function handleAssistantChat(
   const providers: Array<[name: string, open: () => Promise<ReadableStream<Uint8Array>>]> = [];
   if (isWorkersAiConfigured(env.workersAi)) {
     const cfg = env.workersAi;
-    providers.push(['workers-ai', () => streamWorkersAiChat(cfg, { system, messages: windowed, signal: meta.signal, cacheKey: `metatft-assistant-${lang}` })]);
+    providers.push(['workers-ai', () => streamWorkersAiChat(cfg, { system, messages: windowed, signal: meta.signal, cacheKey: `metatft-assistant-${lang}`, keepScripts })]);
   }
   if (env.geminiKey) {
     const apiKey = env.geminiKey;
-    providers.push(['gemini', () => streamGeminiChat({ apiKey, model: env.geminiModel, system, messages: windowed, signal: meta.signal })]);
+    providers.push(['gemini', () => streamGeminiChat({ apiKey, model: env.geminiModel, system, messages: windowed, signal: meta.signal, keepScripts })]);
   }
 
   // Chat log: one row per answer, written once the stream has ended (or the reader left)

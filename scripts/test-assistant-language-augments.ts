@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { detectReplyLanguage } from '../src/lib/assistant/reply-language';
 import { buildAugmentFocusBlock, findFocusAugments } from '../src/lib/assistant/assistant-focus';
 import { buildAssistantSystemPrompt } from '../src/lib/assistant/assistant-prompt';
+import { stripForeignScript } from '../src/lib/assistant/llm-stream-utils';
 
 const ask = (content: string) => [{ role: 'user' as const, content }];
 
@@ -64,4 +65,15 @@ test('prompt states the detected reply language and drops the vi/en rule', () =>
   assert.doesNotMatch(p, /Reply in English, Challenger-level/);
   const plain = buildAssistantSystemPrompt({ lang: 'en', knowledge: '' });
   assert.match(plain, /Reply in English, Challenger-level/);
+});
+
+test('stream filter keeps the reader\'s script, still strips leaks from VN/EN replies', () => {
+  const ko = detectReplyLanguage('battle of bands 증강은 어떻게 발동시키는 거야?')!;
+  assert.equal(stripForeignScript('밴드 2개 이상이면 18% 증가', ko.scripts), '밴드 2개 이상이면 18% 증가');
+  const ja = detectReplyLanguage('このオーグメントはどう発動する？')!;
+  assert.equal(stripForeignScript('発動条件はバンド2つ', ja.scripts), '発動条件はバンド2つ');
+  // Vietnamese reply: a leaked CJK / Bengali run is still cut
+  assert.equal(stripForeignScript('Đội hình 强 mạnh ফো nhất'), 'Đội hình  mạnh  nhất');
+  // Korean reply: a leaked Chinese run is still cut
+  assert.equal(stripForeignScript('강한 强 덱', ko.scripts), '강한  덱');
 });

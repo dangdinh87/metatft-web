@@ -50,6 +50,8 @@ export async function streamWorkersAiChat(
      * already holds the cached prompt prefix (Workers AI prefix caching), so prefill is skipped.
      */
     cacheKey?: string;
+    /** Scripts to keep in the reply besides Latin (the reader wrote in Korean, Thai…) */
+    keepScripts?: string[];
   }
 ): Promise<ReadableStream<Uint8Array>> {
   const custom = (cfg.model ?? '')
@@ -96,7 +98,8 @@ export async function streamWorkersAiChat(
       return sseToTextStream(
         res.body,
         (event) => (event as OpenAiChunk).choices?.[0]?.delta?.content ?? '',
-        (event) => Boolean((event as OpenAiChunk).choices?.[0]?.finish_reason)
+        (event) => Boolean((event as OpenAiChunk).choices?.[0]?.finish_reason),
+        opts.keepScripts
       );
     } catch (err) {
       lastError = err;

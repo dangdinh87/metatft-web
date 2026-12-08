@@ -12,15 +12,17 @@ export interface ReplyLanguage {
   code: 'vi' | 'ko' | 'ja' | 'zh' | 'th' | 'ru';
   /** Name the model is told to reply in, with the endonym so it cannot drift */
   name: string;
+  /** Unicode scripts the reply is written in: the stream filter must keep them (llm-stream-utils) */
+  scripts: string[];
 }
 
 const SCRIPTS: Array<[RegExp, ReplyLanguage]> = [
-  [/[ᄀ-ᇿ㄰-㆏가-힯]/g, { code: 'ko', name: 'Korean (한국어)' }],
+  [/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/g, { code: 'ko', name: 'Korean (한국어)', scripts: ['Hangul'] }],
   // Kana before Han: Japanese mixes kanji with kana, Chinese has no kana
-  [/[぀-ヿ]/g, { code: 'ja', name: 'Japanese (日本語)' }],
-  [/[一-鿿]/g, { code: 'zh', name: 'Chinese (中文)' }],
-  [/[฀-๿]/g, { code: 'th', name: 'Thai (ภาษาไทย)' }],
-  [/[Ѐ-ӿ]/g, { code: 'ru', name: 'Russian (русский)' }],
+  [/[\u3040-\u30ff]/g, { code: 'ja', name: 'Japanese (日本語)', scripts: ['Hiragana', 'Katakana', 'Han'] }],
+  [/[\u4e00-\u9fff]/g, { code: 'zh', name: 'Chinese (中文)', scripts: ['Han'] }],
+  [/[\u0e00-\u0e7f]/g, { code: 'th', name: 'Thai (ภาษาไทย)', scripts: ['Thai'] }],
+  [/[\u0400-\u04ff]/g, { code: 'ru', name: 'Russian (русский)', scripts: ['Cyrillic'] }],
 ];
 
 /** Letters only Vietnamese uses among Latin scripts (đ, ơ, ư, ă and the stacked tone marks). */
@@ -38,5 +40,5 @@ export function detectReplyLanguage(text: string): ReplyLanguage | null {
     const hits = text.match(re)?.length ?? 0;
     if (hits >= 2 && hits / letters >= 0.3) return lang;
   }
-  return VIETNAMESE.test(text) ? { code: 'vi', name: 'Vietnamese (tiếng Việt)' } : null;
+  return VIETNAMESE.test(text) ? { code: 'vi', name: 'Vietnamese (tiếng Việt)', scripts: [] } : null;
 }

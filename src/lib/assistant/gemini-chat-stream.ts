@@ -36,6 +36,8 @@ export interface GeminiChatOptions {
   system: string;
   messages: AssistantChatMessage[];
   signal?: AbortSignal;
+  /** Scripts to keep in the reply besides Latin (the reader wrote in Korean, Thai…) */
+  keepScripts?: string[];
   maxOutputTokens?: number;
   temperature?: number;
 }
@@ -115,6 +117,7 @@ async function openModelStream(model: string, opts: GeminiChatOptions): Promise<
       .filter((p) => !p.thought && typeof p.text === 'string')
       .map((p) => p.text)
       .join(''),
-    (event) => Boolean((event as GeminiStreamChunk).candidates?.[0]?.finishReason)
+    (event) => Boolean((event as GeminiStreamChunk).candidates?.[0]?.finishReason),
+    opts.keepScripts
   );
 }
