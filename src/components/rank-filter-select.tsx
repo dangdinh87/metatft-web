@@ -64,6 +64,8 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
   return (
     <TftSelect<RankFilter>
       ariaLabel={tx('Rank', 'Rank')}
+      // "Rank: Tất cả" — the dimension is named on the trigger so it can't be read as the comp tier (Định 08/12)
+      prefix={tx('Rank', 'Rank')}
       value={current}
       onChange={(next) => {
         markBusy();
@@ -81,7 +83,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
           label: (
             <span className="inline-flex items-center gap-1.5">
               <RankFilterIcon rank={rank} />
-              <span>{label}</span>
+              <span>{rank === 'AUTO' || rank === 'ALL' ? tx('All', 'Tất cả') : label}</span>
             </span>
           ),
           menuLabel: (

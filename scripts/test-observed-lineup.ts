@@ -127,3 +127,29 @@ test('level boards: share and avg place per final level, exact lineups with ≥3
   assert.deepEqual(lv8.variants[0].units, ['A', 'B', 'C']);
   assert.equal(out.find((l) => l.level === 9)!.variants.length, 0);
 });
+
+test('a late 5-cost carry with spread builds keeps its items (Jhin comp Vladimir, 08/12/2026)', () => {
+  // 300 boards, itemized on 130 of them; no single 3-item build is common, Morellonomicon is on most builds
+  const vlad: ObservedUnitStats = {
+    ...st(300, { Morello: 90, JG: 50, BlueBuff: 45, Helm: 40, Shojin: 30 }, { 1: 186, 2: 114 }),
+    itemized: 130,
+    builds: new Map([['Morello+JG+Shojin', 12], ['Helm+JG+Morello', 11], ['BlueBuff+Morello+StatikkShiv', 11]]),
+  };
+  // per item vs EVERY board (25% of 300 = 75) only Morello made it; vs itemized boards (25% of 130 = 33) four do
+  assert.deepEqual(observedUnitItems(vlad), ['Morello', 'JG', 'BlueBuff']);
+});
+
+test('at most 4 holders: the named carry and full builds before a 2-item partial', () => {
+  const full = (n: number) => ({ ...st(400, { A: 300, B: 280, C: 260 }), itemized: n });
+  const template = ['Kayle', 'Mel', 'Ahri', 'Leona', 'Smeech'].map((champId, i) => ({ champId, row: 3, col: i, stars: 2 as const, items: [] }));
+  const stats = new Map<string, ObservedUnitStats>([
+    ['Kayle', full(200)],
+    ['Mel', full(390)],
+    ['Ahri', full(380)],
+    ['Leona', full(370)],
+    ['Smeech', { ...st(400, { A: 300, B: 280 }), itemized: 399 }],
+  ]);
+  const out = buildObservedLineup(template, stats, 400, 5, new Set(['Kayle']));
+  const holders = out.filter((u) => u.items.length > 0).map((u) => u.champId).sort();
+  assert.deepEqual(holders, ['Ahri', 'Kayle', 'Leona', 'Mel']);
+});

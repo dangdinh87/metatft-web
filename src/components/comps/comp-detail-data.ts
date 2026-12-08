@@ -1,6 +1,5 @@
 import { hasObservedSample } from '../../lib/observed-stats';
 import {
-  augmentById,
   calculateSynergies,
   champById,
   itemById,
@@ -12,7 +11,6 @@ import { type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
   ActiveTrait,
-  Augment,
   BoardUnit,
   Champion,
   ItemComboStat,
@@ -27,10 +25,9 @@ import {
   type LevelStep,
   type LevelStepTemplate,
 } from '../../lib/comp-guide-facts';
-import { AP_CORE_ITEM_IDS } from './ItemBagOptimizer';
 import type { LevelBoardVariant } from '../../lib/clustering/level-boards';
 
-/** Drawer / full-screen comp view data: level timings, item holders, positioning tip, augments. */
+/** Drawer / full-screen comp view data: level timings, item holders, level-up add-ons. */
 
 const fiveCostChamps = (): Champion[] => tftData.champions.filter((c) => c.cost === 5 && !c.isSummon);
 let FIVE_COST_CHAMPS = fiveCostChamps();
@@ -85,75 +82,6 @@ export function suggestLv9CapUnits(
     .sort((a, b) => b.score - a.score || a.champ.apiName.localeCompare(b.champ.apiName))
     .slice(0, 3)
     .map(({ champ }) => ({ champ, level: 9, sharedTrait: traitLabel(champ) }));
-}
-
-export function buildPositioningTip(
-  comp: MetaComp,
-  carryUnit: BoardUnit,
-  lang: Language,
-  carryChamp?: Champion,
-  tankChamp?: Champion
-): { badge: string; text: string } {
-  const carryName =
-    lang === 'en'
-      ? carryChamp?.nameEn || carryChamp?.name || 'Carry'
-      : carryChamp?.name || 'Chủ lực';
-  const tankName =
-    lang === 'en'
-      ? tankChamp?.nameEn || tankChamp?.name || 'Frontline'
-      : tankChamp?.name || 'tuyến đầu';
-  const range = carryChamp?.stats.range ?? 1;
-
-  const isCovenCenter =
-    carryUnit.row === 2 &&
-    comp.units.some((u) => champById.get(u.champId)?.traits.includes('Tiên Hắc Ám'));
-
-  if (isCovenCenter) {
-    return {
-      badge: tx('Range {range} · Row 3 Coven Pocket', 'Tầm {range} ô · Trục Giữa Hàng 3', { range }),
-      text: tx(
-        'Keep {carry} centered in the Coven triangle to absorb Leader mana surges and maximize spell coverage; anchor {tank} directly ahead to soak initial aggro.',
-        'Đặt {carry} ở ô trung tâm giữa khung Tiên Hắc Ám để nhận bùa Thủ Lĩnh hồi năng lượng và phủ kỹ năng diện rộng; giữ {tank} chắn trực diện ngay phía trước để hút mục tiêu đầu giao tranh.',
-        { carry: carryName, tank: tankName }
-      ),
-    };
-  }
-
-  if (range >= 3) {
-    const isSpellSniper =
-      carryChamp?.apiName === 'DA_Lux18_Base' ||
-      carryChamp?.role === 'APCaster' ||
-      carryUnit.items.some((id) => AP_CORE_ITEM_IDS.has(resolveCanonicalItemId(id)));
-
-    if (isSpellSniper) {
-      return {
-        badge: tx('Range {range} · Row 4 Diagonal Snipe', 'Tầm {range} ô · góc hàng 4', { range }),
-        text: tx(
-          'Corner {carry} in Row 4 diagonal from the enemy carry to maximize piercing spell angles; place a bait unit adjacent against assassins and stack {tank} on the weak side.',
-          'Xếp {carry} ở góc hàng 4, chéo với chủ lực đối thủ để kỹ năng bắn xuyên hàng. Đặt 1 tướng phụ cạnh bên để chặn sát thủ, cho {tank} đứng cùng cánh.',
-          { carry: carryName, tank: tankName }
-        ),
-      };
-    }
-
-    return {
-      badge: tx('Range {range} · Same-Side Focus Fire', 'Tầm {range} ô · Góc Hàng 4 Cùng Cánh Tank', { range }),
-      text: tx(
-        'Position {carry} in the Row 4 corner on the same side as {tank} to focus targets affected by Armor/MR shred; use Mirror to flip corners against Lux or Ezreal snipes.',
-        'Giữ {carry} ở góc hàng 4 cùng bên với {tank} để bắn xuyên mục tiêu đã bị bào giáp/kháng phép; dùng nút Lật góc đảo sang cánh đối diện nếu do thám thấy sát thủ hoặc kỹ năng chéo góc (Lux, Ezreal).',
-        { carry: carryName, tank: tankName }
-      ),
-    };
-  }
-
-  return {
-    badge: tx('Range {range} · Row 1–2 Flank Wrap', 'Tầm {range} ô · rìa cánh hàng 1–2', { range }),
-    text: tx(
-      'Place {carry} on the outer edge of Row 1–2 beside {tank} so {tank} takes initial target lock, allowing {carry} to wrap onto the enemy backline safely.',
-      'Xếp {carry} ở rìa cánh hàng 1–2 ngay sát {tank} để né đợt khóa mục tiêu đầu tiên, tạo góc vòng cánh luồn thẳng vào tuyến sau địch ngay khi hàng thủ đối phương bị kéo nhịp.',
-      { carry: carryName, tank: tankName }
-    ),
-  };
 }
 
 export interface EconomyTimingStep {
@@ -282,21 +210,6 @@ export function buildCompItemDeltas(
   return hasObservedSample(comp) ? (comp.itemDeltas ?? []).slice(0, 8) : [];
 }
 
-export function getRecommendedAugmentsByTier(comp: MetaComp): Augment[] {
-  const result: Augment[] = [];
-  const seen = new Set<string>();
-
-  for (const id of comp.bestAugments) {
-    const aug = augmentById.get(id);
-    if (aug && !seen.has(aug.apiName)) {
-      seen.add(aug.apiName);
-      result.push(aug);
-    }
-  }
-
-  // Only the comp's own augments: never pad missing tiers with generic picks unrelated to the comp
-  return result.sort((a, b) => a.tierLevel - b.tierLevel || a.avgPlace - b.avgPlace);
-}
 /** Lineup order everywhere: the primary carry first, then units holding more items, then higher cost. */
 export function sortUnitsCarryFirst(units: BoardUnit[], primaryCarryId: string | undefined): BoardUnit[] {
   return [...units].sort((a, b) => {

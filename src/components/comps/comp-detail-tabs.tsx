@@ -1,39 +1,34 @@
-import { bundledStatsObserved } from '../../lib/observed-stats';
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   calculateSynergies,
   champById,
-  getPlaceTextColor,
   mirrorBoardUnits,
   tftData,
 } from '../../data/gameData';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
+  Augment,
   BoardUnit,
   Champion,
   ItemComboStat,
   MetaComp,
   TftWisp,
 } from '../../types/tft';
-import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
-import { HexBoard } from '../common/HexBoard';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
-import { PositioningNote } from './comp-list-ui';
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompEconomyPanel } from './comp-economy-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { CompItemsPanel, type CompItemHolder } from './comp-items-panel';
+import { CompPositioningPanel } from './comp-positioning-panel';
 import {
   CheckIcon,
   ExternalLinkIcon,
   GuideIcon,
   LinkIcon,
-  MirrorIcon,
 } from '../common/ui-icons';
-import { TraitBadge } from '../common/TraitBadge';
 import {
   compCoreRoles,
   suggestCarryAltItems,
@@ -43,10 +38,8 @@ import {
 
 import {
   buildCompItemDeltas,
-  buildPositioningTip,
   buildUnitBisCombos,
   getLevelTimings,
-  getRecommendedAugmentsByTier,
   resolveKnownItemIds,
   suggestLv9CapUnits,
   sortUnitsCarryFirst,
@@ -82,7 +75,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   onOpenInBuilder,
   variant = 'drawer',
 }) => {
-  const { t, locName } = useLanguage();
+  const { t } = useLanguage();
   const idp = variant === 'fullscreen' ? 'fs-' : '';
   const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
   const [boardPhase, setBoardPhase] = useState<'late' | 'early'>('late');
@@ -126,20 +119,6 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
     const base = boardPhase === 'early' ? earlyBoardUnits : comp.units;
     return mirrored ? mirrorBoardUnits(base) : base;
   }, [expanded, boardPhase, earlyBoardUnits, comp.units, mirrored]);
-
-  const positioningTip = useMemo(
-    () =>
-      expanded && coreRoles.primaryCarry
-        ? buildPositioningTip(
-            comp,
-            coreRoles.primaryCarry,
-            lang,
-            coreRoles.carryChamp,
-            coreRoles.tankChamp
-          )
-        : null,
-    [expanded, comp, coreRoles, lang]
-  );
 
   const lv9CapUnits = useMemo(
     () => (expanded ? suggestLv9CapUnits(comp, synergies, lang) : []),
@@ -214,10 +193,10 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
     [expanded, comp, lang]
   );
 
-  const recommendedAugments = useMemo(
-    () => (expanded ? getRecommendedAugmentsByTier(comp) : []),
-    [expanded, comp]
-  );
+  // Augments hidden (Định 08/12/2026, "data quá nhỏ"): a pick needed only 2 ranked boards, most boards
+  // carry no augment data at all and even MetaTFT's per-comp augment stats are empty this set.
+  // Bring back once a comp has a few dozen boards with augments.
+  const recommendedAugments: Augment[] = [];
 
   // Wisps were picked from a hash of the comp id ("variety"), not from any data about the comp: none
   // until a real per-comp source exists (Set 19 has no wisps anyway)
@@ -359,168 +338,20 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
           </div>
         )}
 
-        {/* TAB 1: 4x7 BOARD (suggested positioning) & LV9 CAP */}
+        {/* TAB 1: suggested positioning, Blitz-style board picker + big board (comp-positioning-panel.tsx) */}
         {activeTab === 'board' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-7 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center rounded-[6px] overflow-hidden bg-[#111318]">
-                  <button
-                    type="button"
-                    onClick={() => setBoardPhase('late')}
-                    aria-pressed={boardPhase === 'late'}
-                    className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer ${
-                      boardPhase === 'late'
-                        ? 'bg-[#D4A853] text-[#111318]'
-                        : 'text-[#8B93A5] hover:text-white'
-                    }`}
-                  >
-                    {tx('Final Board ({n})', 'Đội hình cuối ({n})', { n: comp.units.length })}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBoardPhase('early')}
-                    aria-pressed={boardPhase === 'early'}
-                    className={`px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer   ${
-                      boardPhase === 'early'
-                        ? 'bg-[#38BDF8] text-[#111318]'
-                        : 'text-[#8B93A5] hover:text-white'
-                    }`}
-                  >
-                    {tx('Stage 2–3 Opener', 'Giữ máu Stage 2–3')}
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setMirrored((v) => !v)}
-                    aria-pressed={mirrored}
-                    className={`h-7 px-2.5 rounded-[6px] border text-[11px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1 cursor-pointer ${
-                      mirrored
-                        ? 'bg-white/[0.10] text-white border-transparent'
-                        : 'hover:bg-white/[0.06] text-[#CBD5E1] border-transparent'
-                    }`}
-                  >
-                    <MirrorIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tx('Mirror', 'Lật góc')}</span>
-                  </button>
-                  </div>
-                </div>
-
-                <div className="bg-[#111318] rounded-[10px] p-2.5 overflow-x-auto flex justify-center">
-                  <HexBoard
-                    units={displayedBoard}
-                    compact={false}
-                  />
-                </div>
-
-                {positioningTip && (
-                  <PositioningNote
-                    title={tx('Positioning', 'Lưu ý xếp vị trí')}
-                    summary={positioningTip.badge}
-                    text={positioningTip.text}
-                  />
-                )}
-              </div>
-
-              <div className="lg:col-span-5">
-                {/* Active Trait Synergies */}
-                <div className="p-4">
-                  <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
-                    {t('builder.synergies')} ({activeSynergies.length})
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {activeSynergies.map((syn) => (
-                      <TraitBadge key={syn.trait.apiName} activeTrait={syn} />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Early Opener Units & Stage 2-3 Item Holders */}
-                <div className="p-4">
-                  <div className="text-[11px] font-bold text-[#8B93A5] mb-2">
-                    {tx('Stage 2–3 opener & item holders', 'Khung đầu trận & Tướng giữ đồ Stage 2–3')}
-                  </div>
-                  <div className="flex flex-wrap items-start gap-3">
-                    {comp.earlyUnits.map((cid, idx) => {
-                      const earlyChamp = champById.get(cid);
-                      return (
-                        <div key={cid} className="flex flex-col items-center w-[64px]">
-                          <ChampPortrait
-                            champId={cid}
-                            stars={2}
-                            items={
-                              idx === 0 && coreRoles.primaryCarry
-                                ? coreRoles.primaryCarry.items.slice(0, 2)
-                                : []
-                            }
-                            size="sm"
-                          />
-                          {earlyChamp && (
-                            <span
-                              className="mt-1 text-[10px] font-medium text-[#CBD5E1] truncate max-w-[64px] text-center leading-tight"
-                              title={locName(earlyChamp)}
-                            >
-                              {locName(earlyChamp)}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Units players add past the lineup (from their real level 9/10 boards) */}
-                {lv9CapUnits.length > 0 && (
-                <div className="p-4">
-                  <div className="text-[11px] font-bold text-[#D4A853] mb-2">
-                    {t('comps.drawer.lv9Cap')}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {lv9CapUnits.map(({ champ, sharedTrait, level }) => (
-                      <div
-                        key={champ.apiName}
-                        className="bg-[#111318] rounded-[6px] p-2 flex items-center gap-2 min-w-0"
-                      >
-                        <ChampPortrait
-                          champId={champ.apiName}
-                          size="xs"
-                          className="shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div
-                            className="text-xs font-bold text-white truncate max-w-[96px]"
-                            title={locName(champ)}
-                          >
-                            {level ? `${tx('Lv', 'Cấp')} ${level} · ` : ''}{locName(champ)}
-                          </div>
-                          {sharedTrait && (
-                            <div
-                              className="text-[10px] font-mono-num text-[#D4A853] truncate max-w-[96px]"
-                              title={`+${sharedTrait}`}
-                            >
-                              +{sharedTrait}
-                            </div>
-                          )}
-                          {/* pickRate 0 = no PBE row behind it: the 4.5 is a placeholder, not a stat */}
-                          {bundledStatsObserved() && champ.pickRate > 0 && (
-                            <div
-                              className="text-[10px] font-mono-num"
-                              style={{ color: getPlaceTextColor(champ.avgPlace) }}
-                            >
-                              {champ.avgPlace.toFixed(2)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                )}
-              </div>
-            </div>
-          )}
+          <CompPositioningPanel
+            phase={boardPhase}
+            onPhaseChange={setBoardPhase}
+            mirrored={mirrored}
+            onToggleMirror={() => setMirrored((v) => !v)}
+            board={displayedBoard}
+            finalUnits={comp.units}
+            earlyUnits={earlyBoardUnits}
+            activeSynergies={activeSynergies}
+            lv9CapUnits={lv9CapUnits}
+          />
+        )}
 
           {/* TAB 2: ITEMS — Blitz-style holder rows + observed extras (comp-items-panel.tsx) */}
           {activeTab === 'bis' && (

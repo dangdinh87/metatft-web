@@ -9,6 +9,11 @@ export interface TraitBadgeProps {
   compact?: boolean;
   /** Blitz-style: hex crest + count only, no pill/border (comp card headers). */
   mini?: boolean;
+  /**
+   * Big game-style crest only (no count, no name): the tier texture already tells the breakpoint and the
+   * tooltip gives the count. Comp rows (Định 08/12: "show như này to đẹp").
+   */
+  crest?: boolean;
   onClick?: () => void;
   className?: string;
 }
@@ -80,7 +85,7 @@ const HexEmblemCrest: React.FC<{
   icon?: string;
   alt: string;
   palette: HexTraitStyle;
-  size: 'sm' | 'md' | 'lg';
+  size: 'sm' | 'md' | 'lg' | 'xl';
   /** Breakpoint style to draw; falls back to the palette's own tier. */
   solidStyle?: number;
 }> = ({ icon, alt, palette, size, solidStyle }) => {
@@ -88,8 +93,8 @@ const HexEmblemCrest: React.FC<{
   // Same hexes as the game: Riot's trait tier textures, dark glyph on a reached tier, light glyph when inactive
   const style = solidStyle ?? (palette.isPrismatic ? 6 : undefined) ?? 0;
   const inactive = !style;
-  const width = size === 'sm' ? 16 : size === 'lg' ? 22 : 24;
-  const glyph = size === 'sm' ? 10 : size === 'lg' ? 13 : 14;
+  const width = size === 'sm' ? 16 : size === 'lg' ? 22 : size === 'xl' ? 34 : 24;
+  const glyph = size === 'sm' ? 10 : size === 'lg' ? 13 : size === 'xl' ? 20 : 14;
   return (
     <span
       className="relative inline-flex items-center justify-center shrink-0 bg-no-repeat bg-center"
@@ -116,6 +121,7 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
   activeTrait,
   compact = false,
   mini = false,
+  crest = false,
   onClick,
   className = '',
 }) => {
@@ -123,6 +129,18 @@ export const TraitBadge: React.FC<TraitBadgeProps> = ({
   const { trait, count, style, nextBreakpoint } = activeTrait;
   const displayName = locName(trait);
   const palette = resolveHexTraitStyle(style);
+
+  if (crest) {
+    return (
+      <TraitTooltipTrigger traitNameOrId={trait.apiName || trait.name} activeCount={count}>
+        <span aria-label={`${count} ${displayName}`} className={`inline-flex select-none cursor-help ${className}`}>
+          <span data-tooltip-hotspot className="contents">
+            <HexEmblemCrest icon={trait.icon} alt={displayName} palette={palette} size="xl" solidStyle={style} />
+          </span>
+        </span>
+      </TraitTooltipTrigger>
+    );
+  }
 
   if (mini) {
     return (

@@ -42,7 +42,7 @@ import { byTop4Rate, byWinRate, headlinePool } from './comp-headline-picks';
 import { OffbeatNote, isOffbeatCurrent } from './offbeat-comp-note';
 import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
-import { FittedTraitRow } from './fitted-trait-row';
+import { TraitHoneycomb } from './trait-honeycomb';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
@@ -1060,6 +1060,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
           <TftSelect<TierRank | 'ALL'>
             ariaLabel={tx('Tier', 'Bậc')}
+            prefix={tx('Tier', 'Bậc')}
             value={tierFilter}
             onChange={changeTierFilter}
             size="sm"
@@ -1067,13 +1068,16 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             options={(['ALL', 'S+', 'S', 'A', 'B', 'C', 'D'] as const).map((key) => ({
               value: key,
               textLabel: key,
-              label: key === 'ALL' ? tx('All tiers', 'Mọi bậc') : tx('Tier {tier}', 'Bậc {tier}', { tier: key }),
+              // Trigger: "Bậc: Tất cả" / "Bậc: [S]" (the prefix names it); the menu keeps the full words
+              label: key === 'ALL' ? tx('All', 'Tất cả') : key,
+              menuLabel: key === 'ALL' ? tx('All tiers', 'Mọi bậc') : tx('Tier {tier}', 'Bậc {tier}', { tier: key }),
               icon: key === 'ALL' ? undefined : <MetallicTierBadge tier={key} size="sm" />,
             }))}
           />
 
           <TftSelect<ArchetypeFilter>
-            ariaLabel={tx('Playstyle', 'Cách chơi')}
+            ariaLabel={tx('Playstyle', 'Lối chơi')}
+            prefix={tx('Playstyle', 'Lối chơi')}
             value={archetype}
             onChange={changeArchetype}
             size="sm"
@@ -1088,7 +1092,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 OFFBEAT: currentOffbeat.length,
               },
               {
-                ALL: tx('All playstyles', 'Mọi cách chơi'),
+                ALL: tx('All playstyles', 'Mọi lối chơi'),
                 FAST: t('comps.filter.fast'),
                 REROLL: t('comps.filter.reroll'),
                 EMBLEM: t('comps.filter.emblem'),
@@ -1112,9 +1116,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           {/* Takes the rest of the row and lets the search box shrink first, so a longer trigger
               (picked trait crests, "trait fit" sort) narrows the search instead of dropping this group a line */}
           <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0">
-            <span className="hidden 2xl:inline text-[12px] text-[#8B919C] shrink-0">{tx('Sort by', 'Xếp theo')}</span>
+            {/* "Xếp theo: Bậc" on the trigger itself at every width (the loose "Bậc" beside "Bậc: Tất cả" read as a filter) */}
             <TftSelect<SortKey>
               ariaLabel={tx('Sort by', 'Xếp theo')}
+              prefix={tx('Sort', 'Xếp theo')}
               value={effectiveSort}
               onChange={(next) =>
                 inListTransition(() => {
@@ -1353,8 +1358,10 @@ interface CompLedgerRowProps {
 // From lg (1024px) name and units share a line and the stat strip spans below; under lg each row
 // stacks: name, units, stats.
 const COMP_ROW_GRID =
-  'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(200px,1fr)_560px_auto] items-center gap-x-4 gap-y-2';
-const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
+  // xl: the lineup column takes the free width (a fixed 560px left ~230px empty before the stats, Định 08/12)
+  // and its portraits grow to 52px; the name column stays 220–280px
+  'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(220px,280px)_minmax(560px,1fr)_auto] items-center gap-x-4 gap-y-2';
+const COMP_KPI_COLS = 'grid-cols-4 gap-x-2.5 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 /** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
 const DIM_WHEN_OTHER_OPEN =
@@ -1504,12 +1511,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             </CompPeekTrigger>
             {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
-            <FittedTraitRow
+            {/* Big game crests in a honeycomb (5 + 4 shifted half a crest, Định 08/12: "xếp giống ảnh tôi gửi");
+                the tier texture gives the breakpoint, the tooltip the count, the rest goes into "+N". */}
+            <TraitHoneycomb
               className="mt-1.5"
-              maxRows={1}
               items={activeSynergies.map((syn, i) => (
                 <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
-                  <TraitBadge activeTrait={syn} mini className="shrink-0" />
+                  <TraitBadge activeTrait={syn} crest className="shrink-0" />
                 </TraitMatchMark>
               ))}
               // "+N": a plain list (icon · name · count) of the traits that did not fit
@@ -1545,13 +1553,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         </div>
 
         {/* Lineup: Core | Flex */}
-        <div className="flex items-end gap-3 overflow-x-auto overflow-y-hidden scroll-row min-w-0">
+        {/* Phones: one wrapping list (6 a line at full size, nothing cut off); sm+: Core | Flex side by side, scrolling */}
+        <div className="flex items-end max-sm:flex-wrap max-sm:gap-x-1 max-sm:gap-y-1.5 sm:gap-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0">
           {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
-          <div className="shrink-0">
-            <div className="mb-0.5 text-[11px] text-[#8B919C]">
+          <div className="shrink-0 max-sm:contents">
+            {/* Labels cost a line on phones: there the flex units are told apart by their dimmed look */}
+            <div className="mb-0.5 text-[11px] text-[#8B919C] max-sm:hidden">
               {tx('Core', 'Tướng chính')}
             </div>
-          <div className="flex items-end gap-1 shrink-0">
+          <div className="flex items-end gap-1 xl:gap-[3px] shrink-0 max-sm:contents">
             {coreUnits.map((u) => (
               <ChampPortrait
                 key={`${u.champId}-${u.row}-${u.col}`}
@@ -1561,6 +1571,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 luxElement={u.luxElement}
                 size="sm9"
                 shape="circle"
+                starsFrom={3}
                 showName
                 className="shrink-0"
               />
@@ -1568,11 +1579,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
           </div>
           {flexUnits.length > 0 && (
-            <div className="shrink-0">
-            <div className="mb-0.5 text-[11px] text-[#8B919C]">
+            <div className="shrink-0 max-sm:contents">
+            <div className="mb-0.5 text-[11px] text-[#8B919C] max-sm:hidden">
               {tx('Swappable', 'Có thể thay')}
             </div>
-            <div className="flex items-end gap-1 shrink-0">
+            <div className="flex items-end gap-1 xl:gap-[3px] shrink-0 max-sm:contents">
               {flexUnits.map((u) => (
                 <ChampPortrait
                   key={`${u.champId}-${u.row}-${u.col}`}
@@ -1582,6 +1593,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   luxElement={u.luxElement}
                   size="sm9"
                   shape="circle"
+                  starsFrom={3}
                   showName
                   className="shrink-0 opacity-80"
                 />
@@ -1621,7 +1633,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             ))}
           </dl>
 
-          <div className={`flex items-center justify-end gap-1 max-xl:pointer-coarse:gap-3 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
             <HintTooltip
               label={isCodeCopied ? tx('Code copied', 'Đã chép mã') : tx('Copy game code', 'Chép mã game')}
@@ -1639,6 +1651,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {isCodeCopied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
+            {/* Phones: link and pin are hidden so the stats and buttons share one line (the open row has "Chép link") */}
+            <span className="max-sm:hidden contents">
             <HintTooltip
               label={isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
               description={tx('A link straight to this comp, to share with friends.', 'Link mở thẳng đội hình này, để gửi cho bạn bè.')}
@@ -1668,6 +1682,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </button>
             </HintTooltip>
             )}
+            </span>
             <button
               type="button"
               onClick={() => onToggle(comp.id)}

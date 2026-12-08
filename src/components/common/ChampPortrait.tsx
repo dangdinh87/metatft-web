@@ -24,6 +24,12 @@ export interface ChampPortraitProps {
   shape?: 'square' | 'circle';
   showName?: boolean;
   showCost?: boolean;
+  /**
+   * Lowest star level drawn above the portrait (default 2). Comp rows pass 3: 2★ is the norm, so only the
+   * units you must 3-star carry stars (Định 08/12: "show sao các tướng cần thiết"). No row is reserved
+   * then; rows bottom-align their portraits.
+   */
+  starsFrom?: 2 | 3;
   onClick?: () => void;
   /**
    * false → render a plain div whose clicks bubble to the parent. Use it when the portrait sits
@@ -35,7 +41,8 @@ export interface ChampPortraitProps {
 
 const SIZE_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 h-9',
-  sm9: 'w-[46px] h-[46px]',
+  // Comp rows: 46px (phones wrap the lineup onto two lines instead of shrinking it), 52px on wide screens
+  sm9: 'w-[46px] h-[46px] xl:w-[52px] xl:h-[52px]',
   sm: 'w-11 h-11',
   md: 'w-13 h-13',
   lg: 'w-16 h-16',
@@ -53,7 +60,7 @@ const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-[11px] h-[11px]',
-  sm9: 'w-4 h-4',
+  sm9: 'w-4 h-4 xl:w-[18px] xl:h-[18px]',
   sm: 'w-[13px] h-[13px]',
   md: 'w-[15px] h-[15px]',
   lg: 'w-[18px] h-[18px]',
@@ -71,7 +78,8 @@ const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 max-w-[38px]',
   // 58px label under a 52px slot (bleeds 3px into each 4px gap). Names render at the site's 12px type floor
   // (index.css), so one-word names ("Renekton", "Malzahar") fit; two-word ones truncate with a tooltip
-  sm9: 'w-[58px] max-w-[58px] -mx-[3px] tracking-[-0.2px]',
+  // Hidden on phones (6 portraits a line, no room for 12px names); the portrait's tooltip still names the unit
+  sm9: 'max-sm:hidden w-[58px] max-w-[58px] xl:w-[64px] xl:max-w-[64px] -mx-[3px] tracking-[-0.2px]',
   sm: 'w-11 max-w-[46px]',
   md: 'w-13 max-w-[54px]',
   lg: 'w-16 max-w-[64px]',
@@ -124,6 +132,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   shape = 'square',
   showName = false,
   showCost = false,
+  starsFrom = 2,
   onClick,
   link,
   className = '',
@@ -133,7 +142,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   const stars = starsProp ?? 1;
   // Reserve the star row only when the caller shows stars (board lineups), so plain
   // picker grids and rosters do not carry 12px of empty space above every tile.
-  const reserveStarRow = starsProp !== undefined;
+  const reserveStarRow = starsProp !== undefined && starsFrom === 2;
 
   if (!champ) return null;
 
@@ -148,7 +157,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   const content = (
     <>
       {/* Normal-flow h-3 star row: floating crisp stars with zero pill box and zero top clipping */}
-      {stars > 1 ? (
+      {stars >= starsFrom ? (
         <div
           className={`h-3 flex items-center justify-center text-[10px] leading-none tracking-[1px] font-bold whitespace-nowrap pointer-events-none ${
             stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'

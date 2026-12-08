@@ -38,8 +38,8 @@ export const TEMPLATE_KEEP_SHARE = 0.35;
 export const ITEM_HOLD_SHARE = 0.25;
 /** A unit is an item holder when it holds 2+ completed items on at least this share of its boards */
 export const ITEM_HOLDER_SHARE = 0.4;
-/** Item holders shown per lineup (the big sites show 3–5) */
-export const MAX_ITEM_HOLDERS = 5;
+/** Item holders shown per lineup: MetaTFT shows 4, Blitz 3 (measured 08/12/2026); a 5th was always a partial build */
+export const MAX_ITEM_HOLDERS = 4;
 /** A unit is listed at 3★ when it is 3★ on at least this share of its boards */
 export const THREE_STAR_SHARE = 0.4;
 
@@ -55,7 +55,10 @@ export function observedUnitItems(stats: ObservedUnitStats): string[] {
     // most held first inside the build, so the icon order matches the single-item ranking
     return topBuild[0].split('+').sort((a, b) => (stats.items.get(b) ?? 0) - (stats.items.get(a) ?? 0) || a.localeCompare(b));
   }
-  const min = Math.max(2, Math.ceil(stats.count * ITEM_HOLD_SHARE));
+  // Share of the boards where the unit is actually itemized: a late 5-cost carry (Vladimir, mostly 1★ on
+  // boards where a placeholder still holds its items) spreads over many 3-item builds, so measured against
+  // every board it showed up on, no single item reached the bar and the carry lost its items (08/12/2026)
+  const min = Math.max(2, Math.ceil(itemized * ITEM_HOLD_SHARE));
   return [...stats.items.entries()]
     .filter(([, n]) => n >= min)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -141,12 +144,18 @@ export function buildObservedLineup(
     used.add(`${spot.row}:${spot.col}`);
     out.push({ champId, row: spot.row, col: spot.col, stars: observedUnitStars(st), items: observedUnitItems(st) });
   }
-  // Items only on the real item holders, at most MAX_ITEM_HOLDERS (most itemized first)
+  // Items only on the real item holders, at most MAX_ITEM_HOLDERS: the units the comp is named after first,
+  // then full 3-item builds, then the most itemized (a 2-item partial must not push out a named carry)
   const holders = new Set(
     out
       // a lone spare item is not a build (the big sites never show one either)
       .filter((u) => u.items.length >= 2 && isItemHolder(stats.get(u.champId)!))
-      .sort((a, b) => (stats.get(b.champId)!.itemized ?? 0) - (stats.get(a.champId)!.itemized ?? 0))
+      .sort(
+        (a, b) =>
+          Number(namedUnits.has(b.champId)) - Number(namedUnits.has(a.champId)) ||
+          b.items.length - a.items.length ||
+          (stats.get(b.champId)!.itemized ?? 0) - (stats.get(a.champId)!.itemized ?? 0)
+      )
       .slice(0, MAX_ITEM_HOLDERS)
       .map((u) => u.champId)
   );

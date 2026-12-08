@@ -3,6 +3,7 @@
  * Fast / reroll icon and colour come from comp-badges.tsx so the menu and the row badges always match.
  */
 import type { ReactNode } from 'react';
+import { tx } from '../../lib/i18n/tx';
 import type { TftSelectOption } from '../primitives/TftSelect';
 import { FastGlyph, RerollGlyph } from './comp-badges';
 import { itemById } from '../../data/gameData';
@@ -49,7 +50,8 @@ export function playstyleFilterOptions(
     value: key,
     textLabel: labels[key],
     icon: ICONS[key],
-    label: labels[key],
+    // The trigger carries a "Lối chơi" prefix, so "all" reads "Lối chơi: Tất cả" there; the menu keeps the full words
+    label: key === 'ALL' ? tx('All', 'Tất cả') : labels[key],
     menuLabel: (
       <span className="flex items-baseline justify-between gap-3">
         <span>{labels[key]}</span>

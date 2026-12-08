@@ -1,9 +1,15 @@
 /**
- * "Trang bị" tab of an open comp, Blitz-style rows (owner pick "B", 30/11):
- *  - one row per item holder: portrait + name/role | 3 core items (large) | flex slams at the right edge;
- *    extra observed combos sit under the core items, smaller;
- *  - observed-only extras below: per-item placement change and the 1★/2★/3★ table.
- * Flat: rows are fills separated by small gaps; no borders, dividers or nested boxes.
+ * "Trang bị" tab of an open comp (rebuilt 08/12/2026 after "không có ai thiết kế như vậy, thật sự quá tệ").
+ * Follows what MetaTFT / Blitz / tactics.tools share: every number is labeled, how often a build is played is a
+ * bar with "% ván", and the placement change sits in brackets right after the avg place ("3.06 (−0.44)").
+ *
+ *  1. Ai cầm đồ — one group per item holder; one line per observed 3-item build (most played first):
+ *     items | share-of-games bar | avg place (change). Fallback swaps ("Thiếu đồ thì thay bằng") are labeled as
+ *     suggestions, not stats.
+ *  2. Món làm hạng thay đổi — items that lift the comp (green) and items that drag it (red), each labeled.
+ *  3. Nên lên mấy sao — only units whose star level really changes the result (≥ 2 levels each on ≥ 10% of
+ *     games); no 1★/2★/3★ grid full of dashes.
+ * One container per section with row hairlines (DESIGN.md: never one card per list item).
  */
 import React from 'react';
 import {
@@ -19,7 +25,6 @@ import { hasObservedSample } from '../../lib/observed-stats';
 import type { BoardUnit, Champion, ItemComboStat, MetaComp, TftItem } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
-import { PlaceDelta } from '../primitives/PlaceDelta';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { CompItemBoostsSection } from './comp-item-boosts-ui';
 
@@ -43,110 +48,189 @@ interface CompItemsPanelProps {
   bagCraftable: Set<string>;
 }
 
-// Shared by the column labels and the rows so they line up
-const ROW_GRID = 'md:grid-cols-[200px_auto_minmax(0,1fr)_auto]';
+/** Builds shown per holder (the big sites show 2–3) */
+const BUILDS_PER_HOLDER = 3;
+/** A build needs this many games to be listed: a handful of games gives 1.00 avg places that mean nothing */
+const MIN_BUILD_GAMES = 10;
+/** A star level counts as a real option when at least this share of the unit's games ends on it */
+const STAR_OPTION_SHARE = 10;
 
-const ComboStats: React.FC<{ combo: ItemComboStat }> = ({ combo }) => (
-  <span className="flex items-center gap-2 font-mono-num text-[11px] font-bold shrink-0">
-    <span style={{ color: combo.placeDelta > 0 ? '#CBD5E1' : getPlaceTextColor(combo.avgPlace) }}>
-      {combo.avgPlace.toFixed(2)}
+const CONTAINER = 'rounded-[10px] bg-[#181B22] border border-white/[0.06]';
+const HAIRLINE = 'border-t border-white/[0.06]';
+
+/** "3.06 (−0.44)": avg place in its place colour, the change in brackets in green/red (MetaTFT's format) */
+const PlaceWithDelta: React.FC<{ avgPlace: number; placeDelta: number }> = ({ avgPlace, placeDelta }) => (
+  <span className="inline-flex items-baseline gap-1 font-mono-num whitespace-nowrap">
+    <span className="text-[13px] font-bold" style={{ color: getPlaceTextColor(avgPlace) }}>
+      {avgPlace.toFixed(2)}
     </span>
-    <span style={{ color: getDeltaTextColor(combo.placeDelta) }}>
-      <PlaceDelta delta={combo.placeDelta} />
-    </span>
+    {Number.isFinite(placeDelta) && Math.abs(placeDelta) >= 0.005 && (
+      <span className="text-[11px] font-semibold" style={{ color: getDeltaTextColor(placeDelta) }}>
+        ({placeDelta > 0 ? '+' : '−'}
+        {Math.abs(placeDelta).toFixed(2)})
+      </span>
+    )}
   </span>
 );
 
-const HolderRow: React.FC<{ holder: CompItemHolder; bagCraftable: Set<string> }> = ({ holder, bagCraftable }) => {
+/** Share of games as a thin bar + "38%": how often players actually run this */
+const ShareBar: React.FC<{ pct: number; max: number }> = ({ pct, max }) => (
+  <span className="flex items-center gap-2 min-w-0">
+    <span className="relative h-1.5 flex-1 min-w-[48px] rounded-full bg-white/[0.06] overflow-hidden">
+      <span
+        className="absolute inset-y-0 left-0 rounded-full bg-[#8B919C]"
+        style={{ width: `${Math.max(3, Math.min(100, (pct / Math.max(max, 1)) * 100))}%` }}
+      />
+    </span>
+    <span className="w-10 text-right font-mono-num text-[12px] text-[#C9CDD4]">{pct < 1 ? '<1' : Math.round(pct)}%</span>
+  </span>
+);
+
+// Build line: items (fixed, so every bar starts at the same x) | share bar + % | avg (change). Fixed tracks,
+// left-aligned: a bar stretched across the whole drawer read as a progress bar, not a share
+const BUILD_GRID = 'grid grid-cols-[104px_minmax(96px,180px)_auto] items-center gap-x-4 justify-start';
+
+const HolderGroup: React.FC<{
+  holder: CompItemHolder;
+  boards: number;
+  bagCraftable: Set<string>;
+  first: boolean;
+  /** Largest share among every listed build of the tab: one scale for all bars, so 10% reads longer than 7% */
+  maxShare: number;
+}> = ({ holder, boards, bagCraftable, first, maxShare }) => {
   const { locName } = useLanguage();
-  const [best, ...more] = holder.combos;
-  const coreItems = best?.items ?? holder.guideItems;
   const ring = (iid: string) => (bagCraftable.has(resolveCanonicalItemId(iid)) ? 'ring-1 ring-[#10B981]' : '');
+  const builds = holder.combos.filter((c) => c.games >= MIN_BUILD_GAMES).slice(0, BUILDS_PER_HOLDER);
+  const share = (c: ItemComboStat) => (boards > 0 ? (c.games / boards) * 100 : 0);
+  const role =
+    holder.role === 'carry' ? tx('Carry', 'Chủ lực') : holder.role === 'tank' ? tx('Tank', 'Đỡ đòn') : tx('Holder', 'Cầm đồ');
 
   return (
-    <div className={`grid grid-cols-1 ${ROW_GRID} items-center gap-x-5 gap-y-2.5 rounded-[10px] bg-[#1F222B] px-4 py-3`}>
+    <div className={`grid grid-cols-1 md:grid-cols-[180px_minmax(0,1fr)] gap-x-6 gap-y-2 px-4 py-3 ${first ? '' : HAIRLINE}`}>
       <div className="flex items-center gap-3 min-w-0">
         <ChampPortrait champId={holder.unit.champId} stars={holder.unit.stars} size="sm" />
         <div className="min-w-0">
-          <div className="text-sm font-bold text-white truncate">{locName(holder.champ)}</div>
-          <div className="text-xs text-[#9CA3AF]">
-            {holder.role === 'carry' ? tx('Carry', 'Chủ lực') : holder.role === 'tank' ? tx('Tank', 'Đỡ đòn') : tx('Support', 'Phụ')}
-          </div>
+          <div className="text-[14px] font-semibold text-[#F3F4F6] truncate">{locName(holder.champ)}</div>
+          <div className="text-[12px] text-[#8B919C]">{role}</div>
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5">
-          {coreItems.map((iid, i) => (
-            <ItemIcon key={`${iid}-${i}`} itemId={iid} size="lg" className={ring(iid)} />
-          ))}
-        </div>
-        {best && <ComboStats combo={best} />}
-      </div>
-
-      <span className="hidden md:block" />
-
-      {holder.flexItems.length > 0 && (
-        <div className="flex items-center gap-2 md:justify-self-end">
-          <span className="md:hidden text-[11px] text-[#848B98]">{tx('Flex', 'Ghép tạm')}</span>
-          <div className="flex items-center gap-1">
-            {holder.flexItems.map((it) => (
-              <ItemIcon key={it.apiName} itemId={it.apiName} size="sm" />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {more.length > 0 && (
-        <div className="md:col-start-2 md:col-span-3 flex flex-wrap gap-x-5 gap-y-1.5">
-          {more.map((combo, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <div className="flex items-center gap-1">
-                {combo.items.map((iid, i) => (
-                  <ItemIcon key={`${iid}-${i}`} itemId={iid} size="sm" className={ring(iid)} />
-                ))}
+      <div className="flex flex-col gap-1.5 min-w-0">
+        {builds.length > 0
+          ? builds.map((c, i) => (
+              <div key={c.items.join('+')} className={BUILD_GRID} title={tx('{n} games', '{n} ván', { n: c.games })}>
+                <span className="flex items-center gap-1">
+                  {c.items.map((iid, k) => (
+                    <ItemIcon key={`${iid}-${k}`} itemId={iid} size="md" className={`${ring(iid)} ${i === 0 ? '' : 'opacity-80'}`} />
+                  ))}
+                </span>
+                <ShareBar pct={share(c)} max={maxShare} />
+                <PlaceWithDelta avgPlace={c.avgPlace} placeDelta={c.placeDelta} />
               </div>
-              <ComboStats combo={combo} />
+            ))
+          : (
+            // No observed builds yet: the guide build, plainly marked as a suggestion
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1">
+                {holder.guideItems.map((iid, k) => (
+                  <ItemIcon key={`${iid}-${k}`} itemId={iid} size="md" className={ring(iid)} />
+                ))}
+              </span>
+              <span className="text-[12px] text-[#8B919C]">
+                {holder.guideItems.length > 0
+                  ? tx('suggested build', 'bộ gợi ý')
+                  : tx('Not enough games yet', 'Chưa đủ ván để thống kê')}
+              </span>
             </div>
-          ))}
-        </div>
-      )}
+          )}
+        {holder.flexItems.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+            <span className="text-[12px] text-[#8B919C]">{tx('Missing items? Swap in', 'Thiếu đồ thì thay bằng')}</span>
+            <span className="flex items-center gap-1">
+              {holder.flexItems.map((it) => (
+                <ItemIcon key={it.apiName} itemId={it.apiName} size="xs" />
+              ))}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
-/** Observed star-level rates for a unit. Empty when the sample has none. */
-function unitStarRates(comp: MetaComp, unit: BoardUnit) {
-  return hasObservedSample(comp) ? comp.starRates?.[unit.champId] ?? [] : [];
+/** Star levels worth showing for a unit: ≥ 2 levels each on ≥ STAR_OPTION_SHARE % of its games */
+function starOptions(comp: MetaComp, unit: BoardUnit) {
+  if (!hasObservedSample(comp)) return [];
+  const rates = (comp.starRates?.[unit.champId] ?? []).filter((s) => s.rate >= STAR_OPTION_SHARE);
+  return rates.length >= 2 ? [...rates].sort((a, b) => a.stars - b.stars) : [];
 }
 
-export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
-  comp,
-  holders,
-  itemDeltaRows,
-  starUnits,
-  bagCraftable,
-}) => {
-  const { t, locName } = useLanguage();
-  const observed = holders.some((h) => h.combos.length > 0);
-  const hasStarRates = hasObservedSample(comp) && Object.keys(comp.starRates ?? {}).length > 0;
+export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({ comp, holders, itemDeltaRows, starUnits, bagCraftable }) => {
+  const { locName } = useLanguage();
+  const boards = comp.analysedBoards ?? comp.gamesSampled ?? 0;
+  const observed = holders.some((h) => h.combos.some((c) => c.games >= MIN_BUILD_GAMES));
+  const maxShare = Math.max(
+    1,
+    ...holders.flatMap((h) => h.combos.filter((c) => c.games >= MIN_BUILD_GAMES).map((c) => (boards > 0 ? (c.games / boards) * 100 : 0)))
+  );
+
+  // Items that move the placement, split by direction; ≥ 0.05 places so noise doesn't make the list
+  const lift = itemDeltaRows.filter((r) => r.placeDelta <= -0.05).sort((a, b) => a.placeDelta - b.placeDelta).slice(0, 5);
+  const drag = itemDeltaRows.filter((r) => r.placeDelta >= 0.05).sort((a, b) => b.placeDelta - a.placeDelta).slice(0, 3);
+  const starRows = starUnits.map((u) => ({ unit: u, options: starOptions(comp, u) })).filter((r) => r.options.length > 0);
+
+  const itemLine = (row: (typeof itemDeltaRows)[number], first: boolean) => {
+    const item = itemById.get(row.itemId);
+    if (!item) return null;
+    return (
+      <div
+        key={row.itemId}
+        className={`flex items-center justify-between gap-3 px-3 py-2 ${first ? '' : HAIRLINE}`}
+        title={tx('{n} games', '{n} ván', { n: row.games })}
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <ItemIcon itemId={item.apiName} size="sm" />
+          <span className="text-[13px] text-[#E5E7EB] truncate">{locName(item)}</span>
+        </span>
+        <PlaceWithDelta avgPlace={row.avgPlace} placeDelta={row.placeDelta} />
+      </div>
+    );
+  };
 
   return (
     <div className="p-4 sm:p-5 space-y-6">
       {holders.length > 0 && (
-        <section className="space-y-3">
-          <DrawerSectionTitle note={observed ? undefined : tx('guide', 'gợi ý')}>
-            {tx('Items', 'Trang bị')}
+        <section className="space-y-2.5">
+          <DrawerSectionTitle note={observed ? tx('from ranked games', 'từ trận rank') : tx('suggested', 'gợi ý')}>
+            {tx('Who holds items', 'Ai cầm đồ')}
           </DrawerSectionTitle>
-          <div className={`hidden md:grid ${ROW_GRID} gap-x-5 px-4 text-[11px] text-[#848B98]`}>
-            <span>{tx('Unit', 'Tướng')}</span>
-            <span>{tx('Core items', 'Đồ chuẩn')}</span>
-            <span />
-            <span className="justify-self-end">{tx('Flex', 'Ghép tạm')}</span>
-          </div>
-          <div className="flex flex-col gap-1">
-            {holders.map((h) => (
-              <HolderRow key={`${h.role}-${h.unit.champId}`} holder={h} bagCraftable={bagCraftable} />
+          <div className={CONTAINER}>
+            {/* Phones: no column row, so one line names the numbers */}
+            {observed && (
+              <div className="md:hidden px-4 pt-2.5 text-[11px] text-[#8B919C]">
+                {tx('Build · share of games · avg place (change)', 'Bộ đồ · tỉ lệ ván · hạng TB (chênh lệch)')}
+              </div>
+            )}
+            {/* Column labels once, aligned with the build lines (md+) */}
+            {observed && (
+              <div className="hidden md:grid grid-cols-[180px_minmax(0,1fr)] gap-x-6 px-4 pt-2.5 pb-1 text-[11px] text-[#8B919C]">
+                <span>{tx('Unit', 'Tướng')}</span>
+                <span className={BUILD_GRID}>
+                  <span>{tx('Build', 'Bộ đồ')}</span>
+                  <span>{tx('Share of games', 'Tỉ lệ ván')}</span>
+                  <span>{tx('Avg place (change)', 'Hạng TB (chênh lệch)')}</span>
+                </span>
+              </div>
+            )}
+            {holders.map((h, i) => (
+              <HolderGroup
+                key={`${h.role}-${h.unit.champId}`}
+                holder={h}
+                boards={boards}
+                bagCraftable={bagCraftable}
+                first={i === 0}
+                maxShare={maxShare}
+              />
             ))}
           </div>
         </section>
@@ -154,72 +238,53 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
 
       <CompItemBoostsSection comp={comp} />
 
-      {(itemDeltaRows.length > 0 || hasStarRates) && (
+      {(lift.length > 0 || drag.length > 0 || starRows.length > 0) && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {itemDeltaRows.length > 0 && (
-            <section className="space-y-3">
-              <DrawerSectionTitle>{tx('Placement change per item', 'Chênh lệch hạng theo trang bị')}</DrawerSectionTitle>
-              <div className="flex flex-col gap-1">
-                {itemDeltaRows.slice(0, 5).map((row) => {
-                  const item = itemById.get(row.itemId);
-                  if (!item) return null;
-                  return (
-                    <div
-                      key={row.itemId}
-                      className="flex items-center justify-between gap-2 rounded-[8px] bg-[#1F222B] px-3 py-1.5 text-xs"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <ItemIcon itemId={item.apiName} size="sm" />
-                        <span className="text-[#E4E7EC] font-medium truncate">{locName(item)}</span>
-                      </div>
-                      <ComboStats combo={{ items: [], games: row.games, avgPlace: row.avgPlace, placeDelta: row.placeDelta }} />
-                    </div>
-                  );
-                })}
-              </div>
+          {(lift.length > 0 || drag.length > 0) && (
+            <section className="space-y-2.5">
+              <DrawerSectionTitle note={tx('avg place when the comp has the item (change)', 'hạng TB khi có món (chênh lệch)')}>
+                {tx('Items that move the placement', 'Món làm hạng thay đổi')}
+              </DrawerSectionTitle>
+              {lift.length > 0 && (
+                <div>
+                  <div className="mb-1 text-[11px] font-semibold text-[#10B981]">{tx('Better', 'Tốt lên')}</div>
+                  <div className={CONTAINER}>{lift.map((r, i) => itemLine(r, i === 0))}</div>
+                </div>
+              )}
+              {drag.length > 0 && (
+                <div>
+                  <div className="mb-1 text-[11px] font-semibold text-[#F43F5E]">{tx('Worse', 'Tệ đi')}</div>
+                  <div className={CONTAINER}>{drag.map((r, i) => itemLine(r, i === 0))}</div>
+                </div>
+              )}
             </section>
           )}
 
-          {hasStarRates && (
-            <section className="space-y-3">
-              <DrawerSectionTitle>{t('comps.drawer.starRates')}</DrawerSectionTitle>
-              <div className="flex flex-col gap-1">
-                <div className="grid grid-cols-[1fr_64px_64px_64px] gap-1.5 px-3 text-[11px] font-semibold text-[#848B98]">
-                  <span>{tx('Unit', 'Tướng')}</span>
-                  <span className="text-right">1★</span>
-                  <span className="text-right">2★</span>
-                  <span className="text-right">3★</span>
-                </div>
-                {starUnits.map((u) => {
-                  const champ = champById.get(u.champId);
+          {starRows.length > 0 && (
+            <section className="space-y-2.5">
+              <DrawerSectionTitle note={tx('share of games · avg place', 'tỉ lệ ván · hạng TB')}>
+                {tx('How many stars', 'Nên lên mấy sao')}
+              </DrawerSectionTitle>
+              <div className={CONTAINER}>
+                {starRows.map(({ unit, options }, i) => {
+                  const champ = champById.get(unit.champId);
                   if (!champ) return null;
-                  const stars = unitStarRates(comp, u);
+                  const best = options.reduce((a, b) => (b.avgPlace < a.avgPlace ? b : a));
                   return (
-                    <div
-                      key={u.champId}
-                      className="grid grid-cols-[1fr_64px_64px_64px] items-center gap-1.5 rounded-[8px] bg-[#1F222B] px-3 py-1.5 text-xs"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <ChampPortrait champId={u.champId} stars={u.stars} size="xs" />
-                        <span className="font-semibold text-[#E4E7EC] truncate">{locName(champ)}</span>
-                      </div>
-                      {([1, 2, 3] as const).map((n) => {
-                        const st = stars.find((s) => s.stars === n);
-                        return (
-                          <div key={n} className="text-right font-mono-num">
-                            {st ? (
-                              <>
-                                <div className="text-[11px] font-bold leading-tight" style={{ color: getPlaceTextColor(st.avgPlace) }}>
-                                  {st.avgPlace.toFixed(2)}
-                                </div>
-                                <div className="text-[10px] text-[#848B98] leading-tight">{st.rate.toFixed(0)}%</div>
-                              </>
-                            ) : (
-                              <span className="text-[11px] text-[#4B5160]">—</span>
-                            )}
-                          </div>
-                        );
-                      })}
+                    <div key={unit.champId} className={`flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 ${i === 0 ? '' : HAIRLINE}`}>
+                      <span className="flex items-center gap-2 w-[130px] min-w-0">
+                        <ChampPortrait champId={unit.champId} size="xs" />
+                        <span className="text-[13px] font-semibold text-[#E5E7EB] truncate">{locName(champ)}</span>
+                      </span>
+                      {options.map((s) => (
+                        <span key={s.stars} className="inline-flex items-baseline gap-1.5 font-mono-num">
+                          <span className={`text-[12px] ${s === best ? 'text-[#F5C451]' : 'text-[#C9CDD4]'}`}>{'★'.repeat(s.stars)}</span>
+                          <span className="text-[12px] text-[#8B919C]">{Math.round(s.rate)}%</span>
+                          <span className="text-[13px] font-bold" style={{ color: getPlaceTextColor(s.avgPlace) }}>
+                            {s.avgPlace.toFixed(2)}
+                          </span>
+                        </span>
+                      ))}
                     </div>
                   );
                 })}

@@ -157,3 +157,10 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 - Decorative background orbs or sparkles. (Season art in `SetBackdrop` is the one allowed backdrop.)
 - Promo banners repeated on every page.
 - "#" before avg place, "Δ" next to numbers, mono font on words.
+
+## Comp drawer · Trang bị (08/12/2026)
+
+- **Ai cầm đồ**: one container, a hairline between holders. Per holder up to 3 observed builds (≥ 10 games each), one line each: 3 item icons (fixed 104px column) · share-of-games bar on ONE scale for the whole tab + "17%" · avg place with the change in brackets, MetaTFT style: `4.04 (−0.07)` (change green when negative). Column labels once on md+, one legend line on phones. Fallback swaps are labeled "Thiếu đồ thì thay bằng" (suggestions, not stats); no builds → "Chưa đủ ván để thống kê", never a bare "bộ gợi ý" without items.
+- **Món làm hạng thay đổi**: split "Tốt lên" (≤ −0.05) / "Tệ đi" (≥ +0.05), each item `avg (change)`.
+- **Nên lên mấy sao**: only units with ≥ 2 star levels each on ≥ 10% of games; per level `★★ 90% 3.85`, the best level's stars in gold. No 1★/2★/3★ grid of dashes.
+- Every number on this tab carries a label (column, legend or note). Unlabeled numbers were the main complaint.

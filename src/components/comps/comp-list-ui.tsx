@@ -2,11 +2,10 @@
  * Small presentational pieces of the tier list (Blitz-style rows): the tier strip on a row's left
  * edge, the staggered entrance wrapper and the sort-direction toggle.
  */
-import React, { useState } from 'react';
+import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { tx } from '../../lib/i18n/tx';
 import type { TierRank } from '../../types/tft';
-import { ChevronIcon } from '../common/ui-icons';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { ButtonSpinner } from '../primitives/loading-states';
 import { DIAMOND_INK, DIAMOND_TIER_BG, DiamondGlyph, TIER_FILL } from '../primitives/MetallicTierBadge';
@@ -91,44 +90,6 @@ export const DrawerSectionTitle: React.FC<{ children: React.ReactNode; note?: Re
     {note && <span className="text-[11px] font-normal text-[#8B919C]">{note}</span>}
   </h3>
 );
-
-/**
- * One quiet line under the board ("Lưu ý xếp vị trí · Tầm 4 ô · rìa cánh hàng 1–2"); the longer advice opens
- * on click (works on touch too, unlike a hover tooltip). No card, no accent.
- */
-export const PositioningNote: React.FC<{ title: string; summary: string; text: string }> = ({ title, summary, text }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <div>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="inline-flex max-w-full items-center gap-1.5 rounded-[6px] py-1 text-left text-[12px] text-[#9CA3AF] cursor-pointer"
-      >
-        <span className="font-semibold text-[#E5E7EB] shrink-0">{title}</span>
-        <span className="truncate">{summary}</span>
-        <ChevronIcon
-          direction="down"
-          className={`w-3 h-3 shrink-0 text-[#8B919C] transition-transform duration-200 ease-out ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.p
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden text-[12px] leading-relaxed text-[#9CA3AF]"
-          >
-            <span className="block pt-1 pb-0.5">{text}</span>
-          </motion.p>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
 
 /** Rows that fit in a viewport animate in; the rest just appear (a long list never finishes late). */
 const REVEAL_ROWS = 12;

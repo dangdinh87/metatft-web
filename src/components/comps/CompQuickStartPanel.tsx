@@ -14,6 +14,7 @@ import { ItemIcon } from '../common/ItemIcon';
 import { CheckIcon, CopyIcon, EyeIcon } from '../common/ui-icons';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { copyText } from '../../lib/ui/copy-text';
+import { observedLevels } from './level-tab-stats';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { UnitPresenceBlock } from './comp-signals-ui';
 
@@ -186,6 +187,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   // Observed final levels (share of boards + avg place); the most played one opens first
   const levelStats = useMemo(() => new Map((comp.levelBoards ?? []).map((l) => [l.level, l])), [comp.levelBoards]);
   const mostPlayedLevel = [...levelStats.values()].sort((a, b) => b.share - a.share)[0]?.level;
+  // Only levels players really end on (each with share + avg place); no observed data yet → every level
+  const shownLevels = useMemo(() => {
+    const seen = observedLevels(comp.levelBoards).map((l) => l.level);
+    return seen.length > 0 ? seen : [...LEVELS];
+  }, [comp.levelBoards]);
   const finalLevel = mostPlayedLevel ?? Math.min(10, Math.max(4, comp.units.length));
   const [level, setLevel] = useState<number>(finalLevel);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -293,16 +299,24 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
               setSelectedKey(null);
             }}
             // Like MetaTFT: each level says how many of the comp's games end there
-            options={LEVELS.map((lv) => {
+            options={shownLevels.map((lv) => {
               const st = levelStats.get(lv);
               return {
                 value: String(lv),
                 label: (
-                  <span className="inline-flex flex-col items-center leading-tight">
-                    {/* Seven tabs fit a 360px phone only as bare numbers; the line under the tabs names the level */}
-                    <span className="max-sm:hidden">{tx('Lv {lv}', 'Cấp {lv}', { lv })}</span>
-                    <span className="sm:hidden font-mono-num">{lv}</span>
-                    {st && <span className="font-mono-num text-[11px] text-[#8B919C]">{Math.round(st.share)}%</span>}
+                  // One line (the segmented buttons have a fixed height): "Cấp 9  56% · TB 3.69".
+                  // Phones (up to 4 levels in ~340px) drop "· TB": the line under the tabs says it.
+                  <span className="inline-flex items-baseline gap-1.5 leading-none whitespace-nowrap">
+                    <span>{tx('Lv {lv}', 'Cấp {lv}', { lv })}</span>
+                    {st && (
+                      <span className="font-mono-num text-[11px] font-normal text-[#8B919C]">
+                        {Math.round(st.share)}%
+                        <span className="max-sm:hidden">
+                          {' · '}
+                          {tx('Avg', 'TB')} {st.avgPlace.toFixed(2)}
+                        </span>
+                      </span>
+                    )}
                   </span>
                 ),
               };
@@ -325,6 +339,12 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                 level,
                 avg: levelStats.get(level)!.avgPlace.toFixed(2),
               })}
+              <span className="block text-[11px] text-[#6B7280]">
+                {tx(
+                  'Players still healthy are the ones who reach high levels, so part of the better place comes from that.',
+                  'Người lên được cấp cao thường là người còn khoẻ, nên hạng TB tốt hơn một phần vì thế.'
+                )}
+              </span>
             </p>
           )}
           {variations.map((v) => {
