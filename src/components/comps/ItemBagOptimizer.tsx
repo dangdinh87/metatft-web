@@ -12,23 +12,15 @@ import { onActiveSetChange } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit, Champion, MetaComp, TftItem } from '../../types/tft';
+import { namedCarryId } from '../../lib/clustering/comp-named-carry';
 import { ItemTooltipTrigger } from '../common/TftTooltip';
 import { ChevronIcon, CloseIcon, PlusIcon } from '../common/ui-icons';
 
 export const MAX_BAG_SLOTS = 8;
 
-export const PURE_TANK_ITEM_IDS = new Set([
-  'TFT_Item_WarmogsArmor',
-  'TFT_Item_GargoyleStoneplate',
-  'TFT_Item_BrambleVest',
-  'TFT_Item_DragonsClaw',
-  'TFT_Item_Redemption',
-  'TFT_Item_RedBuff',
-  'TFT_Item_FrozenHeart',
-  'TFT_Item_SpectralGauntlet',
-  'TFT_Item_NightHarvester',
-  'TFT_Item_Crownguard',
-]);
+// One list of armour items, shared with the real-carry ranking
+export { PURE_TANK_ITEM_IDS } from '../../lib/clustering/comp-real-carry';
+import { PURE_TANK_ITEM_IDS } from '../../lib/clustering/comp-real-carry';
 
 export const AP_CORE_ITEM_IDS = new Set([
   'TFT_Item_JeweledGauntlet',
@@ -108,7 +100,17 @@ onActiveSetChange(() => {
   CRAFTABLE_ITEM_SET = craftableItemIds();
 });
 
-export function getCompCoreRoles(units: BoardUnit[]): {
+/** getCompCoreRoles for a whole comp: the champion in its name is the carry when on the board. */
+export function compCoreRoles(comp: MetaComp): ReturnType<typeof getCompCoreRoles> {
+  return getCompCoreRoles(comp.units, namedCarryId(comp));
+}
+
+/**
+ * Carry and tank of a lineup. `namedCarry` (namedCarryId: the champion the comp is named after) wins the
+ * carry slot when it is on the board, so the portrait never shows a champion the name doesn't mention;
+ * otherwise the carry is scored on items held, role and cost.
+ */
+export function getCompCoreRoles(units: BoardUnit[], namedCarry?: string): {
   primaryCarry: BoardUnit;
   carryChamp: Champion | undefined;
   primaryTank: BoardUnit;
@@ -132,7 +134,7 @@ export function getCompCoreRoles(units: BoardUnit[]): {
     return scoreUnit(b, cb) - scoreUnit(a, ca);
   });
 
-  const primaryCarry = scoredCarry[0] ?? units[0];
+  const primaryCarry = (namedCarry && units.find((u) => u.champId === namedCarry)) || scoredCarry[0] || units[0];
 
   const tankCandidates = units.filter((u) => u.champId !== primaryCarry?.champId);
   const scoredTank = (tankCandidates.length > 0 ? tankCandidates : units).sort((a, b) => {
@@ -270,7 +272,7 @@ export function evaluateCompItemBagFit(
     };
   }
 
-  const { primaryCarry, carryChamp, primaryTank } = getCompCoreRoles(comp.units);
+  const { primaryCarry, carryChamp, primaryTank } = compCoreRoles(comp);
 
   const targets: CandidateTarget[] = [];
   const bisSeenIds = new Set<string>();

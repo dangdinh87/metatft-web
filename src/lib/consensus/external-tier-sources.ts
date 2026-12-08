@@ -112,6 +112,21 @@ async function fetchOpgg(): Promise<ExternalComp[]> {
  * MetaTFT comps JSON (the data behind metatft.com/comps). No tier letters: grade each cluster by its
  * average placement, and skip rare clusters (< 0.3% of games) the same way their tier list does.
  */
+/**
+ * MetaTFT.com's own tier letter for an average placement on its Platinum+ scale (`overall.avg` is the
+ * number the site shows). Cut-offs read off metatft.com/comps on 08/12/2026: S ≤ 4.25, A ≤ 4.50,
+ * B ≤ 4.75, C ≤ 5.0. The old 3.95 / 4.15 / 4.35 cut-offs were from our own scale, where no MetaTFT comp
+ * reaches S, so the site voted B/C for its own S/A comps (Classical Jhin, S there, counted as B).
+ */
+export function metatftTierLabel(avg: number): 'S' | 'A' | 'B' | 'C' | 'D' {
+  if (!Number.isFinite(avg)) return 'D';
+  if (avg <= 4.25) return 'S';
+  if (avg <= 4.5) return 'A';
+  if (avg <= 4.75) return 'B';
+  if (avg <= 5.0) return 'C';
+  return 'D';
+}
+
 async function fetchMetatft(): Promise<ExternalComp[]> {
   const j = JSON.parse(await getText('https://api-hc.metatft.com/tft-comps-api/comps_data?queue=1100'));
   const clusters = Object.values(j?.results?.data?.cluster_details || {}) as any[];
@@ -121,7 +136,8 @@ async function fetchMetatft(): Promise<ExternalComp[]> {
     const count = Number(c.overall?.count || 0);
     const avg = Number(c.overall?.avg || 9);
     if (count / total < 0.003) continue;
-    const label = avg <= 3.95 ? 'S' : avg <= 4.15 ? 'A' : avg <= 4.35 ? 'B' : 'C';
+    const label = metatftTierLabel(avg);
+    if (label === 'D') continue;
     out.push({
       source: 'metatft',
       title: String(c.name_string || c.Cluster),

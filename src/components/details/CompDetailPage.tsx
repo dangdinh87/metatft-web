@@ -45,7 +45,7 @@ import { AugmentTooltipTrigger, HintTooltip, ItemTooltipTrigger } from '../commo
 import { TraitBadge } from '../common/TraitBadge';
 import {
   AP_CORE_ITEM_IDS,
-  getCompCoreRoles,
+  compCoreRoles,
   PURE_TANK_ITEM_IDS,
   suggestCarryAltItems,
   suggestTankAltItems,
@@ -344,7 +344,7 @@ function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
 
   const enEntry = COMP_COACHING_EN[comp.id];
   const synergies = calculateSynergies(comp.units).filter((s) => s.style > 0);
-  const { carryChamp, tankChamp } = getCompCoreRoles(comp.units);
+  const { carryChamp, tankChamp } = compCoreRoles(comp);
   const carryEn = carryChamp?.nameEn || carryChamp?.name || 'Primary carry';
   const tankEn = tankChamp?.nameEn || tankChamp?.name || 'Frontline tank';
 
@@ -442,7 +442,7 @@ function buildThreeStageBoards(comp: MetaComp): {
   stage3: BoardUnit[];
   final: BoardUnit[];
 } {
-  const { primaryCarry, primaryTank } = getCompCoreRoles(comp.units);
+  const { primaryCarry, primaryTank } = compCoreRoles(comp);
   const carryItems = primaryCarry?.items.map(resolveCanonicalItemId).filter((i) => itemById.has(i)) ?? [];
   const tankItems = primaryTank?.items.map(resolveCanonicalItemId).filter((i) => itemById.has(i)) ?? [];
 
@@ -875,7 +875,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const coreRoles = useMemo(
     () =>
       comp
-        ? getCompCoreRoles(comp.units)
+        ? compCoreRoles(comp)
         : {
             primaryCarry: undefined as unknown as BoardUnit,
             carryChamp: undefined,

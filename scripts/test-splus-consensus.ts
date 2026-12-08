@@ -1,7 +1,7 @@
 /** Unit tests for the daily S+ pick (pure scoring; no network). Run: npm run test:splus */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { championToken, type SourceFetchResult } from '../src/lib/consensus/external-tier-sources';
+import { championToken, metatftTierLabel, type SourceFetchResult } from '../src/lib/consensus/external-tier-sources';
 import { applySplusPicks, lineupOverlap, scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
 import type { MetaComp } from '../src/types/tft';
 
@@ -87,4 +87,14 @@ test('consensus map needs 3 listing sites and averages only those', () => {
     []
   );
   assert.deepEqual(three.consensus?.jinx, { c: 0.63, n: 3 });
+});
+
+test('metatftTierLabel matches the letters metatft.com shows (08/12/2026 board)', () => {
+  // [avg shown on metatft.com, its tier letter]
+  const board: [number, string][] = [
+    [4.24, 'S'], [4.25, 'S'], [4.26, 'A'], [4.30, 'A'], [4.41, 'A'], [4.49, 'A'],
+    [4.5, 'A'], [4.55, 'B'], [4.72, 'B'], [4.8, 'C'], [4.99, 'C'], [5.06, 'D'], [5.88, 'D'],
+  ];
+  for (const [avg, letter] of board) assert.equal(metatftTierLabel(avg), letter, String(avg));
+  assert.equal(metatftTierLabel(Number.NaN), 'D');
 });

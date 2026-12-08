@@ -16,7 +16,7 @@ import { DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { CompDetailTabs } from './comp-detail-tabs';
 import { PatchTrendChip } from './comp-signals-ui';
-import { getCompCoreRoles, type CompBagFit } from './ItemBagOptimizer';
+import { compCoreRoles, type CompBagFit } from './ItemBagOptimizer';
 
 export interface CompFullscreenViewProps {
   comp: MetaComp;
@@ -115,7 +115,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
   // Compact title bar once the hero has scrolled away
   const [heroGone, setHeroGone] = useState(false);
 
-  const coreRoles = useMemo(() => getCompCoreRoles(comp.units), [comp.units]);
+  const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
   const activeSynergies = useMemo(() => calculateSynergies(comp.units).filter((s) => s.style > 0), [comp.units]);
   const sortedUnits = useMemo(
     () => sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId),

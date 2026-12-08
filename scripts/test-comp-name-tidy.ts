@@ -1,0 +1,149 @@
+/** Comp names in one shape, "trait + champions". Run: npm run test:comp-name-tidy */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseCompName, tidyCompNamesWith } from '../src/lib/clustering/comp-name-tidy';
+import type { MetaComp } from '../src/types/tft';
+import set19 from '../src/data/tft-set19.json';
+import seeded from '../src/data/meta-comps-set19.json';
+
+const VI = { traits: set19.traits.map((t) => t.name), champions: set19.champions.map((c) => c.name) };
+const EN = {
+  traits: set19.traits.map((t) => t.nameEn || t.name),
+  champions: set19.champions.map((c) => (c as { nameEn?: string }).nameEn || c.name),
+};
+const comp = (id: string, name: string, nameEn?: string) => ({ id, name, nameEn }) as MetaComp;
+const tidy = (comps: MetaComp[]) => tidyCompNamesWith(comps, VI, EN).map((c) => c.name);
+
+test('MetaTFT shape: one trait + one champion', () => {
+  assert.deepEqual(tidy([comp('a', 'Dũng Sĩ Beach Pop Graves'), comp('b', 'Phi Thường Malzahar Leona')]), [
+    'Dũng Sĩ Graves',
+    'Phi Thường Malzahar',
+  ]);
+});
+
+test('two comps on one champion keep the old second champion apart', () => {
+  assert.deepEqual(tidy([comp('a', 'Cổ Phong Xayah Galio'), comp('b', 'Cổ Phong Xayah Leona')]), [
+    'Cổ Phong Xayah Galio',
+    'Cổ Phong Xayah Leona',
+  ]);
+});
+
+test('champion before trait is turned around', () => {
+  assert.deepEqual(tidy([comp('a', 'Draven Dũng Sĩ')]), ['Dũng Sĩ Draven']);
+});
+
+test('the second trait stays when dropping it would clash with another comp', () => {
+  assert.deepEqual(tidy([comp('a', 'Pentakill Rock Kayle'), comp('b', 'Pentakill Kayle')]), [
+    'Pentakill Rock Kayle',
+    'Pentakill Kayle',
+  ]);
+});
+
+test('unknown words: name left untouched', () => {
+  assert.deepEqual(tidy([comp('a', 'Ashe + Lulu Pháo Nước')]), ['Ashe + Lulu Pháo Nước']);
+  assert.equal(parseCompName('Hyperpop', VI), null);
+});
+
+test('English follows the Vietnamese decision', () => {
+  const [c] = tidyCompNamesWith([comp('a', 'Cổ Phong Ionic Spark Xayah', 'Gu Feng Ionic Spark Xayah')], VI, EN);
+  assert.equal(c.name, 'Cổ Phong Xayah');
+  assert.equal(c.nameEn, 'Gu Feng Xayah');
+});
+
+test('seeded Set 19 comps: every parsed name is trait-first, no duplicate names, idempotent', () => {
+  const comps = seeded as unknown as MetaComp[];
+  const once = tidyCompNamesWith(comps, VI, EN);
+  const twice = tidyCompNamesWith(once, VI, EN);
+  assert.deepEqual(twice.map((c) => c.name), once.map((c) => c.name));
+  const before = new Set(comps.map((c) => c.name.toLowerCase())).size;
+  const after = new Set(once.map((c) => c.name.toLowerCase())).size;
+  assert.equal(after, before);
+  for (const c of once) {
+    const p = parseCompName(c.name, VI);
+    if (p) assert.ok(c.name.startsWith(p.traits[0] ?? p.champions[0]), c.name);
+  }
+});
+
+// Portrait = the champion in the name (08/12/2026: "Dũng Sĩ Graves mà ảnh thì champ khác")
+import { namedCarryId } from '../src/lib/clustering/comp-named-carry';
+const unit = (champId: string, items = 0) => ({ champId, stars: 2, items: Array(items).fill('TFT_Item_BFSword') });
+const idOf = (name: string) => set19.champions.find((c) => c.name === name)!.apiName;
+
+test('named carry: first champion of the name, even when another unit holds more items', () => {
+  const units = [unit(idOf('Vayne'), 3), unit(idOf('Zac'), 3), unit(idOf('Graves'), 2)];
+  assert.equal(namedCarryId({ name: 'Dũng Sĩ Graves', units } as unknown as MetaComp), idOf('Graves'));
+  const xayah = [unit(idOf('Ngộ Không'), 3), unit(idOf('Galio'), 2), unit(idOf('Xayah'), 3)];
+  assert.equal(namedCarryId({ name: 'Cổ Phong Xayah Galio', units: xayah } as unknown as MetaComp), idOf('Xayah'));
+});
+
+test('named carry: none when the name holds no unit on the board', () => {
+  assert.equal(namedCarryId({ name: 'Dũng Sĩ Graves', units: [unit(idOf('Zac'), 3)] } as unknown as MetaComp), undefined);
+});
+
+// Real carry = the unit built with damage items in ranked games (08/12/2026: "cần phải biết cách đúng chủ lực")
+import { headlineCarryId, isTankItem, rankCarries } from '../src/lib/clustering/comp-real-carry';
+import { disambiguateCompNames } from '../src/lib/clustering/comp-name-dedupe';
+const build = (items: string[], games: number) => ({ items, games, avgPlace: 4, placeDelta: 0 });
+const TANK3 = ['TFT_Item_GargoyleStoneplate', 'TFT_Item_SpectralGauntlet', 'TFT_Item_WarmogsArmor'];
+const AD3 = ['TFT_Item_GuinsoosRageblade', 'TFT_Item_RunaansHurricane', 'TFT_Item_LastWhisper'];
+
+test('armour pieces are tank items, Guinsoo is not', () => {
+  assert.ok(isTankItem('TFT_Item_WarmogsArmor'));
+  assert.ok(isTankItem('TFT_Item_GargoyleStoneplate'));
+  assert.ok(!isTankItem('TFT_Item_GuinsoosRageblade'));
+});
+
+// metatft.cc VN2 08/12: "Dũng Sĩ Beach Pop Graves" — Zac 3 armour, Vayne 463 carry builds, Graves 108
+const GRAVES_COMP = {
+  id: 'juggernaut-graves',
+  name: 'Dũng Sĩ Beach Pop Graves',
+  nameEn: 'Juggernaut Beach Pop Graves',
+  subtitle: 'Chủ lực: Zac, Vayne, Graves',
+  subtitleEn: 'Carries: Zac, Vayne, Graves',
+  units: [unit(idOf('Zac'), 0), unit(idOf('Vayne'), 0), unit(idOf('Graves'), 0)].map((u, i) => ({
+    ...u,
+    items: [TANK3, AD3, ['TFT_Item_MadredsBloodrazor', 'TFT_Item_SteraksGage']][i],
+  })),
+  bisDeltas: {
+    [idOf('Zac')]: [build(TANK3, 260)],
+    [idOf('Vayne')]: [build(AD3, 463)],
+    [idOf('Graves')]: [build(['TFT_Item_MadredsBloodrazor', 'TFT_Item_SteraksGage', 'TFT_Item_Bloodthirster'], 108)],
+  },
+} as unknown as MetaComp;
+
+test('the tank holding three armour pieces is never the carry', () => {
+  const ranked = rankCarries(GRAVES_COMP).map((u) => u.champId);
+  assert.equal(ranked[0], idOf('Vayne'));
+  assert.ok(!ranked.includes(idOf('Zac')));
+});
+
+test('name, portrait and "Chủ lực" follow the real carry', () => {
+  const [c] = disambiguateCompNames([GRAVES_COMP]);
+  assert.equal(c.name, 'Dũng Sĩ Vayne');
+  assert.equal(c.nameEn, 'Juggernaut Vayne');
+  assert.equal(c.subtitle, 'Chủ lực: Vayne, Graves');
+  assert.equal(namedCarryId(c), idOf('Vayne'));
+  assert.deepEqual(disambiguateCompNames([c])[0].name, c.name);
+});
+
+test('small or close samples keep the name (K/DA Neeko: Seraphine 200 vs Neeko 113 is < 2×)', () => {
+  const neeko = {
+    id: 'kda-neeko',
+    name: 'K/DA Neeko',
+    units: [unit(idOf('Neeko'), 3), unit(idOf('Seraphine'), 3)],
+    bisDeltas: {
+      [idOf('Neeko')]: [build(['TFT_Item_JeweledGauntlet', 'TFT_Item_SpearOfShojin', 'TFT_Item_Morellonomicon'], 113)],
+      [idOf('Seraphine')]: [build(['TFT_Item_BlueBuff', 'TFT_Item_SpearOfShojin', 'TFT_Item_Morellonomicon'], 200)],
+    },
+  } as unknown as MetaComp;
+  assert.equal(headlineCarryId(neeko), idOf('Neeko'));
+  const tiny = { ...GRAVES_COMP, bisDeltas: { [idOf('Vayne')]: [build(AD3, 3)] } } as unknown as MetaComp;
+  assert.equal(headlineCarryId({ ...tiny, units: [tiny.units[0], tiny.units[1]] } as MetaComp), undefined);
+});
+
+test('a rename never merges two comps (duplicates are judged on the original names)', () => {
+  const other = { ...GRAVES_COMP, id: 'juggernaut-vayne-2', name: 'Dũng Sĩ Vayne', nameEn: 'Juggernaut Vayne', gamesSampled: 10 };
+  const out = disambiguateCompNames([GRAVES_COMP, other as MetaComp]);
+  assert.equal(out.length, 2);
+  assert.notEqual(out[0].name, out[1].name);
+});

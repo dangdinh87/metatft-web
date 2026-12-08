@@ -1,5 +1,6 @@
 import { champById } from '../../data/gameData';
 import type { BoardUnit, MetaComp } from '../../types/tft';
+import { tidyCompNames } from './comp-name-tidy';
 
 /**
  * Tier-list comps must not share a display name: two "Đồ Tể Viego" rows read as one comp listed twice.
@@ -71,7 +72,9 @@ function distinctiveUnit(units: BoardUnit[], othersUnitIds: Set<string>, name: s
 }
 
 export function disambiguateCompNames<T extends MetaComp>(input: T[]): T[] {
-  const comps = dropRepeatedComps(input);
+  // One name shape first ("trait + champions", comp-name-tidy), then collisions
+  // Duplicates are judged on the original names, so a rename never merges two real comps
+  const comps = tidyCompNames(dropRepeatedComps(input));
   const groups = new Map<string, number[]>();
   comps.forEach((c, i) => {
     const key = normalizeName(c.name);

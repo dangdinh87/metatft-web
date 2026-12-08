@@ -35,7 +35,7 @@ import {
 } from '../common/ui-icons';
 import { TraitBadge } from '../common/TraitBadge';
 import {
-  getCompCoreRoles,
+  compCoreRoles,
   suggestCarryAltItems,
   suggestTankAltItems,
   type CompBagFit,
@@ -88,7 +88,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   const [boardPhase, setBoardPhase] = useState<'late' | 'early'>('late');
   const [mirrored, setMirrored] = useState(false);
 
-  const coreRoles = useMemo(() => getCompCoreRoles(comp.units), [comp.units]);
+  const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
   const synergies = useMemo(() => calculateSynergies(comp.units), [comp.units]);
   const activeSynergies = useMemo(() => synergies.filter((s) => s.style > 0), [synergies]);
   const sortedUnits = useMemo(

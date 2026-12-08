@@ -38,6 +38,7 @@ import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CompDetailTabs } from './comp-detail-tabs';
+import { byTop4Rate, byWinRate, headlinePool } from './comp-headline-picks';
 import { OffbeatNote, isOffbeatCurrent } from './offbeat-comp-note';
 import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
@@ -69,7 +70,7 @@ import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
 import { RegionFilterSelect } from '../region-filter-select';
 import type { RankFilter } from '../Navbar';
-import { getCompCoreRoles } from './ItemBagOptimizer';
+import { compCoreRoles } from './ItemBagOptimizer';
 import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
 import { ItemMultiSelect } from './item-multi-select';
 import { compItemUsage, itemPoolCounts, rankCompItemFits, ITEM_FIT_ORDER, type CompItemFit } from './comp-item-signals';
@@ -147,7 +148,7 @@ function getCompText(comp: MetaComp, lang: Language): {
 
   const enEntry = COMP_COACHING_EN[comp.id];
   const synergies = calculateSynergies(comp.units).filter((s) => s.style > 0);
-  const { carryChamp, tankChamp } = getCompCoreRoles(comp.units);
+  const { carryChamp, tankChamp } = compCoreRoles(comp);
 
   const fallbackNameEn =
     comp.nameEn ||
@@ -399,13 +400,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         ? ' ' + tx('The higher comp is already on another card, so it is not repeated.', 'Đội cao hơn đã có ở thẻ khác nên không lặp lại.')
         : '';
 
-    const topWinComp = take([...source].sort((a, b) => b.winRate - a.winRate || a.avgPlace - b.avgPlace));
-    const byTop4 = (a: MetaComp, b: MetaComp) => b.top4Rate - a.top4Rate || a.avgPlace - b.avgPlace;
+    // "Best at…" cards need a comp people actually play, ranked on sample-adjusted rates (comp-headline-picks)
+    const headline = headlinePool(source);
+    const topWinComp = take([...headline].sort(byWinRate));
     const top4Comp =
-      take([...source].filter((c) => !compRequiresEmblem(c) && c.playstyle !== 'Fast 9').sort(byTop4)) ??
-      take([...source].sort(byTop4));
+      take([...headline].filter((c) => !compRequiresEmblem(c) && c.playstyle !== 'Fast 9').sort(byTop4Rate)) ??
+      take([...headline].sort(byTop4Rate));
     const bestRerollComp = take(
-      [...source]
+      [...headline]
         .filter((c) => c.playstyle.startsWith('Slow Roll'))
         // Best = best average placement (the page's main ranking, so the tier badge agrees with the pick)
         .sort((a, b) => a.avgPlace - b.avgPlace || b.top4Rate - a.top4Rate)
@@ -426,8 +428,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         metricCls: 'text-[#F3F4F6]',
         sub: `${tx('Avg', 'TB')} ${topWinComp.avgPlace.toFixed(2)}`,
         hint: tx(
-          'Takes 1st place most often: about {n} in 100 games.',
-          'Đội hình top 1 nhiều nhất: khoảng {n}/100 trận.',
+          'Takes 1st place most often among comps at least 1% of players pick: about {n} in 100 games.',
+          'Top 1 nhiều nhất trong các đội có từ 1% người chơi trở lên: khoảng {n}/100 trận.',
           { n: Math.round(topWinComp.winRate) }
         ),
         comp: topWinComp,
@@ -910,7 +912,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
             {metaPulseItems.map((item, idx) => {
-              const { primaryCarry, carryChamp } = getCompCoreRoles(item.comp.units);
+              const { primaryCarry, carryChamp } = compCoreRoles(item.comp);
               const costColors = getCostColor(carryChamp?.cost ?? 4);
               const isSelected = overlay?.id === item.comp.id;
               const localized = getCompText(item.comp, lang);
@@ -1384,7 +1386,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
   const compGoldCost = useMemo(() => calculateBoardGoldCost(comp.units), [comp.units]);
-  const coreRoles = useMemo(() => getCompCoreRoles(comp.units), [comp.units]);
+  const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
   const synergies = useMemo(() => calculateSynergies(comp.units), [comp.units]);
   // Row crests: the traits that make the comp first. A one-champion unique trait (style 4, count 1) is on
   // by default and says nothing about the comp, so it goes last (still listed under "+N"). Traits picked
