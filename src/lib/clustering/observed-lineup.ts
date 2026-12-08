@@ -8,6 +8,8 @@
  * template only keeps its say on where units stand.
  */
 
+import { keepLoneUnitsApart } from '../lone-unit-positioning';
+
 export interface ObservedUnitStats {
   /** Boards (of this comp) the unit appears on */
   count: number;
@@ -159,5 +161,6 @@ export function buildObservedLineup(
       .slice(0, MAX_ITEM_HOLDERS)
       .map((u) => u.champId)
   );
-  return out.map((u) => (holders.has(u.champId) ? u : { ...u, items: [] }));
+  // Template + most-common hexes can still put a filler next to Amumu (Emo: no adjacent allies)
+  return keepLoneUnitsApart(out.map((u) => (holders.has(u.champId) ? u : { ...u, items: [] })));
 }

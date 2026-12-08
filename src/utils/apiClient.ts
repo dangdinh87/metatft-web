@@ -25,6 +25,7 @@ import type {
   StatsEntityType,
 } from '../types/tft';
 import { localizeCompText } from '../lib/i18n/entity-locale';
+import { keepLoneUnitsApart } from '../lib/lone-unit-positioning';
 
 export interface ApiStatusPayload {
   ok: boolean;
@@ -195,6 +196,8 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
           // ko/ja/…: the API answers in English; swap in the locale's official trait/champion names
           comps: data.comps.map((c) => ({
             ...c,
+            // Lineups built before the Emo rule (cached rebuilds) still put allies next to Amumu
+            units: keepLoneUnitsApart(c.units),
             nameEn: c.nameEn ? localizeCompText(c.nameEn) : c.nameEn,
             subtitleEn: c.subtitleEn ? localizeCompText(c.subtitleEn) : c.subtitleEn,
           })),

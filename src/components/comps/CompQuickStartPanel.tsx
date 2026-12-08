@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { placeExtraUnit, placeVariant, traitLine } from './comp-detail-data';
+import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import { motion } from 'framer-motion';
 import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
@@ -105,7 +106,7 @@ function buildLevelBoard(
     const placed = placeExtraUnit(board, champ);
     if (placed) board.push(placed);
   }
-  return board;
+  return keepLoneUnitsApart(board);
 }
 
 /** Break every completed item on the board into base components and count them. */

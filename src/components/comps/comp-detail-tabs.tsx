@@ -23,6 +23,7 @@ import { CompEconomyPanel } from './comp-economy-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { CompItemsPanel, type CompItemHolder } from './comp-items-panel';
 import { CompPositioningPanel } from './comp-positioning-panel';
+import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import {
   CheckIcon,
   ExternalLinkIcon,
@@ -117,7 +118,8 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   const displayedBoard = useMemo(() => {
     if (!expanded) return comp.units;
     const base = boardPhase === 'early' ? earlyBoardUnits : comp.units;
-    return mirrored ? mirrorBoardUnits(base) : base;
+    // Mirroring a hex board changes which hexes touch (odd rows sit half a hex right): re-check Amumu after it
+    return keepLoneUnitsApart(mirrored ? mirrorBoardUnits(base) : base);
   }, [expanded, boardPhase, earlyBoardUnits, comp.units, mirrored]);
 
   const lv9CapUnits = useMemo(

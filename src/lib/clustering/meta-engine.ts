@@ -98,6 +98,7 @@ import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
 import { applyTierMoves } from '../stats/tier-history';
+import { keepLoneUnitsApart } from '../lone-unit-positioning';
 import {
   computeDerivedTags,
   computePatchTrend,
@@ -537,7 +538,8 @@ export function normalizeBoardParticipant(
     damageDealt: Math.max(0, Number(p.total_damage_to_players) || 0),
     augments: rawAugs,
     traits,
-    units: positionedUnits,
+    // Amumu's Emo wants no ally next to him; the heuristic above fills the middle front hexes first
+    units: keepLoneUnitsApart(positionedUnits),
     clusterId,
   };
 }

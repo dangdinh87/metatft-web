@@ -18,6 +18,7 @@ import type {
   PlaystyleTag,
 } from '../../types/tft';
 import { parseLevelPlan } from '../../lib/comp-level-plan';
+import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import {
   capAdditionsFromLevelBoards,
   endLevelAdvice,
@@ -287,7 +288,7 @@ export function placeVariant(comp: MetaComp, v: LevelBoardVariant): BoardUnit[] 
     const placed = champ ? placeExtraUnit(board, champ) : null;
     if (placed) board.push({ ...placed, stars: e.stars });
   }
-  return board;
+  return keepLoneUnitsApart(board);
 }
 
 /** "5 K/DA · 2 Dũng Sĩ · 2 Vệ Sĩ" — the traits a lineup turns on, biggest first */

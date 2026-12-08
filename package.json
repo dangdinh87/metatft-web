@@ -44,6 +44,7 @@
     "test:lobby-signals": "esbuild scripts/test-lobby-signals.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-lobby-signals.mjs && node --test .cache/test-lobby-signals.mjs",
     "test:board-codec": "esbuild scripts/test-board-codec.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-board-codec.mjs && node --test .cache/test-board-codec.mjs",
     "test:level-tab": "esbuild scripts/test-level-tab-stats.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-level-tab-stats.mjs && node --test .cache/test-level-tab-stats.mjs",
+    "test:lone-unit": "esbuild scripts/test-lone-unit-positioning.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-lone-unit-positioning.mjs && node --test .cache/test-lone-unit-positioning.mjs",
     "test:search-aliases": "esbuild scripts/test-search-aliases.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-search-aliases.mjs && node --test .cache/test-search-aliases.mjs",
     "test:assistant-language": "esbuild scripts/test-assistant-language-augments.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-assistant-language.mjs && node --test .cache/test-assistant-language.mjs"
   },

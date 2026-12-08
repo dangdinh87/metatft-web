@@ -60,6 +60,7 @@ import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { CompAugmentList, CompEndLevels, CompGamePlan, CompStarTable } from './comp-guide-sections';
 import { CompLevelBoardsSection } from './comp-level-boards-section';
 import { CompLobbySection } from './comp-lobby-section';
+import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -687,7 +688,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         : stageBoards.final;
 
   const displayedBoard = useMemo(
-    () => (mirrored ? mirrorBoardUnits(rawActiveBoard) : rawActiveBoard),
+    // Stage boards are guessed and mirroring changes which hexes touch: keep Amumu (Emo) clear of allies
+    () => keepLoneUnitsApart(mirrored ? mirrorBoardUnits(rawActiveBoard) : rawActiveBoard),
     [rawActiveBoard, mirrored]
   );
 
