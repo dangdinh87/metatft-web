@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { placeExtraUnit, placeVariant, traitLine } from './comp-detail-data';
 import { motion } from 'framer-motion';
-import { calculateSynergies, champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
+import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
@@ -12,7 +13,6 @@ import { ItemIcon } from '../common/ItemIcon';
 import { CheckIcon, CopyIcon, EyeIcon } from '../common/ui-icons';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { copyText } from '../../lib/ui/copy-text';
-import type { LevelBoardVariant } from '../../lib/clustering/level-boards';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { UnitPresenceBlock } from './comp-signals-ui';
 
@@ -55,35 +55,6 @@ interface BoardVariation {
   stats?: { avgPlace: number; share: number };
 }
 
-/**
- * An observed lineup on the board: units the comp's own lineup has keep their hex and items, the rest
- * go to a free hex next to it. Stars come from the boards.
- */
-function placeVariant(comp: MetaComp, v: LevelBoardVariant): BoardUnit[] {
-  const board: BoardUnit[] = [];
-  const extra: Array<{ champId: string; stars: 1 | 2 | 3 }> = [];
-  v.units.forEach((champId, i) => {
-    const own = comp.units.find((u) => u.champId === champId);
-    if (own) board.push({ ...own, stars: v.stars[i] ?? own.stars });
-    else extra.push({ champId, stars: v.stars[i] ?? 2 });
-  });
-  for (const e of extra) {
-    const champ = champById.get(e.champId);
-    const placed = champ ? placeExtraUnit(board, champ) : null;
-    if (placed) board.push({ ...placed, stars: e.stars });
-  }
-  return board;
-}
-
-/** "5 K/DA · 2 Dũng Sĩ · 2 Vệ Sĩ" — the traits a lineup turns on, biggest first */
-function traitLine(units: BoardUnit[], en: boolean): string {
-  return calculateSynergies(units)
-    .filter((s) => s.style > 0 && !(s.style === 4 && s.count <= 1))
-    .slice(0, 4)
-    .map((s) => `${s.count} ${en ? s.trait.nameEn || s.trait.name : s.trait.name}`)
-    .join(' · ');
-}
-
 const LEVELS = [4, 5, 6, 7, 8, 9, 10] as const;
 
 /** Rank units by how "core" they are: carry > tank > itemized > cheaper (found earlier). */
@@ -96,17 +67,6 @@ function rankCoreUnits(units: BoardUnit[], carryId?: string, tankId?: string): B
   return [...units].sort((a, b) => score(b) - score(a));
 }
 
-/** Find a free hex for a cap unit: backline for ranged, frontline for melee. */
-function placeExtraUnit(board: BoardUnit[], champ: Champion): BoardUnit | null {
-  const taken = new Set(board.map((u) => `${u.row}:${u.col}`));
-  const preferredRows = (champ.stats.range ?? 1) >= 3 ? [3, 2, 1, 0] : [0, 1, 2, 3];
-  for (const row of preferredRows) {
-    for (const col of [3, 2, 4, 1, 5, 0, 6]) {
-      if (!taken.has(`${row}:${col}`)) return { champId: champ.apiName, row, col, stars: 2, items: [] };
-    }
-  }
-  return null;
-}
 
 /** A cost is plannable at a level once its shop odds reach this share per slot (Lv 5 4-costs at 2% are luck). */
 const PLANNABLE_ODDS_PCT = 3;

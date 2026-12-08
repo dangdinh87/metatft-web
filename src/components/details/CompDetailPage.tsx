@@ -54,9 +54,11 @@ import { placeColor, deltaColor, EstimatedTag, PlaceBars, SectionHead, StatBlock
 import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
 import { hasObservedSample } from '../../lib/observed-stats';
-import { getLevelSteps, levelStepLabel, suggestLv9CapUnits } from '../comps/comp-detail-data';
+import { getLevelSteps, levelStepLabel, sortUnitsCarryFirst, suggestLv9CapUnits } from '../comps/comp-detail-data';
+import { FittedTraitRow } from '../comps/fitted-trait-row';
 import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { CompAugmentList, CompEndLevels, CompGamePlan, CompStarTable } from './comp-guide-sections';
+import { CompLevelBoardsSection } from './comp-level-boards-section';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -692,6 +694,10 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     () => calculateSynergies(displayedBoard).filter((s) => s.style > 0),
     [displayedBoard]
   );
+  const phoneLineup = useMemo(
+    () => (comp ? sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId) : []),
+    [comp, coreRoles]
+  );
   const finalSynergies = useMemo(
     () => (comp ? calculateSynergies(comp.units).filter((s) => s.style > 0) : []),
     [comp]
@@ -876,7 +882,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <button type="button" onClick={onBack} className={BTN}>
             <ChevronIcon direction="right" className="h-3.5 w-3.5 rotate-180" />
-            <span>{tx('Back', 'Quay lại')}</span>
+            <span className="max-sm:sr-only">{tx('Back', 'Quay lại')}</span>
           </button>
           <TftSelect
             size="sm"
@@ -992,6 +998,50 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             </div>
           </div>
 
+          {/* Phones: the lineup the way the big sites open a comp (portrait, name, items; carry first) and
+              one line of trait crests, before the board. The board's small hexes alone said too little. */}
+          <div className="mt-3 sm:hidden">
+            <div className="flex flex-wrap gap-x-1 gap-y-2">
+              {phoneLineup.map((u) => (
+                <ChampPortrait
+                  key={`${u.champId}-${u.row}-${u.col}`}
+                  champId={u.champId}
+                  stars={u.stars}
+                  items={u.items}
+                  luxElement={u.luxElement}
+                  size="sm9"
+                  shape="circle"
+                  showName
+                  className="shrink-0"
+                />
+              ))}
+            </div>
+            <FittedTraitRow
+              className="mt-2.5"
+              maxRows={1}
+              items={finalSynergies.map((syn) => (
+                <TraitBadge
+                  key={syn.trait.apiName}
+                  activeTrait={syn}
+                  mini
+                  className="shrink-0"
+                  onClick={() => onNavigateDetail({ kind: 'trait', id: syn.trait.apiName })}
+                />
+              ))}
+              renderHidden={(from) => (
+                <span className="mt-1.5 grid gap-1">
+                  {finalSynergies.slice(from).map((syn) => (
+                    <span key={syn.trait.apiName} className="flex items-center gap-2 text-[12.5px] text-[#E5E7EB]">
+                      {syn.trait.icon && <img src={syn.trait.icon} alt="" className="h-4 w-4 object-contain" />}
+                      <span className="flex-1 truncate">{locName(syn.trait)}</span>
+                      <span className="font-mono-num text-[#9CA3AF]">{syn.count}</span>
+                    </span>
+                  ))}
+                </span>
+              )}
+            />
+          </div>
+
           <div className="mt-4 grid gap-x-6 gap-y-4 lg:grid-cols-[auto_minmax(0,1fr)]">
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -1039,7 +1089,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             </div>
 
             <div className="min-w-0 space-y-4">
-              <div>
+              <div className="max-sm:hidden">
                 <h2 className={SECTION_TITLE}>{t('builder.synergies')}</h2>
                 <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {stageSynergies.map((syn) => (
@@ -1071,6 +1121,11 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           </div>
         </div>
       </section>
+
+      {/* The boards players end on at each level (MetaTFT opens a comp with this) */}
+      {observed && (comp.levelBoards?.length ?? 0) > 0 && (
+        <CompLevelBoardsSection comp={comp} carryId={coreRoles.primaryCarry?.champId} onOpenInBuilder={onOpenInBuilder} />
+      )}
 
       {/* Items per carry, then the carousel order */}
       {(roleMatrixRows.length > 0 || carouselPlan.length > 0) && (
