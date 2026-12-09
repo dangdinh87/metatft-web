@@ -8,7 +8,7 @@
  */
 import { ARTICLES } from '../../content/articles/articles-index';
 import type { DbAdapter } from '../db/adapter';
-import { isArticleLlmConfigured, type ArticleLlmConfig } from './article-llm';
+import { isArticleLlmConfigured, isTransientLlmError, type ArticleLlmConfig } from './article-llm';
 import {
   getAutoArticleState,
   isAutoSlugTaken,
@@ -77,6 +77,8 @@ export async function runAutoNewsPipeline(
     return { status: 'published', riotKey: candidate.key, slug: article.meta.slug, title: article.meta.title };
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
+    // Gemini quota / overload: try the same post again next run, no attempt spent, no failure notice
+    if (isTransientLlmError(error)) return { status: 'idle' };
     await recordAutoArticleFailure(db, candidate.key, error).catch(() => undefined);
     return { status: 'failed', riotKey: candidate.key, title: candidate.title, error };
   }

@@ -139,6 +139,8 @@ export interface WorkerEnv {
   GEMINI_API_KEY?: string;
   /** Paid fallback model(s) for article jobs after Gemini (comma-separated), see src/lib/articles/article-llm.ts */
   WORKERS_AI_ARTICLE_MODEL?: string;
+  /** '1' = let the news cron fall back to Workers AI when Gemini fails (off: shared neuron allowance) */
+  ARTICLE_WORKERS_AI?: string;
   /** Optional chat model override; comma-separated chain (default gemini-3.8-flash → gemini-2.5-flash). */
   GEMINI_CHAT_MODEL?: string;
   /** Cloudflare Workers AI for the assistant (same vars as Anfield Daily; wrangler secret put …). */
@@ -997,10 +999,16 @@ app.post('/api/ai/leak-finder', async (c) => {
 });
 
 /** Model config for article jobs: Gemini (free) first, Workers AI on the assistant's account as fallback. */
+/**
+ * Model for the news cron (articles, mid-patch sections, translations): Gemini only by default. The
+ * Workers AI fallback (DeepSeek) spends the account's shared 10k-neuron daily allowance that cv-app
+ * also uses (Định 09/12/2026), and news can wait: a Gemini quota error (429) just stops the run and the
+ * next tick retries without spending an attempt. ARTICLE_WORKERS_AI=1 turns the fallback back on.
+ */
 function articleLlm(env: WorkerEnv): ArticleLlmConfig {
   return {
     geminiKey: env.GEMINI_API_KEY?.trim() || undefined,
-    workersAi: {
+    workersAi: env.ARTICLE_WORKERS_AI !== '1' ? undefined : {
       accountId: env.CF_AIG_ACCOUNT_ID,
       token: env.CF_AIG_TOKEN,
       gatewayId: env.CF_AIG_GATEWAY_ID,

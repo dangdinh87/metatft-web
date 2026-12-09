@@ -6,7 +6,7 @@
  */
 import { articleBySlug } from '../../content/articles/articles-index';
 import type { DbAdapter } from '../db/adapter';
-import { isArticleLlmConfigured, type ArticleLlmConfig } from './article-llm';
+import { isArticleLlmConfigured, isTransientLlmError, type ArticleLlmConfig } from './article-llm';
 import { TRANSLATED_LANGS, sourceHash, translateArticle, type TranslatedLang } from './article-translator';
 import {
   getAutoTranslationStates,
@@ -54,8 +54,10 @@ export async function runAutoTranslationStep(
         result.done.push(`${lang}/${meta.slug}`);
       } catch (err) {
         const error = err instanceof Error ? err.message : String(err);
-        await recordAutoTranslationFailure(db, meta.slug, lang, hash, error).catch(() => undefined);
         result.failed.push(`${lang}/${meta.slug}: ${error.slice(0, 160)}`);
+        // Gemini quota / overload: stop here, nothing recorded, the next run retries
+        if (isTransientLlmError(error)) return result;
+        await recordAutoTranslationFailure(db, meta.slug, lang, hash, error).catch(() => undefined);
       }
     }
   }

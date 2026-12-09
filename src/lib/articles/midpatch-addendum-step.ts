@@ -12,7 +12,7 @@ import type { DbAdapter } from '../db/adapter';
 import { writeApiSnapshot } from '../db/api-snapshots';
 import { TERMS, TRANSLATED_LANGS, entityNames, translateArticle } from './article-translator';
 import { copiedShare, sanitizeLinks, sourcedNumberShare } from './auto-article-writer';
-import { callArticleLlm, isArticleLlmConfigured, type ArticleLlmConfig } from './article-llm';
+import { callArticleLlm, isArticleLlmConfigured, isTransientLlmError, type ArticleLlmConfig } from './article-llm';
 import { dayMonthOf } from './midpatch-addendum-merge';
 import { changeRows, isChangeKindList, type ChangeKind } from './midpatch-overview';
 import { buildMidpatchArticle, midpatchSocialPost } from './midpatch-article';
@@ -271,12 +271,7 @@ export function formatAddendumTelegram(item: AddendumItem, vi: Localized, articl
   return `<b>Bản vá nhỏ: ${esc(vi.title)}</b>\n${esc(clipped)}\n\nTrên web: ${articleUrl}\nGhi chú gốc: ${item.riotUrl}`;
 }
 
-/**
- * Quota (429), overload (503) or "User location is not supported" (the Worker ran in a Cloudflare
- * location Google blocks; the next cron run usually lands elsewhere): not the section's fault, so no
- * attempt is spent.
- */
-const isTransient = (message: string) => /\b(429|503)\b|location is not supported/i.test(message);
+const isTransient = isTransientLlmError;
 
 export interface AddendumStepResult {
   written: string[];

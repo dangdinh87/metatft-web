@@ -25,6 +25,14 @@ export interface ArticleLlmCallOptions {
   timeoutMs?: number;
 }
 
+/**
+ * Quota (429), overload (503) or "User location is not supported" (the Worker ran in a Cloudflare
+ * location Google blocks; the next cron run usually lands elsewhere): not the article's fault, so no
+ * attempt is spent and the run stops; the next cron tick retries. Matters since the news cron is
+ * Gemini-only (no Workers AI fallback by default).
+ */
+export const isTransientLlmError = (message: string) => /\b(429|503)\b|location is not supported/i.test(message);
+
 export function isArticleLlmConfigured(cfg: ArticleLlmConfig | undefined): boolean {
   return Boolean((cfg?.workersAi?.accountId?.trim() && cfg.workersAi.token?.trim()) || cfg?.geminiKey?.trim());
 }
