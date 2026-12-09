@@ -293,6 +293,9 @@ export interface MetaComp {
   curated?: boolean;
   /** S+ from the daily pick (our numbers + public tier-list consensus, src/lib/consensus); set at read time */
   consensusPick?: boolean;
+  /** Ids of variant comps folded into this one at read time (src/lib/consensus/archetype-merge.ts); their
+   *  pages and links resolve here */
+  mergedIds?: string[];
   /** Tier rose / fell since yesterday's 06:00 snapshot (src/lib/stats/tier-history.ts); set at read time */
   tierMove?: 'up' | 'down';
   playstyle: PlaystyleTag;

@@ -58,6 +58,10 @@ export interface SplusDailyResult {
    * and how many do (n). Nudges tier letters toward the other sites (applyConsensusTiers).
    */
   consensus?: Record<string, { c: number; n: number }>;
+  /** Per comp: how many sites rank it A or better (vote score ≥ 0.6) — capRareTopTiers lets a rare comp keep S/A on this */
+  highVotes?: Record<string, number>;
+  /** TFT Academy's comp lineups (champion tokens): the frame mergeArchetypeVariants groups our variants by */
+  archetypes?: Array<{ title: string; units: string[] }>;
 }
 
 /** Sites that must list a comp before their tiers nudge ours */
@@ -72,7 +76,7 @@ export function consensusToPlacement(c: number): number {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-function compTokens(comp: MetaComp): string[] {
+export function compTokens(comp: Pick<MetaComp, 'units'>): string[] {
   return [...new Set((comp.units || []).map((u) => championToken(u.champId)).filter(Boolean))];
 }
 
@@ -161,6 +165,17 @@ export function scoreSplus(
     consensus[id] = { c: round2(listed.reduce((sum, x) => sum + (x?.score ?? 0), 0) / listed.length), n: listed.length };
   }
 
+  const highVotes: Record<string, number> = {};
+  for (const [id, v] of votes) {
+    const high = Object.values(v).filter((x) => (x?.score ?? 0) >= 0.6).length;
+    if (high > 0) highVotes[id] = high;
+  }
+  const archetypes = sources
+    .filter((s) => s.source === 'tftacademy')
+    .flatMap((s) => s.comps)
+    .filter((c) => c.units.length >= 5)
+    .map((c) => ({ title: c.title, units: [...new Set(c.units)] }));
+
   const picks: string[] = [];
   for (const c of candidates) {
     if (!c.splus) continue;
@@ -179,6 +194,8 @@ export function scoreSplus(
     picks,
     candidates: candidates.slice(0, 15),
     consensus,
+    highVotes,
+    archetypes,
   };
 }
 

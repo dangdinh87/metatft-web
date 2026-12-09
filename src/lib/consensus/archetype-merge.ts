@@ -1,0 +1,138 @@
+/**
+ * Tier-list clean-up at read time, from the daily public tier-list snapshot (daily-splus-job):
+ *
+ * 1. mergeArchetypeVariants — our clustering splits one comp into many variants (11 "Ionic Spark"
+ *    rows on 09/12/2026, each a slightly different final board). TFT Academy's comp list (pro-written,
+ *    one entry per real archetype) is the frame: comps of ours that map to the same Academy comp AND
+ *    have the same real carry AND share ≥ 60% of their lineup are one comp. The variant with the most
+ *    games keeps its id, lineup, items and guide; the headline numbers become the games-weighted
+ *    average of all of them (exact: variants are disjoint sets of boards). Academy alone over-merges
+ *    (Heartsteel Ahri ↔ Malzahar Braum, Rock Vayne ↔ Illbeats Draven): the carry check stops that.
+ *    Only Academy's lineups are used, as a grouping key — none of their text, tiers or boards is shown.
+ *
+ * 2. capRareTopTiers — a rare comp's average placement is flattering: only players already winning get
+ *    to finish its board (Malzahar Leona: S on 0.32% of boards). S / A need ≥ 1% of boards, or ≥ 0.5%
+ *    plus at least two other sites ranking it A or better; otherwise the comp drops to B.
+ *
+ * Owner-curated comps and today's S+ picks are never touched.
+ */
+import type { MetaComp, TierRank } from '../../types/tft';
+import { rankCarries } from '../clustering/comp-real-carry';
+import { compTokens, lineupOverlap } from './consensus-splus-scoring';
+
+/** One external archetype (an Academy comp): its title (debugging only) and champion tokens */
+export interface ArchetypeFrame {
+  title: string;
+  units: string[];
+}
+
+export const RARE_TIER_RULES = {
+  /** % of boards a comp needs to hold S or A on its own */
+  minPick: 1,
+  /** …or this much with other sites backing it */
+  minPickWithBacking: 0.5,
+  /** Sites that must rank it A or better (vote score ≥ 0.6) */
+  minHighVotes: 2,
+} as const;
+
+/** Same as MIN_RELIABLE_GAMES in meta-engine (not imported: meta-engine imports this module) */
+const MIN_TRUSTED_GAMES = 20;
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Index of the frame a comp maps to (most overlap, ties: first frame), or -1 */
+function bestFrame(tokens: string[], frames: readonly ArchetypeFrame[]): number {
+  let best = -1;
+  let bestOverlap = 0;
+  frames.forEach((f, i) => {
+    const o = lineupOverlap(tokens, f.units);
+    if (o > bestOverlap) {
+      best = i;
+      bestOverlap = o;
+    }
+  });
+  return best;
+}
+
+function weighted(members: readonly MetaComp[], pick: (c: MetaComp) => number, games: number): number {
+  return members.reduce((s, c) => s + pick(c) * (c.gamesSampled ?? 0), 0) / games;
+}
+
+/** Placement histogram (8 buckets, % or fraction — same format for every member) weighted by games */
+function weightedHist(members: readonly MetaComp[], games: number): number[] | undefined {
+  if (!members.every((c) => Array.isArray(c.placeHist) && c.placeHist.length === 8)) return undefined;
+  return Array.from({ length: 8 }, (_, i) =>
+    round2(members.reduce((s, c) => s + (c.placeHist as number[])[i] * (c.gamesSampled ?? 0), 0) / games)
+  );
+}
+
+/** The home comp with every folded variant's boards counted in its headline numbers */
+function foldInto(
+  home: MetaComp,
+  variants: readonly MetaComp[],
+  rankTier: (avgPlace: number, games: number) => TierRank
+): MetaComp {
+  const members = [home, ...variants];
+  const games = members.reduce((s, c) => s + (c.gamesSampled ?? 0), 0);
+  const avgPlace = round2(weighted(members, (c) => c.avgPlace, games));
+  const pickRate = round2(members.reduce((s, c) => s + (c.pickRate ?? 0), 0));
+  const placeHist = weightedHist(members, games);
+  return {
+    ...home,
+    avgPlace,
+    top4Rate: round1(weighted(members, (c) => c.top4Rate, games)),
+    winRate: round1(weighted(members, (c) => c.winRate, games)),
+    pickRate,
+    gamesSampled: games,
+    ...(placeHist ? { placeHist } : {}),
+    lowSample: games < MIN_TRUSTED_GAMES,
+    contested: pickRate >= 6.5 ? 'Cao' : pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
+    tier: rankTier(avgPlace, games),
+    mergedIds: [...(home.mergedIds ?? []), ...variants.flatMap((v) => [v.id, ...(v.mergedIds ?? [])])],
+  };
+}
+
+export function mergeArchetypeVariants(
+  comps: MetaComp[],
+  frames: readonly ArchetypeFrame[] | undefined,
+  rankTier: (avgPlace: number, games: number) => TierRank
+): MetaComp[] {
+  if (!frames || frames.length === 0) return comps;
+  // (frame, carry) → candidate comps, biggest sample first
+  const groups = new Map<string, MetaComp[]>();
+  for (const c of comps) {
+    if (c.curated || c.consensusPick || !((c.gamesSampled ?? 0) > 0)) continue;
+    const frame = bestFrame(compTokens(c), frames);
+    const carry = rankCarries(c)[0]?.champId;
+    if (frame < 0 || !carry) continue;
+    const key = `${frame}|${carry}`;
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+
+  const foldedAway = new Set<string>();
+  const replaced = new Map<string, MetaComp>();
+  for (const members of groups.values()) {
+    if (members.length < 2) continue;
+    members.sort((a, b) => (b.gamesSampled ?? 0) - (a.gamesSampled ?? 0));
+    const [home, ...rest] = members;
+    const homeTokens = compTokens(home);
+    const variants = rest.filter((m) => lineupOverlap(homeTokens, compTokens(m)) > 0);
+    if (variants.length === 0) continue;
+    for (const v of variants) foldedAway.add(v.id);
+    replaced.set(home.id, foldInto(home, variants, rankTier));
+  }
+  if (foldedAway.size === 0) return comps;
+  return comps.filter((c) => !foldedAway.has(c.id)).map((c) => replaced.get(c.id) ?? c);
+}
+
+export function capRareTopTiers(comps: MetaComp[], highVotes: Readonly<Record<string, number>> | undefined): MetaComp[] {
+  const R = RARE_TIER_RULES;
+  return comps.map((c) => {
+    if ((c.tier !== 'S' && c.tier !== 'A') || c.curated || c.consensusPick) return c;
+    const pick = c.pickRate ?? 0;
+    if (pick >= R.minPick) return c;
+    if (pick >= R.minPickWithBacking && (highVotes?.[c.id] ?? 0) >= R.minHighVotes) return c;
+    return { ...c, tier: 'B' as const };
+  });
+}

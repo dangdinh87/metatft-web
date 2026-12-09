@@ -174,3 +174,16 @@ test('S+ comps rank above S in the FAQ / home lead order', async () => {
   ] as typeof base);
   assert.deepEqual(ranked.map((c) => c.tier), ['S+', 'S', 'A']);
 });
+
+test('a comp folded into another (archetype-merge) renders that comp, canonical to it, and leaves the sitemap', async () => {
+  const { buildLocaleSitemapXml } = await import('../src/lib/seo/page-seo');
+  const [home, variant] = META_COMPS.filter((c) => !c.curated);
+  const live = META_COMPS.filter((c) => c.id !== variant.id).map((c) => (c.id === home.id ? { ...c, mergedIds: [variant.id] } : c));
+  const pathOfComp = (id: string) => buildSitePath({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id } }).pathname;
+  const seo = buildPageSeo({ pathname: pathOfComp(variant.id), origin, comps: live });
+  assert.equal(seo.status, 200);
+  assert.equal(seo.canonical, `${origin}${pathOfComp(home.id)}`);
+  const xml = buildLocaleSitemapXml(origin, 'vi', live) ?? '';
+  assert.ok(xml.includes(pathOfComp(home.id)));
+  assert.ok(!xml.includes(`${pathOfComp(variant.id)}<`));
+});

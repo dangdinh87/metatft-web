@@ -1,0 +1,116 @@
+/** Unit tests for read-time variant merging + the rare-comp S/A floor. Run: npm run test:archetype-merge */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { championToken } from '../src/lib/consensus/external-tier-sources';
+import { capRareTopTiers, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
+import { scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
+import { findCompOrMergeHome } from '../src/lib/comp-merge-home';
+import type { MetaComp, TierRank } from '../src/types/tft';
+
+const JINX = ['Jinx', 'Aurora', 'Shyvana', 'Gwen', 'Elise', 'Annie', 'Tibbers', 'Leona', 'MissFortune'];
+const AHRI = ['Ahri', 'Alune', 'Garen', 'Leona', 'KSante', 'Malzahar', 'Viego', 'Yone'];
+const DAMAGE = ['TFT_Item_GuinsoosRageblade', 'TFT_Item_InfinityEdge', 'TFT_Item_LastWhisper'];
+
+/** A comp whose carry (the unit holding three damage items) is `carry` */
+function comp(id: string, champs: string[], carry: string, over: Partial<MetaComp> = {}): MetaComp {
+  return {
+    id,
+    name: id,
+    subtitle: '',
+    tier: 'B',
+    playstyle: 'Fast 8',
+    difficulty: 'Trung bình',
+    avgPlace: 4.5,
+    top4Rate: 50,
+    winRate: 12,
+    pickRate: 1,
+    gamesSampled: 1000,
+    placeHist: [12, 13, 12, 13, 12, 13, 12, 13],
+    units: champs.map((c, i) => ({ champId: `DA_${c}19`, row: 0, col: i % 7, stars: 2, items: c === carry ? DAMAGE : [] })),
+    ...over,
+  } as MetaComp;
+}
+
+const frame = (title: string, champs: string[]): ArchetypeFrame => ({ title, units: champs.map(championToken) });
+const rankTier = (avg: number): TierRank => (avg <= 4.2 ? 'A' : avg <= 4.5 ? 'B' : 'C');
+
+test('variants of one archetype with the same carry fold into the biggest; numbers are games-weighted', () => {
+  const big = comp('jinx-briar', JINX, 'Jinx', { gamesSampled: 3000, avgPlace: 4.6, top4Rate: 48, pickRate: 1.3 });
+  const small = comp('jinx-shyvana', [...JINX.slice(0, 8), 'Vi'], 'Jinx', {
+    gamesSampled: 1000,
+    avgPlace: 4.2,
+    top4Rate: 56,
+    pickRate: 0.13,
+    tier: 'A',
+    placeHist: [20, 15, 12, 9, 12, 12, 10, 10],
+  });
+  const out = mergeArchetypeVariants([big, small], [frame('Ionic Spark', JINX)], rankTier);
+  assert.equal(out.length, 1);
+  const m = out[0];
+  assert.equal(m.id, 'jinx-briar');
+  assert.deepEqual(m.mergedIds, ['jinx-shyvana']);
+  assert.equal(m.gamesSampled, 4000);
+  assert.equal(m.avgPlace, 4.5); // (4.6·3000 + 4.2·1000) / 4000
+  assert.equal(m.top4Rate, 50);
+  assert.equal(m.pickRate, 1.43);
+  assert.equal(m.tier, 'B');
+  assert.equal(m.placeHist?.[0], 14); // (12·3000 + 20·1000) / 4000
+});
+
+test('same Academy comp but a different carry stays a separate comp (Ahri vs Malzahar)', () => {
+  const ahri = comp('heartsteel-ahri', AHRI, 'Ahri', { gamesSampled: 5000 });
+  const malz = comp('malzahar-braum', [...AHRI.slice(0, 6), 'Braum', 'Lux'], 'Malzahar');
+  const out = mergeArchetypeVariants([ahri, malz], [frame('Ahri Alune', AHRI)], rankTier);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].mergedIds, undefined);
+});
+
+test('same carry but lineups too far apart, curated comps and no frames: nothing folds', () => {
+  const a = comp('a', JINX, 'Jinx', { gamesSampled: 5000 });
+  const far = comp('far', ['Jinx', 'Aurora', 'Shyvana', 'Gwen', 'Elise', 'Vi', 'Zeri', 'Bard', 'Smeech'], 'Jinx');
+  assert.equal(mergeArchetypeVariants([a, far], [frame('Ionic Spark', JINX)], rankTier).length, 2);
+  const curated = comp('cur', JINX, 'Jinx', { curated: true, tier: 'S+' });
+  assert.equal(mergeArchetypeVariants([a, curated], [frame('Ionic Spark', JINX)], rankTier).length, 2);
+  assert.equal(mergeArchetypeVariants([a, comp('b', JINX, 'Jinx')], [], rankTier).length, 2);
+  assert.equal(mergeArchetypeVariants([a, comp('b', JINX, 'Jinx')], undefined, rankTier).length, 2);
+});
+
+test('a folded id resolves to the comp it went into', () => {
+  const list = [{ id: 'home', mergedIds: ['v1', 'v2'] }, { id: 'other' }];
+  assert.equal(findCompOrMergeHome(list, 'v2')?.id, 'home');
+  assert.equal(findCompOrMergeHome(list, 'other')?.id, 'other');
+  assert.equal(findCompOrMergeHome(list, 'gone'), undefined);
+});
+
+test('S/A need ≥1% of boards, or ≥0.5% with two sites ranking A or better', () => {
+  const out = capRareTopTiers(
+    [
+      comp('common', JINX, 'Jinx', { tier: 'S', pickRate: 2.1 }),
+      comp('rare', JINX, 'Jinx', { tier: 'S', pickRate: 0.32 }),
+      comp('backed', JINX, 'Jinx', { tier: 'A', pickRate: 0.6 }),
+      comp('half-backed', JINX, 'Jinx', { tier: 'A', pickRate: 0.6 }),
+      comp('curated', JINX, 'Jinx', { tier: 'S+', curated: true, pickRate: 0.1 }),
+      comp('low-b', JINX, 'Jinx', { tier: 'C', pickRate: 0.1 }),
+    ],
+    { backed: 2, 'half-backed': 1 }
+  );
+  assert.deepEqual(
+    out.map((c) => `${c.id}:${c.tier}`),
+    ['common:S', 'rare:B', 'backed:A', 'half-backed:B', 'curated:S+', 'low-b:C']
+  );
+});
+
+test('the daily snapshot carries Academy lineups and per-comp high-vote counts', () => {
+  const mk = (source: 'tftacademy' | 'opgg' | 'lolchess', tier: string, score: number) => ({
+    source,
+    comps: [{ source, title: `${source} Jinx`, tierLabel: tier, score, units: JINX.map(championToken) }],
+  });
+  const r = scoreSplus(
+    [comp('jinx', JINX, 'Jinx')],
+    [mk('tftacademy', 'A', 0.6), mk('opgg', 'S', 0.8), mk('lolchess', 'B', 0.3)],
+    []
+  );
+  assert.equal(r.archetypes?.length, 1);
+  assert.equal(r.archetypes?.[0].title, 'tftacademy Jinx');
+  assert.equal(r.highVotes?.jinx, 2);
+});

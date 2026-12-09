@@ -17,8 +17,14 @@ const READ_CACHE_MS = 5 * 60_000;
 export interface SplusOverlay {
   picks: string[];
   consensus: NonNullable<SplusDailyResult['consensus']>;
+  highVotes: NonNullable<SplusDailyResult['highVotes']>;
+  archetypes: NonNullable<SplusDailyResult['archetypes']>;
 }
-const EMPTY_OVERLAY: SplusOverlay = { picks: [], consensus: {} };
+const EMPTY_OVERLAY: SplusOverlay = { picks: [], consensus: {}, highVotes: {}, archetypes: [] };
+
+function overlayOf(r: SplusDailyResult): SplusOverlay {
+  return { picks: r.picks, consensus: r.consensus ?? {}, highVotes: r.highVotes ?? {}, archetypes: r.archetypes ?? [] };
+}
 
 let cache: { at: number; overlay: SplusOverlay } | null = null;
 
@@ -26,13 +32,16 @@ export async function runDailySplus(db: DbAdapter, globalComps: MetaComp[]): Pro
   const prev = await readApiSnapshot<SplusDailyResult>(db, SPLUS_SNAPSHOT_KEY);
   const sources = await fetchAllExternalTiers();
   const reachable = sources.filter((s) => s.comps.length > 0).length;
-  const result = scoreSplus(globalComps, sources, prev?.body.picks ?? []);
+  const scored = scoreSplus(globalComps, sources, prev?.body.picks ?? []);
+  // TFT Academy down today: keep grouping variants by its last known comp list rather than un-merge them
+  const result =
+    scored.archetypes && scored.archetypes.length > 0 ? scored : { ...scored, archetypes: prev?.body.archetypes ?? [] };
   // Fewer than 3 sources answering: keep yesterday's picks rather than judge on a thin vote
   if (reachable < 3 && prev) {
     return { ...result, picks: prev.body.picks };
   }
   await writeApiSnapshot(db, SPLUS_SNAPSHOT_KEY, result);
-  cache = { at: Date.now(), overlay: { picks: result.picks, consensus: result.consensus ?? {} } };
+  cache = { at: Date.now(), overlay: overlayOf(result) };
   return result;
 }
 
@@ -59,7 +68,7 @@ export async function readSplusOverlay(db: DbAdapter): Promise<SplusOverlay> {
   }
   const overlay =
     snap && now - snap.body.computedAt < MAX_PICK_AGE_MS
-      ? { picks: snap.body.picks, consensus: snap.body.consensus ?? {} }
+      ? overlayOf(snap.body)
       : EMPTY_OVERLAY;
   cache = { at: now, overlay };
   return overlay;

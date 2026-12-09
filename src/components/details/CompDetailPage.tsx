@@ -40,6 +40,7 @@ import { TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
+import { findCompOrMergeHome } from '../../lib/comp-merge-home';
 import { placeColor, EstimatedTag, PlaceBars, SectionHead, StatBlock } from './detail-ui';
 import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
@@ -210,7 +211,8 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   // Static comps the live engine dropped on purpose (unseen in ranked) stay reachable by direct link and
   // in the switcher, but without their bundled numbers: 'gamesSampled: 0' makes every stat render '—'
   // (they used to come back with old PBE numbers shown as current)
-  const seen = new Set(merged.map((c) => c.id));
+  // A variant folded into another comp (archetype-merge) is not "unseen": its link opens that comp
+  const seen = new Set(merged.flatMap((c) => [c.id, ...(c.mergedIds ?? [])]));
   for (const sc of META_COMPS) {
     if (!seen.has(sc.id)) merged.push({ ...sc, gamesSampled: 0 });
   }
@@ -551,7 +553,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     };
   }, [region, rankFilter, lang, trackLive]);
 
-  const comp = useMemo(() => comps.find((c) => c.id === id), [comps, id]);
+  const comp = useMemo(() => findCompOrMergeHome(comps, id), [comps, id]);
 
   const handleCopyRiotCode = useCallback(async () => {
     if (!comp) return;

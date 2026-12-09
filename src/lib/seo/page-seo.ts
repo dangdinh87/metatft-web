@@ -41,6 +41,7 @@ import { hasObservedSample } from '../observed-stats';
 import { buildBands, buildUnlockables, countUnits } from '../set19/set19-data';
 import type { PlayerSeoData } from './player-seo-data';
 import { augmentCategoryKey, entityPageGuide, type AugmentStage } from './entity-page-guides';
+import { findCompOrMergeHome } from '../comp-merge-home';
 import {
   BRAND_NAME,
   SITE_ALTERNATE_NAMES,
@@ -1707,11 +1708,17 @@ export function buildPageSeo(input: BuildPageSeoInput): PageSeo {
 
 function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   const { pathname, origin, comps: liveComps } = input;
-  const route = parseSitePath(pathname);
+  let route = parseSitePath(pathname);
   if (!route) return notFoundSeo(langFromPathname(pathname), origin);
 
   const { lang } = route;
   const comps = liveComps && liveComps.length > 0 ? liveComps : META_COMPS;
+  // A variant folded into another comp (archetype-merge): render that comp, canonical to its URL
+  const askedId = route.detail?.kind === 'comp' ? route.detail.id : null;
+  if (askedId && !comps.some((c) => c.id === askedId)) {
+    const home = findCompOrMergeHome(comps, askedId);
+    if (home) route = { ...route, detail: { kind: 'comp', id: home.id } };
+  }
 
   let parts: PageParts | null;
   if (route.player) {
@@ -1932,7 +1939,9 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): Sit
   if (OFFBEAT_COMPS.length > 0) routes.push({ lang: 'vi', tab: 'comps', detail: null, offbeat: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: null } });
   for (const a of articles) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
-  const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id));
+  // Variants folded into another comp (archetype-merge) canonicalize to it: not listed on their own
+  const foldedIds = new Set(comps.flatMap((c) => c.mergedIds ?? []));
+  const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id).filter((id) => !foldedIds.has(id)));
   for (const id of compIds) routes.push({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id } });
   for (const id of listCanonicalEntityIds('unit')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'unit', id } });
   for (const id of listCanonicalEntityIds('trait')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'trait', id } });
