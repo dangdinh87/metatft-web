@@ -6,6 +6,7 @@
  * Rounded and inside the page column (site radii), not full-bleed. On phones the text sits under the art.
  */
 import { useState, type ReactNode } from 'react';
+import { CoverCollage } from './CoverCollage';
 import '@fontsource/oswald/latin-700.css';
 import '@fontsource/oswald/vietnamese-700.css';
 
@@ -18,7 +19,7 @@ function splitTitle(title: string): { head: string; rest: string } {
   return { head: title.slice(0, at), rest: rest.charAt(0).toUpperCase() + rest.slice(1) };
 }
 
-export function ArticleHero({ cover, title, top }: { cover: string; title: string; top: ReactNode }) {
+export function ArticleHero({ cover, art, title, top }: { cover: string; art?: string[]; title: string; top: ReactNode }) {
   const [failed, setFailed] = useState(false);
   const { head, rest } = splitTitle(title);
   // Long one-piece titles can't take the poster size
@@ -26,7 +27,9 @@ export function ArticleHero({ cover, title, top }: { cover: string; title: strin
   return (
     <header className="relative">
       <div className="relative aspect-video overflow-hidden rounded-[10px] bg-[#181B22] sm:aspect-[21/9]">
-        {!failed && (
+        {art ? (
+          <CoverCollage images={art} eager />
+        ) : !failed && (
           <img
             src={cover}
             alt=""

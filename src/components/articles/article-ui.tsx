@@ -9,6 +9,7 @@ import { buildSitePath } from '../../lib/seo/site-routes';
 import { navigateInApp } from '../assistant/assistant-navigate';
 import { ArticleCover } from './ArticleCover';
 import { formatPatchUpdateDay, usePatchUpdate } from './use-latest-patch-update';
+import { coverArtUrls } from './cover-art';
 
 export function useArticleHref() {
   const { locale } = useLanguage();
@@ -68,7 +69,7 @@ export function ArticleCard({
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <a href={href} onClick={onInAppClick} className="group block rounded-[10px] outline-none focus-visible:ring-1 focus-visible:ring-white/55">
-      <ArticleCover src={meta.cover} label={meta.coverLabel} eager={eager} />
+      <ArticleCover src={meta.cover} label={meta.coverLabel} art={coverArtUrls(meta)} eager={eager} />
       <div className="mt-3">
         <ArticleMetaLine meta={meta} />
         <Heading className="mt-1 text-[15px] font-semibold leading-snug text-[#E4E7EC] line-clamp-2 transition-colors group-hover:text-[#F5D388]">

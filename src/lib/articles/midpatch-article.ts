@@ -23,8 +23,8 @@ export interface MidpatchArticleInput {
   /** Vietnamese section body (Markdown, as the writer stored it) */
   body: string;
   kinds?: ChangeKind[];
-  /** Headline champion's splash (midpatch-cover.ts); the parent's cover when null */
-  cover?: string | null;
+  /** Champions for the cover panels (midpatch-cover-art.ts); the parent's cover alone when fewer than 2 */
+  art?: string[];
 }
 
 /** "ban-cap-nhat-dtcl-19-1" + DECEMBER 8TH → "ban-cap-nhat-dtcl-19-1-ngay-8-12" */
@@ -83,7 +83,8 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
     category: 'patch',
     publishedAt: iso,
     coversDate: iso,
-    cover: input.cover || input.parent.cover,
+    // og:image and the fallback picture; the list and the page draw the `art` panels over it
+    cover: input.parent.cover,
     coverLabel: `Cập nhật ${patch} · ${date}`,
     patch,
     tags: [`ĐTCL ${patch}`, 'cập nhật giữa phiên bản', 'cân bằng'],
@@ -93,6 +94,7 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
       heading: input.heading,
       balance: rows > 0,
       ...(input.kinds?.length && input.kinds.length === rows ? { kinds: input.kinds } : {}),
+      ...(input.art && input.art.length >= 2 ? { art: input.art.slice(0, 3) } : {}),
     },
   };
   // Plain Markdown (the translation step translates it); buff/nerf badges come from meta at render

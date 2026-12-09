@@ -14,6 +14,7 @@ import {
 import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/article-types';
 import { fetchAutoArticle, fetchMidPatchAddenda, registerTranslatedTitles, useAllArticles } from './use-all-articles';
 import { markPatchArticleRead } from './use-latest-patch-update';
+import { coverArtUrls } from './cover-art';
 import { mergeMidPatchAddenda, withMidpatchKinds, type MidPatchAddendum } from '../../lib/articles/midpatch-addendum-merge';
 import { readingMinutes, renderArticleMarkdown, youtubeEmbedUrl } from '../../lib/articles/article-markdown';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -232,6 +233,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
 
       <ArticleHero
         cover={meta.cover}
+        art={coverArtUrls(baseMeta ?? meta)}
         title={meta.title}
         top={
           <div className="text-[12px] sm:text-[13px] sm:[&_*]:text-[#C9CDD4]">

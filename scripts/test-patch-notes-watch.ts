@@ -438,14 +438,22 @@ test('the parent of a mid-patch is the patch notes, never a guide citing the sam
   assert.equal(bundledPatchArticleFor('teamfight-tactics-patch-19-1')?.slug, 'ban-cap-nhat-dtcl-19-1');
 });
 
-test('mid-patch cover: splash of the headline champion, else a champion the text names', async () => {
-  const { midpatchCover } = await import('../src/lib/articles/midpatch-cover');
-  const { champById, getChampionArt } = await import('../src/data/gameData');
-  const splashOf = (name: string) => getChampionArt([...champById.values()].find((c) => c.name === name || c.nameEn === name)!.apiName, 'splash');
-  const body = '| Tướng/Hạng mục | Thay đổi |\n| --- | --- |\n| Pentakill | 15% ⇒ 20% |\n| Garen | 50% ⇒ 40% |\n| Yone | 200 ⇒ 235 |';
-  const buffYone = midpatchCover(body, ['buff', 'nerf', 'buff']);
-  assert.equal(buffYone, splashOf('Yone'));
-  // Not classified: first champion named in the text
-  assert.equal(midpatchCover('### Sửa lỗi\n- Lee Sin mở khóa đúng.\n- Smeech mô tả đúng.', undefined), splashOf('Lee Sin'));
-  assert.equal(midpatchCover('### Sửa lỗi\n- Giật lag hệ thống.', undefined), null);
+test('mid-patch cover art: two buffed + one nerfed champion, else champions the fixes name', async () => {
+  const { midpatchCoverArt } = await import('../src/lib/articles/midpatch-cover-art');
+  const { coverArtUrls } = await import('../src/components/articles/cover-art');
+  const { getChampionArt } = await import('../src/data/gameData');
+  const { champById } = await import('../src/data/gameData');
+  const api = (name: string) => [...champById.values()].find((c) => c.name === name || c.nameEn === name)!.apiName;
+  const body = '| Tướng/Hạng mục | Thay đổi |\n| --- | --- |\n| Pentakill | 15% ⇒ 20% |\n| Garen | 50% ⇒ 40% |\n| Yone | 200 ⇒ 235 |\n| Lee Sin | 1200 ⇒ 1300 |\n| Vayne | 50% ⇒ 40% |';
+  // Traits skipped; 2 buffs (Yone, Lee Sin) then 1 nerf (Garen)
+  assert.deepEqual(midpatchCoverArt(body, ['buff', 'nerf', 'buff', 'buff', 'nerf']), [api('Yone'), api('Lee Sin'), api('Garen')]);
+  // Only one buff: filled with nerfs
+  assert.deepEqual(midpatchCoverArt(body, ['adjust', 'nerf', 'buff', 'nerf', 'nerf']), [api('Yone'), api('Garen'), api('Lee Sin')]);
+  assert.deepEqual(midpatchCoverArt('### Sửa lỗi\n- Lee Sin mở khóa đúng.\n- Smeech mô tả đúng.', undefined), [api('Lee Sin'), api('Smeech')]);
+  assert.deepEqual(midpatchCoverArt('### Sửa lỗi\n- Giật lag hệ thống.', undefined), []);
+  // Panels only with 2+ champions
+  const two = [api('Yone'), api('Garen')];
+  assert.deepEqual(coverArtUrls({ midpatch: { of: 'p', heading: 'h', balance: true, art: two } }), two.map((a) => getChampionArt(a, 'hero')));
+  assert.equal(coverArtUrls({ midpatch: { of: 'p', heading: 'h', balance: true, art: ['A'] } }), undefined);
+  assert.equal(coverArtUrls({}), undefined);
 });

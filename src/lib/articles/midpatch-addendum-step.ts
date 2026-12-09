@@ -16,7 +16,7 @@ import { callArticleLlm, isArticleLlmConfigured, type ArticleLlmConfig } from '.
 import { dayMonthOf } from './midpatch-addendum-merge';
 import { changeRows, isChangeKindList, type ChangeKind } from './midpatch-overview';
 import { buildMidpatchArticle, midpatchSocialPost } from './midpatch-article';
-import { midpatchCover } from './midpatch-cover';
+import { midpatchCoverArt } from './midpatch-cover-art';
 import { getPublishedAutoArticle, savePublishedAutoArticle } from './auto-article-store';
 import type { ArticleMeta } from '../../content/articles/article-types';
 import { readAddendaRow as readRow, addendaStoreKey as storeKey, type AddendaRow, type AddendumItem, type Localized } from './midpatch-addendum-store';
@@ -234,7 +234,7 @@ export async function publishAddendumArticle(
     riotUrl: item.riotUrl,
     body: item.vi.body,
     kinds: item.kinds,
-    cover: midpatchCover(item.vi.body, item.kinds),
+    art: midpatchCoverArt(item.vi.body, item.kinds),
   });
   if (!built) return null;
   const sig = digest([{ heading: '', text: JSON.stringify(built) }]);
