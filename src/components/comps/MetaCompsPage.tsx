@@ -26,6 +26,7 @@ import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
+import { TftSegmented } from '../primitives/TftSegmented';
 import type {
   BoardUnit,
   MetaComp,
@@ -41,6 +42,7 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { CompDetailTabs } from './comp-detail-tabs';
 import { byTop4Rate, byWinRate, headlinePool } from './comp-headline-picks';
 import { OffbeatNote, isOffbeatCurrent } from './offbeat-comp-note';
+import { OffbeatLikeButton, useOffbeatLikes } from './offbeat-likes';
 import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { TraitHoneycomb } from './trait-honeycomb';
@@ -868,6 +870,19 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Bài dị live for the patch they were added on; a newer live patch hides them
   const currentOffbeat = useMemo(() => OFFBEAT_COMPS.filter((c) => isOffbeatCurrent(c, patchNumber)), [patchNumber]);
 
+  // /bai-di: sort (newest first by default) and likes; the tier list view never fetches likes
+  const [offbeatSort, setOffbeatSort] = useState<'new' | 'old' | 'likes'>('new');
+  const likes = useOffbeatLikes(view === 'offbeat');
+  const offbeatAt = (c: MetaComp) => c.offbeat?.addedAt ?? '';
+  // A handful of rows: sorted on every render (likes change the "most liked" order live)
+  const sortedOffbeat = [...currentOffbeat].sort((a, b) =>
+    offbeatSort === 'old'
+      ? offbeatAt(a).localeCompare(offbeatAt(b))
+      : offbeatSort === 'likes'
+        ? likes.countOf(b.id) - likes.countOf(a.id) || offbeatAt(b).localeCompare(offbeatAt(a))
+        : offbeatAt(b).localeCompare(offbeatAt(a))
+  );
+
   // Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`)
   const overlayPortal =
     typeof document !== 'undefined' &&
@@ -899,16 +914,31 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   if (view === 'offbeat') {
     return (
       <div className="space-y-2.5 pb-12">
-        <header className="pt-1 pb-1">
-          <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
-            {tx('Offbeat TFT Set {set} comps', 'Bài dị ĐTCL Mùa {set}', { set: tftData.setNumber })}
-          </h1>
-          <p className="mt-1 text-[13px] text-[#9CA3AF]">
-            {tx(
-              'Odd builds from the Chinese server, kept outside the tier list, with our guide videos.',
-              'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc, kèm video hướng dẫn.'
-            )}
-          </p>
+        <header className="pt-1 pb-1 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0">
+            <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
+              {tx('Offbeat TFT Set {set} comps', 'Bài dị ĐTCL Mùa {set}', { set: tftData.setNumber })}
+            </h1>
+            <p className="mt-1 text-[13px] text-[#9CA3AF]">
+              {tx(
+                'Odd builds from the Chinese server, kept outside the tier list, with our guide videos.',
+                'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc, kèm video hướng dẫn.'
+              )}
+            </p>
+          </div>
+          {currentOffbeat.length > 1 && (
+            <TftSegmented<'new' | 'old' | 'likes'>
+              ariaLabel={tx('Sort', 'Sắp xếp')}
+              size="md"
+              value={offbeatSort}
+              onChange={setOffbeatSort}
+              options={[
+                { value: 'new', label: tx('Newest', 'Mới nhất') },
+                { value: 'old', label: tx('Oldest', 'Cũ nhất') },
+                { value: 'likes', label: tx('Most liked', 'Nhiều like') },
+              ]}
+            />
+          )}
         </header>
         {currentOffbeat.length === 0 ? (
           <p className="py-10 text-center text-[13px] text-[#8B919C]">
@@ -916,7 +946,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </p>
         ) : (
           <div data-has-open={hasAnyExpanded} className="group/list flex flex-col gap-1">
-            {currentOffbeat.map((comp) => (
+            {sortedOffbeat.map((comp) => (
               <CompLedgerRow
                 key={comp.id}
                 comp={comp}
@@ -932,6 +962,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 onOpenInBuilder={stableOpenInBuilder}
                 region={region}
                 rankFilter={rankFilter}
+                like={{ count: likes.countOf(comp.id), liked: likes.likedOf(comp.id), onToggle: () => likes.toggle(comp.id) }}
               />
             ))}
           </div>
@@ -1403,6 +1434,8 @@ interface CompLedgerRowProps {
   /** Region / rank of the page: a bài dị row looks up its signature stats with them */
   region?: StatsRegion;
   rankFilter?: string;
+  /** Bài dị on /bai-di: the like button leads the row's actions */
+  like?: { count: number; liked: boolean; onToggle: () => void };
 }
 
 /** Shared column layout so the table header and every comp row line up. */
@@ -1438,6 +1471,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   onOpenInBuilder,
   region = 'GLOBAL',
   rankFilter = 'AUTO',
+  like,
 }) => {
   const { t, locName } = useLanguage();
   // `isOpen` flips on the click and drives everything cheap (ring, chevron, drawer shell + skeleton).
@@ -1687,7 +1721,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             ))}
           </dl>
 
-          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${like ? '' : COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
+            {like && (
+              <span className="mr-1.5">
+                <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} />
+              </span>
+            )}
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
             <HintTooltip
               label={isCodeCopied ? tx('Code copied', 'Đã chép mã') : tx('Copy game code', 'Chép mã game')}

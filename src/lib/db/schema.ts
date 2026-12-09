@@ -315,6 +315,13 @@ export const INIT_SQL_STATEMENTS: string[] = [
     complete INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_assistant_chats_created ON assistant_chats (created_at)`,
+  // Likes on /bai-di (migrations/0015_offbeat_likes.sql)
+  `CREATE TABLE IF NOT EXISTS offbeat_likes (
+    comp_id TEXT NOT NULL,
+    voter TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (comp_id, voter)
+  ) WITHOUT ROWID`,
   `CREATE INDEX IF NOT EXISTS idx_matches_ingested_at ON matches (ingested_at)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_set_queue_time ON matches (tft_set_number, queue_id, game_datetime DESC)`,
   // Compact match storage (migrations/0011): one row of boards per match + per-player game rows

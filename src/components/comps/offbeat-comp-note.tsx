@@ -62,6 +62,11 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
   const sigItem = offbeat.signature ? itemById.get(offbeat.signature.item) : undefined;
   return (
     <p className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] leading-snug text-[#D1D5DB] ${className}`}>
+      {/* Which patch it is for and when it went up (Định 09/12/2026: "nên show phiên bản"): plain muted text */}
+      <span className="font-mono-num text-[12px] text-[#9CA3AF] whitespace-nowrap">
+        {tx('Patch', 'Bản')} <b className="font-semibold text-[#E9C86F]">{offbeat.addedPatch}</b>
+        {offbeat.addedAt && <> · {Number(offbeat.addedAt.slice(8, 10))}/{Number(offbeat.addedAt.slice(5, 7))}</>}
+      </span>
       {/* The hook reads as a headline (Oswald), its big number in the DỊ strip's violet */}
       <span className="font-tft-display text-[17px] leading-tight text-[#F3F4F6]">
         {(lang === 'en' ? offbeat.hookEn : offbeat.hook).split(/(\d[\d.,]{2,}\d)/).map((part, i) =>

@@ -39,6 +39,7 @@ import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates
 import { captureTierSnapshot, readTierChangeLog } from '../src/lib/stats/tier-history';
 import { crawlBudgetsForTick, pruneOldMatches, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
+import { readOffbeatLikeCounts, setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
 import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
@@ -157,6 +158,8 @@ export interface WorkerEnv {
   ASSISTANT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** Per-IP limit for endpoints that spend the Riot key (profile / leaderboard lookups). */
   RIOT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** POST /api/tft/offbeat-likes: per IP, so one script cannot flood the likes table */
+  LIKE_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** Canonical public origin, e.g. https://example.vn (falls back to the request origin) */
   SITE_URL?: string;
 }
@@ -467,12 +470,13 @@ app.use('*', async (c, next) => {
 const SERVER_STATUS_PATH = '/api/tft/server-status';
 const DISABLED_AUGMENTS_PATH = '/api/tft/disabled-augments';
 const TIER_CHANGES_PATH = '/api/tft/tier-changes';
-const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, TIER_CHANGES_PATH]);
+const OFFBEAT_LIKES_PATH = '/api/tft/offbeat-likes';
+const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, TIER_CHANGES_PATH, OFFBEAT_LIKES_PATH]);
 const EDGE_API_TTL_SECONDS = 120;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
 // Ladder: the answer is the D1 snapshot (cheap), so a short edge TTL keeps "updated N min ago" honest
-const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600, [TIER_CHANGES_PATH]: 600 };
+const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600, [TIER_CHANGES_PATH]: 600, [OFFBEAT_LIKES_PATH]: 30 };
 /** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
 const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
 
@@ -550,6 +554,23 @@ app.get(TIER_CHANGES_PATH, async (c) => {
   const region = parseStatsRegion(c.req.query('region'));
   if (!region) return c.json({ days: [] }, 400);
   return c.json({ days: await readTierChangeLog(createD1Adapter(c.env.DB), region) });
+});
+
+// Likes on /bai-di (src/lib/offbeat/offbeat-likes.ts): counts cached 30 s at the edge (GET only); a like is a
+// same-origin POST, rate-limited per IP. The browser keeps which comps it liked.
+app.use(OFFBEAT_LIKES_PATH, edgeCachedApi); // GET only: the middleware passes POST through
+app.get(OFFBEAT_LIKES_PATH, async (c) => c.json(await readOffbeatLikeCounts(createD1Adapter(c.env.DB))));
+app.post(OFFBEAT_LIKES_PATH, async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
+  const limiter = c.env.LIKE_RATE_LIMITER;
+  if (limiter && !(await limiter.limit({ key: `like:${workerClientIp(c.req.raw)}` })).success) {
+    return c.json({ error: 'too many requests' }, 429, { 'Retry-After': '60' });
+  }
+  const out = await setOffbeatLike(createD1Adapter(c.env.DB), await c.req.json().catch(() => null), {
+    ip: workerClientIp(c.req.raw),
+    salt: c.env.ADMIN_SYNC_TOKEN,
+  });
+  return c.json(out.body, out.status as 200);
 });
 
 // Augments Riot switched off in the current patch notes (read by the patch-notes cron): pages mark them

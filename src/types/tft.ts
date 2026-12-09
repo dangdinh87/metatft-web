@@ -350,6 +350,9 @@ export interface MetaComp {
     hookEn: string;
     /** Live patch it was added on ("19.1"): listed during that patch only, hidden once a newer one is live. */
     addedPatch: string;
+    /** When it went up (Vietnam time, "YYYY-MM-DDTHH:mm", the TikTok post time when there is a video): shown
+     *  on the /bai-di page and drives its newest/oldest sort. */
+    addedAt?: string;
     /** The comp's tell (carry + its key item): its live item stats are shown when the API has them. */
     signature?: { unit: string; item: string };
     /** Our own TikTok guide video for this comp (@metatft.cc) */

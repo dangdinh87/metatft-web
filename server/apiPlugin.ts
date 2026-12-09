@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
+import { readOffbeatLikeCounts, setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import { readTierChangeLog } from '../src/lib/stats/tier-history';
 import { loadSetBundles } from '../src/data/set-datasets';
 import { SETS } from '../src/data/set-registry';
@@ -1098,6 +1099,22 @@ export function metatftApiPlugin(): Plugin {
           const items = await listOfficialNews(lang).catch(() => []);
           sendJson(res, 200, { items });
           return;
+        }
+
+        // Likes on /bai-di (src/lib/offbeat/offbeat-likes.ts), same handlers as the Worker
+        if (urlObj.pathname === '/tft/offbeat-likes') {
+          if (req.method === 'GET') {
+            sendJson(res, 200, await readOffbeatLikeCounts(db));
+            return;
+          }
+          if (req.method === 'POST') {
+            const out = await setOffbeatLike(db, await readJsonBody<unknown>(req, 1024).catch(() => null), {
+              ip: clientIp,
+              salt: envAdminToken || undefined,
+            });
+            sendJson(res, out.status, out.body);
+            return;
+          }
         }
 
         if (req.method === 'GET' && urlObj.pathname === '/tft/tier-changes') {

@@ -10,6 +10,7 @@
         "hook": "Ezreal 2 vàng mà bắn như bom hạt nhân",
         "hookEn": "A 2-cost Ezreal that fires like a nuke",
         "addedPatch": "19.1",
+        "addedAt": "2026-12-09T02:30",
         "signature": {
           "unit": "DA_Ezreal19",
           "item": "TFT_Item_BlueBuff"
@@ -120,6 +121,246 @@
       "gamesSampled": 0
     },
     {
+      "id": "baidi-nasus-archangel",
+      "name": "Nasus Bất Tử",
+      "nameEn": "Undying Nasus",
+      "subtitle": "Chủ lực: Nasus",
+      "subtitleEn": "Carry: Nasus",
+      "offbeat": {
+        "hook": "Nasus 5 giây hồi gần 5.000 máu",
+        "hookEn": "A Nasus that heals almost 5,000 HP in 5 seconds",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-08T04:19",
+        "signature": {
+          "unit": "DA_Nasus19",
+          "item": "TFT_Item_ArchangelsStaff"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716674725098818837"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 6",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Lillia19",
+          "row": 0,
+          "col": 0,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 0,
+          "col": 2,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_TitansResolve",
+            "TFT_Item_ArchangelsStaff",
+            "TFT_Item_ArchangelsStaff"
+          ]
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 0,
+          "col": 4,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_SeraphineIndie19",
+          "row": 3,
+          "col": 1,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_RenataGlasc19",
+          "row": 3,
+          "col": 4,
+          "stars": 3,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_SeraphineIndie19",
+        "DA_Nasus19",
+        "DA_Lillia19",
+        "DA_Kennen19",
+        "DA_Jax19",
+        "DA_RenataGlasc19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_TearOfTheGoddess"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Có nhiều đồ phép (Gậy Quá Khổ, Nước Mắt)",
+        "Có Lõi cho đồ"
+      ],
+      "guide": [
+        "Trước 2-3: đổi lại 4 lần để mở khóa Seraphine",
+        "Giữ tiền lên cấp 6: Seraphine, 4 Vệ Sĩ và Renata",
+        "Roll ra 4 tướng 2 vàng 3 sao (có Nasus) rồi lên cấp 8",
+        "Cấp 8 đủ 6 Vệ Sĩ: Giáp và Kháng Phép rất cao",
+        "Nasus cầm Quyền Năng Khổng Lồ và 2 Quyền Trượng Thiên Thần",
+        "Nasus đứng giữa hàng trước; kẻ địch có máu tối đa thấp hơn Nasus bị Mê Hoặc"
+      ],
+      "tags": [
+        "Bài dị",
+        "Vệ Sĩ",
+        "Cổ Điển"
+      ],
+      "gamesSampled": 0
+    },
+    {
+      "id": "baidi-yunara-reroll",
+      "name": "Yunara Thiên Mã Lưu Tinh Quyền",
+      "nameEn": "Pegasus Meteor Fist Yunara",
+      "subtitle": "Chủ lực: Yunara",
+      "subtitleEn": "Carry: Yunara",
+      "offbeat": {
+        "hook": "Tướng 1 vàng mà giai đoạn 6 vẫn hạ Mundo cả vạn máu",
+        "hookEn": "A 1-cost that still kills a 10,000 HP Mundo at stage 6",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-07T16:38",
+        "signature": {
+          "unit": "DA_Yunara19",
+          "item": "TFT_Item_GuinsoosRageblade"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716494193446702356"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 5",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Tibbers19",
+          "row": 0,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Lillia19",
+          "row": 0,
+          "col": 1,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 0,
+          "col": 4,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Shyvana19",
+          "row": 1,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Vi19",
+          "row": 2,
+          "col": 5,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Yunara19",
+          "row": 3,
+          "col": 0,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_SpearOfShojin"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Yunara19",
+        "DA_Lillia19",
+        "DA_Kennen19",
+        "DA_Jax19",
+        "DA_Nasus19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow",
+        "TFT_Item_NeedlesslyLargeRod"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Ra sớm Yunara, Lillia, Kennen",
+        "Có Cung Gỗ cho Cuồng Đao Guinsoo"
+      ],
+      "guide": [
+        "Yunara, Lillia và Kennen đều 1 vàng: roll lên 3 sao cùng lúc",
+        "Jax ghép với Yunara đủ 2 Tốc Kích, còn gánh phụ",
+        "Yunara cầm Cuồng Đao Guinsoo và Ngọn Giáo Shojin: mỗi lần tung chiêu, đòn đánh bắn thêm 1 quả cầu",
+        "Đội 1 vàng lên sớm, dễ thắng chuỗi: không cần giữ tiền, lấy Lõi chiến lợi phẩm",
+        "Đội hình cuối: 6 Vệ Sĩ đỡ đòn, Yunara đứng góc sau"
+      ],
+      "tags": [
+        "Bài dị",
+        "Vệ Sĩ",
+        "Tốc Kích"
+      ],
+      "gamesSampled": 0
+    },
+    {
       "id": "baidi-tibbers-annie-sacrifice",
       "name": "Tibbers Quyền Vương",
       "nameEn": "Boxing King Tibbers",
@@ -129,6 +370,7 @@
         "hook": "Cố tình cho Annie chết để gấu Tibbers hóa điên",
         "hookEn": "Let Annie die on purpose so Tibbers goes berserk",
         "addedPatch": "19.1",
+        "addedAt": "2026-12-07T10:34",
         "signature": {
           "unit": "DA_Tibbers19",
           "item": "TFT_Item_GuinsoosRageblade"
@@ -244,616 +486,6 @@
       "gamesSampled": 0
     },
     {
-      "id": "baidi-yunara-reroll",
-      "name": "Yunara Thiên Mã Lưu Tinh Quyền",
-      "nameEn": "Pegasus Meteor Fist Yunara",
-      "subtitle": "Chủ lực: Yunara",
-      "subtitleEn": "Carry: Yunara",
-      "offbeat": {
-        "hook": "Tướng 1 vàng mà giai đoạn 6 vẫn hạ Mundo cả vạn máu",
-        "hookEn": "A 1-cost that still kills a 10,000 HP Mundo at stage 6",
-        "addedPatch": "19.1",
-        "signature": {
-          "unit": "DA_Yunara19",
-          "item": "TFT_Item_GuinsoosRageblade"
-        },
-        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716494193446702356"
-      },
-      "tier": "B",
-      "playstyle": "Slow Roll 5",
-      "difficulty": "Trung bình",
-      "avgPlace": 0,
-      "top4Rate": 0,
-      "winRate": 0,
-      "pickRate": 0,
-      "units": [
-        {
-          "champId": "DA_Tibbers19",
-          "row": 0,
-          "col": 0,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Lillia19",
-          "row": 0,
-          "col": 1,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_Nasus19",
-          "row": 0,
-          "col": 2,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Jax19",
-          "row": 0,
-          "col": 3,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_Kennen19",
-          "row": 0,
-          "col": 4,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_Leona19",
-          "row": 0,
-          "col": 5,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Shyvana19",
-          "row": 1,
-          "col": 4,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Vi19",
-          "row": 2,
-          "col": 5,
-          "stars": 1,
-          "items": []
-        },
-        {
-          "champId": "DA_Yunara19",
-          "row": 3,
-          "col": 0,
-          "stars": 3,
-          "items": [
-            "TFT_Item_GuinsoosRageblade",
-            "TFT_Item_SpearOfShojin"
-          ]
-        }
-      ],
-      "earlyUnits": [
-        "DA_Yunara19",
-        "DA_Lillia19",
-        "DA_Kennen19",
-        "DA_Jax19",
-        "DA_Nasus19"
-      ],
-      "carouselPriority": [
-        "TFT_Item_RecurveBow",
-        "TFT_Item_NeedlesslyLargeRod"
-      ],
-      "bestAugments": [],
-      "whenToPlay": [
-        "Ra sớm Yunara, Lillia, Kennen",
-        "Có Cung Gỗ cho Cuồng Đao Guinsoo"
-      ],
-      "guide": [
-        "Yunara, Lillia và Kennen đều 1 vàng: roll lên 3 sao cùng lúc",
-        "Jax ghép với Yunara đủ 2 Tốc Kích, còn gánh phụ",
-        "Yunara cầm Cuồng Đao Guinsoo và Ngọn Giáo Shojin: mỗi lần tung chiêu, đòn đánh bắn thêm 1 quả cầu",
-        "Đội 1 vàng lên sớm, dễ thắng chuỗi: không cần giữ tiền, lấy Lõi chiến lợi phẩm",
-        "Đội hình cuối: 6 Vệ Sĩ đỡ đòn, Yunara đứng góc sau"
-      ],
-      "tags": [
-        "Bài dị",
-        "Vệ Sĩ",
-        "Tốc Kích"
-      ],
-      "gamesSampled": 0
-    },
-    {
-      "id": "baidi-nasus-archangel",
-      "name": "Nasus Bất Tử",
-      "nameEn": "Undying Nasus",
-      "subtitle": "Chủ lực: Nasus",
-      "subtitleEn": "Carry: Nasus",
-      "offbeat": {
-        "hook": "Nasus 5 giây hồi gần 5.000 máu",
-        "hookEn": "A Nasus that heals almost 5,000 HP in 5 seconds",
-        "addedPatch": "19.1",
-        "signature": {
-          "unit": "DA_Nasus19",
-          "item": "TFT_Item_ArchangelsStaff"
-        },
-        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716674725098818837"
-      },
-      "tier": "B",
-      "playstyle": "Slow Roll 6",
-      "difficulty": "Khó",
-      "avgPlace": 0,
-      "top4Rate": 0,
-      "winRate": 0,
-      "pickRate": 0,
-      "units": [
-        {
-          "champId": "DA_Lillia19",
-          "row": 0,
-          "col": 0,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_Leona19",
-          "row": 0,
-          "col": 1,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Kennen19",
-          "row": 0,
-          "col": 2,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_Nasus19",
-          "row": 0,
-          "col": 3,
-          "stars": 3,
-          "items": [
-            "TFT_Item_TitansResolve",
-            "TFT_Item_ArchangelsStaff",
-            "TFT_Item_ArchangelsStaff"
-          ]
-        },
-        {
-          "champId": "DA_Jax19",
-          "row": 0,
-          "col": 4,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_KSante19",
-          "row": 0,
-          "col": 5,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_SeraphineIndie19",
-          "row": 3,
-          "col": 1,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_RenataGlasc19",
-          "row": 3,
-          "col": 4,
-          "stars": 3,
-          "items": []
-        }
-      ],
-      "earlyUnits": [
-        "DA_SeraphineIndie19",
-        "DA_Nasus19",
-        "DA_Lillia19",
-        "DA_Kennen19",
-        "DA_Jax19",
-        "DA_RenataGlasc19"
-      ],
-      "carouselPriority": [
-        "TFT_Item_NeedlesslyLargeRod",
-        "TFT_Item_TearOfTheGoddess"
-      ],
-      "bestAugments": [],
-      "whenToPlay": [
-        "Có nhiều đồ phép (Gậy Quá Khổ, Nước Mắt)",
-        "Có Lõi cho đồ"
-      ],
-      "guide": [
-        "Trước 2-3: đổi lại 4 lần để mở khóa Seraphine",
-        "Giữ tiền lên cấp 6: Seraphine, 4 Vệ Sĩ và Renata",
-        "Roll ra 4 tướng 2 vàng 3 sao (có Nasus) rồi lên cấp 8",
-        "Cấp 8 đủ 6 Vệ Sĩ: Giáp và Kháng Phép rất cao",
-        "Nasus cầm Quyền Năng Khổng Lồ và 2 Quyền Trượng Thiên Thần",
-        "Nasus đứng giữa hàng trước; kẻ địch có máu tối đa thấp hơn Nasus bị Mê Hoặc"
-      ],
-      "tags": [
-        "Bài dị",
-        "Vệ Sĩ",
-        "Cổ Điển"
-      ],
-      "gamesSampled": 0
-    },
-    {
-      "id": "baidi-renekton-prodigy-emblem",
-      "name": "Renekton Ấn Phi Thường",
-      "nameEn": "Prodigy Emblem Renekton",
-      "subtitle": "Chủ lực: Renekton",
-      "subtitleEn": "Carry: Renekton",
-      "offbeat": {
-        "hook": "Tướng 2 vàng mà gồng hơn 34.000 Máu",
-        "hookEn": "A 2-cost that swells past 34,000 HP",
-        "addedPatch": "19.1",
-        "signature": {
-          "unit": "DA_Renekton19",
-          "item": "DA_Prodigy19_Emblem"
-        },
-        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7715833908956237074"
-      },
-      "tier": "B",
-      "playstyle": "Slow Roll 6",
-      "difficulty": "Khó",
-      "avgPlace": 0,
-      "top4Rate": 0,
-      "winRate": 0,
-      "pickRate": 0,
-      "units": [
-        {
-          "champId": "DA_Renekton19",
-          "row": 0,
-          "col": 3,
-          "stars": 3,
-          "items": [
-            "DA_Prodigy19_Emblem",
-            "TFT_Item_SpearOfShojin",
-            "TFT_Item_ArchangelsStaff"
-          ]
-        },
-        {
-          "champId": "DA_Galio19",
-          "row": 0,
-          "col": 0,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Nunu19",
-          "row": 0,
-          "col": 1,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Illaoi19",
-          "row": 0,
-          "col": 2,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Swain19",
-          "row": 0,
-          "col": 4,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Sett19",
-          "row": 0,
-          "col": 5,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Malzahar19",
-          "row": 3,
-          "col": 2,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Neeko19",
-          "row": 3,
-          "col": 3,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Lux19",
-          "row": 3,
-          "col": 4,
-          "stars": 2,
-          "items": []
-        }
-      ],
-      "earlyUnits": [
-        "DA_Renekton19",
-        "DA_Sett19",
-        "DA_Kobuko19",
-        "DA_Elise19",
-        "DA_Illaoi19"
-      ],
-      "carouselPriority": [
-        "TFT_Item_FryingPan",
-        "TFT_Item_Spatula",
-        "TFT_Item_TearOfTheGoddess"
-      ],
-      "bestAugments": [],
-      "whenToPlay": [
-        "Có Chảo Vàng hoặc Xẻng Vàng sớm",
-        "Có Nước Mắt để ghép Ấn Phi Thường"
-      ],
-      "guide": [
-        "Đầu trận hoặc đi chợ: lấy Xẻng Vàng hoặc Chảo Vàng",
-        "Chảo Vàng + Nước Mắt ra Ấn Phi Thường, đưa cho Renekton",
-        "Chưa đủ tướng thì dùng Hát Chính rẻ (Sett, Kobuko, Elise, Illaoi), roll Renekton lên 3 sao",
-        "Đội hình cuối: 6 Hát Chính, 4 Phi Thường",
-        "Renekton cầm Ấn, Shojin, Quyền Trượng; Malzahar không cần đồ",
-        "Để Renekton đứng giữa hàng đầu, đừng cho bị đánh đầu tiên"
-      ],
-      "tags": [
-        "Bài dị",
-        "Hát Chính",
-        "Phi Thường"
-      ],
-      "gamesSampled": 0
-    },
-    {
-      "id": "baidi-ksante-heartsteel",
-      "name": "K'Sante Heartsteel Vệ Sĩ",
-      "nameEn": "Heartsteel Bodyguard K'Sante",
-      "subtitle": "Chủ lực: K'Sante",
-      "subtitleEn": "Carry: K'Sante",
-      "offbeat": {
-        "hook": "Vừa đỡ đòn vừa gánh team: giáp càng dày, đánh càng đau",
-        "hookEn": "Tanks and carries: the more armor, the harder it hits",
-        "addedPatch": "19.1",
-        "signature": {
-          "unit": "DA_KSante19",
-          "item": "TFT_Item_GuinsoosRageblade"
-        },
-        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7715689827500412168"
-      },
-      "tier": "B",
-      "playstyle": "Slow Roll 8",
-      "difficulty": "Trung bình",
-      "avgPlace": 0,
-      "top4Rate": 0,
-      "winRate": 0,
-      "pickRate": 0,
-      "units": [
-        {
-          "champId": "DA_Leona19",
-          "row": 0,
-          "col": 2,
-          "stars": 2,
-          "items": [
-            "TFT_Item_SpectralGauntlet",
-            "TFT_Item_WarmogsArmor",
-            "TFT_Item_Redemption"
-          ]
-        },
-        {
-          "champId": "DA_KSante19",
-          "row": 0,
-          "col": 3,
-          "stars": 3,
-          "items": [
-            "TFT_Item_GuinsoosRageblade",
-            "TFT_Item_Bloodthirster",
-            "TFT_Item_TitansResolve"
-          ]
-        },
-        {
-          "champId": "DA_Nasus19",
-          "row": 0,
-          "col": 4,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Jax19",
-          "row": 0,
-          "col": 5,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Lillia19",
-          "row": 1,
-          "col": 1,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Kennen19",
-          "row": 1,
-          "col": 5,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Alune19",
-          "row": 3,
-          "col": 1,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Aphelios19",
-          "row": 3,
-          "col": 6,
-          "stars": 1,
-          "items": []
-        }
-      ],
-      "earlyUnits": [
-        "DA_KSante19",
-        "DA_Nasus19",
-        "DA_Jax19",
-        "DA_Lillia19"
-      ],
-      "carouselPriority": [
-        "TFT_Item_RecurveBow"
-      ],
-      "bestAugments": [
-        "DA_GroupHugII",
-        "DA_CelestialBlessingII",
-        "DA_PortableForge"
-      ],
-      "whenToPlay": [
-        "Chọn K'Sante làm Bias của Heartsteel",
-        "Có Cung Gỗ sớm để ghép Cuồng Đao"
-      ],
-      "guide": [
-        "Giai đoạn 2: chuỗi thắng hay chuỗi thua đều được",
-        "Đi chợ giành Cung Gỗ ghép Cuồng Đao",
-        "Giữ 50 vàng, cấp 6 roll nhẹ tìm K'Sante",
-        "Cấp 7: đủ 4 Heartsteel hoặc Phi Thường là mở khóa Alune",
-        "Alune 2 sao mở khóa Aphelios",
-        "Lên cấp 8, tìm K'Sante 3 sao",
-        "K'Sante cầm Cuồng Đao, Huyết Kiếm, Quyền Năng Khổng Lồ (hoặc Vô Cực Kiếm); Leona cầm Nguyệt Thần, Giáp Máu, Tâm Linh"
-      ],
-      "tags": [
-        "Bài dị",
-        "Heartsteel",
-        "Vệ Sĩ"
-      ],
-      "gamesSampled": 0
-    },
-    {
-      "id": "baidi-senna-true-damage",
-      "name": "Senna True Damage",
-      "nameEn": "True Damage Senna",
-      "subtitle": "Chủ lực: Senna",
-      "subtitleEn": "Carry: Senna",
-      "offbeat": {
-        "hook": "Senna 3 vàng mà một phát gần 2.000 sát thương",
-        "hookEn": "A 3-cost Senna that hits for almost 2,000 in one shot",
-        "addedPatch": "19.1",
-        "signature": {
-          "unit": "DA_Senna19",
-          "item": "TFT_Item_InfinityEdge"
-        },
-        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716033592480058676"
-      },
-      "tier": "B",
-      "playstyle": "Slow Roll 7",
-      "difficulty": "Trung bình",
-      "avgPlace": 0,
-      "top4Rate": 0,
-      "winRate": 0,
-      "pickRate": 0,
-      "units": [
-        {
-          "champId": "DA_Senna19",
-          "row": 3,
-          "col": 6,
-          "stars": 3,
-          "items": [
-            "TFT_Item_InfinityEdge",
-            "TFT_Item_SpearOfShojin",
-            "TFT_Item_Deathblade"
-          ]
-        },
-        {
-          "champId": "DA_Amumu19",
-          "row": 0,
-          "col": 3,
-          "stars": 3,
-          "items": [
-            "TFT_Item_GargoyleStoneplate",
-            "TFT_Item_WarmogsArmor",
-            "TFT_Item_Redemption"
-          ]
-        },
-        {
-          "champId": "DA_Kennen19",
-          "row": 2,
-          "col": 1,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Yone19",
-          "row": 2,
-          "col": 3,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Jinx19",
-          "row": 2,
-          "col": 4,
-          "stars": 2,
-          "items": []
-        },
-        {
-          "champId": "DA_Ekko19",
-          "row": 2,
-          "col": 5,
-          "stars": 3,
-          "items": []
-        },
-        {
-          "champId": "DA_Yasuo19",
-          "row": 2,
-          "col": 6,
-          "stars": 2,
-          "items": [
-            "TFT_Item_GuardianAngel",
-            "TFT_Item_InfinityEdge",
-            "TFT_Item_Bloodthirster"
-          ]
-        },
-        {
-          "champId": "DA_Akali_TrueDamage19",
-          "row": 3,
-          "col": 5,
-          "stars": 2,
-          "items": []
-        }
-      ],
-      "earlyUnits": [
-        "DA_Senna19",
-        "DA_Kennen19",
-        "DA_Qiyana19",
-        "DA_Ekko19",
-        "DA_Amumu19"
-      ],
-      "carouselPriority": [
-        "TFT_Item_SparringGloves",
-        "TFT_Item_BFSword"
-      ],
-      "bestAugments": [],
-      "whenToPlay": [
-        "Ra Senna sớm, có đồ ghép Vô Cực Kiếm",
-        "Có Amumu để lên 3 sao đỡ đòn"
-      ],
-      "guide": [
-        "Đầu trận ra Senna thì ghép đồ luôn; chưa có thì đứng tạm 3 True Damage, Vệ Sĩ, Dũng Sĩ",
-        "Đỡ đòn: một tướng 3 vàng lên 3 sao. Amumu là số 1, hoặc K'Sante (kèm Kennen), Ekko (kèm Yorick/Braum)",
-        "Mở khóa Jinx (Senna cầm đủ 3 món) và Yasuo (6 cấp sao True Damage hoặc Đồ Tể) ở cấp 7",
-        "Có Akali True Damage (320 Hào Nhoáng) thì thay Qiyana",
-        "Giai đoạn 3-5 lên cấp 7, roll Senna 3 sao; cấp 8 thêm Yone, cấp 9 thêm K'Sante hoặc Rell",
-        "True Damage chỉ chọn Mặt A; gom 400-500 Hào Nhoáng rồi quy đổi, sắp hết trận thì đổi hết",
-        "Senna cầm Vô Cực Kiếm (bắt buộc), Shojin, Kiếm Tử Thần; Yasuo cầm Áo Choàng Bóng Tối, Vô Cực Kiếm, Huyết Kiếm; Amumu cầm đồ thủ"
-      ],
-      "tags": [
-        "Bài dị",
-        "True Damage",
-        "Hitmaker"
-      ],
-      "gamesSampled": 0
-    },
-    {
       "id": "baidi-draven-juggernaut",
       "name": "Draven Dũng Sĩ",
       "nameEn": "Juggernaut Draven",
@@ -863,6 +495,7 @@
         "hook": "Draven né hàng trước, đánh thẳng hàng sau",
         "hookEn": "Draven skips the frontline and hits the backline",
         "addedPatch": "19.1",
+        "addedAt": "2026-12-06T10:56",
         "signature": {
           "unit": "DA_Draven19",
           "item": "TFT_Item_BlueBuff"
@@ -995,6 +628,7 @@
         "hook": "Lulu hỗ trợ mà gánh hơn 8.000 sát thương",
         "hookEn": "A support Lulu that deals over 8,000 damage",
         "addedPatch": "19.1",
+        "addedAt": "2026-12-06T10:56",
         "signature": {
           "unit": "DA_Lulu19",
           "item": "TFT_Item_ArchangelsStaff"
@@ -1113,6 +747,381 @@
         "Beach Pop",
         "Dũng Sĩ"
       ]
+    },
+    {
+      "id": "baidi-senna-true-damage",
+      "name": "Senna True Damage",
+      "nameEn": "True Damage Senna",
+      "subtitle": "Chủ lực: Senna",
+      "subtitleEn": "Carry: Senna",
+      "offbeat": {
+        "hook": "Senna 3 vàng mà một phát gần 2.000 sát thương",
+        "hookEn": "A 3-cost Senna that hits for almost 2,000 in one shot",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-06T10:51",
+        "signature": {
+          "unit": "DA_Senna19",
+          "item": "TFT_Item_InfinityEdge"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7716033592480058676"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 7",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Senna19",
+          "row": 3,
+          "col": 6,
+          "stars": 3,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_Deathblade"
+          ]
+        },
+        {
+          "champId": "DA_Amumu19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_Redemption"
+          ]
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 2,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yone19",
+          "row": 2,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jinx19",
+          "row": 2,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Ekko19",
+          "row": 2,
+          "col": 5,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Yasuo19",
+          "row": 2,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GuardianAngel",
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_Bloodthirster"
+          ]
+        },
+        {
+          "champId": "DA_Akali_TrueDamage19",
+          "row": 3,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Senna19",
+        "DA_Kennen19",
+        "DA_Qiyana19",
+        "DA_Ekko19",
+        "DA_Amumu19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_SparringGloves",
+        "TFT_Item_BFSword"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Ra Senna sớm, có đồ ghép Vô Cực Kiếm",
+        "Có Amumu để lên 3 sao đỡ đòn"
+      ],
+      "guide": [
+        "Đầu trận ra Senna thì ghép đồ luôn; chưa có thì đứng tạm 3 True Damage, Vệ Sĩ, Dũng Sĩ",
+        "Đỡ đòn: một tướng 3 vàng lên 3 sao. Amumu là số 1, hoặc K'Sante (kèm Kennen), Ekko (kèm Yorick/Braum)",
+        "Mở khóa Jinx (Senna cầm đủ 3 món) và Yasuo (6 cấp sao True Damage hoặc Đồ Tể) ở cấp 7",
+        "Có Akali True Damage (320 Hào Nhoáng) thì thay Qiyana",
+        "Giai đoạn 3-5 lên cấp 7, roll Senna 3 sao; cấp 8 thêm Yone, cấp 9 thêm K'Sante hoặc Rell",
+        "True Damage chỉ chọn Mặt A; gom 400-500 Hào Nhoáng rồi quy đổi, sắp hết trận thì đổi hết",
+        "Senna cầm Vô Cực Kiếm (bắt buộc), Shojin, Kiếm Tử Thần; Yasuo cầm Áo Choàng Bóng Tối, Vô Cực Kiếm, Huyết Kiếm; Amumu cầm đồ thủ"
+      ],
+      "tags": [
+        "Bài dị",
+        "True Damage",
+        "Hitmaker"
+      ],
+      "gamesSampled": 0
+    },
+    {
+      "id": "baidi-renekton-prodigy-emblem",
+      "name": "Renekton Ấn Phi Thường",
+      "nameEn": "Prodigy Emblem Renekton",
+      "subtitle": "Chủ lực: Renekton",
+      "subtitleEn": "Carry: Renekton",
+      "offbeat": {
+        "hook": "Tướng 2 vàng mà gồng hơn 34.000 Máu",
+        "hookEn": "A 2-cost that swells past 34,000 HP",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-05T21:56",
+        "signature": {
+          "unit": "DA_Renekton19",
+          "item": "DA_Prodigy19_Emblem"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7715833908956237074"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 6",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Renekton19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "DA_Prodigy19_Emblem",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_ArchangelsStaff"
+          ]
+        },
+        {
+          "champId": "DA_Galio19",
+          "row": 0,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Nunu19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Illaoi19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Swain19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Sett19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Malzahar19",
+          "row": 3,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Neeko19",
+          "row": 3,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Lux19",
+          "row": 3,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Renekton19",
+        "DA_Sett19",
+        "DA_Kobuko19",
+        "DA_Elise19",
+        "DA_Illaoi19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_FryingPan",
+        "TFT_Item_Spatula",
+        "TFT_Item_TearOfTheGoddess"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Có Chảo Vàng hoặc Xẻng Vàng sớm",
+        "Có Nước Mắt để ghép Ấn Phi Thường"
+      ],
+      "guide": [
+        "Đầu trận hoặc đi chợ: lấy Xẻng Vàng hoặc Chảo Vàng",
+        "Chảo Vàng + Nước Mắt ra Ấn Phi Thường, đưa cho Renekton",
+        "Chưa đủ tướng thì dùng Hát Chính rẻ (Sett, Kobuko, Elise, Illaoi), roll Renekton lên 3 sao",
+        "Đội hình cuối: 6 Hát Chính, 4 Phi Thường",
+        "Renekton cầm Ấn, Shojin, Quyền Trượng; Malzahar không cần đồ",
+        "Để Renekton đứng giữa hàng đầu, đừng cho bị đánh đầu tiên"
+      ],
+      "tags": [
+        "Bài dị",
+        "Hát Chính",
+        "Phi Thường"
+      ],
+      "gamesSampled": 0
+    },
+    {
+      "id": "baidi-ksante-heartsteel",
+      "name": "K'Sante Heartsteel Vệ Sĩ",
+      "nameEn": "Heartsteel Bodyguard K'Sante",
+      "subtitle": "Chủ lực: K'Sante",
+      "subtitleEn": "Carry: K'Sante",
+      "offbeat": {
+        "hook": "Vừa đỡ đòn vừa gánh team: giáp càng dày, đánh càng đau",
+        "hookEn": "Tanks and carries: the more armor, the harder it hits",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-05T12:37",
+        "signature": {
+          "unit": "DA_KSante19",
+          "item": "TFT_Item_GuinsoosRageblade"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7715689827500412168"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 8",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": [
+            "TFT_Item_SpectralGauntlet",
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_Redemption"
+          ]
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_Bloodthirster",
+            "TFT_Item_TitansResolve"
+          ]
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jax19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Lillia19",
+          "row": 1,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 1,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Alune19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Aphelios19",
+          "row": 3,
+          "col": 6,
+          "stars": 1,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_KSante19",
+        "DA_Nasus19",
+        "DA_Jax19",
+        "DA_Lillia19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow"
+      ],
+      "bestAugments": [
+        "DA_GroupHugII",
+        "DA_CelestialBlessingII",
+        "DA_PortableForge"
+      ],
+      "whenToPlay": [
+        "Chọn K'Sante làm Bias của Heartsteel",
+        "Có Cung Gỗ sớm để ghép Cuồng Đao"
+      ],
+      "guide": [
+        "Giai đoạn 2: chuỗi thắng hay chuỗi thua đều được",
+        "Đi chợ giành Cung Gỗ ghép Cuồng Đao",
+        "Giữ 50 vàng, cấp 6 roll nhẹ tìm K'Sante",
+        "Cấp 7: đủ 4 Heartsteel hoặc Phi Thường là mở khóa Alune",
+        "Alune 2 sao mở khóa Aphelios",
+        "Lên cấp 8, tìm K'Sante 3 sao",
+        "K'Sante cầm Cuồng Đao, Huyết Kiếm, Quyền Năng Khổng Lồ (hoặc Vô Cực Kiếm); Leona cầm Nguyệt Thần, Giáp Máu, Tâm Linh"
+      ],
+      "tags": [
+        "Bài dị",
+        "Heartsteel",
+        "Vệ Sĩ"
+      ],
+      "gamesSampled": 0
     }
   ],
   "coachingEn": {
