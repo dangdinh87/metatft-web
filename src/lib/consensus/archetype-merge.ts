@@ -14,6 +14,13 @@
  *    to finish its board (Malzahar Leona: S on 0.32% of boards). S / A need ≥ 1% of boards, or ≥ 0.5%
  *    plus at least two other sites ranking it A or better; otherwise the comp drops to B.
  *
+ * 3. fillTopTier — the S cut (shrunk avg ≤ 4.05) is absolute, and today's S+ picks are taken out of
+ *    the S pool, so a server could end with one S comp under two S+ (VN2 09/12: Jhin, Kayle S+ and only
+ *    Qiyana S while Vayne sat at 4.23–4.25 with 7% of boards). When S+ and S together hold fewer than
+ *    TOP_TIER_RULES.minTop comps, the best A comps move up to S, best first, as long as they have
+ *    S-level games and still place clearly above the lobby mean. Rare comps are already B (step 2),
+ *    so they never come back up through this.
+ *
  * Owner-curated comps and today's S+ picks are never touched.
  */
 import type { MetaComp, TierRank } from '../../types/tft';
@@ -33,6 +40,15 @@ export const RARE_TIER_RULES = {
   minPickWithBacking: 0.5,
   /** Sites that must rank it A or better (vote score ≥ 0.6) */
   minHighVotes: 2,
+} as const;
+
+export const TOP_TIER_RULES = {
+  /** S+ and S together should hold at least this many comps (the big sites show ~4–6) */
+  minTop: 5,
+  /** Games an A comp needs to move up (meta-engine MIN_GAMES_FOR_S) */
+  minGames: 100,
+  /** …and its ranking placement (sample-shrunk, site-nudged) must be at most this: a solid A, not a borderline one */
+  maxPlacement: 4.3,
 } as const;
 
 /** Same as MIN_RELIABLE_GAMES in meta-engine (not imported: meta-engine imports this module) */
@@ -135,4 +151,25 @@ export function capRareTopTiers(comps: MetaComp[], highVotes: Readonly<Record<st
     if (pick >= R.minPickWithBacking && (highVotes?.[c.id] ?? 0) >= R.minHighVotes) return c;
     return { ...c, tier: 'B' as const };
   });
+}
+
+/**
+ * Step 3 above. `placement` is the number the tier was cut on (meta-engine: shrunk average, blended with
+ * the other sites where they list the comp); lower is better.
+ */
+export function fillTopTier(comps: MetaComp[], placement: (c: MetaComp) => number): MetaComp[] {
+  const R = TOP_TIER_RULES;
+  const top = comps.filter((c) => c.tier === 'S+' || c.tier === 'S').length;
+  if (top >= R.minTop) return comps;
+  const lift = new Set(
+    comps
+      .filter((c) => c.tier === 'A' && !c.curated && !c.lowSample && (c.gamesSampled ?? 0) >= R.minGames)
+      .map((c) => ({ id: c.id, p: placement(c) }))
+      .filter((x) => Number.isFinite(x.p) && x.p <= R.maxPlacement)
+      .sort((a, b) => a.p - b.p)
+      .slice(0, R.minTop - top)
+      .map((x) => x.id)
+  );
+  if (lift.size === 0) return comps;
+  return comps.map((c) => (lift.has(c.id) ? { ...c, tier: 'S' as const } : c));
 }

@@ -95,7 +95,7 @@ import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
-import { capRareTopTiers, mergeArchetypeVariants } from '../consensus/archetype-merge';
+import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
 import { applyTierMoves } from '../stats/tier-history';
@@ -1565,13 +1565,17 @@ export async function getClusteredMetaComps(
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
   const [res, overlay] = await Promise.all([loadClusteredMetaComps(db, options), readSplusOverlay(db)]);
   let comps = res.comps;
-  // Variants of one archetype become one row; then site nudges, the rare-comp S/A floor, today's S+
+  // Variants of one archetype become one row; then site nudges, the rare-comp S/A floor, today's S+,
+  // and finally enough S comps under the S+ picks
   const merged = mergeArchetypeVariants(comps, overlay.archetypes, (avg, games) =>
     tierFromAvgPlace(shrunkAvgPlace(avg, games), 4.5)
   );
   // A name that carried a second champion only to tell variants apart gets the plain name back
   comps = merged === comps ? comps : disambiguateCompNames(merged);
-  comps = applySplusPicks(capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes), overlay.picks)
+  comps = fillTopTier(
+    applySplusPicks(capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes), overlay.picks),
+    (c) => tierPlacement(c, overlay.consensus)
+  )
     .slice()
     .sort(compareCompsForTierList);
   // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
@@ -1590,11 +1594,17 @@ function applyConsensusTiers(comps: MetaComp[], consensus: Record<string, { c: n
   return comps.map((c) => {
     const v = consensus[c.id];
     if (!v || c.curated || c.lowSample || !(c.gamesSampled && c.gamesSampled > 0)) return c;
-    const ours = shrunkAvgPlace(c.avgPlace, c.gamesSampled);
-    const blended = (1 - CONSENSUS_TIER_WEIGHT) * ours + CONSENSUS_TIER_WEIGHT * consensusToPlacement(v.c);
-    const tier = tierFromAvgPlace(blended, 4.5);
+    const tier = tierFromAvgPlace(tierPlacement(c, consensus), 4.5);
     return tier === c.tier ? c : { ...c, tier };
   });
+}
+
+/** The placement a comp's tier is cut on: shrunk average, blended with the other sites' mean tier where they list it */
+function tierPlacement(c: MetaComp, consensus: Record<string, { c: number; n: number }>): number {
+  if (!(c.gamesSampled && c.gamesSampled > 0)) return Number.POSITIVE_INFINITY;
+  const ours = shrunkAvgPlace(c.avgPlace, c.gamesSampled);
+  const v = consensus[c.id];
+  return v ? (1 - CONSENSUS_TIER_WEIGHT) * ours + CONSENSUS_TIER_WEIGHT * consensusToPlacement(v.c) : ours;
 }
 
 async function loadClusteredMetaComps(

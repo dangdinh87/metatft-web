@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { championToken } from '../src/lib/consensus/external-tier-sources';
-import { capRareTopTiers, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
+import { capRareTopTiers, fillTopTier, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
 import { scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
 import { findCompOrMergeHome } from '../src/lib/comp-merge-home';
 import type { MetaComp, TierRank } from '../src/types/tft';
@@ -98,6 +98,35 @@ test('S/A need ≥1% of boards, or ≥0.5% with two sites ranking A or better', 
     out.map((c) => `${c.id}:${c.tier}`),
     ['common:S', 'rare:B', 'backed:A', 'half-backed:B', 'curated:S+', 'low-b:C']
   );
+});
+
+test('fewer than 5 comps in S+/S: the best solid A comps with enough games move up to S', () => {
+  const byAvg = (c: MetaComp) => c.avgPlace;
+  const out = fillTopTier(
+    [
+      comp('jhin', JINX, 'Jinx', { tier: 'S+', avgPlace: 3.9, consensusPick: true }),
+      comp('kayle', JINX, 'Jinx', { tier: 'S+', avgPlace: 3.88, consensusPick: true }),
+      comp('qiyana', JINX, 'Jinx', { tier: 'S', avgPlace: 3.81 }),
+      comp('vayne', JINX, 'Jinx', { tier: 'A', avgPlace: 4.25 }),
+      comp('locke', JINX, 'Jinx', { tier: 'A', avgPlace: 4.23 }),
+      comp('third-a', JINX, 'Jinx', { tier: 'A', avgPlace: 4.24 }),
+      comp('thin', JINX, 'Jinx', { tier: 'A', avgPlace: 4.1, gamesSampled: 60 }),
+      comp('rare', JINX, 'Jinx', { tier: 'B', avgPlace: 3.22, pickRate: 0.32 }),
+    ],
+    byAvg
+  );
+  assert.deepEqual(
+    out.map((c) => `${c.id}:${c.tier}`),
+    ['jhin:S+', 'kayle:S+', 'qiyana:S', 'vayne:A', 'locke:S', 'third-a:S', 'thin:A', 'rare:B']
+  );
+});
+
+test('top tier already full, or only borderline A comps: nothing moves', () => {
+  const full = ['a', 'b', 'c', 'd', 'e'].map((id) => comp(id, JINX, 'Jinx', { tier: 'S', avgPlace: 3.9 }));
+  const withA = [...full, comp('a2', JINX, 'Jinx', { tier: 'A', avgPlace: 4.1 })];
+  assert.equal(fillTopTier(withA, (c) => c.avgPlace), withA);
+  const borderline = [comp('s', JINX, 'Jinx', { tier: 'S', avgPlace: 3.9 }), comp('weak-a', JINX, 'Jinx', { tier: 'A', avgPlace: 4.34 })];
+  assert.equal(fillTopTier(borderline, (c) => c.avgPlace), borderline);
 });
 
 test('the daily snapshot carries Academy lineups and per-comp high-vote counts', () => {
