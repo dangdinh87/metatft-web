@@ -367,7 +367,9 @@ test('a mid-patch as its own article: slug, title, meta, body and social post', 
   const html = renderArticleMarkdown(withMidpatchKinds(a.body, a.meta.midpatch, 'en')).html;
   assert.match(html, /cs-nerf.*Nerfs.*Smeech/);
   assert.match(html, /change-kind ck-buff/);
-  assert.match(a.body, /chỉnh cân bằng\.\n\n### Cân bằng\n/); // glued heading fixed here too
+  assert.match(a.body, /chỉnh cân bằng\.\n\n## Cân bằng\n/); // glued heading fixed, promoted to a section
+  // h2 sections so the article's table of contents (h2 only, shown from 3) lists them
+  assert.deepEqual(renderArticleMarkdown(a.body).headings.filter((h) => h.level === 2).map((h) => h.text), ['Cân bằng', 'Sửa lỗi', 'Toàn bộ bản 19.1']);
   assert.match(a.body, /\[Bản cập nhật ĐTCL 19\.1\]\(\/news\/ban-cap-nhat-dtcl-19-1\)/);
   const post = midpatchSocialPost(a.meta, SECTION_8_12, ['buff', 'nerf', 'adjust'], 'https://metatft.cc');
   assert.match(post, /▲ Tăng: Pentakill\n▼ Giảm: Smeech\n◆ Điều chỉnh: Aphelios\n\nXem chi tiết: https:\/\/metatft\.cc\/news\/ban-cap-nhat-dtcl-19-1-ngay-8-12$/);

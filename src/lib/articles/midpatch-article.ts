@@ -98,9 +98,12 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
     },
   };
   // Plain Markdown (the translation step translates it); buff/nerf badges come from meta at render
-  const body = `${normalizeAddendumBody(input.body)}
+  // Inside the patch notes the section's parts are "###" (under its "## Cập nhật… (8/12)" heading);
+  // on their own they are the article's sections, so "##": the table of contents lists h2 only
+  const sections = normalizeAddendumBody(input.body).replace(/^###\s+/gm, '## ');
+  const body = `${sections}
 
----
+## Toàn bộ bản ${patch}
 
 Đây là bản cập nhật nhỏ của [${input.parent.title}](/news/${input.parent.slug}). Bài đó gom đủ mọi thay đổi của bản ${patch} và các bản nhỏ khác.
 `;
