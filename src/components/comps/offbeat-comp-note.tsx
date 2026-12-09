@@ -62,10 +62,29 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
   const sigItem = offbeat.signature ? itemById.get(offbeat.signature.item) : undefined;
   return (
     <p className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] leading-snug text-[#D1D5DB] ${className}`}>
-      {/* Which patch it is for and when it went up (Định 09/12/2026: "nên show phiên bản"): plain muted text */}
-      <span className="font-mono-num text-[12px] text-[#9CA3AF] whitespace-nowrap">
-        {tx('Patch', 'Bản')} <b className="font-semibold text-[#E9C86F]">{offbeat.addedPatch}</b>
-        {offbeat.addedAt && <> · {Number(offbeat.addedAt.slice(8, 10))}/{Number(offbeat.addedAt.slice(5, 7))}</>}
+      {/* Which patch it is for and when it went up (Định 09/12/2026: "nên show phiên bản"): a small chamfered
+          plate in the hextech gold frame, like a patch tag in the game client, then the post date */}
+      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+        <span
+          className="inline-flex p-[1px]"
+          style={{
+            clipPath: 'polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px)',
+            background: 'linear-gradient(145deg,#F0E6D2 0%,#C8AA6E 30%,#785A28 70%,#C8AA6E 100%)',
+          }}
+        >
+          <span
+            className="inline-flex items-center gap-1 h-[22px] px-2 bg-[#14171D] font-tft-display text-[12px] uppercase tracking-[0.06em] leading-none"
+            style={{ clipPath: 'polygon(3.5px 0, calc(100% - 3.5px) 0, 100% 3.5px, 100% calc(100% - 3.5px), calc(100% - 3.5px) 100%, 3.5px 100%, 0 calc(100% - 3.5px), 0 3.5px)' }}
+          >
+            <span className="text-[#A09B8C]">{tx('Patch', 'Bản')}</span>
+            <span className="text-[#F0E6D2]">{offbeat.addedPatch}</span>
+          </span>
+        </span>
+        {offbeat.addedAt && (
+          <span className="font-mono-num text-[12px] text-[#8B919C]">
+            {Number(offbeat.addedAt.slice(8, 10))}/{Number(offbeat.addedAt.slice(5, 7))}
+          </span>
+        )}
       </span>
       {/* The hook reads as a headline (Oswald), its big number in the DỊ strip's violet */}
       <span className="font-tft-display text-[17px] leading-tight text-[#F3F4F6]">

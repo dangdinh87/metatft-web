@@ -2,9 +2,9 @@
  * Likes on the /bai-di page: the page-level hook (counts from GET /api/tft/offbeat-likes, which comps this
  * browser liked from localStorage, optimistic toggle) and the like button each bài dị row carries.
  *
- * The button is the loudest thing in the row's action cluster (Định 09/12/2026: "like nổi bật chuẩn game"):
- * a filled heart pill that turns crimson when liked, pops and throws a ring of small hearts. No glow, no
- * shadow (DESIGN.md); the burst is skipped under prefers-reduced-motion.
+ * The button is the loudest thing in the row's action cluster (Định 09/12/2026: "like nổi bật chuẩn game", then
+ * "style chuẩn vào, đơn giản qá"): a chamfered client-style button in the site's hextech gold frame, crimson
+ * once liked. No glow, no shadow (DESIGN.md); the burst is skipped under prefers-reduced-motion.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -104,6 +104,17 @@ const Heart: React.FC<{ filled: boolean; className?: string }> = ({ filled, clas
 /** Six small hearts flying out of the button when it is liked. */
 const BURST = [0, 60, 120, 180, 240, 300];
 
+/** Chamfered corners like the LoL/TFT client buttons (outer frame and inner plate share the shape). */
+const CHAMFER = 'polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px)';
+/** The site's hextech gold frame (champion portraits, item slots) and its crimson twin for a liked comp. */
+const FRAME_GOLD = 'linear-gradient(145deg,#F0E6D2 0%,#C8AA6E 30%,#785A28 70%,#C8AA6E 100%)';
+const FRAME_CRIMSON = 'linear-gradient(145deg,#FFE4E6 0%,#FB7185 30%,#9F1239 70%,#FB7185 100%)';
+
+/**
+ * Game-client like button: a chamfered plate in a 1.5px metal frame (gold idle, crimson liked), the heart
+ * and the count in the display face, a 2px lit bar along the bottom once liked. Liking pops the heart,
+ * throws six small hearts and floats a "+1".
+ */
 export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onToggle: () => void }> = ({ count, liked, onToggle }) => {
   const reduce = useReducedMotion();
   const [burst, setBurst] = useState(0);
@@ -116,20 +127,39 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
         if (!liked) setBurst((b) => b + 1);
         onToggle();
       }}
-      className={`relative h-9 min-w-[64px] px-3 rounded-[8px] inline-flex items-center justify-center gap-1.5 text-[14px] font-bold font-mono-num cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/55 ${
-        liked ? 'bg-[#E11D48] text-white hover:bg-[#F43F5E]' : 'bg-[#E11D48]/[0.14] text-[#FDA4AF] hover:bg-[#E11D48]/[0.24]'
-      }`}
+      className="group/like relative h-10 min-w-[76px] cursor-pointer outline-none focus-visible:[&>span:first-child]:brightness-125 active:translate-y-px"
     >
-      <motion.span
-        key={burst}
-        className="relative inline-flex"
-        initial={reduce || burst === 0 ? false : { scale: 0.6 }}
-        animate={{ scale: [0.6, 1.35, 1] }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      {/* Metal frame */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 transition-[filter] duration-150 group-hover/like:brightness-110"
+        style={{ clipPath: CHAMFER, background: liked ? FRAME_CRIMSON : FRAME_GOLD }}
+      />
+      {/* Plate */}
+      <span
+        className={`absolute inset-[1.5px] flex items-center justify-center gap-2 px-3 transition-colors duration-150 ${
+          liked ? 'text-white' : 'text-[#F0E6D2] group-hover/like:text-white'
+        }`}
+        style={{
+          clipPath: CHAMFER,
+          background: liked
+            ? 'linear-gradient(180deg,#BE123C 0%,#881337 100%)'
+            : 'linear-gradient(180deg,#1E2328 0%,#111318 100%)',
+        }}
       >
-        <Heart filled={liked} className="w-[18px] h-[18px]" />
-      </motion.span>
-      {count}
+        <motion.span
+          key={burst}
+          className={`relative inline-flex ${liked ? 'text-white' : 'text-[#FB7185]'}`}
+          initial={reduce || burst === 0 ? false : { scale: 0.5 }}
+          animate={{ scale: [0.5, 1.4, 1] }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Heart filled={liked} className="w-[18px] h-[18px]" />
+        </motion.span>
+        <span className="font-tft-display text-[17px] leading-none tracking-[0.02em] tabular-nums">{count}</span>
+        {/* Lit bar along the bottom once liked (as on the cost filter) */}
+        {liked && <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-[2px] bg-[#FECDD3]" />}
+      </span>
       <AnimatePresence>
         {!reduce && burst > 0 && liked && (
           <motion.span key={burst} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2" exit={{ opacity: 0 }}>
@@ -139,16 +169,24 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
                 className="absolute -ml-[5px] -mt-[5px] text-[#FB7185]"
                 initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
                 animate={{
-                  x: Math.cos((deg * Math.PI) / 180) * 30,
-                  y: Math.sin((deg * Math.PI) / 180) * 22,
+                  x: Math.cos((deg * Math.PI) / 180) * 38,
+                  y: Math.sin((deg * Math.PI) / 180) * 26,
                   opacity: 0,
-                  scale: 1,
+                  scale: 1.1,
                 }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
+                transition={{ duration: 0.65, ease: 'easeOut' }}
               >
                 <Heart filled className="w-[10px] h-[10px]" />
               </motion.span>
             ))}
+            <motion.span
+              className="absolute -translate-x-1/2 font-tft-display text-[14px] text-[#FDA4AF]"
+              initial={{ y: -10, opacity: 1 }}
+              animate={{ y: -34, opacity: 0 }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
+            >
+              +1
+            </motion.span>
           </motion.span>
         )}
       </AnimatePresence>
