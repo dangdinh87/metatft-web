@@ -8,6 +8,8 @@
     "assets:sync": "esbuild scripts/champion-assets.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/champion-assets-sync.mjs && node .cache/champion-assets-sync.mjs sync",
     "assets:validate": "esbuild scripts/champion-assets.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/champion-assets-validate.mjs && node .cache/champion-assets-validate.mjs validate",
     "test:champion-assets": "esbuild scripts/test-champion-assets.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-champion-assets.mjs && node --test .cache/test-champion-assets.mjs",
+    "test:emblem-lab": "esbuild scripts/test-emblem-lab.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/emblem-lab/test-emblem-lab.mjs && node --test .cache/emblem-lab/test-emblem-lab.mjs",
+    "benchmark:emblem-lab": "esbuild scripts/benchmark-emblem-lab.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/emblem-lab/benchmark-emblem-lab.mjs && node --expose-gc .cache/emblem-lab/benchmark-emblem-lab.mjs",
     "sync-data": "node scripts/extract-cdragon.mjs",
     "build-set19": "node scripts/build-set19-provisional.mjs",
     "validate-set19": "node scripts/validate-set19-against-wiki.mjs",
