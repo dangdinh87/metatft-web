@@ -2,9 +2,9 @@
  * Likes on the /bai-di page: the page-level hook (counts from GET /api/tft/offbeat-likes, which comps this
  * browser liked from localStorage, optimistic toggle) and the like button each bài dị row carries.
  *
- * The button is the loudest thing in the row's action cluster (Định 09/12/2026: "like nổi bật chuẩn game", then
- * "style chuẩn vào, đơn giản qá"): a chamfered client-style button in the site's hextech gold frame, crimson
- * once liked. No glow, no shadow (DESIGN.md); the burst is skipped under prefers-reduced-motion.
+ * The button leads the row's action cluster (Định 09/12/2026: "like nổi bật chuẩn game"; after three mockups he
+ * picked a solid game heart in the site's own control style). No glow, no drop shadow (DESIGN.md); the burst
+ * is skipped under prefers-reduced-motion.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -95,101 +95,130 @@ export function useOffbeatLikes(enabled: boolean): OffbeatLikes {
 const HEART_PATH =
   'M12 21s-7.5-4.6-9.9-9.2C.5 8.6 2.3 4.5 6.2 4.1c2.1-.2 3.9.9 5.8 3 1.9-2.1 3.7-3.2 5.8-3 3.9.4 5.7 4.5 4.1 7.7C19.5 16.4 12 21 12 21z';
 
-const Heart: React.FC<{ filled: boolean; className?: string }> = ({ filled, className = '' }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} strokeLinejoin="round">
-    <path d={HEART_PATH} />
+/**
+ * The game-style heart Định picked (Flaticon "heart_13481175" look, drawn here so no asset or licence is
+ * involved): a solid crimson heart in a thick dark outline, the way game HUDs draw a life heart.
+ */
+const GameHeart: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg viewBox="-2 -2 28 28" aria-hidden="true" className={className}>
+    <path d={HEART_PATH} fill="#F43F5E" stroke="#2A1418" strokeWidth={3.2} strokeLinejoin="round" paintOrder="stroke" />
   </svg>
 );
 
-/** Six small hearts flying out of the button when it is liked. */
-const BURST = [0, 60, 120, 180, 240, 300];
-
-/** Chamfered corners like the LoL/TFT client buttons (outer frame and inner plate share the shape). */
-const CHAMFER = 'polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px)';
-/** The site's hextech gold frame (champion portraits, item slots) and its crimson twin for a liked comp. */
-const FRAME_GOLD = 'linear-gradient(145deg,#F0E6D2 0%,#C8AA6E 30%,#785A28 70%,#C8AA6E 100%)';
-const FRAME_CRIMSON = 'linear-gradient(145deg,#FFE4E6 0%,#FB7185 30%,#9F1239 70%,#FB7185 100%)';
+/** Burst on like: 10 particles round the heart, hearts and sparks alternating, at slightly different reaches. */
+const BURST = Array.from({ length: 10 }, (_, i) => ({ deg: i * 36 - 90, reach: i % 2 ? 30 : 42, heart: i % 2 === 0 }));
 
 /**
- * Game-client like button: a chamfered plate in a 1.5px metal frame (gold idle, crimson liked), the heart
- * and the count in the display face, a 2px lit bar along the bottom once liked. Liking pops the heart,
- * throws six small hearts and floats a "+1".
+ * Like button in the site's own control style (the cost filter Định approved: "chuẩn gaming"): a flat
+ * 36px pill, the count in the display face; once liked it lights up in crimson (tinted fill, 1px ring, 2px
+ * bar along the bottom). Pressing it is the show (Định 09/12/2026: "animation khi nhấn vào bắt mắt"): the
+ * heart squashes, springs and wiggles, a crimson ring ripples out, ten hearts and sparks burst, the fill
+ * flashes, the count rolls up and a "+1" floats away. Unliking only shrinks the heart back.
  */
 export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onToggle: () => void }> = ({ count, liked, onToggle }) => {
   const reduce = useReducedMotion();
   const [burst, setBurst] = useState(0);
+  const [unlike, setUnlike] = useState(0);
+  const celebrate = !reduce && burst > 0 && liked;
   return (
     <button
       type="button"
       aria-pressed={liked}
       aria-label={liked ? tx('Unlike ({n})', 'Bỏ thích ({n})', { n: count }) : tx('Like ({n})', 'Thích ({n})', { n: count })}
       onClick={() => {
-        if (!liked) setBurst((b) => b + 1);
+        if (liked) setUnlike((u) => u + 1);
+        else setBurst((b) => b + 1);
         onToggle();
       }}
-      className="group/like relative h-10 min-w-[76px] cursor-pointer outline-none focus-visible:[&>span:first-child]:brightness-125 active:translate-y-px"
+      className={`relative h-9 min-w-[68px] px-3 rounded-[6px] inline-flex items-center justify-center gap-2 cursor-pointer outline-none transition-[background-color,box-shadow,color] duration-150 focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)] active:scale-95 ${
+        liked
+          ? 'bg-[#3A1820] text-white shadow-[inset_0_0_0_1px_#FB7185,inset_0_-2px_0_#FB7185]'
+          : 'bg-[#1F222B] text-[#E5E7EB] hover:bg-[#262A34]'
+      }`}
     >
-      {/* Metal frame */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 transition-[filter] duration-150 group-hover/like:brightness-110"
-        style={{ clipPath: CHAMFER, background: liked ? FRAME_CRIMSON : FRAME_GOLD }}
-      />
-      {/* Plate */}
-      <span
-        className={`absolute inset-[1.5px] flex items-center justify-center gap-2 px-3 transition-colors duration-150 ${
-          liked ? 'text-white' : 'text-[#F0E6D2] group-hover/like:text-white'
-        }`}
-        style={{
-          clipPath: CHAMFER,
-          background: liked
-            ? 'linear-gradient(180deg,#BE123C 0%,#881337 100%)'
-            : 'linear-gradient(180deg,#1E2328 0%,#111318 100%)',
-        }}
-      >
+      {/* Fill flash: bright crimson that settles into the liked tint */}
+      {celebrate && (
         <motion.span
-          key={burst}
-          className={`relative inline-flex ${liked ? 'text-white' : 'text-[#FB7185]'}`}
-          initial={reduce || burst === 0 ? false : { scale: 0.5 }}
-          animate={{ scale: [0.5, 1.4, 1] }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Heart filled={liked} className="w-[18px] h-[18px]" />
-        </motion.span>
-        <span className="font-tft-display text-[17px] leading-none tracking-[0.02em] tabular-nums">{count}</span>
-        {/* Lit bar along the bottom once liked (as on the cost filter) */}
-        {liked && <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-[2px] bg-[#FECDD3]" />}
-      </span>
-      <AnimatePresence>
-        {!reduce && burst > 0 && liked && (
-          <motion.span key={burst} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2" exit={{ opacity: 0 }}>
-            {BURST.map((deg) => (
-              <motion.span
-                key={deg}
-                className="absolute -ml-[5px] -mt-[5px] text-[#FB7185]"
-                initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
-                animate={{
-                  x: Math.cos((deg * Math.PI) / 180) * 38,
-                  y: Math.sin((deg * Math.PI) / 180) * 26,
-                  opacity: 0,
-                  scale: 1.1,
-                }}
-                transition={{ duration: 0.65, ease: 'easeOut' }}
-              >
-                <Heart filled className="w-[10px] h-[10px]" />
-              </motion.span>
-            ))}
-            <motion.span
-              className="absolute -translate-x-1/2 font-tft-display text-[14px] text-[#FDA4AF]"
-              initial={{ y: -10, opacity: 1 }}
-              animate={{ y: -34, opacity: 0 }}
-              transition={{ duration: 0.8, ease: 'easeOut' }}
-            >
-              +1
-            </motion.span>
-          </motion.span>
+          key={`flash-${burst}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[6px] bg-[#E11D48]"
+          initial={{ opacity: 0.85 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+        />
+      )}
+      <span className="relative inline-flex">
+        {/* Ripple ring out of the heart */}
+        {celebrate && (
+          <motion.span
+            key={`ring-${burst}`}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -ml-[10px] -mt-[10px] h-5 w-5 rounded-full border-2 border-[#FB7185]"
+            initial={{ scale: 0.4, opacity: 1 }}
+            animate={{ scale: 2.6, opacity: 0 }}
+            transition={{ duration: 0.55, ease: 'easeOut' }}
+          />
         )}
-      </AnimatePresence>
+        <motion.span
+          key={liked ? `like-${burst}` : `unlike-${unlike}`}
+          className="relative inline-flex"
+          initial={reduce || (burst === 0 && unlike === 0) ? false : liked ? { scale: 0.3, rotate: 0 } : { scale: 1 }}
+          animate={
+            liked
+              ? { scale: [0.3, 1.55, 0.85, 1.12, 1], rotate: [0, -14, 10, -4, 0] }
+              : { scale: [1, 0.7, 1] }
+          }
+          transition={{ duration: liked ? 0.6 : 0.25, ease: 'easeOut' }}
+        >
+          <GameHeart className="w-5 h-5" />
+        </motion.span>
+      </span>
+      {/* Count rolls: the new number slides up into place */}
+      <span className="relative inline-flex h-4 overflow-hidden font-display-num text-[16px] font-semibold leading-4 tabular-nums">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={count}
+            initial={reduce ? false : { y: liked ? 14 : -14, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={reduce ? undefined : { y: liked ? -14 : 14, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {count}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      {celebrate && (
+        <span key={`burst-${burst}`} aria-hidden="true" className="pointer-events-none absolute left-[22px] top-1/2">
+          {BURST.map(({ deg, reach, heart }) => (
+            <motion.span
+              key={deg}
+              className="absolute -ml-[6px] -mt-[6px]"
+              initial={{ x: 0, y: 0, opacity: 1, scale: 0.4 }}
+              animate={{
+                x: Math.cos((deg * Math.PI) / 180) * reach,
+                y: Math.sin((deg * Math.PI) / 180) * reach * 0.8 + 6,
+                opacity: [1, 1, 0],
+                scale: [0.4, 1.1, 0.8],
+              }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {heart ? (
+                <GameHeart className="w-3 h-3" />
+              ) : (
+                <span className="block h-1.5 w-1.5 rotate-45 bg-[#FECDD3]" />
+              )}
+            </motion.span>
+          ))}
+          <motion.span
+            className="absolute left-[34px] -translate-x-1/2 font-display-num text-[15px] font-bold text-[#FDA4AF] [-webkit-text-stroke:3px_#2A1418] [paint-order:stroke_fill]"
+            initial={{ y: -8, opacity: 0, scale: 0.6 }}
+            animate={{ y: -36, opacity: [0, 1, 1, 0], scale: [0.6, 1.2, 1, 1] }}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+          >
+            +1
+          </motion.span>
+        </span>
+      )}
     </button>
   );
 };

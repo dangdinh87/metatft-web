@@ -10,11 +10,12 @@
         "hook": "Ezreal 2 vàng mà bắn như bom hạt nhân",
         "hookEn": "A 2-cost Ezreal that fires like a nuke",
         "addedPatch": "19.1",
-        "addedAt": "2026-12-09T02:30",
+        "addedAt": "2026-12-09T02:08",
         "signature": {
           "unit": "DA_Ezreal19",
           "item": "TFT_Item_BlueBuff"
-        }
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7717012112500935957"
       },
       "tier": "B",
       "playstyle": "Slow Roll 6",
