@@ -23,6 +23,8 @@ export interface MidpatchArticleInput {
   /** Vietnamese section body (Markdown, as the writer stored it) */
   body: string;
   kinds?: ChangeKind[];
+  /** Headline champion's splash (midpatch-cover.ts); the parent's cover when null */
+  cover?: string | null;
 }
 
 /** "ban-cap-nhat-dtcl-19-1" + DECEMBER 8TH → "ban-cap-nhat-dtcl-19-1-ngay-8-12" */
@@ -81,7 +83,7 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
     category: 'patch',
     publishedAt: iso,
     coversDate: iso,
-    cover: input.parent.cover,
+    cover: input.cover || input.parent.cover,
     coverLabel: `Cập nhật ${patch} · ${date}`,
     patch,
     tags: [`ĐTCL ${patch}`, 'cập nhật giữa phiên bản', 'cân bằng'],

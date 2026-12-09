@@ -424,3 +424,28 @@ test('cron publishes each written mid-patch as its own article once, refreshes o
   assert.match(tg, /https:\/\/metatft\.cc\/news\/ban-cap-nhat-dtcl-19-1-ngay-8-12/);
   assert.match(tg, /<pre>📢 /);
 });
+
+test('the parent of a mid-patch is the patch notes, never a guide citing the same Riot notes', async () => {
+  const { bundledPatchArticleFor } = await import('../src/lib/articles/midpatch-addendum-step');
+  const src = [{ title: 'Riot 19.1', url: 'https://teamfighttactics.leagueoflegends.com/vi-vn/news/game-updates/teamfight-tactics-patch-19-1/' }];
+  const list = [
+    { slug: 'cach-len-do-dtcl-mua-19', category: 'guide', publishedAt: '2026-12-08', sources: src },
+    { slug: 'ban-cap-nhat-dtcl-19-1-ngay-8-12', category: 'patch', publishedAt: '2026-12-08', sources: src, midpatch: { of: 'x', heading: 'h', balance: true } },
+    { slug: 'ban-cap-nhat-dtcl-19-1', category: 'patch', publishedAt: '2026-12-02', sources: src },
+  ] as unknown as import('../src/content/articles/article-types').ArticleMeta[];
+  assert.equal(bundledPatchArticleFor('teamfight-tactics-patch-19-1', list)?.slug, 'ban-cap-nhat-dtcl-19-1');
+  // And the real bundled list resolves to the 19.1 notes
+  assert.equal(bundledPatchArticleFor('teamfight-tactics-patch-19-1')?.slug, 'ban-cap-nhat-dtcl-19-1');
+});
+
+test('mid-patch cover: splash of the headline champion, else a champion the text names', async () => {
+  const { midpatchCover } = await import('../src/lib/articles/midpatch-cover');
+  const { champById, getChampionArt } = await import('../src/data/gameData');
+  const splashOf = (name: string) => getChampionArt([...champById.values()].find((c) => c.name === name || c.nameEn === name)!.apiName, 'splash');
+  const body = '| Tướng/Hạng mục | Thay đổi |\n| --- | --- |\n| Pentakill | 15% ⇒ 20% |\n| Garen | 50% ⇒ 40% |\n| Yone | 200 ⇒ 235 |';
+  const buffYone = midpatchCover(body, ['buff', 'nerf', 'buff']);
+  assert.equal(buffYone, splashOf('Yone'));
+  // Not classified: first champion named in the text
+  assert.equal(midpatchCover('### Sửa lỗi\n- Lee Sin mở khóa đúng.\n- Smeech mô tả đúng.', undefined), splashOf('Lee Sin'));
+  assert.equal(midpatchCover('### Sửa lỗi\n- Giật lag hệ thống.', undefined), null);
+});

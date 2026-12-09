@@ -16,6 +16,7 @@ import { callArticleLlm, isArticleLlmConfigured, type ArticleLlmConfig } from '.
 import { dayMonthOf } from './midpatch-addendum-merge';
 import { changeRows, isChangeKindList, type ChangeKind } from './midpatch-overview';
 import { buildMidpatchArticle, midpatchSocialPost } from './midpatch-article';
+import { midpatchCover } from './midpatch-cover';
 import { getPublishedAutoArticle, savePublishedAutoArticle } from './auto-article-store';
 import type { ArticleMeta } from '../../content/articles/article-types';
 import { readAddendaRow as readRow, addendaStoreKey as storeKey, type AddendaRow, type AddendumItem, type Localized } from './midpatch-addendum-store';
@@ -49,9 +50,19 @@ export function addendumTitleVi(riotKey: string, heading: string): string {
   return `Cập nhật giữa phiên bản${patch ? ` ${patch}` : ''}${date ? ` (${date})` : ''}`;
 }
 
-/** Our article for a Riot patch notes key: a hand-written one (by its source link) first, else the auto one. */
+/**
+ * Our patch notes article for a Riot patch notes key: a hand-written one (by its source link) first,
+ * else the auto one. Patch articles only: guides cite the same Riot notes ("Cách lên đồ Mùa 19",
+ * 08/12/2026) and once got the mid-patch sections and articles of 19.1.
+ */
+export function bundledPatchArticleFor(riotKey: string, articles: readonly ArticleMeta[] = ARTICLES): ArticleMeta | undefined {
+  return articles.find(
+    (a) => a.category === 'patch' && !a.midpatch && a.sources?.some((s) => s.url.replace(/\/+$/, '').endsWith(`/${riotKey}`))
+  );
+}
+
 async function resolveArticleSlug(db: DbAdapter, riotKey: string): Promise<string | null> {
-  const bundled = ARTICLES.find((a) => a.sources?.some((s) => s.url.replace(/\/+$/, '').endsWith(`/${riotKey}`)));
+  const bundled = bundledPatchArticleFor(riotKey);
   if (bundled) return bundled.slug;
   const row = await db
     .queryFirst<{ slug: string }>(`SELECT slug FROM auto_articles WHERE riot_key = ? AND status = 'published' LIMIT 1`, [riotKey])
@@ -223,6 +234,7 @@ export async function publishAddendumArticle(
     riotUrl: item.riotUrl,
     body: item.vi.body,
     kinds: item.kinds,
+    cover: midpatchCover(item.vi.body, item.kinds),
   });
   if (!built) return null;
   const sig = digest([{ heading: '', text: JSON.stringify(built) }]);

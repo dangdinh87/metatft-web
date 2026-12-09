@@ -96,7 +96,9 @@ export async function loadNewsSsrData(db: DbAdapter, pathname: string): Promise<
     const translated = lang !== 'vi' && Boolean(bundledMeta[news.slug]);
     const md = await (translated ? loadLocalizedArticleBody(news.slug, lang) : loadArticleBody(news.slug)).catch(() => null);
     const articleTranslated = translated && md != null;
-    const articleMarkdown = md == null ? null : await withMidPatch(db, news.slug, md, articleTranslated ? lang : 'vi');
+    // Only patch notes carry mid-patch sections (a guide citing the same Riot notes must not)
+    const isPatch = articleBySlug(news.slug)?.category === 'patch';
+    const articleMarkdown = md == null ? null : isPatch ? await withMidPatch(db, news.slug, md, articleTranslated ? lang : 'vi') : md;
     return { autoArticles, articleLocalizedMeta, articleMarkdown, articleTranslated };
   }
   const auto = await getLocalizedAutoArticleSafe(db, news.slug, lang);
