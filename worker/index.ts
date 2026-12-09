@@ -465,14 +465,15 @@ app.use('*', async (c, next) => {
   await next();
 });
 
-// Aggregated stats change only when the 15-minute cron sync lands, so they are cached at the edge
-// (2 min) and in the browser (1 min, then served stale for 5 min while revalidating).
+// Aggregated stats change only when a cron tick (every 10 min) rebuilds them, so they are cached at the
+// edge for one tick (10 min; was 2 min, 09/12: each miss re-reads D1 and spends Worker CPU) and in the
+// browser (1 min, then served stale for 5 min while revalidating).
 const SERVER_STATUS_PATH = '/api/tft/server-status';
 const DISABLED_AUGMENTS_PATH = '/api/tft/disabled-augments';
 const TIER_CHANGES_PATH = '/api/tft/tier-changes';
 const OFFBEAT_LIKES_PATH = '/api/tft/offbeat-likes';
 const EDGE_CACHED_API = new Set(['/api/tft/comps', '/api/tft/stats', INSIGHTS_PATH, '/api/riot/leaderboard', SERVER_STATUS_PATH, DISABLED_AUGMENTS_PATH, TIER_CHANGES_PATH, OFFBEAT_LIKES_PATH]);
-const EDGE_API_TTL_SECONDS = 120;
+const EDGE_API_TTL_SECONDS = 600;
 /** The Challenger ladder costs up to ~30 Riot calls per build and moves slowly: 10 min at the edge, so
  *  ladder views can't drain the shared (dev-key) budget the cron and profile lookups need. */
 // Ladder: the answer is the D1 snapshot (cheap), so a short edge TTL keeps "updated N min ago" honest
