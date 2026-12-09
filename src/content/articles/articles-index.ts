@@ -242,7 +242,8 @@ const BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   'cach-len-do-dtcl-mua-19': () => import('./posts/cach-len-do-dtcl-mua-19'),
 };
 
-const orderDate = (a: ArticleMeta) => a.coversDate || a.publishedAt;
+/** Sort key of the news list: the date the article covers, else its publish date. */
+export const orderDate = (a: ArticleMeta) => a.coversDate || a.publishedAt;
 
 /** Newest first (by the date the article covers); ties keep their input order. */
 function sortArticles(list: readonly ArticleMeta[]): ArticleMeta[] {

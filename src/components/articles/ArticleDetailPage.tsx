@@ -2,7 +2,7 @@
  * /news/{slug}: one article. The Markdown body is a lazy chunk rendered with the same renderer the
  * Worker uses for the crawlable HTML, so what readers and Googlebot see is identical.
  */
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import {
   articleBySlug,
   hasArticleTranslation,
@@ -13,7 +13,8 @@ import {
 } from '../../content/articles/articles-index';
 import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/article-types';
 import { fetchAutoArticle, fetchMidPatchAddenda, registerTranslatedTitles, useAllArticles } from './use-all-articles';
-import { mergeMidPatchAddenda, type MidPatchAddendum } from '../../lib/articles/midpatch-addendum-merge';
+import { markPatchArticleRead } from './use-latest-patch-update';
+import { mergeMidPatchAddenda, withMidpatchKinds, type MidPatchAddendum } from '../../lib/articles/midpatch-addendum-merge';
 import { readingMinutes, renderArticleMarkdown, youtubeEmbedUrl } from '../../lib/articles/article-markdown';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -165,9 +166,30 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
   }, [slug, bodyLang, isPatchArticle]);
 
   const rendered = useMemo(
-    () => (body ? renderArticleMarkdown(mergeMidPatchAddenda(body, addenda), { entityIcon: articleEntityIcon }) : null),
-    [body, addenda]
+    () => (body ? renderArticleMarkdown(withMidpatchKinds(mergeMidPatchAddenda(body, addenda, bodyLang), baseMeta?.midpatch, bodyLang), { entityIcon: articleEntityIcon }) : null),
+    [body, addenda, bodyLang, baseMeta?.midpatch]
   );
+  // Opening patch notes clears the "Mới" flag of their newest update (header + tier list)
+  useEffect(() => {
+    if (isPatchArticle && rendered) markPatchArticleRead(slug);
+  }, [slug, isPatchArticle, rendered]);
+
+  // /news/{slug}#section (the tier list and header link to a mid-patch section): the browser cannot
+  // jump there itself because the body and its mid-patch sections arrive after load. Once per hash.
+  const hashScrolled = useRef<string | null>(null);
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const key = `${slug}#${id}`;
+    if (!rendered || !id || hashScrolled.current === key) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    hashScrolled.current = key;
+    // After navigateInApp's scroll to the top; clears the two-row sticky header
+    window.setTimeout(() => {
+      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 112), behavior: 'auto' });
+    }, 60);
+  }, [rendered, slug]);
+
   // Same category first, then newest
   const related = useMemo(() => {
     const others = articles.filter((a) => a.slug !== slug && !a.unfeatured);

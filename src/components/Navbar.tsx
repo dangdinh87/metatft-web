@@ -14,6 +14,7 @@ import { ACTIVE_SET } from '../data/set-registry';
 import { GlobeIcon } from './common/ui-icons';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
+import { patchUpdateCopy, usePatchUpdate } from './articles/use-latest-patch-update';
 import { useIsPhone } from '../lib/ui/use-is-phone';
 
 export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy';
@@ -244,6 +245,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     label: string;
     /** Small solid "New" tag after the label. */
     isNew?: boolean;
+    /** What is new (tooltip + screen readers), e.g. the mid-patch date on Tin tức */
+    newNote?: string;
     route: Omit<SiteRoute, 'lang'>;
     active: boolean;
     open: () => void;
@@ -254,6 +257,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigate ? onNavigate(tab, extra) : onTabChange(tab);
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
+  // A new patch or mid-patch marks Tin tức "Mới" until the reader opens its notes (max 14 days)
+  // (Định 09/12/2026: the site had the notes, players never noticed)
+  const patchUpdate = usePatchUpdate();
+  const midPatchNote = patchUpdate.unread && patchUpdate.update ? patchUpdateCopy(patchUpdate.update, locale).note : undefined;
   const isPhone = useIsPhone();
   const inlineNav = INLINE_NAV_LOCALES.has(locale);
   const navEntries: Array<NavLink | NavGroup> = useMemo(
@@ -318,12 +325,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         label: tx('News', 'Tin Tức'),
         route: { tab: 'comps', detail: null, news: { slug: null } },
         active: newsActive,
+        isNew: Boolean(midPatchNote),
+        newNote: midPatchNote,
         open: () => onOpenNews?.(),
         preload: onPreloadNews,
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, isPhone]
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, isPhone, midPatchNote]
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);
@@ -447,8 +456,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               onMouseEnter={entry.preload}
               onFocus={entry.preload}
               className={itemClass(entry.active)}
+              title={entry.isNew ? entry.newNote : undefined}
             >
               <span>{entry.label}</span>
+              {entry.isNew && (
+                <span className="ml-0.5 inline-flex items-center h-[17px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[#191409] text-[10px] font-bold leading-none">
+                  {tx('New', 'Mới')}
+                  {entry.newNote && <span className="sr-only">: {entry.newNote}</span>}
+                </span>
+              )}
               {entry.active && indicator(indicatorId)}
             </a>
           );

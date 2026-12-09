@@ -93,6 +93,8 @@ import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../lib/ui/list-flip';
+import { patchUpdateCopy, usePatchUpdate } from '../articles/use-latest-patch-update';
+import { onInAppClick, useArticleHref } from '../articles/article-ui';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -867,6 +869,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const rankFilterDisabled =
     syncStatus !== null && !hasRankedSample && (rankFilter === 'AUTO' || rankFilter === 'ALL');
   const patchNumber = (syncStatus?.patchLabel || tftData.patchLabel || '').match(/\d+\.\d+/)?.[0] ?? null;
+  // Newest patch / mid-patch the reader has not opened yet: a link on the patch line (Định 09/12/2026)
+  const { update: patchUpdate, unread: patchUpdateUnread } = usePatchUpdate();
+  const midPatchFresh = patchUpdateUnread && patchUpdate !== null;
+  const articleHref = useArticleHref();
   // Bài dị live for the patch they were added on; a newer live patch hides them
   const currentOffbeat = useMemo(() => OFFBEAT_COMPS.filter((c) => isOffbeatCurrent(c, patchNumber)), [patchNumber]);
 
@@ -1301,7 +1307,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
         {/* Patch + freshness: only for the live set (PBE / archive say their own thing in the header);
             hidden when neither is known. Never a match count; servers and ranks are not spelled out. */}
-        {ACTIVE_SET.status === 'live' && (patchNumber || updatedLabel) && (
+        {ACTIVE_SET.status === 'live' && (patchNumber || updatedLabel || midPatchFresh) && (
           <p className="text-[12px] text-[#848B98]">
             {patchNumber && (
               <>
@@ -1313,6 +1319,18 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               <>
                 {patchNumber ? ' · ' : ''}
                 {tx('Updated {ago}', 'Cập nhật {ago}', { ago: updatedLabel })}
+              </>
+            )}
+            {midPatchFresh && patchUpdate && (
+              <>
+                {patchNumber || updatedLabel ? ' · ' : ''}
+                <a
+                  href={`${articleHref(patchUpdate.slug)}${patchUpdate.anchor ? `#${patchUpdate.anchor}` : ''}`}
+                  onClick={onInAppClick}
+                  className="font-semibold text-[#F5A623] hover:text-[#F5D388] underline-offset-2 hover:underline"
+                >
+                  {patchUpdateCopy(patchUpdate, locale).link}
+                </a>
               </>
             )}
           </p>

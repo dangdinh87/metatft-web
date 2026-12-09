@@ -16,7 +16,7 @@ import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/a
 import type { DbAdapter } from '../db/adapter';
 import type { SiteLang } from '../seo/site-config';
 import { parseSitePath } from '../seo/site-routes';
-import { mergeMidPatchAddenda } from './midpatch-addendum-merge';
+import { mergeMidPatchAddenda, withMidpatchKinds } from './midpatch-addendum-merge';
 import { getMidPatchAddenda } from './midpatch-addendum-store';
 import {
   getAutoTranslation,
@@ -73,8 +73,10 @@ export interface NewsSsrData {
 
 /** Empty for non-/news paths, so other pages pay no DB query. */
 /** Body plus the mid-patch sections written in the body's language (see midpatch-addendum-merge.ts). */
-async function withMidPatch(db: DbAdapter, slug: string, markdown: string, lang: SiteLang): Promise<string> {
-  return mergeMidPatchAddenda(markdown, await getMidPatchAddenda(db, slug, lang));
+async function withMidPatch(db: DbAdapter, slug: string, markdown: string, lang: SiteLang, meta?: ArticleMeta | null): Promise<string> {
+  // A mid-patch article has no sections of its own, only buff/nerf badges from its metadata
+  if (meta?.midpatch) return withMidpatchKinds(markdown, meta.midpatch, lang);
+  return mergeMidPatchAddenda(markdown, await getMidPatchAddenda(db, slug, lang), lang);
 }
 
 export async function loadNewsSsrData(db: DbAdapter, pathname: string): Promise<NewsSsrData> {
@@ -105,7 +107,7 @@ export async function loadNewsSsrData(db: DbAdapter, pathname: string): Promise<
   return {
     autoArticles,
     articleLocalizedMeta,
-    articleMarkdown: auto?.body == null ? null : await withMidPatch(db, news.slug, auto.body, autoTranslated ? lang : 'vi'),
+    articleMarkdown: auto?.body == null ? null : await withMidPatch(db, news.slug, auto.body, autoTranslated ? lang : 'vi', base),
     // Untranslated Vietnamese metadata (with langs), the translated one is in articleLocalizedMeta
     articleMeta: base ?? null,
     articleTranslated: autoTranslated,

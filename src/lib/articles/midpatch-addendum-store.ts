@@ -8,6 +8,7 @@ import { readApiSnapshot } from '../db/api-snapshots';
 import type { SiteLang } from '../seo/site-config';
 import type { TranslatedLang } from './article-translator';
 import type { MidPatchAddendum } from './midpatch-addendum-merge';
+import { isChangeKindList, type ChangeKind } from './midpatch-overview';
 import type { MidPatchEntry } from './riot-patch-notes-watch';
 
 export interface Localized {
@@ -29,6 +30,11 @@ export interface AddendumItem {
   notify: boolean;
   vi?: Localized;
   viAttempts: number;
+  /** Buff / nerf / adjust per row of the Vietnamese change list (translations keep the row order) */
+  kinds?: ChangeKind[];
+  kindsAttempts?: number;
+  /** Fingerprint of what is published as its own /news article (midpatch-article.ts); republish on change */
+  articleSig?: string;
   tr: Partial<Record<TranslatedLang, Localized>>;
   trAttempts: Partial<Record<TranslatedLang, number>>;
 }
@@ -54,7 +60,7 @@ export async function getMidPatchAddenda(db: DbAdapter, slug: string, lang: Site
     const out: MidPatchAddendum[] = [];
     for (const item of row.items) {
       const text = lang === 'vi' ? item.vi : item.tr[lang as TranslatedLang];
-      if (text) out.push({ title: text.title, body: text.body, heading: item.heading, seenAt: item.seenAt });
+      if (text) out.push({ title: text.title, body: text.body, heading: item.heading, seenAt: item.seenAt, ...(isChangeKindList(item.kinds) && item.kinds.length ? { kinds: item.kinds } : {}) });
     }
     return out;
   } catch {

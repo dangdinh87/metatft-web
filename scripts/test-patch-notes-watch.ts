@@ -11,7 +11,17 @@ import {
   type LocaleObservation,
   type PatchWatchState,
 } from '../src/lib/articles/riot-patch-notes-watch';
-import { mergeMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-merge';
+import {
+  addendumMonthDay,
+  latestAddendum,
+  mergeMidPatchAddenda,
+  normalizeAddendumBody,
+  withMidpatchKinds,
+  orderWithMidPatch,
+} from '../src/lib/articles/midpatch-addendum-merge';
+import { headingId } from '../src/lib/articles/heading-id';
+import { isPatchUpdateUnread, newestPatchArticle, parseReadTimes, patchUpdateOf, summarizeAddendum } from '../src/lib/articles/patch-update-notice';
+import { renderArticleMarkdown } from '../src/lib/articles/article-markdown';
 import { addendumPlainText, addendumTitleVi, dayMonthOf, mergeObservedGroups } from '../src/lib/articles/midpatch-addendum-step';
 import { formatWatchMessages } from '../src/lib/articles/patch-notes-cron';
 import { arrowUnitFlips } from '../src/lib/articles/article-translator';
@@ -160,10 +170,12 @@ test('mergeMidPatchAddenda puts sections before the first ## heading, newest fir
     { title: 'Cập nhật giữa phiên bản 19.1 (2/12)', body: '### Cân bằng\n\nx', heading: 'DECEMBER 2ND', seenAt: '2026-12-02' },
     { title: 'Cập nhật giữa phiên bản 19.1 (9/12)', body: 'y', heading: 'DECEMBER 9TH', seenAt: '2026-12-09' },
   ]);
-  assert.ok(out.startsWith('Lead paragraph.\n\n## Cập nhật giữa phiên bản 19.1 (9/12)\n\ny\n\n## Cập nhật giữa phiên bản 19.1 (2/12)'));
+  // Timeline of the small updates first, then the sections newest first
+  assert.ok(out.startsWith('Lead paragraph.\n\n{{mp-head|Bản này đã có 2 bản cập nhật nhỏ}}\n{{mp-item|#cap-nhat-giua-phien-ban-19-1-9-12|9/12|'));
+  assert.match(out, /\}\}\n\n## Cập nhật giữa phiên bản 19\.1 \(9\/12\)\n\ny\n\n## Cập nhật giữa phiên bản 19\.1 \(2\/12\)/);
   assert.ok(out.endsWith('## Điểm chính\n\n1. a\n'));
   assert.equal(mergeMidPatchAddenda(md, []), md);
-  assert.match(mergeMidPatchAddenda('Only text', [{ title: 'T', body: 'b', heading: 'h', seenAt: 's' }]), /^Only text\n\n## T\n\nb\n$/);
+  assert.match(mergeMidPatchAddenda('Only text', [{ title: 'T', body: 'b', heading: 'h', seenAt: 's' }]), /^Only text\n\n\{\{mp-head\|[^\n]+\n\{\{mp-item\|#t\|T\|[^\n]+\n\n## T\n\nb\n$/);
 });
 
 test('Telegram text of our section and the English fallback', () => {
@@ -209,4 +221,206 @@ test('findDisabledAugments reads Riot wording, whole names only, re-enabled wins
   // __NEXT_DATA__ strings are walked and their HTML stripped
   const data = { props: { blades: [{ richText: { body: '<p><strong>Dark Ritual</strong> has been disabled.</p>' } }] } };
   assert.deepEqual(findDisabledAugments(nextDataText(data).join('\n'), augs), ['A_Ritual']);
+});
+
+test('a heading glued to the lead sentence gets its own line (8/12/2026 section showed raw "###")', () => {
+  const glued = 'Bản này chỉnh cân bằng trước các giải đấu lớn. ### Cân bằng\n\n| Tướng | Thay đổi |\n| --- | --- |\n| Yone | 200 ⇒ 235 |';
+  const fixed = normalizeAddendumBody(glued);
+  assert.match(fixed, /giải đấu lớn\.\n\n### Cân bằng\n/);
+  assert.equal(normalizeAddendumBody('Mở đầu\n### Sửa lỗi\n- a'), 'Mở đầu\n\n### Sửa lỗi\n- a');
+  // Not a heading: "#1", "C# code", a hashtag mid-sentence stay as they are
+  assert.equal(normalizeAddendumBody('Top #1 cho C# dev. #fyp'), 'Top #1 cho C# dev. #fyp');
+  // Rendered through the merge, the heading is a real <h3>
+  const html = renderArticleMarkdown(mergeMidPatchAddenda('Lead\n\n## Body', [{ title: 'Cập nhật giữa phiên bản 19.1 (8/12)', body: glued, heading: 'DECEMBER 8TH', seenAt: '2026-12-08T01:10:17Z' }])).html;
+  assert.match(html, /<h3[^>]*>Cân bằng<\/h3>/);
+  assert.doesNotMatch(html, /### Cân bằng/);
+  // The anchor the header/tier list link to is the section heading's id
+  assert.match(html, new RegExp(`<h2 id="${headingId('Cập nhật giữa phiên bản 19.1 (8/12)')}">`));
+  assert.equal(headingId('Cập nhật giữa phiên bản 19.1 (8/12)'), 'cap-nhat-giua-phien-ban-19-1-8-12');
+});
+
+test('latest mid-patch and its date', () => {
+  const items = [
+    { heading: 'DECEMBER 2ND', seenAt: '2026-12-02T03:00:00Z' },
+    { heading: 'DECEMBER 8TH', seenAt: '2026-12-08T01:10:17Z' },
+    { heading: 'DECEMBER 7TH', seenAt: '2026-12-07T17:10:21Z' },
+  ];
+  assert.equal(latestAddendum(items)?.heading, 'DECEMBER 8TH');
+  assert.equal(latestAddendum([]), null);
+  assert.deepEqual(addendumMonthDay('DECEMBER 8TH'), { month: 12, day: 8 });
+  assert.equal(addendumMonthDay('BUG FIXES'), null);
+});
+
+test('orderWithMidPatch moves the updated patch notes up, others keep their order', () => {
+  const list = [
+    { slug: 'len-do', d: '2026-12-08' },
+    { slug: 'loi-tuc', d: '2026-12-03' },
+    { slug: 'patch-19-1', d: '2026-12-01' },
+    { slug: 'mua-19', d: '2026-11-17' },
+  ];
+  const by = (a: { d: string }) => a.d;
+  // Updated the same day as the newest article: wins the tie
+  assert.deepEqual(orderWithMidPatch(list, by, 'patch-19-1', '2026-12-08').map((a) => a.slug), ['patch-19-1', 'len-do', 'loi-tuc', 'mua-19']);
+  // Updated between two articles: slots in by date
+  assert.deepEqual(orderWithMidPatch(list, by, 'patch-19-1', '2026-12-05').map((a) => a.slug), ['len-do', 'patch-19-1', 'loi-tuc', 'mua-19']);
+  // An update older than the article's own date never moves it down
+  assert.deepEqual(orderWithMidPatch(list, by, 'patch-19-1', '2026-11-01').map((a) => a.slug), ['len-do', 'loi-tuc', 'patch-19-1', 'mua-19']);
+  // Unknown slug / no date: unchanged copy
+  assert.deepEqual(orderWithMidPatch(list, by, 'nope', '2026-12-09'), list);
+  assert.deepEqual(orderWithMidPatch(list, by, null, null), list);
+});
+
+const SECTION_8_12 = `Bản này chỉnh cân bằng. ### Cân bằng
+
+| Tướng/Hạng mục | Thay đổi |
+| --- | --- |
+| Pentakill | SMCK/SMPT: 15/30/35% ⇒ 15/35/40% |
+| Smeech | Sát thương diện rộng: 315/475 SMCK ⇒ 225/350 SMCK |
+| Aphelios | Năng lượng: 40/180 ⇒ 50/180; Sát thương chakram: 8/12 ⇒ 9/14 |
+
+### Sửa lỗi
+- Meep của Bard không còn bán được khi đang bay.
+- Aphelios không còn bị mở khóa hộ.`;
+
+test('timeline: one line per small update, newest first, links to its section', () => {
+  const md = mergeMidPatchAddenda('Lead\n\n## Điểm chính\n\nx', [
+    { title: 'Cập nhật giữa phiên bản 19.1 (7/12)', heading: 'DECEMBER 7TH', seenAt: '2026-12-07T17:10:21Z', body: '### Sửa lỗi\n- a\n- b\n- c' },
+    { title: 'Cập nhật giữa phiên bản 19.1 (8/12)', heading: 'DECEMBER 8TH', seenAt: '2026-12-08T01:10:17Z', body: SECTION_8_12 },
+  ]);
+  const html = renderArticleMarkdown(md).html;
+  assert.match(html, /<nav class="midpatch-timeline"><p class="mp-head">Bản này đã có 2 bản cập nhật nhỏ<\/p>/);
+  assert.match(html, /<a href="#cap-nhat-giua-phien-ban-19-1-8-12"><span class="mp-date">8\/12<\/span><span class="mp-text">Cân bằng · 3 thay đổi · 2 sửa lỗi<\/span><\/a>/);
+  assert.match(html, /<span class="mp-date">7\/12<\/span><span class="mp-text">Chỉ sửa lỗi · 3 lỗi<\/span>/);
+  assert.ok(html.indexOf('midpatch-timeline') < html.indexOf('id="cap-nhat-giua-phien-ban-19-1-8-12"'));
+  assert.doesNotMatch(html, /\{\{/);
+  // English page: English words, English date
+  const en = renderArticleMarkdown(mergeMidPatchAddenda('Lead', [{ title: 'Mid-patch 19.1 (Dec 8)', heading: 'DECEMBER 8TH', seenAt: '2026-12-08T01:10:17Z', body: SECTION_8_12 }], 'en')).html;
+  assert.match(en, /<span class="mp-date">Dec 8<\/span><span class="mp-text">Balance · 3 changes · 2 bug fixes<\/span>/);
+});
+
+test('buff/nerf: summary above the change list and a badge on every row', () => {
+  const kinds = ['buff', 'nerf', 'adjust'] as const;
+  const html = renderArticleMarkdown(
+    mergeMidPatchAddenda('Lead', [{ title: 'Cập nhật giữa phiên bản 19.1 (8/12)', heading: 'DECEMBER 8TH', seenAt: '2026-12-08T01:10:17Z', body: SECTION_8_12, kinds: [...kinds] }]),
+    { entityIcon: (n) => (n === 'Smeech' ? '/smeech.png' : null) }
+  ).html;
+  assert.match(html, /<div class="change-summary"><p class="cs-row cs-buff"><span class="cs-label"><span aria-hidden="true">▲<\/span> Tăng<\/span><span class="cs-names">Pentakill<\/span><\/p><p class="cs-row cs-nerf">.*Giảm.*Smeech.*cs-adjust.*Điều chỉnh.*Aphelios/);
+  assert.match(html, /<li class="change has-icon change-nerf"><img class="change-icon" src="\/smeech.png"[^>]*><div><p class="change-name">Smeech<span class="change-kind ck-nerf"><span aria-hidden="true">▼<\/span> Giảm<\/span><\/p>/);
+  assert.ok(html.indexOf('change-summary') < html.indexOf('article-changes'));
+  // Kinds that do not match the rows one to one: nothing is labelled
+  const off = renderArticleMarkdown(mergeMidPatchAddenda('Lead', [{ title: 'T', heading: 'DECEMBER 8TH', seenAt: 's', body: SECTION_8_12, kinds: ['buff'] }])).html;
+  assert.doesNotMatch(off, /change-summary|change-kind/);
+});
+
+test('authors cannot fake directives with odd input; separators are stripped', () => {
+  const html = renderArticleMarkdown('{{mp-item|javascript:alert(1)|x|y}}\n\n{{kinds|evil|a|b}}\n\n{{nope|x}}').html;
+  assert.doesNotMatch(html, /javascript:|<nav|change-summary|class="cs-/);
+  assert.match(html, /\{\{nope\|x\}\}/);
+});
+
+test('patch update: new patch or newest mid-patch, flagged until the reader opens the notes (max 14 days)', () => {
+  const list = [
+    { slug: 'cach-len-do', category: 'guide', publishedAt: '2026-12-08' },
+    { slug: 'ban-cap-nhat-dtcl-19-1', category: 'patch', patch: '19.1', publishedAt: '2026-12-02' },
+    { slug: 'ban-cap-nhat-dtcl-18-7', category: 'patch', patch: '18.7', publishedAt: '2026-11-18' },
+  ];
+  const article = newestPatchArticle(list)!;
+  assert.equal(article.slug, 'ban-cap-nhat-dtcl-19-1');
+  // No mid-patch: the patch itself, dated its publish day
+  const plain = patchUpdateOf(article, []);
+  assert.deepEqual(plain, { kind: 'patch', slug: 'ban-cap-nhat-dtcl-19-1', patch: '19.1', at: '2026-12-02T00:00:00.000Z' });
+  // Mid-patches: the newest one, its anchor, and whether it touched balance
+  const u = patchUpdateOf(article, [
+    { title: 'Cập nhật giữa phiên bản 19.1 (7/12)', heading: 'DECEMBER 7TH', seenAt: '2026-12-07T17:10:21Z', body: '### Sửa lỗi\n- a' },
+    { title: 'Cập nhật giữa phiên bản 19.1 (8/12)', heading: 'DECEMBER 8TH', seenAt: '2026-12-08T01:10:17Z', body: '| A | Thay đổi |\n| --- | --- |\n| x | 1 ⇒ 2 |' },
+  ]);
+  assert.equal(u.kind, 'midpatch');
+  assert.equal(u.anchor, 'cap-nhat-giua-phien-ban-19-1-8-12');
+  assert.deepEqual(u.monthDay, { month: 12, day: 8 });
+  assert.equal(u.hasBalance, true);
+  assert.equal(patchUpdateOf(article, [{ title: 'T', heading: 'DECEMBER 7TH', seenAt: '2026-12-07T17:10:21Z', body: '### Sửa lỗi\n- a' }]).hasBalance, false);
+
+  const now = Date.parse('2026-12-12T09:00:00Z'); // 4 days later: a fixed 72 h window had already dropped it
+  assert.equal(isPatchUpdateUnread(u, {}, now), true);
+  assert.equal(isPatchUpdateUnread(u, { 'ban-cap-nhat-dtcl-19-1': '2026-12-08T05:00:00Z' }, now), false); // opened after it landed
+  assert.equal(isPatchUpdateUnread(u, { 'ban-cap-nhat-dtcl-19-1': '2026-12-07T20:00:00Z' }, now), true); // opened before 8/12
+  assert.equal(isPatchUpdateUnread(u, {}, Date.parse('2026-12-22T01:10:18Z')), false); // over 14 days
+  assert.equal(isPatchUpdateUnread(null, {}, now), false);
+
+  assert.deepEqual(parseReadTimes('{"ban-cap-nhat-dtcl-19-1":"2026-12-08T05:00:00Z","../x":"2026","bad":"nope"}'), { 'ban-cap-nhat-dtcl-19-1': '2026-12-08T05:00:00Z' });
+  assert.deepEqual(parseReadTimes('not json'), {});
+  assert.deepEqual(parseReadTimes('[1]'), {});
+});
+
+test('a mid-patch as its own article: slug, title, meta, body and social post', async () => {
+  const { buildMidpatchArticle, midpatchSocialPost, midpatchArticleSlug } = await import('../src/lib/articles/midpatch-article');
+  const parent = { slug: 'ban-cap-nhat-dtcl-19-1', title: 'Bản cập nhật ĐTCL 19.1', cover: '/c.webp', patch: '19.1' };
+  assert.equal(midpatchArticleSlug('ban-cap-nhat-dtcl-19-1', 'DECEMBER 8TH'), 'ban-cap-nhat-dtcl-19-1-ngay-8-12');
+  assert.equal(midpatchArticleSlug('x', 'BUG FIXES'), null);
+  const a = buildMidpatchArticle({ parent, heading: 'DECEMBER 8TH', seenAt: '2026-12-08T01:10:17Z', riotTitle: 'Patch 19.1', riotUrl: 'https://r/19-1', body: SECTION_8_12, kinds: ['buff', 'nerf', 'adjust'] })!;
+  assert.equal(a.meta.title, 'ĐTCL 19.1 cập nhật 8/12: Pentakill tăng sức mạnh; Smeech bị giảm');
+  assert.equal(a.meta.publishedAt, '2026-12-08');
+  assert.equal(a.meta.category, 'patch');
+  assert.deepEqual(a.meta.midpatch, { of: 'ban-cap-nhat-dtcl-19-1', heading: 'DECEMBER 8TH', balance: true, kinds: ['buff', 'nerf', 'adjust'] });
+  // Stored body stays plain Markdown (the translation step translates it); badges come from meta at render
+  assert.doesNotMatch(a.body, /\{\{/);
+  const html = renderArticleMarkdown(withMidpatchKinds(a.body, a.meta.midpatch, 'en')).html;
+  assert.match(html, /cs-nerf.*Nerfs.*Smeech/);
+  assert.match(html, /change-kind ck-buff/);
+  assert.match(a.body, /chỉnh cân bằng\.\n\n### Cân bằng\n/); // glued heading fixed here too
+  assert.match(a.body, /\[Bản cập nhật ĐTCL 19\.1\]\(\/news\/ban-cap-nhat-dtcl-19-1\)/);
+  const post = midpatchSocialPost(a.meta, SECTION_8_12, ['buff', 'nerf', 'adjust'], 'https://metatft.cc');
+  assert.match(post, /▲ Tăng: Pentakill\n▼ Giảm: Smeech\n◆ Điều chỉnh: Aphelios\n\nXem chi tiết: https:\/\/metatft\.cc\/news\/ban-cap-nhat-dtcl-19-1-ngay-8-12$/);
+  // Bug fixes only; unclassified rows fall back to a count
+  const fix = buildMidpatchArticle({ parent, heading: 'DECEMBER 7TH', seenAt: '2026-12-07T17:00:00Z', riotTitle: 'P', riotUrl: 'u', body: '### Sửa lỗi\n- a\n- b' })!;
+  assert.equal(fix.meta.title, 'ĐTCL 19.1 cập nhật 7/12: sửa 2 lỗi');
+  assert.equal(fix.meta.midpatch?.balance, false);
+  assert.equal(buildMidpatchArticle({ parent, heading: 'DECEMBER 8TH', seenAt: '2026', riotTitle: 'P', riotUrl: 'u', body: SECTION_8_12 })!.meta.title, 'ĐTCL 19.1 cập nhật 8/12: 3 thay đổi cân bằng');
+  // The update notice reads it as a mid-patch whose parent card says "Cập nhật 8/12"
+  const u = patchUpdateOf(a.meta, []);
+  assert.equal(u.kind, 'midpatch');
+  assert.equal(u.parent, 'ban-cap-nhat-dtcl-19-1');
+  assert.equal(u.hasBalance, true);
+});
+
+test('the update notice shows what changed: names per kind, rows and fixes', () => {
+  assert.deepEqual(summarizeAddendum({ body: SECTION_8_12, kinds: ['buff', 'nerf', 'adjust'] }), { buff: ['Pentakill'], nerf: ['Smeech'], adjust: ['Aphelios'], rows: 3, fixes: 2 });
+  // Not classified yet: counts only
+  assert.deepEqual(summarizeAddendum({ body: SECTION_8_12 }), { buff: [], nerf: [], adjust: [], rows: 3, fixes: 2 });
+  assert.deepEqual(summarizeAddendum({ body: '### Sửa lỗi\n- a\n- b\n- c' }), { buff: [], nerf: [], adjust: [], rows: 0, fixes: 3 });
+});
+
+test('cron publishes each written mid-patch as its own article once, refreshes on change', async () => {
+  const { publishAddendumArticle, formatArticleTelegram } = await import('../src/lib/articles/midpatch-addendum-step');
+  const saved: Array<{ key: string; slug: string; kinds?: unknown }> = [];
+  const db = {
+    execute: async (_sql: string, args: unknown[]) => {
+      saved.push({ key: String(args[0]), slug: String(args[1]), kinds: JSON.parse(String(args[2])).midpatch?.kinds });
+    },
+    queryFirst: async () => null,
+    queryAll: async () => [],
+  } as unknown as import('../src/lib/db/adapter').DbAdapter;
+  const item = {
+    riotKey: 'teamfight-tactics-patch-19-1', heading: 'DECEMBER 8TH', digest: 'd', seenAt: '2026-12-08T01:10:17Z',
+    riotTitle: 'Patch 19.1', riotUrl: 'https://r', entries: [], notify: false, viAttempts: 0, tr: {}, trAttempts: {},
+    vi: { title: 'Cập nhật giữa phiên bản 19.1 (8/12)', body: SECTION_8_12 },
+  } as import('../src/lib/articles/midpatch-addendum-store').AddendumItem;
+  // Not classified yet: waits
+  assert.equal(await publishAddendumArticle(db, 'ban-cap-nhat-dtcl-19-1', item), null);
+  assert.equal(saved.length, 0);
+  item.kinds = ['buff', 'nerf', 'adjust'];
+  const first = await publishAddendumArticle(db, 'ban-cap-nhat-dtcl-19-1', item);
+  assert.equal(first?.meta.slug, 'ban-cap-nhat-dtcl-19-1-ngay-8-12');
+  assert.deepEqual(saved[0], { key: 'teamfight-tactics-patch-19-1#DECEMBER 8TH', slug: 'ban-cap-nhat-dtcl-19-1-ngay-8-12', kinds: ['buff', 'nerf', 'adjust'] });
+  // Same content: nothing written again
+  assert.equal(await publishAddendumArticle(db, 'ban-cap-nhat-dtcl-19-1', item), null);
+  assert.equal(saved.length, 1);
+  // Kinds corrected later: republished (not "first", so no second Telegram draft)
+  item.kinds = ['buff', 'nerf', 'nerf'];
+  assert.equal(await publishAddendumArticle(db, 'ban-cap-nhat-dtcl-19-1', item), null);
+  assert.equal(saved.length, 2);
+  const tg = formatArticleTelegram(first!.meta, SECTION_8_12, ['buff', 'nerf', 'adjust'], 'https://metatft.cc');
+  assert.match(tg, /^<b>Đã đăng bài: ĐTCL 19\.1 cập nhật 8\/12/);
+  assert.match(tg, /https:\/\/metatft\.cc\/news\/ban-cap-nhat-dtcl-19-1-ngay-8-12/);
+  assert.match(tg, /<pre>📢 /);
 });

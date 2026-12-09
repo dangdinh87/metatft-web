@@ -13,6 +13,11 @@ import { writeApiSnapshot } from '../db/api-snapshots';
 import { TERMS, TRANSLATED_LANGS, entityNames, translateArticle } from './article-translator';
 import { copiedShare, sanitizeLinks, sourcedNumberShare } from './auto-article-writer';
 import { callArticleLlm, isArticleLlmConfigured, type ArticleLlmConfig } from './article-llm';
+import { dayMonthOf } from './midpatch-addendum-merge';
+import { changeRows, isChangeKindList, type ChangeKind } from './midpatch-overview';
+import { buildMidpatchArticle, midpatchSocialPost } from './midpatch-article';
+import { getPublishedAutoArticle, savePublishedAutoArticle } from './auto-article-store';
+import type { ArticleMeta } from '../../content/articles/article-types';
 import { readAddendaRow as readRow, addendaStoreKey as storeKey, type AddendaRow, type AddendumItem, type Localized } from './midpatch-addendum-store';
 import {
   digest,
@@ -27,7 +32,6 @@ import {
 const MAX_ATTEMPTS = 3;
 const MAX_COPIED_SHARE = 0.06;
 const MIN_SOURCED_NUMBERS = 0.9;
-const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 
 
 /** "teamfight-tactics-patch-19-1" → "19.1" */
@@ -36,12 +40,8 @@ export function patchOfRiotKey(riotKey: string): string {
   return m ? `${m[1]}.${m[2]}` : '';
 }
 
-/** "DECEMBER 2ND" → "2/12" (Vietnamese day/month); '' when the heading is not a date. */
-export function dayMonthOf(heading: string): string {
-  const m = heading.toUpperCase().match(/^([A-Z]+)\s+(\d{1,2})/);
-  const month = m ? MONTHS.indexOf(m[1]) + 1 : 0;
-  return month ? `${Number(m![2])}/${month}` : '';
-}
+// Lives in the client-safe merge module (the site header and news cards show the date too)
+export { dayMonthOf };
 
 export function addendumTitleVi(riotKey: string, heading: string): string {
   const patch = patchOfRiotKey(riotKey);
@@ -162,7 +162,80 @@ ${source.slice(0, 20_000)}`;
   return { title: addendumTitleVi(item.riotKey, item.heading), body };
 }
 
+const KINDS_SYSTEM = `Bạn là người chơi Đấu Trường Chân Lý (TFT) lâu năm. Với từng dòng thay đổi cân bằng của một bản vá nhỏ, cho biết với người chơi dùng tướng/tộc hệ/trang bị/nâng cấp đó thì đây là:
+- "buff": mạnh lên (sát thương/máu/chỉ số tăng, năng lượng cần ít đi, yêu cầu dễ hơn, thời gian hồi ngắn hơn…)
+- "nerf": yếu đi
+- "adjust": vừa tăng vừa giảm, hoặc không rõ mạnh lên hay yếu đi
+Chú ý: số tăng chưa chắc là mạnh lên (năng lượng tối đa tăng, yêu cầu tăng, hồi chiêu tăng là yếu đi). Dựa vào ghi chú gốc của Riot để hiểu đúng.
+Trả về JSON đúng dạng: {"kinds": ["buff", "nerf", …]}, đúng một phần tử cho mỗi dòng, theo đúng thứ tự.`;
+
+/** Buff / nerf / adjust for each row of the written Vietnamese section ([] when it has no change list). */
+export async function classifyAddendumKinds(llm: ArticleLlmConfig, item: AddendumItem): Promise<ChangeKind[]> {
+  const rows = item.vi ? changeRows(item.vi.body) : [];
+  if (!rows.length) return [];
+  const user = `Ghi chú gốc của Riot (${item.heading}):
+${midPatchPlainLines(item.entries).join('\n').slice(0, 12_000)}
+---
+Các dòng cần phân loại (${rows.length} dòng):
+${rows.map((r, i) => `${i + 1}. ${r.name}: ${r.change}`).join('\n')}`;
+  const raw = await callArticleLlm(llm, KINDS_SYSTEM, user, { temperature: 0, maxOutputTokens: 1_000, timeoutMs: 60_000 });
+  let parsed: { kinds?: unknown };
+  try {
+    parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+  } catch {
+    throw new Error('model returned invalid JSON');
+  }
+  if (!isChangeKindList(parsed.kinds)) throw new Error('kinds: not a list of buff/nerf/adjust');
+  if (parsed.kinds.length !== rows.length) throw new Error(`kinds: ${parsed.kinds.length} for ${rows.length} rows`);
+  return parsed.kinds;
+}
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Owner gets a ready-to-post draft only for mid-patches from the last few days (not for back-fills). */
+const SOCIAL_DRAFT_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** The patch notes a section belongs to: hand-written first, else the auto-written one. */
+async function parentArticle(db: DbAdapter, slug: string): Promise<ArticleMeta | null> {
+  return ARTICLES.find((a) => a.slug === slug) ?? (await getPublishedAutoArticle(db, slug).catch(() => null))?.meta ?? null;
+}
+
+/**
+ * Publishes (or refreshes) the section as its own /news article once it is written and classified.
+ * Returns the article when it was published for the first time, else null.
+ */
+export async function publishAddendumArticle(
+  db: DbAdapter,
+  slug: string,
+  item: AddendumItem
+): Promise<{ meta: ArticleMeta; body: string } | null> {
+  if (!item.vi) return null;
+  const rows = changeRows(item.vi.body).length;
+  // Wait for buff/nerf (unless there is nothing to classify or the model gave up)
+  if (rows && !item.kinds && (item.kindsAttempts ?? 0) < MAX_ATTEMPTS) return null;
+  const parent = await parentArticle(db, slug);
+  if (!parent) return null;
+  const built = buildMidpatchArticle({
+    parent,
+    heading: item.heading,
+    seenAt: item.seenAt,
+    riotTitle: item.riotTitle,
+    riotUrl: item.riotUrl,
+    body: item.vi.body,
+    kinds: item.kinds,
+  });
+  if (!built) return null;
+  const sig = digest([{ heading: '', text: JSON.stringify(built) }]);
+  if (item.articleSig === sig) return null;
+  const first = !item.articleSig;
+  await savePublishedAutoArticle(db, `${item.riotKey}#${item.heading}`, built.meta, built.body);
+  item.articleSig = sig;
+  return first ? built : null;
+}
+
+export function formatArticleTelegram(meta: ArticleMeta, body: string, kinds: ChangeKind[] | undefined, siteOrigin: string): string {
+  return `<b>Đã đăng bài: ${esc(meta.title)}</b>\n${siteOrigin}/news/${meta.slug}\n\nTin soạn sẵn để đăng Page/Zalo:\n<pre>${esc(midpatchSocialPost(meta, body, kinds, siteOrigin))}</pre>`;
+}
 
 /** Our Markdown section as Telegram lines: tables become "• name: change", headings "» Title". */
 export function addendumPlainText(body: string): string {
@@ -213,6 +286,8 @@ export async function runMidPatchAddendumStep(
     now?: number;
     maxViWrites?: number;
     maxTranslations?: number;
+    /** Buff/nerf classifications per run (one small model call each) */
+    maxKinds?: number;
   }
 ): Promise<AddendumStepResult> {
   const result: AddendumStepResult = { written: [], translated: [], failed: [] };
@@ -239,6 +314,7 @@ export async function runMidPatchAddendumStep(
   // 2. write Vietnamese, 3. translate
   let viBudget = opts.maxViWrites ?? 1;
   let trBudget = opts.maxTranslations ?? 3;
+  let kindsBudget = opts.maxKinds ?? 3;
   // After a quota/overload error no more model calls this run (the next run retries)
   let rateLimited = false;
   for (const [slug, row] of rows) {
@@ -271,6 +347,38 @@ export async function runMidPatchAddendumStep(
         await writeApiSnapshot(db, storeKey(slug), row);
       }
       if (!item.vi) continue;
+      // Buff / nerf per row, for the summary and badges (midpatch-overview.ts). Back-fills old sections too.
+      if (!item.kinds && (item.kindsAttempts ?? 0) < MAX_ATTEMPTS && kindsBudget > 0) {
+        kindsBudget--;
+        try {
+          item.kinds = await classifyAddendumKinds(opts.llm, item);
+          result.written.push(`kinds ${id}`);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          result.failed.push(`kinds ${id}: ${message.slice(0, 300)}`);
+          if (isTransient(message)) {
+            rateLimited = true;
+            break;
+          }
+          item.kindsAttempts = (item.kindsAttempts ?? 0) + 1;
+        }
+        await writeApiSnapshot(db, storeKey(slug), row);
+      }
+      // Its own /news article (card in the list, shareable link, sitemap); the translation step translates it
+      try {
+        const sigBefore = item.articleSig;
+        const published = await publishAddendumArticle(db, slug, item);
+        if (item.articleSig !== sigBefore) await writeApiSnapshot(db, storeKey(slug), row);
+        if (published) {
+          result.written.push(`article ${published.meta.slug}`);
+          const age = (opts.now ?? Date.now()) - Date.parse(published.meta.publishedAt);
+          if (age < SOCIAL_DRAFT_MAX_AGE_MS) {
+            await opts.notify(formatArticleTelegram(published.meta, item.vi.body, item.kinds, opts.siteOrigin)).catch(() => undefined);
+          }
+        }
+      } catch (err) {
+        result.failed.push(`article ${id}: ${(err instanceof Error ? err.message : String(err)).slice(0, 300)}`);
+      }
       for (const lang of TRANSLATED_LANGS) {
         if (trBudget <= 0) break;
         if (item.tr[lang] || (item.trAttempts[lang] ?? 0) >= MAX_ATTEMPTS) continue;

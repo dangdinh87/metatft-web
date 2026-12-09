@@ -720,6 +720,91 @@
   line-height: 1.55;
 }
 
+/* Mid-patch updates (midpatch-overview.ts). Kind colours = the site's delta colours: green buff,
+   red nerf, grey adjusted. Plain coloured text, no boxes (DESIGN.md: no boxed tags). */
+.article-prose .midpatch-timeline {
+  margin: 4px 0 28px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+.article-prose .midpatch-timeline .mp-head {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.article-prose .midpatch-timeline ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.article-prose .midpatch-timeline li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.article-prose .midpatch-timeline a {
+  display: flex;
+  gap: 14px;
+  padding: 7px 0;
+  color: #C9CDD4;
+  font-size: 14px;
+  text-decoration: none;
+}
+.article-prose .midpatch-timeline a:hover .mp-text {
+  color: #F5D388;
+}
+.article-prose .midpatch-timeline .mp-date {
+  flex: none;
+  min-width: 52px;
+  color: #F5A623;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.article-prose .change-summary {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+.article-prose .cs-row {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.article-prose .cs-label {
+  flex: none;
+  min-width: 104px;
+  font-weight: 700;
+}
+.article-prose .cs-names {
+  color: #D5D9E0;
+}
+.article-prose .cs-buff .cs-label,
+.article-prose .ck-buff {
+  color: #34D399;
+}
+.article-prose .cs-nerf .cs-label,
+.article-prose .ck-nerf {
+  color: #FB7185;
+}
+.article-prose .cs-adjust .cs-label,
+.article-prose .ck-adjust {
+  color: #9CA3AF;
+}
+.article-prose .change-kind {
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .article-prose .cs-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
 /* Lite YouTube embed (@[youtube](ID "Title")): thumbnail link, swapped for an iframe on click.
    hqdefault is 4:3 with black bars, so a 16:9 cover crop trims exactly the bars. */
 .article-prose .article-video a {

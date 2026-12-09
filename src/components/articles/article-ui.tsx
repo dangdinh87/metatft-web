@@ -4,9 +4,11 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { articleCategoryLabel, type ArticleMeta } from '../../content/articles/article-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { navigateInApp } from '../assistant/assistant-navigate';
 import { ArticleCover } from './ArticleCover';
+import { formatPatchUpdateDay, usePatchUpdate } from './use-latest-patch-update';
 
 export function useArticleHref() {
   const { locale } = useLanguage();
@@ -32,11 +34,20 @@ export function categoryLabel(meta: Pick<ArticleMeta, 'category'>, locale: strin
 
 export function ArticleMetaLine({ meta, extra }: { meta: ArticleMeta; extra?: ReactNode }) {
   const { locale } = useLanguage();
+  // The live patch's notes got a mid-patch section after publishing: say so on every card of it
+  const { update } = usePatchUpdate();
+  const midPatchDay = update?.kind === 'midpatch' && update.parent === meta.slug ? formatPatchUpdateDay(update, locale) : '';
   return (
     <p className="text-[12px] text-[#848B98]">
       <span className="text-[#9CA3AF]">{categoryLabel(meta, locale)}</span>
       <span aria-hidden> · </span>
       <time dateTime={meta.publishedAt}>{formatArticleDate(meta.publishedAt)}</time>
+      {midPatchDay && (
+        <>
+          <span aria-hidden> · </span>
+          <span className="font-semibold text-[#F5A623]">{tx('Updated {date}', 'Cập nhật {date}', { date: midPatchDay })}</span>
+        </>
+      )}
       {extra}
     </p>
   );

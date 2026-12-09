@@ -6,6 +6,9 @@
 import { tx } from '../../lib/i18n/tx';
 import { ArticleCard, onInAppClick, useArticleHref } from './article-ui';
 import { useAllArticles } from './use-all-articles';
+import { orderDate } from '../../content/articles/articles-index';
+import { orderWithMidPatch } from '../../lib/articles/midpatch-addendum-merge';
+import { usePatchUpdate } from './use-latest-patch-update';
 import type { ArticleMeta } from '../../content/articles/article-types';
 
 /** True for articles about the current set: a 19.x patch, or tagged "Mùa 19". */
@@ -22,6 +25,9 @@ function homeArticles(all: readonly ArticleMeta[]): ArticleMeta[] {
 export function LatestArticlesStrip() {
   const href = useArticleHref();
   const { articles: ARTICLES } = useAllArticles();
+  // Same order as /news: patch notes that just got a mid-patch section count as updated
+  const { update: patchUpdate } = usePatchUpdate();
+  const midPatch = patchUpdate?.kind === 'midpatch' ? patchUpdate : null;
   if (ARTICLES.length === 0) return null;
   return (
     <section className="mt-12 pt-8" aria-labelledby="latest-articles">
@@ -34,7 +40,7 @@ export function LatestArticlesStrip() {
         </a>
       </div>
       <div className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        {homeArticles(ARTICLES).map((a) => (
+        {homeArticles(orderWithMidPatch(ARTICLES, orderDate, midPatch?.slug, midPatch?.at.slice(0, 10))).map((a) => (
           <ArticleCard key={a.slug} meta={a} />
         ))}
       </div>

@@ -61,19 +61,9 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/** "Tộc/Hệ: Thay đổi" → "toc-he-thay-doi" */
-export function headingId(text: string): string {
-  return (
-    text
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .replace(/đ/gi, 'd')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 60) || 'muc'
-  );
-}
+// Tiny on purpose: the site header imports it (mid-patch link) without the whole renderer
+export { headingId } from './heading-id';
+import { headingId } from './heading-id';
 
 /** Only site paths and https links are allowed as targets. */
 function safeHref(raw: string): string | null {
@@ -153,10 +143,46 @@ function chipClass(part: string): string {
   return kind === 'removed' ? 'chip chip-rm' : kind === 'added' ? 'chip chip-add' : 'chip';
 }
 
+/** Buff/nerf/adjust badge the mid-patch merge puts before a row name: "{{kind:nerf:Giảm}} Smeech". */
+const KIND_BADGE = /^\{\{kind:(buff|nerf|adjust):([^{}|]{1,40})\}\}\s*/;
+const KIND_GLYPH: Record<string, string> = { buff: '▲', nerf: '▼', adjust: '◆' };
+
+/**
+ * Directive lines written by midpatch-overview.ts (never by authors):
+ *   {{mp-head|title}} {{mp-item|#anchor|date|summary}}  → the timeline of a patch's small updates
+ *   {{kinds|buff|Tăng|Yone, Lee Sin}}                    → the buff/nerf summary of one small update
+ */
+const DIRECTIVE_LINE = /^\{\{(mp-head|mp-item|kinds)\|([^{}]*)\}\}$/;
+
+function directiveBlock(family: 'mp' | 'kinds', lines: Array<{ name: string; fields: string[] }>): string {
+  if (family === 'kinds') {
+    const rows = lines
+      .filter((l) => KIND_GLYPH[l.fields[0]])
+      .map(
+        ({ fields: [kind, label = '', names = ''] }) =>
+          `<p class="cs-row cs-${kind}"><span class="cs-label"><span aria-hidden="true">${KIND_GLYPH[kind]}</span> ${escapeHtml(label)}</span><span class="cs-names">${escapeHtml(names)}</span></p>`
+      );
+    return rows.length ? `<div class="change-summary">${rows.join('')}</div>` : '';
+  }
+  const head = lines.find((l) => l.name === 'mp-head')?.fields[0] ?? '';
+  const items = lines
+    .filter((l) => l.name === 'mp-item' && /^#[a-z0-9-]{1,80}$/.test(l.fields[0] ?? ''))
+    .map(
+      ({ fields: [anchor, date = '', text = ''] }) =>
+        `<li><a href="${anchor}"><span class="mp-date">${escapeHtml(date)}</span><span class="mp-text">${escapeHtml(text)}</span></a></li>`
+    );
+  if (!items.length) return '';
+  return `<nav class="midpatch-timeline">${head ? `<p class="mp-head">${escapeHtml(head)}</p>` : ''}<ol>${items.join('')}</ol></nav>`;
+}
+
 /** Change list: one row per table row, the change cell split into chips on ";". */
 function changeList(rows: string[][], hasReason: boolean, entityIcon?: RenderOptions['entityIcon']): string {
   const items = rows.map((r) => {
-    const name = r[0] ?? '';
+    const badge = (r[0] ?? '').match(KIND_BADGE);
+    const name = badge ? (r[0] ?? '').slice(badge[0].length) : (r[0] ?? '');
+    const kindTag = badge
+      ? `<span class="change-kind ck-${badge[1]}"><span aria-hidden="true">${KIND_GLYPH[badge[1]]}</span> ${escapeHtml(badge[2].trim())}</span>`
+      : '';
     const icon = entityIcon?.(plain(name));
     const img = icon
       ? `<img class="change-icon" src="${escapeHtml(icon)}" alt="" width="48" height="48" loading="lazy" decoding="async" />`
@@ -169,7 +195,7 @@ function changeList(rows: string[][], hasReason: boolean, entityIcon?: RenderOpt
       .join('');
     const reason = hasReason ? (r[2] ?? '').trim() : '';
     const why = reason && reason !== '—' && reason !== '-' ? `<p class="change-why">${inline(reason)}</p>` : '';
-    return `<li class="change${icon ? ' has-icon' : ''}">${img}<div><p class="change-name">${inline(name)}</p><div class="chips">${chips}</div>${why}</div></li>`;
+    return `<li class="change${icon ? ' has-icon' : ''}${badge ? ` change-${badge[1]}` : ''}">${img}<div><p class="change-name">${inline(name)}${kindTag}</p><div class="chips">${chips}</div>${why}</div></li>`;
   });
   return `<ul class="article-changes">${items.join('')}</ul>`;
 }
@@ -273,6 +299,21 @@ function render(markdown: string): RenderedArticle {
 
     if (!trimmed) {
       flushAll();
+      continue;
+    }
+
+    const directive = trimmed.match(DIRECTIVE_LINE);
+    if (directive) {
+      flushAll();
+      const family = directive[1] === 'kinds' ? 'kinds' : 'mp';
+      const group: Array<{ name: string; fields: string[] }> = [];
+      for (; i < lines.length; i++) {
+        const d = lines[i].trim().match(DIRECTIVE_LINE);
+        if (!d || (d[1] === 'kinds' ? 'kinds' : 'mp') !== family) break;
+        group.push({ name: d[1], fields: d[2].split('|').map((f) => f.trim()) });
+      }
+      i--;
+      html.push(directiveBlock(family, group));
       continue;
     }
 

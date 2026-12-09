@@ -25,10 +25,15 @@ function pageLang(): SiteLang {
 let autoPromise: Promise<ArticleMeta[]> | null = null;
 let autoCache: ArticleMeta[] | null = null;
 
-function loadAutoArticles(): Promise<ArticleMeta[]> {
+let autoFetchedAt = 0;
+
+/** `recheck`: fetch again when the list is over 30 minutes old (a tab left open across a patch). */
+export function loadAutoArticles(recheck = false): Promise<ArticleMeta[]> {
   const lang = pageLang();
+  if (recheck && autoFetchedAt && Date.now() - autoFetchedAt > 30 * 60 * 1000) autoPromise = null;
+  if (!autoPromise) autoFetchedAt = Date.now();
   autoPromise ??= fetch(lang === 'vi' ? '/api/news/articles' : `/api/news/articles?lang=${lang}`)
-    .then((r) => (r.ok ? r.json() : { items: [] }))
+    .then((r) => (r.ok ? (r.json() as Promise<{ items?: ArticleMeta[] }>) : { items: [] }))
     .then((d: { items?: ArticleMeta[] }) => (autoCache = Array.isArray(d.items) ? d.items : []))
     .catch(() => (autoCache = []));
   return autoPromise;

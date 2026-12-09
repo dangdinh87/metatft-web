@@ -11,6 +11,9 @@ import type { SiteLang } from '../../lib/seo/site-config';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { ArticleCover } from './ArticleCover';
 import { useAllArticles } from './use-all-articles';
+import { orderDate } from '../../content/articles/articles-index';
+import { orderWithMidPatch } from '../../lib/articles/midpatch-addendum-merge';
+import { usePatchUpdate } from './use-latest-patch-update';
 import { ArticleCard, ArticleMetaLine, categoryLabel, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
 
 interface OfficialNewsItem {
@@ -56,7 +59,14 @@ export default function NewsListPage() {
     ];
   }, [locale, ARTICLES]);
 
-  const list = filter === 'all' ? ARTICLES : ARTICLES.filter((a) => a.category === filter);
+  // A mid-patch counts as an update: the patch notes that just changed lead the list (and its category)
+  const { update: patchUpdate } = usePatchUpdate();
+  const midPatch = patchUpdate?.kind === 'midpatch' ? patchUpdate : null;
+  const ordered = useMemo(
+    () => orderWithMidPatch(ARTICLES, orderDate, midPatch?.slug, midPatch?.at.slice(0, 10)),
+    [ARTICLES, midPatch]
+  );
+  const list = filter === 'all' ? ordered : ordered.filter((a) => a.category === filter);
   const [hero, ...rest] = list;
 
   return (

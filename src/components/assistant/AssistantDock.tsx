@@ -19,6 +19,7 @@ import { Mascot } from '../common/mascot';
 import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events';
 import type { ReportTarget } from './ReportToTelegramModal';
 import { CommunityInviteBubble, useCommunityInvite } from './community-invite-bubble';
+import { PatchUpdateBubble, usePatchUpdateBubble } from './patch-update-bubble';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
@@ -94,12 +95,20 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
   // Phones: step out of the way while the visitor scrolls down through cards
   const tucked = useTuckedOnScrollDown();
 
+  // A patch / mid-patch the reader has not seen: Choncc shows what changed (buffs, nerfs, fixes). Goes first.
+  const [patchUpdate, closePatchUpdate] = usePatchUpdateBubble(chatOpen || report !== null);
   // First visit: Choncc invites the visitor to the community (Zalo + Discord in Vietnamese, Discord elsewhere). Never over the chat.
-  const [inviteOpen, closeInvite] = useCommunityInvite(chatOpen || report !== null);
+  // One bubble per page load: after the update bubble the invite waits for the next visit
+  const [hadPatchBubble, setHadPatchBubble] = useState(false);
+  useEffect(() => {
+    if (patchUpdate) setHadPatchBubble(true);
+  }, [patchUpdate]);
+  const [inviteOpen, closeInvite] = useCommunityInvite(chatOpen || report !== null || patchUpdate !== null || hadPatchBubble);
 
   const openFromButton = (e: MouseEvent<HTMLButtonElement>) => {
     returnFocusRef.current = e.currentTarget;
     closeInvite();
+    closePatchUpdate();
     setChatDraft('');
     setChatOpen(true);
   };
@@ -124,12 +133,13 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
           <Mascot
             size={68}
             interactive={false}
-            look={inviteOpen && !tucked ? 'up-left' : undefined}
+            look={(inviteOpen || patchUpdate) && !tucked ? 'up-left' : undefined}
             className="pointer-events-none -mx-2.5 -mt-[13px] -mb-[7px]"
           />
         </button>
       )}
 
+      <PatchUpdateBubble update={patchUpdate} hidden={chatOpen || tucked} onClose={closePatchUpdate} />
       <CommunityInviteBubble open={inviteOpen} hidden={chatOpen || tucked} onClose={closeInvite} />
 
       <AnimatePresence>

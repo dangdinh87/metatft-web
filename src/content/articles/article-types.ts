@@ -39,6 +39,12 @@ export interface ArticleMeta {
    * a checked translation in. Hand-written ones list theirs in i18n/index.ts instead.
    */
   langs?: string[];
+  /**
+   * A mid-patch (B/C patch) published as its own article (midpatch-article.ts): the patch notes it
+   * belongs to, Riot's date heading, whether it changed balance (not only bug fixes), and buff/nerf
+   * per change row (added at render time, so translations of the body stay plain Markdown).
+   */
+  midpatch?: { of: string; heading: string; balance: boolean; kinds?: Array<'buff' | 'nerf' | 'adjust'> };
 }
 
 export const ARTICLE_CATEGORY_LABEL: Record<ArticleCategory, { vi: string; en: string }> = {
