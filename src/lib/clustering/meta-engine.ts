@@ -9,6 +9,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
+import { getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, type LevelBoardStat } from './level-boards';
@@ -186,58 +187,6 @@ function inferRegionFromMatchId(matchId: string, fallback: RegionCode = 'VN2'): 
   return parseRegionCode(prefix, fallback) ?? fallback;
 }
 
-interface ArchetypeSignature {
-  comp: MetaComp;
-  unitWeights: Map<string, number>;
-  unitCoords: Map<string, { row: number; col: number }>;
-  activeTraits: Map<string, number>;
-  requiresEmblem: boolean;
-  maxScore: number;
-}
-
-let cachedSignatures: ArchetypeSignature[] | null = null;
-
-function getArchetypeSignatures(): ArchetypeSignature[] {
-  if (cachedSignatures) return cachedSignatures;
-  cachedSignatures = META_COMPS.map((comp) => {
-    const unitWeights = new Map<string, number>();
-    const unitCoords = new Map<string, { row: number; col: number }>();
-    let maxScore = 0;
-
-    for (const u of comp.units) {
-      const ch = champById.get(u.champId);
-      const cost = ch?.cost ?? 2;
-      const isCarryOrTank = u.items.length >= 2 || cost >= 4 || u.stars === 3;
-      const weight = isCarryOrTank ? 3.2 + (u.items.length >= 2 ? 1.0 : 0) : 1.25;
-      unitWeights.set(u.champId, weight);
-      unitCoords.set(u.champId, { row: u.row, col: u.col });
-      maxScore += weight;
-    }
-
-    const synergies = calculateSynergies(comp.units).filter((s) => s.style > 0);
-    const activeTraits = new Map<string, number>();
-    for (const syn of synergies) {
-      activeTraits.set(syn.trait.apiName, syn.count);
-      maxScore += syn.count >= 6 ? 2.2 : 1.0;
-    }
-
-    const requiresEmblem =
-      comp.id.includes('emblem') ||
-      comp.tags.some((t) => t.toLowerCase().includes('ấn')) ||
-      comp.units.some((u) => u.items.some((it) => itemById.get(it)?.category === 'emblem'));
-
-    return {
-      comp,
-      unitWeights,
-      unitCoords,
-      activeTraits,
-      requiresEmblem,
-      maxScore: Math.max(1, maxScore),
-    };
-  });
-  return cachedSignatures;
-}
-
 /** Template units whose name appears in the comp's (vi or en) name: "Pentakill Rock Kayle" → Kayle */
 function unitsNamedIn(comp: MetaComp): Set<string> {
   const names = `${comp.name} ${comp.nameEn ?? ''}`.toLowerCase();
@@ -390,54 +339,11 @@ export function normalizeBoardParticipant(
   for (const t of traits) {
     if (t.style > 0) activeTraitMap.set(t.apiName, t.numUnits);
   }
-  const hasAnyEmblem = coreUnits.some((u) =>
-    u.items.some((it) => itemById.get(it)?.category === 'emblem')
-  );
-
-  // Match against META_COMPS archetypes
-  const signatures = getArchetypeSignatures();
-  let bestSig: ArchetypeSignature | null = null;
-  let bestSim = 0;
-
-  for (const sig of signatures) {
-    if (sig.requiresEmblem && !hasAnyEmblem) {
-      // Allow only if high vertical trait count >= 8 is met anyway
-      const hasVertical8 = Array.from(sig.activeTraits.keys()).some(
-        (tid) => (activeTraitMap.get(tid) ?? 0) >= 8
-      );
-      if (!hasVertical8) continue;
-    }
-
-    let score = 0;
-    let matchedUnits = 0;
-    for (const u of coreUnits) {
-      const w = sig.unitWeights.get(u.champId);
-      if (w) {
-        matchedUnits += 1;
-        score += w;
-        if (w >= 3 && (u.items.length >= 2 || u.stars === 3)) {
-          score += 0.9;
-        }
-      }
-    }
-    if (matchedUnits < 3) continue;
-
-    for (const [tid, archCount] of sig.activeTraits.entries()) {
-      const boardCount = activeTraitMap.get(tid) ?? 0;
-      if (boardCount > 0) {
-        score += archCount >= 6 && boardCount >= 6 ? 2.2 : 0.95;
-      }
-    }
-
-    const sim = score / sig.maxScore;
-    if (sim > bestSim) {
-      bestSim = sim;
-      bestSig = sig;
-    }
-  }
+  // Match against META_COMPS archetypes (carry-aware: archetype-signature-match.ts)
+  const { sig: bestSig, sim: bestSim } = matchArchetype(coreUnits, activeTraitMap, getArchetypeSignatures());
 
   let clusterId: string;
-  if (bestSig && bestSim >= 0.43) {
+  if (bestSig && bestSim >= MATCH_THRESHOLD) {
     clusterId = bestSig.comp.id;
   } else {
     const sortedCarries = [...coreUnits].sort(
@@ -462,7 +368,7 @@ export function normalizeBoardParticipant(
   // Suggested 4x7 layout for board display. Riot's match API has no board positions, so these are heuristic, never observed
   const occupied = new Set<string>();
   const mirrorBoard = (deterministicHash(`${matchSeed}:${p.puuid}`) & 1) === 1;
-  const matchedCoords = bestSim >= 0.43 && bestSig ? bestSig.unitCoords : null;
+  const matchedCoords = bestSim >= MATCH_THRESHOLD && bestSig ? bestSig.unitCoords : null;
 
   const takeCell = (preferredRow: number, preferredCol: number): { row: number; col: number } => {
     const col = mirrorBoard ? 6 - preferredCol : preferredCol;

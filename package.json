@@ -44,6 +44,8 @@
     "test:comp-guide-facts": "esbuild scripts/test-comp-guide-facts.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-comp-guide-facts.mjs && node --test .cache/test-comp-guide-facts.mjs",
     "test:lobby-signals": "esbuild scripts/test-lobby-signals.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-lobby-signals.mjs && node --test .cache/test-lobby-signals.mjs",
     "test:board-codec": "esbuild scripts/test-board-codec.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-board-codec.mjs && node --test .cache/test-board-codec.mjs",
+    "test:carry-cluster-match": "esbuild scripts/test-carry-cluster-match.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-carry-cluster-match.mjs && node --test .cache/test-carry-cluster-match.mjs",
+    "replay:carry-clusters": "esbuild scripts/replay-carry-clusters.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/replay-carry-clusters.mjs && node .cache/replay-carry-clusters.mjs",
     "test:d1-schema-gate": "esbuild scripts/test-d1-schema-gate.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-d1-schema-gate.mjs && node --test .cache/test-d1-schema-gate.mjs",
     "test:level-tab": "esbuild scripts/test-level-tab-stats.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-level-tab-stats.mjs && node --test .cache/test-level-tab-stats.mjs",
     "test:lone-unit": "esbuild scripts/test-lone-unit-positioning.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-lone-unit-positioning.mjs && node --test .cache/test-lone-unit-positioning.mjs",
