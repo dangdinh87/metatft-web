@@ -141,6 +141,10 @@ export interface WorkerEnv {
   WORKERS_AI_ARTICLE_MODEL?: string;
   /** '1' = let the news cron fall back to Workers AI when Gemini fails (off: shared neuron allowance) */
   ARTICLE_WORKERS_AI?: string;
+  /** VietAPI key (same account as cv-app): news cron fallback after Gemini */
+  VIETAPI_KEY?: string;
+  /** VietAPI model override for the news cron (default deepseek-v4-flash) */
+  VIETAPI_ARTICLE_MODEL?: string;
   /** Optional chat model override; comma-separated chain (default gemini-3.8-flash → gemini-2.5-flash). */
   GEMINI_CHAT_MODEL?: string;
   /** Cloudflare Workers AI for the assistant (same vars as Anfield Daily; wrangler secret put …). */
@@ -1000,14 +1004,16 @@ app.post('/api/ai/leak-finder', async (c) => {
 
 /** Model config for article jobs: Gemini (free) first, Workers AI on the assistant's account as fallback. */
 /**
- * Model for the news cron (articles, mid-patch sections, translations): Gemini only by default. The
- * Workers AI fallback (DeepSeek) spends the account's shared 10k-neuron daily allowance that cv-app
- * also uses (Định 09/12/2026), and news can wait: a Gemini quota error (429) just stops the run and the
- * next tick retries without spending an attempt. ARTICLE_WORKERS_AI=1 turns the fallback back on.
+ * Model for the news cron (articles, mid-patch sections, translations): Gemini, then VietAPI's DeepSeek
+ * when VIETAPI_KEY is set (Định 09/12/2026: "dùng vietapi trên cv-app"). The Workers AI fallback spends
+ * the account's shared 10k-neuron daily allowance that cv-app also uses, so it is off unless
+ * ARTICLE_WORKERS_AI=1. When every provider is out of quota the run stops and the next tick retries.
  */
 function articleLlm(env: WorkerEnv): ArticleLlmConfig {
   return {
     geminiKey: env.GEMINI_API_KEY?.trim() || undefined,
+    // Paid but cheap fallback after Gemini (cv-app's VietAPI account): no Cloudflare neurons
+    vietapi: env.VIETAPI_KEY?.trim() ? { key: env.VIETAPI_KEY, model: env.VIETAPI_ARTICLE_MODEL } : undefined,
     workersAi: env.ARTICLE_WORKERS_AI !== '1' ? undefined : {
       accountId: env.CF_AIG_ACCOUNT_ID,
       token: env.CF_AIG_TOKEN,

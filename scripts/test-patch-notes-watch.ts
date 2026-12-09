@@ -459,3 +459,34 @@ test('mid-patch cover art: two buffed + one nerfed champion, else champions the 
   assert.equal(coverArtUrls({ midpatch: { of: 'p', heading: 'h', balance: true, art: ['A'] } }), undefined);
   assert.equal(coverArtUrls({}), undefined);
 });
+
+test('news model: Gemini, then VietAPI; transient only when every provider was out of quota', async () => {
+  const { callArticleLlm, isTransientLlmError } = await import('../src/lib/articles/article-llm');
+  const realFetch = globalThis.fetch;
+  const calls: string[] = [];
+  const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  let vietStatus = 200;
+  globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+    const u = String(url);
+    calls.push(u.includes('vietapi') ? `viet:${JSON.parse(String(init?.body)).model}` : u.includes('googleapis') ? 'gemini' : 'other');
+    if (u.includes('googleapis')) return reply(429, { error: { message: 'quota' } });
+    if (u.includes('vietapi')) return vietStatus === 200 ? reply(200, { choices: [{ message: { content: '{"ok":1}' }, finish_reason: 'stop' }] }) : reply(vietStatus, { error: { message: 'bad' } });
+    return reply(500, {});
+  }) as typeof fetch;
+  try {
+    const cfg = { geminiKey: 'g', vietapi: { key: 'v' } };
+    assert.equal(await callArticleLlm(cfg, 's', 'u'), '{"ok":1}');
+    assert.deepEqual(calls, ['gemini', 'gemini', 'gemini', 'viet:deepseek-v4-flash']);
+    // Gemini out of quota + VietAPI real error: a failure (else the paid fallback is retried forever)
+    vietStatus = 400;
+    const err1 = await callArticleLlm(cfg, 's', 'u').catch((e: Error) => e.message);
+    assert.equal(isTransientLlmError(err1), false);
+    // Everyone out of quota: transient, the next tick retries
+    vietStatus = 429;
+    const err2 = await callArticleLlm(cfg, 's', 'u').catch((e: Error) => e.message);
+    assert.equal(isTransientLlmError(err2), true);
+    assert.equal(isTransientLlmError('model returned invalid JSON'), false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

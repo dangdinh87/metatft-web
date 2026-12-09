@@ -17,7 +17,15 @@ export interface ArticleLlmConfig {
   /** accountId + token (+ gatewayId); `model` here is the comma-separated article model override */
   workersAi?: WorkersAiConfig;
   geminiKey?: string;
+  /** VietAPI (the proxy cv-app uses): paid fallback after Gemini, ~0.3 credit per million tokens */
+  vietapi?: { key?: string; model?: string };
 }
+
+/** VietAPI model after Gemini (cv-app's price table: deepseek-v4-flash 0.3 credit/1M tokens). */
+export const ARTICLE_VIETAPI_MODEL = 'deepseek-v4-flash';
+const VIETAPI_BASE = 'https://api.vietapi.tech/v1';
+/** deepseek-v4 thinks before answering and that counts against max_tokens (cv-app, 29/09/2026). */
+const VIETAPI_REASONING_ALLOWANCE = 12_000;
 
 export interface ArticleLlmCallOptions {
   temperature?: number;
@@ -31,10 +39,20 @@ export interface ArticleLlmCallOptions {
  * attempt is spent and the run stops; the next cron tick retries. Matters since the news cron is
  * Gemini-only (no Workers AI fallback by default).
  */
-export const isTransientLlmError = (message: string) => /\b(429|503)\b|location is not supported/i.test(message);
+const TRANSIENT = /\b(429|503)\b|location is not supported/i;
+/**
+ * With fallbacks, "LLM failed: a; b; c" is transient only when EVERY provider failed that way: a
+ * Gemini 429 next to a real VietAPI error must count as a failure, or the paid fallback would be
+ * called again every 10 minutes forever.
+ */
+export function isTransientLlmError(message: string): boolean {
+  const failed = /^LLM failed: (.*)$/s.exec(message);
+  const parts = failed ? failed[1].split('; ').filter(Boolean) : [message];
+  return parts.length > 0 && parts.every((p) => TRANSIENT.test(p));
+}
 
 export function isArticleLlmConfigured(cfg: ArticleLlmConfig | undefined): boolean {
-  return Boolean((cfg?.workersAi?.accountId?.trim() && cfg.workersAi.token?.trim()) || cfg?.geminiKey?.trim());
+  return Boolean((cfg?.workersAi?.accountId?.trim() && cfg.workersAi.token?.trim()) || cfg?.geminiKey?.trim() || cfg?.vietapi?.key?.trim());
 }
 
 /** Google's or Cloudflare's own reason from an error body, short. */
@@ -55,6 +73,37 @@ async function withTimeout<T>(ms: number, run: (signal: AbortSignal) => Promise<
 
 interface ChatCompletion {
   choices?: Array<{ message?: { content?: string | null }; finish_reason?: string | null }>;
+}
+
+/** OpenAI-style chat completion on VietAPI, JSON mode (same request as cv-app's cv-model-request.ts). */
+async function callVietApi(key: string, model: string, system: string, user: string, opts: ArticleLlmCallOptions): Promise<string> {
+  return withTimeout(opts.timeoutMs ?? 150_000, async (signal) => {
+    const res = await fetch(`${VIETAPI_BASE}/chat/completions`, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+        temperature: opts.temperature ?? 0.5,
+        max_tokens: (opts.maxOutputTokens ?? 16_000) + VIETAPI_REASONING_ALLOWANCE,
+        response_format: { type: 'json_object' },
+      }),
+    });
+    if (!res.ok) {
+      const reason = await reasonOf(res);
+      throw new Error(`${res.status}${reason ? ` (${reason})` : ''}`);
+    }
+    const data = (await res.json()) as ChatCompletion;
+    const choice = data.choices?.[0];
+    const text = choice?.message?.content?.trim() ?? '';
+    if (choice?.finish_reason === 'length') throw new Error('answer cut off (max tokens)');
+    if (!text) throw new Error('empty answer');
+    return text;
+  });
 }
 
 async function callWorkersAi(cfg: WorkersAiConfig, model: string, system: string, user: string, opts: ArticleLlmCallOptions): Promise<string> {
@@ -146,6 +195,15 @@ export async function callArticleLlm(cfg: ArticleLlmConfig, system: string, user
       } catch (err) {
         errors.push(`${model} ${err instanceof Error ? err.message : String(err)}`);
       }
+    }
+  }
+  const vietKey = cfg.vietapi?.key?.trim();
+  if (vietKey) {
+    const model = cfg.vietapi?.model?.trim() || ARTICLE_VIETAPI_MODEL;
+    try {
+      return await callVietApi(vietKey, model, system, user, opts);
+    } catch (err) {
+      errors.push(`vietapi:${model} ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   const wai = cfg.workersAi;
