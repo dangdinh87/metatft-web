@@ -213,14 +213,16 @@ export async function runRebuildSchedule(
   return { done, failed, stale };
 }
 
-export const RAW_KEEP_DAYS = 2;
+/** Raw Riot payloads (stored player profiles read them; older games cost a Riot dev-key request) */
+export const RAW_KEEP_DAYS = 3;
 /**
  * Detailed boards kept this long (storage: ~22 KB a match; season totals live on in comp_day_stats).
- * 7 → 3 (09/12, "small site"): a rebuild reads at most the 2,000 latest matches of a server
- * (ANALYSIS_BOARD_LIMIT) and the smallest server (OC1) still ingests ~1,700 a day, so 3 days keep
- * ≥ 2.5× what any tier list reads; the sitemap's 100 most active players have ≥ 5 games in far less.
+ * 7 → 3 → 5 (09/12): the ALL tier list only reads the 2,000 latest matches a server, but the detail
+ * blocks of the top brackets (Master 3.6k / GM 642 / Challenger 15 matches GLOBAL over 7 days) and
+ * player pages + the player sitemap read every stored match, so 3 days cut them by ~55%. D1's file
+ * never shrinks, so a shorter window saved no storage money.
  */
-export const RETENTION_DAYS = 3;
+export const RETENTION_DAYS = 5;
 /**
  * 1,000 a tick ≈ 144k a day against ~28k matches crossing the 3-day line. 300 (≈ 43k) left an 8k backlog
  * shrinking ~300 an hour on 08/12. Writes only happen for rows that still hold a payload.
