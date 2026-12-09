@@ -281,7 +281,8 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     url.searchParams.delete('build');
     url.searchParams.delete('title');
   }
-  if (state.tab !== 'comps') url.searchParams.delete('comp');
+  // ?comp= opens a comp in the list; on a comp page the path already names it (the link was the id twice)
+  if (state.tab !== 'comps' || state.detail) url.searchParams.delete('comp');
   if (state.tab !== 'rollAcademy' || state.detail) {
     for (const key of ROLL_ACADEMY_PARAMS) url.searchParams.delete(key);
   }

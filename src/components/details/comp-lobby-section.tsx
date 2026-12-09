@@ -65,10 +65,11 @@ const MatchupList: React.FC<{
   );
 };
 
-export const CompLobbySection: React.FC<{ comp: MetaComp; comps: MetaComp[]; nameOf: (c: MetaComp) => string }> = ({
+export const CompLobbySection: React.FC<{ comp: MetaComp; comps: MetaComp[]; nameOf: (c: MetaComp) => string; flat?: boolean }> = ({
   comp,
   comps,
   nameOf,
+  flat = false,
 }) => {
   const { lang } = useLanguage();
   const compsById = React.useMemo(() => new Map(comps.map((c) => [c.id, c])), [comps]);
@@ -79,7 +80,7 @@ export const CompLobbySection: React.FC<{ comp: MetaComp; comps: MetaComp[]; nam
 
   const cost = c ? c.avgContested - c.avgAlone : 0;
   return (
-    <section className={CARD}>
+    <section className={flat ? '' : CARD}>
       <SectionHead
         lang={lang}
         title={tx('Contest and matchups', 'Tranh bài và đối thủ')}

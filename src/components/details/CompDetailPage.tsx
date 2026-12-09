@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { CompItemBoostsSection } from '../comps/comp-item-boosts-ui';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
 import { useIsPhone } from '../../lib/ui/use-is-phone';
@@ -21,78 +20,42 @@ import { buildRollAcademyLink } from '../../lib/seo/roll-academy-link';
 import type {
   BoardUnit,
   Champion,
-  ItemComboStat,
   MetaComp,
-  TftItem,
 } from '../../types/tft';
 import { buildOgImageUrl, fetchMetaComps } from '../../utils/apiClient';
 import { encodeBoardState, encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
-import { EntityLink } from '../common/EntityLink';
-import { ItemIcon, type ItemIconProps } from '../common/ItemIcon';
 import { TftGoldCoinIcon, TftStatIcon } from '../common/TftIcons';
 import { CheckIcon, ChevronIcon, CloseIcon, CopyIcon, ImportIcon } from '../common/ui-icons';
-import { HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
+import { HintTooltip } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import {
   AP_CORE_ITEM_IDS,
-  compCarouselPriority,
   compCoreRoles,
-  PURE_TANK_ITEM_IDS,
-  suggestCarryAltItems,
-  suggestTankAltItems,
 } from '../comps/ItemBagOptimizer';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
-import { PlaceDelta } from '../primitives/PlaceDelta';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
-import { placeColor, deltaColor, EstimatedTag, PlaceBars, SectionHead, StatBlock } from './detail-ui';
+import { placeColor, EstimatedTag, PlaceBars, SectionHead, StatBlock } from './detail-ui';
 import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
 import { hasObservedSample } from '../../lib/observed-stats';
-import { getLevelSteps, levelStepLabel, sortUnitsCarryFirst, suggestLv9CapUnits } from '../comps/comp-detail-data';
+import { buildCompItemDeltas, getLevelSteps, levelStepLabel, sortUnitsCarryFirst, suggestLv9CapUnits } from '../comps/comp-detail-data';
 import { FittedTraitRow } from '../comps/fitted-trait-row';
 import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
-import { CompAugmentList, CompEndLevels, CompGamePlan, CompStarTable } from './comp-guide-sections';
+import { CompAugmentList, CompGamePlan, CompStarTable } from './comp-guide-sections';
 import { CompLevelBoardsSection } from './comp-level-boards-section';
 import { CompLobbySection } from './comp-lobby-section';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
+import { CompPageTabs } from './comp-page-tabs';
+import { CompItemsPanel } from '../comps/comp-items-panel';
+import { buildCarouselPlan, buildCompItemHolders } from '../comps/comp-item-holders';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
-
-/**
- * Item icon as a crawlable link to the item page. The tooltip trigger wraps the anchor (not the
- * other way round) so clicks inside the portaled tooltip don't bubble into the link.
- */
-const ItemIconLink: React.FC<{ itemId: string; size?: ItemIconProps['size'] }> = ({ itemId, size }) =>
-  itemById.has(itemId) ? (
-    <ItemTooltipTrigger itemId={itemId}>
-      <EntityLink kind="item" id={itemId} className="inline-flex shrink-0">
-        <ItemIcon
-          itemId={itemId}
-          size={size}
-          showTooltip={false}
-          className="cursor-pointer"
-        />
-      </EntityLink>
-    </ItemTooltipTrigger>
-  ) : null;
-
-interface CompRoleAssignment {
-  roleTitle: string;
-  /** Carousel weight of this holder's items: main carry 3, main tank 2, others 1 */
-  weight: number;
-  unit: BoardUnit;
-  champ: Champion;
-  bisCombos: ItemComboStat[];
-  /** Comp's listed items, shown without numbers when no builds were observed */
-  bisGuideItems: string[];
-  replacements: TftItem[];
-}
 
 interface EconomyCheckpoint {
   /** A stage such as '3-2' (from the comp's own plan, so any stage, not a fixed set) */
@@ -119,10 +82,8 @@ const fitsMidgame = (champId: string) => {
 };
 
 // Flat UI: blocks are separated by fill and small gaps, never by neutral borders or shadows.
-const CARD = 'rounded-[10px] bg-[#181B22] p-4';
 const WELL = 'rounded-[8px] bg-[#111318]';
 const SECTION_TITLE = 'text-[13px] font-semibold leading-tight text-[#F3F4F6]';
-const LABEL = 'text-[11px] text-[#8B919C]';
 const BTN =
   'h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-xs font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer';
 const BTN_PRIMARY =
@@ -147,19 +108,6 @@ const MonoNums: React.FC<{ text: string }> = ({ text }) => (
       )
     )}
   </>
-);
-
-/** Collapsed-by-default block for secondary info. */
-const Fold: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <details className="group rounded-[10px] bg-[#181B22]">
-    <summary
-      className={`flex cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] px-4 py-3 ${SECTION_TITLE} [&::-webkit-details-marker]:hidden`}
-    >
-      {title}
-      <ChevronIcon direction="down" className="h-3.5 w-3.5 text-[#8B919C] group-open:rotate-180" />
-    </summary>
-    <div className="px-4 pb-4">{children}</div>
-  </details>
 );
 
 /** Share image preview, opened from the Share action so it stays out of the page flow. */
@@ -484,37 +432,6 @@ function buildThreeStageBoards(comp: MetaComp): {
   };
 }
 
-/** "12%" / "<1%": a build's share of the boards it was counted in */
-function shareLabel(games: number, base: number): string {
-  const pct = (games / Math.max(1, base)) * 100;
-  return pct < 1 ? '<1%' : `${Math.round(pct)}%`;
-}
-
-/** Observed builds for a unit exactly as sampled; falls back to the comp's listed items (no numbers). */
-function buildUnitBisTrios(
-  comp: MetaComp,
-  unit: BoardUnit
-): { bisCombos: ItemComboStat[]; bisGuideItems: string[] } {
-  const known = (ids: string[]) =>
-    ids.map(resolveCanonicalItemId).filter((id) => itemById.has(id));
-  const bisCombos: ItemComboStat[] = [];
-  const observed = hasObservedSample(comp) ? comp.bisDeltas?.[unit.champId] ?? [] : [];
-  // Full 3-item builds first (a 2-item entry is a build caught half-way), then the rest; a build seen on
-  // fewer than 3 boards is noise ("5.38 ▼1.29" off two games) unless nothing better exists
-  const ordered = [...observed].sort((a, b) => Number(b.items.length >= 3) - Number(a.items.length >= 3));
-  // Past the first, a build needs 1% of the analysed boards (and at least 3): "1.33 ▲3.14" off three
-  // games on a unit that rarely holds items is noise, not a build
-  const minGames = Math.max(3, Math.round((comp.analysedBoards ?? 0) * 0.01));
-  for (const entry of ordered) {
-    const items = known(entry.items);
-    if (items.length === 0) continue;
-    if (entry.games < minGames && bisCombos.length > 0) continue;
-    bisCombos.push({ ...entry, items });
-    if (bisCombos.length >= 3) break;
-  }
-  return { bisCombos, bisGuideItems: bisCombos.length === 0 ? known(unit.items) : [] };
-}
-
 function buildScoutingMatchupChecklist(
   comp: MetaComp,
   carryChamp: Champion | undefined,
@@ -647,7 +564,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const handleCopyShareUrl = useCallback(async () => {
     if (!comp || typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    url.searchParams.set('comp', comp.id);
+    // The path already names the comp: a ?comp= copy only made the link twice as long
+    url.searchParams.delete('comp');
     if (!(await copyText(url.toString()))) return;
     setLinkCopied(true);
     window.setTimeout(() => setLinkCopied(false), 2000);
@@ -717,44 +635,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     [finalSynergies]
   );
 
-  // One row per unit that really holds items on this comp's boards (the lineup's items come from them):
-  // main carry, main tank, then the other holders. A unit without items is not an item row.
-  const roleMatrixRows = useMemo((): CompRoleAssignment[] => {
-    if (!comp) return [];
-    const carryId = coreRoles.primaryCarry?.champId;
-    const tankId = coreRoles.primaryTank?.champId;
-    const holders = comp.units
-      .filter((u) => u.items.length > 0 && champById.has(u.champId))
-      .sort((a, b) => {
-        const rank = (u: BoardUnit) => (u.champId === carryId ? 0 : u.champId === tankId ? 1 : 2);
-        return (
-          rank(a) - rank(b) ||
-          b.items.length - a.items.length ||
-          (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0)
-        );
-      });
-    return holders.map((unit) => {
-      const champ = champById.get(unit.champId)!;
-      const isCarry = unit.champId === carryId;
-      const isTank = unit.champId === tankId;
-      const tanky = isTank || champ.role === 'Tank' || unit.items.every((id) => PURE_TANK_ITEM_IDS.has(resolveCanonicalItemId(id)));
-      return {
-        roleTitle: isCarry
-          ? tx('Primary carry', 'Chủ lực chính')
-          : isTank
-            ? tx('Main tank', 'Chống chịu chính')
-            : tanky
-              ? tx('Second tank', 'Chống chịu phụ')
-              : tx('Second carry', 'Phụ sát thương'),
-        weight: isCarry ? 3 : isTank ? 2 : 1,
-        unit,
-        champ,
-        ...buildUnitBisTrios(comp, unit),
-        replacements: tanky ? suggestTankAltItems(unit, 4) : suggestCarryAltItems(unit, champ, 4),
-      };
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
-  }, [comp, coreRoles, lang]);
+  // Item holders and builds: one source with the comp drawer's "Trang bị" tab (comp-item-holders.ts)
+  const itemHolders = useMemo(() => (comp ? buildCompItemHolders(comp) : []), [comp]);
+  const itemDeltaRows = useMemo(() => (comp ? buildCompItemDeltas(comp) : []), [comp]);
 
   // One leveling source with the comp drawer: the comp's plan + template lines + the level most games end at
   const checkpoints = useMemo(
@@ -810,28 +693,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     return current && !top.includes(current) ? [...top, current] : top;
   }, [comps, comp]);
 
-  // Carousel order: the components the holders' real items are built from (main carry first), each with
-  // the finished items of this comp it goes into. The guide's list only when no holder has items.
-  const carouselPlan = useMemo(() => {
-    if (!comp) return [];
-    const plan: Array<{ itemId: string; buildsInto: string[] }> = [];
-    for (const rawId of compCarouselPriority(comp)) {
-      const normId = resolveCanonicalItemId(rawId);
-      const item = itemById.get(normId);
-      if (!item) continue;
-      const buildsInto: string[] = [];
-      for (const u of comp.units) {
-        for (const eqRaw of u.items) {
-          const eq = itemById.get(resolveCanonicalItemId(eqRaw));
-          if (eq && eq.composition.map(resolveCanonicalItemId).includes(normId) && !buildsInto.includes(eq.apiName)) {
-            buildsInto.push(eq.apiName);
-          }
-        }
-      }
-      plan.push({ itemId: item.apiName, buildsInto: buildsInto.slice(0, 3) });
-    }
-    return plan;
-  }, [comp]);
+  const carouselPlan = useMemo(() => (comp ? buildCarouselPlan(comp) : []), [comp]);
 
   const stageBoardGoldCost = useMemo(
     () => calculateBoardGoldCost(displayedBoard),
@@ -1130,206 +992,117 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         <CompLevelBoardsSection comp={comp} carryId={coreRoles.primaryCarry?.champId} onOpenInBuilder={onOpenInBuilder} />
       )}
 
-      {/* Items per carry, then the carousel order */}
-      {(roleMatrixRows.length > 0 || carouselPlan.length > 0) && (
-        <section className={CARD}>
-          <SectionHead lang={lang} title={tx('Items by unit', 'Trang bị theo tướng')} />
-          {roleMatrixRows.length > 0 && (
-            <div className="mt-3 space-y-1.5">
-              {roleMatrixRows.map((row) => (
-                <div
-                  key={row.unit.champId}
-                  className={`${WELL} grid gap-x-5 gap-y-2 p-2 sm:grid-cols-[180px_minmax(0,1fr)] sm:items-center`}
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <ChampPortrait champId={row.unit.champId} stars={row.unit.stars} size="xs" />
-                    <div className="min-w-0">
-                      <EntityLink
-                        kind="unit"
-                        id={row.unit.champId}
-                        className="block cursor-pointer truncate text-[13px] font-semibold text-[#F3F4F6] hover:text-white"
+      {/* The rest of the guide in tabs (09/12/2026: ten stacked sections were ~3,900px and hard to follow) */}
+      <CompPageTabs
+        ariaLabel={tx('Comp guide', 'Hướng dẫn đội hình')}
+        tabs={[
+          {
+            id: 'items',
+            label: tx('Items', 'Trang bị'),
+            content: (
+              <CompItemsPanel comp={comp} holders={itemHolders} itemDeltaRows={itemDeltaRows} carousel={carouselPlan} />
+            ),
+          },
+          {
+            id: 'plan',
+            label: tx('How to play', 'Cách chơi'),
+            content: (
+              <div className="space-y-6">
+                {/* Leveling plan as a short stage timeline; the action text sits in each tile's hint */}
+                <div>
+                  <SectionHead lang={lang} title={tx('Leveling plan', 'Lộ trình lên cấp')} estimated />
+                  <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
+                    {checkpoints.map((cp) => (
+                      <HintTooltip
+                        key={cp.stage}
+                        className="block"
+                        title={tx('Stage {stage}', 'Vòng {stage}', { stage: cp.stage })}
+                        text={cp.action}
                       >
-                        {locName(row.champ)}
-                      </EntityLink>
-                      <div className="text-[11px] text-[#8B919C]">{row.roleTitle}</div>
-                    </div>
+                        <div tabIndex={0} className={`${WELL} cursor-help space-y-0.5 px-2.5 py-2 text-[12px]`}>
+                          <div className="font-mono-num text-[13px] font-semibold text-[#F3F4F6]">{cp.stage}</div>
+                          <div className="text-[#E5E7EB]">
+                            <MonoNums text={cp.level} />
+                          </div>
+                          {cp.goldFloor && (
+                            <div className="text-[#F5A623]">
+                              <MonoNums text={cp.goldFloor} />
+                            </div>
+                          )}
+                          {cp.safeHp && (
+                            <div className="inline-flex items-center gap-1 text-[#E5E7EB]">
+                              <TftStatIcon stat="hp" className="h-3 w-3" />
+                              <MonoNums text={cp.safeHp} />
+                            </div>
+                          )}
+                        </div>
+                      </HintTooltip>
+                    ))}
                   </div>
-
-                  <div className="flex min-w-0 flex-wrap items-center gap-x-10 gap-y-2">
-                    <div className="space-y-1.5">
-                      {row.bisCombos.length === 0 && row.bisGuideItems.length === 0 && <Dash />}
-                      {row.bisGuideItems.length > 0 && (
-                        <div className="flex items-center gap-1">
-                          {row.bisGuideItems.map((iid, slotIdx) => (
-                            <ItemIconLink key={`${iid}-${slotIdx}`} itemId={iid} size="sm" />
-                          ))}
-                        </div>
-                      )}
-                      {row.bisCombos.map((combo, cIdx) => (
-                        <div key={cIdx} className="flex items-center gap-3">
-                          <div className="flex items-center gap-1">
-                            {combo.items.map((iid, slotIdx) => (
-                              <ItemIconLink key={`${iid}-${slotIdx}`} itemId={iid} size="sm" />
-                            ))}
-                          </div>
-                          <div className="flex shrink-0 items-center gap-2.5 text-xs">
-                            <span
-                              className="w-9 text-right font-mono-num font-semibold"
-                              style={{ color: placeColor(combo.avgPlace) }}
-                              title={tx('Avg place with this build', 'Hạng TB với bộ đồ này')}
-                            >
-                              {combo.avgPlace.toFixed(2)}
-                            </span>
-                            <span
-                              className="w-12 font-semibold"
-                              style={{ color: deltaColor(combo.placeDelta) }}
-                              title={tx('Change vs the comp average', 'Chênh lệch so với TB đội hình')}
-                            >
-                              <PlaceDelta delta={combo.placeDelta} />
-                            </span>
-                            {(comp.analysedBoards ?? comp.gamesSampled ?? 0) > 0 && (
-                              <span
-                                className="w-10 text-right font-mono-num text-[#8B919C]"
-                                title={tx('Share of this comp\'s games with this build', 'Tỉ lệ trận của đội hình dùng bộ đồ này')}
-                              >
-                                {shareLabel(combo.games, comp.analysedBoards ?? comp.gamesSampled ?? 1)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {row.replacements.length > 0 && (
-                      <div className="flex items-center gap-2">
-                        <span className={LABEL}>{tx('Swap', 'Thay thế')}</span>
-                        <div className="flex items-center gap-1">
-                          {row.replacements.map((alt) => (
-                            <ItemIconLink key={alt.apiName} itemId={alt.apiName} size="xs" />
-                          ))}
-                        </div>
+                </div>
+                {/* Units added past the lineup already sit under the board: not repeated here */}
+                <CompGamePlan
+                  comp={comp}
+                  whenToPlay={localized.whenToPlay}
+                  notes={localized.guide.filter((line) => !isGeneratedGuideLine(line))}
+                  capUnits={[]}
+                  flat
+                />
+                <CompAugmentList comp={comp} activeTraitIds={activeTraitIds} flat />
+              </div>
+            ),
+          },
+          ...(observed
+            ? [
+                {
+                  id: 'stars',
+                  label: tx('Units & stars', 'Tướng & sao'),
+                  content: <CompStarTable comp={comp} flat />,
+                },
+              ]
+            : []),
+          {
+            id: 'matchups',
+            label: tx('Matchups', 'Đối thủ'),
+            content: (
+              <div className="space-y-6">
+                {observed && (
+                  <CompLobbySection comp={comp} comps={comps} nameOf={(c) => getCompLocalizedBundle(c, lang).name} flat />
+                )}
+                {placeBuckets && (
+                  <div>
+                    <SectionHead lang={lang} title={tx('Placement spread', 'Phân bố hạng')} />
+                    <div className="mt-3 max-w-[420px]">
+                      <PlaceBars hist={placeBuckets} />
+                      <div className="mt-1 grid grid-cols-8 gap-1.5 text-center font-mono-num text-[11px] text-[#D1D5DB]">
+                        {placeBuckets.map((pct, idx) => (
+                          <span key={idx}>{pct.toFixed(0)}%</span>
+                        ))}
                       </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {carouselPlan.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className={`${LABEL} mr-1`}>{tx('Carousel', 'Đi chợ')}</span>
-              {carouselPlan.map(({ itemId, buildsInto }, idx) => (
-                <span key={itemId} className={`${WELL} inline-flex items-center gap-1.5 py-1 pl-2 pr-1.5`}>
-                  <span className="font-mono-num text-[11px] text-[#8B919C]">{idx + 1}</span>
-                  <ItemIconLink itemId={itemId} size="sm" />
-                  {buildsInto.length > 0 && (
-                    <>
-                      <ChevronIcon direction="right" className="h-3 w-3 text-[#848B98]" />
-                      {buildsInto.map((bid) => (
-                        <ItemIconLink key={bid} itemId={bid} size="xs" />
-                      ))}
-                    </>
-                  )}
-                </span>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* How to play (facts from ranked boards + the guide's own lines) beside the units' star levels;
-          either one alone takes the full width */}
-      <div className="grid items-start gap-3 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2">
-        <div className="space-y-3">
-          <CompGamePlan
-            comp={comp}
-            whenToPlay={localized.whenToPlay}
-            notes={localized.guide.filter((line) => !isGeneratedGuideLine(line))}
-            capUnits={lv9CapUnits}
-          />
-          {/* The comp's augments (guide picks + its traits' and units' augments) */}
-          <CompAugmentList comp={comp} activeTraitIds={activeTraitIds} singleColumn={observed} />
-        </div>
-        {observed && <CompStarTable comp={comp} />}
-      </div>
-
-      {/* Items whose ranked boards place clearly better: "+1 bậc khi có X" */}
-      <CompItemBoostsSection comp={comp} className={CARD} />
-
-      {/* Contest rate and matchups, from the comp's ranked lobbies */}
-      {observed && (
-        <CompLobbySection comp={comp} comps={comps} nameOf={(c) => getCompLocalizedBundle(c, lang).name} />
-      )}
-
-      {/* Leveling plan as a short stage timeline; the action text sits in each tile's hint */}
-      <section className={CARD}>
-        <SectionHead lang={lang} title={tx('Leveling plan', 'Lộ trình lên cấp')} estimated />
-        <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
-          {checkpoints.map((cp) => (
-            <HintTooltip
-              key={cp.stage}
-              className="block"
-              title={tx('Stage {stage}', 'Vòng {stage}', { stage: cp.stage })}
-              text={cp.action}
-            >
-              <div tabIndex={0} className={`${WELL} cursor-help space-y-0.5 px-2.5 py-2 text-[12px]`}>
-                <div className="font-mono-num text-[13px] font-semibold text-[#F3F4F6]">{cp.stage}</div>
-                <div className="text-[#E5E7EB]">
-                  <MonoNums text={cp.level} />
-                </div>
-                {cp.goldFloor && (
-                  <div className="text-[#F5A623]">
-                    <MonoNums text={cp.goldFloor} />
+                    </div>
                   </div>
                 )}
-                {cp.safeHp && (
-                  <div className="inline-flex items-center gap-1 text-[#E5E7EB]">
-                    <TftStatIcon stat="hp" className="h-3 w-3" />
-                    <MonoNums text={cp.safeHp} />
+                <div>
+                  <SectionHead lang={lang} title={tx('Scouting and matchups', 'Do thám đối thủ')} />
+                  <div className="mt-3 grid gap-1.5 md:grid-cols-2">
+                    {scoutingChecklist.map((item, idx) => (
+                      <div key={idx} className={`${WELL} space-y-1 p-2.5`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#F3F4F6]">{item.title}</span>
+                          <span className="inline-flex h-[18px] shrink-0 items-center whitespace-nowrap rounded-[4px] bg-white/[0.06] px-1.5 text-[10px] font-medium text-[#9CA3AF]">
+                            {item.tag}
+                          </span>
+                        </div>
+                        <p className="text-xs leading-relaxed text-[#9CA3AF]">{item.rule}</p>
+                      </div>
+                    ))}
                   </div>
-                )}
+                </div>
               </div>
-            </HintTooltip>
-          ))}
-        </div>
-        {observed && (comp.levelBoards?.length ?? 0) > 0 && (
-          <div className="mt-4 max-w-[560px]">
-            <CompEndLevels levelBoards={comp.levelBoards!} />
-          </div>
-        )}
-      </section>
-
-
-      {/* Secondary, collapsed */}
-      {placeBuckets && (
-        <Fold title={tx('Placement spread', 'Phân bố hạng')}>
-          <div className="max-w-[420px]">
-            <PlaceBars hist={placeBuckets} />
-            <div className="mt-1 grid grid-cols-8 gap-1.5 text-center font-mono-num text-[11px] text-[#D1D5DB]">
-              {placeBuckets.map((pct, idx) => (
-                <span key={idx}>{pct.toFixed(0)}%</span>
-              ))}
-            </div>
-          </div>
-        </Fold>
-      )}
-
-      <Fold title={tx('Scouting and matchups', 'Do thám đối thủ')}>
-        <div className="grid gap-1.5 md:grid-cols-2">
-          {scoutingChecklist.map((item, idx) => (
-            <div key={idx} className={`${WELL} space-y-1 p-2.5`}>
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-semibold text-[#F3F4F6]">{item.title}</span>
-                <span className="inline-flex h-[18px] shrink-0 items-center whitespace-nowrap rounded-[4px] bg-white/[0.06] px-1.5 text-[10px] font-medium text-[#9CA3AF]">
-                  {item.tag}
-                </span>
-              </div>
-              <p className="text-xs leading-relaxed text-[#9CA3AF]">{item.rule}</p>
-            </div>
-          ))}
-        </div>
-      </Fold>
+            ),
+          },
+        ]}
+      />
 
       {shareOpen && (
         <ShareImageDialog

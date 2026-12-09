@@ -11,8 +11,6 @@ import { tx } from '../../lib/i18n/tx';
 import type {
   Augment,
   BoardUnit,
-  Champion,
-  ItemComboStat,
   MetaComp,
   TftWisp,
 } from '../../types/tft';
@@ -21,7 +19,8 @@ import { CompQuickStartPanel } from './CompQuickStartPanel';
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompEconomyPanel } from './comp-economy-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
-import { CompItemsPanel, type CompItemHolder } from './comp-items-panel';
+import { CompItemsPanel } from './comp-items-panel';
+import { buildCompItemHolders, type CompItemHolder } from './comp-item-holders';
 import { CompPositioningPanel } from './comp-positioning-panel';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import {
@@ -32,16 +31,12 @@ import {
 } from '../common/ui-icons';
 import {
   compCoreRoles,
-  suggestCarryAltItems,
-  suggestTankAltItems,
   type CompBagFit,
 } from './ItemBagOptimizer';
 
 import {
   buildCompItemDeltas,
-  buildUnitBisCombos,
   getLevelTimings,
-  resolveKnownItemIds,
   suggestLv9CapUnits,
   sortUnitsCarryFirst,
 } from './comp-detail-data';
@@ -127,67 +122,13 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
     [expanded, comp, synergies, lang]
   );
 
-  const carryBisCombos = useMemo(
-    () =>
-      expanded && coreRoles.primaryCarry
-        ? buildUnitBisCombos(comp, coreRoles.primaryCarry)
-        : [],
-    [expanded, comp, coreRoles.primaryCarry]
-  );
-
-  const tankBisCombos = useMemo(
-    () =>
-      expanded && coreRoles.primaryTank
-        ? buildUnitBisCombos(comp, coreRoles.primaryTank)
-        : [],
-    [expanded, comp, coreRoles.primaryTank]
-  );
-
   const itemDeltaRows = useMemo(
     () => (expanded ? buildCompItemDeltas(comp) : []),
     [expanded, comp]
   );
 
-  const carryAltItems = useMemo(
-    () =>
-      expanded && coreRoles.primaryCarry
-        ? suggestCarryAltItems(coreRoles.primaryCarry, coreRoles.carryChamp, 4)
-        : [],
-    [expanded, coreRoles.primaryCarry, coreRoles.carryChamp]
-  );
-
-  const tankAltItems = useMemo(
-    () =>
-      expanded && coreRoles.primaryTank ? suggestTankAltItems(coreRoles.primaryTank, 4) : [],
-    [expanded, coreRoles.primaryTank]
-  );
-
-  // Item holders for the "Trang bị" tab: carry then tank, each with its observed combos or guide build
-  const itemHolders = useMemo<CompItemHolder[]>(() => {
-    const out: CompItemHolder[] = [];
-    const add = (
-      unit: BoardUnit | undefined,
-      champ: Champion | undefined,
-      role: CompItemHolder['role'],
-      combos: ItemComboStat[],
-      flexItems: CompItemHolder['flexItems']
-    ) => {
-      if (!unit || !champ) return;
-      const guideItems = resolveKnownItemIds(unit.items);
-      if (combos.length === 0 && guideItems.length === 0) return;
-      out.push({ unit, champ, role, combos, guideItems, flexItems });
-    };
-    add(coreRoles.primaryCarry, coreRoles.carryChamp, 'carry', carryBisCombos, carryAltItems);
-    add(coreRoles.primaryTank, coreRoles.tankChamp, 'tank', tankBisCombos, tankAltItems);
-    // Every other unit the comp itemizes (secondary carries, utility holders), board order
-    const shown = new Set(out.map((h) => h.unit.champId));
-    for (const u of sortedUnits) {
-      if (shown.has(u.champId) || u.items.length === 0) continue;
-      shown.add(u.champId);
-      add(u, champById.get(u.champId), 'flex', buildUnitBisCombos(comp, u), []);
-    }
-    return out;
-  }, [comp, sortedUnits, coreRoles, carryBisCombos, tankBisCombos, carryAltItems, tankAltItems]);
+  // Item holders for the "Trang bị" tab: one source with the comp page (comp-item-holders.ts)
+  const itemHolders = useMemo<CompItemHolder[]>(() => (expanded ? buildCompItemHolders(comp) : []), [expanded, comp]);
 
   const timings = useMemo(
     () => (expanded ? getLevelTimings(comp) : []),
@@ -363,6 +304,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
               itemDeltaRows={itemDeltaRows}
               starUnits={sortedUnits}
               bagCraftable={bagCraftableSet}
+              className="p-4 sm:p-5"
             />
           )}
 

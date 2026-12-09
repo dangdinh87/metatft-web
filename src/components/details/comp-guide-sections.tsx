@@ -37,7 +37,7 @@ const fmtPct = (n: number) => (n < 1 ? '<1%' : `${Math.round(n)}%`);
  * Every regular unit with how often it ends at 1★/2★/3★ and the comp's avg place at each. The most
  * common star level is bold; a star level on under 5% of boards is greyed (too few games to read).
  */
-export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
+export const CompStarTable: React.FC<{ comp: MetaComp; flat?: boolean }> = ({ comp, flat = false }) => {
   const { lang, locName } = useLanguage();
   const rows = useMemo(() => {
     const rates = comp.starRates ?? {};
@@ -63,7 +63,7 @@ export const CompStarTable: React.FC<{ comp: MetaComp }> = ({ comp }) => {
   const COLS = 'grid grid-cols-[minmax(0,1fr)_repeat(3,46px)] sm:grid-cols-[minmax(0,1fr)_repeat(3,84px)] items-center gap-x-1.5 sm:gap-x-2';
 
   return (
-    <section className={CARD}>
+    <section className={flat ? '' : CARD}>
       <SectionHead
         lang={lang}
         title={tx('Units and star levels', 'Tướng và số sao')}
@@ -232,8 +232,10 @@ export const CompAugmentList: React.FC<{
   activeTraitIds: ReadonlySet<string>;
   /** In a half-width column: one augment per row */
   singleColumn?: boolean;
+  /** Inside a tab: no card, no description line (the tooltip has it), up to three per row */
+  flat?: boolean;
   className?: string;
-}> = ({ comp, activeTraitIds, singleColumn = false, className = '' }) => {
+}> = ({ comp, activeTraitIds, singleColumn = false, flat = false, className = '' }) => {
   const { lang, t, locName, locDesc } = useLanguage();
   const { ids: disabledIds } = useDisabledAugments();
   const list = useMemo(() => {
@@ -261,7 +263,7 @@ export const CompAugmentList: React.FC<{
   };
 
   return (
-    <section className={`${CARD} ${className}`}>
+    <section className={`${flat ? '' : CARD} ${className}`}>
       <SectionHead
         lang={lang}
         title={t('comps.drawer.augments')}
@@ -270,7 +272,7 @@ export const CompAugmentList: React.FC<{
           'Dữ liệu trận của Riot không có lõi: đây là lõi theo hướng dẫn và lõi của tộc/hệ, tướng trong đội hình'
         )}
       />
-      <ul className={`mt-3 grid gap-1.5 md:grid-cols-2 ${singleColumn ? 'lg:grid-cols-1' : ''}`}>
+      <ul className={`mt-3 grid gap-1.5 md:grid-cols-2 ${flat ? 'lg:grid-cols-3' : singleColumn ? 'lg:grid-cols-1' : ''}`}>
         {list.map(({ id, aug, reason, ownerId }) => {
           const off = disabledIds.has(id);
           return (
@@ -300,7 +302,7 @@ export const CompAugmentList: React.FC<{
                         </>
                       ) : null}
                     </div>
-                    <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#9CA3AF]">{locDesc(aug)}</p>
+                    {!flat && <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#9CA3AF]">{locDesc(aug)}</p>}
                   </div>
                 </EntityLink>
               </AugmentTooltipTrigger>
@@ -336,8 +338,10 @@ export const CompGamePlan: React.FC<{
   whenToPlay: string[];
   notes: string[];
   capUnits: Array<{ champ: Champion; level?: number }>;
+  /** Inside a tab: no card */
+  flat?: boolean;
   className?: string;
-}> = ({ comp, whenToPlay, notes, capUnits, className = '' }) => {
+}> = ({ comp, whenToPlay, notes, capUnits, flat = false, className = '' }) => {
   const { lang, locName } = useLanguage();
   const breakpoints = useMemo(() => starBreakpoints(comp.starRates, comp.analysedBoards ?? 0, 3), [comp.starRates, comp.analysedBoards]);
   const levels = useMemo(() => endLevelAdvice(comp.levelBoards), [comp.levelBoards]);
@@ -394,7 +398,7 @@ export const CompGamePlan: React.FC<{
   if (facts.length === 0 && whenToPlay.length === 0 && notes.length === 0) return null;
 
   return (
-    <section className={`${CARD} ${className}`}>
+    <section className={`${flat ? '' : CARD} ${className}`}>
       <SectionHead lang={lang} title={tx('Game plan', 'Hướng dẫn chơi')} />
       <div className="mt-3 space-y-4">
         {facts.length > 0 && (

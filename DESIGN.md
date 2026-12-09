@@ -159,9 +159,18 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 - Promo banners repeated on every page.
 - "#" before avg place, "Δ" next to numbers, mono font on words.
 
-## Comp drawer · Trang bị (08/12/2026)
+## Comp drawer and comp page · Trang bị (09/12/2026)
 
-- **Ai cầm đồ**: one container, a hairline between holders. Per holder up to 3 observed builds (≥ 10 games each), one line each: 3 item icons (fixed 104px column) · share-of-games bar on ONE scale for the whole tab + "17%" · avg place with the change in brackets, MetaTFT style: `4.04 (−0.07)` (change green when negative). Column labels once on md+, one legend line on phones. Fallback swaps are labeled "Thiếu đồ thì thay bằng" (suggestions, not stats); no builds → "Chưa đủ ván để thống kê", never a bare "bộ gợi ý" without items.
-- **Món làm hạng thay đổi**: split "Tốt lên" (≤ −0.05) / "Tệ đi" (≥ +0.05), each item `avg (change)`.
-- **Nên lên mấy sao**: only units with ≥ 2 star levels each on ≥ 10% of games; per level `★★ 90% 3.85`, the best level's stars in gold. No 1★/2★/3★ grid of dashes.
-- Every number on this tab carries a label (column, legend or note). Unlabeled numbers were the main complaint.
+- ONE component (`comp-items-panel.tsx`) and ONE data source (`comp-item-holders.ts`) for the drawer tab and the comp page tab. Never build a second copy.
+- **Ai cầm đồ**: one cell per holder in a hairline grid, two cells per row from `lg` (one column left half the drawer empty). Cell = portrait, name (links to the unit), role ("Chủ lực chính", "Đỡ đòn chính", "Chủ lực phụ", "Đỡ đòn phụ"); then up to 3 observed builds (≥ 10 games each, full builds first), one line each on fixed tracks: 3 items · `4.04 (−0.07)` · share bar on ONE scale for the tab + "9%"; then "Thay được" + stand-in items (suggestions, not stats). No builds → the lineup's items + "Chưa đủ ván để thống kê". Item icons link to the item page.
+- **Đi chợ** (comp page): numbered components, each → the comp's items it builds.
+- **Món làm hạng thay đổi**: "Tốt lên" (≤ −0.05) / "Tệ đi" (≥ +0.05); a row is name and `avg (change)` side by side in a ≤ 480px list (the number never sits at the far edge). Side by side when the section has the full width.
+- **Nên lên mấy sao** (drawer only; the page has the full star table): units with ≥ 2 star levels each on ≥ 10% of games, one fixed column per star level, the best level's stars in gold.
+- Every number on this tab carries a label (section note). Unlabeled numbers were the main complaint.
+
+## Comp page (09/12/2026)
+
+- Header card (board, traits, "Thêm khi lên cấp") and "Đội hình theo cấp" stay on top. Everything else sits in ONE tab bar: Trang bị · Cách chơi (lộ trình lên cấp, điểm mấu chốt, lõi) · Tướng & sao · Đối thủ (tranh bài, phân bố hạng, do thám). Ten stacked sections were ~3,900px and hard to follow (Định).
+- Inactive panels keep their content in the DOM (`hidden`) for crawlers and in-page search.
+- A fact is said once: "Thêm khi lên cấp" lives under the board only, end-of-game levels live in "Đội hình theo cấp" only. Sections inside a tab render `flat` (no card in a card).
+- The comp page URL is `/comps/<id>` with no `?comp=` (the list's drawer param was carried over, the id appeared twice).
