@@ -1546,9 +1546,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       // Open comp: lighter surface + full amber ring. While one comp is open the others' content dims
       // (a CSS state on the list, not a prop: opening a row re-renders just that row, not all of them).
       // Hover only adds the gold ring and a faint fill lift; it never changes the content's colours.
-      // From lg up, rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights),
-      // which is what keeps the open/close height animation cheap with ~50 rows on the page.
-      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_132px] xl:[contain-intrinsic-size:auto_104px] ${
+      // Rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights:
+      // ~320px phone, ~296px tablet, 132/104px desktop), which keeps the open/close height animation and
+      // sort/filter changes cheap with ~50 rows (~12k nodes) on the page. Phones were left out until 09/12:
+      // a sort click laid out every row (forced reflow in the list FLIP) → mobile INP p75 432 ms on "/";
+      // with it, click → next frame 267–347 → 57–91 ms (4× CPU throttle, 390px).
+      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] [content-visibility:auto] [contain-intrinsic-size:auto_320px] md:[contain-intrinsic-size:auto_296px] lg:[contain-intrinsic-size:auto_132px] xl:[contain-intrinsic-size:auto_104px] ${
         isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
       }`}
     >
