@@ -632,7 +632,7 @@ app.get('/api/news/midpatch/:slug', async (c) => {
   return c.json({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
 });
 
-// Runs the auto-article pipeline now (the cron does it every 15 min). ?key= forces one Riot post.
+// Runs the auto-article pipeline now (the cron does it hourly). ?key= forces one Riot post.
 app.post('/api/news/sync', async (c) => {
   const expected = c.env.ADMIN_SYNC_TOKEN;
   if (!expected || (c.req.header('authorization') || '') !== `Bearer ${expected}`) {
@@ -1515,21 +1515,26 @@ export default {
     // News runs on its own promise: a slow or dead match crawl must not delay new articles
     const tickSlot = Math.floor((controller.scheduledTime || Date.now()) / CRON_TICK_MS);
     const slowTick = tickSlot % SLOW_JOB_EVERY_TICKS === 0;
+    // News is hourly (Định 09/12/2026: "dễ gì có 1 bài news mới"): Riot posts a few times per two-week
+    // patch, and every patch notes watch is ~25 requests to Riot's site (~18k/month hourly vs ~108k
+    // every 10 minutes). A new post or mid-patch shows up within the hour.
+    const newsTick = tickSlot % NEWS_EVERY_TICKS === 0;
     // Riot patch notes in every locale + mid-patch (B/C patch) sections for /news: Telegram to the owner, own
-    // promise. Every 10-min tick: ~25 light Riot requests; model calls happen only when there is work
-    ctx.waitUntil(
+    // promise; model calls happen only when there is work
+    if (newsTick) ctx.waitUntil(
       runPatchNotesCron(createD1Adapter(env.DB), {
         llm: articleLlm(env),
         siteOrigin: env.SITE_URL || 'https://metatft.cc',
         notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
       }).catch(() => undefined)
     );
-    if (slowTick) ctx.waitUntil(
+    if (newsTick) ctx.waitUntil(
       runAutoNewsPipeline(createD1Adapter(env.DB), { llm: articleLlm(env) })
         .then((result) => notifyAutoNews(env, result))
         .catch(() => undefined)
-        // Then a couple of translations of the newest auto articles (all site languages over a few runs)
-        .then(() => runAutoTranslationStep(createD1Adapter(env.DB), { llm: articleLlm(env), maxJobs: 2 }))
+        // Then a few translations of the newest auto articles (all site languages over a few runs; 4 an hour
+        // keeps the pace of the former 2 per half hour)
+        .then(() => runAutoTranslationStep(createD1Adapter(env.DB), { llm: articleLlm(env), maxJobs: 4 }))
         .catch(() => undefined)
     );
     ctx.waitUntil(
@@ -1576,6 +1581,8 @@ export default {
 const CRON_TICK_MS = 10 * 60_000;
 /** Older jobs (news, channel posts, ladder snapshot) keep their 30-minute rhythm */
 const SLOW_JOB_EVERY_TICKS = 3;
+/** News cron (Riot patch notes watch, auto articles, translations): every 6th tick = hourly */
+const NEWS_EVERY_TICKS = 6;
 /**
  * Stored matches per day across all servers. ~18 written rows each (+~16 when retention deletes it after
  * 7 days) plus scheduled rebuilds keeps D1 near 2/3 of its 50M rows/month allowance; 7 days × 25k matches
