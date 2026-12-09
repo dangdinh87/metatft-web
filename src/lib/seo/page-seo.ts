@@ -308,7 +308,7 @@ function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly strin
   if (route.news) return route.news.slug ? articleIndexLangs(route.news.slug, autoArticleLangs) : INDEXABLE_LANGS;
   // builder / tools / players hub: an app shell with ~20–60 words of pre-rendered text in a locale
   // with no translated copy — indexed in 9 locales they were thin near-duplicates
-  if (route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.offbeat || route.leaderboard) {
+  if (route.tab === 'emblemLab' || route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.offbeat || route.leaderboard) {
     return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   }
   if (route.detail || route.hub || route.tab === 'database') return INDEXABLE_LANGS.filter(localeHasSetEntities);
@@ -316,6 +316,7 @@ function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly strin
 }
 
 function tabLabel(lang: SiteLang, tab: PageTab): string {
+  if (tab === 'emblemLab') return lang === 'vi' ? 'Xếp bài theo ấn' : 'Emblem Lab';
   return tab === 'rollAcademy'
     ? ROLL_ACADEMY_SEO[lang].h1
     : copyOf(lang).tabLabel[tab];
@@ -545,6 +546,13 @@ function buildTabPage(
   origin: string,
   sync: SeoSyncInfo | null | undefined
 ): PageParts {
+  if (tab === 'emblemLab') {
+    const h1 = tabLabel(lang, tab);
+    const description = lang === 'vi'
+      ? 'Lập đội hình ĐTCL từ các ấn đang có, kể cả ấn trùng. Xem người cầm ấn, mốc tộc hệ và phương án từ cấp 5 đến 10.'
+      : 'Plan TFT teams around your available emblems, including duplicates. Compare holders, trait breakpoints and lineups from levels 5 to 10.';
+    return { title: `${h1} | MetaTFT`, h1, description, body: para(description) };
+  }
   if (tab === 'rollAcademy') {
     const copy = ROLL_ACADEMY_SEO[lang];
     return { ...copy, body: para(copy.description) };
@@ -2002,7 +2010,7 @@ export function buildLocaleSitemapXml(
     // pages change with the dataset — stamping them "today" taught Google to ignore our lastmod.
     const isStatic =
       route.legal || route.contact || route.offbeat || route.set19 || route.pbe || route.hub || route.tab === 'database' ||
-      route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
+      route.tab === 'emblemLab' || route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
       (route.tab === 'players' && !route.player && !route.leaderboard);
     const isLive =
       route.detail?.kind === 'comp' || Boolean(route.player) || Boolean(route.leaderboard) || Boolean(route.faq) ||

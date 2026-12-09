@@ -6,12 +6,30 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { tftData } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
-import { buildPageSeo, type SeoSyncInfo } from '../src/lib/seo/page-seo';
+import { buildLocaleSitemapXml, buildPageSeo, type SeoSyncInfo } from '../src/lib/seo/page-seo';
 import { isIndexablePlayer } from '../src/lib/seo/player-seo-data';
-import { buildSitePath } from '../src/lib/seo/site-routes';
+import { buildSitePath, parseSitePath } from '../src/lib/seo/site-routes';
 import type { EntityStatRow } from '../src/types/tft';
 
 const origin = 'https://metatft.cc';
+
+test('Emblem Lab routes resolve and are indexed only in VI and EN', () => {
+  for (const [lang, pathname, label] of [
+    ['vi', '/emblem-lab', 'Xếp bài theo ấn'],
+    ['en', '/en/emblem-lab', 'Emblem Lab'],
+  ] as const) {
+    assert.equal(buildSitePath({ lang, tab: 'emblemLab', detail: null }).pathname, pathname);
+    assert.equal(parseSitePath(pathname)?.tab, 'emblemLab');
+    const seo = buildPageSeo({ pathname, origin });
+    assert.equal(seo.status, 200);
+    assert.equal(seo.canonical, origin + pathname);
+    assert.match(seo.robots, /^index/);
+    assert.ok(seo.bodyHtml.includes(label));
+    assert.ok(buildLocaleSitemapXml(origin, lang).includes(`<loc>${origin}${pathname}</loc>`));
+  }
+  assert.match(buildPageSeo({ pathname: '/ko/emblem-lab', origin }).robots, /^noindex/);
+  assert.doesNotMatch(buildLocaleSitemapXml(origin, 'ko'), /\/ko\/emblem-lab/);
+});
 
 function words(html: string): number {
   return html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;

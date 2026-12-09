@@ -14,7 +14,7 @@ export interface SeoCopyContext {
   traitCount: number;
 }
 
-type StandardPageTab = Exclude<PageTab, 'rollAcademy'>;
+type StandardPageTab = Exclude<PageTab, 'rollAcademy' | 'emblemLab'>;
 
 export interface SeoCopy {
   game: string;

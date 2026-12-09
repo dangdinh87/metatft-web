@@ -205,6 +205,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const quickNavLinks: Array<{ tab: PageTab; title: string }> = [
     { tab: 'explorer', title: tx('Stats', 'Thống kê') },
     { tab: 'builder', title: tx('Team Builder', 'Xếp bài') },
+    { tab: 'emblemLab', title: tx('Emblem Lab', 'Xếp bài theo ấn') },
     { tab: 'database', title: tx('Database', 'Dữ liệu') },
   ];
 

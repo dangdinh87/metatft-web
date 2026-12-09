@@ -10,6 +10,7 @@
  *   /database               database                 /en/database
  *   /tools                  tools                    /en/tools
  *   /roll-academy           roll training            /en/roll-academy
+ *   /emblem-lab             emblem team planner      /en/emblem-lab
  *   /comps/{compId}         comp detail              /en/comps/{compId}
  *   /champions/{slug}       champion detail          /en/champions/{slug}
  *   /items/{slug}           item detail              /en/items/{slug}
@@ -102,6 +103,7 @@ const PATH_TAB_SEGMENTS: Record<PageTab, string> = {
   database: 'database',
   tools: 'tools',
   rollAcademy: 'roll-academy',
+  emblemLab: 'emblem-lab',
 };
 
 const PATH_DETAIL_SEGMENTS: Record<DetailEntityKind, string> = {

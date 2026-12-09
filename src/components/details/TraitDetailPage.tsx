@@ -3,6 +3,7 @@ import { champById, itemById, playableChampions, tftData, traitById, traitByName
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { buildSitePath } from '../../lib/seo/site-routes';
 import type { Champion, EntityStatRow, MetaComp, TftItem, Trait } from '../../types/tft';
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import { EntityLink } from '../common/EntityLink';
@@ -134,15 +135,23 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
             <span className="text-[#848B98] select-none">/</span>
             <span className="truncate font-semibold text-[#F3F4F6]">{name}</span>
           </div>
-          {members.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onOpenInBuilder(buildTraitBoardLayout(members, trait), tx('{trait} core', 'Khung {trait}', { trait: name }))}
-              className="btn-primary h-8 px-3 text-[12px] shrink-0"
-            >
-              {tx('Open in builder', 'Mở Xếp bài')}
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {emblem && (
+              <a className="inline-flex h-8 items-center rounded-[6px] border border-white/10 px-2.5 text-[12px] text-[#F5D388] hover:border-white/25"
+                href={`${buildSitePath({ lang, tab: 'emblemLab', detail: null }).pathname}?emblem=${encodeURIComponent(emblem.apiName)}`}>
+                {tx('Build with emblems', 'Xây đội hình theo ấn')}
+              </a>
+            )}
+            {members.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onOpenInBuilder(buildTraitBoardLayout(members, trait), tx('{trait} core', 'Khung {trait}', { trait: name }))}
+                className="btn-primary h-8 px-3 text-[12px] shrink-0"
+              >
+                {tx('Open in builder', 'Mở Xếp bài')}
+              </button>
+            )}
+          </div>
         </div>
         <div className="mt-2 flex items-center gap-1 scroll-row pr-8">
           {siblings.map((sib) => (

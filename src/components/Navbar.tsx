@@ -17,7 +17,7 @@ import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { patchUpdateCopy, usePatchUpdate } from './articles/use-latest-patch-update';
 import { useIsPhone } from '../lib/ui/use-is-phone';
 
-export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy';
+export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy' | 'emblemLab';
 
 /**
  * Rank bracket in the URL (`?tier=`). AUTO = the default "all ranks" view (same data as ALL); every
@@ -309,6 +309,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
           // Roll Academy is desktop-only: no entry on phones
+          { key: 'emblemLab', label: tx('Emblem Lab', 'Xếp bài theo ấn'), route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') },
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],
       },
