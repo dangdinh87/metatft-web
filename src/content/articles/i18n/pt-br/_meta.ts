@@ -51,10 +51,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "t6k7hr"
   },
   "huong-dan-luyen-roll-dtcl": {
-    "title": "Guia de Treino de Reroll no TFT: como fazer roll down e reroll 3 estrelas",
-    "description": "Guia do Treino de Reroll do MetaTFT: teclas D/F/E/W, 5 desafios de roll, 8 cenários de Realistic Roll Down com orbes e itens, notas de S a D.",
-    "coverLabel": "Treino de Reroll TFT",
-    "hash": "1on7ufn"
+    "title": "Guia da Academia de Reroll TFT: Pratique Rerolls e 3 Estrelas",
+    "description": "Guia da Academia de Reroll do MetaTFT: atalhos D/F/E/W, 5 desafios de reroll, 8 cenários reais com orbes e itens, e sistema de pontuação de S a D.",
+    "coverLabel": "Academia de Reroll TFT",
+    "hash": "7piuwm"
   },
   "huong-dan-su-dung-metatft": {
     "title": "Guia de uso do MetaTFT: tier list, estatísticas, construtor de composições e ferramentas de TFT",

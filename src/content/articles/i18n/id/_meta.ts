@@ -51,10 +51,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "t6k7hr"
   },
   "huong-dan-luyen-roll-dtcl": {
-    "title": "Panduan Latihan roll TFT: cara roll down, reroll bintang 3",
-    "description": "Panduan menggunakan Latihan roll MetaTFT: tombol D/F/E/W, 5 tantangan dengan contoh angka, cara membaca peringkat S ke D, dan kesalahan umum saat latihan TFT.",
-    "coverLabel": "Latihan roll TFT",
-    "hash": "1on7ufn"
+    "title": "Panduan Reroll Academy TFT: Latihan Roll Down & Reroll 3-Star",
+    "description": "Panduan Reroll Academy MetaTFT: tombol D/F/E/W, 5 tantangan roll, 8 skenario combat roll dengan loot orb dan item, serta sistem penilaian S sampai D.",
+    "coverLabel": "Latihan Roll TFT",
+    "hash": "7piuwm"
   },
   "huong-dan-su-dung-metatft": {
     "title": "Panduan Penggunaan MetaTFT: tier list, statistik, team builder, dan alat bantu TFT",

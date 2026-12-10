@@ -51,10 +51,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "t6k7hr"
   },
   "huong-dan-luyen-roll-dtcl": {
-    "title": "聯盟戰棋練習抽牌指南：練習抽牌、3星重抽",
-    "description": "MetaTFT 聯盟戰棋練習抽牌使用指南：D/F/E/W 鍵、5 個附帶具體數字範例的挑戰、S 到 D 級評分方式，以及練習時常見的抽牌失誤。",
-    "coverLabel": "聯盟戰棋練習抽牌",
-    "hash": "1on7ufn"
+    "title": "聯盟戰棋刷牌練習指南：練習梭哈找牌、重刷 3 星",
+    "description": "使用 MetaTFT 的刷牌練習指南：D/F/E/W 鍵、5 個刷新挑戰、8 個含共享選秀與裝備的實戰刷牌情境，以及 S 到 D 的評分方式。",
+    "coverLabel": "聯盟戰棋刷牌練習",
+    "hash": "7piuwm"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT 使用指南：陣容階級表、數據統計、陣容編排與聯盟戰棋工具",
