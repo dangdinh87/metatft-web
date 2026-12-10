@@ -381,6 +381,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     focusFirstLinkRef.current = false;
     menuPanelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus();
   }, [openGroup]);
+  // Arrow keys move between the panel's links. Unhandled, they scrolled the page, the scroll closed the
+  // panel and focus fell back to <body> (audit P3-30). Home/End jump to the ends; Tab keeps its default.
+  const onMenuKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    const links = [...(menuPanelRef.current?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])];
+    if (!links.length) return;
+    e.preventDefault();
+    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+    const next =
+      e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : e.key === 'ArrowDown' ? (at + 1) % links.length : (at - 1 + links.length) % links.length;
+    links[next].focus();
+  };
   useEffect(() => {
     if (!openGroup) return;
     const close = (e: Event) => {
@@ -489,6 +501,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-current={groupActive ? 'page' : undefined}
             onPointerEnter={(e) => { if (e.pointerType === 'mouse') hoverOpen(e.currentTarget, entry); }}
             onPointerLeave={(e) => { if (e.pointerType === 'mouse') hoverClose(); }}
+            onKeyDown={(e) => {
+              // Down arrow on the trigger opens the panel on its first link (or moves into an open one)
+              if (e.key !== 'ArrowDown') return;
+              e.preventDefault();
+              clearHoverTimer();
+              openedByHover.current = false;
+              if (expanded) {
+                menuPanelRef.current?.querySelector<HTMLAnchorElement>('a[href]')?.focus();
+                return;
+              }
+              focusFirstLinkRef.current = true;
+              showGroup(e.currentTarget, entry.key);
+              entry.links.forEach((l) => l.preload?.());
+            }}
             onClick={(e) => {
               clearHoverTimer();
               // A click on a menu the pointer already opened pins it instead of closing it under the cursor
@@ -537,6 +563,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           transition={reduceMotion ? { duration: 0 } : { ...spring, opacity: { duration: 0.16 } }}
           onPointerEnter={(e) => { if (e.pointerType === 'mouse') clearHoverTimer(); }}
           onPointerLeave={(e) => { if (e.pointerType === 'mouse') { setHoverLink(null); hoverClose(); } }}
+          onKeyDown={onMenuKeyDown}
           className="z-50 w-60 rounded-lg bg-[#1A1D25] overflow-hidden"
         >
           <AnimatePresence initial={false} mode="popLayout" custom={slideDir}>
@@ -596,6 +623,16 @@ export const Navbar: React.FC<NavbarProps> = ({
     </AnimatePresence>
   );
 
+  // Skip link target: the page's <main>, made focusable on demand (App renders it without a tabindex)
+  const skipToContent = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const main = document.getElementById('main-content') ?? document.querySelector('main');
+    if (!main) return;
+    e.preventDefault();
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+  };
+
   return (
     <header
       style={{ position: 'sticky', top: 0 }}
@@ -607,6 +644,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-transparent border-transparent'
       }`}
     >
+      {/* First Tab stop: jump past the header (it took 11 Tabs to reach the content, audit P3-30) */}
+      <a
+        href="#main-content"
+        onClick={skipToContent}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-2 focus:z-[60] focus:rounded-[8px] focus:bg-[#F3F4F6] focus:px-3 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-[#0B0C10]"
+      >
+        {tx('Skip to content', 'Bỏ qua tới nội dung')}
+      </a>
       <div className="max-w-[1280px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
         {/* Left: Commanding Esports Brand Lockup + Primary Navigation */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3.5 h-full min-w-0">
@@ -614,7 +659,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => onTabChange('comps')}
             className="inline-flex items-center gap-2.5 sm:pr-1 shrink-0 whitespace-nowrap cursor-pointer group"
-            aria-label="MetaTFT"
+            // The site's own name is "MetaTFT.cc": metatft.com is a different site (audit P2-27)
+            aria-label="MetaTFT.cc"
           >
             {/* Horizontal brand logo (transparent PNG/WebP cut from the brand file, 96px tall for 3x) */}
             {/* Square mark on phones, where the horizontal logo would crowd the filters */}
@@ -627,7 +673,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <source srcSet="/brand/metatft-logo-horizontal.webp" type="image/webp" />
                 <img
                   src="/brand/metatft-logo-horizontal.png"
-                  alt="MetaTFT"
+                  alt="MetaTFT.cc"
                   width={264}
                   height={96}
                   decoding="async"

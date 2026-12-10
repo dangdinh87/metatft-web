@@ -77,6 +77,7 @@ import { compCoreRoles } from './ItemBagOptimizer';
 import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
 import { ItemMultiSelect } from './item-multi-select';
 import { compItemUsage, itemPoolCounts, rankCompItemFits, ITEM_FIT_ORDER, type CompItemFit } from './comp-item-signals';
+import { isStaleBuild, staleViewFallbackRank } from './stale-tier-build';
 import { TraitMultiSelect } from './trait-multi-select';
 import { TraitMatchMark } from './trait-match-mark';
 import { disambiguateCompNames } from '../../lib/clustering/comp-name-dedupe';
@@ -833,12 +834,16 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       if (lang === 'en') {
         url.searchParams.set('lang', 'en');
       }
-      const shareUrl = url.toString();
       window.history.replaceState(
         window.history.state,
         '',
         `${url.pathname}${url.search}${url.hash}`
       );
+      // The shared link always names its server, VN2 included: opened abroad, the visitor's IP default
+      // (JP1, NA1…) must not swap in another server's numbers (audit 10/12/2026 P2-31)
+      const shared = new URL(url);
+      shared.searchParams.set('region', regionParam ?? region);
+      const shareUrl = shared.toString();
       if (!(await copyText(shareUrl))) return;
       setCopiedShareId(comp.id);
       window.setTimeout(() => {
@@ -901,6 +906,20 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     return max > 0 ? new Date(max).toISOString() : syncStatus?.lastSyncAt;
   }, [comps, syncStatus?.lastSyncAt]);
   const updatedLabel = hasRankedSample ? formatTimeAgo(builtAt, lang, nowTick) : null;
+  // This view's numbers stopped rebuilding (> 48 h): say so next to the age, and for GLOBAL Grandmaster+ /
+  // Challenger (their slow scan is the one that keeps failing) offer Master+ (audit 10/12/2026 P1-6)
+  const buildStale = hasLive && hasRankedSample && isStaleBuild(builtAt, nowTick);
+  const staleFallbackRank = buildStale ? staleViewFallbackRank(region, rankFilter) : null;
+  // The same 48 h rule for every bracket in the rank picker, from the API's per-bracket build times
+  const bracketBuiltAt = syncStatus?.bracketBuiltAt;
+  const staleRanks = useMemo(() => {
+    const out = new Set<string>();
+    if (!bracketBuiltAt) return out;
+    for (const [bracket, at] of Object.entries(bracketBuiltAt)) {
+      if (isStaleBuild(at, nowTick)) out.add(bracket === 'ALL' ? 'AUTO' : bracket);
+    }
+    return out;
+  }, [bracketBuiltAt, nowTick]);
   // Disabled only on the default "all ranks" view once the status is known: a picked rank with no
   // games keeps the picker so the user can switch back
   const rankFilterDisabled =
@@ -1208,6 +1227,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               size="sm"
               disabled={rankFilterDisabled}
               maxLevel={syncStatus?.topRankLevel}
+              staleRanks={staleRanks}
             />
           )}
 
@@ -1355,7 +1375,22 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             {updatedLabel && (
               <>
                 {patchNumber ? ' · ' : ''}
-                {tx('Updated {ago}', 'Cập nhật {ago}', { ago: updatedLabel })}
+                <span className={buildStale ? 'text-[#F5A623]' : undefined}>
+                  {tx('Updated {ago}', 'Cập nhật {ago}', { ago: updatedLabel })}
+                  {buildStale && tx(': these numbers are out of date', ': số liệu đã cũ')}
+                </span>
+                {staleFallbackRank && onRankFilterChange && (
+                  <>
+                    {' · '}
+                    <button
+                      type="button"
+                      onClick={() => onRankFilterChange(staleFallbackRank)}
+                      className="font-semibold text-[#F5D388] hover:underline underline-offset-2 cursor-pointer"
+                    >
+                      {tx('See Master+ instead', 'Xem Cao Thủ+')}
+                    </button>
+                  </>
+                )}
               </>
             )}
             {midPatchFresh && patchUpdate && (

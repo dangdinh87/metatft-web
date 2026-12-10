@@ -54,7 +54,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFT Roll Academy Guide: practicing roll downs and 3-star rerolls",
     "description": "How to use MetaTFT's Roll Academy: D/F/E/W keys, 5 roll challenges, 8 Realistic Roll Down scenarios with orb pickups and itemizing, and S to D grading.",
     "coverLabel": "TFT Roll Academy",
-    "hash": "1on7ufn"
+    "hash": "7piuwm"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT User Guide: tier lists, stats, team builder, and TFT tools",

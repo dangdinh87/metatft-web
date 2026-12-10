@@ -58,6 +58,28 @@ export function buildScenario(rules: AcademyRules, draft: ScenarioDraft): Traini
   };
 }
 
+/** The daily challenge turns over at midnight Vietnam time (UTC+7, no daylight saving), not UTC (07:00 VN). */
+const DAILY_UTC_OFFSET_MS = 7 * 3_600_000;
+const DAY_MS = 86_400_000;
+
+/** The daily challenge's date (YYYY-MM-DD, Vietnam calendar) at `time`. */
+export function dailyDate(time: number = Date.now()): string {
+  return new Date(time + DAILY_UTC_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** Epoch ms when the challenge of `isoDate` ends (the next Vietnam midnight). */
+export function dailyEndsAt(isoDate: string): number {
+  return Date.parse(`${isoDate}T00:00:00Z`) - DAILY_UTC_OFFSET_MS + DAY_MS;
+}
+
+/**
+ * Today's shared challenge: three 4-cost targets at level 8 with 50 gold, each wanted once.
+ * Tuned with a perfect-play bot (tests: "a perfect player clears the daily"): the earlier 2★ goal for
+ * all three (9 copies) was cleared on 0 of 730 days; one copy of each is cleared on 466 of 730 days (64%).
+ */
+export const DAILY_TARGET_STARS = 1;
+export const DAILY_GOLD = 50;
+
 export function buildDailyScenario(
   rules: AcademyRules,
   champions: readonly AcademyChampion[],
@@ -74,5 +96,7 @@ export function buildDailyScenario(
     .sort()
     .sort((left, right) => hashSeed(`${seed}:${left}`) - hashSeed(`${seed}:${right}`))
     .slice(0, 3);
-  return buildScenario(rules, { mode: 'daily', lobby: 'dynamic', seed, level, targetIds, opponentCount: 1 });
+  return buildScenario(rules, {
+    mode: 'daily', lobby: 'dynamic', seed, level, gold: DAILY_GOLD, targetIds, targetStars: DAILY_TARGET_STARS, opponentCount: 1,
+  });
 }

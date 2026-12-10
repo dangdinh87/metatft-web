@@ -31,8 +31,9 @@ import { LanguageProvider } from './lib/i18n/LanguageContext';
 import { applyEntityLocale } from './lib/i18n/entity-locale';
 import { loadPhrasebook } from './lib/i18n/tx';
 import { loadExtraDictionary } from './lib/i18n/dictionaries';
-import { langFromPathname, swapLocalePrefix } from './lib/seo/site-config';
-import { langForCountry, readVisitorCountry } from './lib/geo/visitor-geo';
+import { langFromPathname } from './lib/seo/site-config';
+import { readVisitorCountry } from './lib/geo/visitor-geo';
+import { ipLocaleRedirectUrl } from './lib/geo/ip-locale-redirect';
 import { setActiveSetCommitRenderer } from './data/set-registry';
 import { useActiveSetNumber } from './lib/sets/use-active-set';
 import { reloadOnceForChunkError } from './lib/chunk-reload';
@@ -60,22 +61,27 @@ function ActiveSetScope({ children }: { children: ReactNode }) {
 /**
  * First visit with no language choice yet, landing on an unprefixed (Vietnamese) URL: move to the
  * visitor's language by IP country before anything renders. An explicit choice (switcher, saved in
- * localStorage) or a prefixed URL always wins; crawlers carry no country cookie and are never moved.
+ * localStorage), a prefixed URL, or a browser / Zalo webview that reads Vietnamese always wins (a
+ * Vietnamese reader abroad keeps the page they were sent); crawlers carry no country cookie and are
+ * never moved. Rule: lib/geo/ip-locale-redirect.ts.
  */
 function ipLocaleRedirect(): string | null {
-  const { pathname, search } = window.location;
-  if (langFromPathname(pathname) !== 'vi' || new URLSearchParams(search).has('lang')) return null;
+  const { pathname, search, href } = window.location;
+  let savedLang: string | null | undefined;
   try {
-    if (window.localStorage.getItem('metatft_lang')) return null;
+    savedLang = window.localStorage.getItem('metatft_lang');
   } catch {
-    return null;
+    savedLang = undefined;
   }
-  const country = readVisitorCountry();
-  const lang = country ? langForCountry(country) : 'vi';
-  if (lang === 'vi') return null;
-  const url = new URL(window.location.href);
-  url.pathname = swapLocalePrefix(pathname, lang);
-  return url.toString();
+  const languages = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+  return ipLocaleRedirectUrl(href, {
+    pathname,
+    search,
+    savedLang,
+    country: readVisitorCountry(),
+    languages,
+    userAgent: navigator.userAgent || '',
+  });
 }
 
 const ipRedirect = ipLocaleRedirect();

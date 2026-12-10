@@ -22,6 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeServerRegistry } from './lib/entity-locale-registry.mjs';
 import { applySet19RiotLocaleCorrections, readSet19RiotCorrections } from './lib/set19-riot-corrections.mjs';
+import { applySet19TextCorrectionsToLocale, readSet19TextCorrections } from './lib/set19-text-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, '.cache/riot-set19-overview');
@@ -138,6 +139,7 @@ const set18AugApiByName = new Map(set18.augments.map((a) => [normKey(a.nameEn), 
 const enLines = await articleLines('en-us');
 
 fs.mkdirSync(OUT, { recursive: true });
+const textCorrections = readSet19TextCorrections(ROOT);
 for (const [locale, src] of Object.entries(LOCALES)) {
   // partial: names only, descriptions mostly English → shown to users, kept out of search indexing
   const table = { set: 19, locale, partial: true, champions: {}, traits: {}, items: {}, augments: {} };
@@ -197,8 +199,10 @@ for (const [locale, src] of Object.entries(LOCALES)) {
     }
   }
 
-  // Official Riot names for the augments Data Dragon corrects (scripts/fix-set19-from-riot.mjs)
+  // Official Riot names for the augments Data Dragon corrects (scripts/fix-set19-from-riot.mjs), then the
+  // reviewed 19.1 mid-patch text fixes, so a rebuild keeps both
   applySet19RiotLocaleCorrections(table, locale, readSet19RiotCorrections(ROOT));
+  applySet19TextCorrectionsToLocale(table, textCorrections);
   fs.writeFileSync(path.join(OUT, `${locale}.json`), JSON.stringify(table, null, 1) + '\n');
   console.log(`set 19 ${locale}:`, JSON.stringify(stats));
 }

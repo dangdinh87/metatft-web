@@ -4,12 +4,15 @@
  *
  * Every fetcher returns [] on any failure (site down, layout change, bot wall): one missing source
  * only means one fewer vote that day. Scores are normalised to 0..1 (top tier = 1).
+ *
+ * Requests say who they are (USER_AGENT, with a contact page), instead of passing as a Chrome browser.
+ * MetaTFT.com was read through its internal API (api-hc.metatft.com): not a public tier list, so it is no
+ * longer a source (audit 10/12/2026 P3-31).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any -- third-party payloads, read defensively field by field */
 
 export type ExternalSourceId =
   | 'opgg'
-  | 'metatft'
   | 'tftacademy'
   | 'lolchess'
   | 'tftactics'
@@ -37,8 +40,9 @@ export interface SourceFetchResult {
   error?: string;
 }
 
-const UA =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+/** Honest client name + where to reach the site owner (bot etiquette; a site can then ask us to stop) */
+export const USER_AGENT = 'metatft.cc-tier-consensus/1.0 (+https://metatft.cc/en/contact)';
+const UA = USER_AGENT;
 const TIMEOUT_MS = 20_000;
 
 /** "DA_KSante19" / "DA_19_Ahri" / "TFT19_Jhin" / "K'Sante" → "ksante" — one key per champion across sources */
@@ -106,47 +110,6 @@ async function fetchOpgg(): Promise<ExternalComp[]> {
       units: (d.units || []).map((u: any) => championToken(u.key)).filter(Boolean),
     };
   });
-}
-
-/**
- * MetaTFT comps JSON (the data behind metatft.com/comps). No tier letters: grade each cluster by its
- * average placement, and skip rare clusters (< 0.3% of games) the same way their tier list does.
- */
-/**
- * MetaTFT.com's own tier letter for an average placement on its Platinum+ scale (`overall.avg` is the
- * number the site shows). Cut-offs read off metatft.com/comps on 08/12/2026: S ≤ 4.25, A ≤ 4.50,
- * B ≤ 4.75, C ≤ 5.0. The old 3.95 / 4.15 / 4.35 cut-offs were from our own scale, where no MetaTFT comp
- * reaches S, so the site voted B/C for its own S/A comps (Classical Jhin, S there, counted as B).
- */
-export function metatftTierLabel(avg: number): 'S' | 'A' | 'B' | 'C' | 'D' {
-  if (!Number.isFinite(avg)) return 'D';
-  if (avg <= 4.25) return 'S';
-  if (avg <= 4.5) return 'A';
-  if (avg <= 4.75) return 'B';
-  if (avg <= 5.0) return 'C';
-  return 'D';
-}
-
-async function fetchMetatft(): Promise<ExternalComp[]> {
-  const j = JSON.parse(await getText('https://api-hc.metatft.com/tft-comps-api/comps_data?queue=1100'));
-  const clusters = Object.values(j?.results?.data?.cluster_details || {}) as any[];
-  const total = clusters.reduce((s, c) => s + Number(c.overall?.count || 0), 0) || 1;
-  const out: ExternalComp[] = [];
-  for (const c of clusters) {
-    const count = Number(c.overall?.count || 0);
-    const avg = Number(c.overall?.avg || 9);
-    if (count / total < 0.003) continue;
-    const label = metatftTierLabel(avg);
-    if (label === 'D') continue;
-    out.push({
-      source: 'metatft',
-      title: String(c.name_string || c.Cluster),
-      tierLabel: label,
-      score: LETTER_SCORE[label],
-      units: String(c.units_string || '').split(',').map((u) => championToken(u.trim())).filter(Boolean),
-    });
-  }
-  return out;
 }
 
 /** TFT Academy tier list (pro-written guides, S–C; X = unranked fun builds) */
@@ -329,7 +292,6 @@ async function fetchTacticsTools(): Promise<ExternalComp[]> {
 
 const FETCHERS: Record<ExternalSourceId, () => Promise<ExternalComp[]>> = {
   opgg: fetchOpgg,
-  metatft: fetchMetatft,
   tftacademy: fetchTftAcademy,
   lolchess: fetchLolchess,
   tftactics: fetchTftactics,

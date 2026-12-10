@@ -15,7 +15,7 @@ import type { ChatBubble } from './use-assistant-chat';
 import { useSmoothedText } from './use-smoothed-text';
 
 export const iconBtn =
-  'grid size-8 shrink-0 place-items-center rounded-[8px] text-[#8B98A9] hover:text-[#F3F4F6] hover:bg-[#263040]/60 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors';
+  'grid size-10 shrink-0 place-items-center rounded-[8px] text-[#8B98A9] hover:text-[#F3F4F6] hover:bg-[#263040]/60 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors';
 
 export function AssistantAnswer({
   m,

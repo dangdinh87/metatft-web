@@ -1,6 +1,7 @@
 /**
- * /legal: privacy policy, terms of use, data sources and contact, plus the support block.
- * Copy lives in lib/legal-content.ts (shared with the server-rendered version of this page).
+ * /legal: privacy policy, public player data, terms of use, data sources and contact, plus the support
+ * block while SUPPORT_ENABLED. Copy lives in lib/legal-content.ts (shared with the server-rendered
+ * version of this page): VI and EN only, so other locales mark the English text as such (lang="en").
  * Layout follows DESIGN.md detail pages: plain sections split by hairlines, no cards.
  */
 import React, { useEffect } from 'react';
@@ -11,6 +12,7 @@ import {
   CONTACT_TELEGRAM_URL,
   LEGAL_CONTACT_EMAIL,
   LEGAL_UPDATED,
+  SUPPORT_ENABLED,
   legalCopy,
 } from '../../lib/legal-content';
 import { SupportActions } from '../support/SupportActions';
@@ -49,6 +51,8 @@ function withContactLinks(text: string): React.ReactNode {
 export const LegalPage: React.FC = () => {
   const { locale } = useLanguage();
   const copy = legalCopy(locale);
+  // The policy text exists in Vietnamese and English; other locales read the English one
+  const textLang = locale === 'vi' || locale === 'en' ? undefined : 'en';
 
   // Deep links (/legal#terms) land on their section after the page renders
   useEffect(() => {
@@ -59,7 +63,8 @@ export const LegalPage: React.FC = () => {
   return (
     <article className="max-w-[760px] mx-auto py-4">
       <header>
-        <h1 className="font-tft-display text-[24px] text-[#F3F4F6]">{copy.title}</h1>
+        {/* Title in the page locale (the policy text below is VI/EN only) */}
+        <h1 className="font-tft-display text-[24px] text-[#F3F4F6]">{tx('Legal information', 'Thông tin pháp lý')}</h1>
         <p className="mt-1 text-[12px] text-[#8B919C]">{copy.updated(LEGAL_UPDATED)}</p>
         <nav aria-label={copy.toc} className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
           {copy.sections.map((s) => (
@@ -67,14 +72,16 @@ export const LegalPage: React.FC = () => {
               {s.title}
             </a>
           ))}
-          <a href="#support" className="text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors">
-            {tx('Support the site', 'Ủng hộ trang')}
-          </a>
+          {SUPPORT_ENABLED && (
+            <a href="#support" className="text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors">
+              {tx('Support the site', 'Ủng hộ trang')}
+            </a>
+          )}
         </nav>
       </header>
 
       {copy.sections.map((s) => (
-        <section key={s.id} id={s.id} className="mt-8 pt-6 scroll-mt-28">
+        <section key={s.id} id={s.id} lang={textLang} className="mt-8 pt-6 scroll-mt-28">
           <h2 className="text-[15px] font-semibold text-[#F3F4F6]">{s.title}</h2>
           <div className="mt-3 space-y-3 text-[14px] leading-relaxed text-[#C9CDD4]">
             {s.paragraphs.map((p, i) => (
@@ -84,18 +91,20 @@ export const LegalPage: React.FC = () => {
         </section>
       ))}
 
-      <section id="support" className="mt-8 pt-6 scroll-mt-28">
-        <h2 className="text-[15px] font-semibold text-[#F3F4F6]">{tx('Support the site', 'Ủng hộ trang')}</h2>
-        <p className="mt-3 text-[14px] leading-relaxed text-[#C9CDD4]">
-          {tx(
-            'MetaTFT.cc is free and ad-free. Optional support helps cover servers and match data.',
-            'MetaTFT.cc miễn phí và không quảng cáo. Sự ủng hộ của bạn giúp duy trì máy chủ và dữ liệu trận đấu.'
-          )}
-        </p>
-        <div className="mt-4">
-          <SupportActions />
-        </div>
-      </section>
+      {SUPPORT_ENABLED && (
+        <section id="support" className="mt-8 pt-6 scroll-mt-28">
+          <h2 className="text-[15px] font-semibold text-[#F3F4F6]">{tx('Support the site', 'Ủng hộ trang')}</h2>
+          <p className="mt-3 text-[14px] leading-relaxed text-[#C9CDD4]">
+            {tx(
+              'MetaTFT.cc is free and ad-free. Optional support helps cover servers and match data.',
+              'MetaTFT.cc miễn phí và không quảng cáo. Sự ủng hộ của bạn giúp duy trì máy chủ và dữ liệu trận đấu.'
+            )}
+          </p>
+          <div className="mt-4">
+            <SupportActions />
+          </div>
+        </section>
+      )}
     </article>
   );
 };

@@ -29,6 +29,8 @@ import { formatTimeAgo } from '../../utils/timeAgo';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { langFromPathname } from '../../lib/seo/site-config';
 import { LadderNotOpenYet } from './ladder-not-open-yet';
+import { challengerState, readChallengerFailed } from './ladder-challenger-state';
+import { hasRiotTag, lookupErrorKind, triedRiotId, type LookupErrorKind } from './player-lookup-error';
 import { LadderHero } from './ladder-hero';
 import { profileIconUrl } from '../../lib/riot/profile-icon-url';
 import {
@@ -38,7 +40,7 @@ import {
   retryWhenOnline,
   type LoadFailure,
 } from '../../utils/apiClient';
-import { LoadFailedState, TacticalStateView } from '../primitives/TacticalStateView';
+import { TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -378,7 +380,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
   /** 'missing': no such player (or a malformed Riot ID); 'unavailable': the lookup failed, retry later */
-  const [apiError, setApiError] = useState<{ failure: LoadFailure; message: string } | null>(null);
+  const [apiError, setApiError] = useState<{ failure: LoadFailure; kind: LookupErrorKind; message: string } | null>(null);
   /** The lookup a retry repeats (the search box may have been edited since) */
   const lastLookupRef = useRef<{ riotId: string; reg: RegionCode } | null>(null);
 
@@ -393,6 +395,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   const [leaderboardScope, setLeaderboardScope] = useState<'apex' | 'division'>('apex');
   /** Riot answered, nobody is ranked yet (first hours of a set): an empty state, not an error */
   const [leaderboardEmpty, setLeaderboardEmpty] = useState(false);
+  /** The server's word on the Challenger call (ladder-challenger-state.ts); undefined = it did not say */
+  const [challengerFailed, setChallengerFailed] = useState<boolean | undefined>(undefined);
   const [loadingLb, setLoadingLb] = useState(false);
   const [lbFailed, setLbFailed] = useState(false);
   const lbSeqRef = useRef(0);
@@ -432,17 +436,23 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         setProfile(normalizeProfileItems(res.profile, loadedRegion));
         onPlayerLoaded?.(res.profile.riotId || trimmed, loadedRegion);
       } else if (res.failure === 'missing') {
-        // The server said so (404, or a Riot ID it cannot read): the only case that may say "not found"
+        // The server said so (404, or a Riot ID it cannot read): the only case that may say "not found".
+        // Keep what it tried: typed without #TAG, the server guessed the region's default tag (audit P2-17)
         setProfile(null);
-        setApiError({ failure: 'missing', message: t('players.errorNotFound') });
+        const kind = lookupErrorKind({ failure: 'missing', status: statusOf(res), code: res.code, error: res.error, online: isOnline() });
+        setApiError({
+          failure: 'missing',
+          kind,
+          message: notFoundMessage(kind, trimmed, res.riotIdTried ?? triedRiotId(res.error), res.tagAssumed === true),
+        });
       } else if (res.profile) {
         setProfile(normalizeProfileItems(res.profile, reg));
       } else {
         // 5xx, rate limit, offline, timeout, or nothing stored: a load failure, never "not found" and
-        // never a sample player in its place
+        // never a sample player in its place. The title says which (lookup-error kinds).
         setProfile(null);
-        const isRateLimit = /quá nhanh|giới hạn|thử lại sau|429|rate|too many/i.test(res.error || '');
-        setApiError({ failure: 'unavailable', message: isRateLimit ? t('players.errorRateLimit') : riotUnavailable() });
+        const kind = lookupErrorKind({ failure: 'unavailable', status: statusOf(res), code: res.code, error: res.error, online: isOnline() });
+        setApiError({ failure: 'unavailable', kind, message: unavailableMessage(kind, t('players.errorRateLimit')) });
       }
     } finally {
       if (seq === reqSeqRef.current) {
@@ -460,6 +470,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     try {
       const res = await fetchRiotLeaderboard(reg);
       if (seq !== lbSeqRef.current) return;
+      const cf = readChallengerFailed(res);
+      setChallengerFailed(cf);
       if (res.entries && res.entries.length > 0) {
         setLeaderboard(res.entries);
         setLeaderboardIsDemo(res.mode !== 'live');
@@ -471,8 +483,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         // Riot reachable but nobody ranked yet: the empty state instead.
         setLeaderboard([]);
         setLeaderboardIsDemo(false);
-        setLeaderboardEmpty(res.mode === 'live' && Boolean(res.empty));
-        setLbFailed(res.mode !== 'live' || !res.empty);
+        // "Not open yet" only when Riot answered every apex call: a failed Challenger call is a load failure
+        const reallyEmpty = res.mode === 'live' && Boolean(res.empty) && cf !== true;
+        setLeaderboardEmpty(reallyEmpty);
+        setLbFailed(!reallyEmpty);
       }
     } catch {
       if (seq === lbSeqRef.current) {
@@ -595,8 +609,12 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   /** tierKey is the English tier name (Challenger, Emerald…): localized via rank.*, plus I–IV below Master */
   const ladderTierLabel = (row: LeaderboardEntry) =>
     `${t(`rank.${row.tierKey.toUpperCase()}`)}${row.division ? ` ${row.division}` : ''}`;
-  // Early in a set the top populated tier can be GM, Master or lower: never title that "Thách Đấu"
-  const challengerNotOpen = leaderboard.length > 0 && leaderboard[0].tierKey !== 'Challenger';
+  // Early in a set the top populated tier can be GM, Master or lower: never title that "Thách Đấu". But a
+  // ladder that starts lower only says "nobody is Challenger yet" when Riot answered the Challenger call
+  // (audit 10/12/2026 P2-18): a failed call is said as such, an unknown one claims nothing.
+  const challenger = challengerState(leaderboard, challengerFailed);
+  const challengerNotOpen = challenger === 'not-open';
+  const topNotChallenger = challenger !== 'present' && leaderboard.length > 0;
   // Riot's ladder keeps the last set's standings for a while after a launch
   const [ladderMayBeStale] = useState(
     () => LIVE_SET_RANKED_START_MS > 0 && Date.now() < LIVE_SET_RANKED_START_MS + LADDER_RESET_GRACE_MS
@@ -617,12 +635,17 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             crest={getRegaliaUrl(leaderboard[0]?.tierKey ?? 'Challenger')}
             kicker={tx('SET {set} · RANKED', 'MÙA {set} · XẾP HẠNG', { set: LIVE_SET_NUMBER })}
             title={
-              challengerNotOpen
+              topNotChallenger
                 ? tx('Top {region}', 'Top {region}', { region: activeRegionName })
                 : tx('Challenger {region}', 'Thách Đấu {region}', { region: activeRegionName })
             }
             subtitle={
-              earlySeasonLadder
+              challenger === 'failed'
+                ? tx(
+                    'The Challenger tier did not load: the ladder starts at the highest tier that did.',
+                    'Chưa tải được bậc Thách Đấu: bảng bắt đầu từ bậc cao nhất tải được.'
+                  )
+                : earlySeasonLadder && challengerNotOpen
                 ? tx(
                     'Nobody is Master yet: ranked by the highest tiers so far.',
                     'Chưa ai lên Cao Thủ, bảng xếp theo bậc cao nhất hiện có.'
@@ -641,9 +664,13 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                   : undefined
             }
             chips={
-              challengerNotOpen
+              topNotChallenger
                 ? [
-                    { icon: getRegaliaUrl('Challenger'), label: tx('Challenger · not open yet', 'Thách Đấu · chưa mở') },
+                    ...(challengerNotOpen
+                      ? [{ icon: getRegaliaUrl('Challenger'), label: tx('Challenger · not open yet', 'Thách Đấu · chưa mở') }]
+                      : challenger === 'failed'
+                        ? [{ icon: getRegaliaUrl('Challenger'), label: tx('Challenger · did not load', 'Thách Đấu · chưa tải được') }]
+                        : []),
                     {
                       icon: getRegaliaUrl(leaderboard[0].tierKey),
                       label: tx('Highest: {tier}', 'Cao nhất: {tier}', { tier: ladderTierLabel(leaderboard[0]) }),
@@ -846,14 +873,26 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   if (viewMode === 'leaderboard') {
     content = leaderboardCard;
   } else if (apiError?.failure === 'unavailable') {
-    content = <LoadFailedState subtitle={apiError.message} onRetry={retryLookup} />;
+    content = (
+      <TacticalStateView
+        variant="unavailable"
+        title={unavailableTitle(apiError.kind)}
+        subtitle={apiError.message}
+        actionLabel={tx('Retry', 'Thử lại')}
+        onAction={retryLookup}
+      />
+    );
   } else if (apiError) {
     content = (
       <TacticalStateView
         variant="error"
-        title={tx('Player not found on {region}', 'Không tìm thấy kỳ thủ trên máy chủ {region}', {
-          region: activeRegion,
-        })}
+        title={
+          apiError.kind === 'invalid'
+            ? tx('That Riot ID is not valid', 'Riot ID chưa đúng định dạng')
+            : tx('Player not found on {region}', 'Không tìm thấy kỳ thủ trên máy chủ {region}', {
+                region: activeRegion,
+              })
+        }
         subtitle={apiError.message}
         actionLabel={tx('Try again', 'Thử lại')}
         onAction={() => loadPlayer(query, activeRegion, lang)}
@@ -992,6 +1031,58 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 /** Riot's API is unreachable (expired dev key, outage): an honest message, never sample data. Copy names our system, not Riot (owner, 2026-12-02). */
 function riotUnavailable(): string {
   return tx("The system couldn't load the data. Try again in a few minutes.", 'Hệ thống chưa lấy được dữ liệu. Thử lại sau ít phút.');
+}
+
+/** HTTP status of a lookup, when the API client passes it on (older builds leave it out). */
+function statusOf(res: object): number | undefined {
+  const status = (res as { status?: unknown }).status;
+  return typeof status === 'number' ? status : undefined;
+}
+
+function isOnline(): boolean | undefined {
+  return typeof navigator === 'undefined' ? undefined : navigator.onLine;
+}
+
+/** Title of a lookup that failed to load (not a "not found"): says which failure it was. */
+function unavailableTitle(kind: LookupErrorKind): string {
+  if (kind === 'busy') return tx('Too many lookups right now', 'Đang có nhiều lượt tra cứu');
+  if (kind === 'server') return tx('The server had a problem', 'Máy chủ đang gặp lỗi');
+  return isOnline() === false
+    ? tx('You are offline', 'Bạn đang mất mạng')
+    : tx('No answer from the server', 'Máy chủ chưa phản hồi');
+}
+
+function unavailableMessage(kind: LookupErrorKind, rateLimitText: string): string {
+  if (kind === 'busy') return rateLimitText;
+  if (kind === 'server') return riotUnavailable();
+  return isOnline() === false
+    ? tx('The lookup runs again once you are back online.', 'Trang tự tra cứu lại khi có mạng.')
+    : tx('The server did not answer in time. Try again in a moment.', 'Máy chủ chưa phản hồi kịp. Thử lại sau giây lát.');
+}
+
+/**
+ * "Not found" detail: the Riot ID the server tried, and, when the reader typed no #TAG, that the tag was
+ * guessed and is needed (30/30 top VN2 players have a tag other than VN2).
+ */
+function notFoundMessage(kind: LookupErrorKind, query: string, tried: string | null, tagAssumed = false): string {
+  if (kind === 'invalid') {
+    return tx('Type it as Name#TAG, the name and tag shown in the game.', 'Nhập theo dạng Tên#TAG, đúng tên và tag hiện trong game.');
+  }
+  if (tagAssumed || !hasRiotTag(query)) {
+    return tried
+      ? tx(
+          'Tried {id}. A Riot ID needs its own #TAG: Name#TAG, the part after # under your name in the game.',
+          'Đã thử {id}. Riot ID cần đúng #TAG: Tên#TAG, phần sau dấu # dưới tên trong game.',
+          { id: tried }
+        )
+      : tx(
+          'A Riot ID needs its own #TAG: Name#TAG, the part after # under your name in the game.',
+          'Riot ID cần đúng #TAG: Tên#TAG, phần sau dấu # dưới tên trong game.'
+        );
+  }
+  return tried
+    ? tx('Tried {id}. Check the name, the #TAG and the server.', 'Đã thử {id}. Kiểm tra lại tên, #TAG và máy chủ.', { id: tried })
+    : tx('Check the name, the #TAG and the server.', 'Kiểm tra lại tên, #TAG và máy chủ.');
 }
 
 const SampleNotice: React.FC<{ text: string }> = ({ text }) => (

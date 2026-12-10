@@ -32,16 +32,19 @@ test('observing a newer live patch preserves the verified planner, practice rost
   assert.equal(isAfterSetPatch('18.9', '19.1'), false);
 });
 
-test('an unsupported set or asset version does not enable the rules or the practice roster', () => {
+test('an unverified asset version disables the planner and preserves the same-set practice roster and reviewed items', () => {
   assert.equal(hasVerifiedSet19Snapshot(18), false);
   const data = loadedSetBundle(19)!.data;
   const originalVersion = data.ddragonVersion;
+  const scope = { setNumber: 19, patch: '19.1' };
+  const roster = getAcademyRoster();
+  const catalog = getAcademyItemCatalog(scope);
   try {
     data.ddragonVersion = '16.24.0';
     assert.equal(hasVerifiedSet19Snapshot(19), false);
     assert.equal(makeEmblemRules(19), null);
-    assert.deepEqual(getAcademyRoster(), []);
-    assert.deepEqual(getAcademyItemCatalog({ setNumber: 19, patch: '19.1' }), []);
+    assert.deepEqual(getAcademyRoster(), roster);
+    assert.deepEqual(getAcademyItemCatalog(scope), catalog);
   } finally {
     data.ddragonVersion = originalVersion;
   }

@@ -90,10 +90,13 @@ export async function countAiAnswersSince(db: DbAdapter, sinceMs: number): Promi
   return Number(row?.n ?? 0);
 }
 
-/** Newest first. `sinceMs` filters by created_at; `limit` is capped at 500. */
+/**
+ * Newest first. `sinceMs` filters by created_at; `limit` is capped at 500. Budget holds (source 'reserved',
+ * ai-answer-budget.ts) are placeholders for answers still streaming, not chats: left out.
+ */
 export async function readAssistantChats(db: DbAdapter, sinceMs: number, limit: number): Promise<AssistantChatRow[]> {
   return db.queryAll<AssistantChatRow>(
-    'SELECT * FROM assistant_chats WHERE created_at >= ? ORDER BY created_at DESC LIMIT ?',
+    "SELECT * FROM assistant_chats WHERE created_at >= ? AND source <> 'reserved' ORDER BY created_at DESC LIMIT ?",
     [sinceMs, Math.max(1, Math.min(500, Math.floor(limit) || 100))]
   );
 }

@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server.edge';
 import { AcademyLootArt } from '../src/components/roll-academy/AcademyLootArt';
-import { champById } from '../src/data/gameData';
+import { adoptObservedPatch, champById, tftData } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
 import { getAcademyCompPreset, getAcademyRoster } from '../src/data/roll-academy';
-import { getActiveSetNumber, subscribeActiveSet, switchActiveSet } from '../src/data/set-registry';
+import { getActiveSetNumber, LIVE_SET_NUMBER, SETS, subscribeActiveSet, switchActiveSet } from '../src/data/set-registry';
 import { createAcademyAssetCache, getAcademyAsset, indexAcademyAssets, type AcademyAsset } from '../src/lib/roll-academy/academy-assets';
 import { entityHref } from '../src/lib/seo/entity-link';
 import { buildLocaleSitemapXml, buildPageSeo } from '../src/lib/seo/page-seo';
@@ -87,6 +87,26 @@ test('Set 19 preview projects exactly the 62 normal shop units by canonical ID',
   assert.ok(!roster.some(({ id }) => id === 'DA_AkaliKDA19' || id === 'DA_18_Ahri'));
 });
 
+test('a 19.2 patch label (registry bump or adopted from live games) keeps the Set 19 roster', () => {
+  const before = getAcademyRoster().map(({ id }) => id);
+  const live = SETS.find((s) => s.setNumber === 19)!;
+  const registryPatch = live.patch;
+  const labels = [tftData.patchLabel, tftData.patchLabelEn];
+  try {
+    // The deploy that bumps SETS to 19.2…
+    (live as { patch: string }).patch = '19.2';
+    assert.deepEqual(getAcademyRoster().map(({ id }) => id), before);
+    // …and the label the server adopts from ranked games
+    assert.equal(adoptObservedPatch('19.2'), true);
+    assert.match(tftData.patchLabel, /19\.2/);
+    assert.deepEqual(getAcademyRoster().map(({ id }) => id), before);
+    assert.equal(before.length, 62);
+  } finally {
+    (live as { patch: string }).patch = registryPatch;
+    [tftData.patchLabel, tftData.patchLabelEn] = labels as [string, string | undefined];
+  }
+});
+
 test('comp training link keeps localized labels and only eligible unique targets', () => {
   const source = META_COMPS[0];
   assert.ok(source);
@@ -152,7 +172,7 @@ test('secondary Akali details keep the exact champion ID in a reloadable link', 
   assert.equal(buildSitePath({ lang: 'vi', tab: 'database', detail: { kind: 'unit', id: secondaryId } }).fallbackDetail ?? false, false);
 });
 
-test('archive champion links keep Set 18 and switching clears the previous unit query', { timeout: 10000 }, async () => {
+test('set switching: an unregistered set is a no-op, and switching sets clears the previous unit query', { timeout: 10000 }, async () => {
   const origin = 'http://localhost';
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
@@ -168,15 +188,30 @@ test('archive champion links keep Set 18 and switching clears the previous unit 
   Object.defineProperty(globalThis, 'window', { value: browser, configurable: true });
   Object.defineProperty(globalThis, 'document', { value: {}, configurable: true });
   try {
-    await goToSet(18);
-    assert.equal(browser.location.search, '?set=18');
-    const archive = entityHref('unit', 'DA_Karma18');
-    assert.equal(archive, '/database?detail=unit&id=DA_Karma18&set=18');
-    browser.location = new URL(archive, origin);
-    await goToSet(19);
-    assert.equal(browser.location.pathname + browser.location.search, '/database');
+    // Set 18 was dropped from the site: asking for it changes nothing (no URL rewrite, no re-render)
+    let notified = false;
+    const unsubscribe = subscribeActiveSet(() => { notified = true; });
+    switchActiveSet(18);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    unsubscribe();
+    assert.equal(notified, false);
+    assert.equal(getActiveSetNumber(), LIVE_SET_NUMBER);
+    assert.equal(browser.location.search, '?detail=unit&id=DA_Akali_TrueDamage19');
+    // Live-set champion links never carry ?set=
+    assert.equal(entityHref('unit', 'DA_Akali_TrueDamage19'), '/champions/akali-true-damage');
+
+    // When a second set is registered (PBE or archive), switching to it must drop the unit query,
+    // because a champion ID belongs to exactly one set
+    const other = SETS.find((s) => s.setNumber !== LIVE_SET_NUMBER);
+    if (other) {
+      await goToSet(other.setNumber);
+      assert.equal(browser.location.searchParams.get('detail'), null);
+      assert.equal(browser.location.searchParams.get('id'), null);
+      await goToSet(LIVE_SET_NUMBER);
+      assert.equal(browser.location.searchParams.get('set'), null);
+    }
   } finally {
-    if (getActiveSetNumber() !== 19) await goToSet(19);
+    if (getActiveSetNumber() !== LIVE_SET_NUMBER) await goToSet(LIVE_SET_NUMBER);
     if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);
     else Reflect.deleteProperty(globalThis, 'window');
     if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);

@@ -110,9 +110,16 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
           {tx('Watch the guide', 'Xem video hướng dẫn')}
         </a>
       )}
+      {/* The unit-item stats come from every comp that unit appears in, not from this bài dị's boards:
+          say so, or the number reads as this comp's own (audit 10/12/2026 P2-1) */}
       {stats && sigUnit && sigItem && (
         <span className="inline-flex flex-wrap items-center gap-x-2 text-[#9CA3AF]">
-          <span>{tx('{unit} with {item}', '{unit} cầm {item}', { unit: locName(sigUnit), item: locName(sigItem) })}</span>
+          <span>
+            {tx('{unit} with {item} across all comps', '{unit} cầm {item} trên mọi đội hình', {
+              unit: locName(sigUnit),
+              item: locName(sigItem),
+            })}
+          </span>
           <span className="font-mono-num">
             {tx('Avg', 'TB')} <b className="font-semibold text-[#E5E7EB]">{stats.avgPlace.toFixed(2)}</b>
           </span>

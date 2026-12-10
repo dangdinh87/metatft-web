@@ -42,6 +42,9 @@ import { getNodeSqliteDb } from '../src/lib/db/nodeSqlite';
 import { handleInsightsRequest } from '../src/lib/stats/insights-api';
 import { readUnitItems } from '../src/lib/stats/insights-store';
 import { countAiAnswersSince, insertAssistantChat } from '../src/lib/assistant/assistant-chat-log';
+import { d1AiAnswerBudget } from '../src/lib/assistant/ai-answer-budget';
+import type { VietApiChatConfig } from '../src/lib/assistant/vietapi-chat-stream';
+import { pivotFit, slamHolderChampId } from '../src/lib/tools/spot-pivot-fit';
 import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
 import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
 import {
@@ -350,36 +353,23 @@ export function computeDeterministicSpot(
     }
   }
 
-  const currentSet = new Set(spot.currentChamps);
+  // Same ranking points and match % as the Worker (spot-pivot-fit.ts, audit P2-19)
+  const held = {
+    champs: new Set(spot.currentChamps.filter((id) => champMap.has(id))),
+    slams: new Set(candidateSlams.keys()),
+    components: spot.components,
+  };
   const scoredComps = META_COMPS.map((comp) => {
-    let score = 0;
-    const neededComponents: string[] = [];
-    for (const u of comp.units) {
-      if (currentSet.has(u.champId)) score += 28;
-      for (const iid of u.items) {
-        const it = itemMap.get(iid);
-        if (it?.composition.length === 2) neededComponents.push(...it.composition);
-        if (candidateSlams.has(iid)) score += 18;
-      }
-    }
-    const pool = [...spot.components];
-    let compMatches = 0;
-    for (const reqComp of neededComponents) {
-      const idx = pool.indexOf(reqComp);
-      if (idx >= 0) {
-        compMatches += 1;
-        pool.splice(idx, 1);
-      }
-    }
-    score += compMatches * 9;
+    const fit = pivotFit(comp, held, itemMap);
+    let score = fit.baseScore;
     if (comp.tier === 'S+' || comp.tier === 'S') score += 8;
     if (comp.tier === 'A') score += 4;
     if (spot.hp <= 42 && comp.playstyle === 'Fast 9') score -= 22;
 
-    return { comp, score, compMatches };
+    return { comp, score, compMatches: fit.compMatches, matchScore: fit.matchScore };
   }).sort((a, b) => b.score - a.score || a.comp.avgPlace - b.comp.avgPlace);
 
-  const topPivots = scoredComps.slice(0, 3).map(({ comp, score, compMatches }) => {
+  const topPivots = scoredComps.slice(0, 3).map(({ comp, compMatches, matchScore }) => {
     const enFields = localizeCompEnglishFields(comp);
     const compName = isEn ? enFields.nameEn : comp.name;
     const subtitle = isEn ? enFields.subtitleEn : comp.subtitle;
@@ -387,7 +377,7 @@ export function computeDeterministicSpot(
       compId: comp.id,
       compName,
       tier: comp.tier,
-      matchScore: Math.min(99, Math.max(35, Math.round(score))),
+      matchScore,
       // Rates only for comps with ranked boards behind them
       reason: isEn
         ? `Matches ${compMatches} BiS components (${comp.playstyle})${hasObservedSample(comp) ? `, ${comp.top4Rate}% Top 4 rate` : ''} — ${subtitle}`
@@ -408,6 +398,13 @@ export function computeDeterministicSpot(
       ? '2★ Temporary Item Holder'
       : 'Tướng giữ đồ tạm 2★';
 
+  // Each slam goes to the held champion that carries it in the top pivots; else the priciest held one
+  const pivotComps = scoredComps.slice(0, 3).map((s) => s.comp);
+  const slamHolderName = (itemApiName: string) => {
+    const champ = champMap.get(slamHolderChampId(itemApiName, pivotComps, held.champs) ?? '');
+    return champ ? (isEn ? champ.nameEn || champ.name : champ.name) : currentCarry;
+  };
+
   const slamRecommendations = Array.from(candidateSlams.values())
     .sort((a, b) => a.item.avgPlace - b.item.avgPlace)
     .slice(0, 3)
@@ -422,7 +419,7 @@ export function computeDeterministicSpot(
             ? isEn
               ? 'Trait synergy unit or frontline tank'
               : 'Tướng kích hệ bổ trợ hoặc tuyến đầu'
-            : currentCarry,
+            : slamHolderName(item.apiName),
         reason: isEn
           ? `Slam immediately to save HP${bundledStatsObserved() ? ` (#${item.avgPlace.toFixed(2)} Avg Place)` : ''}, strong fit for ${
               topPivots[0]?.compName || `Set ${tftData.setNumber} meta lines`
@@ -980,6 +977,8 @@ export function metatftApiPlugin(): Plugin {
   let envRiotKey = '';
   let envGeminiKey = '';
   let envAdminToken = '';
+  let envChatLogSalt = '';
+  let envVietapi: VietApiChatConfig = {};
   let envGeminiChatModel = '';
   let envTelegram = { botToken: '', chatId: '' };
   let envWorkersAi = { accountId: '', token: '', gatewayId: '', model: '' };
@@ -1110,7 +1109,8 @@ export function metatftApiPlugin(): Plugin {
           if (req.method === 'POST') {
             const out = await setOffbeatLike(db, await readJsonBody<unknown>(req, 1024).catch(() => null), {
               ip: clientIp,
-              salt: envAdminToken || undefined,
+              salt: envChatLogSalt || envAdminToken || undefined,
+              legacySalts: [envAdminToken || undefined],
             });
             sendJson(res, out.status, out.body);
             return;
@@ -1455,21 +1455,22 @@ export function metatftApiPlugin(): Plugin {
           req.method === 'POST' &&
           (urlObj.pathname === '/assistant/chat' || urlObj.pathname === '/assistant/report')
         ) {
-          const body = await readJsonBody<unknown>(req, 64 * 1024);
+          // Chat bodies are capped at 32 KB like the Worker (P1-8); reports keep 64 KB
+          const body = await readJsonBody<unknown>(req, urlObj.pathname === '/assistant/chat' ? 32 * 1024 : 64 * 1024);
           const assistantEnv: AssistantHandlerEnv = {
             workersAi: envWorkersAi,
             geminiKey: envGeminiKey || undefined,
             geminiModel: envGeminiChatModel || undefined,
+            vietapi: envVietapi.key ? envVietapi : undefined,
             telegram: envTelegram,
             loadComps: async (region) => (await getClusteredMetaComps(db, { region })).comps,
             fallbackComps: META_COMPS,
             loadAugmentStats: async () => (await computeEntityStats(db, { type: 'augments', region: 'GLOBAL' })).rows,
             loadUnitItems: (unitId) => readUnitItems(db, 'GLOBAL', DEFAULT_RANK_BRACKET, unitId),
-            logChat: (entry) => {
-              insertAssistantChat(db, entry).catch((err) => console.warn('[assistant] chat log failed:', err));
-            },
-            chatLogSalt: envAdminToken,
+            logChat: (entry) => insertAssistantChat(db, entry).catch((err) => console.warn('[assistant] chat log failed:', err)),
+            chatLogSalt: envChatLogSalt || envAdminToken,
             countAiAnswersSince: (sinceMs) => countAiAnswersSince(db, sinceMs),
+            reserveAiAnswer: d1AiAnswerBudget(db),
           };
           const abort = new AbortController();
           res.on('close', () => {
@@ -1526,6 +1527,11 @@ export function metatftApiPlugin(): Plugin {
       envRiotKey = candidateRiot && isValidRiotKeyFormat(candidateRiot) ? candidateRiot : '';
       envGeminiKey = sanitizeApiKeyHeader(env.GEMINI_API_KEY || process.env.GEMINI_API_KEY || '');
       envAdminToken = (env.ADMIN_SYNC_TOKEN || process.env.ADMIN_SYNC_TOKEN || '').trim();
+      envChatLogSalt = (env.CHATLOG_SALT || process.env.CHATLOG_SALT || '').trim();
+      envVietapi = {
+        key: sanitizeApiKeyHeader(env.VIETAPI_KEY || process.env.VIETAPI_KEY || '') || undefined,
+        model: (env.VIETAPI_CHAT_MODEL || process.env.VIETAPI_CHAT_MODEL || '').trim() || undefined,
+      };
       envGeminiChatModel = (env.GEMINI_CHAT_MODEL || process.env.GEMINI_CHAT_MODEL || '').trim();
       const pick = (k: string) => (env[k] || process.env[k] || '').trim();
       envWorkersAi = {

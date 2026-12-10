@@ -8,18 +8,19 @@
  * behind the newest), so recent games count most while older ones still add sample.
  *
  * Cost: a fold reads only the new matches' boards and writes one row per touched (day, comp) bucket; a
- * read is a few thousand small rows. Matches are never counted twice (comp_day_folded ledger).
+ * read is a few thousand small rows. Matches are never counted twice: the comp_day_folded ledger rows are
+ * written in the same transaction as the totals they stand for (see foldNewMatchesIntoDayStats).
  */
-import { getMatchBoards, GLOBAL_REGION, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
-import { readApiSnapshot } from '../db/api-snapshots';
+import { getMatchBoards, GLOBAL_REGION, MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
+import { readApiSnapshotStrict } from '../db/api-snapshots';
 
 const DAY_MS = 86_400_000;
 /** A game's weight halves every this many days */
 export const HALF_LIFE_DAYS = 3;
 /** ...and halves again for each patch it is behind the newest one seen */
 const PATCH_DECAY = 0.5;
-/** Older days weigh < 1% — not read at all */
-const MAX_AGE_DAYS = 21;
+/** Older days weigh < 1% — not read at all. The headline tier-list numbers cover this many days. */
+export const MAX_AGE_DAYS = 21;
 /** Matches folded per call (boards read ≈ 8×) */
 const FOLD_BATCH = 800;
 /** D1 allows 100 bound parameters per statement */
@@ -49,13 +50,21 @@ function chunks<T>(arr: T[], size: number): T[][] {
 }
 
 /**
- * Fold matches ingested since the watermark into comp_day_stats. Ledger, totals and watermark are written
- * in one batch (atomic on D1), so a crash can't double count. Returns how many matches were folded.
+ * Fold matches ingested since the watermark into comp_day_stats, oldest first. The work is written in
+ * groups of at most MAX_ATOMIC_BATCH statements, each group = its matches' totals + their ledger rows +
+ * the watermark moved past them, sent as ONE db.batch (one D1 transaction): a failure leaves either all
+ * of a group or none of it, so no match is ever counted twice. (The fold used to send ~600 statements in
+ * one call, which the D1 adapter splits into 80-statement transactions: a failure half way committed
+ * totals without their ledger rows, and the next fold counted those matches again.)
+ *
+ * The watermark is read strictly (a failed read stops the fold instead of restarting it from 0) and only
+ * ever moves forward, also against an overlapping tick that read it earlier. Returns how many matches
+ * were folded.
  */
 export async function foldNewMatchesIntoDayStats(db: DbAdapter, limit = FOLD_BATCH): Promise<number> {
   await db.ensureInitialized();
-  const prev = (await readApiSnapshot<{ at: number; caughtUp?: boolean }>(db, WATERMARK_KEY))?.body;
-  const wm = prev?.at ?? 0;
+  const prev = (await readApiSnapshotStrict<{ at: number; caughtUp?: boolean }>(db, WATERMARK_KEY))?.body;
+  const wm = Number(prev?.at) || 0;
   const matches = await db.queryAll<{
     match_id: string;
     region: string;
@@ -82,8 +91,9 @@ export async function foldNewMatchesIntoDayStats(db: DbAdapter, limit = FOLD_BAT
     );
     for (const r of rows) already.add(r.match_id);
   }
-  const fresh = matches.filter((m) => !already.has(m.match_id));
-  const counted = fresh.filter((m) => m.queue_id === RANKED_TFT_QUEUE_ID && (m.tft_set_number ?? 0) > 0 && m.game_datetime);
+  const counted = matches.filter(
+    (m) => !already.has(m.match_id) && m.queue_id === RANKED_TFT_QUEUE_ID && (m.tft_set_number ?? 0) > 0 && m.game_datetime
+  );
   const byId = new Map(counted.map((m) => [m.match_id, m]));
 
   const rank = new Map<string, number>();
@@ -94,53 +104,88 @@ export async function foldNewMatchesIntoDayStats(db: DbAdapter, limit = FOLD_BAT
     );
     for (const r of rk) rank.set(r.match_id, Number(r.rank_level) || 0);
   }
-  const boards = await getMatchBoards(db, [...byId.keys()]);
-
-  // region|set|day|patch|rank|cluster → games + histogram
-  const buckets = new Map<string, { key: [string, number, number, string, number, string]; hist: number[] }>();
-  for (const b of boards) {
-    const m = byId.get(b.match_id);
-    if (!m) continue;
-    const place = Math.max(1, Math.min(8, Math.round(Number(b.placement) || 8)));
-    const key: [string, number, number, string, number, string] = [
-      m.region,
-      Number(m.tft_set_number),
-      Math.floor(Number(m.game_datetime) / DAY_MS),
-      m.patch || '',
-      rank.get(m.match_id) ?? 0,
-      b.cluster_id || 'live-flex',
-    ];
-    const k = key.join('|');
-    const cur = buckets.get(k) ?? { key, hist: [0, 0, 0, 0, 0, 0, 0, 0] };
-    cur.hist[place - 1] += 1;
-    buckets.set(k, cur);
+  const boardsOf = new Map<string, Awaited<ReturnType<typeof getMatchBoards>>>();
+  for (const b of await getMatchBoards(db, [...byId.keys()])) {
+    const list = boardsOf.get(b.match_id) ?? [];
+    list.push(b);
+    boardsOf.set(b.match_id, list);
   }
 
-  const statements: DbStatement[] = [];
-  for (const { key, hist } of buckets.values()) {
+  type Bucket = { key: [string, number, number, string, number, string]; hist: number[] };
+  let group: { buckets: Map<string, Bucket>; ledger: string[]; lastAt: number } = { buckets: new Map(), ledger: [], lastAt: wm };
+  // Totals + ledger chunks + the watermark
+  const statementsOf = (g: typeof group) => g.buckets.size + Math.ceil(g.ledger.length / IN_CHUNK) + 1;
+  const flush = async (final: boolean) => {
+    const statements: DbStatement[] = [];
+    for (const { key, hist } of group.buckets.values()) {
+      statements.push({
+        sql: `INSERT INTO comp_day_stats (region, set_number, day, patch, rank_level, cluster_id, games, p1, p2, p3, p4, p5, p6, p7, p8)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(region, set_number, day, patch, rank_level, cluster_id) DO UPDATE SET
+                games = games + excluded.games,
+                p1 = p1 + excluded.p1, p2 = p2 + excluded.p2, p3 = p3 + excluded.p3, p4 = p4 + excluded.p4,
+                p5 = p5 + excluded.p5, p6 = p6 + excluded.p6, p7 = p7 + excluded.p7, p8 = p8 + excluded.p8`,
+        params: [...key, hist.reduce((s, n) => s + n, 0), ...hist],
+      });
+    }
+    for (const part of chunks(group.ledger, IN_CHUNK)) {
+      statements.push({
+        sql: `INSERT OR IGNORE INTO comp_day_folded (match_id) VALUES ${part.map(() => '(?)').join(',')}`,
+        params: part,
+      });
+    }
+    // Never backwards: neither below what this fold read, nor below what a later tick already wrote
+    const at = Math.max(wm, group.lastAt);
     statements.push({
-      sql: `INSERT INTO comp_day_stats (region, set_number, day, patch, rank_level, cluster_id, games, p1, p2, p3, p4, p5, p6, p7, p8)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(region, set_number, day, patch, rank_level, cluster_id) DO UPDATE SET
-              games = games + excluded.games,
-              p1 = p1 + excluded.p1, p2 = p2 + excluded.p2, p3 = p3 + excluded.p3, p4 = p4 + excluded.p4,
-              p5 = p5 + excluded.p5, p6 = p6 + excluded.p6, p7 = p7 + excluded.p7, p8 = p8 + excluded.p8`,
-      params: [...key, hist.reduce((s, n) => s + n, 0), ...hist],
+      sql: `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES (?, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json, updated_at = excluded.updated_at
+            WHERE COALESCE(CASE WHEN json_valid(api_snapshots.body_json) THEN json_extract(api_snapshots.body_json, '$.at') END, 0)
+                  <= json_extract(excluded.body_json, '$.at')`,
+      params: [WATERMARK_KEY, JSON.stringify({ at, caughtUp: final ? caughtUp : Boolean(prev?.caughtUp) }), Date.now()],
     });
+    await db.batch(statements);
+    group = { buckets: new Map(), ledger: [], lastAt: at };
+  };
+
+  let folded = 0;
+  for (const m of matches) {
+    // region|set|day|patch|rank|cluster → games + histogram, for this match alone
+    const mine = new Map<string, Bucket>();
+    const fresh = !already.has(m.match_id);
+    if (fresh && byId.has(m.match_id)) {
+      for (const b of boardsOf.get(m.match_id) ?? []) {
+        const place = Math.max(1, Math.min(8, Math.round(Number(b.placement) || 8)));
+        const key: Bucket['key'] = [
+          m.region,
+          Number(m.tft_set_number),
+          Math.floor(Number(m.game_datetime) / DAY_MS),
+          m.patch || '',
+          rank.get(m.match_id) ?? 0,
+          b.cluster_id || 'live-flex',
+        ];
+        const k = key.join('|');
+        const cur = mine.get(k) ?? { key, hist: [0, 0, 0, 0, 0, 0, 0, 0] };
+        cur.hist[place - 1] += 1;
+        mine.set(k, cur);
+      }
+    }
+    const newBuckets = [...mine.keys()].filter((k) => !group.buckets.has(k)).length;
+    const ledgerAfter = group.ledger.length + (fresh ? 1 : 0);
+    const after = group.buckets.size + newBuckets + Math.ceil(ledgerAfter / IN_CHUNK) + 1;
+    if (after > MAX_ATOMIC_BATCH && statementsOf(group) > 1) await flush(false);
+    for (const [k, b] of mine) {
+      const cur = group.buckets.get(k);
+      if (!cur) group.buckets.set(k, b);
+      else for (let i = 0; i < 8; i++) cur.hist[i] += b.hist[i];
+    }
+    if (fresh) {
+      group.ledger.push(m.match_id);
+      folded += 1;
+    }
+    group.lastAt = Math.max(group.lastAt, Number(m.ingested_at) || 0);
   }
-  for (const part of chunks(fresh.map((m) => m.match_id), IN_CHUNK)) {
-    statements.push({
-      sql: `INSERT OR IGNORE INTO comp_day_folded (match_id) VALUES ${part.map(() => '(?)').join(',')}`,
-      params: part,
-    });
-  }
-  statements.push({
-    sql: `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES (?, ?, ?)
-          ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json, updated_at = excluded.updated_at`,
-    params: [WATERMARK_KEY, JSON.stringify({ at: matches[matches.length - 1].ingested_at, caughtUp }), Date.now()],
-  });
-  await db.batch(statements);
-  return fresh.length;
+  await flush(true);
+  return folded;
 }
 
 /** Compare "19.1" < "19.2" < "19.10" */
@@ -151,14 +196,20 @@ function patchOrder(p: string): number {
 
 /**
  * Recency-weighted totals per comp for a server (GLOBAL = all servers) and minimum rank level.
- * Empty map when nothing has been folded yet (callers keep their sampled numbers).
+ * Empty map when nothing has been folded yet (callers keep their sampled numbers). A failed read throws:
+ * it used to come back as "nothing folded", and the rebuild then published the 2,000-match sample as the
+ * headline numbers without a word (and kept them up to a day in the other rank brackets).
+ *
+ * `groupOf` maps a stored cluster id to the comp it is shown as (a discovered comp folds sibling clusters):
+ * their weighted totals are summed before any rate is divided out. Unmapped clusters stay on their own.
  */
 export async function readWeightedCompStats(
   db: DbAdapter,
   region: string,
   setNumber: number,
   minRankLevel: number,
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  groupOf?: (clusterId: string) => string | undefined
 ): Promise<Map<string, WeightedCompStats>> {
   const today = Math.floor(nowMs / DAY_MS);
   const params: (string | number)[] = [setNumber, today - MAX_AGE_DAYS, minRankLevel];
@@ -167,21 +218,19 @@ export async function readWeightedCompStats(
     where = `region = ? AND ${where}`;
     params.unshift(region);
   }
-  const rows = await db
-    .queryAll<{
-      day: number;
-      patch: string;
-      cluster_id: string;
-      games: number;
-      p1: number; p2: number; p3: number; p4: number; p5: number; p6: number; p7: number; p8: number;
-    }>(
-      `SELECT day, patch, cluster_id, SUM(games) games, SUM(p1) p1, SUM(p2) p2, SUM(p3) p3, SUM(p4) p4,
-              SUM(p5) p5, SUM(p6) p6, SUM(p7) p7, SUM(p8) p8
-       FROM comp_day_stats WHERE ${where}
-       GROUP BY day, patch, cluster_id`,
-      params
-    )
-    .catch(() => []);
+  const rows = await db.queryAll<{
+    day: number;
+    patch: string;
+    cluster_id: string;
+    games: number;
+    p1: number; p2: number; p3: number; p4: number; p5: number; p6: number; p7: number; p8: number;
+  }>(
+    `SELECT day, patch, cluster_id, SUM(games) games, SUM(p1) p1, SUM(p2) p2, SUM(p3) p3, SUM(p4) p4,
+            SUM(p5) p5, SUM(p6) p6, SUM(p7) p7, SUM(p8) p8
+     FROM comp_day_stats WHERE ${where}
+     GROUP BY day, patch, cluster_id`,
+    params
+  );
   const out = new Map<string, WeightedCompStats>();
   if (rows.length === 0) return out;
 
@@ -194,12 +243,13 @@ export async function readWeightedCompStats(
     const ageDays = Math.max(0, (nowMs - (Number(r.day) + 0.5) * DAY_MS) / DAY_MS);
     const w = Math.pow(0.5, ageDays / HALF_LIFE_DAYS) * Math.pow(PATCH_DECAY, patchRank.get(r.patch) ?? 0);
     const hist = [r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.p7, r.p8].map((n) => Number(n) || 0);
-    const cur = acc.get(r.cluster_id) ?? { games: 0, w: 0, hist: [0, 0, 0, 0, 0, 0, 0, 0] };
+    const id = groupOf?.(r.cluster_id) ?? r.cluster_id;
+    const cur = acc.get(id) ?? { games: 0, w: 0, hist: [0, 0, 0, 0, 0, 0, 0, 0] };
     cur.games += Number(r.games) || 0;
     for (let i = 0; i < 8; i++) cur.hist[i] += hist[i] * w;
     cur.w += (Number(r.games) || 0) * w;
     totalW += (Number(r.games) || 0) * w;
-    acc.set(r.cluster_id, cur);
+    acc.set(id, cur);
   }
 
   for (const [id, a] of acc) {
@@ -228,7 +278,9 @@ export async function readAggregateCounts(
   region: string,
   scope: { setNumber?: number; sinceMs?: number | null; minRankLevel?: number }
 ): Promise<{ matchesCount: number; participantsCount: number } | null> {
-  const state = (await readApiSnapshot<{ caughtUp?: boolean }>(db, WATERMARK_KEY))?.body;
+  // Strict: a failed read is not "not caught up yet" (that fell back to counting every stored match,
+  // the query an overloaded D1 can least afford)
+  const state = (await readApiSnapshotStrict<{ caughtUp?: boolean }>(db, WATERMARK_KEY))?.body;
   if (!state?.caughtUp) return null;
   const where: string[] = [];
   const params: (string | number)[] = [];

@@ -51,10 +51,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "t6k7hr"
   },
   "huong-dan-luyen-roll-dtcl": {
-    "title": "TFTリロール練習ガイド：ロールダウンとスタースリーリロールの練習",
-    "description": "MetaTFTのリロール練習の使い方：D/F/E/Wキー、5つのロールチャレンジ、オーブ拾いとアイテム装備がある8つの実戦ロールシナリオ、S〜Dランクの評価方法。",
-    "coverLabel": "TFTリロール練習",
-    "hash": "1on7ufn"
+    "title": "TFTロール練習ガイド：ロールダウンと3スターリロールの練習方法",
+    "description": "MetaTFTのロール練習の使い方：D/F/E/Wキー、5つのチャレンジ、オーブ回収やアイテム装備を含む8つの実戦ロールシナリオ、S〜Dのランク判定方法を解説。",
+    "coverLabel": "TFTロール練習",
+    "hash": "7piuwm"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT.ccの使い方：ティアリスト、統計、チームビルダー、TFTツール",

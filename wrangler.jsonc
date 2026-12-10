@@ -51,10 +51,18 @@
       "simple": { "limit": 12, "period": 60 }
     },
     {
-      // /api/riot/* + /api/tft/player/* spend the shared Riot key; per IP, see worker/index.ts
+      // Per IP (IPv6 /64), one counter per key prefix (worker/index.ts): ladder misses and crawler profile
+      // reads ("riot:"), filtered /api/tft/stats misses ("stats:"), /api/og renders ("og:")
       "name": "RIOT_RATE_LIMITER",
       "namespace_id": "1002",
       "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      // A visitor's player lookup (/api/tft/player/*, /api/riot/profile): up to ~22 calls on the shared
+      // Riot key each, ~6 of them drain VN2's share (audit P2-16). Per IP (IPv6 /64)
+      "name": "PLAYER_LOOKUP_RATE_LIMITER",
+      "namespace_id": "1004",
+      "simple": { "limit": 5, "period": 60 }
     },
     {
       // POST /api/tft/offbeat-likes (likes on /bai-di); per IP, see worker/index.ts

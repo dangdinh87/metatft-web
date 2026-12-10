@@ -94,9 +94,12 @@ export function applySet19RiotLocaleCorrections(table, locale, corrections) {
       counts.names++;
     }
   }
+  // Not in the game, folded into another entry (mergeFrom), or renamed to Riot's code (aliasOf, the old
+  // PBE code then names nothing), so a locale rebuild keeps the 10/12/2026 alias fixes
   const removed = [
     ...(corrections.augmentsNotInGame || []).map((r) => r.apiName),
     ...Object.values(corrections.augments || {}).map((f) => f.mergeFrom).filter(Boolean),
+    ...Object.values(corrections.augments || {}).map((f) => f.aliasOf).filter(Boolean),
   ];
   for (const apiName of removed) {
     if (table.augments[apiName]) {

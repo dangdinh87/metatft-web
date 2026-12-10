@@ -33,6 +33,12 @@ interface SpotAnalyzerTabProps {
 
 const STAGES = ['2-1', '3-2', '4-1', '4-2', '5-1'] as const;
 
+/**
+ * Only the dev server sends the screenshot to a vision model; the production Worker runs the heuristic
+ * on the typed spot and ignores the image. So production neither shows the upload nor sends the bytes.
+ */
+const READS_SCREENSHOTS = import.meta.env.DEV;
+
 const requestSpotWithLang = requestSpotAnalysis as (
   payload: SpotAnalysisRequest & { lang?: Language },
   lang?: Language
@@ -201,7 +207,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
     try {
       const payload: SpotAnalysisRequest & { lang?: Language } = {
         lang: targetLang,
-        imageBase64: (override?.img ?? imageDataUrl) || undefined,
+        imageBase64: READS_SCREENSHOTS ? (override?.img ?? imageDataUrl) || undefined : undefined,
         mimeType: imageMime,
         spot: {
           stage: override?.stage ?? stage,
@@ -244,6 +250,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
 
   // Support Ctrl+V image paste anywhere inside this tab
   useEffect(() => {
+    if (!READS_SCREENSHOTS) return;
     const onPaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -422,7 +429,8 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
           </div>
         </div>
 
-        {/* Screenshot paste / upload */}
+        {/* Screenshot paste / upload (dev only: production does not read screenshots) */}
+        {READS_SCREENSHOTS && (
         <label className="block border-dashed focus-within:border-white/55 rounded-[8px] px-3 py-3 cursor-pointer transition-colors">
           <input type="file" accept="image/*" onChange={handleFileChange} className="sr-only" />
           {imageDataUrl ? (
@@ -461,6 +469,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
             </div>
           )}
         </label>
+        )}
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
@@ -796,7 +805,14 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                             <span className="text-[12px] font-semibold text-[#F3F4F6]">
                               {displayCompTitle}
                             </span>
-                            <span className="text-[11px] text-[#9CA3AF]">
+                            {/* min(share of your pieces this comp uses, share of the comp you already hold): spot-pivot-fit.ts */}
+                            <span
+                              className="text-[11px] text-[#9CA3AF]"
+                              title={tx(
+                                'How much of this comp you already hold (champions and item components), counting only pieces it uses',
+                                'Bạn đã có bao nhiêu phần của đội này (tướng và mảnh đồ), chỉ tính những thứ đội này dùng'
+                              )}
+                            >
                               {tx('Fit', 'Khớp')}{' '}
                               <span className="font-mono-num text-[#F3F4F6]">{pv.matchScore}%</span>
                             </span>

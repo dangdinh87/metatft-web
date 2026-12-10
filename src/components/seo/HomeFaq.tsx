@@ -1,13 +1,15 @@
 /**
  * /faq page (linked from the footer). Uses the same generator as the server-rendered FAQPage
- * JSON-LD (lib/seo/home-faq.ts), so the structured data always matches what users read. VI/EN only;
- * other locales read the English answers.
+ * JSON-LD (lib/seo/home-faq.ts), so the structured data always matches what users read. Heading and
+ * intro follow the page locale (tx; the server copy is INFO_PAGE_COPY); the answers are VI/EN, so
+ * other locales read the English ones, marked lang="en".
  */
 import React, { useEffect, useState } from 'react';
 import { PBE_SET } from '../../data/set-registry';
 import { META_COMPS } from '../../data/metaComps';
 import { tftData } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
 import { buildHomeFaq, isPbePreview, type FaqEntry } from '../../lib/seo/home-faq';
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import type { StatsRegion } from '../../types/tft';
@@ -64,20 +66,20 @@ export const FaqPage: React.FC<{ region: StatsRegion }> = ({ region }) => {
 
   return (
     <article className="max-w-[760px] py-4">
-      <h1 className="text-[22px] font-bold text-[#F3F4F6]">
-        {lang === 'en' ? 'Frequently asked questions' : 'Câu hỏi thường gặp'}
-      </h1>
+      <h1 className="text-[22px] font-bold text-[#F3F4F6]">{tx('Frequently asked questions', 'Câu hỏi thường gặp')}</h1>
       <p className="mt-2 text-[13px] leading-relaxed text-[#9CA3AF]">
         {preview
-          ? lang === 'en'
-            ? 'Answers use the PBE preview numbers until ranked games of the new set come in.'
-            : 'Câu trả lời dùng số liệu xem trước từ PBE cho tới khi có trận xếp hạng của mùa mới.'
-          : lang === 'en'
-            ? 'Answers use the latest ranked data and refresh with every sync.'
-            : 'Câu trả lời dùng số liệu xếp hạng mới nhất và tự cập nhật sau mỗi lần đồng bộ.'}
+          ? tx(
+              'Answers use the PBE preview numbers until ranked games of the new set come in.',
+              'Câu trả lời dùng số liệu xem trước từ PBE cho tới khi có trận xếp hạng của mùa mới.'
+            )
+          : tx(
+              'Answers use the latest ranked data and refresh with every sync.',
+              'Câu trả lời dùng số liệu xếp hạng mới nhất và tự cập nhật sau mỗi lần đồng bộ.'
+            )}
       </p>
       {faq?.length ? (
-        <dl className="mt-8 grid gap-7">
+        <dl lang={lang === locale ? undefined : lang} className="mt-8 grid gap-7">
           {faq.map((f) => (
             <div key={f.question}>
               <dt className="text-[15px] font-semibold text-[#E4E7EC]">{f.question}</dt>

@@ -10,6 +10,7 @@ import { META_COMPS } from '../src/data/metaComps';
 import { supportsEmblemLab } from '../src/data/set19-verified-rules';
 import { getEmblemLabEntryId } from '../src/lib/emblem-lab/entry';
 import { EMBLEM_LAB_LABEL, emblemLabHref } from '../src/lib/seo/emblem-lab-link';
+import { sampleSentence } from '../src/lib/seo/home-faq';
 import { buildLocaleSitemapXml, buildPageSeo, escapeHtml, injectSeoIntoHtml, type SeoSyncInfo } from '../src/lib/seo/page-seo';
 import { isIndexablePlayer } from '../src/lib/seo/player-seo-data';
 import { LOCALES, SITE_LANGS } from '../src/lib/seo/site-config';
@@ -93,7 +94,10 @@ function pathOf(lang: 'vi' | 'en' | 'ko', kind: 'augment' | 'item', id: string):
 }
 
 test('augment pages explain the augment, not just one line', () => {
-  const a = tftData.augments.find((x) => x.category && x.stages?.length && x.desc.length >= 40)!;
+  // Indexed augment pages are the ones a comp guide picks (P2-15: the rest are noindex by design)
+  const a = tftData.augments.find(
+    (x) => x.category && x.stages?.length && x.desc.length >= 40 && META_COMPS.some((c) => c.bestAugments?.includes(x.apiName))
+  )!;
   for (const lang of ['vi', 'en'] as const) {
     const seo = buildPageSeo({ pathname: pathOf(lang, 'augment', a.apiName), origin });
     assert.equal(seo.status, 200);
@@ -417,6 +421,16 @@ test('the sample behind the numbers: home lead, FAQ, llms.txt and Dataset; nothi
   assert.match(JSON.stringify(faq.jsonLd), /Based on 127,310 ranked matches across all servers from the last 7 days\./);
   assert.match(buildLlmsTxt(origin, comps, [], sync), /Based on 127,310 ranked matches from the last 7 days\./);
 
+  // /stats rows are a capped, unweighted 7-day board sample: the tier list's weighted 21-day count is not theirs
+  const weighted: SeoSyncInfo = { matchesSampled: 312_000, lastSyncAt: '2026-12-10T01:00:00Z', windowDays: 21 };
+  const explorer = buildPageSeo({ pathname: viPath({ tab: 'explorer', detail: null }), origin, comps, sync: weighted });
+  const explorerSet = explorer.jsonLd.find((n) => n['@type'] === 'Dataset')!;
+  assert.ok(explorerSet, 'explorer Dataset');
+  assert.ok(!('temporalCoverage' in explorerSet) && !('measurementTechnique' in explorerSet));
+  assert.equal(explorerSet.dateModified, '2026-12-10T01:00:00Z');
+  const weightedHome = buildPageSeo({ pathname: '/', origin, comps, sync: weighted });
+  assert.match(String(weightedHome.jsonLd.find((n) => n['@type'] === 'Dataset')!.measurementTechnique), /21 ngày gần nhất, trận mới được tính nặng hơn/);
+
   const bare = buildPageSeo({ pathname: '/', origin, comps, sync: { matchesSampled: 0, lastSyncAt: null } });
   assert.doesNotMatch(textOf(bare.bodyHtml), /Dựa trên/);
   assert.ok(!('temporalCoverage' in bare.jsonLd.find((n) => n['@type'] === 'Dataset')!));
@@ -455,4 +469,13 @@ test('server news: foreign hubs list readable articles only; dates and official 
   assert.doesNotMatch(en.bodyHtml, /\/vi-vn\//);
   const vi = buildPageSeo({ pathname: viPath({ tab: 'comps', detail: null, news: { slug: 'ban-cap-nhat-dtcl-19-1' } }), origin });
   assert.match(textOf(vi.bodyHtml), /02\/12\/2026/);
+});
+
+test('the 21-day weighted window says newer games count for more (P2-3)', () => {
+  assert.equal(
+    sampleSentence('vi', 412_000, 21, 'VN2'),
+    'Dựa trên 412.000 trận xếp hạng ở máy chủ VN2 trong 21 ngày gần nhất, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi 3 ngày).'
+  );
+  assert.match(sampleSentence('en', 412_000, 21), /from the last 21 days, newer games counting for more \(the weight halves every 3 days\)\.$/);
+  assert.doesNotMatch(sampleSentence('vi', 127_310, 7), /nặng hơn/);
 });

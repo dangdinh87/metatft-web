@@ -2,8 +2,10 @@
  * POST /api/assistant/chat and POST /api/assistant/report, written once against Web
  * Request/Response so the Cloudflare Worker (Hono) and the Vite dev middleware share them.
  *
- * Chat: validates + windows the history, grounds the prompt in site data, streams Gemini text
- * back as `text/plain`. Without a key (or when Gemini fails before streaming) it answers with a
+ * Chat: validates + windows the history (prepareChatHistory: per-message and total caps, strict
+ * user/assistant turns), grounds the prompt in site data, holds one of the day's AI answers, then streams
+ * the model's text back as `text/plain` (Workers AI, then VietAPI when configured, else Gemini). Without a
+ * provider, past the daily budget or when every provider fails before streaming, it answers with a
  * deterministic link list so the widget never dead-ends.
  * Report: validates reasons/note and forwards to Telegram (pattern from cv-app).
  */
@@ -38,6 +40,9 @@ import { needsOfficialNews } from './official-news-intent';
 import { loadOfficialNews, type OfficialNews } from './riot-official-news';
 import { isWorkersAiConfigured, streamWorkersAiChat, type WorkersAiConfig } from './workers-ai-chat-stream';
 import { checkChatSpam, checkReportSpam, type EdgeRateLimiter, type SpamVerdict } from './assistant-spam-guard';
+import type { AiAnswerSlot } from './ai-answer-budget';
+import { pageLocaleReplyLanguage, parsePageLocale } from './page-locale-reply-language';
+import { isVietApiConfigured, streamVietApiChat, type VietApiChatConfig } from './vietapi-chat-stream';
 import {
   formatReportMessage,
   isTelegramConfigured,
@@ -48,7 +53,12 @@ import {
 export interface AssistantHandlerEnv {
   /** Primary provider: Cloudflare Workers AI (account id + API token, optional AI Gateway). */
   workersAi?: WorkersAiConfig;
-  /** Fallback provider. */
+  /**
+   * Fallback provider behind Workers AI when set (VIETAPI_KEY; the news cron's paid fallback). Gemini's
+   * free tier is then left out of the chat: Google may train on free-tier content (audit P2-26).
+   */
+  vietapi?: VietApiChatConfig;
+  /** Fallback provider when VietAPI is not configured. */
   geminiKey?: string;
   geminiModel?: string;
   telegram: TelegramConfig;
@@ -61,12 +71,22 @@ export interface AssistantHandlerEnv {
   loadUnitItems?: (unitId: string) => Promise<UnitItemInsight | null>;
   /** Cloudflare `ratelimits` binding (Worker only); in-memory limits still apply without it. */
   edgeLimiter?: EdgeRateLimiter;
-  /** Stores each answered question (assistant-chat-log). Must not throw; the caller keeps it alive. */
-  logChat?: (entry: AssistantChatLogEntry) => void;
+  /**
+   * Stores each answered question (assistant-chat-log). Must not throw; the caller keeps it alive. Return
+   * the write's promise: the answer's budget reservation is released only once it settled, so the day's
+   * count never dips between the two rows (ai-answer-budget.ts).
+   */
+  logChat?: (entry: AssistantChatLogEntry) => void | Promise<unknown>;
   /** Server secret salting the conversation key, so it can't be traced back to an IP. */
   chatLogSalt?: string;
   /** AI answers written site-wide since `sinceMs` (the chat log); unset = no daily budget. */
   countAiAnswersSince?: (sinceMs: number) => Promise<number>;
+  /**
+   * Holds one of today's AI answers before the model is called, atomically across isolates
+   * (ai-answer-budget.ts d1AiAnswerBudget); null = the budget is spent. Without it the handler falls back
+   * to countAiAnswersSince plus the answers this isolate has in flight.
+   */
+  reserveAiAnswer?: (dayStartMs: number, cap: number) => Promise<AiAnswerSlot | null>;
 }
 
 /**
@@ -75,6 +95,19 @@ export interface AssistantHandlerEnv {
  * Past it, readers get the bundled reply (no model call) until the next UTC day.
  */
 export const AI_ANSWERS_PER_DAY = 100;
+
+/**
+ * Whole conversation sent to the model, in characters (audit P1-8). Each user turn is capped at
+ * ASSISTANT_LIMITS.maxPromptChars and each kept reply at maxHistoryReplyChars; the oldest turns go first
+ * when the sum is over this. A 256k-token context used to accept ~250k tokens per request (~2,270 neurons,
+ * the cost of ~30 normal answers).
+ */
+export const MAX_HISTORY_CHARS = 6_000;
+/** Largest chat request body accepted (UTF-8 bytes of the JSON). The widget sends ~25 KB at most. */
+export const MAX_CHAT_BODY_BYTES = 32 * 1024;
+
+/** AI answers this isolate is streaming right now (reservation fallback when the env has no reserveAiAnswer) */
+let localAnswersInFlight = 0;
 
 export interface AssistantRequestMeta {
   ip: string;
@@ -134,6 +167,11 @@ function str(v: unknown, max: number): string {
   return typeof v === 'string' ? v.trim().slice(0, max) : '';
 }
 
+/** "/comps/x?region=VN2": a path on this site, not "//host" or a scheme, no whitespace or backslash. */
+export function isSitePath(page: string): boolean {
+  return /^\/(?![/\\])[^\s\\]*$/.test(page);
+}
+
 /** Same-origin guard for browsers (Origin header present). Server-to-server calls have none. */
 export function isSameOriginRequest(originHeader: string | null, requestUrl: string): boolean {
   if (!originHeader) return true;
@@ -144,22 +182,129 @@ export function isSameOriginRequest(originHeader: string | null, requestUrl: str
   }
 }
 
-function sanitizeMessages(raw: unknown): AssistantChatMessage[] | null {
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > ASSISTANT_LIMITS.maxMessages) return null;
-  const out: AssistantChatMessage[] = [];
+export type PreparedHistory =
+  | {
+      ok: true;
+      /** Every turn the client sent, capped per message, strictly user/assistant alternating, ending on the question */
+      all: AssistantChatMessage[];
+      /** What the model sees: the last historyWindow turns of `all`, oldest dropped until under MAX_HISTORY_CHARS */
+      windowed: AssistantChatMessage[];
+    }
+  | { ok: false; status: 400 | 413; error: AssistantErrorCode };
+
+/**
+ * Validates and bounds the client history (audit P1-8): user/assistant roles only (never a client
+ * system turn), every user turn ≤ maxPromptChars (the latest is rejected with 413 when longer, earlier
+ * ones are cut), replies ≤ maxHistoryReplyChars, strict alternation (two turns of one role keep the later:
+ * the widget drops a failed answer, so a question can follow a question), and the windowed part under
+ * MAX_HISTORY_CHARS.
+ */
+export function prepareChatHistory(raw: unknown): PreparedHistory {
+  const bad = { ok: false, status: 400, error: 'bad_request' } as const;
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > ASSISTANT_LIMITS.maxMessages) return bad;
+  const turns: AssistantChatMessage[] = [];
   for (const m of raw) {
-    if (!m || typeof m !== 'object') return null;
+    if (!m || typeof m !== 'object') return bad;
     const { role, content } = m as { role?: unknown; content?: unknown };
     // Never accept client-supplied system turns
-    if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') return null;
+    if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') return bad;
     const text = content.trim();
-    if (!text) continue;
-    out.push({
-      role,
-      content: role === 'assistant' ? text.slice(0, ASSISTANT_LIMITS.maxHistoryReplyChars) : text,
-    });
+    if (text) turns.push({ role, content: text });
   }
-  return out;
+  const latest = turns[turns.length - 1];
+  if (!latest || latest.role !== 'user' || latest.content.length < ASSISTANT_LIMITS.minPromptChars) return bad;
+  if (latest.content.length > ASSISTANT_LIMITS.maxPromptChars) return { ok: false, status: 413, error: 'input_too_long' };
+
+  const all: AssistantChatMessage[] = [];
+  for (const t of turns) {
+    const content = t.content.slice(0, t.role === 'user' ? ASSISTANT_LIMITS.maxPromptChars : ASSISTANT_LIMITS.maxHistoryReplyChars);
+    // The conversation opens with a question (Gemini requires it) and turns alternate
+    if (!all.length && t.role !== 'user') continue;
+    if (all.length && all[all.length - 1].role === t.role) all[all.length - 1] = { role: t.role, content };
+    else all.push({ role: t.role, content });
+  }
+
+  let windowed = all.slice(-ASSISTANT_LIMITS.historyWindow);
+  if (windowed[0]?.role !== 'user') windowed = windowed.slice(1);
+  let total = windowed.reduce((n, m) => n + m.content.length, 0);
+  // Drop the oldest question + answer pair until it fits; the latest question alone always does
+  while (total > MAX_HISTORY_CHARS && windowed.length > 1) {
+    total -= windowed[0].content.length + windowed[1].content.length;
+    windowed = windowed.slice(2);
+  }
+  return { ok: true, all, windowed };
+}
+
+/** UTF-8 size of a parsed JSON body, as the client sent it (whitespace aside). */
+function jsonByteLength(body: unknown): number {
+  try {
+    return new TextEncoder().encode(JSON.stringify(body) ?? '').length;
+  } catch {
+    return Number.POSITIVE_INFINITY;
+  }
+}
+
+/**
+ * Reads a JSON request body, refusing more than `maxBytes` (Content-Length first, then while reading,
+ * so an oversized body is never buffered whole). For the Worker route, before handleAssistantChat.
+ */
+export async function readCappedJson(
+  request: Request,
+  maxBytes = MAX_CHAT_BODY_BYTES
+): Promise<{ ok: true; body: unknown } | { ok: false; status: 400 | 413 }> {
+  const declared = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(declared) && declared > maxBytes) return { ok: false, status: 413 };
+  if (!request.body) return { ok: false, status: 400 };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      void reader.cancel().catch(() => {});
+      return { ok: false, status: 413 };
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    bytes.set(c, at);
+    at += c.byteLength;
+  }
+  try {
+    return { ok: true, body: JSON.parse(new TextDecoder().decode(bytes)) };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
+
+/**
+ * Holds one of today's AI answers before any model call, so parallel requests cannot overshoot
+ * AI_ANSWERS_PER_DAY (audit P1-8). Uses the env's cross-isolate reservation when it has one, else the
+ * logged count plus this isolate's answers in flight. A failing budget store never blocks the chat.
+ */
+async function holdAnswerSlot(env: AssistantHandlerEnv, dayStart: number): Promise<AiAnswerSlot | null> {
+  if (env.reserveAiAnswer) {
+    try {
+      return await env.reserveAiAnswer(dayStart, AI_ANSWERS_PER_DAY);
+    } catch (err) {
+      console.warn('[assistant] budget reservation failed:', err instanceof Error ? err.message : err);
+    }
+  }
+  const used = env.countAiAnswersSince ? await env.countAiAnswersSince(dayStart).catch(() => 0) : 0;
+  if (used + localAnswersInFlight >= AI_ANSWERS_PER_DAY) return null;
+  localAnswersInFlight += 1;
+  let released = false;
+  return {
+    release() {
+      if (released) return;
+      released = true;
+      localAnswersInFlight = Math.max(0, localAnswersInFlight - 1);
+    },
+  };
 }
 
 /**
@@ -227,28 +372,28 @@ export async function handleAssistantChat(
   env: AssistantHandlerEnv
 ): Promise<Response> {
   const startedAt = Date.now();
-  const payload = (body ?? {}) as { messages?: unknown; path?: unknown; lang?: unknown; region?: unknown };
-  const all = sanitizeMessages(payload.messages);
-  if (!all?.length) return fail(400, 'bad_request');
-
+  if (jsonByteLength(body) > MAX_CHAT_BODY_BYTES) return fail(413, 'input_too_long');
+  const payload = (body ?? {}) as { messages?: unknown; path?: unknown; lang?: unknown; locale?: unknown; region?: unknown };
+  const history = prepareChatHistory(payload.messages);
+  if (!history.ok) return fail(history.status, history.error);
+  const { all, windowed } = history;
   const latest = all[all.length - 1];
-  if (latest.role !== 'user' || latest.content.length < ASSISTANT_LIMITS.minPromptChars) {
-    return fail(400, 'bad_request');
-  }
-  if (latest.content.length > ASSISTANT_LIMITS.maxPromptChars) return fail(413, 'input_too_long');
 
   const verdict = await checkChatSpam(meta.ip, latest.content, env.edgeLimiter);
   if (!verdict.ok) return rateLimited(verdict);
 
-  // Gemini requires the conversation to open with a user turn
-  let windowed = all.slice(-ASSISTANT_LIMITS.historyWindow);
-  while (windowed.length && windowed[0].role !== 'user') windowed = windowed.slice(1);
-
-  // The language of the question beats the site language: a Korean question on the English site is
+  // The language of the question beats the page language: a Korean question on the English site is
   // answered in Korean (with English DATA names), a Vietnamese one on the English site in Vietnamese.
-  const replyLanguage = detectReplyLanguage(latest.content);
-  const keepScripts = replyLanguage?.scripts ?? [];
-  const lang = replyLanguage ? (replyLanguage.code === 'vi' ? 'vi' : 'en') : payload.lang === 'en' ? 'en' : 'vi';
+  // A question whose script says nothing (plain Latin) is answered in the page's language: /es in
+  // Spanish (audit P2-32). Older widgets send only lang 'vi' | 'en'.
+  const pageLocale = parsePageLocale(payload.locale) ?? (payload.lang === 'en' ? 'en' : 'vi');
+  const detected = detectReplyLanguage(latest.content);
+  const localeReply = pageLocaleReplyLanguage(pageLocale);
+  const replyLanguage = detected ?? localeReply;
+  // The page's script stays too: a mostly-Latin question on /ko still gets its Korean words back
+  const keepScripts = [...new Set([...(detected?.scripts ?? []), ...(localeReply?.scripts ?? [])])];
+  // DATA names: Vietnamese for a Vietnamese reply, English for every other language
+  const lang = replyLanguage ? (replyLanguage.code === 'vi' ? 'vi' : 'en') : pageLocale === 'en' ? 'en' : 'vi';
   const path = str(payload.path, 200).replace(/[^\w\-/.%~]/g, '') || '/';
   // The server the reader is viewing (tier list numbers differ per region); GLOBAL when unknown
   const region = parseStatsRegion(payload.region) ?? 'GLOBAL';
@@ -280,13 +425,17 @@ export async function handleAssistantChat(
   });
 
   // Providers in order; each resolves only once its model answered 200, so a failure before the
-  // first byte simply moves on. Workers AI first (same setup as Anfield Daily), Gemini behind it.
+  // first byte simply moves on. Workers AI first (same setup as Anfield Daily), then VietAPI when
+  // configured, else Gemini (free tier: kept out of the chain whenever VietAPI can take its place).
   const providers: Array<[name: string, open: () => Promise<ReadableStream<Uint8Array>>]> = [];
   if (isWorkersAiConfigured(env.workersAi)) {
     const cfg = env.workersAi;
     providers.push(['workers-ai', () => streamWorkersAiChat(cfg, { system, messages: windowed, signal: meta.signal, cacheKey: `metatft-assistant-${lang}`, keepScripts })]);
   }
-  if (env.geminiKey) {
+  if (isVietApiConfigured(env.vietapi)) {
+    const cfg = env.vietapi;
+    providers.push(['vietapi', () => streamVietApiChat(cfg, { system, messages: windowed, signal: meta.signal, keepScripts })]);
+  } else if (env.geminiKey) {
     const apiKey = env.geminiKey;
     providers.push(['gemini', () => streamGeminiChat({ apiKey, model: env.geminiModel, system, messages: windowed, signal: meta.signal, keepScripts })]);
   }
@@ -295,7 +444,7 @@ export async function handleAssistantChat(
   const users = all.filter((m) => m.role === 'user');
   const log = env.logChat
     ? async (source: string, answer: string, complete: boolean) => {
-        env.logChat?.({
+        await env.logChat?.({
           conv: await conversationKey(env.chatLogSalt ?? '', meta.ip, users[0].content),
           turn: users.length,
           lang,
@@ -312,11 +461,11 @@ export async function handleAssistantChat(
       }
     : null;
 
-  // Daily site-wide budget, counted from the chat log so every isolate sees the same number.
-  // A failed count never blocks the chat.
+  // Daily site-wide budget: one answer is held BEFORE any model call (released when the model fails,
+  // or once the answer's own log row is written), so parallel requests cannot overshoot it.
   const dayStart = Math.floor(Date.now() / 86_400_000) * 86_400_000;
-  const usedToday = env.countAiAnswersSince ? await env.countAiAnswersSince(dayStart).catch(() => 0) : 0;
-  if (usedToday >= AI_ANSWERS_PER_DAY) {
+  const slot = providers.length ? await holdAnswerSlot(env, dayStart) : null;
+  if (providers.length && !slot) {
     const capped = buildFallbackReply(latest.content, comps, lang, 'budget');
     void log?.('fallback', capped, true).catch(() => {});
     return textResponse(capped, 'fallback', news?.sources, compSnapshot(comps));
@@ -325,13 +474,20 @@ export async function handleAssistantChat(
   for (const [name, open] of providers) {
     try {
       const stream = await open();
-      const body = log ? teeAnswerText(stream, (text, complete) => void log(name, text, complete).catch(() => {})) : stream;
+      const body = teeAnswerText(stream, (text, complete) => {
+        if (!log) return slot?.release();
+        void log(name, text, complete)
+          .catch(() => {})
+          .finally(() => slot?.release());
+      });
       return textResponse(body, 'ai', news?.sources, compSnapshot(comps));
     } catch (err) {
       if (meta.signal?.aborted) break;
       console.warn(`[assistant] ${name} failed:`, err instanceof Error ? err.message : err);
     }
   }
+  // No model answered: the held answer goes back to the day's budget
+  slot?.release();
   const fallback = buildFallbackReply(latest.content, comps, lang);
   void log?.('fallback', fallback, true).catch(() => {});
   return textResponse(fallback, 'fallback', news?.sources, compSnapshot(comps));
@@ -377,7 +533,10 @@ export async function handleAssistantReport(
     return fail(503, 'report_unconfigured');
   }
 
-  const page = str(payload.page, REPORT_LIMITS.maxPage);
+  // A site path only: anything else ("https://metatft.cc@evil.example", "evil.example/x") would turn the
+  // Telegram link into someone else's URL once the origin is put in front (audit P3-2)
+  const rawPage = str(payload.page, REPORT_LIMITS.maxPage);
+  const page = isSitePath(rawPage) ? rawPage : '';
   const message = formatReportMessage(kind === 'answer' ? 'Báo lỗi câu trả lời trợ lý' : 'Báo lỗi từ người dùng', {
     'Lý do': reasons.map((r) => REASON_LABELS[r] ?? r).join(', '),
     'Mô tả': note,

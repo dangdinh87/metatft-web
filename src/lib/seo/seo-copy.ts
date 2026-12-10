@@ -83,49 +83,198 @@ export interface SeoCopy {
 
 export const ROLL_ACADEMY_SEO: Record<SiteLang, { title: string; h1: string; description: string }> = {
   vi: {
-    title: 'Luyện roll ĐTCL: tập roll down, reroll 3 sao | MetaTFT',
+    title: 'Luyện roll ĐTCL: tập roll down, reroll 3 sao | MetaTFT.cc',
     h1: 'Luyện roll',
     description: 'Tập roll ĐTCL với bể tướng chung như trong game: roll down, reroll 3 sao, tranh bài với bot. Chấm hạng S đến D và chỉ ra lỗi sau mỗi lượt.',
   },
   en: {
-    title: 'TFT Roll Academy: practise rolling down and rerolling | MetaTFT',
+    title: 'TFT Roll Academy: practise rolling down and rerolling | MetaTFT.cc',
     h1: 'Roll Academy',
     description: 'Practise TFT rolling in a shared pool like the real game: roll downs, 3-star rerolls, contested units. Every run is graded S to D with the mistakes marked.',
   },
   ko: {
-    title: '롤토체스 리롤 아카데미: 리롤·3성 연습 | MetaTFT',
+    title: '롤토체스 리롤 아카데미: 리롤·3성 연습 | MetaTFT.cc',
     h1: '리롤 아카데미',
     description: '실제 게임처럼 공용 챔피언 풀에서 롤토체스 리롤을 연습하세요: 레벨 리롤, 3성 리롤, 봇과의 경쟁. 매 판 S~D 등급과 실수를 알려 드립니다.',
   },
   ja: {
-    title: 'TFT ロールアカデミー：リロールと★3集めの練習 | MetaTFT',
+    title: 'TFT ロールアカデミー：リロールと★3集めの練習 | MetaTFT.cc',
     h1: 'ロールアカデミー',
     description: '実際のゲームと同じ共有プールでTFTのリロールを練習：ロールダウン、★3リロール、ボットとの取り合い。毎回S〜Dで評価し、ミスを指摘します。',
   },
   'zh-tw': {
-    title: '聯盟戰棋搜牌特訓：練習搜牌與 3 星慢搜 | MetaTFT',
+    title: '聯盟戰棋搜牌特訓：練習搜牌與 3 星慢搜 | MetaTFT.cc',
     h1: '搜牌特訓',
     description: '在和實戰一樣的共用卡池中練習聯盟戰棋搜牌：升級搜牌、3 星慢搜、與機器人搶牌。每局以 S 到 D 評分並標出失誤。',
   },
   th: {
-    title: 'ฝึกโรล TFT: ฝึกรีโรลและเก็บ 3 ดาว | MetaTFT',
+    title: 'ฝึกโรล TFT: ฝึกรีโรลและเก็บ 3 ดาว | MetaTFT.cc',
     h1: 'ฝึกโรล',
     description: 'ฝึกโรล TFT ในพูลแชมเปี้ยนร่วมเหมือนเกมจริง: roll down, รีโรล 3 ดาว และแย่งยูนิตกับบอท ทุกรอบได้เกรด S ถึง D พร้อมบอกจุดที่พลาด',
   },
   id: {
-    title: 'Akademi Roll TFT: latihan roll down dan reroll | MetaTFT',
+    title: 'Akademi Roll TFT: latihan roll down dan reroll | MetaTFT.cc',
     h1: 'Akademi Roll',
     description: 'Latihan roll TFT di pool bersama seperti game aslinya: roll down, reroll bintang 3, dan rebutan unit dengan bot. Tiap putaran dinilai S sampai D beserta kesalahannya.',
   },
   'pt-br': {
-    title: 'Academia de Roll do TFT: treine roll down e reroll | MetaTFT',
+    title: 'Academia de Roll do TFT: treine roll down e reroll | MetaTFT.cc',
     h1: 'Academia de Roll',
     description: 'Treine roll no TFT com um pool compartilhado como no jogo: roll down, reroll de 3 estrelas e disputa de unidades com bots. Cada rodada recebe nota de S a D com os erros apontados.',
   },
   es: {
-    title: 'Academia de Roll de TFT: practica roll down y reroll | MetaTFT',
+    title: 'Academia de Roll de TFT: practica roll down y reroll | MetaTFT.cc',
     h1: 'Academia de Roll',
     description: 'Practica el roll en TFT con un pool compartido como en el juego: roll down, reroll de 3 estrellas y disputa de unidades con bots. Cada ronda recibe nota de S a D con los errores marcados.',
+  },
+};
+
+/**
+ * Head and headings of /legal, /faq and /lien-he (/{lang}/contact) in every locale (audit P2-8: /ko pages
+ * had English titles). Their body text stays VI/EN (legal-content.ts, home-faq.ts); the client marks it
+ * lang="en" elsewhere. The React pages read the same titles, so the tab title and the H1 agree.
+ */
+export interface InfoPageCopy {
+  legal: { title: string; description: string };
+  faq: { title: string; description: string; h1: string };
+  contact: { title: string; description: string; h1: string; intro: string; community: string };
+}
+
+export const INFO_PAGE_COPY: Record<SiteLang, InfoPageCopy> = {
+  vi: {
+    legal: { title: 'Thông tin pháp lý', description: 'Chính sách bảo mật, dữ liệu kỳ thủ, điều khoản sử dụng và nguồn dữ liệu của MetaTFT.cc.' },
+    faq: {
+      title: 'Câu hỏi thường gặp về ĐTCL và MetaTFT.cc',
+      description: 'Đội hình ĐTCL mạnh nhất, đội hình phổ biến nhất, nguồn dữ liệu và cách MetaTFT.cc xếp hạng đội hình.',
+      h1: 'Câu hỏi thường gặp',
+    },
+    contact: {
+      title: 'Liên hệ MetaTFT.cc',
+      description: 'Liên hệ MetaTFT.cc qua Telegram, email hoặc báo lỗi ngay trên web. Theo dõi kênh cộng đồng để xem đội hình ĐTCL mỗi ngày.',
+      h1: 'Liên hệ',
+      intro: 'Góp ý, báo lỗi, hợp tác hay hỏi về số liệu: nhắn MetaTFT.cc qua kênh nào bên dưới cũng được.',
+      community: 'Tham gia cộng đồng',
+    },
+  },
+  en: {
+    legal: { title: 'Legal information', description: 'Privacy policy, public player data, terms of use and data sources of MetaTFT.cc.' },
+    faq: {
+      title: 'TFT and MetaTFT.cc FAQ',
+      description: 'Strongest and most played TFT comps, where MetaTFT.cc gets its data and how comps are ranked.',
+      h1: 'Frequently asked questions',
+    },
+    contact: {
+      title: 'Contact MetaTFT.cc',
+      description: 'Reach MetaTFT.cc on Telegram, by email or with the on-site report form, and follow the community channels for daily TFT comps.',
+      h1: 'Contact',
+      intro: 'Feedback, bug reports, partnerships or questions about the data: message MetaTFT.cc on any channel below.',
+      community: 'Join the community',
+    },
+  },
+  ko: {
+    legal: { title: '법적 고지', description: 'MetaTFT.cc의 개인정보 처리방침, 공개 플레이어 데이터, 이용약관, 데이터 출처.' },
+    faq: {
+      title: '롤토체스와 MetaTFT.cc 자주 묻는 질문',
+      description: '가장 강한 덱과 가장 많이 쓰이는 롤토체스 덱, MetaTFT.cc의 데이터 출처와 덱 티어를 정하는 방법.',
+      h1: '자주 묻는 질문',
+    },
+    contact: {
+      title: 'MetaTFT.cc 문의',
+      description: 'Telegram, 이메일 또는 사이트의 신고 양식으로 MetaTFT.cc에 연락하고, 커뮤니티 채널에서 매일 롤토체스 덱을 확인하세요.',
+      h1: '문의',
+      intro: '의견, 버그 신고, 제휴, 데이터 관련 질문은 아래 채널 중 어디로든 MetaTFT.cc에 보내 주세요.',
+      community: '커뮤니티 참여',
+    },
+  },
+  ja: {
+    legal: { title: '法的情報', description: 'MetaTFT.cc のプライバシーポリシー、公開プレイヤーデータ、利用規約、データの出典。' },
+    faq: {
+      title: 'TFT と MetaTFT.cc のよくある質問',
+      description: '最強の構成と最も使われている TFT 構成、MetaTFT.cc のデータの出どころと構成ティアの決め方。',
+      h1: 'よくある質問',
+    },
+    contact: {
+      title: 'MetaTFT.cc へのお問い合わせ',
+      description: 'Telegram、メール、サイト内の報告フォームで MetaTFT.cc に連絡できます。コミュニティチャンネルでは毎日 TFT の構成を紹介しています。',
+      h1: 'お問い合わせ',
+      intro: 'ご意見、不具合の報告、提携、データに関する質問は、下のどのチャンネルからでも MetaTFT.cc に送れます。',
+      community: 'コミュニティに参加',
+    },
+  },
+  'zh-tw': {
+    legal: { title: '法律資訊', description: 'MetaTFT.cc 的隱私權政策、公開玩家資料、使用條款與資料來源。' },
+    faq: {
+      title: '聯盟戰棋與 MetaTFT.cc 常見問題',
+      description: '最強與最熱門的聯盟戰棋陣容、MetaTFT.cc 的資料來源，以及陣容評級的方式。',
+      h1: '常見問題',
+    },
+    contact: {
+      title: '聯絡 MetaTFT.cc',
+      description: '透過 Telegram、電子郵件或站內回報表單聯絡 MetaTFT.cc，並追蹤社群頻道取得每日聯盟戰棋陣容。',
+      h1: '聯絡我們',
+      intro: '意見回饋、錯誤回報、合作或資料相關問題，都可以透過下方任一管道聯絡 MetaTFT.cc。',
+      community: '加入社群',
+    },
+  },
+  th: {
+    legal: { title: 'ข้อมูลทางกฎหมาย', description: 'นโยบายความเป็นส่วนตัว ข้อมูลผู้เล่นสาธารณะ ข้อกำหนดการใช้งาน และแหล่งข้อมูลของ MetaTFT.cc' },
+    faq: {
+      title: 'คำถามที่พบบ่อยเกี่ยวกับ TFT และ MetaTFT.cc',
+      description: 'คอมพ์ TFT ที่แข็งแกร่งและเล่นมากที่สุด แหล่งข้อมูลของ MetaTFT.cc และวิธีจัดเทียร์คอมพ์',
+      h1: 'คำถามที่พบบ่อย',
+    },
+    contact: {
+      title: 'ติดต่อ MetaTFT.cc',
+      description: 'ติดต่อ MetaTFT.cc ทาง Telegram อีเมล หรือแบบฟอร์มรายงานบนเว็บไซต์ และติดตามช่องชุมชนเพื่อดูคอมพ์ TFT ทุกวัน',
+      h1: 'ติดต่อ',
+      intro: 'ข้อเสนอแนะ รายงานข้อผิดพลาด ความร่วมมือ หรือคำถามเกี่ยวกับข้อมูล ส่งถึง MetaTFT.cc ได้ทุกช่องทางด้านล่าง',
+      community: 'เข้าร่วมชุมชน',
+    },
+  },
+  id: {
+    legal: { title: 'Informasi hukum', description: 'Kebijakan privasi, data pemain publik, ketentuan penggunaan, dan sumber data MetaTFT.cc.' },
+    faq: {
+      title: 'FAQ TFT dan MetaTFT.cc',
+      description: 'Comp TFT terkuat dan paling sering dimainkan, sumber data MetaTFT.cc, dan cara comp diberi tier.',
+      h1: 'Pertanyaan umum',
+    },
+    contact: {
+      title: 'Hubungi MetaTFT.cc',
+      description: 'Hubungi MetaTFT.cc lewat Telegram, email, atau formulir laporan di situs, dan ikuti kanal komunitas untuk comp TFT harian.',
+      h1: 'Kontak',
+      intro: 'Masukan, laporan bug, kerja sama, atau pertanyaan soal data: kirim ke MetaTFT.cc lewat kanal mana pun di bawah.',
+      community: 'Gabung komunitas',
+    },
+  },
+  'pt-br': {
+    legal: { title: 'Informações legais', description: 'Política de privacidade, dados públicos de jogadores, termos de uso e fontes de dados do MetaTFT.cc.' },
+    faq: {
+      title: 'Perguntas frequentes sobre TFT e o MetaTFT.cc',
+      description: 'As comps de TFT mais fortes e mais jogadas, de onde o MetaTFT.cc tira os dados e como as comps recebem tier.',
+      h1: 'Perguntas frequentes',
+    },
+    contact: {
+      title: 'Contato do MetaTFT.cc',
+      description: 'Fale com o MetaTFT.cc pelo Telegram, por e-mail ou pelo formulário de relato no site, e siga os canais da comunidade para ver comps de TFT todos os dias.',
+      h1: 'Contato',
+      intro: 'Sugestões, relatos de bugs, parcerias ou dúvidas sobre os dados: mande uma mensagem ao MetaTFT.cc por qualquer canal abaixo.',
+      community: 'Entre na comunidade',
+    },
+  },
+  es: {
+    legal: { title: 'Información legal', description: 'Política de privacidad, datos públicos de jugadores, términos de uso y fuentes de datos de MetaTFT.cc.' },
+    faq: {
+      title: 'Preguntas frecuentes sobre TFT y MetaTFT.cc',
+      description: 'Las comps de TFT más fuertes y más jugadas, de dónde saca MetaTFT.cc sus datos y cómo se asigna el tier de cada comp.',
+      h1: 'Preguntas frecuentes',
+    },
+    contact: {
+      title: 'Contacto de MetaTFT.cc',
+      description: 'Contacta con MetaTFT.cc por Telegram, correo electrónico o el formulario de reporte del sitio, y sigue los canales de la comunidad para ver comps de TFT cada día.',
+      h1: 'Contacto',
+      intro: 'Sugerencias, reportes de errores, colaboraciones o preguntas sobre los datos: escribe a MetaTFT.cc por cualquiera de los canales de abajo.',
+      community: 'Únete a la comunidad',
+    },
   },
 };
 
@@ -871,7 +1020,7 @@ export interface PbeCopy {
 }
 export const PBE_COPY: Partial<Record<SiteLang, PbeCopy>> = {
   vi: {
-    title: (s, p) => `MetaTFT PBE Mùa ${s} – Đội Hình ĐTCL PBE Mạnh Nhất (${p})`,
+    title: (s, p) => `MetaTFT.cc PBE Mùa ${s} – Đội Hình ĐTCL PBE Mạnh Nhất (${p})`,
     description: (s, p, n) => `Đội hình ĐTCL Mùa ${s} trên máy chủ PBE (bản ${p}): ${n} đội hình xếp theo hạng, tướng mới, tộc hệ và cách lên đồ trước khi mùa mới ra mắt.`,
     h1: (s, p) => `Đội hình ĐTCL PBE Mùa ${s} mạnh nhất (bản ${p})`,
     provisional: 'Dữ liệu PBE là tạm thời và có thể thay đổi trước khi mùa mới ra mắt chính thức.',
@@ -879,7 +1028,7 @@ export const PBE_COPY: Partial<Record<SiteLang, PbeCopy>> = {
     champions: 'Tướng Mùa mới',
   },
   en: {
-    title: (s, p) => `MetaTFT PBE: TFT Set ${s} Comps & Tier List (${p})`,
+    title: (s, p) => `MetaTFT.cc PBE: TFT Set ${s} Comps & Tier List (${p})`,
     description: (s, p, n) => `TFT Set ${s} on the PBE (patch ${p}): ${n} comps ranked by tier, new champions, traits and item builds before the set goes live.`,
     h1: (s, p) => `Best TFT Set ${s} PBE comps (patch ${p})`,
     provisional: 'PBE data is provisional and may change before the set goes live.',

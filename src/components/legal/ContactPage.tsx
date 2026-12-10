@@ -1,12 +1,12 @@
 /**
  * /lien-he (VI) · /{lang}/contact: how to reach MetaTFT.cc (Telegram, email, the on-site report
- * form), the community channels and reader support. Contact details come from lib/legal-content.ts
+ * form), the community channels and reader support (while SUPPORT_ENABLED). Contact details come from lib/legal-content.ts
  * and channels from lib/social-channels.ts, shared with the server-rendered page (page-seo.ts).
  * Flat: fill tiles and space, no borders.
  */
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
-import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL } from '../../lib/legal-content';
+import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, SUPPORT_ENABLED } from '../../lib/legal-content';
 import { openSiteReport } from '../assistant/assistant-events';
 import { FlagIcon } from '../common/ui-icons';
 import { CommunityLinks, SocialMark } from '../support/community-links';
@@ -64,17 +64,19 @@ export const ContactPage: React.FC = () => (
       <CommunityLinks className="mt-3" />
     </section>
 
-    <section id="support" className="mt-10 scroll-mt-28">
-      <h2 className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">{tx('Support MetaTFT.cc', 'Ủng hộ MetaTFT.cc')}</h2>
-      <p className="mt-1 text-[14px] text-[#9CA3AF]">
-        {tx(
-          'MetaTFT.cc is free and ad-free. Optional support helps cover servers and match data.',
-          'MetaTFT.cc miễn phí và không quảng cáo. Sự ủng hộ của bạn giúp duy trì máy chủ và dữ liệu trận đấu.'
-        )}
-      </p>
-      <div className="mt-3">
-        <SupportActions />
-      </div>
-    </section>
+    {SUPPORT_ENABLED && (
+      <section id="support" className="mt-10 scroll-mt-28">
+        <h2 className="font-tft-display text-[20px] leading-tight text-[#F3F4F6]">{tx('Support MetaTFT.cc', 'Ủng hộ MetaTFT.cc')}</h2>
+        <p className="mt-1 text-[14px] text-[#9CA3AF]">
+          {tx(
+            'MetaTFT.cc is free and ad-free. Optional support helps cover servers and match data.',
+            'MetaTFT.cc miễn phí và không quảng cáo. Sự ủng hộ của bạn giúp duy trì máy chủ và dữ liệu trận đấu.'
+          )}
+        </p>
+        <div className="mt-3">
+          <SupportActions />
+        </div>
+      </section>
+    )}
   </article>
 );

@@ -10,6 +10,8 @@
 import { addendumMonthDay, latestAddendum, normalizeAddendumBody, type MidPatchAddendum } from './midpatch-addendum-merge';
 import { bugFixCount, changeRowNames, type ChangeKind } from './midpatch-overview';
 import { headingId } from './heading-id';
+import type { PageTab } from '../../components/Navbar';
+import { parseSitePath } from '../seo/site-routes';
 
 export interface PatchUpdate {
   /** 'patch': a new patch notes article; 'midpatch': a B/C patch section added to it */
@@ -129,4 +131,17 @@ export function parseReadTimes(raw: string | null | undefined): ReadTimes {
   } catch {
     return {};
   }
+}
+
+/** Pages where the patch bubble would sit on the controls the reader is using (audit P2-10) */
+const NO_AUTO_OPEN_TABS: readonly PageTab[] = ['builder', 'tools', 'rollAcademy'];
+
+/**
+ * May the patch update bubble open by itself? Not below 640px (it covered about a quarter of a phone
+ * screen) and not on the team builder, tools or Luyện roll pages: there the mascot gets a dot instead.
+ */
+export function patchBubbleMayAutoOpen(pathname: string, viewportWidth: number): boolean {
+  if (viewportWidth < 640) return false;
+  const tab = parseSitePath(pathname)?.tab;
+  return !(tab && NO_AUTO_OPEN_TABS.includes(tab));
 }

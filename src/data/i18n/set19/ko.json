@@ -313,7 +313,7 @@
   },
   "DA_Garen19_UniqueTrait": {
    "name": "신스웨이브",
-   "desc": "체력이 떨어지면 가렌은 해당 전투에서 받은 체력 회복 및 보호막 흡수량에 비례해 보호막을 얻습니다.\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+   "desc": "체력이 떨어지면 가렌은 해당 전투에서 받은 체력 회복 및 보호막 흡수량에 비례해 보호막을 얻습니다.\n\n(1) At 35% Health, gain Shield for 4 seconds equal to 40% of Healing and Shielding received this combat."
   },
   "DA_GlitterBomb19": {
    "name": "하이퍼팝",
@@ -329,11 +329,11 @@
   },
   "DA_Illbeats19": {
    "name": "일류 비트",
-   "desc": "일류 비트 믹서를 이용해 데시벨을 배정하고 조정한 믹스에 따라 일류 비트 챔피언에게 다양한 능력치가 부여됩니다. 아군은 믹스의 일부를 얻습니다.\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+   "desc": "일류 비트 믹서를 이용해 데시벨을 배정하고 조정한 믹스에 따라 일류 비트 챔피언에게 다양한 능력치가 부여됩니다. 아군은 믹스의 일부를 얻습니다.\n\n(2) 10 Decibels\n(3) 16 Decibels\n(4) 18 Decibels. The mix is 50% stronger."
   },
   "DA_IonicSpark19": {
    "name": "Ionic Spark",
-   "desc": "몇 초마다 팬들이 Ionic Spark 멤버에게 선물을 전달하며, Ionic Spark 멤버는 체력을 얻습니다. 선물에는 체력 회복 편지, 능력치 강화 맞춤형 선물 및 높은 특성 구간 달성 시 획득하는 영구 보상이 포함됩니다.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "몇 초마다 팬들이 Ionic Spark 멤버에게 선물을 전달하며, Ionic Spark 멤버는 체력을 얻습니다. 선물에는 체력 회복 편지, 능력치 강화 맞춤형 선물 및 높은 특성 구간 달성 시 획득하는 영구 보상이 포함됩니다.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 25% or (AP) 25%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Jazz19": {
    "name": "재즈",
@@ -341,7 +341,7 @@
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "K/DA 챔피언은 별 레벨 총합에 따라 신곡을 발표합니다. 전투 시작 시 및 전투 중에 보유한 노래마다 위력을 얻습니다.\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "K/DA 챔피언은 별 레벨 총합에 따라 신곡을 발표합니다. 전투 시작 시 및 전투 중에 보유한 노래마다 위력을 얻습니다.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "작곡가",
@@ -365,7 +365,7 @@
   },
   "DA_Pentakill19": {
    "name": "펜타킬",
-   "desc": "펜타킬 멤버는 공격력 및 주문력을 얻습니다. 체력이 기준값 아래로 떨어진 처음 적 몇 명이 처형되고 아군 구울로 대체됩니다.\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+   "desc": "펜타킬 멤버는 공격력 및 주문력을 얻습니다. 체력이 기준값 아래로 떨어진 처음 적 몇 명이 처형되고 아군 구울로 대체됩니다.\n\n(3) 15% (AD + AP), 2 enemies\n(5) 35% (AD + AP), 3 enemies\n(7) 40% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "보이 밴드",
@@ -1364,6 +1364,39 @@
   },
   "DA_Augment19_Manager_ManagementTrackPlus": {
    "name": "매니지먼트의 길+"
+  },
+  "DA_VIPAccess": {
+   "name": "무작위 상자"
+  },
+  "DA_VIPAccessPlus": {
+   "name": "무작위 상자"
+  },
+  "DA_VIPAccessPlusPlus": {
+   "name": "무작위 상자"
+  },
+  "DA_VIPAccessII": {
+   "name": "무작위 상자 II"
+  },
+  "DA_VIPAccessIIPlus": {
+   "name": "무작위 상자 II"
+  },
+  "DA_BundleOShrooms": {
+   "name": "버섯 한 다발 II"
+  },
+  "DA_Steamroll": {
+   "name": "템포 유지"
+  },
+  "DA_KnowledgeDownload": {
+   "name": "지식 다운로드"
+  },
+  "DA_DangerousDuet": {
+   "name": "기묘한 이중주"
+  },
+  "DA_DangerousDuetII": {
+   "name": "기묘한 이중주 II"
+  },
+  "DA_DangerousDuetIII": {
+   "name": "기묘한 이중주 III"
   }
  }
 }

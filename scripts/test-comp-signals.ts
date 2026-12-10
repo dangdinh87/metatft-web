@@ -2,7 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildTierChangeLog } from '../src/lib/stats/tier-history';
-import { compItemBoosts, rankCompItemFits, tierAfter, type ItemUse } from '../src/components/comps/comp-item-signals';
+import {
+  compItemBoosts,
+  compItemUsage,
+  itemShareBase,
+  LISTED_BUILD_SHARE,
+  rankCompItemFits,
+  tierAfter,
+  type ItemUse,
+} from '../src/components/comps/comp-item-signals';
 import type { MetaComp } from '../src/types/tft';
 
 test('change log: up, down, new, gone per snapshot day, newest first, quiet days skipped', () => {
@@ -80,4 +88,121 @@ test('unit presence: avg place with the unit and its difference from the comp av
   assert.deepEqual(out.core.map((u) => [u.champId, u.avgPlace, u.placeDelta]), [[A, 4, 0], [B, 4, 0]].sort((x, y) => String(x[0]).localeCompare(String(y[0]))));
   assert.deepEqual(out.flex.map((u) => [u.champId, u.share, u.avgPlace, u.placeDelta]), [[C, 50, 2, -2]]);
   assert.deepEqual(out.options, []);
+});
+
+/*
+ * "Đồ đang có" (audit 10/12/2026 P0-3). Fixture = the GLOBAL S comp "Dũng Sĩ Vayne" as /api/tft/comps
+ * served it on 10/12/2026 (trimmed): gamesSampled is the recency-weighted season total (16,127), the
+ * item deltas come from the 240 newest analysed boards.
+ */
+const VAYNE_S = {
+  id: 's19-demonvision19-vayne19-locke19',
+  tier: 'S',
+  avgPlace: 4.2,
+  gamesSampled: 16127,
+  analysedBoards: 240,
+  isLiveClustered: true,
+  lowSample: false,
+  units: [
+    { champId: 'DA_Locke19', items: ['TFT_Item_JeweledGauntlet', 'TFT_Item_GuardianAngel'] },
+    { champId: 'DA_Vayne19', items: ['TFT_Item_GuinsoosRageblade', 'TFT_Item_RunaansHurricane', 'TFT_Item_InfinityEdge'] },
+    { champId: 'DA_Yorick19', items: ['TFT_Item_GargoyleStoneplate', 'TFT_Item_Redemption', 'TFT_Item_FrozenHeart'] },
+  ],
+  itemDeltas: [
+    { itemId: 'TFT_Item_GuinsoosRageblade', games: 199, avgPlace: 4.5, placeDelta: 0.1 },
+    { itemId: 'TFT_Item_GargoyleStoneplate', games: 161, avgPlace: 4.19, placeDelta: -0.21 },
+    { itemId: 'TFT_Item_Redemption', games: 133, avgPlace: 4.47, placeDelta: 0.07 },
+    { itemId: 'TFT_Item_InfinityEdge', games: 127, avgPlace: 4.61, placeDelta: 0.21 },
+    { itemId: 'TFT_Item_LastWhisper', games: 115, avgPlace: 4.3, placeDelta: -0.1 },
+    { itemId: 'TFT_Item_RunaansHurricane', games: 102, avgPlace: 4.18, placeDelta: -0.22 },
+    { itemId: 'TFT_Item_FrozenHeart', games: 89, avgPlace: 3.97, placeDelta: -0.43 },
+    { itemId: 'TFT_Item_JeweledGauntlet', games: 47, avgPlace: 3.4, placeDelta: -1 },
+  ],
+} as unknown as MetaComp;
+
+test('item usage: shares divide by the analysed boards, so a core item of an S comp is >= 0.5', () => {
+  assert.equal(itemShareBase(VAYNE_S), 240);
+  const usage = compItemUsage(VAYNE_S);
+  const guinsoo = usage.get('TFT_Item_GuinsoosRageblade')!;
+  assert.ok(guinsoo.share >= 0.5, `Guinsoo share ${guinsoo.share}`);
+  assert.ok(Math.abs(guinsoo.share - 199 / 240) < 1e-9);
+  // Not the season total: 199 / 16127 = 0.012 put it under the 0.08 hit floor
+  assert.ok(guinsoo.share > 199 / 16127 * 10);
+  // A listed item the boards don't show is not invented a share
+  assert.equal(usage.has('TFT_Item_GuardianAngel'), false);
+  // Old payloads without analysedBoards still work
+  assert.equal(itemShareBase({ gamesSampled: 300 }), 300);
+  assert.equal(itemShareBase({}), 0);
+});
+
+test('item fit: the S comp is "Cốt lõi" for its core item and outranks a guide-only comp', () => {
+  const guide = {
+    id: 'guide-only',
+    tier: 'C',
+    avgPlace: 4.6,
+    units: [{ champId: 'DA_Vayne19', items: ['TFT_Item_GuinsoosRageblade', 'TFT_Item_InfinityEdge'] }],
+  } as unknown as MetaComp;
+  const guideUsage = compItemUsage(guide);
+  assert.equal(guideUsage.get('TFT_Item_GuinsoosRageblade')?.share, LISTED_BUILD_SHARE);
+  const fits = rankCompItemFits(
+    new Map([
+      [VAYNE_S.id, compItemUsage(VAYNE_S)],
+      [guide.id, guideUsage],
+    ]),
+    ['TFT_Item_GuinsoosRageblade']
+  );
+  assert.equal(fits.get(VAYNE_S.id)?.level, 'core');
+  assert.ok((fits.get(VAYNE_S.id)?.score ?? 0) > (fits.get(guide.id)?.score ?? 0));
+  // Same with the Guinsoo components: the S comp wants them
+  const parts = rankCompItemFits(new Map([[VAYNE_S.id, compItemUsage(VAYNE_S)]]), ['TFT_Item_RecurveBow']);
+  assert.equal(parts.get(VAYNE_S.id)?.level, 'core');
+});
+
+test('item fit: a comp with a handful of analysed boards never outranks the S comp on its core item', () => {
+  // VN2 10/12/2026: D Ionic Spark Shyvana (4 boards, all with Guinsoo) scored 1.0 and C Ionic Spark Annie
+  // (1 board) scored 2.25 on Rod + Rod and 3 on Chain Vest, both above S comps with hundreds of boards
+  for (const boards of [1, 2, 4]) {
+    const thin = {
+      id: `thin-${boards}`,
+      tier: 'D',
+      avgPlace: 3,
+      gamesSampled: boards,
+      analysedBoards: boards,
+      isLiveClustered: true,
+      lowSample: true,
+      units: [],
+      itemDeltas: ['TFT_Item_GuinsoosRageblade', 'TFT_Item_RunaansHurricane', 'TFT_Item_JeweledGauntlet', 'TFT_Item_GargoyleStoneplate'].map(
+        (itemId) => ({ itemId, games: boards, avgPlace: 1, placeDelta: -2 })
+      ),
+    } as unknown as MetaComp;
+    const usages = new Map([
+      [VAYNE_S.id, compItemUsage(VAYNE_S)],
+      [thin.id, compItemUsage(thin)],
+    ]);
+    for (const picks of [['TFT_Item_GuinsoosRageblade'], ['TFT_Item_RecurveBow'], ['TFT_Item_GargoyleStoneplate']]) {
+      const fits = rankCompItemFits(usages, picks);
+      const s = fits.get(VAYNE_S.id)?.score ?? 0;
+      const t = fits.get(thin.id)?.score ?? 0;
+      assert.ok(s > t, `${boards} boards, ${picks}: S ${s} vs thin ${t}`);
+      assert.equal(fits.get(VAYNE_S.id)?.level, 'core', `${boards} boards, ${picks}`);
+    }
+    // The share is out of ITEM_DELTA_MIN_GAMES boards, not out of the handful
+    assert.equal(compItemUsage(thin).get('TFT_Item_GuinsoosRageblade')?.share, boards / 20);
+  }
+});
+
+test('item deltas: rows from fewer than ITEM_DELTA_MIN_GAMES boards never make the better/worse lists', async () => {
+  const { splitItemDeltas, ITEM_DELTA_MIN_GAMES } = await import('../src/components/comps/comp-item-signals');
+  const rows = [
+    { itemId: 'TFT_Item_FrozenHeart', games: 89, avgPlace: 3.97, placeDelta: -0.43 },
+    { itemId: 'TFT_Item_JeweledGauntlet', games: 47, avgPlace: 3.4, placeDelta: -1 },
+    { itemId: 'TFT_Item_InfinityEdge', games: 127, avgPlace: 4.61, placeDelta: 0.21 },
+    // VN2 Ionic Spark Shyvana: "Cung Xanh 6.00 (−1.00)" from one board
+    { itemId: 'TFT_Item_RecurveBow', games: 1, avgPlace: 6, placeDelta: -1 },
+    { itemId: 'TFT_Item_Bloodthirster', games: ITEM_DELTA_MIN_GAMES - 1, avgPlace: 5.9, placeDelta: 0.9 },
+    { itemId: 'TFT_Item_Redemption', games: 133, avgPlace: 4.43, placeDelta: 0.03 },
+  ];
+  const { lift, drag } = splitItemDeltas(rows);
+  assert.deepEqual(lift.map((r) => r.itemId), ['TFT_Item_JeweledGauntlet', 'TFT_Item_FrozenHeart']);
+  assert.deepEqual(drag.map((r) => r.itemId), ['TFT_Item_InfinityEdge']);
 });

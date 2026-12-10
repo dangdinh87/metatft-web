@@ -1,6 +1,8 @@
 /**
- * Chat state for the assistant widget: sends the windowed history to /api/assistant/chat,
+ * Chat state for the assistant widget: sends the windowed history to /api/assistant/chat (strict
+ * question/answer turns, replies trimmed like the server does, the page locale so Choncc answers in it),
  * streams the plain-text reply into the last bubble, persists the thread in localStorage.
+ * A repeated question the server refuses (429 'duplicate') blocks only that question, never the composer.
  *
  * Reply status drives the UI (components/chat.md):
  *  - 'streaming' : text still arriving (caret at the end, no action row)
@@ -15,6 +17,7 @@ import {
   type RateLimitReason,
 } from '../../lib/assistant/assistant-shared-types';
 import { tx } from '../../lib/i18n/tx';
+import type { SiteLang } from '../../lib/seo/site-config';
 import type { StatsRegion } from '../../types/tft';
 
 export type ReplyStatus = 'streaming' | 'done' | 'stopped' | 'error';
@@ -102,9 +105,43 @@ export interface ChatCooldown {
   reason: RateLimitReason;
 }
 
-export type SendResult = 'sent' | 'limited' | 'ignored';
+/** 'duplicate': the same question was refused as a repeat; only that question is blocked. */
+export type SendResult = 'sent' | 'limited' | 'duplicate' | 'ignored';
 
-export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
+/** A question refused as a repeat, until `until`; `inThread` = its answer is already on screen. */
+export interface DuplicateNotice {
+  until: number;
+  inThread: boolean;
+}
+
+/** Same normalization as the server's duplicate guard (assistant-spam-guard fingerprint). */
+export function questionKey(text: string): string {
+  return text.toLowerCase().normalize('NFC').replace(/[\s\p{P}\p{S}]+/gu, ' ').trim();
+}
+
+/**
+ * The turns sent to the server: strictly question, answer, question… ending on the last question.
+ * A failed answer is not sent, so its question would sit next to the following one: the later of two
+ * questions in a row is kept (the server enforces the same). Replies are cut like the server cuts them,
+ * which keeps the body far under its size cap.
+ */
+export function historyForRequest(history: ChatBubble[]): AssistantChatMessage[] {
+  const turns: AssistantChatMessage[] = [];
+  for (const m of history) {
+    if (m.role === 'assistant' && m.status !== 'done' && m.status !== 'stopped') continue;
+    const content = (m.role === 'assistant' ? m.content.slice(0, ASSISTANT_LIMITS.maxHistoryReplyChars) : m.content).trim();
+    if (!content) continue;
+    if (!turns.length && m.role !== 'user') continue;
+    if (turns.length && turns[turns.length - 1].role === m.role) turns[turns.length - 1] = { role: m.role, content };
+    else turns.push({ role: m.role, content });
+  }
+  let out = turns.slice(-ASSISTANT_LIMITS.historyWindow);
+  if (out[0]?.role !== 'user') out = out.slice(1);
+  return out;
+}
+
+/** `lang`: content language (entity names); `locale`: the page's language, so Choncc answers in it. */
+export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion, locale: SiteLang = lang) {
   // Read at send time: the reader may switch server while the panel stays open
   const regionRef = useRef(region);
   regionRef.current = region;
@@ -114,6 +151,9 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
   const [now, setNow] = useState(() => Date.now());
   const cooldownRef = useRef(cooldown);
   cooldownRef.current = cooldown;
+  const [duplicate, setDuplicate] = useState<DuplicateNotice | null>(null);
+  /** Questions refused as repeats → until when (only these are blocked) */
+  const blockedRef = useRef(new Map<string, number>());
 
   // Tick once a second while a cooldown runs, then clear it
   useEffect(() => {
@@ -159,12 +199,10 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
           headers: { 'Content-Type': 'application/json' },
           signal: ctrl.signal,
           body: JSON.stringify({
-            messages: history
-              .filter((m) => m.role === 'user' || m.status === 'done' || m.status === 'stopped')
-              .slice(-ASSISTANT_LIMITS.historyWindow)
-              .map(({ role, content }) => ({ role, content })),
+            messages: historyForRequest(history),
             path: window.location.pathname,
             lang,
+            locale,
             region: regionRef.current,
           }),
         });
@@ -174,6 +212,17 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
           const secs = Number(res.headers.get('Retry-After')) || body?.retryAfter || 10;
           setMessages((prev) => prev.slice(0, -1));
           setNow(Date.now());
+          if (body?.reason === 'duplicate') {
+            // Only this question is refused: block it alone, the composer stays open for others
+            const asked = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+            const until = Date.now() + secs * 1000;
+            blockedRef.current.set(questionKey(asked), until);
+            const answered = history.some(
+              (m, i) => m.role === 'user' && questionKey(m.content) === questionKey(asked) && history[i + 1]?.role === 'assistant' && history[i + 1].status === 'done'
+            );
+            setDuplicate({ until, inThread: answered });
+            return 'duplicate';
+          }
           setCooldown({ until: Date.now() + secs * 1000, reason: body?.reason ?? 'rate' });
           return 'limited';
         }
@@ -216,7 +265,7 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
         setStreaming(false);
       }
     },
-    [lang]
+    [lang, locale]
   );
 
   const send = useCallback(
@@ -224,11 +273,19 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
       const text = raw.trim().slice(0, ASSISTANT_LIMITS.maxPromptChars);
       if (text.length < ASSISTANT_LIMITS.minPromptChars || abortRef.current) return 'ignored';
       if (cooldownRef.current && Date.now() < cooldownRef.current.until) return 'limited';
+      // A question the server just refused as a repeat stays refused here, without a request
+      const blockedUntil = blockedRef.current.get(questionKey(text));
+      if (blockedUntil && Date.now() < blockedUntil) {
+        const answered = messagesRef.current.some((m) => m.role === 'user' && questionKey(m.content) === questionKey(text));
+        setDuplicate({ until: blockedUntil, inThread: answered });
+        return 'duplicate';
+      }
+      setDuplicate(null);
       const user: ChatBubble = { id: newId(), role: 'user', content: text };
       setMessages((prev) => [...prev, user]);
       const result = await run([...messagesRef.current, user]);
       // Limited before any answer: take the question back out of the thread too
-      if (result === 'limited') setMessages((prev) => prev.filter((m) => m.id !== user.id));
+      if (result === 'limited' || result === 'duplicate') setMessages((prev) => prev.filter((m) => m.id !== user.id));
       return result;
     },
     [run]
@@ -244,7 +301,7 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
     setMessages(history);
     void run(history).then((result) => {
       // Limited: put the previous answer back instead of leaving the question unanswered
-      if (result === 'limited') setMessages((prev) => [...prev, last]);
+      if (result === 'limited' || result === 'duplicate') setMessages((prev) => [...prev, last]);
     });
   }, [run]);
 
@@ -253,7 +310,10 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion) {
   const reset = useCallback(() => {
     abortRef.current?.abort();
     setMessages([]);
+    setDuplicate(null);
   }, []);
 
-  return { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft };
+  const clearDuplicate = useCallback(() => setDuplicate(null), []);
+
+  return { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft, duplicate, clearDuplicate };
 }

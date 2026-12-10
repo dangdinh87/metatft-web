@@ -16,12 +16,20 @@ export interface DbStatement {
   params?: DbParam[];
 }
 
+/**
+ * Statements one `batch()` call commits as a single transaction. D1 runs each `d1.batch()` as one SQL
+ * transaction; CloudflareD1Adapter.batch sends longer lists as several calls of this size, so a list
+ * longer than this is NOT all-or-nothing: a failure part way leaves the earlier chunks committed.
+ */
+export const MAX_ATOMIC_BATCH = 80;
+
 export interface DbAdapter {
   readonly kind: 'node-sqlite' | 'cloudflare-d1';
   ensureInitialized(): Promise<void>;
   queryAll<T = Record<string, unknown>>(sql: string, params?: DbParam[]): Promise<T[]>;
   queryFirst<T = Record<string, unknown>>(sql: string, params?: DbParam[]): Promise<T | null>;
   execute(sql: string, params?: DbParam[]): Promise<{ changes: number }>;
+  /** Atomic only up to MAX_ATOMIC_BATCH statements (see there) */
   batch(statements: DbStatement[]): Promise<void>;
 }
 
@@ -234,6 +242,57 @@ export type ParticipantWithPatch = StoredBoardRow & { patch?: string | null };
 const BOARD_PAGE_MATCHES = 90;
 
 /**
+ * Which way the pooled (GLOBAL) id query should walk, from rows-read weights measured on D1 prod 10/12/2026.
+ *
+ * Newest-first walks idx_matches_set_queue_time and probes match_boards + match_rank per match (~3 row
+ * reads, ~0.055 ms each) until `limitMatches` qualify: about stored × limit / qualifying matches, the whole
+ * store when fewer than `limitMatches` qualify. Grandmaster+ (1,071 of 132,708) read ~355k rows in ~19.5 s,
+ * over D1's "overloaded … 10 second window" limit, and the crawl + retention of the same tick failed with it.
+ * Rank-first scans the narrow match_rank rows (~0.07 of a probe each) and probes only qualifying matches
+ * (matches + match_boards): 0.5 s for the same Grandmaster+ sample.
+ */
+export function rankFirstIsCheaper(stored: number, qualifying: number, limitMatches: number): boolean {
+  const newestFirst = 3 * stored * Math.min(1, limitMatches / Math.max(qualifying, 1));
+  const rankFirst = 0.07 * stored + 2 * qualifying;
+  return rankFirst < newestFirst;
+}
+
+/**
+ * The ordered id query of iterateRegionBoardPages. `rankFirst` pins match_rank as the outer loop
+ * (CROSS JOIN: SQLite keeps the written order) for selective brackets; see rankFirstIsCheaper.
+ */
+export function boardIdQuery(
+  region: string,
+  scope: MatchScope | undefined,
+  limitMatches: number,
+  rankFirst: boolean
+): { sql: string; params: DbParam[] } {
+  const f = buildScopeFilter(scope);
+  const rm = regionPredicate('m', region);
+  const from = rankFirst
+    ? 'FROM match_rank r CROSS JOIN matches m ON m.match_id = r.match_id JOIN match_boards b ON b.match_id = m.match_id'
+    : `FROM matches m JOIN match_boards b ON b.match_id = m.match_id${f.join}`;
+  return {
+    sql: `SELECT m.match_id, m.region, m.patch ${from} WHERE ${rm.sql}${f.sql} ORDER BY m.game_datetime DESC LIMIT ?`,
+    params: [...rm.params, ...f.params, limitMatches],
+  };
+}
+
+/**
+ * GLOBAL above "all ranks" only: a server's scan stays on its region index (VN2 ~41k matches), while the
+ * pooled store is every server at once. One pass over match_rank (~50 ms on 132k rows) picks the plan.
+ */
+async function globalScanIsRankFirst(db: DbAdapter, region: string, scope: MatchScope | undefined, limitMatches: number) {
+  const minRankLevel = scope?.minRankLevel ?? 1;
+  if (region !== GLOBAL_REGION || minRankLevel <= 1) return false;
+  const row = await db.queryFirst<{ stored: number; qualifying: number | null }>(
+    'SELECT COUNT(*) AS stored, SUM(rank_level >= ?) AS qualifying FROM match_rank',
+    [minRankLevel]
+  );
+  return rankFirstIsCheaper(Number(row?.stored ?? 0), Number(row?.qualifying ?? 0), limitMatches);
+}
+
+/**
  * Newest boards of a region, yielded one page (≤ 90 matches) at a time, at most `limit` boards in all.
  *
  * One query returning every boards_json broke once the sample grew: 6,000 matches × ~20 KB is ~118 MB,
@@ -248,18 +307,11 @@ export async function* iterateRegionBoardPages(
   scope?: MatchScope
 ): AsyncGenerator<ParticipantWithPatch[]> {
   await db.ensureInitialized();
-  const f = buildScopeFilter(scope);
-  const rm = regionPredicate('m', region);
   // Newest matches first, 8 boards each
-  const ids = await db.queryAll<{ match_id: string; region: string; patch: string | null }>(
-    `SELECT m.match_id, m.region, m.patch
-     FROM matches m
-     JOIN match_boards b ON b.match_id = m.match_id${f.join}
-     WHERE ${rm.sql}${f.sql}
-     ORDER BY m.game_datetime DESC
-     LIMIT ?`,
-    [...rm.params, ...f.params, Math.ceil(limit / 8)]
-  );
+  const limitMatches = Math.ceil(limit / 8);
+  const rankFirst = await globalScanIsRankFirst(db, region, scope, limitMatches);
+  const q = boardIdQuery(region, scope, limitMatches, rankFirst);
+  const ids = await db.queryAll<{ match_id: string; region: string; patch: string | null }>(q.sql, q.params);
   let left = limit;
   for (let i = 0; i < ids.length && left > 0; i += BOARD_PAGE_MATCHES) {
     const part = ids.slice(i, i + BOARD_PAGE_MATCHES);

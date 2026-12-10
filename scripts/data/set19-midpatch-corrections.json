@@ -1,0 +1,206 @@
+{
+  "source": "Riot Games: Teamfight Tactics patch 19.1, section MID-PATCH UPDATES (December 2nd, December 8th)",
+  "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/",
+  "note": "Every `riot` line is copied from the English patch notes (the vi-vn page has no mid-patch section on 10/12/2026). A change is listed only when the dataset text states the number Riot changed. `from` must match the dataset exactly once; apply fails loudly when neither `from` nor `to` is found (the source text drifted and needs review). Values Riot does not state (3-star values of 4/5-costs) are kept.",
+  "checkedAt": "2026-12-10",
+  "notApplied": [
+    { "entity": "Kai'Sa", "riot": "Kai'Sa Ability Damage: 33/50/80 AD → 35/53/85", "reason": "dataset tooltip shows (AD + AP) 39/59/95, a computed value; no line states 33/50/80" },
+    { "entity": "Wukong", "riot": "Wukong Heal: 375/450 AP → 400/500 AP", "reason": "dataset tooltip shows (Health + AP) 483/644/2350, a computed value; no line states 375/450" },
+    { "entity": "Lee Sin", "riot": "Ability Base Damage: 175/280 AD → 200/320 AD; 3rd Strike Damage: 250% of Base → 225% of Base", "reason": "dataset tooltip shows per-move computed damage (190/300, 256.5/405, 475/750); only the Health change is applied" },
+    { "entity": "Sona", "riot": "Sona KDA Mana Regen Per 3: 30 → 22", "reason": "dataset passive says 31/31/101 Mana every 3 seconds; does not state 30" },
+    { "entity": "Yone", "riot": "Yone % Strikes on Primary Target: 50% → 60%", "reason": "dataset text does not state the share of strikes on the primary target" },
+    { "entity": "Twisted Fate", "riot": "4-of-a-kind Cashouts: 2x 4-costs → 1x 4-cost + 1x 3-cost; 8 gold → 6 gold", "reason": "dataset text says only 'Mystery Box' for 4 of a Kind" },
+    { "entity": "Lifeguard on Duty", "riot": "Lifeguard on Duty Passive AD Per Second: 12% → 9%", "reason": "augment text does not state the AD per second" },
+    { "entity": "Heartsteel Prismatic Tour", "riot": "Damage Mitigated Requirement: 150,000 → 130,000; Physical Damage Required: 175,000 → 125,000; Magic Damage Required: 100,000 → 75,000", "reason": "augment text does not state the quest thresholds" }
+  ],
+  "changes": [
+    {
+      "kind": "champion", "apiName": "DA_Ahri19", "date": "2026-12-02",
+      "riot": ["Ahri Foxfire Damage: 28/42 AP → 27/40"],
+      "text": [
+        { "field": "ability.descEn", "from": "(AP) 28/42/400 magic damage", "to": "(AP) 27/40/400 magic damage" },
+        { "field": "ability.desc", "from": "(SMPT) 28/42/400 sát thương phép", "to": "(SMPT) 27/40/400 sát thương phép" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Kayle19", "date": "2026-12-02",
+      "riot": ["Kayle: Bonus Ability Damage Per Sword: 42/63 AP → 45/68 AP"],
+      "text": [
+        { "field": "ability.descEn", "from": "(AP) 42/63/480 magic damage to the target for each sword", "to": "(AP) 45/68/480 magic damage to the target for each sword" },
+        { "field": "ability.desc", "from": "(SMPT) 42/63/480 sát thương phép lên mục tiêu với mỗi thanh kiếm", "to": "(SMPT) 45/68/480 sát thương phép lên mục tiêu với mỗi thanh kiếm" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_SeraphineIndie19", "date": "2026-12-02",
+      "riot": ["Seraphine 3-star Ability Damage: 1240 AP → 1160 AP"],
+      "text": [
+        { "field": "ability.descEn", "from": "(AP) 550/825/1240 magic damage", "to": "(AP) 550/825/1160 magic damage" },
+        { "field": "ability.desc", "from": "(SMPT) 550/825/1240 sát thương phép", "to": "(SMPT) 550/825/1160 sát thương phép" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Sona19", "date": "2026-12-02",
+      "riot": ["Sona Total Mana: 220 → 240"],
+      "stats": { "from": { "mana": 220 }, "to": { "mana": 240 } }
+    },
+    {
+      "kind": "champion", "apiName": "DA_Yone19", "date": "2026-12-08",
+      "riot": [
+        "2026-12-02: Yone Ability Damage Small Strikes: 40/60 AD/AP → 42/63 AD/AP",
+        "2026-12-02: Yone Primary Target Damage: 185/280 AD/AP → 200/300 AD/AP",
+        "2026-12-08: Yone Final Strike Damage (AD or AP): 200/300 → 235/350",
+        "2026-12-08: Heartsteel Bias Armor Penetration: 25% → 30%"
+      ],
+      "text": [
+        { "field": "ability.descEn", "from": "each dealing (AD) 40/60/350 physical damage", "to": "each dealing (AD) 42/63/350 physical damage" },
+        { "field": "ability.descEn", "from": "(AD) 185/280/1500 physical damage to target", "to": "(AD) 235/350/1500 physical damage to target" },
+        { "field": "ability.descEn", "from": "ignore 25%25% of Armor", "to": "ignore 30% of Armor" },
+        { "field": "ability.desc", "from": "mỗi lần gây (SMCK) 40/60/350 sát thương vật lý", "to": "mỗi lần gây (SMCK) 42/63/350 sát thương vật lý" },
+        { "field": "ability.desc", "from": "(SMCK) 185/280/1500 sát thương vật lý lên mục tiêu", "to": "(SMCK) 235/350/1500 sát thương vật lý lên mục tiêu" },
+        { "field": "ability.desc", "from": "bỏ qua 25%25% Giáp", "to": "bỏ qua 30% Giáp" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Illaoi19", "date": "2026-12-08",
+      "riot": ["Illaoi Base Fame Per Cast: 2 → 3", "Fame Needed: 185 → 175"],
+      "text": [
+        { "field": "ability.descEn", "from": "Illaoi gains 2 Fame + 1 more", "to": "Illaoi gains 3 Fame + 1 more" },
+        { "field": "ability.descEn", "from": "At 185 Fame", "to": "At 175 Fame" },
+        { "field": "ability.descEn", "from": "(Current Fame: 0/185)", "to": "(Current Fame: 0/175)" },
+        { "field": "ability.desc", "from": "Illaoi nhận 2 Danh Vọng + 1", "to": "Illaoi nhận 3 Danh Vọng + 1" },
+        { "field": "ability.desc", "from": "Khi có 185 Danh Vọng", "to": "Khi có 175 Danh Vọng" },
+        { "field": "ability.desc", "from": "(Danh Vọng hiện tại: 0/185)", "to": "(Danh Vọng hiện tại: 0/175)" }
+      ]
+    },
+    {
+      "kind": "trait", "apiName": "DA_Garen19_UniqueTrait", "date": "2026-12-08",
+      "riot": ["Garen Synthwave Shield Amount: 50% of shielding/healing → 40%", "Synthwave Shield Duration: 6s → 4s"],
+      "text": [
+        { "field": "descEn", "from": "gain Shield for 6 seconds equal to 50% of Healing", "to": "gain Shield for 4 seconds equal to 40% of Healing" },
+        { "field": "desc", "from": "nhận Lá Chắn trong 6 giây tương đương với 50% lượng", "to": "nhận Lá Chắn trong 4 giây tương đương với 40% lượng" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Vayne19", "date": "2026-12-08",
+      "riot": ["Vayne Damage Reduction: 50% → 40%"],
+      "text": [
+        { "field": "ability.descEn", "from": "gain (AP) 50% Durability", "to": "gain (AP) 40% Durability" },
+        { "field": "ability.desc", "from": "nhận (SMPT) 50% Chống Chịu", "to": "nhận (SMPT) 40% Chống Chịu" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Akali_TrueDamage19", "date": "2026-12-08",
+      "riot": ["Akali (True Damage) Single Target Damage: 520/780 AP → 550/835 AP", "In-Ability Durability: 25% → 30%"],
+      "text": [
+        { "field": "ability.descEn", "from": "(AP) 520/780/9999 magic damage", "to": "(AP) 550/835/9999 magic damage" },
+        { "field": "ability.descEn", "from": "gain 25% Durability", "to": "gain 30% Durability" },
+        { "field": "ability.desc", "from": "(SMPT) 520/780/9999 sát thương phép", "to": "(SMPT) 550/835/9999 sát thương phép" },
+        { "field": "ability.desc", "from": "nhận 25% Chống Chịu", "to": "nhận 30% Chống Chịu" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Aphelios19", "date": "2026-12-08",
+      "riot": ["Aphelios Mana: 40/180 → 50/180", "Chakram Damage: 8/12 AD → 9/14 AD (the dataset had the PBE value 7/10)"],
+      "stats": { "from": { "initialMana": 40, "mana": 180 }, "to": { "initialMana": 50, "mana": 180 } },
+      "text": [
+        { "field": "ability.descEn", "from": "Attacks deal (AD) 7/10/200 bonus physical damage for every Chakram equipped", "to": "Attacks deal (AD) 9/14/200 bonus physical damage for every Chakram equipped" },
+        { "field": "ability.desc", "from": "Đòn đánh gây (SMCK) 7/10/200 sát thương vật lý cộng thêm với mỗi Thăng Hoa Luân", "to": "Đòn đánh gây (SMCK) 9/14/200 sát thương vật lý cộng thêm với mỗi Thăng Hoa Luân" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Gwen19", "date": "2026-12-08",
+      "riot": ["Gwen Split Ability Damage: 830/1300 AP → 870/1375 AP"],
+      "text": [
+        { "field": "ability.descEn", "from": "(AP) 830/1300/8000 split between them", "to": "(AP) 870/1375/8000 split between them" },
+        { "field": "ability.desc", "from": "(SMPT) 830/1300/8000 sát thương chia đều", "to": "(SMPT) 870/1375/8000 sát thương chia đều" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_LeeSin19", "date": "2026-12-08",
+      "riot": ["Lee Sin Health: 1200 → 1300"],
+      "stats": { "from": { "hp": 1200 }, "to": { "hp": 1300 } }
+    },
+    {
+      "kind": "champion", "apiName": "DA_Mordekaiser19", "date": "2026-12-08",
+      "riot": ["Mordekaiser Health: 1200 → 1250", "Slam Damage: 300/480 AP → 315/500 AP"],
+      "stats": { "from": { "hp": 1200 }, "to": { "hp": 1250 } },
+      "text": [
+        { "field": "ability.descEn", "from": "a slam that deals (AP) 300/480/3000 magic damage", "to": "a slam that deals (AP) 315/500/3000 magic damage" },
+        { "field": "ability.desc", "from": "cú nện gây (SMPT) 300/480/3000 sát thương phép", "to": "cú nện gây (SMPT) 315/500/3000 sát thương phép" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Smeech19", "date": "2026-12-08",
+      "riot": [
+        "Smeech AoE Damage: 315/475 AD → 225/350 AD (the dataset had the old tooltip 100/150; 2026-12-07 bug fix: 'Smeech circle damage amount now displays correctly in his tooltip')",
+        "Single Target Damage: 215/325 AD → 200/300 AD"
+      ],
+      "text": [
+        { "field": "ability.descEn", "from": "(AD) 100/150/4000 physical damage to all enemies within 2 hexes", "to": "(AD) 225/350/4000 physical damage to all enemies within 2 hexes" },
+        { "field": "ability.descEn", "from": "each dealing (AD) 215/325/2600 physical damage", "to": "each dealing (AD) 200/300/2600 physical damage" },
+        { "field": "ability.desc", "from": "(SMCK) 100/150/4000 sát thương vật lý lên tất cả kẻ địch trong phạm vi 2 ô", "to": "(SMCK) 225/350/4000 sát thương vật lý lên tất cả kẻ địch trong phạm vi 2 ô" },
+        { "field": "ability.desc", "from": "mỗi lần gây (SMCK) 215/325/2600 sát thương vật lý", "to": "mỗi lần gây (SMCK) 200/300/2600 sát thương vật lý" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Zeri19", "date": "2026-12-08",
+      "riot": ["Zeri Ability Armor Penetration: 40% → 35%"],
+      "text": [
+        { "field": "ability.descEn", "from": "ignoring 40% of their Armor", "to": "ignoring 35% of their Armor" },
+        { "field": "ability.desc", "from": "bỏ qua 40% Giáp của chúng", "to": "bỏ qua 35% Giáp của chúng" }
+      ]
+    },
+    {
+      "kind": "trait", "apiName": "DA_Illbeats19", "date": "2026-12-08",
+      "riot": ["Illbeats Number of Decibels: 10/15/18 → 10/16/18", "4-Piece Enhanced Bonuses: 65% → 50%"],
+      "text": [
+        { "field": "descEn", "from": "(3) 15 Decibels", "to": "(3) 16 Decibels" },
+        { "field": "descEn", "from": "The mix is 65% stronger.", "to": "The mix is 50% stronger." },
+        { "field": "desc", "from": "(3) 15 Decibel", "to": "(3) 16 Decibel" },
+        { "field": "desc", "from": "Bản phối sẽ mạnh hơn 65%.", "to": "Bản phối sẽ mạnh hơn 50%." }
+      ]
+    },
+    {
+      "kind": "trait", "apiName": "DA_IonicSpark19", "date": "2026-12-08",
+      "riot": ["Ionic Spark 5-Piece AD/AP: 22% → 25%"],
+      "text": [
+        { "field": "descEn", "from": "grant (AD) 22% or (AP) 22%", "to": "grant (AD) 25% or (AP) 25%" },
+        { "field": "desc", "from": "cho (SMCK) 22% hoặc (SMPT) 22%", "to": "cho (SMCK) 25% hoặc (SMPT) 25%" }
+      ]
+    },
+    {
+      "kind": "trait", "apiName": "DA_KDA19", "date": "2026-12-08",
+      "riot": ["K/DA 3-Star Level Mana Reduction: 10% → 8%"],
+      "text": [
+        { "field": "descEn", "from": "(3) POP/STARS: Abilities cost 10% less Mana.", "to": "(3) POP/STARS: Abilities cost 8% less Mana." },
+        { "field": "desc", "from": "(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 10% Năng Lượng.", "to": "(3) POP/STARS: Kỹ Năng tiêu hao ít hơn 8% Năng Lượng." }
+      ]
+    },
+    {
+      "kind": "trait", "apiName": "DA_Pentakill19", "date": "2026-12-08",
+      "riot": ["Pentakill AD/AP: 15/30/35% → 15/35/40%"],
+      "text": [
+        { "field": "descEn", "from": "(5) 30% (AD + AP)", "to": "(5) 35% (AD + AP)" },
+        { "field": "descEn", "from": "(7) 35% (AD + AP)", "to": "(7) 40% (AD + AP)" },
+        { "field": "desc", "from": "(5) 30% (SMCK + SMPT)", "to": "(5) 35% (SMCK + SMPT)" },
+        { "field": "desc", "from": "(7) 35% (SMCK + SMPT)", "to": "(7) 40% (SMCK + SMPT)" }
+      ]
+    },
+    {
+      "kind": "item", "apiName": "DA_Artifact_GoldCollector", "date": "2026-12-08",
+      "riot": ["The Collector (Artifact) Gold Chance: 33% → 25%"],
+      "text": [
+        { "field": "descEn", "from": "have a 33% chance to drop 1 gold", "to": "have a 25% chance to drop 1 gold" },
+        { "field": "desc", "from": "có 33% xác suất rơi ra 1 vàng", "to": "có 25% xác suất rơi ra 1 vàng" }
+      ]
+    },
+    {
+      "kind": "item", "apiName": "DA_Prodigy19_Emblem", "date": "2026-12-08",
+      "riot": ["Prodigy Emblem: Mana Per 1% HP: 10 → 15"],
+      "text": [
+        { "field": "descEn", "from": "gain 1% max Health for every 10 Mana spent", "to": "gain 1% max Health for every 15 Mana spent" },
+        { "field": "desc", "from": "nhận 1% Máu tối đa với mỗi 10 Năng Lượng đã tiêu hao", "to": "nhận 1% Máu tối đa với mỗi 15 Năng Lượng đã tiêu hao" }
+      ]
+    }
+  ]
+}

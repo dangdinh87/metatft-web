@@ -1,7 +1,8 @@
 import { ChampionImage } from '../common/ChampionImage';
 import React, { Suspense, lazy, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { playableChampions, traitByName } from '../../data/gameData';
-import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
+import { POOL_SIZE_BY_COST, shopTier, XP_TO_NEXT_LEVEL } from '../../lib/tft-shop';
+import { compareRollOrLevel, computeRollSimulation } from './roll-odds';
 import type { BoardUnit } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { ChampPortrait } from '../common/ChampPortrait';
@@ -98,85 +99,15 @@ export const RankToolsPage: React.FC<RankToolsPageProps> = ({ onOpenInBuilder })
 
 /* ==================== ROLL ODDS CALCULATOR ==================== */
 
-/** Units the shop can roll: costs 1–5. Cost-7 headliners are unlock rewards, never in the shared pool. */
-const SHOP_CHAMPIONS = playableChampions.filter((c) => c.cost >= 1 && c.cost <= 5);
-
 /**
- * Probability of hitting copies of one unit while rolling `gold`. Exact per-slot DP: every copy found
- * makes the next one rarer (fewer copies of the unit left, a smaller same-cost pool), so 3★ is 0% when
- * fewer copies remain than are needed. Unlockable units are left out of the shared same-cost pool,
- * because they only enter the shop of the player who unlocked them.
+ * Units the shop can roll. Units above 5 gold (7-gold unlocks) roll in the 5-cost tier with a pool of 9
+ * (Riot, 19.1 notes), so they are listed too; see shopTier in lib/tft-shop.ts.
  */
-function computeRollSimulation(
-  level: number,
-  cost: number,
-  owned: number,
-  contested: number,
-  gold: number,
-  /** The target itself is an unlockable: once unlocked, its copies are in your shop pool too */
-  targetUnlockable = false
-) {
-  const tierOdds = (SHOP_ODDS_BY_LEVEL[level]?.[cost - 1] ?? 0) / 100;
-  const totalCopies = POOL_SIZE_BY_COST[cost] ?? 0;
-  const remainingTarget = Math.max(0, totalCopies - owned - contested);
-  const champsOfCost = SHOP_CHAMPIONS.filter((c) => c.cost === cost && !c.unlockCondition).length;
-  const pool0 = Math.max(0, (champsOfCost + (targetUnlockable ? 1 : 0)) * totalCopies - owned - contested);
+const SHOP_CHAMPIONS = playableChampions.filter((c) => c.cost >= 1);
 
-  const rolls = Math.floor(gold / 2);
-  const maxTrack = Math.min(9, remainingTarget);
-  /** Chance one shop slot shows the target after k copies were already bought this roll-down. */
-  const slotProb = (k: number) => {
-    const left = remainingTarget - k;
-    const pool = pool0 - k;
-    return tierOdds > 0 && left > 0 && pool > 0 ? (tierOdds * left) / pool : 0;
-  };
-
-  let dist = Array<number>(maxTrack + 1).fill(0);
-  dist[0] = 1;
-
-  const totalSlots = rolls * 5;
-  const curve: { gold: number; p1: number; p2Star: number; p3Star: number }[] = [
-    { gold: 0, p1: 0, p2Star: 0, p3Star: 0 },
-  ];
-
-  const needFor2Star = Math.max(0, 3 - owned);
-  const needFor3Star = Math.max(0, 9 - owned);
-  const sumAtLeast = (target: number) =>
-    target <= 0 ? 1 : target > maxTrack ? 0 : dist.slice(target).reduce((a, b) => a + b, 0);
-
-  for (let s = 1; s <= totalSlots; s++) {
-    const next = Array<number>(maxTrack + 1).fill(0);
-    for (let k = 0; k <= maxTrack; k++) {
-      if (dist[k] === 0) continue;
-      const pHit = k < maxTrack ? slotProb(k) : 0;
-      next[k] += dist[k] * (1 - pHit);
-      if (pHit > 0) next[k + 1] += dist[k] * pHit;
-    }
-    dist = next;
-
-    if (s % 5 === 0) {
-      curve.push({
-        gold: (s / 5) * 2,
-        p1: Number((sumAtLeast(1) * 100).toFixed(1)),
-        p2Star: Number((sumAtLeast(needFor2Star) * 100).toFixed(1)),
-        p3Star: Number((sumAtLeast(needFor3Star) * 100).toFixed(1)),
-      });
-    }
-  }
-
-  const final = curve[curve.length - 1] ?? { gold: 0, p1: 0, p2Star: 0, p3Star: 0 };
-  const expectedCopies = dist.reduce((acc, p, k) => acc + p * k, 0);
-
-  return {
-    tierOddsPct: Number((tierOdds * 100).toFixed(1)),
-    remainingTarget,
-    totalCopies,
-    rolls,
-    expectedCopies: Number(expectedCopies.toFixed(2)),
-    final,
-    curve,
-  };
-}
+/** Units of a shop tier that every player can roll (unlockables only enter the shop of who unlocked them). */
+const sameTierShopUnits = (tier: number) =>
+  SHOP_CHAMPIONS.filter((c) => shopTier(c.cost) === tier && !c.unlockCondition).length;
 
 const SERIES = {
   p1: { color: '#9CA3AF', width: 2 },
@@ -194,34 +125,31 @@ const RolldownCalculator: React.FC = () => {
   const [owned, setOwned] = useState(1);
   const [contested, setContested] = useState(2);
   const [gold, setGold] = useState(50);
+  const [xp, setXp] = useState(0);
 
   const targetChamp = useMemo(
     () => SHOP_CHAMPIONS.find((c) => c.apiName === targetChampId) ?? SHOP_CHAMPIONS[0],
     [targetChampId]
   );
 
+  const tier = shopTier(targetChamp.cost);
   // 'Held by others' can't exceed what's left after your copies: switching to a smaller pool or raising
   // 'owned' used to leave it past the slider max and feed an impossible count into the math
-  const contestedEff = Math.min(contested, Math.max(0, (POOL_SIZE_BY_COST[targetChamp.cost] ?? 0) - owned));
+  const contestedEff = Math.min(contested, Math.max(0, (POOL_SIZE_BY_COST[tier] ?? 0) - owned));
+  // XP already earned toward the next level (the slider keeps its value when the level changes)
+  const xpNeed = XP_TO_NEXT_LEVEL[level];
+  const xpEff = xpNeed === undefined ? 0 : Math.min(xp, xpNeed - 1);
 
-  const sim = useMemo(
-    () => computeRollSimulation(level, targetChamp.cost, owned, contestedEff, gold, Boolean(targetChamp.unlockCondition)),
-    [level, targetChamp.cost, owned, contestedEff, gold, targetChamp.unlockCondition]
-  );
+  const simulateAt = useMemo(() => {
+    const unlockable = Boolean(targetChamp.unlockCondition);
+    const sameTier = sameTierShopUnits(tier);
+    return (lv: number, g: number) => computeRollSimulation(lv, targetChamp.cost, owned, contestedEff, g, sameTier, unlockable);
+  }, [targetChamp.cost, targetChamp.unlockCondition, tier, owned, contestedEff]);
 
-  const nextLevelSim = useMemo(
-    () =>
-      level < 10
-        ? computeRollSimulation(
-            level + 1,
-            targetChamp.cost,
-            owned,
-            contestedEff,
-            Math.max(0, gold - 24),
-            Boolean(targetChamp.unlockCondition)
-          )
-        : null,
-    [level, targetChamp.cost, owned, contestedEff, gold, targetChamp.unlockCondition]
+  const sim = useMemo(() => simulateAt(level, gold), [simulateAt, level, gold]);
+  const levelChoice = useMemo(
+    () => compareRollOrLevel(level, xpEff, gold, sim, simulateAt),
+    [level, xpEff, gold, sim, simulateAt]
   );
 
   const goldSuffix = tx('g', 'v');
@@ -309,7 +237,6 @@ const RolldownCalculator: React.FC = () => {
     },
   ];
 
-  const rollBetter = nextLevelSim ? sim.final.p2Star >= nextLevelSim.final.p2Star : true;
 
   return (
     <div className="bg-[#181B22] rounded-[10px] grid grid-cols-1 xl:grid-cols-12 items-start">
@@ -370,6 +297,30 @@ const RolldownCalculator: React.FC = () => {
           />
         </div>
 
+        {xpNeed !== undefined && (
+          <div className="space-y-1">
+            <div className="flex items-baseline justify-between gap-2 text-[11px]">
+              <span className="text-[#9CA3AF]">{tx('Current XP', 'XP hiện có')}</span>
+              <span className="text-[12px] text-[#F3F4F6]">
+                <Num>
+                  {xpEff}/{xpNeed}
+                </Num>{' '}
+                <span className="text-[#9CA3AF]">
+                  {tx('to Lv {level}', 'lên cấp {level}', { level: level + 1 })}
+                </span>
+              </span>
+            </div>
+            <TftSlider
+              min={0}
+              max={xpNeed - 1}
+              step={1}
+              value={xpEff}
+              ariaLabel={tx('Current XP', 'XP hiện có')}
+              onChange={setXp}
+            />
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1">
             <div className="flex items-baseline justify-between text-[11px]">
@@ -409,11 +360,20 @@ const RolldownCalculator: React.FC = () => {
             <div className="text-[#9CA3AF]">
               {tx('Shop odds', 'Tỉ lệ cửa hàng')} (
               <Num>
-                {targetChamp.cost}
+                {sim.tier}
                 {goldSuffix}
               </Num>
               , {levelWord} <Num>{level}</Num>): <Num className="text-[#F3F4F6]">{sim.tierOddsPct}%</Num>
             </div>
+            {targetChamp.cost > 5 && (
+              <div className="text-[#9CA3AF]">
+                {tx(
+                  'Units above 5 gold roll in the 5-cost slot, pool of {copies}.',
+                  'Tướng trên 5 vàng ra ở ô 5 vàng, bể {copies} bản.',
+                  { copies: sim.totalCopies }
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -506,7 +466,7 @@ const RolldownCalculator: React.FC = () => {
           </svg>
         </div>
 
-        {nextLevelSim && (
+        {levelChoice.kind !== 'maxLevel' && (
           <div className="pt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="text-[12px] space-y-0.5 min-w-0">
               <div className="font-semibold text-[#F3F4F6]">
@@ -516,21 +476,33 @@ const RolldownCalculator: React.FC = () => {
                   { level, nextLevel: level + 1 }
                 )}
               </div>
-              <div className="text-[#9CA3AF]">
-                {levelWord} <Num>{level}</Num>:{' '}
-                <Num className="text-[#F3F4F6]">{sim.final.p2Star}%</Num> {tx('for 2★', 'lên 2★')}
-                {' · '}
-                {levelWord} <Num>{level + 1}</Num>:{' '}
-                <Num className="text-[#F3F4F6]">{nextLevelSim.final.p2Star}%</Num>{' '}
-                {tx('for 2★', 'lên 2★')}
-                {' · '}
-                {tx('assumes 24g to level', 'giả định tốn 24v để lên cấp')}
-              </div>
+              {levelChoice.kind === 'compare' ? (
+                <div className="text-[#9CA3AF]">
+                  {levelWord} <Num>{level}</Num>:{' '}
+                  <Num className="text-[#F3F4F6]">{sim.final.p2Star}%</Num> {tx('for 2★', 'lên 2★')}
+                  {' · '}
+                  {levelWord} <Num>{level + 1}</Num>:{' '}
+                  <Num className="text-[#F3F4F6]">{levelChoice.next.final.p2Star}%</Num>{' '}
+                  {tx('for 2★', 'lên 2★')}
+                  {' · '}
+                  {tx('leveling costs {cost}g ({xp}/{need} XP)', 'lên cấp tốn {cost}v ({xp}/{need} XP)', {
+                    cost: levelChoice.levelCost, xp: xpEff, need: xpNeed ?? 0,
+                  })}
+                </div>
+              ) : (
+                <div className="text-[#9CA3AF]">
+                  {tx(
+                    'Leveling to {nextLevel} costs {cost}g ({xp}/{need} XP): more than the {gold}g you have.',
+                    'Lên cấp {nextLevel} cần {cost}v ({xp}/{need} XP), nhiều hơn {gold}v bạn có.',
+                    { nextLevel: level + 1, cost: levelChoice.levelCost, xp: xpEff, need: xpNeed ?? 0, gold }
+                  )}
+                </div>
+              )}
             </div>
             <span className="text-[13px] font-semibold shrink-0 text-[#F5A623]">
-              {rollBetter
-                ? tx('Roll at Lv {level}', 'Nên roll ở cấp {level}', { level })
-                : tx('Level to {nextLevel}', 'Nên lên cấp {nextLevel}', { nextLevel: level + 1 })}
+              {levelChoice.kind === 'compare' && !levelChoice.rollHere
+                ? tx('Level to {nextLevel}', 'Nên lên cấp {nextLevel}', { nextLevel: level + 1 })
+                : tx('Roll at Lv {level}', 'Nên roll ở cấp {level}', { level })}
             </span>
           </div>
         )}

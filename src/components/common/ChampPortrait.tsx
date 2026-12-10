@@ -77,12 +77,26 @@ const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
 const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 max-w-[38px]',
   // 58px label under a 52px slot (bleeds 3px into each 4px gap). Names render at the site's 12px type floor
-  // (index.css), so one-word names ("Renekton", "Malzahar") fit; two-word ones truncate with a tooltip
-  // Hidden on phones (6 portraits a line, no room for 12px names); the portrait's tooltip still names the unit
-  sm9: 'max-sm:hidden w-[58px] max-w-[58px] xl:w-[64px] xl:max-w-[64px] -mx-[3px] tracking-[-0.2px]',
+  // (index.css), so one-word names ("Renekton", "Malzahar") fit; two-word ones truncate with a tooltip.
+  // Phones (6 portraits a line): exactly the 46px slot, see NAME_TEXT_MAP. A tap opens the champion page,
+  // so without a name under it there was no way to tell who a portrait is (audit 10/12/2026 P2-22).
+  sm9: 'w-[58px] max-w-[58px] xl:w-[64px] xl:max-w-[64px] -mx-[3px] max-sm:w-[46px] max-sm:max-w-[46px] max-sm:mx-0 max-sm:px-0 tracking-[-0.2px]',
   sm: 'w-11 max-w-[46px]',
   md: 'w-13 max-w-[54px]',
   lg: 'w-16 max-w-[64px]',
+};
+
+/**
+ * Name size. `text-[10px]` is lifted to the 12px type floor (index.css). Comp-row names on phones are the
+ * one exception, at 11px: 12px truncated most names in a 46px slot. The `max-sm:` class is not caught
+ * by the floor rule, which only matches the bare `text-[10px]` / `text-[11px]` classes.
+ */
+const NAME_TEXT_MAP: Record<ChampPortraitSize, string> = {
+  xs: 'text-[10px]',
+  sm9: 'text-[12px] max-sm:text-[11px]',
+  sm: 'text-[10px]',
+  md: 'text-[10px]',
+  lg: 'text-[10px]',
 };
 
 /** Derived from the single site palette (gameData COST_HUES), kept for existing callers. */
@@ -235,7 +249,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         hasEquippedItems && showCost ? (
           <span
             title={`${displayName} (${champ.cost})`}
-            className={`mt-0.5 ${NAME_WIDTH_MAP[size]} px-0.5 inline-flex items-center justify-center gap-0.5 text-[10px] font-medium text-[#CBD5E1] leading-tight`}
+            className={`mt-0.5 px-0.5 ${NAME_WIDTH_MAP[size]} inline-flex items-center justify-center gap-0.5 ${NAME_TEXT_MAP[size]} font-medium text-[#CBD5E1] leading-tight`}
           >
             <span className="truncate">{displayName}</span>
             <span className="inline-flex items-center gap-[1px] text-[9px] font-mono-num font-bold text-[#FDE047] leading-none shrink-0 pointer-events-none">
@@ -246,7 +260,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         ) : (
           <span
             title={displayName}
-            className={`mt-0.5 ${NAME_WIDTH_MAP[size]} px-0.5 truncate text-center text-[10px] font-medium text-[#CBD5E1] leading-tight`}
+            className={`mt-0.5 px-0.5 ${NAME_WIDTH_MAP[size]} truncate text-center ${NAME_TEXT_MAP[size]} font-medium text-[#CBD5E1] leading-tight`}
           >
             {displayName}
           </span>

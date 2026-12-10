@@ -1,4 +1,4 @@
-import type { DbAdapter, DbStatement } from './adapter';
+import { MAX_ATOMIC_BATCH, type DbAdapter, type DbStatement } from './adapter';
 import { INIT_SQL_STATEMENTS, type DbParam } from './schema';
 
 export interface D1PreparedStatementLike {
@@ -59,12 +59,19 @@ export class CloudflareD1Adapter implements DbAdapter {
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = (async () => {
-      // A missing table (fresh database) throws here: fall through and apply the schema
-      const applied = await this.d1
-        .prepare('SELECT body_json FROM api_snapshots WHERE key = ? LIMIT 1')
-        .bind(SCHEMA_VERSION_KEY)
-        .first<{ body_json: string }>()
-        .catch(() => null);
+      let applied: { body_json: string } | null;
+      try {
+        applied = await this.d1
+          .prepare('SELECT body_json FROM api_snapshots WHERE key = ? LIMIT 1')
+          .bind(SCHEMA_VERSION_KEY)
+          .first<{ body_json: string }>();
+      } catch (err) {
+        // Only a missing table means a fresh database: fall through and apply the schema. Any other error
+        // (D1 "overloaded", a network blip) used to send the whole schema batch on top of a struggling
+        // database; now this isolate skips it and checks again on its next query.
+        if (!/no such table/i.test(err instanceof Error ? err.message : String(err))) return;
+        applied = null;
+      }
       if (applied?.body_json !== JSON.stringify(SCHEMA_VERSION)) {
         const stmts = INIT_SQL_STATEMENTS.map((sql) => this.d1.prepare(sql));
         stmts.push(
@@ -109,12 +116,12 @@ export class CloudflareD1Adapter implements DbAdapter {
     return { changes: Number(res.meta?.changes ?? 0) };
   }
 
+  /** Each call of up to MAX_ATOMIC_BATCH statements is one transaction; a longer list is not atomic as a whole */
   async batch(statements: DbStatement[]): Promise<void> {
     if (statements.length === 0) return;
     await this.ensureInitialized();
-    const chunkSize = 80;
-    for (let i = 0; i < statements.length; i += chunkSize) {
-      const slice = statements.slice(i, i + chunkSize);
+    for (let i = 0; i < statements.length; i += MAX_ATOMIC_BATCH) {
+      const slice = statements.slice(i, i + MAX_ATOMIC_BATCH);
       const prepared = slice.map((s) => bindStatement(this.d1, s.sql, s.params));
       await this.d1.batch(prepared);
     }

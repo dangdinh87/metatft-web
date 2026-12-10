@@ -1,24 +1,21 @@
 import { SET19_ACADEMY_RULES } from '../lib/roll-academy/rules';
 import type { AcademyChampion, AcademyCost } from '../lib/roll-academy/types';
 import type { MetaComp } from '../types/tft';
-import { playableChampions } from './gameData';
-import { ACTIVE_SET_NUMBER } from './set-registry';
-import { hasVerifiedSet19Snapshot, SET19_VERIFIED_RULES } from './set19-verified-rules';
+import { playableChampions, tftData } from './gameData';
+import { ACTIVE_SET } from './set-registry';
 
 function isAcademyCost(cost: number): cost is AcademyCost {
   return Number.isInteger(cost) && cost >= 1 && cost <= 5;
 }
 
-/** A versioned projection. The training pool has no connection to ranked match data. */
+/**
+ * A versioned projection. The training pool has no connection to ranked match data.
+ * Gated on the set only: the rules are a training configuration for the whole set, so a patch bump
+ * (19.1 → 19.2, in SETS or adopted from live games) keeps the roster instead of emptying the page.
+ */
 export function getAcademyRoster(): AcademyChampion[] {
   const rules = SET19_ACADEMY_RULES;
-  if (
-    ACTIVE_SET_NUMBER !== rules.setNumber ||
-    rules.patch !== SET19_VERIFIED_RULES.patch ||
-    !hasVerifiedSet19Snapshot(rules.setNumber)
-  ) {
-    return [];
-  }
+  if (ACTIVE_SET.setNumber !== rules.setNumber || tftData.setNumber !== rules.setNumber) return [];
 
   const roster: AcademyChampion[] = [];
   for (const champion of playableChampions) {

@@ -1,5 +1,5 @@
 /**
- * First-visit invite: a speech bubble above the corner Choncc asking new visitors to join the
+ * First-visit invite: a speech bubble left of the corner Choncc asking new visitors to join the
  * MetaTFT.cc chat communities (lib/social-channels.ts entries with `invite`). Vietnamese visitors get
  * Zalo (main button) + Discord; every other language gets Discord only, since Zalo is Vietnamese-only.
  * Shows once per browser, a few seconds after the first page load, and stays until the visitor joins
@@ -12,6 +12,7 @@ import { tx } from '../../lib/i18n/tx';
 import { socialChannelsFor, type SocialChannel } from '../../lib/social-channels';
 import { CloseIcon } from '../common/ui-icons';
 import { SocialMark } from '../support/community-links';
+import { useEscape } from './patch-update-bubble';
 
 const SEEN_KEY = 'metatft:community-invite-seen';
 /** Let the page settle (and the visitor look around) before Choncc speaks up. */
@@ -63,6 +64,8 @@ export function CommunityInviteBubble({ open, hidden, onClose }: { open: boolean
   const channels = useInviteChannels();
   const reduceMotion = useReducedMotion();
   const vi = locale === 'vi';
+  // Esc closes it, like the patch bubble (P2-10)
+  useEscape(open && !hidden && channels.length > 0, onClose);
   return (
     <AnimatePresence>
       {open && !hidden && channels.length > 0 && (
@@ -75,7 +78,7 @@ export function CommunityInviteBubble({ open, hidden, onClose }: { open: boolean
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           style={{ transformOrigin: 'bottom right' }}
-          className="fixed z-40 right-4 bottom-[76px] w-[min(300px,calc(100vw-32px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
+          className="fixed z-40 right-[76px] bottom-4 w-[min(300px,calc(100vw-92px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
         >
           <button
             type="button"
@@ -112,8 +115,8 @@ export function CommunityInviteBubble({ open, hidden, onClose }: { open: boolean
               </a>
             ))}
           </div>
-          {/* Tail pointing down at Choncc */}
-          <span aria-hidden className="absolute -bottom-1.5 right-7 size-3 rotate-45 rounded-[2px] bg-[#1C1F27]" />
+          {/* Tail pointing right at Choncc: the bubble sits left of the corner buttons, not over them (P2-10) */}
+          <span aria-hidden className="absolute -right-1.5 bottom-[18px] size-3 rotate-45 rounded-[2px] bg-[#1C1F27]" />
         </motion.div>
       )}
     </AnimatePresence>

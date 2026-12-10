@@ -244,6 +244,61 @@ export function swapVietnameseNames(text: string, swaps: OfficialNameSwaps): str
 }
 
 /**
+ * The fixed headings our writers use, per language: "### Cân bằng" / "### Sửa lỗi" and the
+ * "| Tướng/Hạng mục | Thay đổi |" header of mid-patch sections (midpatch-addendum-step.ts), "## Toàn bộ bản
+ * 19.1" of their own articles (midpatch-article.ts). Plain words, not game names.
+ */
+const TEMPLATE_WORDS: Record<TranslatedLang, { balance: string; fixes: string; entry: string; fullPatch: string }> = {
+  en: { balance: 'Balance', fixes: 'Bug fixes', entry: 'Unit/Entry', fullPatch: 'All of patch {p}' },
+  ko: { balance: '밸런스', fixes: '버그 수정', entry: '챔피언/항목', fullPatch: '{p} 패치 전체' },
+  ja: { balance: 'バランス調整', fixes: 'バグ修正', entry: 'チャンピオン/項目', fullPatch: 'パッチ{p}の全内容' },
+  'zh-tw': { balance: '平衡調整', fixes: '錯誤修正', entry: '英雄/項目', fullPatch: '{p} 版本完整內容' },
+  th: { balance: 'ปรับสมดุล', fixes: 'แก้ไขบั๊ก', entry: 'แชมเปี้ยน/รายการ', fullPatch: 'แพตช์ {p} ทั้งหมด' },
+  id: { balance: 'Keseimbangan', fixes: 'Perbaikan bug', entry: 'Champion/Item', fullPatch: 'Seluruh patch {p}' },
+  'pt-br': { balance: 'Balanceamento', fixes: 'Correções de bugs', entry: 'Campeão/Item', fullPatch: 'Patch {p} completo' },
+  es: { balance: 'Equilibrio', fixes: 'Corrección de errores', entry: 'Campeón/Elemento', fullPatch: 'Parche {p} completo' },
+};
+
+const TEMPLATE_DIVIDER = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
+
+/**
+ * Puts the target-language word in place of one of those fixed headings the model left in Vietnamese. es
+ * 8/12/2026 spent all its attempts on "Sửa lỗi" and "Tướng/Hạng mục" counted as Vietnamese left in (audit
+ * P2-7): like a Vietnamese name, a fixed word is a fixable slip. Whole headings and header cells only;
+ * prose and hand-written headings ("## Sửa lỗi đáng chú ý") are left to the checks.
+ */
+export function swapTemplateWords(text: string, lang: TranslatedLang): string {
+  const w = TEMPLATE_WORDS[lang];
+  const headings = new Map([
+    ['Cân bằng', w.balance],
+    ['Thay đổi cân bằng', w.balance],
+    ['Sửa lỗi', w.fixes],
+  ]);
+  const cells = new Map([
+    ['Tướng/Hạng mục', w.entry],
+    ['Tướng / Hạng mục', w.entry],
+    ['Thay đổi', ARTICLE_VOCAB[lang].changes],
+  ]);
+  const lines = text.split('\n');
+  return lines
+    .map((line, i) => {
+      const h = /^(#{2,3}\s+)(.+?)\s*$/.exec(line);
+      if (h) {
+        const full = /^Toàn bộ bản (\d+(?:\.\d+)*)$/.exec(h[2]);
+        const word = headings.get(h[2]) ?? (full ? w.fullPatch.replace('{p}', full[1]) : undefined);
+        return word ? `${h[1]}${word}` : line;
+      }
+      // A table's header row is the line right above its divider
+      if (!line.trim().startsWith('|') || !TEMPLATE_DIVIDER.test((lines[i + 1] ?? '').trim())) return line;
+      return line.replace(/(?<=\|)([^|]*)(?=\|)/g, (cell) => {
+        const word = cells.get(cell.trim());
+        return word ? cell.replace(cell.trim(), word) : cell;
+      });
+    })
+    .join('\n');
+}
+
+/**
  * Vietnamese names of several entities still in a translation (after swapVietnameseNames), each with its
  * choices for the retry. The line-by-line leftover check misses a short one in a Latin-script language
  * ("Nhân Bản" has one Vietnamese-only letter).
@@ -298,7 +353,8 @@ Keep the Markdown skeleton exactly:
 - Titles of the form "Head: rest" keep ": " between head and rest.
 
 Fixed words (the site's layout depends on them):
-- A table header cell "Thay đổi" becomes "${v.changes}".
+- A table header cell "Thay đổi" becomes "${v.changes}"; a header cell "Tướng/Hạng mục" becomes "${TEMPLATE_WORDS[lang].entry}".
+- The headings "Cân bằng" and "Sửa lỗi" become "${TEMPLATE_WORDS[lang].balance}" and "${TEMPLATE_WORDS[lang].fixes}".
 - The heading "Điểm chính", "Ba điểm cần nhớ" or "Tóm tắt nhanh" becomes "${v.keyPoints}".
 - In a "Thay đổi" cell, parts are separated by ";" (keep every ";"). A part starting with "Bỏ" starts with "${v.removed} ", a part starting with "Thêm" starts with "${v.added} ".
 
@@ -662,8 +718,8 @@ async function translateChunk(
       const raw = await callArticleLlm(llm, systemPrompt(lang), user, { temperature: 0.2, maxOutputTokens: 32_000, timeoutMs: 240_000 });
       if (typeof process !== 'undefined' && process.env?.TRANSLATE_DEBUG) console.log(`--- raw ${lang} (${raw.length} chars)\n${raw.slice(0, 700)}`);
       const parsed = parseJson(raw);
-      // Official names first: a Vietnamese name left in is fixed here instead of costing an attempt
-      const body = swap(parsed.body).replace(/<\/?article>/g, '').trim();
+      // Official names and our fixed headings first: a Vietnamese one left in is fixed here instead of costing an attempt
+      const body = swapTemplateWords(swap(parsed.body).replace(/<\/?article>/g, '').trim(), lang);
       const problems = translationProblems(chunk, body, lang, names.viNames);
       const title = swap(parsed.title).replace(/\s+/g, ' ').trim();
       const description = swap(parsed.description).replace(/\s+/g, ' ').trim();

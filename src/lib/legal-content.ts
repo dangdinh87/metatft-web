@@ -1,14 +1,23 @@
 /**
- * Legal page copy (privacy, terms, data sources, contact) and support/donation links — one source
- * for the server-rendered /legal page (page-seo.ts), the React LegalPage and the footer.
- * VI and EN; other locales read the English text.
+ * Legal page copy (privacy, public player data, terms, data sources, contact) and support/donation
+ * links — one source for the server-rendered /legal page (page-seo.ts), the React LegalPage and the
+ * footer. VI and EN; other locales read the English text.
  *
- * Statements match what the site actually does (checked against the code, 2026-11-28): no accounts,
- * no ads, Google Analytics 4 page-view counting on the production host (index.html), browser storage only for preferences and chat history, Riot ID lookups via the
- * Riot Games API, AI answers via Cloudflare Workers AI / Google Gemini, problem reports to Telegram,
- * hosting on Cloudflare. Update the copy when any of that changes.
+ * Statements match what the site actually does (checked against the code, 2026-12-10): no accounts,
+ * no ads; Google Analytics 4 on the production host with cookies, cookieless by default for visitors
+ * in the EEA, the UK and Switzerland (Consent Mode, index.html); browser storage for preferences and a
+ * copy of the chat; Choncc questions AND answers kept server-side for CHAT_LOG_RETENTION_DAYS with a
+ * salted conversation hash instead of the IP (assistant-chat-log.ts); AI answers via Cloudflare
+ * Workers AI through AI Gateway, with VietAPI or Google Gemini as fallback; problem reports (text,
+ * page, optional contact, User-Agent) to Telegram; public ranked matches and profiles from the Riot
+ * Games API, matches deleted after a few days (data-pipeline-tick.ts RETENTION_DAYS), while rank/LP
+ * history (rank_snapshots) and looked-up profiles (players_cache) have no expiry and stay until a
+ * deletion request; hosting on Cloudflare. Update the copy when any of that changes, and bump LEGAL_UPDATED.
  */
+import { RETENTION_DAYS as CHAT_LOG_RETENTION_DAYS } from './assistant/assistant-chat-log';
 import type { SiteLang } from './seo/site-config';
+
+export { CHAT_LOG_RETENTION_DAYS };
 
 /** Public contacts for questions, copyright, privacy and terms. */
 export const LEGAL_CONTACT_EMAIL = 'nguyendangdinh47@gmail.com';
@@ -16,7 +25,15 @@ export const CONTACT_TELEGRAM_URL = 'https://t.me/dangdinh87';
 export const CONTACT_TELEGRAM_LABEL = 't.me/dangdinh87';
 
 /** Date shown as "last updated" on the legal page (YYYY-MM-DD). */
-export const LEGAL_UPDATED = '2026-12-08';
+export const LEGAL_UPDATED = '2026-12-10';
+
+/**
+ * Reader support buttons (Buy Me a Coffee, MoMo) on /legal and /lien-he. Off while the site runs on a
+ * Riot development key: Riot allows monetization, donations included, only for products that are
+ * Approved/Acknowledged (https://developer.riotgames.com/policies/general, audit P0-1). Turn it back
+ * on once the Production key is approved.
+ */
+export const SUPPORT_ENABLED: boolean = false;
 
 /** Optional reader support. MoMo is offered to Vietnamese readers only. */
 export const SUPPORT_LINKS = {
@@ -24,7 +41,7 @@ export const SUPPORT_LINKS = {
   momoQr: '/brand/momo-qr.png',
 } as const;
 
-export type LegalSectionId = 'privacy' | 'terms' | 'sources' | 'contact';
+export type LegalSectionId = 'privacy' | 'players' | 'terms' | 'sources' | 'contact';
 
 export interface LegalSection {
   id: LegalSectionId;
@@ -46,9 +63,11 @@ const RIOT_VI =
 const RIOT_EN =
   "MetaTFT.cc isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.";
 
+const DAYS = CHAT_LOG_RETENTION_DAYS;
+
 const vi: LegalCopy = {
   title: 'Thông tin pháp lý',
-  description: 'Chính sách bảo mật, điều khoản sử dụng và nguồn dữ liệu của MetaTFT.cc.',
+  description: 'Chính sách bảo mật, dữ liệu kỳ thủ, điều khoản sử dụng và nguồn dữ liệu của MetaTFT.cc.',
   updated: (d) => `Cập nhật: ${d.split('-').reverse().join('/')}`,
   toc: 'Trong trang này',
   sections: [
@@ -56,11 +75,25 @@ const vi: LegalCopy = {
       id: 'privacy',
       title: 'Chính sách bảo mật',
       paragraphs: [
-        'MetaTFT.cc không có tài khoản và không quảng cáo. Trang dùng Google Analytics để đếm lượt xem và trang được xem nhiều (số liệu tổng hợp, không gắn với tên hay tài khoản của bạn).',
-        'Trình duyệt của bạn tự lưu ngôn ngữ, mùa giải đang xem và lịch sử chat với trợ lý AI. Dữ liệu này chỉ nằm trên máy bạn.',
-        'Khi tra cứu kỳ thủ, Riot ID bạn nhập được dùng để lấy dữ liệu trận công khai từ Riot Games API.',
-        'Câu hỏi gửi trợ lý AI được xử lý qua Cloudflare Workers AI hoặc Google Gemini. Báo lỗi được gửi tới quản trị viên qua Telegram.',
-        'Chúng tôi không bán dữ liệu của bạn.',
+        'MetaTFT.cc không có tài khoản và không quảng cáo. Chúng tôi không bán dữ liệu của bạn.',
+        'Trang dùng Google Analytics 4 để đếm lượt xem và trang được xem nhiều. Google Analytics đặt cookie (_ga) trên trình duyệt để nhận ra lượt truy cập lặp lại; chúng tôi chỉ xem số liệu tổng hợp, không gắn với tên hay tài khoản. Với khách truy cập từ Khu vực kinh tế châu Âu (EEA), Vương quốc Anh và Thụy Sĩ, Google Analytics mặc định chạy không cookie.',
+        'Trình duyệt của bạn tự lưu ngôn ngữ, mùa giải đang xem và một bản lịch sử chat với Choncc để hiện lại khi bạn quay lại. Nút "Cuộc trò chuyện mới" xóa bản này.',
+        `Câu hỏi bạn gửi Choncc và câu trả lời của Choncc được lưu trên máy chủ ${DAYS} ngày, kèm trang bạn đang xem, ngôn ngữ và máy chủ ĐTCL đang chọn, để chủ trang đọc lại và sửa câu trả lời sai; quá ${DAYS} ngày thì tự xóa.`,
+        'Chúng tôi không lưu địa chỉ IP, tên hay thông tin trình duyệt cùng các câu chat. Các câu trong một cuộc trò chuyện được nhóm bằng một mã băm tính từ địa chỉ IP, ngày và câu hỏi đầu tiên, có thêm khóa bí mật của máy chủ. Đây là bí danh chứ không phải ẩn danh: chỉ người giữ khóa bí mật mới có thể đối chiếu lại. Đừng gửi thông tin cá nhân trong khung chat.',
+        'Để trả lời, câu hỏi và vài lượt chat gần nhất được gửi tới Cloudflare Workers AI qua Cloudflare AI Gateway (dịch vụ này ghi nhật ký yêu cầu). Khi Workers AI lỗi, câu hỏi được chuyển sang một nhà cung cấp dự phòng: VietAPI hoặc Google Gemini.',
+        'Khi bạn tra cứu kỳ thủ, Riot ID bạn nhập được gửi tới Riot Games API để lấy hồ sơ và trận đấu công khai; kết quả được lưu trên máy chủ để hiện trang hồ sơ, không có hạn tự xóa (xem mục Dữ liệu kỳ thủ công khai).',
+        'Khi bạn gửi báo lỗi hoặc góp ý, nội dung bạn viết, trang đang xem, thông tin liên hệ (nếu bạn điền), câu hỏi và câu trả lời bị báo (nếu có) cùng thông tin trình duyệt (User-Agent) được gửi tới chủ trang qua Telegram.',
+        'Muốn hỏi về dữ liệu của mình hoặc yêu cầu xóa, liên hệ qua email hoặc Telegram ở mục Liên hệ bên dưới.',
+      ],
+    },
+    {
+      id: 'players',
+      title: 'Dữ liệu kỳ thủ công khai',
+      paragraphs: [
+        'Để tính tier list và thống kê, MetaTFT.cc lấy các trận Xếp hạng công khai từ Riot Games API, gồm Riot ID, thứ hạng cuối trận và đội hình của từng người chơi. Trận đấu được giữ vài ngày rồi xóa; số liệu tổng hợp theo đội hình, tướng và trang bị (không gắn tên người chơi) được giữ lâu hơn.',
+        'Hai loại dữ liệu theo từng người chơi không có hạn tự xóa: lịch sử rank và LP (tối đa một mốc mỗi 6 giờ, để vẽ biểu đồ rank) của người chơi trên bảng xếp hạng Cao Thủ trở lên và của người chơi từng được tra cứu; và hồ sơ lưu sẵn của người chơi từng được tra cứu (rank và tóm tắt các trận gần đây). Chúng được giữ tới khi có yêu cầu xóa.',
+        'Trang hồ sơ kỳ thủ hiện rank và các trận gần đây lấy từ Riot Games API. Một số hồ sơ có trong sitemap để công cụ tìm kiếm tìm thấy.',
+        'Muốn gỡ trang hồ sơ của bạn, gửi Riot ID kèm máy chủ (ví dụ Tên#TAG, VN2) tới email hoặc Telegram ở mục Liên hệ.',
       ],
     },
     {
@@ -69,6 +102,7 @@ const vi: LegalCopy = {
       paragraphs: [
         'MetaTFT.cc miễn phí, dùng để tham khảo khi chơi Đấu Trường Chân Lý. Số liệu có thể sai lệch hoặc thay đổi theo bản cập nhật.',
         'Vui lòng không dùng công cụ tự động gửi quá nhiều yêu cầu tới trang.',
+        'MetaTFT.cc là trang độc lập, không liên quan tới metatft.com.',
         RIOT_VI,
       ],
     },
@@ -77,6 +111,7 @@ const vi: LegalCopy = {
       title: 'Nguồn dữ liệu',
       paragraphs: [
         'Trận đấu, xếp hạng và hồ sơ kỳ thủ: Riot Games API. Tên, mô tả và hình ảnh trong game: CommunityDragon và Riot Data Dragon.',
+        'Một số biểu tượng tộc hệ lấy từ League of Legends Wiki (wiki.leagueoflegends.com), dùng theo giấy phép CC BY-SA 3.0.',
         'Tier list và các thống kê do MetaTFT.cc tự tính từ những trận đã thu thập.',
       ],
     },
@@ -90,7 +125,7 @@ const vi: LegalCopy = {
 
 const en: LegalCopy = {
   title: 'Legal information',
-  description: 'Privacy policy, terms of use and data sources of MetaTFT.cc.',
+  description: 'Privacy policy, public player data, terms of use and data sources of MetaTFT.cc.',
   updated: (d) => `Updated: ${d}`,
   toc: 'On this page',
   sections: [
@@ -98,11 +133,25 @@ const en: LegalCopy = {
       id: 'privacy',
       title: 'Privacy policy',
       paragraphs: [
-        'MetaTFT.cc has no accounts and no ads. It uses Google Analytics to count visits and popular pages (aggregate numbers, not tied to your name or any account).',
-        'Your browser saves your language, the set you are viewing and your AI assistant chat history. This data stays on your device.',
-        'When you look up a player, the Riot ID you enter is used to fetch public match data from the Riot Games API.',
-        'Questions to the AI assistant are processed by Cloudflare Workers AI or Google Gemini. Problem reports are sent to the site owner via Telegram.',
-        'We do not sell your data.',
+        'MetaTFT.cc has no accounts and no ads. We do not sell your data.',
+        'The site uses Google Analytics 4 to count visits and popular pages. Google Analytics sets cookies (_ga) in your browser to recognise repeat visits; we only look at aggregate numbers, not tied to your name or any account. For visitors from the European Economic Area (EEA), the United Kingdom and Switzerland, Google Analytics runs without cookies by default.',
+        'Your browser saves your language, the set you are viewing and a copy of your chat with Choncc so it is there when you come back. The "New chat" button clears it.',
+        `Questions you send to Choncc and Choncc's answers are stored on our server for ${DAYS} days, with the page you were on, the language and the TFT server you selected, so the site owner can review them and fix wrong answers; they are deleted after ${DAYS} days.`,
+        'We do not store your IP address, name or browser details with the chat. The messages of one conversation are grouped by a hash of your IP address, the day and the first question, combined with a server secret. That is a pseudonym, not anonymity: only someone holding the secret could match it again. Please do not share personal information in the chat.',
+        'To answer, your question and the last few chat turns are sent to Cloudflare Workers AI through Cloudflare AI Gateway (which logs requests). When Workers AI fails, the question goes to a fallback provider: VietAPI or Google Gemini.',
+        'When you look up a player, the Riot ID you enter is sent to the Riot Games API to fetch the public profile and matches; the result is stored on our server to show the profile page, with no automatic deletion (see Public player data).',
+        'When you send a problem report or feedback, your text, the page you were on, your contact details (if you add them), the reported question and answer (if any) and your browser details (User-Agent) are sent to the site owner via Telegram.',
+        'For questions about your data or to ask for deletion, use the email or Telegram under Contact below.',
+      ],
+    },
+    {
+      id: 'players',
+      title: 'Public player data',
+      paragraphs: [
+        "To build the tier list and stats, MetaTFT.cc collects public ranked matches from the Riot Games API, including each player's Riot ID, final placement and board. Matches are kept for a few days, then deleted; aggregate numbers per comp, champion and item (not tied to any player) are kept longer.",
+        'Two kinds of per-player data have no automatic deletion: the rank and LP history (at most one point every 6 hours, for the rank chart) of players on the Master+ ladder and of players who were looked up; and the cached profile of players who were looked up (rank and a summary of recent matches). They are kept until a deletion request.',
+        'Player profile pages show the rank and recent matches from the Riot Games API. Some profiles are listed in the sitemap so search engines can find them.',
+        'To have your profile page removed, send your Riot ID and server (for example Name#TAG, EUW1) to the email or Telegram under Contact.',
       ],
     },
     {
@@ -111,6 +160,7 @@ const en: LegalCopy = {
       paragraphs: [
         'MetaTFT.cc is free and meant as a reference for playing Teamfight Tactics. Numbers may be inaccurate or change with patches.',
         'Please do not use automated tools to send excessive requests to the site.',
+        'MetaTFT.cc is an independent site, not affiliated with metatft.com.',
         RIOT_EN,
       ],
     },
@@ -119,6 +169,7 @@ const en: LegalCopy = {
       title: 'Data sources',
       paragraphs: [
         'Matches, rankings and player profiles: Riot Games API. In-game names, descriptions and images: CommunityDragon and Riot Data Dragon.',
+        'Some trait icons come from the League of Legends Wiki (wiki.leagueoflegends.com), used under the CC BY-SA 3.0 license.',
         'The tier list and other stats are calculated by MetaTFT.cc from the collected games.',
       ],
     },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { applyAction, createSession, getOwnedCopies, getPoolSnapshot, getRemainingMs } from '../src/lib/roll-academy/engine';
-import { buildReport, coachingFindings, comparisonKey, gradeFor, previousBest } from '../src/lib/roll-academy/report';
+import { buildReport, coachingFindings, comparisonKey, gradeFor, INCOMPLETE_PENALTY, previousBest } from '../src/lib/roll-academy/report';
 import { dailyStreak, emptyBadgeProgress, evaluateRun, isStandardRun, type RunFacts, type RunSetup } from '../src/lib/roll-academy/achievements';
 import { isNewBadgeActive } from '../src/lib/ui/new-badge';
 import { starUpPreview } from '../src/lib/roll-academy/inventory';
@@ -10,12 +10,14 @@ import { SET19_ACADEMY_RULES, interestFor, streakGoldFor } from '../src/lib/roll
 import { TACTICIANS, assignTacticians } from '../src/lib/roll-academy/tacticians';
 import { ARENAS, DEFAULT_ARENA_ART, DEFAULT_ARENA_ID, arenaById, isArenaId } from '../src/lib/roll-academy/arenas';
 import { sellValue } from '../src/lib/roll-academy/transactions';
-import { buildDailyScenario } from '../src/lib/roll-academy/scenarios';
+import { buildDailyScenario, dailyDate, dailyEndsAt } from '../src/lib/roll-academy/scenarios';
+import { copiesForStars } from '../src/lib/roll-academy/inventory';
+import { getAcademyRoster } from '../src/data/roll-academy';
 import { academyFeedback } from '../src/components/roll-academy/academy-audio';
 import { MUSIC_TRACK_IDS, isMusicTrackId, scheduleBar } from '../src/components/roll-academy/academy-music';
 import {
-  DEFAULT_SETTINGS, LEGACY_SETTINGS_KEY, SETTINGS_KEY, parseAcademySettings, parseBadgeProgress, readAcademyBadges, readAcademySettings, recordAcademyBadges,
-  recordAcademySession, writeAcademySettings,
+  DEFAULT_SETTINGS, LEGACY_SETTINGS_KEY, SETTINGS_KEY, bestBeforeRun, foldAcademyRecord, parseAcademySettings, parseBadgeProgress, readAcademyBadges,
+  readAcademyHistory, readAcademyRecords, readAcademySettings, recordAcademyBadges, recordAcademySession, writeAcademySettings,
 } from '../src/components/roll-academy/academy-storage';
 import type { AcademyAction, AcademyChampion, AcademyCost, AcademyRules, ScenarioDraft, Session } from '../src/lib/roll-academy/types';
 
@@ -277,7 +279,8 @@ test('clock is monotonic, timed rolls honor shop lock, and exact deadline reject
   assert.equal(manual.player.locked, false);
   assert.notDeepEqual(manual.player.shop, start.player.shop);
   const auto = applyAction(manual, { type: 'advance' }, 1300);
-  assert.equal(auto.metrics.rolls, 2);
+  assert.notDeepEqual(auto.player.shop, manual.player.shop, 'the timed refresh ran once unlocked');
+  assert.equal(auto.metrics.rolls, 1, 'only the manual refresh counts as a roll');
   assert.equal(auto.player.gold, manual.player.gold);
   const finished = applyAction(auto, { type: 'buy', slot: 0 }, 2000);
   assert.equal(finished.finishReason, 'timer');
@@ -852,6 +855,202 @@ test('report coaching: worst findings first, at most three, each tied to the dat
   slow = applyAction(slow, { type: 'buy', slot: 0 }, 2100);
   slow = applyAction(slow, { type: 'finish' }, 2200);
   assert.deepEqual(coachingFindings(slow, buildReport(slow)).map(finding => finding.kind), ['slow']);
+});
+
+test('score: one target bought then idling is never S; a clean completed run keeps 100', () => {
+  // Level 8 roster of 40 units: find a seed whose first target offer is alone in its shop, buy it, then stand still
+  let idle: Session | null = null;
+  for (let attempt = 0; attempt < 200 && !idle; attempt++) {
+    let state = createSession(rules, roster, { lobby: 'free', level: 8, gold: 50, seed: `idle-${attempt}`, targetIds: [target], targetStars: 2, durationMs: 45_000 });
+    for (let t = 100; state.player.gold >= rules.refreshCost; t += 100) {
+      const slots = state.player.shop.flatMap((offer, slot) => offer?.championId === target ? [slot] : []);
+      if (slots.length > 1) break;
+      if (slots.length === 1) {
+        state = applyAction(state, { type: 'buy', slot: slots[0] }, t);
+        idle = applyAction(state, { type: 'advance' }, 45_000);
+        break;
+      }
+      state = applyAction(state, { type: 'refresh' }, t);
+    }
+  }
+  assert.ok(idle, 'found a run with a lone first target offer');
+  const report = buildReport(idle);
+  assert.equal(report.targetsMissed, 0);
+  assert.equal(report.completionPct, 33);
+  assert.ok(report.wastedGold >= rules.refreshCost, 'gold was left on the table');
+  assert.ok(report.score !== null && report.score < 90, `score ${report.score}`);
+  assert.notEqual(report.grade, 'S');
+
+  let clean = fixture({ gold: 20, level: 5, targetStars: 1 });
+  clean = applyAction(clean, { type: 'buy', slot: 0 }, 200);
+  clean = applyAction(clean, { type: 'finish' }, 300);
+  const done = buildReport(clean);
+  assert.equal(done.completed, true);
+  assert.equal(done.wastedGold, 0, 'gold left after the goal is met is not wasted');
+  assert.equal(done.score, 100);
+});
+
+test('score: spending every gold without completing loses only the small completion share', () => {
+  // Level 3 never offers a 4-cost: a disciplined roll-down that finds nothing is bad luck, not bad play
+  let state = createSession(rules, roster, { lobby: 'free', level: 3, gold: 10, seed: 'dry', targetIds: [target, 'unit-1-0'], targetStars: 1, durationMs: 45_000 });
+  for (let t = 100; state.player.gold >= rules.refreshCost; t += 100) {
+    const slot = state.player.shop.findIndex(offer => offer?.championId === 'unit-1-0');
+    state = slot >= 0 && getOwnedCopies(state.player, 'unit-1-0') === 0
+      ? applyAction(state, { type: 'buy', slot }, t)
+      : applyAction(state, { type: 'refresh' }, t);
+  }
+  const report = buildReport(applyAction(state, { type: 'advance' }, 45_000));
+  assert.equal(report.targetsBought, 1);
+  assert.equal(report.targetsMissed, 0);
+  assert.equal(report.completionPct, 50);
+  assert.equal(report.goldRemaining, 1, 'less than one roll left');
+  assert.equal(report.wastedGold, 0);
+  assert.equal(report.score, Math.round(100 - INCOMPLETE_PENALTY * 0.5));
+  assert.equal(report.grade, 'S', 'S stays reachable for a clean roll-down that ran out of luck');
+});
+
+test('coaching never says "keep rolling" and "stop at the interest line" for the same run', () => {
+  // Level 3: the 4-cost target never shows, so the run stays incomplete whatever happens
+  const start = createSession(rules, roster, { lobby: 'free', level: 3, gold: 50, seed: 'cold', targetIds: [target], durationMs: 45_000 });
+  let state = start;
+  for (let roll = 1; roll <= 6; roll++) state = applyAction(state, { type: 'refresh' }, roll * 200);
+  assert.ok(interestFor(state.player.gold, rules) < interestFor(50, rules), 'dropped under the interest line');
+
+  const timedOut = applyAction(state, { type: 'advance' }, 45_000);
+  const kinds = coachingFindings(timedOut, buildReport(timedOut), 7).map(finding => finding.kind);
+  assert.ok(kinds.includes('idle'), 'time ran out with gold left');
+  assert.ok(!kinds.includes('interest'), 'contradicts "keep rolling"');
+
+  // A roll-down round is about spending: "hold at the interest line" is never its advice
+  const stopped = applyAction(state, { type: 'finish' }, 1_500);
+  const stoppedKinds = coachingFindings(stopped, buildReport(stopped), 7).map(finding => finding.kind);
+  assert.ok(!stoppedKinds.includes('interest') && !stoppedKinds.includes('idle'), 'roll-down: no interest advice');
+
+  // Reroll round started above the line: a manual stop under it gets the interest advice alone
+  let reroll = createSession(rules, roster, { mode: 'reroll', lobby: 'free', level: 3, gold: 60, seed: 'cold', targetIds: [target], durationMs: 45_000 });
+  for (let roll = 1; roll <= 6; roll++) reroll = applyAction(reroll, { type: 'refresh' }, roll * 200);
+  assert.ok(reroll.player.gold < 50);
+  const rerollStopped = applyAction(reroll, { type: 'finish' }, 1_500);
+  const rerollKinds = coachingFindings(rerollStopped, buildReport(rerollStopped), 7).map(finding => finding.kind);
+  assert.ok(rerollKinds.includes('interest') && !rerollKinds.includes('idle'), 'reroll: a manual stop below the line gets the interest advice alone');
+});
+
+test('following the interest advice never scores below the run the advice criticises (reroll, same completion)', () => {
+  // Level 3 never offers the 4-cost, so both runs stay at 50% (the 1-cost bought, the 4-cost missing)
+  const draft = { mode: 'reroll', lobby: 'free', level: 3, gold: 70, targetIds: [target, 'unit-1-0'], targetStars: 1, durationMs: 45_000 } as const;
+  const play = (seed: string, holdAt: number): Session => {
+    let state = createSession(rules, roster, { ...draft, seed });
+    for (let t = 100; ; t += 100) {
+      const slot = state.player.shop.findIndex(offer => offer?.championId === 'unit-1-0');
+      if (slot >= 0 && getOwnedCopies(state.player, 'unit-1-0') === 0) { state = applyAction(state, { type: 'buy', slot }, t); continue; }
+      if (state.player.gold - rules.refreshCost < holdAt) return applyAction(state, { type: 'finish' }, t);
+      state = applyAction(state, { type: 'refresh' }, t);
+    }
+  };
+  let compared = 0;
+  for (let i = 0; i < 40; i++) {
+    const allIn = play(`hold-${i}`, 0);
+    const held = play(`hold-${i}`, 50);
+    const [a, b] = [buildReport(allIn), buildReport(held)];
+    if (a.completionPct !== 50 || b.completionPct !== 50) continue;
+    compared++;
+    assert.ok(coachingFindings(allIn, a, 7).some(finding => finding.kind === 'interest'), 'the all-in run is told to hold at 50');
+    assert.equal(b.wastedGold, 0, 'gold held at the interest line is not wasted');
+    assert.ok(b.score! >= a.score!, `held ${b.score} < all-in ${a.score}`);
+    assert.ok(!coachingFindings(held, b, 7).some(finding => finding.kind === 'idle'), 'the held run is not told to keep rolling');
+  }
+  assert.ok(compared >= 5, `compared ${compared} seeds`);
+
+  // Buying one unit and stopping at once still loses the unspent gold above the line (P2-20)
+  // A first shop holding the unit, bought, then stop: no roll at all
+  const buyOneAndStop = (scenario: ScenarioDraft) => {
+    for (let i = 0; i < 200; i++) {
+      const state = createSession(rules, roster, { ...scenario, seed: `lazy-${i}` });
+      const slot = state.player.shop.findIndex(offer => offer?.championId === 'unit-1-0');
+      if (slot >= 0) return buildReport(applyAction(applyAction(state, { type: 'buy', slot }, 300), { type: 'finish' }, 600));
+    }
+    throw new Error('no first shop with the unit');
+  };
+  const lazy = buyOneAndStop({ ...draft, targetIds: ['unit-1-0'], targetStars: 2 });
+  assert.equal(lazy.wastedGold, 70 - 1 - 50, 'only the gold above the line is excused');
+  assert.notEqual(lazy.grade, 'S');
+
+  // A roll-down round reserves nothing: the 50-gold start has no line to hold
+  const rolldown = buyOneAndStop({ lobby: 'free', level: 3, gold: 50, targetIds: ['unit-1-0'], targetStars: 2, durationMs: 45_000 });
+  assert.equal(rolldown.wastedGold, 49);
+  assert.notEqual(rolldown.grade, 'S');
+});
+
+/** Buys every needed target offer it can afford, otherwise rolls; one action every `stepMs` (a fast, flawless player). */
+function playPerfectly(state: Session, stepMs = 300): Session {
+  const goal = copiesForStars(state.scenario.targetStars);
+  const needs = (id: string) => getOwnedCopies(state.player, id) < goal;
+  for (let t = stepMs; state.status === 'active'; t += stepMs) {
+    if (state.scenario.targetIds.every(id => !needs(id))) return applyAction(state, { type: 'finish' }, t);
+    const slot = state.player.shop.findIndex(offer => offer && state.scenario.targetIds.includes(offer.championId)
+      && needs(offer.championId) && state.player.gold >= state.champions[offer.championId].cost);
+    if (slot >= 0) state = applyAction(state, { type: 'buy', slot }, t);
+    else if (state.player.gold >= state.rules.refreshCost) state = applyAction(state, { type: 'refresh' }, t);
+    else return applyAction(state, { type: 'finish' }, t);
+  }
+  return state;
+}
+
+test('a perfect player clears the daily challenge on at least half of the days (Set 19 roster, two years)', () => {
+  const live = getAcademyRoster();
+  assert.equal(live.length, 62);
+  let cleared = 0;
+  const days = 730;
+  for (let day = 0; day < days; day++) {
+    const iso = new Date(Date.UTC(2026, 11, 1) + day * 86_400_000).toISOString().slice(0, 10);
+    const daily = buildDailyScenario(rules, live, iso);
+    assert.equal(daily.targetIds.length, 3);
+    const report = buildReport(playPerfectly(createSession(rules, live, { ...daily })));
+    if (report.completed) cleared++;
+  }
+  // 2★ on all three (the old daily) was cleared on 0 of 730 days
+  assert.ok(cleared / days >= 0.5, `cleared ${cleared}/${days}`);
+  assert.ok(cleared / days <= 0.9, `still a challenge: ${cleared}/${days}`);
+});
+
+test('daily challenge turns over at midnight Vietnam time', () => {
+  assert.equal(dailyDate(Date.parse('2026-12-09T16:59:59Z')), '2026-12-09');
+  assert.equal(dailyDate(Date.parse('2026-12-09T17:00:00Z')), '2026-12-10', '00:00 in Vietnam');
+  assert.equal(dailyDate(Date.parse('2026-12-10T06:59:00Z')), '2026-12-10', '13:59 in Vietnam, still the same day (UTC would agree)');
+  assert.equal(dailyDate(Date.parse('2026-12-31T20:00:00Z')), '2027-01-01');
+  assert.equal(dailyEndsAt('2026-12-10'), Date.parse('2026-12-10T17:00:00Z'));
+  assert.equal(dailyDate(dailyEndsAt('2026-12-10') - 1), '2026-12-10');
+  assert.equal(dailyDate(dailyEndsAt('2026-12-10')), '2026-12-11');
+});
+
+test('personal records are kept apart from the 20-run history', () => {
+  let won = fixture({ gold: 20, level: 5, targetStars: 1 });
+  won = applyAction(won, { type: 'buy', slot: 0 }, 200);
+  won = applyAction(won, { type: 'finish' }, 300);
+  const other = applyAction(fixture({ gold: 20, level: 5, targetStars: 2 }), { type: 'finish' }, 100);
+  const wonKey = comparisonKey(won.scenario);
+  withStorage({}, () => {
+    recordAcademySession('record-run', won, buildReport(won));
+    for (let run = 0; run < 25; run++) recordAcademySession(`other-${run}`, other, buildReport(other));
+    assert.equal(readAcademyHistory().length, 20);
+    assert.ok(!readAcademyHistory().some(entry => entry.comparison === wonKey), 'the history forgot the record run');
+    assert.equal(bestBeforeRun(readAcademyRecords(), wonKey, rules.version), 100, 'the record did not');
+    assert.equal(bestBeforeRun(readAcademyRecords(), wonKey, 'older-rules'), null, 'records are per rule version');
+    assert.ok(readAcademyRecords().length < 5, 'one record per challenge, not per run');
+  });
+
+  // "before" lets the report of the run that set a record compare against the previous best
+  const run = (score: number | null, runId: string, date = 1) => ({ comparison: 'c', version: 'v', score, runId, date });
+  let records = foldAcademyRecord([], run(70, 'a'));
+  assert.equal(bestBeforeRun(records, 'c', 'v', 'a'), null, 'first attempt');
+  records = foldAcademyRecord(records, run(85, 'b', 2));
+  assert.equal(bestBeforeRun(records, 'c', 'v', 'b'), 70);
+  assert.equal(bestBeforeRun(records, 'c', 'v'), 85);
+  assert.deepEqual(foldAcademyRecord(records, run(85, 'b', 2)), records, 'storing the same run twice changes nothing');
+  records = foldAcademyRecord(records, run(60, 'c', 3));
+  assert.equal(records[0].best, 85);
+  assert.equal(records[0].date, 2, 'the date is when the best was set');
+  assert.deepEqual(foldAcademyRecord(records, run(null, 'd')), records, 'unscored runs never touch records');
 });
 
 // ---- Player badges ----

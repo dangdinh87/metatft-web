@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getAcademyRoster } from '../src/data/roll-academy';
 import { getAcademyItemCatalog, ITEM_REMOVER } from '../src/data/roll-academy-items';
+import { loadedSetBundle } from '../src/data/set-datasets';
 import { buildRealisticScenario, realisticDraft, REALISTIC_PRESETS } from '../src/data/roll-academy-realistic';
 import { applyAction, createSession, getPoolSnapshot } from '../src/lib/roll-academy/engine';
 import { buildReport, comparisonKey } from '../src/lib/roll-academy/report';
@@ -27,6 +28,19 @@ test('loot art distinguishes four orb tiers, three anvils, and two chests withou
   assert.deepEqual(Object.fromEntries(session.items.orbs.map(orb => [orb.id, rewardLootAppearance(orb)])), {
     'gold-0': 'orb-gold', 'carry-1': 'orb-blue', 'frontline-2': 'training-crate', 'variation-3': 'orb-silver', 'tools-4': 'training-crate',
   });
+});
+
+test('a 19.2 patch label or a newer Data Dragon version keeps the practice items (P1-9 trap)', () => {
+  const data = loadedSetBundle(19)!.data as { patchLabel: string; ddragonVersion?: string };
+  const { patchLabel, ddragonVersion } = data;
+  try {
+    data.patchLabel = 'Bản 19.2 · Live';
+    data.ddragonVersion = '16.24.1';
+    assert.equal(getAcademyItemCatalog(rules).length, catalog.length);
+  } finally {
+    data.patchLabel = patchLabel;
+    data.ddragonVersion = ddragonVersion;
+  }
 });
 
 test('the practice catalog projects only exact Set 19 identities and well-formed unique recipes', () => {

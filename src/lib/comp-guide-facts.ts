@@ -281,8 +281,31 @@ export function planLevelSteps(
 /** A level lineup this many units away from the level's most played one is another comp, not a variant */
 export const MAX_VARIANT_SWAPS = 3;
 
-/** Lineups at one level worth showing as this comp: the first, then those within MAX_VARIANT_SWAPS of it */
-export function sameCompVariants<T extends { units: string[] }>(variants: readonly T[]): T[] {
-  const first = new Set(variants[0]?.units ?? []);
-  return variants.filter((v, i) => i === 0 || v.units.filter((id) => !first.has(id)).length <= MAX_VARIANT_SWAPS);
+/**
+ * Lineups at one level worth showing as this comp, most played first. The reference is the most played
+ * lineup (with `named`, the comp's title units: the most played one that has them all); a lineup more than
+ * MAX_VARIANT_SWAPS units away from it is another comp. With `named` and a reference that has them, a
+ * lineup without them is not shown either.
+ *
+ * The reference used to be whatever came first, and payloads stored before 10/12 are ordered by avg
+ * place: a rarer, luckier board became the reference and the most played one was hidden as "another
+ * comp" (Pentakill Rock Kayle Lv 9: 55 games without Kayle shown, 180 with Kayle hidden; audit P2-5).
+ */
+export function sameCompVariants<T extends { units: string[]; games?: number }>(
+  variants: readonly T[],
+  named: Iterable<string> = []
+): T[] {
+  if (variants.length === 0) return [];
+  // Stable: without games (older callers / tests) the given order is kept
+  const byGames = [...variants].sort((a, b) => (b.games ?? 0) - (a.games ?? 0));
+  const need = [...named];
+  const hasNamed = (v: T) => need.every((id) => v.units.includes(id));
+  const namedRef = need.length > 0 ? byGames.find(hasNamed) : undefined;
+  const ref = namedRef ?? byGames[0];
+  const refUnits = new Set(ref.units);
+  return byGames.filter(
+    (v) =>
+      v === ref ||
+      (v.units.filter((id) => !refUnits.has(id)).length <= MAX_VARIANT_SWAPS && (!namedRef || hasNamed(v)))
+  );
 }

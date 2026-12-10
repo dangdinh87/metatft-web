@@ -30,7 +30,13 @@ export interface EntityPageGuide {
   // Item pages
   itemCategoryGuide: Record<ItemGuideCategory, string>;
   itemStats: (name: string, tier: string, avg: string, top4: string, win: string) => string;
-  itemVsAverage: (avg: number) => string;
+  /**
+   * `itemsMean`: mean placement over every item's rows (the item tiers' baseline, = stat.avgPlace −
+   * stat.placeDelta). Boards that last longer finish more items, so nearly every item averages under the
+   * lobby's 4.5 (VN2 10/12: 39/39) and "clearly better than 4.5" was said of 36/39 items (audit P2-4).
+   * Without it, the sentence explains that instead of grading the item.
+   */
+  itemVsAverage: (avg: number, itemsMean?: number) => string;
   emblemGrants: (name: string, trait: string) => string;
   inGames: string;
   holders: (name: string) => string;
@@ -87,12 +93,17 @@ const VI: EntityPageGuide = {
   },
   itemStats: (n, tier, avg, top4, win) =>
     `Trong các trận xếp hạng gần đây (mọi rank), đội hình có tướng cầm ${n} đạt hạng trung bình ${avg}, tỉ lệ Top 4 ${top4}% và Top 1 ${win}%. Món này đang ở hạng ${tier} trong bảng thống kê trang bị.`,
-  itemVsAverage: (avg) =>
-    avg <= 4.35
-      ? 'Kết quả này tốt hơn rõ rệt so với hạng trung bình 4.5 của một trận 8 người.'
-      : avg >= 4.65
-        ? 'Kết quả này kém hơn hạng trung bình 4.5, nên chỉ dùng khi đội hình thật sự cần đúng hiệu ứng của món này.'
-        : 'Kết quả này sát hạng trung bình 4.5: món đồ ổn định, mạnh hay yếu tùy người cầm.',
+  itemVsAverage: (avg, mean) => {
+    if (mean === undefined || !Number.isFinite(mean)) {
+      return 'Bàn cờ trụ lâu thường hoàn thành nhiều trang bị hơn, nên gần như món nào cũng có hạng trung bình dưới mức 4.5 của một trận 8 người. Hãy so món này với các món khác trong bảng thống kê trang bị.';
+    }
+    const m = mean.toFixed(2);
+    return avg <= mean - 0.15
+      ? `Kết quả này tốt hơn rõ rệt so với hạng trung bình chung của mọi trang bị (${m}).`
+      : avg >= mean + 0.15
+        ? `Kết quả này kém hơn hạng trung bình chung của mọi trang bị (${m}), nên chỉ dùng khi đội hình thật sự cần đúng hiệu ứng của món này.`
+        : `Kết quả này sát hạng trung bình chung của mọi trang bị (${m}): món đồ ổn định, mạnh hay yếu tùy người cầm.`;
+  },
   emblemGrants: (n, t) => `${n} cho tướng cầm thêm tộc hệ ${t}.`,
   inGames: 'Hiệu quả trong trận',
   holders: (n) => `Tướng nên cầm ${n}`,
@@ -144,12 +155,17 @@ const EN: EntityPageGuide = {
   },
   itemStats: (n, tier, avg, top4, win) =>
     `In recent ranked games of every rank, boards with a champion holding ${n} averaged ${avg} in placement, with a ${top4}% top 4 rate and a ${win}% win rate. It currently sits in tier ${tier} of the item stats.`,
-  itemVsAverage: (avg) =>
-    avg <= 4.35
-      ? 'That is clearly better than the 4.5 average placement of an eight-player lobby.'
-      : avg >= 4.65
-        ? 'That is worse than the 4.5 average placement, so use it only when your comp needs this exact effect.'
-        : 'That is close to the 4.5 average placement: a steady item whose value depends on the holder.',
+  itemVsAverage: (avg, mean) => {
+    if (mean === undefined || !Number.isFinite(mean)) {
+      return 'Boards that last longer finish more items, so almost every item averages better than the 4.5 placement of an eight-player lobby. Compare this item with the others in the item stats.';
+    }
+    const m = mean.toFixed(2);
+    return avg <= mean - 0.15
+      ? `That is clearly better than the average placement of all items (${m}).`
+      : avg >= mean + 0.15
+        ? `That is worse than the average placement of all items (${m}), so use it only when your comp needs this exact effect.`
+        : `That is close to the average placement of all items (${m}): a steady item whose value depends on the holder.`;
+  },
   emblemGrants: (n, t) => `${n} grants its holder the ${t} trait.`,
   inGames: 'Performance in games',
   holders: (n) => `Champions that use ${n}`,

@@ -32,6 +32,7 @@ const REQUESTS_PER_MATCH = 1.4;
 /** Never more than this per server per tick: one dev-key 2-minute window, minus room for live lookups */
 const MAX_REQUESTS_PER_REGION_TICK = 70;
 
+/** Per-UTC-day crawl counter; its updated_at is also /api/health's crawl liveness mark (worker/health-check.ts) */
 const crawlDayKey = (nowMs: number) => `crawl-day:${new Date(nowMs).toISOString().slice(0, 10)}`;
 
 /** Riot request budget per server for this tick, from what is left of today's match cap */
@@ -66,6 +67,14 @@ const DEFAULT_REBUILDS_PER_TICK = 2;
 /** A rebuild that failed waits this long before it is tried again, so it can't hold the queue */
 const FAILED_REBUILD_RETRY_MS = 30 * 60_000;
 /**
+ * Wait after the 1st, 2nd, 3rd and 4th+ failure in a row (count kept in the state as `fails:<key>`).
+ * A flat 30 minutes kept retrying GLOBAL|GRANDMASTER forever: its 17 s scan failed ~112 times a day on
+ * an overloaded D1 (≈ 32 minutes of the single-threaded database a day) and never once succeeded.
+ */
+export const REBUILD_BACKOFF_MS = [FAILED_REBUILD_RETRY_MS, 2 * 3_600_000, 6 * 3_600_000, 24 * 3_600_000] as const;
+/** A key whose rebuild has failed this long in a row (or that never rebuilt at all) is reported to the owner */
+export const STUCK_REBUILD_MS = 24 * 3_600_000;
+/**
  * A rebuild marked started (`start:<key>`) but not finished this long after is taken as cut off: the
  * Worker was stopped mid-rebuild (time or query limit), so nothing after it ran. It waits KILLED_RETRY_MS.
  */
@@ -82,7 +91,9 @@ export const STALE_DEFAULT_REBUILD_MS = 3 * 3_600_000;
  * A failed key used to keep its old timestamp and so stay "oldest" forever: GLOBAL failed on every tick
  * from 04/12 (D1 "overloaded" on a full-scan query) and, being picked first each time, starved every other
  * server — the whole site's tier list froze for four days with no error anywhere. Failures are now stored
- * (`fail:<key>` → time, `err:<key>` → message), wait FAILED_REBUILD_RETRY_MS, and surface in the cron alert.
+ * (`fail:<key>` → time, `err:<key>` → message), wait REBUILD_BACKOFF_MS (longer with every failure in a
+ * row), and surface in the cron alert. A key that never rebuilt and keeps failing goes after every other
+ * due key, and a key failing for over STUCK_REBUILD_MS (or that never rebuilt) is reported in `stale`.
  */
 /** D1's "overloaded … within a 10 second window": passes once that window has gone by */
 const D1_OVERLOAD_RE = /overloaded|too many resources/i;
@@ -106,7 +117,12 @@ export async function runRebuildSchedule(
   nowMs: number,
   rebuild: (region: StatsRegion, bracket: RankBracket) => Promise<unknown>,
   opts: { sleep?: (ms: number) => Promise<void> } = {}
-): Promise<{ done: string[]; failed: string[]; stale: string[] }> {
+): Promise<{
+  done: string[];
+  failed: string[];
+  /** Default tier lists older than STALE_DEFAULT_REBUILD_MS, plus every key stuck failing (see STUCK_REBUILD_MS) */
+  stale: string[];
+}> {
   const sleep = opts.sleep ?? realSleep;
   // Read with errors surfaced: readApiSnapshot turns a failed read into "no state", and writing that back
   // erased every server's rebuild time (08/12: an overloaded read left 8 of ~70 keys, stale alerts went quiet)
@@ -126,6 +142,17 @@ export async function runRebuildSchedule(
   const age = (key: string) => nowMs - num(key);
   const done: string[] = [];
   const failed: string[] = [];
+  // A failure in a row: older states only have `fail:` (one failure counted), never `fails:` / `since:`
+  const failsInARow = (key: string) => num(`fails:${key}`) || (num(`fail:${key}`) > 0 ? 1 : 0);
+  const failing = (key: string) => failsInARow(key) > 0;
+  const recordFailure = (key: string, at: number, message: string, minWaitMs = 0) => {
+    const n = failsInARow(key) + 1;
+    if (!num(`since:${key}`)) state[`since:${key}`] = num(`fail:${key}`) || at;
+    state[`fails:${key}`] = n;
+    state[`fail:${key}`] = at;
+    state[`retry:${key}`] = Math.max(minWaitMs, REBUILD_BACKOFF_MS[Math.min(n, REBUILD_BACKOFF_MS.length) - 1]);
+    state[`err:${key}`] = message.slice(0, 200);
+  };
 
   // Rebuilds a previous tick started and never finished were cut off with the Worker: record them as
   // failed (with a long wait) instead of starting them again first thing and losing the tick the same way
@@ -137,9 +164,7 @@ export async function runRebuildSchedule(
       delete state[k];
     } else if (nowMs - started >= CUT_OFF_AFTER_MS) {
       delete state[k];
-      state[`fail:${key}`] = started;
-      state[`retry:${key}`] = KILLED_RETRY_MS;
-      state[`err:${key}`] = 'cut off mid-rebuild (Worker stopped: time or query limit)';
+      recordFailure(key, started, 'cut off mid-rebuild (Worker stopped: time or query limit)', KILLED_RETRY_MS);
       failed.push(`${key}: ${state[`err:${key}`]}`);
     }
   }
@@ -171,15 +196,19 @@ export async function runRebuildSchedule(
   };
   if (failed.length > 0 && !(await save())) return { done, failed, stale: [] };
 
+  // Oldest first, except a key that has never been built and keeps failing: its age is "since 1970", so it
+  // headed every tick and held a slot the others needed. It now only takes a slot no other key wants.
+  const stuckUnbuilt = (k: string) => num(k) === 0 && failing(k);
+  const byTurn = (a: string, b: string) => Number(stuckUnbuilt(a)) - Number(stuckUnbuilt(b)) || age(b) - age(a);
   const defaults = regions
     .map((r) => `${r}|${DEFAULT_RANK_BRACKET}`)
     .filter((k) => age(k) >= DEFAULT_REBUILD_EVERY_MS && !coolingDown(k) && !inFlight(k))
-    .sort((a, b) => age(b) - age(a))
+    .sort(byTurn)
     .slice(0, DEFAULT_REBUILDS_PER_TICK);
   const other = regions
     .flatMap((r) => RANK_BRACKETS.filter((b) => b !== DEFAULT_RANK_BRACKET).map((b) => `${r}|${b}`))
     .filter((k) => age(k) >= OTHER_REBUILD_EVERY_MS && !coolingDown(k) && !inFlight(k))
-    .sort((a, b) => age(b) - age(a))
+    .sort(byTurn)
     .slice(0, 1);
 
   for (const key of [...defaults, ...other]) {
@@ -187,30 +216,61 @@ export async function runRebuildSchedule(
     state[`start:${key}`] = nowMs;
     if (!(await save())) break;
     try {
-      await withOverloadRetry(() => rebuild(region, bracket), sleep);
+      // The overload retry re-runs the whole rebuild: only for a key that has not been failing already
+      await (failing(key) ? rebuild(region, bracket) : withOverloadRetry(() => rebuild(region, bracket), sleep));
       state[key] = nowMs;
-      delete state[`fail:${key}`];
-      delete state[`err:${key}`];
-      delete state[`retry:${key}`];
+      for (const f of ['fail', 'err', 'retry', 'fails', 'since']) delete state[`${f}:${key}`];
       done.push(key);
     } catch (err) {
-      state[`fail:${key}`] = nowMs;
-      delete state[`retry:${key}`];
-      state[`err:${key}`] = (err instanceof Error ? err.message : String(err)).slice(0, 200);
+      recordFailure(key, nowMs, err instanceof Error ? err.message : String(err));
       failed.push(`${key}: ${state[`err:${key}`]}`);
     }
     delete state[`start:${key}`];
     if (!(await save())) break;
   }
 
-  const stale = regions
+  const errOf = (k: string) => (typeof state[`err:${k}`] === 'string' ? ` — ${state[`err:${k}`]}` : '');
+  const staleDefaults = regions
     .map((r) => `${r}|${DEFAULT_RANK_BRACKET}`)
-    .filter((k) => num(k) > 0 && !done.includes(k) && age(k) >= STALE_DEFAULT_REBUILD_MS)
-    .map((k) => {
-      const err = typeof state[`err:${k}`] === 'string' ? ` — ${state[`err:${k}`]}` : '';
-      return `${k} tier list ${Math.round(age(k) / 3_600_000)}h old${err}`;
-    });
+    .filter((k) => num(k) > 0 && !done.includes(k) && age(k) >= STALE_DEFAULT_REBUILD_MS);
+  const stale = staleDefaults.map((k) => `${k} tier list ${Math.round(age(k) / 3_600_000)}h old${errOf(k)}`);
+  // Any (server, rank) failing for a day, or failing with no success on record (GLOBAL|GRANDMASTER
+  // 03–10/12: stale 6.8 days, no alert because only the default lists with a success were checked)
+  for (const k of regions.flatMap((r) => RANK_BRACKETS.map((b) => `${r}|${b}`))) {
+    if (done.includes(k) || !failing(k) || staleDefaults.includes(k)) continue;
+    const since = num(`since:${k}`) || num(`fail:${k}`);
+    const never = num(k) === 0;
+    if (!never && nowMs - since < STUCK_REBUILD_MS) continue;
+    const hours = Math.max(0, Math.round((nowMs - since) / 3_600_000));
+    const next = Math.max(0, Math.round((num(`fail:${k}`) + retryAfter(k) - nowMs) / 3_600_000));
+    stale.push(
+      `${k} ${never ? 'never rebuilt' : 'rebuild stuck'}: failing ${hours}h, ${failsInARow(k)} tries in a row, next try in ~${next}h${errOf(k)}`
+    );
+  }
   return { done, failed, stale };
+}
+
+/**
+ * When each rank bracket of `region` last rebuilt (ISO), from the scheduler's state: the rank picker marks
+ * brackets whose numbers stopped moving (audit 10/12/2026 P1-6). A bracket with no success on record that
+ * keeps failing reports when its failures began (`since:`, else `fail:`): whatever it serves was built
+ * before that, so it is the latest possible build time. GLOBAL|GRANDMASTER 03–10/12 had only failures
+ * on record and served 03/12 numbers with no mark in the picker. Brackets with neither are left out.
+ */
+export async function readBracketBuiltAt(db: DbAdapter, region: StatsRegion): Promise<Partial<Record<RankBracket, string>>> {
+  const snap = await readApiSnapshot<Record<string, unknown>>(db, REBUILD_STATE_KEY);
+  return bracketBuiltAtFromState(snap?.body ?? {}, region);
+}
+
+export function bracketBuiltAtFromState(state: Record<string, unknown>, region: StatsRegion): Partial<Record<RankBracket, string>> {
+  const out: Partial<Record<RankBracket, string>> = {};
+  const num = (k: string) => (typeof state[k] === 'number' && (state[k] as number) > 0 ? (state[k] as number) : 0);
+  for (const b of RANK_BRACKETS) {
+    const key = `${region}|${b}`;
+    const at = num(key) || num(`since:${key}`) || num(`fail:${key}`);
+    if (at > 0) out[b] = new Date(at).toISOString();
+  }
+  return out;
 }
 
 /** Raw Riot payloads (stored player profiles read them; older games cost a Riot dev-key request) */

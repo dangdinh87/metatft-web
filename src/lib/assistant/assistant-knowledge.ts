@@ -266,7 +266,7 @@ export function buildFallbackReply(question: string, comps: MetaComp[], lang: La
   if (top.length) {
     lines.push('', lang === 'en' ? '**Best average placement right now:**' : '**Đội hình có hạng trung bình tốt nhất:**');
     for (const c of top) {
-      lines.push(`- [${lang === 'en' ? c.nameEn || c.name : c.name}](/comps/${c.id}) — ${lang === 'en' ? 'avg' : 'TB'} ${c.avgPlace.toFixed(2)}`);
+      lines.push(`- [${lang === 'en' ? c.nameEn || c.name : c.name}](/comps/${c.id}) — ${lang === 'en' ? 'avg placement' : 'hạng trung bình'} ${c.avgPlace.toFixed(2)}`);
     }
   }
   lines.push(

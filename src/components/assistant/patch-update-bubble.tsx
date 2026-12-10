@@ -4,13 +4,20 @@
  * link to the full notes. Same flat bubble as the community invite (community-invite-bubble.tsx),
  * which waits while this one is up.
  *
- * Shows once per update the reader has not opened (use-latest-patch-update.ts): closing it or opening
- * the notes counts as seen, so it never comes back for the same update.
+ * Shows once per update the reader has not opened (use-latest-patch-update.ts): the close button or
+ * opening the notes (the update's article or its parent patch notes) counts as seen, so it never comes
+ * back for the same update. Opening the chat, Esc, or focus landing on something under the bubble only
+ * hide it for this browser session: the "Mới" chip and the tier list line stay (audit P2-10).
+ *
+ * It never opens by itself on phones (< 640px, it covered a quarter of the screen) or on the busy tool
+ * pages (team builder, tools, Luyện roll): there the mascot gets a dot instead and a tap shows the bubble.
+ * It sits left of the corner button column, so it never covers the report / back-to-top buttons.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { patchBubbleMayAutoOpen } from '../../lib/articles/patch-update-notice';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { midPatchWords } from '../../lib/articles/midpatch-overview';
 import { CloseIcon } from '../common/ui-icons';
@@ -20,23 +27,103 @@ import { navigateInApp } from './assistant-navigate';
 /** Shorter than the invite's wait: this is news, not a nudge. */
 const SHOW_AFTER_MS = 2500;
 const MAX_NAMES = 8;
+/** sessionStorage: the update ("slug|at") hidden for this session without being read */
+const SESSION_HIDDEN_KEY = 'mtft_patch_bubble_hidden';
 
-/** The update to show now (unread, data loaded), or null. Gives the dock a reason to hold the invite. */
-export function usePatchUpdateBubble(blocked: boolean): [PatchUpdate | null, () => void] {
+const updateKey = (u: PatchUpdate) => `${u.slug}|${u.at}`;
+
+function readSessionHidden(): string | null {
+  try {
+    return window.sessionStorage.getItem(SESSION_HIDDEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export interface PatchUpdateBubbleState {
+  /** The update to show now, or null */
+  update: PatchUpdate | null;
+  /** An unread update waits behind a dot on the mascot (phone or tool page); `reveal` shows it */
+  held: boolean;
+  /** An unread update is shown, held or about to show: the dock keeps the community invite back */
+  pending: boolean;
+  /** Close button: the update counts as seen (the "Mới" chip goes too) */
+  close: () => void;
+  /** Chat opened, Esc, focus under the bubble: hidden for this session, still unread */
+  dismiss: () => void;
+  reveal: () => void;
+}
+
+/** `blocked`: something else owns the corner (chat, report form, community invite): wait. */
+export function usePatchUpdateBubble(blocked: boolean): PatchUpdateBubbleState {
   const { update, unread } = usePatchUpdate();
-  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<'waiting' | 'shown' | 'held'>('waiting');
   const [closed, setClosed] = useState(false);
-  const show = unread && update !== null && !blocked;
+  const [hiddenKey, setHiddenKey] = useState<string | null>(() => (typeof window === 'undefined' ? null : readSessionHidden()));
+  const key = update ? updateKey(update) : null;
+  const pending = unread && update !== null && !closed && hiddenKey !== key;
+  const show = pending && !blocked;
   useEffect(() => {
-    if (!show || ready) return;
-    const t = window.setTimeout(() => setReady(true), SHOW_AFTER_MS);
+    if (!show || mode !== 'waiting') return;
+    // Decided when it would appear, on the page the reader is on by then
+    const t = window.setTimeout(
+      () => setMode(patchBubbleMayAutoOpen(window.location.pathname, window.innerWidth) ? 'shown' : 'held'),
+      SHOW_AFTER_MS
+    );
     return () => window.clearTimeout(t);
-  }, [show, ready]);
-  const close = () => {
+  }, [show, mode]);
+  const close = useCallback(() => {
     setClosed(true);
     if (update) markPatchArticleRead(update.slug);
+  }, [update]);
+  const dismiss = useCallback(() => {
+    if (!key) return;
+    setHiddenKey(key);
+    try {
+      window.sessionStorage.setItem(SESSION_HIDDEN_KEY, key);
+    } catch {
+      /* storage blocked: hidden for this page view */
+    }
+  }, [key]);
+  const reveal = useCallback(() => setMode('shown'), []);
+  return {
+    update: show && mode === 'shown' ? update : null,
+    held: pending && mode === 'held',
+    pending,
+    close,
+    dismiss,
+    reveal,
   };
-  return [show && ready && !closed ? update : null, close];
+}
+
+/** Esc, unless a modal dialog is open (it owns Esc then). Shared with the community invite bubble. */
+export function useEscape(active: boolean, onEscape: () => void): void {
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
+      onEscape();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active, onEscape]);
+}
+
+/** WCAG 2.4.11: a control that receives focus under the bubble must not stay hidden behind it. */
+function useStepAsideForFocus(active: boolean, bubble: RefObject<HTMLElement | null>, onCovered: () => void): void {
+  useEffect(() => {
+    if (!active) return;
+    const onFocus = (e: FocusEvent) => {
+      const el = bubble.current;
+      const target = e.target;
+      if (!el || !(target instanceof Element) || el.contains(target)) return;
+      const a = el.getBoundingClientRect();
+      const b = target.getBoundingClientRect();
+      if (b.right > a.left && b.left < a.right && b.bottom > a.top && b.top < a.bottom) onCovered();
+    };
+    document.addEventListener('focusin', onFocus);
+    return () => document.removeEventListener('focusin', onFocus);
+  }, [active, bubble, onCovered]);
 }
 
 function NameRow({ kind, label, names }: { kind: 'buff' | 'nerf' | 'adjust'; label: string; names: string[] }) {
@@ -58,9 +145,25 @@ function NameRow({ kind, label, names }: { kind: 'buff' | 'nerf' | 'adjust'; lab
   );
 }
 
-export function PatchUpdateBubble({ update, hidden, onClose }: { update: PatchUpdate | null; hidden: boolean; onClose: () => void }) {
+export function PatchUpdateBubble({
+  update,
+  hidden,
+  onClose,
+  onDismiss,
+}: {
+  update: PatchUpdate | null;
+  hidden: boolean;
+  /** Close button and "See the changes": seen */
+  onClose: () => void;
+  /** Esc or focus under it: hidden for the session, still unread */
+  onDismiss: () => void;
+}) {
   const { locale } = useLanguage();
   const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = update !== null && !hidden;
+  useEscape(visible, onDismiss);
+  useStepAsideForFocus(visible, ref, onDismiss);
   if (!update) return null;
   const w = midPatchWords(locale);
   const date = formatPatchUpdateDay(update, locale);
@@ -82,6 +185,7 @@ export function PatchUpdateBubble({ update, hidden, onClose }: { update: PatchUp
     <AnimatePresence>
       {!hidden && (
         <motion.div
+          ref={ref}
           key={`patch-update-${update.slug}-${update.at}`}
           role="dialog"
           aria-label={title}
@@ -90,7 +194,8 @@ export function PatchUpdateBubble({ update, hidden, onClose }: { update: PatchUp
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           style={{ transformOrigin: 'bottom right' }}
-          className="fixed z-40 right-4 bottom-[76px] w-[min(340px,calc(100vw-32px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
+          // Left of the corner column (Choncc, report, back to top: right 16-68px), pointing at Choncc
+          className="fixed z-40 right-[76px] bottom-4 w-[min(340px,calc(100vw-92px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
         >
           <button
             type="button"
@@ -126,8 +231,8 @@ export function PatchUpdateBubble({ update, hidden, onClose }: { update: PatchUp
           >
             {tx('See the changes', 'Xem chi tiết')}
           </a>
-          {/* Tail pointing down at Choncc */}
-          <span aria-hidden className="absolute -bottom-1.5 right-7 size-3 rotate-45 rounded-[2px] bg-[#1C1F27]" />
+          {/* Tail pointing right at Choncc */}
+          <span aria-hidden className="absolute -right-1.5 bottom-[18px] size-3 rotate-45 rounded-[2px] bg-[#1C1F27]" />
         </motion.div>
       )}
     </AnimatePresence>

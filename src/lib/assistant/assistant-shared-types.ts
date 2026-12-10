@@ -3,6 +3,8 @@
  * Pure constants and types only — safe to import from both sides.
  */
 
+import type { SiteLang } from '../seo/site-config';
+
 export type AssistantRole = 'user' | 'assistant';
 
 export interface AssistantChatMessage {
@@ -14,7 +16,10 @@ export interface AssistantChatRequest {
   messages: AssistantChatMessage[];
   /** Current pathname of the reader, e.g. "/champions/ahri" or "/en/stats". */
   path?: string;
+  /** Content language (entity names) */
   lang?: 'vi' | 'en';
+  /** The page's language; Choncc answers in it when the question's own language is unclear (P2-32) */
+  locale?: SiteLang;
 }
 
 /** Limits enforced on the server and mirrored in the UI so users see the cap before sending. */

@@ -313,7 +313,7 @@
   },
   "DA_Garen19_UniqueTrait": {
    "name": "Synthwave",
-   "desc": "Con poca vida, Garen obtiene un escudo según la curación y los escudos que recibió en ese combate.\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+   "desc": "Con poca vida, Garen obtiene un escudo según la curación y los escudos que recibió en ese combate.\n\n(1) At 35% Health, gain Shield for 4 seconds equal to 40% of Healing and Shielding received this combat."
   },
   "DA_GlitterBomb19": {
    "name": "Hyperpop",
@@ -329,11 +329,11 @@
   },
   "DA_Illbeats19": {
    "name": "Illbeats",
-   "desc": "Usa el mezclador de Illbeats para asignar decibeles y otorgar diferentes estadísticas a los campeones de Illbeats según tu mezcla. Tu equipo obtiene una porción de la mezcla.\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+   "desc": "Usa el mezclador de Illbeats para asignar decibeles y otorgar diferentes estadísticas a los campeones de Illbeats según tu mezcla. Tu equipo obtiene una porción de la mezcla.\n\n(2) 10 Decibels\n(3) 16 Decibels\n(4) 18 Decibels. The mix is 50% stronger."
   },
   "DA_IonicSpark19": {
    "name": "Ionic Spark",
-   "desc": "Las integrantes de Ionic Spark reciben regalos de sus fans cada pocos segundos y obtienen vida. Los regalos incluyen cartas curativas, regalos personalizados que mejoran las estadísticas y recompensas permanentes en los puntos de activación más altos.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "Las integrantes de Ionic Spark reciben regalos de sus fans cada pocos segundos y obtienen vida. Los regalos incluyen cartas curativas, regalos personalizados que mejoran las estadísticas y recompensas permanentes en los puntos de activación más altos.\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 25% or (AP) 25%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Jazz19": {
    "name": "Jazz",
@@ -341,7 +341,7 @@
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "Los campeones K/DA lanzan nuevas canciones según su nivel total de estrellas. Al inicio del combate y una vez más durante la pelea, obtienen poder por cada una de sus canciones.\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "Los campeones K/DA lanzan nuevas canciones según su nivel total de estrellas. Al inicio del combate y una vez más durante la pelea, obtienen poder por cada una de sus canciones.\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "Compositor",
@@ -365,7 +365,7 @@
   },
   "DA_Pentakill19": {
    "name": "Pentakill",
-   "desc": "Los miembros de Pentakill obtienen daño de ataque y poder de habilidad. Los primeros enemigos en caer por debajo de un umbral de vida son ejecutados y reemplazados por espectros aliados.\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+   "desc": "Los miembros de Pentakill obtienen daño de ataque y poder de habilidad. Los primeros enemigos en caer por debajo de un umbral de vida son ejecutados y reemplazados por espectros aliados.\n\n(3) 15% (AD + AP), 2 enemies\n(5) 35% (AD + AP), 3 enemies\n(7) 40% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "Boy Band",
@@ -1364,6 +1364,39 @@
   },
   "DA_Augment19_Manager_ManagementTrackPlus": {
    "name": "Itinerario de gestión+"
+  },
+  "DA_VIPAccess": {
+   "name": "Caja Sorpresa"
+  },
+  "DA_VIPAccessPlus": {
+   "name": "Caja Sorpresa"
+  },
+  "DA_VIPAccessPlusPlus": {
+   "name": "Caja Sorpresa"
+  },
+  "DA_VIPAccessII": {
+   "name": "Caja Sorpresa II"
+  },
+  "DA_VIPAccessIIPlus": {
+   "name": "Caja Sorpresa II"
+  },
+  "DA_BundleOShrooms": {
+   "name": "Paquete de Hongos II"
+  },
+  "DA_Steamroll": {
+   "name": "Mantener el ritmo"
+  },
+  "DA_KnowledgeDownload": {
+   "name": "Descarga de conocimiento"
+  },
+  "DA_DangerousDuet": {
+   "name": "Dúo Extraño"
+  },
+  "DA_DangerousDuetII": {
+   "name": "Dúo Extraño II"
+  },
+  "DA_DangerousDuetIII": {
+   "name": "Dúo Extraño III"
   }
  }
 }

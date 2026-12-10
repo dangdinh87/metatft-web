@@ -7,7 +7,9 @@
  * (OPEN_SITE_REPORT_EVENT) and from the flag in the chat header. Panel and modal are lazy chunks;
  * AnimatePresence lets them animate out before unmounting.
  * New visitors also get a one-time invite bubble to the community groups (community-invite-bubble.tsx),
- * with Choncc looking up at it.
+ * with Choncc looking up at it. An unread patch update goes first (patch-update-bubble.tsx); the two
+ * never overlap: each waits while the other is up. Where the update may not open by itself (phones, tool
+ * pages) the mascot carries a dot and the first tap shows the update instead of the chat.
  */
 import { AnimatePresence } from 'framer-motion';
 import { useTuckedOnScrollDown } from '../../lib/ui/use-tucked-on-scroll-down';
@@ -95,20 +97,35 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
   // Phones: step out of the way while the visitor scrolls down through cards
   const tucked = useTuckedOnScrollDown();
 
-  // A patch / mid-patch the reader has not seen: Choncc shows what changed (buffs, nerfs, fixes). Goes first.
-  const [patchUpdate, closePatchUpdate] = usePatchUpdateBubble(chatOpen || report !== null);
+  // A patch / mid-patch the reader has not seen: Choncc shows what changed (buffs, nerfs, fixes). Goes
+  // first, but waits while the community invite is already up (slow network: both used to stack)
+  const [inviteUp, setInviteUp] = useState(false);
+  const patch = usePatchUpdateBubble(chatOpen || report !== null || inviteUp);
+  const patchUpdate = patch.update;
   // First visit: Choncc invites the visitor to the community (Zalo + Discord in Vietnamese, Discord elsewhere). Never over the chat.
-  // One bubble per page load: after the update bubble the invite waits for the next visit
+  // One bubble per page load: after (or while) an update is due the invite waits for the next visit
   const [hadPatchBubble, setHadPatchBubble] = useState(false);
   useEffect(() => {
     if (patchUpdate) setHadPatchBubble(true);
   }, [patchUpdate]);
-  const [inviteOpen, closeInvite] = useCommunityInvite(chatOpen || report !== null || patchUpdate !== null || hadPatchBubble);
+  const [inviteOpen, closeInvite] = useCommunityInvite(chatOpen || report !== null || patch.pending || hadPatchBubble);
+  useEffect(() => setInviteUp(inviteOpen), [inviteOpen]);
+
+  // Opening the chat (button, ⌘J, palette) puts the update away for this session without marking it
+  // read: the "Mới" chip and the tier list line stay until the notes are opened
+  const dismissPatchUpdate = patch.dismiss;
+  useEffect(() => {
+    if (chatOpen) dismissPatchUpdate();
+  }, [chatOpen, dismissPatchUpdate]);
 
   const openFromButton = (e: MouseEvent<HTMLButtonElement>) => {
+    // A held update (dot on the mascot): the first tap shows it, the next one opens the chat
+    if (patch.held) {
+      patch.reveal();
+      return;
+    }
     returnFocusRef.current = e.currentTarget;
     closeInvite();
-    closePatchUpdate();
     setChatDraft('');
     setChatOpen(true);
   };
@@ -121,8 +138,8 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
           onClick={openFromButton}
           onPointerEnter={preloadPanel}
           onFocus={preloadPanel}
-          title={`Choncc (${MOD_KEY_LABEL} + J)`}
-          aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
+          title={patch.held ? tx('New patch update', 'Có bản cập nhật mới') : `Choncc (${MOD_KEY_LABEL} + J)`}
+          aria-label={patch.held ? tx('Choncc: see the new patch update', 'Choncc: xem bản cập nhật mới') : tx('Ask Choncc', 'Hỏi Choncc')}
           aria-keyshortcuts="Control+J Meta+J"
           className={`fixed z-40 right-5 bottom-4 sm:right-4 grid size-12 place-items-center rounded-full cursor-pointer transition-[translate,scale,opacity] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 ${
             tucked ? 'translate-y-[calc(100%+28px)] opacity-0 pointer-events-none' : ''
@@ -136,10 +153,12 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
             look={(inviteOpen || patchUpdate) && !tucked ? 'up-left' : undefined}
             className="pointer-events-none -mx-2.5 -mt-[13px] -mb-[7px]"
           />
+          {/* Static dot (no pulse): an update is waiting behind the mascot */}
+          {patch.held && <span aria-hidden className="pointer-events-none absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[#F43F5E] ring-2 ring-[#111318]" />}
         </button>
       )}
 
-      <PatchUpdateBubble update={patchUpdate} hidden={chatOpen || tucked} onClose={closePatchUpdate} />
+      <PatchUpdateBubble update={patchUpdate} hidden={chatOpen || tucked} onClose={patch.close} onDismiss={patch.dismiss} />
       <CommunityInviteBubble open={inviteOpen} hidden={chatOpen || tucked} onClose={closeInvite} />
 
       <AnimatePresence>

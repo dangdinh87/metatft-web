@@ -10,6 +10,7 @@ import {
   traitByName,
 } from '../../data/gameData';
 import { getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
+import { tierFromAvgPlace } from '../stats/place-tier';
 import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, type LevelBoardStat } from './level-boards';
@@ -97,8 +98,11 @@ import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
+import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
-import { readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
+import { MAX_AGE_DAYS as WEIGHTED_WINDOW_DAYS, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
+import { capTierBySample, capTiersBySample } from './tier-sample-floor';
+import { rankedTftEntry } from '../riot/ranked-tft-entry';
 import { applyTierMoves } from '../stats/tier-history';
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
 import {
@@ -134,15 +138,10 @@ function round2(n: number): number {
 
 /** Fewest boards with an item before it can be listed as lifting a comp (beyond the comp's top 12 items). */
 const ITEM_BOOST_MIN_GAMES = 6;
+/** Entity "best pairing" chips (/stats): a pair needs this many games, and is shrunk toward the entity's own average by PAIR_PRIOR_GAMES */
+const PAIR_MIN_GAMES = 10;
+const PAIR_PRIOR_GAMES = 20;
 
-function tierFromAvgPlace(avgPlace: number, baseline = 4.5): TierRank {
-  const diff = avgPlace - baseline;
-  if (diff <= -0.45) return 'S';
-  if (diff <= -0.15) return 'A';
-  if (diff <= 0.12) return 'B';
-  if (diff <= 0.38) return 'C';
-  return 'D';
-}
 
 function deterministicHash(str: string): number {
   let h = 2166136261;
@@ -861,7 +860,7 @@ function computeClusterMetricsForBoards(
     starRates,
     representativeUnits,
     // Thin samples would show one or two boards as "the" level-8 board: only with a reliable sample
-    levelBoards: gamesSampled >= MIN_RELIABLE_GAMES ? computeLevelBoards(boards) : [],
+    levelBoards: gamesSampled >= MIN_RELIABLE_GAMES ? computeLevelBoards(boards, namedUnits) : [],
   };
 }
 
@@ -1037,9 +1036,7 @@ function enrichSeededCompFallback(comp: MetaComp, updatedIso?: string): MetaComp
 export const MIN_RELIABLE_GAMES = 20;
 /** Tier is ranked on avg placement shrunk toward the lobby mean (4.5) by this many pseudo-games */
 const TIER_PRIOR_GAMES = 40;
-/** A comp needs this many boards before it can rank S, and this many before it can rank A */
-const MIN_GAMES_FOR_S = 100;
-const MIN_GAMES_FOR_A = 40;
+/** The S / A sample floors (MIN_GAMES_FOR_S / _A) and capTierBySample live in ./tier-sample-floor */
 /** Analyse the last N days once they hold enough matches, otherwise the whole set */
 const ANALYSIS_WINDOW_DAYS = 7;
 const MIN_WINDOW_MATCHES = 300;
@@ -1083,13 +1080,6 @@ function blendWithPbeRates(
   };
 }
 
-/** A thin sample can't hold a top tier: below the S/A floors the comp drops to the next tier down. */
-function capTierBySample(tier: TierRank, games: number): TierRank {
-  if (tier === 'S' && games < MIN_GAMES_FOR_S) return games >= MIN_GAMES_FOR_A ? 'A' : 'B';
-  if (tier === 'A' && games < MIN_GAMES_FOR_A) return 'B';
-  return tier;
-}
-
 function shrunkAvgPlace(avgPlace: number, games: number): number {
   return (avgPlace * games + 4.5 * TIER_PRIOR_GAMES) / (games + TIER_PRIOR_GAMES);
 }
@@ -1129,6 +1119,27 @@ async function resolveAnalysisScope(
   return { scope: { setNumber: tftData.setNumber, minRankLevel }, windowDays: null };
 }
 
+/**
+ * Sample behind the headline numbers, for the sync line / API (`matchesSampled`, `windowDays`). Once the
+ * running totals have caught up, the tier list's numbers are the recency-weighted comp_day_stats of the
+ * last WEIGHTED_WINDOW_DAYS days, so that is the window and the match count reported. The API said
+ * `windowDays: 7` (the board sample's window) while the numbers read 21 days (audit 10/12/2026 P2-3).
+ * Before that, the analysed window and its count, as before.
+ */
+async function headlineSample(
+  db: DbAdapter,
+  region: StatsRegion,
+  { scope, windowDays }: AnalysisScope
+): Promise<{ counts: { matchesCount: number; participantsCount: number }; windowDays: number | null }> {
+  const weighted = await readAggregateCounts(db, region, {
+    setNumber: tftData.setNumber,
+    sinceMs: Date.now() - WEIGHTED_WINDOW_DAYS * 86_400_000,
+    minRankLevel: scope.minRankLevel,
+  });
+  if (weighted && weighted.matchesCount > 0) return { counts: weighted, windowDays: WEIGHTED_WINDOW_DAYS };
+  return { counts: await countRegion(db, region, scope), windowDays };
+}
+
 /** Rebuild every precomputed rank bracket of a region; returns the default bracket's result */
 export async function rebuildAllBrackets(
   db: DbAdapter,
@@ -1147,7 +1158,8 @@ export async function rebuildRegionAnalytics(
   region: StatsRegion = 'VN2',
   bracket: RankBracket = DEFAULT_RANK_BRACKET
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
-  const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
+  const analysis = await resolveAnalysisScope(db, region, bracket);
+  const { scope } = analysis;
   // One after another, not Promise.all: three heavy reads at once (GLOBAL) tripped D1's per-10-second
   // resource limit ("D1 DB is overloaded") and the whole rebuild threw
   const counts = await countRegion(db, region, scope);
@@ -1293,8 +1305,11 @@ export async function rebuildRegionAnalytics(
 
   // Headline numbers from every stored match of the set, recency-weighted (comp_day_stats), once the
   // running totals cover at least the boards sampled above. Detail blocks (items, stars, signals) stay
-  // on the newest-boards sample.
-  const weighted = await readWeightedCompStats(db, region, tftData.setNumber, scope.minRankLevel ?? 0, nowMs);
+  // on the newest-boards sample. A discovered comp sums every cluster folded into it (compOfCluster): it
+  // used to read its home cluster alone (Qiyana Evelynn 4.84 / 43.4% top 4 instead of 5.41 / 31.7%).
+  const weighted = await readWeightedCompStats(db, region, tftData.setNumber, scope.minRankLevel ?? 0, nowMs, (id) =>
+    compOfCluster.get(id)
+  );
   for (let i = 0; i < mergedComps.length; i++) {
     const c = mergedComps[i];
     const w = weighted.get(c.id);
@@ -1309,7 +1324,7 @@ export async function rebuildRegionAnalytics(
       gamesSampled: w.games,
       lowSample: w.games < MIN_RELIABLE_GAMES,
       contested: w.pickRate >= 6.5 ? 'Cao' : w.pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
-      tier: c.curated ? c.tier : tierFromAvgPlace(shrunkAvgPlace(w.avgPlace, w.effGames), 4.5),
+      tier: c.curated ? c.tier : capTierBySample(tierFromAvgPlace(shrunkAvgPlace(w.avgPlace, w.effGames), 4.5), w.games),
     };
   }
 
@@ -1361,17 +1376,22 @@ export async function rebuildRegionAnalytics(
   // Refresh the stored counts page views read (getMetaSyncStatus) while the numbers just changed
   await computeMetaSyncStatus(db, region, bracket).catch(() => undefined);
 
+  // The headline numbers came from the weighted totals when there were any: say so in the window / count.
+  // Everything is stored by now (and the stored sync line came from computeMetaSyncStatus above): a failed
+  // count here only labels this return value, it must not mark the finished rebuild as failed.
+  const sampled = { counts, windowDays: analysis.windowDays };
+  const headline = weighted.size > 0 ? await headlineSample(db, region, analysis).catch(() => sampled) : sampled;
   const sync: MetaSyncStatus = {
     region,
-    matchesSampled: counts.matchesCount,
-    participantsSampled: counts.participantsCount,
+    matchesSampled: headline.counts.matchesCount,
+    participantsSampled: headline.counts.participantsCount,
     lastSyncAt: nowIso,
     patchLabel: tftData.patchLabel,
     setNumber: tftData.setNumber,
     isSyncing: false,
     source: 'live-sqlite',
     matchesTotal: totals.matchesCount,
-    windowDays,
+    windowDays: headline.windowDays,
     lastError: null,
   };
 
@@ -1428,10 +1448,11 @@ export async function computeMetaSyncStatus(
   region: StatsRegion = 'VN2',
   bracket: RankBracket = DEFAULT_RANK_BRACKET
 ): Promise<MetaSyncStatus> {
-  const { scope, windowDays } = await resolveAnalysisScope(db, region, bracket);
-  const [stateRow, counts, totals, ladderPlayers, latestPatch, seasonTiers] = await Promise.all([
+  const analysis = await resolveAnalysisScope(db, region, bracket);
+  const { scope } = analysis;
+  const [stateRow, headline, totals, ladderPlayers, latestPatch, seasonTiers] = await Promise.all([
     getSyncStateRow(db, region),
-    countRegion(db, region, scope),
+    headlineSample(db, region, analysis),
     countRegion(db, region, { setNumber: tftData.setNumber, minRankLevel: scope.minRankLevel }),
     countCrawlPlayers(db, region),
     getLatestPatch(db, region, tftData.setNumber).catch(() => null),
@@ -1440,6 +1461,7 @@ export async function computeMetaSyncStatus(
   // A newer patch in the crawled games replaces the dataset's label (titles follow the live game)
   adoptObservedPatch(latestPatch);
 
+  const { counts, windowDays } = headline;
   const hasData = counts.matchesCount > 0;
   const status: MetaSyncStatus = {
     region,
@@ -1478,10 +1500,12 @@ export async function getClusteredMetaComps(
   );
   // A name that carried a second champion only to tell variants apart gets the plain name back
   comps = merged === comps ? comps : disambiguateCompNames(merged);
-  comps = fillTopTier(
-    applySplusPicks(capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes), overlay.picks),
-    (c) => tierPlacement(c, overlay.consensus)
-  )
+  const nudged = capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes);
+  // S+ is picked once a day on the GLOBAL numbers: every list keeps a pick only if its own numbers pass too
+  const picks = bracketSplusPicks(nudged, overlay.picks);
+  // The S ≥ 100 / A ≥ 40 games floors over the finished tiers (weighting, merging and the site nudge set
+  // tiers without them). fillTopTier only lifts comps with ≥ 100 games, so the floors still hold after it.
+  comps = fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), (c) => tierPlacement(c, overlay.consensus))
     .slice()
     .sort(compareCompsForTierList);
   // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
@@ -1601,7 +1625,11 @@ export function computeEntityStatsFromBoards(
   if (filteredBoards.length === 0) return [];
 
   const totalSampleBoards = filteredBoards.length;
-  const baselineAvg =
+  // Units / augments: the lobby mean (4.5), or the filtered boards' mean. Items and traits: the mean of
+  // their own rows (set after counting, below): a board that lasts longer finishes more items and turns
+  // on more traits, so against 4.5 every one of them looked good (VN2: 39/39 items under 4.5, 36/39 "clearly
+  // better", the "only what helps" filter kept 37/39; audit 10/12/2026 P2-4).
+  let baselineAvg =
     filterUnitId || filterTraitId || filterItemId
       ? round2(
           filteredBoards.reduce((acc, b) => acc + b.placement, 0) /
@@ -1686,6 +1714,16 @@ export function computeEntityStatsFromBoards(
     }
   }
 
+  if (entityType === 'items' || entityType === 'traits') {
+    let hits = 0;
+    let placeSum = 0;
+    for (const acc of accMap.values()) {
+      hits += acc.places.length;
+      for (const p of acc.places) placeSum += p;
+    }
+    if (hits > 0) baselineAvg = round2(placeSum / hits);
+  }
+
   const scoredRows: Array<{ row: EntityStatRow; shrunkAvg: number }> = [];
   for (const [id, acc] of accMap.entries()) {
     const games = acc.places.length;
@@ -1714,10 +1752,12 @@ export function computeEntityStatsFromBoards(
         const ch = champById.get(pid);
         return Boolean(ch && !ch.isSummon);
       })
+      // "Best combination": 239/399 pairs had under 5 games (median 3) and were shrunk by only 2 games
+      .filter(([, pPlaces]) => pPlaces.length >= PAIR_MIN_GAMES)
       .map(([pid, pPlaces]) => {
         const pGames = pPlaces.length;
         const pAvg = pPlaces.reduce((a, b) => a + b, 0) / pGames;
-        const shrunkPairAvg = (pAvg * pGames + avgPlace * 2) / (pGames + 2);
+        const shrunkPairAvg = (pAvg * pGames + avgPlace * PAIR_PRIOR_GAMES) / (pGames + PAIR_PRIOR_GAMES);
         return {
           id: entityType === 'units' ? resolveCanonicalItemId(pid) : pid,
           games: pGames,
@@ -2643,7 +2683,8 @@ export async function lookupOrFetchPlayerProfile(
     const entries = entriesRes.status === 'fulfilled' ? entriesRes.value : [];
     const matchIds = matchIdsRes.status === 'fulfilled' ? matchIdsRes.value.slice(0, 16) : [];
 
-    const rankedEntry = entries.find((e) => e.queueType === 'RANKED_TFT') || entries[0];
+    // Ranked TFT only: no fallback to the first entry (a Double Up tier is not the player's rank)
+    const rankedEntry = rankedTftEntry(entries);
 
     const matchDtos: Array<{ mid: string; dto: RiotMatchDto }> = [];
     for (const mid of matchIds) {
@@ -2841,6 +2882,12 @@ export interface RegionLeaderboard {
   scope?: 'apex' | 'division';
   /** Riot answered, but nobody has a ranked placement high enough yet (first hours of a set) */
   empty?: boolean;
+  /**
+   * true: the Challenger call failed (the rows start at Grandmaster or lower), so "no Challenger row" means
+   * "not loaded", never "nobody is Challenger yet" (audit 10/12/2026 P2-18). false: Riot answered it, so
+   * the page may say Challenger is not open yet. Always set on a live ladder.
+   */
+  challengerFailed?: boolean;
 }
 
 export async function fetchRegionChallengerLeaderboard(
@@ -2857,6 +2904,7 @@ export async function fetchRegionChallengerLeaderboard(
   const rows: LadderRow[] = [];
   const byLp = (a: { leaguePoints: number }, b: { leaguePoints: number }) => b.leaguePoints - a.leaguePoints;
   let riotAnswered = false;
+  let challengerFailed = false;
   for (const [tierApi, label] of [
     ['challenger', 'Challenger'],
     ['grandmaster', 'Grandmaster'],
@@ -2867,7 +2915,8 @@ export async function fetchRegionChallengerLeaderboard(
       riotAnswered = true;
       rows.push(...(res.entries ?? []).sort(byLp).map((e) => ({ ...e, tierKey: label })));
     } catch {
-      // try next
+      // try next; a missing Challenger tier is flagged so nobody reads it as "no Challenger yet"
+      if (tierApi === 'challenger') challengerFailed = true;
     }
     if (rows.length >= LEADERBOARD_SIZE) break;
   }
@@ -2892,7 +2941,7 @@ export async function fetchRegionChallengerLeaderboard(
       rows.push(...page.sort(byLp).map((e) => ({ ...e, tierKey, division })));
       if (rows.length >= LEADERBOARD_SIZE) break;
     }
-    if (rows.length === 0) return { mode: 'live', entries: [], scope, empty: true };
+    if (rows.length === 0) return { mode: 'live', entries: [], scope, empty: true, challengerFailed };
   }
 
   const top30 = rows.slice(0, LEADERBOARD_SIZE);
@@ -2953,6 +3002,6 @@ export async function fetchRegionChallengerLeaderboard(
     })
   );
 
-  return { mode: 'live', entries, scope };
+  return { mode: 'live', entries, scope, challengerFailed };
 }
 

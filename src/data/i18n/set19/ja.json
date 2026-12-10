@@ -313,7 +313,7 @@
   },
   "DA_Garen19_UniqueTrait": {
    "name": "シンセウェーブ",
-   "desc": "ガレンは体力が低下すると、その戦闘中に受けた回復効果とシールド量に応じてシールドを獲得する。\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+   "desc": "ガレンは体力が低下すると、その戦闘中に受けた回復効果とシールド量に応じてシールドを獲得する。\n\n(1) At 35% Health, gain Shield for 4 seconds equal to 40% of Healing and Shielding received this combat."
   },
   "DA_GlitterBomb19": {
    "name": "ハイパーポップ",
@@ -329,11 +329,11 @@
   },
   "DA_Illbeats19": {
    "name": "Illbeats",
-   "desc": "ILLBEATSミキサーでデシベルを割り当て、ミキシングに応じて異なるステータスを獲得する。味方チームはミキシングの一部を獲得する。\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+   "desc": "ILLBEATSミキサーでデシベルを割り当て、ミキシングに応じて異なるステータスを獲得する。味方チームはミキシングの一部を獲得する。\n\n(2) 10 Decibels\n(3) 16 Decibels\n(4) 18 Decibels. The mix is 50% stronger."
   },
   "DA_IonicSpark19": {
    "name": "Ionic Spark",
-   "desc": "ファンが数秒ごとにIonic Sparkのメンバーにプレゼントを届け、Ionic Sparkのメンバーは体力を獲得する。プレゼントには、回復効果のある手紙、ステータスを強化する手作りギフト、そして発動ユニット数が増えると獲得できる恒久的な報酬などがある。\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "ファンが数秒ごとにIonic Sparkのメンバーにプレゼントを届け、Ionic Sparkのメンバーは体力を獲得する。プレゼントには、回復効果のある手紙、ステータスを強化する手作りギフト、そして発動ユニット数が増えると獲得できる恒久的な報酬などがある。\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 25% or (AP) 25%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Jazz19": {
    "name": "ジャズ",
@@ -341,7 +341,7 @@
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "「K/DA」チャンピオンは、合計スターレベルに応じて新しい曲をリリースする。戦闘開始時および戦闘中、「K/DA」の曲1曲につき強化を獲得する。\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "「K/DA」チャンピオンは、合計スターレベルに応じて新しい曲をリリースする。戦闘開始時および戦闘中、「K/DA」の曲1曲につき強化を獲得する。\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "作曲家",
@@ -365,7 +365,7 @@
   },
   "DA_Pentakill19": {
    "name": "Pentakill",
-   "desc": "Pentakillのメンバーの攻撃力と魔力が増加する。最初に体力が一定値未満になった敵数体にとどめを刺し、その敵の代わりに味方のグールを召喚する\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+   "desc": "Pentakillのメンバーの攻撃力と魔力が増加する。最初に体力が一定値未満になった敵数体にとどめを刺し、その敵の代わりに味方のグールを召喚する\n\n(3) 15% (AD + AP), 2 enemies\n(5) 35% (AD + AP), 3 enemies\n(7) 40% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "ボーイバンド",
@@ -1364,6 +1364,39 @@
   },
   "DA_Augment19_Manager_ManagementTrackPlus": {
    "name": "マネジメント コース+"
+  },
+  "DA_VIPAccess": {
+   "name": "ブラインドボックス"
+  },
+  "DA_VIPAccessPlus": {
+   "name": "ブラインドボックス"
+  },
+  "DA_VIPAccessPlusPlus": {
+   "name": "ブラインドボックス"
+  },
+  "DA_VIPAccessII": {
+   "name": "ブラインドボックス II"
+  },
+  "DA_VIPAccessIIPlus": {
+   "name": "ブラインドボックス II"
+  },
+  "DA_BundleOShrooms": {
+   "name": "どっさりキノコ II"
+  },
+  "DA_Steamroll": {
+   "name": "テンポキープ"
+  },
+  "DA_KnowledgeDownload": {
+   "name": "知識のダウンロード"
+  },
+  "DA_DangerousDuet": {
+   "name": "奇妙なデュエット"
+  },
+  "DA_DangerousDuetII": {
+   "name": "奇妙なデュエット II"
+  },
+  "DA_DangerousDuetIII": {
+   "name": "奇妙なデュエット III"
   }
  }
 }

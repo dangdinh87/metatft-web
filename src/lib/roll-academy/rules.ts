@@ -1,4 +1,4 @@
-import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL } from '../tft-shop';
+import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_PURCHASE, XP_TO_NEXT_LEVEL } from '../tft-shop';
 import type { AcademyEconomy, AcademyRules } from './types';
 
 /**
@@ -40,10 +40,11 @@ export const SET19_ACADEMY_RULES: AcademyRules = {
   benchSlots: 9,
   boardSlots: 28,
   refreshCost: 2,
-  xpCost: 4,
-  xpPerPurchase: 4,
-  // 19.1 notes: Lv 7→8 back to 60 ("returning XP cost from level 7 to 8 to pre-Enchanted Wilds levels")
-  xpToNextLevel: { 3: 6, 4: 10, 5: 20, 6: 36, 7: 60, 8: 68, 9: 68 },
+  xpCost: XP_PURCHASE.gold,
+  xpPerPurchase: XP_PURCHASE.xp,
+  // 19.1 notes: Lv 7→8 back to 60 ("returning XP cost from level 7 to 8 to pre-Enchanted Wilds levels").
+  // One table with the /tools roll-odds calculator (lib/tft-shop.ts).
+  xpToNextLevel: XP_TO_NEXT_LEVEL,
   oddsByLevel: SHOP_ODDS_BY_LEVEL,
   poolByCost: POOL_SIZE_BY_COST,
   economy: SET19_ECONOMY,

@@ -51,10 +51,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "t6k7hr"
   },
   "huong-dan-luyen-roll-dtcl": {
-    "title": "롤토체스 롤 연습 가이드: 롤다운, 3성 리롤 연습하기",
-    "description": "MetaTFT 롤 연습 사용법: D/F/E/W 단축키, 5가지 리롤 도전 과제, 구슬 줍기와 아이템 장착이 있는 실전 리롤 시나리오 8개, S부터 D까지 등급 산정 방식.",
-    "coverLabel": "롤토체스 롤 연습",
-    "hash": "1on7ufn"
+    "title": "롤토체스 리롤 연습 가이드: 리롤 다운 및 3성 리롤 훈련법",
+    "description": "MetaTFT의 리롤 연습기 활용 가이드: D/F/E/W 단축키, 5가지 리롤 도전 과제, 구체 획득 및 아이템 조합이 포함된 8가지 실전 리롤 시나리오, S~D 등급 산정 방식 안내.",
+    "coverLabel": "롤토체스 리롤 연습",
+    "hash": "7piuwm"
   },
   "huong-dan-su-dung-metatft": {
     "title": "MetaTFT 사용 가이드: 티어 리스트, 통계, 팀 빌더 및 롤토체스 도구",

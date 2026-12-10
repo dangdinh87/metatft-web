@@ -163,7 +163,8 @@ function refreshPlayerShop(state: Session, paid: boolean): ActionResult {
   accountForDepartingOffers(state, paid);
   state.player.gold -= price;
   state.metrics.goldSpent += price;
-  state.metrics.rolls++;
+  // "Rolls" are the player's own refreshes; a Reaction round's timed shop turnover is not a roll
+  if (paid) state.metrics.rolls++;
   replacePlayerShop(state);
   return OK;
 }

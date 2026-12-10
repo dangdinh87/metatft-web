@@ -33,6 +33,7 @@ import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { tx } from '../../lib/i18n/tx';
+import { entityMatchesSearchText } from '../../lib/search/fold-search';
 
 export type DbSubTab = 'champions' | 'traits' | 'items' | 'wisps' | 'augments' | 'universe';
 
@@ -273,21 +274,23 @@ const ChampionsTab: React.FC = () => {
   const [traitFilter, setTraitFilter] = useState<string>('ALL');
 
   const list = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    // Accent-insensitive ("bang trom" finds Băng Trộm), nicknames included (lib/search/fold-search.ts)
+    const q = search.trim();
     return playableChampions.filter((c) => {
       if (costFilter !== 'ALL' && c.cost !== costFilter) return false;
       if (traitFilter !== 'ALL' && !c.traits.includes(traitFilter)) return false;
       if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        (c.nameEn && c.nameEn.toLowerCase().includes(q)) ||
-        c.traits.some((tr) => tr.toLowerCase().includes(q)) ||
-        (c.traitsEn && c.traitsEn.some((tr) => tr.toLowerCase().includes(q))) ||
-        c.ability.name.toLowerCase().includes(q) ||
-        (c.ability.nameEn && c.ability.nameEn.toLowerCase().includes(q))
-      );
+      return entityMatchesSearchText(q, c, [
+        locName(c),
+        c.name,
+        c.nameEn,
+        ...c.traits,
+        ...(c.traitsEn ?? []),
+        c.ability.name,
+        c.ability.nameEn,
+      ]);
     });
-  }, [search, costFilter, traitFilter]);
+  }, [search, costFilter, traitFilter, locName]);
 
   return (
     <div className="space-y-3">
@@ -344,8 +347,10 @@ const ChampionsTab: React.FC = () => {
                   </span>
                 </h2>
                 {/* Shop cards (user reference): full-bleed splash, name top-left, solid cost pill
-                    top-right, traits in hexagon badges bottom-left. Flat: no border, no shadow. */}
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
+                    top-right, traits in hexagon badges bottom-left. Flat: no border, no shadow.
+                    Phones: 2 a row (3 from 480px), smaller type, so the page is not one card per
+                    screen line (audit 10/12/2026 P2-22: /champions was 16,941px tall on a phone). */}
+                <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2 sm:gap-3">
                   {[...champs]
                     .sort((x, y) => locName(x).localeCompare(locName(y), lang))
                     .map((c) => (
@@ -353,7 +358,7 @@ const ChampionsTab: React.FC = () => {
                         <EntityLink
                           kind="unit"
                           id={c.apiName}
-                          className="group relative block h-[148px] rounded-[12px] overflow-hidden bg-[#181B22] cursor-pointer outline-none transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-white/60"
+                          className="group relative block h-[148px] max-sm:h-[118px] rounded-[12px] max-sm:rounded-[10px] overflow-hidden bg-[#181B22] cursor-pointer outline-none transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-white/60"
                         >
                           <ChampionImage
                             championId={c.apiName}
@@ -368,22 +373,22 @@ const ChampionsTab: React.FC = () => {
                             className="absolute inset-0"
                             style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.72) 100%)' }}
                           />
-                          <span className="absolute left-3.5 top-2.5 right-16 truncate text-[18px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
+                          <span className="absolute left-3.5 top-2.5 right-16 max-sm:left-2.5 max-sm:top-2 max-sm:right-12 truncate text-[18px] max-sm:text-[15px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
                             {locName(c)}
                           </span>
                           <span
-                            className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[13px] font-bold"
+                            className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 max-sm:right-2 max-sm:top-2 max-sm:h-5 max-sm:pl-1.5 max-sm:pr-2 max-sm:gap-1 rounded-full inline-flex items-center gap-1.5 text-[13px] max-sm:text-[12px] font-bold"
                             style={costFillStyle(c.cost, '#FFFFFF')}
                           >
                             <TftGoldStackIcon className="w-3.5 h-3.5" />
                             {c.cost}
                           </span>
-                          <span className="absolute left-3 bottom-2.5 right-3 flex flex-col gap-1 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
+                          <span className="absolute left-3 bottom-2.5 right-3 max-sm:left-2 max-sm:bottom-2 max-sm:right-2 flex flex-col gap-1 max-sm:gap-0.5 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
                             {c.traits.map((tName) => {
                               const tr = traitByName.get(tName);
                               return (
-                                <span key={tName} className="inline-flex items-center gap-2 text-[13px] font-semibold text-white truncate">
-                                  <TraitHexBadge icon={tr?.icon} className="w-[22px] h-[22px]" />
+                                <span key={tName} className="inline-flex items-center gap-2 max-sm:gap-1.5 text-[13px] max-sm:text-[12px] font-semibold text-white truncate">
+                                  <TraitHexBadge icon={tr?.icon} className="w-[22px] h-[22px] max-sm:w-[18px] max-sm:h-[18px] shrink-0" />
                                   {tr ? locName(tr) : tName}
                                 </span>
                               );
@@ -438,7 +443,7 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
   }, []);
 
   const filteredTraits = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
     const stat = (tr: Trait) => stats.get(tr.apiName);
     const byName = (a: Trait, b: Trait) => locName(a).localeCompare(locName(b), lang);
     const compare: Record<TraitSortKey, (a: Trait, b: Trait) => number> = {
@@ -455,16 +460,8 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
         if (!q) return true;
         const champs = CHAMPS_BY_TRAIT.get(tr.name) || [];
         return (
-          locName(tr).toLowerCase().includes(q) ||
-          tr.name.toLowerCase().includes(q) ||
-          (tr.nameEn && tr.nameEn.toLowerCase().includes(q)) ||
-          locDesc(tr).toLowerCase().includes(q) ||
-          champs.some(
-            (c) =>
-              locName(c).toLowerCase().includes(q) ||
-              c.name.toLowerCase().includes(q) ||
-              (c.nameEn && c.nameEn.toLowerCase().includes(q))
-          )
+          entityMatchesSearchText(q, tr, [locName(tr), tr.name, tr.nameEn, locDesc(tr)]) ||
+          champs.some((c) => entityMatchesSearchText(q, c, [locName(c), c.name, c.nameEn]))
         );
       })
       .sort(compare[sort]);
@@ -778,17 +775,12 @@ const ItemsTab: React.FC = () => {
   const [search, setSearch] = useState('');
 
   const itemList = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
     return tftData.items
       .filter((it) => {
         if (catFilter !== 'ALL' && it.category !== catFilter) return false;
         if (!q) return true;
-        return (
-          it.name.toLowerCase().includes(q) ||
-          (it.nameEn && it.nameEn.toLowerCase().includes(q)) ||
-          it.desc.toLowerCase().includes(q) ||
-          (it.descEn && it.descEn.toLowerCase().includes(q))
-        );
+        return entityMatchesSearchText(q, it, [locName(it), it.name, it.nameEn, it.desc, it.descEn]);
       })
       .sort((a, b) => locName(a).localeCompare(locName(b)));
   }, [catFilter, search, locName]);
@@ -976,21 +968,16 @@ const WispsTab: React.FC = () => {
   const [costBand, setCostBand] = useState<'ALL' | 'LOW' | 'MID' | 'HIGH'>('ALL');
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
     return UNIQUE_WISPS.filter((w) => {
       if (catFilter !== 'ALL' && w.category !== catFilter) return false;
       if (costBand === 'LOW' && w.cost > 1) return false;
       if (costBand === 'MID' && (w.cost < 2 || w.cost > 3)) return false;
       if (costBand === 'HIGH' && w.cost < 4) return false;
       if (!q) return true;
-      return (
-        w.name.toLowerCase().includes(q) ||
-        (w.nameEn && w.nameEn.toLowerCase().includes(q)) ||
-        w.desc.toLowerCase().includes(q) ||
-        (w.descEn && w.descEn.toLowerCase().includes(q))
-      );
+      return entityMatchesSearchText(q, w, [locName(w), w.name, w.nameEn, w.desc, w.descEn]);
     });
-  }, [search, catFilter, costBand]);
+  }, [search, catFilter, costBand, locName]);
 
   const catLabel = (c: string) =>
     c === 'economy'
@@ -1102,17 +1089,12 @@ const AugmentsTab: React.FC = () => {
   const [catFilter, setCatFilter] = useState<string>('ALL');
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = search.trim();
     return UNIQUE_AUGMENTS.filter((a) => {
       if (levelFilter !== 'ALL' && a.tierLevel !== Number(levelFilter)) return false;
       if (catFilter !== 'ALL' && a.category !== catFilter) return false;
       if (!q) return true;
-      return (
-        a.name.toLowerCase().includes(q) ||
-        (a.nameEn && a.nameEn.toLowerCase().includes(q)) ||
-        a.desc.toLowerCase().includes(q) ||
-        (a.descEn && a.descEn.toLowerCase().includes(q))
-      );
+      return entityMatchesSearchText(q, a, [locName(a), a.name, a.nameEn, a.desc, a.descEn]);
     }).sort((a, b) => b.tierLevel - a.tierLevel || locName(a).localeCompare(locName(b)));
   }, [search, levelFilter, catFilter, locName]);
 
@@ -1163,12 +1145,8 @@ const AugmentsTab: React.FC = () => {
 
       <div className="px-4 pb-2 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[11px] text-[#9CA3AF]">
+          {/* Every match is listed (no cap): the old ", hiển thị 120 lõi đầu" note was untrue (audit P3-23) */}
           <Num className="text-[#F3F4F6]">{filtered.length}</Num> {tx('augments', 'lõi')}
-          {filtered.length > 120 && (
-            <span>
-              {tx(', showing the first {n}', ', hiển thị {n} lõi đầu', { n: 120 })}
-            </span>
-          )}
         </span>
       </div>
 

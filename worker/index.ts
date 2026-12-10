@@ -19,7 +19,9 @@ import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-sna
 import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { META_COMPS } from '../src/data/metaComps';
-import { tftData } from '../src/data/gameData';
+import { champById, itemById, resolveCanonicalItemId, tftData, traitById, traitByName } from '../src/data/gameData';
+import { resolveMatchItemId, resolveMatchTraitId, resolveMatchUnitId } from '../src/lib/cdragon/sync';
+import { clientIpKey } from '../src/lib/net/client-ip-key';
 import { bundledStatsObserved, hasObservedSample } from '../src/lib/observed-stats';
 import { loadSetBundles } from '../src/data/set-datasets';
 import { SETS } from '../src/data/set-registry';
@@ -37,16 +39,22 @@ import {
 } from '../src/lib/clustering/meta-engine';
 import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates';
 import { captureTierSnapshot, readTierChangeLog } from '../src/lib/stats/tier-history';
-import { crawlBudgetsForTick, pruneOldMatches, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
+import { crawlBudgetsForTick, pruneOldMatches, readBracketBuiltAt, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { readOffbeatLikeCounts, setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
-import { readApiSnapshot, writeApiSnapshot } from '../src/lib/db/api-snapshots';
+import { readApiSnapshotStrict, type ApiSnapshot } from '../src/lib/db/api-snapshots';
 import { toServerStatusNotices } from '../src/lib/riot/server-status';
 import { handleInsightsRequest, INSIGHTS_PATH } from '../src/lib/stats/insights-api';
 import { readUnitItems } from '../src/lib/stats/insights-store';
 import { countAiAnswersSince, insertAssistantChat, readAssistantChats } from '../src/lib/assistant/assistant-chat-log';
 import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
-import { injectDynamicOgMeta, renderOgCard } from '../src/lib/og/renderOgCard';
+import { acceptedOgTier, injectDynamicOgMeta, normalizeOgShareParams, renderOgCard } from '../src/lib/og/renderOgCard';
+import { bearerMatches, visitorHashSalt } from './admin-auth';
+import { canonicalApiUrl, canonicalPageUrl } from './edge-cache-key';
+import { alertCronProblems, cronProblem, rebuildProblem, RIOT_KEY_REPEAT_MS, riotKeyRejectedProblem, type CronProblem } from './cron-alerts';
+import { computeHealth, type HealthReport } from './health-check';
+import { cspReportOnlyFor } from './csp-report-only';
+import { ladderPlaceholders, shouldSaveLadder } from './ladder-snapshot-policy';
 import {
   setEntityDataProbe,
   buildPageSeo,
@@ -75,10 +83,13 @@ import {
   handleAssistantChat,
   handleAssistantReport,
   isSameOriginRequest,
+  readCappedJson,
   type AssistantHandlerEnv,
 } from '../src/lib/assistant/assistant-api-handlers';
 import { escapeTelegramHtml, sendTelegramMessage } from '../src/lib/assistant/telegram-notify';
 import { formatSplusTelegram, readSplusResult, runDailySplus } from '../src/lib/consensus/daily-splus-job';
+import { pivotFit, slamHolderChampId } from '../src/lib/tools/spot-pivot-fit';
+import { d1AiAnswerBudget } from '../src/lib/assistant/ai-answer-budget';
 import {
   parseRegionCode,
   parseStatsRegion,
@@ -108,10 +119,11 @@ const DEFAULT_PATCH = tftData.patchLabel.match(/\d+\.\d+/)?.[0] ?? `${tftData.se
 
 /**
  * Sync status as served to the public: data-volume counts the UI never shows (ladder size,
- * participant totals) are dropped so they cannot be read from DevTools either.
+ * participant totals) are dropped so they cannot be read from DevTools either, and so is the last crawl
+ * error (audit P3-4: Riot / D1 messages are for the owner, who gets them by Telegram and /api/health).
  */
 function publicSync(sync: MetaSyncStatus): MetaSyncStatus {
-  const { ladderPlayers: _l, participantsSampled: _p, matchesTotal: _t, ...rest } = sync as MetaSyncStatus & {
+  const { ladderPlayers: _l, participantsSampled: _p, matchesTotal: _t, lastError: _e, ...rest } = sync as MetaSyncStatus & {
     ladderPlayers?: number;
     participantsSampled?: number;
     matchesTotal?: number;
@@ -135,6 +147,11 @@ export interface WorkerEnv {
    * endpoint is closed: the 15-min cron does the syncing, and the public must not spend the Riot key.
    */
   ADMIN_SYNC_TOKEN?: string;
+  /**
+   * Salt of the stored visitor hashes (Choncc conversation id, /bai-di like voter): wrangler secret put
+   * CHATLOG_SALT. Unset = ADMIN_SYNC_TOKEN, as before (worker/admin-auth.ts visitorHashSalt).
+   */
+  CHATLOG_SALT?: string;
   /** Stored matches per day across all servers (default DEFAULT_DAILY_MATCH_CAP; D1 write allowance) */
   CRAWL_DAILY_MATCH_CAP?: string;
   GEMINI_API_KEY?: string;
@@ -146,6 +163,8 @@ export interface WorkerEnv {
   VIETAPI_KEY?: string;
   /** VietAPI model override for the news cron (default deepseek-v4-flash) */
   VIETAPI_ARTICLE_MODEL?: string;
+  /** VietAPI model override for Choncc's fallback after Workers AI; comma-separated chain (default deepseek-v4-flash) */
+  VIETAPI_CHAT_MODEL?: string;
   /** Optional chat model override; comma-separated chain (default gemini-3.8-flash → gemini-2.5-flash). */
   GEMINI_CHAT_MODEL?: string;
   /** Cloudflare Workers AI for the assistant (same vars as Anfield Daily; wrangler secret put …). */
@@ -163,8 +182,13 @@ export interface WorkerEnv {
   DISCORD_WEBHOOK_URL?: string;
   /** Cloudflare rate limiting binding for the assistant (wrangler.jsonc `ratelimits`). */
   ASSISTANT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
-  /** Per-IP limit for endpoints that spend the Riot key (profile / leaderboard lookups). */
+  /**
+   * Per-IP (IPv6 /64) limit for endpoints that spend the Riot key or heavy D1 work: ladder misses and
+   * crawler profile reads (`riot:`), filtered /api/tft/stats misses (`stats:`), /api/og renders (`og:`).
+   */
   RIOT_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** Player lookups by visitors (~5 a minute per IP, audit P2-16): each new one costs up to ~22 Riot calls */
+  PLAYER_LOOKUP_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** POST /api/tft/offbeat-likes: per IP, so one script cannot flood the likes table */
   LIKE_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   /** Canonical public origin, e.g. https://example.vn (falls back to the request origin) */
@@ -348,7 +372,7 @@ const DEFAULT_TAG_BY_REGION: Partial<Record<RegionCode, string>> = {
 function validateWorkerRiotId(
   rawRiotId: string,
   fallbackRegion: RegionCode
-): { valid: boolean; gameName: string; tagLine: string; error?: string } {
+): { valid: boolean; gameName: string; tagLine: string; error?: string; tagAssumed?: boolean } {
   // NFC: a Vietnamese name typed with combining marks must match the precomposed one Riot stores
   const trimmed = String(rawRiotId || '').normalize('NFC').trim();
   if (!trimmed || trimmed.length > 44 || /[/\\<>%`\x00-\x1f\x7f]|\.\./.test(trimmed)) {
@@ -364,7 +388,7 @@ function validateWorkerRiotId(
   if (gameName.length < 1 || gameName.length > 24 || !/^[\p{L}\p{N}]{2,8}$/u.test(tagLine)) {
     return { valid: false, gameName: '', tagLine: '', error: 'Định dạng Tên#TAG không hợp lệ.' };
   }
-  return { valid: true, gameName, tagLine };
+  return { valid: true, gameName, tagLine, ...(parts.length === 1 ? { tagAssumed: true } : {}) };
 }
 
 function formatCompsForLang(comps: MetaComp[], lang: 'vi' | 'en'): MetaComp[] {
@@ -402,36 +426,30 @@ function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResul
     }
   }
 
-  const currentSet = new Set(spot.currentChamps);
+  // What the player holds; the match % is min(share of it the comp uses, share of the comp it covers):
+  // the raw score clamped to 99 put every line at 99% from three components on (audit P2-19)
+  const held = {
+    champs: new Set(spot.currentChamps.filter((id) => champMap.has(id))),
+    slams: new Set(candidateSlams.keys()),
+    components: spot.components,
+  };
   const scored = META_COMPS.map((comp) => {
-    let score = 0;
-    const needed: string[] = [];
-    for (const u of comp.units) {
-      if (currentSet.has(u.champId)) score += 28;
-      for (const iid of u.items) {
-        const it = itemMap.get(iid);
-        if (it?.composition.length === 2) needed.push(...it.composition);
-        if (candidateSlams.has(iid)) score += 18;
-      }
-    }
-    const pool = [...spot.components];
-    let compMatches = 0;
-    for (const rc of needed) {
-      const idx = pool.indexOf(rc);
-      if (idx >= 0) {
-        compMatches += 1;
-        pool.splice(idx, 1);
-      }
-    }
-    score += compMatches * 9 + (comp.tier === 'S+' || comp.tier === 'S' ? 8 : comp.tier === 'A' ? 4 : 0);
-    return { comp, score, compMatches };
+    const fit = pivotFit(comp, held, itemMap);
+    const score = fit.baseScore + (comp.tier === 'S+' || comp.tier === 'S' ? 8 : comp.tier === 'A' ? 4 : 0);
+    return { comp, score, compMatches: fit.compMatches, matchScore: fit.matchScore };
   }).sort((a, b) => b.score - a.score || a.comp.avgPlace - b.comp.avgPlace);
 
+  // Each slam goes to the held champion that carries it in the top pivots; else the priciest held one
   const holder =
     spot.currentChamps
       .map((id) => champMap.get(id))
       .filter((x): x is NonNullable<typeof x> => Boolean(x))
       .sort((a, b) => b.cost - a.cost)[0]?.name || 'Tướng giữ đồ tạm 2★';
+  const pivots = scored.slice(0, 3).map((s) => s.comp);
+  const holderOf = (itemApiName: string) => {
+    const id = slamHolderChampId(itemApiName, pivots, held.champs);
+    return (id && champMap.get(id)?.name) || holder;
+  };
 
   const slamRecommendations = Array.from(candidateSlams.values())
     .sort((a, b) => a.item.avgPlace - b.item.avgPlace)
@@ -440,7 +458,7 @@ function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResul
       itemApiName: item.apiName,
       itemName: item.name,
       componentsUsed: pair,
-      holderSuggestion: holder,
+      holderSuggestion: holderOf(item.apiName),
       reason: `Ghép ngay giúp giữ máu tốt${bundledStatsObserved() ? ` (#${item.avgPlace.toFixed(2)} TB)` : ''}.`,
     }));
 
@@ -461,11 +479,12 @@ function computeWorkerSpotHeuristic(req: SpotAnalysisRequest): SpotAnalysisResul
       reason: `Tối ưu kinh tế dựa trên ngưỡng ${spot.hp} HP và ${spot.gold} vàng.`,
     },
     slamRecommendations,
-    pivotLines: scored.slice(0, 3).map(({ comp, score, compMatches }) => ({
+    pivotLines: scored.slice(0, 3).map(({ comp, compMatches, matchScore }) => ({
       compId: comp.id,
       compName: comp.name,
       tier: comp.tier,
-      matchScore: Math.min(99, Math.max(35, Math.round(score))),
+      // 0-99, spot-pivot-fit.ts
+      matchScore,
       reason: `Khớp ${compMatches} mảnh BiS (${comp.playstyle})${hasObservedSample(comp) ? `, Top 4 ${comp.top4Rate}%` : ''}.`,
     })),
   };
@@ -537,7 +556,10 @@ app.use('/api/*', async (c, next) => {
   // Internal flag between the handler and edgeCachedApi, not for the browser
   c.header(NO_EDGE_CACHE_HEADER, undefined);
   if (c.req.path.startsWith('/api/og')) {
-    c.header('Cache-Control', 'public, max-age=86400');
+    // A card for a day; an error (onError's 500, a 429) keeps its own no-store: it used to be stamped
+    // with the day-long header too, and an edge or browser kept the failure (audit P1-1 #4)
+    if (c.res.status === 200) c.header('Cache-Control', `public, max-age=${OG_CARD_CACHE_SECONDS}`);
+    else if (!c.res.headers.get('Cache-Control')) c.header('Cache-Control', 'no-store');
   } else if (cacheable && edgeApiTtlSeconds(c.req.path) !== null) {
     c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   } else if (!c.res.headers.get('Cache-Control')) {
@@ -557,7 +579,8 @@ app.get(`${PROFILE_ICON_PREFIX}:file`, async (c) => {
   const id = /^(\d{1,7})\.jpg$/.exec(c.req.param('file'))?.[1];
   if (!id) return c.text('Not found', 404, { 'Cache-Control': 'public, max-age=3600' });
   const cache = (globalThis.caches as unknown as { default?: Cache } | undefined)?.default;
-  const key = new Request(c.req.url, { method: 'GET' });
+  // Keyed by the icon id alone: a query string (?cb=…) must not store the same picture again (P1-1 #2)
+  const key = new Request(new URL(`${PROFILE_ICON_PREFIX}${id}.jpg`, c.req.url).toString(), { method: 'GET' });
   const hit = cache ? await cache.match(key) : undefined;
   if (hit) return hit;
   const upstream = await fetch(
@@ -575,7 +598,10 @@ app.get(`${PROFILE_ICON_PREFIX}:file`, async (c) => {
   return res;
 });
 
-/** Edge cache (Cache API, keyed by full URL) in front of the aggregated stats and news endpoints. */
+/**
+ * Edge cache (Cache API) in front of the aggregated stats and news endpoints. Keyed by the request URL,
+ * which handleFetch has already reduced to the parameters the handler reads (worker/edge-cache-key.ts).
+ */
 const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next) => {
   const cache = (globalThis.caches as unknown as { default?: Cache } | undefined)?.default;
   const ttl = edgeApiTtlSeconds(c.req.path);
@@ -615,13 +641,15 @@ app.use(OFFBEAT_LIKES_PATH, edgeCachedApi); // GET only: the middleware passes P
 app.get(OFFBEAT_LIKES_PATH, async (c) => c.json(await readOffbeatLikeCounts(createD1Adapter(c.env.DB))));
 app.post(OFFBEAT_LIKES_PATH, async (c) => {
   if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
-  const limiter = c.env.LIKE_RATE_LIMITER;
-  if (limiter && !(await limiter.limit({ key: `like:${workerClientIp(c.req.raw)}` })).success) {
+  if (await overLimit(c.env.LIKE_RATE_LIMITER, `like:${clientIpKey(workerClientIp(c.req.raw))}`)) {
     return c.json({ error: 'too many requests' }, 429, { 'Retry-After': '60' });
   }
+  // The voter hash keys IPv6 by its /64 itself (offbeat-likes.ts); likes stored under the admin-token salt
+  // before CHATLOG_SALT can still be taken back
   const out = await setOffbeatLike(createD1Adapter(c.env.DB), await c.req.json().catch(() => null), {
     ip: workerClientIp(c.req.raw),
-    salt: c.env.ADMIN_SYNC_TOKEN,
+    salt: visitorHashSalt(c.env),
+    legacySalts: [c.env.ADMIN_SYNC_TOKEN],
   });
   return c.json(out.body, out.status as 200);
 });
@@ -695,8 +723,7 @@ app.get('/api/news/midpatch/:slug', async (c) => {
 
 // Runs the auto-article pipeline now (the cron does it hourly). ?key= forces one Riot post.
 app.post('/api/news/sync', async (c) => {
-  const expected = c.env.ADMIN_SYNC_TOKEN;
-  if (!expected || (c.req.header('authorization') || '') !== `Bearer ${expected}`) {
+  if (!(await bearerMatches(c.req.header('authorization'), c.env.ADMIN_SYNC_TOKEN))) {
     return c.json({ error: 'Forbidden' }, 403);
   }
   // ?patch=1: run the Riot patch notes watch + mid-patch sections now (same as the 30-min cron)
@@ -734,11 +761,36 @@ app.get('/api/news/official', async (c) => {
   });
 });
 
+/** Servers + GLOBAL whose default tier list the cron rebuilds (runDataUpkeep) */
+const HEALTH_REGIONS = [...SUPPORTED_REGIONS, 'GLOBAL'] as const;
+/** One health read per isolate (and database binding) per 30 s: monitors and polls can't turn it into D1 load */
+const HEALTH_TTL_MS = 30_000;
+const healthMemo = new WeakMap<object, { at: number; value: HealthReport }>();
+
+async function loadHealth(env: WorkerEnv): Promise<HealthReport> {
+  const hit = healthMemo.get(env.DB);
+  if (hit && Date.now() - hit.at < HEALTH_TTL_MS) return hit.value;
+  const value = await computeHealth(createD1Adapter(env.DB), HEALTH_REGIONS);
+  healthMemo.set(env.DB, { at: Date.now(), value });
+  return value;
+}
+
+// Data health (audit P1-5): newest match, aggregate watermark, oldest default rebuild, Riot key. 200 with
+// `ok` true/false (the deploy smoke test, scripts/ci-smoke.mjs, reads the JSON and only warns on false);
+// `?strict=1` answers 503 when a check fails, for an uptime monitor that only looks at status codes.
+app.get('/api/health', async (c) => {
+  const health = await loadHealth(c.env);
+  const status = !health.ok && c.req.query('strict') === '1' ? 503 : 200;
+  return c.json(health, status, { 'Cache-Control': 'no-store' });
+});
+
+// Status stays 200 while the Worker answers (the deploy smoke test reads it); `ok` is the data health,
+// no longer `true` whatever happened (it was green through the 6-hour crawl outage of 09/12)
 app.get('/api/status', async (c) => {
   const db = createD1Adapter(c.env.DB);
-  const sync = await getMetaSyncStatus(db, 'GLOBAL');
+  const [sync, health] = await Promise.all([getMetaSyncStatus(db, 'GLOBAL'), loadHealth(c.env)]);
   return c.json({
-    ok: true,
+    ok: health.ok,
     liveRiot: Boolean(sanitizeRiotKey(c.env.RIOT_API_KEY)),
     patchLabel: tftData.patchLabel,
     sync: { lastSyncAt: sync.lastSyncAt, isSyncing: sync.isSyncing, patchLabel: sync.patchLabel },
@@ -754,9 +806,7 @@ app.get('/api/tft/sync', async (c) => {
 });
 
 app.post('/api/tft/sync', async (c) => {
-  const expected = c.env.ADMIN_SYNC_TOKEN;
-  const auth = c.req.header('authorization') || '';
-  if (!expected || auth !== `Bearer ${expected}`) {
+  if (!(await bearerMatches(c.req.header('authorization'), c.env.ADMIN_SYNC_TOKEN))) {
     return c.json({ error: 'Forbidden' }, 403);
   }
   const body = (await c.req.json().catch(() => ({}))) as {
@@ -784,14 +834,14 @@ app.post('/api/tft/sync', async (c) => {
 
 /** Admin: today's S+ result (scores + third-party votes; never public). POST re-runs the job now. */
 app.get('/api/tft/splus', async (c) => {
-  if (!c.env.ADMIN_SYNC_TOKEN || c.req.header('authorization') !== `Bearer ${c.env.ADMIN_SYNC_TOKEN}`) {
+  if (!(await bearerMatches(c.req.header('authorization'), c.env.ADMIN_SYNC_TOKEN))) {
     return c.json({ error: 'Forbidden' }, 403);
   }
   return c.json({ ok: true, result: await readSplusResult(createD1Adapter(c.env.DB)) });
 });
 
 app.post('/api/tft/splus', async (c) => {
-  if (!c.env.ADMIN_SYNC_TOKEN || c.req.header('authorization') !== `Bearer ${c.env.ADMIN_SYNC_TOKEN}`) {
+  if (!(await bearerMatches(c.req.header('authorization'), c.env.ADMIN_SYNC_TOKEN))) {
     return c.json({ error: 'Forbidden' }, 403);
   }
   const body = (await c.req.json().catch(() => ({}))) as { notify?: boolean };
@@ -805,8 +855,15 @@ app.get('/api/tft/comps', async (c) => {
   const tier = (c.req.query('tier') || 'AUTO').toUpperCase();
   const lang = c.req.query('lang') === 'en' ? 'en' : 'vi';
   const db = createD1Adapter(c.env.DB);
-  const { comps, sync } = await getClusteredMetaComps(db, { region, tier, lang });
-  return c.json({ comps: formatCompsForLang(comps, lang), sync: publicSync(sync) });
+  const [{ comps, sync }, bracketBuiltAt] = await Promise.all([
+    getClusteredMetaComps(db, { region, tier, lang }),
+    // Per-bracket build times for the rank picker's "old data" marks (P1-6); a failed read just leaves them out
+    readBracketBuiltAt(db, region).catch(() => null),
+  ]);
+  return c.json({
+    comps: formatCompsForLang(comps, lang),
+    sync: { ...publicSync(sync), ...(bracketBuiltAt && Object.keys(bracketBuiltAt).length ? { bracketBuiltAt } : {}) },
+  });
 });
 
 app.get('/api/tft/stats', async (c) => {
@@ -817,17 +874,44 @@ app.get('/api/tft/stats', async (c) => {
   const entityType: StatsEntityType = validTypes.includes(rawType as StatsEntityType)
     ? (rawType as StatsEntityType)
     : 'units';
+  const filters = {
+    withUnit: c.req.query('withUnit') || undefined,
+    withTrait: c.req.query('withTrait') || undefined,
+    withItem: c.req.query('withItem') || undefined,
+  };
+  // A filter re-reads thousands of boards (no precomputed table): only for names this set has, and only
+  // so often per client. Edge-cached answers return before this handler, so they never count.
+  const unknown = unknownStatsFilter(filters);
+  if (unknown) return c.json({ error: `Bộ lọc ${unknown} không có trong dữ liệu mùa này.` }, 400);
+  if (filters.withUnit || filters.withTrait || filters.withItem) {
+    if (await overLimit(c.env.RIOT_RATE_LIMITER, `stats:${clientIpKey(workerClientIp(c.req.raw))}`)) {
+      return c.json({ error: 'Bạn đổi bộ lọc quá nhanh, thử lại sau ít phút.' }, 429, { 'Retry-After': '60' });
+    }
+  }
   const db = createD1Adapter(c.env.DB);
   const { rows, sync } = await computeEntityStats(db, {
     type: entityType,
     region,
-    withUnit: c.req.query('withUnit') || undefined,
-    withTrait: c.req.query('withTrait') || undefined,
-    withItem: c.req.query('withItem') || undefined,
+    ...filters,
     tier: c.req.query('tier') || undefined,
   });
   return c.json({ rows, sync: publicSync(sync) });
 });
+
+/**
+ * Which `with*` filter of /api/tft/stats names nothing in the live set (audit P1-1 #1), resolved the way
+ * the stats engine resolves it (computeEntityStatsFromBoards), or null when all are known. An unknown
+ * value used to read every board for ~4 s and answer `rows: []`.
+ */
+function unknownStatsFilter(f: { withUnit?: string; withTrait?: string; withItem?: string }): string | null {
+  const unit = f.withUnit?.trim();
+  if (unit && (unit.length > 80 || !champById.has(resolveMatchUnitId(unit)))) return 'withUnit';
+  const trait = f.withTrait?.trim();
+  if (trait && (trait.length > 80 || !(traitByName.has(trait) || traitById.has(resolveMatchTraitId(trait))))) return 'withTrait';
+  const item = f.withItem?.trim();
+  if (item && (item.length > 80 || !itemById.has(resolveCanonicalItemId(resolveMatchItemId(item))))) return 'withItem';
+  return null;
+}
 
 // Match-derived insights (item stats per champion, augments by stage, patch impact): one stored-row read each
 app.get(INSIGHTS_PATH, async (c) => {
@@ -846,13 +930,16 @@ async function handleWorkerPlayerLookup(
   if (!region) {
     return {
       status: 400,
-      body: { mode: 'error', error: 'Khu vực không hợp lệ (VN2, KR, NA1, EUW1, OC1, JP1).' },
+      body: { mode: 'error', code: 'invalid', error: 'Khu vực không hợp lệ (VN2, KR, NA1, EUW1, OC1, JP1).' },
     };
   }
   const check = validateWorkerRiotId(rawRiotId || 'YBY1#VN2', region);
   if (!check.valid) {
-    return { status: 400, body: { mode: 'error', error: check.error } };
+    return { status: 400, body: { mode: 'error', code: 'invalid', error: check.error } };
   }
+  // Which Riot ID was asked for: with no '#TAG' typed, the server's default tag was tried (audit P2-17)
+  const riotIdTried = `${check.gameName}#${check.tagLine}`;
+  const tried = { riotIdTried, ...(check.tagAssumed ? { tagAssumed: true } : {}) };
 
   const db = createD1Adapter(env.DB);
   const riotClient = new RiotApiClient({
@@ -871,31 +958,40 @@ async function handleWorkerPlayerLookup(
     );
     return { status: 200, body: res as Record<string, unknown> };
   } catch (err) {
+    // Each failure keeps its own status and `code` (not_found / rate_limited / riot_error / unavailable), so
+    // the page can say which one happened instead of "not found" for all of them
     if (err instanceof RiotApiRateLimitError) {
       return {
         status: 429,
         retryAfter: err.retryAfterSec,
-        body: { mode: 'error', error: err.message, retryAfterSec: err.retryAfterSec },
+        body: { mode: 'error', code: 'rate_limited', error: err.message, retryAfterSec: err.retryAfterSec, ...tried },
+      };
+    }
+    if (err instanceof RiotApiHttpError && err.status === 404) {
+      return {
+        status: 404,
+        body: {
+          mode: 'error',
+          code: 'not_found',
+          error: check.tagAssumed
+            ? `Không tìm thấy "${riotIdTried}" trên ${region}. Bạn chưa nhập #TAG nên máy chủ thử tag mặc định #${check.tagLine}; Riot ID cần đủ Tên#TAG (xem trong client game).`
+            : `Không tìm thấy kỳ thủ "${riotIdTried}" trên ${region}.`,
+          ...tried,
+        },
       };
     }
     if (err instanceof RiotApiHttpError) {
       return {
-        status: err.status === 404 ? 404 : 502,
-        body: {
-          mode: 'error',
-          error:
-            err.status === 404
-              ? `Không tìm thấy kỳ thủ "${check.gameName}#${check.tagLine}" trên ${region}.`
-              : `Lỗi máy chủ Riot ${region} (${err.status}).`,
-        },
+        status: 502,
+        body: { mode: 'error', code: 'riot_error', error: `Lỗi máy chủ Riot ${region} (${err.status}).`, ...tried },
       };
     }
+    // Network or database trouble on our side: a retry later can work, and the message stays generic
+    console.error('[player-lookup]', redactRiotSecrets(err instanceof Error ? err.message : String(err)));
     return {
-      status: 502,
-      body: {
-        mode: 'error',
-        error: redactRiotSecrets(err instanceof Error ? err.message : 'Lỗi kết nối Riot API.'),
-      },
+      status: 503,
+      retryAfter: 30,
+      body: { mode: 'error', code: 'unavailable', error: 'Chưa tải được hồ sơ, thử lại sau ít phút.', ...tried },
     };
   }
 }
@@ -904,17 +1000,35 @@ function workerClientIp(req: Request): string {
   return req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() || 'unknown';
 }
 
+type RateLimiterBinding = { limit(options: { key: string }): Promise<{ success: boolean }> };
+
+/** True when `limiter` refuses one more request under `key`; an unbound limiter (dev, tests) never refuses. */
+async function overLimit(limiter: RateLimiterBinding | undefined, key: string): Promise<boolean> {
+  if (!limiter) return false;
+  return !(await limiter.limit({ key })).success;
+}
+
+/** A visitor's player lookup (profile by Riot ID): the requests that spend Riot calls per new profile */
+function isPlayerLookupPath(path: string): boolean {
+  return path.startsWith('/api/tft/player/') || path === '/api/riot/profile';
+}
+
 // Lookups below spend the shared Riot key (dev key: 100 req / 2 min, shared with the cron), so one
-// scraper must not be able to drain it. Cached profiles still cost a slot — the limit is generous.
+// scraper must not be able to drain it. A visitor's profile lookup costs up to ~22 Riot calls, ~6 of them
+// emptied VN2's share of the key: ~5 a minute per client (P2-16). Crawlers read stored games only
+// (storedOnly, no Riot call) and ladder misses keep the general limit. Keyed by IPv6 /64 (P3-1).
 const riotRateLimit: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next) => {
-  const limiter = c.env.RIOT_RATE_LIMITER;
-  if (limiter) {
-    const { success } = await limiter.limit({ key: `riot:${workerClientIp(c.req.raw)}` });
-    if (!success) {
-      return c.json({ mode: 'error', error: 'Bạn tra cứu quá nhanh, thử lại sau ít phút.', retryAfterSec: 60 }, 429, {
-        'Retry-After': '60',
-      });
-    }
+  const ip = clientIpKey(workerClientIp(c.req.raw));
+  const lookup = isPlayerLookupPath(c.req.path) && !isLikelyBot(c.req.header('User-Agent'));
+  const limited = lookup
+    ? await overLimit(c.env.PLAYER_LOOKUP_RATE_LIMITER ?? c.env.RIOT_RATE_LIMITER, `lookup:${ip}`)
+    : await overLimit(c.env.RIOT_RATE_LIMITER, `riot:${ip}`);
+  if (limited) {
+    return c.json(
+      { mode: 'error', code: 'rate_limited', error: 'Bạn tra cứu quá nhanh, thử lại sau ít phút.', retryAfterSec: 60 },
+      429,
+      { 'Retry-After': '60' }
+    );
   }
   await next();
 };
@@ -948,14 +1062,19 @@ interface LadderSnapshotBody {
   entries: LeaderboardEntry[];
   scope?: 'apex' | 'division';
   empty?: boolean;
+  /** Riot's word on the Challenger call (P2-18); absent in copies saved before 10/12/2026 */
+  challengerFailed?: boolean;
 }
 
 const ladderSnapshotKey = (region: RegionCode) => `leaderboard:${region}`;
 
 /**
  * Builds the ladder from Riot and saves it as the region's snapshot. Names and podium icons already in
- * the previous snapshot are reused, so a refresh only asks Riot for new players. Placeholder names
- * (a name lookup hit the rate limit) are not saved over a complete copy. Returns the fresh ladder.
+ * the previous snapshot are reused, so a refresh only asks Riot for new players. A ladder with placeholder
+ * names (a name lookup hit the rate limit) replaces the stored copy only when that is no better or a few
+ * hours old (ladder-snapshot-policy.ts). The stored copy is read and written with errors surfaced: a failed
+ * read must not look like "no copy" (that let a partial ladder overwrite a complete one), and a failed write
+ * must reach the cron alert instead of vanishing. Returns the fresh ladder.
  */
 async function refreshLadderSnapshot(env: WorkerEnv, region: RegionCode): Promise<RegionLeaderboard> {
   const db = createD1Adapter(env.DB);
@@ -963,20 +1082,40 @@ async function refreshLadderSnapshot(env: WorkerEnv, region: RegionCode): Promis
     apiKey: env.RIOT_API_KEY || '',
     tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
   });
-  const prev = await readApiSnapshot<LadderSnapshotBody>(db, ladderSnapshotKey(region));
+  const prev = await readApiSnapshotStrict<LadderSnapshotBody>(db, ladderSnapshotKey(region));
   if (prev?.body.entries?.length) primeLeaderboardCaches(prev.body.entries, prev.updatedAt);
   const lb = await fetchRegionChallengerLeaderboard(riotClient, region);
   if (lb.mode !== 'live') return lb;
   const entries = lb.entries ?? [];
-  const partial = entries.some((e) => /^(Kỳ Thủ #|Top #)/.test(e.riotId ?? ''));
-  if (!partial || !prev?.body.entries?.length) {
-    await writeApiSnapshot(db, ladderSnapshotKey(region), {
+  const stored = prev ? { entries: prev.body.entries, updatedAt: prev.updatedAt } : null;
+  if (shouldSaveLadder(entries, stored, Date.now(), lb.challengerFailed === true)) {
+    const body: LadderSnapshotBody = {
       entries,
       scope: lb.scope,
       ...(lb.empty ? { empty: true } : {}),
-    } satisfies LadderSnapshotBody);
+      ...(typeof lb.challengerFailed === 'boolean' ? { challengerFailed: lb.challengerFailed } : {}),
+    };
+    await db.execute(
+      `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json, updated_at = excluded.updated_at`,
+      [ladderSnapshotKey(region), JSON.stringify(body), Date.now()]
+    );
   }
   return lb;
+}
+
+/** Servers whose ladder this isolate is rebuilding: a burst of stale views (or a slow cron) starts one */
+const ladderRefreshing = new Set<RegionCode>();
+
+/** refreshLadderSnapshot unless one is already running here for that server (then null). */
+async function refreshLadderOnce(env: WorkerEnv, region: RegionCode): Promise<RegionLeaderboard | null> {
+  if (ladderRefreshing.has(region)) return null;
+  ladderRefreshing.add(region);
+  try {
+    return await refreshLadderSnapshot(env, region);
+  } finally {
+    ladderRefreshing.delete(region);
+  }
 }
 
 app.get('/api/riot/leaderboard', async (c) => {
@@ -984,29 +1123,41 @@ app.get('/api/riot/leaderboard', async (c) => {
   if (!region) return c.json({ mode: 'error', error: 'Khu vực không hợp lệ.' }, 400);
   const db = createD1Adapter(c.env.DB);
   // The server's own copy first (cron keeps VN2 fresh; other servers refresh on demand): a ladder
-  // costs ~45 Riot calls early in a set, far too slow to build on every page view
-  const snap = await readApiSnapshot<LadderSnapshotBody>(db, ladderSnapshotKey(region));
+  // costs ~45 Riot calls early in a set, far too slow to build on every page view. A failed read is a
+  // 503, not "no copy": that would spend those Riot calls on every view while D1 is struggling.
+  let snap: ApiSnapshot<LadderSnapshotBody> | null;
+  try {
+    snap = await readApiSnapshotStrict<LadderSnapshotBody>(db, ladderSnapshotKey(region));
+  } catch (err) {
+    console.error('[ladder] snapshot read', region, err instanceof Error ? err.message : err);
+    return c.json({ mode: 'error', code: 'unavailable', error: 'Chưa tải được BXH, thử lại sau ít phút.' }, 503, {
+      'Retry-After': '30',
+    });
+  }
   const fromSnapshot = (stale: boolean) =>
     c.json({
       mode: 'live',
       entries: snap!.body.entries,
       scope: snap!.body.scope ?? 'apex',
       ...(snap!.body.empty ? { empty: true } : {}),
+      ...(typeof snap!.body.challengerFailed === 'boolean' ? { challengerFailed: snap!.body.challengerFailed } : {}),
       ...(stale ? { stale: true } : {}),
       dataUpdatedAt: snap!.updatedAt,
     });
   if (snap && Array.isArray(snap.body.entries)) {
     if (Date.now() - snap.updatedAt < LADDER_FRESH_MS) return fromSnapshot(false);
-    // Older copy: answer with it now, rebuild in the background (stale-while-revalidate)
-    c.executionCtx.waitUntil(refreshLadderSnapshot(c.env, region).catch(() => undefined));
+    // Older copy: answer with it now, rebuild in the background (stale-while-revalidate), once per isolate
+    c.executionCtx.waitUntil(
+      refreshLadderOnce(c.env, region).catch((err) =>
+        console.error('[ladder] background refresh', region, redactRiotSecrets(err instanceof Error ? err.message : String(err)))
+      )
+    );
     c.header(NO_EDGE_CACHE_HEADER, '1');
     return fromSnapshot(false);
   }
   try {
     const lb = await refreshLadderSnapshot(c.env, region);
-    const partial =
-      lb.mode !== 'live' ||
-      (lb.entries ?? []).some((e: { riotId?: string }) => /^(Kỳ Thủ #|Top #)/.test(e.riotId ?? ''));
+    const partial = lb.mode !== 'live' || ladderPlaceholders(lb.entries) > 0;
     if (partial) c.header(NO_EDGE_CACHE_HEADER, '1');
     return c.json({ ...lb, dataUpdatedAt: Date.now() });
   } catch (err) {
@@ -1098,6 +1249,8 @@ function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown
     },
     geminiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_CHAT_MODEL,
+    // Behind Workers AI in place of Gemini once VIETAPI_KEY is set (P2-26); unset = Gemini, as before
+    vietapi: env.VIETAPI_KEY?.trim() ? { key: env.VIETAPI_KEY, model: env.VIETAPI_CHAT_MODEL } : undefined,
     telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
     // The SSR server reuses the memoized SEO context; any other region reads its own tier list
     loadComps: async (region) =>
@@ -1108,33 +1261,41 @@ function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown
     // 60 s per-isolate memo as the SSR stats, under its own region key
     loadAugmentStats: async () => (await loadEntityStatRows(env, 'augments', 'GLOBAL')) ?? [],
     loadUnitItems: (unitId) => readUnitItems(createD1Adapter(env.DB), 'GLOBAL', DEFAULT_RANK_BRACKET, unitId),
-    // Written after the answer has streamed; waitUntil keeps the Worker alive for the D1 insert
+    // Written after the answer has streamed; waitUntil keeps the Worker alive for the D1 insert, and the
+    // returned promise lets the handler release the answer's budget reservation only after it (P1-8)
     logChat: ctx
-      ? (entry) =>
-          ctx.waitUntil(
-            insertAssistantChat(createD1Adapter(env.DB), entry).catch((err) =>
-              console.warn('[assistant] chat log failed:', err instanceof Error ? err.message : err)
-            )
-          )
+      ? (entry) => {
+          const write = insertAssistantChat(createD1Adapter(env.DB), entry).catch((err) =>
+            console.warn('[assistant] chat log failed:', err instanceof Error ? err.message : err)
+          );
+          ctx.waitUntil(write);
+          return write;
+        }
       : undefined,
-    chatLogSalt: env.ADMIN_SYNC_TOKEN,
+    // Its own secret when set (P0-2): the admin token no longer doubles as the salt of the conversation ids
+    chatLogSalt: visitorHashSalt(env),
     countAiAnswersSince: (sinceMs) => countAiAnswersSince(createD1Adapter(env.DB), sinceMs),
+    // The day's answer is held in D1 before any model call, across isolates (P1-8)
+    reserveAiAnswer: d1AiAnswerBudget(createD1Adapter(env.DB), ctx ? (work) => ctx.waitUntil(work) : undefined),
   };
 }
 
 app.post('/api/assistant/chat', async (c) => {
   if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ error: 'forbidden' }, 403);
-  const body = await c.req.json().catch(() => null);
+  // Bodies over 32 KB are refused before parsing (P1-8); the handler checks the parsed turns again
+  const read = await readCappedJson(c.req.raw);
+  if (!read.ok) return c.json({ error: read.status === 413 ? 'input_too_long' : 'bad_request' }, read.status);
   return handleAssistantChat(
-    body,
-    { ip: workerClientIp(c.req.raw), signal: c.req.raw.signal },
+    read.body,
+    // One client per IPv6 /64 for the assistant's limits and conversation id too (P3-1)
+    { ip: clientIpKey(workerClientIp(c.req.raw)), signal: c.req.raw.signal },
     assistantEnv(c.env, c.executionCtx)
   );
 });
 
 /** Choncc chat log for the owner: GET ?days=7&limit=200 (newest first), Bearer ADMIN_SYNC_TOKEN. */
 app.get('/api/admin/assistant-chats', async (c) => {
-  if (!c.env.ADMIN_SYNC_TOKEN || c.req.header('authorization') !== `Bearer ${c.env.ADMIN_SYNC_TOKEN}`) {
+  if (!(await bearerMatches(c.req.header('authorization'), c.env.ADMIN_SYNC_TOKEN))) {
     return c.json({ error: 'Forbidden' }, 403);
   }
   const days = Math.min(90, Math.max(0.01, Number(c.req.query('days')) || 7));
@@ -1148,7 +1309,7 @@ app.post('/api/assistant/report', async (c) => {
   return handleAssistantReport(
     body,
     {
-      ip: workerClientIp(c.req.raw),
+      ip: clientIpKey(workerClientIp(c.req.raw)),
       userAgent: c.req.header('User-Agent'),
       siteOrigin: resolveSiteOrigin(c.env, c.req.url),
     },
@@ -1158,18 +1319,20 @@ app.post('/api/assistant/report', async (c) => {
 
 // In-app share cards (comp / team builder "download image"). Page HTML no longer points og:image
 // here — every page uses /brand/og-default.jpg. Rendering costs ~1 s of resvg CPU, so params are
-// normalized + clamped into an edge-cache key and identical cards render once per day.
+// normalized into an edge-cache key (an unknown tier, a build that is not a board, a title without a valid
+// build are dropped: renderOgCard.ts normalizeOgShareParams) and identical cards render once per day. A
+// render (cache miss) counts against the per-client limit; cached cards don't.
 const OG_CARD_CACHE_SECONDS = 86_400;
-const clampText = (v: string | undefined, max: number) => (v ? v.trim().slice(0, max) || undefined : undefined);
 
 app.get('/api/og', async (c) => {
   const q = (k: string) => c.req.query(k);
   const statsRegion = parseStatsRegion(q('region')) || 'GLOBAL';
+  const share = normalizeOgShareParams({ compId: q('compId') || q('comp'), build: q('build'), title: q('title') });
   const params = {
-    compId: clampText(q('compId') || q('comp'), 64),
-    build: clampText(q('build'), 600),
-    title: clampText(q('title'), 60),
-    tier: clampText(q('tier'), 4),
+    compId: share.compId,
+    build: share.build,
+    title: share.title,
+    tier: acceptedOgTier(q('tier')),
     patch: /^\d{1,2}\.\d{1,2}$/.test(q('patch') || '') ? (q('patch') as string) : DEFAULT_PATCH,
     lang: q('lang') === 'en' ? ('en' as const) : ('vi' as const),
     format: q('format') === 'svg' ? ('svg' as const) : ('png' as const),
@@ -1183,6 +1346,9 @@ app.get('/api/og', async (c) => {
   const hit = cache ? await cache.match(cacheKey) : undefined;
   // Rewrapped: the /api/* middleware sets headers on whatever this returns
   if (hit) return new Response(hit.body, hit);
+  if (await overLimit(c.env.RIOT_RATE_LIMITER, `og:${clientIpKey(workerClientIp(c.req.raw))}`)) {
+    return c.json({ error: 'Bạn tạo ảnh quá nhanh, thử lại sau ít phút.' }, 429, { 'Retry-After': '60', 'Cache-Control': 'no-store' });
+  }
 
   const db = createD1Adapter(c.env.DB);
   const { comps } = await getClusteredMetaComps(db, { region: statsRegion });
@@ -1358,7 +1524,10 @@ async function renderSeoPage(
   // shell untouched, and without it the old rendering stayed cached.
   const shellRes = await env.ASSETS.fetch(new Request(new URL('/', reqUrl).toString(), { method: 'GET' }));
   const buildTag = `${shellRes.headers.get('etag') || ''}${env.CF_VERSION_METADATA?.id || ''}`.replace(/[^A-Za-z0-9]/g, '');
-  const cacheUrl = new URL(reqUrl);
+  // Rendered from, and cached under, the path + the few parameters a server render reads (P1-1 #2):
+  // utm_*, fbclid, zarsrc or a cache buster no longer make (and store for a day) another copy
+  const pageUrl = canonicalPageUrl(reqUrl, parseSitePath(reqUrl.pathname)?.detail?.kind === 'comp');
+  const cacheUrl = new URL(pageUrl);
   cacheUrl.searchParams.set('__build', buildTag);
   const cache = getEdgeCache();
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
@@ -1371,8 +1540,8 @@ async function renderSeoPage(
         seoRefreshing.add(cacheKey.url);
         // Fresh shell response: this one's body is unread but belongs to the visitor's request
         const refresh = env.ASSETS.fetch(new Request(new URL('/', reqUrl).toString(), { method: 'GET' }))
-          .then((shell) => renderSeoMiss(env, cacheKey, new URL(reqUrl), shell, cache))
-          .catch(() => undefined)
+          .then((shell) => renderSeoMiss(env, cacheKey, new URL(pageUrl), shell, cache))
+          .catch((err) => console.error('[ssr] background render', err instanceof Error ? err.message : err))
           .finally(() => seoRefreshing.delete(cacheKey.url));
         ctx.waitUntil(refresh);
       }
@@ -1381,7 +1550,7 @@ async function renderSeoPage(
     }
   }
 
-  const response = await renderSeoMiss(env, request, reqUrl, shellRes, request.method === 'GET' ? cache : null, cacheKey);
+  const response = await renderSeoMiss(env, request, pageUrl, shellRes, request.method === 'GET' ? cache : null, cacheKey);
   // Redirects and 503s keep their own headers, as before
   return (response.headers.get('content-type') || '').startsWith('text/html') ? withBrowserHtmlCaching(response, request) : response;
 }
@@ -1483,6 +1652,8 @@ async function renderSeoMiss(
     status: seo.status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
+      // Stored with the page, so cached copies carry it too (worker/csp-report-only.ts, audit P3-5)
+      'Content-Security-Policy-Report-Only': await cspReportOnlyFor(shellRes.headers.get('etag') || '', shellHtml),
       // Edge copy lives s-maxage (fresh for SEO_CACHE_TTL_SECONDS, then served stale while it
       // re-renders); max-age=0 so the zone's Browser Cache TTL can't stretch it
       'Cache-Control': `public, max-age=0, s-maxage=${SEO_CACHE_STALE_SECONDS}`,
@@ -1548,8 +1719,10 @@ const SECURITY_HEADERS: Record<string, string> = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-  // No script/style allow-list (the app loads CDragon art, fonts, analytics-free); this blocks
-  // framing, plugin objects and <base> hijacks, and upgrades stray http:// subresources.
+  // No script/style allow-list here: the app loads CDragon / Data Dragon art, self-hosted fonts and Google
+  // Analytics (gtag.js). The script allow-list it would enforce is sent report-only on pages first
+  // (worker/csp-report-only.ts). This one blocks framing, plugin objects and <base> hijacks, and upgrades
+  // stray http:// subresources.
   'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests",
 };
 
@@ -1586,6 +1759,12 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx: unknown): Prom
     return Response.redirect(url.toString(), 301);
   }
   if (url.pathname.startsWith('/assets/')) return serveHashedAsset(request, env);
+  // Edge-cached GET APIs answer (and are cached) under a URL holding only what their handler reads
+  // (worker/edge-cache-key.ts): junk parameters no longer make a miss and a stored copy each (P1-1 #2)
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const canonical = url.pathname.startsWith('/api/') ? canonicalApiUrl(url) : null;
+    if (canonical && canonical.href !== url.href) request = new Request(canonical.href, request);
+  }
   const res = await app.fetch(request, env, ctx as never);
   // Upgrade / opaque responses can't be rewrapped
   if (res.status === 101 || res.webSocket) return res;
@@ -1612,75 +1791,18 @@ export default {
     env: WorkerEnv,
     ctx: ExecutionContextLike
   ): void {
-    // News runs on its own promise: a slow or dead match crawl must not delay new articles
-    const tickSlot = Math.floor((controller.scheduledTime || Date.now()) / CRON_TICK_MS);
+    const now = controller.scheduledTime || Date.now();
+    const tickSlot = Math.floor(now / CRON_TICK_MS);
     const slowTick = tickSlot % SLOW_JOB_EVERY_TICKS === 0;
     // News is hourly (Định 09/12/2026: "dễ gì có 1 bài news mới"): Riot posts a few times per two-week
     // patch, and every patch notes watch is ~25 requests to Riot's site (~18k/month hourly vs ~108k
     // every 10 minutes). A new post or mid-patch shows up within the hour.
     const newsTick = tickSlot % NEWS_EVERY_TICKS === 0;
-    // Riot patch notes in every locale + mid-patch (B/C patch) sections for /news: Telegram to the owner, own
-    // promise; model calls happen only when there is work
-    if (newsTick) ctx.waitUntil(
-      runPatchNotesCron(createD1Adapter(env.DB), {
-        llm: articleLlm(env),
-        siteOrigin: env.SITE_URL || 'https://metatft.cc',
-        notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
-      }).catch(() => undefined)
-    );
-    if (newsTick) ctx.waitUntil(
-      runAutoNewsPipeline(createD1Adapter(env.DB), { llm: articleLlm(env) })
-        .then((result) => notifyAutoNews(env, result))
-        .catch(() => undefined)
-        // Then a few translations of the newest auto articles (all site languages over a few runs; 4 an hour
-        // keeps the pace of the former 2 per half hour). Not more: a job can take up to 4 tries of 240 s,
-        // and this chain already runs after the article writer. A language given up on goes to Telegram.
-        .then(() =>
-          runAutoTranslationStep(createD1Adapter(env.DB), {
-            llm: articleLlm(env),
-            maxJobs: 4,
-            notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
-          })
-        )
-        .catch(() => undefined)
-    );
-    ctx.waitUntil(
-      (async () => {
-        const key = sanitizeRiotKey(env.RIOT_API_KEY);
-        if (!key) return;
-        const db = createD1Adapter(env.DB);
-        const riotClient = new RiotApiClient({
-          apiKey: key,
-          tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
-          // A cron tick can afford to wait out Riot's 2-minute window instead of giving up after 8s
-          maxQueueWaitMs: 30_000,
-        });
-        // Crawl paced by a daily match cap (D1 write allowance), spread over the day's ticks and split
-        // by server share; rebuilds, running totals and retention follow (src/lib/stats/data-pipeline-tick.ts)
-        const now = controller.scheduledTime || Date.now();
-        const slot = Math.floor(now / CRON_TICK_MS);
-        const dailyCap = Math.max(0, Number(env.CRAWL_DAILY_MATCH_CAP) || DEFAULT_DAILY_MATCH_CAP);
-        const { budgets, today } = await crawlBudgetsForTick(db, now, dailyCap, CRON_TICK_MS);
-        let added = 0;
-        const problems: string[] = [];
-        // One server failing (Riot outage, D1 hiccup) must not skip the others
-        for (const [region, regionBudget] of budgets) {
-          try {
-            const res = await syncRegionMatches(db, riotClient, region, regionBudget, { rebuild: false });
-            added += res.addedMatches;
-            const stop = res.sync.lastError || '';
-            if (/key rejected/i.test(stop)) problems.push(`${region}: ${stop}`);
-          } catch (err) {
-            problems.push(`${region}: ${redactRiotSecrets(err instanceof Error ? err.message : String(err))}`);
-          }
-        }
-        await recordCrawledMatches(db, now, added, today).catch(() => undefined);
-        problems.push(...(await runDataUpkeep(db, now)));
-        await alertCronProblems(env, slot, problems);
-      })()
-    );
+    // News runs on its own promise: a slow or dead match crawl must not delay new articles
+    if (newsTick) ctx.waitUntil(runNewsCron(env, now));
+    ctx.waitUntil(runCrawlTick(env, now));
     // Rank history + channel posts: independent of the crawl, and a failure here never reaches it
-    ctx.waitUntil(runCronExtras(env, controller.scheduledTime || Date.now(), slowTick));
+    ctx.waitUntil(runCronExtras(env, now, slowTick));
   },
 };
 
@@ -1690,6 +1812,8 @@ const CRON_TICK_MS = 10 * 60_000;
 const SLOW_JOB_EVERY_TICKS = 3;
 /** News cron (Riot patch notes watch, auto articles, translations): every 6th tick = hourly */
 const NEWS_EVERY_TICKS = 6;
+/** Ticks per hour: hourly jobs, and the hourly fallback of alerts whose dedupe mark D1 refused */
+const TICKS_PER_HOUR = Math.max(1, Math.round(3_600_000 / CRON_TICK_MS));
 /**
  * Stored matches per day across all servers. ~18 written rows each (+~16 when retention deletes it after
  * 7 days) plus scheduled rebuilds keeps D1 near 2/3 of its 50M rows/month allowance; 7 days × 25k matches
@@ -1697,53 +1821,179 @@ const NEWS_EVERY_TICKS = 6;
  */
 const DEFAULT_DAILY_MATCH_CAP = 25_000;
 
+const telegramOwner = (env: WorkerEnv) => ({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID });
+
+/**
+ * Handler for a failed cron step (audit P1-5): logged to Workers Logs with the step name and, when the
+ * tick collects problems, added to that tick's alert. Used where `.catch(() => …)` used to drop the error;
+ * the step's caller carries on exactly as before.
+ */
+function cronStepFailed(step: string, problems?: CronProblem[]): (err: unknown) => void {
+  return (err) => {
+    const message = redactRiotSecrets(err instanceof Error ? err.message : String(err));
+    console.error(`[${step}]`, message);
+    problems?.push(cronProblem(`${step}: ${message}`));
+  };
+}
+
+/** Telegram alert for this tick's new problems (worker/cron-alerts.ts: first occurrence, deduped in D1) */
+async function sendCronAlerts(env: WorkerEnv, db: ReturnType<typeof createD1Adapter>, nowMs: number, problems: CronProblem[]): Promise<void> {
+  if (problems.length === 0) return;
+  await alertCronProblems({
+    db,
+    telegram: telegramOwner(env),
+    problems,
+    nowMs,
+    hourlySlot: Math.floor(nowMs / CRON_TICK_MS) % TICKS_PER_HOUR === 0,
+  });
+}
+
+/**
+ * Riot patch notes in every locale + mid-patch (B/C patch) sections for /news (Telegram to the owner), and
+ * the auto-article writer followed by a few translations: two chains side by side, model calls only when
+ * there is work. A chain that throws is logged and alerted; the other one is unaffected.
+ */
+async function runNewsCron(env: WorkerEnv, now: number): Promise<void> {
+  const problems: CronProblem[] = [];
+  const notify = (html: string) => sendTelegramMessage(telegramOwner(env), html);
+  await Promise.all([
+    runPatchNotesCron(createD1Adapter(env.DB), {
+      llm: articleLlm(env),
+      siteOrigin: env.SITE_URL || 'https://metatft.cc',
+      notify,
+    }).catch(cronStepFailed('patch notes', problems)),
+    runAutoNewsPipeline(createD1Adapter(env.DB), { llm: articleLlm(env) })
+      .then((result) => notifyAutoNews(env, result))
+      .catch(cronStepFailed('auto news', problems))
+      // Then a few translations of the newest auto articles (all site languages over a few runs; 4 an hour
+      // keeps the pace of the former 2 per half hour). Not more: a job can take up to 4 tries of 240 s,
+      // and this chain already runs after the article writer. A language given up on goes to Telegram.
+      .then(() => runAutoTranslationStep(createD1Adapter(env.DB), { llm: articleLlm(env), maxJobs: 4, notify }))
+      .catch(cronStepFailed('translations', problems)),
+  ]);
+  await sendCronAlerts(env, createD1Adapter(env.DB), now, problems);
+}
+
+/**
+ * Crawl paced by a daily match cap (D1 write allowance), spread over the day's ticks and split by server
+ * share; running totals, retention and rebuilds follow (src/lib/stats/data-pipeline-tick.ts). Problems go
+ * to Telegram on the tick that first sees them, a rejected Riot key included (P0-1: the dead dev key of
+ * 09/12 was reported 5 hours late).
+ */
+async function runCrawlTick(env: WorkerEnv, now: number): Promise<void> {
+  const db = createD1Adapter(env.DB);
+  const key = sanitizeRiotKey(env.RIOT_API_KEY);
+  if (!key) {
+    // Nothing crawls (and nothing below runs, as before): say so instead of going quiet
+    await sendCronAlerts(env, db, now, [
+      cronProblem('RIOT_API_KEY chưa đặt hoặc sai định dạng: crawl, tra cứu kỳ thủ và BXH không chạy. Gõ riotkey để đặt lại.', {
+        key: 'riot-key-missing',
+        repeatMs: RIOT_KEY_REPEAT_MS,
+      }),
+    ]);
+    return;
+  }
+  const riotClient = new RiotApiClient({
+    apiKey: key,
+    tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
+    // A cron tick can afford to wait out Riot's 2-minute window instead of giving up after 8s
+    maxQueueWaitMs: 30_000,
+  });
+  const problems: CronProblem[] = [];
+  const dailyCap = Math.max(0, Number(env.CRAWL_DAILY_MATCH_CAP) || DEFAULT_DAILY_MATCH_CAP);
+  let plan: Awaited<ReturnType<typeof crawlBudgetsForTick>> = { budgets: [], today: 0 };
+  try {
+    plan = await crawlBudgetsForTick(db, now, dailyCap, CRON_TICK_MS);
+  } catch (err) {
+    cronStepFailed('crawl budget', problems)(err);
+  }
+  let added = 0;
+  const keyRejected: string[] = [];
+  let keyStatus = '';
+  // One server failing (Riot outage, D1 hiccup) must not skip the others
+  for (const [region, regionBudget] of plan.budgets) {
+    try {
+      const res = await syncRegionMatches(db, riotClient, region, regionBudget, { rebuild: false });
+      added += res.addedMatches;
+      const stop = res.sync.lastError || '';
+      if (/key rejected/i.test(stop)) {
+        keyRejected.push(region);
+        keyStatus ||= /HTTP (\d{3})/.exec(stop)?.[1] ?? '401';
+      } else if (stop && !/rate limit/i.test(stop)) {
+        // Any other stop (a D1 error mid-crawl, an unexpected Riot answer) used to stay silent. The rate
+        // limit is the normal end of a busy tick.
+        problems.push(cronProblem(`${region} crawl: ${redactRiotSecrets(stop)}`));
+      }
+    } catch (err) {
+      cronStepFailed(`${region} crawl`, problems)(err);
+    }
+  }
+  if (keyRejected.length > 0) problems.unshift(riotKeyRejectedProblem(keyRejected, keyStatus));
+  await recordCrawledMatches(db, now, added, plan.today).catch(cronStepFailed('crawl-day counter', problems));
+  problems.push(...(await runDataUpkeep(db, now)));
+  await sendCronAlerts(env, db, now, problems);
+}
+
 /** Running totals, scheduled rebuilds and retention — each step isolated so one failing never skips the rest */
-async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number): Promise<string[]> {
-  await foldNewMatchesIntoDayStats(db).catch(() => 0);
+async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number): Promise<CronProblem[]> {
+  const problems: CronProblem[] = [];
+  // A failed fold leaves the tier list totals behind (it catches up later): reported, no longer swallowed
+  await foldNewMatchesIntoDayStats(db).catch(cronStepFailed('aggregate fold', problems));
   // Retention before the rebuilds: it is small and bounded, while a rebuild can run for minutes and get cut
   // off with the rest of the tick. After them it was skipped often enough that raw payloads 4 days old
   // were still stored on 08/12 (it keeps 3), and its errors were swallowed.
-  const pruneProblem = await pruneOldMatches(db, now).then(
-    () => null,
-    (err: unknown) => `retention: ${err instanceof Error ? err.message : String(err)}`
-  );
-  // Stale tier lists (with the last rebuild error) go into the 6-hourly cron alert instead of vanishing
-  const problems = await runRebuildSchedule(db, [...SUPPORTED_REGIONS, 'GLOBAL'], now, (region, bracket) =>
+  await pruneOldMatches(db, now).catch(cronStepFailed('retention', problems));
+  // Stale tier lists (with the last rebuild error) go into the cron alert instead of vanishing
+  const rebuildProblems = await runRebuildSchedule(db, [...SUPPORTED_REGIONS, 'GLOBAL'], now, (region, bracket) =>
     rebuildRegionAnalytics(db, region, bracket)
   )
     // Plus the scheduler's own breakdowns (state not read/saved, a rebuild cut off): those stopped every
     // rebuild for 10 hours on 07-08/12 without a word. One-off rebuild errors stay out (they retry)
     .then((r) => [...r.stale, ...r.failed.filter((f) => /rebuild-state|cut off/.test(f))])
-    .catch((err) => [`rebuild schedule: ${err instanceof Error ? err.message : String(err)}`]);
-  return pruneProblem ? [pruneProblem, ...problems] : problems;
+    .catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error('[rebuild schedule]', message);
+      return [`rebuild schedule: ${message}`];
+    });
+  // Keyed on the line's head: the hours, try counts and the error text change from tick to tick
+  problems.push(...rebuildProblems.map((text) => rebuildProblem(text)));
+  return problems;
 }
 
 /**
  * Appended cron step. Snapshots Master+ ladder standings into rank_snapshots (no Riot calls), then
  * posts new articles / the weekly top comps to Telegram + Discord when those secrets are set.
- * Each part is isolated so one failing never skips the other, and nothing here can throw.
+ * Each part is isolated so one failing never skips the other, and nothing here can throw; a failing part
+ * is logged and alerted (the VN ladder refresh included, audit P2-18).
  */
 async function runCronExtras(env: WorkerEnv, scheduledTime: number, slowTick: boolean): Promise<void> {
-  await remindRiotKeyExpiry(env, scheduledTime).catch(() => undefined);
+  const problems: CronProblem[] = [];
+  await remindRiotKeyExpiry(env, scheduledTime).catch(cronStepFailed('riot key reminder'));
   const db = createD1Adapter(env.DB);
   // Hourly is plenty: roster rows only change every ~6h, and the copy scans the roster tables
-  if (Math.floor(scheduledTime / CRON_TICK_MS) % Math.max(1, Math.round(3_600_000 / CRON_TICK_MS)) === 0) {
-    await snapshotCrawlRoster(db).catch(() => 0);
+  if (Math.floor(scheduledTime / CRON_TICK_MS) % TICKS_PER_HOUR === 0) {
+    await snapshotCrawlRoster(db).catch(cronStepFailed('rank snapshots', problems));
   }
   // Channel posts and the VN ladder copy keep their 30-minute rhythm
-  if (slowTick) await runDistribution(db, env, scheduledTime).catch(() => undefined);
+  if (slowTick) await runDistribution(db, env, scheduledTime).catch(cronStepFailed('channel posts', problems));
   // The sitemap's player list: a ~9 s scan of player_games, rebuilt here once it is 3 h old so no page
   // request runs it; a failed scan keeps the previous list and the next slow tick tries again
-  if (slowTick) await refreshIndexablePlayers(db, scheduledTime).catch(() => false);
+  if (slowTick) await refreshIndexablePlayers(db, scheduledTime).catch(cronStepFailed('sitemap players', problems));
   // Daily S+ pick at 06:00 Vietnam time (23:00 UTC tick): our numbers + public tier-list consensus
   const at = new Date(scheduledTime);
   // ...and again at 18:00 (site tiers nudge ours twice a day; Telegram only in the morning)
   const firstTickOfHour = at.getUTCMinutes() < CRON_TICK_MS / 60_000;
   if (firstTickOfHour && (at.getUTCHours() === 23 || at.getUTCHours() === 11)) {
-    await runDailySplusAndNotify(env, at.getUTCHours() === 23).catch(() => undefined);
+    await runDailySplusAndNotify(env, at.getUTCHours() === 23).catch(cronStepFailed('daily S+', problems));
   }
-  // Keep the Vietnam ladder ready so /leaderboards opens instantly (other servers refresh on demand)
-  if (slowTick) await refreshLadderSnapshot(env, 'VN2').catch(() => undefined);
+  // Keep the Vietnam ladder ready so /leaderboards opens instantly (other servers refresh on demand).
+  // Its failures used to vanish while the page said "updated 7 hours ago"
+  if (slowTick) {
+    const ladder = await refreshLadderOnce(env, 'VN2').catch(cronStepFailed('BXH VN2', problems));
+    // The ladder then starts at Grandmaster and the page says Challenger did not load (P2-18)
+    if (ladder?.challengerFailed) problems.push(cronProblem('BXH VN2: Riot không trả bậc Thách Đấu, bảng bắt đầu từ Đại Cao Thủ'));
+  }
+  await sendCronAlerts(env, db, scheduledTime, problems);
 }
 
 /** Daily S+ job over the pooled (all servers) tier list; Telegram summary when asked */
@@ -1754,15 +2004,15 @@ async function runDailySplusAndNotify(env: WorkerEnv, notify: boolean) {
   // Morning run: snapshot every server's tier list (after today's S+ and site nudges) for the up/down arrows
   if (notify) {
     for (const region of [...SUPPORTED_REGIONS, 'GLOBAL'] as const) {
-      const { comps: list } = await getClusteredMetaComps(db, { region }).catch(() => ({ comps: [] as MetaComp[] }));
-      if (list.length > 0) await captureTierSnapshot(db, region, list).catch(() => undefined);
+      const { comps: list } = await getClusteredMetaComps(db, { region }).catch((err: unknown) => {
+        cronStepFailed(`tier snapshot ${region}`)(err);
+        return { comps: [] as MetaComp[] };
+      });
+      if (list.length > 0) await captureTierSnapshot(db, region, list).catch(cronStepFailed(`tier snapshot ${region}`));
     }
   }
   if (notify) {
-    await sendTelegramMessage(
-      { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
-      formatSplusTelegram(result, env.SITE_URL || 'https://metatft.cc')
-    ).catch(() => false);
+    await sendTelegramMessage(telegramOwner(env), formatSplusTelegram(result, env.SITE_URL || 'https://metatft.cc')).catch(() => false);
   }
   return result;
 }
@@ -1801,16 +2051,4 @@ async function notifyAutoNews(env: WorkerEnv, result: AutoNewsResult): Promise<v
       ? `<b>metatft.cc: bài mới tự động</b>\n${escapeTelegramHtml(result.title || '')}\n${origin}/news/${result.slug}`
       : `<b>metatft.cc: chưa viết được bài</b>\n${escapeTelegramHtml(result.title || result.riotKey || '')}\n${escapeTelegramHtml((result.error || '').slice(0, 300))}`;
   await sendTelegramMessage(cfg, html).catch(() => false);
-}
-
-/**
- * Telegram ping when the crawl is broken (expired dev key, a server throwing). Throttled to the
- * first tick of every 3-hour block so a dead key doesn't page every 15 minutes.
- */
-async function alertCronProblems(env: WorkerEnv, slot: number, problems: string[]): Promise<void> {
-  // At most one alert every 6 hours
-  if (problems.length === 0 || slot % Math.round((6 * 3_600_000) / CRON_TICK_MS) !== 0) return;
-  const cfg = { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID };
-  const body = problems.map((p) => `• ${escapeTelegramHtml(p.slice(0, 300))}`).join('\n');
-  await sendTelegramMessage(cfg, `<b>metatft.cc cron</b>\n${body}`).catch(() => false);
 }

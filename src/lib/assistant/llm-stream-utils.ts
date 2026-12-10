@@ -98,6 +98,9 @@ export async function fetchWithHeadersTimeout(
   }
 }
 
+/** Appended when the provider's connection dies mid-answer */
+export const CUT_MARK = ' …';
+
 /**
  * Turns an SSE body into a UTF-8 text stream; `extract` pulls the text out of each JSON event.
  * `isFinal` marks the last event (e.g. OpenAI `finish_reason`): the stream closes right there
@@ -181,9 +184,12 @@ export function sseToTextStream(
           if (enqueuedCount !== enqueuedBefore) return;
         }
       } catch (err) {
-        // The socket died after the answer was already flowing: keep what arrived, end cleanly
-        if (emittedAny) controller.close();
-        else controller.error(err);
+        // The socket died after the answer was already flowing: keep what arrived and end cleanly, with
+        // a trailing "…" so the cut answer does not read as a finished one (audit P3-20)
+        if (emittedAny) {
+          controller.enqueue(encoder.encode(CUT_MARK));
+          controller.close();
+        } else controller.error(err);
       }
     },
     cancel(reason) {

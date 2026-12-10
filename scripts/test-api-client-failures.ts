@@ -9,6 +9,7 @@ import {
   failureOfStatus,
   fetchEntityStats,
   fetchMetaComps,
+  fetchRiotLeaderboard,
   fetchRiotProfile,
   fetchTftPlayer,
   getPendingDataRequests,
@@ -118,6 +119,25 @@ test('stats: empty rows from the server are "not enough games"; a 503 or offline
   });
   const offline = await fetchEntityStats({ type: 'items', region: 'VN2', lang: 'vi' });
   assert.equal(offline.failure, 'unavailable');
+
+  // An unknown with* filter (400) and the filtered-miss limit (429) are failures too, never "not enough games"
+  stubFetch(async () => json({ error: 'unknown filter' }, 400));
+  const badFilter = await fetchEntityStats({ type: 'units', region: 'VN2', lang: 'vi', withItem: 'TFT_Item_Nope' });
+  assert.equal(badFilter.failure, 'missing');
+  stubFetch(async () => json({ error: 'slow down' }, 429));
+  const limited = await fetchEntityStats({ type: 'units', region: 'VN2', lang: 'vi', withItem: 'TFT_Item_Limited' });
+  assert.equal(limited.failure, 'unavailable');
+});
+
+test('player lookups: a failed lookup carries the status, code and the Riot ID the server tried', async () => {
+  stubFetch(async () =>
+    json({ mode: 'error', code: 'not_found', error: 'Không tìm thấy "Dinh#VN2" trên VN2.', riotIdTried: 'Dinh#VN2', tagAssumed: true }, 404)
+  );
+  const res = await fetchTftPlayer('VN2', 'Dinh tried', 'vi');
+  assert.equal(res.status, 404);
+  assert.equal(res.code, 'not_found');
+  assert.equal(res.riotIdTried, 'Dinh#VN2');
+  assert.equal(res.tagAssumed, true);
 });
 
 test('player lookups: only a 404 / bad Riot ID is "missing"', async () => {
@@ -145,6 +165,15 @@ test('player lookups: only a 404 / bad Riot ID is "missing"', async () => {
     const viaRiot = await fetchRiotProfile(`Case ${name}#VN2`, 'VN2', 'vi');
     assert.equal(viaRiot.failure, expected, `riot/profile ${name}`);
   }
+});
+
+test('leaderboard: challengerFailed passes through only as a boolean', async () => {
+  stubFetch(async () => json({ mode: 'live', entries: [], scope: 'apex', challengerFailed: true }));
+  assert.equal((await fetchRiotLeaderboard('KR', 'vi')).challengerFailed, true);
+  stubFetch(async () => json({ mode: 'live', entries: [], scope: 'apex', challengerFailed: false }));
+  assert.equal((await fetchRiotLeaderboard('JP1', 'vi')).challengerFailed, false);
+  stubFetch(async () => json({ mode: 'live', entries: [], scope: 'apex' }));
+  assert.equal((await fetchRiotLeaderboard('NA1', 'vi')).challengerFailed, undefined);
 });
 
 test('a failed player lookup is asked again on the next call', async () => {

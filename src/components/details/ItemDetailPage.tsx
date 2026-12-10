@@ -3,6 +3,7 @@ import { itemById, resolveCanonicalItemId, tftData, traitByName } from '../../da
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { tierFromAvgPlace } from '../../lib/stats/place-tier';
 import { fetchItemHolders } from '../../lib/stats/insights-client';
 import type { ItemHolderInsight } from '../../lib/stats/insights-types';
 import type { EntityStatRow, ItemCategory, MetaComp, TftItem } from '../../types/tft';
@@ -33,13 +34,18 @@ import { parseItemStatPills } from './item-page/item-stat-pills';
 
 const CATEGORY_ORDER: readonly ItemCategory[] = ['craftable', 'emblem', 'artifact', 'radiant', 'component'];
 
-/** A component has no row of its own: pool the rows of what it builds into, weighted by their games. */
+/**
+ * A component has no row of its own: pool the rows of what it builds into, weighted by their games. Its
+ * change and tier use the item rows' own baseline (avgPlace − placeDelta: the mean of all items, audit
+ * P2-4) and the engine's cut-offs, so a component and the items it builds sit on one scale.
+ */
 function pooledRow(rows: EntityStatRow[]): EntityStatRow | null {
   const live = rows.filter((r) => r.games > 0);
   const total = live.reduce((s, r) => s + r.games, 0);
   if (total === 0) return null;
   const w = (pick: (r: EntityStatRow) => number) => live.reduce((s, r) => s + pick(r) * r.games, 0) / total;
   const avgPlace = Number(w((r) => r.avgPlace).toFixed(2));
+  const baseline = Number.isFinite(live[0].placeDelta) ? live[0].avgPlace - live[0].placeDelta : 4.5;
   const hist =
     live.every((r) => r.placeHist?.length === 8)
       ? Array.from({ length: 8 }, (_, i) => Number(w((r) => r.placeHist[i]).toFixed(1)))
@@ -49,13 +55,13 @@ function pooledRow(rows: EntityStatRow[]): EntityStatRow | null {
     id: 'pooled',
     games: total,
     avgPlace,
-    placeDelta: Number((avgPlace - 4.5).toFixed(2)),
+    placeDelta: Number((avgPlace - baseline).toFixed(2)),
     top4Rate: Number(w((r) => r.top4Rate).toFixed(1)),
     winRate: Number(w((r) => r.winRate).toFixed(1)),
     // One board holds several of these items, so their pick rates cannot be added up: no pick rate
     pickRate: Number.NaN,
     placeHist: hist,
-    tier: avgPlace <= 4.12 ? 'S' : avgPlace <= 4.32 ? 'A' : avgPlace <= 4.52 ? 'B' : avgPlace <= 4.74 ? 'C' : 'D',
+    tier: tierFromAvgPlace(avgPlace, baseline),
   };
 }
 

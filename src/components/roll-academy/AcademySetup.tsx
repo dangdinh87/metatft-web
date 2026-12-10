@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { tx } from '../../lib/i18n/tx';
-import { buildDailyScenario, buildScenario } from '../../lib/roll-academy/scenarios';
+import { comparisonKey } from '../../lib/roll-academy/report';
+import { buildDailyScenario, buildScenario, dailyDate } from '../../lib/roll-academy/scenarios';
 import type { AcademyChampion, AcademyRules, LobbyPreset } from '../../lib/roll-academy/types';
 import { AdvancedSetup } from './AdvancedSetup';
 import { ChallengeConfig } from './ChallengeConfig';
 import { ChallengeModal } from './ChallengeModal';
 import { ChallengeTiles, type TileCue } from './ChallengeTiles';
-import { DailyHero, utcDay } from './DailyHero';
+import { DailyHero } from './DailyHero';
 import { challengeById, challengeText, type ChallengeId } from './challenge-catalog';
 import { challengeState, importedTargets, initialSetup, MAX_TARGETS, type AcademyPreset, type SetupState } from './challenge-state';
-import type { HistoryEntry } from './academy-storage';
+import { findAcademyRecord, readAcademyRecords, type HistoryEntry } from './academy-storage';
 import { BadgeShelf } from './academy-badges';
 import { RealisticSetup } from './RealisticSetup';
 import type { BadgeProgress } from '../../lib/roll-academy/achievements';
@@ -40,7 +41,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
   const [opening] = useState(() => initialSetup(rules, roster, preset, previous, previousHighlight));
   const [selected, setSelected] = useState<ChallengeId>(opening.id);
   const [state, setState] = useState<SetupState>(opening.state);
-  const [day, setDay] = useState(utcDay);
+  const [day, setDay] = useState(() => dailyDate());
   const [error, setError] = useState('');
   const [leaving, setLeaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -52,9 +53,15 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
   const linked = useMemo(() => importedTargets(roster, preset), [roster, preset]);
 
   const daily = useMemo(() => buildDailyScenario(rules, roster, day), [rules, roster, day]);
-  const best = history.reduce<number | null>((top, entry) => (
-    entry.mode === 'daily' && entry.score !== null && utcDay(entry.date) === day ? Math.max(top ?? 0, entry.score) : top
-  ), null);
+  const best = useMemo(() => {
+    const fromHistory = history.reduce<number | null>((top, entry) => (
+      entry.mode === 'daily' && entry.score !== null && dailyDate(entry.date) === day ? Math.max(top ?? 0, entry.score) : top
+    ), null);
+    // The record store outlives the 20-run history: today's best stays even after many other runs
+    const record = findAcademyRecord(readAcademyRecords(), comparisonKey(daily), rules.version);
+    const fromRecord = record && dailyDate(record.date) === day ? record.best : null;
+    return fromHistory === null ? fromRecord : fromRecord === null ? fromHistory : Math.max(fromHistory, fromRecord);
+  }, [history, day, daily, rules.version]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -146,7 +153,7 @@ export function AcademySetup({ rules, roster, preset, previous, previousHighligh
   return (
     <div className="ra-setup" data-leaving={leaving}>
       <DailyHero day={day} scenario={daily} rules={rules} best={best} disabled={preloading || leaving}
-        onPlay={startDaily} onRollover={() => setDay(utcDay())} />
+        onPlay={startDaily} onRollover={() => setDay(dailyDate())} />
       <h2 className="ra-section-heading font-tft-display">{tx('Roll-only challenges', 'Bài luyện chỉ roll')}</h2>
       <ChallengeTiles onOpen={openChallenge} onCue={onCue} />
       <RealisticSetup rules={rules} roster={roster} disabled={preloading || leaving} onStart={launch} onCue={onCue} />

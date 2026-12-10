@@ -109,7 +109,7 @@ const ENTRIES: ArticleMeta[] = [
       'Hướng dẫn dùng Luyện roll của MetaTFT: phím D/F/E/W, 5 thử thách roll, 8 kịch bản Roll thực chiến có nhặt cầu và lắp đồ, cách chấm hạng S đến D.',
     category: 'guide',
     publishedAt: '2026-12-01',
-    updatedAt: '2026-12-04',
+    updatedAt: '2026-12-10',
     cover: '/art/news/huong-dan-luyen-roll-dtcl.webp',
     coverLabel: 'Luyện roll ĐTCL',
     patch: '19.1',
