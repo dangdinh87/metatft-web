@@ -1,8 +1,11 @@
 .eml-page {
   --eml-line:var(--border-subtle);
   --eml-gold:var(--accent-amber);
-  --eml-muted:#9ca3af;
-  color:#f3f4f6;
+  /* DESIGN.md text scale: primary / body / muted. */
+  --eml-text:#F3F4F6;
+  --eml-body:#D1D5DB;
+  --eml-muted:#9CA3AF;
+  color:var(--eml-text);
   max-width:1240px;
   margin-inline:auto;
   padding-block:14px 32px;
@@ -27,7 +30,7 @@
 .eml-controls h2 small { font-size:12px; color:var(--eml-gold); margin-left:5px; font-variant-numeric:tabular-nums; }
 .eml-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin-top:8px; max-height:223px; overflow:auto; }
 .eml-options button,.eml-pills button,.eml-levels button,.eml-strategies button,.eml-secondary {
-  background:var(--bg-elevated); border:1px solid var(--eml-line); border-radius:6px; padding:4px 7px; color:#f3f4f6; font-size:12px;
+  background:var(--bg-elevated); border:1px solid var(--eml-line); border-radius:6px; padding:4px 7px; color:var(--eml-text); font-size:12px;
 }
 .eml-options button { display:flex; align-items:center; gap:4px; min-width:0; text-align:start; min-height:33px; padding-inline:4px; }
 .eml-options button span { flex:1; min-width:0; overflow-wrap:anywhere; }
@@ -53,7 +56,7 @@
 .eml-actions .btn-primary { flex:1; min-height:36px; padding-inline:10px; font-size:13px; }
 .eml-output { background:var(--bg-canvas); border-radius:10px; }
 .eml-empty { min-height:168px; padding:18px; border:1px solid var(--eml-line); border-radius:8px; color:var(--eml-muted); }
-.eml-empty h2 { color:#eaeef5; }
+.eml-empty h2 { color:var(--eml-text); }
 .eml-empty progress { width:min(260px,100%); accent-color:var(--accent-gold); height:12px; margin-top:5px; }
 .eml-results-head { display:flex; align-items:baseline; gap:8px; justify-content:space-between; flex-wrap:wrap; }
 .eml-results-head span,.eml-muted { color:var(--eml-muted); font-size:12px; }
@@ -67,7 +70,7 @@
 .eml-score strong { color:var(--eml-gold); font-size:24px; line-height:1; font-variant-numeric:tabular-nums; }
 .eml-score span,.eml-plan-footer p,.eml-step { color:var(--eml-muted); font-size:12px; }
 .eml-roles,.eml-traits { display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; color:var(--eml-muted); font-size:12px; }
-.eml-roles b,.eml-traits b { color:#eaeef5; }
+.eml-roles b,.eml-traits b { color:var(--eml-text); }
 .eml-traits { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:2px 5px; }
 .eml-loadouts span { display:inline-flex; gap:4px; align-items:center; }
 .eml-traits [data-improved='true'] { background:var(--bg-elevated); border-radius:6px; }
@@ -77,7 +80,7 @@
 .eml-loadouts > div > div { display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; grid-column:2; }
 .eml-suggested { color:var(--eml-muted); }
 .eml-suggested small { color:var(--eml-gold); font-size:11px; }
-.eml-notice { padding:6px 10px; border-left:2px solid var(--accent-amber); background:var(--bg-elevated); font-size:12px; color:#d1d5db; }
+.eml-notice { padding:6px 10px; border:1px solid var(--eml-line); border-radius:6px; background:var(--bg-elevated); font-size:12px; color:var(--eml-body); }
 .eml-header + .eml-notice,.eml-prefill { margin-top:10px; }
 .eml-emblem-values,.eml-share { margin-block:8px; color:var(--eml-muted); font-size:12px; }
 .eml-share { display:flex; gap:8px; align-items:center; }

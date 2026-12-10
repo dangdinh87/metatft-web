@@ -628,7 +628,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   };
 
   const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
-    const related = e.relatedTarget as Node | null;
+    const related = e.relatedTarget instanceof Node ? e.relatedTarget : null;
     if (related && wrapRef.current && wrapRef.current.contains(related)) {
       return;
     }
@@ -667,7 +667,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   };
 
   const handleTriggerBlur = (e: React.FocusEvent<HTMLSpanElement>) => {
-    const related = e.relatedTarget as Node | null;
+    const related = e.relatedTarget instanceof Node ? e.relatedTarget : null;
     if (related && wrapRef.current && wrapRef.current.contains(related)) return;
     if (!focusedRef.current) return;
     focusedRef.current = false;
@@ -688,7 +688,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   };
 
   const handlePopoverMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
-    const related = e.relatedTarget as Node | null;
+    const related = e.relatedTarget instanceof Node ? e.relatedTarget : null;
     if (related && popRef.current && popRef.current.contains(related)) {
       return;
     }

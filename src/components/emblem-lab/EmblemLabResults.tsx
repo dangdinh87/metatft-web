@@ -27,10 +27,18 @@ function ResultPlan({ plan, rules, openBuilder }: {
   const equipment = new Map([...rules.emblems, ...rules.items].map((item) => [item.id, item]));
   const named = (entry?: EmblemLabel) => entry ? locName(entry) : '—';
   const seed = rules.seeds.find((entry) => entry.id === plan.provenance.seedId);
-  const title = seed ? locName(seed) : txViEn('Explored lineup', 'Đội hình khám phá');
   const sample = plan.provenance.ranked;
   const emblemTraits = new Set(plan.emblemValues.map(placed => rules.emblems.find(emblem => emblem.id === placed.id)?.traitId));
   const visibleTraits = plan.traits.filter(trait => trait.active > 0 || emblemTraits.has(trait.traitId));
+  // A seed's name ("Rock Vayne Swain") names its carries. A variant that dropped one of them must not
+  // keep that name, so it is titled from its own board (top active trait + carry) and credits the seed below.
+  const onBoard = new Set(plan.units.map(unit => unit.unitId));
+  const seedFits = !!seed && (seed.carryIds ?? []).every(id => onBoard.has(id));
+  const topTrait = [...plan.traits].filter(trait => trait.active > 0).sort((a, b) => b.active - a.active || b.count - a.count)[0];
+  const titleParts: (EmblemLabel | undefined)[] = [topTrait && traits.get(topTrait.traitId), plan.carryId ? units.get(plan.carryId) : undefined];
+  const ownTitle = titleParts.filter((entry): entry is EmblemLabel => !!entry).map(entry => locName(entry)).join(' ');
+  const title = seedFits ? locName(seed) : ownTitle || (seed ? locName(seed) : txViEn('Explored lineup', 'Đội hình khám phá'));
+  const credit = seed && !seedFits ? ` · ${locName(seed)}` : '';
   const scoreRows = [
     [txViEn('Core strength', 'Sức mạnh khung'), plan.score.meta],
     [txViEn('Breakpoints', 'Mốc tộc/hệ'), plan.score.trait],
@@ -42,7 +50,7 @@ function ResultPlan({ plan, rules, openBuilder }: {
     <header>
       <div>
         <h3>{title}</h3>
-        <p>{txViEn('Level {level}', 'Cấp {level}', { level: plan.level })} · {provenanceName(plan.provenance.kind)}</p>
+        <p>{txViEn('Level {level}', 'Cấp {level}', { level: plan.level })} · {provenanceName(plan.provenance.kind)}{credit}</p>
       </div>
       <div className="eml-score" title={txViEn('Heuristic score, 0–100', 'Điểm thuật toán, 0–100')}>
         <strong>{plan.score.total.toFixed(1)}</strong><span>/100</span>

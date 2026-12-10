@@ -444,7 +444,7 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                 onDragStart={(e) => unit && handleDragStart(e, row, col)}
                 onDragEnter={() => interactive && setDropCell(id)}
                 onDragLeave={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) {
                     setDropCell((cur) => (cur === id ? null : cur));
                   }
                 }}
