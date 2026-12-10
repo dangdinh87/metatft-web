@@ -14,6 +14,7 @@
  * It sits left of the corner button column, so it never covers the report / back-to-top buttons.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { TrendIcon } from '../primitives/smooth-icons';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -128,14 +129,14 @@ function useStepAsideForFocus(active: boolean, bubble: RefObject<HTMLElement | n
 
 function NameRow({ kind, label, names }: { kind: 'buff' | 'nerf' | 'adjust'; label: string; names: string[] }) {
   if (!names.length) return null;
-  const glyph = kind === 'buff' ? '▲' : kind === 'nerf' ? '▼' : '◆';
   const color = kind === 'buff' ? 'text-[#34D399]' : kind === 'nerf' ? 'text-[#FB7185]' : 'text-[#9CA3AF]';
   const shown = names.slice(0, MAX_NAMES).join(', ');
   const more = names.length - MAX_NAMES;
   return (
     <p className="text-[13px] leading-snug">
       <span className={`font-semibold ${color}`}>
-        <span aria-hidden>{glyph}</span> {label}:
+        <TrendIcon dir={kind === 'buff' ? 'up' : kind === 'nerf' ? 'down' : 'adjust'} className="mr-1 inline-block h-[0.72em] w-[0.72em] -translate-y-px" />
+        {label}:
       </span>{' '}
       <span className="text-[#D5D9E0]">
         {shown}

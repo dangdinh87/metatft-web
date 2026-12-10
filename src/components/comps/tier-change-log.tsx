@@ -15,6 +15,7 @@ import type { MetaComp, StatsRegion } from '../../types/tft';
 import type { TierChange, TierChangeDay, TierChangeKind } from '../../lib/stats/tier-history';
 import { EntityLink } from '../common/EntityLink';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
+import { TrendIcon } from '../primitives/smooth-icons';
 
 /** Rows a group shows before "+n more"; a busy morning (25 moves) stays one screen tall. */
 const GROUP_ROWS = 4;
@@ -118,8 +119,8 @@ const ChangeGroup: React.FC<{ group: (typeof GROUPS)[number]; changes: TierChang
   return (
     <div className="min-w-0 rounded-[8px] bg-[#181B22] p-1.5">
       <div className="flex items-center gap-1.5 px-1.5 pb-0.5 text-[12px] font-semibold">
-        <span aria-hidden="true" className={`w-3 text-center ${group.tone}`}>
-          {group.icon}
+        <span aria-hidden="true" className={`flex w-3 justify-center ${group.tone}`}>
+          {group.kind === 'up' || group.kind === 'down' ? <TrendIcon dir={group.kind} className="h-2.5 w-2.5" /> : group.icon}
         </span>
         <span className={group.tone}>{group.label()}</span>
         <span className="font-mono-num text-[#6B7280]">{changes.length}</span>

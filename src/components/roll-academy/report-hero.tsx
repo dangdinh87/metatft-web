@@ -3,6 +3,7 @@ import { tx } from '../../lib/i18n/tx';
 import { GRADE_FLOORS, type buildReport } from '../../lib/roll-academy/report';
 import type { createSession } from '../../lib/roll-academy/engine';
 import { CheckIcon, CloseIcon, ResetIcon } from '../common/ui-icons';
+import { TrendIcon } from '../primitives/smooth-icons';
 import { AcademyArtwork } from './AcademyArtwork';
 import { clockLabel, useAcademyNames } from './academy-display';
 import { challengeFor, challengeTitle, dailyDay } from './report-challenge';
@@ -30,7 +31,10 @@ function Delta({ score, best }: { score: number | null; best: number | null }) {
   if (diff === 0) return <span className="rr-delta">{tx('Matches your best', 'Ngang kỷ lục của bạn')}</span>;
   return (
     <span className="rr-delta" data-up={diff > 0} data-down={diff < 0}>
-      <b className="font-mono-num">{diff > 0 ? `▲ +${diff}` : `▼ −${-diff}`}</b>
+      <b className="inline-flex items-center gap-1 font-mono-num">
+        <TrendIcon dir={diff > 0 ? 'up' : 'down'} />
+        {diff > 0 ? `+${diff}` : `−${-diff}`}
+      </b>
       {diff > 0 ? tx('new best', 'kỷ lục mới') : tx('vs your best', 'so với kỷ lục')}
     </span>
   );

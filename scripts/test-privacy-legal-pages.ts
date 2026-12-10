@@ -24,16 +24,17 @@ const liveComps = () =>
 
 test('the privacy text says what is stored, for how long, and where it goes', () => {
   assert.equal(CHAT_LOG_RETENTION_DAYS, 90);
-  assert.equal(LEGAL_UPDATED, '2026-12-10');
+  assert.equal(LEGAL_UPDATED, '2026-12-11');
   for (const lang of ['vi', 'en'] as const) {
     const privacy = legalCopy(lang).sections.find((s) => s.id === 'privacy')!.paragraphs.join(' ');
     assert.ok(privacy.includes(`${CHAT_LOG_RETENTION_DAYS}`), `${lang}: retention`);
     assert.match(privacy, lang === 'vi' ? /Câu hỏi bạn gửi Choncc và câu trả lời/ : /Questions you send to Choncc and Choncc's answers/);
-    assert.match(privacy, /AI Gateway/);
-    assert.match(privacy, /User-Agent/);
-    assert.match(privacy, /Telegram/);
+    // AI providers and report delivery are disclosed as categories; vendors and internals stay out of
+    // the public copy (owner 11/12/2026)
+    assert.match(privacy, lang === 'vi' ? /nhà cung cấp AI bên thứ ba/ : /third-party AI providers/);
+    assert.match(privacy, lang === 'vi' ? /gửi tới chủ trang/ : /sent to the site owner/);
+    assert.doesNotMatch(privacy, /Workers AI|AI Gateway|VietAPI|Gemini|User-Agent|mã băm|hash/);
     assert.match(privacy, /_ga/);
-    assert.match(privacy, /VietAPI/);
     // The old claims that were false: chat only on the device, "anonymous"
     assert.doesNotMatch(privacy, /chỉ nằm trên máy bạn|stays on your device/);
     assert.doesNotMatch(privacy.replace(/không phải ẩn danh|not anonymity/g, ''), /ẩn danh|anonym/i);
@@ -76,8 +77,10 @@ test('player data retention in /legal matches the tables: rank history and looke
   }
 });
 
-test('donation buttons stay off until the Riot Production key is approved', () => {
-  assert.equal(SUPPORT_ENABLED, false);
+// Audit P0-1 hid them while the site runs on a Riot dev key; the owner turned them back on (11/12/2026).
+// Pinned so a flip either way is a deliberate change.
+test('donation buttons: on by owner decision 11/12/2026', () => {
+  assert.equal(SUPPORT_ENABLED, true);
 });
 
 test('/legal, /faq and /contact heads follow the page locale; VI/EN body text is marked as such', () => {

@@ -13,6 +13,8 @@
  * Games API, matches deleted after a few days (data-pipeline-tick.ts RETENTION_DAYS), while rank/LP
  * history (rank_snapshots) and looked-up profiles (players_cache) have no expiry and stay until a
  * deletion request; hosting on Cloudflare. Update the copy when any of that changes, and bump LEGAL_UPDATED.
+ * Public copy names categories, not vendors or internals (owner 11/12/2026: "lộ hệ thống"): "third-party AI
+ * providers", "sent to the site owner"; Google Analytics stays named because it sets cookies.
  */
 import { RETENTION_DAYS as CHAT_LOG_RETENTION_DAYS } from './assistant/assistant-chat-log';
 import type { SiteLang } from './seo/site-config';
@@ -25,15 +27,14 @@ export const CONTACT_TELEGRAM_URL = 'https://t.me/dangdinh87';
 export const CONTACT_TELEGRAM_LABEL = 't.me/dangdinh87';
 
 /** Date shown as "last updated" on the legal page (YYYY-MM-DD). */
-export const LEGAL_UPDATED = '2026-12-10';
+export const LEGAL_UPDATED = '2026-12-11';
 
 /**
- * Reader support buttons (Buy Me a Coffee, MoMo) on /legal and /lien-he. Off while the site runs on a
- * Riot development key: Riot allows monetization, donations included, only for products that are
- * Approved/Acknowledged (https://developer.riotgames.com/policies/general, audit P0-1). Turn it back
- * on once the Production key is approved.
+ * Reader support buttons (Buy Me a Coffee, MoMo) on /legal and /lien-he. Hidden by audit P0-1 (Riot
+ * allows monetization, donations included, only for Approved/Acknowledged products, and the site still
+ * runs on a development key); turned back on by the owner on 11/12/2026, risk accepted.
  */
-export const SUPPORT_ENABLED: boolean = false;
+export const SUPPORT_ENABLED: boolean = true;
 
 /** Optional reader support. MoMo is offered to Vietnamese readers only. */
 export const SUPPORT_LINKS = {
@@ -79,10 +80,10 @@ const vi: LegalCopy = {
         'Trang dùng Google Analytics 4 để đếm lượt xem và trang được xem nhiều. Google Analytics đặt cookie (_ga) trên trình duyệt để nhận ra lượt truy cập lặp lại; chúng tôi chỉ xem số liệu tổng hợp, không gắn với tên hay tài khoản. Với khách truy cập từ Khu vực kinh tế châu Âu (EEA), Vương quốc Anh và Thụy Sĩ, Google Analytics mặc định chạy không cookie.',
         'Trình duyệt của bạn tự lưu ngôn ngữ, mùa giải đang xem và một bản lịch sử chat với Choncc để hiện lại khi bạn quay lại. Nút "Cuộc trò chuyện mới" xóa bản này.',
         `Câu hỏi bạn gửi Choncc và câu trả lời của Choncc được lưu trên máy chủ ${DAYS} ngày, kèm trang bạn đang xem, ngôn ngữ và máy chủ ĐTCL đang chọn, để chủ trang đọc lại và sửa câu trả lời sai; quá ${DAYS} ngày thì tự xóa.`,
-        'Chúng tôi không lưu địa chỉ IP, tên hay thông tin trình duyệt cùng các câu chat. Các câu trong một cuộc trò chuyện được nhóm bằng một mã băm tính từ địa chỉ IP, ngày và câu hỏi đầu tiên, có thêm khóa bí mật của máy chủ. Đây là bí danh chứ không phải ẩn danh: chỉ người giữ khóa bí mật mới có thể đối chiếu lại. Đừng gửi thông tin cá nhân trong khung chat.',
-        'Để trả lời, câu hỏi và vài lượt chat gần nhất được gửi tới Cloudflare Workers AI qua Cloudflare AI Gateway (dịch vụ này ghi nhật ký yêu cầu). Khi Workers AI lỗi, câu hỏi được chuyển sang một nhà cung cấp dự phòng: VietAPI hoặc Google Gemini.',
+        'Chúng tôi không lưu địa chỉ IP, tên hay thông tin trình duyệt cùng các câu chat. Đừng gửi thông tin cá nhân trong khung chat.',
+        'Để trả lời, câu hỏi và vài lượt chat gần nhất được gửi tới nhà cung cấp AI bên thứ ba mà MetaTFT.cc dùng để tạo câu trả lời; nhà cung cấp có thể ghi nhật ký yêu cầu theo chính sách của họ.',
         'Khi bạn tra cứu kỳ thủ, Riot ID bạn nhập được gửi tới Riot Games API để lấy hồ sơ và trận đấu công khai; kết quả được lưu trên máy chủ để hiện trang hồ sơ, không có hạn tự xóa (xem mục Dữ liệu kỳ thủ công khai).',
-        'Khi bạn gửi báo lỗi hoặc góp ý, nội dung bạn viết, trang đang xem, thông tin liên hệ (nếu bạn điền), câu hỏi và câu trả lời bị báo (nếu có) cùng thông tin trình duyệt (User-Agent) được gửi tới chủ trang qua Telegram.',
+        'Khi bạn gửi báo lỗi hoặc góp ý, nội dung bạn viết, trang đang xem, thông tin liên hệ (nếu bạn điền), câu hỏi và câu trả lời bị báo (nếu có) cùng thông tin trình duyệt được gửi tới chủ trang.',
         'Muốn hỏi về dữ liệu của mình hoặc yêu cầu xóa, liên hệ qua email hoặc Telegram ở mục Liên hệ bên dưới.',
       ],
     },
@@ -137,10 +138,10 @@ const en: LegalCopy = {
         'The site uses Google Analytics 4 to count visits and popular pages. Google Analytics sets cookies (_ga) in your browser to recognise repeat visits; we only look at aggregate numbers, not tied to your name or any account. For visitors from the European Economic Area (EEA), the United Kingdom and Switzerland, Google Analytics runs without cookies by default.',
         'Your browser saves your language, the set you are viewing and a copy of your chat with Choncc so it is there when you come back. The "New chat" button clears it.',
         `Questions you send to Choncc and Choncc's answers are stored on our server for ${DAYS} days, with the page you were on, the language and the TFT server you selected, so the site owner can review them and fix wrong answers; they are deleted after ${DAYS} days.`,
-        'We do not store your IP address, name or browser details with the chat. The messages of one conversation are grouped by a hash of your IP address, the day and the first question, combined with a server secret. That is a pseudonym, not anonymity: only someone holding the secret could match it again. Please do not share personal information in the chat.',
-        'To answer, your question and the last few chat turns are sent to Cloudflare Workers AI through Cloudflare AI Gateway (which logs requests). When Workers AI fails, the question goes to a fallback provider: VietAPI or Google Gemini.',
+        'We do not store your IP address, name or browser details with the chat. Please do not share personal information in the chat.',
+        'To answer, your question and the last few chat turns are sent to the third-party AI providers MetaTFT.cc uses to generate replies; they may log requests under their own policies.',
         'When you look up a player, the Riot ID you enter is sent to the Riot Games API to fetch the public profile and matches; the result is stored on our server to show the profile page, with no automatic deletion (see Public player data).',
-        'When you send a problem report or feedback, your text, the page you were on, your contact details (if you add them), the reported question and answer (if any) and your browser details (User-Agent) are sent to the site owner via Telegram.',
+        'When you send a problem report or feedback, your text, the page you were on, your contact details (if you add them), the reported question and answer (if any) and basic browser details are sent to the site owner.',
         'For questions about your data or to ask for deletion, use the email or Telegram under Contact below.',
       ],
     },

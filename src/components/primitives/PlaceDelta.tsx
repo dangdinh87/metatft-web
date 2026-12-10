@@ -1,5 +1,6 @@
 import React from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { TrendIcon } from './smooth-icons';
 
 /**
  * Placement delta vs baseline (avg place 4.5 or a unit/comp baseline).
@@ -13,16 +14,6 @@ export interface PlaceDeltaProps {
   digits?: number;
   className?: string;
 }
-
-const Caret: React.FC<{ dir: 'up' | 'down' | 'flat' }> = ({ dir }) => (
-  <svg viewBox="0 0 8 8" aria-hidden="true" className="w-[0.62em] h-[0.62em] shrink-0">
-    {dir === 'flat' ? (
-      <rect x="1" y="3.25" width="6" height="1.5" rx="0.75" fill="currentColor" />
-    ) : (
-      <path d={dir === 'up' ? 'M4 1.2 7.2 6.4H.8Z' : 'M4 6.8 .8 1.6h6.4Z'} fill="currentColor" />
-    )}
-  </svg>
-);
 
 export const PlaceDelta: React.FC<PlaceDeltaProps> = ({ delta, threshold = 0.005, digits = 2, className = '' }) => {
   if (!Number.isFinite(delta)) return <span className={className}>—</span>;
@@ -40,7 +31,7 @@ export const PlaceDelta: React.FC<PlaceDeltaProps> = ({ delta, threshold = 0.005
       title={label}
       aria-label={label}
     >
-      <Caret dir={dir} />
+      <TrendIcon dir={dir} />
       {n}
     </span>
   );

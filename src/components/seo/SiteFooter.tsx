@@ -12,17 +12,20 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { PBE_SET } from '../../data/set-registry';
+import { ChevronRightIcon } from '../primitives/smooth-icons';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { LOCALES, SITE_LANGS, type SiteLang } from '../../lib/seo/site-config';
 import { buildSitePath, type SiteRoute } from '../../lib/seo/site-routes';
 import { LangFlag } from '../Navbar';
 import { TftSelect } from '../primitives/TftSelect';
-import { CommunityLinks, SocialMark } from '../support/community-links';
+import { SocialMark } from '../support/community-links';
 import { socialChannelsFor } from '../../lib/social-channels';
-import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
+import { openAssistant, preloadAssistantPanel } from '../assistant/assistant-events';
 import { MascotAvatar } from '../common/mascot';
 import { ShopAccFooterCard } from '../support/shop-acc-banner';
+import { SUPPORT_ENABLED } from '../../lib/legal-content';
+import { SupportDialog } from '../support/SupportActions';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
 
 
@@ -70,8 +73,75 @@ const reveal = (state: 'idle' | 'hidden' | 'in', i: number): { className: string
       ? { className: 'anim-rise', style: { ['--i' as string]: i } as React.CSSProperties }
       : { className: '' };
 
+/**
+ * Game-client look (Định 11/12/2026: "footer cần làm kiểu gaming hơn"), within DESIGN.md: no brass
+ * (logo + primary button only), no glow, no gradient text. The game feel comes from shape and type:
+ * chamfered tiles, uppercase display headings that run into a hairline like the TFT client's panel
+ * headers, a selection caret on hover, and and the season banner above the links.
+ */
+/** Bottom bar under the arc: one step below the footer surface (--bg-chrome #0B0C10). */
+const FOOTER_BAR = '#08090C';
+
 const footerLinkClass =
-  'inline-block max-w-full truncate text-left text-[13px] leading-6 text-[#9CA3AF] hover:text-[#F3F4F6] hover:translate-x-0.5 transition-[color,transform] duration-200 cursor-pointer';
+  'group inline-flex max-w-full items-center text-left text-[13px] leading-5 text-[#9CA3AF] hover:text-[#F3F4F6] focus-visible:text-[#F3F4F6] transition-colors duration-200 cursor-pointer';
+
+/** Cut-corner (chamfer) shape of game-client buttons; `c` = corner size in px. */
+const chamfer = (c: number): React.CSSProperties => ({
+  clipPath: `polygon(${c}px 0, 100% 0, 100% calc(100% - ${c}px), calc(100% - ${c}px) 100%, 0 100%, 0 ${c}px)`,
+});
+
+/** Link text with a soft chevron that slides in on hover / keyboard focus. */
+const LinkLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <>
+    <span
+      aria-hidden="true"
+      className="inline-flex w-0 shrink-0 overflow-hidden opacity-0 transition-[width,opacity,margin] duration-300 ease-out group-hover:mr-1 group-hover:w-3 group-hover:opacity-100 group-focus-visible:mr-1 group-focus-visible:w-3 group-focus-visible:opacity-100 motion-reduce:transition-none"
+    >
+      <ChevronRightIcon className="h-3 w-3" />
+    </span>
+    <span className="min-w-0 py-1 leading-5">{children}</span>
+  </>
+);
+
+/** Panel header as in the TFT client: uppercase display title, then a hairline to the column edge. */
+const FooterHeading: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
+  <div className={`flex items-center gap-3 ${className}`}>
+    <h2 className="shrink-0 font-tft-display text-[13px] uppercase leading-tight tracking-[0.12em] text-[#F3F4F6]">{children}</h2>
+    <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-white/[0.2] to-white/0" />
+  </div>
+);
+
+/** Community channels as chamfered tiles (1px edge = a clipped layer behind the fill). */
+const CommunityTiles: React.FC = () => {
+  const { locale } = useLanguage();
+  const channels = socialChannelsFor(locale);
+  if (channels.length === 0) return null;
+  return (
+    <ul className="mt-3 grid grid-cols-2 gap-2 max-sm:max-w-[360px]">
+      {channels.map((c) => (
+        <li key={c.id}>
+          <a
+            href={c.url!}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={c.name}
+            title={c.name}
+            style={chamfer(8)}
+            className="group block w-full bg-white/[0.12] p-px transition-colors duration-200 hover:bg-white/[0.32] focus-visible:bg-white/55 focus-visible:outline-none"
+          >
+            <span
+              style={chamfer(7.5)}
+              className="flex h-10 items-center gap-2 bg-[#181B22] px-3 text-[13px] font-semibold text-[#D1D5DB] transition-colors duration-200 group-hover:bg-[#1F222B] group-hover:text-[#F3F4F6]"
+            >
+              <SocialMark id={c.id} size={18} />
+              {c.name}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 const FooterColumn: React.FC<{ title: string; links: FooterLink[]; state: 'idle' | 'hidden' | 'in'; index: number }> = ({
   title,
@@ -82,13 +152,13 @@ const FooterColumn: React.FC<{ title: string; links: FooterLink[]; state: 'idle'
   const r = reveal(state, index);
   return (
     <div className={`min-w-0 ${r.className}`} style={r.style}>
-      <h2 className="font-tft-display text-[15px] leading-tight tracking-[0.2px] text-[#F3F4F6]">{title}</h2>
-      <ul className="mt-2">
+      <FooterHeading>{title}</FooterHeading>
+      <ul className="mt-2.5">
         {links.map((l) => (
           <li key={l.href} className="min-w-0">
             {l.action ? (
               <button type="button" onClick={l.action} className={footerLinkClass}>
-                {l.label}
+                <LinkLabel>{l.label}</LinkLabel>
               </button>
             ) : (
               <a
@@ -97,7 +167,7 @@ const FooterColumn: React.FC<{ title: string; links: FooterLink[]; state: 'idle'
                 {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 className={footerLinkClass}
               >
-                {l.label}
+                <LinkLabel>{l.label}</LinkLabel>
               </a>
             )}
           </li>
@@ -252,13 +322,16 @@ export const SiteFooter: React.FC = () => {
       label: tx('How to use MetaTFT.cc', 'Hướng dẫn sử dụng'),
     },
     { href: href({ tab: 'comps', detail: null, faq: true }), label: tx('FAQ', 'Câu hỏi thường gặp') },
-    { href: `${legalHref}#privacy`, label: tx('Privacy policy', 'Chính sách bảo mật') },
-    { href: `${legalHref}#terms`, label: tx('Terms of use', 'Điều khoản sử dụng') },
-    { href: `${legalHref}#sources`, label: tx('Data sources', 'Nguồn dữ liệu') },
+    // One legal link (Định 11/12/2026: the column was too long): /legal holds privacy, terms and sources
+    { href: legalHref, label: tx('Terms & privacy', 'Điều khoản & bảo mật') },
+    // Contact page also holds the problem-report form; the flag button in the corner opens it anywhere
     { href: contactHref, label: tx('Contact', 'Liên hệ') },
-    // Opens the report form (→ Telegram) for the current page, like the flag button in the corner
-    { href: '#report', label: tx('Report a problem', 'Báo lỗi / góp ý'), action: openSiteReport },
+    // Reader support opens a popup (Buy Me a Coffee + MoMo QR) (Định 11/12/2026)
+    ...(SUPPORT_ENABLED
+      ? [{ href: '#support', label: tx('Support MetaTFT.cc', 'Ủng hộ MetaTFT.cc'), action: () => setSupportOpen(true) }]
+      : []),
   ];
+  const [supportOpen, setSupportOpen] = useState(false);
   const [mainRef, mainState] = useRevealOnce<HTMLDivElement>();
   const bottom = reveal(mainState, 5);
 
@@ -275,9 +348,10 @@ export const SiteFooter: React.FC = () => {
       <div className="pt-14">
         <FooterLobby />
       </div>
-      {/* Compact main block: brand + community, four columns, then the language picker */}
-      <div ref={mainRef} className="max-w-[1280px] mx-auto px-3 sm:px-5 pt-10">
-        <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
+      <div>
+      {/* Compact main block: brand + community, four columns */}
+      <div ref={mainRef} className="max-w-[1200px] mx-auto px-3 sm:px-5 pt-10 pb-12">
+        <div className="grid gap-8 lg:grid-cols-[280px_1fr] lg:gap-12">
           <div className={`min-w-0 ${reveal(mainState, 0).className}`} style={reveal(mainState, 0).style}>
             <a href={tierListHref} onClick={(e) => followSiteLink(e, tierListHref)} className="inline-block">
               <picture>
@@ -293,17 +367,20 @@ export const SiteFooter: React.FC = () => {
                 />
               </picture>
             </a>
-            <p className="mt-2.5 text-[13px] leading-relaxed text-[#9CA3AF]">
+            {/* Slogan (Định 11/12/2026: the old feature list was "đơn giản quá"): what the site is in four
+                words, then everything it offers (bài dị and the tools included) and where the numbers come from */}
+            <p className="mt-4 font-tft-display text-[22px] leading-[1.15] text-[#F3F4F6]">
+              {tx('Your TFT climbing companion', 'Trợ thủ leo rank ĐTCL')}
+            </p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#9CA3AF]">
               {tx(
-                'Strong comps, the right items, the best augments, updated every TFT patch.',
-                'Đội hình mạnh, đồ chuẩn, lõi hay — cập nhật theo từng bản ĐTCL.'
+                'Comp tier list, offbeat comps, items, augments, a team builder and player lookup. Stats come from real ranked games and are updated every TFT patch.',
+                'Tier list đội hình, bài dị, trang bị, Lõi Công Nghệ, cùng công cụ xếp đội hình và tra cứu kỳ thủ. Số liệu lấy từ trận xếp hạng thật, cập nhật theo từng bản ĐTCL.'
               )}
             </p>
             {/* Community channels (not contact details: those live on /lien-he) */}
-            <h2 className="mt-5 font-tft-display text-[15px] leading-tight tracking-[0.2px] text-[#F3F4F6]">
-              {tx('Join the community', 'Tham gia cộng đồng')}
-            </h2>
-            <CommunityLinks className="mt-2" />
+            <FooterHeading className="mt-6">{tx('Join the community', 'Tham gia cộng đồng')}</FooterHeading>
+            <CommunityTiles />
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 sm:gap-x-8">
             <FooterColumn title={tx('Meta comps', 'Đội hình Meta')} links={metaLinks} state={mainState} index={1} />
@@ -313,9 +390,16 @@ export const SiteFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* Language only: contact, problem reports and support live on /lien-he (owner, 05/12).
-            Bottom-left: the bottom-right corner belongs to the floating assistant */}
-        <div className={`mt-8 flex ${bottom.className}`} style={bottom.style}>
+      </div>
+      {/* Bottom bar, a shade darker under a shallow arc (like the reference skyline footer): language
+          picker + legal. Language only: contact, problem reports and support live on /lien-he (owner,
+          05/12). Bottom-left: the bottom-right corner belongs to the floating assistant */}
+      <div className="relative" style={{ background: FOOTER_BAR }}>
+        <svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" className="absolute inset-x-0 -top-[22px] h-[23px] w-full">
+          <path d="M0 10 C 30 0, 70 0, 100 10 Z" fill={FOOTER_BAR} />
+        </svg>
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-5 pt-3">
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${bottom.className}`} style={bottom.style}>
           <TftSelect<SiteLang>
             ariaLabel={t('nav.langSwitchTitle')}
             value={locale}
@@ -347,6 +431,9 @@ export const SiteFooter: React.FC = () => {
           </p>
         </div>
       </div>
+      </div>
+      </div>
+      {supportOpen && <SupportDialog onClose={() => setSupportOpen(false)} />}
     </footer>
   );
 };
