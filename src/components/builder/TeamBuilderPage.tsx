@@ -19,9 +19,12 @@ import {
   costRingStyle,
 } from '../../data/gameData';
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import type { BoardUnit, RegionCode, SavedComp, TftItem } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { LOCALES } from '../../lib/seo/site-config';
+import { EMBLEM_LAB_LABEL, emblemLabHref } from '../../lib/seo/emblem-lab-link';
+import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { tx } from '../../lib/i18n/tx';
 import { buildOgImageUrl } from '../../utils/apiClient';
 import {
@@ -114,6 +117,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   onChangeTitle,
 }) => {
   const { lang, locale, t, locName, locRole } = useLanguage();
+  const setNumber = useActiveSetNumber();
+  const emblemLabAvailable = supportsEmblemLab(setNumber);
 
   const [targetLevel, setTargetLevel] = useState<number>(() =>
     Math.min(10, Math.max(8, countBoardSlots(units)))
@@ -701,16 +706,24 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   return (
     <div className="space-y-3">
-      <header className="pt-1">
-        <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
-          {tx('TFT Set {set} team builder', 'Xếp đội hình ĐTCL Mùa {set}', { set: tftData.setNumber })}
-        </h1>
-        <p className="text-[12px] text-[#9CA3AF] mt-1">
-          {tx(
-            'Drag units onto the board, check active traits, then copy the code into the in-game Team Planner.',
-            'Kéo tướng lên bàn cờ, xem tộc/hệ kích hoạt, rồi chép mã vào Team Planner trong game.'
-          )}
-        </p>
+      <header className="pt-1 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
+            {tx('TFT Set {set} team builder', 'Xếp đội hình ĐTCL Mùa {set}', { set: tftData.setNumber })}
+          </h1>
+          <p className="text-[12px] text-[#9CA3AF] mt-1">
+            {tx(
+              'Drag units onto the board, check active traits, then copy the code into the in-game Team Planner.',
+              'Kéo tướng lên bàn cờ, xem tộc/hệ kích hoạt, rồi chép mã vào Team Planner trong game.'
+            )}
+          </p>
+        </div>
+        {emblemLabAvailable && (
+          <a className="btn-primary inline-flex h-8 items-center px-3 text-[12px]"
+            href={emblemLabHref(locale, setNumber, typeof window === 'undefined' ? '' : window.location.search)}>
+            {locale === 'en' ? 'Build with emblems' : EMBLEM_LAB_LABEL[locale]}
+          </a>
+        )}
       </header>
       <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
         {/* Toolbar: name, board stats, level, actions */}

@@ -38,6 +38,11 @@ export function tx(en: string, vi: string, params?: TxParams): string {
   return fill(raw, params);
 }
 
+/** Copy for surfaces that explicitly offer an interactive interface in Vietnamese and English. */
+export function txViEn(en: string, vi: string, params?: TxParams): string {
+  return fill(activeLocale === 'vi' ? vi : en, params);
+}
+
 const loaders = import.meta.glob<{ PHRASEBOOK: Record<string, string> }>('./phrasebook/*.ts');
 
 /** Loads the phrasebook for a locale once. Resolves immediately for vi/en or missing books. */

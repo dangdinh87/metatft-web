@@ -3,16 +3,87 @@
  * content, and only the sitemap's player set is indexable.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { tftData } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
-import { buildPageSeo, type SeoSyncInfo } from '../src/lib/seo/page-seo';
-import { isIndexablePlayer } from '../src/lib/seo/player-seo-data';
-import { buildSitePath } from '../src/lib/seo/site-routes';
+import { supportsEmblemLab } from '../src/data/set19-verified-rules';
+import { getEmblemLabEntryId } from '../src/lib/emblem-lab/entry';
+import { EMBLEM_LAB_LABEL, emblemLabHref } from '../src/lib/seo/emblem-lab-link';
 import { sampleSentence } from '../src/lib/seo/home-faq';
+import { buildLocaleSitemapXml, buildPageSeo, escapeHtml, injectSeoIntoHtml, type SeoSyncInfo } from '../src/lib/seo/page-seo';
+import { isIndexablePlayer } from '../src/lib/seo/player-seo-data';
+import { LOCALES, SITE_LANGS } from '../src/lib/seo/site-config';
+import { buildSitePath, parseSitePath } from '../src/lib/seo/site-routes';
 import type { EntityStatRow } from '../src/types/tft';
 
 const origin = 'https://metatft.cc';
+
+test('Emblem Lab renders localized planner instructions and limits inside SSR main', () => {
+  const shell = readFileSync('index.html', 'utf8');
+  const english = buildPageSeo({ pathname: '/en/emblem-lab', origin });
+  const headings = new Set<string>();
+  for (const lang of SITE_LANGS) {
+    const pathname = lang === 'vi' ? '/emblem-lab' : `/${lang}/emblem-lab`;
+    assert.equal(buildSitePath({ lang, tab: 'emblemLab', detail: null }).pathname, pathname);
+    assert.equal(parseSitePath(pathname)?.tab, 'emblemLab');
+    const seo = buildPageSeo({ pathname, origin });
+    const html = injectSeoIntoHtml(shell, seo, origin);
+    const main = html.match(/<main>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    const paragraphs = [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+    const breadcrumbs = seo.jsonLd.find((entry) => entry['@type'] === 'BreadcrumbList');
+    const breadcrumb = (breadcrumbs?.itemListElement as Array<{ item: string; name: string }> | undefined)?.at(-1);
+    const label = EMBLEM_LAB_LABEL[lang];
+    assert.equal(seo.status, 200);
+    assert.equal(seo.canonical, origin + pathname);
+    assert.match(seo.title, lang === 'vi' ? /ĐTCL/ : /TFT/);
+    assert.ok(main.includes(`>${escapeHtml(label)}</h1>`), lang);
+    assert.equal([...main.matchAll(/<h2\b/g)].length, 2, lang);
+    const heading = main.match(/<h2[^>]*>([^<]*)<\/h2>/)?.[1] ?? '';
+    assert.ok(heading && !headings.has(heading), lang);
+    headings.add(heading);
+    const segmenter = new Intl.Segmenter(LOCALES[lang].htmlLang, { granularity: 'word' });
+    const paragraphLengths = paragraphs.slice(0, 2).map(
+      (text) => [...segmenter.segment(text)].filter((segment) => segment.isWordLike).length
+    );
+    assert.ok(paragraphLengths.length === 2 && paragraphLengths.every((length) => length >= 20), lang);
+    assert.notEqual(paragraphs[0], escapeHtml(seo.description), lang);
+    assert.equal(breadcrumb?.name, label, lang);
+    assert.equal(breadcrumb?.item, origin + pathname, lang);
+    assert.equal(seo.bodyHtml.includes('aria-label="Breadcrumb"'), lang === 'en', lang);
+    assert.ok(seo.bodyHtml.includes(`href="${pathname}" class="text-[#F5D388] hover:underline">${escapeHtml(label)}</a>`), lang);
+    const sitemap = buildLocaleSitemapXml(origin, lang);
+    assert.ok(sitemap);
+    const loc = `<loc>${origin}${pathname}</loc>`;
+    if (lang === 'vi' || lang === 'en') {
+      assert.match(seo.robots, /^index/);
+      assert.deepEqual(seo.hreflangLangs, ['vi', 'en']);
+      assert.ok(html.includes(`rel="alternate" hreflang="${LOCALES.vi.hreflang}" href="${origin}/emblem-lab"`));
+      assert.ok(html.includes(`rel="alternate" hreflang="en" href="${origin}/en/emblem-lab"`));
+      assert.ok(sitemap.includes(loc));
+    } else {
+      assert.notEqual(seo.description, english.description);
+      assert.match(seo.robots, /^noindex/);
+      assert.deepEqual(seo.hreflangLangs, []);
+      assert.equal(paragraphs.length, 3, lang);
+      assert.ok(!sitemap.includes(loc));
+    }
+  }
+});
+
+test('Emblem Lab entry links require a supported set and verified canonical emblem', () => {
+  assert.equal(supportsEmblemLab(19), true);
+  assert.equal(supportsEmblemLab(18), false);
+  assert.equal(getEmblemLabEntryId(19, 'DA_GlitterBomb19_Emblem'), undefined);
+  assert.equal(getEmblemLabEntryId(18, 'DA_KDA19_Emblem'), undefined);
+  assert.equal(getEmblemLabEntryId(19, 'DA_KDA19_Emblem'), 'DA_KDA19_Emblem');
+  assert.equal(getEmblemLabEntryId(19, 'TFT_Emblem_CHANGEME'), 'DA_Prodigy19_Emblem');
+  assert.equal(
+    emblemLabHref('ko', 19, '?tier=diamond&set=18&item=drop&emblem=stale', 'DA_KDA19_Emblem'),
+    '/ko/emblem-lab?tier=DIAMOND&emblem=DA_KDA19_Emblem'
+  );
+  assert.equal(emblemLabHref('en', 18, '?tier=invalid&set=19'), '/en/emblem-lab?set=18');
+});
 
 function words(html: string): number {
   return html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;

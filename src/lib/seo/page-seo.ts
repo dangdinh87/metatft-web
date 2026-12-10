@@ -9,6 +9,7 @@
 import { cleanTraitDescLines } from '../trait-desc-lines';
 import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS, compsForSet } from '../../data/metaComps';
 import { PBE_SET, onActiveSetChange } from '../../data/set-registry';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import {
   champById,
   datasetForSet,
@@ -26,6 +27,8 @@ import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { EntityLocaleTable } from '../i18n/entity-locale';
 import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp-name';
 import { listCanonicalEntityIds } from './entity-slugs';
+import { EMBLEM_LAB_LABEL } from './emblem-lab-link';
+import { EMBLEM_LAB_SEO } from './emblem-lab-seo';
 import { HUB_COPY, INFO_PAGE_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, CRAWL_INTERVAL_MINUTES, formatSyncTime, rankComps, sampleSentence, trustedComps, type FaqEntry } from './home-faq';
 import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalCopy } from '../legal-content';
@@ -324,9 +327,11 @@ function localeHasSetEntities(lang: SiteLang): boolean {
 
 function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly string[]): readonly SiteLang[] {
   if (route.news) return route.news.slug ? articleIndexLangs(route.news.slug, autoArticleLangs) : INDEXABLE_LANGS;
+  // Emblem Lab has localized guides in all site languages, with a complete interactive UI in VI and EN.
+  if (route.tab === 'emblemLab' && !supportsEmblemLab(tftData.setNumber)) return [];
   // builder / tools / players hub: an app shell with ~20–60 words of pre-rendered text in a locale
   // with no translated copy — indexed in 9 locales they were thin near-duplicates
-  if (route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.offbeat || route.leaderboard) {
+  if (route.tab === 'emblemLab' || route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' || (route.tab === 'players' && !route.player && !route.leaderboard) || route.detail?.kind === 'comp' || route.player || route.pbe || route.set19 || route.legal || route.faq || route.contact || route.offbeat || route.leaderboard) {
     return INDEXABLE_LANGS.filter((l) => COMP_TEXT_LANGS.includes(l));
   }
   if (route.detail || route.hub || route.tab === 'database') return INDEXABLE_LANGS.filter(localeHasSetEntities);
@@ -334,6 +339,7 @@ function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly strin
 }
 
 function tabLabel(lang: SiteLang, tab: PageTab): string {
+  if (tab === 'emblemLab') return EMBLEM_LAB_LABEL[lang];
   return tab === 'rollAcademy'
     ? ROLL_ACADEMY_SEO[lang].h1
     : copyOf(lang).tabLabel[tab];
@@ -540,7 +546,8 @@ interface PageParts {
 
 function mainNav(lang: SiteLang): string {
   const copy = copyOf(lang);
-  return `<nav aria-label="${escapeHtml(copy.sectionsLabel)}" class="mt-6 flex flex-wrap gap-3 text-[13px]">${ALL_PAGE_TABS.map(
+  const tabs = supportsEmblemLab(tftData.setNumber) ? ALL_PAGE_TABS : ALL_PAGE_TABS.filter((tab) => tab !== 'emblemLab');
+  return `<nav aria-label="${escapeHtml(copy.sectionsLabel)}" class="mt-6 flex flex-wrap gap-3 text-[13px]">${tabs.map(
     (tab) => link(pathFor(lang, tab), tabLabel(lang, tab))
   ).join('')}</nav>`;
 }
@@ -726,6 +733,16 @@ function buildTabPage(
   origin: string,
   sync: SeoSyncInfo | null | undefined
 ): PageParts {
+  if (tab === 'emblemLab') {
+    const copy = EMBLEM_LAB_SEO[lang];
+    const supported = supportsEmblemLab(tftData.setNumber);
+    const body = supported
+      ? section(copy.instructionsHeading, para(copy.instructions))
+        + section(copy.dataHeading, para(copy.data))
+        + para(copy.interfaceNote ?? '')
+      : para(copy.unavailable);
+    return { title: copy.title, h1: tabLabel(lang, tab), description: supported ? copy.description : copy.unavailable, body };
+  }
   if (tab === 'rollAcademy') {
     const copy = ROLL_ACADEMY_SEO[lang];
     return { ...copy, body: para(copy.description), extraJsonLd: [webApplicationJsonLd(lang, origin, tab, copy.h1, copy.description)] };
@@ -2034,16 +2051,18 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   }
   if (parts.extraJsonLd) jsonLd.push(...parts.extraJsonLd);
 
+  const crumbsLabel = route.tab === 'emblemLab' ? EMBLEM_LAB_SEO[lang].breadcrumbsLabel : 'Breadcrumb';
   const crumbHtml =
     crumbs.length > 1
-      ? `<nav aria-label="Breadcrumb" class="text-[12px] text-[#848B98]">${crumbs
+      ? `<nav aria-label="${escapeHtml(crumbsLabel)}" class="text-[12px] text-[#848B98]">${crumbs
           .map((c, i) => (i === crumbs.length - 1 ? escapeHtml(c.name) : link(c.path, c.name)))
           .join(' <span aria-hidden="true">/</span> ')}</nav>`
       : '';
 
-  const bodyHtml = `<div class="max-w-[1120px] mx-auto px-3 sm:px-5 py-6">${crumbHtml}<h1 class="mt-2 text-[22px] font-bold text-[#F3F4F6]">${escapeHtml(
+  const main = `<h1 class="mt-2 text-[22px] font-bold text-[#F3F4F6]">${escapeHtml(
     parts.h1
-  )}</h1>${parts.body}${mainNav(lang)}</div>`;
+  )}</h1>${parts.body}`;
+  const bodyHtml = `<div class="max-w-[1120px] mx-auto px-3 sm:px-5 py-6">${crumbHtml}${route.tab === 'emblemLab' ? `<main>${main}</main>` : main}${mainNav(lang)}</div>`;
 
   return {
     status: 200,
@@ -2241,7 +2260,7 @@ export function buildLocaleSitemapXml(
     // pages change with the dataset — stamping them "today" taught Google to ignore our lastmod.
     const isStatic =
       route.legal || route.contact || route.offbeat || route.set19 || route.pbe || route.hub || route.tab === 'database' ||
-      route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
+      route.tab === 'emblemLab' || route.tab === 'rollAcademy' || route.tab === 'builder' || route.tab === 'tools' ||
       (route.tab === 'players' && !route.player && !route.leaderboard);
     const isLive =
       route.detail?.kind === 'comp' || Boolean(route.player) || Boolean(route.leaderboard) || Boolean(route.faq) ||

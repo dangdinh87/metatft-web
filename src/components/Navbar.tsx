@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
+import { EMBLEM_LAB_LABEL, emblemLabHref } from '../lib/seo/emblem-lab-link';
 import { LOCALES, SITE_LANGS, type SiteLang } from '../lib/seo/site-config';
 import { buildSitePath, type EntityHub, type SiteRoute } from '../lib/seo/site-routes';
 import { toServerRegion, type StatsRegion } from '../types/tft';
@@ -11,13 +12,15 @@ import { Keycap } from './primitives/TftSearchInput';
 import { IS_APPLE_PLATFORM, MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
 import { TftSelect } from './primitives/TftSelect';
 import { ACTIVE_SET } from '../data/set-registry';
+import { supportsEmblemLab } from '../data/set19-verified-rules';
+import { useActiveSetNumber } from '../lib/sets/use-active-set';
 import { GlobeIcon } from './common/ui-icons';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { patchUpdateCopy, usePatchUpdate } from './articles/use-latest-patch-update';
 import { useIsPhone } from '../lib/ui/use-is-phone';
 
-export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy';
+export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy' | 'emblemLab';
 
 /**
  * Rank bracket in the URL (`?tier=`). AUTO = the default "all ranks" view (same data as ALL); every
@@ -219,6 +222,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   leaderboardActive = false,
 }) => {
   const { locale, setLocale, switchingLocale, t } = useLanguage();
+  const setNumber = useActiveSetNumber();
+  const emblemLabAvailable = supportsEmblemLab(setNumber);
   const [syncingManual, setSyncingManual] = useState(false);
 
   const isAdmin = useMemo(() => {
@@ -308,6 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
           // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
+          ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_LABEL[locale], route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
           // Roll Academy is desktop-only: no entry on phones
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],
@@ -332,7 +338,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, isPhone, midPatchNote]
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, isPhone, midPatchNote, emblemLabAvailable]
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);
@@ -434,7 +440,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     row.scrollTo({ left: Math.max(0, left), behavior: scrollBehavior() });
   }, [activeTab, newsActive, set19Active]);
 
-  const linkHref = (route: Omit<SiteRoute, 'lang'>) => buildSitePath({ ...route, lang: locale } as SiteRoute).pathname;
+  const linkHref = (route: Omit<SiteRoute, 'lang'>) => route.tab === 'emblemLab'
+    ? emblemLabHref(locale, setNumber, typeof window === 'undefined' ? '' : window.location.search)
+    : buildSitePath({ ...route, lang: locale } as SiteRoute).pathname;
   const plainClick = (e: React.MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
   const itemClass = (active: boolean) =>
     `relative h-full px-2 inline-flex items-center gap-1 shrink-0 font-tft-display text-[15px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${

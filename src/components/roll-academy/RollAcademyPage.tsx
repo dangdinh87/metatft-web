@@ -1,6 +1,8 @@
-import { lazy, Suspense, type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, type CSSProperties, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal, flushSync } from 'react-dom';
+import { getObservedLivePatch, onLivePatchChange } from '../../data/gameData';
 import { getAcademyRoster } from '../../data/roll-academy';
+import { isAfterSetPatch } from '../../data/set19-verified-rules';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { applyAction, createSession, getPoolSnapshot, getRemainingMs } from '../../lib/roll-academy/engine';
@@ -48,6 +50,8 @@ function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
   // Re-read membership on a set change, before any scenario is constructed.
   const roster = useMemo(() => ({ set: activeSet, members: getAcademyRoster() }), [activeSet]);
   const rules = SET19_ACADEMY_RULES;
+  const observedPatch = useSyncExternalStore(onLivePatchChange, getObservedLivePatch, () => null);
+  const stale = roster.members.length > 0 && observedPatch && isAfterSetPatch(observedPatch, rules.patch);
   const [settings, setSettings] = useState(readAcademySettings);
   const [history, setHistory] = useState(readAcademyHistory);
   const [badges, setBadges] = useState(readAcademyBadges);
@@ -341,6 +345,15 @@ function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
           </div>
         )}
       </header>
+      {stale && (
+        <p className="text-[12px] text-[#9CA3AF]" role="status" data-academy-stale-rules>
+          {tx(
+            'Practice uses the {verified} rules and item list. The live patch is {live}.',
+            'Bài luyện dùng bộ luật và danh mục đồ bản {verified}. Bản Live hiện là {live}.',
+            { verified: rules.patch, live: observedPatch },
+          )}
+        </p>
+      )}
       {roster.members.length === 0 ? (
         <TacticalStateView
           variant="empty-cache"
