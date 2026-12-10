@@ -1,5 +1,28 @@
 # Kết quả kiểm thử độ chính xác
 
+## Sau review PR #4 · 10/12/2026
+
+Chạy 3.000 yêu cầu với seed `0x0e4b19` trên hai phiên bản. Bộ yêu cầu đi qua cả sáu cấp, V1/V2, ngân sách nhẹ/chuẩn, 1–6 ấn, bản trùng, đồ đang có, tướng bắt buộc, tướng loại trừ, chủ lực ưu tiên và xác nhận sở hữu ngoài tỷ lệ shop. Các ca cưỡng bức có 29 timeout và 30 lần hủy ở mỗi bản. Phép đo tách ca có và không có lộ trình. Hàng dưới đếm mỗi lần một đội hình hoặc bước được trả về, kể cả cấu hình lặp qua lượt tìm khác. [Mã đối chiếu](../../../scripts/benchmark-emblem-lab-lead.ts)
+
+| Chỉ số | `a98fea2` | Sau sửa |
+| --- | ---: | ---: |
+| Phương án chính đã kiểm | 29.227 | 27.665 |
+| Bước lộ trình đã kiểm | 1.247 | 12.666 |
+| Vi phạm điều kiện shop | 1.859 | 0 |
+| Chuyển tiếp tháo đồ từ tướng còn trên sân | 538/1.021 | 0/10.552 |
+| Sai toàn vẹn ấn hoặc trang bị | 0 | 0 |
+| Timeout bị báo là không có đội hình hợp lệ | 29 | 0 |
+| Lộ trình có đủ sáu cấp | 171/226 | 2.105/2.114 |
+| Tổng thể chọn đúng chủ lực ưu tiên trong ca có kết quả và đủ điều kiện | 126/303 | 301/301 |
+| Ấn được gắn trong phương án Tổng thể | 10.176/10.183 | 10.118/10.121 |
+| Tổng mốc tăng do ấn trong phương án Tổng thể | 6.628 | 7.555 |
+
+19 yêu cầu trong bản sau có tướng bắt buộc không đủ điều kiện. Những yêu cầu này giải thích chênh lệch số mẫu chủ lực và tổng số phương án. Bản trước dựng một lộ trình mỗi lượt tìm. Bản sau dựng theo từng phương án và hiển thị nguyên nhân cho cấp chưa dựng được. Bộ kiểm thử kiểm kê ấn và trang bị theo số bản, kiểm lại mốc tộc/hệ, và kiểm cả bước bán tướng để trả đồ về kho lẫn bước giữ nguyên đồ trên tướng còn ở sân.
+
+Quét riêng 21 ấn ở cấp 5–10 cho thấy 34/215 phương án cấp 5 và 43/218 phương án cấp 6 ở bản trước vi phạm tỷ lệ shop. Bản sau có **0/1.298** phương án vi phạm trong toàn bộ 126 lượt quét. Ca Heartsteel + Renegade cấp 6 với ngân sách nhẹ loại Miss Fortune khỏi cấp 5–6 theo mặc định và cho phép xuất hiện khi khai báo đã sở hữu. Ca hai ấn Rock có đủ cấp 5–10 ở cả hai mức ngân sách và hai đích cấp 8/9. Test Karthus xác nhận giữ chủ lực và mốc Pentakill từ cấp 8 đến 10. [Đối chiếu theo từng ấn và đồ nhiều ô](LEAD_QUALITY_BENCHMARK.md) · [Riot 19.1 và bậc Legendary](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/)
+
+## Mốc triển khai ban đầu · 09/12/2026
+
 `npm run test:emblem-lab` đạt **19/19 nhóm kiểm thử**. 11 yêu cầu catalog Live chạy với cả V1 và V2, gồm một đến sáu ấn, bản sao Rock, 12 ấn hỗn hợp và 27 Rock. Các kết quả lộ trình của ca năm ấn được kiểm tra qua cả sáu cấp.
 
 Mỗi đội hình trả về phải qua `validateEmblemPlan`. Phép thử còn đếm lại tộc/hệ từ danh sách tướng và ấn được gắn, đối chiếu mốc hiện tại, mốc kế tiếp, mốc khi chưa gắn ấn, và cân đối số ấn theo từng ID. Bản sao kế hoạch cố ý làm sai phải bị từ chối ở phần kiểm tra tương ứng. Các ca xác minh không phát hiện kế hoạch trả về sai ruleset.

@@ -1,5 +1,36 @@
 # Benchmark Emblem Lab
 
+## Sau review PR #4 · 10/12/2026
+
+`npm run benchmark:emblem-lab:lead` chạy 3.000 yêu cầu theo seed `0x0e4b19`. Bảng đo engine với cùng workload trên `a98fea2` và bản sửa. Số đo tách 2.715 ca tìm phương án và 226 ca có lộ trình, bỏ 59 ca hủy/timeout chủ động khỏi phân vị. Phép kiểm hợp lệ chạy ngoài khoảng đo. Máy Windows dùng Node 22.19.0 và Intel i5-12450H. Phiên đo có tác vụ Vite chạy cùng máy. Kết quả có nhiễu từ tải đồng thời và workload khác số p95 khoảng 36 ms do Lead cung cấp.
+
+| Chế độ | Phiên bản | p50 | p95 | p99 | Chậm nhất |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Tìm phương án | Trước | 18,30 ms | 67,10 ms | 94,48 ms | 143,59 ms |
+| Tìm phương án | Sau | 24,19 ms | 161,34 ms | 428,10 ms | 2.709,38 ms |
+| Kèm lộ trình | Trước | 24,53 ms | 79,23 ms | 107,97 ms | 121,58 ms |
+| Kèm lộ trình | Sau | 71,60 ms | 365,95 ms | 1.600,69 ms | 2.645,87 ms |
+
+Chi phí lộ trình tăng khi số lộ trình được chứng nhận tăng từ 226 lên 2.114 và mỗi bước kiểm chuyển tiếp giữa hai trạng thái. Chi phí tìm phương án còn gồm thêm luồng phân đồ sau khi giữ chỗ cho trang bị nhiều ô. Heap tiến trình lấy mẫu đạt 77,0 MiB trước và 82,5 MiB sau. Đây là heap Node lấy mẫu, mức cấp phát cực đại có thể cao hơn giữa các lần đọc.
+
+Đo riêng V2 chuẩn cấp 9 với sáu ấn, Giáp Máu và Kiếm Tử Thần. Qua năm lượt mỗi biến thể, median chỉ tìm phương án với 0/1/3 Găng Đạo Tặc lần lượt là 62,88/123,95/201,03 ms. Median của các lượt kèm lộ trình là 111,01/154,94/312,82 ms. Pha dựng lộ trình riêng có median 53,64–64,69 ms. Mẫu nhỏ cho thấy phân đồ nhiều ô là một điểm chi phí lớn trong pha tìm phương án.
+
+Số lượt chạm phần dự trữ cho chứng nhận phương án ở bản sau là 1.145. Không lượt nào dùng hết ngân sách tìm phương án theo số lượt duyệt. Bản trước gộp phần dự trữ và timeout vào 1.179 lượt báo hết ngân sách. Bộ đo bỏ deadline trình duyệt trong các ca thông thường để quan sát phần đuôi độ trễ. Worker vẫn đặt deadline trong ứng dụng. [Mã benchmark](../../../scripts/benchmark-emblem-lab-lead.ts) · [Kiểm tra tính hợp lệ](ACCURACY_REPORT.md)
+
+### Bundle và trình duyệt
+
+Hai Vite build dưới đây cùng base upstream. So `2b26126` sau khi đồng bộ main với bản sửa, dùng kích thước kB do Vite báo.
+
+| Chunk | Baseline | Sửa review |
+| --- | ---: | ---: |
+| Main JS | 830,25 kB · gzip 205,74 kB | 834,59 kB · gzip 207,43 kB |
+| Emblem Lab route JS | 30,42 kB · gzip 11,00 kB | 35,68 kB · gzip 12,06 kB |
+| Worker JS | 22,26 kB | 29,88 kB |
+
+Chunk chính tăng 4,34 kB, khoảng 0,52% raw. Worker vẫn tải theo lượt tìm từ route. Chrome headless trên bản build local ghi nhận 33 ms và 36 ms từ tạo Worker đến sẵn sàng, với một mẫu VI và một mẫu EN. Từ click đến card đầu tương ứng 293 ms và 1.094 ms. Một lần chạy sau phục hồi 404 đạt 1.546 ms. Các mẫu này gồm thời gian khởi tạo và render, lấy từ QA chức năng dưới tải máy cục bộ.
+
+## Mốc triển khai ban đầu · 09/12/2026
+
 Ngày đo 09/12/2026. Ruleset Set 19 Live 19.1, `19.1-2026-12-08-v1`, thuật toán `emblem-beam-v1`. Catalog có 94 tướng, 46 tộc/hệ, 21 ấn, 118 trang bị và 58 đội hình mẫu từ guide. Không có mẫu Ranked tại phạm vi này.
 
 ## Cách đo
