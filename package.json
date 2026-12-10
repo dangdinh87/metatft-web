@@ -47,6 +47,7 @@
     "test:carry-cluster-match": "esbuild scripts/test-carry-cluster-match.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-carry-cluster-match.mjs && node --test .cache/test-carry-cluster-match.mjs",
     "replay:carry-clusters": "esbuild scripts/replay-carry-clusters.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/replay-carry-clusters.mjs && node .cache/replay-carry-clusters.mjs",
     "test:d1-schema-gate": "esbuild scripts/test-d1-schema-gate.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-d1-schema-gate.mjs && node --test .cache/test-d1-schema-gate.mjs",
+    "test:global-rank-board-scan": "esbuild scripts/test-global-rank-board-scan.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-global-rank-board-scan.mjs && node --test .cache/test-global-rank-board-scan.mjs",
     "test:level-tab": "esbuild scripts/test-level-tab-stats.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-level-tab-stats.mjs && node --test .cache/test-level-tab-stats.mjs",
     "test:lone-unit": "esbuild scripts/test-lone-unit-positioning.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-lone-unit-positioning.mjs && node --test .cache/test-lone-unit-positioning.mjs",
     "test:search-aliases": "esbuild scripts/test-search-aliases.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-search-aliases.mjs && node --test .cache/test-search-aliases.mjs",
