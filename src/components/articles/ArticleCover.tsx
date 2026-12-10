@@ -4,15 +4,19 @@
  * so the same component works in a 4-column grid and as a full-width hero.
  */
 import { useState } from 'react';
+import { CoverCollage } from './CoverCollage';
 
 export function ArticleCover({
   src,
   label,
+  art,
   eager = false,
   className = '',
 }: {
   src: string;
   label: string;
+  /** Panels instead of `src` (mid-patch articles: champions the update changed) */
+  art?: string[];
   /** Above-the-fold hero: load right away. */
   eager?: boolean;
   className?: string;
@@ -22,7 +26,9 @@ export function ArticleCover({
     <div
       className={`relative aspect-video overflow-hidden rounded-[10px] bg-[#181B22] [container-type:inline-size] ${className}`}
     >
-      {!failed && (
+      {art ? (
+        <CoverCollage images={art} eager={eager} />
+      ) : !failed && (
         <img
           src={src}
           alt=""

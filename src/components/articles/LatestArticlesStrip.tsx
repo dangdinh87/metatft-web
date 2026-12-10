@@ -1,13 +1,14 @@
 /**
  * "Bài viết mới nhất" row under the tier list: the four newest articles, linking into /news.
- * Every language: articles show their translated titles (Vietnamese when a translation is missing).
- * Current-set (Mùa 19) articles go first; the rest keep their date order behind them.
+ * Every language: only articles that can be read in it, with their translated titles (use-all-articles).
+ * Current-set (Mùa 19) articles go first; the rest keep their date order behind them. One mid-patch
+ * card per patch, with its patch notes right after it.
  */
 import { tx } from '../../lib/i18n/tx';
 import { ArticleCard, onInAppClick, useArticleHref } from './article-ui';
 import { useAllArticles } from './use-all-articles';
 import { orderDate } from '../../content/articles/articles-index';
-import { orderWithMidPatch } from '../../lib/articles/midpatch-addendum-merge';
+import { newestMidpatchOnly, orderWithMidPatch } from '../../lib/articles/midpatch-addendum-merge';
 import { usePatchUpdate } from './use-latest-patch-update';
 import type { ArticleMeta } from '../../content/articles/article-types';
 
@@ -18,7 +19,7 @@ function isCurrentSet(a: ArticleMeta): boolean {
 
 /** Featured articles, current set first (stable: each group keeps its date order). */
 function homeArticles(all: readonly ArticleMeta[]): ArticleMeta[] {
-  const featured = all.filter((a) => !a.unfeatured);
+  const featured = newestMidpatchOnly(all.filter((a) => !a.unfeatured));
   return [...featured.filter(isCurrentSet), ...featured.filter((a) => !isCurrentSet(a))].slice(0, 4);
 }
 

@@ -1,5 +1,5 @@
 /**
- * Cron glue for Riot patch notes (every 30 min): runs the watch, tells the owner on Telegram (in
+ * Cron glue for Riot patch notes (hourly, worker NEWS_EVERY_TICKS): runs the watch, tells the owner on Telegram (in
  * Vietnamese) what is new, then keeps the mid-patch sections of our /news articles written and
  * translated. Messages:
  *   - a new patch notes article: one message, with the languages Riot already has;

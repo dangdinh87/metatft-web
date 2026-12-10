@@ -45,6 +45,8 @@ interface CompItemsPanelProps {
   bagCraftable?: Set<string>;
   /** Carousel order ("Đi chợ"); leave out to hide the row. */
   carousel?: CarouselPick[];
+  /** Live stats failed to load: say so instead of claiming the comp has too few games. */
+  statsUnavailable?: boolean;
   className?: string;
 }
 
@@ -107,7 +109,8 @@ const HolderCell: React.FC<{
   boards: number;
   bagCraftable: ReadonlySet<string>;
   maxShare: number;
-}> = ({ holder, boards, bagCraftable, maxShare }) => {
+  statsUnavailable?: boolean;
+}> = ({ holder, boards, bagCraftable, maxShare, statsUnavailable = false }) => {
   const { locName } = useLanguage();
   const ring = (iid: string) => (bagCraftable.has(resolveCanonicalItemId(iid)) ? 'ring-1 ring-[#10B981]' : '');
   const share = (c: ItemComboStat) => (boards > 0 ? (c.games / boards) * 100 : 0);
@@ -149,7 +152,11 @@ const HolderCell: React.FC<{
                 <ItemLink key={`${iid}-${k}`} itemId={iid} className={ring(iid)} />
               ))}
             </span>
-            <span className="text-[12px] text-[#8B919C]">{tx('Not enough games yet', 'Chưa đủ ván để thống kê')}</span>
+            <span className="text-[12px] text-[#8B919C]">
+              {statsUnavailable
+                ? tx('Stats did not load', 'Chưa tải được số liệu')
+                : tx('Not enough games yet', 'Chưa đủ ván để thống kê')}
+            </span>
           </div>
         )}
       </div>
@@ -182,6 +189,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   starUnits,
   bagCraftable = EMPTY_SET as Set<string>,
   carousel,
+  statsUnavailable = false,
   className = '',
 }) => {
   const { locName } = useLanguage();
@@ -258,6 +266,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
                 boards={boards}
                 bagCraftable={bagCraftable}
                 maxShare={maxShare}
+                statsUnavailable={statsUnavailable}
               />
             ))}
             {/* Odd count: fill the last row so the hairline grid has no hole */}

@@ -1,0 +1,167 @@
+import { calculateSynergies, champById, itemById } from '../../data/gameData';
+import { META_COMPS } from '../../data/metaComps';
+import type { MetaComp } from '../../types/tft';
+import { isDamageItem } from './comp-real-carry';
+
+/**
+ * Which archetype (META_COMPS) a ranked board belongs to — decided once, when the match is ingested,
+ * and kept in cluster_id (comp_day_stats folds it into the tier list).
+ *
+ * Score = template units on the board (carries / tanks weigh 3.2–4.2, the rest 1.25) + shared active
+ * traits, over the template's maximum. ≥ MATCH_THRESHOLD joins the best template; below that the board
+ * gets a "live-{trait}-{carry}" id and rebuilds may discover it as a comp of its own.
+ *
+ * Carry agreement (09/12/2026, Định "làm luật chung"): units and traits alone can't tell who the board
+ * is built around. Riot's set-19 match payload has no augments, so a hero-augment comp is invisible:
+ * Renekton holding three items next to Jax (171 boards, avg 4.22 — MetaTFT's S "Renekton hero augment
+ * + Jax", 4.25) went to "Beach Pop Ashe" (same frontline) or to "Frontman Renekton", where it was mixed
+ * with boards whose Renekton held nothing (5.03) → that comp read 5.39, tier D. A board that clearly
+ * carries one unit (3 items, ≥ 2 of them damage items) now scores CARRY_MISMATCH_FACTOR × against a
+ * template whose carries are all other units (MAIN_CARRY_MISMATCH_FACTOR × when only its main carry is
+ * missing), so it lands on a template built around its carry, or becomes a live comp named after it.
+ * Only boards ingested from now on are affected; stored cluster ids are not rewritten.
+ */
+
+export const MATCH_THRESHOLD = 0.43;
+/**
+ * Similarity multipliers: the board's carries are none of the template's / its main carry isn't one of
+ * them (a second carry is). Calibrated on 24k stored boards (09/12, npm run replay:carry-clusters):
+ * spread of comp mean placements 0.437 → 0.463, within-comp spread 2.236 → 2.227, 11.8% of boards
+ * change comp, unmatched (live) boards 7.8% → 11.1%. Stronger main-carry penalties (≤ 0.92) or judging
+ * on the main carry alone pulled the spread back to 0.43–0.45.
+ */
+export const CARRY_MISMATCH_FACTOR = 0.8;
+export const MAIN_CARRY_MISMATCH_FACTOR = 0.95;
+/** Damage items a held build needs before its holder counts as the board's carry */
+const BOARD_CARRY_MIN_DAMAGE = 2;
+
+export interface MatchUnit {
+  champId: string;
+  stars: number;
+  items: string[];
+}
+
+export interface ArchetypeSignature {
+  comp: MetaComp;
+  unitWeights: Map<string, number>;
+  unitCoords: Map<string, { row: number; col: number }>;
+  activeTraits: Map<string, number>;
+  /** Template units built as damage dealers (≥ 2 damage items); empty = no carry rule for this template */
+  carries: Set<string>;
+  requiresEmblem: boolean;
+  maxScore: number;
+}
+
+const damageItemCount = (items: readonly string[]) => items.filter((it) => isDamageItem(it)).length;
+
+export function buildArchetypeSignatures(comps: readonly MetaComp[]): ArchetypeSignature[] {
+  return comps.map((comp) => {
+    const unitWeights = new Map<string, number>();
+    const unitCoords = new Map<string, { row: number; col: number }>();
+    let maxScore = 0;
+
+    for (const u of comp.units) {
+      const ch = champById.get(u.champId);
+      const cost = ch?.cost ?? 2;
+      const isCarryOrTank = u.items.length >= 2 || cost >= 4 || u.stars === 3;
+      const weight = isCarryOrTank ? 3.2 + (u.items.length >= 2 ? 1.0 : 0) : 1.25;
+      unitWeights.set(u.champId, weight);
+      unitCoords.set(u.champId, { row: u.row, col: u.col });
+      maxScore += weight;
+    }
+
+    const synergies = calculateSynergies(comp.units).filter((s) => s.style > 0);
+    const activeTraits = new Map<string, number>();
+    for (const syn of synergies) {
+      activeTraits.set(syn.trait.apiName, syn.count);
+      maxScore += syn.count >= 6 ? 2.2 : 1.0;
+    }
+
+    const requiresEmblem =
+      comp.id.includes('emblem') ||
+      comp.tags.some((t) => t.toLowerCase().includes('ấn')) ||
+      comp.units.some((u) => u.items.some((it) => itemById.get(it)?.category === 'emblem'));
+
+    const carries = new Set(
+      comp.units.filter((u) => damageItemCount(u.items) >= BOARD_CARRY_MIN_DAMAGE).map((u) => u.champId)
+    );
+
+    return { comp, unitWeights, unitCoords, activeTraits, carries, requiresEmblem, maxScore: Math.max(1, maxScore) };
+  });
+}
+
+let cachedSignatures: ArchetypeSignature[] | null = null;
+
+export function getArchetypeSignatures(): ArchetypeSignature[] {
+  cachedSignatures ??= buildArchetypeSignatures(META_COMPS);
+  return cachedSignatures;
+}
+
+/**
+ * Units the board is clearly built around (three items held, at least two of them damage items), main
+ * carry first: most damage items, then stars, then cost.
+ */
+export function boardCarryIds(coreUnits: readonly MatchUnit[]): string[] {
+  return coreUnits
+    .filter((u) => u.items.length >= 3 && damageItemCount(u.items) >= BOARD_CARRY_MIN_DAMAGE)
+    .map((u) => ({ id: u.champId, dmg: damageItemCount(u.items), stars: u.stars, cost: champById.get(u.champId)?.cost ?? 0 }))
+    .sort((a, b) => b.dmg - a.dmg || b.stars - a.stars || b.cost - a.cost)
+    .map((u) => u.id);
+}
+
+/**
+ * Best template for a board (summons already removed from coreUnits) and its similarity 0..1.
+ * `carryRule: false` scores as before the carry agreement and the factor options override the penalties —
+ * both only for measuring the rule on stored boards (scripts/replay-carry-clusters.ts).
+ */
+export function matchArchetype(
+  coreUnits: readonly MatchUnit[],
+  activeTraitMap: ReadonlyMap<string, number>,
+  signatures: readonly ArchetypeSignature[],
+  opts: { carryRule?: boolean; mismatchFactor?: number; mainMismatchFactor?: number } = {}
+): { sig: ArchetypeSignature | null; sim: number } {
+  const hasAnyEmblem = coreUnits.some((u) => u.items.some((it) => itemById.get(it)?.category === 'emblem'));
+  const boardCarries = opts.carryRule === false ? [] : boardCarryIds(coreUnits);
+  let bestSig: ArchetypeSignature | null = null;
+  let bestSim = 0;
+
+  for (const sig of signatures) {
+    if (sig.requiresEmblem && !hasAnyEmblem) {
+      // Allow only if high vertical trait count >= 8 is met anyway
+      const hasVertical8 = Array.from(sig.activeTraits.keys()).some((tid) => (activeTraitMap.get(tid) ?? 0) >= 8);
+      if (!hasVertical8) continue;
+    }
+
+    let score = 0;
+    let matchedUnits = 0;
+    for (const u of coreUnits) {
+      const w = sig.unitWeights.get(u.champId);
+      if (w) {
+        matchedUnits += 1;
+        score += w;
+        if (w >= 3 && (u.items.length >= 2 || u.stars === 3)) {
+          score += 0.9;
+        }
+      }
+    }
+    if (matchedUnits < 3) continue;
+
+    for (const [tid, archCount] of sig.activeTraits.entries()) {
+      const boardCount = activeTraitMap.get(tid) ?? 0;
+      if (boardCount > 0) {
+        score += archCount >= 6 && boardCount >= 6 ? 2.2 : 0.95;
+      }
+    }
+
+    let sim = score / sig.maxScore;
+    if (boardCarries.length > 0 && sig.carries.size > 0) {
+      if (!boardCarries.some((id) => sig.carries.has(id))) sim *= opts.mismatchFactor ?? CARRY_MISMATCH_FACTOR;
+      else if (!sig.carries.has(boardCarries[0])) sim *= opts.mainMismatchFactor ?? MAIN_CARRY_MISMATCH_FACTOR;
+    }
+    if (sim > bestSim) {
+      bestSim = sim;
+      bestSig = sig;
+    }
+  }
+  return { sig: bestSig, sim: bestSim };
+}

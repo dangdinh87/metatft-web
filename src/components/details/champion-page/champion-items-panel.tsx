@@ -1,13 +1,15 @@
 /**
  * "Trang bị": the core build (with its recipe) and flex items.
- * Flex = the champion's own item stats when its sample is solid; otherwise items pooled over every
- * champion of the same role (role-item-insights.ts), labelled as such. Numbers are ours only; no counts.
+ * Flex = the champion's own items that beat its average AND were held in enough games. No role-wide pool any more:
+ * pooled over every tank it put Infinity Edge on Annie (10/12/2026). Thin sample → no flex list, never a guess.
+ * While the item request is in flight the section shows placeholders, not the shared static build.
+ * Numbers are ours only; no counts.
  */
 import React, { useMemo } from 'react';
 import { itemById } from '../../../data/gameData';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
-import type { RoleItemInsight, UnitItemInsight } from '../../../lib/stats/insights-types';
+import type { UnitItemInsight } from '../../../lib/stats/insights-types';
 import type { Champion } from '../../../types/tft';
 import { ItemTooltipTrigger } from '../../common/TftTooltip';
 import { deltaTone, GameItemSlot, GameSection, percent, signedDelta } from '../detail-game/game-primitives';
@@ -18,6 +20,20 @@ interface ItemNumbers {
 }
 
 const FLEX_SHOWN = 6;
+/**
+ * An item needs this share of the champion's boards AND this many estimated games to be a flex pick: Shojin at 1.4%
+ * (~27 of Annie's 1,905 games) topped the list at −1.10 place, ahead of Crownguard at 10%.
+ */
+const FLEX_MIN_PICK_RATE = 2;
+const FLEX_MIN_GAMES = 30;
+
+const PlaceholderRows: React.FC<{ rows: number }> = ({ rows }) => (
+  <div className="flex flex-col gap-1" aria-hidden="true">
+    {Array.from({ length: rows }, (_, i) => (
+      <div key={i} className="h-[36px] animate-pulse rounded-[8px] bg-[#1B1F27]" />
+    ))}
+  </div>
+);
 
 const Numbers: React.FC<{ n?: ItemNumbers }> = ({ n }) =>
   n ? (
@@ -76,32 +92,50 @@ const SubHead: React.FC<{ tag: string; note: string }> = ({ tag, note }) => (
 export const ChampionItemsPanel: React.FC<{
   champ: Champion;
   coreItems: string[];
+  /** The item request is still in flight. */
+  loading: boolean;
   liveItems: UnitItemInsight | null;
-  roleItems: RoleItemInsight | null;
-}> = ({ champ, coreItems, liveItems, roleItems }) => {
-  const { locName, locRole } = useLanguage();
+  /** The champion's games in the same server/rank (the units table), to turn pick rates into a game count. */
+  unitGames?: number;
+}> = ({ champ, coreItems, loading, liveItems, unitGames }) => {
+  const { locName } = useLanguage();
   const core = useMemo(() => coreItems.slice(0, 3), [coreItems]);
 
-  const { flex, ownStats, numbersFor } = useMemo(() => {
+  const fromMatches = (liveItems?.items.length ?? 0) > 0;
+
+  const { flex, numbersFor } = useMemo(() => {
     const own = new Map((liveItems?.items ?? []).map((i) => [i.id, i]));
-    const pooled = new Map((roleItems?.items ?? []).map((i) => [i.id, i]));
-    // "Good" means it beats the champion's own average: items that place worse never make the flex list.
+    // "Good" means it beats the champion's own average on a real sample: items that place worse, or that only a
+    // handful of boards held, never make the flex list.
     // Emblems add a trait, they are not an item for this champion (Định 08/12/2026), so they never show here.
-    const isFlex = (i: { id: string; placeDelta: number }) => {
+    const isFlex = (i: { id: string; placeDelta: number; pickRate: number }) => {
       const it = itemById.get(i.id);
-      return Boolean(it) && it?.category !== 'emblem' && !core.includes(i.id) && i.placeDelta < 0;
+      if (!it || it.category === 'emblem' || core.includes(i.id) || i.placeDelta >= 0) return false;
+      if (i.pickRate < FLEX_MIN_PICK_RATE) return false;
+      return !unitGames || (i.pickRate / 100) * unitGames >= FLEX_MIN_GAMES;
     };
-    const ownList = (liveItems?.items ?? []).filter(isFlex);
-    const useOwn = ownList.length >= 3;
-    const source = useOwn
-      ? [...ownList].sort((a, b) => a.placeDelta - b.placeDelta)
-      : (roleItems?.items ?? []).filter(isFlex);
     return {
-      flex: source.slice(0, FLEX_SHOWN).map((i) => ({ id: i.id, placeDelta: i.placeDelta, top4Rate: i.top4Rate })),
-      ownStats: useOwn,
-      numbersFor: (id: string): ItemNumbers | undefined => own.get(id) ?? pooled.get(id),
+      flex: (liveItems?.items ?? [])
+        .filter(isFlex)
+        .sort((a, b) => a.placeDelta - b.placeDelta)
+        .slice(0, FLEX_SHOWN)
+        .map((i) => ({ id: i.id, placeDelta: i.placeDelta, top4Rate: i.top4Rate })),
+      numbersFor: (id: string): ItemNumbers | undefined => own.get(id),
     };
-  }, [liveItems, roleItems, core]);
+  }, [liveItems, core, unitGames]);
+
+  if (loading) {
+    return (
+      <GameSection title={tx('Items', 'Trang bị')}>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+          <div className="min-w-0">
+            <SubHead tag={tx('Core', 'Chuẩn')} note={tx('Loading match stats…', 'Đang tải số trận…')} />
+            <PlaceholderRows rows={3} />
+          </div>
+        </div>
+      </GameSection>
+    );
+  }
 
   if (core.length === 0 && flex.length === 0) return null;
 
@@ -110,7 +144,10 @@ export const ChampionItemsPanel: React.FC<{
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
         {core.length > 0 && (
           <div className="min-w-0">
-            <SubHead tag={tx('Core', 'Chuẩn')} note={tx('Main build', 'Đồ chính')} />
+            <SubHead
+              tag={tx('Core', 'Chuẩn')}
+              note={fromMatches ? tx('Main build', 'Đồ chính') : tx('General suggestion · no match stats yet', 'Gợi ý chung · chưa có số trận')}
+            />
             <div className="flex flex-col gap-1">
               {core.map((id) => (
                 <ItemRow key={id} itemId={id} numbers={numbersFor(id)} recipe />
@@ -122,11 +159,7 @@ export const ChampionItemsPanel: React.FC<{
           <div className="min-w-0">
             <SubHead
               tag="Flex"
-              note={
-                ownStats
-                  ? tx('Best on {name}', 'Đồ tốt trên {name}', { name: locName(champ) })
-                  : tx('Best on {role}', 'Đồ tốt trên {role}', { role: locRole(champ) })
-              }
+              note={tx('Best on {name}', 'Đồ tốt trên {name}', { name: locName(champ) })}
             />
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {flex.map((it) => (

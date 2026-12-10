@@ -13,6 +13,7 @@ import { ArticleCover } from './ArticleCover';
 import { useAllArticles } from './use-all-articles';
 import { orderDate } from '../../content/articles/articles-index';
 import { orderWithMidPatch } from '../../lib/articles/midpatch-addendum-merge';
+import { coverArtUrls } from './cover-art';
 import { usePatchUpdate } from './use-latest-patch-update';
 import { ArticleCard, ArticleMetaLine, categoryLabel, formatArticleDate, onInAppClick, useArticleHref } from './article-ui';
 
@@ -92,7 +93,7 @@ export default function NewsListPage() {
           onClick={onInAppClick}
           className="group mt-6 grid gap-5 rounded-[10px] outline-none focus-visible:ring-1 focus-visible:ring-white/55 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center"
         >
-          <ArticleCover src={hero.cover} label={hero.coverLabel} eager />
+          <ArticleCover src={hero.cover} label={hero.coverLabel} art={coverArtUrls(hero)} eager />
           <div>
             <ArticleMetaLine meta={hero} />
             <h2 className="mt-2 font-tft-display text-[22px] leading-snug text-[#F3F4F6] transition-colors group-hover:text-[#F5D388]">
@@ -157,7 +158,7 @@ export default function NewsListPage() {
                     )}
                   </div>
                   <p className="mt-2.5 text-[12px] text-[#848B98]">
-                    {n.publishedAt ? formatArticleDate(n.publishedAt.slice(0, 10)) : ''} · Riot Games ↗
+                    {n.publishedAt ? formatArticleDate(n.publishedAt.slice(0, 10), locale) : ''} · Riot Games ↗
                   </p>
                   <h3 className="mt-1 text-[14px] font-semibold leading-snug text-[#D1D5DB] line-clamp-2 group-hover:text-[#F3F4F6]">
                     {n.title}

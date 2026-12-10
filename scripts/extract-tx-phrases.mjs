@@ -69,7 +69,8 @@ function readBook(locale) {
   const f = path.join(BOOK_DIR, `${locale}.ts`);
   if (!fs.existsSync(f)) return {};
   const m = fs.readFileSync(f, 'utf8').match(/=\s*(\{[\s\S]*\});\s*$/);
-  return m ? JSON.parse(m[1]) : {};
+  // Hand-edited books keep a trailing comma after the last entry (prettier style): JSON.parse rejects it
+  return m ? JSON.parse(m[1].replace(/,(\s*\})\s*$/, '$1')) : {};
 }
 
 const args = process.argv.slice(2);

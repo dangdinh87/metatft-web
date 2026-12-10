@@ -29,6 +29,7 @@ import type { DetailEntityKind, DetailRoute } from '../../components/details/det
 import { ACTIVE_SET } from '../../data/set-registry';
 import { entityIdFromSlug, entitySlugFromId } from './entity-slugs';
 import retiredEntitySlugs from '../../data/retired-entity-slugs.json';
+import retiredCompIds from '../../data/retired-comp-ids.json';
 import { ARTICLE_SLUG_PATTERN } from '../../content/articles/articles-index';
 import { LANG_PATH_PREFIX, SITE_LANGS, isSiteLang, type SiteLang } from './site-config';
 
@@ -379,15 +380,30 @@ export function canonicalRedirectPath(rawPathname: string): string | null {
   return target === decoded ? null : pathname;
 }
 
+/** Ids the clustering engine gives a board no guide matches: "live-{trait}-{carry}" (meta-engine.ts) */
+const LIVE_COMP_ID = /^live-[a-z0-9]+(?:-[a-z0-9]+)?$/;
+const PUBLISHED_COMP_IDS: ReadonlySet<string> = new Set((retiredCompIds as { comp: string[] }).comp);
+
+/**
+ * A comp id that once had a page: a bundled guide (src/data/retired-comp-ids.json, from git history) or
+ * an engine-made live id. Live ids can't be listed (they come and go with the data); the "live-" form
+ * is our own, so a typo or a made-up link practically never has it.
+ */
+function wasPublishedCompId(id: string): boolean {
+  return PUBLISHED_COMP_IDS.has(id) || LIVE_COMP_ID.test(id);
+}
+
 /**
  * Where a detail URL that no longer resolves should go. Champions, traits and augments rotate out
  * every set and comps drop out of the meta, but their old URLs keep backlinks and rankings: a 301
  * to the closest list page (the tier list for comps, the hub for entities) passes those on instead
  * of throwing them away with a 404. Returns null for paths that are not "/{kind}/{slug}".
- * `permanent` picks 301 (entity gone with its set) over 302 (comp may come back this set).
- * Entity slugs that never existed (typos, made-up links) are NOT redirected: a 301 of every unknown
- * slug to the hub is what Google reports as a soft 404. Only slugs of a past set
- * (src/data/retired-entity-slugs.json) are passed on; the rest get the real 404 page.
+ * `permanent` picks 301 (gone with its set) over 302 (a comp of this set may come back).
+ * Slugs that never existed (typos, made-up links) are NOT redirected: a redirect of every unknown
+ * slug to a list page is what Google reports as a soft 404 (seen for /comps/* on 10/12). Only slugs of
+ * a past set (src/data/retired-entity-slugs.json) and comp ids that once had a page (wasPublishedCompId)
+ * are passed on; the rest get the real 404 page. (A guide folded into a live comp is no 404: page-seo
+ * renders it with that comp as canonical.)
  */
 export function retiredDetailFallbackPath(rawPathname: string): { path: string; permanent: boolean } | null {
   let decoded: string;
@@ -408,8 +424,13 @@ export function retiredDetailFallbackPath(rawPathname: string): { path: string; 
   const segment = SEGMENT_ALIASES[head] ?? head;
   const kind = findKey(DETAIL_SEGMENTS, segment) ?? LEGACY_DETAIL_SEGMENTS[segment];
   if (!kind) return null;
-  // Comps can return within the same set (temporary); entities left with their set (permanent)
-  if (kind === 'comp') return { path: buildSitePath({ lang, tab: 'comps', detail: null }).pathname, permanent: false };
+  if (kind === 'comp') {
+    const id = segments[1].toLowerCase();
+    if (!wasPublishedCompId(id)) return null;
+    // A comp of this set can return with the next data (temporary); a past set's never will (permanent)
+    const thisSet = id.startsWith(`s${ACTIVE_SET.setNumber}-`) || LIVE_COMP_ID.test(id);
+    return { path: buildSitePath({ lang, tab: 'comps', detail: null }).pathname, permanent: !thisSet };
+  }
   const retired = (retiredEntitySlugs as unknown as Record<string, readonly string[] | undefined>)[kind];
   if (!retired?.includes(segments[1].toLowerCase())) return null;
   const hub = PATH_DETAIL_SEGMENTS[kind] as EntityHub;

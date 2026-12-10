@@ -1,4 +1,5 @@
 import { META_COMPS } from '../data/metaComps';
+import { fetchWithTimeout, READ_TIMEOUT_MS } from './fetch-with-timeout';
 import { tftData } from '../data/gameData';
 import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER } from '../data/set-registry';
 import { tx } from '../lib/i18n/tx';
@@ -36,6 +37,35 @@ export interface ApiStatusPayload {
 
 const inflightClient = new Map<string, Promise<unknown>>();
 
+/**
+ * Why a live read came back without data. 'missing': the server answered that the thing does not
+ * exist (404, or a 4xx on bad input: asking again changes nothing). 'unavailable': 5xx, 429, offline,
+ * timeout or an unreadable body; worth a retry, and never to be shown as "not found" / "not enough
+ * games" (10/12/2026: Googlebot, blocked from /api, indexed exactly those texts as page content).
+ */
+export type LoadFailure = 'missing' | 'unavailable';
+
+export function failureOfStatus(status: number): LoadFailure {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429 ? 'missing' : 'unavailable';
+}
+
+/** A fresh player lookup reads up to 16 matches from Riot one by one, each with its own retries */
+const PLAYER_TIMEOUT_MS = 30_000;
+/** Manual sync: the server samples new matches from Riot before it answers */
+const SYNC_TIMEOUT_MS = 60_000;
+
+export { fetchWithTimeout };
+
+/**
+ * Runs `retry` once when the browser comes back online, so a page that failed while offline fills
+ * itself in. Returns the cleanup for an effect.
+ */
+export function retryWhenOnline(retry: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('online', retry, { once: true });
+  return () => window.removeEventListener('online', retry);
+}
+
 function resolveClientLang(explicitLang?: 'vi' | 'en' | string | null): 'vi' | 'en' {
   if (explicitLang === 'en' || explicitLang === 'vi') return explicitLang;
   // The URL prefix decides the locale (/ko/… → English content, unprefixed → Vietnamese)
@@ -65,6 +95,10 @@ export function getPendingDataRequests(): number {
   return pendingDataRequests;
 }
 
+/**
+ * One request per key while it is in flight. The entry leaves the map as soon as the request settles,
+ * failed or timed out included (every runner fetches with a deadline), so a later visit asks again.
+ */
 function dedupeClient<T>(key: string, runner: () => Promise<T>): Promise<T> {
   const hit = inflightClient.get(key) as Promise<T> | undefined;
   if (hit) return hit;
@@ -148,7 +182,7 @@ function extractApiErrorMessage(
 export async function fetchApiStatus(): Promise<ApiStatusPayload | null> {
   return dedupeClient('status', async () => {
     try {
-      const res = await fetch('/api/status');
+      const res = await fetchWithTimeout('/api/status', READ_TIMEOUT_MS);
       if (!res.ok) return null;
       return await safeParseJson<ApiStatusPayload>(res);
     } catch {
@@ -158,7 +192,12 @@ export async function fetchApiStatus(): Promise<ApiStatusPayload | null> {
 }
 
 type MetaCompsParams = { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' };
-type MetaCompsPayload = { comps: MetaComp[]; sync: MetaSyncStatus };
+type MetaCompsPayload = {
+  comps: MetaComp[];
+  sync: MetaSyncStatus;
+  /** Set when the live request failed; `comps` is then the bundled META_COMPS array itself */
+  failure?: LoadFailure;
+};
 
 /** Live comps by request key, kept briefly so remounts (e.g. switching sets back) render final data at once. */
 const COMPS_CACHE_TTL_MS = 3 * 60_000;
@@ -189,7 +228,7 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
   return dedupeClient(key, async () => {
     try {
       const qs = new URLSearchParams({ region, tier, lang });
-      const res = await fetch(`/api/tft/comps?${qs.toString()}`);
+      const res = await fetchWithTimeout(`/api/tft/comps?${qs.toString()}`, READ_TIMEOUT_MS);
       const data = await safeParseJson<{ comps?: MetaComp[]; sync?: MetaSyncStatus }>(res);
       if (res.ok && data && Array.isArray(data.comps)) {
         const payload = {
@@ -207,11 +246,13 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
         return payload;
       }
     } catch {
-      // Fall through to the seeded baseline for the active set
+      // Offline / timed out: fall through to the seeded baseline for the active set
     }
+    // Callers tell this apart from live data by identity (`comps === META_COMPS`) or by `failure`
     return {
       comps: META_COMPS,
       sync: makeBootstrapSyncStatus(region),
+      failure: 'unavailable',
     };
   });
 }
@@ -226,7 +267,12 @@ export async function fetchEntityStats(params: {
   withItem?: string;
   /** Rank filter (URL `tier` value); omitted / AUTO = default bracket */
   tier?: string;
-}): Promise<{ rows: EntityStatRow[]; sync: MetaSyncStatus }> {
+}): Promise<{
+  rows: EntityStatRow[];
+  sync: MetaSyncStatus;
+  /** Set when the request failed: empty `rows` then mean "not loaded", not "not enough games" */
+  failure?: LoadFailure;
+}> {
   const region: StatsRegion = params.region || 'GLOBAL';
   const lang = resolveClientLang(params.lang);
   const withUnit = params.withUnit?.trim() || '';
@@ -248,7 +294,7 @@ export async function fetchEntityStats(params: {
       if (withItem) qs.set('withItem', withItem);
       if (tier !== 'AUTO') qs.set('tier', tier);
 
-      const res = await fetch(`/api/tft/stats?${qs.toString()}`);
+      const res = await fetchWithTimeout(`/api/tft/stats?${qs.toString()}`, READ_TIMEOUT_MS);
       const data = await safeParseJson<{ rows?: EntityStatRow[]; sync?: MetaSyncStatus }>(res);
       if (res.ok && data && Array.isArray(data.rows)) {
         return {
@@ -257,28 +303,29 @@ export async function fetchEntityStats(params: {
         };
       }
     } catch {
-      // Fall through to empty fallback
+      // Offline / timed out: fall through to the empty fallback
     }
     return {
       rows: [],
       sync: makeBootstrapSyncStatus(region),
+      failure: 'unavailable',
     };
   });
 }
 
-export async function fetchTftPlayer(
-  region: RegionCode,
-  riotId: string,
-  lang?: 'vi' | 'en'
-): Promise<{ mode: 'live' | 'demo' | 'error'; profile?: PlayerProfile; error?: string }> {
-  const cleanRegion = region.trim().toUpperCase() as RegionCode;
-  const resolvedLang = resolveClientLang(lang);
-  const key = `tft-player:${cleanRegion}:${riotId.trim().toLowerCase()}:${resolvedLang}`;
-  return dedupeClient(key, async () => {
+export interface PlayerLookupResult {
+  mode: 'live' | 'demo' | 'error';
+  profile?: PlayerProfile;
+  error?: string;
+  /** Set when no profile came back: 'missing' = no such player / bad Riot ID, 'unavailable' = retry later */
+  failure?: LoadFailure;
+}
+
+/** Shared by both player endpoints (same server handler behind them). */
+function lookupPlayer(key: string, url: string, lang: 'vi' | 'en'): Promise<PlayerLookupResult> {
+  return dedupeClient(key, async (): Promise<PlayerLookupResult> => {
     try {
-      const res = await fetch(
-        `/api/tft/player/${encodeURIComponent(cleanRegion)}/${encodeURIComponent(riotId.trim())}?lang=${resolvedLang}`
-      );
+      const res = await fetchWithTimeout(url, PLAYER_TIMEOUT_MS);
       const data = await safeParseJson<{
         mode?: 'live' | 'demo' | 'error';
         profile?: PlayerProfile;
@@ -286,26 +333,26 @@ export async function fetchTftPlayer(
         retryAfterSec?: number;
       }>(res);
 
-      if (res.status === 429 || !res.ok) {
+      if (!res.ok) {
         return {
           mode: 'error',
+          failure: failureOfStatus(res.status),
           error: extractApiErrorMessage(
             res,
             data,
-            resolvedLang === 'en'
-              ? 'Unable to load this player profile.'
-              : 'Không thể tải hồ sơ kỳ thủ này.',
-            resolvedLang
+            lang === 'en' ? 'Unable to load this player profile.' : 'Không thể tải hồ sơ kỳ thủ này.',
+            lang
           ),
         };
       }
-      if (!data) return { mode: 'demo' };
+      if (!data) return { mode: 'demo', failure: 'unavailable' };
       if (data.mode === 'error') {
         return {
           mode: 'error',
+          failure: 'missing',
           error:
             data.error ||
-            (resolvedLang === 'en'
+            (lang === 'en'
               ? 'Player not found on the selected server.'
               : 'Không tìm thấy kỳ thủ này trên máy chủ đã chọn.'),
         };
@@ -314,11 +361,29 @@ export async function fetchTftPlayer(
         mode: data.mode || 'demo',
         profile: data.profile,
         error: data.error,
+        // 200 without a profile: nothing stored and Riot not asked (crawlers) or unreachable. That is
+        // no proof the player does not exist, so it reads as a load failure, never as "not found".
+        ...(data.profile ? {} : { failure: 'unavailable' as const }),
       };
     } catch {
-      return { mode: 'demo' };
+      // Offline, timed out or aborted
+      return { mode: 'demo', failure: 'unavailable' };
     }
   });
+}
+
+export async function fetchTftPlayer(
+  region: RegionCode,
+  riotId: string,
+  lang?: 'vi' | 'en'
+): Promise<PlayerLookupResult> {
+  const cleanRegion = region.trim().toUpperCase() as RegionCode;
+  const resolvedLang = resolveClientLang(lang);
+  return lookupPlayer(
+    `tft-player:${cleanRegion}:${riotId.trim().toLowerCase()}:${resolvedLang}`,
+    `/api/tft/player/${encodeURIComponent(cleanRegion)}/${encodeURIComponent(riotId.trim())}?lang=${resolvedLang}`,
+    resolvedLang
+  );
 }
 
 export async function fetchSyncStatus(region?: StatsRegion): Promise<MetaSyncStatus | null> {
@@ -326,7 +391,7 @@ export async function fetchSyncStatus(region?: StatsRegion): Promise<MetaSyncSta
   if (!viewingLiveSet()) return null;
   return dedupeClient(`sync-status:${cleanRegion}`, async () => {
     try {
-      const res = await fetch(`/api/tft/sync?region=${encodeURIComponent(cleanRegion)}`);
+      const res = await fetchWithTimeout(`/api/tft/sync?region=${encodeURIComponent(cleanRegion)}`, READ_TIMEOUT_MS);
       if (!res.ok) return null;
       const data = await safeParseJson<{ sync?: MetaSyncStatus } | MetaSyncStatus>(res);
       if (!data) return null;
@@ -345,7 +410,7 @@ export async function triggerMetaSync(params?: {
 }): Promise<{ ok: boolean; addedMatches: number; sync: MetaSyncStatus }> {
   const region: RegionCode = params?.region || 'VN2';
   const sampleSize = params?.sampleSize ?? 16;
-  const res = await fetch('/api/tft/sync', {
+  const res = await fetchWithTimeout('/api/tft/sync', SYNC_TIMEOUT_MS, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -392,54 +457,13 @@ export async function fetchRiotProfile(
   riotId: string,
   region: string,
   lang?: 'vi' | 'en'
-): Promise<{ mode: 'live' | 'demo' | 'error'; profile?: PlayerProfile; error?: string }> {
+): Promise<PlayerLookupResult> {
   const resolvedLang = resolveClientLang(lang);
-  const key = `profile:${region.trim().toUpperCase()}:${riotId.trim().toLowerCase()}:${resolvedLang}`;
-  return dedupeClient(key, async () => {
-    try {
-      const res = await fetch(
-        `/api/riot/profile?riotId=${encodeURIComponent(riotId)}&region=${encodeURIComponent(region)}&lang=${resolvedLang}`
-      );
-      const data = await safeParseJson<{
-        mode?: 'live' | 'demo' | 'error';
-        profile?: PlayerProfile;
-        error?: string;
-        retryAfterSec?: number;
-      }>(res);
-
-      if (res.status === 429 || !res.ok) {
-        return {
-          mode: 'error',
-          error: extractApiErrorMessage(
-            res,
-            data,
-            resolvedLang === 'en'
-              ? 'Unable to load this player profile.'
-              : 'Không thể tải hồ sơ kỳ thủ này.',
-            resolvedLang
-          ),
-        };
-      }
-      if (!data) return { mode: 'demo' };
-      if (data.mode === 'error') {
-        return {
-          mode: 'error',
-          error:
-            data.error ||
-            (resolvedLang === 'en'
-              ? 'Player not found on the selected server.'
-              : 'Không tìm thấy kỳ thủ này trên máy chủ đã chọn.'),
-        };
-      }
-      return {
-        mode: data.mode || 'demo',
-        profile: data.profile,
-        error: data.error,
-      };
-    } catch {
-      return { mode: 'demo' };
-    }
-  });
+  return lookupPlayer(
+    `profile:${region.trim().toUpperCase()}:${riotId.trim().toLowerCase()}:${resolvedLang}`,
+    `/api/riot/profile?riotId=${encodeURIComponent(riotId)}&region=${encodeURIComponent(region)}&lang=${resolvedLang}`,
+    resolvedLang
+  );
 }
 
 export async function fetchRiotLeaderboard(
@@ -461,8 +485,9 @@ export async function fetchRiotLeaderboard(
   const key = `lb:${region.trim().toUpperCase()}:${resolvedLang}`;
   return dedupeClient(key, async () => {
     try {
-      const res = await fetch(
-        `/api/riot/leaderboard?region=${encodeURIComponent(region)}&lang=${resolvedLang}`
+      const res = await fetchWithTimeout(
+        `/api/riot/leaderboard?region=${encodeURIComponent(region)}&lang=${resolvedLang}`,
+        READ_TIMEOUT_MS
       );
       const data = await safeParseJson<{
         mode?: 'live' | 'demo' | 'error';
@@ -519,7 +544,7 @@ export async function requestSpotAnalysis(
   lang?: 'vi' | 'en'
 ): Promise<SpotAnalysisResult> {
   const resolvedLang = resolveClientLang(lang ?? payload.lang);
-  const res = await fetch(`/api/ai/spot-analyze?lang=${resolvedLang}`, {
+  const res = await fetchWithTimeout(`/api/ai/spot-analyze?lang=${resolvedLang}`, READ_TIMEOUT_MS, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -551,7 +576,7 @@ export async function requestLeakFinder(
   const resolvedLang = resolveClientLang(lang);
   const key = `leak:${profile.region}:${profile.riotId.trim().toLowerCase()}:${profile.source || 'demo'}:${resolvedLang}`;
   return dedupeClient(key, async () => {
-    const res = await fetch(`/api/ai/leak-finder?lang=${resolvedLang}`, {
+    const res = await fetchWithTimeout(`/api/ai/leak-finder?lang=${resolvedLang}`, READ_TIMEOUT_MS, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -8,6 +8,7 @@ import {
   tftData,
 } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
+import { findCompOrMergeHome } from '../../lib/comp-merge-home';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type {
@@ -313,7 +314,13 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
       seen.add(mc.id);
       results.push({ comp: mc, reason, traitCount });
     };
-    for (const mc of byPlace) if (mc.bestAugments.includes(aug.apiName)) add(mc, 'pick');
+    for (const mc of byPlace) if (mc.bestAugments?.includes(aug.apiName)) add(mc, 'pick');
+    // Guide picks live in the bundled guides (bestAugments). The live list carries them only for the comps
+    // it still lists, so a guide it dropped vanished once live numbers landed; it now stays (without
+    // numbers), and a guide folded into a live comp counts for that comp. Same list as the server render.
+    for (const guide of META_COMPS) {
+      if (guide.bestAugments?.includes(aug.apiName)) add(findCompOrMergeHome(comps, guide.id) ?? guide, 'pick');
+    }
     if (linkedTrait) {
       // Comps with the trait active, most of it first: a trait augment (emblem, unit) pushes them to the next
       // breakpoint. On 08/12 no comp ran Arcanist past 2, so "past the first breakpoint" left the list empty
@@ -491,7 +498,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         <section className={CARD}>
           <SectionHead
             lang={lang}
-            title={tx('Comps that use this augment', 'Đội hình hợp với lõi này')}
+            title={tx('Comps that use this augment', 'Đội hình dùng lõi này')}
             sub={
               bestCompsForAugment.length > 0
                 ? tx('Open the guide or load the board in the builder', 'Mở hướng dẫn hoặc đưa đội hình vào Xếp bài')

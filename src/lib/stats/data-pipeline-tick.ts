@@ -9,7 +9,7 @@
  *   the other rank brackets daily, one pair per tick (runRebuildSchedule). Rebuilding all 10
  *   brackets of 3–4 servers every tick was ~1.7M written rows a day on its own.
  * - Retention: a match's raw Riot payload is cleared after RAW_KEEP_DAYS and the match itself deleted
- *   after RETENTION_DAYS (pruneOldMatches), keeping D1 under 5 GB. Tier-list totals live on in comp_day_stats.
+ *   after RETENTION_DAYS (pruneOldMatches), keeping D1 well under its 5 GB allowance. Tier-list totals live on in comp_day_stats.
  */
 import { getMatchBoards, type DbAdapter, type DbStatement } from '../db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
@@ -213,9 +213,16 @@ export async function runRebuildSchedule(
   return { done, failed, stale };
 }
 
+/** Raw Riot payloads (stored player profiles read them; older games cost a Riot dev-key request) */
 export const RAW_KEEP_DAYS = 3;
-/** Detailed boards kept this long (storage: ~22 KB a match; season totals live on in comp_day_stats) */
-export const RETENTION_DAYS = 7;
+/**
+ * Detailed boards kept this long (storage: ~22 KB a match; season totals live on in comp_day_stats).
+ * 7 → 3 → 5 (09/12): the ALL tier list only reads the 2,000 latest matches a server, but the detail
+ * blocks of the top brackets (Master 3.6k / GM 642 / Challenger 15 matches GLOBAL over 7 days) and
+ * player pages + the player sitemap read every stored match, so 3 days cut them by ~55%. D1's file
+ * never shrinks, so a shorter window saved no storage money.
+ */
+export const RETENTION_DAYS = 5;
 /**
  * 1,000 a tick ≈ 144k a day against ~28k matches crossing the 3-day line. 300 (≈ 43k) left an 8k backlog
  * shrinking ~300 an hour on 08/12. Writes only happen for rows that still hold a payload.

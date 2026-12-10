@@ -22,6 +22,8 @@ export interface HomeFaqContext {
   windowDays?: number | null;
   /** Ladder players the crawler follows */
   ladderPlayers?: number;
+  /** Server the numbers come from ('GLOBAL' = every server), when known */
+  region?: string;
   /** ISO time of the latest sync, when known */
   lastSyncAt?: string | null;
   /** Next set shown on /pbe, when one exists */
@@ -75,6 +77,38 @@ export function formatSyncTime(iso: string | null | undefined, lang: SiteLang): 
   }).format(d);
 }
 
+/**
+ * "Based on 127,310 ranked matches from the last 7 days": the total sample behind the numbers, the
+ * easiest trust signal for readers and answer engines (SEO audit 10/12/2026). Per-comp, per-entity
+ * and per-player counts stay private. '' when the count is unknown or zero (PBE preview): never a guess.
+ */
+export function sampleSentence(
+  lang: 'vi' | 'en',
+  matchesSampled: number | null | undefined,
+  windowDays?: number | null,
+  region?: string
+): string {
+  if (!matchesSampled || matchesSampled <= 0) return '';
+  const n = new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en-US').format(matchesSampled);
+  const days = windowDays && windowDays > 0 ? windowDays : null;
+  if (lang === 'vi') {
+    const where = region ? (region === 'GLOBAL' ? ' trên mọi máy chủ' : ` ở máy chủ ${region}`) : '';
+    return `Dựa trên ${n} trận xếp hạng${where}${days ? ` trong ${days} ngày gần nhất` : ''}.`;
+  }
+  const where = region ? (region === 'GLOBAL' ? ' across all servers' : ` on the ${region} server`) : '';
+  return `Based on ${n} ranked matches${where}${days ? ` from the last ${days} days` : ''}.`;
+}
+
+/**
+ * Champions a "best champion" answer may name. 7-cost units (Rakan, Sona, Baron Nashor) and every
+ * unlock-only unit reach the board only once their unlock condition is met, mostly by boards that are
+ * already winning, so their average placement says more about the condition than the unit (audit P2-25).
+ */
+export function isShopChampion(id: string): boolean {
+  const c = champById.get(id);
+  return Boolean(c && !c.isSummon && c.cost < 7 && !c.unlockCondition);
+}
+
 /** Best-placing entities with a real sample, best first */
 function bestEntities(
   rows: EntityStatRow[] | undefined,
@@ -103,14 +137,15 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
     const a = augmentById.get(id);
     return (en ? a?.nameEn || a?.name : a?.name) || id;
   };
-  const avg = (n: number) => `#${n.toFixed(2)}`;
+  // Labelled, no "#" before the average placement (DESIGN.md: "TB 3.89")
+  const avg = (n: number) => (en ? `avg ${n.toFixed(2)}` : `TB ${n.toFixed(2)}`);
   const pct = (n: number) => `${n.toFixed(1)}%`;
 
   const time = formatSyncTime(ctx.lastSyncAt, ctx.lang);
   const trusted = trustedComps(ctx.comps);
   const [c1, c2, c3] = trusted;
 
-  // Sample size (match / player counts, thresholds) is never shown publicly — only where the data comes from
+  // Only the total match count of the window is public (sampleSentence); player counts and thresholds are not
   const preview = isPbePreview(ctx.matchesSampled);
   const sourceEn = preview ? 'In the PBE preview numbers' : 'In recent ranked games';
   const sourceVi = preview ? 'Theo số liệu xem trước từ PBE' : 'Theo các trận xếp hạng gần đây';
@@ -118,10 +153,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
   const faq: FaqEntry[] = [];
 
   if (c1) {
-    const compLine = (c: MetaComp) =>
-      en
-        ? `${name(c)} (avg ${avg(c.avgPlace)}, top 4 ${pct(c.top4Rate)})`
-        : `${name(c)} (hạng TB ${avg(c.avgPlace)}, Top 4 ${pct(c.top4Rate)})`;
+    const compLine = (c: MetaComp) => `${name(c)} (${avg(c.avgPlace)}, Top 4 ${pct(c.top4Rate)})`;
     const others = [c2, c3].filter((c): c is MetaComp => Boolean(c));
     faq.push(
       en
@@ -143,33 +175,27 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
       en
         ? {
             question: preview ? 'Which comp is played the most right now?' : 'Which comp is played the most in ranked right now?',
-            answer: `${name(popular)} shows up on ${pct(popular.pickRate)} of ${preview ? 'PBE preview' : 'ranked'} boards (average placement ${avg(popular.avgPlace)}, tier ${popular.tier}). Expect it to be contested; if two players in your lobby already go for it, pivot to another top comp.`,
+            answer: `${name(popular)} shows up on ${pct(popular.pickRate)} of ${preview ? 'PBE preview' : 'ranked'} boards (${avg(popular.avgPlace)}, tier ${popular.tier}). Expect it to be contested; if two players in your lobby already go for it, pivot to another top comp.`,
           }
         : {
             question: 'Đội hình nào đang được chơi nhiều nhất hiện nay?',
-            answer: `${name(popular)} xuất hiện ở ${pct(popular.pickRate)} số bàn cờ ${preview ? 'PBE' : 'xếp hạng'} (hạng TB ${avg(popular.avgPlace)}, hạng ${popular.tier}). Đội hình này dễ bị tranh tướng; nếu sảnh đã có 2 người theo thì nên chuyển sang đội hình mạnh khác.`,
+            answer: `${name(popular)} xuất hiện ở ${pct(popular.pickRate)} số bàn cờ ${preview ? 'PBE' : 'xếp hạng'} (${avg(popular.avgPlace)}, hạng ${popular.tier}). Đội hình này dễ bị tranh tướng; nếu sảnh đã có 2 người theo thì nên chuyển sang đội hình mạnh khác.`,
           }
     );
   }
 
-  const topUnits = bestEntities(ctx.units, 3, (r) => !champById.get(r.id)?.isSummon);
+  const topUnits = bestEntities(ctx.units, 3, (r) => isShopChampion(r.id));
   if (topUnits.length) {
-    const list = topUnits
-      .map((r) =>
-        en
-          ? `${champName(r.id)} (${avg(r.avgPlace)}, top 4 ${pct(r.top4Rate)})`
-          : `${champName(r.id)} (${avg(r.avgPlace)}, Top 4 ${pct(r.top4Rate)})`
-      )
-      .join(', ');
+    const list = topUnits.map((r) => `${champName(r.id)} (${avg(r.avgPlace)}, Top 4 ${pct(r.top4Rate)})`).join(', ');
     faq.push(
       en
         ? {
             question: `Which TFT champions perform best in patch ${ctx.patch}?`,
-            answer: `By average placement of the boards fielding them: ${list}. Open the Champions tab for items, star levels and best pairings per champion.`,
+            answer: `Among champions bought from the shop (unlockable champions left out), by average placement of the boards fielding them: ${list}. Open the Champions tab for items, star levels and best pairings per champion.`,
           }
         : {
             question: `Tướng nào mạnh nhất ĐTCL bản ${ctx.patch}?`,
-            answer: `Xếp theo hạng trung bình của các bàn cờ có tướng đó: ${list}. Xem tab Tướng để biết trang bị, cấp sao và tướng đi kèm tốt nhất.`,
+            answer: `Trong các tướng mua ở cửa hàng (không tính tướng mở khóa), xếp theo hạng trung bình của các bàn cờ có tướng đó: ${list}. Xem tab Tướng để biết trang bị, cấp sao và tướng đi kèm tốt nhất.`,
           }
     );
   }
@@ -212,6 +238,8 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
   }
 
   const set = tftData.setNumber;
+  const sample = preview ? '' : sampleSentence(ctx.lang, ctx.matchesSampled, ctx.windowDays, ctx.region);
+  const sampleText = sample ? ` ${sample}` : '';
   faq.push(
     preview
       ? en
@@ -226,11 +254,11 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
       : en
         ? {
             question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
-            answer: `Every 30 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}. Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
+            answer: `Every 30 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}.${sampleText} Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cứ 30 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}. Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
+            answer: `Cứ 30 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}.${sampleText} Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
           }
   );
 

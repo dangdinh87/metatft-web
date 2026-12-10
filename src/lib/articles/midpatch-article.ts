@@ -8,6 +8,7 @@
  * mid-patch step already stores (Vietnamese section + buff/nerf kinds).
  */
 import type { ArticleMeta } from '../../content/articles/article-types';
+import { headingId } from './heading-id';
 import { addendumMonthDay, normalizeAddendumBody } from './midpatch-addendum-merge';
 import { bugFixCount, changeRowNames, type ChangeKind } from './midpatch-overview';
 
@@ -23,14 +24,40 @@ export interface MidpatchArticleInput {
   /** Vietnamese section body (Markdown, as the writer stored it) */
   body: string;
   kinds?: ChangeKind[];
-  /** Headline champion's splash (midpatch-cover.ts); the parent's cover when null */
-  cover?: string | null;
+  /** Champions for the cover panels (midpatch-cover-art.ts); the parent's cover alone when fewer than 2 */
+  art?: string[];
 }
 
-/** "ban-cap-nhat-dtcl-19-1" + DECEMBER 8TH → "ban-cap-nhat-dtcl-19-1-ngay-8-12" */
+/**
+ * "ban-cap-nhat-dtcl-19-1" + DECEMBER 8TH → "ban-cap-nhat-dtcl-19-1-ngay-8-12". Words after the date
+ * stay in the slug ("DECEMBER 8TH (PART 2)" → "…-ngay-8-12-part-2"): two groups on the same day are two
+ * articles, and one slug for both failed UNIQUE(slug) on every cron run (audit P3-13). Punctuation
+ * alone after the date adds nothing, so the slugs already published do not move.
+ */
 export function midpatchArticleSlug(parentSlug: string, heading: string): string | null {
   const md = addendumMonthDay(heading);
-  return md ? `${parentSlug}-ngay-${md.day}-${md.month}`.slice(0, 101) : null;
+  if (!md) return null;
+  const tail = heading.replace(/^\s*[A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?/i, '');
+  const extra = /[\p{L}\p{N}]/u.test(tail) ? `-${headingId(tail).slice(0, 30).replace(/-+$/, '')}` : '';
+  const base = `${parentSlug}-ngay-${md.day}-${md.month}`;
+  // The date part survives a long parent slug; the 101-character limit is the site's slug pattern
+  return `${base.slice(0, 101 - extra.length)}${extra}`.slice(0, 101);
+}
+
+/**
+ * Riot's day of the update as YYYY-MM-DD, in the year closest to when the cron first saw it: a
+ * "DECEMBER 31ST" seen at 00:30 UTC on 1 January belongs to the old year, a "JANUARY 1ST" posted on
+ * 31 December to the new one (taking seenAt's year dated those into the wrong year, audit P3-13).
+ */
+export function midpatchDay(md: { month: number; day: number }, seenAt: string): string {
+  const seen = Date.parse(seenAt);
+  const year = Number(seenAt.slice(0, 4)) || new Date().getUTCFullYear();
+  const at = (y: number) => Date.UTC(y, md.month - 1, md.day);
+  const best =
+    seenAt.length >= 10 && Number.isFinite(seen)
+      ? [year - 1, year + 1].reduce((b, y) => (Math.abs(at(y) - seen) < Math.abs(at(b) - seen) ? y : b), year)
+      : year;
+  return `${best}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
 }
 
 /** Up to `max` names, "A, B và C" / "A, B và 3 cái khác". */
@@ -67,8 +94,7 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
   const md = addendumMonthDay(input.heading);
   const slug = midpatchArticleSlug(input.parent.slug, input.heading);
   if (!md || !slug) return null;
-  const year = Number(input.seenAt.slice(0, 4)) || new Date().getUTCFullYear();
-  const iso = `${year}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
+  const iso = midpatchDay(md, input.seenAt);
   const date = `${md.day}/${md.month}`;
   const patch = input.parent.patch ?? '';
   const rows = changeRowNames(input.body).length;
@@ -83,7 +109,8 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
     category: 'patch',
     publishedAt: iso,
     coversDate: iso,
-    cover: input.cover || input.parent.cover,
+    // og:image and the fallback picture; the list and the page draw the `art` panels over it
+    cover: input.parent.cover,
     coverLabel: `Cập nhật ${patch} · ${date}`,
     patch,
     tags: [`ĐTCL ${patch}`, 'cập nhật giữa phiên bản', 'cân bằng'],
@@ -93,12 +120,16 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
       heading: input.heading,
       balance: rows > 0,
       ...(input.kinds?.length && input.kinds.length === rows ? { kinds: input.kinds } : {}),
+      ...(input.art && input.art.length >= 2 ? { art: input.art.slice(0, 3) } : {}),
     },
   };
   // Plain Markdown (the translation step translates it); buff/nerf badges come from meta at render
-  const body = `${normalizeAddendumBody(input.body)}
+  // Inside the patch notes the section's parts are "###" (under its "## Cập nhật… (8/12)" heading);
+  // on their own they are the article's sections, so "##": the table of contents lists h2 only
+  const sections = normalizeAddendumBody(input.body).replace(/^###\s+/gm, '## ');
+  const body = `${sections}
 
----
+## Toàn bộ bản ${patch}
 
 Đây là bản cập nhật nhỏ của [${input.parent.title}](/news/${input.parent.slug}). Bài đó gom đủ mọi thay đổi của bản ${patch} và các bản nhỏ khác.
 `;

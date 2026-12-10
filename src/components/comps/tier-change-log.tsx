@@ -10,6 +10,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { langFromPathname } from '../../lib/seo/site-config';
 import type { MetaComp, StatsRegion } from '../../types/tft';
 import type { TierChange, TierChangeDay, TierChangeKind } from '../../lib/stats/tier-history';
 import { EntityLink } from '../common/EntityLink';
@@ -31,6 +32,18 @@ const GROUPS: { kind: TierChangeKind; label: () => string; icon: string; tone: s
 function dayLabel(day: string, short = false): string {
   const [y, m, d] = day.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
+  const locale = typeof window === 'undefined' ? 'vi' : langFromPathname(window.location.pathname);
+  // Other languages: the weekday and date the way that language writes them ("Mon, 12/8", "12월 8일 (월)").
+  // tx('Day {n}') with n = weekday + 1 is a Vietnamese convention and read as "Day 2" for Monday.
+  if (locale !== 'vi') {
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        weekday: short ? 'short' : 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC', calendar: 'gregory',
+      }).format(date);
+    } catch {
+      // fall through to the Vietnamese form
+    }
+  }
   const weekday = date.getUTCDay();
   const wd = short
     ? weekday === 0

@@ -1,5 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
 import { motion } from 'framer-motion';
@@ -32,12 +32,12 @@ import type {
 } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { fetchEntityStats } from '../../utils/apiClient';
+import { fetchEntityStats, retryWhenOnline } from '../../utils/apiClient';
 import { openEntityDetail } from '../details/detailTypes';
 import { EntityLink } from '../common/EntityLink';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { PlaceSparkline1To8 } from '../primitives/PlaceSparkline1To8';
-import { TacticalStateView } from '../primitives/TacticalStateView';
+import { LoadFailedNotice, LoadFailedState, TacticalStateView } from '../primitives/TacticalStateView';
 import { DelayedReveal, LoadingStatus, Skeleton, SkeletonLine } from '../primitives/loading-states';
 import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
@@ -424,9 +424,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 
   // Live rows tagged with the view they were fetched for: a view whose request has not settled shows a
   // skeleton, never rows of another view (and never bundled or invented numbers)
-  const [liveView, setLiveView] = useState<{ key: string; rows: EntityStatRow[] } | null>(null);
+  // `failed`: the request errored or timed out, so empty rows mean "not loaded", not "not enough games"
+  const [liveView, setLiveView] = useState<{ key: string; rows: EntityStatRow[]; failed?: boolean } | null>(null);
   const [syncMeta, setSyncMeta] = useState<MetaSyncStatus | null>(null);
   const [rowsVersion, setRowsVersion] = useState(0);
+  const [liveReload, setLiveReload] = useState(0);
 
   useEffect(() => {
     writeExplorerFilters({ type: entityType, unit: withUnit, trait: withTrait, item: withItem });
@@ -437,12 +439,13 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const liveResolved = liveView?.key === viewKey;
   const loadingLive = !liveResolved;
   const liveRows = liveResolved ? liveView.rows : null;
+  const liveFailed = liveResolved && Boolean(liveView.failed);
 
   useEffect(() => {
     let active = true;
-    const settle = (rows: EntityStatRow[]) => {
+    const settle = (rows: EntityStatRow[], failed = false) => {
       if (!active) return;
-      setLiveView({ key: viewKey, rows });
+      setLiveView({ key: viewKey, rows, failed });
       // Live numbers re-sort the table: render it as new rows (they fade in)
       setRowsVersion((v) => v + 1);
     };
@@ -457,15 +460,22 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       withItem: withItem || undefined,
     })
       .then((res) => {
-        if (active && res.sync) setSyncMeta(res.sync);
-        settle(Array.isArray(res.rows) ? res.rows : []);
+        // A failed request carries a placeholder sync status: keep the last real one
+        if (active && res.sync && !res.failure) setSyncMeta(res.sync);
+        settle(Array.isArray(res.rows) ? res.rows : [], Boolean(res.failure));
       })
-      .catch(() => settle([]));
+      .catch(() => settle([], true));
 
     return () => {
       active = false;
     };
-  }, [viewKey, entityType, region, rankFilter, lang, withUnit, withTrait, withItem]);
+  }, [viewKey, entityType, region, rankFilter, lang, withUnit, withTrait, withItem, liveReload]);
+  // Retry: back to the skeleton, then ask again
+  const retryLive = useCallback(() => {
+    setLiveView(null);
+    setLiveReload((n) => n + 1);
+  }, []);
+  useEffect(() => (liveFailed ? retryWhenOnline(retryLive) : undefined), [liveFailed, retryLive]);
 
   const mergedRows = useMemo(() => {
     if (!liveRows || liveRows.length === 0) return [];
@@ -1193,6 +1203,9 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       {/* High-Density Sortable Ledger Table */}
       {loadingLive && entityType !== 'augments' ? (
         <ExplorerTableSkeleton label={tx('Loading stats', 'Đang tải số liệu')} />
+      ) : liveFailed && entityType !== 'augments' ? (
+        // The request failed: never "not enough ranked games" (Googlebot indexed that when /api was blocked)
+        <LoadFailedState onRetry={retryLive} />
       ) : visibleCount === 0 && noLiveData ? (
         <TacticalStateView
           variant="empty-cache"
@@ -1211,7 +1224,19 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           onAction={resetAllFilters}
         />
       ) : augmentCatalogMode ? (
-        <AugmentInfoList augments={augmentCatalog} />
+        <>
+          {liveFailed && (
+            <LoadFailedNotice
+              className="mb-2"
+              onRetry={retryLive}
+              text={tx(
+                'Stats did not load: this is the augment list without ranked numbers.',
+                'Chưa tải được số liệu: đang hiện danh sách lõi, chưa có số liệu xếp hạng.'
+              )}
+            />
+          )}
+          <AugmentInfoList augments={augmentCatalog} />
+        </>
       ) : (
         <div className="relative bg-[#181B22] rounded-[10px] overflow-hidden">
           <div className="overflow-x-auto">

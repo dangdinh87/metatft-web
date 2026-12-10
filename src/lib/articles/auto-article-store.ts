@@ -16,20 +16,33 @@ function parseMeta(row: { meta_json: string | null }): ArticleMeta | null {
   }
 }
 
-/** Published auto articles, newest first (metadata only), each with the languages it is translated into. */
+/**
+ * Published auto articles, newest first (metadata only), each with the languages it is translated into.
+ * Throws on a D1 error, the languages' read included: without `langs` every translated article reads as
+ * untranslated (off its language's /news hub, noindex, no hreflang), and that list must not be cached as
+ * complete (listAutoArticlesResult reports it as failed).
+ */
 export async function listPublishedAutoArticles(db: DbAdapter, limit = 100): Promise<ArticleMeta[]> {
   const rows = await db.queryAll<{ meta_json: string | null }>(
     `SELECT meta_json FROM auto_articles WHERE status = 'published' ORDER BY published_at DESC LIMIT ?`,
     [limit]
   );
   const metas = rows.map(parseMeta).filter((m): m is ArticleMeta => m !== null);
-  const langs = await translatedLangsBySlug(db).catch(() => new Map<string, string[]>());
+  const langs = await translatedLangsBySlug(db);
   return metas.map((m) => (langs.get(m.slug)?.length ? { ...m, langs: langs.get(m.slug) } : m));
 }
 
 // ---------------------------------------------------------------------------
 // Translations (table auto_article_translations, migrations/0007)
+//
+// status: 'ok' = translated from the current Vietnamese text; 'failed' = no usable translation, `attempts`
+// tries of the text `source_hash`; 'stale' = the current text failed `attempts` times, and the translation
+// of an older text stays served (meta_json/body_md) until a retry lands. Without 'stale', a rewritten
+// article whose retranslation failed once lost the translation it had (P3-11 / review 10/12/2026).
+// 'ok' and 'stale' rows are served: SERVED_STATUS.
 // ---------------------------------------------------------------------------
+
+const SERVED_STATUS = `status IN ('ok', 'stale')`;
 
 export interface AutoTranslation {
   meta: Pick<ArticleMeta, 'title' | 'description' | 'coverLabel'>;
@@ -38,7 +51,7 @@ export interface AutoTranslation {
 
 async function translatedLangsBySlug(db: DbAdapter): Promise<Map<string, string[]>> {
   const rows = await db.queryAll<{ slug: string; lang: string }>(
-    `SELECT slug, lang FROM auto_article_translations WHERE status = 'ok'`
+    `SELECT slug, lang FROM auto_article_translations WHERE ${SERVED_STATUS}`
   );
   const out = new Map<string, string[]>();
   for (const r of rows) out.set(r.slug, [...(out.get(r.slug) ?? []), r.lang]);
@@ -51,7 +64,7 @@ export async function listAutoTranslationMeta(
   lang: string
 ): Promise<Record<string, AutoTranslation['meta']>> {
   const rows = await db.queryAll<{ slug: string; meta_json: string | null }>(
-    `SELECT slug, meta_json FROM auto_article_translations WHERE lang = ? AND status = 'ok'`,
+    `SELECT slug, meta_json FROM auto_article_translations WHERE lang = ? AND ${SERVED_STATUS}`,
     [lang]
   );
   const out: Record<string, AutoTranslation['meta']> = {};
@@ -67,7 +80,7 @@ export async function listAutoTranslationMeta(
 
 export async function getAutoTranslation(db: DbAdapter, slug: string, lang: string): Promise<AutoTranslation | null> {
   const row = await db.queryFirst<{ meta_json: string | null; body_md: string | null }>(
-    `SELECT meta_json, body_md FROM auto_article_translations WHERE slug = ? AND lang = ? AND status = 'ok'`,
+    `SELECT meta_json, body_md FROM auto_article_translations WHERE slug = ? AND lang = ? AND ${SERVED_STATUS}`,
     [slug, lang]
   );
   if (!row?.meta_json || !row.body_md) return null;
@@ -106,7 +119,10 @@ export async function saveAutoTranslation(
   );
 }
 
-/** A failed try; an older successful translation of a previous version stays replaced by nothing. */
+/**
+ * A failed try of the text `hash`. A translation already served (of an older text) stays served, as
+ * 'stale', until a retry of the current text lands; attempts count for the current text either way.
+ */
 export async function recordAutoTranslationFailure(
   db: DbAdapter,
   slug: string,
@@ -114,13 +130,17 @@ export async function recordAutoTranslationFailure(
   hash: string,
   error: string
 ): Promise<void> {
+  // SET expressions read the row as it was before this update (SQLite), so `served` holds in each
+  const served = `auto_article_translations.${SERVED_STATUS}`;
   await db.execute(
     `INSERT INTO auto_article_translations (slug, lang, status, attempts, source_hash, last_error, updated_at)
      VALUES (?, ?, 'failed', 1, ?, ?, ?)
      ON CONFLICT(slug, lang) DO UPDATE SET
        attempts = CASE WHEN auto_article_translations.source_hash = excluded.source_hash THEN auto_article_translations.attempts + 1 ELSE 1 END,
-       status = 'failed', source_hash = excluded.source_hash, last_error = excluded.last_error,
-       meta_json = NULL, body_md = NULL, updated_at = excluded.updated_at`,
+       status = CASE WHEN ${served} THEN 'stale' ELSE 'failed' END,
+       meta_json = CASE WHEN ${served} THEN auto_article_translations.meta_json ELSE NULL END,
+       body_md = CASE WHEN ${served} THEN auto_article_translations.body_md ELSE NULL END,
+       source_hash = excluded.source_hash, last_error = excluded.last_error, updated_at = excluded.updated_at`,
     [slug, lang, hash, error.slice(0, 500), Date.now()]
   );
 }

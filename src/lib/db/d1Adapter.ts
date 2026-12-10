@@ -15,6 +15,24 @@ export interface D1DatabaseLike {
 
 const initializedBindings = new WeakSet<object>();
 
+/**
+ * Fingerprint of INIT_SQL_STATEMENTS, stored in one api_snapshots row once the schema is applied.
+ * Every new Worker isolate used to send the whole schema batch (~70 CREATE/DROP IF [NOT] EXISTS):
+ * ~10.5k isolates a day ≈ 380k of the database's ~411k read queries (D1 insights, 09/12). Now an
+ * isolate reads this one row; only a schema change (or a fresh database) runs the batch again.
+ */
+const SCHEMA_VERSION_KEY = 'schema-version';
+export const SCHEMA_VERSION = fnv1a(INIT_SQL_STATEMENTS.join('\n'));
+
+function fnv1a(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0') + ':' + text.length.toString(36);
+}
+
 function bindStatement(
   d1: D1DatabaseLike,
   sql: string,
@@ -41,8 +59,24 @@ export class CloudflareD1Adapter implements DbAdapter {
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = (async () => {
-      const stmts = INIT_SQL_STATEMENTS.map((sql) => this.d1.prepare(sql));
-      await this.d1.batch(stmts);
+      // A missing table (fresh database) throws here: fall through and apply the schema
+      const applied = await this.d1
+        .prepare('SELECT body_json FROM api_snapshots WHERE key = ? LIMIT 1')
+        .bind(SCHEMA_VERSION_KEY)
+        .first<{ body_json: string }>()
+        .catch(() => null);
+      if (applied?.body_json !== JSON.stringify(SCHEMA_VERSION)) {
+        const stmts = INIT_SQL_STATEMENTS.map((sql) => this.d1.prepare(sql));
+        stmts.push(
+          this.d1
+            .prepare(
+              `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES (?, ?, ?)
+               ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json, updated_at = excluded.updated_at`
+            )
+            .bind(SCHEMA_VERSION_KEY, JSON.stringify(SCHEMA_VERSION), Date.now())
+        );
+        await this.d1.batch(stmts);
+      }
       initializedBindings.add(ref);
     })().finally(() => {
       this.initPromise = null;

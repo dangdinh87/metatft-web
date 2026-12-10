@@ -76,11 +76,24 @@ function safeHref(raw: string): string | null {
 
 /** "55% ⇒ 60%", "1,5/2,5/4 ⇒ 1/2/3,5", "22 ⇒ 24": number-ish values on both sides of ⇒. */
 const NUM = String.raw`\d(?:[\d.,/]*\d)?%?`;
-const DIFF = new RegExp(`(${NUM})\\s*⇒\\s*(${NUM})`, 'g');
+/**
+ * A diff value may carry a sign and a unit of one or two words: "315/475 SMCK ⇒ 225/350 SMCK",
+ * "1,5 giây ⇒ 2 giây", "+10% ⇒ +15%", "1.5초 ⇒ 2초" (audit P3-10: 12 of 35 cells of the 8/12 update
+ * showed a raw "⇒" because the unit sat between the number and the arrow). The new value takes the
+ * old value's unit only when it repeats it, so text after the number is never swallowed.
+ */
+// A sign only at the start of a value, not the dash of a range ("1-2 ⇒ 2-3")
+const SIGNED = String.raw`(?:(?<![\p{L}\p{N}])[+\-−])?${NUM}`;
+const UNIT = String.raw`(?:\s?[\p{L}\p{M}]+){1,2}`;
+const DIFF = new RegExp(`(${SIGNED})(${UNIT})?\\s*⇒\\s*(${SIGNED})(\\2)?`, 'gu');
 
-/** Escapes plain text, then marks old ⇒ new values (safe: the matched values are digits and punctuation). */
+/** Escapes plain text, then marks old ⇒ new values (safe: the matched values are digits, signs, punctuation and letters). */
 function textHtml(raw: string): string {
-  return escapeHtml(raw).replace(DIFF, '<span class="diff"><s>$1</s> → <b>$2</b></span>');
+  return escapeHtml(raw).replace(
+    DIFF,
+    (_m, from: string, unit: string | undefined, to: string, toUnit: string | undefined) =>
+      `<span class="diff"><s>${from}${unit ?? ''}</s> → <b>${to}${toUnit ?? ''}</b></span>`
+  );
 }
 
 const INLINE = /\*\*(.+?)\*\*|\*(.+?)\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;

@@ -87,7 +87,12 @@ export function changeRowNames(body: string): string[] {
   return changeRows(body).map((r) => r.name);
 }
 
-/** Bullet items outside tables: the bug fix lines of a section. */
+/**
+ * Bullet items outside tables: the bug fix lines of a section. A true count only because the writer
+ * lists every fix Riot lists, one bullet each, and is rejected otherwise (checked against
+ * riotBugFixCount in midpatch-addendum-step.ts); it used to keep "at most 5", and titles said
+ * "5 sửa lỗi" for Riot's 10.
+ */
 export function bugFixCount(body: string): number {
   return body.split('\n').filter((l) => /^\s*[-*]\s+\S/.test(l)).length;
 }

@@ -5,7 +5,7 @@
  */
 import { tftData } from '../../data/gameData';
 import type { DbAdapter } from '../db/adapter';
-import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
+import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { decodePlayerUnits } from '../db/board-codec';
 import { resolveMatchUnitId } from '../cdragon/sync';
 import { PLAYER_INDEX_LIMIT, PLAYER_INDEX_MIN_GAMES } from './site-config';
@@ -111,23 +111,22 @@ export async function loadPlayerSeoData(
 }
 
 /**
- * The list is shared through one api_snapshots row for an hour: it groups all of player_games (~700k rows
- * read a run) and was recomputed in each Worker isolate, 243 times a day (08/12), since a per-isolate memo
- * barely lives across the thousands of isolates a day spins up.
+ * The sitemap's player set lives in one api_snapshots row that the cron rebuilds (refreshIndexablePlayers).
+ * Building it groups all of player_games (~985k rows, 9.4 s of D1 time on 10/12, audit P2-29): it used to
+ * run inside whichever page request found the copy over an hour old, holding that request (and D1) for
+ * the whole scan, and a failed read dropped the old copy so sitemaps and profiles answered 503.
  */
 const INDEXABLE_SNAPSHOT_KEY = 'indexable-players';
-const INDEXABLE_SNAPSHOT_TTL_MS = 3_600_000;
+/** The cron rebuilds the list once it is this old: ~8 scans a day (the audit's 24 h of D1 insights had 12, in requests) */
+export const INDEXABLE_REFRESH_MS = 3 * 3_600_000;
 
-/** Players with enough games to deserve an indexable page, most active first (the sitemap's player set). */
-export async function listIndexablePlayers(
-  db: DbAdapter,
-  limit = PLAYER_INDEX_LIMIT
-): Promise<Array<{ region: string; riotId: string }>> {
-  const want = Math.max(limit, PLAYER_INDEX_LIMIT);
-  const snap = await readApiSnapshot<{ limit: number; players: Array<{ region: string; riotId: string }> }>(db, INDEXABLE_SNAPSHOT_KEY);
-  if (snap && Date.now() - snap.updatedAt < INDEXABLE_SNAPSHOT_TTL_MS && snap.body.limit >= want) {
-    return snap.body.players.slice(0, limit);
-  }
+type PlayerRefRow = { region: string; riotId: string };
+interface IndexableSnapshot {
+  limit: number;
+  players: PlayerRefRow[];
+}
+
+async function scanIndexablePlayers(db: DbAdapter, limit: number): Promise<PlayerRefRow[]> {
   await db.ensureInitialized();
   const rows = await db.queryAll<{ region: string; riot_id: string }>(
     `SELECT region, MAX(riot_id) AS riot_id
@@ -137,11 +136,42 @@ export async function listIndexablePlayers(
      HAVING COUNT(*) >= ?
       ORDER BY COUNT(*) DESC
       LIMIT ?`,
-    [PLAYER_INDEX_MIN_GAMES, want]
+    [PLAYER_INDEX_MIN_GAMES, limit]
   );
-  const players = rows.map((r) => ({ region: r.region, riotId: r.riot_id }));
-  await writeApiSnapshot(db, INDEXABLE_SNAPSHOT_KEY, { limit: want, players });
+  return rows.map((r) => ({ region: r.region, riotId: r.riot_id }));
+}
+
+/**
+ * Players with enough games to deserve an indexable page, most active first (the sitemap's player set).
+ * Request path: reads the cron's copy whatever its age, so a page never waits on the scan. A D1 error
+ * throws (strict read): read as "no copy" it would start the very scan the overloaded database can't
+ * afford. Only a database that never had a copy (fresh install, local dev) scans here, once.
+ */
+export async function listIndexablePlayers(db: DbAdapter, limit = PLAYER_INDEX_LIMIT): Promise<PlayerRefRow[]> {
+  const snap = await readApiSnapshotStrict<IndexableSnapshot>(db, INDEXABLE_SNAPSHOT_KEY);
+  if (snap && Array.isArray(snap.body.players) && snap.body.limit >= limit) return snap.body.players.slice(0, limit);
+  const want = Math.max(limit, PLAYER_INDEX_LIMIT);
+  const players = await scanIndexablePlayers(db, want);
+  await writeApiSnapshot(db, INDEXABLE_SNAPSHOT_KEY, { limit: want, players } satisfies IndexableSnapshot);
   return players.slice(0, limit);
+}
+
+/**
+ * Cron: rebuilds the copy when it is older than `maxAgeMs` (true = rebuilt). A failed scan throws and
+ * leaves the previous copy in place, so requests keep reading it until a later tick succeeds.
+ */
+export async function refreshIndexablePlayers(
+  db: DbAdapter,
+  now = Date.now(),
+  maxAgeMs = INDEXABLE_REFRESH_MS
+): Promise<boolean> {
+  const snap = await readApiSnapshotStrict<IndexableSnapshot>(db, INDEXABLE_SNAPSHOT_KEY);
+  if (snap && Array.isArray(snap.body.players) && snap.body.limit >= PLAYER_INDEX_LIMIT && now - snap.updatedAt < maxAgeMs) {
+    return false;
+  }
+  const players = await scanIndexablePlayers(db, PLAYER_INDEX_LIMIT);
+  await writeApiSnapshot(db, INDEXABLE_SNAPSHOT_KEY, { limit: PLAYER_INDEX_LIMIT, players } satisfies IndexableSnapshot);
+  return true;
 }
 
 /** True when the profile is one of the indexable players listed by listIndexablePlayers. */

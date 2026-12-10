@@ -67,10 +67,18 @@ export interface SeoCopy {
   // Comp
   compTitle: (name: string, c: SeoCopyContext) => string;
   compH1: (name: string, c: SeoCopyContext) => string;
-  compStatLine: (tier: string, avg: string, top4: string, win: string) => string;
+  /** `scope` names the server the numbers come from (serverScope); omitted when unknown. No "#" before avg (DESIGN.md). */
+  compStatLine: (tier: string, avg: string, top4: string, win: string, scope?: string) => string;
   carriesText: (names: string[]) => string;
   champsAndItems: string;
   howToPlay: string;
+  /** Short labelled average placement ("TB 3.89"), the client's tx('Avg {n}') wording. */
+  avgShort: (avg: string) => string;
+  /**
+   * Where the SSR numbers come from: every server ('GLOBAL') or one server. The client shows one
+   * server's numbers (VN2 for crawlers), so a page quoting another scope must say which (audit P2-14).
+   */
+  serverScope: (region: string) => string;
 }
 
 export const ROLL_ACADEMY_SEO: Record<SiteLang, { title: string; h1: string; description: string }> = {
@@ -172,15 +180,18 @@ const vi: SeoCopy = {
   traitChampions: (n) => `Tướng ${n}`,
   augmentTier: { 1: 'Lõi Bạc', 2: 'Lõi Vàng', 3: 'Lõi Kim Cương' },
   augmentTitle: (n, _t, { set }) => `Lõi ${n} ĐTCL Mùa ${set}: Hiệu Ứng & Cách Dùng`,
-  augmentDescTail: 'Xem hiệu ứng đầy đủ, bậc lõi và đội hình hợp với lõi này trong ĐTCL.',
+  // No promise of comps: most augment pages have none (audit P2-15); the page lists them when it does
+  augmentDescTail: 'Xem hiệu ứng đầy đủ và bậc của lõi này trong ĐTCL.',
   itemDescTail: 'Xem công thức, công dụng và tướng nên cầm món này trong ĐTCL.',
   augmentH1: (n) => `${n} – Lõi Công Nghệ ĐTCL`,
   compTitle: (n, { set }) => `Đội Hình ${n} ĐTCL Mùa ${set}: Cách Chơi & Lên Đồ`,
   compH1: (n, { patch }) => `Đội hình ${n} – ĐTCL ${patch}`,
-  compStatLine: (t, a, f, w) => `Hạng ${t} · hạng trung bình #${a} · Top 4 ${f}% · Top 1 ${w}%.`,
+  compStatLine: (t, a, f, w, s) => `Hạng ${t} · hạng trung bình ${a} · Top 4 ${f}% · Top 1 ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` Chủ lực: ${list(xs)}.`,
   champsAndItems: 'Tướng & trang bị',
   howToPlay: 'Cách chơi',
+  avgShort: (a) => `TB ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? 'toàn cầu' : `máy chủ ${r}`),
 };
 
 const en: SeoCopy = {
@@ -232,15 +243,17 @@ const en: SeoCopy = {
   traitChampions: (n) => `${n} champions`,
   augmentTier: { 1: 'Silver augment', 2: 'Gold augment', 3: 'Prismatic augment' },
   augmentTitle: (n, t) => `${n} – TFT augment (${t})`,
-  augmentDescTail: 'See the full effect, tier and the comps that fit this augment in TFT.',
+  augmentDescTail: 'See the full effect and tier of this augment in TFT.',
   itemDescTail: 'See the recipe, what it does and who should hold this item in TFT.',
   augmentH1: (n) => `${n} – TFT augment`,
   compTitle: (n, { patch }) => `${n} – TFT ${patch} comp guide & items`,
   compH1: (n) => `${n} – TFT comp`,
-  compStatLine: (t, a, f, w) => `Tier ${t} · average placement #${a} · top 4 ${f}% · win ${w}%.`,
+  compStatLine: (t, a, f, w, s) => `Tier ${t} · average placement ${a} · top 4 ${f}% · win ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` Carries: ${list(xs)}.`,
   champsAndItems: 'Champions & items',
   howToPlay: 'How to play',
+  avgShort: (a) => `Avg ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? 'all servers' : `${r} server`),
 };
 
 const ko: SeoCopy = {
@@ -295,10 +308,12 @@ const ko: SeoCopy = {
   augmentH1: (n) => `${n} – 롤토체스 증강`,
   compTitle: (n, { patch }) => `${n} – 롤토체스 ${patch} 덱 공략 & 아이템`,
   compH1: (n) => `${n} – 롤토체스 덱`,
-  compStatLine: (t, a, f, w) => `${t}티어 · 평균 등수 #${a} · 순방률 ${f}% · 1등률 ${w}%.`,
+  compStatLine: (t, a, f, w, s) => `${t}티어 · 평균 등수 ${a} · 순방률 ${f}% · 1등률 ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` 메인 딜러: ${list(xs)}.`,
   champsAndItems: '챔피언 & 아이템',
   howToPlay: '운영법',
+  avgShort: (a) => `평균 ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? '전체 서버' : `${r} 서버`),
 };
 
 const ja: SeoCopy = {
@@ -353,10 +368,12 @@ const ja: SeoCopy = {
   augmentH1: (n) => `${n} – TFT オーグメント`,
   compTitle: (n, { patch }) => `${n} – TFT ${patch} 構成ガイドとアイテム`,
   compH1: (n) => `${n} – TFT 構成`,
-  compStatLine: (t, a, f, w) => `ティア${t} · 平均順位 #${a} · トップ4率 ${f}% · 1位率 ${w}%。`,
+  compStatLine: (t, a, f, w, s) => `ティア${t} · 平均順位 ${a} · トップ4率 ${f}% · 1位率 ${w}%${s ? `（${s}）` : ''}。`,
   carriesText: (xs) => ` キャリー: ${list(xs)}。`,
   champsAndItems: 'チャンピオンとアイテム',
   howToPlay: '立ち回り',
+  avgShort: (a) => `平均 ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? '全サーバー' : `${r}サーバー`),
 };
 
 const zhTw: SeoCopy = {
@@ -411,10 +428,12 @@ const zhTw: SeoCopy = {
   augmentH1: (n) => `${n} – 聯盟戰棋強化`,
   compTitle: (n, { patch }) => `${n} – 聯盟戰棋 ${patch} 陣容攻略與出裝`,
   compH1: (n) => `${n} – 聯盟戰棋陣容`,
-  compStatLine: (t, a, f, w) => `${t} 級 · 平均名次 #${a} · 前四率 ${f}% · 吃雞率 ${w}%。`,
+  compStatLine: (t, a, f, w, s) => `${t} 級 · 平均名次 ${a} · 前四率 ${f}% · 吃雞率 ${w}%${s ? `（${s}）` : ''}。`,
   carriesText: (xs) => ` 主力: ${list(xs, '、')}。`,
   champsAndItems: '英雄與裝備',
   howToPlay: '玩法',
+  avgShort: (a) => `平均 ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? '全伺服器' : `${r} 伺服器`),
 };
 
 const th: SeoCopy = {
@@ -469,10 +488,12 @@ const th: SeoCopy = {
   augmentH1: (n) => `${n} – ออคเมนต์ TFT`,
   compTitle: (n, { patch }) => `${n} – คู่มือคอมพ์ TFT ${patch} และไอเทม`,
   compH1: (n) => `${n} – คอมพ์ TFT`,
-  compStatLine: (t, a, f, w) => `เทียร์ ${t} · อันดับเฉลี่ย #${a} · ท็อป 4 ${f}% · ชนะ ${w}%`,
+  compStatLine: (t, a, f, w, s) => `เทียร์ ${t} · อันดับเฉลี่ย ${a} · ท็อป 4 ${f}% · ชนะ ${w}%${s ? ` (${s})` : ''}`,
   carriesText: (xs) => ` ตัวแครี่: ${list(xs)}`,
   champsAndItems: 'แชมเปี้ยนและไอเทม',
   howToPlay: 'วิธีเล่น',
+  avgShort: (a) => `เฉลี่ย ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? 'ทุกเซิร์ฟเวอร์' : `เซิร์ฟเวอร์ ${r}`),
 };
 
 const id: SeoCopy = {
@@ -527,10 +548,12 @@ const id: SeoCopy = {
   augmentH1: (n) => `${n} – augment TFT`,
   compTitle: (n, { patch }) => `${n} – panduan comp TFT ${patch} & item`,
   compH1: (n) => `${n} – comp TFT`,
-  compStatLine: (t, a, f, w) => `Tier ${t} · rata-rata peringkat #${a} · top 4 ${f}% · menang ${w}%.`,
+  compStatLine: (t, a, f, w, s) => `Tier ${t} · rata-rata peringkat ${a} · top 4 ${f}% · menang ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` Carry: ${list(xs)}.`,
   champsAndItems: 'Champion & item',
   howToPlay: 'Cara main',
+  avgShort: (a) => `Rata-rata ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? 'semua server' : `server ${r}`),
 };
 
 const ptBr: SeoCopy = {
@@ -585,10 +608,12 @@ const ptBr: SeoCopy = {
   augmentH1: (n) => `${n} – aumento de TFT`,
   compTitle: (n, { patch }) => `${n} – guia de comp TFT ${patch} e itens`,
   compH1: (n) => `${n} – comp de TFT`,
-  compStatLine: (t, a, f, w) => `Tier ${t} · colocação média #${a} · top 4 ${f}% · vitória ${w}%.`,
+  compStatLine: (t, a, f, w, s) => `Tier ${t} · colocação média ${a} · top 4 ${f}% · vitória ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` Carregadores: ${list(xs)}.`,
   champsAndItems: 'Campeões e itens',
   howToPlay: 'Como jogar',
+  avgShort: (a) => `Média ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? 'todos os servidores' : `servidor ${r}`),
 };
 
 const es: SeoCopy = {
@@ -643,10 +668,12 @@ const es: SeoCopy = {
   augmentH1: (n) => `${n} – aumento de TFT`,
   compTitle: (n, { patch }) => `${n} – guía de comp de TFT ${patch} y objetos`,
   compH1: (n) => `${n} – comp de TFT`,
-  compStatLine: (t, a, f, w) => `Tier ${t} · posición media #${a} · top 4 ${f}% · victoria ${w}%.`,
+  compStatLine: (t, a, f, w, s) => `Tier ${t} · posición media ${a} · top 4 ${f}% · victoria ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` Carries: ${list(xs)}.`,
   champsAndItems: 'Campeones y objetos',
   howToPlay: 'Cómo jugar',
+  avgShort: (a) => `Media ${a}`,
+  serverScope: (r) => (r === 'GLOBAL' ? 'todos los servidores' : `servidor ${r}`),
 };
 
 export const SEO_COPY: Record<SiteLang, SeoCopy> = {
@@ -679,7 +706,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   vi: {
     title: (r, reg) => `${r} (${reg}) – Lịch sử đấu ĐTCL & hạng TB`,
     h1: (r) => `${r} – hồ sơ kỳ thủ ĐTCL`,
-    intro: (r, reg, a, f, w) => `${r} (${reg}) trong các trận xếp hạng gần đây: hạng trung bình #${a}, Top 4 ${f}%, Top 1 ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) trong các trận xếp hạng gần đây: hạng trung bình ${a}, Top 4 ${f}%, Top 1 ${w}%.`,
     noData: (r, reg) => `Tra cứu hồ sơ ĐTCL của ${r} (${reg}): rank, lịch sử đấu gần nhất và đội hình hay chơi.`,
     rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
     recentPlacements: 'Thứ hạng gần đây',
@@ -689,7 +716,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   en: {
     title: (r, reg) => `${r} (${reg}) – TFT Match History & Stats`,
     h1: (r) => `${r} – TFT player profile`,
-    intro: (r, reg, a, f, w) => `${r} (${reg}) in recent ranked games: average placement #${a}, top 4 ${f}%, win ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) in recent ranked games: average placement ${a}, top 4 ${f}%, win ${w}%.`,
     noData: (r, reg) => `TFT profile of ${r} (${reg}): rank, recent match history and favourite comps.`,
     rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
     recentPlacements: 'Recent placements',
@@ -699,7 +726,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   ko: {
     title: (r, reg) => `${r} – 롤토체스 전적 ${reg}: 매치 기록, 평균 등수, 덱`,
     h1: (r) => `${r} – 롤토체스 전적`,
-    intro: (r, reg, a, f, w) => `${r} (${reg})의 최근 랭크 게임: 평균 등수 #${a}, 순방률 ${f}%, 1등률 ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg})의 최근 랭크 게임: 평균 등수 ${a}, 순방률 ${f}%, 1등률 ${w}%.`,
     noData: (r, reg) => `${r} (${reg})의 롤토체스 전적: 티어, 최근 매치 기록, 자주 쓰는 덱.`,
     rank: (t, lp) => `티어: ${t} ${lp} LP.`,
     recentPlacements: '최근 등수',
@@ -709,7 +736,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   ja: {
     title: (r, reg) => `${r} – TFT 戦績 ${reg}: 試合履歴・平均順位・構成`,
     h1: (r) => `${r} – TFT プレイヤー戦績`,
-    intro: (r, reg, a, f, w) => `${r}（${reg}）の最近のランク戦: 平均順位 #${a}、トップ4率 ${f}%、1位率 ${w}%。`,
+    intro: (r, reg, a, f, w) => `${r}（${reg}）の最近のランク戦: 平均順位 ${a}、トップ4率 ${f}%、1位率 ${w}%。`,
     noData: (r, reg) => `${r}（${reg}）の TFT 戦績: ランク、最近の試合履歴、よく使う構成。`,
     rank: (t, lp) => `ランク: ${t} ${lp} LP。`,
     recentPlacements: '最近の順位',
@@ -719,7 +746,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   'zh-tw': {
     title: (r, reg) => `${r} – 聯盟戰棋戰績 ${reg}: 對戰紀錄、平均名次、陣容`,
     h1: (r) => `${r} – 聯盟戰棋玩家戰績`,
-    intro: (r, reg, a, f, w) => `${r}（${reg}）近期積分對戰: 平均名次 #${a}、前四率 ${f}%、吃雞率 ${w}%。`,
+    intro: (r, reg, a, f, w) => `${r}（${reg}）近期積分對戰: 平均名次 ${a}、前四率 ${f}%、吃雞率 ${w}%。`,
     noData: (r, reg) => `${r}（${reg}）的聯盟戰棋戰績: 牌位、最近對戰紀錄與常用陣容。`,
     rank: (t, lp) => `牌位: ${t} ${lp} LP。`,
     recentPlacements: '最近名次',
@@ -729,7 +756,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   th: {
     title: (r, reg) => `${r} – โปรไฟล์ TFT ${reg}: ประวัติการแข่ง อันดับเฉลี่ย คอมพ์`,
     h1: (r) => `${r} – โปรไฟล์ผู้เล่น TFT`,
-    intro: (r, reg, a, f, w) => `${r} (${reg}) ในเกมแรงก์ล่าสุด: อันดับเฉลี่ย #${a} ท็อป 4 ${f}% ชนะ ${w}%`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) ในเกมแรงก์ล่าสุด: อันดับเฉลี่ย ${a} ท็อป 4 ${f}% ชนะ ${w}%`,
     noData: (r, reg) => `โปรไฟล์ TFT ของ ${r} (${reg}): แรงก์ ประวัติการแข่งล่าสุด และคอมพ์ที่ใช้บ่อย`,
     rank: (t, lp) => `แรงก์: ${t} ${lp} LP`,
     recentPlacements: 'อันดับล่าสุด',
@@ -739,7 +766,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   id: {
     title: (r, reg) => `${r} – Profil TFT ${reg}: Riwayat Match, Rata-rata, Comp`,
     h1: (r) => `${r} – profil pemain TFT`,
-    intro: (r, reg, a, f, w) => `${r} (${reg}) di game ranked terbaru: rata-rata peringkat #${a}, top 4 ${f}%, menang ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) di game ranked terbaru: rata-rata peringkat ${a}, top 4 ${f}%, menang ${w}%.`,
     noData: (r, reg) => `Profil TFT ${r} (${reg}): rank, riwayat match terbaru dan comp favorit.`,
     rank: (t, lp) => `Rank: ${t} ${lp} LP.`,
     recentPlacements: 'Peringkat terbaru',
@@ -749,7 +776,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   'pt-br': {
     title: (r, reg) => `${r} – Perfil TFT ${reg}: Histórico, Colocação Média, Comps`,
     h1: (r) => `${r} – perfil de jogador de TFT`,
-    intro: (r, reg, a, f, w) => `${r} (${reg}) nas partidas ranqueadas recentes: colocação média #${a}, top 4 ${f}%, vitória ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) nas partidas ranqueadas recentes: colocação média ${a}, top 4 ${f}%, vitória ${w}%.`,
     noData: (r, reg) => `Perfil de TFT de ${r} (${reg}): elo, histórico recente e comps favoritas.`,
     rank: (t, lp) => `Elo: ${t} ${lp} PDL.`,
     recentPlacements: 'Colocações recentes',
@@ -759,7 +786,7 @@ export const PLAYER_COPY: Record<SiteLang, PlayerCopy> = {
   es: {
     title: (r, reg) => `${r} – Perfil de TFT ${reg}: Historial, Posición Media, Comps`,
     h1: (r) => `${r} – perfil de jugador de TFT`,
-    intro: (r, reg, a, f, w) => `${r} (${reg}) en partidas clasificatorias recientes: posición media #${a}, top 4 ${f}%, victoria ${w}%.`,
+    intro: (r, reg, a, f, w) => `${r} (${reg}) en partidas clasificatorias recientes: posición media ${a}, top 4 ${f}%, victoria ${w}%.`,
     noData: (r, reg) => `Perfil de TFT de ${r} (${reg}): rango, historial reciente y comps favoritas.`,
     rank: (t, lp) => `Rango: ${t} ${lp} PL.`,
     recentPlacements: 'Posiciones recientes',

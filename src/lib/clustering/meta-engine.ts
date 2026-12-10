@@ -9,6 +9,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
+import { getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, type LevelBoardStat } from './level-boards';
@@ -95,7 +96,7 @@ import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
-import { capRareTopTiers, mergeArchetypeVariants } from '../consensus/archetype-merge';
+import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
 import { applyTierMoves } from '../stats/tier-history';
@@ -184,58 +185,6 @@ function extractPatchFromVersion(gameVersion?: string | null): string {
 function inferRegionFromMatchId(matchId: string, fallback: RegionCode = 'VN2'): RegionCode {
   const prefix = matchId.split('_')[0]?.toUpperCase();
   return parseRegionCode(prefix, fallback) ?? fallback;
-}
-
-interface ArchetypeSignature {
-  comp: MetaComp;
-  unitWeights: Map<string, number>;
-  unitCoords: Map<string, { row: number; col: number }>;
-  activeTraits: Map<string, number>;
-  requiresEmblem: boolean;
-  maxScore: number;
-}
-
-let cachedSignatures: ArchetypeSignature[] | null = null;
-
-function getArchetypeSignatures(): ArchetypeSignature[] {
-  if (cachedSignatures) return cachedSignatures;
-  cachedSignatures = META_COMPS.map((comp) => {
-    const unitWeights = new Map<string, number>();
-    const unitCoords = new Map<string, { row: number; col: number }>();
-    let maxScore = 0;
-
-    for (const u of comp.units) {
-      const ch = champById.get(u.champId);
-      const cost = ch?.cost ?? 2;
-      const isCarryOrTank = u.items.length >= 2 || cost >= 4 || u.stars === 3;
-      const weight = isCarryOrTank ? 3.2 + (u.items.length >= 2 ? 1.0 : 0) : 1.25;
-      unitWeights.set(u.champId, weight);
-      unitCoords.set(u.champId, { row: u.row, col: u.col });
-      maxScore += weight;
-    }
-
-    const synergies = calculateSynergies(comp.units).filter((s) => s.style > 0);
-    const activeTraits = new Map<string, number>();
-    for (const syn of synergies) {
-      activeTraits.set(syn.trait.apiName, syn.count);
-      maxScore += syn.count >= 6 ? 2.2 : 1.0;
-    }
-
-    const requiresEmblem =
-      comp.id.includes('emblem') ||
-      comp.tags.some((t) => t.toLowerCase().includes('ấn')) ||
-      comp.units.some((u) => u.items.some((it) => itemById.get(it)?.category === 'emblem'));
-
-    return {
-      comp,
-      unitWeights,
-      unitCoords,
-      activeTraits,
-      requiresEmblem,
-      maxScore: Math.max(1, maxScore),
-    };
-  });
-  return cachedSignatures;
 }
 
 /** Template units whose name appears in the comp's (vi or en) name: "Pentakill Rock Kayle" → Kayle */
@@ -390,54 +339,11 @@ export function normalizeBoardParticipant(
   for (const t of traits) {
     if (t.style > 0) activeTraitMap.set(t.apiName, t.numUnits);
   }
-  const hasAnyEmblem = coreUnits.some((u) =>
-    u.items.some((it) => itemById.get(it)?.category === 'emblem')
-  );
-
-  // Match against META_COMPS archetypes
-  const signatures = getArchetypeSignatures();
-  let bestSig: ArchetypeSignature | null = null;
-  let bestSim = 0;
-
-  for (const sig of signatures) {
-    if (sig.requiresEmblem && !hasAnyEmblem) {
-      // Allow only if high vertical trait count >= 8 is met anyway
-      const hasVertical8 = Array.from(sig.activeTraits.keys()).some(
-        (tid) => (activeTraitMap.get(tid) ?? 0) >= 8
-      );
-      if (!hasVertical8) continue;
-    }
-
-    let score = 0;
-    let matchedUnits = 0;
-    for (const u of coreUnits) {
-      const w = sig.unitWeights.get(u.champId);
-      if (w) {
-        matchedUnits += 1;
-        score += w;
-        if (w >= 3 && (u.items.length >= 2 || u.stars === 3)) {
-          score += 0.9;
-        }
-      }
-    }
-    if (matchedUnits < 3) continue;
-
-    for (const [tid, archCount] of sig.activeTraits.entries()) {
-      const boardCount = activeTraitMap.get(tid) ?? 0;
-      if (boardCount > 0) {
-        score += archCount >= 6 && boardCount >= 6 ? 2.2 : 0.95;
-      }
-    }
-
-    const sim = score / sig.maxScore;
-    if (sim > bestSim) {
-      bestSim = sim;
-      bestSig = sig;
-    }
-  }
+  // Match against META_COMPS archetypes (carry-aware: archetype-signature-match.ts)
+  const { sig: bestSig, sim: bestSim } = matchArchetype(coreUnits, activeTraitMap, getArchetypeSignatures());
 
   let clusterId: string;
-  if (bestSig && bestSim >= 0.43) {
+  if (bestSig && bestSim >= MATCH_THRESHOLD) {
     clusterId = bestSig.comp.id;
   } else {
     const sortedCarries = [...coreUnits].sort(
@@ -462,7 +368,7 @@ export function normalizeBoardParticipant(
   // Suggested 4x7 layout for board display. Riot's match API has no board positions, so these are heuristic, never observed
   const occupied = new Set<string>();
   const mirrorBoard = (deterministicHash(`${matchSeed}:${p.puuid}`) & 1) === 1;
-  const matchedCoords = bestSim >= 0.43 && bestSig ? bestSig.unitCoords : null;
+  const matchedCoords = bestSim >= MATCH_THRESHOLD && bestSig ? bestSig.unitCoords : null;
 
   const takeCell = (preferredRow: number, preferredCol: number): { row: number; col: number } => {
     const col = mirrorBoard ? 6 - preferredCol : preferredCol;
@@ -1565,13 +1471,17 @@ export async function getClusteredMetaComps(
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
   const [res, overlay] = await Promise.all([loadClusteredMetaComps(db, options), readSplusOverlay(db)]);
   let comps = res.comps;
-  // Variants of one archetype become one row; then site nudges, the rare-comp S/A floor, today's S+
+  // Variants of one archetype become one row; then site nudges, the rare-comp S/A floor, today's S+,
+  // and finally enough S comps under the S+ picks
   const merged = mergeArchetypeVariants(comps, overlay.archetypes, (avg, games) =>
     tierFromAvgPlace(shrunkAvgPlace(avg, games), 4.5)
   );
   // A name that carried a second champion only to tell variants apart gets the plain name back
   comps = merged === comps ? comps : disambiguateCompNames(merged);
-  comps = applySplusPicks(capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes), overlay.picks)
+  comps = fillTopTier(
+    applySplusPicks(capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes), overlay.picks),
+    (c) => tierPlacement(c, overlay.consensus)
+  )
     .slice()
     .sort(compareCompsForTierList);
   // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
@@ -1590,11 +1500,17 @@ function applyConsensusTiers(comps: MetaComp[], consensus: Record<string, { c: n
   return comps.map((c) => {
     const v = consensus[c.id];
     if (!v || c.curated || c.lowSample || !(c.gamesSampled && c.gamesSampled > 0)) return c;
-    const ours = shrunkAvgPlace(c.avgPlace, c.gamesSampled);
-    const blended = (1 - CONSENSUS_TIER_WEIGHT) * ours + CONSENSUS_TIER_WEIGHT * consensusToPlacement(v.c);
-    const tier = tierFromAvgPlace(blended, 4.5);
+    const tier = tierFromAvgPlace(tierPlacement(c, consensus), 4.5);
     return tier === c.tier ? c : { ...c, tier };
   });
+}
+
+/** The placement a comp's tier is cut on: shrunk average, blended with the other sites' mean tier where they list it */
+function tierPlacement(c: MetaComp, consensus: Record<string, { c: number; n: number }>): number {
+  if (!(c.gamesSampled && c.gamesSampled > 0)) return Number.POSITIVE_INFINITY;
+  const ours = shrunkAvgPlace(c.avgPlace, c.gamesSampled);
+  const v = consensus[c.id];
+  return v ? (1 - CONSENSUS_TIER_WEIGHT) * ours + CONSENSUS_TIER_WEIGHT * consensusToPlacement(v.c) : ours;
 }
 
 async function loadClusteredMetaComps(
