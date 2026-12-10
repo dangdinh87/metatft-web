@@ -1,9 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { getObservedLivePatch, onLivePatchChange } from '../../data/gameData';
+import { isAfterSetPatch } from '../../data/set19-verified-rules';
+import { SETS } from '../../data/set-registry';
+import { eligibleUnit } from '../../lib/emblem-lab/availability';
 import { makeEmblemRules, canonicalEmblemLabItemId } from '../../lib/emblem-lab/catalog';
 import type { EmblemRequest, EmblemRules, EmblemStrategy } from '../../lib/emblem-lab/types';
+import { availableEmblemStrategies, parseEmblemPlannerInput, writeEmblemPlannerInput } from '../../lib/emblem-lab/url-state';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import type { BoardUnit } from '../../types/tft';
+import { TacticalStateView } from '../primitives/TacticalStateView';
 import { useUnlocked } from '../set19/use-unlocked';
 import { EmblemLabControls } from './EmblemLabControls';
 import { EmblemLabResults } from './EmblemLabResults';
@@ -12,81 +19,170 @@ import './emblem-lab.css';
 
 type OpenBuilder = (units: BoardUnit[], title?: string) => void;
 
+function subscribeHistory(callback: () => void) {
+  window.addEventListener('popstate', callback);
+  return () => window.removeEventListener('popstate', callback);
+}
+
+function urlSet() {
+  const set = new URLSearchParams(window.location.search).get('set');
+  return set && /^\d{1,2}$/.test(set) ? Number(set) : null;
+}
+
 function Planner({ rules, openBuilder }: { rules: EmblemRules; openBuilder: OpenBuilder }) {
   const { unlocked } = useUnlocked();
-  const [prefill] = useState(() => {
-    const params = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
-    const emblems = params.getAll('emblem').slice(0, 24).map((id) => canonicalEmblemLabItemId(rules.setNumber, id));
-    const verified = new Set(rules.emblems.map((entry) => entry.id));
-    const accepted = emblems.filter((id) => verified.has(id));
-    return { accepted, skipped: emblems.length - accepted.length };
-  });
-  const [request, setRequest] = useState<EmblemRequest>(() => ({
-    emblemIds: prefill.accepted,
-    level: 8,
-    mode: 'v2',
-    includeProgression: true,
-    unlockedUnitIds: rules.units.filter((unit) => unit.unlockCondition && unlocked.has(unit.id)).map((unit) => unit.id),
-  }));
+  const { locName } = useLanguage();
+  const read = useCallback(() => parseEmblemPlannerInput(
+    typeof window === 'undefined' ? '' : window.location.search,
+    rules, [...unlocked], id => canonicalEmblemLabItemId(rules.setNumber, id),
+  ), [rules, unlocked]);
+  const [input, setInput] = useState(read);
+  const [inputNotice, setInputNotice] = useState('');
+  const [shareStatus, setShareStatus] = useState('');
+  const { request, strategy } = input;
   const { state, search, reset, cancel } = useEmblemSearch();
-  const [strategy, chooseStrategy] = useState<EmblemStrategy>('overall');
-  const update = (patch: Partial<EmblemRequest>) => {
+  useEffect(() => subscribeHistory(() => {
+    setInput(read());
+    setInputNotice('');
     reset();
-    setRequest((previous) => ({ ...previous, ...patch }));
-  };
+  }), [read, reset]);
+
+  function syncInput(nextRequest: EmblemRequest, nextStrategy: EmblemStrategy) {
+    const next = { request: nextRequest, strategy: nextStrategy };
+    const url = writeEmblemPlannerInput(new URL(window.location.href), next, rules);
+    window.history.replaceState(window.history.state, '', url);
+    setInput(previous => ({ ...previous, ...next, ignoredEmblems: 0, rulesChanged: false, queryTooLong: false }));
+    setShareStatus('');
+  }
+
+  function update(patch: Partial<EmblemRequest>) {
+    const next = { ...request, ...patch };
+    const allowed = new Set(rules.units.filter(unit => eligibleUnit(unit, next, next.level)).map(unit => unit.id));
+    const carry = next.preferredCarryId;
+    const required = next.requiredUnitIds ?? [];
+    const invalid = [...new Set([...required, ...(carry ? [carry] : [])].filter(id => !allowed.has(id)))];
+    next.requiredUnitIds = required.filter(id => allowed.has(id));
+    if (carry && !allowed.has(carry)) next.preferredCarryId = undefined;
+    const nextStrategy = availableEmblemStrategies(rules, next.mode).includes(strategy) ? strategy : 'overall';
+    if (invalid.length) {
+      const names = invalid.map(id => {
+        const unit = rules.units.find(entry => entry.id === id);
+        return unit ? locName(unit) : id;
+      });
+      setInputNotice(tx('Removed unavailable champion selections: {names}.', 'Đã bỏ lựa chọn tướng không còn hợp lệ: {names}.', { names: names.join(', ') }));
+    } else if (nextStrategy !== strategy) {
+      setInputNotice(tx('The selected goal requires explore mode. Switched to Best overall.', 'Mục tiêu đã chọn cần chế độ khám phá. Đã chuyển sang Tổng thể.'));
+    } else setInputNotice('');
+    reset();
+    syncInput(next, nextStrategy);
+  }
+
+  async function share() {
+    const url = writeEmblemPlannerInput(new URL(window.location.href), input, rules);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setShareStatus(tx('Link copied.', 'Đã chép liên kết.'));
+    } catch {
+      setShareStatus(tx('Copy the link from the address bar.', 'Chép liên kết từ thanh địa chỉ.'));
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }
+
+  function submit() {
+    syncInput(request, strategy);
+    search(rules, request);
+  }
+
   const progress = state.phase === 'running' ? state.progress : undefined;
+  const loadingTitle = progress?.phase === 'progression'
+    ? tx('Planning the level path…', 'Đang lập lộ trình theo cấp…')
+    : tx('Searching for legal lineups…', 'Đang tìm đội hình hợp lệ…');
+  const error = state.phase === 'worker-unavailable'
+    ? tx('The search module could not load.', 'Chưa tải được mô-đun tìm kiếm.')
+    : state.phase === 'timed-out'
+      ? tx('The search exceeded its time limit.', 'Lượt tìm kiếm vượt thời gian cho phép.')
+      : state.phase === 'algorithm-error'
+        ? tx('The search encountered an error.', 'Lượt tìm kiếm gặp lỗi.')
+        : undefined;
+
   return <>
-    {prefill.skipped > 0 && <p className="eml-issues eml-prefill" role="status">{tx(
-      '{n} linked emblems are outside the verified catalog.',
-      '{n} ấn trong đường dẫn nằm ngoài danh mục đã xác minh.', { n: prefill.skipped },
-    )}</p>}
+    {input.ignoredEmblems > 0 && <p className="eml-notice eml-prefill" role="status">
+      {input.ignoredEmblems === 1 ? tx('One linked emblem is outside the verified catalog.', 'Một ấn trong đường dẫn nằm ngoài danh mục đã xác minh.')
+        : tx('{n} linked emblems are outside the verified catalog.', '{n} ấn trong đường dẫn nằm ngoài danh mục đã xác minh.', { n: input.ignoredEmblems })}
+    </p>}
+    {input.rulesChanged && <p className="eml-notice" role="status">{tx('This link used an earlier rules version. Results may change with the current rules.',
+      'Liên kết dùng phiên bản luật khác. Kết quả có thể thay đổi theo bộ luật hiện tại.')}</p>}
+    {input.queryTooLong && <p className="eml-notice" role="status">{tx('The linked planner input is too long. Create a new plan to continue.',
+      'Dữ liệu trong đường dẫn quá dài. Tạo cấu hình mới để tiếp tục.')}</p>}
+    <p className={inputNotice ? 'eml-notice' : 'sr-only'} aria-live="polite">{inputNotice}</p>
     <div className="eml-workspace">
-      <EmblemLabControls rules={rules} request={request} update={update} strategy={strategy} chooseStrategy={chooseStrategy} busy={state.phase === 'running'}
-        onSubmit={() => search(rules, request)} onCancel={cancel} />
-      <section className="eml-output" aria-busy={state.phase === 'running'}>
-        {state.phase === 'ready' ? <EmblemLabResults key={strategy} result={state.result} rules={rules} strategy={strategy} openBuilder={openBuilder} />
-          : <div className="eml-empty">
-            {state.phase === 'running' ? <>
-              <h2 role="status">{progress?.phase === 'progression' ? tx('Planning the level path…', 'Đang lập lộ trình theo cấp…')
-                : tx('Searching for legal lineups…', 'Đang tìm đội hình hợp lệ…')}</h2>
+      <div>
+        <EmblemLabControls rules={rules} request={request} update={update} strategy={strategy}
+          chooseStrategy={next => syncInput(request, next)} busy={state.phase === 'running'}
+          onSubmit={submit} onCancel={cancel} />
+        <div className="eml-share">
+          <button type="button" className="eml-secondary" onClick={() => void share()}>{tx('Copy plan link', 'Chép liên kết')}</button>
+          <span aria-live="polite">{shareStatus}</span>
+        </div>
+      </div>
+      <div>
+        <p className="sr-only" aria-live="polite">{state.phase === 'running' ? loadingTitle
+          : state.phase === 'ready' ? tx('{n} lineups returned.', 'Tìm được {n} đội hình.', { n: state.result.plans.length }) : ''}</p>
+        <section className="eml-output" aria-busy={state.phase === 'running'}>
+          {state.phase === 'ready' ? <EmblemLabResults key={strategy} result={state.result} rules={rules} strategy={strategy}
+            chooseStrategy={next => syncInput(request, next)} includeProgression={Boolean(request.includeProgression)} openBuilder={openBuilder} />
+            : state.phase === 'running' ? <div className="eml-empty">
+              <p>{loadingTitle}</p>
               <progress aria-label={tx('Search progress', 'Tiến độ tìm kiếm')}
                 value={progress?.maximum ? progress.visited : undefined} max={progress?.maximum || 1} />
-            </> : <>
-              <h2 role="status">{state.phase === 'cancelled' ? tx('Search cancelled', 'Đã hủy tìm kiếm')
-                : state.phase === 'error' ? tx('Search could not finish', 'Chưa hoàn tất tìm kiếm')
-                  : tx('Build around your emblems', 'Xếp đội hình từ các ấn đang có')}</h2>
-              <p>{state.phase === 'error' ? tx('Try quick search or a lower compute budget.', 'Thử chế độ tìm nhanh hoặc giảm ngân sách tính toán.')
-                : tx('Add emblems, then find holders, trait breakpoints and a lineup for your level.',
-                  'Thêm ấn để tìm tướng cầm ấn, mốc tộc/hệ và đội hình theo cấp.')}</p>
-            </>}
-          </div>}
-      </section>
+            </div>
+            : <TacticalStateView variant={error ? 'unavailable' : 'empty-search'}
+              title={error ?? (state.phase === 'cancelled' ? tx('Search cancelled', 'Đã hủy tìm kiếm')
+                : tx('Build around your emblems', 'Xếp đội hình từ các ấn đang có'))}
+              subtitle={state.phase === 'worker-unavailable'
+                ? tx('Reload the page to fetch the current module. Your input is in the URL.', 'Tải lại trang để lấy mô-đun hiện tại. Cấu hình đã được lưu trong đường dẫn.')
+                : state.phase === 'timed-out' ? tx('Try quick search or simplify the constraints.', 'Thử tìm nhanh hoặc giảm số ràng buộc.')
+                  : error ? tx('Try again with the current input.', 'Thử lại với cấu hình hiện tại.')
+                    : tx('Add emblems to find holders, trait tiers and a lineup for your level.', 'Thêm ấn để tìm tướng cầm ấn, mốc tộc/hệ và đội hình theo cấp.')}
+              actionLabel={state.phase === 'worker-unavailable' ? tx('Reload page', 'Tải lại trang') : error ? tx('Retry', 'Thử lại') : undefined}
+              onAction={state.phase === 'worker-unavailable' ? () => window.location.reload() : error ? submit : undefined} />}
+        </section>
+      </div>
     </div>
   </>;
 }
 
 export default function EmblemLabPage({ onOpenInBuilder }: { onOpenInBuilder: OpenBuilder }) {
-  const setNumber = useActiveSetNumber();
+  const activeSet = useActiveSetNumber();
+  const requestedSet = useSyncExternalStore(subscribeHistory, urlSet, () => null);
+  const setNumber = requestedSet ?? activeSet;
   const rules = useMemo(() => makeEmblemRules(setNumber), [setNumber]);
+  const observedLivePatch = useSyncExternalStore(onLivePatchChange, getObservedLivePatch, () => null);
+  const livePatch = observedLivePatch ?? SETS.find(set => set.setNumber === setNumber && set.status === 'live')?.patch;
+  const stale = rules && isAfterSetPatch(livePatch, rules.patch);
   return <section className="eml-page" data-emblem-lab>
     <header className="eml-header">
       <div>
-        <h1 className="font-tft-display">{tx('Emblem Lab', 'Xếp bài theo ấn')}</h1>
+        <h1 className="font-tft-display">{tx('Emblem Lab', 'Xây đội hình theo ấn')}</h1>
         <p>{tx('Plan a lineup before the match. Compare emblem holders, trait tiers and level paths.',
           'Lập đội hình trước trận. So sánh người cầm ấn, mốc tộc/hệ và lộ trình lên cấp.')}</p>
       </div>
-      {rules && <span className="eml-scope">{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: rules.patch })}</span>}
+      {rules && <span className="eml-scope">{tx('Set {set} · verified {patch}', 'Mùa {set} · đã đối chiếu {patch}', { set: rules.setNumber, patch: rules.patch })}</span>}
     </header>
+    {stale && <p className="eml-notice" role="status">{tx('Live patch {live} is newer than the verified {verified} rules. Plans still use {verified}.',
+      'Bản Live {live} mới hơn bộ luật đã đối chiếu {verified}. Phương án vẫn dùng luật {verified}.', { live: livePatch ?? '', verified: rules.patch })}</p>}
     {rules ? <>
       <Planner key={rules.rulesVersion} rules={rules} openBuilder={onOpenInBuilder} />
       <details className="eml-data">
         <summary>{tx('Data and scoring', 'Dữ liệu và cách tính điểm')}</summary>
-        <p>{tx('Uses the catalog snapshot for this patch, editorial guides and mechanic-based equipment roles. Conditional traits and quest rewards outside the verified count model are excluded.',
-          'Dùng danh mục tĩnh theo bản cập nhật, đội hình hướng dẫn và vai trò trang bị theo cơ chế. Các tộc/hệ có điều kiện và phần thưởng nhiệm vụ ngoài mô hình đếm đã xác minh được loại ra.')}</p>
+        <p>{tx('Uses the catalog snapshot for the verified rules, editorial guides and mechanic-based equipment roles. Conditional traits and quest rewards outside the verified count model are excluded.',
+          'Dùng danh mục theo bộ luật đã đối chiếu, đội hình hướng dẫn và vai trò trang bị theo cơ chế. Các tộc/hệ có điều kiện và phần thưởng nhiệm vụ ngoài mô hình đã xác minh được loại ra.')}</p>
         <p>{tx('The score ranks plans on this search. Ranked data appears only for an exact, verified board and cohort.',
           'Điểm dùng để xếp các phương án trong lượt tìm kiếm. Chỉ hiển thị Ranked khi xác minh được đúng cấu hình bàn và phạm vi mẫu.')}</p>
       </details>
-    </> : <p className="eml-empty">{tx('This set or patch has no verified ruleset yet.',
-      'Chưa có bộ luật đã xác minh cho mùa hoặc bản cập nhật này.')}</p>}
+    </> : <TacticalStateView variant="unavailable"
+      title={tx('No verified rules for this set', 'Chưa có bộ luật đã xác minh cho mùa này')}
+      subtitle={tx('The planner needs a matching set and verified data snapshot before it can suggest legal lineups.',
+        'Công cụ cần đúng mùa và danh mục đã xác minh để đề xuất đội hình hợp lệ.')} />}
   </section>;
 }

@@ -32,6 +32,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npx vite build
+      - run: npm run test:emblem-lab
+      - run: npm run test:seo-pages
       - run: npm run verify-set
 
   deploy:

@@ -1,9 +1,9 @@
 import { tx } from '../../lib/i18n/tx';
-import type { EmblemIssueCode, EmblemPlan, EmblemStrategy, EmblemUnused } from '../../lib/emblem-lab/types';
+import { EMBLEM_LEVELS } from '../../lib/emblem-lab/types';
+import type { EmblemIssue, EmblemPlan, EmblemProgression, EmblemProgressionStep, EmblemStrategy, EmblemUnused } from '../../lib/emblem-lab/types';
 import type { BoardUnit } from '../../types/tft';
 
-export const LEVELS = [5, 6, 7, 8, 9, 10] as const;
-export const STRATEGIES = ['overall', 'emblem-value', 'stable-top-four', 'high-ceiling', 'budget', 'creative'] as const;
+export const LEVELS = EMBLEM_LEVELS;
 
 export function strategyName(strategy: EmblemStrategy) {
   switch (strategy) {
@@ -38,8 +38,9 @@ export function reasonText(reason: EmblemPlan['reasons'][number]) {
   }
 }
 
-export function issueText(issue: EmblemIssueCode) {
-  switch (issue) {
+export function issueText(issue: EmblemIssue, names: string) {
+  const detail = { names, level: issue.requiredLevel ?? '' };
+  switch (issue.code) {
     case 'invalid-level': return tx('Choose a level from 5 to 10.', 'Chọn cấp từ 5 đến 10.');
     case 'no-emblems': return tx('Add at least one emblem.', 'Thêm ít nhất một ấn.');
     case 'too-many-emblems': return tx('This emblem count exceeds the search limit for your level.', 'Số ấn vượt giới hạn tìm kiếm ở cấp đã chọn.');
@@ -47,13 +48,39 @@ export function issueText(issue: EmblemIssueCode) {
     case 'unsupported-held-item': return tx('Some owned items are outside the supported catalog.', 'Một số trang bị đang có chưa được hỗ trợ.');
     case 'too-many-items': return tx('This item count exceeds the search limit for your level.', 'Số trang bị vượt giới hạn tìm kiếm ở cấp đã chọn.');
     case 'invalid-required-unit': return tx('A required champion is unavailable. Check their unlock and set.', 'Tướng bắt buộc chưa khả dụng. Kiểm tra điều kiện mở khóa và mùa.');
-    case 'required-unit-conflict': return tx('Required and excluded champions conflict.', 'Danh sách tướng phải giữ và tướng loại trừ bị trùng.');
+    case 'required-unit-level': return tx('{names} requires level {level}.', '{names} yêu cầu cấp {level}.', detail);
+    case 'required-unit-locked': return tx('Confirm the unlock for {names}.', 'Cần xác nhận đã mở khóa {names}.', detail);
+    case 'required-unit-unavailable': return tx('{names} cannot appear in this shop. Confirm ownership if already acquired.', '{names} không xuất hiện ở shop cấp này. Hãy xác nhận nếu bạn đã sở hữu.', detail);
+    case 'required-unit-family-conflict': return tx('Choose only one form of the same champion ({names}).', 'Chọn một dạng của cùng một tướng ({names}).', detail);
+    case 'required-unit-conflict': return tx('{names} appears in both required and excluded champions.', '{names} có trong cả danh sách phải giữ và loại trừ.', detail);
     case 'required-units-exceed-level': return tx('Required champions exceed board capacity.', 'Tướng bắt buộc vượt sức chứa ở cấp đã chọn.');
-    case 'invalid-preferred-carry': return tx('The requested carry is unavailable.', 'Chủ lực đã chọn chưa khả dụng.');
+    case 'invalid-preferred-carry': return tx('Preferred carry {names} is unavailable at this level or with these constraints.', 'Chủ lực đã chọn {names} chưa khả dụng ở cấp này hoặc với ràng buộc hiện tại.', detail);
+    case 'preferred-carry-unmet': return tx('No valid plan using {names} as carry was found in this search.', 'Chưa tìm được phương án hợp lệ dùng {names} làm chủ lực trong lượt này.', detail);
     case 'no-legal-plan': return tx('No legal lineup was found for these constraints.', 'Chưa tìm được đội hình hợp lệ với các ràng buộc này.');
-    case 'budget-exhausted': return tx('Search limit reached. Showing the best valid plans found.', 'Đã hết ngân sách tìm kiếm. Đây là các phương án hợp lệ tốt nhất đã tìm được.');
+    case 'budget-exhausted': return tx('The search reached its candidate limit.', 'Đã chạm giới hạn số đội hình có thể thử.');
+    case 'search-reserve-reached': return tx('The engine reached the shortlist limit before finding a valid plan.', 'Đã chạm giới hạn danh sách rút gọn trước khi tìm được phương án hợp lệ.');
+    case 'search-timeout': return tx('The search reached its time limit. Completed results are shown below.', 'Đã chạm giới hạn thời gian. Các phương án đã kiểm tra được hiển thị bên dưới.');
     case 'cancelled': return tx('Search cancelled.', 'Đã hủy tìm kiếm.');
     case 'progression-incomplete': return tx('A legal progression step could not be found for every level.', 'Chưa tìm được hướng phát triển hợp lệ ở mọi cấp.');
+  }
+}
+
+export function missingStepText(reason: EmblemProgression['missing'][number]['reason']) {
+  switch (reason) {
+    case 'constraints': return tx('Required champions are unavailable or exceed capacity at this level.', 'Cấp này thiếu tướng phải giữ hoặc không đủ ô đội hình.');
+    case 'progression-budget': return tx('Reached the limit for this progression step.', 'Đã chạm giới hạn tìm kiếm cho bước này.');
+    case 'timeout': return tx('The progression search ran out of time.', 'Đã hết thời gian tìm lộ trình.');
+    case 'cancelled': return tx('The progression search was cancelled.', 'Đã hủy tìm lộ trình.');
+    case 'no-legal-plan': return tx('No valid transition was found while preserving equipment on retained champions.',
+      'Chưa tìm được bước hợp lệ giữ nguyên trang bị của tướng còn trên sân.');
+  }
+}
+
+export function roleChangeText(reason: NonNullable<EmblemProgressionStep['carryChange']>['reason']) {
+  switch (reason) {
+    case 'ineligible': return tx('the previous holder is unavailable', 'tướng đảm nhiệm trước đó không còn khả dụng');
+    case 'target-lineup': return tx('the previous holder is sold for this lineup', 'bán tướng đảm nhiệm trước đó để lên đội hình này');
+    case 'role-reassigned': return tx('the previous holder keeps their equipment on the board', 'tướng đảm nhiệm trước đó vẫn trên sân và giữ trang bị');
   }
 }
 

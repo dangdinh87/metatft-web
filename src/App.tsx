@@ -33,6 +33,7 @@ import { fetchMetaComps } from './utils/apiClient';
 import { SetBackdrop } from './components/common/SetBackdrop';
 import { applyClientSeoLazy } from './lib/seo/apply-client-seo-lazy';
 import { readRollAcademyPreset, ROLL_ACADEMY_PARAMS } from './lib/seo/roll-academy-link';
+import { EMBLEM_PLANNER_PARAMS } from './lib/emblem-lab/url-state';
 import { RollAcademyPhoneGate } from './components/roll-academy/RollAcademyPhoneGate';
 import { LOCALES, type SiteLang } from './lib/seo/site-config';
 import {
@@ -292,7 +293,8 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
   if (state.tab !== 'rollAcademy' || state.detail) {
     for (const key of ROLL_ACADEMY_PARAMS) url.searchParams.delete(key);
   }
-  if (state.tab !== 'emblemLab' || state.detail) url.searchParams.delete('emblem');
+  const emblemLabShown = state.tab === 'emblemLab' && !state.detail && !state.legal && !state.faq && !state.contact && !state.news && !state.set19;
+  if (!emblemLabShown) for (const key of EMBLEM_PLANNER_PARAMS) url.searchParams.delete(key);
   // The explorer's filters (?type=&unit=&trait=&item=) ride the URL only while the explorer itself is shown
   const explorerShown = state.tab === 'explorer' && !state.detail && !state.legal && !state.faq && !state.contact && !state.news && !state.set19;
   if (!explorerShown) for (const key of EXPLORER_PARAMS) url.searchParams.delete(key);
@@ -300,7 +302,7 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
   // is the exception, its set is implied by the /pbe path
   const pbeHub = isPbeActive() && state.tab === 'comps' && !state.detail;
   if (ACTIVE_SET_NUMBER !== LIVE_SET_NUMBER && !pbeHub) url.searchParams.set('set', String(ACTIVE_SET_NUMBER));
-  else url.searchParams.delete('set');
+  else if (!emblemLabShown) url.searchParams.delete('set');
   for (const key of dropParams) url.searchParams.delete(key);
   return `${url.pathname}${url.search}${url.hash}`;
 }

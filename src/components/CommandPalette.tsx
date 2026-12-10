@@ -8,6 +8,7 @@ import {
   costFillStyle,
 } from '../data/gameData';
 import { META_COMPS } from '../data/metaComps';
+import { supportsEmblemLab } from '../data/set19-verified-rules';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
 import { entityMatchesSearch, normalizeSearch } from '../lib/tft-aliases';
@@ -23,6 +24,8 @@ import { TraitHexCrest } from './primitives/TraitHexCrest';
 import { hasObservedSample } from '../lib/observed-stats';
 import { MascotAvatar } from './common/mascot';
 import { MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
+import { EMBLEM_LAB_LABEL } from '../lib/seo/emblem-lab-link';
+import { useActiveSetNumber } from '../lib/sets/use-active-set';
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -43,7 +46,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenInBuilder,
   onQuickPlayerSearch,
 }) => {
-  const { lang, locName, locDesc, locRole, t } = useLanguage();
+  const { lang, locale, locName, locDesc, locRole, t } = useLanguage();
+  const emblemLabAvailable = supportsEmblemLab(useActiveSetNumber());
   const [query, setQuery] = useState('');
   const [liveComps, setLiveComps] = useState<MetaComp[]>(META_COMPS);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -205,7 +209,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const quickNavLinks: Array<{ tab: PageTab; title: string }> = [
     { tab: 'explorer', title: tx('Stats', 'Thống kê') },
     { tab: 'builder', title: tx('Team Builder', 'Xếp bài') },
-    { tab: 'emblemLab', title: tx('Emblem Lab', 'Xếp bài theo ấn') },
+    ...(emblemLabAvailable ? [{ tab: 'emblemLab', title: EMBLEM_LAB_LABEL[locale] } as const] : []),
     { tab: 'database', title: tx('Database', 'Dữ liệu') },
   ];
 

@@ -19,10 +19,12 @@ import {
   costRingStyle,
 } from '../../data/gameData';
 import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import type { BoardUnit, RegionCode, SavedComp, TftItem } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { LOCALES } from '../../lib/seo/site-config';
-import { buildSitePath } from '../../lib/seo/site-routes';
+import { EMBLEM_LAB_LABEL, emblemLabHref } from '../../lib/seo/emblem-lab-link';
+import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { tx } from '../../lib/i18n/tx';
 import { buildOgImageUrl } from '../../utils/apiClient';
 import {
@@ -115,6 +117,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   onChangeTitle,
 }) => {
   const { lang, locale, t, locName, locRole } = useLanguage();
+  const setNumber = useActiveSetNumber();
+  const emblemLabAvailable = supportsEmblemLab(setNumber);
 
   const [targetLevel, setTargetLevel] = useState<number>(() =>
     Math.min(10, Math.max(8, countBoardSlots(units)))
@@ -714,10 +718,12 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             )}
           </p>
         </div>
-        <a className="btn-primary inline-flex h-8 items-center px-3 text-[12px]"
-          href={buildSitePath({ lang, tab: 'emblemLab', detail: null }).pathname}>
-          {tx('Build with emblems', 'Xây đội hình theo ấn')}
-        </a>
+        {emblemLabAvailable && (
+          <a className="btn-primary inline-flex h-8 items-center px-3 text-[12px]"
+            href={emblemLabHref(locale, setNumber, typeof window === 'undefined' ? '' : window.location.search)}>
+            {locale === 'en' ? 'Build with emblems' : EMBLEM_LAB_LABEL[locale]}
+          </a>
+        )}
       </header>
       <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
         {/* Toolbar: name, board stats, level, actions */}

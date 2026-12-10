@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { HexBoard } from '../common/HexBoard';
+import { TraitBadge } from '../common/TraitBadge';
+import { TftSelect } from '../primitives/TftSelect';
+import { TacticalStateView } from '../primitives/TacticalStateView';
+import { traitById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import type { EmblemLabel, EmblemPlan, EmblemResponse, EmblemRules, EmblemStrategy } from '../../lib/emblem-lab/types';
+import type { EmblemLabel, EmblemLevel, EmblemPlan, EmblemResponse, EmblemRules, EmblemStrategy } from '../../lib/emblem-lab/types';
+import { EMBLEM_STRATEGIES } from '../../lib/emblem-lab/url-state';
 import type { BoardUnit } from '../../types/tft';
-import { issueText, planBoard, provenanceName, reasonText, STRATEGIES, strategyName, unusedText } from './emblem-presentation';
+import { issueText, LEVELS, missingStepText, planBoard, provenanceName, reasonText, roleChangeText, strategyName, unusedText } from './emblem-presentation';
 
 function LabelIcon({ entry }: { entry?: EmblemLabel }) {
   return entry?.icon ? <img src={entry.icon} width={20} height={20} alt="" loading="lazy" /> : null;
@@ -24,7 +29,8 @@ function ResultPlan({ plan, rules, openBuilder }: {
   const seed = rules.seeds.find((entry) => entry.id === plan.provenance.seedId);
   const title = seed ? locName(seed) : tx('Explored lineup', 'Đội hình khám phá');
   const sample = plan.provenance.ranked;
-  const activeTraits = plan.traits.filter((trait) => trait.active > 0);
+  const emblemTraits = new Set(plan.emblemValues.map(placed => rules.emblems.find(emblem => emblem.id === placed.id)?.traitId));
+  const visibleTraits = plan.traits.filter(trait => trait.active > 0 || emblemTraits.has(trait.traitId));
   const scoreRows = [
     [tx('Core strength', 'Sức mạnh khung'), plan.score.meta],
     [tx('Breakpoints', 'Mốc tộc/hệ'), plan.score.trait],
@@ -47,18 +53,21 @@ function ResultPlan({ plan, rules, openBuilder }: {
       <span>{tx('Carry', 'Chủ lực')} <b>{named(plan.carryId ? units.get(plan.carryId) : undefined)}</b></span>
       <span>{tx('Main tank', 'Tanker chính')} <b>{named(plan.tankId ? units.get(plan.tankId) : undefined)}</b></span>
     </div>
-    <div className="eml-traits" aria-label={tx('Active traits', 'Tộc/hệ kích hoạt')}>
-      {activeTraits.map(({ traitId, count, active, baseline, next }) => <span key={traitId} data-improved={active > baseline}
-        title={next ? tx('{n} units for next tier', '{n} tướng để tới mốc sau', { n: next }) : undefined}>
-        <LabelIcon entry={traits.get(traitId)} />{named(traits.get(traitId))} <b>{count}{count !== active ? ` / ${active}` : ''}</b>
-      </span>)}
+    <div className="eml-traits" role="group" aria-label={tx('Trait breakpoints', 'Mốc tộc/hệ')}>
+      {visibleTraits.map(({ traitId, count, active, baseline, next }) => {
+        const trait = traitById.get(traitId);
+        const tier = traits.get(traitId)?.breakpoints.find(entry => entry.count === active && !entry.questOnly);
+        return trait && <div key={traitId} data-improved={active > baseline}>
+          <TraitBadge activeTrait={{ trait, count, currentMin: active, style: tier?.style ?? 0, nextBreakpoint: next }} />
+        </div>;
+      })}
     </div>
     <div className="eml-loadouts">
       {plan.units.filter((unit) => unit.emblemIds.length || unit.itemIds.length || unit.suggestedItemIds.length).map((unit) => {
         const equipped = [...unit.emblemIds, ...unit.itemIds];
         return <div key={unit.unitId}>
           <strong>{named(units.get(unit.unitId))}</strong>
-          {equipped.length > 0 && <div aria-label={tx('Assigned items', 'Trang bị đã gắn')}>
+          {equipped.length > 0 && <div>
             {equipped.map((id, index) => <span key={`${id}-${index}`} title={named(equipment.get(id))}>
               <LabelIcon entry={equipment.get(id)} />{named(equipment.get(id))}
             </span>)}
@@ -72,7 +81,20 @@ function ResultPlan({ plan, rules, openBuilder }: {
         </div>;
       })}
     </div>
-    {plan.unusedEmblems.length > 0 && <ul className="eml-notes">
+    {plan.emblemGain === 0 && !plan.emblemValues.some(value => value.value === 'direct-effect')
+      && <p className="eml-muted">{tx('This lineup has no additional verified emblem benefit under the current constraints.',
+        'Đội hình này chưa tận dụng thêm được hiệu ứng ấn đã xác minh với các ràng buộc hiện tại.')}</p>}
+    {plan.emblemValues.length > 0 && <ul className="eml-emblem-values">
+      {plan.emblemValues.map(({ id, unitId, value }, index) => {
+        const emblem = rules.emblems.find(entry => entry.id === id);
+        return <li key={`${unitId}-${id}-${index}`} data-emblem-value={value}>
+          <b>{named(emblem)}</b> · {named(units.get(unitId))} · {value === 'breakpoint' ? tx('Reaches a trait breakpoint', 'Đạt thêm mốc tộc/hệ')
+            : value === 'direct-effect' ? locDesc({ desc: emblem?.directEffect ?? '', descEn: emblem?.directEffectEn })
+              : tx('Assigned without an additional verified benefit', 'Gắn được nhưng chưa có thêm lợi ích đã xác minh')}
+        </li>;
+      })}
+    </ul>}
+    {plan.unusedEmblems.length > 0 && <ul className="eml-notice">
       {plan.unusedEmblems.map((item, index) => <li key={`${item.id}-${index}`}>
         <b>{equipment.has(item.id) ? named(equipment.get(item.id)) : item.id}</b> · {unusedText(item.reason)}
       </li>)}
@@ -100,20 +122,25 @@ function ResultPlan({ plan, rules, openBuilder }: {
   </article>;
 }
 
-export function EmblemLabResults({ result, rules, strategy, openBuilder }: {
+export function EmblemLabResults({ result, rules, strategy, chooseStrategy, includeProgression, openBuilder }: {
   result: EmblemResponse;
   rules: EmblemRules;
   strategy: EmblemStrategy;
+  chooseStrategy: (value: EmblemStrategy) => void;
+  includeProgression: boolean;
   openBuilder: (units: BoardUnit[], title?: string) => void;
 }) {
   const { locName } = useLanguage();
   const [selected, select] = useState('');
   const [comparison, compare] = useState('');
-  const [stepLevel, chooseStep] = useState<number | undefined>();
-  const step = result.progression.find((entry) => entry.level === stepLevel);
-  const preferred = result.strategies[strategy] ?? result.strategies.overall;
-  const main = step?.plan ?? result.plans.find((plan) => plan.id === (selected || preferred)) ?? result.plans[0];
-  const alternative = result.plans.find((plan) => plan.id === comparison && plan.id !== main?.id);
+  const [stepLevel, chooseStep] = useState<EmblemLevel>();
+  const preferred = result.strategies[strategy];
+  const anchor = result.plans.find(plan => plan.id === (selected || preferred));
+  const path = anchor ? result.progressions[anchor.id] : undefined;
+  const step = path?.steps.find(entry => entry.level === stepLevel);
+  const unavailable = path?.missing.find(entry => entry.level === stepLevel);
+  const main = step?.plan ?? anchor;
+  const alternative = result.plans.find(plan => plan.id === comparison && plan.id !== anchor?.id);
   const canonicalName = (id: string, records: readonly EmblemLabel[]) => {
     const entry = records.find((candidate) => candidate.id === id);
     return entry ? locName(entry) : id;
@@ -121,50 +148,76 @@ export function EmblemLabResults({ result, rules, strategy, openBuilder }: {
   const label = (plan: EmblemPlan, index: number) => tx('Plan {index} · {score} pts', 'Phương án {index} · {score} điểm', {
     index: index + 1, score: plan.score.total.toFixed(1),
   });
-  return <div className="eml-results" aria-label={tx('Team recommendations', 'Đội hình đề xuất')} data-emblem-results>
+  const options = result.plans.map((plan, index) => ({ value: plan.id, label: label(plan, index) }));
+  const roleChanges = step ? [
+    [tx('Carry', 'Chủ lực'), step.carryChange],
+    [tx('Main tank', 'Đỡ đòn chính'), step.tankChange],
+  ] as const : [];
+  const issues = result.issues.filter(issue => issue.code !== 'progression-incomplete');
+  const viewNoPlan = !main && result.plans.length === 0;
+  return <div className="eml-results" data-emblem-results>
     <header className="eml-results-head">
       <h2>{tx('Team recommendations', 'Đội hình đề xuất')}</h2>
       {main && <span>{tx('{n} valid plans', '{n} phương án hợp lệ', { n: result.plans.length })}</span>}
     </header>
-    {result.issues.length > 0 && <ul className="eml-issues" role="status">{result.issues.map((issue) =>
-      <li key={issue.code}>{issueText(issue.code)}</li>)}</ul>}
-    {!main && <p className="eml-empty">{tx('Try a higher level or adjust the constraints.', 'Thử tăng cấp hoặc thay đổi ràng buộc.')}</p>}
-    {main && <>
+    {issues.length > 0 && <ul className="eml-notice">{issues.map((issue, index) =>
+      <li key={`${issue.code}-${index}`}>{issueText(issue, (issue.ids ?? []).map(id => canonicalName(id, rules.units)).join(', '))}</li>)}</ul>}
+    {viewNoPlan && <TacticalStateView variant="empty-search"
+      title={result.budget.status === 'completed' && !result.budget.reserveReached ? tx('No lineup to show', 'Chưa có đội hình để hiển thị')
+        : tx('Search ended before finding a valid lineup', 'Lượt tìm kết thúc trước khi có đội hình hợp lệ')}
+      subtitle={tx('Review the requirements or try a different search mode.', 'Kiểm tra ràng buộc hoặc thử chế độ tìm khác.')} />}
+    {!viewNoPlan && <>
       <div className="eml-strategies" role="group" aria-label={tx('Pick a strategy', 'Chọn mục tiêu tối ưu')}>
-        {STRATEGIES.filter((strategy) => result.strategies[strategy]).map((strategy) => <button key={strategy} type="button"
-          aria-pressed={!step && main.id === result.strategies[strategy]} onClick={() => { select(result.strategies[strategy] ?? ''); chooseStep(undefined); }}>
-          {strategyName(strategy)}
+        {EMBLEM_STRATEGIES.filter(value => result.strategies[value]).map(value => <button key={value} type="button"
+          aria-pressed={value === strategy} onClick={() => { select(''); chooseStep(undefined); chooseStrategy(value); }}>
+          {strategyName(value)}
         </button>)}
       </div>
-      {result.plans.length > 1 && <div className="eml-plan-select">
-        <label>{tx('Lineup', 'Đội hình')}<select value={step ? '' : main.id}
-          onChange={(event) => { select(event.target.value); chooseStep(undefined); }}>
-          {step && <option value="">{tx('Progression step', 'Bước phát triển')}</option>}
-          {result.plans.map((plan, index) => <option key={plan.id} value={plan.id}>{label(plan, index)}</option>)}
-        </select></label>
-        <label>{tx('Compare with', 'So sánh với')}<select value={alternative?.id ?? ''}
-          onChange={(event) => compare(event.target.value)}>
-          <option value="">{tx('No comparison', 'Chọn phương án khác')}</option>
-          {result.plans.map((plan, index) => plan.id !== main.id && <option key={plan.id} value={plan.id}>{label(plan, index)}</option>)}
-        </select></label>
-      </div>}
-      {result.progression.length > 0 && <section className="eml-progression">
-        <h3>{tx('Level progression', 'Lộ trình theo cấp')}</h3>
-        <div className="eml-levels" role="group" aria-label={tx('Level progression', 'Lộ trình theo cấp')}>
-          {result.progression.map((entry) => <button key={entry.level} type="button" aria-pressed={stepLevel === entry.level}
-            onClick={() => chooseStep(stepLevel === entry.level ? undefined : entry.level)}>{entry.level}</button>)}
+      {!main && <TacticalStateView variant="empty-search"
+        title={tx('No result for {strategy}', 'Chưa có phương án cho {strategy}', { strategy: strategyName(strategy) })}
+        subtitle={tx('Choose another goal or adjust your inputs.', 'Chọn mục tiêu khác hoặc đổi cấu hình.')} />}
+      {anchor && result.plans.length > 1 && <div className="eml-plan-select">
+        <div><span>{tx('Lineup', 'Đội hình')}</span>
+          <TftSelect size="sm" className="w-full" ariaLabel={tx('Lineup', 'Đội hình')}
+            value={anchor.id} options={options}
+            onChange={(id) => { select(id); chooseStep(undefined); if (id === comparison) compare(''); }} />
         </div>
+        <div><span>{tx('Compare with', 'So sánh với')}</span>
+          <TftSelect size="sm" className="w-full" ariaLabel={tx('Compare with', 'So sánh với')}
+            value={alternative?.id ?? ''} onChange={compare}
+            options={[{ value: '', label: tx('No comparison', 'Chọn phương án khác') }, ...options.filter(option => option.value !== anchor.id)]} />
+        </div>
+      </div>}
+      {anchor && includeProgression && <section className="eml-progression" data-progression-plan={anchor.id}>
+        <h3>{tx('Level progression for plan {n}', 'Lộ trình của phương án {n}', { n: result.plans.indexOf(anchor) + 1 })}</h3>
+        <div className="eml-levels" role="group" aria-label={tx('Level progression', 'Lộ trình theo cấp')}>
+          {LEVELS.map(level => <button key={level} type="button" aria-pressed={(stepLevel ?? anchor.level) === level}
+            data-missing={!path?.steps.some(entry => entry.level === level)}
+            onClick={() => chooseStep(level)}>{level}</button>)}
+        </div>
+        {!path && <p>{tx('No progression was generated in this search.', 'Lượt tìm chưa dựng được lộ trình.')}</p>}
+        {unavailable && <p className="eml-muted" role="status">{missingStepText(unavailable.reason)}</p>}
         {step && <div className="eml-step">
-          {step.addedUnitIds.length > 0 && <p>{tx('Add', 'Thêm')} · {step.addedUnitIds.map((id) => canonicalName(id, rules.units)).join(', ')}</p>}
-          {step.removedUnitIds.length > 0 && <p>{tx('Replace', 'Thay ra')} · {step.removedUnitIds.map((id) => canonicalName(id, rules.units)).join(', ')}</p>}
+          {step.keptUnitIds.length > 0 && <p>{tx('Keep', 'Giữ')} · {step.keptUnitIds.map(id => canonicalName(id, rules.units)).join(', ')}</p>}
+          {step.addedUnitIds.length > 0 && <p>{tx('Add', 'Thêm')} · {step.addedUnitIds.map(id => canonicalName(id, rules.units)).join(', ')}</p>}
+          {step.removedUnitIds.length > 0 && <p>{tx('Sell', 'Bán')} · {step.removedUnitIds.map(id => canonicalName(id, rules.units)).join(', ')}</p>}
+          {step.releasedEquipment.map(holder => <p key={holder.unitId}>{tx('Selling {unit} frees {items}.', 'Bán {unit} để thu lại {items}.', {
+            unit: canonicalName(holder.unitId, rules.units),
+            items: [...holder.emblemIds, ...holder.itemIds].map(id => canonicalName(id, [...rules.emblems, ...rules.items])).join(', '),
+          })}</p>)}
+          {roleChanges.map(([role, change]) => change && <p key={role}>{role} · {canonicalName(change.from, rules.units)} → {change.to
+            ? canonicalName(change.to, rules.units) : '—'} · {roleChangeText(change.reason)}</p>)}
           {step.traitChanges.length > 0 && <p>{step.traitChanges.map(({ traitId, from, to }) =>
             `${canonicalName(traitId, rules.traits)} ${from} → ${to}`).join(' · ')}</p>}
+          {step.traitChanges.some(({ from, to }) => from > to)
+            && <p>{tx('This step trades trait tiers to continue the selected path while keeping equipment on retained champions.',
+              'Bước này đánh đổi mốc tộc/hệ để tiếp tục lộ trình đã chọn và giữ trang bị trên tướng còn lại.')}</p>}
         </div>}
       </section>}
-      <div className="eml-plan-grid" data-compare={Boolean(alternative)}>
+      {main && !unavailable && <div className="eml-plan-grid" data-compare={Boolean(alternative)}>
         <ResultPlan plan={main} rules={rules} openBuilder={openBuilder} />
         {alternative && <ResultPlan plan={alternative} rules={rules} openBuilder={openBuilder} />}
-      </div>
+      </div>}
     </>}
   </div>;
 }

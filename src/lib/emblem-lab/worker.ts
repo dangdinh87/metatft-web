@@ -7,6 +7,7 @@ export interface EmblemSearchMessage {
 }
 
 export type EmblemWorkerMessage =
+  | { kind: 'ready' }
   | { kind: 'progress'; progress: EmblemProgress }
   | { kind: 'result'; result: EmblemResponse }
   | { kind: 'error' };
@@ -15,6 +16,8 @@ const channel = self as unknown as {
   onmessage: ((event: MessageEvent<EmblemSearchMessage>) => void) | null;
   postMessage: (message: EmblemWorkerMessage) => void;
 };
+
+channel.postMessage({ kind: 'ready' });
 
 channel.onmessage = ({ data: { rules, request } }) => {
   try {
