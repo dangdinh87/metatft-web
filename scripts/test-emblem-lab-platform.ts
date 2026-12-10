@@ -1,23 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { adoptObservedPatch, getObservedLivePatch } from '../src/data/gameData';
+import { getAcademyRoster } from '../src/data/roll-academy';
 import { getAcademyItemCatalog } from '../src/data/roll-academy-items';
-import { SET19_VERIFIED_RULES, isAfterSetPatch } from '../src/data/set19-verified-rules';
+import { loadedSetBundle } from '../src/data/set-datasets';
+import { hasVerifiedSet19Snapshot, SET19_VERIFIED_RULES, isAfterSetPatch } from '../src/data/set19-verified-rules';
 import { canonicalEmblemLabItemId, makeEmblemRules } from '../src/lib/emblem-lab/catalog';
 import { availableEmblemStrategies, parseEmblemPlannerInput, writeEmblemPlannerInput } from '../src/lib/emblem-lab/url-state';
 
-test('observing a newer live patch preserves the verified planner and practice catalog', () => {
+test('observing a newer live patch preserves the verified planner, practice roster and catalog', () => {
   const rules = makeEmblemRules(19);
   const academyScope = { setNumber: 19, patch: '19.1' };
   const catalog = getAcademyItemCatalog(academyScope);
+  const roster = getAcademyRoster();
   assert.ok(rules);
   assert.ok(catalog.length > 100);
+  assert.ok(roster.length > 50);
   assert.equal(adoptObservedPatch('19.2'), true);
   assert.equal(getObservedLivePatch(), '19.2');
   assert.equal(isAfterSetPatch(getObservedLivePatch(), rules.patch), true);
   assert.equal(SET19_VERIFIED_RULES.assetDataVersion, '16.23.1');
   assert.deepEqual(makeEmblemRules(19), rules);
   assert.deepEqual(getAcademyItemCatalog(academyScope), catalog);
+  assert.deepEqual(getAcademyRoster(), roster);
   assert.equal(makeEmblemRules(18), null);
   assert.deepEqual(getAcademyItemCatalog({ setNumber: 18, patch: '19.1' }), []);
   assert.deepEqual(getAcademyItemCatalog({ setNumber: 19, patch: '19.2' }), []);
@@ -25,6 +30,21 @@ test('observing a newer live patch preserves the verified planner and practice c
   assert.equal(getObservedLivePatch(), '19.2');
   assert.equal(isAfterSetPatch('19.1c', '19.1'), true);
   assert.equal(isAfterSetPatch('18.9', '19.1'), false);
+});
+
+test('an unsupported set or asset version does not enable the rules or the practice roster', () => {
+  assert.equal(hasVerifiedSet19Snapshot(18), false);
+  const data = loadedSetBundle(19)!.data;
+  const originalVersion = data.ddragonVersion;
+  try {
+    data.ddragonVersion = '16.24.0';
+    assert.equal(hasVerifiedSet19Snapshot(19), false);
+    assert.equal(makeEmblemRules(19), null);
+    assert.deepEqual(getAcademyRoster(), []);
+    assert.deepEqual(getAcademyItemCatalog({ setNumber: 19, patch: '19.1' }), []);
+  } finally {
+    data.ddragonVersion = originalVersion;
+  }
 });
 
 test('planner shares every supported input, duplicate copies, set and tier across locales', () => {

@@ -1,8 +1,9 @@
 import { SET19_ACADEMY_RULES } from '../lib/roll-academy/rules';
 import type { AcademyChampion, AcademyCost } from '../lib/roll-academy/types';
 import type { MetaComp } from '../types/tft';
-import { playableChampions, tftData } from './gameData';
-import { ACTIVE_SET } from './set-registry';
+import { playableChampions } from './gameData';
+import { ACTIVE_SET_NUMBER } from './set-registry';
+import { hasVerifiedSet19Snapshot, SET19_VERIFIED_RULES } from './set19-verified-rules';
 
 function isAcademyCost(cost: number): cost is AcademyCost {
   return Number.isInteger(cost) && cost >= 1 && cost <= 5;
@@ -11,12 +12,10 @@ function isAcademyCost(cost: number): cost is AcademyCost {
 /** A versioned projection. The training pool has no connection to ranked match data. */
 export function getAcademyRoster(): AcademyChampion[] {
   const rules = SET19_ACADEMY_RULES;
-  const patch = tftData.patchLabel.match(/\d+\.\d+/)?.[0];
   if (
-    ACTIVE_SET.setNumber !== rules.setNumber ||
-    ACTIVE_SET.patch !== rules.patch ||
-    tftData.setNumber !== rules.setNumber ||
-    patch !== rules.patch
+    ACTIVE_SET_NUMBER !== rules.setNumber ||
+    rules.patch !== SET19_VERIFIED_RULES.patch ||
+    !hasVerifiedSet19Snapshot(rules.setNumber)
   ) {
     return [];
   }
