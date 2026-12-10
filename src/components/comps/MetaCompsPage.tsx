@@ -271,7 +271,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     pendingFlipRef.current = captureListLayout(listRef.current);
     update();
   }, []);
-  const changeTierFilter = useCallback((next: TierRank | 'ALL') => inListTransition(() => setTierFilter(next)), [inListTransition]);
   const changeArchetype = useCallback((next: ArchetypeFilter) => inListTransition(() => setArchetype(next)), [inListTransition]);
   // Tộc/Hệ filter: picked trait apiNames (OR + ranked, see comp-trait-filter). The list follows the
   // deferred value, so the open menu answers each click at once and the rows move a moment later.
@@ -286,7 +285,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [deepLinkedCompId] = useState(getInitialExpandedCompId);
   const listedComps = useMemo(() => comps.filter((c) => !isThinComp(c)), [comps]);
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
-  const [tierFilter, setTierFilter] = useState<TierRank | 'ALL'>('ALL');
   const [sortBy, setSortBy] = useState<SortKey>('tier');
   // Column whose order the user reversed: any other column starts again from best-first
   const [reversedSort, setReversedSort] = useState<SortKey | null>(null);
@@ -628,13 +626,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (archetype === 'EASY' && comp.difficulty !== 'Dễ') {
           return false;
         }
-        if (tierFilter !== 'ALL' && comp.tier !== tierFilter) {
-          return false;
-        }
         if (terms.length === 0) return !hiddenThin(comp);
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
     };
-  }, [deferredSearch, searchIndex, archetype, tierFilter, pinnedIds, deepLinkedCompId, hasLive]);
+  }, [deferredSearch, searchIndex, archetype, pinnedIds, deepLinkedCompId, hasLive]);
   // "Bài dị" filter: the tier list empties (the bài dị cards below it are all that shows), so the
   // trait menu counts nothing there either
   const traitPool = useMemo(
@@ -740,7 +735,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Placeholder rows until the first live list (a ?comp= deep link shows the guides at once, so its row is there)
   const showListSkeleton = !hasLive && liveLoading && !deepLinkedCompId;
   const filtersActive =
-    search.trim() !== '' || archetype !== 'ALL' || tierFilter !== 'ALL' || traitFilter.length > 0 || itemPicks.length > 0;
+    search.trim() !== '' || archetype !== 'ALL' || traitFilter.length > 0 || itemPicks.length > 0;
   // Play the captured FLIP once the new order / visibility is on screen (deferred values included)
   useLayoutEffect(() => {
     if (!pendingFlipRef.current) return;
@@ -753,7 +748,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     inListTransition(() => {
       setSearch('');
       setArchetype('ALL');
-      setTierFilter('ALL');
       setTraitFilter([]);
       setItemPicks([]);
     });
@@ -779,7 +773,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // A filter change closes the open comp: it may be filtered out, and while one is open every other row
   // is dimmed, so the new list would show up all faded. The first render is skipped (a ?comp= link opens
   // its comp on load); search does not close it (the dimming below only applies while it is listed).
-  const filterKey = `${tierFilter}|${archetype}|${traitFilter.join(',')}|${itemPicks.join(',')}`;
+  const filterKey = `${archetype}|${traitFilter.join(',')}|${itemPicks.join(',')}`;
   const lastFilterKeyRef = useRef(filterKey);
   useEffect(() => {
     if (lastFilterKeyRef.current === filterKey) return;
@@ -1231,23 +1225,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             />
           )}
 
-          <TftSelect<TierRank | 'ALL'>
-            ariaLabel={tx('Tier', 'Bậc')}
-            prefix={tx('Tier', 'Bậc')}
-            value={tierFilter}
-            onChange={changeTierFilter}
-            size="sm"
-            menuMinWidth={150}
-            options={(['ALL', 'S+', 'S', 'A', 'B', 'C', 'D'] as const).map((key) => ({
-              value: key,
-              textLabel: key,
-              // Trigger: "Bậc: Tất cả" / "Bậc: [S]" (the prefix names it); the menu keeps the full words
-              label: key === 'ALL' ? tx('All', 'Tất cả') : key,
-              menuLabel: key === 'ALL' ? tx('All tiers', 'Mọi bậc') : tx('Tier {tier}', 'Bậc {tier}', { tier: key }),
-              icon: key === 'ALL' ? undefined : <MetallicTierBadge tier={key} size="sm" />,
-            }))}
-          />
-
+          {/* No tier filter: the list is sorted by tier already, so S / A / B read top to bottom */}
           <TftSelect<ArchetypeFilter>
             ariaLabel={tx('Playstyle', 'Lối chơi')}
             prefix={tx('Playstyle', 'Lối chơi')}
@@ -1336,7 +1314,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   : []),
               ]}
             />
-            {(() => {
+            {/* Tier order only reads one way (S first): the direction toggle shows for the stat columns */}
+            {effectiveSort !== 'tier' && (() => {
               const [best, worst] = SORT_ORDER_WORDS[effectiveSort]();
               return (
                 <SortDirectionButton
@@ -1351,7 +1330,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               value={search}
               onChange={setSearch}
               aria-label={tx('Search comps by unit, trait or item', 'Tìm đội hình theo tướng, tộc hệ hoặc trang bị')}
-              placeholder={tx('Unit, trait, item…', 'Tướng, tộc hệ, trang bị…')}
+              placeholder={tx('Unit, item…', 'Tướng, trang bị…')}
               size="sm"
               wrapperClassName="flex-1 min-w-[140px] sm:max-w-[200px]"
             />
@@ -1444,8 +1423,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                       : tx('No comp matches these filters', 'Không có đội hình nào khớp bộ lọc')
                   }
                   subtitle={tx(
-                    'Try clearing search keywords or switching Tier / Playstyle filters.',
-                    'Thử xóa từ khóa tìm kiếm hoặc đặt lại bộ lọc Bậc / Lối chơi.'
+                    'Try clearing search keywords or switching the Playstyle filter.',
+                    'Thử xóa từ khóa tìm kiếm hoặc đổi bộ lọc Lối chơi.'
                   )}
                   actionLabel={tx('Reset filters', 'Đặt lại bộ lọc')}
                   onAction={resetAllFilters}

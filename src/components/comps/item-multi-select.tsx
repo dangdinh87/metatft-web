@@ -5,6 +5,10 @@
  *
  * Components can be picked more than once (two swords); a picked component tile shows its count and
  * a minus. Tile counts say how many comps use the item; tiles at 0 are dimmed.
+ *
+ * "Ghép được": once the picked components make a finished item, the panel lists those items with the two
+ * components beside them; a click combines them (the two components out, the finished item in), like on
+ * the bench in game.
  */
 import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -57,6 +61,25 @@ function itemsOf(tab: ItemTab): TftItem[] {
   });
 }
 
+/** Finished items (and emblems) whose two components are both among the picks, the same one twice needing two copies. */
+function craftableFrom(counts: ReadonlyMap<string, number>): Array<{ item: TftItem; parts: [string, string] }> {
+  if (counts.size === 0) return [];
+  const out: Array<{ item: TftItem; parts: [string, string] }> = [];
+  const seen = new Set<string>();
+  for (const item of tftData.items) {
+    if (!item.icon || item.composition.length !== 2) continue;
+    if (item.category !== 'craftable' && item.category !== 'emblem') continue;
+    const id = resolveCanonicalItemId(item.apiName);
+    if (seen.has(id) || counts.has(id)) continue;
+    const [a, b] = item.composition.map((c) => resolveCanonicalItemId(c)) as [string, string];
+    const ok = a === b ? (counts.get(a) ?? 0) >= 2 : (counts.get(a) ?? 0) >= 1 && (counts.get(b) ?? 0) >= 1;
+    if (!ok) continue;
+    seen.add(id);
+    out.push({ item, parts: [a, b] });
+  }
+  return out;
+}
+
 export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps) {
   const { locName } = useLanguage();
   const [query, setQuery] = useState('');
@@ -92,6 +115,26 @@ export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps
       onChange(value.filter((x) => x !== id));
     }
   };
+  /** Two picked components out, the finished item in (in place of the first component) */
+  const combine = (item: TftItem, parts: [string, string]) => {
+    const next = [...value];
+    const at = next.indexOf(parts[0]);
+    if (at < 0) return;
+    next[at] = resolveCanonicalItemId(item.apiName);
+    const second = next.lastIndexOf(parts[1]);
+    if (second < 0 || second === at) return;
+    next.splice(second, 1);
+    onChange(next);
+  };
+  const crafts = useMemo(
+    () =>
+      craftableFrom(counts).sort(
+        (a, b) =>
+          (usage.get(resolveCanonicalItemId(b.item.apiName)) ?? 0) - (usage.get(resolveCanonicalItemId(a.item.apiName)) ?? 0) ||
+          locName(a.item).localeCompare(locName(b.item), 'vi')
+      ),
+    [counts, usage, locName]
+  );
   const removeOne = (id: string) => {
     const i = value.lastIndexOf(id);
     if (i >= 0) onChange([...value.slice(0, i), ...value.slice(i + 1)]);
@@ -152,6 +195,34 @@ export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps
           </button>
         )}
       </div>
+    );
+  };
+
+  const renderCraft = ({ item, parts }: { item: TftItem; parts: [string, string] }) => {
+    const name = locName(item);
+    const count = usage.get(resolveCanonicalItemId(item.apiName)) ?? 0;
+    const [pa, pb] = parts.map((p) => itemById.get(p));
+    return (
+      <button
+        key={item.apiName}
+        type="button"
+        title={tx('Combine into {name}', 'Ghép thành {name}', { name })}
+        onClick={() => combine(item, parts)}
+        className={`w-full h-11 pl-1.5 pr-2.5 rounded-[8px] flex items-center gap-2 text-left text-[13px] bg-[#1F222A] text-[#D1D5DB] cursor-pointer hover:bg-[#262A33] active:scale-[0.98] outline-none focus-visible:ring-1 focus-visible:ring-white/50 transition-[background-color,transform] duration-150 ease-out ${
+          count === 0 ? 'opacity-50' : ''
+        }`}
+      >
+        <ItemImg item={item} size={30} />
+        <span className="flex-1 min-w-0 flex flex-col leading-tight">
+          <span className="truncate">{name}</span>
+          <span className="flex items-center gap-0.5 mt-0.5" aria-hidden>
+            {pa && <ItemImg item={pa} size={14} className="rounded-[3px]" />}
+            <span className="text-[10px] text-[#6B7280]">+</span>
+            {pb && <ItemImg item={pb} size={14} className="rounded-[3px]" />}
+          </span>
+        </span>
+        <span className="font-mono-num text-[12px] text-[#848B98]">{count}</span>
+      </button>
     );
   };
 
@@ -282,6 +353,14 @@ export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps
                 </div>
 
                 <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-3">
+                  {!needle && crafts.length > 0 && (
+                    <section aria-label={tx('Items you can combine', 'Đồ ghép được')} className="pb-2">
+                      <p className="pt-1 pb-1.5 text-[12px] text-[#848B98]">
+                        {tx('You can combine (tap to merge the components)', 'Ghép được (bấm để ghép mảnh)')}
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1">{crafts.map(renderCraft)}</div>
+                    </section>
+                  )}
                   {visible.length === 0 ? (
                     <p className="py-6 text-center text-[13px] text-[#848B98]">{tx('No item found', 'Không thấy trang bị nào')}</p>
                   ) : (
