@@ -2,13 +2,17 @@
 /**
  * Corrects the provisional Set 19 dataset against Riot's official Data Dragon (16.23.1).
  *
- *   node scripts/fix-set19-from-riot.mjs            # apply the committed corrections file
- *   node scripts/fix-set19-from-riot.mjs --refresh  # rebuild the corrections file from Data Dragon, then apply
+ *   node scripts/fix-set19-from-riot.mjs                 # apply the committed corrections files
+ *   node scripts/fix-set19-from-riot.mjs --refresh       # rebuild the Data Dragon corrections file, then apply
+ *   node scripts/fix-set19-from-riot.mjs --skip-locales  # patch src/data/tft-set19.json only
  *
  * The corrections file (scripts/data/set19-riot-ddragon-corrections.json) is the reviewed source of truth:
  * Riot's text for the augments listed in RIOT_TEXT below, plus augments that exist in neither Data Dragon
  * nor the PBE client tables (NOT_IN_GAME). Both Set 19 build scripts apply it too, so a rebuild keeps it.
  * Checked 08/12/2026 against Data Dragon 16.23.1 (vi_VN, en_US) and the PBE 19.1.0 client tables.
+ * 10/12/2026: 11 augments the PBE snapshot named differently from Riot (aliasOf) are kept under Riot's code
+ * instead of being dropped, and the reviewed text corrections (19.1 mid-patch balance changes, "?"
+ * placeholders; see scripts/lib/set19-text-corrections.mjs) are applied after the Data Dragon text.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +23,12 @@ import {
   applySet19RiotLocaleCorrections,
   readSet19RiotCorrections,
 } from './lib/set19-riot-corrections.mjs';
+import {
+  applySet19AugmentAliases,
+  applySet19TextCorrections,
+  applySet19TextCorrectionsToLocale,
+  readSet19TextCorrections,
+} from './lib/set19-text-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DDRAGON_VERSION = '16.23.1';
@@ -31,6 +41,8 @@ const LOCALES = { ko: 'ko_KR', ja: 'ja_JP', 'zh-tw': 'zh_TW', th: 'th_TH', id: '
  * Augments whose name/description Riot publishes differently from the PBE snapshot.
  * `mergeFrom`: the PBE snapshot listed this augment twice; the other entry is folded in (icon, tier, stages)
  * and dropped.
+ * `aliasOf`: the PBE snapshot has this augment under another code. Riot's text is identical (checked
+ * against Data Dragon 16.23.1 en_US + vi_VN), so the PBE entry is renamed to Riot's code.
  */
 const RIOT_TEXT = {
   // PBE snapshot had "Gain 21 Gold" under this id; Riot: Knowledge Download II (Gain 30 XP)
@@ -49,15 +61,29 @@ const RIOT_TEXT = {
   DA_PandorasItemsIIPlus: {},
   DA_PandorasItemsIIPlusPlus: {},
   DA_PandorasItemsIII: {},
+  // Riot code ← PBE code (same name and text in Data Dragon)
+  DA_VIPAccess: { aliasOf: 'DA_BlindBox' },
+  DA_VIPAccessPlus: { aliasOf: 'DA_BlindBoxPlus' },
+  DA_VIPAccessPlusPlus: { aliasOf: 'DA_BlindBoxPlusPlus' },
+  DA_VIPAccessII: { aliasOf: 'DA_BlindBoxII' },
+  DA_VIPAccessIIPlus: { aliasOf: 'DA_BlindBoxIIPlus' },
+  DA_BundleOShrooms: { aliasOf: 'DA_BundleOShroomsGold' }, // Bundle o' Shrooms II (11 mushrooms)
+  DA_Steamroll: { aliasOf: 'DA_KeepingTempo' },
+  DA_KnowledgeDownload: { aliasOf: 'DA_KnowledgeDownloadI' },
+  DA_DangerousDuet: { aliasOf: 'DA_StrangeDuet' },
+  DA_DangerousDuetII: { aliasOf: 'DA_StrangeDuetII' },
+  DA_DangerousDuetIII: { aliasOf: 'DA_StrangeDuetIII' },
 };
 
-/** In neither Data Dragon 16.23.1 nor the PBE 19.1.0 client tables: not offered in Set 19. */
+/**
+ * In neither Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables: not offered in Set 19.
+ * Bundle o' Shrooms (6 mushrooms) is the PBE Silver tier; Riot only ships "Bundle o' Shrooms II".
+ */
 const NOT_IN_GAME = [
-  'DA_BlindBox', 'DA_BlindBoxPlus', 'DA_BlindBoxPlusPlus', 'DA_BlindBoxII', 'DA_BlindBoxIIPlus',
-  'DA_BundleOShroomsSilver', 'DA_BundleOShroomsGold',
-  'DA_KeepingTempo', 'DA_KnowledgeDownloadI',
-  'DA_StrangeDuet', 'DA_StrangeDuetII', 'DA_StrangeDuetIII',
-  'DA_GainGoldPlus', 'DA_FamilyHeirlooms', 'DA_PartnersUnited_III',
+  { apiName: 'DA_BundleOShroomsSilver', nameEn: "Bundle o' Shrooms" },
+  { apiName: 'DA_GainGoldPlus', nameEn: 'Gain 28 Gold' },
+  { apiName: 'DA_FamilyHeirlooms', nameEn: 'Family Heirlooms' },
+  { apiName: 'DA_PartnersUnited_III', nameEn: 'Partners United III' },
 ];
 
 /** Riot's text → the site's: \r\n paragraphs, tags and the tournament credit line dropped (as the build does). */
@@ -93,14 +119,26 @@ async function refresh() {
       locales: Object.fromEntries(Object.entries(loc).map(([site, d]) => [site, d[apiName]?.name?.trim()]).filter(([, n]) => n)),
     };
   }
-  for (const apiName of NOT_IN_GAME) {
+  // Match by name before dropping: a PBE augment whose name Riot ships under another code is an alias, not gone
+  const ddNames = new Set(Object.values(en).map((a) => a.name.trim().toLowerCase()));
+  for (const { apiName, nameEn } of NOT_IN_GAME) {
     if (vi[apiName]) throw new Error(`${apiName} IS in Data Dragon ${DDRAGON_VERSION}; remove it from NOT_IN_GAME`);
+    if (ddNames.has(nameEn.toLowerCase())) {
+      throw new Error(`${apiName} ("${nameEn}") has a Data Dragon namesake; review it as an aliasOf entry, not NOT_IN_GAME`);
+    }
+  }
+  for (const [apiName, opts] of Object.entries(RIOT_TEXT)) {
+    if (opts.aliasOf && riotText(en[apiName].description) === '') throw new Error(`${apiName}: empty Data Dragon text`);
   }
   const out = {
     source: `Riot Data Dragon ${DDRAGON_VERSION} (tft-augments.json: vi_VN, en_US, ${Object.values(LOCALES).join(', ')})`,
     checkedAt: new Date().toISOString().slice(0, 10),
     augments,
-    augmentsNotInGame: NOT_IN_GAME.map((apiName) => ({ apiName, reason: 'not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables' })),
+    augmentsNotInGame: NOT_IN_GAME.map(({ apiName, nameEn }) => ({
+      apiName,
+      nameEn,
+      reason: `not in Data Dragon ${DDRAGON_VERSION} (by code or by name) nor the PBE 19.1.0 client tables`,
+    })),
   };
   fs.writeFileSync(path.join(ROOT, CORRECTIONS_FILE), JSON.stringify(out, null, 2) + '\n');
   console.log(`wrote ${CORRECTIONS_FILE}: ${Object.keys(augments).length} corrected, ${NOT_IN_GAME.length} not in game`);
@@ -111,15 +149,21 @@ const corrections = readSet19RiotCorrections(ROOT);
 if (!corrections) throw new Error(`${CORRECTIONS_FILE} missing; run with --refresh`);
 
 const dataset = JSON.parse(fs.readFileSync(DATASET, 'utf-8'));
+const textDocs = readSet19TextCorrections(ROOT);
+const aliasCounts = applySet19AugmentAliases(dataset, corrections);
 const counts = applySet19RiotCorrections(dataset, corrections);
+// After the Data Dragon text (and its vi decimal comma): the reviewed `from` strings are written against it
+const textCounts = applySet19TextCorrections(dataset, textDocs);
 fs.writeFileSync(DATASET, JSON.stringify(dataset, null, 2));
-console.log('tft-set19.json', counts);
+console.log('tft-set19.json', { ...aliasCounts, ...counts, ...textCounts });
 
-for (const site of Object.keys(LOCALES)) {
+for (const site of process.argv.includes('--skip-locales') ? [] : Object.keys(LOCALES)) {
   const file = path.join(LOCALE_DIR, `${site}.json`);
   if (!fs.existsSync(file)) continue;
   const table = JSON.parse(fs.readFileSync(file, 'utf-8'));
+  // Riot names, and the PBE codes of merged / aliased / removed augments dropped (set19-riot-corrections.mjs)
   const c = applySet19RiotLocaleCorrections(table, site, corrections);
+  Object.assign(c, applySet19TextCorrectionsToLocale(table, textDocs));
   fs.writeFileSync(file, JSON.stringify(table, null, 1) + '\n');
   console.log(`i18n/set19/${site}.json`, c);
 }

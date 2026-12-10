@@ -33,6 +33,7 @@ import type {
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { fetchEntityStats, retryWhenOnline } from '../../utils/apiClient';
+import { entityMatchesSearchText } from '../../lib/search/fold-search';
 import { openEntityDetail } from '../details/detailTypes';
 import { EntityLink } from '../common/EntityLink';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
@@ -245,17 +246,23 @@ function buildStarterUnitsForEntity(
   return null;
 }
 
-/** Search + tier filter shared by the stats table and the stats-free augment list */
-function augmentMatches(aug: Augment, q: string, level: 'ALL' | 1 | 2 | 3): boolean {
+/** Search + tier filter shared by the stats table and the stats-free augment list (accent-insensitive) */
+function augmentMatches(aug: Augment, q: string, level: 'ALL' | 1 | 2 | 3, localName?: string): boolean {
   if (level !== 'ALL' && aug.tierLevel !== level) return false;
   if (!q) return true;
-  return (
-    aug.name.toLowerCase().includes(q) ||
-    (aug.nameEn && aug.nameEn.toLowerCase().includes(q)) ||
-    aug.desc.toLowerCase().includes(q) ||
-    Boolean(aug.descEn && aug.descEn.toLowerCase().includes(q))
-  );
+  return entityMatchesSearchText(q, aug, [localName, aug.name, aug.nameEn, aug.desc, aug.descEn]);
 }
+
+/** Header cells stick to the top of the table's scroll box on phones (opaque, over the rows). */
+const TH_STICKY = 'max-sm:sticky max-sm:top-0 max-sm:z-[2] max-sm:bg-[#14161C]';
+
+/**
+ * Row "Xếp bài" shortcut: revealed on row hover with a mouse, always shown on touch screens (hover never
+ * fires there, and an invisible button still took taps meant for the row) and on keyboard focus
+ * (audit 10/12/2026 P2-24).
+ */
+const BUILDER_BUTTON =
+  'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 outline-none focus-visible:ring-1 focus-visible:ring-white/55 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all';
 
 const SKELETON_NAME_WIDTHS = ['w-32', 'w-24', 'w-36', 'w-28', 'w-32', 'w-20', 'w-36', 'w-28', 'w-24', 'w-32'];
 
@@ -611,7 +618,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   }, [sampleFilter, withUnit, withTrait, withItem, liveRows, syncMeta, mergedRows]);
 
   const filteredAndSorted = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    // Accent-insensitive ("phap su" finds Pháp Sư), nicknames included (lib/search/fold-search.ts)
+    const q = search.trim();
 
     const filtered = mergedRows.filter((row) => {
       if (effectiveMinGames > 0 && row.games < effectiveMinGames) {
@@ -627,12 +635,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (!ch) return false;
         if (costQuick !== 'ALL' && ch.cost !== costQuick) return false;
         if (!q) return true;
-        return (
-          ch.name.toLowerCase().includes(q) ||
-          (ch.nameEn && ch.nameEn.toLowerCase().includes(q)) ||
-          ch.traits.some((tn) => tn.toLowerCase().includes(q)) ||
-          (ch.traitsEn && ch.traitsEn.some((tn) => tn.toLowerCase().includes(q)))
-        );
+        return entityMatchesSearchText(q, ch, [locName(ch), ch.name, ch.nameEn, ...ch.traits, ...(ch.traitsEn ?? [])]);
       }
 
       if (entityType === 'items') {
@@ -649,12 +652,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           return false;
         }
         if (!q) return true;
-        return (
-          it.name.toLowerCase().includes(q) ||
-          (it.nameEn && it.nameEn.toLowerCase().includes(q)) ||
-          it.desc.toLowerCase().includes(q) ||
-          (it.descEn && it.descEn.toLowerCase().includes(q))
-        );
+        return entityMatchesSearchText(q, it, [locName(it), it.name, it.nameEn, it.desc, it.descEn]);
       }
 
       if (entityType === 'traits') {
@@ -664,19 +662,16 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (traitRoleQuick === 'class' && traitKind(tr, LEGACY_TRAIT_KINDS) !== 'class') return false;
         if (traitRoleQuick === 'emblem' && !EMBLEM_TRAIT_SET.has(tr.name)) return false;
         if (!q) return true;
-        return (
-          tr.name.toLowerCase().includes(q) ||
-          (tr.nameEn && tr.nameEn.toLowerCase().includes(q)) ||
-          tr.desc.toLowerCase().includes(q) ||
-          (tr.descEn && tr.descEn.toLowerCase().includes(q))
-        );
+        return entityMatchesSearchText(q, tr, [locName(tr), tr.name, tr.nameEn, tr.desc, tr.descEn]);
       }
 
       const aug = augmentById.get(row.id);
-      return Boolean(aug && augmentMatches(aug, q, augLevelQuick));
+      return Boolean(aug && augmentMatches(aug, q, augLevelQuick, locName(aug)));
     });
 
-    const shrunkScore = (r: EntityStatRow) => (r.avgPlace * r.games + 4.5 * 10) / (r.games + 10);
+    // Small samples shrink toward the row's own baseline (avgPlace − placeDelta): 4.5 for units and
+    // augments, the group's mean for items and traits (audit P2-4)
+    const shrunkScore = (r: EntityStatRow) => (r.avgPlace * r.games + (r.avgPlace - r.placeDelta) * 10) / (r.games + 10);
 
     const sorted = [...filtered].sort((a, b) => {
       let cmp = 0;
@@ -708,15 +703,16 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     augLevelQuick,
     sortBy,
     sortDir,
+    locName,
   ]);
 
   // No observed augment rows: list the augments themselves, without numbers
   const augmentCatalogMode = entityType === 'augments' && mergedRows.length === 0;
   const augmentCatalog = useMemo(() => {
     if (!augmentCatalogMode) return [];
-    const q = search.trim().toLowerCase();
-    return UNIQUE_AUGMENTS.filter((aug) => augmentMatches(aug, q, augLevelQuick));
-  }, [augmentCatalogMode, search, augLevelQuick]);
+    const q = search.trim();
+    return UNIQUE_AUGMENTS.filter((aug) => augmentMatches(aug, q, augLevelQuick, locName(aug)));
+  }, [augmentCatalogMode, search, augLevelQuick, locName]);
   const visibleCount = augmentCatalogMode ? augmentCatalog.length : filteredAndSorted.length;
   // Settled with no rows at all (not a search/filter miss): the server has no boards for this view
   const noLiveData = liveResolved && mergedRows.length === 0 && entityType !== 'augments';
@@ -786,25 +782,47 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     [lang, locName]
   );
 
+  // Items and traits are graded against their own group's mean, not 4.5 (audit P2-4): name it above the
+  // table. Rows built before that change still carry the 4.5 baseline, so nothing is said for them.
+  const groupBaseline = useMemo(() => {
+    if (entityType !== 'items' && entityType !== 'traits') return null;
+    const row = liveRows?.find((r) => r.games > 0 && Number.isFinite(r.placeDelta));
+    if (!row) return null;
+    const mean = row.avgPlace - row.placeDelta;
+    return Math.abs(mean - 4.5) < 0.005 ? null : mean;
+  }, [entityType, liveRows]);
+
   const itemCountNonComponent = useMemo(
     () => tftData.items.filter((i) => i.category !== 'component').length,
     []
   );
 
+  // "Chênh lệch" (= TB − the row's baseline, the same order as the TB column) pushed Top 4 off a phone screen: phones
+  // hide it unless it is the sort column (audit 10/12/2026 P2-22)
+  const deltaPhoneHidden = sortBy === 'placeDelta' ? '' : 'max-sm:hidden';
+
+  // Sortable column: a real button inside the header cell (keyboard + screen readers), aria-sort on the
+  // sorted one (audit 10/12/2026 P2-24: it was a clickable <th> with no role or state)
   const renderSortHeader = (
     key: SortKey,
     label: string,
-    align: 'left' | 'right' = 'right'
+    align: 'left' | 'right' = 'right',
+    extraClassName = ''
   ) => {
     const active = sortBy === key;
     return (
       <th
-        onClick={() => handleSort(key)}
-        className={`py-2.5 px-2.5 cursor-pointer select-none transition-colors hover:text-white ${
-          align === 'right' ? 'text-right' : 'text-left'
-        } ${active ? 'text-[#D4A853]' : 'text-[#8B93A5]'}`}
+        scope="col"
+        aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
+        className={`py-0 px-0 ${TH_STICKY} ${align === 'right' ? 'text-right' : 'text-left'} ${extraClassName}`}
       >
-        <span className="inline-flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => handleSort(key)}
+          className={`w-full py-2.5 px-2.5 inline-flex items-center gap-1 cursor-pointer select-none transition-colors hover:text-white rounded-[4px] outline-none focus-visible:ring-1 focus-visible:ring-white/55 ${
+            align === 'right' ? 'justify-end' : 'justify-start'
+          } ${active ? 'text-[#D4A853]' : 'text-[#8B93A5]'}`}
+        >
           <span>{label}</span>
           {active && (
             <ChevronIcon
@@ -812,7 +830,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
               className="w-3 h-3 text-[#D4A853]"
             />
           )}
-        </span>
+        </button>
       </th>
     );
   };
@@ -1238,28 +1256,46 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           <AugmentInfoList augments={augmentCatalog} />
         </>
       ) : (
+        <>
+        {groupBaseline !== null && (
+          <p className="mb-2 text-[12px] text-[#848B98]">
+            {entityType === 'items'
+              ? tx(
+                  'Place ±: against the average placement of all items ({mean})',
+                  'Chênh lệch: so với hạng TB chung của mọi trang bị ({mean})',
+                  { mean: groupBaseline.toFixed(2) }
+                )
+              : tx(
+                  'Place ±: against the average placement of all traits ({mean})',
+                  'Chênh lệch: so với hạng TB chung của mọi tộc hệ ({mean})',
+                  { mean: groupBaseline.toFixed(2) }
+                )}
+          </p>
+        )}
         <div className="relative bg-[#181B22] rounded-[10px] overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Phones: the table scrolls inside a viewport-high box so its header row stays on screen
+              (sticky top needs the scroll box: overflow-x alone already makes it one) */}
+          <div className="overflow-x-auto max-sm:max-h-[78svh] max-sm:overflow-y-auto overscroll-x-contain">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#14161C] text-[10px]">
-                  <th className="py-2.5 pl-3.5 pr-2 w-10 text-[#848B98] font-mono-num max-sm:hidden">
+                  <th scope="col" className={`py-2.5 pl-3.5 pr-2 w-10 text-[#848B98] font-mono-num max-sm:hidden`}>
                     {t('stats.col.rank')}
                   </th>
                   {renderSortHeader('tier', t('stats.col.tier'), 'left')}
                   {/* Phones: the name column stays pinned while the numbers scroll under it */}
-                  <th className="py-2.5 px-3 text-[#8B93A5] min-w-[150px] sm:min-w-[230px] sm:w-full max-sm:sticky max-sm:left-0 max-sm:z-[2] max-sm:bg-[#14161C] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
+                  <th scope="col" className="py-2.5 px-3 text-[#8B93A5] min-w-[150px] sm:min-w-[230px] sm:w-full max-sm:sticky max-sm:left-0 max-sm:top-0 max-sm:z-[3] max-sm:bg-[#14161C] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
                     {t('stats.col.name')}
                   </th>
                   {renderSortHeader('avgPlace', t('stats.col.avgPlace'))}
-                  {renderSortHeader('placeDelta', t('stats.col.placeDelta'))}
+                  {renderSortHeader('placeDelta', t('stats.col.placeDelta'), 'right', deltaPhoneHidden)}
                   {renderSortHeader('top4Rate', t('stats.col.top4Rate'))}
                   {renderSortHeader('winRate', t('stats.col.winRate'))}
                   {renderSortHeader('pickRate', t('stats.col.pickRate'))}
-                  <th className="py-2.5 px-2.5 text-[#8B93A5] text-center">
+                  <th scope="col" className={`py-2.5 px-2.5 text-[#8B93A5] text-center ${TH_STICKY}`}>
                     {t('stats.col.placeHist')}
                   </th>
-                  <th className="py-2.5 pl-2.5 pr-3.5 text-[#8B93A5] whitespace-nowrap">
+                  <th scope="col" className={`py-2.5 pl-2.5 pr-3.5 text-[#8B93A5] whitespace-nowrap ${TH_STICKY}`}>
                     {t('stats.col.topPairings')}
                   </th>
                 </tr>
@@ -1361,7 +1397,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                       onOpenInBuilder(starterPack.units, locName(ch));
                                     }}
                                     aria-label={t('comps.action.openBuilder')}
-                                    className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                                    className={BUILDER_BUTTON}
                                   >
                                     <ExternalLinkIcon className="w-3 h-3" />
                                   </button>
@@ -1459,7 +1495,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                       onOpenInBuilder(starterPack.units, locName(tr));
                                     }}
                                     aria-label={t('comps.action.openBuilder')}
-                                    className="opacity-0 group-hover:opacity-100 h-6 px-1.5 rounded-[6px] bg-[#111318] hover:bg-[#D4A853] text-[#D4A853] hover:text-[#111318] inline-flex items-center gap-1 text-[10px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                                    className={BUILDER_BUTTON}
                                   >
                                     <ExternalLinkIcon className="w-3 h-3" />
                                   </button>
@@ -1519,7 +1555,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       </td>
 
                       {/* Place Delta (Δ) + Horizontal Bidirectional Mini Bar */}
-                      <td className="py-2 px-2.5">
+                      <td className={`py-2 px-2.5 ${deltaPhoneHidden}`}>
                         <div className="flex flex-col items-end gap-1">
                           <span
                             className="font-mono-num font-bold text-xs leading-none"
@@ -1609,6 +1645,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             </button>
           </div>
         </div>
+        </>
       )}
     </div>
   );

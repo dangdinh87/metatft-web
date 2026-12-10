@@ -77,6 +77,17 @@ export function formatSyncTime(iso: string | null | undefined, lang: SiteLang): 
   }).format(d);
 }
 
+/** Minutes between crawl ticks (the wrangler.jsonc cron runs every 10 minutes): how often new ranked games come in. */
+export const CRAWL_INTERVAL_MINUTES = 10;
+
+/**
+ * The headline numbers' window and weighting (MAX_AGE_DAYS and HALF_LIFE_DAYS in
+ * src/lib/stats/comp-day-aggregates.ts, not imported: this module ships to the browser). Once the running
+ * totals have caught up, the sync status reports windowDays = 21.
+ */
+const WEIGHTED_WINDOW_DAYS = 21;
+const WEIGHT_HALF_LIFE_DAYS = 3;
+
 /**
  * "Based on 127,310 ranked matches from the last 7 days": the total sample behind the numbers, the
  * easiest trust signal for readers and answer engines (SEO audit 10/12/2026). Per-comp, per-entity
@@ -91,13 +102,18 @@ export function sampleSentence(
   if (!matchesSampled || matchesSampled <= 0) return '';
   const n = new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en-US').format(matchesSampled);
   const days = windowDays && windowDays > 0 ? windowDays : null;
+  // The recency-weighted window (audit P2-3): say that newer games count for more
+  const weighted = days === WEIGHTED_WINDOW_DAYS;
   if (lang === 'vi') {
     const where = region ? (region === 'GLOBAL' ? ' trên mọi máy chủ' : ` ở máy chủ ${region}`) : '';
-    return `Dựa trên ${n} trận xếp hạng${where}${days ? ` trong ${days} ngày gần nhất` : ''}.`;
+    const weight = weighted ? `, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi ${WEIGHT_HALF_LIFE_DAYS} ngày)` : '';
+    return `Dựa trên ${n} trận xếp hạng${where}${days ? ` trong ${days} ngày gần nhất` : ''}${weight}.`;
   }
   const where = region ? (region === 'GLOBAL' ? ' across all servers' : ` on the ${region} server`) : '';
-  return `Based on ${n} ranked matches${where}${days ? ` from the last ${days} days` : ''}.`;
+  const weight = weighted ? `, newer games counting for more (the weight halves every ${WEIGHT_HALF_LIFE_DAYS} days)` : '';
+  return `Based on ${n} ranked matches${where}${days ? ` from the last ${days} days` : ''}${weight}.`;
 }
+
 
 /**
  * Champions a "best champion" answer may name. 7-cost units (Rakan, Sona, Baron Nashor) and every
@@ -245,20 +261,20 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
       ? en
         ? {
             question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
-            answer: `Until Set ${set} ranked games come in, the tier list shows preview numbers from the PBE test server. Then every 30 minutes we pull ranked games of every rank, Iron to Challenger, from the Riot Games API. Tiers rank comps on average placement adjusted for how often they are played.`,
+            answer: `Until Set ${set} ranked games come in, the tier list shows preview numbers from the PBE test server. Then every ${CRAWL_INTERVAL_MINUTES} minutes we pull ranked games of every rank, Iron to Challenger, from the Riot Games API. Tiers rank comps on average placement adjusted for how often they are played.`,
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cho tới khi có trận xếp hạng Mùa ${set}, tier list dùng số liệu xem trước từ máy chủ thử nghiệm (PBE). Sau đó, cứ 30 phút hệ thống lấy trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, từ Riot Games API. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến.`,
+            answer: `Cho tới khi có trận xếp hạng Mùa ${set}, tier list dùng số liệu xem trước từ máy chủ thử nghiệm (PBE). Sau đó, cứ ${CRAWL_INTERVAL_MINUTES} phút hệ thống lấy trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, từ Riot Games API. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến.`,
           }
       : en
         ? {
             question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
-            answer: `Every 30 minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}.${sampleText} Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
+            answer: `Every ${CRAWL_INTERVAL_MINUTES} minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}.${sampleText} Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list covers all ranks by default; use the rank selector to see a single bracket, from Bronze+ up to Challenger. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cứ 30 phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}.${sampleText} Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
+            answer: `Cứ ${CRAWL_INTERVAL_MINUTES} phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}.${sampleText} Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính trên mọi rank; dùng ô chọn rank để xem riêng từng mức, từ Đồng+ đến Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
           }
   );
 

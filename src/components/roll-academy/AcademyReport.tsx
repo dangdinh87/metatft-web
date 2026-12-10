@@ -4,7 +4,7 @@ import type { createSession } from '../../lib/roll-academy/engine';
 import { comparisonKey, previousBest, type buildReport } from '../../lib/roll-academy/report';
 import type { BadgeId } from '../../lib/roll-academy/achievements';
 import { ReportBadges } from './academy-badges';
-import { keyboardTargetIsEditable, readAcademyHistory } from './academy-storage';
+import { bestBeforeRun, keyboardTargetIsEditable, readAcademyHistory, readAcademyRecords } from './academy-storage';
 import { ReportBoard } from './report-board';
 import { ReportChart } from './report-chart';
 import { dailyDay } from './report-challenge';
@@ -38,12 +38,16 @@ export function AcademyReport({ session, report, unlockedBadges = [], onReplay, 
   replay.current = onReplay;
 
   // The run was just stored: the newest entry is this run, everything after it is earlier practice.
+  // The 20-run history can lose a record, so the separate record store is read too.
   const { best, hasHistory } = useMemo(() => {
     const key = comparisonKey(session.scenario);
     const stored = readAcademyHistory();
     const [latest, ...older] = stored;
-    const earlier = latest && latest.comparison === key && latest.score === report.score && latest.rolls === report.rolls ? older : stored;
-    return { best: previousBest(earlier, key, session.rules.version), hasHistory: stored.length > 0 };
+    const thisRun = latest && latest.comparison === key && latest.score === report.score && latest.rolls === report.rolls ? latest : undefined;
+    const fromHistory = previousBest(thisRun ? older : stored, key, session.rules.version);
+    const fromRecords = bestBeforeRun(readAcademyRecords(), key, session.rules.version, thisRun?.id);
+    const best = fromHistory === null ? fromRecords : fromRecords === null ? fromHistory : Math.max(fromHistory, fromRecords);
+    return { best, hasHistory: stored.length > 0 };
   }, [session, report.score, report.rolls]);
 
   useEffect(() => {

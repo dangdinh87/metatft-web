@@ -179,6 +179,14 @@ export const ProfileHero: React.FC<Props> = ({ profile, facts, splashChampId, la
             </div>
           ))}
         </dl>
+        {/* The rates read the recent games only, next to a season total: say which sample (audit P2-17) */}
+        {hasGames && (
+          <p className="pb-3 text-[12px] text-[#848B98] md:-mt-2">
+            {tx('Avg place, Top 4 and Top 1: last {n} games', 'Hạng TB, Top 4, Top 1: {n} trận gần nhất', {
+              n: profile.recentPlacements.length,
+            })}
+          </p>
+        )}
       </div>
     </section>
   );

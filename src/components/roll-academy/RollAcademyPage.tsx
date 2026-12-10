@@ -344,11 +344,15 @@ function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
       {roster.members.length === 0 ? (
         <TacticalStateView
           variant="empty-cache"
-          title={tx('No Roll Academy for Set {set} yet', 'Mùa {set} chưa có phòng luyện roll', { set: roster.set })}
+          title={activeSet === rules.setNumber
+            ? tx('Roll Academy did not open', 'Chưa mở được phòng luyện roll')
+            : tx('No Roll Academy for Set {set} yet', 'Mùa {set} chưa có phòng luyện roll', { set: roster.set })}
           subtitle={activeSet === rules.setNumber
+            // The roster is gated on the set only, so an empty one here means the champion data did not load
             ? tx(
-              'Practice awaits a roster and rules for the selected patch.',
-              'Đang chờ danh sách tướng của bản vá này.',
+              'The Set {set} champion list did not load. Reload the page.',
+              'Chưa tải được danh sách tướng Mùa {set}. Tải lại trang.',
+              { set: rules.setNumber },
             )
             : tx(
               'Choose Set 19 in the navigation to use the practice roster.',

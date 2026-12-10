@@ -8,18 +8,14 @@ function isAcademyCost(cost: number): cost is AcademyCost {
   return Number.isInteger(cost) && cost >= 1 && cost <= 5;
 }
 
-/** A versioned projection. The training pool has no connection to ranked match data. */
+/**
+ * A versioned projection. The training pool has no connection to ranked match data.
+ * Gated on the set only: the rules are a training configuration for the whole set, so a patch bump
+ * (19.1 → 19.2, in SETS or adopted from live games) keeps the roster instead of emptying the page.
+ */
 export function getAcademyRoster(): AcademyChampion[] {
   const rules = SET19_ACADEMY_RULES;
-  const patch = tftData.patchLabel.match(/\d+\.\d+/)?.[0];
-  if (
-    ACTIVE_SET.setNumber !== rules.setNumber ||
-    ACTIVE_SET.patch !== rules.patch ||
-    tftData.setNumber !== rules.setNumber ||
-    patch !== rules.patch
-  ) {
-    return [];
-  }
+  if (ACTIVE_SET.setNumber !== rules.setNumber || tftData.setNumber !== rules.setNumber) return [];
 
   const roster: AcademyChampion[] = [];
   for (const champion of playableChampions) {

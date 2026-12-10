@@ -16,7 +16,7 @@
     <link rel="manifest" href="/site.webmanifest" />
 
     <!--seo:start-->
-    <title>MetaTFT — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý</title>
+    <title>MetaTFT.cc — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý</title>
     <meta
       name="description"
       content="Phân tích đội hình Meta Đấu Trường Chân Lý chuẩn xác, xếp hạng tướng, ghép trang bị tối ưu, tra cứu lịch sử đấu 8 người chơi và công cụ xếp bài trực quan."
@@ -24,8 +24,8 @@
 
     <!-- OpenGraph Metadata -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="MetaTFT" />
-    <meta property="og:title" content="MetaTFT — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý" />
+    <meta property="og:site_name" content="MetaTFT.cc" />
+    <meta property="og:title" content="MetaTFT.cc — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý" />
     <meta
       property="og:description"
       content="Bảng xếp hạng đội hình Meta, tỉ lệ thắng Top 4, trang bị chuẩn, tra cứu hồ sơ kỳ thủ và công cụ xây dựng đội hình Đấu Trường Chân Lý."
@@ -36,7 +36,7 @@
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MetaTFT — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý" />
+    <meta name="twitter:title" content="MetaTFT.cc — Thống kê Meta, Đội hình &amp; Team Builder Đấu Trường Chân Lý" />
     <meta
       name="twitter:description"
       content="Bảng xếp hạng đội hình Meta, tỉ lệ thắng Top 4, trang bị chuẩn, tra cứu hồ sơ kỳ thủ và công cụ xây dựng đội hình Đấu Trường Chân Lý."
@@ -98,11 +98,22 @@
     <!-- Google Analytics 4 (property "metatft.cc", G-FBC2TK37ZL). Production host only, so local dev
          and preview deploys never pollute the numbers. gtag.js loads after the page's own load event
          to stay off the LCP path; SPA route changes are counted by GA4 enhanced measurement
-         (history events), so the app needs no per-route calls. -->
+         (history events), so the app needs no per-route calls.
+         Consent Mode v2: visitors in the EEA, the UK and Switzerland (Google decides the region from the
+         IP) start with every storage type denied, so no _ga cookie is set there and GA only sends
+         cookieless pings; elsewhere nothing changes (no default = granted). Must run before 'config'.
+         /legal#privacy describes this: keep the two in step. -->
     <script>
       if (/(^|\.)metatft\.cc$/.test(location.hostname)) {
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { dataLayer.push(arguments); };
+        gtag('consent', 'default', {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+          region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH']
+        });
         gtag('js', new Date());
         gtag('config', 'G-FBC2TK37ZL');
         window.addEventListener('load', function () {

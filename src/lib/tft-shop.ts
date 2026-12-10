@@ -17,7 +17,7 @@ export const SHOP_ODDS_BY_LEVEL: Readonly<Record<number, ShopOdds>> = {
   10: [5, 10, 20, 40, 25],
 };
 
-/** Copies of each unit in the shared pool, by cost (cost-7 unlock rewards are not in the pool). */
+/** Copies of each unit in the shared pool, by shop tier (see `shopTier` for units that cost more than 5). */
 export const POOL_SIZE_BY_COST: Readonly<Record<number, number>> = {
   1: 30,
   2: 25,
@@ -25,3 +25,28 @@ export const POOL_SIZE_BY_COST: Readonly<Record<number, number>> = {
   4: 10,
   5: 9,
 };
+
+/**
+ * The shop tier a unit rolls in: its cost, with every unit above 5 gold in the 5-cost tier. Riot, 19.1
+ * patch notes (Unlockable Champions): "units above 5 gold still count as Legendary (gold shop border)
+ * units and have the same unit pool sizes (9 for Legendary units)". So a 7-gold unlock uses the 5-cost
+ * slot odds and a pool of 9, shared by the players who unlocked it.
+ */
+export function shopTier(cost: number): number {
+  return Math.min(5, Math.max(1, Math.floor(cost)));
+}
+
+/**
+ * XP needed to go from a level to the next. 19.1 notes: "XP cost from level 7 to 8: 56 → 60"; the other
+ * steps are unchanged from the previous set (8 → 9 and 9 → 10: 68). One XP purchase: 4 gold for 4 XP.
+ */
+export const XP_TO_NEXT_LEVEL: Readonly<Partial<Record<number, number>>> = { 3: 6, 4: 10, 5: 20, 6: 36, 7: 60, 8: 68, 9: 68 };
+export const XP_PURCHASE = { gold: 4, xp: 4 } as const;
+
+/** Gold to reach `level + 1` from `currentXp` into `level` with XP purchases only; null at the top level. */
+export function goldToLevelUp(level: number, currentXp: number): number | null {
+  const need = XP_TO_NEXT_LEVEL[level];
+  if (need === undefined) return null;
+  const missing = Math.max(0, need - Math.max(0, Math.floor(currentXp)));
+  return Math.ceil(missing / XP_PURCHASE.xp) * XP_PURCHASE.gold;
+}

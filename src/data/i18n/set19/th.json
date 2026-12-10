@@ -313,7 +313,7 @@
   },
   "DA_Garen19_UniqueTrait": {
    "name": "Synthwave",
-   "desc": "เมื่อพลังชีวิตเหลือน้อย Garen จะได้รับโล่ป้องกันขึ้นอยู่กับเอฟเฟกต์ฮีลและโล่ป้องกันที่เขาได้รับไปในรอบนี้\n\n(1) At 35% Health, gain Shield for 6 seconds equal to 50% of Healing and Shielding received this combat."
+   "desc": "เมื่อพลังชีวิตเหลือน้อย Garen จะได้รับโล่ป้องกันขึ้นอยู่กับเอฟเฟกต์ฮีลและโล่ป้องกันที่เขาได้รับไปในรอบนี้\n\n(1) At 35% Health, gain Shield for 4 seconds equal to 40% of Healing and Shielding received this combat."
   },
   "DA_GlitterBomb19": {
    "name": "Hyperpop",
@@ -329,11 +329,11 @@
   },
   "DA_Illbeats19": {
    "name": "Illbeats",
-   "desc": "ใช้ Illbeats Mixer เพื่อปรับแต่งค่าเดซิเบล และมอบค่าสถานะที่แตกต่างกันให้กับแชมเปี้ยน Illbeats ตามมิกซ์เพลง โดยทีมของคุณจะได้รับโบนัสส่วนหนึ่งจากมิกซ์ด้วย\n\n(2) 10 Decibels\n(3) 15 Decibels\n(4) 18 Decibels. The mix is 65% stronger."
+   "desc": "ใช้ Illbeats Mixer เพื่อปรับแต่งค่าเดซิเบล และมอบค่าสถานะที่แตกต่างกันให้กับแชมเปี้ยน Illbeats ตามมิกซ์เพลง โดยทีมของคุณจะได้รับโบนัสส่วนหนึ่งจากมิกซ์ด้วย\n\n(2) 10 Decibels\n(3) 16 Decibels\n(4) 18 Decibels. The mix is 50% stronger."
   },
   "DA_IonicSpark19": {
    "name": "Ionic Spark",
-   "desc": "แฟนคลับมอบของขวัญให้กับสมาชิก Ionic Spark เป็นระยะ ๆ และสมาชิก Ionic Spark ได้รับพลังชีวิตเพิ่มเติม ของขวัญประกอบไปด้วยจดหมายเยียวยา ของขวัญพิเศษเพิ่มค่าสถานะ รวมถึงรางวัลถาวรเมื่อไปถึงจุดเปลี่ยนที่สูงขึ้น\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 22% or (AP) 22%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "แฟนคลับมอบของขวัญให้กับสมาชิก Ionic Spark เป็นระยะ ๆ และสมาชิก Ionic Spark ได้รับพลังชีวิตเพิ่มเติม ของขวัญประกอบไปด้วยจดหมายเยียวยา ของขวัญพิเศษเพิ่มค่าสถานะ รวมถึงรางวัลถาวรเมื่อไปถึงจุดเปลี่ยนที่สูงขึ้น\n\n(3) (Health) 100; Letters that restore 2% Health and grant (AS) 7%\n(5) (Health) 225; Personalized gifts that grant (AD) 25% or (AP) 25%\n(7) (Health) 400; Every 2 player combats, gain gold and a consumable!\n(10) Fans rush the stage! (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Jazz19": {
    "name": "Jazz",
@@ -341,7 +341,7 @@
   },
   "DA_KDA19": {
    "name": "K/DA",
-   "desc": "แชมเปี้ยน K/DA ปล่อยเพลงใหม่ขึ้นอยู่กับระดับดาวรวมของพวกเขา โดยเมื่อเริ่มการต่อสู้และอีกครั้งหลังต่อสู้ไปสักระยะ พวกเขาจะได้รับพลังเพิ่มตามแต่ละบทเพลง\n\n(3) POP/STARS: Abilities cost 10% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
+   "desc": "แชมเปี้ยน K/DA ปล่อยเพลงใหม่ขึ้นอยู่กับระดับดาวรวมของพวกเขา โดยเมื่อเริ่มการต่อสู้และอีกครั้งหลังต่อสู้ไปสักระยะ พวกเขาจะได้รับพลังเพิ่มตามแต่ละบทเพลง\n\n(3) POP/STARS: Abilities cost 8% less Mana.\n(5) DRUM GO DUM: 12% (Health) Shield for 8 seconds.\n(7) VILLAIN: 45% (AS) that decays over 8 seconds.\n(10) I'LL SHOW YOU: Boost all previous effects by 1.25.\n(13) WATCH ME: Stun all enemies for 0.8 second.\n(15) FIRESTARTER: Enemies take 10% max Health magic damage over 8 seconds.\n(21) GIRLS: K/DA members ascend to 4-star. (Prismatic tier: unlocked only by its Prismatic Quest)"
   },
   "DA_Malzahar19_UniqueTrait": {
    "name": "Composer",
@@ -365,7 +365,7 @@
   },
   "DA_Pentakill19": {
    "name": "Pentakill",
-   "desc": "สมาชิก Pentakill ได้รับพลังโจมตีและพลังเวท อีกทั้งศัตรูตัวแรก ๆ ที่พลังชีวิตลดลงต่ำกว่าที่กำหนดจะถูกสังหารในทันที และกลายเป็นผีดิบพันธมิตร\n\n(3) 15% (AD + AP), 2 enemies\n(5) 30% (AD + AP), 3 enemies\n(7) 35% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
+   "desc": "สมาชิก Pentakill ได้รับพลังโจมตีและพลังเวท อีกทั้งศัตรูตัวแรก ๆ ที่พลังชีวิตลดลงต่ำกว่าที่กำหนดจะถูกสังหารในทันที และกลายเป็นผีดิบพันธมิตร\n\n(3) 15% (AD + AP), 2 enemies\n(5) 35% (AD + AP), 3 enemies\n(7) 40% (AD + AP), 4 enemies. The first enemy to die summons the Iron Maiden instead."
   },
   "DA_Rakan19_UniqueTrait": {
    "name": "Boy Band",
@@ -1364,6 +1364,39 @@
   },
   "DA_Augment19_Manager_ManagementTrackPlus": {
    "name": "Management Track+"
+  },
+  "DA_VIPAccess": {
+   "name": "Blind Box"
+  },
+  "DA_VIPAccessPlus": {
+   "name": "Blind Box"
+  },
+  "DA_VIPAccessPlusPlus": {
+   "name": "Blind Box"
+  },
+  "DA_VIPAccessII": {
+   "name": "Blind Box II"
+  },
+  "DA_VIPAccessIIPlus": {
+   "name": "Blind Box II"
+  },
+  "DA_BundleOShrooms": {
+   "name": "Bundle o' Shrooms II"
+  },
+  "DA_Steamroll": {
+   "name": "Keeping Tempo"
+  },
+  "DA_KnowledgeDownload": {
+   "name": "Knowledge Download"
+  },
+  "DA_DangerousDuet": {
+   "name": "Strange Duet"
+  },
+  "DA_DangerousDuetII": {
+   "name": "Strange Duet II"
+  },
+  "DA_DangerousDuetIII": {
+   "name": "Strange Duet III"
   }
  }
 }

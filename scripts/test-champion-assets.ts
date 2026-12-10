@@ -85,7 +85,9 @@ test('versioned cache separates new image bytes from a failed old URL', async ()
 });
 
 test('website and Academy use the same Set 19 identity; switching to an archive cannot supply another set', async () => {
-  await loadSetBundle(18);
+  // Set 18 was dropped from the site: no archive bundle can load, so it cannot supply Set 19 art or data
+  assert.equal(await loadSetBundle(18), undefined);
+  assert.equal(datasetForSet(18), undefined);
   const id = 'DA_Ezreal19';
   const archiveId = 'DA_18_Ezreal';
   const official = getChampionArtRecordForSet(19, id, 'splash');
@@ -95,8 +97,9 @@ test('website and Academy use the same Set 19 identity; switching to an archive 
   // Provisional live Set 19 ships its reviewed PBE art, and keeps it across a patch bump
   assert.ok(official && official.url !== CHAMPION_PLACEHOLDER && official.url.startsWith('/art/champion-assets/19/'));
   assert.equal(getChampionArtForSet(19, id, 'splash', undefined, '19.2'), official!.url);
-  for (const set of [18, 19]) {
-    const dataset = datasetForSet(set)!;
+  for (const set of [19]) {
+    const dataset = datasetForSet(set);
+    assert.ok(dataset && dataset.champions.length > 0, `Set ${set} dataset is loaded`);
     for (const unit of dataset.champions) {
       assert.equal(unit.squareIcon, getChampionArtForSet(set, unit.apiName, 'square'));
       assert.equal(unit.tileIcon, getChampionArtForSet(set, unit.apiName, 'portrait'));

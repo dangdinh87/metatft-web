@@ -26,8 +26,8 @@ import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { EntityLocaleTable } from '../i18n/entity-locale';
 import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp-name';
 import { listCanonicalEntityIds } from './entity-slugs';
-import { HUB_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
-import { buildHomeFaq, formatSyncTime, rankComps, sampleSentence, trustedComps, type FaqEntry } from './home-faq';
+import { HUB_COPY, INFO_PAGE_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
+import { buildHomeFaq, CRAWL_INTERVAL_MINUTES, formatSyncTime, rankComps, sampleSentence, trustedComps, type FaqEntry } from './home-faq';
 import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalCopy } from '../legal-content';
 import { socialChannelsFor } from '../social-channels';
 import { absoluteCover, articleBySlug, articleLangs, localizeArticleMeta, mergeArticles } from '../../content/articles/articles-index';
@@ -487,6 +487,39 @@ function compsPickingAugment(apiName: string, comps: MetaComp[], live: boolean):
 
 const sortComps = rankComps;
 
+/**
+ * Augments some comp guide picks: the same rule as compsPickingAugment, for every augment at once.
+ * An augment page is indexed only when its augment is in here (audit P2-15): the others are one effect
+ * line inside the shared template (median 254 words, 88% of 6-word runs shared with other augment
+ * pages). The page and the sitemap both read this, so they never disagree.
+ */
+function augmentsPickedByComps(comps: MetaComp[], live: boolean): Set<string> {
+  const picked = new Set<string>();
+  for (const c of compUniverse(comps, live)) for (const id of c.bestAugments ?? []) picked.add(id);
+  if (live) {
+    for (const s of META_COMPS) {
+      if (s.bestAugments?.length && findCompOrMergeHome(comps, s.id)) for (const id of s.bestAugments) picked.add(id);
+    }
+  }
+  return picked;
+}
+
+/**
+ * The mean of all items an item row is graded against (placeDelta = avgPlace − mean, audit P2-4). Rows
+ * built before that change measured against a fixed 4.5: no mean then, so the guide does not call
+ * nearly every item "clearly better" than it.
+ */
+function itemsMeanOf(stat: { avgPlace: number; placeDelta?: number }): number | undefined {
+  if (typeof stat.placeDelta !== 'number' || !Number.isFinite(stat.placeDelta)) return undefined;
+  const mean = stat.avgPlace - stat.placeDelta;
+  return Math.abs(mean - 4.5) < 0.005 ? undefined : mean;
+}
+
+/** Indexable augment page: a real effect text and at least one comp guide that picks it. */
+function isAugmentIndexable(a: { apiName: string; desc: string }, picked: ReadonlySet<string>): boolean {
+  return cleanText(a.desc).length >= 20 && picked.has(a.apiName);
+}
+
 // ---------------------------------------------------------------------------
 // Page builders
 // ---------------------------------------------------------------------------
@@ -512,10 +545,11 @@ function mainNav(lang: SiteLang): string {
   ).join('')}</nav>`;
 }
 
-function faqHtml(faq: FaqEntry[], heading: string): string {
+/** `textLang`: the language of the answers when it differs from the page (VI/EN copy on other locales) */
+function faqHtml(faq: FaqEntry[], heading: string, textLang?: string): string {
   return section(
     heading,
-    `<dl class="mt-2 space-y-3 text-[13px]">${faq
+    `<dl${textLang ? ` lang="${textLang}"` : ''} class="mt-2 space-y-3 text-[13px]">${faq
       .map(
         (f) =>
           `<div><dt class="font-semibold text-[#E4E7EC]">${escapeHtml(f.question)}</dt><dd class="mt-1 text-[#C9CDD4]">${escapeHtml(f.answer)}</dd></div>`
@@ -563,8 +597,14 @@ function webApplicationJsonLd(
   };
 }
 
-/** Stats behind the tier list / explorer, described as a Dataset (freshness via dateModified). */
-function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyncInfo | null | undefined) {
+/**
+ * Stats behind the tier list / explorer, described as a Dataset (freshness via dateModified).
+ * `withSample` adds the match count and window of `sync`, which is the tier list's headline sample (the
+ * recency-weighted 21 days). The explorer's rows come from a capped, unweighted sample of the analysis
+ * window's newest boards (meta-engine computeEntityStats), so it leaves the sample out instead of
+ * claiming that one.
+ */
+function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyncInfo | null | undefined, withSample = true) {
   const en = usesEn(lang);
   // A new set before its first synced ranked games still shows the bundled PBE preview rates
   if (tftData.provisional && !(sync?.matchesSampled && sync.matchesSampled > 0)) {
@@ -596,7 +636,7 @@ function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyn
     creator: { '@id': `${origin}/#organization` },
     variableMeasured: ['Average placement', 'Top 4 rate', 'Win rate', 'Pick rate'],
     ...(sync?.lastSyncAt ? { dateModified: sync.lastSyncAt } : {}),
-    ...datasetSample(lang, sync),
+    ...(withSample ? datasetSample(lang, sync) : {}),
   };
 }
 
@@ -660,8 +700,8 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
   }
   parts.push(
     vi
-      ? `Số liệu tính từ trận Xếp hạng mọi rank (Sắt đến Thách Đấu) lấy qua Riot Games API, làm mới khoảng 30 phút một lần${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
-      : `Numbers come from ranked games of every rank (Iron to Challenger) via the Riot Games API, refreshed about every 30 minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
+      ? `Số liệu tính từ trận Xếp hạng mọi rank (Sắt đến Thách Đấu) lấy qua Riot Games API, thêm trận mới mỗi ${CRAWL_INTERVAL_MINUTES} phút${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
+      : `Numbers come from ranked games of every rank (Iron to Challenger) via the Riot Games API, with new games fetched every ${CRAWL_INTERVAL_MINUTES} minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
   );
   // The PBE preview has no ranked sample: matchesSampled is 0 there, so the sentence is left out
   const sample = sampleSentence(lang, sync?.matchesSampled, sync?.windowDays, sync?.region);
@@ -731,7 +771,7 @@ function buildTabPage(
   }
 
   if (tab === 'explorer') {
-    base.extraJsonLd = [datasetJsonLd(lang, origin, `${origin}${pathFor(lang, 'explorer')}`, sync)];
+    base.extraJsonLd = [datasetJsonLd(lang, origin, `${origin}${pathFor(lang, 'explorer')}`, sync, false)];
   }
 
   if (tab === 'database' || tab === 'explorer') {
@@ -855,7 +895,7 @@ function buildItemPage(
     const stat = sync?.entityStats?.items.find((r) => r.id === it.apiName);
     const statsText =
       stat && stat.games >= ITEM_STATS_MIN_GAMES
-        ? `${guide.itemStats(name, stat.tier, stat.avgPlace.toFixed(2), stat.top4Rate.toFixed(1), stat.winRate.toFixed(1))} ${guide.itemVsAverage(stat.avgPlace)}`
+        ? `${guide.itemStats(name, stat.tier, stat.avgPlace.toFixed(2), stat.top4Rate.toFixed(1), stat.winRate.toFixed(1))} ${guide.itemVsAverage(stat.avgPlace, itemsMeanOf(stat))}`
         : '';
     const holders = playableChampions
       .filter((c) => c.recommendedItems.includes(it.apiName))
@@ -1023,8 +1063,9 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[], live: b
     description: truncate(withDescTail(`${name} (${tierLabel}): ${desc}`, copy.augmentDescTail), 158),
     h1: copy.augmentH1(name),
     body,
-    // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
-    indexable: cleanText(a.desc).length >= 20,
+    // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter. No
+    // comp picks it: thin template page, noindex and out of the sitemap (audit P2-15)
+    indexable: isAugmentIndexable(a, augmentsPickedByComps(comps, live)),
   };
 }
 
@@ -1167,44 +1208,43 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
   return { title: hc.title, description: hc.description, h1: hc.h1, body };
 }
 
-/** /legal: privacy, terms, data sources, contact (VI/EN copy; other locales read English). */
+/**
+ * /legal: privacy, public player data, terms, data sources, contact. Title and description follow the
+ * page locale (INFO_PAGE_COPY); the policy text is VI/EN, so other locales mark the English text lang="en".
+ */
 function buildLegalPage(lang: SiteLang): PageParts {
   const copy = legalCopy(lang);
+  const head = INFO_PAGE_COPY[lang].legal;
+  const textLang = lang === 'vi' || lang === 'en' ? '' : ' lang="en"';
   return {
-    title: copy.title,
-    description: copy.description,
-    h1: copy.title,
+    title: head.title,
+    description: head.description,
+    h1: head.title,
     body:
       para(copy.updated(LEGAL_UPDATED)) +
       copy.sections
-        .map((sec) => `<section id="${sec.id}">${section(sec.title, sec.paragraphs.map((p) => para(p)).join(''))}</section>`)
+        .map((sec) => `<section id="${sec.id}"${textLang}>${section(sec.title, sec.paragraphs.map((p) => para(p)).join(''))}</section>`)
         .join(''),
   };
 }
 
-/** /lien-he (VI) · /{lang}/contact: contact channels, community channels, support (VI/EN copy). */
+/** /lien-he (VI) · /{lang}/contact: contact channels and community channels, in the page locale (INFO_PAGE_COPY). */
 function buildContactPage(lang: SiteLang): PageParts {
-  const vi = lang === 'vi';
+  const copy = INFO_PAGE_COPY[lang].contact;
   const channels = socialChannelsFor(lang);
   return {
-    title: vi ? 'Liên hệ MetaTFT.cc' : 'Contact MetaTFT.cc',
-    description: vi
-      ? 'Liên hệ MetaTFT.cc qua Telegram, email hoặc báo lỗi ngay trên web. Theo dõi kênh cộng đồng để xem đội hình ĐTCL mỗi ngày.'
-      : 'Reach MetaTFT.cc on Telegram, by email or with the on-site report form, and follow the community channels for daily TFT comps.',
-    h1: vi ? 'Liên hệ' : 'Contact',
+    title: copy.title,
+    description: copy.description,
+    h1: copy.h1,
     body:
-      para(
-        vi
-          ? 'Góp ý, báo lỗi, hợp tác hay hỏi về số liệu: nhắn MetaTFT.cc qua kênh nào bên dưới cũng được.'
-          : 'Feedback, bug reports, partnerships or questions about the data: message MetaTFT.cc on any channel below.'
-      ) +
+      para(copy.intro) +
       linkList([
         { href: CONTACT_TELEGRAM_URL, text: `Telegram: ${CONTACT_TELEGRAM_LABEL}` },
         { href: `mailto:${LEGAL_CONTACT_EMAIL}`, text: `Email: ${LEGAL_CONTACT_EMAIL}` },
       ]) +
       (channels.length
         ? section(
-            vi ? 'Tham gia cộng đồng' : 'Join the community',
+            copy.community,
             linkList(channels.map((c) => ({ href: c.url!, text: `${c.name}${c.handle ? ` ${c.handle}` : ''}` })))
           )
         : ''),
@@ -1246,7 +1286,7 @@ function buildOffbeatPage(lang: SiteLang): PageParts {
   };
 }
 
-/** /faq: the tier-list FAQ with live numbers (VI; other locales read English, indexable VI/EN). */
+/** /faq: the tier-list FAQ with live numbers. Head in the page locale; answers VI/EN (other locales read English, lang="en"). */
 function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | null | undefined): PageParts | null {
   const faqLang: SiteLang = lang === 'vi' ? 'vi' : 'en';
   const faq = buildHomeFaq({
@@ -1264,17 +1304,14 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
     augments: sync?.entityStats?.augments,
   });
   if (!faq) return null;
-  const vi = faqLang === 'vi';
-  const title = vi ? 'Câu hỏi thường gặp về ĐTCL và MetaTFT.cc' : 'TFT and MetaTFT.cc FAQ';
+  const head = INFO_PAGE_COPY[lang].faq;
   return {
-    title,
+    title: head.title,
     // No ranked-data claim: the browser rebuilds this head without the sync status, so it must hold
     // both before and after a new set's first ranked games (the answers themselves say which applies)
-    description: vi
-      ? 'Đội hình ĐTCL mạnh nhất, đội hình phổ biến nhất, nguồn dữ liệu và cách MetaTFT.cc xếp hạng đội hình.'
-      : 'Strongest and most played TFT comps, where MetaTFT.cc gets its data and how comps are ranked.',
-    h1: vi ? 'Câu hỏi thường gặp' : 'Frequently asked questions',
-    body: faqHtml(faq, vi ? 'Câu hỏi thường gặp' : 'Frequently asked questions'),
+    description: head.description,
+    h1: head.h1,
+    body: faqHtml(faq, head.h1, faqLang === lang ? undefined : faqLang),
     extraJsonLd: [faqJsonLd(faq)],
   };
 }
@@ -2122,7 +2159,7 @@ export function isPagePath(pathname: string): boolean {
 // sitemap.xml & robots.txt
 // ---------------------------------------------------------------------------
 
-function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): SiteRoute[] {
+function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[], live: boolean): SiteRoute[] {
   const routes: SiteRoute[] = ALL_PAGE_TABS.map((tab) => ({ lang: 'vi' as const, tab, detail: null }));
   for (const hub of ENTITY_HUBS) routes.push({ lang: 'vi', tab: 'database', detail: null, hub });
   if (PBE_SET) routes.push({ lang: 'vi', tab: 'comps', detail: null, pbe: true });
@@ -2145,9 +2182,11 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): Sit
     const it = itemById.get(id);
     if (it && cleanText(it.desc).length >= 20) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'item', id } });
   }
+  // Same gate as the augment page (isAugmentIndexable): only augments a comp guide picks
+  const picked = augmentsPickedByComps(comps, live);
   for (const id of listCanonicalEntityIds('augment')) {
     const a = tftData.augments.find((x) => x.apiName === id);
-    if (a && cleanText(a.desc).length >= 20) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'augment', id } });
+    if (a && isAugmentIndexable(a, picked)) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'augment', id } });
   }
   return routes;
 }
@@ -2171,7 +2210,8 @@ export function buildLocaleSitemapXml(
 ): string | null {
   if (!(INDEXABLE_LANGS as readonly string[]).includes(locale)) return null;
   const lang = locale as SiteLang;
-  const comps = liveComps && liveComps.length > 0 ? liveComps : META_COMPS;
+  const live = Boolean(liveComps && liveComps.length > 0);
+  const comps = live && liveComps ? liveComps : META_COMPS;
   const lastmod = (tftData.generatedAt || '').slice(0, 10);
   // Live pages change with each match sync; fall back to today when the sync time is unknown
   const today = (sync?.lastSyncAt || new Date().toISOString()).slice(0, 10);
@@ -2183,7 +2223,7 @@ export function buildLocaleSitemapXml(
   // lastmod of the hub and of the patch notes follows only what this locale's page shows: a
   // Vietnamese-only mid-patch article must not move /en lastmod while /en dateModified stays put
   const readable = articlesInLang(articles, lang);
-  for (const route of [...sitemapRoutes(comps, articles), ...playerRoutes]) {
+  for (const route of [...sitemapRoutes(comps, articles, live), ...playerRoutes]) {
     const slug = route.news?.slug;
     const langs = routeIndexableLangs(route, slug ? articles.find((a) => a.slug === slug)?.langs : undefined);
     if (!langs.includes(lang)) continue;
@@ -2262,7 +2302,7 @@ export function buildLlmsTxt(
     '',
     `> Teamfight Tactics (TFT, Vietnamese: Đấu Trường Chân Lý / ĐTCL) stats for Set ${SET_NUMBER}${PATCH ? `, patch ${PATCH}` : ''}: a meta comp tier list, champion builds, items, traits and augments, calculated from ranked games of every rank (Iron to Challenger, filterable per rank) fetched through the Riot Games API. Primary language Vietnamese (${origin}/), also available in English, Korean, Japanese, Traditional Chinese, Thai, Indonesian, Portuguese (Brazil) and Spanish.`,
     '',
-    'Tiers (S+, S, A, B, C, D) rank comps by average placement, shrunk toward the mean for small samples and blended 30% with the consensus of public tier lists; only ranked games of the current set count. New games are fetched about every 30 minutes.',
+    `Tiers (S+, S, A, B, C, D) rank comps by average placement, shrunk toward the mean for small samples and blended 30% with the consensus of public tier lists; only ranked games of the current set count. New games are fetched every ${CRAWL_INTERVAL_MINUTES} minutes.`,
     ...(sample ? ['', sample] : []),
     ...(updated ? ['', `Last data update: ${updated}`] : []),
     '',

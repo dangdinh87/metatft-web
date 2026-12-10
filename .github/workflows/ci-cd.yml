@@ -3,7 +3,12 @@
 # Account Settings:Read), CLOUDFLARE_ACCOUNT_ID. Worker runtime secrets (RIOT_API_KEY, …) live in
 # Cloudflare and are not needed here.
 # Optional: DEPLOY_BOT_TOKEN + DEPLOY_CHAT_ID (the owner's Telegram deploy bot, same as `npm run deploy`
-# uses locally): every deploy on main pings the chat with its result. Without them the ping is skipped.
+# uses locally): every run on main pings the chat with its result, a failed test gate included (the
+# `notify` job: production stops following main then). Without them the ping is skipped.
+# Gates (audit 10/12/2026 P1-7): every test:* suite runs before a deploy (`npm run test:all`, which includes
+# test:phrasebook: a tx() phrase missing from a locale phrasebook fails the build, P2-8); D1 migrations run
+# only when migrations/ changed since the commit of the last successful run on main (what is live), so a
+# migration from a failed or cancelled run is still applied; the Worker version is tagged with the commit.
 name: CI/CD
 
 on:
@@ -18,7 +23,7 @@ concurrency:
 
 jobs:
   check:
-    name: Typecheck · lint · build · set check
+    name: Typecheck · lint · tests · build · set check
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,6 +36,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - name: Tests (every test:* script, stops at the first failure)
+        run: npm run test:all
       - run: npx vite build
       - run: npm run verify-set
 
@@ -41,6 +48,12 @@ jobs:
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      # Reads this workflow's earlier runs (the commit live in production) for the migration check
+      actions: read
+    outputs:
+      version: ${{ steps.deploy.outputs.version }}
     environment:
       name: production
       url: https://metatft.cc
@@ -55,35 +68,63 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vite build
+      - name: Commit of the last successful run on main
+        id: live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Not github.event.before: a push whose run failed (test gate) or was cancelled (queued behind another
+        # push) never applied its migrations, and the next push's range would leave them out. Empty on any
+        # error, which the next step treats as "apply".
+        run: |
+          sha=$(gh api "repos/${{ github.repository }}/actions/workflows/ci-cd.yml/runs?branch=main&status=success&per_page=20" \
+            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0].head_sha // empty' 2>/dev/null || true)
+          echo "Last successful run on main: ${sha:-none found}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Any new D1 migration since the live commit?
+        id: migrations
+        env:
+          BEFORE: ${{ steps.live.outputs.sha }}
+        # "false" only when migrations/ is provably unchanged since the live commit; a manual run with no
+        # earlier success, or any lookup error, applies.
+        run: echo "needed=$(bash scripts/ci-migrations-needed.sh "$BEFORE" HEAD)" >> "$GITHUB_OUTPUT"
       - name: Apply pending D1 migrations
+        # Fails safe: anything but an explicit "false" (script missing, empty output) applies
+        if: steps.migrations.outputs.needed != 'false'
         run: npx wrangler d1 migrations apply metatft-db --remote
       - name: Deploy Worker
         id: deploy
         run: |
           # pipefail: a failed deploy must fail the step even though its output goes through tee
           set -o pipefail
-          npx wrangler deploy | tee wrangler-deploy.log
+          # Commit SHA + subject on the Worker version (`wrangler versions list` shows which commit is live)
+          TAG=$(node scripts/worker-version-meta.mjs tag)
+          MESSAGE=$(node scripts/worker-version-meta.mjs message)
+          echo "Worker version tag $TAG: $MESSAGE"
+          npx wrangler deploy --tag "$TAG" --message "$MESSAGE" | tee wrangler-deploy.log
           echo "version=$(grep -oE 'Current Version ID: [0-9a-f-]+' wrangler-deploy.log | awk '{print $4}' | cut -c1-8)" >> "$GITHUB_OUTPUT"
       - name: Smoke test
-        run: |
-          # The first requests right after a deploy can hit a cold or half-rolled-out Worker: retry before failing
-          for p in / /champions /api/status; do
-            for attempt in 1 2 3 4 5; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' "https://metatft.cc$p")
-              echo "$p $code (attempt $attempt)"
-              [ "$code" = "200" ] && break
-              sleep 5
-            done
-            [ "$code" = "200" ] || exit 1
-          done
+        # Pages + /api/status must answer 200; /api/health must answer 200 with JSON. Its ok:false (stale data,
+        # stuck cron) shows as a warning on the run without failing the deploy.
+        run: node scripts/ci-smoke.mjs https://metatft.cc
+
+  notify:
+    name: Telegram deploy ping
+    # Its own job so a failed test gate (deploy skipped) is reported too: a step inside `deploy` never runs
+    # when GitHub skips that job
+    needs: [check, deploy]
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
       - name: Telegram deploy ping
         # Success or failure alike; never fails the job (a missing secret or Telegram hiccup just logs)
-        if: always()
         env:
           DEPLOY_BOT_TOKEN: ${{ secrets.DEPLOY_BOT_TOKEN }}
           DEPLOY_CHAT_ID: ${{ secrets.DEPLOY_CHAT_ID }}
-          JOB_STATUS: ${{ job.status }}
-          VERSION: ${{ steps.deploy.outputs.version }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          VERSION: ${{ needs.deploy.outputs.version }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
         run: |
@@ -94,7 +135,9 @@ jobs:
           SHORT=$(git rev-parse --short=7 HEAD)
           SUBJ=$(git log -1 --format='%s')
           AUTHOR=$(git log -1 --format='%an')
-          if [ "$JOB_STATUS" = "success" ]; then HEAD_LINE="🚀 <b>metatft.cc</b> — deploy thành công"; else HEAD_LINE="❌ <b>metatft.cc</b> — deploy lỗi ($JOB_STATUS)"; fi
+          if [ "$CHECK_RESULT" != "success" ]; then HEAD_LINE="❌ <b>metatft.cc</b> — kiểm tra lỗi ($CHECK_RESULT), chưa deploy"
+          elif [ "$DEPLOY_RESULT" = "success" ]; then HEAD_LINE="🚀 <b>metatft.cc</b> — deploy thành công"
+          else HEAD_LINE="❌ <b>metatft.cc</b> — deploy lỗi ($DEPLOY_RESULT)"; fi
           TEXT="$HEAD_LINE"
           TEXT+=$'\n'"🌐 <a href=\"https://metatft.cc\">metatft.cc</a>"
           TEXT+=$'\n'"🏷 production${VERSION:+ · $VERSION}"

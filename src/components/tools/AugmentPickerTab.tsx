@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { augmentById } from '../../data/gameData';
+import { augmentById, champById, tftData } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
 import type { Augment } from '../../types/tft';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
@@ -10,14 +10,13 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { tx } from '../../lib/i18n/tx';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
 import { parseSearchTerms, matchesAllTerms, buildSearchHaystack } from '../comps/comp-search';
+import { compPlan, pickBestSlot, scoreAugment, type AugStage, type CompTrait, type TieBreakReason } from './augment-pick-rank';
 
 type AugRarity = 1 | 2 | 3;
 
 // Riot's match API has no augment data, so a pick is judged only by the target comp, the stage and the
-// augment's category: no win rate, tier or average place feeds the score.
-const BASE_SCORE = 56;
-
-type AugStage = '2-1' | '3-2' | '4-2';
+// augment's category: no win rate, tier or average place feeds the score (see augment-pick-rank.ts).
+const DEFAULT_STAGE: AugStage = '2-1';
 
 function localizeAugCategory(aug: Augment, lang: Language): string {
   if (lang === 'en') {
@@ -33,11 +32,15 @@ function localizeAugCategory(aug: Augment, lang: Language): string {
 export const AugmentPickerTab: React.FC = () => {
   const { lang, t, locName, locDesc } = useLanguage();
 
-  const [stage, setStage] = useState<AugStage>('2-1');
+  const [stage, setStage] = useState<AugStage>(DEFAULT_STAGE);
   const [targetCompId, setTargetCompId] = useState<string>(META_COMPS[0].id);
-  // Start from the first meta comp's own best augments so the verdicts mean something right away
+  // Start from the first meta comp's own best augments so the verdicts mean something right away. Only
+  // ones the game can offer together: at the opening stage, in the first pick's rarity (an augment offered
+  // at 3-2/4-2 only used to sit in a 2-1 offer).
   const [selectedIds, setSelectedIds] = useState<(string | null)[]>(() => {
-    const picks = META_COMPS[0].bestAugments.filter((id) => augmentById.has(id)).slice(0, 3);
+    const offered = META_COMPS[0].bestAugments.map((id) => augmentById.get(id))
+      .filter((a): a is Augment => Boolean(a) && (!a!.stages?.length || a!.stages!.includes(DEFAULT_STAGE)));
+    const picks = offered.filter((a) => a.tierLevel === offered[0]?.tierLevel).slice(0, 3).map((a) => a.apiName);
     return [picks[0] ?? null, picks[1] ?? null, picks[2] ?? null];
   });
   // In game the three offers always share one rarity, so the picker filters by it
@@ -66,59 +69,79 @@ export const AugmentPickerTab: React.FC = () => {
     });
   }, [search, searchIndex, rarity, stage]);
 
+  // Inputs of the tie-break: the target comp's traits and champions, every name in the set, and how many
+  // meta comps list each augment
+  const compTraits = useMemo<CompTrait[]>(() => {
+    const seen = new Map<string, CompTrait>();
+    for (const unit of targetComp.units) {
+      const champ = champById.get(unit.champId);
+      if (!champ) continue;
+      seen.set(champ.name, { name: champ.name, nameEn: champ.nameEn });
+      champ.traits.forEach((name, i) => {
+        if (!seen.has(name)) seen.set(name, { name, nameEn: champ.traitsEn?.[i] });
+      });
+    }
+    return [...seen.values()];
+  }, [targetComp]);
+  const setNames = useMemo<CompTrait[]>(() => [
+    ...tftData.traits.map((t) => ({ name: t.name, nameEn: t.nameEn })),
+    ...tftData.champions.map((c) => ({ name: c.name, nameEn: c.nameEn })),
+  ], []);
+  const bestAugmentCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const comp of META_COMPS) for (const id of new Set(comp.bestAugments)) counts.set(id, (counts.get(id) ?? 0) + 1);
+    return counts;
+  }, []);
+
+  const best = useMemo(() => {
+    const slots = selectedIds.map((aid, idx) => {
+      const aug: Augment | null = (aid && augmentById.get(aid)) || null;
+      return aug ? { idx, aug, ...scoreAugment(aug, stage, targetComp.bestAugments) } : { idx, aug, score: 0, shouldReroll: true };
+    });
+    const holderRoles = targetComp.units.filter((u) => u.items.length > 0).map((u) => champById.get(u.champId)?.role ?? '');
+    const plan = compPlan(holderRoles, targetComp.playstyle);
+    return pickBestSlot(slots, { stage, compTraits, setNames, bestAugmentCounts, plan });
+  }, [selectedIds, stage, targetComp, compTraits, setNames, bestAugmentCounts]);
+  const bestSlotIdx = best.idx;
+
   const evaluatedSlots = useMemo(() => {
     const compTitle = locName(targetComp);
+    const categoryName = (aug: Augment) => localizeAugCategory(aug, lang).toLowerCase();
+    const tieText = (reason: TieBreakReason, aug: Augment): string => {
+      switch (reason.kind) {
+        case 'trait':
+          return tx('Tie broken: works with {trait} in this comp', 'Ngang điểm: hợp {trait} trong đội hình', { trait: lang === 'en' ? reason.trait.nameEn ?? reason.trait.name : reason.trait.name });
+        case 'generic':
+          return tx('Tie broken: the others are built for traits or champions this comp does not play', 'Ngang điểm: các lõi kia dành cho tộc hoặc tướng đội hình này không dùng');
+        case 'plan':
+          return tx('Tie broken: fits how this comp deals damage or levels', 'Ngang điểm: hợp kiểu sát thương hoặc nhịp lên cấp của đội hình');
+        case 'popular':
+          return tx('Tie broken: a best augment in {count} comps', 'Ngang điểm: lõi nên chọn của {count} đội hình', { count: reason.comps });
+        case 'stageOnly':
+          return tx('Tie broken: offered at Stage {stage} only', 'Ngang điểm: chỉ ra ở vòng {stage}', { stage });
+        case 'category':
+          return tx('Tie broken: {category} augments pay off most at Stage {stage}', 'Ngang điểm: lõi {category} có lợi nhất ở vòng {stage}', { category: categoryName(aug), stage });
+      }
+    };
     return selectedIds.map((aid, idx) => {
       const aug: Augment | undefined = aid ? augmentById.get(aid) : undefined;
       if (!aug) {
         return { idx, aug: null, score: 0, shouldReroll: true, reasons: [] as string[] };
       }
-      let score = BASE_SCORE;
-      const reasons: string[] = [];
-
-      if (targetComp.bestAugments.includes(aug.apiName)) {
-        score += 18;
-        reasons.push(
-          tx('Core augment for {compTitle}', 'Lõi cốt lõi của đội hình {compTitle}', { compTitle })
-        );
-      }
-      if (aug.stages?.includes(stage)) {
-        score += 8;
-        reasons.push(tx('Fits Stage {stage}', 'Hợp nhịp vòng {stage}', { stage }));
-      } else if (stage === '4-2' && aug.category === 'Kinh tế') {
-        score -= 14;
-        reasons.push(
-          tx('Economy augments lose value by Stage 4-2', 'Lõi kinh tế kém giá trị từ vòng 4-2')
-        );
-      }
-      if (aug.category === 'Giao tranh' && stage === '4-2') {
-        score += 7;
-        reasons.push(
-          tx('Adds combat power right away', 'Tăng sức mạnh giao tranh ngay lập tức')
-        );
-      }
-
-      const finalScore = Math.max(20, score);
-      return {
-        idx,
-        aug,
-        score: finalScore,
-        // Reroll only when something counts against it (below the neutral base score); at 65 every
-        // non-core augment said 'reroll', even the slot crowned best
-        shouldReroll: finalScore < BASE_SCORE,
-        reasons,
-      };
+      const { score, shouldReroll, reasons: keys } = scoreAugment(aug, stage, targetComp.bestAugments);
+      const reasons = keys.map((r) => {
+        switch (r.kind) {
+          case 'core': return tx('Core augment for {compTitle}', 'Lõi cốt lõi của đội hình {compTitle}', { compTitle });
+          case 'stage': return tx('Fits Stage {stage}', 'Hợp nhịp vòng {stage}', { stage });
+          case 'lateEconomy': return tx('Economy augments lose value by Stage 4-2', 'Lõi kinh tế kém giá trị từ vòng 4-2');
+          case 'combatNow': return tx('Adds combat power right away', 'Tăng sức mạnh giao tranh ngay lập tức');
+        }
+      });
+      if (idx === best.idx && best.decidedBy) reasons.push(tieText(best.decidedBy, aug));
+      return { idx, aug, score, shouldReroll, reasons };
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
-  }, [selectedIds, stage, targetComp, lang, locName]);
-
-  /** A slot is 'best' only when it strictly beats the others and isn't a reroll (a tie crowns nobody). */
-  const bestSlotIdx = useMemo(() => {
-    const ranked = evaluatedSlots.filter((s) => s.aug && !s.shouldReroll).sort((a, b) => b.score - a.score);
-    if (ranked.length === 0) return -1;
-    if (ranked.length > 1 && ranked[1].score === ranked[0].score) return -1;
-    return ranked[0].idx;
-  }, [evaluatedSlots]);
+  // `lang` also re-runs this memo for tx(), which reads the active language at call time
+  }, [selectedIds, stage, targetComp, lang, locName, best]);
 
   const slotName = (n: number) => tx('Slot {n}', 'Ô lõi {n}', { n });
   const slotShort = (n: number) => tx('slot {n}', 'ô {n}', { n });

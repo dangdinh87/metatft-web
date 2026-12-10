@@ -295,8 +295,11 @@ export async function fetchEntityStats(params: {
       if (tier !== 'AUTO') qs.set('tier', tier);
 
       const res = await fetchWithTimeout(`/api/tft/stats?${qs.toString()}`, READ_TIMEOUT_MS);
+      // 400 (a with* filter the live set does not know) and 429 (too many filtered misses) are load
+      // failures with their own kind, never "not enough games"
+      if (!res.ok) return { rows: [], sync: makeBootstrapSyncStatus(region), failure: failureOfStatus(res.status) };
       const data = await safeParseJson<{ rows?: EntityStatRow[]; sync?: MetaSyncStatus }>(res);
-      if (res.ok && data && Array.isArray(data.rows)) {
+      if (data && Array.isArray(data.rows)) {
         return {
           rows: data.rows,
           sync: data.sync || makeBootstrapSyncStatus(region),
@@ -319,6 +322,14 @@ export interface PlayerLookupResult {
   error?: string;
   /** Set when no profile came back: 'missing' = no such player / bad Riot ID, 'unavailable' = retry later */
   failure?: LoadFailure;
+  /** HTTP status of a failed lookup (the page titles the error by it) */
+  status?: number;
+  /** The server's error code: invalid / not_found / rate_limited / riot_error / unavailable */
+  code?: string;
+  /** The Riot ID the server looked up (typed without #TAG, it tried the server's default tag) */
+  riotIdTried?: string;
+  /** No #TAG was typed: riotIdTried carries a guessed tag */
+  tagAssumed?: boolean;
 }
 
 /** Shared by both player endpoints (same server handler behind them). */
@@ -331,12 +342,19 @@ function lookupPlayer(key: string, url: string, lang: 'vi' | 'en'): Promise<Play
         profile?: PlayerProfile;
         error?: string;
         retryAfterSec?: number;
+        code?: unknown;
+        riotIdTried?: unknown;
+        tagAssumed?: unknown;
       }>(res);
 
       if (!res.ok) {
         return {
           mode: 'error',
           failure: failureOfStatus(res.status),
+          status: res.status,
+          ...(typeof data?.code === 'string' ? { code: data.code } : {}),
+          ...(typeof data?.riotIdTried === 'string' && data.riotIdTried ? { riotIdTried: data.riotIdTried } : {}),
+          ...(data?.tagAssumed === true ? { tagAssumed: true } : {}),
           error: extractApiErrorMessage(
             res,
             data,
@@ -480,6 +498,8 @@ export async function fetchRiotLeaderboard(
   scope?: 'apex' | 'division';
   /** Riot answered but nobody is ranked high enough yet */
   empty?: boolean;
+  /** true: Riot's Challenger call failed; false: it answered (P2-18). Absent from older servers / copies */
+  challengerFailed?: boolean;
 }> {
   const resolvedLang = resolveClientLang(lang);
   const key = `lb:${region.trim().toUpperCase()}:${resolvedLang}`;
@@ -498,6 +518,7 @@ export async function fetchRiotLeaderboard(
         dataUpdatedAt?: number;
         scope?: 'apex' | 'division';
         empty?: boolean;
+        challengerFailed?: unknown;
       }>(res);
 
       if (res.status === 429 || !res.ok) {
@@ -532,6 +553,7 @@ export async function fetchRiotLeaderboard(
         ...(typeof data.dataUpdatedAt === 'number' ? { dataUpdatedAt: data.dataUpdatedAt } : {}),
         ...(data.scope ? { scope: data.scope } : {}),
         ...(data.empty ? { empty: true } : {}),
+        ...(typeof data.challengerFailed === 'boolean' ? { challengerFailed: data.challengerFailed } : {}),
       };
     } catch {
       return { mode: 'demo' };

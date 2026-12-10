@@ -32,6 +32,7 @@ import { ChevronIcon } from '../common/ui-icons';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { CompItemBoostsSection } from './comp-item-boosts-ui';
 import { holderRoleLabel, type CarouselPick, type CompItemHolder } from './comp-item-holders';
+import { ITEM_DELTA_MIN_GAMES, splitItemDeltas } from './comp-item-signals';
 
 export type { CompItemHolder } from './comp-item-holders';
 
@@ -192,14 +193,19 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   statsUnavailable = false,
   className = '',
 }) => {
-  const { locName } = useLanguage();
+  const { locName, locale } = useLanguage();
   const boards = comp.analysedBoards ?? comp.gamesSampled ?? 0;
   const observed = holders.some((h) => h.combos.length > 0);
   const maxShare = Math.max(1, ...holders.flatMap((h) => h.combos.map((c) => (boards > 0 ? (c.games / boards) * 100 : 0))));
+  // The detail blocks read the newest analysed boards, not the comp's headline games: name that sample
+  // ("từ 240 ván gần nhất"). Old payloads without the field just leave the count out.
+  const sample = comp.analysedBoards != null && comp.analysedBoards > 0 ? comp.analysedBoards : null;
+  const formatCount = (n: number) => new Intl.NumberFormat(locale).format(n);
+  const sampleNote = (note: string) =>
+    sample == null ? note : `${tx('from the {n} latest games', 'từ {n} ván gần nhất', { n: formatCount(sample) })} · ${note}`;
 
-  // Items that move the placement, split by direction; ≥ 0.05 places so noise doesn't make the list
-  const lift = itemDeltaRows.filter((r) => r.placeDelta <= -0.05).sort((a, b) => a.placeDelta - b.placeDelta).slice(0, 5);
-  const drag = itemDeltaRows.filter((r) => r.placeDelta >= 0.05).sort((a, b) => b.placeDelta - a.placeDelta).slice(0, 5);
+  // Items that move the placement, split by direction; enough boards and ≥ 0.05 places so noise doesn't make the list
+  const { lift, drag } = splitItemDeltas(itemDeltaRows);
   const starRows = (starUnits ?? [])
     .map((u) => ({ unit: u, options: starOptions(comp, u) }))
     .filter((r) => r.options.length > 0);
@@ -232,18 +238,28 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
       </div>
     );
 
-  const deltasSection = (lift.length > 0 || drag.length > 0) && (
+  const deltasTitle = (
+    <DrawerSectionTitle note={sampleNote(tx('avg place of the comp with the item (change)', 'hạng TB của đội khi có món (chênh lệch)'))}>
+      {tx('Items that change the placement', 'Món làm hạng thay đổi')}
+    </DrawerSectionTitle>
+  );
+  // Live boards but no item on enough of them (ITEM_DELTA_MIN_GAMES): say so instead of hiding the block
+  const deltasSection =
+    lift.length > 0 || drag.length > 0 ? (
     <section className="space-y-2.5 min-w-0">
-      <DrawerSectionTitle note={tx('avg place of the comp with the item (change)', 'hạng TB của đội khi có món (chênh lệch)')}>
-        {tx('Items that change the placement', 'Món làm hạng thay đổi')}
-      </DrawerSectionTitle>
+      {deltasTitle}
       {/* Side by side when the section has the full width, stacked beside the star list */}
       <div className={`grid grid-cols-1 gap-4 ${starRows.length > 0 ? '' : 'md:grid-cols-2 max-w-[880px]'}`}>
         {itemList(lift, tx('Better', 'Tốt lên'), '#10B981')}
         {itemList(drag, tx('Worse', 'Tệ đi'), '#F43F5E')}
       </div>
     </section>
-  );
+    ) : observed && !statsUnavailable && !itemDeltaRows.some((r) => r.games >= ITEM_DELTA_MIN_GAMES) ? (
+      <section className="space-y-2.5 min-w-0">
+        {deltasTitle}
+        <p className="text-[12px] text-[#848B98]">{tx('Not enough games to tell yet', 'Chưa đủ ván để thống kê')}</p>
+      </section>
+    ) : null;
 
   return (
     <div className={`space-y-6 ${className}`}>
@@ -251,9 +267,15 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
         <section className="space-y-2.5">
           <DrawerSectionTitle
             note={
-              observed
-                ? tx('ranked games · build · avg place (change) · share of games', 'trận rank · bộ đồ · hạng TB (chênh lệch) · tỉ lệ ván')
-                : tx('lineup items', 'đồ của đội hình')
+              !observed
+                ? tx('lineup items', 'đồ của đội hình')
+                : sample == null
+                  ? tx('ranked games · build · avg place (change) · share of games', 'trận rank · bộ đồ · hạng TB (chênh lệch) · tỉ lệ ván')
+                  : tx(
+                      'from the {n} latest ranked games · build · avg place (change) · share of games',
+                      'từ {n} ván rank gần nhất · bộ đồ · hạng TB (chênh lệch) · tỉ lệ ván',
+                      { n: formatCount(sample) }
+                    )
             }
           >
             {tx('Who holds items', 'Ai cầm đồ')}
@@ -305,7 +327,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {deltasSection || <div />}
           <section className="space-y-2.5 min-w-0">
-            <DrawerSectionTitle note={tx('share of games · avg place', 'tỉ lệ ván · hạng TB')}>
+            <DrawerSectionTitle note={sampleNote(tx('share of games · avg place', 'tỉ lệ ván · hạng TB'))}>
               {tx('How many stars', 'Nên lên mấy sao')}
             </DrawerSectionTitle>
             <div className={LIST}>

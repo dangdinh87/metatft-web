@@ -10,6 +10,7 @@ import { TraitTierChip } from '../primitives/TraitTierChip';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { TraitTooltipTrigger } from '../common/TftTooltip';
 import { PLACE_BG } from '../players/player-profile/place-chip';
+import { TftSelect } from '../primitives/TftSelect';
 
 /**
  * /traits list view (owner-picked preview A, 2026-12-03): one row per trait with tier letter, crest,
@@ -164,7 +165,17 @@ export const TraitStatsTable: React.FC<TraitStatsTableProps> = ({
 
           {hasStats && (
             <>
-              <span className="row-start-1 col-start-3 lg:col-auto lg:row-auto text-right font-display-num text-[17px] font-semibold text-[#F3F4F6]">
+              {/* Phones show one number: the sorted rate when sorting by a rate, else the avg place */}
+              <span className="row-start-1 col-start-3 lg:hidden text-right font-display-num text-[17px] font-semibold text-[#F3F4F6]">
+                {sort === 'top4'
+                  ? fmtPct(st?.top4Rate)
+                  : sort === 'win'
+                    ? fmtPct(st?.winRate)
+                    : sort === 'pick'
+                      ? fmtPct(st?.pickRate)
+                      : fmtAvg(st?.avgPlace)}
+              </span>
+              <span className="hidden lg:block text-right font-display-num text-[17px] font-semibold text-[#F3F4F6]">
                 {fmtAvg(st?.avgPlace)}
               </span>
               <span className="hidden lg:block text-right text-[13px] text-[#D1D5DB] font-mono-num">
@@ -209,8 +220,35 @@ export const TraitStatsTable: React.FC<TraitStatsTableProps> = ({
     body = traits.map(renderRow);
   }
 
+  // Below lg the header row (and its sort buttons) is hidden: a "Xếp theo" picker takes its place, and
+  // the one number a row keeps follows the sort (audit 10/12/2026 P2-22: phones could not sort at all)
+  const sortOptions: Array<{ value: TraitSortKey; label: string }> = [
+    { value: 'default', label: tx('Default', 'Mặc định') },
+    { value: 'name', label: tx('Name', 'Tên') },
+    ...(hasStats
+      ? ([
+          { value: 'avg', label: tx('Avg place', 'Hạng TB') },
+          { value: 'top4', label: 'Top 4' },
+          { value: 'win', label: 'Top 1' },
+          { value: 'pick', label: tx('Pick rate', 'Tỷ lệ chọn') },
+        ] as Array<{ value: TraitSortKey; label: string }>)
+      : []),
+  ];
+
   return (
     <div className="bg-[#181B22] rounded-[12px] p-1.5">
+      <div className="lg:hidden flex justify-end px-1 pt-0.5 pb-1">
+        <TftSelect<TraitSortKey>
+          ariaLabel={tx('Sort by', 'Xếp theo')}
+          prefix={tx('Sort by', 'Xếp theo')}
+          value={sort}
+          onChange={onSort}
+          size="sm"
+          align="end"
+          menuMinWidth={170}
+          options={sortOptions.map((o) => ({ value: o.value, label: o.label, textLabel: o.label }))}
+        />
+      </div>
       <div className={`hidden lg:grid ${hasStats ? GRID : GRID_NO_STATS} px-2.5 pt-1.5 pb-1`}>
         {hasStats && <span />}
         {sortHead('name', tx('Trait', 'Tộc/hệ'), true)}

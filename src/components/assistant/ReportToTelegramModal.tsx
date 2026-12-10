@@ -10,6 +10,7 @@
  */
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ANSWER_REPORT_REASONS,
   REPORT_LIMITS,
@@ -18,6 +19,7 @@ import {
 } from '../../lib/assistant/assistant-shared-types';
 import { tx } from '../../lib/i18n/tx';
 import { CheckIcon, CloseIcon } from '../common/ui-icons';
+import { useInertBackground } from '../../lib/ui/use-inert-background';
 
 export interface ReportTarget {
   kind: ReportKind;
@@ -57,6 +59,10 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
   const isAnswer = target.kind === 'answer';
   const keys: readonly string[] = isAnswer ? ANSWER_REPORT_REASONS : SITE_REPORT_REASONS;
   const canSubmit = (reasons.length > 0 || note.trim().length > 0) && state !== 'sending';
+
+  // Portaled to <body> with the app behind it inert: Tab stays in the form, and focus returns to the
+  // button that opened it (audit 10/12/2026 P2-24). Before the effect below, so it sees that button.
+  useInertBackground(true);
 
   useEffect(() => {
     noteRef.current?.focus({ preventScroll: true });
@@ -123,7 +129,7 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
 
   const title = isAnswer ? tx('Report this answer', 'Báo câu trả lời sai') : tx('Report a problem', 'Báo lỗi');
 
-  return (
+  return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: { duration: 0.15, ease: 'easeOut' } }}
@@ -233,6 +239,7 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
           </>
         )}
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }

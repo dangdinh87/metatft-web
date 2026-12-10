@@ -8,6 +8,7 @@
  *  - streaming caret, stop keeps partial text, two-tier error with Retry
  *  - action row (copy / regenerate / report) under each finished answer
  *  - follow the stream only while the reader is at the bottom; otherwise offer a ↓ button
+ *  - controls are 40px targets; secondary text uses the DESIGN.md faint grey (≥ 4.5:1 on the panel)
  * Loaded lazily the first time the reader opens the assistant.
  */
 import { motion, useReducedMotion } from 'framer-motion';
@@ -15,16 +16,23 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { ASSISTANT_LIMITS, type RateLimitReason } from '../../lib/assistant/assistant-shared-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { CHAT_LOG_RETENTION_DAYS } from '../../lib/legal-content';
+import { buildSitePath } from '../../lib/seo/site-routes';
 import type { StatsRegion } from '../../types/tft';
-import { AssistantAnswer, iconBtn } from './AssistantAnswer';
+import { AssistantAnswer } from './AssistantAnswer';
 import { useAssistantComps } from './AssistantCompCard';
 import { useChatScrollAnchor } from './use-chat-scroll-anchor';
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon, FlagIcon, NewChatIcon, StopIcon } from '../common/ui-icons';
-import { useAssistantChat, type ChatBubble } from './use-assistant-chat';
+import { useAssistantChat, type ChatBubble, type DuplicateNotice } from './use-assistant-chat';
+import { navigateInApp } from './assistant-navigate';
 import { Mascot, type MascotMood } from '../common/mascot';
 import type { ReportTarget } from './ReportToTelegramModal';
 
 const COMPOSER_MAX_HEIGHT = 160;
+
+/** 40px icon buttons in the header (audit P3-20: they were 32px) */
+const headerBtn =
+  'grid size-10 shrink-0 place-items-center rounded-[8px] text-[#8B98A9] hover:text-[#F3F4F6] hover:bg-[#263040]/60 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors';
 
 
 /** Starter quick chips (assistant spec). */
@@ -48,12 +56,28 @@ function cooldownCopy(reason: RateLimitReason, secs: number): string {
         ? tx("That's today's question limit. Back in about {h} h.", 'Hôm nay bạn đã hỏi đủ lượt. Quay lại sau khoảng {h} giờ.', { h: Math.ceil(mins / 60) })
         : tx("That's today's question limit. Back in {m} min.", 'Hôm nay bạn đã hỏi đủ lượt. Quay lại sau {m} phút.', { m: mins });
     case 'duplicate':
-      return tx('You just asked that. The answer is above.', 'Câu này bạn vừa hỏi rồi, kéo lên xem nhé.');
+      // Not a cooldown any more (the widget blocks only the repeated question): kept for old servers
+      return tx(
+        'You asked that several times in a row. Ask it another way, or wait {m} min.',
+        'Câu này bạn đã hỏi nhiều lần liền. Hỏi theo cách khác, hoặc đợi {m} phút.',
+        { m: mins }
+      );
     case 'busy':
       return tx('Busy right now. Try again in {s}s.', 'Đang đông người hỏi. Thử lại sau {s} giây.', { s: secs });
     default:
       return tx('Slow down a little. Send again in {s}s.', 'Gửi nhanh quá. Đợi {s} giây rồi gửi tiếp.', { s: secs });
   }
+}
+
+/** A repeated question was refused: only that question waits, the composer stays open. */
+function duplicateCopy(d: DuplicateNotice): string {
+  if (d.inThread) return tx('You just asked that. The answer is above.', 'Câu này bạn vừa hỏi rồi, câu trả lời ở phía trên.');
+  const mins = Math.max(1, Math.ceil((d.until - Date.now()) / 60_000));
+  return tx(
+    'You asked that several times in a row. Ask it another way, or wait {m} min.',
+    'Câu này bạn đã hỏi nhiều lần liền. Hỏi theo cách khác, hoặc đợi {m} phút.',
+    { m: mins }
+  );
 }
 
 function questionBefore(messages: ChatBubble[], idx: number): string | undefined {
@@ -74,10 +98,16 @@ export default function AssistantChatPanel({
   /** Question carried over from the command palette; the reader sends it with Enter */
   initialDraft?: string;
 }) {
-  const { lang } = useLanguage();
+  const { lang, locale } = useLanguage();
   const contentLang = lang === 'en' ? 'en' : 'vi';
   const comps = useAssistantComps(contentLang);
-  const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft } = useAssistantChat(contentLang, region);
+  // The page locale goes with each question: Choncc answers /es readers in Spanish (audit P2-32)
+  const { messages, streaming, send, stop, reset, regenerate, cooldown, cooldownLeft, duplicate, clearDuplicate } = useAssistantChat(
+    contentLang,
+    region,
+    locale
+  );
+  const privacyHref = `${buildSitePath({ lang: locale, tab: 'comps', detail: null, legal: true }).pathname}#privacy`;
   const limited = cooldownLeft > 0;
   const [draft, setDraft] = useState(initialDraft);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -106,8 +136,9 @@ export default function AssistantChatPanel({
     setDraft('');
     inputRef.current?.focus({ preventScroll: true });
     void send(text).then((result) => {
-      // Rate limited: give the question back so the reader can resend after the countdown
-      if (result === 'limited') setDraft((d) => d || text);
+      // Rate limited: give the question back so the reader can resend after the countdown (or reword
+      // a repeated one)
+      if (result === 'limited' || result === 'duplicate') setDraft((d) => d || text);
     });
   };
 
@@ -156,13 +187,13 @@ export default function AssistantChatPanel({
           <h2 className="text-sm font-bold tracking-wide leading-5 text-white">Choncc</h2>
           <p className="text-[11px] text-[#8B98A9] leading-4 truncate">{tx('Comps, items, patch notes', 'Đội hình, lên đồ, bản cập nhật')}</p>
         </div>
-        <button type="button" onClick={reset} disabled={isEmpty} title={tx('New chat', 'Cuộc trò chuyện mới')} aria-label={tx('New chat', 'Cuộc trò chuyện mới')} className={iconBtn}>
+        <button type="button" onClick={reset} disabled={isEmpty} title={tx('New chat', 'Cuộc trò chuyện mới')} aria-label={tx('New chat', 'Cuộc trò chuyện mới')} className={headerBtn}>
           <NewChatIcon className="size-4" />
         </button>
-        <button type="button" onClick={() => onReport({ kind: 'site' })} title={tx('Report a problem', 'Báo lỗi / góp ý')} aria-label={tx('Report a problem', 'Báo lỗi / góp ý')} className={iconBtn}>
+        <button type="button" onClick={() => onReport({ kind: 'site' })} title={tx('Report a problem', 'Báo lỗi / góp ý')} aria-label={tx('Report a problem', 'Báo lỗi / góp ý')} className={headerBtn}>
           <FlagIcon className="size-4" />
         </button>
-        <button type="button" onClick={onClose} title={tx('Close (Esc)', 'Đóng (Esc)')} aria-label={tx('Close', 'Đóng')} className={iconBtn}>
+        <button type="button" onClick={onClose} title={tx('Close (Esc)', 'Đóng (Esc)')} aria-label={tx('Close', 'Đóng')} className={headerBtn}>
           <CloseIcon className="size-4" />
         </button>
       </header>
@@ -220,7 +251,7 @@ export default function AssistantChatPanel({
             type="button"
             onClick={() => jumpToLatest(!reduceMotion)}
             aria-label={tx('Jump to latest', 'Xuống tin mới nhất')}
-            className="absolute bottom-2 left-1/2 -translate-x-1/2 grid size-8 place-items-center rounded-full bg-[#262A34] text-[#D1D5DB] hover:text-white hover:bg-[#2E3340] cursor-pointer transition-colors"
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 grid size-10 place-items-center rounded-full bg-[#262A34] text-[#D1D5DB] hover:text-white hover:bg-[#2E3340] cursor-pointer transition-colors"
           >
             <ArrowDownIcon className="size-4" />
           </button>
@@ -252,6 +283,11 @@ export default function AssistantChatPanel({
             {cooldownCopy(cooldown.reason, cooldownLeft)}
           </p>
         )}
+        {!limited && duplicate && (
+          <p role="status" className="mb-2 px-0.5 text-xs text-[#8B98A9]">
+            {duplicateCopy(duplicate)}
+          </p>
+        )}
 
         <form
           onSubmit={(e) => {
@@ -266,34 +302,52 @@ export default function AssistantChatPanel({
             ref={inputRef}
             rows={1}
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (duplicate) clearDuplicate();
+            }}
             onKeyDown={onKeyDown}
             placeholder={tx('Ask about comps, items…', 'Hỏi về đội hình, lên đồ…')}
             aria-label={tx('Message', 'Tin nhắn')}
-            className="min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm leading-6 text-[#F3F4F6] placeholder:text-[#6B7F95] outline-none"
+            className="min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-sm leading-6 text-[#F3F4F6] placeholder:text-[#848B98] outline-none"
           />
           {streaming ? (
-            <button type="button" onClick={stop} title={tx('Stop answering', 'Dừng trả lời')} aria-label={tx('Stop answering', 'Dừng trả lời')} className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white cursor-pointer">
+            <button type="button" onClick={stop} title={tx('Stop answering', 'Dừng trả lời')} aria-label={tx('Stop answering', 'Dừng trả lời')} className="grid size-10 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white cursor-pointer">
               <StopIcon className="size-3.5" />
             </button>
           ) : (
-            <button type="submit" disabled={!canSend} title={limited ? undefined : tx('Send (Enter)', 'Gửi (Enter)')} aria-label={limited ? tx('Wait {s}s', 'Chờ {s} giây', { s: cooldownLeft }) : tx('Send', 'Gửi')} className="grid size-9 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+            <button type="submit" disabled={!canSend} title={limited ? undefined : tx('Send (Enter)', 'Gửi (Enter)')} aria-label={limited ? tx('Wait {s}s', 'Chờ {s} giây', { s: cooldownLeft }) : tx('Send', 'Gửi')} className="grid size-10 shrink-0 place-items-center rounded-[8px] bg-[#F3F4F6] text-[#0D1117] hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
               {limited ? <span className="text-xs font-semibold font-mono-num">{cooldownLeft > 99 ? '…' : cooldownLeft}</span> : <ArrowUpIcon className="size-4" />}
             </button>
           )}
         </form>
 
         {isEmpty && (
-          <p className="mt-1.5 px-0.5 text-xs text-[#6B7F95]">
+          // What is kept, for how long, and where to read more (audit P0-2: this said "anonymously",
+          // but questions and answers are stored for 90 days under a salted hash)
+          <p className="mt-1.5 px-0.5 text-xs leading-5 text-[#848B98]">
             {tx(
-              'Questions are saved anonymously to make Choncc better.',
-              'Câu hỏi được lưu ẩn danh để Choncc trả lời tốt hơn.'
-            )}
+              'Questions and answers are kept for {d} days to improve Choncc, without your IP or name.',
+              'Câu hỏi và câu trả lời được lưu {d} ngày để Choncc trả lời tốt hơn, không kèm IP hay tên của bạn.',
+              { d: CHAT_LOG_RETENTION_DAYS }
+            )}{' '}
+            <a
+              href={privacyHref}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                if (window.innerWidth < 640) onClose();
+                navigateInApp(privacyHref);
+              }}
+              className="underline underline-offset-2 hover:text-[#D1D5DB]"
+            >
+              {tx('Privacy policy', 'Chính sách bảo mật')}
+            </a>
           </p>
         )}
 
         {draft.length > ASSISTANT_LIMITS.maxPromptChars * 0.8 && (
-          <p className={`mt-1 px-0.5 text-right text-[11px] font-mono-num ${over ? 'text-[#F43F5E]' : 'text-[#6B7F95]'}`}>
+          <p className={`mt-1 px-0.5 text-right text-[11px] font-mono-num ${over ? 'text-[#F43F5E]' : 'text-[#848B98]'}`}>
             {draft.length}/{ASSISTANT_LIMITS.maxPromptChars}
           </p>
         )}

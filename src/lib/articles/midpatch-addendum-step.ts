@@ -45,6 +45,12 @@ import {
 } from './riot-patch-notes-watch';
 
 const MAX_ATTEMPTS = 3;
+/**
+ * After MAX_ATTEMPTS, one more try a day for a few days (as auto-article-translation-step.ts): a bad model
+ * day used to lose a section or a language for good, until Riot edited the notes (audit P2-7, 10/12/2026).
+ */
+const LATE_RETRIES = 3;
+const LATE_RETRY_MS = 24 * 60 * 60 * 1000;
 const MAX_COPIED_SHARE = 0.06;
 const MIN_SOURCED_NUMBERS = 0.9;
 
@@ -62,8 +68,27 @@ const REWRITE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
  * `stale`: vi/kinds/tr are from an older text (Riot edited the notes, or the writer changed) and are
  * still shown until the rewrite lands, so the section never drops out of the page or its translations.
  * `staleTr`: languages whose translation was made from an older Vietnamese text.
+ * `triedAt`: when each job last failed (ISO), for the once-a-day late retries.
  */
-type WorkItem = AddendumItem & { stale?: boolean; staleTr?: TranslatedLang[] };
+type WorkItem = AddendumItem & {
+  stale?: boolean;
+  staleTr?: TranslatedLang[];
+  triedAt?: { vi?: string; kinds?: string; tr?: Partial<Record<TranslatedLang, string>> };
+};
+
+/**
+ * May a job that failed `attempts` times, the last at `triedAt`, run now? Freely below MAX_ATTEMPTS, then
+ * once a day up to LATE_RETRIES more. A job given up before this rule (no `triedAt`) gets its late try now.
+ */
+export function mayRetry(attempts: number, triedAt: string | undefined, now: number): boolean {
+  if (attempts < MAX_ATTEMPTS) return true;
+  if (attempts >= MAX_ATTEMPTS + LATE_RETRIES) return false;
+  const at = triedAt ? Date.parse(triedAt) : NaN;
+  return !Number.isFinite(at) || now - at >= LATE_RETRY_MS;
+}
+
+/** Owner note for a give-up: the first one still has daily tries ahead, the last one does not. */
+const giveUpNote = (attempts: number) => (attempts === MAX_ATTEMPTS ? 'thử lại mỗi ngày' : attempts === MAX_ATTEMPTS + LATE_RETRIES ? 'hết lượt' : '');
 
 /** Stored digest: Riot's text and the writer version that wrote ours. */
 const signedDigest = (entries: MidPatchEntry[]) => `${digest(entries)}~w${WRITER_VERSION}`;
@@ -159,6 +184,7 @@ export function mergeObservedGroups(
       viAttempts: 0,
       kindsAttempts: 0,
       trAttempts: {},
+      triedAt: undefined,
       stale: Boolean(item.vi),
     });
   }
@@ -448,7 +474,7 @@ export interface AddendumStepResult {
 
 /** One Telegram line per job given up this run, so a section or language never goes missing silently. */
 export function formatGiveUpTelegram(gaveUp: readonly string[]): string {
-  return `<b>Bản vá nhỏ: bỏ cuộc sau ${MAX_ATTEMPTS} lần</b>\n${gaveUp.map((g) => `• ${esc(g)}`).join('\n')}\nRiot sửa ghi chú hoặc đổi WRITER_VERSION thì cron thử lại.`;
+  return `<b>Bản vá nhỏ: bỏ cuộc sau ${MAX_ATTEMPTS} lần</b>\n${gaveUp.map((g) => `• ${esc(g)}`).join('\n')}\nCron thử lại mỗi ngày một lần, tối đa ${LATE_RETRIES} ngày; Riot sửa ghi chú hoặc đổi WRITER_VERSION thì thử lại từ đầu.`;
 }
 
 /**
@@ -472,7 +498,8 @@ export async function runMidPatchAddendumStep(
   const result: AddendumStepResult = { written: [], translated: [], failed: [], gaveUp: [] };
   const en = run.observed.find((o) => o.locale === 'en-us');
   if (!en) return result;
-  const nowIso = new Date(opts.now ?? Date.now()).toISOString();
+  const now = opts.now ?? Date.now();
+  const nowIso = new Date(now).toISOString();
   const news = new Set(
     run.events.flatMap((e) => (e.kind === 'midpatch' && e.locale === 'en-us' ? [`${e.article.key}|${e.heading}`] : []))
   );
@@ -500,7 +527,7 @@ export async function runMidPatchAddendumStep(
     if (rateLimited) break;
     for (const item of [...row.items].sort((a, b) => b.seenAt.localeCompare(a.seenAt)) as WorkItem[]) {
       const id = `${slug}/${item.heading}`;
-      if ((!item.vi || item.stale) && item.viAttempts < MAX_ATTEMPTS && viBudget > 0) {
+      if ((!item.vi || item.stale) && mayRetry(item.viAttempts, item.triedAt?.vi, now) && viBudget > 0) {
         viBudget--;
         try {
           const vi = await writeAddendumVi(opts.llm, item);
@@ -525,12 +552,14 @@ export async function runMidPatchAddendumStep(
             break;
           }
           item.viAttempts++;
-          if (item.viAttempts >= MAX_ATTEMPTS) {
+          item.triedAt = { ...item.triedAt, vi: nowIso };
+          const note = giveUpNote(item.viAttempts);
+          if (note) {
             if (item.notify) {
               const article = { key: item.riotKey, title: item.riotTitle, url: item.riotUrl, path: '' };
               await opts.notify(formatMidPatchFallback(article, item.heading, item.entries)).catch(() => undefined);
               item.notify = false;
-            } else result.gaveUp.push(`vi ${id}${item.stale ? ' (giữ bản cũ)' : ''}: ${message.slice(0, 200)}`);
+            } else result.gaveUp.push(`vi ${id} (${[note, item.stale ? 'giữ bản cũ' : ''].filter(Boolean).join(', ')}): ${message.slice(0, 200)}`);
           }
         }
         await writeApiSnapshot(db, storeKey(slug), row);
@@ -539,7 +568,7 @@ export async function runMidPatchAddendumStep(
       // A rewrite is pending: the current text stays as it is until it lands (no reclassify, republish, retranslate)
       if (item.stale && item.viAttempts < MAX_ATTEMPTS) continue;
       // Buff / nerf per row, for the summary and badges (midpatch-overview.ts). Back-fills old sections too.
-      if (!item.kinds && (item.kindsAttempts ?? 0) < MAX_ATTEMPTS && kindsBudget > 0) {
+      if (!item.kinds && mayRetry(item.kindsAttempts ?? 0, item.triedAt?.kinds, now) && kindsBudget > 0) {
         kindsBudget--;
         try {
           item.kinds = await classifyAddendumKinds(opts.llm, item);
@@ -552,6 +581,7 @@ export async function runMidPatchAddendumStep(
             break;
           }
           item.kindsAttempts = (item.kindsAttempts ?? 0) + 1;
+          item.triedAt = { ...item.triedAt, kinds: nowIso };
         }
         await writeApiSnapshot(db, storeKey(slug), row);
       }
@@ -573,7 +603,7 @@ export async function runMidPatchAddendumStep(
       for (const lang of TRANSLATED_LANGS) {
         if (trBudget <= 0) break;
         const current = item.tr[lang] && !item.staleTr?.includes(lang);
-        if (current || (item.trAttempts[lang] ?? 0) >= MAX_ATTEMPTS) continue;
+        if (current || !mayRetry(item.trAttempts[lang] ?? 0, item.triedAt?.tr?.[lang], now)) continue;
         trBudget--;
         try {
           const out = await translateArticle(opts.llm, lang, {
@@ -595,7 +625,9 @@ export async function runMidPatchAddendumStep(
           }
           const tries = (item.trAttempts[lang] ?? 0) + 1;
           item.trAttempts[lang] = tries;
-          if (tries >= MAX_ATTEMPTS) result.gaveUp.push(`${lang} ${id}${item.tr[lang] ? ' (giữ bản cũ)' : ''}: ${message.slice(0, 200)}`);
+          item.triedAt = { ...item.triedAt, tr: { ...item.triedAt?.tr, [lang]: nowIso } };
+          const note = giveUpNote(tries);
+          if (note) result.gaveUp.push(`${lang} ${id} (${[note, item.tr[lang] ? 'giữ bản cũ' : ''].filter(Boolean).join(', ')}): ${message.slice(0, 200)}`);
         }
         await writeApiSnapshot(db, storeKey(slug), row);
       }

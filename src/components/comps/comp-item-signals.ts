@@ -23,27 +23,69 @@ export interface ItemUse {
 
 const canon = (id: string) => resolveCanonicalItemId(id);
 
-/** Item → how the comp's boards use it. Without live boards, the listed build counts as a 60% share. */
+/**
+ * Share given to an item of the listed build when the comp has no observed boards (bundled guide, owner
+ * pick before any ranked board). Below what a real core item scores (an S comp's main item sits on
+ * 0.64–0.93 of its analysed boards, GLOBAL 10/12/2026), so a guess never outranks observed boards.
+ */
+export const LISTED_BUILD_SHARE = 0.35;
+
+/**
+ * Boards behind `itemDeltas`: the analysed sample (newest ~2,000 boards), not `gamesSampled`, which the
+ * engine replaces with the recency-weighted season total (src/types/tft.ts `analysedBoards`). Dividing by
+ * the season total made every share ~0.01 and emptied the "Đồ đang có" filter (audit 10/12/2026 P0-3).
+ */
+export function itemShareBase(comp: Pick<MetaComp, 'analysedBoards' | 'gamesSampled'>): number {
+  return comp.analysedBoards ?? comp.gamesSampled ?? 0;
+}
+
+/**
+ * Fewest boards holding an item before its "Tốt lên / Tệ đi" row shows (comp-items-panel): one or two
+ * boards made "6.00 (−1.00)" rows (audit 10/12/2026 P2-1, VN2 Ionic Spark Shyvana had 3 analysed boards).
+ */
+export const ITEM_DELTA_MIN_GAMES = 20;
+
+/**
+ * Item → how the comp's boards use it. With observed boards only observed items count (a listed item
+ * missing from `itemDeltas` is rarer than all of them); without, the listed build counts at
+ * LISTED_BUILD_SHARE. A thin sample divides by ITEM_DELTA_MIN_GAMES instead of its own size: 4 of 4
+ * boards is not "every board" (a D comp with 4 analysed boards ranked "Cốt lõi" above the S comp
+ * built on the item, VN2 10/12/2026).
+ */
 export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
   const out = new Map<string, ItemUse>();
-  const total = comp.gamesSampled ?? 0;
-  if (comp.itemDeltas?.length && total > 0) {
-    for (const d of comp.itemDeltas) {
+  const total = itemShareBase(comp);
+  const observed = Boolean(comp.itemDeltas?.length) && total > 0;
+  if (observed) {
+    const base = Math.max(total, ITEM_DELTA_MIN_GAMES);
+    for (const d of comp.itemDeltas!) {
       out.set(canon(d.itemId), {
-        share: Math.min(1, d.games / total),
+        share: Math.min(1, d.games / base),
         avgPlace: d.avgPlace,
         placeDelta: d.placeDelta,
         games: d.games,
       });
     }
+    return out;
   }
   for (const u of comp.units) {
     for (const raw of u.items) {
       const id = canon(raw);
-      if (!out.has(id)) out.set(id, { share: 0.6, avgPlace: comp.avgPlace, placeDelta: 0, games: 0 });
+      if (!out.has(id)) out.set(id, { share: LISTED_BUILD_SHARE, avgPlace: comp.avgPlace, placeDelta: 0, games: 0 });
     }
   }
   return out;
+}
+
+/* ---------------- Món làm hạng thay đổi ---------------- */
+
+/** The item-delta rows worth showing: enough boards, |change| ≥ 0.05 places, the 5 biggest each way. */
+export function splitItemDeltas<T extends { games: number; placeDelta: number }>(rows: readonly T[]): { lift: T[]; drag: T[] } {
+  const sized = rows.filter((r) => r.games >= ITEM_DELTA_MIN_GAMES);
+  return {
+    lift: sized.filter((r) => r.placeDelta <= -0.05).sort((a, b) => a.placeDelta - b.placeDelta).slice(0, 5),
+    drag: sized.filter((r) => r.placeDelta >= 0.05).sort((a, b) => b.placeDelta - a.placeDelta).slice(0, 5),
+  };
 }
 
 /* ---------------- Chọn bài theo đồ ---------------- */
@@ -102,7 +144,9 @@ export function compItemFitScore(usage: Map<string, ItemUse>, picks: readonly st
       if (s >= 0.2 && !hits.includes(id)) hits.push(id);
     } else {
       const use = usage.get(id);
-      const s = use ? use.share + Math.max(0, -use.placeDelta) * 0.3 : 0;
+      // The "lifts the comp" bonus needs as many boards as a shown "Tốt lên" row (splitItemDeltas)
+      const lift = use && use.games >= ITEM_DELTA_MIN_GAMES ? Math.max(0, -use.placeDelta) * 0.3 : 0;
+      const s = use ? use.share + lift : 0;
       score += s;
       weight += 1;
       if (use && use.share >= 0.08 && !hits.includes(id)) hits.push(id);

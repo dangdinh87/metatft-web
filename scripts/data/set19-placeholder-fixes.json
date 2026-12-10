@@ -1,0 +1,65 @@
+{
+  "source": "PBE snapshot text (Blitz) with a lone \"?\" where the game client computes the value at run time",
+  "note": "No Riot text states these values: Data Dragon tft-item.json and tft-champion.json carry no descriptions, and the 19.1 patch notes do not mention them. The \"?\" is reworded away without inventing a number; the surrounding Riot sentence (\"Damage increases based on Stage\", the (AS) scaling token) is kept. Replace with Riot's number if one is published.",
+  "checkedAt": "2026-12-10",
+  "changes": [
+    {
+      "kind": "champion", "apiName": "DA_Jax19",
+      "text": [
+        { "field": "ability.descEn", "from": "reduced by ? for each enemy they pass through", "to": "reduced for each enemy they pass through" },
+        { "field": "ability.desc", "from": "giảm đi ? với mỗi kẻ địch tia đi xuyên qua", "to": "giảm đi với mỗi kẻ địch tia đi xuyên qua" }
+      ]
+    },
+    {
+      "kind": "champion", "apiName": "DA_Jinx19",
+      "text": [
+        { "field": "ability.descEn", "from": "Rapidly fire (AS) ? missiles at nearby enemies", "to": "Rapidly fire missiles at nearby enemies (more missiles with Attack Speed)" },
+        { "field": "ability.desc", "from": "Bắn nhanh ? tên lửa vào các kẻ địch xung quanh", "to": "Bắn nhanh tên lửa vào các kẻ địch xung quanh (số tên lửa tăng theo Tốc Độ Đánh)" }
+      ]
+    },
+    {
+      "kind": "item", "apiName": "DA_Artifact_AegisOfDawn",
+      "text": [
+        { "field": "descEn", "from": "heal ? of the holder's Armor", "to": "heal based on the holder's Armor" },
+        { "field": "desc", "from": "hồi máu bằng ? Giáp của chủ sở hữu", "to": "hồi máu dựa trên Giáp của chủ sở hữu" }
+      ]
+    },
+    {
+      "kind": "item", "apiName": "DA_Artifact_LichBane",
+      "text": [
+        { "field": "descEn", "from": "deals ? bonus magic damage", "to": "deals bonus magic damage" },
+        { "field": "desc", "from": "sẽ gây thêm ? sát thương phép", "to": "sẽ gây thêm sát thương phép" }
+      ]
+    },
+    {
+      "kind": "item", "apiName": "DA_Artifact_WitsEnd",
+      "text": [
+        { "field": "descEn", "from": "Attacks deal ? bonus magic damage.", "to": "Attacks deal bonus magic damage." },
+        { "field": "desc", "from": "Đòn đánh gây thêm ? sát thương phép.", "to": "Đòn đánh gây thêm sát thương phép." }
+      ]
+    },
+    {
+      "kind": "item", "apiName": "DA_Swiftstriker19_Emblem",
+      "text": [
+        { "field": "descEn", "from": "Attacks deal ? bonus true damage.", "to": "Attacks deal bonus true damage." },
+        { "field": "desc", "from": "Đòn đánh gây ? sát thương chuẩn cộng thêm.", "to": "Đòn đánh gây thêm sát thương chuẩn." }
+      ]
+    },
+    {
+      "kind": "item", "apiName": "DA_Heavenscale19_DangerousItem",
+      "text": [
+        { "field": "descEn", "from": "Reach Level 11 by gaining ? XP to enlighten The Beast", "to": "Reach Level 11 by gaining enough XP to enlighten The Beast" },
+        { "field": "desc", "from": "Đạt Cấp 11 bằng cách nhận ? XP để khai sáng Quái Thú", "to": "Đạt Cấp 11 bằng cách nhận đủ XP để khai sáng Quái Thú" }
+      ]
+    }
+  ],
+  "knownGaps": {
+    "championHpZero": {
+      "ids": ["DA_Locke19", "DA_Shyvana19", "DA_Sona19", "DA_Tibbers19"],
+      "reason": "PBE snapshot has Health 0. Data Dragon tft-champion.json has no stats and the 19.1 notes give no base Health for these units. Needs a Riot source (in-game tooltip) before a number goes in."
+    },
+    "itemBaseStats": {
+      "reason": "Data Dragon tft-item.json has only id, name and image: no base stats (effects). Completed items keep effects {} until a Riot source for the numbers is approved."
+    }
+  }
+}

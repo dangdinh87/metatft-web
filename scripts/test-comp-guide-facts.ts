@@ -138,3 +138,65 @@ test('level variants: a lineup that swaps in 4+ units is another comp', () => {
   assert.deepEqual(sameCompVariants(v).map((x) => x.units.at(-1)), ['I', 'Kai']);
   assert.deepEqual(sameCompVariants([]), []);
 });
+
+import { computeLevelBoards } from '../src/lib/clustering/level-boards';
+
+/** Pentakill Rock Kayle, Lv 9 (VN2 09/12): the most played board has Kayle; a rarer, luckier one does not */
+function kayleBoards() {
+  const core = ['Kayle', 'Olaf', 'Kennen', 'Sett', 'Mordekaiser', 'Yorick', 'Karthus', 'Poppy'];
+  const withKayle = [...core, 'Ahri'];
+  // 4 units away from withKayle: no Kayle, no Olaf, no Kennen, no Sett
+  const without = ['Mordekaiser', 'Yorick', 'Karthus', 'Poppy', 'Ahri', 'Jhin', 'Vladimir', 'Thresh', 'Galio'];
+  const b = (ids: string[], placement: number) => ({ level: 9, placement, units: ids.map((champId) => ({ champId, stars: 2 })) });
+  return [
+    ...Array.from({ length: 180 }, (_, i) => b(withKayle, 3 + (i % 4))), // avg 4.5
+    ...Array.from({ length: 55 }, (_, i) => b(without, 1 + (i % 3))), // avg 2.0
+  ];
+}
+
+/** Games-weighted share of the shown boards that hold every named unit */
+function namedShare(shown: Array<{ units: string[]; games: number }>, named: string[]): number {
+  const total = shown.reduce((s, v) => s + v.games, 0);
+  return total ? shown.filter((v) => named.every((id) => v.units.includes(id))).reduce((s, v) => s + v.games, 0) / total : 0;
+}
+
+test('level boards keep the most played lineup first; the comp\'s named unit is on ≥ 80% of the shown boards (P2-5)', () => {
+  const lv9 = computeLevelBoards(kayleBoards()).find((l) => l.level === 9)!;
+  assert.deepEqual(lv9.variants.map((v) => v.games), [180, 55], 'ordered by games, not by avg place');
+  const shown = sameCompVariants(lv9.variants);
+  assert.deepEqual(shown.map((v) => v.games), [180]);
+  assert.ok(namedShare(shown, ['Kayle']) >= 0.8);
+  // A payload stored before the fix (ordered by avg place) gives the same answer
+  const old = [...lv9.variants].sort((a, b) => a.avgPlace - b.avgPlace);
+  assert.equal(old[0].games, 55);
+  assert.deepEqual(sameCompVariants(old).map((v) => v.games), [180]);
+  assert.ok(namedShare(sameCompVariants(old, ['Kayle']), ['Kayle']) >= 0.8);
+});
+
+test('with the comp\'s named units, the reference is the most played board that has them', () => {
+  const v = [
+    { units: ['A', 'B', 'C', 'D', 'X', 'Y'], games: 90 },
+    { units: ['A', 'B', 'C', 'D', 'Kayle', 'Y'], games: 60 },
+    { units: ['A', 'B', 'C', 'D', 'X', 'Z'], games: 30 },
+  ];
+  // Without names: the 90-game board leads; the Kayle board is within 3 swaps so it stays
+  assert.deepEqual(sameCompVariants(v).map((x) => x.games), [90, 60, 30]);
+  // Named after Kayle: only boards with Kayle
+  const shown = sameCompVariants(v, ['Kayle']);
+  assert.deepEqual(shown.map((x) => x.games), [60]);
+  assert.ok(namedShare(shown, ['Kayle']) >= 0.8);
+  // Nobody plays the named unit at this level: the most played board as before
+  assert.deepEqual(sameCompVariants(v, ['Zed']).map((x) => x.games), [90, 60, 30]);
+});
+
+test('a level whose most played lineups all lack the named unit still shows the comp\'s own board', () => {
+  const b = (ids: string[], placement: number) => ({ level: 8, placement, units: ids.map((champId) => ({ champId, stars: 2 })) });
+  const boards = [
+    ...Array.from({ length: 50 }, () => b(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], 4)),
+    ...Array.from({ length: 40 }, () => b(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'I'], 4)),
+    ...Array.from({ length: 20 }, () => b(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'Kayle'], 4)),
+  ];
+  const lv8 = computeLevelBoards(boards, new Set(['Kayle'])).find((l) => l.level === 8)!;
+  assert.deepEqual(lv8.variants.map((v) => v.games), [50, 20]);
+  assert.ok(namedShare(sameCompVariants(lv8.variants, ['Kayle']), ['Kayle']) >= 0.8);
+});

@@ -54,8 +54,10 @@ function plain(value?: string) {
 export function getAcademyItemCatalog(rules: Pick<AcademyRules, 'setNumber' | 'patch'>): AcademyItemDefinition[] {
   const { setNumber, patch } = rules;
   const data = loadedSetBundle(setNumber)?.data;
-  if (setNumber !== reviewedArt.setNumber || patch !== reviewedArt.patch || !data || data.setNumber !== setNumber
-    || data.ddragonVersion !== CATALOG_VERSION || data.patchLabel.match(/\b\d+\.\d+[a-z]?\b/i)?.[0] !== patch) return [];
+  // Gated on the set (and the rules matching the reviewed art), not on the dataset's patch label or Data
+  // Dragon version: bumping those to 19.2 emptied Realistic Roll Down's items, like the roster (audit P1-9).
+  // Icons come from the reviewed art's own container version; items without a reviewed icon are skipped.
+  if (setNumber !== reviewedArt.setNumber || patch !== reviewedArt.patch || !data || data.setNumber !== setNumber) return [];
 
   const scope = { setNumber, patch };
   const catalog = data.items.flatMap((item): AcademyItemDefinition[] => {

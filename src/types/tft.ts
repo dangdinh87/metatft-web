@@ -392,7 +392,12 @@ export interface MetaSyncStatus {
   source: 'live-sqlite' | 'bootstrap';
   /** Ranked matches of the current set stored for this region (all time) — matchesSampled is the analysed window */
   matchesTotal?: number;
-  /** Days covered by the analysed window; null = whole set (not enough recent matches yet) */
+  /**
+   * Days behind the headline numbers (avg place, Top 4, tiers): 21 once the recency-weighted running
+   * totals have caught up (newer games weigh more: the weight halves every 3 days), with matchesSampled
+   * the games of those days; before that the 7-day board window. null = whole set (not enough recent
+   * matches yet). Detail blocks read a smaller sample of recent boards (analysedBoards).
+   */
   windowDays?: number | null;
   /** Ladder players (Master+) the crawler rotates through */
   ladderPlayers?: number;
@@ -403,6 +408,11 @@ export interface MetaSyncStatus {
    * crawler's roster. Rank brackets above it have no real games yet; the rank picker greys them out.
    */
   topRankLevel?: number;
+  /**
+   * /api/tft/comps only: when each rank bracket of this region last rebuilt (ISO, keys 'ALL', 'MASTER'…).
+   * The rank picker marks the stale ones (audit P1-6).
+   */
+  bracketBuiltAt?: Partial<Record<string, string>>;
 }
 
 export interface SavedComp {

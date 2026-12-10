@@ -16,6 +16,18 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /mascots/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# Set data icons (trait SVGs, emblem PNGs). Their names carry no hash, so a day like the folders above,
+# not immutable (they went out with max-age=0: ~50 revalidations per page view, audit P3-29).
+/tft/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Champion art is content-addressed (…/{build}/{sha256}.webp, src/lib/champion-assets/registry.ts): a file
+# never changes in place, so a year. Must stay below /art/*: rules that match together are merged, and the
+# "!" line drops /art/*'s value instead of joining the two into one header. A miss falls back to the
+# placeholder in ChampionImage, so a 404 kept by a browser shows the placeholder, not a broken image.
+/art/champion-assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 
 # Root icon set + manifest (stable URLs that directories / browsers probe)
 /favicon.ico

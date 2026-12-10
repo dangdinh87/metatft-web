@@ -17,10 +17,11 @@ import { getAcademyCompPreset } from '../../data/roll-academy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildRollAcademyLink } from '../../lib/seo/roll-academy-link';
-import type {
-  BoardUnit,
-  Champion,
-  MetaComp,
+import {
+  regionToUrlParam,
+  type BoardUnit,
+  type Champion,
+  type MetaComp,
 } from '../../types/tft';
 import { buildOgImageUrl, fetchMetaComps, retryWhenOnline } from '../../utils/apiClient';
 import { encodeBoardState, encodeRiotTeamCode } from '../../utils/boardCodec';
@@ -582,10 +583,13 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     const url = new URL(window.location.href);
     // The path already names the comp: a ?comp= copy only made the link twice as long
     url.searchParams.delete('comp');
+    // The shared link always names its server, VN2 included: opened abroad, the visitor's IP default
+    // (JP1, NA1…) must not swap in another server's numbers (audit 10/12/2026 P2-31)
+    url.searchParams.set('region', regionToUrlParam(region) ?? region);
     if (!(await copyText(url.toString()))) return;
     setLinkCopied(true);
     window.setTimeout(() => setLinkCopied(false), 2000);
-  }, [comp]);
+  }, [comp, region]);
 
   const localized = useMemo(
     () =>

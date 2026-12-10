@@ -4,6 +4,7 @@ import {
 import { DEFAULT_ARENA_ID, isArenaId } from '../../lib/roll-academy/arenas';
 import { comparisonKey, type buildReport } from '../../lib/roll-academy/report';
 import type { createSession } from '../../lib/roll-academy/engine';
+import { hashSeed } from '../../lib/roll-academy/seed';
 import { TACTICIANS, isTacticianId } from '../../lib/roll-academy/tacticians';
 import { isMusicTrackId, type MusicTrackId } from './academy-music';
 
@@ -183,7 +184,82 @@ export function readAcademyHistory(): HistoryEntry[] {
   return Array.isArray(stored) ? stored.filter(isHistoryEntry).slice(0, HISTORY_LIMIT) : [];
 }
 
+const RECORDS_KEY = 'metatft:roll-academy:records:v1';
+/** Distinct challenges remembered; the oldest-touched record goes first. Each record is ~100 bytes. */
+const RECORDS_LIMIT = 300;
+
+/**
+ * Best score per challenge (same rules, any seed), kept apart from the 20-run history so a record survives
+ * twenty other runs. `before` is the best prior to the run `runId`, so the report of that run can still
+ * say "new record" after the record was written.
+ */
+export interface AcademyRecord {
+  /** Short hash of the comparison key (the full key can be kilobytes). */
+  key: string;
+  version: string;
+  best: number;
+  date: number;
+  runId: string;
+  before: number | null;
+}
+
+/** 64-bit hash of a comparison key, as two base-36 halves. */
+export function recordKey(comparison: string): string {
+  return `${hashSeed(comparison).toString(36)}.${hashSeed(`${comparison}#`).toString(36)}`;
+}
+
+function isAcademyRecord(value: unknown): value is AcademyRecord {
+  const entry = record(value);
+  return Boolean(entry)
+    && typeof entry!.key === 'string' && entry!.key.length <= 40
+    && typeof entry!.version === 'string' && entry!.version.length <= 80
+    && typeof entry!.best === 'number' && Number.isFinite(entry!.best)
+    && typeof entry!.date === 'number' && Number.isFinite(entry!.date)
+    && typeof entry!.runId === 'string' && entry!.runId.length <= 120
+    && (entry!.before === null || (typeof entry!.before === 'number' && Number.isFinite(entry!.before)));
+}
+
+export function readAcademyRecords(): AcademyRecord[] {
+  const stored = readStorage(RECORDS_KEY);
+  return Array.isArray(stored) ? stored.filter(isAcademyRecord).slice(0, RECORDS_LIMIT) : [];
+}
+
+/** Pure: folds one scored run into the records (most recently played first). Unscored runs change nothing. */
+export function foldAcademyRecord(
+  records: readonly AcademyRecord[],
+  run: { comparison: string; version: string; score: number | null; runId: string; date: number },
+): AcademyRecord[] {
+  if (run.score === null) return [...records];
+  const key = recordKey(run.comparison);
+  const found = records.find((entry) => entry.key === key && entry.version === run.version);
+  // Storing the same run twice keeps the best it was measured against
+  const before = found ? (found.runId === run.runId ? found.before : found.best) : null;
+  const best = Math.max(run.score, before ?? -Infinity);
+  const next: AcademyRecord = {
+    key, version: run.version, best, runId: run.runId, before,
+    date: found && found.runId !== run.runId && found.best >= run.score ? found.date : run.date,
+  };
+  return [next, ...records.filter((entry) => entry !== found)].slice(0, RECORDS_LIMIT);
+}
+
+/** The stored record for a challenge under these rules, if any. */
+export function findAcademyRecord(records: readonly AcademyRecord[], comparison: string, version: string): AcademyRecord | undefined {
+  const key = recordKey(comparison);
+  return records.find((entry) => entry.key === key && entry.version === version);
+}
+
+/** Best score on this challenge before the run `runId`; the overall best when `runId` is not the run that set the record. */
+export function bestBeforeRun(records: readonly AcademyRecord[], comparison: string, version: string, runId?: string): number | null {
+  const found = findAcademyRecord(records, comparison, version);
+  if (!found) return null;
+  return runId !== undefined && found.runId === runId ? found.before : found.best;
+}
+
 export function recordAcademySession(id: string, session: Session, report: Report): HistoryEntry[] {
+  const comparison = comparisonKey(session.scenario);
+  writeStorage(RECORDS_KEY, foldAcademyRecord(readAcademyRecords(), {
+    comparison, version: session.rules.version, score: report.score, runId: id, date: Date.now(),
+  }));
   const entries = readAcademyHistory();
   const entry: HistoryEntry = {
     id,
@@ -195,7 +271,7 @@ export function recordAcademySession(id: string, session: Session, report: Repor
     completionPct: report.completionPct,
     rolls: report.rolls,
     // Compare runs by their rules, not the random seed (a fresh seed per start would never match)
-    comparison: comparisonKey(session.scenario),
+    comparison,
   };
   const next = [entry, ...entries.filter((stored) => stored.id !== id)].slice(0, HISTORY_LIMIT);
   writeStorage(HISTORY_KEY, next);

@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { dailyDate, dailyEndsAt } from '../../lib/roll-academy/scenarios';
 import type { AcademyRules, TrainingScenario } from '../../lib/roll-academy/types';
 import { AcademyArtwork } from './AcademyArtwork';
 import { DailyPill } from './challenge-pills';
 import { useAcademyNames } from './academy-display';
-
-const DAY_MS = 86_400_000;
-
-export const utcDay = (time = Date.now()) => new Date(time).toISOString().slice(0, 10);
 
 function clock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -21,11 +18,11 @@ function DailyCountdown({ day, onRollover }: { day: string; onRollover: () => vo
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNow(Date.now());
-      if (utcDay() !== day) onRollover();
+      if (dailyDate() !== day) onRollover();
     }, 1000);
     return () => window.clearInterval(timer);
   }, [day, onRollover]);
-  const next = Date.parse(`${day}T00:00:00Z`) + DAY_MS;
+  const next = dailyEndsAt(day);
   return (
     <span className="ra-hero-timer" role="timer">
       {tx('Next challenge in', 'Thử thách mới sau')} <b className="font-mono-num">{clock(next - now)}</b>
@@ -44,8 +41,9 @@ export function DailyHero({ day, scenario, rules, best, disabled, onPlay, onRoll
   onRollover: () => void;
 }) {
   const name = useAcademyNames();
-  const { lang } = useLanguage();
-  const names = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(scenario.targetIds.map(name));
+  // UI locale, not the content language: /ko shows English champion names but must join them in Korean
+  const { locale } = useLanguage();
+  const names = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(scenario.targetIds.map(name));
   const [, month, date] = day.split('-');
   return (
     <section className="ra-hero" aria-label={tx('Daily challenge', 'Thử thách ngày')}>

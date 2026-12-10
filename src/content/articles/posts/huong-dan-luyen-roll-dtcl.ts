@@ -40,7 +40,7 @@ Bấm một thẻ trên trang Luyện roll để mở bảng thiết lập: đ�
 | Lên 9 tìm 5 vàng | 9 | 60 | 45 giây | 2 tướng 5 vàng, 1 sao | Khó |
 | Tranh bài | 8 | 50 | 45 giây | 1 tướng 4 vàng, 2 sao, 2 bot cùng săn | Vừa |
 | Phản xạ | 5 | 50 | 30 giây | 2 tướng 1 vàng, 1 sao, shop tự đổi | Vừa |
-| Thử thách ngày | 8 | 50 | 45 giây | 3 tướng 4 vàng, mỗi tướng 2 sao | Vừa |
+| Thử thách ngày | 8 | 50 | 45 giây | 3 tướng 4 vàng, mỗi tướng 1 bản | Vừa |
 
 Ba số cần nhớ trước khi đọc các ví dụ: một tướng 2 sao cần **3 bản**, 3 sao cần **9 bản**, và bể tướng có 30 bản mỗi tướng 1 vàng, 25 tướng 2 vàng, 18 tướng 3 vàng, 10 tướng 4 vàng, 9 tướng 5 vàng. Danh sách tập hiện có 62 tướng: 14 tướng 1 vàng, 13 tướng 2 vàng, 14 tướng 3 vàng, 13 tướng 4 vàng và 8 tướng 5 vàng.
 
@@ -50,7 +50,7 @@ Bạn vào với 50 vàng ở cấp 8 và phải dồn vàng roll trong một l�
 
 ### Ví dụ: cấp 8, 50 vàng, tìm Ahri và Jhin 2★
 
-Gom đủ cả hai là 6 bản tướng 4 vàng, tức 24 vàng mua, còn 26 vàng cho khoảng 13 lần roll. Ở cấp 8 mỗi ô shop có 30% ra tướng 4 vàng. Với 13 tướng 4 vàng, một ô ra đúng Ahri chỉ khoảng 30% ÷ 13 ≈ 2,3%, và một trong hai tướng ra ở mỗi lần roll khoảng 21%. Tính ra 13 lần roll cho bạn trung bình khoảng 3 bản, tức một nửa mục tiêu. Vì vậy **hoàn thành 100% là chuyện hiếm**, và điểm số không đòi hỏi điều đó. Điểm chỉ hỏi: những bản đã hiện ra và mua được, bạn có mua không?
+Gom đủ cả hai là 6 bản tướng 4 vàng, tức 24 vàng mua, còn 26 vàng cho khoảng 13 lần roll. Ở cấp 8 mỗi ô shop có 30% ra tướng 4 vàng. Với 13 tướng 4 vàng, một ô ra đúng Ahri chỉ khoảng 30% ÷ 13 ≈ 2,3%, và một trong hai tướng ra ở mỗi lần roll khoảng 21%. Tính ra 13 lần roll cho bạn trung bình khoảng 3 bản, tức một nửa mục tiêu. Vì vậy **hoàn thành 100% là chuyện hiếm**, và điểm số không đòi hỏi điều đó: phần còn thiếu chỉ trừ tối đa 15 điểm. Phần lớn điểm hỏi: những bản đã hiện ra và mua được, bạn có mua không?
 
 Cách chơi một lượt:
 
@@ -128,13 +128,13 @@ Cách chơi:
 
 ## Thử thách ngày
 
-Mỗi ngày có **một đề chung cho mọi người**, đổi lúc 00:00 giờ UTC (7 giờ sáng giờ Việt Nam). Banner đầu trang Luyện roll hiện đề, đồng hồ đếm ngược tới đề mới và điểm cao nhất của bạn hôm nay. Bạn chơi lại bao nhiêu lần tùy ý.
+Mỗi ngày có **một đề chung cho mọi người**, đổi lúc 00:00 giờ Việt Nam. Banner đầu trang Luyện roll hiện đề, đồng hồ đếm ngược tới đề mới và điểm cao nhất của bạn hôm nay. Bạn chơi lại bao nhiêu lần tùy ý.
 
-### Ví dụ: cấp 8, 50 vàng, 3 tướng 4 vàng mỗi tướng 2★
+### Ví dụ: cấp 8, 50 vàng, mỗi tướng trong 3 tướng 4 vàng 1 bản
 
-Đề ngày cho 3 tướng 4 vàng khác nhau, mỗi tướng cần 2 sao, tức 9 bản. Với 50 vàng bạn chỉ có khoảng 7 lần roll sau khi trừ tiền mua. Trung bình đủ cho khoảng 2 đến 3 bản, nên đừng nhắm vào hoàn thành. Lobby ở chế độ này là lobby động: cả bảy bot đều roll theo thời gian, và một bot cố tình săn tướng của bạn.
+Đề ngày cho 3 tướng 4 vàng khác nhau, mỗi tướng cần **1 bản**. Mua đủ ba bản tốn 12 vàng, còn 38 vàng cho khoảng 19 lần roll. Ở cấp 8, một ô shop ra đúng một tướng 4 vàng cho trước chỉ khoảng 2,3%, nên mỗi lần roll có chừng 30% thấy ít nhất một trong ba tướng. Lobby ở chế độ này là lobby động: cả bảy bot đều roll theo thời gian, và một bot cố tình săn tướng của bạn. Một người chơi không bỏ sót bản nào vẫn chỉ xong đề khoảng 2 ngày trong 3, vì có ngày shop không ra đủ.
 
-Vậy đề ngày đo gì? Vẫn là điều đo ở các thử thách khác: bạn có bắt hết những bản mua được không, trong lúc bể bị bot rút dần. Khi ba tướng cùng hiện ra mà vàng chỉ đủ mua hai, ưu tiên tướng đã có sẵn bản hoặc gần lên sao nhất. Vì ai cũng chơi cùng một đề, bạn dễ so điểm với bạn bè, và mỗi ngày một lượt là cách đều đặn nhất để giữ tay.
+Vậy đề ngày đo gì? Vẫn là điều đo ở các thử thách khác: bạn có bắt hết những bản mua được không, trong lúc bể bị bot rút dần. Thấy tướng nào thì mua ngay, rồi roll tiếp tới khi đủ ba hoặc hết vàng: hết giờ khi còn vàng mà chưa xong là bị trừ điểm. Vì ai cũng chơi cùng một đề, bạn dễ so điểm với bạn bè, và mỗi ngày một lượt là cách đều đặn nhất để giữ tay.
 
 ## Roll thực chiến: roll, nhặt cầu và lắp đồ
 
@@ -208,13 +208,18 @@ Mỗi lượt bắt đầu từ 100 điểm, rồi trừ ba thứ:
 | C | 50 trở lên |
 | D | dưới 50 |
 
-Điểm chấm **quyết định, không chấm may rủi**. Phần hoàn thành (bạn đủ bao nhiêu bản) hiện riêng trong lịch sử để bạn so, nhưng không ảnh hưởng hạng.
+Điểm chấm **chủ yếu là quyết định của bạn**, ít phụ thuộc may rủi. Có hai khoản trừ theo kết quả, trừ thử thách Phản xạ:
+
+- **Chưa đủ mục tiêu**: trừ tối đa 15 điểm, theo phần còn thiếu (thiếu hết thì trừ đủ 15).
+- **Hết lượt khi chưa xong mà vẫn còn vàng đủ roll**: trừ tối đa 30 điểm, theo tỉ lệ vàng còn lại so với vàng lúc bắt đầu. Mua 1 tướng rồi đứng im không thể ra hạng S.
+
+Một lượt roll gọn, tiêu hết vàng mà vẫn hụt do shop xấu thì vẫn có thể đạt S.
 
 ### Sáu ô thống kê
 
 - **Tỷ lệ bắt tướng**: trong các lần mục tiêu mua được, bạn mua bao nhiêu phần trăm.
 - **Phản xạ**: trung vị thời gian từ lúc mục tiêu hiện ra đến lúc bạn mua.
-- **Lượt roll** và **Vàng đã tiêu**.
+- **Lượt roll** (chỉ tính lần bạn tự bấm roll; ở Phản xạ, lần shop tự đổi không tính) và **Vàng đã tiêu**.
 - **Lãi mất**: số vàng lãi mỗi vòng bạn mất so với lúc bắt đầu. Bắt đầu 50 vàng (5 lãi), kết thúc 24 vàng (2 lãi) thì mất 3.
 - **Để trôi**: số lần mục tiêu mua được mà bạn không mua.
 
@@ -232,7 +237,7 @@ Màn kết quả chọn tối đa 3 dòng nặng nhất, mỗi dòng kèm một 
 | Tụt mốc lãi | Vàng tụt dưới mốc lãi lúc bắt đầu mà mục tiêu vẫn chưa đủ | Shop xấu thì dừng roll ở mốc lãi |
 | Hết giờ còn vàng | Hết giờ khi chưa xong mà còn ít nhất 2 vàng | Còn vàng thì cứ roll tiếp |
 
-Sau mỗi lượt, kết quả được so với điểm cao nhất trước đó của **cùng thử thách và cùng thiết lập**: lần đầu, ngang kỷ lục, hoặc kỷ lục mới. Lịch sử 20 lượt gần nhất nằm ngay trên thiết bị của bạn, MetaTFT không gửi đi đâu.
+Sau mỗi lượt, kết quả được so với điểm cao nhất trước đó của **cùng thử thách và cùng thiết lập**: lần đầu, ngang kỷ lục, hoặc kỷ lục mới. Kỷ lục được lưu riêng cho từng thử thách, nên không mất khi lịch sử 20 lượt gần nhất trôi đi. Cả hai nằm ngay trên thiết bị của bạn, MetaTFT không gửi đi đâu.
 
 ## Mẹo tập cho nhanh tiến bộ
 

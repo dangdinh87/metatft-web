@@ -131,3 +131,95 @@ test('a state write that keeps failing stops the tick and says so', async () => 
   assert.deepEqual(calls, [], 'nothing rebuilt when even the start mark cannot be saved');
   assert.match(t.failed.join(' '), /rebuild-state: not saved/);
 });
+
+test('a failing rebuild backs off 30 min → 2 h → 6 h → 24 h, kept in the stored state (P1-6)', async () => {
+  const MIN = 60_000;
+  let now = 600 * HOUR;
+  const db = fakeDb({ 'rebuild-state': { 'VN2|ALL': now - 2 * HOUR } });
+  // Only the default list fails; the other brackets (never built here) just rebuild
+  const fails = async (_r: string, bracket: string) => {
+    if (bracket === 'ALL') throw new Error('D1_ERROR: D1 DB is overloaded.');
+  };
+  const state = () => JSON.parse(db.snap.get('rebuild-state')!);
+  const tick = (at: number) => runRebuildSchedule(db, ['VN2'] as never[], at, fails, fast);
+
+  await tick(now);
+  assert.equal(state()['retry:VN2|ALL'], 30 * MIN);
+  assert.equal(state()['fails:VN2|ALL'], 1);
+  assert.equal(state()['since:VN2|ALL'], now);
+  for (const [wait, next] of [[30 * MIN, 2 * HOUR], [2 * HOUR, 6 * HOUR], [6 * HOUR, 24 * HOUR], [24 * HOUR, 24 * HOUR]]) {
+    // one minute before the wait ends: not tried
+    const early = await tick(now + wait - MIN);
+    assert.deepEqual(early.failed, []);
+    now += wait;
+    const t = await tick(now);
+    assert.match(t.failed[0], /VN2\|ALL/);
+    assert.equal(state()['retry:VN2|ALL'], next);
+  }
+  assert.equal(state()['fails:VN2|ALL'], 5);
+  // a success clears the whole failure record
+  await runRebuildSchedule(db, ['VN2'] as never[], now + 25 * HOUR, async () => undefined, fast);
+  for (const f of ['fail', 'err', 'retry', 'fails', 'since']) assert.equal(state()[`${f}:VN2|ALL`], undefined, f);
+});
+
+test('a failing key is not re-run at once on a D1 overload (each try of a 17 s scan counts)', async () => {
+  const now = 700 * HOUR;
+  const db = fakeDb({ 'rebuild-state': { 'VN2|ALL': now - 5 * HOUR, 'fail:VN2|ALL': now - 3 * HOUR, 'fails:VN2|ALL': 2, 'retry:VN2|ALL': 2 * HOUR } });
+  let tries = 0;
+  await runRebuildSchedule(db, ['VN2'] as never[], now, async (_r: string, bracket: string) => {
+    if (bracket !== 'ALL') return;
+    tries += 1;
+    throw new Error('D1_ERROR: D1 DB is overloaded.');
+  }, fast);
+  assert.equal(tries, 1);
+});
+
+test('a key that never rebuilt and keeps failing no longer heads every tick (GLOBAL|GRANDMASTER, 03–10/12)', async () => {
+  const now = 800 * HOUR;
+  // Every other bracket is a day old; GLOBAL|GRANDMASTER has no success, only an old failure
+  const initial: Record<string, number | string> = {
+    'VN2|ALL': now - 10 * 60_000,
+    'GLOBAL|ALL': now - 10 * 60_000,
+    'fail:GLOBAL|GRANDMASTER': now - 3 * HOUR,
+    'err:GLOBAL|GRANDMASTER': 'D1_ERROR: D1 DB is overloaded.',
+  };
+  const brackets = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
+  for (const r of ['VN2', 'GLOBAL']) for (const b of brackets) if (`${r}|${b}` !== 'GLOBAL|GRANDMASTER') initial[`${r}|${b}`] = now - 30 * HOUR;
+  const db = fakeDb({ 'rebuild-state': initial });
+  const calls: string[] = [];
+  const t = await runRebuildSchedule(db, ['VN2', 'GLOBAL'] as never[], now, async (r: string, b: string) => {
+    calls.push(`${r}|${b}`);
+  }, fast);
+  // Oldest-first alone picked it (age "since 1970") ahead of the 30-hour-old brackets on every tick
+  assert.equal(calls.length, 1);
+  assert.notEqual(calls[0], 'GLOBAL|GRANDMASTER');
+  assert.match(calls[0], /^(VN2|GLOBAL)\|/);
+  assert.ok(t.done.includes(calls[0]));
+  // ...and it is reported, with its error, even though it is not a default tier list
+  assert.ok(t.stale.some((s) => s.startsWith('GLOBAL|GRANDMASTER never rebuilt') && s.includes('overloaded')), t.stale.join('\n'));
+});
+
+test('a key failing for over a day is reported; a fresh failure of a built key is not', async () => {
+  const now = 900 * HOUR;
+  const db = fakeDb({
+    'rebuild-state': {
+      'VN2|ALL': now - 10 * 60_000,
+      'VN2|MASTER': now - 50 * HOUR,
+      'since:VN2|MASTER': now - 26 * HOUR,
+      'fail:VN2|MASTER': now - 2 * HOUR,
+      'fails:VN2|MASTER': 4,
+      'retry:VN2|MASTER': 24 * HOUR,
+      'err:VN2|MASTER': 'D1_ERROR: D1 DB is overloaded.',
+      'VN2|DIAMOND': now - 26 * HOUR,
+      'since:VN2|DIAMOND': now - 1 * HOUR,
+      'fail:VN2|DIAMOND': now - 1 * HOUR,
+      'fails:VN2|DIAMOND': 1,
+      'retry:VN2|DIAMOND': 2 * HOUR,
+    },
+  });
+  const t = await runRebuildSchedule(db, ['VN2'] as never[], now, async () => undefined, fast);
+  const master = t.stale.find((s) => s.startsWith('VN2|MASTER'));
+  assert.ok(master, t.stale.join('\n'));
+  assert.match(master!, /rebuild stuck: failing 26h, 4 tries in a row, next try in ~22h — D1_ERROR/);
+  assert.ok(!t.stale.some((s) => s.startsWith('VN2|DIAMOND')));
+});

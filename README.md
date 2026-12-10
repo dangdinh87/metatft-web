@@ -33,6 +33,8 @@ Sửa trong `.env.local`. Mọi biến đều không bắt buộc:
 | `RIOT_API_KEY` | Tra người chơi, bảng xếp hạng, thu thập trận để thống kê | Tướng, trang bị, lõi và team builder vẫn chạy (dữ liệu có sẵn trong `src/data`). Thống kê trận và tra cứu người chơi sẽ trống |
 | `GEMINI_API_KEY`, `CF_AIG_*` | Chatbot trợ lý, phân tích AI | Tắt các tính năng AI |
 | `TELEGRAM_*` | Nhận báo lỗi từ nút 🚩 | Không gửi báo lỗi |
+| `VIETAPI_KEY` (`VIETAPI_CHAT_MODEL` tuỳ chọn) | Dự phòng của Choncc sau Workers AI, và của cron tin tức | Choncc dự phòng bằng Gemini như trước |
+| `CHATLOG_SALT` | Muối băm mã cuộc chat Choncc và lượt thích /bai-di. Trên Worker: `npx wrangler secret put CHATLOG_SALT` | Dùng `ADMIN_SYNC_TOKEN` như trước |
 
 Key Riot dành cho dev lấy miễn phí tại https://developer.riotgames.com và **hết hạn sau 24 giờ**.
 
@@ -44,6 +46,8 @@ Database local `data/metatft.db` tự tạo đủ bảng ở lần chạy đầu
 |---|---|
 | `npm run dev` | Chạy local |
 | `npm run check` | Typecheck (app + Worker), ESLint, build. Chạy trước khi mở PR |
+| `npm run test:all` | Mọi bộ `test:*`. CI chạy lệnh này trước khi deploy: một bộ đỏ là main không lên production |
+| `node scripts/extract-tx-phrases.mjs --missing <ko\|ja\|zh-tw\|th\|id\|pt-br\|es>` | Câu `tx()` chưa có bản dịch. Thêm bằng `--build <thư mục {locale}.json>`; thiếu là `test:phrasebook` đỏ và CI chặn deploy |
 | `npm run sync-data` | Lấy lại dữ liệu game từ CommunityDragon |
 
 ## Cấu trúc

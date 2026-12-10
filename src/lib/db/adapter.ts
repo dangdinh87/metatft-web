@@ -16,12 +16,20 @@ export interface DbStatement {
   params?: DbParam[];
 }
 
+/**
+ * Statements one `batch()` call commits as a single transaction. D1 runs each `d1.batch()` as one SQL
+ * transaction; CloudflareD1Adapter.batch sends longer lists as several calls of this size, so a list
+ * longer than this is NOT all-or-nothing: a failure part way leaves the earlier chunks committed.
+ */
+export const MAX_ATOMIC_BATCH = 80;
+
 export interface DbAdapter {
   readonly kind: 'node-sqlite' | 'cloudflare-d1';
   ensureInitialized(): Promise<void>;
   queryAll<T = Record<string, unknown>>(sql: string, params?: DbParam[]): Promise<T[]>;
   queryFirst<T = Record<string, unknown>>(sql: string, params?: DbParam[]): Promise<T | null>;
   execute(sql: string, params?: DbParam[]): Promise<{ changes: number }>;
+  /** Atomic only up to MAX_ATOMIC_BATCH statements (see there) */
   batch(statements: DbStatement[]): Promise<void>;
 }
 

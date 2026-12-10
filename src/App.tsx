@@ -22,7 +22,8 @@ import { tx } from './lib/i18n/tx';
 import { useLanguage } from './lib/i18n/LanguageContext';
 import { PageSkeleton } from './components/common/page-skeletons';
 import { DelayedReveal, LoadingStatus } from './components/primitives/loading-states';
-import { readVisitorCountry, regionForCountry } from './lib/geo/visitor-geo';
+import { readVisitorCountry } from './lib/geo/visitor-geo';
+import { defaultRegionForVisitor } from './lib/geo/ip-locale-redirect';
 import { DEFAULT_URL_REGION, regionFromUrlParam, regionToUrlParam, toServerRegion, type BoardUnit, type RegionCode, type StatsRegion } from './types/tft';
 import { decodeBoardState } from './utils/boardCodec';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -161,9 +162,10 @@ function regionForVisitor(): StatsRegion {
   } catch {
     // storage blocked: fall back to the IP guess
   }
-  const country = readVisitorCountry();
-  // Unknown visitor (no cookie, bots): the site's home server, which is also the link without ?region=
-  return country ? regionForCountry(country) : 'VN2';
+  // Unknown visitor (no cookie, bots): the site's home server, which is also the link without ?region=.
+  // A Vietnamese reader abroad keeps VN2 (ip-locale-redirect.ts, audit P2-31)
+  const languages = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
+  return defaultRegionForVisitor(readVisitorCountry(), languages, navigator.userAgent);
 }
 
 function saveRegionChoice(region: StatsRegion): void {
@@ -847,7 +849,7 @@ export function App() {
         onOpenCommandPalette={() => setCmdOpen(true)}
       />
 
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-3 sm:px-5 py-4">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-[1280px] w-full mx-auto px-3 sm:px-5 py-4 outline-none">
         <ErrorBoundary
           key={
             detailRoute

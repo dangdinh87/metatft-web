@@ -1,5 +1,7 @@
 /**
- * Gemini `streamGenerateContent` client (fallback provider behind Workers AI).
+ * Gemini `streamGenerateContent` client: the chat's fallback behind Workers AI only when VIETAPI_KEY is
+ * not set (assistant-api-handlers.ts). On the free tier Google may use the content for training and
+ * requires a paid tier for EEA/UK users, so VietAPI takes its place whenever it can (audit P2-26).
  *
  * Free-tier keys get ~20 requests/day PER MODEL, so the chain spreads load over several models;
  * a model that returns 429/quota (or hangs) is benched until Google says it is back

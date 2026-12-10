@@ -14,7 +14,7 @@ import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CheckIcon, CopyIcon } from '../common/ui-icons';
 import { TftSegmented } from '../primitives/TftSegmented';
-import { placeVariant, sortUnitsCarryFirst, traitLine } from '../comps/comp-detail-data';
+import { compNamedUnits, placeVariant, sortUnitsCarryFirst, traitLine } from '../comps/comp-detail-data';
 import { SectionHead } from './detail-ui';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 
@@ -37,9 +37,11 @@ export const CompLevelBoardsSection: React.FC<{
 
   const boards = useMemo(() => {
     if (!stat) return [];
-    const first = new Set(stat.variants[0]?.units ?? []);
-    // A lineup swapping in 4+ units is another comp that landed in this cluster: not a variant of this one
-    return sameCompVariants(stat.variants).map((v, i) => {
+    // A lineup swapping in 4+ units is another comp that landed in this cluster: not a variant of this one.
+    // Most played first, with the units the comp is named after (P2-5); "+ added" is against the first shown
+    const shown = sameCompVariants(stat.variants, compNamedUnits(comp));
+    const first = new Set(shown[0]?.units ?? []);
+    return shown.map((v, i) => {
       const units = sortUnitsCarryFirst(placeVariant(comp, v), carryId);
       const added = i > 0 ? v.units.filter((id) => !first.has(id)) : [];
       // Two names, then "+N": five swaps is another board, the list would only push the buttons away

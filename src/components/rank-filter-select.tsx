@@ -38,6 +38,8 @@ export interface RankFilterSelectProps {
    * Brackets above it have no games at that rank yet: shown greyed out as "none yet".
    */
   maxLevel?: number;
+  /** Brackets whose numbers stopped rebuilding (stale-tier-build.ts): marked "old data" in the menu (P1-6) */
+  staleRanks?: ReadonlySet<string>;
 }
 
 /** RANK_LEVEL of the lowest tier in a picker bracket ("Diamond+" → Diamond); 0 for all ranks */
@@ -46,7 +48,7 @@ function bracketLevel(rank: RankFilter): number {
 }
 
 /** Rank bracket picker that sits in a page's filter bar (comps, stats explorer). */
-export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, disabled, maxLevel }) => {
+export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, disabled, maxLevel, staleRanks }) => {
   const { t } = useLanguage();
   const [busy, markBusy] = useBusyUntilDataLands();
   const current: RankFilter =
@@ -95,6 +97,9 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
               )}
               <span>{label}</span>
               {isLocked && <span className="text-[12px] text-[#848B98]">{tx('none yet', 'chưa có')}</span>}
+              {!isLocked && staleRanks?.has(rank) && (
+                <span className="text-[12px] text-[#848B98]">{tx('old data', 'số liệu cũ')}</span>
+              )}
             </span>
           ),
           disabled: isLocked,

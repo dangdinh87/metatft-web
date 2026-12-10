@@ -49,6 +49,39 @@ export function previousBest(
 /** Slowest first purchase of a target worth coaching, in ms. */
 export const SLOW_FIRST_BUY_MS = 1_500;
 
+/**
+ * Score points a roll-down loses for the part of the goal left unmet (all of it at 0% completion).
+ * Small on purpose: a clean roll-down that spends everything and still misses is bad luck, not bad play.
+ */
+export const INCOMPLETE_PENALTY = 15;
+/** Score points lost for ending short of the goal with all the starting gold unspent (scaled by the share left). */
+export const WASTED_GOLD_PENALTY = 30;
+
+/**
+ * Gold a round may keep without it counting as unspent: the interest line it started above, in a reroll
+ * (slow roll) round only. That is the line the "interest" coaching tells the player to hold ("Shop xấu thì
+ * dừng roll ở mốc lãi"), so following the advice must not cost score. Roll-down rounds (rolldown, fast 9,
+ * contested, daily) are about spending the gold: no line, and no interest advice (coachingFindings).
+ * Starting on or under the line (50 gold) leaves nothing to roll above it, so nothing is reserved either:
+ * buying one unit and stopping is never "holding interest".
+ */
+export function interestReserve(state: Session): number {
+  if (state.scenario.mode !== 'reroll') return 0;
+  const step = (state.rules.economy ?? SET19_ECONOMY).interestStepGold;
+  const line = interestFor(state.scenario.gold, state.rules) * step;
+  return state.scenario.gold - line >= state.rules.refreshCost ? line : 0;
+}
+
+/**
+ * Gold left unspent above the interest reserve when the round ended short of the goal, with enough for
+ * another roll. Reaction rounds never spend gold on rolls.
+ */
+function goldLeftOnTable(state: Session, completed: boolean): number {
+  if (state.scenario.mode === 'reaction' || completed) return 0;
+  const spare = state.player.gold - interestReserve(state);
+  return spare >= state.rules.refreshCost ? spare : 0;
+}
+
 function buildItemReport(state: Session) {
   const items = state.items;
   if (!items) return undefined;
@@ -105,13 +138,19 @@ export function buildReport(state: Session) {
     };
   });
   const achieved = targets.reduce((total, target) => total + Math.min(goalCopies, target.ownedCopies), 0);
+  const completion = achieved / (goalCopies * targets.length);
+  const completed = targets.every(target => target.ownedCopies >= goalCopies);
   const actionable = metrics.scoredTargetsBought + metrics.targetsMissed;
   const resourceFailures = metrics.benchFullAttempts + metrics.insufficientGoldAttempts;
+  const wastedGold = goldLeftOnTable(state, completed);
+  const rollsForGoal = scenario.mode !== 'reaction';
   const score = actionable + metrics.wrongPurchases + resourceFailures === 0 ? null : Math.max(0, Math.round(
     100
     - 50 * metrics.targetsMissed / Math.max(1, actionable)
     - Math.min(30, 10 * metrics.wrongPurchases)
-    - Math.min(20, 5 * resourceFailures),
+    - Math.min(20, 5 * resourceFailures)
+    - (rollsForGoal ? INCOMPLETE_PENALTY * (1 - completion) : 0)
+    - Math.min(WASTED_GOLD_PENALTY, WASTED_GOLD_PENALTY * wastedGold / Math.max(1, scenario.gold - interestReserve(state))),
   ));
   const reactionTimes = metrics.reactionTimesMs;
   const items = buildItemReport(state);
@@ -139,8 +178,10 @@ export function buildReport(state: Session) {
     hitRatePct: actionable === 0 ? null : Math.round(100 * metrics.scoredTargetsBought / actionable),
     /** Round income given up: interest on the starting gold minus interest on what is left. */
     interestLost: Math.max(0, interestFor(scenario.gold, state.rules) - interestFor(state.player.gold, state.rules)),
-    completionPct: Math.round(100 * achieved / (goalCopies * targets.length)),
-    completed: targets.every(target => target.ownedCopies >= goalCopies),
+    completionPct: Math.round(100 * completion),
+    completed,
+    /** Gold still unspent above the interest reserve when the round ended short of the goal (0 when the goal was met). */
+    wastedGold,
     contestingOpponents: state.opponents.filter(opponent => opponent.archetype === 'contester').length,
     targets,
     timeline: state.timeline,
@@ -180,14 +221,17 @@ export function coachingFindings(state: Session, report: Report, limit = 3): Fin
   if (report.benchFullAttempts > 0) out.push({ kind: 'bench', count: report.benchFullAttempts, weight: 25 + 5 * report.benchFullAttempts });
   if (report.insufficientGoldAttempts > 0) out.push({ kind: 'broke', count: report.insufficientGoldAttempts, weight: 15 + 5 * report.insufficientGoldAttempts });
   if (state.scenario.mode !== 'reaction' && !report.completed) {
+    // "Keep rolling, you had gold" and "stop rolling at the interest mark" contradict each other: when the
+    // round ran out with gold unspent, only the first one is true advice. Both agree with the score: idle
+    // gold is the gold the score counts as wasted, and the interest line is only advised where the score
+    // lets the player keep it (interestReserve: reroll rounds started above the line).
+    const idle = report.finishReason === 'timer' && report.wastedGold > 0;
+    if (idle) out.push({ kind: 'idle', gold: report.wastedGold, weight: 28 });
     const startInterest = interestFor(state.scenario.gold, state.rules);
     const drop = state.timeline.find(event => interestFor(event.gold, state.rules) < startInterest);
-    if (drop && report.interestLost > 0) {
+    if (!idle && interestReserve(state) > 0 && drop && report.interestLost > 0) {
       const step = (state.rules.economy ?? SET19_ECONOMY).interestStepGold;
       out.push({ kind: 'interest', gold: report.interestLost, belowGold: startInterest * step, atMs: drop.t, weight: 22 });
-    }
-    if (report.finishReason === 'timer' && report.goldRemaining >= state.rules.refreshCost) {
-      out.push({ kind: 'idle', gold: report.goldRemaining, weight: 28 });
     }
   }
   return out.sort((a, b) => b.weight - a.weight).slice(0, limit);

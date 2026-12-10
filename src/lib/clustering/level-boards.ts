@@ -24,7 +24,11 @@ export interface LevelBoardStat {
   share: number;
   games: number;
   avgPlace: number;
-  /** Most common exact lineups at this level (≥ MIN_VARIANT_GAMES boards), best-played first */
+  /**
+   * Most common exact lineups at this level (≥ MIN_VARIANT_GAMES boards), most played first. (They were
+   * re-sorted by avg place, and the UI took the first as the reference board: Pentakill Rock Kayle at
+   * Lv 9 showed a 55-game board without Kayle and hid the 180-game one with him; audit 10/12/2026 P2-5.)
+   */
   variants: LevelBoardVariant[];
 }
 
@@ -43,7 +47,14 @@ export const MAX_VARIANTS_PER_LEVEL = 2;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function computeLevelBoards(boards: ReadonlyArray<LevelBoardInput>): LevelBoardStat[] {
+/**
+ * `namedUnits`: units the comp is named after. When none of a level's most played lineups has all of them,
+ * the most played lineup that does takes the last (or a free) slot, so the level shows a board of this comp.
+ */
+export function computeLevelBoards(
+  boards: ReadonlyArray<LevelBoardInput>,
+  namedUnits: ReadonlySet<string> = new Set()
+): LevelBoardStat[] {
   if (boards.length === 0) return [];
   const byLevel = new Map<number, LevelBoardInput[]>();
   for (const b of boards) {
@@ -80,10 +91,17 @@ export function computeLevelBoards(boards: ReadonlyArray<LevelBoardInput>): Leve
       lineups.set(key, entry);
     }
 
-    const variants = [...lineups.values()]
+    const qualified = [...lineups.values()]
       .filter((l) => l.places.length >= MIN_VARIANT_GAMES)
-      .sort((a, b) => b.places.length - a.places.length)
-      .slice(0, MAX_VARIANTS_PER_LEVEL)
+      .sort((a, b) => b.places.length - a.places.length);
+    const picked = qualified.slice(0, MAX_VARIANTS_PER_LEVEL);
+    const hasNamed = (l: { units: string[] }) => [...namedUnits].every((id) => l.units.includes(id));
+    if (namedUnits.size > 0 && picked.length > 0 && !picked.some(hasNamed)) {
+      const named = qualified.find(hasNamed);
+      if (named && picked.length < MAX_VARIANTS_PER_LEVEL) picked.push(named);
+      else if (named) picked[picked.length - 1] = named;
+    }
+    const variants = picked
       .map((l) => {
         const units = [...l.units].sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0) || a.localeCompare(b));
         return {
@@ -94,7 +112,7 @@ export function computeLevelBoards(boards: ReadonlyArray<LevelBoardInput>): Leve
           share: round1((l.places.length / boards.length) * 100),
         };
       })
-      .sort((a, b) => a.avgPlace - b.avgPlace);
+      .sort((a, b) => b.games - a.games);
 
     out.push({
       level,

@@ -1,6 +1,6 @@
 {
   "source": "Riot Data Dragon 16.23.1 (tft-augments.json: vi_VN, en_US, ko_KR, ja_JP, zh_TW, th_TH, id_ID, pt_BR, es_MX)",
-  "checkedAt": "2026-12-08",
+  "checkedAt": "2026-12-10",
   "augments": {
     "DA_GainGold": {
       "mergeFrom": "DA_KnowledgeDownloadII",
@@ -166,68 +166,193 @@
         "pt-br": "Itens de Pandora III",
         "es": "Objetos de Pandora III"
       }
+    },
+    "DA_VIPAccess": {
+      "aliasOf": "DA_BlindBox",
+      "name": "Hộp Mù",
+      "nameEn": "Blind Box",
+      "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 5 vàng.",
+      "descEn": "Gain a random Gold Augment, but lose 5 gold.",
+      "locales": {
+        "ko": "무작위 상자",
+        "ja": "ブラインドボックス",
+        "zh-tw": "盲盒",
+        "th": "Blind Box",
+        "pt-br": "Caixa Misteriosa",
+        "es": "Caja Sorpresa"
+      }
+    },
+    "DA_VIPAccessPlus": {
+      "aliasOf": "DA_BlindBoxPlus",
+      "name": "Hộp Mù",
+      "nameEn": "Blind Box",
+      "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 8 vàng.",
+      "descEn": "Gain a random Gold Augment, but lose 8 gold.",
+      "locales": {
+        "ko": "무작위 상자",
+        "ja": "ブラインドボックス",
+        "zh-tw": "盲盒",
+        "th": "Blind Box",
+        "pt-br": "Caixa Misteriosa",
+        "es": "Caja Sorpresa"
+      }
+    },
+    "DA_VIPAccessPlusPlus": {
+      "aliasOf": "DA_BlindBoxPlusPlus",
+      "name": "Hộp Mù",
+      "nameEn": "Blind Box",
+      "desc": "Nhận 1 Nâng Cấp Vàng ngẫu nhiên, nhưng mất 14 vàng.",
+      "descEn": "Gain a random Gold Augment, but lose 14 gold.",
+      "locales": {
+        "ko": "무작위 상자",
+        "ja": "ブラインドボックス",
+        "zh-tw": "盲盒",
+        "th": "Blind Box",
+        "pt-br": "Caixa Misteriosa",
+        "es": "Caja Sorpresa"
+      }
+    },
+    "DA_VIPAccessII": {
+      "aliasOf": "DA_BlindBoxII",
+      "name": "Túi Mù II",
+      "nameEn": "Blind Box II",
+      "desc": "Nhận 1 Nâng Cấp Kim Cương ngẫu nhiên, nhưng mất 8 vàng.",
+      "descEn": "Gain a random Prismatic Augment, but lose 8 gold.",
+      "locales": {
+        "ko": "무작위 상자 II",
+        "ja": "ブラインドボックス II",
+        "zh-tw": "盲盒II",
+        "th": "Blind Box II",
+        "pt-br": "Caixa Misteriosa II",
+        "es": "Caja Sorpresa II"
+      }
+    },
+    "DA_VIPAccessIIPlus": {
+      "aliasOf": "DA_BlindBoxIIPlus",
+      "name": "Hộp Mù II",
+      "nameEn": "Blind Box II",
+      "desc": "Nhận 1 Nâng Cấp Kim Cương ngẫu nhiên, nhưng mất 12 vàng.",
+      "descEn": "Gain a random Prismatic Augment, but lose 12 gold.",
+      "locales": {
+        "ko": "무작위 상자 II",
+        "ja": "ブラインドボックス II",
+        "zh-tw": "盲盒II",
+        "th": "Blind Box II",
+        "pt-br": "Caixa Misteriosa II",
+        "es": "Caja Sorpresa II"
+      }
+    },
+    "DA_BundleOShrooms": {
+      "aliasOf": "DA_BundleOShroomsGold",
+      "name": "Bó Nấm II",
+      "nameEn": "Bundle o' Shrooms II",
+      "desc": "Nhận 11 nấm, mỗi cây cho 1 lượt đổi, 2 XP hoặc 3 Máu Linh Thú.\n\nNấm có một tỉ lệ nhỏ trở nên KHỔNG LỒ và cho gấp đôi chiến lợi phẩm.",
+      "descEn": "Gain 11 mushrooms, which each grant either 1 reroll, 2 XP, or 3 Tactician Health.\n\nMushrooms have a small chance to be HUGE and grant double loot.",
+      "locales": {
+        "ko": "버섯 한 다발 II",
+        "ja": "どっさりキノコ II",
+        "zh-tw": "蘑菇大禮包II",
+        "th": "Bundle o' Shrooms II",
+        "pt-br": "Pacote de Cogumelos II",
+        "es": "Paquete de Hongos II"
+      }
+    },
+    "DA_Steamroll": {
+      "aliasOf": "DA_KeepingTempo",
+      "name": "Giữ Nhịp",
+      "nameEn": "Keeping Tempo",
+      "desc": "Sau khi thắng giao tranh người chơi, nhận một lượt đổi Cửa Hàng miễn phí.",
+      "descEn": "After winning player combat, gain a free Shop reroll.",
+      "locales": {
+        "ko": "템포 유지",
+        "ja": "テンポキープ",
+        "zh-tw": "掌握節拍",
+        "th": "Keeping Tempo",
+        "pt-br": "Mantendo o Andamento",
+        "es": "Mantener el ritmo"
+      }
+    },
+    "DA_KnowledgeDownload": {
+      "aliasOf": "DA_KnowledgeDownloadI",
+      "name": "Tải Xuống Tri Thức",
+      "nameEn": "Knowledge Download",
+      "desc": "Nhận 20 XP.",
+      "descEn": "Gain 20 XP.",
+      "locales": {
+        "ko": "지식 다운로드",
+        "ja": "知識のダウンロード",
+        "zh-tw": "下載知識",
+        "th": "Knowledge Download",
+        "pt-br": "Download de Conhecimento",
+        "es": "Descarga de conocimiento"
+      }
+    },
+    "DA_DangerousDuet": {
+      "aliasOf": "DA_StrangeDuet",
+      "name": "Song Ca Kỳ Lạ",
+      "nameEn": "Strange Duet",
+      "desc": "Đồng minh bắt đầu giao tranh tách biệt theo cặp nhận 3% Chống Chịu và 5% Khuếch Đại Sát Thương.",
+      "descEn": "Allies that start combat isolated in pairs gain 3% Durability and 5% Damage Amp.",
+      "locales": {
+        "ko": "기묘한 이중주",
+        "ja": "奇妙なデュエット",
+        "zh-tw": "奇異二重唱",
+        "th": "Strange Duet",
+        "pt-br": "Dueto Estranho",
+        "es": "Dúo Extraño"
+      }
+    },
+    "DA_DangerousDuetII": {
+      "aliasOf": "DA_StrangeDuetII",
+      "name": "Song Ca Kỳ Lạ II",
+      "nameEn": "Strange Duet II",
+      "desc": "Đồng minh bắt đầu giao tranh tách biệt theo cặp nhận 5% Chống Chịu và 8% Khuếch Đại Sát Thương.",
+      "descEn": "Allies that start combat isolated in pairs gain 5% Durability and 8% Damage Amp.",
+      "locales": {
+        "ko": "기묘한 이중주 II",
+        "ja": "奇妙なデュエット II",
+        "zh-tw": "奇異二重唱II",
+        "th": "Strange Duet II",
+        "pt-br": "Dueto Estranho II",
+        "es": "Dúo Extraño II"
+      }
+    },
+    "DA_DangerousDuetIII": {
+      "aliasOf": "DA_StrangeDuetIII",
+      "name": "Song Ca Kỳ Lạ III",
+      "nameEn": "Strange Duet III",
+      "desc": "Đồng minh bắt đầu giao tranh tách biệt theo cặp nhận 8% Chống Chịu và 14% Khuếch Đại Sát Thương.",
+      "descEn": "Allies that start combat isolated in pairs gain 8% Durability and 14% Damage Amp.",
+      "locales": {
+        "ko": "기묘한 이중주 III",
+        "ja": "奇妙なデュエット III",
+        "zh-tw": "奇異二重唱III",
+        "th": "Strange Duet III",
+        "pt-br": "Dueto Estranho III",
+        "es": "Dúo Extraño III"
+      }
     }
   },
   "augmentsNotInGame": [
     {
-      "apiName": "DA_BlindBox",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_BlindBoxPlus",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_BlindBoxPlusPlus",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_BlindBoxII",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_BlindBoxIIPlus",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
       "apiName": "DA_BundleOShroomsSilver",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_BundleOShroomsGold",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_KeepingTempo",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_KnowledgeDownloadI",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_StrangeDuet",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_StrangeDuetII",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
-    },
-    {
-      "apiName": "DA_StrangeDuetIII",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+      "nameEn": "Bundle o' Shrooms",
+      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
     },
     {
       "apiName": "DA_GainGoldPlus",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+      "nameEn": "Gain 28 Gold",
+      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
     },
     {
       "apiName": "DA_FamilyHeirlooms",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+      "nameEn": "Family Heirlooms",
+      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
     },
     {
       "apiName": "DA_PartnersUnited_III",
-      "reason": "not in Data Dragon 16.23.1 nor the PBE 19.1.0 client tables"
+      "nameEn": "Partners United III",
+      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
     }
   ]
 }

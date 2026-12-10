@@ -11,7 +11,9 @@ import { champById } from '../../data/gameData';
 import { namesByKind } from './midpatch-article';
 import type { ChangeKind } from './midpatch-overview';
 
-const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+// Curly quotes folded like normalizeName (article-translator.ts, not imported: it pulls in the translator):
+// a section that copies Riot's "Kai’Sa" still finds Kai'Sa (audit P0-4)
+const norm = (s: string) => s.trim().toLowerCase().replace(/[\u2018\u2019\u02BC\u2032]/g, "'").replace(/\s+/g, ' ');
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function championIndex(): Map<string, string> {

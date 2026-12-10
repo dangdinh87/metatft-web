@@ -511,20 +511,83 @@ function observedOgStats(comp: MetaComp): OgStats | null {
 /** Patch number shown on cards when none is passed, taken from the active dataset label. */
 const DEFAULT_OG_PATCH = tftData.patchLabel.match(/\d+\.\d+/)?.[0] ?? `${tftData.setNumber}.1`;
 
+/**
+ * Share links put free text on a branded card and in the page preview (`?title=`, audit P3-3). It is kept
+ * only on the card of a board the link really carries (a valid `build`), cleaned of control characters and
+ * cut to OG_TITLE_MAX characters: `/?comp=x&title=<anything, any length>` was a ready-made phishing preview.
+ */
+export const OG_TITLE_MAX = 60;
+/** Longest `build` read: a 12-unit board with three items each encodes to ~1,200 characters */
+export const OG_BUILD_MAX = 2048;
+const OG_COMP_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const OG_TIERS: readonly TierRank[] = ['S+', 'S', 'A', 'B', 'C', 'D'];
+
+/** Units of a share link's `build` (board code or Riot Team Planner code); [] when it is not a valid board. */
+function decodeShareBuild(build: string | null | undefined): BoardUnit[] {
+  if (!build || build.length > OG_BUILD_MAX) return [];
+  const board = decodeBoardState(build);
+  return board.length > 0 ? board : decodeRiotTeamCode(build);
+}
+
+/** Control, zero-width and bidi-override characters: they hide or reorder text in a link preview */
+function isHiddenChar(cp: number): boolean {
+  return cp < 0x20 || (cp >= 0x7f && cp <= 0x9f) || (cp >= 0x200b && cp <= 0x200f) || (cp >= 0x2028 && cp <= 0x202e) || (cp >= 0x2066 && cp <= 0x2069);
+}
+
+function cleanOgTitle(title: string | null | undefined): string | undefined {
+  const clean = Array.from(String(title ?? ''), (ch) => (isHiddenChar(ch.codePointAt(0) ?? 0) ? ' ' : ch))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // By code point, so a cut never splits an emoji or a surrogate pair
+  return clean ? Array.from(clean).slice(0, OG_TITLE_MAX).join('').trim() : undefined;
+}
+
+/** A tier letter the card can draw, else undefined (the comp's own tier is used). */
+export function acceptedOgTier(tier: string | null | undefined): TierRank | undefined {
+  const up = String(tier ?? '').trim().toUpperCase();
+  return (OG_TIERS as readonly string[]).includes(up) ? (up as TierRank) : undefined;
+}
+
+/**
+ * The share parameters a card or a share page actually uses, normalized: a malformed comp id, a build that
+ * is not a board and a title without a valid build are dropped. Edge cache keys are built from this, so
+ * junk variants of a link render (and are stored) once.
+ */
+export function normalizeOgShareParams(raw: {
+  compId?: string | null;
+  build?: string | null;
+  title?: string | null;
+}): { compId?: string; build?: string; title?: string } {
+  const compId = String(raw.compId ?? '').trim();
+  const build = String(raw.build ?? '').trim();
+  const validBuild = decodeShareBuild(build).length > 0;
+  const title = validBuild ? cleanOgTitle(raw.title) : undefined;
+  return {
+    ...(OG_COMP_ID_RE.test(compId) ? { compId } : {}),
+    ...(validBuild ? { build } : {}),
+    ...(title ? { title } : {}),
+  };
+}
+
 export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
   const lang = params.lang === 'en' ? 'en' : 'vi';
   const region = (params.region || 'VN2').toUpperCase();
   const patch = params.patch || DEFAULT_OG_PATCH;
   const pool = params.compsPool && params.compsPool.length > 0 ? params.compsPool : META_COMPS;
+  const decoded = decodeShareBuild(params.build);
+  // Free text only rides on a card for a real board (P3-3); every other card names the comp itself
+  const customTitle = decoded.length > 0 ? cleanOgTitle(params.title) : undefined;
+  const tier = acceptedOgTier(params.tier);
 
   if (params.compId) {
     const hit = pool.find((c) => c.id === params.compId) || META_COMPS.find((c) => c.id === params.compId);
     if (hit) {
       const en = localizeCompEnglishFields(hit);
       return {
-        title: params.title || (lang === 'en' ? en.nameEn : hit.name),
+        title: customTitle || (lang === 'en' ? en.nameEn : hit.name),
         subtitle: params.subtitle || (lang === 'en' ? en.subtitleEn : hit.subtitle),
-        tier: (params.tier?.toUpperCase() as TierRank) || hit.tier,
+        tier: tier || hit.tier,
         stats: observedOgStats(hit),
         region,
         patch,
@@ -535,10 +598,6 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
   }
 
   if (params.build) {
-    const decoded =
-      decodeBoardState(params.build).length > 0
-        ? decodeBoardState(params.build)
-        : decodeRiotTeamCode(params.build);
     if (decoded.length > 0) {
       const syns = calculateSynergies(decoded).filter((s) => s.style > 0);
       const traitLine = syns
@@ -547,7 +606,7 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
         .join(' • ');
       return {
         title:
-          params.title ||
+          customTitle ||
           (lang === 'en'
             ? `Custom Set ${tftData.setNumber} Tactical Lineup`
             : `Đội Hình Tùy Chỉnh Mùa ${tftData.setNumber}`),
@@ -557,7 +616,7 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
           (lang === 'en'
             ? `MetaTFT Team Builder • Set ${tftData.setNumber}`
             : `Công Cụ Xếp Bài MetaTFT • Mùa ${tftData.setNumber}`),
-        tier: (params.tier?.toUpperCase() as TierRank) || 'S',
+        tier: tier || 'S',
         // A custom build has no ranked sample of its own
         stats: null,
         region,
@@ -571,13 +630,13 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
   const fallbackComp = pool[0] || META_COMPS[0];
   const en = localizeCompEnglishFields(fallbackComp);
   return {
-    title: params.title || (lang === 'en' ? en.nameEn : fallbackComp.name),
+    title: customTitle || (lang === 'en' ? en.nameEn : fallbackComp.name),
     subtitle:
       params.subtitle ||
       (lang === 'en'
         ? `${en.subtitleEn} • Set ${tftData.setNumber} Challenger Meta`
         : `${fallbackComp.subtitle} • Phân Tích Meta Thách Đấu Mùa ${tftData.setNumber}`),
-    tier: (params.tier?.toUpperCase() as TierRank) || fallbackComp.tier,
+    tier: tier || fallbackComp.tier,
     stats: observedOgStats(fallbackComp),
     region,
     patch,
@@ -1101,6 +1160,8 @@ export async function ensureResvgWasmInitialized(customWasmSource?: unknown): Pr
   return wasmLoadPromise;
 }
 
+const OG_REGIONS: readonly string[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
+
 export function injectDynamicOgMeta(
   html: string,
   requestUrl: string,
@@ -1113,21 +1174,27 @@ export function injectDynamicOgMeta(
     return html;
   }
 
-  const compId = urlObj.searchParams.get('comp') || urlObj.searchParams.get('compId') || '';
-  const build = urlObj.searchParams.get('build') || '';
-  if (!compId && !build) {
+  const rawCompId = urlObj.searchParams.get('comp') || urlObj.searchParams.get('compId') || '';
+  const rawBuild = urlObj.searchParams.get('build') || '';
+  if (!rawCompId && !rawBuild) {
     return html;
   }
 
-  const rawTitle = urlObj.searchParams.get('title') || undefined;
-  const rawRegion = (urlObj.searchParams.get('region') || 'VN2').toUpperCase();
-  const region = rawRegion === 'ALL' ? 'GLOBAL' : rawRegion;
+  // Title only with a valid build, ≤ OG_TITLE_MAX characters (audit P3-3)
+  const share = normalizeOgShareParams({
+    compId: rawCompId,
+    build: rawBuild,
+    title: urlObj.searchParams.get('title'),
+  });
+  // A known server only: the region is printed in the description
+  const rawRegion = (urlObj.searchParams.get('region') || 'VN2').trim().toUpperCase();
+  const region = rawRegion === 'ALL' || rawRegion === 'GLOBAL' ? 'GLOBAL' : OG_REGIONS.includes(rawRegion) ? rawRegion : 'VN2';
   const lang = urlObj.searchParams.get('lang') === 'en' ? 'en' : 'vi';
 
   const model = resolveOgCardModel({
-    compId: compId || undefined,
-    build: build || undefined,
-    title: rawTitle,
+    compId: share.compId,
+    build: share.build,
+    title: share.title,
     region,
     lang,
     compsPool,

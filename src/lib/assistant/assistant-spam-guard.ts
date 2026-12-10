@@ -45,6 +45,11 @@ const REPORT_WINDOWS: Array<[string, number, number]> = [
   ['10min', 8, 10 * MIN],
 ];
 const REPORT_DAILY_MAX = 30;
+/**
+ * Reports a day from everyone together (per isolate), so a botnet of IPs cannot flood the Telegram
+ * chat the cron alerts share (audit P3-2). Real traffic is a handful a day.
+ */
+export const REPORT_GLOBAL_DAILY_MAX = 50;
 
 /** Case/space/punctuation-insensitive fingerprint so "Ahri lên đồ gì??" == "ahri  lên đồ gì". */
 function fingerprint(text: string): string {
@@ -68,6 +73,11 @@ async function edgeAllows(edge: EdgeRateLimiter | undefined, key: string): Promi
 
 /** Call once per chat request, before any model work. `question` is the latest user message. */
 export async function checkChatSpam(ip: string, question: string, edge?: EdgeRateLimiter): Promise<SpamVerdict> {
+  // First: a repeated question is refused on its own and uses up none of the reader's other limits, so
+  // every other question still goes through (audit P3-19; the widget blocks only that question)
+  const dup = limiter.hit(`chat:dup:${ip}:${fingerprint(question)}`, DUPLICATE_MAX, DUPLICATE_WINDOW);
+  if (dup) return { ok: false, reason: 'duplicate', retryAfter: dup };
+
   if (!(await edgeAllows(edge, `chat:${ip}`))) return { ok: false, reason: 'rate', retryAfter: 60 };
 
   for (const [suffix, max, windowMs] of CHAT_WINDOWS) {
@@ -76,9 +86,6 @@ export async function checkChatSpam(ip: string, question: string, edge?: EdgeRat
   }
   const daily = limiter.hit(`chat:day:${ip}`, CHAT_DAILY_MAX, DAY);
   if (daily) return { ok: false, reason: 'daily', retryAfter: daily };
-
-  const dup = limiter.hit(`chat:dup:${ip}:${fingerprint(question)}`, DUPLICATE_MAX, DUPLICATE_WINDOW);
-  if (dup) return { ok: false, reason: 'duplicate', retryAfter: dup };
 
   const global = limiter.hit('chat:global', CHAT_GLOBAL_PER_MIN, MIN);
   if (global) return { ok: false, reason: 'busy', retryAfter: global };
@@ -96,5 +103,8 @@ export async function checkReportSpam(ip: string, signature: string, edge?: Edge
   if (daily) return { ok: false, reason: 'daily', retryAfter: daily };
   const dup = limiter.hit(`report:dup:${ip}:${fingerprint(signature)}`, 1, HOUR);
   if (dup) return { ok: false, reason: 'duplicate', retryAfter: dup };
+  // Last, so a duplicate or a per-IP refusal never uses up the shared allowance
+  const global = limiter.hit('report:global:day', REPORT_GLOBAL_DAILY_MAX, DAY);
+  if (global) return { ok: false, reason: 'busy', retryAfter: global };
   return { ok: true };
 }

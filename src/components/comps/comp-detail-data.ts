@@ -18,6 +18,7 @@ import type {
   PlaystyleTag,
 } from '../../types/tft';
 import { parseLevelPlan } from '../../lib/comp-level-plan';
+import { ITEM_DELTA_MIN_GAMES } from './comp-item-signals';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import {
   capAdditionsFromLevelBoards,
@@ -204,11 +205,29 @@ export function buildUnitBisCombos(comp: MetaComp, unit: BoardUnit): ItemComboSt
   return out;
 }
 
-/** Observed per-item placement deltas for the comp. Empty when the sample has none. */
+/**
+ * Boards an item needs in the comp's detail sample before its "with this item" placement is shown as a
+ * lift or a drag. Without it, Ionic Spark Shyvana (VN2: 164 headline games, 3 detail boards) showed
+ * "Cung Xanh 6.00 (−1.00)" from a single game (audit 10/12/2026 P2-1). One threshold, shared with the
+ * panel's better/worse lists (comp-item-signals.ts).
+ */
+export { ITEM_DELTA_MIN_GAMES };
+
+/**
+ * Boards behind the detail blocks (item deltas, builds, stars, level boards): the newest-boards sample of
+ * the last rebuild, not `gamesSampled` (the recency-weighted headline total, often far larger). Label the
+ * blocks with it ("từ N ván gần nhất"), never with gamesSampled.
+ */
+export function detailSampleSize(comp: Pick<MetaComp, 'analysedBoards' | 'gamesSampled'>): number {
+  return comp.analysedBoards ?? comp.gamesSampled ?? 0;
+}
+
+/** Observed per-item placement deltas for the comp, each from at least ITEM_DELTA_MIN_GAMES boards. Empty when the sample has none. */
 export function buildCompItemDeltas(
   comp: MetaComp
 ): Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }> {
-  return hasObservedSample(comp) ? (comp.itemDeltas ?? []).slice(0, 8) : [];
+  if (!hasObservedSample(comp)) return [];
+  return (comp.itemDeltas ?? []).filter((d) => d.games >= ITEM_DELTA_MIN_GAMES).slice(0, 8);
 }
 
 /** Lineup order everywhere: the primary carry first, then units holding more items, then higher cost. */
@@ -239,6 +258,14 @@ function unitsNamedInTitle(comp: MetaComp, units: BoardUnit[]): Set<string> {
     if (titles.some((t) => titleNamesChampion(t, champ?.name) || titleNamesChampion(t, champ?.nameEn))) named.add(u.champId);
   }
   return named;
+}
+
+/**
+ * The comp's title units among its lineup, for `sameCompVariants(stat.variants, compNamedUnits(comp))`:
+ * the level boards then take the most played board that has them as the reference (audit P2-5).
+ */
+export function compNamedUnits(comp: MetaComp): string[] {
+  return [...unitsNamedInTitle(comp, comp.units)];
 }
 
 /**

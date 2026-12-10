@@ -245,7 +245,7 @@ export const SiteFooter: React.FC = () => {
   const infoLinks: FooterLink[] = [
     {
       href: href({ tab: 'comps', detail: null, news: { slug: 'huong-dan-su-dung-metatft' } }),
-      label: tx('How to use MetaTFT', 'Hướng dẫn sử dụng'),
+      label: tx('How to use MetaTFT.cc', 'Hướng dẫn sử dụng'),
     },
     { href: href({ tab: 'comps', detail: null, faq: true }), label: tx('FAQ', 'Câu hỏi thường gặp') },
     { href: `${legalHref}#privacy`, label: tx('Privacy policy', 'Chính sách bảo mật') },
@@ -334,6 +334,8 @@ export const SiteFooter: React.FC = () => {
         <div className="pt-4 pb-28 sm:pb-6 text-[11px] leading-relaxed text-[#848B98]">
           <p className="max-w-[900px]">
             © {new Date().getFullYear()} MetaTFT.cc ·{' '}
+            {/* Brand disambiguation (audit P2-27): readers looking for metatft.com land here */}
+            {tx('An independent site, not affiliated with metatft.com.', 'Trang độc lập, không liên quan tới metatft.com.')}{' '}
             {tx(
               "MetaTFT.cc isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
               'MetaTFT.cc không được Riot Games bảo trợ và không phản ánh quan điểm hay ý kiến của Riot Games hoặc bất kỳ ai tham gia chính thức vào việc sản xuất hay quản lý các sản phẩm của Riot Games. Riot Games và mọi tài sản liên quan là nhãn hiệu hoặc nhãn hiệu đã đăng ký của Riot Games, Inc.'
