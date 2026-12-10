@@ -173,6 +173,8 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
           <GameHeart className="w-5 h-5" />
         </motion.span>
       </span>
+      {/* "Uy tín" (Định 10/12/2026): the like reads as vouching that the comp works */}
+      <span className="relative text-[13px] font-semibold leading-4">{tx('Legit', 'Uy tín')}</span>
       {/* Count rolls: the new number slides up into place */}
       <span className="relative inline-flex h-4 overflow-hidden font-display-num text-[16px] font-semibold leading-4 tabular-nums">
         <AnimatePresence mode="popLayout" initial={false}>
