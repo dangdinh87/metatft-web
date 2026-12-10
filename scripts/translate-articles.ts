@@ -1,13 +1,17 @@
-// Translates the hand-written Vietnamese /news articles into every other site language with Gemini
-// (src/lib/articles/article-translator.ts checks each result), writing:
+// Translates the hand-written Vietnamese /news articles into every other site language with Claude Code on the Max plan
+// (`claude -p`, no API bill), Gemini (free key) if Claude fails; src/lib/articles/article-translator.ts checks each result.
+// The paid Workers AI model is only used with --paid-fallback (10/12/2026: a Gemini failure silently sent one article in
+// 7 languages to DeepSeek on Workers AI, 19 k neurons). Writes:
 //   src/content/articles/i18n/{lang}/{slug}.ts   translated Markdown body
 //   src/content/articles/i18n/{lang}/_meta.ts    translated title / description / cover label + source hash
 //   src/content/articles/i18n/index.ts           which translations exist + lazy loaders
 // Only missing or stale translations (Vietnamese text changed) are redone.
 //
-// Run: npm run translate-articles -- [--lang=en,ko] [--slug=ban-cap-nhat-dtcl-19-1] [--concurrency=4] [--force] [--index-only]
-// Needs GEMINI_API_KEY and/or CF_AIG_* in .env.local (never printed).
+// Run: npm run translate-articles -- [--lang=en,ko] [--slug=ban-cap-nhat-dtcl-19-1] [--concurrency=2] [--force] [--index-only]
+//        [--claude-model=sonnet] [--no-claude] [--paid-fallback]
+// Needs the `claude` CLI logged in to the Max plan, and/or GEMINI_API_KEY (CF_AIG_* with --paid-fallback) in .env.local (never printed).
 import { isArticleLlmConfigured, type ArticleLlmConfig } from '../src/lib/articles/article-llm';
+import { claudeCliLlm } from './lib/claude-cli-llm';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,23 +31,30 @@ const OUT = path.join(ROOT, 'src/content/articles/i18n');
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const langs = (arg('lang')?.split(',') ?? [...TRANSLATED_LANGS]) as TranslatedLang[];
 const onlySlug = arg('slug');
-const concurrency = Number(arg('concurrency') ?? 4);
+// Each `claude -p` is its own process (~400 MB): 2 at a time keeps a 16 GB Mac out of swap.
+const concurrency = Number(arg('concurrency') ?? 2);
 const force = process.argv.includes('--force');
 
-/** Same model order as the Worker: Gemini (free) first, Workers AI fallback. Values never printed. */
+/** Claude (Max plan) first, then Gemini (free); Workers AI (paid) only with --paid-fallback. Values never printed. */
 function articleLlm(): ArticleLlmConfig {
-  const env = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8');
+  const envFile = path.join(ROOT, '.env.local');
+  const env = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '';
   const read = (k: string) => env.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1]?.trim().replace(/^["']|["']$/g, '') || undefined;
   const llm: ArticleLlmConfig = {
+    local: process.argv.includes('--no-claude') ? undefined : claudeCliLlm(arg('claude-model') || 'sonnet'),
     geminiKey: read('GEMINI_API_KEY'),
-    workersAi: {
-      accountId: read('CF_AIG_ACCOUNT_ID'),
-      token: read('CF_AIG_TOKEN'),
-      gatewayId: read('CF_AIG_GATEWAY_ID'),
-      model: read('WORKERS_AI_ARTICLE_MODEL'),
-    },
+    workersAi: process.argv.includes('--paid-fallback')
+      ? {
+          accountId: read('CF_AIG_ACCOUNT_ID'),
+          token: read('CF_AIG_TOKEN'),
+          gatewayId: read('CF_AIG_GATEWAY_ID'),
+          model: read('WORKERS_AI_ARTICLE_MODEL'),
+        }
+      : undefined,
   };
-  if (!isArticleLlmConfigured(llm)) throw new Error('no article model in .env.local (GEMINI_API_KEY or CF_AIG_*)');
+  if (!isArticleLlmConfigured(llm)) throw new Error('no article model: the claude CLI, GEMINI_API_KEY in .env.local, or --paid-fallback with CF_AIG_*');
+  const order = [llm.local?.name, llm.geminiKey && 'gemini', llm.workersAi && 'workers-ai (paid)'].filter(Boolean).join(' → ');
+  console.log(`models: ${order}`);
   return llm;
 }
 

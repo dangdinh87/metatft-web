@@ -13,7 +13,17 @@ export const ARTICLE_WORKERS_AI_MODELS = ['@cf/deepseek-ai/deepseek-v4.1-flash-1
 /** Tried first (free tier): quality first, then the cheaper models. */
 const GEMINI_MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.1-flash-lite'];
 
+/**
+ * A model reached outside HTTP, tried before every other one. Only Node scripts set it (scripts/translate-articles.ts:
+ * Claude Code on the Max plan via `claude -p`); the Worker never does, so this file stays free of child_process.
+ */
+export interface ArticleLocalLlm {
+  name: string;
+  call: (system: string, user: string, opts: ArticleLlmCallOptions) => Promise<string>;
+}
+
 export interface ArticleLlmConfig {
+  local?: ArticleLocalLlm;
   /** accountId + token (+ gatewayId); `model` here is the comma-separated article model override */
   workersAi?: WorkersAiConfig;
   geminiKey?: string;
@@ -52,7 +62,7 @@ export function isTransientLlmError(message: string): boolean {
 }
 
 export function isArticleLlmConfigured(cfg: ArticleLlmConfig | undefined): boolean {
-  return Boolean((cfg?.workersAi?.accountId?.trim() && cfg.workersAi.token?.trim()) || cfg?.geminiKey?.trim() || cfg?.vietapi?.key?.trim());
+  return Boolean(cfg?.local || (cfg?.workersAi?.accountId?.trim() && cfg.workersAi.token?.trim()) || cfg?.geminiKey?.trim() || cfg?.vietapi?.key?.trim());
 }
 
 /** Google's or Cloudflare's own reason from an error body, short. */
@@ -181,12 +191,19 @@ async function callGeminiModel(apiKey: string, model: string, system: string, us
 }
 
 /**
- * One JSON answer from the first model that responds (Gemini, then Workers AI). Throws with every
+ * One JSON answer from the first model that responds (`local` if a script set one, Gemini, VietAPI, then Workers AI). Throws with every
  * model's reason ("LLM failed: gemini-2.5-flash 429 (…); @cf/… 500 (…)"), so callers can tell quota
  * from bad input.
  */
 export async function callArticleLlm(cfg: ArticleLlmConfig, system: string, user: string, opts: ArticleLlmCallOptions = {}): Promise<string> {
   const errors: string[] = [];
+  if (cfg.local) {
+    try {
+      return await cfg.local.call(system, user, opts);
+    } catch (err) {
+      errors.push(`${cfg.local.name} ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
   const key = cfg.geminiKey?.trim();
   if (key) {
     for (const model of GEMINI_MODELS) {

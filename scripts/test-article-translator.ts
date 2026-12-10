@@ -2,6 +2,7 @@
 // Run: npm run test:article-translator
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { callArticleLlm, isArticleLlmConfigured } from '../src/lib/articles/article-llm';
 import { languageProblem, splitSections, translationProblems } from '../src/lib/articles/article-translator';
 
 const SRC = [
@@ -66,4 +67,15 @@ test('a set or mechanic name the source uses must come out as the official name'
   assert.match(translationProblems(src, swapped, 'en').join(), /official names missing.*Enchanted Wilds.*Wisp/);
   assert.match(translationProblems(src, '18.1 패치는 **시즌 18: 신비의 숲**과 상점의 정령을 엽니다.', 'ko').join(), /수호령/);
   assert.deepEqual(translationProblems(src, 'O patch 18.1 abre o **Set 18: Selvas Encantadas** com Fogos-Fátuos na loja.', 'pt-br'), []);
+});
+
+test('a local model (claude -p in scripts) is tried first; its failure is named and the next provider decides', async () => {
+  const seen: string[] = [];
+  const ok = { name: 'claude:sonnet', call: async (system: string, user: string) => (seen.push(`${system}|${user}`), '{"body":"x"}') };
+  assert.equal(isArticleLlmConfigured({ local: ok }), true);
+  assert.equal(await callArticleLlm({ local: ok }, 'sys', 'user'), '{"body":"x"}');
+  assert.deepEqual(seen, ['sys|user']);
+  const bad = { name: 'claude:sonnet', call: async () => Promise.reject(new Error('exit 1: usage limit')) };
+  await assert.rejects(callArticleLlm({ local: bad }, 's', 'u'), /^Error: LLM failed: claude:sonnet exit 1: usage limit$/);
+  assert.equal(isArticleLlmConfigured({}), false, 'no Claude, no key: nothing configured (the paid model needs --paid-fallback)');
 });

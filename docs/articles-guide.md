@@ -101,7 +101,7 @@ Thao tác tay:
 
 ## Bản dịch (en, ko, ja, zh-tw, th, id, pt-br, es)
 
-Bài viết tay được dịch bằng Gemini (`GEMINI_API_KEY` trong `.env.local`) qua `npm run translate-articles`. Script chỉ làm bản còn thiếu hoặc đã cũ (bài tiếng Việt đổi thì mã băm đổi), ghi vào `src/content/articles/i18n/{lang}/` và sinh lại `i18n/index.ts`. Không sửa tay các file đó: sửa bài tiếng Việt rồi chạy lại.
+Bài viết tay được dịch bằng **Claude Code gói Max** (`claude -p`, model `sonnet`, không tốn tiền API, chỉ ăn hạn mức gói) qua `npm run translate-articles`; Claude lỗi thì sang Gemini (`GEMINI_API_KEY` trong `.env.local`). Workers AI DeepSeek (trả tiền) chỉ được gọi khi thêm `--paid-fallback`. Tuỳ chọn: `--claude-model=opus`, `--no-claude`, `--concurrency=2` (mặc định 2: mỗi lượt Claude là một tiến trình ~400 MB). Dòng `models: …` đầu lượt chạy in thứ tự model sẽ dùng. Script chỉ làm bản còn thiếu hoặc đã cũ (bài tiếng Việt đổi thì mã băm đổi), ghi vào `src/content/articles/i18n/{lang}/` và sinh lại `i18n/index.ts`. Không sửa tay các file đó: sửa bài tiếng Việt rồi chạy lại.
 
 - Tuỳ chọn: `--lang=en,ko`, `--slug=<slug>`, `--concurrency=4` (cao hơn dễ dính giới hạn mỗi phút của Gemini), `--force`, `--index-only`.
 - Mỗi bản dịch phải qua kiểm tra máy (`src/lib/articles/article-translator.ts`, test: `npm run test:article-translator`): đúng chữ viết của ngôn ngữ đích, giữ nguyên số đo đếm (trừ ngày giờ), link, mũi tên `⇒`, số tiêu đề, mục danh sách, dòng bảng. Không qua thì thử lại tối đa 4 lần, sau đó bỏ: trang đó hiện bản tiếng Việt, kèm dòng "bài viết bằng tiếng Việt", và để noindex ở ngôn ngữ đó.
