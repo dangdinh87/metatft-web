@@ -1,6 +1,122 @@
 {
   "comps": [
     {
+      "id": "baidi-illaoi-gold-printer",
+      "name": "Illaoi Máy In Tiền",
+      "nameEn": "Gold Printer Illaoi",
+      "subtitle": "Chủ lực: Malzahar · Illaoi in vàng",
+      "subtitleEn": "Carry: Malzahar · Illaoi prints gold",
+      "offbeat": {
+        "hook": "Cả lobby đánh nhau giành top, Illaoi thì đứng in tiền",
+        "hookEn": "The whole lobby fights for top 4 while Illaoi just prints gold",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-10T22:53",
+        "signature": {
+          "unit": "DA_Illaoi19",
+          "item": "DA_Prodigy19_Emblem"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7717704202901884181",
+        "fbUrl": "https://www.facebook.com/reel/1040597151662022"
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 6",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_Elise19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Illaoi19",
+          "row": 0,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "DA_Prodigy19_Emblem",
+            "TFT_Item_ArchangelsStaff",
+            "TFT_Item_TitansResolve"
+          ]
+        },
+        {
+          "champId": "DA_Sett19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Shyvana19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Alune19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Malzahar19",
+          "row": 3,
+          "col": 5,
+          "stars": 3,
+          "items": [
+            "TFT_Item_JeweledGauntlet",
+            "TFT_Item_RabadonsDeathcap",
+            "TFT_Item_MadredsBloodrazor"
+          ]
+        },
+        {
+          "champId": "DA_Lux19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Illaoi19",
+        "DA_Malzahar19",
+        "DA_Sett19",
+        "DA_Elise19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_FryingPan",
+        "TFT_Item_TearOfTheGoddess"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Đầu game có Chảo Vàng hoặc Ấn (2-1 có Nồi Nấu Ăn càng tốt)",
+        "Có Nước Mắt để ghép Ấn Phi Thường"
+      ],
+      "guide": [
+        "Đi chợ ưu tiên Chảo Vàng + Nước Mắt, ghép Ấn Phi Thường cho Illaoi",
+        "Đầu game ghép Hát Chính + Phi Thường mà đỡ, Illaoi tới càng sớm vàng rơi càng sớm",
+        "Giữ 50 vàng, roll chậm Illaoi và Malzahar lên 3 sao: mỗi chiêu +3 Danh Vọng, cứ 10 vàng đang có +1 nữa",
+        "Đủ 175 Danh Vọng là lên Đĩa Bạch Kim: mỗi lần Illaoi tung chiêu rơi 1 vàng",
+        "Cấp 7 đủ 4 tướng Phi Thường hoặc Heartsteel khác nhau là mở khóa Alune",
+        "Illaoi cầm Ấn Phi Thường, Quyền Trượng Thiên Thần, Quyền Năng Khổng Lồ (thay được Giáp Máu Warmog, Thú Tượng); Malzahar cầm Găng Bảo Thạch, Mũ Phù Thủy Rabadon, Diệt Khổng Lồ",
+        "Lõi nên lấy: Quỹ Phòng Hộ, Đầu Tư++, Túi Đồ Siêu Hùng",
+        "Dư vàng thì lên cấp 9–10 mở Baron, cấp 10 thêm Mundo, săn tướng 5 vàng 3 sao"
+      ],
+      "tags": [
+        "Bài dị",
+        "Phi Thường",
+        "Hát Chính"
+      ],
+      "gamesSampled": 0
+    },
+    {
       "id": "baidi-ezreal-encore",
       "name": "Ezreal Hạt Nhân",
       "nameEn": "Nuke Ezreal",
@@ -1300,6 +1416,27 @@
         "Pick Ezreal as the Heartsteel Bias: the detonation hits the whole area",
         "Ezreal holds Blue Buff, Infinity Edge, Last Whisper; Illaoi holds Warmog's, Redemption, Gargoyle Stoneplate",
         "At level 9 add Rell"
+      ]
+    },
+    "baidi-illaoi-gold-printer": {
+      "tags": [
+        "Offbeat",
+        "Prodigy",
+        "Frontman"
+      ],
+      "whenToPlay": [
+        "An early Frying Pan or Emblem (Cooking Pot at 2-1 is ideal)",
+        "A Tear to build the Prodigy Emblem"
+      ],
+      "guide": [
+        "Carousel: take Frying Pan + Tear and build the Prodigy Emblem for Illaoi",
+        "Early game: hold with Frontman + Prodigy units; the sooner Illaoi arrives, the sooner gold drops",
+        "Sit on 50 gold and slow roll Illaoi and Malzahar to 3 stars: each cast gives 3 Fame, +1 per 10 gold held",
+        "At 175 Fame Illaoi reaches Platinum: every cast drops 1 gold",
+        "Level 7 with 4 different Prodigy or Heartsteel units unlocks Alune",
+        "Illaoi holds the Prodigy Emblem, Archangel's Staff, Titan's Resolve (Warmog's or Gargoyle work too); Malzahar holds Jeweled Gauntlet, Rabadon's Deathcap, Giant Slayer",
+        "Augments: Hedge Fund, Invested++, Heroic Grab Bag",
+        "With gold to spare go level 9–10 to unlock Baron, add Mundo at 10 and chase 3-star 5-costs"
       ]
     }
   }

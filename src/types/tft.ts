@@ -360,6 +360,8 @@ export interface MetaComp {
     signature?: { unit: string; item: string };
     /** Our own TikTok guide video for this comp (@metatft.cc) */
     videoUrl?: string;
+    /** The same guide on our Facebook Page Metatft.cc (reel link); every bài dị from 10/12/2026 has one */
+    fbUrl?: string;
   };
 }
 

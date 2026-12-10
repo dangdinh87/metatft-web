@@ -1282,7 +1282,9 @@ function buildOffbeatPage(lang: SiteLang): PageParts {
           const name = vi ? c.name : c.nameEn || c.name;
           const hook = vi ? c.offbeat?.hook : c.offbeat?.hookEn;
           const tip = (vi ? c.guide : en?.guide ?? c.guide)?.[0];
-          const video = c.offbeat?.videoUrl ? ` ${link(c.offbeat.videoUrl, vi ? 'Xem video' : 'Watch the video')}` : '';
+          const video =
+            (c.offbeat?.videoUrl ? ` ${link(c.offbeat.videoUrl, vi ? 'Xem video' : 'Watch the video')}` : '') +
+            (c.offbeat?.fbUrl ? ` ${link(c.offbeat.fbUrl, 'Facebook')}` : '');
           return `<li><strong class="text-[#E4E7EC]">${escapeHtml(name)}</strong>${hook ? `: ${escapeHtml(hook)}.` : ''}${tip ? ` ${escapeHtml(tip)}.` : ''}${video}</li>`;
         })
         .join('')}</ol>`

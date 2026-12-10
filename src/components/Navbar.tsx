@@ -17,6 +17,8 @@ import { useActiveSetNumber } from '../lib/sets/use-active-set';
 import { GlobeIcon } from './common/ui-icons';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
+import { isOffbeatNew } from '../lib/offbeat/offbeat-new-badge';
+import { OFFBEAT_COMPS } from '../data/metaComps';
 import { patchUpdateCopy, usePatchUpdate } from './articles/use-latest-patch-update';
 import { useIsPhone } from '../lib/ui/use-is-phone';
 
@@ -262,6 +264,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigate ? onNavigate(tab, extra) : onTabChange(tab);
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
+  // "Bài Dị" is tagged Mới while a comp added in the last 3 days is on it (Định 10/12/2026)
+  const offbeatNew = OFFBEAT_COMPS.some((c) => isOffbeatNew(c));
   // A new patch or mid-patch marks Tin tức "Mới" until the reader opens its notes (max 14 days)
   // (Định 09/12/2026: the site had the notes, players never noticed)
   const patchUpdate = usePatchUpdate();
@@ -282,6 +286,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {
         key: 'offbeat',
         label: tx('Offbeat', 'Bài Dị'),
+        isNew: offbeatNew,
         route: { tab: 'comps', detail: null, offbeat: true },
         active: offbeatActive,
         open: () => (onOpenOffbeat ? onOpenOffbeat() : go('comps')()),
@@ -338,7 +343,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, isPhone, midPatchNote, emblemLabAvailable]
+    [locale, activeTab, dbHub, leaderboardActive, newsActive, set19Active, offbeatActive, onNavigate, onOpenSet19, onOpenNews, onOpenOffbeat, rollAcademyNew, offbeatNew, isPhone, midPatchNote, emblemLabAvailable]
   );
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(null);

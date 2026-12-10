@@ -10,6 +10,7 @@ import { tx } from '../../lib/i18n/tx';
 import { fetchUnitItems } from '../../lib/stats/insights-client';
 import type { MetaComp, StatsRegion } from '../../types/tft';
 import { SocialMark } from '../support/community-links';
+import { isOffbeatNew } from '../../lib/offbeat/offbeat-new-badge';
 
 /** "19.1" → [19, 1]; anything else → null. */
 function parsePatch(label: string | null | undefined): [number, number] | null {
@@ -85,6 +86,12 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
             {Number(offbeat.addedAt.slice(8, 10))}/{Number(offbeat.addedAt.slice(5, 7))}
           </span>
         )}
+        {/* Same solid tag as the nav's "Mới" */}
+        {isOffbeatNew(comp) && (
+          <span className="inline-flex items-center h-[17px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[#191409] text-[10px] font-bold leading-none">
+            {tx('New', 'Mới')}
+          </span>
+        )}
       </span>
       {/* The hook reads as a headline (Oswald), its big number in the DỊ strip's violet */}
       <span className="font-tft-display text-[17px] leading-tight text-[#F3F4F6]">
@@ -96,20 +103,29 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
           )
         )}
       </span>
-      {/* Our TikTok guide: a link inside the clickable row header, so it must not toggle the row */}
-      {offbeat.videoUrl && (
-        <a
-          href={offbeat.videoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          // A quiet filled pill (no outline): the same weight as the row's other secondary actions
-          className="h-7 px-2.5 rounded-[6px] inline-flex items-center gap-1.5 bg-white/[0.08] hover:bg-white/[0.13] text-[12px] font-semibold text-[#F3F4F6] transition-colors"
-        >
-          <SocialMark id="tiktok" size={13} />
-          {tx('Watch the guide', 'Xem video hướng dẫn')}
-        </a>
-      )}
+      {/* Our guide video: TikTok + the Facebook Page reel (Định 10/12/2026 "từ nay thêm link fb"). Links sit
+          inside the clickable row header, so they must not toggle the row. The first carries the label, the
+          second just its brand name. */}
+      {[
+        offbeat.videoUrl && { id: 'tiktok' as const, href: offbeat.videoUrl, brand: 'TikTok' },
+        offbeat.fbUrl && { id: 'facebook' as const, href: offbeat.fbUrl, brand: 'Facebook' },
+      ]
+        .filter((l): l is { id: 'tiktok' | 'facebook'; href: string; brand: string } => Boolean(l))
+        .map((l, i) => (
+          <a
+            key={l.id}
+            href={l.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={i === 0 ? undefined : `${tx('Watch the guide', 'Xem video hướng dẫn')} · ${l.brand}`}
+            // A quiet filled pill (no outline): the same weight as the row's other secondary actions
+            className="h-7 px-2.5 rounded-[6px] inline-flex items-center gap-1.5 bg-white/[0.08] hover:bg-white/[0.13] text-[12px] font-semibold text-[#F3F4F6] transition-colors"
+          >
+            <SocialMark id={l.id} size={13} />
+            {i === 0 ? tx('Watch the guide', 'Xem video hướng dẫn') : l.brand}
+          </a>
+        ))}
       {/* The unit-item stats come from every comp that unit appears in, not from this bài dị's boards:
           say so, or the number reads as this comp's own (audit 10/12/2026 P2-1) */}
       {stats && sigUnit && sigItem && (
