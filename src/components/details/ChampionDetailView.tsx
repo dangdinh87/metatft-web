@@ -59,14 +59,15 @@ interface StatsLike {
 export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
   const { lang, locName, locDesc } = useLanguage();
   const champ = champById.get(id);
-  const { unitRow, liveItems, roleItems, trend, comps } = useChampionPageData(champ, region, rankFilter);
+  const { unitRow, liveItems, liveItemsSettled, trend, comps } = useChampionPageData(champ, region, rankFilter);
 
   // Live best items first; without them, recommended items then the ones this unit carries most often in comps.
+  // Nothing until the request settles: the static list is shared by many champions and looked like real data.
   const coreItems = useMemo(() => {
-    if (!champ) return [];
+    if (!champ || !liveItemsSettled) return [];
     const live = liveItemSuggestions(liveItems);
     return (live.length > 0 ? live : staticItemSuggestions(champ)).slice(0, 3);
-  }, [champ, liveItems]);
+  }, [champ, liveItems, liveItemsSettled]);
 
   if (!champ) {
     return (
@@ -181,7 +182,13 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
         {/* RIGHT: items, comps, patch trend */}
         <div className="min-w-0 space-y-2.5">
           <div className="anim-rise [--i:2]">
-            <ChampionItemsPanel champ={champ} coreItems={coreItems} liveItems={liveItems} roleItems={roleItems} />
+            <ChampionItemsPanel
+              champ={champ}
+              coreItems={coreItems}
+              loading={!liveItemsSettled}
+              liveItems={liveItems}
+              unitGames={unitRow?.games}
+            />
           </div>
           <div className="anim-rise [--i:3]">
             <ChampionCompsPanel champ={champ} comps={comps} />

@@ -10,7 +10,6 @@ import type {
   AugmentStageInsight,
   PatchImpact,
   ItemHolderInsight,
-  RoleItemInsight,
   UnitItemInsight,
   UnitPatchTrend,
 } from './insights-types';
@@ -51,10 +50,6 @@ function request<T>(params: Record<string, string>, region?: StatsRegion, tier?:
 
 export const fetchUnitItems = (unit: string, region?: StatsRegion, tier?: string) =>
   request<UnitItemInsight>({ kind: 'unit-items', unit }, region, tier);
-
-/** Flex items pooled over the given champions (one role). Sorted ids keep the cache key stable. */
-export const fetchRoleItems = (units: readonly string[], region?: StatsRegion, tier?: string) =>
-  request<RoleItemInsight>({ kind: 'role-items', units: [...units].sort().join(',') }, region, tier);
 
 /** Champions that place best holding `item` (their own stats with vs without it). */
 export const fetchItemHolders = (item: string, region?: StatsRegion, tier?: string) =>
