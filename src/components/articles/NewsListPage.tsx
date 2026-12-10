@@ -158,7 +158,7 @@ export default function NewsListPage() {
                     )}
                   </div>
                   <p className="mt-2.5 text-[12px] text-[#848B98]">
-                    {n.publishedAt ? formatArticleDate(n.publishedAt.slice(0, 10)) : ''} · Riot Games ↗
+                    {n.publishedAt ? formatArticleDate(n.publishedAt.slice(0, 10), locale) : ''} · Riot Games ↗
                   </p>
                   <h3 className="mt-1 text-[14px] font-semibold leading-snug text-[#D1D5DB] line-clamp-2 group-hover:text-[#F3F4F6]">
                     {n.title}

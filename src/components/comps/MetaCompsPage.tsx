@@ -246,8 +246,19 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     disambiguateCompNames(cachedLive ? mergeStaticAndLiveComps(cachedLive.comps) : META_COMPS)
   );
   const [syncStatus, setSyncStatus] = useState<MetaSyncStatus | null>(() => cachedLive?.sync ?? null);
-  // True while live numbers are on their way; the static baseline stays on screen meanwhile
+  // True while live numbers are on their way
   const [liveLoading, setLiveLoading] = useState(() => !cachedLive);
+  // The view ("server:rank:language") whose live comps are on screen; null while only the bundled guides
+  // are. Those guides (all lowSample, no ranked numbers) are not a tier list: the list shows placeholders,
+  // and the guides only when the live request failed. Never "no comp matches these filters" with no filter
+  // set (10/12/2026: Googlebot, blocked from /api/, indexed that text as the homepage snippet; new visitors
+  // saw it flash too). The key keeps a failed switch to KR from passing VN2's numbers off as KR's.
+  const [liveKey, setLiveKey] = useState<string | null>(() => (cachedLive ? `${region}:${rankFilter}:${lang}` : null));
+  const hasLive = liveKey !== null;
+  const liveKeyRef = useRef(liveKey);
+  liveKeyRef.current = liveKey;
+  const [liveFailed, setLiveFailed] = useState(false);
+  const [liveReload, setLiveReload] = useState(0);
   const [listVersion, setListVersion] = useState(0);
   const compsRef = useRef(comps);
   // Sort / filter changes keep the row nodes and animate them (FLIP, lib/ui/list-flip): the layout on
@@ -329,18 +340,38 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Instant 0ms render with META_COMPS, seamlessly upgrading with live SQLite clustered metrics
   useEffect(() => {
     let cancelled = false;
+    const key = `${region}:${rankFilter}:${lang}`;
     setLiveLoading(true);
+    setLiveFailed(false);
+    const show = (next: MetaComp[]) => {
+      // Different numbers → new list nodes: the re-sorted list fades in fresh instead of rows
+      // jumping to new positions (which also counted as layout shift). Same data: keep nodes.
+      if (compsSignature(next) !== compsSignature(compsRef.current)) setListVersion((v) => v + 1);
+      setComps(next);
+    };
+    const fail = () => {
+      setLiveFailed(true);
+      // This view's own numbers stay. Another server's or rank's must not pass for this one's (with
+      // their "updated N min ago"): back to the guides, which the retry line labels as such.
+      if (liveKeyRef.current === key) return;
+      setLiveKey(null);
+      setSyncStatus(null);
+      show(disambiguateCompNames(META_COMPS));
+    };
     fetchMetaComps({ region, tier: rankFilter, lang })
       .then((payload) => {
         if (cancelled) return;
-        if (payload?.comps && payload.comps.length > 0) {
-          const next = disambiguateCompNames(mergeStaticAndLiveComps(payload.comps));
-          // Different numbers → new list nodes: the re-sorted list fades in fresh instead of rows
-          // jumping to new positions (which also counted as layout shift). Same data: keep nodes.
-          if (compsSignature(next) !== compsSignature(compsRef.current)) setListVersion((v) => v + 1);
-          setComps(next);
+        // fetchMetaComps never throws: a failed request answers with the bundled guides themselves.
+        // On the PBE / an archive set those guides are the only data, so they count as the list there.
+        const baselineOnly = !payload?.comps?.length || payload.comps === META_COMPS;
+        if (baselineOnly && ACTIVE_SET.status === 'live') {
+          fail();
+        } else if (payload?.comps && payload.comps.length > 0) {
+          setLiveKey(key);
+          show(disambiguateCompNames(mergeStaticAndLiveComps(payload.comps)));
         }
-        if (payload?.sync) {
+        // A failed request carries a placeholder sync status (bootstrap): keep the last real one
+        if (payload?.sync && !payload.failure) {
           setSyncStatus(payload.sync);
           // The server saw a newer live patch than this bundle's label: retitle the page to match SSR
           const livePatch = payload.sync.setNumber === LIVE_SET_NUMBER ? /\d+\.\d+/.exec(payload.sync.patchLabel || '')?.[0] : null;
@@ -348,7 +379,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         }
       })
       .catch(() => {
-        // Keep instant baseline META_COMPS seamlessly if offline
+        // Offline / blocked: as a failed answer above
+        if (!cancelled) fail();
       })
       .finally(() => {
         if (!cancelled) setLiveLoading(false);
@@ -356,7 +388,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [region, rankFilter, lang]);
+  }, [region, rankFilter, lang, liveReload]);
 
   // Auto-expand & scroll if ?comp=<id> is in URL on mount or browser navigation
   useEffect(() => {
@@ -579,8 +611,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const terms = parseSearchTerms(deferredSearch);
     // Comps with too few ranked games stay off the list (a 3-game "100% top 4" read as nonsense next to
     // ranked tiers). A search still finds them, and pinned or deep-linked ones stay where the user put them.
+    // Only against live numbers: every bundled guide is lowSample, so without them nothing would show
     const hiddenThin = (comp: MetaComp) =>
-      isThinComp(comp) && !pinnedIds.includes(comp.id) && comp.id !== deepLinkedCompId;
+      hasLive && isThinComp(comp) && !pinnedIds.includes(comp.id) && comp.id !== deepLinkedCompId;
     return (comp: MetaComp): boolean => {
         if (archetype === 'FAST' && comp.playstyle !== 'Fast 8' && comp.playstyle !== 'Fast 9') {
           return false;
@@ -600,7 +633,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (terms.length === 0) return !hiddenThin(comp);
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
     };
-  }, [deferredSearch, searchIndex, archetype, tierFilter, pinnedIds, deepLinkedCompId]);
+  }, [deferredSearch, searchIndex, archetype, tierFilter, pinnedIds, deepLinkedCompId, hasLive]);
   // "Bài dị" filter: the tier list empties (the bài dị cards below it are all that shows), so the
   // trait menu counts nothing there either
   const traitPool = useMemo(
@@ -703,6 +736,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
   }, [comps, deferredSearch, searchIndex, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, pinnedIds]);
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
+  // Placeholder rows until the first live list (a ?comp= deep link shows the guides at once, so its row is there)
+  const showListSkeleton = !hasLive && liveLoading && !deepLinkedCompId;
+  const filtersActive =
+    search.trim() !== '' || archetype !== 'ALL' || tierFilter !== 'ALL' || traitFilter.length > 0 || itemPicks.length > 0;
   // Play the captured FLIP once the new order / visibility is on screen (deferred values included)
   useLayoutEffect(() => {
     if (!pendingFlipRef.current) return;
@@ -1348,26 +1385,49 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           className="group/list relative flex flex-col gap-1"
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
-          {filteredComps.length === 0 && archetype !== 'OFFBEAT' && (
+          {showListSkeleton && archetype !== 'OFFBEAT' && <CompListSkeleton />}
+          {liveFailed && !hasLive && !liveLoading && archetype !== 'OFFBEAT' && (
+            <p role="status" className="px-1 pb-1 text-[12.5px] text-[#9CA3AF]">
+              {tx(
+                'Live stats did not load: these are the guide comps without numbers.',
+                'Chưa tải được số liệu mới: đang hiện đội hình hướng dẫn, chưa có số liệu.'
+              )}{' '}
+              <button type="button" onClick={() => setLiveReload((n) => n + 1)} className="font-semibold text-[#F5D388] hover:underline">
+                {tx('Retry', 'Thử lại')}
+              </button>
+            </p>
+          )}
+          {!showListSkeleton && filteredComps.length === 0 && archetype !== 'OFFBEAT' && (
             // Empty result: plain text where the table would be, no frame around it
             <div>
-              <TacticalStateView
-                variant="empty-search"
-                title={
-                  search.trim()
-                    ? tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: search.trim() })
-                    : tx('No comp matches these filters', 'Không có đội hình nào khớp bộ lọc')
-                }
-                subtitle={tx(
-                  'Try clearing search keywords or switching Tier / Playstyle filters.',
-                  'Thử xóa từ khóa tìm kiếm hoặc đặt lại bộ lọc Bậc / Lối chơi.'
-                )}
-                actionLabel={tx('Reset filters', 'Đặt lại bộ lọc')}
-                onAction={resetAllFilters}
-              />
+              {filtersActive ? (
+                <TacticalStateView
+                  variant="empty-search"
+                  title={
+                    search.trim()
+                      ? tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: search.trim() })
+                      : tx('No comp matches these filters', 'Không có đội hình nào khớp bộ lọc')
+                  }
+                  subtitle={tx(
+                    'Try clearing search keywords or switching Tier / Playstyle filters.',
+                    'Thử xóa từ khóa tìm kiếm hoặc đặt lại bộ lọc Bậc / Lối chơi.'
+                  )}
+                  actionLabel={tx('Reset filters', 'Đặt lại bộ lọc')}
+                  onAction={resetAllFilters}
+                />
+              ) : (
+                // No filter set and still nothing: not enough ranked games yet for this server / rank
+                <TacticalStateView
+                  variant="empty-cache"
+                  title={tx('Not enough ranked games for this view yet', 'Chưa đủ trận xếp hạng cho lựa chọn này')}
+                  subtitle={tx('Try another server or rank.', 'Thử máy chủ hoặc mức rank khác.')}
+                  actionLabel={tx('Retry', 'Thử lại')}
+                  onAction={() => setLiveReload((n) => n + 1)}
+                />
+              )}
             </div>
           )}
-          {orderedComps.map((comp) => (
+          {!showListSkeleton && orderedComps.map((comp) => (
               <RevealRow key={comp.id} index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)}>
                 <CompLedgerRow
                   comp={comp}
@@ -1932,6 +1992,30 @@ const TraitFitChip: React.FC<{ fit: CompTraitFit }> = ({ fit }) => {
  * (12px label row, 36px portrait beside a 13px name and a 20px badge row) so the swap moves nothing below.
  * A zero-width space in each text row gives it the real line height around the bar.
  */
+/** Comp rows while the first live list loads: the height of real collapsed rows, no text for a crawler to index. */
+const CompListSkeleton: React.FC = () => (
+  <div className="flex flex-col gap-1">
+    <LoadingStatus label={tx('Loading comps', 'Đang tải đội hình')} />
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <div key={i} aria-hidden="true" className="flex items-center gap-3 rounded-[8px] border border-[#1F232B] py-2 pr-3 pl-11 sm:pl-12 h-[100px]">
+        <div className="min-w-0 flex-1 space-y-2">
+          <Skeleton className="h-3.5 w-1/3 rounded-full" />
+          <div className="flex gap-1.5">
+            {[0, 1, 2, 3].map((j) => (
+              <Skeleton key={j} className="w-7 h-7 rounded-[6px]" />
+            ))}
+          </div>
+        </div>
+        <div className="hidden sm:flex gap-1.5">
+          {[0, 1, 2, 3, 4, 5, 6].map((j) => (
+            <Skeleton key={j} className="w-10 h-10 rounded-[6px]" />
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 const MetaPulseSkeleton: React.FC = () => (
   <div className="pb-1.5">
     <LoadingStatus label={tx('Loading standout comps', 'Đang tải đội hình nổi bật')} />

@@ -1,8 +1,9 @@
 /**
  * Translates a Vietnamese /news article into another site language with Gemini, then checks the
  * result mechanically before it may be stored: same Markdown skeleton (headings, list items, table
- * rows, media lines), every link target kept, every number kept, every "⇒" kept. Server and script
- * only (uses the bundled entity tables); the browser never imports it.
+ * rows, media lines), every link target kept, every number kept, every "⇒" kept, every day/month date
+ * kept. A Vietnamese official name the model left in is replaced by the target-language one before the
+ * checks. Server and script only (uses the bundled entity tables); the browser never imports it.
  *
  * Used by scripts/translate-articles.ts (hand-written articles → src/content/articles/i18n) and by
  * the auto-news cron (auto-written articles → D1 auto_article_translations).
@@ -103,46 +104,182 @@ const OFFICIAL: Record<TranslatedLang, Array<[string, string]>> = {
   es: [['ĐTCL', 'TFT'], ['Mùa 19: Nhạc Hội Muôn Màu', 'Set 19: Tour Prismático'], ['Nhạc Hội Muôn Màu', 'Tour Prismático'], ['Nhiệm Vụ Kim Cương', 'Misiones prismáticas'], ['Mùa 18: Đại Ngàn Kỳ Bí', 'Set 18: Tierras Encantadas'], ['Đại Ngàn Kỳ Bí', 'Tierras Encantadas'], ['Tinh Linh', 'Elemental (plural Elementales)']],
 };
 
-const entityGlossaryCache = new Map<string, Array<[string, string]>>();
+/**
+ * Names are compared only after this: Riot writes ’ (Kai’Sa, Titan’s Resolve) where our data has ASCII ',
+ * so "Radiant Titan’s Resolve" never met its official name and the writer invented one (P0-4, 8/12/2026).
+ */
+export function normalizeName(s: string): string {
+  return s.normalize('NFKC').replace(/[\u2018\u2019\u02BC\u2032]/g, "'").replace(/[\u201C\u201D]/g, '"');
+}
 
-/** Vietnamese → target-language official names of every champion, trait, item and augment of Sets 18–19. */
-export async function entityNames(lang: TranslatedLang): Promise<Array<[string, string]>> {
-  const cached = entityGlossaryCache.get(lang);
+export type EntityKind = 'champion' | 'ability' | 'trait' | 'item' | 'augment';
+
+/** One official name: Vietnamese, target language (English for 'en'), what it names. */
+export interface EntityNameRow {
+  vi: string;
+  target: string;
+  kind: EntityKind;
+}
+
+const entityRowCache = new Map<string, EntityNameRow[]>();
+
+/**
+ * Every champion, ability, trait, item and augment name of Sets 19 and 18. One English name can belong to
+ * several entities (trait Ionic Spark, item Ionic Spark = Nỏ Sét): they stay separate rows with their kind,
+ * so a reader of Riot's text can pick by the section it sits in.
+ */
+export async function entityNameRows(lang: TranslatedLang): Promise<EntityNameRow[]> {
+  const cached = entityRowCache.get(lang);
   if (cached) return cached;
-  const out = new Map<string, string>();
+  const rows: EntityNameRow[] = [];
+  const seen = new Set<string>();
   for (const setNumber of [19, 18]) {
     const bundle = await loadSetBundle(setNumber);
     if (!bundle) continue;
     const table = lang === 'en' ? null : getEntityLocaleTable(lang, setNumber);
-    const pick = (vi: string | undefined, en: string | undefined, localized: string | undefined) => {
+    const add = (kind: EntityKind, vi: string | undefined, en: string | undefined, localized: string | undefined) => {
       const target = lang === 'en' ? en : localized ?? en;
-      if (vi && target && vi.length >= 3 && !out.has(vi)) out.set(vi, target);
+      if (!vi || !target || vi.length < 3) return;
+      const row = { vi: normalizeName(vi), target: normalizeName(target), kind };
+      const key = `${row.vi}|${row.target}|${kind}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        rows.push(row);
+      }
     };
     const d = bundle.data;
-    for (const c of d.champions) pick(c.name, c.nameEn, table?.champions[c.apiName]?.name);
+    for (const c of d.champions) add('champion', c.name, c.nameEn, table?.champions[c.apiName]?.name);
     // Ability names too (a localized one only when the locale table has it, else English)
-    for (const c of d.champions) pick(c.ability?.name, c.ability?.nameEn, table?.champions[c.apiName]?.abilityName);
-    for (const t of d.traits) pick(t.name, t.nameEn, table?.traits[t.apiName]?.name);
-    for (const i of d.items) pick(i.name, i.nameEn, table?.items[i.apiName]?.name);
-    for (const a of d.augments) pick(a.name, a.nameEn, table?.augments[a.apiName]?.name);
+    for (const c of d.champions) add('ability', c.ability?.name, c.ability?.nameEn, table?.champions[c.apiName]?.abilityName);
+    for (const t of d.traits) add('trait', t.name, t.nameEn, table?.traits[t.apiName]?.name);
+    for (const i of d.items) add('item', i.name, i.nameEn, table?.items[i.apiName]?.name);
+    for (const a of d.augments) add('augment', a.name, a.nameEn, table?.augments[a.apiName]?.name);
   }
-  const list = [...out.entries()];
-  entityGlossaryCache.set(lang, list);
-  return list;
+  entityRowCache.set(lang, rows);
+  return rows;
+}
+
+/** Vietnamese → target-language official name, one per Vietnamese name (champion, ability, trait, item, augment; Set 19 first). */
+export async function entityNames(lang: TranslatedLang): Promise<Array<[string, string]>> {
+  const out = new Map<string, string>();
+  for (const r of await entityNameRows(lang)) if (!out.has(r.vi)) out.set(r.vi, r.target);
+  return [...out.entries()];
+}
+
+/**
+ * Each Vietnamese entity name with one row per distinct official name it stands for. Usually one; a few
+ * Vietnamese names belong to entities Riot names apart ("Kiếm Tử Thần": item Deathblade and augment
+ * Deadlier Blades; "Vũ Khúc Tử Thần": Yorick's ability and the artifact Death's Defiance).
+ */
+async function entityTargets(lang: TranslatedLang): Promise<Map<string, EntityNameRow[]>> {
+  const out = new Map<string, EntityNameRow[]>();
+  for (const r of await entityNameRows(lang)) {
+    const rows = out.get(r.vi);
+    if (!rows) out.set(r.vi, [r]);
+    else if (!rows.some((x) => x.target === r.target)) rows.push(r);
+  }
+  return out;
+}
+
+/** "Deathblade (item) or Deadlier Blades (augment)": the choices of a Vietnamese name with several. */
+const nameChoices = (rows: readonly EntityNameRow[]) => rows.map((r) => `${r.target} (${r.kind})`).join(' or ');
+
+/** Any Vietnamese tone or vowel mark: a name carrying one is a Vietnamese name (checked on our own names only). */
+const VI_DIACRITIC = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/iu;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export interface OfficialNameSwaps {
+  /** Vietnamese name → official name in the target language */
+  map: Map<string, string>;
+  re: RegExp | null;
+  /**
+   * Vietnamese names of several entities with different official names, and their choices: never swapped
+   * blind (the first entity's name was written for the other one), a retry asks the model to pick
+   */
+  ambiguous: Map<string, EntityNameRow[]>;
+  ambiguousRe: RegExp | null;
+}
+
+const swapCache = new Map<string, OfficialNameSwaps>();
+
+/** Any of `names` as a whole name. Word edges against Latin letters only: Korean particles and Thai/CJK text follow a name with no space. */
+function namesRe(names: Iterable<string>): RegExp | null {
+  const keys = [...names].sort((a, b) => b.length - a.length).map(escapeRe);
+  const edge = '\\p{Script=Latin}\\p{N}';
+  return keys.length ? new RegExp(`(?<![${edge}])(?:${keys.join('|')})(?![${edge}])`, 'gu') : null;
+}
+
+/**
+ * Vietnamese names a translation may still carry, with what replaces them: the set/game names of OFFICIAL
+ * and every entity name that is visibly Vietnamese ("Nỏ Sét", "Tốc Kích"). Names that read the same in
+ * English ("Ionic Spark", "Ahri") are left alone: they may be right in the output. So are Vietnamese names
+ * of several entities (`ambiguous`): only the sentence tells which one is meant.
+ */
+export async function officialNameSwaps(lang: TranslatedLang): Promise<OfficialNameSwaps> {
+  const cached = swapCache.get(lang);
+  if (cached) return cached;
+  const map = new Map<string, string>();
+  for (const [vi, target] of OFFICIAL[lang]) if (!vi.includes('(')) map.set(vi, target.split(' (')[0]);
+  const game = map.get('ĐTCL');
+  if (game) map.set('Đấu Trường Chân Lý', game);
+  const ambiguous = new Map<string, EntityNameRow[]>();
+  for (const [vi, rows] of await entityTargets(lang)) {
+    if (map.has(vi) || !VI_DIACRITIC.test(vi)) continue;
+    if (rows.length > 1) ambiguous.set(vi, rows);
+    else if (vi !== rows[0].target) map.set(vi, rows[0].target);
+  }
+  // Ambiguous names are matched too and kept as they are: else a shorter name inside one is swapped
+  // ("Vũ Khúc Tử Thần" → "Vũ Khúc Deathbringer")
+  const swaps = { map, re: namesRe([...map.keys(), ...ambiguous.keys()]), ambiguous, ambiguousRe: namesRe(ambiguous.keys()) };
+  swapCache.set(lang, swaps);
+  return swaps;
+}
+
+/**
+ * Puts the official target-language name in place of a Vietnamese one the model left in ("บัฟ Nỏ Sét" on the
+ * indexed /th page, SEO audit 10/12/2026). A name is a fixable slip, not a reason to spend another attempt.
+ */
+export function swapVietnameseNames(text: string, swaps: OfficialNameSwaps): string {
+  return swaps.re ? text.replace(swaps.re, (m) => swaps.map.get(m) ?? m) : text;
+}
+
+/**
+ * Vietnamese names of several entities still in a translation (after swapVietnameseNames), each with its
+ * choices for the retry. The line-by-line leftover check misses a short one in a Latin-script language
+ * ("Nhân Bản" has one Vietnamese-only letter).
+ */
+export function ambiguousNamesLeft(text: string, swaps: OfficialNameSwaps): string[] {
+  if (!swaps.ambiguousRe) return [];
+  const found = new Set(normalizeName(text.replace(/\]\([^)]*\)/g, ']')).match(swaps.ambiguousRe) ?? []);
+  return [...found].map((vi) => `${vi} → ${nameChoices(swaps.ambiguous.get(vi) ?? [])}`);
 }
 
 /** Glossary lines for the names that appear in this text, longest first (so "Kiếm Tử Thần Ánh Sáng" wins). */
 async function glossaryFor(text: string, lang: TranslatedLang): Promise<string> {
   const lower = text.toLowerCase();
-  const names = (await entityNames(lang))
+  const names = [...(await entityTargets(lang))]
     .filter(([vi]) => lower.includes(vi.toLowerCase()))
     .sort((a, b) => b[0].length - a[0].length)
-    .slice(0, 220);
+    .slice(0, 220)
+    // A name of several entities lists every official name, for the model to pick by meaning
+    .map(([vi, rows]): [string, string] => [vi, rows.length > 1 ? `${nameChoices(rows)}, whichever the sentence means` : rows[0].target]);
   const terms = TERMS.map(([vi, en]) => `${vi} → ${en}`).join('\n');
   const official = OFFICIAL[lang];
   const entities = [...official, ...names].map(([vi, target]) => `${vi} → ${target}`).join('\n');
   return `Official names in ${LANGUAGE_NAME[lang]} (use exactly):\n${entities || '(none)'}\n\nGame terms (Vietnamese → English meaning; write Riot's official ${LANGUAGE_NAME[lang]} term):\n${terms}`;
 }
+
+/** "8/12" (December 8) in each language's own order, for the prompt. */
+const DATE_EXAMPLE: Record<TranslatedLang, string> = {
+  en: '"Dec 8" or "December 8"',
+  ko: '"12월 8일"',
+  ja: '"12月8日"',
+  'zh-tw': '"12月8日"',
+  th: '"8 ธ.ค." or "8 ธันวาคม"',
+  id: '"8 Desember"',
+  'pt-br': '"8 de dezembro"',
+  es: '"8 de diciembre"',
+};
 
 function systemPrompt(lang: TranslatedLang): string {
   const v = ARTICLE_VOCAB[lang];
@@ -154,7 +291,8 @@ Write natural, accurate ${LANGUAGE_NAME[lang]} for TFT players, the way Riot's o
 Keep the Markdown skeleton exactly:
 - Same headings (## / ###) in the same order, same paragraphs, same list items, same table rows and columns.
 - Link targets in (parentheses) stay byte-for-byte identical; translate only the link text.
-- Every number stays, written with digits, never spelled out (decimal commas may follow ${LANGUAGE_NAME[lang]} usage; dates may use the local format). Keep every "⇒" arrow.
+- Every number stays, written with digits, never spelled out (decimal commas may follow ${LANGUAGE_NAME[lang]} usage). Keep every "⇒" arrow.
+- Vietnamese dates are day/month: "8/12" is December 8, "11–13/12" is December 11–13. Write dates the way ${LANGUAGE_NAME[lang]} readers do, e.g. ${DATE_EXAMPLE[lang]}; never read the first number as the month.
 - Lines like @[youtube](...) and ![..](...) stay as they are (translate only quoted captions).
 - Bold labels "**Label**: text" keep the bold and the colon right after it.
 - Titles of the form "Head: rest" keep ": " between head and rest.
@@ -167,13 +305,125 @@ Fixed words (the site's layout depends on them):
 Answer JSON only.`;
 }
 
+/** Words that make "d/m" a date in Vietnamese ("ngày 2/12", "cập nhật 8/12"); a bare "8/12" is often a stat pair. */
+const DATE_WORDS = 'ngày|hôm|từ|đến|tới|vào|sáng|chiều|tối|trước|sau|đêm|hạn|cập nhật';
+
+/** A day/month pair outside a longer slash group ("10/15/18" stat triples are not dates). */
+const DM = String.raw`(\d{1,2})\/(\d{1,2})(?!\d|\/\d{1,2}(?!\d))`;
+const VI_DATE_RES: Array<{ re: RegExp; range?: boolean }> = [
+  { re: new RegExp(String.raw`(?:${DATE_WORDS})\s+${DM}`, 'giu') },
+  // "11–13/12": a day range in one month
+  { re: new RegExp(String.raw`(?<![\d/.,])(\d{1,2})\s*[–-]\s*${DM}`, 'gu'), range: true },
+  { re: /(?<![\d/.,])(\d{1,2})\/(\d{1,2})\/\d{4}(?!\d)/g },
+  { re: /\((\d{1,2})\/(\d{1,2})\)/g },
+  { re: /ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})/giu },
+];
+
+/** Day/month dates of a Vietnamese text ("ngày 2/12", "11–13/12", "2/12/2026", "(8/12)"); link targets ignored. */
+export function viDates(text: string): Array<{ day: number; month: number }> {
+  const s = text.replace(/\]\([^)]*\)/g, ']');
+  const out = new Map<string, { day: number; month: number }>();
+  const add = (day: number, month: number) => {
+    if (day >= 1 && day <= 31 && month >= 1 && month <= 12) out.set(`${day}/${month}`, { day, month });
+  };
+  for (const { re, range } of VI_DATE_RES) {
+    for (const m of s.matchAll(re)) {
+      if (range) {
+        add(Number(m[1]), Number(m[3]));
+        add(Number(m[2]), Number(m[3]));
+      } else add(Number(m[1]), Number(m[2]));
+    }
+  }
+  return [...out.values()];
+}
+
+/** Month names and abbreviations of the site languages, index = month - 1 (numeric 12월 / 12月 / tháng 12 are read apart). */
+const MONTH_WORDS: string[][] = [
+  ['January', 'Jan', 'Januari', 'janeiro', 'enero', 'ene', 'มกราคม', 'ม.ค.'],
+  ['February', 'Feb', 'Februari', 'fevereiro', 'fev', 'febrero', 'กุมภาพันธ์', 'ก.พ.'],
+  ['March', 'Maret', 'março', 'marzo', 'มีนาคม', 'มี.ค.'],
+  ['April', 'Apr', 'abril', 'abr', 'เมษายน', 'เม.ย.'],
+  ['May', 'Mei', 'maio', 'mayo', 'พฤษภาคม', 'พ.ค.'],
+  ['June', 'Jun', 'Juni', 'junho', 'junio', 'มิถุนายน', 'มิ.ย.'],
+  ['July', 'Jul', 'Juli', 'julho', 'julio', 'กรกฎาคม', 'ก.ค.'],
+  ['August', 'Aug', 'Agustus', 'agosto', 'ago', 'สิงหาคม', 'ส.ค.'],
+  ['September', 'Sept', 'Sep', 'setembro', 'septiembre', 'setiembre', 'กันยายน', 'ก.ย.'],
+  ['October', 'Oct', 'Oktober', 'Okt', 'outubro', 'octubre', 'ตุลาคม', 'ต.ค.'],
+  ['November', 'Nov', 'novembro', 'noviembre', 'พฤศจิกายน', 'พ.ย.'],
+  ['December', 'Dec', 'Desember', 'Des', 'dezembro', 'dez', 'diciembre', 'dic', 'ธันวาคม', 'ธ.ค.'],
+];
+const monthAlternation = (words: string[]) => words.sort((a, b) => b.length - a.length).map(escapeRe).join('|');
+const THAI = /[\u0E00-\u0E7F]/u;
+// Thai writes no spaces between words, so its month names need no word boundary
+const MONTH_NAME_RE = new RegExp(
+  `(?<!\\p{L})(${monthAlternation(MONTH_WORDS.flat().filter((w) => !THAI.test(w)))})(?!\\p{L})|(${monthAlternation(MONTH_WORDS.flat().filter((w) => THAI.test(w)))})`,
+  'giu'
+);
+const monthOfWord = (w: string) => MONTH_WORDS.findIndex((list) => list.some((x) => x.toLowerCase() === w.toLowerCase())) + 1;
+
+const MONTH_FIRST = new Set<TranslatedLang>(['en', 'ja', 'ko', 'zh-tw']);
+
+/** Is day `day` of month `month` written in this translated text (any language's usual form)? */
+function hasDate(out: string, day: number, month: number, lang?: TranslatedLang): boolean {
+  // "2/12", "11–13/12", "11 a 13/12" (pt-br), "11 al 13/12" (es)
+  const numeric = /(?<![\d/])(\d{1,2})(?:(?:\s*[–~〜～-]\s*|\s+(?:a|al|to|até|hasta|sampai|hingga)\s+|\s*ถึง\s*)(\d{1,2}))?\/(\d{1,2})(?!\d)/gu;
+  for (const m of out.matchAll(numeric)) {
+    const [a, b, c] = [Number(m[1]), m[2] ? Number(m[2]) : NaN, Number(m[3])];
+    if (c === month && (a === day || b === day)) return true;
+    // English, Japanese, Korean and Taiwanese readers write month/day ("12/8")
+    if (lang && MONTH_FIRST.has(lang) && a === month && c === day) return true;
+  }
+  // Year first: "2026/12/8" (zh-tw, ja), "2026-12-08", "2026. 12. 8." (ko)
+  for (const m of out.matchAll(/\d{4}\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})(?!\d)/g)) if (Number(m[1]) === month && Number(m[2]) === day) return true;
+  // Month mentions ("12월", "12月", "December", "ธ.ค.", "tháng 12") and the side each writes its day on
+  const mentions: Array<{ month: number; at: number; end: number; dayFirst: boolean; dayAfter: boolean }> = [];
+  for (const m of out.matchAll(/(\d{1,2})\s*[월月]|tháng\s*(\d{1,2})/gu)) {
+    const at = m.index ?? 0;
+    // "12월 8일" / "12月8日": day after; "ngày 8 tháng 12": day before
+    mentions.push({ month: Number(m[1] ?? m[2]), at, end: at + m[0].length, dayFirst: Boolean(m[2]), dayAfter: Boolean(m[1]) });
+  }
+  for (const m of out.matchAll(MONTH_NAME_RE)) {
+    const at = m.index ?? 0;
+    mentions.push({ month: monthOfWord(m[1] ?? m[2]), at, end: at + m[0].length, dayFirst: true, dayAfter: true });
+  }
+  // Each day number belongs to the nearest mention it can read with (same line or cell, ≤ 24 characters,
+  // on the side that mention writes its day): in "November 11–13, after Dec 2" the 11th is November's
+  const STOP = /[\n|;；]/;
+  for (const n of out.matchAll(/(?<![\d/.,])(\d{1,2})(?![\d/.,]\d|[\d/])/g)) {
+    const at = n.index ?? 0;
+    const end = at + n[0].length;
+    if (Number(n[1]) !== day || mentions.some((x) => at >= x.at && at < x.end)) continue;
+    let best: { month: number; gap: number } | null = null;
+    for (const x of mentions) {
+      const between = x.dayAfter && at >= x.end ? out.slice(x.end, at).replace(/^\./, '') : x.dayFirst && end <= x.at ? out.slice(end, x.at) : null;
+      if (between === null || between.length > 24 || STOP.test(between)) continue;
+      if (!best || between.length < best.gap) best = { month: x.month, gap: between.length };
+    }
+    if (best?.month === month) return true;
+  }
+  return false;
+}
+
+/**
+ * Dates of the source missing from the translation, as "d/m". The ko/ja roadmap said Convergence Fest was
+ * 11–13 November: the model read "11–13/12" month-first, and the number check let it pass (P3-15).
+ */
+export function missingDates(source: string, out: string, lang?: TranslatedLang): string[] {
+  return viDates(source)
+    .filter((d) => !hasDate(out, d.day, d.month, lang))
+    .map((d) => `${d.day}/${d.month}`);
+}
+
 /**
  * Dates and clock times are rewritten per language ("ngày 2/12" → "December 2", "07:00" → "7 AM"),
  * so they are left out of the number check. Stat triples like "10/12/15%" are not dates.
  */
 function withoutDates(s: string): string {
   return s
-    .replace(/(?:ngày|hôm|từ|đến|tới|vào|sáng|chiều|tối|trước|sau)\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/gi, ' ')
+    .replace(new RegExp(`(?:${DATE_WORDS})\\s+\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?`, 'giu'), ' ')
+    // Day ranges and "(8/12)" in titles: checked as dates by missingDates
+    .replace(/(?<![\d/.,])\d{1,2}\s*[–-]\s*\d{1,2}\/\d{1,2}(?:\/\d{4})?(?![\d/])/g, ' ')
+    .replace(/\(\d{1,2}\/\d{1,2}\)/g, ' ')
     .replace(/\b\d{1,2}\/\d{1,2}\/\d{4}\b/g, ' ')
     .replace(/\b\d{1,2}[:h]\d{2}\b/g, ' ')
     .replace(/\b\d{1,2}\s+giờ\b/gi, ' ')
@@ -223,10 +473,15 @@ const REQUIRED_OFFICIAL = new Set(['Đại Ngàn Kỳ Bí', 'Nhạc Hội Muôn 
  * Official names the source mentions but the translation lacks. Catches a model that swaps one set
  * for the other ("Patch 18.1 launches Set 19: Prismatic Tour") or keeps its own word for Wisps.
  */
-function missingOfficialNames(source: string, out: string, lang: TranslatedLang): string[] {
+function missingOfficialNames(source: string, out: string, lang: TranslatedLang, entityViNames: readonly string[]): string[] {
   const missing: string[] = [];
   for (const [vi, target] of OFFICIAL[lang]) {
-    if (!REQUIRED_OFFICIAL.has(vi) || !source.includes(vi)) continue;
+    if (!REQUIRED_OFFICIAL.has(vi)) continue;
+    // Inside an entity name ("Nhạc Hội Muôn Màu Heartsteel", an augment) the set name is not required on its
+    // own: that name has its own translation (pt-br 8/12/2026 failed 3 times demanding "Turnê Prismática")
+    const longer = entityViNames.filter((n) => n !== vi && n.includes(vi)).sort((a, b) => b.length - a.length);
+    const bare = longer.reduce((s, n) => s.split(n).join(' '), source);
+    if (!bare.includes(vi)) continue;
     // "Fogo-Fátuo (plural Fogos-Fátuos)" → either form counts
     const forms = [target.split(' (')[0], ...(target.match(/\(plural ([^)]+)\)/)?.slice(1) ?? [])];
     if (!forms.some((f) => out.includes(f))) missing.push(`${vi} → ${forms[0]}`);
@@ -234,7 +489,6 @@ function missingOfficialNames(source: string, out: string, lang: TranslatedLang)
   return missing;
 }
 
-/** Why a translation must not be stored ([] = fine). Exported for tests. */
 /** Unit word right after each number on both sides of every "⇒" ("1240 SMPT ⇒ 1160 SMPT" → SMPT, SMPT). */
 function arrowUnits(text: string): Array<[string, string]> {
   const re = /\d[\d.,/%]*\s*([^\s\d⇒;|:()]*)\s*⇒\s*[^\s\d⇒;|]*\s?\d[\d.,/%]*\s*([^\s\d⇒;|:()]*)/g;
@@ -260,19 +514,24 @@ export function arrowUnitFlips(source: string, out: string): string[] {
   return flips;
 }
 
-export function translationProblems(source: string, out: string, lang?: TranslatedLang): string[] {
+/**
+ * Why a translation must not be stored ([] = fine). `entityViNames`: the Vietnamese entity names
+ * (entityNames), so a set name inside an augment's name is not demanded on its own.
+ */
+export function translationProblems(source: string, out: string, lang?: TranslatedLang, entityViNames: readonly string[] = []): string[] {
   const problems: string[] = [];
   const wrongLanguage = lang ? languageProblem(lang, out) : null;
   if (wrongLanguage) problems.push(wrongLanguage);
   // Line by line too: one heading or a few names left in Vietnamese pass the whole-text share
   if (lang) {
+    // In Korean, Japanese, Chinese or Thai any Latin letter with a Vietnamese mark is a leftover ("Illbeats và True Damage")
+    const markRe = SCRIPT[lang] ? VI_DIACRITIC : new RegExp(VIETNAMESE_ONLY.source, 'iu');
     const leftovers = out
       .split('\n')
       .map((l) => l.replace(/\]\([^)]*\)/g, ']'))
-      .filter((l) => (l.match(VIETNAMESE_ONLY) ?? []).length >= 3 || (/^#{2,3}\s/.test(l) && VIETNAMESE_ONLY.test(l)));
-    VIETNAMESE_ONLY.lastIndex = 0;
+      .filter((l) => (l.match(VIETNAMESE_ONLY) ?? []).length >= 3 || ((Boolean(SCRIPT[lang]) || /^#{2,3}\s/.test(l)) && markRe.test(l)));
     if (leftovers.length) {
-      const words = [...new Set(leftovers.join(' ').match(/[\p{L}]*[đơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ][\p{L}]*/giu) ?? [])];
+      const words = [...new Set(leftovers.join(' ').match(new RegExp(`[\\p{L}]*${markRe.source}[\\p{L}]*`, 'giu')) ?? [])];
       problems.push(
         `Vietnamese left untranslated on ${leftovers.length} line(s), e.g. ${words.slice(0, 12).join(', ')}. ` +
           'Translate every name too; when a name has no official translation, use its English name or translate its meaning'
@@ -316,8 +575,14 @@ export function translationProblems(source: string, out: string, lang?: Translat
     problems.push(`numbers missing: ${[...new Set(missing)].slice(0, 12).join(', ')}`);
   }
   if (out.trim().length < source.trim().length * 0.25) problems.push('translation is far shorter than the source');
-  const names = lang ? missingOfficialNames(source, out, lang) : [];
+  const names = lang ? missingOfficialNames(source, out, lang, entityViNames) : [];
   if (names.length) problems.push(`official names missing (use exactly): ${names.join('; ')}`);
+  const dates = missingDates(source, out, lang);
+  if (dates.length) {
+    problems.push(
+      `dates missing or changed: ${dates.join(', ')} (Vietnamese day/month). Keep each as that day of that month, e.g. "11–13/12" is December 11–13, never November`
+    );
+  }
   return problems;
 }
 
@@ -353,13 +618,36 @@ function parseJson(raw: string): Record<string, unknown> {
   return JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
 }
 
+/** Official names of one target language, built once per article. */
+interface NameTools {
+  swaps: OfficialNameSwaps;
+  viNames: string[];
+}
+
+/** Title/description problems: Vietnamese left in (the meta description is what Google shows) or a date changed. */
+function headProblems(lang: TranslatedLang, source: { title: string; description: string }, title: string, description: string): string[] {
+  const problems: string[] = [];
+  if (!title || !description) problems.push('missing title or description');
+  const text = `${title} ${description}`;
+  const titleLang = languageProblem(lang, text.repeat(3));
+  if (titleLang) problems.push(`title/description: ${titleLang}`);
+  else if ((SCRIPT[lang] ? VI_DIACRITIC : new RegExp(VIETNAMESE_ONLY.source, 'iu')).test(text)) {
+    problems.push('title/description: Vietnamese words left in; translate them or use the English name');
+  }
+  const dates = missingDates(`${source.title}\n${source.description}`, `${title}\n${description}`, lang);
+  if (dates.length) problems.push(`title/description: dates missing or changed: ${dates.join(', ')} (Vietnamese day/month)`);
+  return problems;
+}
+
 async function translateChunk(
   llm: ArticleLlmConfig,
   lang: TranslatedLang,
   chunk: string,
   glossary: string,
-  head: { title: string; description: string; coverLabel: string } | null
+  head: { title: string; description: string; coverLabel: string } | null,
+  names: NameTools
 ): Promise<{ body: string; head?: Omit<LocalizedArticleText, 'body'> }> {
+  const swap = (v: unknown) => swapVietnameseNames(String(v ?? ''), names.swaps);
   let feedback = '';
   let lastError = '';
   let rateWaits = 0;
@@ -374,22 +662,22 @@ async function translateChunk(
       const raw = await callArticleLlm(llm, systemPrompt(lang), user, { temperature: 0.2, maxOutputTokens: 32_000, timeoutMs: 240_000 });
       if (typeof process !== 'undefined' && process.env?.TRANSLATE_DEBUG) console.log(`--- raw ${lang} (${raw.length} chars)\n${raw.slice(0, 700)}`);
       const parsed = parseJson(raw);
-      const body = String(parsed.body ?? '').replace(/<\/?article>/g, '').trim();
-      const problems = translationProblems(chunk, body, lang);
-      if (head) {
-        const title = String(parsed.title ?? '').trim();
-        if (!title || !String(parsed.description ?? '').trim()) problems.push('missing title or description');
-        const titleLang = languageProblem(lang, `${title} ${String(parsed.description ?? '')}`.repeat(3));
-        if (titleLang) problems.push(`title/description: ${titleLang}`);
-      }
+      // Official names first: a Vietnamese name left in is fixed here instead of costing an attempt
+      const body = swap(parsed.body).replace(/<\/?article>/g, '').trim();
+      const problems = translationProblems(chunk, body, lang, names.viNames);
+      const title = swap(parsed.title).replace(/\s+/g, ' ').trim();
+      const description = swap(parsed.description).replace(/\s+/g, ' ').trim();
+      if (head) problems.push(...headProblems(lang, head, title, description));
+      const unresolved = ambiguousNamesLeft(`${body}\n${title}\n${description}`, names.swaps);
+      if (unresolved.length) problems.push(`Vietnamese names left in, write the official name the sentence means: ${unresolved.join('; ')}`);
       if (!problems.length) {
         return {
           body,
           head: head
             ? {
-                title: String(parsed.title).replace(/\s+/g, ' ').trim().slice(0, 120),
-                description: String(parsed.description).replace(/\s+/g, ' ').trim().slice(0, 200),
-                coverLabel: String(parsed.coverLabel ?? head.coverLabel).replace(/\s+/g, ' ').trim().slice(0, 32),
+                title: title.slice(0, 120),
+                description: description.slice(0, 200),
+                coverLabel: swap(parsed.coverLabel ?? head.coverLabel).replace(/\s+/g, ' ').trim().slice(0, 32),
               }
             : undefined,
         };
@@ -418,10 +706,11 @@ export async function translateArticle(
 ): Promise<LocalizedArticleText> {
   const chunks = splitSections(source.body);
   const glossary = await glossaryFor(`${source.title}\n${source.description}\n${source.body}`, lang);
+  const names: NameTools = { swaps: await officialNameSwaps(lang), viNames: (await entityNames(lang)).map(([vi]) => vi) };
   const parts: string[] = [];
   let head: Omit<LocalizedArticleText, 'body'> | undefined;
   for (let i = 0; i < chunks.length; i++) {
-    const res = await translateChunk(llm, lang, chunks[i], glossary, i === 0 ? source : null);
+    const res = await translateChunk(llm, lang, chunks[i], glossary, i === 0 ? source : null, names);
     parts.push(res.body);
     if (res.head) head = res.head;
   }

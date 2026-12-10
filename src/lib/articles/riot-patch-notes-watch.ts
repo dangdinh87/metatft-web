@@ -190,6 +190,63 @@ export function midPatchPlainLines(entries: MidPatchEntry[]): string[] {
   return lines;
 }
 
+/** What one of Riot's sub-headings inside a B/C patch lists ("TRAITS", "2-COST UNITS", "BUG FIXES"…). */
+export type RiotSectionKind = 'trait' | 'champion' | 'item' | 'augment' | 'bugfix' | 'known' | 'other';
+
+export interface RiotSection {
+  /** Riot's heading, '' for the lines before the first one */
+  title: string;
+  kind: RiotSectionKind;
+  /** midPatchPlainLines() lines under it: "- …" list items, "• …" paragraphs */
+  lines: string[];
+}
+
+const SECTION_KINDS: Array<[RegExp, RiotSectionKind]> = [
+  [/BUG ?FIX/i, 'bugfix'],
+  [/KNOWN ISSUE/i, 'known'],
+  [/TRAIT/i, 'trait'],
+  [/AUGMENT/i, 'augment'],
+  [/ITEM|ARTIFACT|EMBLEM/i, 'item'],
+  [/UNIT|CHAMPION/i, 'champion'],
+];
+
+/**
+ * One B/C patch split at Riot's sub-headings. They come as separate entries ("» BUG FIXES") or as h1–h4
+ * inside one entry's HTML ("• ## TRAITS", the 19.1 notes of 8/12/2026). The kind lets the writer tell a
+ * trait from the item of the same English name ("Ionic Spark" under TRAITS is not the item Nỏ Sét).
+ */
+export function midPatchSections(entries: MidPatchEntry[]): RiotSection[] {
+  const sections: RiotSection[] = [];
+  let cur: RiotSection = { title: '', kind: 'other', lines: [] };
+  for (const line of midPatchPlainLines(entries)) {
+    const head = /^(?:»|•\s*#{1,4})\s*(.+)$/.exec(line);
+    if (!head) {
+      cur.lines.push(line);
+      continue;
+    }
+    if (cur.title || cur.lines.length) sections.push(cur);
+    const title = head[1].trim();
+    cur = { title, kind: SECTION_KINDS.find(([re]) => re.test(title))?.[1] ?? 'other', lines: [] };
+  }
+  if (cur.title || cur.lines.length) sections.push(cur);
+  return sections;
+}
+
+/**
+ * Number of bug fixes Riot lists for one B/C patch (list items under BUG FIXES); 0 when the patch has
+ * headings but no BUG FIXES part; null when it cannot be told (no headings, or fixes written as prose).
+ * Our section must list exactly this many: titles and the timeline count its bullets (P2-9, 10/12/2026:
+ * the writer kept "at most 5" and the site said "5 sửa lỗi" for Riot's 10).
+ */
+export function riotBugFixCount(entries: MidPatchEntry[]): number | null {
+  const sections = midPatchSections(entries);
+  if (!sections.some((s) => s.title)) return null;
+  const fixes = sections.filter((s) => s.kind === 'bugfix');
+  if (!fixes.length) return 0;
+  const items = fixes.flatMap((s) => s.lines.filter((l) => l.startsWith('-')));
+  return items.length ? items.length : null;
+}
+
 /** Fallback Telegram HTML with Riot's English lines (used when our Vietnamese section can't be written). */
 export function formatMidPatchFallback(article: PatchArticle, heading: string, entries: MidPatchEntry[], maxLines = 16): string {
   const lines = midPatchPlainLines(entries).map((ln) => (ln.length > 160 ? `${ln.slice(0, 157)}...` : ln));

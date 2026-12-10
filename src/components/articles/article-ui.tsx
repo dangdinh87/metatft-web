@@ -5,6 +5,7 @@ import type { MouseEvent, ReactNode } from 'react';
 import { articleCategoryLabel, type ArticleMeta } from '../../content/articles/article-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { langFromPathname } from '../../lib/seo/site-config';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { navigateInApp } from '../assistant/assistant-navigate';
 import { ArticleCover } from './ArticleCover';
@@ -24,9 +25,26 @@ export function onInAppClick(e: MouseEvent<HTMLAnchorElement>) {
   navigateInApp(e.currentTarget.getAttribute('href') || '/');
 }
 
-export function formatArticleDate(iso: string): string {
-  const [y, m, d] = iso.split('-');
-  return d && m && y ? `${d}/${m}/${y}` : iso;
+/**
+ * "2026-12-08" the way the page's language writes a date: 08/12/2026 in Vietnamese, "Dec 8, 2026",
+ * "2026년 12월 8일"… elsewhere (dd/mm next to Riot's "Dec 8" read as 12 August on /en). Gregorian
+ * years everywhere, like the rest of the site. `locale` defaults to the page's language.
+ */
+export function formatArticleDate(iso: string, locale: string = pageLocale()): string {
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  if (!(d && m && y)) return iso;
+  if (locale === 'vi') return `${d}/${m}/${y}`;
+  try {
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' }).format(
+      Date.UTC(Number(y), Number(m) - 1, Number(d))
+    );
+  } catch {
+    return `${d}/${m}/${y}`;
+  }
+}
+
+function pageLocale(): string {
+  return typeof window === 'undefined' ? 'vi' : langFromPathname(window.location.pathname);
 }
 
 export function categoryLabel(meta: Pick<ArticleMeta, 'category'>, locale: string): string {
@@ -42,7 +60,7 @@ export function ArticleMetaLine({ meta, extra }: { meta: ArticleMeta; extra?: Re
     <p className="text-[12px] text-[#848B98]">
       <span className="text-[#9CA3AF]">{categoryLabel(meta, locale)}</span>
       <span aria-hidden> · </span>
-      <time dateTime={meta.publishedAt}>{formatArticleDate(meta.publishedAt)}</time>
+      <time dateTime={meta.publishedAt}>{formatArticleDate(meta.publishedAt, locale)}</time>
       {midPatchDay && (
         <>
           <span aria-hidden> · </span>

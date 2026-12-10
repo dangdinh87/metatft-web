@@ -1,4 +1,5 @@
 import React from 'react';
+import { tx } from '../../lib/i18n/tx';
 import { Mascot, type MascotMood } from '../common/mascot';
 
 /**
@@ -7,7 +8,11 @@ import { Mascot, type MascotMood } from '../common/mascot';
  * would have been.
  */
 export interface TacticalStateViewProps {
-  variant: 'empty-search' | 'empty-cache' | 'error';
+  /**
+   * 'unavailable': the data exists but did not load (server error, rate limit, offline, timeout).
+   * Neutral text, not the red of 'error': nothing is wrong with what the visitor asked for.
+   */
+  variant: 'empty-search' | 'empty-cache' | 'error' | 'unavailable';
   title: string;
   subtitle?: string;
   actionLabel?: string;
@@ -15,11 +20,12 @@ export interface TacticalStateViewProps {
   className?: string;
 }
 
-/** Nothing matched -> surprised; nothing stored yet -> asleep; something broke -> dizzy. */
+/** Nothing matched -> surprised; nothing stored yet -> asleep; something broke / did not load -> dizzy. */
 const MOOD: Record<TacticalStateViewProps['variant'], MascotMood> = {
   'empty-search': 'surprised',
   'empty-cache': 'sleepy',
   error: 'dizzy',
+  unavailable: 'dizzy',
 };
 
 export const TacticalStateView: React.FC<TacticalStateViewProps> = ({
@@ -49,6 +55,40 @@ export const TacticalStateView: React.FC<TacticalStateViewProps> = ({
       </button>
     )}
   </div>
+);
+
+/**
+ * A live request failed and nothing else can stand in for its data. Says only that it did not load,
+ * never "not found" / "not enough games": a crawler or a visitor on a bad connection would take that
+ * as the page's content.
+ */
+export const LoadFailedState: React.FC<{ onRetry: () => void; subtitle?: string; className?: string }> = ({
+  onRetry,
+  subtitle,
+  className,
+}) => (
+  <TacticalStateView
+    variant="unavailable"
+    title={tx('Could not load the data yet', 'Chưa tải được số liệu')}
+    subtitle={subtitle ?? tx('The server did not answer. Try again in a moment.', 'Máy chủ chưa phản hồi. Thử lại sau giây lát.')}
+    actionLabel={tx('Retry', 'Thử lại')}
+    onAction={onRetry}
+    className={className}
+  />
+);
+
+/** One line above content that is still shown (bundled guide, last numbers) when its live numbers failed. */
+export const LoadFailedNotice: React.FC<{ text: string; onRetry: () => void; className?: string }> = ({
+  text,
+  onRetry,
+  className = '',
+}) => (
+  <p role="status" className={`text-[12.5px] text-[#9CA3AF] ${className}`}>
+    {text}{' '}
+    <button type="button" onClick={onRetry} className="font-semibold text-[#F5D388] hover:underline cursor-pointer">
+      {tx('Retry', 'Thử lại')}
+    </button>
+  </p>
 );
 
 export default TacticalStateView;

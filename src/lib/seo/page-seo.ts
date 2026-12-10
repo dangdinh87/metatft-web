@@ -27,7 +27,7 @@ import type { EntityLocaleTable } from '../i18n/entity-locale';
 import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp-name';
 import { listCanonicalEntityIds } from './entity-slugs';
 import { HUB_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
-import { buildHomeFaq, formatSyncTime, rankComps, trustedComps, type FaqEntry } from './home-faq';
+import { buildHomeFaq, formatSyncTime, rankComps, sampleSentence, trustedComps, type FaqEntry } from './home-faq';
 import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalCopy } from '../legal-content';
 import { socialChannelsFor } from '../social-channels';
 import { absoluteCover, articleBySlug, articleLangs, localizeArticleMeta, mergeArticles } from '../../content/articles/articles-index';
@@ -35,6 +35,8 @@ import type { ArticleMeta, LocalizedArticleMeta } from '../../content/articles/a
 import { articleCategoryLabel } from '../../content/articles/article-types';
 import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-markdown';
 import { articleEntityIcon } from '../articles/article-entity-icon';
+import { localizeArticleHref, localizeArticleSources } from '../articles/article-sources-locale';
+import { articlesInLang, midpatchUpdatedOn } from '../articles/midpatch-addendum-merge';
 import { SET19_ARTICLE_SLUG, SET19_KEY_ART } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
 import { hasObservedSample } from '../observed-stats';
@@ -82,6 +84,12 @@ export interface PageSeo {
   articleTimes?: { published: string; modified: string };
   jsonLd: Record<string, unknown>[];
   bodyHtml: string;
+  /**
+   * A 404 here that the app may still resolve from its own data (a comp viewed on another server or
+   * set, see the Worker's compLeftToApp): the head leaves out the client 404 marker so the app loads
+   * the page instead of its 404 view. HTTP status and robots stay as they are.
+   */
+  clientResolves?: boolean;
 }
 
 export interface BuildPageSeoInput {
@@ -124,6 +132,11 @@ export interface BuildPageSeoInput {
   articleLocalizedMeta?: Record<string, Pick<LocalizedArticleMeta, 'title' | 'description' | 'coverLabel'>>;
   /** articleMarkdown is the translation into the page's language (false: the Vietnamese original). */
   articleTranslated?: boolean;
+  /**
+   * ISO time of the newest mid-patch section merged into this patch-notes page (loadNewsSsrData):
+   * dateModified / article:modified_time move with it, not with the day the notes were first written.
+   */
+  articleModifiedAt?: string;
 }
 
 export interface SeoSyncInfo {
@@ -133,7 +146,12 @@ export interface SeoSyncInfo {
   windowDays?: number | null;
   /** Ladder players the crawler follows */
   ladderPlayers?: number;
-  /** Precomputed VN2 entity stats for the data-driven FAQ answers */
+  /**
+   * Server the comps, this sync and the entity stats were computed for ('GLOBAL' = every server).
+   * When set, comp pages, the home lead and the FAQ name it, since the app shows one server's numbers.
+   */
+  region?: string;
+  /** Precomputed entity stats (same server as the comps) for the data-driven FAQ answers */
   entityStats?: { units: EntityStatRow[]; items: EntityStatRow[]; augments: EntityStatRow[] };
 }
 
@@ -399,6 +417,74 @@ function compName(lang: SiteLang, c: MetaComp): string {
   return swaps ? swapNames(name, swaps) : name;
 }
 
+/**
+ * Every comp a /comps/{id} URL opens, as the app merges them (CompDetailPage): the live list, then the
+ * bundled guides it does not list or fold in (unseen in ranked), without numbers. No live list (browser,
+ * D1 down): the bundled guides alone.
+ */
+function compUniverse(comps: MetaComp[], live: boolean): MetaComp[] {
+  if (!live) return comps;
+  const seen = new Set(comps.flatMap((c) => [c.id, ...(c.mergedIds ?? [])]));
+  return [...comps, ...META_COMPS.filter((s) => !seen.has(s.id)).map((s) => ({ ...s, gamesSampled: 0 }))];
+}
+
+/**
+ * Display name per comp id in `lang`, no two alike: a bundled guide missing from the live list printed
+ * the same <title> as the live comp of that name (audit P2-14, "Đồ Tể Viego" twice). Same rule as the
+ * app's disambiguateCompNames: a same-named comp gets the champion the others do not field, the one
+ * holding the most items, then the highest cost. Its "drop the repeat" step is left out: every id keeps
+ * its own page here. Live comps (`keep`) are already unique (the engine runs disambiguateCompNames) and
+ * the tier list shows them as named, so only the comps beside them are renamed, unless the live ones
+ * collide among themselves in this language.
+ */
+function distinctCompNames(lang: SiteLang, universe: readonly MetaComp[], keep: ReadonlySet<string>): Map<string, string> {
+  const names = new Map(universe.map((c) => [c.id, compName(lang, c)]));
+  const groups = new Map<string, MetaComp[]>();
+  for (const c of universe) {
+    const key = names.get(c.id)!.trim().toLocaleLowerCase();
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const kept = group.filter((c) => keep.has(c.id));
+    const renamed = kept.length > 1 ? group : group.filter((c) => !keep.has(c.id));
+    for (const c of renamed) {
+      const others = new Set(group.filter((o) => o !== c).flatMap((o) => o.units.map((u) => u.champId)));
+      const own = names.get(c.id)!;
+      const pick = c.units
+        .filter((u) => !others.has(u.champId))
+        .map((u) => ({ u, ch: champById.get(u.champId) }))
+        .filter((x): x is { u: (typeof c.units)[number]; ch: NonNullable<typeof x.ch> } =>
+          Boolean(x.ch) && !own.toLocaleLowerCase().includes(loc(lang, x.ch!).toLocaleLowerCase())
+        )
+        .sort((a, b) => b.u.items.length - a.u.items.length || b.ch.cost - a.ch.cost)[0];
+      if (pick) names.set(c.id, `${own} ${loc(lang, pick.ch)}`);
+    }
+  }
+  return names;
+}
+
+/** Ids on the live list (none without one). */
+function liveIds(comps: readonly MetaComp[], live: boolean): ReadonlySet<string> {
+  return new Set(live ? comps.map((c) => c.id) : []);
+}
+
+/**
+ * Comps whose guide picks this augment (bestAugments: bundled with every guide, kept on its live row),
+ * tier-list order. A guide folded into a live comp (archetype-merge) counts for that comp.
+ */
+function compsPickingAugment(apiName: string, comps: MetaComp[], live: boolean): MetaComp[] {
+  const found = new Map<string, MetaComp>();
+  for (const c of compUniverse(comps, live)) if (c.bestAugments?.includes(apiName)) found.set(c.id, c);
+  if (live) {
+    for (const s of META_COMPS) {
+      const home = s.bestAugments?.includes(apiName) ? findCompOrMergeHome(comps, s.id) : undefined;
+      if (home) found.set(home.id, home);
+    }
+  }
+  return sortComps([...found.values()]);
+}
+
 const sortComps = rankComps;
 
 // ---------------------------------------------------------------------------
@@ -449,6 +535,34 @@ function faqJsonLd(faq: FaqEntry[]): Record<string, unknown> {
   };
 }
 
+/**
+ * The free in-browser tools (/team-builder, /tools, /roll-academy) as a WebApplication. No rating:
+ * there is no review data behind one. (No FAQPage either: Google shows FAQ rich results only for
+ * government and health sites since 08/2023.)
+ */
+function webApplicationJsonLd(
+  lang: SiteLang,
+  origin: string,
+  tab: 'builder' | 'tools' | 'rollAcademy',
+  name: string,
+  description: string
+): Record<string, unknown> {
+  const url = `${origin}${pathFor(lang, tab)}`;
+  return {
+    '@type': 'WebApplication',
+    '@id': `${url}#app`,
+    name,
+    description,
+    url,
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    inLanguage: LOCALES[lang].hreflang,
+    isAccessibleForFree: true,
+    publisher: { '@id': `${origin}/#organization` },
+  };
+}
+
 /** Stats behind the tier list / explorer, described as a Dataset (freshness via dateModified). */
 function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyncInfo | null | undefined) {
   const en = usesEn(lang);
@@ -482,12 +596,36 @@ function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyn
     creator: { '@id': `${origin}/#organization` },
     variableMeasured: ['Average placement', 'Top 4 rate', 'Win rate', 'Pick rate'],
     ...(sync?.lastSyncAt ? { dateModified: sync.lastSyncAt } : {}),
+    ...datasetSample(lang, sync),
   };
 }
 
-/** " · Top 4 x% · #avg" for a comp with ranked boards behind it, nothing for a seeded guide. */
-function compNumbersHtml(c: MetaComp): string {
-  return hasObservedSample(c) ? ` · Top 4 ${c.top4Rate.toFixed(1)}% · #${c.avgPlace.toFixed(2)}` : '';
+/**
+ * The sample behind the Dataset, from the sync the page was rendered with: measurementTechnique names
+ * the match count, temporalCoverage the analysed window (ISO interval ending at the last sync). Each is
+ * left out when its numbers are missing.
+ */
+function datasetSample(lang: SiteLang, sync: SeoSyncInfo | null | undefined): Record<string, string> {
+  const sample = sampleSentence(lang === 'vi' ? 'vi' : 'en', sync?.matchesSampled, sync?.windowDays, sync?.region);
+  if (!sample) return {};
+  const out: Record<string, string> = {
+    measurementTechnique:
+      lang === 'vi'
+        ? `Tổng hợp từ trận Xếp hạng lấy qua Riot Games API. ${sample}`
+        : `Aggregated from Ranked games fetched through the Riot Games API. ${sample}`,
+  };
+  const end = sync?.lastSyncAt ? Date.parse(sync.lastSyncAt) : NaN;
+  const days = sync?.windowDays;
+  if (Number.isFinite(end) && days && days > 0) {
+    const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+    out.temporalCoverage = `${iso(end - days * 86_400_000)}/${iso(end)}`;
+  }
+  return out;
+}
+
+/** " · Top 4 x% · TB 3.89" for a comp with ranked boards behind it, nothing for a seeded guide. */
+function compNumbersHtml(lang: SiteLang, c: MetaComp): string {
+  return hasObservedSample(c) ? ` · Top 4 ${c.top4Rate.toFixed(1)}% · ${copyOf(lang).avgShort(c.avgPlace.toFixed(2))}` : '';
 }
 
 /**
@@ -508,16 +646,16 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
     const n = compName(lang, best);
     parts.push(
       vi
-        ? `Đội hình mạnh nhất ĐTCL ${PATCH} lúc này là ${n} (hạng ${best.tier}): hạng trung bình #${best.avgPlace.toFixed(2)}, Top 4 ${best.top4Rate.toFixed(1)}%, Top 1 ${best.winRate.toFixed(1)}%.`
-        : `The strongest TFT comp in patch ${PATCH} right now is ${n} (tier ${best.tier}): average placement #${best.avgPlace.toFixed(2)}, top 4 ${best.top4Rate.toFixed(1)}%, win ${best.winRate.toFixed(1)}%.`
+        ? `Đội hình mạnh nhất ĐTCL ${PATCH} lúc này là ${n} (hạng ${best.tier}): hạng trung bình ${best.avgPlace.toFixed(2)}, Top 4 ${best.top4Rate.toFixed(1)}%, Top 1 ${best.winRate.toFixed(1)}%.`
+        : `The strongest TFT comp in patch ${PATCH} right now is ${n} (tier ${best.tier}): average placement ${best.avgPlace.toFixed(2)}, top 4 ${best.top4Rate.toFixed(1)}%, win ${best.winRate.toFixed(1)}%.`
     );
   }
   if (popular && popular !== best) {
     const n = compName(lang, popular);
     parts.push(
       vi
-        ? `Đội hình được chơi nhiều nhất: ${n} (${popular.pickRate.toFixed(1)}% số bàn, hạng TB #${popular.avgPlace.toFixed(2)}).`
-        : `Most played: ${n} (${popular.pickRate.toFixed(1)}% of boards, average #${popular.avgPlace.toFixed(2)}).`
+        ? `Đội hình được chơi nhiều nhất: ${n} (${popular.pickRate.toFixed(1)}% số bàn, TB ${popular.avgPlace.toFixed(2)}).`
+        : `Most played: ${n} (${popular.pickRate.toFixed(1)}% of boards, avg ${popular.avgPlace.toFixed(2)}).`
     );
   }
   parts.push(
@@ -525,6 +663,9 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
       ? `Số liệu tính từ trận Xếp hạng mọi rank (Sắt đến Thách Đấu) lấy qua Riot Games API, làm mới khoảng 30 phút một lần${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
       : `Numbers come from ranked games of every rank (Iron to Challenger) via the Riot Games API, refreshed about every 30 minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
   );
+  // The PBE preview has no ranked sample: matchesSampled is 0 there, so the sentence is left out
+  const sample = sampleSentence(lang, sync?.matchesSampled, sync?.windowDays, sync?.region);
+  if (sample) parts.push(sample);
   const links: Array<[string, string]> = [
     [buildSitePath({ lang, tab: 'comps', detail: null, set19: true }).pathname, vi ? `ĐTCL Mùa ${SET_NUMBER}: mở khóa tướng, tộc hệ` : `TFT Set ${SET_NUMBER}: unlocks and traits`],
     [pathFor(lang, 'explorer'), vi ? 'Thống kê tướng, trang bị, lõi' : 'Champion, item and augment stats'],
@@ -547,12 +688,13 @@ function buildTabPage(
 ): PageParts {
   if (tab === 'rollAcademy') {
     const copy = ROLL_ACADEMY_SEO[lang];
-    return { ...copy, body: para(copy.description) };
+    return { ...copy, body: para(copy.description), extraJsonLd: [webApplicationJsonLd(lang, origin, tab, copy.h1, copy.description)] };
   }
   const copy = copyOf(lang);
   const title = copy.tabTitle(COPY_CTX)[tab];
   const desc = copy.tabDesc(COPY_CTX)[tab];
   const base: PageParts = { title, description: desc, h1: title, body: para(desc) };
+  if (tab === 'builder' || tab === 'tools') base.extraJsonLd = [webApplicationJsonLd(lang, origin, tab, title, desc)];
 
   if (tab === 'comps') {
     const ranked = sortComps(comps).slice(0, 40);
@@ -563,7 +705,7 @@ function buildTabPage(
       `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
         .map(
           (c) =>
-            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${compNumbersHtml(c)}</span></li>`
+            `<li>${link(pathFor(lang, 'comps', { kind: 'comp', id: c.id }), compName(lang, c))} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${escapeHtml(compNumbersHtml(lang, c))}</span></li>`
         )
         .join('')}</ol>`
     );
@@ -580,7 +722,7 @@ function buildTabPage(
           name: compName(lang, c),
           url: `${origin}${pathFor(lang, 'comps', { kind: 'comp', id: c.id })}`,
           description: hasObservedSample(c)
-            ? `${copy.tier} ${c.tier} · #${c.avgPlace.toFixed(2)} · Top 4 ${c.top4Rate.toFixed(1)}% · Win ${c.winRate.toFixed(1)}% · Pick ${c.pickRate.toFixed(1)}%`
+            ? `${copy.tier} ${c.tier} · ${copy.avgShort(c.avgPlace.toFixed(2))} · Top 4 ${c.top4Rate.toFixed(1)}% · Win ${c.winRate.toFixed(1)}% · Pick ${c.pickRate.toFixed(1)}%`
             : `${copy.tier} ${c.tier}`,
         })),
       },
@@ -835,7 +977,7 @@ function mentionedEntityLinks(lang: SiteLang, text: string, limit = 8) {
   return out;
 }
 
-function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts | null {
+function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[], live: boolean): PageParts | null {
   const a = tftData.augments.find((x) => x.apiName === id);
   if (!a) return null;
   const name = loc(lang, a);
@@ -849,9 +991,15 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[]): PagePa
     const catKey = augmentCategoryKey(a.category);
     const catName = catKey ? guide.augmentCategoryName[catKey] : null;
     const stages = (a.stages ?? []).filter((st): st is AugmentStage => st in guide.augmentStageAdvice);
-    const picking = sortComps(comps.filter((m) => m.bestAugments?.includes(a.apiName)))
+    // Real comp guides that pick this augment; the section (and its heading) is left out when none do
+    const names = distinctCompNames(lang, compUniverse(comps, live), liveIds(comps, live));
+    const picking = compsPickingAugment(a.apiName, comps, live)
       .slice(0, 8)
-      .map((m) => ({ href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }), text: compName(lang, m), note: `${copy.tier} ${m.tier}` }));
+      .map((m) => ({
+        href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }),
+        text: names.get(m.id) ?? compName(lang, m),
+        note: `${copy.tier} ${m.tier}`,
+      }));
     const related = listCanonicalEntityIds('augment')
       .map((rid) => tftData.augments.find((x) => x.apiName === rid))
       .filter(
@@ -865,7 +1013,7 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[]): PagePa
       section(guide.howToUse, para(catKey ? guide.augmentCategoryGuide[catKey] : '') + para(guide.augmentTierGuide[a.tierLevel])) +
       section(guide.whenOffered, stages.length ? para(`${guide.augmentStages(stages)} ${guide.augmentStageAdvice[stages[0]]}`) : '') +
       section(guide.mentioned, linkList(mentionedEntityLinks(lang, desc))) +
-      section(guide.compsPicking(name), linkList(picking)) +
+      section(guide.compsUsing(name), linkList(picking)) +
       section(guide.relatedAugments(catName, tierLabel), linkList(related));
   }
 
@@ -880,18 +1028,32 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[]): PagePa
   };
 }
 
-function buildCompPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts | null {
-  const c = comps.find((x) => x.id === id) ?? META_COMPS.find((x) => x.id === id);
+function buildCompPage(
+  lang: SiteLang,
+  id: string,
+  comps: MetaComp[],
+  live: boolean,
+  sync: SeoSyncInfo | null | undefined
+): PageParts | null {
+  const universe = compUniverse(comps, live);
+  const c = universe.find((x) => x.id === id);
   if (!c) return null;
-  const name = compName(lang, c);
+  const name = distinctCompNames(lang, universe, liveIds(comps, live)).get(c.id) ?? compName(lang, c);
   const copy = copyOf(lang);
   const subtitle = usesEn(lang) ? c.subtitleEn || c.subtitle : c.subtitle;
   const guide = usesEn(lang) ? COMP_COACHING_EN[c.id]?.guide ?? [] : c.guide;
   const units = [...c.units].sort((a, b) => (champById.get(a.champId)?.cost ?? 0) - (champById.get(b.champId)?.cost ?? 0));
   const carries = units.filter((u) => u.items.length >= 2);
-  // A guide without ranked boards behind it gets its tier only, never placeholder numbers
+  // A guide without ranked boards behind it gets its tier only, never placeholder numbers. Live numbers
+  // name the server they come from: the app shows one server's (VN2 for crawlers), audit P2-14
   const statLine = hasObservedSample(c)
-    ? copy.compStatLine(c.tier, c.avgPlace.toFixed(2), c.top4Rate.toFixed(1), c.winRate.toFixed(1))
+    ? copy.compStatLine(
+        c.tier,
+        c.avgPlace.toFixed(2),
+        c.top4Rate.toFixed(1),
+        c.winRate.toFixed(1),
+        sync?.region ? copy.serverScope(sync.region) : undefined
+      )
     : `${copy.tier} ${c.tier}.`;
   // The subtitle often already names the carries from real games ("Chủ lực: Malzahar, Alune, …");
   // adding the guide's own carry list after it printed "Chủ lực:" twice with two different lists
@@ -927,6 +1089,9 @@ function buildCompPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
           ? `<ul class="mt-2 list-disc pl-5 text-[13px] text-[#C9CDD4] space-y-1">${guide.map((g) => `<li>${escapeHtml(cleanText(g))}</li>`).join('')}</ul>`
           : ''
       ),
+    // A bundled guide the live list does not carry (unseen in ranked) still opens, but is not a current
+    // comp: noindex and out of the sitemap (audit P2-14). Without a live list nothing can be judged.
+    indexable: !live || comps.some((x) => x.id === c.id),
   };
 }
 
@@ -1091,6 +1256,7 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
     matchesSampled: sync?.matchesSampled,
     windowDays: sync?.windowDays,
     ladderPlayers: sync?.ladderPlayers,
+    region: sync?.region,
     lastSyncAt: sync?.lastSyncAt,
     pbeSet: PBE_SET?.setNumber ?? null,
     units: sync?.entityStats?.units,
@@ -1190,9 +1356,22 @@ const NEWS_COPY: Record<SiteLang, { title: string; h1: string; description: stri
 };
 const newsCopy = (lang: SiteLang) => NEWS_COPY[lang];
 
-function formatViDate(iso: string): string {
-  const [y, m, d] = iso.split('-');
-  return d && m && y ? `${d}/${m}/${y}` : iso;
+/**
+ * "08/12/2026" in Vietnamese, the locale's own short date elsewhere ("Dec 8, 2026"): the same output as
+ * the app's formatArticleDate (article-ui.tsx, a React module the Worker does not import). /en printed
+ * "08/12/2026", which reads as 12 August (audit P3-16).
+ */
+function formatPageDate(iso: string, lang: SiteLang): string {
+  const [y, m, d] = iso.slice(0, 10).split('-');
+  if (!(d && m && y)) return iso;
+  if (lang === 'vi') return `${d}/${m}/${y}`;
+  try {
+    return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' }).format(
+      Date.UTC(Number(y), Number(m) - 1, Number(d))
+    );
+  } catch {
+    return `${d}/${m}/${y}`;
+  }
 }
 
 function articlePath(lang: SiteLang, slug: string | null): string {
@@ -1206,21 +1385,17 @@ function localizedMetaFor(lang: SiteLang, given?: LocalizedMetaMap): LocalizedMe
   return lang === 'vi' ? {} : given ?? localizedMetaRegistry.get(lang) ?? {};
 }
 
-/** Site path → the same page in `lang` (internal links inside a translated article body). */
-function localizePath(href: string, lang: SiteLang): string {
-  if (lang === 'vi') return href;
-  const [path, rest = ''] = href.split(/(?=[?#])/);
-  const route = parseSitePath(path);
-  return route ? `${buildSitePath({ ...route, lang }).pathname}${rest}` : href;
-}
-
-/** /news: every article, newest first (translated titles where they exist). */
-function buildNewsListPage(lang: SiteLang, origin: string, articles: readonly ArticleMeta[], localized: LocalizedMetaMap): PageParts {
+/**
+ * /news: the articles readable in `lang`, newest first (translated titles where they exist). Foreign hubs
+ * listed untranslated articles under their Vietnamese titles (SEO audit 10/12/2026 #1); the app's hub
+ * applies the same rule (articlesInLang).
+ */
+function buildNewsListPage(lang: SiteLang, origin: string, all: readonly ArticleMeta[], localized: LocalizedMetaMap): PageParts {
   const copy = newsCopy(lang);
-  const shown = articles.map((a) => localizeArticleMeta(a, localized[a.slug]));
+  const shown = articlesInLang(all, lang).map((a) => localizeArticleMeta(a, localized[a.slug]));
   const items = shown.map(
     (a) =>
-      `<li class="mt-3"><a href="${escapeHtml(articlePath(lang, a.slug))}" class="text-[15px] font-semibold text-[#F5D388] hover:underline">${escapeHtml(a.title)}</a><p class="mt-1 text-[13px] text-[#C9CDD4]">${escapeHtml(a.description)}</p><p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(articleCategoryLabel(a.category, lang))} · ${formatViDate(a.publishedAt)}</p></li>`
+      `<li class="mt-3"><a href="${escapeHtml(articlePath(lang, a.slug))}" class="text-[15px] font-semibold text-[#F5D388] hover:underline">${escapeHtml(a.title)}</a><p class="mt-1 text-[13px] text-[#C9CDD4]">${escapeHtml(a.description)}</p><p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(articleCategoryLabel(a.category, lang))} · ${escapeHtml(formatPageDate(a.publishedAt, lang))}</p></li>`
   ).join('');
   return {
     title: copy.title,
@@ -1238,8 +1413,8 @@ function buildNewsListPage(lang: SiteLang, origin: string, articles: readonly Ar
           itemListElement: shown.map((a, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            // An article without a translation in this language is listed with its Vietnamese URL
-            url: `${origin}${articlePath(localized[a.slug] ? lang : 'vi', a.slug)}`,
+            // Every listed article reads in this language (articlesInLang)
+            url: `${origin}${articlePath(lang, a.slug)}`,
             name: a.title,
           })),
         },
@@ -1256,7 +1431,8 @@ function buildArticlePage(
   origin: string,
   autoMeta: ArticleMeta | null | undefined,
   localized: LocalizedMetaMap,
-  translatedBody: boolean
+  translatedBody: boolean,
+  sectionModifiedAt: string | undefined
 ): PageParts | null {
   const base = articleBySlug(slug) ?? (autoMeta?.slug === slug ? autoMeta : undefined);
   if (!base) return null;
@@ -1265,14 +1441,21 @@ function buildArticlePage(
   // The page's own language when translated; otherwise the Vietnamese original is what it holds
   const contentLang: SiteLang = translated ? lang : 'vi';
   const copy = newsCopy(lang);
-  const modified = meta.updatedAt || meta.publishedAt;
+  const own = meta.updatedAt || meta.publishedAt;
+  // A mid-patch section merged into the notes updates this page: the 19.1 notes said "modified 02/12"
+  // after three sections up to 8/12 (SEO audit 10/12/2026 #3, P3-14). The later time wins.
+  const sectionAt =
+    sectionModifiedAt && Date.parse(sectionModifiedAt) > Date.parse(withVnZone(own) ?? '') ? sectionModifiedAt : undefined;
+  const modified = sectionAt ?? own;
   const image = absoluteCover(meta.cover, origin);
   const rendered = markdown
     ? renderArticleMarkdown(markdown, {
         entityIcon: articleEntityIcon,
-        localizeHref: (href) => localizePath(href, translatedBody ? lang : 'vi'),
+        localizeHref: (href) => localizeArticleHref(href, translatedBody ? lang : 'vi'),
       })
     : null;
+  // Riot links in the reader's Riot locale, English titles instead of Vietnamese ones (same as the app)
+  const shownSources = localizeArticleSources(meta.sources, lang);
   const articleUrl = `${origin}${articlePath(contentLang, slug)}`;
   const inLanguage = LOCALES[contentLang].hreflang;
   // Google needs name, thumbnailUrl and uploadDate. The real upload date is unknown, so the article's
@@ -1287,11 +1470,11 @@ function buildArticlePage(
     embedUrl: `https://www.youtube.com/embed/${v.id}`,
     inLanguage,
   }));
-  const byline = `<p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(articleCategoryLabel(meta.category, lang))} · ${formatViDate(meta.publishedAt)} · ${escapeHtml(meta.author || BRAND_NAME)}</p>`;
-  const sources = meta.sources?.length
+  const byline = `<p class="mt-1 text-[12px] text-[#848B98]">${escapeHtml(articleCategoryLabel(meta.category, lang))} · ${escapeHtml(formatPageDate(meta.publishedAt, lang))} · ${escapeHtml(meta.author || BRAND_NAME)}</p>`;
+  const sources = shownSources.length
     ? section(
         copy.sources,
-        `<ul class="mt-2 text-[13px]">${meta.sources
+        `<ul class="mt-2 text-[13px]">${shownSources
           .map((src) => `<li><a href="${escapeHtml(src.url)}" rel="noopener" class="text-[#F5D388] hover:underline">${escapeHtml(src.title)}</a></li>`)
           .join('')}</ul>`
       )
@@ -1316,7 +1499,7 @@ function buildArticlePage(
         description: meta.description,
         image: [image],
         datePublished: withVnZone(meta.publishedAt),
-        dateModified: withVnZone(modified),
+        dateModified: sectionAt ?? withVnZone(own),
         inLanguage,
         ...(translated ? { translationOfWork: { '@id': `${origin}${articlePath('vi', slug)}#article` } } : {}),
         // Inline name + url: Google resolves a bare @id inside the graph, simpler readers (AI crawlers) don't
@@ -1327,7 +1510,7 @@ function buildArticlePage(
         mainEntityOfPage: articleUrl,
         ...(meta.tags?.length ? { keywords: meta.tags.join(', ') } : {}),
         ...(rendered ? { wordCount: rendered.words } : {}),
-        ...(meta.sources?.length ? { isBasedOn: meta.sources.map((src) => src.url) } : {}),
+        ...(shownSources.length ? { isBasedOn: shownSources.map((src) => src.url) } : {}),
         ...(videoNodes.length ? { video: videoNodes.map((v) => ({ '@id': v['@id'] })) } : {}),
       },
       ...videoNodes,
@@ -1372,7 +1555,7 @@ function buildPbePage(lang: SiteLang): PageParts | null {
         `<ol class="mt-2 grid gap-1 text-[13px] list-decimal pl-5">${ranked
           .map(
             (c) =>
-              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${compNumbersHtml(c)}</span></li>`
+              `<li>${escapeHtml(en ? c.nameEn || c.name : c.name)} <span class="text-[#848B98]">· ${escapeHtml(copy.tier)} ${escapeHtml(c.tier)}${escapeHtml(compNumbersHtml(lang, c))}</span></li>`
           )
           .join('')}</ol>`
       ) +
@@ -1606,7 +1789,7 @@ function buildPlayerPage(
         href: pathFor(lang, 'comps', { kind: 'comp', id: c.id }),
         text: compName(lang, c),
         // Average placement only: match counts are never shown publicly
-        note: `#${tc.avgPlace.toFixed(2)}`,
+        note: copyOf(lang).avgShort(tc.avgPlace.toFixed(2)),
       };
     })
     .filter(nonNull);
@@ -1712,7 +1895,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   if (!route) return notFoundSeo(langFromPathname(pathname), origin);
 
   const { lang } = route;
-  const comps = liveComps && liveComps.length > 0 ? liveComps : META_COMPS;
+  const live = Boolean(liveComps && liveComps.length > 0);
+  const comps = live && liveComps ? liveComps : META_COMPS;
   // A variant folded into another comp (archetype-merge): render that comp, canonical to its URL
   const askedId = route.detail?.kind === 'comp' ? route.detail.id : null;
   if (askedId && !comps.some((c) => c.id === askedId)) {
@@ -1734,7 +1918,7 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
   } else if (route.news) {
     const localized = localizedMetaFor(lang, input.articleLocalizedMeta);
     parts = route.news.slug
-      ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin, input.articleMeta, localized, input.articleTranslated === true)
+      ? buildArticlePage(lang, route.news.slug, input.articleMarkdown, origin, input.articleMeta, localized, input.articleTranslated === true, input.articleModifiedAt)
       : buildNewsListPage(lang, origin, mergeArticles(input.autoArticles), localized);
   } else if (route.set19) {
     parts = buildSet19Page(lang, origin);
@@ -1756,8 +1940,8 @@ function buildPageSeoInner(input: BuildPageSeoInput): PageSeo {
           : d.kind === 'trait'
             ? buildTraitPage(lang, d.id)
             : d.kind === 'augment'
-              ? buildAugmentPage(lang, d.id, comps)
-              : buildCompPage(lang, d.id, comps);
+              ? buildAugmentPage(lang, d.id, comps, live)
+              : buildCompPage(lang, d.id, comps, live, input.sync);
   }
   if (!parts) return notFoundSeo(lang, origin);
 
@@ -1850,6 +2034,15 @@ function jsonForScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
 
+/**
+ * hreflang x-default: the page for searchers whose language has no version of its own. English when the
+ * cluster has an English page (a Korean or German searcher reads English sooner than Vietnamese), else
+ * the Vietnamese root. Shared by the <head>, the client head sync and the sitemaps.
+ */
+export function xDefaultPath(alternates: Record<SiteLang, string>, langs: readonly SiteLang[]): string {
+  return langs.includes('en') ? alternates.en : alternates.vi;
+}
+
 export function renderSeoHead(seo: PageSeo, origin: string): string {
   const t = escapeHtml(seo.title);
   const d = escapeHtml(seo.description);
@@ -1861,7 +2054,7 @@ export function renderSeoHead(seo: PageSeo, origin: string): string {
     `<link rel="canonical" href="${escapeHtml(seo.canonical)}" />`,
   ];
   // Tells the client app to show its 404 view instead of rerouting to the tier list
-  if (seo.status === 404) lines.push(`<meta name="mt-status" content="404" />`);
+  if (seo.status === 404 && !seo.clientResolves) lines.push(`<meta name="mt-status" content="404" />`);
   // hreflang only links indexable locales — pointing Google at noindex pages invalidates the cluster
   if (seo.alternates && seo.hreflangLangs.length > 1) {
     for (const l of seo.hreflangLangs) {
@@ -1869,7 +2062,9 @@ export function renderSeoHead(seo: PageSeo, origin: string): string {
         `<link rel="alternate" hreflang="${LOCALES[l].hreflang}" href="${escapeHtml(`${origin}${seo.alternates[l]}`)}" />`
       );
     }
-    lines.push(`<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${origin}${seo.alternates.vi}`)}" />`);
+    lines.push(
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${origin}${xDefaultPath(seo.alternates, seo.hreflangLangs)}`)}" />`
+    );
   }
   lines.push(
     `<meta property="og:type" content="${seo.ogType ?? 'website'}" />`,
@@ -1939,9 +2134,10 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[]): Sit
   if (OFFBEAT_COMPS.length > 0) routes.push({ lang: 'vi', tab: 'comps', detail: null, offbeat: true });
   routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: null } });
   for (const a of articles) routes.push({ lang: 'vi', tab: 'comps', detail: null, news: { slug: a.slug } });
-  // Variants folded into another comp (archetype-merge) canonicalize to it: not listed on their own
+  // Variants folded into another comp (archetype-merge) canonicalize to it: not listed on their own.
+  // Only comps on the live list: a bundled guide the live engine did not list is noindex (buildCompPage)
   const foldedIds = new Set(comps.flatMap((c) => c.mergedIds ?? []));
-  const compIds = new Set([...comps, ...META_COMPS].map((c) => c.id).filter((id) => !foldedIds.has(id)));
+  const compIds = new Set(comps.map((c) => c.id).filter((id) => !foldedIds.has(id)));
   for (const id of compIds) routes.push({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id } });
   for (const id of listCanonicalEntityIds('unit')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'unit', id } });
   for (const id of listCanonicalEntityIds('trait')) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'trait', id } });
@@ -1984,6 +2180,9 @@ export function buildLocaleSitemapXml(
   const seenLocs = new Set<string>();
   const playerRoutes: SiteRoute[] = players.map((p) => ({ lang: 'vi', tab: 'players', detail: null, player: p }));
   const articles = mergeArticles(autoArticles);
+  // lastmod of the hub and of the patch notes follows only what this locale's page shows: a
+  // Vietnamese-only mid-patch article must not move /en lastmod while /en dateModified stays put
+  const readable = articlesInLang(articles, lang);
   for (const route of [...sitemapRoutes(comps, articles), ...playerRoutes]) {
     const slug = route.news?.slug;
     const langs = routeIndexableLangs(route, slug ? articles.find((a) => a.slug === slug)?.langs : undefined);
@@ -1995,7 +2194,7 @@ export function buildLocaleSitemapXml(
       ...langs.map(
         (l) => `<xhtml:link rel="alternate" hreflang="${LOCALES[l].hreflang}" href="${escapeHtml(origin + alt[l])}"/>`
       ),
-      `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(origin + alt.vi)}"/>`,
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(origin + xDefaultPath(alt, langs))}"/>`,
     ].join('');
     // Only pages that print live numbers change with every sync (tier list, stats, comps, profiles,
     // ladder). Static pages (legal, faq copy, contact, tools, builder, set page, hubs) and entity
@@ -2008,9 +2207,10 @@ export function buildLocaleSitemapXml(
       route.detail?.kind === 'comp' || Boolean(route.player) || Boolean(route.leaderboard) || Boolean(route.faq) ||
       (!route.detail && !isStatic);
     const article = route.news?.slug ? articles.find((a) => a.slug === route.news?.slug) : null;
-    const newestArticle = articles[0];
+    const newestArticle = readable[0];
+    // Patch notes change with each mid-patch article published under them (SEO audit 10/12/2026 #3)
     const mod = article
-      ? article.updatedAt || article.publishedAt
+      ? [article.updatedAt || article.publishedAt, midpatchUpdatedOn(article.slug, readable)].filter(Boolean).sort().pop()
       : route.news
         ? newestArticle?.updatedAt || newestArticle?.publishedAt || today
         : isLive
@@ -2037,7 +2237,7 @@ export function buildSitemapIndexXml(origin: string): string {
 /**
  * /llms.txt (llmstxt.org): a short Markdown map of the site for AI assistants and answer engines.
  * English URLs, since most assistants answer in English; the Vietnamese root is listed as primary.
- * No match counts (sample sizes are not shown publicly).
+ * States the total sample of the analysed window when known; per-comp match counts are never listed.
  */
 export function buildLlmsTxt(
   origin: string,
@@ -2047,6 +2247,8 @@ export function buildLlmsTxt(
 ): string {
   const comps = rankComps(liveComps && liveComps.length > 0 ? liveComps : META_COMPS).slice(0, 10);
   const updated = sync?.lastSyncAt ? new Date(sync.lastSyncAt).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
+  // "Based on 127,310 ranked matches from the last 7 days." (absent while the numbers are unknown)
+  const sample = sampleSentence('en', sync?.matchesSampled, sync?.windowDays, sync?.region);
   const vi = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'vi' }).pathname;
   const en = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'en' }).pathname;
   const hubLabel: Record<(typeof ENTITY_HUBS)[number], string> = {
@@ -2061,6 +2263,7 @@ export function buildLlmsTxt(
     `> Teamfight Tactics (TFT, Vietnamese: Đấu Trường Chân Lý / ĐTCL) stats for Set ${SET_NUMBER}${PATCH ? `, patch ${PATCH}` : ''}: a meta comp tier list, champion builds, items, traits and augments, calculated from ranked games of every rank (Iron to Challenger, filterable per rank) fetched through the Riot Games API. Primary language Vietnamese (${origin}/), also available in English, Korean, Japanese, Traditional Chinese, Thai, Indonesian, Portuguese (Brazil) and Spanish.`,
     '',
     'Tiers (S+, S, A, B, C, D) rank comps by average placement, shrunk toward the mean for small samples and blended 30% with the consensus of public tier lists; only ranked games of the current set count. New games are fetched about every 30 minutes.',
+    ...(sample ? ['', sample] : []),
     ...(updated ? ['', `Last data update: ${updated}`] : []),
     '',
     '## Tiếng Việt (primary)',
@@ -2097,10 +2300,31 @@ export function buildLlmsTxt(
   return lines.join('\n');
 }
 
+/**
+ * Read-only data the pages load while they render. Googlebot renders pages and obeys robots.txt for
+ * those fetches too: with all of /api/ blocked it saw "no comp matches these filters", "article not
+ * found", "player not found" and "—" for every stat (10/12/2026). The longest matching rule wins, so
+ * these beat `Disallow: /api/` and the query-parameter rules below. Paid or write endpoints (AI, sync,
+ * images) stay blocked; player lookups answer crawlers from stored games only (no Riot call).
+ */
+export const CRAWLABLE_API_PREFIXES = [
+  '/api/tft/comps',
+  '/api/tft/stats',
+  '/api/tft/insights',
+  '/api/tft/tier-changes',
+  '/api/tft/disabled-augments',
+  '/api/tft/offbeat-likes',
+  '/api/tft/player/',
+  '/api/tft/rank-history',
+  '/api/riot/leaderboard',
+  '/api/news/',
+] as const;
+
 export function buildRobotsTxt(origin: string): string {
   return [
     'User-agent: *',
     'Allow: /',
+    ...CRAWLABLE_API_PREFIXES.map((p) => `Allow: ${p}`),
     'Disallow: /api/',
     'Disallow: /*?*region=',
     'Disallow: /*?*tier=',

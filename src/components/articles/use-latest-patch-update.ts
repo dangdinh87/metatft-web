@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from 'react';
 import { mergeArticles } from '../../content/articles/articles-index';
-import { formatMonthDay, latestAddendum } from '../../lib/articles/midpatch-addendum-merge';
+import { articlesInLang, formatMonthDay } from '../../lib/articles/midpatch-addendum-merge';
 import {
   isPatchUpdateUnread,
   newestPatchArticle,
@@ -47,17 +47,28 @@ function readTimes(): ReadTimes {
 
 async function load(): Promise<void> {
   const lang = langFromPathname(window.location.pathname);
-  // Hand-written + auto-written (a new patch's notes are auto-written within ~30 min of Riot's post)
-  const article = newestPatchArticle(mergeArticles(await loadAutoArticles(true)));
-  if (!article) {
+  // Hand-written + auto-written (a new patch's notes are auto-written within ~30 min of Riot's post),
+  // only what this language lists: a notice must not send an /en reader to a Vietnamese-only article
+  const list = articlesInLang(mergeArticles(await loadAutoArticles(true)), lang);
+  const newest = newestPatchArticle(list);
+  if (!newest) {
     update = null;
   } else {
-    // Sections live on the patch notes (a mid-patch article points at them via midpatch.of)
-    const addenda = await fetchMidPatchAddenda(article.midpatch?.of ?? article.slug, lang);
-    update = patchUpdateOf(article, article.midpatch ? [] : addenda);
-    const section = article.midpatch ? addenda.find((a) => a.heading === article.midpatch!.heading) : latestAddendum(addenda);
-    if (update.kind === 'midpatch' && section) update.summary = summarizeAddendum(section);
-    if (update.kind === 'patch') update.description = article.description;
+    // Sections live on the patch notes (a mid-patch article points at them via midpatch.of); each one
+    // links to its own article when the server found it published in this language
+    const notesSlug = newest.midpatch?.of ?? newest.slug;
+    const notes = list.find((a) => a.slug === notesSlug && !a.midpatch);
+    const addenda = await fetchMidPatchAddenda(notesSlug, lang);
+    const fromNotes = notes ? patchUpdateOf(notes, addenda) : null;
+    const fromChild = newest.midpatch ? patchUpdateOf(newest, []) : null;
+    // A mid-patch article newer than every section written in this language (its section is not
+    // translated yet) still wins; otherwise the newest section, which points at the same article
+    const next =
+      fromChild && (!fromNotes || fromNotes.kind === 'patch' || fromChild.at > fromNotes.at) ? fromChild : (fromNotes ?? fromChild!);
+    const section = next.heading ? addenda.find((a) => a.heading === next.heading) : undefined;
+    if (next.kind === 'midpatch' && section) next.summary = summarizeAddendum(section);
+    if (next.kind === 'patch') next.description = (notes ?? newest).description;
+    update = next;
   }
   checkedAt = Date.now();
   emit();

@@ -52,12 +52,12 @@ test('item pages add guide, holders and observed stats from a large sample only'
     matchesSampled: 1000, lastSyncAt: null, entityStats: { units: [], items: [row(games)], augments: [] },
   });
   const big = buildPageSeo({ pathname: pathOf('vi', 'item', it.apiName), origin, sync: sync(500) });
-  assert.match(big.bodyHtml, /#4\.21/);
+  assert.match(big.bodyHtml, /hạng trung bình 4\.21/);
   assert.match(big.bodyHtml, /Cách dùng/);
   assert.doesNotMatch(big.bodyHtml, /\b500\b/, 'match counts are never shown');
   assert.ok(words(big.bodyHtml) >= 150, `item page has ${words(big.bodyHtml)} words`);
   const small = buildPageSeo({ pathname: pathOf('vi', 'item', it.apiName), origin, sync: sync(20) });
-  assert.doesNotMatch(small.bodyHtml, /#4\.21/);
+  assert.doesNotMatch(small.bodyHtml, /4\.21/);
 });
 
 test('item pages list comps whose carries hold the item', () => {
@@ -90,8 +90,9 @@ test('a made-up entity slug is a 404; only past-set slugs pass their rankings on
   assert.equal(retiredDetailFallbackPath('/en/items/fake'), null);
   const retired = retiredDetailFallbackPath('/champions/zyra');
   assert.deepEqual(retired, { path: '/champions', permanent: true });
-  // Comps may return this set: still a temporary redirect to the tier list
-  assert.equal(retiredDetailFallbackPath('/comps/some-old-comp')?.permanent, false);
+  // A made-up comp id is a 404 too; a published comp of this set may return: temporary redirect
+  assert.equal(retiredDetailFallbackPath('/comps/some-old-comp'), null);
+  assert.equal(retiredDetailFallbackPath('/comps/s19-mosher19-viego19')?.permanent, false);
 });
 
 test('stage-scaled "?" values never reach page text', () => {
@@ -186,4 +187,201 @@ test('a comp folded into another (archetype-merge) renders that comp, canonical 
   const xml = buildLocaleSitemapXml(origin, 'vi', live) ?? '';
   assert.ok(xml.includes(pathOfComp(home.id)));
   assert.ok(!xml.includes(`${pathOfComp(variant.id)}<`));
+});
+
+// --- SEO fixes 10/12/2026 (server copy and markup) -------------------------------------------------
+
+const viPath = (route: Omit<Parameters<typeof buildSitePath>[0], 'lang'>, lang: 'vi' | 'en' | 'ko' = 'vi') =>
+  buildSitePath({ ...route, lang } as Parameters<typeof buildSitePath>[0]).pathname;
+const compPath = (id: string, lang: 'vi' | 'en' = 'vi') => viPath({ tab: 'comps', detail: { kind: 'comp', id } }, lang);
+const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ');
+/** Live comps with ranked numbers, as the Worker passes them. */
+const liveComps = (comps = META_COMPS) =>
+  comps.map((c, i) => ({ ...c, gamesSampled: 5000, lowSample: false, avgPlace: 3.5 + i * 0.05, top4Rate: 60 - i, winRate: 20, pickRate: 1 + (i % 7) }));
+
+test('hreflang x-default points at the English page when the cluster has one, else the Vietnamese root', async () => {
+  const { renderSeoHead, xDefaultPath, buildLocaleSitemapXml } = await import('../src/lib/seo/page-seo');
+  const seo = buildPageSeo({ pathname: '/', origin });
+  assert.ok(seo.alternates && seo.hreflangLangs.includes('en'));
+  const head = renderSeoHead(seo, origin);
+  assert.ok(head.includes(`hreflang="x-default" href="${origin}${seo.alternates!.en}"`), head);
+  assert.equal(xDefaultPath(seo.alternates!, ['vi', 'ko']), seo.alternates!.vi);
+  const xml = buildLocaleSitemapXml(origin, 'vi') ?? '';
+  const home = xml.split('\n').find((l) => l.includes(`<loc>${origin}/</loc>`)) ?? '';
+  assert.ok(home.includes(`hreflang="x-default" href="${origin}${seo.alternates!.en}"`), home);
+});
+
+test('patch notes: dateModified, article:modified_time and sitemap lastmod follow the newest mid-patch update', async () => {
+  const { buildLocaleSitemapXml } = await import('../src/lib/seo/page-seo');
+  const parent = 'ban-cap-nhat-dtcl-19-1';
+  const pathname = viPath({ tab: 'comps', detail: null, news: { slug: parent } });
+  const at = '2026-12-08T05:10:00.000Z';
+  const seo = buildPageSeo({ pathname, origin, articleMarkdown: 'Nội dung.', articleModifiedAt: at });
+  assert.equal(seo.articleTimes?.modified, at);
+  const article = seo.jsonLd.find((n) => n['@type'] === 'NewsArticle')!;
+  assert.equal(article.dateModified, at);
+  // An older section never moves the date back
+  const old = buildPageSeo({ pathname, origin, articleMarkdown: 'Nội dung.', articleModifiedAt: '2026-11-01T00:00:00.000Z' });
+  assert.equal(old.articleTimes?.modified, '2026-12-02');
+
+  const child = {
+    slug: `${parent}-ngay-8-12`, title: 'ĐTCL 19.1 cập nhật 8/12', description: 'Cập nhật giữa phiên bản.', category: 'patch' as const,
+    publishedAt: '2026-12-08', cover: '/art/news/x.webp', coverLabel: '19.1', midpatch: { of: parent, heading: 'DECEMBER 8TH', balance: true },
+  };
+  const xml = buildLocaleSitemapXml(origin, 'vi', undefined, [], null, [child]) ?? '';
+  const row = xml.split('\n').find((l) => l.includes(`<loc>${origin}${pathname}</loc>`)) ?? '';
+  assert.match(row, /<lastmod>2026-12-08<\/lastmod>/, row);
+
+  // A section only readable in Vietnamese moves neither the /en patch notes nor the /en hub
+  // (a date no bundled article has, so only this section could set it)
+  const viOnly = { ...child, slug: `${parent}-ngay-20-12`, publishedAt: '2026-12-20', langs: ['vi'] };
+  const enXml = buildLocaleSitemapXml(origin, 'en', undefined, [], null, [viOnly]) ?? '';
+  const enRow = (loc: string) => enXml.split('\n').find((l) => l.includes(`<loc>${origin}${loc}</loc>`)) ?? '';
+  const enNotes = enRow(`/en/news/${parent}`);
+  const enHub = enRow('/en/news');
+  assert.ok(enNotes && enHub, 'en rows exist');
+  assert.doesNotMatch(enNotes, /<lastmod>2026-12-20<\/lastmod>/, enNotes);
+  assert.doesNotMatch(enHub, /<lastmod>2026-12-20<\/lastmod>/, enHub);
+  // …while the vi sitemap does move
+  const viXml = buildLocaleSitemapXml(origin, 'vi', undefined, [], null, [viOnly]) ?? '';
+  assert.match(viXml.split('\n').find((l) => l.includes(`<loc>${origin}/news</loc>`)) ?? '', /<lastmod>2026-12-20<\/lastmod>/);
+});
+
+test('a comp missing from the live list is noindex, left out of the sitemap, and never shares a title', async () => {
+  const { buildLocaleSitemapXml } = await import('../src/lib/seo/page-seo');
+  const absent = 's19-mosher19-viego19-2';
+  const twin = 's19-mosher19-viego19';
+  if (!META_COMPS.some((c) => c.id === absent) || !META_COMPS.some((c) => c.id === twin)) return;
+  const live = liveComps(META_COMPS.filter((c) => c.id !== absent));
+  const gone = buildPageSeo({ pathname: compPath(absent), origin, comps: live });
+  assert.equal(gone.status, 200);
+  assert.match(gone.robots, /^noindex/);
+  const kept = buildPageSeo({ pathname: compPath(twin), origin, comps: live });
+  assert.match(kept.robots, /^index/);
+  assert.notEqual(gone.title, kept.title);
+  const xml = buildLocaleSitemapXml(origin, 'vi', live) ?? '';
+  assert.ok(!xml.includes(`${compPath(absent)}<`));
+  assert.ok(xml.includes(`${compPath(twin)}<`));
+  // No two comp pages share a <title>, with or without a live list, in VI and EN
+  for (const comps of [undefined, live]) {
+    for (const lang of ['vi', 'en'] as const) {
+      const titles = META_COMPS.map((c) => buildPageSeo({ pathname: compPath(c.id, lang), origin, comps }).title);
+      assert.equal(new Set(titles).size, titles.length, `${lang} ${comps ? 'live' : 'bundled'}: ${titles.filter((t, i) => titles.indexOf(t) !== i)}`);
+    }
+  }
+});
+
+test('comp numbers name the server they come from', () => {
+  const live = liveComps();
+  const id = live[0].id;
+  const global = buildPageSeo({ pathname: compPath(id), origin, comps: live, sync: { matchesSampled: 1, lastSyncAt: null, region: 'GLOBAL' } });
+  assert.match(global.description + global.bodyHtml, /toàn cầu/);
+  const vn = buildPageSeo({ pathname: compPath(id, 'en'), origin, comps: live, sync: { matchesSampled: 1, lastSyncAt: null, region: 'VN2' } });
+  assert.match(vn.bodyHtml, /VN2 server/);
+});
+
+test('/team-builder, /tools and /roll-academy carry WebApplication JSON-LD in every locale, no rating and no FAQPage', () => {
+  for (const tab of ['builder', 'tools', 'rollAcademy'] as const) {
+    for (const lang of ['vi', 'en', 'ko'] as const) {
+      const seo = buildPageSeo({ pathname: viPath({ tab, detail: null }, lang), origin });
+      const app = seo.jsonLd.find((n) => n['@type'] === 'WebApplication');
+      assert.ok(app, `${lang} ${tab}`);
+      assert.equal(app.applicationCategory, 'GameApplication');
+      assert.equal(app.operatingSystem, 'Web');
+      assert.equal((app.offers as { price: string }).price, '0');
+      assert.ok(app.name && app.url && app.inLanguage);
+      assert.ok(!('aggregateRating' in app) && !('review' in app));
+      assert.ok(!seo.jsonLd.some((n) => n['@type'] === 'FAQPage'));
+    }
+  }
+  assert.ok(!buildPageSeo({ pathname: '/', origin }).jsonLd.some((n) => n['@type'] === 'WebApplication' || n['@type'] === 'FAQPage'));
+});
+
+test('no "#" before an average placement anywhere in the server copy (DESIGN.md)', () => {
+  const comps = liveComps();
+  const units = tftData.champions.filter((c) => !c.isSummon).slice(0, 5).map((c, i): EntityStatRow => ({
+    id: c.apiName, entityType: 'units', tier: 'S', games: 500, avgPlace: 3.9 + i / 10, placeDelta: 0, top4Rate: 60, winRate: 20, pickRate: 10, placeHist: [], topPairings: [],
+  }));
+  const sync: SeoSyncInfo = { matchesSampled: 1000, lastSyncAt: '2026-12-10T01:00:00Z', windowDays: 7, entityStats: { units, items: [], augments: [] } };
+  const pages = ['/', '/en', '/ko', viPath({ tab: 'comps', detail: null, faq: true }), viPath({ tab: 'comps', detail: null, faq: true }, 'en'), compPath(comps[0].id), compPath(comps[0].id, 'en')];
+  for (const pathname of pages) {
+    const seo = buildPageSeo({ pathname, origin, comps, sync });
+    const all = `${seo.description} ${textOf(seo.bodyHtml)} ${JSON.stringify(seo.jsonLd)}`;
+    assert.doesNotMatch(all, /#\d\.\d\d/, pathname);
+  }
+  const player = buildPageSeo({
+    pathname: '/en/players/kr/deafen-dnd', origin, playerIndexable: true,
+    player: { riotId: 'deafen#dnd', region: 'KR', games: 30, avgPlace: 3.12, top4Rate: 70, winRate: 40, recentPlacements: [1, 2], topComps: [{ id: comps[0].id, avgPlace: 3.4 }], topUnits: [] } as never,
+  });
+  assert.doesNotMatch(`${player.description} ${textOf(player.bodyHtml)}`, /#\d\.\d\d/);
+});
+
+test('augment pages list the comps whose guide picks them, and only when there is one; no promise in the snippet', () => {
+  const picked = META_COMPS.flatMap((c) => c.bestAugments ?? []).find((id) => tftData.augments.some((a) => a.apiName === id));
+  const notPicked = tftData.augments.find((a) => a.desc.length >= 40 && !META_COMPS.some((c) => c.bestAugments?.includes(a.apiName)));
+  assert.ok(picked && notPicked);
+  const owner = META_COMPS.find((c) => c.bestAugments?.includes(picked))!;
+  for (const comps of [undefined, liveComps(META_COMPS.filter((c) => c.id !== owner.id))]) {
+    const seo = buildPageSeo({ pathname: pathOf('vi', 'augment', picked), origin, comps });
+    assert.match(seo.bodyHtml, /Đội hình dùng /);
+    assert.ok(seo.bodyHtml.includes(`href="${compPath(owner.id)}"`), 'links the comp guide');
+  }
+  for (const lang of ['vi', 'en'] as const) {
+    const seo = buildPageSeo({ pathname: pathOf(lang, 'augment', notPicked.apiName), origin });
+    assert.doesNotMatch(seo.bodyHtml, /Đội hình dùng |Comps that use /);
+    assert.doesNotMatch(seo.description, /đội hình hợp với lõi|comps that fit/i);
+  }
+});
+
+test('the sample behind the numbers: home lead, FAQ, llms.txt and Dataset; nothing when unknown', async () => {
+  const { buildLlmsTxt } = await import('../src/lib/seo/page-seo');
+  const comps = liveComps();
+  const sync: SeoSyncInfo = { matchesSampled: 127_310, lastSyncAt: '2026-12-10T01:00:00Z', windowDays: 7 };
+  const home = buildPageSeo({ pathname: '/', origin, comps, sync });
+  assert.match(textOf(home.bodyHtml), /Dựa trên 127\.310 trận xếp hạng trong 7 ngày gần nhất\./);
+  const dataset = home.jsonLd.find((n) => n['@type'] === 'Dataset')!;
+  assert.equal(dataset.temporalCoverage, '2026-12-03T01:00:00Z/2026-12-10T01:00:00Z');
+  assert.match(String(dataset.measurementTechnique), /127\.310/);
+  const faq = buildPageSeo({ pathname: viPath({ tab: 'comps', detail: null, faq: true }, 'en'), origin, comps, sync: { ...sync, region: 'GLOBAL' } });
+  assert.match(JSON.stringify(faq.jsonLd), /Based on 127,310 ranked matches across all servers from the last 7 days\./);
+  assert.match(buildLlmsTxt(origin, comps, [], sync), /Based on 127,310 ranked matches from the last 7 days\./);
+
+  const bare = buildPageSeo({ pathname: '/', origin, comps, sync: { matchesSampled: 0, lastSyncAt: null } });
+  assert.doesNotMatch(textOf(bare.bodyHtml), /Dựa trên/);
+  assert.ok(!('temporalCoverage' in bare.jsonLd.find((n) => n['@type'] === 'Dataset')!));
+  assert.doesNotMatch(buildLlmsTxt(origin, comps, [], null), /Based on/);
+});
+
+test('the FAQ "best champions" answer leaves out 7-cost and unlock-only champions', async () => {
+  const { buildHomeFaq } = await import('../src/lib/seo/home-faq');
+  const unlock = tftData.champions.filter((c) => !c.isSummon && (c.cost >= 7 || c.unlockCondition));
+  const shop = tftData.champions.filter((c) => !c.isSummon && c.cost < 7 && !c.unlockCondition);
+  if (!unlock.length) return;
+  const row = (id: string, avgPlace: number): EntityStatRow => ({
+    id, entityType: 'units', tier: 'S', games: 500, avgPlace, placeDelta: 0, top4Rate: 60, winRate: 20, pickRate: 5, placeHist: [], topPairings: [],
+  });
+  const units = [...unlock.map((c, i) => row(c.apiName, 2 + i / 100)), ...shop.slice(0, 3).map((c, i) => row(c.apiName, 4 + i / 10))];
+  const faq = buildHomeFaq({ lang: 'en', comps: liveComps(), patch: '19.1', matchesSampled: 1000, units }) ?? [];
+  const answer = faq.find((f) => /champions perform best/.test(f.question))!.answer;
+  for (const c of unlock) assert.ok(!answer.includes(`${c.nameEn || c.name} (`), `${c.nameEn} named`);
+  assert.ok(answer.includes(shop[0].nameEn || shop[0].name));
+});
+
+test('server news: foreign hubs list readable articles only; dates and official sources follow the page language', () => {
+  const auto = (slug: string, langs: string[]) => ({
+    slug, title: `Bài ${slug}`, description: 'Mô tả.', category: 'patch' as const, publishedAt: '2026-12-08', cover: '/art/x.webp', coverLabel: 'x', langs,
+  });
+  const hub = buildPageSeo({ pathname: viPath({ tab: 'comps', detail: null, news: { slug: null } }, 'en'), origin, autoArticles: [auto('auto-chua-dich', []), auto('auto-da-dich', ['en'])] });
+  assert.ok(hub.bodyHtml.includes('/en/news/auto-da-dich'));
+  assert.ok(!hub.bodyHtml.includes('auto-chua-dich'));
+  assert.doesNotMatch(JSON.stringify(hub.jsonLd), /"url":"https:\/\/metatft\.cc\/news\//);
+  const viHub = buildPageSeo({ pathname: viPath({ tab: 'comps', detail: null, news: { slug: null } }), origin, autoArticles: [auto('auto-chua-dich', [])] });
+  assert.ok(viHub.bodyHtml.includes('/news/auto-chua-dich'));
+
+  const en = buildPageSeo({ pathname: viPath({ tab: 'comps', detail: null, news: { slug: 'ban-cap-nhat-dtcl-19-1' } }, 'en'), origin });
+  assert.match(textOf(en.bodyHtml), /Dec 2, 2026/);
+  assert.doesNotMatch(textOf(en.bodyHtml), /02\/12\/2026/);
+  assert.doesNotMatch(en.bodyHtml, /\/vi-vn\//);
+  const vi = buildPageSeo({ pathname: viPath({ tab: 'comps', detail: null, news: { slug: 'ban-cap-nhat-dtcl-19-1' } }), origin });
+  assert.match(textOf(vi.bodyHtml), /02\/12\/2026/);
 });

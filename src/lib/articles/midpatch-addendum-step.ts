@@ -1,20 +1,31 @@
 /**
  * Mid-patch (B/C patch) sections for our /news patch articles, run by the cron after the watch:
  *   1. sync: every dated group in Riot's en-us "MID-PATCH UPDATES" becomes an item on the matching
- *      site article (hand-written or auto-written); a changed group resets that item;
- *   2. write: the article model (article-llm.ts) writes the Vietnamese section in our own words (Riot's numbers, checked), and the
- *      owner gets it on Telegram when the watch reported it as news;
+ *      site article (hand-written or auto-written); a changed group is rewritten, its current text
+ *      staying up until then;
+ *   2. write: the article model (article-llm.ts) writes the Vietnamese section in our own words (Riot's
+ *      numbers, official names per Riot section and every bug fix, all checked), and the owner gets it on
+ *      Telegram when the watch reported it as news;
  *   3. translate: the existing article translator turns it into the other site languages.
  * A few model calls per run, state in api_snapshots rows "midpatch-addenda:{slug}".
  */
 import { ARTICLES } from '../../content/articles/articles-index';
 import type { DbAdapter } from '../db/adapter';
 import { writeApiSnapshot } from '../db/api-snapshots';
-import { TERMS, TRANSLATED_LANGS, entityNames, translateArticle } from './article-translator';
+import {
+  TERMS,
+  TRANSLATED_LANGS,
+  entityNameRows,
+  normalizeName,
+  translateArticle,
+  type EntityKind,
+  type EntityNameRow,
+  type TranslatedLang,
+} from './article-translator';
 import { copiedShare, sanitizeLinks, sourcedNumberShare } from './auto-article-writer';
 import { callArticleLlm, isArticleLlmConfigured, isTransientLlmError, type ArticleLlmConfig } from './article-llm';
 import { dayMonthOf } from './midpatch-addendum-merge';
-import { changeRows, isChangeKindList, type ChangeKind } from './midpatch-overview';
+import { bugFixCount, changeRows, isChangeKindList, type ChangeKind } from './midpatch-overview';
 import { buildMidpatchArticle, midpatchSocialPost } from './midpatch-article';
 import { midpatchCoverArt } from './midpatch-cover-art';
 import { getPublishedAutoArticle, savePublishedAutoArticle } from './auto-article-store';
@@ -24,15 +35,38 @@ import {
   digest,
   formatMidPatchFallback,
   midPatchPlainLines,
+  midPatchSections,
+  riotBugFixCount,
   type LocaleObservation,
   type MidPatchEntry,
   type PatchArticle,
   type PatchWatchEvent,
+  type RiotSectionKind,
 } from './riot-patch-notes-watch';
 
 const MAX_ATTEMPTS = 3;
 const MAX_COPIED_SHARE = 0.06;
 const MIN_SOURCED_NUMBERS = 0.9;
+
+/**
+ * Bumped when the writer's rules change in a way that makes recent sections wrong. 2 (10/12/2026): names
+ * resolved per Riot section with curly quotes folded (8/12 said "Nỏ Sét" for the trait Ionic Spark and
+ * invented "Quyền Nay Thái Dương Ánh Sáng"), every bug fix listed (titles said "5 sửa lỗi" for 10).
+ * A bump rewrites, once, the sections first seen within REWRITE_WINDOW_MS; older ones stay as written.
+ */
+export const WRITER_VERSION = 2;
+const REWRITE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+
+/**
+ * Step-only fields kept in the same api_snapshots JSON (the store and the page ignore them).
+ * `stale`: vi/kinds/tr are from an older text (Riot edited the notes, or the writer changed) and are
+ * still shown until the rewrite lands, so the section never drops out of the page or its translations.
+ * `staleTr`: languages whose translation was made from an older Vietnamese text.
+ */
+type WorkItem = AddendumItem & { stale?: boolean; staleTr?: TranslatedLang[] };
+
+/** Stored digest: Riot's text and the writer version that wrote ours. */
+const signedDigest = (entries: MidPatchEntry[]) => `${digest(entries)}~w${WRITER_VERSION}`;
 
 
 /** "teamfight-tactics-patch-19-1" → "19.1" */
@@ -74,6 +108,10 @@ async function resolveArticleSlug(db: DbAdapter, riotKey: string): Promise<strin
 /**
  * Pure part of the sync: merges one article's observed groups into its row. Returns true when the row
  * changed. `news` holds "riotKey|heading" of groups the watch reported as new or edited.
+ *
+ * A group Riot edited (or one a newer writer must redo) keeps its current text, kinds, translations and
+ * published-article fingerprint, marked stale, until the rewrite is done: dropping them took the section
+ * out of the translated pages for hours and re-sent the "Đã đăng bài" Telegram (P3-11, 10/12/2026).
  */
 export function mergeObservedGroups(
   row: AddendaRow,
@@ -85,41 +123,142 @@ export function mergeObservedGroups(
   let changed = false;
   for (const [heading, entries] of groups) {
     if (!entries.length) continue;
-    const d = digest(entries);
-    const item = row.items.find((i) => i.riotKey === article.key && i.heading === heading);
+    const d = signedDigest(entries);
+    const item = row.items.find((i) => i.riotKey === article.key && i.heading === heading) as WorkItem | undefined;
     const notify = news.has(`${article.key}|${heading}`);
-    if (item && item.digest === d) continue;
-    const fresh: AddendumItem = {
-      riotKey: article.key,
-      heading,
+    if (item?.digest === d) continue;
+    changed = true;
+    if (!item) {
+      row.items.push({
+        riotKey: article.key,
+        heading,
+        digest: d,
+        seenAt: nowIso,
+        riotTitle: article.title,
+        riotUrl: article.url,
+        entries,
+        notify,
+        viAttempts: 0,
+        tr: {},
+        trAttempts: {},
+      });
+      continue;
+    }
+    // Same Riot text, only the writer changed: sections older than the window are left as written
+    const sameText = item.digest.split('~')[0] === d.split('~')[0];
+    if (sameText && !(Date.parse(nowIso) - Date.parse(item.seenAt) <= REWRITE_WINDOW_MS)) {
+      item.digest = d;
+      continue;
+    }
+    Object.assign(item, {
       digest: d,
-      seenAt: item?.seenAt ?? nowIso,
       riotTitle: article.title,
       riotUrl: article.url,
       entries,
-      notify,
+      notify: item.notify || notify,
       viAttempts: 0,
-      tr: {},
+      kindsAttempts: 0,
       trAttempts: {},
-    };
-    // Replace the whole item: a changed group drops its old Vietnamese text and translations
-    if (item) row.items[row.items.indexOf(item)] = fresh;
-    else row.items.push(fresh);
-    changed = true;
+      stale: Boolean(item.vi),
+    });
   }
   return changed;
 }
 
-/** Glossary for the writer: official Vietnamese names of the entities Riot's English text mentions. */
-async function viGlossary(sourceText: string): Promise<string> {
-  const lower = sourceText.toLowerCase();
-  const names = (await entityNames('en'))
-    .filter(([, en]) => en.length >= 3 && lower.includes(en.toLowerCase()))
-    .sort((a, b) => b[1].length - a[1].length)
+const KIND_LABEL: Record<EntityKind, string> = { champion: 'tướng', ability: 'kỹ năng', trait: 'tộc/hệ', item: 'trang bị', augment: 'Nâng Cấp' };
+
+/** Entity kinds each of Riot's sections lists; the intro, BALANCE CHANGES and BUG FIXES can name any. */
+const SECTION_ENTITY_KINDS: Partial<Record<RiotSectionKind, EntityKind[]>> = {
+  trait: ['trait'],
+  champion: ['champion', 'ability'],
+  item: ['item'],
+  augment: ['augment'],
+};
+
+/** An entity Riot's English notes name, with the official name(s) it stands for there. */
+export interface SourceName {
+  /** Riot's English name (quotes folded) */
+  en: string;
+  /** What it means here: one row unless the section could not tell a same-named trait and item apart */
+  rows: EntityNameRow[];
+  /** Same-named entities Riot's section rules out ("Ionic Spark" under TRAITS is not the item Nỏ Sét) */
+  ruledOut: EntityNameRow[];
+  /** Named on one of Riot's change or bug-fix lines: our section has to name it too */
+  required: boolean;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const wholeNames = (names: string[]) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...names].sort((a, b) => b.length - a.length).map(escapeRe).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+
+/**
+ * Entities named in one B/C patch, read section by section. `rows` are entityNameRows('en') (target =
+ * English). Riot writes ’ (Titan’s Resolve) where the data has ', so lines are normalized first.
+ */
+export function sourceEntityNames(entries: MidPatchEntry[], rows: readonly EntityNameRow[]): SourceName[] {
+  const byEn = new Map<string, EntityNameRow[]>();
+  for (const r of rows) if (r.target.length >= 3) byEn.set(r.target, [...(byEn.get(r.target) ?? []), r]);
+  if (!byEn.size) return [];
+  const re = wholeNames([...byEn.keys()]);
+  const found = new Map<string, SourceName>();
+  for (const section of midPatchSections(entries)) {
+    const allowed = SECTION_ENTITY_KINDS[section.kind];
+    for (const raw of section.lines) {
+      const line = normalizeName(raw);
+      // Known issues are summed up in a sentence, so their names are not required
+      const onChangeLine = line.startsWith('-') && section.kind !== 'known';
+      for (const m of line.matchAll(re)) {
+        const all = byEn.get(m[0]) ?? [];
+        const ambiguous = new Set(all.map((r) => r.vi)).size > 1;
+        const fit = ambiguous && allowed ? all.filter((r) => allowed.includes(r.kind)) : [];
+        const chosen = fit.length ? fit : all;
+        const cur = found.get(m[0]) ?? { en: m[0], rows: [], ruledOut: [], required: false };
+        for (const r of chosen) if (!cur.rows.includes(r)) cur.rows.push(r);
+        cur.ruledOut = all.filter((r) => !cur.rows.includes(r));
+        // Ability names are paraphrased ("sát thương kỹ năng"); champions, traits, items and augments are not
+        cur.required ||= onChangeLine && chosen.some((r) => r.kind !== 'ability');
+        found.set(m[0], cur);
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+/** Glossary for the writer: the official Vietnamese name of each entity Riot's English text names, by section. */
+function viGlossary(names: SourceName[]): string {
+  const lines = [...names]
+    .sort((a, b) => b.en.length - a.en.length)
     .slice(0, 150)
-    .map(([vi, en]) => `${en} → ${vi}`);
+    .map((n) => {
+      const vis = [...new Set(n.rows.map((r) => r.vi))];
+      const label = (r: EntityNameRow) => `${r.vi} (${KIND_LABEL[r.kind]})`;
+      if (vis.length > 1) return `${n.en} → ${n.rows.map(label).join(' hoặc ')}: chọn theo nghĩa trong câu`;
+      const not = n.ruledOut.length ? `; ở đây không phải ${n.ruledOut.map((r) => `${KIND_LABEL[r.kind]} ${r.vi}`).join(', ')}` : '';
+      return `${n.en} → ${label(n.rows[0])}${not}`;
+    });
   const terms = TERMS.map(([vi, en]) => `${en} → ${vi}`);
-  return `Tên chính thức tiếng Việt (dùng đúng như sau):\n${names.join('\n') || '(không có)'}\n\nThuật ngữ:\n${terms.join('\n')}`;
+  return `Tên chính thức tiếng Việt (dùng đúng như sau):\n${lines.join('\n') || '(không có)'}\n\nThuật ngữ:\n${terms.join('\n')}`;
+}
+
+/**
+ * Official-name problems of a written section ([] = fine): an entity Riot names on a change or bug-fix
+ * line that the section does not name under its official Vietnamese name (an invented name such as
+ * "Quyền Nay Thái Dương Ánh Sáng" lands here), or the same-named entity of the wrong kind.
+ */
+export function addendumNameProblems(body: string, names: SourceName[]): string[] {
+  const vis = [...new Set(names.flatMap((n) => [...n.rows, ...n.ruledOut].map((r) => r.vi)))];
+  if (!vis.length) return [];
+  const used = new Set(normalizeName(body).match(wholeNames(vis)) ?? []);
+  const problems: string[] = [];
+  for (const n of names) {
+    const ok = n.rows.some((r) => used.has(r.vi));
+    const wrong = n.ruledOut.filter((r) => used.has(r.vi) && !n.rows.some((x) => x.vi === r.vi));
+    for (const r of wrong) {
+      problems.push(`"${r.vi}" là ${KIND_LABEL[r.kind]}, còn "${n.en}" của Riot ở đây là ${n.rows.map((x) => `${KIND_LABEL[x.kind]} ${x.vi}`).join(' hoặc ')}`);
+    }
+    if (n.required && !ok && !wrong.length) problems.push(`thiếu tên chính thức: ${n.en} → ${n.rows.map((r) => r.vi).join(' hoặc ')}`);
+  }
+  return problems;
 }
 
 const WRITER_SYSTEM = `Bạn là biên tập viên của MetaTFT.cc, trang thống kê Đấu Trường Chân Lý (ĐTCL/TFT) độc lập tại Việt Nam, không liên kết với Riot Games.
@@ -133,24 +272,45 @@ Quy tắc bắt buộc:
 - Viết tắt chỉ số: AP là SMPT, AD là SMCK; tên tộc/hệ viết như bảng tên (KDA trong ghi chú của Riot là tộc/hệ K/DA).
 - Mọi con số phải lấy đúng từ nguồn, dùng mũi tên ⇒ cho thay đổi (ví dụ 1240 ⇒ 1160). Không bịa số, không nhận định meta không có trong nguồn.
 - Tên tướng, kỹ năng, tộc/hệ, trang bị, Nâng Cấp, cơ chế dùng đúng tên tiếng Việt chính thức trong bảng tên. Tên riêng nào không có trong bảng (tên hiệu ứng kỹ năng, cơ chế mới như Collab) thì giữ nguyên tiếng Anh, tuyệt đối không tự dịch.
+- Một tên tiếng Anh có thể là nhiều thứ: Ionic Spark là tộc/hệ (tên Việt Ionic Spark), còn trang bị cùng tên là Nỏ Sét. Bảng tên đã chọn theo mục của Riot (TRAITS là tộc/hệ, ITEMS là trang bị, AUGMENTS là Nâng Cấp, UNITS là tướng): dùng đúng tên đó.
 - Thay đổi cân bằng viết thành bảng Markdown có cột thứ hai tên "Thay đổi": "| Tướng/Hạng mục | Thay đổi |"; nhiều thay đổi của cùng một mục nằm chung một ô, ngăn cách bằng ";".
-- Sửa lỗi: tối đa 5 gạch đầu dòng ngắn cho lỗi ảnh hưởng tới ván đấu; bỏ lỗi hình ảnh vặt. Vấn đề đã biết (chưa sửa) gom thành 1–2 câu nếu có.
+- Sửa lỗi: mỗi lỗi Riot sửa là đúng MỘT gạch đầu dòng ngắn trong "### Sửa lỗi", đủ số lỗi ghi ở phần dữ liệu và theo thứ tự của Riot (lỗi hình ảnh vặt cũng giữ, viết thật gọn). Không dùng gạch đầu dòng cho thứ khác. Vấn đề đã biết (chưa sửa) gom thành 1–2 câu thường nếu có.
 - Dùng ### cho tiêu đề con (ví dụ "### Cân bằng", "### Sửa lỗi"). Không dùng ## , không HTML, không backtick, không link, không emoji.
-- Độ dài 80–350 từ.
+- Độ dài 80–500 từ.
 
 Trả về JSON đúng dạng: {"body": "nội dung Markdown của mục"}`;
 
 /** Writes and checks the Vietnamese section. Throws with a readable reason when it must not be shown. */
 export async function writeAddendumVi(llm: ArticleLlmConfig, item: AddendumItem): Promise<Localized> {
-  const source = midPatchPlainLines(item.entries).join('\n');
+  // Curly quotes folded so "Titan’s Resolve" reads like the glossary's "Titan's Resolve"
+  const source = normalizeName(midPatchPlainLines(item.entries).join('\n'));
   if (source.length < 40) throw new Error('mid-patch source too short');
-  const user = `${await viGlossary(source)}
+  const names = sourceEntityNames(item.entries, await entityNameRows('en'));
+  const fixes = riotBugFixCount(item.entries);
+  const fixLine =
+    fixes === null ? '' : fixes ? `Số lỗi Riot sửa: ${fixes} (viết đúng ${fixes} gạch đầu dòng trong "### Sửa lỗi")\n` : 'Bản này không có mục sửa lỗi: không dùng gạch đầu dòng.\n';
+  const user = `${viGlossary(names)}
 
 Bài gốc của Riot: ${item.riotTitle}
 Bản vá nhỏ: ${item.heading}
----
+${fixLine}---
 ${source.slice(0, 20_000)}`;
-  const raw = await callArticleLlm(llm, WRITER_SYSTEM, user, { temperature: 0.4, maxOutputTokens: 8_000, timeoutMs: 120_000 });
+  // One more try in the same run with the reason: a missed name or a bullet too many is easy to fix,
+  // and a failed run costs an hour and one of the item's attempts
+  let feedback = '';
+  for (let tries = 1; ; tries++) {
+    const raw = await callArticleLlm(llm, WRITER_SYSTEM, user + feedback, { temperature: 0.4, maxOutputTokens: 8_000, timeoutMs: 120_000 });
+    try {
+      return { title: addendumTitleVi(item.riotKey, item.heading), body: checkedAddendumBody(raw, source, names, fixes) };
+    } catch (err) {
+      if (tries >= 2) throw err;
+      feedback = `\n---\nBản trước bị từ chối: ${err instanceof Error ? err.message : String(err)}. Viết lại cả mục và sửa đúng các lỗi này.`;
+    }
+  }
+}
+
+/** The model's answer as a section body, or an Error saying why it must not be shown. */
+function checkedAddendumBody(raw: string, source: string, names: SourceName[], fixes: number | null): string {
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g, ''));
@@ -170,7 +330,11 @@ ${source.slice(0, 20_000)}`;
   if (copied > MAX_COPIED_SHARE) throw new Error(`too close to Riot's text (${(copied * 100).toFixed(1)}% copied)`);
   const sourced = sourcedNumberShare(body, source);
   if (sourced < MIN_SOURCED_NUMBERS) throw new Error(`numbers not found in Riot's text (${(sourced * 100).toFixed(0)}% sourced)`);
-  return { title: addendumTitleVi(item.riotKey, item.heading), body };
+  // Titles, the timeline and translations count the bullets: they must be Riot's fixes, all of them
+  if (fixes !== null && bugFixCount(body) !== fixes) throw new Error(`bug fixes: Riot lists ${fixes}, the section has ${bugFixCount(body)} bullet lines`);
+  const nameProblems = addendumNameProblems(body, names);
+  if (nameProblems.length) throw new Error(`official names: ${nameProblems.slice(0, 8).join('; ')}`);
+  return body;
 }
 
 const KINDS_SYSTEM = `Bạn là người chơi Đấu Trường Chân Lý (TFT) lâu năm. Với từng dòng thay đổi cân bằng của một bản vá nhỏ, cho biết với người chơi dùng tướng/tộc hệ/trang bị/nâng cấp đó thì đây là:
@@ -239,7 +403,8 @@ export async function publishAddendumArticle(
   if (!built) return null;
   const sig = digest([{ heading: '', text: JSON.stringify(built) }]);
   if (item.articleSig === sig) return null;
-  const first = !item.articleSig;
+  // First only when the slug is new: a rewritten or reset item republishes without a second "Đã đăng bài"
+  const first = !item.articleSig && !(await getPublishedAutoArticle(db, built.meta.slug).catch(() => null));
   await savePublishedAutoArticle(db, `${item.riotKey}#${item.heading}`, built.meta, built.body);
   item.articleSig = sig;
   return first ? built : null;
@@ -277,6 +442,13 @@ export interface AddendumStepResult {
   written: string[];
   translated: string[];
   failed: string[];
+  /** Jobs that used their last attempt this run ("vi …", "{lang} …"): the owner is told on Telegram */
+  gaveUp: string[];
+}
+
+/** One Telegram line per job given up this run, so a section or language never goes missing silently. */
+export function formatGiveUpTelegram(gaveUp: readonly string[]): string {
+  return `<b>Bản vá nhỏ: bỏ cuộc sau ${MAX_ATTEMPTS} lần</b>\n${gaveUp.map((g) => `• ${esc(g)}`).join('\n')}\nRiot sửa ghi chú hoặc đổi WRITER_VERSION thì cron thử lại.`;
 }
 
 /**
@@ -297,7 +469,7 @@ export async function runMidPatchAddendumStep(
     maxKinds?: number;
   }
 ): Promise<AddendumStepResult> {
-  const result: AddendumStepResult = { written: [], translated: [], failed: [] };
+  const result: AddendumStepResult = { written: [], translated: [], failed: [], gaveUp: [] };
   const en = run.observed.find((o) => o.locale === 'en-us');
   if (!en) return result;
   const nowIso = new Date(opts.now ?? Date.now()).toISOString();
@@ -326,12 +498,20 @@ export async function runMidPatchAddendumStep(
   let rateLimited = false;
   for (const [slug, row] of rows) {
     if (rateLimited) break;
-    for (const item of [...row.items].sort((a, b) => b.seenAt.localeCompare(a.seenAt))) {
+    for (const item of [...row.items].sort((a, b) => b.seenAt.localeCompare(a.seenAt)) as WorkItem[]) {
       const id = `${slug}/${item.heading}`;
-      if (!item.vi && item.viAttempts < MAX_ATTEMPTS && viBudget > 0) {
+      if ((!item.vi || item.stale) && item.viAttempts < MAX_ATTEMPTS && viBudget > 0) {
         viBudget--;
         try {
-          item.vi = await writeAddendumVi(opts.llm, item);
+          const vi = await writeAddendumVi(opts.llm, item);
+          if (item.stale) {
+            // New rows need classifying again; the old translations stay up until each is redone
+            item.kinds = undefined;
+            item.kindsAttempts = 0;
+            item.staleTr = TRANSLATED_LANGS.filter((l) => item.tr[l]);
+            delete item.stale;
+          }
+          item.vi = vi;
           result.written.push(id);
           if (item.notify) {
             await opts.notify(formatAddendumTelegram(item, item.vi, `${opts.siteOrigin}/news/${slug}`)).catch(() => undefined);
@@ -345,15 +525,19 @@ export async function runMidPatchAddendumStep(
             break;
           }
           item.viAttempts++;
-          if (item.viAttempts >= MAX_ATTEMPTS && item.notify) {
-            const article = { key: item.riotKey, title: item.riotTitle, url: item.riotUrl, path: '' };
-            await opts.notify(formatMidPatchFallback(article, item.heading, item.entries)).catch(() => undefined);
-            item.notify = false;
+          if (item.viAttempts >= MAX_ATTEMPTS) {
+            if (item.notify) {
+              const article = { key: item.riotKey, title: item.riotTitle, url: item.riotUrl, path: '' };
+              await opts.notify(formatMidPatchFallback(article, item.heading, item.entries)).catch(() => undefined);
+              item.notify = false;
+            } else result.gaveUp.push(`vi ${id}${item.stale ? ' (giữ bản cũ)' : ''}: ${message.slice(0, 200)}`);
           }
         }
         await writeApiSnapshot(db, storeKey(slug), row);
       }
       if (!item.vi) continue;
+      // A rewrite is pending: the current text stays as it is until it lands (no reclassify, republish, retranslate)
+      if (item.stale && item.viAttempts < MAX_ATTEMPTS) continue;
       // Buff / nerf per row, for the summary and badges (midpatch-overview.ts). Back-fills old sections too.
       if (!item.kinds && (item.kindsAttempts ?? 0) < MAX_ATTEMPTS && kindsBudget > 0) {
         kindsBudget--;
@@ -388,7 +572,8 @@ export async function runMidPatchAddendumStep(
       }
       for (const lang of TRANSLATED_LANGS) {
         if (trBudget <= 0) break;
-        if (item.tr[lang] || (item.trAttempts[lang] ?? 0) >= MAX_ATTEMPTS) continue;
+        const current = item.tr[lang] && !item.staleTr?.includes(lang);
+        if (current || (item.trAttempts[lang] ?? 0) >= MAX_ATTEMPTS) continue;
         trBudget--;
         try {
           const out = await translateArticle(opts.llm, lang, {
@@ -398,6 +583,8 @@ export async function runMidPatchAddendumStep(
             body: item.vi.body,
           });
           item.tr[lang] = { title: out.title, body: out.body };
+          item.staleTr = item.staleTr?.filter((l) => l !== lang);
+          if (!item.staleTr?.length) delete item.staleTr;
           result.translated.push(`${lang} ${id}`);
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
@@ -406,12 +593,15 @@ export async function runMidPatchAddendumStep(
             rateLimited = true;
             break;
           }
-          item.trAttempts[lang] = (item.trAttempts[lang] ?? 0) + 1;
+          const tries = (item.trAttempts[lang] ?? 0) + 1;
+          item.trAttempts[lang] = tries;
+          if (tries >= MAX_ATTEMPTS) result.gaveUp.push(`${lang} ${id}${item.tr[lang] ? ' (giữ bản cũ)' : ''}: ${message.slice(0, 200)}`);
         }
         await writeApiSnapshot(db, storeKey(slug), row);
       }
       if (rateLimited) break;
     }
   }
+  if (result.gaveUp.length) await opts.notify(formatGiveUpTelegram(result.gaveUp)).catch(() => undefined);
   return result;
 }

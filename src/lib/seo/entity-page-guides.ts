@@ -25,7 +25,6 @@ export interface EntityPageGuide {
   augmentStageAdvice: Record<AugmentStage, string>;
   howToUse: string;
   whenOffered: string;
-  compsPicking: (name: string) => string;
   mentioned: string;
   relatedAugments: (category: string | null, tierLabel: string) => string;
   // Item pages
@@ -35,6 +34,7 @@ export interface EntityPageGuide {
   emblemGrants: (name: string, trait: string) => string;
   inGames: string;
   holders: (name: string) => string;
+  /** Comps whose guide picks an augment, or whose carries hold an item */
   compsUsing: (name: string) => string;
   heldBy: (champ: string) => string;
   relatedItems: string;
@@ -71,7 +71,6 @@ const VI: EntityPageGuide = {
   },
   howToUse: 'Cách dùng',
   whenOffered: 'Thời điểm xuất hiện',
-  compsPicking: (n) => `Đội hình hay chọn ${n}`,
   mentioned: 'Liên quan trong hiệu ứng',
   relatedAugments: (cat, tier) => `${tier}${cat ? ` nhóm ${cat}` : ''} khác`,
   itemCategoryGuide: {
@@ -87,13 +86,13 @@ const VI: EntityPageGuide = {
       'Trang bị Ánh Sáng là bản nâng cấp của trang bị thường, chỉ có từ lõi hoặc phần thưởng đặc biệt. Chỉ số cao hơn hẳn bản thường, nên đặt lên chủ lực chính của đội hình.',
   },
   itemStats: (n, tier, avg, top4, win) =>
-    `Trong các trận xếp hạng cao gần đây, đội hình có tướng cầm ${n} đạt hạng trung bình #${avg}, tỉ lệ Top 4 ${top4}% và Top 1 ${win}%. Món này đang ở hạng ${tier} trong bảng thống kê trang bị.`,
+    `Trong các trận xếp hạng gần đây (mọi rank), đội hình có tướng cầm ${n} đạt hạng trung bình ${avg}, tỉ lệ Top 4 ${top4}% và Top 1 ${win}%. Món này đang ở hạng ${tier} trong bảng thống kê trang bị.`,
   itemVsAverage: (avg) =>
     avg <= 4.35
-      ? 'Kết quả này tốt hơn rõ rệt so với mức trung bình #4.5 của một trận 8 người.'
+      ? 'Kết quả này tốt hơn rõ rệt so với hạng trung bình 4.5 của một trận 8 người.'
       : avg >= 4.65
-        ? 'Kết quả này kém hơn mức trung bình #4.5, nên chỉ dùng khi đội hình thật sự cần đúng hiệu ứng của món này.'
-        : 'Kết quả này sát mức trung bình #4.5: món đồ ổn định, mạnh hay yếu tùy người cầm.',
+        ? 'Kết quả này kém hơn hạng trung bình 4.5, nên chỉ dùng khi đội hình thật sự cần đúng hiệu ứng của món này.'
+        : 'Kết quả này sát hạng trung bình 4.5: món đồ ổn định, mạnh hay yếu tùy người cầm.',
   emblemGrants: (n, t) => `${n} cho tướng cầm thêm tộc hệ ${t}.`,
   inGames: 'Hiệu quả trong trận',
   holders: (n) => `Tướng nên cầm ${n}`,
@@ -129,7 +128,6 @@ const EN: EntityPageGuide = {
   },
   howToUse: 'How to use it',
   whenOffered: 'When it is offered',
-  compsPicking: (n) => `Comps that take ${n}`,
   mentioned: 'Mentioned in the effect',
   relatedAugments: (cat, tier) => `Other ${tier}s${cat ? ` (${cat})` : ''}`,
   itemCategoryGuide: {
@@ -145,13 +143,13 @@ const EN: EntityPageGuide = {
       'Radiant items are upgraded versions of regular items, only available from augments or special rewards. Their stats are far higher than the base item, so put them on your main carry.',
   },
   itemStats: (n, tier, avg, top4, win) =>
-    `In recent high-elo ranked games, boards with a champion holding ${n} averaged #${avg}, with a ${top4}% top 4 rate and a ${win}% win rate. It currently sits in tier ${tier} of the item stats.`,
+    `In recent ranked games of every rank, boards with a champion holding ${n} averaged ${avg} in placement, with a ${top4}% top 4 rate and a ${win}% win rate. It currently sits in tier ${tier} of the item stats.`,
   itemVsAverage: (avg) =>
     avg <= 4.35
-      ? 'That is clearly better than the #4.5 average of an eight-player lobby.'
+      ? 'That is clearly better than the 4.5 average placement of an eight-player lobby.'
       : avg >= 4.65
-        ? 'That is worse than the #4.5 average, so use it only when your comp needs this exact effect.'
-        : 'That is close to the #4.5 average: a steady item whose value depends on the holder.',
+        ? 'That is worse than the 4.5 average placement, so use it only when your comp needs this exact effect.'
+        : 'That is close to the 4.5 average placement: a steady item whose value depends on the holder.',
   emblemGrants: (n, t) => `${n} grants its holder the ${t} trait.`,
   inGames: 'Performance in games',
   holders: (n) => `Champions that use ${n}`,

@@ -8,6 +8,7 @@
  * mid-patch step already stores (Vietnamese section + buff/nerf kinds).
  */
 import type { ArticleMeta } from '../../content/articles/article-types';
+import { headingId } from './heading-id';
 import { addendumMonthDay, normalizeAddendumBody } from './midpatch-addendum-merge';
 import { bugFixCount, changeRowNames, type ChangeKind } from './midpatch-overview';
 
@@ -27,10 +28,36 @@ export interface MidpatchArticleInput {
   art?: string[];
 }
 
-/** "ban-cap-nhat-dtcl-19-1" + DECEMBER 8TH → "ban-cap-nhat-dtcl-19-1-ngay-8-12" */
+/**
+ * "ban-cap-nhat-dtcl-19-1" + DECEMBER 8TH → "ban-cap-nhat-dtcl-19-1-ngay-8-12". Words after the date
+ * stay in the slug ("DECEMBER 8TH (PART 2)" → "…-ngay-8-12-part-2"): two groups on the same day are two
+ * articles, and one slug for both failed UNIQUE(slug) on every cron run (audit P3-13). Punctuation
+ * alone after the date adds nothing, so the slugs already published do not move.
+ */
 export function midpatchArticleSlug(parentSlug: string, heading: string): string | null {
   const md = addendumMonthDay(heading);
-  return md ? `${parentSlug}-ngay-${md.day}-${md.month}`.slice(0, 101) : null;
+  if (!md) return null;
+  const tail = heading.replace(/^\s*[A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?/i, '');
+  const extra = /[\p{L}\p{N}]/u.test(tail) ? `-${headingId(tail).slice(0, 30).replace(/-+$/, '')}` : '';
+  const base = `${parentSlug}-ngay-${md.day}-${md.month}`;
+  // The date part survives a long parent slug; the 101-character limit is the site's slug pattern
+  return `${base.slice(0, 101 - extra.length)}${extra}`.slice(0, 101);
+}
+
+/**
+ * Riot's day of the update as YYYY-MM-DD, in the year closest to when the cron first saw it: a
+ * "DECEMBER 31ST" seen at 00:30 UTC on 1 January belongs to the old year, a "JANUARY 1ST" posted on
+ * 31 December to the new one (taking seenAt's year dated those into the wrong year, audit P3-13).
+ */
+export function midpatchDay(md: { month: number; day: number }, seenAt: string): string {
+  const seen = Date.parse(seenAt);
+  const year = Number(seenAt.slice(0, 4)) || new Date().getUTCFullYear();
+  const at = (y: number) => Date.UTC(y, md.month - 1, md.day);
+  const best =
+    seenAt.length >= 10 && Number.isFinite(seen)
+      ? [year - 1, year + 1].reduce((b, y) => (Math.abs(at(y) - seen) < Math.abs(at(b) - seen) ? y : b), year)
+      : year;
+  return `${best}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
 }
 
 /** Up to `max` names, "A, B và C" / "A, B và 3 cái khác". */
@@ -67,8 +94,7 @@ export function buildMidpatchArticle(input: MidpatchArticleInput): { meta: Artic
   const md = addendumMonthDay(input.heading);
   const slug = midpatchArticleSlug(input.parent.slug, input.heading);
   if (!md || !slug) return null;
-  const year = Number(input.seenAt.slice(0, 4)) || new Date().getUTCFullYear();
-  const iso = `${year}-${String(md.month).padStart(2, '0')}-${String(md.day).padStart(2, '0')}`;
+  const iso = midpatchDay(md, input.seenAt);
   const date = `${md.day}/${md.month}`;
   const patch = input.parent.patch ?? '';
   const rows = changeRowNames(input.body).length;

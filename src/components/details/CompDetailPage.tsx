@@ -22,7 +22,7 @@ import type {
   Champion,
   MetaComp,
 } from '../../types/tft';
-import { buildOgImageUrl, fetchMetaComps } from '../../utils/apiClient';
+import { buildOgImageUrl, fetchMetaComps, retryWhenOnline } from '../../utils/apiClient';
 import { encodeBoardState, encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
@@ -36,7 +36,7 @@ import {
   compCoreRoles,
 } from '../comps/ItemBagOptimizer';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
-import { TacticalStateView } from '../primitives/TacticalStateView';
+import { LoadFailedNotice, LoadFailedState, TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
@@ -521,6 +521,10 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
 
   const [comps, setComps] = useState<MetaComp[]>(() => META_COMPS);
   const [loadedLive, setLoadedLive] = useState(false);
+  // The live request failed (5xx, 429, offline, timeout): what is on screen stays, plus a retry line.
+  // A comp that only exists in live data must not read as "not found" then.
+  const [liveFailed, setLiveFailed] = useState(false);
+  const [liveReload, setLiveReload] = useState(0);
   const [stageTab, setStageTab] = useState<BoardStageTab>('final');
   const [mirrored, setMirrored] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
@@ -537,21 +541,31 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const trackLive = useTrackLiveLoad();
   useEffect(() => {
     let cancelled = false;
+    // A retry of a live-only comp waits quietly again (not "not found" while the request runs)
+    setLoadedLive(false);
+    setLiveFailed(false);
     trackLive(fetchMetaComps({ region, tier: rankFilter, lang }))
       .then((res) => {
         if (cancelled) return;
-        if (Array.isArray(res.comps) && res.comps.length > 0) {
+        // A failed request answers with the bundled comps: keep whatever is shown (the bundled guide,
+        // or the last live numbers) instead of re-merging the baseline as if it were live
+        if (res.failure) setLiveFailed(true);
+        else if (Array.isArray(res.comps) && res.comps.length > 0) {
           setComps(mergeStaticAndLiveComps(res.comps));
         }
         setLoadedLive(true);
       })
       .catch(() => {
-        if (!cancelled) setLoadedLive(true);
+        if (cancelled) return;
+        setLiveFailed(true);
+        setLoadedLive(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [region, rankFilter, lang, trackLive]);
+  }, [region, rankFilter, lang, trackLive, liveReload]);
+  const retryLive = useCallback(() => setLiveReload((n) => n + 1), []);
+  useEffect(() => (liveFailed ? retryWhenOnline(retryLive) : undefined), [liveFailed, retryLive]);
 
   const comp = useMemo(() => findCompOrMergeHome(comps, id), [comps, id]);
 
@@ -705,6 +719,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   // A comp that only exists in live data isn't there until the fetch lands: wait quietly instead of
   // flashing "not found" (announced as a status to screen readers) on a valid link
   if (!comp && !loadedLive) return <div className="min-h-[480px]" aria-busy="true" />;
+  // Live-only comp and the live request failed: it may well exist, so no "not found"
+  if (!comp && liveFailed) return <LoadFailedState onRetry={retryLive} />;
   if (!comp) {
     return (
       <TacticalStateView
@@ -798,6 +814,21 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Live numbers failed: the guide, board and items below need none of them and stay */}
+      {liveFailed && (
+        <LoadFailedNotice
+          onRetry={retryLive}
+          text={
+            observed
+              ? tx('New stats did not load.', 'Chưa tải được số liệu mới.')
+              : tx(
+                  'Stats did not load: this is the guide without ranked numbers.',
+                  'Chưa tải được số liệu: đang hiện hướng dẫn, chưa có số liệu xếp hạng.'
+                )
+          }
+        />
+      )}
 
       {/* Summary: name, tier, badges, the four stats, then the board and its traits */}
       <section className="relative overflow-hidden rounded-[10px] bg-[#181B22] p-4">
@@ -1002,7 +1033,13 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             id: 'items',
             label: tx('Items', 'Trang bị'),
             content: (
-              <CompItemsPanel comp={comp} holders={itemHolders} itemDeltaRows={itemDeltaRows} carousel={carouselPlan} />
+              <CompItemsPanel
+                comp={comp}
+                holders={itemHolders}
+                itemDeltaRows={itemDeltaRows}
+                carousel={carouselPlan}
+                statsUnavailable={liveFailed}
+              />
             ),
           },
           {

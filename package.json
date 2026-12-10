@@ -50,7 +50,12 @@
     "test:level-tab": "esbuild scripts/test-level-tab-stats.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-level-tab-stats.mjs && node --test .cache/test-level-tab-stats.mjs",
     "test:lone-unit": "esbuild scripts/test-lone-unit-positioning.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-lone-unit-positioning.mjs && node --test .cache/test-lone-unit-positioning.mjs",
     "test:search-aliases": "esbuild scripts/test-search-aliases.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-search-aliases.mjs && node --test .cache/test-search-aliases.mjs",
-    "test:assistant-language": "esbuild scripts/test-assistant-language-augments.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-assistant-language.mjs && node --test .cache/test-assistant-language.mjs"
+    "test:assistant-language": "esbuild scripts/test-assistant-language-augments.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-assistant-language.mjs && node --test .cache/test-assistant-language.mjs",
+    "test:robots": "esbuild scripts/test-robots-render-apis.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-robots-render-apis.mjs && node --test .cache/test-robots-render-apis.mjs",
+    "test:worker-routes": "esbuild scripts/test-worker-routes.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --loader:.wasm=binary --outfile=.cache/test-worker-routes.mjs && node --test .cache/test-worker-routes.mjs",
+    "test:news-surfaces": "esbuild scripts/test-news-surfaces.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --define:import.meta.glob=Object --outfile=.cache/test-news-surfaces.mjs && node --test .cache/test-news-surfaces.mjs",
+    "test:api-client": "esbuild scripts/test-api-client-failures.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --define:import.meta.glob=Object --outfile=.cache/test-api-client-failures.mjs && node --test .cache/test-api-client-failures.mjs",
+    "test:phrasebook": "esbuild scripts/test-phrasebook-coverage.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-phrasebook-coverage.mjs && node --test .cache/test-phrasebook-coverage.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",

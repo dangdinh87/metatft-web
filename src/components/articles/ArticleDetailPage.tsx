@@ -17,6 +17,7 @@ import { markPatchArticleRead } from './use-latest-patch-update';
 import { coverArtUrls } from './cover-art';
 import { mergeMidPatchAddenda, withMidpatchKinds, type MidPatchAddendum } from '../../lib/articles/midpatch-addendum-merge';
 import { readingMinutes, renderArticleMarkdown, youtubeEmbedUrl } from '../../lib/articles/article-markdown';
+import { localizeArticleHref, localizeArticleSources } from '../../lib/articles/article-sources-locale';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { navigateInApp, resolveAssistantHref } from '../assistant/assistant-navigate';
@@ -114,7 +115,9 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
   const [body, setBody] = useState<string | null>(null);
   /** The body shown is in the page's language (false: the Vietnamese original). */
   const [translated, setTranslated] = useState(locale === 'vi');
-  const [failed, setFailed] = useState(false);
+  /** missing: no such article (404); error: it could not be loaded (network / server), retry offered */
+  const [failure, setFailure] = useState<null | 'missing' | 'error'>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const { articles } = useAllArticles();
 
   // Hand-written body from its chunk (translated one when it exists); otherwise an auto-written
@@ -122,7 +125,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
   useEffect(() => {
     let alive = true;
     setBody(null);
-    setFailed(false);
+    setFailure(null);
     setAutoMeta(null);
     setLocalMeta(null);
     const load = bundled
@@ -139,18 +142,18 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
     load
       .then((res) => {
         if (!alive) return;
-        if (!res) return setFailed(true);
+        if (!res) return setFailure(bundled ? 'error' : 'missing');
         if (!bundled) setAutoMeta(res.meta);
         setLocalMeta(res.local);
         if (res.local) registerTranslatedTitles(locale, { [slug]: res.local });
         setTranslated(res.translated);
         setBody(res.body);
       })
-      .catch(() => alive && setFailed(true));
+      .catch(() => alive && setFailure('error'));
     return () => {
       alive = false;
     };
-  }, [slug, bundled, locale]);
+  }, [slug, bundled, locale, reloadKey]);
 
   // Mid-patch (B/C patch) sections added after publishing, in the body's language; patch articles only
   const [addenda, setAddenda] = useState<MidPatchAddendum[]>([]);
@@ -166,8 +169,15 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
     };
   }, [slug, bodyLang, isPatchArticle]);
 
+  // Internal links follow the body's language, like the server render (/en/news/x stays /en/…)
   const rendered = useMemo(
-    () => (body ? renderArticleMarkdown(withMidpatchKinds(mergeMidPatchAddenda(body, addenda, bodyLang), baseMeta?.midpatch, bodyLang), { entityIcon: articleEntityIcon }) : null),
+    () =>
+      body
+        ? renderArticleMarkdown(withMidpatchKinds(mergeMidPatchAddenda(body, addenda, bodyLang), baseMeta?.midpatch, bodyLang), {
+            entityIcon: articleEntityIcon,
+            localizeHref: (h) => localizeArticleHref(h, bodyLang),
+          })
+        : null,
     [body, addenda, bodyLang, baseMeta?.midpatch]
   );
   // Opening patch notes clears the "Mới" flag of their newest update (header + tier list)
@@ -198,8 +208,10 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
     return [...same, ...others.filter((a) => !same.includes(a))].slice(0, 3);
   }, [articles, slug, meta]);
   const toc = rendered?.headings.filter((h) => h.level === 2) ?? [];
+  // Riot links in the reader's Riot locale, English titles instead of Vietnamese ones off /vi
+  const sources = useMemo(() => localizeArticleSources(meta?.sources, locale), [meta?.sources, locale]);
 
-  if (!meta && !failed) {
+  if (!meta && !failure) {
     return (
       <div className="py-10 space-y-3" aria-busy="true">
         {[60, 92, 100, 84].map((w, i) => (
@@ -213,7 +225,16 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
     return (
       <div className="py-10 text-center">
         <Mascot size={64} mood="surprised" className="mx-auto mb-3" />
-        <p className="text-[14px] text-[#9CA3AF]">{tx('Article not found.', 'Không tìm thấy bài viết.')}</p>
+        <p className="text-[14px] text-[#9CA3AF]">
+          {failure === 'missing'
+            ? tx('Article not found.', 'Không tìm thấy bài viết.')
+            : tx('This article could not be loaded.', 'Không tải được bài viết.')}
+        </p>
+        {failure === 'error' && (
+          <button type="button" onClick={() => setReloadKey((n) => n + 1)} className="mt-3 mr-4 inline-block text-[13px] font-semibold text-[#F5D388] hover:underline">
+            {tx('Retry', 'Thử lại')}
+          </button>
+        )}
         <a href={href(null)} onClick={onInAppClick} className="mt-3 inline-block text-[13px] text-[#F5D388] hover:underline">
           {tx('All articles', 'Tất cả bài viết')}
         </a>
@@ -262,7 +283,7 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
       {/* Article column + contents rail (the rail starts level with the first line of the body) */}
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-14">
         <div className="min-w-0 max-w-[760px]">
-          {failed ? (
+          {failure ? (
             <p className="text-[14px] text-[#9CA3AF]">
               {tx('This article could not be loaded. Refresh to try again.', 'Không tải được bài viết. Tải lại trang để thử lại.')}
             </p>
@@ -278,11 +299,11 @@ export default function ArticleDetailPage({ slug }: { slug: string }) {
 
           {meta.patch ? <PatchImpactBlock patch={meta.patch} /> : null}
 
-          {meta.sources?.length ? (
+          {sources.length ? (
             <section className="mt-10 pt-5">
               <h2 className="text-[13px] font-semibold text-[#E4E7EC]">{tx('Official sources', 'Nguồn chính thức')}</h2>
               <ul className="mt-2 space-y-1 text-[13px]">
-                {meta.sources.map((s) => (
+                {sources.map((s) => (
                   <li key={s.url}>
                     <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#F5D388] hover:underline">
                       {s.title} ↗

@@ -35,8 +35,10 @@ import {
   fetchRiotLeaderboard,
   fetchTftPlayer,
   requestLeakFinder,
+  retryWhenOnline,
+  type LoadFailure,
 } from '../../utils/apiClient';
-import { TacticalStateView } from '../primitives/TacticalStateView';
+import { LoadFailedState, TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -375,7 +377,10 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   // No profile until the user searches. Never show a generated profile by default.
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
-  const [apiError, setApiError] = useState('');
+  /** 'missing': no such player (or a malformed Riot ID); 'unavailable': the lookup failed, retry later */
+  const [apiError, setApiError] = useState<{ failure: LoadFailure; message: string } | null>(null);
+  /** The lookup a retry repeats (the search box may have been edited since) */
+  const lastLookupRef = useRef<{ riotId: string; reg: RegionCode } | null>(null);
 
   const [leakResult, setLeakResult] = useState<LeakFinderResult | null>(null);
   const [, setLoadingLeak] = useState(false);
@@ -406,13 +411,14 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     const trimmed = riotId.trim();
     if (!trimmed) {
       setProfile(null);
-      setApiError('');
+      setApiError(null);
       return;
     }
 
     const seq = ++reqSeqRef.current;
+    lastLookupRef.current = { riotId: trimmed, reg };
     setLoadingProfile(true);
-    setApiError('');
+    setApiError(null);
 
     try {
       const res = await fetchPlayerWithLang(reg, trimmed, targetLang);
@@ -425,20 +431,18 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         if (loadedRegion !== reg) changeRegion(loadedRegion);
         setProfile(normalizeProfileItems(res.profile, loadedRegion));
         onPlayerLoaded?.(res.profile.riotId || trimmed, loadedRegion);
-      } else if (res.mode === 'error') {
+      } else if (res.failure === 'missing') {
+        // The server said so (404, or a Riot ID it cannot read): the only case that may say "not found"
         setProfile(null);
-        const rawErr = res.error || '';
-        const isRateLimit = /quá nhanh|giới hạn|thử lại sau|429|rate|too many/i.test(rawErr);
-        const isNotFound = /không tìm thấy|not found|404|không tồn tại/i.test(rawErr);
-        setApiError(
-          isRateLimit ? t('players.errorRateLimit') : isNotFound ? t('players.errorNotFound') : riotUnavailable()
-        );
+        setApiError({ failure: 'missing', message: t('players.errorNotFound') });
       } else if (res.profile) {
         setProfile(normalizeProfileItems(res.profile, reg));
       } else {
-        // No profile and no error: the API is unreachable. Never invent a sample player in its place.
+        // 5xx, rate limit, offline, timeout, or nothing stored: a load failure, never "not found" and
+        // never a sample player in its place
         setProfile(null);
-        setApiError(riotUnavailable());
+        const isRateLimit = /quá nhanh|giới hạn|thử lại sau|429|rate|too many/i.test(res.error || '');
+        setApiError({ failure: 'unavailable', message: isRateLimit ? t('players.errorRateLimit') : riotUnavailable() });
       }
     } finally {
       if (seq === reqSeqRef.current) {
@@ -509,6 +513,18 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on mount / prop change only; re-running on every region or query edit would refetch while typing
   }, [lang]);
+
+  const retryLookup = () => {
+    const last = lastLookupRef.current;
+    if (last) loadPlayer(last.riotId, last.reg, lang);
+  };
+  // A lookup that failed while offline runs again once the connection is back
+  const lookupUnavailable = apiError?.failure === 'unavailable';
+  useEffect(() => {
+    if (!lookupUnavailable) return;
+    return retryWhenOnline(retryLookup);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- retryLookup is re-created every render; it reads the lookup to repeat from a ref
+  }, [lookupUnavailable]);
 
   // Reload leaderboard when in leaderboard mode or region changes
   useEffect(() => {
@@ -829,6 +845,8 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
   let content: React.ReactNode;
   if (viewMode === 'leaderboard') {
     content = leaderboardCard;
+  } else if (apiError?.failure === 'unavailable') {
+    content = <LoadFailedState subtitle={apiError.message} onRetry={retryLookup} />;
   } else if (apiError) {
     content = (
       <TacticalStateView
@@ -836,7 +854,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         title={tx('Player not found on {region}', 'Không tìm thấy kỳ thủ trên máy chủ {region}', {
           region: activeRegion,
         })}
-        subtitle={apiError}
+        subtitle={apiError.message}
         actionLabel={tx('Try again', 'Thử lại')}
         onAction={() => loadPlayer(query, activeRegion, lang)}
       />

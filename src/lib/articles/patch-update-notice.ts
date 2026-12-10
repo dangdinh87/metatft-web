@@ -14,14 +14,16 @@ import { headingId } from './heading-id';
 export interface PatchUpdate {
   /** 'patch': a new patch notes article; 'midpatch': a B/C patch section added to it */
   kind: 'patch' | 'midpatch';
-  /** Patch notes article (/news/{slug}) */
+  /** Article the notice links to (/news/{slug}): the mid-patch's own article when it has one, else the patch notes */
   slug: string;
   /** "19.2" when the article says so */
   patch?: string;
   /** When it happened (ISO): the mid-patch's first-seen time, or the article's publish day */
   at: string;
-  /** Mid-patch only: id of its section in the article (/news/{slug}#anchor) */
+  /** Mid-patch only: id of its section in the patch notes (/news/{slug}#anchor), when it has no article of its own */
   anchor?: string;
+  /** Mid-patch only: Riot's date heading ("DECEMBER 8TH"), to find its section */
+  heading?: string;
   /** Mid-patch only: Riot's day of it */
   monthDay?: { month: number; day: number } | null;
   /** Mid-patch only: it changed balance (has a change table), not only bug fixes */
@@ -80,6 +82,7 @@ export function patchUpdateOf(article: PatchArticleLike, addenda: readonly MidPa
       slug: article.slug,
       patch: article.patch,
       at: `${article.publishedAt.slice(0, 10)}T00:00:00.000Z`,
+      heading: article.midpatch.heading,
       monthDay: addendumMonthDay(article.midpatch.heading),
       hasBalance: article.midpatch.balance,
       parent: article.midpatch.of,
@@ -89,10 +92,12 @@ export function patchUpdateOf(article: PatchArticleLike, addenda: readonly MidPa
   if (latest) {
     return {
       kind: 'midpatch',
-      slug: article.slug,
+      // Its own article when published (the notes only summarize it), else its section in the notes
+      slug: latest.article ?? article.slug,
       patch: article.patch,
       at: latest.seenAt,
-      anchor: headingId(latest.title.replace(/\s+/g, ' ').trim()),
+      ...(latest.article ? {} : { anchor: headingId(latest.title.replace(/\s+/g, ' ').trim()) }),
+      heading: latest.heading,
       monthDay: addendumMonthDay(latest.heading),
       hasBalance: TABLE_DIVIDER.test(latest.body),
       parent: article.slug,
@@ -108,8 +113,8 @@ export function isPatchUpdateUnread(u: PatchUpdate | null, read: ReadTimes, now:
   if (!u) return false;
   const at = Date.parse(u.at);
   if (!Number.isFinite(at) || now - at > PATCH_UPDATE_MAX_MS || at - now > 60_000) return false;
-  const seen = Date.parse(read[u.slug] ?? '');
-  return !(Number.isFinite(seen) && seen >= at);
+  // Opening the update's own article or the patch notes (their timeline and summary show it) both count
+  return ![u.slug, u.parent].some((slug) => slug !== undefined && Date.parse(read[slug] ?? '') >= at);
 }
 
 /** Parses the stored read times, dropping anything malformed; keeps the 20 newest. */

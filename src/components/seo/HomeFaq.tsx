@@ -44,6 +44,8 @@ export const FaqPage: React.FC<{ region: StatsRegion }> = ({ region }) => {
             patch: currentPatch(),
             matchesSampled: sync?.matchesSampled,
             windowDays: sync?.windowDays ?? null,
+            // Names the server like the FAQPage JSON-LD the worker renders ('…ở máy chủ VN2…')
+            region: 'VN2',
             ladderPlayers: sync?.ladderPlayers,
             lastSyncAt: sync?.lastSyncAt,
             pbeSet: PBE_SET?.setNumber ?? null,

@@ -3,7 +3,7 @@
  * same builder as the server so the rendered DOM Googlebot sees matches the SSR head.
  * Unknown/live-only entities (404 on the static dataset) leave the server head untouched.
  */
-import { buildPageSeo, setEntityDataProbe } from './page-seo';
+import { buildPageSeo, setEntityDataProbe, xDefaultPath } from './page-seo';
 // Translated article titles (loaded lazily by the /news pages) feed the same builder
 export { registerLocalizedArticleMeta } from './page-seo';
 import { hasEntityLocaleData } from '../i18n/entity-locale';
@@ -63,7 +63,7 @@ export function applyClientSeo(pathname: string): void {
     upsertLink('link[rel="alternate"][hreflang="x-default"]', {
       rel: 'alternate',
       hreflang: 'x-default',
-      href: `${origin}${seo.alternates.vi}`,
+      href: `${origin}${xDefaultPath(seo.alternates, seo.hreflangLangs)}`,
     });
   }
 }

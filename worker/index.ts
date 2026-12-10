@@ -3,9 +3,9 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import { COUNTRY_COOKIE, isLikelyBot, normalizeCountry } from '../src/lib/geo/visitor-geo';
 import { listOfficialNews } from '../src/lib/assistant/riot-official-news';
 import {
-  getLocalizedAutoArticleSafe,
-  listAutoArticlesSafe,
-  listLocalizedAutoArticlesSafe,
+  listAutoArticlesResult,
+  listLocalizedAutoArticlesResult,
+  loadLocalizedAutoArticle,
   loadNewsSsrData,
 } from '../src/lib/articles/article-server-data';
 import { runAutoTranslationStep } from '../src/lib/articles/auto-article-translation-step';
@@ -13,7 +13,7 @@ import { runAutoNewsPipeline, type AutoNewsResult } from '../src/lib/articles/au
 import { readDisabledAugments } from '../src/lib/articles/disabled-augments';
 import { runPatchNotesCron } from '../src/lib/articles/patch-notes-cron';
 import type { ArticleLlmConfig } from '../src/lib/articles/article-llm';
-import { getMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
+import { loadMidPatchAddenda } from '../src/lib/articles/midpatch-addendum-store';
 import { runDistribution } from '../src/lib/distribution/run';
 import { getRankHistory, snapshotCrawlRoster } from '../src/lib/players/rank-snapshots';
 import { computeLeakHeuristic } from '../src/lib/players/leak-heuristic';
@@ -68,7 +68,7 @@ setEntityDataProbe((lang, setNumber) => {
   const table = getEntityLocaleTable(lang, setNumber);
   return table !== null && !table.partial;
 });
-import { isIndexablePlayer, listIndexablePlayers, loadPlayerSeoData } from '../src/lib/seo/player-seo-data';
+import { isIndexablePlayer, listIndexablePlayers, loadPlayerSeoData, refreshIndexablePlayers } from '../src/lib/seo/player-seo-data';
 import { canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
 import { DEFAULT_SITE_ORIGIN, SITE_LANGS, isSiteLang, normalizeOrigin, type SiteLang } from '../src/lib/seo/site-config';
 import {
@@ -89,7 +89,7 @@ import {
   sanitizeRiotKey,
   SUPPORTED_REGIONS,
 } from '../src/lib/riot/client';
-import { toServerRegion } from '../src/types/tft';
+import { regionFromUrlParam, toServerRegion } from '../src/types/tft';
 import type {
   LeaderboardEntry,
   MetaComp,
@@ -99,6 +99,7 @@ import type {
   SpotAnalysisRequest,
   SpotAnalysisResult,
   StatsEntityType,
+  StatsRegion,
   TftItem,
 } from '../src/types/tft';
 
@@ -207,7 +208,17 @@ type EntityStatRows = Awaited<ReturnType<typeof computeEntityStats>>['rows'];
 const SEO_CONTEXT_TTL_MS = 60_000;
 // Only settled values are shared: a Worker request may not await another request's pending I/O
 let seoContextMemo: { at: number; value: SeoContext } | null = null;
-const entityStatsMemo = new Map<EntityStatKind, { at: number; rows: EntityStatRows }>();
+/** Keyed `${region}:${kind}`: the SSR pages read SSR_STATS_REGION, the assistant keeps GLOBAL */
+const entityStatsMemo = new Map<string, { at: number; rows: EntityStatRows }>();
+
+/**
+ * Server whose numbers the server-rendered pages quote (audit P2-14). The app shows one server's tier
+ * list, and a visitor with no saved choice or country cookie, which includes every crawler, gets VN2
+ * (App.tsx regionForVisitor; the link without ?region= is VN2 too). Rendering GLOBAL made Googlebot's
+ * <head> disagree with the page it renders (Top 4 61.7% vs 53.1% on 10/12). The dev server
+ * (server/apiPlugin.ts) and the FAQ (HomeFaq.tsx) already read VN2.
+ */
+const SSR_STATS_REGION: StatsRegion = 'VN2';
 
 /**
  * Comps + latest sync for SSR pages, sitemap lastmod and llms.txt. Entity stats are opt-in: only
@@ -241,12 +252,17 @@ async function loadSeoContext(
 }
 
 /** null = the query failed (the page renders without the numbers but is not cached). */
-async function loadEntityStatRows(env: WorkerEnv, kind: EntityStatKind): Promise<EntityStatRows | null> {
-  const hit = entityStatsMemo.get(kind);
+async function loadEntityStatRows(
+  env: WorkerEnv,
+  kind: EntityStatKind,
+  region: StatsRegion = SSR_STATS_REGION
+): Promise<EntityStatRows | null> {
+  const key = `${region}:${kind}`;
+  const hit = entityStatsMemo.get(key);
   if (hit && Date.now() - hit.at < SEO_CONTEXT_TTL_MS) return hit.rows;
   try {
-    const rows = (await computeEntityStats(createD1Adapter(env.DB), { type: kind, region: 'GLOBAL' })).rows;
-    entityStatsMemo.set(kind, { at: Date.now(), rows });
+    const rows = (await computeEntityStats(createD1Adapter(env.DB), { type: kind, region })).rows;
+    entityStatsMemo.set(key, { at: Date.now(), rows });
     return rows;
   } catch {
     return null;
@@ -254,7 +270,7 @@ async function loadEntityStatRows(env: WorkerEnv, kind: EntityStatKind): Promise
 }
 
 async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
-  const { comps, sync } = await getClusteredMetaComps(createD1Adapter(env.DB), { region: 'GLOBAL' });
+  const { comps, sync } = await getClusteredMetaComps(createD1Adapter(env.DB), { region: SSR_STATS_REGION });
   return {
     comps,
     sync: sync
@@ -263,6 +279,8 @@ async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
           lastSyncAt: sync.lastSyncAt,
           windowDays: sync.windowDays ?? null,
           ladderPlayers: sync.ladderPlayers,
+          // Pages name the server their numbers come from ('(máy chủ VN2)', sample sentence)
+          region: SSR_STATS_REGION,
         }
       : null,
   };
@@ -278,9 +296,9 @@ function entityStatsForPath(pathname: string): readonly EntityStatKind[] {
 
 type PlayerRefList = Array<{ region: string; riotId: string }>;
 
-// The sitemap's player set (most active PLAYER_INDEX_LIMIT players), shared by /sitemaps/*.xml and
-// every profile render that decides index vs noindex. The query groups the whole participants table,
-// so one copy per isolate for 10 minutes; a failed query is not kept.
+// The sitemap's player set (most active PLAYER_INDEX_LIMIT players), shared by /sitemaps/*.xml,
+// /leaderboards and every profile render that decides index vs noindex. The cron builds it
+// (refreshIndexablePlayers, slow tick); a request only reads that one row, kept per isolate 10 minutes.
 const INDEXABLE_PLAYERS_TTL_MS = 10 * 60_000;
 let indexablePlayersMemo: { at: number; value: PlayerRefList } | null = null;
 
@@ -288,9 +306,15 @@ async function loadIndexablePlayers(env: WorkerEnv): Promise<PlayerRefList> {
   if (indexablePlayersMemo && Date.now() - indexablePlayersMemo.at < INDEXABLE_PLAYERS_TTL_MS) {
     return indexablePlayersMemo.value;
   }
-  const value = await withRetry(() => listIndexablePlayers(createD1Adapter(env.DB)));
-  indexablePlayersMemo = { at: Date.now(), value };
-  return value;
+  try {
+    const value = await withRetry(() => listIndexablePlayers(createD1Adapter(env.DB)));
+    indexablePlayersMemo = { at: Date.now(), value };
+    return value;
+  } catch (err) {
+    // The list this isolate read last is better than a 503 for every profile and sitemap (audit P2-29)
+    if (indexablePlayersMemo) return indexablePlayersMemo.value;
+    throw err;
+  }
 }
 
 /** Edge cache for rendered HTML pages / sitemap — TTL matches the 15-min cron. */
@@ -486,6 +510,19 @@ const EDGE_API_TTL_SECONDS = 600;
 const EDGE_TTL_BY_PATH: Record<string, number> = { '/api/riot/leaderboard': 120, [SERVER_STATUS_PATH]: 300, [DISABLED_AUGMENTS_PATH]: 600, [TIER_CHANGES_PATH]: 600, [OFFBEAT_LIKES_PATH]: 30 };
 /** Set by a handler whose 200 answer must not be cached (e.g. a partially filled ladder). */
 const NO_EDGE_CACHE_HEADER = 'X-No-Edge-Cache';
+/**
+ * News list / article / mid-patch sections (audit P2-13): the navbar asks for the list on every page load
+ * and a new article lands at most hourly, so two minutes at the edge saves those D1 reads while a fresh
+ * article still shows up quickly. Only the slug forms the handlers accept, so junk paths are not stored.
+ */
+const NEWS_EDGE_TTL_SECONDS = 120;
+const EDGE_CACHED_NEWS = /^\/api\/news\/(?:articles(?:\/[a-z0-9-]{1,101})?|midpatch\/[a-z0-9-]{1,101})$/;
+
+/** Edge (Cache API) TTL of a GET API path, null when that path is never stored at the edge. */
+function edgeApiTtlSeconds(path: string): number | null {
+  if (EDGE_CACHED_API.has(path)) return EDGE_TTL_BY_PATH[path] ?? EDGE_API_TTL_SECONDS;
+  return EDGE_CACHED_NEWS.test(path) ? NEWS_EDGE_TTL_SECONDS : null;
+}
 
 app.use('/api/*', async (c, next) => {
   await next();
@@ -493,11 +530,19 @@ app.use('/api/*', async (c, next) => {
   c.header('Referrer-Policy', 'no-referrer');
   // Image proxies set their own (year-long) caching
   if (c.req.path.startsWith(PROFILE_ICON_PREFIX)) return;
+  // robots.txt lets crawlers fetch the data pages render with (CRAWLABLE_API_PREFIXES): the JSON
+  // itself is never a search result
+  c.header('X-Robots-Tag', 'noindex');
+  const cacheable = c.res.status === 200 && !c.res.headers.get(NO_EDGE_CACHE_HEADER);
+  // Internal flag between the handler and edgeCachedApi, not for the browser
+  c.header(NO_EDGE_CACHE_HEADER, undefined);
   if (c.req.path.startsWith('/api/og')) {
     c.header('Cache-Control', 'public, max-age=86400');
-  } else if (EDGE_CACHED_API.has(c.req.path) && c.res.status === 200 && !c.res.headers.get(NO_EDGE_CACHE_HEADER)) {
+  } else if (cacheable && edgeApiTtlSeconds(c.req.path) !== null) {
     c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
-  } else {
+  } else if (!c.res.headers.get('Cache-Control')) {
+    // Only when the handler set nothing: a handler's own policy stands (a failed news read says no-store
+    // itself; the official news list its own TTL). It used to be overwritten here (audit P2-13).
     c.header('Cache-Control', 'no-store');
   }
 });
@@ -530,10 +575,11 @@ app.get(`${PROFILE_ICON_PREFIX}:file`, async (c) => {
   return res;
 });
 
-/** Edge cache (Cache API, keyed by full URL) in front of the aggregated stats endpoints. */
+/** Edge cache (Cache API, keyed by full URL) in front of the aggregated stats and news endpoints. */
 const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next) => {
   const cache = (globalThis.caches as unknown as { default?: Cache } | undefined)?.default;
-  if (!cache || c.req.method !== 'GET') return next();
+  const ttl = edgeApiTtlSeconds(c.req.path);
+  if (!cache || c.req.method !== 'GET' || ttl === null) return next();
   const key = new Request(c.req.url, { method: 'GET' });
   const hit = await cache.match(key);
   if (hit) {
@@ -544,7 +590,7 @@ const edgeCachedApi: MiddlewareHandler<{ Bindings: WorkerEnv }> = async (c, next
   await next();
   if (c.res.status !== 200 || c.res.headers.get(NO_EDGE_CACHE_HEADER)) return;
   const stored = new Response(c.res.clone().body, c.res);
-  stored.headers.set('Cache-Control', `public, s-maxage=${EDGE_TTL_BY_PATH[c.req.path] ?? EDGE_API_TTL_SECONDS}`);
+  stored.headers.set('Cache-Control', `public, s-maxage=${ttl}`);
   c.executionCtx.waitUntil(cache.put(key, stored));
 };
 app.use('/api/tft/comps', edgeCachedApi);
@@ -610,26 +656,41 @@ function newsLang(raw: string | undefined): SiteLang {
   return raw && (SITE_LANGS as readonly string[]).includes(raw) ? (raw as SiteLang) : 'vi';
 }
 
+/**
+ * A news read that hit a D1 error (audit P2-30): stored nowhere, so the next request reads again. With
+ * nothing to show the answer is a 503 (the app keeps what it has and retries; a crawler comes back), never
+ * a 404 or an empty 200 that would read as "no articles". Successful answers get the edge TTL above.
+ */
+const NEWS_PARTIAL_HEADERS = { 'Cache-Control': 'no-store', [NO_EDGE_CACHE_HEADER]: '1' };
+const NEWS_UNAVAILABLE_HEADERS = { ...NEWS_PARTIAL_HEADERS, 'Retry-After': '60' };
+
+app.use('/api/news/*', edgeCachedApi); // list, article and mid-patch GETs only (edgeApiTtlSeconds)
+
 app.get('/api/news/articles', async (c) => {
-  const items = await listLocalizedAutoArticlesSafe(createD1Adapter(c.env.DB), newsLang(c.req.query('lang')));
-  return c.json({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=300' });
+  const { articles: items, failed } = await listLocalizedAutoArticlesResult(createD1Adapter(c.env.DB), newsLang(c.req.query('lang')));
+  if (failed && !items.length) return c.json({ items: [] }, 503, NEWS_UNAVAILABLE_HEADERS);
+  // failed with items: the list in Vietnamese because the translated titles could not be read
+  return c.json({ items }, 200, failed ? NEWS_PARTIAL_HEADERS : undefined);
 });
 
 // Body in ?lang= when that translation exists; the answer's `lang` says which one it is
 app.get('/api/news/articles/:slug', async (c) => {
   const slug = c.req.param('slug');
   if (!/^[a-z0-9-]{1,101}$/.test(slug)) return c.json({ error: 'not found' }, 404);
-  const article = await getLocalizedAutoArticleSafe(createD1Adapter(c.env.DB), slug, newsLang(c.req.query('lang')));
-  if (!article) return c.json({ error: 'not found' }, 404);
-  return c.json(article, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
+  const { article, failed } = await loadLocalizedAutoArticle(createD1Adapter(c.env.DB), slug, newsLang(c.req.query('lang')));
+  if (!article) return failed ? c.json({ error: 'unavailable' }, 503, NEWS_UNAVAILABLE_HEADERS) : c.json({ error: 'not found' }, 404);
+  // failed with an article: the Vietnamese text because the translation could not be read
+  return c.json(article, 200, failed ? NEWS_PARTIAL_HEADERS : undefined);
 });
 
 // Mid-patch (B/C patch) sections of a patch article, in ?lang= (only sections written in that language)
 app.get('/api/news/midpatch/:slug', async (c) => {
   const slug = c.req.param('slug');
   if (!/^[a-z0-9-]{1,101}$/.test(slug)) return c.json({ items: [] }, 404);
-  const items = await getMidPatchAddenda(createD1Adapter(c.env.DB), slug, newsLang(c.req.query('lang')));
-  return c.json({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
+  const { items, failed } = await loadMidPatchAddenda(createD1Adapter(c.env.DB), slug, newsLang(c.req.query('lang')));
+  if (failed && !items.length) return c.json({ items: [] }, 503, NEWS_UNAVAILABLE_HEADERS);
+  // failed with items: the sections without their article links (that lookup failed)
+  return c.json({ items }, 200, failed ? NEWS_PARTIAL_HEADERS : undefined);
 });
 
 // Runs the auto-article pipeline now (the cron does it hourly). ?key= forces one Riot post.
@@ -777,7 +838,9 @@ app.get(INSIGHTS_PATH, async (c) => {
 async function handleWorkerPlayerLookup(
   env: WorkerEnv,
   rawRegion?: string,
-  rawRiotId?: string
+  rawRiotId?: string,
+  /** Crawlers rendering a profile page get the stored games only: no Riot call on the shared dev key */
+  storedOnly = false
 ): Promise<{ status: number; body: Record<string, unknown>; retryAfter?: number }> {
   const region = parseRegionCode(rawRegion, 'VN2');
   if (!region) {
@@ -793,7 +856,8 @@ async function handleWorkerPlayerLookup(
 
   const db = createD1Adapter(env.DB);
   const riotClient = new RiotApiClient({
-    apiKey: env.RIOT_API_KEY || '',
+    // No key = lookupOrFetchPlayerProfile reads the cached profile / stored matches only
+    apiKey: storedOnly ? '' : env.RIOT_API_KEY || '',
     tier: env.RIOT_KEY_TIER === 'prod' ? 'prod' : 'dev',
   });
 
@@ -861,7 +925,7 @@ app.get('/api/tft/player/:region/:riotId', async (c) => {
   const rawRegion = c.req.param('region');
   // Hono already decodes path params: decoding again threw on ids containing '%'
   const rawRiotId = c.req.param('riotId') || '';
-  const out = await handleWorkerPlayerLookup(c.env, rawRegion, rawRiotId);
+  const out = await handleWorkerPlayerLookup(c.env, rawRegion, rawRiotId, isLikelyBot(c.req.header('User-Agent')));
   if (out.retryAfter) c.header('Retry-After', String(out.retryAfter));
   return c.json(out.body, out.status as 200);
 });
@@ -870,7 +934,8 @@ app.get('/api/riot/profile', async (c) => {
   const out = await handleWorkerPlayerLookup(
     c.env,
     c.req.query('region'),
-    c.req.query('riotId')
+    c.req.query('riotId'),
+    isLikelyBot(c.req.header('User-Agent'))
   );
   if (out.retryAfter) c.header('Retry-After', String(out.retryAfter));
   return c.json(out.body, out.status as 200);
@@ -1034,13 +1099,14 @@ function assistantEnv(env: WorkerEnv, ctx?: { waitUntil(promise: Promise<unknown
     geminiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_CHAT_MODEL,
     telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
-    // GLOBAL reuses the memoized SEO context; a server region reads that region's tier list
+    // The SSR server reuses the memoized SEO context; any other region reads its own tier list
     loadComps: async (region) =>
-      region === 'GLOBAL' ? loadSeoComps(env) : (await getClusteredMetaComps(createD1Adapter(env.DB), { region })).comps,
+      region === SSR_STATS_REGION ? loadSeoComps(env) : (await getClusteredMetaComps(createD1Adapter(env.DB), { region })).comps,
     fallbackComps: META_COMPS,
     edgeLimiter: env.ASSISTANT_RATE_LIMITER,
-    // Shares the isolate's 60 s augment-stats memo with /faq instead of recomputing (~2.5 s) per isolate
-    loadAugmentStats: async () => (await loadEntityStatRows(env, 'augments')) ?? [],
+    // All servers, as before the SSR pages moved to VN2 (its unit items below are GLOBAL too); same
+    // 60 s per-isolate memo as the SSR stats, under its own region key
+    loadAugmentStats: async () => (await loadEntityStatRows(env, 'augments', 'GLOBAL')) ?? [],
     loadUnitItems: (unitId) => readUnitItems(createD1Adapter(env.DB), 'GLOBAL', DEFAULT_RANK_BRACKET, unitId),
     // Written after the answer has streamed; waitUntil keeps the Worker alive for the D1 insert
     logChat: ctx
@@ -1147,7 +1213,9 @@ app.get('/llms.txt', (c) =>
     const { comps, sync, failed } = await loadSeoContext(c.env);
     // Without live comps the file would list the hand-written seeds as "top comps right now"
     if (failed) return null;
-    const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+    // Nor a short article list (audit P2-30): serve the previous copy or a 503
+    const { articles: autoArticles, failed: newsFailed } = await listAutoArticlesResult(createD1Adapter(c.env.DB));
+    if (newsFailed) return null;
     return buildLlmsTxt(origin, comps, autoArticles, sync);
   })
 );
@@ -1175,7 +1243,9 @@ app.get('/sitemaps/:file', (c) => {
     }
     const { comps, sync, failed } = await loadSeoContext(c.env);
     if (failed) return null;
-    const autoArticles = await listAutoArticlesSafe(createD1Adapter(c.env.DB));
+    // Same for the articles: a D1 error used to publish (and cache) the sitemap without them, P2-30
+    const { articles: autoArticles, failed: newsFailed } = await listAutoArticlesResult(createD1Adapter(c.env.DB));
+    if (newsFailed) return null;
     return buildLocaleSitemapXml(origin, locale, comps, players, sync, autoArticles);
   });
 });
@@ -1361,12 +1431,23 @@ async function renderSeoMiss(
   // /leaderboards links the most active high-elo profiles we hold; the live ladder loads client-side
   let leaderboardFailed = false;
   const leaderboardPlayers = parseSitePath(reqUrl.pathname)?.leaderboard
-    ? await listIndexablePlayers(createD1Adapter(env.DB), 60).catch(() => {
-        leaderboardFailed = true;
-        return [];
-      })
+    ? await loadIndexablePlayers(env).then(
+        (list) => list.slice(0, 60),
+        () => {
+          leaderboardFailed = true;
+          return [];
+        }
+      )
     : undefined;
-  const newsData = await loadNewsSsrData(createD1Adapter(env.DB), reqUrl.pathname);
+  const { newsFailed = false, articleFailed = false, ...newsSeo } = await loadNewsSsrData(
+    createD1Adapter(env.DB),
+    reqUrl.pathname
+  );
+  // D1 failed behind a /news page (audit P2-30). An auto article that could not be read is not a 404
+  // (that page is noindex: a crawler would drop it), so 503 for everyone. A hub missing its newest
+  // articles, or an article missing its translation or mid-patch sections, is served to visitors
+  // (never cached, see `complete`) but a crawler gets a 503 and comes back for the whole page.
+  if (articleFailed || (newsFailed && isLikelyBot(request.headers.get('user-agent')))) return temporarilyUnavailable();
   const seo = buildPageSeo({
     pathname: reqUrl.pathname,
     origin,
@@ -1375,18 +1456,20 @@ async function renderSeoMiss(
     player,
     playerIndexable,
     leaderboardPlayers,
-    ...newsData,
+    ...newsSeo,
     sync,
   });
+  // A comp this render can't find but the app can, from another server's or set's data
+  const leftToApp = seo.status === 404 && compLeftToApp(reqUrl);
   // A detail page that no longer exists (champion rotated out with the set, comp fell out of the
   // meta) hands its rankings to the closest list page instead of a 404
   if (seo.status === 404) {
     // Without live comps every comp URL looks unknown: that is an outage, not a retired page
     if (seoContextFailed) return temporarilyUnavailable();
-    const fallback = retiredDetailFallbackPath(reqUrl.pathname);
+    const fallback = leftToApp ? null : retiredDetailFallbackPath(reqUrl.pathname);
     if (fallback) return Response.redirect(new URL(fallback.path, reqUrl).toString(), fallback.permanent ? 301 : 302);
   }
-  let html = injectSeoIntoHtml(shellHtml, seo, origin);
+  let html = injectSeoIntoHtml(shellHtml, leftToApp ? { ...seo, clientResolves: true } : seo, origin);
 
   const hasShareParams =
     reqUrl.searchParams.has('comp') ||
@@ -1408,11 +1491,28 @@ async function renderSeoMiss(
     },
   });
   // A render missing live data is served once, never kept: the next request renders again
-  const complete = !seoContextFailed && !seoContextDegraded && !leaderboardFailed;
+  const complete = !seoContextFailed && !seoContextDegraded && !leaderboardFailed && !newsFailed;
   if (cache && complete && seo.status === 200 && request.method === 'GET') {
     await cache.put(cacheKey, response.clone());
   }
   return response;
+}
+
+/**
+ * A comp page reloaded while the visitor views another server (?region=KR, App.tsx keeps the region in
+ * the URL) or another set (?set=18, an archive or PBE set's bundled guides, set-registry.ts): the comp
+ * may be in that data and not in the SSR_STATS_REGION live list the page was rendered from. It gets the
+ * 404 render without the client 404 marker (PageSeo.clientResolves), so the app loads it from that data
+ * instead of showing its 404 view, and no redirect sends the visitor to the tier list (a past set's id
+ * would even get a permanent 301). Still HTTP 404 + noindex, never cached; robots.txt blocks ?region=
+ * and ?set= URLs and the sitemaps list neither.
+ */
+function compLeftToApp(reqUrl: URL): boolean {
+  if (parseSitePath(reqUrl.pathname)?.detail?.kind !== 'comp') return false;
+  const viewed = regionFromUrlParam(reqUrl.searchParams.get('region'));
+  if (viewed !== null && viewed !== SSR_STATS_REGION) return true;
+  const setNumber = Number(reqUrl.searchParams.get('set'));
+  return SETS.some((s) => s.setNumber === setNumber && s.status !== 'live');
 }
 
 /** 503 + Retry-After for a page whose data failed to load; never cached at the edge. */
@@ -1533,8 +1633,15 @@ export default {
         .then((result) => notifyAutoNews(env, result))
         .catch(() => undefined)
         // Then a few translations of the newest auto articles (all site languages over a few runs; 4 an hour
-        // keeps the pace of the former 2 per half hour)
-        .then(() => runAutoTranslationStep(createD1Adapter(env.DB), { llm: articleLlm(env), maxJobs: 4 }))
+        // keeps the pace of the former 2 per half hour). Not more: a job can take up to 4 tries of 240 s,
+        // and this chain already runs after the article writer. A language given up on goes to Telegram.
+        .then(() =>
+          runAutoTranslationStep(createD1Adapter(env.DB), {
+            llm: articleLlm(env),
+            maxJobs: 4,
+            notify: (html) => sendTelegramMessage({ botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID }, html),
+          })
+        )
         .catch(() => undefined)
     );
     ctx.waitUntil(
@@ -1625,6 +1732,9 @@ async function runCronExtras(env: WorkerEnv, scheduledTime: number, slowTick: bo
   }
   // Channel posts and the VN ladder copy keep their 30-minute rhythm
   if (slowTick) await runDistribution(db, env, scheduledTime).catch(() => undefined);
+  // The sitemap's player list: a ~9 s scan of player_games, rebuilt here once it is 3 h old so no page
+  // request runs it; a failed scan keeps the previous list and the next slow tick tries again
+  if (slowTick) await refreshIndexablePlayers(db, scheduledTime).catch(() => false);
   // Daily S+ pick at 06:00 Vietnam time (23:00 UTC tick): our numbers + public tier-list consensus
   const at = new Date(scheduledTime);
   // ...and again at 18:00 (site tiers nudge ours twice a day; Telegram only in the morning)
