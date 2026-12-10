@@ -1,6 +1,7 @@
 import type { AcademyItemDefinition, AcademyRules } from '../lib/roll-academy/types';
 import reviewedArt from './roll-academy-item-art.json';
 import { loadedSetBundle } from './set-datasets';
+import { hasVerifiedSet19Snapshot } from './set19-verified-rules';
 
 export const ITEM_REMOVER = 'DA_Consumable_ItemRemover';
 export const GOLDEN_REMOVER = 'DA_Consumable_GoldenItemRemover';
@@ -54,8 +55,8 @@ function plain(value?: string) {
 export function getAcademyItemCatalog(rules: Pick<AcademyRules, 'setNumber' | 'patch'>): AcademyItemDefinition[] {
   const { setNumber, patch } = rules;
   const data = loadedSetBundle(setNumber)?.data;
-  if (setNumber !== reviewedArt.setNumber || patch !== reviewedArt.patch || !data || data.setNumber !== setNumber
-    || data.ddragonVersion !== CATALOG_VERSION || data.patchLabel.match(/\b\d+\.\d+[a-z]?\b/i)?.[0] !== patch) return [];
+  if (setNumber !== reviewedArt.setNumber || patch !== reviewedArt.patch || !data || !hasVerifiedSet19Snapshot(setNumber)
+    || data.ddragonVersion !== CATALOG_VERSION) return [];
 
   const scope = { setNumber, patch };
   const catalog = data.items.flatMap((item): AcademyItemDefinition[] => {

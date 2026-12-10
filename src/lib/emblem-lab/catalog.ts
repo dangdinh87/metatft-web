@@ -1,16 +1,14 @@
-import { datasetForSet } from '../../data/gameData';
+import { datasetForSet, getChampionArtForSet } from '../../data/gameData';
 import { getAcademyItemCatalog } from '../../data/roll-academy-items';
-import { ACTIVE_SET_NUMBER, SETS } from '../../data/set-registry';
+import { ACTIVE_SET_NUMBER } from '../../data/set-registry';
+import { SET19_VERIFIED_RULES, supportsEmblemLab } from '../../data/set19-verified-rules';
 import { loadedSetBundle } from '../../data/set-datasets';
 import type { Champion, TftSetDataset } from '../../types/tft';
 import { resolveMatchItemId, resolveMatchUnitId } from '../cdragon/sync';
 import { equipmentFitRoles } from './equipment-fit';
 import type { EmblemDefinition, EmblemEquipment, EmblemRole, EmblemRules, EmblemSeed, EmblemTrait, EmblemUnit } from './types';
 
-const SET = 19;
-const PATCH = '19.1';
-const DDRAGON = '16.23.1';
-const RULES_VERSION = '19.1-2026-12-08-v1';
+const { setNumber: SET, patch: PATCH, version: RULES_VERSION } = SET19_VERIFIED_RULES;
 const PRODIGY = 'DA_Prodigy19_Emblem';
 const RIOT_PRODIGY = 'TFT_Emblem_CHANGEME';
 const DYNAMIC_COLLAB = 'DA_Collab19';
@@ -62,11 +60,12 @@ function toUnit(champion: Champion, traitIds: ReadonlyMap<string, string>): Embl
   const id = champion.apiName;
   const role = ROLE_BY_DATA[champion.role] ?? 'unknown';
   const damage = champion.role.startsWith('AD') ? 'physical' : champion.role.startsWith('AP') ? 'magic' : undefined;
+  const form = AKALI_FORMS.has(id) ? id === 'DA_AkaliKDA19' ? 'K/DA' : 'True Damage' : undefined;
   return {
     id,
-    name: champion.name,
-    nameEn: champion.nameEn,
-    icon: champion.squareIcon || undefined,
+    name: form ? `Akali (${form})` : champion.name,
+    nameEn: form ? `Akali (${form})` : champion.nameEn,
+    icon: getChampionArtForSet(SET, id, 'square', champion.variantId, PATCH),
     traitIds: [...new Set(champion.traits.flatMap(name => {
       const traitId = traitIds.get(name);
       return traitId && traitId !== DYNAMIC_COLLAB ? [traitId] : [];
@@ -86,14 +85,10 @@ function toUnit(champion: Champion, traitIds: ReadonlyMap<string, string>): Embl
 
 /** Returns only the reviewed Set 19 catalog. The search Worker receives plain data. */
 export function makeEmblemRules(setNumber = ACTIVE_SET_NUMBER): EmblemRules | null {
-  const registered = SETS.find(set => set.setNumber === setNumber);
+  if (!supportsEmblemLab(setNumber)) return null;
   const bundle = loadedSetBundle(setNumber);
   const data = datasetForSet(setNumber);
-  if (
-    setNumber !== SET || registered?.status !== 'live' || registered.patch !== PATCH
-    || !bundle || !data || data.setNumber !== setNumber || data.ddragonVersion !== DDRAGON
-    || /\b\d+\.\d+[a-z]?\b/i.exec(data.patchLabel)?.[0] !== PATCH
-  ) return null;
+  if (!bundle || !data) return null;
 
   const traitIds = new Map(data.traits.flatMap(trait =>
     [trait.apiName, trait.name, trait.nameEn].filter((name): name is string => Boolean(name))
@@ -129,8 +124,13 @@ export function makeEmblemRules(setNumber = ACTIVE_SET_NUMBER): EmblemRules | nu
       if (!traitId || traitId === DYNAMIC_COLLAB) continue;
       emblems.push({
         id: item.apiName, name: item.name, nameEn: item.nameEn, traitId,
-        icon: verified?.icon ?? `https://ddragon.leagueoflegends.com/cdn/${DDRAGON}/img/tft-item/${RIOT_PRODIGY}.png`,
-        ...(item.apiName === PRODIGY ? { preferredRoles: ['tank'] } : {}),
+        icon: item.apiName === PRODIGY ? '/art/items/DA_Prodigy19_Emblem.webp' : verified?.icon,
+        ...(item.apiName === PRODIGY ? {
+          preferredRoles: ['tank'],
+          // Riot 19.1, December 8 update. This is the holder's own item effect.
+          directEffect: 'Khi thi triển, nhận 1% Máu tối đa mỗi 15 Năng Lượng đã tiêu hao.',
+          directEffectEn: 'On cast, gain 1% max Health per 15 Mana spent.',
+        } : {}),
       });
       continue;
     }

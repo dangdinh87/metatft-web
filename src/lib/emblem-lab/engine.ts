@@ -1,12 +1,15 @@
 import { canHold, equipmentSlots, itemSlots } from './placement';
-import { rankedEvidence, scoreBoard, type ScoredPlan } from './scoring';
-import { breakpoint, compareId, eligibleUnit, groupId, makeBudget, makeSearchContext, searchBoards, SEARCH_PROFILES } from './search';
+import { emblemUnitAvailability, eligibleUnit } from './availability';
+import { buildEmblemProgressions } from './progression';
+import { compareOverall, rankedEvidence, scoreBoard, type ScoredPlan } from './scoring';
+import { breakpoint, compareId, groupId, makeBudget, makeSearchContext, searchBoards, SEARCH_PROFILES } from './search';
+import { EMBLEM_LEVELS } from './types';
 import type {
-  EmblemControl, EmblemIssue, EmblemLevel, EmblemPlan, EmblemProgressionStep, EmblemRequest, EmblemResponse, EmblemRules,
+  EmblemControl, EmblemIssue, EmblemPlan, EmblemRequest, EmblemResponse, EmblemRules,
 } from './types';
 
-export { EMBLEM_ALGORITHM_VERSION } from './types';
-export const EMBLEM_LEVELS = [5, 6, 7, 8, 9, 10] as const;
+export { EMBLEM_ALGORITHM_VERSION, EMBLEM_LEVELS } from './types';
+export { validateProgressionTransition } from './progression';
 
 const byResult = (left: ScoredPlan, right: ScoredPlan) => right.plan.score.total - left.plan.score.total || compareId(left.plan.id, right.plan.id);
 
@@ -30,14 +33,21 @@ function requestIssues(rules: EmblemRules, request: EmblemRequest): { issues: Em
     const unit = units.get(id);
     return unit ? [unit] : [];
   });
-  const illegal = distinctRequired.filter(id => {
+  for (const id of distinctRequired) {
     const unit = units.get(id);
-    return !unit || !eligibleUnit(unit, { ...request, excludedUnitIds: [] }, request.level);
-  });
-  if (illegal.length) { issues.push({ code: 'invalid-required-unit', ids: illegal }); fatal = true; }
+    const reason = unit && emblemUnitAvailability(unit, { ...request, excludedUnitIds: [] }, request.level);
+    if (unit && !reason) continue;
+    fatal = true;
+    if (reason === 'minimum-level') issues.push({ code: 'required-unit-level', ids: [id], requiredLevel: unit?.requiredLevel });
+    else if (reason === 'locked') issues.push({ code: 'required-unit-locked', ids: [id] });
+    else if (reason === 'shop') issues.push({ code: 'required-unit-unavailable', ids: [id] });
+    else issues.push({ code: 'invalid-required-unit', ids: [id] });
+  }
   const blocked = distinctRequired.filter(id => request.excludedUnitIds?.includes(id));
-  if (blocked.length || new Set(required.map(groupId)).size !== required.length) {
-    issues.push({ code: 'required-unit-conflict', ids: blocked.length ? blocked : distinctRequired });
+  if (blocked.length) { issues.push({ code: 'required-unit-conflict', ids: blocked }); fatal = true; }
+  const conflictingForms = required.filter(unit => required.some(other => other !== unit && groupId(other) === groupId(unit)));
+  if (conflictingForms.length) {
+    issues.push({ code: 'required-unit-family-conflict', ids: conflictingForms.map(unit => unit.id) });
     fatal = true;
   }
   if (required.reduce((sum, unit) => sum + unit.slots, 0) > request.level) { issues.push({ code: 'required-units-exceed-level' }); fatal = true; }
@@ -56,68 +66,16 @@ function strategies(sorted: ScoredPlan[]): EmblemResponse['strategies'] {
   const complete = (entry: ScoredPlan) => !entry.plan.reasons.includes('partial-board');
   const balanced = (entry: ScoredPlan) => complete(entry) && Boolean(entry.plan.carryId && entry.plan.tankId);
   return {
-    overall: sorted[0]?.plan.id,
-    'emblem-value': choose((left, right) => right.emblemCount - left.emblemCount || right.plan.score.emblem - left.plan.score.emblem, entry => entry.emblemCount > 0),
-    'stable-top-four': choose((left, right) => right.plan.score.achievability - left.plan.score.achievability, entry => entry.rankedCore && balanced(entry)),
+    overall: choose(compareOverall),
+    'emblem-value': choose((left, right) => right.emblemValueCount - left.emblemValueCount
+      || right.emblemGain - left.emblemGain || right.emblemCount - left.emblemCount
+      || right.plan.score.emblem - left.plan.score.emblem, entry => entry.emblemCount > 0),
+    'stable-top-four': choose((left, right) => right.plan.score.achievability - left.plan.score.achievability,
+      entry => entry.plan.provenance.kind === 'ranked' && balanced(entry)),
     'high-ceiling': choose((left, right) => right.ceiling - left.ceiling, balanced),
     budget: choose((left, right) => left.totalCost - right.totalCost, entry => balanced(entry) && entry.emblemCount > 0),
     creative: choose(byResult, entry => balanced(entry) && entry.emblemCount > 0 && entry.plan.provenance.kind === 'discovered'),
   };
-}
-
-function compareProgression(plan: EmblemPlan, previous: EmblemPlan | undefined): Omit<EmblemProgressionStep, 'level' | 'plan'> {
-  const previousIds = new Set(previous?.units.map(unit => unit.unitId));
-  const currentIds = new Set(plan.units.map(unit => unit.unitId));
-  const earlier = new Map(previous?.traits.map(trait => [trait.traitId, trait.active]));
-  const later = new Map(plan.traits.map(trait => [trait.traitId, trait.active]));
-  return {
-    addedUnitIds: plan.units.map(unit => unit.unitId).filter(id => !previousIds.has(id)),
-    removedUnitIds: [...previousIds].filter(id => !currentIds.has(id)),
-    traitChanges: [...new Set([...earlier.keys(), ...later.keys()])].sort(compareId).flatMap(traitId => {
-      const from = earlier.get(traitId) ?? 0;
-      const to = later.get(traitId) ?? 0;
-      return from === to ? [] : [{ traitId, from, to }];
-    }),
-  };
-}
-
-function planProgression(rules: EmblemRules, request: EmblemRequest, target: EmblemPlan, budget: ReturnType<typeof makeBudget>) {
-  if (request.includeProgression === false) return [];
-  budget.phase('progression');
-  const profile = SEARCH_PROFILES[request.budget ?? 'standard'];
-  const levels = new Map<EmblemLevel, EmblemPlan>([[target.level, target]]);
-  const direction = (steps: readonly EmblemLevel[]) => {
-    let previous = target;
-    for (const level of steps) {
-      if (budget.stopped()) return;
-      const adjusted = { ...request, level };
-      if (requestIssues(rules, adjusted).fatal) continue;
-      const context = makeSearchContext(rules, adjusted, level);
-      // Place the core roles first when trimming a higher-level plan.
-      const anchor = [...new Set([previous.carryId, previous.tankId, ...previous.units.map(unit => unit.unitId)])]
-        .filter((id): id is string => id !== undefined);
-      const previousIds = new Set(anchor);
-      const found: ScoredPlan[] = [];
-      for (const board of searchBoards(context, profile, budget, anchor)) {
-        if (!budget.visit()) break;
-        found.push(scoreBoard(context, board));
-      }
-      const transitionValue = (plan: EmblemPlan) => plan.score.total + plan.units.filter(unit => previousIds.has(unit.unitId)).length * 1.5;
-      found.sort((left, right) => transitionValue(right.plan) - transitionValue(left.plan) || byResult(left, right));
-      const best = found.find(({ plan }) => validateEmblemPlan(rules, adjusted, plan).length === 0)?.plan;
-      if (!best) continue;
-      levels.set(level, best);
-      previous = best;
-    }
-  };
-  direction(EMBLEM_LEVELS.filter(level => level < target.level).reverse());
-  direction(EMBLEM_LEVELS.filter(level => level > target.level));
-  const result: EmblemProgressionStep[] = [];
-  for (const level of EMBLEM_LEVELS) {
-    const plan = levels.get(level);
-    if (plan) result.push({ level, plan, ...compareProgression(plan, result.at(-1)?.plan) });
-  }
-  return result;
 }
 
 export function recommendEmblemTeams(rules: EmblemRules, request: EmblemRequest, control: EmblemControl = {}): EmblemResponse {
@@ -125,7 +83,7 @@ export function recommendEmblemTeams(rules: EmblemRules, request: EmblemRequest,
   const budget = makeBudget(profile.maximum, control);
   const scope = { setNumber: rules.setNumber, patch: rules.patch, rulesVersion: rules.rulesVersion };
   const { issues, fatal } = requestIssues(rules, request);
-  const response: EmblemResponse = { scope, plans: [], strategies: {}, progression: [], budget: budget.snapshot(), issues };
+  const response: EmblemResponse = { scope, plans: [], strategies: {}, progression: [], progressions: {}, budget: budget.snapshot(), issues };
 
   if (!fatal && !budget.stopped()) {
     budget.phase('seeds');
@@ -141,18 +99,37 @@ export function recommendEmblemTeams(rules: EmblemRules, request: EmblemRequest,
     }
     found.sort(byResult);
     const ranked = strategies(found);
+    if (request.mode === 'v1') delete ranked.creative;
     response.strategies = Object.fromEntries(Object.entries(ranked).filter(([, id]) => Boolean(id)));
     const strategyIds = new Set(Object.values(response.strategies));
     response.plans = found.filter(({ plan }, index) => index < 8 || strategyIds.has(plan.id)).map(({ plan }) => plan);
-    const target = response.plans[0];
-    if (target && !budget.stopped()) response.progression = planProgression(rules, request, target, budget);
-    if (target && request.includeProgression !== false && response.progression.length !== EMBLEM_LEVELS.length) issues.push({ code: 'progression-incomplete' });
+    const target = response.plans.find(plan => plan.id === response.strategies.overall);
+    if (target && request.preferredCarryId && target.carryId !== request.preferredCarryId
+      && !issues.some(issue => issue.code === 'invalid-preferred-carry')) {
+      issues.push({ code: 'preferred-carry-unmet', ids: [request.preferredCarryId] });
+    }
+    if (target && request.includeProgression !== false) {
+      const { paths, budget: pathBudget } = buildEmblemProgressions(rules, request,
+        [target, ...response.plans.filter(plan => plan !== target)], profile, control, budget.snapshot(),
+        (adjusted, plan) => validateEmblemPlan(rules, adjusted, plan).length === 0);
+      response.progressions = paths;
+      response.progression = paths[target.id].steps;
+      response.progressionBudget = pathBudget;
+      if (paths[target.id].missing.length) issues.push({ code: 'progression-incomplete' });
+    }
   }
   response.budget = budget.snapshot();
-  if (!fatal && !response.plans.length && !response.budget.cancelled) issues.push({ code: 'no-legal-plan' });
+  if (!fatal && !response.plans.length && response.budget.status === 'completed') {
+    issues.push({ code: response.budget.reserveReached ? 'search-reserve-reached' : 'no-legal-plan' });
+  }
   if (response.budget.exhausted) issues.push({ code: 'budget-exhausted' });
+  if (response.budget.timedOut) issues.push({ code: 'search-timeout' });
   if (response.budget.cancelled) issues.push({ code: 'cancelled' });
-  budget.phase('done');
+  if (response.progressionBudget) control.onProgress?.({
+    phase: 'done', visited: response.budget.visited + response.progressionBudget.visited,
+    maximum: response.budget.visited + response.progressionBudget.maximum,
+  });
+  else budget.phase('done');
   return response;
 }
 

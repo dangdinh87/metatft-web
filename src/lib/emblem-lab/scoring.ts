@@ -1,6 +1,6 @@
 import { placeEquipment } from './placement';
 import { breakpoint, compareId, type Board, type SearchContext } from './search';
-import type { EmblemPlan, EmblemPlanTrait, EmblemRankedEvidence, EmblemRules, EmblemScore, EmblemSeed, EmblemUnit } from './types';
+import type { EmblemPlacedValue, EmblemPlan, EmblemPlanTrait, EmblemPlanUnit, EmblemRankedEvidence, EmblemRules, EmblemScore, EmblemSeed, EmblemUnit } from './types';
 
 export const EMBLEM_SCORE_WEIGHTS = { meta: 0.30, trait: 0.25, emblem: 0.20, balance: 0.15, achievability: 0.10 } as const;
 
@@ -39,10 +39,10 @@ function closestSeed(rules: EmblemRules, board: Board) {
 }
 
 function selectRole(board: Board, native: 'carry' | 'tank', preferredId: string | undefined, guideIds: readonly string[] = []) {
+  if (board.units.some(unit => unit.id === preferredId && (unit.role === native || unit.role === 'fighter'))) return preferredId;
   const candidates = board.units.map(unit => {
     const role = unit.role === native ? 40 : unit.role === 'fighter' ? 15 : 0;
-    const fit = role + (role > 0 && unit.id === preferredId ? 36 : 0)
-      + (role > 0 && guideIds.includes(unit.id) ? 12 : 0) + (role > 0 ? Math.min(unit.cost, 5) : 0);
+    const fit = role + (role > 0 && guideIds.includes(unit.id) ? 12 : 0) + (role > 0 ? Math.min(unit.cost, 5) : 0);
     return { id: unit.id, fit };
   }).filter(unit => unit.fit > 0).sort((left, right) => right.fit - left.fit || compareId(left.id, right.id));
   return candidates[0]?.id;
@@ -92,18 +92,56 @@ function stability(board: Board, context: SearchContext, carry: EmblemUnit | und
 
 export interface ScoredPlan {
   plan: EmblemPlan;
-  rankedCore: boolean;
   totalCost: number;
   ceiling: number;
   emblemCount: number;
+  emblemValueCount: number;
+  emblemGain: number;
+  preferredCarry: boolean;
+  slots: number;
 }
 
-export function scoreBoard(context: SearchContext, board: Board): ScoredPlan {
+export function compareOverall(left: ScoredPlan, right: ScoredPlan): number {
+  const combined = (entry: ScoredPlan) => entry.plan.score.total + (entry.slots === entry.plan.level ? 1 : 0);
+  return Number(right.emblemValueCount > 0) - Number(left.emblemValueCount > 0)
+    || Number(right.preferredCarry) - Number(left.preferredCarry)
+    || combined(right) - combined(left)
+    || compareId(left.plan.id, right.plan.id);
+}
+
+interface BoardContinuity {
+  locked?: readonly EmblemPlanUnit[];
+  exactLocked?: boolean;
+  carryId?: string;
+  tankId?: string;
+}
+
+function placedEmblemValues(context: SearchContext, board: Board, placed: ReturnType<typeof placeEquipment>, traits: readonly EmblemPlanTrait[]): EmblemPlacedValue[] {
+  const definitions = new Map(context.rules.emblems.map(emblem => [emblem.id, emblem]));
+  // Of identical copies, only those needed to reach the final active breakpoint contribute to it.
+  const contributing = new Map(traits.filter(trait => trait.active > trait.baseline).map(trait => [
+    trait.traitId, Math.max(0, trait.active - board.counts[context.traitIndex.get(trait.traitId)!]),
+  ]));
+  return placed.units.flatMap(unit => unit.emblemIds.map((id): EmblemPlacedValue => {
+    const definition = definitions.get(id);
+    const needed = definition && (contributing.get(definition.traitId) ?? 0);
+    if (definition && needed) {
+      contributing.set(definition.traitId, needed - 1);
+      return { id, unitId: unit.unitId, value: 'breakpoint' };
+    }
+    return { id, unitId: unit.unitId, value: definition?.directEffect || definition?.directEffectEn ? 'direct-effect' : 'no-gain' };
+  }));
+}
+
+export function scoreBoard(context: SearchContext, board: Board, continuity: BoardContinuity = {}): ScoredPlan {
   const match = closestSeed(context.rules, board);
-  const carryId = selectRole(board, 'carry', context.request.preferredCarryId, match?.seed.carryIds);
-  const tankId = selectRole({ ...board, units: board.units.filter(unit => unit.id !== carryId) }, 'tank', undefined, match?.seed.tankIds);
-  const placed = placeEquipment(context.rules, board.units, context.request.emblemIds, context.request.itemIds ?? [], carryId, tankId, match?.seed);
+  const preferred = board.units.find(unit => unit.id === context.request.preferredCarryId && (unit.role === 'carry' || unit.role === 'fighter'));
+  const carryId = selectRole(board, 'carry', preferred?.id ?? continuity.carryId, match?.seed.carryIds);
+  const tankId = selectRole({ ...board, units: board.units.filter(unit => unit.id !== carryId) }, 'tank', continuity.tankId, match?.seed.tankIds);
+  const placed = placeEquipment(context.rules, board.units, context.request.emblemIds, context.request.itemIds ?? [], carryId, tankId, match?.seed, continuity);
   const traits = calculateTraitRows(context, board, placed);
+  const emblemValues = placedEmblemValues(context, board, placed, traits);
+  const emblemValueCount = emblemValues.filter(entry => entry.value !== 'no-gain').length;
   const carry = carryId ? context.byId.get(carryId) : undefined;
   const tank = tankId ? context.byId.get(tankId) : undefined;
   const cast = board.units.filter(unit => unit.role === 'carry' || unit.role === 'fighter');
@@ -128,16 +166,15 @@ export function scoreBoard(context: SearchContext, board: Board): ScoredPlan {
   const used = context.request.emblemIds.length - placed.unusedEmblems.length;
   const totalCost = board.units.reduce((total, unit) => total + unit.cost, 0);
   const hasOwnedFit = placed.ownedFit > 0;
-  const preferred = carry?.id === context.request.preferredCarryId && carry !== undefined;
-  const rankedCore = Boolean(match?.ranked);
+  const preferredCarry = Boolean(preferred);
   const evidenceStrength = match?.ranked ? 82 : match?.seed.tier ? rankTier[match.seed.tier] * 0.78 : 49;
   const scores = {
     meta: roundScore(match ? evidenceStrength * (0.45 + 0.55 * match.overlap) : 21 + Math.min(5, (carry?.cost ?? 0)) + Math.min(5, (tank?.cost ?? 0))),
     trait: roundScore(8 + 76 * traitValue / (traitValue + 41) + 4 * Math.min(4, highTiers)),
-    emblem: roundScore(64 * used / Math.max(1, context.request.emblemIds.length) + 25 * Math.min(1, emblemGain / Math.max(1, used))
-      + 11 * Math.min(1, placed.emblemFit / Math.max(1, used * 2))),
+    emblem: roundScore((36 * used + 48 * emblemValueCount) / Math.max(1, context.request.emblemIds.length)
+      + 8 * Math.min(1, emblemGain / Math.max(1, used)) + 8 * Math.min(1, placed.emblemFit / Math.max(1, used * 2))),
     balance: roundScore((carry ? carry.role === 'carry' ? 29 : 17 : 0) + (tank ? tank.role === 'tank' ? 26 : 16 : 0)
-      + 10 * Math.min(2, frontline.length) + 4 * Math.min(2, cast.length) + (preferred ? 8 : 0) + (damageTypes.size === 2 ? 3 : 0)
+      + 10 * Math.min(2, frontline.length) + 4 * Math.min(2, cast.length) + (preferredCarry ? 8 : 0) + (damageTypes.size === 2 ? 3 : 0)
       + 2 * Math.min(4, utility.size) + Math.min(8, placed.ownedFit * 2)),
     achievability: roundScore(stability(board, context, carry, tank)),
   };
@@ -147,7 +184,7 @@ export function scoreBoard(context: SearchContext, board: Board): ScoredPlan {
   if (match) reasons.push('seed-core');
   if (emblemGain > 0) reasons.push('emblem-breakpoint');
   if (carry && tank) reasons.push('carry-and-tank');
-  if (preferred) reasons.push('preferred-carry');
+  if (preferredCarry) reasons.push('preferred-carry');
   if (hasOwnedFit) reasons.push('owned-items-fit');
   if (board.units.some(unit => unit.unlockCondition)) reasons.push('unlock-required');
   if (board.slots < context.level) reasons.push('partial-board');
@@ -155,9 +192,10 @@ export function scoreBoard(context: SearchContext, board: Board): ScoredPlan {
   return {
     plan: {
       id: `L${context.level}:${board.key}`, level: context.level,
-      units: placed.units, traits, unusedEmblems: placed.unusedEmblems, unusedItemIds: placed.unusedItemIds,
+      units: placed.units, traits, emblemGain, emblemValues, unusedEmblems: placed.unusedEmblems, unusedItemIds: placed.unusedItemIds,
       carryId, tankId, score, reasons, provenance: provenance(match, placed),
     },
-    rankedCore, totalCost, emblemCount: used, ceiling: 4 * highTiers + 2 * Math.min(5, carry?.cost ?? 0) + Math.min(5, tank?.cost ?? 0),
+    totalCost, emblemCount: used, emblemGain, emblemValueCount, preferredCarry, slots: board.slots,
+    ceiling: 4 * highTiers + 2 * Math.min(5, carry?.cost ?? 0) + Math.min(5, tank?.cost ?? 0),
   };
 }

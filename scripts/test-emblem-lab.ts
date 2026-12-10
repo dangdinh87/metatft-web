@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeEmblemRules, canonicalEmblemLabItemId } from '../src/lib/emblem-lab/catalog';
-import { EMBLEM_LEVELS, recommendEmblemTeams, validateEmblemPlan } from '../src/lib/emblem-lab/engine';
+import { EMBLEM_LEVELS, recommendEmblemTeams, validateEmblemPlan, validateProgressionTransition } from '../src/lib/emblem-lab/engine';
+import { SHOP_ODDS_BY_LEVEL } from '../src/lib/tft-shop';
 import { boardFromUnitIds, makeSearchContext } from '../src/lib/emblem-lab/search';
 import { scoreBoard } from '../src/lib/emblem-lab/scoring';
 import type { EmblemPlan, EmblemRequest, EmblemResponse, EmblemRules } from '../src/lib/emblem-lab/types';
@@ -21,8 +22,15 @@ function verifyResponse(rules: EmblemRules, request: EmblemRequest, result: Embl
   for (const plan of result.plans) {
     certify(rules, request, plan);
   }
-  for (const step of result.progression) {
-    certify(rules, { ...request, level: step.level }, step.plan);
+  for (const path of Object.values(result.progressions)) {
+    assert.ok(path);
+    assert.equal(path.steps.find(step => step.level === request.level)?.plan.id, path.planId);
+    assert.ok(result.plans.some(plan => plan.id === path.planId));
+    for (const [index, step] of path.steps.entries()) {
+      certify(rules, { ...request, level: step.level }, step.plan);
+      const previous = path.steps[index - 1]?.plan;
+      if (previous) assert.deepEqual(validateProgressionTransition(previous, step.plan), []);
+    }
   }
 }
 
@@ -118,13 +126,13 @@ test('tracks unmatched whitelist, zero slots, and native-only holders with expli
 test('rejects locked units, ineligible levels, duplicate forms, contradictory exclusions and a board over capacity', () => {
   const base: EmblemRequest = { level: 9, emblemIds: [EMBLEM_FIXTURE_IDS.heartsteel], includeProgression: false };
   const failures: readonly { label: string; request: Partial<EmblemRequest>; code: string }[] = [
-    { label: 'locked Sona', request: { level: 10, requiredUnitIds: ['DA_Sona19'] }, code: 'invalid-required-unit' },
-    { label: 'Sona below minimum', request: { requiredUnitIds: ['DA_Sona19'], unlockedUnitIds: ['DA_Sona19'] }, code: 'invalid-required-unit' },
-    { label: 'two Akali variants', request: { requiredUnitIds: ['DA_AkaliKDA19', 'DA_Akali_TrueDamage19'], unlockedUnitIds: ['DA_AkaliKDA19', 'DA_Akali_TrueDamage19'] }, code: 'required-unit-conflict' },
+    { label: 'locked Sona', request: { level: 10, requiredUnitIds: ['DA_Sona19'], ownedUnitIds: ['DA_Sona19'] }, code: 'required-unit-locked' },
+    { label: 'Sona below minimum', request: { level: 8, requiredUnitIds: ['DA_Sona19'], unlockedUnitIds: ['DA_Sona19'], ownedUnitIds: ['DA_Sona19'] }, code: 'required-unit-level' },
+    { label: 'two Akali variants', request: { requiredUnitIds: ['DA_AkaliKDA19', 'DA_Akali_TrueDamage19'], unlockedUnitIds: ['DA_AkaliKDA19', 'DA_Akali_TrueDamage19'] }, code: 'required-unit-family-conflict' },
     { label: 'required and excluded', request: { requiredUnitIds: ['DA_Jhin19'], excludedUnitIds: ['DA_Jhin19'] }, code: 'required-unit-conflict' },
     { label: 'Baron takes two slots', request: { level: 5, requiredUnitIds: [
       'DA_BaronNashor19', ...real.units.filter(unit => !unit.unlockCondition && unit.slots === 1).slice(0, 4).map(unit => unit.id),
-    ], unlockedUnitIds: ['DA_BaronNashor19'] }, code: 'required-units-exceed-level' },
+    ], unlockedUnitIds: ['DA_BaronNashor19'], ownedUnitIds: ['DA_BaronNashor19'] }, code: 'required-units-exceed-level' },
     { label: 'invalid level', request: { level: 4 as EmblemRequest['level'] }, code: 'invalid-level' },
     { label: 'empty input', request: { emblemIds: [] }, code: 'no-emblems' },
     { label: 'over cap', request: { emblemIds: Array<string>(28).fill(EMBLEM_FIXTURE_IDS.rock) }, code: 'too-many-emblems' },
@@ -229,16 +237,123 @@ test('honors cancellation, deadline fallback and deterministic progress reportin
   assert.deepEqual(cancelled.issues, [{ code: 'cancelled' }]);
   const timedOut = recommendEmblemTeams(real, request, { deadlineMs: 0, now: () => 0 });
   assert.deepEqual(timedOut.plans, []);
-  assert.ok(timedOut.budget.exhausted && timedOut.budget.timedOut);
-  assert.ok(timedOut.issues.some(issue => issue.code === 'budget-exhausted'));
+  assert.equal(timedOut.budget.status, 'timed-out');
+  assert.deepEqual(timedOut.issues, [{ code: 'search-timeout' }]);
   let calls = 0;
   const fallback = recommendEmblemTeams(real, request, { deadlineMs: 15, now: () => calls++ });
-  assert.ok(fallback.budget.exhausted && fallback.budget.timedOut && fallback.plans.length === 1);
+  assert.ok(!fallback.budget.exhausted && fallback.budget.timedOut && fallback.plans.length === 1);
   verifyResponse(real, request, fallback);
   const visited: number[] = [];
   const again = recommendEmblemTeams(real, request, { onProgress: step => visited.push(step.visited) });
   assert.deepEqual(again, recommendEmblemTeams(real, request));
   assert.ok(visited.length >= 2 && visited.every((count, index) => index === 0 || count >= visited[index - 1]));
+  const impossible = recommendEmblemTeams(real, { ...request, excludedUnitIds: real.units.map(unit => unit.id) });
+  assert.deepEqual(impossible.issues, [{ code: 'no-legal-plan' }]);
+  assert.equal(impossible.budget.status, 'completed');
+});
+
+test('every single-emblem level uses shared shop odds; explicit stock is the only zero-odds exception', () => {
+  const byId = new Map(real.units.map(unit => [unit.id, unit]));
+  const cases = real.emblems.flatMap(emblem => EMBLEM_LEVELS.map(level => ({ emblem, level })));
+  assert.equal(cases.length, 126);
+  for (const { emblem, level } of cases) {
+    const request = { level, emblemIds: [emblem.id], budget: 'low', includeProgression: false } as const;
+    const result = recommendEmblemTeams(real, request);
+    assert.ok(result.plans.length, `${emblem.id} L${level}`);
+    for (const plan of result.plans) for (const entry of plan.units) {
+      const unit = byId.get(entry.unitId)!;
+      const tier = Math.min(unit.cost, 5);
+      assert.ok(SHOP_ODDS_BY_LEVEL[level][tier - 1] > 0, `${level} ${unit.id}`);
+    }
+  }
+  const renegade = real.emblems.find(emblem => emblem.id.includes('Renegade'));
+  assert.ok(renegade);
+  const request = { level: 6, budget: 'low', emblemIds: [EMBLEM_FIXTURE_IDS.heartsteel, renegade.id] } as const;
+  const result = recommendEmblemTeams(real, request);
+  for (const path of Object.values(result.progressions)) for (const { plan } of path!.steps) {
+    assert.ok(!plan.units.some(unit => plan.level <= 6 && byId.get(unit.unitId)!.cost >= 5));
+  }
+  const required = { ...request, requiredUnitIds: ['DA_MissFortune19'] };
+  assert.deepEqual(recommendEmblemTeams(real, required).issues, [{ code: 'required-unit-unavailable', ids: ['DA_MissFortune19'] }]);
+  const owned = { ...required, ownedUnitIds: required.requiredUnitIds };
+  const confirmed = recommendEmblemTeams(real, owned);
+  assert.ok(confirmed.plans.length);
+  assert.ok(confirmed.plans.every(plan => plan.units.some(unit => unit.unitId === 'DA_MissFortune19')));
+  assert.ok(confirmed.progression.some(({ level, plan }) => level === 5 && plan.units.some(unit => unit.unitId === 'DA_MissFortune19')));
+  assert.ok(recommendEmblemTeams(real, { ...request, level: 7, requiredUnitIds: ['DA_BaronNashor19'],
+    unlockedUnitIds: ['DA_BaronNashor19'] }).plans.length);
+});
+
+test('each lineup has a level path with its exact loadout, valid sales and preserved equipment', () => {
+  const itemIds = ['TFT_Item_InfinityEdge', 'TFT_Item_WarmogsArmor'];
+  const emblemIds = [EMBLEM_FIXTURE_IDS.rock, EMBLEM_FIXTURE_IDS.rock];
+  for (const level of [8, 9] as const) for (const mode of ['v1', 'v2'] as const) for (const budget of ['low', 'standard'] as const) {
+    const request = { level, mode, budget, emblemIds, itemIds };
+    const result = recommendEmblemTeams(real, request);
+    verifyResponse(real, request, result);
+    assert.ok(result.plans.length > 1);
+    assert.equal(Object.keys(result.progressions).length, result.plans.length);
+    for (const plan of result.plans) {
+      const path = result.progressions[plan.id]!;
+      assert.deepEqual(path.steps.map(step => step.level), EMBLEM_LEVELS, `${mode} ${budget} L${level}`);
+      assert.deepEqual(path.steps.find(step => step.level === level)?.plan, plan);
+      for (const [index, step] of path.steps.entries()) {
+        const earlier = path.steps[index - 1]?.plan;
+        if (!earlier) continue;
+        const nextIds = new Set(step.plan.units.map(unit => unit.unitId));
+        const holders = earlier.units.filter(unit => !nextIds.has(unit.unitId));
+        assert.deepEqual(step.removedUnitIds, holders.map(unit => unit.unitId));
+        assert.deepEqual(step.releasedEquipment, holders.filter(unit => unit.emblemIds.length || unit.itemIds.length)
+          .map(({ unitId, emblemIds: emblems, itemIds: items }) => ({ unitId, emblemIds: emblems, itemIds: items })));
+        if (earlier.carryId && earlier.carryId !== step.plan.carryId) assert.equal(step.carryChange?.from, earlier.carryId);
+        if (earlier.tankId && earlier.tankId !== step.plan.tankId) assert.equal(step.tankChange?.from, earlier.tankId);
+      }
+    }
+  }
+});
+
+test('the late path retains a Karthus carry and its Pentakill tier while adding slots', () => {
+  const request = { level: 8, mode: 'v2', budget: 'low', preferredCarryId: 'DA_Karthus19',
+    requiredUnitIds: ['DA_Karthus19'], emblemIds: [EMBLEM_FIXTURE_IDS.rock, EMBLEM_FIXTURE_IDS.rock, EMBLEM_FIXTURE_IDS.pentakill] } as const;
+  const result = recommendEmblemTeams(real, request);
+  const path = result.progressions[result.strategies.overall!]!;
+  const high = path.steps.filter(step => step.level >= request.level);
+  const active = (step: typeof high[number]) => step.plan.traits.find(trait => trait.traitId === 'DA_Pentakill19')?.active ?? 0;
+  assert.deepEqual(high.map(step => step.level), [8, 9, 10]);
+  assert.ok(active(high[0]) >= 2);
+  assert.ok(high.every((step, index) => step.plan.carryId === 'DA_Karthus19' && (!index || active(step) >= active(high[index - 1]))));
+});
+
+test('independent path validator rejects moves from retained holders even when each board balances inventory', () => {
+  const request = { level: 8, emblemIds: [EMBLEM_FIXTURE_IDS.rock, EMBLEM_FIXTURE_IDS.rock] } as const;
+  const result = recommendEmblemTeams(real, request);
+  const previous = result.progression.find(step => step.level === 8)!.plan;
+  const next = structuredClone(result.progression.find(step => step.level === 9)!.plan);
+  const held = previous.units.find(old => old.emblemIds.length && next.units.some(unit => unit.unitId === old.unitId));
+  assert.ok(held);
+  const carrier = next.units.find(unit => unit.unitId === held.unitId)!;
+  const removed = carrier.emblemIds.pop()!;
+  next.unusedEmblems.push({ id: removed, reason: 'no-item-slots' });
+  assert.ok(validateProgressionTransition(previous, next).includes(`retained-emblems:${held.unitId}`));
+  assert.ok(!validateProgressionTransition(previous, next).includes('progression-emblem-inventory'));
+});
+
+test('progression preserves the target board when its deadline expires and names unavailable early levels', () => {
+  const request = { level: 10, emblemIds: [EMBLEM_FIXTURE_IDS.rock], requiredUnitIds: ['DA_Sona19'], unlockedUnitIds: ['DA_Sona19'] } as const;
+  const constrained = recommendEmblemTeams(real, request);
+  const path = constrained.progressions[constrained.strategies.overall!]!;
+  assert.deepEqual(path.steps.map(step => step.level), [10]);
+  assert.ok(path.missing.every(missing => missing.reason === 'constraints'));
+  let clock = 0;
+  const timedOut = recommendEmblemTeams(real, { level: 8, emblemIds: [EMBLEM_FIXTURE_IDS.rock] }, {
+    now: () => clock, deadlineMs: 10,
+    onProgress: ({ phase }) => { if (phase === 'progression') clock = 10; },
+  });
+  assert.equal(timedOut.budget.status, 'completed');
+  assert.equal(timedOut.progressionBudget?.status, 'timed-out');
+  assert.deepEqual(timedOut.progression.map(step => step.level), [8]);
+  assert.equal(timedOut.progressions[timedOut.strategies.overall!]!.missing[0].reason, 'timeout');
+  assert.ok(!timedOut.issues.some(issue => issue.code === 'no-legal-plan'));
 });
 
 test('measures V1 and V2 against independently enumerated rosters over the same score', t => {

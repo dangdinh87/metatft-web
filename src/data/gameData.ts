@@ -239,10 +239,32 @@ onActiveSetChange(bindActiveSet);
 
 const PATCH_NUMBER = /\d+\.\d+/;
 const patchListeners = new Set<() => void>();
+const observedPatchStorageKey = `metatft:observed-patch:${LIVE_SET_NUMBER}`;
+
+function matchesLiveSetPatch(patch: string | null | undefined): patch is string {
+  return !!patch && /^\d{1,2}\.\d{1,2}$/.test(patch) && Number(patch.split('.')[0]) === LIVE_SET_NUMBER;
+}
+
+function readObservedPatch(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = window.sessionStorage.getItem(observedPatchStorageKey);
+    return matchesLiveSetPatch(saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+let observedLivePatch = readObservedPatch();
+
+export function getObservedLivePatch(): string | null {
+  return observedLivePatch;
+}
 
 /** Runs `fn` whenever the live set's patch label changes (page-seo rebinds its copy context). */
-export function onLivePatchChange(fn: () => void): void {
+export function onLivePatchChange(fn: () => void): () => void {
   patchListeners.add(fn);
+  return () => { patchListeners.delete(fn); };
 }
 
 function isNewerPatch(next: string, current: string): boolean {
@@ -253,15 +275,25 @@ function isNewerPatch(next: string, current: string): boolean {
 
 /** Adopts a patch seen in live-set ranked games when it is newer than the label. Returns true if changed. */
 export function adoptObservedPatch(patch: string | null | undefined): boolean {
-  if (!patch || !/^\d{1,2}\.\d{1,2}$/.test(patch)) return false;
+  if (!matchesLiveSetPatch(patch)) return false;
   const live = datasetForSet(LIVE_SET_NUMBER);
   const current = live ? PATCH_NUMBER.exec(live.patchLabel)?.[0] : undefined;
-  if (!live || !current || !isNewerPatch(patch, current)) return false;
-  live.patchLabel = live.patchLabel.replace(PATCH_NUMBER, patch);
-  if (live.patchLabelEn) live.patchLabelEn = live.patchLabelEn.replace(PATCH_NUMBER, patch);
-  for (const champion of live.champions) Object.assign(champion, championImages(live.setNumber, patch, champion));
-  for (const fn of patchListeners) fn();
-  return true;
+  if (!live || !current) return false;
+  const observedChanged = !observedLivePatch || isNewerPatch(patch, observedLivePatch);
+  if (observedChanged) {
+    observedLivePatch = patch;
+    if (typeof window !== 'undefined') {
+      try { window.sessionStorage.setItem(observedPatchStorageKey, patch); } catch { /* storage can be blocked */ }
+    }
+  }
+  const patchChanged = isNewerPatch(patch, current);
+  if (patchChanged) {
+    live.patchLabel = live.patchLabel.replace(PATCH_NUMBER, patch);
+    if (live.patchLabelEn) live.patchLabelEn = live.patchLabelEn.replace(PATCH_NUMBER, patch);
+    for (const champion of live.champions) Object.assign(champion, championImages(live.setNumber, patch, champion));
+  }
+  if (patchChanged || observedChanged) for (const fn of patchListeners) fn();
+  return patchChanged;
 }
 
 export function resolveCanonicalItemId(rawId: string): string {

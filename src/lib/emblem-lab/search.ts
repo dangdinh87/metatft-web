@@ -1,5 +1,8 @@
 import { canHold, itemSlots } from './placement';
-import type { EmblemControl, EmblemLevel, EmblemProgress, EmblemRequest, EmblemRules, EmblemSeed, EmblemTrait, EmblemUnit } from './types';
+import { eligibleUnit } from './availability';
+import type { EmblemControl, EmblemLevel, EmblemProgress, EmblemRequest, EmblemRules, EmblemSearchBudget, EmblemSeed, EmblemTrait, EmblemUnit } from './types';
+
+export { eligibleUnit } from './availability';
 
 export const compareId = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
 export const groupId = (unit: EmblemUnit): string => unit.uniqueGroup ?? unit.id;
@@ -15,25 +18,22 @@ export function makeBudget(maximum: number, control: EmblemControl) {
   const now = control.now ?? (() => performance.now());
   let visited = 0;
   let exhausted = false;
-  let searchCapped = false;
+  let reserveReached = false;
   let timedOut = false;
   let cancelled = false;
   let phase: EmblemProgress['phase'] = 'seeds';
   const report = () => control.onProgress?.({ phase, visited, maximum });
   function stopped(): boolean {
-    if (exhausted || cancelled) return true;
+    if (exhausted || timedOut || cancelled) return true;
     if (control.cancelled?.()) cancelled = true;
     else if (visited >= maximum) exhausted = true;
-    else if (control.deadlineMs !== undefined && now() >= control.deadlineMs) {
-      exhausted = true;
-      timedOut = true;
-    }
-    return exhausted || cancelled;
+    else if (control.deadlineMs !== undefined && now() >= control.deadlineMs) timedOut = true;
+    return exhausted || timedOut || cancelled;
   }
   return {
     stopped,
     remaining: () => maximum - visited,
-    capSearch: () => { searchCapped = true; },
+    capSearch: () => { reserveReached = true; },
     visit() {
       if (stopped()) return false;
       visited++;
@@ -41,7 +41,10 @@ export function makeBudget(maximum: number, control: EmblemControl) {
       return true;
     },
     phase(next: EmblemProgress['phase']) { phase = next; report(); },
-    snapshot: () => ({ visited, maximum, exhausted: exhausted || searchCapped, timedOut, cancelled }),
+    snapshot: (): EmblemSearchBudget => ({
+      visited, maximum, exhausted, timedOut, cancelled, reserveReached,
+      status: cancelled ? 'cancelled' : timedOut ? 'timed-out' : exhausted ? 'exhausted' : 'completed',
+    }),
   };
 }
 
@@ -68,11 +71,6 @@ export interface SearchContext {
   wanted: Map<number, number>;
   wantedEmblems: Map<number, EmblemRules['emblems'][number]>;
   seedPopularity: Map<string, number>;
-}
-
-export function eligibleUnit(unit: EmblemUnit, request: EmblemRequest, level: EmblemLevel): boolean {
-  return unit.slots <= level && (unit.requiredLevel ?? 0) <= level && !request.excludedUnitIds?.includes(unit.id)
-    && (!unit.unlockCondition || Boolean(request.unlockedUnitIds?.includes(unit.id)));
 }
 
 export function makeSearchContext(rules: EmblemRules, request: EmblemRequest, level: EmblemLevel): SearchContext {
@@ -140,7 +138,10 @@ function estimateBoard(context: SearchContext, board: Board): number {
     const holders = emblem && board.units.filter(unit => itemSlots(unit) > 0 && !unit.traitIds.includes(trait.id) && canHold(unit, emblem)).length;
     const boost = Math.min(requested, holders ?? 0, recipientSlots);
     const possible = breakpoint(trait, current + boost);
-    if (trait.breakpoints.length > 1) score += possible.tier * (requested ? 6 : 3);
+    if (trait.breakpoints.length > 1) {
+      const naturalTier = requested ? breakpoint(trait, current).tier : possible.tier;
+      score += 3 * naturalTier + 8 * (possible.tier - naturalTier);
+    }
     if (possible.next !== null && (current > 0 || boost > 0)) score += (current + boost) / possible.next * (requested ? 3.5 : 0.7);
     if (requested) score += 2.2 * boost;
   }
@@ -252,36 +253,53 @@ export function searchBoards(
   const minimum = makeBoard(context, required.slice());
   add(minimum);
   if (progressionAnchor) {
-    add(grow(context, addWithinLevel(context, progressionAnchor, required), budget));
-    const close = [...candidates.values()].sort(boardOrder)[0];
-    for (const unit of close ? candidatePool(context, close, 5) : []) {
+    const base = addWithinLevel(context, progressionAnchor, required);
+    const grown = grow(context, base, budget);
+    add(grown);
+    for (const unit of candidatePool(context, grown, profile.candidates > 7 ? 3 : 2)) {
       if (!budget.visit()) break;
-      if (close.slots + unit.slots <= context.level && !close.units.some(existing => groupId(existing) === groupId(unit))) {
-        add(adjustBoard(context, close, unit));
+      if (grown.slots + unit.slots <= context.level && !grown.units.some(existing => groupId(existing) === groupId(unit))) {
+        add(adjustBoard(context, grown, unit));
       }
-      for (const removed of close.units) {
-        if (context.requiredIds.has(removed.id) || close.slots + unit.slots - removed.slots > context.level
-          || close.units.some(existing => existing !== removed && groupId(existing) === groupId(unit))) continue;
+      for (const removed of grown.units) {
+        if (context.requiredIds.has(removed.id) || grown.slots + unit.slots - removed.slots > context.level
+          || grown.units.some(existing => existing !== removed && groupId(existing) === groupId(unit))) continue;
+        // Keep a small candidate certification allowance for this level.
+        if (budget.remaining() <= 3) break;
         if (!budget.visit()) break;
-        add(adjustBoard(context, close, unit, removed));
+        add(adjustBoard(context, grown, unit, removed));
       }
     }
-    return [...candidates.values()].sort(boardOrder).slice(0, 5);
+    // Always score the board that preserves the anchor, even if a swap ranks higher in the heuristic.
+    return [grown, ...[...candidates.values()].filter(board => board.key !== grown.key).sort(boardOrder).slice(0, 2)]
+      .filter(board => board.units.length > 0);
   }
 
+  const preferred = context.byId.get(context.request.preferredCarryId ?? '');
+  const preferredBase = preferred && (preferred.role === 'carry' || preferred.role === 'fighter')
+    ? addWithinLevel(context, [preferred.id], required) : undefined;
+  if (preferredBase?.units.some(unit => unit.id === preferred?.id)) {
+    add(grow(context, preferredBase, budget));
+  }
   const seedList = context.rules.seeds.map(seed => ({ seed, priority: seedPriority(context, seed) }))
     .sort((left, right) => right.priority - left.priority || compareId(left.seed.id, right.seed.id)).slice(0, profile.seeds);
-  for (const { seed } of seedList) {
+  for (const [index, { seed }] of seedList.entries()) {
     if (!budget.visit()) break;
     const core = [...new Set([...(seed.carryIds ?? []).slice(0, 1), ...(seed.tankIds ?? []).slice(0, 1), ...seed.units.map(unit => unit.unitId)])];
     const from = addWithinLevel(context, core, required);
     add(from);
     if (from.slots < context.level) add(grow(context, from, budget));
+    if (index < 3 && preferredBase?.units.some(unit => unit.id === preferred?.id) && !from.units.some(unit => unit.id === preferred?.id)) {
+      add(grow(context, addWithinLevel(context, core, preferredBase.units), budget));
+    }
   }
   if (candidates.size < 2) {
     for (let variation = 0; variation < 3 && !budget.stopped(); variation++) add(grow(context, minimum, budget, variation));
   }
-  const seedFinalists = [...candidates.values()].sort(boardOrder).slice(0, profile.finalists);
+  const sortedSeeds = [...candidates.values()].sort(boardOrder);
+  const seedFinalists = sortedSeeds.slice(0, profile.finalists);
+  const preferredFinalist = preferred && sortedSeeds.find(board => board.units.some(unit => unit.id === preferred.id));
+  if (preferredFinalist && !seedFinalists.includes(preferredFinalist)) seedFinalists.push(preferredFinalist);
   if (context.request.mode === 'v1' || budget.stopped()) return seedFinalists;
 
   for (let variation = 0; variation < 3 && !budget.stopped(); variation++) add(grow(context, minimum, budget, variation));
@@ -290,8 +308,8 @@ export function searchBoards(
   let beam = [...candidates.values()].sort(boardOrder).slice(0, profile.width);
   let best = beam[0]?.potential ?? 0;
   let plateau = 0;
-  // Reserve enough visits to certify the resulting boards and build nearby level steps.
-  const reserve = 2 * profile.finalists + (context.request.includeProgression === false ? 0 : profile.progression * 5);
+  // The progression generator has its own budget. Only reserve for shortlist certification here.
+  const reserve = 2 * profile.finalists;
   for (let depth = 0; depth < profile.depth && beam.length && plateau < 3; depth++) {
     if (budget.remaining() <= reserve || budget.stopped()) break;
     const neighbors: Board[] = [];

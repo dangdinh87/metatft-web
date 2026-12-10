@@ -76,23 +76,26 @@ type Placement = {
   ownedFit: number;
 };
 
-export function placeEquipment(
-  rules: EmblemRules, board: readonly EmblemUnit[], emblemIds: readonly string[], itemIds: readonly string[],
-  carryId: string | undefined, tankId: string | undefined, seed?: EmblemSeed,
-): Placement {
-  const emblems = new Map(rules.emblems.map(emblem => [emblem.id, emblem]));
-  const items = new Map(rules.items.map(item => [item.id, item]));
-  const seedItems = new Map(seed?.units.map(unit => [unit.unitId, unit.itemIds]));
-  const units: EmblemPlanUnit[] = board.map(unit => ({
-    unitId: unit.id, role: unit.role, position: unit.role === 'tank' || unit.role === 'fighter' ? 'front' : 'back',
-    emblemIds: [], itemIds: [], suggestedItemIds: [],
-  }));
-  const entries = [
-    ...uniqueEntries(emblemIds).map(([id, count]) => ({ emblem: true, id, count, definition: emblems.get(id) })),
-    // Multi-slot equipment is assigned below, because one flow unit consumes exactly one slot.
-    ...uniqueEntries(itemIds.filter(id => equipmentSlots(items.get(id)) === 1))
-      .map(([id, count]) => ({ emblem: false, id, count, definition: items.get(id) })),
-  ];
+type Entry = { emblem: boolean; id: string; count: number; definition?: Equipment };
+type Pick = { holder: number; id: string; copies: number; emblem: boolean };
+type FlowResult = { picks: Pick[]; merit: number; emblems: number; items: number };
+type MeritFor = (unit: EmblemUnit, definition: Equipment, emblem: boolean) => number;
+type MultiEntry = { count: number; item: EmblemEquipment };
+type Reservation = { holder: number; item: EmblemEquipment };
+
+function holderAccepts(unit: EmblemUnit, holder: EmblemPlanUnit, definition: Equipment, emblems: ReadonlyMap<string, EmblemDefinition>) {
+  if (!canHold(unit, definition)) return false;
+  if ('traitId' in definition) {
+    return !unit.traitIds.includes(definition.traitId) && !holder.emblemIds.some(id => emblems.get(id)?.traitId === definition.traitId);
+  }
+  return !definition.unique || !holder.itemIds.includes(definition.id);
+}
+
+function singleSlotFlow(
+  entries: readonly Entry[], board: readonly EmblemUnit[], free: readonly number[],
+  accepts: (holder: number, definition: Equipment) => boolean, meritFor: MeritFor,
+): FlowResult {
+  if (!entries.length) return { picks: [], merit: 0, emblems: 0, items: 0 };
   const source = 0;
   const sink = 1;
   const firstEntry = 2;
@@ -100,7 +103,6 @@ export function placeEquipment(
   const graph: Edge[][] = Array.from({ length: firstHolder + board.length }, () => []);
   const guards = new Map<string, number>();
   const matches: Match[] = [];
-  const free = board.map(itemSlots);
   let count = 0;
   for (const [unit, capacity] of free.entries()) addEdge(graph, firstHolder + unit, sink, capacity, 0);
   for (const [index, entry] of entries.entries()) {
@@ -111,7 +113,7 @@ export function placeEquipment(
     addEdge(graph, source, from, entry.count, 0);
     addEdge(graph, from, sink, entry.count, 0);
     for (const [holder, unit] of board.entries()) {
-      if (!free[holder] || !canHold(unit, definition) || ('traitId' in definition && unit.traitIds.includes(definition.traitId))) continue;
+      if (free[holder] <= 0 || !accepts(holder, definition)) continue;
       const unique = 'traitId' in definition ? `trait:${definition.traitId}` : 'unique' in definition && definition.unique ? `item:${entry.id}` : null;
       let to = firstHolder + holder;
       if (unique) {
@@ -124,81 +126,185 @@ export function placeEquipment(
         }
         to = guarded;
       }
-      const planned = seedItems.get(unit.id)?.includes(entry.id) ? 1 : 0;
-      const focus = unit.id === carryId || unit.id === tankId ? 1 : 0;
-      const merit = (entry.emblem ? 60_000 : 1_000) + 12 * equipmentFit(unit, definition) + 5 * planned + focus;
+      const merit = meritFor(unit, definition, entry.emblem);
       matches.push({ entry: index, unit: holder, edge: addEdge(graph, from, to, unique ? 1 : entry.count, -merit) });
     }
   }
   findMinimumCostFlow(graph, source, sink, count);
 
-  const assigned = new Int8Array(entries.length);
-  let emblemFit = 0;
-  let ownedFit = 0;
+  const result: FlowResult = { picks: [], merit: 0, emblems: 0, items: 0 };
   for (const match of matches) {
     const entry = entries[match.entry];
     const placed = graph[match.edge.to][match.edge.reverse].available;
     if (!placed || !entry.definition) continue;
-    const holder = units[match.unit];
-    (entry.emblem ? holder.emblemIds : holder.itemIds).push(...Array<string>(placed).fill(entry.id));
-    assigned[match.entry] += placed;
-    free[match.unit] -= placed;
-    const fit = placed * equipmentFit(board[match.unit], entry.definition);
-    if (entry.emblem) emblemFit += fit;
-    else ownedFit += fit;
+    result.picks.push({ holder: match.unit, id: entry.id, copies: placed, emblem: entry.emblem });
+    result.merit -= placed * match.edge.cost;
+    if (entry.emblem) result.emblems += placed;
+    else result.items += placed;
   }
+  return result;
+}
 
-  const unusedEmblems: EmblemUnused[] = [];
-  const unusedItemIds: string[] = [];
-  for (const [index, entry] of entries.entries()) {
-    const { definition } = entry;
-    for (let indexUnused = assigned[index]; indexUnused < entry.count; indexUnused++) {
-      if (!entry.emblem) {
-        unusedItemIds.push(entry.id);
-        continue;
-      }
-      if (!definition || !('traitId' in definition)) {
-        unusedEmblems.push({ id: entry.id, reason: 'unknown-emblem' });
-        continue;
-      }
-      const permitted = board.filter(unit => canHold(unit, definition));
-      const distinct = permitted.some(unit => !unit.traitIds.includes(definition.traitId)
-        && !units.find(holder => holder.unitId === unit.id)?.emblemIds.some(id => emblems.get(id)?.traitId === definition.traitId));
-      unusedEmblems.push({ id: entry.id, reason: !permitted.length ? 'no-eligible-holder' : distinct ? 'no-item-slots' : 'native-or-duplicate' });
-    }
-  }
-
-  const multiSlot = uniqueEntries(itemIds).flatMap(([id, count]) => {
-    const item = items.get(id);
-    return item && equipmentSlots(item) > 1 ? [{ item, count }] : [];
+function bestAllocation(
+  entries: readonly Entry[], multi: readonly MultiEntry[], board: readonly EmblemUnit[], free: readonly number[],
+  accepts: (holder: number, definition: Equipment) => boolean, meritFor: MeritFor,
+): Pick[] {
+  const solve = (capacity: readonly number[]) => singleSlotFlow(entries, board, capacity, accepts, meritFor);
+  const initial = solve(free);
+  if (!multi.length) return initial.picks;
+  const entryTotals = entries.reduce((totals, entry) => {
+    if (entry.definition) totals[entry.emblem ? 0 : 1] += entry.count;
+    return totals;
+  }, [0, 0]);
+  const byCount: { reservations: Reservation[]; priority: number }[][] = [];
+  const copies = multi.map(entry => entry.count);
+  // All reviewed multi-slot items take up a whole holder, and even the smallest supported
+  // multi-slot item consumes two of at most three slots. One reservation per holder is legal.
+  const holderOptions = board.map((unit, holder) => {
+    if (free[holder] < 2) return [];
+    const competition = entries.flatMap(({ definition, emblem, count }) => definition && accepts(holder, definition)
+      ? Array<number>(Math.min(free[holder], count)).fill(meritFor(unit, definition, emblem)) : []);
+    competition.sort((left, right) => right - left);
+    return multi.flatMap(({ item }, index) => {
+      const slots = equipmentSlots(item);
+      if (free[holder] < slots || !accepts(holder, item)) return [];
+      return [{ item, index, priority: meritFor(unit, item, false) - competition.slice(0, slots).reduce((total, cost) => total + cost, 0) }];
+    }).sort((left, right) => right.priority - left.priority);
   });
-  for (const { item, count } of multiSlot) {
-    const slots = equipmentSlots(item);
-    for (let copy = 0; copy < count; copy++) {
-      const holders = board.map((unit, index) => ({ unit, index })).filter(({ unit, index }) => free[index] >= slots && canHold(unit, item)
-        && (!item.unique || !units[index].itemIds.includes(item.id)));
-      holders.sort((left, right) => equipmentFit(right.unit, item) - equipmentFit(left.unit, item));
-      const holder = holders[0];
-      if (!holder) unusedItemIds.push(item.id);
-      else {
-        units[holder.index].itemIds.push(item.id);
-        free[holder.index] -= slots;
-        ownedFit += equipmentFit(holder.unit, item);
+  // Balance the evaluation budget across reservation counts. Small boards are evaluated
+  // exhaustively when their complete set of reservations fits this bound.
+  const MAX_DISCOVERED = 1_024;
+  const MAX_FLOW_EVALUATIONS = 48;
+  let discovered = 0;
+  const discover = (from: number, reservations: Reservation[], priority: number) => {
+    if (reservations.length) {
+      discovered++;
+      (byCount[reservations.length] ??= []).push({ reservations, priority });
+    }
+    for (let holder = from; holder < board.length && discovered < MAX_DISCOVERED; holder++) {
+      for (const option of holderOptions[holder]) {
+        if (!copies[option.index] || discovered >= MAX_DISCOVERED) continue;
+        copies[option.index]--;
+        discover(holder + 1, [...reservations, { holder, item: option.item }], priority + option.priority);
+        copies[option.index]++;
       }
     }
+  };
+  discover(0, [], 0);
+  for (const group of byCount) group?.sort((left, right) => right.priority - left.priority);
+  const ordered = [
+    ...byCount.flatMap(group => group.slice(0, 3)),
+    ...byCount.flatMap(group => group.slice(3)).sort((left, right) => right.priority - left.priority),
+  ];
+  let best = initial;
+  let bestReservations: Reservation[] = [];
+  const flowsByCapacity = new Map<string, FlowResult>();
+  let evaluated = 0;
+  for (const { reservations } of ordered) {
+    const remaining = [...free];
+    for (const { holder, item } of reservations) remaining[holder] -= equipmentSlots(item);
+    const totalSlots = remaining.reduce((sum, count) => sum + count, 0);
+    const maxEmblems = Math.min(entryTotals[0], totalSlots);
+    if (maxEmblems < best.emblems || (maxEmblems === best.emblems
+      && reservations.length + Math.min(entryTotals[1], totalSlots - maxEmblems) < best.items + bestReservations.length)) continue;
+    const key = remaining.join(',');
+    let flow = flowsByCapacity.get(key);
+    if (!flow) {
+      if (evaluated >= MAX_FLOW_EVALUATIONS) continue;
+      evaluated++;
+      flow = solve(remaining);
+      flowsByCapacity.set(key, flow);
+    }
+    const itemCount = reservations.length + flow.items;
+    const bestCount = bestReservations.length + best.items;
+    const merit = (placements: readonly Reservation[]) => placements.reduce((sum, { holder, item }) => sum + meritFor(board[holder], item, false), 0);
+    if (flow.emblems > best.emblems || (flow.emblems === best.emblems && (itemCount > bestCount
+      || (itemCount === bestCount && flow.merit + merit(reservations) > best.merit + merit(bestReservations))))) {
+      best = flow;
+      bestReservations = reservations;
+    }
+  }
+  return best.picks.concat(bestReservations.map(({ holder, item }) => ({ holder, id: item.id, copies: 1, emblem: false })));
+}
+
+function remainingEntries(ids: readonly string[], assigned: readonly string[]) {
+  const occupied = new Map(uniqueEntries(assigned));
+  return uniqueEntries(ids).flatMap(([id, count]) => {
+    const available = count - (occupied.get(id) ?? 0);
+    return available > 0 ? [[id, available] as const] : [];
+  });
+}
+
+export function placeEquipment(
+  rules: EmblemRules, board: readonly EmblemUnit[], emblemIds: readonly string[], itemIds: readonly string[],
+  carryId: string | undefined, tankId: string | undefined, seed?: EmblemSeed,
+  { locked = [], exactLocked = false }: { locked?: readonly EmblemPlanUnit[]; exactLocked?: boolean } = {},
+): Placement {
+  const emblems = new Map(rules.emblems.map(emblem => [emblem.id, emblem]));
+  const items = new Map(rules.items.map(item => [item.id, item]));
+  const prior = new Map(locked.map(entry => [entry.unitId, entry]));
+  const seedItems = new Map(seed?.units.map(unit => [unit.unitId, unit.itemIds]));
+  const units: EmblemPlanUnit[] = board.map(unit => ({
+    unitId: unit.id, role: unit.role, position: unit.role === 'tank' || unit.role === 'fighter' ? 'front' : 'back',
+    emblemIds: [...(prior.get(unit.id)?.emblemIds ?? [])], itemIds: [...(prior.get(unit.id)?.itemIds ?? [])], suggestedItemIds: [],
+  }));
+  const heldEmblems = () => units.flatMap(unit => unit.emblemIds);
+  const heldItems = () => units.flatMap(unit => unit.itemIds);
+  const availableItems = remainingEntries(itemIds, heldItems());
+  const entries: Entry[] = [
+    ...remainingEntries(emblemIds, heldEmblems()).map(([id, count]) => ({ emblem: true, id, count, definition: emblems.get(id) })),
+    ...availableItems.filter(([id]) => equipmentSlots(items.get(id)) === 1)
+      .map(([id, count]) => ({ emblem: false, id, count, definition: items.get(id) })),
+  ];
+  const multi = availableItems.flatMap(([id, count]) => {
+    const item = items.get(id);
+    return item && equipmentSlots(item) > 1 ? [{ count, item }] : [];
+  });
+  const openSlots = (unit: EmblemUnit, holder: number) => itemSlots(unit) - units[holder].emblemIds.length
+    - units[holder].itemIds.reduce((sum, id) => sum + equipmentSlots(items.get(id)), 0);
+  const available = board.map((unit, index) => exactLocked && prior.has(unit.id) ? 0 : Math.max(0, openSlots(unit, index)));
+  const accepts = (holder: number, item: Equipment) => holderAccepts(board[holder], units[holder], item, emblems);
+  const meritFor: MeritFor = (unit, item, emblem) =>
+    (emblem ? 60_000 : 1_000) + 12 * equipmentFit(unit, item) + (seedItems.get(unit.id)?.includes(item.id) ? 5 : 0)
+      + (unit.id === carryId || unit.id === tankId ? 1 : 0);
+  const allocation = bestAllocation(entries, multi, board, available, accepts, meritFor);
+  for (const { holder, id, copies, emblem } of allocation) {
+    (emblem ? units[holder].emblemIds : units[holder].itemIds).push(...Array<string>(copies).fill(id));
   }
 
+  const unusedEmblems = remainingEntries(emblemIds, heldEmblems()).flatMap(([id, remaining]) => {
+    const definition = emblems.get(id);
+    let reason: EmblemUnused['reason'] = 'unknown-emblem';
+    if (definition) {
+      const permitted = board.filter(unit => canHold(unit, definition));
+      const distinct = board.some((unit, holder) => holderAccepts(unit, units[holder], definition, emblems));
+      reason = !permitted.length ? 'no-eligible-holder' : distinct ? 'no-item-slots' : 'native-or-duplicate';
+    }
+    return Array.from({ length: remaining }, () => ({ id, reason }));
+  });
+  const unusedItemIds = remainingEntries(itemIds, heldItems()).flatMap(([id, remaining]) => Array<string>(remaining).fill(id));
+  let emblemFit = 0;
+  let ownedFit = 0;
   for (const [index, unit] of board.entries()) {
-    if (unit.id !== carryId && unit.id !== tankId) continue;
     const holder = units[index];
+    for (const id of holder.emblemIds) {
+      const entry = emblems.get(id);
+      if (entry) emblemFit += equipmentFit(unit, entry);
+    }
+    for (const id of holder.itemIds) {
+      const entry = items.get(id);
+      if (entry) ownedFit += equipmentFit(unit, entry);
+    }
+    if (unit.id !== carryId && unit.id !== tankId) continue;
     const guides = seedItems.get(unit.id) ?? [];
     const candidates = new Set([...guides, ...rules.items.filter(item => equipmentFit(unit, item) > 0).map(item => item.id)]);
+    let free = openSlots(unit, index);
     for (const id of candidates) {
       const item = items.get(id);
-      if (!item || holder.suggestedItemIds.length >= 2 || equipmentSlots(item) > free[index] || !canHold(unit, item)
+      if (!item || holder.suggestedItemIds.length >= 2 || equipmentSlots(item) > free || !canHold(unit, item)
         || holder.itemIds.includes(id) || (!guides.includes(id) && equipmentFit(unit, item) === 0)) continue;
       holder.suggestedItemIds.push(id);
-      free[index] -= equipmentSlots(item);
+      free -= equipmentSlots(item);
     }
   }
   return { units, unusedEmblems, unusedItemIds, emblemFit, ownedFit };
