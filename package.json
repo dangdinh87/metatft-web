@@ -75,6 +75,7 @@
     "test:fold-search": "esbuild scripts/test-fold-search.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-fold-search.mjs && node --test .cache/test-fold-search.mjs",
     "test:player-states": "esbuild scripts/test-player-lookup-states.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-player-lookup-states.mjs && node --test .cache/test-player-lookup-states.mjs",
     "test:stale-tier-build": "esbuild scripts/test-stale-tier-build.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-stale-tier-build.mjs && node --test .cache/test-stale-tier-build.mjs",
+    "test:shop-acc-banner": "esbuild scripts/test-shop-acc-banner.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-shop-acc-banner.mjs && node --test .cache/test-shop-acc-banner.mjs",
     "test:all": "node scripts/run-all-tests.mjs"
   },
   "dependencies": {

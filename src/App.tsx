@@ -50,6 +50,7 @@ import { FaqPage } from './components/seo/HomeFaq';
 import { ContactPage } from './components/legal/ContactPage';
 import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
+import { ShopAccPopup, recordShopAccVisit } from './components/support/shop-acc-banner';
 import { SiteFooter } from './components/seo/SiteFooter';
 import type { DbSubTab } from './components/database/DatabasePage';
 import { scrollBehavior } from './lib/ui/scroll-behavior';
@@ -396,6 +397,10 @@ function TacticalTabFallback() {
 
 export function App() {
   const { lang, locale } = useLanguage();
+  // Counts this browser session for the shop-acc banner (it waits for the second visit), whatever page opens first
+  useEffect(() => {
+    recordShopAccVisit();
+  }, []);
   const [initialRoute] = useState<InitialRouteState>(() => readInitialRoute());
   const [activeTab, setActiveTab] = useState<PageTab>(initialRoute.tab);
   const [region, setRegion] = useState<StatsRegion>(() => {
@@ -985,6 +990,19 @@ export function App() {
       <ScrollToTopButton />
       <FloatingReportButton />
       <AssistantDock region={region} />
+      {/* Shop acc popup: only while browsing the tier list or a player profile */}
+      <ShopAccPopup
+        enabled={
+          !notFound &&
+          !detailRoute &&
+          !legalOpen &&
+          !faqOpen &&
+          !contactOpen &&
+          !newsRoute &&
+          !set19Open &&
+          ((activeTab === 'comps' && !offbeatOpen) || (activeTab === 'players' && !leaderboardOpen))
+        }
+      />
 
       <SiteFooter />
     </div>

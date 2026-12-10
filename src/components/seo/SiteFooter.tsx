@@ -22,6 +22,7 @@ import { CommunityLinks, SocialMark } from '../support/community-links';
 import { socialChannelsFor } from '../../lib/social-channels';
 import { openAssistant, openSiteReport, preloadAssistantPanel } from '../assistant/assistant-events';
 import { MascotAvatar } from '../common/mascot';
+import { ShopAccFooterCard } from '../support/shop-acc-banner';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
 
 
@@ -131,13 +132,14 @@ const LOBBY_FADE: React.CSSProperties = {
 const FooterLobby: React.FC = () => {
   const [ref, state] = useRevealOnce<HTMLElement>();
   const card = reveal(state, 2);
+  const shop = reveal(state, 3);
   const { locale } = useLanguage();
   const invites = socialChannelsFor(locale).filter((c) => c.invite);
   return (
   <section
     ref={ref}
     aria-labelledby="footer-lobby-title"
-    className="relative flex flex-col gap-4 sm:h-[220px] sm:flex-row sm:items-center sm:justify-center sm:overflow-hidden"
+    className="relative flex flex-col gap-4 sm:min-h-[220px] sm:items-center sm:justify-center sm:overflow-hidden sm:py-6 lg:flex-row"
   >
     <div
       aria-hidden="true"
@@ -161,7 +163,7 @@ const FooterLobby: React.FC = () => {
       </div>
     </div>
     <div
-      className={`relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md ${card.className}`}
+      className={`relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md sm:w-full sm:max-w-[720px] lg:w-auto lg:max-w-none ${card.className}`}
       style={card.style}
     >
       <button
@@ -212,6 +214,8 @@ const FooterLobby: React.FC = () => {
         </div>
       </div>
     </div>
+    {/* Owner's account shop beside Choncc (10/12/2026): Vietnamese site only, since it sells over Zalo */}
+    {locale === 'vi' && <ShopAccFooterCard className={shop.className} style={shop.style} />}
   </section>
   );
 };
