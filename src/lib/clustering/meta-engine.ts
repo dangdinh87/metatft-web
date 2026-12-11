@@ -12,6 +12,7 @@ import {
 import { getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { tierFromAvgPlace } from '../stats/place-tier';
 import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
+import { observedPlaystyle } from './observed-playstyle';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, type LevelBoardStat } from './level-boards';
 import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
@@ -1225,6 +1226,13 @@ export async function rebuildRegionAnalytics(
     // Observed lineup (items/stars/units from the boards); its item holders name the carries
     const lineupObserved = n >= MIN_RELIABLE_GAMES;
     const carriesLine = lineupObserved ? carrySubtitles(metrics.representativeUnits) : null;
+    // The boards decide reroll vs Fast 8/9 once the lineup is observed: the seed's label came from PBE boards
+    // (observed-playstyle.ts) and could contradict the units shown (Fast 9 over a 3-star Qiyana/Evelynn/Gragas).
+    // An owner-picked comp (curated) keeps its hand-set label.
+    const derivedTags = computeDerivedTags(clusterBoards, MIN_RELIABLE_GAMES);
+    const style = lineupObserved && !arch.curated
+      ? observedPlaystyle(arch, derivedTags, metrics.representativeUnits, (id) => champById.get(id)?.cost)
+      : { playstyle: arch.playstyle, difficulty: arch.difficulty, tags: arch.tags };
 
     mergedComps.push({
       ...arch,
@@ -1250,7 +1258,9 @@ export async function rebuildRegionAnalytics(
       starRates: metrics.starRates,
       ...(metrics.levelBoards.length > 0 ? { levelBoards: metrics.levelBoards } : {}),
       analysedBoards: metrics.gamesSampled,
-      tags: appendDerivedTags(arch.tags, computeDerivedTags(clusterBoards, MIN_RELIABLE_GAMES)),
+      playstyle: style.playstyle,
+      difficulty: style.difficulty,
+      tags: appendDerivedTags(style.tags, derivedTags),
       ...observedBoardSignals(clusterBoards, patchPair),
       updatedAt: nowIso,
       isLiveClustered: true,
