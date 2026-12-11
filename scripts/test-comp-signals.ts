@@ -51,6 +51,37 @@ test('item fit: comps ranked into core / good / ok, components weigh by recipe d
   assert.equal(rankCompItemFits(usages, []).size, 0);
 });
 
+test('item fit: absolute floors (a pick on a third of the boards is never "Rất hợp") + what a component builds', () => {
+  // VN2 11/12/2026, 3 Frying Pans: Cổ Điển Jhin wore pan emblems on 38% of its boards and still read "Cốt lõi"
+  const jhin = new Map([
+    ['DA_Mosher19_Emblem', use(0.19)],
+    ['DA_Hitmaker19_Emblem', use(0.19)],
+    ['TFT_Item_InfinityEdge', use(0.7)],
+  ]);
+  const viego = new Map([['DA_Mosher19_Emblem', use(0.36)]]);
+  const usages = new Map([['jhin', jhin], ['viego', viego]]);
+  const pans = rankCompItemFits(usages, ['TFT_Item_FryingPan', 'TFT_Item_FryingPan', 'TFT_Item_FryingPan']);
+  assert.equal(pans.get('jhin')?.level, 'ok');
+  assert.equal(pans.get('viego')?.level, 'ok');
+  assert.deepEqual(pans.get('jhin')?.builds.TFT_Item_FryingPan?.slice().sort(), ['DA_Hitmaker19_Emblem', 'DA_Mosher19_Emblem']);
+  assert.deepEqual(pans.get('viego')?.builds, { TFT_Item_FryingPan: ['DA_Mosher19_Emblem'] });
+  // One pan: 38% of boards → "Hợp", not "Rất hợp"
+  assert.equal(rankCompItemFits(usages, ['TFT_Item_FryingPan']).get('jhin')?.level, 'good');
+  // A full item on 70% of the boards keeps the top level, and full items build nothing
+  const ie = rankCompItemFits(usages, ['TFT_Item_InfinityEdge']).get('jhin');
+  assert.equal(ie?.level, 'core');
+  assert.deepEqual(ie?.builds, {});
+  // A full item on 19% of the boards with a big placement lift (survivorship) ranks first but reads "Tạm"
+  const emblem = new Map([
+    ['jhin', new Map([['DA_Mosher19_Emblem', { share: 0.19, avgPlace: 2.27, placeDelta: -1.72, games: 210 }]])],
+    ['viego', new Map([['DA_Mosher19_Emblem', { share: 0.37, avgPlace: 4.15, placeDelta: -0.45, games: 93 }]])],
+  ]);
+  const mosher = rankCompItemFits(emblem, ['DA_Mosher19_Emblem']);
+  assert.ok((mosher.get('jhin')?.score ?? 0) > (mosher.get('viego')?.score ?? 0));
+  assert.equal(mosher.get('jhin')?.level, 'ok');
+  assert.equal(mosher.get('viego')?.level, 'good');
+});
+
 test('item boosts: shrunk gain → tier steps, capped at S, two steps need enough boards', () => {
   const comp = {
     tier: 'A',

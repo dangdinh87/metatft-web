@@ -685,7 +685,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           const fitDiff = traitFitScore(traitFitById.get(b.id)) - traitFitScore(traitFitById.get(a.id));
           if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
         }
-        // Ranking by held items: Cốt lõi, Tốt, Tạm được, best score first (outranks the S+ pick too)
+        // Ranking by held items: Rất hợp, Hợp, Tạm, best score first (outranks the S+ pick too)
         if (effectiveSort === 'itemFit') {
           const fitDiff = itemFitRank(itemFitById.get(b.id)) - itemFitRank(itemFitById.get(a.id));
           if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
@@ -1510,7 +1510,7 @@ interface CompLedgerRowProps {
   lang: Language;
   /** Fit to the picked traits (only with 2+ picked): chip "2/3". */
   traitFit?: CompTraitFit;
-  /** Fit to the held items ("Đồ đang có"): Cốt lõi / Tốt / Tạm được chip. */
+  /** Fit to the held items ("Đồ đang có"): Rất hợp / Hợp / Tạm chip. */
   itemFit?: CompItemFit;
   /** Picked traits this comp plays: their crests go first and get the activation mark. */
   matchedTraits?: readonly string[];
@@ -1538,8 +1538,10 @@ interface CompLedgerRowProps {
 // stacks: name, units, stats.
 const COMP_ROW_GRID =
   // xl: the lineup column takes the free width (a fixed 560px left ~230px empty before the stats, Định 08/12)
-  // and its portraits grow to 52px; the name column stays 220–280px
-  'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(220px,280px)_minmax(560px,1fr)_auto] items-center gap-x-4 gap-y-2';
+  // and its portraits grow to 52px; the name column stays 220–260px. Lineup floor 572px: a 9 + 1 lineup is
+  // 566px (58px name cells bleed 3px past the first and last portrait); at 560 it scrolled and the edge fade
+  // cut "Có thể thay" (Cổ Điển Jhin, 1200px page, 11/12/2026)
+  'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(220px,260px)_minmax(572px,1fr)_auto] items-center gap-x-4 gap-y-2';
 const COMP_KPI_COLS = 'grid-cols-4 gap-x-2.5 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 /** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
@@ -1928,15 +1930,34 @@ const CompLedgerRow = React.memo(CompLedgerRowComponent);
  * its build already uses one of their emblems. The chip springs in, the count rolls when it changes,
  * and a full match (every picked trait) gets one brass sheen across the chip.
  */
-/** "Cốt lõi / Tốt / Tạm được" for the held items, with the items (or components) this comp uses. */
+/**
+ * "Rất hợp / Hợp / Tạm" for the held items, with the items this comp uses. A picked component shows what the
+ * comp builds from it ("Chảo → Ấn Đồ Tể"): a bare Frying Pan beside Jhin said nothing (owner 11/12/2026).
+ * Vietnamese only: "Cốt lõi" reads like Lõi (augments) to VN players, so the English keys stay as they were.
+ */
 const ITEM_FIT_LABEL: Record<CompItemFit['level'], () => string> = {
-  core: () => tx('Core', 'Cốt lõi'),
-  good: () => tx('Good', 'Tốt'),
-  ok: () => tx('Okay', 'Tạm được'),
+  core: () => tx('Core', 'Rất hợp'),
+  good: () => tx('Good', 'Hợp'),
+  ok: () => tx('Okay', 'Tạm'),
 };
+const ItemIcon: React.FC<{ src: string }> = ({ src }) => (
+  <img src={src} alt="" width={16} height={16} className="w-4 h-4 rounded-[3px] object-cover" />
+);
 const ItemFitChip: React.FC<{ fit: CompItemFit }> = ({ fit }) => {
   const { locName } = useLanguage();
-  const items = fit.hits.map((id) => itemById.get(id)).filter((i): i is NonNullable<typeof i> => Boolean(i));
+  const groups = fit.hits
+    .map((id) => ({
+      item: itemById.get(id),
+      made: (fit.builds[id] ?? []).map((b) => itemById.get(b)).filter((i): i is NonNullable<typeof i> => Boolean(i)),
+    }))
+    .filter((g): g is { item: NonNullable<typeof g.item>; made: typeof g.made } => Boolean(g.item))
+    .slice(0, 2);
+  // "Chảo Vàng → Ấn Đồ Tể, Ấn Hitmaker" / "Vô Cực Kiếm" for the tooltip
+  const list = groups
+    .map((g) => (g.made.length ? `${locName(g.item)} → ${g.made.map((m) => locName(m)).join(', ')}` : locName(g.item)))
+    .join(' · ');
+  // One component building one item: its name fits on the chip, the rest stay icons (tooltip has them)
+  const named = groups.length === 1 && groups[0].made.length === 1 ? groups[0].made[0] : null;
   return (
     <motion.span
       initial={{ opacity: 0, scale: 0.8 }}
@@ -1945,14 +1966,23 @@ const ItemFitChip: React.FC<{ fit: CompItemFit }> = ({ fit }) => {
       className={`h-6 pl-2 pr-1 rounded-[4px] inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-[12px] ${
         fit.level === 'core' ? 'bg-[#D4A853]/[0.18] text-[#E9C86F]' : fit.level === 'good' ? 'bg-[#10B981]/[0.14] text-[#6EE7B7]' : 'bg-white/[0.06] text-[#C9CDD4]'
       }`}
-      title={tx('Uses {list}', 'Dùng {list}', { list: items.map((i) => locName(i)).join(', ') })}
+      title={tx('Uses {list}', 'Dùng {list}', { list })}
     >
       {ITEM_FIT_LABEL[fit.level]()}
-      <span className="inline-flex gap-0.5">
-        {items.slice(0, 3).map((it) => (
-          <img key={it.apiName} src={it.icon} alt="" width={16} height={16} className="w-4 h-4 rounded-[3px] object-cover" />
-        ))}
-      </span>
+      {groups.map((g) => (
+        <span key={g.item.apiName} className="inline-flex items-center gap-0.5">
+          <ItemIcon src={g.item.icon} />
+          {g.made.length > 0 && (
+            <>
+              <span aria-hidden className="text-[11px] opacity-70">→</span>
+              {g.made.map((m) => (
+                <ItemIcon key={m.apiName} src={m.icon} />
+              ))}
+            </>
+          )}
+        </span>
+      ))}
+      {named && <span className="pr-1 font-medium">{locName(named)}</span>}
     </motion.span>
   );
 };

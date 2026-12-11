@@ -3,7 +3,7 @@
  * average placement with it), never from a hand-made list:
  *
  *   - compItemFit: "Chọn bài theo đồ". The player picks the components / items they hold; each comp gets
- *     a fit level (Cốt lõi / Tốt / Tạm được) from how often its boards use those items, or items built
+ *     a fit level (Rất hợp / Hợp / Tạm) from how often its boards use those items, or items built
  *     from those components. Comps with no live boards fall back to their listed build.
  *   - compItemBoosts: "Mạnh lên khi có X". Items whose boards place clearly better than the comp's
  *     average, turned into tier steps (about 0.3 of a placement per tier, see tierFromAvgPlace).
@@ -97,6 +97,11 @@ export interface CompItemFit {
   score: number;
   /** Picked ids (items or components) this comp uses, in pick order, no repeats */
   hits: string[];
+  /**
+   * Picked component → the finished items this comp builds from it, most used first (at most 2).
+   * The chip shows "Chảo → Ấn Đồ Tể" instead of a bare Frying Pan (owner 11/12/2026: "chảo vàng liên quan gì?").
+   */
+  builds: Record<string, string[]>;
 }
 
 /** A component counts at 60% of a full item: it is half an item and could go elsewhere. */
@@ -107,6 +112,23 @@ const LEVELS: Array<[ItemFitLevel, number, number]> = [
   ['good', 8, 0.5],
   ['ok', 8, 0.3],
 ];
+/**
+ * Absolute floors on top of the ranking: the best match is not "Rất hợp" when the pick sits on a third
+ * of its boards. VN2 11/12/2026, 3 Frying Pans: Jhin (pan emblems on 38% of boards) scored 0.23 and still
+ * read "Cốt lõi". Checked against the usage alone (share of boards using the pick or what it builds), not
+ * the ranking score: its "lifts the comp" bonus is mostly survivorship (an emblem finished late sits on
+ * boards that lasted), and Ấn Đồ Tể on 19% of Jhin boards (TB 2.27) scored 0.71 → "Rất hợp" (owner "????").
+ */
+const LEVEL_MIN_SCORE: Record<ItemFitLevel, number> = { core: 0.5, good: 0.3, ok: 0 };
+const LEVEL_ORDER: ItemFitLevel[] = ['core', 'good', 'ok'];
+
+/** The ranked level, lowered until the score clears that level's absolute floor. */
+function cappedLevel(level: ItemFitLevel, score: number): ItemFitLevel {
+  for (let i = LEVEL_ORDER.indexOf(level); i < LEVEL_ORDER.length; i++) {
+    if (score >= LEVEL_MIN_SCORE[LEVEL_ORDER[i]]) return LEVEL_ORDER[i];
+  }
+  return 'ok';
+}
 
 export function isComponent(id: string): boolean {
   return itemById.get(canon(id))?.category === 'component';
@@ -123,13 +145,27 @@ function componentDemand(usage: Map<string, ItemUse>, componentId: string): numb
   return demand;
 }
 
+/** Finished items the comp builds from a component, by board share (≥ 8% like a hit), most used first. */
+function componentBuilds(usage: Map<string, ItemUse>, componentId: string, max = 2): string[] {
+  return [...usage]
+    .filter(([itemId, use]) => use.share >= 0.08 && (itemById.get(itemId)?.composition ?? []).some((c) => canon(c) === componentId))
+    .sort((a, b) => b[1].share - a[1].share)
+    .slice(0, max)
+    .map(([itemId]) => itemId);
+}
+
 /**
  * Raw fit of one comp to what the player holds: a full item scores its board share plus a little for
  * lifting the comp; each copy of a component scores the comp's demand for it divided by the copy number
  * (a 3rd sword is worth less than the 1st). Averaged over the picks. Levels come from rankCompItemFits.
  */
-export function compItemFitScore(usage: Map<string, ItemUse>, picks: readonly string[]): { score: number; hits: string[] } {
+export function compItemFitScore(
+  usage: Map<string, ItemUse>,
+  picks: readonly string[]
+): { score: number; usage: number; hits: string[]; builds: Record<string, string[]> } {
   let score = 0;
+  // Same average without the "lifts the comp" bonus: how often the boards actually use the picks
+  let usageScore = 0;
   let weight = 0;
   const hits: string[] = [];
   const copies = new Map<string, number>();
@@ -140,6 +176,7 @@ export function compItemFitScore(usage: Map<string, ItemUse>, picks: readonly st
       copies.set(id, k);
       const s = Math.min(3, componentDemand(usage, id) / k);
       score += s * COMPONENT_WEIGHT;
+      usageScore += s * COMPONENT_WEIGHT;
       weight += COMPONENT_WEIGHT;
       if (s >= 0.2 && !hits.includes(id)) hits.push(id);
     } else {
@@ -148,16 +185,23 @@ export function compItemFitScore(usage: Map<string, ItemUse>, picks: readonly st
       const lift = use && use.games >= ITEM_DELTA_MIN_GAMES ? Math.max(0, -use.placeDelta) * 0.3 : 0;
       const s = use ? use.share + lift : 0;
       score += s;
+      usageScore += use ? use.share : 0;
       weight += 1;
       if (use && use.share >= 0.08 && !hits.includes(id)) hits.push(id);
     }
   }
-  return { score: weight > 0 ? score / weight : 0, hits };
+  const builds: Record<string, string[]> = {};
+  for (const id of hits) {
+    if (!isComponent(id)) continue;
+    const made = componentBuilds(usage, id);
+    if (made.length) builds[id] = made;
+  }
+  return { score: weight > 0 ? score / weight : 0, usage: weight > 0 ? usageScore / weight : 0, hits, builds };
 }
 
 /**
- * Ranks every comp against the picks and labels the best ones like a coach would: a handful "Cốt lõi",
- * then "Tốt", then "Tạm được"; the rest get no level (hidden while picking).
+ * Ranks every comp against the picks and labels the best ones like a coach would: a handful "Rất hợp",
+ * then "Hợp", then "Tạm" (each also capped by LEVEL_MIN_SCORE); the rest get no level (hidden while picking).
  */
 export function rankCompItemFits(
   usageById: ReadonlyMap<string, Map<string, ItemUse>>,
@@ -174,7 +218,12 @@ export function rankCompItemFits(
   for (const [level, count, floor] of LEVELS) {
     let taken = 0;
     while (i < scored.length && taken < count && scored[i].score >= best * floor) {
-      out.set(scored[i].id, { level, score: Math.round(scored[i].score * 1000) / 1000, hits: scored[i].hits });
+      out.set(scored[i].id, {
+        level: cappedLevel(level, scored[i].usage),
+        score: Math.round(scored[i].score * 1000) / 1000,
+        hits: scored[i].hits,
+        builds: scored[i].builds,
+      });
       i++;
       taken++;
     }

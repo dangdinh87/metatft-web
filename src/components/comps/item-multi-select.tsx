@@ -1,6 +1,6 @@
 /**
  * "Đồ đang có" filter of the comp tier list (TFTFlow calls it line selection): pick the components and
- * items you hold, the list keeps the comps that use them and labels them Cốt lõi / Tốt / Tạm được
+ * items you hold, the list keeps the comps that use them and labels them Rất hợp / Hợp / Tạm
  * (comp-item-signals.ts, from ranked boards). Same large dropdown as the Tộc/Hệ filter.
  *
  * Components can be picked more than once (two swords); a picked component tile shows its count and
