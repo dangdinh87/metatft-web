@@ -66,6 +66,16 @@ export interface SeoCopy {
   augmentH1: (name: string) => string;
   // Comp
   compTitle: (name: string, c: SeoCopyContext) => string;
+  /**
+   * Optional opening of a comp page's meta description ("Đội hình X ĐTCL 19.1"), so the snippet
+   * carries the query people type. Without it the description starts with the bare comp name.
+   */
+  compDescLead?: (name: string, c: SeoCopyContext) => string;
+  /**
+   * Optional opening of a champion page's meta description naming its best comps, for
+   * "đội hình <tướng>" searches that land on champion pages (11/12/2026: Baron #2.8, 0 clicks).
+   */
+  unitCompsLead?: (name: string, comps: string[], c: SeoCopyContext) => string;
   compH1: (name: string, c: SeoCopyContext) => string;
   /** `scope` names the server the numbers come from (serverScope); omitted when unknown. No "#" before avg (DESIGN.md). */
   compStatLine: (tier: string, avg: string, top4: string, win: string, scope?: string) => string;
@@ -334,6 +344,8 @@ const vi: SeoCopy = {
   itemDescTail: 'Xem công thức, công dụng và tướng nên cầm món này trong ĐTCL.',
   augmentH1: (n) => `${n} – Lõi Công Nghệ ĐTCL`,
   compTitle: (n, { set }) => `Đội Hình ${n} ĐTCL Mùa ${set}: Cách Chơi & Lên Đồ`,
+  compDescLead: (n, { patch }) => `Đội hình ${n} ĐTCL ${patch}`,
+  unitCompsLead: (n, xs, { patch }) => `Đội hình ${n} mạnh nhất ĐTCL ${patch}: ${list(xs)}.`,
   compH1: (n, { patch }) => `Đội hình ${n} – ĐTCL ${patch}`,
   compStatLine: (t, a, f, w, s) => `Hạng ${t} · hạng trung bình ${a} · Top 4 ${f}% · Top 1 ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` Chủ lực: ${list(xs)}.`,

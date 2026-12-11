@@ -27,10 +27,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "ทีมที่แข็งแกร่งที่สุด TFT 19.1: ท็อปทีมเซ็ต 19 สำหรับไต่แรงค์",
-    "description": "ทีมที่แข็งแกร่งที่สุด TFT 19.1 จากแมตช์จัดอันดับจริง: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar พร้อมแครี่ ไอเทม และการเลเวลอัป",
-    "coverLabel": "ทีมแกร่ง 19.1",
-    "hash": "oqrh7c"
+    "title": "ไต่แรงก์ TFT 19.1: วิธีเล่น Kayle, Jhin, Malzahar",
+    "description": "วิธีไต่แรงก์ TFT 19.1 ด้วยทีมระดับ S+ และ S จากแมตช์แรงก์จริง: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar แคร์รี่ ไอเทม และการเลเวลอัป",
+    "coverLabel": "ไต่แรงก์ 19.1",
+    "hash": "u73irc"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Client TFT ใหม่และ macOS: เส้นทาง, การเผย Prismatic Tour และของขวัญขอบคุณ 19.1",
@@ -45,10 +45,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
-    "title": "คู่มือ TFT เซ็ต 19 สำหรับผู้เล่นใหม่: วิธีเล่น, การปลดล็อกแชมเปี้ยน และ trait",
-    "description": "คู่มือ TFT เซ็ต 19 สำหรับผู้เล่นใหม่: รอบการแข่งขัน, เศรษฐกิจ, การปลดล็อกแชมเปี้ยน 32 ตัว, ภารกิจระดับ Prismatic และ trait วงดนตรีที่เล่นง่าย เช่น Ionic Spark",
+    "title": "คู่มือ TFT เซ็ต 19 สำหรับมือใหม่: วิธีเล่น ปลดล็อกแชมเปี้ยน และ Trait",
+    "description": "คู่มือ TFT เซ็ต 19 สำหรับมือใหม่: รอบการเล่น เศรษฐกิจ ปลดล็อก 32 แชมเปี้ยน ภารกิจระดับ Prismatic และ Trait วงดนตรีเล่นง่ายอย่าง Ionic Spark",
     "coverLabel": "คู่มือเซ็ต 19",
-    "hash": "t6k7hr"
+    "hash": "se1esd"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "คู่มือฝึก Roll TFT: ฝึก Roll down, Reroll 3 ดาว",

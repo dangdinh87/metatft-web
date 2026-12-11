@@ -27,10 +27,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "TFT 19.1最強構成：セット19でランクを上げるトップ構成",
-    "description": "実際のランク戦データによるTFT 19.1最強構成：Pentakill ロック ケイル、クラシック ジン ブラッドミア、Prodigy マルザハール。キャリー、アイテム、レベル上げ。",
-    "coverLabel": "19.1最強構成",
-    "hash": "oqrh7c"
+    "title": "TFT 19.1ランク上げ攻略: ケイル、ジン、マルザハールの回し方",
+    "description": "実際のランク戦データによるTFT 19.1のS+・S帯編成でランクを上げる方法。Pentakill Rock ケイル、クラシック ジン ブラッドミア、Prodigy マルザハール。主軸、装備、レベリングを解説。",
+    "coverLabel": "19.1ランク上げ",
+    "hash": "u73irc"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "新TFTクライアントとmacOS：ロードマップ、セット19の発表、およびパッチ19.1の謝礼",
@@ -45,10 +45,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
-    "title": "初心者向けTFTセット19ガイド：プレイ方法、チャンピオン解放、特性",
-    "description": "初心者向けTFTセット19ガイド：ラウンドの流れ、利子経済、32体のチャンピオン解放、プリズムクエスト、Ionic Sparkなど扱いやすいバンド特性について解説。",
-    "coverLabel": "セット19 初心者ガイド",
-    "hash": "t6k7hr"
+    "title": "TFTセット19 初心者ガイド: 遊び方、チャンピオン解放、トレイト",
+    "description": "TFTセット19の初心者向けガイド。ラウンド、経済、32体のチャンピオン解放、プリズムクエスト、Ionic Sparkなど始めやすいバンドトレイトを解説。",
+    "coverLabel": "セット19ガイド",
+    "hash": "se1esd"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "TFTロール練習ガイド：ロールダウンと3スターリロールの練習方法",

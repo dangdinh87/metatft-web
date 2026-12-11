@@ -853,9 +853,12 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
     // Without Riot's numbers the ability text has gaps ("deals (AD / AP) damage"): keep it out of
     // the search snippet and name the comps the champion is played in instead
     description: truncate(
-      c.ability.valuesMissing
-        ? `${intro}${itemsText}${inComps.length ? ` ${copy.compsWith(name)}: ${inComps.slice(0, 3).map((m) => compName(lang, m)).join(', ')}.` : ''}`
-        : `${intro}${itemsText} ${abilityName}: ${abilityDesc}`,
+      copy.unitCompsLead && inComps.length
+        ? // "đội hình <tướng>" searches: the comps first, then who the champion is and what to build
+          `${copy.unitCompsLead(name, inComps.slice(0, 2).map((m) => compName(lang, m)), COPY_CTX)} ${intro}${itemsText}`
+        : c.ability.valuesMissing
+          ? `${intro}${itemsText}${inComps.length ? ` ${copy.compsWith(name)}: ${inComps.slice(0, 3).map((m) => compName(lang, m)).join(', ')}.` : ''}`
+          : `${intro}${itemsText} ${abilityName}: ${abilityDesc}`,
       158
     ),
     h1: copy.unitH1(headName, COPY_CTX),
@@ -1126,7 +1129,10 @@ function buildCompPage(
 
   return {
     title: copy.compTitle(name, COPY_CTX),
-    description: truncate(`${name}: ${cleanText(subtitle)}. ${statLine}${carryText}`, 158),
+    description: truncate(
+      `${copy.compDescLead ? `${copy.compDescLead(name, COPY_CTX)}. ` : `${name}: `}${cleanText(subtitle)}. ${statLine}${carryText}`,
+      158
+    ),
     h1: copy.compH1(name, COPY_CTX),
     body:
       para(`${cleanText(subtitle)}. ${statLine}`) +

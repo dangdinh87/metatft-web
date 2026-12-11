@@ -3,7 +3,7 @@
 // the site's own ranked numbers at that time. No sample sizes (docs/articles-guide.md). Refresh the
 // numbers with each patch and bump updatedAt; the live list is always at /.
 export default `
-Bản **19.1** đã chạy gần một tuần và bảng xếp hạng đội hình không còn là đoán mò như lúc Mùa 19 mới ra mắt. Bài này tổng hợp những đội hình mạnh nhất ĐTCL 19.1 tính từ trận Xếp hạng thật của người chơi mọi rank, từ Sắt đến Thách Đấu, lấy qua Riot Games API. Số liệu chốt lúc **15:41 ngày 8/12/2026**. Meta đổi theo từng ngày, nên muốn xem con số mới nhất thì mở [bảng đội hình ĐTCL](/), nơi số liệu được làm mới khoảng 30 phút một lần.
+Bản **19.1** đã chạy gần một tuần và bảng xếp hạng đội hình không còn là đoán mò như lúc Mùa 19 mới ra mắt. Bài này tổng hợp những đội hình mạnh nhất ĐTCL 19.1 tính từ trận Xếp hạng thật của người chơi mọi rank, từ Sắt đến Thách Đấu, lấy qua Riot Games API. Số liệu chốt lúc **15:41 ngày 8/12/2026**. Bài này tập trung vào cách chơi để leo rank. Meta đổi theo từng ngày, nên danh sách [đội hình ĐTCL mạnh nhất hôm nay](/) nằm ở trang chủ, nơi số liệu được làm mới khoảng 30 phút một lần.
 
 ## Điểm chính
 

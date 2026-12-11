@@ -27,10 +27,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "Las comps más fuertes de TFT 19.1: top composiciones del Set 19 para subir de rango",
-    "description": "Comps más fuertes de TFT 19.1 según partidas clasificatorias reales: Pentakill Rock Kayle, Sinfonía Jhin Vladimir, Prodigy Malzahar. Carries, objetos, niveles.",
-    "coverLabel": "Comps más fuertes 19.1",
-    "hash": "oqrh7c"
+    "title": "Sube de rango en TFT 19.1: cómo jugar Kayle, Jhin y Malzahar",
+    "description": "Sube de rango en TFT 19.1 con las comps S+ y S de partidas reales: Pentakill Rock Kayle, Sinfonía Jhin Vladimir, Prodigy Malzahar. Carry, objetos y niveles.",
+    "coverLabel": "Sube de rango 19.1",
+    "hash": "u73irc"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Nuevo cliente de TFT y macOS: hoja de ruta, revelación del Set 19 y recompensas de la 19.1",
@@ -45,10 +45,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
-    "title": "Guía de TFT Set 19 para principiantes: cómo jugar, desbloquear campeones y rasgos",
-    "description": "Guía de TFT Set 19 para principiantes: fases, economía, desbloquear 32 campeones, Misiones prismáticas y rasgos de bandas sencillos como Ionic Spark.",
+    "title": "Guía de TFT Set 19 para principiantes: cómo jugar, desbloqueo de campeones y rasgos",
+    "description": "Guía de TFT Set 19 para principiantes: rondas, economía, desbloqueo de 32 campeones, Misiones prismáticas y las bandas fáciles de aprender, como Ionic Spark.",
     "coverLabel": "Guía del Set 19",
-    "hash": "t6k7hr"
+    "hash": "se1esd"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "Guía de práctica de roll en TFT: cómo hacer roll down y reroll de 3 estrellas",

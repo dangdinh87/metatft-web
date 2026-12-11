@@ -27,10 +27,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "롤토체스 19.1 최강 조합: 랭크 올리기 좋은 시즌 19 상위 조합",
-    "description": "실제 랭크 게임 기반 롤토체스 19.1 최강 조합: 펜타킬 락 케일, 클래식 진 블라디미르, Prodigy 말자하. 주력, 아이템, 레벨업 정리.",
-    "coverLabel": "19.1 최강 조합",
-    "hash": "oqrh7c"
+    "title": "롤토체스 19.1 랭크 올리기: 케일, 진, 말자하 공략",
+    "description": "롤토체스 19.1 실제 랭크 게임 기반 S+·S 티어 덱으로 랭크 올리는 법: 펜타킬 락 케일, 클래식 진 블라디미르, Prodigy 말자하. 캐리, 아이템, 레벨링.",
+    "coverLabel": "랭크 올리기 19.1",
+    "hash": "u73irc"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "새로운 롤토체스 클라이언트 및 macOS: 로드맵, 시즌 19 공개 및 19.1 감사 보상",
@@ -45,10 +45,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
-    "title": "롤토체스 시즌 19 초보자 가이드: 플레이 방법, 챔피언 해금 및 특성",
-    "description": "롤토체스 시즌 19 초보자 가이드: 게임 단계, 경제, 32명의 챔피언 해금, 프리즘 퀘스트 및 Ionic Spark 같은 쉽게 적응할 수 있는 밴드 특성.",
-    "coverLabel": "시즌 19 가이드",
-    "hash": "t6k7hr"
+    "title": "롤토체스 시즌 19 입문 가이드: 플레이 방법, 챔피언 해금, 특성",
+    "description": "롤토체스 시즌 19 입문 가이드: 라운드 진행, 경제, 챔피언 32명 해금, 프리즘 퀘스트, Ionic Spark 등 익히기 쉬운 밴드 특성까지 알아봅니다.",
+    "coverLabel": "시즌 19 입문 가이드",
+    "hash": "se1esd"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "롤토체스 리롤 연습 가이드: 리롤 다운 및 3성 리롤 훈련법",

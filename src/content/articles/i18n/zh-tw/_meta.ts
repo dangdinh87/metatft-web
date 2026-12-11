@@ -27,10 +27,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "聯盟戰棋 19.1 最強陣容：第19季上分陣容排行",
-    "description": "以真實積分對戰數據整理的聯盟戰棋 19.1 最強陣容：殺五社搖滾樂凱爾、古典樂燼弗拉迪米爾、Prodigy 馬爾札哈。主C、出裝與升級節奏。",
-    "coverLabel": "19.1 強勢陣容",
-    "hash": "oqrh7c"
+    "title": "聯盟戰棋 19.1 上分攻略: 凱爾、燼、馬爾札哈玩法",
+    "description": "聯盟戰棋 19.1 上分攻略，整理實戰排位中的 S+ 與 S 級陣容：殺五社搖滾樂凱爾、古典樂燼弗拉迪米爾、Prodigy 馬爾札哈。含主C、裝備與升級節奏。",
+    "coverLabel": "19.1 上分攻略",
+    "hash": "u73irc"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "聯盟戰棋全新客戶端與 macOS：時程表、第19季揭露與 19.1 版本感謝禮",
@@ -45,10 +45,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
-    "title": "聯盟戰棋第19季新手指南：玩法、解鎖英雄與羈絆",
-    "description": "聯盟戰棋第19季新手指南：對局階段、經濟、解鎖32隻英雄、稜鏡任務以及容易上手的樂團羈絆，例如Ionic Spark。",
-    "coverLabel": "第19季指南",
-    "hash": "t6k7hr"
+    "title": "聯盟戰棋第19季新手指南: 玩法、英雄解鎖與特質",
+    "description": "聯盟戰棋第19季新手指南：回合流程、經濟、解鎖32名英雄、稜鏡任務，以及Ionic Spark等容易上手的樂團特質。",
+    "coverLabel": "第19季新手指南",
+    "hash": "se1esd"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "聯盟戰棋刷牌練習指南：練習梭哈找牌、重刷 3 星",

@@ -51,7 +51,7 @@ Theo giải thích của Riot về hệ vai trò, tướng Đỡ Đòn và Đấ
 
 ## Ba trận đầu nên làm gì
 
-1. Xem các đội hình gợi ý trên [bảng đội hình Mùa 19](/) hoặc trong bài [đội hình Mùa 19](/news/doi-hinh-dtcl-mua-19-manh-nhat), chọn một đội hợp với những tướng bạn có đầu trận.
+1. Xem các đội hình gợi ý trên [bảng đội hình ĐTCL Mùa 19](/) hoặc trong bài [cách leo rank ĐTCL 19.1](/news/doi-hinh-dtcl-mua-19-manh-nhat), chọn một đội hợp với những tướng bạn có đầu trận.
 2. Giữ vàng ở đầu trận để có lợi tức, chỉ tiêu mạnh khi máu bắt đầu tụt.
 3. Sau mỗi trận, xem lại vì sao thắng hoặc thua. Có [Team Builder](/team-builder) để thử ghép đội ngoài trận.
 
