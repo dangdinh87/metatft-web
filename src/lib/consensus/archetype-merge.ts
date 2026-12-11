@@ -4,7 +4,8 @@
  * 1. mergeArchetypeVariants — our clustering splits one comp into many variants (11 "Ionic Spark"
  *    rows on 09/12/2026, each a slightly different final board). TFT Academy's comp list (pro-written,
  *    one entry per real archetype) is the frame: comps of ours that map to the same Academy comp AND
- *    have the same real carry AND share ≥ 60% of their lineup are one comp. The variant with the most
+ *    have the same real carry AND share ≥ 60% of their lineup AND average placements within
+ *    MAX_VARIANT_PLACE_GAP of each other are one comp. The variant with the most
  *    games keeps its id, lineup, items and guide; the headline numbers become the games-weighted
  *    average of all of them (exact: variants are disjoint sets of boards). Academy alone over-merges
  *    (Heartsteel Ahri ↔ Malzahar Braum, Rock Vayne ↔ Illbeats Draven): the carry check stops that.
@@ -41,6 +42,16 @@ export const RARE_TIER_RULES = {
   /** Sites that must rank it A or better (vote score ≥ 0.6) */
   minHighVotes: 2,
 } as const;
+
+/**
+ * A variant whose average placement is more than this away from the home comp's (either way) is not folded
+ * in: it is another comp, or a pile of half-built boards. Real variants of one comp (the "Ionic Spark" rows)
+ * sit within a few tenths of each other. On the stored GLOBAL list of 12/12/2026 (scripts/simulate-variant-
+ * merge.ts) the unbounded merge dragged Ngoại Đạo Qiyana 3.63 → 4.27 (live-kda-evelynn, 5.15), Cổ Điển Jhin
+ * 3.90 → 4.24 (Jhin Lucian 5.08, Thresh 5.66) and Beach Pop Ashe 4.19 → 4.41, tier B (live-oceansong-ashe,
+ * 4,758 boards at 5.87), and lifted True Damage Senna 5.10 → 4.56 with the Yasuo/Akali comp (4.01).
+ */
+export const MAX_VARIANT_PLACE_GAP = 1;
 
 export const TOP_TIER_RULES = {
   /** S+ and S together should hold at least this many comps (the big sites show ~4–6) */
@@ -112,7 +123,8 @@ function foldInto(
 export function mergeArchetypeVariants(
   comps: MetaComp[],
   frames: readonly ArchetypeFrame[] | undefined,
-  rankTier: (avgPlace: number, games: number) => TierRank
+  rankTier: (avgPlace: number, games: number) => TierRank,
+  maxPlaceGap: number = MAX_VARIANT_PLACE_GAP
 ): MetaComp[] {
   if (!frames || frames.length === 0) return comps;
   // (frame, carry) → candidate comps, biggest sample first
@@ -133,7 +145,9 @@ export function mergeArchetypeVariants(
     members.sort((a, b) => (b.gamesSampled ?? 0) - (a.gamesSampled ?? 0));
     const [home, ...rest] = members;
     const homeTokens = compTokens(home);
-    const variants = rest.filter((m) => lineupOverlap(homeTokens, compTokens(m)) > 0);
+    const variants = rest.filter(
+      (m) => lineupOverlap(homeTokens, compTokens(m)) > 0 && Math.abs(m.avgPlace - home.avgPlace) <= maxPlaceGap
+    );
     if (variants.length === 0) continue;
     for (const v of variants) foldedAway.add(v.id);
     replaced.set(home.id, foldInto(home, variants, rankTier));

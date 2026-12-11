@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { championToken } from '../src/lib/consensus/external-tier-sources';
-import { capRareTopTiers, fillTopTier, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
+import { capRareTopTiers, fillTopTier, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
 import { scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
 import { findCompOrMergeHome } from '../src/lib/comp-merge-home';
 import type { MetaComp, TierRank } from '../src/types/tft';
@@ -73,6 +73,21 @@ test('same carry but lineups too far apart, curated comps and no frames: nothing
   assert.equal(mergeArchetypeVariants([a, curated], [frame('Ionic Spark', JINX)], rankTier).length, 2);
   assert.equal(mergeArchetypeVariants([a, comp('b', JINX, 'Jinx')], [], rankTier).length, 2);
   assert.equal(mergeArchetypeVariants([a, comp('b', JINX, 'Jinx')], undefined, rankTier).length, 2);
+});
+
+test('a variant more than MAX_VARIANT_PLACE_GAP away (either way) is not folded: half-built piles and other comps', () => {
+  const home = comp('jinx-briar', JINX, 'Jinx', { gamesSampled: 30000, avgPlace: 4.19 });
+  // A discovered pile of half-built boards (live-oceansong-ashe 5.87 against 4.19, 12/12/2026)
+  const pile = comp('live-jinx', [...JINX.slice(0, 8), 'Vi'], 'Jinx', { gamesSampled: 4700, avgPlace: 4.19 + MAX_VARIANT_PLACE_GAP + 0.5 });
+  // A much better comp sharing the frame and carry (True Damage Yasuo 4.01 against Senna 5.10)
+  const better = comp('jinx-elite', [...JINX.slice(0, 8), 'Zeri'], 'Jinx', { gamesSampled: 9000, avgPlace: 4.19 - MAX_VARIANT_PLACE_GAP - 0.1 });
+  // A real variant a few tenths away still folds
+  const close = comp('jinx-shyvana', [...JINX.slice(0, 8), 'Smeech'], 'Jinx', { gamesSampled: 3000, avgPlace: 4.6 });
+  const out = mergeArchetypeVariants([home, pile, better, close], [frame('Ionic Spark', JINX)], rankTier);
+  assert.deepEqual(out.map((c) => c.id).sort(), ['jinx-briar', 'jinx-elite', 'live-jinx']);
+  assert.deepEqual(out.find((c) => c.id === 'jinx-briar')!.mergedIds, ['jinx-shyvana']);
+  // Without the bound (as before 12/12) the pile and the better comp folded in too
+  assert.equal(mergeArchetypeVariants([home, pile, better, close], [frame('Ionic Spark', JINX)], rankTier, Infinity).length, 1);
 });
 
 test('a folded id resolves to the comp it went into', () => {

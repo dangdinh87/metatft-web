@@ -20,6 +20,8 @@ export interface HomeFaqContext {
   matchesSampled?: number;
   /** Days the analysed window covers; null/undefined = whole set */
   windowDays?: number | null;
+  /** windowDays is the tier list's recency-weighted window */
+  weightedWindow?: boolean;
   /** Ladder players the crawler follows */
   ladderPlayers?: number;
   /** Server the numbers come from ('GLOBAL' = every server), when known */
@@ -81,12 +83,10 @@ export function formatSyncTime(iso: string | null | undefined, lang: SiteLang): 
 export const CRAWL_INTERVAL_MINUTES = 10;
 
 /**
- * The headline numbers' window and weighting (MAX_AGE_DAYS and HALF_LIFE_DAYS in
- * src/lib/stats/comp-day-aggregates.ts, not imported: this module ships to the browser). Once the running
- * totals have caught up, the sync status reports windowDays = 21.
+ * The headline numbers' half-life (HALF_LIFE_DAYS in src/lib/stats/comp-day-aggregates.ts, not imported:
+ * this module ships to the browser), quoted in the sample sentence of the weighted window.
  */
-const WEIGHTED_WINDOW_DAYS = 21;
-const WEIGHT_HALF_LIFE_DAYS = 3;
+const WEIGHT_HALF_LIFE_DAYS = 1.5;
 
 /**
  * "Based on 127,310 ranked matches from the last 7 days": the total sample behind the numbers, the
@@ -97,20 +97,26 @@ export function sampleSentence(
   lang: 'vi' | 'en',
   matchesSampled: number | null | undefined,
   windowDays?: number | null,
-  region?: string
+  region?: string,
+  /** The tier list's recency-weighted window (the sentence says newer games count for more) */
+  weighted = false
 ): string {
   if (!matchesSampled || matchesSampled <= 0) return '';
   const n = new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en-US').format(matchesSampled);
   const days = windowDays && windowDays > 0 ? windowDays : null;
-  // The recency-weighted window (audit P2-3): say that newer games count for more
-  const weighted = days === WEIGHTED_WINDOW_DAYS;
+  // The recency-weighted window (audit P2-3): say that newer games count for more. Passed in, not read off
+  // the day count: since 12/12/2026 the weighted window and the board sample are both 7 days
   if (lang === 'vi') {
     const where = region ? (region === 'GLOBAL' ? ' trên mọi máy chủ' : ` ở máy chủ ${region}`) : '';
-    const weight = weighted ? `, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi ${WEIGHT_HALF_LIFE_DAYS} ngày)` : '';
+    const weight = weighted
+      ? `, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi ${String(WEIGHT_HALF_LIFE_DAYS).replace('.', ',')} ngày, trận trước bản cân bằng gần nhất chỉ tính 1/4)`
+      : '';
     return `Dựa trên ${n} trận xếp hạng${where}${days ? ` trong ${days} ngày gần nhất` : ''}${weight}.`;
   }
   const where = region ? (region === 'GLOBAL' ? ' across all servers' : ` on the ${region} server`) : '';
-  const weight = weighted ? `, newer games counting for more (the weight halves every ${WEIGHT_HALF_LIFE_DAYS} days)` : '';
+  const weight = weighted
+    ? `, newer games counting for more (the weight halves every ${WEIGHT_HALF_LIFE_DAYS} days, and games before the latest balance mid-patch count for a quarter)`
+    : '';
   return `Based on ${n} ranked matches${where}${days ? ` from the last ${days} days` : ''}${weight}.`;
 }
 
@@ -254,7 +260,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
   }
 
   const set = tftData.setNumber;
-  const sample = preview ? '' : sampleSentence(ctx.lang, ctx.matchesSampled, ctx.windowDays, ctx.region);
+  const sample = preview ? '' : sampleSentence(ctx.lang, ctx.matchesSampled, ctx.windowDays, ctx.region, ctx.weightedWindow);
   const sampleText = sample ? ` ${sample}` : '';
   faq.push(
     preview

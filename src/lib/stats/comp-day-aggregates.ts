@@ -15,12 +15,22 @@ import { getMatchBoards, GLOBAL_REGION, MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, t
 import { readApiSnapshotStrict } from '../db/api-snapshots';
 
 const DAY_MS = 86_400_000;
-/** A game's weight halves every this many days */
-export const HALF_LIFE_DAYS = 3;
+/**
+ * A game's weight halves every this many days. 12/12/2026 (Định: "càng gần điểm càng cao, update 1 phát là
+ * đổi hẳn meta"): 3 → 1.5 and the window 21 → 7 days; on the stored days of 01–11/12 that moved no comp's
+ * average by more than ~0.15 on its own, the mid-patch decay below is what follows a balance change.
+ */
+export const HALF_LIFE_DAYS = 1.5;
 /** ...and halves again for each patch it is behind the newest one seen */
 const PATCH_DECAY = 0.5;
-/** Older days weigh < 1% — not read at all. The headline tier-list numbers cover this many days. */
-export const MAX_AGE_DAYS = 21;
+/**
+ * ...and counts a quarter for each balance mid-patch (B/C patch) it was played before. Riot's set-19 match
+ * payload has no version ("TFT Unreal Version ?.?.?.?", patch always "19.1"), so PATCH_DECAY never sees a
+ * mid-patch: the days come from the Riot notes the news cron already reads (midpatchBalanceDays).
+ */
+export const BALANCE_DECAY = 0.25;
+/** Days older than this (weight ≤ 0.5^(7/1.5) ≈ 4%) are not read at all. The headline tier-list numbers cover this many days. */
+export const MAX_AGE_DAYS = 7;
 /** Matches folded per call (boards read ≈ 8×) */
 const FOLD_BATCH = 800;
 /** D1 allows 100 bound parameters per statement */
@@ -209,7 +219,9 @@ export async function readWeightedCompStats(
   setNumber: number,
   minRankLevel: number,
   nowMs = Date.now(),
-  groupOf?: (clusterId: string) => string | undefined
+  groupOf?: (clusterId: string) => string | undefined,
+  /** UTC day numbers (ms / DAY_MS) of the balance mid-patches; a row's games count BALANCE_DECAY per later one */
+  balanceDays: readonly number[] = []
 ): Promise<Map<string, WeightedCompStats>> {
   const today = Math.floor(nowMs / DAY_MS);
   const params: (string | number)[] = [setNumber, today - MAX_AGE_DAYS, minRankLevel];
@@ -241,7 +253,12 @@ export async function readWeightedCompStats(
   let totalW = 0;
   for (const r of rows) {
     const ageDays = Math.max(0, (nowMs - (Number(r.day) + 0.5) * DAY_MS) / DAY_MS);
-    const w = Math.pow(0.5, ageDays / HALF_LIFE_DAYS) * Math.pow(PATCH_DECAY, patchRank.get(r.patch) ?? 0);
+    // Mid-patches land during their day: that day's rows already count as after it
+    const balancesSince = balanceDays.filter((d) => Number(r.day) < d).length;
+    const w =
+      Math.pow(0.5, ageDays / HALF_LIFE_DAYS) *
+      Math.pow(PATCH_DECAY, patchRank.get(r.patch) ?? 0) *
+      Math.pow(BALANCE_DECAY, balancesSince);
     const hist = [r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.p7, r.p8].map((n) => Number(n) || 0);
     const id = groupOf?.(r.cluster_id) ?? r.cluster_id;
     const cur = acc.get(id) ?? { games: 0, w: 0, hist: [0, 0, 0, 0, 0, 0, 0, 0] };

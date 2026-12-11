@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
 import { MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../src/lib/db/adapter';
-import { foldNewMatchesIntoDayStats, readWeightedCompStats } from '../src/lib/stats/comp-day-aggregates';
+import { BALANCE_DECAY, foldNewMatchesIntoDayStats, readWeightedCompStats } from '../src/lib/stats/comp-day-aggregates';
+import { balanceMidpatchDays } from '../src/lib/stats/balance-midpatch-days';
 
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 11, 10, 3);
@@ -154,4 +155,36 @@ test('sibling clusters of one shown comp are summed before rates are divided (P2
   assert.equal(q.avgPlace, 5.68);
   assert.equal(q.top4Rate, 33.3);
   assert.equal(merged.has('live-kda-qiyana'), false);
+});
+
+test('games before a balance mid-patch count BALANCE_DECAY; the mid-patch day itself counts as after', async () => {
+  const db = new NodeSqliteAdapter(':memory:');
+  await db.ensureInitialized();
+  const today = Math.floor(NOW / DAY);
+  const row = (day: number, cluster: string, hist: number[]) => ({
+    sql: `INSERT INTO comp_day_stats (region, set_number, day, patch, rank_level, cluster_id, games, p1, p2, p3, p4, p5, p6, p7, p8)
+          VALUES ('VN2', 19, ?, '19.1', 8, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    params: [day, cluster, hist.reduce((a, b) => a + b, 0), ...hist],
+  });
+  // Same patch label all along (Riot's set-19 payload): 100 games at 8th two days ago, 100 at 1st today
+  await db.batch([row(today - 2, 'c', [0, 0, 0, 0, 0, 0, 0, 100]), row(today, 'c', [100, 0, 0, 0, 0, 0, 0, 0])]);
+  const plain = (await readWeightedCompStats(db, 'VN2', 19, 1, NOW)).get('c')!;
+  const balanced = (await readWeightedCompStats(db, 'VN2', 19, 1, NOW, undefined, [today - 1])).get('c')!;
+  assert.ok(balanced.avgPlace < plain.avgPlace, `${balanced.avgPlace} < ${plain.avgPlace}`);
+  // A mid-patch on the older row's own day does not push it down
+  const sameDay = (await readWeightedCompStats(db, 'VN2', 19, 1, NOW, undefined, [today - 2])).get('c')!;
+  assert.equal(sameDay.avgPlace, plain.avgPlace);
+  assert.equal(balanced.games, 200);
+  assert.ok(BALANCE_DECAY > 0 && BALANCE_DECAY < 1);
+});
+
+test('balance mid-patch days come from balance mid-patch articles only, by the date they cover', () => {
+  const days = balanceMidpatchDays([
+    { midpatch: { of: 'p', heading: 'DECEMBER 8TH', balance: true }, coversDate: '2026-12-08', publishedAt: '2026-12-09' },
+    { midpatch: { of: 'p', heading: 'DECEMBER 7TH', balance: false }, coversDate: '2026-12-07', publishedAt: '2026-12-07' },
+    { midpatch: { of: 'p', heading: 'DECEMBER 2ND', balance: true }, publishedAt: '2026-12-02' },
+    { publishedAt: '2026-12-01' },
+    { midpatch: { of: 'p', heading: 'X', balance: true }, coversDate: 'soon', publishedAt: 'bad' },
+  ]);
+  assert.deepEqual(days, [Date.UTC(2026, 11, 2) / DAY, Date.UTC(2026, 11, 8) / DAY]);
 });

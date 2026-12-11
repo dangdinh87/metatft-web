@@ -9,7 +9,7 @@ import {
   traitById,
   traitByName,
 } from '../../data/gameData';
-import { getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
+import { boardCarryIds, getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { tierFromAvgPlace } from '../stats/place-tier';
 import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
 import { observedPlaystyle } from './observed-playstyle';
@@ -102,6 +102,7 @@ import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consens
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { MAX_AGE_DAYS as WEIGHTED_WINDOW_DAYS, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
+import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
 import { applyTierMoves } from '../stats/tier-history';
@@ -110,6 +111,7 @@ import {
   computeDerivedTags,
   computePatchTrend,
   computeUnitPresence,
+  finishedBoards,
   resolvePatchPair,
 } from './comp-signals';
 import {
@@ -868,9 +870,11 @@ function computeClusterMetricsForBoards(
 /** Unit presence (core / flex) and the patch trend of a comp, each only when its boards support it */
 function observedBoardSignals(
   boards: ParsedBoardRecord[],
-  patchPair: ReturnType<typeof resolvePatchPair>
+  patchPair: ReturnType<typeof resolvePatchPair>,
+  lineup: readonly BoardUnit[]
 ): Pick<MetaComp, 'coreUnits' | 'flexUnits' | 'optionUnits' | 'patchTrend'> {
-  const presence = computeUnitPresence(boards, MIN_RELIABLE_GAMES);
+  // Core / flex on the boards that finished the comp (its main carry built), see finishedBoards
+  const presence = computeUnitPresence(finishedBoards(boards, boardCarryIds(lineup)[0], MIN_RELIABLE_GAMES), MIN_RELIABLE_GAMES);
   const patchTrend = computePatchTrend(boards, patchPair, MIN_RELIABLE_GAMES);
   return {
     ...(presence
@@ -1004,7 +1008,7 @@ function buildDiscoveredLiveComp(
     starRates: metrics.starRates,
     ...(metrics.levelBoards.length > 0 ? { levelBoards: metrics.levelBoards } : {}),
       analysedBoards: metrics.gamesSampled,
-    ...observedBoardSignals(boards, patchPair),
+    ...observedBoardSignals(boards, patchPair, metrics.representativeUnits),
     updatedAt: updatedIso,
     isLiveClustered: true,
     lowSample: metrics.gamesSampled < MIN_RELIABLE_GAMES,
@@ -1131,14 +1135,14 @@ async function headlineSample(
   db: DbAdapter,
   region: StatsRegion,
   { scope, windowDays }: AnalysisScope
-): Promise<{ counts: { matchesCount: number; participantsCount: number }; windowDays: number | null }> {
+): Promise<{ counts: { matchesCount: number; participantsCount: number }; windowDays: number | null; weighted: boolean }> {
   const weighted = await readAggregateCounts(db, region, {
     setNumber: tftData.setNumber,
     sinceMs: Date.now() - WEIGHTED_WINDOW_DAYS * 86_400_000,
     minRankLevel: scope.minRankLevel,
   });
-  if (weighted && weighted.matchesCount > 0) return { counts: weighted, windowDays: WEIGHTED_WINDOW_DAYS };
-  return { counts: await countRegion(db, region, scope), windowDays };
+  if (weighted && weighted.matchesCount > 0) return { counts: weighted, windowDays: WEIGHTED_WINDOW_DAYS, weighted: true };
+  return { counts: await countRegion(db, region, scope), windowDays, weighted: false };
 }
 
 /** Rebuild every precomputed rank bracket of a region; returns the default bracket's result */
@@ -1261,7 +1265,7 @@ export async function rebuildRegionAnalytics(
       playstyle: style.playstyle,
       difficulty: style.difficulty,
       tags: appendDerivedTags(style.tags, derivedTags),
-      ...observedBoardSignals(clusterBoards, patchPair),
+      ...observedBoardSignals(clusterBoards, patchPair, metrics.representativeUnits),
       updatedAt: nowIso,
       isLiveClustered: true,
       // The PBE prior counts toward trust: a blended comp isn't hidden at the bottom on launch day
@@ -1317,8 +1321,20 @@ export async function rebuildRegionAnalytics(
   // running totals cover at least the boards sampled above. Detail blocks (items, stars, signals) stay
   // on the newest-boards sample. A discovered comp sums every cluster folded into it (compOfCluster): it
   // used to read its home cluster alone (Qiyana Evelynn 4.84 / 43.4% top 4 instead of 5.41 / 31.7%).
-  const weighted = await readWeightedCompStats(db, region, tftData.setNumber, scope.minRankLevel ?? 0, nowMs, (id) =>
-    compOfCluster.get(id)
+  // Balance mid-patches (B/C patches) push older games down too; without the dates (D1 error) the
+  // tier list still builds, weighted on age and patch only, and the error is logged
+  const balanceDays = await readBalanceMidpatchDays(db).catch((err) => {
+    console.warn('[meta] balance mid-patch days unavailable:', err instanceof Error ? err.message : err);
+    return [] as number[];
+  });
+  const weighted = await readWeightedCompStats(
+    db,
+    region,
+    tftData.setNumber,
+    scope.minRankLevel ?? 0,
+    nowMs,
+    (id) => compOfCluster.get(id),
+    balanceDays
   );
   for (let i = 0; i < mergedComps.length; i++) {
     const c = mergedComps[i];
@@ -1389,7 +1405,7 @@ export async function rebuildRegionAnalytics(
   // The headline numbers came from the weighted totals when there were any: say so in the window / count.
   // Everything is stored by now (and the stored sync line came from computeMetaSyncStatus above): a failed
   // count here only labels this return value, it must not mark the finished rebuild as failed.
-  const sampled = { counts, windowDays: analysis.windowDays };
+  const sampled = { counts, windowDays: analysis.windowDays, weighted: false };
   const headline = weighted.size > 0 ? await headlineSample(db, region, analysis).catch(() => sampled) : sampled;
   const sync: MetaSyncStatus = {
     region,
@@ -1402,6 +1418,7 @@ export async function rebuildRegionAnalytics(
     source: 'live-sqlite',
     matchesTotal: totals.matchesCount,
     windowDays: headline.windowDays,
+    weightedWindow: headline.weighted,
     lastError: null,
   };
 
@@ -1471,7 +1488,7 @@ export async function computeMetaSyncStatus(
   // A newer patch in the crawled games replaces the dataset's label (titles follow the live game)
   adoptObservedPatch(latestPatch);
 
-  const { counts, windowDays } = headline;
+  const { counts, windowDays, weighted: weightedWindow } = headline;
   const hasData = counts.matchesCount > 0;
   const status: MetaSyncStatus = {
     region,
@@ -1484,6 +1501,7 @@ export async function computeMetaSyncStatus(
     source: hasData ? 'live-sqlite' : 'bootstrap',
     matchesTotal: totals.matchesCount,
     windowDays,
+    weightedWindow,
     ladderPlayers,
     lastError: stateRow?.last_error || null,
     topRankLevel: seasonTopRankLevel(seasonTiers),

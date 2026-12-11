@@ -147,6 +147,8 @@ export interface SeoSyncInfo {
   lastSyncAt: string | null;
   /** Days the analysed window covers (null = whole set) */
   windowDays?: number | null;
+  /** windowDays is the tier list's recency-weighted window */
+  weightedWindow?: boolean;
   /** Ladder players the crawler follows */
   ladderPlayers?: number;
   /**
@@ -607,7 +609,7 @@ function webApplicationJsonLd(
 /**
  * Stats behind the tier list / explorer, described as a Dataset (freshness via dateModified).
  * `withSample` adds the match count and window of `sync`, which is the tier list's headline sample (the
- * recency-weighted 21 days). The explorer's rows come from a capped, unweighted sample of the analysis
+ * recency-weighted 7 days). The explorer's rows come from a capped, unweighted sample of the analysis
  * window's newest boards (meta-engine computeEntityStats), so it leaves the sample out instead of
  * claiming that one.
  */
@@ -653,7 +655,7 @@ function datasetJsonLd(lang: SiteLang, origin: string, url: string, sync: SeoSyn
  * left out when its numbers are missing.
  */
 function datasetSample(lang: SiteLang, sync: SeoSyncInfo | null | undefined): Record<string, string> {
-  const sample = sampleSentence(lang === 'vi' ? 'vi' : 'en', sync?.matchesSampled, sync?.windowDays, sync?.region);
+  const sample = sampleSentence(lang === 'vi' ? 'vi' : 'en', sync?.matchesSampled, sync?.windowDays, sync?.region, sync?.weightedWindow);
   if (!sample) return {};
   const out: Record<string, string> = {
     measurementTechnique:
@@ -711,7 +713,7 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
       : `Numbers come from ranked games of every rank (Iron to Challenger) via the Riot Games API, with new games fetched every ${CRAWL_INTERVAL_MINUTES} minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
   );
   // The PBE preview has no ranked sample: matchesSampled is 0 there, so the sentence is left out
-  const sample = sampleSentence(lang, sync?.matchesSampled, sync?.windowDays, sync?.region);
+  const sample = sampleSentence(lang, sync?.matchesSampled, sync?.windowDays, sync?.region, sync?.weightedWindow);
   if (sample) parts.push(sample);
   const links: Array<[string, string]> = [
     [buildSitePath({ lang, tab: 'comps', detail: null, set19: true }).pathname, vi ? `ĐTCL Mùa ${SET_NUMBER}: mở khóa tướng, tộc hệ` : `TFT Set ${SET_NUMBER}: unlocks and traits`],
@@ -1314,6 +1316,7 @@ function buildFaqPage(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | nul
     patch: PATCH,
     matchesSampled: sync?.matchesSampled,
     windowDays: sync?.windowDays,
+    weightedWindow: sync?.weightedWindow,
     ladderPlayers: sync?.ladderPlayers,
     region: sync?.region,
     lastSyncAt: sync?.lastSyncAt,
@@ -2309,7 +2312,7 @@ export function buildLlmsTxt(
   const comps = rankComps(liveComps && liveComps.length > 0 ? liveComps : META_COMPS).slice(0, 10);
   const updated = sync?.lastSyncAt ? new Date(sync.lastSyncAt).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
   // "Based on 127,310 ranked matches from the last 7 days." (absent while the numbers are unknown)
-  const sample = sampleSentence('en', sync?.matchesSampled, sync?.windowDays, sync?.region);
+  const sample = sampleSentence('en', sync?.matchesSampled, sync?.windowDays, sync?.region, sync?.weightedWindow);
   const vi = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'vi' }).pathname;
   const en = (route: Omit<SiteRoute, 'lang'>) => origin + buildSitePath({ ...route, lang: 'en' }).pathname;
   const hubLabel: Record<(typeof ENTITY_HUBS)[number], string> = {

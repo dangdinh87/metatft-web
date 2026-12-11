@@ -45,6 +45,18 @@ const OPTION_LIST_CAP = 8;
 export const UNIT_MIN_BOARDS = 15;
 
 /**
+ * Boards that finished building the comp: its main carry holds three items. A cluster also holds boards
+ * knocked out half-built and boards that only resembled the comp, and those hide real core units
+ * (12/12/2026, Beach Pop Ashe: Lulu on 62% of the cluster read "flex", on 89% of the boards with a built
+ * Ashe). Without a carry, or with fewer than `minGames` finished boards, every board.
+ */
+export function finishedBoards<B extends SignalBoard>(boards: B[], mainCarry: string | undefined, minGames: number): B[] {
+  if (!mainCarry) return boards;
+  const done = boards.filter((b) => b.units.some((u) => u.champId === mainCarry && u.items.length >= 3));
+  return done.length >= minGames ? done : boards;
+}
+
+/**
  * Share of the comp's boards each unit appears on, split into core (>= 80%), flex (30-80%) and options
  * (10-30%), each with the comp's avg place on the boards that field the unit and its difference from the
  * comp's avg place (the "unit options with delta" of the big sites).

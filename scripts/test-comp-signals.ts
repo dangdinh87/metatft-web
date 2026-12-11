@@ -125,7 +125,7 @@ test('item boosts: shrunk gain → tier steps, capped at S, two steps need enoug
   assert.deepEqual(compItemBoosts({ ...comp, tier: 'S' } as MetaComp), []);
 });
 
-import { computeUnitPresence as presenceWithPlaces } from '../src/lib/clustering/comp-signals';
+import { computeUnitPresence as presenceWithPlaces, finishedBoards } from '../src/lib/clustering/comp-signals';
 import { champById } from '../src/data/gameData';
 
 test('unit presence: avg place with the unit and its difference from the comp average', () => {
@@ -260,4 +260,21 @@ test('item deltas: rows from fewer than ITEM_DELTA_MIN_GAMES boards never make t
   const { lift, drag } = splitItemDeltas(rows);
   assert.deepEqual(lift.map((r) => r.itemId), ['TFT_Item_JeweledGauntlet', 'TFT_Item_FrozenHeart']);
   assert.deepEqual(drag.map((r) => r.itemId), ['TFT_Item_InfinityEdge']);
+});
+
+test('core / flex is read on boards whose main carry is built; too few of them: every board', () => {
+  const [ASHE, LULU, TARIC, ZOE] = [...champById.keys()].slice(0, 4);
+  const u = (champId: string, items = 0) => ({ champId, stars: 2, items: Array.from({ length: items }, (_, i) => `I${i}`) }) as never;
+  // 30 built boards (Ashe 3 items) all with Lulu; 20 half-built or look-alike boards without Lulu
+  const built = Array.from({ length: 30 }, () => ({ placement: 3, level: 8, patch: null, units: [u(ASHE, 3), u(LULU, 3), u(TARIC)] }));
+  const other = Array.from({ length: 20 }, () => ({ placement: 7, level: 7, patch: null, units: [u(ASHE, 1), u(TARIC), u(ZOE)] }));
+  const boards = [...built, ...other];
+  // On every board Lulu is on 60% → flex; on the built boards 100% → core
+  assert.ok(presenceWithPlaces(boards, 20)!.flex.some((x) => x.champId === LULU));
+  const done = finishedBoards(boards, ASHE, 20);
+  assert.equal(done.length, 30);
+  assert.ok(presenceWithPlaces(done, 20)!.core.some((x) => x.champId === LULU));
+  // Not enough built boards, or no carry: every board
+  assert.equal(finishedBoards(boards, ASHE, 31).length, 50);
+  assert.equal(finishedBoards(boards, undefined, 20).length, 50);
 });

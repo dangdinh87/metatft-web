@@ -302,6 +302,7 @@ async function loadSeoContextUncached(env: WorkerEnv): Promise<SeoContext> {
           matchesSampled: sync.matchesSampled,
           lastSyncAt: sync.lastSyncAt,
           windowDays: sync.windowDays ?? null,
+          weightedWindow: sync.weightedWindow,
           ladderPlayers: sync.ladderPlayers,
           // Pages name the server their numbers come from ('(máy chủ VN2)', sample sentence)
           region: SSR_STATS_REGION,
