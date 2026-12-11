@@ -1,7 +1,7 @@
 /** Tier change log, "Đồ đang có" fit levels and "+N bậc" item boosts (pure). Run: npm run test:comp-signals */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTierChangeLog } from '../src/lib/stats/tier-history';
+import { buildTierChangeLog, tierMovesFromHistory } from '../src/lib/stats/tier-history';
 import {
   compItemBoosts,
   compItemUsage,
@@ -32,6 +32,30 @@ test('change log: up, down, new, gone per snapshot day, newest first, quiet days
   assert.equal(d.avgFrom, null);
   assert.equal(d.name, ''); // no stored name: the page fills it
   assert.deepEqual(buildTierChangeLog(null), []);
+});
+
+test('tier arrows = the newest change-log entry, shown only while the live tier still matches it', () => {
+  // VN2 12/12/2026 02:52 (before the 06:00 snapshot): the log said Zeri A→S, Xayah Leona B→A, Jhin S+→S,
+  // but the list showed Zeri ↓ (back to A) and no arrow on the others
+  const history = {
+    days: {
+      '2026-12-09': { zeri: 'S', leona: 'C', jhin: 'S+' },
+      '2026-12-10': { zeri: 'A', leona: 'B', jhin: 'S+', gone: 'B' },
+      '2026-12-11': { zeri: 'S', leona: 'A', jhin: 'S', fresh: 'C' },
+    },
+  } as Parameters<typeof tierMovesFromHistory>[0];
+  const live = [
+    { id: 'zeri', tier: 'A' },
+    { id: 'leona', tier: 'A' },
+    { id: 'jhin', tier: 'S' },
+    { id: 'fresh', tier: 'C' },
+    { id: 'other', tier: 'B' },
+  ] as unknown as MetaComp[];
+  const moves = Object.fromEntries(tierMovesFromHistory(history, live).map((c) => [c.id, c.tierMove ?? null]));
+  assert.deepEqual(moves, { zeri: null, leona: 'up', jhin: 'down', fresh: null, other: null });
+  // One snapshot (or none): nothing to compare
+  assert.equal(tierMovesFromHistory({ days: { '2026-12-11': { jhin: 'S' } } }, live)[2].tierMove, undefined);
+  assert.equal(tierMovesFromHistory(null, live)[1].tierMove, undefined);
 });
 
 const use = (share: number, placeDelta = 0): ItemUse => ({ share, avgPlace: 4 + placeDelta, placeDelta, games: 100 });

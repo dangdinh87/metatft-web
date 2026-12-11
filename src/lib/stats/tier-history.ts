@@ -2,9 +2,9 @@
  * Comp tier moves ("lên / xuống bậc so với hôm qua").
  *
  * Once a day (06:00 VN, with the S+ job) each server's default tier list is snapshotted into one
- * api_snapshots row per server (comp id → tier, last HISTORY_DAYS days). Reads compare the live tier with
- * the newest snapshot from an earlier Vietnam day (only the direction is shown). Cost: 7 rows written a
- * day; reads are cached.
+ * api_snapshots row per server (comp id → tier, last HISTORY_DAYS days). The arrows on the list are the
+ * newest change-log entry (newest snapshot vs the one before), see tierMovesFromHistory. Cost: 7 rows
+ * written a day; reads are cached.
  *
  * The same history feeds the tier list's change log ("Nhật ký tier list"): what moved between two
  * consecutive snapshots, with the average placement and names saved alongside (older rows have only tiers).
@@ -16,7 +16,7 @@ import type { MetaComp, TierRank } from '../../types/tft';
 const HISTORY_DAYS = 30;
 const READ_CACHE_MS = 10 * 60_000;
 
-interface TierHistory {
+export interface TierHistory {
   /** Vietnam calendar day (YYYY-MM-DD) → comp id → tier */
   days: Record<string, Record<string, TierRank>>;
   /** Same days → comp id → average placement that day (snapshots from the change-log release on) */
@@ -65,22 +65,33 @@ async function readTierHistory(db: DbAdapter, region: string, nowMs: number): Pr
 const TIER_ORDER: Record<string, number> = { 'S+': 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
 
 /**
- * Mark comps whose tier rose or fell since the newest snapshot of an earlier Vietnam day
- * (tierMove = 'up' | 'down'). New comps and unchanged ones get nothing; no snapshot yet → unchanged.
+ * Mark comps that rose or fell in the newest change-log entry (tierMove = 'up' | 'down'): the newest daily
+ * snapshot against the one before it, so the main list and "Nhật ký tier list" always say the same thing.
+ * The arrow only shows while the live tier still equals that snapshot's tier: a comp logged "A → S" this
+ * morning that has slipped back to A gets no arrow (it is in tomorrow's log instead).
+ *
+ * Before 11/12/2026 the arrow compared the live tier with the newest snapshot of an earlier Vietnam day:
+ * between midnight and the 06:00 snapshot that baseline was the very snapshot holding the logged moves,
+ * so every arrow of the log vanished and only intraday drift showed (Zeri ↓ while the log said A → S).
  */
-export async function applyTierMoves(db: DbAdapter, region: string, comps: MetaComp[], nowMs = Date.now()): Promise<MetaComp[]> {
-  const history = await readTierHistory(db, region, nowMs).catch(() => null);
+export function tierMovesFromHistory(history: TierHistory | null, comps: MetaComp[]): MetaComp[] {
   if (!history) return comps;
-  const today = vnDay(nowMs);
-  const prevDay = Object.keys(history.days).filter((d) => d < today).sort().pop();
-  if (!prevDay) return comps;
-  const prev = history.days[prevDay];
+  const days = Object.keys(history.days).sort();
+  if (days.length < 2) return comps;
+  const latest = history.days[days[days.length - 1]];
+  const before = history.days[days[days.length - 2]];
   return comps.map((c) => {
-    const before = prev[c.id];
-    if (!before || before === c.tier) return c;
-    const delta = (TIER_ORDER[before] ?? 3) - (TIER_ORDER[c.tier] ?? 3);
+    const was = before[c.id];
+    const now = latest[c.id];
+    if (!was || !now || was === now || now !== c.tier) return c;
+    const delta = (TIER_ORDER[was] ?? 3) - (TIER_ORDER[now] ?? 3);
     return delta === 0 ? c : { ...c, tierMove: delta > 0 ? ('up' as const) : ('down' as const) };
   });
+}
+
+export async function applyTierMoves(db: DbAdapter, region: string, comps: MetaComp[], nowMs = Date.now()): Promise<MetaComp[]> {
+  const history = await readTierHistory(db, region, nowMs).catch(() => null);
+  return tierMovesFromHistory(history, comps);
 }
 
 /* ---------------- Change log ---------------- */

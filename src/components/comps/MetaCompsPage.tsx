@@ -50,7 +50,6 @@ import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
 import { CompPeekTrigger } from './comp-peek-card';
-import { TierChangeLog } from './tier-change-log';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
@@ -1493,9 +1492,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           <span className="shrink-0 text-[13px] font-semibold text-[#C9CDD4] group-hover:text-white">{tx('View', 'Xem')} →</span>
         </a>
       )}
-
-      {/* What moved on the tier list each morning (daily snapshots) */}
-      {ACTIVE_SET.status === 'live' && <TierChangeLog region={region} comps={comps} />}
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {overlayPortal}
