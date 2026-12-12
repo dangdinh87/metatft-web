@@ -8,7 +8,7 @@
  * The other sites' consensus is the same in every bracket, so it is not checked again.
  */
 import type { MetaComp } from '../../types/tft';
-import { SPLUS_RULES, tooRareForTopTier } from './consensus-splus-scoring';
+import { SPLUS_RULES } from './consensus-splus-scoring';
 
 type SplusNumbers = Pick<MetaComp, 'gamesSampled' | 'avgPlace' | 'top4Rate' | 'lowSample'>;
 
@@ -23,19 +23,12 @@ export function passesSplusNumbers(c: SplusNumbers): boolean {
   return ours >= R.minOurs;
 }
 
-/**
- * Today's picks that hold S+ in this list: those present whose numbers here pass the S+ rules and that are
- * played on enough boards here (tooRareForTopTier, with the other sites' high votes as for S / A)
- */
-export function bracketSplusPicks(
-  comps: readonly MetaComp[],
-  picks: readonly string[],
-  highVotes: Readonly<Record<string, number>> = {}
-): string[] {
+/** Today's picks that hold S+ in this list: those present whose numbers here pass the S+ rules */
+export function bracketSplusPicks(comps: readonly MetaComp[], picks: readonly string[]): string[] {
   if (picks.length === 0) return [];
   const byId = new Map(comps.map((c) => [c.id, c]));
   return picks.filter((id) => {
     const c = byId.get(id);
-    return Boolean(c && passesSplusNumbers(c) && !tooRareForTopTier(c.pickRate, highVotes[id] ?? 0));
+    return Boolean(c && passesSplusNumbers(c));
   });
 }

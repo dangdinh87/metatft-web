@@ -5,7 +5,7 @@
  *   consensus = mean of every reachable source's tier score for the comp (0 when a source doesn't list it)
  *   combined  = 0.5 × ours + 0.5 × consensus
  *
- * A comp becomes S+ when it has a trusted sample, enough boards (not tooRareForTopTier), top-4 ≥ 55%, ours ≥ 0.4, consensus ≥ 0.4 and
+ * A comp becomes S+ when it has a trusted sample, top-4 ≥ 55%, ours ≥ 0.4, consensus ≥ 0.4 and
  * combined ≥ ENTER; one that was S+
  * yesterday stays while combined ≥ STAY (no daily flicker). At most MAX_PICKS. Owner-curated comps are
  * S+ regardless and are not counted here.
@@ -29,28 +29,6 @@ export const SPLUS_RULES = {
   /** …and that is ≥ this share of the smaller lineup */
   minOverlap: 0.6,
 } as const;
-
-export const RARE_TIER_RULES = {
-  /** % of boards a comp needs to hold S, A or S+ on its own */
-  minPick: 1,
-  /** …or this much with other sites backing it */
-  minPickWithBacking: 0.5,
-  /** Sites that must rank it A or better (vote score ≥ 0.6) */
-  minHighVotes: 2,
-} as const;
-
-/**
- * A comp on too few boards to hold S, A or S+: its average placement is flattering, since only players
- * already winning get to finish its board. Same rule for every top tier (12/12/2026: Phi Thường
- * Malzahar, 0.29% of boards at 3.05, was today's first S+ pick and pushed Pentakill Rock Kayle, 6.7%,
- * out of the three S+ slots, while capRareTopTiers already kept it from S and A).
- */
-export function tooRareForTopTier(pickRate: number | undefined, highVotes: number): boolean {
-  const R = RARE_TIER_RULES;
-  const pick = pickRate ?? 0;
-  if (pick >= R.minPick) return false;
-  return !(pick >= R.minPickWithBacking && highVotes >= R.minHighVotes);
-}
 
 export interface SplusCandidate {
   id: string;
@@ -157,9 +135,7 @@ export function scoreSplus(
       const consensus = live.length > 0 ? live.reduce((s, src) => s + (v[src.source]?.score ?? 0), 0) / live.length : 0;
       const combined = 0.5 * ours + 0.5 * consensus;
       let reason: string | undefined;
-      const high = Object.values(v).filter((x) => (x?.score ?? 0) >= 0.6).length;
       if (c.lowSample || n < R.minGames) reason = 'ít trận';
-      else if (tooRareForTopTier(c.pickRate, high)) reason = 'ít người chơi';
       else if (c.top4Rate < R.minTop4) reason = 'top 4 thấp';
       else if (ours < R.minOurs) reason = 'số liệu mình chưa đủ mạnh';
       else if (consensus < R.minConsensus) reason = 'nguồn khác chưa đồng thuận';

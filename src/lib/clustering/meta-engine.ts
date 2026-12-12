@@ -1549,7 +1549,7 @@ export async function getClusteredMetaComps(
   comps = merged === comps ? comps : disambiguateCompNames(merged);
   const nudged = capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes);
   // S+ is picked once a day on the GLOBAL numbers: every list keeps a pick only if its own numbers pass too
-  const picks = bracketSplusPicks(nudged, overlay.picks, overlay.highVotes);
+  const picks = bracketSplusPicks(nudged, overlay.picks);
   // The S ≥ 100 / A ≥ 40 games floors over the finished tiers (weighting, merging and the site nudge set
   // tiers without them). fillTopTier only lifts comps with ≥ 100 games, so the floors still hold after it.
   comps = fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), (c) => tierPlacement(c, overlay.consensus))

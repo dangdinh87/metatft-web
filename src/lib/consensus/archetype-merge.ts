@@ -26,7 +26,7 @@
  */
 import type { MetaComp, TierRank } from '../../types/tft';
 import { rankCarries } from '../clustering/comp-real-carry';
-import { compTokens, lineupOverlap, RARE_TIER_RULES, tooRareForTopTier } from './consensus-splus-scoring';
+import { compTokens, lineupOverlap } from './consensus-splus-scoring';
 
 /** One external archetype (an Academy comp): its title (debugging only) and champion tokens */
 export interface ArchetypeFrame {
@@ -34,7 +34,14 @@ export interface ArchetypeFrame {
   units: string[];
 }
 
-export { RARE_TIER_RULES };
+export const RARE_TIER_RULES = {
+  /** % of boards a comp needs to hold S or A on its own */
+  minPick: 1,
+  /** …or this much with other sites backing it */
+  minPickWithBacking: 0.5,
+  /** Sites that must rank it A or better (vote score ≥ 0.6) */
+  minHighVotes: 2,
+} as const;
 
 /**
  * A variant whose average placement is more than this away from the home comp's (either way) is not folded
@@ -150,9 +157,13 @@ export function mergeArchetypeVariants(
 }
 
 export function capRareTopTiers(comps: MetaComp[], highVotes: Readonly<Record<string, number>> | undefined): MetaComp[] {
+  const R = RARE_TIER_RULES;
   return comps.map((c) => {
     if ((c.tier !== 'S' && c.tier !== 'A') || c.curated || c.consensusPick) return c;
-    return tooRareForTopTier(c.pickRate, highVotes?.[c.id] ?? 0) ? { ...c, tier: 'B' as const } : c;
+    const pick = c.pickRate ?? 0;
+    if (pick >= R.minPick) return c;
+    if (pick >= R.minPickWithBacking && (highVotes?.[c.id] ?? 0) >= R.minHighVotes) return c;
+    return { ...c, tier: 'B' as const };
   });
 }
 
