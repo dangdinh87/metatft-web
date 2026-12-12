@@ -1535,7 +1535,7 @@ const COMP_ROW_GRID =
   // 566px (58px name cells bleed 3px past the first and last portrait); at 560 it scrolled and the edge fade
   // cut "Có thể thay" (Cổ Điển Jhin, 1200px page, 11/12/2026)
   'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(220px,260px)_minmax(572px,1fr)_auto] items-center gap-x-4 gap-y-2';
-const COMP_KPI_COLS = 'grid-cols-4 gap-x-2.5 sm:gap-x-4 xl:grid-cols-[repeat(4,56px)] xl:gap-x-2';
+const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-5 xl:grid-cols-[repeat(4,62px)] xl:gap-x-2.5';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 /** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
 const DIM_WHEN_OTHER_OPEN =
@@ -1788,28 +1788,64 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           {/* Hidden, not removed, on xl when an owner-picked comp has no reliable sample: it still holds the third
               column's width so the lineup lines up with other rows. Below xl it collapses with the buttons. */}
           {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist */}
-          <dl
+          <div
             aria-hidden={showKpis ? undefined : true}
             className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num ${showKpis ? '' : 'invisible max-xl:hidden'}`}
             title={observed ? undefined : tx('Waiting for ranked games this set', 'Đang chờ trận rank mùa này')}
           >
             {[
-              { k: tx('Avg', 'TB'), v: observed ? comp.avgPlace.toFixed(2) : '—', color: avgPlaceColor, bold: true },
-              { k: tx('Pick', 'TL chọn'), v: observed ? `${comp.pickRate.toFixed(1)}%` : '—' },
-              { k: tx('Win', 'Top 1'), v: observed ? `${comp.winRate.toFixed(1)}%` : '—' },
-              { k: 'Top 4', v: observed ? `${comp.top4Rate.toFixed(1)}%` : '—' },
+              {
+                k: tx('Avg', 'TB'),
+                v: observed ? comp.avgPlace.toFixed(2) : '—',
+                color: avgPlaceColor,
+                bold: true,
+                hint: tx('Average placement', 'Hạng trung bình'),
+                why: tx(
+                  'Average finishing place with this comp, from 1 (first) to 8 (last). Lower is better; 4.5 is an average game.',
+                  'Hạng trung bình khi kết thúc trận với đội này, từ 1 (nhất) tới 8 (bét). Càng thấp càng tốt; 4.5 là mức trung bình.'
+                ),
+              },
+              {
+                k: tx('Pick', 'TL chọn'),
+                v: observed ? `${comp.pickRate.toFixed(1)}%` : '—',
+                hint: tx('Pick rate', 'Tỉ lệ chọn'),
+                why: tx(
+                  'Share of players who play this comp. High means many players go for it, so its champions get contested.',
+                  'Phần trăm người chơi chọn đội này. Càng cao càng nhiều người chơi, dễ bị tranh tướng.'
+                ),
+              },
+              {
+                k: tx('Win', 'Top 1'),
+                v: observed ? `${comp.winRate.toFixed(1)}%` : '—',
+                hint: tx('Win rate', 'Tỉ lệ về nhất'),
+                why: tx('Share of games this comp finishes first.', 'Phần trăm số ván đội này về nhất.'),
+              },
+              {
+                k: 'Top 4',
+                v: observed ? `${comp.top4Rate.toFixed(1)}%` : '—',
+                hint: tx('Top 4 rate', 'Tỉ lệ Top 4'),
+                why: tx(
+                  'Share of games this comp finishes in the top 4, the places that gain rank points.',
+                  'Phần trăm số ván đội này lọt Top 4, tức là được cộng điểm rank.'
+                ),
+              },
             ].map((m) => (
               <div key={m.k} className="xl:text-right">
-                <dt className="text-[11px] text-[#8B919C] font-sans whitespace-nowrap">{m.k}</dt>
-                <dd
-                  className={`text-[14px] leading-tight ${m.bold ? 'font-bold' : 'font-semibold text-[#E5E7EB]'}`}
-                  style={m.color ? { color: m.color } : undefined}
-                >
-                  {m.v}
-                </dd>
+                {/* Hover (or tap) a number for what it means (owner 12/12/2026: "giải thích nó là gì") */}
+                <HintTooltip label={m.hint} description={m.why}>
+                  <span className="block cursor-help">
+                    <span className="block text-[12px] text-[#8B919C] font-sans whitespace-nowrap">{m.k}</span>
+                    <span
+                      className={`block leading-tight ${m.bold ? 'text-[19px] font-bold' : 'text-[17px] font-semibold text-[#E5E7EB]'}`}
+                      style={m.color ? { color: m.color } : undefined}
+                    >
+                      {m.v}
+                    </span>
+                  </span>
+                </HintTooltip>
               </div>
             ))}
-          </dl>
+          </div>
 
           <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${like ? '' : COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {like && (
