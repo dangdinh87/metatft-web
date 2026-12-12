@@ -689,12 +689,15 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           const fitDiff = itemFitRank(itemFitById.get(b.id)) - itemFitRank(itemFitById.get(a.id));
           if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
         }
-        // Owner-picked (S+) comps come right after the user's own pins, whatever the sort column,
-        // then today's S+ picks (daily consensus job)
-        const curatedDiff = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
-        if (curatedDiff !== 0) return curatedDiff;
-        const pickDiff = (b.consensusPick ? 1 : 0) - (a.consensusPick ? 1 : 0);
-        if (pickDiff !== 0) return pickDiff;
+        // Sorted by tier: owner-picked (S+) comps come right after the user's own pins, then today's S+ picks
+        // (daily consensus job). Any other column is that column alone (owner 12/12/2026: "sao sort s+ luôn ở
+        // trên" — sorted by avg place, a 4.07 S+ sat above a 3.83 B)
+        if (effectiveSort === 'tier') {
+          const curatedDiff = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
+          if (curatedDiff !== 0) return curatedDiff;
+          const pickDiff = (b.consensusPick ? 1 : 0) - (a.consensusPick ? 1 : 0);
+          if (pickDiff !== 0) return pickDiff;
+        }
         if (terms.length > 0) {
           const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms);
           const nameDiff = nameHits(b.id) - nameHits(a.id);
