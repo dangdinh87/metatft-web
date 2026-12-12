@@ -86,7 +86,7 @@ export const CRAWL_INTERVAL_MINUTES = 10;
  * The headline numbers' half-life (HALF_LIFE_DAYS in src/lib/stats/comp-day-aggregates.ts, not imported:
  * this module ships to the browser), quoted in the sample sentence of the weighted window.
  */
-const WEIGHT_HALF_LIFE_DAYS = 1.5;
+const WEIGHT_HALF_LIFE_DAYS = 1;
 
 /**
  * "Based on 127,310 ranked matches from the last 7 days": the total sample behind the numbers, the
@@ -109,13 +109,13 @@ export function sampleSentence(
   if (lang === 'vi') {
     const where = region ? (region === 'GLOBAL' ? ' trên mọi máy chủ' : ` ở máy chủ ${region}`) : '';
     const weight = weighted
-      ? `, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi ${String(WEIGHT_HALF_LIFE_DAYS).replace('.', ',')} ngày, trận trước bản cân bằng gần nhất chỉ tính 1/4)`
+      ? `, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi ${WEIGHT_HALF_LIFE_DAYS === 1 ? 'ngày' : `${String(WEIGHT_HALF_LIFE_DAYS).replace('.', ',')} ngày`}, trận trước bản cân bằng gần nhất chỉ tính 1/4)`
       : '';
     return `Dựa trên ${n} trận xếp hạng${where}${days ? ` trong ${days} ngày gần nhất` : ''}${weight}.`;
   }
   const where = region ? (region === 'GLOBAL' ? ' across all servers' : ` on the ${region} server`) : '';
   const weight = weighted
-    ? `, newer games counting for more (the weight halves every ${WEIGHT_HALF_LIFE_DAYS} days, and games before the latest balance mid-patch count for a quarter)`
+    ? `, newer games counting for more (the weight halves every ${WEIGHT_HALF_LIFE_DAYS === 1 ? 'day' : `${WEIGHT_HALF_LIFE_DAYS} days`}, and games before the latest balance mid-patch count for a quarter)`
     : '';
   return `Based on ${n} ranked matches${where}${days ? ` from the last ${days} days` : ''}${weight}.`;
 }

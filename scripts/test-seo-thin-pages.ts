@@ -473,12 +473,12 @@ test('server news: foreign hubs list readable articles only; dates and official 
 
 test('the weighted window says newer games and post-balance-patch games count for more (P2-3)', () => {
   assert.equal(
-    sampleSentence('vi', 412_000, 7, 'VN2', true),
-    'Dựa trên 412.000 trận xếp hạng ở máy chủ VN2 trong 7 ngày gần nhất, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi 1,5 ngày, trận trước bản cân bằng gần nhất chỉ tính 1/4).'
+    sampleSentence('vi', 412_000, 3, 'VN2', true),
+    'Dựa trên 412.000 trận xếp hạng ở máy chủ VN2 trong 3 ngày gần nhất, trận mới được tính nặng hơn (trọng số giảm một nửa sau mỗi ngày, trận trước bản cân bằng gần nhất chỉ tính 1/4).'
   );
   assert.match(
-    sampleSentence('en', 412_000, 7, undefined, true),
-    /from the last 7 days, newer games counting for more \(the weight halves every 1\.5 days, and games before the latest balance mid-patch count for a quarter\)\.$/
+    sampleSentence('en', 412_000, 3, undefined, true),
+    /from the last 3 days, newer games counting for more \(the weight halves every day, and games before the latest balance mid-patch count for a quarter\)\.$/
   );
   // The 7-day board sample is not weighted: same day count, no weighting claim
   assert.doesNotMatch(sampleSentence('vi', 127_310, 7), /nặng hơn/);

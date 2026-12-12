@@ -406,8 +406,8 @@ export interface MetaSyncStatus {
   /** Ranked matches of the current set stored for this region (all time) — matchesSampled is the analysed window */
   matchesTotal?: number;
   /**
-   * Days behind the headline numbers (avg place, Top 4, tiers): 7 once the recency-weighted running
-   * totals have caught up (newer games weigh more: the weight halves every 1.5 days, games before the
+   * Days behind the headline numbers (avg place, Top 4, tiers): 3 once the recency-weighted running
+   * totals have caught up (newer games weigh more: the weight halves every day, games before the
    * latest balance mid-patch count a quarter), with matchesSampled the games of those days; before that
    * the 7-day board window. null = whole set (not enough recent matches yet). Detail blocks read a
    * smaller sample of recent boards (analysedBoards).

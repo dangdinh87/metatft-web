@@ -16,11 +16,12 @@ import { readApiSnapshotStrict } from '../db/api-snapshots';
 
 const DAY_MS = 86_400_000;
 /**
- * A game's weight halves every this many days. 12/12/2026 (Định: "càng gần điểm càng cao, update 1 phát là
- * đổi hẳn meta"): 3 → 1.5 and the window 21 → 7 days; on the stored days of 01–11/12 that moved no comp's
- * average by more than ~0.15 on its own, the mid-patch decay below is what follows a balance change.
+ * A game's weight halves every this many days: today 1, yesterday ½, the day before ¼, three days ago ⅛.
+ * 12/12/2026, Định: "càng gần điểm càng cao" then "ưu tiên data 3 ngày gần nhất" — 21 days / 3 → 7 / 1.5 →
+ * 3 days / 1. On the stored days of 01–11/12 the 3-day window still held ~736k boards (smallest listed
+ * comp ~770) and changed two base tiers against 7 / 1.5 (Beach Pop Ashe A → S, Heartsteel Ahri B → C).
  */
-export const HALF_LIFE_DAYS = 1.5;
+export const HALF_LIFE_DAYS = 1;
 /** ...and halves again for each patch it is behind the newest one seen */
 const PATCH_DECAY = 0.5;
 /**
@@ -29,8 +30,8 @@ const PATCH_DECAY = 0.5;
  * mid-patch: the days come from the Riot notes the news cron already reads (midpatchBalanceDays).
  */
 export const BALANCE_DECAY = 0.25;
-/** Days older than this (weight ≤ 0.5^(7/1.5) ≈ 4%) are not read at all. The headline tier-list numbers cover this many days. */
-export const MAX_AGE_DAYS = 7;
+/** Only games of the last this many days count (a day's row by its midpoint). The headline tier-list numbers cover this many days. */
+export const MAX_AGE_DAYS = 3;
 /** Matches folded per call (boards read ≈ 8×) */
 const FOLD_BATCH = 800;
 /** D1 allows 100 bound parameters per statement */
@@ -253,6 +254,8 @@ export async function readWeightedCompStats(
   let totalW = 0;
   for (const r of rows) {
     const ageDays = Math.max(0, (nowMs - (Number(r.day) + 0.5) * DAY_MS) / DAY_MS);
+    // The SQL reads whole days back to today - MAX_AGE_DAYS; the oldest of them is past the window by now
+    if (ageDays > MAX_AGE_DAYS) continue;
     // Mid-patches land during their day: that day's rows already count as after it
     const balancesSince = balanceDays.filter((d) => Number(r.day) < d).length;
     const w =

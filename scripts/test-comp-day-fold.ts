@@ -188,3 +188,20 @@ test('balance mid-patch days come from balance mid-patch articles only, by the d
   ]);
   assert.deepEqual(days, [Date.UTC(2026, 11, 2) / DAY, Date.UTC(2026, 11, 8) / DAY]);
 });
+
+test('only the last MAX_AGE_DAYS count, newest weighing most (a day row by its midpoint)', async () => {
+  const db = new NodeSqliteAdapter(':memory:');
+  await db.ensureInitialized();
+  const evening = Date.UTC(2026, 11, 10, 18);
+  const today = Math.floor(evening / DAY);
+  const row = (day: number, hist: number[]) => ({
+    sql: `INSERT INTO comp_day_stats (region, set_number, day, patch, rank_level, cluster_id, games, p1, p2, p3, p4, p5, p6, p7, p8)
+          VALUES ('VN2', 19, ?, '19.1', 8, 'c', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    params: [day, hist.reduce((a, b) => a + b, 0), ...hist],
+  });
+  // 3 days back at 18:00 UTC: that day's midpoint is 3.25 days old → out; today's 1st places outweigh yesterday's 8th
+  await db.batch([row(today - 3, [0, 0, 0, 0, 0, 0, 0, 500]), row(today - 1, [0, 0, 0, 0, 0, 0, 0, 100]), row(today, [100, 0, 0, 0, 0, 0, 0, 0])]);
+  const c = (await readWeightedCompStats(db, 'VN2', 19, 1, evening)).get('c')!;
+  assert.equal(c.games, 200);
+  assert.ok(c.avgPlace < 4.5, `today counts more than yesterday: ${c.avgPlace}`);
+});
