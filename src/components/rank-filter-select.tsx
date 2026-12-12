@@ -5,7 +5,7 @@ import { RANK_LEVEL } from '../lib/rank-brackets';
 import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import { TftSelect } from './primitives/TftSelect';
 import {
-  AllRanksCrest,
+  DEFAULT_RANK_FLOOR,
   RANK_SELECT_OPTIONS,
   RankCrest,
   RankFilterIcon,
@@ -42,7 +42,7 @@ export interface RankFilterSelectProps {
   staleRanks?: ReadonlySet<string>;
 }
 
-/** RANK_LEVEL of the lowest tier in a picker bracket ("Diamond+" → Diamond); 0 for all ranks */
+/** RANK_LEVEL of the lowest tier in a picker bracket ("Diamond+" → Diamond); 0 for the default, never locked */
 function bracketLevel(rank: RankFilter): number {
   return RANK_LEVEL[rank] ?? 0;
 }
@@ -90,11 +90,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
           ),
           menuLabel: (
             <span className="inline-flex items-center gap-2.5">
-              {rank === 'AUTO' || rank === 'ALL' ? (
-                <AllRanksCrest className="w-5" />
-              ) : (
-                <RankCrest tier={rank} className="w-5 h-5" />
-              )}
+              <RankCrest tier={rank === 'AUTO' || rank === 'ALL' ? DEFAULT_RANK_FLOOR : rank} className="w-5 h-5" />
               <span>{label}</span>
               {isLocked && <span className="text-[12px] text-[#848B98]">{tx('none yet', 'chưa có')}</span>}
               {!isLocked && staleRanks?.has(rank) && (
@@ -104,7 +100,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
           ),
           disabled: isLocked,
           textLabel: label,
-          accent: RANK_ACCENT[rank] ?? '#D4A853',
+          accent: RANK_ACCENT[rank === 'AUTO' ? DEFAULT_RANK_FLOOR : rank] ?? '#D4A853',
         };
       })}
     />

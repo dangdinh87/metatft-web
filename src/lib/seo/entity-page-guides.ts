@@ -92,7 +92,7 @@ const VI: EntityPageGuide = {
       'Trang bị Ánh Sáng là bản nâng cấp của trang bị thường, chỉ có từ lõi hoặc phần thưởng đặc biệt. Chỉ số cao hơn hẳn bản thường, nên đặt lên chủ lực chính của đội hình.',
   },
   itemStats: (n, tier, avg, top4, win) =>
-    `Trong các trận xếp hạng gần đây (mọi rank), đội hình có tướng cầm ${n} đạt hạng trung bình ${avg}, tỉ lệ Top 4 ${top4}% và Top 1 ${win}%. Món này đang ở hạng ${tier} trong bảng thống kê trang bị.`,
+    `Trong các trận xếp hạng gần đây (Bạch Kim trở lên), đội hình có tướng cầm ${n} đạt hạng trung bình ${avg}, tỉ lệ Top 4 ${top4}% và Top 1 ${win}%. Món này đang ở hạng ${tier} trong bảng thống kê trang bị.`,
   itemVsAverage: (avg, mean) => {
     if (mean === undefined || !Number.isFinite(mean)) {
       return 'Bàn cờ trụ lâu thường hoàn thành nhiều trang bị hơn, nên gần như món nào cũng có hạng trung bình dưới mức 4.5 của một trận 8 người. Hãy so món này với các món khác trong bảng thống kê trang bị.';

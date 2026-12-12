@@ -65,10 +65,11 @@ async function readTierHistory(db: DbAdapter, region: string, nowMs: number): Pr
 const TIER_ORDER: Record<string, number> = { 'S+': 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
 
 /**
- * Mark comps that rose or fell in the newest change-log entry (tierMove = 'up' | 'down'): the newest daily
- * snapshot against the one before it, so the main list and "Nhật ký tier list" always say the same thing.
- * The arrow only shows while the live tier still equals that snapshot's tier: a comp logged "A → S" this
- * morning that has slipped back to A gets no arrow (it is in tomorrow's log instead).
+ * Mark comps that rose or fell (tierMove = 'up' | 'down'):
+ * - the live tier differs from the newest daily snapshot → arrow from that snapshot to the live tier
+ *   (owner 12/12/2026 18:10: Prodigy Malzahar B in the 06:00 snapshot, S+ live, no arrow: "tăng hạng mà ko
+ *   có mũi tên"; the change-log panel the old rule matched left the home page the same day);
+ * - otherwise the newest change-log entry: the newest snapshot against the one before it.
  *
  * Before 11/12/2026 the arrow compared the live tier with the newest snapshot of an earlier Vietnam day:
  * between midnight and the 06:00 snapshot that baseline was the very snapshot holding the logged moves,
@@ -81,9 +82,10 @@ export function tierMovesFromHistory(history: TierHistory | null, comps: MetaCom
   const latest = history.days[days[days.length - 1]];
   const before = history.days[days[days.length - 2]];
   return comps.map((c) => {
-    const was = before[c.id];
-    const now = latest[c.id];
-    if (!was || !now || was === now || now !== c.tier) return c;
+    const snap = latest[c.id];
+    // Moved since this morning's snapshot: that is the newer news
+    const [was, now] = snap && snap !== c.tier ? [snap, c.tier] : [before[c.id], snap];
+    if (!was || !now || was === now) return c;
     const delta = (TIER_ORDER[was] ?? 3) - (TIER_ORDER[now] ?? 3);
     return delta === 0 ? c : { ...c, tierMove: delta > 0 ? ('up' as const) : ('down' as const) };
   });

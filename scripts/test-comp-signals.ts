@@ -35,7 +35,7 @@ test('change log: up, down, new, gone per snapshot day, newest first, quiet days
   assert.deepEqual(buildTierChangeLog(null), []);
 });
 
-test('tier arrows = the newest change-log entry, shown only while the live tier still matches it', () => {
+test('tier arrows: live tier vs the newest snapshot first, else the newest change-log entry', () => {
   // VN2 12/12/2026 02:52 (before the 06:00 snapshot): the log said Zeri A→S, Xayah Leona B→A, Jhin S+→S,
   // but the list showed Zeri ↓ (back to A) and no arrow on the others
   const history = {
@@ -51,9 +51,14 @@ test('tier arrows = the newest change-log entry, shown only while the live tier 
     { id: 'jhin', tier: 'S' },
     { id: 'fresh', tier: 'C' },
     { id: 'other', tier: 'B' },
+    // VN2 12/12 18:10: Prodigy Malzahar B in the 06:00 snapshot, S+ live → up (it had no arrow)
+    { id: 'malz', tier: 'S+' },
   ] as unknown as MetaComp[];
+  history!.days['2026-12-10'].malz = 'S';
+  history!.days['2026-12-11'].malz = 'B';
   const moves = Object.fromEntries(tierMovesFromHistory(history, live).map((c) => [c.id, c.tierMove ?? null]));
-  assert.deepEqual(moves, { zeri: null, leona: 'up', jhin: 'down', fresh: null, other: null });
+  // zeri: logged A→S this morning, back to A live → down (today's move); not in the snapshot → no arrow
+  assert.deepEqual(moves, { zeri: 'down', leona: 'up', jhin: 'down', fresh: null, other: null, malz: 'up' });
   // One snapshot (or none): nothing to compare
   assert.equal(tierMovesFromHistory({ days: { '2026-12-11': { jhin: 'S' } } }, live)[2].tierMove, undefined);
   assert.equal(tierMovesFromHistory(null, live)[1].tierMove, undefined);

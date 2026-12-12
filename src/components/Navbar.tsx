@@ -25,7 +25,7 @@ import { useIsPhone } from '../lib/ui/use-is-phone';
 export type PageTab = 'comps' | 'explorer' | 'builder' | 'players' | 'database' | 'tools' | 'rollAcademy' | 'emblemLab';
 
 /**
- * Rank bracket in the URL (`?tier=`). AUTO = the default "all ranks" view (same data as ALL); every
+ * Rank bracket in the URL (`?tier=`). AUTO = the default Platinum+ view (same data as ALL); every
  * tier reads "<tier> and above" (see src/lib/rank-brackets.ts for the precomputed brackets).
  */
 export type RankFilter =
@@ -67,19 +67,23 @@ export const RANK_FILTER_OPTIONS: readonly RankFilter[] = [
   'ALL',
 ];
 
-/** What the rank selector offers, all ranks first (AUTO stands for "all ranks", the default) */
+/**
+ * What the rank selector offers. AUTO (the default) is Platinum+ since 12/12/2026 (owner: "rank chỉ lấy từ
+ * bạch kim trở lên"): listed last, as the widest bracket. Gold and below are gone.
+ */
 export const RANK_SELECT_OPTIONS: readonly RankFilter[] = [
-  'AUTO',
   'CHALLENGER',
   'GRANDMASTER',
   'MASTER',
   'DIAMOND',
   'EMERALD',
-  'PLATINUM',
-  'GOLD',
-  'SILVER',
-  'BRONZE',
+  'AUTO',
 ];
+
+/** URL values that now mean the default Platinum+ view */
+const DEFAULT_RANK_ALIASES = new Set(['AUTO', 'ALL', 'PLATINUM', 'GOLD', 'SILVER', 'BRONZE']);
+/** Ladder tier the default view starts at (its crest and "<tier>+" label) */
+export const DEFAULT_RANK_FLOOR = 'PLATINUM';
 
 /** Flag per site language (public/icons/flags, from flagcdn). Spain ships as a small PNG. */
 /** The "New" tag on the Roll Academy link hides itself after this UTC day. */
@@ -136,11 +140,11 @@ export const RegionFlag: React.FC<{ region: StatsRegion; className?: string }> =
 /** "Việt Nam (VN2)" → "Việt Nam": people know the country, not Riot's server code. */
 export const regionName = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
 
-/** Rank scope for subtitles: "all ranks", "Challenger", or "<tier>+". */
+/** Rank scope for subtitles: "Platinum+" (the default), "Challenger", or "<tier>+". */
 export function rankScopeLabel(rank: RankFilter | string | undefined, t: (key: string) => string): string {
   const key = String(rank || 'AUTO').toUpperCase();
-  if (key === 'AUTO' || key === 'ALL' || !(RANK_FILTER_OPTIONS as readonly string[]).includes(key)) {
-    return t('rank.ALL');
+  if (DEFAULT_RANK_ALIASES.has(key) || !(RANK_FILTER_OPTIONS as readonly string[]).includes(key)) {
+    return `${t(`rank.${DEFAULT_RANK_FLOOR}`)}+`;
   }
   // Challenger is the top of the ladder: "and above" adds nothing
   return key === 'CHALLENGER' ? t('rank.CHALLENGER') : `${t(`rank.${key}`)}+`;
@@ -156,24 +160,10 @@ export const RankCrest: React.FC<{ tier: string; className?: string }> = ({ tier
   />
 );
 
-/** "All ranks" mark: low, mid and top crests fanned together */
-export const AllRanksCrest: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <span className={`inline-flex items-center shrink-0 ${className}`} aria-hidden="true">
-    {['iron', 'gold', 'challenger'].map((tier, i) => (
-      <img
-        key={tier}
-        src={`/icons/ranks/${tier}.svg`}
-        alt=""
-        className={`w-3.5 h-3.5 object-contain ${i > 0 ? '-ml-1.5' : ''}`}
-        style={{ zIndex: i }}
-      />
-    ))}
-  </span>
-);
-
 /** Selector icon for a rank filter value */
-export const RankFilterIcon: React.FC<{ rank: RankFilter }> = ({ rank }) =>
-  rank === 'AUTO' || rank === 'ALL' ? <AllRanksCrest /> : <RankCrest tier={rank} className="w-4 h-4" />;
+export const RankFilterIcon: React.FC<{ rank: RankFilter }> = ({ rank }) => (
+  <RankCrest tier={DEFAULT_RANK_ALIASES.has(rank) ? DEFAULT_RANK_FLOOR : rank} className="w-4 h-4" />
+);
 
 
 
