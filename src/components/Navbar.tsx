@@ -39,6 +39,7 @@ export type RankFilter =
   | 'GOLD'
   | 'SILVER'
   | 'BRONZE'
+  | 'IRON'
   | 'ALL';
 
 /** GLOBAL (all servers pooled) is the default stats view; the rest are single servers */
@@ -64,12 +65,14 @@ export const RANK_FILTER_OPTIONS: readonly RankFilter[] = [
   'GOLD',
   'SILVER',
   'BRONZE',
+  'IRON',
   'ALL',
 ];
 
 /**
- * What the rank selector offers. AUTO (the default) is Platinum+ since 12/12/2026 (owner: "rank chỉ lấy từ
- * bạch kim trở lên"): listed last, as the widest bracket. Gold and below are gone.
+ * Rows of the rank selector, top to bottom: one tick box per ladder tier, ticked from the chosen floor up to
+ * Challenger (stats are "<tier> and above"). AUTO (the default since 12/12/2026, owner: "mặc định select từ bạch
+ * kim tới thách đấu") is the Platinum row; IRON ticks every row (= every rank).
  */
 export const RANK_SELECT_OPTIONS: readonly RankFilter[] = [
   'CHALLENGER',
@@ -78,10 +81,14 @@ export const RANK_SELECT_OPTIONS: readonly RankFilter[] = [
   'DIAMOND',
   'EMERALD',
   'AUTO',
+  'GOLD',
+  'SILVER',
+  'BRONZE',
+  'IRON',
 ];
 
-/** URL values that now mean the default Platinum+ view */
-const DEFAULT_RANK_ALIASES = new Set(['AUTO', 'ALL', 'PLATINUM', 'GOLD', 'SILVER', 'BRONZE']);
+/** URL values that mean the default Platinum+ view */
+const DEFAULT_RANK_ALIASES = new Set(['AUTO', 'ALL', 'PLATINUM']);
 /** Ladder tier the default view starts at (its crest and "<tier>+" label) */
 export const DEFAULT_RANK_FLOOR = 'PLATINUM';
 
@@ -140,12 +147,13 @@ export const RegionFlag: React.FC<{ region: StatsRegion; className?: string }> =
 /** "Việt Nam (VN2)" → "Việt Nam": people know the country, not Riot's server code. */
 export const regionName = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
 
-/** Rank scope for subtitles: "Platinum+" (the default), "Challenger", or "<tier>+". */
+/** Rank scope for subtitles: "Platinum+" (the default), "All ranks" (Iron), "Challenger", or "<tier>+". */
 export function rankScopeLabel(rank: RankFilter | string | undefined, t: (key: string) => string): string {
   const key = String(rank || 'AUTO').toUpperCase();
   if (DEFAULT_RANK_ALIASES.has(key) || !(RANK_FILTER_OPTIONS as readonly string[]).includes(key)) {
     return `${t(`rank.${DEFAULT_RANK_FLOOR}`)}+`;
   }
+  if (key === 'IRON') return t('rank.ALL');
   // Challenger is the top of the ladder: "and above" adds nothing
   return key === 'CHALLENGER' ? t('rank.CHALLENGER') : `${t(`rank.${key}`)}+`;
 }

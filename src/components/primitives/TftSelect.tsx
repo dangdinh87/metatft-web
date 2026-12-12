@@ -39,8 +39,53 @@ const SelectedCheck: React.FC<{ color: string }> = ({ color }) => (
   </svg>
 );
 
+/**
+ * Tick box of a row in a multi-select menu (`checked` prop). Always mounted, so ticking animates instead of
+ * popping: the fill fades in with a small press-back (scale 0.86 → 1), the mark draws its stroke. `delayMs`
+ * staggers rows that change together (a cascade down the list). Colour/transform only: no layout work.
+ */
+const TICK_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const TickBox: React.FC<{ on: boolean; color: string; delayMs?: number }> = ({ on, color, delayMs = 0 }) => (
+  <span
+    aria-hidden="true"
+    className="w-4 h-4 shrink-0 rounded-[4px] border flex items-center justify-center motion-reduce:!transition-none"
+    style={{
+      background: on ? color : 'transparent',
+      borderColor: on ? color : '#4B5160',
+      transform: on ? 'scale(1)' : 'scale(0.86)',
+      transition: `background-color 180ms ${TICK_EASE} ${delayMs}ms, border-color 180ms ${TICK_EASE} ${delayMs}ms, transform 260ms ${TICK_EASE} ${delayMs}ms`,
+    }}
+  >
+    <svg viewBox="0 0 16 16" className="w-3 h-3" fill="none" stroke="#15171C" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d="m3.5 8.5 3 3 6-7"
+        pathLength={1}
+        className="motion-reduce:!transition-none"
+        style={{
+          strokeDasharray: 1,
+          strokeDashoffset: on ? 0 : 1,
+          transition: `stroke-dashoffset ${on ? 220 : 120}ms ${TICK_EASE} ${on ? delayMs + 60 : delayMs}ms`,
+        }}
+      />
+    </svg>
+  </span>
+);
+
 export interface TftSelectProps<T extends string = string> {
   value: T;
+  /**
+   * Multi-select look: each row gets a tick box (ticked when this returns true) and the menu stays open
+   * after a pick. `onChange` still receives the clicked row; the caller decides what the ticks mean.
+   */
+  checked?: (value: T) => boolean;
+  /** Multi-select only: per-row delay (ms) of the tick animation, for a cascade when several rows change */
+  tickDelayMs?: (value: T) => number;
+  /** Pinned under the list inside the menu (e.g. an "Áp dụng" button); gets a function that closes the menu */
+  footer?: (close: () => void) => React.ReactNode;
+  /** Told when the menu opens or closes (any way: pick, outside click, Escape) */
+  onOpenChange?: (open: boolean) => void;
+  /** Taller menu for lists meant to show whole (default 320 px, still capped to the viewport) */
+  menuMaxHeight?: number;
   options: ReadonlyArray<TftSelectOption<T>>;
   onChange: (value: T) => void;
   /** Muted inline prefix rendered before the current label, e.g. "Sắp xếp theo:". */
@@ -77,6 +122,11 @@ export function TftSelect<T extends string = string>({
   value,
   options,
   onChange,
+  checked,
+  tickDelayMs,
+  footer,
+  onOpenChange,
+  menuMaxHeight = MENU_MAX_HEIGHT,
   prefix,
   leadingIcon,
   busy = false,
@@ -104,7 +154,7 @@ export function TftSelect<T extends string = string>({
     const rect = trigger.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
     const placement: MenuPosition['placement'] =
-      spaceBelow < Math.min(MENU_MAX_HEIGHT, options.length * 34 + 16) && rect.top > spaceBelow ? 'above' : 'below';
+      spaceBelow < Math.min(menuMaxHeight, options.length * 34 + 16) && rect.top > spaceBelow ? 'above' : 'below';
     const minWidth = Math.max(rect.width, menuMinWidth ?? 0);
     const left = align === 'end' ? rect.right - minWidth : rect.left;
     setPosition({
@@ -113,7 +163,7 @@ export function TftSelect<T extends string = string>({
       minWidth,
       placement,
     });
-  }, [align, menuMinWidth, options.length]);
+  }, [align, menuMaxHeight, menuMinWidth, options.length]);
 
   const openMenu = useCallback(() => {
     if (disabled) return;
@@ -121,6 +171,14 @@ export function TftSelect<T extends string = string>({
     setActiveIndex(Math.max(0, options.findIndex((o) => o.value === value)));
     setOpen(true);
   }, [computePosition, disabled, options, value]);
+
+  const openChangeRef = useRef(onOpenChange);
+  openChangeRef.current = onOpenChange;
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current !== open) openChangeRef.current?.(open);
+    wasOpen.current = open;
+  }, [open]);
 
   const closeMenu = useCallback((refocus = true) => {
     setOpen(false);
@@ -132,9 +190,9 @@ export function TftSelect<T extends string = string>({
       const opt = options[index];
       if (!opt || opt.disabled) return;
       onChange(opt.value);
-      closeMenu();
+      if (!checked) closeMenu();
     },
-    [closeMenu, onChange, options]
+    [checked, closeMenu, onChange, options]
   );
 
   // Keep the popover glued to its trigger while scrolling / resizing.
@@ -279,9 +337,6 @@ export function TftSelect<T extends string = string>({
             {open && position && (
               <motion.div
                 ref={menuRef}
-                id={listboxId}
-                role="listbox"
-                aria-label={ariaLabel}
                 // Blitz-like open: grows from the trigger edge with a strong ease-out; closes faster
                 initial={{ opacity: 0, y: position.placement === 'below' ? -6 : 6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
@@ -291,14 +346,25 @@ export function TftSelect<T extends string = string>({
                   top: position.top,
                   left: position.left,
                   minWidth: position.minWidth,
-                  maxHeight: MENU_MAX_HEIGHT,
+                  maxHeight: Math.min(
+                    menuMaxHeight,
+                    position.placement === 'below' ? window.innerHeight - position.top - 8 : position.top - 8
+                  ),
                   transformOrigin: position.placement === 'below' ? 'top' : 'bottom',
                   translate: position.placement === 'above' ? '0 -100%' : undefined,
                 }}
-                className="z-[200] overflow-y-auto overflow-x-hidden rounded-[10px] bg-[#1A1D24] p-1.5 space-y-0.5"
+                className="z-[200] flex flex-col overflow-hidden rounded-[10px] bg-[#1A1D24]"
               >
+                <div
+                  id={listboxId}
+                  role="listbox"
+                  aria-multiselectable={checked ? true : undefined}
+                  aria-label={ariaLabel}
+                  className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-1.5 space-y-0.5"
+                >
                 {options.map((opt, index) => {
-                  const isSelected = opt.value === value;
+                  const isTicked = checked ? checked(opt.value) : false;
+                  const isSelected = checked ? isTicked : opt.value === value;
                   const isActive = index === activeIndex;
                   const accent = opt.accent ?? DEFAULT_ACCENT;
                   return (
@@ -308,24 +374,39 @@ export function TftSelect<T extends string = string>({
                       data-index={index}
                       role="option"
                       aria-selected={isSelected}
+                      aria-checked={checked ? isTicked : undefined}
                       aria-disabled={opt.disabled || undefined}
                       onPointerEnter={() => !opt.disabled && setActiveIndex(index)}
                       onClick={() => commit(index)}
                       // Inset rounded pills (Blitz): selected = solid soft pill + check, hover = lighter pill
-                      className={`relative flex gap-2.5 px-2.5 rounded-[7px] text-[13px] cursor-pointer transition-colors duration-150 ${
-                        opt.description ? 'items-start py-2' : 'items-center h-9 whitespace-nowrap'
+                      className={`relative flex px-2.5 rounded-[7px] text-[13px] cursor-pointer transition-colors duration-150 ${
+                        checked ? 'gap-3' : 'gap-2.5'
+                      } ${
+                        opt.description ? 'items-start py-2' : checked ? 'items-center h-10 whitespace-nowrap' : 'items-center h-9 whitespace-nowrap'
                       } ${
                         opt.disabled
                           ? 'opacity-40 cursor-not-allowed'
-                          : isSelected
-                            ? 'bg-white/[0.08] text-white font-semibold'
-                            : isActive
-                              ? 'bg-white/[0.05] text-white'
-                              : 'text-[#C9CDD4]'
+                          : checked
+                            ? // Multi-select: the tick box carries the state; ticked rows only brighten their text (same
+                              // weight, so nothing reflows), hover keeps the lighter pill
+                              `${isActive ? 'bg-white/[0.05]' : ''} ${isTicked ? 'text-white' : 'text-[#9AA1AD]'}`
+                            : isSelected
+                              ? 'bg-white/[0.08] text-white font-semibold'
+                              : isActive
+                                ? 'bg-white/[0.05] text-white'
+                                : 'text-[#C9CDD4]'
                       }`}
+                      // Ticked text brightens on the same beat as its tick box in a cascade
+                      style={checked ? { transitionDelay: `${tickDelayMs?.(opt.value) ?? 0}ms` } : undefined}
                     >
+                      {checked && <TickBox on={isTicked} color={accent} delayMs={tickDelayMs?.(opt.value) ?? 0} />}
                       {opt.icon && (
-                        <span className={`shrink-0 flex items-center ${opt.description ? 'mt-px' : ''}`}>{opt.icon}</span>
+                        // Multi-select rows: the icon sits in a fixed square so labels start on one line
+                        <span
+                          className={`shrink-0 flex items-center ${checked ? 'w-6 h-6 justify-center' : ''} ${opt.description ? 'mt-px' : ''}`}
+                        >
+                          {opt.icon}
+                        </span>
                       )}
                       {opt.description ? (
                         <span className="flex-1 min-w-0">
@@ -337,10 +418,12 @@ export function TftSelect<T extends string = string>({
                       ) : (
                         <span className="flex-1 truncate">{opt.menuLabel ?? opt.label}</span>
                       )}
-                      {isSelected && !opt.disabled && <SelectedCheck color={accent} />}
+                      {isSelected && !checked && !opt.disabled && <SelectedCheck color={accent} />}
                     </div>
                   );
                 })}
+                </div>
+                {footer && <div className="shrink-0 border-t border-white/[0.06] p-2">{footer(() => closeMenu())}</div>}
               </motion.div>
             )}
           </AnimatePresence>,
