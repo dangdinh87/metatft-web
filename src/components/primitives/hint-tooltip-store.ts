@@ -1,0 +1,48 @@
+/**
+ * One hint tooltip for the whole page (owner 12/12/2026: "tìm thư viện làm mượt hơn, ý tôi animation").
+ * Every HintTooltip trigger reports here; a single layer (hint-tooltip-layer.tsx) draws the bubble, so moving
+ * from one trigger to the next glides the same bubble over with a spring instead of closing one and opening
+ * another. The layer mounts itself into document.body on first use (no provider to add in App).
+ */
+import type React from 'react';
+
+export interface HintState {
+  /** Which trigger owns the bubble (aria-describedby target id) */
+  id: string;
+  label: React.ReactNode;
+  description?: React.ReactNode;
+  /** Trigger box in viewport coordinates */
+  rect: DOMRect;
+}
+
+let current: HintState | null = null;
+const listeners = new Set<() => void>();
+let mounted = false;
+let mountLayer: (() => void) | null = null;
+
+export const hintStore = {
+  get: () => current,
+  subscribe(fn: () => void) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
+  show(next: HintState) {
+    if (!mounted && mountLayer) {
+      mounted = true;
+      mountLayer();
+    }
+    current = next;
+    listeners.forEach((fn) => fn());
+  },
+  /** Hide only if `id` still owns the bubble (a later trigger may have taken it over) */
+  hide(id?: string) {
+    if (!current || (id && current.id !== id)) return;
+    current = null;
+    listeners.forEach((fn) => fn());
+  },
+};
+
+/** Set by hint-tooltip-layer.tsx (kept apart so the store has no React DOM import) */
+export function registerHintLayerMount(fn: () => void) {
+  mountLayer = fn;
+}
