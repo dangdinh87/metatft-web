@@ -19,6 +19,8 @@ export interface ItemUse {
   avgPlace: number;
   placeDelta: number;
   games: number;
+  /** Units wearing it, most boards first (comp.itemDeltas[].holders; empty for the listed build) */
+  holders: string[];
 }
 
 const canon = (id: string) => resolveCanonicalItemId(id);
@@ -64,6 +66,7 @@ export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
         avgPlace: d.avgPlace,
         placeDelta: d.placeDelta,
         games: d.games,
+        holders: (d.holders ?? []).map((h) => h.champId),
       });
     }
     return out;
@@ -71,7 +74,7 @@ export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
   for (const u of comp.units) {
     for (const raw of u.items) {
       const id = canon(raw);
-      if (!out.has(id)) out.set(id, { share: LISTED_BUILD_SHARE, avgPlace: comp.avgPlace, placeDelta: 0, games: 0 });
+      if (!out.has(id)) out.set(id, { share: LISTED_BUILD_SHARE, avgPlace: comp.avgPlace, placeDelta: 0, games: 0, holders: [] });
     }
   }
   return out;
@@ -102,6 +105,8 @@ export interface CompItemFit {
    * The chip shows "Chảo → Ấn Đồ Tể" instead of a bare Frying Pan (owner 11/12/2026: "chảo vàng liên quan gì?").
    */
   builds: Record<string, string[]>;
+  /** Item shown on the chip (a picked full item or one built from a picked component) → units wearing it */
+  wearers: Record<string, string[]>;
 }
 
 /** A component counts at 60% of a full item: it is half an item and could go elsewhere. */
@@ -162,7 +167,7 @@ function componentBuilds(usage: Map<string, ItemUse>, componentId: string, max =
 export function compItemFitScore(
   usage: Map<string, ItemUse>,
   picks: readonly string[]
-): { score: number; usage: number; hits: string[]; builds: Record<string, string[]> } {
+): { score: number; usage: number; hits: string[]; builds: Record<string, string[]>; wearers: Record<string, string[]> } {
   let score = 0;
   // Same average without the "lifts the comp" bonus: how often the boards actually use the picks
   let usageScore = 0;
@@ -196,7 +201,12 @@ export function compItemFitScore(
     const made = componentBuilds(usage, id);
     if (made.length) builds[id] = made;
   }
-  return { score: weight > 0 ? score / weight : 0, usage: weight > 0 ? usageScore / weight : 0, hits, builds };
+  const wearers: Record<string, string[]> = {};
+  for (const itemId of hits.flatMap((id) => builds[id] ?? (isComponent(id) ? [] : [id]))) {
+    const holders = usage.get(itemId)?.holders ?? [];
+    if (holders.length) wearers[itemId] = holders;
+  }
+  return { score: weight > 0 ? score / weight : 0, usage: weight > 0 ? usageScore / weight : 0, hits, builds, wearers };
 }
 
 /**
@@ -223,6 +233,7 @@ export function rankCompItemFits(
         score: Math.round(scored[i].score * 1000) / 1000,
         hits: scored[i].hits,
         builds: scored[i].builds,
+        wearers: scored[i].wearers,
       });
       i++;
       taken++;

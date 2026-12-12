@@ -12,6 +12,7 @@ import {
   type ItemUse,
 } from '../src/components/comps/comp-item-signals';
 import type { MetaComp } from '../src/types/tft';
+import { itemHolders } from '../src/lib/clustering/item-holders';
 
 test('change log: up, down, new, gone per snapshot day, newest first, quiet days skipped', () => {
   const log = buildTierChangeLog({
@@ -58,7 +59,7 @@ test('tier arrows = the newest change-log entry, shown only while the live tier 
   assert.equal(tierMovesFromHistory(null, live)[1].tierMove, undefined);
 });
 
-const use = (share: number, placeDelta = 0): ItemUse => ({ share, avgPlace: 4 + placeDelta, placeDelta, games: 100 });
+const use = (share: number, placeDelta = 0, holders: string[] = []): ItemUse => ({ share, avgPlace: 4 + placeDelta, placeDelta, games: 100, holders });
 
 test('item fit: comps ranked into core / good / ok, components weigh by recipe demand', () => {
   const usages = new Map<string, Map<string, ItemUse>>([
@@ -97,13 +98,49 @@ test('item fit: absolute floors (a pick on a third of the boards is never "Rất
   assert.deepEqual(ie?.builds, {});
   // A full item on 19% of the boards with a big placement lift (survivorship) ranks first but reads "Tạm"
   const emblem = new Map([
-    ['jhin', new Map([['DA_Mosher19_Emblem', { share: 0.19, avgPlace: 2.27, placeDelta: -1.72, games: 210 }]])],
-    ['viego', new Map([['DA_Mosher19_Emblem', { share: 0.37, avgPlace: 4.15, placeDelta: -0.45, games: 93 }]])],
+    ['jhin', new Map([['DA_Mosher19_Emblem', { share: 0.19, avgPlace: 2.27, placeDelta: -1.72, games: 210, holders: [] }]])],
+    ['viego', new Map([['DA_Mosher19_Emblem', { share: 0.37, avgPlace: 4.15, placeDelta: -0.45, games: 93, holders: [] }]])],
   ]);
   const mosher = rankCompItemFits(emblem, ['DA_Mosher19_Emblem']);
   assert.ok((mosher.get('jhin')?.score ?? 0) > (mosher.get('viego')?.score ?? 0));
   assert.equal(mosher.get('jhin')?.level, 'ok');
   assert.equal(mosher.get('viego')?.level, 'good');
+});
+
+test('item holders: every unit carrying the item, most first, noise under 25% / 5 boards dropped', () => {
+  const places = (n: number) => Array.from({ length: n }, () => 4);
+  const units = new Map([
+    ['DA_Lucian19', { singleItemsMap: new Map([['DA_Mosher19_Emblem', places(120)]]) }],
+    ['DA_Garen19', { singleItemsMap: new Map([['DA_Mosher19_Emblem', places(60)]]) }],
+    ['DA_Thresh19', { singleItemsMap: new Map([['DA_Mosher19_Emblem', places(50)]]) }], // 24% of 210: noise
+    ['DA_Jhin19', { singleItemsMap: new Map([['TFT_Item_InfinityEdge', places(200)]]) }],
+  ]);
+  assert.deepEqual(itemHolders(units, 'DA_Mosher19_Emblem', 210), [
+    { champId: 'DA_Lucian19', games: 120 },
+    { champId: 'DA_Garen19', games: 60 },
+  ]);
+  // Thin items still need 5 boards; a 4-of-24 tie is not a wearer (Pentakill Ahri, VN2 08/12)
+  assert.deepEqual(itemHolders(new Map([['DA_Jhin19', { singleItemsMap: new Map([['X', places(4)]]) }]]), 'X', 6), []);
+  assert.deepEqual(itemHolders(new Map([['DA_Garen19', { singleItemsMap: new Map([['X', places(4)]]) }], ['DA_Mel19', { singleItemsMap: new Map([['X', places(4)]]) }]]), 'X', 24), []);
+});
+
+test('item fit: wearers of the picked item, or of what a picked component builds', () => {
+  const usages = new Map([
+    [
+      'jhin',
+      new Map([
+        ['DA_Mosher19_Emblem', use(0.4, 0, ['DA_Lucian19'])],
+        ['DA_Hitmaker19_Emblem', use(0.3, 0, ['DA_Smeech19', 'DA_Jhin19'])],
+      ]),
+    ],
+  ]);
+  const pan = rankCompItemFits(usages, ['TFT_Item_FryingPan']).get('jhin');
+  assert.deepEqual(pan?.wearers, { DA_Mosher19_Emblem: ['DA_Lucian19'], DA_Hitmaker19_Emblem: ['DA_Smeech19', 'DA_Jhin19'] });
+  const emblem = rankCompItemFits(usages, ['DA_Hitmaker19_Emblem']).get('jhin');
+  assert.deepEqual(emblem?.wearers, { DA_Hitmaker19_Emblem: ['DA_Smeech19', 'DA_Jhin19'] });
+  // Snapshot without holders: no wearers, nothing breaks
+  const old = rankCompItemFits(new Map([['x', new Map([['DA_Mosher19_Emblem', use(0.5)]])]]), ['DA_Mosher19_Emblem']).get('x');
+  assert.deepEqual(old?.wearers, {});
 });
 
 test('item boosts: shrunk gain → tier steps, capped at S, two steps need enough boards', () => {

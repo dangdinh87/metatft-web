@@ -23,6 +23,7 @@ import type {
   BoardUnit,
   EntityStatRow,
   ItemComboStat,
+  ItemHolder,
   LeaderboardEntry,
   LobbyParticipant,
   MatchParticipant,
@@ -106,6 +107,7 @@ import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
 import { applyTierMoves } from '../stats/tier-history';
+import { itemHolders } from './item-holders';
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
 import {
   computeDerivedTags,
@@ -608,6 +610,7 @@ async function loadAnalysisBoards(db: DbAdapter, region: StatsRegion, scope: Mat
   return out;
 }
 
+
 function computeClusterMetricsForBoards(
   boards: ParsedBoardRecord[],
   totalBoardsInRegion: number,
@@ -622,7 +625,7 @@ function computeClusterMetricsForBoards(
   pickRate: number;
   placeHist: number[];
   bisDeltas: Record<string, ItemComboStat[]>;
-  itemDeltas: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
+  itemDeltas: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number; holders: ItemHolder[] }>;
   starRates: Record<string, UnitStarStat[]>;
   representativeUnits: BoardUnit[];
   levelBoards: LevelBoardStat[];
@@ -786,7 +789,9 @@ function computeClusterMetricsForBoards(
     .filter((d) => d.games >= minBoostGames && d.placeDelta <= -0.2)
     .sort((a, b) => a.placeDelta - b.placeDelta)
     .slice(0, 6);
-  const itemDeltas = [...topItemDeltas, ...boostItemDeltas];
+  // Who wears each listed item: "Ấn Đồ Tể · Vladimir" on the "Đồ đang có" chip (owner 11/12/2026:
+  // "sao biết ai xài"); thresholds and why bisDeltas can't answer it in item-holders.ts
+  const itemDeltas = [...topItemDeltas, ...boostItemDeltas].map((d) => ({ ...d, holders: itemHolders(unitApps, d.itemId, d.games) }));
 
   // Representative 8-9 units (positions are a suggested layout, not observed)
   let representativeUnits: BoardUnit[];

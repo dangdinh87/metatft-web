@@ -281,6 +281,13 @@ export interface CompPatchTrend {
   delta: number;
 }
 
+/** A unit wearing an item on a comp's analysed boards. */
+export interface ItemHolder {
+  champId: string;
+  /** Boards where this unit wears the item */
+  games: number;
+}
+
 export interface MetaComp {
   id: string;
   name: string;
@@ -321,7 +328,11 @@ export interface MetaComp {
   /** Boards in the analysed sample behind bisDeltas / levelBoards (gamesSampled may be the larger
    *  recency-weighted season total, so per-build shares must divide by this one) */
   analysedBoards?: number;
-  itemDeltas?: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
+  /**
+   * Items on the analysed boards: boards holding each, average placement with it, and who wears it
+   * (`holders`: the units carrying it, most boards first; absent on snapshots built before 12/12/2026).
+   */
+  itemDeltas?: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number; holders?: ItemHolder[] }>;
   starRates?: Record<string, UnitStarStat[]>;
   /** Units on at least 80% of the comp's observed boards, most common first. Absent without a reliable sample */
   coreUnits?: UnitPresence[];
