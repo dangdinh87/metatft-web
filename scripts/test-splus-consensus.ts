@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { championToken, EXTERNAL_SOURCES, USER_AGENT, type SourceFetchResult } from '../src/lib/consensus/external-tier-sources';
-import { applySplusPicks, lineupOverlap, scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
+import { applySplusPicks, lineupOverlap, scoreSplus, tooRareForTopTier } from '../src/lib/consensus/consensus-splus-scoring';
+import { bracketSplusPicks } from '../src/lib/consensus/splus-bracket-gate';
 import type { MetaComp } from '../src/types/tft';
 
 const LINEUP = ['Jhin', 'Vladimir', 'Thresh', 'Smeech', 'Galio', 'KSante', 'Nasus', 'Lucian', 'Mel'];
@@ -52,6 +53,23 @@ test('S+ needs both our numbers and the other sites', () => {
   const r = scoreSplus([strongBoth, onlyOurs], sources, []);
   assert.deepEqual(r.picks, ['jhin']);
   assert.equal(r.candidates.find((c) => c.id === 'kayle')?.reason, 'nguồn khác chưa đồng thuận');
+});
+
+test('a comp on too few boards is never S+, like S / A (Malzahar 0.29% of boards, 12/12/2026)', () => {
+  const sources: SourceFetchResult[] = [src('opgg', 'S', 0.8, LINEUP), src('tftacademy', 'A', 0.6, LINEUP), src('lolchess', 'S', 1, LINEUP)];
+  // Best numbers on the list, 0.29% of boards: not picked even with three sites ranking it A or better
+  const rare = comp('rare', LINEUP, { avgPlace: 3.05, top4Rate: 75, pickRate: 0.29, gamesSampled: 3800 });
+  const r = scoreSplus([rare], sources, []);
+  assert.deepEqual(r.picks, []);
+  assert.equal(r.candidates[0].reason, 'ít người chơi');
+  // 0.5–1% of boards passes with two sites ranking it A or better (the S / A rule)
+  const backed = comp('backed', LINEUP, { avgPlace: 3.4, pickRate: 0.7 });
+  assert.deepEqual(scoreSplus([backed], sources, []).picks, ['backed']);
+  assert.equal(tooRareForTopTier(0.7, 1), true);
+  assert.equal(tooRareForTopTier(1, 0), false);
+  // A pick already stored (yesterday's, or a rarer bracket) loses S+ at read time too
+  const common = comp('common', LINEUP, { avgPlace: 3.7, top4Rate: 64, pickRate: 6, gamesSampled: 3000 });
+  assert.deepEqual(bracketSplusPicks([rare, common], ['rare', 'common'], { rare: 3 }), ['common']);
 });
 
 test('thin samples and curated comps are never auto-picked', () => {
