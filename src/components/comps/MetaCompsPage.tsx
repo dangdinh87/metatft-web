@@ -525,6 +525,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // so "change vs last patch" has nothing to sort by. Hide the option and fall back to tier order.
   const hasPatchTrend = useMemo(() => comps.some((c) => c.patchTrend), [comps]);
   const effectiveSort: SortKey =
+    sortBy === 'avgPlace' || // no longer offered: 'Bậc' is the same order
     (sortBy === 'traitFit' && traitFilter.length < 2) ||
     (sortBy === 'itemFit' && itemPicks.length === 0) ||
     (sortBy === 'trend' && !hasPatchTrend)
@@ -707,7 +708,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             const fitDiff = traitFitScore(traitFitById.get(b.id)) - traitFitScore(traitFitById.get(a.id));
             return fitDiff || a.avgPlace - b.avgPlace || tierDiff;
           }
-          if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace || tierDiff;
           if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
           if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate || tierDiff;
           if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
@@ -1295,7 +1295,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                     }]
                   : []),
                 { value: 'tier', label: t('comps.sort.tier') },
-                { value: 'avgPlace', label: t('comps.sort.avgPlace') },
+                // No separate 'Hạng TB': the tier is cut from the avg place, so 'Bậc' (tier, then avg place) is that
+                // order already (owner 12/12/2026: "bậc với hạng trung bình là 1 mà")
                 { value: 'top4Rate', label: t('comps.sort.top4Rate') },
                 { value: 'winRate', label: t('comps.sort.winRate') },
                 { value: 'pickRate', label: t('comps.sort.pickRate') },

@@ -367,7 +367,8 @@ export function TftSelect<T extends string = string>({
                   role="listbox"
                   aria-multiselectable={checked ? true : undefined}
                   aria-label={ariaLabel}
-                  className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-1.5 space-y-0.5"
+                  // Content height, shrinking (and scrolling) only when the menu hits its max height
+                  className="min-h-0 flex-initial overflow-y-auto overflow-x-hidden p-1.5 space-y-0.5"
                 >
                 {options.map((opt, index) => {
                   const isTicked = checked ? checked(opt.value) : false;
