@@ -162,11 +162,20 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 ## Comp drawer and comp page · Trang bị (09/12/2026)
 
 - ONE component (`comp-items-panel.tsx`) and ONE data source (`comp-item-holders.ts`) for the drawer tab and the comp page tab. Never build a second copy.
-- **Ai cầm đồ**: one cell per holder in a hairline grid, two cells per row from `lg` (one column left half the drawer empty). Cell = portrait, name (links to the unit), role ("Chủ lực chính", "Đỡ đòn chính", "Chủ lực phụ", "Đỡ đòn phụ"); then up to 3 observed builds (≥ 10 games each, full builds first), one line each on fixed tracks: 3 items · `4.04 (−0.07)` · share bar on ONE scale for the tab + "9%"; then "Thay được" + stand-in items (suggestions, not stats). No builds → the lineup's items + "Chưa đủ ván để thống kê". Item icons link to the item page.
+- **Ai cầm đồ**: one cell per holder in a hairline grid, two cells per row from `lg` (one column left half the drawer empty). Cell = portrait, name (links to the unit), role ("Chủ lực chính", "Đỡ đòn chính", "Chủ lực phụ", "Đỡ đòn phụ"); then up to 3 observed builds (≥ 10 games each, full builds first), one line each on fixed tracks: 3 items · `4.04 (−0.07)` · share bar on ONE scale for the tab + "9%"; then "Thay được" + stand-in items (suggestions, not stats). No builds → just the lineup's items (no "Chưa đủ ván để thống kê" line; a list without enough games is left out). Item icons link to the item page.
 - **Đi chợ** (comp page): numbered components, each → the comp's items it builds.
 - **Món làm hạng thay đổi**: "Tốt lên" (≤ −0.05) / "Tệ đi" (≥ +0.05); a row is name and `avg (change)` side by side in a ≤ 480px list (the number never sits at the far edge). Side by side when the section has the full width.
-- **Nên lên mấy sao** (drawer only; the page has the full star table): units with ≥ 2 star levels each on ≥ 10% of games, one fixed column per star level, the best level's stars in gold.
+- **Nên lên mấy sao** lives in the drawer's **Tướng** tab (`comp-units-panel.tsx`): one fixed 56px column per star level present, each cell = avg place over the share of games (stacked, fits 390px), a level only with ≥ 15 boards, best cell tinted.
 - Every number on this tab carries a label (section note). Unlabeled numbers were the main complaint.
+
+## Comp drawer · Bắt đầu nhanh (12/12/2026)
+
+Định: "metatft.com xem rất dễ hiểu, web mình rối, nhiều text, tỉ lệ khó hiểu". Tabs: Bắt đầu nhanh · Trang bị · Tướng · Xếp vị trí (· Lõi & Bùa when it has content). "Tiêu vàng" is gone (its leveling path and carousel live in Bắt đầu nhanh, its commit conditions in Tướng). On phones Hướng dẫn / Chép link are icon-only.
+
+- ONE row of stage tabs: "Đầu trận" + the levels players really end on, each with only "32% trận". Never an avg place on a level tab: players who reach level 10 are the healthy ones, so "Cấp 10 · TB 1.71" reads as advice.
+- Under a level: its observed lineups, avg place only from ≥ 15 boards. Under Đầu trận: Cấp 4…7 derived boards, no stars (they are not observed).
+- Right column: board, "Lên cấp: <plan>" on one line (level / stage / gold, advice in the tooltip), "Ưu tiên Đi chợ" (`comp-carousel-priority.tsx`).
+- Not on this tab: component counts ×5…×1, a "Tướng chủ lực" block (the board shows the holders), S/A/B "Điều kiện thắng" grades (no data behind them).
 
 ## Comp page (09/12/2026)
 

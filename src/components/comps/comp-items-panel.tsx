@@ -9,12 +9,13 @@
  *  2. Đi chợ (optional): carousel components in order, each with the comp's items it goes into.
  *  3. Mạnh lên khi có: items that lift the comp a tier (comp-item-boosts-ui).
  *  4. Món làm hạng thay đổi: "Tốt lên" / "Tệ đi", name and number side by side (they were 400px apart).
- *  5. Nên lên mấy sao (optional, the drawer: the page has the full star table).
+ * "Nên lên mấy sao" moved to the drawer's "Tướng" tab (comp-units-panel.tsx, 12/12/2026).
+ * No "Chưa đủ ván để thống kê" lines: a holder without enough games shows its lineup items, a list without
+ * enough games is left out (Định 12/12/2026: the sentence repeated 4 times in one tab).
  * One container per list with hairlines between cells (DESIGN.md: never one card per list item).
  */
 import React from 'react';
 import {
-  champById,
   getDeltaTextColor,
   getPlaceTextColor,
   itemById,
@@ -22,8 +23,7 @@ import {
 } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { hasObservedSample } from '../../lib/observed-stats';
-import type { BoardUnit, ItemComboStat, MetaComp } from '../../types/tft';
+import type { ItemComboStat, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { ItemIcon, type ItemIconProps } from '../common/ItemIcon';
@@ -32,7 +32,7 @@ import { ChevronIcon } from '../common/ui-icons';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { CompItemBoostsSection } from './comp-item-boosts-ui';
 import { holderRoleLabel, type CarouselPick, type CompItemHolder } from './comp-item-holders';
-import { ITEM_DELTA_MIN_GAMES, splitItemDeltas } from './comp-item-signals';
+import { splitItemDeltas } from './comp-item-signals';
 
 export type { CompItemHolder } from './comp-item-holders';
 
@@ -40,8 +40,6 @@ interface CompItemsPanelProps {
   comp: MetaComp;
   holders: CompItemHolder[];
   itemDeltaRows: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }>;
-  /** Units for "Nên lên mấy sao"; leave out where the page shows its own star table. */
-  starUnits?: BoardUnit[];
   /** Items the player can build from the components in their bag: a green ring marks them. */
   bagCraftable?: Set<string>;
   /** Carousel order ("Đi chợ"); leave out to hide the row. */
@@ -50,9 +48,6 @@ interface CompItemsPanelProps {
   statsUnavailable?: boolean;
   className?: string;
 }
-
-/** A star level counts as a real option when at least this share of the unit's games ends on it */
-const STAR_OPTION_SHARE = 10;
 
 const CELL = 'bg-[#181B22]';
 /** Hairline grid: the 1px gaps show the container's tint between cells */
@@ -153,11 +148,9 @@ const HolderCell: React.FC<{
                 <ItemLink key={`${iid}-${k}`} itemId={iid} className={ring(iid)} />
               ))}
             </span>
-            <span className="text-[12px] text-[#8B919C]">
-              {statsUnavailable
-                ? tx('Stats did not load', 'Chưa tải được số liệu')
-                : tx('Not enough games yet', 'Chưa đủ ván để thống kê')}
-            </span>
+            {statsUnavailable && (
+              <span className="text-[12px] text-[#8B919C]">{tx('Stats did not load', 'Chưa tải được số liệu')}</span>
+            )}
           </div>
         )}
       </div>
@@ -176,18 +169,10 @@ const HolderCell: React.FC<{
   );
 };
 
-/** Star levels worth showing for a unit: ≥ 2 levels each on ≥ STAR_OPTION_SHARE % of its games */
-function starOptions(comp: MetaComp, unit: BoardUnit) {
-  if (!hasObservedSample(comp)) return [];
-  const rates = (comp.starRates?.[unit.champId] ?? []).filter((s) => s.rate >= STAR_OPTION_SHARE);
-  return rates.length >= 2 ? [...rates].sort((a, b) => a.stars - b.stars) : [];
-}
-
 export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   comp,
   holders,
   itemDeltaRows,
-  starUnits,
   bagCraftable = EMPTY_SET as Set<string>,
   carousel,
   statsUnavailable = false,
@@ -206,9 +191,6 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
 
   // Items that move the placement, split by direction; enough boards and ≥ 0.05 places so noise doesn't make the list
   const { lift, drag } = splitItemDeltas(itemDeltaRows);
-  const starRows = (starUnits ?? [])
-    .map((u) => ({ unit: u, options: starOptions(comp, u) }))
-    .filter((r) => r.options.length > 0);
 
   const itemList = (rows: typeof itemDeltaRows, label: string, color: string) =>
     rows.length > 0 && (
@@ -243,22 +225,17 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
       {tx('Items that change the placement', 'Món làm hạng thay đổi')}
     </DrawerSectionTitle>
   );
-  // Live boards but no item on enough of them (ITEM_DELTA_MIN_GAMES): say so instead of hiding the block
+  // No item on enough boards (ITEM_DELTA_MIN_GAMES): the block is left out
   const deltasSection =
     lift.length > 0 || drag.length > 0 ? (
     <section className="space-y-2.5 min-w-0">
       {deltasTitle}
       {/* Side by side when the section has the full width, stacked beside the star list */}
-      <div className={`grid grid-cols-1 gap-4 ${starRows.length > 0 ? '' : 'md:grid-cols-2 max-w-[880px]'}`}>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 max-w-[880px]">
         {itemList(lift, tx('Better', 'Tốt lên'), '#10B981')}
         {itemList(drag, tx('Worse', 'Tệ đi'), '#F43F5E')}
       </div>
     </section>
-    ) : observed && !statsUnavailable && !itemDeltaRows.some((r) => r.games >= ITEM_DELTA_MIN_GAMES) ? (
-      <section className="space-y-2.5 min-w-0">
-        {deltasTitle}
-        <p className="text-[12px] text-[#848B98]">{tx('Not enough games to tell yet', 'Chưa đủ ván để thống kê')}</p>
-      </section>
     ) : null;
 
   return (
@@ -323,47 +300,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
 
       <CompItemBoostsSection comp={comp} />
 
-      {starRows.length > 0 ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {deltasSection || <div />}
-          <section className="space-y-2.5 min-w-0">
-            <DrawerSectionTitle note={sampleNote(tx('share of games · avg place', 'tỉ lệ ván · hạng TB'))}>
-              {tx('How many stars', 'Nên lên mấy sao')}
-            </DrawerSectionTitle>
-            <div className={LIST}>
-              {starRows.map(({ unit, options }) => {
-                const champ = champById.get(unit.champId);
-                if (!champ) return null;
-                const best = options.reduce((a, b) => (b.avgPlace < a.avgPlace ? b : a));
-                return (
-                  <div key={unit.champId} className="grid grid-cols-[130px_repeat(3,minmax(0,1fr))] items-center gap-x-3 px-3 py-1.5">
-                    <span className="flex items-center gap-2 min-w-0">
-                      <ChampPortrait champId={unit.champId} size="xs" />
-                      <span className="text-[13px] font-semibold text-[#E5E7EB] truncate">{locName(champ)}</span>
-                    </span>
-                    {[1, 2, 3].map((stars) => {
-                      const s = options.find((o) => o.stars === stars);
-                      return s ? (
-                        <span key={stars} className="inline-flex items-baseline gap-1.5 font-mono-num whitespace-nowrap">
-                          <span className={`text-[12px] ${s === best ? 'text-[#F5C451]' : 'text-[#9CA3AF]'}`}>{'★'.repeat(stars)}</span>
-                          <span className="text-[12px] text-[#8B919C]">{Math.round(s.rate)}%</span>
-                          <span className="text-[13px] font-bold" style={{ color: getPlaceTextColor(s.avgPlace) }}>
-                            {s.avgPlace.toFixed(2)}
-                          </span>
-                        </span>
-                      ) : (
-                        <span key={stars} />
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-      ) : (
-        deltasSection
-      )}
+      {deltasSection}
     </div>
   );
 };

@@ -17,7 +17,7 @@ import type {
 import { EntityLink } from '../common/EntityLink';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
-import { CompEconomyPanel } from './comp-economy-panel';
+import { CompUnitsPanel, hasUnitsPanelContent } from './comp-units-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { CompItemsPanel } from './comp-items-panel';
 import { buildCompItemHolders, type CompItemHolder } from './comp-item-holders';
@@ -42,7 +42,7 @@ import {
 } from './comp-detail-data';
 
 
-type DrawerTab = 'quickstart' | 'board' | 'bis' | 'economy' | 'augments';
+type DrawerTab = 'quickstart' | 'bis' | 'units' | 'board' | 'augments';
 
 export interface CompDetailTabsProps {
   comp: MetaComp;
@@ -147,6 +147,12 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   const hasAugmentsContent =
     recommendedAugments.length + recommendedWisps.length + uniqueGuideNotes(localized.guide).length > 0;
 
+  // "Tướng" tab: core/flex units, star table, commit conditions; hidden when the comp has none of them
+  const hasUnitsContent = useMemo(
+    () => expanded && hasUnitsPanelContent(comp, sortedUnits, localized.whenToPlay),
+    [expanded, comp, sortedUnits, localized.whenToPlay]
+  );
+
   const bagCraftableSet = useMemo(
     () => new Set((bagFit?.craftableItems ?? []).map((i) => i.apiName)),
     [bagFit]
@@ -177,13 +183,13 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
             [
               ['quickstart', tx('Quick start', 'Bắt đầu nhanh')],
               ['bis', tx('Items', 'Trang bị')],
-              ['board', tx('Suggested positioning', 'Gợi ý xếp vị trí')],
-              ['economy', tx('Economy', 'Tiêu vàng')],
+              ['units', tx('Units', 'Tướng')],
+              ['board', tx('Positioning', 'Xếp vị trí')],
               ['augments', tx('Augments', 'Lõi & Bùa')],
             ] as const
           )
-            // No augments, wisps or notes for this comp: hide the tab rather than open an empty box
-            .filter(([tabKey]) => tabKey !== 'augments' || hasAugmentsContent)
+            // Nothing to show for this comp: hide the tab rather than open an empty box
+            .filter(([tabKey]) => (tabKey !== 'augments' || hasAugmentsContent) && (tabKey !== 'units' || hasUnitsContent))
             .map(([tabKey, tabLabel]) => (
             <button
               key={tabKey}
@@ -219,7 +225,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
             className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             <GuideIcon className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
-            <span>{tx('Full guide', 'Hướng dẫn chi tiết')}</span>
+            <span className="max-sm:sr-only">{tx('Full guide', 'Hướng dẫn chi tiết')}</span>
           </EntityLink>
           )}
 
@@ -233,7 +239,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
             ) : (
               <LinkIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
             )}
-            <span>
+            <span className="max-sm:sr-only">
               {isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
             </span>
           </button>
@@ -302,15 +308,14 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
               comp={comp}
               holders={itemHolders}
               itemDeltaRows={itemDeltaRows}
-              starUnits={sortedUnits}
               bagCraftable={bagCraftableSet}
               className="p-4 sm:p-5"
             />
           )}
 
-          {/* TAB 3: COMMIT CONDITIONS, CAROUSEL PRIORITY & LEVELING STEPPER (comp-economy-panel.tsx) */}
-          {activeTab === 'economy' && (
-            <CompEconomyPanel comp={comp} timings={timings} whenToPlay={localized.whenToPlay} />
+          {/* TAB 3: UNITS — core/flex, how many stars, commit conditions (comp-units-panel.tsx) */}
+          {activeTab === 'units' && (
+            <CompUnitsPanel comp={comp} units={sortedUnits} whenToPlay={localized.whenToPlay} className="p-4 sm:p-5" />
           )}
 
           {/* TAB 4: AUGMENTS, SET WISPS & ANY HAND-WRITTEN COACHING (comp-augments-panel.tsx) */}
