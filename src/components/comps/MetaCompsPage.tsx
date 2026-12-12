@@ -111,7 +111,7 @@ export interface MetaCompsPageProps {
 type SortKey = 'itemFit' | 'traitFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
 /** The order each sort shows, best-first then reversed, in words that fit that stat (the sort names carry no direction). */
 const SORT_ORDER_WORDS: Record<SortKey, () => [best: string, worst: string]> = {
-  tier: () => [tx('S to D', 'S → D'), tx('D to S', 'D → S')],
+  tier: () => [tx('S to D', 'S+ → D'), tx('D to S', 'D → S+')],
   avgPlace: () => [tx('Best first', 'Tốt nhất trước'), tx('Worst first', 'Kém nhất trước')],
   top4Rate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
   winRate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
@@ -689,15 +689,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           const fitDiff = itemFitRank(itemFitById.get(b.id)) - itemFitRank(itemFitById.get(a.id));
           if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
         }
-        // Sorted by tier: owner-picked (S+) comps come right after the user's own pins, then today's S+ picks
-        // (daily consensus job). Any other column is that column alone (owner 12/12/2026: "sao sort s+ luôn ở
-        // trên" — sorted by avg place, a 4.07 S+ sat above a 3.83 B)
-        if (effectiveSort === 'tier') {
-          const curatedDiff = (b.curated ? 1 : 0) - (a.curated ? 1 : 0);
-          if (curatedDiff !== 0) return curatedDiff;
-          const pickDiff = (b.consensusPick ? 1 : 0) - (a.consensusPick ? 1 : 0);
-          if (pickDiff !== 0) return pickDiff;
-        }
+
         if (terms.length > 0) {
           const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms);
           const nameDiff = nameHits(b.id) - nameHits(a.id);
@@ -725,6 +717,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             const tb = b.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
             return ta - tb || tierDiff;
           }
+          // Tier: the letter (S+ is just the top letter, no pinning: owner 12/12/2026 "S+ ko cần ghim, như 1 loại
+          // thôi"), then avg place; the direction toggle flips it like any column ("bậc cũng có sort chứ")
           return tierDiff || a.avgPlace - b.avgPlace;
         };
         // Comps without a trend stay last in both directions (reversing must not float them to the top)
@@ -1316,8 +1310,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   : []),
               ]}
             />
-            {/* Tier order only reads one way (S first): the direction toggle shows for the stat columns */}
-            {effectiveSort !== 'tier' && (() => {
+            {/* Every column, tier included, reads both ways (owner 12/12/2026: "bậc cũng có sort chứ") */}
+            {(() => {
               const [best, worst] = SORT_ORDER_WORDS[effectiveSort]();
               return (
                 <SortDirectionButton
