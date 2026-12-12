@@ -590,6 +590,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Origin": "계열",
   "Class": "직업",
   "No trait matches.": "일치하는 시너지가 없습니다.",
+  "Apply": "적용",
   "Default": "기본",
   "Name": "이름",
   "Pick rate": "픽률",

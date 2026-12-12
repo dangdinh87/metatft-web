@@ -590,6 +590,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Origin": "Origen",
   "Class": "Clase",
   "No trait matches.": "Ningún rasgo coincide.",
+  "Apply": "Aplicar",
   "Default": "Predeterminado",
   "Name": "Nombre",
   "Pick rate": "Tasa de elección",

@@ -590,6 +590,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Origin": "オリジン",
   "Class": "クラス",
   "No trait matches.": "一致する特性がありません。",
+  "Apply": "適用",
   "Default": "デフォルト",
   "Name": "名前",
   "Pick rate": "ピック率",

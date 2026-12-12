@@ -590,6 +590,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Origin": "種族",
   "Class": "職業",
   "No trait matches.": "沒有符合的羈絆。",
+  "Apply": "套用",
   "Default": "預設",
   "Name": "名稱",
   "Pick rate": "選用率",
