@@ -857,7 +857,8 @@ app.get('/api/tft/comps', async (c) => {
   const lang = c.req.query('lang') === 'en' ? 'en' : 'vi';
   const db = createD1Adapter(c.env.DB);
   const [{ comps, sync }, bracketBuiltAt] = await Promise.all([
-    getClusteredMetaComps(db, { region, tier, lang }),
+    // `ranks`: a free rank pick ("4,7"), see src/lib/rank-set.ts
+    getClusteredMetaComps(db, { region, tier, lang, ranks: c.req.query('ranks') ?? null }),
     // Per-bracket build times for the rank picker's "old data" marks (P1-6); a failed read just leaves them out
     readBracketBuiltAt(db, region).catch(() => null),
   ]);

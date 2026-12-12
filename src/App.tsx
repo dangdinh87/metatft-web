@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { filterForRankSet, parseRankSet, rankSetOfFilter, rankSetParam } from './lib/rank-set';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 import { AssistantDock } from './components/assistant/AssistantDock';
@@ -194,6 +195,14 @@ function isValidRankFilter(val: string | null): val is RankFilter {
   return (RANK_FILTER_OPTIONS as readonly string[]).includes(val.toUpperCase());
 }
 
+/** Rank filter of a URL: `?ranks=4,7` (a free pick, src/lib/rank-set.ts) first, then `?tier=` / `?rank=` */
+function rankFilterFromParams(params: URLSearchParams): RankFilter | null {
+  const set = parseRankSet(params.get('ranks'));
+  if (set) return filterForRankSet(set) as RankFilter;
+  const raw = params.get('tier') || params.get('rank');
+  return isValidRankFilter(raw) ? (raw.toUpperCase() as RankFilter) : null;
+}
+
 function readDetailRouteFromParams(params: URLSearchParams): DetailRoute | null {
   const kind = params.get('detail');
   const id = params.get('id')?.trim() ?? '';
@@ -285,8 +294,15 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
   const regionParam = player ? null : regionToUrlParam(state.region);
   if (regionParam) url.searchParams.set('region', regionParam);
   else url.searchParams.delete('region');
-  if (state.rankFilter !== 'AUTO') url.searchParams.set('tier', state.rankFilter);
-  else url.searchParams.delete('tier');
+  const pickedRanks = rankSetOfFilter(state.rankFilter);
+  if (pickedRanks) {
+    url.searchParams.set('ranks', rankSetParam(pickedRanks));
+    url.searchParams.delete('tier');
+  } else {
+    url.searchParams.delete('ranks');
+    if (state.rankFilter !== 'AUTO') url.searchParams.set('tier', state.rankFilter);
+    else url.searchParams.delete('tier');
+  }
   if (state.tab !== 'builder') {
     url.searchParams.delete('build');
     url.searchParams.delete('title');
@@ -338,10 +354,7 @@ function readInitialRoute(): InitialRouteState {
   const params = new URLSearchParams(window.location.search);
   const region: StatsRegion = regionFromUrlParam(params.get('region')) ?? regionForVisitor();
 
-  const rawRank = params.get('tier') || params.get('rank');
-  const rankFilter: RankFilter = isValidRankFilter(rawRank)
-    ? (rawRank.toUpperCase() as RankFilter)
-    : 'AUTO';
+  const rankFilter: RankFilter = rankFilterFromParams(params) ?? 'AUTO';
 
   const { tab: locationTab, detail: detailRoute } = readRouteFromLocation();
 
@@ -652,10 +665,8 @@ export function App() {
       const urlRegion = regionFromUrlParam(params.get('region'));
       if (urlRegion) setRegion(urlRegion);
       else if (!profile) setRegion(DEFAULT_URL_REGION);
-      const rawRank = params.get('tier') || params.get('rank');
-      if (isValidRankFilter(rawRank)) {
-        setRankFilter(rawRank.toUpperCase() as RankFilter);
-      }
+      const urlRank = rankFilterFromParams(params);
+      if (urlRank) setRankFilter(urlRank);
 
       const buildCode = params.get('build');
       if (buildCode) {

@@ -86,6 +86,8 @@ export interface TftSelectProps<T extends string = string> {
   onOpenChange?: (open: boolean) => void;
   /** Taller menu for lists meant to show whole (default 320 px, still capped to the viewport) */
   menuMaxHeight?: number;
+  /** Trigger content when the value is not one row (a multi-select's current picks) */
+  triggerContent?: React.ReactNode;
   options: ReadonlyArray<TftSelectOption<T>>;
   onChange: (value: T) => void;
   /** Muted inline prefix rendered before the current label, e.g. "Sắp xếp theo:". */
@@ -127,6 +129,7 @@ export function TftSelect<T extends string = string>({
   footer,
   onOpenChange,
   menuMaxHeight = MENU_MAX_HEIGHT,
+  triggerContent,
   prefix,
   leadingIcon,
   busy = false,
@@ -325,8 +328,12 @@ export function TftSelect<T extends string = string>({
         {leadingIcon && <span className="shrink-0 text-[#9CA3AF] flex items-center">{leadingIcon}</span>}
         {prefix && <span className="text-[#9CA3AF] font-normal">{prefix}</span>}
         <span className="font-semibold truncate flex items-center gap-1.5">
-          {selected?.icon}
-          {selected?.label ?? '—'}
+          {triggerContent ?? (
+            <>
+              {selected?.icon}
+              {selected?.label ?? '—'}
+            </>
+          )}
         </span>
         {busy ? <ButtonSpinner className="w-3 h-3 text-[#D1D5DB]" /> : <ChevronGlyph open={open} />}
       </button>

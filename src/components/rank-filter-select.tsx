@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
 import { RANK_LEVEL } from '../lib/rank-brackets';
+import { filterForRankSet, rankSetOfFilter } from '../lib/rank-set';
 import { useBusyUntilDataLands } from '../lib/use-busy-until-data-lands';
 import { TftSelect } from './primitives/TftSelect';
 import {
   DEFAULT_RANK_FLOOR,
   RANK_SELECT_OPTIONS,
   RankCrest,
+  RankFilterIcon,
   rankScopeLabel,
   type RankFilter,
 } from './Navbar';
@@ -20,106 +22,102 @@ export interface RankFilterSelectProps {
   disabled?: boolean;
   /**
    * Highest tier anyone has reached this season (RANK_LEVEL, from the API's sync.topRankLevel).
-   * Brackets above it have no games at that rank yet: shown greyed out as "none yet".
+   * Tiers above it have no games yet: shown greyed out as "none yet".
    */
   maxLevel?: number;
   /** Brackets whose numbers stopped rebuilding (stale-tier-build.ts): marked "old data" in the menu (P1-6) */
   staleRanks?: ReadonlySet<string>;
 }
 
-/** RANK_LEVEL of the lowest tier in a picker bracket ("Diamond+" → Diamond); 0 for the default, never locked */
-function bracketLevel(rank: RankFilter): number {
-  return RANK_LEVEL[rank] ?? 0;
-}
-
-/** Tick cascade: delay between neighbouring rows, cap, and when the delays are dropped again */
-const CASCADE_STEP_MS = 35;
-const CASCADE_MAX_MS = 210;
-const CASCADE_CLEAR_MS = 700;
 /** Height of the "Mặc định / Áp dụng" footer (button 32 + padding 16 + border 1) */
 const FOOTER_PX = 49;
+const TOP_LEVEL = RANK_LEVEL.CHALLENGER;
+/** The default pick: Platinum to Challenger */
+const DEFAULT_LEVELS: readonly number[] = range(RANK_LEVEL[DEFAULT_RANK_FLOOR], TOP_LEVEL);
+
+function range(lo: number, hi: number): number[] {
+  return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+}
 
 /** Ladder level of a picker row (the default AUTO row is Platinum) */
 function rowLevel(rank: RankFilter): number {
   return RANK_LEVEL[rank === 'AUTO' || rank === 'ALL' ? DEFAULT_RANK_FLOOR : rank] ?? 0;
 }
 
+/** Tiers a filter value covers: a free pick as is, a bracket from its tier up to Challenger */
+function levelsOfFilter(value: string): number[] {
+  const set = rankSetOfFilter(value);
+  if (set) return set;
+  const v = value.toUpperCase();
+  const floor = v === 'AUTO' || v === 'ALL' || !(v in RANK_LEVEL) ? RANK_LEVEL[DEFAULT_RANK_FLOOR] : RANK_LEVEL[v];
+  return range(floor, TOP_LEVEL);
+}
+
+const sameLevels = (a: ReadonlySet<number>, b: readonly number[]) => a.size === b.length && b.every((l) => a.has(l));
+
 /**
- * Rank bracket picker that sits in a page's filter bar (comps, stats explorer). Multi-select look (owner 12/12/2026:
- * "select multi các rank", default Bạch Kim → Thách Đấu): every tier has a tick box, ticked from the chosen floor up
- * to Challenger, since stats exist only as "<tier> and above". Clicking a row makes it the floor; clicking the floor
- * again unticks it (the floor moves one tier up).
+ * Rank picker in a page's filter bar (comps, stats explorer). Owner 12/12/2026: every tier listed, each with its
+ * own tick box ("cần select được hạng tôi muốn"), Bạch Kim → Thách Đấu ticked by default, an "Áp dụng" button.
+ * Ticks only change a draft; Áp dụng loads it, closing the menu any other way drops it. A pick that runs from its
+ * lowest tier up to Challenger is a precomputed bracket; any other pick is sent as `ranks` (src/lib/rank-set.ts).
  */
 export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, disabled, maxLevel, staleRanks }) => {
   const { t } = useLanguage();
   const [busy, markBusy] = useBusyUntilDataLands();
-  const committed: RankFilter =
-    value === 'ALL' || !(RANK_SELECT_OPTIONS as readonly string[]).includes(String(value))
-      ? 'AUTO'
-      : (value as RankFilter);
-  // Ticks change only the draft; "Áp dụng" loads the stats (owner 12/12: "có nút áp dụng để áp dụng").
-  // Closing the menu any other way drops the draft.
-  const [draft, setDraft] = useState<RankFilter>(committed);
-  useEffect(() => setDraft(committed), [committed]);
-  const current = draft;
-  // Rows that changed with the last click tick one after another, from the old floor outwards; the delays
-  // are dropped shortly after so hovering those rows later is not slowed down
-  const [cascade, setCascade] = useState<{ from: number; to: number } | null>(null);
-  useEffect(() => {
-    if (!cascade) return;
-    const t = setTimeout(() => setCascade(null), CASCADE_CLEAR_MS);
-    return () => clearTimeout(t);
-  }, [cascade]);
-  const tickDelayMs = (rank: RankFilter) => {
-    if (!cascade) return 0;
-    const i = RANK_SELECT_OPTIONS.indexOf(rank);
-    const lo = Math.min(cascade.from, cascade.to);
-    const hi = Math.max(cascade.from, cascade.to);
-    if (i <= lo || i > hi) return 0;
-    // ticking down: top changed row first; unticking up: bottom changed row first
-    const step = cascade.to > cascade.from ? i - lo - 1 : hi - i;
-    return Math.min(step * CASCADE_STEP_MS, CASCADE_MAX_MS);
-  };
-  const locked = (rank: RankFilter) => maxLevel != null && bracketLevel(rank) > maxLevel;
+  const committedValue = String(value || 'AUTO');
+  const committed = useMemo(() => levelsOfFilter(committedValue), [committedValue]);
+  const [draft, setDraft] = useState<Set<number>>(() => new Set(committed));
+  useEffect(() => setDraft(new Set(committed)), [committed]);
 
-  // A saved pick (URL / storage) that has no games this season yet falls back to all ranks
-  const currentLocked = locked(current);
+  const locked = (level: number) => maxLevel != null && level > maxLevel;
+  // A saved pick (URL / storage) whose tiers have no games this season yet falls back to the default
+  const committedLocked = maxLevel != null && committed.every((l) => locked(l));
   useEffect(() => {
-    if (currentLocked) {
-      setDraft('AUTO');
-      onChange('AUTO');
-    }
-  }, [currentLocked, onChange]);
+    if (committedLocked) onChange('AUTO');
+  }, [committedLocked, onChange]);
+
+  // Trigger: the bracket label ("Bạch Kim+"), the tier names of a small free pick, or a count
+  const triggerFilter = filterForRankSet(committed) as RankFilter;
+  const triggerContent = (
+    <>
+      <RankFilterIcon rank={triggerFilter} />
+      {rankScopeLabel(triggerFilter, t)}
+    </>
+  );
 
   return (
     <TftSelect<RankFilter>
       ariaLabel={tx('Rank', 'Rank')}
       // "Rank: Bạch Kim+" — the dimension is named on the trigger so it can't be read as the comp tier (Định 08/12)
       prefix={tx('Rank', 'Rank')}
-      value={current}
-      checked={(rank) => rowLevel(rank) >= rowLevel(current)}
-      tickDelayMs={tickDelayMs}
+      value={triggerFilter}
+      triggerContent={triggerContent}
+      checked={(rank) => draft.has(rowLevel(rank))}
       onChange={(clicked) => {
-        let next = clicked;
-        if (clicked === current) {
-          const i = RANK_SELECT_OPTIONS.indexOf(clicked);
-          const above = i > 0 ? RANK_SELECT_OPTIONS[i - 1] : null;
-          if (!above || locked(above)) return;
-          next = above;
-        }
-        setCascade({ from: RANK_SELECT_OPTIONS.indexOf(current), to: RANK_SELECT_OPTIONS.indexOf(next) });
-        setDraft(next);
+        const level = rowLevel(clicked);
+        setDraft((prev) => {
+          const next = new Set(prev);
+          if (next.has(level)) {
+            if (next.size === 1) return prev; // at least one tier stays ticked
+            next.delete(level);
+          } else next.add(level);
+          return next;
+        });
       }}
       onOpenChange={(open) => {
-        if (!open) setDraft(committed);
+        if (!open) setDraft(new Set(committed));
       }}
+      busy={busy}
+      disabled={disabled}
+      size={size}
+      menuMinWidth={240}
       menuMaxHeight={RANK_SELECT_OPTIONS.length * 42 + 12 + FOOTER_PX}
       footer={(close) => (
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            disabled={draft === 'AUTO'}
-            onClick={() => setDraft('AUTO')}
+            disabled={sameLevels(draft, DEFAULT_LEVELS)}
+            onClick={() => setDraft(new Set(DEFAULT_LEVELS))}
             className="h-8 px-2.5 rounded-[7px] text-[13px] text-[#9AA1AD] hover:text-white hover:bg-white/[0.05] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
           >
             {tx('Default', 'Mặc định')}
@@ -127,9 +125,9 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
           <button
             type="button"
             onClick={() => {
-              if (draft !== committed) {
+              if (!sameLevels(draft, committed)) {
                 markBusy();
-                onChange(draft);
+                onChange(filterForRankSet([...draft]) as RankFilter);
               }
               close();
             }}
@@ -139,24 +137,17 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
           </button>
         </div>
       )}
-      busy={busy}
-      disabled={disabled}
-      size={size}
-      menuMinWidth={240}
       options={RANK_SELECT_OPTIONS.map((rank) => {
-        const label = rankScopeLabel(rank, t);
-        // Menu rows name one tier each ("Bạch Kim"), the trigger names the whole range ("Bạch Kim+")
-        const rowName = t(`rank.${rank === 'AUTO' || rank === 'ALL' ? DEFAULT_RANK_FLOOR : rank}`);
-        const isLocked = locked(rank);
+        const tierKey = rank === 'AUTO' || rank === 'ALL' ? DEFAULT_RANK_FLOOR : rank;
+        const isLocked = locked(rowLevel(rank));
         return {
           value: rank,
-          // The trigger draws `icon` before this label, so the label carries no crest of its own
-          label,
+          label: rankScopeLabel(rank, t),
           // Row: tick box | crest in a fixed 24 px square | tier name, every column on one line
-          icon: <RankCrest tier={rank === 'AUTO' || rank === 'ALL' ? DEFAULT_RANK_FLOOR : rank} className="w-5 h-5" />,
+          icon: <RankCrest tier={tierKey} className="w-5 h-5" />,
           menuLabel: (
             <span className="flex items-center justify-between gap-3">
-              <span>{rowName}</span>
+              <span>{t(`rank.${tierKey}`)}</span>
               {isLocked && <span className="text-[12px] text-[#848B98]">{tx('none yet', 'chưa có')}</span>}
               {!isLocked && staleRanks?.has(rank) && (
                 <span className="text-[12px] text-[#848B98]">{tx('old data', 'số liệu cũ')}</span>
@@ -164,7 +155,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
             </span>
           ),
           disabled: isLocked,
-          textLabel: label,
+          textLabel: t(`rank.${tierKey}`),
           // One brand colour for every tick (the crest already carries the tier colour)
           accent: '#D4A853',
         };

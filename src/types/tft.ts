@@ -290,6 +290,11 @@ export interface ItemHolder {
 
 export interface MetaComp {
   id: string;
+  /**
+   * Stored clusters folded into this comp (comp_day_stats cluster ids), when they are not just `id`: a free rank
+   * pick (src/lib/rank-set.ts) re-reads the comp's totals for its own levels and must sum the same clusters.
+   */
+  clusterIds?: string[];
   name: string;
   nameEn?: string;
   subtitle: string;

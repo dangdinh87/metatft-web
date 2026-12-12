@@ -3,6 +3,7 @@
  * timed out, numbers missing or too thin): callers render nothing, or their static fallback, on null.
  * Answers are kept for a few minutes so remounts and rank/region flips back and forth are instant.
  */
+import { rankQuery } from '../rank-set';
 import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER } from '../../data/set-registry';
 import { fetchWithTimeout } from '../../utils/apiClient';
 import type { StatsRegion } from '../../types/tft';
@@ -23,7 +24,8 @@ function request<T>(params: Record<string, string>, region?: StatsRegion, tier?:
 
   const qs = new URLSearchParams(params);
   qs.set('region', region || 'GLOBAL');
-  const rank = (tier || 'AUTO').toUpperCase();
+  // Insights exist per bracket only: a free rank pick reads its lowest tier's bracket
+  const rank = rankQuery(tier).tier;
   if (rank !== 'AUTO') qs.set('tier', rank);
   qs.sort();
   const key = qs.toString();

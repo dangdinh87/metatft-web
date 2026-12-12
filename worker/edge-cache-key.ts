@@ -12,6 +12,7 @@
  *   page's server / set), normalized the same way; the render itself is given that URL.
  */
 import { DEFAULT_RANK_BRACKET, parseRankBracket } from '../src/lib/rank-brackets';
+import { parseRankSet, rankSetParam } from '../src/lib/rank-set';
 import { parseRegionCode, parseStatsRegion } from '../src/lib/riot/client';
 import { SITE_LANGS } from '../src/lib/seo/site-config';
 import { INSIGHTS_PATH } from '../src/lib/stats/insights-api';
@@ -31,6 +32,11 @@ const bracket: Normalize = (v) => {
   const b = parseRankBracket(v);
   return b === DEFAULT_RANK_BRACKET ? null : b;
 };
+/** Free rank pick (`ranks`): canonical "4,7"; dropped when empty or invalid (the handler ignores it then) */
+const rankSet: Normalize = (v) => {
+  const levels = parseRankSet(v);
+  return levels ? rankSetParam(levels) : null;
+};
 /** Handlers that only know 'en' and 'vi' (default) */
 const langEn: Normalize = (v) => (v === 'en' ? 'en' : null);
 /** Handlers that read any site language (newsLang): unknown and 'vi' mean 'vi' */
@@ -46,7 +52,7 @@ const asSent: Normalize = (v) => (v === '' ? null : v);
 
 /** Parameters each edge-cached GET API reads. Anything else in the query is dropped. */
 const API_PARAMS: Record<string, Record<string, Normalize>> = {
-  '/api/tft/comps': { lang: langEn, region: statsRegion, tier: bracket },
+  '/api/tft/comps': { lang: langEn, ranks: rankSet, region: statsRegion, tier: bracket },
   // `lang` is sent by the client but not read: one copy for every language
   '/api/tft/stats': { region: statsRegion, tier: bracket, type: statsType, withItem: trimmed, withTrait: trimmed, withUnit: trimmed },
   [INSIGHTS_PATH]: {

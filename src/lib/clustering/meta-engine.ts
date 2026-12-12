@@ -102,6 +102,7 @@ import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
+import { bracketForFloor, isBracketSet, parseRankSet } from '../rank-set';
 import { MAX_AGE_DAYS as WEIGHTED_WINDOW_DAYS, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
 import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
@@ -1359,6 +1360,14 @@ export async function rebuildRegionAnalytics(
     };
   }
 
+  // Clusters behind each comp, stored so a free rank pick can re-read the same totals (applyRankSetHeadline)
+  const clustersOf = new Map<string, string[]>();
+  for (const [cluster, compId] of compOfCluster) clustersOf.set(compId, [...(clustersOf.get(compId) ?? []), cluster]);
+  for (let i = 0; i < mergedComps.length; i++) {
+    const ids = clustersOf.get(mergedComps[i].id);
+    if (ids && !(ids.length === 1 && ids[0] === mergedComps[i].id)) mergedComps[i] = { ...mergedComps[i], clusterIds: ids.sort() };
+  }
+
   // Different comps that ended up with the same name get the champion that sets each apart
   mergedComps.splice(0, mergedComps.length, ...disambiguateCompNames(mergedComps));
   mergedComps.sort(compareCompsForTierList);
@@ -1522,9 +1531,14 @@ export async function computeMetaSyncStatus(
  */
 export async function getClusteredMetaComps(
   db: DbAdapter,
-  options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en' }
+  options?: { region?: StatsRegion; tier?: string; lang?: 'vi' | 'en'; ranks?: string | null }
 ): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
-  const [res, overlay] = await Promise.all([loadClusteredMetaComps(db, options), readSplusOverlay(db)]);
+  // A free rank pick (`ranks=4,7`): the bracket of its lowest tier, then its own headline numbers and tiers
+  const rankSet = parseRankSet(options?.ranks);
+  const opts = rankSet ? { ...options, tier: bracketForFloor(rankSet[0]) } : options;
+  const customLevels = rankSet && !isBracketSet(rankSet) ? rankSet : null;
+  const [loaded, overlay] = await Promise.all([loadClusteredMetaComps(db, opts), readSplusOverlay(db)]);
+  const res = customLevels ? await applyRankSetHeadline(db, opts?.region || 'VN2', loaded, customLevels) : loaded;
   let comps = res.comps;
   // Variants of one archetype become one row; then site nudges, the rare-comp S/A floor, today's S+,
   // and finally enough S comps under the S+ picks
@@ -1542,10 +1556,59 @@ export async function getClusteredMetaComps(
     .slice()
     .sort(compareCompsForTierList);
   // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
-  if (parseRankBracket(options?.tier) === DEFAULT_RANK_BRACKET) {
+  if (!customLevels && parseRankBracket(opts?.tier) === DEFAULT_RANK_BRACKET) {
     comps = await applyTierMoves(db, options?.region || 'VN2', comps);
   }
   return comps === res.comps ? res : { ...res, comps };
+}
+
+/**
+ * Headline numbers + tier of every comp for an exact set of rank levels (a free pick, not "<tier> and above"),
+ * on the comp list of the set's lowest bracket. Same recency-weighted totals and tier cut as a rebuild
+ * (readWeightedCompStats → tierFromAvgPlace(shrunk) capped by sample); detail blocks stay the bracket's.
+ * A comp with no games in those ranks is marked lowSample (the list hides it). The read-time steps after
+ * this (merging, site nudges, S+, sample floors) run on these numbers as usual.
+ */
+async function applyRankSetHeadline(
+  db: DbAdapter,
+  region: StatsRegion,
+  res: { comps: MetaComp[]; sync: MetaSyncStatus },
+  levels: readonly number[]
+): Promise<{ comps: MetaComp[]; sync: MetaSyncStatus }> {
+  const nowMs = Date.now();
+  const balanceDays = await readBalanceMidpatchDays(db).catch(() => [] as number[]);
+  const compOf = new Map<string, string>();
+  for (const c of res.comps) for (const id of c.clusterIds ?? [c.id]) compOf.set(id, c.id);
+  const weighted = await readWeightedCompStats(db, region, tftData.setNumber, levels, nowMs, (id) => compOf.get(id), balanceDays);
+  if (weighted.size === 0) return res; // nothing folded yet: keep the bracket's numbers
+  const comps = res.comps
+    .map((c) => {
+      if (c.pbeBlended) return c;
+      const w = weighted.get(c.id);
+      if (!w) return { ...c, gamesSampled: 0, lowSample: true };
+      return {
+        ...c,
+        avgPlace: w.avgPlace,
+        top4Rate: w.top4Rate,
+        winRate: w.winRate,
+        pickRate: w.pickRate,
+        placeHist: w.placeHist,
+        gamesSampled: w.games,
+        lowSample: w.games < MIN_RELIABLE_GAMES,
+        contested: w.pickRate >= 6.5 ? 'Cao' : w.pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
+        tier: c.curated ? c.tier : capTierBySample(tierFromAvgPlace(shrunkAvgPlace(w.avgPlace, w.effGames), 4.5), w.games),
+      } as MetaComp;
+    })
+    .sort(compareCompsForTierList);
+  const counts = await readAggregateCounts(db, region, {
+    setNumber: tftData.setNumber,
+    sinceMs: nowMs - WEIGHTED_WINDOW_DAYS * 86_400_000,
+    rankLevels: levels,
+  }).catch(() => null);
+  const sync = counts
+    ? { ...res.sync, matchesSampled: counts.matchesCount, participantsSampled: counts.participantsCount }
+    : res.sync;
+  return { comps, sync };
 }
 
 /**

@@ -591,6 +591,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Class": "職業",
   "No trait matches.": "沒有符合的羈絆。",
   "Apply": "套用",
+  "{n} ranks": "{n} 個牌位",
   "Default": "預設",
   "Name": "名稱",
   "Pick rate": "選用率",

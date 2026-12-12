@@ -199,6 +199,13 @@ export async function foldNewMatchesIntoDayStats(db: DbAdapter, limit = FOLD_BAT
   return folded;
 }
 
+/** `rank_level >= ?` for a minimum level, `rank_level IN (…)` for an exact set of levels */
+function rankLevelFilter(rank: number | readonly number[]): { sql: string; params: number[] } {
+  if (typeof rank === 'number') return { sql: 'rank_level >= ?', params: [rank] };
+  const levels = rank.length > 0 ? [...rank] : [0];
+  return { sql: `rank_level IN (${levels.map(() => '?').join(',')})`, params: levels };
+}
+
 /** Compare "19.1" < "19.2" < "19.10" */
 function patchOrder(p: string): number {
   const [a, b] = p.split('.').map((x) => Number(x) || 0);
@@ -206,7 +213,8 @@ function patchOrder(p: string): number {
 }
 
 /**
- * Recency-weighted totals per comp for a server (GLOBAL = all servers) and minimum rank level.
+ * Recency-weighted totals per comp for a server (GLOBAL = all servers) and a minimum rank level, or an exact set
+ * of rank levels (a free rank pick, src/lib/rank-set.ts).
  * Empty map when nothing has been folded yet (callers keep their sampled numbers). A failed read throws:
  * it used to come back as "nothing folded", and the rebuild then published the 2,000-match sample as the
  * headline numbers without a word (and kept them up to a day in the other rank brackets).
@@ -218,15 +226,16 @@ export async function readWeightedCompStats(
   db: DbAdapter,
   region: string,
   setNumber: number,
-  minRankLevel: number,
+  minRankLevel: number | readonly number[],
   nowMs = Date.now(),
   groupOf?: (clusterId: string) => string | undefined,
   /** UTC day numbers (ms / DAY_MS) of the balance mid-patches; a row's games count BALANCE_DECAY per later one */
   balanceDays: readonly number[] = []
 ): Promise<Map<string, WeightedCompStats>> {
   const today = Math.floor(nowMs / DAY_MS);
-  const params: (string | number)[] = [setNumber, today - MAX_AGE_DAYS, minRankLevel];
-  let where = 'set_number = ? AND day >= ? AND rank_level >= ?';
+  const rank = rankLevelFilter(minRankLevel);
+  const params: (string | number)[] = [setNumber, today - MAX_AGE_DAYS, ...rank.params];
+  let where = `set_number = ? AND day >= ? AND ${rank.sql}`;
   if (region !== GLOBAL_REGION) {
     where = `region = ? AND ${where}`;
     params.unshift(region);
@@ -296,7 +305,7 @@ export async function readWeightedCompStats(
 export async function readAggregateCounts(
   db: DbAdapter,
   region: string,
-  scope: { setNumber?: number; sinceMs?: number | null; minRankLevel?: number }
+  scope: { setNumber?: number; sinceMs?: number | null; minRankLevel?: number; rankLevels?: readonly number[] }
 ): Promise<{ matchesCount: number; participantsCount: number } | null> {
   // Strict: a failed read is not "not caught up yet" (that fell back to counting every stored match,
   // the query an overloaded D1 can least afford)
@@ -316,9 +325,10 @@ export async function readAggregateCounts(
     where.push('day >= ?');
     params.push(Math.floor(scope.sinceMs / DAY_MS));
   }
-  if (scope.minRankLevel != null) {
-    where.push('rank_level >= ?');
-    params.push(scope.minRankLevel);
+  if (scope.rankLevels?.length || scope.minRankLevel != null) {
+    const rank = rankLevelFilter(scope.rankLevels?.length ? scope.rankLevels : (scope.minRankLevel as number));
+    where.push(rank.sql);
+    params.push(...rank.params);
   }
   const row = await db
     .queryFirst<{ boards: number | null }>(

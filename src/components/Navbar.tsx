@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { rankSetOfFilter, tierOfLevel } from '../lib/rank-set';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
@@ -40,7 +41,9 @@ export type RankFilter =
   | 'SILVER'
   | 'BRONZE'
   | 'IRON'
-  | 'ALL';
+  | 'ALL'
+  // A free pick of ladder tiers ("RANKS:4,7" = Gold + Diamond), see src/lib/rank-set.ts; `?ranks=4,7` in the URL
+  | `RANKS:${string}`;
 
 /** GLOBAL (all servers pooled) is the default stats view; the rest are single servers */
 export const REGION_OPTIONS: readonly StatsRegion[] = [
@@ -150,10 +153,18 @@ export const regionName = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '
 /** Rank scope for subtitles: "Platinum+" (the default), "All ranks" (Iron), "Challenger", or "<tier>+". */
 export function rankScopeLabel(rank: RankFilter | string | undefined, t: (key: string) => string): string {
   const key = String(rank || 'AUTO').toUpperCase();
-  if (DEFAULT_RANK_ALIASES.has(key) || !(RANK_FILTER_OPTIONS as readonly string[]).includes(key)) {
+  if (DEFAULT_RANK_ALIASES.has(key) || (!(RANK_FILTER_OPTIONS as readonly string[]).includes(key) && !rankSetOfFilter(key))) {
     return `${t(`rank.${DEFAULT_RANK_FLOOR}`)}+`;
   }
   if (key === 'IRON') return t('rank.ALL');
+  const set = rankSetOfFilter(key);
+  if (set) {
+    if (set.length === 1) return t(`rank.${tierOfLevel(set[0])}`);
+    // Two tiers read in full ("Vàng, Kim Cương"); more read as a count
+    return set.length === 2
+      ? set.map((l) => t(`rank.${tierOfLevel(l)}`)).reverse().join(', ')
+      : tx('{n} ranks', '{n} rank', { n: set.length });
+  }
   // Challenger is the top of the ladder: "and above" adds nothing
   return key === 'CHALLENGER' ? t('rank.CHALLENGER') : `${t(`rank.${key}`)}+`;
 }
@@ -169,9 +180,12 @@ export const RankCrest: React.FC<{ tier: string; className?: string }> = ({ tier
 );
 
 /** Selector icon for a rank filter value */
-export const RankFilterIcon: React.FC<{ rank: RankFilter }> = ({ rank }) => (
-  <RankCrest tier={DEFAULT_RANK_ALIASES.has(rank) ? DEFAULT_RANK_FLOOR : rank} className="w-4 h-4" />
-);
+export const RankFilterIcon: React.FC<{ rank: RankFilter }> = ({ rank }) => {
+  // A free pick shows the crest of its highest tier
+  const set = rankSetOfFilter(rank);
+  const tier = set ? tierOfLevel(set[set.length - 1]) : DEFAULT_RANK_ALIASES.has(rank) ? DEFAULT_RANK_FLOOR : rank;
+  return <RankCrest tier={tier} className="w-4 h-4" />;
+};
 
 
 

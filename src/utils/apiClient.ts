@@ -1,4 +1,5 @@
 import { META_COMPS } from '../data/metaComps';
+import { rankQuery } from '../lib/rank-set';
 import { fetchWithTimeout, READ_TIMEOUT_MS } from './fetch-with-timeout';
 import { tftData } from '../data/gameData';
 import { ACTIVE_SET_NUMBER, LIVE_SET_NUMBER } from '../data/set-registry';
@@ -227,7 +228,10 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
 
   return dedupeClient(key, async () => {
     try {
-      const qs = new URLSearchParams({ region, tier, lang });
+      // A free rank pick (RANKS:4,7) goes out as its lowest bracket + `ranks` (src/lib/rank-set.ts)
+      const rq = rankQuery(tier);
+      const qs = new URLSearchParams({ region, tier: rq.tier, lang });
+      if (rq.ranks) qs.set('ranks', rq.ranks);
       const res = await fetchWithTimeout(`/api/tft/comps?${qs.toString()}`, READ_TIMEOUT_MS);
       const data = await safeParseJson<{ comps?: MetaComp[]; sync?: MetaSyncStatus }>(res);
       if (res.ok && data && Array.isArray(data.comps)) {
@@ -292,7 +296,9 @@ export async function fetchEntityStats(params: {
       if (withUnit) qs.set('withUnit', withUnit);
       if (withTrait) qs.set('withTrait', withTrait);
       if (withItem) qs.set('withItem', withItem);
-      if (tier !== 'AUTO') qs.set('tier', tier);
+      // Entity stats exist per bracket only: a free rank pick reads its lowest tier's bracket
+      const statsTier = rankQuery(tier).tier;
+      if (statsTier !== 'AUTO') qs.set('tier', statsTier);
 
       const res = await fetchWithTimeout(`/api/tft/stats?${qs.toString()}`, READ_TIMEOUT_MS);
       // 400 (a with* filter the live set does not know) and 429 (too many filtered misses) are load

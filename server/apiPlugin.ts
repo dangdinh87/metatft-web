@@ -1177,7 +1177,8 @@ export function metatftApiPlugin(): Plugin {
           }
           const tier = (urlObj.searchParams.get('tier') || 'AUTO').toUpperCase();
           const lang = urlObj.searchParams.get('lang') === 'en' ? 'en' : 'vi';
-          const { comps, sync } = await getClusteredMetaComps(db, { region, tier, lang });
+          const ranks = urlObj.searchParams.get('ranks');
+          const { comps, sync } = await getClusteredMetaComps(db, { region, tier, lang, ranks });
           sendJson(res, 200, {
             comps: formatCompsForLanguage(comps, lang),
             sync,
