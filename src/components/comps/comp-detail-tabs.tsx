@@ -286,11 +286,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
             <CompQuickStartPanel
               comp={comp}
               lang={lang}
-              earlyBoard={earlyBoardUnits}
-              capUnits={lv9CapUnits}
               timings={timings}
-              primaryCarryId={coreRoles.primaryCarry?.champId}
-              primaryTankId={coreRoles.primaryTank?.champId}
             />
           </div>
         )}

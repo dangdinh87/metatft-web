@@ -1,14 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
-import { compNamedUnits, placeExtraUnit, placeVariant } from './comp-detail-data';
-import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
+import { compNamedUnits, placeVariant } from './comp-detail-data';
 import { champById, getPlaceTextColor } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { SHOP_ODDS_BY_LEVEL } from '../../lib/tft-shop';
-import type { BoardUnit, Champion, MetaComp, PlaystyleTag } from '../../types/tft';
+import type { BoardUnit, MetaComp, PlaystyleTag } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
 import { CheckIcon, CopyIcon } from '../common/ui-icons';
@@ -21,10 +19,11 @@ import { DrawerSectionTitle } from './comp-list-ui';
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
  * xem rất dễ hiểu, web mình rối và nhiều chữ, tỉ lệ khó hiểu"):
- *  - Left: ONE row of stage tabs — "Đầu trận", then every level players really end on, each with only the share
+ *  - Left: ONE row of stage tabs — every level players really end on, each with only the share
  *    of the comp's games that end there ("32% trận"). No avg place on the tabs: players who reach level 10 are the
  *    healthy ones, so "Cấp 10 · TB 1.71" read as "go level 10 to place 1.7". Under the tab, the boards of that
- *    stage: Đầu trận = Cấp 4…7 boards (derived), Cấp N = the lineups players end on, with their avg place only
+ *    stage: Cấp N = the lineups players end on (13/12/2026: the derived "Đầu trận" Cấp 4…7 rows are gone,
+ *    they put 4-costs on level 5 boards), with their avg place only
  *    when the lineup has STAT_MIN_BOARDS boards (3 boards made "TB 2.00").
  *  - Right: the picked board, the leveling path on one line, and the carousel order.
  * Gone from this tab: the Đầu game / Cấp độ / Linh hoạt switch, "Ưu tiên trang bị" (8 components ×5…×1),
@@ -42,11 +41,7 @@ export interface LevelTimingStep {
 export interface CompQuickStartPanelProps {
   comp: MetaComp;
   lang: Language;
-  earlyBoard: BoardUnit[];
-  capUnits: { champ: Champion; sharedTrait?: string }[];
   timings: LevelTimingStep[];
-  primaryCarryId?: string;
-  primaryTankId?: string;
 }
 
 interface BoardRow {
@@ -60,82 +55,6 @@ interface BoardRow {
 
 /** A lineup's own avg place is shown from this many boards (same floor as the guide's level facts) */
 const STAT_MIN_BOARDS = 15;
-/** Early rows shown under "Đầu trận" */
-const EARLY_LEVELS = [4, 5, 6, 7] as const;
-const EARLY_TAB = 'early';
-
-/** Rank units by how "core" they are: carry > tank > itemized > cheaper (found earlier). */
-function rankCoreUnits(units: BoardUnit[], carryId?: string, tankId?: string): BoardUnit[] {
-  const score = (u: BoardUnit) =>
-    (u.champId === carryId ? 1000 : 0) +
-    (u.champId === tankId ? 500 : 0) +
-    u.items.length * 100 -
-    (champById.get(u.champId)?.cost ?? 3) * 10;
-  return [...units].sort((a, b) => score(b) - score(a));
-}
-
-/** A cost is plannable at a level once its shop odds reach this share per slot (Lv 5 4-costs at 2% are luck). */
-const PLANNABLE_ODDS_PCT = 3;
-/** Cost-7 unlock rewards sit outside the shop pool; treat them as late-game pieces. */
-const UNLOCK_REWARD_LEVEL = 8;
-
-/** "Yêu Cầu Cấp 7 - …" / "Req. Lvl 7 - …": the player level an unlock quest needs, else 0 */
-function unlockLevel(champId: string): number {
-  const m = (champById.get(champId)?.unlockCondition ?? '').match(/^(?:Yêu Cầu Cấp|Req\. Lvl)\s+(\d+)/i);
-  return m ? Number(m[1]) : 0;
-}
-
-/** Lowest level whose shop odds make a unit of this cost a realistic piece of the board. */
-function minLevelForCost(cost: number): number {
-  if (cost > 5) return UNLOCK_REWARD_LEVEL;
-  const levels = Object.keys(SHOP_ODDS_BY_LEVEL).map(Number).sort((a, b) => a - b);
-  return levels.find((lv) => (SHOP_ODDS_BY_LEVEL[lv]?.[cost - 1] ?? 0) >= PLANNABLE_ODDS_PCT) ?? 10;
-}
-
-/**
- * The board at a given level: the most core final-board units the shop can actually offer by then
- * (no 4-costs at Lv 4, whose odds are 55/30/15/0/0), topped up with the comp's own opener units and
- * then its cap suggestions, under the same cost gate. Fewer than `level` units when nothing fits.
- */
-function buildLevelBoard(
-  comp: MetaComp,
-  level: number,
-  earlyBoard: BoardUnit[],
-  capUnits: CompQuickStartPanelProps['capUnits'],
-  carryId?: string,
-  tankId?: string
-): BoardUnit[] {
-  // A unit is never shown before its unlock quest's level (13/12/2026: Alune at level 5, its quest needs 7)
-  const unlockable = (champId: string) => level >= unlockLevel(champId);
-  const fits = (champId: string) => unlockable(champId) && level >= minLevelForCost(champById.get(champId)?.cost ?? 3);
-  const keep = new Set(rankCoreUnits(comp.units.filter((u) => fits(u.champId)), carryId, tankId).slice(0, level));
-  const board = comp.units.filter((u) => keep.has(u));
-  const has = (champId: string) => board.some((u) => u.champId === champId);
-  const add = (champId: string) => {
-    if (board.length >= level || has(champId)) return;
-    const own = comp.units.find((u) => u.champId === champId);
-    if (own && !board.some((u) => u.row === own.row && u.col === own.col)) {
-      board.push(own);
-      return;
-    }
-    const champ = champById.get(champId);
-    const placed = champ ? placeExtraUnit(board, champ) : undefined;
-    if (placed) board.push(placed);
-  };
-  // 1) the opener: already on the board at level 4, so no shop-odds gate (13/12/2026: the Ngộ Không bài dị
-  //    showed ONE unit at level 5, its 4-cost opener units having been dropped by the gate)
-  for (const u of earlyBoard) if (unlockable(u.champId)) add(u.champId);
-  // 2) the cap suggestions the shop can offer by then
-  for (const c of capUnits) if (fits(c.champ.apiName)) add(c.champ.apiName);
-  // 3) still short: the rest of the final board, cheapest first, so a level-N row shows N units when it can.
-  //    Unlock-only units stay out: their quest may not be done by then (Lee Sin at level 7, 13/12/2026)
-  const rest = [...comp.units]
-    .filter((u) => !champById.get(u.champId)?.unlockCondition)
-    .sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
-  for (const u of rest) add(u.champId);
-  return keepLoneUnitsApart(board);
-}
-
 /** "Fast 8", "Reroll Cấp 7", "Tiêu chuẩn": the leveling title's plan name */
 function levelingPlanLabel(playstyle: PlaystyleTag): string {
   if (playstyle === 'Standard') return tx('Standard', 'Tiêu chuẩn');
@@ -148,11 +67,7 @@ function levelingPlanLabel(playstyle: PlaystyleTag): string {
 export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   comp,
   lang,
-  earlyBoard,
-  capUnits,
   timings,
-  primaryCarryId,
-  primaryTankId,
 }) => {
   const { t } = useLanguage();
   const en = lang === 'en';
@@ -170,32 +85,18 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
   };
 
+  // Only levels with boards from real games. No "Đầu trận" tab: its level 4–7 rows were guessed from the final
+  // board (13/12/2026, Định: "Cấp 5 có các tướng 4 vàng ????, nếu không có thông tin thì bỏ phần này đi")
   const tabs = useMemo(
-    () => [
-      // Bài dị: no "Đầu trận" tab; its level rows would be guesses, not the author's boards
-      ...(comp.offbeat ? [] : [{ value: EARLY_TAB, label: tx('Early game', 'Đầu trận'), share: undefined as number | undefined }]),
-      ...(levels.length > 0
-        ? levels.map((l) => ({ value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share }))
-        : [{ value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined }]),
-    ],
+    () =>
+      levels.length > 0
+        ? levels.map((l) => ({ value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share as number | undefined }))
+        : [{ value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined as number | undefined }],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-    [levels, finalLevel, lang, comp.offbeat]
+    [levels, finalLevel, lang]
   );
 
   const rows = useMemo<BoardRow[]>(() => {
-    if (tab === EARLY_TAB) {
-      const top = Math.min(finalLevel, mostPlayed ?? finalLevel) - 1;
-      return EARLY_LEVELS.filter((lv) => lv <= Math.max(4, top)).map((lv) => ({
-        key: `early-${lv}`,
-        label: tx('Lv {lv}', 'Cấp {lv}', { lv }),
-        // Level 4 is the comp's own opener; later levels grow towards the final board under the shop odds.
-        // Derived boards, not observed ones: no stars (the final board's 3★ read as "3★ at level 5")
-        units: (lv === 4 && earlyBoard.length > 0
-          ? earlyBoard
-          : buildLevelBoard(comp, lv, earlyBoard, capUnits, primaryCarryId, primaryTankId)
-        ).map((u) => ({ ...u, stars: 1 as const })),
-      })).filter((r) => r.units.length > 0);
-    }
     const level = Number(tab);
     const observed = comp.levelBoards?.find((l) => l.level === level);
     if (observed && observed.variants.length > 0) {
@@ -215,13 +116,10 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         };
       });
     }
-    const units =
-      level === finalLevel && levels.length === 0
-        ? comp.units
-        : buildLevelBoard(comp, level, earlyBoard, capUnits, primaryCarryId, primaryTankId);
-    return [{ key: `lv-${level}`, units }];
+    // No real boards at this level: the comp's own final board, never a guessed one
+    return [{ key: `lv-${level}`, units: comp.units }];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-  }, [tab, comp, capUnits, earlyBoard, en, lang, primaryCarryId, primaryTankId, finalLevel, mostPlayed, levels.length]);
+  }, [tab, comp, en, lang]);
 
   const active = rows.find((r) => r.key === selectedKey) ?? rows[0];
 
@@ -306,7 +204,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
               >
                 <div className="min-w-0 flex-1">
                   {r.label && (
-                    <div className={`mb-1 text-[12px] font-semibold ${tab === EARLY_TAB ? 'text-[#9CA3AF]' : 'text-[#E5E7EB]'}`}>
+                    <div className={`mb-1 text-[12px] font-semibold text-[#E5E7EB]`}>
                       {r.label}
                     </div>
                   )}
