@@ -1,6 +1,144 @@
 {
   "comps": [
     {
+      "id": "baidi-wukong-prodigy-emblem",
+      "name": "Ngộ Không Bất Tử",
+      "nameEn": "Immortal Wukong",
+      "subtitle": "Chủ lực: Xayah · Ngộ Không đỡ đòn",
+      "subtitleEn": "Carry: Xayah · Wukong tanks",
+      "offbeat": {
+        "hook": "Không giết được con khỉ này trong 10 giây là thua",
+        "hookEn": "Can't kill this monkey within 10 seconds? You lose",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-13T19:00",
+        "signature": {
+          "unit": "DA_Wukong19",
+          "item": "DA_Prodigy19_Emblem"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7718729782262828309"
+      },
+      "tier": "A",
+      "playstyle": "Fast 9",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "units": [
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_DrMundo19",
+          "row": 0,
+          "col": 2,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_LeeSin19",
+          "row": 0,
+          "col": 3,
+          "stars": 1,
+          "items": [
+            "DA_Heavenscale19_HeavenlyPrayer",
+            "TFT_Item_SteraksGage",
+            "DA_Heavenscale19_DangerousItem"
+          ]
+        },
+        {
+          "champId": "DA_Wukong19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": [
+            "DA_Prodigy19_Emblem",
+            "TFT_Item_AdaptiveHelm",
+            "TFT_Item_AdaptiveHelm"
+          ]
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_MissFortune19",
+          "row": 3,
+          "col": 0,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Alune19",
+          "row": 3,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Janna19",
+          "row": 3,
+          "col": 5,
+          "stars": 1,
+          "items": [
+            "TFT_Item_Morellonomicon",
+            "TFT_Item_SpearOfShojin",
+            "DA_Heavenscale19_HeavenlyPrayer"
+          ]
+        },
+        {
+          "champId": "DA_Xayah19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_LastWhisper"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Xayah19",
+        "DA_Wukong19",
+        "DA_Leona19",
+        "DA_KSante19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_FryingPan",
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_NegatronCloak"
+      ],
+      "bestAugments": [],
+      "whenToPlay": [
+        "Có Chảo Vàng + Nước Mắt sớm để ghép Ấn Phi Thường",
+        "Có Xayah để mở khóa Ngộ Không"
+      ],
+      "guide": [
+        "Đi chợ ưu tiên Chảo Vàng + Nước Mắt, ghép Ấn Phi Thường cho Ngộ Không",
+        "Mở khóa Ngộ Không: có Xayah trên sân, đồng đội gây 25.000 sát thương",
+        "Ngộ Không cầm Ấn Phi Thường + 2 Mũ Thích Nghi: mỗi lần tung chiêu +10% máu tối đa, cộng dồn cả trận",
+        "6 phân thân cướp 5 Giáp + 5 Kháng Phép của mỗi kẻ địch đi qua; máu càng to, chiêu hồi máu càng nhiều",
+        "Ấn cho Ngộ Không thêm hệ Phi Thường: cùng Alune + Janna bật 3 Phi Thường, cả đội hồi năng lượng",
+        "Xayah là chủ lực: Vô Cực Kiếm, Giáo Shojin, Cung Xanh; Janna cầm Quỷ Thư Morello, Giáo Shojin",
+        "Lên cấp 9: 4 Cổ Phong (chọn Cuộn ở mốc 4, Lee Sin cầm Cuộn + Móng Vuốt Sterak), 3 Quản Lý, 3 Phi Thường",
+        "Ngộ Không đứng giữa hàng đầu: một trận máu tối đa từ 2.993 lên 5.831, đỡ hơn 20.000 sát thương"
+      ],
+      "tags": [
+        "Bài dị",
+        "Cổ Phong",
+        "Phi Thường"
+      ],
+      "gamesSampled": 0
+    },
+    {
       "id": "baidi-illaoi-gold-printer",
       "name": "Illaoi Máy In Tiền",
       "nameEn": "Gold Printer Illaoi",
@@ -1445,6 +1583,27 @@
         "Illaoi holds the Prodigy Emblem, Archangel's Staff, Titan's Resolve (Warmog's or Gargoyle work too); Malzahar holds Jeweled Gauntlet, Rabadon's Deathcap, Giant Slayer",
         "Augments: Hedge Fund, Invested++, Heroic Grab Bag",
         "With gold to spare go level 9–10 to unlock Baron, add Mundo at 10 and chase 3-star 5-costs"
+      ]
+    },
+    "baidi-wukong-prodigy-emblem": {
+      "tags": [
+        "Offbeat",
+        "Gu Feng",
+        "Prodigy"
+      ],
+      "whenToPlay": [
+        "Early Frying Pan + Tear to build the Prodigy Emblem",
+        "Xayah on board to unlock Wukong"
+      ],
+      "guide": [
+        "Carousel: take Frying Pan + Tear and build the Prodigy Emblem for Wukong",
+        "Unlock Wukong: have Xayah on board while your team deals 25,000 damage",
+        "Wukong holds the Prodigy Emblem + 2 Adaptive Helms: every cast adds 10% max Health, stacking all fight",
+        "His 6 clones steal 5 Armor + 5 Magic Resist from every enemy they pass; more Health means bigger heals",
+        "The Emblem also makes Wukong a Prodigy: with Alune + Janna that is 3 Prodigy, mana regen for the whole team",
+        "Xayah carries: Infinity Edge, Spear of Shojin, Last Whisper; Janna holds Morellonomicon and Shojin",
+        "Level 9: 4 Gu Feng (pick a Scroll at 4, Lee Sin holds Scrolls + Sterak's Gage), 3 Manager, 3 Prodigy",
+        "Wukong stands mid front row: in one fight his max Health went from 2,993 to 5,831, tanking over 20,000 damage"
       ]
     }
   }
