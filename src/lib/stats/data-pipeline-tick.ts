@@ -6,7 +6,7 @@
  *   (crawlBudgetsForTick). Each stored match costs ~18 written rows (migrations/0011) and ~16 more when
  *   retention deletes it.
  * - Rebuilds on a schedule instead of after every crawl: each server's default tier list about hourly,
- *   the other rank brackets daily, one pair per tick (runRebuildSchedule). Rebuilding all 10
+ *   the other rank brackets every ~4 h, at most MAX_REBUILDS_PER_TICK a tick (runRebuildSchedule). Rebuilding all 10
  *   brackets of 3–4 servers every tick was ~1.7M written rows a day on its own.
  * - Retention: a match's raw Riot payload is cleared after RAW_KEEP_DAYS and the match itself deleted
  *   after RETENTION_DAYS (pruneOldMatches), keeping D1 well under its 5 GB allowance. Tier-list totals live on in comp_day_stats.
@@ -61,8 +61,25 @@ export async function recordCrawledMatches(db: DbAdapter, nowMs: number, added: 
 
 const REBUILD_STATE_KEY = 'rebuild-state';
 const DEFAULT_REBUILD_EVERY_MS = 55 * 60_000;
-const OTHER_REBUILD_EVERY_MS = 24 * 3_600_000;
+/**
+ * Rank brackets (Gold+, Master+…) rebuild once they are this old. 24 h (until 14/12/2026) left the rank picker
+ * showing "Cập nhật 11 giờ trước" while matches kept coming in every 10 min (owner: "phải update sớm cho
+ * user"). A rebuild reads ~1 M D1 rows in ~0.2 s of D1 time, so reads are no constraint.
+ */
+const OTHER_REBUILD_EVERY_MS = 3 * 3_600_000;
 const DEFAULT_REBUILDS_PER_TICK = 2;
+/**
+ * Rebuilds per tick in all: the default lists go first, rank brackets take the slots left (2–4). The
+ * defaults need ~1.3 a tick on average (7 lists / 55 min), so ~390 bracket rebuilds a day: every one of
+ * the 63 brackets about every 4 h. Was 2 defaults + 1 bracket.
+ */
+export const MAX_REBUILDS_PER_TICK = 4;
+/**
+ * No rank-bracket rebuild starts once the schedule has run this long: the extra slots must not push a slow
+ * tick (heavy GLOBAL brackets, a D1 overload wait) into the Worker's limits and get it cut off. Default
+ * lists are never held back by it.
+ */
+export const BRACKET_REBUILD_TIME_BUDGET_MS = 90_000;
 
 /** A rebuild that failed waits this long before it is tried again, so it can't hold the queue */
 const FAILED_REBUILD_RETRY_MS = 30 * 60_000;
@@ -84,9 +101,10 @@ const KILLED_RETRY_MS = 6 * 3_600_000;
 export const STALE_DEFAULT_REBUILD_MS = 3 * 3_600_000;
 
 /**
- * Pick this tick's rebuilds: up to two servers' default bracket (oldest first, once an hour) and one
- * other (server, bracket) pair older than a day. Returns what was rebuilt, what failed (with the error)
- * and which default tier lists are stale.
+ * Pick this tick's rebuilds: up to two servers' default bracket (oldest first, once an hour), then rank
+ * brackets older than OTHER_REBUILD_EVERY_MS in the slots left (MAX_REBUILDS_PER_TICK in all, none started
+ * after BRACKET_REBUILD_TIME_BUDGET_MS). Returns what was rebuilt, what failed (with the error) and which
+ * default tier lists are stale.
  *
  * A failed key used to keep its old timestamp and so stay "oldest" forever: GLOBAL failed on every tick
  * from 04/12 (D1 "overloaded" on a full-scan query) and, being picked first each time, starved every other
@@ -116,7 +134,7 @@ export async function runRebuildSchedule(
   regions: readonly StatsRegion[],
   nowMs: number,
   rebuild: (region: StatsRegion, bracket: RankBracket) => Promise<unknown>,
-  opts: { sleep?: (ms: number) => Promise<void> } = {}
+  opts: { sleep?: (ms: number) => Promise<void>; bracketBudgetMs?: number } = {}
 ): Promise<{
   done: string[];
   failed: string[];
@@ -209,10 +227,12 @@ export async function runRebuildSchedule(
     .flatMap((r) => RANK_BRACKETS.filter((b) => b !== DEFAULT_RANK_BRACKET).map((b) => `${r}|${b}`))
     .filter((k) => age(k) >= OTHER_REBUILD_EVERY_MS && !coolingDown(k) && !inFlight(k))
     .sort(byTurn)
-    .slice(0, 1);
+    .slice(0, MAX_REBUILDS_PER_TICK - defaults.length);
 
+  const scheduleStart = Date.now();
   for (const key of [...defaults, ...other]) {
     const [region, bracket] = key.split('|') as [StatsRegion, RankBracket];
+    if (bracket !== DEFAULT_RANK_BRACKET && Date.now() - scheduleStart > (opts.bracketBudgetMs ?? BRACKET_REBUILD_TIME_BUDGET_MS)) break;
     state[`start:${key}`] = nowMs;
     if (!(await save())) break;
     try {

@@ -191,10 +191,11 @@ test('a key that never rebuilt and keeps failing no longer heads every tick (GLO
     calls.push(`${r}|${b}`);
   }, fast);
   // Oldest-first alone picked it (age "since 1970") ahead of the 30-hour-old brackets on every tick
-  assert.equal(calls.length, 1);
-  assert.notEqual(calls[0], 'GLOBAL|GRANDMASTER');
-  assert.match(calls[0], /^(VN2|GLOBAL)\|/);
-  assert.ok(t.done.includes(calls[0]));
+  // All four slots go to the 30-hour-old brackets (16 of them due), never to the stuck key
+  assert.equal(calls.length, 4);
+  assert.ok(!calls.includes('GLOBAL|GRANDMASTER'), calls.join(', '));
+  for (const c of calls) assert.match(c, /^(VN2|GLOBAL)\|/);
+  for (const c of calls) assert.ok(t.done.includes(c));
   // ...and it is reported, with its error, even though it is not a default tier list
   assert.ok(t.stale.some((s) => s.startsWith('GLOBAL|GRANDMASTER never rebuilt') && s.includes('overloaded')), t.stale.join('\n'));
 });
@@ -222,4 +223,42 @@ test('a key failing for over a day is reported; a fresh failure of a built key i
   assert.ok(master, t.stale.join('\n'));
   assert.match(master!, /rebuild stuck: failing 26h, 4 tries in a row, next try in ~22h — D1_ERROR/);
   assert.ok(!t.stale.some((s) => s.startsWith('VN2|DIAMOND')));
+});
+
+test('rank brackets rebuild after 3 h and fill the slots the default lists leave (4 a tick, 14/12)', async () => {
+  const now = 1000 * HOUR;
+  const brackets = ['GOLD', 'EMERALD', 'DIAMOND', 'MASTER'];
+  const state: Record<string, number> = { 'VN2|ALL': now - 2 * HOUR, 'KR|ALL': now - 10 * 60_000 };
+  for (const b of brackets) state[`VN2|${b}`] = now - 4 * HOUR;
+  state['KR|GOLD'] = now - 2 * HOUR; // not due yet
+  const db = fakeDb({ 'rebuild-state': state });
+  const calls: string[] = [];
+  const t = await runRebuildSchedule(db, ['VN2', 'KR'] as never[], now, async (r: string, b: string) => { calls.push(`${r}|${b}`); }, fast);
+  // One default list due → three bracket slots, oldest first; KR|GOLD (2 h old) waits
+  assert.equal(calls.length, 4);
+  assert.equal(calls[0], 'VN2|ALL');
+  assert.ok(!calls.includes('KR|GOLD'));
+  assert.equal(t.done.length, 4);
+
+  // Two default lists due → only two bracket slots
+  const db2 = fakeDb({ 'rebuild-state': { ...state, 'KR|ALL': now - 2 * HOUR } });
+  const calls2: string[] = [];
+  await runRebuildSchedule(db2, ['VN2', 'KR'] as never[], now, async (r: string, b: string) => { calls2.push(`${r}|${b}`); }, fast);
+  assert.equal(calls2.length, 4);
+  assert.deepEqual(calls2.slice(0, 2).sort(), ['KR|ALL', 'VN2|ALL']);
+});
+
+test('no rank bracket starts once the tick has run past its time budget; default lists still do', async () => {
+  const now = 1100 * HOUR;
+  const state: Record<string, number> = { 'VN2|ALL': now - 2 * HOUR, 'KR|ALL': now - 2 * HOUR, 'VN2|GOLD': now - 5 * HOUR, 'VN2|MASTER': now - 5 * HOUR };
+  const db = fakeDb({ 'rebuild-state': state });
+  const calls: string[] = [];
+  await runRebuildSchedule(db, ['VN2', 'KR'] as never[], now, async (r: string, b: string) => {
+    calls.push(`${r}|${b}`);
+    await new Promise((res) => setTimeout(res, 15));
+  }, { ...fast, bracketBudgetMs: 10 });
+  assert.deepEqual(calls.sort(), ['KR|ALL', 'VN2|ALL']);
+  const saved = JSON.parse(db.snap.get('rebuild-state')!);
+  assert.equal(saved['VN2|GOLD'], now - 5 * HOUR, 'skipped bracket keeps its old time, so it goes first next tick');
+  assert.ok(!('start:VN2|GOLD' in saved));
 });
