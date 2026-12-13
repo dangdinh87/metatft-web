@@ -102,13 +102,26 @@ function buildLevelBoard(
   const fits = (champId: string) => level >= minLevelForCost(champById.get(champId)?.cost ?? 3);
   const keep = new Set(rankCoreUnits(comp.units.filter((u) => fits(u.champId)), carryId, tankId).slice(0, level));
   const board = comp.units.filter((u) => keep.has(u));
-  const fillers = [...earlyBoard.map((u) => champById.get(u.champId)), ...capUnits.map((c) => c.champ)];
-  for (const champ of fillers) {
-    if (board.length >= level) break;
-    if (!champ || !fits(champ.apiName) || board.some((u) => u.champId === champ.apiName)) continue;
-    const placed = placeExtraUnit(board, champ);
+  const has = (champId: string) => board.some((u) => u.champId === champId);
+  const add = (champId: string) => {
+    if (board.length >= level || has(champId)) return;
+    const own = comp.units.find((u) => u.champId === champId);
+    if (own && !board.some((u) => u.row === own.row && u.col === own.col)) {
+      board.push(own);
+      return;
+    }
+    const champ = champById.get(champId);
+    const placed = champ ? placeExtraUnit(board, champ) : undefined;
     if (placed) board.push(placed);
-  }
+  };
+  // 1) the opener: already on the board at level 4, so no shop-odds gate (13/12/2026: the Ngộ Không bài dị
+  //    showed ONE unit at level 5, its 4-cost opener units having been dropped by the gate)
+  for (const u of earlyBoard) add(u.champId);
+  // 2) the cap suggestions the shop can offer by then
+  for (const c of capUnits) if (fits(c.champ.apiName)) add(c.champ.apiName);
+  // 3) still short: the rest of the final board, cheapest first, so a level-N row always shows N units
+  const rest = [...comp.units].sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
+  for (const u of rest) add(u.champId);
   return keepLoneUnitsApart(board);
 }
 

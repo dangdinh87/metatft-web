@@ -90,7 +90,12 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
     if (!expanded) return [];
     let fCol = 2;
     let bCol = 6;
-    const carryItems = coreRoles.primaryCarry?.items.slice(0, 2) ?? [];
+    // A unit that holds items on the final board starts with its own first two. Only when no opener unit
+    // holds any does the carry's pair go to a ranged holder, and never an emblem: an emblem changes the
+    // wearer's traits (13/12/2026: Xayah wore Ngộ Không's Ấn Phi Thường on the bài dị's early board).
+    const finalItems = new Map(comp.units.map((u) => [u.champId, u.items] as const));
+    const anyOwnItems = comp.earlyUnits.some((cid) => (finalItems.get(cid)?.length ?? 0) > 0);
+    const carryItems = (coreRoles.primaryCarry?.items ?? []).filter((it) => !/_Emblem/i.test(it)).slice(0, 2);
     let assignedItems = false;
 
     return comp.earlyUnits.map((cid) => {
@@ -98,7 +103,8 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
       const isRanged = (ch?.stats.range ?? 1) >= 3;
       const row = isRanged ? 3 : 0;
       const col = isRanged ? Math.max(0, bCol--) : Math.min(6, fCol++);
-      const items = !assignedItems && isRanged && carryItems.length > 0 ? carryItems : [];
+      const own = finalItems.get(cid)?.slice(0, 2) ?? [];
+      const items = anyOwnItems ? own : !assignedItems && isRanged && carryItems.length > 0 ? carryItems : [];
       if (items.length > 0) assignedItems = true;
       return {
         champId: cid,
