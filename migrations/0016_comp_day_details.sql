@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS comp_day_details (
   day INTEGER NOT NULL,           -- UTC epoch day of game_datetime
   rank_level INTEGER NOT NULL,    -- match_rank level (0 = untagged)
   cluster_id TEXT NOT NULL,
-  kind TEXT NOT NULL,             -- b board · s stars · c build · h unit holds item · i item on board
+  kind TEXT NOT NULL,             -- b board · s stars · c a unit's full items (holders / items read from these)
   unit_id TEXT NOT NULL,
   item_key TEXT NOT NULL,
   games INTEGER NOT NULL,

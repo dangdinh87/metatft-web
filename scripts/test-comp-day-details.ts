@@ -62,8 +62,7 @@ test('fold: one row set per board, never twice, summons and components left out'
   assert.equal(await foldNewMatchesIntoDetails(db, 400, NOW), 3);
   assert.equal(await sum(db, 'b'), 24); // 3 matches × 8 boards
   assert.equal(await sum(db, 's'), 48); // carry + tank per board (the summon copy is skipped)
-  assert.equal(await sum(db, 'c'), 12); // only cA boards carry ≥ 2 full items
-  assert.equal(await sum(db, 'i'), 12 * FULL.length);
+  assert.equal(await sum(db, 'c'), 12); // only cA boards carry full items (cB: a component only)
   // run again: the ledger stops a second count
   assert.equal(await foldNewMatchesIntoDetails(db, 400, NOW), 0);
   assert.equal(await sum(db, 'b'), 24);

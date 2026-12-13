@@ -10,9 +10,10 @@
  * comp_day_details rows: (region, set, UTC day, rank level, cluster, kind, unit, key) → games + Σ placement
  *   b  board of the cluster              unit ''      key ''
  *   s  unit fielded at a star level      unit champ   key '1' | '2' | '3'
- *   c  unit's full-item build (≥ 2)      unit champ   key 'itemA+itemB(+itemC)' sorted
- *   h  unit holding a full item          unit champ   key item
- *   i  full item anywhere on the board   unit ''      key item (once per board)
+ *   c  unit's full items (≥ 1)           unit champ   key 'itemA(+itemB+itemC)' sorted
+ * Who holds an item and how a comp does with an item are read back from the `c` rows (a unit holding X = its
+ * builds containing X; boards with X ≈ Σ those, off only when two units of one board wear the same item):
+ * separate rows for them were 60% of the rows written (measured on 300 VN2 matches: 121 → ~50 per match).
  *
  * The fold has its own watermark + ledger (comp_detail_folded), so it backfills the boards still stored
  * (BACKFILL_DAYS) on its first runs and never counts a match twice (same transaction rules as
@@ -35,7 +36,7 @@ const ROWS_PER_UPSERT = 10;
 const IN_CHUNK = 90;
 const WATERMARK_KEY = 'agg:comp-details:watermark';
 
-export type DetailKind = 'b' | 's' | 'c' | 'h' | 'i';
+export type DetailKind = 'b' | 's' | 'c';
 
 function chunks<T>(arr: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -57,19 +58,13 @@ export function fullItemsOf(items: readonly string[]): string[] {
 export function boardDetailRows(units: readonly { champId: string; stars: number; items: readonly string[]; isSummon?: boolean }[]): Array<[DetailKind, string, string]> {
   const rows: Array<[DetailKind, string, string]> = [['b', '', '']];
   const seenUnits = new Set<string>();
-  const boardItems = new Set<string>();
   for (const u of units) {
     if (u.isSummon || seenUnits.has(u.champId)) continue;
     seenUnits.add(u.champId);
     rows.push(['s', u.champId, String(u.stars)]);
     const full = fullItemsOf(u.items);
-    for (const iid of full) {
-      rows.push(['h', u.champId, iid]);
-      boardItems.add(iid);
-    }
-    if (full.length >= 2) rows.push(['c', u.champId, [...full].sort().join('+')]);
+    if (full.length >= 1) rows.push(['c', u.champId, [...full].sort().join('+')]);
   }
-  for (const iid of boardItems) rows.push(['i', '', iid]);
   return rows;
 }
 
@@ -222,11 +217,11 @@ export interface CompDetailTotals {
   placeSum: number;
   /** unit → star level → [games, Σ placement] */
   stars: Map<string, Map<number, [number, number]>>;
-  /** unit → build key → [games, Σ placement] */
+  /** unit → build key (≥ 1 full item) → [games, Σ placement] */
   combos: Map<string, Map<string, [number, number]>>;
-  /** unit → item → games */
+  /** unit → item → games (from its builds) */
   held: Map<string, Map<string, number>>;
-  /** item → [games, Σ placement] (boards carrying it) */
+  /** item → [games, Σ placement] of boards carrying it (from the builds; see the header) */
   items: Map<string, [number, number]>;
 }
 
@@ -286,12 +281,12 @@ export async function readCompDetailTotals(
       const m = t.combos.get(r.unit_id) ?? new Map<string, [number, number]>();
       t.combos.set(r.unit_id, m);
       addPair(m, r.item_key, g, p);
-    } else if (r.kind === 'h') {
-      const m = t.held.get(r.unit_id) ?? new Map<string, number>();
-      t.held.set(r.unit_id, m);
-      m.set(r.item_key, (m.get(r.item_key) ?? 0) + g);
-    } else if (r.kind === 'i') {
-      addPair(t.items, r.item_key, g, p);
+      const held = t.held.get(r.unit_id) ?? new Map<string, number>();
+      t.held.set(r.unit_id, held);
+      for (const item of new Set(r.item_key.split('+'))) {
+        held.set(item, (held.get(item) ?? 0) + g);
+        addPair(t.items, item, g, p);
+      }
     }
   }
   return out;

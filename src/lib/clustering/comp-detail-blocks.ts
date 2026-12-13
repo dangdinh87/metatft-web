@@ -54,7 +54,9 @@ export function detailBlocksFromTotals(t: CompDetailTotals): DetailBlocks {
       .filter((x): x is UnitStarStat => Boolean(x));
     if (stars.length > 0) starRates[unit] = stars;
 
+    // Builds of 2+ items, as before (single items are stored for the holder / item reads only)
     const combos = [...(t.combos.get(unit) ?? new Map<string, [number, number]>()).entries()]
+      .filter(([key]) => key.includes('+'))
       .map(([key, [g, p]]) => {
         const cAvg = round2(p / g);
         return { items: key.split('+'), games: g, avgPlace: cAvg, placeDelta: round2(cAvg - avgPlace) };
