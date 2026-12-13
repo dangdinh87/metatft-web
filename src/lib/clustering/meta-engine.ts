@@ -101,6 +101,7 @@ import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '..
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
+import { applyReferenceBoards } from '../consensus/reference-board';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { bracketForFloor, isBracketSet, parseRankSet } from '../rank-set';
 import { MAX_AGE_DAYS as WEIGHTED_WINDOW_DAYS, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
@@ -1555,6 +1556,8 @@ export async function getClusteredMetaComps(
   comps = fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), (c) => tierPlacement(c, overlay.consensus))
     .slice()
     .sort(compareCompsForTierList);
+  // Hex positions from the matching TFT Academy guide (Riot's match data has none: reference-board.ts)
+  comps = applyReferenceBoards(comps, overlay.archetypes);
   // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
   if (!customLevels && parseRankBracket(opts?.tier) === DEFAULT_RANK_BRACKET) {
     comps = await applyTierMoves(db, options?.region || 'VN2', comps);

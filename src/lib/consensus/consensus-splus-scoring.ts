@@ -61,7 +61,7 @@ export interface SplusDailyResult {
   /** Per comp: how many sites rank it A or better (vote score ≥ 0.6) — capRareTopTiers lets a rare comp keep S/A on this */
   highVotes?: Record<string, number>;
   /** TFT Academy's comp lineups (champion tokens): the frame mergeArchetypeVariants groups our variants by */
-  archetypes?: Array<{ title: string; units: string[] }>;
+  archetypes?: Array<{ title: string; units: string[]; board?: Record<string, number> }>;
 }
 
 /** Sites that must list a comp before their tiers nudge ours */
@@ -174,7 +174,7 @@ export function scoreSplus(
     .filter((s) => s.source === 'tftacademy')
     .flatMap((s) => s.comps)
     .filter((c) => c.units.length >= 5)
-    .map((c) => ({ title: c.title, units: [...new Set(c.units)] }));
+    .map((c) => ({ title: c.title, units: [...new Set(c.units)], ...(c.board ? { board: c.board } : {}) }));
 
   const picks: string[] = [];
   for (const c of candidates) {

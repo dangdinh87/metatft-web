@@ -32,6 +32,11 @@ export interface ExternalComp {
   score: number;
   /** Champion tokens (see championToken) */
   units: string[];
+  /**
+   * TFT Academy only: the guide's final board, champion token → hex index (0–27, 4 rows of 7, row 0 the
+   * front). Riot's match data has no positions; reference-board.ts lays our matching comps out with it.
+   */
+  board?: Record<string, number>;
 }
 
 export interface SourceFetchResult {
@@ -123,7 +128,20 @@ async function fetchTftAcademy(): Promise<ExternalComp[]> {
       tierLabel: String(g.tier).toUpperCase(),
       score: LETTER_SCORE[String(g.tier).toUpperCase()],
       units: ((g.finalComp || []) as any[]).map((u) => championToken(u.apiName)).filter(Boolean),
+      board: academyBoard(g.finalComp),
     }));
+}
+
+/** Champion token → board index of a guide's final board; non-champion pieces (TFT19_Maracas…) left out */
+function academyBoard(finalComp: unknown): Record<string, number> | undefined {
+  const board: Record<string, number> = {};
+  for (const u of (Array.isArray(finalComp) ? finalComp : []) as Array<{ apiName?: unknown; boardIndex?: unknown }>) {
+    const idx = Number(u?.boardIndex);
+    if (typeof u?.apiName !== 'string' || !/^DA_/.test(u.apiName) || !Number.isInteger(idx) || idx < 0 || idx > 27) continue;
+    const token = championToken(u.apiName);
+    if (token && board[token] === undefined) board[token] = idx;
+  }
+  return Object.keys(board).length ? board : undefined;
 }
 
 /** lolchess.gg meta page (Korean high-elo editors, S–C), read from the page's embedded query cache */

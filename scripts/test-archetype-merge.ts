@@ -158,3 +158,26 @@ test('the daily snapshot carries Academy lineups and per-comp high-vote counts',
   assert.equal(r.archetypes?.[0].title, 'tftacademy Jinx');
   assert.equal(r.highVotes?.jinx, 2);
 });
+
+import { applyReferenceBoard, applyReferenceBoards, referenceFrame } from '../src/lib/consensus/reference-board';
+test('a comp matching an Academy guide takes its hexes; units it does not place keep or move next to theirs', () => {
+  // Guide board: Jinx back corner (27), Leona front middle (3), Aurora back (22)
+  const guide = { ...frame('Ionic Spark', JINX), board: { jinx: 27, leona: 3, aurora: 22 } };
+  const c = comp('jinx-briar', JINX, 'Jinx');
+  // Both Jinx's seed hex and Leona's guide hex are taken by our units: they move to free hexes
+  c.units = c.units.map((u, i) => ({ ...u, row: 0, col: i % 7 }));
+  assert.equal(referenceFrame(c, [guide])?.title, 'Ionic Spark');
+  const out = applyReferenceBoard(c.units, guide.board);
+  const at = (id: string) => out.find((u) => u.champId === `DA_${id}19`)!;
+  assert.deepEqual([at('Jinx').row, at('Jinx').col], [3, 6]);
+  assert.deepEqual([at('Leona').row, at('Leona').col], [0, 3]);
+  assert.deepEqual([at('Aurora').row, at('Aurora').col], [3, 1]);
+  // Every unit on its own hex
+  assert.equal(new Set(out.map((u) => `${u.row}:${u.col}`)).size, out.length);
+  // No matching guide (too few shared champions), curated comps, or no boards: untouched
+  const far = comp('ahri', AHRI, 'Ahri');
+  assert.equal(applyReferenceBoards([far], [guide])[0], far);
+  const mine = { ...c, curated: true };
+  assert.equal(applyReferenceBoards([mine], [guide])[0], mine);
+  assert.equal(applyReferenceBoards([c], [frame('Ionic Spark', JINX)])[0], c);
+});

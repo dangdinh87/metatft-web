@@ -32,6 +32,8 @@ import { compTokens, lineupOverlap } from './consensus-splus-scoring';
 export interface ArchetypeFrame {
   title: string;
   units: string[];
+  /** The guide's final board (token → hex index 0–27), see reference-board.ts */
+  board?: Record<string, number>;
 }
 
 export const RARE_TIER_RULES = {
