@@ -104,7 +104,9 @@ import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { bracketForFloor, isBracketSet, parseRankSet } from '../rank-set';
-import { MAX_AGE_DAYS as WEIGHTED_WINDOW_DAYS, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
+import { chooseReadWindow, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
+import { readCompDetailTotals } from '../stats/comp-day-details';
+import { detailBlocksFromTotals, DETAIL_MIN_BOARDS } from './comp-detail-blocks';
 import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
@@ -1143,12 +1145,14 @@ async function headlineSample(
   region: StatsRegion,
   { scope, windowDays }: AnalysisScope
 ): Promise<{ counts: { matchesCount: number; participantsCount: number }; windowDays: number | null; weighted: boolean }> {
+  // Same window as the numbers: 3 days, or 7 for a thin server / rank (chooseReadWindow)
+  const win = await chooseReadWindow(db, region, tftData.setNumber, scope.minRankLevel ?? 0);
   const weighted = await readAggregateCounts(db, region, {
     setNumber: tftData.setNumber,
-    sinceMs: Date.now() - WEIGHTED_WINDOW_DAYS * 86_400_000,
+    sinceMs: Date.now() - win.maxAgeDays * 86_400_000,
     minRankLevel: scope.minRankLevel,
   });
-  if (weighted && weighted.matchesCount > 0) return { counts: weighted, windowDays: WEIGHTED_WINDOW_DAYS, weighted: true };
+  if (weighted && weighted.matchesCount > 0) return { counts: weighted, windowDays: win.maxAgeDays, weighted: true };
   return { counts: await countRegion(db, region, scope), windowDays, weighted: false };
 }
 
@@ -1334,6 +1338,8 @@ export async function rebuildRegionAnalytics(
     console.warn('[meta] balance mid-patch days unavailable:', err instanceof Error ? err.message : err);
     return [] as number[];
   });
+  // 3 days, or 7 (half-life 2) when this server / rank holds fewer than THIN_WINDOW_MATCHES in 3 days
+  const readWindow = await chooseReadWindow(db, region, tftData.setNumber, scope.minRankLevel ?? 0, nowMs);
   const weighted = await readWeightedCompStats(
     db,
     region,
@@ -1341,7 +1347,8 @@ export async function rebuildRegionAnalytics(
     scope.minRankLevel ?? 0,
     nowMs,
     (id) => compOfCluster.get(id),
-    balanceDays
+    balanceDays,
+    readWindow
   );
   for (let i = 0; i < mergedComps.length; i++) {
     const c = mergedComps[i];
@@ -1359,6 +1366,38 @@ export async function rebuildRegionAnalytics(
       contested: w.pickRate >= 6.5 ? 'Cao' : w.pickRate >= 3.0 ? 'Trung bình' : 'Thấp',
       tier: c.curated ? c.tier : capTierBySample(tierFromAvgPlace(shrunkAvgPlace(w.avgPlace, w.effGames), 4.5), w.games),
     };
+  }
+
+  // Detail blocks (stars, builds, items, holders) from every match of the read window (comp_day_details) once
+  // those totals hold more boards than the newest-boards sample; a comp still thin on its own server borrows
+  // the pooled (GLOBAL) details (owner 13/12/2026: "số liệu website quá nhỏ"). Lineup, levels, positions stay
+  // on the sample. A failed read keeps the sample's blocks.
+  type DetailMap = Awaited<ReturnType<typeof readCompDetailTotals>>;
+  const groupOfCluster = (id: string) => compOfCluster.get(id);
+  const details: DetailMap = await readCompDetailTotals(
+    db, region, tftData.setNumber, scope.minRankLevel ?? 0, readWindow.maxAgeDays, groupOfCluster, nowMs
+  ).catch((err) => {
+    console.warn('[meta] detail totals unavailable:', err instanceof Error ? err.message : err);
+    return new Map() as DetailMap;
+  });
+  let pooled: DetailMap | null = null;
+  for (let i = 0; i < mergedComps.length; i++) {
+    const c = mergedComps[i];
+    if (c.pbeBlended) continue;
+    let t = details.get(c.id);
+    let fromPool = false;
+    if (region !== 'GLOBAL' && (t?.boards ?? 0) < DETAIL_MIN_BOARDS) {
+      pooled ??= await readCompDetailTotals(
+        db, 'GLOBAL', tftData.setNumber, scope.minRankLevel ?? 0, readWindow.maxAgeDays, groupOfCluster, nowMs
+      ).catch(() => new Map() as DetailMap);
+      const g = pooled.get(c.id);
+      if (g && g.boards > (t?.boards ?? 0)) {
+        t = g;
+        fromPool = true;
+      }
+    }
+    if (!t || t.boards <= (c.analysedBoards ?? 0)) continue;
+    mergedComps[i] = { ...c, ...detailBlocksFromTotals(t), ...(fromPool ? { detailScope: 'GLOBAL' as const } : {}) };
   }
 
   // Clusters behind each comp, stored so a free rank pick can re-read the same totals (applyRankSetHeadline)
@@ -1582,7 +1621,8 @@ async function applyRankSetHeadline(
   const balanceDays = await readBalanceMidpatchDays(db).catch(() => [] as number[]);
   const compOf = new Map<string, string>();
   for (const c of res.comps) for (const id of c.clusterIds ?? [c.id]) compOf.set(id, c.id);
-  const weighted = await readWeightedCompStats(db, region, tftData.setNumber, levels, nowMs, (id) => compOf.get(id), balanceDays);
+  const win = await chooseReadWindow(db, region, tftData.setNumber, levels, nowMs);
+  const weighted = await readWeightedCompStats(db, region, tftData.setNumber, levels, nowMs, (id) => compOf.get(id), balanceDays, win);
   if (weighted.size === 0) return res; // nothing folded yet: keep the bracket's numbers
   const comps = res.comps
     .map((c) => {
@@ -1605,7 +1645,7 @@ async function applyRankSetHeadline(
     .sort(compareCompsForTierList);
   const counts = await readAggregateCounts(db, region, {
     setNumber: tftData.setNumber,
-    sinceMs: nowMs - WEIGHTED_WINDOW_DAYS * 86_400_000,
+    sinceMs: nowMs - win.maxAgeDays * 86_400_000,
     rankLevels: levels,
   }).catch(() => null);
   const sync = counts

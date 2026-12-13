@@ -38,6 +38,7 @@ import {
   rebuildRegionAnalytics,
 } from '../src/lib/clustering/meta-engine';
 import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates';
+import { foldNewMatchesIntoDetails } from '../src/lib/stats/comp-day-details';
 import { captureTierSnapshot, readTierChangeLog } from '../src/lib/stats/tier-history';
 import { crawlBudgetsForTick, pruneOldMatches, readBracketBuiltAt, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
@@ -1941,6 +1942,8 @@ async function runDataUpkeep(db: ReturnType<typeof createD1Adapter>, now: number
   const problems: CronProblem[] = [];
   // A failed fold leaves the tier list totals behind (it catches up later): reported, no longer swallowed
   await foldNewMatchesIntoDayStats(db).catch(cronStepFailed('aggregate fold', problems));
+  // Detail blocks (stars, builds, items) over every stored match, not only the newest-boards sample
+  await foldNewMatchesIntoDetails(db).catch(cronStepFailed('detail fold', problems));
   // Retention before the rebuilds: it is small and bounded, while a rebuild can run for minutes and get cut
   // off with the rest of the tick. After them it was skipped often enough that raw payloads 4 days old
   // were still stored on 08/12 (it keeps 3), and its errors were swallowed.

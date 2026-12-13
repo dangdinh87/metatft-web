@@ -334,6 +334,11 @@ export interface MetaComp {
    *  recency-weighted season total, so per-build shares must divide by this one) */
   analysedBoards?: number;
   /**
+   * 'GLOBAL' when the detail blocks (stars, builds, items) come from every server pooled, because this
+   * server alone had too few boards of the comp (meta-engine, DETAIL_MIN_BOARDS).
+   */
+  detailScope?: 'GLOBAL';
+  /**
    * Items on the analysed boards: boards holding each, average placement with it, and who wears it
    * (`holders`: the units carrying it, most boards first; absent on snapshots built before 12/12/2026).
    */

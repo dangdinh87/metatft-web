@@ -573,6 +573,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Share of games this comp finishes first.": "此陣容拿下第一名的對局比例。",
   "Top 4 rate": "前四率",
   "Share of games this comp finishes in the top 4, the places that gain rank points.": "此陣容進入前四名的對局比例，也就是能加牌位分的名次。",
+  "from {n} games on all servers": "來自所有伺服器的 {n} 場對局",
   "Default": "預設",
   "Name": "名稱",
   "Pick rate": "選用率",

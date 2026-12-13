@@ -199,6 +199,40 @@ export async function foldNewMatchesIntoDayStats(db: DbAdapter, limit = FOLD_BAT
   return folded;
 }
 
+/** Days read + the weight's half-life */
+export interface ReadWindow {
+  maxAgeDays: number;
+  halfLifeDays: number;
+}
+export const DEFAULT_WINDOW: ReadWindow = { maxAgeDays: MAX_AGE_DAYS, halfLifeDays: HALF_LIFE_DAYS };
+/**
+ * A server / rank with fewer matches than this in the default window reads THIN_WINDOW instead (owner 13/12/2026:
+ * "số liệu website quá nhỏ"): a dead Riot key or a small server must not leave the tier list on a few hundred games.
+ */
+export const THIN_WINDOW_MATCHES = 3000;
+export const THIN_WINDOW: ReadWindow = { maxAgeDays: 7, halfLifeDays: 2 };
+
+/** The default 3-day window, or THIN_WINDOW when it holds fewer than THIN_WINDOW_MATCHES matches */
+export async function chooseReadWindow(
+  db: DbAdapter,
+  region: string,
+  setNumber: number,
+  minRankLevel: number | readonly number[],
+  nowMs = Date.now()
+): Promise<ReadWindow> {
+  const today = Math.floor(nowMs / DAY_MS);
+  const rank = rankLevelFilter(minRankLevel);
+  const params: (string | number)[] = [setNumber, today - DEFAULT_WINDOW.maxAgeDays, ...rank.params];
+  let where = `set_number = ? AND day >= ? AND ${rank.sql}`;
+  if (region !== GLOBAL_REGION) {
+    where = `region = ? AND ${where}`;
+    params.unshift(region);
+  }
+  const row = await db.queryFirst<{ boards: number | null }>(`SELECT SUM(games) AS boards FROM comp_day_stats WHERE ${where}`, params);
+  const matches = (Number(row?.boards) || 0) / 8;
+  return matches >= THIN_WINDOW_MATCHES ? DEFAULT_WINDOW : THIN_WINDOW;
+}
+
 /** `rank_level >= ?` for a minimum level, `rank_level IN (…)` for an exact set of levels */
 function rankLevelFilter(rank: number | readonly number[]): { sql: string; params: number[] } {
   if (typeof rank === 'number') return { sql: 'rank_level >= ?', params: [rank] };
@@ -230,11 +264,13 @@ export async function readWeightedCompStats(
   nowMs = Date.now(),
   groupOf?: (clusterId: string) => string | undefined,
   /** UTC day numbers (ms / DAY_MS) of the balance mid-patches; a row's games count BALANCE_DECAY per later one */
-  balanceDays: readonly number[] = []
+  balanceDays: readonly number[] = [],
+  /** Read window + half-life (chooseReadWindow: longer for a thin server) */
+  window: ReadWindow = DEFAULT_WINDOW
 ): Promise<Map<string, WeightedCompStats>> {
   const today = Math.floor(nowMs / DAY_MS);
   const rank = rankLevelFilter(minRankLevel);
-  const params: (string | number)[] = [setNumber, today - MAX_AGE_DAYS, ...rank.params];
+  const params: (string | number)[] = [setNumber, today - window.maxAgeDays, ...rank.params];
   let where = `set_number = ? AND day >= ? AND ${rank.sql}`;
   if (region !== GLOBAL_REGION) {
     where = `region = ? AND ${where}`;
@@ -268,7 +304,7 @@ export async function readWeightedCompStats(
     // Mid-patches land during their day: that day's rows already count as after it
     const balancesSince = balanceDays.filter((d) => Number(r.day) < d).length;
     const w =
-      Math.pow(0.5, ageDays / HALF_LIFE_DAYS) *
+      Math.pow(0.5, ageDays / window.halfLifeDays) *
       Math.pow(PATCH_DECAY, patchRank.get(r.patch) ?? 0) *
       Math.pow(BALANCE_DECAY, balancesSince);
     const hist = [r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.p7, r.p8].map((n) => Number(n) || 0);

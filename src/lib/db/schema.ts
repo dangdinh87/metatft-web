@@ -297,6 +297,23 @@ export const INIT_SQL_STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS comp_day_folded (
     match_id TEXT PRIMARY KEY
   )`,
+  // Per-day totals of comp detail blocks (stars, builds, items) + their own fold ledger (migrations/0016)
+  `CREATE TABLE IF NOT EXISTS comp_day_details (
+    region TEXT NOT NULL,
+    set_number INTEGER NOT NULL,
+    day INTEGER NOT NULL,
+    rank_level INTEGER NOT NULL,
+    cluster_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    unit_id TEXT NOT NULL,
+    item_key TEXT NOT NULL,
+    games INTEGER NOT NULL,
+    place_sum INTEGER NOT NULL,
+    PRIMARY KEY (region, set_number, day, rank_level, cluster_id, kind, unit_id, item_key)
+  )`,
+  `CREATE TABLE IF NOT EXISTS comp_detail_folded (
+    match_id TEXT PRIMARY KEY
+  )`,
   // Choncc chat log (migrations/0012_assistant_chats.sql)
   `CREATE TABLE IF NOT EXISTS assistant_chats (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

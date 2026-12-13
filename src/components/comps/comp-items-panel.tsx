@@ -186,8 +186,15 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   // ("từ 240 ván gần nhất"). Old payloads without the field just leave the count out.
   const sample = comp.analysedBoards != null && comp.analysedBoards > 0 ? comp.analysedBoards : null;
   const formatCount = (n: number) => new Intl.NumberFormat(locale).format(n);
+  // Details pooled from every server (a comp thin on its own server, meta-engine DETAIL_MIN_BOARDS) say so
   const sampleNote = (note: string) =>
-    sample == null ? note : `${tx('from the {n} latest games', 'từ {n} ván gần nhất', { n: formatCount(sample) })} · ${note}`;
+    sample == null
+      ? note
+      : `${
+          comp.detailScope === 'GLOBAL'
+            ? tx('from {n} games on all servers', 'từ {n} ván, gộp mọi server', { n: formatCount(sample) })
+            : tx('from the {n} latest games', 'từ {n} ván gần nhất', { n: formatCount(sample) })
+        } · ${note}`;
 
   // Items that move the placement, split by direction; enough boards and ≥ 0.05 places so noise doesn't make the list
   const { lift, drag } = splitItemDeltas(itemDeltaRows);

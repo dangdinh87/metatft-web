@@ -573,6 +573,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Share of games this comp finishes first.": "이 덱이 1등으로 끝난 게임 비율입니다.",
   "Top 4 rate": "4등 안 비율",
   "Share of games this comp finishes in the top 4, the places that gain rank points.": "이 덱이 4등 안에 든 게임 비율로, 랭크 점수를 얻는 등수입니다.",
+  "from {n} games on all servers": "전체 서버 {n}게임 기준",
   "Default": "기본",
   "Name": "이름",
   "Pick rate": "픽률",

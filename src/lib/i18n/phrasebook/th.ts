@@ -573,6 +573,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Share of games this comp finishes first.": "สัดส่วนเกมที่ทีมนี้จบที่หนึ่ง",
   "Top 4 rate": "อัตรา Top 4",
   "Share of games this comp finishes in the top 4, the places that gain rank points.": "สัดส่วนเกมที่ทีมนี้ติด Top 4 ซึ่งเป็นอันดับที่ได้แต้มแรงก์",
+  "from {n} games on all servers": "จาก {n} เกมจากทุกเซิร์ฟเวอร์",
   "Default": "ค่าเริ่มต้น",
   "Name": "ชื่อ",
   "Pick rate": "อัตราเลือก",
