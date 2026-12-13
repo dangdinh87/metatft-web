@@ -76,6 +76,15 @@ export interface SeoCopy {
    * "đội hình <tướng>" searches that land on champion pages (11/12/2026: Baron #2.8, 0 clicks).
    */
   unitCompsLead?: (name: string, comps: string[], c: SeoCopyContext) => string;
+  /**
+   * Champions with an unlock condition: title + snippet lead with how to unlock (what Vietnamese players
+   * search: "đội hình baron tft 19" sat at #2.8 with 0 clicks, GSC 06–12/12/2026). vi only.
+   */
+  unitUnlockTitle?: (name: string, c: SeoCopyContext) => string;
+  unitUnlockLead?: (name: string, cond: string) => string;
+  howToUnlock?: string;
+  /** One comp line on a champion page: tier, avg place, top 4 (numbers only when the comp has a sample) */
+  compStatsNote?: (tier: string, avgPlace: number, top4: number) => string;
   compH1: (name: string, c: SeoCopyContext) => string;
   /** `scope` names the server the numbers come from (serverScope); omitted when unknown. No "#" before avg (DESIGN.md). */
   compStatLine: (tier: string, avg: string, top4: string, win: string, scope?: string) => string;
@@ -318,8 +327,13 @@ const vi: SeoCopy = {
   traits: 'Tộc / Hệ',
   craftableItems: 'Trang bị ghép',
   gold: (n) => `${n} vàng`,
-  unitTitle: (n, { set }) => `${n} ĐTCL Mùa ${set}: Lên Đồ Chuẩn & Đội Hình Mạnh`,
-  unitH1: (n, { set }) => `${n} – tướng ĐTCL Mùa ${set}`,
+  // "đội hình <tướng> tft 19": both names of the game + the patch, like the sites ranking above (13/12/2026)
+  unitTitle: (n, { patch }) => `Đội Hình ${n} ĐTCL TFT ${patch}: Lên Đồ Chuẩn`,
+  unitUnlockTitle: (n, { patch }) => `${n} ĐTCL TFT ${patch}: Cách Mở Khóa, Đội Hình, Lên Đồ`,
+  unitUnlockLead: (n, cond) => `Cách mở khóa ${n}: ${cond.replace(/\.$/, '')}.`,
+  howToUnlock: 'Cách mở khóa',
+  compStatsNote: (tier, avg, top4) => `Hạng ${tier} · hạng TB ${avg.toFixed(2)} · Top 4 ${top4.toFixed(1)}%`,
+  unitH1: (n, { set }) => `${n} ĐTCL Mùa ${set}: đội hình, lên đồ`,
   unitIntro: (n, cost, tr, { set }) => `${n} là tướng ${cost} vàng trong ĐTCL Mùa ${set}${tr.length ? `, thuộc tộc hệ ${list(tr)}` : ''}.`,
   recommendedItems: 'Trang bị đề xuất',
   recommendedItemsText: (xs) => ` Trang bị đề xuất: ${list(xs)}.`,

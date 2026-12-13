@@ -15,7 +15,9 @@ export const SITE_ENTITY_NAME = 'MetaTFT.cc';
  * claiming them told Google (and AI answers) the two are one entity, and the 4K+ impressions they
  * brought were people looking for metatft.com (CTR 0.2%, GSC 08/12/2026).
  */
-export const SITE_ALTERNATE_NAMES: readonly string[] = ['metatft.cc', 'Meta ĐTCL'];
+// The "cc" spellings people type (GSC 06–12/12: "meta tft.cc" 59 impressions at ~6, "metatft cc" 11 at ~3) so
+// Google ties them to this site (13/12/2026: "meta tft.cc" had dropped off page one) — still never bare "MetaTFT"
+export const SITE_ALTERNATE_NAMES: readonly string[] = ['metatft.cc', 'metatft cc', 'Meta TFT CC', 'Meta TFT.cc', 'Meta ĐTCL'];
 
 /** Organization.disambiguatingDescription: what this site is, and what it is not. */
 export const SITE_DISAMBIGUATION: Record<'vi' | 'en', string> = {
@@ -28,7 +30,8 @@ export const SITE_DISAMBIGUATION: Record<'vi' | 'en', string> = {
  * created: Google uses them to tie brand searches to this entity. Community channels come from
  * lib/social-channels.ts, so a channel added there lands here too.
  */
-export const SITE_SAME_AS: readonly string[] = ['https://github.com/dangdinh87/metatft-web', ...SOCIAL_CHANNEL_URLS];
+// Instagram is linked to the Facebook Page (cross-posted reels) but has no footer button: listed here only
+export const SITE_SAME_AS: readonly string[] = ['https://github.com/dangdinh87/metatft-web', ...SOCIAL_CHANNEL_URLS, 'https://www.instagram.com/metatft.cc/'];
 
 /**
  * Production origin (no trailing slash). Canonicals, hreflang, sitemap and OG URLs always use it,

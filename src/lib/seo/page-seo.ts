@@ -848,14 +848,22 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
   );
   const headName = sharesName && traits[0] ? `${name} (${traits[0]})` : name;
 
+  // Unlockable champions (vi): how to unlock leads the title, the snippet and the page
+  const unlockCond = lang === 'vi' && copy.unitUnlockLead ? cleanText(c.unlockCondition ?? '') : '';
+  const unlockLead = unlockCond && copy.unitUnlockLead ? copy.unitUnlockLead(name, unlockCond) : '';
+  const compsLead =
+    copy.unitCompsLead && inComps.length ? copy.unitCompsLead(name, inComps.slice(0, 2).map((m) => compName(lang, m)), COPY_CTX) : '';
+
   return {
-    title: copy.unitTitle(headName, COPY_CTX),
+    title: unlockLead && copy.unitUnlockTitle ? copy.unitUnlockTitle(headName, COPY_CTX) : copy.unitTitle(headName, COPY_CTX),
     // Without Riot's numbers the ability text has gaps ("deals (AD / AP) damage"): keep it out of
     // the search snippet and name the comps the champion is played in instead
     description: truncate(
-      copy.unitCompsLead && inComps.length
+      unlockLead
+        ? `${unlockLead}${compsLead ? ` ${compsLead}` : ''} ${intro}${itemsText}`
+        : compsLead
         ? // "đội hình <tướng>" searches: the comps first, then who the champion is and what to build
-          `${copy.unitCompsLead(name, inComps.slice(0, 2).map((m) => compName(lang, m)), COPY_CTX)} ${intro}${itemsText}`
+          `${compsLead} ${intro}${itemsText}`
         : c.ability.valuesMissing
           ? `${intro}${itemsText}${inComps.length ? ` ${copy.compsWith(name)}: ${inComps.slice(0, 3).map((m) => compName(lang, m)).join(', ')}.` : ''}`
           : `${intro}${itemsText} ${abilityName}: ${abilityDesc}`,
@@ -864,6 +872,7 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
     h1: copy.unitH1(headName, COPY_CTX),
     body:
       para(intro + itemsText) +
+      (unlockLead && copy.howToUnlock ? section(copy.howToUnlock, para(unlockLead)) : '') +
       section(copy.traits, linkList(c.traits.map((t) => traitLinkByName(lang, t)).filter(nonNull))) +
       section(
         `${copy.ability}: ${abilityName}`,
@@ -876,7 +885,11 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
           inComps.map((m) => ({
             href: pathFor(lang, 'comps', { kind: 'comp', id: m.id }),
             text: compName(lang, m),
-            note: `${copy.tier} ${m.tier}`,
+            // Real numbers per comp make each champion page its own (thin, near-identical pages rank poorly)
+            note:
+              copy.compStatsNote && (m.gamesSampled ?? 0) > 0 && !m.lowSample
+                ? copy.compStatsNote(m.tier, m.avgPlace, m.top4Rate)
+                : `${copy.tier} ${m.tier}`,
           }))
         )
       ),
