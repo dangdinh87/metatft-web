@@ -87,7 +87,9 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
 
   // Lazy-computed drawer data so collapsed rows render in ~0ms
   const earlyBoardUnits = useMemo<BoardUnit[]>(() => {
-    if (!expanded) return [];
+    // Bài dị: the author shows the finished board only, so no made-up opener (13/12/2026: the Ngộ Không
+    // guide opened on Ngộ Không at level 4, a unit that needs Xayah + 25,000 damage to unlock)
+    if (!expanded || comp.offbeat) return [];
     let fCol = 2;
     let bCol = 6;
     // A unit that holds items on the final board starts with its own first two. Only when no opener unit
@@ -114,7 +116,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
         items,
       };
     });
-  }, [expanded, comp.earlyUnits, coreRoles.primaryCarry]);
+  }, [expanded, comp.offbeat, comp.earlyUnits, comp.units, coreRoles.primaryCarry]);
 
   const displayedBoard = useMemo(() => {
     if (!expanded) return comp.units;

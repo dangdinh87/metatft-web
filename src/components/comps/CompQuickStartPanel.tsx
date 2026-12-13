@@ -79,6 +79,12 @@ const PLANNABLE_ODDS_PCT = 3;
 /** Cost-7 unlock rewards sit outside the shop pool; treat them as late-game pieces. */
 const UNLOCK_REWARD_LEVEL = 8;
 
+/** "Yêu Cầu Cấp 7 - …" / "Req. Lvl 7 - …": the player level an unlock quest needs, else 0 */
+function unlockLevel(champId: string): number {
+  const m = (champById.get(champId)?.unlockCondition ?? '').match(/^(?:Yêu Cầu Cấp|Req\. Lvl)\s+(\d+)/i);
+  return m ? Number(m[1]) : 0;
+}
+
 /** Lowest level whose shop odds make a unit of this cost a realistic piece of the board. */
 function minLevelForCost(cost: number): number {
   if (cost > 5) return UNLOCK_REWARD_LEVEL;
@@ -99,7 +105,9 @@ function buildLevelBoard(
   carryId?: string,
   tankId?: string
 ): BoardUnit[] {
-  const fits = (champId: string) => level >= minLevelForCost(champById.get(champId)?.cost ?? 3);
+  // A unit is never shown before its unlock quest's level (13/12/2026: Alune at level 5, its quest needs 7)
+  const unlockable = (champId: string) => level >= unlockLevel(champId);
+  const fits = (champId: string) => unlockable(champId) && level >= minLevelForCost(champById.get(champId)?.cost ?? 3);
   const keep = new Set(rankCoreUnits(comp.units.filter((u) => fits(u.champId)), carryId, tankId).slice(0, level));
   const board = comp.units.filter((u) => keep.has(u));
   const has = (champId: string) => board.some((u) => u.champId === champId);
@@ -116,11 +124,14 @@ function buildLevelBoard(
   };
   // 1) the opener: already on the board at level 4, so no shop-odds gate (13/12/2026: the Ngộ Không bài dị
   //    showed ONE unit at level 5, its 4-cost opener units having been dropped by the gate)
-  for (const u of earlyBoard) add(u.champId);
+  for (const u of earlyBoard) if (unlockable(u.champId)) add(u.champId);
   // 2) the cap suggestions the shop can offer by then
   for (const c of capUnits) if (fits(c.champ.apiName)) add(c.champ.apiName);
-  // 3) still short: the rest of the final board, cheapest first, so a level-N row always shows N units
-  const rest = [...comp.units].sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
+  // 3) still short: the rest of the final board, cheapest first, so a level-N row shows N units when it can.
+  //    Unlock-only units stay out: their quest may not be done by then (Lee Sin at level 7, 13/12/2026)
+  const rest = [...comp.units]
+    .filter((u) => !champById.get(u.champId)?.unlockCondition)
+    .sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
   for (const u of rest) add(u.champId);
   return keepLoneUnitsApart(board);
 }
@@ -161,13 +172,14 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 
   const tabs = useMemo(
     () => [
-      { value: EARLY_TAB, label: tx('Early game', 'Đầu trận'), share: undefined as number | undefined },
+      // Bài dị: no "Đầu trận" tab; its level rows would be guesses, not the author's boards
+      ...(comp.offbeat ? [] : [{ value: EARLY_TAB, label: tx('Early game', 'Đầu trận'), share: undefined as number | undefined }]),
       ...(levels.length > 0
         ? levels.map((l) => ({ value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share }))
         : [{ value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined }]),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-    [levels, finalLevel, lang]
+    [levels, finalLevel, lang, comp.offbeat]
   );
 
   const rows = useMemo<BoardRow[]>(() => {
