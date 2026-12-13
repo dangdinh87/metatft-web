@@ -1164,7 +1164,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                       <div className="text-[13px] font-semibold text-[#F3F4F6] truncate">{localized.name}</div>
                       {/* Same playstyle badge as the comp rows below (hover explains it), then the average */}
                       <div className="mt-1 flex items-center gap-1.5 min-w-0">
-                        <PlaystyleBadge playstyle={item.comp.playstyle} />
+                        <PlaystyleBadge playstyle={item.comp.playstyle} levelBoards={item.comp.levelBoards} />
                         <span className="text-[11px] text-[#8B919C] font-mono-num truncate">{item.sub}</span>
                       </div>
                     </div>
@@ -1715,7 +1715,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0">
               {/* Playstyle + difficulty badges (solid fill, no outline); hover explains each */}
               {curated && <CuratedBadge />}
-              <PlaystyleBadge playstyle={comp.playstyle} />
+              <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
               <DifficultyBadge difficulty={comp.difficulty} />
               <span
                 className="inline-flex items-center gap-1 font-mono-num text-[#F5C451]"

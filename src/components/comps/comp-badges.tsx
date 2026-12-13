@@ -4,6 +4,7 @@
  */
 import type { MetaComp, PlaystyleTag } from '../../types/tft';
 import { tx } from '../../lib/i18n/tx';
+import { rerollEndLevel, type EndLevelShare } from '../../lib/reroll-end-level';
 import { HintTooltip } from '../common/TftTooltip';
 import { DIAMOND_INK, DIAMOND_TIER_BG } from '../primitives/MetallicTierBadge';
 
@@ -43,7 +44,17 @@ export function playstyleLabel(playstyle: PlaystyleTag): string {
   return playstyle;
 }
 
-export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
+/**
+ * `levelBoards`: the comp's end-level shares; a reroll badge then also names the level most games end at
+ * ("Cấp 6 → 9", reroll-end-level.ts).
+ */
+export function PlaystyleBadge({
+  playstyle,
+  levelBoards,
+}: {
+  playstyle: PlaystyleTag;
+  levelBoards?: readonly EndLevelShare[];
+}) {
   if (playstyle === 'Standard') {
     return (
       <HintTooltip
@@ -72,6 +83,7 @@ export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
       </HintTooltip>
     );
   }
+  const endLevel = rerollEndLevel(playstyle, levelBoards);
   return (
     <HintTooltip
       title={tx('Reroll at level {level}', 'Reroll ở cấp {level}', { level })}
@@ -84,6 +96,7 @@ export function PlaystyleBadge({ playstyle }: { playstyle: PlaystyleTag }) {
       <span className={`${BADGE} font-bold`} style={{ color: BADGE_INK, backgroundColor: PLAYSTYLE_TOKENS.reroll.fill }}>
         <RerollGlyph />
         {tx('Lv {level}', 'Cấp {level}', { level })}
+        {endLevel ? ` → ${endLevel}` : ''}
       </span>
     </HintTooltip>
   );

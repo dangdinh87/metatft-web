@@ -330,7 +330,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
                 </div>
 
                 <motion.div variants={rise} custom={1} className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                  <PlaystyleBadge playstyle={comp.playstyle} />
+                  <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
                   <DifficultyBadge difficulty={comp.difficulty} />
                   <span
                     className="inline-flex items-center gap-1 text-[12px] font-mono-num text-[#F5C451]"

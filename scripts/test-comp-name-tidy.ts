@@ -147,3 +147,14 @@ test('a rename never merges two comps (duplicates are judged on the original nam
   assert.equal(out.length, 2);
   assert.notEqual(out[0].name, out[1].name);
 });
+
+test('a name clash is told apart by a unit the comp builds around, not an itemless 1-star 5-cost', () => {
+  const u = (name: string, stars: number, items = 0) => ({ champId: idOf(name), row: 0, col: 0, stars, items: Array(items).fill('TFT_Item_BFSword') });
+  const base = { tier: 'A', playstyle: 'Slow Roll 7', difficulty: 'Trung bình', avgPlace: 4, top4Rate: 55, winRate: 15, pickRate: 2, gamesSampled: 500, subtitle: '' };
+  // 12/12/2026: "True Damage Senna Miss Fortune" — Miss Fortune 1-star, no items, added late
+  const a = { ...base, id: 'td-a', name: 'True Damage Senna', units: [u('Senna', 3, 3), u('Yasuo', 2, 3), u('Amumu', 3), u('Miss Fortune', 1), u("K'Sante", 2)] };
+  const b = { ...base, id: 'td-b', name: 'True Damage Senna', units: [u('Senna', 3, 3), u('Yasuo', 2, 3), u('Qiyana', 2), u('Kennen', 2), u('Ekko', 2), u('Leona', 1)] };
+  const [na] = disambiguateCompNames([a, b] as unknown as MetaComp[]).map((c) => c.name);
+  assert.ok(!na.includes('Miss Fortune'), na);
+  assert.ok(na.endsWith("K'Sante") || na.endsWith('Amumu'), na);
+});

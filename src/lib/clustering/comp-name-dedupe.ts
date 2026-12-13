@@ -64,9 +64,13 @@ function distinctiveUnit(units: BoardUnit[], othersUnitIds: Set<string>, name: s
       const ch = champById.get(u.champId);
       return ch ? !lower.includes(normalizeName(ch.name)) : false;
     })
+    // Items, then stars, then cost: a unit the comp builds around tells it apart. Cost first picked a
+    // 1-star, itemless 5-cost added at the end ("True Damage Senna Miss Fortune", 12/12/2026: Miss
+    // Fortune 1-star on 60% of the boards, no items, in a level-7 reroll comp)
     .sort(
       (a, b) =>
         b.items.length - a.items.length ||
+        b.stars - a.stars ||
         (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0)
     )[0];
 }

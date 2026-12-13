@@ -320,3 +320,13 @@ test('core / flex is read on boards whose main carry is built; too few of them: 
   assert.equal(finishedBoards(boards, ASHE, 31).length, 50);
   assert.equal(finishedBoards(boards, undefined, 20).length, 50);
 });
+
+import { rerollEndLevel } from '../src/lib/reroll-end-level';
+test('a reroll badge names the level most games end at when it is above the roll level', () => {
+  // Ngoại Đạo Qiyana 12/12/2026: Slow Roll 6, 34% end at 8, 49% at 9, 13% at 10
+  assert.equal(rerollEndLevel('Slow Roll 6', [{ level: 8, share: 33.6 }, { level: 9, share: 48.8 }, { level: 10, share: 12.6 }]), 9);
+  // Most games end where the comp rolls: nothing to add
+  assert.equal(rerollEndLevel('Slow Roll 7', [{ level: 7, share: 60 }, { level: 8, share: 40 }]), null);
+  assert.equal(rerollEndLevel('Fast 9', [{ level: 9, share: 80 }]), null);
+  assert.equal(rerollEndLevel('Slow Roll 6', undefined), null);
+});

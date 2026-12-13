@@ -864,7 +864,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                   {localized.name}
                 </h1>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <PlaystyleBadge playstyle={comp.playstyle} />
+                  <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
                   <DifficultyBadge difficulty={comp.difficulty} />
                 </div>
               </div>
