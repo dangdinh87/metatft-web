@@ -458,13 +458,19 @@ export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
  * THE cost palette (in-game shop colours). Every cost-coloured thing on the site reads it:
  * portrait frames, cost pills, tooltips, cost filters, text. `text` is a light tint of the same hue
  * for numbers/labels on dark surfaces; `badgeText` is the readable ink on a solid `border` fill.
+ *
+ * Costs 2–5 are pixel-sampled from Riot's own client art (CommunityDragon
+ * plugins/rcp-fe-lol-tft-team-planner/global/default/images/myteams_championborder_tier{2..5}.png):
+ * 2 #00A741 pure green (not the teal #11B288 MetaTFT/lolchess use), 3 #2C7FFC, 4 #EF38FF, 5 #F4B71A.
+ * Cost 1 stays a lighter slate: Riot's #3C3C41 vanishes on our dark surfaces. These fills are bright,
+ * so 2–5 take a dark `badgeText` (white on 3/4 would be 3.6:1 / 3.0:1).
  */
 export const COST_HUES: Record<number, { border: string; text: string; badgeText: string; rgb: string }> = {
   1: { border: '#7A8699', text: '#CBD3DE', badgeText: '#F8FAFC', rgb: '122,134,153' },
-  2: { border: '#11B288', text: '#6EE7C4', badgeText: '#0B1F18', rgb: '17,178,136' },
-  3: { border: '#207AC7', text: '#8CC4F2', badgeText: '#F8FAFC', rgb: '32,122,199' },
-  4: { border: '#C440DA', text: '#E7A6F2', badgeText: '#F8FAFC', rgb: '196,64,218' },
-  5: { border: '#FFB93B', text: '#FFD98C', badgeText: '#1F1400', rgb: '255,185,59' },
+  2: { border: '#00A741', text: '#74E2A0', badgeText: '#03170A', rgb: '0,167,65' },
+  3: { border: '#2C7FFC', text: '#9CC5FF', badgeText: '#04112B', rgb: '44,127,252' },
+  4: { border: '#EF38FF', text: '#F7B2FF', badgeText: '#2A0430', rgb: '239,56,255' },
+  5: { border: '#F4B71A', text: '#FAD674', badgeText: '#1F1400', rgb: '244,183,26' },
   // Cost 7 (Set 19 unlockables): prismatic like the "Kim Cương" trait tier (see COST7_PRISMATIC); solid
   // fallbacks = its lavender, for places that can only take one colour.
   7: { border: '#CEB4FF', text: '#E9DEFF', badgeText: '#1E1438', rgb: '206,180,255' },

@@ -989,8 +989,8 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
             </span>
           )}
           <span
-            className="absolute right-0 bottom-0 h-7 min-w-[44px] px-2.5 rounded-tl-[8px] inline-flex items-center justify-center gap-1.5 text-[14px] font-bold text-white"
-            style={costFillStyle(champ.cost, '#FFFFFF')}
+            className="absolute right-0 bottom-0 h-7 min-w-[44px] px-2.5 rounded-tl-[8px] inline-flex items-center justify-center gap-1.5 text-[14px] font-bold"
+            style={costFillStyle(champ.cost)}
             title={`1★: ${goldScale[0]}${goldUnit} · 2★: ${goldScale[1]}${goldUnit} · 3★: ${goldScale[2]}${goldUnit}`}
           >
             <TftGoldStackIcon className="w-3.5 h-3.5" />

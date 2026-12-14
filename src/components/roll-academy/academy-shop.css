@@ -106,7 +106,7 @@
   position:relative; min-height:0; overflow:hidden; border-radius:6px; background:rgb(var(--cost-rgb));
   transform:translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .18s var(--ease);
 }
-.ra2-card[data-cost="5"],.ra2-piece[data-cost="5"]::before,.ra2-flight[data-cost="5"] { background:linear-gradient(135deg,#ffd36a,#ffb93b 40%,#e98f22); }
+.ra2-card[data-cost="5"],.ra2-piece[data-cost="5"]::before,.ra2-flight[data-cost="5"] { background:linear-gradient(135deg,#ffd36a,#f4b71a 40%,#e98f22); }
 .ra2-card[data-disabled] { opacity:.68; }
 .ra2-round[data-motion="true"] .ra2-card:active { transform:translateY(var(--lift,0px)) scale(.97) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
 .ra2-card-face { position:absolute; inset:0; display:block; width:100%; height:100%; padding:0; border:0; border-radius:inherit; overflow:hidden; background:transparent; color:inherit; text-align:left; }

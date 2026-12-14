@@ -35,7 +35,7 @@ export function AcademyCostPill({ cost }: { cost: AcademyChampion['cost'] }) {
 }
 
 /** Odds per cost tier, lifted a step from the frame colours so they read on the dark floor. */
-export const ODDS_COLORS = ['#9aa3b2', '#11B288', '#4b9be0', '#d36be6', '#FFB93B'] as const;
+export const ODDS_COLORS = ['#9aa3b2', '#00A741', '#2C7FFC', '#EF38FF', '#F4B71A'] as const;
 
 const STAR_ICON = { silver: '/art/roll-academy/ui/silverstar.png', gold: '/art/roll-academy/ui/goldstar.png' } as const;
 
