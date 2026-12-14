@@ -12,8 +12,10 @@
  *    Only Academy's lineups are used, as a grouping key — none of their text, tiers or boards is shown.
  *
  * 2. capRareTopTiers — a rare comp's average placement is flattering: only players already winning get
- *    to finish its board (Malzahar Leona: S on 0.32% of boards). S / A need ≥ 1% of boards, or ≥ 0.5%
- *    plus at least two other sites ranking it A or better; otherwise the comp drops to B.
+ *    to finish its board (Malzahar Leona: S on 0.32% of boards). S / A need ≥ 0.5% of boards; otherwise
+ *    the comp drops to B. The tier list also sorts these comps after the played ones (MetaCompsPage), so
+ *    one constant decides both. Other sites' votes no longer lift a rare comp: the letter is our numbers
+ *    only (owner 14/12/2026, "sếp lung tung khó hiểu").
  *
  * 3. fillTopTier — the S cut (shrunk avg ≤ 4.05) is absolute, and today's S+ picks are taken out of
  *    the S pool, so a server could end with one S comp under two S+ (VN2 09/12: Jhin, Kayle S+ and only
@@ -27,6 +29,7 @@
 import type { MetaComp, TierRank } from '../../types/tft';
 import { rankCarries } from '../clustering/comp-real-carry';
 import { compTokens, lineupOverlap } from './consensus-splus-scoring';
+import { isRareComp } from './rare-comp';
 
 /** One external archetype (an Academy comp): its title (debugging only) and champion tokens */
 export interface ArchetypeFrame {
@@ -36,14 +39,7 @@ export interface ArchetypeFrame {
   board?: Record<string, number>;
 }
 
-export const RARE_TIER_RULES = {
-  /** % of boards a comp needs to hold S or A on its own */
-  minPick: 1,
-  /** …or this much with other sites backing it */
-  minPickWithBacking: 0.5,
-  /** Sites that must rank it A or better (vote score ≥ 0.6) */
-  minHighVotes: 2,
-} as const;
+export { RARE_TIER_RULES, isRareComp } from './rare-comp';
 
 /**
  * A variant whose average placement is more than this away from the home comp's (either way) is not folded
@@ -158,13 +154,9 @@ export function mergeArchetypeVariants(
   return comps.filter((c) => !foldedAway.has(c.id)).map((c) => replaced.get(c.id) ?? c);
 }
 
-export function capRareTopTiers(comps: MetaComp[], highVotes: Readonly<Record<string, number>> | undefined): MetaComp[] {
-  const R = RARE_TIER_RULES;
+export function capRareTopTiers(comps: MetaComp[]): MetaComp[] {
   return comps.map((c) => {
-    if ((c.tier !== 'S' && c.tier !== 'A') || c.curated || c.consensusPick) return c;
-    const pick = c.pickRate ?? 0;
-    if (pick >= R.minPick) return c;
-    if (pick >= R.minPickWithBacking && (highVotes?.[c.id] ?? 0) >= R.minHighVotes) return c;
+    if ((c.tier !== 'S' && c.tier !== 'A') || c.consensusPick || !isRareComp(c)) return c;
     return { ...c, tier: 'B' as const };
   });
 }

@@ -23,6 +23,7 @@ import {
   costRingStyle,
 } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
+import { isRareComp, RARE_TIER_RULES } from '../../lib/consensus/rare-comp';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
@@ -284,7 +285,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [deepLinkedCompId] = useState(getInitialExpandedCompId);
   const listedComps = useMemo(() => comps.filter((c) => !isThinComp(c)), [comps]);
   const [archetype, setArchetype] = useState<ArchetypeFilter>('ALL');
-  const [sortBy, setSortBy] = useState<SortKey>('tier');
+  const [sortBy, setSortBy] = useState<SortKey>('avgPlace');
   // Column whose order the user reversed: any other column starts again from best-first
   const [reversedSort, setReversedSort] = useState<SortKey | null>(null);
   // Full-screen comp view (opened from the highlight cards). Its history entry carries `compOverlay`,
@@ -525,11 +526,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // so "change vs last patch" has nothing to sort by. Hide the option and fall back to tier order.
   const hasPatchTrend = useMemo(() => comps.some((c) => c.patchTrend), [comps]);
   const effectiveSort: SortKey =
-    sortBy === 'avgPlace' || // no longer offered: 'Bậc' is the same order
     (sortBy === 'traitFit' && traitFilter.length < 2) ||
     (sortBy === 'itemFit' && itemPicks.length === 0) ||
     (sortBy === 'trend' && !hasPatchTrend)
-      ? 'tier'
+      ? 'avgPlace'
       : sortBy;
   const sortReversed = reversedSort === effectiveSort;
   // Reverse click: applies at once, the rows on screen slide to their new places (list FLIP)
@@ -596,7 +596,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       inListTransition(() => {
         setTraitFilter(next);
         if (next.length >= 2) setSortBy('traitFit');
-        else setSortBy((s) => (s === 'traitFit' ? 'tier' : s));
+        else setSortBy((s) => (s === 'traitFit' ? 'avgPlace' : s));
       }),
     [inListTransition]
   );
@@ -662,7 +662,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       inListTransition(() => {
         setItemPicks(next);
         if (next.length > 0) setSortBy('itemFit');
-        else setSortBy((s) => (s === 'itemFit' ? 'tier' : s));
+        else setSortBy((s) => (s === 'itemFit' ? 'avgPlace' : s));
       }),
     [inListTransition]
   );
@@ -699,6 +699,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         // Comps without enough ranked games never outrank trusted ones, whatever the sort column
         const lowDiff = (a.lowSample ? 1 : 0) - (b.lowSample ? 1 : 0);
         if (lowDiff !== 0) return lowDiff;
+        // Comps on < 0.5% of boards go after the played ones (other sites leave them off): a 0.26%-pick Malzahar
+        // at 3.26 headed the list sorted by avg place (owner 14/12/2026). Sorting by pick rate orders them anyway.
+        if (effectiveSort !== 'pickRate') {
+          const rareDiff = (isRareComp(a) ? 1 : 0) - (isRareComp(b) ? 1 : 0);
+          if (rareDiff !== 0) return rareDiff;
+        }
         // Unobserved guides tie on every number (all neutral), so the editorial tier settles them
         const tierOrder: Record<TierRank, number> = { 'S+': -1, S: 0, A: 1, B: 2, C: 3, D: 4 };
         const tierDiff = tierOrder[a.tier] - tierOrder[b.tier];
@@ -708,6 +714,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             const fitDiff = traitFitScore(traitFitById.get(b.id)) - traitFitScore(traitFitById.get(a.id));
             return fitDiff || a.avgPlace - b.avgPlace || tierDiff;
           }
+          // Default: strictly by the number shown, like MetaTFT / tactics.tools. The tier letter is not the avg
+          // place (S+ is the daily pick from other sites' lists too, letters get nudged by consensus), so ordering by
+          // it put Renegade Qiyana (3.35) under two S+ comps at 3.85 / 4.06 (owner 14/12/2026: "sếp lung tung khó hiểu")
+          if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace || tierDiff;
           if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
           if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate || tierDiff;
           if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
@@ -739,6 +749,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     pendingFlipRef.current = null;
   }, [orderedComps, visibleIds]);
   const visibleIndex = useMemo(() => new Map(filteredComps.map((c, i) => [c.id, i])), [filteredComps]);
+  // First visible rare comp after at least one played comp: a one-line divider goes above it
+  const firstRareId = useMemo(() => {
+    if (effectiveSort === 'pickRate' || sortReversed) return null;
+    const i = filteredComps.findIndex((c) => isRareComp(c) && !pinnedIds.includes(c.id));
+    return i > 0 ? filteredComps[i].id : null;
+  }, [filteredComps, effectiveSort, sortReversed, pinnedIds]);
 
   const resetAllFilters = useCallback(() => {
     inListTransition(() => {
@@ -1294,9 +1310,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                       menuLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
                     }]
                   : []),
+                // 'Hạng TB' is back and is the default (owner 14/12/2026: "mặc định xếp theo hạng TB"); the 12/12 merge
+                // into 'Bậc' assumed tier = avg place, which the S+ pick and consensus nudges break
+                { value: 'avgPlace', label: t('comps.sort.avgPlace') },
                 { value: 'tier', label: t('comps.sort.tier') },
-                // No separate 'Hạng TB': the tier is cut from the avg place, so 'Bậc' (tier, then avg place) is that
-                // order already (owner 12/12/2026: "bậc với hạng trung bình là 1 mà")
                 { value: 'top4Rate', label: t('comps.sort.top4Rate') },
                 { value: 'winRate', label: t('comps.sort.winRate') },
                 { value: 'pickRate', label: t('comps.sort.pickRate') },
@@ -1439,7 +1456,17 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             </div>
           )}
           {!showListSkeleton && orderedComps.map((comp) => (
-              <RevealRow key={comp.id} index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)}>
+            <React.Fragment key={comp.id}>
+              {comp.id === firstRareId && (
+                <p className="px-1 pt-4 pb-1 text-[13px] text-zinc-400">
+                  {tx(
+                    'Rarely played (under {pct}% of boards): fewer games, numbers less reliable',
+                    'Ít người chơi (dưới {pct}% số ván): ít trận, số liệu kém chắc chắn',
+                    { pct: lang === 'vi' ? String(RARE_TIER_RULES.minPick).replace('.', ',') : RARE_TIER_RULES.minPick }
+                  )}
+                </p>
+              )}
+              <RevealRow index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)}>
                 <CompLedgerRow
                   comp={comp}
                   lang={lang}
@@ -1457,6 +1484,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   onOpenInBuilder={stableOpenInBuilder}
                 />
               </RevealRow>
+            </React.Fragment>
           ))}
         </div>
       </div>

@@ -112,6 +112,13 @@ test('in every bracket, the default one included, a S+ pick needs that list\'s o
   }
 });
 
+test('a S+ pick whose own shrunk avg is only A-level here is not S+ (VN2 Jhin 4.06, 14/12/2026)', () => {
+  const jhin = comp('jhin', { avgPlace: 4.06, top4Rate: 57.4, gamesSampled: 8496 });
+  const ashe = comp('ashe', { avgPlace: 3.85, top4Rate: 65.6, gamesSampled: 2519 });
+  assert.equal(passesSplusNumbers(jhin), false);
+  assert.equal(passesSplusNumbers(ashe), true);
+});
+
 test('a Double Up entry is never taken as the ranked tier (P2-17)', () => {
   const doubleUp = { queueType: 'RANKED_TFT_DOUBLE_UP', tier: 'DIAMOND' };
   const ranked = { queueType: 'RANKED_TFT', tier: 'GOLD' };

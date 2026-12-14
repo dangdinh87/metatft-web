@@ -2003,5 +2003,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Comps, items and augments for the current patch.": "Comps, itens e aumentos do patch atual.",
   "TFT stats for the current patch.": "Estatísticas de TFT do patch atual.",
   "Most built": "Mais montados",
-  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} no geral: colocação média {avg}. Verde = melhor com o item, vermelho = pior."
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} no geral: colocação média {avg}. Verde = melhor com o item, vermelho = pior.",
+  "Rarely played (under {pct}% of boards): fewer games, numbers less reliable": "Pouco jogadas (menos de {pct}% dos tabuleiros): poucas partidas, números menos confiáveis"
 };

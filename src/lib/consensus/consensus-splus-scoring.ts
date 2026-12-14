@@ -55,10 +55,10 @@ export interface SplusDailyResult {
   candidates: SplusCandidate[];
   /**
    * Every comp listed by ≥ CONSENSUS_MIN_SOURCES sites: mean tier score over the sites that list it (c)
-   * and how many do (n). Nudges tier letters toward the other sites (applyConsensusTiers).
+   * and how many do (n). Stored for diagnosis; tier letters no longer use it (owner 14/12/2026).
    */
   consensus?: Record<string, { c: number; n: number }>;
-  /** Per comp: how many sites rank it A or better (vote score ≥ 0.6) — capRareTopTiers lets a rare comp keep S/A on this */
+  /** Per comp: how many sites rank it A or better (vote score ≥ 0.6). Stored for diagnosis only since 14/12/2026 */
   highVotes?: Record<string, number>;
   /** TFT Academy's comp lineups (champion tokens): the frame mergeArchetypeVariants groups our variants by */
   archetypes?: Array<{ title: string; units: string[]; board?: Record<string, number> }>;
@@ -66,14 +66,6 @@ export interface SplusDailyResult {
 
 /** Sites that must list a comp before their tiers nudge ours */
 export const CONSENSUS_MIN_SOURCES = 3;
-/** Share of the tier decided by the other sites (the rest is our own numbers) */
-export const CONSENSUS_TIER_WEIGHT = 0.3;
-
-/** Mean site tier score (1 = top tier) as a placement-equivalent on our scale: S ≈ 3.85, A ≈ 4.25, B ≈ 4.55 */
-export function consensusToPlacement(c: number): number {
-  return 4.85 - c;
-}
-
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function compTokens(comp: Pick<MetaComp, 'units'>): string[] {

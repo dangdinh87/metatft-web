@@ -97,7 +97,7 @@ import {
 } from '../riot/client';
 import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
-import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '../consensus/consensus-splus-scoring';
+import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
 import { lineupOverlap, seedOfDiscoveredLineup } from './discovered-seed-fold';
@@ -1597,12 +1597,14 @@ export async function getClusteredMetaComps(
   );
   // A name that carried a second champion only to tell variants apart gets the plain name back
   comps = merged === comps ? comps : disambiguateCompNames(merged);
-  const nudged = capRareTopTiers(applyConsensusTiers(comps, overlay.consensus), overlay.highVotes);
+  // Letters come from our own numbers only: no nudge toward the other sites' tiers (owner 14/12/2026: the list
+  // sorted by avg place showed A above S+ and B above S because the nudge moved letters off the numbers)
+  const nudged = capRareTopTiers(comps);
   // S+ is picked once a day on the GLOBAL numbers: every list keeps a pick only if its own numbers pass too
   const picks = bracketSplusPicks(nudged, overlay.picks);
   // The S ≥ 100 / A ≥ 40 games floors over the finished tiers (weighting, merging and the site nudge set
   // tiers without them). fillTopTier only lifts comps with ≥ 100 games, so the floors still hold after it.
-  comps = fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), (c) => tierPlacement(c, overlay.consensus))
+  comps = fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), tierPlacement)
     .slice()
     .sort(compareCompsForTierList);
   // Hex positions from the matching TFT Academy guide (Riot's match data has none: reference-board.ts)
@@ -1664,26 +1666,10 @@ async function applyRankSetHeadline(
   return { comps, sync };
 }
 
-/**
- * Keep tier letters close to the other big sites: for a comp at least 3 of them list, the tier is set
- * on 70% our sample-shrunk average placement + 30% their mean tier (as a placement). Numbers shown stay
- * ours; curated / thin-sample comps are left alone.
- */
-function applyConsensusTiers(comps: MetaComp[], consensus: Record<string, { c: number; n: number }>): MetaComp[] {
-  return comps.map((c) => {
-    const v = consensus[c.id];
-    if (!v || c.curated || c.lowSample || !(c.gamesSampled && c.gamesSampled > 0)) return c;
-    const tier = tierFromAvgPlace(tierPlacement(c, consensus), 4.5);
-    return tier === c.tier ? c : { ...c, tier };
-  });
-}
-
-/** The placement a comp's tier is cut on: shrunk average, blended with the other sites' mean tier where they list it */
-function tierPlacement(c: MetaComp, consensus: Record<string, { c: number; n: number }>): number {
+/** The placement a comp's tier is cut on: its sample-shrunk average (no other-site blend since 14/12/2026) */
+function tierPlacement(c: MetaComp): number {
   if (!(c.gamesSampled && c.gamesSampled > 0)) return Number.POSITIVE_INFINITY;
-  const ours = shrunkAvgPlace(c.avgPlace, c.gamesSampled);
-  const v = consensus[c.id];
-  return v ? (1 - CONSENSUS_TIER_WEIGHT) * ours + CONSENSUS_TIER_WEIGHT * consensusToPlacement(v.c) : ours;
+  return shrunkAvgPlace(c.avgPlace, c.gamesSampled);
 }
 
 async function loadClusteredMetaComps(

@@ -9,6 +9,7 @@
  */
 import type { MetaComp } from '../../types/tft';
 import { SPLUS_RULES } from './consensus-splus-scoring';
+import { tierFromAvgPlace } from '../stats/place-tier';
 
 type SplusNumbers = Pick<MetaComp, 'gamesSampled' | 'avgPlace' | 'top4Rate' | 'lowSample'>;
 
@@ -20,7 +21,9 @@ export function passesSplusNumbers(c: SplusNumbers): boolean {
   if (!(c.top4Rate >= R.minTop4)) return false;
   const shrunk = (c.avgPlace * n + 4.5 * R.priorGames) / (n + R.priorGames);
   const ours = Math.max(0, Math.min(1, (4.5 - shrunk) / 0.8));
-  return ours >= R.minOurs;
+  // S+ is the top of S: a pick whose own number is A-level here stays A/S, so a list sorted by avg place
+  // never shows S+ under an A comp (owner 14/12/2026: Jhin S+ at 4.06 under True Damage Senna A at 3.96)
+  return ours >= R.minOurs && tierFromAvgPlace(shrunk, 4.5) === 'S';
 }
 
 /** Today's picks that hold S+ in this list: those present whose numbers here pass the S+ rules */

@@ -2003,5 +2003,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Comps, items and augments for the current patch.": "คอมพ์ ไอเทม และออคเมนต์ของแพตช์ปัจจุบัน",
   "TFT stats for the current patch.": "สถิติ TFT ของแพตช์ปัจจุบัน",
   "Most built": "สร้างบ่อยที่สุด",
-  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} โดยรวม: อันดับเฉลี่ย {avg} สีเขียว = ถือไอเทมนี้แล้วดีกว่า สีแดง = แย่กว่า"
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} โดยรวม: อันดับเฉลี่ย {avg} สีเขียว = ถือไอเทมนี้แล้วดีกว่า สีแดง = แย่กว่า",
+  "Rarely played (under {pct}% of boards): fewer games, numbers less reliable": "เล่นน้อย (ต่ำกว่า {pct}% ของเกม): จำนวนเกมน้อย ตัวเลขเชื่อถือได้น้อยกว่า"
 };

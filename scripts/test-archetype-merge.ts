@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { championToken } from '../src/lib/consensus/external-tier-sources';
-import { capRareTopTiers, fillTopTier, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
+import { capRareTopTiers, fillTopTier, isRareComp, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
 import { scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
 import { findCompOrMergeHome } from '../src/lib/comp-merge-home';
 import type { MetaComp, TierRank } from '../src/types/tft';
@@ -97,22 +97,25 @@ test('a folded id resolves to the comp it went into', () => {
   assert.equal(findCompOrMergeHome(list, 'gone'), undefined);
 });
 
-test('S/A need ≥1% of boards, or ≥0.5% with two sites ranking A or better', () => {
-  const out = capRareTopTiers(
-    [
-      comp('common', JINX, 'Jinx', { tier: 'S', pickRate: 2.1 }),
-      comp('rare', JINX, 'Jinx', { tier: 'S', pickRate: 0.32 }),
-      comp('backed', JINX, 'Jinx', { tier: 'A', pickRate: 0.6 }),
-      comp('half-backed', JINX, 'Jinx', { tier: 'A', pickRate: 0.6 }),
-      comp('curated', JINX, 'Jinx', { tier: 'S+', curated: true, pickRate: 0.1 }),
-      comp('low-b', JINX, 'Jinx', { tier: 'C', pickRate: 0.1 }),
-    ],
-    { backed: 2, 'half-backed': 1 }
-  );
+test('S/A need ≥0.5% of boards; other sites no longer lift a rare comp (owner 14/12/2026)', () => {
+  const out = capRareTopTiers([
+    comp('common', JINX, 'Jinx', { tier: 'S', pickRate: 2.1 }),
+    comp('rare', JINX, 'Jinx', { tier: 'S', pickRate: 0.32 }),
+    comp('half', JINX, 'Jinx', { tier: 'A', pickRate: 0.6 }),
+    comp('curated', JINX, 'Jinx', { tier: 'S+', curated: true, pickRate: 0.1 }),
+    comp('low-b', JINX, 'Jinx', { tier: 'C', pickRate: 0.1 }),
+  ]);
   assert.deepEqual(
     out.map((c) => `${c.id}:${c.tier}`),
-    ['common:S', 'rare:B', 'backed:A', 'half-backed:B', 'curated:S+', 'low-b:C']
+    ['common:S', 'rare:B', 'half:A', 'curated:S+', 'low-b:C']
   );
+});
+
+test('rare = under 0.5% of boards, with games; owner-picked and unobserved comps are never rare', () => {
+  assert.equal(isRareComp(comp('r', JINX, 'Jinx', { pickRate: 0.26 })), true);
+  assert.equal(isRareComp(comp('p', JINX, 'Jinx', { pickRate: 0.5 })), false);
+  assert.equal(isRareComp(comp('c', JINX, 'Jinx', { pickRate: 0.1, curated: true })), false);
+  assert.equal(isRareComp(comp('g', JINX, 'Jinx', { pickRate: 0, gamesSampled: 0 })), false);
 });
 
 test('fewer than 5 comps in S+/S: the best solid A comps with enough games move up to S', () => {

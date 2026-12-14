@@ -2003,5 +2003,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Comps, items and augments for the current patch.": "現在のパッチの構成・アイテム・オーグメント。",
   "TFT stats for the current patch.": "現在のパッチのTFT統計。",
   "Most built": "最も多く作られる",
-  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name}全体の平均順位 {avg}。緑 = このアイテムを持つと良い、赤 = 悪い。"
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name}全体の平均順位 {avg}。緑 = このアイテムを持つと良い、赤 = 悪い。",
+  "Rarely played (under {pct}% of boards): fewer games, numbers less reliable": "使用率が低い構成（全試合の{pct}%未満）：試合数が少なく数値の信頼性は低め"
 };
