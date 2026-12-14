@@ -378,7 +378,7 @@ const ChampionsTab: React.FC = () => {
                           </span>
                           <span
                             className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 max-sm:right-2 max-sm:top-2 max-sm:h-5 max-sm:pl-1.5 max-sm:pr-2 max-sm:gap-1 rounded-full inline-flex items-center gap-1.5 text-[13px] max-sm:text-[12px] font-bold"
-                            style={costFillStyle(c.cost)}
+                            style={costFillStyle(c.cost, '#FFFFFF')}
                           >
                             <TftGoldStackIcon className="w-3.5 h-3.5" />
                             {c.cost}

@@ -463,13 +463,15 @@ export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
  * plugins/rcp-fe-lol-tft-team-planner/global/default/images/myteams_championborder_tier{2..5}.png):
  * 2 #00A741 pure green (not the teal #11B288 MetaTFT/lolchess use), 3 #2C7FFC, 4 #EF38FF, 5 #F4B71A.
  * Cost 1 stays a lighter slate: Riot's #3C3C41 vanishes on our dark surfaces. These fills are bright,
- * so 2–5 take a dark `badgeText` (white on 3/4 would be 3.6:1 / 3.0:1).
+ * Pill ink is white on 1–4 like the in-game shop numbers (a dark ink read as a black blob — Định 14/12;
+ * no TFT site does it: MetaTFT, tactics.tools, op.gg all keep numbers light), with BADGE_INK_SHADOW for
+ * the lighter fills; only the gold 5 keeps a dark ink, white on it is 1.7:1.
  */
 export const COST_HUES: Record<number, { border: string; text: string; badgeText: string; rgb: string }> = {
   1: { border: '#7A8699', text: '#CBD3DE', badgeText: '#F8FAFC', rgb: '122,134,153' },
-  2: { border: '#00A741', text: '#74E2A0', badgeText: '#03170A', rgb: '0,167,65' },
-  3: { border: '#2C7FFC', text: '#9CC5FF', badgeText: '#04112B', rgb: '44,127,252' },
-  4: { border: '#EF38FF', text: '#F7B2FF', badgeText: '#2A0430', rgb: '239,56,255' },
+  2: { border: '#00A741', text: '#74E2A0', badgeText: '#FFFFFF', rgb: '0,167,65' },
+  3: { border: '#2C7FFC', text: '#9CC5FF', badgeText: '#FFFFFF', rgb: '44,127,252' },
+  4: { border: '#EF38FF', text: '#F7B2FF', badgeText: '#FFFFFF', rgb: '239,56,255' },
   5: { border: '#F4B71A', text: '#FAD674', badgeText: '#1F1400', rgb: '244,183,26' },
   // Cost 7 (Set 19 unlockables): prismatic like the "Kim Cương" trait tier (see COST7_PRISMATIC); solid
   // fallbacks = its lavender, for places that can only take one colour.
@@ -488,12 +490,16 @@ export function getCostFill(cost: number): string {
   return cost === 7 ? COST7_PRISMATIC : getCostColor(cost).border;
 }
 
+/** Soft dark halo under white pill numbers so they hold on the brighter Riot fills (green/magenta). */
+export const BADGE_INK_SHADOW = '0 1px 1.5px rgba(0,0,0,0.55)';
+const isLightInk = (c: string) => /^#f/i.test(c);
+
 /** Solid cost pill/badge: fill + text. `fg` is the text on 1–5 (default the palette's badge ink); cost 7
  *  always takes a dark ink, the prismatic sheen is too light for white. */
-export function costFillStyle(cost: number, fg?: string): { background: string; color: string } {
-  return cost === 7
-    ? { background: COST7_PRISMATIC, color: '#1E1438' }
-    : { background: getCostColor(cost).border, color: fg ?? getCostColor(cost).badgeText };
+export function costFillStyle(cost: number, fg?: string): { background: string; color: string; textShadow?: string } {
+  if (cost === 7) return { background: COST7_PRISMATIC, color: '#1E1438' };
+  const color = fg ?? getCostColor(cost).badgeText;
+  return { background: getCostColor(cost).border, color, ...(isLightInk(color) ? { textShadow: BADGE_INK_SHADOW } : {}) };
 }
 
 /** Cost-coloured frame around a portrait. Cost 7 draws the prismatic sheen with the gradient-border trick
