@@ -231,3 +231,17 @@ test('owner-picked comps and comps without games are never merged', () => {
   );
   assert.deepEqual(out.map((c) => c.id), ['mine', 'live', 'guide']);
 });
+
+test('the merged row takes the name of a member named after its real carry (VN2 "Heartsteel Aphelios" = Ahri comp)', () => {
+  const HS = ['KSante', 'Alune', 'Yone', 'Leona', 'Garen', 'Ahri', 'Viego', 'Malzahar'];
+  const out = mergeSameLineupComps(
+    [
+      comp('hs-aphelios', [...HS, 'Aphelios'], 'Ahri', { name: 'Heartsteel Aphelios', nameEn: 'Heartsteel Aphelios', gamesSampled: 3209 }),
+      comp('hs-ahri', HS, 'Ahri', { name: 'Heartsteel Ahri', nameEn: 'Heartsteel Ahri', gamesSampled: 2778 }),
+    ],
+    rankTier
+  );
+  assert.equal(out.length, 1);
+  assert.equal(out[0].id, 'hs-aphelios');
+  assert.equal(out[0].name, 'Heartsteel Ahri');
+});

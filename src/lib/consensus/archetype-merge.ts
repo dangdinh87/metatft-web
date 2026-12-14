@@ -28,6 +28,7 @@
  */
 import type { MetaComp, TierRank } from '../../types/tft';
 import { rankCarries } from '../clustering/comp-real-carry';
+import { namedCarryId } from '../clustering/comp-named-carry';
 import { compTokens, lineupOverlap } from './consensus-splus-scoring';
 import { isRareComp } from './rare-comp';
 
@@ -103,8 +104,17 @@ function foldInto(
   const avgPlace = round2(weighted(members, (c) => c.avgPlace, games));
   const pickRate = round2(members.reduce((s, c) => s + (c.pickRate ?? 0), 0));
   const placeHist = weightedHist(members, games);
+  // The merged row is named after its real carry: when the biggest row's name leads with someone else, a member
+  // named after the carry lends its name (VN2 14/12/2026: "Heartsteel Aphelios" was the Ahri-carry Heartsteel
+  // comp, 11.3% of boards over three rows; owner: "sao đội này tỉ lệ cao nhất")
+  const carry = rankCarries(home)[0]?.champId;
+  const namer =
+    carry && namedCarryId(home) !== carry
+      ? [...variants].filter((v) => namedCarryId(v) === carry).sort((a, b) => (b.gamesSampled ?? 0) - (a.gamesSampled ?? 0))[0]
+      : undefined;
   return {
     ...home,
+    ...(namer ? { name: namer.name, nameEn: namer.nameEn } : {}),
     avgPlace,
     top4Rate: round1(weighted(members, (c) => c.top4Rate, games)),
     winRate: round1(weighted(members, (c) => c.winRate, games)),
@@ -164,8 +174,15 @@ export function mergeArchetypeVariants(
  * clusters by units alone gave Beach Pop Ashe 4.24, Jhin Vladimir 4.33 (rows shown 3.85, 4.06); merging the
  * rows at this cosine gives 4.36 / 4.37 (GLOBAL), True Damage Senna MF 3.77 → 4.46 (MetaTFT 4.70–4.84).
  * 0.62–0.69 pairs on 14/12 were real other comps (Pentakill Rock Kayle ~ Pentakill Kayle, Senna ~ Amumu).
+ *
+ * Only 6 units shared (cosine below SAME_LINEUP_SURE_COSINE) is the same comp only with the same main carry:
+ * the first version merged on 6 alone and chained Heartsteel Aphelios + Heartsteel Alune + Prodigy Malzahar
+ * Braum into one VN2 row at 11.3% of boards (owner 14/12/2026: "sao đội này tỉ lệ cao nhất"); MetaTFT keeps
+ * Heartsteel Ahri and Malzahar Braum apart. Senna MF ~ Senna Leona (both Senna) still merge.
  */
 export const SAME_LINEUP_MIN_COSINE = 0.7;
+/** 7 of 9 shared (≈ 0.78) and up: the same comp whoever carries */
+export const SAME_LINEUP_SURE_COSINE = 0.75;
 
 export function lineupCosine(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
   if (a.size === 0 || b.size === 0) return 0;
@@ -189,20 +206,22 @@ export function mergeSameLineupComps(
   const candidates = comps
     .filter((c) => !c.curated && (c.gamesSampled ?? 0) > 0 && (c.units?.length ?? 0) > 0)
     .sort((a, b) => (b.gamesSampled ?? 0) - (a.gamesSampled ?? 0));
-  const homes: Array<{ comp: MetaComp; units: Set<string>; variants: MetaComp[] }> = [];
+  const homes: Array<{ comp: MetaComp; units: Set<string>; carry: string | undefined; variants: MetaComp[] }> = [];
   for (const c of candidates) {
     const units = lineup(c);
+    const carry = rankCarries(c)[0]?.champId;
     let best: (typeof homes)[number] | undefined;
     let bestCos = 0;
     for (const h of homes) {
       const cos = lineupCosine(units, h.units);
+      if (cos < SAME_LINEUP_SURE_COSINE && (!carry || carry !== h.carry)) continue;
       if (cos >= minCosine && cos > bestCos) {
         best = h;
         bestCos = cos;
       }
     }
     if (best) best.variants.push(c);
-    else homes.push({ comp: c, units, variants: [] });
+    else homes.push({ comp: c, units, carry, variants: [] });
   }
   const replaced = new Map<string, MetaComp>();
   const foldedAway = new Set<string>();
