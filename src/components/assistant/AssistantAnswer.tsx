@@ -7,7 +7,9 @@
 import type { MetaComp } from '../../types/tft';
 import { needsOfficialNews } from '../../lib/assistant/official-news-intent';
 import { tx } from '../../lib/i18n/tx';
+import { repairCompLinks } from '../../lib/assistant/comp-link-repair';
 import { AssistantCompCard, compIdsInText, stripStandaloneCompLinks } from './AssistantCompCard';
+import { normalizeAssistantLinks } from './assistant-navigate';
 import { AssistantMarkdown } from './AssistantMarkdown';
 import { AssistantThinkingStatus } from './assistant-thinking-status';
 import { CheckIcon, CopyIcon, FlagIcon, ResetIcon } from '../common/ui-icons';
@@ -45,12 +47,16 @@ export function AssistantAnswer({
   onNavigate: () => void;
 }) {
   const live = m.status === 'streaming';
-  const { text, settled } = useSmoothedText(m.content, live);
+  const smoothed = useSmoothedText(m.content, live);
+  const settled = smoothed.settled;
+  // Links follow the comp the text names (the model sometimes copies a neighbour comp's path)
+  const text = repairCompLinks(normalizeAssistantLinks(smoothed.text), comps);
+  const content = repairCompLinks(normalizeAssistantLinks(m.content), comps);
   const finished = (m.status === 'done' || m.status === 'stopped') && settled;
 
   const cards =
     m.status === 'done' && settled
-      ? compIdsInText(m.content)
+      ? compIdsInText(content)
           .map((id) => comps.find((c) => c.id === id))
           .filter((c): c is MetaComp => Boolean(c))
           // Show the numbers the answer was written from, not a fresher/staler client copy

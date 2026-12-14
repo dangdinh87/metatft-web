@@ -21,6 +21,7 @@ import {
 import { buildFocusText } from '../src/lib/assistant/assistant-api-handlers';
 import { buildAssistantKnowledge } from '../src/lib/assistant/assistant-knowledge';
 import { buildAssistantSystemPrompt } from '../src/lib/assistant/assistant-prompt';
+import { repairCompLinks } from '../src/lib/assistant/comp-link-repair';
 
 const ask = (content: string) => [{ role: 'user' as const, content }];
 const champ = (nameEn: string) => {
@@ -163,4 +164,47 @@ test('the comp link label follows the reply language', () => {
   assert.match(en, /\[View comp →\]\(\/comps\/<id>\)/);
   assert.doesNotMatch(en, /Xem đội hình/);
   assert.match(ja, /translate the link text "View comp →" into Japanese/);
+});
+
+test('a comp link follows the comp its bullet names (live answer 14/12: Tốc Kích Zeri → Ionic Spark Zeri link)', () => {
+  const comps = [
+    { id: 's19-ionicspark19-jinx19-shyvana19', name: 'Ionic Spark Jinx Shyvana', nameEn: 'Ionic Spark Jinx Shyvana' },
+    { id: 's19-sp-ionicspark19-gwen19-vi19', name: 'Ionic Spark Zeri', nameEn: 'Ionic Spark Zeri' },
+    { id: 's19-swiftstriker19-jazz19-zeri19', name: 'Tốc Kích Zeri', nameEn: 'Swiftstriker Zeri' },
+    { id: 's19-heavenscale19-xayah19-leona19', name: 'Cổ Phong Xayah Leona', nameEn: 'Gu Feng Xayah Leona' },
+    { id: 's19-heavenscale19-xayah19-missfortune19', name: 'Cổ Phong Xayah Miss Fortune', nameEn: 'Gu Feng Xayah Miss Fortune' },
+  ];
+  const live = [
+    '- Ionic Spark Jinx Shyvana, hạng B, hạng trung bình 3.53.',
+    '[Xem đội hình →](/comps/s19-ionicspark19-jinx19-shyvana19)',
+    '- Tốc Kích Zeri, hạng B, hạng trung bình 4.56. Tướng 5-7 vàng gồm Dr. Mundo, Nunu & Willump, Vi, Zeri, Rell.',
+    '[Xem đội hình →](/comps/s19-sp-ionicspark19-gwen19-vi19)',
+  ].join('\n');
+  const fixed = repairCompLinks(live, comps);
+  assert.match(fixed, /Rell\.\n\[Xem đội hình →\]\(\/comps\/s19-swiftstriker19-jazz19-zeri19\)$/);
+  assert.match(fixed, /3\.53\.\n\[Xem đội hình →\]\(\/comps\/s19-ionicspark19-jinx19-shyvana19\)/, 'a right link stays');
+
+  // Link inline after the name, English name in a Vietnamese answer, made-up id
+  assert.equal(
+    repairCompLinks('- **Swiftstriker Zeri** (Vi, Zeri) [Xem đội hình →](/comps/s19-zeri-made-up)', comps),
+    '- **Swiftstriker Zeri** (Vi, Zeri) [Xem đội hình →](/comps/s19-swiftstriker19-jazz19-zeri19)',
+  );
+  // The label is the comp name
+  assert.equal(
+    repairCompLinks('[Cổ Phong Xayah Miss Fortune](/comps/s19-heavenscale19-xayah19-leona19)', comps),
+    '[Cổ Phong Xayah Miss Fortune](/comps/s19-heavenscale19-xayah19-missfortune19)',
+  );
+  // Two links on one line: each follows its own label
+  assert.equal(
+    repairCompLinks('So [Tốc Kích Zeri](/comps/s19-sp-ionicspark19-gwen19-vi19) với [Ionic Spark Zeri](/comps/s19-sp-ionicspark19-gwen19-vi19)', comps),
+    'So [Tốc Kích Zeri](/comps/s19-swiftstriker19-jazz19-zeri19) với [Ionic Spark Zeri](/comps/s19-sp-ionicspark19-gwen19-vi19)',
+  );
+  // Two comps named in the bullet, or none: unchanged
+  const both = '- Tốc Kích Zeri mạnh hơn Ionic Spark Zeri. [Xem đội hình →](/comps/s19-sp-ionicspark19-gwen19-vi19)';
+  assert.equal(repairCompLinks(both, comps), both);
+  // A longer comp name we do not have (an older name of the comp): unchanged
+  const older = '- [Tốc Kích Zeri Rell](/comps/s19-sp-ionicspark19-gwen19-vi19) hạng B';
+  assert.equal(repairCompLinks(older, comps), older);
+  const none = '- Đội này dễ chơi. [Xem đội hình →](/comps/s19-sp-ionicspark19-gwen19-vi19)';
+  assert.equal(repairCompLinks(none, comps), none);
 });
