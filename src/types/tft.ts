@@ -24,13 +24,15 @@ export function regionToUrlParam(region: StatsRegion): string | null {
   return region === 'GLOBAL' ? 'all' : region;
 }
 
+/** Every server the site crawls, in display order. Lives here (not in riot/client) so browser code can use it. */
+export const REGION_CODES: readonly RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
+
 /** Inverse of {@link regionToUrlParam}; null when the value is missing or not a known region. */
 export function regionFromUrlParam(raw: string | null | undefined): StatsRegion | null {
   const upper = (raw || '').trim().toUpperCase();
   if (!upper) return null;
   if (upper === 'ALL' || upper === 'GLOBAL') return 'GLOBAL';
-  const codes: readonly RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
-  return (codes as readonly string[]).includes(upper) ? (upper as RegionCode) : null;
+  return (REGION_CODES as readonly string[]).includes(upper) ? (upper as RegionCode) : null;
 }
 
 export interface ChampionStats {

@@ -324,7 +324,7 @@ type PlayerRefList = Array<{ region: string; riotId: string }>;
 
 // The sitemap's player set (most active PLAYER_INDEX_LIMIT players), shared by /sitemaps/*.xml,
 // /leaderboards and every profile render that decides index vs noindex. The cron builds it
-// (refreshIndexablePlayers, slow tick); a request only reads that one row, kept per isolate 10 minutes.
+// (refreshIndexablePlayers, quiet tick :20/:50); a request only reads that one row, kept per isolate 10 minutes.
 const INDEXABLE_PLAYERS_TTL_MS = 10 * 60_000;
 let indexablePlayersMemo: { at: number; value: PlayerRefList } | null = null;
 
@@ -1981,9 +1981,13 @@ async function runCronExtras(env: WorkerEnv, scheduledTime: number, slowTick: bo
   }
   // Channel posts and the VN ladder copy keep their 30-minute rhythm
   if (slowTick) await runDistribution(db, env, scheduledTime).catch(cronStepFailed('channel posts', problems));
-  // The sitemap's player list: a ~9 s scan of player_games, rebuilt here once it is 3 h old so no page
-  // request runs it; a failed scan keeps the previous list and the next slow tick tries again
-  if (slowTick) await refreshIndexablePlayers(db, scheduledTime).catch(cronStepFailed('sitemap players', problems));
+  // The sitemap's player list: a scan of player_games, rebuilt here once it is 3 h old so no page request
+  // runs it; a failed scan keeps the previous list and the next quiet tick tries again. Quiet ticks are
+  // :20 and :50, never :00 / :30 where news, channel posts, the VN ladder and the roster copy run too
+  // (14/12/2026: the scan there failed 19:00–20:00 three times and D1 overload took the ladder and patch
+  // notes with it). It now reads one server at a time with pauses (player-seo-data.ts).
+  const quietTick = Math.floor(scheduledTime / CRON_TICK_MS) % SLOW_JOB_EVERY_TICKS === SLOW_JOB_EVERY_TICKS - 1;
+  if (quietTick) await refreshIndexablePlayers(db, scheduledTime).catch(cronStepFailed('sitemap players', problems));
   // Daily S+ pick at 06:00 Vietnam time (23:00 UTC tick): our numbers + public tier-list consensus
   const at = new Date(scheduledTime);
   // ...and again at 18:00 (site tiers nudge ours twice a day; Telegram only in the morning)

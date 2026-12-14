@@ -6,6 +6,7 @@
 //   npx esbuild scripts/test-worker-routes.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --loader:.wasm=binary --outfile=.cache/test-worker-routes.mjs && /opt/homebrew/bin/node --test .cache/test-worker-routes.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/index';
 import { META_COMPS } from '../src/data/metaComps';
@@ -14,6 +15,7 @@ import type { DbAdapter } from '../src/lib/db/adapter';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../src/lib/db/d1Adapter';
 import { listIndexablePlayers, refreshIndexablePlayers, INDEXABLE_REFRESH_MS } from '../src/lib/seo/player-seo-data';
 import { retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
+import { REGION_CODES } from '../src/types/tft';
 
 // ---------------------------------------------------------------------------
 // Unknown comp slugs (soft 404, SEO #12)
@@ -49,9 +51,11 @@ test('every bundled comp id is in src/data/retired-comp-ids.json (its URL must o
 
 type Snapshot = { body_json: string; updated_at: number } | null;
 
-function fakePlayersDb(opts: { snapshot?: Snapshot; snapshotFails?: boolean; scanFails?: boolean } = {}) {
+function fakePlayersDb(
+  opts: { snapshot?: Snapshot; snapshotFails?: boolean; scanFails?: boolean; scanRows?: Record<string, Array<{ riot_id: string; games: number }>> } = {}
+) {
   let snapshot = opts.snapshot ?? null;
-  const calls = { scans: 0, writes: 0 };
+  const calls = { scans: 0, queries: 0, writes: 0 };
   const db: DbAdapter = {
     kind: 'cloudflare-d1',
     ensureInitialized: async () => undefined,
@@ -60,11 +64,13 @@ function fakePlayersDb(opts: { snapshot?: Snapshot; snapshotFails?: boolean; sca
       if (opts.snapshotFails) throw new Error('D1_ERROR: overloaded');
       return snapshot as T | null;
     },
-    queryAll: async <T,>(sql: string) => {
-      assert.match(sql, /GROUP BY region, riot_id_lower/);
-      calls.scans++;
+    // One query per server on the primary key's prefix; `scans` counts whole scans (the first server's query)
+    queryAll: async <T,>(sql: string, params?: unknown[]) => {
+      assert.match(sql, /WHERE region = \? .*GROUP BY riot_id_lower/s);
+      calls.queries++;
+      if (params?.[0] === REGION_CODES[0]) calls.scans++;
       if (opts.scanFails) throw new Error('D1_ERROR: timeout');
-      return [{ region: 'VN2', riot_id: 'Mới#VN2' }] as T[];
+      return (opts.scanRows?.[String(params?.[0])] ?? (params?.[0] === 'VN2' ? [{ riot_id: 'Mới#VN2', games: 9 }] : [])) as T[];
     },
     execute: async (_sql: string, params?: unknown[]) => {
       calls.writes++;
@@ -107,19 +113,47 @@ test('a database that never had a copy (fresh install, dev) scans once and keeps
 test('the cron rebuilds the copy only once it is old, and a failed scan keeps the old one', async () => {
   const now = Date.now();
   const fresh = fakePlayersDb({ snapshot: oldList(now - 60_000) });
-  assert.equal(await refreshIndexablePlayers(fresh.db, now), false);
+  assert.equal(await refreshIndexablePlayers(fresh.db, now, INDEXABLE_REFRESH_MS, 0), false);
   assert.equal(fresh.calls.scans, 0);
 
   const stale = fakePlayersDb({ snapshot: oldList(now - INDEXABLE_REFRESH_MS - 1) });
-  assert.equal(await refreshIndexablePlayers(stale.db, now), true);
+  assert.equal(await refreshIndexablePlayers(stale.db, now, INDEXABLE_REFRESH_MS, 0), true);
   assert.equal(stale.calls.scans, 1);
   assert.deepEqual(JSON.parse(stale.snapshot()!.body_json).players, [{ region: 'VN2', riotId: 'Mới#VN2' }]);
 
   const before = oldList(now - INDEXABLE_REFRESH_MS - 1);
   const broken = fakePlayersDb({ snapshot: before, scanFails: true });
-  await assert.rejects(refreshIndexablePlayers(broken.db, now));
+  await assert.rejects(refreshIndexablePlayers(broken.db, now, INDEXABLE_REFRESH_MS, 0));
   assert.equal(broken.calls.writes, 0);
   assert.deepEqual(broken.snapshot(), before);
+});
+
+test('the sitemap scan reads one server at a time and keeps the most active players overall', async () => {
+  const { db, calls, snapshot } = fakePlayersDb({
+    snapshot: oldList(Date.now() - INDEXABLE_REFRESH_MS - 1),
+    scanRows: {
+      VN2: [{ riot_id: 'A#VN2', games: 30 }, { riot_id: 'B#VN2', games: 8 }],
+      KR: [{ riot_id: 'C#KR1', games: 40 }],
+      EUW1: [{ riot_id: 'D#EUW', games: 8 }],
+    },
+  });
+  assert.equal(await refreshIndexablePlayers(db, Date.now(), INDEXABLE_REFRESH_MS, 0), true);
+  assert.equal(calls.queries, REGION_CODES.length, 'one query per server');
+  assert.equal(calls.scans, 1);
+  // Most games first across servers; a tie keeps the server order (VN2 before EUW1)
+  assert.deepEqual(JSON.parse(snapshot()!.body_json).players, [
+    { region: 'KR', riotId: 'C#KR1' },
+    { region: 'VN2', riotId: 'A#VN2' },
+    { region: 'VN2', riotId: 'B#VN2' },
+    { region: 'EUW1', riotId: 'D#EUW' },
+  ]);
+});
+
+test('the cron runs the sitemap scan on the quiet ticks (:20, :50), never with the :00 / :30 jobs', () => {
+  const src = readFileSync('worker/index.ts', 'utf8');
+  assert.match(src, /quietTick = Math\.floor\(scheduledTime \/ CRON_TICK_MS\) % SLOW_JOB_EVERY_TICKS === SLOW_JOB_EVERY_TICKS - 1/);
+  assert.match(src, /if \(quietTick\) await refreshIndexablePlayers\(/);
+  assert.doesNotMatch(src, /if \(slowTick\) await refreshIndexablePlayers\(/);
 });
 
 // ---------------------------------------------------------------------------

@@ -9,6 +9,7 @@ import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { decodePlayerUnits } from '../db/board-codec';
 import { resolveMatchUnitId } from '../cdragon/sync';
 import { PLAYER_INDEX_LIMIT, PLAYER_INDEX_MIN_GAMES } from './site-config';
+import { REGION_CODES } from '../../types/tft';
 
 export interface PlayerSeoData {
   riotId: string;
@@ -126,19 +127,42 @@ interface IndexableSnapshot {
   players: PlayerRefRow[];
 }
 
-async function scanIndexablePlayers(db: DbAdapter, limit: number): Promise<PlayerRefRow[]> {
+/**
+ * Pause between two servers' scans on the cron path. One GROUP BY over all of player_games took 7–9 s:
+ * nearly all of D1's 10-second budget, so the other cron steps of the tick failed with "D1 DB is
+ * overloaded" (14/12/2026 19:00–20:00: the scan failed three slow ticks in a row and took the VN ladder
+ * and patch notes with it). Per server it is ~1–1.5 s, and the pause lets other statements through.
+ */
+export const INDEXABLE_SCAN_PAUSE_MS = 1_500;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * One server at a time on the primary key's prefix (region, riot_id_lower, …), then the most active overall.
+ * Same list as one GROUP BY over every server: the overall top `limit` is inside the union of each
+ * server's top `limit`.
+ */
+async function scanIndexablePlayers(db: DbAdapter, limit: number, pauseMs = 0): Promise<PlayerRefRow[]> {
   await db.ensureInitialized();
-  const rows = await db.queryAll<{ region: string; riot_id: string }>(
-    `SELECT region, MAX(riot_id) AS riot_id
-       FROM player_games
-      WHERE riot_id LIKE '%#%'
-      GROUP BY region, riot_id_lower
-     HAVING COUNT(*) >= ?
-      ORDER BY COUNT(*) DESC
-      LIMIT ?`,
-    [PLAYER_INDEX_MIN_GAMES, limit]
-  );
-  return rows.map((r) => ({ region: r.region, riotId: r.riot_id }));
+  const all: Array<PlayerRefRow & { games: number; order: number }> = [];
+  for (const [i, region] of REGION_CODES.entries()) {
+    if (i > 0 && pauseMs > 0) await sleep(pauseMs);
+    const rows = await db.queryAll<{ riot_id: string; games: number }>(
+      `SELECT MAX(riot_id) AS riot_id, COUNT(*) AS games
+         FROM player_games
+        WHERE region = ? AND riot_id LIKE '%#%'
+        GROUP BY riot_id_lower
+       HAVING COUNT(*) >= ?
+        ORDER BY COUNT(*) DESC
+        LIMIT ?`,
+      [region, PLAYER_INDEX_MIN_GAMES, limit]
+    );
+    for (const r of rows) all.push({ region, riotId: r.riot_id, games: Number(r.games) || 0, order: all.length });
+  }
+  return all
+    .sort((a, b) => b.games - a.games || a.order - b.order)
+    .slice(0, limit)
+    .map(({ region, riotId }) => ({ region, riotId }));
 }
 
 /**
@@ -163,13 +187,14 @@ export async function listIndexablePlayers(db: DbAdapter, limit = PLAYER_INDEX_L
 export async function refreshIndexablePlayers(
   db: DbAdapter,
   now = Date.now(),
-  maxAgeMs = INDEXABLE_REFRESH_MS
+  maxAgeMs = INDEXABLE_REFRESH_MS,
+  pauseMs = INDEXABLE_SCAN_PAUSE_MS
 ): Promise<boolean> {
   const snap = await readApiSnapshotStrict<IndexableSnapshot>(db, INDEXABLE_SNAPSHOT_KEY);
   if (snap && Array.isArray(snap.body.players) && snap.body.limit >= PLAYER_INDEX_LIMIT && now - snap.updatedAt < maxAgeMs) {
     return false;
   }
-  const players = await scanIndexablePlayers(db, PLAYER_INDEX_LIMIT);
+  const players = await scanIndexablePlayers(db, PLAYER_INDEX_LIMIT, pauseMs);
   await writeApiSnapshot(db, INDEXABLE_SNAPSHOT_KEY, { limit: PLAYER_INDEX_LIMIT, players } satisfies IndexableSnapshot);
   return true;
 }

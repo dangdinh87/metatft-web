@@ -1,4 +1,4 @@
-import type { RegionCode, StatsRegion } from '../../types/tft';
+import { REGION_CODES, type RegionCode, type StatsRegion } from '../../types/tft';
 import { decodeRawMatch } from '../db/raw-match-codec';
 import { getExistingMatchIds, type DbAdapter } from '../db/adapter';
 
@@ -52,7 +52,7 @@ export const RIOT_REGION_ROUTING: Record<RegionCode, RiotRegionRouting> = {
   },
 };
 
-export const SUPPORTED_REGIONS: RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
+export const SUPPORTED_REGIONS: RegionCode[] = [...REGION_CODES];
 
 /** Region for aggregated stats endpoints: a server code or GLOBAL (default) */
 export function parseStatsRegion(raw: unknown, fallback: StatsRegion = 'GLOBAL'): StatsRegion | null {
