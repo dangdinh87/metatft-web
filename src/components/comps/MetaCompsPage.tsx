@@ -109,10 +109,9 @@ export interface MetaCompsPageProps {
   onOpenOffbeat?: () => void;
 }
 
-type SortKey = 'itemFit' | 'traitFit' | 'avgPlace' | 'tier' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
+type SortKey = 'itemFit' | 'traitFit' | 'avgPlace' | 'top4Rate' | 'winRate' | 'pickRate' | 'trend';
 /** The order each sort shows, best-first then reversed, in words that fit that stat (the sort names carry no direction). */
 const SORT_ORDER_WORDS: Record<SortKey, () => [best: string, worst: string]> = {
-  tier: () => [tx('S to D', 'S+ → D'), tx('D to S', 'D → S+')],
   avgPlace: () => [tx('Best first', 'Tốt nhất trước'), tx('Worst first', 'Kém nhất trước')],
   top4Rate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
   winRate: () => [tx('Highest first', 'Cao nhất trước'), tx('Lowest first', 'Thấp nhất trước')],
@@ -714,10 +713,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             const fitDiff = traitFitScore(traitFitById.get(b.id)) - traitFitScore(traitFitById.get(a.id));
             return fitDiff || a.avgPlace - b.avgPlace || tierDiff;
           }
-          // Default: strictly by the number shown, like MetaTFT / tactics.tools. The tier letter is not the avg
-          // place (S+ is the daily pick from other sites' lists too, letters get nudged by consensus), so ordering by
-          // it put Renegade Qiyana (3.35) under two S+ comps at 3.85 / 4.06 (owner 14/12/2026: "sếp lung tung khó hiểu")
-          if (effectiveSort === 'avgPlace') return a.avgPlace - b.avgPlace || tierDiff;
           if (effectiveSort === 'winRate') return b.winRate - a.winRate || tierDiff;
           if (effectiveSort === 'top4Rate') return b.top4Rate - a.top4Rate || tierDiff;
           if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
@@ -727,9 +722,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             const tb = b.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
             return ta - tb || tierDiff;
           }
-          // Tier: the letter (S+ is just the top letter, no pinning: owner 12/12/2026 "S+ ko cần ghim, như 1 loại
-          // thôi"), then avg place; the direction toggle flips it like any column ("bậc cũng có sort chứ")
-          return tierDiff || a.avgPlace - b.avgPlace;
+          // Avg place (default). No separate 'Bậc' sort: since the letters come from our own avg place, it gave
+          // the same order (owner 14/12/2026: "bậc và hạng trung bình đang giống nhau")
+          return a.avgPlace - b.avgPlace || tierDiff;
         };
         // Comps without a trend stay last in both directions (reversing must not float them to the top)
         if (effectiveSort === 'trend' && !a.patchTrend !== !b.patchTrend) return a.patchTrend ? -1 : 1;
@@ -1310,10 +1305,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                       menuLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
                     }]
                   : []),
-                // 'Hạng TB' is back and is the default (owner 14/12/2026: "mặc định xếp theo hạng TB"); the 12/12 merge
-                // into 'Bậc' assumed tier = avg place, which the S+ pick and consensus nudges break
+                // One avg-place sort, the default (owner 14/12/2026: "mặc định xếp theo hạng TB", then "bậc và hạng
+                // trung bình đang giống nhau": letters come from the avg place, so a 'Bậc' sort was the same list)
                 { value: 'avgPlace', label: t('comps.sort.avgPlace') },
-                { value: 'tier', label: t('comps.sort.tier') },
                 { value: 'top4Rate', label: t('comps.sort.top4Rate') },
                 { value: 'winRate', label: t('comps.sort.winRate') },
                 { value: 'pickRate', label: t('comps.sort.pickRate') },
