@@ -8,7 +8,7 @@ import { EntityLink } from './EntityLink';
 import { TftGoldCoinIcon } from './TftIcons';
 import { ChampionTooltipTrigger, ItemTooltipTrigger, useResilientImg } from './TftTooltip';
 
-export type ChampPortraitSize = 'xs' | 'sm9' | 'sm' | 'md' | 'lg';
+export type ChampPortraitSize = 'xxs' | 'xs' | 'sm9' | 'sm' | 'md' | 'lg';
 
 export interface ChampPortraitProps {
   champId: string;
@@ -40,6 +40,8 @@ export interface ChampPortraitProps {
 }
 
 const SIZE_MAP: Record<ChampPortraitSize, string> = {
+  // Comp rows on phones: the whole lineup on one line (9 × 30px), owner 14/12/2026 "chỉ hiện đủ 1 comp"
+  xxs: 'w-[30px] h-[30px] max-[380px]:w-[27px] max-[380px]:h-[27px]',
   xs: 'w-9 h-9',
   // Comp rows: 46px (phones wrap the lineup onto two lines instead of shrinking it), 52px on wide screens
   sm9: 'w-[46px] h-[46px] xl:w-[52px] xl:h-[52px]',
@@ -51,6 +53,7 @@ const SIZE_MAP: Record<ChampPortraitSize, string> = {
 // Top-left corner, but starting at the portrait's top edge (top-0): the star row sits directly
 // above the portrait, and a badge poking up into it covered the first star (3★ read as 2★).
 const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
+  xxs: 'w-3.5 h-3.5 top-0 -left-1',
   xs: 'w-4 h-4 top-0 -left-1',
   sm9: 'w-[18px] h-[18px] top-0 -left-1.5',
   sm: 'w-[18px] h-[18px] top-0 -left-1.5',
@@ -59,6 +62,7 @@ const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
 };
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
+  xxs: 'w-[9px] h-[9px]',
   xs: 'w-[11px] h-[11px]',
   sm9: 'w-4 h-4 xl:w-[18px] xl:h-[18px]',
   sm: 'w-[13px] h-[13px]',
@@ -67,6 +71,7 @@ const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
 };
 
 const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
+  xxs: 'gap-[1px]',
   xs: 'gap-[1px]',
   sm9: 'gap-[1px]',
   sm: 'gap-[1px]',
@@ -75,6 +80,7 @@ const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
 };
 
 const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
+  xxs: 'w-[30px] max-w-[32px]',
   xs: 'w-9 max-w-[38px]',
   // 58px label under a 52px slot (bleeds 3px into each 4px gap). Names render at the site's 12px type floor
   // (index.css), so one-word names ("Renekton", "Malzahar") fit; two-word ones truncate with a tooltip.
@@ -92,6 +98,7 @@ const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
  * by the floor rule, which only matches the bare `text-[10px]` / `text-[11px]` classes.
  */
 const NAME_TEXT_MAP: Record<ChampPortraitSize, string> = {
+  xxs: 'text-[10px]',
   xs: 'text-[10px]',
   sm9: 'text-[12px] max-sm:text-[11px]',
   sm: 'text-[10px]',
@@ -173,7 +180,8 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
       {/* Normal-flow h-3 star row: floating crisp stars with zero pill box and zero top clipping */}
       {stars >= starsFrom ? (
         <div
-          className={`h-3 flex items-center justify-center text-[10px] leading-none tracking-[1px] font-bold whitespace-nowrap pointer-events-none ${
+          // xxs (phone comp rows): a 10px "★★★" was 41px, wider than the 30px portrait, and pushed the lineup off the card
+          className={`h-3 flex items-center justify-center ${size === 'xxs' ? 'text-[8px] tracking-normal' : 'text-[10px] tracking-[1px]'} leading-none font-bold whitespace-nowrap pointer-events-none ${
             stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'
           }`}
           style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 2px #000' }}

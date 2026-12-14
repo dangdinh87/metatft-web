@@ -196,7 +196,7 @@ export function PatchUpdateBubble({
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           style={{ transformOrigin: 'bottom right' }}
           // Left of the corner column (Choncc, report, back to top: right 16-68px), pointing at Choncc
-          className="fixed z-40 right-[76px] bottom-4 w-[min(340px,calc(100vw-92px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
+          className="max-sm:hidden fixed z-40 right-[76px] bottom-4 w-[min(340px,calc(100vw-92px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
         >
           <button
             type="button"

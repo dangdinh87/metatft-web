@@ -78,7 +78,7 @@ export function CommunityInviteBubble({ open, hidden, onClose }: { open: boolean
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 420, damping: 30 }}
           style={{ transformOrigin: 'bottom right' }}
-          className="fixed z-40 right-[76px] bottom-4 w-[min(300px,calc(100vw-92px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
+          className="max-sm:hidden fixed z-40 right-[76px] bottom-4 w-[min(300px,calc(100vw-92px))] rounded-[14px] bg-[#1C1F27] p-4 pr-10"
         >
           <button
             type="button"

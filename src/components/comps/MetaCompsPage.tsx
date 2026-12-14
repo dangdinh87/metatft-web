@@ -1744,8 +1744,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
             {/* Big game crests in a honeycomb (5 + 4 shifted half a crest, Định 08/12: "xếp giống ảnh tôi gửi");
                 the tier texture gives the breakpoint, the tooltip the count, the rest goes into "+N". */}
+            {/* Phones: the crests stay in the open row (owner 14/12/2026: one comp filled the screen) */}
             <TraitHoneycomb
-              className="mt-1.5"
+              className="mt-1.5 max-sm:hidden"
               items={activeSynergies.map((syn, i) => (
                 <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
                   <TraitBadge activeTrait={syn} crest className="shrink-0" />
@@ -1783,9 +1784,27 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
         </div>
 
-        {/* Lineup: Core | Flex */}
-        {/* Phones: one wrapping list (6 a line at full size, nothing cut off); sm+: Core | Flex side by side, scrolling */}
-        <div className="flex items-end max-sm:flex-wrap max-sm:gap-x-1 max-sm:gap-y-1.5 sm:gap-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0">
+        {/* Phones: the whole lineup on one line of 30px portraits (stars and items kept, names in the open row and
+            the portrait's tooltip), flex units dimmed. Owner 14/12/2026: "tối ưu cho mobile … chỉ hiện đủ 1 comp";
+            a row was ~360px tall with two lines of 46px named portraits, now ~165px (4 comps a screen). */}
+        {/* Equal columns that shrink with the card (a 360px phone clipped the 9th portrait of a flex row) */}
+        <div className="sm:hidden grid grid-flow-col [grid-auto-columns:minmax(0,1fr)] items-end gap-[2px] min-w-0">
+          {[...coreUnits, ...flexUnits].map((u, i) => (
+            <ChampPortrait
+              key={`m-${u.champId}-${u.row}-${u.col}`}
+              champId={u.champId}
+              stars={u.stars}
+              items={u.items}
+              luxElement={u.luxElement}
+              size="xxs"
+              shape="circle"
+              starsFrom={3}
+              className={`min-w-0 justify-self-center ${i >= coreUnits.length ? 'opacity-70' : ''}`}
+            />
+          ))}
+        </div>
+        {/* Lineup: Core | Flex (sm+; phones use the one-line list above) */}
+        <div className="max-sm:hidden flex items-end sm:gap-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0">
           {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
           <div className="shrink-0 max-sm:contents">
             {/* Labels cost a line on phones: there the flex units are told apart by their dimmed look */}
@@ -1887,9 +1906,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {/* Hover (or tap) a number for what it means (owner 12/12/2026: "giải thích nó là gì") */}
                 <HintTooltip label={m.hint} description={m.why}>
                   <span className="block cursor-help">
-                    <span className="block text-[12px] text-[#8B919C] font-sans whitespace-nowrap">{m.k}</span>
+                    <span className="block text-[12px] max-sm:text-[11px] text-[#8B919C] font-sans whitespace-nowrap">{m.k}</span>
                     <span
-                      className={`block leading-tight ${m.bold ? 'text-[19px] font-bold' : 'text-[17px] font-semibold text-[#E5E7EB]'}`}
+                      className={`block leading-tight ${m.bold ? 'text-[19px] max-sm:text-[16px] font-bold' : 'text-[17px] max-sm:text-[15px] font-semibold text-[#E5E7EB]'}`}
                       style={m.color ? { color: m.color } : undefined}
                     >
                       {m.v}
@@ -1900,7 +1919,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             ))}
           </div>
 
-          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${like ? '' : COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
+          {/* Phones: the buttons show once the row is open (a tap on the row opens it), not on every closed row */}
+          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${like ? '' : COMP_ACTIONS_W} ${expanded ? '' : 'max-sm:hidden'}`} onClick={(e) => e.stopPropagation()}>
             {like && (
               <span className="mr-1.5">
                 <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} />

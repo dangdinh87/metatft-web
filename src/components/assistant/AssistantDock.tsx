@@ -141,7 +141,8 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
           title={patch.held ? tx('New patch update', 'Có bản cập nhật mới') : `Choncc (${MOD_KEY_LABEL} + J)`}
           aria-label={patch.held ? tx('Choncc: see the new patch update', 'Choncc: xem bản cập nhật mới') : tx('Ask Choncc', 'Hỏi Choncc')}
           aria-keyshortcuts="Control+J Meta+J"
-          className={`fixed z-40 right-5 bottom-4 sm:right-4 grid size-12 place-items-center rounded-full cursor-pointer transition-[translate,scale,opacity] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 ${
+          // Phones: no floating mascot (owner 14/12/2026: "ẩn chocc ở mobile … khá tốn diện tích")
+          className={`max-sm:hidden fixed z-40 right-5 bottom-4 sm:right-4 grid size-12 place-items-center rounded-full cursor-pointer transition-[translate,scale,opacity] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 ${
             tucked ? 'translate-y-[calc(100%+28px)] opacity-0 pointer-events-none' : ''
           }`}
         >

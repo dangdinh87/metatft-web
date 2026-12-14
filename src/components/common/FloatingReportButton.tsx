@@ -19,7 +19,8 @@ export const FloatingReportButton: React.FC = () => {
       aria-label={label}
       title={label}
       tabIndex={tucked ? -1 : 0}
-      className={`fixed z-40 right-[22px] sm:right-[18px] bottom-[72px] grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 text-[#F28B82] backdrop-blur-sm cursor-pointer transition-[opacity,transform,background-color] duration-200 hover:bg-[#232834] ${
+      // Phones: hidden, "Báo lỗi" stays in the footer (owner 14/12/2026: "ẩn … report, khá tốn diện tích")
+      className={`max-sm:hidden fixed z-40 right-[22px] sm:right-[18px] bottom-[72px] grid size-11 place-items-center rounded-xl bg-[#1A1E26]/95 text-[#F28B82] backdrop-blur-sm cursor-pointer transition-[opacity,transform,background-color] duration-200 hover:bg-[#232834] ${
         tucked ? 'opacity-0 translate-y-2 pointer-events-none' : 'opacity-100 translate-y-0'
       }`}
     >
