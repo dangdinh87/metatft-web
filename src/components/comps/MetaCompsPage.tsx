@@ -1746,9 +1746,31 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
             {/* Big game crests in a honeycomb (5 + 4 shifted half a crest, Định 08/12: "xếp giống ảnh tôi gửi");
                 the tier texture gives the breakpoint, the tooltip the count, the rest goes into "+N". */}
-            {/* Phones: the crests stay in the open row (owner 14/12/2026: one comp filled the screen) */}
+            {/* sm+: the honeycomb (5 + 4). Phones: one line of up to 6 crests + "+N" (owner 14/12/2026: one comp filled
+                the screen, then "sao mất hết … tộc hệ": the crests stay, on one line) */}
             <TraitHoneycomb
               className="mt-1.5 max-sm:hidden"
+              items={activeSynergies.map((syn, i) => (
+                <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
+                  <TraitBadge activeTrait={syn} crest className="shrink-0" />
+                </TraitMatchMark>
+              ))}
+              // "+N": a plain list (icon · name · count) of the traits that did not fit
+              renderHidden={(from) => (
+                <span className="mt-1.5 grid gap-1">
+                  {activeSynergies.slice(from).map((syn) => (
+                    <span key={syn.trait.apiName} className="flex items-center gap-2 text-[12.5px] text-[#E5E7EB]">
+                      {syn.trait.icon && <img src={syn.trait.icon} alt="" className="w-4 h-4 object-contain" />}
+                      <span className="flex-1 truncate">{locName(syn.trait)}</span>
+                      <span className="font-mono-num text-[#9CA3AF]">{syn.count}</span>
+                    </span>
+                  ))}
+                </span>
+              )}
+            />
+            <TraitHoneycomb
+              className="mt-1 sm:hidden"
+              singleLine={6}
               items={activeSynergies.map((syn, i) => (
                 <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
                   <TraitBadge activeTrait={syn} crest className="shrink-0" />
@@ -1784,6 +1806,19 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               {itemFit && <ItemFitChip fit={itemFit} />}
             </div>
           </div>
+          {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;
+              owner 14/12/2026: "sao mất hết copy") */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCopyCode(comp);
+            }}
+            aria-label={tx('Copy Team Planner code', 'Chép mã đội hình để dán vào game')}
+            className={`sm:hidden self-start -mr-1 ${squareBtn} ${isCodeCopied ? 'text-[#10B981]' : squareIdle}`}
+          >
+            {isCodeCopied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
+          </button>
         </div>
 
         {/* Phones: the whole lineup on one line of 30px portraits (stars and items kept, names in the open row and

@@ -105,6 +105,11 @@ export function headlineCarryId(comp: Pick<MetaComp, 'name' | 'nameEn' | 'units'
   if (named.length === 0) return topGames >= RENAME_MIN_GAMES ? top : undefined;
   const bestNamed = [...named].sort((a, b) => carryBuildGames(comp, b) - carryBuildGames(comp, a))[0];
   if (bestNamed === top) return top;
+  // A named cheap unit shown at 3 stars is the rerolled carry: it keeps the name even when a 4-cost holds more
+  // damage builds (its own items are often mana / utility, not counted). "Encore Heartsteel Ezreal" (Ezreal 3★ on
+  // 82% of the boards) was renamed "Encore Ahri" on 51 Ahri builds vs 9 (owner 15/12/2026: "đội hình ez reroll")
+  const namedUnit = (comp.units ?? []).find((u) => u.champId === bestNamed);
+  if (namedUnit && namedUnit.stars === 3 && (champById.get(bestNamed)?.cost ?? 9) <= 3) return bestNamed;
   return topGames >= RENAME_MIN_GAMES && topGames >= RENAME_MIN_RATIO * carryBuildGames(comp, bestNamed)
     ? top
     : bestNamed;

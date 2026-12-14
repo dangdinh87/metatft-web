@@ -158,3 +158,19 @@ test('a name clash is told apart by a unit the comp builds around, not an itemle
   assert.ok(!na.includes('Miss Fortune'), na);
   assert.ok(na.endsWith("K'Sante") || na.endsWith('Amumu'), na);
 });
+
+test('a named cheap 3-star (the rerolled carry) keeps the name over a 4-cost with more damage builds (Encore Ezreal, 15/12)', async () => {
+  const { headlineCarryId } = await import('../src/lib/clustering/comp-real-carry');
+  const DMG = ['TFT_Item_InfinityEdge', 'TFT_Item_GuinsoosRageblade', 'TFT_Item_LastWhisper'];
+  const u = (c: string, stars: number, items: string[] = []) => ({ champId: `DA_${c}19`, stars, items, row: 0, col: 0 });
+  const base = {
+    name: 'Encore Heartsteel Ezreal',
+    nameEn: 'Encore Heartsteel Ezreal',
+    bisDeltas: { DA_Ahri19: [{ items: DMG, games: 51 }], DA_Ezreal19: [{ items: DMG, games: 9 }] },
+  };
+  const reroll = { ...base, units: [u('Ezreal', 3, DMG), u('Ahri', 2, DMG)] } as unknown as MetaComp;
+  assert.equal(headlineCarryId(reroll), 'DA_Ezreal19');
+  // Not rerolled (Ezreal 2★): the champion with far more carry builds takes the name, as before
+  const notReroll = { ...base, units: [u('Ezreal', 2, DMG), u('Ahri', 2, DMG)] } as unknown as MetaComp;
+  assert.equal(headlineCarryId(notReroll), 'DA_Ahri19');
+});
