@@ -54,12 +54,29 @@ export async function captureTierSnapshot(db: DbAdapter, region: string, comps: 
   cache.set(region, { at: nowMs, history });
 }
 
+/**
+ * First Vietnam day whose snapshot was taken with today's way of counting. On 14/12/2026 the tier list changed
+ * method several times (rows with the same units merged, letters from our own numbers only, S+ only on an
+ * S-level number, Fast 8/9 from all boards): set against the 06:00 snapshot, half the list read ↓ (Jhin, Ashe,
+ * Senna, Vayne…) for a change of method, not of the meta (owner: "check lại hết luôn"). Arrows and the change
+ * log only compare snapshots from this day on; bump it after the next change of method.
+ */
+export const TIER_METHOD_EPOCH_DAY = '2026-12-15';
+
+/** The history without the days taken before TIER_METHOD_EPOCH_DAY */
+export function sinceMethodEpoch(history: TierHistory | null): TierHistory | null {
+  if (!history) return null;
+  const keep = (d: string) => d >= TIER_METHOD_EPOCH_DAY;
+  const pick = <T,>(o: Record<string, T> | undefined) => (o ? Object.fromEntries(Object.entries(o).filter(([d]) => keep(d))) : undefined);
+  return { ...history, days: pick(history.days) ?? {}, avg: pick(history.avg) };
+}
+
 async function readTierHistory(db: DbAdapter, region: string, nowMs: number): Promise<TierHistory | null> {
   const hit = cache.get(region);
-  if (hit && nowMs - hit.at < READ_CACHE_MS) return hit.history;
+  if (hit && nowMs - hit.at < READ_CACHE_MS) return sinceMethodEpoch(hit.history);
   const history = (await readApiSnapshot<TierHistory>(db, historyKey(region)))?.body ?? null;
   if (history) cache.set(region, { at: nowMs, history });
-  return history;
+  return sinceMethodEpoch(history);
 }
 
 const TIER_ORDER: Record<string, number> = { 'S+': 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
@@ -84,9 +101,10 @@ const ARROW_ORDER: Record<string, number> = { ...TIER_ORDER, 'S+': TIER_ORDER.S 
 export function tierMovesFromHistory(history: TierHistory | null, comps: MetaComp[]): MetaComp[] {
   if (!history) return comps;
   const days = Object.keys(history.days).sort();
-  if (days.length < 2) return comps;
+  if (days.length === 0) return comps;
   const latest = history.days[days[days.length - 1]];
-  const before = history.days[days[days.length - 2]];
+  // One snapshot (the first day after TIER_METHOD_EPOCH_DAY): only moves since it
+  const before = days.length >= 2 ? history.days[days[days.length - 2]] : {};
   return comps.map((c) => {
     const snap = latest[c.id];
     // Moved since this morning's snapshot: that is the newer news

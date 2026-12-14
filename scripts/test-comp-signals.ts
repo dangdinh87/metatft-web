@@ -1,7 +1,7 @@
 /** Tier change log, "Đồ đang có" fit levels and "+N bậc" item boosts (pure). Run: npm run test:comp-signals */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTierChangeLog, tierMovesFromHistory } from '../src/lib/stats/tier-history';
+import { buildTierChangeLog, sinceMethodEpoch, TIER_METHOD_EPOCH_DAY, tierMovesFromHistory } from '../src/lib/stats/tier-history';
 import {
   compItemBoosts,
   compItemUsage,
@@ -330,4 +330,16 @@ test('a reroll badge names the level most games end at when it is above the roll
   assert.equal(rerollEndLevel('Slow Roll 7', [{ level: 7, share: 60 }, { level: 8, share: 40 }]), null);
   assert.equal(rerollEndLevel('Fast 9', [{ level: 9, share: 80 }]), null);
   assert.equal(rerollEndLevel('Slow Roll 6', undefined), null);
+});
+
+test('arrows ignore snapshots taken before the change of method; one snapshot after it shows moves since it', () => {
+  const before = '2026-12-14';
+  assert.ok(before < TIER_METHOD_EPOCH_DAY);
+  const history = { days: { [before]: { jhin: 'S+', ashe: 'S+' }, [TIER_METHOD_EPOCH_DAY]: { jhin: 'B', ashe: 'A' } } } as Parameters<typeof tierMovesFromHistory>[0];
+  const live = [{ id: 'jhin', tier: 'B' }, { id: 'ashe', tier: 'S' }] as unknown as MetaComp[];
+  const moves = tierMovesFromHistory(sinceMethodEpoch(history), live).map((c) => c.tierMove ?? null);
+  // jhin: S+ → B happened across the method change: no arrow; ashe moved A → S since the first new snapshot: ↑
+  assert.deepEqual(moves, [null, 'up']);
+  assert.deepEqual(Object.keys(sinceMethodEpoch(history)!.days), [TIER_METHOD_EPOCH_DAY]);
+  assert.deepEqual(tierMovesFromHistory(sinceMethodEpoch({ days: { [before]: { jhin: 'S+' } } }), live).map((c) => c.tierMove ?? null), [null, null]);
 });
