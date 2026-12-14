@@ -154,6 +154,67 @@ export function mergeArchetypeVariants(
   return comps.filter((c) => !foldedAway.has(c.id)).map((c) => replaced.get(c.id) ?? c);
 }
 
+/**
+ * Two listed rows are one comp when the lineups they show are this alike: cosine of the two unit sets,
+ * shared / sqrt(|a| × |b|). 7 of 9 shared ≈ 0.78; 6 of a 9 and an 8 ≈ 0.71; 6 of 9 and 9 = 0.67 stays apart.
+ *
+ * Owner 14/12/2026 ("sửa hết", after Qiyana 74% top 4): a comp is its units, the way MetaTFT clusters boards
+ * (units, not who holds the items). Our seeds split one lineup by carry/items, so the losing boards of a comp
+ * were listed apart and its own row read winners only. Re-assigning one day of our boards to MetaTFT's
+ * clusters by units alone gave Beach Pop Ashe 4.24, Jhin Vladimir 4.33 (rows shown 3.85, 4.06); merging the
+ * rows at this cosine gives 4.36 / 4.37 (GLOBAL), True Damage Senna MF 3.77 → 4.46 (MetaTFT 4.70–4.84).
+ * 0.62–0.69 pairs on 14/12 were real other comps (Pentakill Rock Kayle ~ Pentakill Kayle, Senna ~ Amumu).
+ */
+export const SAME_LINEUP_MIN_COSINE = 0.7;
+
+export function lineupCosine(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+  if (a.size === 0 || b.size === 0) return 0;
+  let shared = 0;
+  for (const id of a) if (b.has(id)) shared += 1;
+  return shared / Math.sqrt(a.size * b.size);
+}
+
+/**
+ * Rows with the same lineup (SAME_LINEUP_MIN_COSINE) become one: the row with the most games keeps its id,
+ * lineup and details, the numbers are the games-weighted total (boards of different rows are disjoint), the
+ * others' ids go to mergedIds (old links still open the comp). No placement-gap limit: the gap between rows
+ * of one lineup IS the winners/losers split this undoes. Owner-picked comps are left as they are.
+ */
+export function mergeSameLineupComps(
+  comps: MetaComp[],
+  rankTier: (avgPlace: number, games: number) => TierRank,
+  minCosine: number = SAME_LINEUP_MIN_COSINE
+): MetaComp[] {
+  const lineup = (c: MetaComp) => new Set((c.units ?? []).map((u) => u.champId));
+  const candidates = comps
+    .filter((c) => !c.curated && (c.gamesSampled ?? 0) > 0 && (c.units?.length ?? 0) > 0)
+    .sort((a, b) => (b.gamesSampled ?? 0) - (a.gamesSampled ?? 0));
+  const homes: Array<{ comp: MetaComp; units: Set<string>; variants: MetaComp[] }> = [];
+  for (const c of candidates) {
+    const units = lineup(c);
+    let best: (typeof homes)[number] | undefined;
+    let bestCos = 0;
+    for (const h of homes) {
+      const cos = lineupCosine(units, h.units);
+      if (cos >= minCosine && cos > bestCos) {
+        best = h;
+        bestCos = cos;
+      }
+    }
+    if (best) best.variants.push(c);
+    else homes.push({ comp: c, units, variants: [] });
+  }
+  const replaced = new Map<string, MetaComp>();
+  const foldedAway = new Set<string>();
+  for (const h of homes) {
+    if (h.variants.length === 0) continue;
+    for (const v of h.variants) foldedAway.add(v.id);
+    replaced.set(h.comp.id, foldInto(h.comp, h.variants, rankTier));
+  }
+  if (foldedAway.size === 0) return comps;
+  return comps.filter((c) => !foldedAway.has(c.id)).map((c) => replaced.get(c.id) ?? c);
+}
+
 export function capRareTopTiers(comps: MetaComp[]): MetaComp[] {
   return comps.map((c) => {
     if ((c.tier !== 'S' && c.tier !== 'A') || c.consensusPick || !isRareComp(c)) return c;

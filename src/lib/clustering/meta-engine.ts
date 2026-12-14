@@ -99,7 +99,7 @@ import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
-import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
+import { capRareTopTiers, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps } from '../consensus/archetype-merge';
 import { lineupOverlap, seedOfDiscoveredLineup } from './discovered-seed-fold';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
@@ -1592,9 +1592,9 @@ export async function getClusteredMetaComps(
   let comps = res.comps;
   // Variants of one archetype become one row; then site nudges, the rare-comp S/A floor, today's S+,
   // and finally enough S comps under the S+ picks
-  const merged = mergeArchetypeVariants(comps, overlay.archetypes, (avg, games) =>
-    tierFromAvgPlace(shrunkAvgPlace(avg, games), 4.5)
-  );
+  const rankTier = (avg: number, games: number) => tierFromAvgPlace(shrunkAvgPlace(avg, games), 4.5);
+  // Rows showing the same units are one comp (MetaTFT counts by units, not by who holds the items)
+  const merged = mergeSameLineupComps(mergeArchetypeVariants(comps, overlay.archetypes, rankTier), rankTier);
   // A name that carried a second champion only to tell variants apart gets the plain name back
   comps = merged === comps ? comps : disambiguateCompNames(merged);
   // Letters come from our own numbers only: no nudge toward the other sites' tiers (owner 14/12/2026: the list

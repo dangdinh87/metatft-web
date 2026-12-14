@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { championToken } from '../src/lib/consensus/external-tier-sources';
-import { capRareTopTiers, fillTopTier, isRareComp, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
+import { capRareTopTiers, fillTopTier, isRareComp, lineupCosine, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
 import { scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
 import { findCompOrMergeHome } from '../src/lib/comp-merge-home';
 import type { MetaComp, TierRank } from '../src/types/tft';
@@ -183,4 +183,51 @@ test('a comp matching an Academy guide takes its hexes; units it does not place 
   const mine = { ...c, curated: true };
   assert.equal(applyReferenceBoards([mine], [guide])[0], mine);
   assert.equal(applyReferenceBoards([c], [frame('Ionic Spark', JINX)])[0], c);
+});
+
+const JHIN = ['Jhin', 'Vladimir', 'Thresh', 'Mel', 'Galio', 'KSante', 'Lucian', 'Nasus', 'Smeech'];
+const SENNA_MF = ['Kennen', 'Ekko', 'Yasuo', 'Akali_TrueDamage', 'Senna', 'Yone', 'MissFortune', 'Amumu', 'KSante'];
+const SENNA_LEONA = ['Kennen', 'Qiyana', 'Ekko', 'Senna', 'Yasuo', 'Leona', 'Yone', 'Amumu'];
+const ids = (xs: string[]) => new Set(xs.map((x) => `DA_${x}19`));
+
+test('rows showing the same units are one comp, whatever the carry or the placement gap (Jhin GLOBAL 14/12)', () => {
+  const out = mergeSameLineupComps(
+    [
+      comp('jhin-vlad', JHIN, 'Jhin', { gamesSampled: 17915, avgPlace: 4.06, top4Rate: 57.4, pickRate: 7.05 }),
+      comp('jhin-lucian', JHIN.slice(0, 8), 'Lucian', { gamesSampled: 3776, avgPlace: 5.14, top4Rate: 36.5, pickRate: 1.53 }),
+      comp('jhin-thresh', [...JHIN.slice(0, 2), ...JHIN.slice(3, 8), 'RenataGlasc'], 'Thresh', { gamesSampled: 1596, avgPlace: 6.03, top4Rate: 22.6, pickRate: 0.61 }),
+    ],
+    rankTier
+  );
+  assert.equal(out.length, 1);
+  assert.equal(out[0].id, 'jhin-vlad');
+  assert.equal(out[0].gamesSampled, 23287);
+  assert.equal(out[0].avgPlace, 4.37);
+  assert.deepEqual(out[0].mergedIds, ['jhin-lucian', 'jhin-thresh']);
+  assert.equal(findCompOrMergeHome(out, 'jhin-lucian')?.id, 'jhin-vlad');
+});
+
+test('6 of a 9 and an 8 shared is the same comp; 6 of 9 and 9 is not (Senna MF ~ Leona vs Pentakill pairs)', () => {
+  assert.ok(Math.abs(lineupCosine(ids(SENNA_MF), ids(SENNA_LEONA)) - 6 / Math.sqrt(72)) < 1e-9);
+  const senna = mergeSameLineupComps(
+    [
+      comp('senna-mf', SENNA_MF, 'Senna', { gamesSampled: 2173, avgPlace: 3.77 }),
+      comp('senna-leona', SENNA_LEONA, 'Senna', { gamesSampled: 1922, avgPlace: 5.23 }),
+    ],
+    rankTier
+  );
+  assert.deepEqual(senna.map((c) => `${c.id}:${c.avgPlace}`), ['senna-mf:4.46']);
+  const apart = mergeSameLineupComps(
+    [comp('a', JHIN, 'Jhin'), comp('b', [...JHIN.slice(0, 6), 'Ahri', 'Yone', 'Garen'], 'Ahri')],
+    rankTier
+  );
+  assert.equal(apart.length, 2);
+});
+
+test('owner-picked comps and comps without games are never merged', () => {
+  const out = mergeSameLineupComps(
+    [comp('mine', JHIN, 'Jhin', { curated: true, tier: 'S+' }), comp('live', JHIN, 'Jhin'), comp('guide', JHIN, 'Jhin', { gamesSampled: 0 })],
+    rankTier
+  );
+  assert.deepEqual(out.map((c) => c.id), ['mine', 'live', 'guide']);
 });
