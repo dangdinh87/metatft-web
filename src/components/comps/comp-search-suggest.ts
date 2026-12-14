@@ -9,6 +9,7 @@
  * Pure functions only (no React, no game data imports): tested by `npm run test:comp-search-suggest`.
  */
 import { entityMatchesSearch, normalizeSearch } from '../../lib/tft-aliases';
+import { editDistanceWithin, typoBudget } from './comp-search';
 
 export type SearchChipKind = 'unit' | 'item';
 
@@ -68,6 +69,7 @@ const KIND_ORDER: Record<SuggestKind, number> = { unit: 0, trait: 1, item: 2 };
  *     rank alike, so "kiem" lists Vô Cực Kiếm (19 comps) before Kiếm Tử Thần (5).
  *  1: an alias / compact form hits (tft-aliases: "ie", "kaisa", "guinsoo").
  *  2: 2+ letters inside a word ("um" → Braum, Amumu; owner 14/12/2026: "braum mà search um ko ra?").
+ *  3: a misspelt word, 1 typo up to 5 letters, 2 beyond ("vane" → Vayne; owner 15/12/2026).
  */
 function matchStrength(entity: SuggestEntity, q: string): number {
   const names = [entity.name, entity.nameEn].filter((n): n is string => Boolean(n)).map(normalizeSearch);
@@ -75,6 +77,11 @@ function matchStrength(entity: SuggestEntity, q: string): number {
   if (entityMatchesSearch(entity, q)) return 1;
   // Spaces kept: the run-together form would hit across words ("quythumorello" holds "um")
   if (q.length >= 2 && names.some((n) => n.includes(q))) return 2;
+  const budget = typoBudget(q.length);
+  if (budget > 0 && !q.includes(' ')) {
+    const words = names.flatMap((n) => [...n.split(' '), n.replace(/ /g, '')]);
+    if (words.some((w) => editDistanceWithin(q, w, budget) <= budget)) return 3;
+  }
   return -1;
 }
 

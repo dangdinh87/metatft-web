@@ -89,6 +89,7 @@ import {
   countMatchingTerms,
   looseTerms,
   matchesAllTerms,
+  typoTerms,
   parseSearchTerms,
 } from './comp-search';
 import { aliasesOf } from '../../lib/tft-aliases';
@@ -641,12 +642,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Parsed words + the 2-letter ones allowed to match mid-word ("um" → Braum), once per settled query
   const searchTerms = useMemo(() => {
     const terms = parseSearchTerms(deferredSearch);
-    return { terms, loose: looseTerms([...searchIndex.values()].map((v) => v.all), terms) };
+    const hays = [...searchIndex.values()].map((v) => v.all);
+    // …and misspelt ones read as the nearest real word ("vane" → vayne)
+    return { terms, loose: looseTerms(hays, terms), typos: typoTerms(hays, terms) };
   }, [deferredSearch, searchIndex]);
 
   // Every filter except Tộc/Hệ: the trait menu counts how many of these comps play each trait
   const matchesOtherFilters = useMemo(() => {
-    const { terms, loose } = searchTerms;
+    const { terms, loose, typos } = searchTerms;
     // Comps with too few ranked games stay off the list (a 3-game "100% top 4" read as nonsense next to
     // ranked tiers). A search still finds them, and pinned or deep-linked ones stay where the user put them.
     // Only against live numbers: every bundled guide is lowSample, so without them nothing would show
@@ -667,7 +670,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         }
         if (!compMatchesChips(entityKeysById.get(comp.id), deferredSearchChips)) return false;
         if (terms.length === 0 && deferredSearchChips.length === 0) return !hiddenThin(comp);
-        return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms, loose);
+        return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms, loose, typos);
     };
   }, [searchTerms, deferredSearchChips, entityKeysById, searchIndex, archetype, pinnedIds, deepLinkedCompId, hasLive]);
   // "Bài dị" filter: the tier list empties (the bài dị cards below it are all that shows), so the
@@ -710,7 +713,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Every comp in display order, plus which ones the filters keep. Rows that don't match stay mounted
   // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
   const { orderedComps, visibleIds } = useMemo(() => {
-    const { terms, loose } = searchTerms;
+    const { terms, loose, typos } = searchTerms;
     const matches = (comp: MetaComp): boolean =>
       matchesOtherFilters(comp) &&
       (deferredTraitFilter.length === 0 || traitFitById.get(comp.id) != null) &&
@@ -732,7 +735,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         }
 
         if (terms.length > 0) {
-          const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms, loose);
+          const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms, loose, typos);
           const nameDiff = nameHits(b.id) - nameHits(a.id);
           if (nameDiff !== 0) return nameDiff;
         }
@@ -1311,8 +1314,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
           {/* Right side: sort + quick filter */}
           {/* Takes the rest of the row and lets the search box shrink first, so a longer trigger
-              (picked trait crests, "trait fit" sort) narrows the search instead of dropping this group a line */}
-          <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0">
+              (picked trait crests, "trait fit" sort) narrows the search instead of dropping this group a line.
+              The explicit min width is what the line break reads: left to its content, the search field's own
+              ~150px counted, and a 1-pixel-wider font dropped the group a line at 1254px (owner 15/12/2026).
+              310 = sort trigger (~150) + direction (32) + search at its 110 floor + gaps. */}
+          <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0 sm:min-w-[310px]">
             {/* "Xếp theo: Bậc" on the trigger itself at every width (the loose "Bậc" beside "Bậc: Tất cả" read as a filter) */}
             <TftSelect<SortKey>
               ariaLabel={tx('Sort by', 'Xếp theo')}
@@ -1383,7 +1389,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               onPickTrait={(id) => {
                 if (!traitFilter.includes(id)) changeTraitFilter([...traitFilter, id]);
               }}
-              className="flex-1 min-w-[150px] sm:max-w-[240px]"
+              className="flex-1 min-w-[110px] sm:max-w-[240px]"
             />
           </div>
         </div>
@@ -1836,7 +1842,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               size="xxs"
               shape="circle"
               starsFrom={3}
-              className={`min-w-0 justify-self-center ${i >= coreUnits.length ? 'opacity-70' : ''}`}
+              className={`min-w-0 justify-self-stretch ${i >= coreUnits.length ? 'opacity-70' : ''}`}
             />
           ))}
         </div>

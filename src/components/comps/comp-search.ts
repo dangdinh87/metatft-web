@@ -34,7 +34,17 @@ export function buildSearchHaystack(parts: ReadonlyArray<string | undefined | nu
  * A term matches as a word prefix, or anywhere in the text once it has 3+ chars. A 2-char term listed in
  * `loose` (see looseTerms) matches anywhere too.
  */
-function termMatches(haystack: string, term: string, loose?: ReadonlySet<string>): boolean {
+function termMatches(
+  haystack: string,
+  term: string,
+  loose?: ReadonlySet<string>,
+  typos?: ReadonlyMap<string, ReadonlySet<string>>
+): boolean {
+  const near = typos?.get(term);
+  if (near) {
+    for (const w of near) if (haystack.includes(` ${w} `)) return true;
+    return false;
+  }
   return term.length >= 3 || loose?.has(term) ? haystack.includes(term) : haystack.includes(` ${term}`);
 }
 
@@ -55,13 +65,82 @@ export function looseTerms(haystacks: Iterable<string>, terms: readonly string[]
 }
 
 /** True when every term appears in the haystack. */
-export function matchesAllTerms(haystack: string, terms: readonly string[], loose?: ReadonlySet<string>): boolean {
-  return terms.every((term) => termMatches(haystack, term, loose));
+export function matchesAllTerms(
+  haystack: string,
+  terms: readonly string[],
+  loose?: ReadonlySet<string>,
+  typos?: ReadonlyMap<string, ReadonlySet<string>>
+): boolean {
+  return terms.every((term) => termMatches(haystack, term, loose, typos));
 }
 
 /** How many terms appear in the haystack; used to rank comps whose own name matches the query. */
-export function countMatchingTerms(haystack: string, terms: readonly string[], loose?: ReadonlySet<string>): number {
+export function countMatchingTerms(
+  haystack: string,
+  terms: readonly string[],
+  loose?: ReadonlySet<string>,
+  typos?: ReadonlyMap<string, ReadonlySet<string>>
+): number {
   let count = 0;
-  for (const term of terms) if (termMatches(haystack, term, loose)) count += 1;
+  for (const term of terms) if (termMatches(haystack, term, loose, typos)) count += 1;
   return count;
+}
+
+/**
+ * Edit distance of two short words (insert, delete, replace, swap of neighbours), or max + 1 once it is
+ * sure to pass `max`: "vane" → "vayne" = 1, "yasou" → "yasuo" = 1.
+ */
+export function editDistanceWithin(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const prev2: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      cur.push(v);
+      rowMin = Math.min(rowMin, v);
+    }
+    if (rowMin > max) return max + 1;
+    prev2.splice(0, prev2.length, ...prev);
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Typos tolerated for a word this long: none under 4 letters (too many near misses), 1 up to 5, then 2. */
+export const typoBudget = (len: number): number => (len < 4 ? 0 : len <= 5 ? 1 : 2);
+
+/**
+ * Misspelt terms (owner 15/12/2026: "search vane phải ra được vayne"): a term of 4+ letters that sits in no
+ * haystack at all is read as the closest words the haystacks do hold, within typoBudget. Terms that match
+ * as typed are left alone, so a typo never widens a search that already works.
+ */
+export function typoTerms(haystacks: Iterable<string>, terms: readonly string[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  const pending = terms.filter((t) => typoBudget(t.length) > 0);
+  if (pending.length === 0) return out;
+  const words = new Set<string>();
+  const missing = new Set(pending);
+  for (const hay of haystacks) {
+    for (const t of missing) if (hay.includes(t)) missing.delete(t);
+    for (const w of hay.split(' ')) if (w.length >= 3) words.add(w);
+  }
+  for (const t of missing) {
+    const budget = typoBudget(t.length);
+    let best = budget + 1;
+    let near = new Set<string>();
+    for (const w of words) {
+      const d = editDistanceWithin(t, w, budget);
+      if (d < best) {
+        best = d;
+        near = new Set([w]);
+      } else if (d === best && d <= budget) near.add(w);
+    }
+    if (best <= budget) out.set(t, near);
+  }
+  return out;
 }

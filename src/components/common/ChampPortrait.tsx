@@ -62,7 +62,9 @@ const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
 };
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
-  xxs: 'w-[9px] h-[9px]',
+  // Phone comp rows: each item takes a third of the unit's column (the root stretches to it), up to 14px.
+  // A fixed 9px with a 1px border left a 7px picture (Owner 15/12/2026: "trang bị nhỏ quá").
+  xxs: 'w-1/3 max-w-[14px] aspect-square',
   xs: 'w-[11px] h-[11px]',
   sm9: 'w-4 h-4 xl:w-[18px] xl:h-[18px]',
   sm: 'w-[13px] h-[13px]',
@@ -71,7 +73,7 @@ const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
 };
 
 const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
-  xxs: 'gap-[1px]',
+  xxs: 'gap-0 self-stretch',
   xs: 'gap-[1px]',
   sm9: 'gap-[1px]',
   sm: 'gap-[1px]',
@@ -116,16 +118,19 @@ export function getExactCostPalette(cost: number): { border: string; badgeText: 
   return CHAMP_COST_COLORS[cost] ?? CHAMP_COST_COLORS[5];
 }
 
-const EquippedMiniItemImg: React.FC<{ src?: string; alt: string; sizeClass: string }> = ({
+const EquippedMiniItemImg: React.FC<{ src?: string; alt: string; sizeClass: string; bare?: boolean }> = ({
   src,
   alt,
   sizeClass,
+  bare = false,
 }) => {
+  // A 1px border on a tiny tile eats a fifth of the picture: phone rows draw the icon edge to edge
+  const frame = bare ? 'rounded-[2px]' : 'rounded-[2px] border border-[#111318]';
   const { resolvedSrc, err, retrying, retryCount, handleError } = useResilientImg(src);
   if (!resolvedSrc || err || retrying) {
     return (
       <span
-        className={`${sizeClass} rounded-[2px] border border-[#111318] bg-[#1F222B] inline-flex items-center justify-center text-[7px] font-bold text-[#94A3B8] shrink-0`}
+        className={`${sizeClass} ${frame} bg-[#1F222B] inline-flex items-center justify-center text-[7px] font-bold text-[#94A3B8] shrink-0`}
       >
         {alt.slice(0, 1).toUpperCase()}
       </span>
@@ -139,7 +144,7 @@ const EquippedMiniItemImg: React.FC<{ src?: string; alt: string; sizeClass: stri
       loading="lazy"
       decoding="async"
       onError={handleError}
-      className={`${sizeClass} rounded-[2px] border border-[#111318] bg-[#111318] object-cover shrink-0`}
+      className={`${sizeClass} ${frame} bg-[#111318] object-cover shrink-0`}
     />
   );
 };
@@ -242,6 +247,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
                   src={it.icon}
                   alt={locName(it)}
                   sizeClass={ITEM_SIZE_MAP[size]}
+                  bare={size === 'xxs'}
                 />
               </ItemTooltipTrigger>
             );

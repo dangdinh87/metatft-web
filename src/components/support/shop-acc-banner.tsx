@@ -4,7 +4,7 @@
  * Built like the site's other modal (ReportToTelegramModal): dimmed backdrop, flat #181B22 panel,
  * bottom sheet on phones, Esc / backdrop / X close it.
  *
- * Who sees it is decided in lib/shop-acc-banner-rules.ts (Vietnamese only, from the second visit,
+ * Who sees it is decided in lib/shop-acc-banner-rules.ts (Vietnamese only, returning visitors only,
  * hidden 14 days after closing and 30 days after a contact tap, `?shopacc=1` to preview). When:
  * only while App says the visitor is browsing (tier list or player lookup, `enabled`), after
  * SHOW_AFTER_MS on the site, never over a modal (waits for it), and never in a page load that already
@@ -19,6 +19,8 @@ import {
   hideShopAcc,
   parseShopAccMemory,
   shouldShowShopAcc,
+  shouldShowShopAccCard,
+  touchShopAccMemory,
   SHOP_ACC_ZALO_URL,
   type ShopAccMemory,
 } from '../../lib/shop-acc-banner-rules';
@@ -41,15 +43,41 @@ const RECHECK_MS = 4_000;
 export function recordShopAccVisit(): ShopAccMemory | null {
   try {
     const counted = window.sessionStorage.getItem(SESSION_KEY) === '1';
-    const memory = countShopAccVisit(parseShopAccMemory(window.localStorage.getItem(MEMORY_KEY)), counted);
-    if (!counted) {
-      window.sessionStorage.setItem(SESSION_KEY, '1');
-      window.localStorage.setItem(MEMORY_KEY, JSON.stringify(memory));
-    }
+    const memory = countShopAccVisit(parseShopAccMemory(window.localStorage.getItem(MEMORY_KEY)), counted, Date.now());
+    if (!counted) window.sessionStorage.setItem(SESSION_KEY, '1');
+    window.localStorage.setItem(MEMORY_KEY, JSON.stringify(memory));
     return memory;
   } catch {
     return null;
   }
+}
+
+/** How often an open tab says "still here": a tab opened later in the same sitting is not a return */
+const TOUCH_EVERY_MS = 5 * 60_000;
+
+/** Keeps `lastSeen` fresh while the site is open (App calls it once). Returns the cleanup. */
+export function keepShopAccLastSeen(): () => void {
+  const touch = () => {
+    try {
+      const memory = parseShopAccMemory(window.localStorage.getItem(MEMORY_KEY));
+      window.localStorage.setItem(MEMORY_KEY, JSON.stringify(touchShopAccMemory(memory, Date.now())));
+    } catch {
+      /* storage blocked: the banner never shows anyway */
+    }
+  };
+  const timer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') touch();
+  }, TOUCH_EVERY_MS);
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') touch();
+  };
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', touch);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', onHide);
+    window.removeEventListener('pagehide', touch);
+  };
 }
 
 function isForced(): boolean {
@@ -237,6 +265,10 @@ function rememberShopAccContact(): void {
  * Same dark card, type and button sizes as the Choncc card; static (never pops up), Vietnamese site only.
  */
 export function ShopAccFooterCard({ className = '', style }: { className?: string; style?: CSSProperties }) {
+  const { locale } = useLanguage();
+  // Returning visitors only, like the popup (Owner 15/12/2026)
+  const [memory] = useState<ShopAccMemory | null>(() => recordShopAccVisit());
+  if (!shouldShowShopAccCard({ locale, memory })) return null;
   return (
     <div
       className={`relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md sm:w-full sm:max-w-[720px] lg:w-auto lg:max-w-none ${className}`}

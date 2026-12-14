@@ -11,6 +11,7 @@ import { DisabledAugmentNote } from './disabled-augment-note';
 import { ChampionImage } from './ChampionImage';
 import { AbilityDescription } from './ability-description';
 import { createPortal } from 'react-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   augmentById,
   champById,
@@ -32,7 +33,8 @@ import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
 import { traitTierFill } from '../primitives/TraitTierChip';
 import { UnlockConditionCallout } from './unlock-condition-callout';
 import { cleanTraitDescLines } from '../../lib/trait-desc-lines';
-import { gameItemSuggestions } from '../../lib/game-item-suggestions';
+import { gameItemSuggestions, topPlayedItems } from '../../lib/game-item-suggestions';
+import { fetchUnitItems } from '../../lib/stats/insights-client';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
 
@@ -118,6 +120,8 @@ interface TooltipShellProps {
   /** Hover delay before opening (default 40ms). Big triggers a pointer crosses often want longer. */
   openDelayMs?: number;
   renderContent: (closeTooltip: () => void) => React.ReactNode;
+  /** Called once when the pointer first reaches the trigger: start loading what the card needs before it opens. */
+  onWarm?: () => void;
   children: React.ReactNode;
 }
 
@@ -276,8 +280,10 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   widthClass = 'w-[310px]',
   openDelayMs = 40,
   renderContent,
+  onWarm,
   children,
 }) => {
+  const warmedRef = useRef(false);
   const { depth, onChildPopoverHover } = useContext(TooltipDepthContext);
   const instanceIdRef = useRef<symbol>(Symbol('tft-tooltip'));
 
@@ -577,6 +583,10 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   }
 
   const handleTriggerEnter = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (onWarm && !warmedRef.current) {
+      warmedRef.current = true;
+      onWarm();
+    }
     if (isTouchHoverOnAction(wrapRef.current, e.target)) return;
     const native = e.nativeEvent as NativeClaimedEvent;
     if (native.__tftTooltipClaimedDepth !== undefined && native.__tftTooltipClaimedDepth >= depth) {
@@ -879,6 +889,7 @@ const ITEM_STAT_LINE_RE = /^\([^)]+\)\s*[+\-−]?\d/;
 export interface ChampionTooltipTriggerProps {
   champId: string;
   stars?: 1 | 2 | 3;
+  /** The unit's items on this board. The card does not repeat them (they sit under the portrait); kept for callers. */
   items?: string[];
   luxElement?: string;
   disabled?: boolean;
@@ -899,7 +910,6 @@ export const TraitHexBadge: React.FC<{ icon?: string; className?: string }> = ({
 export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
   champId,
   stars = 1,
-  items,
   luxElement,
   disabled = false,
   className,
@@ -930,29 +940,13 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
         ? [...champ.traits, luxElement]
         : champ.traits;
 
-    const equippedList = (items || [])
-      .map((id) => itemById.get(id))
-      .filter((x): x is TftItem => Boolean(x))
-      .slice(0, 6);
-    // The game's own suggestion for this champion's role (Owner 14/12/2026: "show đồ chuẩn giống trong game").
-    // The comp's build only gets its own row when it differs: it is already drawn under the portrait.
-    const suggestedList = gameItemSuggestions(champ, 3)
-      .map((id) => itemById.get(id))
-      .filter((x): x is TftItem => Boolean(x));
-    const suggestedIds = new Set(suggestedList.map((it) => it.apiName));
-    const showEquipped = equippedList.some((it) => !suggestedIds.has(it.apiName));
-    const itemRows: Array<{ key: string; label: string; list: TftItem[] }> = [
-      { key: 'game', label: tx('Suggested', 'Đồ gợi ý'), list: suggestedList },
-      ...(showEquipped ? [{ key: 'comp', label: tx('In this comp', 'Trong đội hình'), list: equippedList }] : []),
-    ].filter((row) => row.list.length > 0);
-
     const st = champ.stats;
     const abilityIcon = champ.ability?.icon;
 
     // Flat card (user direction 2026-11-29: no borders, dividers or shadows): splash banner with name,
     // role and trait hexagons over the art, a solid cost tab in its corner, then the ability and items.
     return (
-      <div className="text-[#E8E6E1]">
+      <div className="text-[#E8E6E1] pb-3">
         <div className="relative h-[168px] overflow-hidden bg-[#0F1218]">
           <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }} />
           <ChampionImage
@@ -1013,6 +1007,8 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
           />
         )}
 
+        {/* Items before the ability: a long ability (Lee Sin) fills the card, and the items stay in view */}
+        <ChampionTopItems champ={champ} />
         {champ.ability?.desc && (
           <div className="px-3.5 pt-3">
             <div className="flex items-center gap-2.5">
@@ -1029,30 +1025,14 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
                 </span>
               )}
             </div>
-            <p className="mt-2 text-[12.5px] leading-[1.55] text-[#D1D5DB] line-clamp-6 whitespace-pre-line">
+            {/* Whole ability, never clamped (Owner 15/12/2026 "card nên hiển thị đủ thông tin": 45 of 94 Set 19
+                abilities ran past 6 lines and lost their tail). The shell caps the card at the viewport and scrolls. */}
+            <p className="mt-2 text-[12.5px] leading-[1.55] text-[#D1D5DB] whitespace-pre-line">
               <AbilityDescription text={abilityDesc(champ)} stars={stars} />
             </p>
           </div>
         )}
 
-        {itemRows.length > 0 && (
-          <div className="px-3.5 pt-3 pb-3 flex flex-col gap-2">
-            {itemRows.map((row) => (
-              <div key={row.key} className="flex items-center gap-2">
-                <span className="w-[88px] text-[11px] text-[#8B919C] shrink-0">{row.label}</span>
-                <div className="flex items-center gap-1.5">
-                  {row.list.map((it, idx) => (
-                    <ItemTooltipTrigger key={`${it.apiName}-${idx}`} itemId={it.apiName}>
-                      <span className="block w-7 h-7 rounded-[5px] overflow-hidden bg-[#0F1218] cursor-help shrink-0" aria-label={locName(it)}>
-                        <SafeSquareImg src={it.icon} alt={locName(it)} fallback={null} />
-                      </span>
-                    </ItemTooltipTrigger>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     );
   };
@@ -1063,9 +1043,125 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
       className={className}
       widthClass="w-[300px]"
       renderContent={renderChampionCard}
+      onWarm={() => void loadChampionTopItems(champ)}
     >
       {children}
     </PortalTooltipShell>
+  );
+};
+
+const TOP_ITEMS_SHOWN = 6;
+/** Longest wait for the icons to decode before the row shows anyway */
+const ICON_WAIT_MS = 450;
+
+/** Settled rows by champion: a second hover opens with its items in place, no skeleton, no animation */
+const topItemsReady = new Map<string, string[]>();
+const topItemsLoading = new Map<string, Promise<string[]>>();
+
+/**
+ * The card's item list (most-held items, or the game's suggestion when the champion is too rare), with the
+ * icons already decoded so they appear together instead of popping in one by one. Shared by the card and the
+ * trigger's hover warm-up, which starts it before the card opens.
+ */
+function loadChampionTopItems(champ: Champion): Promise<string[]> {
+  const ready = topItemsReady.get(champ.apiName);
+  if (ready) return Promise.resolve(ready);
+  let p = topItemsLoading.get(champ.apiName);
+  if (!p) {
+    p = fetchUnitItems(champ.apiName).then(async (data) => {
+      const played = topPlayedItems(data, TOP_ITEMS_SHOWN);
+      // Always a full row of 6 (Owner 15/12/2026 "sao ko đủ"): a thin sample (Lucian, 2-cost, items on <3% of his
+      // boards) shows the game's role list; a short one (3–5 habits) is topped up from it, played items first.
+      const game = gameItemSuggestions(champ, 8);
+      const ids =
+        played.length >= 3
+          ? [...played, ...game.filter((id) => !played.includes(id))].slice(0, TOP_ITEMS_SHOWN)
+          : game.slice(0, TOP_ITEMS_SHOWN).map((id) => `game:${id}`);
+      const icons = ids.map((id) => itemById.get(id.replace(/^game:/, ''))?.icon).filter((x): x is string => Boolean(x));
+      await Promise.race([
+        Promise.all(
+          icons.map((src) => {
+            const img = new Image();
+            img.src = src;
+            return img.decode().catch(() => undefined);
+          })
+        ),
+        new Promise((r) => window.setTimeout(r, ICON_WAIT_MS)),
+      ]);
+      topItemsLoading.delete(champ.apiName);
+      // A failed request is not kept (the next hover asks again); an answer, even an empty one, is
+      if (data) topItemsReady.set(champ.apiName, ids);
+      return ids;
+    });
+    topItemsLoading.set(champ.apiName, p);
+  }
+  return p;
+}
+
+const ITEM_EASE = [0.23, 1, 0.32, 1] as const;
+
+/**
+ * The card's item row, as Blitz's "Top Items" (Owner 15/12/2026): the 6 items players hold on this champion most,
+ * from our own matches. A champion too rare for that (Gnar's items sit under 2% of boards) shows the game's own
+ * role suggestion instead. While loading: a shimmering placeholder of the same height (the open card does not
+ * jump); then the icons rise in one after another (Owner 15/12/2026: "nếu chậm thì cần animation").
+ */
+const ChampionTopItems: React.FC<{ champ: Champion }> = ({ champ }) => {
+  const { locName } = useLanguage();
+  const reduceMotion = useReducedMotion();
+  const [state, setState] = useState<{ ids: string[] | undefined; animate: boolean }>(() => {
+    const ready = topItemsReady.get(champ.apiName);
+    return { ids: ready, animate: !ready };
+  });
+  useEffect(() => {
+    let alive = true;
+    const ready = topItemsReady.get(champ.apiName);
+    if (ready) {
+      setState({ ids: ready, animate: false });
+      return;
+    }
+    setState({ ids: undefined, animate: true });
+    loadChampionTopItems(champ).then((ids) => {
+      if (alive) setState({ ids, animate: true });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [champ]);
+
+  const { ids } = state;
+  if (ids !== undefined && ids.length === 0) return null;
+  const fromGame = Boolean(ids?.[0]?.startsWith('game:'));
+  const list = (ids ?? [])
+    .map((id) => itemById.get(id.replace(/^game:/, '')))
+    .filter((x): x is TftItem => Boolean(x));
+  const label = fromGame ? tx('Suggested in game', 'Gợi ý trong game') : tx('Top items', 'Đồ hay dùng');
+  const animate = state.animate && !reduceMotion;
+
+  return (
+    <div className="px-3.5 pt-3">
+      <div className="text-[12px] font-semibold text-[#E8E6E1]">{label}</div>
+      <div className="mt-1.5 flex items-center gap-1.5 h-8">
+        {ids === undefined
+          ? Array.from({ length: TOP_ITEMS_SHOWN }, (_, i) => (
+              // The site's skeleton block: one band of light sweeps across all six (index.css)
+              <span key={i} className="skeleton-block block w-8 h-8 rounded-[5px] shrink-0" />
+            ))
+          : list.map((it, i) => (
+              <ItemTooltipTrigger key={it.apiName} itemId={it.apiName}>
+                <motion.span
+                  initial={animate ? { opacity: 0, y: 6, scale: 0.86 } : false}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.26, delay: i * 0.045, ease: ITEM_EASE }}
+                  className="block w-8 h-8 rounded-[5px] overflow-hidden bg-[#0F1218] cursor-help shrink-0"
+                  aria-label={locName(it)}
+                >
+                  <SafeSquareImg src={it.icon} alt={locName(it)} fallback={null} />
+                </motion.span>
+              </ItemTooltipTrigger>
+            ))}
+      </div>
+    </div>
   );
 };
 

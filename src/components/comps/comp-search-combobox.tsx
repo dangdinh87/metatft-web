@@ -156,8 +156,8 @@ export function CompSearchCombobox({
     if (browsing) return full ? [] : popularSuggestions(entities, { exclude });
     return rankSuggestions(full ? entities.filter((e) => e.kind === 'trait') : entities, query, { exclude });
   }, [entities, query, exclude, chips.length, browsing]);
-  // While typing, a last row keeps the words as a free-text filter (what typing already does) and closes the menu
-  const rowCount = suggestions.length + (browsing ? 0 : 1);
+  // Suggestions only: the old last row "Tìm theo chữ …" repeated what typing already does (owner 15/12/2026: "dư")
+  const rowCount = suggestions.length;
   const open = focused && !dismissed && rowCount > 0;
   const activeIndex = active >= 0 ? Math.min(active, rowCount - 1) : browsing ? -1 : 0;
 
@@ -204,6 +204,8 @@ export function CompSearchCombobox({
     else onChipsChange([...chips, { kind: s.kind, id: s.id }]);
     onQueryChange('');
     setActive(-1);
+    // A pick closes the menu (owner 15/12/2026: "chọn 1 cái thì phải đóng select lại"); typing or a click reopens it
+    setDismissed(true);
     inputRef.current?.focus();
   };
 
@@ -230,8 +232,7 @@ export function CompSearchCombobox({
     }
     if (open && activeIndex >= 0 && (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && !browsing && activeIndex < suggestions.length))) {
       e.preventDefault();
-      if (activeIndex < suggestions.length) pick(suggestions[activeIndex]);
-      else setDismissed(true);
+      pick(suggestions[activeIndex]);
       return;
     }
     if (e.key === 'Backspace' && query === '' && chips.length > 0) {
@@ -258,6 +259,8 @@ export function CompSearchCombobox({
       <div
         ref={boxRef}
         onMouseDown={(e) => {
+          // A click on the box after a pick (menu closed, field still focused) opens the menu again
+          setDismissed(false);
           // Clicking the padding or a chip focuses the field instead of blurring it
           if (e.target !== inputRef.current) {
             e.preventDefault();
@@ -387,30 +390,6 @@ export function CompSearchCombobox({
               </li>
             );
           })}
-          {!browsing && suggestions.length === 0 && (
-            <li className="px-2 pt-1.5 pb-1 text-[12px] text-[#848B98]">
-              {tx('No unit, trait or item named like this', 'Không có tướng, tộc/hệ hay trang bị nào tên như vậy')}
-            </li>
-          )}
-          {!browsing && (
-          <li
-            id={optionId(suggestions.length)}
-            role="option"
-            aria-selected={activeIndex === suggestions.length}
-            onMouseEnter={() => setActive(suggestions.length)}
-            onClick={() => setDismissed(true)}
-            className={`flex items-center gap-2.5 px-2 py-1.5 mt-0.5 rounded-[6px] cursor-pointer border-t border-white/[0.06] ${
-              activeIndex === suggestions.length ? 'bg-[#232733]' : ''
-            }`}
-          >
-            <span className="w-[26px] h-[26px] shrink-0 inline-flex items-center justify-center rounded-[5px] bg-[#1F222B] text-[#9CA3AF]">
-              <SearchGlyph />
-            </span>
-            <span className="min-w-0 flex-1 truncate text-[12px] text-[#C9CED8]">
-              {tx('Search the words “{q}”', 'Tìm theo chữ “{q}”', { q: trimmed })}
-            </span>
-          </li>
-          )}
         </ul>,
         document.body
       )}

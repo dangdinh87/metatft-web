@@ -10,7 +10,14 @@ import {
   rankSuggestions,
   type SuggestEntity,
 } from '../src/components/comps/comp-search-suggest';
-import { buildSearchHaystack, looseTerms, matchesAllTerms, parseSearchTerms } from '../src/components/comps/comp-search';
+import {
+  buildSearchHaystack,
+  editDistanceWithin,
+  looseTerms,
+  matchesAllTerms,
+  parseSearchTerms,
+  typoTerms,
+} from '../src/components/comps/comp-search';
 
 const E = (kind: SuggestEntity['kind'], id: string, name: string, nameEn: string, count: number): SuggestEntity => ({
   kind, id, name, nameEn, count,
@@ -133,4 +140,33 @@ test('the matched part of a name, accents ignored, word start first', () => {
   assert.deepEqual(matchRange('Ahri', 'ah'), [0, 2]);
   assert.equal(matchRange('Vệ Sĩ', 'bodyguard'), null);
   assert.equal(matchRange('Ahri', ''), null);
+});
+
+test('typos: "vane" suggests Vayne, short words and real hits stay strict (owner 15/12/2026)', () => {
+  const units = [E('unit', 'Vayne', 'Vayne', 'Vayne', 3), E('unit', 'Yasuo', 'Yasuo', 'Yasuo', 2), E('unit', 'Vi', 'Vi', 'Vi', 5)];
+  const pick = (q: string) => rankSuggestions(units, q).map((e) => e.id);
+  assert.deepEqual(pick('vane'), ['Vayne']);
+  assert.deepEqual(pick('vyane'), ['Vayne']); // swapped letters
+  assert.deepEqual(pick('yasou'), ['Yasuo']);
+  assert.deepEqual(pick('van'), []); // 3 letters: no typo guess
+  // A real hit ranks before a typo guess
+  const more = [...units, E('unit', 'Vane', 'Vanex', 'Vanex', 1)];
+  assert.deepEqual(rankSuggestions(more, 'vane').map((e) => e.id), ['Vane', 'Vayne']);
+  assert.equal(editDistanceWithin('vane', 'vayne', 1), 1);
+  assert.equal(editDistanceWithin('vane', 'varus', 1), 2);
+});
+
+test('list search: a misspelt word filters by the nearest real word, a working word is untouched', () => {
+  const vayne = buildSearchHaystack(['Vayne Vệ Binh', 'Vayne', 'Lux']);
+  const jinx = buildSearchHaystack(['Jinx Pháo Hoa', 'Jinx']);
+  const hays = [vayne, jinx];
+  const terms = parseSearchTerms('vane');
+  const typos = typoTerms(hays, terms);
+  assert.deepEqual([...(typos.get('vane') ?? [])], ['vayne']);
+  assert.equal(matchesAllTerms(vayne, terms, undefined, typos), true);
+  assert.equal(matchesAllTerms(jinx, terms, undefined, typos), false);
+  // "jinx" matches as typed: no typo reading
+  assert.equal(typoTerms(hays, parseSearchTerms('jinx')).size, 0);
+  // Nothing close: no reading, the list empties as before
+  assert.equal(typoTerms(hays, parseSearchTerms('zzzz')).size, 0);
 });
