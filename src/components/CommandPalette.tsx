@@ -28,6 +28,130 @@ import { MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
 import { EMBLEM_LAB_LABEL } from '../lib/seo/emblem-lab-link';
 import { useActiveSetNumber } from '../lib/sets/use-active-set';
 import { useInertBackground } from '../lib/ui/use-inert-background';
+import { useDebouncedSearch } from '../lib/ui/use-debounced-search';
+
+/**
+ * Palette results for one query over the bundled data + live comps. A plain function so the Enter key
+ * can run it on the very latest text while the drawn list still waits out the typing debounce.
+ */
+function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
+  const q = query.trim().toLowerCase();
+  // Accent-free + abbreviation matching ("vo cuc", "ie", "j4") on top of the substring checks
+  const nq = normalizeSearch(query);
+  // 1–3 letter queries ("ie", "bt", "j4") would substring-match half the dataset, so they only
+  // match whole words / known abbreviations; longer queries also match anywhere in names and text.
+  const short = nq.length > 0 && nq.length <= 3;
+  const hit = (text?: string | null): boolean => !short && Boolean(text && text.toLowerCase().includes(q));
+
+  const comps = liveComps
+    .filter((c) => {
+      if (!q) return true;
+      if (q.includes('ít tranh') || q.includes('it tranh') || q.includes('uncontested')) {
+        return c.contested === 'Thấp';
+      }
+      if (q.includes('fast 9')) return c.playstyle === 'Fast 9';
+      if (q.includes('reroll') || q.includes('slow roll')) {
+        return c.playstyle.startsWith('Slow Roll');
+      }
+      const unitNamesMatch = c.units.some((u) => {
+        const ch = champById.get(u.champId);
+        if (!ch) return false;
+        return (
+          hit(ch.name) ||
+          hit(ch.nameEn) ||
+          entityMatchesSearch(ch, nq)
+        );
+      });
+      return (
+        hit(c.name) ||
+        hit(c.nameEn) ||
+        hit(c.subtitle) ||
+        hit(c.subtitleEn) ||
+        hit(c.playstyle) ||
+        c.tags.some((tg) => hit(tg)) ||
+        unitNamesMatch
+      );
+    })
+    .slice(0, 5);
+
+  const champs = playableChampions
+    .filter(
+      (c) =>
+        !q ||
+        hit(c.name) ||
+        hit(c.nameEn) ||
+        entityMatchesSearch(c, nq) ||
+        c.traits.some((tr) => hit(tr)) ||
+        Boolean(c.traitsEn && c.traitsEn.some((tr) => hit(tr))) ||
+        hit(c.roleLabel) ||
+        hit(c.roleLabelEn) ||
+        hit(c.ability.name) ||
+        hit(c.ability.nameEn)
+    )
+    .slice(0, 6);
+
+  const items = tftData.items
+    .filter(
+      (i) =>
+        !q ||
+        hit(i.name) ||
+        hit(i.nameEn) ||
+        entityMatchesSearch(i, nq) ||
+        hit(i.desc) ||
+        hit(i.descEn) ||
+        hit(i.emblemTraitName) ||
+        hit(i.emblemTraitNameEn)
+    )
+    .slice(0, 5);
+
+  const traits = q
+    ? tftData.traits
+        .filter(
+          (tr) =>
+            hit(tr.name) ||
+            hit(tr.nameEn) ||
+            entityMatchesSearch(tr, nq) ||
+            hit(tr.desc) ||
+            hit(tr.descEn)
+        )
+        .slice(0, 4)
+    : [];
+
+  const augments = q
+    ? tftData.augments
+        .filter(
+          (a) =>
+            hit(a.name) ||
+            hit(a.nameEn) ||
+            entityMatchesSearch(a, nq) ||
+            hit(a.desc) ||
+            hit(a.descEn)
+        )
+        .slice(0, 4)
+    : [];
+
+  const wisps = q
+    ? (tftData.wisps || [])
+        .filter(
+          (w) =>
+            w.name.toLowerCase().includes(q) ||
+            Boolean(w.nameEn && w.nameEn.toLowerCase().includes(q)) ||
+            w.desc.toLowerCase().includes(q) ||
+            Boolean(w.descEn && w.descEn.toLowerCase().includes(q))
+        )
+        .slice(0, 4)
+    : [];
+
+  const hasAny =
+    comps.length > 0 ||
+    champs.length > 0 ||
+    items.length > 0 ||
+    traits.length > 0 ||
+    augments.length > 0 ||
+    wisps.length > 0;
+
+  return { comps, champs, items, traits, augments, wisps, hasAny };
+}
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -88,124 +212,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     };
   }, [region, rankFilter, lang, open]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    // Accent-free + abbreviation matching ("vo cuc", "ie", "j4") on top of the substring checks
-    const nq = normalizeSearch(query);
-    // 1–3 letter queries ("ie", "bt", "j4") would substring-match half the dataset, so they only
-    // match whole words / known abbreviations; longer queries also match anywhere in names and text.
-    const short = nq.length > 0 && nq.length <= 3;
-    const hit = (text?: string | null): boolean => !short && Boolean(text && text.toLowerCase().includes(q));
-
-    const comps = liveComps
-      .filter((c) => {
-        if (!q) return true;
-        if (q.includes('ít tranh') || q.includes('it tranh') || q.includes('uncontested')) {
-          return c.contested === 'Thấp';
-        }
-        if (q.includes('fast 9')) return c.playstyle === 'Fast 9';
-        if (q.includes('reroll') || q.includes('slow roll')) {
-          return c.playstyle.startsWith('Slow Roll');
-        }
-        const unitNamesMatch = c.units.some((u) => {
-          const ch = champById.get(u.champId);
-          if (!ch) return false;
-          return (
-            hit(ch.name) ||
-            hit(ch.nameEn) ||
-            entityMatchesSearch(ch, nq)
-          );
-        });
-        return (
-          hit(c.name) ||
-          hit(c.nameEn) ||
-          hit(c.subtitle) ||
-          hit(c.subtitleEn) ||
-          hit(c.playstyle) ||
-          c.tags.some((tg) => hit(tg)) ||
-          unitNamesMatch
-        );
-      })
-      .slice(0, 5);
-
-    const champs = playableChampions
-      .filter(
-        (c) =>
-          !q ||
-          hit(c.name) ||
-          hit(c.nameEn) ||
-          entityMatchesSearch(c, nq) ||
-          c.traits.some((tr) => hit(tr)) ||
-          Boolean(c.traitsEn && c.traitsEn.some((tr) => hit(tr))) ||
-          hit(c.roleLabel) ||
-          hit(c.roleLabelEn) ||
-          hit(c.ability.name) ||
-          hit(c.ability.nameEn)
-      )
-      .slice(0, 6);
-
-    const items = tftData.items
-      .filter(
-        (i) =>
-          !q ||
-          hit(i.name) ||
-          hit(i.nameEn) ||
-          entityMatchesSearch(i, nq) ||
-          hit(i.desc) ||
-          hit(i.descEn) ||
-          hit(i.emblemTraitName) ||
-          hit(i.emblemTraitNameEn)
-      )
-      .slice(0, 5);
-
-    const traits = q
-      ? tftData.traits
-          .filter(
-            (tr) =>
-              hit(tr.name) ||
-              hit(tr.nameEn) ||
-              entityMatchesSearch(tr, nq) ||
-              hit(tr.desc) ||
-              hit(tr.descEn)
-          )
-          .slice(0, 4)
-      : [];
-
-    const augments = q
-      ? tftData.augments
-          .filter(
-            (a) =>
-              hit(a.name) ||
-              hit(a.nameEn) ||
-              entityMatchesSearch(a, nq) ||
-              hit(a.desc) ||
-              hit(a.descEn)
-          )
-          .slice(0, 4)
-      : [];
-
-    const wisps = q
-      ? (tftData.wisps || [])
-          .filter(
-            (w) =>
-              w.name.toLowerCase().includes(q) ||
-              Boolean(w.nameEn && w.nameEn.toLowerCase().includes(q)) ||
-              w.desc.toLowerCase().includes(q) ||
-              Boolean(w.descEn && w.descEn.toLowerCase().includes(q))
-          )
-          .slice(0, 4)
-      : [];
-
-    const hasAny =
-      comps.length > 0 ||
-      champs.length > 0 ||
-      items.length > 0 ||
-      traits.length > 0 ||
-      augments.length > 0 ||
-      wisps.length > 0;
-
-    return { comps, champs, items, traits, augments, wisps, hasAny };
-  }, [query, liveComps]);
+  // The drawn results follow the typing once it pauses (useDebouncedSearch), not every letter
+  const resultsQuery = useDebouncedSearch(query);
+  const results = useMemo(() => searchPalette(resultsQuery, liveComps), [resultsQuery, liveComps]);
 
   // Every result in the order it is drawn: what the arrow keys walk and Enter opens. Shift+Enter on a
   // comp opens it in the Team Builder (the row's icon button, kept out of the tab order).
@@ -340,20 +349,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   return;
                 }
                 if (trimmedQuery) {
-                  if (results.comps[0]) {
-                    openEntityDetail('comp', results.comps[0].id);
+                  // Enter right after a keystroke: answer the text in the box, not the list still debouncing
+                  const top = query === resultsQuery ? results : searchPalette(query, liveComps);
+                  if (top.comps[0]) {
+                    openEntityDetail('comp', top.comps[0].id);
                     onClose();
-                  } else if (results.champs[0]) {
-                    openEntityDetail('unit', results.champs[0].apiName);
+                  } else if (top.champs[0]) {
+                    openEntityDetail('unit', top.champs[0].apiName);
                     onClose();
-                  } else if (results.items[0]) {
-                    openEntityDetail('item', results.items[0].apiName);
+                  } else if (top.items[0]) {
+                    openEntityDetail('item', top.items[0].apiName);
                     onClose();
-                  } else if (results.traits[0]) {
-                    openEntityDetail('trait', results.traits[0].apiName);
+                  } else if (top.traits[0]) {
+                    openEntityDetail('trait', top.traits[0].apiName);
                     onClose();
-                  } else if (results.augments[0]) {
-                    openEntityDetail('augment', results.augments[0].apiName);
+                  } else if (top.augments[0]) {
+                    openEntityDetail('augment', top.augments[0].apiName);
                     onClose();
                   }
                 }

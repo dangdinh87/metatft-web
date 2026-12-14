@@ -97,6 +97,7 @@ import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../lib/ui/list-flip';
 import { patchUpdateCopy, usePatchUpdate } from '../articles/use-latest-patch-update';
 import { onInAppClick, useArticleHref } from '../articles/article-ui';
+import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -631,9 +632,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     [inListTransition]
   );
 
-  // Typing stays instant; the list re-filters at lower priority.
-  const deferredSearch = useDeferredValue(search);
-  const isFiltering = deferredSearch !== search || deferredSearchChips !== searchChips;
+  // Typing pauses 150 ms before the list re-filters (one pass per word, not per letter); the box and its
+  // suggestions stay live. Then the list re-filters at lower priority.
+  const settledSearch = useDebouncedSearch(search);
+  const deferredSearch = useDeferredValue(settledSearch);
+  const isFiltering = deferredSearch !== settledSearch || deferredSearchChips !== searchChips;
 
   // Every filter except Tộc/Hệ: the trait menu counts how many of these comps play each trait
   const matchesOtherFilters = useMemo(() => {
@@ -1458,8 +1461,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 <TacticalStateView
                   variant="empty-search"
                   title={
-                    search.trim()
-                      ? tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: search.trim() })
+                    deferredSearch.trim()
+                      ? tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: deferredSearch.trim() })
                       : tx('No comp matches these filters', 'Không có đội hình nào khớp bộ lọc')
                   }
                   subtitle={tx(

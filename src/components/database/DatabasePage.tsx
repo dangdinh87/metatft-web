@@ -34,6 +34,7 @@ import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { tx } from '../../lib/i18n/tx';
 import { entityMatchesSearchText } from '../../lib/search/fold-search';
+import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 
 export type DbSubTab = 'champions' | 'traits' | 'items' | 'wisps' | 'augments' | 'universe';
 
@@ -269,7 +270,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
 
 const ChampionsTab: React.FC = () => {
   const { lang, t, locName } = useLanguage();
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearch] = useState('');
+  const search = useDebouncedSearch(searchInput);
   const [costFilter, setCostFilter] = useState<number | 'ALL'>('ALL');
   const [traitFilter, setTraitFilter] = useState<string>('ALL');
 
@@ -296,7 +298,7 @@ const ChampionsTab: React.FC = () => {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <TftSearchInput
-          value={search}
+          value={searchInput}
           onChange={setSearch}
           size="sm"
           wrapperClassName="flex-1 min-w-[200px] max-w-xs"
@@ -413,7 +415,8 @@ type TraitViewMode = 'list' | 'matrix';
 
 const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ region = 'VN2', rankFilter }) => {
   const { lang, locName, locDesc } = useLanguage();
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearch] = useState('');
+  const search = useDebouncedSearch(searchInput);
   const [group, setGroup] = useState<TraitGroupFilter>('ALL');
   const [sort, setSort] = useState<TraitSortKey>('default');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -495,7 +498,7 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
         {viewMode === 'list' ? (
           <div className="flex flex-wrap items-center gap-2 flex-1">
             <TftSearchInput
-              value={search}
+              value={searchInput}
               onChange={setSearch}
               size="sm"
               wrapperClassName="min-w-[210px] flex-1 max-w-xs"
@@ -772,7 +775,8 @@ const ItemsTab: React.FC = () => {
     () => tftData.items.find((i) => i.apiName === 'TFT_Item_InfinityEdge') ?? tftData.items[0]
   );
   const [catFilter, setCatFilter] = useState<ItemCategory | 'ALL'>('craftable');
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearch] = useState('');
+  const search = useDebouncedSearch(searchInput);
 
   const itemList = useMemo(() => {
     const q = search.trim();
@@ -914,7 +918,7 @@ const ItemsTab: React.FC = () => {
           />
 
           <TftSearchInput
-            value={search}
+            value={searchInput}
             onChange={setSearch}
             size="sm"
             wrapperClassName="w-full sm:w-56"
@@ -963,7 +967,8 @@ const ItemsTab: React.FC = () => {
 const WispsTab: React.FC = () => {
   const { lang, t, locName, locDesc } = useLanguage();
   const isEn = lang === 'en';
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearch] = useState('');
+  const search = useDebouncedSearch(searchInput);
   const [catFilter, setCatFilter] = useState<'ALL' | 'economy' | 'combat' | 'summon'>('ALL');
   const [costBand, setCostBand] = useState<'ALL' | 'LOW' | 'MID' | 'HIGH'>('ALL');
 
@@ -1017,7 +1022,7 @@ const WispsTab: React.FC = () => {
         </div>
 
         <TftSearchInput
-          value={search}
+          value={searchInput}
           onChange={setSearch}
           size="sm"
           wrapperClassName="w-full sm:w-64"
@@ -1084,7 +1089,8 @@ const WispsTab: React.FC = () => {
 const AugmentsTab: React.FC = () => {
   const { lang, t, locName, locDesc } = useLanguage();
   const isEn = lang === 'en';
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearch] = useState('');
+  const search = useDebouncedSearch(searchInput);
   const [levelFilter, setLevelFilter] = useState<'ALL' | '1' | '2' | '3'>('ALL');
   const [catFilter, setCatFilter] = useState<string>('ALL');
 
@@ -1134,7 +1140,7 @@ const AugmentsTab: React.FC = () => {
         </div>
 
         <TftSearchInput
-          value={search}
+          value={searchInput}
           onChange={setSearch}
           size="sm"
           wrapperClassName="w-full sm:w-64"

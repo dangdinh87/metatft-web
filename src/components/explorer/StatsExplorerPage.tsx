@@ -57,6 +57,7 @@ import { TftGoldCoinIcon } from '../common/TftIcons';
 import { ChevronIcon, CloseIcon, ExternalLinkIcon, ResetIcon } from '../common/ui-icons';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
+import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 
 export interface StatsExplorerPageProps {
   region?: StatsRegion;
@@ -413,7 +414,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const [withUnit, setWithUnit] = useState<string>(initialFilters.unit);
   const [withTrait, setWithTrait] = useState<string>(initialFilters.trait);
   const [withItem, setWithItem] = useState<string>(initialFilters.item);
-  const [search, setSearch] = useState<string>('');
+  const [searchInput, setSearch] = useState<string>('');
+  const search = useDebouncedSearch(searchInput);
   const sampleFilter = 'MIN5' as 'MIN5' | 'MIN15' | 'ALL';
 
   const [costQuick, setCostQuick] = useState<number | 'ALL'>('ALL');
@@ -1050,7 +1052,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
 
             {/* Search Input */}
             <TftSearchInput
-              value={search}
+              value={searchInput}
               onChange={setSearch}
               size="sm"
               wrapperClassName="flex-1 min-w-[180px] max-w-xs"
