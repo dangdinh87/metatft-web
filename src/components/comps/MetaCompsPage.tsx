@@ -1120,7 +1120,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+          {/* Phones: a sideways swipe strip, one card and the next peeking (owner 14/12/2026: the four cards
+              stacked took ~300px above the list); sm+: the grid */}
+          <div className={PULSE_STRIP_CLASS}>
             {metaPulseItems.map((item, idx) => {
               const { primaryCarry, carryChamp } = compCoreRoles(item.comp);
               const isSelected = overlay?.id === item.comp.id;
@@ -1138,7 +1140,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                       openCompOverlay(item.comp.id, e.currentTarget);
                     }
                   }}
-                  className={`px-3 py-2 text-left transition-colors cursor-pointer select-none ${
+                  className={`${PULSE_CARD_MOBILE} px-3 py-2 text-left transition-colors cursor-pointer select-none ${
                     idx % 2 === 1 ? '' : ''
                   } ${idx >= 2 ? '' : ''} ${
                     isSelected
@@ -2191,12 +2193,18 @@ const CompListSkeleton: React.FC = () => (
   </div>
 );
 
+/** Standout strip: a swipe row on phones (snap per card, no scrollbar), the 2 / 4 column grid from sm */
+const PULSE_STRIP_CLASS =
+  'max-sm:flex max-sm:gap-2 max-sm:overflow-x-auto max-sm:snap-x max-sm:snap-mandatory max-sm:-mx-3 max-sm:px-3 max-sm:scroll-px-3 max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 xl:grid-cols-4';
+/** A phone card: 78% of the row so the next one peeks, its own tile since the cards no longer stack */
+const PULSE_CARD_MOBILE = 'max-sm:w-[78%] max-sm:shrink-0 max-sm:snap-start max-sm:rounded-lg max-sm:bg-[#171A21]';
+
 const MetaPulseSkeleton: React.FC = () => (
   <div className="pb-1.5">
     <LoadingStatus label={tx('Loading standout comps', 'Đang tải đội hình nổi bật')} />
-    <div aria-hidden="true" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+    <div aria-hidden="true" className={PULSE_STRIP_CLASS}>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="px-3 py-2">
+        <div key={i} className={`${PULSE_CARD_MOBILE} px-3 py-2`}>
           <div className="flex items-center justify-between gap-2 mb-1 text-[12px] font-semibold">
             <span className="flex items-center">&#8203;<Skeleton className="h-3 w-28 rounded-full" /></span>
             <Skeleton className="h-3 w-10 rounded-full" />
