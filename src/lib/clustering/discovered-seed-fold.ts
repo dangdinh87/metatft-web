@@ -2,8 +2,8 @@
  * Discovered clusters that are a seeded comp in all but name (meta-engine discovery loop).
  *
  * Boards that match no seeded comp (META_COMPS) get a "live-<top trait>-<carry>" cluster; clusters with nearly the
- * same typical lineup are grouped and, when big enough, listed as a comp of their own. A group whose lineup is a
- * seeded comp's shown lineup but for at most one unit IS that comp, played with the items elsewhere or rolled
+ * same typical lineup are grouped and, when big enough, listed as a comp of their own. A group whose shown lineup
+ * (a full board, built from its boards) is a seeded comp's shown lineup but for at most one unit IS that comp, played with the items elsewhere or rolled
  * short: its boards count in the seeded comp's numbers and it is not listed apart.
  *
  * Why it is needed: a seed signature matches finished boards best (full items on the carries, level 9), so

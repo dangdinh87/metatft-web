@@ -1305,14 +1305,17 @@ export async function rebuildRegionAnalytics(
     .filter((c) => !c.curated && (c.gamesSampled ?? 0) >= MIN_RELIABLE_GAMES && compOfCluster.has(c.id))
     .map((c) => ({ id: c.id, lineup: new Set((c.units ?? []).map((u) => u.champId)) }));
   for (const g of discoveredGroups) {
-    const seedId = seedOfDiscoveredLineup(g.lineup, seedLineups);
+    if (g.boards.length < minDiscovered) continue;
+    const built = buildDiscoveredLiveComp(g.id, g.boards, totalBoards, nowIso, patchPair);
+    // Compared on the lineups both comps show (always a full board), not on the "units on half the boards"
+    // sets: Aurora sits right at 50% of the Qiyana Evelynn boards and the fold came and went with the sample
+    const seedId = seedOfDiscoveredLineup(new Set((built.units ?? []).map((u) => u.champId)), seedLineups);
     if (seedId) {
       for (const c of g.clusters) compOfCluster.set(c, seedId);
       continue;
     }
-    if (g.boards.length < minDiscovered) continue;
     for (const c of g.clusters) compOfCluster.set(c, g.id);
-    mergedComps.push(buildDiscoveredLiveComp(g.id, g.boards, totalBoards, nowIso, patchPair));
+    mergedComps.push(built);
   }
 
   // Lobby signals (contest rate, matchups) from the 8 boards of each analysed match
