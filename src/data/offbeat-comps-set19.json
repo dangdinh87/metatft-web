@@ -1,6 +1,255 @@
 {
   "comps": [
     {
+      "id": "baidi-zoe-reroll-ludens",
+      "name": "Zoe 1 Vàng Gánh Đội",
+      "nameEn": "One-Cost Zoe Carry",
+      "subtitle": "Chủ lực: Zoe 3 sao · 5 Pháp Sư 3 Beach Pop",
+      "subtitleEn": "Carry: 3-star Zoe · 5 Arcanist 3 Beach Pop",
+      "offbeat": {
+        "hook": "Tướng 1 vàng, một quả bóng 2.805 sát thương",
+        "hookEn": "A 1-cost champion, one ball for 2,805 damage",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-14T17:00",
+        "signature": {
+          "unit": "DA_Zoe19",
+          "item": "DA_Artifact_LudensTempest"
+        }
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 7",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Renekton19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Taric19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Annie19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Swain19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Karthus19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Mel19",
+          "row": 3,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Zoe19",
+          "row": 3,
+          "col": 3,
+          "stars": 3,
+          "items": [
+            "DA_Artifact_LudensTempest",
+            "TFT_Item_JeweledGauntlet",
+            "TFT_Item_Leviathan"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Zoe19",
+        "DA_Taric19",
+        "DA_Renekton19",
+        "DA_Annie19",
+        "DA_Karthus19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_SparringGloves",
+        "TFT_Item_RecurveBow"
+      ],
+      "whenToPlay": [
+        "Có Bão Tố Luden (tạo tác)",
+        "Ra nhiều Zoe sớm, muốn reroll ở cấp 7"
+      ],
+      "guide": [
+        "Reroll ở cấp 7 cho Zoe 3 sao (tướng 1 vàng)",
+        "Bóng của Zoe hạ gục mục tiêu là nảy sang đứa tiếp theo, mang theo sát thương dư (3 sao: 2.805 sát thương mỗi quả)",
+        "Đồ Zoe: Bão Tố Luden (sát thương dư + 130 dội sang 2 kẻ địch gần nhất) + Găng Bảo Thạch + Nanh Nashor",
+        "Đội cấp 7: 5 Pháp Sư, 3 Beach Pop, 2 Hát Chính, 2 Dũng Sĩ",
+        "Hàng đầu Renekton, Taric, Annie, Swain đỡ đòn; Karthus + Mel cho đủ 5 Pháp Sư",
+        "Đặt Zoe đứng cạnh nhạc cụ Beach Pop để thêm Tốc Độ Đánh và năng lượng",
+        "Hết trận Zoe 3 sao gây 9.221 sát thương, đứng đầu cả đội"
+      ],
+      "tags": [
+        "Bài dị",
+        "Pháp Sư",
+        "Beach Pop"
+      ]
+    },
+    {
+      "id": "baidi-vladimir-chandelier",
+      "name": "Vladimir Đèn Chùm",
+      "nameEn": "Chandelier Vladimir",
+      "subtitle": "Chủ lực: Jhin · Vladimir thả đèn chùm",
+      "subtitleEn": "Carry: Jhin · Vladimir drops chandeliers",
+      "offbeat": {
+        "hook": "Vladimir thả đèn chùm, cả đội địch lĩnh đủ",
+        "hookEn": "Vladimir drops a chandelier on the whole enemy team",
+        "addedPatch": "19.1",
+        "addedAt": "2026-12-14T09:48",
+        "signature": {
+          "unit": "DA_Vladimir19",
+          "item": "DA_Artifact_Dawncore"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7718986130628037895",
+        "fbUrl": "https://www.facebook.com/reel/1880274366443461"
+      },
+      "tier": "S",
+      "playstyle": "Fast 9",
+      "difficulty": "Khó",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Thresh19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Redemption",
+            "TFT_Item_Crownguard"
+          ]
+        },
+        {
+          "champId": "DA_Smeech19",
+          "row": 2,
+          "col": 0,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 2,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Nasus19",
+          "row": 2,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Vladimir19",
+          "row": 2,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "DA_Artifact_Dawncore",
+            "DA_Artifact_Manazane",
+            "TFT_Item_AdaptiveHelm"
+          ]
+        },
+        {
+          "champId": "DA_Galio19",
+          "row": 2,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Mel19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": [
+            "TFT_Item_Morellonomicon",
+            "TFT_Item_StatikkShiv"
+          ]
+        },
+        {
+          "champId": "DA_Lucian19",
+          "row": 3,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Jhin19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_LastWhisper",
+            "TFT_Item_Deathblade"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Jhin19",
+        "DA_Thresh19",
+        "DA_Nasus19",
+        "DA_KSante19",
+        "DA_Galio19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_NegatronCloak",
+        "TFT_Item_BFSword"
+      ],
+      "whenToPlay": [
+        "Có Lõi Bình Minh hoặc Thánh Kiếm Manazane (tạo tác)",
+        "Đội Cổ Điển Jhin đang lên, đủ máu để chờ cấp 8"
+      ],
+      "guide": [
+        "Mở khóa Vladimir: lên cấp 8 và chỉ để đúng 1 tướng ở 2 hàng trên của bàn",
+        "Cứ lần dùng kỹ năng thứ 5, Vladimir thả đèn chùm lên tất cả kẻ địch (2 sao: 1.184 sát thương phép mỗi lần)",
+        "Đồ Vladimir: Lõi Bình Minh (năng lượng 40 → 30, càng dùng càng rẻ) + Thánh Kiếm Manazane (hồi 110 năng lượng sau chiêu đầu) + Mũ Thích Nghi",
+        "Jhin là chủ lực vật lý: Vô Cực Kiếm, Cung Xanh, Kiếm Tử Thần",
+        "Thresh đứng một mình hàng trên: Thú Tượng Thạch Giáp, Giáp Tâm Linh, Vương Miện Hoàng Gia",
+        "Cấp 9: 4 Cổ Điển, 3 Jazz, 2 Encore, 2 Vệ Sĩ, 2 Hát Chính, 2 Pháp Sư",
+        "Một trận Vladimir 2 sao gây 13.261 sát thương, gấp đôi người đứng thứ hai"
+      ],
+      "tags": [
+        "Bài dị",
+        "Cổ Điển",
+        "Tạo tác"
+      ]
+    },
+    {
       "id": "baidi-wukong-prodigy-emblem",
       "name": "Ngộ Không Bất Tử",
       "nameEn": "Immortal Wukong",
@@ -1605,6 +1854,46 @@
         "Xayah carries: Infinity Edge, Spear of Shojin, Last Whisper; Janna holds Morellonomicon and Shojin",
         "Level 9: 4 Gu Feng (pick a Scroll at 4, Lee Sin holds Scrolls + Sterak's Gage), 3 Manager, 3 Prodigy",
         "Wukong stands mid front row: in one fight his max Health went from 2,993 to 5,831, tanking over 20,000 damage"
+      ]
+    },
+    "baidi-vladimir-chandelier": {
+      "tags": [
+        "Offbeat",
+        "Classical",
+        "Artifact"
+      ],
+      "whenToPlay": [
+        "You hit Dawncore or Manazane (artifacts)",
+        "Classical Jhin is coming together and you have HP to reach level 8"
+      ],
+      "guide": [
+        "Unlock Vladimir: reach level 8 with exactly 1 unit in the top 2 rows of your board",
+        "Every 5th cast Vladimir drops a chandelier on all enemies (2 stars: 1,184 magic damage each)",
+        "Vladimir items: Dawncore (mana 40 → 30, cheaper every cast) + Manazane (110 mana after the first cast) + Adaptive Helm",
+        "Jhin is the physical carry: Infinity Edge, Last Whisper, Deathblade",
+        "Thresh stands alone in the front: Gargoyle Stoneplate, Redemption, Crownguard",
+        "Level 9: 4 Classical, 3 Jazz, 2 Encore, 2 Bodyguard, 2 Frontman, 2 Arcanist",
+        "In one game a 2-star Vladimir dealt 13,261 damage, double the next unit"
+      ]
+    },
+    "baidi-zoe-reroll-ludens": {
+      "tags": [
+        "Offbeat",
+        "Arcanist",
+        "Beach Pop"
+      ],
+      "whenToPlay": [
+        "You hit Luden's Tempest (artifact)",
+        "You find many early Zoes and want to reroll at level 7"
+      ],
+      "guide": [
+        "Reroll at level 7 for 3-star Zoe (1-cost)",
+        "When Zoe's ball kills its target it bounces to the next enemy with the overkill damage (3 stars: 2,805 per ball)",
+        "Zoe items: Luden's Tempest (overkill + 130 to the 2 nearest enemies) + Jeweled Gauntlet + Nashor's Tooth",
+        "Level 7 board: 5 Arcanist, 3 Beach Pop, 2 Frontman, 2 Juggernaut",
+        "Renekton, Taric, Annie, Swain tank the front; Karthus + Mel complete 5 Arcanist",
+        "Place Zoe next to the Beach Pop instrument for attack speed and mana",
+        "In one game 3-star Zoe dealt 9,221 damage, the most on her team"
       ]
     }
   }
