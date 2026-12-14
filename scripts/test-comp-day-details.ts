@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
 import { RANKED_TFT_QUEUE_ID, type DbStatement } from '../src/lib/db/adapter';
-import { DETAIL_SAMPLE_EVERY, foldNewMatchesIntoDetails, inDetailSample, KEEP_DAYS, readCompDetailTotals } from '../src/lib/stats/comp-day-details';
+import { DETAIL_SAMPLE_EVERY, detailTotalsQuery, foldNewMatchesIntoDetails, inDetailSample, KEEP_DAYS, readCompDetailTotals } from '../src/lib/stats/comp-day-details';
+import { globalDetailPool, pooledDetailFor } from '../src/lib/clustering/global-detail-pool';
+import type { MetaComp } from '../src/types/tft';
 import { detailBlocksFromTotals } from '../src/lib/clustering/comp-detail-blocks';
 import { chooseReadWindow, DEFAULT_WINDOW, THIN_WINDOW } from '../src/lib/stats/comp-day-aggregates';
 import { itemById, tftData } from '../src/data/gameData';
@@ -150,4 +152,47 @@ test('sample: 1 match in DETAIL_SAMPLE_EVERY by id, stable, skipped matches writ
   assert.equal(await sum(db, 'b'), expected * 8);
   const ledger = Number((await db.queryFirst<{ n: number }>('SELECT COUNT(*) n FROM comp_detail_folded'))?.n ?? 0);
   assert.equal(ledger, expected);
+});
+
+test('sample: the 1-in-10 matches are a subset of the 1-in-5 ones already folded', () => {
+  const ids = Array.from({ length: 5_000 }, (_, i) => `KR_${8_000_000_000 + i * 13}`);
+  for (const id of ids) if (inDetailSample(id, 10)) assert.ok(inDetailSample(id, 5), id);
+});
+
+test('read: every detail read walks the primary key, GLOBAL included (no full-table scan, 14/12/2026)', async () => {
+  const db = new NodeSqliteAdapter(':memory:');
+  await db.ensureInitialized();
+  for (const [region, rank] of [['GLOBAL', 3], ['VN2', 3], ['GLOBAL', [6, 7]], ['KR', [0]]] as const) {
+    const { sql, params } = detailTotalsQuery(region, 19, rank, 3, NOW);
+    const plan = (await db.queryAll<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, params)).map((r) => r.detail).join(' | ');
+    assert.match(plan, /SEARCH comp_day_details USING (COVERING )?INDEX/, `${region}: ${plan}`);
+    assert.doesNotMatch(plan, /SCAN comp_day_details/, `${region}: ${plan}`);
+  }
+});
+
+test('pool: a thin server comp borrows the stored GLOBAL comp by id or by one of its clusters', () => {
+  const blocks = (boards: number) => ({
+    analysedBoards: boards,
+    starRates: { A: [{ stars: 2 as const, rate: 100, avgPlace: 4 }] },
+    bisDeltas: {},
+    itemDeltas: [{ itemId: 'X', games: boards, avgPlace: 4, placeDelta: 0 }],
+  });
+  const pool = globalDetailPool([
+    { id: 'compA', clusterIds: ['cA', 'cA2'], ...blocks(900) },
+    { id: 'compB', ...blocks(300) },
+    // a cluster in two GLOBAL comps keeps the bigger one
+    { id: 'compC', clusterIds: ['cA2'], ...blocks(100) },
+    // no detail blocks / already borrowed: never pooled
+    { id: 'compD', analysedBoards: 500 } as Partial<MetaComp> as MetaComp,
+    { id: 'compE', detailScope: 'GLOBAL', ...blocks(800) },
+  ]);
+  assert.equal(pooledDetailFor(pool, 'compA', [])?.analysedBoards, 900);
+  // server comp named after another cluster of the same GLOBAL comp
+  assert.equal(pooledDetailFor(pool, 'cA2', ['cA2'])?.analysedBoards, 900);
+  assert.equal(pooledDetailFor(pool, 'local-only', ['cZ', 'compB'])?.analysedBoards, 300);
+  assert.equal(pooledDetailFor(pool, 'compD', []), undefined);
+  assert.equal(pooledDetailFor(pool, 'compE', []), undefined);
+  assert.equal(pooledDetailFor(pool, 'nothing', ['cZ']), undefined);
+  // holders always an array, like detailBlocksFromTotals
+  assert.deepEqual(pooledDetailFor(pool, 'compB', [])?.itemDeltas[0].holders, []);
 });

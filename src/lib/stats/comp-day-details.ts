@@ -38,10 +38,14 @@ const WATERMARK_KEY = 'agg:comp-details:watermark';
 /**
  * Details come from one match in this many (picked by match id, so a match is always in or always out).
  * 14/12/2026: every match cost ~128 D1 rows written (9M rows/day with the backfill, ~$80–160/month over the
- * Workers Paid allowance). Detail blocks are shares (star mix, builds, holders, item deltas) that a 1-in-5
- * sample keeps; its ~5k matches/day are still ~10× the 16,000 boards the details had before 13/12.
+ * Workers Paid allowance). Detail blocks are shares (star mix, builds, holders, item deltas) that a sample
+ * keeps. 1 in 5 (d07e661) still wrote ~117 rows per sampled match: ~0.63M rows a day on a ~27k-match crawl,
+ * on top of ~1.1M for the crawl itself = ~53M a month, over the 50M allowance. 1 in 10 (owner 14/12: "không
+ * quá giới hạn") is ~0.32M a day (~44M a month in all); its ~2.7k matches (~21k boards) a day are still
+ * ~4× the 16,000 boards the details had before 13/12 over a 3-day window. 10 is a multiple of 5, so the
+ * 1-in-10 matches are a subset of the 1-in-5 ones already folded.
  */
-export const DETAIL_SAMPLE_EVERY = 5;
+export const DETAIL_SAMPLE_EVERY = 10;
 
 /** FNV-1a of the match id: stable across runs and Workers, spread evenly over ids like "VN2_1234567" */
 export function inDetailSample(matchId: string, every = DETAIL_SAMPLE_EVERY): boolean {
@@ -261,6 +265,36 @@ function addPair<K>(m: Map<K, [number, number]>, k: K, g: number, p: number) {
 }
 
 /**
+ * The detail-totals read. Every server, GLOBAL too, names its region(s) so D1 walks the primary key
+ * (region, set_number, day, …) over the read window only. GLOBAL used to leave the region out: SQLite then
+ * scanned the WHOLE table (every day kept, every set) on each read. 14/12/2026: 2.5–3M rows a read, ~560
+ * reads a day (each thin comp on a small server borrowed GLOBAL), ~2B rows a day = 84% of all D1 reads and
+ * ~$2 a day past the 25B allowance. Same rows out with `region IN (…)`: 3.03M → 0.26M rows read
+ * (prod, Gold+, 3 days). scripts/test-comp-day-details.ts checks the plan uses the key.
+ */
+export function detailTotalsQuery(
+  region: string,
+  setNumber: number,
+  rank: number | readonly number[],
+  maxAgeDays: number,
+  nowMs = Date.now()
+): { sql: string; params: (string | number)[] } {
+  const today = Math.floor(nowMs / DAY_MS);
+  const levels = typeof rank === 'number' ? null : rank.length > 0 ? [...rank] : [0];
+  const regions: string[] = region === GLOBAL_REGION ? [...SUPPORTED_REGIONS] : [region];
+  const params: (string | number)[] = [...regions, setNumber, today - maxAgeDays, ...(levels ?? [rank as number])];
+  const where =
+    `region IN (${regions.map(() => '?').join(',')}) AND set_number = ? AND day >= ? AND ` +
+    (levels ? `rank_level IN (${levels.map(() => '?').join(',')})` : 'rank_level >= ?');
+  return {
+    sql: `SELECT cluster_id, kind, unit_id, item_key, SUM(games) games, SUM(place_sum) place_sum
+     FROM comp_day_details WHERE ${where}
+     GROUP BY cluster_id, kind, unit_id, item_key`,
+    params,
+  };
+}
+
+/**
  * Detail totals per comp for a server (GLOBAL = all) over the last `maxAgeDays`, for a minimum rank level or an
  * exact set of levels. `groupOf` folds stored clusters into the comp they are shown as (like the headline read).
  */
@@ -273,18 +307,9 @@ export async function readCompDetailTotals(
   groupOf: (clusterId: string) => string | undefined,
   nowMs = Date.now()
 ): Promise<Map<string, CompDetailTotals>> {
-  const today = Math.floor(nowMs / DAY_MS);
-  const levels = typeof rank === 'number' ? null : rank.length > 0 ? [...rank] : [0];
-  const params: (string | number)[] = [setNumber, today - maxAgeDays, ...(levels ?? [rank as number])];
-  let where = `set_number = ? AND day >= ? AND ${levels ? `rank_level IN (${levels.map(() => '?').join(',')})` : 'rank_level >= ?'}`;
-  if (region !== GLOBAL_REGION) {
-    where = `region = ? AND ${where}`;
-    params.unshift(region);
-  }
+  const { sql, params } = detailTotalsQuery(region, setNumber, rank, maxAgeDays, nowMs);
   const rows = await db.queryAll<{ cluster_id: string; kind: DetailKind; unit_id: string; item_key: string; games: number; place_sum: number }>(
-    `SELECT cluster_id, kind, unit_id, item_key, SUM(games) games, SUM(place_sum) place_sum
-     FROM comp_day_details WHERE ${where}
-     GROUP BY cluster_id, kind, unit_id, item_key`,
+    sql,
     params
   );
   const out = new Map<string, CompDetailTotals>();

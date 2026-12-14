@@ -107,7 +107,8 @@ import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
 import { bracketForFloor, isBracketSet, parseRankSet } from '../rank-set';
 import { chooseReadWindow, readAggregateCounts, readWeightedCompStats } from '../stats/comp-day-aggregates';
 import { readCompDetailTotals } from '../stats/comp-day-details';
-import { detailBlocksFromTotals, DETAIL_MIN_BOARDS } from './comp-detail-blocks';
+import { detailBlocksFromTotals, DETAIL_MIN_BOARDS, type DetailBlocks } from './comp-detail-blocks';
+import { GLOBAL_POOL_MAX_AGE_MS, globalDetailPool, pooledDetailFor } from './global-detail-pool';
 import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
@@ -1390,24 +1391,36 @@ export async function rebuildRegionAnalytics(
     console.warn('[meta] detail totals unavailable:', err instanceof Error ? err.message : err);
     return new Map() as DetailMap;
   });
-  let pooled: DetailMap | null = null;
+  // The pooled blocks come from the GLOBAL tier list of this bracket, already built from the same totals
+  // (global-detail-pool.ts): one D1 row, where re-summing the GLOBAL totals here read 2.5–3M (14/12/2026)
+  let pool: Map<string, DetailBlocks> | null = null;
+  const loadPool = async (): Promise<Map<string, DetailBlocks>> => {
+    try {
+      const rows = await getRegionMetaClusters(db, 'GLOBAL', bracket);
+      const fresh = rows.filter((r) => nowMs - Number(r.updated_at) < GLOBAL_POOL_MAX_AGE_MS);
+      return globalDetailPool(fresh.map((r) => JSON.parse(r.payload_json) as MetaComp));
+    } catch (err) {
+      console.warn('[meta] GLOBAL detail pool unavailable:', err instanceof Error ? err.message : err);
+      return new Map();
+    }
+  };
+  const clustersOfComp = new Map<string, string[]>();
+  for (const [cluster, compId] of compOfCluster) clustersOfComp.set(compId, [...(clustersOfComp.get(compId) ?? []), cluster]);
   for (let i = 0; i < mergedComps.length; i++) {
     const c = mergedComps[i];
     if (c.pbeBlended) continue;
-    let t = details.get(c.id);
-    let fromPool = false;
-    if (region !== 'GLOBAL' && (t?.boards ?? 0) < DETAIL_MIN_BOARDS) {
-      pooled ??= await readCompDetailTotals(
-        db, 'GLOBAL', tftData.setNumber, scope.minRankLevel ?? 0, readWindow.maxAgeDays, groupOfCluster, nowMs
-      ).catch(() => new Map() as DetailMap);
-      const g = pooled.get(c.id);
-      if (g && g.boards > (t?.boards ?? 0)) {
-        t = g;
-        fromPool = true;
+    const t = details.get(c.id);
+    const own = t?.boards ?? 0;
+    if (region !== 'GLOBAL' && own < DETAIL_MIN_BOARDS) {
+      pool ??= await loadPool();
+      const g = pooledDetailFor(pool, c.id, clustersOfComp.get(c.id) ?? []);
+      if (g && g.analysedBoards > own && g.analysedBoards > (c.analysedBoards ?? 0)) {
+        mergedComps[i] = { ...c, ...g, detailScope: 'GLOBAL' as const };
+        continue;
       }
     }
     if (!t || t.boards <= (c.analysedBoards ?? 0)) continue;
-    mergedComps[i] = { ...c, ...detailBlocksFromTotals(t), ...(fromPool ? { detailScope: 'GLOBAL' as const } : {}) };
+    mergedComps[i] = { ...c, ...detailBlocksFromTotals(t) };
   }
 
   // Clusters behind each comp, stored so a free rank pick can re-read the same totals (applyRankSetHeadline)

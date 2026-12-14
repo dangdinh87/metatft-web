@@ -64,7 +64,10 @@ const DEFAULT_REBUILD_EVERY_MS = 55 * 60_000;
 /**
  * Rank brackets (Gold+, Master+…) rebuild once they are this old. 24 h (until 14/12/2026) left the rank picker
  * showing "Cập nhật 11 giờ trước" while matches kept coming in every 10 min (owner: "phải update sớm cho
- * user"). A rebuild reads ~1 M D1 rows in ~0.2 s of D1 time, so reads are no constraint.
+ * user"). A rebuild reads ~1 M D1 rows in ~0.2 s of D1 time. Reads are NOT free at this pace (~560 rebuilds a
+ * day): the day this went to 3 h, each rebuild also re-summed GLOBAL comp_day_details by a full-table scan
+ * (2.5–3M rows) and D1 reads jumped to ~2B rows a day, past the 25B/month allowance. A query a rebuild runs
+ * must walk an index, not scan a table (global-detail-pool.ts, detailTotalsQuery).
  */
 const OTHER_REBUILD_EVERY_MS = 3 * 3_600_000;
 const DEFAULT_REBUILDS_PER_TICK = 2;
