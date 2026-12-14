@@ -48,3 +48,11 @@ test('emblem comps stay Khó', () => {
   const seed = { id: 's19-emblem-x', playstyle: 'Fast 9' as const, difficulty: 'Khó' as const, tags: [] };
   assert.equal(observedPlaystyle(seed, ['reroll'], [u('Kayle', 3, ['a'])], costOf).difficulty, 'Khó');
 });
+
+test('a Fast 9 seed whose boards say Fast 8 becomes Fast 8 (VN2 Malzahar Braum / Heartsteel Ahri / Jhin, 14/12)', () => {
+  const seed = { id: 'hs', playstyle: 'Fast 9' as const, difficulty: 'Khó' as const, tags: ['Heartsteel', 'Fast 9'] };
+  const out = observedPlaystyle(seed, ['level8'], [u('Aurora', 2, ['a', 'b', 'c'])], costOf);
+  assert.equal(out.playstyle, 'Fast 8');
+  assert.deepEqual(out.tags, ['Heartsteel', 'Fast 8']);
+  assert.equal(out.difficulty, 'Trung bình');
+});

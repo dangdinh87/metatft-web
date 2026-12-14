@@ -52,7 +52,9 @@ export function observedPlaystyle(
   if (reroll && !isSlowRoll(seed.playstyle)) {
     // the boards say reroll but the shown lineup has no cheap 3-star: nothing to name the level after
     if (Number.isFinite(cheapest3Star)) playstyle = SLOW_ROLL_BY_COST[cheapest3Star];
-  } else if (!reroll && isSlowRoll(seed.playstyle)) {
+  } else if (!reroll) {
+    // Fast 8 vs Fast 9 from the boards too, not only Slow Roll → Fast: the hand-set "Fast 9" of 4-cost comps
+    // stayed whatever the boards said (VN2 14/12/2026: Malzahar Braum, Heartsteel Ahri, Jhin, Kayle)
     if (derived.includes('level9')) playstyle = 'Fast 9';
     else if (derived.includes('level8')) playstyle = 'Fast 8';
   }

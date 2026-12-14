@@ -119,6 +119,7 @@ import {
   computeDerivedTags,
   computePatchTrend,
   computeUnitPresence,
+  FAST9_MIN_SHARE,
   finishedBoards,
   resolvePatchPair,
 } from './comp-signals';
@@ -941,13 +942,14 @@ function buildDiscoveredLiveComp(
     (u) => champById.get(u.champId)?.nameEn || champById.get(u.champId)?.name || u.champId
   );
 
-  const avgLevel = boards.reduce((acc, b) => acc + b.level, 0) / Math.max(1, boards.length);
+  const leveled = boards.filter((b) => b.level > 0);
+  const share9 = leveled.filter((b) => b.level >= 9).length / Math.max(1, leveled.length);
   const has3StarLowCost = metrics.representativeUnits.some(
     (u) => u.stars === 3 && (champById.get(u.champId)?.cost ?? 4) <= 3
   );
   const playstyle = has3StarLowCost
     ? 'Slow Roll 7'
-    : avgLevel >= 8.75
+    : share9 >= FAST9_MIN_SHARE
       ? 'Fast 9'
       : 'Fast 8';
 

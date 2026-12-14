@@ -23,8 +23,15 @@ export const FLEX_MIN_SHARE = 0.3;
 const FLEX_LIST_CAP = 10;
 /** A 1-3 cost unit that is 3-star on at least this share of boards means the comp rerolls */
 const REROLL_THREE_STAR_SHARE = 0.5;
-/** Boards finishing in the top half that the median final level is read from (a board knocked out early stops at a lower level) */
-const LEVEL_SAMPLE_MAX_PLACE = 4;
+/**
+ * Fast 9 = at least this share of ALL the comp's boards end at level 9+; Fast 8 = at least FAST8_MIN_SHARE end at
+ * 8+. It used to be the median level of the top-4 boards only, and the boards that win are the ones that live to
+ * level 9, so most 4-cost comps read "Fast 9" (VN2 14/12/2026: Malzahar Braum, Heartsteel Ahri, Jhin, Kayle all
+ * Fast 9; MetaTFT: Fast 8 / lvl 7; owner: "dữ liệu làm rất là sai … sao lại fast9"). On the 14/12 VN2 list
+ * MetaTFT's Fast 9 comps sat at 77% (Xayah Leona) and 98% (Zeri) of boards at 9+, its Fast 8 ones at 53–70%.
+ */
+export const FAST9_MIN_SHARE = 0.75;
+const FAST8_MIN_SHARE = 0.5;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -134,13 +141,7 @@ export function computePatchTrend(
   };
 }
 
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
-/** Reroll when a 1-3 cost unit is 3-star on most boards; otherwise Fast 8 / Fast 9 from the median final level */
+/** Reroll when a 1-3 cost unit is 3-star on most boards; otherwise Fast 8 / Fast 9 from the share of boards ending at 8+ / 9+ */
 export function computeDerivedTags(boards: SignalBoard[], minGames: number): DerivedTagKey[] {
   if (boards.length < minGames) return [];
 
@@ -157,10 +158,10 @@ export function computeDerivedTags(boards: SignalBoard[], minGames: number): Der
   }
   if ([...threeStar.values()].some((n) => n / boards.length >= REROLL_THREE_STAR_SHARE)) return ['reroll'];
 
-  const levels = boards.filter((b) => b.placement <= LEVEL_SAMPLE_MAX_PLACE && b.level > 0).map((b) => b.level);
+  const levels = boards.filter((b) => b.level > 0).map((b) => b.level);
   if (levels.length < minGames / 2) return [];
-  const mid = median(levels);
-  if (mid >= 9) return ['level9'];
-  if (mid >= 8) return ['level8'];
+  const shareAtLeast = (lv: number) => levels.filter((l) => l >= lv).length / levels.length;
+  if (shareAtLeast(9) >= FAST9_MIN_SHARE) return ['level9'];
+  if (shareAtLeast(8) >= FAST8_MIN_SHARE) return ['level8'];
   return [];
 }
