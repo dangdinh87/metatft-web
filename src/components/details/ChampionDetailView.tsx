@@ -5,6 +5,7 @@ import { tx } from '../../lib/i18n/tx';
 import { TftStatIcon, type TftStatKey } from '../common/TftIcons';
 import { AbilityDescription } from '../common/ability-description';
 import { liveItemSuggestions, staticItemSuggestions } from '../common/champion-item-suggestions';
+import { gameItemSuggestions } from '../../lib/game-item-suggestions';
 import { UnlockConditionCallout } from '../common/unlock-condition-callout';
 import { Mascot } from '../common/mascot';
 import { type DetailPageCommonProps } from './detailTypes';
@@ -61,10 +62,14 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
   const champ = champById.get(id);
   const { unitRow, liveItems, liveItemsSettled, trend, comps } = useChampionPageData(champ, region, rankFilter);
 
-  // Live best items first; without them, recommended items then the ones this unit carries most often in comps.
-  // Nothing until the request settles: the static list is shared by many champions and looked like real data.
+  // The game's suggestion for the champion's role (Owner 14/12/2026: "đồ chuẩn giống trong game"). Match stats
+  // only fill in when the set data has none: "most built" on a 1-cost was a few dozen boards dumping spare items
+  // (Gnar: Red Buff 2%, Tactician's Crown 1.3%).
   const coreItems = useMemo(() => {
-    if (!champ || !liveItemsSettled) return [];
+    if (!champ) return [];
+    const game = gameItemSuggestions(champ, 3);
+    if (game.length > 0) return game;
+    if (!liveItemsSettled) return [];
     const live = liveItemSuggestions(liveItems);
     return (live.length > 0 ? live : staticItemSuggestions(champ)).slice(0, 3);
   }, [champ, liveItems, liveItemsSettled]);
@@ -185,7 +190,6 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
             <ChampionItemsPanel
               champ={champ}
               coreItems={coreItems}
-              loading={!liveItemsSettled}
               liveItems={liveItems}
               unitGames={unitRow?.games}
             />

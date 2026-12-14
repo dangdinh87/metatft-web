@@ -2008,5 +2008,9 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "アーカイブ済みセット（スナップショット、更新終了）",
   "Bag fit": "手持ちアイテムとの相性",
   "Comps, items and augments for the current patch.": "現在のパッチの構成・アイテム・オーグメント。",
-  "TFT stats for the current patch.": "現在のパッチのTFT統計。"
+  "TFT stats for the current patch.": "現在のパッチのTFT統計。",
+  "Suggested": "おすすめ",
+  "In this comp": "この構成で",
+  "Suggested in game · {role}": "ゲーム内のおすすめ · {role}",
+  "Suggested in game": "ゲーム内のおすすめ"
 };

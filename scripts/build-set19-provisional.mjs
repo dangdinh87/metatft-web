@@ -29,6 +29,7 @@ import { stripLiveCounters } from './lib/strip-live-counters.mjs';
 import { sanitizeSet19Comp } from './lib/set19-comp-sanity.mjs';
 import { applySet19CdragonIcons, readSet19IconManifest } from './lib/set19-cdragon-icons.mjs';
 import { applySet19RiotCorrections, readSet19RiotCorrections } from './lib/set19-riot-corrections.mjs';
+import { applySet19RoleItems, readRiotRoleItems } from './lib/set19-role-items.mjs';
 import { applySet19AugmentAliases, applySet19TextCorrections, readSet19TextCorrections } from './lib/set19-text-corrections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -721,6 +722,9 @@ const riotCorrections = readSet19RiotCorrections(ROOT);
 const aliasCounts = applySet19AugmentAliases(dataset, riotCorrections);
 const riotCounts = applySet19RiotCorrections(dataset, riotCorrections);
 console.log(`  Riot Data Dragon corrections applied: ${JSON.stringify({ ...aliasCounts, ...riotCounts })}`);
+// Riot's recommended items per role, as the game shows them (scripts/sync-riot-role-items.mjs)
+const roleItemCounts = applySet19RoleItems(dataset, readRiotRoleItems(ROOT));
+console.log(`  Riot role item lists applied: ${JSON.stringify(roleItemCounts)}`);
 // Reviewed text corrections: 19.1 mid-patch balance changes and "?" placeholders (scripts/data/set19-*.json)
 const textCounts = applySet19TextCorrections(dataset, readSet19TextCorrections(ROOT));
 console.log(`  Mid-patch and placeholder corrections applied: ${JSON.stringify(textCounts)}`);

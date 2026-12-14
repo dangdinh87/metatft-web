@@ -114,7 +114,16 @@
       "top4Rate": 0,
       "pickRate": 0,
       "tier": "B",
-      "recommendedItems": []
+      "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
+      ]
     },
     {
       "apiName": "DA_AkaliKDA19",
@@ -161,9 +170,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_GuardianAngel",
+        "TFT_Item_InfinityEdge",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_InfinityEdge"
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_Bloodthirster"
       ],
       "unlockCondition": "12 cấp sao khác nhau của tướng K/DA mà không mở khóa True Damage Akali",
       "unlockConditionEn": "12 unique star levels of K/DA without True Damage Akali unlocked"
@@ -215,9 +229,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_GuardianAngel"
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ],
       "unlockCondition": "Kiếm 320 Hào Nhoáng True Damage khi chưa mở khóa K/DA Akali",
       "unlockConditionEn": "Earn 320 True Damage Bling without K/DA Akali unlocked"
@@ -267,9 +286,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - 1 Giáp Lưới được trang bị cho Thuật Sư hoặc Xạ Thủ",
       "unlockConditionEn": "Req. Lvl 7 - A Chain Vest equipped to a Caster or Marksman"
@@ -323,9 +347,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_StatikkShiv"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - 4 tướng Heartsteel hoặc Phi Thường khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 4 unique Heartsteel or Prodigy champions"
@@ -375,9 +404,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -429,9 +463,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -480,8 +519,13 @@
       "tier": "A",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_Deathblade",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_InfinityEdge",
-        "TFT_Item_RunaansHurricane"
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon"
       ],
       "unlockCondition": "Alune hoặc Yone 2 sao",
       "unlockConditionEn": "2-star Alune or Yone"
@@ -534,8 +578,13 @@
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_Deathblade",
         "TFT_Item_LastWhisper",
-        "TFT_Item_RunaansHurricane"
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon"
       ],
       "unlockCondition": "1 tướng Beach Pop mang 2 trang bị",
       "unlockConditionEn": "A Beach Pop champion with 2 items"
@@ -587,9 +636,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_SpearOfShojin",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_StatikkShiv"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -640,8 +694,13 @@
       "tier": "D",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_RapidFireCannon"
+        "TFT_Item_Leviathan",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_MadredsBloodrazor"
       ]
     },
     {
@@ -690,8 +749,13 @@
       "tier": "S",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
-        "TFT_Item_InfinityEdge",
-        "TFT_Item_SteraksGage"
+        "TFT_Item_SteraksGage",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ],
       "unlockCondition": "Thu thập tất cả 5 thành viên của nhóm nhạc Baron. Gây 60000 sát thương bằng Malzahar mạnh nhất của bạn",
       "unlockConditionEn": "Collect all 5 members of Baron's ensemble. Deal 60000 damage with your strongest Malzahar"
@@ -743,9 +807,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -795,9 +864,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_Bloodthirster",
-        "TFT_Item_TitansResolve",
-        "TFT_Item_SteraksGage"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_Bloodthirster"
       ]
     },
     {
@@ -849,7 +923,12 @@
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_SteraksGage",
-        "TFT_Item_TitansResolve"
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ]
     },
     {
@@ -899,9 +978,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -951,9 +1035,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
+        "TFT_Item_BlueBuff",
         "TFT_Item_SpearOfShojin",
-        "TFT_Item_LastWhisper"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ]
     },
     {
@@ -1005,9 +1094,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -1057,9 +1151,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -1111,7 +1210,12 @@
       "recommendedItems": [
         "TFT_Item_UnstableConcoction",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_GuardianAngel"
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ],
       "unlockCondition": "3 tướng K/DA hoặc Ngoại Đạo khác nhau",
       "unlockConditionEn": "3 unique K/DA or Renegade champions"
@@ -1163,8 +1267,13 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
         "TFT_Item_BlueBuff",
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_PowerGauntlet"
       ]
     },
@@ -1215,9 +1324,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -1267,9 +1381,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -1319,9 +1438,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GuinsoosRageblade",
-        "TFT_Item_InfinityEdge",
-        "TFT_Item_RunaansHurricane"
+        "TFT_Item_Bloodthirster",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_HextechGunblade"
       ]
     },
     {
@@ -1371,9 +1495,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -1423,8 +1552,13 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_UnstableConcoction",
         "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
         "TFT_Item_LastWhisper"
       ]
     },
@@ -1475,9 +1609,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_GuardianAngel"
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ],
       "unlockCondition": "Người hâm mộ Ionic Spark cổ vũ 250 lần",
       "unlockConditionEn": "Ionic Spark fans cheer 250 times"
@@ -1529,9 +1668,14 @@
       "pickRate": 0,
       "tier": "D",
       "recommendedItems": [
+        "TFT_Item_WarmogsArmor",
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_Redemption",
-        "TFT_Item_WarmogsArmor"
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -1583,9 +1727,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_SpearOfShojin",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_Morellonomicon"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ],
       "unlockCondition": "Kiếm 25 lợi tức trong khi triển khai Xayah",
       "unlockConditionEn": "Earn 25 interest while fielding Xayah"
@@ -1639,9 +1788,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_TitansResolve",
-        "TFT_Item_Bloodthirster",
-        "TFT_Item_SpearOfShojin"
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ]
     },
     {
@@ -1693,7 +1847,12 @@
       "recommendedItems": [
         "TFT_Item_InfinityEdge",
         "TFT_Item_LastWhisper",
-        "TFT_Item_Deathblade"
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_Deathblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_GuinsoosRageblade"
       ]
     },
     {
@@ -1744,8 +1903,13 @@
       "tier": "A",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_Deathblade",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_InfinityEdge",
-        "TFT_Item_LastWhisper"
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - 3 trang bị trên 1 tướng Ionic Spark hoặc Hitmaker",
       "unlockConditionEn": "Req. Lvl 7 - 3 items on an Ionic Spark or Hitmaker champion"
@@ -1797,9 +1961,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -1851,7 +2020,12 @@
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_RunaansHurricane",
-        "TFT_Item_InfinityEdge"
+        "TFT_Item_Deathblade",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon"
       ]
     },
     {
@@ -1901,9 +2075,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_JeweledGauntlet",
         "TFT_Item_BlueBuff",
-        "TFT_Item_ArchangelsStaff"
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -1953,9 +2132,14 @@
       "pickRate": 0,
       "tier": "D",
       "recommendedItems": [
-        "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_GuardianAngel"
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ]
     },
     {
@@ -2006,8 +2190,13 @@
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_Leviathan",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_HextechGunblade",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_PowerGauntlet"
+        "TFT_Item_MadredsBloodrazor"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - 4 tướng Pentakill hoặc Tốc Kích khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 4 unique Pentakill or Swiftstriker champions"
@@ -2060,8 +2249,13 @@
       "tier": "C",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_TitansResolve"
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ]
     },
     {
@@ -2111,9 +2305,14 @@
       "pickRate": 0,
       "tier": "D",
       "recommendedItems": [
+        "TFT_Item_WarmogsArmor",
         "TFT_Item_GargoyleStoneplate",
-        "TFT_Item_JeweledGauntlet",
-        "TFT_Item_UnstableConcoction"
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -2163,9 +2362,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ],
       "unlockCondition": "Ziggs 2 sao có 1 trang bị",
       "unlockConditionEn": "2-star Ziggs with 1 item"
@@ -2217,7 +2421,12 @@
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
         "TFT_Item_SteraksGage",
-        "TFT_Item_TitansResolve"
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ],
       "unlockCondition": "Gây 40 sát thương lên người chơi khi triển khai Xayah",
       "unlockConditionEn": "Deal 40 player damage while fielding Xayah"
@@ -2271,9 +2480,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -2323,9 +2537,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -2375,9 +2594,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_GuardianAngel"
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ]
     },
     {
@@ -2429,9 +2653,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
         "TFT_Item_SpearOfShojin",
-        "TFT_Item_LastWhisper",
-        "TFT_Item_InfinityEdge"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ]
     },
     {
@@ -2481,9 +2710,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_ThiefsGloves",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_StatikkShiv"
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ],
       "unlockCondition": "Để tướng Hyperpop của bạn tung chiêu 10 lần khi tộc/hệ này đang kích hoạt",
       "unlockConditionEn": "Have your Hyperpop champions cast 10 times with the trait active"
@@ -2535,9 +2769,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
         "TFT_Item_StatikkShiv",
-        "TFT_Item_SpearOfShojin"
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -2587,9 +2826,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
         "TFT_Item_RabadonsDeathcap",
-        "TFT_Item_PowerGauntlet"
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -2639,9 +2883,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_StatikkShiv"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -2691,9 +2940,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
+        "TFT_Item_BlueBuff",
         "TFT_Item_SpearOfShojin",
-        "TFT_Item_LastWhisper"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ]
     },
     {
@@ -2741,9 +2995,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_Bloodthirster",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
         "TFT_Item_GuardianAngel",
-        "TFT_Item_GuinsoosRageblade"
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ],
       "unlockCondition": "9 cấp sao tướng Pentakill khác nhau",
       "unlockConditionEn": "9 unique star levels of Pentakill"
@@ -2795,9 +3054,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -2849,9 +3113,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_PowerGauntlet"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -2901,9 +3170,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_JeweledGauntlet",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_SpearOfShojin"
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ]
     },
     {
@@ -2953,9 +3227,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_ThiefsGloves",
-        "TFT_Item_Morellonomicon",
-        "TFT_Item_AdaptiveHelm"
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_GuinsoosRageblade"
       ]
     },
     {
@@ -3007,9 +3286,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
+        "TFT_Item_WarmogsArmor",
         "TFT_Item_GargoyleStoneplate",
-        "TFT_Item_GuinsoosRageblade",
-        "TFT_Item_WarmogsArmor"
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -3059,9 +3343,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_GuardianAngel",
+        "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_Bloodthirster"
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - Có 85 Vàng trở lên khi kết thúc giao tranh",
       "unlockConditionEn": "Req. Lvl 7 - Have 85 or more gold at the end of combat"
@@ -3113,9 +3402,14 @@
       "pickRate": 0,
       "tier": "D",
       "recommendedItems": [
-        "TFT_Item_UnstableConcoction",
         "TFT_Item_Bloodthirster",
-        "TFT_Item_GuardianAngel"
+        "TFT_Item_SteraksGage",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ]
     },
     {
@@ -3165,9 +3459,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_ThiefsGloves",
+        "TFT_Item_UnstableConcoction",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_UnstableConcoction"
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ],
       "unlockCondition": "Ở Cấp 8 trở lên: thắng 4 giao tranh liên tiếp và thua 3 giao tranh liên tiếp (cần cả hai)",
       "unlockConditionEn": "At Level 8+: win 4 combats in a row and lose 3 combats in a row (both required)"
@@ -3219,9 +3518,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -3271,9 +3575,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_JeweledGauntlet",
         "TFT_Item_HextechGunblade",
-        "TFT_Item_BlueBuff"
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -3323,9 +3632,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_Bloodthirster",
-        "TFT_Item_TitansResolve",
-        "TFT_Item_SteraksGage"
+        "TFT_Item_WarmogsArmor",
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -3377,9 +3691,14 @@
       "pickRate": 0,
       "tier": "D",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_SpearOfShojin",
         "TFT_Item_InfinityEdge",
-        "TFT_Item_LastWhisper",
-        "TFT_Item_GuinsoosRageblade"
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ],
       "unlockCondition": "2 trang bị trên một tướng Cổ Điển, Ngoại Đạo hoặc Xạ Thuật Sư",
       "unlockConditionEn": "2 items on a Classical, Renegade, or Trickshot champion"
@@ -3431,9 +3750,14 @@
       "pickRate": 0,
       "tier": "D",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
+        "TFT_Item_BlueBuff",
         "TFT_Item_SpearOfShojin",
-        "TFT_Item_GuinsoosRageblade"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ]
     },
     {
@@ -3480,7 +3804,16 @@
       "top4Rate": 0,
       "pickRate": 0,
       "tier": "B",
-      "recommendedItems": [],
+      "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
+      ],
       "unlockCondition": "Đổi lại 4 lần trước Vòng Đi Chợ Giai Đoạn 2",
       "unlockConditionEn": "Reroll 4 times before Stage 2 Carousel"
     },
@@ -3531,9 +3864,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -3583,9 +3921,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
+        "TFT_Item_WarmogsArmor",
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_Redemption",
-        "TFT_Item_WarmogsArmor"
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -3635,9 +3978,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_Bloodthirster",
-        "TFT_Item_TitansResolve",
-        "TFT_Item_SteraksGage"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_Deathblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_GuinsoosRageblade"
       ],
       "unlockCondition": "Yêu Cầu Cấp 9 - Kích hoạt 9 tộc/hệ không phải duy nhất trở lên",
       "unlockConditionEn": "Req. Lvl 9 - Activate 9 or more non-unique traits"
@@ -3689,9 +4037,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_BlueBuff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_ArchangelsStaff",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_AdaptiveHelm"
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_GuinsoosRageblade"
       ],
       "unlockCondition": "Yêu Cầu Cấp 10 - Tướng Collab được truyền cảm hứng 20 lần trong giao tranh người chơi",
       "unlockConditionEn": "Req. Lvl 10 - Collab champions are inspired 20 times during player combat"
@@ -3745,9 +4098,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -3797,9 +4155,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_BlueBuff"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -3849,9 +4212,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_RabadonsDeathcap"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ],
       "unlockCondition": "1 tướng thuộc mỗi bậc giá bắt đầu ở 1 ô Beach Pop",
       "unlockConditionEn": "A champion of each cost starts in a Beach Pop hex"
@@ -3903,9 +4271,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -3955,9 +4328,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_SpearOfShojin",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_StatikkShiv"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ],
       "unlockCondition": "Thu thập 900 Phấn Khích Hyperpop",
       "unlockConditionEn": "Collect 900 Hyperpop Hype"
@@ -4009,9 +4387,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
+        "TFT_Item_WarmogsArmor",
         "TFT_Item_GargoyleStoneplate",
         "TFT_Item_Redemption",
-        "TFT_Item_WarmogsArmor"
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ],
       "unlockCondition": "Kẻ địch bị Mê Hoặc 250 giây bởi tướng Cổ Điển",
       "unlockConditionEn": "Enemies spend 250 seconds Captivated by Classical"
@@ -4063,9 +4446,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ],
       "unlockCondition": "Annie 2 sao mang 1 trang bị",
       "unlockConditionEn": "2-star Annie holding 1 item"
@@ -4117,9 +4505,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_SpearOfShojin",
         "TFT_Item_InfinityEdge",
-        "TFT_Item_ThiefsGloves",
-        "TFT_Item_SpearOfShojin"
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ],
       "unlockCondition": "Đạt 5 lần hạ gục khi Hyperpop đang kích hoạt",
       "unlockConditionEn": "Get 5 kills with Hyperpop active"
@@ -4172,8 +4565,13 @@
       "tier": "S",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_Leviathan",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_HextechGunblade",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_StatikkShiv"
+        "TFT_Item_MadredsBloodrazor"
       ]
     },
     {
@@ -4223,9 +4621,14 @@
       "pickRate": 0,
       "tier": "C",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
+        "TFT_Item_BlueBuff",
         "TFT_Item_SpearOfShojin",
-        "TFT_Item_GuinsoosRageblade"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ]
     },
     {
@@ -4277,7 +4680,12 @@
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
         "TFT_Item_RunaansHurricane",
-        "TFT_Item_InfinityEdge"
+        "TFT_Item_Deathblade",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - 5 cấp sao tướng Rock hoặc Xạ Thuật Sư khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 5 unique star levels of Rock or Trickshot"
@@ -4330,8 +4738,13 @@
       "tier": "A",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
         "TFT_Item_TitansResolve",
-        "TFT_Item_SteraksGage"
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ]
     },
     {
@@ -4383,9 +4796,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
+        "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_UnstableConcoction",
-        "TFT_Item_GuardianAngel"
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ]
     },
     {
@@ -4435,9 +4853,14 @@
       "pickRate": 0,
       "tier": "S",
       "recommendedItems": [
+        "TFT_Item_UnstableConcoction",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_Morellonomicon",
-        "TFT_Item_BlueBuff"
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
       ],
       "unlockCondition": "Yêu Cầu Cấp 8 - Chỉ có 1 tướng ở 2 hàng trên của bàn đấu",
       "unlockConditionEn": "Req. Lvl 8 - Only 1 champion in the 2 front rows of the battlefield"
@@ -4487,9 +4910,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ],
       "unlockCondition": "Đồng đội gây 25000 sát thương khi có Xayah trên sân",
       "unlockConditionEn": "Allies deal 25000 damage while fielding Xayah"
@@ -4541,9 +4969,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
+        "TFT_Item_BlueBuff",
         "TFT_Item_SpearOfShojin",
-        "TFT_Item_GuinsoosRageblade"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ]
     },
     {
@@ -4594,8 +5027,13 @@
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
         "TFT_Item_TitansResolve",
-        "TFT_Item_UnstableConcoction"
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - 6 cấp sao tướng True Damage hoặc Đồ Tể khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 6 unique star levels of True Damage or Slayer champions"
@@ -4648,8 +5086,13 @@
       "tier": "B",
       "recommendedItems": [
         "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
         "TFT_Item_TitansResolve",
-        "TFT_Item_SteraksGage"
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
       ]
     },
     {
@@ -4699,9 +5142,14 @@
       "pickRate": 0,
       "tier": "B",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ]
     },
     {
@@ -4752,8 +5200,13 @@
       "tier": "D",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_Deathblade",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
         "TFT_Item_InfinityEdge",
-        "TFT_Item_RunaansHurricane"
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon"
       ]
     },
     {
@@ -4803,9 +5256,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_BlueBuff"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     },
     {
@@ -4855,9 +5313,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_GargoyleStoneplate",
         "TFT_Item_WarmogsArmor",
-        "TFT_Item_Redemption"
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
       ],
       "unlockCondition": "Yêu Cầu Cấp 7 - 5 tướng Beach Pop hoặc Dũng Sĩ khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 5 unique Beach Pop or Juggernaut champions"
@@ -4909,9 +5372,14 @@
       "pickRate": 0,
       "tier": "A",
       "recommendedItems": [
-        "TFT_Item_InfinityEdge",
+        "TFT_Item_BlueBuff",
         "TFT_Item_SpearOfShojin",
-        "TFT_Item_GuinsoosRageblade"
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
       ]
     },
     {
@@ -4964,8 +5432,13 @@
       "tier": "A",
       "recommendedItems": [
         "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_Leviathan",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_HextechGunblade",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_PowerGauntlet"
+        "TFT_Item_MadredsBloodrazor"
       ]
     },
     {
@@ -5015,9 +5488,14 @@
       "pickRate": 0,
       "tier": "D",
       "recommendedItems": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
         "TFT_Item_JeweledGauntlet",
-        "TFT_Item_SpearOfShojin",
-        "TFT_Item_StatikkShiv"
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
       ]
     }
   ],

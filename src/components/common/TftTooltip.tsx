@@ -32,6 +32,7 @@ import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
 import { traitTierFill } from '../primitives/TraitTierChip';
 import { UnlockConditionCallout } from './unlock-condition-callout';
 import { cleanTraitDescLines } from '../../lib/trait-desc-lines';
+import { gameItemSuggestions } from '../../lib/game-item-suggestions';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
 
@@ -933,11 +934,17 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
       .map((id) => itemById.get(id))
       .filter((x): x is TftItem => Boolean(x))
       .slice(0, 6);
-    const bisList = (champ.recommendedItems || [])
+    // The game's own suggestion for this champion's role (Owner 14/12/2026: "show đồ chuẩn giống trong game").
+    // The comp's build only gets its own row when it differs: it is already drawn under the portrait.
+    const suggestedList = gameItemSuggestions(champ, 3)
       .map((id) => itemById.get(id))
-      .filter((x): x is TftItem => Boolean(x))
-      .slice(0, 6);
-    const itemRow = equippedList.length > 0 ? equippedList : bisList;
+      .filter((x): x is TftItem => Boolean(x));
+    const suggestedIds = new Set(suggestedList.map((it) => it.apiName));
+    const showEquipped = equippedList.some((it) => !suggestedIds.has(it.apiName));
+    const itemRows: Array<{ key: string; label: string; list: TftItem[] }> = [
+      { key: 'game', label: tx('Suggested', 'Đồ gợi ý'), list: suggestedList },
+      ...(showEquipped ? [{ key: 'comp', label: tx('In this comp', 'Trong đội hình'), list: equippedList }] : []),
+    ].filter((row) => row.list.length > 0);
 
     const st = champ.stats;
     const abilityIcon = champ.ability?.icon;
@@ -1028,20 +1035,22 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
           </div>
         )}
 
-        {itemRow.length > 0 && (
-          <div className="px-3.5 pt-3 pb-3 flex items-center gap-2">
-            <span className="text-[11px] text-[#8B919C] shrink-0">
-              {equippedList.length > 0 ? tx('Build in this comp', 'Đồ trong đội hình') : tx('Best items', 'Nên cầm')}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {itemRow.map((it, idx) => (
-                <ItemTooltipTrigger key={`${it.apiName}-${idx}`} itemId={it.apiName}>
-                  <span className="block w-7 h-7 rounded-[5px] overflow-hidden bg-[#0F1218] cursor-help shrink-0" aria-label={locName(it)}>
-                    <SafeSquareImg src={it.icon} alt={locName(it)} fallback={null} />
-                  </span>
-                </ItemTooltipTrigger>
-              ))}
-            </div>
+        {itemRows.length > 0 && (
+          <div className="px-3.5 pt-3 pb-3 flex flex-col gap-2">
+            {itemRows.map((row) => (
+              <div key={row.key} className="flex items-center gap-2">
+                <span className="w-[88px] text-[11px] text-[#8B919C] shrink-0">{row.label}</span>
+                <div className="flex items-center gap-1.5">
+                  {row.list.map((it, idx) => (
+                    <ItemTooltipTrigger key={`${it.apiName}-${idx}`} itemId={it.apiName}>
+                      <span className="block w-7 h-7 rounded-[5px] overflow-hidden bg-[#0F1218] cursor-help shrink-0" aria-label={locName(it)}>
+                        <SafeSquareImg src={it.icon} alt={locName(it)} fallback={null} />
+                      </span>
+                    </ItemTooltipTrigger>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

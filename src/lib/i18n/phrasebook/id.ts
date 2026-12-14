@@ -2008,5 +2008,9 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "Set arsip (rekaman, tidak diperbarui lagi)",
   "Bag fit": "Cocok dengan item",
   "Comps, items and augments for the current patch.": "Comp, item, dan augment untuk patch saat ini.",
-  "TFT stats for the current patch.": "Statistik TFT untuk patch saat ini."
+  "TFT stats for the current patch.": "Statistik TFT untuk patch saat ini.",
+  "Suggested": "Disarankan",
+  "In this comp": "Di komposisi ini",
+  "Suggested in game · {role}": "Saran dalam game · {role}",
+  "Suggested in game": "Saran dalam game"
 };

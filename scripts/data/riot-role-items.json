@@ -1,0 +1,345 @@
+{
+  "source": "CommunityDragon latest game/data/maps/shipping/map22/map22.bin.json (TFTCharacterRoleData.items)",
+  "clientVersion": "16.24.8469498+branch.releases-16-24.content.release",
+  "fetchedAt": "2026-12-14",
+  "roles": {
+    "ADCasterMana": {
+      "revamped": null,
+      "items": [
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_LastWhisper"
+      ]
+    },
+    "HFighter": {
+      "revamped": "HFighter",
+      "items": [
+        "TFT_Item_Bloodthirster",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_HextechGunblade"
+      ]
+    },
+    "ADReaper": {
+      "revamped": "ADAssassin",
+      "items": [
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_Bloodthirster"
+      ]
+    },
+    "APSpecialist": {
+      "revamped": "APSpecialist",
+      "items": [
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_GuinsoosRageblade"
+      ]
+    },
+    "ADCaster": {
+      "revamped": "ADCaster",
+      "items": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
+      ]
+    },
+    "APTank": {
+      "revamped": "APTank",
+      "items": [
+        "TFT_Item_WarmogsArmor",
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
+      ]
+    },
+    "APCaster": {
+      "revamped": "APCaster",
+      "items": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_Leviathan"
+      ]
+    },
+    "ADCarry": {
+      "revamped": "ADMarksman",
+      "items": [
+        "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_Deathblade",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon"
+      ]
+    },
+    "APReaper": {
+      "revamped": "APAssassin",
+      "items": [
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
+      ]
+    },
+    "APFighter": {
+      "revamped": "APFighter",
+      "items": [
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_IonicSpark",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_Bloodthirster"
+      ]
+    },
+    "HTank": {
+      "revamped": "HTank",
+      "items": [
+        "TFT_Item_WarmogsArmor",
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart",
+        "TFT_Item_TitansResolve"
+      ]
+    },
+    "ADFighter": {
+      "revamped": "ADFighter",
+      "items": [
+        "TFT_Item_Bloodthirster",
+        "TFT_Item_SteraksGage",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_LastWhisper"
+      ]
+    },
+    "ADCasterFormSwapper": {
+      "revamped": "ADCaster",
+      "items": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet"
+      ]
+    },
+    "APCarryNoCast": {
+      "revamped": null,
+      "items": [
+        "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_HextechGunblade"
+      ]
+    },
+    "APCasterSoraka7_5": {
+      "revamped": "APCaster",
+      "items": [
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_Leviathan",
+        "TFT_Item_BlueBuff",
+        "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_Quicksilver"
+      ]
+    },
+    "HCaster": {
+      "revamped": "HCaster",
+      "items": [
+        "TFT_Item_BlueBuff",
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_AdaptiveHelm",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_JeweledGauntlet"
+      ]
+    },
+    "ADCarryCrit": {
+      "revamped": null,
+      "items": [
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_Deathblade",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_UnstableConcoction"
+      ]
+    },
+    "APCasterViktorS13": {
+      "revamped": null,
+      "items": [
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_Deathblade",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_Morellonomicon",
+        "TFT_Item_ArchangelsStaff"
+      ]
+    },
+    "APCasterHighMana": {
+      "revamped": null,
+      "items": [
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_Leviathan",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_AdaptiveHelm"
+      ]
+    },
+    "APCarry": {
+      "revamped": "APMarksman",
+      "items": [
+        "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_Leviathan",
+        "TFT_Item_StatikkShiv",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_MadredsBloodrazor"
+      ]
+    },
+    "ADSpecialist": {
+      "revamped": "ADSpecialist",
+      "items": [
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_LastWhisper",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_Deathblade",
+        "TFT_Item_RunaansHurricane",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_GuinsoosRageblade"
+      ]
+    },
+    "APCarryHighMana": {
+      "revamped": null,
+      "items": [
+        "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_JeweledGauntlet",
+        "TFT_Item_ArchangelsStaff",
+        "TFT_Item_RabadonsDeathcap",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_SpearOfShojin",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_AdaptiveHelm"
+      ]
+    },
+    "HReaper": {
+      "revamped": "HReaper",
+      "items": [
+        "TFT_Item_Bloodthirster",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_InfinityEdge"
+      ]
+    },
+    "HCarry": {
+      "revamped": "HCarry",
+      "items": [
+        "TFT_Item_GuinsoosRageblade",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_RapidFireCannon",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_HextechGunblade",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_InfinityEdge",
+        "TFT_Item_SpearOfShojin"
+      ]
+    },
+    "HSpecialist": {
+      "revamped": "HSpecialist",
+      "items": [
+        "TFT_Item_Bloodthirster",
+        "TFT_Item_TitansResolve",
+        "TFT_Item_UnstableConcoction",
+        "TFT_Item_GuardianAngel",
+        "TFT_Item_Quicksilver",
+        "TFT_Item_MadredsBloodrazor",
+        "TFT_Item_PowerGauntlet",
+        "TFT_Item_HextechGunblade"
+      ]
+    },
+    "ADTank": {
+      "revamped": "ADTank",
+      "items": [
+        "TFT_Item_WarmogsArmor",
+        "TFT_Item_GargoyleStoneplate",
+        "TFT_Item_Redemption",
+        "TFT_Item_SpectralGauntlet",
+        "TFT_Item_DragonsClaw",
+        "TFT_Item_BrambleVest",
+        "TFT_Item_RedBuff",
+        "TFT_Item_FrozenHeart"
+      ]
+    }
+  }
+}

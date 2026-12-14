@@ -2008,5 +2008,9 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "已封存賽季(快照,不再更新)",
   "Bag fit": "符合手上裝備",
   "Comps, items and augments for the current patch.": "目前版本的陣容、裝備與強化符文。",
-  "TFT stats for the current patch.": "目前版本的聯盟戰棋數據。"
+  "TFT stats for the current patch.": "目前版本的聯盟戰棋數據。",
+  "Suggested": "推薦裝備",
+  "In this comp": "此陣容中",
+  "Suggested in game · {role}": "遊戲內推薦 · {role}",
+  "Suggested in game": "遊戲內推薦"
 };

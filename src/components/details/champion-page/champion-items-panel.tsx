@@ -1,12 +1,14 @@
 /**
  * "Trang bị": the core build (with its recipe) and flex items.
+ * Core = the game's suggestion for the champion's role (Owner 14/12/2026: "đồ chuẩn giống trong game"); match numbers
+ * sit next to an item only when enough boards held it, else a 1-cost's 20-game items read as a verdict.
  * Flex = the champion's own items that beat its average AND were held in enough games. No role-wide pool any more:
  * pooled over every tank it put Infinity Edge on Annie (10/12/2026). Thin sample → no flex list, never a guess.
- * While the item request is in flight the section shows placeholders, not the shared static build.
  * Numbers are ours only; no counts.
  */
 import React, { useMemo } from 'react';
 import { itemById } from '../../../data/gameData';
+import { UTILITY_ITEM_IDS } from '../../../lib/game-item-suggestions';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
 import type { UnitItemInsight } from '../../../lib/stats/insights-types';
@@ -29,14 +31,6 @@ const FLEX_SHOWN = 6;
  */
 const FLEX_MIN_PICK_RATE = 2;
 const FLEX_MIN_GAMES = 30;
-
-const PlaceholderRows: React.FC<{ rows: number }> = ({ rows }) => (
-  <div className="flex flex-col gap-1" aria-hidden="true">
-    {Array.from({ length: rows }, (_, i) => (
-      <div key={i} className="h-[36px] animate-pulse rounded-[8px] bg-[#1B1F27]" />
-    ))}
-  </div>
-);
 
 /**
  * "Hạng TB 4.12 · Top 4 49.7%": the champion's average place in games it held the item, green when better than
@@ -114,30 +108,29 @@ const SubHead: React.FC<{ tag: string; note: string }> = ({ tag, note }) => (
 export const ChampionItemsPanel: React.FC<{
   champ: Champion;
   coreItems: string[];
-  /** The item request is still in flight. */
-  loading: boolean;
   liveItems: UnitItemInsight | null;
   /** The champion's games in the same server/rank (the units table), to turn pick rates into a game count. */
   unitGames?: number;
-}> = ({ champ, coreItems, loading, liveItems, unitGames }) => {
-  const { locName } = useLanguage();
+}> = ({ champ, coreItems, liveItems, unitGames }) => {
+  const { lang, locName } = useLanguage();
+  const roleLabel = (lang === 'vi' ? champ.roleLabel : champ.roleLabelEn) || champ.roleLabelEn || '';
   const core = useMemo(() => coreItems.slice(0, 3), [coreItems]);
 
-  const fromMatches = (liveItems?.items.length ?? 0) > 0;
-
   const { flex, numbersFor } = useMemo(() => {
-    const own = new Map((liveItems?.items ?? []).map((i) => [i.id, i]));
-    // "Good" means it beats the champion's own average on a real sample: items that place worse, or that only a
-    // handful of boards held, never make the flex list.
-    // Emblems add a trait, they are not an item for this champion (Định 08/12/2026), so they never show here.
-    const isFlex = (i: { id: string; placeDelta: number; pickRate: number }) => {
+    // A real sample: enough of the champion's boards held the item. Below it there are no numbers and no flex pick.
+    const enough = (i: { pickRate: number }) =>
+      i.pickRate >= FLEX_MIN_PICK_RATE && (!unitGames || (i.pickRate / 100) * unitGames >= FLEX_MIN_GAMES);
+    const sampled = (liveItems?.items ?? []).filter(enough);
+    const own = new Map(sampled.map((i) => [i.id, i]));
+    // "Good" means it beats the champion's own average. Emblems add a trait (Định 08/12/2026) and Tactician's items
+    // add a unit or slot: neither is an item for this champion, so they never show here.
+    const isFlex = (i: { id: string; placeDelta: number }) => {
       const it = itemById.get(i.id);
-      if (!it || it.category === 'emblem' || core.includes(i.id) || i.placeDelta >= 0) return false;
-      if (i.pickRate < FLEX_MIN_PICK_RATE) return false;
-      return !unitGames || (i.pickRate / 100) * unitGames >= FLEX_MIN_GAMES;
+      if (!it || it.category === 'emblem' || UTILITY_ITEM_IDS.has(i.id)) return false;
+      return !core.includes(i.id) && i.placeDelta < 0;
     };
     return {
-      flex: (liveItems?.items ?? [])
+      flex: sampled
         .filter(isFlex)
         .sort((a, b) => a.placeDelta - b.placeDelta)
         .slice(0, FLEX_SHOWN)
@@ -146,21 +139,9 @@ export const ChampionItemsPanel: React.FC<{
     };
   }, [liveItems, core, unitGames]);
 
-  if (loading) {
-    return (
-      <GameSection title={tx('Items', 'Trang bị')}>
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-          <div className="min-w-0">
-            <SubHead tag={tx('Core', 'Chuẩn')} note={tx('Loading match stats…', 'Đang tải số trận…')} />
-            <PlaceholderRows rows={3} />
-          </div>
-        </div>
-      </GameSection>
-    );
-  }
-
   if (core.length === 0 && flex.length === 0) return null;
-  const baseAvg = fromMatches && liveItems?.avgPlace ? liveItems.avgPlace : undefined;
+  const baseAvg = liveItems?.avgPlace || undefined;
+  const anyNumbers = flex.length > 0 || core.some((id) => numbersFor(id));
 
   return (
     <GameSection title={tx('Items', 'Trang bị')}>
@@ -169,7 +150,11 @@ export const ChampionItemsPanel: React.FC<{
           <div className="min-w-0">
             <SubHead
               tag={tx('Core', 'Chuẩn')}
-              note={fromMatches ? tx('Most built', 'Hay lên nhất') : tx('General suggestion · no match stats yet', 'Gợi ý chung · chưa có số trận')}
+              note={
+                roleLabel
+                  ? tx('Suggested in game · {role}', 'Gợi ý trong game · {role}', { role: roleLabel })
+                  : tx('Suggested in game', 'Gợi ý trong game')
+              }
             />
             <div className="flex flex-col gap-1">
               {core.map((id) => (
@@ -192,7 +177,7 @@ export const ChampionItemsPanel: React.FC<{
           </div>
         )}
       </div>
-      {baseAvg ? (
+      {baseAvg && anyNumbers ? (
         <p className="mt-2 text-[12px] text-[#8B919C]">
           {tx(
             '{name} overall: avg place {avg}. Green = better with the item, red = worse.',
