@@ -128,6 +128,23 @@ test('level boards: share and avg place per final level, exact lineups with ≥3
   assert.equal(out.find((l) => l.level === 9)!.variants.length, 0);
 });
 
+test('early levels 5–6: real boards listed from 2% of the comp and 10 boards; below level 5 never (Jax reroll, 15/12)', () => {
+  const b = (level: number, placement: number, ids: string[]) => ({ level, placement, units: ids.map((champId) => ({ champId, stars: 2 })) });
+  const jax6 = ['Kennen', 'Nasus', 'Jax', 'Lillia', 'Seraphine', 'KSante'];
+  const boards = [
+    ...Array.from({ length: 13 }, () => b(6, 7, jax6)), // 13% end at level 6
+    ...Array.from({ length: 4 }, () => b(5, 8, jax6.slice(0, 5))), // 4 boards at level 5: too few
+    ...Array.from({ length: 3 }, () => b(4, 8, jax6.slice(0, 4))), // below level 5: never
+    ...Array.from({ length: 80 }, () => b(8, 4, [...jax6, 'Leona', 'Vi'])),
+  ];
+  const out = computeLevelBoards(boards);
+  assert.deepEqual(out.map((l) => l.level), [6, 8]);
+  const lv6 = out[0];
+  assert.equal(lv6.share, 13);
+  assert.equal(lv6.avgPlace, 7);
+  assert.deepEqual(lv6.variants[0].units.slice().sort(), jax6.slice().sort());
+});
+
 test('a late 5-cost carry with spread builds keeps its items (Jhin comp Vladimir, 08/12/2026)', () => {
   // 300 boards, itemized on 130 of them; no single 3-item build is common, Morellonomicon is on most builds
   const vlad: ObservedUnitStats = {

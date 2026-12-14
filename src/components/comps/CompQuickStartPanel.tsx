@@ -85,8 +85,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
   };
 
-  // Only levels with boards from real games. No "Đầu trận" tab: its level 4–7 rows were guessed from the final
-  // board (13/12/2026, Định: "Cấp 5 có các tướng 4 vàng ????, nếu không có thông tin thì bỏ phần này đi")
+  // Only levels with boards from real games, levels 5–6 included when enough games end there (level-boards.ts).
+  // No guessed "Đầu trận" rows: those were built from the final board (13/12/2026, Định: "Cấp 5 có các tướng 4
+  // vàng ????, nếu không có thông tin thì bỏ phần này đi"); 15/12 the early tabs came back from real boards only.
   const tabs = useMemo(
     () =>
       levels.length > 0
@@ -174,6 +175,16 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           })}
         </div>
 
+        {/* Early levels (5–6) are real boards of games that ended there (owner 15/12/2026: "bàn cờ thật cấp 5–7"):
+            what players had on the board at that level, not a recommended board */}
+        {Number(tab) <= 6 && comp.levelBoards?.some((l) => l.level === Number(tab)) && (
+          <p className="text-[12px] leading-snug text-[#8B919C]">
+            {tx(
+              'Real boards of games that ended at this level: what players had on board here, not a board to aim for.',
+              'Bàn cờ thật của các ván kết thúc ở cấp này: người chơi thường có gì ở cấp đó, không phải đội hình nên hướng tới.'
+            )}
+          </p>
+        )}
         <motion.div
           key={tab}
           className="space-y-1"

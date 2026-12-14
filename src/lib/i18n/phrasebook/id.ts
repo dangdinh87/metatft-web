@@ -2012,5 +2012,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested": "Disarankan",
   "In this comp": "Di komposisi ini",
   "Suggested in game · {role}": "Saran dalam game · {role}",
-  "Suggested in game": "Saran dalam game"
+  "Suggested in game": "Saran dalam game",
+  "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "Papan asli dari game yang berakhir di level ini: apa yang biasanya dimiliki pemain di level ini, bukan papan yang harus dituju."
 };

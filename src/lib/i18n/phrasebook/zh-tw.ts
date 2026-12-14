@@ -2012,5 +2012,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested": "推薦裝備",
   "In this comp": "此陣容中",
   "Suggested in game · {role}": "遊戲內推薦 · {role}",
-  "Suggested in game": "遊戲內推薦"
+  "Suggested in game": "遊戲內推薦",
+  "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "在此等級結束的對局的實際棋盤：玩家在此等級通常擁有的配置，不是應追求的陣容。"
 };

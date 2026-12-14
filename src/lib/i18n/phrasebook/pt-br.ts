@@ -2012,5 +2012,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested": "Sugeridos",
   "In this comp": "Nesta comp",
   "Suggested in game · {role}": "Sugeridos no jogo · {role}",
-  "Suggested in game": "Sugeridos no jogo"
+  "Suggested in game": "Sugeridos no jogo",
+  "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "Tabuleiros reais de partidas que terminaram neste nível: o que os jogadores tinham aqui, não um tabuleiro a buscar."
 };

@@ -2012,5 +2012,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested": "추천 아이템",
   "In this comp": "이 조합에서",
   "Suggested in game · {role}": "게임 추천 · {role}",
-  "Suggested in game": "게임 추천"
+  "Suggested in game": "게임 추천",
+  "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "이 레벨에서 끝난 게임의 실제 보드: 이 레벨에서 보통 무엇을 갖고 있었는지이며, 목표로 할 보드는 아닙니다."
 };

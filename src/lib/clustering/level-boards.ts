@@ -40,6 +40,15 @@ export interface LevelBoardInput {
 
 /** A level is listed once this share of the comp's boards end there */
 export const MIN_LEVEL_SHARE = 5;
+/**
+ * Early levels (5–6): real boards of games that ended there, listed from a smaller share but never on a handful.
+ * Owner 15/12/2026 ("bàn cờ thật cấp 5–7"): the guessed "Đầu trận" rows went on 13/12; these are boards players
+ * really had. On 19k stored boards reroll comps end at 6 on ~13% (Jax, K/DA Neeko); fast comps almost never do
+ * (their early deaths don't look like the comp), so they get no early tab rather than a made-up one.
+ */
+export const EARLY_MIN_LEVEL = 5;
+export const MIN_EARLY_LEVEL_SHARE = 2;
+export const MIN_EARLY_LEVEL_GAMES = 10;
 /** A lineup needs this many boards before it is shown as a variant with its own avg place */
 export const MIN_VARIANT_GAMES = 3;
 export const MAX_VARIANTS_PER_LEVEL = 2;
@@ -58,8 +67,8 @@ export function computeLevelBoards(
   if (boards.length === 0) return [];
   const byLevel = new Map<number, LevelBoardInput[]>();
   for (const b of boards) {
-    // Level 4–6 boards are games that died early, not a way to play the comp
-    if (b.level < 7) continue;
+    // Below level 5 a board is too thin to tell anything about the comp
+    if (b.level < EARLY_MIN_LEVEL) continue;
     const lv = Math.min(10, b.level);
     const arr = byLevel.get(lv) ?? [];
     arr.push(b);
@@ -69,7 +78,7 @@ export function computeLevelBoards(
   const out: LevelBoardStat[] = [];
   for (const [level, list] of byLevel) {
     const share = (list.length / boards.length) * 100;
-    if (share < MIN_LEVEL_SHARE) continue;
+    if (level < 7 ? share < MIN_EARLY_LEVEL_SHARE || list.length < MIN_EARLY_LEVEL_GAMES : share < MIN_LEVEL_SHARE) continue;
 
     // Unit frequency at this level orders each lineup (most played first) and breaks ties
     const freq = new Map<string, number>();
