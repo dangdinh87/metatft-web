@@ -629,6 +629,19 @@ export async function replaceRegionMetaClusters(
   ]);
 }
 
+/**
+ * When the stored tier list of (region, bracket) was last written (ms, 0 if none): one primary-key read of
+ * its packed row. The rebuild scheduler checks it before calling a rebuild "cut off", since its own state can
+ * miss a finished rebuild (two cron runs of one tick overwrote each other's state on 15/12/2026).
+ */
+export async function getMetaClustersWrittenAt(db: DbAdapter, region: string, bracket: string): Promise<number> {
+  const row = await db.queryFirst<{ updated_at: number }>(
+    'SELECT updated_at FROM meta_clusters_by_rank WHERE region = ? AND bracket = ? AND cluster_id = ? LIMIT 1',
+    [region, bracket, PACKED_ID]
+  );
+  return Number(row?.updated_at) || 0;
+}
+
 export async function getRegionMetaClusters(
   db: DbAdapter,
   region: string,

@@ -40,7 +40,7 @@ import {
 import { foldNewMatchesIntoDayStats } from '../src/lib/stats/comp-day-aggregates';
 import { foldNewMatchesIntoDetails } from '../src/lib/stats/comp-day-details';
 import { captureTierSnapshot, readTierChangeLog } from '../src/lib/stats/tier-history';
-import { crawlBudgetsForTick, pruneOldMatches, readBracketBuiltAt, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
+import { claimCronTick, crawlBudgetsForTick, pruneOldMatches, readBracketBuiltAt, recordCrawledMatches, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
 import { createD1Adapter, type D1DatabaseLike } from '../src/lib/db/d1Adapter';
 import { readOffbeatLikeCounts, setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import { readApiSnapshotStrict, type ApiSnapshot } from '../src/lib/db/api-snapshots';
@@ -1801,11 +1801,22 @@ export default {
     // patch, and every patch notes watch is ~25 requests to Riot's site (~18k/month hourly vs ~108k
     // every 10 minutes). A new post or mid-patch shows up within the hour.
     const newsTick = tickSlot % NEWS_EVERY_TICKS === 0;
-    // News runs on its own promise: a slow or dead match crawl must not delay new articles
-    if (newsTick) ctx.waitUntil(runNewsCron(env, now));
-    ctx.waitUntil(runCrawlTick(env, now));
-    // Rank history + channel posts: independent of the crawl, and a failure here never reaches it
-    ctx.waitUntil(runCronExtras(env, now, slowTick));
+    // A second delivery of the same tick does nothing (claimCronTick: two runs of 00:10 on 15/12/2026)
+    ctx.waitUntil(
+      claimCronTick(createD1Adapter(env.DB), tickSlot).then(async (first) => {
+        if (!first) {
+          console.warn('[cron] tick', tickSlot, 'already running: duplicate delivery skipped');
+          return;
+        }
+        // News runs on its own promise: a slow or dead match crawl must not delay new articles.
+        // Rank history + channel posts: independent of the crawl, and a failure here never reaches it
+        await Promise.allSettled([
+          newsTick ? runNewsCron(env, now) : null,
+          runCrawlTick(env, now),
+          runCronExtras(env, now, slowTick),
+        ]);
+      })
+    );
   },
 };
 

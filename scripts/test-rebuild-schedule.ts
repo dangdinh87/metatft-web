@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
+import { claimCronTick, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
+import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
 import type { DbAdapter } from '../src/lib/db/adapter';
 
 /** In-memory api_snapshots: the only table runRebuildSchedule touches */
@@ -261,4 +262,52 @@ test('no rank bracket starts once the tick has run past its time budget; default
   const saved = JSON.parse(db.snap.get('rebuild-state')!);
   assert.equal(saved['VN2|GOLD'], now - 5 * HOUR, 'skipped bracket keeps its old time, so it goes first next tick');
   assert.ok(!('start:VN2|GOLD' in saved));
+});
+
+test('two runs of one cron tick: only the first claims it (Cloudflare ran 00:10 twice on 15/12)', async () => {
+  const db = new NodeSqliteAdapter(':memory:');
+  await db.ensureInitialized();
+  const [a, b] = await Promise.all([claimCronTick(db, 500), claimCronTick(db, 500)]);
+  assert.deepEqual([a, b].sort(), [false, true]);
+  assert.equal(await claimCronTick(db, 500), false, 'a late duplicate is skipped too');
+  assert.equal(await claimCronTick(db, 501), true, 'the next tick runs');
+  assert.equal(await claimCronTick(db, 499), false, 'an older slot never runs after a newer one');
+});
+
+test('a rebuild whose tier list was written is not reported cut off (KR|ALL 15/12 00:34)', async () => {
+  const now = 100 * HOUR;
+  const started = now - 20 * 60_000;
+  // A second run of the tick left `start:KR|ALL` behind, although KR's list was written 3 min after it began
+  const db = fakeDb({ 'rebuild-state': { 'KR|ALL': started - HOUR, 'start:KR|ALL': started, 'VN2|ALL': started } });
+  const writtenAt = async (region: string) => (region === 'KR' ? started + 3 * 60_000 : 0);
+  const r = await runRebuildSchedule(db, ['VN2', 'KR'] as never[], now, async () => undefined, { ...fast, writtenAt });
+  assert.ok(!r.failed.some((f) => /cut off/.test(f)), r.failed.join('; '));
+  const state = JSON.parse(db.snap.get('rebuild-state')!);
+  assert.equal(state['start:KR|ALL'], undefined);
+  assert.equal(state['err:KR|ALL'], undefined);
+  assert.equal(state['KR|ALL'], started);
+
+  // Not written: still a cut-off, held back for hours
+  const db2 = fakeDb({ 'rebuild-state': { 'KR|ALL': started - HOUR, 'start:KR|ALL': started } });
+  const r2 = await runRebuildSchedule(db2, ['KR'] as never[], now, async () => undefined, { ...fast, writtenAt: async () => started - HOUR });
+  assert.ok(r2.failed.some((f) => /KR\|ALL: cut off/.test(f)));
+});
+
+test('a key already marked cut off heals once its tier list turns out written', async () => {
+  const now = 100 * HOUR;
+  const fail = now - 30 * 60_000;
+  const msg = 'cut off mid-rebuild (Worker stopped: time or query limit)';
+  const db = fakeDb({
+    'rebuild-state': { 'KR|ALL': fail - HOUR, 'fail:KR|ALL': fail, 'fails:KR|ALL': 1, 'since:KR|ALL': fail, 'retry:KR|ALL': 6 * HOUR, 'err:KR|ALL': msg },
+  });
+  const calls: string[] = [];
+  const r = await runRebuildSchedule(db, ['KR'] as never[], now, async (region, bracket) => void calls.push(`${region}|${bracket}`), {
+    ...fast,
+    writtenAt: async () => fail + 3 * 60_000,
+  });
+  const state = JSON.parse(db.snap.get('rebuild-state')!);
+  assert.equal(state['err:KR|ALL'], undefined);
+  assert.equal(state['KR|ALL'], fail);
+  assert.ok(!calls.includes('KR|ALL'), 'built 30 min ago: not due yet');
+  assert.ok(!r.stale.some((s) => s.startsWith('KR|ALL')));
 });

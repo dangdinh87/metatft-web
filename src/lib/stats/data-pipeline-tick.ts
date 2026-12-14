@@ -11,7 +11,7 @@
  * - Retention: a match's raw Riot payload is cleared after RAW_KEEP_DAYS and the match itself deleted
  *   after RETENTION_DAYS (pruneOldMatches), keeping D1 well under its 5 GB allowance. Tier-list totals live on in comp_day_stats.
  */
-import { getMatchBoards, type DbAdapter, type DbStatement } from '../db/adapter';
+import { getMatchBoards, getMetaClustersWrittenAt, type DbAdapter, type DbStatement } from '../db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
 import { DEFAULT_RANK_BRACKET, RANK_BRACKETS, type RankBracket } from '../rank-brackets';
 import type { RegionCode, StatsRegion } from '../../types/tft';
@@ -100,6 +100,7 @@ export const STUCK_REBUILD_MS = 24 * 3_600_000;
  */
 const CUT_OFF_AFTER_MS = 20 * 60_000;
 const KILLED_RETRY_MS = 6 * 3_600_000;
+const CUT_OFF_MESSAGE = 'cut off mid-rebuild (Worker stopped: time or query limit)';
 /** A default tier list older than this is reported to the owner (cron alert) */
 export const STALE_DEFAULT_REBUILD_MS = 3 * 3_600_000;
 
@@ -137,7 +138,12 @@ export async function runRebuildSchedule(
   regions: readonly StatsRegion[],
   nowMs: number,
   rebuild: (region: StatsRegion, bracket: RankBracket) => Promise<unknown>,
-  opts: { sleep?: (ms: number) => Promise<void>; bracketBudgetMs?: number } = {}
+  opts: {
+    sleep?: (ms: number) => Promise<void>;
+    bracketBudgetMs?: number;
+    /** When the stored tier list was last written (ms, 0 if unknown): default reads meta_clusters_by_rank */
+    writtenAt?: (region: StatsRegion, bracket: RankBracket) => Promise<number>;
+  } = {}
 ): Promise<{
   done: string[];
   failed: string[];
@@ -175,6 +181,21 @@ export async function runRebuildSchedule(
     state[`err:${key}`] = message.slice(0, 200);
   };
 
+  // The state can say "started, never finished" for a rebuild that did finish: Cloudflare ran the 00:10 tick
+  // twice on 15/12/2026, both runs saved their own copy of this state, and the copy left `start:KR|ALL`
+  // behind although KR's tier list was written at 00:13 — reported as cut off, held back 6 h. The stored
+  // tier list's own write time settles it (one primary-key read, only for such keys).
+  const writtenAt = opts.writtenAt ?? ((region: StatsRegion, bracket: RankBracket) => getMetaClustersWrittenAt(db, region, bracket));
+  const writtenSince = async (key: string, since: number) => {
+    const [region, bracket] = key.split('|') as [StatsRegion, RankBracket];
+    const at = await writtenAt(region, bracket).catch(() => 0);
+    return at >= since;
+  };
+  const markBuilt = (key: string, at: number) => {
+    state[key] = Math.max(num(key), at);
+    for (const f of ['fail', 'err', 'retry', 'fails', 'since']) delete state[`${f}:${key}`];
+  };
+  let changed = false;
   // Rebuilds a previous tick started and never finished were cut off with the Worker: record them as
   // failed (with a long wait) instead of starting them again first thing and losing the tick the same way
   for (const k of Object.keys(state)) {
@@ -183,10 +204,26 @@ export async function runRebuildSchedule(
     const started = num(k);
     if (num(key) >= started) {
       delete state[k];
+      changed = true;
     } else if (nowMs - started >= CUT_OFF_AFTER_MS) {
       delete state[k];
-      recordFailure(key, started, 'cut off mid-rebuild (Worker stopped: time or query limit)', KILLED_RETRY_MS);
+      changed = true;
+      if (await writtenSince(key, started)) {
+        markBuilt(key, started);
+        continue;
+      }
+      recordFailure(key, started, CUT_OFF_MESSAGE, KILLED_RETRY_MS);
       failed.push(`${key}: ${state[`err:${key}`]}`);
+    }
+  }
+  // A key already marked cut off whose tier list was written after all (the state before this check existed)
+  for (const k of Object.keys(state)) {
+    if (!k.startsWith('err:') || state[k] !== CUT_OFF_MESSAGE) continue;
+    const key = k.slice('err:'.length);
+    const at = num(`fail:${key}`);
+    if (at > 0 && (await writtenSince(key, at))) {
+      markBuilt(key, at);
+      changed = true;
     }
   }
   const retryAfter = (key: string) => (typeof state[`retry:${key}`] === 'number' ? (state[`retry:${key}`] as number) : FAILED_REBUILD_RETRY_MS);
@@ -215,7 +252,7 @@ export async function runRebuildSchedule(
       return false;
     }
   };
-  if (failed.length > 0 && !(await save())) return { done, failed, stale: [] };
+  if (changed && !(await save())) return { done, failed, stale: [] };
 
   // Oldest first, except a key that has never been built and keeps failing: its age is "since 1970", so it
   // headed every tick and held a slot the others needed. It now only takes a slot no other key wants.
@@ -372,4 +409,27 @@ export async function pruneOldMatches(db: DbAdapter, nowMs: number): Promise<{ r
     if (old.length < DELETE_BATCH) break;
   }
   return { rawCleared: raw.changes, deleted };
+}
+
+const CRON_TICK_CLAIM_KEY = 'cron-tick';
+
+/**
+ * True for the first run of a cron tick, false for a second one. Cloudflare delivers a cron at least once:
+ * on 15/12/2026 it ran the 00:10 tick twice at the same second. Both runs crawled, folded and rebuilt
+ * the same lists, and both saved their own copy of the rebuild state, so one copy erased the other's
+ * work (a finished rebuild was then reported as cut off). One conditional upsert decides atomically: it
+ * changes the row only when the stored slot is older. If the claim itself fails, the tick runs anyway.
+ */
+export async function claimCronTick(db: DbAdapter, tickSlot: number, nowMs = Date.now()): Promise<boolean> {
+  try {
+    const { changes } = await db.execute(
+      `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json, updated_at = excluded.updated_at
+       WHERE CAST(api_snapshots.body_json AS INTEGER) < CAST(excluded.body_json AS INTEGER)`,
+      [CRON_TICK_CLAIM_KEY, String(tickSlot), nowMs]
+    );
+    return changes > 0;
+  } catch {
+    return true;
+  }
 }
