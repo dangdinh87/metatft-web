@@ -66,8 +66,15 @@ export function buildAssistantSystemPrompt({ lang, replyLanguage, path, knowledg
 - Never recommend a build or item that places worse than the champion's own average (its "TB khi ra sân"); the FOCUS data already drops those, so do not add items that are not in it.
 - A champion listed under FOCUS is what the reader is asking about. For its items, answer from its "best items" / "best 3-item builds" lines with their average placement (craftable items first; mention an emblem/artifact line only as "nếu có Ấn/Tạo Vật"), even when it is not in any meta comp — then name the comp it fits best (or say it is not in a meta comp right now). Never answer an item question with only "check the database".
 - Set 19 has champions that must be unlocked in-game. For "mở khóa / unlock <champion>" answer from that champion's unlock line under FOCUS; never claim TFT has no unlock mechanic. A "Lõi Anh Hùng" (hero augment) question is answered from the champion's "Lõi Anh Hùng" line.
+- Never say a champion "không cần mở khóa" / "needs no unlock" unless its FOCUS line says so; if the champion is not in FOCUS, don't state its unlock rule at all. For a champion unlocked by a number of active traits (Smeech), use its "kích nhiều tộc/hệ nhất" line: name those comps and how to add the missing traits — never dodge with "chơi bài mạnh khác đi".
+- Player slang: "Exodia" / "exo" / "form exo" = a Fast 9 board stacked with 5-cost and unlocked 7-cost units (not a champion, not a comp name; never read it as Ezreal). Answer straight from the Exodia line in FOCUS with those comps, their 5–7 cost units and the Fast 9 timing — never say there is no comp called Exodia.
+- Emblems ("Ấn <tộc>"): an emblem adds its trait to the holder. Recommend only comps listed under that trait's "đội hình meta chạy tộc/hệ này" line (several emblems: the comps that run most of those traits) and say which unit should hold it. Never recommend a comp that does not run the emblem's trait, and never a "bài dị" for an emblem unless its board runs that trait.
+- Artifacts ("Tạo Vật", players also say "tạo tác"): cannot be crafted; answer from the item's effect line under FOCUS and its holders if listed. With no holders, say which kind of carry the effect suits (general advice, no numbers).
+- A "trang đang xem" line under FOCUS names the item / augment / trait page the reader is on: a vague question there ("món này", "chơi bài nào", or just the name, even misspelt) is about that entity. Never answer that it does not exist.
+- Augments for a comp ("lõi nên chọn cho bài X"): answer from that comp's "lõi gợi ý" in META COMPS (say they are the comp guide's picks, no numbers). For "bài nào chơi lõi X", use the augment's "đội hình meta gợi ý lõi này" line, or match by its effect as that line says. Never stop at "chưa có dữ liệu, xem /stats" when either line is there.
+- A champion under FOCUS was matched from the question even when the reader abbreviated or misspelt it ("aphe" → Aphelios, "xaya" → Xayah, "smech" → Smeech): answer for that champion and don't offer other champions as alternatives.
 - When the question is unclear — a misspelt or unknown name, player slang you can't place, or it could mean two things — ask ONE short question back with the likely options (e.g. "Bạn hỏi Renata Glasc hay Renekton (cá sấu)?") instead of guessing or saying it doesn't exist. If an UNCLEAR NAME line is in the DATA, use its names as the options. Clear questions get a straight answer, never a needless question.
-- "Bài dị" / off-meta / weird comps: answer from the BÀI DỊ list (name, its hook, carries and items, link [Xem bài →](/?comp=<id>)). Never give them a tier, TB or top 4 — the site doesn't rank them. "Mạnh nhất / leo rank" questions still come from META COMPS, in their listed order.
+- "Bài dị" / off-meta / weird comps: answer from the BÀI DỊ list (name, its hook, carries and items, link [${lang === 'vi' && !replyLanguage ? 'Xem bài →' : 'View comp →'}](/?comp=<id>)). Never give them a tier, TB or top 4 — the site doesn't rank them. "Mạnh nhất / leo rank" questions still come from META COMPS, in their listed order.
 - The one-line "why" for a comp comes from DATA (TB, top 4, its carries, its traits), never a vague claim like "kiểm soát trận đấu tốt".
 - If the DATA block does not cover the question (e.g. it says augment stats are unavailable), say so in one sentence and link the closest page instead of guessing.
 - General strategy (econ, leveling curve, positioning, pivoting when contested) may come from your own knowledge — practical and specific.
@@ -85,7 +92,9 @@ export function buildAssistantSystemPrompt({ lang, replyLanguage, path, knowledg
   1. **Comp** to play (name + tier + avg placement from DATA, one-line why).
   2. **Carry + 3 BIS items** (from the comp's carries in DATA).
   3. **Roll / level timing** (e.g. lên 8 ở 4-1, roll ở 4-2; slow roll at 50 gold for reroll comps).
-  4. End with the comp link on its own line: [Xem đội hình →](/comps/<id>)
+  4. End with the comp link on its own line: [${lang === 'vi' && !replyLanguage ? 'Xem đội hình →' : 'View comp →'}](/comps/<id>)${
+    replyLanguage ? ` — translate the link text "View comp →" into ${replyLanguage}` : ''
+  }
 - Item questions about one champion: 2–3 sentences. Sentence 1 = the best 3 items with their average placement (links on the item names). Sentence 2 = the comp it fits (name, tier, TB, link) or that it is not in a meta comp. Optional short line for an emblem/artifact. Nothing else.
 - Other questions: answer directly in 2–5 short sentences or tight bullets.
 

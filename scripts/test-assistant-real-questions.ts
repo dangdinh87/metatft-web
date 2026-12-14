@@ -1,0 +1,166 @@
+/**
+ * Choncc grounding for questions real readers asked between 09/12 and 14/12/2026 (D1 assistant_chats)
+ * that it answered badly: Exodia slang, the page's own item/augment/trait, emblems and artifacts,
+ * abbreviated or misspelt second names, Smeech's trait-count unlock, comp augments, link label language.
+ * Run: npm run test:assistant-real-questions
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { playableChampions, tftData } from '../src/data/gameData';
+import type { MetaComp } from '../src/types/tft';
+import { findFocusChampions } from '../src/lib/assistant/assistant-focus';
+import {
+  activeNonUniqueTraits,
+  asksExodia,
+  buildExodiaBlock,
+  entityOfPath,
+  findFocusItemsAnyKind,
+  traitCountUnlockLine,
+  traitOfEmblem,
+} from '../src/lib/assistant/assistant-entity-focus';
+import { buildFocusText } from '../src/lib/assistant/assistant-api-handlers';
+import { buildAssistantKnowledge } from '../src/lib/assistant/assistant-knowledge';
+import { buildAssistantSystemPrompt } from '../src/lib/assistant/assistant-prompt';
+
+const ask = (content: string) => [{ role: 'user' as const, content }];
+const champ = (nameEn: string) => {
+  const c = playableChampions.find((x) => x.nameEn === nameEn);
+  assert.ok(c, `champion ${nameEn}`);
+  return c.apiName;
+};
+const item = (nameEn: string) => {
+  const i = tftData.items.find((x) => x.nameEn === nameEn);
+  assert.ok(i, `item ${nameEn}`);
+  return i.apiName;
+};
+
+/** Minimal comp: a board of champions (by English name), optional held items per unit */
+function comp(id: string, names: string[], extra: Partial<MetaComp> = {}): MetaComp {
+  return {
+    id,
+    name: id,
+    subtitle: '',
+    tier: 'A',
+    playstyle: 'Fast 9',
+    difficulty: 'Khó',
+    avgPlace: 4.1,
+    top4Rate: 55,
+    winRate: 12,
+    pickRate: 2,
+    units: names.map((n, i) => ({ champId: champ(n), row: 0, col: i % 7, stars: 2, items: [] })),
+    earlyUnits: [],
+    carouselPriority: [],
+    bestAugments: [],
+    guide: [],
+    tags: [],
+    gamesSampled: 900,
+    ...extra,
+  } as MetaComp;
+}
+
+test('the page the reader is on resolves to its item / augment / trait', () => {
+  assert.deepEqual(entityOfPath('/items/mittens'), { kind: 'item', id: item('Mittens') });
+  assert.deepEqual(entityOfPath('/items/gambler-s-blade'), { kind: 'item', id: item("Gambler's Blade") });
+  assert.equal(entityOfPath('/en/augments/strange-duet-ii')?.kind, 'augment');
+  assert.equal(entityOfPath('/traits/hitmaker')?.kind, 'trait');
+  assert.equal(entityOfPath('/comps/s19-x'), null);
+  assert.equal(entityOfPath('/'), null);
+});
+
+test('emblems, artifacts and items with "của" dropped are found in the question', () => {
+  assert.deepEqual(findFocusItemsAnyKind(ask('kiếm của tay bạc chơi đội hình nào')), [item("Gambler's Blade")]);
+  assert.deepEqual(findFocusItemsAnyKind(ask('kiem tay bac')), [item("Gambler's Blade")]);
+  assert.deepEqual(findFocusItemsAnyKind(ask('sở hữu ấn hát chính nên chơi đội hình gì')), [item('Frontman Emblem')]);
+  assert.deepEqual(findFocusItemsAnyKind(ask('Găng Đấu Sĩ\nTạo tác chơi bài nào')), [item('Mittens')]);
+  assert.deepEqual(findFocusItemsAnyKind(ask('Bản này chơi đội hình nào dễ leo rank?')), []);
+  // a trait named alone is the trait, not its emblem
+  assert.deepEqual(findFocusItemsAnyKind(ask('Pentakill cần mấy tướng, gồm ai?')), []);
+  assert.deepEqual(findFocusItemsAnyKind(ask('Pháp sư')), []);
+});
+
+test('an emblem maps to its trait', () => {
+  assert.equal(traitOfEmblem(item('Frontman Emblem'))?.nameEn, 'Frontman');
+  assert.equal(traitOfEmblem(item('Renegade Emblem'))?.nameEn, 'Renegade');
+  assert.equal(traitOfEmblem(item('Mittens')), null);
+});
+
+test('a misspelt second name next to an exact one, and abbreviated names', () => {
+  const zeriSmeech = findFocusChampions(ask('đội hình zeri thì sao mở được smech vậy'), '/');
+  assert.ok(zeriSmeech.includes(champ('Zeri')) && zeriSmeech.includes(champ('Smeech')), String(zeriSmeech));
+  assert.deepEqual(findFocusChampions(ask('đội hình aphe'), '/'), [champ('Aphelios')]);
+  assert.deepEqual(findFocusChampions(ask('Đại bác liên thanh hợp với xaya không'), '/'), [champ('Xayah')]);
+});
+
+test('ordinary questions name no champion', () => {
+  for (const q of [
+    'Bản này chơi đội hình nào dễ leo rank?',
+    'Mới chơi thì nên đánh đội hình nào dễ?',
+    'tạo cho tôi 1 web',
+    'Đội hình nào mạnh nhất bây giờ?',
+    'Có bài dị nào đáng thử không?',
+    'Tôi có 3 ấn',
+    'theo cặp tách biệt là sao',
+    'vậy bao nhiêu mới roll',
+    'Exodia',
+  ]) {
+    assert.deepEqual(findFocusChampions(ask(q), '/'), [], q);
+  }
+});
+
+test('"Exodia" slang in its spellings', () => {
+  for (const q of ['Exodia', 'Tạo 1 đội hình exo mạnh', 'Bài này thấy yếu vãi cho tôi 1 form exodiaa', 'zeri exodia', 'Exo']) {
+    assert.ok(asksExodia(ask(q)), q);
+  }
+  for (const q of ['expo', 'đội hình ezreal', 'exotic']) assert.ok(!asksExodia(ask(q)), q);
+});
+
+test('the Exodia block lists comps by 5–7 cost units', () => {
+  const big = comp('big', ['Zeri', 'Vi', 'Taliyah', 'Akali', 'Jinx']);
+  const small = comp('small', ['Jinx', 'Zeri']);
+  const block = buildExodiaBlock([small, big], 'vi');
+  assert.match(block, /Fast 9/);
+  assert.match(block, /big/);
+  assert.doesNotMatch(block, /small \(/);
+});
+
+test("Smeech's trait-count unlock points at the boards with the most active traits", () => {
+  const a = comp('a', ['Zeri', 'Vi', 'Taliyah', 'Akali', 'Jinx', 'Kayle', 'Mel', 'Yorick', 'Olaf']);
+  assert.ok(activeNonUniqueTraits(a) >= 1);
+  const line = traitCountUnlockLine(champ('Smeech'), [a], 'vi');
+  assert.match(line, /tộc\/hệ/);
+  assert.equal(traitCountUnlockLine(champ('Zeri'), [a], 'vi'), '');
+});
+
+test('the page entity reaches FOCUS: Mittens asked on its page', () => {
+  const text = buildFocusText(ask('Găng Đấu Sĩ\nTạo tác chơi bài nào'), '/items/mittens', [], [], new Map(), 'vi');
+  assert.match(text, /Tạo Vật/);
+  assert.match(text, /hiệu ứng/);
+  assert.match(text, /trang đang xem: \/items\/mittens/);
+});
+
+test('an emblem question lists the comps running its trait', () => {
+  const frontman = tftData.traits.find((t) => t.nameEn === 'Frontman')!;
+  const members = playableChampions.filter((c) => c.traits.includes(frontman.name)).map((c) => c.nameEn!).slice(0, 4);
+  assert.ok(members.length >= 2);
+  const runs = comp('runs-frontman', members);
+  const other = comp('no-frontman', ['Kayle']);
+  const text = buildFocusText(ask('sở hữu ấn hát chính nên chơi đội hình gì'), '/', [], [other, runs], new Map(), 'vi');
+  assert.match(text, /đội hình meta chạy tộc\/hệ này: runs-frontman/);
+  assert.doesNotMatch(text, /no-frontman \(/);
+});
+
+test("a comp's guide augments are in DATA", () => {
+  const aug = tftData.augments[0];
+  const c = comp('with-aug', ['Kayle'], { bestAugments: [aug.apiName] });
+  assert.match(buildAssistantKnowledge([c], 'vi'), new RegExp(`lõi gợi ý: ${aug.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+});
+
+test('the comp link label follows the reply language', () => {
+  const vi = buildAssistantSystemPrompt({ lang: 'vi', knowledge: '' });
+  const en = buildAssistantSystemPrompt({ lang: 'en', knowledge: '' });
+  const ja = buildAssistantSystemPrompt({ lang: 'en', replyLanguage: 'Japanese', knowledge: '' });
+  assert.match(vi, /\[Xem đội hình →\]\(\/comps\/<id>\)/);
+  assert.match(en, /\[View comp →\]\(\/comps\/<id>\)/);
+  assert.doesNotMatch(en, /Xem đội hình/);
+  assert.match(ja, /translate the link text "View comp →" into Japanese/);
+});

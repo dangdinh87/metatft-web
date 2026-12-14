@@ -81,9 +81,15 @@ function compLine(c: MetaComp, lang: Lang): string {
       ? 'chưa có số liệu xếp hạng'
       : 'no ranked stats yet';
   const difficulty = vi ? `độ khó ${c.difficulty}` : `difficulty ${DIFFICULTY_EN[c.difficulty] ?? c.difficulty}`;
+  // The comp guide's augment picks: "lõi nên chọn cho bài Kayle" got "no augment data" while they existed
+  const augments = (c.bestAugments ?? [])
+    .map((id) => augmentById.get(id))
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((a) => (lang === 'en' ? a!.nameEn || a!.name : a!.name));
   return `- [${c.tier}] ${name} · ${c.playstyle} · ${difficulty} · ${stats} · board: ${board}${
     carries.length ? ` · carries: ${carries.join('; ')}` : ''
-  } · path /comps/${c.id}`;
+  }${augments.length ? ` · ${vi ? 'lõi gợi ý' : 'suggested augments'}: ${augments.join(', ')}` : ''} · path /comps/${c.id}`;
 }
 
 /** Same order as the site's tier list: tier first (S+ on top), then avg placement. */

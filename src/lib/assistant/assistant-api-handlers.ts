@@ -12,7 +12,16 @@
 import type { EntityStatRow, MetaComp, StatsRegion } from '../../types/tft';
 import { parseStatsRegion } from '../riot/client';
 import type { UnitItemInsight } from '../stats/insights-types';
-import { buildAssistantKnowledge, buildFallbackReply, champName } from './assistant-knowledge';
+import { buildAssistantKnowledge, buildFallbackReply, champName, itemName } from './assistant-knowledge';
+import {
+  asksExodia,
+  buildAnyItemFocusBlock,
+  buildExodiaBlock,
+  entityOfPath,
+  findFocusItemsAnyKind,
+  type PageEntity,
+} from './assistant-entity-focus';
+import { tftData } from '../../data/gameData';
 import {
   buildAugmentFocusBlock,
   buildFocusBlock,
@@ -366,6 +375,49 @@ async function loadFocusInsights(ids: string[], env: AssistantHandlerEnv): Promi
   return out;
 }
 
+/**
+ * Every FOCUS block for this question: champions, items of any kind, traits and augments named in it,
+ * the item / augment / trait of the page the reader is on (listed after what the question names), and the
+ * "Exodia" comps when the slang is used.
+ */
+export function buildFocusText(
+  windowed: AssistantChatMessage[],
+  path: string,
+  focusIds: string[],
+  comps: MetaComp[],
+  focusInsights: Map<string, UnitItemInsight | null>,
+  lang: 'vi' | 'en',
+  augmentStats?: EntityStatRow[]
+): string {
+  const page = entityOfPath(path);
+  const withPage = (ids: string[], kind: 'item' | 'augment' | 'trait', max: number) =>
+    page?.kind === kind && !ids.includes(page.id) ? [...ids, page.id].slice(0, Math.max(max, ids.length + 1)) : ids;
+  const itemIds = withPage([...new Set([...findFocusItems(windowed), ...findFocusItemsAnyKind(windowed)])].slice(0, 2), 'item', 3);
+  const craftableIds = itemIds.filter((id) => tftData.items.find((i) => i.apiName === id)?.category === 'craftable');
+  const otherItemIds = itemIds.filter((id) => !craftableIds.includes(id));
+  return [
+    buildFocusBlock(focusIds, comps, focusInsights, lang),
+    buildItemFocusBlock(craftableIds, comps, lang),
+    buildAnyItemFocusBlock(otherItemIds, comps, lang),
+    buildTraitFocusBlock(withPage(findFocusTraits(windowed), 'trait', 2), lang, comps),
+    buildAugmentFocusBlock(withPage(findFocusAugments(windowed), 'augment', 2), lang, augmentStats, comps),
+    asksExodia(windowed) ? buildExodiaBlock(comps, lang) : '',
+    page ? `- ${lang === 'vi' ? 'trang đang xem' : 'page the reader is on'}: ${path} → ${pageEntityLabel(page, lang)}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function pageEntityLabel(page: PageEntity, lang: 'vi' | 'en'): string {
+  if (page.kind === 'item') return itemName(page.id, lang);
+  if (page.kind === 'augment') {
+    const a = tftData.augments.find((x) => x.apiName === page.id);
+    return a ? (lang === 'en' ? a.nameEn || a.name : a.name) : page.id;
+  }
+  const t = tftData.traits.find((x) => x.apiName === page.id);
+  return t ? (lang === 'en' ? t.nameEn || t.name : t.name) : page.id;
+}
+
 export async function handleAssistantChat(
   body: unknown,
   meta: AssistantRequestMeta,
@@ -417,9 +469,7 @@ export async function handleAssistantChat(
     replyLanguage: replyLanguage && replyLanguage.code !== 'vi' ? replyLanguage.name : undefined,
     path,
     knowledge: buildAssistantKnowledge(comps, lang, augmentStats),
-    focus: [buildFocusBlock(focusIds, comps, focusInsights, lang), buildItemFocusBlock(findFocusItems(windowed), comps, lang), buildTraitFocusBlock(findFocusTraits(windowed), lang), buildAugmentFocusBlock(findFocusAugments(windowed), lang, augmentStats)]
-      .filter(Boolean)
-      .join('\n'),
+    focus: buildFocusText(windowed, path, focusIds, comps, focusInsights, lang, augmentStats),
     unclearNames: unclearIds.map((id) => champName(id, lang)),
     officialNews: news?.block,
   });

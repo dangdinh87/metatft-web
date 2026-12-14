@@ -13,6 +13,7 @@ import { hasObservedSample } from '../observed-stats';
 import { champName, itemName, pathFor } from './assistant-knowledge';
 import { cleanTraitDescLines } from '../trait-desc-lines';
 import type { AssistantChatMessage } from './assistant-shared-types';
+import { augmentCompsLine, traitCompsLine, traitCountUnlockLine } from './assistant-entity-focus';
 
 type Lang = 'vi' | 'en';
 
@@ -44,9 +45,11 @@ function championsInText(text: string): string[] {
     const c = playableChampions.find((x) => x.nameEn === nameEn);
     if (c && !found.includes(c.apiName)) found.push(c.apiName);
   }
-  if (!found.length) {
-    const typo = championFromTypo(q);
-    if (typo) found.push(typo);
+  // A misspelt second name next to an exact one ("đội hình zeri thì sao mở được smech") counts too:
+  // on 12/12/2026 only Zeri was grounded and the model said Smeech needs no unlock.
+  if (found.length < MAX_FOCUS) {
+    const typo = championFromTypo(q, found);
+    if (typo && !found.includes(typo)) found.push(typo);
   }
   return found;
 }
@@ -77,23 +80,38 @@ function editDistance(a: string, b: string): number {
  * Misspelt champion name ("reketon" → Renekton) or a first name alone ("renata"): one word of
  * 5+ letters within 1 edit (2 for 7+ letter names) of exactly one champion. Ties are skipped.
  */
-function championFromTypo(q: string): string | null {
-  const words = q.trim().split(/\s+/).filter((w) => w.length >= 5);
+function championFromTypo(q: string, exclude: string[] = []): string | null {
+  // Words that already are an exact champion name never count as a typo of another one
+  const exact = new Set(
+    exclude.flatMap((id) => {
+      const c = champById.get(id);
+      return c ? [c.name, c.nameEn].filter(Boolean).flatMap((n) => slugify(n as string).split('-')) : [];
+    })
+  );
+  const all = q.trim().split(/\s+/).filter((w) => !exact.has(w));
+  const words = all.filter((w) => w.length >= 5);
+  // The start of one name only ("aphe" → Aphelios, "xaya" → Xayah): readers abbreviate long names
+  const prefixes = all.filter((w) => w.length >= 4);
   let best: { id: string; d: number } | null = null;
   let tie = false;
   for (const c of playableChampions) {
     // Whole name and each long part ("renata" of Renata Glasc), so a first name alone also counts
     const parts = slugify(c.nameEn ?? c.name).split('-');
     const forms = [parts.join(''), ...(parts.length > 1 ? parts : [])].filter((n) => n.length >= 5);
-    for (const n of forms) for (const w of words) {
-      const max = n.length >= 7 ? 2 : 1;
-      const d = editDistance(w, n);
-      if (d > max) continue;
+    if (exclude.includes(c.apiName)) continue;
+    const consider = (d: number) => {
       if (!best || d < best.d) { best = { id: c.apiName, d }; tie = false; }
       else if (d === best.d && best.id !== c.apiName) tie = true;
+    };
+    for (const n of forms) {
+      for (const w of words) {
+        const d = editDistance(w, n);
+        if (d <= (n.length >= 7 ? 2 : 1)) consider(d);
+      }
+      for (const w of prefixes) if (n.length > w.length && n.startsWith(w)) consider(1);
     }
   }
-  return best && !tie ? best.id : null;
+  return best && !tie ? (best as { id: string }).id : null;
 }
 
 /**
@@ -171,6 +189,8 @@ function championLines(id: string, comps: MetaComp[], insight: UnitItemInsight |
       ? `  ${vi ? 'tướng cần mở khóa, điều kiện' : 'locked champion, unlock condition'}: ${unlock}`
       : `  ${vi ? 'không cần mở khóa (có sẵn trong cửa hàng)' : 'no unlock needed (always in the shop pool)'}`
   );
+  const traitUnlock = traitCountUnlockLine(id, comps, lang);
+  if (traitUnlock) lines.push(traitUnlock);
   // Hero augment ("Lõi Anh Hùng") for this champion, if the set has one
   const hero = tftData.augments.find((a) => a.apiName === `${id}_HeroAugment`);
   if (hero) {
@@ -362,7 +382,7 @@ const AUGMENT_TIER: Record<1 | 2 | 3, { vi: string; en: string }> = {
   3: { vi: 'Kim Cương', en: 'Prismatic' },
 };
 
-export function buildAugmentFocusBlock(ids: string[], lang: Lang, stats?: EntityStatRow[]): string {
+export function buildAugmentFocusBlock(ids: string[], lang: Lang, stats?: EntityStatRow[], comps: MetaComp[] = []): string {
   const vi = lang === 'vi';
   return ids
     .flatMap((id) => {
@@ -380,6 +400,7 @@ export function buildAugmentFocusBlock(ids: string[], lang: Lang, stats?: Entity
         row
           ? `  ${vi ? 'số liệu' : 'stats'}: ${vi ? 'hạng trung bình' : 'avg placement'} ${row.avgPlace.toFixed(2)} · ${row.games} ${vi ? 'trận' : 'games'}`
           : `  ${vi ? 'chưa đủ trận để có số liệu thứ hạng — nói rõ, đừng bịa số' : 'not enough games for placement stats — say so, never invent numbers'}`,
+        comps.length ? augmentCompsLine(id, comps, lang) : '',
       ].filter(Boolean);
     })
     .join('\n');
@@ -405,7 +426,7 @@ export function findFocusTraits(messages: AssistantChatMessage[]): string[] {
   return found.slice(0, MAX_FOCUS_TRAITS);
 }
 
-export function buildTraitFocusBlock(ids: string[], lang: Lang): string {
+export function buildTraitFocusBlock(ids: string[], lang: Lang, comps: MetaComp[] = []): string {
   const vi = lang === 'vi';
   return ids
     .flatMap((id) => {
@@ -431,6 +452,7 @@ export function buildTraitFocusBlock(ids: string[], lang: Lang): string {
         }`,
         `  ${vi ? 'tướng' : 'champions'}: ${champs.join('; ') || (vi ? '(không có)' : '(none)')}`,
         desc ? `  ${vi ? 'hiệu ứng' : 'effect'}: ${desc}` : '',
+        comps.length && !unique ? traitCompsLine(id, comps, lang) : '',
       ].filter(Boolean);
     })
     .join('\n');

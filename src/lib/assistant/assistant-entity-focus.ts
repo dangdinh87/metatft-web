@@ -1,0 +1,321 @@
+/**
+ * Extra FOCUS grounding for Choncc, built from what real readers asked between 09/12 and 14/12/2026
+ * (D1 assistant_chats) and the bot answered badly:
+ * - any item, not only craftable ones: emblems ("ấn hát chính nên chơi đội gì"), artifacts
+ *   ("Găng Đấu Sĩ tạo tác chơi bài nào"), components — with the effect text and the meta comps it fits;
+ * - the entity of the page the reader is on (/items, /augments, /traits), so "món này" / a bare name
+ *   on /items/mittens is about Mittens, not a guess;
+ * - meta comps that run a trait (emblem and "tôi muốn chơi tiệc bãi biển" questions);
+ * - "Exodia" / "exo": player slang for a Fast 9 board stacked with 5- and 7-cost units;
+ * - champions unlocked by counting active traits (Smeech: 9 non-unique traits at level 9): which meta
+ *   boards come closest, instead of "không cần mở khóa" or a dodge;
+ * - comps whose guide suggests an augment ("bài nào chơi Cặp Đôi Hoàn Cảnh").
+ */
+import { champById, tftData } from '../../data/gameData';
+import { slugify } from '../seo/entity-slugs';
+import type { MetaComp, Trait } from '../../types/tft';
+import { hasObservedSample } from '../observed-stats';
+import { champName, itemName, pathFor } from './assistant-knowledge';
+import type { AssistantChatMessage } from './assistant-shared-types';
+
+type Lang = 'vi' | 'en';
+
+const MAX_FOCUS_ITEMS = 2;
+const MAX_TRAIT_COMPS = 3;
+const MAX_ITEM_HOLDERS = 4;
+/**
+ * "của" / "of" / "the" are dropped or added by readers ("kiếm tay bạc" for "Kiếm Của Tay Bạc"). Not "an":
+ * that is "Ấn" without accents, and dropping it turned "Pentakill cần mấy tướng" into the Pentakill Emblem.
+ */
+const STOPWORDS = new Set(['the', 'of', 'cua']);
+
+function words(text: string): string {
+  return ` ${slugify(text)
+    .split('-')
+    .filter((w) => w && !STOPWORDS.has(w))
+    .join(' ')} `;
+}
+
+const latestQuestion = (messages: AssistantChatMessage[]) =>
+  [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+
+const compName = (m: MetaComp, lang: Lang) => (lang === 'en' ? m.nameEn || m.name : m.name);
+const traitName = (t: Trait, lang: Lang) => (lang === 'en' ? t.nameEn || t.name : t.name);
+
+function compStats(m: MetaComp, lang: Lang): string {
+  const vi = lang === 'vi';
+  const avg = hasObservedSample(m) ? `, ${vi ? 'TB' : 'avg'} ${m.avgPlace.toFixed(2)}` : '';
+  return `${vi ? 'hạng' : 'tier'} ${m.tier}${avg}, /comps/${m.id}`;
+}
+
+// ---------------------------------------------------------------------------
+// Items of every kind named in the question or open on the page
+// ---------------------------------------------------------------------------
+
+const ITEM_KINDS = new Set(['craftable', 'emblem', 'artifact', 'radiant', 'component']);
+
+/** Item apiNames named in the latest question, longest name first (all categories, not only craftable). */
+export function findFocusItemsAnyKind(messages: AssistantChatMessage[]): string[] {
+  let q = words(latestQuestion(messages));
+  const named = tftData.items
+    .filter((i) => ITEM_KINDS.has(i.category))
+    .flatMap((i) => [i.name, i.nameEn].filter(Boolean).map((n) => ({ id: i.apiName, n: words(n as string).trim() })))
+    // one short word ("Ấn", "Giáp") is too likely to be an ordinary word
+    .filter((x) => (x.n.includes(' ') ? x.n.length >= 6 : x.n.length >= 7))
+    .sort((a, b) => b.n.length - a.n.length);
+  const found: string[] = [];
+  for (const { id, n } of named) {
+    if (found.length >= MAX_FOCUS_ITEMS) break;
+    if (!q.includes(` ${n} `) || found.includes(id)) continue;
+    found.push(id);
+    q = q.replace(` ${n} `, ' ');
+  }
+  return found;
+}
+
+export interface PageEntity {
+  kind: 'item' | 'augment' | 'trait';
+  id: string;
+}
+
+/** The item / augment / trait page the reader is on (locale prefix allowed), or null. */
+export function entityOfPath(path: string): PageEntity | null {
+  const m = path.match(/\/(items|augments|traits)\/([^/?#]+)/);
+  if (!m) return null;
+  const target = `/${m[1]}/${m[2]}`;
+  if (m[1] === 'items') {
+    const it = tftData.items.find((i) => pathFor('item', i.apiName, 'items') === target);
+    return it ? { kind: 'item', id: it.apiName } : null;
+  }
+  if (m[1] === 'augments') {
+    const a = tftData.augments.find((x) => pathFor('augment', x.apiName, 'augments') === target);
+    return a ? { kind: 'augment', id: a.apiName } : null;
+  }
+  const t = tftData.traits.find((x) => pathFor('trait', x.apiName, 'traits') === target);
+  return t ? { kind: 'trait', id: t.apiName } : null;
+}
+
+// ---------------------------------------------------------------------------
+// Traits on a comp's board
+// ---------------------------------------------------------------------------
+
+const traitByName = new Map<string, Trait>();
+for (const t of tftData.traits) {
+  traitByName.set(t.name, t);
+  if (t.nameEn) traitByName.set(t.nameEn, t);
+}
+
+/** "Renegade Emblem" / "Ấn Ngoại Đạo" → the Renegade trait */
+export function traitOfEmblem(itemId: string): Trait | null {
+  const it = tftData.items.find((i) => i.apiName === itemId);
+  if (!it || it.category !== 'emblem') return null;
+  const en = it.nameEn?.replace(/\s*Emblem$/i, '').trim();
+  const vi = it.name.replace(/^Ấn\s+/u, '').trim();
+  return (en && traitByName.get(en)) || traitByName.get(vi) || null;
+}
+
+const breakpoints = (t: Trait) => [...new Set((t.effects ?? []).map((e) => e.minUnits))].sort((a, b) => a - b);
+
+/** Trait apiName → units counting toward it on the board (each champion once, emblems held add the trait). */
+export function boardTraitCounts(m: MetaComp): Map<string, number> {
+  const counts = new Map<string, number>();
+  const seen = new Set<string>();
+  for (const u of m.units) {
+    if (seen.has(u.champId)) continue;
+    seen.add(u.champId);
+    const c = champById.get(u.champId);
+    const own = new Set((c?.traits ?? []).map((n) => traitByName.get(n)?.apiName).filter(Boolean) as string[]);
+    for (const it of u.items) {
+      const t = traitOfEmblem(it);
+      if (t) own.add(t.apiName);
+    }
+    for (const id of own) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** A trait with a single breakpoint of 1 and one champion ("tộc/hệ độc nhất") */
+function isUniqueTrait(t: Trait): boolean {
+  const bp = breakpoints(t);
+  return bp.length === 1 && bp[0] === 1;
+}
+
+/** Non-unique traits active on the comp's final board */
+export function activeNonUniqueTraits(m: MetaComp): number {
+  let n = 0;
+  for (const [id, count] of boardTraitCounts(m)) {
+    const t = tftData.traits.find((x) => x.apiName === id);
+    if (!t || isUniqueTrait(t)) continue;
+    const first = breakpoints(t)[0];
+    if (first && count >= first) n++;
+  }
+  return n;
+}
+
+const byPlacement = (a: MetaComp, b: MetaComp) => a.avgPlace - b.avgPlace;
+
+/** Meta comps that field the trait at its first breakpoint or more: most units of it first, then placement. */
+function compsRunningTrait(traitId: string, comps: MetaComp[], lang: Lang): string[] {
+  const t = tftData.traits.find((x) => x.apiName === traitId);
+  if (!t) return [];
+  const first = breakpoints(t)[0] ?? 1;
+  return comps
+    .map((m) => ({ m, n: boardTraitCounts(m).get(traitId) ?? 0 }))
+    .filter((x) => x.n >= Math.max(first, 2) || (first === 1 && x.n >= 1))
+    .sort((a, b) => b.n - a.n || byPlacement(a.m, b.m))
+    .slice(0, MAX_TRAIT_COMPS)
+    .map(({ m, n }) => `${compName(m, lang)} (${n} ${traitName(t, lang)} ${lang === 'vi' ? 'trên bàn' : 'on board'}, ${compStats(m, lang)})`);
+}
+
+/** Line for the trait focus: the meta comps running it, or an explicit "none". */
+export function traitCompsLine(traitId: string, comps: MetaComp[], lang: Lang): string {
+  const vi = lang === 'vi';
+  const list = compsRunningTrait(traitId, comps, lang);
+  return list.length
+    ? `  ${vi ? 'đội hình meta chạy tộc/hệ này' : 'meta comps running this trait'}: ${list.join('; ')}`
+    : `  ${vi ? '(không đội hình meta nào ở DATA chạy tộc/hệ này)' : '(no meta comp in DATA runs this trait)'}`;
+}
+
+// ---------------------------------------------------------------------------
+// Item focus for every kind
+// ---------------------------------------------------------------------------
+
+function holdersInComps(id: string, comps: MetaComp[], lang: Lang): string[] {
+  const vi = lang === 'vi';
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const m of [...comps].sort(byPlacement)) {
+    for (const u of m.units) {
+      if (!u.items.some((x) => x === id || tftData.itemAliases?.[x] === id) || seen.has(u.champId)) continue;
+      seen.add(u.champId);
+      const cp = pathFor('unit', u.champId, 'champions');
+      out.push(`${champName(u.champId, lang)}${cp ? ` ${cp}` : ''} (${vi ? 'trong' : 'in'} ${compName(m, lang)}, ${compStats(m, lang)})`);
+    }
+    if (out.length >= MAX_ITEM_HOLDERS) break;
+  }
+  return out.slice(0, MAX_ITEM_HOLDERS);
+}
+
+const KIND_LABEL: Record<string, { vi: string; en: string }> = {
+  emblem: { vi: 'Ấn (cho thêm tộc/hệ)', en: 'emblem (adds a trait)' },
+  artifact: { vi: 'Tạo Vật (tạo tác, không ghép được)', en: 'artifact (cannot be crafted)' },
+  radiant: { vi: 'đồ Ánh Sáng', en: 'radiant item' },
+  component: { vi: 'mảnh đồ cơ bản', en: 'component' },
+};
+
+/**
+ * Lines for items that are not plain craftables (craftables keep buildItemFocusBlock): effect text, and
+ * the comps that run an emblem's trait / the champions holding the item in meta comps / what a
+ * component builds into.
+ */
+export function buildAnyItemFocusBlock(ids: string[], comps: MetaComp[], lang: Lang): string {
+  const vi = lang === 'vi';
+  return ids
+    .flatMap((id) => {
+      const it = tftData.items.find((i) => i.apiName === id);
+      if (!it || it.category === 'craftable') return [];
+      const p = pathFor('item', id, 'items');
+      const label = KIND_LABEL[it.category]?.[vi ? 'vi' : 'en'] ?? it.category;
+      const desc = (vi ? it.desc : it.descEn ?? it.desc)?.replace(/\s+/g, ' ').trim().slice(0, 400);
+      const lines = [`- ${itemName(id, lang)}${p ? ` ${p}` : ''} · ${label}`];
+      if (it.composition?.length === 2) lines.push(`  ${vi ? 'công thức' : 'recipe'}: ${it.composition.map((x) => itemName(x, lang)).join(' + ')}`);
+      if (desc) lines.push(`  ${vi ? 'hiệu ứng' : 'effect'}: ${desc}`);
+      if (it.category === 'emblem') {
+        const t = traitOfEmblem(id);
+        if (t) {
+          const tp = pathFor('trait', t.apiName, 'traits');
+          lines.push(`  ${vi ? 'cho tộc/hệ' : 'grants trait'}: ${traitName(t, lang)}${tp ? ` ${tp}` : ''} (${vi ? 'mốc' : 'breakpoints'} ${breakpoints(t).join('/')})`);
+          lines.push(traitCompsLine(t.apiName, comps, lang));
+        }
+      } else if (it.category === 'component') {
+        const builds = tftData.items
+          .filter((x) => x.category === 'craftable' && x.composition?.includes(id))
+          .slice(0, 9)
+          .map((x) => {
+            const other = x.composition.find((c) => c !== id) ?? id;
+            return `${itemName(x.apiName, lang)} (+ ${itemName(other, lang)})`;
+          });
+        if (builds.length) lines.push(`  ${vi ? 'ghép thành' : 'builds into'}: ${builds.join('; ')}`);
+      } else {
+        const holders = holdersInComps(id, comps, lang);
+        lines.push(
+          holders.length
+            ? `  ${vi ? 'tướng cầm món này trong đội hình meta' : 'held in meta comps by'}: ${holders.join('; ')}`
+            : vi
+              ? '  (chưa có số liệu theo trận cho món này: khuyên tướng hợp theo hiệu ứng ở trên và nói rõ là gợi ý chung, không bịa số)'
+              : '  (no per-match stats for this item: suggest who it suits from the effect above, say it is general advice, never invent numbers)'
+        );
+      }
+      return lines;
+    })
+    .join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Exodia, trait-count unlocks, augment → comps
+// ---------------------------------------------------------------------------
+
+/** "exodia", "exo", "exodiaa", "form exo" */
+export function asksExodia(messages: AssistantChatMessage[]): boolean {
+  return slugify(latestQuestion(messages))
+    .split('-')
+    .some((w) => /^exo(d[iy]a*)?$/.test(w));
+}
+
+const HIGH_COST = 5;
+
+/** Meta comps with the most 5- and 7-cost units on the final board (≥3), best placement first among ties. */
+export function buildExodiaBlock(comps: MetaComp[], lang: Lang): string {
+  const vi = lang === 'vi';
+  const ranked = comps
+    .map((m) => {
+      const big = [...new Set(m.units.map((u) => u.champId))].filter((id) => (champById.get(id)?.cost ?? 0) >= HIGH_COST);
+      return { m, big };
+    })
+    .filter((x) => x.big.length >= 3)
+    .sort((a, b) => b.big.length - a.big.length || byPlacement(a.m, b.m))
+    .slice(0, 3);
+  const head = vi
+    ? '- "Exodia" / "exo" là tiếng lóng của người chơi: lên cấp 9 (Fast 9) rồi dồn bàn toàn tướng 5 vàng và tướng 7 vàng mở khóa. Không phải tên tướng hay đội hình riêng. Đội hình meta có nhiều tướng 5–7 vàng nhất:'
+    : '- "Exodia" / "exo" is player slang: go level 9 (Fast 9) and stack the board with 5-cost and unlocked 7-cost units. Not a champion or a named comp. Meta comps with the most 5–7 cost units:';
+  if (!ranked.length) return `${head}\n  ${vi ? '(không đội hình nào ở DATA có từ 3 tướng 5 vàng trở lên)' : '(no comp in DATA fields 3+ five-cost units)'}`;
+  return [
+    head,
+    ...ranked.map(
+      ({ m, big }) =>
+        `  ${compName(m, lang)} (${m.playstyle}, ${compStats(m, lang)}) · ${vi ? 'tướng 5–7 vàng' : '5–7 cost'}: ${big.map((id) => champName(id, lang)).join(', ')}`
+    ),
+  ].join('\n');
+}
+
+/** For champions unlocked by counting active traits (Smeech): the meta boards with the most of them. */
+export function traitCountUnlockLine(champId: string, comps: MetaComp[], lang: Lang): string {
+  const c = champById.get(champId);
+  const cond = `${c?.unlockConditionEn ?? ''} ${c?.unlockCondition ?? ''}`;
+  if (!/non-unique|không phải duy nhất/i.test(cond)) return '';
+  const vi = lang === 'vi';
+  const best = [...comps]
+    .map((m) => ({ m, n: activeNonUniqueTraits(m) }))
+    .sort((a, b) => b.n - a.n || byPlacement(a.m, b.m))
+    .slice(0, 3)
+    .map(({ m, n }) => `${compName(m, lang)} (${n} ${vi ? 'tộc/hệ' : 'traits'} ${vi ? 'trên bàn cuối' : 'on its final board'}, ${compStats(m, lang)})`);
+  if (!best.length) return '';
+  return vi
+    ? `  đội hình meta kích nhiều tộc/hệ (không tính tộc/hệ độc nhất) nhất: ${best.join('; ')}. Thiếu thì thêm tướng lẻ 1–2 vàng, hoặc Ấn của một tộc/hệ CHƯA có trên bàn (Ấn của tộc đã kích không tính thêm), để mở mốc đầu của tộc khác cho đủ số.`
+    : `  meta boards with the most active non-unique traits: ${best.join('; ')}. Short of the count: add a cheap unit, or an emblem of a trait NOT yet on the board (an emblem of an active trait adds nothing), to open another trait's first breakpoint.`;
+}
+
+/** Comps whose guide suggests this augment ("bài nào chơi Cặp Đôi Hoàn Cảnh"). */
+export function augmentCompsLine(augmentId: string, comps: MetaComp[], lang: Lang): string {
+  const vi = lang === 'vi';
+  const list = comps
+    .filter((m) => m.bestAugments?.includes(augmentId))
+    .sort(byPlacement)
+    .slice(0, 3)
+    .map((m) => `${compName(m, lang)} (${compStats(m, lang)})`);
+  return list.length
+    ? `  ${vi ? 'đội hình meta gợi ý lõi này' : 'meta comps whose guide suggests it'}: ${list.join('; ')}`
+    : vi
+      ? '  (không đội hình meta nào gợi ý lõi này: chọn bài theo hiệu ứng — lõi reroll/bản sao hợp bài Slow Roll ở META COMPS, lõi tộc/hệ hợp bài chạy tộc đó)'
+      : '  (no meta comp suggests this augment: match it by effect — reroll/copy augments suit the Slow Roll comps in META COMPS, trait augments the comps running that trait)';
+}
