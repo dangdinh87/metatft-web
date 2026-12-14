@@ -147,10 +147,15 @@ function rateLimited(v: Exclude<SpamVerdict, { ok: true }>): Response {
 /** [id, tier, avgPlace] of the comps the model saw, so the widget's comp cards show the SAME numbers. */
 type CompSnapshot = Array<[string, string, number]>;
 
+/**
+ * All of them (capped), not the best 16: the widget also uses these to put back a tier / avg placement
+ * the model invented for a comp it names (comp-stat-repair). The 14/12 invention was Tốc Kích Zeri,
+ * 4.55, outside the best 16. ~3 KB header.
+ */
 function compSnapshot(comps: MetaComp[]): CompSnapshot {
   return [...comps]
     .sort((a, b) => a.avgPlace - b.avgPlace)
-    .slice(0, 16)
+    .slice(0, 60)
     .map((c) => [c.id, c.tier, Math.round(c.avgPlace * 100) / 100]);
 }
 

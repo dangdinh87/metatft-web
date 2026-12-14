@@ -22,6 +22,7 @@ import { buildFocusText } from '../src/lib/assistant/assistant-api-handlers';
 import { buildAssistantKnowledge } from '../src/lib/assistant/assistant-knowledge';
 import { buildAssistantSystemPrompt } from '../src/lib/assistant/assistant-prompt';
 import { repairCompLinks } from '../src/lib/assistant/comp-link-repair';
+import { repairCompStats } from '../src/lib/assistant/comp-stat-repair';
 
 const ask = (content: string) => [{ role: 'user' as const, content }];
 const champ = (nameEn: string) => {
@@ -207,4 +208,39 @@ test('a comp link follows the comp its bullet names (live answer 14/12: Tốc K�
   assert.equal(repairCompLinks(older, comps), older);
   const none = '- Đội này dễ chơi. [Xem đội hình →](/comps/s19-sp-ionicspark19-gwen19-vi19)';
   assert.equal(repairCompLinks(none, comps), none);
+});
+
+test('a tier / avg placement the model invented for a named comp is put back (live answer 14/12: Tốc Kích Zeri A 4.48, given B 4.55)', () => {
+  const comps = [
+    { id: 'zs', name: 'Tốc Kích Zeri', nameEn: 'Swiftstriker Zeri', tier: 'B', avgPlace: 4.55 },
+    { id: 'zi', name: 'Ionic Spark Zeri', nameEn: 'Ionic Spark Zeri', tier: 'B', avgPlace: 4.21 },
+    { id: 'js', name: 'Ionic Spark Jinx Shyvana', nameEn: 'Ionic Spark Jinx Shyvana', tier: 'B', avgPlace: 3.53 },
+    { id: 'kp', name: 'Pentakill Rock Kayle', nameEn: 'Pentakill Rock Kayle', tier: 'S', avgPlace: 2.74 },
+  ] as never[];
+  const live =
+    'Nếu bạn muốn chơi Zeri thì bài Tốc Kích Zeri là ngon nhất, hạng A, hạng trung bình 4.48. Đội hình này cần Ngọn Giáo Shojin cho Zeri.\n\n' +
+    'So với bài Ionic Spark Zeri (hạng B, hạng trung bình 4.21) thì bài Tốc Kích ổn định hơn.';
+  const fixed = repairCompStats(live, comps);
+  assert.match(fixed, /Tốc Kích Zeri là ngon nhất, hạng B, hạng trung bình 4\.55\. Đội hình này/);
+  assert.match(fixed, /Ionic Spark Zeri \(hạng B, hạng trung bình 4\.21\)/, 'right numbers stay');
+
+  // Each comp of a line keeps its own numbers; a bullet list
+  assert.equal(
+    repairCompStats('- Ionic Spark Jinx Shyvana, hạng A, hạng trung bình 3.20. - Tốc Kích Zeri, hạng B, TB 4.10.', comps),
+    '- Ionic Spark Jinx Shyvana, hạng B, hạng trung bình 3.53. - Tốc Kích Zeri, hạng B, TB 4.55.',
+  );
+  // English, and the S+ / comma forms
+  assert.equal(
+    repairCompStats('Pentakill Rock Kayle is tier S+ with an avg placement of 3,10.', comps),
+    'Pentakill Rock Kayle is tier S with an avg placement of 2,74.',
+  );
+  // A champion's own number after the comp name is not the comp's
+  const champ = 'Tốc Kích Zeri dựa vào Zeri, Zeri có hạng trung bình 3.86 khi ra sân.';
+  assert.equal(repairCompStats(champ, comps), champ);
+  // "hạng ba" (3rd place) is not a tier; no comp named → unchanged; no stats given → unchanged
+  const third = 'Tốc Kích Zeri thường về hạng ba.';
+  assert.equal(repairCompStats(third, comps), third);
+  const none = 'Đội này hạng A, hạng trung bình 4.48.';
+  assert.equal(repairCompStats(none, comps), none);
+  assert.equal(repairCompStats(live, []), live);
 });

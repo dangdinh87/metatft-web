@@ -7,7 +7,9 @@
 import type { MetaComp } from '../../types/tft';
 import { needsOfficialNews } from '../../lib/assistant/official-news-intent';
 import { tx } from '../../lib/i18n/tx';
+import { useMemo } from 'react';
 import { repairCompLinks } from '../../lib/assistant/comp-link-repair';
+import { repairCompStats, type StatComp } from '../../lib/assistant/comp-stat-repair';
 import { AssistantCompCard, compIdsInText, stripStandaloneCompLinks } from './AssistantCompCard';
 import { normalizeAssistantLinks } from './assistant-navigate';
 import { AssistantMarkdown } from './AssistantMarkdown';
@@ -15,6 +17,15 @@ import { AssistantThinkingStatus } from './assistant-thinking-status';
 import { CheckIcon, CopyIcon, FlagIcon, ResetIcon } from '../common/ui-icons';
 import type { ChatBubble } from './use-assistant-chat';
 import { useSmoothedText } from './use-smoothed-text';
+
+/** Comps with the numbers the model was given (X-Assistant-Comps); none without that header. */
+function modelSeenComps(comps: MetaComp[], stats: ChatBubble['compStats']): StatComp[] {
+  if (!stats) return [];
+  return comps.flatMap((c) => {
+    const seen = stats[c.id];
+    return seen ? [{ id: c.id, name: c.name, nameEn: c.nameEn, tier: seen.tier as StatComp['tier'], avgPlace: seen.avgPlace }] : [];
+  });
+}
 
 export const iconBtn =
   'grid size-10 shrink-0 place-items-center rounded-[8px] text-[#8B98A9] hover:text-[#F3F4F6] hover:bg-[#263040]/60 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors';
@@ -49,9 +60,12 @@ export function AssistantAnswer({
   const live = m.status === 'streaming';
   const smoothed = useSmoothedText(m.content, live);
   const settled = smoothed.settled;
-  // Links follow the comp the text names (the model sometimes copies a neighbour comp's path)
-  const text = repairCompLinks(normalizeAssistantLinks(smoothed.text), comps);
-  const content = repairCompLinks(normalizeAssistantLinks(m.content), comps);
+  // Links follow the comp the text names (the model sometimes copies a neighbour comp's path), and the
+  // tier / avg placement written for a named comp are the ones the model was given (it sometimes invents)
+  const statComps = useMemo(() => modelSeenComps(comps, m.compStats), [comps, m.compStats]);
+  const repair = (s: string) => repairCompStats(repairCompLinks(normalizeAssistantLinks(s), comps), statComps);
+  const text = repair(smoothed.text);
+  const content = repair(m.content);
   const finished = (m.status === 'done' || m.status === 'stopped') && settled;
 
   const cards =

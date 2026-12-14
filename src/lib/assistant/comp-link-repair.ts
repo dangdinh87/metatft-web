@@ -17,7 +17,7 @@ const BULLET_START = /^\s*(?:[-*•]|\d+[.)])\s+/;
 const MAX_LOOKBACK = 3;
 
 /** Lowercase, no accents, đ → d, one space between words, punctuation as "|", padded for word matching. */
-function fold(s: string): string {
+export function fold(s: string): string {
   return ` ${s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -31,7 +31,7 @@ function fold(s: string): string {
 
 /** First word of every champion name, folded ("miss", "dr", "kobuko"…), built once on first use. */
 let champWords: Set<string> | null = null;
-function startsWithChampion(rest: string): boolean {
+export function startsWithChampion(rest: string): boolean {
   if (!champWords) {
     champWords = new Set();
     for (const c of tftData.champions)
@@ -44,7 +44,7 @@ function startsWithChampion(rest: string): boolean {
  * Comps whose full name appears in the text. A name inside a longer matched name does not count
  * ("Cổ Phong Xayah" is not named by "Cổ Phong Xayah Miss Fortune").
  */
-function compsNamedIn(text: string, comps: NamedComp[]): NamedComp[] {
+export function compsNamedIn(text: string, comps: NamedComp[]): NamedComp[] {
   const hay = fold(text);
   const hits: Array<{ comp: NamedComp; key: string }> = [];
   for (const comp of comps) {
