@@ -11,8 +11,9 @@
  * read is a few thousand small rows. Matches are never counted twice: the comp_day_folded ledger rows are
  * written in the same transaction as the totals they stand for (see foldNewMatchesIntoDayStats).
  */
-import { getMatchBoards, GLOBAL_REGION, MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
+import { getMatchBoards, MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
 import { readApiSnapshotStrict } from '../db/api-snapshots';
+import { regionKeyFilter } from './region-key-filter';
 
 const DAY_MS = 86_400_000;
 /**
@@ -222,12 +223,9 @@ export async function chooseReadWindow(
 ): Promise<ReadWindow> {
   const today = Math.floor(nowMs / DAY_MS);
   const rank = rankLevelFilter(minRankLevel);
-  const params: (string | number)[] = [setNumber, today - DEFAULT_WINDOW.maxAgeDays, ...rank.params];
-  let where = `set_number = ? AND day >= ? AND ${rank.sql}`;
-  if (region !== GLOBAL_REGION) {
-    where = `region = ? AND ${where}`;
-    params.unshift(region);
-  }
+  const regionKey = regionKeyFilter(region);
+  const params: (string | number)[] = [...regionKey.params, setNumber, today - DEFAULT_WINDOW.maxAgeDays, ...rank.params];
+  const where = `${regionKey.sql} AND set_number = ? AND day >= ? AND ${rank.sql}`;
   const row = await db.queryFirst<{ boards: number | null }>(`SELECT SUM(games) AS boards FROM comp_day_stats WHERE ${where}`, params);
   const matches = (Number(row?.boards) || 0) / 8;
   return matches >= THIN_WINDOW_MATCHES ? DEFAULT_WINDOW : THIN_WINDOW;
@@ -270,12 +268,9 @@ export async function readWeightedCompStats(
 ): Promise<Map<string, WeightedCompStats>> {
   const today = Math.floor(nowMs / DAY_MS);
   const rank = rankLevelFilter(minRankLevel);
-  const params: (string | number)[] = [setNumber, today - window.maxAgeDays, ...rank.params];
-  let where = `set_number = ? AND day >= ? AND ${rank.sql}`;
-  if (region !== GLOBAL_REGION) {
-    where = `region = ? AND ${where}`;
-    params.unshift(region);
-  }
+  const regionKey = regionKeyFilter(region);
+  const params: (string | number)[] = [...regionKey.params, setNumber, today - window.maxAgeDays, ...rank.params];
+  const where = `${regionKey.sql} AND set_number = ? AND day >= ? AND ${rank.sql}`;
   const rows = await db.queryAll<{
     day: number;
     patch: string;
@@ -349,10 +344,9 @@ export async function readAggregateCounts(
   if (!state?.caughtUp) return null;
   const where: string[] = [];
   const params: (string | number)[] = [];
-  if (region !== GLOBAL_REGION) {
-    where.push('region = ?');
-    params.push(region);
-  }
+  const regionKey = regionKeyFilter(region);
+  where.push(regionKey.sql);
+  params.push(...regionKey.params);
   if (scope.setNumber != null) {
     where.push('set_number = ?');
     params.push(scope.setNumber);

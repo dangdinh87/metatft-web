@@ -20,9 +20,10 @@
  * foldNewMatchesIntoDayStats). Rows older than KEEP_DAYS are deleted as it goes: the table stays a few days deep.
  */
 import { itemById, resolveCanonicalItemId } from '../../data/gameData';
-import { getMatchBoards, GLOBAL_REGION, MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
+import { getMatchBoards, MAX_ATOMIC_BATCH, RANKED_TFT_QUEUE_ID, type DbAdapter, type DbStatement } from '../db/adapter';
 import { SUPPORTED_REGIONS } from '../riot/client';
 import { readApiSnapshotStrict } from '../db/api-snapshots';
+import { regionKeyFilter } from './region-key-filter';
 
 const DAY_MS = 86_400_000;
 /** First run starts this far back (detailed boards are kept ~5 days, see RAW/board retention) */
@@ -281,10 +282,10 @@ export function detailTotalsQuery(
 ): { sql: string; params: (string | number)[] } {
   const today = Math.floor(nowMs / DAY_MS);
   const levels = typeof rank === 'number' ? null : rank.length > 0 ? [...rank] : [0];
-  const regions: string[] = region === GLOBAL_REGION ? [...SUPPORTED_REGIONS] : [region];
-  const params: (string | number)[] = [...regions, setNumber, today - maxAgeDays, ...(levels ?? [rank as number])];
+  const regionKey = regionKeyFilter(region);
+  const params: (string | number)[] = [...regionKey.params, setNumber, today - maxAgeDays, ...(levels ?? [rank as number])];
   const where =
-    `region IN (${regions.map(() => '?').join(',')}) AND set_number = ? AND day >= ? AND ` +
+    `${regionKey.sql} AND set_number = ? AND day >= ? AND ` +
     (levels ? `rank_level IN (${levels.map(() => '?').join(',')})` : 'rank_level >= ?');
   return {
     sql: `SELECT cluster_id, kind, unit_id, item_key, SUM(games) games, SUM(place_sum) place_sum

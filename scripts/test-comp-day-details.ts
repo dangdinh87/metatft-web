@@ -10,7 +10,7 @@ import { DETAIL_SAMPLE_EVERY, detailTotalsQuery, foldNewMatchesIntoDetails, inDe
 import { globalDetailPool, pooledDetailFor } from '../src/lib/clustering/global-detail-pool';
 import type { MetaComp } from '../src/types/tft';
 import { detailBlocksFromTotals } from '../src/lib/clustering/comp-detail-blocks';
-import { chooseReadWindow, DEFAULT_WINDOW, THIN_WINDOW } from '../src/lib/stats/comp-day-aggregates';
+import { chooseReadWindow, DEFAULT_WINDOW, readAggregateCounts, readWeightedCompStats, THIN_WINDOW } from '../src/lib/stats/comp-day-aggregates';
 import { itemById, tftData } from '../src/data/gameData';
 
 const DAY = 86_400_000;
@@ -157,6 +157,35 @@ test('sample: 1 match in DETAIL_SAMPLE_EVERY by id, stable, skipped matches writ
 test('sample: the 1-in-10 matches are a subset of the 1-in-5 ones already folded', () => {
   const ids = Array.from({ length: 5_000 }, (_, i) => `KR_${8_000_000_000 + i * 13}`);
   for (const id of ids) if (inDetailSample(id, 10)) assert.ok(inDetailSample(id, 5), id);
+});
+
+test('read: the GLOBAL comp_day_stats reads walk the primary key too (window, weighted stats, counts)', async () => {
+  const db = new NodeSqliteAdapter(':memory:');
+  await db.ensureInitialized();
+  await db.execute(
+    `INSERT INTO api_snapshots (key, body_json, updated_at) VALUES ('agg:comp-day:watermark', '{"at":0,"caughtUp":true}', 0)
+     ON CONFLICT(key) DO UPDATE SET body_json = excluded.body_json`
+  );
+  const seen: { sql: string; params: unknown[] }[] = [];
+  const spy = new Proxy(db, {
+    get(target, prop, recv) {
+      const v = Reflect.get(target, prop, recv);
+      if ((prop === 'queryAll' || prop === 'queryFirst') && typeof v === 'function')
+        return (sql: string, params: unknown[] = []) => {
+          if (/FROM comp_day_(stats|details)/.test(sql)) seen.push({ sql, params });
+          return v.call(target, sql, params);
+        };
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+  });
+  await chooseReadWindow(spy, 'GLOBAL', 19, 3, NOW);
+  await readWeightedCompStats(spy, 'GLOBAL', 19, 3, NOW);
+  assert.ok(await readAggregateCounts(spy, 'GLOBAL', { setNumber: 19, sinceMs: NOW - 3 * DAY, minRankLevel: 3 }));
+  assert.equal(seen.length, 3);
+  for (const q of seen) {
+    const plan = (await db.queryAll<{ detail: string }>(`EXPLAIN QUERY PLAN ${q.sql}`, q.params as never)).map((r) => r.detail).join(' | ');
+    assert.doesNotMatch(plan, /SCAN comp_day_stats/, `${q.sql}: ${plan}`);
+  }
 });
 
 test('read: every detail read walks the primary key, GLOBAL included (no full-table scan, 14/12/2026)', async () => {
