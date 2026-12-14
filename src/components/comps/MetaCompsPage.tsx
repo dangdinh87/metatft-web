@@ -87,6 +87,7 @@ import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
 import {
   buildSearchHaystack,
   countMatchingTerms,
+  looseTerms,
   matchesAllTerms,
   parseSearchTerms,
 } from './comp-search';
@@ -637,10 +638,15 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const settledSearch = useDebouncedSearch(search);
   const deferredSearch = useDeferredValue(settledSearch);
   const isFiltering = deferredSearch !== settledSearch || deferredSearchChips !== searchChips;
+  // Parsed words + the 2-letter ones allowed to match mid-word ("um" → Braum), once per settled query
+  const searchTerms = useMemo(() => {
+    const terms = parseSearchTerms(deferredSearch);
+    return { terms, loose: looseTerms([...searchIndex.values()].map((v) => v.all), terms) };
+  }, [deferredSearch, searchIndex]);
 
   // Every filter except Tộc/Hệ: the trait menu counts how many of these comps play each trait
   const matchesOtherFilters = useMemo(() => {
-    const terms = parseSearchTerms(deferredSearch);
+    const { terms, loose } = searchTerms;
     // Comps with too few ranked games stay off the list (a 3-game "100% top 4" read as nonsense next to
     // ranked tiers). A search still finds them, and pinned or deep-linked ones stay where the user put them.
     // Only against live numbers: every bundled guide is lowSample, so without them nothing would show
@@ -661,9 +667,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         }
         if (!compMatchesChips(entityKeysById.get(comp.id), deferredSearchChips)) return false;
         if (terms.length === 0 && deferredSearchChips.length === 0) return !hiddenThin(comp);
-        return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
+        return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms, loose);
     };
-  }, [deferredSearch, deferredSearchChips, entityKeysById, searchIndex, archetype, pinnedIds, deepLinkedCompId, hasLive]);
+  }, [searchTerms, deferredSearchChips, entityKeysById, searchIndex, archetype, pinnedIds, deepLinkedCompId, hasLive]);
   // "Bài dị" filter: the tier list empties (the bài dị cards below it are all that shows), so the
   // trait menu counts nothing there either
   const traitPool = useMemo(
@@ -704,7 +710,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Every comp in display order, plus which ones the filters keep. Rows that don't match stay mounted
   // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
   const { orderedComps, visibleIds } = useMemo(() => {
-    const terms = parseSearchTerms(deferredSearch);
+    const { terms, loose } = searchTerms;
     const matches = (comp: MetaComp): boolean =>
       matchesOtherFilters(comp) &&
       (deferredTraitFilter.length === 0 || traitFitById.get(comp.id) != null) &&
@@ -726,7 +732,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         }
 
         if (terms.length > 0) {
-          const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms);
+          const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms, loose);
           const nameDiff = nameHits(b.id) - nameHits(a.id);
           if (nameDiff !== 0) return nameDiff;
         }
@@ -766,7 +772,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         return sortReversed ? -byColumn() : byColumn();
       });
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
-  }, [comps, deferredSearch, searchIndex, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, pinnedIds]);
+  }, [comps, searchTerms, searchIndex, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, pinnedIds]);
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
   // Placeholder rows until the first live list (a ?comp= deep link shows the guides at once, so its row is there)
   const showListSkeleton = !hasLive && liveLoading && !deepLinkedCompId;

@@ -63,19 +63,25 @@ export function countEntityKeys(perComp: Iterable<ReadonlySet<string>>): Map<str
 const KIND_ORDER: Record<SuggestKind, number> = { unit: 0, trait: 1, item: 2 };
 
 /**
- * 0 = a word of the VI/EN name starts with the query, 1 = alias / mid-word hit. Name start and word start
- * rank alike: "kiem" must list Vô Cực Kiếm (19 comps) before Kiếm Tử Thần (5).
+ * How a query hits an entity, best first; -1 = no hit.
+ *  0: a word of the VI/EN name starts with it (1 letter too: "b" → Braum, Bard…). Name start and word start
+ *     rank alike, so "kiem" lists Vô Cực Kiếm (19 comps) before Kiếm Tử Thần (5).
+ *  1: an alias / compact form hits (tft-aliases: "ie", "kaisa", "guinsoo").
+ *  2: 2+ letters inside a word ("um" → Braum, Amumu; owner 14/12/2026: "braum mà search um ko ra?").
  */
 function matchStrength(entity: SuggestEntity, q: string): number {
   const names = [entity.name, entity.nameEn].filter((n): n is string => Boolean(n)).map(normalizeSearch);
   if (names.some((n) => n.startsWith(q) || n.replace(/ /g, '').startsWith(q) || n.includes(` ${q}`))) return 0;
-  return 1;
+  if (entityMatchesSearch(entity, q)) return 1;
+  // Spaces kept: the run-together form would hit across words ("quythumorello" holds "um")
+  if (q.length >= 2 && names.some((n) => n.includes(q))) return 2;
+  return -1;
 }
 
 /**
- * Entities the query names, best first: a word of the name starting with the query beats an alias hit;
- * then the most played (more comps); units before traits before items on a tie. Entities already
- * picked and those no listed comp carries are left out.
+ * Entities the query names, best first: word-start hits, then aliases, then mid-word hits; within each,
+ * the most played (more comps); units before traits before items on a tie. Entities already picked and
+ * those no listed comp carries are left out.
  */
 export function rankSuggestions(
   entities: ReadonlyArray<SuggestEntity>,
@@ -85,8 +91,9 @@ export function rankSuggestions(
   const q = normalizeSearch(query);
   if (!q) return [];
   return entities
-    .filter((e) => e.count > 0 && !exclude?.has(entityKey(e.kind, e.id)) && entityMatchesSearch(e, q))
+    .filter((e) => e.count > 0 && !exclude?.has(entityKey(e.kind, e.id)))
     .map((e) => ({ e, strength: matchStrength(e, q) }))
+    .filter((x) => x.strength >= 0)
     .sort(
       (a, b) =>
         a.strength - b.strength ||

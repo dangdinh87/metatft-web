@@ -10,6 +10,7 @@ import {
   rankSuggestions,
   type SuggestEntity,
 } from '../src/components/comps/comp-search-suggest';
+import { buildSearchHaystack, looseTerms, matchesAllTerms, parseSearchTerms } from '../src/components/comps/comp-search';
 
 const E = (kind: SuggestEntity['kind'], id: string, name: string, nameEn: string, count: number): SuggestEntity => ({
   kind, id, name, nameEn, count,
@@ -39,10 +40,40 @@ test('word-start hits rank by comp count, ahead of alias hits', () => {
   assert.deepEqual(rankSuggestions(swords, 'kiem').map((e) => e.id), ['IE', 'Deathblade']);
 });
 
-test('short queries only match word starts', () => {
-  assert.deepEqual(ids('a'), []); // one letter must be a whole word
+test('word starts come first; one letter matches word starts only', () => {
+  assert.deepEqual(ids('a'), ['Ashe', 'Ahri']); // Annie: no comp plays it
   assert.deepEqual(ids('ah'), ['Ahri']);
   assert.deepEqual(ids('as'), ['Ashe']);
+  assert.deepEqual(ids('k'), ['IE', 'Kaisa']); // Vô Cực **K**iếm, Kai'Sa; not Bodyguard (k mid-word)
+});
+
+test('2+ letters inside a name are found after word-start hits ("um" → Braum, Amumu)', () => {
+  const pool = [
+    E('unit', 'Braum', 'Braum', 'Braum', 7),
+    E('unit', 'Amumu', 'Amumu', 'Amumu', 3),
+    E('unit', 'Umbra', 'Umbra', 'Umbra', 1),
+    E('unit', 'Garen', 'Garen', 'Garen', 9),
+  ];
+  assert.deepEqual(rankSuggestions(pool, 'um').map((e) => e.id), ['Umbra', 'Braum', 'Amumu']);
+  assert.deepEqual(rankSuggestions(pool, 'aum').map((e) => e.id), ['Braum']);
+  assert.deepEqual(rankSuggestions(pool, 'u').map((e) => e.id), ['Umbra']); // one letter never mid-word
+  // never across two words: "Quỷ Thư Morello" run together is "quythumorello"
+  assert.deepEqual(rankSuggestions([E('item', 'Morello', 'Quỷ Thư Morello', 'Morellonomicon', 5)], 'um'), []);
+});
+
+test('list search: a 2-letter word that starts nothing may match mid-word', () => {
+  const hays = [buildSearchHaystack(['Braum', 'Annie']), buildSearchHaystack(['Amumu', 'Garen']), buildSearchHaystack(['Ashe'])];
+  const um = parseSearchTerms('um');
+  const loose = looseTerms(hays, um);
+  assert.deepEqual([...loose], ['um']);
+  assert.deepEqual(hays.map((h) => matchesAllTerms(h, um, loose)), [true, true, false]);
+  assert.deepEqual(hays.map((h) => matchesAllTerms(h, um)), [false, false, false]); // strict by default
+  // "an" starts Annie: stays a word start, so it does not hit "Garen"/"Braum"
+  const an = parseSearchTerms('an');
+  assert.equal(looseTerms(hays, an).size, 0);
+  assert.deepEqual(hays.map((h) => matchesAllTerms(h, an, looseTerms(hays, an))), [true, false, false]);
+  // one letter and 3+ letters are never "loose" (3+ already match anywhere)
+  assert.equal(looseTerms(hays, parseSearchTerms('u aum')).size, 0);
 });
 
 test('accents, compact forms and aliases find entities', () => {

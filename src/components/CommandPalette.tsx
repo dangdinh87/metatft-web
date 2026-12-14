@@ -42,8 +42,14 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
   // match whole words / known abbreviations; longer queries also match anywhere in names and text.
   const short = nq.length > 0 && nq.length <= 3;
   const hit = (text?: string | null): boolean => !short && Boolean(text && text.toLowerCase().includes(q));
+  // A 2–3 letter query that starts no name in a section may sit inside one ("um" → Braum, Amumu; owner
+  // 14/12/2026). Only as a fallback, so "an" keeps its word-start hits instead of half the dataset.
+  const inside = (e: { name: string; nameEn?: string }): boolean =>
+    nq.length >= 2 && (normalizeSearch(e.name).includes(nq) || normalizeSearch(e.nameEn ?? '').includes(nq));
+  const orInside = <T extends { name: string; nameEn?: string }>(hits: T[], pool: readonly T[]): T[] =>
+    short && hits.length === 0 ? pool.filter(inside) : hits;
 
-  const comps = liveComps
+  const compHits = liveComps
     .filter((c) => {
       if (!q) return true;
       if (q.includes('ít tranh') || q.includes('it tranh') || q.includes('uncontested')) {
@@ -71,10 +77,18 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
         c.tags.some((tg) => hit(tg)) ||
         unitNamesMatch
       );
-    })
-    .slice(0, 5);
+    });
+  // Same fallback for comps: the ones that play a unit whose name holds the letters ("um" → Braum comps)
+  const comps = (
+    short && compHits.length === 0
+      ? liveComps.filter((c) => c.units.some((u) => {
+          const ch = champById.get(u.champId);
+          return ch ? inside(ch) : false;
+        }))
+      : compHits
+  ).slice(0, 5);
 
-  const champs = playableChampions
+  const champHits = playableChampions
     .filter(
       (c) =>
         !q ||
@@ -88,9 +102,9 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
         hit(c.ability.name) ||
         hit(c.ability.nameEn)
     )
-    .slice(0, 6);
+  const champs = orInside(champHits, playableChampions).slice(0, 6);
 
-  const items = tftData.items
+  const itemHits = tftData.items
     .filter(
       (i) =>
         !q ||
@@ -102,32 +116,34 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
         hit(i.emblemTraitName) ||
         hit(i.emblemTraitNameEn)
     )
-    .slice(0, 5);
+  const items = orInside(itemHits, tftData.items).slice(0, 5);
 
   const traits = q
-    ? tftData.traits
-        .filter(
+    ? orInside(
+        tftData.traits.filter(
           (tr) =>
             hit(tr.name) ||
             hit(tr.nameEn) ||
             entityMatchesSearch(tr, nq) ||
             hit(tr.desc) ||
             hit(tr.descEn)
-        )
-        .slice(0, 4)
+        ),
+        tftData.traits
+      ).slice(0, 4)
     : [];
 
   const augments = q
-    ? tftData.augments
-        .filter(
+    ? orInside(
+        tftData.augments.filter(
           (a) =>
             hit(a.name) ||
             hit(a.nameEn) ||
             entityMatchesSearch(a, nq) ||
             hit(a.desc) ||
             hit(a.descEn)
-        )
-        .slice(0, 4)
+        ),
+        tftData.augments
+      ).slice(0, 4)
     : [];
 
   const wisps = q
