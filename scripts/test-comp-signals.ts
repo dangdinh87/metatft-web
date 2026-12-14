@@ -58,7 +58,8 @@ test('tier arrows: live tier vs the newest snapshot first, else the newest chang
   history!.days['2026-12-11'].malz = 'B';
   const moves = Object.fromEntries(tierMovesFromHistory(history, live).map((c) => [c.id, c.tierMove ?? null]));
   // zeri: logged A→S this morning, back to A live → down (today's move); not in the snapshot → no arrow
-  assert.deepEqual(moves, { zeri: 'down', leona: 'up', jhin: 'down', fresh: null, other: null, malz: 'up' });
+  // jhin S+ → S: the daily pick went away, no arrow (owner 14/12/2026: Qiyana first on the list showed ↓)
+  assert.deepEqual(moves, { zeri: 'down', leona: 'up', jhin: null, fresh: null, other: null, malz: 'up' });
   // One snapshot (or none): nothing to compare
   assert.equal(tierMovesFromHistory({ days: { '2026-12-11': { jhin: 'S' } } }, live)[2].tierMove, undefined);
   assert.equal(tierMovesFromHistory(null, live)[1].tierMove, undefined);

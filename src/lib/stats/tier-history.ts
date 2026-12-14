@@ -63,6 +63,12 @@ async function readTierHistory(db: DbAdapter, region: string, nowMs: number): Pr
 }
 
 const TIER_ORDER: Record<string, number> = { 'S+': 0, S: 1, A: 2, B: 3, C: 4, D: 5 };
+/**
+ * The arrows read S+ as S: S+ is the daily pick laid on an S comp, not a step above it. Gaining or losing the
+ * pick is no rise or fall: Ngoại Đạo Qiyana, first on the list, showed ↓ for S+ (06:00) → S (owner 14/12/2026:
+ * "đang top 1 mà show giảm là sao"). B → S+ still shows ↑ (B → S).
+ */
+const ARROW_ORDER: Record<string, number> = { ...TIER_ORDER, 'S+': TIER_ORDER.S };
 
 /**
  * Mark comps that rose or fell (tierMove = 'up' | 'down'):
@@ -86,7 +92,7 @@ export function tierMovesFromHistory(history: TierHistory | null, comps: MetaCom
     // Moved since this morning's snapshot: that is the newer news
     const [was, now] = snap && snap !== c.tier ? [snap, c.tier] : [before[c.id], snap];
     if (!was || !now || was === now) return c;
-    const delta = (TIER_ORDER[was] ?? 3) - (TIER_ORDER[now] ?? 3);
+    const delta = (ARROW_ORDER[was] ?? 3) - (ARROW_ORDER[now] ?? 3);
     return delta === 0 ? c : { ...c, tierMove: delta > 0 ? ('up' as const) : ('down' as const) };
   });
 }
@@ -152,7 +158,9 @@ export function buildTierChangeLog(history: TierHistory | null, currentNames: Re
     for (const id of Object.keys(after)) {
       const was = before[id];
       if (!was) push(id, 'new');
-      else if (was !== after[id]) push(id, (TIER_ORDER[was] ?? 3) > (TIER_ORDER[after[id]] ?? 3) ? 'up' : 'down');
+      // S+ ↔ S is the daily pick coming or going, not a move (ARROW_ORDER)
+      else if ((ARROW_ORDER[was] ?? 3) !== (ARROW_ORDER[after[id]] ?? 3))
+        push(id, (ARROW_ORDER[was] ?? 3) > (ARROW_ORDER[after[id]] ?? 3) ? 'up' : 'down');
     }
     for (const id of Object.keys(before)) if (!after[id]) push(id, 'gone');
     if (changes.length) {
