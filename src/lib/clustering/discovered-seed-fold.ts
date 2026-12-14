@@ -12,8 +12,11 @@
  *
  * Owner 14/12/2026 ("tỉ lệ 75% là quá sai"): Ngoại Đạo Qiyana Graves showed 3.44 / 72% top 4 (S+) because the
  * boards of the same nine units that missed its seed signature were listed apart as "Renegade Qiyana Evelynn"
- * (5.05, D). Together: 4.26 / 55% top 4; MetaTFT, same units: 4.39 / 52%. 0.85 keeps a real variant apart:
- * Mariachi Ashe (Nidalee + Renata for Zac, 7 of 9 shared, 5.91) is not Beach Pop Ashe.
+ * (5.05, D). Together: 4.26 / 55% top 4; MetaTFT, same units: 4.39 / 52%.
+ * Threshold 7 of 9, not 8 of 9: the last two slots of a shown lineup are flex picks that change between rebuilds
+ * (prod 14/12 18:16: Qiyana seed showed Pyke + Zac, the Evelynn group K'Sante + Samira, 7 of 9 shared, so 0.85
+ * folded nothing and the seed kept 3.35 / 74%). Same bar as two discovered groups merging (DISCOVERED_MERGE_OVERLAP).
+ * Three units apart (6 of 9) is another comp and stays listed.
  */
 
 /** Share of the larger lineup two lineups have in common (1 = same units) */
@@ -23,8 +26,8 @@ export function lineupOverlap(a: ReadonlySet<string>, b: ReadonlySet<string>): n
   return shared / Math.max(1, a.size, b.size);
 }
 
-/** 8 of 9 units (or 7 of 8) in common */
-export const DISCOVERED_INTO_SEED_OVERLAP = 0.85;
+/** 7 of 9 units (or 6 of 8) in common */
+export const DISCOVERED_INTO_SEED_OVERLAP = 0.75;
 
 /** The seeded comp a discovered group's typical lineup belongs to (closest one), or undefined */
 export function seedOfDiscoveredLineup(
