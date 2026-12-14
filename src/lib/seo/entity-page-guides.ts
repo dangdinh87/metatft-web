@@ -92,7 +92,7 @@ const VI: EntityPageGuide = {
       'Trang bị Ánh Sáng là bản nâng cấp của trang bị thường, chỉ có từ lõi hoặc phần thưởng đặc biệt. Chỉ số cao hơn hẳn bản thường, nên đặt lên chủ lực chính của đội hình.',
   },
   itemStats: (n, tier, avg, top4, win) =>
-    `Trong các trận xếp hạng gần đây (Bạch Kim trở lên), đội hình có tướng cầm ${n} đạt hạng trung bình ${avg}, tỉ lệ Top 4 ${top4}% và Top 1 ${win}%. Món này đang ở hạng ${tier} trong bảng thống kê trang bị.`,
+    `Trong các trận xếp hạng gần đây (Vàng trở lên), đội hình có tướng cầm ${n} đạt hạng trung bình ${avg}, tỉ lệ Top 4 ${top4}% và Top 1 ${win}%. Món này đang ở hạng ${tier} trong bảng thống kê trang bị.`,
   itemVsAverage: (avg, mean) => {
     if (mean === undefined || !Number.isFinite(mean)) {
       return 'Bàn cờ trụ lâu thường hoàn thành nhiều trang bị hơn, nên gần như món nào cũng có hạng trung bình dưới mức 4.5 của một trận 8 người. Hãy so món này với các món khác trong bảng thống kê trang bị.';
@@ -154,7 +154,7 @@ const EN: EntityPageGuide = {
       'Radiant items are upgraded versions of regular items, only available from augments or special rewards. Their stats are far higher than the base item, so put them on your main carry.',
   },
   itemStats: (n, tier, avg, top4, win) =>
-    `In recent ranked games of every rank, boards with a champion holding ${n} averaged ${avg} in placement, with a ${top4}% top 4 rate and a ${win}% win rate. It currently sits in tier ${tier} of the item stats.`,
+    `In recent ranked games (Gold and above), boards with a champion holding ${n} averaged ${avg} in placement, with a ${top4}% top 4 rate and a ${win}% win rate. It currently sits in tier ${tier} of the item stats.`,
   itemVsAverage: (avg, mean) => {
     if (mean === undefined || !Number.isFinite(mean)) {
       return 'Boards that last longer finish more items, so almost every item averages better than the 4.5 placement of an eight-player lobby. Compare this item with the others in the item stats.';

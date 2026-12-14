@@ -47,15 +47,15 @@ export function isBracketSet(levels: readonly number[]): boolean {
   return levels.length === TOP_LEVEL - lo + 1;
 }
 
-/** Precomputed bracket starting at a level (Platinum+ is the default ALL bracket, no PLATINUM bracket) */
+/** Precomputed bracket starting at a level (Gold+ is the default ALL bracket, no GOLD bracket; 14/12/2026) */
 export function bracketForFloor(level: number): RankBracket {
-  if (level === RANK_LEVEL.PLATINUM) return 'ALL';
+  if (level === RANK_LEVEL.GOLD) return 'ALL';
   return (LADDER[level - 1] ?? 'ALL') as RankBracket;
 }
 
 /** Ladder tier key of a level ('GOLD') */
 export function tierOfLevel(level: number): string {
-  return LADDER[level - 1] ?? 'PLATINUM';
+  return LADDER[level - 1] ?? 'GOLD';
 }
 
 /** Client rank-filter value of a free pick: `RANKS:4,7` (the URL carries it as `?ranks=4,7`) */

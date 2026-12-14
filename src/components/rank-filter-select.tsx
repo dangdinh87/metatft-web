@@ -32,14 +32,14 @@ export interface RankFilterSelectProps {
 /** Height of the "Mặc định / Áp dụng" footer (button 32 + padding 16 + border 1) */
 const FOOTER_PX = 49;
 const TOP_LEVEL = RANK_LEVEL.CHALLENGER;
-/** The default pick: Platinum to Challenger */
+/** The default pick: Gold to Challenger */
 const DEFAULT_LEVELS: readonly number[] = range(RANK_LEVEL[DEFAULT_RANK_FLOOR], TOP_LEVEL);
 
 function range(lo: number, hi: number): number[] {
   return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 }
 
-/** Ladder level of a picker row (the default AUTO row is Platinum) */
+/** Ladder level of a picker row (the default AUTO row is Gold) */
 function rowLevel(rank: RankFilter): number {
   return RANK_LEVEL[rank === 'AUTO' || rank === 'ALL' ? DEFAULT_RANK_FLOOR : rank] ?? 0;
 }
@@ -57,7 +57,7 @@ const sameLevels = (a: ReadonlySet<number>, b: readonly number[]) => a.size === 
 
 /**
  * Rank picker in a page's filter bar (comps, stats explorer). Owner 12/12/2026: every tier listed, each with its
- * own tick box ("cần select được hạng tôi muốn"), Bạch Kim → Thách Đấu ticked by default, an "Áp dụng" button.
+ * own tick box ("cần select được hạng tôi muốn"), Vàng → Thách Đấu ticked by default (Bạch Kim until 14/12), an "Áp dụng" button.
  * Ticks only change a draft; Áp dụng loads it, closing the menu any other way drops it. A pick that runs from its
  * lowest tier up to Challenger is a precomputed bracket; any other pick is sent as `ranks` (src/lib/rank-set.ts).
  */
@@ -76,7 +76,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
     if (committedLocked) onChange('AUTO');
   }, [committedLocked, onChange]);
 
-  // Trigger: the bracket label ("Bạch Kim+"), the tier names of a small free pick, or a count
+  // Trigger: the bracket label ("Vàng+"), the tier names of a small free pick, or a count
   const triggerFilter = filterForRankSet(committed) as RankFilter;
   const triggerContent = (
     <>
@@ -88,7 +88,7 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
   return (
     <TftSelect<RankFilter>
       ariaLabel={tx('Rank', 'Rank')}
-      // "Rank: Bạch Kim+" — the dimension is named on the trigger so it can't be read as the comp tier (Định 08/12)
+      // "Rank: Vàng+" — the dimension is named on the trigger so it can't be read as the comp tier (Định 08/12)
       prefix={tx('Rank', 'Rank')}
       value={triggerFilter}
       triggerContent={triggerContent}

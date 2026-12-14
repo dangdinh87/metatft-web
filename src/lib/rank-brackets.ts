@@ -26,6 +26,8 @@ export const RANK_LEVEL: Record<string, number> = {
  * Owner 12/12/2026: "rank chỉ lấy từ bạch kim trở lên" → "vẫn cho show hết list, mặc định select từ bạch kim tới
  * thách đấu". ALL (the default) = Platinum and above (BRACKET_MIN_LEVEL); IRON = every rank (what ALL was before);
  * no PLATINUM bracket (same games as ALL: `?tier=PLATINUM` falls back to ALL in parseRankBracket).
+ * Owner 14/12/2026: "default từ vàng trở lên" → ALL = Gold and above; GOLD is no bracket of its own any more
+ * (`?tier=GOLD` = ALL) and PLATINUM is back as a bracket.
  */
 export type RankBracket =
   | 'ALL'
@@ -45,7 +47,7 @@ export const RANK_BRACKETS: readonly RankBracket[] = [
   'IRON',
   'BRONZE',
   'SILVER',
-  'GOLD',
+  'PLATINUM',
   'EMERALD',
   'DIAMOND',
   'MASTER',
@@ -56,7 +58,7 @@ export const RANK_BRACKETS: readonly RankBracket[] = [
 export const DEFAULT_RANK_BRACKET: RankBracket = 'ALL';
 
 export const BRACKET_MIN_LEVEL: Record<RankBracket, number> = {
-  ALL: RANK_LEVEL.PLATINUM,
+  ALL: RANK_LEVEL.GOLD,
   IRON: RANK_LEVEL.IRON,
   BRONZE: RANK_LEVEL.BRONZE,
   SILVER: RANK_LEVEL.SILVER,
@@ -69,7 +71,7 @@ export const BRACKET_MIN_LEVEL: Record<RankBracket, number> = {
   CHALLENGER: RANK_LEVEL.CHALLENGER,
 };
 
-/** URL / API `tier` value → bracket. AUTO, PLATINUM and unknown values mean ALL (Platinum+). */
+/** URL / API `tier` value → bracket. AUTO, GOLD and unknown values mean ALL (Gold+). */
 export function parseRankBracket(raw?: string | null): RankBracket {
   const v = String(raw || '').trim().toUpperCase();
   if ((RANK_BRACKETS as readonly string[]).includes(v)) return v as RankBracket;

@@ -276,11 +276,11 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
       : en
         ? {
             question: 'Where does MetaTFT.cc get its data and how are tiers decided?',
-            answer: `Every ${CRAWL_INTERVAL_MINUTES} minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}.${sampleText} Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list counts Platinum to Challenger by default; tick ranks in the rank selector to see others, from every rank down to Challenger only. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
+            answer: `Every ${CRAWL_INTERVAL_MINUTES} minutes we pull ranked games from the Riot Games API for players of every rank, from Iron to Challenger${time ? `; the latest update was at ${time} (Vietnam time)` : ''}.${sampleText} Only Ranked TFT games of the current set count (no Normal or Hyper Roll). The tier list counts Gold to Challenger by default; tick ranks in the rank selector to see others, from every rank down to Challenger only. Tiers rank comps on average placement adjusted for how often they are played, so a comp needs consistent results, not a lucky streak, to reach S.`,
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cứ ${CRAWL_INTERVAL_MINUTES} phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}.${sampleText} Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính từ Bạch Kim đến Thách Đấu; tích chọn rank để xem mức khác, từ mọi rank đến chỉ Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
+            answer: `Cứ ${CRAWL_INTERVAL_MINUTES} phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}.${sampleText} Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính từ Vàng đến Thách Đấu; tích chọn rank để xem mức khác, từ mọi rank đến chỉ Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
           }
   );
 
