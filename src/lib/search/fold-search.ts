@@ -77,12 +77,32 @@ export function searchRank(
   return -1;
 }
 
-/** The entities a query hits, best rank first; equal ranks keep the list's own order. */
+/**
+ * The worst searchRank a result may have and still show, given the ranks every hit got (see rankBySearch:
+ * a 1–2 letter Latin query keeps only its best tier). For tables that keep their own sort order.
+ */
+export function searchRankCeiling(query: string, ranks: Iterable<number>): number {
+  const q = foldSearch(query);
+  if (!(q.length <= 2 && /^[a-z0-9]+$/.test(q))) return Infinity;
+  let best = Infinity;
+  for (const r of ranks) if (r >= 0 && r < best) best = r;
+  return best <= 1 ? 1 : best === 2 ? 2 : Infinity;
+}
+
+/**
+ * The entities a query hits, best rank first; equal ranks keep the list's own order.
+ * A 1–2 letter Latin query keeps only its best tier: name / nickname starts (ranks 0–1), else names
+ * holding it (2: "um" → Braum), else other text (3–4). Folded Vietnamese makes "an" start or sit in half
+ * the words there are (ánh, ăn, ấn, thần, bản…): items "an" listed 119 of 146 counting descriptions.
+ */
 export function rankBySearch<T>(query: string, list: ReadonlyArray<T>, rankOf: (item: T) => number): T[] {
-  if (!foldSearch(query)) return [...list];
-  return list
+  const q = foldSearch(query);
+  // No query: keep the list's order, minus what rankOf rules out (-1, e.g. a level filter folded into it)
+  if (!q) return list.filter((item) => rankOf(item) >= 0);
+  const hits = list
     .map((item, index) => ({ item, index, rank: rankOf(item) }))
-    .filter((x) => x.rank >= 0)
-    .sort((a, b) => a.rank - b.rank || a.index - b.index)
-    .map((x) => x.item);
+    .filter((x) => x.rank >= 0);
+  const ceiling = searchRankCeiling(q, hits.map((x) => x.rank));
+  const kept = hits.filter((x) => x.rank <= ceiling);
+  return kept.sort((a, b) => a.rank - b.rank || a.index - b.index).map((x) => x.item);
 }

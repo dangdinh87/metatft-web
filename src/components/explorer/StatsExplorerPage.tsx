@@ -33,7 +33,7 @@ import type {
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { fetchEntityStats, retryWhenOnline } from '../../utils/apiClient';
-import { entityMatchesSearchText } from '../../lib/search/fold-search';
+import { rankBySearch, searchRank, searchRankCeiling } from '../../lib/search/fold-search';
 import { openEntityDetail } from '../details/detailTypes';
 import { EntityLink } from '../common/EntityLink';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
@@ -247,11 +247,15 @@ function buildStarterUnitsForEntity(
   return null;
 }
 
-/** Search + tier filter shared by the stats table and the stats-free augment list (accent-insensitive) */
-function augmentMatches(aug: Augment, q: string, level: 'ALL' | 1 | 2 | 3, localName?: string): boolean {
-  if (level !== 'ALL' && aug.tierLevel !== level) return false;
-  if (!q) return true;
-  return entityMatchesSearchText(q, aug, [localName, aug.name, aug.nameEn, aug.desc, aug.descEn]);
+/**
+ * Search + tier filter shared by the stats table and the stats-free augment list (accent-insensitive).
+ * Here search only filters (searchRank ≥ 0: short words stay out of descriptions); the table keeps the
+ * column order the user sorted by.
+ */
+function augmentSearchRank(aug: Augment, q: string, level: 'ALL' | 1 | 2 | 3, localName?: string): number {
+  if (level !== 'ALL' && aug.tierLevel !== level) return -1;
+  if (!q) return 0;
+  return searchRank(q, aug, [localName, aug.name, aug.nameEn], [aug.desc, aug.descEn]);
 }
 
 /** Header cells stick to the top of the table's scroll box on phones (opaque, over the rows). */
@@ -623,7 +627,13 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     // Accent-insensitive ("phap su" finds Pháp Sư), nicknames included (lib/search/fold-search.ts)
     const q = search.trim();
 
-    const filtered = mergedRows.filter((row) => {
+    // Search rank of each row the other filters keep; short words then keep their best tier only
+    const rowRank = new Map<EntityStatRow, number>();
+    const ranked = (row: EntityStatRow, rank: number): boolean => {
+      rowRank.set(row, rank);
+      return rank >= 0;
+    };
+    const kept = mergedRows.filter((row) => {
       if (effectiveMinGames > 0 && row.games < effectiveMinGames) {
         return false;
       }
@@ -637,7 +647,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (!ch) return false;
         if (costQuick !== 'ALL' && ch.cost !== costQuick) return false;
         if (!q) return true;
-        return entityMatchesSearchText(q, ch, [locName(ch), ch.name, ch.nameEn, ...ch.traits, ...(ch.traitsEn ?? [])]);
+        return ranked(row, searchRank(q, ch, [locName(ch), ch.name, ch.nameEn], [...ch.traits, ...(ch.traitsEn ?? [])]));
       }
 
       if (entityType === 'items') {
@@ -654,7 +664,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           return false;
         }
         if (!q) return true;
-        return entityMatchesSearchText(q, it, [locName(it), it.name, it.nameEn, it.desc, it.descEn]);
+        return ranked(row, searchRank(q, it, [locName(it), it.name, it.nameEn], [it.desc, it.descEn]));
       }
 
       if (entityType === 'traits') {
@@ -664,12 +674,15 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         if (traitRoleQuick === 'class' && traitKind(tr, LEGACY_TRAIT_KINDS) !== 'class') return false;
         if (traitRoleQuick === 'emblem' && !EMBLEM_TRAIT_SET.has(tr.name)) return false;
         if (!q) return true;
-        return entityMatchesSearchText(q, tr, [locName(tr), tr.name, tr.nameEn, tr.desc, tr.descEn]);
+        return ranked(row, searchRank(q, tr, [locName(tr), tr.name, tr.nameEn], [tr.desc, tr.descEn]));
       }
 
       const aug = augmentById.get(row.id);
-      return Boolean(aug && augmentMatches(aug, q, augLevelQuick, locName(aug)));
+      if (!aug) return false;
+      return ranked(row, augmentSearchRank(aug, q, augLevelQuick, locName(aug)));
     });
+    const ceiling = q ? searchRankCeiling(q, rowRank.values()) : Infinity;
+    const filtered = ceiling === Infinity ? kept : kept.filter((row) => (rowRank.get(row) ?? 0) <= ceiling);
 
     // Small samples shrink toward the row's own baseline (avgPlace − placeDelta): 4.5 for units and
     // augments, the group's mean for items and traits (audit P2-4)
@@ -713,7 +726,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const augmentCatalog = useMemo(() => {
     if (!augmentCatalogMode) return [];
     const q = search.trim();
-    return UNIQUE_AUGMENTS.filter((aug) => augmentMatches(aug, q, augLevelQuick, locName(aug)));
+    return rankBySearch(q, UNIQUE_AUGMENTS, (aug) => augmentSearchRank(aug, q, augLevelQuick, locName(aug)));
   }, [augmentCatalogMode, search, augLevelQuick, locName]);
   const visibleCount = augmentCatalogMode ? augmentCatalog.length : filteredAndSorted.length;
   // Settled with no rows at all (not a search/filter miss): the server has no boards for this view

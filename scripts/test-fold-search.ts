@@ -46,7 +46,7 @@ const champSearch = (q: string) =>
 test('/champions: best hits first, short words stay out of ability text (owner 14/12/2026)', () => {
   const an = champSearch('an');
   assert.equal(an[0], 'Annie');
-  assert.ok(an.length < 30, `"an" listed ${an.length} champions`);
+  assert.ok(an.length <= 3, `"an" listed ${an.length} champions: ${an.join(', ')}`);
   assert.equal(champSearch('ks')[0], "K'Sante");
   assert.equal(champSearch('ksante')[0], "K'Sante");
   assert.deepEqual(champSearch('um').slice(0, 4).sort(), ['Amumu', 'Braum', 'Nunu & Willump', 'Yuumi'].sort());
@@ -66,4 +66,25 @@ test('searchRank: names beat nicknames beat inside-name beat other fields', () =
   assert.equal(searchRank('ar', e, ['Braum'], ['Bodyguard']), -1); // 2 letters never inside other text
   assert.equal(searchRank('a', e, ['Braum']), -1); // 1 letter never inside a name
   assert.equal(searchRank('伦', { name: '盖伦' }, ['盖伦']), 2); // scripts without spaces match anywhere
+});
+
+test('short queries keep their best tier only; 3+ letters list every tier, best first', () => {
+  const list = [
+    { name: 'Thần Kiếm', desc: 'an toàn' }, // "an" inside a name
+    { name: 'Ánh Sáng', desc: '' }, // "an" starts a word (anh)
+    { name: 'Khiên', desc: 'Ăn máu' }, // "an" only in the description
+  ];
+  const run = (q: string) => rankBySearch(q, list, (e) => searchRank(q, e, [e.name], [e.desc])).map((e) => e.name);
+  assert.deepEqual(run('an'), ['Ánh Sáng']);
+  assert.deepEqual(run('han'), ['Thần Kiếm']);
+  const noStart = list.slice(0, 1).concat(list[2]);
+  assert.deepEqual(rankBySearch('an', noStart, (e) => searchRank('an', e, [e.name], [e.desc])).map((e) => e.name), ['Thần Kiếm']);
+  assert.deepEqual(rankBySearch('an', [list[2]], (e) => searchRank('an', e, [e.name], [e.desc])).map((e) => e.name), ['Khiên']);
+  assert.deepEqual(run('mau'), ['Khiên']);
+});
+
+test('rankBySearch with no query keeps order but still drops what rankOf rules out', () => {
+  const list = [{ n: 'a', lv: 1 }, { n: 'b', lv: 2 }, { n: 'c', lv: 1 }];
+  assert.deepEqual(rankBySearch('', list, (x) => (x.lv === 1 ? 0 : -1)).map((x) => x.n), ['a', 'c']);
+  assert.deepEqual(rankBySearch('  ', list, () => 0).map((x) => x.n), ['a', 'b', 'c']);
 });

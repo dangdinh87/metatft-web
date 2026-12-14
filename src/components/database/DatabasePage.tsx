@@ -33,7 +33,7 @@ import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { tx } from '../../lib/i18n/tx';
-import { entityMatchesSearchText, rankBySearch, searchRank } from '../../lib/search/fold-search';
+import { rankBySearch, searchRank } from '../../lib/search/fold-search';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 
 export type DbSubTab = 'champions' | 'traits' | 'items' | 'wisps' | 'augments' | 'universe';
@@ -454,17 +454,15 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
       win: (a, b) => (stat(b)?.winRate ?? -1) - (stat(a)?.winRate ?? -1) || byName(a, b),
       pick: (a, b) => (stat(b)?.pickRate ?? -1) - (stat(a)?.pickRate ?? -1) || byName(a, b),
     };
-    return tftData.traits
-      .filter((tr) => {
-        if (group !== 'ALL' && getTraitRoleKind(tr) !== group) return false;
-        if (!q) return true;
-        const champs = CHAMPS_BY_TRAIT.get(tr.name) || [];
-        return (
-          entityMatchesSearchText(q, tr, [locName(tr), tr.name, tr.nameEn, locDesc(tr)]) ||
-          champs.some((c) => entityMatchesSearchText(q, c, [locName(c), c.name, c.nameEn]))
-        );
-      })
-      .sort(compare[sort]);
+    const sorted = tftData.traits.filter((tr) => group === 'ALL' || getTraitRoleKind(tr) === group).sort(compare[sort]);
+    // Searching: best hits first (trait name, nickname, its champions' names, then its text), see searchRank
+    return rankBySearch(q, sorted, (tr) => {
+      const champs = CHAMPS_BY_TRAIT.get(tr.name) || [];
+      return searchRank(q, tr, [locName(tr), tr.name, tr.nameEn], [
+        ...champs.flatMap((c) => [locName(c), c.name, c.nameEn]),
+        locDesc(tr),
+      ]);
+    });
   }, [search, group, sort, stats, lang, locName, locDesc]);
 
   const matrixOrigins = useMemo(
@@ -777,13 +775,10 @@ const ItemsTab: React.FC = () => {
 
   const itemList = useMemo(() => {
     const q = search.trim();
-    return tftData.items
-      .filter((it) => {
-        if (catFilter !== 'ALL' && it.category !== catFilter) return false;
-        if (!q) return true;
-        return entityMatchesSearchText(q, it, [locName(it), it.name, it.nameEn, it.desc, it.descEn]);
-      })
+    const sorted = tftData.items
+      .filter((it) => catFilter === 'ALL' || it.category === catFilter)
       .sort((a, b) => locName(a).localeCompare(locName(b)));
+    return rankBySearch(q, sorted, (it) => searchRank(q, it, [locName(it), it.name, it.nameEn], [it.desc, it.descEn]));
   }, [catFilter, search, locName]);
 
   const catOptions: TabOption<ItemCategory | 'ALL'>[] = [
@@ -971,14 +966,14 @@ const WispsTab: React.FC = () => {
 
   const filtered = useMemo(() => {
     const q = search.trim();
-    return UNIQUE_WISPS.filter((w) => {
+    const kept = UNIQUE_WISPS.filter((w) => {
       if (catFilter !== 'ALL' && w.category !== catFilter) return false;
       if (costBand === 'LOW' && w.cost > 1) return false;
       if (costBand === 'MID' && (w.cost < 2 || w.cost > 3)) return false;
       if (costBand === 'HIGH' && w.cost < 4) return false;
-      if (!q) return true;
-      return entityMatchesSearchText(q, w, [locName(w), w.name, w.nameEn, w.desc, w.descEn]);
+      return true;
     });
+    return rankBySearch(q, kept, (w) => searchRank(q, w, [locName(w), w.name, w.nameEn], [w.desc, w.descEn]));
   }, [search, catFilter, costBand, locName]);
 
   const catLabel = (c: string) =>
@@ -1093,12 +1088,10 @@ const AugmentsTab: React.FC = () => {
 
   const filtered = useMemo(() => {
     const q = search.trim();
-    return UNIQUE_AUGMENTS.filter((a) => {
-      if (levelFilter !== 'ALL' && a.tierLevel !== Number(levelFilter)) return false;
-      if (catFilter !== 'ALL' && a.category !== catFilter) return false;
-      if (!q) return true;
-      return entityMatchesSearchText(q, a, [locName(a), a.name, a.nameEn, a.desc, a.descEn]);
-    }).sort((a, b) => b.tierLevel - a.tierLevel || locName(a).localeCompare(locName(b)));
+    const sorted = UNIQUE_AUGMENTS.filter(
+      (a) => (levelFilter === 'ALL' || a.tierLevel === Number(levelFilter)) && (catFilter === 'ALL' || a.category === catFilter)
+    ).sort((a, b) => b.tierLevel - a.tierLevel || locName(a).localeCompare(locName(b)));
+    return rankBySearch(q, sorted, (a) => searchRank(q, a, [locName(a), a.name, a.nameEn], [a.desc, a.descEn]));
   }, [search, levelFilter, catFilter, locName]);
 
   const levelLabel = (lv: 1 | 2 | 3) =>
