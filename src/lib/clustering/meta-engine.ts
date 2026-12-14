@@ -100,6 +100,7 @@ import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks, CONSENSUS_TIER_WEIGHT, consensusToPlacement } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillTopTier, mergeArchetypeVariants } from '../consensus/archetype-merge';
+import { lineupOverlap, seedOfDiscoveredLineup } from './discovered-seed-fold';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
@@ -576,15 +577,10 @@ function typicalUnitIds(boards: ParsedBoardRecord[]): Set<string> {
   return new Set([...seen].filter(([, n]) => n * 2 >= boards.length).map(([id]) => id));
 }
 
-/** Share of the larger lineup the two have in common (1 = same units). */
-function lineupOverlap(a: Set<string>, b: Set<string>): number {
-  let shared = 0;
-  for (const id of a) if (b.has(id)) shared += 1;
-  return shared / Math.max(1, a.size, b.size);
-}
 
 /** New clusters whose typical lineups share at least this much are one comp (see the discovery loop). */
 const DISCOVERED_MERGE_OVERLAP = 0.75;
+
 
 function parseStoredParticipants(rows: ParticipantWithPatch[]): ParsedBoardRecord[] {
   const out: ParsedBoardRecord[] = [];
@@ -1302,7 +1298,18 @@ export async function rebuildRegionAnalytics(
       home.clusters.push(clusterId);
     } else discoveredGroups.push({ id: clusterId, boards: clusterBoards, lineup, clusters: [clusterId] });
   }
+  // Seeded comps by the lineup they show (observed from their boards): a discovered group that is one of them
+  // folds in. Not the seed cluster's typical lineup: that one leans to finished boards (Qiyana on 48% of
+  // "Qiyana Graves" boards, Graves on 89%), while the comp is shown and read as the Qiyana lineup.
+  const seedLineups = mergedComps
+    .filter((c) => !c.curated && (c.gamesSampled ?? 0) >= MIN_RELIABLE_GAMES && compOfCluster.has(c.id))
+    .map((c) => ({ id: c.id, lineup: new Set((c.units ?? []).map((u) => u.champId)) }));
   for (const g of discoveredGroups) {
+    const seedId = seedOfDiscoveredLineup(g.lineup, seedLineups);
+    if (seedId) {
+      for (const c of g.clusters) compOfCluster.set(c, seedId);
+      continue;
+    }
     if (g.boards.length < minDiscovered) continue;
     for (const c of g.clusters) compOfCluster.set(c, g.id);
     mergedComps.push(buildDiscoveredLiveComp(g.id, g.boards, totalBoards, nowIso, patchPair));
