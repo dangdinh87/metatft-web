@@ -1,13 +1,17 @@
-import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { champById, itemById, traitById } from '../../data/gameData';
+import { champById, costFillStyle, itemById, traitById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { ChampionImage } from '../common/ChampionImage';
 import { getExactCostPalette } from '../common/ChampPortrait';
+import { TftGoldCoinIcon } from '../common/TftIcons';
+import { Keycap } from '../primitives/TftSearchInput';
 import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import {
   entityKey,
+  matchRange,
+  popularSuggestions,
   rankSuggestions,
   type SearchChip,
   type SuggestEntity,
@@ -20,8 +24,11 @@ import {
  * words name, with how many comps carry each. Picking a unit or item turns it into an exact chip in the box
  * (icon only, so the box stays narrow); picking a trait adds it to the Tộc/Hệ filter.
  *
- * Keys: ↑/↓ move, Enter picks, Tab picks the highlighted one too, Backspace on an empty box removes the
- * last chip, Escape closes the menu then clears. The menu opens only while there is text to suggest from.
+ * Before anything is typed the menu offers the most played units, or with chips picked the units that most
+ * often go with them; the part of each name the words match is bolded.
+ *
+ * Keys: "/" anywhere on the page jumps into the box; ↑/↓ move, Enter picks, Tab picks the highlighted one
+ * while typing, Backspace on an empty box removes the last chip, Escape closes the menu then clears.
  */
 export interface CompSearchComboboxProps {
   query: string;
@@ -89,6 +96,26 @@ const EntityIcon: React.FC<{ kind: SuggestKind; id: string; size: number; label:
   );
 };
 
+/** The name with the part the query matched in bold (accents ignored); plain when an alias matched. */
+const NameWithMatch: React.FC<{ name: string; query: string }> = ({ name, query }) => {
+  const range = matchRange(name, query);
+  if (!range) return <>{name}</>;
+  return (
+    <>
+      {name.slice(0, range[0])}
+      <mark className="bg-transparent text-[#F5D388]">{name.slice(range[0], range[1])}</mark>
+      {name.slice(range[1])}
+    </>
+  );
+};
+
+/** Typing in a field (or an editable area) keeps its own "/"; anywhere else it focuses the search box. */
+function typingElsewhere(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  return el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
+}
+
 const KIND_LABEL: Record<SuggestKind, () => string> = {
   unit: () => tx('Unit', 'Tướng'),
   trait: () => tx('Trait', 'Tộc/Hệ'),
@@ -113,22 +140,37 @@ export function CompSearchCombobox({
   const [focused, setFocused] = useState(false);
   // Escape hides the menu without clearing; typing shows it again
   const [dismissed, setDismissed] = useState(false);
-  const [active, setActive] = useState(0);
+  // -1 = automatic: the first suggestion while typing, nothing before (Enter on an empty box picks nothing)
+  const [active, setActive] = useState(-1);
 
   const byKey = useMemo(() => new Map(entities.map((e) => [entityKey(e.kind, e.id), e])), [entities]);
   const exclude = useMemo(
     () => new Set([...chips.map((c) => entityKey(c.kind, c.id)), ...pickedTraits.map((t) => entityKey('trait', t))]),
     [chips, pickedTraits]
   );
-  const suggestions = useMemo(
-    () => (chips.length >= MAX_CHIPS ? rankSuggestions(entities.filter((e) => e.kind === 'trait'), query, { exclude }) : rankSuggestions(entities, query, { exclude })),
-    [entities, query, exclude, chips.length]
-  );
   const trimmed = query.trim();
-  const open = focused && !dismissed && trimmed !== '';
-  // Last row: keep the words as a free-text filter (what typing already does) and close the menu
-  const rowCount = suggestions.length + 1;
-  const activeIndex = Math.min(active, rowCount - 1);
+  // Empty box: browse the popular units (or those that go with the chips) instead of matching words
+  const browsing = trimmed === '';
+  const suggestions = useMemo(() => {
+    const full = chips.length >= MAX_CHIPS;
+    if (browsing) return full ? [] : popularSuggestions(entities, { exclude });
+    return rankSuggestions(full ? entities.filter((e) => e.kind === 'trait') : entities, query, { exclude });
+  }, [entities, query, exclude, chips.length, browsing]);
+  // While typing, a last row keeps the words as a free-text filter (what typing already does) and closes the menu
+  const rowCount = suggestions.length + (browsing ? 0 : 1);
+  const open = focused && !dismissed && rowCount > 0;
+  const activeIndex = active >= 0 ? Math.min(active, rowCount - 1) : browsing ? -1 : 0;
+
+  // "/" from anywhere on the page (not while typing in another field) jumps into the box
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingElsewhere(e.target)) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // The menu is portalled to <body> (z-[200], like the Tộc/Hệ panel): inside the page it sat under the
   // fixed patch-note card. It follows the box while the page scrolls or resizes.
@@ -154,14 +196,14 @@ export function CompSearchCombobox({
   const changeQuery = (next: string) => {
     onQueryChange(next);
     setDismissed(false);
-    setActive(0);
+    setActive(-1);
   };
 
   const pick = (s: SuggestEntity) => {
     if (s.kind === 'trait') onPickTrait(s.id);
     else onChipsChange([...chips, { kind: s.kind, id: s.id }]);
     onQueryChange('');
-    setActive(0);
+    setActive(-1);
     inputRef.current?.focus();
   };
 
@@ -173,7 +215,7 @@ export function CompSearchCombobox({
   const clearAll = () => {
     onQueryChange('');
     onChipsChange([]);
-    setActive(0);
+    setActive(-1);
     inputRef.current?.focus();
   };
 
@@ -183,10 +225,10 @@ export function CompSearchCombobox({
     if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;
-      setActive((activeIndex + step + rowCount) % rowCount);
+      setActive(activeIndex < 0 ? (step > 0 ? 0 : rowCount - 1) : (activeIndex + step + rowCount) % rowCount);
       return;
     }
-    if (open && (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && activeIndex < suggestions.length))) {
+    if (open && activeIndex >= 0 && (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && !browsing && activeIndex < suggestions.length))) {
       e.preventDefault();
       if (activeIndex < suggestions.length) pick(suggestions[activeIndex]);
       else setDismissed(true);
@@ -257,7 +299,7 @@ export function CompSearchCombobox({
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={open ? optionId(activeIndex) : undefined}
+          aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           aria-label={tx('Search comps by unit, trait or item', 'Tìm đội hình theo tướng, tộc hệ hoặc trang bị')}
           autoComplete="off"
           spellCheck={false}
@@ -272,6 +314,12 @@ export function CompSearchCombobox({
           onKeyDown={onKeyDown}
           className={`flex-1 min-w-[48px] h-full bg-transparent text-[12px] text-[#F3F4F6] placeholder:text-[#848B98] outline-none ${chips.length ? 'pl-1' : 'pl-1.5'}`}
         />
+        {!hasContent && !focused && (
+          // Shortcut hint for keyboards only (no "/" key to speak of on phones)
+          <span className="hidden md:inline-flex shrink-0" aria-hidden>
+            <Keycap>/</Keycap>
+          </span>
+        )}
         {hasContent && (
           <button
             type="button"
@@ -294,8 +342,14 @@ export function CompSearchCombobox({
           style={{ position: 'fixed', top: menuPos.top, left: menuPos.left, width: menuPos.width }}
           className="z-[200] p-1 rounded-[10px] bg-[#13151B] border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
         >
+          {browsing && (
+            <li role="presentation" className="px-2 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#848B98]">
+              {chips.length ? tx('Often played with', 'Hay đi cùng') : tx('Most played units', 'Tướng hay dùng nhất')}
+            </li>
+          )}
           {suggestions.map((s, i) => {
             const name = locName(s);
+            const cost = s.kind === 'unit' ? champById.get(s.id)?.cost : undefined;
             return (
               <li
                 key={entityKey(s.kind, s.id)}
@@ -307,9 +361,25 @@ export function CompSearchCombobox({
                 className={`flex items-center gap-2.5 px-2 py-1.5 rounded-[6px] cursor-pointer ${i === activeIndex ? 'bg-[#232733]' : ''}`}
               >
                 <EntityIcon kind={s.kind} id={s.id} size={26} label={name} />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#F3F4F6]">{name}</span>
+                <span className="min-w-0 flex-1 flex items-center gap-1.5">
+                  <span className="truncate text-[13px] font-semibold text-[#F3F4F6]">
+                    <NameWithMatch name={name} query={query} />
+                  </span>
+                  {cost != null && (
+                    <span
+                      className="inline-flex items-center gap-0.5 px-1 rounded-[4px] text-[11px] font-mono-num font-bold shrink-0"
+                      style={costFillStyle(cost)}
+                    >
+                      <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
+                      {cost}
+                    </span>
+                  )}
+                </span>
                 <span className="shrink-0 text-right leading-tight">
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#848B98]">{KIND_LABEL[s.kind]()}</span>
+                  {/* Browsing lists units only (the header says so): no per-row kind label */}
+                  {!browsing && (
+                    <span className="block text-[10px] font-semibold uppercase tracking-wide text-[#848B98]">{KIND_LABEL[s.kind]()}</span>
+                  )}
                   <span className="block text-[11px] text-[#9CA3AF] font-mono-num">
                     {tx('{n} comps', '{n} đội hình', { n: s.count })}
                   </span>
@@ -317,11 +387,12 @@ export function CompSearchCombobox({
               </li>
             );
           })}
-          {suggestions.length === 0 && (
+          {!browsing && suggestions.length === 0 && (
             <li className="px-2 pt-1.5 pb-1 text-[12px] text-[#848B98]">
               {tx('No unit, trait or item named like this', 'Không có tướng, tộc/hệ hay trang bị nào tên như vậy')}
             </li>
           )}
+          {!browsing && (
           <li
             id={optionId(suggestions.length)}
             role="option"
@@ -339,6 +410,7 @@ export function CompSearchCombobox({
               {tx('Search the words “{q}”', 'Tìm theo chữ “{q}”', { q: trimmed })}
             </span>
           </li>
+          )}
         </ul>,
         document.body
       )}

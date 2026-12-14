@@ -5,6 +5,8 @@ import {
   compEntityKeys,
   compMatchesChips,
   countEntityKeys,
+  matchRange,
+  popularSuggestions,
   rankSuggestions,
   type SuggestEntity,
 } from '../src/components/comps/comp-search-suggest';
@@ -29,7 +31,15 @@ test('empty query suggests nothing', () => {
   assert.deepEqual(ids('   '), []);
 });
 
-test('a name starting with the query ranks first, then by comp count', () => {
+test('word-start hits rank by comp count, ahead of alias hits', () => {
+  const swords = [
+    E('item', 'Deathblade', 'Kiếm Tử Thần', 'Deathblade', 5),
+    E('item', 'IE', 'Vô Cực Kiếm', 'Infinity Edge', 19),
+  ];
+  assert.deepEqual(rankSuggestions(swords, 'kiem').map((e) => e.id), ['IE', 'Deathblade']);
+});
+
+test('short queries only match word starts', () => {
   assert.deepEqual(ids('a'), []); // one letter must be a whole word
   assert.deepEqual(ids('ah'), ['Ahri']);
   assert.deepEqual(ids('as'), ['Ashe']);
@@ -76,4 +86,20 @@ test('counts are per comp, not per copy on the board', () => {
   const counts = countEntityKeys([a, b]);
   assert.equal(counts.get('unit:Ahri'), 2);
   assert.equal(counts.get('item:IE'), 1);
+});
+
+test('before typing: most played units, then the ones that go with the chips', () => {
+  assert.deepEqual(popularSuggestions(entities).map((e) => e.id), ['Ashe', 'Ahri', 'Kaisa']);
+  assert.deepEqual(popularSuggestions(entities, { limit: 1 }).map((e) => e.id), ['Ashe']);
+  assert.deepEqual(popularSuggestions(entities, { exclude: new Set(['unit:Ashe']) }).map((e) => e.id), ['Ahri', 'Kaisa']);
+});
+
+test('the matched part of a name, accents ignored, word start first', () => {
+  assert.deepEqual(matchRange('Vô Cực Kiếm', 'vo cuc'), [0, 6]);
+  assert.deepEqual(matchRange('Vô Cực Kiếm', 'kiem'), [7, 11]);
+  assert.deepEqual(matchRange('Cuồng Đao Guinsoo', 'dao'), [6, 9]);
+  assert.deepEqual(matchRange('Bodyguard', 'guard'), [4, 9]);
+  assert.deepEqual(matchRange('Ahri', 'ah'), [0, 2]);
+  assert.equal(matchRange('Vệ Sĩ', 'bodyguard'), null);
+  assert.equal(matchRange('Ahri', ''), null);
 });

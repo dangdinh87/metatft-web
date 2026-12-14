@@ -62,17 +62,19 @@ export function countEntityKeys(perComp: Iterable<ReadonlySet<string>>): Map<str
 
 const KIND_ORDER: Record<SuggestKind, number> = { unit: 0, trait: 1, item: 2 };
 
-/** 0 = a name starts with the query, 1 = a word of a name does, 2 = alias / mid-word hit. */
+/**
+ * 0 = a word of the VI/EN name starts with the query, 1 = alias / mid-word hit. Name start and word start
+ * rank alike: "kiem" must list Vô Cực Kiếm (19 comps) before Kiếm Tử Thần (5).
+ */
 function matchStrength(entity: SuggestEntity, q: string): number {
   const names = [entity.name, entity.nameEn].filter((n): n is string => Boolean(n)).map(normalizeSearch);
-  if (names.some((n) => n.startsWith(q) || n.replace(/ /g, '').startsWith(q))) return 0;
-  if (names.some((n) => n.includes(` ${q}`))) return 1;
-  return 2;
+  if (names.some((n) => n.startsWith(q) || n.replace(/ /g, '').startsWith(q) || n.includes(` ${q}`))) return 0;
+  return 1;
 }
 
 /**
- * Entities the query names, best first: a name that starts with the query beats a word-start hit beats an
- * alias; then the most played (more comps); units before traits before items on a tie. Entities already
+ * Entities the query names, best first: a word of the name starting with the query beats an alias hit;
+ * then the most played (more comps); units before traits before items on a tie. Entities already
  * picked and those no listed comp carries are left out.
  */
 export function rankSuggestions(
@@ -94,4 +96,48 @@ export function rankSuggestions(
     )
     .slice(0, limit)
     .map((x) => x.e);
+}
+
+/**
+ * What the menu offers before anything is typed: the units most comps play, or with chips picked, the
+ * units that most often go with them (counts are already over the chip-filtered comps).
+ */
+export function popularSuggestions(
+  entities: ReadonlyArray<SuggestEntity>,
+  { limit = 6, exclude }: { limit?: number; exclude?: ReadonlySet<string> } = {}
+): SuggestEntity[] {
+  return entities
+    .filter((e) => e.kind === 'unit' && e.count > 0 && !exclude?.has(entityKey(e.kind, e.id)))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'vi'))
+    .slice(0, limit);
+}
+
+/** One character folded like normalizeSearch (lowercase, no Vietnamese marks, đ → d); other symbols → ' '. */
+function foldChar(ch: string): string {
+  const f = ch.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  return /^[a-z0-9]$/.test(f) ? f : ' ';
+}
+
+/**
+ * Where the query shows in a displayed name, accents ignored ("vo cuc" → the "Vô Cực" of "Vô Cực Kiếm"),
+ * as [start, end) in the name's own characters; a word start wins over a mid-word hit. Null when the
+ * name itself does not contain it (an alias or the other language matched).
+ */
+export function matchRange(name: string, query: string): [number, number] | null {
+  const q = normalizeSearch(query);
+  if (!q) return null;
+  const chars = Array.from(name);
+  const folded = chars.map(foldChar).join('');
+  let at = -1;
+  for (let i = folded.indexOf(q); i >= 0; i = folded.indexOf(q, i + 1)) {
+    if (i === 0 || folded[i - 1] === ' ') {
+      at = i;
+      break;
+    }
+    if (at < 0) at = i;
+  }
+  if (at < 0) return null;
+  // Array.from keeps one entry per code point, so folded indexes map back 1:1 to the name's characters
+  const start = chars.slice(0, at).join('').length;
+  return [start, start + chars.slice(at, at + q.length).join('').length];
 }
