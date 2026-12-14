@@ -23,7 +23,7 @@ import {
   costRingStyle,
 } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
-import { isRareComp, RARE_TIER_RULES } from '../../lib/consensus/rare-comp';
+import { isRareComp } from '../../lib/consensus/rare-comp';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
@@ -126,9 +126,13 @@ function compRequiresEmblem(comp: MetaComp): boolean {
   );
 }
 
-/** Too few ranked games to rank: hidden from the tier list unless searched (owner-picked S+ comps always show). */
+/**
+ * Off the tier list unless searched (owner-picked S+ comps always show): too few ranked games to rank, or
+ * played on under 0.5% of boards (rare-comp.ts), the way MetaTFT leaves those out (owner 14/12/2026: "ẩn hẳn
+ * như MetaTFT"; a divider "Ít người chơi" above them read as noise).
+ */
 function isThinComp(comp: MetaComp): boolean {
-  return comp.lowSample === true && !comp.curated;
+  return (comp.lowSample === true || isRareComp(comp)) && !comp.curated;
 }
 
 function getInitialExpandedCompId(): string | null {
@@ -421,7 +425,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const metaPulseItems = useMemo(() => {
     // Only comps with enough ranked boards behind them can be called best at anything: a 2-game comp
     // at 50% firsts must not headline the page (lowSample comps are kept for the list, not the strip)
-    const source = comps.filter((c) => hasObservedSample(c) && !c.lowSample);
+    const source = comps.filter((c) => hasObservedSample(c) && !c.lowSample && !isRareComp(c));
     if (source.length === 0) return [];
     const usedIds = new Set<string>();
     // Comps picked although a better one in the same pool was already featured on an earlier card:
@@ -744,12 +748,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     pendingFlipRef.current = null;
   }, [orderedComps, visibleIds]);
   const visibleIndex = useMemo(() => new Map(filteredComps.map((c, i) => [c.id, i])), [filteredComps]);
-  // First visible rare comp after at least one played comp: a one-line divider goes above it
-  const firstRareId = useMemo(() => {
-    if (effectiveSort === 'pickRate' || sortReversed) return null;
-    const i = filteredComps.findIndex((c) => isRareComp(c) && !pinnedIds.includes(c.id));
-    return i > 0 ? filteredComps[i].id : null;
-  }, [filteredComps, effectiveSort, sortReversed, pinnedIds]);
 
   const resetAllFilters = useCallback(() => {
     inListTransition(() => {
@@ -1450,17 +1448,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             </div>
           )}
           {!showListSkeleton && orderedComps.map((comp) => (
-            <React.Fragment key={comp.id}>
-              {comp.id === firstRareId && (
-                <p className="px-1 pt-4 pb-1 text-[13px] text-zinc-400">
-                  {tx(
-                    'Rarely played (under {pct}% of boards): fewer games, numbers less reliable',
-                    'Ít người chơi (dưới {pct}% số ván): ít trận, số liệu kém chắc chắn',
-                    { pct: lang === 'vi' ? String(RARE_TIER_RULES.minPick).replace('.', ',') : RARE_TIER_RULES.minPick }
-                  )}
-                </p>
-              )}
-              <RevealRow index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)}>
+              <RevealRow key={comp.id} index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)}>
                 <CompLedgerRow
                   comp={comp}
                   lang={lang}
@@ -1478,7 +1466,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   onOpenInBuilder={stableOpenInBuilder}
                 />
               </RevealRow>
-            </React.Fragment>
           ))}
         </div>
       </div>

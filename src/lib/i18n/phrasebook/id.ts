@@ -2003,6 +2003,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "Comps, items and augments for the current patch.": "Comp, item, dan augment untuk patch saat ini.",
   "TFT stats for the current patch.": "Statistik TFT untuk patch saat ini.",
   "Most built": "Paling sering dibuat",
-  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} secara umum: rata-rata peringkat {avg}. Hijau = lebih baik dengan item ini, merah = lebih buruk.",
-  "Rarely played (under {pct}% of boards): fewer games, numbers less reliable": "Jarang dimainkan (di bawah {pct}% papan): game sedikit, angka kurang andal"
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} secara umum: rata-rata peringkat {avg}. Hijau = lebih baik dengan item ini, merah = lebih buruk."
 };

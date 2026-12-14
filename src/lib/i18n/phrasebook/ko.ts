@@ -2003,6 +2003,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "Comps, items and augments for the current patch.": "현재 패치의 덱, 아이템, 증강.",
   "TFT stats for the current patch.": "현재 패치의 TFT 통계.",
   "Most built": "가장 많이 쓰는 아이템",
-  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} 전체 평균 등수 {avg}. 초록 = 이 아이템을 들면 더 좋음, 빨강 = 더 나쁨.",
-  "Rarely played (under {pct}% of boards): fewer games, numbers less reliable": "잘 안 쓰는 덱 (전체 판의 {pct}% 미만): 판 수가 적어 수치 신뢰도가 낮음"
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} 전체 평균 등수 {avg}. 초록 = 이 아이템을 들면 더 좋음, 빨강 = 더 나쁨."
 };

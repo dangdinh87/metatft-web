@@ -2003,6 +2003,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "Comps, items and augments for the current patch.": "目前版本的陣容、裝備與強化符文。",
   "TFT stats for the current patch.": "目前版本的聯盟戰棋數據。",
   "Most built": "最常合成",
-  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} 整體平均名次 {avg}。綠色 = 持有該裝備時更好,紅色 = 更差。",
-  "Rarely played (under {pct}% of boards): fewer games, numbers less reliable": "少人使用（低於 {pct}% 的對局）：場次少，數據較不可靠"
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} 整體平均名次 {avg}。綠色 = 持有該裝備時更好,紅色 = 更差。"
 };
