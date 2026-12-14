@@ -24,6 +24,18 @@ import { isDamageItem } from './comp-real-carry';
 
 export const MATCH_THRESHOLD = 0.43;
 /**
+ * Picking the template is two-sided: rank = similarity × (FLOOR + (1 − FLOOR) × share of the board's units that
+ * are the template's). The score above only counts template units found on the board, so a board needed only
+ * 3 of them to win: K/DA Ahri boards (Ahri, Alune, Garen, K'Sante, Leona, Malzahar, Viego, Yone) with the items
+ * on Malzahar went to "Prodigy Malzahar Braum" (Neeko, Lux, Braum, Ekko, Malzahar, Alune, Leona), half of its
+ * boards (VN2 14/12/2026, 6,558 of 13,320; owner: "tên và đội hình ko khớp", MetaTFT keeps the two apart).
+ * The threshold still reads the plain similarity, so boards that found a template still do.
+ * Replay of 19,193 stored boards (14/12): Ahri+Garen boards in Malzahar Braum 355 → 84, Jhin Lucian rows back
+ * to Jhin Vladimir, real Malzahar reroll boards (Malzahar Leona) 37 → 154, unmatched 12.0% → 12.1%, 6.7% of
+ * boards change comp, agreement with MetaTFT's unit clusters 53.4% → 55.8%. Only boards ingested from now on.
+ */
+export const BOARD_SHARE_FLOOR = 0.3;
+/**
  * Similarity multipliers: the board's carries are none of the template's / its main carry isn't one of
  * them (a second carry is). Calibrated on 24k stored boards (09/12, npm run replay:carry-clusters):
  * spread of comp mean placements 0.437 → 0.463, within-comp spread 2.236 → 2.227, 11.8% of boards
@@ -118,12 +130,13 @@ export function matchArchetype(
   coreUnits: readonly MatchUnit[],
   activeTraitMap: ReadonlyMap<string, number>,
   signatures: readonly ArchetypeSignature[],
-  opts: { carryRule?: boolean; mismatchFactor?: number; mainMismatchFactor?: number } = {}
+  opts: { carryRule?: boolean; mismatchFactor?: number; mainMismatchFactor?: number; boardShareFloor?: number } = {}
 ): { sig: ArchetypeSignature | null; sim: number } {
   const hasAnyEmblem = coreUnits.some((u) => u.items.some((it) => itemById.get(it)?.category === 'emblem'));
   const boardCarries = opts.carryRule === false ? [] : boardCarryIds(coreUnits);
   let bestSig: ArchetypeSignature | null = null;
   let bestSim = 0;
+  let bestRank = 0;
 
   for (const sig of signatures) {
     if (sig.requiresEmblem && !hasAnyEmblem) {
@@ -154,11 +167,17 @@ export function matchArchetype(
     }
 
     let sim = score / sig.maxScore;
+
     if (boardCarries.length > 0 && sig.carries.size > 0) {
       if (!boardCarries.some((id) => sig.carries.has(id))) sim *= opts.mismatchFactor ?? CARRY_MISMATCH_FACTOR;
       else if (!sig.carries.has(boardCarries[0])) sim *= opts.mainMismatchFactor ?? MAIN_CARRY_MISMATCH_FACTOR;
     }
-    if (sim > bestSim) {
+    // Which template wins is two-sided: the board must also be mostly that template's units (BOARD_SHARE_FLOOR).
+    // The threshold still reads the plain similarity, so as many boards as before find a template.
+    const floor = opts.boardShareFloor ?? BOARD_SHARE_FLOOR;
+    const rank = floor < 1 && coreUnits.length > 0 ? sim * (floor + (1 - floor) * (matchedUnits / coreUnits.length)) : sim;
+    if (rank > bestRank) {
+      bestRank = rank;
       bestSim = sim;
       bestSig = sig;
     }

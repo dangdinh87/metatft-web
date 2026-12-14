@@ -60,3 +60,15 @@ test('a second carry the template knows softens the penalty; boards without a ca
   const plain = board('DA_Ashe19', []);
   assert.equal(matchArchetype(plain, traits, sigs).sim, matchArchetype(plain, traits, sigs, { carryRule: false }).sim);
 });
+
+test('the board goes to the template it is mostly made of, not one sharing 3 units and the carry (K/DA Ahri vs Prodigy Malzahar, 14/12)', () => {
+  const unit = (champId: string, items: string[] = []) => ({ champId, row: 0, col: 0, stars: 2, items });
+  const malz = { id: 'malzahar-braum', name: 'm', tags: [], units: ['Neeko', 'Lux', 'Braum', 'Ekko', 'Malzahar', 'Alune', 'Leona'].map((c) => unit(`DA_${c}19`, c === 'Malzahar' ? DMG : [])) } as unknown as MetaComp;
+  const ahri = { id: 'kda-ahri', name: 'a', tags: [], units: ['Ahri', 'Alune', 'Garen', 'KSante', 'Leona', 'Malzahar', 'Viego', 'Yone'].map((c) => unit(`DA_${c}19`, c === 'Ahri' ? DMG : [])) } as unknown as MetaComp;
+  const sigs = buildArchetypeSignatures([malz, ahri]);
+  // A K/DA Ahri board whose items went on Malzahar
+  const b: MatchUnit[] = ['Ahri', 'Alune', 'Garen', 'KSante', 'Leona', 'Malzahar', 'Viego', 'Yone'].map((c) => ({ champId: `DA_${c}19`, stars: 2, items: c === 'Malzahar' ? DMG : [] }));
+  assert.equal(matchArchetype(b, new Map(), sigs).sig?.comp.id, 'kda-ahri');
+  // The plain similarity (what the threshold reads) is unchanged by the board-share ranking
+  assert.equal(matchArchetype(b, new Map(), [sigs[1]]).sim, matchArchetype(b, new Map(), [sigs[1]], { boardShareFloor: 1 }).sim);
+});
