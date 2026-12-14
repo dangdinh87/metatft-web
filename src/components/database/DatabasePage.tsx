@@ -33,7 +33,7 @@ import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { tx } from '../../lib/i18n/tx';
-import { entityMatchesSearchText } from '../../lib/search/fold-search';
+import { entityMatchesSearchText, rankBySearch, searchRank } from '../../lib/search/fold-search';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 
 export type DbSubTab = 'champions' | 'traits' | 'items' | 'wisps' | 'augments' | 'universe';
@@ -277,21 +277,18 @@ const ChampionsTab: React.FC = () => {
 
   const list = useMemo(() => {
     // Accent-insensitive ("bang trom" finds Băng Trộm), nicknames included (lib/search/fold-search.ts)
-    const q = search.trim();
-    return playableChampions.filter((c) => {
-      if (costFilter !== 'ALL' && c.cost !== costFilter) return false;
-      if (traitFilter !== 'ALL' && !c.traits.includes(traitFilter)) return false;
-      if (!q) return true;
-      return entityMatchesSearchText(q, c, [
-        locName(c),
-        c.name,
-        c.nameEn,
+    // Best hits first: name start, nickname, inside a name, then trait / ability words (searchRank)
+    const filtered = playableChampions.filter(
+      (c) => (costFilter === 'ALL' || c.cost === costFilter) && (traitFilter === 'ALL' || c.traits.includes(traitFilter))
+    );
+    return rankBySearch(search.trim(), filtered, (c) =>
+      searchRank(search, c, [locName(c), c.name, c.nameEn], [
         ...c.traits,
         ...(c.traitsEn ?? []),
         c.ability.name,
         c.ability.nameEn,
-      ]);
-    });
+      ])
+    );
   }, [search, costFilter, traitFilter, locName]);
 
   return (

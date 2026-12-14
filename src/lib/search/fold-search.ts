@@ -44,3 +44,45 @@ export function entityMatchesSearchText(
 ): boolean {
   return textMatchesSearch(query, [...fields, ...aliasesOf(entity)]);
 }
+
+/**
+ * How well a query hits an entity, to order a data table's results (best first); -1 = no hit.
+ *   0  a word of a name starts with it ("gar" → Garen; "ksante" → K'Sante run together)
+ *   1  a player nickname starts with it ("mf", "ie")
+ *   2  it sits inside a name ("um" → Braum, Amumu): 2+ Latin letters
+ *   3  a word of another field (trait, ability, description) starts with it
+ *   4  it sits inside another field: 3+ Latin letters only
+ * Owner 14/12/2026 on /champions: "an" listed 62 of 94 champions (it sits inside half the ability names)
+ * with Annie lost in the middle, and "ks" put K'Sante 5th. Scripts without spaces between words
+ * (Chinese, Japanese, Thai…) keep matching anywhere, as before.
+ */
+export function searchRank(
+  query: string,
+  entity: { name: string; nameEn?: string },
+  names: ReadonlyArray<string | null | undefined>,
+  others: ReadonlyArray<string | null | undefined> = []
+): number {
+  const q = foldSearch(query);
+  if (!q) return 0;
+  const latin = /^[a-z0-9 ]+$/.test(q);
+  const compactQ = q.replace(/ /g, '');
+  const wordStart = (f: string) => ` ${f}`.includes(` ${q}`);
+  const nameFields = names.map(foldSearch).filter(Boolean);
+  if (nameFields.some((f) => wordStart(f) || f.replace(/ /g, '').startsWith(compactQ))) return 0;
+  if (aliasesOf(entity).some((a) => wordStart(foldSearch(a)))) return 1;
+  if ((!latin || q.length >= 2) && nameFields.some((f) => f.includes(q))) return 2;
+  const otherFields = others.map(foldSearch).filter(Boolean);
+  if (otherFields.some(wordStart)) return 3;
+  if ((!latin || q.length >= 3) && otherFields.some((f) => f.includes(q))) return 4;
+  return -1;
+}
+
+/** The entities a query hits, best rank first; equal ranks keep the list's own order. */
+export function rankBySearch<T>(query: string, list: ReadonlyArray<T>, rankOf: (item: T) => number): T[] {
+  if (!foldSearch(query)) return [...list];
+  return list
+    .map((item, index) => ({ item, index, rank: rankOf(item) }))
+    .filter((x) => x.rank >= 0)
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((x) => x.item);
+}
