@@ -2001,5 +2001,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "보관된 시즌 (스냅숏, 더 이상 업데이트되지 않음)",
   "Bag fit": "보유 아이템 궁합",
   "Comps, items and augments for the current patch.": "현재 패치의 덱, 아이템, 증강.",
-  "TFT stats for the current patch.": "현재 패치의 TFT 통계."
+  "TFT stats for the current patch.": "현재 패치의 TFT 통계.",
+  "Most built": "가장 많이 쓰는 아이템",
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} 전체 평균 등수 {avg}. 초록 = 이 아이템을 들면 더 좋음, 빨강 = 더 나쁨."
 };

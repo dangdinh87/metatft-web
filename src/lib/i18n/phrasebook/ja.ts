@@ -2001,5 +2001,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "アーカイブ済みセット（スナップショット、更新終了）",
   "Bag fit": "手持ちアイテムとの相性",
   "Comps, items and augments for the current patch.": "現在のパッチの構成・アイテム・オーグメント。",
-  "TFT stats for the current patch.": "現在のパッチのTFT統計。"
+  "TFT stats for the current patch.": "現在のパッチのTFT統計。",
+  "Most built": "最も多く作られる",
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name}全体の平均順位 {avg}。緑 = このアイテムを持つと良い、赤 = 悪い。"
 };

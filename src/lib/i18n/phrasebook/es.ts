@@ -2001,5 +2001,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "Set archivado (instantánea, sin más actualizaciones)",
   "Bag fit": "Encaja con tus ítems",
   "Comps, items and augments for the current patch.": "Comps, objetos y aumentos del parche actual.",
-  "TFT stats for the current patch.": "Estadísticas de TFT del parche actual."
+  "TFT stats for the current patch.": "Estadísticas de TFT del parche actual.",
+  "Most built": "Más construidos",
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} en general: puesto medio {avg}. Verde = mejor con el objeto, rojo = peor."
 };

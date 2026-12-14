@@ -2001,5 +2001,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "ซีซันที่เก็บถาวร (ภาพรวม ณ ช่วงหนึ่ง ไม่มีการอัปเดตอีก)",
   "Bag fit": "เข้ากับไอเทมในมือ",
   "Comps, items and augments for the current patch.": "คอมพ์ ไอเทม และออคเมนต์ของแพตช์ปัจจุบัน",
-  "TFT stats for the current patch.": "สถิติ TFT ของแพตช์ปัจจุบัน"
+  "TFT stats for the current patch.": "สถิติ TFT ของแพตช์ปัจจุบัน",
+  "Most built": "สร้างบ่อยที่สุด",
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} โดยรวม: อันดับเฉลี่ย {avg} สีเขียว = ถือไอเทมนี้แล้วดีกว่า สีแดง = แย่กว่า"
 };

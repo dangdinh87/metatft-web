@@ -2001,5 +2001,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Archived set (snapshot, no longer updated)": "已封存賽季(快照,不再更新)",
   "Bag fit": "符合手上裝備",
   "Comps, items and augments for the current patch.": "目前版本的陣容、裝備與強化符文。",
-  "TFT stats for the current patch.": "目前版本的聯盟戰棋數據。"
+  "TFT stats for the current patch.": "目前版本的聯盟戰棋數據。",
+  "Most built": "最常合成",
+  "{name} overall: avg place {avg}. Green = better with the item, red = worse.": "{name} 整體平均名次 {avg}。綠色 = 持有該裝備時更好,紅色 = 更差。"
 };

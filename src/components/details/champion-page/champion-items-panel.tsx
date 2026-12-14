@@ -19,6 +19,9 @@ interface ItemNumbers {
   top4Rate: number;
 }
 
+/** Two decimals, as the comp list shows average places */
+const place = (n: number) => n.toFixed(2);
+
 const FLEX_SHOWN = 6;
 /**
  * An item needs this share of the champion's boards AND this many estimated games to be a flex pick: Shojin at 1.4%
@@ -35,13 +38,27 @@ const PlaceholderRows: React.FC<{ rows: number }> = ({ rows }) => (
   </div>
 );
 
-const Numbers: React.FC<{ n?: ItemNumbers }> = ({ n }) =>
+/**
+ * "Hạng TB 4.12 · Top 4 49.7%": the champion's average place in games it held the item, green when better than
+ * its average without a filter, red when worse. Owner 14/12/2026 "tham số khá khó hiểu": a bare "−0.13 hạng"
+ * read as nothing (less of what? better or worse?).
+ */
+const Numbers: React.FC<{ n?: ItemNumbers; baseAvg?: number }> = ({ n, baseAvg }) =>
   n ? (
     <div className="truncate text-[12px] leading-tight text-[#8B919C]">
-      <b className="font-bold" style={{ color: deltaTone(n.placeDelta) }}>
-        {signedDelta(n.placeDelta)}
-      </b>{' '}
-      {tx('place', 'hạng')} · Top 4 {percent(n.top4Rate)}
+      {baseAvg ? (
+        <>
+          {tx('Avg place', 'Hạng TB')}{' '}
+          <b className="font-bold" style={{ color: deltaTone(n.placeDelta) }}>
+            {place(baseAvg + n.placeDelta)}
+          </b>
+        </>
+      ) : (
+        <b className="font-bold" style={{ color: deltaTone(n.placeDelta) }}>
+          {signedDelta(n.placeDelta)}
+        </b>
+      )}{' '}
+      · Top 4 {percent(n.top4Rate)}
     </div>
   ) : null;
 
@@ -66,7 +83,12 @@ const Recipe: React.FC<{ itemId: string }> = ({ itemId }) => {
   );
 };
 
-const ItemRow: React.FC<{ itemId: string; numbers?: ItemNumbers; recipe?: boolean }> = ({ itemId, numbers, recipe }) => {
+const ItemRow: React.FC<{ itemId: string; numbers?: ItemNumbers; baseAvg?: number; recipe?: boolean }> = ({
+  itemId,
+  numbers,
+  baseAvg,
+  recipe,
+}) => {
   const { locName } = useLanguage();
   const item = itemById.get(itemId);
   if (!item) return null;
@@ -75,7 +97,7 @@ const ItemRow: React.FC<{ itemId: string; numbers?: ItemNumbers; recipe?: boolea
       <GameItemSlot itemId={itemId} size={28} />
       <div className="min-w-0">
         <div className="truncate text-[12px] font-semibold leading-tight text-[#F3F4F6]">{locName(item)}</div>
-        <Numbers n={numbers} />
+        <Numbers n={numbers} baseAvg={baseAvg} />
       </div>
       {recipe ? <Recipe itemId={itemId} /> : null}
     </div>
@@ -138,6 +160,7 @@ export const ChampionItemsPanel: React.FC<{
   }
 
   if (core.length === 0 && flex.length === 0) return null;
+  const baseAvg = fromMatches && liveItems?.avgPlace ? liveItems.avgPlace : undefined;
 
   return (
     <GameSection title={tx('Items', 'Trang bị')}>
@@ -146,11 +169,11 @@ export const ChampionItemsPanel: React.FC<{
           <div className="min-w-0">
             <SubHead
               tag={tx('Core', 'Chuẩn')}
-              note={fromMatches ? tx('Main build', 'Đồ chính') : tx('General suggestion · no match stats yet', 'Gợi ý chung · chưa có số trận')}
+              note={fromMatches ? tx('Most built', 'Hay lên nhất') : tx('General suggestion · no match stats yet', 'Gợi ý chung · chưa có số trận')}
             />
             <div className="flex flex-col gap-1">
               {core.map((id) => (
-                <ItemRow key={id} itemId={id} numbers={numbersFor(id)} recipe />
+                <ItemRow key={id} itemId={id} numbers={numbersFor(id)} baseAvg={baseAvg} recipe />
               ))}
             </div>
           </div>
@@ -163,12 +186,21 @@ export const ChampionItemsPanel: React.FC<{
             />
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
               {flex.map((it) => (
-                <ItemRow key={it.id} itemId={it.id} numbers={it} />
+                <ItemRow key={it.id} itemId={it.id} numbers={it} baseAvg={baseAvg} />
               ))}
             </div>
           </div>
         )}
       </div>
+      {baseAvg ? (
+        <p className="mt-2 text-[12px] text-[#8B919C]">
+          {tx(
+            '{name} overall: avg place {avg}. Green = better with the item, red = worse.',
+            '{name} nói chung: hạng TB {avg}. Xanh = cầm món đó tốt hơn, đỏ = kém hơn.',
+            { name: locName(champ), avg: place(baseAvg) }
+          )}
+        </p>
+      ) : null}
     </GameSection>
   );
 };
