@@ -35,6 +35,24 @@ const FOLD_BATCH = 600;
 const ROWS_PER_UPSERT = 10;
 const IN_CHUNK = 90;
 const WATERMARK_KEY = 'agg:comp-details:watermark';
+/**
+ * Details come from one match in this many (picked by match id, so a match is always in or always out).
+ * 14/12/2026: every match cost ~128 D1 rows written (9M rows/day with the backfill, ~$80–160/month over the
+ * Workers Paid allowance). Detail blocks are shares (star mix, builds, holders, item deltas) that a 1-in-5
+ * sample keeps; its ~5k matches/day are still ~10× the 16,000 boards the details had before 13/12.
+ */
+export const DETAIL_SAMPLE_EVERY = 5;
+
+/** FNV-1a of the match id: stable across runs and Workers, spread evenly over ids like "VN2_1234567" */
+export function inDetailSample(matchId: string, every = DETAIL_SAMPLE_EVERY): boolean {
+  if (every <= 1) return true;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < matchId.length; i++) {
+    h ^= matchId.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h % every === 0;
+}
 
 export type DetailKind = 'b' | 's' | 'c';
 
@@ -75,7 +93,12 @@ type Bucket = { key: [string, number, number, number, string, DetailKind, string
  * most MAX_ATOMIC_BATCH statements (totals + ledger + watermark), and drop rows older than KEEP_DAYS.
  * Returns how many matches were folded.
  */
-export async function foldNewMatchesIntoDetails(db: DbAdapter, limit = FOLD_BATCH, nowMs = Date.now()): Promise<number> {
+export async function foldNewMatchesIntoDetails(
+  db: DbAdapter,
+  limit = FOLD_BATCH,
+  nowMs = Date.now(),
+  sampleEvery = DETAIL_SAMPLE_EVERY
+): Promise<number> {
   await db.ensureInitialized();
   const prev = (await readApiSnapshotStrict<{ at: number }>(db, WATERMARK_KEY))?.body;
   // First run: start with the boards still stored instead of every match ever ingested
@@ -116,6 +139,7 @@ export async function foldNewMatchesIntoDetails(db: DbAdapter, limit = FOLD_BATC
   const counted = matches.filter(
     (m) =>
       !already.has(m.match_id) &&
+      inDetailSample(m.match_id, sampleEvery) &&
       m.queue_id === RANKED_TFT_QUEUE_ID &&
       (m.tft_set_number ?? 0) > 0 &&
       m.game_datetime &&
@@ -174,9 +198,10 @@ export async function foldNewMatchesIntoDetails(db: DbAdapter, limit = FOLD_BATC
   let folded = 0;
   for (const m of matches) {
     const mine = new Map<string, Bucket>();
-    const fresh = !already.has(m.match_id);
     const match = byId.get(m.match_id);
-    if (fresh && match) {
+    // Only counted matches go in the ledger: a skipped one (sample, queue, too old) adds nothing to recount
+    const fresh = Boolean(match);
+    if (match) {
       const day = Math.floor(Number(match.game_datetime) / DAY_MS);
       for (const b of boardsOf.get(m.match_id) ?? []) {
         const place = Math.max(1, Math.min(8, Math.round(Number(b.placement) || 8)));

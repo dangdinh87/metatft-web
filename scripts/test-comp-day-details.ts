@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
 import { RANKED_TFT_QUEUE_ID, type DbStatement } from '../src/lib/db/adapter';
-import { foldNewMatchesIntoDetails, KEEP_DAYS, readCompDetailTotals } from '../src/lib/stats/comp-day-details';
+import { DETAIL_SAMPLE_EVERY, foldNewMatchesIntoDetails, inDetailSample, KEEP_DAYS, readCompDetailTotals } from '../src/lib/stats/comp-day-details';
 import { detailBlocksFromTotals } from '../src/lib/clustering/comp-detail-blocks';
 import { chooseReadWindow, DEFAULT_WINDOW, THIN_WINDOW } from '../src/lib/stats/comp-day-aggregates';
 import { itemById, tftData } from '../src/data/gameData';
@@ -59,12 +59,12 @@ test('fold: one row set per board, never twice, summons and components left out'
   const db = new NodeSqliteAdapter(':memory:');
   await db.ensureInitialized();
   await store(db, 'VN2', 3);
-  assert.equal(await foldNewMatchesIntoDetails(db, 400, NOW), 3);
+  assert.equal(await foldNewMatchesIntoDetails(db, 400, NOW, 1), 3);
   assert.equal(await sum(db, 'b'), 24); // 3 matches × 8 boards
   assert.equal(await sum(db, 's'), 48); // carry + tank per board (the summon copy is skipped)
   assert.equal(await sum(db, 'c'), 12); // only cA boards carry full items (cB: a component only)
   // run again: the ledger stops a second count
-  assert.equal(await foldNewMatchesIntoDetails(db, 400, NOW), 0);
+  assert.equal(await foldNewMatchesIntoDetails(db, 400, NOW, 1), 0);
   assert.equal(await sum(db, 'b'), 24);
 });
 
@@ -73,7 +73,7 @@ test('read + blocks: per comp, builds / stars / items / holders from every folde
   await db.ensureInitialized();
   await store(db, 'VN2', 5);
   await store(db, 'KR', 2, { offset: 100 });
-  await foldNewMatchesIntoDetails(db, 400, NOW);
+  await foldNewMatchesIntoDetails(db, 400, NOW, 1);
   const group = (c: string) => (c === 'cA' ? 'compA' : c === 'cB' ? 'compB' : undefined);
   const vn = await readCompDetailTotals(db, 'VN2', 19, 1, 3, group, NOW);
   const a = vn.get('compA');
@@ -105,14 +105,14 @@ test('backfill starts BACKFILL_DAYS back; rows past KEEP_DAYS are pruned and old
   await db.ensureInitialized();
   await store(db, 'VN2', 2, { dayAgo: KEEP_DAYS + 2 });
   await store(db, 'VN2', 2, { offset: 50 });
-  await foldNewMatchesIntoDetails(db, 400, NOW);
+  await foldNewMatchesIntoDetails(db, 400, NOW, 1);
   assert.equal(await sum(db, 'b'), 16); // only the 2 recent matches
   await db.execute(
     `INSERT INTO comp_day_details (region, set_number, day, rank_level, cluster_id, kind, unit_id, item_key, games, place_sum)
      VALUES ('VN2', 19, ?, 6, 'old', 'b', '', '', 5, 20)`,
     [Math.floor(NOW / DAY) - KEEP_DAYS - 3]
   );
-  await foldNewMatchesIntoDetails(db, 400, NOW);
+  await foldNewMatchesIntoDetails(db, 400, NOW, 1);
   assert.equal(await sum(db, 'b'), 16); // the old row is gone
 });
 
@@ -131,4 +131,23 @@ test('read window: 3 days, or 7 days (half-life 2) for a thin server', async () 
   assert.deepEqual(await chooseReadWindow(db, 'KR', 19, 5, NOW), THIN_WINDOW);
   // rank levels the server lacks: thin too
   assert.deepEqual(await chooseReadWindow(db, 'VN2', 19, [9, 10], NOW), THIN_WINDOW);
+});
+
+test('sample: 1 match in DETAIL_SAMPLE_EVERY by id, stable, skipped matches write no rows and no ledger', async () => {
+  // Spread over real-looking ids, close to 1 in DETAIL_SAMPLE_EVERY
+  const ids = Array.from({ length: 20_000 }, (_, i) => `VN2_${1_500_000_000 + i * 7}`);
+  const share = ids.filter((id) => inDetailSample(id)).length / ids.length;
+  assert.ok(Math.abs(share - 1 / DETAIL_SAMPLE_EVERY) < 0.01, `share ${share}`);
+  assert.equal(inDetailSample('VN2_42'), inDetailSample('VN2_42'));
+  assert.equal(inDetailSample('anything', 1), true);
+
+  const db = new NodeSqliteAdapter(':memory:');
+  await db.ensureInitialized();
+  await store(db, 'VN2', 40);
+  const expected = Array.from({ length: 40 }, (_, i) => `VN2_${i}`).filter((id) => inDetailSample(id)).length;
+  assert.ok(expected > 0 && expected < 40);
+  assert.equal(await foldNewMatchesIntoDetails(db, 400, NOW), expected);
+  assert.equal(await sum(db, 'b'), expected * 8);
+  const ledger = Number((await db.queryFirst<{ n: number }>('SELECT COUNT(*) n FROM comp_detail_folded'))?.n ?? 0);
+  assert.equal(ledger, expected);
 });
