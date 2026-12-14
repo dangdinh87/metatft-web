@@ -68,7 +68,8 @@ import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
-import { TftSearchInput } from '../primitives/TftSearchInput';
+import { CompSearchCombobox } from './comp-search-combobox';
+import { compEntityKeys, compMatchesChips, countEntityKeys, type SearchChip, type SuggestEntity } from './comp-search-suggest';
 import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
 import { RegionFilterSelect } from '../region-filter-select';
@@ -284,6 +285,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const deferredItemPicks = useDeferredValue(itemPicks);
   compsRef.current = comps;
   const [search, setSearch] = useState('');
+  // Exact unit / item filters picked from the search box suggestions (comp-search-combobox)
+  const [searchChips, setSearchChips] = useState<SearchChip[]>([]);
+  const deferredSearchChips = useDeferredValue(searchChips);
   // A shared ?comp= link opens that comp even when it is a thin one the list would hide
   const [deepLinkedCompId] = useState(getInitialExpandedCompId);
   const listedComps = useMemo(() => comps.filter((c) => !isThinComp(c)), [comps]);
@@ -587,6 +591,29 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     for (const c of comps) for (const id of traitProfileById.get(c.id)?.played ?? []) usage.set(id, (usage.get(id) ?? 0) + 1);
     return usage;
   }, [comps, traitProfileById]);
+  // Units and items on every comp's board (search chips) and the pickable entities of the search box,
+  // each with how many comps carry it
+  const entityKeysById = useMemo(
+    () => new Map(comps.map((c) => [c.id, compEntityKeys(c.units, resolveCanonicalItemId)])),
+    [comps]
+  );
+  // Counted over the comps the picked chips leave, so a suggestion never leads to an empty list
+  const searchEntities = useMemo((): SuggestEntity[] => {
+    const pool = comps.filter((c) => compMatchesChips(entityKeysById.get(c.id), searchChips));
+    const counts = countEntityKeys(pool.map((c) => entityKeysById.get(c.id) ?? new Set<string>()));
+    const traitCounts = new Map<string, number>();
+    for (const c of pool) for (const id of traitProfileById.get(c.id)?.played ?? []) traitCounts.set(id, (traitCounts.get(id) ?? 0) + 1);
+    const out: SuggestEntity[] = [];
+    for (const [key, count] of counts) {
+      const [kind, id] = key.split(/:(.*)/s) as ['unit' | 'item', string];
+      const entity = kind === 'unit' ? champById.get(id) : itemById.get(id);
+      if (entity) out.push({ kind, id, name: entity.name, nameEn: entity.nameEn, count });
+    }
+    for (const trait of tftData.traits) {
+      out.push({ kind: 'trait', id: trait.apiName, name: trait.name, nameEn: trait.nameEn, count: traitCounts.get(trait.apiName) ?? 0 });
+    }
+    return out;
+  }, [comps, entityKeysById, searchChips, traitProfileById]);
   // Fit of every comp to the picked traits (null = plays none of them); rows read it for their chip
   const traitFitById = useMemo(() => {
     const map = new Map<string, CompTraitFit | null>();
@@ -606,7 +633,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
   // Typing stays instant; the list re-filters at lower priority.
   const deferredSearch = useDeferredValue(search);
-  const isFiltering = deferredSearch !== search;
+  const isFiltering = deferredSearch !== search || deferredSearchChips !== searchChips;
 
   // Every filter except Tộc/Hệ: the trait menu counts how many of these comps play each trait
   const matchesOtherFilters = useMemo(() => {
@@ -629,10 +656,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (archetype === 'EASY' && comp.difficulty !== 'Dễ') {
           return false;
         }
-        if (terms.length === 0) return !hiddenThin(comp);
+        if (!compMatchesChips(entityKeysById.get(comp.id), deferredSearchChips)) return false;
+        if (terms.length === 0 && deferredSearchChips.length === 0) return !hiddenThin(comp);
         return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms);
     };
-  }, [deferredSearch, searchIndex, archetype, pinnedIds, deepLinkedCompId, hasLive]);
+  }, [deferredSearch, deferredSearchChips, entityKeysById, searchIndex, archetype, pinnedIds, deepLinkedCompId, hasLive]);
   // "Bài dị" filter: the tier list empties (the bài dị cards below it are all that shows), so the
   // trait menu counts nothing there either
   const traitPool = useMemo(
@@ -740,7 +768,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Placeholder rows until the first live list (a ?comp= deep link shows the guides at once, so its row is there)
   const showListSkeleton = !hasLive && liveLoading && !deepLinkedCompId;
   const filtersActive =
-    search.trim() !== '' || archetype !== 'ALL' || traitFilter.length > 0 || itemPicks.length > 0;
+    search.trim() !== '' || searchChips.length > 0 || archetype !== 'ALL' || traitFilter.length > 0 || itemPicks.length > 0;
   // Play the captured FLIP once the new order / visibility is on screen (deferred values included)
   useLayoutEffect(() => {
     if (!pendingFlipRef.current) return;
@@ -752,6 +780,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const resetAllFilters = useCallback(() => {
     inListTransition(() => {
       setSearch('');
+      setSearchChips([]);
       setArchetype('ALL');
       setTraitFilter([]);
       setItemPicks([]);
@@ -1332,13 +1361,18 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 />
               );
             })()}
-            <TftSearchInput
-              value={search}
-              onChange={setSearch}
-              aria-label={tx('Search comps by unit, trait or item', 'Tìm đội hình theo tướng, tộc hệ hoặc trang bị')}
-              placeholder={tx('Unit, item…', 'Tướng, trang bị…')}
-              size="sm"
-              wrapperClassName="flex-1 min-w-[140px] sm:max-w-[200px]"
+            {/* Combobox like MetaTFT's "Filter Comps": words filter live, suggestions turn into exact chips */}
+            <CompSearchCombobox
+              query={search}
+              onQueryChange={setSearch}
+              chips={searchChips}
+              onChipsChange={(next) => inListTransition(() => setSearchChips(next))}
+              entities={searchEntities}
+              pickedTraits={traitFilter}
+              onPickTrait={(id) => {
+                if (!traitFilter.includes(id)) changeTraitFilter([...traitFilter, id]);
+              }}
+              className="flex-1 min-w-[150px] sm:max-w-[240px]"
             />
           </div>
         </div>

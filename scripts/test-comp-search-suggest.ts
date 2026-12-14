@@ -1,0 +1,79 @@
+/** Comp list search box suggestions and chips. Run: npm run test:comp-search-suggest */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  compEntityKeys,
+  compMatchesChips,
+  countEntityKeys,
+  rankSuggestions,
+  type SuggestEntity,
+} from '../src/components/comps/comp-search-suggest';
+
+const E = (kind: SuggestEntity['kind'], id: string, name: string, nameEn: string, count: number): SuggestEntity => ({
+  kind, id, name, nameEn, count,
+});
+
+const entities: SuggestEntity[] = [
+  E('unit', 'Ahri', 'Ahri', 'Ahri', 4),
+  E('unit', 'Ashe', 'Ashe', 'Ashe', 6),
+  E('unit', 'Annie', 'Annie', 'Annie', 0),
+  E('unit', 'Kaisa', "Kai'Sa", "Kai'Sa", 2),
+  E('trait', 'Bodyguard', 'Vệ Sĩ', 'Bodyguard', 5),
+  E('item', 'IE', 'Vô Cực Kiếm', 'Infinity Edge', 9),
+  E('item', 'Guinsoo', 'Cuồng Đao Guinsoo', "Guinsoo's Rageblade", 3),
+];
+const ids = (q: string, opts?: Parameters<typeof rankSuggestions>[2]) => rankSuggestions(entities, q, opts).map((e) => e.id);
+
+test('empty query suggests nothing', () => {
+  assert.deepEqual(ids(''), []);
+  assert.deepEqual(ids('   '), []);
+});
+
+test('a name starting with the query ranks first, then by comp count', () => {
+  assert.deepEqual(ids('a'), []); // one letter must be a whole word
+  assert.deepEqual(ids('ah'), ['Ahri']);
+  assert.deepEqual(ids('as'), ['Ashe']);
+});
+
+test('accents, compact forms and aliases find entities', () => {
+  assert.deepEqual(ids('vo cuc'), ['IE']);
+  assert.deepEqual(ids('ve si'), ['Bodyguard']);
+  assert.deepEqual(ids('bodyg'), ['Bodyguard']);
+  assert.deepEqual(ids('kaisa'), ['Kaisa']);
+  assert.deepEqual(ids('ie'), ['IE']);
+  assert.ok(ids('guinsoo').includes('Guinsoo'));
+});
+
+test('entities no comp carries and already picked ones are left out', () => {
+  assert.deepEqual(ids('ann'), []);
+  assert.deepEqual(ids('ah', { exclude: new Set(['unit:Ahri']) }), []);
+});
+
+test('limit caps the menu', () => {
+  const many = Array.from({ length: 20 }, (_, i) => E('unit', `Zed${i}`, `Zed ${i}`, `Zed ${i}`, 1));
+  assert.equal(rankSuggestions(many, 'zed').length, 7);
+  assert.equal(rankSuggestions(many, 'zed', { limit: 3 }).length, 3);
+});
+
+test('chips need every picked unit and item on the board (canonical item ids)', () => {
+  const keys = compEntityKeys(
+    [
+      { champId: 'Ahri', items: ['IE_old'] },
+      { champId: 'Garen', items: [] },
+    ],
+    (raw) => (raw === 'IE_old' ? 'IE' : raw)
+  );
+  assert.ok(compMatchesChips(keys, []));
+  assert.ok(compMatchesChips(keys, [{ kind: 'unit', id: 'Ahri' }, { kind: 'item', id: 'IE' }]));
+  assert.ok(!compMatchesChips(keys, [{ kind: 'unit', id: 'Ahri' }, { kind: 'unit', id: 'Ashe' }]));
+  assert.ok(!compMatchesChips(keys, [{ kind: 'item', id: 'IE_old' }]));
+  assert.ok(!compMatchesChips(undefined, [{ kind: 'unit', id: 'Ahri' }]));
+});
+
+test('counts are per comp, not per copy on the board', () => {
+  const a = compEntityKeys([{ champId: 'Ahri', items: ['IE'] }, { champId: 'Ashe', items: ['IE'] }], (r) => r);
+  const b = compEntityKeys([{ champId: 'Ahri', items: [] }], (r) => r);
+  const counts = countEntityKeys([a, b]);
+  assert.equal(counts.get('unit:Ahri'), 2);
+  assert.equal(counts.get('item:IE'), 1);
+});
