@@ -174,3 +174,26 @@ test('a named cheap 3-star (the rerolled carry) keeps the name over a 4-cost wit
   const notReroll = { ...base, units: [u('Ezreal', 2, DMG), u('Ahri', 2, DMG)] } as unknown as MetaComp;
   assert.equal(headlineCarryId(notReroll), 'DA_Ahri19');
 });
+
+test('a clash is never told apart by an itemless tank: no built-up second champion → second trait or the plain name (15/12)', () => {
+  // "Ionic Spark Jinx Briar": Briar 2-star, no items; the other Jinx comp reads "Ionic Spark Jazz Jinx"
+  const builtUp = (c: MetaComp) => (c.id === 'briar' ? { vi: ['Jinx'], en: ['Jinx'] } : { vi: ['Jinx', 'Mel'], en: ['Jinx', 'Mel'] });
+  const names = tidyCompNamesWith(
+    [comp('briar', 'Ionic Spark Jinx Briar', 'Ionic Spark Jinx Briar'), comp('jazz', 'Ionic Spark Jazz Jinx', 'Ionic Spark Jazz Jinx')],
+    VI,
+    EN,
+    () => undefined,
+    builtUp
+  );
+  assert.deepEqual(names.map((c) => c.name), ['Ionic Spark Jinx', 'Ionic Spark Jazz Jinx']);
+  assert.deepEqual(names.map((c) => c.nameEn), ['Ionic Spark Jinx', 'Ionic Spark Jazz Jinx']);
+  // A second champion holding items still tells two comps apart
+  const kept = tidyCompNamesWith(
+    [comp('a', 'Cổ Phong Xayah Galio'), comp('b', 'Cổ Phong Xayah Leona')],
+    VI,
+    EN,
+    () => undefined,
+    (c) => (c.id === 'a' ? { vi: ['Xayah', 'Galio'], en: [] } : { vi: ['Xayah', 'Leona'], en: [] })
+  );
+  assert.deepEqual(kept.map((c) => c.name), ['Cổ Phong Xayah Galio', 'Cổ Phong Xayah Leona']);
+});

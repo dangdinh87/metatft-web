@@ -184,6 +184,28 @@ export const SAME_LINEUP_MIN_COSINE = 0.7;
 /** 7 of 9 shared (≈ 0.78) and up: the same comp whoever carries */
 export const SAME_LINEUP_SURE_COSINE = 0.75;
 
+/**
+ * Same main carry and the same item holders (units with ≥ 2 items) is one comp even when the itemless
+ * frontline differs: the two "Cổ Phong Xayah" rows (VN2 15/12/2026) shared Xayah, Ngộ Không, Janna and
+ * Lee Sin with their items and differed only in Leona/K'Sante vs Galio/Illaoi tanks (cosine 0.56), so the
+ * Galio one was listed as "Cổ Phong Xayah Galio", named after a tank with no items (owner: "thấy giống thì
+ * gộp đi"). Needs ≥ SAME_CORE_MIN_SHARED holders shared and a holder Jaccard ≥ SAME_CORE_MIN_JACCARD:
+ * Jazz Jinx ~ Ionic Spark Jinx (2 of 5) and Ionic Spark Xayah ~ Cổ Phong Xayah (2 of 6) stay apart.
+ */
+export const SAME_CORE_MIN_SHARED = 3;
+export const SAME_CORE_MIN_JACCARD = 0.75;
+
+export function itemHolders(c: Pick<MetaComp, 'units'>): Set<string> {
+  return new Set((c.units ?? []).filter((u) => (u.items?.length ?? 0) >= 2).map((u) => u.champId));
+}
+
+export function sameCoreHolders(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  let shared = 0;
+  for (const id of a) if (b.has(id)) shared += 1;
+  const union = a.size + b.size - shared;
+  return shared >= SAME_CORE_MIN_SHARED && union > 0 && shared / union >= SAME_CORE_MIN_JACCARD;
+}
+
 export function lineupCosine(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
   if (a.size === 0 || b.size === 0) return 0;
   let shared = 0;
@@ -206,22 +228,39 @@ export function mergeSameLineupComps(
   const candidates = comps
     .filter((c) => !c.curated && (c.gamesSampled ?? 0) > 0 && (c.units?.length ?? 0) > 0)
     .sort((a, b) => (b.gamesSampled ?? 0) - (a.gamesSampled ?? 0));
-  const homes: Array<{ comp: MetaComp; units: Set<string>; carry: string | undefined; variants: MetaComp[] }> = [];
+  const homes: Array<{
+    comp: MetaComp;
+    units: Set<string>;
+    holders: Set<string>;
+    carry: string | undefined;
+    variants: MetaComp[];
+  }> = [];
   for (const c of candidates) {
     const units = lineup(c);
+    const holders = itemHolders(c);
     const carry = rankCarries(c)[0]?.champId;
     let best: (typeof homes)[number] | undefined;
-    let bestCos = 0;
+    let bestScore = 0;
     for (const h of homes) {
       const cos = lineupCosine(units, h.units);
-      if (cos < SAME_LINEUP_SURE_COSINE && (!carry || carry !== h.carry)) continue;
-      if (cos >= minCosine && cos > bestCos) {
+      const sameCarry = !!carry && carry === h.carry;
+      const sameLineup = cos >= minCosine && (cos >= SAME_LINEUP_SURE_COSINE || sameCarry);
+      // Same item holders and carries: one comp with another frontline; a far placement is another comp.
+      // The carry ranking may lead with a different holder of the same core (VN2 Đồ Tể Viego: Viego in the
+      // Yasuo row, Briar in the Garen row, both holding 3 items in each): each carry holding items in the other is enough
+      const carriesMatch = sameCarry || (!!carry && !!h.carry && h.holders.has(carry) && holders.has(h.carry));
+      const sameCore =
+        carriesMatch && sameCoreHolders(holders, h.holders) && Math.abs(c.avgPlace - h.comp.avgPlace) <= MAX_VARIANT_PLACE_GAP;
+      if (!sameLineup && !sameCore) continue;
+      // Lineup matches rank first, then core matches by how much of the lineup they still share
+      const score = (sameLineup ? 1 : 0) + cos;
+      if (score > bestScore) {
         best = h;
-        bestCos = cos;
+        bestScore = score;
       }
     }
     if (best) best.variants.push(c);
-    else homes.push({ comp: c, units, carry, variants: [] });
+    else homes.push({ comp: c, units, holders, carry, variants: [] });
   }
   const replaced = new Map<string, MetaComp>();
   const foldedAway = new Set<string>();

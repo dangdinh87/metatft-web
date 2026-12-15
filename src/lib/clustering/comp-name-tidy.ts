@@ -65,15 +65,23 @@ export function formatCompName(parts: NameParts, traitCount: number): string {
 
 /** Display names of a comp's headline carry, or undefined to keep the name's own champions */
 export type CarryOf = (comp: MetaComp) => { vi: string; en: string } | undefined;
+/** Display names (vi and en) of the comp's built-up units: ≥ 2 items or 3 stars */
+export type BuiltUpOf = (comp: MetaComp) => { vi: string[]; en: string[] };
 
 /**
  * MetaTFT's display shape (metatft.com joins its `name` parts: "Juggernaut Vayne", "Prodigy Malzahar"):
  * ONE champion, the real carry when known, else the name's first. The next champion of the old name is
  * the fallback when two comps would read the same ("Cổ Phong Xayah Galio" / "Cổ Phong Xayah Leona").
  */
-function withCarry(champions: string[], carry: string | undefined): { lead: string[]; fallback: string[] } {
+function withCarry(
+  champions: string[],
+  carry: string | undefined,
+  builtUp?: ReadonlySet<string>
+): { lead: string[]; fallback: string[] } {
   const first = carry ?? champions[0];
-  const second = champions.find((c) => c !== first);
+  // Only a built-up unit (≥ 2 items or 3 stars) may be the second name: "Cổ Phong Xayah Galio" named a 2-star
+  // tank with no items (owner 15/12/2026: "sao lại xaya galio ??"); without one the 2nd trait tells them apart
+  const second = champions.find((c) => c !== first && (!builtUp || builtUp.has(norm(c))));
   return { lead: [first], fallback: second ? [first, second] : [first] };
 }
 
@@ -85,15 +93,19 @@ export function tidyCompNamesWith<T extends MetaComp>(
   comps: T[],
   vi: NameVocabulary,
   en: NameVocabulary,
-  carryOf: CarryOf = () => undefined
+  carryOf: CarryOf = () => undefined,
+  builtUpOf?: BuiltUpOf
 ): T[] {
   const plans = comps.map((c) => {
     const pVi = parseCompName(c.name, vi);
     const pEn = c.nameEn ? parseCompName(c.nameEn, en) : null;
     const carry = pVi ? carryOf(c) : undefined;
+    const built = builtUpOf?.(c);
+    const viSet = built && new Set(built.vi.map(norm));
+    const enSet = built && new Set(built.en.map(norm));
     return {
-      vi: pVi && { traits: pVi.traits, ...withCarry(pVi.champions, carry?.vi) },
-      en: pEn && { traits: pEn.traits, ...withCarry(pEn.champions, carry?.en) },
+      vi: pVi && { traits: pVi.traits, ...withCarry(pVi.champions, carry?.vi, viSet) },
+      en: pEn && { traits: pEn.traits, ...withCarry(pEn.champions, carry?.en, enSet) },
     };
   });
   const fmt = (traits: string[], champions: string[], traitCount: number) =>
@@ -148,6 +160,13 @@ export function tidyCompNames<T extends MetaComp>(comps: T[]): T[] {
     const ch = champById.get(headlineCarryId(comp) ?? '');
     return ch ? { vi: ch.name, en: ch.nameEn || ch.name } : undefined;
   };
+  const builtUpOf: BuiltUpOf = (comp) => {
+    const chs = (comp.units ?? [])
+      .filter((u) => (u.items?.length ?? 0) >= 2 || u.stars === 3)
+      .map((u) => champById.get(u.champId))
+      .filter((ch): ch is NonNullable<typeof ch> => !!ch);
+    return { vi: chs.map((ch) => ch.name), en: chs.map((ch) => ch.nameEn || ch.name) };
+  };
   return tidyCompNamesWith(
     comps,
     { traits: traits.map((t) => t.name), champions: champions.map((c) => c.name) },
@@ -155,6 +174,7 @@ export function tidyCompNames<T extends MetaComp>(comps: T[]): T[] {
       traits: traits.map((t) => t.nameEn || t.name),
       champions: champions.map((c) => c.nameEn || c.name),
     },
-    carryOf
+    carryOf,
+    builtUpOf
   ).map(withRealCarriesLine);
 }

@@ -245,3 +245,24 @@ test('the merged row takes the name of a member named after its real carry (VN2 
   assert.equal(out[0].id, 'hs-aphelios');
   assert.equal(out[0].name, 'Heartsteel Ahri');
 });
+
+test('same carry + same item holders is one comp whatever the itemless frontline (Cổ Phong Xayah Leona/Galio, 15/12)', () => {
+  const held = (champs: string[], holders: string[]) =>
+    champs.map((c, i) => ({ champId: `DA_${c}19`, row: 0, col: i % 7, stars: 2, items: holders.includes(c) ? DAMAGE : [] }));
+  const CORE = ['Xayah', 'Wukong', 'Janna', 'LeeSin', 'Alune'];
+  const HOLD = ['Xayah', 'Wukong', 'Janna', 'LeeSin'];
+  const leona = comp('leona', [], 'Xayah', { avgPlace: 4.12, gamesSampled: 2297, units: held([...CORE, 'KSante', 'Leona', 'DrMundo', 'MissFortune'], HOLD) });
+  const galio = comp('galio', [], 'Xayah', { avgPlace: 4.28, gamesSampled: 605, units: held([...CORE, 'Lucian', 'Galio', 'Illaoi', 'Yuumi'], HOLD) });
+  assert.ok(lineupCosine(new Set(leona.units.map((u) => u.champId)), new Set(galio.units.map((u) => u.champId))) < 0.7);
+  const out = mergeSameLineupComps([leona, galio], rankTier);
+  assert.deepEqual(out.map((c) => c.id), ['leona']);
+  assert.equal(out[0].gamesSampled, 2902);
+  assert.deepEqual(out[0].mergedIds, ['galio']);
+  // 2 of 5 holders shared (Jazz Jinx ~ Ionic Spark Jinx): two comps
+  const jazz = comp('jazz', [], 'Jinx', { units: held(['Jinx', 'Mel', 'Shyvana', 'Yuumi', 'Annie', 'Lucian', 'Braum', 'Galio'], ['Jinx', 'Mel', 'Shyvana', 'Yuumi']) });
+  const ionic = comp('ionic', [], 'Jinx', { units: held(['Jinx', 'Aurora', 'Shyvana', 'Elise', 'Annie', 'Briar', 'Gwen', 'Tibbers'], ['Jinx', 'Aurora', 'Shyvana']) });
+  assert.equal(mergeSameLineupComps([jazz, ionic], rankTier).length, 2);
+  // Same holders but a placement more than MAX_VARIANT_PLACE_GAP away: another comp
+  const far = { ...galio, id: 'far', avgPlace: 4.12 + MAX_VARIANT_PLACE_GAP + 0.1 };
+  assert.equal(mergeSameLineupComps([leona, far], rankTier).length, 2);
+});
