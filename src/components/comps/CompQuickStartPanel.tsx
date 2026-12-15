@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { compNamedUnits, placeVariant } from './comp-detail-data';
-import { champById, getPlaceTextColor } from '../../data/gameData';
+import { champById } from '../../data/gameData';
 import type { Language } from '../../lib/i18n/LanguageContext';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -23,8 +23,8 @@ import { DrawerSectionTitle } from './comp-list-ui';
  *    of the comp's games that end there ("32% trận"). No avg place on the tabs: players who reach level 10 are the
  *    healthy ones, so "Cấp 10 · TB 1.71" read as "go level 10 to place 1.7". Under the tab, the boards of that
  *    stage: Cấp N = the lineups players end on (13/12/2026: the derived "Đầu trận" Cấp 4…7 rows are gone,
- *    they put 4-costs on level 5 boards), with their avg place only
- *    when the lineup has STAT_MIN_BOARDS boards (3 boards made "TB 2.00").
+ *    they put 4-costs on level 5 boards), without an avg place (15/12/2026: the boards of a level are the players
+ *    who went out there; a fast-8 comp's level-8 lineup read "5.58").
  *  - Right: the picked board, the leveling path on one line, and the carousel order.
  * Gone from this tab: the Đầu game / Cấp độ / Linh hoạt switch, "Ưu tiên trang bị" (8 components ×5…×1),
  * "Tướng chủ lực" (the board already shows who holds items), "Điều kiện thắng" (S/A/B grades with no data
@@ -49,12 +49,7 @@ interface BoardRow {
   /** "Cấp 5" on early rows; "+ Ahri" on a level lineup that swaps a unit in */
   label?: string;
   units: BoardUnit[];
-  /** Avg place of this exact lineup, only with enough boards */
-  avgPlace?: number;
 }
-
-/** A lineup's own avg place is shown from this many boards (same floor as the guide's level facts) */
-const STAT_MIN_BOARDS = 15;
 /** "Fast 8", "Reroll Cấp 7", "Tiêu chuẩn": the leveling title's plan name */
 function levelingPlanLabel(playstyle: PlaystyleTag): string {
   if (playstyle === 'Standard') return tx('Standard', 'Tiêu chuẩn');
@@ -112,8 +107,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         return {
           key: `lv-${level}-${i}`,
           ...(swapNames.length > 0 ? { label: `+ ${swapNames.join(', ')}` } : {}),
+          // No avg place (15/12/2026): a level's boards are the players who went out there, so a fast-8 comp's
+          // level-8 lineup read "5.58" next to the comp's 4.12 and looked like a bad board
           units: placeVariant(comp, v),
-          ...(v.games >= STAT_MIN_BOARDS ? { avgPlace: v.avgPlace } : {}),
         };
       });
     }
@@ -234,14 +230,6 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     ))}
                   </div>
                 </div>
-                {r.avgPlace !== undefined && (
-                  <div className="shrink-0 text-right">
-                    <div className="font-mono-num text-[18px] font-semibold leading-none" style={{ color: getPlaceTextColor(r.avgPlace) }}>
-                      {r.avgPlace.toFixed(2)}
-                    </div>
-                    <div className="mt-1 text-[11px] text-[#8B919C] whitespace-nowrap">{tx('Avg place', 'Hạng TB')}</div>
-                  </div>
-                )}
                 <button
                   type="button"
                   onClick={(e) => {

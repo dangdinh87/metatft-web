@@ -72,18 +72,16 @@ export const END_LEVEL_MIN_SHARE = 10;
 export const END_LEVEL_MIN_BOARDS = 15;
 
 export interface EndLevelAdvice {
-  /** Level most boards end on */
+  /** Level most boards end on. (A "best level by avg place" went on 15/12/2026: reaching level 10 is what healthy
+   *  players do, so its avg place read as advice to go there.) */
   common: LevelBoardStat;
-  /** Level with the best avg place among the common ones (may equal `common`) */
-  best: LevelBoardStat;
 }
 
 export function endLevelAdvice(levelBoards: LevelBoardStat[] | undefined): EndLevelAdvice | null {
   const usable = (levelBoards ?? []).filter((l) => l.share >= END_LEVEL_MIN_SHARE && l.games >= END_LEVEL_MIN_BOARDS);
   if (usable.length === 0) return null;
   const common = [...usable].sort((a, b) => b.share - a.share || a.level - b.level)[0];
-  const best = [...usable].sort((a, b) => a.avgPlace - b.avgPlace || a.level - b.level)[0];
-  return { common, best };
+  return { common };
 }
 
 export interface CapAddition {

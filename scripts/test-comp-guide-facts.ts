@@ -37,13 +37,12 @@ const lb = (level: number, share: number, avgPlace: number, variants: string[][]
   variants: variants.map((units) => ({ units, stars: units.map(() => 2 as const), games: 5, avgPlace: 4 })),
 });
 
-test('end level: the most played level and the best placing one among the common ones', () => {
+test('end level: the most played level among the common ones, never a "best" level by avg place', () => {
   const out = endLevelAdvice([lb(7, 29.9, 5.78), lb(8, 36, 4.1), lb(9, 15.5, 3.2), lb(10, 4, 1.5)])!;
   assert.equal(out.common.level, 8);
-  // level 10 places best but is under 10% of boards
-  assert.equal(out.best.level, 9);
+  assert.deepEqual(Object.keys(out), ['common']);
   // a level with few boards is not compared
-  assert.equal(endLevelAdvice([lb(8, 60, 4.1), lb(9, 30, 2.0, [], 8)])!.best.level, 8);
+  assert.equal(endLevelAdvice([lb(8, 20, 4.1), lb(9, 30, 2.0, [], 8)])!.common.level, 8);
   assert.equal(endLevelAdvice([]), null);
 });
 

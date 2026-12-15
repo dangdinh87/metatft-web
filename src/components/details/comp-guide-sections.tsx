@@ -16,7 +16,6 @@ import {
 import { useDisabledAugments } from '../../lib/use-disabled-augments';
 import type { Champion, MetaComp, UnitPresence } from '../../types/tft';
 import { PlaceDelta } from '../primitives/PlaceDelta';
-import type { LevelBoardStat } from '../../lib/clustering/level-boards';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
 import { AugmentTooltipTrigger, HintTooltip } from '../common/TftTooltip';
@@ -180,38 +179,6 @@ const PresenceLine: React.FC<{ p: UnitPresence }> = ({ p }) => (
   </span>
 );
 
-/* ------------------------------------------------------------ end levels */
-
-/** Share of boards ending at each level (bar) with the avg place there. */
-export const CompEndLevels: React.FC<{ levelBoards: LevelBoardStat[] }> = ({ levelBoards }) => {
-  if (levelBoards.length === 0) return null;
-  const max = Math.max(...levelBoards.map((l) => l.share));
-  return (
-    <div>
-      <div className={LABEL}>{tx('Level at the end of the game (ranked games)', 'Cấp lúc kết thúc trận (trận rank)')}</div>
-      <ul className="mt-2 space-y-1">
-        {levelBoards.map((l) => (
-          <li key={l.level} className="grid grid-cols-[52px_minmax(0,1fr)_44px_64px] items-center gap-2 text-[12px]">
-            <span className="text-[#E5E7EB]">
-              {tx('Lv', 'Cấp')} <span className="font-mono-num">{l.level}</span>
-            </span>
-            <span className="h-2 overflow-hidden rounded-full bg-[#111318]">
-              <span
-                className="block h-full rounded-full bg-[#3B4252]"
-                style={{ width: `${Math.max(4, (l.share / Math.max(1, max)) * 100)}%` }}
-              />
-            </span>
-            <span className="text-right font-mono-num text-[#D1D5DB]">{fmtPct(l.share)}</span>
-            <span className="text-right font-mono-num" style={{ color: placeColor(l.avgPlace) }}>
-              {tx('Avg', 'TB')} {fmtPlace(l.avgPlace)}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-};
-
 /* -------------------------------------------------------------- augments */
 
 const traitIdOf = (id: string) => {
@@ -368,22 +335,15 @@ export const CompGamePlan: React.FC<{
     );
   }
   if (levels) {
-    const { common, best } = levels;
+    // Where most games end, never "games that reach level 10 place 1.7": reaching a level is the result of
+    // being healthy, not advice (15/12/2026)
+    const { common } = levels;
     facts.push(
-      best.level === common.level ? (
-        <>
-          {tx('Most games end at', 'Đa số trận kết thúc ở')} {lv} <span className="font-mono-num">{common.level}</span> (
-          <Num v={common.share} />, {tx('avg', 'TB')} <Num v={common.avgPlace} place />
-          ). {tx('Going higher does not place better.', 'Lên cao hơn không cho hạng tốt hơn.')}
-        </>
-      ) : (
-        <>
-          {tx('Most games end at', 'Đa số trận kết thúc ở')} {lv} <span className="font-mono-num">{common.level}</span> (
-          {tx('avg', 'TB')} <Num v={common.avgPlace} place />
-          ), {tx('games that reach', 'trận lên được')} {lv} <span className="font-mono-num">{best.level}</span>{' '}
-          {tx('average', 'đạt')} <Num v={best.avgPlace} place />.
-        </>
-      )
+      <>
+        {tx('Most games end at', 'Đa số trận kết thúc ở')} {lv} <span className="font-mono-num">{common.level}</span> (
+        <Num v={common.share} />
+        ).
+      </>
     );
   }
   for (const [level, champs] of capsByLevel) {

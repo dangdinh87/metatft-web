@@ -2013,5 +2013,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "In this comp": "Nesta comp",
   "Suggested in game · {role}": "Sugeridos no jogo · {role}",
   "Suggested in game": "Sugeridos no jogo",
-  "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "Tabuleiros reais de partidas que terminaram neste nível: o que os jogadores tinham aqui, não um tabuleiro a buscar."
+  "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "Tabuleiros reais de partidas que terminaram neste nível: o que os jogadores tinham aqui, não um tabuleiro a buscar.",
+  "{share}% of games end at level {level}": "{share}% das partidas terminam no nível {level}",
+  "{share}% games": "{share}% das partidas"
 };

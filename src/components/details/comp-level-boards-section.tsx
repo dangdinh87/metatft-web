@@ -52,7 +52,6 @@ export const CompLevelBoardsSection: React.FC<{
         units,
         traits: traitLine(units, en),
         swapIn,
-        avgPlace: v.avgPlace,
         share: v.share ?? (v.games / Math.max(1, stat.games)) * stat.share,
       };
     });
@@ -95,10 +94,10 @@ export const CompLevelBoardsSection: React.FC<{
         />
       </div>
       <p className="mt-2 text-[12px] text-[#8B919C]">
-        {tx('{share}% of games end at level {level} · avg place {avg}', '{share}% trận dừng ở Cấp {level} · Hạng TB {avg}', {
+        {/* No avg place by level (15/12/2026): the players who went out at a level, not advice to stop there */}
+        {tx('{share}% of games end at level {level}', '{share}% trận dừng ở Cấp {level}', {
           share: Math.round(stat.share),
           level: stat.level,
-          avg: stat.avgPlace.toFixed(2),
         })}
       </p>
 
@@ -119,18 +118,10 @@ export const CompLevelBoardsSection: React.FC<{
                     the traits it lights. Then the units over the full width (the stats column beside them
                     left 3 units per line on a phone). */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-baseline gap-2">
-                    <span
-                      className="font-mono-num text-[18px] font-semibold leading-none"
-                      style={{ color: b.avgPlace <= 4.15 ? '#2DD4BF' : '#E5E7EB' }}
-                    >
-                      {b.avgPlace.toFixed(2)}
-                    </span>
-                    <span className="whitespace-nowrap text-[12px] text-[#8B919C]">
-                      {tx('Avg · {share}% games', 'Hạng TB · {share}% trận', {
-                        share: b.share < 1 ? '<1' : Math.round(b.share),
-                      })}
-                    </span>
+                  <span className="whitespace-nowrap font-mono-num text-[13px] font-semibold text-[#E5E7EB]">
+                    {tx('{share}% games', '{share}% trận', {
+                      share: b.share < 1 ? '<1' : Math.round(b.share),
+                    })}
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
                     <button
