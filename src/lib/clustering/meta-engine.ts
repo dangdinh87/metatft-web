@@ -100,7 +100,7 @@ import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps } from '../consensus/archetype-merge';
-import { lineupOverlap, seedOfDiscoveredLineup } from './discovered-seed-fold';
+import { lineupOverlap, presenceVector, seedOfDiscoveredLineup } from './discovered-seed-fold';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
@@ -1306,13 +1306,19 @@ export async function rebuildRegionAnalytics(
   // "Qiyana Graves" boards, Graves on 89%), while the comp is shown and read as the Qiyana lineup.
   const seedLineups = mergedComps
     .filter((c) => !c.curated && (c.gamesSampled ?? 0) >= MIN_RELIABLE_GAMES && compOfCluster.has(c.id))
-    .map((c) => ({ id: c.id, lineup: new Set((c.units ?? []).map((u) => u.champId)) }));
+    .map((c) => ({ id: c.id, lineup: new Set((c.units ?? []).map((u) => u.champId)), presence: presenceVector(c) }));
   for (const g of discoveredGroups) {
     if (g.boards.length < minDiscovered) continue;
     const built = buildDiscoveredLiveComp(g.id, g.boards, totalBoards, nowIso, patchPair);
     // Compared on the lineups both comps show (always a full board), not on the "units on half the boards"
     // sets: Aurora sits right at 50% of the Qiyana Evelynn boards and the fold came and went with the sample
-    const seedId = seedOfDiscoveredLineup(new Set((built.units ?? []).map((u) => u.champId)), seedLineups);
+    // …or on how often each unit is played, which the drifting last slots don't move (15/12)
+    const seedId = seedOfDiscoveredLineup(
+      new Set((built.units ?? []).map((u) => u.champId)),
+      seedLineups,
+      undefined,
+      presenceVector(built)
+    );
     if (seedId) {
       for (const c of g.clusters) compOfCluster.set(c, seedId);
       continue;

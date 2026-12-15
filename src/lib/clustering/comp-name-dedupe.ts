@@ -55,24 +55,37 @@ function dropRepeatedComps<T extends MetaComp>(comps: T[]): T[] {
   return dropped.size ? comps.filter((_, i) => !dropped.has(i)) : comps;
 }
 
-function distinctiveUnit(units: BoardUnit[], othersUnitIds: Set<string>, name: string): BoardUnit | undefined {
+/** A unit the comp is built around: two items or more, or 3 stars */
+const builtUp = (u: BoardUnit): boolean => u.items.length >= 2 || u.stars === 3;
+
+function distinctiveUnit(
+  units: BoardUnit[],
+  othersUnitIds: Set<string>,
+  othersBuiltUp: Set<string>,
+  name: string
+): BoardUnit | undefined {
   const lower = normalizeName(name);
-  return [...units]
-    .filter((u) => !othersUnitIds.has(u.champId))
-    // A champion already in the name would not tell the two apart
-    .filter((u) => {
-      const ch = champById.get(u.champId);
-      return ch ? !lower.includes(normalizeName(ch.name)) : false;
-    })
-    // Items, then stars, then cost: a unit the comp builds around tells it apart. Cost first picked a
-    // 1-star, itemless 5-cost added at the end ("True Damage Senna Miss Fortune", 12/12/2026: Miss
-    // Fortune 1-star on 60% of the boards, no items, in a level-7 reroll comp)
-    .sort(
+  // A champion already in the name would not tell the two apart
+  const notNamed = (u: BoardUnit) => {
+    const ch = champById.get(u.champId);
+    return ch ? !lower.includes(normalizeName(ch.name)) : false;
+  };
+  // Items, then stars, then cost: a unit the comp builds around tells it apart. Cost first picked a
+  // 1-star, itemless 5-cost added at the end ("True Damage Senna Miss Fortune", 12/12/2026: Miss
+  // Fortune 1-star on 60% of the boards, no items, in a level-7 reroll comp)
+  const best = (list: BoardUnit[]) =>
+    list.sort(
       (a, b) =>
         b.items.length - a.items.length ||
         b.stars - a.stars ||
         (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0)
     )[0];
+  // First a carry of this comp that the other one only fields bare: Cổ Phong Xayah Janna (3 items) vs
+  // Yuumi, not "Xayah Alune" for an itemless 2-star just because Janna also sits unbuilt on the other board (15/12)
+  return (
+    best(units.filter((u) => builtUp(u) && !othersBuiltUp.has(u.champId) && notNamed(u))) ??
+    best(units.filter((u) => !othersUnitIds.has(u.champId) && notNamed(u)))
+  );
 }
 
 export function disambiguateCompNames<T extends MetaComp>(input: T[]): T[] {
@@ -93,7 +106,10 @@ export function disambiguateCompNames<T extends MetaComp>(input: T[]): T[] {
       const others = new Set(
         idxs.filter((j) => j !== i).flatMap((j) => comps[j].units.map((u) => u.champId))
       );
-      const unit = distinctiveUnit(comps[i].units, others, comps[i].name);
+      const othersBuiltUp = new Set(
+        idxs.filter((j) => j !== i).flatMap((j) => comps[j].units.filter(builtUp).map((u) => u.champId))
+      );
+      const unit = distinctiveUnit(comps[i].units, others, othersBuiltUp, comps[i].name);
       const ch = unit ? champById.get(unit.champId) : undefined;
       if (!ch) return;
       out[i] = {

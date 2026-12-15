@@ -159,6 +159,17 @@ test('a name clash is told apart by a unit the comp builds around, not an itemle
   assert.ok(na.endsWith("K'Sante") || na.endsWith('Amumu'), na);
 });
 
+test('a clash adds a carry the other comp fields bare, not an itemless unit (Cổ Phong Xayah GLOBAL 15/12)', () => {
+  const u = (name: string, stars: number, items = 0) => ({ champId: idOf(name), row: 0, col: 0, stars, items: Array(items).fill('TFT_Item_BFSword') });
+  const base = { tier: 'A', playstyle: 'Fast 8', difficulty: 'Trung bình', avgPlace: 4.3, top4Rate: 52, winRate: 12, pickRate: 2, gamesSampled: 2000, subtitle: '' };
+  // Janna carries 3 items on the first board and sits 1-star bare on the second: Alune (2★, no items) used to win
+  const a = { ...base, id: 'xa', name: 'Cổ Phong Xayah', units: [u("K'Sante", 2), u('Alune', 2), u('Leona', 2), u('Ngộ Không', 2, 3), u('Xayah', 2, 3), u('Janna', 1, 3), u('Lee Sin', 1, 3)] };
+  const b = { ...base, id: 'xb', name: 'Cổ Phong Xayah', units: [u('Lucian', 2), u('Galio', 2), u('Ngộ Không', 2, 3), u('Xayah', 2, 3), u('Janna', 1), u('Lee Sin', 1, 3), u('Yuumi', 2, 3)] };
+  const [na, nb] = disambiguateCompNames([a, b] as unknown as MetaComp[]).map((c) => c.name);
+  assert.equal(na, 'Cổ Phong Xayah Janna');
+  assert.equal(nb, 'Cổ Phong Xayah Yuumi');
+});
+
 test('a named cheap 3-star (the rerolled carry) keeps the name over a 4-cost with more damage builds (Encore Ezreal, 15/12)', async () => {
   const { headlineCarryId } = await import('../src/lib/clustering/comp-real-carry');
   const DMG = ['TFT_Item_InfinityEdge', 'TFT_Item_GuinsoosRageblade', 'TFT_Item_LastWhisper'];
