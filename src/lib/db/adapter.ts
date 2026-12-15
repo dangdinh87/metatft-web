@@ -1,4 +1,5 @@
 import { readApiSnapshot, writeApiSnapshot } from './api-snapshots';
+import { trackedPlayerGames } from './tracked-player-games';
 import { decodeBoards, encodeBoards, encodePlayerUnits, type DecodedBoard } from './board-codec';
 import type {
   CrawlPlayerRow,
@@ -125,13 +126,14 @@ export async function upsertMatchBundle(
     },
   ];
 
-  // One row holding all 8 boards (analysis) + one clustered row per named player (player pages).
+  // One row holding all 8 boards (analysis) + one clustered row per TRACKED named player (player pages:
+  // ladder players and players someone looked up, tracked-player-games.ts; every row is also a delete 5 days on).
   // See migrations/0011: ~18 billed writes per match instead of ~40 with per-board rows + indexes.
   statements.push({
     sql: 'INSERT OR REPLACE INTO match_boards (match_id, boards_json) VALUES (?, ?)',
     params: [match.match_id, encodeBoards(participants)],
   });
-  for (const p of participants) {
+  for (const p of await trackedPlayerGames(db, match.region, participants)) {
     if (!p.riot_id) continue;
     statements.push({
       sql: `INSERT OR REPLACE INTO player_games (
