@@ -2038,5 +2038,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Back to": "回到",
   "Back to the comp you opened: {name}": "回到正在查看的陣容：{name}",
   "Can't be crafted": "無法合成",
-  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "搜牌時的建議站位：陣容的三星棋子，再補上持裝棋子與最便宜的棋子，位置與最終站位相同。"
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "搜牌時的建議站位：陣容的三星棋子，再補上持裝棋子與最便宜的棋子，位置與最終站位相同。",
+  "Which Exodia comp is strong right now?": "現在哪套 Exodia 陣容強？",
+  "I have a Classical Emblem. What do I play?": "有古典紋章該玩什麼？",
+  "How do I hit 9 traits to unlock Smeech?": "怎麼啟動 9 個羈絆來解鎖 Smeech？"
 };

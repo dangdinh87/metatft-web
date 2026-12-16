@@ -85,6 +85,7 @@
     "test:assistant-real-questions": "esbuild scripts/test-assistant-real-questions.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --define:import.meta.glob=Object --outfile=.cache/test-assistant-real-questions.mjs && node --test .cache/test-assistant-real-questions.mjs",
     "test:tracked-player-games": "esbuild scripts/test-tracked-player-games.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-tracked-player-games.mjs && node --test .cache/test-tracked-player-games.mjs",
     "test:comp-stage-boards": "esbuild scripts/test-comp-stage-boards.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --define:import.meta.glob=Object --outfile=.cache/test-comp-stage-boards.mjs && node --test .cache/test-comp-stage-boards.mjs",
+    "test:shop-acc-intent": "esbuild scripts/test-shop-acc-intent.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-shop-acc-intent.mjs && node --test .cache/test-shop-acc-intent.mjs",
     "test:all": "node scripts/run-all-tests.mjs"
   },
   "dependencies": {

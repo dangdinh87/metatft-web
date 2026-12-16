@@ -10,6 +10,7 @@
  *  - 'stopped'   : reader pressed stop — partial text kept, NOT an error, still regenerable
  *  - 'error'     : no answer — two-tier error with a retry button
  */
+import { isShopAccQuestion, SHOP_ACC_ANSWER } from '../../lib/assistant/shop-acc-intent';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ASSISTANT_LIMITS,
@@ -26,8 +27,8 @@ export interface ChatBubble extends AssistantChatMessage {
   id: string;
   /** Assistant replies only. */
   status?: ReplyStatus;
-  /** 'fallback' = answered from site data without the AI model. */
-  source?: 'ai' | 'fallback';
+  /** 'fallback' = answered from site data without the AI model; 'shop' = the fixed shop-acc answer (shop-acc-intent). */
+  source?: 'ai' | 'fallback' | 'shop';
   /** Human reason shown under "Couldn't answer" when status is 'error'. */
   errorReason?: string;
   /** Official Riot pages the answer drew on (server header X-Assistant-Sources). */
@@ -282,13 +283,18 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion, locale:
       }
       setDuplicate(null);
       const user: ChatBubble = { id: newId(), role: 'user', content: text };
+      // Buying an account (Vietnamese site): the shop's fixed answer with its Zalo buttons, no model call
+      if (locale === 'vi' && isShopAccQuestion(text)) {
+        setMessages((prev) => [...prev, user, { id: newId(), role: 'assistant', content: SHOP_ACC_ANSWER, status: 'done', source: 'shop' }]);
+        return 'sent';
+      }
       setMessages((prev) => [...prev, user]);
       const result = await run([...messagesRef.current, user]);
       // Limited before any answer: take the question back out of the thread too
       if (result === 'limited' || result === 'duplicate') setMessages((prev) => prev.filter((m) => m.id !== user.id));
       return result;
     },
-    [run]
+    [run, locale]
   );
 
   /** Drops the last reply and asks the same question again (used by "Regenerate" and "Retry"). */

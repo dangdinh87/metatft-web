@@ -2038,5 +2038,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Back to": "돌아가기",
   "Back to the comp you opened: {name}": "열어 둔 덱으로 돌아가기: {name}",
   "Can't be crafted": "조합 불가",
-  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "리롤 중 추천 배치: 덱의 3성 유닛, 그다음 아이템 담당과 저코스트 유닛, 덱의 최종 배치 자리 그대로."
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "리롤 중 추천 배치: 덱의 3성 유닛, 그다음 아이템 담당과 저코스트 유닛, 덱의 최종 배치 자리 그대로.",
+  "Which Exodia comp is strong right now?": "지금 강한 엑조디아 덱은?",
+  "I have a Classical Emblem. What do I play?": "클래식 상징이 있으면 무슨 덱?",
+  "How do I hit 9 traits to unlock Smeech?": "스미치 해금을 위해 시너지 9개를 켜려면?"
 };

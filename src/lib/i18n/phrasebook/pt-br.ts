@@ -2038,5 +2038,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Back to": "Voltar para",
   "Back to the comp you opened: {name}": "Voltar para a composição aberta: {name}",
   "Can't be crafted": "Não pode ser criado",
-  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Tabuleiro sugerido enquanto você rola: as unidades 3 estrelas da composição, depois portadores de itens e as unidades mais baratas, nas casas da própria composição."
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Tabuleiro sugerido enquanto você rola: as unidades 3 estrelas da composição, depois portadores de itens e as unidades mais baratas, nas casas da própria composição.",
+  "Which Exodia comp is strong right now?": "Qual composição Exodia está forte agora?",
+  "I have a Classical Emblem. What do I play?": "Tenho um Emblema Clássico. O que eu jogo?",
+  "How do I hit 9 traits to unlock Smeech?": "Como ativo 9 características para desbloquear o Smeech?"
 };

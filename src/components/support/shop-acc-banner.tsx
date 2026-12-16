@@ -14,6 +14,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { CONTACT_TELEGRAM_URL } from '../../lib/legal-content';
+import { SOCIAL_CHANNELS } from '../../lib/social-channels';
 import {
   countShopAccVisit,
   hideShopAcc,
@@ -311,6 +312,40 @@ export function ShopAccFooterCard({ className = '', style }: { className?: strin
           </a>
         </div>
       </div>
+    </div>
+  );
+}
+
+const ZALO_GROUP_URL = SOCIAL_CHANNELS.find((c) => c.id === 'zalo')?.url ?? null;
+
+/**
+ * Under Choncc's fixed "mua acc" answer (owner 17/12/2026: "show zalo tôi và nhóm tôi", labels "nhắn zalo admin và
+ * vào group ae cờ thủ"): the admin's Zalo and the community Zalo group. Tapping the shop counts as reaching it, like the popup's button (no popup for 30 days).
+ */
+export function ShopAccChatLinks() {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <a
+        href={SHOP_ACC_ZALO_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={rememberShopAccContact}
+        className="btn-primary h-9 gap-2 px-4 text-[13px]"
+      >
+        <SocialMark id="zalo" size={16} />
+        Nhắn Zalo admin
+      </a>
+      {ZALO_GROUP_URL && (
+        <a
+          href={ZALO_GROUP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-white/[0.08] px-3.5 text-[13px] font-semibold text-[#E5E7EB] transition-colors hover:bg-white/[0.13] focus-ring-brand"
+        >
+          <SocialMark id="zalo" size={16} />
+          Vào group ae cờ thủ
+        </a>
+      )}
     </div>
   );
 }

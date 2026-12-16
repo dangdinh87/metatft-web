@@ -2038,5 +2038,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Back to": "戻る",
   "Back to the comp you opened: {name}": "開いている構成に戻る：{name}",
   "Can't be crafted": "合成不可",
-  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "リロール中のおすすめ配置：構成の★3ユニット、次にアイテム持ちと安いユニット。配置は構成の最終盤面のまま。"
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "リロール中のおすすめ配置：構成の★3ユニット、次にアイテム持ちと安いユニット。配置は構成の最終盤面のまま。",
+  "Which Exodia comp is strong right now?": "今強いエクゾディア構成は？",
+  "I have a Classical Emblem. What do I play?": "クラシカルの紋章があるなら何を組む？",
+  "How do I hit 9 traits to unlock Smeech?": "スミーチ解放のために9特性を発動するには？"
 };

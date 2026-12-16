@@ -2038,5 +2038,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Back to": "Kembali ke",
   "Back to the comp you opened: {name}": "Kembali ke komposisi yang dibuka: {name}",
   "Can't be crafted": "Tidak bisa dirakit",
-  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Papan saran saat roll: unit bintang 3 dari komposisi, lalu pemegang item dan unit termurahnya, di petak komposisi itu sendiri."
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Papan saran saat roll: unit bintang 3 dari komposisi, lalu pemegang item dan unit termurahnya, di petak komposisi itu sendiri.",
+  "Which Exodia comp is strong right now?": "Komposisi Exodia mana yang kuat sekarang?",
+  "I have a Classical Emblem. What do I play?": "Saya punya Classical Emblem. Main apa?",
+  "How do I hit 9 traits to unlock Smeech?": "Bagaimana mengaktifkan 9 trait untuk membuka Smeech?"
 };

@@ -12,6 +12,7 @@ import { repairCompLinks } from '../../lib/assistant/comp-link-repair';
 import { repairCompStats, type StatComp } from '../../lib/assistant/comp-stat-repair';
 import { AssistantCompCard, compIdsInText, stripStandaloneCompLinks } from './AssistantCompCard';
 import { normalizeAssistantLinks } from './assistant-navigate';
+import { ShopAccChatLinks } from '../support/shop-acc-banner';
 import { AssistantMarkdown } from './AssistantMarkdown';
 import { AssistantThinkingStatus } from './assistant-thinking-status';
 import { CheckIcon, CopyIcon, FlagIcon, ResetIcon } from '../common/ui-icons';
@@ -111,6 +112,8 @@ export function AssistantAnswer({
         />
       )}
 
+      {m.source === 'shop' && <ShopAccChatLinks />}
+
       {cards.map((c) => (
         <div key={c.id} className="mt-3">
           <AssistantCompCard comp={c} lang={lang} onNavigate={onNavigate} />
@@ -146,7 +149,8 @@ export function AssistantAnswer({
               {copied ? <CheckIcon className="size-4 text-[#F3F4F6]" /> : <CopyIcon className="size-4" />}
             </button>
           )}
-          {isLast && (
+          {/* The fixed shop answer has nothing to regenerate (it would send the question to the model) */}
+          {isLast && m.source !== 'shop' && (
             <button type="button" onClick={onRegenerate} disabled={busy} title={tx('Regenerate', 'Tạo lại')} aria-label={tx('Regenerate', 'Tạo lại')} className={iconBtn}>
               <ResetIcon className="size-4" />
             </button>

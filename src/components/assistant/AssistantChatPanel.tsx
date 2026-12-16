@@ -35,14 +35,21 @@ const headerBtn =
   'grid size-10 shrink-0 place-items-center rounded-[8px] text-[#8B98A9] hover:text-[#F3F4F6] hover:bg-[#263040]/60 disabled:opacity-30 disabled:pointer-events-none cursor-pointer transition-colors';
 
 
-/** Starter quick chips (assistant spec). */
-function starterChips(): string[] {
+/** The shop chip: the only highlighted one (owner 17/12/2026: "tầm 4 câu thôi, highlight đẹp hơn"). */
+const SHOP_CHIP = 'Có acc ĐTCL nào rẻ rẻ không shop?';
+
+/**
+ * Four starter chips (owner 17/12/2026: "cải thiện bộ câu hỏi khác", "tầm 4 câu thôi", "thoải mái, vui vẻ hơn"), picked from what readers
+ * really ask Choncc (assistant_chats 11–17/12): the easy-climb chip is the most tapped and stays; Exodia and emblems
+ * are typed most. The Vietnamese site ends with the shop chip, which gets the fixed answer with the admin's Zalo
+ * (shop-acc-intent.ts, no model call); other languages get Smeech's 9 traits there instead.
+ */
+function starterChips(locale: string): string[] {
   return [
-    tx('Easiest comp to climb with this patch?', 'Bản này chơi đội hình nào dễ leo rank?'),
-    tx('Early Recurve Bow + B.F. Sword: what do I play?', 'Đầu trận có Cung Gỗ + Kiếm B.F. thì chơi gì?'),
-    // Only questions the site has data for: augment stats are not live yet, so no augment chip
-    tx('Any off-meta comp worth a try?', 'Có bài dị nào đáng thử không?'),
-    tx('My carry is contested. What do I pivot to?', 'Bị tranh tướng chủ lực thì xoay sang gì?'),
+    tx('Easiest comp to climb with this patch?', 'Leo rank bản này đánh đội nào cho dễ thở?'),
+    tx('Which Exodia comp is strong right now?', 'Muốn chơi Exodia thì đội nào đang ngon?'),
+    tx('I have a Classical Emblem. What do I play?', 'Lỡ cầm Ấn Cổ Điển rồi, chơi gì giờ?'),
+    locale === 'vi' ? SHOP_CHIP : tx('How do I hit 9 traits to unlock Smeech?', 'Kích 9 tộc/hệ mở Smeech kiểu gì đây?'),
   ];
 }
 
@@ -263,13 +270,17 @@ export default function AssistantChatPanel({
           <div className="mb-3">
             <p className="mb-2 px-0.5 text-xs text-[#8B98A9]">{tx('Suggestions', 'Gợi ý')}</p>
             <div className="flex flex-wrap gap-1.5">
-              {starterChips().map((s) => (
+              {starterChips(locale).map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => submit(s)}
                   disabled={limited}
-                  className="disabled:opacity-40 disabled:pointer-events-none rounded-full bg-[#1F222B] px-3 py-1.5 text-left text-[12.5px] leading-5 text-[#D1D5DB] hover:bg-[#262A34] hover:text-white cursor-pointer transition-colors"
+                  className={`disabled:opacity-40 disabled:pointer-events-none rounded-full px-3 py-1.5 text-left text-[12.5px] leading-5 cursor-pointer transition-colors ${
+                    s === SHOP_CHIP
+                      ? 'bg-[#D4A853]/15 font-semibold text-[#F5D27A] ring-1 ring-inset ring-[#D4A853]/45 hover:bg-[#D4A853]/25 hover:text-[#FFE6A3]'
+                      : 'bg-[#1F222B] text-[#D1D5DB] hover:bg-[#262A34] hover:text-white'
+                  }`}
                 >
                   {s}
                 </button>

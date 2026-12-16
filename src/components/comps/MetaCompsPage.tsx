@@ -69,6 +69,8 @@ import { ChampionTooltipTrigger, HintTooltip as ExplainTooltip } from '../common
 import { TraitBadge } from '../common/TraitBadge';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { CompReturnPill } from './comp-return-pill';
+import { openEntityDetail } from '../details/detailTypes';
+import { entityHref, isModifiedClick } from '../../lib/seo/entity-link';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
@@ -840,14 +842,15 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     });
   }, [filterKey, writeCompParam]);
 
-  // Highlight card → full-screen view growing out of the card (no scroll to the row: rows above it can
-  // collapse or resize mid-scroll, so the landing spot was unreliable)
-  const openCompOverlay = useCallback((compId: string, card: HTMLElement) => {
-    const rect = card.getBoundingClientRect();
-    const url = new URL(window.location.href);
-    url.searchParams.set('comp', compId);
-    window.history.pushState({ ...(window.history.state ?? {}), compOverlay: compId }, '', `${url.pathname}${url.search}${url.hash}`);
-    setOverlay({ id: compId, rect });
+  // Highlight card → the comp's own page (owner 17/12/2026: "vô detail của bài đó sẽ tốt hơn popup"; it used to
+  // open a full-screen view). Ctrl/Cmd/Shift/middle click opens the page in a new tab, like a link. The overlay
+  // below stays only for history entries made before this change.
+  const openCompPage = useCallback((compId: string, e: React.MouseEvent | React.KeyboardEvent) => {
+    if ('button' in e && isModifiedClick(e)) {
+      window.open(entityHref('comp', compId), '_blank', 'noopener');
+      return;
+    }
+    openEntityDetail('comp', compId);
   }, []);
 
   const closeCompOverlay = useCallback(() => {
@@ -1164,11 +1167,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   key={item.key}
                   role="button"
                   tabIndex={0}
-                  onClick={(e) => openCompOverlay(item.comp.id, e.currentTarget)}
+                  onClick={(e) => openCompPage(item.comp.id, e)}
+                  onAuxClick={(e) => {
+                    if (e.button === 1) openCompPage(item.comp.id, e);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      openCompOverlay(item.comp.id, e.currentTarget);
+                      openCompPage(item.comp.id, e);
                     }
                   }}
                   className={`${PULSE_CARD_MOBILE} px-3 py-2 text-left transition-colors cursor-pointer select-none ${

@@ -2038,5 +2038,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Back to": "กลับไปที่",
   "Back to the comp you opened: {name}": "กลับไปที่องค์ประกอบที่เปิดอยู่: {name}",
   "Can't be crafted": "ประกอบไม่ได้",
-  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "กระดานแนะนำระหว่างโรล: ยูนิต 3 ดาวของทีม ตามด้วยตัวถือไอเทมและยูนิตราคาถูก วางตำแหน่งเดียวกับกระดานสุดท้าย"
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "กระดานแนะนำระหว่างโรล: ยูนิต 3 ดาวของทีม ตามด้วยตัวถือไอเทมและยูนิตราคาถูก วางตำแหน่งเดียวกับกระดานสุดท้าย",
+  "Which Exodia comp is strong right now?": "ทีม Exodia ไหนแรงตอนนี้?",
+  "I have a Classical Emblem. What do I play?": "มีตราสัญลักษณ์ Classical ควรเล่นทีมไหน?",
+  "How do I hit 9 traits to unlock Smeech?": "ทำยังไงให้เปิด 9 คุณลักษณะเพื่อปลดล็อก Smeech?"
 };

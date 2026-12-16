@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
-import { useIsPhone } from '../../lib/ui/use-is-phone';
 import { ChampionImage } from '../common/ChampionImage';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
@@ -11,10 +10,8 @@ import {
   resolveCanonicalItemId,
   tftData,
 } from '../../data/gameData';
-import { getAcademyCompPreset } from '../../data/roll-academy';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { buildRollAcademyLink } from '../../lib/seo/roll-academy-link';
 import {
   regionToUrlParam,
   type BoardUnit,
@@ -351,7 +348,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   onBack,
   onOpenInBuilder,
 }) => {
-  const { lang, locale, t, locName } = useLanguage();
+  const { lang, t, locName } = useLanguage();
 
   const [comps, setComps] = useState<MetaComp[]>(() => META_COMPS);
   const [loadedLive, setLoadedLive] = useState(false);
@@ -364,7 +361,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const [codeCopied, setCodeCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const isPhone = useIsPhone(); // Roll Academy is desktop-only: no practice link on phones
 
   useEffect(() => {
     setStageTab('final');
@@ -588,7 +584,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       icon: <MetallicTierBadge tier={sib.tier} size="sm" />,
     };
   });
-  const academyPreset = getAcademyCompPreset(comp, localized.name);
 
   return (
     <div className="space-y-3">
@@ -632,11 +627,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           <button type="button" onClick={() => setShareOpen(true)} className={BTN}>
             {tx('Share', 'Chia sẻ')}
           </button>
-          {academyPreset && !isPhone && (
-            <a href={buildRollAcademyLink(locale, academyPreset)} className={BTN}>
-              {tx('Practice rolling this comp', 'Luyện roll đội hình này')}
-            </a>
-          )}
+          {/* No "Luyện roll đội hình này" (owner 17/12/2026: "bỏ action này") */}
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}
