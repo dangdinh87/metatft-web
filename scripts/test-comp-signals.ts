@@ -367,3 +367,24 @@ test('patch trend: game counts are stored and a gap inside placement noise is no
   assert.equal(isRealPatchTrend({ patch: '19.2', prevPatch: '19.1', avgPlace: 4, prevAvgPlace: 4.6, delta: -0.6 }), false);
   assert.equal(isRealPatchTrend(undefined), false);
 });
+
+import { compHeroAugment, isDamageItem } from '../src/lib/hero-augment';
+
+test('hero augment: a hero unit holding two damage items (no Thief’s Gloves) is read as its Hero Augment comp', () => {
+  // Hát Chính Renekton (16/12/2026): Renekton 3★ with Infinity Edge, Sterak, Hand of Justice = MetaTFT's Renekton Hero Augment cluster
+  const renekton = compHeroAugment([
+    { champId: 'DA_Ashe19', items: [] },
+    { champId: 'DA_Renekton19', items: ['TFT_Item_InfinityEdge', 'TFT_Item_SteraksGage', 'TFT_Item_UnstableConcoction'] },
+  ]);
+  assert.equal(renekton?.champId, 'DA_Renekton19');
+  assert.equal(renekton?.augment.apiName, 'DA_Renekton19_HeroAugment');
+  assert.deepEqual(renekton?.damageItems, ['TFT_Item_InfinityEdge', 'TFT_Item_UnstableConcoction']);
+  // the same unit as a tank, or holding Thief's Gloves (random items), is not
+  assert.equal(compHeroAugment([{ champId: 'DA_Annie19', items: ['TFT_Item_GargoyleStoneplate', 'TFT_Item_SpiritVisage'] }]), null);
+  assert.equal(compHeroAugment([{ champId: 'DA_Lillia19', items: ['TFT_Item_ThiefsGloves', 'TFT_Item_Bloodthirster', 'TFT_Item_JeweledGauntlet'] }]), null);
+  // a carry without a Hero Augment is never one
+  assert.equal(compHeroAugment([{ champId: 'DA_Kayle19', items: ['TFT_Item_GuinsoosRageblade', 'TFT_Item_JeweledGauntlet'] }]), null);
+  // radiant items count like their base item
+  assert.equal(isDamageItem('DA_InfinityEdgeRadiant'), true);
+  assert.equal(isDamageItem('TFT_Item_WarmogsArmor'), false);
+});

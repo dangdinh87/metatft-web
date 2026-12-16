@@ -30,6 +30,8 @@ export interface ChampPortraitProps {
    * then; rows bottom-align their portraits.
    */
   starsFrom?: 2 | 3;
+  /** The Hero Augment this unit is played off in the comp: its icon on the top-right corner (lib/hero-augment) */
+  heroAugment?: { icon: string; name: string };
   onClick?: () => void;
   /**
    * false → render a plain div whose clicks bubble to the parent. Use it when the portrait sits
@@ -59,6 +61,16 @@ const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
   sm: 'w-[18px] h-[18px] top-0 -left-1.5',
   md: 'w-5 h-5 top-0 -left-1.5',
   lg: 'w-[22px] h-[22px] top-0 -left-1.5',
+};
+
+// Mirror of the unlock marker: top-right, same size (the unlock marker keeps the top-left)
+const HERO_BADGE_MAP: Record<ChampPortraitSize, string> = {
+  xxs: 'w-3.5 h-3.5 top-0 -right-1',
+  xs: 'w-4 h-4 top-0 -right-1',
+  sm9: 'w-[20px] h-[20px] top-0 -right-1.5',
+  sm: 'w-[18px] h-[18px] top-0 -right-1.5',
+  md: 'w-5 h-5 top-0 -right-1.5',
+  lg: 'w-[22px] h-[22px] top-0 -right-1.5',
 };
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
@@ -159,6 +171,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   showName = false,
   showCost = false,
   starsFrom = 2,
+  heroAugment,
   onClick,
   link,
   className = '',
@@ -232,6 +245,15 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         </div>
           {/* Set 19+ unlockable unit: Riot's marker on the top-left corner */}
           {champ.unlockCondition && <UnlockBadge className={`absolute z-10 ${UNLOCK_BADGE_MAP[size]}`} />}
+          {heroAugment && (
+            <img
+              src={heroAugment.icon}
+              alt={heroAugment.name}
+              title={heroAugment.name}
+              loading="lazy"
+              className={`absolute z-10 rounded-[4px] border border-[#F5C451] bg-[#111318] object-cover ${HERO_BADGE_MAP[size]}`}
+            />
+          )}
         </div>
       </ChampionTooltipTrigger>
 

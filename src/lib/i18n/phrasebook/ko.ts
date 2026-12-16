@@ -2016,5 +2016,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "이 레벨에서 끝난 게임의 실제 보드: 이 레벨에서 보통 무엇을 갖고 있었는지이며, 목표로 할 보드는 아닙니다.",
   "{share}% of games end at level {level}": "{share}%의 게임이 레벨 {level}에서 끝남",
   "{share}% games": "{share}% 게임",
-  "Patch {prev}: {a} → {cur}: {b}.": "패치 {prev}: {a} → {cur}: {b}."
+  "Patch {prev}: {a} → {cur}: {b}.": "패치 {prev}: {a} → {cur}: {b}.",
+  "Hero Augment: {name}": "영웅 증강: {name}",
+  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "라이엇 매치 데이터에는 증강이 기록되지 않습니다. {unit}이(가) 공격 아이템({items})을 들고 있어 영웅 증강 덱으로 판단했습니다: {unit}은(는) 이 증강이 있어야 이런 피해를 줍니다.",
+  "Hero Augment": "영웅 증강"
 };

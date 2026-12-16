@@ -7,6 +7,9 @@ import { tx } from '../../lib/i18n/tx';
 import { rerollEndLevel, type EndLevelShare } from '../../lib/reroll-end-level';
 import { HintTooltip } from '../common/TftTooltip';
 import { DIAMOND_INK, DIAMOND_TIER_BG } from '../primitives/MetallicTierBadge';
+import { champById, itemById } from '../../data/gameData';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import type { CompHeroAugment } from '../../lib/hero-augment';
 
 // The game's own HUD icons (CommunityDragon): Buy XP for fast-level plans, the shop Refresh for reroll
 const GLYPH = 'w-3.5 h-3.5 shrink-0 object-contain pointer-events-none select-none';
@@ -150,6 +153,39 @@ export function CuratedBadge() {
     >
       <span className={`${BADGE} font-bold`} style={{ background: DIAMOND_TIER_BG, color: DIAMOND_INK }}>
         {tx("Editor's pick", 'Đề xuất')}
+      </span>
+    </HintTooltip>
+  );
+}
+
+/**
+ * The comp is built on a Hero Augment ("Lõi Anh Hùng"): the augment's icon and the words, hover for which one and why
+ * it is read off the board (owner 16/12/2026: "có cách nào phân biệt được hồi có lõi anh hùng", "nên show gì cho nhận
+ * biết"). The same icon sits on the hero unit's portrait.
+ */
+export function HeroAugmentChip({ hero }: { hero: CompHeroAugment }) {
+  const { locName, locDesc } = useLanguage();
+  const unit = locName(champById.get(hero.champId));
+  const items = hero.damageItems.map((id) => locName(itemById.get(id))).filter(Boolean).join(', ');
+  return (
+    <HintTooltip
+      title={tx('Hero Augment: {name}', 'Lõi Anh Hùng: {name}', { name: locName(hero.augment) })}
+      text={
+        <>
+          <span className="block">{locDesc(hero.augment)}</span>
+          <span className="block mt-1.5 text-[#8B919C]">
+            {tx(
+              "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.",
+              'Riot không ghi Lõi trong dữ liệu ván. Đội này được nhận ra là đội Lõi Anh Hùng vì {unit} cầm đồ công ({items}): {unit} chỉ gây sát thương như vậy khi có Lõi này.',
+              { unit, items }
+            )}
+          </span>
+        </>
+      }
+    >
+      <span className={`${BADGE} pl-0.5`} style={{ backgroundColor: '#3A2C0E', color: '#F5C451' }}>
+        <img src={hero.augment.icon} alt="" className="w-4 h-4 rounded-[3px] object-cover" />
+        {tx('Hero Augment', 'Lõi Anh Hùng')}
       </span>
     </HintTooltip>
   );

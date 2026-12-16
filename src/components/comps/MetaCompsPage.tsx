@@ -48,8 +48,9 @@ import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { TraitHoneycomb } from './trait-honeycomb';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
-import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
+import { CuratedBadge, DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
+import { compHeroAugment } from '../../lib/hero-augment';
 import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 import { CompPeekTrigger } from './comp-peek-card';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
@@ -1633,6 +1634,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
   const compGoldCost = useMemo(() => calculateBoardGoldCost(comp.units), [comp.units]);
+  // Hero Augment the lineup is built on (Riot sends no augments: read off the hero unit's damage items)
+  const heroAug = useMemo(() => compHeroAugment(comp.units), [comp.units]);
+  const heroBadge = (champId: string) =>
+    heroAug && heroAug.champId === champId ? { icon: heroAug.augment.icon, name: locName(heroAug.augment) } : undefined;
   const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
   const synergies = useMemo(() => calculateSynergies(comp.units), [comp.units]);
   // Row crests: the traits that make the comp first. A one-champion unique trait (style 4, count 1) is on
@@ -1746,12 +1751,21 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           <div className="min-w-0 flex-1">
             {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
             {/* Hover the name (mouse): when to play + core items, without opening the row */}
-            <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block">
-              <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
-                {localized.name}
-                {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
-              </h2>
-            </CompPeekTrigger>
+            {/* The Hero Augment chip sits beside the name, where there is room (in the badge row it pushed the
+                badges onto a second line) */}
+            <div className="flex items-center gap-2 min-w-0">
+              <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
+                <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
+                  {localized.name}
+                  {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
+                </h2>
+              </CompPeekTrigger>
+              {heroAug && (
+                <span className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <HeroAugmentChip hero={heroAug} />
+                </span>
+              )}
+            </div>
             {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
             {/* Big game crests in a honeycomb (5 + 4 shifted half a crest, Định 08/12: "xếp giống ảnh tôi gửi");
@@ -1845,6 +1859,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               size="xxs"
               shape="circle"
               starsFrom={3}
+              heroAugment={heroBadge(u.champId)}
               className={`min-w-0 justify-self-stretch ${i >= coreUnits.length ? 'opacity-70' : ''}`}
             />
           ))}
@@ -1869,6 +1884,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 shape="circle"
                 starsFrom={3}
                 showName
+                heroAugment={heroBadge(u.champId)}
                 className="shrink-0"
               />
             ))}

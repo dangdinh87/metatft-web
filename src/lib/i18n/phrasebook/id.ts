@@ -2016,5 +2016,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "Papan asli dari game yang berakhir di level ini: apa yang biasanya dimiliki pemain di level ini, bukan papan yang harus dituju.",
   "{share}% of games end at level {level}": "{share}% game berakhir di level {level}",
   "{share}% games": "{share}% game",
-  "Patch {prev}: {a} → {cur}: {b}.": "Patch {prev}: {a} → {cur}: {b}."
+  "Patch {prev}: {a} → {cur}: {b}.": "Patch {prev}: {a} → {cur}: {b}.",
+  "Hero Augment: {name}": "Augment Hero: {name}",
+  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Data pertandingan Riot tidak mencatat augment. Komposisi ini dibaca sebagai komposisi Augment Hero karena {unit} memegang item damage ({items}): {unit} hanya memberi damage seperti itu dengan augment ini.",
+  "Hero Augment": "Augment Hero"
 };

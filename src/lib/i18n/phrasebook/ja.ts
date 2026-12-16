@@ -2016,5 +2016,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "このレベルで終わった試合の実際の盤面：このレベルで実際に置かれていた構成で、目指すべき盤面ではありません。",
   "{share}% of games end at level {level}": "{share}%の試合がレベル{level}で終了",
   "{share}% games": "{share}%の試合",
-  "Patch {prev}: {a} → {cur}: {b}.": "パッチ{prev}: {a} → {cur}: {b}。"
+  "Patch {prev}: {a} → {cur}: {b}.": "パッチ{prev}: {a} → {cur}: {b}。",
+  "Hero Augment: {name}": "ヒーローオーグメント: {name}",
+  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Riotの試合データにはオーグメントが記録されません。{unit}が攻撃アイテム（{items}）を持っているため、ヒーローオーグメント構成と判断しています。{unit}はこのオーグメントがあって初めてこのようにダメージを出します。",
+  "Hero Augment": "ヒーローオーグメント"
 };

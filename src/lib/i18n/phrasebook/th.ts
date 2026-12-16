@@ -2016,5 +2016,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "บอร์ดจริงของเกมที่จบที่เลเวลนี้: สิ่งที่ผู้เล่นมีบนบอร์ดที่เลเวลนี้ ไม่ใช่บอร์ดที่ควรตั้งเป้า",
   "{share}% of games end at level {level}": "{share}% ของเกมจบที่เลเวล {level}",
   "{share}% games": "{share}% ของเกม",
-  "Patch {prev}: {a} → {cur}: {b}.": "แพตช์ {prev}: {a} → {cur}: {b}"
+  "Patch {prev}: {a} → {cur}: {b}.": "แพตช์ {prev}: {a} → {cur}: {b}",
+  "Hero Augment: {name}": "ออคเมนต์ฮีโร่: {name}",
+  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "ข้อมูลแมตช์ของ Riot ไม่บันทึกออคเมนต์ คอมพ์นี้ถูกระบุว่าเป็นคอมพ์ออคเมนต์ฮีโร่เพราะ {unit} ถือไอเทมสายดาเมจ ({items}): {unit} จะทำดาเมจแบบนี้ได้ก็ต่อเมื่อมีออคเมนต์นี้",
+  "Hero Augment": "ออคเมนต์ฮีโร่"
 };

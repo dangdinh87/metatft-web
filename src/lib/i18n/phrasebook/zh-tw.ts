@@ -2016,5 +2016,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "在此等級結束的對局的實際棋盤：玩家在此等級通常擁有的配置，不是應追求的陣容。",
   "{share}% of games end at level {level}": "{share}% 的對局在等級 {level} 結束",
   "{share}% games": "{share}% 對局",
-  "Patch {prev}: {a} → {cur}: {b}.": "版本 {prev}：{a} → {cur}：{b}。"
+  "Patch {prev}: {a} → {cur}: {b}.": "版本 {prev}：{a} → {cur}：{b}。",
+  "Hero Augment: {name}": "英雄強化：{name}",
+  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Riot 的對局資料不記錄強化。此陣容被判定為英雄強化陣容，因為 {unit} 帶著輸出裝備（{items}）：{unit} 只有在擁有這個強化時才會這樣輸出。",
+  "Hero Augment": "英雄強化"
 };
