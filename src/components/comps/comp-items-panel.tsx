@@ -17,7 +17,6 @@
 import React from 'react';
 import {
   getDeltaTextColor,
-  getPlaceTextColor,
   itemById,
   resolveCanonicalItemId,
 } from '../../data/gameData';
@@ -68,38 +67,38 @@ const ItemLink: React.FC<{ itemId: string; size?: ItemIconProps['size']; classNa
     </ItemTooltipTrigger>
   ) : null;
 
-/** "3.06 (−0.44)": avg place in its place colour, the change in brackets in green/red (MetaTFT's format) */
-const PlaceWithDelta: React.FC<{ avgPlace: number; placeDelta: number }> = ({ avgPlace, placeDelta }) => (
-  <span className="inline-flex items-baseline gap-1 font-mono-num whitespace-nowrap">
-    <span className="text-[13px] font-bold" style={{ color: getPlaceTextColor(avgPlace) }}>
-      {avgPlace.toFixed(2)}
+/** A build needs this share of the comp's games to be called the best one (a 1% build's avg is luck) */
+const BEST_MIN_SHARE = 3;
+
+/**
+ * At most two builds per holder (owner 17/12/2026: "cải thiện lại hoàn toàn UI dễ hiểu và ko qá dài"): the most
+ * played one, and the one that places best when it is a different build that places clearly better. Each says what
+ * it is in words instead of the old "3.33 (−1.21) ▬▬ 6%" row.
+ */
+function pickBuilds(combos: ItemComboStat[], share: (c: ItemComboStat) => number) {
+  if (combos.length === 0) return [];
+  const popular = combos.reduce((a, c) => (c.games > a.games ? c : a));
+  const best = combos
+    .filter((c) => share(c) >= BEST_MIN_SHARE)
+    .reduce<ItemComboStat | null>((a, c) => (!a || c.avgPlace < a.avgPlace ? c : a), null);
+  const out: Array<{ c: ItemComboStat; tag: 'popular' | 'best' }> = [{ c: popular, tag: 'popular' }];
+  if (best && best !== popular && best.avgPlace < popular.avgPlace - 0.05) out.push({ c: best, tag: 'best' });
+  return out;
+}
+
+/** "Hạng TB 3.33 · 6% số ván": green when it places better than the comp overall, red when worse */
+const BuildFacts: React.FC<{ c: ItemComboStat; pct: number }> = ({ c, pct }) => (
+  <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">
+    <span
+      className="font-mono-num font-semibold"
+      style={{ color: Math.abs(c.placeDelta) < 0.05 ? '#E5E7EB' : getDeltaTextColor(c.placeDelta) }}
+    >
+      {tx('Avg {avg}', 'Hạng TB {avg}', { avg: c.avgPlace.toFixed(2) })}
     </span>
-    {Number.isFinite(placeDelta) && Math.abs(placeDelta) >= 0.005 && (
-      <span className="text-[11px] font-semibold" style={{ color: getDeltaTextColor(placeDelta) }}>
-        ({placeDelta > 0 ? '+' : '−'}
-        {Math.abs(placeDelta).toFixed(2)})
-      </span>
-    )}
+    {' · '}
+    {tx('{pct}% of games', '{pct}% số ván', { pct: pct < 1 ? '<1' : Math.round(pct) })}
   </span>
 );
-
-/** Share of games: a bar on an absolute 0–100% scale + "9%". It was scaled to the tab's biggest build, so a 13%
- *  build drew a full bar (owner 17/12/2026: "các con số quá nhỏ nên tỉ lệ rất sai"). */
-const ShareBar: React.FC<{ pct: number }> = ({ pct }) => (
-  <span className="flex min-w-0 items-center gap-2">
-    {/* Stretches with the cell (up to 200px) so a build line fills a wide drawer */}
-    <span className="relative h-1.5 min-w-8 max-w-[96px] flex-1 rounded-full bg-white/[0.06] overflow-hidden">
-      <span
-        className="absolute inset-y-0 left-0 rounded-full bg-[#8B919C]"
-        style={{ width: `${Math.max(3, Math.min(100, pct))}%` }}
-      />
-    </span>
-    <span className="w-9 shrink-0 text-right font-mono-num text-[12px] text-[#C9CDD4]">{pct < 1 ? '<1' : Math.round(pct)}%</span>
-  </span>
-);
-
-// items (3 × 32px + gaps) | avg (change) | share. Fixed tracks so every line of every cell lines up
-const BUILD_GRID = 'grid grid-cols-[104px_88px_minmax(0,1fr)] items-center gap-x-2.5';
 
 const HolderCell: React.FC<{
   holder: CompItemHolder;
@@ -129,15 +128,19 @@ const HolderCell: React.FC<{
 
       <div className="mt-2.5 space-y-1.5">
         {holder.combos.length > 0 ? (
-          holder.combos.map((c) => (
-            <div key={c.items.join('+')} className={BUILD_GRID}>
-              <span className="flex items-center gap-1">
+          pickBuilds(holder.combos, share).map(({ c, tag }) => (
+            <div key={c.items.join('+')} className="flex items-center gap-3">
+              <span className="flex shrink-0 items-center gap-1">
                 {c.items.map((iid, k) => (
                   <ItemLink key={`${iid}-${k}`} itemId={iid} className={ring(iid)} />
                 ))}
               </span>
-              <PlaceWithDelta avgPlace={c.avgPlace} placeDelta={c.placeDelta} />
-              <ShareBar pct={share(c)} />
+              <span className="min-w-0 leading-snug">
+                <span className="block text-[12px] font-semibold text-[#E5E7EB]">
+                  {tag === 'popular' ? tx('Most played', 'Hay dùng nhất') : tx('Places best', 'Lên hạng tốt nhất')}
+                </span>
+                <BuildFacts c={c} pct={share(c)} />
+              </span>
             </div>
           ))
         ) : (
@@ -215,7 +218,9 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
                   <ItemLink itemId={item.apiName} size="sm" />
                   <span className="text-[13px] text-[#E5E7EB] truncate">{locName(item)}</span>
                 </span>
-                <PlaceWithDelta avgPlace={row.avgPlace} placeDelta={row.placeDelta} />
+                <span className="font-mono-num text-[12px] font-semibold whitespace-nowrap" style={{ color: getDeltaTextColor(row.placeDelta) }}>
+                  {tx('Avg {avg}', 'Hạng TB {avg}', { avg: row.avgPlace.toFixed(2) })}
+                </span>
               </div>
             );
           })}
@@ -224,7 +229,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
     );
 
   const deltasTitle = (
-    <DrawerSectionTitle note={sampleNote(tx('avg place of the comp with the item (change)', 'hạng TB của đội khi có món (chênh lệch)'))}>
+    <DrawerSectionTitle note={sampleNote(tx('avg place of the comp with the item', 'hạng TB của đội khi có món'))}>
       {tx('Items that change the placement', 'Món làm hạng thay đổi')}
     </DrawerSectionTitle>
   );
@@ -249,7 +254,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
             note={
               !observed
                 ? tx('lineup items', 'đồ của đội hình')
-                : tx('latest ranked games · build · avg place (change) · share of games', 'các ván rank gần nhất · bộ đồ · hạng TB (chênh lệch) · tỉ lệ ván')
+                : tx('avg place: lower is better · green beats the comp overall, red trails it', 'hạng TB càng nhỏ càng tốt · xanh: tốt hơn mức chung của đội, đỏ: kém hơn')
             }
           >
             {tx('Who holds items', 'Ai cầm đồ')}

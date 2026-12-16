@@ -2041,5 +2041,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "リロール中のおすすめ配置：構成の★3ユニット、次にアイテム持ちと安いユニット。配置は構成の最終盤面のまま。",
   "Which Exodia comp is strong right now?": "今強いエクゾディア構成は？",
   "I have a Classical Emblem. What do I play?": "クラシカルの紋章があるなら何を組む？",
-  "How do I hit 9 traits to unlock Smeech?": "スミーチ解放のために9特性を発動するには？"
+  "How do I hit 9 traits to unlock Smeech?": "スミーチ解放のために9特性を発動するには？",
+  "Avg {avg}": "平均 {avg}",
+  "{pct}% of games": "{pct}% のゲーム",
+  "Most played": "一番使われている",
+  "Places best": "順位が一番良い",
+  "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "平均順位：小さいほど良い・緑は構成全体より良い、赤は悪い",
+  "avg place of the comp with the item": "そのアイテムがある時の構成の平均順位"
 };

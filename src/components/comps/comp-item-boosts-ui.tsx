@@ -31,7 +31,7 @@ export const CompItemBoostsSection: React.FC<{ comp: MetaComp; className?: strin
   return (
     <section className={`space-y-3 ${className}`}>
       <DrawerSectionTitle note={tx('from ranked boards', 'theo trận rank')}>{tx('Stronger with', 'Mạnh lên khi có')}</DrawerSectionTitle>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1">
         {boosts.map((b) => {
           const item = itemById.get(b.itemId);
           if (!item) return null;
@@ -41,7 +41,7 @@ export const CompItemBoostsSection: React.FC<{ comp: MetaComp; className?: strin
               <div className="min-w-0 flex-1">
                 <div className="text-[13px] font-medium text-[#E4E7EC] truncate">{locName(item)}</div>
                 <div className="text-[12px] text-[#8B919C]">
-                  {tx('Avg {avg} with it', 'TB {avg} khi có', { avg: b.avgPlace.toFixed(2) })}
+                  {tx('Avg {avg} with it', 'Hạng TB {avg} khi có', { avg: b.avgPlace.toFixed(2) })}
                 </div>
               </div>
               <TierStep comp={comp} boost={b} />

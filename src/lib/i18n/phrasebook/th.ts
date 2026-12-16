@@ -2041,5 +2041,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "กระดานแนะนำระหว่างโรล: ยูนิต 3 ดาวของทีม ตามด้วยตัวถือไอเทมและยูนิตราคาถูก วางตำแหน่งเดียวกับกระดานสุดท้าย",
   "Which Exodia comp is strong right now?": "ทีม Exodia ไหนแรงตอนนี้?",
   "I have a Classical Emblem. What do I play?": "มีตราสัญลักษณ์ Classical ควรเล่นทีมไหน?",
-  "How do I hit 9 traits to unlock Smeech?": "ทำยังไงให้เปิด 9 คุณลักษณะเพื่อปลดล็อก Smeech?"
+  "How do I hit 9 traits to unlock Smeech?": "ทำยังไงให้เปิด 9 คุณลักษณะเพื่อปลดล็อก Smeech?",
+  "Avg {avg}": "เฉลี่ย {avg}",
+  "{pct}% of games": "{pct}% ของเกม",
+  "Most played": "ใช้บ่อยที่สุด",
+  "Places best": "อันดับดีที่สุด",
+  "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "อันดับเฉลี่ย: ยิ่งน้อยยิ่งดี · เขียวดีกว่าทีมโดยรวม แดงแย่กว่า",
+  "avg place of the comp with the item": "อันดับเฉลี่ยของทีมเมื่อมีไอเทมนี้"
 };

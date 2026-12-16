@@ -2041,5 +2041,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "搜牌時的建議站位：陣容的三星棋子，再補上持裝棋子與最便宜的棋子，位置與最終站位相同。",
   "Which Exodia comp is strong right now?": "現在哪套 Exodia 陣容強？",
   "I have a Classical Emblem. What do I play?": "有古典紋章該玩什麼？",
-  "How do I hit 9 traits to unlock Smeech?": "怎麼啟動 9 個羈絆來解鎖 Smeech？"
+  "How do I hit 9 traits to unlock Smeech?": "怎麼啟動 9 個羈絆來解鎖 Smeech？",
+  "Avg {avg}": "平均 {avg}",
+  "{pct}% of games": "{pct}% 的對局",
+  "Most played": "最常用",
+  "Places best": "名次最好",
+  "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "平均名次：越小越好・綠色優於陣容整體，紅色較差",
+  "avg place of the comp with the item": "有此裝備時陣容的平均名次"
 };

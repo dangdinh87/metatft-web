@@ -2041,5 +2041,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "리롤 중 추천 배치: 덱의 3성 유닛, 그다음 아이템 담당과 저코스트 유닛, 덱의 최종 배치 자리 그대로.",
   "Which Exodia comp is strong right now?": "지금 강한 엑조디아 덱은?",
   "I have a Classical Emblem. What do I play?": "클래식 상징이 있으면 무슨 덱?",
-  "How do I hit 9 traits to unlock Smeech?": "스미치 해금을 위해 시너지 9개를 켜려면?"
+  "How do I hit 9 traits to unlock Smeech?": "스미치 해금을 위해 시너지 9개를 켜려면?",
+  "Avg {avg}": "평균 {avg}",
+  "{pct}% of games": "게임의 {pct}%",
+  "Most played": "가장 많이 사용",
+  "Places best": "등수가 가장 좋음",
+  "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "평균 등수: 낮을수록 좋음 · 초록은 덱 평균보다 좋음, 빨강은 나쁨",
+  "avg place of the comp with the item": "아이템이 있을 때 덱의 평균 등수"
 };

@@ -2041,5 +2041,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Papan saran saat roll: unit bintang 3 dari komposisi, lalu pemegang item dan unit termurahnya, di petak komposisi itu sendiri.",
   "Which Exodia comp is strong right now?": "Komposisi Exodia mana yang kuat sekarang?",
   "I have a Classical Emblem. What do I play?": "Saya punya Classical Emblem. Main apa?",
-  "How do I hit 9 traits to unlock Smeech?": "Bagaimana mengaktifkan 9 trait untuk membuka Smeech?"
+  "How do I hit 9 traits to unlock Smeech?": "Bagaimana mengaktifkan 9 trait untuk membuka Smeech?",
+  "Avg {avg}": "Rata-rata {avg}",
+  "{pct}% of games": "{pct}% game",
+  "Most played": "Paling sering dipakai",
+  "Places best": "Peringkat terbaik",
+  "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "rata-rata peringkat: makin kecil makin baik · hijau lebih baik dari komposisi, merah lebih buruk",
+  "avg place of the comp with the item": "rata-rata peringkat komposisi dengan item ini"
 };

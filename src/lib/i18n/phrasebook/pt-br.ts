@@ -2041,5 +2041,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Tabuleiro sugerido enquanto você rola: as unidades 3 estrelas da composição, depois portadores de itens e as unidades mais baratas, nas casas da própria composição.",
   "Which Exodia comp is strong right now?": "Qual composição Exodia está forte agora?",
   "I have a Classical Emblem. What do I play?": "Tenho um Emblema Clássico. O que eu jogo?",
-  "How do I hit 9 traits to unlock Smeech?": "Como ativo 9 características para desbloquear o Smeech?"
+  "How do I hit 9 traits to unlock Smeech?": "Como ativo 9 características para desbloquear o Smeech?",
+  "Avg {avg}": "Média {avg}",
+  "{pct}% of games": "{pct}% das partidas",
+  "Most played": "Mais usado",
+  "Places best": "Melhor colocação",
+  "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "colocação média: menor é melhor · verde supera a composição, vermelho fica abaixo",
+  "avg place of the comp with the item": "colocação média da composição com o item"
 };
