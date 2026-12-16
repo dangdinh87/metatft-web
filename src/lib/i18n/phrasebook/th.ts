@@ -2036,5 +2036,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Each augment with its tier, type and the stages it can appear at.": "ออคเมนต์แต่ละตัวพร้อมเทียร์ ประเภท และสเตจที่อาจปรากฏ",
   "Verdicts come from your target comp, the stage and the augment type.": "ประเมินจากคอมพ์เป้าหมาย สเตจ และประเภทออคเมนต์",
   "Back to": "กลับไปที่",
-  "Back to the comp you opened: {name}": "กลับไปที่องค์ประกอบที่เปิดอยู่: {name}"
+  "Back to the comp you opened: {name}": "กลับไปที่องค์ประกอบที่เปิดอยู่: {name}",
+  "Can't be crafted": "ประกอบไม่ได้",
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "กระดานแนะนำระหว่างโรล: ยูนิต 3 ดาวของทีม ตามด้วยตัวถือไอเทมและยูนิตราคาถูก วางตำแหน่งเดียวกับกระดานสุดท้าย"
 };

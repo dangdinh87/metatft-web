@@ -6,7 +6,7 @@
 import type { SiteLang } from '../../../lib/seo/site-config';
 import type { LocalizedArticleMeta } from '../article-types';
 
-export const ARTICLE_TRANSLATIONS: Readonly<Record<string, readonly SiteLang[]>> = {"ban-cap-nhat-dtcl-19-1":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-doc-tier-list-doi-hinh-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-len-do-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-mo-khoa-tuong-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"doi-hinh-dtcl-mua-19-manh-nhat":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-macos-client-moi-va-nhiem-vu-tri-an":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-mua-19-nhac-hoi-muon-mau":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-dtcl-mua-19-cho-nguoi-moi":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-luyen-roll-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-su-dung-metatft":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-tai-dtcl-pbe":["en","ko","ja","zh-tw","th","id","pt-br","es"],"kinh-nghiem-len-cap-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"lich-trinh-phat-trien-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"loi-tuc-va-chuoi-thang-thua-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ti-le-ra-tuong-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"toc-he-mua-19-co-che-dac-biet":["en","ko","ja","zh-tw","th","id","pt-br","es"]};
+export const ARTICLE_TRANSLATIONS: Readonly<Record<string, readonly SiteLang[]>> = {"ban-cap-nhat-dtcl-19-1":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ban-cap-nhat-dtcl-19-2":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-doc-tier-list-doi-hinh-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-len-do-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"cach-mo-khoa-tuong-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"doi-hinh-dtcl-mua-19-manh-nhat":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-macos-client-moi-va-nhiem-vu-tri-an":["en","ko","ja","zh-tw","th","id","pt-br","es"],"dtcl-mua-19-nhac-hoi-muon-mau":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-dtcl-mua-19-cho-nguoi-moi":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-luyen-roll-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-su-dung-metatft":["en","ko","ja","zh-tw","th","id","pt-br","es"],"huong-dan-tai-dtcl-pbe":["en","ko","ja","zh-tw","th","id","pt-br","es"],"kinh-nghiem-len-cap-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"lich-trinh-phat-trien-dtcl-mua-19":["en","ko","ja","zh-tw","th","id","pt-br","es"],"loi-tuc-va-chuoi-thang-thua-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"ti-le-ra-tuong-dtcl":["en","ko","ja","zh-tw","th","id","pt-br","es"],"toc-he-mua-19-co-che-dac-biet":["en","ko","ja","zh-tw","th","id","pt-br","es"]};
 
 export const LOCALIZED_META_LOADERS: Partial<Record<SiteLang, () => Promise<{ default: Record<string, LocalizedArticleMeta> }>>> = {
   'en': () => import('./en/_meta'),
@@ -21,6 +21,7 @@ export const LOCALIZED_META_LOADERS: Partial<Record<SiteLang, () => Promise<{ de
 
 export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
   'en/ban-cap-nhat-dtcl-19-1': () => import('./en/ban-cap-nhat-dtcl-19-1'),
+  'en/ban-cap-nhat-dtcl-19-2': () => import('./en/ban-cap-nhat-dtcl-19-2'),
   'en/cach-doc-tier-list-doi-hinh-dtcl': () => import('./en/cach-doc-tier-list-doi-hinh-dtcl'),
   'en/cach-len-do-dtcl-mua-19': () => import('./en/cach-len-do-dtcl-mua-19'),
   'en/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./en/cach-mo-khoa-tuong-dtcl-mua-19'),
@@ -37,6 +38,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'en/ti-le-ra-tuong-dtcl': () => import('./en/ti-le-ra-tuong-dtcl'),
   'en/toc-he-mua-19-co-che-dac-biet': () => import('./en/toc-he-mua-19-co-che-dac-biet'),
   'ko/ban-cap-nhat-dtcl-19-1': () => import('./ko/ban-cap-nhat-dtcl-19-1'),
+  'ko/ban-cap-nhat-dtcl-19-2': () => import('./ko/ban-cap-nhat-dtcl-19-2'),
   'ko/cach-doc-tier-list-doi-hinh-dtcl': () => import('./ko/cach-doc-tier-list-doi-hinh-dtcl'),
   'ko/cach-len-do-dtcl-mua-19': () => import('./ko/cach-len-do-dtcl-mua-19'),
   'ko/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./ko/cach-mo-khoa-tuong-dtcl-mua-19'),
@@ -53,6 +55,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'ko/ti-le-ra-tuong-dtcl': () => import('./ko/ti-le-ra-tuong-dtcl'),
   'ko/toc-he-mua-19-co-che-dac-biet': () => import('./ko/toc-he-mua-19-co-che-dac-biet'),
   'ja/ban-cap-nhat-dtcl-19-1': () => import('./ja/ban-cap-nhat-dtcl-19-1'),
+  'ja/ban-cap-nhat-dtcl-19-2': () => import('./ja/ban-cap-nhat-dtcl-19-2'),
   'ja/cach-doc-tier-list-doi-hinh-dtcl': () => import('./ja/cach-doc-tier-list-doi-hinh-dtcl'),
   'ja/cach-len-do-dtcl-mua-19': () => import('./ja/cach-len-do-dtcl-mua-19'),
   'ja/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./ja/cach-mo-khoa-tuong-dtcl-mua-19'),
@@ -69,6 +72,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'ja/ti-le-ra-tuong-dtcl': () => import('./ja/ti-le-ra-tuong-dtcl'),
   'ja/toc-he-mua-19-co-che-dac-biet': () => import('./ja/toc-he-mua-19-co-che-dac-biet'),
   'zh-tw/ban-cap-nhat-dtcl-19-1': () => import('./zh-tw/ban-cap-nhat-dtcl-19-1'),
+  'zh-tw/ban-cap-nhat-dtcl-19-2': () => import('./zh-tw/ban-cap-nhat-dtcl-19-2'),
   'zh-tw/cach-doc-tier-list-doi-hinh-dtcl': () => import('./zh-tw/cach-doc-tier-list-doi-hinh-dtcl'),
   'zh-tw/cach-len-do-dtcl-mua-19': () => import('./zh-tw/cach-len-do-dtcl-mua-19'),
   'zh-tw/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./zh-tw/cach-mo-khoa-tuong-dtcl-mua-19'),
@@ -85,6 +89,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'zh-tw/ti-le-ra-tuong-dtcl': () => import('./zh-tw/ti-le-ra-tuong-dtcl'),
   'zh-tw/toc-he-mua-19-co-che-dac-biet': () => import('./zh-tw/toc-he-mua-19-co-che-dac-biet'),
   'th/ban-cap-nhat-dtcl-19-1': () => import('./th/ban-cap-nhat-dtcl-19-1'),
+  'th/ban-cap-nhat-dtcl-19-2': () => import('./th/ban-cap-nhat-dtcl-19-2'),
   'th/cach-doc-tier-list-doi-hinh-dtcl': () => import('./th/cach-doc-tier-list-doi-hinh-dtcl'),
   'th/cach-len-do-dtcl-mua-19': () => import('./th/cach-len-do-dtcl-mua-19'),
   'th/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./th/cach-mo-khoa-tuong-dtcl-mua-19'),
@@ -101,6 +106,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'th/ti-le-ra-tuong-dtcl': () => import('./th/ti-le-ra-tuong-dtcl'),
   'th/toc-he-mua-19-co-che-dac-biet': () => import('./th/toc-he-mua-19-co-che-dac-biet'),
   'id/ban-cap-nhat-dtcl-19-1': () => import('./id/ban-cap-nhat-dtcl-19-1'),
+  'id/ban-cap-nhat-dtcl-19-2': () => import('./id/ban-cap-nhat-dtcl-19-2'),
   'id/cach-doc-tier-list-doi-hinh-dtcl': () => import('./id/cach-doc-tier-list-doi-hinh-dtcl'),
   'id/cach-len-do-dtcl-mua-19': () => import('./id/cach-len-do-dtcl-mua-19'),
   'id/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./id/cach-mo-khoa-tuong-dtcl-mua-19'),
@@ -117,6 +123,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'id/ti-le-ra-tuong-dtcl': () => import('./id/ti-le-ra-tuong-dtcl'),
   'id/toc-he-mua-19-co-che-dac-biet': () => import('./id/toc-he-mua-19-co-che-dac-biet'),
   'pt-br/ban-cap-nhat-dtcl-19-1': () => import('./pt-br/ban-cap-nhat-dtcl-19-1'),
+  'pt-br/ban-cap-nhat-dtcl-19-2': () => import('./pt-br/ban-cap-nhat-dtcl-19-2'),
   'pt-br/cach-doc-tier-list-doi-hinh-dtcl': () => import('./pt-br/cach-doc-tier-list-doi-hinh-dtcl'),
   'pt-br/cach-len-do-dtcl-mua-19': () => import('./pt-br/cach-len-do-dtcl-mua-19'),
   'pt-br/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./pt-br/cach-mo-khoa-tuong-dtcl-mua-19'),
@@ -133,6 +140,7 @@ export const LOCALIZED_BODY_LOADERS: Record<string, () => Promise<{ default: str
   'pt-br/ti-le-ra-tuong-dtcl': () => import('./pt-br/ti-le-ra-tuong-dtcl'),
   'pt-br/toc-he-mua-19-co-che-dac-biet': () => import('./pt-br/toc-he-mua-19-co-che-dac-biet'),
   'es/ban-cap-nhat-dtcl-19-1': () => import('./es/ban-cap-nhat-dtcl-19-1'),
+  'es/ban-cap-nhat-dtcl-19-2': () => import('./es/ban-cap-nhat-dtcl-19-2'),
   'es/cach-doc-tier-list-doi-hinh-dtcl': () => import('./es/cach-doc-tier-list-doi-hinh-dtcl'),
   'es/cach-len-do-dtcl-mua-19': () => import('./es/cach-len-do-dtcl-mua-19'),
   'es/cach-mo-khoa-tuong-dtcl-mua-19': () => import('./es/cach-mo-khoa-tuong-dtcl-mua-19'),

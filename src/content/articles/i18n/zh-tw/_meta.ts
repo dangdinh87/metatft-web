@@ -8,6 +8,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "19.1 版本更新",
     "hash": "3svd75"
   },
+  "ban-cap-nhat-dtcl-19-2": {
+    "title": "聯盟戰棋 19.2 版本更新: 下修古拉格斯、賈克斯、瑟菈紛,5費3星英雄橫掃戰場",
+    "description": "聯盟戰棋 19.2 重點: 下修古拉格斯、賈克斯、瑟菈紛、阿卡莉 K/DA; 5費3星英雄傷害提升至 8,000; 強化 Arcanist、心鋼之聲、True Damage, 重做爵士樂。",
+    "coverLabel": "聯盟戰棋 19.2 更新",
+    "hash": "1pvxzl1"
+  },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "如何閱讀聯盟戰棋陣容階級表：平均名次、前 4 名與 S–D 級",
     "description": "MetaTFT 的聯盟戰棋陣容階級表是如何計算的：平均名次、前 4 名比例、S、A、B、C 級的排法，以及如何依牌位與地區進行篩選。",

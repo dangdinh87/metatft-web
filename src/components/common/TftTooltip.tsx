@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { TRAIT_HEX_RATIO, traitTierTexture } from '../primitives/game-textures';
 import { DisabledAugmentNote } from './disabled-augment-note';
 import { ChampionImage } from './ChampionImage';
 import { AbilityDescription } from './ability-description';
@@ -872,6 +873,17 @@ const TooltipDetailActionBar: React.FC<{
 /** "(SMCK) +10% ..." style lines are plain stat lines, not passive callouts. */
 const ITEM_STAT_LINE_RE = /^\([^)]+\)\s*[+\-−]?\d/;
 
+/** The game's trait hex in one breakpoint's tier colour (bronze / silver / gold / prismatic), trait glyph on top. */
+const BreakpointCrest: React.FC<{ icon?: string; style: number }> = ({ icon, style }) => (
+  <span
+    aria-hidden="true"
+    className="relative inline-flex shrink-0 items-center justify-center bg-no-repeat bg-center"
+    style={{ width: 20, height: Math.round(20 * TRAIT_HEX_RATIO), backgroundImage: `url(${traitTierTexture(style)})`, backgroundSize: '100% 100%' }}
+  >
+    {icon ? <img src={icon} alt="" className="h-3 w-3 object-contain brightness-0 opacity-85" /> : null}
+  </span>
+);
+
 /* ==================== 1. CHAMPION TOOLTIP TRIGGER ==================== */
 
 export interface ChampionTooltipTriggerProps {
@@ -1376,8 +1388,9 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
                     />
                   </>
                 ) : (
+                  // No component recipe (owner 16/12/2026: "cái nào ko ghép được show ko ghép")
                   <span className="text-[9px] font-semibold text-[#F5A623]">
-                    {t('tooltip.emblem')}
+                    {tx("Can't be crafted", 'Không ghép được')}
                   </span>
                 )}
               </div>
@@ -1395,37 +1408,41 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
         )}
 
         {/* Breakpoints the way the game shows them (owner 16/12/2026: "tộc hệ cần show giống trong game chứ show số
-            ko làm gì"): the "(2) 10 Decibel" lines themselves, the current one lit and the others dimmed — no number
-            badges, no "Đang kích hoạt: N". Without per-breakpoint text, one "2 / 3 / 4" line like the trait tracker. */}
+            ko làm gì", then "show các mốc icon và màu giống game"): each "(2) 10 Decibel" line behind the trait hex in
+            that breakpoint's tier colour, the current one lit and the others dimmed — no number badges, no "Đang kích
+            hoạt: N". Without per-breakpoint text: the hexes with their unit counts, like the trait tracker. */}
         {showBreakpoints && (() => {
+          const unlit = (eff: (typeof effects)[number]) =>
+            eff.minUnits !== highestReachedMin && activeCount !== undefined && activeCount > 0;
           const tone = (eff: (typeof effects)[number]) =>
-            eff.minUnits === highestReachedMin
-              ? 'text-white font-semibold'
-              : activeCount !== undefined && activeCount > 0
-                ? 'text-[#7C8390]'
-                : 'text-[#D1D5DB]';
+            eff.minUnits === highestReachedMin ? 'text-white font-semibold' : unlit(eff) ? 'text-[#7C8390]' : 'text-[#D1D5DB]';
           return effectTexts.length > 0 ? (
             <ul className="px-3 pb-3 space-y-0.5">
               {effects.map((eff, idx) => (
                 <li
                   key={eff.minUnits}
-                  className={`rounded-[6px] px-1.5 py-1 text-[11px] leading-[1.5] ${tone(eff)} ${
+                  className={`flex items-center gap-2 rounded-[6px] px-1.5 py-1 text-[11px] leading-[1.5] ${tone(eff)} ${
                     eff.minUnits === highestReachedMin ? 'bg-white/[0.06]' : ''
                   }`}
                 >
-                  {effectTexts[idx]}
+                  <span className={unlit(eff) ? 'opacity-50' : ''}>
+                    <BreakpointCrest icon={trait.icon} style={eff.style} />
+                  </span>
+                  <span className="min-w-0">{effectTexts[idx]}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="px-3 pb-3 font-mono-num text-[12px]">
-              {effects.map((eff, idx) => (
-                <React.Fragment key={eff.minUnits}>
-                  {idx > 0 && <span className="text-[#4B5563]"> / </span>}
-                  <span className={tone(eff)}>{eff.minUnits}</span>
-                </React.Fragment>
+            <div className="px-3 pb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              {effects.map((eff) => (
+                <span key={eff.minUnits} className={`inline-flex items-center gap-1 font-mono-num text-[12px] ${tone(eff)}`}>
+                  <span className={unlit(eff) ? 'opacity-50' : ''}>
+                    <BreakpointCrest icon={trait.icon} style={eff.style} />
+                  </span>
+                  {eff.minUnits}
+                </span>
               ))}
-            </p>
+            </div>
           );
         })()}
 

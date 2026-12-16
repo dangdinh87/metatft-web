@@ -8,6 +8,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Atualização de TFT 19.1",
     "hash": "3svd75"
   },
+  "ban-cap-nhat-dtcl-19-2": {
+    "title": "Atualização do TFT 19.2: nerfs em Gragas, Jax, Seraphine e campeões de 5 de ouro 3 estrelas dominam",
+    "description": "TFT 19.2: nerfs em Gragas, Jax, Seraphine e Akali K/DA; 5 de ouro 3 estrelas com 8.000 de dano; buffs em Arcanist, Heartsteel e True Damage; Jazz refeito.",
+    "coverLabel": "Atualização TFT 19.2",
+    "hash": "1pvxzl1"
+  },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Como ler a tier list de composições do TFT: colocação média, top 4 e tiers S–D",
     "description": "Como a tier list de composições do MetaTFT é calculada: colocação média, taxa de top 4, tiers S, A, B, C e filtros por ranque e região.",

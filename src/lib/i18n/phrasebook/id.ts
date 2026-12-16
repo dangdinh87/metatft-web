@@ -2036,5 +2036,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Each augment with its tier, type and the stages it can appear at.": "Setiap augment dengan tier, jenis, dan stage kemunculannya.",
   "Verdicts come from your target comp, the stage and the augment type.": "Penilaian berdasarkan comp tujuan, stage, dan jenis augment.",
   "Back to": "Kembali ke",
-  "Back to the comp you opened: {name}": "Kembali ke komposisi yang dibuka: {name}"
+  "Back to the comp you opened: {name}": "Kembali ke komposisi yang dibuka: {name}",
+  "Can't be crafted": "Tidak bisa dirakit",
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Papan saran saat roll: unit bintang 3 dari komposisi, lalu pemegang item dan unit termurahnya, di petak komposisi itu sendiri."
 };

@@ -8,6 +8,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Pembaruan TFT 19.1",
     "hash": "3svd75"
   },
+  "ban-cap-nhat-dtcl-19-2": {
+    "title": "Pembaruan TFT 19.2: Gragas, Jax, Seraphine di-nerf, champion 5 biaya bintang 3 menguasai papan",
+    "description": "Ringkasan TFT 19.2: nerf Gragas, Jax, Seraphine, Akali K/DA; champion 5 biaya bintang 3 capai 8.000 damage; buff Arcanist, Heartsteel, True Damage, Jazz dirombak.",
+    "coverLabel": "Pembaruan TFT 19.2",
+    "hash": "1pvxzl1"
+  },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Cara membaca tier list komposisi TFT: rata-rata peringkat, top 4 dan tier S–D",
     "description": "Cara tier list komposisi TFT di MetaTFT dihitung: rata-rata peringkat, persentase top 4, urutan tier S, A, B, C, dan filter berdasarkan rank serta region.",

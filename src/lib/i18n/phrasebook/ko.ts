@@ -2036,5 +2036,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Each augment with its tier, type and the stages it can appear at.": "증강별 티어, 유형, 등장 가능한 스테이지.",
   "Verdicts come from your target comp, the stage and the augment type.": "목표 덱, 스테이지, 증강 유형을 바탕으로 평가합니다.",
   "Back to": "돌아가기",
-  "Back to the comp you opened: {name}": "열어 둔 덱으로 돌아가기: {name}"
+  "Back to the comp you opened: {name}": "열어 둔 덱으로 돌아가기: {name}",
+  "Can't be crafted": "조합 불가",
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "리롤 중 추천 배치: 덱의 3성 유닛, 그다음 아이템 담당과 저코스트 유닛, 덱의 최종 배치 자리 그대로."
 };

@@ -15,7 +15,7 @@ import { copyText } from '../../lib/ui/copy-text';
 import { observedLevels } from './level-tab-stats';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
-import { buildOpenerBoard } from './comp-stage-boards';
+import { buildOpenerBoard, buildRerollBoard, rerollLevelOf } from './comp-stage-boards';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
@@ -51,8 +51,9 @@ interface BoardRow {
   label?: string;
   units: BoardUnit[];
 }
-/** Tab value of the suggested opener (the level tabs are numbers) */
+/** Tab values of the suggested boards (the level tabs are numbers) */
 const EARLY_TAB = 'early';
+const REROLL_TAB = 'reroll';
 
 /** "Fast 8", "Reroll Cấp 7", "Tiêu chuẩn": the leveling title's plan name */
 function levelingPlanLabel(playstyle: PlaystyleTag): string {
@@ -82,6 +83,15 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   // exist (reroll comps have those), at least 3 units, and never on bài dị (their author's final board only).
   const opener = useMemo(() => buildOpenerBoard(comp), [comp]);
   const showOpener = !comp.offbeat && opener.length >= 3 && !levels.some((l) => l.level <= 6);
+  // A reroll comp with no real boards at its reroll level ("Cấp 6 → 9", owner 16/12/2026: "reroll cấp 6 mà ko biết
+  // cấp 6 chơi gì ???"): a suggested board for that level, from the comp's own units (comp-stage-boards.ts)
+  const rerollLevel = rerollLevelOf(comp);
+  const rerollBoard = useMemo(
+    () => (rerollLevel !== null ? buildRerollBoard(comp, rerollLevel) : []),
+    [comp, rerollLevel]
+  );
+  const showReroll =
+    !comp.offbeat && rerollLevel !== null && rerollBoard.length >= 3 && !levels.some((l) => l.level === rerollLevel);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyBoard = async (key: string, units: BoardUnit[]) => {
     if (!(await copyText(encodeRiotTeamCode(units)))) return;
@@ -98,16 +108,22 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
       ...(showOpener
         ? [{ value: EARLY_TAB, label: tx('Early', 'Đầu game'), share: undefined as number | undefined, suggested: true }]
         : []),
-      ...(levels.length > 0
-        ? levels.map((l) => ({ value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share as number | undefined, suggested: false }))
-        : [{ value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined as number | undefined, suggested: false }]),
+      ...[
+        ...(showReroll && rerollLevel !== null
+          ? [{ level: rerollLevel, value: REROLL_TAB, label: tx('Lv {lv}', 'Cấp {lv}', { lv: rerollLevel }), share: undefined as number | undefined, suggested: true }]
+          : []),
+        ...(levels.length > 0
+          ? levels.map((l) => ({ level: l.level, value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share as number | undefined, suggested: false }))
+          : [{ level: finalLevel, value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined as number | undefined, suggested: false }]),
+      ].sort((a, b) => a.level - b.level),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-    [levels, finalLevel, lang, showOpener]
+    [levels, finalLevel, lang, showOpener, showReroll, rerollLevel]
   );
 
   const rows = useMemo<BoardRow[]>(() => {
     if (tab === EARLY_TAB) return [{ key: EARLY_TAB, label: tx('Lv {lv}', 'Cấp {lv}', { lv: opener.length }), units: opener }];
+    if (tab === REROLL_TAB) return [{ key: REROLL_TAB, units: rerollBoard }];
     const level = Number(tab);
     const observed = comp.levelBoards?.find((l) => l.level === level);
     if (observed && observed.variants.length > 0) {
@@ -131,7 +147,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     // No real boards at this level: the comp's own final board, never a guessed one
     return [{ key: `lv-${level}`, units: comp.units }];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-  }, [tab, comp, en, lang, opener]);
+  }, [tab, comp, en, lang, opener, rerollBoard]);
 
   const active = rows.find((r) => r.key === selectedKey) ?? rows[0];
 
@@ -191,6 +207,14 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           })}
         </div>
 
+        {tab === REROLL_TAB && (
+          <p className="text-[12px] leading-snug text-[#8B919C]">
+            {tx(
+              "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.",
+              'Bàn gợi ý lúc reroll: các tướng lên 3 sao của đội, thêm tướng cầm đồ và tướng rẻ trong đội cho đủ ô, giữ vị trí như bàn cuối.'
+            )}
+          </p>
+        )}
         {tab === EARLY_TAB && (
           <p className="text-[12px] leading-snug text-[#8B919C]">
             {tx(

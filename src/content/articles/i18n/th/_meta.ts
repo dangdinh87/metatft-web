@@ -8,6 +8,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "อัปเดต TFT 19.1",
     "hash": "3svd75"
   },
+  "ban-cap-nhat-dtcl-19-2": {
+    "title": "แพตช์ TFT 19.2: ลด Gragas, Jax, Seraphine และแชมเปี้ยน 5 โกลด์ 3 ดาวแรงขึ้นมาก",
+    "description": "สรุป TFT 19.2: ลด Gragas, Jax, Seraphine, Akali K/DA; แชมเปี้ยน 5 โกลด์ 3 ดาวแรงขึ้นถึง 8,000 ดาเมจ; บัฟ Arcanist, Heartsteel, True Damage, รีเวิร์ก Jazz",
+    "coverLabel": "อัปเดต TFT 19.2",
+    "hash": "1pvxzl1"
+  },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "วิธีอ่านเทียร์ลิสต์จัดทีม TFT: อันดับเฉลี่ย, Top 4 และระดับ S–D",
     "description": "เทียร์ลิสต์จัดทีม TFT ของ MetaTFT คำนวณอย่างไร: อันดับเฉลี่ย, อัตรา Top 4, วิธีจัดระดับ S, A, B, C และวิธีคัดกรองตามแรงค์และภูมิภาค",

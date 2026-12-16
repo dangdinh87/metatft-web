@@ -8,6 +8,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "Patch 19.1 Notes",
     "hash": "3svd75"
   },
+  "ban-cap-nhat-dtcl-19-2": {
+    "title": "TFT Patch 19.2: Gragas, Jax, Seraphine nerfed, 3-star 5-costs clear the board",
+    "description": "TFT 19.2 recap: Gragas, Jax, Seraphine, K/DA Akali nerfed; 3-star 5-costs hit 8,000 damage; Arcanist, Heartsteel, True Damage buffed, Jazz reworked.",
+    "coverLabel": "TFT 19.2 Update",
+    "hash": "1pvxzl1"
+  },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "How to Read the TFT Comp Tier List: Avg Place, Top 4 Rate, and S–D Tiers",
     "description": "How the MetaTFT comp tier list works: average place, top 4 rate, S-to-D tier thresholds, and how to filter by ranked tier and region.",

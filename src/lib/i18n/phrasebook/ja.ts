@@ -2036,5 +2036,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Each augment with its tier, type and the stages it can appear at.": "オーグメントごとのティア、種類、出現しうるステージ。",
   "Verdicts come from your target comp, the stage and the augment type.": "目標の構成、ステージ、オーグメントの種類から評価します。",
   "Back to": "戻る",
-  "Back to the comp you opened: {name}": "開いている構成に戻る：{name}"
+  "Back to the comp you opened: {name}": "開いている構成に戻る：{name}",
+  "Can't be crafted": "合成不可",
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "リロール中のおすすめ配置：構成の★3ユニット、次にアイテム持ちと安いユニット。配置は構成の最終盤面のまま。"
 };

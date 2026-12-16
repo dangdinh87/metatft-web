@@ -8,6 +8,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "パッチ19.1ノート",
     "hash": "3svd75"
   },
+  "ban-cap-nhat-dtcl-19-2": {
+    "title": "TFT 19.2アップデート: グラガス、ジャックス、セラフィーンが弱体化、コスト5の★3が盤面を制圧",
+    "description": "TFT 19.2まとめ: グラガス、ジャックス、セラフィーン、アカリ K/DAを弱体化。コスト5の★3はダメージ8,000に。Arcanist、Heartsteel、True Damage強化、Jazz刷新。",
+    "coverLabel": "TFT 19.2アップデート",
+    "hash": "1pvxzl1"
+  },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "TFT構成tierリストの見方：平均順位、トップ4、S〜Dランク",
     "description": "MetaTFTのTFT構成tierリストの算出方法：平均順位、トップ4率、S・A・B・Cランクの付け方、ランクや地域の絞り込み方法について解説。",

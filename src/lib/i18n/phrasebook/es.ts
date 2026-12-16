@@ -2036,5 +2036,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Each augment with its tier, type and the stages it can appear at.": "Cada aumento con su tier, tipo y las etapas en que puede aparecer.",
   "Verdicts come from your target comp, the stage and the augment type.": "La valoración usa la comp objetivo, la etapa y el tipo de aumento.",
   "Back to": "Volver a",
-  "Back to the comp you opened: {name}": "Volver a la composición abierta: {name}"
+  "Back to the comp you opened: {name}": "Volver a la composición abierta: {name}",
+  "Can't be crafted": "No se puede fabricar",
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "Tablero sugerido mientras haces roll: las unidades de 3 estrellas de la composición, luego sus portadores de objetos y unidades más baratas, en las casillas de la propia composición."
 };

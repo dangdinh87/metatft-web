@@ -2036,5 +2036,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Each augment with its tier, type and the stages it can appear at.": "每個強化的評級、類型與可能出現的階段。",
   "Verdicts come from your target comp, the stage and the augment type.": "依目標陣容、階段與強化類型評估。",
   "Back to": "回到",
-  "Back to the comp you opened: {name}": "回到正在查看的陣容：{name}"
+  "Back to the comp you opened: {name}": "回到正在查看的陣容：{name}",
+  "Can't be crafted": "無法合成",
+  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.": "搜牌時的建議站位：陣容的三星棋子，再補上持裝棋子與最便宜的棋子，位置與最終站位相同。"
 };

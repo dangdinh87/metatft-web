@@ -8,6 +8,12 @@ const META: Record<string, LocalizedArticleMeta> = {
     "coverLabel": "롤토체스 19.1 패치",
     "hash": "3svd75"
   },
+  "ban-cap-nhat-dtcl-19-2": {
+    "title": "롤토체스 19.2 업데이트: 그라가스, 잭스, 세라핀 하향, 5코스트 3성 챔피언 전장 평정",
+    "description": "롤토체스 19.2 요약: 그라가스, 잭스, 세라핀, K/DA 아칼리 하향; 5코스트 3성 챔피언 피해량 8,000으로 상향; Arcanist, Heartsteel, True Damage 버프, Jazz 개편.",
+    "coverLabel": "롤토체스 19.2 업데이트",
+    "hash": "1pvxzl1"
+  },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "롤토체스 티어표 보는 법: 평균 순위, 톱 4, S~D 등급",
     "description": "MetaTFT 롤토체스 티어표 계산 방식(평균 순위, 톱 4 비율, S, A, B, C 등급 산정 및 랭크·지역별 필터링 사용법)을 안내해 드립니다.",

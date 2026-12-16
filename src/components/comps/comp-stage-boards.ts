@@ -175,3 +175,41 @@ export function buildThreeStageBoards(comp: MetaComp): { stage2: BoardUnit[]; st
   const stage2 = buildOpenerBoard(comp);
   return { stage2, stage3: buildMidBoard(comp, stage2), final: comp.units };
 }
+
+/** The level a reroll comp rolls at ("Slow Roll 6" → 6), or null for other playstyles. */
+export function rerollLevelOf(comp: MetaComp): number | null {
+  const m = /^Slow Roll (\d+)$/.exec(comp.playstyle);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Board while a reroll comp rolls at its level (owner 16/12/2026, Ngoại Đạo Qiyana "Cấp 6 → 9": "reroll cấp 6 mà
+ * ko biết cấp 6 chơi gì ???"), for when too few ranked games end at that level to show real boards. Taken from the
+ * comp's own board, on its own hexes with its own items: every 3★ (reroll) unit, then units that hold items, then
+ * the cheapest — at most `level` units, nothing locked past that level, no two-slot unit, nothing above 3 gold
+ * unless the board would be short.
+ */
+export function buildRerollBoard(comp: MetaComp, level: number): BoardUnit[] {
+  const usable = comp.units.filter((u) => {
+    const c = champById.get(u.champId);
+    const lock = unlockLevelOf(u.champId);
+    return !!c && c.slots !== 2 && (lock === -1 || lock <= level);
+  });
+  const cost = (u: BoardUnit) => champById.get(u.champId)?.cost ?? 5;
+  const byCost = (a: BoardUnit, b: BoardUnit) => cost(a) - cost(b);
+  const reroll = usable.filter((u) => u.stars === 3);
+  const others = usable.filter((u) => u.stars !== 3);
+  const cheap = others.filter((u) => cost(u) <= OPENER_MAX_COST);
+  const picked = [
+    ...reroll,
+    ...cheap.filter((u) => u.items.length > 0).sort((a, b) => b.items.length - a.items.length || byCost(a, b)),
+    ...cheap.filter((u) => u.items.length === 0).sort(byCost),
+    // Only when the cheap units cannot fill the board
+    ...others.filter((u) => cost(u) > OPENER_MAX_COST).sort(byCost),
+  ].slice(0, level);
+  return picked.map((u) => ({
+    ...u,
+    // Not 3★ yet at this level unless it is the reroll target; a 4-cost would be a lone copy
+    stars: u.stars === 3 ? 3 : ((cost(u) > OPENER_MAX_COST ? 1 : Math.min(u.stars, 2)) as 1 | 2 | 3),
+  }));
+}

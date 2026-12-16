@@ -167,7 +167,7 @@ Riot muốn hai món Áo Choàng ít được ghép nhất dễ dùng hơn, còn
 | Trái Tim Kiên Định | Máu 250 ⇒ 300 |
 | Đá Hắc Hóa | Giảm Kháng Phép 3 ⇒ 2 |
 | Dị Vật Tai Ương | Tỉ lệ lá chắn đổi ra 40% ⇒ 50% |
-| Kiếm Tai Ương | Sát thương 200/200/300/400/500/600/600/600 ⇒ 175/175/275/375/475/575/575/575 |
+| Kiếm Tai Ương | Sát thương theo giai đoạn 200/200/300/400/500/600/600/600 ⇒ 175/175/275/375/475/575/575/575 |
 | Đại Bác Liên Thanh | Khuếch Đại Sát Thương 5% ⇒ 8% |
 | Giáp Tay Seeker | Giáp/Kháng Phép 10 ⇒ 15; Hút Máu Toàn Phần 20% ⇒ 25% |
 | Bất Khuất | Chỉ sửa mô tả: ghi rõ mỗi tướng chỉ gắn được 1 món |
