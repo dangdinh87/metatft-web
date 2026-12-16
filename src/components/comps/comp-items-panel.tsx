@@ -50,8 +50,6 @@ interface CompItemsPanelProps {
 }
 
 const CELL = 'bg-[#181B22]';
-/** Hairline grid: the 1px gaps show the container's tint between cells */
-const HAIRLINE_GRID = 'overflow-hidden rounded-[10px] border border-white/[0.06] bg-white/[0.06] grid gap-px';
 // Full width (owner 17/12/2026: "phù hợp với màn hình"): it used to stop at 480px and leave the drawer half empty
 const LIST = 'overflow-hidden rounded-[10px] border border-white/[0.06] bg-[#181B22] grid';
 const EMPTY_SET: ReadonlySet<string> = new Set();
@@ -89,7 +87,7 @@ const PlaceWithDelta: React.FC<{ avgPlace: number; placeDelta: number }> = ({ av
 const ShareBar: React.FC<{ pct: number; max: number }> = ({ pct, max }) => (
   <span className="flex min-w-0 items-center gap-2">
     {/* Stretches with the cell (up to 200px) so a build line fills a wide drawer */}
-    <span className="relative h-1.5 min-w-10 max-w-[200px] flex-1 rounded-full bg-white/[0.06] overflow-hidden">
+    <span className="relative h-1.5 min-w-8 max-w-[96px] flex-1 rounded-full bg-white/[0.06] overflow-hidden">
       <span
         className="absolute inset-y-0 left-0 rounded-full bg-[#8B919C]"
         style={{ width: `${Math.max(4, Math.min(100, (pct / Math.max(max, 1)) * 100))}%` }}
@@ -100,7 +98,7 @@ const ShareBar: React.FC<{ pct: number; max: number }> = ({ pct, max }) => (
 );
 
 // items (3 × 32px + gaps) | avg (change) | share. Fixed tracks so every line of every cell lines up
-const BUILD_GRID = 'grid grid-cols-[104px_88px_minmax(0,1fr)] sm:grid-cols-[104px_96px_minmax(0,1fr)] items-center gap-x-3';
+const BUILD_GRID = 'grid grid-cols-[104px_88px_minmax(0,1fr)] items-center gap-x-2.5';
 
 const HolderCell: React.FC<{
   holder: CompItemHolder;
@@ -114,7 +112,7 @@ const HolderCell: React.FC<{
   const share = (c: ItemComboStat) => (boards > 0 ? (c.games / boards) * 100 : 0);
 
   return (
-    <div className={`${CELL} min-w-0 px-3 py-3 sm:px-4`}>
+    <div className={`${CELL} min-w-0 rounded-[10px] border border-white/[0.06] px-3 py-3`}>
       <div className="flex items-center gap-2.5 min-w-0">
         <ChampPortrait champId={holder.unit.champId} stars={holder.unit.stars} size="xs" />
         <div className="min-w-0">
@@ -257,7 +255,9 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
           >
             {tx('Who holds items', 'Ai cầm đồ')}
           </DrawerSectionTitle>
-          <div className={`${HAIRLINE_GRID} lg:grid-cols-2`}>
+          {/* Three holders a row on wide screens (owner 17/12/2026: "qá to, hàng to chỉ show được 2 tướng"), each its
+              own card so an odd count leaves no hole */}
+          <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
             {holders.map((h) => (
               <HolderCell
                 key={h.unit.champId}
@@ -268,8 +268,6 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
                 statsUnavailable={statsUnavailable}
               />
             ))}
-            {/* Odd count: fill the last row so the hairline grid has no hole */}
-            {holders.length % 2 === 1 && <div aria-hidden="true" className={`${CELL} hidden lg:block`} />}
           </div>
         </section>
       )}
