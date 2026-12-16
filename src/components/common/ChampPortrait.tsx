@@ -63,9 +63,11 @@ const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
   lg: 'w-[22px] h-[22px] top-0 -left-1.5',
 };
 
-// Hero Augment marker: the unlock marker's top-left corner and size; on an unlockable unit it moves to the top-right
-// (top-right by default touched the next portrait's unlock marker in a comp row)
-const HERO_BADGE_RIGHT = (cls: string) => cls.replace(/-left-/, '-right-');
+// Hero Augment marker: the unlock marker's size, inside the portrait's top-left corner (the unlock marker pokes out by
+// a few px; the comp row's lineup scrolls sideways and clipped that part on its first unit, owner 16/12/2026 "lõi anh
+// hùng bị đè"). On an unlockable unit it takes the top-right corner instead, also inside.
+const HERO_BADGE_LEFT = (cls: string) => cls.replace(/-left-[\d.[\]px]+/, 'left-0');
+const HERO_BADGE_RIGHT = (cls: string) => cls.replace(/-left-[\d.[\]px]+/, 'right-0');
 
 const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
   // Phone comp rows: each item takes a third of the unit's column (the root stretches to it), up to 14px.
@@ -246,7 +248,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
               title={heroAugment.name}
               loading="lazy"
               className={`absolute z-10 rounded-[4px] border border-[#F5C451] bg-[#111318] object-cover ${
-                champ.unlockCondition ? HERO_BADGE_RIGHT(UNLOCK_BADGE_MAP[size]) : UNLOCK_BADGE_MAP[size]
+                champ.unlockCondition ? HERO_BADGE_RIGHT(UNLOCK_BADGE_MAP[size]) : HERO_BADGE_LEFT(UNLOCK_BADGE_MAP[size])
               }`}
             />
           )}
