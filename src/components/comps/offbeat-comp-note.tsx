@@ -12,23 +12,6 @@ import type { MetaComp, StatsRegion } from '../../types/tft';
 import { SocialMark } from '../support/community-links';
 import { isOffbeatNew } from '../../lib/offbeat/offbeat-new-badge';
 
-/** "19.1" → [19, 1]; anything else → null. */
-function parsePatch(label: string | null | undefined): [number, number] | null {
-  const m = /(\d+)\.(\d+)/.exec(label ?? '');
-  return m ? [Number(m[1]), Number(m[2])] : null;
-}
-
-/**
- * A bài dị lives for one patch: listed while the live patch is the one it was added on (or an older
- * label, e.g. a stale bundle), hidden once a newer patch is live. Unknown patch → listed.
- */
-export function isOffbeatCurrent(comp: MetaComp, livePatch: string | null): boolean {
-  const added = parsePatch(comp.offbeat?.addedPatch);
-  const live = parsePatch(livePatch);
-  if (!added || !live) return true;
-  return live[0] < added[0] || (live[0] === added[0] && live[1] <= added[1]);
-}
-
 /** Live stats of the comp's tell (carry + key item); null while loading or when the API has none. */
 function useSignatureStats(comp: MetaComp, region: StatsRegion, rankFilter: string) {
   const sig = comp.offbeat?.signature;

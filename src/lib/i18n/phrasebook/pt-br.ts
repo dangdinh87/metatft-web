@@ -2025,5 +2025,15 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested plan": "Plano sugerido",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "Níveis, ouro e vida seguem o plano comum deste estilo de jogo, não as partidas desta comp. Só a etapa marcada \"A maioria das ranqueadas desta comp termina neste nível\" vem de partidas reais.",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "Níveis, ouro e vida seguem o plano comum deste estilo de jogo, não as partidas desta comp.",
-  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "Em cerca de {pct}% dos {boards} tabuleiros desta comp, {unit} usa itens de dano. O resto joga as mesmas unidades sem o aumento, e os números da comp contam os dois."
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "Em cerca de {pct}% dos {boards} tabuleiros desta comp, {unit} usa itens de dano. O resto joga as mesmas unidades sem o aumento, e os números da comp contam os dois.",
+  "A Hero Augment comp: {unit} holds damage items ({items}), and only deals damage like that with this augment.": "Comp de Aumento de Herói: {unit} usa itens de dano ({items}) e só causa esse dano com este aumento.",
+  "In about {pct}% of this comp's games {unit} holds damage items. The rest play the same units without the augment, and the comp's numbers count both.": "Em cerca de {pct}% das partidas desta comp, {unit} usa itens de dano. O resto joga as mesmas unidades sem o aumento, e os números da comp contam os dois.",
+  "pooled from all servers": "somando todos os servidores",
+  "latest games": "partidas recentes",
+  "latest ranked games · build · avg place (change) · share of games": "ranqueadas recentes · build · colocação média (diferença) · parcela das partidas",
+  "No avg place for this augment yet.": "Este aumento ainda não tem colocação média.",
+  "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "Abertura de exemplo para referência: unidades baratas que costumam acompanhar esta comp, com o primeiro item do carry.",
+  "The guide's picks, plus the augments of this comp's traits and units": "As escolhas do guia, mais os aumentos das sinergias e unidades desta comp",
+  "Each augment with its tier, type and the stages it can appear at.": "Cada aumento com seu tier, tipo e os estágios em que pode aparecer.",
+  "Verdicts come from your target comp, the stage and the augment type.": "A avaliação usa a comp alvo, o estágio e o tipo de aumento."
 };

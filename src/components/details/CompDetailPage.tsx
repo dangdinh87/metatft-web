@@ -751,15 +751,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
       value: sib.id,
       label: name,
       textLabel: name,
-      icon: (
-        <span
-          className={`w-4 text-center text-[11px] font-semibold ${
-            sib.tier === 'S' ? 'text-[#F5A623]' : 'text-[#9CA3AF]'
-          }`}
-        >
-          {sib.tier}
-        </span>
-      ),
+      // The same tier tile as the tier list rows, the page header and the matchups (owner 16/12/2026: "style loạn
+      // xạ, đồng bộ website": a bare coloured letter here was the odd one out)
+      icon: <MetallicTierBadge tier={sib.tier} size="sm" />,
     };
   });
   const academyPreset = getAcademyCompPreset(comp, localized.name);
@@ -969,8 +963,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                     <SuggestedTag
                       title={tx('Suggested board', 'Bàn gợi ý')}
                       text={tx(
-                        "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.",
-                        'Ráp từ các tướng rẻ hay gặp trong ván của đội, chủ lực cầm món đầu tiên. Riot chỉ ghi bàn cờ lúc hết ván nên không có bàn thật ở vòng 2–3.'
+                        "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.",
+                        'Bàn mẫu để tham khảo: các tướng rẻ hay đi cùng đội, chủ lực cầm món đầu tiên.'
                       )}
                     />
                   )}

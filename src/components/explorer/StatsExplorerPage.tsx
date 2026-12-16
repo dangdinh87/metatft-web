@@ -309,8 +309,8 @@ const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
     <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
       <p className="px-4 pt-3 pb-1 text-[12px] text-[#8B93A5]">
         {tx(
-          "Riot's match data does not include augments, so there are no avg place or pick rates for them yet: each augment with its tier, type and the stages it can appear at.",
-          'Dữ liệu trận của Riot không có lõi nên chưa có Hạng TB hay tỉ lệ chọn: đây là danh sách lõi kèm bậc, loại và vòng có thể xuất hiện.'
+          'Each augment with its tier, type and the stages it can appear at.',
+          'Danh sách lõi kèm bậc, loại và vòng có thể xuất hiện.'
         )}
       </p>
       <ul className="">

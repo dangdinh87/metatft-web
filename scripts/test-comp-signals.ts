@@ -422,3 +422,16 @@ test('hero augment share: the hero unit\'s damage items over twice the analysed 
   // Capped at 100%
   assert.equal(heroAugmentShare({ analysedBoards: 10, itemDeltas: [delta('TFT_Item_InfinityEdge', 10, [[R, 30]])] }, R)?.share, 1);
 });
+
+import { isOffbeatCurrent } from '../src/lib/offbeat/offbeat-current';
+
+test('bài dị stay listed through their set, hidden once a newer set is live (owner 16/12/2026: 19.2 emptied /bai-di)', () => {
+  const at = (addedPatch?: string) => ({ offbeat: addedPatch ? ({ addedPatch } as never) : undefined });
+  assert.equal(isOffbeatCurrent(at('19.1'), '19.1'), true);
+  assert.equal(isOffbeatCurrent(at('19.1'), '19.2'), true); // a later patch of the same set
+  assert.equal(isOffbeatCurrent(at('19.1'), '19.10'), true);
+  assert.equal(isOffbeatCurrent(at('19.2'), '19.1'), true); // stale bundle label
+  assert.equal(isOffbeatCurrent(at('19.3'), '20.1'), false); // a new set
+  assert.equal(isOffbeatCurrent(at(), '20.1'), true); // unknown patch: listed
+  assert.equal(isOffbeatCurrent(at('19.1'), null), true);
+});

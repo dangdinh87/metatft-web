@@ -2025,5 +2025,15 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested plan": "建議路線",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "等級、金幣與血量採用此玩法的通用路線，並非來自此陣容自己的對局。只有標示「此陣容多數積分對局在這個等級結束」的步驟是由真實對局統計。",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "等級、金幣與血量採用此玩法的通用路線，並非來自此陣容自己的對局。",
-  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "此陣容的 {boards} 個棋盤中，約 {pct}% 由 {unit} 拿攻擊裝備。其餘是同一批棋子但沒拿強化，陣容的數據兩者都算在內。"
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "此陣容的 {boards} 個棋盤中，約 {pct}% 由 {unit} 拿攻擊裝備。其餘是同一批棋子但沒拿強化，陣容的數據兩者都算在內。",
+  "A Hero Augment comp: {unit} holds damage items ({items}), and only deals damage like that with this augment.": "英雄強化陣容：{unit} 拿攻擊裝備（{items}），只有拿這個強化才打得出這種傷害。",
+  "In about {pct}% of this comp's games {unit} holds damage items. The rest play the same units without the augment, and the comp's numbers count both.": "此陣容約 {pct}% 的對局由 {unit} 拿攻擊裝備。其餘對局是同一批棋子但沒拿強化，陣容的數據兩者都算在內。",
+  "pooled from all servers": "合併所有伺服器",
+  "latest games": "最近對局",
+  "latest ranked games · build · avg place (change) · share of games": "最近積分對局 · 出裝 · 平均名次（變化）· 對局比例",
+  "No avg place for this augment yet.": "此強化尚無平均名次。",
+  "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "參考用開局站位：常與此陣容搭配的便宜棋子，主C拿第一件裝備。",
+  "The guide's picks, plus the augments of this comp's traits and units": "攻略推薦的強化，以及此陣容羈絆與棋子的強化",
+  "Each augment with its tier, type and the stages it can appear at.": "每個強化的評級、類型與可能出現的階段。",
+  "Verdicts come from your target comp, the stage and the augment type.": "依目標陣容、階段與強化類型評估。"
 };

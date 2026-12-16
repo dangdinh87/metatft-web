@@ -461,8 +461,8 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         ) : (
           <p className="mt-3 text-[12px] text-[#8B919C]">
             {tx(
-              "Riot's match data does not include augments, so there is no avg place for it yet.",
-              'Dữ liệu trận của Riot không có lõi, nên lõi chưa có Hạng TB.'
+              'No avg place for this augment yet.',
+              'Lõi này chưa có Hạng TB.'
             )}
           </p>
         )}

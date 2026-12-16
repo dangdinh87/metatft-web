@@ -184,17 +184,17 @@ export function HeroAugmentChip({
           <span className="block">{locDesc(hero.augment)}</span>
           <span className="block mt-1.5 text-[#8B919C]">
             {tx(
-              "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.",
-              'Riot không ghi Lõi trong dữ liệu ván. Đội này được nhận ra là đội Lõi Anh Hùng vì {unit} cầm đồ công ({items}): {unit} chỉ gây sát thương như vậy khi có Lõi này.',
+              'A Hero Augment comp: {unit} holds damage items ({items}), and only deals damage like that with this augment.',
+              'Đội chơi Lõi Anh Hùng: {unit} cầm đồ công ({items}), và chỉ gây sát thương như vậy khi có Lõi này.',
               { unit, items }
             )}
           </span>
           {pct != null && pct < 90 && (
             <span className="block mt-1.5 text-[#E5E7EB]">
               {tx(
-                'About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp\'s numbers count both.',
-                'Khoảng {pct}% trong {boards} bàn của đội có {unit} cầm đồ công. Số bàn còn lại chơi cùng bộ tướng nhưng không lấy Lõi, và số liệu của đội tính cả hai.',
-                { pct, boards: share!.boards, unit }
+                'In about {pct}% of this comp\'s games {unit} holds damage items. The rest play the same units without the augment, and the comp\'s numbers count both.',
+                'Khoảng {pct}% số ván của đội có {unit} cầm đồ công. Các ván còn lại chơi cùng bộ tướng nhưng không lấy Lõi, và số liệu của đội tính cả hai.',
+                { pct, unit }
               )}
             </span>
           )}

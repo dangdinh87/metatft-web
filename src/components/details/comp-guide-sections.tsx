@@ -235,8 +235,8 @@ export const CompAugmentList: React.FC<{
         lang={lang}
         title={t('comps.drawer.augments')}
         sub={tx(
-          "Riot's match data has no augments: these are the guide's picks and the augments of this comp's traits and units",
-          'Dữ liệu trận của Riot không có lõi: đây là lõi theo hướng dẫn và lõi của tộc/hệ, tướng trong đội hình'
+          "The guide's picks, plus the augments of this comp's traits and units",
+          'Lõi theo hướng dẫn, cùng lõi của tộc/hệ và tướng trong đội hình'
         )}
       />
       <ul className={`mt-3 grid gap-1.5 md:grid-cols-2 ${flat ? 'lg:grid-cols-3' : singleColumn ? 'lg:grid-cols-1' : ''}`}>

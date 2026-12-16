@@ -130,7 +130,7 @@ const HolderCell: React.FC<{
       <div className="mt-2.5 space-y-1.5">
         {holder.combos.length > 0 ? (
           holder.combos.map((c) => (
-            <div key={c.items.join('+')} className={BUILD_GRID} title={tx('{n} games', '{n} ván', { n: c.games })}>
+            <div key={c.items.join('+')} className={BUILD_GRID}>
               <span className="flex items-center gap-1">
                 {c.items.map((iid, k) => (
                   <ItemLink key={`${iid}-${k}`} itemId={iid} className={ring(iid)} />
@@ -178,23 +178,19 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   statsUnavailable = false,
   className = '',
 }) => {
-  const { locName, locale } = useLanguage();
+  const { locName } = useLanguage();
   const boards = comp.analysedBoards ?? comp.gamesSampled ?? 0;
   const observed = holders.some((h) => h.combos.length > 0);
   const maxShare = Math.max(1, ...holders.flatMap((h) => h.combos.map((c) => (boards > 0 ? (c.games / boards) * 100 : 0))));
-  // The detail blocks read the newest analysed boards, not the comp's headline games: name that sample
-  // ("từ 240 ván gần nhất"). Old payloads without the field just leave the count out.
-  const sample = comp.analysedBoards != null && comp.analysedBoards > 0 ? comp.analysedBoards : null;
-  const formatCount = (n: number) => new Intl.NumberFormat(locale).format(n);
-  // Details pooled from every server (a comp thin on its own server, meta-engine DETAIL_MIN_BOARDS) say so
+  // The detail blocks read the newest analysed boards, not the comp's headline games: say so, without the raw count
+  // (owner 16/12/2026: "ko có show số liệu thật, số liệu quá nhỏ mất uy tín"). Details pooled from every server (a
+  // comp thin on its own server, meta-engine DETAIL_MIN_BOARDS) say that instead.
   const sampleNote = (note: string) =>
-    sample == null
-      ? note
-      : `${
-          comp.detailScope === 'GLOBAL'
-            ? tx('from {n} games on all servers', 'từ {n} ván, gộp mọi server', { n: formatCount(sample) })
-            : tx('from the {n} latest games', 'từ {n} ván gần nhất', { n: formatCount(sample) })
-        } · ${note}`;
+    `${
+      comp.detailScope === 'GLOBAL'
+        ? tx('pooled from all servers', 'gộp mọi server')
+        : tx('latest games', 'các ván gần nhất')
+    } · ${note}`;
 
   // Items that move the placement, split by direction; enough boards and ≥ 0.05 places so noise doesn't make the list
   const { lift, drag } = splitItemDeltas(itemDeltaRows);
@@ -213,7 +209,6 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
               <div
                 key={row.itemId}
                 className="grid grid-cols-[minmax(0,220px)_auto] items-center gap-4 px-3 py-1.5"
-                title={tx('{n} games', '{n} ván', { n: row.games })}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <ItemLink itemId={item.apiName} size="sm" />
@@ -253,13 +248,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
             note={
               !observed
                 ? tx('lineup items', 'đồ của đội hình')
-                : sample == null
-                  ? tx('ranked games · build · avg place (change) · share of games', 'trận rank · bộ đồ · hạng TB (chênh lệch) · tỉ lệ ván')
-                  : tx(
-                      'from the {n} latest ranked games · build · avg place (change) · share of games',
-                      'từ {n} ván rank gần nhất · bộ đồ · hạng TB (chênh lệch) · tỉ lệ ván',
-                      { n: formatCount(sample) }
-                    )
+                : tx('latest ranked games · build · avg place (change) · share of games', 'các ván rank gần nhất · bộ đồ · hạng TB (chênh lệch) · tỉ lệ ván')
             }
           >
             {tx('Who holds items', 'Ai cầm đồ')}

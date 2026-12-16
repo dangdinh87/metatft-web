@@ -2025,5 +2025,15 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested plan": "추천 플랜",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "레벨, 골드, 체력은 이 플레이 스타일의 일반적인 플랜을 따르며 이 덱의 게임에서 측정한 값이 아닙니다. \"이 덱의 랭크 게임 대부분이 이 레벨에서 끝납니다\"라고 표시된 단계만 실제 게임에서 집계했습니다.",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "레벨, 골드, 체력은 이 플레이 스타일의 일반적인 플랜을 따르며 이 덱의 게임에서 측정한 값이 아닙니다.",
-  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "이 덱의 {boards}개 배치 중 약 {pct}%에서 {unit}이(가) 공격 아이템을 듭니다. 나머지는 같은 유닛으로 증강 없이 플레이하며, 덱의 통계는 둘을 모두 포함합니다."
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "이 덱의 {boards}개 배치 중 약 {pct}%에서 {unit}이(가) 공격 아이템을 듭니다. 나머지는 같은 유닛으로 증강 없이 플레이하며, 덱의 통계는 둘을 모두 포함합니다.",
+  "A Hero Augment comp: {unit} holds damage items ({items}), and only deals damage like that with this augment.": "영웅 증강 덱: {unit}이(가) 공격 아이템({items})을 들며, 이 증강이 있어야만 그만큼 피해를 줍니다.",
+  "In about {pct}% of this comp's games {unit} holds damage items. The rest play the same units without the augment, and the comp's numbers count both.": "이 덱의 게임 중 약 {pct}%에서 {unit}이(가) 공격 아이템을 듭니다. 나머지는 같은 유닛으로 증강 없이 플레이하며, 덱의 통계는 둘을 모두 포함합니다.",
+  "pooled from all servers": "모든 서버 합산",
+  "latest games": "최근 게임",
+  "latest ranked games · build · avg place (change) · share of games": "최근 랭크 게임 · 아이템 조합 · 평균 등수(변화) · 게임 비율",
+  "No avg place for this augment yet.": "이 증강은 아직 평균 등수가 없습니다.",
+  "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "참고용 초반 배치: 이 덱과 자주 함께하는 저코스트 유닛, 캐리의 첫 아이템.",
+  "The guide's picks, plus the augments of this comp's traits and units": "가이드 추천 증강과 이 덱의 특성·유닛 증강",
+  "Each augment with its tier, type and the stages it can appear at.": "증강별 티어, 유형, 등장 가능한 스테이지.",
+  "Verdicts come from your target comp, the stage and the augment type.": "목표 덱, 스테이지, 증강 유형을 바탕으로 평가합니다."
 };

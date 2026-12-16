@@ -2025,5 +2025,15 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested plan": "แผนแนะนำ",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "เลเวล ทอง และ HP ใช้แผนทั่วไปของสไตล์การเล่นนี้ ไม่ได้วัดจากเกมของคอมพ์นี้เอง มีเพียงขั้นที่เขียนว่า \"เกมแรงค์ส่วนใหญ่ของคอมพ์นี้จบที่เลเวลนี้\" ที่นับจากเกมจริง",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "เลเวล ทอง และ HP ใช้แผนทั่วไปของสไตล์การเล่นนี้ ไม่ได้วัดจากเกมของคอมพ์นี้เอง",
-  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "ประมาณ {pct}% จาก {boards} กระดานของคอมพ์นี้ {unit} ถือไอเทมสายดาเมจ ที่เหลือเล่นยูนิตชุดเดียวกันแต่ไม่ได้เลือกออคเมนต์ และตัวเลขของคอมพ์นับรวมทั้งสองแบบ"
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "ประมาณ {pct}% จาก {boards} กระดานของคอมพ์นี้ {unit} ถือไอเทมสายดาเมจ ที่เหลือเล่นยูนิตชุดเดียวกันแต่ไม่ได้เลือกออคเมนต์ และตัวเลขของคอมพ์นับรวมทั้งสองแบบ",
+  "A Hero Augment comp: {unit} holds damage items ({items}), and only deals damage like that with this augment.": "คอมพ์ออคเมนต์ฮีโร่: {unit} ถือไอเทมสายดาเมจ ({items}) และทำดาเมจแบบนั้นได้เฉพาะเมื่อมีออคเมนต์นี้",
+  "In about {pct}% of this comp's games {unit} holds damage items. The rest play the same units without the augment, and the comp's numbers count both.": "ประมาณ {pct}% ของเกมคอมพ์นี้ {unit} ถือไอเทมสายดาเมจ ที่เหลือเล่นยูนิตชุดเดียวกันแต่ไม่ได้เลือกออคเมนต์ และตัวเลขของคอมพ์นับรวมทั้งสองแบบ",
+  "pooled from all servers": "รวมทุกเซิร์ฟเวอร์",
+  "latest games": "เกมล่าสุด",
+  "latest ranked games · build · avg place (change) · share of games": "เกมแรงค์ล่าสุด · ชุดไอเทม · อันดับเฉลี่ย (ส่วนต่าง) · สัดส่วนเกม",
+  "No avg place for this augment yet.": "ออคเมนต์นี้ยังไม่มีอันดับเฉลี่ย",
+  "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "กระดานเปิดตัวอย่างเพื่ออ้างอิง: ยูนิตราคาถูกที่มักมากับคอมพ์นี้ และให้แครี่ถือไอเทมชิ้นแรก",
+  "The guide's picks, plus the augments of this comp's traits and units": "ออคเมนต์ที่ไกด์แนะนำ และออคเมนต์ของซินเนอร์จีและยูนิตในคอมพ์นี้",
+  "Each augment with its tier, type and the stages it can appear at.": "ออคเมนต์แต่ละตัวพร้อมเทียร์ ประเภท และสเตจที่อาจปรากฏ",
+  "Verdicts come from your target comp, the stage and the augment type.": "ประเมินจากคอมพ์เป้าหมาย สเตจ และประเภทออคเมนต์"
 };

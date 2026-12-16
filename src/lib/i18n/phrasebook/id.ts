@@ -2025,5 +2025,15 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested plan": "Rencana saran",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "Level, gold, dan HP mengikuti rencana umum gaya main ini, bukan dari game comp ini sendiri. Hanya langkah bertanda \"Sebagian besar game ranked comp ini berakhir di level ini\" yang dihitung dari game asli.",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "Level, gold, dan HP mengikuti rencana umum gaya main ini, bukan dari game comp ini sendiri.",
-  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "Sekitar {pct}% dari {boards} papan comp ini menaruh item damage di {unit}. Sisanya memakai unit yang sama tanpa augment, dan angka comp menghitung keduanya."
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "Sekitar {pct}% dari {boards} papan comp ini menaruh item damage di {unit}. Sisanya memakai unit yang sama tanpa augment, dan angka comp menghitung keduanya.",
+  "A Hero Augment comp: {unit} holds damage items ({items}), and only deals damage like that with this augment.": "Comp Augment Hero: {unit} memegang item damage ({items}), dan hanya memberi damage sebesar itu dengan augment ini.",
+  "In about {pct}% of this comp's games {unit} holds damage items. The rest play the same units without the augment, and the comp's numbers count both.": "Di sekitar {pct}% game comp ini, {unit} memegang item damage. Sisanya memakai unit yang sama tanpa augment, dan angka comp menghitung keduanya.",
+  "pooled from all servers": "gabungan semua server",
+  "latest games": "game terbaru",
+  "latest ranked games · build · avg place (change) · share of games": "game ranked terbaru · build · rata-rata peringkat (selisih) · porsi game",
+  "No avg place for this augment yet.": "Augment ini belum punya rata-rata peringkat.",
+  "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "Contoh papan awal sebagai acuan: unit murah yang sering bersama comp ini, dengan item pertama carry.",
+  "The guide's picks, plus the augments of this comp's traits and units": "Pilihan panduan, ditambah augment dari trait dan unit comp ini",
+  "Each augment with its tier, type and the stages it can appear at.": "Setiap augment dengan tier, jenis, dan stage kemunculannya.",
+  "Verdicts come from your target comp, the stage and the augment type.": "Penilaian berdasarkan comp tujuan, stage, dan jenis augment."
 };

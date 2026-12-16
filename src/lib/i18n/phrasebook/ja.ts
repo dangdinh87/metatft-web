@@ -2025,5 +2025,15 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested plan": "おすすめプラン",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "レベル・ゴールド・HPはこのプレイスタイルの一般的なプランで、この構成の試合から測ったものではありません。「この構成のランク戦の多くはこのレベルで終わります」と書かれたステップだけが実際の試合から集計した値です。",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "レベル・ゴールド・HPはこのプレイスタイルの一般的なプランで、この構成の試合から測ったものではありません。",
-  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "この構成の{boards}盤面のうち約{pct}%で{unit}が攻撃アイテムを持っています。残りは同じユニットでオーグメントなしの盤面で、構成の数値は両方を含みます。"
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "この構成の{boards}盤面のうち約{pct}%で{unit}が攻撃アイテムを持っています。残りは同じユニットでオーグメントなしの盤面で、構成の数値は両方を含みます。",
+  "A Hero Augment comp: {unit} holds damage items ({items}), and only deals damage like that with this augment.": "ヒーローオーグメント構成：{unit}が攻撃アイテム（{items}）を持ち、このオーグメントがあるときだけその火力を出します。",
+  "In about {pct}% of this comp's games {unit} holds damage items. The rest play the same units without the augment, and the comp's numbers count both.": "この構成の試合の約{pct}%で{unit}が攻撃アイテムを持っています。残りは同じユニットでオーグメントなしの試合で、構成の数値は両方を含みます。",
+  "pooled from all servers": "全サーバー合算",
+  "latest games": "最近の試合",
+  "latest ranked games · build · avg place (change) · share of games": "最近のランク戦 · ビルド · 平均順位（差）· 試合の割合",
+  "No avg place for this augment yet.": "このオーグメントにはまだ平均順位がありません。",
+  "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "参考用の序盤盤面：この構成とよく一緒に使われる低コストユニットに、キャリーの最初のアイテム。",
+  "The guide's picks, plus the augments of this comp's traits and units": "ガイドのおすすめと、この構成の特性・ユニットのオーグメント",
+  "Each augment with its tier, type and the stages it can appear at.": "オーグメントごとのティア、種類、出現しうるステージ。",
+  "Verdicts come from your target comp, the stage and the augment type.": "目標の構成、ステージ、オーグメントの種類から評価します。"
 };

@@ -262,8 +262,8 @@ export const AugmentPickerTab: React.FC = () => {
 
       <p className="text-[11px] text-[#9CA3AF]">
         {tx(
-          'Verdicts come from your target comp, the stage and the augment type. Riot does not publish augment win rates.',
-          'Đánh giá dựa trên đội hình mục tiêu, vòng chơi và loại lõi. Riot không công bố tỉ lệ thắng của Lõi Nâng Cấp.'
+          'Verdicts come from your target comp, the stage and the augment type.',
+          'Đánh giá dựa trên đội hình mục tiêu, vòng chơi và loại lõi.'
         )}
       </p>
 

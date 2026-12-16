@@ -52,9 +52,6 @@ const MatchupList: React.FC<{
                     {Math.abs(m.delta).toFixed(2)}
                     <span className="ml-1 font-sans text-[12px] font-normal">{tx('places', 'hạng')}</span>
                   </span>
-                  <span className="block whitespace-nowrap font-mono-num text-[12px] text-[#8B919C]">
-                    {tx('{n} games', '{n} trận', { n: m.games })}
-                  </span>
                 </span>
               </EntityLink>
             </li>
