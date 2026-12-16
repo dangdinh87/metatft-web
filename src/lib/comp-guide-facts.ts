@@ -278,17 +278,23 @@ export function planLevelSteps(
 
 /** A level lineup this many units away from the level's most played one is another comp, not a variant */
 export const MAX_VARIANT_SWAPS = 3;
+/** A lineup only one unit away is the same board (owner 16/12/2026, Beach Pop Taliyah Lv 9 "+ Syndra": "cấp 9 là đủ
+ *  rồi mà sao 2 đội hình giống nhau"): that swap already shows under "Có thể thay", so it gets no row of its own. */
+export const MIN_VARIANT_SWAPS = 2;
 
 /**
  * Lineups at one level worth showing as this comp, most played first. The reference is the most played
  * lineup (with `named`, the comp's title units: the most played one that has them all); a lineup more than
- * MAX_VARIANT_SWAPS units away from it is another comp. With `named` and a reference that has them, a
+ * MAX_VARIANT_SWAPS units away from it is another comp, and one fewer than MIN_VARIANT_SWAPS away is the same board. With `named` and a reference that has them, a
  * lineup without them is not shown either.
  *
  * The reference used to be whatever came first, and payloads stored before 10/12 are ordered by avg
  * place: a rarer, luckier board became the reference and the most played one was hidden as "another
  * comp" (Pentakill Rock Kayle Lv 9: 55 games without Kayle shown, 180 with Kayle hidden; audit P2-5).
  */
+/** Units of a lineup that the reference lineup does not have */
+const swapsFrom = (units: readonly string[], ref: ReadonlySet<string>) => units.filter((id) => !ref.has(id)).length;
+
 export function sameCompVariants<T extends { units: string[]; games?: number }>(
   variants: readonly T[],
   named: Iterable<string> = []
@@ -304,6 +310,8 @@ export function sameCompVariants<T extends { units: string[]; games?: number }>(
   return byGames.filter(
     (v) =>
       v === ref ||
-      (v.units.filter((id) => !refUnits.has(id)).length <= MAX_VARIANT_SWAPS && (!namedRef || hasNamed(v)))
+      (swapsFrom(v.units, refUnits) >= MIN_VARIANT_SWAPS &&
+        swapsFrom(v.units, refUnits) <= MAX_VARIANT_SWAPS &&
+        (!namedRef || hasNamed(v)))
   );
 }

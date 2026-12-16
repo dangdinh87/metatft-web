@@ -30,7 +30,6 @@ import { getUnitGoldValue } from '../../utils/tftGold';
 import type { DetailEntityKind } from '../details/detailTypes';
 import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
-import { traitTierFill } from '../primitives/TraitTierChip';
 import { UnlockConditionCallout } from './unlock-condition-callout';
 import { cleanTraitDescLines } from '../../lib/trait-desc-lines';
 import { gameItemSuggestions, topPlayedItems } from '../../lib/game-item-suggestions';
@@ -870,17 +869,6 @@ const TooltipDetailActionBar: React.FC<{
 
 /** 28px rounded item icons; each keeps its nested item tooltip. */
 
-/** Threshold badge fill by trait style (1 bronze, 3 silver, 4 unique, 5 gold, 6 prismatic). */
-function getBreakpointBadgeStyle(style: number): React.CSSProperties {
-  return { background: traitTierFill(style), color: '#15171C' };
-}
-
-/** "2", "2–3" or "6+" from a trait effect range. */
-function formatBreakpointRange(minUnits: number, maxUnits: number): string {
-  if (maxUnits >= 100) return `${minUnits}+`;
-  return minUnits === maxUnits ? `${minUnits}` : `${minUnits}–${maxUnits}`;
-}
-
 /** "(SMCK) +10% ..." style lines are plain stat lines, not passive callouts. */
 const ITEM_STAT_LINE_RE = /^\([^)]+\)\s*[+\-−]?\d/;
 
@@ -1330,7 +1318,6 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
     const emblemCompB = emblem?.composition[1] ? itemById.get(emblem.composition[1]) : undefined;
     const traitChamps = champsByTraitName.get(trait.name) || [];
     const effects = trait.effects;
-    const unitWord = tx('units', 'tướng');
 
     let highestReachedMin = -1;
     if (activeCount !== undefined) {
@@ -1360,11 +1347,6 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
         <div className="px-3 pt-3 pb-1.5 flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="text-[14px] font-bold text-[#F3F4F6] leading-tight">{traitName}</div>
-            {activeCount !== undefined && activeCount > 0 && (
-              <div className="mt-0.5 text-[10px] font-mono-num text-[#F5A623]">
-                {tx('Active: {count}', 'Đang kích hoạt: {count}', { count: activeCount })}
-              </div>
-            )}
           </div>
 
           {emblem && (
@@ -1412,48 +1394,46 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
           </div>
         )}
 
-        {/* Vertical breakpoint list: [2] / [4] / [6] badge + effect text */}
-        {showBreakpoints && (
-          <ul className="px-3 pb-3 space-y-1">
-            {effects.map((eff, idx) => {
-              // a quest-only Prismatic tier is never reached by unit count alone
-              const reached = activeCount !== undefined && activeCount >= eff.minUnits && !eff.questOnly;
-              const isCurrent = eff.minUnits === highestReachedMin;
-              const dim = activeCount !== undefined && activeCount > 0 && !reached;
-              const effText = effectTexts[idx];
-              const range = `${formatBreakpointRange(eff.minUnits, eff.maxUnits)} ${unitWord}`;
-              return (
+        {/* Breakpoints the way the game shows them (owner 16/12/2026: "tộc hệ cần show giống trong game chứ show số
+            ko làm gì"): the "(2) 10 Decibel" lines themselves, the current one lit and the others dimmed — no number
+            badges, no "Đang kích hoạt: N". Without per-breakpoint text, one "2 / 3 / 4" line like the trait tracker. */}
+        {showBreakpoints && (() => {
+          const tone = (eff: (typeof effects)[number]) =>
+            eff.minUnits === highestReachedMin
+              ? 'text-white font-semibold'
+              : activeCount !== undefined && activeCount > 0
+                ? 'text-[#7C8390]'
+                : 'text-[#D1D5DB]';
+          return effectTexts.length > 0 ? (
+            <ul className="px-3 pb-3 space-y-0.5">
+              {effects.map((eff, idx) => (
                 <li
                   key={eff.minUnits}
-                  className={`flex items-start gap-2 rounded-[6px] px-1.5 py-1 ${
-                    isCurrent ? 'bg-white/[0.06]' : ''
-                  } ${dim ? 'opacity-55' : ''}`}
+                  className={`rounded-[6px] px-1.5 py-1 text-[11px] leading-[1.5] ${tone(eff)} ${
+                    eff.minUnits === highestReachedMin ? 'bg-white/[0.06]' : ''
+                  }`}
                 >
-                  <span
-                    className="shrink-0 min-w-[22px] h-[18px] px-1 mt-px inline-flex items-center justify-center rounded-[4px] text-[11px] font-mono-num font-bold leading-none"
-                    style={getBreakpointBadgeStyle(eff.style)}
-                    title={range}
-                  >
-                    {eff.minUnits}
-                  </span>
-                  <span
-                    className={`text-[11px] leading-[1.5] ${
-                      effText ? 'text-[#D1D5DB]' : 'text-[#848B98]'
-                    }`}
-                  >
-                    {effText ?? range}
-                  </span>
+                  {effectTexts[idx]}
                 </li>
-              );
-            })}
-          </ul>
-        )}
+              ))}
+            </ul>
+          ) : (
+            <p className="px-3 pb-3 font-mono-num text-[12px]">
+              {effects.map((eff, idx) => (
+                <React.Fragment key={eff.minUnits}>
+                  {idx > 0 && <span className="text-[#4B5563]"> / </span>}
+                  <span className={tone(eff)}>{eff.minUnits}</span>
+                </React.Fragment>
+              ))}
+            </p>
+          );
+        })()}
 
         {/* Trait champions */}
         {traitChamps.length > 0 && (
           <div className="px-3 py-2.5 space-y-2">
             <div className="text-[11px] text-[#8B919C]">
-              {t('tooltip.championsInTrait')} ({traitChamps.length})
+              {t('tooltip.championsInTrait')}
             </div>
             {/* Square portraits with the cost color as the frame, name underneath (same as other unit tiles) */}
             <div className="flex flex-wrap gap-x-1.5 gap-y-2">

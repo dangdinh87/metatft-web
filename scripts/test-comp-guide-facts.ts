@@ -127,13 +127,15 @@ test('level steps: the comp plan borrows template lines by level and reaches the
 
 import { sameCompVariants } from '../src/lib/comp-guide-facts';
 
-test('level variants: a lineup that swaps in 4+ units is another comp', () => {
+test('level variants: a lineup that swaps in 4+ units is another comp, a one-unit swap is the same board', () => {
   const base = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
   const v = [
     { units: base },
-    { units: [...base.slice(0, 8), 'Kai'] },
+    { units: [...base.slice(0, 7), 'Jo', 'Kai'] },
+    { units: [...base.slice(0, 8), 'Syndra'] },
     { units: ['A', 'B', 'C', 'W', 'X', 'Y', 'Z', 'Q', 'R'] },
   ];
+  // 16/12/2026 Beach Pop Taliyah Lv 9: "+ Syndra" (one unit away) was a second, near-identical row
   assert.deepEqual(sameCompVariants(v).map((x) => x.units.at(-1)), ['I', 'Kai']);
   assert.deepEqual(sameCompVariants([]), []);
 });
@@ -175,10 +177,10 @@ test('level boards keep the most played lineup first; the comp\'s named unit is 
 test('with the comp\'s named units, the reference is the most played board that has them', () => {
   const v = [
     { units: ['A', 'B', 'C', 'D', 'X', 'Y'], games: 90 },
-    { units: ['A', 'B', 'C', 'D', 'Kayle', 'Y'], games: 60 },
-    { units: ['A', 'B', 'C', 'D', 'X', 'Z'], games: 30 },
+    { units: ['A', 'B', 'C', 'D', 'Kayle', 'W'], games: 60 },
+    { units: ['A', 'B', 'C', 'D', 'Z', 'V'], games: 30 },
   ];
-  // Without names: the 90-game board leads; the Kayle board is within 3 swaps so it stays
+  // Without names: the 90-game board leads; the others are 2 swaps away (a real variant, not 1, not 4+) so they stay
   assert.deepEqual(sameCompVariants(v).map((x) => x.games), [90, 60, 30]);
   // Named after Kayle: only boards with Kayle
   const shown = sameCompVariants(v, ['Kayle']);
