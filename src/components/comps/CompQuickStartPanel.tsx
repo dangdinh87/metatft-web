@@ -15,6 +15,7 @@ import { copyText } from '../../lib/ui/copy-text';
 import { observedLevels } from './level-tab-stats';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { buildOpenerBoard } from './comp-stage-boards';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
@@ -50,6 +51,9 @@ interface BoardRow {
   label?: string;
   units: BoardUnit[];
 }
+/** Tab value of the suggested opener (the level tabs are numbers) */
+const EARLY_TAB = 'early';
+
 /** "Fast 8", "Reroll Cấp 7", "Tiêu chuẩn": the leveling title's plan name */
 function levelingPlanLabel(playstyle: PlaystyleTag): string {
   if (playstyle === 'Standard') return tx('Standard', 'Tiêu chuẩn');
@@ -73,6 +77,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   const finalLevel = Math.min(10, Math.max(4, comp.units.length));
   const [tab, setTab] = useState<string>(String(mostPlayed ?? finalLevel));
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  // "Đầu game" (owner 16/12/2026: "chưa có phần triển khai đầu game cho các comp"): the same suggested opener as
+  // the comp page — cheap, unlocked units of this comp, labelled as a suggestion. Only when no real level 5–6 boards
+  // exist (reroll comps have those), at least 3 units, and never on bài dị (their author's final board only).
+  const opener = useMemo(() => buildOpenerBoard(comp), [comp]);
+  const showOpener = !comp.offbeat && opener.length >= 3 && !levels.some((l) => l.level <= 6);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyBoard = async (key: string, units: BoardUnit[]) => {
     if (!(await copyText(encodeRiotTeamCode(units)))) return;
@@ -83,16 +92,22 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   // Only levels with boards from real games, levels 5–6 included when enough games end there (level-boards.ts).
   // No guessed "Đầu trận" rows: those were built from the final board (13/12/2026, Định: "Cấp 5 có các tướng 4
   // vàng ????, nếu không có thông tin thì bỏ phần này đi"); 15/12 the early tabs came back from real boards only.
+  // 16/12 the one exception: a "Đầu game · Bàn gợi ý" tab (≤3-gold unlocked units, labelled as a suggestion).
   const tabs = useMemo(
-    () =>
-      levels.length > 0
-        ? levels.map((l) => ({ value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share as number | undefined }))
-        : [{ value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined as number | undefined }],
+    () => [
+      ...(showOpener
+        ? [{ value: EARLY_TAB, label: tx('Early', 'Đầu game'), share: undefined as number | undefined, suggested: true }]
+        : []),
+      ...(levels.length > 0
+        ? levels.map((l) => ({ value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share as number | undefined, suggested: false }))
+        : [{ value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined as number | undefined, suggested: false }]),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-    [levels, finalLevel, lang]
+    [levels, finalLevel, lang, showOpener]
   );
 
   const rows = useMemo<BoardRow[]>(() => {
+    if (tab === EARLY_TAB) return [{ key: EARLY_TAB, label: tx('Lv {lv}', 'Cấp {lv}', { lv: opener.length }), units: opener }];
     const level = Number(tab);
     const observed = comp.levelBoards?.find((l) => l.level === level);
     if (observed && observed.variants.length > 0) {
@@ -116,7 +131,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     // No real boards at this level: the comp's own final board, never a guessed one
     return [{ key: `lv-${level}`, units: comp.units }];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-  }, [tab, comp, en, lang]);
+  }, [tab, comp, en, lang, opener]);
 
   const active = rows.find((r) => r.key === selectedKey) ?? rows[0];
 
@@ -161,6 +176,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                   />
                 )}
                 <span className="relative text-[12px] sm:text-[13px] font-semibold whitespace-nowrap">{tb.label}</span>
+                {tb.suggested && (
+                  <span className={`relative mt-1 text-[11px] whitespace-nowrap ${on ? 'text-[#C9CDD4]' : 'text-[#6B7280]'}`}>
+                    {tx('Suggested board', 'Bàn gợi ý')}
+                  </span>
+                )}
                 {tb.share !== undefined && (
                   <span className={`relative mt-1 font-mono-num text-[11px] whitespace-nowrap ${on ? 'text-[#C9CDD4]' : 'text-[#6B7280]'}`}>
                     {tx('{pct}% games', '{pct}% trận', { pct: tb.share < 1 ? '<1' : Math.round(tb.share) })}
@@ -171,6 +191,14 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           })}
         </div>
 
+        {tab === EARLY_TAB && (
+          <p className="text-[12px] leading-snug text-[#8B919C]">
+            {tx(
+              "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.",
+              'Bàn mẫu để tham khảo: các tướng rẻ hay đi cùng đội, chủ lực cầm món đầu tiên.'
+            )}
+          </p>
+        )}
         {/* Early levels (5–6) are real boards of games that ended there (owner 15/12/2026: "bàn cờ thật cấp 5–7"):
             what players had on the board at that level, not a recommended board */}
         {Number(tab) <= 6 && comp.levelBoards?.some((l) => l.level === Number(tab)) && (

@@ -2034,5 +2034,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "Contoh papan awal sebagai acuan: unit murah yang sering bersama comp ini, dengan item pertama carry.",
   "The guide's picks, plus the augments of this comp's traits and units": "Pilihan panduan, ditambah augment dari trait dan unit comp ini",
   "Each augment with its tier, type and the stages it can appear at.": "Setiap augment dengan tier, jenis, dan stage kemunculannya.",
-  "Verdicts come from your target comp, the stage and the augment type.": "Penilaian berdasarkan comp tujuan, stage, dan jenis augment."
+  "Verdicts come from your target comp, the stage and the augment type.": "Penilaian berdasarkan comp tujuan, stage, dan jenis augment.",
+  "Back to": "Kembali ke",
+  "Back to the comp you opened: {name}": "Kembali ke komposisi yang dibuka: {name}"
 };

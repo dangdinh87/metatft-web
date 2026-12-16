@@ -2034,5 +2034,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "กระดานเปิดตัวอย่างเพื่ออ้างอิง: ยูนิตราคาถูกที่มักมากับคอมพ์นี้ และให้แครี่ถือไอเทมชิ้นแรก",
   "The guide's picks, plus the augments of this comp's traits and units": "ออคเมนต์ที่ไกด์แนะนำ และออคเมนต์ของซินเนอร์จีและยูนิตในคอมพ์นี้",
   "Each augment with its tier, type and the stages it can appear at.": "ออคเมนต์แต่ละตัวพร้อมเทียร์ ประเภท และสเตจที่อาจปรากฏ",
-  "Verdicts come from your target comp, the stage and the augment type.": "ประเมินจากคอมพ์เป้าหมาย สเตจ และประเภทออคเมนต์"
+  "Verdicts come from your target comp, the stage and the augment type.": "ประเมินจากคอมพ์เป้าหมาย สเตจ และประเภทออคเมนต์",
+  "Back to": "กลับไปที่",
+  "Back to the comp you opened: {name}": "กลับไปที่องค์ประกอบที่เปิดอยู่: {name}"
 };

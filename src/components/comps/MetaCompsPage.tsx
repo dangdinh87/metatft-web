@@ -68,6 +68,7 @@ import {
 import { ChampionTooltipTrigger, HintTooltip as ExplainTooltip } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
+import { CompReturnPill } from './comp-return-pill';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
@@ -994,6 +995,23 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         : offbeatAt(b).localeCompare(offbeatAt(a))
   );
 
+  // "Quay lại <comp>" pill once the open comp scrolls off screen (owner 16/12/2026). Not for the full-screen
+  // view, which covers the page. Portaled like the overlay so an animated ancestor cannot trap `position: fixed`.
+  const openComp =
+    expandedId === null || overlay
+      ? null
+      : orderedComps.find((c) => c.id === expandedId) ?? currentOffbeat.find((c) => c.id === expandedId) ?? null;
+  const returnPillPortal =
+    typeof document !== 'undefined' &&
+    createPortal(
+      <CompReturnPill
+        compId={openComp?.id ?? null}
+        name={openComp ? getCompText(openComp, lang).name : ''}
+        tier={openComp?.tier}
+      />,
+      document.body
+    );
+
   // Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`)
   const overlayPortal =
     typeof document !== 'undefined' &&
@@ -1079,6 +1097,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </div>
         )}
         {overlayPortal}
+        {returnPillPortal}
       </div>
     );
   }
@@ -1564,6 +1583,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {overlayPortal}
+      {returnPillPortal}
     </div>
   );
 };

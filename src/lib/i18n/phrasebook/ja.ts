@@ -2034,5 +2034,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "参考用の序盤盤面：この構成とよく一緒に使われる低コストユニットに、キャリーの最初のアイテム。",
   "The guide's picks, plus the augments of this comp's traits and units": "ガイドのおすすめと、この構成の特性・ユニットのオーグメント",
   "Each augment with its tier, type and the stages it can appear at.": "オーグメントごとのティア、種類、出現しうるステージ。",
-  "Verdicts come from your target comp, the stage and the augment type.": "目標の構成、ステージ、オーグメントの種類から評価します。"
+  "Verdicts come from your target comp, the stage and the augment type.": "目標の構成、ステージ、オーグメントの種類から評価します。",
+  "Back to": "戻る",
+  "Back to the comp you opened: {name}": "開いている構成に戻る：{name}"
 };

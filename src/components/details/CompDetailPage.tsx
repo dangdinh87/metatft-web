@@ -7,8 +7,6 @@ import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import {
   calculateSynergies,
-  champById,
-  itemById,
   mirrorBoardUnits,
   resolveCanonicalItemId,
   tftData,
@@ -52,6 +50,7 @@ import { FittedTraitRow } from '../comps/fitted-trait-row';
 import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { CompAugmentList, CompGamePlan, CompStarTable } from './comp-guide-sections';
 import { CompLevelBoardsSection } from './comp-level-boards-section';
+import { buildThreeStageBoards } from '../comps/comp-stage-boards';
 import { CompLobbySection } from './comp-lobby-section';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import { CompPageTabs } from './comp-page-tabs';
@@ -69,20 +68,6 @@ interface EconomyCheckpoint {
   action: string;
 }
 
-/** Level a champion's unlock quest needs ("Req. Lvl 7 - …"), 0 when it has no level gate, -1 when it is not locked. */
-function unlockLevelOf(champId: string): number {
-  const c = champById.get(champId);
-  if (!c?.unlockCondition) return -1;
-  const m = /Lvl\s*(\d+)/i.exec(c.unlockConditionEn || '') || /Cấp\s*(\d+)/i.exec(c.unlockCondition);
-  return m ? Number(m[1]) : 0;
-}
-/** Stage 2 (Lv 4/5): only units that can be in the shop from the start. */
-const fitsOpener = (champId: string) => unlockLevelOf(champId) === -1;
-/** Stage 3 (Lv 6/7): no unlocks gated at Lv 7 or higher, and no 7-cost or two-slot units. */
-const fitsMidgame = (champId: string) => {
-  const c = champById.get(champId);
-  return !!c && unlockLevelOf(champId) < 7 && c.cost <= 5 && c.slots !== 2;
-};
 
 // Flat UI: blocks are separated by fill and small gaps, never by neutral borders or shadows.
 const WELL = 'rounded-[8px] bg-[#111318]';
@@ -280,159 +265,6 @@ function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
     name: safeName,
     whenToPlay: safeWhen,
     guide: safeGuide,
-  };
-}
-
-/**
- * Places a list of unit specs neatly onto a 4x7 grid according to attack range.
- */
-function autoPositionStageUnits(
-  specs: Array<{ champId: string; stars: 1 | 2 | 3; items: string[] }>
-): BoardUnit[] {
-  const tankCols = [3, 2, 4, 1, 5, 0, 6];
-  const midCols = [1, 5, 2, 4, 3, 0, 6];
-  const backCols = [6, 0, 5, 1, 4, 2, 3];
-  let tIdx = 0;
-  let mIdx = 0;
-  let bIdx = 0;
-  const used = new Set<string>();
-  const placed: BoardUnit[] = [];
-
-  for (const sp of specs) {
-    const ch = champById.get(sp.champId);
-    if (!ch) continue;
-    const range = ch.stats.range;
-    let row = 0;
-    let col = 3;
-
-    if (range >= 3) {
-      row = 3;
-      col = backCols[bIdx % backCols.length];
-      bIdx += 1;
-    } else if (range === 2 || ch.role === 'ADFighter' || ch.role === 'APFighter') {
-      row = 1;
-      col = midCols[mIdx % midCols.length];
-      mIdx += 1;
-    } else {
-      row = 0;
-      col = tankCols[tIdx % tankCols.length];
-      tIdx += 1;
-    }
-
-    while (used.has(`${row}-${col}`)) {
-      col = (col + 1) % 7;
-    }
-    used.add(`${row}-${col}`);
-    placed.push({
-      champId: sp.champId,
-      row,
-      col,
-      stars: sp.stars,
-      items: sp.items,
-    });
-  }
-
-  return placed;
-}
-
-function buildThreeStageBoards(comp: MetaComp): {
-  stage2: BoardUnit[];
-  stage3: BoardUnit[];
-  final: BoardUnit[];
-} {
-  const { primaryCarry, primaryTank } = compCoreRoles(comp);
-  const carryItems = primaryCarry?.items.map(resolveCanonicalItemId).filter((i) => itemById.has(i)) ?? [];
-  const tankItems = primaryTank?.items.map(resolveCanonicalItemId).filter((i) => itemById.has(i)) ?? [];
-
-  // Stage 2 Opener (Lv 4/5: 4-5 low-cost units)
-  const openerIds: string[] = [];
-  for (const cid of comp.earlyUnits) {
-    if (champById.has(cid) && fitsOpener(cid) && !openerIds.includes(cid)) {
-      openerIds.push(cid);
-    }
-  }
-  const lowCostFromFinal = [...comp.units]
-    .filter((u) => (champById.get(u.champId)?.cost ?? 5) <= 3 && fitsOpener(u.champId))
-    .sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
-
-  for (const u of lowCostFromFinal) {
-    if (openerIds.length >= 5) break;
-    if (!openerIds.includes(u.champId)) {
-      openerIds.push(u.champId);
-    }
-  }
-
-  let carryItemGivenS2 = false;
-  let tankItemGivenS2 = false;
-  const stage2Specs = openerIds.slice(0, 5).map((cid) => {
-    const ch = champById.get(cid);
-    const isTank = ch?.role === 'Tank' || (ch?.stats.range ?? 1) === 1;
-    let items: string[] = [];
-    if (!isTank && !carryItemGivenS2 && carryItems.length > 0) {
-      items = carryItems.slice(0, 1);
-      carryItemGivenS2 = true;
-    } else if (isTank && !tankItemGivenS2 && tankItems.length > 0) {
-      items = tankItems.slice(0, 1);
-      tankItemGivenS2 = true;
-    }
-    return {
-      champId: cid,
-      stars: (ch && ch.cost <= 2 ? 2 : 1) as 1 | 2 | 3,
-      items,
-    };
-  });
-
-  // Stage 3-2 Midgame (Lv 6/7: 6-7 units bridging opener + 3/4-cost anchors)
-  const midIds: string[] = [...openerIds.slice(0, 4)];
-  const midPool = [...comp.units]
-    .filter((u) => (champById.get(u.champId)?.cost ?? 5) <= 4 && fitsMidgame(u.champId))
-    .sort((a, b) => {
-      const ca = champById.get(a.champId)?.cost ?? 3;
-      const cb = champById.get(b.champId)?.cost ?? 3;
-      return ca - cb;
-    });
-
-  for (const u of midPool) {
-    if (midIds.length >= 7) break;
-    if (!midIds.includes(u.champId)) {
-      midIds.push(u.champId);
-    }
-  }
-  if (midIds.length < 6) {
-    for (const u of comp.units) {
-      if (midIds.length >= 6) break;
-      if (!midIds.includes(u.champId) && fitsMidgame(u.champId)) midIds.push(u.champId);
-    }
-  }
-
-  let carryItemGivenS3 = false;
-  let tankItemGivenS3 = false;
-  const stage3Specs = midIds.slice(0, 7).map((cid) => {
-    const ch = champById.get(cid);
-    const isCarryMatch = cid === primaryCarry?.champId;
-    const isTankMatch = cid === primaryTank?.champId;
-    const isTankRole = ch?.role === 'Tank' || (ch?.stats.range ?? 1) === 1;
-
-    let items: string[] = [];
-    if ((isCarryMatch || (!isTankRole && !carryItemGivenS3)) && !carryItemGivenS3 && carryItems.length > 0) {
-      items = carryItems.slice(0, 2);
-      carryItemGivenS3 = true;
-    } else if ((isTankMatch || (isTankRole && !tankItemGivenS3)) && !tankItemGivenS3 && tankItems.length > 0) {
-      items = tankItems.slice(0, 2);
-      tankItemGivenS3 = true;
-    }
-
-    return {
-      champId: cid,
-      stars: (ch && ch.cost <= 2 ? 2 : 1) as 1 | 2 | 3,
-      items,
-    };
-  });
-
-  return {
-    stage2: autoPositionStageUnits(stage2Specs),
-    stage3: autoPositionStageUnits(stage3Specs),
-    final: comp.units,
   };
 }
 

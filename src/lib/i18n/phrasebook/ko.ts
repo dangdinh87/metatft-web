@@ -2034,5 +2034,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "참고용 초반 배치: 이 덱과 자주 함께하는 저코스트 유닛, 캐리의 첫 아이템.",
   "The guide's picks, plus the augments of this comp's traits and units": "가이드 추천 증강과 이 덱의 특성·유닛 증강",
   "Each augment with its tier, type and the stages it can appear at.": "증강별 티어, 유형, 등장 가능한 스테이지.",
-  "Verdicts come from your target comp, the stage and the augment type.": "목표 덱, 스테이지, 증강 유형을 바탕으로 평가합니다."
+  "Verdicts come from your target comp, the stage and the augment type.": "목표 덱, 스테이지, 증강 유형을 바탕으로 평가합니다.",
+  "Back to": "돌아가기",
+  "Back to the comp you opened: {name}": "열어 둔 덱으로 돌아가기: {name}"
 };

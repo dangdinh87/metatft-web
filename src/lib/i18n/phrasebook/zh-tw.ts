@@ -2034,5 +2034,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "參考用開局站位：常與此陣容搭配的便宜棋子，主C拿第一件裝備。",
   "The guide's picks, plus the augments of this comp's traits and units": "攻略推薦的強化，以及此陣容羈絆與棋子的強化",
   "Each augment with its tier, type and the stages it can appear at.": "每個強化的評級、類型與可能出現的階段。",
-  "Verdicts come from your target comp, the stage and the augment type.": "依目標陣容、階段與強化類型評估。"
+  "Verdicts come from your target comp, the stage and the augment type.": "依目標陣容、階段與強化類型評估。",
+  "Back to": "回到",
+  "Back to the comp you opened: {name}": "回到正在查看的陣容：{name}"
 };

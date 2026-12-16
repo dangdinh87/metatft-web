@@ -2034,5 +2034,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "A sample opener for reference: cheap units that often go with this comp, with the carry's first item.": "Apertura de ejemplo como referencia: unidades baratas que suelen acompañar a esta comp, con el primer objeto del carry.",
   "The guide's picks, plus the augments of this comp's traits and units": "Las elecciones de la guía, más los aumentos de las sinergias y unidades de esta comp",
   "Each augment with its tier, type and the stages it can appear at.": "Cada aumento con su tier, tipo y las etapas en que puede aparecer.",
-  "Verdicts come from your target comp, the stage and the augment type.": "La valoración usa la comp objetivo, la etapa y el tipo de aumento."
+  "Verdicts come from your target comp, the stage and the augment type.": "La valoración usa la comp objetivo, la etapa y el tipo de aumento.",
+  "Back to": "Volver a",
+  "Back to the comp you opened: {name}": "Volver a la composición abierta: {name}"
 };
