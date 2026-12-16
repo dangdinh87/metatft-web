@@ -16,7 +16,7 @@ import { entityMatchesSearch, normalizeSearch } from '../lib/tft-aliases';
 import type { BoardUnit, MetaComp, StatsRegion } from '../types/tft';
 import { fetchMetaComps } from '../utils/apiClient';
 import type { PageTab, RankFilter } from './Navbar';
-import { TftGoldCoinIcon } from './common/TftIcons';
+import { TftGoldCoinIcon, TftGoldStackIcon } from './common/TftIcons';
 import { CloseIcon, ExternalLinkIcon, SearchIcon } from './common/ui-icons';
 import { openEntityDetail } from './details/detailTypes';
 import { openAssistant, preloadAssistantPanel } from './assistant/assistant-events';
@@ -538,10 +538,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         <div className="text-xs font-bold text-[#F8FAFC] truncate flex items-center gap-1.5">
                           <span className="truncate">{chName}</span>
                           <span
-                            className="inline-flex items-center gap-0.5 px-1 rounded-[4px] text-[11px] font-mono-num font-bold shrink-0"
-                            style={costFillStyle(ch.cost)}
+                            className="inline-flex items-center gap-1 h-[18px] pl-1 pr-1.5 rounded-[5px] text-[11px] font-mono-num font-bold leading-none shrink-0"
+                            style={costFillStyle(ch.cost, '#FFFFFF')}
                           >
-                            <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
+                            <TftGoldStackIcon className="w-3 h-3 shrink-0" />
                             {ch.cost}
                           </span>
                         </div>

@@ -115,6 +115,18 @@ export function editDistanceWithin(a: string, b: string, max: number): number {
 export const typoBudget = (len: number): number => (len < 4 ? 0 : len <= 5 ? 1 : 2);
 
 /**
+ * A word typed with letters left out (owner 16/12/2026: "reton ko ra renekton"; three letters short is past any typo
+ * budget): 4+ letters, the word starts with the same letter, every typed letter appears in it in order, and the word is
+ * at most twice as long (sparse letters across a long word would hit almost anything).
+ */
+export function skippedLettersMatch(term: string, word: string): boolean {
+  if (term.length < 4 || word.length < term.length || word.length > term.length * 2 || word[0] !== term[0]) return false;
+  let i = 0;
+  for (const ch of word) if (ch === term[i]) i++;
+  return i === term.length;
+}
+
+/**
  * Misspelt terms (owner 15/12/2026: "search vane phải ra được vayne"): a term of 4+ letters that sits in no
  * haystack at all is read as the closest words the haystacks do hold, within typoBudget. Terms that match
  * as typed are left alone, so a typo never widens a search that already works.
@@ -141,6 +153,11 @@ export function typoTerms(haystacks: Iterable<string>, terms: readonly string[])
       } else if (d === best && d <= budget) near.add(w);
     }
     if (best <= budget) out.set(t, near);
+    else {
+      // No word within the typo budget: words it reads as with letters left out ("reton" → renekton)
+      const skipped = new Set([...words].filter((w) => skippedLettersMatch(t, w)));
+      if (skipped.size > 0) out.set(t, skipped);
+    }
   }
   return out;
 }

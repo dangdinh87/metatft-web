@@ -5,7 +5,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { ChampionImage } from '../common/ChampionImage';
 import { getExactCostPalette } from '../common/ChampPortrait';
-import { TftGoldCoinIcon } from '../common/TftIcons';
+import { TftGoldStackIcon } from '../common/TftIcons';
 import { Keycap } from '../primitives/TftSearchInput';
 import { TraitHexCrest } from '../primitives/TraitHexCrest';
 import {
@@ -369,11 +369,13 @@ export function CompSearchCombobox({
                     <NameWithMatch name={name} query={query} />
                   </span>
                   {cost != null && (
+                    // White coin and number on the cost colour, like the champion card and Database (owner 16/12/2026:
+                    // the gold coin vanished on a 5-cost's gold pill)
                     <span
-                      className="inline-flex items-center gap-0.5 px-1 rounded-[4px] text-[11px] font-mono-num font-bold shrink-0"
-                      style={costFillStyle(cost)}
+                      className="inline-flex items-center gap-1 h-[18px] pl-1 pr-1.5 rounded-[5px] text-[11px] font-mono-num font-bold leading-none shrink-0"
+                      style={costFillStyle(cost, '#FFFFFF')}
                     >
-                      <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
+                      <TftGoldStackIcon className="w-3 h-3 shrink-0" />
                       {cost}
                     </span>
                   )}

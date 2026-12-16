@@ -16,6 +16,7 @@ import {
   looseTerms,
   matchesAllTerms,
   parseSearchTerms,
+  skippedLettersMatch,
   typoTerms,
 } from '../src/components/comps/comp-search';
 
@@ -154,6 +155,29 @@ test('typos: "vane" suggests Vayne, short words and real hits stay strict (owner
   assert.deepEqual(rankSuggestions(more, 'vane').map((e) => e.id), ['Vane', 'Vayne']);
   assert.equal(editDistanceWithin('vane', 'vayne', 1), 1);
   assert.equal(editDistanceWithin('vane', 'varus', 1), 2);
+});
+
+test('letters left out: "reton" suggests Renekton and filters the list to it, after every closer kind of hit (owner 16/12/2026)', () => {
+  const units = [E('unit', 'Renekton', 'Renekton', 'Renekton', 2), E('unit', 'Rell', 'Rell', 'Rell', 4), E('unit', 'Taric', 'Taric', 'Taric', 3)];
+  const pick = (q: string) => rankSuggestions(units, q).map((e) => e.id);
+  assert.deepEqual(pick('reton'), ['Renekton']);
+  assert.deepEqual(pick('rnktn'), ['Renekton']);
+  assert.deepEqual(pick('eton'), []); // must start like the word
+  assert.deepEqual(pick('rel'), ['Rell']); // short words stay strict
+  assert.equal(skippedLettersMatch('reton', 'renekton'), true);
+  assert.equal(skippedLettersMatch('rnot', 'renekton'), false); // letters out of order (o before t in the word)
+  assert.equal(skippedLettersMatch('rein', 'reinforcements'), false); // a word over twice as long is not read
+  // any closer hit (a typo, or as here a name starting with it) ranks before a letters-left-out one
+  assert.deepEqual(rankSuggestions([...units, E('unit', 'Retonx', 'Retonx', 'Retonx', 1)], 'reton').map((e) => e.id), ['Retonx', 'Renekton']);
+  assert.deepEqual(rankSuggestions([...units, E('unit', 'Retan', 'Retan', 'Retan', 1)], 'reton').map((e) => e.id), ['Retan', 'Renekton']);
+  // the list filter reads the term the same way
+  const ren = buildSearchHaystack(['Hát Chính Renekton', 'Renekton']);
+  const jinx = buildSearchHaystack(['Jinx Pháo Hoa', 'Jinx']);
+  const terms = parseSearchTerms('reton');
+  const typos = typoTerms([ren, jinx], terms);
+  assert.deepEqual([...(typos.get('reton') ?? [])], ['renekton']);
+  assert.equal(matchesAllTerms(ren, terms, undefined, typos), true);
+  assert.equal(matchesAllTerms(jinx, terms, undefined, typos), false);
 });
 
 test('list search: a misspelt word filters by the nearest real word, a working word is untouched', () => {
