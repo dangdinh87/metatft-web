@@ -343,3 +343,27 @@ test('arrows ignore snapshots taken before the change of method; one snapshot af
   assert.deepEqual(Object.keys(sinceMethodEpoch(history)!.days), [TIER_METHOD_EPOCH_DAY]);
   assert.deepEqual(tierMovesFromHistory(sinceMethodEpoch({ days: { [before]: { jhin: 'S+' } } }), live).map((c) => c.tierMove ?? null), [null, null]);
 });
+
+import { computePatchTrend, isRealPatchTrend } from '../src/lib/clustering/comp-signals';
+
+test('patch trend: game counts are stored and a gap inside placement noise is not a trend (Kayle ▲0.06, 16/12)', () => {
+  const pair = { current: '19.2', previous: '19.1' };
+  const boards = (patch: string, places: number[]) => places.map((placement) => ({ patch, placement, level: 8, units: [] }));
+  // 20 games a side, 4.15 vs 4.25: listed by computePatchTrend (≥ 20 a side) but far inside the ±0.72 noise band
+  const small = computePatchTrend(
+    [...boards('19.2', Array.from({ length: 20 }, (_, i) => (i % 8) + 1).map((p, i) => (i < 1 ? 1 : p))), ...boards('19.1', Array.from({ length: 20 }, (_, i) => (i % 8) + 1))],
+    pair,
+    20
+  )!;
+  assert.equal(small.games, 20);
+  assert.equal(small.prevGames, 20);
+  assert.equal(isRealPatchTrend(small), false);
+  // the same 0.06 on 1,000 games a side is still noise (needs ≈0.20)
+  assert.equal(isRealPatchTrend({ ...small, delta: -0.06, games: 1000, prevGames: 1000 }), false);
+  // a 0.3 drop on 1,000 games a side is real, either way
+  assert.equal(isRealPatchTrend({ ...small, delta: -0.3, games: 1000, prevGames: 1000 }), true);
+  assert.equal(isRealPatchTrend({ ...small, delta: 0.3, games: 1000, prevGames: 1000 }), true);
+  // payloads built before the counts were stored show nothing
+  assert.equal(isRealPatchTrend({ patch: '19.2', prevPatch: '19.1', avgPlace: 4, prevAvgPlace: 4.6, delta: -0.6 }), false);
+  assert.equal(isRealPatchTrend(undefined), false);
+});

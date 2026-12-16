@@ -5,6 +5,7 @@ import { tx } from '../../lib/i18n/tx';
 import type { CompPatchTrend, MetaComp, UnitPresence } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { PlaceDelta } from '../primitives/PlaceDelta';
+import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 
 /**
  * Small views of what a comp's observed boards show: how it moved against the previous patch, and
@@ -20,6 +21,8 @@ export const PatchTrendChip: React.FC<{ trend: CompPatchTrend; withLabel?: boole
   withLabel = false,
   className = '',
 }) => {
+  // Noise (too few games for the gap) shows nothing, everywhere the chip is used
+  if (!isRealPatchTrend(trend)) return null;
   const tip = tx('Avg place vs previous patch ({prev} to {cur})', 'Hạng TB so với bản trước ({prev} → {cur})', {
     prev: trend.prevPatch,
     cur: trend.patch,

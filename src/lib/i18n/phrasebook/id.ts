@@ -2015,5 +2015,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested in game": "Saran dalam game",
   "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "Papan asli dari game yang berakhir di level ini: apa yang biasanya dimiliki pemain di level ini, bukan papan yang harus dituju.",
   "{share}% of games end at level {level}": "{share}% game berakhir di level {level}",
-  "{share}% games": "{share}% game"
+  "{share}% games": "{share}% game",
+  "Patch {prev}: {a} → {cur}: {b}.": "Patch {prev}: {a} → {cur}: {b}."
 };

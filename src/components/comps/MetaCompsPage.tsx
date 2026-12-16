@@ -50,6 +50,7 @@ import { TraitHoneycomb } from './trait-honeycomb';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
+import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 import { CompPeekTrigger } from './comp-peek-card';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
@@ -534,7 +535,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
   // First patch of a set (or a filter with too few games on both patches): the API sends no patchTrend,
   // so "change vs last patch" has nothing to sort by. Hide the option and fall back to tier order.
-  const hasPatchTrend = useMemo(() => comps.some((c) => c.patchTrend), [comps]);
+  const hasPatchTrend = useMemo(() => comps.some((c) => isRealPatchTrend(c.patchTrend)), [comps]);
   const effectiveSort: SortKey =
     (sortBy === 'traitFit' && traitFilter.length < 2) ||
     (sortBy === 'itemFit' && itemPicks.length === 0) ||
@@ -762,8 +763,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           if (effectiveSort === 'pickRate') return b.pickRate - a.pickRate || tierDiff;
           if (effectiveSort === 'trend') {
             // Biggest climb vs the previous patch first; comps without a trend go after
-            const ta = a.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
-            const tb = b.patchTrend?.delta ?? Number.POSITIVE_INFINITY;
+            // A trend inside placement noise sorts with the comps that have none
+            const ta = isRealPatchTrend(a.patchTrend) ? a.patchTrend.delta : Number.POSITIVE_INFINITY;
+            const tb = isRealPatchTrend(b.patchTrend) ? b.patchTrend.delta : Number.POSITIVE_INFINITY;
             return ta - tb || tierDiff;
           }
           // Avg place (default). No separate 'Bậc' sort: since the letters come from our own avg place, it gave
@@ -771,7 +773,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           return a.avgPlace - b.avgPlace || tierDiff;
         };
         // Comps without a trend stay last in both directions (reversing must not float them to the top)
-        if (effectiveSort === 'trend' && !a.patchTrend !== !b.patchTrend) return a.patchTrend ? -1 : 1;
+        if (effectiveSort === 'trend' && isRealPatchTrend(a.patchTrend) !== isRealPatchTrend(b.patchTrend)) {
+          return isRealPatchTrend(a.patchTrend) ? -1 : 1;
+        }
         return sortReversed ? -byColumn() : byColumn();
       });
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
@@ -1807,7 +1811,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <TftGoldStackIcon className="w-3.5 h-3.5" />
                 {compGoldCost}
               </span>
-              {comp.patchTrend && <PatchTrendChip trend={comp.patchTrend} />}
               {traitFit && <TraitFitChip fit={traitFit} />}
               {itemFit && <ItemFitChip fit={itemFit} />}
             </div>
@@ -1914,11 +1917,23 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 v: observed ? comp.avgPlace.toFixed(2) : '—',
                 color: avgPlaceColor,
                 bold: true,
+                // Under the avg place it qualifies (owner 16/12/2026: "nên để dưới số trung bình và show hợp lý"),
+                // only when the change beats placement noise (isRealPatchTrend)
+                sub: observed && isRealPatchTrend(comp.patchTrend) ? <PatchTrendChip trend={comp.patchTrend} /> : null,
                 hint: tx('Average placement', 'Hạng trung bình'),
-                why: tx(
+                why: `${tx(
                   'Average finishing place with this comp, from 1 (first) to 8 (last). Lower is better; 4.5 is an average game.',
                   'Hạng trung bình khi kết thúc trận với đội này, từ 1 (nhất) tới 8 (bét). Càng thấp càng tốt; 4.5 là mức trung bình.'
-                ),
+                )}${
+                  observed && isRealPatchTrend(comp.patchTrend)
+                    ? ` ${tx('Patch {prev}: {a} → {cur}: {b}.', 'Bản {prev}: {a} → bản {cur}: {b}.', {
+                        prev: comp.patchTrend.prevPatch,
+                        a: comp.patchTrend.prevAvgPlace.toFixed(2),
+                        cur: comp.patchTrend.patch,
+                        b: comp.patchTrend.avgPlace.toFixed(2),
+                      })}`
+                    : ''
+                }`,
               },
               {
                 k: tx('Pick', 'TL chọn'),
@@ -1956,6 +1971,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                     >
                       {m.v}
                     </span>
+                    {'sub' in m && m.sub && <span className="block leading-none mt-0.5">{m.sub}</span>}
                   </span>
                 </HintTooltip>
               </div>

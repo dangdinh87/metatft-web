@@ -138,7 +138,24 @@ export function computePatchTrend(
     avgPlace: round2(cur.avg),
     prevAvgPlace: round2(prev.avg),
     delta: round2(cur.avg - prev.avg),
+    games: cur.n,
+    prevGames: prev.n,
   };
+}
+
+/** Standard deviation of one board's place (1–8, each place equally common across a lobby): √(63/12) */
+const PLACE_SD = Math.sqrt(63 / 12);
+
+/**
+ * Whether a patch trend is more than placement noise: the gap must reach about two standard errors of the
+ * difference of the two averages (≈95%). On 16/12/2026 (19.2 day one) Pentakill Rock Kayle showed "▲ 0.06" from
+ * a sample where 20 games a side was enough to list a trend; 20 games a side wobble by ±0.7 on their own.
+ * A trend without its game counts (payload from before the counts were stored) is not shown.
+ */
+export function isRealPatchTrend(t: CompPatchTrend | null | undefined): t is CompPatchTrend {
+  if (!t || !t.games || !t.prevGames) return false;
+  const se = PLACE_SD * Math.sqrt(1 / t.games + 1 / t.prevGames);
+  return Math.abs(t.delta) >= 2 * se;
 }
 
 /** Reroll when a 1-3 cost unit is 3-star on most boards; otherwise Fast 8 / Fast 9 from the share of boards ending at 8+ / 9+ */

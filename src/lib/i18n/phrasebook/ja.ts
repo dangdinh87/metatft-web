@@ -2015,5 +2015,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Suggested in game": "ゲーム内のおすすめ",
   "Real boards of games that ended at this level: what players had on board here, not a board to aim for.": "このレベルで終わった試合の実際の盤面：このレベルで実際に置かれていた構成で、目指すべき盤面ではありません。",
   "{share}% of games end at level {level}": "{share}%の試合がレベル{level}で終了",
-  "{share}% games": "{share}%の試合"
+  "{share}% games": "{share}%の試合",
+  "Patch {prev}: {a} → {cur}: {b}.": "パッチ{prev}: {a} → {cur}: {b}。"
 };

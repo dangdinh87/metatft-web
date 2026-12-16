@@ -281,6 +281,10 @@ export interface CompPatchTrend {
   prevAvgPlace: number;
   /** avgPlace - prevAvgPlace: negative means the comp places higher than on the previous patch */
   delta: number;
+  /** Boards behind each side (absent on payloads built before 16/12/2026): a trend is only shown when the gap
+   *  beats placement noise for these counts (isRealPatchTrend) */
+  games?: number;
+  prevGames?: number;
 }
 
 /** A unit wearing an item on a comp's analysed boards. */
