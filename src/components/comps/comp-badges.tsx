@@ -159,7 +159,7 @@ export function CuratedBadge() {
 }
 
 /**
- * The comp is built on a Hero Augment ("Lõi Anh Hùng"): the augment's icon and the words, hover for which one and why
+ * The comp is built on a Hero Augment ("Lõi Anh Hùng"): the augment's icon in the badge row, hover for which one and why
  * it is read off the board (owner 16/12/2026: "có cách nào phân biệt được hồi có lõi anh hùng", "nên show gì cho nhận
  * biết"). The same icon sits on the hero unit's portrait.
  */
@@ -183,9 +183,11 @@ export function HeroAugmentChip({ hero }: { hero: CompHeroAugment }) {
         </>
       }
     >
-      <span className={`${BADGE} pl-0.5`} style={{ backgroundColor: '#3A2C0E', color: '#F5C451' }}>
-        <img src={hero.augment.icon} alt="" className="w-4 h-4 rounded-[3px] object-cover" />
-        {tx('Hero Augment', 'Lõi Anh Hùng')}
+      <span
+        className="inline-flex h-5 w-5 shrink-0 cursor-help overflow-hidden rounded-[5px] border border-[#F5C451]/70 bg-[#111318]"
+        aria-label={tx('Hero Augment: {name}', 'Lõi Anh Hùng: {name}', { name: locName(hero.augment) })}
+      >
+        <img src={hero.augment.icon} alt="" className="h-full w-full object-cover" />
       </span>
     </HintTooltip>
   );

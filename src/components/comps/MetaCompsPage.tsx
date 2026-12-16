@@ -1751,21 +1751,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           <div className="min-w-0 flex-1">
             {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
             {/* Hover the name (mouse): when to play + core items, without opening the row */}
-            {/* The Hero Augment chip sits beside the name, where there is room (in the badge row it pushed the
-                badges onto a second line) */}
-            <div className="flex items-center gap-2 min-w-0">
-              <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
-                <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
-                  {localized.name}
-                  {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
-                </h2>
-              </CompPeekTrigger>
-              {heroAug && (
-                <span className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <HeroAugmentChip hero={heroAug} />
-                </span>
-              )}
-            </div>
+            <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block">
+              <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
+                {localized.name}
+                {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
+              </h2>
+            </CompPeekTrigger>
             {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
             {/* Big game crests in a honeycomb (5 + 4 shifted half a crest, Định 08/12: "xếp giống ảnh tôi gửi");
@@ -1818,6 +1809,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               {curated && <CuratedBadge />}
               <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
               <DifficultyBadge difficulty={comp.difficulty} />
+              {/* Hero Augment: its icon alone, the size of the badges (a worded chip broke the name and the row,
+                  owner 16/12/2026: "ko có tí thẩm mỹ"); the same icon sits on the hero unit's portrait */}
+              {heroAug && <HeroAugmentChip hero={heroAug} />}
               <span
                 className="inline-flex items-center gap-1 font-mono-num text-[#F5C451]"
                 title={tx('Total board cost: {cost} gold', 'Tổng giá đội hình: {cost} vàng', { cost: compGoldCost })}
