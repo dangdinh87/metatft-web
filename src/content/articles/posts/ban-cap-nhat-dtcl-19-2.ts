@@ -43,7 +43,7 @@ Riot chia theo bậc tiền. Các thay đổi ở 3 sao của tướng 4 và 5 v
 | Tướng | Thay đổi | Lý do Riot đưa ra |
 | --- | --- | --- |
 | Lillia | Hồi máu 305/375/575 ⇒ 330/400/600 SMPT | K/DA đã bị giảm ở nơi khác, trả lại sức mạnh cho Lillia và Neeko |
-| Neeko | Sát thương kỹ năng 70/105/155 ⇒ 74/110/165 SMPT | Như trên |
+| Neeko | Sát thương kỹ năng 70/105/155 ⇒ 74/110/165 SMPT | Cùng lý do với Lillia |
 | Varus | Năng Lượng tối đa 70 ⇒ 65 | Mở thêm lựa chọn khởi đầu, nhất là khởi đầu Encore |
 | Ziggs | Sát thương theo đòn đánh 37/56/84 ⇒ 33/50/75 SMPT | Đang là tướng khởi đầu tốt nhất game |
 | Gragas | Hồi máu 60/66/74 ⇒ 55/60/65 SMPT | Độ trâu của Gragas là ngôi sao thật của K/DA |
