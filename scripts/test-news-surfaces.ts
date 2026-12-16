@@ -188,7 +188,7 @@ test('the update day takes the year closest to when it was seen', () => {
 
 test('old ⇒ new values with units, signs and glued units get the diff markup', () => {
   const html = (s: string) => renderArticleMarkdown(s).html;
-  assert.match(html('Sát thương: 315/475 SMCK ⇒ 225/350 SMCK'), /<span class="diff"><s>315\/475 SMCK<\/s> → <b>225\/350 SMCK<\/b><\/span>/);
+  assert.match(html('Sát thương: 315/475 SMCK ⇒ 225/350 SMCK'), /<span class="diff"><s>315\/<wbr>475 SMCK<\/s> → <b>225\/<wbr>350 SMCK<\/b><\/span>/);
   assert.match(html('Hồi chiêu 1,5 giây ⇒ 2 giây'), /<s>1,5 giây<\/s> → <b>2 giây<\/b>/);
   assert.match(html('Kháng 40 Kháng Phép ⇒ 50 Kháng Phép'), /<s>40 Kháng Phép<\/s> → <b>50 Kháng Phép<\/b>/);
   assert.match(html('SMPT +10% ⇒ +15%'), /<s>\+10%<\/s> → <b>\+15%<\/b>/);

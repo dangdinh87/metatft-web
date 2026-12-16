@@ -509,8 +509,8 @@ const RolldownCalculator: React.FC = () => {
 
         <p className="text-[11px] text-[#848B98]">
           {tx(
-            'Uses Riot shop odds and pool sizes. Copies other players buy during your roll are not counted.',
-            'Dùng tỉ lệ cửa hàng và kích thước bể tướng của Riot. Không tính các bản người khác mua trong lúc bạn roll.'
+            'Uses the shop odds and pool sizes of the current patch. Copies other players buy during your roll are not counted.',
+            'Dùng tỉ lệ cửa hàng và bể tướng của bản hiện tại. Không tính các bản người khác mua trong lúc bạn roll.'
           )}
         </p>
       </div>

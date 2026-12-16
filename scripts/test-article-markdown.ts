@@ -9,7 +9,7 @@ const icons = (name: string) => (name === 'Kiếm Tử Thần' ? '/art/items/TFT
 test('old ⇒ new values get the diff markup', () => {
   const { html } = renderArticleMarkdown('XP cấp 8: 56 ⇒ 60, SMCK 1,5/2,5/4 ⇒ 1/2/3,5.');
   assert.match(html, /<span class="diff"><s>56<\/s> → <b>60<\/b><\/span>/);
-  assert.match(html, /<s>1,5\/2,5\/4<\/s> → <b>1\/2\/3,5<\/b>/);
+  assert.match(html, /<s>1,5\/<wbr>2,5\/<wbr>4<\/s> → <b>1\/<wbr>2\/<wbr>3,5<\/b>/);
 });
 
 test('diff markup never lets raw HTML through', () => {

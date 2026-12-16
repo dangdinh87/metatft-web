@@ -87,12 +87,15 @@ const SIGNED = String.raw`(?:(?<![\p{L}\p{N}])[+\-−])?${NUM}`;
 const UNIT = String.raw`(?:\s?[\p{L}\p{M}]+){1,2}`;
 const DIFF = new RegExp(`(${SIGNED})(${UNIT})?\\s*⇒\\s*(${SIGNED})(\\2)?`, 'gu');
 
+/** A line may break after each "/" of a per-star value ("200/300/400"), never inside a number. */
+const breakable = (value: string): string => value.replace(/\//g, '/<wbr>');
+
 /** Escapes plain text, then marks old ⇒ new values (safe: the matched values are digits, signs, punctuation and letters). */
 function textHtml(raw: string): string {
   return escapeHtml(raw).replace(
     DIFF,
     (_m, from: string, unit: string | undefined, to: string, toUnit: string | undefined) =>
-      `<span class="diff"><s>${from}${unit ?? ''}</s> → <b>${to}${toUnit ?? ''}</b></span>`
+      `<span class="diff"><s>${breakable(from)}${unit ?? ''}</s> → <b>${breakable(to)}${toUnit ?? ''}</b></span>`
   );
 }
 

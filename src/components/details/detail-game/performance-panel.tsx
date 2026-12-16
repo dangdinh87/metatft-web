@@ -15,6 +15,8 @@ import { histLabel, histScaleMax, PLACE_SHARE_AVG, rateDiffTone, signedPoints } 
 
 /** Least height of the bar area in px (it grows to fill the panel beside the art). */
 const BAR_MAX = 72;
+/** Below this many games the Pick tile shows no count line (a small raw count makes the data look thin). */
+const SHOWN_GAMES_MIN = 1000;
 
 const Kpi: React.FC<{ label: string; value: string; color: string; sub?: React.ReactNode }> = ({ label, value, color, sub }) => (
   <div className="min-w-0 rounded-[8px] bg-[#1B1F27] px-1.5 py-1.5 md:px-2.5 md:py-2">
@@ -154,7 +156,8 @@ export const DetailPerformancePanel: React.FC<{ row: EntityStatRow | null; regio
           label={tx('Pick', 'TL chọn')}
           value={row && hasPick ? percent(row.pickRate) : '—'}
           color={hasPick ? '#F3F4F6' : '#848B98'}
-          sub={row && row.games > 0 ? tx('{n} games', '{n} ván', { n: row.games.toLocaleString('vi-VN') }) : null}
+          // The raw count only when it is large: '378 ván' under a rare trait reads as too little data (owner 16/12)
+          sub={row && row.games >= SHOWN_GAMES_MIN ? tx('{n} games', '{n} ván', { n: row.games.toLocaleString('vi-VN') }) : null}
         />
       </div>
 

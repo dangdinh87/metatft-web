@@ -579,9 +579,12 @@
   text-align: center;
 }
 
-/* Old ⇒ new values: old one muted and struck, new one bright. */
+/* Old ⇒ new values: old one muted and struck, new one bright. Long per-star values
+   ("200/200/300/…/600 → 175/…/575") wrap at the <wbr> after each "/" (article-markdown.ts), never inside a
+   number: nowrap pushed the new value out of its chip and the whole 19.2 article scrolled sideways on phones
+   (audit 16/12: 623px wide on a 390px screen). */
 .article-prose .diff {
-  white-space: nowrap;
+  white-space: normal;
 }
 .article-prose .diff s {
   color: #7C8390;

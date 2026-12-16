@@ -14,7 +14,7 @@ import { useNow } from './use-now';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** "Ra mắt 2/12/2026 · còn 3 ngày 04:42:10" in one line; "Đã ra mắt" afterwards. */
+/** "Ra mắt 02/12/2026 · còn 3 ngày 04:42:10" in one line; "Đã ra mắt" afterwards. */
 function LaunchLine() {
   const { locale } = useLanguage();
   const now = useNow(1000);

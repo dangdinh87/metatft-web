@@ -672,9 +672,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-[1200px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
         {/* Left: Commanding Esports Brand Lockup + Primary Navigation */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3.5 h-full min-w-0">
-          <button
-            type="button"
-            onClick={() => onTabChange('comps')}
+          {/* A real link home (audit 16/12): a <button> could not be opened in a new tab; plain clicks stay client-side */}
+          <a
+            href={linkHref({ tab: 'comps', detail: null })}
+            onClick={(e) => {
+              if (!plainClick(e)) return;
+              e.preventDefault();
+              onTabChange('comps');
+            }}
             className="inline-flex items-center gap-2.5 sm:pr-1 shrink-0 whitespace-nowrap cursor-pointer group"
             // The site's own name is "MetaTFT.cc": metatft.com is a different site (audit P2-27)
             aria-label="MetaTFT.cc"
@@ -700,9 +705,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </picture>
               <span aria-hidden="true" className="brand-logo-glint" />
             </span>
-
-
-          </button>
+          </a>
 
           {/* Season badge (no picker: the site only carries the live set): small flat pill "Mùa 19 · 19.1".
               Opens the season overview; hover only lifts the fill. */}

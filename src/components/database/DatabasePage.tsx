@@ -244,8 +244,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
       <header className="pt-1">
         <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">{heading[subTab]}</h1>
         <p className="text-[12px] text-[#9CA3AF] mt-1">
-          {/* Not 'official' while the set still runs on the provisional pre-launch build of its data */}
-          {tftData.provisional ? tx('Riot data, ', 'Dữ liệu Riot, ') : tx('Official Riot data, ', 'Dữ liệu chính thức từ Riot, ')}
+          {/* No 'Riot data': the site's numbers are its own (owner 16/12: 'ko show riot') */}
+          {tx('Data for ', 'Dữ liệu ')}
           {patchLabel.replace(/\s*[•·].*$/, '').replace(/^(Bản|Patch)\s*/i, (m) => m.toLowerCase())}.
         </p>
       </header>
