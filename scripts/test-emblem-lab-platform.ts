@@ -16,8 +16,9 @@ test('observing a newer live patch preserves the verified planner, practice rost
   assert.ok(rules);
   assert.ok(catalog.length > 100);
   assert.ok(roster.length > 50);
-  assert.equal(adoptObservedPatch('19.2'), true);
-  assert.equal(getObservedLivePatch(), '19.2');
+  // one patch past the current label (19.2 since 16/12/2026)
+  assert.equal(adoptObservedPatch('19.3'), true);
+  assert.equal(getObservedLivePatch(), '19.3');
   assert.equal(isAfterSetPatch(getObservedLivePatch(), rules.patch), true);
   assert.equal(SET19_VERIFIED_RULES.assetDataVersion, '16.23.1');
   assert.deepEqual(makeEmblemRules(19), rules);
@@ -27,7 +28,7 @@ test('observing a newer live patch preserves the verified planner, practice rost
   assert.deepEqual(getAcademyItemCatalog({ setNumber: 18, patch: '19.1' }), []);
   assert.deepEqual(getAcademyItemCatalog({ setNumber: 19, patch: '19.2' }), []);
   assert.equal(adoptObservedPatch('20.1'), false);
-  assert.equal(getObservedLivePatch(), '19.2');
+  assert.equal(getObservedLivePatch(), '19.3');
   assert.equal(isAfterSetPatch('19.1c', '19.1'), true);
   assert.equal(isAfterSetPatch('18.9', '19.1'), false);
 });

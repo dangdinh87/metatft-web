@@ -36,7 +36,7 @@ export interface SetInfo {
 }
 
 export const SETS: readonly SetInfo[] = [
-  { setNumber: 19, patch: '19.1', status: 'live', nameVi: 'Nhạc Hội Muôn Màu', nameEn: 'Prismatic Tour', rankedStartUtc: '2026-12-01T12:00:00Z' },
+  { setNumber: 19, patch: '19.2', status: 'live', nameVi: 'Nhạc Hội Muôn Màu', nameEn: 'Prismatic Tour', rankedStartUtc: '2026-12-01T12:00:00Z' },
 ];
 
 export const LIVE_SET_NUMBER = SETS.find((s) => s.status === 'live')!.setNumber;

@@ -87,18 +87,18 @@ test('Set 19 preview projects exactly the 62 normal shop units by canonical ID',
   assert.ok(!roster.some(({ id }) => id === 'DA_AkaliKDA19' || id === 'DA_18_Ahri'));
 });
 
-test('a 19.2 patch label (registry bump or adopted from live games) keeps the Set 19 roster', () => {
+test('a newer patch label (registry bump or adopted from live games) keeps the Set 19 roster', () => {
   const before = getAcademyRoster().map(({ id }) => id);
   const live = SETS.find((s) => s.setNumber === 19)!;
   const registryPatch = live.patch;
   const labels = [tftData.patchLabel, tftData.patchLabelEn];
   try {
-    // The deploy that bumps SETS to 19.2…
-    (live as { patch: string }).patch = '19.2';
+    // The deploy that bumps SETS to the next patch (current label 19.2 since 16/12/2026)…
+    (live as { patch: string }).patch = '19.3';
     assert.deepEqual(getAcademyRoster().map(({ id }) => id), before);
     // …and the label the server adopts from ranked games
-    assert.equal(adoptObservedPatch('19.2'), true);
-    assert.match(tftData.patchLabel, /19\.2/);
+    assert.equal(adoptObservedPatch('19.3'), true);
+    assert.match(tftData.patchLabel, /19\.3/);
     assert.deepEqual(getAcademyRoster().map(({ id }) => id), before);
     assert.equal(before.length, 62);
   } finally {
