@@ -31,6 +31,8 @@ Bậc được xếp theo **hạng trung bình đã hiệu chỉnh**. Đội hì
 | C | Từ 4,63 đến 4,88 |
 | D | Trên 4,88 |
 
+Ngưỡng là cố định, nhưng bảng luôn giữ đủ bậc trên cùng. Khi chưa tới 5 đội đạt S, các đội A tốt nhất (từ 100 trận trở lên) được đưa lên S. Khi bậc A còn dưới 4 đội, các đội B tốt nhất có hạng trung bình từ 4,45 trở xuống được đưa lên A. Hay gặp lúc vừa ra bản cập nhật, khi các đội còn bám sát nhau.
+
 Chênh 0,1 hạng trung bình nghe nhỏ, nhưng qua hàng trăm trận là khác biệt rất rõ. Vì vậy đội hình bậc A vẫn là lựa chọn tốt nếu bạn chơi nó thành thạo hơn đội bậc S.
 
 ## Lọc theo rank và khu vực

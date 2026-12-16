@@ -24,6 +24,12 @@
  *    S-level games and still place clearly above the lobby mean. Rare comps are already B (step 2),
  *    so they never come back up through this.
  *
+ * 4. fillSecondTier — step 3 can empty A: on 16/12/2026 (19.2 launch day, a flat meta) no comp reached
+ *    4.05, the four A comps all moved up to S and the next one sat at 4.36, so the list read S, then
+ *    sixteen B. When A holds fewer than SECOND_TIER_RULES.minA comps, the best B comps with S-level
+ *    games that still place clearly above the lobby mean move up to A. Never rare comps (step 2 put
+ *    them in B on purpose).
+ *
  * Owner-curated comps and today's S+ picks are never touched.
  */
 import type { MetaComp, TierRank } from '../../types/tft';
@@ -59,6 +65,15 @@ export const TOP_TIER_RULES = {
   minGames: 100,
   /** …and its ranking placement (sample-shrunk, site-nudged) must be at most this: a solid A, not a borderline one */
   maxPlacement: 4.3,
+} as const;
+
+export const SECOND_TIER_RULES = {
+  /** A should hold at least this many comps once S is filled */
+  minA: 4,
+  /** Games a B comp needs to move up (meta-engine MIN_GAMES_FOR_S) */
+  minGames: 100,
+  /** …and its ranking placement must be at most this: clearly better than the lobby mean of 4.5 */
+  maxPlacement: 4.45,
 } as const;
 
 /** Same as MIN_RELIABLE_GAMES in meta-engine (not imported: meta-engine imports this module) */
@@ -299,4 +314,25 @@ export function fillTopTier(comps: MetaComp[], placement: (c: MetaComp) => numbe
   );
   if (lift.size === 0) return comps;
   return comps.map((c) => (lift.has(c.id) ? { ...c, tier: 'S' as const } : c));
+}
+
+/**
+ * Step 4 above: after fillTopTier, refill A from the best B comps when it holds fewer than minA.
+ * `placement` is the same number the tiers were cut on; lower is better.
+ */
+export function fillSecondTier(comps: MetaComp[], placement: (c: MetaComp) => number): MetaComp[] {
+  const R = SECOND_TIER_RULES;
+  const have = comps.filter((c) => c.tier === 'A').length;
+  if (have >= R.minA) return comps;
+  const lift = new Set(
+    comps
+      .filter((c) => c.tier === 'B' && !c.curated && !c.lowSample && (c.gamesSampled ?? 0) >= R.minGames && !isRareComp(c))
+      .map((c) => ({ id: c.id, p: placement(c) }))
+      .filter((x) => Number.isFinite(x.p) && x.p <= R.maxPlacement)
+      .sort((a, b) => a.p - b.p)
+      .slice(0, R.minA - have)
+      .map((x) => x.id)
+  );
+  if (lift.size === 0) return comps;
+  return comps.map((c) => (lift.has(c.id) ? { ...c, tier: 'A' as const } : c));
 }

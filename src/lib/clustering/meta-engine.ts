@@ -99,7 +99,7 @@ import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
-import { capRareTopTiers, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps } from '../consensus/archetype-merge';
+import { capRareTopTiers, fillSecondTier, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps } from '../consensus/archetype-merge';
 import { lineupOverlap, presenceVector, seedOfDiscoveredLineup } from './discovered-seed-fold';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
@@ -1625,7 +1625,8 @@ export async function getClusteredMetaComps(
   const picks = bracketSplusPicks(nudged, overlay.picks);
   // The S ≥ 100 / A ≥ 40 games floors over the finished tiers (weighting, merging and the site nudge set
   // tiers without them). fillTopTier only lifts comps with ≥ 100 games, so the floors still hold after it.
-  comps = fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), tierPlacement)
+  // fillSecondTier then refills A from the best B comps when lifting to S emptied it (19.2 launch, 16/12/2026)
+  comps = fillSecondTier(fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), tierPlacement), tierPlacement)
     .slice()
     .sort(compareCompsForTierList);
   // Hex positions from the matching TFT Academy guide (Riot's match data has none: reference-board.ts)

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { championToken } from '../src/lib/consensus/external-tier-sources';
-import { capRareTopTiers, fillTopTier, isRareComp, lineupCosine, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
+import { capRareTopTiers, fillSecondTier, fillTopTier, isRareComp, lineupCosine, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
 import { scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
 import { findCompOrMergeHome } from '../src/lib/comp-merge-home';
 import type { MetaComp, TierRank } from '../src/types/tft';
@@ -145,6 +145,37 @@ test('top tier already full, or only borderline A comps: nothing moves', () => {
   assert.equal(fillTopTier(withA, (c) => c.avgPlace), withA);
   const borderline = [comp('s', JINX, 'Jinx', { tier: 'S', avgPlace: 3.9 }), comp('weak-a', JINX, 'Jinx', { tier: 'A', avgPlace: 4.34 })];
   assert.equal(fillTopTier(borderline, (c) => c.avgPlace), borderline);
+});
+
+test('A emptied by the S fill: the best solid B comps with enough games move up to A', () => {
+  const byAvg = (c: MetaComp) => c.avgPlace;
+  // 19.2 launch day (VN2 16/12/2026): four S, then only B
+  const out = fillSecondTier(
+    [
+      comp('kayle', JINX, 'Jinx', { tier: 'S', avgPlace: 4.1 }),
+      comp('ashe', JINX, 'Jinx', { tier: 'B', avgPlace: 4.36 }),
+      comp('jhin', JINX, 'Jinx', { tier: 'B', avgPlace: 4.39 }),
+      comp('thin', JINX, 'Jinx', { tier: 'B', avgPlace: 4.3, gamesSampled: 60 }),
+      comp('rare', JINX, 'Jinx', { tier: 'B', avgPlace: 4.2, pickRate: 0.3 }),
+      comp('vayne', JINX, 'Jinx', { tier: 'B', avgPlace: 4.43 }),
+      comp('jinx', JINX, 'Jinx', { tier: 'B', avgPlace: 4.44 }),
+      comp('zeri', JINX, 'Jinx', { tier: 'B', avgPlace: 4.44 }),
+      comp('meh', JINX, 'Jinx', { tier: 'B', avgPlace: 4.47 }),
+    ],
+    byAvg
+  );
+  assert.deepEqual(
+    out.map((c) => `${c.id}:${c.tier}`),
+    ['kayle:S', 'ashe:A', 'jhin:A', 'thin:B', 'rare:B', 'vayne:A', 'jinx:A', 'zeri:B', 'meh:B']
+  );
+});
+
+test('A already holds enough, or no B comp clearly above the mean: nothing moves', () => {
+  const full = ['a', 'b', 'c', 'd'].map((id) => comp(id, JINX, 'Jinx', { tier: 'A', avgPlace: 4.2 }));
+  const withB = [...full, comp('b1', JINX, 'Jinx', { tier: 'B', avgPlace: 4.36 })];
+  assert.equal(fillSecondTier(withB, (c) => c.avgPlace), withB);
+  const weak = [comp('s', JINX, 'Jinx', { tier: 'S', avgPlace: 3.9 }), comp('weak-b', JINX, 'Jinx', { tier: 'B', avgPlace: 4.48 })];
+  assert.equal(fillSecondTier(weak, (c) => c.avgPlace), weak);
 });
 
 test('the daily snapshot carries Academy lineups and per-comp high-vote counts', () => {
