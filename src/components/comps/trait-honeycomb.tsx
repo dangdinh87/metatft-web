@@ -7,8 +7,9 @@ import type { ReactNode } from 'react';
 import { HintTooltip } from '../common/TftTooltip';
 import { tx } from '../../lib/i18n/tx';
 
-/** Crests on the first line; the second holds one less, offset by half a crest */
-export const HONEYCOMB_PER_ROW = 5;
+/** Crests on the first line; the second holds one less, offset by half a crest. 6 since 16/12/2026 (owner: "nên để
+ *  dài ra thêm 1 ô" — a 6-trait comp showed 5 + one crest alone on the second line) */
+export const HONEYCOMB_PER_ROW = 6;
 /** Crest width (TraitBadge `crest`) + gap, px: the second line is pushed right by half of this */
 const CELL_PX = 34 + 4;
 

@@ -1605,7 +1605,7 @@ const COMP_ROW_GRID =
   // and its portraits grow to 52px; the name column stays 220–260px. Lineup floor 572px: a 9 + 1 lineup is
   // 566px (58px name cells bleed 3px past the first and last portrait); at 560 it scrolled and the edge fade
   // cut "Có thể thay" (Cổ Điển Jhin, 1200px page, 11/12/2026)
-  'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(220px,260px)_minmax(572px,1fr)_auto] items-center gap-x-4 gap-y-2';
+  'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(224px,272px)_minmax(572px,1fr)_auto] items-center gap-x-4 gap-y-2';
 const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-5 xl:grid-cols-[repeat(4,62px)] xl:gap-x-2.5';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 /** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
@@ -1769,9 +1769,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             </div>
             {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
-            {/* Big game crests in a honeycomb (5 + 4 shifted half a crest, Định 08/12: "xếp giống ảnh tôi gửi");
+            {/* Big game crests in a honeycomb (6 + 5 shifted half a crest since 16/12; Định 08/12: "xếp giống ảnh tôi gửi");
                 the tier texture gives the breakpoint, the tooltip the count, the rest goes into "+N". */}
-            {/* sm+: the honeycomb (5 + 4). Phones: one line of up to 6 crests + "+N" (owner 14/12/2026: one comp filled
+            {/* sm+: the honeycomb (6 + 5). Phones: one line of up to 6 crests + "+N" (owner 14/12/2026: one comp filled
                 the screen, then "sao mất hết … tộc hệ": the crests stay, on one line) */}
             <TraitHoneycomb
               className="mt-1.5 max-sm:hidden"
