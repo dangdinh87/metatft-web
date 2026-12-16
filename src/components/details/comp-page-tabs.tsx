@@ -51,7 +51,7 @@ export const CompPageTabs: React.FC<{ tabs: CompPageTab[]; ariaLabel: string }> 
               tabIndex={on ? 0 : -1}
               onClick={() => setActive(t.id)}
               className={`relative h-11 shrink-0 cursor-pointer whitespace-nowrap px-3 text-[13px] font-semibold transition-colors ${
-                on ? 'text-[#F3F4F6]' : 'text-[#8B919C] hover:text-[#E5E7EB]'
+                on ? 'text-[#F3F4F6]' : 'text-[#C3C8D0] hover:text-white'
               }`}
             >
               {t.label}

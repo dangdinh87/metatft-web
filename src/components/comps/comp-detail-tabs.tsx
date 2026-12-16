@@ -209,7 +209,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
               tabIndex={activeTab === tabKey ? 0 : -1}
               onClick={() => setActiveTab(tabKey)}
               className={`relative h-8 px-3 rounded-t-[8px] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                activeTab === tabKey ? 'text-white' : 'text-[#8B919C] hover:text-[#E5E7EB]'
+                activeTab === tabKey ? 'text-white' : 'text-[#C3C8D0] hover:text-white'
               }`}
             >
               {activeTab === tabKey && (
@@ -237,6 +237,9 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
           </EntityLink>
           )}
 
+          {/* Inline drawer: no "Chép link" (owner 17/12/2026: "bỏ action này vì dư"), the row's own link button copies
+              it. The full-screen view has no row above it, so it keeps this one. */}
+          {variant === 'fullscreen' && (
           <button
             type="button"
             onClick={() => onShareLink(comp)}
@@ -251,7 +254,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
               {isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
             </span>
           </button>
-
+          )}
           <button
             type="button"
             onClick={() => onOpenInBuilder(displayedBoard, localized.name)}

@@ -57,7 +57,7 @@ export function TftSegmented<T extends string = string>({
             disabled={opt.disabled}
             onClick={() => onChange(opt.value)}
             className={`relative ${fullWidth ? 'flex-1' : 'shrink-0'} ${SIZE_CLASS[size]} inline-flex items-center justify-center rounded-[6px] whitespace-nowrap font-semibold cursor-pointer outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-40 disabled:cursor-not-allowed ${
-              active ? 'text-[#F9FAFB]' : 'text-[#8B919C] hover:text-[#E5E7EB]'
+              active ? 'text-[#F9FAFB]' : 'text-[#C3C8D0] hover:text-white'
             }`}
           >
             {active && (

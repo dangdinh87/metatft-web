@@ -181,7 +181,8 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     : undefined
                 }
                 className={`relative min-w-0 h-11 rounded-[8px] flex flex-col items-center justify-center leading-none cursor-pointer transition-colors ${
-                  on ? 'text-white' : 'text-[#8B919C] hover:text-[#E5E7EB]'
+                  // Brighter idle tabs (owner 17/12/2026: "các menu mờ nhạt qá"); the active one keeps its fill
+                  on ? 'text-white' : 'text-[#C3C8D0] hover:text-white'
                 }`}
               >
                 {on && (
@@ -193,12 +194,12 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                 )}
                 <span className="relative text-[12px] sm:text-[13px] font-semibold whitespace-nowrap">{tb.label}</span>
                 {tb.suggested && (
-                  <span className={`relative mt-1 text-[11px] whitespace-nowrap ${on ? 'text-[#C9CDD4]' : 'text-[#6B7280]'}`}>
+                  <span className={`relative mt-1 text-[11px] whitespace-nowrap ${on ? 'text-[#D1D5DB]' : 'text-[#9CA3AF]'}`}>
                     {tx('Suggested board', 'Bàn gợi ý')}
                   </span>
                 )}
                 {tb.share !== undefined && (
-                  <span className={`relative mt-1 font-mono-num text-[11px] whitespace-nowrap ${on ? 'text-[#C9CDD4]' : 'text-[#6B7280]'}`}>
+                  <span className={`relative mt-1 font-mono-num text-[11px] whitespace-nowrap ${on ? 'text-[#D1D5DB]' : 'text-[#9CA3AF]'}`}>
                     {tx('{pct}% games', '{pct}% trận', { pct: tb.share < 1 ? '<1' : Math.round(tb.share) })}
                   </span>
                 )}
