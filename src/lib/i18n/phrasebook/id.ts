@@ -2018,5 +2018,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{share}% games": "{share}% game",
   "Patch {prev}: {a} → {cur}: {b}.": "Patch {prev}: {a} → {cur}: {b}.",
   "Hero Augment: {name}": "Augment Hero: {name}",
-  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Data pertandingan Riot tidak mencatat augment. Komposisi ini dibaca sebagai komposisi Augment Hero karena {unit} memegang item damage ({items}): {unit} hanya memberi damage seperti itu dengan augment ini."
+  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Data pertandingan Riot tidak mencatat augment. Komposisi ini dibaca sebagai komposisi Augment Hero karena {unit} memegang item damage ({items}): {unit} hanya memberi damage seperti itu dengan augment ini.",
+  "Hero Augment": "Augment Hero"
 };

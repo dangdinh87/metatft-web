@@ -6,11 +6,11 @@ import type { ReactNode } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import type { TftSelectOption } from '../primitives/TftSelect';
 import { FastGlyph, RerollGlyph } from './comp-badges';
-import { itemById } from '../../data/gameData';
+import { augmentById, itemById } from '../../data/gameData';
 import { TftSpatulaIcon } from '../common/TftIcons';
 import { CheckCircleIcon, GridIcon } from '../common/ui-icons';
 
-export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'EMBLEM' | 'EASY' | 'OFFBEAT';
+export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'HERO' | 'EMBLEM' | 'EASY' | 'OFFBEAT';
 
 function SpatulaIcon() {
   const src = itemById.get('TFT_Item_Spatula')?.icon;
@@ -21,12 +21,21 @@ function SpatulaIcon() {
   );
 }
 
+function HeroAugmentIcon() {
+  const src = augmentById?.get('DA_Olaf19_HeroAugment')?.icon;
+  return src ? (
+    <img src={src} alt="" aria-hidden="true" className="w-4 h-4 rounded-[3px] border border-[#F5C451]/70 object-cover" draggable={false} />
+  ) : null;
+}
+
 const ICONS: Record<ArchetypeFilter, ReactNode> = {
   // 2x2 grid: everything
   ALL: <GridIcon className="w-4 h-4 text-[#9CA3AF]" />,
   // Same game icons as the comp-row badges (comp-badges.tsx), menu size
   FAST: <FastGlyph className="w-4 h-4 object-contain" />,
   REROLL: <RerollGlyph className="w-4 h-4 object-contain" />,
+  // Hero Augment comps (owner 16/12/2026: "thêm 1 filter lối chơi lõi anh hùng"): a Hero Augment's own icon
+  HERO: <HeroAugmentIcon />,
   // The game's own Spatula (emblems are crafted from it)
   EMBLEM: <SpatulaIcon />,
   // Green check, same 2-cost hue as the "Dễ" difficulty badge
@@ -43,7 +52,7 @@ export function playstyleFilterOptions(
   counts: Record<ArchetypeFilter, number>,
   labels: Record<ArchetypeFilter, string>
 ): TftSelectOption<ArchetypeFilter>[] {
-  return (['ALL', 'FAST', 'REROLL', 'EMBLEM', 'EASY', 'OFFBEAT'] as const)
+  return (['ALL', 'FAST', 'REROLL', 'HERO', 'EMBLEM', 'EASY', 'OFFBEAT'] as const)
     // An option that matches nothing is noise: hide it (the "all" row always stays)
     .filter((key) => key === 'ALL' || counts[key] > 0)
     .map((key) => ({

@@ -664,6 +664,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (archetype === 'REROLL' && !comp.playstyle.startsWith('Slow Roll')) {
           return false;
         }
+        if (archetype === 'HERO' && compHeroAugment(comp.units) === null) {
+          return false;
+        }
         if (archetype === 'EMBLEM' && !compRequiresEmblem(comp)) {
           return false;
         }
@@ -1291,6 +1294,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 ALL: listedComps.length,
                 FAST: listedComps.filter((c) => c.playstyle === 'Fast 8' || c.playstyle === 'Fast 9').length,
                 REROLL: listedComps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
+                HERO: listedComps.filter((c) => compHeroAugment(c.units) !== null).length,
                 EMBLEM: listedComps.filter(compRequiresEmblem).length,
                 EASY: listedComps.filter((c) => c.difficulty === 'Dễ').length,
                 // Bài dị have their own page (/bai-di) now: no filter option here
@@ -1300,6 +1304,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 ALL: tx('All playstyles', 'Mọi lối chơi'),
                 FAST: t('comps.filter.fast'),
                 REROLL: t('comps.filter.reroll'),
+                HERO: tx('Hero Augment', 'Lõi Anh Hùng'),
                 EMBLEM: t('comps.filter.emblem'),
                 EASY: t('comps.filter.easy'),
                 OFFBEAT: tx('Offbeat comps', 'Bài dị'),
@@ -1751,12 +1756,17 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           <div className="min-w-0 flex-1">
             {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
             {/* Hover the name (mouse): when to play + core items, without opening the row */}
-            <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block">
-              <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
-                {localized.name}
-                {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
-              </h2>
-            </CompPeekTrigger>
+            {/* Hero Augment: its icon right after the name (owner 16/12/2026: "to hơn chút và sau tên comp"), outside
+                the name's hover peek so the two hovers don't fight; the same icon sits on the hero unit's portrait */}
+            <div className="flex items-center gap-1.5 min-w-0">
+              <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
+                <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
+                  {localized.name}
+                  {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
+                </h2>
+              </CompPeekTrigger>
+              {heroAug && <HeroAugmentChip hero={heroAug} />}
+            </div>
             {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
             {/* Big game crests in a honeycomb (5 + 4 shifted half a crest, Định 08/12: "xếp giống ảnh tôi gửi");
@@ -1809,9 +1819,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               {curated && <CuratedBadge />}
               <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
               <DifficultyBadge difficulty={comp.difficulty} />
-              {/* Hero Augment: its icon alone, the size of the badges (a worded chip broke the name and the row,
-                  owner 16/12/2026: "ko có tí thẩm mỹ"); the same icon sits on the hero unit's portrait */}
-              {heroAug && <HeroAugmentChip hero={heroAug} />}
               <span
                 className="inline-flex items-center gap-1 font-mono-num text-[#F5C451]"
                 title={tx('Total board cost: {cost} gold', 'Tổng giá đội hình: {cost} vàng', { cost: compGoldCost })}

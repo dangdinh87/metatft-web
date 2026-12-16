@@ -2018,5 +2018,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "{share}% games": "{share}% ของเกม",
   "Patch {prev}: {a} → {cur}: {b}.": "แพตช์ {prev}: {a} → {cur}: {b}",
   "Hero Augment: {name}": "ออคเมนต์ฮีโร่: {name}",
-  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "ข้อมูลแมตช์ของ Riot ไม่บันทึกออคเมนต์ คอมพ์นี้ถูกระบุว่าเป็นคอมพ์ออคเมนต์ฮีโร่เพราะ {unit} ถือไอเทมสายดาเมจ ({items}): {unit} จะทำดาเมจแบบนี้ได้ก็ต่อเมื่อมีออคเมนต์นี้"
+  "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "ข้อมูลแมตช์ของ Riot ไม่บันทึกออคเมนต์ คอมพ์นี้ถูกระบุว่าเป็นคอมพ์ออคเมนต์ฮีโร่เพราะ {unit} ถือไอเทมสายดาเมจ ({items}): {unit} จะทำดาเมจแบบนี้ได้ก็ต่อเมื่อมีออคเมนต์นี้",
+  "Hero Augment": "ออคเมนต์ฮีโร่"
 };
