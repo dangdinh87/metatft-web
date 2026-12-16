@@ -2024,5 +2024,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "이 덱의 게임에서 자주 보이는 저코스트 유닛으로 구성하고 캐리에게 첫 아이템을 줬습니다. Riot은 게임이 끝날 때의 배치만 기록하므로 2–3 스테이지의 실제 배치는 없습니다.",
   "Suggested plan": "추천 플랜",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "레벨, 골드, 체력은 이 플레이 스타일의 일반적인 플랜을 따르며 이 덱의 게임에서 측정한 값이 아닙니다. \"이 덱의 랭크 게임 대부분이 이 레벨에서 끝납니다\"라고 표시된 단계만 실제 게임에서 집계했습니다.",
-  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "레벨, 골드, 체력은 이 플레이 스타일의 일반적인 플랜을 따르며 이 덱의 게임에서 측정한 값이 아닙니다."
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "레벨, 골드, 체력은 이 플레이 스타일의 일반적인 플랜을 따르며 이 덱의 게임에서 측정한 값이 아닙니다.",
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "이 덱의 {boards}개 배치 중 약 {pct}%에서 {unit}이(가) 공격 아이템을 듭니다. 나머지는 같은 유닛으로 증강 없이 플레이하며, 덱의 통계는 둘을 모두 포함합니다."
 };

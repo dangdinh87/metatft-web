@@ -12,7 +12,7 @@
  * Frontman" cluster. The Hát Chính trait only adds HP, so the damage build comes from the augment.
  */
 import { augmentById } from '../data/gameData';
-import type { Augment, BoardUnit } from '../types/tft';
+import type { Augment, BoardUnit, MetaComp } from '../types/tft';
 
 /** Item ids without the `TFT_Item_` / `DA_` prefix and the `Radiant` suffix: damage items (AP, AD, crit, attack speed) */
 const DAMAGE_ITEMS = new Set([
@@ -66,4 +66,25 @@ export function compHeroAugment(units: ReadonlyArray<Pick<BoardUnit, 'champId' |
     if (!best || damageItems.length > best.damageItems.length) best = { champId: u.champId, augment, damageItems };
   }
   return best;
+}
+
+/**
+ * Rough share of the comp's boards played with the Hero Augment, 0–1, or null without item data: the hero unit's
+ * damage items over the comp's analysed boards, halved (the augment build holds about two of them). A comp groups
+ * boards by lineup, so the same units without the augment (the hero built as a tank) land in it too (owner 16/12/2026,
+ * "research đúng ko": "Hát Chính Renekton" is ~43% augment boards — 45% counted board by board the day before).
+ */
+export function heroAugmentShare(
+  comp: Pick<MetaComp, 'itemDeltas' | 'analysedBoards'>,
+  champId: string
+): { share: number; boards: number } | null {
+  const boards = comp.analysedBoards ?? 0;
+  if (boards <= 0 || !comp.itemDeltas?.length) return null;
+  let held = 0;
+  for (const d of comp.itemDeltas) {
+    if (!isDamageItem(d.itemId)) continue;
+    held += d.holders?.find((h) => h.champId === champId)?.games ?? 0;
+  }
+  if (held === 0) return null;
+  return { share: Math.min(1, held / (2 * boards)), boards };
 }

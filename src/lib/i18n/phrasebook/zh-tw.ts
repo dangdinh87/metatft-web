@@ -2024,5 +2024,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "由此陣容對局中常見的便宜棋子組成，主C拿第一件裝備。Riot 只記錄對局結束時的棋盤，因此沒有第 2–3 階段的真實棋盤。",
   "Suggested plan": "建議路線",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "等級、金幣與血量採用此玩法的通用路線，並非來自此陣容自己的對局。只有標示「此陣容多數積分對局在這個等級結束」的步驟是由真實對局統計。",
-  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "等級、金幣與血量採用此玩法的通用路線，並非來自此陣容自己的對局。"
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "等級、金幣與血量採用此玩法的通用路線，並非來自此陣容自己的對局。",
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "此陣容的 {boards} 個棋盤中，約 {pct}% 由 {unit} 拿攻擊裝備。其餘是同一批棋子但沒拿強化，陣容的數據兩者都算在內。"
 };

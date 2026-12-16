@@ -43,7 +43,8 @@ import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
 import { findCompOrMergeHome } from '../../lib/comp-merge-home';
 import { placeColor, PlaceBars, SectionHead, StatBlock, SuggestedTag } from './detail-ui';
-import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
+import { DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from '../comps/comp-badges';
+import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { buildCompItemDeltas, getLevelSteps, levelStepLabel, sortUnitsCarryFirst, suggestLv9CapUnits } from '../comps/comp-detail-data';
@@ -591,6 +592,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     window.setTimeout(() => setLinkCopied(false), 2000);
   }, [comp, region]);
 
+  const heroAug = useMemo(() => (comp ? compHeroAugment(comp.units) : null), [comp]);
   const localized = useMemo(
     () =>
       comp
@@ -860,9 +862,13 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             <div className="flex min-w-0 items-center gap-3">
               <MetallicTierBadge tier={comp.tier} size="xl" />
               <div className="min-w-0">
-                <h1 className="font-tft-display text-xl leading-tight text-[#F3F4F6] sm:text-2xl">
-                  {localized.name}
-                </h1>
+                {/* Hero Augment comps: the same icon and explanation as the tier list row, after the name */}
+                <div className="flex items-center gap-2">
+                  <h1 className="font-tft-display text-xl leading-tight text-[#F3F4F6] sm:text-2xl">
+                    {localized.name}
+                  </h1>
+                  {heroAug && <HeroAugmentChip hero={heroAug} share={heroAugmentShare(comp, heroAug.champId)} />}
+                </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
                   <DifficultyBadge difficulty={comp.difficulty} />

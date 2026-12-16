@@ -2024,5 +2024,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "จัดจากยูนิตราคาถูกที่พบบ่อยในเกมของคอมพ์นี้ และให้แครี่ถือไอเทมชิ้นแรก Riot บันทึกกระดานเฉพาะตอนจบเกม จึงไม่มีกระดานจริงของสเตจ 2–3",
   "Suggested plan": "แผนแนะนำ",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "เลเวล ทอง และ HP ใช้แผนทั่วไปของสไตล์การเล่นนี้ ไม่ได้วัดจากเกมของคอมพ์นี้เอง มีเพียงขั้นที่เขียนว่า \"เกมแรงค์ส่วนใหญ่ของคอมพ์นี้จบที่เลเวลนี้\" ที่นับจากเกมจริง",
-  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "เลเวล ทอง และ HP ใช้แผนทั่วไปของสไตล์การเล่นนี้ ไม่ได้วัดจากเกมของคอมพ์นี้เอง"
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "เลเวล ทอง และ HP ใช้แผนทั่วไปของสไตล์การเล่นนี้ ไม่ได้วัดจากเกมของคอมพ์นี้เอง",
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "ประมาณ {pct}% จาก {boards} กระดานของคอมพ์นี้ {unit} ถือไอเทมสายดาเมจ ที่เหลือเล่นยูนิตชุดเดียวกันแต่ไม่ได้เลือกออคเมนต์ และตัวเลขของคอมพ์นับรวมทั้งสองแบบ"
 };

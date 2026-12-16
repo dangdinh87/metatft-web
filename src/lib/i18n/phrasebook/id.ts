@@ -2024,5 +2024,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "Disusun dari unit murah yang sering muncul di game comp ini, dengan item pertama carry. Riot hanya mencatat papan di akhir game, jadi tidak ada papan asli stage 2–3.",
   "Suggested plan": "Rencana saran",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "Level, gold, dan HP mengikuti rencana umum gaya main ini, bukan dari game comp ini sendiri. Hanya langkah bertanda \"Sebagian besar game ranked comp ini berakhir di level ini\" yang dihitung dari game asli.",
-  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "Level, gold, dan HP mengikuti rencana umum gaya main ini, bukan dari game comp ini sendiri."
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "Level, gold, dan HP mengikuti rencana umum gaya main ini, bukan dari game comp ini sendiri.",
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "Sekitar {pct}% dari {boards} papan comp ini menaruh item damage di {unit}. Sisanya memakai unit yang sama tanpa augment, dan angka comp menghitung keduanya."
 };

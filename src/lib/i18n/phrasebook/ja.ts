@@ -2024,5 +2024,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "この構成の試合でよく見る低コストユニットで組み、キャリーに最初のアイテムを持たせています。Riotはゲーム終了時の盤面しか記録しないため、ステージ2–3の実際の盤面はありません。",
   "Suggested plan": "おすすめプラン",
   "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "レベル・ゴールド・HPはこのプレイスタイルの一般的なプランで、この構成の試合から測ったものではありません。「この構成のランク戦の多くはこのレベルで終わります」と書かれたステップだけが実際の試合から集計した値です。",
-  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "レベル・ゴールド・HPはこのプレイスタイルの一般的なプランで、この構成の試合から測ったものではありません。"
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "レベル・ゴールド・HPはこのプレイスタイルの一般的なプランで、この構成の試合から測ったものではありません。",
+  "About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp's numbers count both.": "この構成の{boards}盤面のうち約{pct}%で{unit}が攻撃アイテムを持っています。残りは同じユニットでオーグメントなしの盤面で、構成の数値は両方を含みます。"
 };

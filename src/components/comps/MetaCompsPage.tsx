@@ -50,7 +50,7 @@ import { TraitHoneycomb } from './trait-honeycomb';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
-import { compHeroAugment } from '../../lib/hero-augment';
+import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
 import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 import { CompPeekTrigger } from './comp-peek-card';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
@@ -1765,7 +1765,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
                 </h2>
               </CompPeekTrigger>
-              {heroAug && <HeroAugmentChip hero={heroAug} />}
+              {heroAug && <HeroAugmentChip hero={heroAug} share={heroAugmentShare(comp, heroAug.champId)} />}
             </div>
             {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}

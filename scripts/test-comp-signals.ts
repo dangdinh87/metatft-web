@@ -368,7 +368,7 @@ test('patch trend: game counts are stored and a gap inside placement noise is no
   assert.equal(isRealPatchTrend(undefined), false);
 });
 
-import { compHeroAugment, isDamageItem } from '../src/lib/hero-augment';
+import { compHeroAugment, heroAugmentShare, isDamageItem } from '../src/lib/hero-augment';
 
 test('hero augment: a hero unit holding two damage items (no Thief’s Gloves) is read as its Hero Augment comp', () => {
   // Hát Chính Renekton (16/12/2026): Renekton 3★ with Infinity Edge, Sterak, Hand of Justice = MetaTFT's Renekton Hero Augment cluster
@@ -387,4 +387,38 @@ test('hero augment: a hero unit holding two damage items (no Thief’s Gloves) i
   // radiant items count like their base item
   assert.equal(isDamageItem('DA_InfinityEdgeRadiant'), true);
   assert.equal(isDamageItem('TFT_Item_WarmogsArmor'), false);
+});
+
+test('hero augment share: the hero unit\'s damage items over twice the analysed boards (Hát Chính Renekton 16/12/2026)', () => {
+  const R = 'DA_Renekton19';
+  const delta = (itemId: string, games: number, holders: Array<[string, number]>) => ({
+    itemId, games, avgPlace: 4.5, placeDelta: 0, holders: holders.map(([champId, g]) => ({ champId, games: g })),
+  });
+  // Live VN2 numbers of the comp: 330 boards, Renekton on Infinity Edge 99, Hand of Justice 104, Bloodthirster 37,
+  // Titan's 26, Night Harvester 9, Guardian Angel 8 → 283 / 660 ≈ 43% (45% counted board by board the day before)
+  const comp = {
+    analysedBoards: 330,
+    itemDeltas: [
+      delta('TFT_Item_InfinityEdge', 254, [['DA_Ashe19', 155], [R, 99]]),
+      delta('TFT_Item_UnstableConcoction', 131, [[R, 104]]),
+      delta('TFT_Item_Bloodthirster', 80, [[R, 37]]),
+      delta('TFT_Item_TitansResolve', 55, [[R, 26]]),
+      delta('TFT_Item_NightHarvester', 29, [[R, 9]]),
+      delta('TFT_Item_GuardianAngel', 15, [[R, 8]]),
+      // Sterak and tank items are not damage items: not counted
+      delta('TFT_Item_SteraksGage', 138, [[R, 118]]),
+      delta('TFT_Item_GargoyleStoneplate', 258, [['DA_Illaoi19', 100]]),
+    ],
+  };
+  const got = heroAugmentShare(comp, R);
+  assert.equal(got?.boards, 330);
+  assert.ok(Math.abs((got?.share ?? 0) - 283 / 660) < 1e-9);
+  // Ashe's Infinity Edge does not count for Renekton
+  assert.ok(Math.abs((heroAugmentShare(comp, 'DA_Ashe19')?.share ?? 0) - 155 / 660) < 1e-9);
+  // No item data, no boards, or the unit holds no damage item: no estimate
+  assert.equal(heroAugmentShare({ analysedBoards: 330 }, R), null);
+  assert.equal(heroAugmentShare({ analysedBoards: 0, itemDeltas: comp.itemDeltas }, R), null);
+  assert.equal(heroAugmentShare(comp, 'DA_Illaoi19'), null);
+  // Capped at 100%
+  assert.equal(heroAugmentShare({ analysedBoards: 10, itemDeltas: [delta('TFT_Item_InfinityEdge', 10, [[R, 30]])] }, R)?.share, 1);
 });

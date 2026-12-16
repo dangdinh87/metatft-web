@@ -163,8 +163,17 @@ export function CuratedBadge() {
  * it is read off the board (owner 16/12/2026: "có cách nào phân biệt được hồi có lõi anh hùng", "nên show gì cho nhận
  * biết"). The same icon sits on the hero unit's portrait.
  */
-export function HeroAugmentChip({ hero }: { hero: CompHeroAugment }) {
+export function HeroAugmentChip({
+  hero,
+  share,
+}: {
+  hero: CompHeroAugment;
+  /** heroAugmentShare(): how many of the comp's boards are played with the augment */
+  share?: { share: number; boards: number } | null;
+}) {
   const { locName, locDesc } = useLanguage();
+  // Rounded to 5% (an estimate off item counts), never shown as 0% or 100%
+  const pct = share ? Math.min(95, Math.max(5, Math.round((share.share * 100) / 5) * 5)) : null;
   const unit = locName(champById.get(hero.champId));
   const items = hero.damageItems.map((id) => locName(itemById.get(id))).filter(Boolean).join(', ');
   return (
@@ -180,10 +189,22 @@ export function HeroAugmentChip({ hero }: { hero: CompHeroAugment }) {
               { unit, items }
             )}
           </span>
+          {pct != null && pct < 90 && (
+            <span className="block mt-1.5 text-[#E5E7EB]">
+              {tx(
+                'About {pct}% of the {boards} boards of this comp have {unit} on damage items. The rest play the same units without the augment, and the comp\'s numbers count both.',
+                'Khoảng {pct}% trong {boards} bàn của đội có {unit} cầm đồ công. Số bàn còn lại chơi cùng bộ tướng nhưng không lấy Lõi, và số liệu của đội tính cả hai.',
+                { pct, boards: share!.boards, unit }
+              )}
+            </span>
+          )}
         </>
       }
     >
+      {/* Focusable: the tooltip opens on focus, so a tap on a phone or Tab reaches the explanation too */}
       <span
+        role="img"
+        tabIndex={0}
         className="inline-flex h-6 w-6 shrink-0 cursor-help overflow-hidden rounded-[6px] border border-[#F5C451]/80 bg-[#111318]"
         aria-label={tx('Hero Augment: {name}', 'Lõi Anh Hùng: {name}', { name: locName(hero.augment) })}
       >
