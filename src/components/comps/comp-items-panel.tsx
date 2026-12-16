@@ -83,14 +83,15 @@ const PlaceWithDelta: React.FC<{ avgPlace: number; placeDelta: number }> = ({ av
   </span>
 );
 
-/** Share of games: a short bar on the tab's one scale + "9%" */
-const ShareBar: React.FC<{ pct: number; max: number }> = ({ pct, max }) => (
+/** Share of games: a bar on an absolute 0–100% scale + "9%". It was scaled to the tab's biggest build, so a 13%
+ *  build drew a full bar (owner 17/12/2026: "các con số quá nhỏ nên tỉ lệ rất sai"). */
+const ShareBar: React.FC<{ pct: number }> = ({ pct }) => (
   <span className="flex min-w-0 items-center gap-2">
     {/* Stretches with the cell (up to 200px) so a build line fills a wide drawer */}
     <span className="relative h-1.5 min-w-8 max-w-[96px] flex-1 rounded-full bg-white/[0.06] overflow-hidden">
       <span
         className="absolute inset-y-0 left-0 rounded-full bg-[#8B919C]"
-        style={{ width: `${Math.max(4, Math.min(100, (pct / Math.max(max, 1)) * 100))}%` }}
+        style={{ width: `${Math.max(3, Math.min(100, pct))}%` }}
       />
     </span>
     <span className="w-9 shrink-0 text-right font-mono-num text-[12px] text-[#C9CDD4]">{pct < 1 ? '<1' : Math.round(pct)}%</span>
@@ -104,9 +105,8 @@ const HolderCell: React.FC<{
   holder: CompItemHolder;
   boards: number;
   bagCraftable: ReadonlySet<string>;
-  maxShare: number;
   statsUnavailable?: boolean;
-}> = ({ holder, boards, bagCraftable, maxShare, statsUnavailable = false }) => {
+}> = ({ holder, boards, bagCraftable, statsUnavailable = false }) => {
   const { locName } = useLanguage();
   const ring = (iid: string) => (bagCraftable.has(resolveCanonicalItemId(iid)) ? 'ring-1 ring-[#10B981]' : '');
   const share = (c: ItemComboStat) => (boards > 0 ? (c.games / boards) * 100 : 0);
@@ -137,7 +137,7 @@ const HolderCell: React.FC<{
                 ))}
               </span>
               <PlaceWithDelta avgPlace={c.avgPlace} placeDelta={c.placeDelta} />
-              <ShareBar pct={share(c)} max={maxShare} />
+              <ShareBar pct={share(c)} />
             </div>
           ))
         ) : (
@@ -181,7 +181,6 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   const { locName } = useLanguage();
   const boards = comp.analysedBoards ?? comp.gamesSampled ?? 0;
   const observed = holders.some((h) => h.combos.length > 0);
-  const maxShare = Math.max(1, ...holders.flatMap((h) => h.combos.map((c) => (boards > 0 ? (c.games / boards) * 100 : 0))));
   // The detail blocks read the newest analysed boards, not the comp's headline games: say so, without the raw count
   // (owner 16/12/2026: "ko có show số liệu thật, số liệu quá nhỏ mất uy tín"). Details pooled from every server (a
   // comp thin on its own server, meta-engine DETAIL_MIN_BOARDS) say that instead.
@@ -264,7 +263,6 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
                 holder={h}
                 boards={boards}
                 bagCraftable={bagCraftable}
-                maxShare={maxShare}
                 statsUnavailable={statsUnavailable}
               />
             ))}
