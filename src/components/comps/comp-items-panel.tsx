@@ -52,7 +52,8 @@ interface CompItemsPanelProps {
 const CELL = 'bg-[#181B22]';
 /** Hairline grid: the 1px gaps show the container's tint between cells */
 const HAIRLINE_GRID = 'overflow-hidden rounded-[10px] border border-white/[0.06] bg-white/[0.06] grid gap-px';
-const LIST = 'rounded-[10px] bg-[#181B22] border border-white/[0.06] divide-y divide-white/[0.06] max-w-[480px]';
+// Full width (owner 17/12/2026: "phù hợp với màn hình"): it used to stop at 480px and leave the drawer half empty
+const LIST = 'overflow-hidden rounded-[10px] border border-white/[0.06] bg-[#181B22] grid';
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
 /** Item icon that opens the item page, with its tooltip */
@@ -86,19 +87,20 @@ const PlaceWithDelta: React.FC<{ avgPlace: number; placeDelta: number }> = ({ av
 
 /** Share of games: a short bar on the tab's one scale + "9%" */
 const ShareBar: React.FC<{ pct: number; max: number }> = ({ pct, max }) => (
-  <span className="flex items-center gap-2">
-    <span className="relative h-1.5 w-10 sm:w-16 shrink-0 rounded-full bg-white/[0.06] overflow-hidden">
+  <span className="flex min-w-0 items-center gap-2">
+    {/* Stretches with the cell (up to 200px) so a build line fills a wide drawer */}
+    <span className="relative h-1.5 min-w-10 max-w-[200px] flex-1 rounded-full bg-white/[0.06] overflow-hidden">
       <span
         className="absolute inset-y-0 left-0 rounded-full bg-[#8B919C]"
         style={{ width: `${Math.max(4, Math.min(100, (pct / Math.max(max, 1)) * 100))}%` }}
       />
     </span>
-    <span className="w-9 font-mono-num text-[12px] text-[#C9CDD4]">{pct < 1 ? '<1' : Math.round(pct)}%</span>
+    <span className="w-9 shrink-0 text-right font-mono-num text-[12px] text-[#C9CDD4]">{pct < 1 ? '<1' : Math.round(pct)}%</span>
   </span>
 );
 
 // items (3 × 32px + gaps) | avg (change) | share. Fixed tracks so every line of every cell lines up
-const BUILD_GRID = 'grid grid-cols-[104px_88px_auto] sm:grid-cols-[104px_96px_auto] items-center gap-x-3';
+const BUILD_GRID = 'grid grid-cols-[104px_88px_minmax(0,1fr)] sm:grid-cols-[104px_96px_minmax(0,1fr)] items-center gap-x-3';
 
 const HolderCell: React.FC<{
   holder: CompItemHolder;
@@ -195,20 +197,22 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
   // Items that move the placement, split by direction; enough boards and ≥ 0.05 places so noise doesn't make the list
   const { lift, drag } = splitItemDeltas(itemDeltaRows);
 
+  // One side only (e.g. nothing makes it worse): its rows spread over 2–3 columns instead of one narrow list
+  const oneSide = lift.length === 0 || drag.length === 0;
   const itemList = (rows: typeof itemDeltaRows, label: string, color: string) =>
     rows.length > 0 && (
       <div className="min-w-0">
         <div className="mb-1 text-[11px] font-semibold" style={{ color }}>
           {label}
         </div>
-        <div className={LIST}>
+        <div className={`${LIST} ${oneSide ? 'sm:grid-cols-2 xl:grid-cols-3' : ''}`}>
           {rows.map((row) => {
             const item = itemById.get(row.itemId);
             if (!item) return null;
             return (
               <div
                 key={row.itemId}
-                className="grid grid-cols-[minmax(0,220px)_auto] items-center gap-4 px-3 py-1.5"
+                className="flex items-center justify-between gap-4 border-b border-white/[0.04] px-3 py-1.5"
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <ItemLink itemId={item.apiName} size="sm" />
@@ -233,7 +237,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
     <section className="space-y-2.5 min-w-0">
       {deltasTitle}
       {/* Side by side when the section has the full width, stacked beside the star list */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 max-w-[880px]">
+      <div className={`grid grid-cols-1 gap-4 ${oneSide ? '' : 'md:grid-cols-2'}`}>
         {itemList(lift, tx('Better', 'Tốt lên'), '#10B981')}
         {itemList(drag, tx('Worse', 'Tệ đi'), '#F43F5E')}
       </div>
