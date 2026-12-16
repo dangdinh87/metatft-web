@@ -2019,5 +2019,10 @@ export const PHRASEBOOK: Record<string, string> = {
   "Patch {prev}: {a} → {cur}: {b}.": "แพตช์ {prev}: {a} → {cur}: {b}",
   "Hero Augment: {name}": "ออคเมนต์ฮีโร่: {name}",
   "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "ข้อมูลแมตช์ของ Riot ไม่บันทึกออคเมนต์ คอมพ์นี้ถูกระบุว่าเป็นคอมพ์ออคเมนต์ฮีโร่เพราะ {unit} ถือไอเทมสายดาเมจ ({items}): {unit} จะทำดาเมจแบบนี้ได้ก็ต่อเมื่อมีออคเมนต์นี้",
-  "Hero Augment": "ออคเมนต์ฮีโร่"
+  "Hero Augment": "ออคเมนต์ฮีโร่",
+  "Suggested board": "กระดานแนะนำ",
+  "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "จัดจากยูนิตราคาถูกที่พบบ่อยในเกมของคอมพ์นี้ และให้แครี่ถือไอเทมชิ้นแรก Riot บันทึกกระดานเฉพาะตอนจบเกม จึงไม่มีกระดานจริงของสเตจ 2–3",
+  "Suggested plan": "แผนแนะนำ",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "เลเวล ทอง และ HP ใช้แผนทั่วไปของสไตล์การเล่นนี้ ไม่ได้วัดจากเกมของคอมพ์นี้เอง มีเพียงขั้นที่เขียนว่า \"เกมแรงค์ส่วนใหญ่ของคอมพ์นี้จบที่เลเวลนี้\" ที่นับจากเกมจริง",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "เลเวล ทอง และ HP ใช้แผนทั่วไปของสไตล์การเล่นนี้ ไม่ได้วัดจากเกมของคอมพ์นี้เอง"
 };

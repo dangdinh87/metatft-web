@@ -42,7 +42,7 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { TftSelect, type TftSelectOption } from '../primitives/TftSelect';
 import type { DetailPageCommonProps } from './detailTypes';
 import { findCompOrMergeHome } from '../../lib/comp-merge-home';
-import { placeColor, EstimatedTag, PlaceBars, SectionHead, StatBlock } from './detail-ui';
+import { placeColor, PlaceBars, SectionHead, StatBlock, SuggestedTag } from './detail-ui';
 import { DifficultyBadge, PlaystyleBadge } from '../comps/comp-badges';
 import { PatchTrendChip } from '../comps/comp-signals-ui';
 import { hasObservedSample } from '../../lib/observed-stats';
@@ -959,7 +959,15 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                       { value: 'final', label: tx('Final', 'Cuối game') },
                     ]}
                   />
-                  {stageTab !== 'final' && <EstimatedTag lang={lang} />}
+                  {stageTab !== 'final' && (
+                    <SuggestedTag
+                      title={tx('Suggested board', 'Bàn gợi ý')}
+                      text={tx(
+                        "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.",
+                        'Ráp từ các tướng rẻ hay gặp trong ván của đội, chủ lực cầm món đầu tiên. Riot chỉ ghi bàn cờ lúc hết ván nên không có bàn thật ở vòng 2–3.'
+                      )}
+                    />
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 text-[12px] text-[#F5A623]">
@@ -1053,7 +1061,26 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
               <div className="space-y-6">
                 {/* Leveling plan as a short stage timeline; the action text sits in each tile's hint */}
                 <div>
-                  <SectionHead lang={lang} title={tx('Leveling plan', 'Lộ trình lên cấp')} estimated />
+                  <SectionHead
+                    lang={lang}
+                    title={tx('Leveling plan', 'Lộ trình lên cấp')}
+                    tag={
+                      <SuggestedTag
+                        title={tx('Suggested plan', 'Lộ trình gợi ý')}
+                        text={
+                          comp && getLevelSteps(comp).some((s) => s.fromData)
+                            ? tx(
+                                'Levels, gold and HP follow the usual plan for this playstyle, not this comp\'s own games. Only the step marked "Most ranked games of this comp end at this level" is counted from real games.',
+                                'Mốc cấp, vàng và máu theo lộ trình chung của lối chơi này, không đo từ ván của riêng đội. Chỉ ô ghi "Đa số trận rank của đội hình kết thúc ở cấp này" là đếm từ trận thật.'
+                              )
+                            : tx(
+                                'Levels, gold and HP follow the usual plan for this playstyle, not this comp\'s own games.',
+                                'Mốc cấp, vàng và máu theo lộ trình chung của lối chơi này, không đo từ ván của riêng đội.'
+                              )
+                        }
+                      />
+                    }
+                  />
                   <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))]">
                     {checkpoints.map((cp) => (
                       <HintTooltip

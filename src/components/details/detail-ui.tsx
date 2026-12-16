@@ -4,6 +4,7 @@ import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath, type EntityHub } from '../../lib/seo/site-routes';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
+import { HintTooltip } from '../common/TftTooltip';
 
 /**
  * Shared building blocks for the five detail pages (champion, comp, item, trait, augment).
@@ -26,29 +27,35 @@ export const placeColor = getPlaceTextColor;
 /** Delta color: green places higher, red places lower, grey when flat. */
 export const deltaColor = getDeltaTextColor;
 
-/** Muted tag for sections whose numbers are modeled rather than sampled. */
-export const EstimatedTag: React.FC<{ lang: Language; title?: string }> = ({ title }) => (
-  <span
-    title={title ?? tx('Partly estimated, not sampled directly', 'Một phần là ước tính, không đo trực tiếp')}
-    className="text-[11px] font-normal text-[#848B98] whitespace-nowrap cursor-help underline decoration-dotted decoration-white/20 underline-offset-2"
-  >
-    {tx('Estimated', 'Ước tính')}
-  </span>
+/**
+ * Muted "Gợi ý" tag for a block built by rule rather than read from games, with a tooltip saying what is made up
+ * and what is real (owner 16/12/2026 "ko hiểu": the old "Ước tính" said only "partly estimated, not measured").
+ */
+export const SuggestedTag: React.FC<{ title: string; text: string }> = ({ title, text }) => (
+  <HintTooltip title={title} text={text} className="inline-flex">
+    <span
+      tabIndex={0}
+      className="text-[11px] font-normal text-[#848B98] whitespace-nowrap cursor-help underline decoration-dotted decoration-white/20 underline-offset-2"
+    >
+      {tx('Suggested', 'Gợi ý')}
+    </span>
+  </HintTooltip>
 );
 
 /** 13px title, optional 11px muted subtitle, optional right-side slot. */
 export const SectionHead: React.FC<{
   title: React.ReactNode;
   sub?: React.ReactNode;
-  estimated?: boolean;
+  /** Beside the title, e.g. a SuggestedTag */
+  tag?: React.ReactNode;
   lang: Language;
   right?: React.ReactNode;
-}> = ({ title, sub, estimated, lang, right }) => (
+}> = ({ title, sub, tag, right }) => (
   <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[13px] font-semibold text-[#F3F4F6] leading-tight">{title}</h2>
-        {estimated && <EstimatedTag lang={lang} />}
+        {tag}
       </div>
       {sub && <p className="mt-0.5 text-[11px] leading-snug text-[#8B919C]">{sub}</p>}
     </div>
@@ -60,14 +67,14 @@ export const SectionHead: React.FC<{
 export const Panel: React.FC<{
   title: React.ReactNode;
   subtitle?: React.ReactNode;
-  estimated?: boolean;
+  tag?: React.ReactNode;
   lang: Language;
   right?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ title, subtitle, estimated, lang, right, children }) => (
+}> = ({ title, subtitle, tag, lang, right, children }) => (
   <section className={SECTION}>
     <div className="mb-3">
-      <SectionHead title={title} sub={subtitle} estimated={estimated} lang={lang} right={right} />
+      <SectionHead title={title} sub={subtitle} tag={tag} lang={lang} right={right} />
     </div>
     {children}
   </section>

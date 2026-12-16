@@ -2019,5 +2019,10 @@ export const PHRASEBOOK: Record<string, string> = {
   "Patch {prev}: {a} → {cur}: {b}.": "パッチ{prev}: {a} → {cur}: {b}。",
   "Hero Augment: {name}": "ヒーローオーグメント: {name}",
   "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Riotの試合データにはオーグメントが記録されません。{unit}が攻撃アイテム（{items}）を持っているため、ヒーローオーグメント構成と判断しています。{unit}はこのオーグメントがあって初めてこのようにダメージを出します。",
-  "Hero Augment": "ヒーローオーグメント"
+  "Hero Augment": "ヒーローオーグメント",
+  "Suggested board": "おすすめ盤面",
+  "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "この構成の試合でよく見る低コストユニットで組み、キャリーに最初のアイテムを持たせています。Riotはゲーム終了時の盤面しか記録しないため、ステージ2–3の実際の盤面はありません。",
+  "Suggested plan": "おすすめプラン",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "レベル・ゴールド・HPはこのプレイスタイルの一般的なプランで、この構成の試合から測ったものではありません。「この構成のランク戦の多くはこのレベルで終わります」と書かれたステップだけが実際の試合から集計した値です。",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "レベル・ゴールド・HPはこのプレイスタイルの一般的なプランで、この構成の試合から測ったものではありません。"
 };

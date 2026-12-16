@@ -2019,5 +2019,10 @@ export const PHRASEBOOK: Record<string, string> = {
   "Patch {prev}: {a} → {cur}: {b}.": "Patch {prev}: {a} → {cur}: {b}.",
   "Hero Augment: {name}": "Augment Hero: {name}",
   "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Data pertandingan Riot tidak mencatat augment. Komposisi ini dibaca sebagai komposisi Augment Hero karena {unit} memegang item damage ({items}): {unit} hanya memberi damage seperti itu dengan augment ini.",
-  "Hero Augment": "Augment Hero"
+  "Hero Augment": "Augment Hero",
+  "Suggested board": "Papan saran",
+  "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "Disusun dari unit murah yang sering muncul di game comp ini, dengan item pertama carry. Riot hanya mencatat papan di akhir game, jadi tidak ada papan asli stage 2–3.",
+  "Suggested plan": "Rencana saran",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "Level, gold, dan HP mengikuti rencana umum gaya main ini, bukan dari game comp ini sendiri. Hanya langkah bertanda \"Sebagian besar game ranked comp ini berakhir di level ini\" yang dihitung dari game asli.",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "Level, gold, dan HP mengikuti rencana umum gaya main ini, bukan dari game comp ini sendiri."
 };

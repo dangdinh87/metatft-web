@@ -2019,5 +2019,10 @@ export const PHRASEBOOK: Record<string, string> = {
   "Patch {prev}: {a} → {cur}: {b}.": "패치 {prev}: {a} → {cur}: {b}.",
   "Hero Augment: {name}": "영웅 증강: {name}",
   "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "라이엇 매치 데이터에는 증강이 기록되지 않습니다. {unit}이(가) 공격 아이템({items})을 들고 있어 영웅 증강 덱으로 판단했습니다: {unit}은(는) 이 증강이 있어야 이런 피해를 줍니다.",
-  "Hero Augment": "영웅 증강"
+  "Hero Augment": "영웅 증강",
+  "Suggested board": "추천 배치",
+  "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "이 덱의 게임에서 자주 보이는 저코스트 유닛으로 구성하고 캐리에게 첫 아이템을 줬습니다. Riot은 게임이 끝날 때의 배치만 기록하므로 2–3 스테이지의 실제 배치는 없습니다.",
+  "Suggested plan": "추천 플랜",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "레벨, 골드, 체력은 이 플레이 스타일의 일반적인 플랜을 따르며 이 덱의 게임에서 측정한 값이 아닙니다. \"이 덱의 랭크 게임 대부분이 이 레벨에서 끝납니다\"라고 표시된 단계만 실제 게임에서 집계했습니다.",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "레벨, 골드, 체력은 이 플레이 스타일의 일반적인 플랜을 따르며 이 덱의 게임에서 측정한 값이 아닙니다."
 };

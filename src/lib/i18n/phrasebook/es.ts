@@ -2019,5 +2019,10 @@ export const PHRASEBOOK: Record<string, string> = {
   "Patch {prev}: {a} → {cur}: {b}.": "Parche {prev}: {a} → {cur}: {b}.",
   "Hero Augment: {name}": "Aumento de héroe: {name}",
   "Riot's match data does not record augments. This comp is read as a Hero Augment comp because {unit} holds damage items ({items}): {unit} only deals damage like that with this augment.": "Los datos de partida de Riot no registran aumentos. Esta composición se lee como de Aumento de héroe porque {unit} lleva objetos de daño ({items}): {unit} solo hace ese daño con este aumento.",
-  "Hero Augment": "Aumento de héroe"
+  "Hero Augment": "Aumento de héroe",
+  "Suggested board": "Tablero sugerido",
+  "Put together from cheap units often seen in this comp's games, with the carry's first item. Riot only records the board at the end of a game, so there is no real stage 2–3 board.": "Armado con unidades baratas que aparecen a menudo en las partidas de esta comp, con el primer objeto del carry. Riot solo registra el tablero al final de la partida, así que no hay tablero real de las etapas 2–3.",
+  "Suggested plan": "Plan sugerido",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games. Only the step marked \"Most ranked games of this comp end at this level\" is counted from real games.": "Los niveles, el oro y la vida siguen el plan habitual de este estilo de juego, no las partidas de esta comp. Solo el paso marcado \"La mayoría de las partidas clasificatorias de esta comp termina en este nivel\" se cuenta de partidas reales.",
+  "Levels, gold and HP follow the usual plan for this playstyle, not this comp's own games.": "Los niveles, el oro y la vida siguen el plan habitual de este estilo de juego, no las partidas de esta comp."
 };
