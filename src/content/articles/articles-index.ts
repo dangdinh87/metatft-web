@@ -12,6 +12,23 @@ const RIOT_NEWS = 'https://teamfighttactics.leagueoflegends.com/vi-vn/news';
 
 const ENTRIES: ArticleMeta[] = [
   {
+    slug: 'ban-cap-nhat-dtcl-19-2',
+    title: 'Bản cập nhật ĐTCL 19.2: giảm Gragas, Jax, Seraphine, tướng 5 vàng 3 sao dọn sàn',
+    description:
+      'Tóm tắt ĐTCL 19.2: giảm Gragas, Jax, Seraphine, Akali K/DA; tướng 5 vàng 3 sao lên 8.000 sát thương; buff Pháp Sư, Heartsteel, True Damage, Jazz làm lại.',
+    category: 'patch',
+    publishedAt: '2026-12-16',
+    coversDate: '2026-12-15',
+    cover: '/art/news/ban-cap-nhat-dtcl-19-2.webp',
+    coverLabel: 'Cập nhật ĐTCL 19.2',
+    patch: '19.2',
+    tags: ['ĐTCL 19.2', 'Mùa 19', 'Nhạc Hội Muôn Màu', 'cân bằng', 'Nâng Cấp', 'Trang bị'],
+    sources: [
+      { title: 'Đấu Trường Chân Lý - Bản Cập Nhật 19.2 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-19-2/` },
+      { title: 'Teamfight Tactics patch 19.2 (Riot Games, tiếng Anh)', url: 'https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/' },
+    ],
+  },
+  {
     slug: 'ban-cap-nhat-dtcl-19-1',
     title: 'Bản cập nhật ĐTCL 19.1: ra mắt Mùa 19, luật mở khóa và làm lại trang bị',
     description:
@@ -226,6 +243,7 @@ const ENTRIES: ArticleMeta[] = [
 
 /** Bodies load on demand (separate chunks in the browser, inlined in the Worker bundle). */
 const BODY_LOADERS: Record<string, () => Promise<{ default: string }>> = {
+  'ban-cap-nhat-dtcl-19-2': () => import('./posts/ban-cap-nhat-dtcl-19-2'),
   'ban-cap-nhat-dtcl-19-1': () => import('./posts/ban-cap-nhat-dtcl-19-1'),
   'dtcl-mua-19-nhac-hoi-muon-mau': () => import('./posts/dtcl-mua-19-nhac-hoi-muon-mau'),
   'cach-doc-tier-list-doi-hinh-dtcl': () => import('./posts/cach-doc-tier-list-doi-hinh-dtcl'),
