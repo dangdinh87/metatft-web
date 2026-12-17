@@ -17,6 +17,7 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { compNamedUnits, placeVariant, sortUnitsCarryFirst, traitLine } from '../comps/comp-detail-data';
 import { SectionHead } from './detail-ui';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
+import { buildRerollBoard, rerollLevelOf } from '../comps/comp-stage-boards';
 
 const CARD = 'rounded-[10px] bg-[#181B22] p-4';
 const WELL = 'rounded-[8px] bg-[#111318]';
@@ -32,10 +33,24 @@ export const CompLevelBoardsSection: React.FC<{
   const mostPlayed = useMemo(() => [...levels].sort((a, b) => b.share - a.share)[0]?.level, [levels]);
   const [picked, setPicked] = useState<number | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const level = picked !== null && levels.some((l) => l.level === picked) ? picked : mostPlayed;
+  // A reroll comp whose reroll level has no real boards (Beach Pop Ashe "Cấp 6 → 8", owner 17/12/2026: "reroll lv6
+  // mà ko có mốc lv6 để xem là sao ?"): a "Gợi ý" tab for that level, the same board as the drawer's
+  const rerollLevel = rerollLevelOf(comp);
+  const rerollBoard = useMemo(
+    () => (rerollLevel !== null && !comp.offbeat ? buildRerollBoard(comp, rerollLevel) : []),
+    [comp, rerollLevel]
+  );
+  const showReroll = rerollLevel !== null && rerollBoard.length >= 3 && !levels.some((l) => l.level === rerollLevel);
+  const level =
+    picked !== null && (levels.some((l) => l.level === picked) || (showReroll && picked === rerollLevel)) ? picked : mostPlayed;
+  const isSuggested = showReroll && level === rerollLevel;
   const stat = levels.find((l) => l.level === level);
 
   const boards = useMemo(() => {
+    if (isSuggested) {
+      const units = sortUnitsCarryFirst(rerollBoard, carryId);
+      return [{ key: 'reroll', units, traits: traitLine(units, en), swapIn: '', share: null as number | null }];
+    }
     if (!stat) return [];
     // A lineup swapping in 4+ units is another comp that landed in this cluster: not a variant of this one.
     // Most played first, with the units the comp is named after (P2-5); "+ added" is against the first shown
@@ -52,12 +67,17 @@ export const CompLevelBoardsSection: React.FC<{
         units,
         traits: traitLine(units, en),
         swapIn,
-        share: v.share ?? (v.games / Math.max(1, stat.games)) * stat.share,
+        share: (v.share ?? (v.games / Math.max(1, stat.games)) * stat.share) as number | null,
       };
     });
-  }, [comp, stat, carryId, en, locName]);
+  }, [comp, stat, carryId, en, locName, isSuggested, rerollBoard]);
 
-  if (levels.length === 0 || !stat) return null;
+  if ((levels.length === 0 || !stat) && !isSuggested) return null;
+  const shownLevel = level ?? 0;
+  const tabs = [
+    ...(showReroll && rerollLevel !== null ? [{ level: rerollLevel, share: null as number | null }] : []),
+    ...levels.map((l) => ({ level: l.level, share: l.share as number | null })),
+  ].sort((a, b) => a.level - b.level);
 
   const copy = async (key: string, units: BoardUnit[]) => {
     if (!(await copyText(encodeRiotTeamCode(units)))) return;
@@ -82,12 +102,14 @@ export const CompLevelBoardsSection: React.FC<{
           ariaLabel={tx('Level', 'Cấp')}
           value={String(level)}
           onChange={(v) => setPicked(Number(v))}
-          options={levels.map((l) => ({
+          options={tabs.map((l) => ({
             value: String(l.level),
             label: (
               <span className="inline-flex items-baseline gap-1.5">
                 <span>{tx('Lv {lv}', 'Cấp {lv}', { lv: l.level })}</span>
-                <span className="font-mono-num text-[12px] font-normal text-[#8B919C]">{Math.round(l.share)}%</span>
+                <span className="font-mono-num text-[12px] font-normal text-[#9CA3AF]">
+                  {l.share === null ? tx('Suggestion', 'Gợi ý') : `${Math.round(l.share)}%`}
+                </span>
               </span>
             ),
           }))}
@@ -95,10 +117,15 @@ export const CompLevelBoardsSection: React.FC<{
       </div>
       <p className="mt-2 text-[12px] text-[#8B919C]">
         {/* No avg place by level (15/12/2026): the players who went out at a level, not advice to stop there */}
-        {tx('{share}% of games end at level {level}', '{share}% trận dừng ở Cấp {level}', {
-          share: Math.round(stat.share),
-          level: stat.level,
-        })}
+        {isSuggested || !stat
+          ? tx(
+              "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.",
+              'Bàn gợi ý lúc reroll: các tướng lên 3 sao của đội, thêm tướng cầm đồ và tướng rẻ trong đội cho đủ ô, giữ vị trí như bàn cuối.'
+            )
+          : tx('{share}% of games end at level {level}', '{share}% trận dừng ở Cấp {level}', {
+              share: Math.round(stat.share),
+              level: stat.level,
+            })}
       </p>
 
       {boards.length === 0 ? (
@@ -119,9 +146,9 @@ export const CompLevelBoardsSection: React.FC<{
                     left 3 units per line on a phone). */}
                 <div className="flex items-center justify-between gap-2">
                   <span className="whitespace-nowrap font-mono-num text-[13px] font-semibold text-[#E5E7EB]">
-                    {tx('{share}% games', '{share}% trận', {
-                      share: b.share < 1 ? '<1' : Math.round(b.share),
-                    })}
+                    {b.share === null
+                      ? tx('Suggested board', 'Bàn gợi ý')
+                      : tx('{share}% games', '{share}% trận', { share: b.share < 1 ? '<1' : Math.round(b.share) })}
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
                     <button
@@ -137,7 +164,7 @@ export const CompLevelBoardsSection: React.FC<{
                     </button>
                     <button
                       type="button"
-                      onClick={() => onOpenInBuilder(b.units, `${comp.name} · ${tx('Lv {lv}', 'Cấp {lv}', { lv: stat.level })}`)}
+                      onClick={() => onOpenInBuilder(b.units, `${comp.name} · ${tx('Lv {lv}', 'Cấp {lv}', { lv: shownLevel })}`)}
                       className="h-7 cursor-pointer rounded-[6px] bg-[#1F222B] px-2.5 text-[12px] font-semibold text-[#E5E7EB] hover:bg-[#262A34]"
                     >
                       {tx('Builder', 'Xếp bài')}
