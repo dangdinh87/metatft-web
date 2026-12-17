@@ -12,6 +12,7 @@ import { buildCarouselSlots } from './comp-carousel-priority';
 import { getLevelTimings } from './comp-detail-data';
 import { buildOpenerBoard, buildRerollBoard, rerollLevelOf } from './comp-stage-boards';
 import { observedLevels } from './level-tab-stats';
+import { MUST_FIELD_SHARE } from '../../lib/clustering/lineup-presence-align';
 
 export type CompSection =
   | 'early-game'
@@ -20,7 +21,8 @@ export type CompSection =
   | 'item-holders'
   | 'carousel'
   | 'leveling'
-  | 'board';
+  | 'board'
+  | 'board-presence';
 
 /** The level a comp aims for: Fast 9 → 9, everything else levels to 8 at least (its final board otherwise). */
 export function targetLevelOf(comp: MetaComp): number {
@@ -51,5 +53,10 @@ export function missingCompSections(comp: MetaComp): CompSection[] {
 
   const hexes = new Set(comp.units.map((u) => `${u.row}-${u.col}`));
   if (comp.units.length < 6 || hexes.size !== comp.units.length) missing.push('board');
+
+  // The main board fields who players field: no unit on half the finished boards left off (True Damage Amumu, 17/12)
+  const onBoard = new Set(comp.units.map((u) => u.champId));
+  const presence = [...(comp.coreUnits ?? []), ...(comp.flexUnits ?? [])];
+  if (!comp.curated && presence.some((u) => u.share >= MUST_FIELD_SHARE && !onBoard.has(u.champId))) missing.push('board-presence');
   return missing;
 }

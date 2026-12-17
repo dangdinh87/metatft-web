@@ -109,6 +109,7 @@ import { chooseReadWindow, readAggregateCounts, readWeightedCompStats } from '..
 import { readCompDetailTotals } from '../stats/comp-day-details';
 import { detailBlocksFromTotals, DETAIL_MIN_BOARDS, type DetailBlocks } from './comp-detail-blocks';
 import { GLOBAL_POOL_MAX_AGE_MS, globalDetailPool, pooledDetailFor } from './global-detail-pool';
+import { alignLineupWithPresence } from './lineup-presence-align';
 import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
@@ -1431,6 +1432,9 @@ export async function rebuildRegionAnalytics(
     mergedComps[i] = { ...c, ...detailBlocksFromTotals(t) };
   }
 
+  // Last step on the lineup, after the detail blocks: a unit on half the finished boards is on the main board
+  for (let i = 0; i < mergedComps.length; i++) mergedComps[i] = alignLineupWithPresence(mergedComps[i]);
+
   // Clusters behind each comp, stored so a free rank pick can re-read the same totals (applyRankSetHeadline)
   const clustersOf = new Map<string, string[]>();
   for (const [cluster, compId] of compOfCluster) clustersOf.set(compId, [...(clustersOf.get(compId) ?? []), cluster]);
@@ -1713,7 +1717,8 @@ async function loadClusteredMetaComps(
         const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
         if (HIDDEN_COMP_IDS.has(parsed.id)) continue; // stored before the owner hid it
         // Owner-picked comps take lineup, tier and text from the bundle, not from a payload stored before an edit
-        comps.push(withCuratedDefinition({ ...parsed, nameEn, subtitleEn }));
+        // The main board fields who players field (lineup-presence-align.ts), also on payloads stored before that pass
+        comps.push(alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn })));
       } catch {
         // skip corrupted
       }
