@@ -208,3 +208,28 @@ test('a clash is never told apart by an itemless tank: no built-up second champi
   );
   assert.deepEqual(kept.map((c) => c.name), ['Cổ Phong Xayah Galio', 'Cổ Phong Xayah Leona']);
 });
+
+test('the name leads with a unit that carries on the shown board, not one with more builds sitting bare (Heartsteel Ahri GLOBAL 17/12)', () => {
+  const DMG = ['TFT_Item_InfinityEdge', 'TFT_Item_GuinsoosRageblade', 'TFT_Item_LastWhisper'];
+  const AP = ['TFT_Item_JeweledGauntlet', 'TFT_Item_SpearOfShojin', 'TFT_Item_Morellonomicon'];
+  const u = (c: string, items: string[] = []) => ({ champId: idOf(c), stars: 2, items, row: 0, col: 0 });
+  const heartsteel = {
+    id: 's19-heartsteel19-aphelios19',
+    name: 'Heartsteel Aphelios',
+    nameEn: 'Heartsteel Aphelios',
+    // Ahri: most carry builds over all games, but on half the boards and itemless on the shown one
+    units: [u('Ahri'), u('Alune', AP), u('Aphelios', DMG), u('Yone', DMG)],
+    bisDeltas: {
+      [idOf('Ahri')]: [build(AP, 276)],
+      [idOf('Alune')]: [build(AP, 158)],
+      [idOf('Aphelios')]: [build(DMG, 120)],
+      [idOf('Yone')]: [build(DMG, 63)],
+    },
+  } as unknown as MetaComp;
+  assert.equal(headlineCarryId(heartsteel), idOf('Aphelios'));
+  // Named after a bare unit: the built-up carry with the most builds takes the name
+  assert.equal(headlineCarryId({ ...heartsteel, name: 'Heartsteel Ahri', nameEn: 'Heartsteel Ahri' } as MetaComp), idOf('Alune'));
+  // Nobody built up on the shown board: every ranked unit counts, as before
+  const bare = { ...heartsteel, units: heartsteel.units.map((x) => ({ ...x, items: [] })) } as unknown as MetaComp;
+  assert.equal(headlineCarryId(bare), idOf('Ahri'));
+});

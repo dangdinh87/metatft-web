@@ -95,7 +95,15 @@ const RENAME_MIN_RATIO = 2;
  * Undefined = not enough evidence: the name decides.
  */
 export function headlineCarryId(comp: Pick<MetaComp, 'name' | 'nameEn' | 'units' | 'bisDeltas'>): string | undefined {
-  const ranked = rankCarries(comp);
+  // Only a unit that carries on the SHOWN lineup (3★ or ≥ 2 items) may lead the name, so the name matches the
+  // board players read. "Heartsteel Ahri" GLOBAL 17/12/2026: Ahri had the most carry builds over all games (276)
+  // but sat on 54% of the boards and held nothing on the shown one, where Alune, Yone and Aphelios hold the items.
+  // No built-up unit with carry evidence → every ranked unit, as before.
+  const shown = new Set(
+    (comp.units ?? []).filter((u) => u.stars === 3 || (u.items?.length ?? 0) >= 2).map((u) => u.champId)
+  );
+  const all = rankCarries(comp);
+  const ranked = all.some((u) => shown.has(u.champId)) ? all.filter((u) => shown.has(u.champId)) : all;
   const top = ranked[0]?.champId;
   if (!top) return undefined;
   const evidence = new Set(ranked.map((u) => u.champId));
