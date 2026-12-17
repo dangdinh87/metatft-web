@@ -74,6 +74,8 @@ function autoPositionStageUnits(specs: Array<{ champId: string; stars: 1 | 2 | 3
 
 /** Most units on the opener: a level-5 board. */
 const OPENER_MAX_UNITS = 5;
+/** Fewest units on an opener: a level-4 board. */
+const OPENER_MIN_UNITS = 4;
 
 /**
  * Opener (stage 2, level 4–5): the comp's cheapest early units, then its cheap final-board units, never above
@@ -99,6 +101,20 @@ export function buildOpenerBoard(comp: MetaComp): BoardUnit[] {
   for (const u of cheapFromFinal) {
     if (ids.length >= OPENER_MAX_UNITS) break;
     if (!ids.includes(u.champId)) ids.push(u.champId);
+  }
+  // Fewer than OPENER_MIN_UNITS cheap units in the comp (a reroll of a locked 1-cost, a board of 4-costs): fill with
+  // 1–2 gold units that share the comp's traits, so every comp has an opener (owner 17/12/2026: "khi tạo ra 1 comp
+  // thì phải đầy đủ các thông tin"). Most shared traits first, then cheapest.
+  if (ids.length < OPENER_MIN_UNITS) {
+    const compTraits = new Set(comp.units.flatMap((u) => champById.get(u.champId)?.traits ?? []));
+    const shared = (c: { traits: string[] }) => c.traits.filter((t) => compTraits.has(t)).length;
+    const fillers = [...champById.values()]
+      .filter((c) => c.cost <= 2 && fitsOpener(c.apiName) && !ids.includes(c.apiName) && shared(c) > 0)
+      .sort((a, b) => shared(b) - shared(a) || a.cost - b.cost || a.apiName.localeCompare(b.apiName));
+    for (const c of fillers) {
+      if (ids.length >= OPENER_MIN_UNITS) break;
+      ids.push(c.apiName);
+    }
   }
   const opener = ids.slice(0, OPENER_MAX_UNITS);
 

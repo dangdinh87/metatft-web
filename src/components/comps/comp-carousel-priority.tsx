@@ -21,7 +21,7 @@ interface CarouselSlot {
   buildsInto: TftItem[];
 }
 
-function buildCarouselSlots(comp: MetaComp): CarouselSlot[] {
+export function buildCarouselSlots(comp: MetaComp): CarouselSlot[] {
   const slots: CarouselSlot[] = [];
   for (const raw of compCarouselPriority(comp)) {
     const normId = resolveCanonicalItemId(raw);
