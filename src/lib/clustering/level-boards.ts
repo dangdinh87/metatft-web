@@ -16,6 +16,13 @@ export interface LevelBoardVariant {
   /** % of the comp's analysed boards with exactly this lineup (same sample as `games`; the comp's
    *  gamesSampled is the recency-weighted total of the whole set, a different, larger base) */
   share?: number;
+  /**
+   * No lineup repeats MIN_VARIANT_GAMES times at this level (late levels: almost every level-10 board differs), so
+   * this is the level's typical board instead: the units most of its boards field, as many as a board there holds.
+   * Without it the level had no lineup and its tab showed the comp's 8-unit main board as "Cấp 10" (Phi Thường
+   * Malzahar Garen 18/12/2026, owner: "level 10 rồi mà").
+   */
+  typical?: boolean;
 }
 
 export interface LevelBoardStat {
@@ -110,7 +117,7 @@ export function computeLevelBoards(
       if (named && picked.length < MAX_VARIANTS_PER_LEVEL) picked.push(named);
       else if (named) picked[picked.length - 1] = named;
     }
-    const variants = picked
+    const variants: LevelBoardVariant[] = picked
       .map((l) => {
         const units = [...l.units].sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0) || a.localeCompare(b));
         return {
@@ -122,6 +129,21 @@ export function computeLevelBoards(
         };
       })
       .sort((a, b) => b.games - a.games);
+    if (variants.length === 0 && list.length >= MIN_VARIANT_GAMES) {
+      const typical = typicalBoard(list, freq, namedUnits);
+      if (typical.length > 0) {
+        const stars = new Map<string, number[]>();
+        for (const b of list) for (const u of b.units) if (!u.isSummon) stars.set(u.champId, [...(stars.get(u.champId) ?? []), u.stars]);
+        variants.push({
+          units: typical,
+          stars: typical.map((id) => modeStar(stars.get(id) ?? [])),
+          games: list.length,
+          avgPlace: round2(avg(list.map((b) => b.placement))),
+          share: round1(share),
+          typical: true,
+        });
+      }
+    }
 
     out.push({
       level,
@@ -132,6 +154,26 @@ export function computeLevelBoards(
     });
   }
   return out.sort((a, b) => a.level - b.level);
+}
+
+/**
+ * A level's typical board when no exact lineup repeats: the median board size at that level, filled with the units
+ * fielded most often there (most played first). A named unit seen at this level takes the last slot if it missed.
+ */
+function typicalBoard(
+  list: ReadonlyArray<LevelBoardInput>,
+  freq: ReadonlyMap<string, number>,
+  namedUnits: ReadonlySet<string>
+): string[] {
+  const sizes = list.map((b) => new Set(b.units.filter((u) => !u.isSummon).map((u) => u.champId)).size).sort((a, b) => a - b);
+  const size = sizes[Math.floor(sizes.length / 2)] ?? 0;
+  const ranked = [...freq.keys()].sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0) || a.localeCompare(b));
+  const units = ranked.slice(0, size);
+  for (const id of namedUnits) {
+    if (units.includes(id) || !freq.has(id) || units.length === 0) continue;
+    units[units.length - 1] = id;
+  }
+  return units;
 }
 
 function avg(xs: number[]): number {

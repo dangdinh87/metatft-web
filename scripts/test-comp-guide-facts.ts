@@ -206,3 +206,24 @@ test('a level whose most played lineups all lack the named unit still shows the 
   assert.deepEqual(lv8.variants.map((v) => v.games), [50, 20]);
   assert.ok(namedShare(sameCompVariants(lv8.variants, ['Kayle']), ['Kayle']) >= 0.8);
 });
+
+test('a late level where no lineup repeats gets its typical board, as many units as boards there hold (Lv 10, 18/12)', () => {
+  const core = ['Malzahar', 'Alune', 'DrMundo', 'Leona', 'KSante', 'Garen', 'Ekko', 'BaronNashor'];
+  const extras = ['Ahri', 'Nidalee', 'Rakan', 'Braum', 'Lux', 'Neeko', 'Amumu', 'Viego', 'Sona'];
+  // 9 level-10 boards, each the core + two different extras: no exact lineup twice
+  const boards = Array.from({ length: 9 }, (_, i) => ({
+    level: 10,
+    placement: 1 + (i % 3),
+    units: [...core, extras[i], extras[(i + 1) % 9]].map((champId) => ({ champId, stars: 2 })),
+  }));
+  const lv10 = computeLevelBoards(boards, new Set(['Malzahar'])).find((l) => l.level === 10)!;
+  assert.equal(lv10.variants.length, 1);
+  const v = lv10.variants[0];
+  assert.equal(v.typical, true);
+  assert.equal(v.units.length, 10);
+  for (const id of core) assert.ok(v.units.includes(id), id);
+  assert.equal(v.games, 9);
+  // a level whose lineups do repeat keeps its real variants, no typical board
+  const lv9 = computeLevelBoards(kayleBoards()).find((l) => l.level === 9)!;
+  assert.ok(lv9.variants.every((x) => !x.typical));
+});
