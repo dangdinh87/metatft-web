@@ -6,7 +6,11 @@
  */
 import type { LevelBoardStat } from '../../lib/clustering/level-boards';
 
-/** Levels with observed boards, low to high */
+/**
+ * Levels with observed boards, low to high. A level with games but no lineup of its own (too few boards to list one)
+ * gets no tab: the tab then fell back to the comp's main board, so "Cấp 10 · 9% trận" showed an 8-unit board
+ * (Phi Thường Malzahar Garen 18/12/2026).
+ */
 export function observedLevels(levelBoards: readonly LevelBoardStat[] | undefined): LevelBoardStat[] {
-  return [...(levelBoards ?? [])].filter((l) => l.games > 0).sort((a, b) => a.level - b.level);
+  return [...(levelBoards ?? [])].filter((l) => l.games > 0 && (l.variants?.length ?? 0) > 0).sort((a, b) => a.level - b.level);
 }

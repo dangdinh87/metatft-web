@@ -26,7 +26,7 @@ test('the checks do catch a missing section', () => {
   assert.ok(miss.includes('early-game'), miss.join(','));
   assert.ok(miss.includes('reroll-level'), miss.join(','));
   // Real levels that stop short of the level it aims for
-  const short = { ...base, playstyle: 'Fast 9' as const, levelBoards: [{ level: 7, games: 50, share: 100, variants: [] }] };
+  const short = { ...base, playstyle: 'Fast 9' as const, levelBoards: [{ level: 7, games: 50, share: 100, variants: [{ units: ['DA_Ahri19'], stars: [2], games: 50, avgPlace: 4, share: 100 }] }] };
   assert.ok(missingCompSections(short as unknown as MetaComp).includes('target-level'));
   // Two units on one hex
   const clash = { ...base, units: base.units.map((u) => ({ ...u, row: 0, col: 0 })) };

@@ -262,17 +262,21 @@ export function planLevelSteps(
   if (endLevel === null || steps.length === 0) return steps;
   const top = Math.max(...steps.flatMap((s) => s.levels));
   if (endLevel <= top) return steps;
-  const last = steps[steps.length - 1].stage;
-  const t = covering(endLevel);
-  const stage = t && stageKey(t.stage) > stageKey(last) ? t.stage : nextStage(last);
-  steps.push({
-    stage,
-    levels: [endLevel],
-    gold: t?.gold ?? '',
-    hp: t?.hp ?? '',
-    action: t?.action ?? fallbackAction(endLevel),
-    fromData: true,
-  });
+  // Every level up to it, not just the end one: a "Fast 8" plan stopping at 7 with most games ending at 9 showed
+  // 7 → 9 with no level 8 step (Phi Thường Malzahar Garen 18/12/2026, owner: "sao phát sinh nhiều lỗi")
+  for (let lv = top + 1; lv <= endLevel; lv++) {
+    const last = steps[steps.length - 1].stage;
+    const t = covering(lv);
+    const stage = t && stageKey(t.stage) > stageKey(last) ? t.stage : nextStage(last);
+    steps.push({
+      stage,
+      levels: [lv],
+      gold: t?.gold ?? '',
+      hp: t?.hp ?? '',
+      action: t?.action ?? fallbackAction(lv),
+      ...(lv === endLevel ? { fromData: true } : {}),
+    });
+  }
   return steps;
 }
 

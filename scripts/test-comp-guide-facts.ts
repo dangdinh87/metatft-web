@@ -120,6 +120,11 @@ test('level steps: the comp plan borrows template lines by level and reaches the
   // template stage earlier than the plan's last step: the next round instead
   assert.equal(planLevelSteps([{ lv: 6, stage: '4-2' }, { lv: 7, stage: '5-3' }], tpl, 8, String).at(-1)!.stage, '5-4');
   assert.equal(planLevelSteps([{ lv: 6, stage: '4-2' }, { lv: 7, stage: '5-5' }], tpl, 8, String).at(-1)!.stage, '5-6');
+  // plan stops 2 levels short: every level in between gets its template step, only the end one is "from data"
+  const gap = planLevelSteps(plan.slice(0, 3), [...tpl, { stage: '5-5', levels: [9], gold: '40+', hp: '20+', action: 'lv 9' }], 8, String);
+  assert.deepEqual(gap.map((s) => [s.stage, s.levels[0], !!s.fromData]), [
+    ['2-3', 4, false], ['3-2', 5, false], ['4-2', 6, false], ['4-3', 7, false], ['5-2', 8, true],
+  ]);
   // no plan: the template as is
   assert.equal(planLevelSteps([], tpl, null, String).length, 4);
   assert.equal(nextStage('3-7'), '4-1');
