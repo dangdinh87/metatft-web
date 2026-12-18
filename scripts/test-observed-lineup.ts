@@ -4,6 +4,7 @@ import {
   buildObservedLineup,
   medianBoardSize,
   observedUnitItems,
+  fullBuildsOnly,
   observedUnitStars,
   type ObservedUnitStats,
 } from '../src/lib/clustering/observed-lineup';
@@ -59,7 +60,8 @@ test('no boards → template unchanged', () => {
 });
 
 test('items need a real share of the unit\'s boards; stars follow the boards', () => {
-  assert.deepEqual(observedUnitItems(st(100, { a: 24, b: 25, c: 90 })), ['c', 'b']);
+  // c and b pass the share bar; the build is completed with the next most held item, never shown as 2
+  assert.deepEqual(observedUnitItems(st(100, { a: 24, b: 25, c: 90 })), ['c', 'b', 'a']);
   assert.equal(observedUnitStars(st(10, {}, { 3: 4, 2: 6 })), 3);
   assert.equal(observedUnitStars(st(10, {}, { 1: 6, 2: 4 })), 1);
   assert.equal(observedUnitStars(st(10, {}, { 2: 7, 3: 3 })), 2);
@@ -85,8 +87,8 @@ test('item holders show their most common full build; rarely itemized units show
   assert.deepEqual(out.find((u) => u.champId === 'Carry')!.items, ['IE', 'GS', 'LW']);
   // itemized on 20% of its boards: not an item holder
   assert.deepEqual(out.find((u) => u.champId === 'Tank')!.items, []);
-  // holder without a repeated full build: the items it holds often enough
-  assert.deepEqual(out.find((u) => u.champId === 'Support')!.items, ['Shojin', 'Morello']);
+  // holder seen with only two items in total: no full build to show, so none (never a 2-item partial, 18/12/2026)
+  assert.deepEqual(out.find((u) => u.champId === 'Support')!.items, []);
   // a single spare item is not a build: nothing shown
   assert.deepEqual(out.find((u) => u.champId === 'Spare')!.items, []);
 });
@@ -169,4 +171,25 @@ test('at most 4 holders: the named carry and full builds before a 2-item partial
   const out = buildObservedLineup(template, stats, 400, 5, new Set(['Kayle']));
   const holders = out.filter((u) => u.items.length > 0).map((u) => u.champId).sort();
   assert.deepEqual(holders, ['Ahri', 'Kayle', 'Leona', 'Mel']);
+});
+
+test('a holder always shows a full build: 2 core items + the most common third (Graves, 18/12/2026)', () => {
+  // Sterak's + Unstable on most boards, the third item spread over several → each third item < 25%
+  const graves: ObservedUnitStats = {
+    ...st(200, { Sterak: 170, Unstable: 160, Bloodthirster: 40, Titans: 35, Edge: 30 }),
+    itemized: 180,
+    builds: new Map([['Bloodthirster+Sterak+Unstable', 14], ['Sterak+Titans+Unstable', 12], ['Edge+Sterak+Unstable', 10]]),
+  };
+  assert.deepEqual(observedUnitItems(graves), ['Sterak', 'Unstable', 'Bloodthirster']);
+  // No recorded build holds the core: the next most held item completes it
+  assert.deepEqual(observedUnitItems({ ...graves, builds: new Map() }), ['Sterak', 'Unstable', 'Bloodthirster']);
+  // Only two items ever seen: no partial build, no items
+  assert.deepEqual(observedUnitItems({ ...st(50, { Sterak: 40, Unstable: 35 }), itemized: 45 }), []);
+});
+
+test('every served unit: a full build or none, the rest untouched', () => {
+  const units = [{ champId: 'A', items: ['x', 'y', 'z'] }, { champId: 'B', items: ['r'] }, { champId: 'C', items: ['p', 'q'] }, { champId: 'D', items: [] }];
+  assert.deepEqual(fullBuildsOnly(units).map((u) => u.items.length), [3, 0, 0, 0]);
+  const clean = [units[0], units[3]];
+  assert.equal(fullBuildsOnly(clean), clean);
 });

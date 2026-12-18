@@ -47,8 +47,13 @@ export const THREE_STAR_SHARE = 0.4;
 
 /**
  * Items a unit carries in this comp: its most common full 3-item build when that build is a real pattern
- * (≥ 10% of the boards it is itemized on), otherwise up to three items each held on ≥ ITEM_HOLD_SHARE of
- * its boards. A unit that is rarely itemized gets none (see isItemHolder).
+ * (≥ 10% of the boards it is itemized on), otherwise the items each held on ≥ ITEM_HOLD_SHARE of its boards,
+ * completed to a full build. A unit that is rarely itemized gets none (see isItemHolder).
+ *
+ * Always 3 items or none (owner 18/12/2026: "1 là hiện 2 là ko hiện, sao hiện mà đeo 2 đồ là sao ?"): Graves
+ * showed Sterak's + Unstable Concoction alone because his third item varies from game to game, so none of them
+ * reached the share bar. The core items stay; the third comes from the most common full build holding them, else
+ * the next most held item. Too few items seen to fill three → no items.
  */
 export function observedUnitItems(stats: ObservedUnitStats): string[] {
   const itemized = stats.itemized ?? stats.count;
@@ -61,11 +66,19 @@ export function observedUnitItems(stats: ObservedUnitStats): string[] {
   // boards where a placeholder still holds its items) spreads over many 3-item builds, so measured against
   // every board it showed up on, no single item reached the bar and the carry lost its items (08/12/2026)
   const min = Math.max(2, Math.ceil(itemized * ITEM_HOLD_SHARE));
-  return [...stats.items.entries()]
+  const byHeld = (a: string, b: string) => (stats.items.get(b) ?? 0) - (stats.items.get(a) ?? 0) || a.localeCompare(b);
+  const core = [...stats.items.entries()]
     .filter(([, n]) => n >= min)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 3)
-    .map(([id]) => id);
+    .map(([id]) => id)
+    .sort(byHeld)
+    .slice(0, 3);
+  if (core.length === 0 || core.length === 3) return core;
+  const completion = [...(stats.builds ?? new Map<string, number>()).entries()]
+    .filter(([build]) => core.every((id) => build.split('+').includes(id)))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  if (completion) return completion[0].split('+').sort(byHeld);
+  const full = [...core, ...[...stats.items.keys()].filter((id) => !core.includes(id)).sort(byHeld)].slice(0, 3);
+  return full.length === 3 ? full : [];
 }
 
 /** Holds 2+ completed items on ≥ ITEM_HOLDER_SHARE of its boards */
@@ -146,21 +159,44 @@ export function buildObservedLineup(
     used.add(`${spot.row}:${spot.col}`);
     out.push({ champId, row: spot.row, col: spot.col, stars: observedUnitStars(st), items: observedUnitItems(st) });
   }
-  // Items only on the real item holders, at most MAX_ITEM_HOLDERS: the units the comp is named after first,
-  // then full 3-item builds, then the most itemized (a 2-item partial must not push out a named carry)
+  // Template + most-common hexes can still put a filler next to Amumu (Emo: no adjacent allies)
+  return keepLoneUnitsApart(keepItemHolders(out, stats, namedUnits));
+}
+
+/**
+ * Items only on the real item holders, at most MAX_ITEM_HOLDERS: the units the comp is named after first,
+ * then full 3-item builds, then the most itemized. Shared by template comps (buildObservedLineup) and comps
+ * found from boards alone (meta-engine), so both follow one item rule (18/12/2026: discovered comps still
+ * showed 1–2 items, e.g. EDM Bard Vi with a lone Titan's Resolve).
+ */
+export function keepItemHolders<T extends { champId: string; items: string[] }>(
+  units: T[],
+  stats: ReadonlyMap<string, ObservedUnitStats>,
+  namedUnits: ReadonlySet<string> = new Set()
+): T[] {
   const holders = new Set(
-    out
+    units
       // a lone spare item is not a build (the big sites never show one either)
-      .filter((u) => u.items.length >= 2 && isItemHolder(stats.get(u.champId)!))
-      .sort(
-        (a, b) =>
-          Number(namedUnits.has(b.champId)) - Number(namedUnits.has(a.champId)) ||
-          b.items.length - a.items.length ||
-          (stats.get(b.champId)!.itemized ?? 0) - (stats.get(a.champId)!.itemized ?? 0)
-      )
+      .filter((u) => u.items.length >= 2 && stats.has(u.champId) && isItemHolder(stats.get(u.champId)!))
+    .sort(
+      (a, b) =>
+        Number(namedUnits.has(b.champId)) - Number(namedUnits.has(a.champId)) ||
+        b.items.length - a.items.length ||
+        (stats.get(b.champId)!.itemized ?? 0) - (stats.get(a.champId)!.itemized ?? 0)
+    )
       .slice(0, MAX_ITEM_HOLDERS)
       .map((u) => u.champId)
   );
-  // Template + most-common hexes can still put a filler next to Amumu (Emo: no adjacent allies)
-  return keepLoneUnitsApart(out.map((u) => (holders.has(u.champId) ? u : { ...u, items: [] })));
+  return units.map((u) => (holders.has(u.champId) ? u : { ...u, items: [] }));
+}
+
+/**
+ * Last guard on every comp the API serves: a unit shows a full 3-item build or no items (owner 18/12/2026:
+ * "1 là hiện 2 là ko hiện"). observedUnitItems already completes builds; this catches any other path that
+ * still hands out a 1–2 item partial (Beach Pop Graves Aurora with a lone Rapid Firecannon).
+ */
+export function fullBuildsOnly<T extends { items: string[] }>(units: T[]): T[] {
+  return units.some((u) => u.items.length > 0 && u.items.length < 3)
+    ? units.map((u) => (u.items.length > 0 && u.items.length < 3 ? { ...u, items: [] } : u))
+    : units;
 }

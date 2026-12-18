@@ -11,7 +11,7 @@ import {
 } from '../../data/gameData';
 import { boardCarryIds, getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { tierFromAvgPlace } from '../stats/place-tier';
-import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
+import { buildObservedLineup, fullBuildsOnly, keepItemHolders, medianBoardSize, observedUnitItems, type ObservedUnitStats } from './observed-lineup';
 import { observedPlaystyle } from './observed-playstyle';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, dropForeignLevelLineups, type LevelBoardStat } from './level-boards';
@@ -796,6 +796,20 @@ function computeClusterMetricsForBoards(
   // "sao biết ai xài"); thresholds and why bisDeltas can't answer it in item-holders.ts
   const itemDeltas = [...topItemDeltas, ...boostItemDeltas].map((d) => ({ ...d, holders: itemHolders(unitApps, d.itemId, d.games) }));
 
+  // What the boards say about each unit (count, stars, items, full builds, hexes): one shape for both branches
+  const observedStats = (rec: (typeof unitApps extends Map<string, infer R> ? R : never)): ObservedUnitStats => ({
+    count: rec.count,
+    stars: {
+      1: rec.starsMap.get(1)?.length ?? 0,
+      2: rec.starsMap.get(2)?.length ?? 0,
+      3: rec.starsMap.get(3)?.length ?? 0,
+    },
+    items: new Map([...rec.singleItemsMap.entries()].map(([iid, pl]) => [iid, pl.length])),
+    builds: new Map([...rec.combosMap.entries()].filter(([, c]) => c.items.length === 3).map(([k, c]) => [k, c.places.length])),
+    itemized: [...rec.combosMap.values()].reduce((a, c) => a + c.places.length, 0),
+    hexes: [...rec.hexMap.values()].sort((a, b) => b.places.length - a.places.length).map(({ row, col }) => ({ row, col })),
+  });
+
   // Representative 8-9 units (positions are a suggested layout, not observed)
   let representativeUnits: BoardUnit[];
   if (templateUnits && templateUnits.length > 0) {
@@ -803,28 +817,18 @@ function computeClusterMetricsForBoards(
     // (src/lib/clustering/observed-lineup.ts). Thin samples keep the template as written.
     if (gamesSampled >= MIN_RELIABLE_GAMES) {
       const stats = new Map<string, ObservedUnitStats>();
-      for (const [champId, rec] of unitApps) {
-        stats.set(champId, {
-          count: rec.count,
-          stars: {
-            1: rec.starsMap.get(1)?.length ?? 0,
-            2: rec.starsMap.get(2)?.length ?? 0,
-            3: rec.starsMap.get(3)?.length ?? 0,
-          },
-          items: new Map([...rec.singleItemsMap.entries()].map(([iid, pl]) => [iid, pl.length])),
-          builds: new Map([...rec.combosMap.entries()].filter(([, c]) => c.items.length === 3).map(([k, c]) => [k, c.places.length])),
-          itemized: [...rec.combosMap.values()].reduce((a, c) => a + c.places.length, 0),
-          hexes: [...rec.hexMap.values()].sort((a, b) => b.places.length - a.places.length).map(({ row, col }) => ({ row, col })),
-        });
-      }
+      for (const [champId, rec] of unitApps) stats.set(champId, observedStats(rec));
       const sizes = boards.map((b) => b.units.filter((u) => !u.isSummon).length);
       representativeUnits = buildObservedLineup(templateUnits, stats, gamesSampled, medianBoardSize(sizes), namedUnits);
     } else {
-      representativeUnits = templateUnits;
+      // Thin sample: the template as written, but never a 1–2 item partial (Beach Pop Graves Aurora with a lone
+      // Rapid Firecannon, 18/12/2026) — a full build or none, like observed lineups
+      representativeUnits = templateUnits.map((u) => (u.items.length > 0 && u.items.length < 3 ? { ...u, items: [] } : u));
     }
   } else {
     const usedCells = new Set<string>();
-    representativeUnits = sortedUnitsByFreq.slice(0, 9).map(([champId, rec]) => {
+    const discoveredStats = new Map<string, ObservedUnitStats>();
+    const discovered: BoardUnit[] = sortedUnitsByFreq.slice(0, 9).map(([champId, rec]) => {
       const bestHex = Array.from(rec.hexMap.values()).sort(
         (a, b) => b.places.length - a.places.length
       )[0] || { row: 0, col: 3 };
@@ -836,11 +840,10 @@ function computeClusterMetricsForBoards(
       }
       usedCells.add(`${row}:${col}`);
 
-      const topItems = Array.from(rec.singleItemsMap.entries())
-        .sort((a, b) => b[1].length - a[1].length)
-        .slice(0, 3)
-        .filter(([, pl]) => pl.length >= Math.max(1, Math.ceil(rec.count * 0.3)))
-        .map(([iid]) => iid);
+      // Same item rule as template comps: a full build or none (observed-lineup observedUnitItems)
+      const unitStats = observedStats(rec);
+      discoveredStats.set(champId, unitStats);
+      const topItems = observedUnitItems(unitStats);
 
       const bestStar =
         (rec.starsMap.get(3)?.length ?? 0) >= Math.ceil(rec.count * 0.4)
@@ -857,6 +860,7 @@ function computeClusterMetricsForBoards(
         items: topItems,
       };
     });
+    representativeUnits = keepItemHolders(discovered, discoveredStats);
   }
 
   return {
@@ -1675,7 +1679,12 @@ export function finishTierListReadPass(
     .slice()
     .sort(compareCompsForTierList);
   // Hex positions from the matching TFT Academy guide (Riot's match data has none: reference-board.ts)
-  return applyReferenceBoards(filled, overlay.archetypes);
+  // A full build or none on every unit, whatever path built the lineup (observed-lineup fullBuildsOnly):
+  // a 1–2 item partial read as the comp's build (Ionic Spark Jazz Jinx's swappable Smeech, 21/12/2026)
+  return applyReferenceBoards(filled, overlay.archetypes).map((c) => {
+    const units = fullBuildsOnly(c.units);
+    return units === c.units ? c : { ...c, units };
+  });
 }
 
 /**
