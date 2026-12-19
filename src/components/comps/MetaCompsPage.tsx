@@ -781,9 +781,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             const tb = isRealPatchTrend(b.patchTrend) ? b.patchTrend.delta : Number.POSITIVE_INFINITY;
             return ta - tb || tierDiff;
           }
-          // Avg place (default). No separate 'Bậc' sort: since the letters come from our own avg place, it gave
-          // the same order (owner 14/12/2026: "bậc và hạng trung bình đang giống nhau")
-          return a.avgPlace - b.avgPlace || tierDiff;
+          // Default: tier first, then avg place. Avg place alone put an S comp at 3.75 above the S+ pick at 4.01
+          // (S+ also needs other sites to agree, so it is not just the best avg place) — owner 19/12/2026:
+          // "S+ nhưng ở dưới S". No separate 'Bậc' column: inside one tier the order is avg place anyway.
+          return tierDiff || a.avgPlace - b.avgPlace;
         };
         // Comps without a trend stay last in both directions (reversing must not float them to the top)
         if (effectiveSort === 'trend' && isRealPatchTrend(a.patchTrend) !== isRealPatchTrend(b.patchTrend)) {
