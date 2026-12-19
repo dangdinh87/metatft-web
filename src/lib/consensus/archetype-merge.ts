@@ -4,18 +4,20 @@
  * 1. mergeArchetypeVariants — our clustering splits one comp into many variants (11 "Ionic Spark"
  *    rows on 09/12/2026, each a slightly different final board). TFT Academy's comp list (pro-written,
  *    one entry per real archetype) is the frame: comps of ours that map to the same Academy comp AND
- *    have the same real carry AND share ≥ 60% of their lineup AND average placements within
- *    MAX_VARIANT_PLACE_GAP of each other are one comp. The variant with the most
- *    games keeps its id, lineup, items and guide; the headline numbers become the games-weighted
- *    average of all of them (exact: variants are disjoint sets of boards). Academy alone over-merges
- *    (Heartsteel Ahri ↔ Malzahar Braum, Rock Vayne ↔ Illbeats Draven): the carry check stops that.
+ *    have the same real carry AND share ≥ 60% of their lineup are one comp, however far apart their
+ *    average placements sit (see mergeArchetypeVariants). The variant with the most games keeps its id,
+ *    lineup, items and guide; the headline numbers become the games-weighted average of all of them
+ *    (exact: variants are disjoint sets of boards). Academy alone over-merges (Heartsteel Ahri ↔ Malzahar
+ *    Braum, Rock Vayne ↔ Illbeats Draven): the carry check stops that.
  *    Only Academy's lineups are used, as a grouping key — none of their text, tiers or boards is shown.
+ *    mergeSameLineupComps then folds rows that show the same units, or the same units at the same rates
+ *    with the same carry, whatever the frames say.
  *
- * 2. capRareTopTiers — a rare comp's average placement is flattering: only players already winning get
- *    to finish its board (Malzahar Leona: S on 0.32% of boards). S / A need ≥ 0.5% of boards; otherwise
- *    the comp drops to B. The tier list also sorts these comps after the played ones (MetaCompsPage), so
- *    one constant decides both. Other sites' votes no longer lift a rare comp: the letter is our numbers
- *    only (owner 14/12/2026, "sếp lung tung khó hiểu").
+ * 2. capRareTopTiers — a thin comp's average placement is flattering: only players already winning get
+ *    to finish its board (Malzahar Leona: S on 0.32% of boards). S / A need ≥ RARE_TIER_RULES.minPickTop
+ *    (1%) of boards; otherwise the comp drops to B. The tier list lists comps from minPick (0.5%) and
+ *    sorts the rest after the played ones (MetaCompsPage). Other sites' votes no longer lift a rare comp:
+ *    the letter is our numbers only (owner 14/12/2026, "sếp lung tung khó hiểu").
  *
  * 3. fillTopTier — the S cut (shrunk avg ≤ 4.05) is absolute, and today's S+ picks are taken out of
  *    the S pool, so a server could end with one S comp under two S+ (VN2 09/12: Jhin, Kayle S+ and only
@@ -36,7 +38,8 @@ import type { MetaComp, TierRank } from '../../types/tft';
 import { rankCarries } from '../clustering/comp-real-carry';
 import { namedCarryId } from '../clustering/comp-named-carry';
 import { compTokens, lineupOverlap } from './consensus-splus-scoring';
-import { isRareComp } from './rare-comp';
+import { presenceCosine, presenceVector } from '../clustering/discovered-seed-fold';
+import { isRareComp, RARE_TIER_RULES } from './rare-comp';
 
 /** One external archetype (an Academy comp): its title (debugging only) and champion tokens */
 export interface ArchetypeFrame {
@@ -49,14 +52,21 @@ export interface ArchetypeFrame {
 export { RARE_TIER_RULES, isRareComp } from './rare-comp';
 
 /**
- * A variant whose average placement is more than this away from the home comp's (either way) is not folded
- * in: it is another comp, or a pile of half-built boards. Real variants of one comp (the "Ionic Spark" rows)
- * sit within a few tenths of each other. On the stored GLOBAL list of 12/12/2026 (scripts/simulate-variant-
- * merge.ts) the unbounded merge dragged Ngoại Đạo Qiyana 3.63 → 4.27 (live-kda-evelynn, 5.15), Cổ Điển Jhin
- * 3.90 → 4.24 (Jhin Lucian 5.08, Thresh 5.66) and Beach Pop Ashe 4.19 → 4.41, tier B (live-oceansong-ashe,
- * 4,758 boards at 5.87), and lifted True Damage Senna 5.10 → 4.56 with the Yasuo/Akali comp (4.01).
+ * No placement-gap bound on folding variants of one comp (same frame or lineup, same real carry). From 12/12
+ * to 19/12/2026 a variant more than 1 place away was kept apart as "another comp or a pile of half-built boards";
+ * that is exactly the winners / losers split this merge exists to undo. The boards of one comp that finished
+ * (Baron on board, three items on the carry) match the seed and read 3.7–3.9; the ones rolled short land in a
+ * row of their own at 4.9–5.9, and the bound listed them as two comps: GLOBAL 19/12 "Phi Thường Malzahar Ahri"
+ * S 3.74 / 62% top 4 (0.76% of boards) next to "Heartsteel Ahri" D 4.93 (1.9%), the same units MetaTFT counts
+ * as one cluster at 4.42; together 4.60. VN2 the same day: True Damage Senna 4.16 S with its 5.17 and 5.95 rows
+ * apart (MetaTFT 4.46 / 5.18), together 4.34. Replaying both stored lists against MetaTFT's clusters
+ * (scripts/audit-merge-vs-metatft.ts) the bound changed the games-weighted gap by ≤ 0.002 either way — the
+ * rest of that gap is data, not grouping — while it alone kept an S row above 60% top 4 that MetaTFT puts at
+ * 51%. The 12/12 counter-examples (Qiyana 3.63 → 4.27, Jhin 3.90 → 4.24, Senna 5.10 → 4.56) all moved toward
+ * MetaTFT's numbers too; Beach Pop Ashe 4.19 → 4.41 (MetaTFT 4.12) is the one that did not.
+ * The bound stays a parameter (maxPlaceGap / corePlaceGap) so the audit script can replay the old rule.
  */
-export const MAX_VARIANT_PLACE_GAP = 1;
+const NO_PLACE_GAP = Number.POSITIVE_INFINITY;
 
 export const TOP_TIER_RULES = {
   /** S+ and S together should hold at least this many comps (the big sites show ~4–6) */
@@ -147,7 +157,7 @@ export function mergeArchetypeVariants(
   comps: MetaComp[],
   frames: readonly ArchetypeFrame[] | undefined,
   rankTier: (avgPlace: number, games: number) => TierRank,
-  maxPlaceGap: number = MAX_VARIANT_PLACE_GAP
+  maxPlaceGap: number = NO_PLACE_GAP
 ): MetaComp[] {
   if (!frames || frames.length === 0) return comps;
   // (frame, carry) → candidate comps, biggest sample first
@@ -206,7 +216,18 @@ export const SAME_LINEUP_SURE_COSINE = 0.75;
  * Galio one was listed as "Cổ Phong Xayah Galio", named after a tank with no items (owner: "thấy giống thì
  * gộp đi"). Needs ≥ SAME_CORE_MIN_SHARED holders shared and a holder Jaccard ≥ SAME_CORE_MIN_JACCARD:
  * Jazz Jinx ~ Ionic Spark Jinx (2 of 5) and Ionic Spark Xayah ~ Cổ Phong Xayah (2 of 6) stay apart.
+ * Rows of different comps with the same carry sit lower on the presence cosine too (19/12/2026: Cổ Điển Jhin
+ * ~ Cổ Điển Jhin Thresh 0.74, Dũng Sĩ Vayne ~ Rock Vayne 0.81–0.85, the Vayne pair already one row on lineup).
  */
+/**
+ * Same real carry and the same units on the same share of boards (presence cosine, discovered-seed-fold.ts) is one
+ * comp even when the shown lineups drifted apart: the shown board's last slots are flex picks that change between
+ * rebuilds, so a lineup cosine alone merged VN2's Phi Thường Malzahar Leona (3.93) into Phi Thường Malzahar (4.83)
+ * at the 11:17 rebuild of 19/12/2026 (cosine exactly 0.75) and listed them apart (S 3.75 / C 4.90) at the one
+ * before. Pairs of different comps with the same carry sit lower (VN2/GLOBAL 19/12: Jhin ~ Jhin Thresh 0.74,
+ * Dũng Sĩ Vayne ~ Rock Vayne 0.81–0.85 — those already merge on lineup); 1.01 turns the rule off.
+ */
+export const SAME_CARRY_PRESENCE_COSINE = 0.85;
 export const SAME_CORE_MIN_SHARED = 3;
 export const SAME_CORE_MIN_JACCARD = 0.75;
 
@@ -229,15 +250,18 @@ export function lineupCosine(a: ReadonlySet<string>, b: ReadonlySet<string>): nu
 }
 
 /**
- * Rows with the same lineup (SAME_LINEUP_MIN_COSINE) become one: the row with the most games keeps its id,
- * lineup and details, the numbers are the games-weighted total (boards of different rows are disjoint), the
- * others' ids go to mergedIds (old links still open the comp). No placement-gap limit: the gap between rows
- * of one lineup IS the winners/losers split this undoes. Owner-picked comps are left as they are.
+ * Rows with the same lineup (SAME_LINEUP_MIN_COSINE), the same units at the same rates with the same carry
+ * (SAME_CARRY_PRESENCE_COSINE) or the same carry and item holders become one: the row with the most games keeps
+ * its id, lineup and details, the numbers are the games-weighted total (boards of different rows are disjoint),
+ * the others' ids go to mergedIds (old links still open the comp). No placement-gap limit on any path: the gap
+ * between rows of one comp IS the winners/losers split this undoes. Owner-picked comps are left as they are.
  */
 export function mergeSameLineupComps(
   comps: MetaComp[],
   rankTier: (avgPlace: number, games: number) => TierRank,
-  minCosine: number = SAME_LINEUP_MIN_COSINE
+  minCosine: number = SAME_LINEUP_MIN_COSINE,
+  corePlaceGap: number = NO_PLACE_GAP,
+  minPresence: number = SAME_CARRY_PRESENCE_COSINE
 ): MetaComp[] {
   const lineup = (c: MetaComp) => new Set((c.units ?? []).map((u) => u.champId));
   const candidates = comps
@@ -247,25 +271,30 @@ export function mergeSameLineupComps(
     comp: MetaComp;
     units: Set<string>;
     holders: Set<string>;
+    presence: Map<string, number>;
     carry: string | undefined;
     variants: MetaComp[];
   }> = [];
   for (const c of candidates) {
     const units = lineup(c);
     const holders = itemHolders(c);
+    const presence = presenceVector(c);
     const carry = rankCarries(c)[0]?.champId;
     let best: (typeof homes)[number] | undefined;
     let bestScore = 0;
     for (const h of homes) {
       const cos = lineupCosine(units, h.units);
       const sameCarry = !!carry && carry === h.carry;
-      const sameLineup = cos >= minCosine && (cos >= SAME_LINEUP_SURE_COSINE || sameCarry);
-      // Same item holders and carries: one comp with another frontline; a far placement is another comp.
+      // Or the same units on the same share of boards, whatever the last shown slots (they drift between rebuilds)
+      const sameLineup =
+        (cos >= minCosine && (cos >= SAME_LINEUP_SURE_COSINE || sameCarry)) ||
+        (sameCarry && presenceCosine(presence, h.presence) >= minPresence);
+      // Same item holders and carries: one comp with another frontline (any placement: see NO_PLACE_GAP).
       // The carry ranking may lead with a different holder of the same core (VN2 Đồ Tể Viego: Viego in the
       // Yasuo row, Briar in the Garen row, both holding 3 items in each): each carry holding items in the other is enough
       const carriesMatch = sameCarry || (!!carry && !!h.carry && h.holders.has(carry) && holders.has(h.carry));
       const sameCore =
-        carriesMatch && sameCoreHolders(holders, h.holders) && Math.abs(c.avgPlace - h.comp.avgPlace) <= MAX_VARIANT_PLACE_GAP;
+        carriesMatch && sameCoreHolders(holders, h.holders) && Math.abs(c.avgPlace - h.comp.avgPlace) <= corePlaceGap;
       if (!sameLineup && !sameCore) continue;
       // Lineup matches rank first, then core matches by how much of the lineup they still share
       const score = (sameLineup ? 1 : 0) + cos;
@@ -275,7 +304,7 @@ export function mergeSameLineupComps(
       }
     }
     if (best) best.variants.push(c);
-    else homes.push({ comp: c, units, holders, carry, variants: [] });
+    else homes.push({ comp: c, units, holders, presence, carry, variants: [] });
   }
   const replaced = new Map<string, MetaComp>();
   const foldedAway = new Set<string>();
@@ -288,9 +317,9 @@ export function mergeSameLineupComps(
   return comps.filter((c) => !foldedAway.has(c.id)).map((c) => replaced.get(c.id) ?? c);
 }
 
-export function capRareTopTiers(comps: MetaComp[]): MetaComp[] {
+export function capRareTopTiers(comps: MetaComp[], minPick: number = RARE_TIER_RULES.minPickTop): MetaComp[] {
   return comps.map((c) => {
-    if ((c.tier !== 'S' && c.tier !== 'A') || c.consensusPick || !isRareComp(c)) return c;
+    if ((c.tier !== 'S' && c.tier !== 'A') || c.consensusPick || !isRareComp(c, minPick)) return c;
     return { ...c, tier: 'B' as const };
   });
 }
@@ -317,16 +346,21 @@ export function fillTopTier(comps: MetaComp[], placement: (c: MetaComp) => numbe
 }
 
 /**
- * Step 4 above: after fillTopTier, refill A from the best B comps when it holds fewer than minA.
- * `placement` is the same number the tiers were cut on; lower is better.
+ * Step 4 above: after fillTopTier, refill A from the best B comps when it holds fewer than minA — never a comp
+ * under the S / A pick floor (step 2 put it in B on purpose). `placement` is the same number the tiers were
+ * cut on; lower is better.
  */
-export function fillSecondTier(comps: MetaComp[], placement: (c: MetaComp) => number): MetaComp[] {
+export function fillSecondTier(
+  comps: MetaComp[],
+  placement: (c: MetaComp) => number,
+  rareMinPick: number = RARE_TIER_RULES.minPickTop
+): MetaComp[] {
   const R = SECOND_TIER_RULES;
   const have = comps.filter((c) => c.tier === 'A').length;
   if (have >= R.minA) return comps;
   const lift = new Set(
     comps
-      .filter((c) => c.tier === 'B' && !c.curated && !c.lowSample && (c.gamesSampled ?? 0) >= R.minGames && !isRareComp(c))
+      .filter((c) => c.tier === 'B' && !c.curated && !c.lowSample && (c.gamesSampled ?? 0) >= R.minGames && !isRareComp(c, rareMinPick))
       .map((c) => ({ id: c.id, p: placement(c) }))
       .filter((x) => Number.isFinite(x.p) && x.p <= R.maxPlacement)
       .sort((a, b) => a.p - b.p)

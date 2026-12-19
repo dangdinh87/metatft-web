@@ -1,6 +1,7 @@
 /**
  * Diagnostic: replay the read-time variant merge on a stored tier list and print every fold with its
- * placement gap, for several MAX_VARIANT_PLACE_GAP values.
+ * placement gap, for several placement-gap bounds (production has none since 19/12/2026; the bound stays a
+ * parameter of mergeArchetypeVariants). For the full before/after against MetaTFT see audit-merge-vs-metatft.ts.
  *
  *   node .cache/simulate-variant-merge.mjs <comps.json (MetaComp[])> <splus-snapshot body.json>
  */

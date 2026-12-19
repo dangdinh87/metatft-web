@@ -2,7 +2,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { championToken } from '../src/lib/consensus/external-tier-sources';
-import { capRareTopTiers, fillSecondTier, fillTopTier, isRareComp, lineupCosine, MAX_VARIANT_PLACE_GAP, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../src/lib/consensus/archetype-merge';
+import {
+  capRareTopTiers,
+  fillSecondTier,
+  fillTopTier,
+  isRareComp,
+  lineupCosine,
+  mergeArchetypeVariants,
+  mergeSameLineupComps,
+  RARE_TIER_RULES,
+  SAME_CARRY_PRESENCE_COSINE,
+  type ArchetypeFrame,
+} from '../src/lib/consensus/archetype-merge';
 import { scoreSplus } from '../src/lib/consensus/consensus-splus-scoring';
 import { findCompOrMergeHome } from '../src/lib/comp-merge-home';
 import type { MetaComp, TierRank } from '../src/types/tft';
@@ -75,19 +86,19 @@ test('same carry but lineups too far apart, curated comps and no frames: nothing
   assert.equal(mergeArchetypeVariants([a, comp('b', JINX, 'Jinx')], undefined, rankTier).length, 2);
 });
 
-test('a variant more than MAX_VARIANT_PLACE_GAP away (either way) is not folded: half-built piles and other comps', () => {
-  const home = comp('jinx-briar', JINX, 'Jinx', { gamesSampled: 30000, avgPlace: 4.19 });
-  // A discovered pile of half-built boards (live-oceansong-ashe 5.87 against 4.19, 12/12/2026)
-  const pile = comp('live-jinx', [...JINX.slice(0, 8), 'Vi'], 'Jinx', { gamesSampled: 4700, avgPlace: 4.19 + MAX_VARIANT_PLACE_GAP + 0.5 });
-  // A much better comp sharing the frame and carry (True Damage Yasuo 4.01 against Senna 5.10)
-  const better = comp('jinx-elite', [...JINX.slice(0, 8), 'Zeri'], 'Jinx', { gamesSampled: 9000, avgPlace: 4.19 - MAX_VARIANT_PLACE_GAP - 0.1 });
-  // A real variant a few tenths away still folds
-  const close = comp('jinx-shyvana', [...JINX.slice(0, 8), 'Smeech'], 'Jinx', { gamesSampled: 3000, avgPlace: 4.6 });
-  const out = mergeArchetypeVariants([home, pile, better, close], [frame('Ionic Spark', JINX)], rankTier);
-  assert.deepEqual(out.map((c) => c.id).sort(), ['jinx-briar', 'jinx-elite', 'live-jinx']);
-  assert.deepEqual(out.find((c) => c.id === 'jinx-briar')!.mergedIds, ['jinx-shyvana']);
-  // Without the bound (as before 12/12) the pile and the better comp folded in too
-  assert.equal(mergeArchetypeVariants([home, pile, better, close], [frame('Ionic Spark', JINX)], rankTier, Infinity).length, 1);
+test('variants of one frame and carry fold whatever their placement gap: the finished and the half-built boards of one comp (19/12/2026)', () => {
+  // The seed row reads winners only (GLOBAL "Phi Thường Malzahar Ahri" 3.74, 2,102 games)…
+  const finished = comp('malzahar-ahri', AHRI, 'Ahri', { gamesSampled: 2102, avgPlace: 3.74, top4Rate: 62, pickRate: 0.76 });
+  // …and the same comp rolled short sits 1.2 places away in a row of its own ("Heartsteel Ahri" 4.93, 5,572 games)
+  const short = comp('heartsteel-ahri', [...AHRI.slice(0, 7), 'DrMundo'], 'Ahri', { gamesSampled: 5572, avgPlace: 4.93, top4Rate: 41.6, pickRate: 1.91 });
+  const out = mergeArchetypeVariants([finished, short], [frame('Ahri Alune', AHRI)], rankTier);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].id, 'heartsteel-ahri');
+  assert.deepEqual(out[0].mergedIds, ['malzahar-ahri']);
+  assert.equal(out[0].avgPlace, 4.6); // (3.74 × 2102 + 4.93 × 5572) / 7674, MetaTFT's one cluster: 4.42
+  assert.equal(out[0].gamesSampled, 7674);
+  // The old bound (1 place, 12/12–19/12/2026) can still be replayed by the audit script
+  assert.equal(mergeArchetypeVariants([finished, short], [frame('Ahri Alune', AHRI)], rankTier, 1).length, 2);
 });
 
 test('a folded id resolves to the comp it went into', () => {
@@ -97,23 +108,29 @@ test('a folded id resolves to the comp it went into', () => {
   assert.equal(findCompOrMergeHome(list, 'gone'), undefined);
 });
 
-test('S/A need ≥0.5% of boards; other sites no longer lift a rare comp (owner 14/12/2026)', () => {
+test('S/A need ≥1% of boards (19/12/2026: every S/A row under 1% sat 0.3–0.6 better than MetaTFT); other sites never lift a rare comp', () => {
+  assert.equal(RARE_TIER_RULES.minPickTop, 1);
   const out = capRareTopTiers([
     comp('common', JINX, 'Jinx', { tier: 'S', pickRate: 2.1 }),
+    comp('one', JINX, 'Jinx', { tier: 'S', pickRate: 1.0 }),
     comp('rare', JINX, 'Jinx', { tier: 'S', pickRate: 0.32 }),
-    comp('half', JINX, 'Jinx', { tier: 'A', pickRate: 0.6 }),
+    // Listed (≥ 0.5%) but too thin for a letter: VN2 Cổ Phong Xayah Janna 0.78% read A at 4.25, MetaTFT 4.85
+    comp('thin', JINX, 'Jinx', { tier: 'A', pickRate: 0.78 }),
     comp('curated', JINX, 'Jinx', { tier: 'S+', curated: true, pickRate: 0.1 }),
     comp('low-b', JINX, 'Jinx', { tier: 'C', pickRate: 0.1 }),
   ]);
   assert.deepEqual(
     out.map((c) => `${c.id}:${c.tier}`),
-    ['common:S', 'rare:B', 'half:A', 'curated:S+', 'low-b:C']
+    ['common:S', 'one:S', 'rare:B', 'thin:B', 'curated:S+', 'low-b:C']
   );
 });
 
 test('rare = under 0.5% of boards, with games; owner-picked and unobserved comps are never rare', () => {
   assert.equal(isRareComp(comp('r', JINX, 'Jinx', { pickRate: 0.26 })), true);
   assert.equal(isRareComp(comp('p', JINX, 'Jinx', { pickRate: 0.5 })), false);
+  // The S / A floor is the same rule with its own bar
+  assert.equal(isRareComp(comp('t', JINX, 'Jinx', { pickRate: 0.78 }), RARE_TIER_RULES.minPickTop), true);
+  assert.equal(isRareComp(comp('o', JINX, 'Jinx', { pickRate: 1 }), RARE_TIER_RULES.minPickTop), false);
   assert.equal(isRareComp(comp('c', JINX, 'Jinx', { pickRate: 0.1, curated: true })), false);
   assert.equal(isRareComp(comp('g', JINX, 'Jinx', { pickRate: 0, gamesSampled: 0 })), false);
 });
@@ -157,6 +174,8 @@ test('A emptied by the S fill: the best solid B comps with enough games move up 
       comp('jhin', JINX, 'Jinx', { tier: 'B', avgPlace: 4.39 }),
       comp('thin', JINX, 'Jinx', { tier: 'B', avgPlace: 4.3, gamesSampled: 60 }),
       comp('rare', JINX, 'Jinx', { tier: 'B', avgPlace: 4.2, pickRate: 0.3 }),
+      // Listed but under the 1% S / A floor: capRareTopTiers put it in B, the refill must not lift it back
+      comp('thin', JINX, 'Jinx', { tier: 'B', avgPlace: 4.25, pickRate: 0.7 }),
       comp('vayne', JINX, 'Jinx', { tier: 'B', avgPlace: 4.43 }),
       comp('jinx', JINX, 'Jinx', { tier: 'B', avgPlace: 4.44 }),
       comp('zeri', JINX, 'Jinx', { tier: 'B', avgPlace: 4.44 }),
@@ -166,7 +185,7 @@ test('A emptied by the S fill: the best solid B comps with enough games move up 
   );
   assert.deepEqual(
     out.map((c) => `${c.id}:${c.tier}`),
-    ['kayle:S', 'ashe:A', 'jhin:A', 'thin:B', 'rare:B', 'vayne:A', 'jinx:A', 'zeri:B', 'meh:B']
+    ['kayle:S', 'ashe:A', 'jhin:A', 'thin:B', 'rare:B', 'thin:B', 'vayne:A', 'jinx:A', 'zeri:B', 'meh:B']
   );
 });
 
@@ -293,7 +312,42 @@ test('same carry + same item holders is one comp whatever the itemless frontline
   const jazz = comp('jazz', [], 'Jinx', { units: held(['Jinx', 'Mel', 'Shyvana', 'Yuumi', 'Annie', 'Lucian', 'Braum', 'Galio'], ['Jinx', 'Mel', 'Shyvana', 'Yuumi']) });
   const ionic = comp('ionic', [], 'Jinx', { units: held(['Jinx', 'Aurora', 'Shyvana', 'Elise', 'Annie', 'Briar', 'Gwen', 'Tibbers'], ['Jinx', 'Aurora', 'Shyvana']) });
   assert.equal(mergeSameLineupComps([jazz, ionic], rankTier).length, 2);
-  // Same holders but a placement more than MAX_VARIANT_PLACE_GAP away: another comp
-  const far = { ...galio, id: 'far', avgPlace: 4.12 + MAX_VARIANT_PLACE_GAP + 0.1 };
-  assert.equal(mergeSameLineupComps([leona, far], rankTier).length, 2);
+  // Same holders a long way apart in placement: still one comp (the boards that finished vs the ones that did not)
+  const far = { ...galio, id: 'far', avgPlace: 5.4 };
+  assert.equal(mergeSameLineupComps([leona, far], rankTier).length, 1);
+});
+
+test('same carry and the same units at the same rates is one comp even when the shown lineups drifted apart (presence cosine)', () => {
+  const present = (shares: Record<string, number>) =>
+    Object.entries(shares).map(([c, share]) => ({ champId: `DA_${c}19`, share }));
+  // VN2 19/12/2026: Phi Thường Malzahar Leona (3.93) and Phi Thường Malzahar (4.83) showed 6 of 8 units in common
+  // (lineup cosine 0.75 at one rebuild, below it at the one before) while every unit sat on the same share of boards
+  const core = { Malzahar: 100, Alune: 91, Ekko: 80, Amumu: 59, DrMundo: 59, Braum: 50, Leona: 39, Neeko: 35 };
+  const leona = comp('malz-leona', ['Malzahar', 'Alune', 'Ekko', 'Leona', 'DrMundo', 'BaronNashor', 'Amumu', 'KSante'], 'Malzahar', {
+    avgPlace: 3.93,
+    gamesSampled: 587,
+    coreUnits: present(core),
+  });
+  const braum = comp('malz-braum', ['Malzahar', 'Alune', 'Ekko', 'Neeko', 'Lux', 'Braum', 'Leona', 'Amumu'], 'Malzahar', {
+    avgPlace: 4.83,
+    gamesSampled: 1497,
+    coreUnits: present({ ...core, Lux: 63, Neeko: 54, DrMundo: 40 }),
+  });
+  assert.ok(lineupCosine(new Set(leona.units.map((u) => u.champId)), new Set(braum.units.map((u) => u.champId))) < 0.75);
+  const out = mergeSameLineupComps([leona, braum], rankTier, undefined, undefined, SAME_CARRY_PRESENCE_COSINE);
+  assert.deepEqual(out.map((c) => c.id), ['malz-braum']);
+  assert.equal(out[0].gamesSampled, 2084);
+  // Another carry on the same units is another comp (Heartsteel Ahri ~ Malzahar Braum stay apart)
+  const ahri = comp('ahri', ['Ahri', 'Alune', 'Garen', 'KSante', 'Leona', 'Yone', 'Viego', 'Malzahar'], 'Ahri', { coreUnits: present(core) });
+  assert.equal(mergeSameLineupComps([ahri, braum], rankTier).length, 2);
+  // Same carry, different comps (Cổ Điển Jhin ~ Cổ Điển Jhin Thresh, presence 0.74) stay apart
+  const thresh = comp('jhin-thresh', ['Jhin', 'Thresh', 'Lucian', 'Mel', 'Galio', 'Nasus', 'Smeech', 'Vi'], 'Jhin', {
+    coreUnits: present({ Jhin: 100, Thresh: 100, Lucian: 90, Mel: 50, Galio: 40, Nasus: 30, Smeech: 20, Vi: 20 }),
+  });
+  const vlad = comp('jhin-vlad', ['Jhin', 'Vladimir', 'Lucian', 'Mel', 'KSante', 'Alistar', 'Smeech', 'Bard'], 'Jhin', {
+    coreUnits: present({ Jhin: 100, Vladimir: 95, Lucian: 90, Mel: 85, Galio: 80, KSante: 70, Smeech: 60, Thresh: 20 }),
+  });
+  assert.equal(mergeSameLineupComps([vlad, thresh], rankTier).length, 2);
+  // The rule can be turned off (audit script: the rules before 19/12/2026)
+  assert.equal(mergeSameLineupComps([leona, braum], rankTier, undefined, undefined, 1.01).length, 2);
 });

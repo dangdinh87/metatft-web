@@ -99,7 +99,7 @@ import { rebuildInsights } from '../stats/insights-store';
 import { appendDerivedTags } from '../comp-derived-tags';
 import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
-import { capRareTopTiers, fillSecondTier, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps } from '../consensus/archetype-merge';
+import { capRareTopTiers, fillSecondTier, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../consensus/archetype-merge';
 import { lineupOverlap, presenceVector, seedOfDiscoveredLineup } from './discovered-seed-fold';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
@@ -1614,32 +1614,76 @@ export async function getClusteredMetaComps(
   const customLevels = rankSet && !isBracketSet(rankSet) ? rankSet : null;
   const [loaded, overlay] = await Promise.all([loadClusteredMetaComps(db, opts), readSplusOverlay(db)]);
   const res = customLevels ? await applyRankSetHeadline(db, opts?.region || 'VN2', loaded, customLevels) : loaded;
-  let comps = res.comps;
-  // Variants of one archetype become one row; then site nudges, the rare-comp S/A floor, today's S+,
-  // and finally enough S comps under the S+ picks
+  let comps = finishTierListReadPass(res.comps, overlay);
+  // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
+  if (!customLevels && parseRankBracket(opts?.tier) === DEFAULT_RANK_BRACKET) {
+    comps = await applyTierMoves(db, options?.region || 'VN2', comps);
+  }
+  return { ...res, comps };
+}
+
+/**
+ * Knobs of the read-time pass below. Production uses the defaults (the constants in archetype-merge.ts /
+ * rare-comp.ts); `npm run audit:merge-vs-metatft` replays stored tier lists with other values and scores
+ * each against MetaTFT's clusters before a constant is changed.
+ */
+export interface TierListReadRules {
+  /** mergeArchetypeVariants: largest placement gap between variants of one archetype with the same carry (production: none) */
+  variantPlaceGap?: number;
+  /** mergeSameLineupComps: largest placement gap on the same-core path (same carry and item holders; production: none) */
+  corePlaceGap?: number;
+  /** mergeSameLineupComps: presence cosine from which two rows with the same carry are one comp (1.01 = off) */
+  samePresence?: number;
+  /** capRareTopTiers / fillSecondTier: % of boards a comp needs to hold S / A */
+  rareMinPick?: number;
+}
+
+/**
+ * The read-time steps that turn a stored tier list into the one served (pure: no DB, no clock), so the audit
+ * script and tests run exactly what getClusteredMetaComps serves. Variants of one archetype become one row;
+ * then the rare-comp S/A floor, today's S+ picks, the sample floors, enough S under the S+ picks, the list
+ * order and the guide hexes.
+ */
+export function finishTierListReadPass(
+  input: MetaComp[],
+  overlay: { archetypes: ArchetypeFrame[]; picks: string[] },
+  rules: TierListReadRules = {}
+): MetaComp[] {
   const rankTier = (avg: number, games: number) => tierFromAvgPlace(shrunkAvgPlace(avg, games), 4.5);
   // Rows showing the same units are one comp (MetaTFT counts by units, not by who holds the items)
-  const merged = mergeSameLineupComps(mergeArchetypeVariants(comps, overlay.archetypes, rankTier), rankTier);
+  const merged = mergeSameLineupComps(
+    mergeArchetypeVariants(input, overlay.archetypes, rankTier, rules.variantPlaceGap),
+    rankTier,
+    undefined,
+    rules.corePlaceGap,
+    rules.samePresence
+  );
   // A name that carried a second champion only to tell variants apart gets the plain name back
-  comps = merged === comps ? comps : disambiguateCompNames(merged);
+  const comps = merged === input ? input : disambiguateCompNames(merged);
   // Letters come from our own numbers only: no nudge toward the other sites' tiers (owner 14/12/2026: the list
   // sorted by avg place showed A above S+ and B above S because the nudge moved letters off the numbers)
-  const nudged = capRareTopTiers(comps);
+  const nudged = capRareTopTiers(comps, rules.rareMinPick);
   // S+ is picked once a day on the GLOBAL numbers: every list keeps a pick only if its own numbers pass too
   const picks = bracketSplusPicks(nudged, overlay.picks);
   // The S ≥ 100 / A ≥ 40 games floors over the finished tiers (weighting, merging and the site nudge set
   // tiers without them). fillTopTier only lifts comps with ≥ 100 games, so the floors still hold after it.
   // fillSecondTier then refills A from the best B comps when lifting to S emptied it (19.2 launch, 16/12/2026)
-  comps = fillSecondTier(fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), tierPlacement), tierPlacement)
+  const filled = fillSecondTier(fillTopTier(capTiersBySample(applySplusPicks(nudged, picks)), tierPlacement), tierPlacement, rules.rareMinPick)
     .slice()
     .sort(compareCompsForTierList);
   // Hex positions from the matching TFT Academy guide (Riot's match data has none: reference-board.ts)
-  comps = applyReferenceBoards(comps, overlay.archetypes);
-  // Up / down arrows vs yesterday: snapshots exist for each server's default bracket only
-  if (!customLevels && parseRankBracket(opts?.tier) === DEFAULT_RANK_BRACKET) {
-    comps = await applyTierMoves(db, options?.region || 'VN2', comps);
-  }
-  return comps === res.comps ? res : { ...res, comps };
+  return applyReferenceBoards(filled, overlay.archetypes);
+}
+
+/**
+ * A stored tier-list payload the way the list serves it: English fields, the owner's current definition of a
+ * curated comp, and the main board aligned with who players field (lineup-presence-align.ts), also on payloads
+ * stored before that pass. Undefined for a comp the owner has since hidden.
+ */
+export function prepareStoredComp(parsed: MetaComp): MetaComp | undefined {
+  if (HIDDEN_COMP_IDS.has(parsed.id)) return undefined; // stored before the owner hid it
+  const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
+  return alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn }));
 }
 
 /**
@@ -1713,12 +1757,8 @@ async function loadClusteredMetaComps(
     const comps: MetaComp[] = [];
     for (const r of storedRows) {
       try {
-        const parsed = JSON.parse(r.payload_json) as MetaComp;
-        const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
-        if (HIDDEN_COMP_IDS.has(parsed.id)) continue; // stored before the owner hid it
-        // Owner-picked comps take lineup, tier and text from the bundle, not from a payload stored before an edit
-        // The main board fields who players field (lineup-presence-align.ts), also on payloads stored before that pass
-        comps.push(alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn })));
+        const prepared = prepareStoredComp(JSON.parse(r.payload_json) as MetaComp);
+        if (prepared) comps.push(prepared);
       } catch {
         // skip corrupted
       }

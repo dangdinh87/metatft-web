@@ -59,9 +59,10 @@ export async function captureTierSnapshot(db: DbAdapter, region: string, comps: 
  * method several times (rows with the same units merged, letters from our own numbers only, S+ only on an
  * S-level number, Fast 8/9 from all boards): set against the 06:00 snapshot, half the list read ↓ (Jhin, Ashe,
  * Senna, Vayne…) for a change of method, not of the meta (owner: "check lại hết luôn"). Arrows and the change
- * log only compare snapshots from this day on; bump it after the next change of method.
+ * log only compare snapshots from this day on; bump it after the next change of method (20/12/2026: variants of
+ * one comp merged whatever their placement gap, S / A from 1% of boards — archetype-merge.ts).
  */
-export const TIER_METHOD_EPOCH_DAY = '2026-12-15';
+export const TIER_METHOD_EPOCH_DAY = '2026-12-20';
 
 /** The history without the days taken before TIER_METHOD_EPOCH_DAY */
 export function sinceMethodEpoch(history: TierHistory | null): TierHistory | null {
