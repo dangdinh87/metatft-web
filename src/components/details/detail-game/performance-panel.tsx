@@ -10,7 +10,7 @@ import { RegionFlag, regionName } from '../../Navbar';
 import { PLACE_BG } from '../../players/player-profile/place-chip';
 import { MetallicTierBadge } from '../../primitives/MetallicTierBadge';
 import { placeColor } from '../detail-ui';
-import { deltaTone, percent, signedDelta } from './game-primitives';
+import { deltaTone, GameHeading, percent, signedDelta } from './game-primitives';
 import { histLabel, histScaleMax, PLACE_SHARE_AVG, rateDiffTone, signedPoints } from './performance-panel-math';
 
 /** Least height of the bar area in px (it grows to fill the panel beside the art). */
@@ -19,13 +19,13 @@ const BAR_MAX = 72;
 const SHOWN_GAMES_MIN = 1000;
 
 const Kpi: React.FC<{ label: string; value: string; color: string; sub?: React.ReactNode }> = ({ label, value, color, sub }) => (
-  <div className="min-w-0 rounded-[8px] bg-[#1B1F27] px-1.5 py-1.5 md:px-2.5 md:py-2">
-    <div className="truncate text-[12px] text-[#8B919C]">{label}</div>
+  <div className="min-w-0 rounded-[3px] bg-[linear-gradient(180deg,#19222E,#111820)] shadow-[inset_0_0_0_1px_rgba(200,170,110,0.16),inset_0_1px_0_rgba(240,230,210,0.05)] px-1.5 py-1.5 md:px-2.5 md:py-2">
+    <div className="truncate text-[11px] font-semibold uppercase tracking-[0.05em] text-[#A09B8C]">{label}</div>
     <div className="font-display-num text-[19px] md:text-[22px] font-semibold leading-tight" style={{ color }}>
       {value}
     </div>
     {/* Every tile carries a line so the four stay the same height. */}
-    <div className="hidden md:block min-h-[16px] truncate text-[12px] leading-tight text-[#8B919C]">{sub}</div>
+    <div className="hidden md:block min-h-[16px] truncate text-[12px] leading-tight text-[#8B8676]">{sub}</div>
   </div>
 );
 
@@ -112,17 +112,17 @@ export const DetailPerformancePanel: React.FC<{ row: EntityStatRow | null; regio
   const hasPick = Boolean(row && Number.isFinite(row.pickRate));
   return (
     <div className="flex flex-col px-3.5 pt-2.5 pb-2.5">
-      <div className="mb-2 flex items-center gap-2">
-        <h2 className="relative pb-1.5 font-tft-display text-[14px] uppercase tracking-[0.06em] text-[#F3F4F6]">
-          {tx('Performance', 'Hiệu quả')}
-          <span aria-hidden="true" className="absolute left-0 bottom-0 h-[2px] w-7 rounded-full bg-[#E9C86F]" />
-        </h2>
-        {row ? <MetallicTierBadge tier={row.tier} size="sm" /> : null}
-        <span className="ml-auto inline-flex items-center gap-1.5 text-[12px] text-[#8B919C]">
-          <RegionFlag region={region} />
-          {regionName(t(`region.${region}`))}
-        </span>
-      </div>
+      <GameHeading
+        extra={row ? <MetallicTierBadge tier={row.tier} size="sm" /> : null}
+        right={
+          <span className="inline-flex items-center gap-1.5">
+            <RegionFlag region={region} />
+            {regionName(t(`region.${region}`))}
+          </span>
+        }
+      >
+        {tx('Performance', 'Hiệu quả')}
+      </GameHeading>
 
       <div className="grid grid-cols-4 gap-1">
         <Kpi

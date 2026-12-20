@@ -44,7 +44,7 @@ const CompRow: React.FC<Omit<DetailCompsPanelProps, 'title' | 'comps'> & { comp:
     .filter((x): x is { u: BoardUnit; c: Champion } => Boolean(x.c))
     .sort((a, b) => a.c.cost - b.c.cost || a.c.apiName.localeCompare(b.c.apiName));
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,190px)_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 rounded-[8px] bg-[#1B1F27] px-2.5 py-1.5 transition-[background-color,box-shadow] hover:bg-[#20242E] hover:shadow-[inset_0_0_0_1px_rgba(233,200,111,0.55)]">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] md:grid-cols-[auto_minmax(0,190px)_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 rounded-[3px] bg-[linear-gradient(180deg,#18202B,#121922)] shadow-[inset_0_0_0_1px_rgba(200,170,110,0.12)] px-2.5 py-1.5 transition-[box-shadow] hover:shadow-[inset_0_0_0_1px_rgba(200,170,110,0.55)]">
       <MetallicTierBadge tier={comp.tier} size="md" />
       <div className="min-w-0">
         <EntityLink
