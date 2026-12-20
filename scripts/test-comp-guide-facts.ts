@@ -229,6 +229,7 @@ test('a late level where no lineup repeats gets its typical board, as many units
 });
 
 import { dropForeignLevelLineups, isOwnLineup } from '../src/lib/clustering/level-boards';
+import { observedLevels } from '../src/components/comps/level-tab-stats';
 
 test('a level lists only the comp\'s own lineups; another comp\'s boards in its cluster fall to the typical board (20/12)', () => {
   // Ngoại Đạo Qiyana VN2 20/12: Cấp 9 led with an R&B board (2 of 9 units shared) that matched the old template
@@ -263,8 +264,10 @@ test('stored level boards drop another comp\'s lineups at read time; untouched p
     { level: 10, share: 5, games: 15, avgPlace: 1.9, variants: [noJinx] },
   ];
   const out = dropForeignLevelLineups(lbs, main)!;
-  assert.deepEqual(out.map((l) => l.level), [8, 9]);
+  // every level keeps its numbers (end-level badge), a level with no own lineup has no variant (no tab)
+  assert.deepEqual(out.map((l) => [l.level, l.share, l.variants.length]), [[8, 40, 1], [9, 30, 1], [10, 5, 0]]);
   assert.deepEqual(out[1].variants.map((v) => v.games), [90]);
+  assert.deepEqual(observedLevels(out).map((l) => l.level), [8, 9]);
   assert.equal(out[0], lbs[0]);
   const clean = lbs.slice(0, 1);
   assert.equal(dropForeignLevelLineups(clean, main), clean);

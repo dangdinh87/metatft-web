@@ -84,8 +84,9 @@ export function isOwnLineup(units: readonly string[], main: ReadonlySet<string>)
 }
 
 /**
- * Stored level boards without the lineups of another comp (read time: payloads built before the rule). A level
- * left with no lineup is dropped (its tab would fall back to the main board, see level-tab-stats).
+ * Stored level boards without the lineups of another comp (read time: payloads built before the rule). A level left
+ * with no lineup keeps its share / games / avg place (the end-level badge "Cấp 6 → 9" and "most games end at" read
+ * them: dropping the level turned Qiyana's 6 → 9 into 6 → 8) and gets no tab (level-tab-stats needs a lineup).
  */
 export function dropForeignLevelLineups(
   levelBoards: readonly LevelBoardStat[] | undefined,
@@ -98,7 +99,7 @@ export function dropForeignLevelLineups(
   for (const lb of levelBoards) {
     const variants = (lb.variants ?? []).filter((v) => isOwnLineup(v.units, main));
     if (variants.length !== (lb.variants ?? []).length) changed = true;
-    if (variants.length > 0 || (lb.variants ?? []).length === 0) out.push(variants.length === (lb.variants ?? []).length ? lb : { ...lb, variants });
+    out.push(variants.length === (lb.variants ?? []).length ? lb : { ...lb, variants });
   }
   return changed ? out : (levelBoards as LevelBoardStat[]);
 }

@@ -5,6 +5,7 @@
  * inside the tier list's expanded row.
  */
 import React, { useMemo, useState } from 'react';
+import { observedLevels } from '../comps/level-tab-stats';
 import { champById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -29,7 +30,9 @@ export const CompLevelBoardsSection: React.FC<{
 }> = ({ comp, carryId, onOpenInBuilder }) => {
   const { lang, locName } = useLanguage();
   const en = lang === 'en';
-  const levels = useMemo(() => [...(comp.levelBoards ?? [])].sort((a, b) => a.level - b.level), [comp.levelBoards]);
+  // Same levels as the drawer's tabs (level-tab-stats): a level with no lineup of its own gets no tab, else it was the
+  // default (most played) tab with nothing under it
+  const levels = useMemo(() => observedLevels(comp.levelBoards), [comp.levelBoards]);
   const mostPlayed = useMemo(() => [...levels].sort((a, b) => b.share - a.share)[0]?.level, [levels]);
   const [picked, setPicked] = useState<number | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
