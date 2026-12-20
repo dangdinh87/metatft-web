@@ -12,7 +12,8 @@ import { buildCarouselSlots } from './comp-carousel-priority';
 import { getLevelTimings } from './comp-detail-data';
 import { buildOpenerBoard, buildRerollBoard, rerollLevelOf } from './comp-stage-boards';
 import { observedLevels } from './level-tab-stats';
-import { MUST_FIELD_SHARE } from '../../lib/clustering/lineup-presence-align';
+import { alignLineupWithPresence } from '../../lib/clustering/lineup-presence-align';
+import { compCoachingLines } from './comp-coaching-lines';
 
 export type CompSection =
   | 'early-game'
@@ -22,7 +23,8 @@ export type CompSection =
   | 'carousel'
   | 'leveling'
   | 'board'
-  | 'board-presence';
+  | 'board-presence'
+  | 'commit-conditions';
 
 /** The level a comp aims for: Fast 9 → 9, everything else levels to 8 at least (its final board otherwise). */
 export function targetLevelOf(comp: MetaComp): number {
@@ -54,9 +56,12 @@ export function missingCompSections(comp: MetaComp): CompSection[] {
   const hexes = new Set(comp.units.map((u) => `${u.row}-${u.col}`));
   if (comp.units.length < 6 || hexes.size !== comp.units.length) missing.push('board');
 
-  // The main board fields who players field: no unit on half the finished boards left off (True Damage Amumu, 17/12)
-  const onBoard = new Set(comp.units.map((u) => u.champId));
-  const presence = [...(comp.coreUnits ?? []), ...(comp.flexUnits ?? [])];
-  if (!comp.curated && presence.some((u) => u.share >= MUST_FIELD_SHARE && !onBoard.has(u.champId))) missing.push('board-presence');
+  // The main board fields who players field: no unit on half the finished boards left off (True Damage Amumu, 17/12).
+  // Same rule as the read-time pass (a near-tie with a board unit, < 10 points, keeps the board — GLOBAL Hát Chính
+  // Renekton 20/12: K'Sante 52.2% vs Illaoi 3★ 45.7%): a gap is a board that pass would still change.
+  if (alignLineupWithPresence(comp) !== comp) missing.push('board-presence');
+
+  // 'Điều kiện chốt bài' read off the board: a 3★ unit or a 2★ item carry (template lines named absent units, 20/12)
+  if (compCoachingLines(comp, [], [], false).whenToPlay.length === 0) missing.push('commit-conditions');
   return missing;
 }

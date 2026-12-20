@@ -46,15 +46,19 @@ export function alignLineupWithPresence(comp: MetaComp): MetaComp {
   if (missing.length === 0) return comp;
 
   let units: BoardUnit[] = [...comp.units];
+  let swapped = false;
   for (const [id, s] of missing) {
     // Least fielded first; among equals a unit without items goes before an item holder
     const victim = units
       .filter((u) => !isNamedUnit(comp, u.champId) && share(u.champId) <= s - SWAP_MARGIN)
       .sort((a, b) => share(a.champId) - share(b.champId) || a.items.length - b.items.length)[0];
     if (!victim) break;
+    swapped = true;
     units = units.map((u) =>
       u === victim ? { champId: id, row: victim.row, col: victim.col, stars: usualStars(comp, id), items: [] } : u
     );
   }
+  // Nothing to swap (near-ties only): the comp itself, so callers can tell "already aligned" by identity
+  if (!swapped) return comp;
   return { ...comp, units: keepLoneUnitsApart(units) };
 }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { compCoachingLines } from '../comps/comp-coaching-lines';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
 import { ChampionImage } from '../common/ChampionImage';
@@ -203,7 +204,13 @@ function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
   return merged;
 }
 
-function getCompLocalizedBundle(comp: MetaComp, lang: Language): {
+/** Comp text with its commit conditions / notes matched to the comp's own board (comp-coaching-lines). */
+function getCompLocalizedBundle(comp: MetaComp, lang: Language): ReturnType<typeof getCompLocalizedBundleRaw> {
+  const raw = getCompLocalizedBundleRaw(comp, lang);
+  return { ...raw, ...compCoachingLines(comp, raw.whenToPlay, raw.guide, lang !== 'vi') };
+}
+
+function getCompLocalizedBundleRaw(comp: MetaComp, lang: Language): {
   name: string;
   whenToPlay: string[];
   guide: string[];

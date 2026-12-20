@@ -9,6 +9,8 @@
  *   - "Đồ chính": up to three item holders, carry first, three items each.
  */
 import { compCarouselPriority } from './ItemBagOptimizer';
+import { meaningfulWhenToPlay } from './comp-coaching-lines';
+export { meaningfulWhenToPlay };
 import React from 'react';
 import {
   champById,
@@ -23,19 +25,6 @@ import { ChampionImage } from '../common/ChampionImage';
 import { RichTooltipTrigger } from '../common/TftTooltip';
 import { playstyleLabel } from './comp-badges';
 import { CompBoostIcons } from './comp-item-boosts-ui';
-
-/** Lines the clustering engine / EN fallback write for every comp: they say nothing about this one. */
-const GENERIC_WHEN_TO_PLAY = [
-  /^Đội hình nổi lên từ/i,
-  /^Khởi đầu thuận lợi với mảnh đồ chuẩn/i,
-  /^Open with strong components for/i,
-  /^Low lobby contention on/i,
-  /^Comp found in ranked games/i,
-];
-
-export function meaningfulWhenToPlay(lines: readonly string[]): string[] {
-  return lines.map((l) => l.trim()).filter((l) => l && !GENERIC_WHEN_TO_PLAY.some((re) => re.test(l)));
-}
 
 const canHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true;
 

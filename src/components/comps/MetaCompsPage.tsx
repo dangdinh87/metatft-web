@@ -1,4 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
+import { compCoachingLines } from './comp-coaching-lines';
 import React, {
   useCallback,
   useDeferredValue,
@@ -152,7 +153,13 @@ function getInitialExpandedCompId(): string | null {
 }
 
 
-function getCompText(comp: MetaComp, lang: Language): {
+/** Comp text with its commit conditions / notes matched to the comp's own board (comp-coaching-lines). */
+function getCompText(comp: MetaComp, lang: Language): ReturnType<typeof getCompTextRaw> {
+  const raw = getCompTextRaw(comp, lang);
+  return { ...raw, ...compCoachingLines(comp, raw.whenToPlay, raw.guide, lang !== 'vi') };
+}
+
+function getCompTextRaw(comp: MetaComp, lang: Language): {
   name: string;
   subtitle: string;
   whenToPlay: string[];
