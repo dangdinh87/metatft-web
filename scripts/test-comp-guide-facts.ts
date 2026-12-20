@@ -270,3 +270,24 @@ test('stored level boards drop another comp\'s lineups at read time; untouched p
   assert.equal(dropForeignLevelLineups(clean, main), clean);
   assert.equal(isOwnLineup(['A', 'B'], new Set()), true);
 });
+
+import { unitPresenceMap } from '../src/lib/comp-guide-facts';
+
+test('a star breakpoint counts the unit\'s own boards and names a unit on the board (20/12)', () => {
+  // Cổ Điển Jhin VN2 20/12: Rell on ~3% of 900 boards, 2★ on 44% of those (~12 boards) read as 44% of all 900
+  const rates = {
+    Rell: [{ stars: 1, rate: 55.6, avgPlace: 6.1 }, { stars: 2, rate: 44.4, avgPlace: 3.2 }],
+    Jhin: [{ stars: 1, rate: 10.7, avgPlace: 6.58 }, { stars: 2, rate: 89.3, avgPlace: 4.02 }],
+    Renekton: [{ stars: 2, rate: 62.7, avgPlace: 5.86 }, { stars: 3, rate: 37.3, avgPlace: 4.27 }],
+  };
+  const old = starBreakpoints(rates, 900, 4).map((b) => b.champId).sort();
+  assert.deepEqual(old, ['Jhin', 'Rell', 'Renekton'], 'the old reading lists the rare and the off-board unit');
+  const presence = unitPresenceMap({ coreUnits: [{ champId: 'Jhin', share: 100 }], flexUnits: [{ champId: 'Renekton', share: 16 }] });
+  const out = starBreakpoints(rates, 900, 4, { presence, onBoard: new Set(['Jhin', 'Rell']) });
+  assert.deepEqual(out.map((b) => b.champId), ['Jhin']);
+  assert.equal(out[0].gameShare, 89.3);
+  // Renekton on the board but on 16% of boards: 37.3% of 144 = 54 boards, enough
+  const withRen = starBreakpoints(rates, 900, 4, { presence, onBoard: new Set(['Jhin', 'Renekton']) });
+  assert.deepEqual(withRen.map((b) => b.champId).sort(), ['Jhin', 'Renekton']);
+  assert.equal(withRen.find((b) => b.champId === 'Renekton')!.gameShare, 6);
+});

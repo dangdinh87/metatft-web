@@ -11,6 +11,7 @@ import {
   augmentsForComp,
   endLevelAdvice,
   starBreakpoints,
+  unitPresenceMap,
   type CompAugmentReason,
 } from '../../lib/comp-guide-facts';
 import { useDisabledAugments } from '../../lib/use-disabled-augments';
@@ -310,7 +311,14 @@ export const CompGamePlan: React.FC<{
   className?: string;
 }> = ({ comp, whenToPlay, notes, capUnits, flat = false, className = '' }) => {
   const { lang, locName } = useLanguage();
-  const breakpoints = useMemo(() => starBreakpoints(comp.starRates, comp.analysedBoards ?? 0, 3), [comp.starRates, comp.analysedBoards]);
+  const breakpoints = useMemo(
+    () =>
+      starBreakpoints(comp.starRates, comp.analysedBoards ?? 0, 3, {
+        presence: unitPresenceMap(comp),
+        onBoard: new Set(comp.units.map((u) => u.champId)),
+      }),
+    [comp]
+  );
   const levels = useMemo(() => endLevelAdvice(comp.levelBoards), [comp.levelBoards]);
   const capsByLevel = useMemo(() => {
     const m = new Map<number, Champion[]>();
@@ -328,7 +336,7 @@ export const CompGamePlan: React.FC<{
           {name(b.champId)} {STAR.repeat(b.stars)}
         </b>
         {': '}
-        {tx('avg place', 'hạng TB')} <Num v={b.avgPlace} place /> ({tx('{pct} of games', '{pct} trận', { pct: fmtPct(b.rate) })})
+        {tx('avg place', 'hạng TB')} <Num v={b.avgPlace} place /> ({tx('{pct} of games', '{pct} trận', { pct: fmtPct(b.gameShare ?? b.rate) })})
         {', '}
         {tx('only', 'còn')} <Num v={b.belowAvgPlace} place /> <span className="whitespace-nowrap">{tx('at', 'khi')} {STAR.repeat(b.stars - 1)}.</span>
       </>

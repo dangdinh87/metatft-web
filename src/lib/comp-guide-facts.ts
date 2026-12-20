@@ -25,6 +25,24 @@ export interface StarBreakpoint {
   belowAvgPlace: number;
   /** How often the unit stays one star lower */
   belowRate: number;
+  /** % of the comp's games with the unit at this star level (`rate` is % of the boards that field the unit) */
+  gameShare?: number;
+}
+
+/**
+ * Where the unit is fielded, as % of the comp's boards (presence lists: core / flex / options, ≥ 10%). starRates
+ * rates are % of the boards that field the unit, so a sample size needs this too (20/12/2026: Rell on ~3% of
+ * Cổ Điển Jhin boards was taken as 44% of all of them and became a "key point"; 14/35 VN2 comps named a unit
+ * that is not on the board).
+ */
+export function unitPresenceMap(comp: {
+  coreUnits?: ReadonlyArray<{ champId: string; share: number }>;
+  flexUnits?: ReadonlyArray<{ champId: string; share: number }>;
+  optionUnits?: ReadonlyArray<{ champId: string; share: number }>;
+}): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const u of [...(comp.coreUnits ?? []), ...(comp.flexUnits ?? []), ...(comp.optionUnits ?? [])]) m.set(u.champId, u.share);
+  return m;
 }
 
 /** Both star levels need this share of boards before their avg places are compared */
@@ -42,12 +60,22 @@ export function starBreakpoints(
   starRates: Record<string, StarStat[]> | undefined,
   /** Boards the rates were counted on (the comp's analysed sample); 0/unknown → no breakpoints */
   boards: number,
-  limit = 4
+  limit = 4,
+  /**
+   * presence: % of the comp's boards fielding each unit (unitPresenceMap); a unit missing from it is too rare to
+   * plan around. onBoard: only these units (the comp's main board) — a breakpoint names a unit the reader sees.
+   * Both optional so old callers / tests keep the old reading.
+   */
+  opts: { presence?: ReadonlyMap<string, number>; onBoard?: ReadonlySet<string> } = {}
 ): StarBreakpoint[] {
   if (!starRates || !(boards > 0)) return [];
-  const enough = (rate: number) => (rate / 100) * boards >= STAR_MIN_BOARDS;
   const out: Array<StarBreakpoint & { gain: number }> = [];
   for (const [champId, rows] of Object.entries(starRates)) {
+    if (opts.onBoard && !opts.onBoard.has(champId)) continue;
+    const present = opts.presence ? opts.presence.get(champId) : 100;
+    if (present === undefined) continue;
+    const unitBoards = (boards * present) / 100;
+    const enough = (rate: number) => (rate / 100) * unitBoards >= STAR_MIN_BOARDS;
     const by = new Map(rows.map((r) => [r.stars, r]));
     for (const stars of [3, 2] as const) {
       const hi = by.get(stars);
@@ -57,7 +85,16 @@ export function starBreakpoints(
       if (!enough(hi.rate) || !enough(lo.rate)) continue;
       const gain = lo.avgPlace - hi.avgPlace;
       if (gain < STAR_MIN_GAIN) continue;
-      out.push({ champId, stars, rate: hi.rate, avgPlace: hi.avgPlace, belowAvgPlace: lo.avgPlace, belowRate: lo.rate, gain });
+      out.push({
+        champId,
+        stars,
+        rate: hi.rate,
+        avgPlace: hi.avgPlace,
+        belowAvgPlace: lo.avgPlace,
+        belowRate: lo.rate,
+        ...(opts.presence ? { gameShare: Math.round(((hi.rate * present) / 100) * 10) / 10 } : {}),
+        gain,
+      });
       break; // one breakpoint per unit: the higher one
     }
   }

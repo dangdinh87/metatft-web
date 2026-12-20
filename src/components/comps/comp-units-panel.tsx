@@ -9,7 +9,7 @@
  */
 import React from 'react';
 import { champById, getPlaceTextColor } from '../../data/gameData';
-import { STAR_MIN_BOARDS } from '../../lib/comp-guide-facts';
+import { STAR_MIN_BOARDS, unitPresenceMap } from '../../lib/comp-guide-facts';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { hasObservedSample } from '../../lib/observed-stats';
@@ -32,11 +32,13 @@ interface StarRow {
 export function buildStarRows(comp: MetaComp, units: BoardUnit[]): StarRow[] {
   if (!hasObservedSample(comp)) return [];
   const boards = comp.analysedBoards ?? comp.gamesSampled ?? 0;
+  // starRates rates are % of the boards that field the unit: its sample is that share of the comp's boards
+  const presence = unitPresenceMap(comp);
   return units
     .map((unit) => ({
       unit,
       options: (comp.starRates?.[unit.champId] ?? [])
-        .filter((s) => s.rate >= STAR_OPTION_SHARE && (s.rate / 100) * boards >= STAR_MIN_BOARDS)
+        .filter((s) => s.rate >= STAR_OPTION_SHARE && (s.rate / 100) * ((boards * (presence.get(unit.champId) ?? 0)) / 100) >= STAR_MIN_BOARDS)
         .sort((a, b) => a.stars - b.stars),
     }))
     .filter((r) => r.options.length >= 2);
