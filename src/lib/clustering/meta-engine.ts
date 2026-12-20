@@ -14,7 +14,7 @@ import { tierFromAvgPlace } from '../stats/place-tier';
 import { buildObservedLineup, medianBoardSize, type ObservedUnitStats } from './observed-lineup';
 import { observedPlaystyle } from './observed-playstyle';
 import { computeLobbySignals } from './lobby-signals';
-import { computeLevelBoards, type LevelBoardStat } from './level-boards';
+import { computeLevelBoards, dropForeignLevelLineups, type LevelBoardStat } from './level-boards';
 import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import { disambiguateCompNames } from './comp-name-dedupe';
 import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
@@ -871,7 +871,10 @@ function computeClusterMetricsForBoards(
     starRates,
     representativeUnits,
     // Thin samples would show one or two boards as "the" level-8 board: only with a reliable sample
-    levelBoards: gamesSampled >= MIN_RELIABLE_GAMES ? computeLevelBoards(boards, namedUnits) : [],
+    levelBoards:
+      gamesSampled >= MIN_RELIABLE_GAMES
+        ? computeLevelBoards(boards, namedUnits, new Set(representativeUnits.map((u) => u.champId)))
+        : [],
   };
 }
 
@@ -1683,7 +1686,10 @@ export function finishTierListReadPass(
 export function prepareStoredComp(parsed: MetaComp): MetaComp | undefined {
   if (HIDDEN_COMP_IDS.has(parsed.id)) return undefined; // stored before the owner hid it
   const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
-  return alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn }));
+  const aligned = alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn }));
+  // Payloads built before level-boards' own-lineup rule can list another comp's lineup under a level
+  const levelBoards = dropForeignLevelLineups(aligned.levelBoards, aligned.units);
+  return levelBoards === aligned.levelBoards ? aligned : { ...aligned, levelBoards };
 }
 
 /**

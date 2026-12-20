@@ -28,6 +28,7 @@ import type {
 } from '../types/tft';
 import { localizeCompText } from '../lib/i18n/entity-locale';
 import { keepLoneUnitsApart } from '../lib/lone-unit-positioning';
+import { dropForeignLevelLineups } from '../lib/clustering/level-boards';
 
 export interface ApiStatusPayload {
   ok: boolean;
@@ -241,6 +242,8 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
             ...c,
             // Lineups built before the Emo rule (cached rebuilds) still put allies next to Amumu
             units: keepLoneUnitsApart(c.units),
+            // …and payloads cached before level-boards' own-lineup rule list another comp's lineup under a level
+            levelBoards: dropForeignLevelLineups(c.levelBoards, c.units),
             nameEn: c.nameEn ? localizeCompText(c.nameEn) : c.nameEn,
             subtitleEn: c.subtitleEn ? localizeCompText(c.subtitleEn) : c.subtitleEn,
           })),

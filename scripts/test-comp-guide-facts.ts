@@ -227,3 +227,46 @@ test('a late level where no lineup repeats gets its typical board, as many units
   const lv9 = computeLevelBoards(kayleBoards()).find((l) => l.level === 9)!;
   assert.ok(lv9.variants.every((x) => !x.typical));
 });
+
+import { dropForeignLevelLineups, isOwnLineup } from '../src/lib/clustering/level-boards';
+
+test('a level lists only the comp\'s own lineups; another comp\'s boards in its cluster fall to the typical board (20/12)', () => {
+  // Ngoại Đạo Qiyana VN2 20/12: Cấp 9 led with an R&B board (2 of 9 units shared) that matched the old template
+  const main = ['Aurora', 'Graves', 'Qiyana', 'Evelynn', 'Pyke', 'Ekko', 'Gragas', 'Kennen', 'KSante'];
+  const rnb = ['Aurora', 'Pyke', 'Locke', 'Alistar', 'Swain', 'Galio', 'Bard', 'Mel'];
+  const b = (ids: string[], placement: number) => ({ level: 9, placement, units: ids.map((champId) => ({ champId, stars: 2 })) });
+  const own = (i: number) => [...main.slice(0, 8), ['Zac', 'Leona', 'Vi', 'Taric', 'Sona'][i % 5], ['Lux', 'Neeko'][i % 2]];
+  const boards = [
+    ...Array.from({ length: 31 }, () => b(rnb, 3)),
+    ...Array.from({ length: 10 }, (_, i) => b(own(i), 4)),
+  ];
+  const before = computeLevelBoards(boards, new Set(['Qiyana'])).find((l) => l.level === 9)!;
+  assert.deepEqual(before.variants[0].units.slice().sort(), rnb.slice().sort(), 'without the main board the R&B lineup leads');
+  const lv9 = computeLevelBoards(boards, new Set(['Qiyana']), new Set(main)).find((l) => l.level === 9)!;
+  assert.equal(lv9.games, 41, 'the level still counts every board of the comp');
+  assert.ok(lv9.variants.length > 0);
+  for (const v of lv9.variants) {
+    assert.ok(v.units.includes('Qiyana'), v.units.join(' '));
+    assert.ok(!v.units.includes('Alistar'));
+  }
+  assert.equal(lv9.variants[0].typical, true);
+  assert.equal(lv9.variants[0].games, 10);
+});
+
+test('stored level boards drop another comp\'s lineups at read time; untouched payloads stay the same object', () => {
+  const main = ['Jinx', 'Shyvana', 'Yuumi', 'Mel', 'Lucian', 'Galio', 'Annie', 'Braum', 'Smeech'].map((champId) => ({ champId }));
+  const jinx = { units: main.map((u) => u.champId), stars: [2, 2, 2, 2, 2, 2, 2, 2, 1] as Array<1 | 2 | 3>, games: 90, avgPlace: 3.6 };
+  const noJinx = { units: ['Lucian', 'Galio', 'Yuumi', 'Smeech', 'Illaoi', 'KSante', 'Leona', 'Ahri', 'Garen'], stars: [2, 2, 2, 1, 2, 2, 2, 2, 2] as Array<1 | 2 | 3>, games: 28, avgPlace: 2.9 };
+  const lbs = [
+    { level: 8, share: 40, games: 120, avgPlace: 4.6, variants: [jinx] },
+    { level: 9, share: 30, games: 90, avgPlace: 3.4, variants: [jinx, noJinx] },
+    { level: 10, share: 5, games: 15, avgPlace: 1.9, variants: [noJinx] },
+  ];
+  const out = dropForeignLevelLineups(lbs, main)!;
+  assert.deepEqual(out.map((l) => l.level), [8, 9]);
+  assert.deepEqual(out[1].variants.map((v) => v.games), [90]);
+  assert.equal(out[0], lbs[0]);
+  const clean = lbs.slice(0, 1);
+  assert.equal(dropForeignLevelLineups(clean, main), clean);
+  assert.equal(isOwnLineup(['A', 'B'], new Set()), true);
+});

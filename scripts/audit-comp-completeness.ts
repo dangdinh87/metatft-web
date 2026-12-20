@@ -5,6 +5,7 @@
  */
 import { missingCompSections } from '../src/components/comps/comp-completeness';
 import { alignLineupWithPresence } from '../src/lib/clustering/lineup-presence-align';
+import { dropForeignLevelLineups } from '../src/lib/clustering/level-boards';
 import type { MetaComp } from '../src/types/tft';
 
 const base = process.argv[2] ?? 'https://metatft.cc';
@@ -19,7 +20,8 @@ for (const region of ['VN2', 'GLOBAL']) {
     total++;
     // As served today, and after this build's read-time lineup pass
     const live = missingCompSections(c);
-    const fixed = missingCompSections(alignLineupWithPresence(c));
+    const aligned = alignLineupWithPresence(c);
+    const fixed = missingCompSections({ ...aligned, levelBoards: dropForeignLevelLineups(aligned.levelBoards, aligned.units) });
     if (live.length) liveBad++;
     if (fixed.length) {
       bad++;

@@ -67,9 +67,46 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  * `namedUnits`: units the comp is named after. When none of a level's most played lineups has all of them,
  * the most played lineup that does takes the last (or a free) slot, so the level shows a board of this comp.
  */
+/**
+ * A lineup listed under a comp's level shares at least this part of the comp's main board (of the shorter of the
+ * two). Boards of another comp that matched the archetype's old template sat in its cluster and, repeating more
+ * than any of the comp's own lineups, became its level tab: 'Ngoại Đạo Qiyana' Cấp 9 showed Aurora Pyke Locke
+ * Alistar Swain Galio Bard Mel (an R&B board, 2 of 9 units shared), 'Ionic Spark Jazz Jinx' Cấp 9 a board with no
+ * Jinx (VN2 20/12/2026). The level's share and avg place still count every board: they are the comp's numbers.
+ */
+export const MIN_LINEUP_OVERLAP = 0.5;
+
+/** Shares enough units with the comp's main board to be shown as one of its lineups */
+export function isOwnLineup(units: readonly string[], main: ReadonlySet<string>): boolean {
+  if (main.size === 0 || units.length === 0) return true;
+  const shared = units.filter((id) => main.has(id)).length;
+  return shared / Math.min(units.length, main.size) >= MIN_LINEUP_OVERLAP;
+}
+
+/**
+ * Stored level boards without the lineups of another comp (read time: payloads built before the rule). A level
+ * left with no lineup is dropped (its tab would fall back to the main board, see level-tab-stats).
+ */
+export function dropForeignLevelLineups(
+  levelBoards: readonly LevelBoardStat[] | undefined,
+  mainUnits: readonly { champId: string }[]
+): LevelBoardStat[] | undefined {
+  if (!levelBoards?.length) return levelBoards as LevelBoardStat[] | undefined;
+  const main = new Set(mainUnits.map((u) => u.champId));
+  let changed = false;
+  const out: LevelBoardStat[] = [];
+  for (const lb of levelBoards) {
+    const variants = (lb.variants ?? []).filter((v) => isOwnLineup(v.units, main));
+    if (variants.length !== (lb.variants ?? []).length) changed = true;
+    if (variants.length > 0 || (lb.variants ?? []).length === 0) out.push(variants.length === (lb.variants ?? []).length ? lb : { ...lb, variants });
+  }
+  return changed ? out : (levelBoards as LevelBoardStat[]);
+}
+
 export function computeLevelBoards(
   boards: ReadonlyArray<LevelBoardInput>,
-  namedUnits: ReadonlySet<string> = new Set()
+  namedUnits: ReadonlySet<string> = new Set(),
+  mainUnits: ReadonlySet<string> = new Set()
 ): LevelBoardStat[] {
   if (boards.length === 0) return [];
   const byLevel = new Map<number, LevelBoardInput[]>();
@@ -108,7 +145,7 @@ export function computeLevelBoards(
     }
 
     const qualified = [...lineups.values()]
-      .filter((l) => l.places.length >= MIN_VARIANT_GAMES)
+      .filter((l) => l.places.length >= MIN_VARIANT_GAMES && isOwnLineup(l.units, mainUnits))
       .sort((a, b) => b.places.length - a.places.length);
     const picked = qualified.slice(0, MAX_VARIANTS_PER_LEVEL);
     const hasNamed = (l: { units: string[] }) => [...namedUnits].every((id) => l.units.includes(id));
@@ -129,17 +166,21 @@ export function computeLevelBoards(
         };
       })
       .sort((a, b) => b.games - a.games);
-    if (variants.length === 0 && list.length >= MIN_VARIANT_GAMES) {
-      const typical = typicalBoard(list, freq, namedUnits);
+    // The typical board reads the comp's own boards at this level only (another comp's boards would set its units)
+    const own = mainUnits.size > 0 ? list.filter((b) => isOwnLineup(b.units.filter((u) => !u.isSummon).map((u) => u.champId), mainUnits)) : list;
+    if (variants.length === 0 && own.length >= MIN_VARIANT_GAMES) {
+      const ownFreq = new Map<string, number>();
+      for (const b of own) for (const u of b.units) if (!u.isSummon) ownFreq.set(u.champId, (ownFreq.get(u.champId) ?? 0) + 1);
+      const typical = typicalBoard(own, ownFreq, namedUnits);
       if (typical.length > 0) {
         const stars = new Map<string, number[]>();
-        for (const b of list) for (const u of b.units) if (!u.isSummon) stars.set(u.champId, [...(stars.get(u.champId) ?? []), u.stars]);
+        for (const b of own) for (const u of b.units) if (!u.isSummon) stars.set(u.champId, [...(stars.get(u.champId) ?? []), u.stars]);
         variants.push({
           units: typical,
           stars: typical.map((id) => modeStar(stars.get(id) ?? [])),
-          games: list.length,
-          avgPlace: round2(avg(list.map((b) => b.placement))),
-          share: round1(share),
+          games: own.length,
+          avgPlace: round2(avg(own.map((b) => b.placement))),
+          share: round1((own.length / boards.length) * 100),
           typical: true,
         });
       }
