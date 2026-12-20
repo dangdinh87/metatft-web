@@ -2047,5 +2047,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Most played": "最常用",
   "Places best": "名次最好",
   "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "平均名次：越小越好・綠色優於陣容整體，紅色較差",
-  "avg place of the comp with the item": "有此裝備時陣容的平均名次"
+  "avg place of the comp with the item": "有此裝備時陣容的平均名次",
+  "Most held items": "最常持有的裝備",
+  "each on {pct}% of games": "每件 {pct}% 的對局",
 };

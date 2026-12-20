@@ -2047,5 +2047,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Most played": "가장 많이 사용",
   "Places best": "등수가 가장 좋음",
   "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "평균 등수: 낮을수록 좋음 · 초록은 덱 평균보다 좋음, 빨강은 나쁨",
-  "avg place of the comp with the item": "아이템이 있을 때 덱의 평균 등수"
+  "avg place of the comp with the item": "아이템이 있을 때 덱의 평균 등수",
+  "Most held items": "가장 많이 드는 아이템",
+  "each on {pct}% of games": "아이템별 게임의 {pct}%",
 };

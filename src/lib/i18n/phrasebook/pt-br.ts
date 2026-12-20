@@ -2047,5 +2047,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Most played": "Mais usado",
   "Places best": "Melhor colocação",
   "avg place: lower is better \u00b7 green beats the comp overall, red trails it": "colocação média: menor é melhor · verde supera a composição, vermelho fica abaixo",
-  "avg place of the comp with the item": "colocação média da composição com o item"
+  "avg place of the comp with the item": "colocação média da composição com o item",
+  "Most held items": "Itens mais usados",
+  "each on {pct}% of games": "cada um em {pct}% das partidas",
 };

@@ -32,6 +32,7 @@ import { DrawerSectionTitle } from './comp-list-ui';
 import { CompItemBoostsSection } from './comp-item-boosts-ui';
 import { holderRoleLabel, type CarouselPick, type CompItemHolder } from './comp-item-holders';
 import { splitItemDeltas } from './comp-item-signals';
+import { commonHolderItems, shareRange, showCommonItemsInstead } from '../../lib/holder-common-items';
 
 export type { CompItemHolder } from './comp-item-holders';
 
@@ -103,12 +104,17 @@ const BuildFacts: React.FC<{ c: ItemComboStat; pct: number }> = ({ c, pct }) => 
 const HolderCell: React.FC<{
   holder: CompItemHolder;
   boards: number;
+  itemRows?: MetaComp['itemDeltas'];
   bagCraftable: ReadonlySet<string>;
   statsUnavailable?: boolean;
-}> = ({ holder, boards, bagCraftable, statsUnavailable = false }) => {
+}> = ({ holder, boards, itemRows, bagCraftable, statsUnavailable = false }) => {
   const { locName } = useLanguage();
   const ring = (iid: string) => (bagCraftable.has(resolveCanonicalItemId(iid)) ? 'ring-1 ring-[#10B981]' : '');
   const share = (c: ItemComboStat) => (boards > 0 ? (c.games / boards) * 100 : 0);
+  const builds = pickBuilds(holder.combos, share);
+  const common = commonHolderItems(itemRows, holder.unit.champId, boards);
+  // No common exact build (tanks swap one item game to game): its single most held items instead
+  const spread = builds.length > 0 && showCommonItemsInstead(share(builds[0].c), common);
 
   return (
     <div className={`${CELL} min-w-0 rounded-[10px] border border-white/[0.06] px-3 py-3`}>
@@ -127,8 +133,23 @@ const HolderCell: React.FC<{
       </div>
 
       <div className="mt-2.5 space-y-1.5">
+        {spread && (
+          <div className="flex items-center gap-3">
+            <span className="flex shrink-0 items-center gap-1">
+              {common.map((it) => (
+                <ItemLink key={it.itemId} itemId={resolveCanonicalItemId(it.itemId)} className={ring(it.itemId)} />
+              ))}
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="block text-[12px] font-semibold text-[#E5E7EB]">{tx('Most held items', 'Món hay cầm nhất')}</span>
+              <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">
+                {tx('each on {pct}% of games', 'mỗi món {pct}% số ván', { pct: shareRange(common) })}
+              </span>
+            </span>
+          </div>
+        )}
         {holder.combos.length > 0 ? (
-          pickBuilds(holder.combos, share).map(({ c, tag }) => (
+          builds.filter(({ tag }) => !(spread && tag === 'popular')).map(({ c, tag }) => (
             <div key={c.items.join('+')} className="flex items-center gap-3">
               <span className="flex shrink-0 items-center gap-1">
                 {c.items.map((iid, k) => (
@@ -267,6 +288,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
                 key={h.unit.champId}
                 holder={h}
                 boards={boards}
+                itemRows={comp.itemDeltas}
                 bagCraftable={bagCraftable}
                 statsUnavailable={statsUnavailable}
               />
