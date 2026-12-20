@@ -1,5 +1,8 @@
 /**
- * Top band of the champion page: the inspect card (art, name, cost, core items, traits) beside the "Hiệu quả" numbers (tier, avg place, top 4, top 1, pick rate, placement spread).
+ * Top band of the champion page: the inspect card (art, name, cost, role, traits) beside the "Hiệu quả" numbers (tier,
+ * avg place, top 4, top 1, pick rate, placement spread). No "Đồ chuẩn" row: it showed the client's role suggestion,
+ * which players often don't build (Smeech: IE / Last Whisper / Giant Slayer; owner 21/12/2026 "ko liên quan gì"). The
+ * items players do build are the page's items panel.
  */
 import React from 'react';
 import { costFillStyle, traitByName } from '../../../data/gameData';
@@ -10,7 +13,7 @@ import { ChampionImage } from '../../common/ChampionImage';
 import { EntityLink } from '../../common/EntityLink';
 import { TftGoldStackIcon } from '../../common/TftIcons';
 import { TraitTooltipTrigger } from '../../common/TftTooltip';
-import { GameItemSlot, GameTraitHex } from '../detail-game/game-primitives';
+import { GameTraitHex } from '../detail-game/game-primitives';
 import { DetailPerformancePanel } from '../detail-game/performance-panel';
 
 /** Health ×1.8 and attack damage ×1.5 per star (Riot's scaling); 0 = no value in the source data. */
@@ -28,10 +31,7 @@ export function traitTopStyle(trait: Trait): number {
  * Inspect card, Blitz style: a short art strip carrying the name, role and cost, then on a solid fill the
  * traits as chips and the core items. Nothing sits on the busy part of the art, nothing floats in empty space.
  */
-const InspectCard: React.FC<{
-  champ: Champion;
-  coreItems: string[];
-}> = ({ champ, coreItems }) => {
+const InspectCard: React.FC<{ champ: Champion }> = ({ champ }) => {
   const { locName, locRole } = useLanguage();
   const traits = champ.traits.map((n) => traitByName.get(n)).filter((t): t is Trait => Boolean(t));
   return (
@@ -81,16 +81,6 @@ const InspectCard: React.FC<{
             ))}
           </div>
         )}
-        {coreItems.length > 0 && (
-          <div>
-            <div className="mb-1 text-[12px] text-[#8B919C]">{tx('Core items', 'Đồ chuẩn')}</div>
-            <div className="flex items-center gap-1.5">
-              {coreItems.slice(0, 3).map((iid) => (
-                <GameItemSlot key={iid} itemId={iid} size={34} />
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -98,12 +88,11 @@ const InspectCard: React.FC<{
 
 export const ChampionHeroBanner: React.FC<{
   champ: Champion;
-  coreItems: string[];
   unitRow: EntityStatRow | null;
   region: StatsRegion;
-}> = ({ champ, coreItems, unitRow, region }) => (
+}> = ({ champ, unitRow, region }) => (
   <section className="grid grid-cols-1 md:grid-cols-[400px_minmax(0,1fr)] overflow-hidden rounded-[12px] bg-[#15181F]">
-    <InspectCard champ={champ} coreItems={coreItems} />
+    <InspectCard champ={champ} />
     <DetailPerformancePanel row={unitRow} region={region} />
   </section>
 );

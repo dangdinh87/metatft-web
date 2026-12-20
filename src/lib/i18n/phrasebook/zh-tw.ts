@@ -2050,4 +2050,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "avg place of the comp with the item": "有此裝備時陣容的平均名次",
   "Most held items": "最常持有的裝備",
   "each on {pct}% of games": "每件 {pct}% 的對局",
+  "{name} is rarely played with items yet.": "{name}帶裝備的對局還不多。",
+  "change: vs {name} holding as many items": "變化：與持有相同數量裝備的{name}相比",
+  "Item pairs players run": "常一起出的裝備組合",
+  "Builds players run": "常用出裝",
+  "Stars and items": "星級與裝備數",
+  "games · avg": "對局比例 · 平均名次",
+  "{n} items": "{n}件裝備",
 };

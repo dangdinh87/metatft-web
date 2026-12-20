@@ -24,12 +24,32 @@ export interface UnitBuildStat {
   pickRate: number;
 }
 
+/** One bucket of a champion's boards (a star level, or a number of finished items held). */
+export interface UnitSpreadStat {
+  /** Star level (1–3) or finished items held (0–3) */
+  key: number;
+  /** % of the champion's boards in this bucket */
+  share: number;
+  avgPlace: number;
+}
+
 export interface UnitItemInsight {
   unit: string;
   /** The champion's average place over every board it appears on. */
   avgPlace: number;
   items: UnitItemStat[];
   builds: UnitBuildStat[];
+  /** Two items held together (any third), for champions whose exact 3-item builds are too spread to list. */
+  pairs?: UnitBuildStat[];
+  /** Boards by star level and by finished items held. */
+  stars?: UnitSpreadStat[];
+  itemCounts?: UnitSpreadStat[];
+  /**
+   * placeDelta of items / pairs / builds is against the champion holding the SAME number of items (a board where
+   * it holds three items already places far better: an item read "better" whatever it was, 21/12/2026). Payloads
+   * stored before carry no flag: their delta is against the champion's overall average.
+   */
+  adjusted?: boolean;
 }
 
 /** An item pooled over every champion of one role (see role-item-insights.ts). */

@@ -2050,4 +2050,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "avg place of the comp with the item": "อันดับเฉลี่ยของทีมเมื่อมีไอเทมนี้",
   "Most held items": "ไอเทมที่ถือบ่อยที่สุด",
   "each on {pct}% of games": "แต่ละชิ้น {pct}% ของเกม",
+  "{name} is rarely played with items yet.": "ยังมีเกมที่ {name} ถือไอเทมไม่มาก",
+  "change: vs {name} holding as many items": "ส่วนต่าง: เทียบกับ {name} ที่ถือไอเทมจำนวนเท่ากัน",
+  "Item pairs players run": "คู่ไอเทมที่ใช้ด้วยกันบ่อย",
+  "Builds players run": "บิลด์ที่ใช้บ่อย",
+  "Stars and items": "ดาวและจำนวนไอเทม",
+  "games · avg": "สัดส่วนเกม · อันดับเฉลี่ย",
+  "{n} items": "{n} ไอเทม",
 };

@@ -1,11 +1,9 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { champById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { TftStatIcon, type TftStatKey } from '../common/TftIcons';
 import { AbilityDescription } from '../common/ability-description';
-import { liveItemSuggestions, staticItemSuggestions } from '../common/champion-item-suggestions';
-import { gameItemSuggestions } from '../../lib/game-item-suggestions';
 import { UnlockConditionCallout } from '../common/unlock-condition-callout';
 import { Mascot } from '../common/mascot';
 import { type DetailPageCommonProps } from './detailTypes';
@@ -15,16 +13,16 @@ import { ChampionHeroBanner, statAtStar } from './champion-page/champion-hero-ba
 import { ChampionItemsPanel } from './champion-page/champion-items-panel';
 import { ChampionTraitsPanel } from './champion-page/champion-traits-panel';
 import { ChampionCompsPanel } from './champion-page/champion-comps-panel';
+import { ChampionSpreadPanel } from './champion-page/champion-spread-panel';
 import { useChampionPageData } from './champion-page/use-champion-page-data';
 
 /**
- * Champion detail, look "B" (owner pick 2026-12-06 from three previews):
- * site surfaces + in-game pieces, compact.
- *   top    = inspect card (art, cost, core items, traits) | performance (tier, avg place,
- *            top 4, top 1, pick, placement spread) for the selected server and rank;
- *   left   = ability, base stats, traits (one row each, text in the tooltip);
- *   right  = items (core with recipe + flex), comps fielding the champion, patch trend when it exists.
- * Every number comes from our own Riot match data or the set data; panels without data hide or show "—".
+ * Champion detail, rebuilt 21/12/2026 after the big stat sites (MetaTFT unit page, tactics.tools):
+ *   top   = inspect card (art, cost, role, traits) | performance (tier, avg place, top 4, top 1, pick, spread);
+ *   main  = items players build (builds or pairs, then single items, change vs the champion holding as many items),
+ *           comps fielding the champion, patch trend;
+ *   side  = stars and items held, unlock, ability, base stats, traits.
+ * Every number comes from ranked boards or the set data; nothing from the game client's role suggestion.
  */
 
 /** Health and attack damage at 1★ / 2★ / 3★, Mobalytics style: no star picker, all three shown, 2★ emphasised. */
@@ -62,17 +60,6 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
   const champ = champById.get(id);
   const { unitRow, liveItems, liveItemsSettled, trend, comps } = useChampionPageData(champ, region, rankFilter);
 
-  // The game's suggestion for the champion's role (Owner 14/12/2026: "đồ chuẩn giống trong game"). Match stats
-  // only fill in when the set data has none: "most built" on a 1-cost was a few dozen boards dumping spare items
-  // (Gnar: Red Buff 2%, Tactician's Crown 1.3%).
-  const coreItems = useMemo(() => {
-    if (!champ) return [];
-    const game = gameItemSuggestions(champ, 3);
-    if (game.length > 0) return game;
-    if (!liveItemsSettled) return [];
-    const live = liveItemSuggestions(liveItems);
-    return (live.length > 0 ? live : staticItemSuggestions(champ)).slice(0, 3);
-  }, [champ, liveItems, liveItemsSettled]);
 
   if (!champ) {
     return (
@@ -106,12 +93,23 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
       </button>
 
       <div className="anim-rise">
-        <ChampionHeroBanner champ={champ} coreItems={coreItems} unitRow={unitRow} region={region} />
+        <ChampionHeroBanner champ={champ} unitRow={unitRow} region={region} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-2.5 items-start">
-        {/* LEFT: ability, base stats, traits */}
-        <aside className="space-y-2.5 lg:sticky lg:top-[112px]">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-2.5 items-start">
+        {/* MAIN: items players build, comps fielding the champion, patch trend */}
+        <div className="min-w-0 space-y-2.5">
+          <div className="anim-rise [--i:1]">
+            <ChampionItemsPanel champ={champ} liveItems={liveItems} settled={liveItemsSettled} />
+          </div>
+          <div className="anim-rise [--i:2]">
+            <ChampionCompsPanel champ={champ} comps={comps} />
+          </div>
+          {trend && <UnitPatchTrendBlock trend={trend} unitName={locName(champ)} />}
+        </div>
+        {/* SIDE: stars and items held, unlock, ability, base stats, traits */}
+        <aside className="space-y-2.5">
+          <ChampionSpreadPanel stars={liveItems?.stars} itemCounts={liveItems?.itemCounts} />
           {champ.unlockCondition && (
             <UnlockConditionCallout
               label={tx('How to unlock', 'Cách mở khóa')}
@@ -183,22 +181,6 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
             <ChampionTraitsPanel champ={champ} />
           </div>
         </aside>
-
-        {/* RIGHT: items, comps, patch trend */}
-        <div className="min-w-0 space-y-2.5">
-          <div className="anim-rise [--i:2]">
-            <ChampionItemsPanel
-              champ={champ}
-              coreItems={coreItems}
-              liveItems={liveItems}
-              unitGames={unitRow?.games}
-            />
-          </div>
-          <div className="anim-rise [--i:3]">
-            <ChampionCompsPanel champ={champ} comps={comps} />
-          </div>
-          {trend && <UnitPatchTrendBlock trend={trend} unitName={locName(champ)} />}
-        </div>
       </div>
     </div>
   );

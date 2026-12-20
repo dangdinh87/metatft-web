@@ -16,9 +16,7 @@ import {
   type PatchMover,
   type PatchMovers,
   type StoredPatchSnapshot,
-  type UnitBuildStat,
   type UnitItemInsight,
-  type UnitItemStat,
   type UnitPatchTrend,
 } from './insights-types';
 
@@ -65,45 +63,70 @@ function pickLists<T extends { pickRate: number }>(rows: Ranked<T>[], cap: numbe
 }
 
 /**
- * Per champion: finished items it held and the 3-item builds it ran, with the placement of the
- * boards where it held them. A champion appearing twice on a board counts once (its most-itemed copy).
+ * Per champion: finished items it held, item pairs, the 3-item builds it ran, and its boards by star level and by
+ * items held — with the placement of the boards where it held them. A champion appearing twice on a board counts
+ * once (its most-itemed copy).
+ *
+ * Deltas are against the champion holding the same number of items (MetaTFT's "place change" works the same way):
+ * a champion holding three items is on a board that already places far better (Smeech VN2 21/12/2026: 0 items
+ * 3.67, 3 items 2.49), so measured against its overall average every item read "better" and the list said nothing.
  */
 export function computeUnitItemInsights(
   boards: InsightBoard[],
   minGames: number
 ): Array<UnitItemInsight & { games: number }> {
+  /** One board of the champion: placement, finished items held (0–3), star level */
+  interface Seen {
+    place: number;
+    n: number;
+  }
   interface Acc {
-    places: number[];
-    items: Map<string, number[]>;
-    builds: Map<string, { items: string[]; places: number[] }>;
+    seen: Seen[];
+    stars: Map<number, number[]>;
+    items: Map<string, Seen[]>;
+    pairs: Map<string, { items: string[]; seen: Seen[] }>;
+    builds: Map<string, { items: string[]; seen: Seen[] }>;
   }
   const accs = new Map<string, Acc>();
 
   for (const b of boards) {
-    const best = new Map<string, { items: string[] }>();
+    const best = new Map<string, { items: string[]; stars: number }>();
     for (const u of b.units) {
       if (u.isSummon || !champById.has(u.champId)) continue;
-      const items = finishedItems(u);
+      const items = finishedItems(u).slice(0, 3);
       const prev = best.get(u.champId);
-      if (!prev || items.length > prev.items.length) best.set(u.champId, { items });
+      if (!prev || items.length > prev.items.length) best.set(u.champId, { items, stars: u.stars });
     }
-    for (const [champId, { items }] of best) {
+    for (const [champId, { items, stars }] of best) {
       let acc = accs.get(champId);
       if (!acc) {
-        acc = { places: [], items: new Map(), builds: new Map() };
+        acc = { seen: [], stars: new Map(), items: new Map(), pairs: new Map(), builds: new Map() };
         accs.set(champId, acc);
       }
-      acc.places.push(b.placement);
-      for (const id of new Set(items)) {
+      const seen: Seen = { place: b.placement, n: items.length };
+      acc.seen.push(seen);
+      const st = acc.stars.get(stars) ?? [];
+      st.push(b.placement);
+      acc.stars.set(stars, st);
+      const distinct = [...new Set(items)].sort();
+      for (const id of distinct) {
         const arr = acc.items.get(id) ?? [];
-        arr.push(b.placement);
+        arr.push(seen);
         acc.items.set(id, arr);
+      }
+      for (let i = 0; i < distinct.length; i++) {
+        for (let j = i + 1; j < distinct.length; j++) {
+          const key = `${distinct[i]}+${distinct[j]}`;
+          const entry = acc.pairs.get(key) ?? { items: [distinct[i], distinct[j]], seen: [] };
+          entry.seen.push(seen);
+          acc.pairs.set(key, entry);
+        }
       }
       if (items.length === 3) {
         const sorted = [...items].sort();
         const key = sorted.join('+');
-        const entry = acc.builds.get(key) ?? { items: sorted, places: [] };
-        entry.places.push(b.placement);
+        const entry = acc.builds.get(key) ?? { items: sorted, seen: [] };
+        entry.seen.push(seen);
         acc.builds.set(key, entry);
       }
     }
@@ -111,32 +134,61 @@ export function computeUnitItemInsights(
 
   const out: Array<UnitItemInsight & { games: number }> = [];
   for (const [unit, acc] of accs) {
-    const total = acc.places.length;
+    const total = acc.seen.length;
     if (total < minGames) continue;
-    const baseline = mean(acc.places);
-    const shrunk = (places: number[]) =>
-      (mean(places) * places.length + baseline * SHRINK_K) / (places.length + SHRINK_K);
-    const stat = (places: number[]) => ({
-      avgPlace: round2(mean(places)),
-      top4Rate: top4Pct(places),
-      placeDelta: round2(mean(places) - baseline),
-      pickRate: round1((places.length / total) * 100),
-    });
+    const overall = mean(acc.seen.map((x) => x.place));
+    // The champion's average at each number of items held (an empty bucket falls back to the overall average)
+    const byCount = new Map<number, number[]>();
+    for (const x of acc.seen) byCount.set(x.n, [...(byCount.get(x.n) ?? []), x.place]);
+    const baseAt = (n: number) => {
+      const v = byCount.get(n);
+      return v && v.length > 0 ? mean(v) : overall;
+    };
+    const stat = (seen: Seen[]) => {
+      const places = seen.map((x) => x.place);
+      const avg = mean(places);
+      // Expected place of these same boards had the champion held other items (same count): the baseline
+      const expected = mean(seen.map((x) => baseAt(x.n)));
+      return {
+        avgPlace: round2(avg),
+        top4Rate: top4Pct(places),
+        placeDelta: round2(avg - expected),
+        pickRate: round1((seen.length / total) * 100),
+        // Ranking: the delta shrunk toward 0 by SHRINK_K pseudo-games (a lucky handful cannot top a list)
+        shrunk: ((avg - expected) * seen.length) / (seen.length + SHRINK_K),
+      };
+    };
+    const ranked = <T extends object>(row: T & ReturnType<typeof stat>): Ranked<T & Omit<ReturnType<typeof stat>, 'shrunk'>> => {
+      const { shrunk, ...rest } = row;
+      return { row: rest as T & Omit<ReturnType<typeof stat>, 'shrunk'>, shrunk };
+    };
 
-    const itemRows: Ranked<UnitItemStat>[] = [...acc.items.entries()]
-      .filter(([, places]) => places.length >= minGames)
-      .map(([id, places]) => ({ row: { id, ...stat(places) }, shrunk: shrunk(places) }));
-    const buildRows: Ranked<UnitBuildStat>[] = [...acc.builds.values()]
-      .filter((b) => b.places.length >= minGames)
-      .map((b) => ({ row: { items: b.items, ...stat(b.places) }, shrunk: shrunk(b.places) }));
+    const itemRows = [...acc.items.entries()]
+      .filter(([, seen]) => seen.length >= minGames)
+      .map(([id, seen]) => ranked({ id, ...stat(seen) }));
+    const pairRows = [...acc.pairs.values()]
+      .filter((p) => p.seen.length >= minGames)
+      .map((p) => ranked({ items: p.items, ...stat(p.seen) }));
+    const buildRows = [...acc.builds.values()]
+      .filter((b) => b.seen.length >= minGames)
+      .map((b) => ranked({ items: b.items, ...stat(b.seen) }));
     if (itemRows.length === 0 && buildRows.length === 0) continue;
+
+    const spread = (m: Map<number, number[]>, keys: number[]) =>
+      keys
+        .filter((k) => (m.get(k)?.length ?? 0) > 0)
+        .map((k) => ({ key: k, share: round1(((m.get(k)?.length ?? 0) / total) * 100), avgPlace: round2(mean(m.get(k) ?? [])) }));
 
     out.push({
       unit,
       games: total,
-      avgPlace: round2(baseline),
+      avgPlace: round2(overall),
       items: pickLists(itemRows, ITEM_LIST_CAP),
       builds: pickLists(buildRows, BUILD_LIST_CAP),
+      pairs: pickLists(pairRows, BUILD_LIST_CAP),
+      stars: spread(acc.stars, [1, 2, 3]),
+      itemCounts: spread(byCount, [0, 1, 2, 3]),
+      adjusted: true,
     });
   }
   return out;

@@ -2050,4 +2050,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "avg place of the comp with the item": "colocação média da composição com o item",
   "Most held items": "Itens mais usados",
   "each on {pct}% of games": "cada um em {pct}% das partidas",
+  "{name} is rarely played with items yet.": "{name} ainda é pouco jogado com itens.",
+  "change: vs {name} holding as many items": "variação: vs {name} com o mesmo número de itens",
+  "Item pairs players run": "Pares de itens mais usados",
+  "Builds players run": "Builds mais usadas",
+  "Stars and items": "Estrelas e itens",
+  "games · avg": "partidas · média",
+  "{n} items": "{n} itens",
 };

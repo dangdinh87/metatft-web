@@ -2050,4 +2050,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "avg place of the comp with the item": "そのアイテムがある時の構成の平均順位",
   "Most held items": "よく持たせるアイテム",
   "each on {pct}% of games": "各アイテム {pct}% のゲーム",
+  "{name} is rarely played with items yet.": "{name}にアイテムを持たせた試合はまだ少ないです。",
+  "change: vs {name} holding as many items": "変化: 同じ数のアイテムを持つ{name}との比較",
+  "Item pairs players run": "よく一緒に使うアイテムの組み合わせ",
+  "Builds players run": "よく使うビルド",
+  "Stars and items": "星とアイテム数",
+  "games · avg": "試合割合 · 平均順位",
+  "{n} items": "アイテム{n}個",
 };

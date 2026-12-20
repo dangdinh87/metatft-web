@@ -2050,4 +2050,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "avg place of the comp with the item": "rata-rata peringkat komposisi dengan item ini",
   "Most held items": "Item paling sering dipegang",
   "each on {pct}% of games": "tiap item {pct}% game",
+  "{name} is rarely played with items yet.": "{name} masih jarang dimainkan dengan item.",
+  "change: vs {name} holding as many items": "perubahan: dibanding {name} dengan jumlah item yang sama",
+  "Item pairs players run": "Pasangan item yang sering dipakai",
+  "Builds players run": "Build yang sering dipakai",
+  "Stars and items": "Bintang dan jumlah item",
+  "games · avg": "persentase game · rata-rata",
+  "{n} items": "{n} item",
 };

@@ -2050,4 +2050,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "avg place of the comp with the item": "아이템이 있을 때 덱의 평균 등수",
   "Most held items": "가장 많이 드는 아이템",
   "each on {pct}% of games": "아이템별 게임의 {pct}%",
+  "{name} is rarely played with items yet.": "{name}은(는) 아직 아이템을 든 게임이 적어요.",
+  "change: vs {name} holding as many items": "변화: 같은 개수의 아이템을 든 {name} 대비",
+  "Item pairs players run": "자주 함께 쓰는 아이템 조합",
+  "Builds players run": "자주 쓰는 빌드",
+  "Stars and items": "별 단계와 아이템",
+  "games · avg": "게임 비율 · 평균 등수",
+  "{n} items": "아이템 {n}개",
 };
