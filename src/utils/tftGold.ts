@@ -1,4 +1,4 @@
-import { champById } from '../data/gameData';
+import { champById, COST_HUES } from '../data/gameData';
 
 export interface TftShopRarityPalette {
   border: string;
@@ -54,9 +54,12 @@ export const TFT_SHOP_RARITY: Record<number, TftShopRarityPalette> = {
   },
 };
 
+/** Dark fills of the shop palette; rim and number colours come from the one cost palette (gameData COST_HUES), so a
+ *  cost reads the same in the filter chips, pills and rings (owner 21/12/2026: "7 vàng sao mỗi chỗ mỗi màu"). */
 export function getTftShopRarity(cost: number): TftShopRarityPalette {
-  if (cost <= 1) return TFT_SHOP_RARITY[1];
-  return TFT_SHOP_RARITY[cost] ?? TFT_SHOP_RARITY[5];
+  const key = cost <= 1 ? 1 : TFT_SHOP_RARITY[cost] ? cost : 5;
+  const hue = COST_HUES[key];
+  return { ...TFT_SHOP_RARITY[key], border: hue.border, text: hue.text };
 }
 
 export function getUnitGoldValue(cost: number, stars: 1 | 2 | 3 = 1): number {

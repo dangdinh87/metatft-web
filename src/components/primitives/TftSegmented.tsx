@@ -44,7 +44,9 @@ export function TftSegmented<T extends string = string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`${fullWidth ? 'flex w-full' : 'inline-flex max-w-full scroll-row'} items-center gap-0.5 p-[3px] rounded-[8px] bg-[#13151B] ${className}`}
+      // fullWidth: equal tabs across the row, but never narrower than their label — with more labels than the row holds
+      // it scrolls (the comp page's 'Cấp 10 · 11%' tab stuck 3px out of a 390px screen, 21/12/2026)
+      className={`${fullWidth ? 'flex w-full scroll-row' : 'inline-flex max-w-full scroll-row'} items-center gap-0.5 p-[3px] rounded-[8px] bg-[#13151B] ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -56,7 +58,7 @@ export function TftSegmented<T extends string = string>({
             aria-selected={active}
             disabled={opt.disabled}
             onClick={() => onChange(opt.value)}
-            className={`relative ${fullWidth ? 'flex-1' : 'shrink-0'} ${SIZE_CLASS[size]} inline-flex items-center justify-center rounded-[6px] whitespace-nowrap font-semibold cursor-pointer outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`relative ${fullWidth ? 'flex-1 min-w-fit' : 'shrink-0'} ${SIZE_CLASS[size]} inline-flex items-center justify-center rounded-[6px] whitespace-nowrap font-semibold cursor-pointer outline-none transition-colors duration-150 focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-40 disabled:cursor-not-allowed ${
               active ? 'text-[#F9FAFB]' : 'text-[#C3C8D0] hover:text-white'
             }`}
           >

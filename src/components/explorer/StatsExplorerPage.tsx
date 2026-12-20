@@ -1,4 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
+import { UnitCostTag } from '../common/UnitCostTag';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { UNIQUE_AUGMENTS } from '../database/unique-entities';
@@ -53,7 +54,6 @@ import {
   TraitTooltipTrigger,
   useResilientImg,
 } from '../common/TftTooltip';
-import { TftGoldCoinIcon } from '../common/TftIcons';
 import { ChevronIcon, CloseIcon, ExternalLinkIcon, ResetIcon } from '../common/ui-icons';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
@@ -1391,10 +1391,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                                         </EntityLink>
                                       </div>
                                       <div className="text-[10px] text-[#8B93A5] flex items-center gap-1 truncate mt-0.5">
-                                        <span className="inline-flex items-center gap-0.5 text-[#FDE047] font-mono-num font-bold shrink-0">
-                                          <TftGoldCoinIcon className="w-3 h-3 shrink-0" />
-                                          {ch.cost}
-                                        </span>
+                                        <UnitCostTag cost={ch.cost} />
                                         <span>·</span>
                                         <span className="truncate">
                                           {traitLabels} · {locRole(ch)}

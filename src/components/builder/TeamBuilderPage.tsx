@@ -1,4 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
+import { UnitCostTag } from '../common/UnitCostTag';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ButtonSpinner } from '../primitives/loading-states';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -37,7 +38,6 @@ import {
 } from '../../utils/boardCodec';
 import {
   calculateBoardGoldCost,
-  getTftShopRarity,
   getUnitGoldValue,
 } from '../../utils/tftGold';
 import { HexBoard } from '../common/HexBoard';
@@ -1435,7 +1435,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 >
                   {filteredChampions.map((c) => {
                     const isPending = pendingChampId === c.apiName;
-                    const rarity = getTftShopRarity(c.cost);
                     return (
                       <ChampionTooltipTrigger
                         key={c.apiName}
@@ -1477,12 +1476,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                               decoding="async"
                               className="w-full h-full object-cover object-center block transition-[transform,filter] duration-200 ease-out group-hover:scale-[1.07] group-hover:brightness-110"
                             />
-                            <span
-                              className="absolute bottom-0 right-0 min-w-[14px] h-[14px] px-[3px] rounded-tl-[4px] text-[10px] leading-[14px] font-mono-num font-semibold text-[#FDE047]"
-                              style={{ backgroundColor: rarity.barBg }}
-                            >
-                              {c.cost}
-                            </span>
+                            <UnitCostTag cost={c.cost} size="xs" corner className="absolute bottom-0 right-0" />
                           </div>
                           <span
                             className={`text-[11px] leading-tight truncate ${

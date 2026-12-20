@@ -1,11 +1,11 @@
 import { COST7_PRISMATIC, getCostColor } from '../../data/gameData';
+import { UnitCostTag } from './UnitCostTag';
 import React from 'react';
 import { champById, itemById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { ChampionImage } from './ChampionImage';
 import { UnlockBadge } from './UnlockBadge';
 import { EntityLink } from './EntityLink';
-import { TftGoldCoinIcon } from './TftIcons';
 import { ChampionTooltipTrigger, ItemTooltipTrigger, useResilientImg } from './TftTooltip';
 
 export type ChampPortraitSize = 'xxs' | 'xs' | 'sm9' | 'sm' | 'md' | 'lg';
@@ -232,12 +232,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
         >
           <ChampionImage championId={champId} alt={displayName} className="w-full h-full object-cover" />
 
-          {showCost && !hasEquippedItems && (
-            <span className="absolute bottom-0 right-0 px-1 py-[1px] rounded-tl-[3px] bg-[#111318]/92 border-t border-l border-[#F59E0B]/45 inline-flex items-center gap-[2px] text-[9px] font-mono-num font-bold text-[#FDE047] leading-none pointer-events-none">
-              <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
-              <span>{champ.cost}</span>
-            </span>
-          )}
+          {showCost && !hasEquippedItems && <UnitCostTag cost={champ.cost} size="xs" corner className="absolute bottom-0 right-0" />}
         </div>
           {/* Set 19+ unlockable unit: Riot's marker on the top-left corner */}
           {champ.unlockCondition && <UnlockBadge className={`absolute z-10 ${UNLOCK_BADGE_MAP[size]}`} />}
@@ -286,10 +281,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
             className={`mt-0.5 px-0.5 ${NAME_WIDTH_MAP[size]} inline-flex items-center justify-center gap-0.5 ${NAME_TEXT_MAP[size]} font-medium text-[#CBD5E1] leading-tight`}
           >
             <span className="truncate">{displayName}</span>
-            <span className="inline-flex items-center gap-[1px] text-[9px] font-mono-num font-bold text-[#FDE047] leading-none shrink-0 pointer-events-none">
-              <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
-              <span>{champ.cost}</span>
-            </span>
+            <UnitCostTag cost={champ.cost} size="xs" />
           </span>
         ) : (
           <span
@@ -302,10 +294,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
       ) : (
         hasEquippedItems &&
         showCost && (
-          <span className="mt-0.5 px-1 py-[1px] rounded-[2px] bg-[#111318]/92 border border-[#F59E0B]/40 inline-flex items-center gap-[2px] text-[8.5px] font-mono-num font-bold text-[#FDE047] leading-none pointer-events-none">
-            <TftGoldCoinIcon className="w-2.5 h-2.5 shrink-0" />
-            <span>{champ.cost}</span>
-          </span>
+          <UnitCostTag cost={champ.cost} size="xs" className="mt-0.5" />
         )
       )}
     </>

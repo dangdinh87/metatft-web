@@ -1,4 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
+import { UnitCostTag } from '../common/UnitCostTag';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   baseComponents,
@@ -690,7 +691,6 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
                               {cellChamps.length > 0 ? (
                                 <div className="flex flex-wrap items-center justify-center gap-0.5">
                                   {cellChamps.map((c) => {
-                                    const rarity = getTftShopRarity(c.cost);
                                     return (
                                       <ChampionTooltipTrigger key={c.apiName} champId={c.apiName}>
                                         <EntityLink
@@ -707,12 +707,7 @@ const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ re
                                             loading="lazy"
                                             className="w-full h-full object-cover"
                                           />
-                                          <span
-                                            className="absolute bottom-0 right-0 px-0.5 text-[8px] font-semibold font-mono-num leading-none text-[#FDE047]"
-                                            style={{ backgroundColor: rarity.barBg }}
-                                          >
-                                            {c.cost}
-                                          </span>
+                                          <UnitCostTag cost={c.cost} size="xs" corner className="absolute bottom-0 right-0" />
                                         </EntityLink>
                                       </ChampionTooltipTrigger>
                                     );
