@@ -22,8 +22,9 @@ import {
   traitById,
   traitByName,
   costFillStyle,
+  getChampionArtRecordForSet,
 } from '../../data/gameData';
-import { onActiveSetChange } from '../../data/set-registry';
+import { ACTIVE_SET_NUMBER, onActiveSetChange } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { Champion, TftItem } from '../../types/tft';
@@ -290,15 +291,18 @@ const TOOLTIP_ORIGIN: Record<TooltipPlacement, string> = {
 
 /** Where the card starts / ends its fade: a few px back toward the trigger, so it slides out of it */
 const TOOLTIP_FROM: Record<TooltipPlacement, string> = {
-  top: 'translateY(6px)',
-  bottom: 'translateY(-6px)',
-  left: 'translateX(6px)',
-  right: 'translateX(-6px)',
+  top: 'translateY(8px)',
+  bottom: 'translateY(-8px)',
+  left: 'translateX(8px)',
+  right: 'translateX(-8px)',
 };
 /** Out: quicker than in, ease-in (the card is leaving, attention has moved on) */
-const LEAVE_MS = 120;
-const ENTER_TRANSITION = 'opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-const LEAVE_TRANSITION = `opacity ${LEAVE_MS}ms cubic-bezier(0.4, 0, 1, 1), transform ${LEAVE_MS}ms cubic-bezier(0.4, 0, 1, 1)`;
+const LEAVE_MS = 160;
+/** Soft ease-out (fast start, long gentle landing): the card settles rather than snaps */
+const SOFT_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const HANDOFF_MS = 240;
+const ENTER_TRANSITION = `opacity 220ms ${SOFT_EASE}, transform 320ms ${SOFT_EASE}`;
+const LEAVE_TRANSITION = `opacity ${LEAVE_MS}ms cubic-bezier(0.4, 0, 0.6, 1), transform ${LEAVE_MS}ms cubic-bezier(0.4, 0, 0.6, 1)`;
 
 function clamp(val: number, min: number, max: number): number {
   return Math.min(Math.max(val, min), Math.max(min, max));
@@ -341,6 +345,8 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
    */
   const [entered, setEntered] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  /** Opened by a handoff: no opacity transition (measuring the placed card would otherwise start a fade from 0) */
+  const [handoffIn, setHandoffIn] = useState(false);
   const leaveTimerRef = useRef<number | null>(null);
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
   const [coords, setCoords] = useState<TooltipCoords>({
@@ -417,6 +423,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       leaveTimerRef.current = null;
       setLeaving(false);
       setEntered(handoff || prefersReducedMotion());
+      setHandoffIn(handoff);
       registerActiveTooltipAtDepth(depth, closeImmediate);
       setAnchorRect(rect);
       setOpen(true);
@@ -671,19 +678,25 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     const to = el.getBoundingClientRect();
     const dx = from.rect.left - to.left;
     const dy = from.rect.top - to.top;
-    if (Math.abs(dx) + Math.abs(dy) < 2) return;
-    el.style.transition = 'none';
-    el.style.opacity = '1';
-    el.style.transform = `translate(${dx}px, ${dy}px)`;
-    void el.offsetWidth; // commit the start position
-    el.style.transition = 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)';
-    el.style.transform = 'translate(0px, 0px)';
-    const done = () => {
-      el.style.transition = '';
-      el.style.transform = '';
+    const dw = from.rect.width - to.width;
+    const dh = from.rect.height - to.height;
+    if (Math.abs(dx) + Math.abs(dy) + Math.abs(dw) + Math.abs(dh) < 2) return;
+    // Web Animations (not inline styles): they sit on top of React's style and leave nothing behind. The box
+    // moves and resizes from the old card to the new one (owner 21/12/2026 "cần sự mượt mà nhẹ nhàng": the
+    // content used to swap and the height jump in one frame) while the new content fades in over it.
+    const box = el.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px)`, width: `${from.rect.width}px`, height: `${from.rect.height}px` },
+        { transform: 'translate(0px, 0px)', width: `${to.width}px`, height: `${to.height}px` },
+      ],
+      { duration: HANDOFF_MS, easing: SOFT_EASE }
+    );
+    const content = el.firstElementChild;
+    const fade = content?.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: HANDOFF_MS, easing: 'ease-out' });
+    return () => {
+      box.cancel();
+      fade?.cancel();
     };
-    el.addEventListener('transitionend', done, { once: true });
-    return () => el.removeEventListener('transitionend', done);
   }, [open, coords.ready, coords.top, coords.left, depth]);
 
   // Keyboard: a trigger that sits inside a link or button (a portrait in its champion link) never receives focus
@@ -908,7 +921,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
                 opacity: shown ? 1 : 0,
                 transform: shown ? undefined : `${TOOLTIP_FROM[coords.placement]} scale(${leaving ? 0.98 : 0.96})`,
                 transformOrigin: TOOLTIP_ORIGIN[coords.placement],
-                transition: leaving ? LEAVE_TRANSITION : ENTER_TRANSITION,
+                transition: leaving ? LEAVE_TRANSITION : handoffIn ? 'none' : ENTER_TRANSITION,
                 pointerEvents: leaving ? 'none' : undefined,
                 ...TOOLTIP_SURFACE_STYLE,
                 ...(accent ? { boxShadow: TOOLTIP_SURFACE_STYLE.boxShadow!.toString().replace(/^0 0 0 1px [^,]+\)/, `0 0 0 1px ${accent}`) } : null),
@@ -1108,12 +1121,17 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
       <div className="text-[#E8E6E1] pb-3">
         <div className="relative h-[168px] overflow-hidden bg-[#0F1218]">
           <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${costColors.border}66 0%, #151821 80%)` }} />
+          {/* The splash fades in when it arrives instead of popping over the open card (a cached one loads within a frame) */}
           <ChampionImage
             championId={champ.apiName}
             kind="hero"
             hideMissing
             alt=""
-            className="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
+            loading="eager"
+            onLoad={(e) => {
+              e.currentTarget.dataset.loaded = '1';
+            }}
+            className="absolute inset-0 w-full h-full object-cover object-[50%_28%] opacity-0 transition-opacity duration-200 ease-out data-[loaded]:opacity-100"
           />
           <div
             aria-hidden="true"
@@ -1203,7 +1221,12 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
       widthClass="w-[300px]"
       accent={`${getTooltipCostColors(champ.cost).border}99`}
       renderContent={renderChampionCard}
-      onWarm={() => void loadChampionTopItems(champ)}
+      onWarm={() => {
+        void loadChampionTopItems(champ);
+        // Start the splash download on first hover, so it is usually there by the time the card opens
+        const splash = getChampionArtRecordForSet(ACTIVE_SET_NUMBER, champ.apiName, 'hero')?.url;
+        if (splash) new Image().src = splash;
+      }}
     >
       {children}
     </PortalTooltipShell>
