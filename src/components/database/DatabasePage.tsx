@@ -7,7 +7,6 @@ import {
   playableChampions,
   tftData,
   traitByName,
-  costFillStyle,
   costRingStyle,
 } from '../../data/gameData';
 import { isUniqueTrait } from '../../lib/trait-kind';
@@ -26,11 +25,11 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import {
   AugmentTooltipTrigger,
   ChampionTooltipTrigger,
-  TraitHexBadge,
   TraitTooltipTrigger,
 } from '../common/TftTooltip';
 import { TftGoldCoinIcon, TftGoldStackIcon } from '../common/TftIcons';
 import { CostSegmented } from '../primitives/CostSegmented';
+import { ChampionRosterCard } from './champion-roster-card';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { tx } from '../../lib/i18n/tx';
@@ -346,56 +345,13 @@ const ChampionsTab: React.FC = () => {
                     · <Num>{champs.length}</Num> {tx('champions', 'tướng')}
                   </span>
                 </h2>
-                {/* Shop cards (user reference): full-bleed splash, name top-left, solid cost pill
-                    top-right, traits in hexagon badges bottom-left. Flat: no border, no shadow.
-                    Phones: 2 a row (3 from 480px), smaller type, so the page is not one card per
-                    screen line (audit 10/12/2026 P2-22: /champions was 16,941px tall on a phone). */}
-                <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2 sm:gap-3">
+                {/* Roster cards, Blitz style (champion-roster-card.tsx): art, role, traits, unlock and ability on
+                    tablets and up, three a row on desktop; phones keep the compact art card, two a row. */}
+                <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                   {[...champs]
                     .sort((x, y) => locName(x).localeCompare(locName(y), lang))
                     .map((c) => (
-                      <ChampionTooltipTrigger key={c.apiName} champId={c.apiName} className="block">
-                        <EntityLink
-                          kind="unit"
-                          id={c.apiName}
-                          className="group relative block h-[148px] max-sm:h-[118px] rounded-[12px] max-sm:rounded-[10px] overflow-hidden bg-[#181B22] cursor-pointer outline-none transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-1 focus-visible:ring-white/60"
-                        >
-                          <ChampionImage
-                            championId={c.apiName}
-                            kind="hero"
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className="absolute inset-0 w-full h-full object-cover object-[50%_28%] transition-transform duration-300 group-hover:scale-105"
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-0"
-                            style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 46%, rgba(0,0,0,0.72) 100%)' }}
-                          />
-                          <span className="absolute left-3.5 top-2.5 right-16 max-sm:left-2.5 max-sm:top-2 max-sm:right-12 truncate text-[18px] max-sm:text-[15px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
-                            {locName(c)}
-                          </span>
-                          <span
-                            className="absolute right-2.5 top-2.5 h-6 pl-2 pr-2.5 max-sm:right-2 max-sm:top-2 max-sm:h-5 max-sm:pl-1.5 max-sm:pr-2 max-sm:gap-1 rounded-full inline-flex items-center gap-1.5 text-[13px] max-sm:text-[12px] font-bold"
-                            style={costFillStyle(c.cost, '#FFFFFF')}
-                          >
-                            <TftGoldStackIcon className="w-3.5 h-3.5" />
-                            {c.cost}
-                          </span>
-                          <span className="absolute left-3 bottom-2.5 right-3 max-sm:left-2 max-sm:bottom-2 max-sm:right-2 flex flex-col gap-1 max-sm:gap-0.5 [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
-                            {c.traits.map((tName) => {
-                              const tr = traitByName.get(tName);
-                              return (
-                                <span key={tName} className="inline-flex items-center gap-2 max-sm:gap-1.5 text-[13px] max-sm:text-[12px] font-semibold text-white truncate">
-                                  <TraitHexBadge icon={tr?.icon} className="w-[22px] h-[22px] max-sm:w-[18px] max-sm:h-[18px] shrink-0" />
-                                  {tr ? locName(tr) : tName}
-                                </span>
-                              );
-                            })}
-                          </span>
-                        </EntityLink>
-                      </ChampionTooltipTrigger>
+                      <ChampionRosterCard key={c.apiName} champ={c} />
                     ))}
                 </div>
               </section>

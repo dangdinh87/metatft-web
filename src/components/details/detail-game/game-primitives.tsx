@@ -36,20 +36,25 @@ export function percent(n: number): string {
   return `${Number.isInteger(n) ? n : n.toFixed(1)}%`;
 }
 
-/** Panel: flat fill, heading in Oswald caps with the brass underline the site already uses for tabs. */
+/**
+ * Panel, Blitz style (owner 21/12/2026: "học hỏi style của blitz"): flat fill with a faint 1px rim, the title in
+ * sentence case 16px semibold, an optional one-line description under it, roomy padding.
+ */
 export const GameSection: React.FC<{
   title: React.ReactNode;
+  /** One line under the title saying what the panel shows */
+  sub?: React.ReactNode;
   right?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
-}> = ({ title, right, className = '', children }) => (
-  <section className={`rounded-[12px] bg-[#15181F] px-3 pt-2.5 pb-3 ${className}`}>
-    <div className="mb-2 flex items-center gap-2">
-      <h2 className="relative pb-1.5 font-tft-display text-[14px] uppercase tracking-[0.06em] text-[#F3F4F6]">
-        {title}
-        <span aria-hidden="true" className="absolute left-0 bottom-0 h-[2px] w-7 rounded-full bg-[#E9C86F]" />
-      </h2>
-      {right ? <div className="ml-auto flex items-center gap-1.5 text-[12px] text-[#8B919C]">{right}</div> : null}
+}> = ({ title, sub, right, className = '', children }) => (
+  <section className={`rounded-[12px] border border-white/[0.07] bg-[#15181F] px-4 pt-3.5 pb-4 ${className}`}>
+    <div className="mb-3 flex items-start gap-3">
+      <div className="min-w-0">
+        <h2 className="text-[16px] font-semibold leading-tight text-[#F3F4F6]">{title}</h2>
+        {sub ? <p className="mt-1 text-[12px] text-[#8B919C]">{sub}</p> : null}
+      </div>
+      {right ? <div className="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] text-[#8B919C]">{right}</div> : null}
     </div>
     {children}
   </section>

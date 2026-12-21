@@ -33,6 +33,13 @@ export interface InsightBoard {
 const SHRINK_K = 10;
 const ITEM_LIST_CAP = 8;
 const BUILD_LIST_CAP = 5;
+/**
+ * A 3-item build needs this share of the item floor (20 → 8 boards). Builds spread far thinner than single items
+ * (radiant copies, emblems): on VN2 and GLOBAL 21/12/2026 no Smeech or Rakan build reached 20 boards while half their
+ * boards held three items, so the page showed item pairs where players expect builds (owner: "sao lại là cặp đồ???").
+ * Ranking still shrinks the delta by SHRINK_K, so a small build cannot top the "best" order on luck.
+ */
+const BUILD_FLOOR_SHARE = 0.4;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -163,16 +170,19 @@ export function computeUnitItemInsights(
       return { row: rest as T & Omit<ReturnType<typeof stat>, 'shrunk'>, shrunk };
     };
 
+    // Items on a champion use the build floor too: a filler (Kayn VN2 21/12/2026: 1,179 boards, ~90% with no item)
+    // spread its few itemised boards over many items, none reached 20 and the page said nothing about its items
+    const buildFloor = Math.max(5, Math.ceil(minGames * BUILD_FLOOR_SHARE));
     const itemRows = [...acc.items.entries()]
-      .filter(([, seen]) => seen.length >= minGames)
+      .filter(([, seen]) => seen.length >= buildFloor)
       .map(([id, seen]) => ranked({ id, ...stat(seen) }));
     const pairRows = [...acc.pairs.values()]
       .filter((p) => p.seen.length >= minGames)
       .map((p) => ranked({ items: p.items, ...stat(p.seen) }));
     const buildRows = [...acc.builds.values()]
-      .filter((b) => b.seen.length >= minGames)
+      .filter((b) => b.seen.length >= buildFloor)
       .map((b) => ranked({ items: b.items, ...stat(b.seen) }));
-    if (itemRows.length === 0 && buildRows.length === 0) continue;
+    // No item row is still an answer: the star and item-count spread says the champion is played without items
 
     const spread = (m: Map<number, number[]>, keys: number[]) =>
       keys

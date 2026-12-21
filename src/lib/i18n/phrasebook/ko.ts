@@ -2057,4 +2057,12 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "별 단계와 아이템",
   "games · avg": "게임 비율 · 평균 등수",
   "{n} items": "아이템 {n}개",
+  "Breadcrumb": "이동 경로",
+  "{name}: items & comps": "{name}: 아이템 & 덱",
+  "Patch {p} stats · items, comps, placement and pick rate": "{p} 패치 통계 · 아이템, 덱, 평균 등수, 픽률",
+  "Star distribution": "별 분포",
+  "Item distribution": "아이템 개수 분포",
+  "{name} ability: {ability}": "{name} 스킬: {ability}",
+  "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name}은(는) 주로 시너지용으로 쓰입니다: {p}% 게임에서 아이템이 없고, 눈에 띄는 아이템이 없습니다.",
+  "{name} holds no item in {p}% of games; when it does, these are the items.": "{name}은(는) {p}% 게임에서 아이템이 없습니다. 아이템을 들 때는 다음과 같습니다.",
 };

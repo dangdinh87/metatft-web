@@ -2057,4 +2057,12 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "星とアイテム数",
   "games · avg": "試合割合 · 平均順位",
   "{n} items": "アイテム{n}個",
+  "Breadcrumb": "パンくずリスト",
+  "{name}: items & comps": "{name}: アイテムと構成",
+  "Patch {p} stats · items, comps, placement and pick rate": "パッチ{p}の統計 · アイテム、構成、順位、採用率",
+  "Star distribution": "星の分布",
+  "Item distribution": "アイテム数の分布",
+  "{name} ability: {ability}": "{name}のスキル: {ability}",
+  "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name}は主に特性のために使われます: {p}%の試合でアイテムを持たず、目立つアイテムはありません。",
+  "{name} holds no item in {p}% of games; when it does, these are the items.": "{name}は{p}%の試合でアイテムを持ちません。持つときはこれらのアイテムです。",
 };

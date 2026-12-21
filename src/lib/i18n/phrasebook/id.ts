@@ -2057,4 +2057,12 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "Bintang dan jumlah item",
   "games · avg": "persentase game · rata-rata",
   "{n} items": "{n} item",
+  "Breadcrumb": "Navigasi",
+  "{name}: items & comps": "{name}: item & komposisi",
+  "Patch {p} stats · items, comps, placement and pick rate": "Statistik patch {p} · item, komposisi, posisi, dan tingkat pilih",
+  "Star distribution": "Distribusi bintang",
+  "Item distribution": "Distribusi item",
+  "{name} ability: {ability}": "Skill {name}: {ability}",
+  "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} kebanyakan dipakai untuk trait-nya: tanpa item di {p}% game, belum ada item yang menonjol.",
+  "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} tanpa item di {p}% game; saat memakai item, inilah item-nya.",
 };

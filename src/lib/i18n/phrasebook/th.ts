@@ -2057,4 +2057,12 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "ดาวและจำนวนไอเทม",
   "games · avg": "สัดส่วนเกม · อันดับเฉลี่ย",
   "{n} items": "{n} ไอเทม",
+  "Breadcrumb": "เส้นทางนำทาง",
+  "{name}: items & comps": "{name}: ไอเทมและคอมพ์",
+  "Patch {p} stats · items, comps, placement and pick rate": "สถิติแพตช์ {p} · ไอเทม คอมพ์ อันดับ และอัตราการเลือก",
+  "Star distribution": "การกระจายดาว",
+  "Item distribution": "การกระจายจำนวนไอเทม",
+  "{name} ability: {ability}": "สกิลของ {name}: {ability}",
+  "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} ส่วนใหญ่ใช้เพื่อเปิดเทรท: ไม่ถือไอเทมใน {p}% ของเกม และยังไม่มีไอเทมเด่น",
+  "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} ไม่ถือไอเทมใน {p}% ของเกม เมื่อถือจะเป็นไอเทมเหล่านี้",
 };

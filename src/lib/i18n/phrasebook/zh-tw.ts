@@ -2057,4 +2057,12 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "星級與裝備數",
   "games · avg": "對局比例 · 平均名次",
   "{n} items": "{n}件裝備",
+  "Breadcrumb": "導覽路徑",
+  "{name}: items & comps": "{name}: 裝備與陣容",
+  "Patch {p} stats · items, comps, placement and pick rate": "{p} 版本數據 · 裝備、陣容、名次與選用率",
+  "Star distribution": "星級分布",
+  "Item distribution": "裝備數量分布",
+  "{name} ability: {ability}": "{name} 技能: {ability}",
+  "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} 主要用來湊羈絆：{p}% 的對局不帶裝備，沒有突出的裝備。",
+  "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} 在 {p}% 的對局不帶裝備；帶裝備時是這些。",
 };

@@ -2057,4 +2057,12 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "Estrellas y objetos",
   "games · avg": "partidas · media",
   "{n} items": "{n} objetos",
+  "Breadcrumb": "Ruta de navegación",
+  "{name}: items & comps": "{name}: objetos y composiciones",
+  "Patch {p} stats · items, comps, placement and pick rate": "Estadísticas del parche {p} · objetos, composiciones, puesto y tasa de elección",
+  "Star distribution": "Distribución de estrellas",
+  "Item distribution": "Distribución de objetos",
+  "{name} ability: {ability}": "Habilidad de {name}: {ability}",
+  "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} se juega sobre todo por sus rasgos: no lleva objetos en el {p}% de las partidas y ningún objeto destaca.",
+  "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} no lleva objetos en el {p}% de las partidas; cuando los lleva, son estos.",
 };

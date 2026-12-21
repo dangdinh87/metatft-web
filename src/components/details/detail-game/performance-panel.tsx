@@ -113,10 +113,7 @@ export const DetailPerformancePanel: React.FC<{ row: EntityStatRow | null; regio
   return (
     <div className="flex flex-col px-3.5 pt-2.5 pb-2.5">
       <div className="mb-2 flex items-center gap-2">
-        <h2 className="relative pb-1.5 font-tft-display text-[14px] uppercase tracking-[0.06em] text-[#F3F4F6]">
-          {tx('Performance', 'Hiệu quả')}
-          <span aria-hidden="true" className="absolute left-0 bottom-0 h-[2px] w-7 rounded-full bg-[#E9C86F]" />
-        </h2>
+        <h2 className="text-[16px] font-semibold leading-tight text-[#F3F4F6]">{tx('Performance', 'Hiệu quả')}</h2>
         {row ? <MetallicTierBadge tier={row.tier} size="sm" /> : null}
         <span className="ml-auto inline-flex items-center gap-1.5 text-[12px] text-[#8B919C]">
           <RegionFlag region={region} />

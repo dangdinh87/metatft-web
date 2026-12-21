@@ -43,13 +43,27 @@ const ItemLink: React.FC<{ id: string; size?: 'sm' | 'md' }> = ({ id, size = 'md
 const deltaStyle = (d: number) => ({ color: Math.abs(d) < FLAT ? '#9CA3AF' : getDeltaTextColor(d) });
 
 /** Avg place · change · pick, one fixed grid so rows line up */
-const NUM_COLS = 'grid grid-cols-[50px_66px_50px] sm:grid-cols-[60px_72px_60px] items-center text-right';
+const NUM_COLS = 'grid grid-cols-[42px_50px_40px] gap-x-2 sm:grid-cols-[72px_88px_72px] sm:gap-x-3 items-center text-right';
 
 const NumHead: React.FC<{ adjusted: boolean }> = ({ adjusted }) => (
-  <span className={`${NUM_COLS} text-[11px] text-[#8B919C] whitespace-nowrap`}>
-    <span>{tx('Avg', 'Hạng TB')}</span>
-    <span>{adjusted ? tx('Change', 'Chênh lệch') : ''}</span>
-    <span>{tx('Pick', 'TL chọn')}</span>
+  <span className={`${NUM_COLS} whitespace-nowrap`}>
+    {/* Phones: short labels, the uppercase ones don't fit 46–56px columns */}
+    <span>
+      <span className="sm:hidden">{tx('Avg', 'Hạng')}</span>
+      <span className="hidden sm:inline">{tx('Avg place', 'Hạng TB')}</span>
+    </span>
+    <span>
+      {adjusted ? (
+        <>
+          <span className="sm:hidden">{tx('Change', 'Chênh')}</span>
+          <span className="hidden sm:inline">{tx('Change', 'Chênh lệch')}</span>
+        </>
+      ) : null}
+    </span>
+    <span>
+      <span className="sm:hidden">{tx('Pick', 'Chọn')}</span>
+      <span className="hidden sm:inline">{tx('Pick', 'TL chọn')}</span>
+    </span>
   </span>
 );
 
@@ -64,7 +78,10 @@ const NumCells: React.FC<{ s: UnitItemStat | UnitBuildStat; adjusted: boolean }>
   </span>
 );
 
-const ROW = 'flex items-center gap-3 rounded-[8px] px-2.5 py-2 hover:bg-white/[0.03] transition-colors';
+/** Table row, Blitz style: rule between rows, hover tint */
+const ROW = 'flex items-center gap-3 border-t border-white/[0.06] px-2 py-2.5 hover:bg-white/[0.025] transition-colors';
+/** Header row of a table: small caps on a faint band */
+const HEAD = 'flex items-center gap-3 rounded-[6px] bg-white/[0.03] px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#8B919C]';
 
 export const ChampionItemsPanel: React.FC<{
   champ: Champion;
@@ -107,32 +124,43 @@ export const ChampionItemsPanel: React.FC<{
     );
   }
 
+  // Share of the champion's boards where it held no item: a filler (Kayn ~90%) is played for its traits, and saying so
+  // answers "what do I put on it" better than a blank panel
+  const noItemShare = liveItems?.itemCounts?.find((c) => c.key === 0)?.share ?? 0;
+
   if (!liveItems || (items.length === 0 && combos.length === 0)) {
     return (
       <GameSection title={tx('Items', 'Trang bị')}>
         <p className="text-[13px] text-[#9CA3AF]">
-          {tx('{name} is rarely played with items yet.', '{name} chưa được lên đồ nhiều trong các ván gần đây.', { name })}
+          {noItemShare >= 60
+            ? tx(
+                '{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.',
+                '{name} chủ yếu được đặt để kích tộc/hệ: {p}% ván không cầm món nào, chưa có món nào nổi bật.',
+                { name, p: Math.round(noItemShare) }
+              )
+            : tx('{name} is rarely played with items yet.', '{name} chưa được lên đồ nhiều trong các ván gần đây.', { name })}
         </p>
       </GameSection>
     );
   }
 
+  const changeNote = adjusted ? tx('change: vs {name} holding as many items', 'chênh lệch: so với {name} cầm cùng số món', { name }) : undefined;
+
+  // Two cards like Blitz's "Item Trios" / "Single Items": a table each, small-caps header, rules between rows
   return (
-    <GameSection
-      title={tx('Items', 'Trang bị')}
-      right={adjusted ? tx('change: vs {name} holding as many items', 'chênh lệch: so với {name} cầm cùng số món', { name }) : undefined}
-    >
+    <div className="flex flex-col gap-2.5">
       {combos.length > 0 && (
-        <div>
-          <div className="flex items-center gap-3 px-2.5 pb-1">
-            <h3 className="min-w-0 flex-1 text-[13px] font-semibold text-[#E5E7EB]">
-              {pairs ? tx('Item pairs players run', 'Cặp đồ hay đi cùng') : tx('Builds players run', 'Bộ đồ hay dùng')}
-            </h3>
+        <GameSection
+          title={pairs ? tx('Item pairs players run', 'Cặp đồ hay đi cùng') : tx('Builds players run', 'Bộ đồ hay dùng')}
+          sub={changeNote}
+        >
+          <div className={HEAD}>
+            <span className="min-w-0 flex-1">{tx('Item', 'Trang bị')}</span>
             <NumHead adjusted={adjusted} />
           </div>
           <ul>
-            {combos.map((b) => (
-              <li key={b.items.join('+')} className={ROW}>
+            {combos.map((b, i) => (
+              <li key={b.items.join('+')} className={i === 0 ? ROW.replace('border-t ', '') : ROW}>
                 <span className="flex min-w-0 flex-1 items-center gap-2.5">
                   <span className="flex shrink-0 items-center gap-1">
                     {b.items.map((id, k) => (
@@ -147,13 +175,23 @@ export const ChampionItemsPanel: React.FC<{
               </li>
             ))}
           </ul>
-        </div>
+        </GameSection>
       )}
 
       {items.length > 0 && (
-        <div className={combos.length > 0 ? 'mt-4' : ''}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-2.5 pb-1">
-            <h3 className="text-[13px] font-semibold text-[#E5E7EB]">{tx('Single items', 'Từng món')}</h3>
+        <GameSection
+          title={tx('Single items', 'Từng món')}
+          sub={
+            noItemShare >= 60
+              ? tx('{name} holds no item in {p}% of games; when it does, these are the items.', '{name} không cầm món nào ở {p}% ván; khi có đồ thì là các món này.', {
+                  name,
+                  p: Math.round(noItemShare),
+                })
+              : combos.length > 0
+                ? undefined
+                : changeNote
+          }
+          right={
             <TftSegmented<ItemSort>
               size="sm"
               ariaLabel={tx('Sort items', 'Xếp món')}
@@ -164,15 +202,17 @@ export const ChampionItemsPanel: React.FC<{
                 { value: 'best', label: tx('Best', 'Tốt nhất') },
               ]}
             />
-            <span className="ml-auto">
-              <NumHead adjusted={adjusted} />
-            </span>
+          }
+        >
+          <div className={HEAD}>
+            <span className="min-w-0 flex-1">{tx('Item', 'Trang bị')}</span>
+            <NumHead adjusted={adjusted} />
           </div>
           <ul>
-            {items.map((it) => {
+            {items.map((it, i) => {
               const item = itemById.get(it.id);
               return (
-                <li key={it.id} className={ROW}>
+                <li key={it.id} className={i === 0 ? ROW.replace('border-t ', '') : ROW}>
                   <span className="flex min-w-0 flex-1 items-center gap-2.5">
                     <ItemLink id={it.id} size="sm" />
                     <EntityLink kind="item" id={it.id} className="truncate text-[13px] text-[#E5E7EB] hover:text-white cursor-pointer">
@@ -184,8 +224,8 @@ export const ChampionItemsPanel: React.FC<{
               );
             })}
           </ul>
-        </div>
+        </GameSection>
       )}
-    </GameSection>
+    </div>
   );
 };

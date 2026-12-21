@@ -1,15 +1,16 @@
 import React from 'react';
 import { champById } from '../../data/gameData';
+import { ACTIVE_SET } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { TftStatIcon, type TftStatKey } from '../common/TftIcons';
-import { AbilityDescription } from '../common/ability-description';
-import { UnlockConditionCallout } from '../common/unlock-condition-callout';
 import { Mascot } from '../common/mascot';
+import { RegionFlag, regionName } from '../Navbar';
 import { type DetailPageCommonProps } from './detailTypes';
 import { UnitPatchTrendBlock } from './UnitLiveStats';
-import { GameSection } from './detail-game/game-primitives';
-import { ChampionHeroBanner, statAtStar } from './champion-page/champion-hero-banner';
+import { CostPortrait } from './detail-game/game-primitives';
+import { ChampionAbilityCard } from './champion-page/champion-ability-card';
+import { ChampionStatCard } from './champion-page/champion-stat-card';
+import { ChampionIdentityCard } from './champion-page/champion-identity-card';
 import { ChampionItemsPanel } from './champion-page/champion-items-panel';
 import { ChampionTraitsPanel } from './champion-page/champion-traits-panel';
 import { ChampionCompsPanel } from './champion-page/champion-comps-panel';
@@ -17,49 +18,19 @@ import { ChampionSpreadPanel } from './champion-page/champion-spread-panel';
 import { useChampionPageData } from './champion-page/use-champion-page-data';
 
 /**
- * Champion detail, rebuilt 21/12/2026 after the big stat sites (MetaTFT unit page, tactics.tools):
- *   top   = inspect card (art, cost, role, traits) | performance (tier, avg place, top 4, top 1, pick, spread);
- *   main  = items players build (builds or pairs, then single items, change vs the champion holding as many items),
- *           comps fielding the champion, patch trend;
- *   side  = stars and items held, unlock, ability, base stats, traits.
+ * Champion detail, laid out like Blitz's champion page (owner 21/12/2026: "học hỏi style của blitz"):
+ *   header = portrait, breadcrumb, title, one line on what the page holds;
+ *   left   = identity card (art, cost, role, traits, unlock, top items), stars and items held, traits;
+ *   right  = performance (tier, avg place, top 4, top 1, pick, spread), ability with base-stat tiles,
+ *            items players build, comps fielding the champion, patch trend.
+ * Phones read one column in that order of use: identity, performance, items, comps, ability, the rest.
  * Every number comes from ranked boards or the set data; nothing from the game client's role suggestion.
  */
 
-/** Health and attack damage at 1★ / 2★ / 3★, Mobalytics style: no star picker, all three shown, 2★ emphasised. */
-const SCALED_ROWS: Array<{ stat: TftStatKey; vi: string; en: string; value: (s: StatsLike, star: number) => string }> = [
-  { stat: 'hp', en: 'Health', vi: 'Máu', value: (s, star) => statAtStar(s.hp, 1.8, star) },
-  { stat: 'ad', en: 'Attack damage', vi: 'Sát thương', value: (s, star) => statAtStar(s.damage, 1.5, star) },
-];
-
-/** The star level boards field most; ability numbers and scaled stats emphasise it. */
-const EMPHASIS_STAR = 2;
-
-const STAT_ROWS: Array<{ stat: TftStatKey; vi: string; en: string; value: (s: StatsLike) => string }> = [
-  { stat: 'mana', en: 'Mana', vi: 'Năng lượng', value: (s) => `${s.initialMana}/${s.mana}` },
-  { stat: 'as', en: 'Attack speed', vi: 'Tốc độ đánh', value: (s) => String(s.attackSpeed) },
-  { stat: 'armor', en: 'Armor', vi: 'Giáp', value: (s) => String(s.armor) },
-  { stat: 'mr', en: 'Magic resist', vi: 'Kháng phép', value: (s) => String(s.magicResist) },
-  { stat: 'range', en: 'Range', vi: 'Tầm đánh', value: (s) => String(s.range) },
-  { stat: 'crit', en: 'Crit chance', vi: 'Chí mạng', value: (s) => `${Math.round(s.critChance * 100)}%` },
-];
-
-interface StatsLike {
-  hp: number;
-  damage: number;
-  initialMana: number;
-  mana: number;
-  attackSpeed: number;
-  armor: number;
-  magicResist: number;
-  range: number;
-  critChance: number;
-}
-
 export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
-  const { lang, locName, locDesc } = useLanguage();
+  const { locName, t } = useLanguage();
   const champ = champById.get(id);
   const { unitRow, liveItems, liveItemsSettled, trend, comps } = useChampionPageData(champ, region, rankFilter);
-
 
   if (!champ) {
     return (
@@ -77,110 +48,70 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
     );
   }
 
-  const abilityName = lang === 'en' ? champ.ability.nameEn || champ.ability.name : champ.ability.name;
-  const abilityDesc = locDesc(champ.ability) || champ.ability.desc;
-  const s = champ.stats;
-  const manaSegments = Math.max(1, Math.min(6, Math.round((s.mana || 40) / 10)));
+  const name = locName(champ);
 
   return (
-    <div className="space-y-2.5 pb-12">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1 text-[13px] text-[#9CA3AF] hover:text-white cursor-pointer"
-      >
-        <span aria-hidden="true">‹</span> {tx('Back', 'Quay lại')}
-      </button>
-
-      <div className="anim-rise">
-        <ChampionHeroBanner champ={champ} unitRow={unitRow} region={region} />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-2.5 items-start">
-        {/* MAIN: items players build, comps fielding the champion, patch trend */}
-        <div className="min-w-0 space-y-2.5">
-          <div className="anim-rise [--i:1]">
-            <ChampionItemsPanel champ={champ} liveItems={liveItems} settled={liveItemsSettled} />
-          </div>
-          <div className="anim-rise [--i:2]">
-            <ChampionCompsPanel champ={champ} comps={comps} />
-          </div>
-          {trend && <UnitPatchTrendBlock trend={trend} unitName={locName(champ)} />}
+    <div className="space-y-4 pb-12">
+      {/* Header, Blitz style: portrait in its cost frame, breadcrumb, title, what the page holds */}
+      <header className="flex items-center gap-3.5">
+        <CostPortrait champ={champ} size={64} current />
+        <div className="min-w-0">
+          <nav aria-label={tx('Breadcrumb', 'Đường dẫn')} className="flex items-center gap-1 text-[12px] text-[#9CA3AF]">
+            <button type="button" onClick={onBack} className="hover:text-white cursor-pointer">
+              {tx('Champions', 'Tướng')}
+            </button>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-[#C3C8D0]">{name}</span>
+          </nav>
+          <h1 className="truncate text-[22px] sm:text-[26px] font-bold leading-tight text-[#F3F4F6]">
+            {tx('{name}: items & comps', '{name}: lên đồ & đội hình', { name })}
+          </h1>
+          <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-[#9CA3AF]">
+            {tx('Patch {p} stats · items, comps, placement and pick rate', 'Số liệu bản {p} · trang bị, đội hình, hạng TB và tỉ lệ chọn', {
+              p: ACTIVE_SET.patch,
+            })}
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <RegionFlag region={region} />
+              {regionName(t(`region.${region}`))}
+            </span>
+          </p>
         </div>
-        {/* SIDE: stars and items held, unlock, ability, base stats, traits */}
-        <aside className="space-y-2.5">
-          <ChampionSpreadPanel stars={liveItems?.stars} itemCounts={liveItems?.itemCounts} />
-          {champ.unlockCondition && (
-            <UnlockConditionCallout
-              label={tx('How to unlock', 'Cách mở khóa')}
-              text={lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
-            />
-          )}
+      </header>
 
-          <GameSection title={tx('Ability', 'Kỹ năng')} className="anim-rise [--i:1]">
-            <div className="flex items-center gap-2.5">
-              {champ.ability.icon ? (
-                <span className="shrink-0 rounded-[4px] p-[2px] bg-[linear-gradient(145deg,#F0E6D2_0%,#C8AA6E_30%,#785A28_70%,#C8AA6E_100%)]">
-                  <img src={champ.ability.icon} alt="" className="block w-8 h-8 rounded-[2px] outline outline-1 outline-[#0B0C10]" />
-                </span>
-              ) : null}
-              <div className="min-w-0 flex-1">
-                <div className="truncate font-tft-display text-[14px] tracking-[0.02em] text-[#F3F4F6]">{abilityName}</div>
-                <div className="mt-1 flex items-center gap-2">
-                  <span aria-hidden="true" className="grid flex-1 gap-[2px] rounded-[2px] bg-[#0F1116] p-[1px] h-1.5" style={{ gridTemplateColumns: `repeat(${manaSegments}, 1fr)` }}>
-                    {Array.from({ length: manaSegments }, (_, i) => (
-                      <i key={i} className="rounded-[1px] bg-[linear-gradient(180deg,#5FA8FF,#2D6CC0)] opacity-25" />
-                    ))}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono-num text-[12px] text-[#9EC5F5]">
-                    <TftStatIcon stat="mana" className="w-3.5 h-3.5" />
-                    {s.initialMana}/{s.mana}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <p className="mt-2 text-[12px] leading-relaxed text-[#C9CDD4] whitespace-pre-line">
-              <AbilityDescription text={abilityDesc} stars={EMPHASIS_STAR} />
-            </p>
-            {champ.ability.valuesMissing && (
-              <p className="mt-1.5 text-[12px] text-[#848B98]">
-                {tx('Riot has not published the ability numbers for this set yet.', 'Riot chưa công bố chỉ số kỹ năng của mùa này.')}
-              </p>
-            )}
-          </GameSection>
-
-          <GameSection title={tx('Stats', 'Chỉ số')} right="1★ / 2★ / 3★" className="anim-rise [--i:2]">
-            {SCALED_ROWS.map((r) => (
-              <div key={r.stat} className="flex items-center gap-1.5 py-[3px]">
-                <TftStatIcon stat={r.stat} className="w-[15px] h-[15px]" />
-                <span className="flex-1 truncate text-[12px] text-[#8B919C]">{lang === 'en' ? r.en : r.vi}</span>
-                <span className="font-display-num text-[14px] text-[#E9C86F]">
-                  {([1, 2, 3] as const).map((n) => (
-                    <React.Fragment key={n}>
-                      {n > 1 && <span className="mx-1 opacity-40">/</span>}
-                      <span className={n === EMPHASIS_STAR ? 'font-semibold' : 'opacity-60'}>{r.value(s, n)}</span>
-                    </React.Fragment>
-                  ))}
-                </span>
-              </div>
-            ))}
-            <div className="mt-1 grid grid-cols-2 gap-x-3 border-t border-[#2B303B] pt-1">
-              {STAT_ROWS.map((r) => (
-                <div key={r.stat} className="flex items-center gap-1.5 py-[3px]">
-                  <TftStatIcon stat={r.stat} className="w-[15px] h-[15px]" />
-                  <span className="flex-1 truncate text-[12px] text-[#8B919C]">{lang === 'en' ? r.en : r.vi}</span>
-                  <span className="font-display-num text-[14px] font-semibold text-[#F3F4F6]">
-                    {r.value(s)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </GameSection>
-
-          <div className="anim-rise [--i:3]">
+      {/* Phones: one flex column ordered by use; lg: two columns (each column's wrapper is display:contents below lg) */}
+      <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+        <aside className="contents lg:flex lg:flex-col lg:gap-2.5">
+          <div className="order-1 lg:order-none anim-rise">
+            <ChampionIdentityCard champ={champ} liveItems={liveItems} />
+          </div>
+          <div className="order-6 lg:order-none flex flex-col gap-2.5">
+            <ChampionSpreadPanel stars={liveItems?.stars} itemCounts={liveItems?.itemCounts} />
+          </div>
+          <div className="order-7 lg:order-none">
             <ChampionTraitsPanel champ={champ} />
           </div>
         </aside>
+
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-2.5">
+          <div className="order-2 lg:order-none anim-rise [--i:1]">
+            <ChampionStatCard row={unitRow} />
+          </div>
+          <div className="order-5 lg:order-none">
+            <ChampionAbilityCard champ={champ} />
+          </div>
+          <div className="order-3 lg:order-none">
+            <ChampionItemsPanel champ={champ} liveItems={liveItems} settled={liveItemsSettled} />
+          </div>
+          <div className="order-4 lg:order-none">
+            <ChampionCompsPanel champ={champ} comps={comps} />
+          </div>
+          {trend && (
+            <div className="order-8 lg:order-none">
+              <UnitPatchTrendBlock trend={trend} unitName={name} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

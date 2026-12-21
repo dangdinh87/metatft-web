@@ -41,3 +41,35 @@ test('star levels and the most-itemed copy of a champion on one board', () => {
   assert.deepEqual(nasus.stars, [{ key: 1, share: 75, avgPlace: 5 }, { key: 3, share: 25, avgPlace: 1 }]);
   assert.deepEqual(nasus.itemCounts?.map((c) => c.key), [1, 2]);
 });
+
+test('a 3-item build shows from 8 boards when the item floor is 20 (21/12: no build reached 20 on VN2/GLOBAL)', () => {
+  const boards = [
+    ...Array.from({ length: 30 }, () => board(5, [u('DA_Smeech19', [])])),
+    // 9 boards of one build, 7 of another: the first clears 8, the second does not
+    ...Array.from({ length: 9 }, () => board(2, [u('DA_Smeech19', [IE, GS, DB])])),
+    ...Array.from({ length: 7 }, () => board(3, [u('DA_Smeech19', [IE, GS, BT])])),
+    ...Array.from({ length: 10 }, () => board(4, [u('DA_Smeech19', [IE, DB, BT])])),
+  ];
+  const [smeech] = computeUnitItemInsights(boards, 20);
+  const keys = smeech.builds.map((b) => b.items.join('+')).sort();
+  assert.deepEqual(keys, [[IE, GS, DB].sort().join('+'), [IE, DB, BT].sort().join('+')].sort());
+});
+
+test('a filler with few itemised boards keeps its row: items from 8 boards, no-item share kept (Kayn 21/12)', () => {
+  const boards = [
+    ...Array.from({ length: 90 }, () => board(5, [u('DA_Kayn19', [])])),
+    ...Array.from({ length: 9 }, () => board(4, [u('DA_Kayn19', [BT])])),
+    ...Array.from({ length: 4 }, () => board(3, [u('DA_Kayn19', [DB])])),
+  ];
+  const [kayn] = computeUnitItemInsights(boards, 20);
+  assert.ok(kayn, 'the champion is kept');
+  assert.deepEqual(kayn.items.map((i) => i.id), [BT]);
+  assert.equal(kayn.itemCounts?.find((c) => c.key === 0)?.share, 87.4);
+});
+
+test('a champion with no item row at all is still kept for its spread', () => {
+  const boards = Array.from({ length: 30 }, () => board(6, [u('DA_Zoe19', [])]));
+  const [zoe] = computeUnitItemInsights(boards, 20);
+  assert.equal(zoe.items.length, 0);
+  assert.deepEqual(zoe.itemCounts, [{ key: 0, share: 100, avgPlace: 6 }]);
+});
