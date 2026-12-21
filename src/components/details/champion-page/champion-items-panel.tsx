@@ -25,7 +25,7 @@ import { TftSegmented } from '../../primitives/TftSegmented';
 import { GameSection, TABLE_HEAD, TABLE_ROW } from '../detail-game/game-primitives';
 
 const BUILDS_SHOWN = 5;
-const ITEMS_SHOWN = 10;
+const ITEMS_SHOWN = 8;
 /** A change this small (in places) reads as "no difference" and stays neutral */
 const FLAT = 0.05;
 
@@ -43,11 +43,12 @@ const ItemLink: React.FC<{ id: string; size?: 'sm' | 'md' }> = ({ id, size = 'md
 const deltaStyle = (d: number) => ({ color: Math.abs(d) < FLAT ? '#9CA3AF' : getDeltaTextColor(d) });
 
 /** Avg place · change · pick, one fixed grid so rows line up */
-const NUM_COLS = 'grid grid-cols-[42px_50px_40px] gap-x-2 sm:grid-cols-[72px_88px_72px] sm:gap-x-3 items-center text-right';
+const NUM_COLS =
+  'grid grid-cols-[42px_50px_40px] gap-x-2 sm:grid-cols-[72px_88px_72px] sm:gap-x-3 xl:grid-cols-[60px_78px_56px] xl:gap-x-2 items-center text-right';
 
 const NumHead: React.FC<{ adjusted: boolean }> = ({ adjusted }) => (
   <span className={`${NUM_COLS} whitespace-nowrap`}>
-    {/* Phones: short labels, the uppercase ones don't fit 46–56px columns */}
+    {/* Phones and the side-by-side cards (xl): short labels, the long uppercase ones run into each other */}
     <span>
       <span className="sm:hidden">{tx('Avg', 'Hạng')}</span>
       <span className="hidden sm:inline">{tx('Avg place', 'Hạng TB')}</span>
@@ -55,14 +56,14 @@ const NumHead: React.FC<{ adjusted: boolean }> = ({ adjusted }) => (
     <span>
       {adjusted ? (
         <>
-          <span className="sm:hidden">{tx('Change', 'Chênh')}</span>
-          <span className="hidden sm:inline">{tx('Change', 'Chênh lệch')}</span>
+          <span className="sm:hidden xl:inline">{tx('Change', 'Chênh')}</span>
+          <span className="hidden sm:inline xl:hidden">{tx('Change', 'Chênh lệch')}</span>
         </>
       ) : null}
     </span>
     <span>
-      <span className="sm:hidden">{tx('Pick', 'Chọn')}</span>
-      <span className="hidden sm:inline">{tx('Pick', 'TL chọn')}</span>
+      <span className="sm:hidden xl:inline">{tx('Pick', 'Chọn')}</span>
+      <span className="hidden sm:inline xl:hidden">{tx('Pick', 'TL chọn')}</span>
     </span>
   </span>
 );
@@ -78,7 +79,8 @@ const NumCells: React.FC<{ s: UnitItemStat | UnitBuildStat; adjusted: boolean }>
   </span>
 );
 
-const ROW = TABLE_ROW;
+/** Compact rows (owner 22/12/2026: "tốn space để hiện list comp ở dưới"): 28px icons, ~40px a row */
+const ROW = TABLE_ROW.replace('py-2.5', 'py-1.5');
 const HEAD = TABLE_HEAD;
 
 export const ChampionItemsPanel: React.FC<{
@@ -147,9 +149,9 @@ export const ChampionItemsPanel: React.FC<{
 
   const changeNote = adjusted ? tx('change: vs {name} holding as many items', 'chênh lệch: so với {name} cầm cùng số món', { name }) : undefined;
 
-  // Two cards like Blitz's "Item Trios" / "Single Items": a table each, small-caps header, rules between rows
+  // Two cards like Blitz's "Item Trios" / "Single Items", side by side on wide screens so the comps below come up
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-2 xl:items-start">
       {combos.length > 0 && (
         <GameSection
           title={pairs ? tx('Item pairs players run', 'Cặp đồ hay đi cùng') : tx('Builds players run', 'Bộ đồ hay dùng')}
@@ -165,10 +167,11 @@ export const ChampionItemsPanel: React.FC<{
                 <span className="flex min-w-0 flex-1 items-center gap-2.5">
                   <span className="flex shrink-0 items-center gap-1">
                     {b.items.map((id, k) => (
-                      <ItemLink key={`${id}-${k}`} id={id} />
+                      <ItemLink key={`${id}-${k}`} id={id} size="sm" />
                     ))}
                   </span>
-                  <span className="hidden sm:block min-w-0 truncate text-[12px] text-[#9CA3AF]">
+                  {/* Names only while the card is full width; side by side the icons (with their cards) say it */}
+                  <span className="hidden sm:block xl:hidden min-w-0 truncate text-[12px] text-[#9CA3AF]">
                     {b.items.map((id) => locName(itemById.get(id))).join(' + ')}
                   </span>
                 </span>

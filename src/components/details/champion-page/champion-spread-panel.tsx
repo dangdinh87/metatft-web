@@ -34,19 +34,14 @@ const Rows: React.FC<{ rows: UnitSpreadStat[]; label: (key: number) => React.Rea
   </ul>
 );
 
-export const ChampionSpreadPanel: React.FC<{ stars?: UnitSpreadStat[]; itemCounts?: UnitSpreadStat[] }> = ({ stars, itemCounts }) => {
+// "Phân bố số món" removed 22/12/2026 (owner: "k cần thiết"): the item tables already say what it holds
+export const ChampionSpreadPanel: React.FC<{ stars?: UnitSpreadStat[] }> = ({ stars }) => {
   const starRows = (stars ?? []).filter((r) => r.share >= MIN_SHARE).sort((a, b) => b.key - a.key);
-  const itemRows = (itemCounts ?? []).filter((r) => r.share >= MIN_SHARE).sort((a, b) => b.key - a.key);
   return (
     <>
       {starRows.length >= 2 && (
         <GameSection title={tx('Star distribution', 'Phân bố sao')}>
           <Rows rows={starRows} label={(k) => <span className="text-[#E9C86F] tracking-[-0.08em]">{'★'.repeat(k)}</span>} />
-        </GameSection>
-      )}
-      {itemRows.length >= 2 && (
-        <GameSection title={tx('Item distribution', 'Phân bố số món')}>
-          <Rows rows={itemRows} label={(k) => k} />
         </GameSection>
       )}
     </>
