@@ -22,9 +22,11 @@ import { ItemIcon } from '../../common/ItemIcon';
 import { ItemTooltipTrigger } from '../../common/TftTooltip';
 import { PlaceDelta } from '../../primitives/PlaceDelta';
 import { TftSegmented } from '../../primitives/TftSegmented';
-import { GameSection } from '../detail-game/game-primitives';
+import { GameSection, TABLE_HEAD, TABLE_ROW } from '../detail-game/game-primitives';
 
 const BUILDS_SHOWN = 5;
+/** Fewer 3-item builds than this and the item pairs show instead */
+const MIN_BUILDS = 3;
 const ITEMS_SHOWN = 10;
 /** A change this small (in places) reads as "no difference" and stays neutral */
 const FLAT = 0.05;
@@ -78,10 +80,8 @@ const NumCells: React.FC<{ s: UnitItemStat | UnitBuildStat; adjusted: boolean }>
   </span>
 );
 
-/** Table row, Blitz style: rule between rows, hover tint */
-const ROW = 'flex items-center gap-3 border-t border-white/[0.06] px-2 py-2.5 hover:bg-white/[0.025] transition-colors';
-/** Header row of a table: small caps on a faint band */
-const HEAD = 'flex items-center gap-3 rounded-[6px] bg-white/[0.03] px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#8B919C]';
+const ROW = TABLE_ROW;
+const HEAD = TABLE_HEAD;
 
 export const ChampionItemsPanel: React.FC<{
   champ: Champion;
@@ -93,13 +93,16 @@ export const ChampionItemsPanel: React.FC<{
   const [sort, setSort] = useState<ItemSort>('popular');
   const adjusted = liveItems?.adjusted === true;
 
-  // Builds when any reach the floor, else pairs; most played first (the list the server keeps is best + most played)
+  // Builds when at least MIN_BUILDS reach the floor, else pairs; most played first. A lone build in place of five pairs
+  // told less (Rakan VN2 21/12/2026: one 1% build hid its pairs)
   const { combos, pairs } = useMemo(() => {
     const builds = liveItems?.builds ?? [];
-    const list = builds.length > 0 ? builds : (liveItems?.pairs ?? []);
+    const pairList = liveItems?.pairs ?? [];
+    const useBuilds = builds.length >= MIN_BUILDS || pairList.length === 0;
+    const list = useBuilds ? builds : pairList;
     return {
       combos: [...list].sort((a, b) => b.pickRate - a.pickRate).slice(0, BUILDS_SHOWN),
-      pairs: builds.length === 0 && list.length > 0,
+      pairs: !useBuilds && list.length > 0,
     };
   }, [liveItems]);
 
@@ -159,8 +162,8 @@ export const ChampionItemsPanel: React.FC<{
             <NumHead adjusted={adjusted} />
           </div>
           <ul>
-            {combos.map((b, i) => (
-              <li key={b.items.join('+')} className={i === 0 ? ROW.replace('border-t ', '') : ROW}>
+            {combos.map((b) => (
+              <li key={b.items.join('+')} className={ROW}>
                 <span className="flex min-w-0 flex-1 items-center gap-2.5">
                   <span className="flex shrink-0 items-center gap-1">
                     {b.items.map((id, k) => (
@@ -209,10 +212,10 @@ export const ChampionItemsPanel: React.FC<{
             <NumHead adjusted={adjusted} />
           </div>
           <ul>
-            {items.map((it, i) => {
+            {items.map((it) => {
               const item = itemById.get(it.id);
               return (
-                <li key={it.id} className={i === 0 ? ROW.replace('border-t ', '') : ROW}>
+                <li key={it.id} className={ROW}>
                   <span className="flex min-w-0 flex-1 items-center gap-2.5">
                     <ItemLink id={it.id} size="sm" />
                     <EntityLink kind="item" id={it.id} className="truncate text-[13px] text-[#E5E7EB] hover:text-white cursor-pointer">

@@ -2065,4 +2065,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} ability: {ability}": "Skill {name}: {ability}",
   "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} kebanyakan dipakai untuk trait-nya: tanpa item di {p}% game, belum ada item yang menonjol.",
   "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} tanpa item di {p}% game; saat memakai item, inilah item-nya.",
+  "No item matches.": "Tidak ada item yang cocok.",
+  "items, comps, placement and pick rate": "item, komposisi, posisi, dan tingkat pilih",
+  "best holders, comps, placement and pick rate": "pemegang terbaik, komposisi, posisi, dan tingkat pilih",
+  "breakpoints, champions, comps and placement": "breakpoint, champion, komposisi, dan posisi",
+  "{name} champions": "Champion {name}",
+  "Every champion with the trait, by cost, with their other traits and ability": "Semua champion dengan trait ini, urut biaya, beserta trait lain dan skill-nya",
+  "Holds it": "Memegang",
 };

@@ -2065,4 +2065,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} ability: {ability}": "{name} 技能: {ability}",
   "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} 主要用來湊羈絆：{p}% 的對局不帶裝備，沒有突出的裝備。",
   "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} 在 {p}% 的對局不帶裝備；帶裝備時是這些。",
+  "No item matches.": "沒有符合的裝備。",
+  "items, comps, placement and pick rate": "裝備、陣容、名次與選用率",
+  "best holders, comps, placement and pick rate": "最佳持有者、陣容、名次與選用率",
+  "breakpoints, champions, comps and placement": "羈絆階段、英雄、陣容與名次",
+  "{name} champions": "{name} 英雄",
+  "Every champion with the trait, by cost, with their other traits and ability": "擁有此羈絆的所有英雄，依費用排列，附其他羈絆與技能",
+  "Holds it": "持有率",
 };

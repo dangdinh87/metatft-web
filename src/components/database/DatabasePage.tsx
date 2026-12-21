@@ -1,35 +1,23 @@
-import { ChampionImage } from '../common/ChampionImage';
-import { UnitCostTag } from '../common/UnitCostTag';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  baseComponents,
-  lookupRecipe,
   playableChampions,
   tftData,
-  traitByName,
-  costRingStyle,
 } from '../../data/gameData';
 import { isUniqueTrait } from '../../lib/trait-kind';
 import { onActiveSetChange } from '../../data/set-registry';
-import type { BoardUnit, Champion, EntityStatRow, ItemCategory, StatsRegion, TftItem, Trait } from '../../types/tft';
-import { fetchEntityStats } from '../../utils/apiClient';
-import { TraitStatsTable, type TraitRoleKind, type TraitSortKey } from './trait-stats-table';
+import type { BoardUnit, Champion, StatsRegion, TftItem } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { getTftShopRarity } from '../../utils/tftGold';
 import { EntityLink } from '../common/EntityLink';
-import { ChampPortrait } from '../common/ChampPortrait';
-import { ItemIcon } from '../common/ItemIcon';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
-import {
-  AugmentTooltipTrigger,
-  ChampionTooltipTrigger,
-  TraitTooltipTrigger,
-} from '../common/TftTooltip';
+import { AugmentTooltipTrigger } from '../common/TftTooltip';
 import { TftGoldCoinIcon, TftGoldStackIcon } from '../common/TftIcons';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { ChampionRosterCard } from './champion-roster-card';
+import { ItemCatalogGrid } from './item-catalog-grid';
+import { TraitCatalogCard } from './trait-catalog-card';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { tx } from '../../lib/i18n/tx';
@@ -120,11 +108,6 @@ function buildTraitIndexes(): void {
 buildTraitIndexes();
 onActiveSetChange(buildTraitIndexes);
 
-function getTraitRoleKind(trait: Trait): 'origin' | 'class' | 'unique' {
-  if (ORIGIN_SET.has(trait.name)) return 'origin';
-  if (CLASS_SET.has(trait.name)) return 'class';
-  return 'unique';
-}
 
 
 /* ---------------- SHARED PARTS ---------------- */
@@ -134,7 +117,6 @@ const Num: React.FC<{ children: React.ReactNode; className?: string }> = ({
   className = '',
 }) => <span className={`font-mono-num ${className}`}>{children}</span>;
 
-const sectionTitle = 'text-[13px] font-semibold text-[#F3F4F6]';
 
 
 interface TabOption<T extends string> {
@@ -197,10 +179,8 @@ function ResponsiveTabs<T extends string>({
 }
 
 const CARD = 'bg-[#181B22] rounded-[10px]';
-/** Recipe grid icon: fills its square cell, no frame of its own. */
-const RECIPE_ICON = '!w-full !h-full !border-0 !rounded-[5px]';
 
-export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSubTabChange, region, rankFilter }) => {
+export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSubTabChange }) => {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const [subTab, setSubTabState] = useState<DbSubTab>(initialSubTab ?? 'champions');
@@ -257,7 +237,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
       />
 
       {subTab === 'champions' && <ChampionsTab />}
-      {subTab === 'traits' && <TraitsTab region={region} rankFilter={rankFilter} />}
+      {subTab === 'traits' && <TraitsTab />}
       {subTab === 'items' && <ItemsTab />}
       {subTab === 'wisps' && <WispsTab />}
       {subTab === 'augments' && <AugmentsTab />}
@@ -364,546 +344,47 @@ const ChampionsTab: React.FC = () => {
 
 /* ---------------- TRAITS TAB ---------------- */
 
-type TraitGroupFilter = 'ALL' | TraitRoleKind;
-type TraitViewMode = 'list' | 'matrix';
-
-const TraitsTab: React.FC<{ region?: StatsRegion; rankFilter?: string }> = ({ region = 'VN2', rankFilter }) => {
+/**
+ * /traits, Blitz style (owner 21/12/2026: "làm giống blitz cho trang tộc hệ"): every trait as a card (crest, name,
+ * description, breakpoints, champions), three a row, alphabetical; the search keeps the best hits first.
+ */
+const TraitsTab: React.FC = () => {
   const { lang, locName, locDesc } = useLanguage();
   const [searchInput, setSearch] = useState('');
   const search = useDebouncedSearch(searchInput);
-  const [group, setGroup] = useState<TraitGroupFilter>('ALL');
-  const [sort, setSort] = useState<TraitSortKey>('default');
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<TraitViewMode>('list');
-  const [stats, setStats] = useState<Map<string, EntityStatRow>>(() => new Map());
-  const [hoveredMatrixCell, setHoveredMatrixCell] = useState<{
-    origin: string;
-    cls: string;
-  } | null>(null);
 
-  // Live trait rates (tier, avg place, top 4/1, pick). Empty for sets without observed games:
-  // the table then drops its stat columns instead of showing dashes.
-  useEffect(() => {
-    let cancelled = false;
-    fetchEntityStats({ type: 'traits', region, tier: rankFilter, lang }).then((res) => {
-      if (!cancelled) setStats(new Map(res.rows.map((r) => [r.id, r])));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [region, rankFilter, lang]);
-
-  const groupCounts = useMemo(() => {
-    const counts: Record<TraitGroupFilter, number> = { ALL: tftData.traits.length, origin: 0, class: 0, unique: 0 };
-    for (const tr of tftData.traits) counts[getTraitRoleKind(tr)] += 1;
-    return counts;
-  }, []);
-
-  const filteredTraits = useMemo(() => {
+  const traits = useMemo(() => {
     const q = search.trim();
-    const stat = (tr: Trait) => stats.get(tr.apiName);
-    const byName = (a: Trait, b: Trait) => locName(a).localeCompare(locName(b), lang);
-    const compare: Record<TraitSortKey, (a: Trait, b: Trait) => number> = {
-      default: byName,
-      name: byName,
-      avg: (a, b) => (stat(a)?.avgPlace ?? 9) - (stat(b)?.avgPlace ?? 9) || byName(a, b),
-      top4: (a, b) => (stat(b)?.top4Rate ?? -1) - (stat(a)?.top4Rate ?? -1) || byName(a, b),
-      win: (a, b) => (stat(b)?.winRate ?? -1) - (stat(a)?.winRate ?? -1) || byName(a, b),
-      pick: (a, b) => (stat(b)?.pickRate ?? -1) - (stat(a)?.pickRate ?? -1) || byName(a, b),
-    };
-    const sorted = tftData.traits.filter((tr) => group === 'ALL' || getTraitRoleKind(tr) === group).sort(compare[sort]);
-    // Searching: best hits first (trait name, nickname, its champions' names, then its text), see searchRank
+    const sorted = [...tftData.traits].sort((a, b) => locName(a).localeCompare(locName(b), lang));
     return rankBySearch(q, sorted, (tr) => {
       const champs = CHAMPS_BY_TRAIT.get(tr.name) || [];
-      return searchRank(q, tr, [locName(tr), tr.name, tr.nameEn], [
-        ...champs.flatMap((c) => [locName(c), c.name, c.nameEn]),
-        locDesc(tr),
-      ]);
+      return searchRank(q, tr, [locName(tr), tr.name, tr.nameEn], [...champs.flatMap((c) => [locName(c), c.name, c.nameEn]), locDesc(tr)]);
     });
-  }, [search, group, sort, stats, lang, locName, locDesc]);
-
-  const matrixOrigins = useMemo(
-    () =>
-      CORE_ORIGIN_NAMES.map((n) => traitByName.get(n)).filter((tr): tr is Trait => Boolean(tr)),
-    []
-  );
-
-  const matrixClasses = useMemo(
-    () =>
-      CORE_CLASS_NAMES.map((n) => traitByName.get(n)).filter((tr): tr is Trait => Boolean(tr)),
-    []
-  );
-
-  const specialAndDualUnits = useMemo(() => {
-    return playableChampions
-      .filter((c) => {
-        const originCount = c.traits.filter((tr) => ORIGIN_SET.has(tr)).length;
-        const hasUnique = c.traits.some((tr) => !ORIGIN_SET.has(tr) && !CLASS_SET.has(tr));
-        return hasUnique || originCount >= 2;
-      })
-      .sort((a, b) => b.cost - a.cost || a.name.localeCompare(b.name, 'vi'));
-  }, []);
+  }, [search, lang, locName, locDesc]);
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        {viewMode === 'list' ? (
-          <div className="flex flex-wrap items-center gap-2 flex-1">
-            <TftSearchInput
-              value={searchInput}
-              onChange={setSearch}
-              size="sm"
-              wrapperClassName="min-w-[210px] flex-1 max-w-xs"
-              placeholder={tx('Search traits or champions', 'Tìm tộc/hệ hoặc tướng')}
-              aria-label={tx('Search traits', 'Tìm tộc/hệ')}
-            />
-
-            <ResponsiveTabs<TraitGroupFilter>
-              size="sm"
-              value={group}
-              onChange={setGroup}
-              ariaLabel={tx('Trait group', 'Nhóm tộc/hệ')}
-              options={[
-                { value: 'ALL', label: tx('All', 'Tất cả'), count: groupCounts.ALL },
-                { value: 'origin', label: tx('Origins', 'Tộc'), count: groupCounts.origin },
-                { value: 'class', label: tx('Classes', 'Hệ'), count: groupCounts.class },
-                { value: 'unique', label: tx('Unique', 'Độc nhất'), count: groupCounts.unique },
-              ]}
-            />
-          </div>
-        ) : (
-          <div className="min-w-0">
-            <h2 className={sectionTitle}>
-              {tx('Origin × class matrix', 'Bảng tộc × hệ')}{' '}
-              <Num className="font-normal text-[#9CA3AF]">
-                ({matrixOrigins.length} × {matrixClasses.length})
-              </Num>
-            </h2>
-            <p className="text-[11px] text-[#9CA3AF] hidden md:block">
-              {tx(
-                'Hover a portrait for stats and best items. Select it to open the unit page.',
-                'Di chuột lên tướng để xem chỉ số và đồ chuẩn. Nhấn để mở trang tướng.'
-              )}
-            </p>
-          </div>
-        )}
-
-        <TftSegmented<TraitViewMode>
-          size="md"
-          className="shrink-0"
-          value={viewMode}
-          onChange={setViewMode}
-          ariaLabel={tx('View mode', 'Chế độ xem')}
-          options={[
-            { value: 'list', label: tx('List', 'Danh sách') },
-            { value: 'matrix', label: tx('Matrix', 'Bảng tộc × hệ') },
-          ]}
-        />
+    <div className="space-y-4">
+      <TftSearchInput
+        value={searchInput}
+        onChange={setSearch}
+        size="sm"
+        wrapperClassName="w-full sm:w-72"
+        placeholder={tx('Search traits or champions', 'Tìm tộc/hệ hoặc tướng')}
+        aria-label={tx('Search traits', 'Tìm tộc/hệ')}
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {traits.map((tr) => (
+          <TraitCatalogCard key={tr.apiName} trait={tr} champs={CHAMPS_BY_TRAIT.get(tr.name) || []} />
+        ))}
       </div>
-
-      {viewMode === 'list' ? (
-        <TraitStatsTable
-          traits={filteredTraits}
-          grouped={group === 'ALL' && sort === 'default'}
-          kindOf={getTraitRoleKind}
-          champsOf={(tr) => CHAMPS_BY_TRAIT.get(tr.name) || []}
-          emblemOf={(tr) => EMBLEM_BY_TRAIT.get(tr.name)}
-          stats={stats}
-          sort={sort}
-          onSort={setSort}
-          openId={openId}
-          onToggle={(id) => setOpenId((cur) => (cur === id ? null : id))}
-        />
-      ) : (
-        <div className="space-y-3">
-          <div className={`${CARD} overflow-hidden`}>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="">
-                    <th className="sticky left-0 z-20 bg-[#181B22] px-2.5 py-1.5 text-left min-w-[136px]">
-                      <div className="text-[11px] font-medium text-[#9CA3AF]">
-                        {tx('Origin (rows), class (columns)', 'Tộc (hàng), hệ (cột)')}
-                      </div>
-                    </th>
-                    {matrixClasses.map((cls) => {
-                      const isColActive = hoveredMatrixCell?.cls === cls.name;
-                      const emb = EMBLEM_BY_TRAIT.get(cls.name);
-                      return (
-                        <th
-                          key={cls.apiName}
-                          className={`px-1 py-1.5 min-w-[68px] transition-colors ${
-                            isColActive ? 'bg-white/[0.05]' : ''
-                          }`}
-                        >
-                          <TraitTooltipTrigger traitNameOrId={cls.name}>
-                            <EntityLink
-                              kind="trait"
-                              id={cls.apiName}
-                              className="w-full flex flex-col items-center gap-0.5 cursor-pointer"
-                            >
-                              <div data-tooltip-hotspot className="flex items-center gap-1">
-                                <img
-                                  src={cls.icon}
-                                  alt=""
-                                  className="w-3.5 h-3.5 object-contain brightness-125"
-                                />
-                                {emb && emb.composition.length === 2 && (
-                                  <img
-                                    src={emb.icon}
-                                    alt=""
-                                    className="w-3 h-3 rounded-[2px] object-cover"
-                                  />
-                                )}
-                              </div>
-                              <span
-                                className={`text-[11px] font-medium leading-tight text-center ${
-                                  isColActive ? 'text-white' : 'text-[#D1D5DB]'
-                                }`}
-                              >
-                                {locName(cls)}
-                              </span>
-                              <span className="text-[10px] font-mono-num text-[#9CA3AF] leading-none">
-                                {cls.effects.map((e) => e.minUnits).join('/')}
-                              </span>
-                            </EntityLink>
-                          </TraitTooltipTrigger>
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-
-                <tbody className="">
-                  {matrixOrigins.map((origin) => {
-                    const isRowActive = hoveredMatrixCell?.origin === origin.name;
-                    const originEmb = EMBLEM_BY_TRAIT.get(origin.name);
-                    return (
-                      <tr key={origin.apiName}>
-                        <td
-                          className={`sticky left-0 z-10 px-2.5 py-1 transition-colors ${
-                            isRowActive ? 'bg-[#1D2028]' : 'bg-[#181B22]'
-                          }`}
-                        >
-                          <TraitTooltipTrigger traitNameOrId={origin.name}>
-                            <EntityLink
-                              kind="trait"
-                              id={origin.apiName}
-                              className="w-full flex items-center justify-between gap-1.5 cursor-pointer text-left"
-                            >
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <img
-                                  data-tooltip-hotspot
-                                  src={origin.icon}
-                                  alt=""
-                                  className="w-3.5 h-3.5 object-contain brightness-125 shrink-0"
-                                />
-                                <div className="min-w-0">
-                                  <div
-                                    className={`text-[12px] font-medium leading-tight truncate ${
-                                      isRowActive ? 'text-white' : 'text-[#D1D5DB]'
-                                    }`}
-                                  >
-                                    {locName(origin)}
-                                  </div>
-                                  <div className="text-[10px] font-mono-num text-[#9CA3AF] leading-none mt-0.5">
-                                    {origin.effects.map((e) => e.minUnits).join('/')}
-                                  </div>
-                                </div>
-                              </div>
-                              {originEmb && originEmb.composition.length === 2 && (
-                                <img
-                                  src={originEmb.icon}
-                                  alt=""
-                                  className="w-3.5 h-3.5 rounded-[2px] object-cover shrink-0"
-                                />
-                              )}
-                            </EntityLink>
-                          </TraitTooltipTrigger>
-                        </td>
-
-                        {matrixClasses.map((cls) => {
-                          const cellChamps = playableChampions
-                            .filter(
-                              (c) =>
-                                c.traits.includes(origin.name) && c.traits.includes(cls.name)
-                            )
-                            .sort((a, b) => a.cost - b.cost);
-                          const isCross =
-                            hoveredMatrixCell?.origin === origin.name ||
-                            hoveredMatrixCell?.cls === cls.name;
-
-                          return (
-                            <td
-                              key={`${origin.apiName}-${cls.apiName}`}
-                              onMouseEnter={() =>
-                                setHoveredMatrixCell({ origin: origin.name, cls: cls.name })
-                              }
-                              onMouseLeave={() => setHoveredMatrixCell(null)}
-                              className={`p-1 text-center align-middle transition-colors ${
-                                isCross ? 'bg-white/[0.05]' : ''
-                              }`}
-                            >
-                              {cellChamps.length > 0 ? (
-                                <div className="flex flex-wrap items-center justify-center gap-0.5">
-                                  {cellChamps.map((c) => {
-                                    return (
-                                      <ChampionTooltipTrigger key={c.apiName} champId={c.apiName}>
-                                        <EntityLink
-                                          kind="unit"
-                                          id={c.apiName}
-                                          aria-label={locName(c)}
-                                          className="inline-block w-7 h-7 rounded-[4px] overflow-hidden relative bg-[#1F222B] cursor-pointer hover:brightness-110 transition"
-                                          style={costRingStyle(c.cost, 1.5, '#1F222B')}
-                                        >
-                                          <ChampionImage
-                                            championId={c.apiName}
-                                            kind="square"
-                                            alt=""
-                                            loading="lazy"
-                                            className="w-full h-full object-cover"
-                                          />
-                                          <UnitCostTag cost={c.cost} size="xs" corner className="absolute bottom-0 right-0" />
-                                        </EntityLink>
-                                      </ChampionTooltipTrigger>
-                                    );
-                                  })}
-                                </div>
-                              ) : (
-                                <span className="text-[10px] text-[#353A46] select-none">·</span>
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className={`${CARD} p-4`}>
-            <h2 className={`${sectionTitle} mb-3`}>
-              {tx('Unique and multi-origin champions', 'Tướng độc nhất và nhiều tộc')}{' '}
-              <Num className="font-normal text-[#9CA3AF]">({specialAndDualUnits.length})</Num>
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {specialAndDualUnits.map((c) => (
-                <EntityLink
-                  key={c.apiName}
-                  kind="unit"
-                  id={c.apiName}
-                  className="inline-flex items-center gap-2 px-2 py-1.5 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-left cursor-pointer transition-colors"
-                >
-                  <ChampPortrait champId={c.apiName} size="xs" link={false} />
-                  <div className="min-w-0">
-                    <div className="text-[12px] font-semibold text-[#F3F4F6]">{locName(c)}</div>
-                    <div className="text-[11px] text-[#9CA3AF]">
-                      {c.traits.map((tn) => locName(traitByName.get(tn)) || tn).join(' · ')}
-                    </div>
-                  </div>
-                </EntityLink>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
 /* ---------------- ITEMS TAB ---------------- */
 
-const ItemsTab: React.FC = () => {
-  const { t, locName, locDesc } = useLanguage();
-  const [selectedItem, setSelectedItem] = useState<TftItem | null>(
-    () => tftData.items.find((i) => i.apiName === 'TFT_Item_InfinityEdge') ?? tftData.items[0]
-  );
-  const [catFilter, setCatFilter] = useState<ItemCategory | 'ALL'>('craftable');
-  const [searchInput, setSearch] = useState('');
-  const search = useDebouncedSearch(searchInput);
-
-  const itemList = useMemo(() => {
-    const q = search.trim();
-    const sorted = tftData.items
-      .filter((it) => catFilter === 'ALL' || it.category === catFilter)
-      .sort((a, b) => locName(a).localeCompare(locName(b)));
-    return rankBySearch(q, sorted, (it) => searchRank(q, it, [locName(it), it.name, it.nameEn], [it.desc, it.descEn]));
-  }, [catFilter, search, locName]);
-
-  const catOptions: TabOption<ItemCategory | 'ALL'>[] = [
-    { value: 'craftable', label: t('item.cat.craftable') },
-    { value: 'emblem', label: t('item.cat.emblem') },
-    { value: 'artifact', label: t('item.cat.artifact') },
-    { value: 'radiant', label: t('item.cat.radiant') },
-    { value: 'component', label: t('item.cat.component') },
-    { value: 'ALL', label: tx('All', 'Tất cả') },
-  ];
-
-  return (
-    <div className="space-y-3">
-      {/* Flat layout: the grid fills its column (icons scale with the width), no card chrome */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 lg:gap-8 items-start">
-        <div className="min-w-0">
-          <div className="flex items-baseline justify-between gap-2 mb-3">
-            <h2 className={sectionTitle}>{tx('Recipe table', 'Bảng ghép đồ')}</h2>
-            <span className="text-[12px] text-[#9CA3AF]">
-              {tx('Hover or tap a cell', 'Di chuột hoặc chạm vào ô')}
-            </span>
-          </div>
-
-          <div
-            className="grid gap-[3px] sm:gap-1.5 max-w-[760px]"
-            style={{ gridTemplateColumns: `repeat(${baseComponents.length + 1}, minmax(0, 1fr))` }}
-            role="grid"
-            aria-label={tx('Recipe table', 'Bảng ghép đồ')}
-          >
-            {/* corner */}
-            <div aria-hidden />
-            {baseComponents.map((comp) => (
-              <EntityLink
-                key={`col-${comp.apiName}`}
-                kind="item"
-                id={comp.apiName}
-                onMouseEnter={() => setSelectedItem(comp)}
-                className="block aspect-square opacity-80 hover:opacity-100 transition-opacity"
-              >
-                <ItemIcon itemId={comp.apiName} size="sm" className={RECIPE_ICON} />
-              </EntityLink>
-            ))}
-            {baseComponents.map((rowComp, rIdx) => (
-              <React.Fragment key={rowComp.apiName}>
-                <EntityLink
-                  kind="item"
-                  id={rowComp.apiName}
-                  onMouseEnter={() => setSelectedItem(rowComp)}
-                  className="block aspect-square opacity-80 hover:opacity-100 transition-opacity"
-                >
-                  <ItemIcon itemId={rowComp.apiName} size="sm" className={RECIPE_ICON} />
-                </EntityLink>
-                {baseComponents.map((colComp, cIdx) => {
-                  const result = lookupRecipe(rowComp.apiName, colComp.apiName);
-                  const isActive = selectedItem?.apiName === result?.apiName;
-                  return result ? (
-                    <EntityLink
-                      key={`${rIdx}-${cIdx}`}
-                      kind="item"
-                      id={result.apiName}
-                      onMouseEnter={() => setSelectedItem(result)}
-                      onFocus={() => setSelectedItem(result)}
-                      className={`block aspect-square rounded-[5px] transition-[transform,box-shadow] duration-100 ${
-                        isActive ? 'ring-2 ring-[#D4A853] scale-[1.04]' : 'hover:scale-[1.06]'
-                      }`}
-                    >
-                      <ItemIcon itemId={result.apiName} size="sm" showTooltip={false} className={RECIPE_ICON} />
-                    </EntityLink>
-                  ) : (
-                    <div key={`${rIdx}-${cIdx}`} className="aspect-square rounded-[5px] bg-white/[0.03]" />
-                  );
-                })}
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-
-        <div className="lg:sticky lg:top-24 flex flex-col gap-4">
-          {selectedItem ? (
-            <>
-              <div className="flex items-start gap-4">
-                <EntityLink kind="item" id={selectedItem.apiName} className="flex shrink-0">
-                  <ItemIcon itemId={selectedItem.apiName} size="lg" showTooltip={false} className="!w-16 !h-16 !border-0 !rounded-[6px]" />
-                </EntityLink>
-                <div className="min-w-0">
-                  <EntityLink
-                    kind="item"
-                    id={selectedItem.apiName}
-                    className="block text-[17px] font-semibold text-[#F3F4F6] hover:underline cursor-pointer"
-                  >
-                    {locName(selectedItem)}
-                  </EntityLink>
-                  {selectedItem.composition.length === 2 && (
-                    <div className="flex items-center gap-2 mt-2">
-                      <EntityLink kind="item" id={selectedItem.composition[0]} className="flex">
-                        <ItemIcon itemId={selectedItem.composition[0]} size="sm" className="!border-0" />
-                      </EntityLink>
-                      <span className="text-[13px] text-[#9CA3AF]">+</span>
-                      <EntityLink kind="item" id={selectedItem.composition[1]} className="flex">
-                        <ItemIcon itemId={selectedItem.composition[1]} size="sm" className="!border-0" />
-                      </EntityLink>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <p className="text-[14px] text-[#D1D5DB] leading-relaxed whitespace-pre-line">{locDesc(selectedItem)}</p>
-
-              <EntityLink
-                kind="item"
-                id={selectedItem.apiName}
-                className="self-start text-[13px] font-semibold text-[#F5D388] hover:underline cursor-pointer"
-              >
-                {tx('Item details →', 'Chi tiết trang bị →')}
-              </EntityLink>
-            </>
-          ) : null}
-        </div>
-      </div>
-
-      <div className={`${CARD} overflow-hidden`}>
-        <div className="px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2.5">
-          <ResponsiveTabs<ItemCategory | 'ALL'>
-            size="sm"
-            value={catFilter}
-            onChange={setCatFilter}
-            options={catOptions}
-            ariaLabel={tx('Item category', 'Loại trang bị')}
-          />
-
-          <TftSearchInput
-            value={searchInput}
-            onChange={setSearch}
-            size="sm"
-            wrapperClassName="w-full sm:w-56"
-            placeholder={tx('Search items', 'Tìm trang bị')}
-            aria-label={tx('Search items', 'Tìm trang bị')}
-          />
-        </div>
-
-        <div className="px-4 pb-2 flex items-center justify-between gap-3 text-[11px] text-[#9CA3AF]">
-          <span>
-            <Num className="text-[#F3F4F6]">{itemList.length}</Num> {tx('items', 'trang bị')}
-          </span>
-        </div>
-
-        <div className="">
-          {itemList.map((it) => (
-            <EntityLink
-              key={it.apiName}
-              kind="item"
-              id={it.apiName}
-              className="px-4 py-2.5 hover:bg-[#1D2028] flex items-center justify-between gap-4 cursor-pointer group"
-            >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <ItemIcon
-                  itemId={it.apiName}
-                  size="sm"
-                  className="cursor-pointer hover:border-[#D4A853] transition-colors"
-                />
-                <div className="min-w-0">
-                  <div className="text-[12px] font-semibold text-[#F3F4F6] truncate">
-                    {locName(it)}
-                  </div>
-                  <div className="text-[11px] text-[#9CA3AF] truncate">{locDesc(it)}</div>
-                </div>
-              </div>
-            </EntityLink>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
+/** /items: the Blitz-style catalog (item-catalog-grid.tsx); the recipe table lives in the builder and item bag tools */
+const ItemsTab: React.FC = () => <ItemCatalogGrid />;
 
 /* ---------------- WISPS TAB ---------------- */
 

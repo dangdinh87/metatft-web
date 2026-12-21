@@ -1,6 +1,6 @@
 /**
- * "Tướng hợp cầm": champions whose own item stats say they place best holding this item
- * (avg place with it minus their own average; item-holders insight). Two columns on wide screens.
+ * "Tướng hợp cầm" as Blitz's champions table (owner 21/12/2026): champion, change when holding it vs the same champion
+ * without it, top 4, how often it holds it. From the item-holders insight (each champion's own item stats).
  */
 import React from 'react';
 import { champById } from '../../../data/gameData';
@@ -8,7 +8,9 @@ import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
 import type { ItemHolderInsight } from '../../../lib/stats/insights-types';
 import { EntityLink } from '../../common/EntityLink';
-import { CostPortrait, deltaTone, GameSection, percent, signedDelta } from '../detail-game/game-primitives';
+import { CostPortrait, deltaTone, GameSection, percent, signedDelta, TABLE_HEAD, TABLE_ROW } from '../detail-game/game-primitives';
+
+const COLS = 'grid grid-cols-[56px_48px_52px] gap-x-2 sm:grid-cols-[96px_72px_88px] sm:gap-x-3 items-center text-right';
 
 export const ItemHoldersPanel: React.FC<{ holders: ItemHolderInsight }> = ({ holders }) => {
   const { locName, locRole } = useLanguage();
@@ -18,31 +20,40 @@ export const ItemHoldersPanel: React.FC<{ holders: ItemHolderInsight }> = ({ hol
   });
   if (rows.length === 0) return null;
   return (
-    <GameSection title={tx('Best holders', 'Tướng hợp cầm')}>
-      <p className="-mt-1 mb-2 text-[12px] text-[#8B919C]">
-        {tx('Place change when holding it vs the same champion without it', 'Chênh hạng khi cầm so với lúc tướng đó không cầm')}
-      </p>
-      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-        {rows.map(({ h, champ }) => (
-          <div key={h.unit} className="flex min-w-0 items-center gap-2 rounded-[8px] bg-[#1B1F27] px-2 py-1.5 hover:bg-[#20242E]">
-            <CostPortrait champ={champ} size={32} />
-            <div className="min-w-0">
-              <EntityLink kind="unit" id={champ.apiName} className="block truncate font-tft-display text-[13px] tracking-[0.02em] text-[#F3F4F6] hover:text-white cursor-pointer">
-                {locName(champ)}
-              </EntityLink>
-              <div className="truncate text-[12px] text-[#8B919C]">
-                {locRole(champ)} · {tx('holds it', 'cầm')} {percent(h.pickRate)}
-              </div>
-            </div>
-            <div className="ml-auto shrink-0 text-right">
-              <b className="block font-display-num text-[16px] font-semibold leading-none" style={{ color: deltaTone(h.placeDelta) }}>
-                {signedDelta(h.placeDelta)}
-              </b>
-              <small className="text-[12px] text-[#8B919C]">Top 4 {percent(h.top4Rate)}</small>
-            </div>
-          </div>
-        ))}
+    <GameSection
+      title={tx('Best holders', 'Tướng hợp cầm')}
+      sub={tx('Place change when holding it vs the same champion without it', 'Chênh hạng khi cầm so với lúc tướng đó không cầm')}
+    >
+      <div className={TABLE_HEAD}>
+        <span className="min-w-0 flex-1">{tx('Champion', 'Tướng')}</span>
+        <span className={`${COLS} whitespace-nowrap`}>
+          <span>{tx('Change', 'Chênh')}</span>
+          <span>Top 4</span>
+          <span>{tx('Holds it', 'Cầm')}</span>
+        </span>
       </div>
+      <ul>
+        {rows.map(({ h, champ }) => (
+          <li key={h.unit} className={TABLE_ROW}>
+            <span className="flex min-w-0 flex-1 items-center gap-2.5">
+              <CostPortrait champ={champ} size={32} />
+              <span className="min-w-0">
+                <EntityLink kind="unit" id={champ.apiName} className="block truncate text-[13px] font-medium text-[#E5E7EB] hover:text-white cursor-pointer">
+                  {locName(champ)}
+                </EntityLink>
+                <span className="block truncate text-[12px] text-[#8B919C]">{locRole(champ)}</span>
+              </span>
+            </span>
+            <span className={COLS}>
+              <span className="font-display-num text-[15px] font-semibold" style={{ color: deltaTone(h.placeDelta) }}>
+                {signedDelta(h.placeDelta)}
+              </span>
+              <span className="font-mono-num text-[13px] text-[#D1D5DB]">{percent(h.top4Rate)}</span>
+              <span className="font-mono-num text-[13px] text-[#D1D5DB]">{percent(h.pickRate)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </GameSection>
   );
 };

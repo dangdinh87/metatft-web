@@ -2065,4 +2065,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} ability: {ability}": "{name}のスキル: {ability}",
   "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name}は主に特性のために使われます: {p}%の試合でアイテムを持たず、目立つアイテムはありません。",
   "{name} holds no item in {p}% of games; when it does, these are the items.": "{name}は{p}%の試合でアイテムを持ちません。持つときはこれらのアイテムです。",
+  "No item matches.": "一致するアイテムはありません。",
+  "items, comps, placement and pick rate": "アイテム、構成、順位、採用率",
+  "best holders, comps, placement and pick rate": "最適な装備者、構成、順位、採用率",
+  "breakpoints, champions, comps and placement": "発動段階、チャンピオン、構成、順位",
+  "{name} champions": "{name}のチャンピオン",
+  "Every champion with the trait, by cost, with their other traits and ability": "この特性を持つ全チャンピオン（コスト順、他の特性とスキル付き）",
+  "Holds it": "装備率",
 };

@@ -2065,4 +2065,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} ability: {ability}": "สกิลของ {name}: {ability}",
   "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} ส่วนใหญ่ใช้เพื่อเปิดเทรท: ไม่ถือไอเทมใน {p}% ของเกม และยังไม่มีไอเทมเด่น",
   "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} ไม่ถือไอเทมใน {p}% ของเกม เมื่อถือจะเป็นไอเทมเหล่านี้",
+  "No item matches.": "ไม่พบไอเทมที่ตรงกัน",
+  "items, comps, placement and pick rate": "ไอเทม คอมพ์ อันดับ และอัตราการเลือก",
+  "best holders, comps, placement and pick rate": "ผู้ถือที่ดีที่สุด คอมพ์ อันดับ และอัตราการเลือก",
+  "breakpoints, champions, comps and placement": "ระดับเทรท แชมเปี้ยน คอมพ์ และอันดับ",
+  "{name} champions": "แชมเปี้ยน {name}",
+  "Every champion with the trait, by cost, with their other traits and ability": "แชมเปี้ยนทุกตัวที่มีเทรทนี้ เรียงตามราคา พร้อมเทรทอื่นและสกิล",
+  "Holds it": "ถือ",
 };

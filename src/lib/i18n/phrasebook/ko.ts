@@ -2065,4 +2065,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} ability: {ability}": "{name} 스킬: {ability}",
   "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name}은(는) 주로 시너지용으로 쓰입니다: {p}% 게임에서 아이템이 없고, 눈에 띄는 아이템이 없습니다.",
   "{name} holds no item in {p}% of games; when it does, these are the items.": "{name}은(는) {p}% 게임에서 아이템이 없습니다. 아이템을 들 때는 다음과 같습니다.",
+  "No item matches.": "일치하는 아이템이 없습니다.",
+  "items, comps, placement and pick rate": "아이템, 덱, 평균 등수, 픽률",
+  "best holders, comps, placement and pick rate": "최적 장착 챔피언, 덱, 평균 등수, 픽률",
+  "breakpoints, champions, comps and placement": "시너지 단계, 챔피언, 덱, 평균 등수",
+  "{name} champions": "{name} 챔피언",
+  "Every champion with the trait, by cost, with their other traits and ability": "이 시너지를 가진 모든 챔피언 (코스트순, 다른 시너지와 스킬 포함)",
+  "Holds it": "장착률",
 };

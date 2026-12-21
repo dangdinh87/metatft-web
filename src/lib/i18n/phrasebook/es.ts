@@ -2065,4 +2065,11 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} ability: {ability}": "Habilidad de {name}: {ability}",
   "{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.": "{name} se juega sobre todo por sus rasgos: no lleva objetos en el {p}% de las partidas y ningún objeto destaca.",
   "{name} holds no item in {p}% of games; when it does, these are the items.": "{name} no lleva objetos en el {p}% de las partidas; cuando los lleva, son estos.",
+  "No item matches.": "Ningún objeto coincide.",
+  "items, comps, placement and pick rate": "objetos, composiciones, puesto y tasa de elección",
+  "best holders, comps, placement and pick rate": "mejores portadores, composiciones, puesto y tasa de elección",
+  "breakpoints, champions, comps and placement": "umbrales, campeones, composiciones y puesto",
+  "{name} champions": "Campeones de {name}",
+  "Every champion with the trait, by cost, with their other traits and ability": "Todos los campeones con el rasgo, por coste, con sus otros rasgos y habilidad",
+  "Holds it": "Lo lleva",
 };

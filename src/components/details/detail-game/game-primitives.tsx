@@ -60,6 +60,12 @@ export const GameSection: React.FC<{
   </section>
 );
 
+/** Table header row inside a panel, Blitz style: small caps on a faint band */
+export const TABLE_HEAD =
+  'flex items-center gap-3 rounded-[6px] bg-white/[0.03] px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#8B919C]';
+/** Table row: a rule between rows (none above the first), hover tint */
+export const TABLE_ROW = 'flex items-center gap-3 border-t border-white/[0.06] px-2 py-2.5 first:border-t-0 hover:bg-white/[0.025] transition-colors';
+
 /** Trait crest: the client's tier hex texture with the trait glyph in black on top. */
 export const GameTraitHex: React.FC<{ icon?: string; style: number; size?: number }> = ({ icon, style, size = 24 }) => (
   <span aria-hidden="true" className="relative inline-block shrink-0" style={{ width: size, height: Math.round(size * TRAIT_HEX_RATIO) }}>

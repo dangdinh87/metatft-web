@@ -1,13 +1,12 @@
 import React from 'react';
 import { champById } from '../../data/gameData';
-import { ACTIVE_SET } from '../../data/set-registry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { Mascot } from '../common/mascot';
-import { RegionFlag, regionName } from '../Navbar';
 import { type DetailPageCommonProps } from './detailTypes';
 import { UnitPatchTrendBlock } from './UnitLiveStats';
 import { CostPortrait } from './detail-game/game-primitives';
+import { DetailPageHeader } from './detail-game/detail-page-header';
 import { ChampionAbilityCard } from './champion-page/champion-ability-card';
 import { ChampionStatCard } from './champion-page/champion-stat-card';
 import { ChampionIdentityCard } from './champion-page/champion-identity-card';
@@ -28,7 +27,7 @@ import { useChampionPageData } from './champion-page/use-champion-page-data';
  */
 
 export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
-  const { locName, t } = useLanguage();
+  const { locName } = useLanguage();
   const champ = champById.get(id);
   const { unitRow, liveItems, liveItemsSettled, trend, comps } = useChampionPageData(champ, region, rankFilter);
 
@@ -52,32 +51,15 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
 
   return (
     <div className="space-y-4 pb-12">
-      {/* Header, Blitz style: portrait in its cost frame, breadcrumb, title, what the page holds */}
-      <header className="flex items-center gap-3.5">
-        <CostPortrait champ={champ} size={64} current />
-        <div className="min-w-0">
-          <nav aria-label={tx('Breadcrumb', 'Đường dẫn')} className="flex items-center gap-1 text-[12px] text-[#9CA3AF]">
-            <button type="button" onClick={onBack} className="hover:text-white cursor-pointer">
-              {tx('Champions', 'Tướng')}
-            </button>
-            <span aria-hidden="true">/</span>
-            <span className="truncate text-[#C3C8D0]">{name}</span>
-          </nav>
-          <h1 className="truncate text-[22px] sm:text-[26px] font-bold leading-tight text-[#F3F4F6]">
-            {tx('{name}: items & comps', '{name}: lên đồ & đội hình', { name })}
-          </h1>
-          <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-[#9CA3AF]">
-            {tx('Patch {p} stats · items, comps, placement and pick rate', 'Số liệu bản {p} · trang bị, đội hình, hạng TB và tỉ lệ chọn', {
-              p: ACTIVE_SET.patch,
-            })}
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">
-              <RegionFlag region={region} />
-              {regionName(t(`region.${region}`))}
-            </span>
-          </p>
-        </div>
-      </header>
+      <DetailPageHeader
+        icon={<CostPortrait champ={champ} size={64} current />}
+        hubLabel={tx('Champions', 'Tướng')}
+        onHub={onBack}
+        name={name}
+        title={tx('{name}: items & comps', '{name}: lên đồ & đội hình', { name })}
+        about={tx('items, comps, placement and pick rate', 'trang bị, đội hình, hạng TB và tỉ lệ chọn')}
+        region={region}
+      />
 
       {/* Phones: one flex column ordered by use; lg: two columns (each column's wrapper is display:contents below lg) */}
       <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
