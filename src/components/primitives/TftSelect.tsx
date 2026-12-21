@@ -106,7 +106,7 @@ export interface TftSelectProps<T extends string = string> {
 // Same Solar chevron as the rest of the site; turns smoothly while open
 const ChevronGlyph: React.FC<{ open: boolean }> = ({ open }) => (
   <ChevronIcon
-    className={`ml-auto w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''}`}
+    className={`w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''}`}
   />
 );
 
@@ -335,7 +335,7 @@ export function TftSelect<T extends string = string>({
             </>
           )}
         </span>
-        {busy ? <ButtonSpinner className="ml-auto w-3 h-3 text-[#D1D5DB]" /> : <ChevronGlyph open={open} />}
+        {busy ? <ButtonSpinner className="w-3 h-3 text-[#D1D5DB]" /> : <ChevronGlyph open={open} />}
       </button>
 
       {typeof document !== 'undefined' &&

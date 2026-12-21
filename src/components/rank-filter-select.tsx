@@ -18,8 +18,6 @@ export interface RankFilterSelectProps {
   value: RankFilter | string;
   onChange: (rank: RankFilter) => void;
   size?: 'sm' | 'md';
-  /** Extra classes for the trigger (e.g. full width in the mobile filter grid) */
-  className?: string;
   /** No ranked games to split by rank yet (e.g. a new set still on its PBE preview numbers) */
   disabled?: boolean;
   /**
@@ -63,7 +61,7 @@ const sameLevels = (a: ReadonlySet<number>, b: readonly number[]) => a.size === 
  * Ticks only change a draft; Áp dụng loads it, closing the menu any other way drops it. A pick that runs from its
  * lowest tier up to Challenger is a precomputed bracket; any other pick is sent as `ranks` (src/lib/rank-set.ts).
  */
-export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, className, disabled, maxLevel, staleRanks }) => {
+export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onChange, size, disabled, maxLevel, staleRanks }) => {
   const { t } = useLanguage();
   const [busy, markBusy] = useBusyUntilDataLands();
   const committedValue = String(value || 'AUTO');
@@ -112,7 +110,6 @@ export const RankFilterSelect: React.FC<RankFilterSelectProps> = ({ value, onCha
       busy={busy}
       disabled={disabled}
       size={size}
-      className={className}
       menuMinWidth={240}
       menuMaxHeight={RANK_SELECT_OPTIONS.length * 42 + 12 + FOOTER_PX}
       footer={(close) => (
