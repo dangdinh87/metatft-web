@@ -31,7 +31,8 @@ export interface PlaystyleUnit {
   items: readonly string[];
 }
 
-const SLOW_ROLL_BY_COST: Record<number, PlaystyleTag> = { 1: 'Slow Roll 5', 2: 'Slow Roll 6', 3: 'Slow Roll 7' };
+/** Where players roll for a cheap 3-star: 1 cost at level 5, 2 at 6, 3 at 7 (also used by comps found from boards) */
+export const SLOW_ROLL_BY_COST: Record<number, PlaystyleTag> = { 1: 'Slow Roll 5', 2: 'Slow Roll 6', 3: 'Slow Roll 7' };
 
 const isSlowRoll = (p: string) => /^slow\s*roll/i.test(p);
 

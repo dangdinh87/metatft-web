@@ -19,6 +19,7 @@ import { CompQuickStartPanel } from './CompQuickStartPanel';
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompUnitsPanel, hasUnitsPanelContent } from './comp-units-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
+import { CompHeroAugmentNeed, compNeededHeroAugment } from './comp-hero-augment-need';
 import { CompItemsPanel } from './comp-items-panel';
 import { buildCompItemHolders, type CompItemHolder } from './comp-item-holders';
 import { CompPositioningPanel } from './comp-positioning-panel';
@@ -153,7 +154,8 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   // until a real per-comp source exists (Set 19 has no wisps anyway)
   const recommendedWisps: TftWisp[] = [];
   const hasAugmentsContent =
-    recommendedAugments.length + recommendedWisps.length + uniqueGuideNotes(localized.guide).length > 0;
+    recommendedAugments.length + recommendedWisps.length + uniqueGuideNotes(localized.guide).length > 0 ||
+    compNeededHeroAugment(comp) !== null;
 
   // "Tướng" tab: core/flex units, star table, commit conditions; hidden when the comp has none of them
   const hasUnitsContent = useMemo(
@@ -286,6 +288,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
         {/* TAB 0: BLITZ-STYLE QUICK START (2-column 47/53) */}
         {activeTab === 'quickstart' && (
           <div>
+            <CompHeroAugmentNeed comp={comp} className="px-4 pt-4 sm:px-5" />
             <CompQuickStartPanel
               comp={comp}
               lang={lang}
@@ -327,6 +330,8 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
 
           {/* TAB 4: AUGMENTS, SET WISPS & ANY HAND-WRITTEN COACHING (comp-augments-panel.tsx) */}
           {activeTab === 'augments' && (
+            <>
+            <CompHeroAugmentNeed comp={comp} className="px-4 pt-4" />
             <CompAugmentsPanel
               augments={recommendedAugments}
               wisps={recommendedWisps}
@@ -335,6 +340,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
               // a bài dị from its creator's guide
               provisional={Boolean(tftData.provisional) && !comp.isLiveClustered && !comp.offbeat}
             />
+            </>
           )}
       </motion.div>
         )}

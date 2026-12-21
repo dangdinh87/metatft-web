@@ -12,7 +12,7 @@ import {
 import { boardCarryIds, getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { tierFromAvgPlace } from '../stats/place-tier';
 import { buildObservedLineup, fullBuildsOnly, keepItemHolders, medianBoardSize, observedUnitItems, type ObservedUnitStats } from './observed-lineup';
-import { observedPlaystyle } from './observed-playstyle';
+import { observedPlaystyle, SLOW_ROLL_BY_COST } from './observed-playstyle';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, dropForeignLevelLineups, type LevelBoardStat } from './level-boards';
 import { HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
@@ -30,6 +30,7 @@ import type {
   MetaComp,
   MetaSyncStatus,
   PlayerProfile,
+  PlaystyleTag,
   RegionCode,
   StatsEntityType,
   StatsRegion,
@@ -1010,14 +1011,16 @@ function buildDiscoveredLiveComp(
 
   const leveled = boards.filter((b) => b.level > 0);
   const share9 = leveled.filter((b) => b.level >= 9).length / Math.max(1, leveled.length);
-  const has3StarLowCost = metrics.representativeUnits.some(
-    (u) => u.stars === 3 && (champById.get(u.champId)?.cost ?? 4) <= 3
-  );
-  const playstyle = has3StarLowCost
-    ? 'Slow Roll 7'
-    : share9 >= FAST9_MIN_SHARE
-      ? 'Fast 9'
-      : 'Fast 8';
+  // Rolled at the level of the cheapest 3-star's cost (1 → 5, 2 → 6, 3 → 7), the hero's own cost in a Hero Augment
+  // comp. Every comp found from boards used to say "Slow Roll 7" (owner 21/12/2026 on Sett / Olaf, 1-cost carries
+  // shown as "Cấp 7 → 8": "khùng hả")
+  const costOf3Star = (id: string) => champById.get(id)?.cost ?? 99;
+  const hero3Star = heroId ? metrics.representativeUnits.find((u) => u.champId === heroId && u.stars === 3) : undefined;
+  const rollCost = hero3Star
+    ? costOf3Star(hero3Star.champId)
+    : Math.min(...metrics.representativeUnits.filter((u) => u.stars === 3).map((u) => costOf3Star(u.champId)));
+  const playstyle: PlaystyleTag = SLOW_ROLL_BY_COST[rollCost]
+    ?? (share9 >= FAST9_MIN_SHARE ? 'Fast 9' : 'Fast 8');
 
   const earlyUnits = [...metrics.representativeUnits]
     .sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3))
