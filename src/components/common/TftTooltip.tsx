@@ -49,17 +49,19 @@ export const TooltipDepthContext = createContext<TooltipDepthContextValue>({
   depth: 0,
 });
 
-const activeTooltipByDepth = new Map<number, () => void>();
+/** Close function of the open card per depth; `instant` = a neighbour takes over (no fade-out, it glides) */
+type CloseFn = (instant?: unknown) => void;
+const activeTooltipByDepth = new Map<number, CloseFn>();
 
-function registerActiveTooltipAtDepth(depth: number, closeFn: () => void) {
+function registerActiveTooltipAtDepth(depth: number, closeFn: CloseFn) {
   const prev = activeTooltipByDepth.get(depth);
   if (prev && prev !== closeFn) {
-    prev();
+    prev(true);
   }
   activeTooltipByDepth.set(depth, closeFn);
 }
 
-function clearActiveTooltipAtDepth(depth: number, closeFn: () => void) {
+function clearActiveTooltipAtDepth(depth: number, closeFn: CloseFn) {
   if (activeTooltipByDepth.get(depth) === closeFn) {
     activeTooltipByDepth.delete(depth);
   }
@@ -286,6 +288,18 @@ const TOOLTIP_ORIGIN: Record<TooltipPlacement, string> = {
   right: 'left center',
 };
 
+/** Where the card starts / ends its fade: a few px back toward the trigger, so it slides out of it */
+const TOOLTIP_FROM: Record<TooltipPlacement, string> = {
+  top: 'translateY(6px)',
+  bottom: 'translateY(-6px)',
+  left: 'translateX(6px)',
+  right: 'translateX(-6px)',
+};
+/** Out: quicker than in, ease-in (the card is leaving, attention has moved on) */
+const LEAVE_MS = 120;
+const ENTER_TRANSITION = 'opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+const LEAVE_TRANSITION = `opacity ${LEAVE_MS}ms cubic-bezier(0.4, 0, 1, 1), transform ${LEAVE_MS}ms cubic-bezier(0.4, 0, 1, 1)`;
+
 function clamp(val: number, min: number, max: number): number {
   return Math.min(Math.max(val, min), Math.max(min, max));
 }
@@ -318,6 +332,16 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   const hoveredChildrenRef = useRef<Set<symbol>>(new Set());
 
   const [open, setOpen] = useState(false);
+  /**
+   * Transitions (owner 21/12/2026: "chưa mượt, tắt bật bất ngờ, ko có animation" → "cần có sự chuyển tiếp"):
+   * the card used to be placed before the first paint (so its CSS fade never ran) and unmounted the moment it
+   * closed. Now: `entered` flips one frame after the placed card is painted, so it fades + grows + slides ~6px out
+   * of its trigger; `leaving` keeps a closed card mounted for its fade-out. A neighbour taking over skips both:
+   * the old card goes at once and the new one glides from its place (handoff below).
+   */
+  const [entered, setEntered] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimerRef = useRef<number | null>(null);
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
   const [coords, setCoords] = useState<TooltipCoords>({
     top: -9999,
@@ -345,8 +369,17 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     }
   }, []);
 
-  const closeImmediate = useCallback(() => {
+  const resetCoords = useCallback(() => {
+    setCoords((prev) =>
+      prev.ready
+        ? { top: -9999, left: -9999, maxHeight: undefined, placement: 'bottom', ready: false }
+        : prev
+    );
+  }, []);
+
+  const closeImmediate = useCallback((instant?: unknown) => {
     cancelTimers();
+    const fade = instant !== true && popRef.current != null && !prefersReducedMotion();
     if (popRef.current) {
       lastClosedAtDepth.set(depth, { rect: popRef.current.getBoundingClientRect(), at: performance.now() });
     }
@@ -359,13 +392,54 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     hoveredChildrenRef.current.clear();
     if (inPopoverRef.current === false) popoverHoveredAtDepth.set(depth, false);
     setOpen(false);
-    setCoords((prev) =>
-      prev.ready
-        ? { top: -9999, left: -9999, maxHeight: undefined, placement: 'bottom', ready: false }
-        : prev
-    );
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    leaveTimerRef.current = null;
+    if (fade) {
+      setLeaving(true);
+      leaveTimerRef.current = window.setTimeout(() => {
+        leaveTimerRef.current = null;
+        setLeaving(false);
+        setEntered(false);
+        resetCoords();
+      }, LEAVE_MS);
+    } else {
+      setLeaving(false);
+      setEntered(false);
+      resetCoords();
+    }
     clearActiveTooltipAtDepth(depth, closeImmediate);
-  }, [cancelTimers, depth, onChildPopoverHover]);
+  }, [cancelTimers, depth, onChildPopoverHover, resetCoords]);
+
+  /** Open against `rect`; `handoff` = taking over from a neighbour (no fade-in, the glide plays instead) */
+  const showCard = useCallback(
+    (rect: DOMRect, handoff: boolean) => {
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+      setLeaving(false);
+      setEntered(handoff || prefersReducedMotion());
+      registerActiveTooltipAtDepth(depth, closeImmediate);
+      setAnchorRect(rect);
+      setOpen(true);
+    },
+    [closeImmediate, depth]
+  );
+
+  // Fade in once the placed (still transparent) card has been painted
+  useEffect(() => {
+    if (!open || !coords.ready || entered) return;
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(() => setEntered(true));
+    });
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+    };
+  }, [open, coords.ready, entered]);
+
+  useEffect(() => () => {
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+  }, []);
 
   const scheduleClose = useCallback(
     (delayMs: number) => {
@@ -682,9 +756,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       if (switching && popoverHoveredAtDepth.get(depth)) return;
       const rect = resolveAnchorRect(anchorElRef.current, pointerRef.current, depth);
       if (!rect) return;
-      registerActiveTooltipAtDepth(depth, closeImmediate);
-      setAnchorRect(rect);
-      setOpen(true);
+      showCard(rect, activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null);
     }, switching ? Math.max(SWITCH_INTENT_MS, openDelayMs / 2) : openDelayMs);
   };
 
@@ -722,9 +794,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       anchorElRef.current = hot ?? wrapRef.current;
       const rect = resolveAnchorRect(anchorElRef.current, null, depth);
       if (!rect) return;
-      registerActiveTooltipAtDepth(depth, closeImmediate);
-      setAnchorRect(rect);
-      setOpen(true);
+      showCard(rect, activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null);
     }, 40);
   };
 
@@ -764,9 +834,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     anchorElRef.current = hotspot ?? wrapRef.current;
     const rect = resolveAnchorRect(anchorElRef.current, { x: e.clientX, y: e.clientY }, depth);
     if (!rect) return;
-    registerActiveTooltipAtDepth(depth, closeImmediate);
-    setAnchorRect(rect);
-    setOpen(true);
+    showCard(rect, false);
   };
 
   focusHandlersRef.current = {
@@ -797,6 +865,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     : false;
   const wrapperCls = className ? (hasDisplayCls ? className : `inline-flex ${className}`) : 'contents';
   const zIndexCls = depth >= 1 ? 'z-[120]' : 'z-[100]';
+  const shown = open && coords.ready && entered && !leaving;
 
   return (
     <>
@@ -816,7 +885,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       >
         {children}
       </span>
-      {open &&
+      {(open || leaving) &&
         typeof document !== 'undefined' &&
         createPortal(
           <TooltipDepthContext.Provider
@@ -836,13 +905,15 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
                 top: `${coords.top}px`,
                 left: `${coords.left}px`,
                 maxHeight: coords.maxHeight ? `${coords.maxHeight}px` : undefined,
-                opacity: coords.ready ? 1 : 0,
-                transform: coords.ready ? 'scale(1)' : 'scale(0.97)',
+                opacity: shown ? 1 : 0,
+                transform: shown ? undefined : `${TOOLTIP_FROM[coords.placement]} scale(${leaving ? 0.98 : 0.96})`,
                 transformOrigin: TOOLTIP_ORIGIN[coords.placement],
+                transition: leaving ? LEAVE_TRANSITION : ENTER_TRANSITION,
+                pointerEvents: leaving ? 'none' : undefined,
                 ...TOOLTIP_SURFACE_STYLE,
                 ...(accent ? { boxShadow: TOOLTIP_SURFACE_STYLE.boxShadow!.toString().replace(/^0 0 0 1px [^,]+\)/, `0 0 0 1px ${accent}`) } : null),
               }}
-              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] rounded-[10px] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
+              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] rounded-[10px] text-[#F3F4F6] overflow-x-hidden overflow-y-auto motion-reduce:!transition-none`}
             >
               {renderContent(closeImmediate)}
             </div>
