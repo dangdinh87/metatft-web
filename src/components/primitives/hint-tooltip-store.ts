@@ -9,19 +9,25 @@ import type React from 'react';
 export interface HintState {
   /** Which trigger owns the bubble (aria-describedby target id) */
   id: string;
-  label: React.ReactNode;
+  /** Bold first line; leave empty for a hint that is a single sentence */
+  label?: React.ReactNode;
   description?: React.ReactNode;
   /** Trigger box in viewport coordinates */
   rect: DOMRect;
 }
 
 let current: HintState | null = null;
+/** When the bubble last went away: a hint asked for soon after opens at once (the user is scanning a row) */
+let lastHiddenAt = -Infinity;
+const SKIP_DELAY_MS = 400;
 const listeners = new Set<() => void>();
 let mounted = false;
 let mountLayer: (() => void) | null = null;
 
 export const hintStore = {
   get: () => current,
+  /** True while a bubble shows or just closed: the next one skips its open delay (delay group) */
+  warm: () => current != null || performance.now() - lastHiddenAt < SKIP_DELAY_MS,
   subscribe(fn: () => void) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -38,6 +44,7 @@ export const hintStore = {
   hide(id?: string) {
     if (!current || (id && current.id !== id)) return;
     current = null;
+    lastHiddenAt = performance.now();
     listeners.forEach((fn) => fn());
   },
 };

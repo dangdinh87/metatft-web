@@ -27,6 +27,8 @@ import App from './App';
 import './lib/sets/redirect-missing-detail';
 // Press ripple for every .btn-primary (one delegated listener)
 import './lib/ui/btn-primary-ripple';
+// Every title="…" shows in the site's hint bubble, not the browser's (one delegated listener)
+import { installNativeTitleHints } from './components/primitives/native-title-hints';
 import { LanguageProvider } from './lib/i18n/LanguageContext';
 import { applyEntityLocale } from './lib/i18n/entity-locale';
 import { loadPhrasebook } from './lib/i18n/tx';
@@ -38,6 +40,8 @@ import { setActiveSetCommitRenderer } from './data/set-registry';
 import { useActiveSetNumber } from './lib/sets/use-active-set';
 import { reloadOnceForChunkError } from './lib/chunk-reload';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+
+installNativeTitleHints();
 
 // After a deploy the hashed chunks of the previous build are gone: a tab opened before it fails
 // to lazy-load a page. Reload once (guarded, see lib/chunk-reload.ts) to pick up the new build.

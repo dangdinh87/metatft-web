@@ -10,7 +10,7 @@ import React, {
 import { TRAIT_HEX_RATIO, traitTierTexture } from '../primitives/game-textures';
 import { DisabledAugmentNote } from './disabled-augment-note';
 import { ChampionImage } from './ChampionImage';
-import { AbilityDescription } from './ability-description';
+import { AbilityDescription, StatText } from './ability-description';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -35,6 +35,8 @@ import { UnlockConditionCallout } from './unlock-condition-callout';
 import { cleanTraitDescLines, readableStatText } from '../../lib/trait-desc-lines';
 import { gameItemSuggestions, topPlayedItems } from '../../lib/game-item-suggestions';
 import { fetchUnitItems } from '../../lib/stats/insights-client';
+import { TOOLTIP_SURFACE_STYLE } from '../primitives/tooltip-surface';
+import { HintTooltip as HintBubble } from '../primitives/HintTooltip';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
 
@@ -122,6 +124,8 @@ interface TooltipShellProps {
   renderContent: (closeTooltip: () => void) => React.ReactNode;
   /** Called once when the pointer first reaches the trigger: start loading what the card needs before it opens. */
   onWarm?: () => void;
+  /** Edge colour of the card (the champion's cost colour); default the neutral ring */
+  accent?: string;
   children: React.ReactNode;
 }
 
@@ -189,6 +193,12 @@ function resolveAnchorRect(
 }
 
 const MAX_TOOLTIP_DEPTH = 1;
+/**
+ * Hover delay before a card opens (owner 21/12/2026 tooltip rework, measured: Blitz ~170 ms, TFT Academy ~150 ms,
+ * MetaTFT ~530 ms). The old 40 ms popped a card under every portrait the pointer swept across a tier-list row on
+ * its way somewhere else; 150 ms still feels instant on purpose, and a neighbour opens at once (handoff).
+ */
+const OPEN_DELAY_MS = 150;
 
 /**
  * A trigger that wraps a whole row (icon + name + numbers) opens only over the element marked with
@@ -214,6 +224,8 @@ function hotspotUnder(wrap: HTMLElement | null, target: EventTarget | null): HTM
  * Only triggers that are or sit in a link/button are skipped; passive ones are left as they were.
  */
 const TOUCH_GHOST_HOVER_MS = 1000;
+/** Pointer type of the last press on any trigger (a click event does not carry it in every browser) */
+let touchPointerType = '';
 let lastTouchAt = -Infinity;
 if (typeof window !== 'undefined') {
   window.addEventListener(
@@ -223,6 +235,10 @@ if (typeof window !== 'undefined') {
     },
     { capture: true, passive: true }
   );
+}
+/** Mouse events the browser emulates right after a touch: the tap (click handler) decides, not these */
+function isEmulatedAfterTouch(): boolean {
+  return performance.now() - lastTouchAt < TOUCH_GHOST_HOVER_MS;
 }
 function isTouchHoverOnAction(wrap: HTMLElement | null, target: EventTarget | null): boolean {
   if (performance.now() - lastTouchAt > TOUCH_GHOST_HOVER_MS) return false;
@@ -236,12 +252,12 @@ function isTouchHoverOnAction(wrap: HTMLElement | null, target: EventTarget | nu
  * the pointer moved to another trigger, the next one opens without the hover delay and glides from
  * the old box to its own spot (FLIP on transform) instead of fading out and popping back in.
  */
-const HANDOFF_WINDOW_MS = 320;
+const HANDOFF_WINDOW_MS = 300;
 const lastClosedAtDepth = new Map<number, { rect: DOMRect; at: number }>();
 /** Pointer is inside an open tooltip at this depth: a trigger crossed on the way there must not steal it. */
 const popoverHoveredAtDepth = new Map<number, boolean>();
 /** While another tooltip is open, wait this long before switching (time to travel into the open one). */
-const SWITCH_INTENT_MS = 100;
+const SWITCH_INTENT_MS = 40;
 
 function recentHandoff(depth: number): { rect: DOMRect; at: number } | null {
   const h = lastClosedAtDepth.get(depth);
@@ -278,9 +294,10 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   disabled = false,
   className = '',
   widthClass = 'w-[310px]',
-  openDelayMs = 40,
+  openDelayMs = OPEN_DELAY_MS,
   renderContent,
   onWarm,
+  accent,
   children,
 }) => {
   const warmedRef = useRef(false);
@@ -352,6 +369,9 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
 
   const scheduleClose = useCallback(
     (delayMs: number) => {
+      // Hover-driven closing only: right after a touch the browser's emulated mouse events would shut the card a
+      // tap just opened; on touch the card closes by a tap outside, a second tap, scroll or Escape
+      if (isEmulatedAfterTouch()) return;
       cancelCloseTimer();
       closeTimerRef.current = window.setTimeout(() => {
         closeTimerRef.current = null;
@@ -419,10 +439,22 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       }
     };
 
+    // A press outside the card and its trigger closes it: on touch there is no mouseleave, so a card a tap
+    // opened stayed over the page until the next scroll
+    const handlePointerDown = (e: PointerEvent) => {
+      const t = e.target;
+      if (!(t instanceof Node)) return;
+      if (popRef.current?.contains(t) || wrapRef.current?.contains(t)) return;
+      if (t instanceof Element && t.closest('[data-tft-tooltip-popover="true"]')) return;
+      closeImmediate();
+    };
+
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('resize', handleResize);
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('pointerdown', handlePointerDown, true);
     return () => {
+      window.removeEventListener('pointerdown', handlePointerDown, true);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('keydown', handleKeyDown);
@@ -509,6 +541,20 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       top = Math.floor(anchorRect.top - popH - GAP);
       left = centerClampedLeft;
       maxHeight = undefined;
+    } else if ((roomRight >= popW || roomLeft >= popW) && popH <= vh - MARGIN * 2) {
+      // A tall card (trait with its champions, a long ability) goes beside the trigger, whole, before it
+      // would be cut to the room above / below and scroll inside
+      const useRight = roomRight >= popW && (roomRight >= roomLeft || roomLeft < popW);
+      placement = useRight ? 'right' : 'left';
+      left = useRight
+        ? Math.ceil(anchorRect.right + GAP)
+        : Math.floor(anchorRect.left - popW - GAP);
+      const maxH = Math.max(140, Math.floor(vh - MARGIN * 2));
+      maxHeight = popH > maxH ? maxH : undefined;
+      const effH = Math.min(popH, maxH);
+      top = Math.round(
+        clamp(anchorRect.top - 12, MARGIN, Math.max(MARGIN, vh - effH - MARGIN))
+      );
     } else if (Math.max(roomBelow, roomAbove) >= 300) {
       if (roomBelow >= roomAbove) {
         placement = 'bottom';
@@ -522,18 +568,6 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
         top = Math.floor(anchorRect.top - effH - GAP);
         left = centerClampedLeft;
       }
-    } else if (roomRight >= popW || roomLeft >= popW) {
-      const useRight = roomRight >= popW && (roomRight >= roomLeft || roomLeft < popW);
-      placement = useRight ? 'right' : 'left';
-      left = useRight
-        ? Math.ceil(anchorRect.right + GAP)
-        : Math.floor(anchorRect.left - popW - GAP);
-      const maxH = Math.max(140, Math.floor(vh - MARGIN * 2));
-      maxHeight = popH > maxH ? maxH : undefined;
-      const effH = Math.min(popH, maxH);
-      top = Math.round(
-        clamp(anchorRect.top - 12, MARGIN, Math.max(MARGIN, vh - effH - MARGIN))
-      );
     } else {
       if (roomBelow >= roomAbove || roomAbove < 140) {
         placement = 'bottom';
@@ -568,7 +602,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     el.style.opacity = '1';
     el.style.transform = `translate(${dx}px, ${dy}px)`;
     void el.offsetWidth; // commit the start position
-    el.style.transition = 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transition = 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)';
     el.style.transform = 'translate(0px, 0px)';
     const done = () => {
       el.style.transition = '';
@@ -577,6 +611,22 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     el.addEventListener('transitionend', done, { once: true });
     return () => el.removeEventListener('transitionend', done);
   }, [open, coords.ready, coords.top, coords.left, depth]);
+
+  // Keyboard: a trigger that sits inside a link or button (a portrait in its champion link) never receives focus
+  // itself, the link does; listen there too so Tab onto the link opens the card like hovering it
+  const focusHandlersRef = useRef<{ focus: (e: FocusEvent) => void; blur: (e: FocusEvent) => void } | null>(null);
+  useEffect(() => {
+    const host = wrapRef.current?.parentElement?.closest('a[href], button, [role="button"]') as HTMLElement | null;
+    if (!host || disabled) return;
+    const onFocus = (e: FocusEvent) => e.target === host && focusHandlersRef.current?.focus(e);
+    const onBlur = (e: FocusEvent) => e.target === host && focusHandlersRef.current?.blur(e);
+    host.addEventListener('focus', onFocus);
+    host.addEventListener('blur', onBlur);
+    return () => {
+      host.removeEventListener('focus', onFocus);
+      host.removeEventListener('blur', onBlur);
+    };
+  }, [disabled]);
 
   if (disabled || depth > MAX_TOOLTIP_DEPTH) {
     return <>{children}</>;
@@ -587,7 +637,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       warmedRef.current = true;
       onWarm();
     }
-    if (isTouchHoverOnAction(wrapRef.current, e.target)) return;
+    if (isTouchHoverOnAction(wrapRef.current, e.target) || isEmulatedAfterTouch()) return;
     const native = e.nativeEvent as NativeClaimedEvent;
     if (native.__tftTooltipClaimedDepth !== undefined && native.__tftTooltipClaimedDepth >= depth) {
       inTriggerRef.current = false;
@@ -639,6 +689,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   };
 
   const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (isEmulatedAfterTouch()) return;
     const related = e.relatedTarget instanceof Node ? e.relatedTarget : null;
     if (related && wrapRef.current && wrapRef.current.contains(related)) {
       return;
@@ -691,6 +742,38 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     }
   };
 
+  // Touch (lolchess style, the only TFT site with tooltips on phones): a tap on a trigger that is not itself a
+  // link or button opens its card; a tap outside (pointerdown listener above) closes it. Links keep navigating.
+  const handleTriggerPointerDown = (e: React.PointerEvent<HTMLSpanElement>) => {
+    touchPointerType = e.pointerType;
+  };
+  const handleTriggerClick = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (touchPointerType !== 'touch' && touchPointerType !== 'pen') return;
+    const native = e.nativeEvent as NativeClaimedEvent;
+    if (native.__tftTooltipClaimedDepth !== undefined && native.__tftTooltipClaimedDepth >= depth) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t || t.closest('a[href], button, [role="button"], input, select, textarea')) return;
+    const hotspot = hotspotUnder(wrapRef.current, t);
+    if (hotspot === false) return;
+    native.__tftTooltipClaimedDepth = depth;
+    if (open) {
+      closeImmediate();
+      return;
+    }
+    cancelTimers();
+    anchorElRef.current = hotspot ?? wrapRef.current;
+    const rect = resolveAnchorRect(anchorElRef.current, { x: e.clientX, y: e.clientY }, depth);
+    if (!rect) return;
+    registerActiveTooltipAtDepth(depth, closeImmediate);
+    setAnchorRect(rect);
+    setOpen(true);
+  };
+
+  focusHandlersRef.current = {
+    focus: (e) => handleTriggerFocus(e as unknown as React.FocusEvent<HTMLSpanElement>),
+    blur: (e) => handleTriggerBlur(e as unknown as React.FocusEvent<HTMLSpanElement>),
+  };
+
   const handlePopoverMouseEnter = () => {
     popoverHoveredAtDepth.set(depth, true);
     inPopoverRef.current = true;
@@ -719,6 +802,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     <>
       <span
         ref={wrapRef}
+        data-tft-tooltip-trigger=""
         className={wrapperCls}
         onMouseEnter={handleTriggerEnter}
         onMouseOver={handleTriggerEnter}
@@ -727,6 +811,8 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
         onFocus={handleTriggerFocus}
         onBlur={handleTriggerBlur}
         onDragStart={closeImmediate}
+        onPointerDown={handleTriggerPointerDown}
+        onClick={handleTriggerClick}
       >
         {children}
       </span>
@@ -753,8 +839,10 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
                 opacity: coords.ready ? 1 : 0,
                 transform: coords.ready ? 'scale(1)' : 'scale(0.97)',
                 transformOrigin: TOOLTIP_ORIGIN[coords.placement],
+                ...TOOLTIP_SURFACE_STYLE,
+                ...(accent ? { boxShadow: TOOLTIP_SURFACE_STYLE.boxShadow!.toString().replace(/^0 0 0 1px [^,]+\)/, `0 0 0 1px ${accent}`) } : null),
               }}
-              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] bg-[#151821] rounded-[10px] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
+              className={`fixed ${zIndexCls} pointer-events-auto select-text ${widthClass} max-w-[calc(100vw-16px)] rounded-[10px] text-[#F3F4F6] overflow-x-hidden overflow-y-auto transition-[opacity,transform] duration-[110ms] ease-out motion-reduce:transition-none`}
             >
               {renderContent(closeImmediate)}
             </div>
@@ -861,7 +949,7 @@ const TooltipDetailActionBar: React.FC<{
     kind={kind}
     id={id}
     onBeforeNavigate={onBeforeNavigate}
-    className="sticky bottom-0 w-full px-3 py-1.5 bg-[#1A1D27] hover:bg-[#232734] focus-visible:bg-[#232734] focus-visible:outline-none text-[11px] font-semibold text-[#F5A623] hover:text-[#F3F4F6] flex items-center justify-between gap-2 cursor-pointer transition-colors whitespace-nowrap"
+    className="sticky bottom-0 w-full px-3 py-2 bg-[#171920] hover:bg-[#262A35] focus-visible:bg-[#262A35] focus-visible:outline-none text-[11px] font-semibold text-[#F5A623] hover:text-[#F3F4F6] flex items-center justify-between gap-2 cursor-pointer transition-colors whitespace-nowrap"
   >
     <span className="truncate">{label}</span>
   </EntityLink>
@@ -1042,6 +1130,7 @@ export const ChampionTooltipTrigger: React.FC<ChampionTooltipTriggerProps> = ({
       disabled={disabled}
       className={className}
       widthClass="w-[300px]"
+      accent={`${getTooltipCostColors(champ.cost).border}99`}
       renderContent={renderChampionCard}
       onWarm={() => void loadChampionTopItems(champ)}
     >
@@ -1271,7 +1360,7 @@ export const ItemTooltipTrigger: React.FC<ItemTooltipTriggerProps> = ({
                     : 'text-[11px] leading-[1.45] text-[#9CA3AF]'
                 }
               >
-                {line}
+                <StatText text={line} />
               </p>
             ))}
           </div>
@@ -1402,7 +1491,7 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
         {introText && (
           <div className="px-3 pb-2">
             <p className="text-[11px] leading-[1.5] text-[#D1D5DB] whitespace-pre-line">
-              {introText}
+              <StatText text={introText} />
             </p>
           </div>
         )}
@@ -1428,7 +1517,7 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
                   <span className={unlit(eff) ? 'opacity-50' : ''}>
                     <BreakpointCrest icon={trait.icon} style={eff.style} />
                   </span>
-                  <span className="min-w-0">{effectTexts[idx]}</span>
+                  <span className="min-w-0"><StatText text={effectTexts[idx]} /></span>
                 </li>
               ))}
             </ul>
@@ -1570,7 +1659,7 @@ export const AugmentTooltipTrigger: React.FC<AugmentTooltipTriggerProps> = ({
           <div className="px-3 py-2.5">
             <div className="">
               <p className="text-[11px] leading-[1.5] text-[#D1D5DB] whitespace-pre-line">
-                {augDesc}
+                <StatText text={augDesc} />
               </p>
             </div>
           </div>
@@ -1630,22 +1719,14 @@ export interface HintTooltipProps {
   children: React.ReactNode;
 }
 
-/** Short explanation for a badge or icon: same hover/focus behaviour as the entity tooltips. */
+/**
+ * Short explanation for a badge or icon. Same bubble as every other hint of the site (primitives/HintTooltip:
+ * one layer, delay group, glide between neighbours); the wrapper keeps the callers' layout class.
+ */
 export const HintTooltip: React.FC<HintTooltipProps> = ({ title, text, className, children }) => (
-  <PortalTooltipShell
-    className={className}
-    widthClass={text ? 'w-[240px]' : 'w-max'}
-    renderContent={() =>
-      text ? (
-        <div className="px-3 py-2.5">
-          <div className="text-[13px] font-semibold text-[#F3F4F6]">{title}</div>
-          <div className="mt-1 text-[12px] leading-[1.5] text-[#B8BEC8]">{text}</div>
-        </div>
-      ) : (
-        <div className="px-2.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-[#F3F4F6]">{title}</div>
-      )
-    }
-  >
-    {children}
-  </PortalTooltipShell>
+  <HintBubble label={title} description={text}>
+    <span className={className ? (/\b(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents)\b/.test(className) ? className : `inline-flex ${className}`) : 'inline-flex'}>
+      {children}
+    </span>
+  </HintBubble>
 );

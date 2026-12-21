@@ -15,8 +15,14 @@ const STAT_TOKEN_KEY: Record<string, TftStatKey> = {
   Máu: 'hp', HP: 'hp', Health: 'hp',
   Giáp: 'armor', Armor: 'armor',
   'Kháng Phép': 'mr', KP: 'mr', MR: 'mr',
-  TĐĐ: 'as', AS: 'as',
+  TĐĐ: 'as', AS: 'as', 'Tốc Độ Đánh': 'as', 'Attack Speed': 'as',
+  'Năng Lượng': 'mana', Mana: 'mana', 'Hồi Năng Lượng': 'mana', 'Mana Regen': 'mana',
+  'Tỉ Lệ Chí Mạng': 'crit', 'Crit Chance': 'crit', 'ST Chí Mạng': 'critdmg', 'Crit Damage': 'critdmg',
+  'Khuếch Đại ST': 'dmgamp', 'Damage Amp': 'dmgamp',
+  'Chống Chịu': 'durability', Durability: 'durability',
+  'Hút Máu Toàn Phần': 'omnivamp', Omnivamp: 'omnivamp',
 };
+
 const STAT_WORD = Object.keys(STAT_TOKEN_KEY).sort((a, b) => b.length - a.length).join('|');
 /** "(SMPT)" or combos joined by "+" or "/" — the capture group holds the inner text. */
 const STAT_TOKEN_RE = new RegExp(`\\(((?:${STAT_WORD})(?:\\s*[/+]\\s*(?:${STAT_WORD}))*)\\)`, 'g');
@@ -107,15 +113,30 @@ export const AbilityDescription: React.FC<{ text: string; stars: number }> = ({ 
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} className="inline-flex items-center gap-0.5 mx-0.5 align-[-2px]">
-            {part.split(/\s*[/+]\s*/).map((w, j) => (
-              <TftStatIcon key={j} stat={STAT_TOKEN_KEY[w] ?? 'ap'} className="w-3.5 h-3.5" />
-            ))}
-          </span>
+          <StatGlyphs key={i} inner={part} />
         ) : (
           <React.Fragment key={i}>{renderStarValues(part, stars, String(i), full, offsets[i])}</React.Fragment>
         ),
       )}
     </>
   );
+};
+
+/** The stat glyphs for one "(SMCK + SMPT)" token, labelled for screen readers by the words they replace */
+const StatGlyphs: React.FC<{ inner: string }> = ({ inner }) => (
+  <span role="img" aria-label={inner} className="inline-flex items-center gap-0.5 mx-0.5 align-[-2px]">
+    {inner.split(/\s*[/+]\s*/).map((w, j) => (
+      <TftStatIcon key={j} stat={STAT_TOKEN_KEY[w] ?? 'ap'} className="w-3.5 h-3.5" />
+    ))}
+  </span>
+);
+
+/**
+ * Trait, item and augment text: the same stat glyphs as the ability text in place of the "(Máu)", "(SMCK)",
+ * "(Tốc Độ Đánh)" placeholders the data leaves behind (owner 21/12/2026, tooltip rework: these showed as raw
+ * words in every trait breakpoint). No star-level logic: these texts have no 1/2/3-star triples.
+ */
+export const StatText: React.FC<{ text: string }> = ({ text }) => {
+  const parts = cleanTemplateText(text).split(STAT_TOKEN_RE);
+  return <>{parts.map((part, i) => (i % 2 === 1 ? <StatGlyphs key={i} inner={part} /> : <React.Fragment key={i}>{part}</React.Fragment>))}</>;
 };

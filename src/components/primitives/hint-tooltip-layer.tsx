@@ -10,6 +10,7 @@ import React, { useLayoutEffect, useRef, useState, useSyncExternalStore } from '
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, motion, useReducedMotion, type Transition } from 'framer-motion';
 import { hintStore, registerHintLayerMount, type HintState } from './hint-tooltip-store';
+import { TOOLTIP_BG, TOOLTIP_SHADOW } from './tooltip-surface';
 
 const GAP = 10;
 const MAX_WIDTH = 260;
@@ -20,10 +21,21 @@ const SPRING: Transition = { type: 'spring', stiffness: 520, damping: 42, mass: 
 const INSTANT: Transition = { duration: 0 };
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
+/** Label (bold) + optional sentence; a hint that is only a sentence (most native titles) reads as plain text */
 const Content: React.FC<{ hint: HintState }> = ({ hint }) => (
   <>
-    <div className="text-[12px] font-semibold leading-snug text-[#F3F4F6]">{hint.label}</div>
-    {hint.description && <div className="mt-0.5 text-[12px] leading-snug text-[#9CA3AF]">{hint.description}</div>}
+    {hint.label != null && hint.label !== '' && (
+      <div className="text-[12px] font-semibold leading-snug text-[#F3F4F6] whitespace-pre-line">{hint.label}</div>
+    )}
+    {hint.description && (
+      <div
+        className={`text-[12px] leading-[1.45] whitespace-pre-line ${
+          hint.label != null && hint.label !== '' ? 'mt-0.5 text-[#A3A9B5]' : 'text-[#E4E7EC]'
+        }`}
+      >
+        {hint.description}
+      </div>
+    )}
   </>
 );
 
@@ -49,7 +61,10 @@ function HintLayer() {
   useLayoutEffect(() => {
     if (!hint || !measureRef.current) return;
     const el = measureRef.current;
-    setSize({ w: Math.ceil(el.offsetWidth), h: Math.ceil(el.offsetHeight), id: hint.id });
+    // getBoundingClientRect, not offsetWidth: offsetWidth rounds 183.4 down to 183 and the copy then wraps
+    // its last word onto a second line the bubble cuts off ("Tổng giá đội hình: 113 | vàng")
+    const r = el.getBoundingClientRect();
+    setSize({ w: Math.ceil(r.width) + 1, h: Math.ceil(r.height), id: hint.id });
   }, [hint]);
 
   useLayoutEffect(() => {
@@ -98,9 +113,10 @@ function HintLayer() {
               top: 0,
               left: 0,
               transformOrigin: `${pos.arrowX}px ${pos.below ? 'top' : 'bottom'}`,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
+              backgroundColor: TOOLTIP_BG,
+              boxShadow: TOOLTIP_SHADOW,
             }}
-            className="z-[300] pointer-events-none rounded-[8px] bg-[#23262F]"
+            className="z-[300] pointer-events-none rounded-[8px]"
           >
             {/* The text cross-fades when the bubble moves to another trigger */}
             <div className="relative h-full w-full overflow-hidden rounded-[8px]">
@@ -120,11 +136,16 @@ function HintLayer() {
             {/* Arrow: a rotated square in the bubble's colour, sliding to the trigger */}
             <motion.span
               aria-hidden="true"
-              className="absolute w-2.5 h-2.5 bg-[#23262F] rotate-45"
+              className="absolute w-2.5 h-2.5 rotate-45"
               initial={false}
               animate={{ left: pos.arrowX - 5 }}
               transition={move}
-              style={pos.below ? { top: -5 } : { bottom: -5 }}
+              style={{
+                backgroundColor: TOOLTIP_BG,
+                // The ring continues on the two outer edges of the arrow
+                boxShadow: pos.below ? '-1px -1px 0 0 rgba(255,255,255,0.09)' : '1px 1px 0 0 rgba(255,255,255,0.09)',
+                ...(pos.below ? { top: -5 } : { bottom: -5 }),
+              }}
             />
           </motion.div>
         )}

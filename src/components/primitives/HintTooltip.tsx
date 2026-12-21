@@ -21,13 +21,9 @@ interface HintTooltipProps {
   children: React.ReactElement<React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLElement> }>;
 }
 
-const OPEN_DELAY_MS = 220;
+export const HINT_OPEN_DELAY_MS = 220;
 /** Leaving a trigger waits this long before hiding, so stepping onto the next one glides instead */
 const LEAVE_GRACE_MS = 80;
-/** After the bubble hides, a hint within this window opens at once (the user is scanning a row) */
-const SKIP_DELAY_MS = 400;
-
-let lastHiddenAt = 0;
 
 export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, children }) => {
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -45,8 +41,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
     (delay: number) => {
       window.clearTimeout(openTimer.current);
       window.clearTimeout(leaveTimer.current);
-      const warm = hintStore.get() != null || performance.now() - lastHiddenAt < SKIP_DELAY_MS;
-      if (warm || delay === 0) open();
+      if (hintStore.warm() || delay === 0) open();
       else openTimer.current = window.setTimeout(open, delay);
     },
     [open]
@@ -57,9 +52,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
       window.clearTimeout(openTimer.current);
       window.clearTimeout(leaveTimer.current);
       const done = () => {
-        if (!isMine()) return;
-        hintStore.hide(id);
-        lastHiddenAt = performance.now();
+        if (isMine()) hintStore.hide(id);
       };
       if (now) done();
       else leaveTimer.current = window.setTimeout(done, LEAVE_GRACE_MS);
@@ -109,7 +102,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
     <span
       ref={wrapRef}
       className="inline-flex"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && show(OPEN_DELAY_MS)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && show(HINT_OPEN_DELAY_MS)}
       onPointerLeave={() => hide()}
       onPointerDown={(e) => e.pointerType !== 'mouse' && hide(true)}
     >
