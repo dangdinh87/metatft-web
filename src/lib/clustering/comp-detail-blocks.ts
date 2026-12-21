@@ -3,11 +3,12 @@
  * detail totals of every match in the read window (src/lib/stats/comp-day-details.ts), with the same rules
  * as the newest-boards computation in meta-engine computeCompMetrics: the 10 most fielded units (ties to the
  * pricier one), their 4 most played builds, the 12 most used items plus up to 6 rarer ones that clearly lift
- * the comp, and who wears each listed item.
+ * the comp, who wears each listed item, and every emblem worn often enough (emblem-use.ts).
  */
 import { champById } from '../../data/gameData';
 import type { CompDetailTotals } from '../stats/comp-day-details';
-import type { ItemComboStat, ItemHolder, UnitStarStat } from '../../types/tft';
+import type { EmblemUse, ItemComboStat, ItemHolder, UnitStarStat } from '../../types/tft';
+import { emblemUseFromTotals } from './emblem-use';
 import { itemHolders } from './item-holders';
 
 /** Below this many boards on its own server, a comp borrows the pooled (GLOBAL) details */
@@ -23,6 +24,12 @@ export interface DetailBlocks {
   starRates: Record<string, UnitStarStat[]>;
   bisDeltas: Record<string, ItemComboStat[]>;
   itemDeltas: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number; holders: ItemHolder[] }>;
+  /**
+   * Always present, undefined when not measured: blocks are spread over a comp (`{ ...comp, ...blocks }`), and a
+   * missing key would leave the comp's own emblemUse in place, e.g. a server sample's numbers under the
+   * "Số liệu toàn cầu" label of borrowed GLOBAL blocks.
+   */
+  emblemUse: EmblemUse[] | undefined;
 }
 
 export function detailBlocksFromTotals(t: CompDetailTotals): DetailBlocks {
@@ -85,5 +92,5 @@ export function detailBlocksFromTotals(t: CompDetailTotals): DetailBlocks {
   }
   const itemDeltas = [...allItems.slice(0, 12), ...boosts].map((d) => ({ ...d, holders: itemHolders(holderBoards, d.itemId, d.games) }));
 
-  return { analysedBoards: boards, starRates, bisDeltas, itemDeltas };
+  return { analysedBoards: boards, starRates, bisDeltas, itemDeltas, emblemUse: emblemUseFromTotals(t) };
 }

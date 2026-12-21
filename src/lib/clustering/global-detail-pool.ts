@@ -13,7 +13,7 @@ import type { DetailBlocks } from './comp-detail-blocks';
 /** A GLOBAL tier list older than this is not borrowed from (its bracket keeps failing to rebuild) */
 export const GLOBAL_POOL_MAX_AGE_MS = 2 * 86_400_000;
 
-type PoolSource = Pick<MetaComp, 'id' | 'clusterIds' | 'analysedBoards' | 'starRates' | 'bisDeltas' | 'itemDeltas' | 'detailScope'>;
+type PoolSource = Pick<MetaComp, 'id' | 'clusterIds' | 'analysedBoards' | 'starRates' | 'bisDeltas' | 'itemDeltas' | 'emblemUse' | 'detailScope'>;
 
 /**
  * Cluster id → the detail blocks of the GLOBAL comp it belongs to (its own id and every cluster folded into
@@ -29,6 +29,9 @@ export function globalDetailPool(globalComps: readonly PoolSource[]): Map<string
       starRates: c.starRates,
       bisDeltas: c.bisDeltas,
       itemDeltas: c.itemDeltas.map((d) => ({ ...d, holders: d.holders ?? [] })),
+      // As the GLOBAL comp has it: a GLOBAL row built before emblemUse existed lends "not measured" (undefined),
+      // so the borrowing comp drops its own server's emblems rather than show them as global numbers
+      emblemUse: Array.isArray(c.emblemUse) ? c.emblemUse : undefined,
     };
     for (const id of new Set([c.id, ...(c.clusterIds ?? [])])) {
       if ((pool.get(id)?.analysedBoards ?? 0) < boards) pool.set(id, blocks);

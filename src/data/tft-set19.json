@@ -65,7 +65,8 @@
     "DA_ThiefsGloves": "TFT_Item_ThiefsGloves",
     "DA_TitansResolve": "TFT_Item_TitansResolve",
     "DA_VoidStaff": "TFT_Item_StatikkShiv",
-    "DA_WarmogsArmor": "TFT_Item_WarmogsArmor"
+    "DA_WarmogsArmor": "TFT_Item_WarmogsArmor",
+    "TFT_Emblem_CHANGEME": "DA_Prodigy19_Emblem"
   },
   "champions": [
     {

@@ -35,3 +35,13 @@ export function isRareComp(
 ): boolean {
   return !c.curated && (c.gamesSampled ?? 0) > 0 && (c.pickRate ?? 0) < minPick;
 }
+
+/**
+ * Off the tier list unless searched (owner-picked S+ comps always show): too few ranked games to rank, or
+ * played on under RARE_TIER_RULES.minPick % of boards, the way MetaTFT leaves those out (owner 14/12/2026: "ẩn
+ * hẳn như MetaTFT"; a divider "Ít người chơi" above them read as noise). Emblem Lab lists the same comps, so
+ * its "no popular comp uses it" never counts a comp the tier list hides.
+ */
+export function isThinComp(comp: Pick<MetaComp, 'pickRate' | 'curated' | 'gamesSampled' | 'lowSample' | 'id'>): boolean {
+  return (comp.lowSample === true || isRareComp(comp)) && !comp.curated;
+}

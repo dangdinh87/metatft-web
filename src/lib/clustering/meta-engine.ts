@@ -21,6 +21,7 @@ import { LIVE_SET_RANKED_START_MS } from '../../data/set-registry';
 import { decodeRawMatch, encodeRawMatch } from '../db/raw-match-codec';
 import type {
   BoardUnit,
+  EmblemUse,
   EntityStatRow,
   ItemComboStat,
   ItemHolder,
@@ -118,6 +119,7 @@ import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
 import { applyTierMoves } from '../stats/tier-history';
 import { itemHolders } from './item-holders';
+import { emblemUseFromBoards } from './emblem-use';
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
 import {
   computeDerivedTags,
@@ -644,6 +646,7 @@ function computeClusterMetricsForBoards(
   placeHist: number[];
   bisDeltas: Record<string, ItemComboStat[]>;
   itemDeltas: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number; holders: ItemHolder[] }>;
+  emblemUse: EmblemUse[] | undefined;
   starRates: Record<string, UnitStarStat[]>;
   representativeUnits: BoardUnit[];
   levelBoards: LevelBoardStat[];
@@ -810,6 +813,9 @@ function computeClusterMetricsForBoards(
   // Who wears each listed item: "Ấn Đồ Tể · Vladimir" on the "Đồ đang có" chip (owner 11/12/2026:
   // "sao biết ai xài"); thresholds and why bisDeltas can't answer it in item-holders.ts
   const itemDeltas = [...topItemDeltas, ...boostItemDeltas].map((d) => ({ ...d, holders: itemHolders(unitApps, d.itemId, d.games) }));
+  // Every emblem of the live set, not just the listed items (emblems mostly sit outside the top 12): Emblem Lab
+  // and the drawer's "Ấn hay ghép" read which comps build one and who wears it (emblem-use.ts)
+  const emblemUse = emblemUseFromBoards(unitApps, compItemPlaces, gamesSampled);
 
   // What the boards say about each unit (count, stars, items, full builds, hexes): one shape for both branches
   const observedStats = (rec: (typeof unitApps extends Map<string, infer R> ? R : never)): ObservedUnitStats => ({
@@ -887,6 +893,7 @@ function computeClusterMetricsForBoards(
     placeHist,
     bisDeltas,
     itemDeltas,
+    emblemUse,
     starRates,
     representativeUnits,
     // Thin samples would show one or two boards as "the" level-8 board: only with a reliable sample
@@ -1127,6 +1134,7 @@ function buildDiscoveredLiveComp(
     placeHist: metrics.placeHist,
     bisDeltas: metrics.bisDeltas,
     itemDeltas: metrics.itemDeltas,
+    emblemUse: metrics.emblemUse,
     starRates: metrics.starRates,
     ...(metrics.levelBoards.length > 0 ? { levelBoards: metrics.levelBoards } : {}),
       analysedBoards: metrics.gamesSampled,
@@ -1383,6 +1391,7 @@ export async function rebuildRegionAnalytics(
       // Observed only: an empty map / list means "not enough boards yet", the UI must not fill it in
       bisDeltas: metrics.bisDeltas,
       itemDeltas: metrics.itemDeltas,
+      emblemUse: metrics.emblemUse,
       starRates: metrics.starRates,
       ...(metrics.levelBoards.length > 0 ? { levelBoards: metrics.levelBoards } : {}),
       analysedBoards: metrics.gamesSampled,
@@ -1514,10 +1523,11 @@ export async function rebuildRegionAnalytics(
     };
   }
 
-  // Detail blocks (stars, builds, items, holders) from every match of the read window (comp_day_details) once
-  // those totals hold more boards than the newest-boards sample; a comp still thin on its own server borrows
+  // Detail blocks (stars, builds, items, holders, emblems) from every match of the read window (comp_day_details)
+  // once those totals hold more boards than the newest-boards sample; a comp still thin on its own server borrows
   // the pooled (GLOBAL) details (owner 13/12/2026: "số liệu website quá nhỏ"). Lineup, levels, positions stay
-  // on the sample. A failed read keeps the sample's blocks.
+  // on the sample. A failed read keeps the sample's blocks. Blocks always carry the emblemUse key, so either
+  // spread below replaces the sample's emblems (DetailBlocks.emblemUse).
   type DetailMap = Awaited<ReturnType<typeof readCompDetailTotals>>;
   const groupOfCluster = (id: string) => compOfCluster.get(id);
   const details: DetailMap = await readCompDetailTotals(

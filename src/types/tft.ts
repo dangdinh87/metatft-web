@@ -294,6 +294,36 @@ export interface ItemHolder {
   games: number;
 }
 
+/** A unit wearing an emblem on a comp's analysed boards (src/lib/clustering/emblem-use.ts) */
+export interface EmblemUseHolder {
+  /** Champion apiName, as in `units[].champId` */
+  unitId: string;
+  /** Copies of the emblem this unit wore in the sample */
+  copies: number;
+  /** The unit's most common full build (3 items) holding the emblem, emblem included; absent when no build is common */
+  items?: string[];
+}
+
+/**
+ * How often a comp's boards carry one emblem and who wears it (Emblem Lab, drawer "Ấn hay ghép").
+ * Two sample kinds count differently: the newest-boards sample counts boards with ≥ 1 copy ('board'); the
+ * per-day detail totals only keep each unit's build, so a board with two copies counts twice ('copy', and
+ * `boards` = `copies` there).
+ */
+export interface EmblemUse {
+  /** Canonical emblem apiName (DA_..._Emblem) */
+  itemId: string;
+  /** Boards of the comp with ≥ 1 copy ('board'); copies on the 'copy' path */
+  boards: number;
+  /** Copies of the emblem over all its holders */
+  copies: number;
+  countedBy: 'board' | 'copy';
+  /** `boards` / the comp's analysed boards (0..1) */
+  share: number;
+  /** Top 4 by copies, no share floor (readers pick their own) */
+  holders: EmblemUseHolder[];
+}
+
 export interface MetaComp {
   id: string;
   /**
@@ -349,6 +379,11 @@ export interface MetaComp {
    * (`holders`: the units carrying it, most boards first; absent on snapshots built before 12/12/2026).
    */
   itemDeltas?: Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number; holders?: ItemHolder[] }>;
+  /**
+   * Every emblem of the live set worn on enough of the analysed boards, most used first. `[]` = measured and
+   * none qualifies; absent = not measured (payloads built before 21/12/2026, or the count failed).
+   */
+  emblemUse?: EmblemUse[];
   starRates?: Record<string, UnitStarStat[]>;
   /** Units on at least 80% of the comp's observed boards, most common first. Absent without a reliable sample */
   coreUnits?: UnitPresence[];

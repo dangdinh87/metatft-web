@@ -363,7 +363,7 @@ export function lookupRecipe(compA: string, compB: string): TftItem | undefined 
  * units/traits exist in the active dataset, so they are inert for Set 19.
  * Not modelled (Set 19): Prismatic Quest tiers, Sona's Producer band choice.
  */
-const STAR_LEVEL_COUNTED_TRAITS = new Set(['DA_KDA19']);
+export const STAR_LEVEL_COUNTED_TRAITS: ReadonlySet<string> = new Set(['DA_KDA19']);
 
 export function calculateSynergies(units: BoardUnit[]): ActiveTrait[] {
   const seenChamps = new Set<string>();
