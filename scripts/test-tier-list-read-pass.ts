@@ -66,3 +66,15 @@ test('prepareStoredComp keeps the id and fills the English name', () => {
   assert.equal(prepared.id, stored.id);
   assert.equal(typeof prepared.nameEn, 'string');
 });
+
+test('every served unit holds a full 3-item build or none — a swappable Smeech with 2 items is shown bare (21/12/2026)', () => {
+  const jinx = comp('jinx', JINX, 'Jinx');
+  jinx.units = jinx.units.map((u) =>
+    u.champId === 'DA_Aurora19' ? { ...u, items: ['TFT_Item_Deathblade', 'TFT_Item_UnstableConcoction'] } : u
+  );
+  const out = finishTierListReadPass([jinx], overlay);
+  const units = out[0].units;
+  assert.deepEqual(units.find((u) => u.champId === 'DA_Aurora19')?.items, []);
+  assert.deepEqual(units.find((u) => u.champId === 'DA_Jinx19')?.items, DAMAGE);
+  assert.ok(units.every((u) => u.items.length === 0 || u.items.length === 3));
+});
