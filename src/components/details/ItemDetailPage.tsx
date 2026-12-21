@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EntityJumpSearch } from './detail-game/entity-jump-search';
 import { itemById, resolveCanonicalItemId, tftData, traitByName } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -234,6 +235,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
         title={name}
         about={tx('best holders, comps, placement and pick rate', 'tướng hợp cầm, đội hình, hạng TB và tỉ lệ chọn')}
         region={region}
+        right={<EntityJumpSearch kind="item" currentId={item.apiName} />}
       />
 
       {/* Blitz layout: description, stats and the item's family on the left; who holds it and comps on the right.

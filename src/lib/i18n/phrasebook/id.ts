@@ -2132,5 +2132,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n} item",
   "Patch {p} stats · items, comps, placement and pick rate": "Statistik patch {p} · item, komposisi, posisi, dan tingkat pilih",
   "Every champion with the trait, by cost, with their other traits and ability": "Semua champion dengan trait ini, urut biaya, beserta trait lain dan skill-nya",
-  "Holds it": "Memegang"
+  "Holds it": "Memegang",
+  "Search articles": "Cari artikel",
+  "No article matches.": "Tidak ada artikel yang cocok."
 };

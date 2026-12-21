@@ -2132,5 +2132,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n}件裝備",
   "Patch {p} stats · items, comps, placement and pick rate": "{p} 版本數據 · 裝備、陣容、名次與選用率",
   "Every champion with the trait, by cost, with their other traits and ability": "擁有此羈絆的所有英雄，依費用排列，附其他羈絆與技能",
-  "Holds it": "持有率"
+  "Holds it": "持有率",
+  "Search articles": "搜尋文章",
+  "No article matches.": "沒有符合的文章。"
 };

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EntityJumpSearch } from './detail-game/entity-jump-search';
 import { DisabledAugmentNote } from '../common/disabled-augment-note';
 import { useTrackLiveLoad } from './detail-live-loading';
 import {
@@ -374,6 +375,9 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         <HubCrumb hub="augments" label={t('stats.entity.augments')} />
         <span className="text-[#848B98] select-none">/</span>
         <span className="font-semibold text-[#F3F4F6] truncate">{augName}</span>
+        <div className="ml-auto hidden sm:block">
+          <EntityJumpSearch kind="augment" currentId={aug.apiName} />
+        </div>
       </div>
 
       {/* Hero: the augment card — icon, name, tier / type / stages / owner, then what it does */}

@@ -2132,5 +2132,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n} ไอเทม",
   "Patch {p} stats · items, comps, placement and pick rate": "สถิติแพตช์ {p} · ไอเทม คอมพ์ อันดับ และอัตราการเลือก",
   "Every champion with the trait, by cost, with their other traits and ability": "แชมเปี้ยนทุกตัวที่มีเทรทนี้ เรียงตามราคา พร้อมเทรทอื่นและสกิล",
-  "Holds it": "ถือ"
+  "Holds it": "ถือ",
+  "Search articles": "ค้นหาบทความ",
+  "No article matches.": "ไม่มีบทความที่ตรงกัน"
 };

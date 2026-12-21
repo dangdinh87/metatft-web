@@ -2132,5 +2132,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "{n} objetos",
   "Patch {p} stats · items, comps, placement and pick rate": "Estadísticas del parche {p} · objetos, composiciones, puesto y tasa de elección",
   "Every champion with the trait, by cost, with their other traits and ability": "Todos los campeones con el rasgo, por coste, con sus otros rasgos y habilidad",
-  "Holds it": "Lo lleva"
+  "Holds it": "Lo lleva",
+  "Search articles": "Buscar artículos",
+  "No article matches.": "Ningún artículo coincide."
 };

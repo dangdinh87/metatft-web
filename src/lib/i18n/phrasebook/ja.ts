@@ -2132,5 +2132,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "アイテム{n}個",
   "Patch {p} stats · items, comps, placement and pick rate": "パッチ{p}の統計 · アイテム、構成、順位、採用率",
   "Every champion with the trait, by cost, with their other traits and ability": "この特性を持つ全チャンピオン（コスト順、他の特性とスキル付き）",
-  "Holds it": "装備率"
+  "Holds it": "装備率",
+  "Search articles": "記事を検索",
+  "No article matches.": "一致する記事はありません。"
 };

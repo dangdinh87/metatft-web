@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EntityJumpSearch } from './detail-game/entity-jump-search';
 import { champById, itemById, playableChampions, tftData, traitById, traitByName } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -123,6 +124,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
 
   const actions = (
     <>
+      <EntityJumpSearch kind="trait" currentId={trait.apiName} />
       {plannerEmblemId && (
         <a
           className="inline-flex h-8 items-center rounded-[6px] border border-white/10 px-2.5 text-[12px] text-[#F5D388] hover:border-white/25"

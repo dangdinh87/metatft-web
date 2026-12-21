@@ -2132,5 +2132,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "{n} items": "아이템 {n}개",
   "Patch {p} stats · items, comps, placement and pick rate": "{p} 패치 통계 · 아이템, 덱, 평균 등수, 픽률",
   "Every champion with the trait, by cost, with their other traits and ability": "이 시너지를 가진 모든 챔피언 (코스트순, 다른 시너지와 스킬 포함)",
-  "Holds it": "장착률"
+  "Holds it": "장착률",
+  "Search articles": "기사 검색",
+  "No article matches.": "일치하는 기사가 없습니다."
 };

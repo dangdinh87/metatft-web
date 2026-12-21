@@ -1,4 +1,5 @@
 import React from 'react';
+import { EntityJumpSearch } from './detail-game/entity-jump-search';
 import { champById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -59,6 +60,7 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
         title={tx('{name}: items & comps', '{name}: lên đồ & đội hình', { name })}
         about={tx('items, comps, placement and pick rate', 'trang bị, đội hình, hạng TB và tỉ lệ chọn')}
         region={region}
+        right={<EntityJumpSearch kind="unit" currentId={champ.apiName} />}
       />
 
       {/* Phones: one flex column ordered by use; lg: two columns (each column's wrapper is display:contents below lg) */}

@@ -108,6 +108,8 @@ import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../
 import { patchUpdateCopy, usePatchUpdate } from '../articles/use-latest-patch-update';
 import { onInAppClick, useArticleHref } from '../articles/article-ui';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
+import { foldSearch } from '../../lib/search/fold-search';
+import { TftSearchInput } from '../primitives/TftSearchInput';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -1007,8 +1009,24 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [offbeatSort, setOffbeatSort] = useState<'new' | 'old' | 'likes'>('new');
   const likes = useOffbeatLikes(view === 'offbeat');
   const offbeatAt = (c: MetaComp) => c.offbeat?.addedAt ?? '';
+  // Search by name, champion, trait or item (owner 22/12/2026: "cần bổ sung ô search ở các chỗ")
+  const [offbeatQueryInput, setOffbeatQuery] = useState('');
+  const offbeatQuery = foldSearch(useDebouncedSearch(offbeatQueryInput));
+  const offbeatHaystack = (c: MetaComp) => {
+    const words: string[] = [c.name, c.nameEn ?? '', getCompText(c, lang).name];
+    for (const u of c.units) {
+      const ch = champById.get(u.champId);
+      if (ch) words.push(ch.name, ch.nameEn ?? '', locName(ch), ...ch.traits, ...(ch.traitsEn ?? []));
+      for (const id of u.items) {
+        const it = itemById.get(id);
+        if (it) words.push(it.name, it.nameEn ?? '', locName(it));
+      }
+    }
+    return foldSearch(words.join(' '));
+  };
+  const shownOffbeat = offbeatQuery ? currentOffbeat.filter((c) => offbeatHaystack(c).includes(offbeatQuery)) : currentOffbeat;
   // A handful of rows: sorted on every render (likes change the "most liked" order live)
-  const sortedOffbeat = [...currentOffbeat].sort((a, b) =>
+  const sortedOffbeat = [...shownOffbeat].sort((a, b) =>
     offbeatSort === 'old'
       ? offbeatAt(a).localeCompare(offbeatAt(b))
       : offbeatSort === 'likes'
@@ -1077,6 +1095,15 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             </p>
           </div>
           {currentOffbeat.length > 1 && (
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <TftSearchInput
+              value={offbeatQueryInput}
+              onChange={setOffbeatQuery}
+              size="sm"
+              wrapperClassName="w-full sm:w-64"
+              placeholder={tx('Search comps by unit, trait or item', 'Tìm đội hình theo tướng, tộc hệ hoặc trang bị')}
+              aria-label={tx('Search comps by unit, trait or item', 'Tìm đội hình theo tướng, tộc hệ hoặc trang bị')}
+            />
             <TftSegmented<'new' | 'old' | 'likes'>
               ariaLabel={tx('Sort', 'Sắp xếp')}
               size="md"
@@ -1088,8 +1115,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 { value: 'likes', label: tx('Most liked', 'Nhiều like') },
               ]}
             />
+            </div>
           )}
         </header>
+        {offbeatQuery && shownOffbeat.length === 0 && currentOffbeat.length > 0 && (
+          <p className="py-6 text-center text-[13px] text-[#8B919C]">
+            {tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: offbeatQueryInput.trim() })}
+          </p>
+        )}
         {currentOffbeat.length === 0 ? (
           <p className="py-10 text-center text-[13px] text-[#8B919C]">
             {tx('No offbeat comps for this patch yet.', 'Bản này chưa có bài dị nào.')}

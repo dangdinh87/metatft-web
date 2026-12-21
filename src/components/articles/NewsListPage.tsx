@@ -2,6 +2,9 @@
  * /news: our articles (newest one as a wide hero, the rest in a grid) plus the latest official Riot
  * posts, which link out to Riot's site (titles and covers only, nothing copied).
  */
+import { TftSearchInput } from '../primitives/TftSearchInput';
+import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
+import { foldSearch } from '../../lib/search/fold-search';
 import { useEffect, useMemo, useState } from 'react';
 import type { ArticleCategory } from '../../content/articles/article-types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -47,6 +50,9 @@ export default function NewsListPage() {
   const { locale } = useLanguage();
   const href = useArticleHref();
   const [filter, setFilter] = useState<Filter>('all');
+  // Search by title / summary (owner 22/12/2026: "cần bổ sung ô search ở các chỗ")
+  const [searchInput, setSearch] = useState('');
+  const search = foldSearch(useDebouncedSearch(searchInput));
   const official = useOfficialNews(locale);
   const { articles: ARTICLES } = useAllArticles();
 
@@ -67,8 +73,11 @@ export default function NewsListPage() {
     () => orderWithMidPatch(ARTICLES, orderDate, midPatch?.slug, midPatch?.at.slice(0, 10)),
     [ARTICLES, midPatch]
   );
-  const list = filter === 'all' ? ordered : ordered.filter((a) => a.category === filter);
-  const [hero, ...rest] = list;
+  const byCategory = filter === 'all' ? ordered : ordered.filter((a) => a.category === filter);
+  const list = search ? byCategory.filter((a) => foldSearch(`${a.title} ${a.description}`).includes(search)) : byCategory;
+  // While searching every hit is a card (no big lead story)
+  const hero = search ? undefined : list[0];
+  const rest = search ? list : list.slice(1);
 
   return (
     <div className="py-2">
@@ -82,10 +91,24 @@ export default function NewsListPage() {
             )}
           </p>
         </div>
-        {filters.length > 2 && (
-          <TftSegmented value={filter} options={filters} onChange={setFilter} ariaLabel={tx('Category', 'Chuyên mục')} />
-        )}
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <TftSearchInput
+            value={searchInput}
+            onChange={setSearch}
+            size="sm"
+            wrapperClassName="w-full sm:w-60"
+            placeholder={tx('Search articles', 'Tìm bài viết')}
+            aria-label={tx('Search articles', 'Tìm bài viết')}
+          />
+          {filters.length > 2 && (
+            <TftSegmented value={filter} options={filters} onChange={setFilter} ariaLabel={tx('Category', 'Chuyên mục')} />
+          )}
+        </div>
       </header>
+
+      {search && list.length === 0 && (
+        <p className="mt-8 text-[13px] text-[#9CA3AF]">{tx('No article matches.', 'Không có bài viết nào khớp.')}</p>
+      )}
 
       {hero && (
         <a
@@ -106,7 +129,7 @@ export default function NewsListPage() {
       )}
 
       {rest.length > 0 && (
-        <div className="mt-8 grid gap-x-5 gap-y-8 pt-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 ${hero ? 'mt-8 pt-8' : 'mt-6'}`}>
           {rest.map((a) => (
             <ArticleCard key={a.slug} meta={a} showExcerpt headingLevel={2} />
           ))}
