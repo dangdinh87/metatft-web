@@ -40,6 +40,11 @@ const BUILD_LIST_CAP = 5;
  * Ranking still shrinks the delta by SHRINK_K, so a small build cannot top the "best" order on luck.
  */
 const BUILD_FLOOR_SHARE = 0.4;
+/** Builds a champion page wants before it stops lowering the build floor */
+const MIN_BUILD_ROWS = 3;
+/** Lowest a build floor goes: below 3 boards an average place is one game's luck */
+const BUILD_FLOOR_MIN = 3;
+const buildFloorSteps = (floor: number) => [...new Set([floor, Math.min(floor, 5), BUILD_FLOOR_MIN])];
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -179,8 +184,13 @@ export function computeUnitItemInsights(
     const pairRows = [...acc.pairs.values()]
       .filter((p) => p.seen.length >= minGames)
       .map((p) => ranked({ items: p.items, ...stat(p.seen) }));
-    const buildRows = [...acc.builds.values()]
-      .filter((b) => b.seen.length >= buildFloor)
+    // Full 3-item builds, never pairs where players hold three (owner 22/12/2026 on Lee Sin: "cần phải 3 món" —
+    // 57% of his VN2 boards held three items, but they spread over so many triples that none reached 8 boards).
+    // The floor steps down (8 → 5 → 3 boards) until there are MIN_BUILD_ROWS; the shrunk ranking keeps a
+    // three-board build from topping the list on luck.
+    const buildRows = buildFloorSteps(buildFloor)
+      .map((floor) => [...acc.builds.values()].filter((b) => b.seen.length >= floor))
+      .find((rows, i, all) => rows.length >= MIN_BUILD_ROWS || i === all.length - 1)!
       .map((b) => ranked({ items: b.items, ...stat(b.seen) }));
     // No item row is still an answer: the star and item-count spread says the champion is played without items
 

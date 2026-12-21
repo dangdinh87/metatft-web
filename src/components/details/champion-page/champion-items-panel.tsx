@@ -25,8 +25,6 @@ import { TftSegmented } from '../../primitives/TftSegmented';
 import { GameSection, TABLE_HEAD, TABLE_ROW } from '../detail-game/game-primitives';
 
 const BUILDS_SHOWN = 5;
-/** Fewer 3-item builds than this and the item pairs show instead */
-const MIN_BUILDS = 3;
 const ITEMS_SHOWN = 10;
 /** A change this small (in places) reads as "no difference" and stays neutral */
 const FLAT = 0.05;
@@ -93,12 +91,12 @@ export const ChampionItemsPanel: React.FC<{
   const [sort, setSort] = useState<ItemSort>('popular');
   const adjusted = liveItems?.adjusted === true;
 
-  // Builds when at least MIN_BUILDS reach the floor, else pairs; most played first. A lone build in place of five pairs
-  // told less (Rakan VN2 21/12/2026: one 1% build hid its pairs)
+  // Full 3-item builds whenever there are any (owner 22/12/2026: "cần phải 3 món"); the server lowers its build floor
+  // until a champion has some, so pairs only show for a champion nobody gives three items
   const { combos, pairs } = useMemo(() => {
     const builds = liveItems?.builds ?? [];
     const pairList = liveItems?.pairs ?? [];
-    const useBuilds = builds.length >= MIN_BUILDS || pairList.length === 0;
+    const useBuilds = builds.length > 0 || pairList.length === 0;
     const list = useBuilds ? builds : pairList;
     return {
       combos: [...list].sort((a, b) => b.pickRate - a.pickRate).slice(0, BUILDS_SHOWN),

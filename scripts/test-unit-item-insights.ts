@@ -52,7 +52,25 @@ test('a 3-item build shows from 8 boards when the item floor is 20 (21/12: no bu
   ];
   const [smeech] = computeUnitItemInsights(boards, 20);
   const keys = smeech.builds.map((b) => b.items.join('+')).sort();
-  assert.deepEqual(keys, [[IE, GS, DB].sort().join('+'), [IE, DB, BT].sort().join('+')].sort());
+  // Only two builds clear 8 boards, fewer than a page wants: the floor steps down to 5 and the 7-board build joins
+  assert.deepEqual(keys, [[IE, GS, DB], [IE, GS, BT], [IE, DB, BT]].map((x) => [...x].sort().join('+')).sort());
+});
+
+test('three-item boards spread thin still give 3-item builds, never one-off triples (Lee Sin 22/12)', () => {
+  const GA = 'TFT_Item_GuardianAngel', ST = 'TFT_Item_SteraksGage', TR = 'TFT_Item_TitansResolve';
+  const boards = [
+    ...Array.from({ length: 40 }, () => board(5, [u('DA_LeeSin19', [])])),
+    // Four triples of 4 boards each (none near 8), one of 2 boards
+    ...Array.from({ length: 4 }, () => board(2, [u('DA_LeeSin19', [BT, GA, ST])])),
+    ...Array.from({ length: 4 }, () => board(3, [u('DA_LeeSin19', [BT, ST, TR])])),
+    ...Array.from({ length: 4 }, () => board(3, [u('DA_LeeSin19', [GA, ST, TR])])),
+    ...Array.from({ length: 4 }, () => board(4, [u('DA_LeeSin19', [BT, GA, TR])])),
+    ...Array.from({ length: 2 }, () => board(1, [u('DA_LeeSin19', [IE, GS, DB])])),
+  ];
+  const [lee] = computeUnitItemInsights(boards, 20);
+  assert.equal(lee.builds.length, 4);
+  assert.ok(lee.builds.every((b) => b.items.length === 3));
+  assert.ok(!lee.builds.some((b) => b.items.includes(IE)), 'a 2-board triple never shows');
 });
 
 test('a filler with few itemised boards keeps its row: items from 8 boards, no-item share kept (Kayn 21/12)', () => {
