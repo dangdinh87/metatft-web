@@ -1,6 +1,142 @@
 {
   "comps": [
     {
+      "id": "baidi-aphelios-heartsteel",
+      "name": "7 Heartsteel Aphelios",
+      "nameEn": "7 Heartsteel Aphelios",
+      "subtitle": "Chủ lực: Aphelios 2 sao · 7 Heartsteel, Leona đỡ đòn",
+      "subtitleEn": "Carry: 2-star Aphelios · 7 Heartsteel, Leona tanks",
+      "offbeat": {
+        "hook": "Cả đội đứng làm khiên, chỉ một người ở góc bàn bắn",
+        "hookEn": "The whole team is a shield, one shooter in the corner",
+        "addedPatch": "19.2",
+        "addedAt": "2026-12-21T16:44",
+        "signature": {
+          "unit": "DA_Aphelios19",
+          "item": "TFT_Item_GuinsoosRageblade"
+        },
+        "fbUrl": "https://www.facebook.com/reel/1193672023189870"
+      },
+      "tier": "A",
+      "playstyle": "Fast 9",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Nunu19",
+          "row": 0,
+          "col": 1,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Sett19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_SpectralGauntlet",
+            "TFT_Item_Redemption",
+            "TFT_Item_Crownguard"
+          ]
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": [
+            "TFT_Item_FrozenHeart",
+            "TFT_Item_RedBuff"
+          ]
+        },
+        {
+          "champId": "DA_Kayn19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yone19",
+          "row": 2,
+          "col": 6,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Ezreal19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Alune19",
+          "row": 3,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Aphelios19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_PowerGauntlet"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Ezreal19",
+        "DA_Sett19",
+        "DA_Kayn19",
+        "DA_KSante19",
+        "DA_Yone19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow",
+        "TFT_Item_BFSword",
+        "TFT_Item_NeedlesslyLargeRod"
+      ],
+      "whenToPlay": [
+        "Đầu trận có Cuồng Đao",
+        "Có sẵn nhiều tướng Heartsteel, không ai tranh Yone và Alune"
+      ],
+      "guide": [
+        "Đầu game ghép tướng Heartsteel rẻ, Ezreal cầm Cuồng Đao giữ chuỗi thắng",
+        "Bias cho tướng đang cầm đồ; có Aphelios thì chuyển Bias sang Aphelios",
+        "3-2 lên cấp 6, 3-5 lên cấp 7, 4-2 lên cấp 8",
+        "Cấp 7 có 4 tướng Heartsteel khác nhau là mở khóa Alune; Aphelios mở khóa khi có Alune hoặc Yone 2 sao",
+        "Để dành đủ tiền, lên cấp 8 tìm một lần cho ra Aphelios 2 sao (1 sao trung bình gần hạng 6, 2 sao là hạng 3)",
+        "5-2 lên cấp 9 thêm Nunu; dư tiền lên cấp 10 thêm Dr. Mundo",
+        "Aphelios đứng góc cuối bàn, Alune đứng ngay cạnh",
+        "Đồ Aphelios: Cuồng Đao Guinsoo + Vô Cực Kiếm + Chùy Đoản Côn (thiếu thì Kiếm Tử Thần hoặc Diệt Khổng Lồ)",
+        "Đỡ đòn chính: Leona 2 sao cầm Giáp Vai Nguyệt Thần + Giáp Tâm Linh + Vương Miện Hoàng Gia; đừng đưa Thú Tượng Thạch Giáp",
+        "Vào giai đoạn 4 mà máu đã thấp thì đừng cố, vòng mở khóa Aphelios hay phải chịu thua"
+      ],
+      "tags": [
+        "Bài hot",
+        "Heartsteel",
+        "Xạ Thủ"
+      ]
+    },
+    {
       "id": "baidi-yasuo-yone-choreographer",
       "name": "Biên Đạo Yasuo Yone",
       "nameEn": "Choreographer Yasuo Yone",
@@ -273,6 +409,146 @@
         "Bài dị",
         "Jazz",
         "Pháp Sư"
+      ]
+    },
+    {
+      "id": "baidi-mordekaiser-pentakill",
+      "name": "Mordekaiser Pentakill",
+      "nameEn": "Pentakill Mordekaiser",
+      "subtitle": "Chủ lực: Mordekaiser · Garen, Yorick đỡ đòn, Mel + Rell",
+      "subtitleEn": "Carry: Mordekaiser · Garen, Yorick tank, Mel + Rell",
+      "offbeat": {
+        "hook": "3-1 đã có Mordekaiser, đối thủ còn đòi xin mã hack",
+        "hookEn": "Mordekaiser at 3-1, opponents ask for your hack",
+        "addedPatch": "19.2",
+        "addedAt": "2026-12-17T12:46",
+        "signature": {
+          "unit": "DA_Mordekaiser19",
+          "item": "DA_Mosher19_Emblem"
+        },
+        "fbUrl": "https://www.facebook.com/reel/30273393408930193"
+      },
+      "tier": "A",
+      "playstyle": "Fast 8",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Olaf19",
+          "row": 0,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yorick19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Redemption",
+            "TFT_Item_WarmogsArmor"
+          ]
+        },
+        {
+          "champId": "DA_Garen19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_SteraksGage",
+            "TFT_Item_Crownguard",
+            "TFT_Item_GargoyleStoneplate"
+          ]
+        },
+        {
+          "champId": "DA_Rell19",
+          "row": 0,
+          "col": 4,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Viego19",
+          "row": 0,
+          "col": 5,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Mordekaiser19",
+          "row": 1,
+          "col": 3,
+          "stars": 1,
+          "items": [
+            "TFT_Item_GuinsoosRageblade",
+            "TFT_Item_GuardianAngel",
+            "DA_Mosher19_Emblem"
+          ]
+        },
+        {
+          "champId": "DA_Nidalee19",
+          "row": 1,
+          "col": 5,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Karthus19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Mel19",
+          "row": 3,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_StatikkShiv",
+            "TFT_Item_Morellonomicon",
+            "TFT_Item_BlueBuff"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Gnar19",
+        "DA_Olaf19",
+        "DA_Karthus19",
+        "DA_Viego19",
+        "DA_Garen19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_RecurveBow",
+        "TFT_Item_NegatronCloak",
+        "TFT_Item_ChainVest"
+      ],
+      "whenToPlay": [
+        "Bản 19.2 Mordekaiser đang hot",
+        "Ra sớm nhiều Gnar, Olaf (lối mở khóa 3-1)"
+      ],
+      "guide": [
+        "Luật chung: Mordekaiser mở khóa khi có đủ 9 cấp sao từ các tướng Pentakill khác nhau, không cần lên cấp",
+        "Lối chuẩn: đầu trận lấy Lõi kinh tế, giữ mọi tướng Pentakill, đồ để tạm cho tướng 1 vàng",
+        "Khoảng 4-2 lên cấp 8, roll đủ 9 sao là Mordekaiser mở khóa; lên cấp 9 tìm Mordekaiser 2 sao",
+        "Đồ Mordekaiser: Cuồng Đao Guinsoo + Áo Choàng Bóng Tối bắt buộc, món 3 mạnh nhất là Ấn Đồ Tể (không có thì Huyết Kiếm)",
+        "Đội cuối: Garen + Yorick đỡ đòn, Mel + Rell hỗ trợ, Mordekaiser đứng ngay sau một tướng cận chiến",
+        "Lối dị mở khóa 3-1: trước cấp 5 roll Gnar 3 sao + Olaf 3 sao, thêm Karthus 2 sao + 1 Viego = đủ 9 sao, Mordekaiser hiện trong shop ở 3-1",
+        "Lối cầm toàn Ấn: Ấn Dũng Sĩ + Ấn Tốc Kích (thay Cuồng Đao) + Ấn Đồ Tể, cuối trận mở 6 Dũng Sĩ 4 Tốc Kích",
+        "Lối Lõi Mã Gian Lận: làm đúng chuỗi mua, bán, roll mỗi vòng để nhận thưởng, dư vàng ra Mordekaiser 2 sao sớm",
+        "Bị tranh bài thì đổi sang Kayle Tốc Kích; cẩn thận đội Xayah phá giáp"
+      ],
+      "tags": [
+        "Bài hot",
+        "Pentakill",
+        "Lối dị"
       ]
     },
     {
@@ -2215,6 +2491,51 @@
         "Smeech gives an emblem of a trait you have not activated; this board misses exactly Hitmaker, Manager, Slayer so the emblem always lands right: Hitmaker to Smeech, Manager or Slayer to Yuumi",
         "Yuumi's 5 stacked discs collapse on the target, Ahri gains fox-fire every cast: the longer the fight the stronger",
         "Items: Ahri Jeweled Gauntlet + Spear of Shojin + Rabadon's Deathcap · Yuumi Void Staff + Morellonomicon + Blue Buff · Garen Gargoyle Stoneplate + Sterak's Gage + Crownguard"
+      ]
+    },
+    "baidi-aphelios-heartsteel": {
+      "tags": [
+        "Hot",
+        "Heartsteel",
+        "Marksman"
+      ],
+      "whenToPlay": [
+        "You open Guinsoo's Rageblade",
+        "You hold many Heartsteel units and nobody contests Yone and Alune"
+      ],
+      "guide": [
+        "Early game play cheap Heartsteel units, Ezreal holds Guinsoo's to win-streak",
+        "Bias the unit holding items; once you have Aphelios move the Bias to him",
+        "3-2 level 6, 3-5 level 7, 4-2 level 8",
+        "Level 7 with 4 different Heartsteel units unlocks Alune; Aphelios unlocks with Alune or 2-star Yone",
+        "Save gold, roll once at level 8 for 2-star Aphelios (1-star averages near 6th, 2-star 3rd)",
+        "5-2 level 9 add Nunu; spare gold: level 10 add Dr. Mundo",
+        "Aphelios in the back corner, Alune right next to him",
+        "Aphelios items: Guinsoo's Rageblade + Infinity Edge + Striker's Flail (else Deathblade or Giant Slayer)",
+        "Main tank: 2-star Leona with Evenshroud + Spirit Visage + Crownguard; do not give her Gargoyle Stoneplate",
+        "Low HP entering stage 4: do not force it, the Aphelios unlock rounds often lose"
+      ]
+    },
+    "baidi-mordekaiser-pentakill": {
+      "tags": [
+        "Hot",
+        "Pentakill",
+        "Offbeat lines"
+      ],
+      "whenToPlay": [
+        "Mordekaiser is hot in 19.2",
+        "Early Gnar and Olaf copies (3-1 unlock line)"
+      ],
+      "guide": [
+        "Rule for every line: Mordekaiser unlocks with 9 star levels of different Pentakill units, no level needed",
+        "Standard line: econ augment early, keep every Pentakill unit, park items on 1-costs",
+        "Around 4-2 level 8, roll to 9 stars to unlock Mordekaiser; at level 9 look for 2-star Mordekaiser",
+        "Mordekaiser items: Guinsoo's Rageblade + Edge of Night are core, the strongest third is a Slayer Emblem (else Bloodthirster)",
+        "Final board: Garen + Yorick tank, Mel + Rell support, Mordekaiser right behind a melee unit",
+        "Offbeat 3-1 unlock: before level 5 roll 3-star Gnar + 3-star Olaf, add 2-star Karthus + one Viego = 9 stars, Mordekaiser shows in the 3-1 shop",
+        "All-emblem line: Juggernaut + Swiftstriker (instead of Guinsoo) + Slayer emblems, end with 6 Juggernaut 4 Swiftstriker",
+        "Cheat Code augment line: follow the buy/sell/roll prompt each round for rewards, spare gold gives an early 2-star Mordekaiser",
+        "Contested: switch to Swiftstriker Kayle; watch out for armor-shred Xayah boards"
       ]
     }
   }
