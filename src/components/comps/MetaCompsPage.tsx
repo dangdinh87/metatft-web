@@ -1307,18 +1307,21 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         data-stuck={filterStuck}
         className="relative z-30 lg:sticky lg:top-14 py-1.5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[#0B0C10] before:shadow-[0_0_0_100vmax_#0B0C10] before:[clip-path:inset(0_-100vmax)] before:opacity-0 before:transition-opacity before:duration-200 data-[stuck=true]:before:opacity-100"
       >
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-          <span className="text-[#8B919C] shrink-0" aria-hidden>
+        {/* Phones (<sm): an even 2-column grid, every control as wide as its cell, so rows line up edge to edge
+            instead of each control sizing to its own words (owner 21/12/2026: "filter lồi lõm quá"). sm+ keeps the row. */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-2">
+          <span className="hidden sm:inline-flex text-[#8B919C] shrink-0" aria-hidden>
             <FilterIcon className="w-4 h-4" />
           </span>
 
-          {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
+          {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" className="w-full sm:w-auto" />}
 
           {onRankFilterChange && (
             <RankFilterSelect
               value={rankFilter}
               onChange={onRankFilterChange}
               size="sm"
+              className="w-full sm:w-auto"
               disabled={rankFilterDisabled}
               maxLevel={syncStatus?.topRankLevel}
               staleRanks={staleRanks}
@@ -1332,6 +1335,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             value={archetype}
             onChange={changeArchetype}
             size="sm"
+            className="w-full sm:w-auto"
             menuMinWidth={210}
             options={playstyleFilterOptions(
               {
@@ -1362,9 +1366,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             onChange={changeTraitFilter}
             pool={traitPool}
             usage={traitUsage}
+            className="w-full sm:w-auto"
           />
 
-          <ItemMultiSelect value={itemPicks} onChange={changeItemPicks} usage={itemUsageCounts} />
+          <ItemMultiSelect value={itemPicks} onChange={changeItemPicks} usage={itemUsageCounts} className="col-span-2 w-full sm:w-auto" />
 
           {/* Right side: sort + quick filter */}
           {/* Takes the rest of the row and lets the search box shrink first, so a longer trigger
@@ -1372,7 +1377,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               The explicit min width is what the line break reads: left to its content, the search field's own
               ~150px counted, and a 1-pixel-wider font dropped the group a line at 1254px (owner 15/12/2026).
               310 = sort trigger (~150) + direction (32) + search at its 110 floor + gaps. */}
-          <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0 sm:min-w-[310px]">
+          <div className="col-span-2 flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0 sm:min-w-[310px]">
             {/* "Xếp theo: Bậc" on the trigger itself at every width (the loose "Bậc" beside "Bậc: Tất cả" read as a filter) */}
             <TftSelect<SortKey>
               ariaLabel={tx('Sort by', 'Xếp theo')}
