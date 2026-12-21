@@ -1,6 +1,281 @@
 {
   "comps": [
     {
+      "id": "baidi-yasuo-yone-choreographer",
+      "name": "Biên Đạo Yasuo Yone",
+      "nameEn": "Choreographer Yasuo Yone",
+      "subtitle": "Chủ lực: Yasuo + Yone · 4 Biên Đạo, cả đội đứng một hàng",
+      "subtitleEn": "Carries: Yasuo + Yone · 4 Choreographer, whole team in one row",
+      "offbeat": {
+        "hook": "Cả lobby tranh bài top, không ai rước Yasuo Yone",
+        "hookEn": "The whole lobby fights over the top comps, nobody takes Yasuo Yone",
+        "addedPatch": "19.2",
+        "addedAt": "2026-12-21T13:41",
+        "signature": {
+          "unit": "DA_Yasuo19",
+          "item": "TFT_Item_InfinityEdge"
+        },
+        "videoUrl": "https://www.tiktok.com/@metatft.cc/video/7721643899323780359",
+        "fbUrl": "https://www.facebook.com/reel/1740453464339368"
+      },
+      "tier": "B",
+      "playstyle": "Fast 8",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Garen19",
+          "row": 0,
+          "col": 2,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_Crownguard",
+            "TFT_Item_SteraksGage"
+          ]
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 1,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Nidalee19",
+          "row": 3,
+          "col": 0,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Ahri19",
+          "row": 3,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Viego19",
+          "row": 3,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Kayn19",
+          "row": 3,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yasuo19",
+          "row": 3,
+          "col": 4,
+          "stars": 2,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_UnstableConcoction",
+            "TFT_Item_GuardianAngel"
+          ]
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 3,
+          "col": 5,
+          "stars": 2,
+          "items": [
+            "TFT_Item_SpectralGauntlet"
+          ]
+        },
+        {
+          "champId": "DA_Yone19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_InfinityEdge",
+            "TFT_Item_LastWhisper",
+            "TFT_Item_RedBuff"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Kayn19",
+        "DA_Viego19",
+        "DA_Garen19",
+        "DA_KSante19",
+        "DA_Leona19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_BFSword",
+        "TFT_Item_SparringGloves",
+        "TFT_Item_RecurveBow"
+      ],
+      "whenToPlay": [
+        "Bị tranh Ashe, Vệ Sĩ hoặc Kayle",
+        "Cầm nhiều Kiếm B.F."
+      ],
+      "guide": [
+        "Đầu game ghép Hát Chính + Đồ Tể giữ chuỗi thắng (chưa có Viego thì dùng Kayn)",
+        "Lõi đầu lấy Lõi trang bị, đi chợ nhặt đồ cho Yasuo",
+        "3-5 lên cấp 7; đủ 6 cấp sao từ tướng True Damage hoặc Đồ Tể là mở khóa Yasuo",
+        "Lõi thứ 3 lấy đúng một Lõi tiền; 4-2 lên cấp 8, cả đội 2 sao",
+        "Nhiều bài thì đứng cấp 8 roll Yasuo 3 sao; ít bài thì lên 9 thêm Nidalee (đủ 4 Biên Đạo) hoặc Mundo",
+        "Cách đứng: Garen một mình ở ô thứ 3 (bên nào cũng được, không đứng giữa); cả đội còn lại xếp một hàng cuối bàn",
+        "Yasuo + Yone đứng phía bên kia, đối diện hàng sau của đối thủ",
+        "4 Biên Đạo: hai hàng trên có lá chắn, hàng cuối thêm 15% sát thương",
+        "Đồ: Yasuo Vô Cực Kiếm + Bàn Tay Công Lý + Áo Choàng Bóng Tối · Yone Vô Cực Kiếm + Cung Xanh + Áo Choàng Lửa · Garen Thú Tượng Thạch Giáp + Vương Miện Hoàng Gia + Móng Vuốt Sterak",
+        "Mất Garen thì cho Leona 2 sao đỡ đòn thay"
+      ],
+      "tags": [
+        "Bài dị",
+        "Biên Đạo",
+        "Đứng một hàng"
+      ]
+    },
+    {
+      "id": "baidi-jazz-yuumi-ahri",
+      "name": "Jazz Yuumi Ahri",
+      "nameEn": "Jazz Yuumi Ahri",
+      "subtitle": "Chủ lực: Ahri + Yuumi · giữ 1 Senna để mở Smeech",
+      "subtitleEn": "Carries: Ahri + Yuumi · bench one Senna to unlock Smeech",
+      "offbeat": {
+        "hook": "Mèo ném đĩa, cáo đốt lửa, trận càng dài càng khỏe",
+        "hookEn": "The cat throws discs, the fox burns, the longer the fight the stronger",
+        "addedPatch": "19.2",
+        "addedAt": "2026-12-21T11:30",
+        "signature": {
+          "unit": "DA_Yuumi19",
+          "item": "TFT_Item_StatikkShiv"
+        },
+        "fbUrl": "https://www.facebook.com/reel/1780157893718242"
+      },
+      "tier": "A",
+      "playstyle": "Fast 9",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Garen19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_SteraksGage",
+            "TFT_Item_Crownguard"
+          ]
+        },
+        {
+          "champId": "DA_Illaoi19",
+          "row": 1,
+          "col": 1,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 1,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_KSante19",
+          "row": 1,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Galio19",
+          "row": 1,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Smeech19",
+          "row": 2,
+          "col": 6,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Lucian19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Yuumi19",
+          "row": 3,
+          "col": 5,
+          "stars": 2,
+          "items": [
+            "TFT_Item_StatikkShiv",
+            "TFT_Item_Morellonomicon",
+            "TFT_Item_BlueBuff"
+          ]
+        },
+        {
+          "champId": "DA_Ahri19",
+          "row": 3,
+          "col": 6,
+          "stars": 2,
+          "items": [
+            "TFT_Item_JeweledGauntlet",
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_RabadonsDeathcap"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Zoe19",
+        "DA_Illaoi19",
+        "DA_Lucian19",
+        "DA_Galio19",
+        "DA_KSante19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_SparringGloves"
+      ],
+      "whenToPlay": [
+        "Cả lobby tranh Kayle, ít người chơi pháp sư",
+        "Có nhiều đồ phép sớm"
+      ],
+      "guide": [
+        "Đầu trận chơi tướng phép + đỡ đòn, dồn đồ phép cho Zoe, cố giữ chuỗi thắng",
+        "Lõi: 1 Lõi tiền + 2 Lõi trang bị",
+        "Thắng chuỗi thì 4-2 lên cấp 8, thua chuỗi thì 4-1 lên 8",
+        "Cấp 8: Ahri hay Yuumi lên 2 sao trước thì cầm đồ chính (cùng sao thì ưu tiên Ahri)",
+        "Luôn giữ 1 Senna dưới hàng chờ: lên cấp 9 đặt Senna ra là đủ 9 tộc/hệ, Smeech mở khóa",
+        "Smeech tặng Ấn của tộc chưa kích hoạt; đội này thiếu đúng Hitmaker, Quản Lý, Đồ Tể nên Ấn luôn rơi đúng chỗ: Ấn Hitmaker cho Smeech, Ấn Quản Lý hoặc Đồ Tể cho Yuumi",
+        "Yuumi chồng đủ 5 đĩa là sập lên đầu địch, Ahri mỗi lần tung chiêu thêm lửa hồ ly: trận càng dài càng khỏe",
+        "Đồ: Ahri Găng Bảo Thạch + Ngọn Giáo Shojin + Mũ Phù Thủy · Yuumi Trượng Hư Vô + Quỷ Thư Morello + Bùa Xanh · Garen Thú Tượng Thạch Giáp + Móng Vuốt Sterak + Vương Miện Hoàng Gia"
+      ],
+      "tags": [
+        "Bài dị",
+        "Jazz",
+        "Pháp Sư"
+      ]
+    },
+    {
       "id": "baidi-zoe-reroll-ludens",
       "name": "Zoe 1 Vàng Gánh Đội",
       "nameEn": "One-Cost Zoe Carry",
@@ -1896,6 +2171,50 @@
         "Renekton, Taric, Annie, Swain tank the front; Karthus + Mel complete 5 Arcanist",
         "Place Zoe next to the Beach Pop instrument for attack speed and mana",
         "In one game 3-star Zoe dealt 9,221 damage, the most on her team"
+      ]
+    },
+    "baidi-yasuo-yone-choreographer": {
+      "tags": [
+        "Offbeat",
+        "Choreographer",
+        "One-row line"
+      ],
+      "whenToPlay": [
+        "Ashe, Bodyguard or Kayle are contested",
+        "You hold many B.F. Swords"
+      ],
+      "guide": [
+        "Early game pair Frontman + Slayer to keep a win streak (Kayn until you find Viego)",
+        "First augment: an item augment; take Yasuo items on the carousel",
+        "3-5 level 7; 6 star levels of True Damage or Slayer units unlock Yasuo",
+        "Third augment: exactly one econ augment; 4-2 level 8 with the whole team 2-star",
+        "Many copies: stay 8 and roll Yasuo 3-star; few copies: go 9 and add Nidalee (4 Choreographer) or Mundo",
+        "Positioning: Garen alone on the 3rd hex (either side, never the middle); everyone else in one line on the back row",
+        "Yasuo + Yone on the other side, facing the enemy backline",
+        "4 Choreographer: the two front rows get a shield, the back row gets 15% damage amp",
+        "Items: Yasuo Infinity Edge + Hand of Justice + Edge of Night · Yone Infinity Edge + Last Whisper + Sunfire Cape · Garen Gargoyle Stoneplate + Crownguard + Sterak's Gage",
+        "Lose Garen: a 2-star Leona tanks instead"
+      ]
+    },
+    "baidi-jazz-yuumi-ahri": {
+      "tags": [
+        "Offbeat",
+        "Jazz",
+        "Arcanist"
+      ],
+      "whenToPlay": [
+        "The lobby fights over Kayle and few play AP",
+        "You get AP items early"
+      ],
+      "guide": [
+        "Early game play AP units + tanks, stack AP items on Zoe, try to win-streak",
+        "Augments: 1 econ + 2 item augments",
+        "Win streak: 4-2 level 8; loss streak: 4-1 level 8",
+        "Level 8: whichever of Ahri or Yuumi hits 2-star first takes the main items (same stars: Ahri)",
+        "Always keep one Senna on the bench: at level 9 field her for the 9th trait and Smeech unlocks",
+        "Smeech gives an emblem of a trait you have not activated; this board misses exactly Hitmaker, Manager, Slayer so the emblem always lands right: Hitmaker to Smeech, Manager or Slayer to Yuumi",
+        "Yuumi's 5 stacked discs collapse on the target, Ahri gains fox-fire every cast: the longer the fight the stronger",
+        "Items: Ahri Jeweled Gauntlet + Spear of Shojin + Rabadon's Deathcap · Yuumi Void Staff + Morellonomicon + Blue Buff · Garen Gargoyle Stoneplate + Sterak's Gage + Crownguard"
       ]
     }
   }
