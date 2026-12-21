@@ -15,7 +15,7 @@ import {
 import { disambiguateCompNames } from '../src/lib/clustering/comp-name-dedupe';
 import { normalizeBoardParticipant } from '../src/lib/clustering/meta-engine';
 import { heroBoardClusterId } from '../src/lib/hero-augment';
-import { heroCompIdOf, isHeroCompId } from '../src/lib/hero-comp-id';
+import { boardMainTrait, heroCompBaseId, heroCompIdOf, isHeroCompId, traitKeyOf } from '../src/lib/hero-comp-id';
 import type { MetaComp, TierRank } from '../src/types/tft';
 
 const AP = ['TFT_Item_JeweledGauntlet', 'TFT_Item_UnstableConcoction', 'TFT_Item_RabadonsDeathcap'];
@@ -46,7 +46,9 @@ test('a stored match puts the Elise carry board in live-hero-elise, not in the I
   }));
   const traits = [{ name: 'DA_IonicSpark19', num_units: 5, style: 2, tier_current: 2 }];
   const withHero = normalizeBoardParticipant({ puuid: 'p', placement: 2, level: 8, units, traits } as never, 'm');
-  assert.equal(withHero.clusterId, 'live-hero-elise');
+  // the branch: the board's main trait (Ionic Spark)
+  assert.equal(withHero.clusterId, 'live-hero-elise--ionicspark');
+  assert.equal(heroCompBaseId(withHero.clusterId), 'live-hero-elise');
   const tankElise = units.map((u) => (u.character_id === 'DA_Elise19' ? { ...u, itemNames: TANK } : u));
   const without = normalizeBoardParticipant({ puuid: 'p', placement: 2, level: 8, units: tankElise, traits } as never, 'm');
   assert.equal(isHeroCompId(without.clusterId), false);
@@ -93,4 +95,22 @@ test('hero comps are listed from 0.1% of boards; S / A still need 1%', () => {
   assert.equal(isRareComp(trait), true);
   assert.equal(isRareComp(comp('live-hero-kennen', IONIC, 'Elise', { pickRate: 0.05 })), true);
   assert.equal(capRareTopTiers([hero])[0].tier, 'B');
+});
+
+test('a hero board names its branch after the main trait (Renekton in Beach Pop, Swiftstriker, Frontman)', () => {
+  const renekton = [{ champId: 'DA_Renekton19', stars: 3, items: AD }];
+  const beachPop = [
+    { apiName: 'DA_OceanSong19', style: 3, numUnits: 4 },
+    { apiName: 'DA_Frontman19', style: 1, numUnits: 2 },
+    { apiName: 'DA_Nunu19_UniqueTrait', style: 4, numUnits: 1 },
+  ];
+  assert.equal(boardMainTrait(beachPop), 'DA_OceanSong19');
+  assert.equal(heroBoardClusterId(renekton, beachPop), 'live-hero-renekton--oceansong');
+  assert.equal(heroBoardClusterId(renekton, [{ apiName: 'DA_Frontman19', style: 2, numUnits: 4 }]), 'live-hero-renekton--frontman');
+  // no active trait, or no traits given: the base id
+  assert.equal(heroBoardClusterId(renekton, []), 'live-hero-renekton');
+  assert.equal(heroBoardClusterId(renekton), 'live-hero-renekton');
+  assert.equal(traitKeyOf('DA_Swiftstriker19'), 'swiftstriker');
+  assert.equal(isHeroCompId('live-hero-renekton--oceansong'), true);
+  assert.equal(heroCompBaseId('live-hero-sett'), 'live-hero-sett');
 });

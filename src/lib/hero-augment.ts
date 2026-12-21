@@ -13,7 +13,7 @@
  */
 import { augmentById } from '../data/gameData';
 import type { Augment, BoardUnit, MetaComp } from '../types/tft';
-import { heroCompIdOf } from './hero-comp-id';
+import { boardMainTrait, HERO_BRANCH_SEPARATOR, heroCompIdOf, traitKeyOf } from './hero-comp-id';
 
 /** Item ids without the `TFT_Item_` / `DA_` prefix and the `Radiant` suffix: damage items (AP, AD, crit, attack speed) */
 const DAMAGE_ITEMS = new Set([
@@ -71,16 +71,21 @@ export function compHeroAugment(units: ReadonlyArray<Pick<BoardUnit, 'champId' |
 }
 
 /**
- * The Hero Augment comp a board belongs to (`live-hero-<unit>`), or null. Same read as compHeroAugment, on one
+ * The Hero Augment comp a board belongs to (`live-hero-<unit>`, with its branch when traits are given), or null. Same read as compHeroAugment, on one
  * board: the hero unit at 2★ or more holding two damage items. A 1★ hero is a placeholder carrying items for
  * someone else. Used when a match is stored (cluster id) and when stored boards are read back for a rebuild, so
  * boards from before this rule are counted in the right comp too.
  */
 export function heroBoardClusterId(
-  units: ReadonlyArray<Pick<BoardUnit, 'champId' | 'items'> & { stars?: number; isSummon?: boolean }>
+  units: ReadonlyArray<Pick<BoardUnit, 'champId' | 'items'> & { stars?: number; isSummon?: boolean }>,
+  /** The board's traits: the id then names its branch, `<base>--<main trait>` (hero-comp-id.ts) */
+  traits?: ReadonlyArray<{ apiName: string; style: number; numUnits: number }>
 ): string | null {
   const hero = compHeroAugment(units.filter((u) => !u.isSummon && (u.stars ?? 1) >= 2));
-  return hero ? heroCompIdOf(hero.champId) : null;
+  if (!hero) return null;
+  const base = heroCompIdOf(hero.champId);
+  const main = traits ? boardMainTrait(traits) : '';
+  return main ? `${base}${HERO_BRANCH_SEPARATOR}${traitKeyOf(main)}` : base;
 }
 
 /**
