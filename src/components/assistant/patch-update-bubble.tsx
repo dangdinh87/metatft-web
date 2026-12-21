@@ -217,7 +217,9 @@ export function PatchUpdateBubble({
                 {s!.fixes > 0 && <p className="text-[13px] leading-snug text-[#9CA3AF]">{tx('Plus {n} bug fixes', 'Kèm {n} sửa lỗi', { n: s!.fixes })}</p>}
               </>
             ) : (
-              <p className="text-[13px] leading-snug text-[#C9CDD4]">{counts || update.description || ''}</p>
+              <p className="text-[13px] leading-snug text-[#C9CDD4]">
+                {counts || update.description || tx('See what changed in this patch.', 'Xem bản này thay đổi những gì.')}
+              </p>
             )}
           </div>
           <a

@@ -8,7 +8,7 @@
  * patch. Opening the article marks it read (localStorage). Never throws; null when unknown.
  */
 import { useEffect, useState } from 'react';
-import { mergeArticles } from '../../content/articles/articles-index';
+import { loadLocalizedArticleMeta, mergeArticles } from '../../content/articles/articles-index';
 import { articlesInLang, formatMonthDay } from '../../lib/articles/midpatch-addendum-merge';
 import {
   isPatchUpdateUnread,
@@ -67,7 +67,14 @@ async function load(): Promise<void> {
       fromChild && (!fromNotes || fromNotes.kind === 'patch' || fromChild.at > fromNotes.at) ? fromChild : (fromNotes ?? fromChild!);
     const section = next.heading ? addenda.find((a) => a.heading === next.heading) : undefined;
     if (next.kind === 'midpatch' && section) next.summary = summarizeAddendum(section);
-    if (next.kind === 'patch') next.description = (notes ?? newest).description;
+    if (next.kind === 'patch') {
+      const src = notes ?? newest;
+      // The bubble's line is the article's description: in its own language off Vietnamese (a hand-written
+      // article's translation lives in content/articles/i18n; an auto-written one already came localized from
+      // /api/news/articles?lang=). It showed the Vietnamese one on /ko, /en… (owner 22/12/2026)
+      const localized = lang === 'vi' ? null : await loadLocalizedArticleMeta(lang).catch(() => null);
+      next.description = lang === 'vi' ? src.description : localized?.[src.slug]?.description ?? (src.langs?.includes(lang) ? src.description : '');
+    }
     update = next;
   }
   checkedAt = Date.now();
