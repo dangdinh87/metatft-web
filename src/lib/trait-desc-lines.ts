@@ -57,6 +57,20 @@ export function cleanTraitDescLines(desc: string, keepRaw: (raw: string) => bool
   return out;
 }
 
+/**
+ * Stat names CDragon wraps in parentheses where the game draws a stat glyph ("(Tốc Độ Đánh) 25%", "2% (SMCK + SMPT)")
+ * read as plain words; "; " before one becomes " · " ("1 Nhạc Cụ · Tốc Độ Đánh 25%, Năng Lượng 5"). Only a capitalised
+ * name of letters, spaces and "+" is unwrapped, so prose in parentheses ("(trừ các tộc/hệ độc nhất)") stays.
+ * Apply to display lines only, after garbled-line checks that look for the parentheses.
+ */
+export function readableStatText(line: string): string {
+  return line
+    .replace(/;\s*(?=\(\p{Lu})/gu, ' · ')
+    .replace(/\((\p{Lu}[\p{L} +]{1,23})\)/gu, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 /** A score table ("High Scores:" + a column of numbers), compacted for one line: "50k · 80k · … · 1M". */
 export function traitScoreTable(desc: string): { label: string; values: string[] } | null {
   const lines = (desc || '').split(/\n+/).map((s) => s.trim()).filter(Boolean);

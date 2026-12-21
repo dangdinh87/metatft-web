@@ -16,6 +16,8 @@ import { ACTIVE_SET } from '../data/set-registry';
 import { supportsEmblemLab } from '../data/set19-verified-rules';
 import { useActiveSetNumber } from '../lib/sets/use-active-set';
 import { GlobeIcon } from './common/ui-icons';
+import { NavTabIndicator, navTabClass } from './common/nav-tab-style';
+import { ContentIcon } from './database/collection-ui';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { isOffbeatNew } from '../lib/offbeat/offbeat-new-badge';
@@ -266,6 +268,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     isNew?: boolean;
     /** What is new (tooltip + screen readers), e.g. the mid-patch date on Tin tức */
     newNote?: string;
+    /** Game glyph before the label in a dropdown row */
+    icon?: React.ReactNode;
     route: Omit<SiteRoute, 'lang'>;
     active: boolean;
     open: () => void;
@@ -317,10 +321,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         key: 'data',
         label: tx('Database', 'Dữ Liệu'),
         links: [
-          { key: 'champions', label: tx('Champions', 'Tướng'), route: { tab: 'database', detail: null, hub: 'champions' }, active: onPage && activeTab === 'database' && (dbHub ?? 'champions') === 'champions', open: go('database', { hub: 'champions' }), preload: () => onPreloadTab?.('database') },
-          { key: 'items', label: tx('Items', 'Trang Bị'), route: { tab: 'database', detail: null, hub: 'items' }, active: onPage && activeTab === 'database' && dbHub === 'items', open: go('database', { hub: 'items' }), preload: () => onPreloadTab?.('database') },
-          { key: 'traits', label: tx('Traits', 'Tộc/Hệ'), route: { tab: 'database', detail: null, hub: 'traits' }, active: onPage && activeTab === 'database' && dbHub === 'traits', open: go('database', { hub: 'traits' }), preload: () => onPreloadTab?.('database') },
-          { key: 'augments', label: tx('Augments', 'Nâng Cấp'), route: { tab: 'database', detail: null, hub: 'augments' }, active: onPage && activeTab === 'database' && dbHub === 'augments', open: go('database', { hub: 'augments' }), preload: () => onPreloadTab?.('database') },
+          { key: 'champions', label: tx('Champions', 'Tướng'), icon: <ContentIcon kind="champion" className="size-4" />, route: { tab: 'database', detail: null, hub: 'champions' }, active: onPage && activeTab === 'database' && (dbHub ?? 'champions') === 'champions', open: go('database', { hub: 'champions' }), preload: () => onPreloadTab?.('database') },
+          { key: 'items', label: tx('Items', 'Trang Bị'), icon: <ContentIcon kind="item" className="size-4" />, route: { tab: 'database', detail: null, hub: 'items' }, active: onPage && activeTab === 'database' && dbHub === 'items', open: go('database', { hub: 'items' }), preload: () => onPreloadTab?.('database') },
+          { key: 'traits', label: tx('Traits', 'Tộc/Hệ'), icon: <ContentIcon kind="trait" className="size-4" />, route: { tab: 'database', detail: null, hub: 'traits' }, active: onPage && activeTab === 'database' && dbHub === 'traits', open: go('database', { hub: 'traits' }), preload: () => onPreloadTab?.('database') },
+          { key: 'augments', label: tx('Augments', 'Lõi Công Nghệ'), icon: <ContentIcon kind="augment" className="size-4" />, route: { tab: 'database', detail: null, hub: 'augments' }, active: onPage && activeTab === 'database' && dbHub === 'augments', open: go('database', { hub: 'augments' }), preload: () => onPreloadTab?.('database') },
+          // MetaTFT lists its Tacticians page in the menu too (owner 21/12/2026: "sao ko có chỗ vào từ header?")
+          { key: 'universe', label: tx('Universe', 'Vũ Trụ ĐTCL'), icon: <ContentIcon kind="tactician" className="size-4" />, route: { tab: 'database', detail: null, hub: 'universe' }, active: onPage && activeTab === 'database' && dbHub === 'universe', open: go('database', { hub: 'universe' }), preload: () => onPreloadTab?.('database') },
         ],
       },
       {
@@ -461,17 +467,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     ? emblemLabHref(locale, setNumber, typeof window === 'undefined' ? '' : window.location.search)
     : buildSitePath({ ...route, lang: locale } as SiteRoute).pathname;
   const plainClick = (e: React.MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
-  const itemClass = (active: boolean) =>
-    `relative h-full px-2 inline-flex items-center gap-1 shrink-0 font-tft-display text-[15px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-      active ? 'text-[#F8FAFC]' : 'text-[#94A3B8] hover:text-[#E4E7EC]'
-    }`;
-  const indicator = (indicatorId: string) => (
-    <motion.span
-      layoutId={indicatorId}
-      transition={{ type: 'spring', stiffness: 480, damping: 36 }}
-      className="absolute inset-x-1 bottom-0 h-[2px] bg-[#D4A853] pointer-events-none"
-    />
-  );
+  // Shared with the database page's tab rows (common/nav-tab-style.tsx)
+  const itemClass = navTabClass;
+  const indicator = (indicatorId: string) => <NavTabIndicator layoutId={indicatorId} />;
   const activeGroup = navEntries.find((e): e is NavGroup => 'links' in e && e.key === openGroup);
 
   const renderNav = (className: string, indicatorId: string, ref?: React.Ref<HTMLElement>) => (
@@ -625,6 +623,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     />
                   )}
                   {l.active && hoverLink !== l.key && <span aria-hidden className="absolute inset-x-1.5 inset-y-0.5 rounded-md bg-white/[0.04]" />}
+                  {l.icon && <span className="relative mr-2.5 inline-flex opacity-80">{l.icon}</span>}
                   <span className="relative">{l.label}</span>
                   {l.isNew && (
                     <span className="relative ml-2 inline-flex items-center h-[17px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[#191409] text-[10px] font-bold leading-none">

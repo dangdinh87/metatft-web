@@ -310,6 +310,7 @@ export const SiteFooter: React.FC = () => {
     { href: href({ tab: 'database', detail: null, hub: 'items' }), label: tx('Item recipes', 'Bảng ghép đồ') },
     { href: href({ tab: 'database', detail: null, hub: 'traits' }), label: tx('Traits', 'Tộc/hệ') },
     { href: href({ tab: 'database', detail: null, hub: 'augments' }), label: tx('Augments', 'Lõi Công Nghệ') },
+    { href: href({ tab: 'database', detail: null, hub: 'universe' }), label: tx('Universe', 'Vũ Trụ ĐTCL') },
   ];
   const toolLinks: FooterLink[] = [
     { href: href({ tab: 'builder', detail: null }), label: tx('Team builder', 'Xếp đội hình') },

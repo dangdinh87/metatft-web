@@ -1,6 +1,7 @@
 /**
  * One trait on /traits, Blitz style (owner 21/12/2026: "làm giống blitz cho trang tộc hệ"): crest and name centred,
- * the description, each breakpoint with its effect, then the trait's champions by cost. Name and crest open the
+ * the description, each breakpoint with its effect, then the trait's champions by cost. Cards sit in CSS columns at
+ * their own height (a grid row stretched short cards to the tallest one, leaving half-empty cards — owner 21/12: "khá tệ"). Name and crest open the
  * trait page; each portrait opens its champion. Phones skip the description of a trait with breakpoints (47 cards
  * were ~19,000px tall); a unique trait keeps it, it has nothing else.
  */
@@ -21,10 +22,13 @@ export const TraitCatalogCard: React.FC<{ trait: Trait; champs: Champion[] }> = 
   const members = [...champs].sort((a, b) => a.cost - b.cost || locName(a).localeCompare(locName(b)));
 
   return (
-    <section className="flex h-full flex-col rounded-[12px] border border-white/[0.07] bg-[#15181F] px-4 pt-4 pb-4">
-      <EntityLink kind="trait" id={trait.apiName} className="group flex flex-col items-center gap-2 cursor-pointer">
-        <GameTraitHex icon={trait.icon} style={topStyle} size={44} />
-        <h2 className="text-[18px] font-bold text-[#F3F4F6] group-hover:text-white">{locName(trait)}</h2>
+    <section className="mb-3 break-inside-avoid rounded-[12px] border border-white/[0.07] bg-[#15181F] px-4 pt-3.5 pb-4">
+      <EntityLink kind="trait" id={trait.apiName} className="group flex items-center gap-2.5 cursor-pointer">
+        <GameTraitHex icon={trait.icon} style={topStyle} size={36} />
+        <h2 className="min-w-0 flex-1 truncate text-[17px] font-bold text-[#F3F4F6] group-hover:text-white">{locName(trait)}</h2>
+        {members.length > 0 && (
+          <span className="shrink-0 text-[12px] text-[#9CA3AF]">{tx('{n} champions', '{n} tướng', { n: members.length })}</span>
+        )}
       </EntityLink>
 
       {intro.length > 0 && (
@@ -57,7 +61,7 @@ export const TraitCatalogCard: React.FC<{ trait: Trait; champs: Champion[] }> = 
       )}
 
       {members.length > 0 && (
-        <div className="mt-auto pt-3">
+        <div className="pt-3">
           <div className="flex flex-wrap gap-1.5 border-t border-white/[0.07] pt-3">
             {members.map((c) => (
               <CostPortrait key={c.apiName} champ={c} size={36} />

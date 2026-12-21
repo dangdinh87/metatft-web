@@ -32,7 +32,7 @@ import type { DetailEntityKind } from '../details/detailTypes';
 import { EntityLink } from './EntityLink';
 import { HexCrestLogo, TftGoldStackIcon, TftStatIcon } from './TftIcons';
 import { UnlockConditionCallout } from './unlock-condition-callout';
-import { cleanTraitDescLines } from '../../lib/trait-desc-lines';
+import { cleanTraitDescLines, readableStatText } from '../../lib/trait-desc-lines';
 import { gameItemSuggestions, topPlayedItems } from '../../lib/game-item-suggestions';
 import { fetchUnitItems } from '../../lib/stats/insights-client';
 
@@ -1348,8 +1348,8 @@ export const TraitTooltipTrigger: React.FC<TraitTooltipTriggerProps> = ({
       effects.length >= 2 &&
       descLines.length === effects.length + 1 &&
       tailLines.every((l) => /\p{L}/u.test(l) && !/^[,;.:)|]/.test(l));
-    const introText = pairable || tailIsTemplateOnly ? descLines[0] : descLines.join('\n');
-    const effectTexts = pairable ? descLines.slice(1) : [];
+    const introText = readableStatText(pairable || tailIsTemplateOnly ? descLines[0] : descLines.join('\n'));
+    const effectTexts = pairable ? descLines.slice(1).map(readableStatText) : [];
     const showBreakpoints =
       effects.length >= 2 || (effects.length === 1 && effects[0].minUnits > 1);
 

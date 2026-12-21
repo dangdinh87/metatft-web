@@ -4,7 +4,7 @@
  */
 import { itemById, resolveCanonicalItemId } from '../../../data/gameData';
 import { traitKind } from '../../../lib/trait-kind';
-import { cleanTraitDescLines } from '../../../lib/trait-desc-lines';
+import { cleanTraitDescLines, readableStatText } from '../../../lib/trait-desc-lines';
 import type { BoardUnit, Champion, Trait } from '../../../types/tft';
 
 export function formatBreakpointRange(minUnits: number, maxUnits: number): string {
@@ -19,7 +19,7 @@ export function formatBreakpointRange(minUnits: number, maxUnits: number): strin
  * falls back to the unit range ("2–3 tướng"). Score tables and a "(1) …" repeat of the intro are
  * dropped (shared with the tooltip).
  */
-export function parseTraitDesc(
+function parseTraitDescRaw(
   desc: string,
   effectCount: number
 ): { intro: string[]; effectTexts: string[] } {
@@ -37,6 +37,12 @@ export function parseTraitDesc(
   // Drop lines whose numbers were stripped ("Yorick: +% Máu", "Zyra: + Đòn Đánh").
   const GARBLED = /(^|[\s(:])[+\-−]\s*%|(^|[\s:])\+\s+\p{L}|\([^)]*\)\s*,/u;
   return { intro: lines.filter((l) => !GARBLED.test(l)), effectTexts: [] };
+}
+
+/** parseTraitDesc with stat names readable ("(Tốc Độ Đánh) 25%" → "Tốc Độ Đánh 25%"), for display. */
+export function parseTraitDesc(desc: string, effectCount: number): { intro: string[]; effectTexts: string[] } {
+  const { intro, effectTexts } = parseTraitDescRaw(desc, effectCount);
+  return { intro: intro.map(readableStatText), effectTexts: effectTexts.map(readableStatText) };
 }
 
 export const CORE_ORIGIN_NAMES = new Set<string>([

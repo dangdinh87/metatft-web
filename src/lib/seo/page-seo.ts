@@ -1178,7 +1178,7 @@ function buildCompPage(
 // Assembly
 // ---------------------------------------------------------------------------
 
-/** /champions, /items, /traits, /augments: crawlable list pages linking every entity page. */
+/** /champions, /items, /traits, /augments: crawlable list pages linking every entity page; /universe: its description. */
 function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
   const copy = copyOf(lang);
   const hc = HUB_COPY[lang](COPY_CTX)[hub];
@@ -1233,7 +1233,7 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
         note: [...new Set(t.effects.map((e) => e.minUnits))].sort((a, b) => a - b).join('/'),
       }))
     );
-  } else {
+  } else if (hub === 'augments') {
     for (const tier of [3, 2, 1] as const) {
       const list = listCanonicalEntityIds('augment')
         .map((id) => tftData.augments.find((a) => a.apiName === id))
@@ -2339,6 +2339,7 @@ export function buildLlmsTxt(
     items: 'recipes and stats',
     traits: 'breakpoints and champions',
     augments: 'descriptions by tier',
+    universe: 'tacticians, arenas, booms and game modes',
   };
   const lines = [
     '# MetaTFT.cc',

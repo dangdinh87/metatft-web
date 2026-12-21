@@ -11,11 +11,15 @@ import { getTftShopRarity } from '../../utils/tftGold';
 import { EntityLink } from '../common/EntityLink';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
-import { TftSegmented } from '../primitives/TftSegmented';
 import { AugmentTooltipTrigger } from '../common/TftTooltip';
 import { TftGoldCoinIcon, TftGoldStackIcon } from '../common/TftIcons';
 import { CostSegmented } from '../primitives/CostSegmented';
-import { ChampionRosterCard } from './champion-roster-card';
+import { ChampionCatalogTile } from './champion-catalog-tile';
+import { ResponsiveTabs } from './responsive-tabs';
+import { ContentIcon, GameTabs, type GameTab } from './collection-ui';
+import { UniverseTab } from './universe-tab';
+import { buildSitePath } from '../../lib/seo/site-routes';
+import { followSiteLink } from '../../lib/ui/follow-site-link';
 import { ItemCatalogGrid } from './item-catalog-grid';
 import { TraitCatalogCard } from './trait-catalog-card';
 import { UNIQUE_AUGMENTS, UNIQUE_WISPS } from './unique-entities';
@@ -119,65 +123,6 @@ const Num: React.FC<{ children: React.ReactNode; className?: string }> = ({
 
 
 
-interface TabOption<T extends string> {
-  value: T;
-  label: string;
-  count?: number;
-}
-
-/** Segmented pills from md up, a select on phones so long tab lists never overflow. */
-function ResponsiveTabs<T extends string>({
-  value,
-  options,
-  onChange,
-  ariaLabel,
-  size = 'md',
-}: {
-  value: T;
-  options: ReadonlyArray<TabOption<T>>;
-  onChange: (v: T) => void;
-  ariaLabel: string;
-  size?: 'xs' | 'sm' | 'md';
-}) {
-  return (
-    <>
-      <div className="hidden md:block">
-        <TftSegmented<T>
-          value={value}
-          onChange={onChange}
-          size={size}
-          ariaLabel={ariaLabel}
-          options={options.map((o) => ({
-            value: o.value,
-            label:
-              o.count === undefined ? (
-                o.label
-              ) : (
-                <>
-                  {o.label}
-                  <span className="font-mono-num text-[#9CA3AF] ml-1.5">{o.count}</span>
-                </>
-              ),
-          }))}
-        />
-      </div>
-      <div className="md:hidden">
-        <TftSelect<T>
-          value={value}
-          onChange={onChange}
-          size="sm"
-          ariaLabel={ariaLabel}
-          className="w-full justify-between min-w-[180px]"
-          options={options.map((o) => {
-            const text = o.count === undefined ? o.label : `${o.label} (${o.count})`;
-            return { value: o.value, label: text, textLabel: text };
-          })}
-        />
-      </div>
-    </>
-  );
-}
-
 const CARD = 'bg-[#181B22] rounded-[10px]';
 
 export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSubTabChange }) => {
@@ -193,16 +138,17 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
     if (initialSubTab) setSubTabState(initialSubTab);
   }, [initialSubTab]);
 
-  const tabs: TabOption<DbSubTab>[] = [
-    { value: 'champions', label: tx('Champions', 'Tướng'), count: playableChampions.length },
-    { value: 'traits', label: tx('Traits', 'Tộc/hệ'), count: tftData.traits.length },
-    { value: 'items', label: tx('Items', 'Trang bị'), count: tftData.items.length },
+  // Same names and order as the navbar's "Dữ Liệu" menu (owner 21/12/2026: "làm lại các tab chuẩn hơn")
+  const tabs: GameTab<DbSubTab>[] = [
+    { value: 'champions', label: tx('Champions', 'Tướng'), icon: <ContentIcon kind="champion" className="size-4" />, count: playableChampions.length },
+    { value: 'items', label: tx('Items', 'Trang Bị'), icon: <ContentIcon kind="item" className="size-4" />, count: tftData.items.length },
+    { value: 'traits', label: tx('Traits', 'Tộc/Hệ'), icon: <ContentIcon kind="trait" className="size-4" />, count: tftData.traits.length },
+    { value: 'augments', label: tx('Augments', 'Lõi Công Nghệ'), icon: <ContentIcon kind="augment" className="size-4" />, count: UNIQUE_AUGMENTS.length },
     // Hidden while the active set has no wisps/instruments with official data yet
     ...(UNIQUE_WISPS.length > 0
       ? [{ value: 'wisps' as const, label: IS_INSTRUMENT_SET ? tx('Instruments', 'Nhạc cụ') : tx('Forest wisps', 'Bùa Rừng'), count: UNIQUE_WISPS.length }]
       : []),
-    { value: 'augments', label: tx('Augments', 'Lõi'), count: UNIQUE_AUGMENTS.length },
-    { value: 'universe', label: tx('Universe', 'Vũ trụ ĐTCL') },
+    { value: 'universe', label: tx('Universe', 'Vũ Trụ ĐTCL'), icon: <ContentIcon kind="tactician" className="size-4" /> },
   ];
 
   // One H1 per section, worded the way people search ("Trang bị ĐTCL Mùa 18")
@@ -221,20 +167,19 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
 
   return (
     <div className="space-y-3">
-      <header className="pt-1">
-        <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">{heading[subTab]}</h1>
-        <p className="text-[12px] text-[#9CA3AF] mt-1">
-          {/* No 'Riot data': the site's numbers are its own (owner 16/12: 'ko show riot') */}
-          {tx('Data for ', 'Dữ liệu ')}
-          {patchLabel.replace(/\s*[•·].*$/, '').replace(/^(Bản|Patch)\s*/i, (m) => m.toLowerCase())}.
-        </p>
+      {/* Title left, the section tabs in the right corner on one row (owner 21/12/2026: "chưa có gì mà xuống nửa màn
+          hình rồi"); phones put the tabs under the title, scrolling sideways */}
+      <header className="flex flex-col gap-1 pt-1 md:flex-row md:items-end md:justify-between md:gap-4">
+        <div className="min-w-0">
+          <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">{heading[subTab]}</h1>
+          <p className="text-[12px] text-[#9CA3AF] mt-0.5">
+            {/* No 'Riot data': the site's numbers are its own (owner 16/12: 'ko show riot') */}
+            {tx('Data for ', 'Dữ liệu ')}
+            {patchLabel.replace(/\s*[•·].*$/, '').replace(/^(Bản|Patch)\s*/i, (m) => m.toLowerCase())}.
+          </p>
+        </div>
+        <GameTabs<DbSubTab> value={subTab} onChange={setSubTab} tabs={tabs} ariaLabel={tx('Database sections', 'Mục dữ liệu')} className="-mx-2 md:mx-0 md:shrink-0" />
       </header>
-      <ResponsiveTabs
-        value={subTab}
-        onChange={setSubTab}
-        options={tabs}
-        ariaLabel={tx('Database sections', 'Mục dữ liệu')}
-      />
 
       {subTab === 'champions' && <ChampionsTab />}
       {subTab === 'traits' && <TraitsTab />}
@@ -249,7 +194,9 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
 /* ---------------- CHAMPIONS TAB ---------------- */
 
 const ChampionsTab: React.FC = () => {
-  const { lang, t, locName } = useLanguage();
+  const { lang, t, locName, locale } = useLanguage();
+  // Numbers live on the stats page; the roster links there instead of repeating the table
+  const statsHref = buildSitePath({ lang: locale, tab: 'explorer', detail: null }).pathname;
   const [searchInput, setSearch] = useState('');
   const search = useDebouncedSearch(searchInput);
   const [costFilter, setCostFilter] = useState<number | 'ALL'>('ALL');
@@ -299,12 +246,21 @@ const ChampionsTab: React.FC = () => {
           )}
         />
 
-        <span className="text-[12px] text-[#9CA3AF] ml-auto">
-          <Num className="text-[#F3F4F6]">{list.length}</Num> {tx('champions', 'tướng')}
+        <span className="ml-auto inline-flex items-center gap-3 text-[12px] text-[#9CA3AF]">
+          <span>
+            <Num className="text-[#F3F4F6]">{list.length}</Num> {tx('champions', 'tướng')}
+          </span>
+          <a
+            href={statsHref}
+            onClick={(e) => followSiteLink(e, statsHref)}
+            className="font-semibold text-[#E5E7EB] underline decoration-white/25 underline-offset-4 hover:text-white hover:decoration-white/60"
+          >
+            {tx('Champion stats →', 'Số liệu tướng →')}
+          </a>
         </span>
       </div>
 
-      {/* Portrait grid grouped by cost (Blitz / lolchess style). Details live in the tooltip. */}
+      {/* Compact tiles grouped by cost (champion-catalog-tile.tsx); the ability lives in the hover card and the champion page */}
       <div className="space-y-5">
         {[1, 2, 3, 4, 5, 6, 7]
           .map((cost) => ({ cost, champs: list.filter((c) => c.cost === cost) }))
@@ -325,13 +281,11 @@ const ChampionsTab: React.FC = () => {
                     · <Num>{champs.length}</Num> {tx('champions', 'tướng')}
                   </span>
                 </h2>
-                {/* Roster cards, Blitz style (champion-roster-card.tsx): art, role, traits, unlock and ability on
-                    tablets and up, three a row on desktop; phones keep the compact art card, two a row. */}
-                <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+                <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(108px,1fr))] sm:gap-2">
                   {[...champs]
                     .sort((x, y) => locName(x).localeCompare(locName(y), lang))
                     .map((c) => (
-                      <ChampionRosterCard key={c.apiName} champ={c} />
+                      <ChampionCatalogTile key={c.apiName} champ={c} />
                     ))}
                 </div>
               </section>
@@ -372,7 +326,7 @@ const TraitsTab: React.FC = () => {
         placeholder={tx('Search traits or champions', 'Tìm tộc/hệ hoặc tướng')}
         aria-label={tx('Search traits', 'Tìm tộc/hệ')}
       />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="columns-1 sm:columns-2 lg:columns-3 gap-3">
         {traits.map((tr) => (
           <TraitCatalogCard key={tr.apiName} trait={tr} champs={CHAMPS_BY_TRAIT.get(tr.name) || []} />
         ))}
@@ -511,8 +465,7 @@ const WispsTab: React.FC = () => {
 /* ---------------- AUGMENTS TAB ---------------- */
 
 const AugmentsTab: React.FC = () => {
-  const { lang, t, locName, locDesc } = useLanguage();
-  const isEn = lang === 'en';
+  const { t, locName } = useLanguage();
   const [searchInput, setSearch] = useState('');
   const search = useDebouncedSearch(searchInput);
   const [levelFilter, setLevelFilter] = useState<'ALL' | '1' | '2' | '3'>('ALL');
@@ -529,246 +482,81 @@ const AugmentsTab: React.FC = () => {
   const levelLabel = (lv: 1 | 2 | 3) =>
     lv === 3 ? t('aug.level.3') : lv === 2 ? t('aug.level.2') : t('aug.level.1');
 
+  // One section per rarity, highest first; names sort inside so "Băng Trộm II / II+ / II++" sit side by side
+  const sections = ([3, 2, 1] as const)
+    .map((lv) => ({ lv, augs: filtered.filter((a) => a.tierLevel === lv) }))
+    .filter((g) => g.augs.length > 0);
+
   return (
-    <div className={`${CARD} overflow-hidden`}>
-      <div className="px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <ResponsiveTabs<'ALL' | '1' | '2' | '3'>
-            size="sm"
-            value={levelFilter}
-            onChange={setLevelFilter}
-            ariaLabel={tx('Augment level', 'Cấp lõi')}
-            options={[
-              { value: 'ALL', label: tx('All', 'Tất cả') },
-              { value: '1', label: t('aug.level.1') },
-              { value: '2', label: t('aug.level.2') },
-              { value: '3', label: t('aug.level.3') },
-            ]}
-          />
-
-          <TftSelect
-            value={catFilter}
-            onChange={setCatFilter}
-            size="sm"
-            ariaLabel={tx('Filter by category', 'Lọc theo nhóm')}
-            options={[
-              { value: 'ALL', label: tx('Category: all', 'Nhóm: tất cả') },
-              { value: 'Kinh tế', label: tx('Economy', 'Kinh tế') },
-              { value: 'Giao tranh', label: tx('Combat', 'Giao tranh') },
-              { value: 'Trang bị', label: tx('Items', 'Trang bị') },
-              { value: 'Tộc/Hệ', label: tx('Traits', 'Tộc/hệ') },
-            ]}
-          />
-        </div>
-
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
         <TftSearchInput
           value={searchInput}
           onChange={setSearch}
           size="sm"
-          wrapperClassName="w-full sm:w-64"
+          wrapperClassName="w-full sm:w-72"
           placeholder={tx('Search augments', 'Tìm lõi')}
           aria-label={tx('Search augments', 'Tìm lõi')}
         />
-      </div>
-
-      <div className="px-4 pb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-[#9CA3AF]">
-          {/* Every match is listed (no cap): the old ", hiển thị 120 lõi đầu" note was untrue (audit P3-23) */}
+        <ResponsiveTabs<'ALL' | '1' | '2' | '3'>
+          size="sm"
+          value={levelFilter}
+          onChange={setLevelFilter}
+          ariaLabel={tx('Augment level', 'Cấp lõi')}
+          options={[
+            { value: 'ALL', label: tx('All', 'Tất cả') },
+            { value: '3', label: t('aug.level.3') },
+            { value: '2', label: t('aug.level.2') },
+            { value: '1', label: t('aug.level.1') },
+          ]}
+        />
+        <TftSelect
+          value={catFilter}
+          onChange={setCatFilter}
+          size="sm"
+          ariaLabel={tx('Filter by category', 'Lọc theo nhóm')}
+          options={[
+            { value: 'ALL', label: tx('Category: all', 'Nhóm: tất cả') },
+            { value: 'Kinh tế', label: tx('Economy', 'Kinh tế') },
+            { value: 'Giao tranh', label: tx('Combat', 'Giao tranh') },
+            { value: 'Trang bị', label: tx('Items', 'Trang bị') },
+            { value: 'Tộc/Hệ', label: tx('Traits', 'Tộc/hệ') },
+          ]}
+        />
+        {/* Every match is listed (no cap) */}
+        <span className="ml-auto text-[12px] text-[#9CA3AF]">
           <Num className="text-[#F3F4F6]">{filtered.length}</Num> {tx('augments', 'lõi')}
         </span>
       </div>
 
-      <div className="">
-        {filtered.map((aug) => {
-          const catDisp = isEn ? aug.categoryEn || aug.category : aug.category;
-          return (
-            <AugmentTooltipTrigger key={aug.apiName} augmentId={aug.apiName}>
-              <EntityLink
-                kind="augment"
-                id={aug.apiName}
-                className="px-4 py-2.5 hover:bg-[#1D2028] flex items-center justify-between gap-4 cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <img
-                    data-tooltip-hotspot
-                    src={aug.icon}
-                    alt=""
-                    loading="lazy"
-                    className="w-9 h-9 rounded-[6px] bg-[#111318] object-cover shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-baseline gap-x-2 flex-wrap">
-                      <span className="text-[12px] font-semibold text-[#F3F4F6] truncate">
-                        {locName(aug)}
-                      </span>
-                      <span className="text-[11px] text-[#9CA3AF]">
-                        {levelLabel(aug.tierLevel)}
-                        {catDisp ? ` · ${catDisp}` : ''}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#9CA3AF] truncate mt-0.5">{locDesc(aug)}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  {aug.stages && (
-                    <span className="hidden sm:inline text-[11px] font-mono-num text-[#9CA3AF]">
-                      {aug.stages.join(' / ')}
-                    </span>
+      {sections.length === 0 && <p className="text-[13px] text-[#9CA3AF]">{tx('No augment matches.', 'Không có lõi nào khớp.')}</p>}
+      {sections.map(({ lv, augs }) => (
+        <section key={lv} aria-label={levelLabel(lv)}>
+          <h2 className="mb-2.5 text-[18px] font-semibold text-[#F3F4F6]">
+            {levelLabel(lv)} <span className="font-mono-num text-[13px] font-normal text-[#9CA3AF]">{augs.length}</span>
+          </h2>
+          {/* Icon tiles (the MetaTFT augment grid): name in two lines, the stages it shows up at; the text is in the hover card */}
+          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(96px,1fr))] sm:gap-2">
+            {augs.map((aug) => (
+              <AugmentTooltipTrigger key={aug.apiName} augmentId={aug.apiName} className="block h-full">
+                <EntityLink
+                  kind="augment"
+                  id={aug.apiName}
+                  className="group flex h-full flex-col items-center gap-1.5 rounded-[10px] border border-white/[0.07] bg-[#15181F] px-1 pt-2.5 pb-2 sm:px-1.5 sm:pt-3 cursor-pointer transition-colors hover:border-white/[0.18] hover:bg-[#1A1E26]"
+                >
+                  <img data-tooltip-hotspot src={aug.icon} alt="" loading="lazy" className="h-10 w-10 object-contain" />
+                  <span className="flex min-h-[2.5em] w-full items-start justify-center text-center text-[11px] sm:text-[12px] font-semibold leading-[1.25] text-[#E5E7EB] [overflow-wrap:anywhere] group-hover:text-white">
+                    {locName(aug)}
+                  </span>
+                  {aug.stages && aug.stages.length > 0 && (
+                    <span className="mt-auto font-mono-num text-[10.5px] text-[#7C8390]">{aug.stages.join(' · ')}</span>
                   )}
-                </div>
-              </EntityLink>
-            </AugmentTooltipTrigger>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
-
-/* ---------------- UNIVERSE TAB ---------------- */
-
-type UniverseSection = 'portals' | 'regalia' | 'tacticians' | 'arenas' | 'queues';
-
-/** Riot ships some queue names in ALL CAPS ("HƯỚNG DẪN"): show them in sentence case like the rest. */
-function queueLabel(name: string): string {
-  if (name !== name.toLocaleUpperCase('vi')) return name;
-  const lower = name.toLocaleLowerCase('vi');
-  return lower.charAt(0).toLocaleUpperCase('vi') + lower.slice(1);
-}
-
-const UniverseTab: React.FC = () => {
-  const { locName, locDesc, locTierName } = useLanguage();
-  const portalCount = tftData.portals?.length ?? 0;
-  const [section, setSection] = useState<UniverseSection>(portalCount > 0 ? 'portals' : 'regalia');
-
-  const regaliaEntries = Object.entries(tftData.regalia || {});
-  const sectionOptions: TabOption<UniverseSection>[] = [
-    ...(portalCount > 0
-      ? [{ value: 'portals' as const, label: tx('Encounters', 'Kỳ ngộ'), count: portalCount }]
-      : []),
-    { value: 'regalia', label: tx('Rank emblems', 'Huy hiệu rank'), count: regaliaEntries.length },
-    { value: 'tacticians', label: tx('Tacticians', 'Linh thú và chibi'), count: tftData.tacticians?.length ?? 0 },
-    { value: 'arenas', label: tx('Arenas', 'Sàn đấu'), count: tftData.arenas?.length ?? 0 },
-    { value: 'queues', label: tx('Game modes', 'Chế độ chơi'), count: tftData.queues?.length ?? 0 },
-  ];
-
-  return (
-    <div className={`${CARD} overflow-hidden`}>
-      <div className="px-4 pt-3 pb-3 flex flex-wrap items-center justify-between gap-2">
-        <ResponsiveTabs<UniverseSection>
-          size="sm"
-          value={section}
-          onChange={setSection}
-          ariaLabel={tx('Universe sections', 'Mục vũ trụ ĐTCL')}
-          options={sectionOptions}
-        />
-        <span className="text-[11px] text-[#9CA3AF]">
-          {tx('Set {setNumber} collection', 'Bộ sưu tập Mùa {setNumber}', {
-            setNumber: tftData.setNumber,
-          })}
-        </span>
-      </div>
-
-      {section === 'portals' && (
-        <div className="">
-          {(tftData.portals || []).map((p) => (
-            <div key={p.apiName} className="px-4 py-2.5 flex items-center gap-3 hover:bg-[#1D2028]">
-              {p.icon && (
-                <img
-                  src={p.icon}
-                  alt={locName(p)}
-                  loading="lazy"
-                  className="w-8 h-8 rounded-[6px] bg-[#111318] object-cover shrink-0"
-                />
-              )}
-              <div className="min-w-0">
-                <div className="text-[12px] font-semibold text-[#F3F4F6]">{locName(p)}</div>
-                <div className="text-[11px] text-[#9CA3AF]">{locDesc(p)}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {section === 'regalia' && (
-        <div className="px-4 pb-4 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-          {regaliaEntries.map(([tier, url]) => (
-            <div
-              key={tier}
-              className="p-3 rounded-[8px] bg-[#1F222B] flex flex-col items-center gap-2"
-            >
-              <img src={url} alt="" className="w-12 h-12 object-contain" />
-              <span className="text-[12px] font-medium text-[#F3F4F6]">{locTierName(tier)}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {section === 'tacticians' && (
-        <div className="px-4 pb-4 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
-          {(tftData.tacticians || []).map((tact) => (
-            <div
-              key={tact.id}
-              className="p-2.5 rounded-[8px] bg-[#1F222B] flex flex-col items-center gap-1.5 text-center"
-            >
-              <img
-                src={tact.icon}
-                alt=""
-                loading="lazy"
-                className="w-12 h-12 rounded-[6px] object-cover"
-              />
-              <span className="text-[11px] font-medium text-[#D1D5DB] line-clamp-2">
-                {tact.name}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {section === 'arenas' && (
-        <div className="px-4 pb-4 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
-          {(tftData.arenas || []).map((a) => (
-            <div
-              key={a.id}
-              className="p-2.5 rounded-[8px] bg-[#1F222B] flex flex-col items-center gap-1.5 text-center"
-            >
-              <img
-                src={a.icon}
-                alt=""
-                loading="lazy"
-                className="w-16 h-12 rounded-[6px] object-cover"
-              />
-              <span className="text-[11px] font-medium text-[#D1D5DB] line-clamp-2">{a.name}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {section === 'queues' && (
-        <div className="grid gap-[3px] sm:grid-cols-2">
-          {(tftData.queues || []).map((q) => (
-            <div key={q.id} className="px-3 py-2.5 flex items-center gap-3 rounded-[8px] bg-[#15181F]">
-              {q.icon && (
-                <img
-                  src={q.icon}
-                  alt=""
-                  loading="lazy"
-                  onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
-                  className="w-8 h-8 object-contain shrink-0"
-                />
-              )}
-              <span className="flex-1 min-w-0 text-[13px] font-semibold text-[#F3F4F6] truncate">{queueLabel(q.name)}</span>
-              {/* Player-facing tag instead of Riot's internal queue id / type */}
-              {/RANKED/.test(q.queueType) && (
-                <span className="shrink-0 h-5 px-1.5 inline-flex items-center rounded-[5px] bg-[#F5A623]/[0.16] text-[11px] font-semibold text-[#F5C451]">
-                  {tx('Ranked', 'Xếp hạng')}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+                </EntityLink>
+              </AugmentTooltipTrigger>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 };
