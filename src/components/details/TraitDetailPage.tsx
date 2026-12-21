@@ -16,7 +16,7 @@ import { EmptyNote } from './detail-game/empty-note';
 import { GameItemSlot, GameSection, GameTraitHex, TraitBreakpointHex } from './detail-game/game-primitives';
 import { DetailPageHeader } from './detail-game/detail-page-header';
 import { EntityStatsCard } from './detail-game/entity-stats-card';
-import { ChampionRosterCard } from '../database/champion-roster-card';
+import { TraitMembersGrid } from './trait-page/trait-members-grid';
 import { useTrackLiveLoad } from './detail-live-loading';
 import type { DetailPageCommonProps } from './detailTypes';
 import { TraitBreakpointsPanel } from './trait-page/trait-breakpoints-panel';
@@ -208,6 +208,59 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
               </GameSection>
             </div>
           )}
+          {/* Every other trait in a box of fixed height that scrolls on its own (lolchess's picker), two a row:
+              as a plain list the 47 traits made the page far taller than its content (owner 21/12/2026) */}
+          <nav aria-label={tx('All traits', 'Mọi tộc/hệ')} className="order-8 lg:order-none hidden lg:block">
+            <GameSection title={tx('Other traits', 'Tộc/hệ khác')}>
+              <ul className="grid max-h-[300px] grid-cols-2 gap-0.5 overflow-y-auto pr-1 [scrollbar-width:thin]">
+                {allTraits.map((tr) => {
+                  const current = tr.apiName === trait.apiName;
+                  return (
+                    <li key={tr.apiName} className="min-w-0">
+                      <EntityLink
+                        kind="trait"
+                        id={tr.apiName}
+                        aria-current={current ? 'page' : undefined}
+                        className={`flex min-w-0 items-center gap-1.5 rounded-[6px] px-2 py-1 text-[12px] cursor-pointer transition-colors ${
+                          current ? 'bg-white/[0.08] font-semibold text-white' : 'text-[#C3C8D0] hover:bg-white/[0.05] hover:text-white'
+                        }`}
+                      >
+                        {tr.icon ? <img src={tr.icon} alt="" loading="lazy" className="h-3.5 w-3.5 shrink-0 object-contain brightness-125" /> : null}
+                        <span className="truncate">{locName(tr)}</span>
+                      </EntityLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </GameSection>
+          </nav>
+        </aside>
+
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-2.5">
+          {members.length > 0 && (
+            <div className="order-4 lg:order-none anim-rise [--i:2]">
+              <TraitMembersGrid trait={trait} members={members} />
+            </div>
+          )}
+          <div className="order-5 lg:order-none anim-rise [--i:3]">
+            {stats.comps.length > 0 ? (
+              <DetailCompsPanel
+                title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}
+                comps={stats.comps.slice(0, 8).map((c) => c.comp)}
+                meta={(comp) => {
+                  const hit = stats.comps.find((c) => c.comp.id === comp.id);
+                  return hit ? <TraitBreakpointHex count={hit.count} style={hit.style} title={`${hit.count} ${name}`} /> : null;
+                }}
+                onOpenInBuilder={onOpenInBuilder}
+              />
+            ) : (
+              <GameSection title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}>
+                <EmptyNote>
+                  {tx('No comp on the tier list activates {name} yet.', 'Chưa có đội hình nào trong bảng xếp hạng kích hoạt {name}.', { name })}
+                </EmptyNote>
+              </GameSection>
+            )}
+          </div>
           {stats.mates.length > 0 && (
             <div className="order-7 lg:order-none">
               <GameSection title={tx('Often with', 'Hay đi cùng')}>
@@ -229,64 +282,6 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
               </GameSection>
             </div>
           )}
-          {/* Every trait, Blitz's left list: the page's own trait highlighted */}
-          <nav aria-label={tx('All traits', 'Mọi tộc/hệ')} className="order-8 lg:order-none hidden lg:block">
-            <ul className="space-y-0.5">
-              {allTraits.map((tr) => {
-                const current = tr.apiName === trait.apiName;
-                return (
-                  <li key={tr.apiName}>
-                    <EntityLink
-                      kind="trait"
-                      id={tr.apiName}
-                      aria-current={current ? 'page' : undefined}
-                      className={`flex items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-[13px] cursor-pointer transition-colors ${
-                        current ? 'bg-white/[0.07] font-semibold text-white' : 'text-[#C3C8D0] hover:bg-white/[0.04] hover:text-white'
-                      }`}
-                    >
-                      {tr.icon ? <img src={tr.icon} alt="" loading="lazy" className="w-4 h-4 object-contain brightness-125" /> : <span className="w-4" />}
-                      {locName(tr)}
-                    </EntityLink>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </aside>
-
-        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-2.5">
-          {members.length > 0 && (
-            <section className="order-4 lg:order-none anim-rise [--i:2]">
-              <h2 className="text-[16px] font-semibold text-[#F3F4F6]">{tx('{name} champions', 'Tướng {name}', { name })}</h2>
-              <p className="mt-0.5 mb-2.5 text-[12px] text-[#8B919C]">
-                {tx('Every champion with the trait, by cost, with their other traits and ability', 'Mọi tướng thuộc tộc/hệ, xếp theo giá, kèm tộc/hệ khác và kỹ năng')}
-              </p>
-              <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-2 gap-2 sm:gap-3">
-                {members.map((c) => (
-                  <ChampionRosterCard key={c.apiName} champ={c} />
-                ))}
-              </div>
-            </section>
-          )}
-          <div className="order-5 lg:order-none anim-rise [--i:3]">
-            {stats.comps.length > 0 ? (
-              <DetailCompsPanel
-                title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}
-                comps={stats.comps.slice(0, 8).map((c) => c.comp)}
-                meta={(comp) => {
-                  const hit = stats.comps.find((c) => c.comp.id === comp.id);
-                  return hit ? <TraitBreakpointHex count={hit.count} style={hit.style} title={`${hit.count} ${name}`} /> : null;
-                }}
-                onOpenInBuilder={onOpenInBuilder}
-              />
-            ) : (
-              <GameSection title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}>
-                <EmptyNote>
-                  {tx('No comp on the tier list activates {name} yet.', 'Chưa có đội hình nào trong bảng xếp hạng kích hoạt {name}.', { name })}
-                </EmptyNote>
-              </GameSection>
-            )}
-          </div>
         </div>
       </div>
     </div>

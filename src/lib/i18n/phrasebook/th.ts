@@ -2076,4 +2076,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "ยังมีเกมที่แชมเปี้ยนถือ {name} ไม่พอสำหรับเปรียบเทียบ กลับมาดูอีกครั้งเมื่อมีเกมแรงก์มากขึ้น",
   "No comp on the tier list runs {name} as a core item.": "ยังไม่มีคอมพ์ในเทียร์ลิสต์ที่ใช้ {name} เป็นไอเทมหลัก",
   "No comp on the tier list activates {name} yet.": "ยังไม่มีคอมพ์ในเทียร์ลิสต์ที่เปิด {name}",
+  "Other traits": "เทรทอื่น",
 };

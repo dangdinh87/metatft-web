@@ -2076,4 +2076,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "持有 {name} 的英雄對局數仍不足以比較，待更多積分對局後再查看。",
   "No comp on the tier list runs {name} as a core item.": "排行榜中還沒有以 {name} 為核心裝備的陣容。",
   "No comp on the tier list activates {name} yet.": "排行榜中還沒有啟動 {name} 的陣容。",
+  "Other traits": "其他羈絆",
 };

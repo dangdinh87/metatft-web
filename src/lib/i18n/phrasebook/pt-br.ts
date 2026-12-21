@@ -2076,4 +2076,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "Ainda não há partidas suficientes de campeões com {name} para compará-los. Volte após mais partidas ranqueadas.",
   "No comp on the tier list runs {name} as a core item.": "Nenhuma composição da tier list usa {name} como item principal.",
   "No comp on the tier list activates {name} yet.": "Nenhuma composição da tier list ativa {name} ainda.",
+  "Other traits": "Outros traços",
 };

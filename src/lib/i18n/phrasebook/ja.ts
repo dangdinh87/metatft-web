@@ -2076,4 +2076,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "{name}を持つチャンピオンの試合がまだ比較できるほどありません。ランク戦が増えたら再度ご確認ください。",
   "No comp on the tier list runs {name} as a core item.": "ティアリストに{name}をコアアイテムとして使う構成はまだありません。",
   "No comp on the tier list activates {name} yet.": "ティアリストに{name}を発動する構成はまだありません。",
+  "Other traits": "その他の特性",
 };
