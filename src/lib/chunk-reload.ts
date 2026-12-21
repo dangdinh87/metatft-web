@@ -51,3 +51,35 @@ export function reloadOnceForChunkError(): boolean {
   window.location.reload();
   return true;
 }
+
+/**
+ * Chunks warmed ahead of use (idle warm-up, hover, the moment before a tab switch) in flight. While any is, a
+ * `vite:preloadError` is theirs to swallow: a warm-up that hits a chunk gone after a deploy used to reload the
+ * page the reader was on, then leave an uncaught "Failed to fetch dynamically imported module" (22/12/2026). The
+ * page that really renders the chunk still recovers through its ErrorBoundary (one guarded reload).
+ */
+let warming = 0;
+
+export function isWarmingChunks(): boolean {
+  return warming > 0;
+}
+
+/** Load a chunk ahead of use: errors are ignored (the real render reports and recovers them). */
+export function preloadQuietly(load: () => Promise<unknown>): void {
+  warming += 1;
+  let pending: Promise<unknown>;
+  try {
+    pending = load();
+  } catch {
+    warming -= 1;
+    return;
+  }
+  pending.then(
+    () => {
+      warming -= 1;
+    },
+    () => {
+      warming -= 1;
+    }
+  );
+}

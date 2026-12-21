@@ -53,6 +53,7 @@ import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
 import { ShopAccPopup, keepShopAccLastSeen, recordShopAccVisit } from './components/support/shop-acc-banner';
 import { SiteFooter } from './components/seo/SiteFooter';
+import { preloadQuietly } from './lib/chunk-reload';
 import type { DbSubTab } from './components/database/DatabasePage';
 import { scrollBehavior } from './lib/ui/scroll-behavior';
 
@@ -72,8 +73,8 @@ const loadNewsListPage = () => import('./components/articles/NewsListPage');
 const loadArticleDetailPage = () => import('./components/articles/ArticleDetailPage');
 const loadSet19Page = () => import('./components/set19/Set19Page');
 const preloadNewsPages = () => {
-  void loadNewsListPage();
-  void loadArticleDetailPage();
+  preloadQuietly(loadNewsListPage);
+  preloadQuietly(loadArticleDetailPage);
 };
 
 const StatsExplorerPage = lazy(() =>
@@ -106,25 +107,25 @@ const Set19Page = lazy(loadSet19Page);
 function preloadPageChunk(tab: PageTab): void {
   switch (tab) {
     case 'explorer':
-      void loadStatsExplorerPage();
+      preloadQuietly(loadStatsExplorerPage);
       break;
     case 'builder':
-      void loadTeamBuilderPage();
+      preloadQuietly(loadTeamBuilderPage);
       break;
     case 'players':
-      void loadPlayerLookupPage();
+      preloadQuietly(loadPlayerLookupPage);
       break;
     case 'database':
-      void loadDatabasePage();
+      preloadQuietly(loadDatabasePage);
       break;
     case 'tools':
-      void loadRankToolsPage();
+      preloadQuietly(loadRankToolsPage);
       break;
     case 'rollAcademy':
-      void loadRollAcademyPage();
+      preloadQuietly(loadRollAcademyPage);
       break;
     case 'emblemLab':
-      void loadEmblemLabPage();
+      preloadQuietly(loadEmblemLabPage);
       break;
     default:
       break;
@@ -526,12 +527,12 @@ export function App() {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (conn?.saveData || /(^|-)(2g|3g)$/.test(conn?.effectiveType ?? '')) return;
     const warm = () => {
-      void loadStatsExplorerPage();
-      void loadTeamBuilderPage();
-      void loadPlayerLookupPage();
-      void loadDatabasePage();
-      void loadRankToolsPage();
-      void loadEntityDetailRouter();
+      preloadQuietly(loadStatsExplorerPage);
+      preloadQuietly(loadTeamBuilderPage);
+      preloadQuietly(loadPlayerLookupPage);
+      preloadQuietly(loadDatabasePage);
+      preloadQuietly(loadRankToolsPage);
+      preloadQuietly(loadEntityDetailRouter);
     };
     let idleId: number | undefined;
     let timer: number | undefined;
@@ -551,7 +552,7 @@ export function App() {
 
   const handleNavigateDetail = useCallback(
     (nextRoute: DetailRoute) => {
-      void loadEntityDetailRouter();
+      preloadQuietly(loadEntityDetailRouter);
       pushAppUrl({ detail: nextRoute, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false }, { state: { tftDetail: true } });
       setLegalOpen(false);
       setFaqOpen(false);
@@ -766,7 +767,7 @@ export function App() {
   }, [pushAppUrl]);
 
   const handleOpenSet19 = useCallback(() => {
-    void loadSet19Page();
+    preloadQuietly(loadSet19Page);
     pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: true });
     setLegalOpen(false);
     setFaqOpen(false);
@@ -797,7 +798,7 @@ export function App() {
   }, [pushAppUrl]);
 
   const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
-    void loadTeamBuilderPage();
+    preloadQuietly(loadTeamBuilderPage);
     pushAppUrl(
       { tab: 'builder', detail: null, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false },
       { dropParams: ['build', 'title', 'comp'] }
@@ -816,7 +817,7 @@ export function App() {
   }, [pushAppUrl]);
 
   const handleQuickPlayerSearch = useCallback((riotId: string, profileRegion?: string) => {
-    void loadPlayerLookupPage();
+    preloadQuietly(loadPlayerLookupPage);
     const nextRegion =
       profileRegion && isValidRegion(profileRegion)
         ? (profileRegion.toUpperCase() as RegionCode)
@@ -862,7 +863,7 @@ export function App() {
         newsActive={Boolean(newsRoute) && !detailRoute}
         set19Active={set19Open && !detailRoute}
         onOpenSet19={handleOpenSet19}
-        onPreloadSet19={() => void loadSet19Page()}
+        onPreloadSet19={() => preloadQuietly(loadSet19Page)}
         onOpenNews={handleOpenNews}
         onPreloadNews={preloadNewsPages}
         onTabChange={handleTabChange}

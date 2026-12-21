@@ -2,6 +2,7 @@
  * Window events that let any part of the page drive the assistant dock without prop drilling
  * (same pattern as OPEN_DETAIL_EVENT). The dock owns the report modal; the footer link fires this.
  */
+import { preloadQuietly } from '../../lib/chunk-reload';
 export const OPEN_SITE_REPORT_EVENT = 'metatft:open-site-report';
 
 /** Opens the "Report a problem" modal (→ Telegram) for the current page. */
@@ -20,5 +21,5 @@ export function openAssistant(draft?: string): void {
 
 /** Warms the assistant panel chunk (palette hover/focus), so opening it has no wait. */
 export function preloadAssistantPanel(): void {
-  void import('./AssistantChatPanel');
+  preloadQuietly(() => import('./AssistantChatPanel'));
 }

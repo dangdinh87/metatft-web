@@ -38,7 +38,7 @@ import { readVisitorCountry } from './lib/geo/visitor-geo';
 import { ipLocaleRedirectUrl } from './lib/geo/ip-locale-redirect';
 import { setActiveSetCommitRenderer } from './data/set-registry';
 import { useActiveSetNumber } from './lib/sets/use-active-set';
-import { reloadOnceForChunkError } from './lib/chunk-reload';
+import { isWarmingChunks, reloadOnceForChunkError } from './lib/chunk-reload';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 installNativeTitleHints();
@@ -46,6 +46,9 @@ installNativeTitleHints();
 // After a deploy the hashed chunks of the previous build are gone: a tab opened before it fails
 // to lazy-load a page. Reload once (guarded, see lib/chunk-reload.ts) to pick up the new build.
 window.addEventListener('vite:preloadError', (event) => {
+  // A warm-up's failure (preloadQuietly) must not reload the page being read; the page that renders the
+  // chunk recovers through its ErrorBoundary
+  if (isWarmingChunks()) return;
   if (reloadOnceForChunkError()) event.preventDefault();
 });
 

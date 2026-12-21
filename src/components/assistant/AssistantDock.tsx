@@ -22,11 +22,12 @@ import { OPEN_ASSISTANT_EVENT, OPEN_SITE_REPORT_EVENT } from './assistant-events
 import type { ReportTarget } from './ReportToTelegramModal';
 import { CommunityInviteBubble, useCommunityInvite } from './community-invite-bubble';
 import { PatchUpdateBubble, usePatchUpdateBubble } from './patch-update-bubble';
+import { preloadQuietly } from '../../lib/chunk-reload';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
 
-const preloadPanel = () => void import('./AssistantChatPanel');
+const preloadPanel = () => preloadQuietly(() => import('./AssistantChatPanel'));
 
 /** `region`: the stats server the reader is viewing, so Choncc quotes the same numbers the page shows. */
 export function AssistantDock({ region }: { region: StatsRegion }) {
