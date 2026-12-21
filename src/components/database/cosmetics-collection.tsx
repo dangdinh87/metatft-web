@@ -14,7 +14,7 @@ import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSelect } from '../primitives/TftSelect';
 import { CosmeticDetailDialog } from './cosmetic-detail-dialog';
 import { RARITIES, RarityGem, isRarity, type Rarity } from './collection-ui';
-import { KIND_LABEL, loadCosmetics, resetCosmeticsLoad, sinceLabel, yearOf, type CollectionKind, type CosmeticEntry, type CosmeticsData, type Kind } from './cosmetics-data';
+import { KIND_LABEL, NAME_KEY, loadCosmeticNames, loadCosmetics, resetCosmeticsLoad, sinceLabel, yearOf, type CollectionKind, type CosmeticEntry, type CosmeticNames, type CosmeticsData, type Kind } from './cosmetics-data';
 
 const PAGE = 48;
 
@@ -39,9 +39,19 @@ const ART: Record<CollectionKind, { aspect: string; position: string; min: numbe
 };
 
 export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which }) => {
-  const { lang } = useLanguage();
+  const { lang, locale } = useLanguage();
   const vi = lang === 'vi';
   const [data, setData] = useState<CosmeticsData | null>(null);
+  // Other site languages: Riot's names for that locale replace the English ones (cosmetics-i18n/{locale}.json)
+  const [names, setNames] = useState<CosmeticNames | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setNames(null);
+    loadCosmeticNames(locale).then((n) => alive && setNames(n), () => {});
+    return () => {
+      alive = false;
+    };
+  }, [locale]);
   const [failed, setFailed] = useState(false);
   const [kind, setKind] = useState<'ALL' | Kind>('ALL');
   const [rarity, setRarity] = useState<'ALL' | Rarity>('ALL');
@@ -68,7 +78,16 @@ export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which
   // A new filter starts from the first page
   useEffect(() => setShown(PAGE), [kind, rarity, year, search, which]);
 
-  const all = useMemo(() => data?.[which] ?? [], [data, which]);
+  const all = useMemo(() => {
+    const list = data?.[which] ?? [];
+    const local = names?.[NAME_KEY[which]];
+    if (!local) return list;
+    // The page reads nameEn / descEn / seriesEn outside Vietnamese: put the locale's text there
+    return list.map((e) => {
+      const row = local[e.id];
+      return row ? { ...e, nameEn: row[0], descEn: row[1] || e.descEn, seriesEn: row[2] || e.seriesEn } : e;
+    });
+  }, [data, which, names]);
   const list = useMemo(() => {
     const kept = all.filter(
       (e) => (kind === 'ALL' || e.kind === kind) && (rarity === 'ALL' || e.rarity === rarity) && (year === 'ALL' || yearOf(e.since) === year)

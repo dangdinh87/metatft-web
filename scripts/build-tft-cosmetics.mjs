@@ -17,6 +17,10 @@
  * skin of an old species (Pengu Lisa, 6073) sorted as ancient. Items already in 13.1 (Jan 2023) are "before 2023".
  * IsWIP is ignored: Riot sets it on long-sold items (Jinx Chibi), filtering on it dropped 452 real tacticians.
  * A Little Legend's three star levels are three items with one name: merged, with each level's picture.
+ *
+ * Other site languages: src/data/cosmetics-i18n/{locale}.json, Riot's own names and descriptions per item
+ * (CommunityDragon per-locale client data, Data Dragon for the items only it has), loaded by the page for that
+ * locale only, so /universe reads in ko, ja, zh-tw, th, id, pt-br and es like the rest of those pages.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -268,6 +272,53 @@ let booms = [...boomGroups.values()].map((g) => {
   };
 });
 booms = sortRelease(await markPlaceholderArt(sortRelease(booms)));
+
+/* ---------- other languages ---------- */
+
+/** Site locale → CommunityDragon / Data Dragon locale (Spanish follows the Latin American client, as the set data does) */
+const LOCALES = {
+  ko: { cd: 'ko_kr', dd: 'ko_KR', set: (n) => `시즌 ${n}` },
+  ja: { cd: 'ja_jp', dd: 'ja_JP', set: (n) => `セット${n}` },
+  'zh-tw': { cd: 'zh_tw', dd: 'zh_TW', set: (n) => `第${n}季` },
+  th: { cd: 'th_th', dd: 'th_TH', set: (n) => `เซ็ต ${n}` },
+  id: { cd: 'id_id', dd: 'id_ID', set: (n) => `Set ${n}` },
+  'pt-br': { cd: 'pt_br', dd: 'pt_BR', set: (n) => `Set ${n}` },
+  es: { cd: 'es_mx', dd: 'es_MX', set: (n) => `Set ${n}` },
+};
+const I18N_DIR = path.resolve('src/data/cosmetics-i18n');
+fs.mkdirSync(I18N_DIR, { recursive: true });
+const ddTry = (loc, file) => getJson(`${DD}/cdn/${ddVer}/data/${loc}/${file}.json`).then((j) => byId(Object.values(j.data))).catch(() => new Map());
+for (const [locale, cfg] of Object.entries(LOCALES)) {
+  const [comp, map, boom, ddT, ddA] = await Promise.all([
+    getJson(`${CD}/${cfg.cd}/v1/companions.json`),
+    getJson(`${CD}/${cfg.cd}/v1/tftmapskins.json`),
+    getJson(`${CD}/${cfg.cd}/v1/tftdamageskins.json`),
+    ddTry(cfg.dd, 'tft-tactician'),
+    ddTry(cfg.dd, 'tft-arena'),
+  ]);
+  const cdBy = (list) => new Map(list.map((e) => [e.itemId, e]));
+  const [cdComp, cdMap, cdBoom] = [cdBy(comp), cdBy(map), cdBy(boom)];
+  const series = (name) => {
+    const m = /^tft_mapskins_group_name_set(\d+)$/i.exec(name || '');
+    return m ? cfg.set(m[1]) : name || '';
+  };
+  /** id → [name, description(, series)]; items the locale has no name for keep the English one on the page */
+  const pick = (list, cd, dd, withSeries) => {
+    const out = {};
+    for (const e of list) {
+      const c = cd.get(e.id);
+      const name = c?.name || dd?.get(e.id)?.name;
+      if (!name) continue;
+      const row = [name, c?.description || ''];
+      if (withSeries) row.push(series(c?.groupName));
+      out[e.id] = row;
+    }
+    return out;
+  };
+  const data = { t: pick(tacticians, cdComp, ddT, false), a: pick(arenas, cdMap, ddA, true), b: pick(booms, cdBoom, null, false) };
+  fs.writeFileSync(path.join(I18N_DIR, `${locale}.json`), `${JSON.stringify(data)}\n`);
+  console.log(`cosmetics-i18n/${locale}.json: ${Object.keys(data.t).length} tacticians, ${Object.keys(data.a).length} arenas, ${Object.keys(data.b).length} booms`);
+}
 
 const lines = (list) => list.map((e) => `  ${JSON.stringify(e)}`).join(',\n');
 fs.writeFileSync(

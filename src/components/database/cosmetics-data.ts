@@ -35,6 +35,19 @@ export interface CosmeticsData {
 /** One import for every mount: the chunk is fetched once per page load */
 let loading: Promise<CosmeticsData> | null = null;
 export const loadCosmetics = () => (loading ??= import('../../data/tft-cosmetics.json').then((m) => m.default as CosmeticsData));
+/** Riot's names in the other site languages: id → [name, description(, arena series)] per collection */
+export type CosmeticNames = Record<'t' | 'a' | 'b', Record<string, [string, string, string?]>>;
+const NAME_FILES = import.meta.glob<{ default: CosmeticNames }>('../../data/cosmetics-i18n/*.json');
+const namesLoading = new Map<string, Promise<CosmeticNames | null>>();
+/** The locale's names (ko, ja, zh-tw, th, id, pt-br, es); null for vi / en, which the main file carries */
+export function loadCosmeticNames(locale: string): Promise<CosmeticNames | null> {
+  const load = NAME_FILES[`../../data/cosmetics-i18n/${locale}.json`];
+  if (!load) return Promise.resolve(null);
+  if (!namesLoading.has(locale)) namesLoading.set(locale, load().then((m) => m.default, () => (namesLoading.delete(locale), null)));
+  return namesLoading.get(locale)!;
+}
+export const NAME_KEY: Record<CollectionKind, 't' | 'a' | 'b'> = { tacticians: 't', arenas: 'a', booms: 'b' };
+
 /** After a failed load, let the next mount try again */
 export const resetCosmeticsLoad = () => {
   loading = null;

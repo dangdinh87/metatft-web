@@ -198,6 +198,19 @@ test('trait descriptions are prose, not the raw "(1) …" breakpoint dump', () =
   }
 });
 
+test('/universe is indexed and listed in every site language (Riot names per locale in cosmetics-i18n)', () => {
+  for (const lang of SITE_LANGS) {
+    if (!buildLocaleSitemapXml(origin, lang)) continue; // a locale with no sitemap is not indexable at all
+    const pathname = buildSitePath({ lang, tab: 'database', detail: null, hub: 'universe' }).pathname;
+    const seo = buildPageSeo({ pathname, origin });
+    assert.match(seo.robots, /^index/, `${lang} /universe robots`);
+    assert.ok(buildLocaleSitemapXml(origin, lang)!.includes(`<loc>${origin}${pathname}</loc>`), `${lang} sitemap lists ${pathname}`);
+    if (lang !== 'vi' && lang !== 'en') {
+      assert.ok(readFileSync(`src/data/cosmetics-i18n/${lang}.json`, 'utf8').length > 1000, `${lang} has Riot names for the collection`);
+    }
+  }
+});
+
 test('builder / tools / players hub are indexable in VI and EN only', () => {
   for (const tab of ['builder', 'tools', 'players'] as const) {
     for (const lang of ['ko', 'ja', 'es'] as const) {
