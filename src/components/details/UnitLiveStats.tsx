@@ -9,7 +9,6 @@ import { ItemTooltipTrigger } from '../common/TftTooltip';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { deltaColor, placeColor, SectionHead } from './detail-ui';
-import { GameSection } from './detail-game/game-primitives';
 
 /**
  * Live champion numbers from stored ranked boards: which items and 3-item builds the champion
@@ -140,18 +139,28 @@ export const UnitLiveItems: React.FC<{ data: UnitItemInsight; unitName: string }
   );
 };
 
-export const UnitPatchTrendBlock: React.FC<{ trend: UnitPatchTrend; unitName?: string }> = ({ trend }) => {
+export const UnitPatchTrendBlock: React.FC<{ trend: UnitPatchTrend; unitName: string }> = ({ trend, unitName }) => {
+  const { lang } = useLanguage();
   const last = trend.points[trend.points.length - 1];
   const before = trend.points[trend.points.length - 2];
   const delta = Number((last.avgPlace - before.avgPlace).toFixed(2));
 
   return (
-    <GameSection title={tx('Average place by patch', 'Hạng TB qua các bản cập nhật')} right={tx('ranked games', 'trận xếp hạng')}>
-      <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
+    <section className="py-4 first:pt-0">
+      <SectionHead
+        lang={lang}
+        title={tx('Average place by patch', 'Hạng TB qua các bản cập nhật')}
+        sub={tx(
+          '{name} across recent patches, from ranked games.',
+          '{name} ở các bản gần đây, tính từ ván xếp hạng.',
+          { name: unitName }
+        )}
+      />
+      <div className="mt-3 flex flex-wrap items-end gap-x-7 gap-y-3">
         {trend.points.map((p) => (
           <div key={p.patch}>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#A09B8C]">{tx('Patch {p}', 'Bản {p}', { p: p.patch })}</div>
-            <div className="mt-0.5 font-display-num text-[20px] font-semibold" style={{ color: placeColor(p.avgPlace) }}>
+            <div className="text-[11px] text-[#8B919C]">{tx('Patch {p}', 'Bản {p}', { p: p.patch })}</div>
+            <div className="mt-1 font-mono-num text-[15px] font-semibold" style={{ color: placeColor(p.avgPlace) }}>
               {p.avgPlace.toFixed(2)}
             </div>
           </div>
@@ -163,6 +172,6 @@ export const UnitPatchTrendBlock: React.FC<{ trend: UnitPatchTrend; unitName?: s
           <span className="text-[#8B919C]">{tx('vs patch {p}', 'so với bản {p}', { p: before.patch })}</span>
         </div>
       </div>
-    </GameSection>
+    </section>
   );
 };

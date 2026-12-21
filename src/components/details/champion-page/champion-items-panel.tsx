@@ -18,8 +18,11 @@ import { tx } from '../../../lib/i18n/tx';
 import type { UnitBuildStat, UnitItemInsight, UnitItemStat } from '../../../lib/stats/insights-types';
 import type { Champion } from '../../../types/tft';
 import { EntityLink } from '../../common/EntityLink';
+import { ItemIcon } from '../../common/ItemIcon';
+import { ItemTooltipTrigger } from '../../common/TftTooltip';
 import { PlaceDelta } from '../../primitives/PlaceDelta';
-import { GameItemSlot, GameSection, GameTabs } from '../detail-game/game-primitives';
+import { TftSegmented } from '../../primitives/TftSegmented';
+import { GameSection } from '../detail-game/game-primitives';
 
 const BUILDS_SHOWN = 5;
 const ITEMS_SHOWN = 10;
@@ -28,26 +31,24 @@ const FLAT = 0.05;
 
 type ItemSort = 'popular' | 'best';
 
+const ItemLink: React.FC<{ id: string; size?: 'sm' | 'md' }> = ({ id, size = 'md' }) =>
+  itemById.has(id) ? (
+    <ItemTooltipTrigger itemId={id}>
+      <EntityLink kind="item" id={id} className="inline-flex shrink-0">
+        <ItemIcon itemId={id} size={size} showTooltip={false} className="cursor-pointer" />
+      </EntityLink>
+    </ItemTooltipTrigger>
+  ) : null;
+
 const deltaStyle = (d: number) => ({ color: Math.abs(d) < FLAT ? '#9CA3AF' : getDeltaTextColor(d) });
 
 /** Avg place · change · pick, one fixed grid so rows line up */
-const NUM_COLS = 'grid grid-cols-[44px_54px_56px] gap-x-1.5 sm:grid-cols-[66px_90px_66px] sm:gap-x-0 items-center text-right';
+const NUM_COLS = 'grid grid-cols-[50px_66px_50px] sm:grid-cols-[60px_72px_60px] items-center text-right';
 
 const NumHead: React.FC<{ adjusted: boolean }> = ({ adjusted }) => (
-  <span className={`${NUM_COLS} text-[10.5px] font-semibold uppercase tracking-[0.03em] text-[#A09B8C] whitespace-nowrap`}>
-    {/* Phones: the short labels, three uppercase headers don't fit 170px */}
-    <span>
-      <span className="sm:hidden">{tx('Avg', 'Hạng')}</span>
-      <span className="hidden sm:inline">{tx('Avg place', 'Hạng TB')}</span>
-    </span>
-    <span>
-      {adjusted ? (
-        <>
-          <span className="sm:hidden">{tx('Change', 'Chênh')}</span>
-          <span className="hidden sm:inline">{tx('Placement change', 'Chênh lệch')}</span>
-        </>
-      ) : null}
-    </span>
+  <span className={`${NUM_COLS} text-[11px] text-[#8B919C] whitespace-nowrap`}>
+    <span>{tx('Avg', 'Hạng TB')}</span>
+    <span>{adjusted ? tx('Change', 'Chênh lệch') : ''}</span>
     <span>{tx('Pick', 'TL chọn')}</span>
   </span>
 );
@@ -55,7 +56,7 @@ const NumHead: React.FC<{ adjusted: boolean }> = ({ adjusted }) => (
 const NumCells: React.FC<{ s: UnitItemStat | UnitBuildStat; adjusted: boolean }> = ({ s, adjusted }) => (
   <span className={NUM_COLS}>
     {/* Neutral: on a winning champion every avg place sits in the green of the 4.5 scale; the change carries the colour */}
-    <span className="font-display-num text-[16px] font-semibold text-[#F0E6D2]">{s.avgPlace.toFixed(2)}</span>
+    <span className="font-mono-num text-[14px] font-semibold text-[#F3F4F6]">{s.avgPlace.toFixed(2)}</span>
     <span className="text-[13px] font-semibold" style={adjusted ? deltaStyle(s.placeDelta) : undefined}>
       {adjusted ? <PlaceDelta delta={s.placeDelta} threshold={FLAT} /> : null}
     </span>
@@ -63,9 +64,7 @@ const NumCells: React.FC<{ s: UnitItemStat | UnitBuildStat; adjusted: boolean }>
   </span>
 );
 
-const ROW = 'game-row flex items-center gap-3 px-2.5 py-1.5';
-/** Sub-heading inside the panel: cream small caps */
-const SUB = 'text-[12px] font-semibold uppercase tracking-[0.06em] text-[#C8AA6E]';
+const ROW = 'flex items-center gap-3 rounded-[8px] px-2.5 py-2 hover:bg-white/[0.03] transition-colors';
 
 export const ChampionItemsPanel: React.FC<{
   champ: Champion;
@@ -101,7 +100,7 @@ export const ChampionItemsPanel: React.FC<{
       <GameSection title={tx('Items', 'Trang bị')}>
         <div className="space-y-2" aria-busy="true">
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="h-11 rounded-[4px] bg-[#C8AA6E]/[0.04] animate-pulse" />
+            <div key={i} className="h-11 rounded-[8px] bg-white/[0.03] animate-pulse" />
           ))}
         </div>
       </GameSection>
@@ -121,23 +120,12 @@ export const ChampionItemsPanel: React.FC<{
   return (
     <GameSection
       title={tx('Items', 'Trang bị')}
-      right={
-        adjusted ? (
-          <span className="hidden sm:inline">
-            {tx('change: vs {name} holding as many items', 'chênh lệch: so với {name} cầm cùng số món', { name })}
-          </span>
-        ) : undefined
-      }
+      right={adjusted ? tx('change: vs {name} holding as many items', 'chênh lệch: so với {name} cầm cùng số món', { name }) : undefined}
     >
-      {adjusted && (
-        <p className="sm:hidden -mt-1.5 mb-2.5 text-[12px] text-[#A09B8C]">
-          {tx('change: vs {name} holding as many items', 'chênh lệch: so với {name} cầm cùng số món', { name })}
-        </p>
-      )}
       {combos.length > 0 && (
         <div>
           <div className="flex items-center gap-3 px-2.5 pb-1">
-            <h3 className={`min-w-0 flex-1 ${SUB}`}>
+            <h3 className="min-w-0 flex-1 text-[13px] font-semibold text-[#E5E7EB]">
               {pairs ? tx('Item pairs players run', 'Cặp đồ hay đi cùng') : tx('Builds players run', 'Bộ đồ hay dùng')}
             </h3>
             <NumHead adjusted={adjusted} />
@@ -148,7 +136,7 @@ export const ChampionItemsPanel: React.FC<{
                 <span className="flex min-w-0 flex-1 items-center gap-2.5">
                   <span className="flex shrink-0 items-center gap-1">
                     {b.items.map((id, k) => (
-                      <GameItemSlot key={`${id}-${k}`} itemId={id} size={34} />
+                      <ItemLink key={`${id}-${k}`} id={id} />
                     ))}
                   </span>
                   <span className="hidden sm:block min-w-0 truncate text-[12px] text-[#9CA3AF]">
@@ -163,10 +151,11 @@ export const ChampionItemsPanel: React.FC<{
       )}
 
       {items.length > 0 && (
-        <div className={combos.length > 0 ? 'mt-4 border-t border-[#C8AA6E]/[0.12] pt-3' : ''}>
+        <div className={combos.length > 0 ? 'mt-4' : ''}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-2.5 pb-1">
-            <h3 className={SUB}>{tx('Single items', 'Từng món')}</h3>
-            <GameTabs<ItemSort>
+            <h3 className="text-[13px] font-semibold text-[#E5E7EB]">{tx('Single items', 'Từng món')}</h3>
+            <TftSegmented<ItemSort>
+              size="sm"
               ariaLabel={tx('Sort items', 'Xếp món')}
               value={sort}
               onChange={setSort}
@@ -185,8 +174,8 @@ export const ChampionItemsPanel: React.FC<{
               return (
                 <li key={it.id} className={ROW}>
                   <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <GameItemSlot itemId={it.id} size={30} />
-                    <EntityLink kind="item" id={it.id} className="truncate text-[13px] font-medium text-[#E5E7EB] hover:text-[#F0E6D2] cursor-pointer">
+                    <ItemLink id={it.id} size="sm" />
+                    <EntityLink kind="item" id={it.id} className="truncate text-[13px] text-[#E5E7EB] hover:text-white cursor-pointer">
                       {locName(item)}
                     </EntityLink>
                   </span>

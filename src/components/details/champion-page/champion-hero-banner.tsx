@@ -5,7 +5,7 @@
  * items players do build are the page's items panel.
  */
 import React from 'react';
-import { costFillStyle, getCostFill, traitByName } from '../../../data/gameData';
+import { costFillStyle, traitByName } from '../../../data/gameData';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
 import type { Champion, EntityStatRow, StatsRegion, Trait } from '../../../types/tft';
@@ -46,10 +46,8 @@ const InspectCard: React.FC<{ champ: Champion }> = ({ champ }) => {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(0deg,#121822_0%,rgba(18,24,34,0.75)_30%,rgba(18,24,34,0)_70%)]"
+          className="absolute inset-0 bg-[linear-gradient(0deg,#15181F_0%,rgba(21,24,31,0.75)_30%,rgba(21,24,31,0)_70%)]"
         />
-        {/* The shop card's rarity edge: a line in the cost colour along the bottom of the art */}
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px]" style={{ background: getCostFill(champ.cost) }} />
         <span
           className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 font-display-num text-[13px] font-bold"
           style={costFillStyle(champ.cost)}
@@ -59,7 +57,7 @@ const InspectCard: React.FC<{ champ: Champion }> = ({ champ }) => {
           {champ.cost}
         </span>
         <div className="absolute left-3.5 right-3.5 bottom-2.5">
-          <h1 className="font-tft-display text-[28px] leading-none uppercase tracking-[0.04em] text-[#F0E6D2] [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">
+          <h1 className="font-tft-display text-[26px] leading-none uppercase tracking-[0.03em] text-[#F3F4F6] [text-shadow:0_1px_6px_rgba(0,0,0,0.8)]">
             {locName(champ)}
           </h1>
           <div className="mt-1 text-[12px] font-semibold text-[#5EEAD4]">{locRole(champ)}</div>
@@ -74,7 +72,7 @@ const InspectCard: React.FC<{ champ: Champion }> = ({ champ }) => {
                 <EntityLink
                   kind="trait"
                   id={t.apiName}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[3px] bg-[linear-gradient(180deg,#1B2430,#131A23)] shadow-[inset_0_0_0_1px_rgba(200,170,110,0.22)] pl-1 pr-2.5 text-[13px] font-semibold text-[#F0E6D2] hover:shadow-[inset_0_0_0_1px_rgba(200,170,110,0.55)] transition-shadow cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[#1B1F27] pl-1 pr-2.5 text-[13px] font-medium text-[#F3F4F6] hover:bg-[#232833] cursor-pointer"
                 >
                   <GameTraitHex icon={t.icon} style={traitTopStyle(t)} />
                   {locName(t)}
@@ -93,7 +91,7 @@ export const ChampionHeroBanner: React.FC<{
   unitRow: EntityStatRow | null;
   region: StatsRegion;
 }> = ({ champ, unitRow, region }) => (
-  <section className="grid grid-cols-1 md:grid-cols-[400px_minmax(0,1fr)] game-panel overflow-hidden">
+  <section className="grid grid-cols-1 md:grid-cols-[400px_minmax(0,1fr)] overflow-hidden rounded-[12px] bg-[#15181F]">
     <InspectCard champ={champ} />
     <DetailPerformancePanel row={unitRow} region={region} />
   </section>

@@ -2057,6 +2057,4 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "Estrellas y objetos",
   "games · avg": "partidas · media",
   "{n} items": "{n} objetos",
-  "ranked games": "partidas clasificatorias",
-  "Placement change": "Cambio de puesto",
 };

@@ -2057,6 +2057,4 @@ export const PHRASEBOOK: Record<string, string> = {
   "Stars and items": "星級與裝備數",
   "games · avg": "對局比例 · 平均名次",
   "{n} items": "{n}件裝備",
-  "ranked games": "排位對局",
-  "Placement change": "名次變化",
 };

@@ -112,7 +112,6 @@ export const ChampionDetailView: React.FC<DetailPageCommonProps> = ({ id, region
           <ChampionSpreadPanel stars={liveItems?.stars} itemCounts={liveItems?.itemCounts} />
           {champ.unlockCondition && (
             <UnlockConditionCallout
-              className="rounded-[4px] shadow-[inset_0_0_0_1px_rgba(200,170,110,0.35)]"
               label={tx('How to unlock', 'Cách mở khóa')}
               text={lang === 'vi' ? champ.unlockCondition : champ.unlockConditionEn || champ.unlockCondition}
             />

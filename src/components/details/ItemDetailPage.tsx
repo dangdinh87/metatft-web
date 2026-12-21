@@ -220,7 +220,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
       </div>
 
       {/* Item card | performance */}
-      <section className="anim-rise grid grid-cols-1 md:grid-cols-[400px_minmax(0,1fr)] game-panel overflow-hidden">
+      <section className="anim-rise grid grid-cols-1 md:grid-cols-[400px_minmax(0,1fr)] overflow-hidden rounded-[12px] bg-[#15181F]">
         <div className="relative flex min-h-[210px] flex-col gap-2.5 overflow-hidden p-3.5">
           <img aria-hidden="true" src={item.icon} alt="" className="pointer-events-none absolute -right-10 -top-8 w-[260px] h-[260px] object-cover opacity-20 blur-[28px] saturate-[1.2]" />
           <div className="relative flex items-center gap-3">

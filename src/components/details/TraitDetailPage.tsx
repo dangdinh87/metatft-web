@@ -180,7 +180,7 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
       </div>
 
       {/* Trait card | performance */}
-      <section className="anim-rise grid grid-cols-1 md:grid-cols-[400px_minmax(0,1fr)] game-panel overflow-hidden">
+      <section className="anim-rise grid grid-cols-1 md:grid-cols-[400px_minmax(0,1fr)] overflow-hidden rounded-[12px] bg-[#15181F]">
         <div className="flex min-h-[210px] flex-col gap-2.5 p-3.5">
           <div className="flex items-center gap-3">
             <GameTraitHex icon={trait.icon} style={topStyle} size={56} />
