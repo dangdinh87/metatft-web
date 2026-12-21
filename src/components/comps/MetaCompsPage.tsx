@@ -85,6 +85,7 @@ import type { RankFilter } from '../Navbar';
 import { compCoreRoles } from './ItemBagOptimizer';
 import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
 import { ItemMultiSelect } from './item-multi-select';
+import { MobileSheet, SheetStagger } from '../common/mobile-sheet';
 import { compItemUsage, itemPoolCounts, rankCompItemFits, ITEM_FIT_ORDER, type CompItemFit } from './comp-item-signals';
 import { isStaleBuild, staleViewFallbackRank } from './stale-tier-build';
 import { TraitMultiSelect } from './trait-multi-select';
@@ -821,6 +822,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   }, [orderedComps, visibleIds]);
   const visibleIndex = useMemo(() => new Map(filteredComps.map((c, i) => [c.id, i])), [filteredComps]);
 
+  // Phones: the filter row is one "Bộ lọc" button; this many of the sheet's comp filters are set (region/rank aside)
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const sheetFilterCount = (archetype !== 'ALL' ? 1 : 0) + (traitFilter.length > 0 ? 1 : 0) + (itemPicks.length > 0 ? 1 : 0);
+
   const resetAllFilters = useCallback(() => {
     inListTransition(() => {
       setSearch('');
@@ -1156,6 +1161,141 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     );
   }
 
+  // The filter controls, rendered inline from sm up and stacked full width in the phone filter sheet
+  const renderFilters = (full: boolean) => {
+    const fullCls = full ? 'w-full' : undefined;
+    return (
+      <>
+      {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" className={fullCls} />}
+
+      {onRankFilterChange && (
+        <RankFilterSelect
+          value={rankFilter}
+          onChange={onRankFilterChange}
+          size="sm"
+          className={fullCls}
+          disabled={rankFilterDisabled}
+          maxLevel={syncStatus?.topRankLevel}
+          staleRanks={staleRanks}
+        />
+      )}
+
+      {/* No tier filter: the list is sorted by tier already, so S / A / B read top to bottom */}
+      <TftSelect<ArchetypeFilter>
+        ariaLabel={tx('Playstyle', 'Lối chơi')}
+        prefix={tx('Playstyle', 'Lối chơi')}
+        value={archetype}
+        onChange={changeArchetype}
+        size="sm"
+        className={fullCls}
+        menuMinWidth={210}
+        options={playstyleFilterOptions(
+          {
+            ALL: listedComps.length,
+            FAST: listedComps.filter((c) => c.playstyle === 'Fast 8' || c.playstyle === 'Fast 9').length,
+            REROLL: listedComps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
+            HERO: listedComps.filter((c) => compHeroAugment(c.units) !== null).length,
+            EMBLEM: listedComps.filter(compRequiresEmblem).length,
+            EASY: listedComps.filter((c) => c.difficulty === 'Dễ').length,
+            // Bài dị have their own page (/bai-di) now: no filter option here
+            OFFBEAT: 0,
+          },
+          {
+            ALL: tx('All playstyles', 'Mọi lối chơi'),
+            FAST: t('comps.filter.fast'),
+            REROLL: t('comps.filter.reroll'),
+            HERO: tx('Hero Augment', 'Lõi Anh Hùng'),
+            EMBLEM: t('comps.filter.emblem'),
+            EASY: t('comps.filter.easy'),
+            OFFBEAT: tx('Offbeat comps', 'Bài dị'),
+          }
+        )}
+      />
+
+      <TraitMultiSelect
+        traits={tftData.traits}
+        value={traitFilter}
+        onChange={changeTraitFilter}
+        pool={traitPool}
+        usage={traitUsage}
+        className={fullCls}
+      />
+
+      <ItemMultiSelect value={itemPicks} onChange={changeItemPicks} usage={itemUsageCounts} className={fullCls} />
+      </>
+    );
+  };
+  const renderSort = (full: boolean) => (
+    <>
+    {/* "Xếp theo: Bậc" on the trigger itself at every width (the loose "Bậc" beside "Bậc: Tất cả" read as a filter) */}
+    <TftSelect<SortKey>
+      ariaLabel={tx('Sort by', 'Xếp theo')}
+      prefix={tx('Sort', 'Xếp theo')}
+      value={effectiveSort}
+      onChange={(next) =>
+        inListTransition(() => {
+          setSortBy(next);
+          setReversedSort(null);
+        })
+      }
+      size="sm"
+      className={full ? 'flex-1 min-w-0' : undefined}
+      menuMinWidth={190}
+      options={[
+        ...(itemPicks.length > 0
+          ? [{
+              value: 'itemFit' as const,
+              label: tx('Item fit', 'Hợp đồ'),
+              textLabel: tx('Fits your items', 'Hợp đồ đang có'),
+              menuLabel: tx('Fits your items', 'Hợp đồ đang có'),
+            }]
+          : []),
+        ...(traitFilter.length >= 2
+          ? [{
+              value: 'traitFit' as const,
+              label: tx('Trait fit', 'Hợp tộc/hệ'),
+              textLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
+              menuLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
+            }]
+          : []),
+        // One avg-place sort, the default (owner 14/12/2026: "mặc định xếp theo hạng TB", then "bậc và hạng
+        // trung bình đang giống nhau": letters come from the avg place, so a 'Bậc' sort was the same list)
+        { value: 'avgPlace', label: t('comps.sort.avgPlace') },
+        { value: 'top4Rate', label: t('comps.sort.top4Rate') },
+        { value: 'winRate', label: t('comps.sort.winRate') },
+        { value: 'pickRate', label: t('comps.sort.pickRate') },
+        ...(hasPatchTrend
+          ? [{
+              value: 'trend' as const,
+              // Short on the trigger so the filter row stays on one line; full wording in the menu
+              label: tx('Patch change', 'Biến động'),
+              textLabel: tx('Change vs last patch', 'Biến động so với bản trước'),
+              menuLabel: tx('Change vs last patch', 'Biến động so với bản trước'),
+            }]
+          : []),
+      ]}
+    />
+    {/* Every column, tier included, reads both ways (owner 12/12/2026: "bậc cũng có sort chứ") */}
+    {(() => {
+      const [best, worst] = SORT_ORDER_WORDS[effectiveSort]();
+      return (
+        <SortDirectionButton
+          bestFirst={!sortReversed}
+          label={sortReversed ? worst : best}
+          nextLabel={sortReversed ? best : worst}
+          onToggle={toggleSortDirection}
+        />
+      );
+    })()}
+    </>
+  );
+  const resetSheetFilters = () =>
+    inListTransition(() => {
+      setArchetype('ALL');
+      setTraitFilter([]);
+      setItemPicks([]);
+    });
+
   return (
     <div className="space-y-2.5 pb-12">
       {/* Page header: title + data freshness (what MetaTFT, tactics.tools, Mobalytics and Blitz all show) */}
@@ -1341,63 +1481,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         className="relative z-30 lg:sticky lg:top-14 py-1.5 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-[#0B0C10] before:shadow-[0_0_0_100vmax_#0B0C10] before:[clip-path:inset(0_-100vmax)] before:opacity-0 before:transition-opacity before:duration-200 data-[stuck=true]:before:opacity-100"
       >
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-          <span className="text-[#8B919C] shrink-0" aria-hidden>
-            <FilterIcon className="w-4 h-4" />
-          </span>
-
-          {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
-
-          {onRankFilterChange && (
-            <RankFilterSelect
-              value={rankFilter}
-              onChange={onRankFilterChange}
-              size="sm"
-              disabled={rankFilterDisabled}
-              maxLevel={syncStatus?.topRankLevel}
-              staleRanks={staleRanks}
-            />
-          )}
-
-          {/* No tier filter: the list is sorted by tier already, so S / A / B read top to bottom */}
-          <TftSelect<ArchetypeFilter>
-            ariaLabel={tx('Playstyle', 'Lối chơi')}
-            prefix={tx('Playstyle', 'Lối chơi')}
-            value={archetype}
-            onChange={changeArchetype}
-            size="sm"
-            menuMinWidth={210}
-            options={playstyleFilterOptions(
-              {
-                ALL: listedComps.length,
-                FAST: listedComps.filter((c) => c.playstyle === 'Fast 8' || c.playstyle === 'Fast 9').length,
-                REROLL: listedComps.filter((c) => c.playstyle.startsWith('Slow Roll')).length,
-                HERO: listedComps.filter((c) => compHeroAugment(c.units) !== null).length,
-                EMBLEM: listedComps.filter(compRequiresEmblem).length,
-                EASY: listedComps.filter((c) => c.difficulty === 'Dễ').length,
-                // Bài dị have their own page (/bai-di) now: no filter option here
-                OFFBEAT: 0,
-              },
-              {
-                ALL: tx('All playstyles', 'Mọi lối chơi'),
-                FAST: t('comps.filter.fast'),
-                REROLL: t('comps.filter.reroll'),
-                HERO: tx('Hero Augment', 'Lõi Anh Hùng'),
-                EMBLEM: t('comps.filter.emblem'),
-                EASY: t('comps.filter.easy'),
-                OFFBEAT: tx('Offbeat comps', 'Bài dị'),
-              }
-            )}
-          />
-
-          <TraitMultiSelect
-            traits={tftData.traits}
-            value={traitFilter}
-            onChange={changeTraitFilter}
-            pool={traitPool}
-            usage={traitUsage}
-          />
-
-          <ItemMultiSelect value={itemPicks} onChange={changeItemPicks} usage={itemUsageCounts} />
+          {/* sm+: the filters inline. Phones (<sm): one "Bộ lọc" button + the search box; the filters and the sort
+              open in a bottom sheet (owner 22/12/2026, after the wrapped rows read "lồi lõm" and a 2-column grid "gê") */}
+          <div className="hidden sm:contents">
+            <span className="inline-flex text-[#8B919C] shrink-0" aria-hidden>
+              <FilterIcon className="w-4 h-4" />
+            </span>
+            {renderFilters(false)}
+          </div>
 
           {/* Right side: sort + quick filter */}
           {/* Takes the rest of the row and lets the search box shrink first, so a longer trigger
@@ -1406,65 +1497,33 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               ~150px counted, and a 1-pixel-wider font dropped the group a line at 1254px (owner 15/12/2026).
               310 = sort trigger (~150) + direction (32) + search at its 110 floor + gaps. */}
           <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0 sm:min-w-[310px]">
-            {/* "Xếp theo: Bậc" on the trigger itself at every width (the loose "Bậc" beside "Bậc: Tất cả" read as a filter) */}
-            <TftSelect<SortKey>
-              ariaLabel={tx('Sort by', 'Xếp theo')}
-              prefix={tx('Sort', 'Xếp theo')}
-              value={effectiveSort}
-              onChange={(next) =>
-                inListTransition(() => {
-                  setSortBy(next);
-                  setReversedSort(null);
-                })
-              }
-              size="sm"
-              menuMinWidth={190}
-              options={[
-                ...(itemPicks.length > 0
-                  ? [{
-                      value: 'itemFit' as const,
-                      label: tx('Item fit', 'Hợp đồ'),
-                      textLabel: tx('Fits your items', 'Hợp đồ đang có'),
-                      menuLabel: tx('Fits your items', 'Hợp đồ đang có'),
-                    }]
-                  : []),
-                ...(traitFilter.length >= 2
-                  ? [{
-                      value: 'traitFit' as const,
-                      label: tx('Trait fit', 'Hợp tộc/hệ'),
-                      textLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
-                      menuLabel: tx('Fits the picked traits', 'Hợp tộc/hệ đã chọn'),
-                    }]
-                  : []),
-                // One avg-place sort, the default (owner 14/12/2026: "mặc định xếp theo hạng TB", then "bậc và hạng
-                // trung bình đang giống nhau": letters come from the avg place, so a 'Bậc' sort was the same list)
-                { value: 'avgPlace', label: t('comps.sort.avgPlace') },
-                { value: 'top4Rate', label: t('comps.sort.top4Rate') },
-                { value: 'winRate', label: t('comps.sort.winRate') },
-                { value: 'pickRate', label: t('comps.sort.pickRate') },
-                ...(hasPatchTrend
-                  ? [{
-                      value: 'trend' as const,
-                      // Short on the trigger so the filter row stays on one line; full wording in the menu
-                      label: tx('Patch change', 'Biến động'),
-                      textLabel: tx('Change vs last patch', 'Biến động so với bản trước'),
-                      menuLabel: tx('Change vs last patch', 'Biến động so với bản trước'),
-                    }]
-                  : []),
-              ]}
-            />
-            {/* Every column, tier included, reads both ways (owner 12/12/2026: "bậc cũng có sort chứ") */}
-            {(() => {
-              const [best, worst] = SORT_ORDER_WORDS[effectiveSort]();
-              return (
-                <SortDirectionButton
-                  bestFirst={!sortReversed}
-                  label={sortReversed ? worst : best}
-                  nextLabel={sortReversed ? best : worst}
-                  onToggle={toggleSortDirection}
-                />
-              );
-            })()}
+            <button
+              type="button"
+              onClick={() => setFilterSheetOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={filterSheetOpen}
+              className="sm:hidden touch-hit shrink-0 inline-flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-[8px] bg-[#181B22] text-[12px] font-semibold text-[#E5E7EB] active:bg-[#262A34] cursor-pointer transition-colors"
+            >
+              <FilterIcon className="w-4 h-4 text-[#9CA3AF]" />
+              {tx('Filters', 'Bộ lọc')}
+              {/* The count rolls (old one up and out, new one in from below), like the Tộc/Hệ trigger's count */}
+              <span className="relative inline-flex overflow-hidden empty:hidden">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {sheetFilterCount > 0 && (
+                    <motion.span
+                      key={sheetFilterCount}
+                      className="font-mono-num text-[13px] font-semibold text-[#F5A623]"
+                      initial={{ y: 10, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1, transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
+                      exit={{ y: -10, opacity: 0, transition: { duration: 0.14 } }}
+                    >
+                      {sheetFilterCount}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </span>
+            </button>
+            <div className="max-sm:hidden contents">{renderSort(false)}</div>
             {/* Combobox like MetaTFT's "Filter Comps": words filter live, suggestions turn into exact chips */}
             <CompSearchCombobox
               query={search}
@@ -1481,6 +1540,38 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Phones: every filter + the sort in one sheet; picks apply at once, the footer closes it */}
+      <MobileSheet
+        open={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title={tx('Filters', 'Bộ lọc')}
+        footer={
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={sheetFilterCount === 0}
+              onClick={resetSheetFilters}
+              className="h-10 px-3 rounded-[8px] text-[14px] text-[#9AA1AD] hover:text-white hover:bg-white/[0.05] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
+            >
+              {tx('Reset', 'Đặt lại')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterSheetOpen(false)}
+              className="h-10 px-5 rounded-[8px] text-[14px] font-semibold bg-[#D4A853] text-[#15171C] hover:bg-[#E0B866] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+            >
+              {tx('Show {n} comps', 'Xem {n} đội hình', { n: filteredComps.length })}
+            </button>
+          </div>
+        }
+      >
+        {/* Each control rises in on its own (the fragment's children become the stagger rows) */}
+        <SheetStagger className="flex flex-col gap-2 pt-1">
+          {renderFilters(true).props.children}
+          <div className="flex items-center gap-2">{renderSort(true)}</div>
+        </SheetStagger>
+      </MobileSheet>
 
       {/* Patch line: scrolls with the page */}
       <div className="flex flex-col gap-2 empty:hidden">

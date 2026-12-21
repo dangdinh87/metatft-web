@@ -33,6 +33,8 @@ export interface TraitMultiSelectProps {
   pool: ReadonlyArray<CompTraitProfile>;
   /** Comps playing each trait over the whole list: tile order (most played first). */
   usage: ReadonlyMap<string, number>;
+  /** Extra classes for the trigger wrapper (e.g. full width in the mobile filter grid) */
+  className?: string;
 }
 
 const PANEL_MAX_WIDTH = 720;
@@ -43,7 +45,7 @@ const CheckGlyph: React.FC<{ className?: string }> = ({ className = '' }) => (
   </svg>
 );
 
-export function TraitMultiSelect({ traits, value, onChange, pool, usage }: TraitMultiSelectProps) {
+export function TraitMultiSelect({ traits, value, onChange, pool, usage, className = '' }: TraitMultiSelectProps) {
   const { locName } = useLanguage();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<KindTab>('all');
@@ -180,7 +182,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
       {/* Trigger + its clear button are siblings (no button inside a button): with picks, hovering the
           trigger (or focusing the clear button) swaps the chevron for a ×; touch screens, which never
           hover, always show the × instead of the chevron */}
-      <span ref={wrapRef} className="group/traits relative inline-flex shrink-0">
+      <span ref={wrapRef} className={`group/traits relative inline-flex shrink-0 ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -189,7 +191,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
         aria-controls={open ? panelId : undefined}
         aria-label={tx('Traits', 'Tộc/Hệ')}
         onClick={() => (open ? closeMenu() : openMenu())}
-        className={`h-8 pl-2.5 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
+        className={`w-full h-8 pl-2.5 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
           open ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
         }`}
       >
@@ -227,7 +229,7 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage }: Trait
           </span>
         )}
         <ChevronIcon
-          className={`w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''} ${
+          className={`ml-auto w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''} ${
             hasPicks
               ? 'group-hover/traits:opacity-0 group-hover/traits:scale-50 group-has-[[data-clear]:focus-visible]/traits:opacity-0 [@media(hover:none)]:opacity-0'
               : ''

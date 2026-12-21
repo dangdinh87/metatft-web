@@ -1747,7 +1747,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         <motion.div
           {...riseIn}
           role="status"
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-[8px] bg-[#1F222B] shadow-lg flex items-center gap-3 text-[12px] text-[#E5E7EB]"
+          className="fixed bottom-[calc(1rem+var(--bottom-nav-h,0px))] left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-[8px] bg-[#1F222B] shadow-lg flex items-center gap-3 text-[12px] text-[#E5E7EB]"
         >
           <span>{tx('Board cleared', 'Đã xóa bàn cờ')}</span>
           <button

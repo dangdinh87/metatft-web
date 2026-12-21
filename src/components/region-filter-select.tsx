@@ -10,6 +10,8 @@ export interface RegionFilterSelectProps {
   value: StatsRegion;
   onChange: (region: StatsRegion) => void;
   size?: 'sm' | 'md';
+  /** Extra classes for the trigger (e.g. full width in the mobile filter grid) */
+  className?: string;
 }
 
 /**
@@ -18,7 +20,7 @@ export interface RegionFilterSelectProps {
  * showed it on pages it does nothing for. The value is App state + `?region=`, so it still
  * follows the user across pages (detail pages inherit it, like the rank).
  */
-export const RegionFilterSelect: React.FC<RegionFilterSelectProps> = ({ value, onChange, size }) => {
+export const RegionFilterSelect: React.FC<RegionFilterSelectProps> = ({ value, onChange, size, className }) => {
   const { t } = useLanguage();
   const [busy, markBusy] = useBusyUntilDataLands();
 
@@ -32,6 +34,7 @@ export const RegionFilterSelect: React.FC<RegionFilterSelectProps> = ({ value, o
       }}
       busy={busy}
       size={size}
+      className={className}
       menuMinWidth={180}
       options={REGION_OPTIONS.map((reg) => ({
         value: reg,

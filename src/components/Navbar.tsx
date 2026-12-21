@@ -18,6 +18,7 @@ import { useActiveSetNumber } from '../lib/sets/use-active-set';
 import { GlobeIcon } from './common/ui-icons';
 import { NavTabIndicator, navTabClass } from './common/nav-tab-style';
 import { ContentIcon } from './database/collection-ui';
+import { MobileBottomNav, type BottomNavEntry } from './mobile-bottom-nav';
 import { scrollBehavior } from '../lib/ui/scroll-behavior';
 import { isNewBadgeActive } from '../lib/ui/new-badge';
 import { isOffbeatNew } from '../lib/offbeat/offbeat-new-badge';
@@ -470,6 +471,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   // Shared with the database page's tab rows (common/nav-tab-style.tsx)
   const itemClass = navTabClass;
   const indicator = (indicatorId: string) => <NavTabIndicator layoutId={indicatorId} />;
+  const bottomNavEntries: BottomNavEntry[] = navEntries.map((e) =>
+    'links' in e
+      ? { key: e.key, label: e.label, links: e.links.map((l) => ({ ...l, href: linkHref(l.route) })) }
+      : { ...e, href: linkHref(e.route) }
+  );
   const activeGroup = navEntries.find((e): e is NavGroup => 'links' in e && e.key === openGroup);
 
   const renderNav = (className: string, indicatorId: string, ref?: React.Ref<HTMLElement>) => (
@@ -800,11 +806,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
       {renderNav(
-        `relative max-w-[1200px] mx-auto px-1 sm:px-3 h-10 flex items-center gap-0.5 scroll-row ${inlineNav ? 'xl:hidden' : ''}`,
+        `relative max-w-[1200px] mx-auto px-1 sm:px-3 h-10 max-md:hidden flex items-center gap-0.5 scroll-row ${inlineNav ? 'xl:hidden' : ''}`,
         'nav-active-indicator-row',
         rowNavRef
       )}
       {navMenu}
+      {/* Phones: the same entries as an app-style tab bar at the bottom edge (portal to <body>) */}
+      <MobileBottomNav entries={bottomNavEntries} />
     </header>
   );
 };

@@ -70,7 +70,7 @@ export const CompReturnPill: React.FC<{ compId: string | null; name: string; tie
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       aria-label={tx('Back to the comp you opened: {name}', 'Quay lại đội hình đang xem: {name}', { name })}
-      className={`fixed z-40 bottom-4 left-4 max-w-[calc(100vw-96px)] sm:left-1/2 sm:max-w-[min(440px,calc(100vw-160px))] sm:-translate-x-1/2 inline-flex items-center gap-2 h-10 pl-2.5 pr-3 rounded-full bg-[#1A1E26]/95 backdrop-blur-sm ring-1 ring-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-[13px] cursor-pointer transition-[opacity,translate,background-color] duration-200 hover:bg-[#232834] motion-reduce:transition-none ${
+      className={`fixed z-40 bottom-[calc(1rem+var(--bottom-nav-h,0px))] left-4 max-w-[calc(100vw-96px)] sm:left-1/2 sm:max-w-[min(440px,calc(100vw-160px))] sm:-translate-x-1/2 inline-flex items-center gap-2 h-10 pl-2.5 pr-3 rounded-full bg-[#1A1E26]/95 backdrop-blur-sm ring-1 ring-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-[13px] cursor-pointer transition-[opacity,translate,background-color] duration-200 hover:bg-[#232834] motion-reduce:transition-none ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
       }`}
     >

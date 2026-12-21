@@ -25,6 +25,17 @@
     color: #E4E7EC;
   }
 
+  /* Phone bottom tab bar (mobile-bottom-nav.tsx): 56px + its 1px hairline + the home-indicator inset. The page pads
+     its end by it and floating controls lift by it (`bottom-[calc(1rem+var(--bottom-nav-h,0px))]`); 0 elsewhere. */
+  @media (max-width: 767px) {
+    :root.has-bottom-nav {
+      --bottom-nav-h: calc(57px + env(safe-area-inset-bottom));
+    }
+    :root.has-bottom-nav body {
+      padding-bottom: var(--bottom-nav-h);
+    }
+  }
+
   button:where(.inline-flex, .h-5, .h-6, .h-7, .h-8, .h-9) {
     white-space: nowrap;
   }

@@ -32,6 +32,8 @@ export interface ItemMultiSelectProps {
   onChange: (next: string[]) => void;
   /** Comps (left by the other filters) that use each item or component: tile counts */
   usage: ReadonlyMap<string, number>;
+  /** Extra classes for the trigger wrapper (e.g. full width in the mobile filter grid) */
+  className?: string;
 }
 
 const PANEL_MAX_WIDTH = 760;
@@ -80,7 +82,7 @@ function craftableFrom(counts: ReadonlyMap<string, number>): Array<{ item: TftIt
   return out;
 }
 
-export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps) {
+export function ItemMultiSelect({ value, onChange, usage, className = '' }: ItemMultiSelectProps) {
   const { locName } = useLanguage();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<ItemTab>('component');
@@ -229,7 +231,7 @@ export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps
   const hasPicks = picked.length > 0;
   return (
     <>
-      <span ref={wrapRef} className="group/items relative inline-flex shrink-0">
+      <span ref={wrapRef} className={`group/items relative inline-flex shrink-0 ${className}`}>
         <button
           ref={triggerRef}
           type="button"
@@ -238,7 +240,7 @@ export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps
           aria-controls={open ? panelId : undefined}
           aria-label={tx('Items you have', 'Đồ đang có')}
           onClick={() => (open ? close() : openMenu())}
-          className={`h-8 pl-2 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
+          className={`w-full h-8 pl-2 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
             open ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
           }`}
         >
@@ -260,7 +262,7 @@ export function ItemMultiSelect({ value, onChange, usage }: ItemMultiSelectProps
           {!hasPicks && <span>{tx('Items you have', 'Đồ đang có')}</span>}
           {picked.length > 4 && <span className="font-mono-num text-[13px] font-semibold text-[#F5A623]">+{picked.length - 4}</span>}
           <ChevronIcon
-            className={`w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''} ${
+            className={`ml-auto w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''} ${
               hasPicks
                 ? 'group-hover/items:opacity-0 group-hover/items:scale-50 group-has-[[data-clear]:focus-visible]/items:opacity-0 [@media(hover:none)]:opacity-0'
                 : ''
