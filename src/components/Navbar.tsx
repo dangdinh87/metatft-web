@@ -333,20 +333,20 @@ export const Navbar: React.FC<NavbarProps> = ({
         key: 'tools',
         label: tx('Tools', 'Công Cụ'),
         links: [
-          { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
+          { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), icon: <ContentIcon kind="builder" className="size-4" />, route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
           // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
-          ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_LABEL[locale], route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
+          ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_LABEL[locale], icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
           // Roll Academy is desktop-only: no entry on phones
-          ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
+          ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, icon: <ContentIcon kind="reroll" className="size-4" />, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],
       },
       {
         key: 'players',
         label: tx('Players', 'Người Chơi'),
         links: [
-          { key: 'lookup', label: tx('Match history', 'Lịch Sử Đấu'), route: { tab: 'players', detail: null }, active: onPage && activeTab === 'players' && !leaderboardActive, open: go('players'), preload: () => onPreloadTab?.('players') },
-          { key: 'ladder', label: tx('Leaderboard', 'Bảng Xếp Hạng'), route: { tab: 'players', detail: null, leaderboard: true }, active: onPage && activeTab === 'players' && leaderboardActive, open: go('players', { leaderboard: true }), preload: () => onPreloadTab?.('players') },
+          { key: 'lookup', label: tx('Match history', 'Lịch Sử Đấu'), icon: <ContentIcon kind="history" className="size-4" />, route: { tab: 'players', detail: null }, active: onPage && activeTab === 'players' && !leaderboardActive, open: go('players'), preload: () => onPreloadTab?.('players') },
+          { key: 'ladder', label: tx('Leaderboard', 'Bảng Xếp Hạng'), icon: <ContentIcon kind="leaderboard" className="size-4" />, route: { tab: 'players', detail: null, leaderboard: true }, active: onPage && activeTab === 'players' && leaderboardActive, open: go('players', { leaderboard: true }), preload: () => onPreloadTab?.('players') },
         ],
       },
       {

@@ -15,7 +15,11 @@ import { tx } from '../../lib/i18n/tx';
 
 /** Client glyphs in public/tft/collection: content types (tactician, arena, boom) and the game's own section icons
  * (champion helmet, item, active traits, augment cards — game/assets/ux/tft skilltree + regionportals). */
-export type ContentKind = 'tactician' | 'arena' | 'boom' | 'champion' | 'item' | 'trait' | 'augment';
+export type ContentKind =
+  | 'tactician' | 'arena' | 'boom' | 'champion' | 'item' | 'trait' | 'augment'
+  // the header's Tools and Players menus: crossed swords, the emblem spatula, the shop reroll arrow, the top-2 trophy,
+  // the top-4 medal (game/assets/ux/tft regionportals + skillicons + shopbuttonicons)
+  | 'builder' | 'emblem' | 'reroll' | 'leaderboard' | 'history';
 
 export const ContentIcon: React.FC<{ kind: ContentKind; className?: string }> = ({ kind, className = 'size-5' }) => (
   <span
