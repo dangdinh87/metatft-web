@@ -9,6 +9,7 @@
  */
 
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
+import { CORE_SHARE } from './comp-signals';
 
 export interface ObservedUnitStats {
   /** Boards (of this comp) the unit appears on */
@@ -160,7 +161,7 @@ export function buildObservedLineup(
     out.push({ champId, row: spot.row, col: spot.col, stars: observedUnitStars(st), items: observedUnitItems(st) });
   }
   // Template + most-common hexes can still put a filler next to Amumu (Emo: no adjacent allies)
-  return keepLoneUnitsApart(keepItemHolders(out, stats, namedUnits));
+  return keepLoneUnitsApart(keepItemHolders(out, stats, namedUnits, totalBoards));
 }
 
 /**
@@ -168,16 +169,25 @@ export function buildObservedLineup(
  * then full 3-item builds, then the most itemized. Shared by template comps (buildObservedLineup) and comps
  * found from boards alone (meta-engine), so both follow one item rule (18/12/2026: discovered comps still
  * showed 1–2 items, e.g. EDM Bard Vi with a lone Titan's Resolve).
+ * The cap counts core units only (on ≥ CORE_SHARE of the boards, given totalBoards): a swappable unit that holds
+ * items on its own boards keeps its full build, so the row says what to give it when you play it (owner 21/12/2026:
+ * VN2 Ionic Spark Jazz Jinx's Smeech, the 5th holder after Jinx, Mel, Shyvana, Yuumi, showed no items).
  */
 export function keepItemHolders<T extends { champId: string; items: string[] }>(
   units: T[],
   stats: ReadonlyMap<string, ObservedUnitStats>,
-  namedUnits: ReadonlySet<string> = new Set()
+  namedUnits: ReadonlySet<string> = new Set(),
+  /** Boards behind the stats; without it every unit counts toward the cap */
+  totalBoards = 0
 ): T[] {
+  // a lone spare item is not a build (the big sites never show one either)
+  const holds = (u: T) => u.items.length >= 2 && stats.has(u.champId) && isItemHolder(stats.get(u.champId)!);
+  const swappable = (u: T) =>
+    totalBoards > 0 && !namedUnits.has(u.champId) && (stats.get(u.champId)?.count ?? 0) / totalBoards < CORE_SHARE;
+  const flexHolders = units.filter((u) => u.items.length === 3 && holds(u) && swappable(u)).map((u) => u.champId);
   const holders = new Set(
     units
-      // a lone spare item is not a build (the big sites never show one either)
-      .filter((u) => u.items.length >= 2 && stats.has(u.champId) && isItemHolder(stats.get(u.champId)!))
+      .filter((u) => holds(u) && !flexHolders.includes(u.champId))
     .sort(
       (a, b) =>
         Number(namedUnits.has(b.champId)) - Number(namedUnits.has(a.champId)) ||
@@ -186,6 +196,7 @@ export function keepItemHolders<T extends { champId: string; items: string[] }>(
     )
       .slice(0, MAX_ITEM_HOLDERS)
       .map((u) => u.champId)
+      .concat(flexHolders)
   );
   return units.map((u) => (holders.has(u.champId) ? u : { ...u, items: [] }));
 }

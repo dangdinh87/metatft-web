@@ -860,7 +860,7 @@ function computeClusterMetricsForBoards(
         items: topItems,
       };
     });
-    representativeUnits = keepItemHolders(discovered, discoveredStats);
+    representativeUnits = keepItemHolders(discovered, discoveredStats, new Set(), gamesSampled);
   }
 
   return {

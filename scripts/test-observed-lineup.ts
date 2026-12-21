@@ -193,3 +193,23 @@ test('every served unit: a full build or none, the rest untouched', () => {
   const clean = [units[0], units[3]];
   assert.equal(fullBuildsOnly(clean), clean);
 });
+
+test('a swappable unit that holds items keeps its full build beyond the 4 holders (VN2 Jazz Jinx Smeech, 21/12/2026)', () => {
+  const full = (n: number) => ({ ...st(400, { A: 300, B: 280, C: 260 }), itemized: n });
+  const template = ['Jinx', 'Mel', 'Shyvana', 'Yuumi', 'Smeech', 'Braum'].map((champId, i) => ({ champId, row: 3, col: i, stars: 2 as const, items: [] }));
+  const stats = new Map<string, ObservedUnitStats>([
+    ['Jinx', full(390)],
+    ['Mel', full(380)],
+    ['Shyvana', full(370)],
+    ['Yuumi', full(360)],
+    // on half the boards, itemized on most of them, one common build
+    ['Smeech', { ...st(200, { Sterak: 150, BT: 120, Titan: 100 }), itemized: 160, builds: new Map([['BT+Sterak+Titan', 60]]) }],
+    // on half the boards, rarely itemized: still bare
+    ['Braum', { ...st(200, { Warmog: 40, Gargoyle: 30, Redemption: 30 }), itemized: 40 }],
+  ]);
+  const out = buildObservedLineup(template, stats, 400, 6, new Set(['Jinx']));
+  const items = Object.fromEntries(out.map((u) => [u.champId, u.items]));
+  assert.deepEqual(items.Smeech, ['Sterak', 'BT', 'Titan']);
+  assert.deepEqual(items.Braum, []);
+  assert.deepEqual(out.filter((u) => u.items.length === 3).map((u) => u.champId).sort(), ['Jinx', 'Mel', 'Shyvana', 'Smeech', 'Yuumi']);
+});
