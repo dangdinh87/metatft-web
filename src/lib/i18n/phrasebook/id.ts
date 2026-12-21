@@ -2072,4 +2072,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} champions": "Champion {name}",
   "Every champion with the trait, by cost, with their other traits and ability": "Semua champion dengan trait ini, urut biaya, beserta trait lain dan skill-nya",
   "Holds it": "Memegang",
+  "{name} raises your team size: it is not held by a champion to fight with, so there is no champion table for it.": "{name} menambah jumlah unit tim: tidak dipegang champion untuk bertarung, jadi tidak ada tabel champion.",
+  "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "Belum cukup game champion yang memegang {name} untuk dibandingkan. Cek lagi setelah lebih banyak game ranked.",
+  "No comp on the tier list runs {name} as a core item.": "Belum ada komposisi di tier list yang memakai {name} sebagai item inti.",
+  "No comp on the tier list activates {name} yet.": "Belum ada komposisi di tier list yang mengaktifkan {name}.",
 };

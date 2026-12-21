@@ -2072,4 +2072,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} champions": "{name} 챔피언",
   "Every champion with the trait, by cost, with their other traits and ability": "이 시너지를 가진 모든 챔피언 (코스트순, 다른 시너지와 스킬 포함)",
   "Holds it": "장착률",
+  "{name} raises your team size: it is not held by a champion to fight with, so there is no champion table for it.": "{name}은(는) 팀 최대 인원을 늘려 주는 아이템으로, 챔피언이 전투용으로 드는 아이템이 아니어서 챔피언 표가 없습니다.",
+  "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "{name}을(를) 든 챔피언의 게임이 아직 비교할 만큼 충분하지 않습니다. 랭크 게임이 더 쌓이면 확인해 주세요.",
+  "No comp on the tier list runs {name} as a core item.": "티어 리스트에 {name}을(를) 핵심 아이템으로 쓰는 덱이 아직 없습니다.",
+  "No comp on the tier list activates {name} yet.": "티어 리스트에 {name}을(를) 활성화하는 덱이 아직 없습니다.",
 };

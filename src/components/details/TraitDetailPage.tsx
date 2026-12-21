@@ -12,6 +12,7 @@ import { EntityLink } from '../common/EntityLink';
 import { Mascot } from '../common/mascot';
 import { TraitTooltipTrigger } from '../common/TftTooltip';
 import { DetailCompsPanel } from './detail-game/comps-panel';
+import { EmptyNote } from './detail-game/empty-note';
 import { GameItemSlot, GameSection, GameTraitHex, TraitBreakpointHex } from './detail-game/game-primitives';
 import { DetailPageHeader } from './detail-game/detail-page-header';
 import { EntityStatsCard } from './detail-game/entity-stats-card';
@@ -268,15 +269,23 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
             </section>
           )}
           <div className="order-5 lg:order-none anim-rise [--i:3]">
-            <DetailCompsPanel
-              title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}
-              comps={stats.comps.slice(0, 8).map((c) => c.comp)}
-              meta={(comp) => {
-                const hit = stats.comps.find((c) => c.comp.id === comp.id);
-                return hit ? <TraitBreakpointHex count={hit.count} style={hit.style} title={`${hit.count} ${name}`} /> : null;
-              }}
-              onOpenInBuilder={onOpenInBuilder}
-            />
+            {stats.comps.length > 0 ? (
+              <DetailCompsPanel
+                title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}
+                comps={stats.comps.slice(0, 8).map((c) => c.comp)}
+                meta={(comp) => {
+                  const hit = stats.comps.find((c) => c.comp.id === comp.id);
+                  return hit ? <TraitBreakpointHex count={hit.count} style={hit.style} title={`${hit.count} ${name}`} /> : null;
+                }}
+                onOpenInBuilder={onOpenInBuilder}
+              />
+            ) : (
+              <GameSection title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}>
+                <EmptyNote>
+                  {tx('No comp on the tier list activates {name} yet.', 'Chưa có đội hình nào trong bảng xếp hạng kích hoạt {name}.', { name })}
+                </EmptyNote>
+              </GameSection>
+            )}
           </div>
         </div>
       </div>

@@ -13,7 +13,8 @@ import { Mascot } from '../common/mascot';
 import { TftStatIcon } from '../common/TftIcons';
 import { TraitTooltipTrigger } from '../common/TftTooltip';
 import { DetailCompsPanel } from './detail-game/comps-panel';
-import { GameItemSlot } from './detail-game/game-primitives';
+import { EmptyNote } from './detail-game/empty-note';
+import { GameItemSlot, GameSection } from './detail-game/game-primitives';
 import { DetailPageHeader } from './detail-game/detail-page-header';
 import { EntityStatsCard } from './detail-game/entity-stats-card';
 import { useTrackLiveLoad } from './detail-live-loading';
@@ -37,6 +38,9 @@ import { parseItemStatPills } from './item-page/item-stat-pills';
  * change and tier use the item rows' own baseline (avgPlace − placeDelta: the mean of all items, audit
  * P2-4) and the engine's cut-offs, so a component and the items it builds sit on one scale.
  */
+/** Tactician's Cape, Crown and Shield: they raise the team size, no champion holds them to fight */
+const TEAM_SIZE_ITEMS = new Set(['TFT_Item_TacticiansRing', 'TFT_Item_ForceOfNature', 'TFT_Item_TacticiansScepter']);
+
 function pooledRow(rows: EntityStatRow[]): EntityStatRow | null {
   const live = rows.filter((r) => r.games > 0);
   const total = live.reduce((s, r) => s + r.games, 0);
@@ -82,6 +86,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
   const [itemRows, setItemRows] = useState<EntityStatRow[]>([]);
   const [comps, setComps] = useState<MetaComp[]>(META_COMPS);
   const [holders, setHolders] = useState<ItemHolderInsight | null>(null);
+  const [holdersSettled, setHoldersSettled] = useState(false);
 
   const trackLive = useTrackLiveLoad();
   useEffect(() => {
@@ -104,7 +109,12 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
     if (!itemApi || isComponent) return;
     let cancelled = false;
     setHolders(null);
-    trackLive(fetchItemHolders(itemApi, region, rankFilter)).then((d) => !cancelled && setHolders(d));
+    setHoldersSettled(false);
+    trackLive(fetchItemHolders(itemApi, region, rankFilter)).then((d) => {
+      if (cancelled) return;
+      setHolders(d);
+      setHoldersSettled(true);
+    });
     return () => {
       cancelled = true;
     };
@@ -163,6 +173,12 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
   const descLines = cleanDescLines(locDesc(item) || item.desc);
   const emblemTrait = item.emblemTraitName ? traitByName.get(item.emblemTraitName) : undefined;
   const parts = item.composition.map((c) => itemById.get(c)).filter((x): x is TftItem => Boolean(x));
+
+  // Components have no holders or comps of their own: their family (what they build) takes the right column
+  const hasRight = !isComponent;
+  const hasHolders = Boolean(holders && holders.units.length > 0);
+  // Items that raise the team size are not held to fight with: no champion table can exist for them
+  const teamSizeItem = TEAM_SIZE_ITEMS.has(item?.apiName ?? '');
 
   const descCard = (
     <section className="rounded-[12px] border border-white/[0.07] bg-[#15181F] px-4 pt-3.5 pb-4">
@@ -228,24 +244,63 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
           <div className="order-2 lg:order-none anim-rise [--i:1]">
             <EntityStatsCard row={perfRow} />
           </div>
-          <div className="order-5 lg:order-none">
-            <ItemFamilyPanel item={item} rowById={rowById} categorySiblings={categorySiblings} />
-          </div>
-        </aside>
-        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-2.5">
-          {holders && holders.units.length > 0 && (
-            <div className="order-3 lg:order-none anim-rise [--i:2]">
-              <ItemHoldersPanel holders={holders} />
+          {hasRight && (
+            <div className="order-5 lg:order-none">
+              <ItemFamilyPanel item={item} rowById={rowById} categorySiblings={categorySiblings} />
             </div>
           )}
-          {compsWithItem.length > 0 && (
-            <div className="order-4 lg:order-none anim-rise [--i:3]">
+        </aside>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-2.5">
+          {/* A component has no holders or comps of its own: what it builds takes the right column at full width */}
+          {!hasRight && (
+            <div className="order-3 lg:order-none anim-rise [--i:2]">
+              <ItemFamilyPanel item={item} rowById={rowById} categorySiblings={categorySiblings} wide />
+            </div>
+          )}
+          {/* Holders and comps always show; with no numbers each says why (owner: "ko có thì làm style cho user hiểu") */}
+          {hasRight && (
+          <div className="order-3 lg:order-none anim-rise [--i:2]">
+            {hasHolders ? (
+              <ItemHoldersPanel holders={holders!} />
+            ) : (
+              <GameSection title={tx('Best holders', 'Tướng hợp cầm')}>
+                {!holdersSettled ? (
+                  <div className="h-16 rounded-[8px] bg-white/[0.03] animate-pulse" aria-busy="true" />
+                ) : (
+                  <EmptyNote>
+                    {teamSizeItem
+                      ? tx(
+                          '{name} raises your team size: it is not held by a champion to fight with, so there is no champion table for it.',
+                          '{name} tăng số tướng tối đa trên bàn, không phải món để tướng cầm đánh, nên không có bảng tướng hợp cầm.',
+                          { name }
+                        )
+                      : tx(
+                          'Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.',
+                          'Chưa đủ ván có tướng cầm {name} để so sánh. Số liệu sẽ có khi có thêm ván xếp hạng.',
+                          { name }
+                        )}
+                  </EmptyNote>
+                )}
+              </GameSection>
+            )}
+          </div>
+          )}
+          {hasRight && (
+          <div className="order-4 lg:order-none anim-rise [--i:3]">
+            {compsWithItem.length > 0 ? (
               <DetailCompsPanel
                 title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}
                 comps={compsWithItem}
                 heldItemId={item.apiName}
               />
-            </div>
+            ) : (
+              <GameSection title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}>
+                <EmptyNote>
+                  {tx('No comp on the tier list runs {name} as a core item.', 'Chưa có đội hình nào trong bảng xếp hạng dùng {name} làm đồ chính.', { name })}
+                </EmptyNote>
+              </GameSection>
+            )}
+          </div>
           )}
         </div>
       </div>

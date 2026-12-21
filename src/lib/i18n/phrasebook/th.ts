@@ -2072,4 +2072,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} champions": "แชมเปี้ยน {name}",
   "Every champion with the trait, by cost, with their other traits and ability": "แชมเปี้ยนทุกตัวที่มีเทรทนี้ เรียงตามราคา พร้อมเทรทอื่นและสกิล",
   "Holds it": "ถือ",
+  "{name} raises your team size: it is not held by a champion to fight with, so there is no champion table for it.": "{name} เพิ่มจำนวนแชมเปี้ยนสูงสุดในทีม ไม่ใช่ไอเทมที่แชมเปี้ยนถือเพื่อต่อสู้ จึงไม่มีตารางแชมเปี้ยน",
+  "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "ยังมีเกมที่แชมเปี้ยนถือ {name} ไม่พอสำหรับเปรียบเทียบ กลับมาดูอีกครั้งเมื่อมีเกมแรงก์มากขึ้น",
+  "No comp on the tier list runs {name} as a core item.": "ยังไม่มีคอมพ์ในเทียร์ลิสต์ที่ใช้ {name} เป็นไอเทมหลัก",
+  "No comp on the tier list activates {name} yet.": "ยังไม่มีคอมพ์ในเทียร์ลิสต์ที่เปิด {name}",
 };

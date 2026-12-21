@@ -2072,4 +2072,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} champions": "{name}のチャンピオン",
   "Every champion with the trait, by cost, with their other traits and ability": "この特性を持つ全チャンピオン（コスト順、他の特性とスキル付き）",
   "Holds it": "装備率",
+  "{name} raises your team size: it is not held by a champion to fight with, so there is no champion table for it.": "{name}はチームの最大ユニット数を増やすアイテムで、チャンピオンが戦闘用に持つものではないため、チャンピオン表はありません。",
+  "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "{name}を持つチャンピオンの試合がまだ比較できるほどありません。ランク戦が増えたら再度ご確認ください。",
+  "No comp on the tier list runs {name} as a core item.": "ティアリストに{name}をコアアイテムとして使う構成はまだありません。",
+  "No comp on the tier list activates {name} yet.": "ティアリストに{name}を発動する構成はまだありません。",
 };

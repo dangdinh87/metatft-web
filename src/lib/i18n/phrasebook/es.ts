@@ -2072,4 +2072,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} champions": "Campeones de {name}",
   "Every champion with the trait, by cost, with their other traits and ability": "Todos los campeones con el rasgo, por coste, con sus otros rasgos y habilidad",
   "Holds it": "Lo lleva",
+  "{name} raises your team size: it is not held by a champion to fight with, so there is no champion table for it.": "{name} aumenta el tamaño de tu equipo: ningún campeón lo lleva para luchar, así que no hay tabla de campeones.",
+  "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "Aún no hay suficientes partidas de campeones con {name} para compararlos. Vuelve tras más partidas clasificatorias.",
+  "No comp on the tier list runs {name} as a core item.": "Ninguna composición de la tier list usa {name} como objeto principal.",
+  "No comp on the tier list activates {name} yet.": "Ninguna composición de la tier list activa {name} todavía.",
 };

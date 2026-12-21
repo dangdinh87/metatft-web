@@ -2072,4 +2072,8 @@ export const PHRASEBOOK: Record<string, string> = {
   "{name} champions": "{name} 英雄",
   "Every champion with the trait, by cost, with their other traits and ability": "擁有此羈絆的所有英雄，依費用排列，附其他羈絆與技能",
   "Holds it": "持有率",
+  "{name} raises your team size: it is not held by a champion to fight with, so there is no champion table for it.": "{name} 會增加隊伍人口上限，不是英雄拿來戰鬥的裝備，因此沒有英雄表。",
+  "Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.": "持有 {name} 的英雄對局數仍不足以比較，待更多積分對局後再查看。",
+  "No comp on the tier list runs {name} as a core item.": "排行榜中還沒有以 {name} 為核心裝備的陣容。",
+  "No comp on the tier list activates {name} yet.": "排行榜中還沒有啟動 {name} 的陣容。",
 };
