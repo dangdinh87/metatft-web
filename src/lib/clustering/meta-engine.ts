@@ -101,6 +101,8 @@ import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillSecondTier, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../consensus/archetype-merge';
 import { lineupOverlap, presenceVector, seedOfDiscoveredLineup } from './discovered-seed-fold';
+import { heroBoardClusterId } from '../hero-augment';
+import { heroCompIdOf, isHeroCompId } from '../hero-comp-id';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
 import { readApiSnapshotStrict, writeApiSnapshot } from '../db/api-snapshots';
@@ -376,6 +378,8 @@ export function normalizeBoardParticipant(
       .toLowerCase();
     clusterId = `live-${cleanTrait}-${cleanCarry}`;
   }
+  // A hero unit built as the carry is a Hero Augment comp of its own, whatever trait comp it resembles (hero-comp-id.ts)
+  clusterId = heroBoardClusterId(coreUnits) ?? clusterId;
 
   // Suggested 4x7 layout for board display. Riot's match API has no board positions, so these are heuristic, never observed
   const occupied = new Set<string>();
@@ -581,6 +585,13 @@ function typicalUnitIds(boards: ParsedBoardRecord[]): Set<string> {
 }
 
 
+/**
+ * Sample boards a Hero Augment comp needs to be built (hero-comp-id.ts). The sample is the newest ~16k boards of a
+ * server, where Elise's hero boards were 11 on VN2 (21/12/2026) while MetaTFT counts 0.23% of boards: below the 20
+ * boards of a reliable sample, the comp would never get the 3-day totals that make it one.
+ */
+const HERO_MIN_SAMPLE_BOARDS = 8;
+
 /** New clusters whose typical lineups share at least this much are one comp (see the discovery loop). */
 const DISCOVERED_MERGE_OVERLAP = 0.75;
 
@@ -594,7 +605,8 @@ function parseStoredParticipants(rows: ParticipantWithPatch[]): ParsedBoardRecor
       puuid: r.puuid,
       placement: Number(r.placement) || 8,
       level: Number(r.level) || 8,
-      clusterId: r.cluster_id || 'live-flex',
+      // Boards stored before the Hero Augment split (21/12/2026) are moved to their hero comp when read back
+      clusterId: heroBoardClusterId(r.units) ?? (r.cluster_id || 'live-flex'),
       patch: r.patch ?? null,
       augments: r.augments,
       traits: r.traits,
@@ -619,7 +631,9 @@ function computeClusterMetricsForBoards(
   totalBoardsInRegion: number,
   templateUnits?: BoardUnit[],
   /** Units the comp is named after: the observed lineup always keeps them */
-  namedUnits: ReadonlySet<string> = new Set()
+  namedUnits: ReadonlySet<string> = new Set(),
+  /** Every item holder counts toward the 4-holder cap (no swappable exception): Hero Augment comps, thin and mixed */
+  capEveryHolder = false
 ): {
   gamesSampled: number;
   avgPlace: number;
@@ -860,7 +874,7 @@ function computeClusterMetricsForBoards(
         items: topItems,
       };
     });
-    representativeUnits = keepItemHolders(discovered, discoveredStats, new Set(), gamesSampled);
+    representativeUnits = keepItemHolders(discovered, discoveredStats, namedUnits, capEveryHolder ? 0 : gamesSampled);
   }
 
   return {
@@ -925,6 +939,31 @@ function observedTopAugments(boards: ParsedBoardRecord[], limit: number): string
     .map(([id]) => id);
 }
 
+/** A board's main trait: the active trait with the highest style, then the most units (the trait comp it is built on) */
+function mainTraitOf(b: ParsedBoardRecord): string {
+  return (
+    [...b.traits]
+      .filter((t) => t.style > 0 && !/UniqueTrait|IndieTrait/.test(t.apiName))
+      .sort((x, y) => y.style * 10 + y.numUnits - (x.style * 10 + x.numUnits))[0]?.apiName ?? ''
+  );
+}
+
+/**
+ * The boards a Hero Augment comp's lineup is read from: the hero boards built on the most common main trait, when
+ * they are a reliable sample; otherwise every hero board. Null when the hero is not on the boards.
+ */
+function heroLineupBoards(clusterId: string, boards: ParsedBoardRecord[]): { heroId: string; boards: ParsedBoardRecord[] } | null {
+  const heroId = boards[0]?.units.find((u) => heroCompIdOf(u.champId) === clusterId)?.champId;
+  if (!heroId) return null;
+  const byTrait = new Map<string, ParsedBoardRecord[]>();
+  for (const b of boards) {
+    const t = mainTraitOf(b);
+    byTrait.set(t, [...(byTrait.get(t) ?? []), b]);
+  }
+  const main = [...byTrait.values()].sort((a, b) => b.length - a.length)[0] ?? [];
+  return { heroId, boards: main.length >= MIN_RELIABLE_GAMES ? main : boards };
+}
+
 function buildDiscoveredLiveComp(
   clusterId: string,
   boards: ParsedBoardRecord[],
@@ -932,13 +971,32 @@ function buildDiscoveredLiveComp(
   updatedIso: string,
   patchPair: ReturnType<typeof resolvePatchPair>
 ): MetaComp {
-  const metrics = computeClusterMetricsForBoards(boards, totalBoardsInRegion);
+  const heroComp = isHeroCompId(clusterId);
+  const allMetrics = computeClusterMetricsForBoards(boards, totalBoardsInRegion);
+  // A Hero Augment comp is one unit splashed into several trait comps (Lillia in K/DA Neeko and in Vệ Sĩ Jax): its
+  // numbers count every hero board, its lineup comes from the boards of its main trait only, else the shown board
+  // mixes two comps and hands items to the carries of both (VN2 preview 21/12/2026: five 3-item holders)
+  // (the level tabs too: tabs whose boards don't match the shown one are dropped, level-boards.ts isOwnLineup)
+  const lineup = heroComp ? heroLineupBoards(clusterId, boards) : null;
+  const lineupMetrics = lineup
+    ? computeClusterMetricsForBoards(lineup.boards, totalBoardsInRegion, undefined, new Set([lineup.heroId]), true)
+    : null;
+  const metrics = lineupMetrics
+    ? { ...allMetrics, representativeUnits: lineupMetrics.representativeUnits, levelBoards: lineupMetrics.levelBoards }
+    : allMetrics;
   const synergies = calculateSynergies(metrics.representativeUnits).filter((s) => s.style > 0);
   const topTraitsVi = synergies.slice(0, 2).map((s) => s.trait.name);
   const topTraitsEn = synergies.slice(0, 2).map((s) => s.trait.nameEn || s.trait.name);
 
+  // A Hero Augment comp is named after its hero (a 1–2 cost unit that a 4-cost holder would outrank)
+  const heroId = isHeroCompId(clusterId)
+    ? metrics.representativeUnits.find((u) => heroCompIdOf(u.champId) === clusterId)?.champId
+    : undefined;
+  const heroAug = heroId ? augmentById.get(`${heroId}_HeroAugment`) : undefined;
   const carries = [...metrics.representativeUnits]
     .sort((a, b) => {
+      if (a.champId === heroId) return -1;
+      if (b.champId === heroId) return 1;
       const ca = champById.get(a.champId)?.cost ?? 1;
       const cb = champById.get(b.champId)?.cost ?? 1;
       return b.items.length * 3 + cb - (a.items.length * 3 + ca);
@@ -1006,7 +1064,10 @@ function buildDiscoveredLiveComp(
     carouselPriority,
     bestAugments,
     whenToPlay: [
-      'Đội hình nổi lên từ các trận xếp hạng.',
+      // What the boards show: the hero built as the carry, which only its Hero Augment does (hero-augment.ts)
+      heroAug
+        ? `Cần Lõi Anh Hùng ${heroAug.name}: ${heroAug.desc}`
+        : 'Đội hình nổi lên từ các trận xếp hạng.',
       `Khởi đầu thuận lợi với mảnh đồ chuẩn cho ${carryNamesVi[0] || 'chủ lực'}.`,
     ],
     guide: [
@@ -1303,7 +1364,10 @@ export async function rebuildRegionAnalytics(
   const discoveredGroups: Array<{ id: string; boards: ParsedBoardRecord[]; lineup: Set<string>; clusters: string[] }> = [];
   for (const [clusterId, clusterBoards] of discovered) {
     const lineup = typicalUnitIds(clusterBoards);
-    const home = discoveredGroups.find((g) => lineupOverlap(g.lineup, lineup) >= DISCOVERED_MERGE_OVERLAP);
+    // A Hero Augment comp shares its lineup with a trait comp by design (Elise in Ionic Spark): it stays apart
+    const home = isHeroCompId(clusterId)
+      ? undefined
+      : discoveredGroups.find((g) => !isHeroCompId(g.id) && lineupOverlap(g.lineup, lineup) >= DISCOVERED_MERGE_OVERLAP);
     if (home) {
       home.boards = home.boards.concat(clusterBoards);
       home.clusters.push(clusterId);
@@ -1316,8 +1380,16 @@ export async function rebuildRegionAnalytics(
     .filter((c) => !c.curated && (c.gamesSampled ?? 0) >= MIN_RELIABLE_GAMES && compOfCluster.has(c.id))
     .map((c) => ({ id: c.id, lineup: new Set((c.units ?? []).map((u) => u.champId)), presence: presenceVector(c) }));
   for (const g of discoveredGroups) {
-    if (g.boards.length < minDiscovered) continue;
+    const hero = isHeroCompId(g.id);
+    // Hero Augment comps are each a small share of boards (MetaTFT: 0.14–0.5%): built from a few sample boards, then
+    // listed once the 3-day totals below give them MIN_RELIABLE_GAMES (lowSample until then, like any comp)
+    if (g.boards.length < (hero ? HERO_MIN_SAMPLE_BOARDS : minDiscovered)) continue;
     const built = buildDiscoveredLiveComp(g.id, g.boards, totalBoards, nowIso, patchPair);
+    if (hero) {
+      compOfCluster.set(g.id, g.id);
+      mergedComps.push(built);
+      continue;
+    }
     // Compared on the lineups both comps show (always a full board), not on the "units on half the boards"
     // sets: Aurora sits right at 50% of the Qiyana Evelynn boards and the fold came and went with the sample
     // …or on how often each unit is played, which the drifting last slots don't move (15/12)

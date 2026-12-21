@@ -13,6 +13,7 @@
  */
 import { augmentById } from '../data/gameData';
 import type { Augment, BoardUnit, MetaComp } from '../types/tft';
+import { heroCompIdOf } from './hero-comp-id';
 
 /** Item ids without the `TFT_Item_` / `DA_` prefix and the `Radiant` suffix: damage items (AP, AD, crit, attack speed) */
 const DAMAGE_ITEMS = new Set([
@@ -37,7 +38,8 @@ const DAMAGE_ITEMS = new Set([
   'GuardianAngel',
   'RapidFireCannon',
   'TitansResolve',
-  'NightHarvester',
+  // Not Steadfast Heart (NightHarvester): a durability item. 21/12/2026, 14.4k VN2 boards: 12 "hero" boards reached two
+  // damage items only through it, all tank builds (Annie with two Steadfast Hearts and a Gargoyle Stoneplate)
 ]);
 
 const itemKey = (id: string) => id.replace(/^(TFT_Item_|DA_)/, '').replace(/Radiant$/, '');
@@ -66,6 +68,19 @@ export function compHeroAugment(units: ReadonlyArray<Pick<BoardUnit, 'champId' |
     if (!best || damageItems.length > best.damageItems.length) best = { champId: u.champId, augment, damageItems };
   }
   return best;
+}
+
+/**
+ * The Hero Augment comp a board belongs to (`live-hero-<unit>`), or null. Same read as compHeroAugment, on one
+ * board: the hero unit at 2★ or more holding two damage items. A 1★ hero is a placeholder carrying items for
+ * someone else. Used when a match is stored (cluster id) and when stored boards are read back for a rebuild, so
+ * boards from before this rule are counted in the right comp too.
+ */
+export function heroBoardClusterId(
+  units: ReadonlyArray<Pick<BoardUnit, 'champId' | 'items'> & { stars?: number; isSummon?: boolean }>
+): string | null {
+  const hero = compHeroAugment(units.filter((u) => !u.isSummon && (u.stars ?? 1) >= 2));
+  return hero ? heroCompIdOf(hero.champId) : null;
 }
 
 /**

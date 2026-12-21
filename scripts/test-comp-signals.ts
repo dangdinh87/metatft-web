@@ -395,7 +395,8 @@ test('hero augment share: the hero unit\'s damage items over twice the analysed 
     itemId, games, avgPlace: 4.5, placeDelta: 0, holders: holders.map(([champId, g]) => ({ champId, games: g })),
   });
   // Live VN2 numbers of the comp: 330 boards, Renekton on Infinity Edge 99, Hand of Justice 104, Bloodthirster 37,
-  // Titan's 26, Night Harvester 9, Guardian Angel 8 → 283 / 660 ≈ 43% (45% counted board by board the day before)
+  // Titan's 26, Guardian Angel 8 → 274 / 660 ≈ 42% (45% counted board by board the day before). Steadfast Heart
+  // (NightHarvester) is a durability item since 21/12/2026: its 9 do not count
   const comp = {
     analysedBoards: 330,
     itemDeltas: [
@@ -412,7 +413,7 @@ test('hero augment share: the hero unit\'s damage items over twice the analysed 
   };
   const got = heroAugmentShare(comp, R);
   assert.equal(got?.boards, 330);
-  assert.ok(Math.abs((got?.share ?? 0) - 283 / 660) < 1e-9);
+  assert.ok(Math.abs((got?.share ?? 0) - 274 / 660) < 1e-9);
   // Ashe's Infinity Edge does not count for Renekton
   assert.ok(Math.abs((heroAugmentShare(comp, 'DA_Ashe19')?.share ?? 0) - 155 / 660) < 1e-9);
   // No item data, no boards, or the unit holds no damage item: no estimate

@@ -53,6 +53,7 @@ import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter
 import { CuratedBadge, DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
 import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
+import { isHeroCompId } from '../../lib/hero-comp-id';
 import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 import { CompPeekTrigger } from './comp-peek-card';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
@@ -177,6 +178,8 @@ function getCompTextRaw(comp: MetaComp, lang: Language): {
   }
 
   const enEntry = COMP_COACHING_EN[comp.id];
+  const heroAug = isHeroCompId(comp.id) ? compHeroAugment(comp.units)?.augment : undefined;
+  const heroLine = heroAug ? `Needs the Hero Augment ${heroAug.nameEn || heroAug.name}: ${heroAug.descEn || heroAug.desc}` : null;
   const synergies = calculateSynergies(comp.units).filter((s) => s.style > 0);
   const { carryChamp, tankChamp } = compCoreRoles(comp);
 
@@ -200,6 +203,8 @@ function getCompTextRaw(comp: MetaComp, lang: Language): {
     name: fallbackNameEn,
     subtitle: fallbackSubtitleEn,
     whenToPlay: enEntry?.whenToPlay ?? [
+      // A Hero Augment comp (hero-comp-id.ts): the augment it needs, as the Vietnamese line from meta-engine says
+      ...(heroLine ? [heroLine] : []),
       `Open with strong components for ${carryChamp?.nameEn || carryChamp?.name || 'your carry'} and stable Stage 2 upgrades.`,
       `Low lobby contention on ${carryChamp?.nameEn || carryChamp?.name || 'key 4-cost units'} and ${tankChamp?.nameEn || tankChamp?.name || 'frontline tanks'}.`,
     ],

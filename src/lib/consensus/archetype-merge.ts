@@ -40,6 +40,7 @@ import { namedCarryId } from '../clustering/comp-named-carry';
 import { compTokens, lineupOverlap } from './consensus-splus-scoring';
 import { presenceCosine, presenceVector } from '../clustering/discovered-seed-fold';
 import { isRareComp, RARE_TIER_RULES } from './rare-comp';
+import { heroFoldKey } from '../hero-comp-id';
 
 /** One external archetype (an Academy comp): its title (debugging only) and champion tokens */
 export interface ArchetypeFrame {
@@ -167,7 +168,8 @@ export function mergeArchetypeVariants(
     const frame = bestFrame(compTokens(c), frames);
     const carry = rankCarries(c)[0]?.champId;
     if (frame < 0 || !carry) continue;
-    const key = `${frame}|${carry}`;
+    // A Hero Augment comp is never a variant of a trait comp with the same carry (Ionic Spark Annie)
+    const key = `${frame}|${carry}|${heroFoldKey(c)}`;
     groups.set(key, [...(groups.get(key) ?? []), c]);
   }
 
@@ -283,6 +285,7 @@ export function mergeSameLineupComps(
     let best: (typeof homes)[number] | undefined;
     let bestScore = 0;
     for (const h of homes) {
+      if (heroFoldKey(c) !== heroFoldKey(h.comp)) continue;
       const cos = lineupCosine(units, h.units);
       const sameCarry = !!carry && carry === h.carry;
       // Or the same units on the same share of boards, whatever the last shown slots (they drift between rebuilds)

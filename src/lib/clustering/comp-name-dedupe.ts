@@ -1,6 +1,7 @@
 import { champById } from '../../data/gameData';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { tidyCompNames } from './comp-name-tidy';
+import { heroFoldKey } from '../hero-comp-id';
 
 /**
  * Tier-list comps must not share a display name: two "Đồ Tể Viego" rows read as one comp listed twice.
@@ -45,6 +46,8 @@ function dropRepeatedComps<T extends MetaComp>(comps: T[]): T[] {
       if (dropped.has(j)) continue;
       if (normalizeName(comps[i].name) !== normalizeName(comps[j].name)) continue;
       if (lineupOverlap(comps[i], comps[j]) < SAME_COMP_OVERLAP) continue;
+      // The Hero Augment comp and the trait comp it shares units with are two comps (hero-comp-id.ts)
+      if (heroFoldKey(comps[i]) !== heroFoldKey(comps[j])) continue;
       if (keepFirst(comps[i], comps[j])) dropped.add(j);
       else {
         dropped.add(i);

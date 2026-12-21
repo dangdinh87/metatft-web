@@ -10,21 +10,28 @@
  *    0.78% 4.25 vs 4.85, Ionic Spark Xayah 0.57% 4.31 vs 4.79; GLOBAL Phi Thường Malzahar Ahri 0.76% 3.74 / 62%
  *    top 4, Ionic Spark Xayah 0.51% 4.16 vs 4.79, True Damage Senna Xayah 0.64% 4.12 vs 4.46), while the 0.5%
  *    bar let them through. MetaTFT's clusters at ≥ 1% of boards top out at 59% top 4.
- * Pure and import-free past the types, so the client bundle can use it.
+ * Pure (types + the import-free hero-comp-id.ts), so the client bundle can use it.
  */
 import type { MetaComp } from '../../types/tft';
+import { isHeroCompId } from '../hero-comp-id';
 
 export const RARE_TIER_RULES = {
   /** % of boards a comp needs to be listed among the played comps (below it: found by search, pin or link only) */
   minPick: 0.5,
   /** % of boards a comp needs to hold S or A */
   minPickTop: 1,
+  /**
+   * % of boards a Hero Augment comp needs to be listed (hero-comp-id.ts). Each is one augment offer on one unit, so
+   * it is never a big share: MetaTFT's ten hero clusters sit at 0.14–0.5% (21/12/2026), all listed by them, all
+   * hidden by our 0.5% bar. S / A still need minPickTop like every comp.
+   */
+  minPickHero: 0.1,
 } as const;
 
-/** Played on fewer than `minPick` % of boards (owner-picked and unobserved comps never count) */
+/** Played on fewer than `minPick` % of boards (owner-picked and unobserved comps never count); listing bar by default */
 export function isRareComp(
-  c: Pick<MetaComp, 'pickRate' | 'curated' | 'gamesSampled'>,
-  minPick: number = RARE_TIER_RULES.minPick
+  c: Pick<MetaComp, 'pickRate' | 'curated' | 'gamesSampled'> & { id?: string },
+  minPick: number = isHeroCompId(c.id) ? RARE_TIER_RULES.minPickHero : RARE_TIER_RULES.minPick
 ): boolean {
   return !c.curated && (c.gamesSampled ?? 0) > 0 && (c.pickRate ?? 0) < minPick;
 }
