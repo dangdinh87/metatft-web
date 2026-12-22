@@ -12,7 +12,7 @@ import { DIAMOND_INK, DIAMOND_TIER_BG, DiamondGlyph, TIER_FILL } from '../primit
 import { LIST_ROW_ATTR } from '../../lib/ui/list-view-transition';
 
 /** Width of the tier strip; the row header's left padding (pl-11 sm:pl-12) clears it plus 12px. */
-const TIER_STRIP_W = 'w-8 sm:w-9';
+export const TIER_STRIP_W = 'w-8 sm:w-9';
 
 /** Full-height colour strip on a row's left edge holding the tier letter (S coral, A orange, B yellow, C green, D grey). */
 export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {

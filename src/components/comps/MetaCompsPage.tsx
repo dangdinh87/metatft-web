@@ -1740,6 +1740,12 @@ interface CompLedgerRowProps {
   rankFilter?: string;
   /** Bài dị on /bai-di: the like button leads the row's actions */
   like?: { count: number; liked: boolean; onToggle: () => void };
+  /**
+   * Emblem Lab "Tự xếp đội": the strip of a comp the site or the AI assembled, with no games behind it (drawn by the
+   * Emblem Lab chunk, so the tier list's bundle does not carry it). Set = a generated row: this strip instead of a
+   * tier, no stats, no drawer, no share link (no comp page) and no name hover.
+   */
+  generatedStrip?: React.ReactNode;
 }
 
 /** Shared column layout so the table header and every comp row line up. */
@@ -1782,7 +1788,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   wearers,
   note,
   traitMarks,
+  generatedStrip,
 }) => {
+  const generated = generatedStrip !== undefined;
   const { t, locName } = useLanguage();
   const headerUnits = lineup ?? comp.units;
   // Emblem wearers: the portrait ringed amber, the emblem framed amber among its items
@@ -1841,7 +1849,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const curated = comp.curated === true;
   // A bài dị has no comp stats: its column stays empty (width kept) and its numbers, if any, sit in the note
   const offbeat = comp.offbeat !== undefined;
-  const showKpis = !offbeat && (!curated || (observed && !comp.lowSample));
+  const showKpis = !offbeat && !generated && (!curated || (observed && !comp.lowSample));
   const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#D4A853' : '#E5E7EB';
 
   // The lineup splits into core units ("Tướng chính") and swappable ones ("Có thể thay").
@@ -1898,9 +1906,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           buttons, so it is not itself a role=button (that flattened them for screen readers); keyboard
           users toggle with the chevron button, which carries aria-expanded / aria-controls. */}
       <div
-        onClick={() => onToggle(comp.id)}
+        onClick={generated ? undefined : () => onToggle(comp.id)}
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
-        className={`relative isolate py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} cursor-pointer`}
+        className={`relative isolate py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} ${generated ? '' : 'cursor-pointer'}`}
       >
         {/* Faded carry splash art on the right, masked from transparent (left) to ~22% (right). Inside the
             header (isolated, art at -z-10) so it is exactly as tall as the header at every width and never
@@ -1922,7 +1930,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             />
           </div>
         )}
-        {offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} />}
+        {generated ? generatedStrip : offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} />}
         {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="min-w-0 flex-1">
@@ -1931,12 +1939,16 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             {/* Hero Augment: its icon right after the name (owner 16/12/2026: "to hơn chút và sau tên comp"), outside
                 the name's hover peek so the two hovers don't fight; the same icon sits on the hero unit's portrait */}
             <div className="flex items-center gap-1.5 min-w-0">
-              <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
-                <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
-                  {localized.name}
-                  {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
-                </h2>
-              </CompPeekTrigger>
+              {generated ? (
+                <h2 className="min-w-0 text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">{localized.name}</h2>
+              ) : (
+                <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
+                  <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
+                    {localized.name}
+                    {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
+                  </h2>
+                </CompPeekTrigger>
+              )}
               {heroAug && <HeroAugmentChip hero={heroAug} share={heroAugmentShare(comp, heroAug.champId)} />}
             </div>
             {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
@@ -2210,6 +2222,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </button>
             </HintTooltip>
             {/* Phones: link and pin are hidden so the stats and buttons share one line (the open row has "Chép link") */}
+            {/* A generated comp has no page to link to and no drawer to open */}
+            {!generated && (
             <span className="max-sm:hidden contents">
             <HintTooltip
               label={isShareCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}
@@ -2241,6 +2255,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             </HintTooltip>
             )}
             </span>
+            )}
+            {!generated && (
             <button
               type="button"
               onClick={() => onToggle(comp.id)}
@@ -2254,6 +2270,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 className={`w-3.5 h-3.5 transition-transform duration-200 ease-out ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>
+            )}
           </div>
         </div>
         {/* Bài dị: one description line across the row, under the lineup */}

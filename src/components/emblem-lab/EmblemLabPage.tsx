@@ -5,12 +5,12 @@
  * picked here or on the tier list (same App state, same cached request) and ranks them with the pure finder in
  * src/lib/emblem-lab (docs/emblem-lab.md). The picked emblems live in the URL (`?emblem=a,b`) so a link reopens them.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import { EMBLEM_FINDER, emblemOverview, findEmblemComps } from '../../lib/emblem-lab/emblem-finder';
 import { canonicalEmblemId, getEmblemRules, type EmblemRules } from '../../lib/emblem-lab/emblem-rules';
-import { readEmblemSelection, writeEmblemSelection } from '../../lib/emblem-lab/url-state';
+import { readEmblemSelection, readEmblemView, writeEmblemSelection, writeEmblemView, type EmblemLabView } from '../../lib/emblem-lab/url-state';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { EMBLEM_LAB_LABEL } from '../../lib/seo/emblem-lab-link';
@@ -24,6 +24,7 @@ import { RegionFilterSelect } from '../region-filter-select';
 import { riseIn } from '../builder/builder-motion';
 import { EmblemPoolContext, emblemLabPool } from '../comps/emblem-pool';
 import { TacticalStateView } from '../primitives/TacticalStateView';
+import { TftSegmented } from '../primitives/TftSegmented';
 import type { OpenBuilder } from './emblem-comp-row';
 import { EmblemOverview } from './emblem-overview';
 import { copiesOf, EmblemGrid, EmblemRow, SelectedEmblemsBar, type PickerGroup } from './emblem-picker';
@@ -37,6 +38,9 @@ export interface EmblemLabPageProps {
   onRankFilterChange: (rank: RankFilter) => void;
   onOpenInBuilder: OpenBuilder;
 }
+
+/** Tab 2 "Tự xếp đội" (the generator, its rows and the AI call) loads only when opened */
+const EmblemAutoBuild = lazy(() => import('./emblem-auto-build'));
 
 /** The two-column layout starts here (Tailwind lg); below it the grid folds into one row after a pick */
 const WIDE_QUERY = '(min-width: 1024px)';
@@ -74,6 +78,12 @@ function EmblemLab({
 }: EmblemLabPageProps & { rules: EmblemRules }) {
   const { lang } = useLanguage();
   const [selection, setSelection] = useState<string[]>(() => readEmblemSelection(window.location.search, rules));
+  // "Đội có số liệu" (real games, tab 1) or "Tự xếp đội" (assembled, tab 2): `?view=build`, kept by "Chép link"
+  const [view, setView] = useState<EmblemLabView>(() => readEmblemView(window.location.search));
+  const changeView = (next: EmblemLabView) => {
+    setView(next);
+    window.history.replaceState(window.history.state, '', writeEmblemView(new URL(window.location.href), next));
+  };
   // One-column layouts: the grid opened again from the row after a pick
   const [gridOpen, setGridOpen] = useState(false);
   const [toast, setToast] = useState(false);
@@ -183,6 +193,17 @@ function EmblemLab({
         </aside>
 
         <div ref={resultsRef} className="min-w-0 scroll-mt-28">
+          <TftSegmented<EmblemLabView>
+            value={view}
+            onChange={changeView}
+            size="md"
+            ariaLabel={tx('Results', 'Kết quả')}
+            className="mb-2.5"
+            options={[
+              { value: 'data', label: tx('Comps with games', 'Đội có số liệu') },
+              { value: 'build', label: tx('Build a comp', 'Tự xếp đội') },
+            ]}
+          />
           {selection.length > 0 && (
             <SelectedEmblemsBar selection={selection} emblemById={rules.emblemById} onRemoveOne={removeOne} onClear={clearAll} />
           )}
@@ -197,6 +218,10 @@ function EmblemLab({
             </div>
           ) : !live.view ? (
             <EmblemListSkeleton />
+          ) : view === 'build' ? (
+            <Suspense fallback={<EmblemListSkeleton />}>
+              <EmblemAutoBuild pool={comps} rules={rules} selection={selection} region={region} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
+            </Suspense>
           ) : result ? (
             <EmblemPoolContext.Provider value={comps}>
               <EmblemResults

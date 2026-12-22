@@ -94,6 +94,47 @@ Shown items = what "Mở Xếp bài" opens, ≤ 3: the holder's observed build w
 (the board's emblems kept, an item filling every slot dropped) with the emblem in a free slot or in the last item's
 place. The amber ring marks the holder.
 
+## Tự xếp đội (tab 2, `?view=build`)
+
+Owner 22/12/2026: "vì game có map chọn 3 ấn, cần cho user biết chọn ấn thì chơi được team nào tốt hơn chứ, ko cần dựa
+vào số liệu hiện có. thêm 1 tab tự web sinh ra đội hình phù hợp, có thể dùng AI"; for the generator: "thử cả 2". Tab 1
+("Đội có số liệu") is unchanged; tab 2 shares the picker and the selection. `view` is in `EMBLEM_PLANNER_PARAMS` (other
+pages drop it) but a pick keeps it, so "Chép link" reopens the tab. Rows are `CompLedgerRow` with `generated`: a "Ráp" /
+"AI" strip instead of a tier, no stats, no drawer, no share link, no name hover. Every row's note starts with its source
+("Gợi ý máy ráp từ khung X, chưa có trận thật" / "Gợi ý AI ráp, web đã kiểm luật, chưa có trận thật").
+
+**Máy ráp** (`src/lib/emblem-lab/emblem-autobuild.ts`, browser, lazy chunk `emblem-auto-build`): never from breakpoints
+alone (the removed solver put Rock Gnar first for 10 of 20 picks). Each listed comp (not bài dị, not a Hero Augment comp)
+is a seed: its most played real level-8 lineup (`levelBoards`), its board's items, no emblem. A beam search swaps ≤ 2
+units (3 with three distinct emblems), never an item holder, until every picked copy does something: its trait drops a
+tier without it, or (a stat stick, scored low) its own bonus sits on an item holder of the bonus' role. Score, in places
+better than an average board: the seed's avg place shrunk toward 4.5 by its games (×1.0); trait tier values from every
+comp's real lineups (each tier's step over the one below, shrunk toward 0.12 and kept within 0.04–0.22), in full for the
+emblems' traits and only as losses for the others (a swap never "improves" a real comp on paper); +0.15 per lift, −0.3
+for a stat stick (a tier the holder carries alone counts as one), +0.45 when players wear the emblem on the comp
+(emblemUse), +0.3 when a lift deepens one of the comp's own traits; swaps cost 0.09 + 0.12 × the unit's presence ± its
+unit edge; 5-costs over two and fewer than two tanks cost too. Holders: players' holder first, then own-bonus emblems on
+an item holder (one bonus per unit first), then a free slot, cheapest. Level 9: the first unit of the seed's real level-9
+lineup missing from the board. Three answers, each from another comp and another lineup.
+
+`npm run test:emblem-autobuild` (fixtures `scripts/fixtures/emblem-autobuild-{VN2,GLOBAL}.json`, built by
+`npm run -s build:autobuild-fixture -- <payload|url> <out>` from the 22/12/2026 payloads): every single emblem, every
+pair, 40 seeded triples; an independent legality check from the raw set data; no comp first for over a third of the
+singles (0.3 of pairs, 0.35 of triples); a single emblem's first comp shares ≥ 5 units with tab 1's first data row for
+at least half the emblems tab 1 answers.
+
+**AI ráp** (POST `/api/emblem-lab/ai-build`, `ai-build-handler.ts` + pure `ai-build.ts`): on a button only. Choncc's
+providers (Workers AI Gemma via the gateway, then VietAPI or Gemini), English names in a compact prompt (traits and
+tiers, units with cost and traits, the emblem rules, the server's 8 best real comps), strict JSON asked, "never write
+numbers". The server maps names back (unknown, repeated, level-9 units dropped; filled to 8 from the named base comp or
+by trait gain), moves an illegal holder (`placeCopies`), gives a dead copy one swap toward its trait or refuses the comp,
+counts the traits itself and keeps no explanation sentence with a digit (and no explanation at all once it changed a
+unit or a holder: the words describe the model's comp). Identical requests (picks in any order, server,
+patch, language) come from the isolate cache for 6 h before any limit; new ones pass the edge limiter
+(`ASSISTANT_RATE_LIMITER`, key `emblem-ai:<ip>`), 2/10 s, 5/min, 20/h, 40/day per IP, 30/min and 400/day per isolate;
+25 s deadline. Errors are short Vietnamese lines in the block. `npm run test:emblem-ai-build` tests all of it with fixture
+answers and a stand-in model (no model call).
+
 ## Game rules (all read from data)
 
 - Emblem → trait via `emblemTraitName`; item aliases resolve Riot placeholders (`TFT_Emblem_CHANGEME` = Prodigy).

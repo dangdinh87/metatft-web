@@ -43,6 +43,7 @@ import { handleInsightsRequest } from '../src/lib/stats/insights-api';
 import { readUnitItems } from '../src/lib/stats/insights-store';
 import { countAiAnswersSince, insertAssistantChat } from '../src/lib/assistant/assistant-chat-log';
 import { d1AiAnswerBudget } from '../src/lib/assistant/ai-answer-budget';
+import { handleEmblemAiBuild } from '../src/lib/emblem-lab/ai-build-handler';
 import type { VietApiChatConfig } from '../src/lib/assistant/vietapi-chat-stream';
 import { pivotFit, slamHolderChampId } from '../src/lib/tools/spot-pivot-fit';
 import { DEFAULT_RANK_BRACKET } from '../src/lib/rank-brackets';
@@ -1486,6 +1487,28 @@ export function metatftApiPlugin(): Plugin {
                   { ...meta, userAgent: req.headers['user-agent'], siteOrigin: `http://${req.headers.host || '127.0.0.1:5174'}` },
                   assistantEnv
                 );
+          await sendWebResponse(res, webRes);
+          return;
+        }
+
+        // Emblem Lab "AI ráp" (src/lib/emblem-lab/ai-build-handler.ts), with the assistant's providers
+        if (req.method === 'POST' && urlObj.pathname === '/emblem-lab/ai-build') {
+          const body = await readJsonBody<unknown>(req, 8 * 1024);
+          const abort = new AbortController();
+          res.on('close', () => {
+            if (!res.writableFinished) abort.abort();
+          });
+          const webRes = await handleEmblemAiBuild(
+            body,
+            { ip: clientIp, signal: abort.signal },
+            {
+              workersAi: envWorkersAi,
+              vietapi: envVietapi.key ? envVietapi : undefined,
+              geminiKey: envGeminiKey || undefined,
+              geminiModel: envGeminiChatModel || undefined,
+              loadComps: async (region) => (await getClusteredMetaComps(db, { region })).comps,
+            }
+          );
           await sendWebResponse(res, webRes);
           return;
         }

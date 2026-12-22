@@ -91,6 +91,7 @@ import { escapeTelegramHtml, sendTelegramMessage } from '../src/lib/assistant/te
 import { formatSplusTelegram, readSplusResult, runDailySplus } from '../src/lib/consensus/daily-splus-job';
 import { pivotFit, slamHolderChampId } from '../src/lib/tools/spot-pivot-fit';
 import { d1AiAnswerBudget } from '../src/lib/assistant/ai-answer-budget';
+import { handleEmblemAiBuild } from '../src/lib/emblem-lab/ai-build-handler';
 import {
   parseRegionCode,
   parseStatsRegion,
@@ -1317,6 +1318,29 @@ app.post('/api/assistant/report', async (c) => {
       siteOrigin: resolveSiteOrigin(c.env, c.req.url),
     },
     assistantEnv(c.env)
+  );
+});
+
+/**
+ * Emblem Lab "Tự xếp đội" › "AI ráp": the model assembles comps for the picked emblems; the server checks and repairs
+ * them against the game rules (src/lib/emblem-lab/ai-build.ts). Choncc's providers, comps loader and edge limiter.
+ */
+app.post('/api/emblem-lab/ai-build', async (c) => {
+  if (!isSameOriginRequest(c.req.header('Origin') ?? null, c.req.url)) return c.json({ ok: false, error: 'bad_request' }, 403);
+  const read = await readCappedJson(c.req.raw);
+  if (!read.ok) return c.json({ ok: false, error: 'bad_request' }, read.status);
+  const assistant = assistantEnv(c.env);
+  return handleEmblemAiBuild(
+    read.body,
+    { ip: clientIpKey(workerClientIp(c.req.raw)), signal: c.req.raw.signal },
+    {
+      workersAi: assistant.workersAi,
+      vietapi: assistant.vietapi,
+      geminiKey: assistant.geminiKey,
+      geminiModel: assistant.geminiModel,
+      loadComps: assistant.loadComps,
+      edgeLimiter: assistant.edgeLimiter,
+    }
   );
 });
 

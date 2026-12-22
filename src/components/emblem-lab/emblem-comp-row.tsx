@@ -23,7 +23,7 @@ export type OpenBuilder = (units: BoardUnit[], title?: string) => void;
 type LocName = ReturnType<typeof useLanguage>['locName'];
 
 /** "Pentakill 5 → 7"; a trait the emblem turns on reads "mở Đồ Tể 2" ("0 → 2" read as a unit count) */
-function stepText(step: EmblemTraitStep, traitName: string): string {
+export function stepText(step: EmblemTraitStep, traitName: string): string {
   return step.from === 0 ? tx('opens {trait} {n}', 'mở {trait} {n}', { trait: traitName, n: step.to }) : `${traitName} ${step.from} → ${step.to}`;
 }
 
@@ -71,7 +71,7 @@ export function liftedTraits(row: EmblemCompRow): string[] {
  * the dot: each dot sits in its part's left margin, and the margin of a part opening a line falls in the strip the
  * negative margin pushes out of the clipped box (a dot at a line's end read as a stray mark, 390px).
  */
-const NoteLine: React.FC<{ parts: React.ReactNode[] }> = ({ parts }) => (
+export const NoteLine: React.FC<{ parts: React.ReactNode[] }> = ({ parts }) => (
   <li className="overflow-hidden">
     <span className="-ml-4 flex flex-wrap items-baseline">
       {parts.map((part, i) => (
@@ -86,7 +86,7 @@ const NoteLine: React.FC<{ parts: React.ReactNode[] }> = ({ parts }) => (
   </li>
 );
 
-const EmblemName: React.FC<{ emblemId: string; className?: string }> = ({ emblemId, className = '' }) => {
+export const EmblemName: React.FC<{ emblemId: string; className?: string }> = ({ emblemId, className = '' }) => {
   const { locName } = useLanguage();
   const emblem = itemById.get(emblemId);
   return (

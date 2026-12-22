@@ -93,6 +93,9 @@
     "test:holder-common-items": "esbuild scripts/test-holder-common-items.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.cache/test-holder-common-items.mjs && node --test .cache/test-holder-common-items.mjs",
     "test:unit-item-insights": "esbuild scripts/test-unit-item-insights.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --define:import.meta.glob=Object --outfile=.cache/test-unit-item-insights.mjs && node --test .cache/test-unit-item-insights.mjs",
     "test:hero-augment-comps": "esbuild scripts/test-hero-augment-comps.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-hero-augment-comps.mjs && node --test .cache/test-hero-augment-comps.mjs",
+    "test:emblem-autobuild": "esbuild scripts/test-emblem-autobuild.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-emblem-autobuild.mjs && node --test .cache/test-emblem-autobuild.mjs",
+    "test:emblem-ai-build": "esbuild scripts/test-emblem-ai-build.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-emblem-ai-build.mjs && node --test .cache/test-emblem-ai-build.mjs",
+    "build:autobuild-fixture": "esbuild scripts/build-autobuild-fixture.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/build-autobuild-fixture.mjs && node .cache/build-autobuild-fixture.mjs",
     "test:emblem-use": "esbuild scripts/test-emblem-use.ts --bundle --platform=node --format=esm --target=es2022 --log-level=warning --outfile=.cache/test-emblem-use.mjs && node --test .cache/test-emblem-use.mjs",
     "test:all": "node scripts/run-all-tests.mjs"
   },
