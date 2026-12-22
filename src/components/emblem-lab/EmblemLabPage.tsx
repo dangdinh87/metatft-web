@@ -2,7 +2,7 @@
  * Emblem Lab (/emblem-lab): "I have, or am about to build, these 1-3 emblems: which comp, and who holds them?"
  *
  * The answer updates on every pick (no search button). It reads the tier list's own comps for the server and rank
- * picked here or on the tier list (same App state, same cached request) and ranks them with the pure finder in
+ * picked on the tier list (same App state, same cached request) and ranks them with the pure finder in
  * src/lib/emblem-lab (docs/emblem-lab.md). The picked emblems live in the URL (`?emblem=a,b`) so a link reopens them.
  */
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,8 +19,6 @@ import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
 import type { StatsRegion } from '../../types/tft';
 import { CheckIcon, LinkIcon } from '../common/ui-icons';
 import type { RankFilter } from '../Navbar';
-import { RankFilterSelect } from '../rank-filter-select';
-import { RegionFilterSelect } from '../region-filter-select';
 import { riseIn } from '../builder/builder-motion';
 import { EmblemPoolContext, emblemLabPool } from '../comps/emblem-pool';
 import { TacticalStateView } from '../primitives/TacticalStateView';
@@ -33,6 +31,7 @@ import { useItemPickRates, useLiveComps } from './use-emblem-lab-data';
 
 export interface EmblemLabPageProps {
   region: StatsRegion;
+  /** Server and rank are the tier list's (no picker here, owner 22/12: 'bỏ rank và hạng'); kept for the route's props */
   onRegionChange: (region: StatsRegion) => void;
   rankFilter: RankFilter;
   onRankFilterChange: (rank: RankFilter) => void;
@@ -71,9 +70,7 @@ function prefersReducedMotion(): boolean {
 function EmblemLab({
   rules,
   region,
-  onRegionChange,
   rankFilter,
-  onRankFilterChange,
   onOpenInBuilder,
 }: EmblemLabPageProps & { rules: EmblemRules }) {
   const { lang } = useLanguage();
@@ -165,11 +162,6 @@ function EmblemLab({
 
   return (
     <>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />
-        <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" maxLevel={live.view?.sync.topRankLevel} />
-      </div>
-
       {/* One column at every width: the picker as a band on top (its three groups side by side on desktop), then the
           answer at the tier list's full width, so its rows are the tier list's own rows */}
       <div className="mt-3 flex flex-col gap-4">
