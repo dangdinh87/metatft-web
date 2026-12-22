@@ -129,16 +129,6 @@ function decorations(row: GeneratedRow, rules: EmblemRules, locName: LocName) {
   return { wearers, traitMarks, matchedTraits: row.steps.map((step) => step.traitId) };
 }
 
-/** What the row is: a suggestion, from what, checked how (never "the best", never a number) */
-function sourceLine(row: GeneratedRow): string {
-  if (row.by === 'machine') {
-    return tx('Suggestion built from the {comp} frame, no games yet', 'Gợi ý máy ráp từ khung {comp}, chưa có trận thật', { comp: row.seedName ?? '' });
-  }
-  return row.seedName
-    ? tx('Suggestion by AI from the {comp} frame, rules checked by the site, no games yet', 'Gợi ý AI ráp từ khung {comp}, web đã kiểm luật, chưa có trận thật', { comp: row.seedName })
-    : tx('Suggestion by AI, rules checked by the site, no games yet', 'Gợi ý AI ráp, web đã kiểm luật, chưa có trận thật');
-}
-
 const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBuilder: OpenBuilder }> = ({ row, rules, onOpenInBuilder }) => {
   const { locName } = useLanguage();
   const unitName = (id: string) => locName(champById.get(id)) || id;
@@ -149,7 +139,6 @@ const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBui
   return (
     <div className="flex flex-col gap-2 rounded-[8px] bg-[#1F222B] px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-1">
-        <p className="text-[12px] leading-snug text-[#9CA3AF]">{sourceLine(row)}</p>
         <ul className="space-y-1 text-[13px] leading-snug text-[#D1D5DB]">
           {row.copies.map((copy, i) => {
             const traitId = traitOf(copy.emblemId);
