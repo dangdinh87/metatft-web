@@ -39,7 +39,12 @@ export function useBigFilterPanel(maxWidth: number, extraOutside: Array<RefObjec
       setPosition({ sheet: true, top: 0, left: 0, width: vw, maxHeight: Math.round(window.innerHeight * 0.82) });
       return;
     }
-    const row = wrapRef.current?.parentElement?.getBoundingClientRect();
+    // The filter row the panel lines up with: the nearest ancestor with a box. A `display: contents` wrapper (the hint
+    // tooltip around a trigger) measures 0×0 at x=0, which pulled both panels to the screen's left edge (owner
+    // 22/12/2026: "sao popup lệch z")
+    let rowEl = wrapRef.current?.parentElement ?? null;
+    while (rowEl && rowEl.getBoundingClientRect().width === 0) rowEl = rowEl.parentElement;
+    const row = rowEl?.getBoundingClientRect();
     const rowLeft = Math.max(VIEWPORT_PAD, row?.left ?? VIEWPORT_PAD);
     const rowRight = Math.min(vw - VIEWPORT_PAD, Math.max(row?.right ?? vw, rect.right));
     const rowWidth = rowRight - rowLeft;
