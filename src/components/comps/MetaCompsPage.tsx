@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS } from '../../data/metaComps';
 import { mergeStaticAndLiveComps } from './merge-live-comps';
+import { EmblemPoolContext, emblemLabPool } from './emblem-pool';
 import {
   augmentById,
   calculateSynergies,
@@ -239,6 +240,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     disambiguateCompNames(cachedLive ? mergeStaticAndLiveComps(cachedLive.comps) : META_COMPS)
   );
   const [syncStatus, setSyncStatus] = useState<MetaSyncStatus | null>(() => cachedLive?.sync ?? null);
+  // Emblem Lab's comps for the live payload on screen (emblem-pool.ts): the drawers' "Ấn hay ghép" names an emblem
+  // only on a comp Emblem Lab lists for it. Built from the raw payload as Emblem Lab builds it (`comps` drops repeated
+  // comps and renames), null while only the bundled guides are on screen
+  const [emblemPool, setEmblemPool] = useState<MetaComp[] | null>(() => (cachedLive ? emblemLabPool(cachedLive.comps) : null));
   // True while live numbers are on their way
   const [liveLoading, setLiveLoading] = useState(() => !cachedLive);
   // The view ("server:rank:language") whose live comps are on screen; null while only the bundled guides
@@ -350,6 +355,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       if (liveKeyRef.current === key) return;
       setLiveKey(null);
       setSyncStatus(null);
+      setEmblemPool(null);
       show(disambiguateCompNames(META_COMPS));
     };
     fetchMetaComps({ region, tier: rankFilter, lang })
@@ -363,6 +369,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         } else if (payload?.comps && payload.comps.length > 0) {
           setLiveKey(key);
           show(disambiguateCompNames(mergeStaticAndLiveComps(payload.comps)));
+          // The PBE / an archive set's guides are a list, not ranked boards: Emblem Lab has no answer there either
+          setEmblemPool(payload.failure || payload.comps === META_COMPS ? null : emblemLabPool(payload.comps));
         }
         // A failed request carries a placeholder sync status (bootstrap): keep the last real one
         if (payload?.sync && !payload.failure) {
@@ -1255,7 +1263,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       setItemPicks([]);
     });
 
-  return (
+  const tierListPage = (
     <div className="space-y-2.5 pb-12">
       {/* Page header: title + data freshness (what MetaTFT, tactics.tools, Mobalytics and Blitz all show) */}
       <header className="pt-1 pb-1">
@@ -1693,6 +1701,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       {returnPillPortal}
     </div>
   );
+  // The drawers (rows and the full-screen view, portaled but still in this tree) rank "Ấn hay ghép" over Emblem Lab's comps
+  return <EmblemPoolContext.Provider value={emblemPool}>{tierListPage}</EmblemPoolContext.Provider>;
 };
 
 /* ==================== COLLAPSIBLE ~72PX COMP ROW & 4-TAB DRAWER ==================== */

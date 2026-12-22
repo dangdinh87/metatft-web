@@ -54,6 +54,7 @@ import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import { CompPageTabs } from './comp-page-tabs';
 import { CompItemsPanel } from '../comps/comp-items-panel';
 import { loadCompEmblemUse } from '../comps/comp-emblem-use-loader';
+import { EmblemPoolContext, emblemLabPool } from '../comps/emblem-pool';
 import { buildCarouselPlan, buildCompItemHolders } from '../comps/comp-item-holders';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
@@ -359,6 +360,9 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const { lang, t, locName } = useLanguage();
 
   const [comps, setComps] = useState<MetaComp[]>(() => META_COMPS);
+  // Emblem Lab's comps for the payload on screen (emblem-pool.ts; this page's own merge appends the comps the live
+  // payload dropped, Emblem Lab's does not): "Ấn hay ghép" names an emblem only on a comp Emblem Lab lists for it
+  const [emblemPool, setEmblemPool] = useState<MetaComp[] | null>(null);
   const [loadedLive, setLoadedLive] = useState(false);
   // The live request failed (5xx, 429, offline, timeout): what is on screen stays, plus a retry line.
   // A comp that only exists in live data must not read as "not found" then.
@@ -394,6 +398,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         if (res.failure) setLiveFailed(true);
         else if (Array.isArray(res.comps) && res.comps.length > 0) {
           setComps(mergeStaticAndLiveComps(res.comps));
+          // The PBE / an archive set answers with its guides: no ranked boards, no Emblem Lab answer
+          setEmblemPool(res.comps === META_COMPS ? null : emblemLabPool(res.comps));
         }
         setLoadedLive(true);
       })
@@ -880,13 +886,15 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
             id: 'items',
             label: tx('Items', 'Trang bị'),
             content: (
-              <CompItemsPanel
-                comp={comp}
-                holders={itemHolders}
-                itemDeltaRows={itemDeltaRows}
-                carousel={carouselPlan}
-                statsUnavailable={liveFailed}
-              />
+              <EmblemPoolContext.Provider value={emblemPool}>
+                <CompItemsPanel
+                  comp={comp}
+                  holders={itemHolders}
+                  itemDeltaRows={itemDeltaRows}
+                  carousel={carouselPlan}
+                  statsUnavailable={liveFailed}
+                />
+              </EmblemPoolContext.Provider>
             ),
           },
           {

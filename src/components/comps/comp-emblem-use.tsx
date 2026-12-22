@@ -1,13 +1,14 @@
 /**
  * "Ấn hay ghép" in a comp's Trang bị tab (drawer and comp page): the emblems players add to this comp on enough of
  * its boards, with the share of boards and who holds each. It answers "I play this comp and got emblem Y: does it
- * fit, on whom?" where most visitors already are, and reads Emblem Lab's own helper (holderBlockForComp), so the
- * drawer and the tool never name different holders. One hairline list like the tab's other lists.
+ * fit, on whom?" where most visitors already are, and reads Emblem Lab's own helper (holderBlockForComp) over Emblem
+ * Lab's own comps (EmblemPoolContext, emblem-pool.ts), so it names an emblem only on a comp Emblem Lab lists for it,
+ * with the same holder. No pool from the page = no block. One hairline list like the tab's other lists.
  *
  * Loaded lazily by comp-items-panel.tsx (comp-emblem-use-loader.ts, preloaded when the drawer opens): the emblem
  * rules stay out of the home page's first bundle.
  */
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { itemById } from '../../data/gameData';
 import { holderBlockForComp } from '../../lib/emblem-lab/emblem-finder';
 import { getEmblemRules } from '../../lib/emblem-lab/emblem-rules';
@@ -19,6 +20,7 @@ import { ChampPortrait } from '../common/ChampPortrait';
 import { EmblemHolderName } from '../emblem-lab/emblem-holder';
 import { ITEM_LIST_FRAME, ItemLink } from './comp-item-link';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { EmblemPoolContext } from './emblem-pool';
 
 export interface CompEmblemUseProps {
   comp: MetaComp;
@@ -30,7 +32,10 @@ const CompEmblemUse: React.FC<CompEmblemUseProps> = ({ comp, note }) => {
   const { locName } = useLanguage();
   // getEmblemRules caches per loaded dataset, so asking on every render is a lookup
   const rules = getEmblemRules(useActiveSetNumber());
-  const lines = useMemo(() => (rules ? holderBlockForComp(comp, rules) : []), [comp, rules]);
+  // The comps Emblem Lab ranks for this comp's server and rank: without them a line could name an emblem Emblem Lab
+  // and the tier list never send here, so the block stays out
+  const pool = useContext(EmblemPoolContext);
+  const lines = useMemo(() => (rules && pool ? holderBlockForComp(comp, rules, pool) : []), [comp, rules, pool]);
   if (lines.length === 0) return null;
 
   return (

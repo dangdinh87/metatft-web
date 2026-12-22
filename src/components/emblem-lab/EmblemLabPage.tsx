@@ -8,7 +8,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supportsEmblemLab } from '../../data/set19-verified-rules';
-import { isThinComp } from '../../lib/consensus/rare-comp';
 import { EMBLEM_FINDER, emblemOverview, findEmblemComps } from '../../lib/emblem-lab/emblem-finder';
 import { canonicalEmblemId, getEmblemRules, type EmblemRules } from '../../lib/emblem-lab/emblem-rules';
 import { readEmblemSelection, writeEmblemSelection } from '../../lib/emblem-lab/url-state';
@@ -23,7 +22,7 @@ import type { RankFilter } from '../Navbar';
 import { RankFilterSelect } from '../rank-filter-select';
 import { RegionFilterSelect } from '../region-filter-select';
 import { riseIn } from '../builder/builder-motion';
-import { mergeStaticAndLiveComps } from '../comps/merge-live-comps';
+import { EmblemPoolContext, emblemLabPool } from '../comps/emblem-pool';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import type { OpenBuilder } from './emblem-comp-row';
 import { EmblemOverview } from './emblem-overview';
@@ -92,11 +91,9 @@ function EmblemLab({
   const groups = useMemo(() => orderGroups(rules, frozenRates ?? pickRates), [rules, frozenRates, pickRates]);
 
   // The comps the tier list lists, in its order (the payload merged with the bundled guides as there, so ties keep the
-  // same order and owner-picked comps count): a comp it hides (too few games, rarely played) is no answer here either
-  const comps = useMemo(
-    () => (live.view ? mergeStaticAndLiveComps(live.view.comps).filter((comp) => !isThinComp(comp)) : []),
-    [live.view],
-  );
+  // same order and owner-picked comps count): a comp it hides (too few games, rarely played) is no answer here either.
+  // The rows' drawers rank their "Ấn hay ghép" over this same list (emblem-pool.ts)
+  const comps = useMemo(() => (live.view ? emblemLabPool(live.view.comps) : []), [live.view]);
   const result = useMemo(() => (selection.length > 0 ? findEmblemComps(comps, rules, selection) : null), [comps, rules, selection]);
   // The overview lists the emblems in the grid's order (those with a comp first), so an emblem is found where the
   // eye already knows it
@@ -201,15 +198,17 @@ function EmblemLab({
           ) : !live.view ? (
             <EmblemListSkeleton />
           ) : result ? (
-            <EmblemResults
-              key={selection.join(',')}
-              result={result}
-              selection={selection}
-              rules={rules}
-              reloading={reloading}
-              onOpenInBuilder={onOpenInBuilder}
-              region={region}
-            />
+            <EmblemPoolContext.Provider value={comps}>
+              <EmblemResults
+                key={selection.join(',')}
+                result={result}
+                selection={selection}
+                rules={rules}
+                reloading={reloading}
+                onOpenInBuilder={onOpenInBuilder}
+                region={region}
+              />
+            </EmblemPoolContext.Provider>
           ) : (
             overview && <EmblemOverview rows={overview.rows} status={overview.status} reloading={reloading} onPick={add} />
           )}

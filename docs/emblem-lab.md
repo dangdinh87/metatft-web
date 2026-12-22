@@ -20,7 +20,8 @@ it locked every unlockable unit by default and it was pinned to one Data Dragon 
 | `src/data/set19-verified-rules.ts` | `supportsEmblemLab`: live set with emblem items. No version pin |
 | `src/lib/clustering/emblem-use.ts` (server) | `MetaComp.emblemUse`, computed where `itemDeltas` is |
 | `src/components/emblem-lab/` | Page: picker (grid, folded to one row on phones after a pick), list, overview, data hooks |
-| `src/components/comps/comp-emblem-use.tsx` | "Ấn hay ghép" in a comp's Trang bị tab (lazy chunk, `holderBlockForComp`) |
+| `src/components/comps/comp-emblem-use.tsx` | "Ấn hay ghép" in a comp's Trang bị tab (lazy chunk, `holderBlockForComp` over `EmblemPoolContext`) |
+| `src/components/comps/emblem-pool.ts` | `emblemLabPool` (the comps Emblem Lab ranks) + `EmblemPoolContext`; main-bundle safe, no finder code |
 
 The page reads `/api/tft/comps` with the tier list's fetcher and state, merged with the bundled guides as the tier
 list does (`mergeStaticAndLiveComps`, `src/components/comps/merge-live-comps.ts`), minus the comps it hides
@@ -78,8 +79,14 @@ here). The data rows ARE the tier list's answer for the same emblems over the sa
    Holder: own bonus → the first legal carry; trait-only → a free slot, then a non-carry, cheapest first. Order:
    copies that reach a tier, then avg place.
 
-The overview (first data row per emblem) and the drawer's "Ấn hay ghép" (emblems the comp's counted boards use at
-≥ 8%, most first, holder only when players use it) read the same functions. `scripts/test-emblem-lab.ts` checks
+The overview (first data row per emblem) and the drawer's "Ấn hay ghép" read the same functions. The drawer lists
+the emblems the comp's counted boards use at ≥ 8%, most first, but only those whose solo pick here lists the comp as a
+data row over Emblem Lab's own comps (`emblemLabPool`, `src/components/comps/emblem-pool.ts`, handed to the block by
+the tier list, Emblem Lab and the comp page through `EmblemPoolContext`), with that row's holder (named only when
+players use it). An emblem at 8%+ that ranks under the tier list's floor for it (0.3 × the best comp's score) is left
+out: before 22/12/2026 the drawer named it where neither page sends a player with it (owner: "ví dụ ấn ngoại đạo ở
+ngoài rcm 1 kiểu ở trong 1 kiểu z"; prod VN2 8 of 35 drawer lines, GLOBAL 2 of 27, KR 5 of 32, e.g. Ấn Hitmaker on
+True Damage Senna at 14%). No pool on the page (bundled guides only, a failed request, another set) = no block. `scripts/test-emblem-lab.ts` checks
 every single emblem, a second copy of each and 300 seeded 2–3 emblem picks per fixture against the tier list's
 order written out independently (comps, order, level, the chip's wearer on the first copy).
 

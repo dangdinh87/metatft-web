@@ -10,7 +10,8 @@
  * built on breakpoints alone picked the wrong comp for most emblems (docs/emblem-lab.md).
  *
  * The tool page, the comp drawer's "Ấn hay ghép" block and the overview table all read these functions, so the
- * same payload always names the same comp and the same holder everywhere.
+ * same payload always names the same comp and the same holder everywhere: the drawer names an emblem on a comp only
+ * where picking that emblem alone here lists the comp (holderBlockForComp).
  */
 import {
   compItemUsage,
@@ -84,11 +85,7 @@ export function findEmblemComps(comps: readonly MetaComp[], rules: EmblemRules, 
   }
 
   const usageById = new Map(listed.map((comp) => [comp.id, compItemUsage(comp)]));
-  const fits = rankCompItemFits(usageById, [...new Set(picked)]);
-  const rows = listed
-    .filter((comp) => fits.has(comp.id))
-    .sort((a, b) => compareItemFit(a, b, fits))
-    .map((comp) => planRow(rules, comp, picked, usageById.get(comp.id)!, fits.get(comp.id)));
+  const { rows, fits } = dataRows(rules, listed, usageById, picked);
   // A comp using a pick without a tier-list level is no answer (the tier list hides it too), never a "Gợi ý"; nor is
   // a comp few players play (a hero comp on 0.1% of boards at 5.27 is no advice, even listed)
   const suggestions = listed
@@ -126,11 +123,17 @@ export function emblemOverview(
 
 /**
  * The comp drawer's "Ấn hay ghép": the emblems this comp's counted boards use (the tier list's hit, share ≥
- * ITEM_HIT_SHARE), most used first, each with the holder the finder would name when players use that holder (the
- * block says what players do, so a holder picked by the rules is left out). Empty when there is none, or when the
- * comp has no counted boards (its listed build is a guess, not what players do).
+ * ITEM_HIT_SHARE), most used first, kept only when Emblem Lab with that emblem picked alone (= the tier list's "Đồ
+ * đang có" with only it) lists this comp as a data row over `pool`, the comps the page ranks (emblemLabPool, for the
+ * drawer comp's server and rank). The holder is that row's (lateGame / earlyHolderId too), named only when players
+ * use it (the block says what players do, so a holder picked by the rules is left out); the share is the comp's.
+ * An emblem at 8%+ of a comp's boards that ranks under the tier list's floor for it (0.3 × the best comp's score,
+ * rankCompItemFits) is left out: the drawer named it where neither the tool nor the tier list sends a player with it
+ * (owner 22/12/2026: "ví dụ ấn ngoại đạo ở ngoài rcm 1 kiểu ở trong 1 kiểu z"; VN2 Ấn Hitmaker on 14% of True Damage Senna's
+ * boards while both list only Cổ Điển Jhin). Empty when there is none, or when the comp has no counted boards (its
+ * listed build is a guess, not what players do).
  */
-export function holderBlockForComp(comp: MetaComp, rules: EmblemRules): EmblemUseLine[] {
+export function holderBlockForComp(comp: MetaComp, rules: EmblemRules, pool: readonly MetaComp[]): EmblemUseLine[] {
   const usage = compItemUsage(comp);
   const used = [...usage]
     .flatMap(([itemId, use]) => {
@@ -140,12 +143,43 @@ export function holderBlockForComp(comp: MetaComp, rules: EmblemRules): EmblemUs
     .sort((a, b) => b.use.share - a.use.share || a.emblemId.localeCompare(b.emblemId));
   const lines: EmblemUseLine[] = [];
   for (const { emblemId, use } of used) {
-    const [fit] = planRow(rules, comp, [emblemId], usage).fits;
-    if (fit.source !== 'data') continue;
+    const fit = soloEmblemFits(pool, rules, emblemId).get(comp.id);
+    if (fit?.source !== 'data') continue;
     const holder = fit.holderSource === 'data' ? { holderId: fit.holderId, lateGame: fit.lateGame, earlyHolderId: fit.earlyHolderId } : {};
     lines.push({ emblemId, share: use.share, ...holder });
   }
   return lines;
+}
+
+interface PoolRows {
+  listed: MetaComp[];
+  usageById: Map<string, Map<string, ItemUse>>;
+  /** Canonical emblem id → comp id → the fit of that comp's data row with the emblem picked alone */
+  byEmblem: Map<string, ReadonlyMap<string, EmblemFit>>;
+}
+
+/** Per rules, per pool (the page's memoized comps array): a drawer asks again on every open, over the same pool */
+const poolRowsCache = new WeakMap<EmblemRules, WeakMap<readonly MetaComp[], PoolRows>>();
+
+/**
+ * findEmblemComps(pool, rules, [emblemId]).rows (a canonical id: the same picks), keyed by comp id with each row's
+ * fit. Only the data rows are built (the drawer never shows a "Gợi ý"), by the function findEmblemComps builds them with.
+ */
+function soloEmblemFits(pool: readonly MetaComp[], rules: EmblemRules, emblemId: string): ReadonlyMap<string, EmblemFit> {
+  let byPool = poolRowsCache.get(rules);
+  if (!byPool) poolRowsCache.set(rules, (byPool = new WeakMap()));
+  let cached = byPool.get(pool);
+  if (!cached) {
+    const listed = listedComps(pool);
+    cached = { listed, usageById: new Map(listed.map((comp) => [comp.id, compItemUsage(comp)])), byEmblem: new Map() };
+    byPool.set(pool, cached);
+  }
+  let fits = cached.byEmblem.get(emblemId);
+  if (!fits) {
+    fits = new Map(dataRows(rules, cached.listed, cached.usageById, [emblemId]).rows.map((row) => [row.comp.id, row.fits[0]]));
+    cached.byEmblem.set(emblemId, fits);
+  }
+  return fits;
 }
 
 /** A row's board for "Mở Xếp bài": the board the row shows, every holder already wearing its planned emblems. */
@@ -154,6 +188,25 @@ export function builderBoard(row: EmblemCompRow): BoardUnit[] {
 }
 
 // ---- one comp ----
+
+/**
+ * Emblem Lab's data rows for the picks: exactly the comps the tier list's "Đồ đang có" levels for the distinct picks
+ * over `listed` (rankCompItemFits), in its order (compareItemFit), each planned with that fit. findEmblemComps and the
+ * drawer's block (soloEmblemFits) both build them here, so the two cannot drift apart.
+ */
+function dataRows(
+  rules: EmblemRules,
+  listed: readonly MetaComp[],
+  usageById: ReadonlyMap<string, Map<string, ItemUse>>,
+  picked: readonly string[],
+): { rows: EmblemCompRow[]; fits: Map<string, CompItemFit> } {
+  const fits = rankCompItemFits(usageById, [...new Set(picked)]);
+  const rows = listed
+    .filter((comp) => fits.has(comp.id))
+    .sort((a, b) => compareItemFit(a, b, fits))
+    .map((comp) => planRow(rules, comp, picked, usageById.get(comp.id)!, fits.get(comp.id)));
+  return { rows, fits };
+}
 
 /** Bài dị have placeholder rates, so they are never ranked against tier-list comps */
 function listedComps(comps: readonly MetaComp[]): MetaComp[] {

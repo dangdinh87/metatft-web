@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import { compItemUsage, ITEM_HIT_SHARE } from '../src/components/comps/comp-item-signals';
 import { builderBoard, EMBLEM_FINDER, emblemOverview, findEmblemComps, holderBlockForComp } from '../src/lib/emblem-lab/emblem-finder';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
+import type { EmblemFit } from '../src/lib/emblem-lab/types';
 import type { MetaComp } from '../src/types/tft';
 import { EMBLEM, FIXTURES } from './emblem-lab-fixtures';
 
@@ -306,16 +307,84 @@ test('one answer everywhere: overview, drawer block and finder name the same com
     assert.equal(top?.comp.id, first?.comp.id, emblem.id);
     if (!top) continue;
     // The drawer names only holders players use, never the rules' pick
-    const line = holderBlockForComp(top.comp, rules!).find((entry) => entry.emblemId === emblem.id);
+    const line = holderBlockForComp(top.comp, rules!, VN2.comps).find((entry) => entry.emblemId === emblem.id);
     assert.equal(line?.holderId, top.fits[0].holderSource === 'data' ? top.fits[0].holderId : undefined, `${emblem.id} drawer`);
   }
   for (const comp of VN2.comps) {
-    const lines = holderBlockForComp(comp, rules!);
+    const lines = holderBlockForComp(comp, rules!, VN2.comps);
     assert.ok(lines.every((line, index) => !index || lines[index - 1].share >= line.share), comp.id);
     // The tier list's hit and share: the drawer and "Đồ đang có" read one usage
     assert.ok(lines.every((line) => line.share >= ITEM_HIT_SHARE && line.share === compItemUsage(comp).get(line.emblemId)?.share), comp.id);
   }
-  assert.deepEqual(holderBlockForComp(uncounted(VN2.comps[0]), rules!), [], 'a listed build is no "players add it"');
+  assert.deepEqual(holderBlockForComp(uncounted(VN2.comps[0]), rules!, VN2.comps), [], 'a listed build is no "players add it"');
+});
+
+/** Emblem Lab with one emblem picked alone over `comps`: comp id → its data row's fit */
+const soloFits = (comps: MetaComp[], emblemId: string) => new Map(find(comps, emblemId).rows.map((row) => [row.comp.id, row.fits[0]]));
+/** The holder a drawer line must carry for that fit: the row's, when players use it */
+const lineHolder = (fit: EmblemFit) =>
+  fit.holderSource === 'data' ? { holderId: fit.holderId, lateGame: fit.lateGame, earlyHolderId: fit.earlyHolderId } : {};
+
+test('the drawer names an emblem only on a comp Emblem Lab lists for it picked alone, with that row\'s holder (VN2, GLOBAL)', { skip }, (t) => {
+  for (const fixture of FIXTURES) {
+    const fixtureRules = getEmblemRules(fixture.setNumber)!;
+    const solo = new Map(fixtureRules.emblems.map((emblem) => [emblem.id, soloFits(fixture.comps, emblem.id)]));
+    let lines = 0;
+    for (const comp of fixture.comps) {
+      for (const line of holderBlockForComp(comp, fixtureRules, fixture.comps)) {
+        lines++;
+        const label = `${fixture.region} ${comp.id} ${line.emblemId}`;
+        const fit = solo.get(line.emblemId)?.get(comp.id);
+        assert.ok(fit, `${label}: no Emblem Lab row for the emblem picked alone`);
+        assert.equal(fit.source, 'data', label);
+        const holder = lineHolder(fit);
+        assert.equal(line.holderId, holder.holderId, `${label} holder`);
+        assert.equal(line.lateGame, holder.lateGame, `${label} late game`);
+        assert.equal(line.earlyHolderId, holder.earlyHolderId, `${label} early holder`);
+        // The share stays the comp's own (what "Đồ đang có" reads)
+        assert.equal(line.share, compItemUsage(comp).get(line.emblemId)?.share, `${label} share`);
+      }
+    }
+    // Converse: every row Emblem Lab fills from players' data is a drawer line; the rest (no unit the data names can
+    // take it, or a listed build with no counted boards) is counted, not shown
+    let rows = 0;
+    let unshown = 0;
+    for (const [emblemId, fits] of solo) {
+      for (const [compId, fit] of fits) {
+        rows++;
+        const comp = fixture.comps.find((entry) => entry.id === compId)!;
+        const shown = holderBlockForComp(comp, fixtureRules, fixture.comps).some((line) => line.emblemId === emblemId);
+        const counted = fit.source === 'data' && (compItemUsage(comp).get(emblemId)?.games ?? 0) > 0;
+        assert.equal(shown, counted, `${fixture.region} ${compId} ${emblemId}: converse`);
+        if (!shown) unshown++;
+      }
+    }
+    assert.ok(lines > 0, `${fixture.region}: some drawer lines checked`);
+    t.diagnostic(`${fixture.region}: ${lines} drawer lines, every one an Emblem Lab row with its holder; ${rows} Emblem Lab rows for single emblems, ${unshown} with no drawer line`);
+  }
+});
+
+test('an emblem on 8%+ of a comp\'s boards that the tier list ranks under its floor is no drawer line (VN2 Ấn Hitmaker, 22/12/2026)', { skip }, () => {
+  // Prod VN2 22/12/2026: Ionic Spark Jazz Jinx carried Ấn Hitmaker on 10% of its boards (Smeech) and its drawer named
+  // it, while Emblem Lab and the tier list's "Đồ đang có" list only Cổ Điển Jhin (score 0.6, floor 0.3 × that)
+  const JAZZ_JINX = 's19-ionicspark19-jazz19-jinx19';
+  const jinx = VN2.comps.find((comp) => comp.id === JAZZ_JINX)!;
+  const boards = Math.round((jinx.analysedBoards ?? 0) * 0.1);
+  const hitmaker = { itemId: EMBLEM.hitmaker, boards, copies: boards, countedBy: 'board' as const, share: 0.1, holders: [{ unitId: 'DA_Smeech19', copies: Math.round(boards * 0.6) }] };
+  const withHitmaker: MetaComp = { ...jinx, emblemUse: [...(jinx.emblemUse ?? []), hitmaker] };
+  const pool = VN2.comps.map((comp) => (comp.id === JAZZ_JINX ? withHitmaker : comp));
+  assert.ok((compItemUsage(withHitmaker).get(EMBLEM.hitmaker)?.share ?? 0) >= ITEM_HIT_SHARE, 'its own boards carry it on 8%+');
+  assert.deepEqual(find(pool, EMBLEM.hitmaker).rows.map((row) => row.comp.id), ['s19-virtuosos19-jhin19-vladimir19']);
+  assert.equal(holderBlockForComp(withHitmaker, rules!, pool).some((line) => line.emblemId === EMBLEM.hitmaker), false);
+  // Ranked over a pool where it leads, the same comp gets the line, with Emblem Lab's holder: the pool decides
+  const alone = [withHitmaker];
+  const row = find(alone, EMBLEM.hitmaker).rows[0];
+  assert.equal(row.comp.id, JAZZ_JINX);
+  const line = holderBlockForComp(withHitmaker, rules!, alone).find((entry) => entry.emblemId === EMBLEM.hitmaker);
+  assert.equal(line?.holderId, 'DA_Smeech19');
+  assert.equal(line?.holderId, row.fits[0].holderId);
+  // A page with no comps to rank shows no block
+  assert.deepEqual(holderBlockForComp(withHitmaker, rules!, []), []);
 });
 
 test('rows say when the numbers are pooled from every server', { skip }, () => {
