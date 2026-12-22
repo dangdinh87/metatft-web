@@ -9,7 +9,7 @@ import { tftData } from '../src/data/gameData';
 import { META_COMPS } from '../src/data/metaComps';
 import { supportsEmblemLab } from '../src/data/set19-verified-rules';
 import { getEmblemLabEntryId } from '../src/lib/emblem-lab/entry';
-import { EMBLEM_LAB_LABEL, emblemLabHref } from '../src/lib/seo/emblem-lab-link';
+import { EMBLEM_LAB_LABEL, EMBLEM_LAB_NAV_LABEL, emblemLabHref } from '../src/lib/seo/emblem-lab-link';
 import { sampleSentence } from '../src/lib/seo/home-faq';
 import { buildLocaleSitemapXml, buildPageSeo, escapeHtml, injectSeoIntoHtml, type SeoSyncInfo } from '../src/lib/seo/page-seo';
 import { isIndexablePlayer } from '../src/lib/seo/player-seo-data';
@@ -19,7 +19,7 @@ import type { EntityStatRow } from '../src/types/tft';
 
 const origin = 'https://metatft.cc';
 
-test('Emblem Lab renders localized planner instructions and limits inside SSR main', () => {
+test('Emblem Lab renders localized instructions and data notes inside SSR main', () => {
   const shell = readFileSync('index.html', 'utf8');
   const english = buildPageSeo({ pathname: '/en/emblem-lab', origin });
   const headings = new Set<string>();
@@ -51,7 +51,9 @@ test('Emblem Lab renders localized planner instructions and limits inside SSR ma
     assert.equal(breadcrumb?.name, label, lang);
     assert.equal(breadcrumb?.item, origin + pathname, lang);
     assert.equal(seo.bodyHtml.includes('aria-label="Breadcrumb"'), lang === 'en', lang);
-    assert.ok(seo.bodyHtml.includes(`href="${pathname}" class="text-[#F5D388] hover:underline">${escapeHtml(label)}</a>`), lang);
+    // The site menu under the page names the tool by its short label, like the app's Navbar
+    assert.ok(seo.bodyHtml.includes(`href="${pathname}" class="text-[#F5D388] hover:underline">${escapeHtml(EMBLEM_LAB_NAV_LABEL[lang])}</a>`), lang);
+    assert.match(seo.title, /\| MetaTFT\.cc$/, lang);
     const sitemap = buildLocaleSitemapXml(origin, lang);
     assert.ok(sitemap);
     const loc = `<loc>${origin}${pathname}</loc>`;
@@ -65,7 +67,8 @@ test('Emblem Lab renders localized planner instructions and limits inside SSR ma
       assert.notEqual(seo.description, english.description);
       assert.match(seo.robots, /^noindex/);
       assert.deepEqual(seo.hreflangLangs, []);
-      assert.equal(paragraphs.length, 3, lang);
+      // The tool's interface is translated in every locale since 21/12/2026: no "interface in EN/VI only" note
+      assert.equal(paragraphs.length, 2, lang);
       assert.ok(!sitemap.includes(loc));
     }
   }
@@ -74,7 +77,9 @@ test('Emblem Lab renders localized planner instructions and limits inside SSR ma
 test('Emblem Lab entry links require a supported set and verified canonical emblem', () => {
   assert.equal(supportsEmblemLab(19), true);
   assert.equal(supportsEmblemLab(18), false);
-  assert.equal(getEmblemLabEntryId(19, 'DA_GlitterBomb19_Emblem'), undefined);
+  // Every emblem of the set is selectable since 21/12/2026 (Hyperpop was left out of the old planner)
+  assert.equal(getEmblemLabEntryId(19, 'DA_GlitterBomb19_Emblem'), 'DA_GlitterBomb19_Emblem');
+  assert.equal(getEmblemLabEntryId(19, 'TFT_Item_InfinityEdge'), undefined);
   assert.equal(getEmblemLabEntryId(18, 'DA_KDA19_Emblem'), undefined);
   assert.equal(getEmblemLabEntryId(19, 'DA_KDA19_Emblem'), 'DA_KDA19_Emblem');
   assert.equal(getEmblemLabEntryId(19, 'TFT_Emblem_CHANGEME'), 'DA_Prodigy19_Emblem');

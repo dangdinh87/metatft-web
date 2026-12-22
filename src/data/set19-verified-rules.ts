@@ -1,24 +1,20 @@
 import { SETS } from './set-registry';
 import { loadedSetBundle } from './set-datasets';
 
-// The reviewed asset snapshot and the patch whose mechanics the planner models.
-// An observed Ranked patch can advance independently of either one.
-export const SET19_VERIFIED_RULES = {
-  setNumber: 19,
-  patch: '19.1',
-  version: '19.1-2026-12-08-v2',
-  assetDataVersion: '16.23.1',
-} as const;
-
-export function hasVerifiedSet19Snapshot(setNumber: number): boolean {
-  const scope = SET19_VERIFIED_RULES;
+/**
+ * Emblem Lab is on for the live set whenever its data has emblem items. It reads every rule from that data
+ * (src/lib/emblem-lab/emblem-rules.ts), so a patch label, a Data Dragon bump or a new set needs no review
+ * step here. Until 21/12/2026 the page was pinned to the Data Dragon version reviewed on 08/12/2026 and would
+ * have switched itself off (Navbar link and SEO page gone) on the next data refresh.
+ */
+export function supportsEmblemLab(setNumber: number): boolean {
   const data = loadedSetBundle(setNumber)?.data;
-  return setNumber === scope.setNumber && SETS.some(set => set.setNumber === setNumber && set.status === 'live')
-    && data?.setNumber === setNumber && data.ddragonVersion === scope.assetDataVersion;
+  return SETS.some((set) => set.setNumber === setNumber && set.status === 'live')
+    && data?.setNumber === setNumber && data.items.some((item) => item.category === 'emblem');
 }
 
-export { hasVerifiedSet19Snapshot as supportsEmblemLab };
-
+/** Whether `patch` ("20.2", "20.1c") is a later patch of the same set than `verifiedPatch` (Roll Academy's
+ *  "the practice roster is from an older patch" note) */
 export function isAfterSetPatch(patch: string | null | undefined, verifiedPatch: string): boolean {
   const current = /^(\d+)\.(\d+)([a-z]?)$/i.exec(patch ?? '');
   const verified = /^(\d+)\.(\d+)([a-z]?)$/i.exec(verifiedPatch);

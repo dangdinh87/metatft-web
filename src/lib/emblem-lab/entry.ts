@@ -1,7 +1,9 @@
-import { canonicalEmblemLabItemId, makeEmblemRules } from './catalog';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
+import { canonicalEmblemId, getEmblemRules } from './emblem-rules';
 
-/** Returns the canonical prefill ID only if the current verified planner can select it. */
+/** Canonical id to prefill Emblem Lab with from a trait or item page; undefined when the page is off for
+ *  this set or `itemId` is not one of its emblems. */
 export function getEmblemLabEntryId(setNumber: number, itemId: string): string | undefined {
-  const id = canonicalEmblemLabItemId(setNumber, itemId);
-  return makeEmblemRules(setNumber)?.emblems.find((emblem) => emblem.id === id)?.id;
+  const rules = supportsEmblemLab(setNumber) ? getEmblemRules(setNumber) : null;
+  return rules ? canonicalEmblemId(rules, itemId) : undefined;
 }

@@ -35,7 +35,7 @@ import { fetchMetaComps } from './utils/apiClient';
 import { SetBackdrop } from './components/common/SetBackdrop';
 import { applyClientSeoLazy } from './lib/seo/apply-client-seo-lazy';
 import { readRollAcademyPreset, ROLL_ACADEMY_PARAMS } from './lib/seo/roll-academy-link';
-import { EMBLEM_PLANNER_PARAMS } from './lib/emblem-lab/url-state';
+import { EMBLEM_PLANNER_PARAMS } from './lib/emblem-lab/url-params';
 import { RollAcademyPhoneGate } from './components/roll-academy/RollAcademyPhoneGate';
 import { LOCALES, type SiteLang } from './lib/seo/site-config';
 import {
@@ -322,7 +322,7 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
   // is the exception, its set is implied by the /pbe path
   const pbeHub = isPbeActive() && state.tab === 'comps' && !state.detail;
   if (ACTIVE_SET_NUMBER !== LIVE_SET_NUMBER && !pbeHub) url.searchParams.set('set', String(ACTIVE_SET_NUMBER));
-  else if (!emblemLabShown) url.searchParams.delete('set');
+  else url.searchParams.delete('set');
   for (const key of dropParams) url.searchParams.delete(key);
   return `${url.pathname}${url.search}${url.hash}`;
 }
@@ -634,7 +634,7 @@ export function App() {
     if (notFound) return;
     const needsComps = detailRoute
       ? detailRoute.kind !== 'unit'
-      : activeTab === 'comps' && !legalOpen && !faqOpen && !contactOpen && !newsRoute && !set19Open;
+      : (activeTab === 'comps' || activeTab === 'emblemLab') && !legalOpen && !faqOpen && !contactOpen && !newsRoute && !set19Open;
     if (needsComps) void fetchMetaComps({ region, tier: rankFilter, lang });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- boot only
   }, []);
@@ -978,7 +978,15 @@ export function App() {
               {activeTab === 'tools' && (
                 <RankToolsPage onOpenInBuilder={handleOpenInBuilder} />
               )}
-              {activeTab === 'emblemLab' && <EmblemLabPage onOpenInBuilder={handleOpenInBuilder} />}
+              {activeTab === 'emblemLab' && (
+                <EmblemLabPage
+                  region={region}
+                  onRegionChange={chooseRegion}
+                  rankFilter={rankFilter}
+                  onRankFilterChange={setRankFilter}
+                  onOpenInBuilder={handleOpenInBuilder}
+                />
+              )}
               {activeTab === 'rollAcademy' && (
                 <RollAcademyPhoneGate homeHref={buildSitePath({ lang, tab: 'comps', detail: null }).pathname}>
                   <RollAcademyPage preset={readRollAcademyPreset(window.location.search)} />

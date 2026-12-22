@@ -11,7 +11,8 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, OFFBEAT_COMPS, withCuratedDefinition } from '../../data/metaComps';
+import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS } from '../../data/metaComps';
+import { mergeStaticAndLiveComps } from './merge-live-comps';
 import {
   augmentById,
   calculateSynergies,
@@ -24,7 +25,7 @@ import {
   costRingStyle,
 } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
-import { isRareComp } from '../../lib/consensus/rare-comp';
+import { isRareComp, isThinComp } from '../../lib/consensus/rare-comp';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { buildSitePath } from '../../lib/seo/site-routes';
@@ -34,7 +35,6 @@ import type {
   MetaComp,
   MetaSyncStatus,
   StatsRegion,
-  TierRank,
 } from '../../types/tft';
 import { regionToUrlParam } from '../../types/tft';
 import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
@@ -86,7 +86,8 @@ import { compCoreRoles } from './ItemBagOptimizer';
 import { compTraitFit, compTraitProfile, traitFitScore, type CompTraitFit } from './comp-trait-filter';
 import { ItemMultiSelect } from './item-multi-select';
 import { MobileSheet, SheetStagger } from '../common/mobile-sheet';
-import { compItemUsage, itemPoolCounts, rankCompItemFits, ITEM_FIT_ORDER, type CompItemFit } from './comp-item-signals';
+import { compItemUsage, itemFitRank, itemPoolCounts, rankCompItemFits, type CompItemFit } from './comp-item-signals';
+import { TIER_ORDER, tierThenAvgPlace, trustOrder } from './comp-list-order';
 import { isStaleBuild, staleViewFallbackRank } from './stale-tier-build';
 import { TraitMultiSelect } from './trait-multi-select';
 import { TraitMatchMark } from './trait-match-mark';
@@ -139,15 +140,6 @@ function compRequiresEmblem(comp: MetaComp): boolean {
   return comp.units.some((u) =>
     u.items.some((id) => resolveCanonicalItemId(id).includes('Emblem') || id.includes('Emblem'))
   );
-}
-
-/**
- * Off the tier list unless searched (owner-picked S+ comps always show): too few ranked games to rank, or
- * played on under 0.5% of boards (rare-comp.ts), the way MetaTFT leaves those out (owner 14/12/2026: "ẩn hẳn
- * như MetaTFT"; a divider "Ít người chơi" above them read as noise).
- */
-function isThinComp(comp: MetaComp): boolean {
-  return (comp.lowSample === true || isRareComp(comp)) && !comp.curated;
 }
 
 function getInitialExpandedCompId(): string | null {
@@ -227,34 +219,6 @@ function getCompTextRaw(comp: MetaComp, lang: Language): {
 /** Ids + avg places: equal signatures sort the same, so the list can keep its nodes. */
 function compsSignature(list: MetaComp[]): string {
   return list.map((c) => `${c.id}:${c.avgPlace}`).join('|');
-}
-
-function mergeStaticAndLiveComps(liveComps: MetaComp[]): MetaComp[] {
-  if (!liveComps || liveComps.length === 0) return META_COMPS;
-  const staticById = new Map(META_COMPS.map((c) => [c.id, c]));
-
-  // A payload cached in the browser can still hold a comp the owner has since hidden
-  const merged = liveComps.filter((lc) => !HIDDEN_COMP_IDS.has(lc.id)).map((lc) => {
-    const base = staticById.get(lc.id);
-    if (!base) return lc;
-    return withCuratedDefinition({
-      ...base,
-      ...lc,
-      nameEn: lc.nameEn || base.nameEn,
-      subtitleEn: lc.subtitleEn || base.subtitleEn,
-      earlyUnits: lc.earlyUnits?.length ? lc.earlyUnits : base.earlyUnits,
-      carouselPriority: lc.carouselPriority?.length ? lc.carouselPriority : base.carouselPriority,
-      bestAugments: lc.bestAugments?.length ? lc.bestAugments : base.bestAugments,
-      whenToPlay: lc.whenToPlay?.length ? lc.whenToPlay : base.whenToPlay,
-      guide: lc.guide?.length ? lc.guide : base.guide,
-    });
-  });
-  // Owner-picked comps are always listed, even when the live payload predates them or matched no board
-  const seen = new Set(merged.map((c) => c.id));
-  for (const sc of META_COMPS) {
-    if (sc.curated && !seen.has(sc.id)) merged.unshift({ ...sc, gamesSampled: 0 });
-  }
-  return merged;
 }
 
 export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
@@ -727,7 +691,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     () => rankCompItemFits(new Map(itemPoolComps.map((c) => [c.id, itemUsageById.get(c.id) ?? new Map()])), deferredItemPicks),
     [itemPoolComps, itemUsageById, deferredItemPicks]
   );
-  const itemFitRank = (fit: CompItemFit | undefined) => (fit ? 10 - ITEM_FIT_ORDER[fit.level] * 3 + fit.score : -1);
   // Picking items ranks by fit; clearing them goes back to tier
   const changeItemPicks = useCallback(
     (next: string[]) =>
@@ -768,18 +731,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           const nameDiff = nameHits(b.id) - nameHits(a.id);
           if (nameDiff !== 0) return nameDiff;
         }
-        // Comps without enough ranked games never outrank trusted ones, whatever the sort column
-        const lowDiff = (a.lowSample ? 1 : 0) - (b.lowSample ? 1 : 0);
-        if (lowDiff !== 0) return lowDiff;
-        // Comps on < 0.5% of boards go after the played ones (other sites leave them off): a 0.26%-pick Malzahar
-        // at 3.26 headed the list sorted by avg place (owner 14/12/2026). Sorting by pick rate orders them anyway.
-        if (effectiveSort !== 'pickRate') {
-          const rareDiff = (isRareComp(a) ? 1 : 0) - (isRareComp(b) ? 1 : 0);
-          if (rareDiff !== 0) return rareDiff;
-        }
+        // Comps without enough ranked games never outrank trusted ones, whatever the sort column; comps on < 0.5% of
+        // boards go after the played ones (other sites leave them off): a 0.26%-pick Malzahar at 3.26 headed the list
+        // sorted by avg place (owner 14/12/2026). Sorting by pick rate orders them anyway. Emblem Lab sorts by the same
+        // pieces (comp-list-order.ts), so its rows keep this order.
+        const trust = trustOrder(a, b, effectiveSort === 'pickRate');
+        if (trust !== 0) return trust;
         // Unobserved guides tie on every number (all neutral), so the editorial tier settles them
-        const tierOrder: Record<TierRank, number> = { 'S+': -1, S: 0, A: 1, B: 2, C: 3, D: 4 };
-        const tierDiff = tierOrder[a.tier] - tierOrder[b.tier];
+        const tierDiff = TIER_ORDER[a.tier] - TIER_ORDER[b.tier];
         // Best-first order of the chosen column; the direction toggle flips it (pins and search rank stay on top)
         const byColumn = (): number => {
           if (effectiveSort === 'traitFit') {
@@ -799,7 +758,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           // Default: tier first, then avg place. Avg place alone put an S comp at 3.75 above the S+ pick at 4.01
           // (S+ also needs other sites to agree, so it is not just the best avg place) — owner 19/12/2026:
           // "S+ nhưng ở dưới S". No separate 'Bậc' column: inside one tier the order is avg place anyway.
-          return tierDiff || a.avgPlace - b.avgPlace;
+          return tierThenAvgPlace(a, b);
         };
         // Comps without a trend stay last in both directions (reversing must not float them to the top)
         if (effectiveSort === 'trend' && isRealPatchTrend(a.patchTrend) !== isRealPatchTrend(b.patchTrend)) {
@@ -1754,8 +1713,18 @@ interface CompLedgerRowProps {
   onCopyCode: (comp: MetaComp) => void;
   onShareLink: (comp: MetaComp) => void;
   isPinned: boolean;
-  onTogglePin: (id: string) => void;
+  /** Absent: no pin button (Emblem Lab lists comps it does not pin) */
+  onTogglePin?: (id: string) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
+  /** Emblem Lab: the lineup shown in the header and counted for its crests (the board with the picked emblems on
+   *  their holders); the drawer keeps the comp's own units */
+  lineup?: BoardUnit[];
+  /** Emblem Lab: units wearing a picked emblem → those emblems (portrait ringed amber, the emblem framed in its items) */
+  wearers?: ReadonlyMap<string, readonly string[]>;
+  /** Emblem Lab: a line under the header (who wears the emblem, the breakpoint it adds, how often players do) */
+  note?: React.ReactNode;
+  /** Emblem Lab: traits a worn emblem adds to → that emblem's icon on the crest's corner */
+  traitMarks?: ReadonlyMap<string, { icon: string; name: string }>;
   /** Region / rank of the page: a bài dị row looks up its signature stats with them */
   region?: StatsRegion;
   rankFilter?: string;
@@ -1799,8 +1768,32 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   region = 'GLOBAL',
   rankFilter = 'AUTO',
   like,
+  lineup,
+  wearers,
+  note,
+  traitMarks,
 }) => {
   const { t, locName } = useLanguage();
+  const headerUnits = lineup ?? comp.units;
+  // Emblem wearers: the portrait ringed amber, the emblem framed amber among its items
+  const wearerOf = (champId: string) => wearers?.get(champId);
+  // A crest, with the emblem that adds to it on its top-right corner (Emblem Lab): the trait counts read "after the
+  // emblem". The corner a pointy-top hex leaves empty, so the icon covers no art; it replaces the match tick there
+  const crestOf = (syn: ReturnType<typeof calculateSynergies>[number]) => {
+    const mark = traitMarks?.get(syn.trait.apiName);
+    if (!mark) return <TraitBadge activeTrait={syn} crest className="shrink-0" />;
+    return (
+      <span className="relative inline-flex shrink-0">
+        <TraitBadge activeTrait={syn} crest className="shrink-0" />
+        <img
+          src={mark.icon}
+          alt={mark.name}
+          title={mark.name}
+          className="pointer-events-none absolute -right-[3px] -top-[2px] z-10 h-[13px] w-[13px] rounded-[3px] border border-[#111318] object-cover"
+        />
+      </span>
+    );
+  };
   // `isOpen` flips on the click and drives everything cheap (ring, chevron, drawer shell + skeleton).
   // `expanded` trails it by one low-priority render: the drawer's data and panel are built from it, so
   // the click paints first and the heavy body mounts in time slices instead of one long task.
@@ -1813,7 +1806,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const heroBadge = (champId: string) =>
     heroAug && heroAug.champId === champId ? { icon: heroAug.augment.icon, name: locName(heroAug.augment) } : undefined;
   const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
-  const synergies = useMemo(() => calculateSynergies(comp.units), [comp.units]);
+  const synergies = useMemo(() => calculateSynergies(headerUnits), [headerUnits]);
   // Row crests: the traits that make the comp first. A one-champion unique trait (style 4, count 1) is on
   // by default and says nothing about the comp, so it goes last (still listed under "+N"). Traits picked
   // in the Tộc/Hệ filter that this comp plays go before all of them, so their marks never hide in "+N".
@@ -1826,8 +1819,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   }, [synergies, matchedSet]);
 
   const sortedUnits = useMemo(
-    () => sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId),
-    [comp.units, coreRoles.primaryCarry]
+    () => sortUnitsCarryFirst(headerUnits, coreRoles.primaryCarry?.champId),
+    [headerUnits, coreRoles.primaryCarry]
   );
 
 
@@ -1945,8 +1938,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             <TraitHoneycomb
               className="mt-1.5 max-sm:hidden"
               items={activeSynergies.map((syn, i) => (
-                <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
-                  <TraitBadge activeTrait={syn} crest className="shrink-0" />
+                <TraitMatchMark
+                  key={syn.trait.apiName}
+                  matched={matchedSet.has(syn.trait.apiName)}
+                  order={i}
+                  tick={!traitMarks?.has(syn.trait.apiName)}
+                >
+                  {crestOf(syn)}
                 </TraitMatchMark>
               ))}
               // "+N": a plain list (icon · name · count) of the traits that did not fit
@@ -1966,8 +1964,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               className="mt-1 sm:hidden"
               singleLine={6}
               items={activeSynergies.map((syn, i) => (
-                <TraitMatchMark key={syn.trait.apiName} matched={matchedSet.has(syn.trait.apiName)} order={i}>
-                  <TraitBadge activeTrait={syn} crest className="shrink-0" />
+                <TraitMatchMark
+                  key={syn.trait.apiName}
+                  matched={matchedSet.has(syn.trait.apiName)}
+                  order={i}
+                  tick={!traitMarks?.has(syn.trait.apiName)}
+                >
+                  {crestOf(syn)}
                 </TraitMatchMark>
               ))}
               // "+N": a plain list (icon · name · count) of the traits that did not fit
@@ -2030,12 +2033,16 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               shape="circle"
               starsFrom={3}
               heroAugment={heroBadge(u.champId)}
-              className={`min-w-0 justify-self-stretch ${i >= coreUnits.length ? 'opacity-70' : ''}`}
+              highlight={Boolean(wearerOf(u.champId))}
+              markedItems={wearerOf(u.champId)}
+              className={`min-w-0 justify-self-stretch ${!wearerOf(u.champId) && i >= coreUnits.length ? 'opacity-70' : ''}`}
             />
           ))}
         </div>
-        {/* Lineup: Core | Flex (sm+; phones use the one-line list above) */}
-        <div className="max-sm:hidden flex items-end sm:gap-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0">
+        {/* Lineup: Core | Flex (sm+; phones use the one-line list above). 12px of padding inside, given back by a negative
+            margin (the units stay where they were, the track width is the same): a wearer's amber ring and glow (Emblem
+            Lab) on the first or last unit were cut off by the scroll box's edge */}
+        <div className="max-sm:hidden flex items-end sm:gap-3 sm:-mx-3 sm:px-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0">
           {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
           <div className="shrink-0 max-sm:contents">
             {/* Labels cost a line on phones: there the flex units are told apart by their dimmed look */}
@@ -2055,6 +2062,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 starsFrom={3}
                 showName
                 heroAugment={heroBadge(u.champId)}
+                highlight={Boolean(wearerOf(u.champId))}
+                markedItems={wearerOf(u.champId)}
                 className="shrink-0"
               />
             ))}
@@ -2077,7 +2086,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   shape="circle"
                   starsFrom={3}
                   showName
-                  className="shrink-0 opacity-80"
+                  highlight={Boolean(wearerOf(u.champId))}
+                  markedItems={wearerOf(u.champId)}
+                  className={`shrink-0 ${wearerOf(u.champId) ? '' : 'opacity-80'}`}
                 />
               ))}
             </div>
@@ -2203,7 +2214,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
               </button>
             </HintTooltip>
-            {!offbeat && (
+            {!offbeat && onTogglePin && (
             <HintTooltip
               label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}
               description={tx('Pinned comps stay at the top of the list.', 'Đội hình đã ghim luôn nằm đầu danh sách.')}
@@ -2237,6 +2248,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         </div>
         {/* Bài dị: one description line across the row, under the lineup */}
         {offbeat && <OffbeatNote comp={comp} region={region} rankFilter={rankFilter} className="col-span-full" />}
+        {/* Emblem Lab: who wears the picked emblems, under the lineup (its buttons must not toggle the row) */}
+        {note && (
+          <div className="col-span-full min-w-0 cursor-default" onClick={(e) => e.stopPropagation()}>
+            {note}
+          </div>
+        )}
       </div>
 
       {/* Multi-Tab Expanded Tactical Drawer (Smooth 60fps Framer Motion) */}
@@ -2270,7 +2287,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   );
 };
 
-const CompLedgerRow = React.memo(CompLedgerRowComponent);
+export const CompLedgerRow = React.memo(CompLedgerRowComponent);
 
 /**
  * "2/3": how many picked traits this comp plays (their crests are ticked on the row itself); "· Ấn" when

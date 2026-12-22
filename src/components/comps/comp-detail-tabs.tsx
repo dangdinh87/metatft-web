@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   calculateSynergies,
@@ -21,6 +21,7 @@ import { CompUnitsPanel, hasUnitsPanelContent } from './comp-units-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
 import { CompHeroAugmentNeed, compNeededHeroAugment } from './comp-hero-augment-need';
 import { CompItemsPanel } from './comp-items-panel';
+import { loadCompEmblemUse } from './comp-emblem-use-loader';
 import { buildCompItemHolders, type CompItemHolder } from './comp-item-holders';
 import { CompPositioningPanel } from './comp-positioning-panel';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
@@ -75,6 +76,10 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   const { t } = useLanguage();
   const idp = variant === 'fullscreen' ? 'fs-' : '';
   const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
+  // The Trang bị tab's "Ấn hay ghép" chunk loads while the first tab is read, so that tab opens whole
+  useEffect(() => {
+    void loadCompEmblemUse().catch(() => undefined);
+  }, []);
   const [boardPhase, setBoardPhase] = useState<'late' | 'early'>('late');
   const [mirrored, setMirrored] = useState(false);
 

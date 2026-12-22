@@ -1,193 +1,284 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { getObservedLivePatch, onLivePatchChange } from '../../data/gameData';
-import { isAfterSetPatch } from '../../data/set19-verified-rules';
-import { SETS } from '../../data/set-registry';
-import { eligibleUnit } from '../../lib/emblem-lab/availability';
-import { makeEmblemRules, canonicalEmblemLabItemId } from '../../lib/emblem-lab/catalog';
-import type { EmblemRequest, EmblemRules, EmblemStrategy } from '../../lib/emblem-lab/types';
-import { availableEmblemStrategies, parseEmblemPlannerInput, writeEmblemPlannerInput } from '../../lib/emblem-lab/url-state';
+/**
+ * Emblem Lab (/emblem-lab): "I have, or am about to build, these 1-3 emblems: which comp, and who holds them?"
+ *
+ * The answer updates on every pick (no search button). It reads the tier list's own comps for the server and rank
+ * picked here or on the tier list (same App state, same cached request) and ranks them with the pure finder in
+ * src/lib/emblem-lab (docs/emblem-lab.md). The picked emblems live in the URL (`?emblem=a,b`) so a link reopens them.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { supportsEmblemLab } from '../../data/set19-verified-rules';
+import { isThinComp } from '../../lib/consensus/rare-comp';
+import { EMBLEM_FINDER, emblemOverview, findEmblemComps } from '../../lib/emblem-lab/emblem-finder';
+import { canonicalEmblemId, getEmblemRules, type EmblemRules } from '../../lib/emblem-lab/emblem-rules';
+import { readEmblemSelection, writeEmblemSelection } from '../../lib/emblem-lab/url-state';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
-import { txViEn } from '../../lib/i18n/tx';
+import { tx } from '../../lib/i18n/tx';
 import { EMBLEM_LAB_LABEL } from '../../lib/seo/emblem-lab-link';
-import { EMBLEM_LAB_SEO } from '../../lib/seo/emblem-lab-seo';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
-import type { BoardUnit } from '../../types/tft';
+import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
+import type { StatsRegion } from '../../types/tft';
+import { CheckIcon, LinkIcon } from '../common/ui-icons';
+import type { RankFilter } from '../Navbar';
+import { RankFilterSelect } from '../rank-filter-select';
+import { RegionFilterSelect } from '../region-filter-select';
+import { riseIn } from '../builder/builder-motion';
+import { mergeStaticAndLiveComps } from '../comps/merge-live-comps';
 import { TacticalStateView } from '../primitives/TacticalStateView';
-import { useUnlocked } from '../set19/use-unlocked';
-import { EmblemLabControls } from './EmblemLabControls';
-import { EmblemLabResults } from './EmblemLabResults';
-import { useEmblemSearch } from './use-emblem-search';
-import './emblem-lab.css';
+import type { OpenBuilder } from './emblem-comp-row';
+import { EmblemOverview } from './emblem-overview';
+import { copiesOf, EmblemGrid, EmblemRow, SelectedEmblemsBar, type PickerGroup } from './emblem-picker';
+import { EmblemListSkeleton, EmblemResults, LIST_FRAME } from './emblem-results';
+import { useItemPickRates, useLiveComps } from './use-emblem-lab-data';
 
-type OpenBuilder = (units: BoardUnit[], title?: string) => void;
-
-function subscribeHistory(callback: () => void) {
-  window.addEventListener('popstate', callback);
-  return () => window.removeEventListener('popstate', callback);
+export interface EmblemLabPageProps {
+  region: StatsRegion;
+  onRegionChange: (region: StatsRegion) => void;
+  rankFilter: RankFilter;
+  onRankFilterChange: (rank: RankFilter) => void;
+  onOpenInBuilder: OpenBuilder;
 }
 
-function urlSet() {
-  const set = new URLSearchParams(window.location.search).get('set');
-  return set && /^\d{1,2}$/.test(set) ? Number(set) : null;
+/** The two-column layout starts here (Tailwind lg); below it the grid folds into one row after a pick */
+const WIDE_QUERY = '(min-width: 1024px)';
+/** How long "Tối đa 3 ấn" stays up */
+const TOAST_MS = 1800;
+
+/**
+ * Picker groups in the set's order (Spatula, Frying Pan, drop only), each sorted by how often the emblem is built on
+ * this server and rank, most first. The sort is stable, so ties and pick rates that did not load keep the rules' name
+ * order.
+ */
+function orderGroups(rules: EmblemRules, rates: ReadonlyMap<string, number>): PickerGroup[] {
+  const rate = new Map<string, number>();
+  for (const [rawId, pickRate] of rates) {
+    const id = canonicalEmblemId(rules, rawId);
+    if (id) rate.set(id, Math.max(rate.get(id) ?? 0, pickRate));
+  }
+  return rules.groups.map((group) => ({
+    componentId: group.componentId,
+    emblems: [...group.emblems].sort((a, b) => (rate.get(b.id) ?? -1) - (rate.get(a.id) ?? -1)),
+  }));
 }
 
-function Planner({ rules, openBuilder }: { rules: EmblemRules; openBuilder: OpenBuilder }) {
-  const { unlocked } = useUnlocked();
-  const { locName } = useLanguage();
-  const read = useCallback(() => parseEmblemPlannerInput(
-    typeof window === 'undefined' ? '' : window.location.search,
-    rules, [...unlocked], id => canonicalEmblemLabItemId(rules.setNumber, id),
-  ), [rules, unlocked]);
-  const [input, setInput] = useState(read);
-  const [inputNotice, setInputNotice] = useState('');
-  const [shareStatus, setShareStatus] = useState('');
-  const { request, strategy } = input;
-  const { state, search, reset, cancel } = useEmblemSearch();
-  useEffect(() => subscribeHistory(() => {
-    setInput(read());
-    setInputNotice('');
-    reset();
-  }), [read, reset]);
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
-  function syncInput(nextRequest: EmblemRequest, nextStrategy: EmblemStrategy) {
-    const next = { request: nextRequest, strategy: nextStrategy };
-    const url = writeEmblemPlannerInput(new URL(window.location.href), next, rules);
-    window.history.replaceState(window.history.state, '', url);
-    setInput(previous => ({ ...previous, ...next, ignoredEmblems: 0, rulesChanged: false, queryTooLong: false }));
-    setShareStatus('');
-  }
+function EmblemLab({
+  rules,
+  region,
+  onRegionChange,
+  rankFilter,
+  onRankFilterChange,
+  onOpenInBuilder,
+}: EmblemLabPageProps & { rules: EmblemRules }) {
+  const { lang } = useLanguage();
+  const [selection, setSelection] = useState<string[]>(() => readEmblemSelection(window.location.search, rules));
+  // One-column layouts: the grid opened again from the row after a pick
+  const [gridOpen, setGridOpen] = useState(false);
+  const [toast, setToast] = useState(false);
+  const toastTimer = useRef<number | undefined>(undefined);
+  // Leaving the page with the toast up: no state set after unmount
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  const pickerRef = useRef<HTMLElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  function update(patch: Partial<EmblemRequest>) {
-    const next = { ...request, ...patch };
-    const allowed = new Set(rules.units.filter(unit => eligibleUnit(unit, next, next.level)).map(unit => unit.id));
-    const carry = next.preferredCarryId;
-    const required = next.requiredUnitIds ?? [];
-    const invalid = [...new Set([...required, ...(carry ? [carry] : [])].filter(id => !allowed.has(id)))];
-    next.requiredUnitIds = required.filter(id => allowed.has(id));
-    if (carry && !allowed.has(carry)) next.preferredCarryId = undefined;
-    const nextStrategy = availableEmblemStrategies(rules, next.mode).includes(strategy) ? strategy : 'overall';
-    if (invalid.length) {
-      const names = invalid.map(id => {
-        const unit = rules.units.find(entry => entry.id === id);
-        return unit ? locName(unit) : id;
-      });
-      setInputNotice(txViEn('Removed unavailable champion selections: {names}.', 'Đã bỏ lựa chọn tướng không còn hợp lệ: {names}.', { names: names.join(', ') }));
-    } else if (nextStrategy !== strategy) {
-      setInputNotice(txViEn('The selected goal requires explore mode. Switched to Best overall.', 'Mục tiêu đã chọn cần chế độ khám phá. Đã chuyển sang Tổng thể.'));
-    } else setInputNotice('');
-    reset();
-    syncInput(next, nextStrategy);
-  }
+  const live = useLiveComps(region, rankFilter, lang);
+  const pickRates = useItemPickRates(region, rankFilter, lang);
+  // The grid order is frozen at the first pick: pick rates landing (or a server switch) must not move a tile
+  // from under a finger that is about to tap it
+  const [frozenRates, setFrozenRates] = useState<ReadonlyMap<string, number> | null>(null);
+  const groups = useMemo(() => orderGroups(rules, frozenRates ?? pickRates), [rules, frozenRates, pickRates]);
 
-  async function share() {
-    const url = writeEmblemPlannerInput(new URL(window.location.href), input, rules);
-    try {
-      await navigator.clipboard.writeText(url.href);
-      setShareStatus(txViEn('Link copied.', 'Đã chép liên kết.'));
-    } catch {
-      setShareStatus(txViEn('Copy the link from the address bar.', 'Chép liên kết từ thanh địa chỉ.'));
-      window.history.replaceState(window.history.state, '', url);
+  // The comps the tier list lists, in its order (the payload merged with the bundled guides as there, so ties keep the
+  // same order and owner-picked comps count): a comp it hides (too few games, rarely played) is no answer here either
+  const comps = useMemo(
+    () => (live.view ? mergeStaticAndLiveComps(live.view.comps).filter((comp) => !isThinComp(comp)) : []),
+    [live.view],
+  );
+  const result = useMemo(() => (selection.length > 0 ? findEmblemComps(comps, rules, selection) : null), [comps, rules, selection]);
+  // The overview lists the emblems in the grid's order (those with a comp first), so an emblem is found where the
+  // eye already knows it
+  const overview = useMemo(() => {
+    if (selection.length > 0 || !live.view) return null;
+    const order = new Map(groups.flatMap((group) => group.emblems).map((emblem, i) => [emblem.id, i]));
+    const { rows, status } = emblemOverview(comps, rules);
+    return { status, rows: [...rows].sort((a, b) => (order.get(a.emblem.id) ?? 0) - (order.get(b.emblem.id) ?? 0)) };
+  }, [comps, rules, selection.length, live.view, groups]);
+  const counts = useMemo(() => copiesOf(selection), [selection]);
+
+  /** The URL follows the picks, and only them (replace: picking is not navigation) */
+  const changeSelection = (next: string[]) => {
+    setSelection(next);
+    window.history.replaceState(window.history.state, '', writeEmblemSelection(new URL(window.location.href), next));
+  };
+
+  // After the first pick the answer must be on screen: on one column the picker (folded to a row) with the list
+  // right under it, on two columns the list (the picker column stays put). A pick from the overview table, far
+  // down the page, needs this most.
+  const bringAnswerIntoView = () => {
+    window.requestAnimationFrame(() => {
+      const target = window.matchMedia(WIDE_QUERY).matches ? resultsRef.current : pickerRef.current;
+      if (!target) return;
+      const { top } = target.getBoundingClientRect();
+      if (top < 0 || top > window.innerHeight * 0.6) {
+        target.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      }
+    });
+  };
+
+  const add = (id: string) => {
+    if (selection.length >= EMBLEM_FINDER.maxEmblems) {
+      setToast(true);
+      window.clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setToast(false), TOAST_MS);
+      return;
     }
-  }
+    if (!frozenRates) setFrozenRates(pickRates);
+    changeSelection([...selection, id]);
+    if (selection.length === 0) bringAnswerIntoView();
+  };
 
-  function submit() {
-    syncInput(request, strategy);
-    search(rules, request);
-  }
+  const removeOne = (id: string) => {
+    const at = selection.lastIndexOf(id);
+    const next = selection.filter((_, i) => i !== at);
+    changeSelection(next);
+    if (next.length === 0) setGridOpen(false);
+  };
 
-  const progress = state.phase === 'running' ? state.progress : undefined;
-  const loadingTitle = progress?.phase === 'progression'
-    ? txViEn('Planning the level path…', 'Đang lập lộ trình theo cấp…')
-    : txViEn('Searching for legal lineups…', 'Đang tìm đội hình hợp lệ…');
-  const error = state.phase === 'worker-unavailable'
-    ? txViEn('The search module could not load.', 'Chưa tải được mô-đun tìm kiếm.')
-    : state.phase === 'timed-out'
-      ? txViEn('The search exceeded its time limit.', 'Lượt tìm kiếm vượt thời gian cho phép.')
-      : state.phase === 'algorithm-error'
-        ? txViEn('The search encountered an error.', 'Lượt tìm kiếm gặp lỗi.')
-        : undefined;
+  const clearAll = () => {
+    changeSelection([]);
+    setGridOpen(false);
+  };
 
-  return <>
-    {input.ignoredEmblems > 0 && <p className="eml-notice eml-prefill" role="status">
-      {input.ignoredEmblems === 1 ? txViEn('One linked emblem is outside the verified catalog.', 'Một ấn trong đường dẫn nằm ngoài danh mục đã xác minh.')
-        : txViEn('{n} linked emblems are outside the verified catalog.', '{n} ấn trong đường dẫn nằm ngoài danh mục đã xác minh.', { n: input.ignoredEmblems })}
-    </p>}
-    {input.rulesChanged && <p className="eml-notice" role="status">{txViEn('This link used an earlier rules version. Results may change with the current rules.',
-      'Liên kết dùng phiên bản luật khác. Kết quả có thể thay đổi theo bộ luật hiện tại.')}</p>}
-    {input.queryTooLong && <p className="eml-notice" role="status">{txViEn('The linked planner input is too long. Create a new plan to continue.',
-      'Dữ liệu trong đường dẫn quá dài. Tạo cấu hình mới để tiếp tục.')}</p>}
-    <p className={inputNotice ? 'eml-notice' : 'sr-only'} aria-live="polite">{inputNotice}</p>
-    <div className="eml-workspace">
-      <div>
-        <EmblemLabControls rules={rules} request={request} update={update} strategy={strategy}
-          chooseStrategy={next => syncInput(request, next)} busy={state.phase === 'running'}
-          onSubmit={submit} onCancel={cancel} />
-        <div className="eml-share">
-          <button type="button" className="eml-secondary" onClick={() => void share()}>{txViEn('Copy plan link', 'Chép liên kết')}</button>
-          <span aria-live="polite">{shareStatus}</span>
+  // One column, something picked, grid not reopened: the row stands in for the grid
+  const folded = selection.length > 0 && !gridOpen;
+  const reloading = live.loading && live.view !== null;
+
+  return (
+    <>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />
+        <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" maxLevel={live.view?.sync.topRankLevel} />
+      </div>
+
+      {/* One column at every width: the picker as a band on top (its three groups side by side on desktop), then the
+          answer at the tier list's full width, so its rows are the tier list's own rows */}
+      <div className="mt-3 flex flex-col gap-4">
+        <aside ref={pickerRef} aria-label={tx('Pick emblems', 'Chọn ấn')} className="min-w-0 space-y-2.5 scroll-mt-28">
+          {folded && (
+            <EmblemRow
+              emblems={groups.flatMap((group) => group.emblems)}
+              counts={counts}
+              onAdd={add}
+              onExpand={() => setGridOpen(true)}
+              className="lg:hidden"
+            />
+          )}
+          <EmblemGrid
+            groups={groups}
+            counts={counts}
+            onAdd={add}
+            onCollapse={selection.length > 0 ? () => setGridOpen(false) : undefined}
+            className={folded ? 'max-lg:hidden' : ''}
+          />
+        </aside>
+
+        <div ref={resultsRef} className="min-w-0 scroll-mt-28">
+          {selection.length > 0 && (
+            <SelectedEmblemsBar selection={selection} emblemById={rules.emblemById} onRemoveOne={removeOne} onClear={clearAll} />
+          )}
+          {live.failed ? (
+            <div className={LIST_FRAME}>
+              <TacticalStateView
+                variant="unavailable"
+                title={tx('Could not load comp stats.', 'Chưa tải được số liệu đội hình.')}
+                actionLabel={tx('Retry', 'Thử lại')}
+                onAction={live.retry}
+              />
+            </div>
+          ) : !live.view ? (
+            <EmblemListSkeleton />
+          ) : result ? (
+            <EmblemResults
+              key={selection.join(',')}
+              result={result}
+              selection={selection}
+              rules={rules}
+              reloading={reloading}
+              onOpenInBuilder={onOpenInBuilder}
+              region={region}
+            />
+          ) : (
+            overview && <EmblemOverview rows={overview.rows} status={overview.status} reloading={reloading} onPick={add} />
+          )}
         </div>
       </div>
-      <div>
-        <p className="sr-only" aria-live="polite">{state.phase === 'running' ? loadingTitle
-          : state.phase === 'ready' ? txViEn('{n} lineups returned.', 'Tìm được {n} đội hình.', { n: state.result.plans.length }) : ''}</p>
-        <section className="eml-output" aria-busy={state.phase === 'running'}>
-          {state.phase === 'ready' ? <EmblemLabResults key={strategy} result={state.result} rules={rules} strategy={strategy}
-            chooseStrategy={next => syncInput(request, next)} includeProgression={Boolean(request.includeProgression)} openBuilder={openBuilder} />
-            : state.phase === 'running' ? <div className="eml-empty">
-              <p>{loadingTitle}</p>
-              <progress aria-label={txViEn('Search progress', 'Tiến độ tìm kiếm')}
-                value={progress?.maximum ? progress.visited : undefined} max={progress?.maximum || 1} />
-            </div>
-            : <TacticalStateView variant={error ? 'unavailable' : 'empty-search'}
-              title={error ?? (state.phase === 'cancelled' ? txViEn('Search cancelled', 'Đã hủy tìm kiếm')
-                : txViEn('Build around your emblems', 'Xếp đội hình từ các ấn đang có'))}
-              subtitle={state.phase === 'worker-unavailable'
-                ? txViEn('Reload the page to fetch the current module. Your input is in the URL.', 'Tải lại trang để lấy mô-đun hiện tại. Cấu hình đã được lưu trong đường dẫn.')
-                : state.phase === 'timed-out' ? txViEn('Try quick search or simplify the constraints.', 'Thử tìm nhanh hoặc giảm số ràng buộc.')
-                  : error ? txViEn('Try again with the current input.', 'Thử lại với cấu hình hiện tại.')
-                    : txViEn('Add emblems to find holders, trait tiers and a lineup for your level.', 'Thêm ấn để tìm tướng cầm ấn, mốc tộc/hệ và đội hình theo cấp.')}
-              actionLabel={state.phase === 'worker-unavailable' ? txViEn('Reload page', 'Tải lại trang') : error ? txViEn('Retry', 'Thử lại') : undefined}
-              onAction={state.phase === 'worker-unavailable' ? () => window.location.reload() : error ? submit : undefined} />}
-        </section>
-      </div>
-    </div>
-  </>;
+
+      <AnimatePresence>
+        {toast && (
+          <motion.p
+            role="status"
+            {...riseIn}
+            className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-[8px] bg-[#1F222B] px-3 py-2 text-[13px] text-[#E5E7EB] shadow-lg"
+          >
+            {tx('Up to {n} emblems', 'Tối đa {n} ấn', { n: EMBLEM_FINDER.maxEmblems })}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </>
+  );
 }
 
-export default function EmblemLabPage({ onOpenInBuilder }: { onOpenInBuilder: OpenBuilder }) {
+/** "Chép link": the address bar already carries the picks, the server and the rank */
+const CopyLinkButton: React.FC = () => {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = useCallback(async () => {
+    if (!(await copyText(window.location.href))) return;
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
+  }, []);
+  return (
+    // Phones: icon only beside the title (DESIGN: "On phones Hướng dẫn / Chép link are icon-only")
+    <button
+      type="button"
+      onClick={() => void copy()}
+      className="touch-hit inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-[#1F222B] text-[12px] font-semibold text-[#E5E7EB] transition-colors hover:bg-[#262A34] sm:h-9 sm:w-auto sm:px-3 cursor-pointer"
+    >
+      {copied ? <CheckIcon className="h-3.5 w-3.5 text-[#10B981]" /> : <LinkIcon className="h-3.5 w-3.5 text-[#9CA3AF]" />}
+      <span className="max-sm:sr-only">{copied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}</span>
+    </button>
+  );
+};
+
+export default function EmblemLabPage(props: EmblemLabPageProps) {
   const { locale } = useLanguage();
-  const activeSet = useActiveSetNumber();
-  const requestedSet = useSyncExternalStore(subscribeHistory, urlSet, () => null);
-  const setNumber = requestedSet ?? activeSet;
-  const rules = useMemo(() => makeEmblemRules(setNumber), [setNumber]);
-  const observedLivePatch = useSyncExternalStore(onLivePatchChange, getObservedLivePatch, () => null);
-  const livePatch = observedLivePatch ?? SETS.find(set => set.setNumber === setNumber && set.status === 'live')?.patch;
-  const stale = rules && isAfterSetPatch(livePatch, rules.patch);
-  const localeCopy = EMBLEM_LAB_SEO[locale];
-  return <section className="eml-page" data-emblem-lab>
-    <header className="eml-header">
-      <div>
-        <h1 className="font-tft-display">{EMBLEM_LAB_LABEL[locale]}</h1>
-        <p>{localeCopy.interfaceNote ? localeCopy.description : txViEn('Plan a lineup before the match. Compare emblem holders, trait tiers and level paths.',
-          'Lập đội hình trước trận. So sánh người cầm ấn, mốc tộc/hệ và lộ trình lên cấp.')}</p>
-      </div>
-      {rules && <span className="eml-scope">{txViEn('Set {set} · verified {patch}', 'Mùa {set} · đã đối chiếu {patch}', { set: rules.setNumber, patch: rules.patch })}</span>}
-    </header>
-    {localeCopy.interfaceNote && <p className="eml-notice mt-3">{localeCopy.interfaceNote}</p>}
-    {stale && <p className="eml-notice" role="status">{txViEn('Live patch {live} is newer than the verified {verified} rules. Plans still use {verified}.',
-      'Bản Live {live} mới hơn bộ luật đã đối chiếu {verified}. Phương án vẫn dùng luật {verified}.', { live: livePatch ?? '', verified: rules.patch })}</p>}
-    {rules ? <>
-      <Planner key={rules.rulesVersion} rules={rules} openBuilder={onOpenInBuilder} />
-      <details className="eml-data">
-        <summary>{txViEn('Data and scoring', 'Dữ liệu và cách tính điểm')}</summary>
-        <p>{txViEn('Uses the catalog snapshot for the verified rules, editorial guides and mechanic-based equipment roles. Conditional traits and quest rewards outside the verified count model are excluded.',
-          'Dùng danh mục theo bộ luật đã đối chiếu, đội hình hướng dẫn và vai trò trang bị theo cơ chế. Các tộc/hệ có điều kiện và phần thưởng nhiệm vụ ngoài mô hình đã xác minh được loại ra.')}</p>
-        <p>{txViEn('The score ranks plans on this search. Ranked data appears only for an exact, verified board and cohort.',
-          'Điểm dùng để xếp các phương án trong lượt tìm kiếm. Chỉ hiển thị Ranked khi xác minh được đúng cấu hình bàn và phạm vi mẫu.')}</p>
-      </details>
-    </> : <TacticalStateView variant="unavailable"
-      title={txViEn('No verified rules for this set', 'Chưa có bộ luật đã xác minh cho mùa này')}
-      subtitle={txViEn('The planner needs a matching set and verified data snapshot before it can suggest legal lineups.',
-        'Công cụ cần đúng mùa và danh mục đã xác minh để đề xuất đội hình hợp lệ.')} />}
-  </section>;
+  const setNumber = useActiveSetNumber();
+  // getEmblemRules caches per loaded dataset, so asking on every render is a lookup
+  const rules = supportsEmblemLab(setNumber) ? getEmblemRules(setNumber) : null;
+  return (
+    <section data-emblem-lab className="pb-10">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-tft-display text-[22px] leading-tight text-[#F3F4F6] sm:text-[26px]">{EMBLEM_LAB_LABEL[locale]}</h1>
+          <p className="mt-1 text-[13px] text-[#9CA3AF]">
+            {tx(
+              'Pick the emblems you have, up to 3. Comps are ranked by recent ranked games.',
+              'Chọn ấn đang có, tối đa 3. Đội hình xếp theo trận rank gần đây.'
+            )}
+          </p>
+        </div>
+        {rules && <CopyLinkButton />}
+      </header>
+      {rules ? (
+        <EmblemLab key={setNumber} rules={rules} {...props} />
+      ) : (
+        <TacticalStateView variant="unavailable" title={tx('Emblem picks cover the live set only.', 'Chỉ có số liệu ấn cho mùa đang chạy.')} />
+      )}
+    </section>
+  );
 }

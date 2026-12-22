@@ -6,15 +6,16 @@
  *     A cell = portrait, name, role; then one line per observed build (≥ MIN_BUILD_GAMES games):
  *     3 items · avg place (change) · share of games (bar on ONE scale for the tab + %). Then "Thay được": items
  *     that stand in for a missing one (suggestions, not stats).
- *  2. Đi chợ (optional): carousel components in order, each with the comp's items it goes into.
- *  3. Mạnh lên khi có: items that lift the comp a tier (comp-item-boosts-ui).
- *  4. Món làm hạng thay đổi: "Tốt lên" / "Tệ đi", name and number side by side (they were 400px apart).
+ *  2. Ấn hay ghép: emblems players add to the comp and who holds them (comp-emblem-use.tsx, Emblem Lab's helper).
+ *  3. Đi chợ (optional): carousel components in order, each with the comp's items it goes into.
+ *  4. Mạnh lên khi có: items that lift the comp a tier (comp-item-boosts-ui).
+ *  5. Món làm hạng thay đổi: "Tốt lên" / "Tệ đi", name and number side by side (they were 400px apart).
  * "Nên lên mấy sao" moved to the drawer's "Tướng" tab (comp-units-panel.tsx, 12/12/2026).
  * No "Chưa đủ ván để thống kê" lines: a holder without enough games shows its lineup items, a list without
  * enough games is left out (Định 12/12/2026: the sentence repeated 4 times in one tab).
  * One container per list with hairlines between cells (DESIGN.md: never one card per list item).
  */
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import {
   getDeltaTextColor,
   itemById,
@@ -25,16 +26,19 @@ import { tx } from '../../lib/i18n/tx';
 import type { ItemComboStat, MetaComp } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { EntityLink } from '../common/EntityLink';
-import { ItemIcon, type ItemIconProps } from '../common/ItemIcon';
-import { ItemTooltipTrigger } from '../common/TftTooltip';
 import { ChevronIcon } from '../common/ui-icons';
+import { ITEM_LIST_FRAME, ItemLink } from './comp-item-link';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { loadCompEmblemUse, loadedCompEmblemUse } from './comp-emblem-use-loader';
 import { CompItemBoostsSection } from './comp-item-boosts-ui';
 import { holderRoleLabel, type CarouselPick, type CompItemHolder } from './comp-item-holders';
 import { splitItemDeltas } from './comp-item-signals';
 import { commonHolderItems, shareRange, showCommonItemsInstead } from '../../lib/holder-common-items';
 
 export type { CompItemHolder } from './comp-item-holders';
+
+// Its emblem rules load with the drawer (comp-emblem-use-loader.ts), not with the home page that renders the drawer
+const CompEmblemUse = lazy(loadCompEmblemUse);
 
 interface CompItemsPanelProps {
   comp: MetaComp;
@@ -50,23 +54,7 @@ interface CompItemsPanelProps {
 }
 
 const CELL = 'bg-[#181B22]';
-// Full width (owner 17/12/2026: "phù hợp với màn hình"): it used to stop at 480px and leave the drawer half empty
-const LIST = 'overflow-hidden rounded-[10px] border border-white/[0.06] bg-[#181B22] grid';
 const EMPTY_SET: ReadonlySet<string> = new Set();
-
-/** Item icon that opens the item page, with its tooltip */
-const ItemLink: React.FC<{ itemId: string; size?: ItemIconProps['size']; className?: string }> = ({
-  itemId,
-  size = 'md',
-  className = '',
-}) =>
-  itemById.has(itemId) ? (
-    <ItemTooltipTrigger itemId={itemId}>
-      <EntityLink kind="item" id={itemId} className="inline-flex shrink-0">
-        <ItemIcon itemId={itemId} size={size} showTooltip={false} className={`cursor-pointer ${className}`} />
-      </EntityLink>
-    </ItemTooltipTrigger>
-  ) : null;
 
 /** A build needs this share of the comp's games to be called the best one (a 1% build's avg is luck) */
 const BEST_MIN_SHARE = 3;
@@ -215,6 +203,17 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
         : tx('latest games', 'các ván gần nhất')
     } · ${note}`;
 
+  // "Ấn hay ghép": drawn directly once the drawer's preload has landed (no Suspense pass), else lazily
+  const emblemNote = sampleNote(tx('boards with the emblem, and who holds it', 'bàn có ấn, và người cầm'));
+  const LoadedEmblemUse = loadedCompEmblemUse();
+  const emblemUse = LoadedEmblemUse ? (
+    <LoadedEmblemUse comp={comp} note={emblemNote} />
+  ) : (
+    <Suspense fallback={null}>
+      <CompEmblemUse comp={comp} note={emblemNote} />
+    </Suspense>
+  );
+
   // Items that move the placement, split by direction; enough boards and ≥ 0.05 places so noise doesn't make the list
   const { lift, drag } = splitItemDeltas(itemDeltaRows);
 
@@ -226,7 +225,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
         <div className="mb-1 text-[11px] font-semibold" style={{ color }}>
           {label}
         </div>
-        <div className={`${LIST} ${oneSide ? 'sm:grid-cols-2 xl:grid-cols-3' : ''}`}>
+        <div className={`${ITEM_LIST_FRAME} ${oneSide ? 'sm:grid-cols-2 xl:grid-cols-3' : ''}`}>
           {rows.map((row) => {
             const item = itemById.get(row.itemId);
             if (!item) return null;
@@ -296,6 +295,8 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
           </div>
         </section>
       )}
+
+      {emblemUse}
 
       {carousel && carousel.length > 0 && (
         <section className="space-y-2.5">

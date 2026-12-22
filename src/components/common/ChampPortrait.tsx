@@ -32,6 +32,10 @@ export interface ChampPortraitProps {
   starsFrom?: 2 | 3;
   /** The Hero Augment this unit is played off in the comp: its icon on the top-right corner (lib/hero-augment) */
   heroAugment?: { icon: string; name: string };
+  /** Emblem Lab: an amber ring and glow around the portrait (shape-true, no layout change) */
+  highlight?: boolean;
+  /** Emblem Lab: these items get an amber frame in the mini item row (the emblem the unit wears) */
+  markedItems?: ReadonlyArray<string>;
   onClick?: () => void;
   /**
    * false → render a plain div whose clicks bubble to the parent. Use it when the portrait sits
@@ -126,14 +130,16 @@ export function getExactCostPalette(cost: number): { border: string; badgeText: 
   return CHAMP_COST_COLORS[cost] ?? CHAMP_COST_COLORS[5];
 }
 
-const EquippedMiniItemImg: React.FC<{ src?: string; alt: string; sizeClass: string; bare?: boolean }> = ({
+const EquippedMiniItemImg: React.FC<{ src?: string; alt: string; sizeClass: string; bare?: boolean; marked?: boolean }> = ({
   src,
   alt,
   sizeClass,
   bare = false,
+  marked = false,
 }) => {
-  // A 1px border on a tiny tile eats a fifth of the picture: phone rows draw the icon edge to edge
-  const frame = bare ? 'rounded-[2px]' : 'rounded-[2px] border border-[#111318]';
+  // A 1px border on a tiny tile eats a fifth of the picture: phone rows draw the icon edge to edge. A marked item
+  // (Emblem Lab: the emblem the unit wears) keeps an amber frame drawn as a ring, so the picture keeps its size
+  const frame = `${bare ? 'rounded-[2px]' : 'rounded-[2px] border border-[#111318]'}${marked ? ' ring-1 ring-[#F5A623]' : ''}`;
   const { resolvedSrc, err, retrying, retryCount, handleError } = useResilientImg(src);
   if (!resolvedSrc || err || retrying) {
     return (
@@ -168,6 +174,8 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   showCost = false,
   starsFrom = 2,
   heroAugment,
+  highlight = false,
+  markedItems,
   onClick,
   link,
   className = '',
@@ -187,7 +195,10 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
   const equippedItems = items.slice(0, 3).filter((id) => itemById.has(id));
   const hasEquippedItems = equippedItems.length > 0;
 
-  const rootClassName = `group relative inline-flex flex-col items-center select-none cursor-pointer ${className}`;
+  // A highlighted 30px portrait (phone comp rows, 2px apart) keeps its ring off the neighbours' frames and unlock badges
+  const rootClassName = `group relative inline-flex flex-col items-center select-none cursor-pointer ${
+    highlight && size === 'xxs' ? 'mx-1.5' : ''
+  } ${className}`;
 
   const content = (
     <>
@@ -220,15 +231,27 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
           className={`${SIZE_MAP[size]} overflow-hidden relative bg-[#181B22] ${
             circle ? 'rounded-full' : 'rounded-[6px] group-hover:brightness-110 transition-[filter] duration-150'
           }`}
-          style={
-            champ.cost === 7
+          style={{
+            ...(champ.cost === 7
               ? {
                   // Prismatic ring (Kim Cương look): gradient on the border box under a solid padding box
                   border: `${circle ? 2 : 1.5}px solid transparent`,
                   background: `linear-gradient(#181B22, #181B22) padding-box, ${COST7_PRISMATIC} border-box`,
                 }
-              : { border: `${circle ? 2 : 1.5}px solid ${costPalette.border}` }
-          }
+              : { border: `${circle ? 2 : 1.5}px solid ${costPalette.border}` }),
+            // Highlight: a dark gap keeps the cost colour readable (a 5-cost gold frame against the amber), then the
+            // amber ring and a soft glow. A shadow follows the frame's own shape and never moves the layout. At 30px
+            // the gap and ring are thinner and the glow goes (it lit the neighbours), the dark gap still sets the ring
+            // apart from a 5-cost frame
+            ...(highlight
+              ? {
+                  boxShadow:
+                    size === 'xxs'
+                      ? '0 0 0 1.5px #111318, 0 0 0 3px #F5A623'
+                      : '0 0 0 2px #111318, 0 0 0 3.5px #F5A623, 0 0 12px 2px rgba(245,166,35,0.45)',
+                }
+              : {}),
+          }}
         >
           <ChampionImage championId={champId} alt={displayName} className="w-full h-full object-cover" />
 
@@ -263,6 +286,7 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
                   alt={locName(it)}
                   sizeClass={ITEM_SIZE_MAP[size]}
                   bare={size === 'xxs'}
+                  marked={markedItems?.includes(itemId)}
                 />
               </ItemTooltipTrigger>
             );

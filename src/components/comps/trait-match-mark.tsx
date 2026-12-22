@@ -8,22 +8,25 @@ import { AnimatePresence, motion } from 'framer-motion';
  * gold tick springs onto the crest's corner (it stays while the trait is picked). Crests of one row
  * light up one after another (`order`). The count next to the crest turns gold.
  *
- * Wraps a mini TraitBadge: its crest is the first 22×25 box on the left, so the effects are laid
- * over that box. Nothing here changes layout (absolute overlays + transforms only), so the row's
- * crest fitting (FittedTraitRow) is unaffected. Reduced motion: MotionConfig skips the movement.
+ * Wraps one crest (TraitBadge `crest`, the rows' 34×39 hex), and the effects are laid over the whole
+ * wrapper, so they sit centred on the crest whatever its size (a fixed 22×25 box, the old mini badge's
+ * crest, flashed only the left two thirds of the hex and drew the ring off to the left, 22/12/2026).
+ * Nothing here changes layout (absolute overlays + transforms only), so the row's crest fitting
+ * (FittedTraitRow) is unaffected. Reduced motion: MotionConfig skips the movement.
  */
 
-const CREST_W = 22;
-const CREST_H = 25; // 22 × 51/45 (Riot trait hex texture ratio)
 const HEX_CLIP = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)';
 const GOLD = '#E9C86F';
 const STAGGER_S = 0.09;
 
-export const TraitMatchMark: React.FC<{ matched: boolean; order?: number; children: React.ReactNode }> = ({
-  matched,
-  order = 0,
-  children,
-}) => {
+export const TraitMatchMark: React.FC<{
+  matched: boolean;
+  order?: number;
+  /** false: no tick, the crest carries a mark of its own on that corner (Emblem Lab: the emblem adding to the trait;
+   *  a tick and an emblem icon on one crest hid most of its art) */
+  tick?: boolean;
+  children: React.ReactNode;
+}> = ({ matched, order = 0, tick = true, children }) => {
   const delay = order * STAGGER_S;
   return (
     <span
@@ -47,8 +50,7 @@ export const TraitMatchMark: React.FC<{ matched: boolean; order?: number; childr
           <motion.span
             key="fx"
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2"
-            style={{ width: CREST_W, height: CREST_H }}
+            className="pointer-events-none absolute inset-0"
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
           >
             {/* Activation flash over the hex */}
@@ -71,14 +73,22 @@ export const TraitMatchMark: React.FC<{ matched: boolean; order?: number; childr
             {/* Gold hex ring bursting out and fading */}
             <motion.svg
               viewBox="0 0 22 25"
-              className="absolute inset-0 overflow-visible"
+              className="absolute inset-0 h-full w-full overflow-visible"
               initial={{ scale: 0.9, opacity: 1 }}
               animate={{ scale: 1.6, opacity: 0 }}
               transition={{ duration: 0.7, delay: delay + 0.05, ease: [0.16, 1, 0.3, 1] }}
             >
-              <polygon points="11,0.8 21.2,6.6 21.2,18.4 11,24.2 0.8,18.4 0.8,6.6" fill="none" stroke={GOLD} strokeWidth="1.6" strokeLinejoin="round" />
+              <polygon
+                points="11,0.8 21.2,6.6 21.2,18.4 11,24.2 0.8,18.4 0.8,6.6"
+                fill="none"
+                stroke={GOLD}
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
             </motion.svg>
             {/* Tick on the corner: stays while the trait is picked */}
+            {tick && (
             <motion.span
               className="absolute -right-[5px] -top-[4px] w-[13px] h-[13px] rounded-full flex items-center justify-center"
               style={{ backgroundColor: GOLD }}
@@ -91,6 +101,7 @@ export const TraitMatchMark: React.FC<{ matched: boolean; order?: number; childr
                 <path d="m3.5 8.5 3 3 6-7" />
               </svg>
             </motion.span>
+            )}
           </motion.span>
         )}
       </AnimatePresence>

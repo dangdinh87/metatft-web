@@ -3,7 +3,7 @@ import { rankSetOfFilter, tierOfLevel } from '../lib/rank-set';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../lib/i18n/LanguageContext';
 import { tx } from '../lib/i18n/tx';
-import { EMBLEM_LAB_LABEL, emblemLabHref } from '../lib/seo/emblem-lab-link';
+import { EMBLEM_LAB_NAV_LABEL, emblemLabHref } from '../lib/seo/emblem-lab-link';
 import { LOCALES, SITE_LANGS, type SiteLang } from '../lib/seo/site-config';
 import { buildSitePath, type EntityHub, type SiteRoute } from '../lib/seo/site-routes';
 import { toServerRegion, type StatsRegion } from '../types/tft';
@@ -337,7 +337,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), icon: <ContentIcon kind="builder" className="size-4" />, route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
           // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
-          ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_LABEL[locale], icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
+          ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_NAV_LABEL[locale], icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
           // Roll Academy is desktop-only: no entry on phones
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, icon: <ContentIcon kind="reroll" className="size-4" />, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],

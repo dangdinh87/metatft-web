@@ -25,7 +25,7 @@ import { TraitHexCrest } from './primitives/TraitHexCrest';
 import { hasObservedSample } from '../lib/observed-stats';
 import { MascotAvatar } from './common/mascot';
 import { MOD_KEY_LABEL } from '../lib/ui/modifier-key-label';
-import { EMBLEM_LAB_LABEL } from '../lib/seo/emblem-lab-link';
+import { EMBLEM_LAB_NAV_LABEL } from '../lib/seo/emblem-lab-link';
 import { useActiveSetNumber } from '../lib/sets/use-active-set';
 import { useInertBackground } from '../lib/ui/use-inert-background';
 import { useDebouncedSearch } from '../lib/ui/use-debounced-search';
@@ -287,7 +287,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const quickNavLinks: Array<{ tab: PageTab; title: string }> = [
     { tab: 'explorer', title: tx('Stats', 'Thống kê') },
     { tab: 'builder', title: tx('Team Builder', 'Xếp bài') },
-    ...(emblemLabAvailable ? [{ tab: 'emblemLab', title: EMBLEM_LAB_LABEL[locale] } as const] : []),
+    ...(emblemLabAvailable ? [{ tab: 'emblemLab', title: EMBLEM_LAB_NAV_LABEL[locale] } as const] : []),
     { tab: 'database', title: tx('Database', 'Dữ liệu') },
   ];
 

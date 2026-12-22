@@ -5,6 +5,7 @@ import { buildTierChangeLog, sinceMethodEpoch, TIER_METHOD_EPOCH_DAY, tierMovesF
 import {
   compItemBoosts,
   compItemUsage,
+  itemPoolCounts,
   itemShareBase,
   LISTED_BUILD_SHARE,
   rankCompItemFits,
@@ -254,6 +255,49 @@ test('item fit: the S comp is "Cốt lõi" for its core item and outranks a guid
   // Same with the Guinsoo components: the S comp wants them
   const parts = rankCompItemFits(new Map([[VAYNE_S.id, compItemUsage(VAYNE_S)]]), ['TFT_Item_RecurveBow']);
   assert.equal(parts.get(VAYNE_S.id)?.level, 'core');
+});
+
+test('emblemUse fill-ins count for the emblem only: component picks rank, build and name wearers as without them', () => {
+  // VN2 22/12/2026: Ấn Pentakill (Kiếm B.F. + Xẻng) and Ấn Hitmaker (Kiếm B.F. + Chảo) filled in on Cổ Điển Jhin raised
+  // its demand for Kiếm B.F. and moved it above Cổ Phong Xayah Yuumi; Chảo Vàng found 7 comps instead of 2
+  const use = (itemId: string, boards: number, holders: Array<[string, number]>) => ({
+    itemId,
+    boards,
+    copies: boards,
+    countedBy: 'board' as const,
+    share: boards / 240,
+    holders: holders.map(([unitId, copies]) => ({ unitId, copies })),
+  });
+  const filled = {
+    ...VAYNE_S,
+    emblemUse: [
+      use('DA_Pentakill19_Emblem', 60, [['DA_Locke19', 40]]),
+      use('DA_Hitmaker19_Emblem', 50, [['DA_Vayne19', 12], ['DA_Yorick19', 10], ['DA_Kayle19', 9]]),
+    ],
+  } as MetaComp;
+  const plain = new Map([[VAYNE_S.id, compItemUsage(VAYNE_S)]]);
+  const withUse = new Map([[VAYNE_S.id, compItemUsage(filled)]]);
+  const components = ['TFT_Item_BFSword', 'TFT_Item_Spatula', 'TFT_Item_FryingPan', 'TFT_Item_RecurveBow'];
+  for (const picks of [...components.map((c) => [c]), ['TFT_Item_BFSword', 'TFT_Item_FryingPan'], ['TFT_Item_Spatula', 'TFT_Item_Spatula']]) {
+    assert.deepEqual(rankCompItemFits(withUse, picks), rankCompItemFits(plain, picks), picks.join('+'));
+  }
+  for (const id of components) assert.equal(itemPoolCounts(withUse.values()).get(id), itemPoolCounts(plain.values()).get(id), id);
+  // The emblem itself is a hit, and its tile counts it
+  const penta = rankCompItemFits(withUse, ['DA_Pentakill19_Emblem']).get(VAYNE_S.id);
+  assert.deepEqual(penta?.hits, ['DA_Pentakill19_Emblem']);
+  assert.deepEqual(penta?.wearers, { DA_Pentakill19_Emblem: ['DA_Locke19'] });
+  assert.equal(itemPoolCounts(withUse.values()).get('DA_Pentakill19_Emblem'), 1);
+  // Nobody holds a quarter of Ấn Hitmaker: the lineup unit with the most copies (≥ 15%) is named for the emblem itself
+  // (Kayle has fewer and is not in the lineup)
+  const hit = compItemUsage(filled).get('DA_Hitmaker19_Emblem')!;
+  assert.deepEqual([hit.holders, hit.commonHolder], [[], 'DA_Vayne19']);
+  assert.deepEqual(rankCompItemFits(withUse, ['DA_Hitmaker19_Emblem']).get(VAYNE_S.id)?.wearers, { DA_Hitmaker19_Emblem: ['DA_Vayne19'] });
+  const spread = compItemUsage({ ...filled, emblemUse: [use('DA_Hitmaker19_Emblem', 100, [['DA_Vayne19', 14], ['DA_Yorick19', 13]])] } as MetaComp);
+  assert.equal(spread.get('DA_Hitmaker19_Emblem')?.commonHolder, undefined, 'under 15% of the copies: nobody');
+  // A malformed entry is skipped, never thrown on (it would take the whole tier list down)
+  const broken = { ...VAYNE_S, emblemUse: [{ itemId: 'DA_Hitmaker19_Emblem', boards: 50, copies: 50 }, { boards: 9 }, null] } as unknown as MetaComp;
+  assert.doesNotThrow(() => compItemUsage(broken));
+  assert.deepEqual(compItemUsage(broken).get('DA_Hitmaker19_Emblem')?.holders, []);
 });
 
 test('item fit: a comp with a handful of analysed boards never outranks the S comp on its core item', () => {

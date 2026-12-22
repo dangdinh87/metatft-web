@@ -2,8 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { EntityJumpSearch } from './detail-game/entity-jump-search';
 import { itemById, resolveCanonicalItemId, tftData, traitByName } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
+import { getEmblemLabEntryId } from '../../lib/emblem-lab/entry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { tierFromAvgPlace } from '../../lib/stats/place-tier';
 import { fetchItemHolders } from '../../lib/stats/insights-client';
 import type { ItemHolderInsight } from '../../lib/stats/insights-types';
@@ -13,6 +15,7 @@ import { EntityLink } from '../common/EntityLink';
 import { Mascot } from '../common/mascot';
 import { TftStatIcon } from '../common/TftIcons';
 import { TraitTooltipTrigger } from '../common/TftTooltip';
+import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { DetailCompsPanel } from './detail-game/comps-panel';
 import { EmptyNote } from './detail-game/empty-note';
 import { GameItemSlot, GameSection } from './detail-game/game-primitives';
@@ -70,6 +73,7 @@ function pooledRow(rows: EntityStatRow[]): EntityStatRow | null {
 
 export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack }) => {
   const { lang, t, locName, locDesc } = useLanguage();
+  const setNumber = useActiveSetNumber();
   const item = useMemo<TftItem | undefined>(() => {
     const canonical = resolveCanonicalItemId(id);
     return (
@@ -173,6 +177,8 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
   const pills = parseItemStatPills(item.effects);
   const descLines = cleanDescLines(locDesc(item) || item.desc);
   const emblemTrait = item.emblemTraitName ? traitByName.get(item.emblemTraitName) : undefined;
+  // An emblem's page leads to the comps players put it in (Emblem Lab, the emblem already picked)
+  const emblemLabId = getEmblemLabEntryId(setNumber, item.apiName);
   const parts = item.composition.map((c) => itemById.get(c)).filter((x): x is TftItem => Boolean(x));
 
   // Components have no holders or comps of their own: their family (what they build) takes the right column
@@ -235,7 +241,12 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
         title={name}
         about={tx('best holders, comps, placement and pick rate', 'tướng hợp cầm, đội hình, hạng TB và tỉ lệ chọn')}
         region={region}
-        right={<EntityJumpSearch kind="item" currentId={item.apiName} />}
+        right={
+          <>
+            <EntityJumpSearch kind="item" currentId={item.apiName} />
+            {emblemLabId && <EmblemLabLink emblemId={emblemLabId}>{tx('Comps for this emblem', 'Xem đội hợp ấn này')}</EmblemLabLink>}
+          </>
+        }
       />
 
       {/* Blitz layout: description, stats and the item's family on the left; who holds it and comps on the right.

@@ -5,13 +5,13 @@ import { META_COMPS } from '../../data/metaComps';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { getEmblemLabEntryId } from '../../lib/emblem-lab/entry';
-import { EMBLEM_LAB_LABEL, emblemLabHref } from '../../lib/seo/emblem-lab-link';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import type { Champion, EntityStatRow, MetaComp, TftItem, Trait } from '../../types/tft';
 import { fetchEntityStats, fetchMetaComps } from '../../utils/apiClient';
 import { EntityLink } from '../common/EntityLink';
 import { Mascot } from '../common/mascot';
 import { TraitTooltipTrigger } from '../common/TftTooltip';
+import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 import { DetailCompsPanel } from './detail-game/comps-panel';
 import { EmptyNote } from './detail-game/empty-note';
 import { GameItemSlot, GameSection, GameTraitHex, TraitBreakpointHex } from './detail-game/game-primitives';
@@ -34,7 +34,7 @@ import { traitScoreTable } from '../../lib/trait-desc-lines';
  */
 
 export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, rankFilter, onBack, onOpenInBuilder }) => {
-  const { lang, locale, t, locName, locDesc } = useLanguage();
+  const { lang, t, locName, locDesc } = useLanguage();
   const setNumber = useActiveSetNumber();
   const trait = useMemo<Trait | undefined>(
     () =>
@@ -125,13 +125,9 @@ export const TraitDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, r
   const actions = (
     <>
       <EntityJumpSearch kind="trait" currentId={trait.apiName} />
+      {/* The page is the trait's: name the emblem, "this emblem" had nothing to point at */}
       {plannerEmblemId && (
-        <a
-          className="inline-flex h-8 items-center rounded-[6px] border border-white/10 px-2.5 text-[12px] text-[#F5D388] hover:border-white/25"
-          href={emblemLabHref(locale, setNumber, typeof window === 'undefined' ? '' : window.location.search, plannerEmblemId)}
-        >
-          {locale === 'en' ? 'Build with emblems' : EMBLEM_LAB_LABEL[locale]}
-        </a>
+        <EmblemLabLink emblemId={plannerEmblemId}>{tx('Comps for {name}', 'Đội hợp {name}', { name: locName(emblem) })}</EmblemLabLink>
       )}
       {members.length > 0 && (
         <button

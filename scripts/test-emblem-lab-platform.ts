@@ -1,96 +1,115 @@
+/**
+ * Emblem Lab survives data refreshes: no pinned patch or Data Dragon version, links old and new open, and the
+ * Roll Academy helper that shares its module keeps working.
+ */
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { adoptObservedPatch, getObservedLivePatch } from '../src/data/gameData';
-import { getAcademyRoster } from '../src/data/roll-academy';
-import { getAcademyItemCatalog } from '../src/data/roll-academy-items';
 import { loadedSetBundle } from '../src/data/set-datasets';
-import { hasVerifiedSet19Snapshot, SET19_VERIFIED_RULES, isAfterSetPatch } from '../src/data/set19-verified-rules';
-import { canonicalEmblemLabItemId, makeEmblemRules } from '../src/lib/emblem-lab/catalog';
-import { availableEmblemStrategies, parseEmblemPlannerInput, writeEmblemPlannerInput } from '../src/lib/emblem-lab/url-state';
+import { LIVE_SET_NUMBER } from '../src/data/set-registry';
+import { isAfterSetPatch, supportsEmblemLab } from '../src/data/set19-verified-rules';
+import { findEmblemComps } from '../src/lib/emblem-lab/emblem-finder';
+import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
+import { getEmblemLabEntryId } from '../src/lib/emblem-lab/entry';
+import { EMBLEM_PLANNER_PARAMS } from '../src/lib/emblem-lab/url-params';
+import { readEmblemSelection, writeEmblemSelection } from '../src/lib/emblem-lab/url-state';
+import { EMBLEM, FIXTURES } from './emblem-lab-fixtures';
 
-test('observing a newer live patch preserves the verified planner, practice roster and catalog', () => {
-  const rules = makeEmblemRules(19);
-  const academyScope = { setNumber: 19, patch: '19.1' };
-  const catalog = getAcademyItemCatalog(academyScope);
-  const roster = getAcademyRoster();
-  assert.ok(rules);
-  assert.ok(catalog.length > 100);
-  assert.ok(roster.length > 50);
-  // one patch past the current label (19.2 since 16/12/2026)
-  assert.equal(adoptObservedPatch('19.3'), true);
-  assert.equal(getObservedLivePatch(), '19.3');
-  assert.equal(isAfterSetPatch(getObservedLivePatch(), rules.patch), true);
-  assert.equal(SET19_VERIFIED_RULES.assetDataVersion, '16.23.1');
-  assert.deepEqual(makeEmblemRules(19), rules);
-  assert.deepEqual(getAcademyItemCatalog(academyScope), catalog);
-  assert.deepEqual(getAcademyRoster(), roster);
-  assert.equal(makeEmblemRules(18), null);
-  assert.deepEqual(getAcademyItemCatalog({ setNumber: 18, patch: '19.1' }), []);
-  assert.deepEqual(getAcademyItemCatalog({ setNumber: 19, patch: '19.2' }), []);
-  assert.equal(adoptObservedPatch('20.1'), false);
-  assert.equal(getObservedLivePatch(), '19.3');
-  assert.equal(isAfterSetPatch('19.1c', '19.1'), true);
-  assert.equal(isAfterSetPatch('18.9', '19.1'), false);
-});
+const rules = getEmblemRules(LIVE_SET_NUMBER)!;
 
-test('an unverified asset version disables the planner and preserves the same-set practice roster and reviewed items', () => {
-  assert.equal(hasVerifiedSet19Snapshot(18), false);
-  const data = loadedSetBundle(19)!.data;
-  const originalVersion = data.ddragonVersion;
-  const scope = { setNumber: 19, patch: '19.1' };
-  const roster = getAcademyRoster();
-  const catalog = getAcademyItemCatalog(scope);
+test('a new patch label and Data Dragon version keep the page on with the same rules and answers', () => {
+  const data = loadedSetBundle(LIVE_SET_NUMBER)!.data;
+  const { patchLabel, ddragonVersion } = data;
+  const fixture = FIXTURES.find((entry) => entry.setNumber === LIVE_SET_NUMBER);
+  const before = fixture && findEmblemComps(fixture.comps, rules, [rules.emblems[0].id]);
   try {
-    data.ddragonVersion = '16.24.0';
-    assert.equal(hasVerifiedSet19Snapshot(19), false);
-    assert.equal(makeEmblemRules(19), null);
-    assert.deepEqual(getAcademyRoster(), roster);
-    assert.deepEqual(getAcademyItemCatalog(scope), catalog);
+    data.patchLabel = patchLabel.replace(/\d+\.\d+/, (patch) => `${patch.split('.')[0]}.${Number(patch.split('.')[1]) + 1}`);
+    data.ddragonVersion = '99.1.1';
+    adoptObservedPatch(`${LIVE_SET_NUMBER}.9`);
+    assert.equal(getObservedLivePatch(), `${LIVE_SET_NUMBER}.9`);
+    assert.equal(supportsEmblemLab(LIVE_SET_NUMBER), true);
+    assert.equal(getEmblemRules(LIVE_SET_NUMBER), rules);
+    assert.equal(getEmblemLabEntryId(LIVE_SET_NUMBER, rules.emblems[0].id), rules.emblems[0].id);
+    if (fixture) assert.deepEqual(findEmblemComps(fixture.comps, rules, [rules.emblems[0].id]), before);
   } finally {
-    data.ddragonVersion = originalVersion;
+    data.patchLabel = patchLabel;
+    data.ddragonVersion = ddragonVersion;
   }
 });
 
-test('planner shares every supported input, duplicate copies, set and tier across locales', () => {
-  const rules = makeEmblemRules(19)!;
-  const rock = 'DA_DemonVision19_Emblem';
-  const item = rules.items[0].id;
-  const unlocked = rules.units.find(unit => unit.unlockCondition)!.id;
-  const required = rules.units.find(unit => unit.role === 'fighter' && !unit.unlockCondition)!.id;
-  const excluded = rules.units.find(unit => !unit.unlockCondition && unit.id !== required)!.id;
-  const request = {
-    emblemIds: [rock, rock], level: 9 as const, mode: 'v1' as const, budget: 'low' as const, includeProgression: false,
-    preferredCarryId: required, unlockedUnitIds: [unlocked], requiredUnitIds: [required],
-    excludedUnitIds: [excluded], ownedUnitIds: [required], itemIds: [item, item],
-  };
-  const url = writeEmblemPlannerInput(new URL('https://example.test/emblem-lab?tier=MASTER&region=kr'),
-    { request, strategy: 'emblem-value' }, rules);
+test('the page is on only for the live set, and only while its data has emblem items', () => {
+  assert.equal(supportsEmblemLab(LIVE_SET_NUMBER), true);
+  assert.equal(supportsEmblemLab(LIVE_SET_NUMBER - 1), false);
+  assert.equal(getEmblemLabEntryId(LIVE_SET_NUMBER - 1, rules.emblems[0].id), undefined);
+  const data = loadedSetBundle(LIVE_SET_NUMBER)!.data;
+  const items = data.items;
+  try {
+    data.items = items.filter((item) => item.category !== 'emblem');
+    assert.equal(supportsEmblemLab(LIVE_SET_NUMBER), false);
+  } finally {
+    data.items = items;
+  }
+});
+
+test('trait and item pages prefill canonical emblem ids only', () => {
+  for (const emblem of rules.emblems) assert.equal(getEmblemLabEntryId(LIVE_SET_NUMBER, emblem.id), emblem.id);
+  const craftable = loadedSetBundle(LIVE_SET_NUMBER)!.data.items.find((item) => item.category === 'craftable')!;
+  assert.equal(getEmblemLabEntryId(LIVE_SET_NUMBER, craftable.apiName), undefined);
+  if (getEmblemRules(19)) assert.equal(getEmblemLabEntryId(19, 'TFT_Emblem_CHANGEME'), EMBLEM.prodigy);
+});
+
+test('the module carries no reviewed-patch pin and no "rules version" wording', () => {
+  const files = [
+    ...readdirSync('src/lib/emblem-lab').map((name) => `src/lib/emblem-lab/${name}`),
+    'src/data/set19-verified-rules.ts',
+  ];
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /\b19\.1\b|16\.23\.1|bộ luật|rulesVersion/i, file);
+  }
+});
+
+test('Roll Academy\'s stale-roster check still compares patches of one set', () => {
+  assert.equal(isAfterSetPatch('19.2', '19.1'), true);
+  assert.equal(isAfterSetPatch('19.1c', '19.1'), true);
+  assert.equal(isAfterSetPatch('19.1', '19.1'), false);
+  assert.equal(isAfterSetPatch('18.9', '19.1'), false);
+  assert.equal(isAfterSetPatch('20.1', '19.1'), false);
+  assert.equal(isAfterSetPatch(null, '19.1'), false);
+});
+
+test('links: ?emblem=a,b with repeats as copies, old repeated params, aliases, at most three', () => {
+  const [a, b] = rules.emblems.map((emblem) => emblem.id);
+  assert.deepEqual(readEmblemSelection(`?emblem=${a},${a}`, rules), [a, a]);
+  assert.deepEqual(readEmblemSelection(`?emblem=${a}&emblem=${b}`, rules), [a, b], 'old planner links');
+  assert.deepEqual(readEmblemSelection(`?emblem=${a},${b},${a},${b}`, rules), [a, b, a]);
+  assert.deepEqual(readEmblemSelection(`?emblem=%3Cscript%3E,${a},TFT_Item_InfinityEdge,,${b}`, rules), [a, b]);
+  assert.deepEqual(readEmblemSelection('?emblem=' + 'x'.repeat(9000), rules), []);
+  assert.deepEqual(readEmblemSelection('', rules), []);
+  if (getEmblemRules(19)) assert.deepEqual(readEmblemSelection('?emblem=TFT_Emblem_CHANGEME', rules), [EMBLEM.prodigy]);
+});
+
+test('writing a selection keeps tier/region/set and drops the old planner\'s parameters', () => {
+  const [a, b] = rules.emblems.map((emblem) => emblem.id);
+  const old = new URL(`https://metatft.cc/emblem-lab?tier=MASTER&region=kr&set=19&emblem=${a}&el-level=9&el-goal=creative&el-rules=x`);
+  assert.deepEqual(readEmblemSelection(old.search, rules), [a], 'an old link opens with its emblems');
+  const url = writeEmblemSelection(old, [b, b]);
   assert.equal(url.pathname, '/emblem-lab');
   assert.equal(url.searchParams.get('tier'), 'MASTER');
   assert.equal(url.searchParams.get('region'), 'kr');
   assert.equal(url.searchParams.get('set'), '19');
-  assert.deepEqual(url.searchParams.getAll('emblem'), [rock, rock]);
-  url.pathname = '/en/emblem-lab';
-  const decoded = parseEmblemPlannerInput(url.search, rules);
-  assert.deepEqual(decoded.request, request);
-  assert.equal(decoded.strategy, 'emblem-value');
-  assert.equal(decoded.rulesChanged, false);
-  url.searchParams.set('el-rules', 'outdated');
-  assert.equal(parseEmblemPlannerInput(url.search, rules).rulesChanged, true);
+  assert.equal(url.searchParams.get('emblem'), `${b},${b}`);
+  assert.ok([...url.searchParams.keys()].every((key) => !key.startsWith('el-')));
+  assert.deepEqual(readEmblemSelection(url.search, rules), [b, b], 'round trip');
+  assert.equal(writeEmblemSelection(url, []).searchParams.has('emblem'), false);
+  assert.ok(EMBLEM_PLANNER_PARAMS.includes('emblem'), 'App.tsx clears it off other pages');
 });
 
-test('legacy and hostile query parameters are bounded by the verified catalog', () => {
-  const rules = makeEmblemRules(19)!;
-  const legacy = parseEmblemPlannerInput(
-    '?emblem=TFT_Emblem_CHANGEME&emblem=DA_GlitterBomb19_Emblem&el-level=1&el-carry=%3Cscript%3E&el-goal=stable-top-four',
-    rules, [], id => canonicalEmblemLabItemId(19, id),
-  );
-  assert.deepEqual(legacy.request.emblemIds, ['DA_Prodigy19_Emblem']);
-  assert.equal(legacy.request.level, 8);
-  assert.equal(legacy.request.preferredCarryId, undefined);
-  assert.equal(legacy.ignoredEmblems, 1);
-  assert.equal(legacy.strategy, 'overall');
-  assert.equal(parseEmblemPlannerInput('?emblem=' + 'x'.repeat(9000), rules).queryTooLong, true);
-  assert.equal(availableEmblemStrategies(rules, 'v1').includes('creative'), false);
-  assert.equal(availableEmblemStrategies(rules, 'v2').includes('stable-top-four'), false);
+test('every page loads only the parameter list: the rules and finder stay out of the entry chunk', () => {
+  // url-state.ts imports the finder; App.tsx importing it put ~20 KB of Emblem Lab code on every first visit
+  assert.doesNotMatch(readFileSync('src/lib/emblem-lab/url-params.ts', 'utf8'), /^import /m);
+  const app = readFileSync('src/App.tsx', 'utf8');
+  const staticImports = [...app.matchAll(/^import [^;]*? from '(\.\/lib\/emblem-lab\/[^']+)'/gm)].map((m) => m[1]);
+  assert.deepEqual(staticImports, ['./lib/emblem-lab/url-params']);
 });

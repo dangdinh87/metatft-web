@@ -11,7 +11,8 @@
  * Board counts stay internal (hide-sample-size): the UI shows levels, tiers and average placements only.
  */
 import { itemById, resolveCanonicalItemId } from '../../data/gameData';
-import type { MetaComp, TierRank } from '../../types/tft';
+import { HOLDER_MAX, HOLDER_MIN_GAMES, HOLDER_MIN_SHARE } from '../../lib/clustering/item-holders';
+import type { EmblemUse, MetaComp, TierRank } from '../../types/tft';
 
 export interface ItemUse {
   /** Share of the comp's boards holding the item (0..1) */
@@ -21,6 +22,25 @@ export interface ItemUse {
   games: number;
   /** Units wearing it, most boards first (comp.itemDeltas[].holders; empty for the listed build) */
   holders: string[];
+  /**
+   * An emblem row `emblemUse` filled in (itemDeltas left the emblem out). It counts for the emblem itself (a pick of
+   * the emblem, its tile, its wearer), never as demand for the components it is built from: a component pick ranks
+   * as it did before emblemUse (Kiếm B.F., VN2 22/12/2026: Ấn Pentakill and Ấn Hitmaker filled in on Cổ Điển Jhin
+   * moved it above Cổ Phong Xayah Yuumi, and Chảo Vàng found 7 comps instead of 2).
+   */
+  emblemOnly?: true;
+  /**
+   * An emblem row with no holder in `holders`: the lineup unit `emblemUse` counts most copies on, when it has
+   * EMBLEM_COMMON_HOLDER_SHARE of them (emblemCommonHolder). Named for a pick of the emblem itself (namedHolders: the
+   * chip's face, Emblem Lab's wearer); a component's builds keep `holders` only, as before emblemUse.
+   */
+  commonHolder?: string;
+}
+
+/** Who a pick of the item itself names: its holders, else the emblem's common holder */
+export function namedHolders(use: ItemUse | undefined): string[] {
+  if (!use) return [];
+  return use.holders.length ? use.holders : use.commonHolder ? [use.commonHolder] : [];
 }
 
 const canon = (id: string) => resolveCanonicalItemId(id);
@@ -48,11 +68,22 @@ export function itemShareBase(comp: Pick<MetaComp, 'analysedBoards' | 'gamesSamp
 export const ITEM_DELTA_MIN_GAMES = 20;
 
 /**
+ * Share of a comp's boards from which an item counts as used by the comp (a "Đồ đang có" hit, a picker tile
+ * count, an Emblem Lab row): under 8% it is an occasional extra.
+ */
+export const ITEM_HIT_SHARE = 0.08;
+
+/**
  * Item → how the comp's boards use it. With observed boards only observed items count (a listed item
  * missing from `itemDeltas` is rarer than all of them); without, the listed build counts at
  * LISTED_BUILD_SHARE. A thin sample divides by ITEM_DELTA_MIN_GAMES instead of its own size: 4 of 4
  * boards is not "every board" (a D comp with 4 analysed boards ranked "Cốt lõi" above the S comp
  * built on the item, VN2 10/12/2026).
+ *
+ * `itemDeltas` keeps only the comp's top items, so an emblem on a tenth of the boards often misses it:
+ * `emblemUse` (every emblem with enough copies) fills those in, the same way, so the tier list's "Đồ đang
+ * có" and Emblem Lab read one usage. An itemDeltas row always wins over the emblemUse row of its item; an emblem
+ * row with no holder gets emblemUse's common holder (`commonHolder`).
  */
 export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
   const out = new Map<string, ItemUse>();
@@ -69,6 +100,25 @@ export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
         holders: (d.holders ?? []).map((h) => h.champId),
       });
     }
+    const lineup = new Set(comp.units.map((u) => u.champId));
+    for (const use of comp.emblemUse ?? []) {
+      // A malformed entry (a future server shape, a hand-edited fixture) must not take the home tier list down
+      if (!use || typeof use.itemId !== 'string' || !Number.isFinite(use.boards) || use.boards <= 0) continue;
+      const id = canon(use.itemId);
+      const row: ItemUse = out.get(id) ?? {
+        share: Math.min(1, use.boards / base),
+        avgPlace: comp.avgPlace,
+        placeDelta: 0,
+        games: use.boards,
+        holders: emblemHolders(use),
+        emblemOnly: true,
+      };
+      if (!row.holders.length) {
+        const common = emblemCommonHolder(use, lineup);
+        if (common) row.commonHolder = common;
+      }
+      out.set(id, row);
+    }
     return out;
   }
   for (const u of comp.units) {
@@ -78,6 +128,45 @@ export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
     }
   }
   return out;
+}
+
+/**
+ * Share of an emblem's copies from which a unit of the comp's lineup is a common holder of it: named when no unit
+ * clears the quarter itemDeltas holders need (the emblem is spread over several units), and the holders Emblem Lab
+ * gives a second copy to. VN2 22/12/2026, Ấn Ngoại Đạo on Ngoại Đạo Qiyana: Ekko 24%, Gragas 21%, K'Sante 10% of 127
+ * copies, so neither the tier list's chip nor Emblem Lab named a wearer for the owner's own example.
+ */
+export const EMBLEM_COMMON_HOLDER_SHARE = 0.15;
+
+/** Fewest copies of an emblem (`emblemUse` holders) a unit needs to be named holding it at `share` of them */
+export function emblemHolderFloor(use: Pick<EmblemUse, 'copies'>, share: number): number {
+  return Math.max(HOLDER_MIN_GAMES, (Number.isFinite(use.copies) ? use.copies : 0) * share);
+}
+
+/** emblemUse holders, most copies first (ties by id), malformed entries left out */
+export function sortedEmblemHolders(use: EmblemUse): EmblemUse['holders'] {
+  return (use.holders ?? [])
+    .filter((holder) => holder && typeof holder.unitId === 'string' && Number.isFinite(holder.copies))
+    .sort((a, b) => b.copies - a.copies || a.unitId.localeCompare(b.unitId));
+}
+
+/**
+ * An emblem's holders as `itemDeltas` lists an item's (item-holders.ts): at least a quarter of its copies and
+ * HOLDER_MIN_GAMES of them, at most HOLDER_MAX, most first. emblemUse keeps its top 4 with no floor.
+ */
+function emblemHolders(use: EmblemUse): string[] {
+  const floor = emblemHolderFloor(use, HOLDER_MIN_SHARE);
+  return sortedEmblemHolders(use)
+    .filter((holder) => holder.copies >= floor)
+    .slice(0, HOLDER_MAX)
+    .map((holder) => holder.unitId);
+}
+
+/** No unit holds a quarter of the emblem: the lineup unit with the most copies, when it has EMBLEM_COMMON_HOLDER_SHARE of
+ *  them (a unit off the lineup is no help to a reader of that lineup) */
+function emblemCommonHolder(use: EmblemUse, lineup: ReadonlySet<string>): string | undefined {
+  const floor = emblemHolderFloor(use, EMBLEM_COMMON_HOLDER_SHARE);
+  return sortedEmblemHolders(use).find((holder) => lineup.has(holder.unitId) && holder.copies >= floor)?.unitId;
 }
 
 /* ---------------- Món làm hạng thay đổi ---------------- */
@@ -143,6 +232,7 @@ export function isComponent(id: string): boolean {
 function componentDemand(usage: Map<string, ItemUse>, componentId: string): number {
   let demand = 0;
   for (const [itemId, use] of usage) {
+    if (use.emblemOnly) continue;
     const recipe = itemById.get(itemId)?.composition ?? [];
     const n = recipe.filter((c) => canon(c) === componentId).length;
     if (n) demand += use.share * n;
@@ -150,10 +240,10 @@ function componentDemand(usage: Map<string, ItemUse>, componentId: string): numb
   return demand;
 }
 
-/** Finished items the comp builds from a component, by board share (≥ 8% like a hit), most used first. */
+/** Finished items the comp builds from a component, by board share (ITEM_HIT_SHARE like a hit), most used first. */
 function componentBuilds(usage: Map<string, ItemUse>, componentId: string, max = 2): string[] {
   return [...usage]
-    .filter(([itemId, use]) => use.share >= 0.08 && (itemById.get(itemId)?.composition ?? []).some((c) => canon(c) === componentId))
+    .filter(([itemId, use]) => !use.emblemOnly && use.share >= ITEM_HIT_SHARE && (itemById.get(itemId)?.composition ?? []).some((c) => canon(c) === componentId))
     .sort((a, b) => b[1].share - a[1].share)
     .slice(0, max)
     .map(([itemId]) => itemId);
@@ -192,7 +282,7 @@ export function compItemFitScore(
       score += s;
       usageScore += use ? use.share : 0;
       weight += 1;
-      if (use && use.share >= 0.08 && !hits.includes(id)) hits.push(id);
+      if (use && use.share >= ITEM_HIT_SHARE && !hits.includes(id)) hits.push(id);
     }
   }
   const builds: Record<string, string[]> = {};
@@ -202,9 +292,10 @@ export function compItemFitScore(
     if (made.length) builds[id] = made;
   }
   const wearers: Record<string, string[]> = {};
-  for (const itemId of hits.flatMap((id) => builds[id] ?? (isComponent(id) ? [] : [id]))) {
-    const holders = usage.get(itemId)?.holders ?? [];
-    if (holders.length) wearers[itemId] = holders;
+  for (const id of hits) {
+    // A picked item names its holders, an emblem's common holder too; what a component builds names `holders` only
+    const worn = isComponent(id) ? (builds[id] ?? []).map((itemId) => [itemId, usage.get(itemId)?.holders ?? []] as const) : [[id, namedHolders(usage.get(id))] as const];
+    for (const [itemId, holders] of worn) if (holders.length && !wearers[itemId]?.length) wearers[itemId] = [...holders];
   }
   return { score: weight > 0 ? score / weight : 0, usage: weight > 0 ? usageScore / weight : 0, hits, builds, wearers };
 }
@@ -243,6 +334,14 @@ export function rankCompItemFits(
 }
 
 export const ITEM_FIT_ORDER: Record<ItemFitLevel, number> = { core: 0, good: 1, ok: 2 };
+
+/**
+ * Sort key of a fit, best first: Rất hợp, then Hợp, then Tạm, each by score; no fit last. The tier list's
+ * "Đồ đang có" order and Emblem Lab's rows both sort by it.
+ */
+export function itemFitRank(fit: CompItemFit | undefined): number {
+  return fit ? 10 - ITEM_FIT_ORDER[fit.level] * 3 + fit.score : -1;
+}
 
 /* ---------------- Mạnh lên khi có X ---------------- */
 
@@ -290,15 +389,15 @@ export function compItemBoosts(comp: MetaComp, max = 4): CompItemBoost[] {
   return out.sort((a, b) => b.gain - a.gain).slice(0, max);
 }
 
-/** For the picker tiles: how many comps use each item (share ≥ 8%) or want each component. */
+/** For the picker tiles: how many comps use each item (share ≥ ITEM_HIT_SHARE) or want each component. */
 export function itemPoolCounts(usages: Iterable<Map<string, ItemUse>>): Map<string, number> {
   const counts = new Map<string, number>();
   const bump = (id: string) => counts.set(id, (counts.get(id) ?? 0) + 1);
   for (const usage of usages) {
     const wanted = new Set<string>();
     for (const [itemId, use] of usage) {
-      if (use.share >= 0.08) wanted.add(itemId);
-      if (use.share >= 0.1) for (const c of itemById.get(itemId)?.composition ?? []) wanted.add(canon(c));
+      if (use.share >= ITEM_HIT_SHARE) wanted.add(itemId);
+      if (use.share >= 0.1 && !use.emblemOnly) for (const c of itemById.get(itemId)?.composition ?? []) wanted.add(canon(c));
     }
     wanted.forEach(bump);
   }

@@ -1,0 +1,118 @@
+# Emblem Lab ("Có ấn nên chơi đội nào")
+
+Question it answers: "mid-game I have, or can build, 1–3 emblems: which comp, and who holds them?". Input is the
+emblems only (≤ 3, a repeat is a second copy). Output is real tier-list comps of the chosen server and rank.
+
+Replaced on 21/12/2026. The old planner (beam search, /100 scores, invented level paths, items by regex,
+17 docs under `docs/ai/emblem-lab/`) assembled boards from scratch: its #1 matched no live comp for most emblems,
+it locked every unlockable unit by default and it was pinned to one Data Dragon version. Research and numbers:
+`~/DouyinReup/lab/emblem-lab-research/` (10-synthesis, 11-critique).
+
+## Code
+
+| File | Role |
+|---|---|
+| `src/lib/emblem-lab/emblem-rules.ts` | Rules read from the set data: emblems (`category === 'emblem'`), trait, groups, breakpoints, holders |
+| `src/lib/emblem-lab/emblem-finder.ts` | Pure: `findEmblemComps`, `emblemOverview`, `holderBlockForComp`, `builderBoard`, `EMBLEM_FINDER` |
+| `src/lib/emblem-lab/url-state.ts` | `?emblem=a,b` read/write; old `el-*` links still open |
+| `src/lib/emblem-lab/url-params.ts` | Parameter names only, no imports: App.tsx loads it on every page, so the rules and finder stay in the Emblem Lab chunk |
+| `src/lib/emblem-lab/entry.ts` | Prefill id for trait and item pages |
+| `src/data/set19-verified-rules.ts` | `supportsEmblemLab`: live set with emblem items. No version pin |
+| `src/lib/clustering/emblem-use.ts` (server) | `MetaComp.emblemUse`, computed where `itemDeltas` is |
+| `src/components/emblem-lab/` | Page: picker (grid, folded to one row on phones after a pick), list, overview, data hooks |
+| `src/components/comps/comp-emblem-use.tsx` | "Ấn hay ghép" in a comp's Trang bị tab (lazy chunk, `holderBlockForComp`) |
+
+The page reads `/api/tft/comps` with the tier list's fetcher and state, merged with the bundled guides as the tier
+list does (`mergeStaticAndLiveComps`, `src/components/comps/merge-live-comps.ts`), minus the comps it hides
+(`isThinComp`).
+
+Layout decisions from the owner (21/12/2026):
+- The answer rows ARE the tier list rows (`CompLedgerRow`, exported from MetaCompsPage.tsx): "UI xấu" on a home-made row. Emblem Lab feeds it `lineup` (the tier list row's own board, its emblems kept, with the picked copies on their holders), `wearers` (amber ring on the portrait, amber frame on the emblem item), `traitMarks` (the emblem's icon on the crest it adds to, in the corner the hex leaves empty; it replaces the match tick there), `matchedTraits` (crests the emblems lift to a new breakpoint pop and turn their count gold) `note` (who wears it, "Pentakill 5 → 7", share, "Mở Xếp bài kèm ấn") and, on data rows, `itemFit` (the tier list's Rất hợp / Hợp / Tạm chip). Absent props leave the tier list unchanged; no `onTogglePin` = no pin button.
+- The picker is a band on top (three groups side by side on desktop) so the rows get the tier list's full width.
+- The picked emblems are removable chips above the answer (`SelectedEmblemsBar`), never at the bottom of the picker.
+- No hover card on the picker tiles or chips: it covered the next tiles while choosing.
+
+## Data
+
+The finder reads the tier list's usage (`compItemUsage` in `src/components/comps/comp-item-signals.ts`):
+`itemDeltas` (the comp's top items: boards with each, holders) plus `emblemUse` for the emblems `itemDeltas`
+left out (boards with the emblem, top-4 holders with their usual build; `[]` = measured, none; absent = not
+measured). An `itemDeltas` row always wins. A filled-in emblem row is `emblemOnly`: it counts for a pick of the
+emblem itself, never as demand for the components it is built from (`componentDemand`, `componentBuilds`, the
+component tile counts), so a component pick on the tier list ranks exactly as before emblemUse (22/12/2026: Kiếm B.F.
+moved Cổ Điển Jhin above Cổ Phong Xayah Yuumi; Chảo Vàng found 7 comps instead of 2). An emblem row with no holder
+(nobody on 25% of its copies) gets `commonHolder`: the lineup unit with the most copies when it has ≥ 15%
+(`EMBLEM_COMMON_HOLDER_SHARE`) and ≥ 5 of them (VN2 Ấn Ngoại Đạo on Ngoại Đạo Qiyana: Ekko 24%, Gragas 21%; nobody was
+named before). It is named for a pick of the emblem itself (`namedHolders`: the chip's face, Emblem Lab's wearer),
+never for a component's builds. A malformed `emblemUse` entry is skipped, never thrown on. A comp with neither is
+"not counted"; every comp not counted, or no data row while a played comp is not counted (a GLOBAL borrow stored
+before the count) = `no-data-yet`. A copy with no place says why: not measured · rare · no unit · no clear holder for
+an extra copy (a repeat copy the data names nobody else for; legal units may exist).
+
+## Finder
+
+One answer (owner 21/12/2026: Ấn Ngoại Đạo got Beach Pop Taliyah on the tier list's "Đồ đang có" and nothing
+here). The data rows ARE the tier list's answer for the same emblems over the same comps:
+1. Usage: `compItemUsage(comp)`; a comp uses an emblem at share ≥ `ITEM_HIT_SHARE` (8%), the tier list's hit.
+2. Rows = exactly the comps `rankCompItemFits` levels (Rất hợp / Hợp / Tạm) for the DISTINCT picks (the tier
+   list's picker toggles an item off on a second tap, so a repeat changes holders, never the answer), sorted by
+   `compareItemFit` (`src/components/comps/comp-list-order.ts`, the pieces MetaCompsPage sorts with: `itemFitRank`,
+   then low sample, rare comps, tier, avg place, then list order). Each row carries that fit (`row.itemFit`) and
+   shows the tier list's own chip.
+3. Holder per copy = who the tier list names: the chip's wearer (usage holders, its face first), skipping only a
+   unit the game forbids (has the trait, already holds a copy of it, three emblems). A wearer with three items or
+   Thief's Gloves on the board still takes it (the emblem takes the last item's place, the gloves go). A wearer the
+   representative board leaves out is named with "(không có trong đội hình này)" (`offBoard`, not placed). No
+   wearer on the chip: the unit the row's board shows wearing it; neither: no holder (the chip has no face either).
+   A repeat copy may also go to another `emblemUse` holder on the board with ≥ 15% of the copies (≥ 5); none:
+   `no-extra-holder` ("Chưa rõ ai cầm ấn thêm"). A late holder (7-cost or unlocked at level 9+) is flagged and gets
+   a rules holder for before level 9. "Chưa đội nào dùng cả {n} ấn" counts distinct emblems (two Ấn Pentakill are
+   one emblem).
+4. The board is the tier list row's: its own emblems stay (Ấn Beach Pop on Pyke and Yuumi). A copy takes the one
+   its holder wears there, else it is added and takes the board's copy of that emblem off another unit (one copy
+   never shows twice: Ấn Hitmaker moves from Smeech to Jhin on Cổ Điển Jhin). Steps ("Pentakill 5 → 7") are what the
+   placed copies reach on their own: the board with no emblem against it with just those copies.
+5. "Gợi ý" (`result.suggestions`, ≤ 3, its own section under the data rows, never a comp that uses a pick, never a
+   comp with a low sample or under 0.5% of boards): the emblem's trait is one of the comp's own traits (`tags`) and
+   it has a reason to show: its trait reaches a new tier, or its own bonus sits on a damage dealer (`rankCarries`).
+   Holder: own bonus → the first legal carry; trait-only → a free slot, then a non-carry, cheapest first. Order:
+   copies that reach a tier, then avg place.
+
+The overview (first data row per emblem) and the drawer's "Ấn hay ghép" (emblems the comp's counted boards use at
+≥ 8%, most first, holder only when players use it) read the same functions. `scripts/test-emblem-lab.ts` checks
+every single emblem, a second copy of each and 300 seeded 2–3 emblem picks per fixture against the tier list's
+order written out independently (comps, order, level, the chip's wearer on the first copy).
+
+Shown items = what "Mở Xếp bài" opens, ≤ 3: the holder's observed build with the emblem, else its board items
+(the board's emblems kept, an item filling every slot dropped) with the emblem in a free slot or in the last item's
+place. The amber ring marks the holder.
+
+## Game rules (all read from data)
+
+- Emblem → trait via `emblemTraitName`; item aliases resolve Riot placeholders (`TFT_Emblem_CHANGEME` = Prodigy).
+- Groups: the component most emblem recipes share (Spatula, Frying Pan), in the set's component order; empty
+  recipe = drop only.
+- Own bonus: the game text has more than "The holder gains the X trait." and "Elusive - Cannot be crafted.".
+- Holder: not natively in the trait, never two emblems of one trait (two copies included), two different
+  emblems are fine, at most 3, a Thief's Gloves wearer ("[Consumes 3 item slots.]") takes none.
+- Quest-only tiers (`questOnly`, Prismatic Quest style 6) are never counted.
+- K/DA counts star levels, emblem holders included: on 183 real boards where the readings differ, Riot's
+  count matched the holder's stars 178 times, "+1" once (21/12/2026). `calculateSynergies` (builder, comp
+  pages, server comp names) still adds +1 for a K/DA emblem: open issue, its own change.
+- The two Akali forms share one roster slot (`rosterKey` = English name).
+
+## Tests
+
+`npm run test:emblem-lab` (in `test:all`):
+- `test-emblem-lab.ts`: rules on the live set's data, an independent checker (`scripts/emblem-lab-fixtures.ts`)
+  with mutations it must catch, a seeded 3,000-selection fuzz per fixture (holders named by the data or the board,
+  legal, on the board unless flagged; the board's own emblems kept and one copy never shown twice; ≤ 3 items; steps
+  recomputed; data rows in `itemFitRank` order; "Gợi ý" apart, never a data row's comp nor a thin one), and the
+  one-answer check against the tier list.
+- `test-emblem-lab-quality.ts`: golden answers keyed by `comp.id` on the frozen payloads.
+- `test-emblem-lab-platform.ts`: patch / Data Dragon bump keeps the page on, links old and new.
+
+Fixtures: `scripts/fixtures/emblem-comps-{VN2,GLOBAL}.json`, built by `scripts/build-emblem-fixture.ts` from
+the 21/12/2026 payloads (with `itemDeltas`, `analysedBoards` and the `isThinComp` fields; tests use the comps the
+page lists), with `emblemUse` approximated from `itemDeltas` (top-12 items only, holders already floored). Rebuild them from live payloads once `emblemUse` is served, then re-read the golden expectations.
+On a set change, rebuild them for the new live set (golden tests skip while the fixture's set is not loaded).

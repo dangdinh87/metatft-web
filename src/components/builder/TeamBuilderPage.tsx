@@ -24,7 +24,7 @@ import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import type { BoardUnit, RegionCode, SavedComp, TftItem } from '../../types/tft';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { LOCALES } from '../../lib/seo/site-config';
-import { EMBLEM_LAB_LABEL, emblemLabHref } from '../../lib/seo/emblem-lab-link';
+import { EMBLEM_LAB_NAV_LABEL } from '../../lib/seo/emblem-lab-link';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { tx } from '../../lib/i18n/tx';
 import { buildOgImageUrl } from '../../utils/apiClient';
@@ -61,6 +61,7 @@ import {
 } from '../common/ui-icons';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { EASE_OUT, SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
+import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
 
 export interface TeamBuilderPageProps {
   units: BoardUnit[];
@@ -718,12 +719,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
             )}
           </p>
         </div>
-        {emblemLabAvailable && (
-          <a className="btn-primary inline-flex h-8 items-center px-3 text-[12px]"
-            href={emblemLabHref(locale, setNumber, typeof window === 'undefined' ? '' : window.location.search)}>
-            {locale === 'en' ? 'Build with emblems' : EMBLEM_LAB_LABEL[locale]}
-          </a>
-        )}
+        {emblemLabAvailable && <EmblemLabLink>{EMBLEM_LAB_NAV_LABEL[locale]}</EmblemLabLink>}
       </header>
       <div className="bg-[#181B22] rounded-[10px] overflow-hidden">
         {/* Toolbar: name, board stats, level, actions */}

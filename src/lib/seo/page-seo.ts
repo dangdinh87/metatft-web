@@ -27,7 +27,7 @@ import type { EntityStatRow, MetaComp } from '../../types/tft';
 import type { EntityLocaleTable } from '../i18n/entity-locale';
 import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp-name';
 import { listCanonicalEntityIds } from './entity-slugs';
-import { EMBLEM_LAB_LABEL } from './emblem-lab-link';
+import { EMBLEM_LAB_LABEL, EMBLEM_LAB_NAV_LABEL } from './emblem-lab-link';
 import { EMBLEM_LAB_SEO } from './emblem-lab-seo';
 import { HUB_COPY, INFO_PAGE_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, CRAWL_INTERVAL_MINUTES, formatSyncTime, rankComps, sampleSentence, trustedComps, type FaqEntry } from './home-faq';
@@ -329,7 +329,7 @@ function localeHasSetEntities(lang: SiteLang): boolean {
 
 function routeIndexableLangs(route: SiteRoute, autoArticleLangs?: readonly string[]): readonly SiteLang[] {
   if (route.news) return route.news.slug ? articleIndexLangs(route.news.slug, autoArticleLangs) : INDEXABLE_LANGS;
-  // Emblem Lab has localized guides in all site languages, with a complete interactive UI in VI and EN.
+  // Emblem Lab is only on for the live set; its pre-rendered text is two short sections, indexed in VI and EN.
   if (route.tab === 'emblemLab' && !supportsEmblemLab(tftData.setNumber)) return [];
   // builder / tools / players hub: an app shell with ~20–60 words of pre-rendered text in a locale
   // with no translated copy — indexed in 9 locales they were thin near-duplicates
@@ -552,8 +552,9 @@ interface PageParts {
 function mainNav(lang: SiteLang): string {
   const copy = copyOf(lang);
   const tabs = supportsEmblemLab(tftData.setNumber) ? ALL_PAGE_TABS : ALL_PAGE_TABS.filter((tab) => tab !== 'emblemLab');
+  // A menu names Emblem Lab by its short label, as the app's Navbar does; the question is the page's H1
   return `<nav aria-label="${escapeHtml(copy.sectionsLabel)}" class="mt-6 flex flex-wrap gap-3 text-[13px]">${tabs.map(
-    (tab) => link(pathFor(lang, tab), tabLabel(lang, tab))
+    (tab) => link(pathFor(lang, tab), tab === 'emblemLab' ? EMBLEM_LAB_NAV_LABEL[lang] : tabLabel(lang, tab))
   ).join('')}</nav>`;
 }
 
@@ -742,9 +743,7 @@ function buildTabPage(
     const copy = EMBLEM_LAB_SEO[lang];
     const supported = supportsEmblemLab(tftData.setNumber);
     const body = supported
-      ? section(copy.instructionsHeading, para(copy.instructions))
-        + section(copy.dataHeading, para(copy.data))
-        + para(copy.interfaceNote ?? '')
+      ? section(copy.instructionsHeading, para(copy.instructions)) + section(copy.dataHeading, para(copy.data))
       : para(copy.unavailable);
     return { title: copy.title, h1: tabLabel(lang, tab), description: supported ? copy.description : copy.unavailable, body };
   }

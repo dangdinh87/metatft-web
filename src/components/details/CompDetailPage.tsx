@@ -53,6 +53,7 @@ import { CompLobbySection } from './comp-lobby-section';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import { CompPageTabs } from './comp-page-tabs';
 import { CompItemsPanel } from '../comps/comp-items-panel';
+import { loadCompEmblemUse } from '../comps/comp-emblem-use-loader';
 import { buildCarouselPlan, buildCompItemHolders } from '../comps/comp-item-holders';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
@@ -373,6 +374,10 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     setStageTab('final');
     setMirrored(false);
   }, [id]);
+  // The Trang bị tab's "Ấn hay ghép" chunk, fetched while the live numbers load (comp-emblem-use-loader.ts)
+  useEffect(() => {
+    void loadCompEmblemUse().catch(() => undefined);
+  }, []);
 
   // Live numbers replace the bundled baseline; the page's thin top bar runs until they land
   const trackLive = useTrackLiveLoad();

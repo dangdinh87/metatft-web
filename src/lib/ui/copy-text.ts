@@ -8,6 +8,9 @@
  */
 import { tx } from '../i18n/tx';
 
+/** How long a copy button says "Đã chép" before it reads "Chép …" again */
+export const COPIED_MS = 1800;
+
 export interface CopyTextOptions {
   /** Shown when the copy fails; `false` = say nothing (the caller handles it). Default: the manual-copy sheet. */
   onFail?: ((text: string) => void) | false;
