@@ -101,6 +101,8 @@ export const DEFAULT_RANK_FLOOR = 'GOLD';
 /** Flag per site language (public/icons/flags, from flagcdn). Spain ships as a small PNG. */
 /** The "New" tag on the Roll Academy link hides itself after this UTC day. */
 const ROLL_ACADEMY_NEW_UNTIL = '2026-12-31';
+/** Emblem Lab rebuilt with "Tự xếp đội" (22/12/2026): "Mới" on its entry and on the Công Cụ menu for two weeks */
+const EMBLEM_LAB_NEW_UNTIL = '2027-01-05';
 
 /** Locales whose nav labels fit in one row next to the search box at 1280px+. */
 const INLINE_NAV_LOCALES: ReadonlySet<SiteLang> = new Set<SiteLang>(['vi', 'en', 'ko', 'ja', 'zh-tw']);
@@ -281,6 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigate ? onNavigate(tab, extra) : onTabChange(tab);
   const onPage = !newsActive && !set19Active;
   const rollAcademyNew = isNewBadgeActive(ROLL_ACADEMY_NEW_UNTIL);
+  const emblemLabNew = isNewBadgeActive(EMBLEM_LAB_NEW_UNTIL);
   // "Bài Dị" is tagged Mới while a comp added in the last 3 days is on it (Định 10/12/2026)
   const offbeatNew = OFFBEAT_COMPS.some((c) => isOffbeatNew(c));
   // A new patch or mid-patch marks Tin tức "Mới" until the reader opens its notes (max 14 days)
@@ -337,7 +340,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           { key: 'builder', label: tx('Team builder', 'Xếp Đội Hình'), icon: <ContentIcon kind="builder" className="size-4" />, route: { tab: 'builder', detail: null }, active: onPage && activeTab === 'builder', open: go('builder'), preload: () => onPreloadTab?.('builder') },
           // "Tỉ Lệ Roll & Chọn Nâng Cấp" and "Tổng Quan Mùa N" removed from the menu (Định 08/12/2026); both
           // pages still open by URL, the set overview also from the "Mùa N" chip in the header
-          ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_NAV_LABEL[locale], icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
+          ...(emblemLabAvailable ? [{ key: 'emblemLab', label: EMBLEM_LAB_NAV_LABEL[locale], isNew: emblemLabNew, icon: <ContentIcon kind="emblem" className="size-4" />, route: { tab: 'emblemLab', detail: null }, active: onPage && activeTab === 'emblemLab', open: go('emblemLab'), preload: () => onPreloadTab?.('emblemLab') } satisfies NavLink] : []),
           // Roll Academy is desktop-only: no entry on phones
           ...(isPhone ? [] : [{ key: 'rollAcademy', label: tx('Roll Academy', 'Luyện roll'), isNew: rollAcademyNew, icon: <ContentIcon kind="reroll" className="size-4" />, route: { tab: 'rollAcademy', detail: null }, active: onPage && activeTab === 'rollAcademy', open: go('rollAcademy'), preload: () => onPreloadTab?.('rollAcademy') } satisfies NavLink]),
         ],
@@ -550,6 +553,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={itemClass(groupActive || expanded)}
           >
             <span>{entry.label}</span>
+            {/* A menu holding a new page says so on the menu itself (owner 22/12/2026: "thêm nhãn mới vào công cụ") */}
+            {entry.links.some((l) => l.isNew) && (
+              <span className="ml-0.5 inline-flex items-center h-[17px] px-1.5 rounded-[4px] bg-[#E9C86F] text-[#191409] text-[10px] font-bold leading-none">
+                {tx('New', 'Mới')}
+              </span>
+            )}
             <svg aria-hidden viewBox="0 0 12 12" className={`w-2.5 h-2.5 transition-transform duration-200 ease-out ${expanded ? 'rotate-180' : ''}`}>
               <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
