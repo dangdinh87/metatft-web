@@ -231,6 +231,11 @@ function EmblemLab({
                 reloading={reloading}
                 onOpenInBuilder={onOpenInBuilder}
                 region={region}
+                emptyFallback={
+                  <Suspense fallback={<EmblemListSkeleton />}>
+                    <EmblemAutoBuild pool={comps} rules={rules} selection={selection} region={region} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
+                  </Suspense>
+                }
               />
             </EmblemPoolContext.Provider>
           ) : (

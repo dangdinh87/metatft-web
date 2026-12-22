@@ -51,7 +51,9 @@ export const EmblemResults: React.FC<{
   reloading: boolean;
   onOpenInBuilder: OpenBuilder;
   region: StatsRegion;
-}> = ({ result, selection, rules, reloading, onOpenInBuilder, region }) => {
+  /** Shown under a one-line note when no comp runs the picks: the comps the site builds for them */
+  emptyFallback?: React.ReactNode;
+}> = ({ result, selection, rules, reloading, onOpenInBuilder, region, emptyFallback }) => {
   const { locName, lang, locale } = useLanguage();
   const [showAll, setShowAll] = useState(false);
   // The tier list row's own state: one open comp, "copied" ticks on the code and link buttons
@@ -171,7 +173,14 @@ export const EmblemResults: React.FC<{
         </Note>
       )}
 
-      {!hasData && suggestions.length === 0 ? (
+      {!hasData && suggestions.length === 0 && status !== 'no-data-yet' && emptyFallback ? (
+        // No comp runs these emblems: say so in one line, then the comps the site builds for them (owner 22/12: "nếu
+        // ko có thì show gợi ý tự động chứ")
+        <div className="space-y-3">
+          <Note>{noCompSentence(selection, emblemName)}</Note>
+          {emptyFallback}
+        </div>
+      ) : !hasData && suggestions.length === 0 ? (
         <div className={LIST_FRAME}>
           <FrameProgressBar active={reloading} />
           {status === 'no-data-yet' ? (
