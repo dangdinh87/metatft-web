@@ -164,9 +164,9 @@ function EmblemLab({
     <>
       {/* One column at every width: the picker as a band on top (its three groups side by side on desktop), then the
           answer at the tier list's full width, so its rows are the tier list's own rows */}
-      <div className="mt-3 flex flex-col gap-4">
+      <div className="mt-2.5 flex flex-col gap-3">
         <aside ref={pickerRef} aria-label={tx('Pick emblems', 'Chọn ấn')} className="min-w-0 space-y-2.5 scroll-mt-28">
-          <div className="mx-auto w-full pb-1.5 lg:max-w-[720px]">
+          <div className="mx-auto w-full lg:max-w-[760px]">
             <SelectedEmblemsBar
               selection={selection}
               emblemById={rules.emblemById}

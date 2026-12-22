@@ -84,27 +84,11 @@ export const SelectedEmblemsBar: React.FC<{
   // The emblems in hand as the page's first block, one equal slot per copy in pick order, empty slots saying what they
   // are for (owner 22/12: "item đang chọn cần chỗ tốt hơn", "làm tốt hơn nữa xem")
   const filled = selection.slice(0, slots);
+  // One compact row: the slots say what they are ("+ Chọn ấn"), so no heading; "Xóa hết" at the row's end, kept in
+  // place (invisible) with nothing picked so the row never shifts (owner 22/12: "spac hơi to, cái nào ko cần thiết bỏ")
   return (
-    <section aria-label={tx('Emblems in hand', 'Ấn đang có')} className="space-y-1.5">
-      <div className="flex h-8 items-center justify-between gap-3">
-        <h2 className="text-[13px] font-semibold text-[#D1D5DB]">
-          {tx('Emblems in hand', 'Ấn đang có')}
-          <span className="font-mono-num ml-1.5 text-[12px] font-normal text-[#848B98]">
-            {filled.length}/{slots}
-          </span>
-        </h2>
-        {selection.length > 0 && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="group inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[#262A34] px-2.5 text-[12.5px] font-semibold text-[#E5E7EB] ring-1 ring-white/[0.12] outline-none transition-colors duration-150 hover:bg-[#3A2328] hover:text-[#FCA5A5] hover:ring-[#F87171]/40 focus-visible:ring-white/55 cursor-pointer"
-          >
-            <CloseIcon className="h-3.5 w-3.5 text-[#9CA3AF] transition-colors group-hover:text-[#FCA5A5]" />
-            {tx('Clear all', 'Xóa hết')}
-          </button>
-        )}
-      </div>
-      <div className="grid grid-cols-3 gap-2">
+    <section aria-label={tx('Emblems in hand', 'Ấn đang có')} className="flex items-center gap-2">
+      <div className="grid min-w-0 flex-1 grid-cols-3 gap-2">
         {Array.from({ length: slots }, (_, i) => {
           const id = filled[i];
           const emblem = id ? emblemById.get(id) : undefined;
@@ -112,9 +96,9 @@ export const SelectedEmblemsBar: React.FC<{
             return (
               <div
                 key={`empty-${i}`}
-                className="flex h-12 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-[#4A505E] bg-[#15171D]/70 px-2 text-[13px] text-[#8B919C]"
+                className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-[#4A505E] bg-[#15171D]/70 px-2 text-[13px] text-[#8B919C]"
               >
-                <span aria-hidden className="text-[16px] leading-none">+</span>
+                <span aria-hidden className="text-[15px] leading-none">+</span>
                 <span className="truncate max-sm:text-[12px]">{tx('Pick an emblem', 'Chọn ấn')}</span>
               </div>
             );
@@ -127,16 +111,26 @@ export const SelectedEmblemsBar: React.FC<{
               type="button"
               onClick={() => onRemoveOne(id)}
               aria-label={tx('Remove {name}', 'Bỏ {name}', { name })}
-              className="group flex h-12 min-w-0 items-center gap-1.5 rounded-[10px] bg-[#262A34] pr-2 pl-1.5 text-left text-[13px] sm:gap-2 sm:pr-2.5 sm:pl-2 sm:text-[14px] font-semibold text-[#F3F4F6] ring-1 ring-[#F5A623]/50 outline-none transition-colors duration-150 hover:bg-[#2E333F] focus-visible:ring-white/55 cursor-pointer"
+              className="group flex h-10 min-w-0 items-center gap-1.5 rounded-[8px] bg-[#262A34] pr-2 pl-1.5 text-left text-[13px] font-semibold text-[#F3F4F6] ring-1 ring-[#F5A623]/50 outline-none transition-colors duration-150 hover:bg-[#2E333F] focus-visible:ring-white/55 sm:gap-2 sm:text-[14px] cursor-pointer"
             >
-              {item?.icon && <img src={item.icon} alt="" width={32} height={32} className="h-7 w-7 shrink-0 rounded-[6px] object-cover sm:h-8 sm:w-8" />}
+              {item?.icon && <img src={item.icon} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-[6px] object-cover" />}
               <span className="min-w-0 flex-1 truncate">{name}</span>
               {/* Phones: the whole slot is the remove button, the × would eat the name */}
-              <CloseIcon className="h-4 w-4 shrink-0 max-sm:hidden text-[#9CA3AF] transition-colors group-hover:text-white" />
+              <CloseIcon className="h-4 w-4 shrink-0 text-[#9CA3AF] transition-colors group-hover:text-white max-sm:hidden" />
             </button>
           );
         })}
       </div>
+      <button
+        type="button"
+        onClick={onClear}
+        disabled={selection.length === 0}
+        aria-label={tx('Clear all', 'Xóa hết')}
+        className={`group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[8px] bg-[#262A34] px-2.5 text-[12.5px] font-semibold text-[#E5E7EB] ring-1 ring-white/[0.12] outline-none transition-colors duration-150 hover:bg-[#3A2328] hover:text-[#FCA5A5] hover:ring-[#F87171]/40 focus-visible:ring-white/55 cursor-pointer ${selection.length === 0 ? 'invisible' : ''}`}
+      >
+        <CloseIcon className="h-3.5 w-3.5 text-[#9CA3AF] transition-colors group-hover:text-[#FCA5A5]" />
+        <span className="max-sm:sr-only">{tx('Clear all', 'Xóa hết')}</span>
+      </button>
     </section>
   );
 };
