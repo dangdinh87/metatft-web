@@ -321,10 +321,12 @@ type AiState =
 const AiBlock: React.FC<{
   selection: readonly string[];
   region: StatsRegion;
+  /** The page's rank filter ('AUTO', 'GOLD', 'RANKS:4,7'): the AI builds from that rank's comps */
+  rankFilter: string;
   pool: readonly MetaComp[];
   rules: EmblemRules;
   onOpenInBuilder: OpenBuilder;
-}> = ({ selection, region, pool, rules, onOpenInBuilder }) => {
+}> = ({ selection, region, rankFilter, pool, rules, onOpenInBuilder }) => {
   const { lang } = useLanguage();
   const [state, setState] = useState<AiState>({ status: 'idle' });
   const abort = useRef<AbortController | null>(null);
@@ -340,7 +342,7 @@ const AiBlock: React.FC<{
       const res = await fetch('/api/emblem-lab/ai-build', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ emblems: selection, region, lang }),
+        body: JSON.stringify({ emblems: selection, region, tier: rankFilter, lang }),
         signal: controller.signal,
       });
       const body = (await res.json().catch(() => null)) as AiBuildResponse | null;
@@ -394,11 +396,12 @@ export interface EmblemAutoBuildProps {
   rules: EmblemRules;
   selection: readonly string[];
   region: StatsRegion;
+  rankFilter: string;
   reloading: boolean;
   onOpenInBuilder: OpenBuilder;
 }
 
-export default function EmblemAutoBuild({ pool, rules, selection, region, reloading, onOpenInBuilder }: EmblemAutoBuildProps) {
+export default function EmblemAutoBuild({ pool, rules, selection, region, rankFilter, reloading, onOpenInBuilder }: EmblemAutoBuildProps) {
   // A pick paints at once; the build (a few tens of ms) follows
   const picks = useDeferredValue(selection);
   const result = useMemo(() => (picks.length ? autoBuildComps(pool, rules, picks) : null), [pool, rules, picks]);
@@ -422,7 +425,7 @@ export default function EmblemAutoBuild({ pool, rules, selection, region, reload
           <GeneratedList rows={rows} rules={rules} region={region} onOpenInBuilder={onOpenInBuilder} />
         )}
       </section>
-      <AiBlock key={`${selection.join(',')}|${region}`} selection={selection} region={region} pool={pool} rules={rules} onOpenInBuilder={onOpenInBuilder} />
+      <AiBlock key={`${selection.join(',')}|${region}|${rankFilter}`} selection={selection} region={region} rankFilter={rankFilter} pool={pool} rules={rules} onOpenInBuilder={onOpenInBuilder} />
     </div>
   );
 }

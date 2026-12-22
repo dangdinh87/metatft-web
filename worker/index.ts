@@ -1338,7 +1338,11 @@ app.post('/api/emblem-lab/ai-build', async (c) => {
       vietapi: assistant.vietapi,
       geminiKey: assistant.geminiKey,
       geminiModel: assistant.geminiModel,
-      loadComps: assistant.loadComps,
+      // The page's rank: the default bracket reads the assistant's loader (SSR memo), any other its own tier list
+      loadComps: async (region, rank) =>
+        !rank || (rank.tier === 'AUTO' && !rank.ranks)
+          ? assistant.loadComps(region)
+          : (await getClusteredMetaComps(createD1Adapter(c.env.DB), { region, tier: rank.tier, ranks: rank.ranks ?? null })).comps,
       edgeLimiter: assistant.edgeLimiter,
     }
   );

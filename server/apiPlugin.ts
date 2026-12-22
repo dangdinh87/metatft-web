@@ -1506,7 +1506,8 @@ export function metatftApiPlugin(): Plugin {
               vietapi: envVietapi.key ? envVietapi : undefined,
               geminiKey: envGeminiKey || undefined,
               geminiModel: envGeminiChatModel || undefined,
-              loadComps: async (region) => (await getClusteredMetaComps(db, { region })).comps,
+              loadComps: async (region, rank) =>
+                (await getClusteredMetaComps(db, { region, ...(rank && rank.tier !== 'AUTO' ? { tier: rank.tier } : {}), ...(rank?.ranks ? { ranks: rank.ranks } : {}) })).comps,
             }
           );
           await sendWebResponse(res, webRes);

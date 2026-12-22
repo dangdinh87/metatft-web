@@ -1,5 +1,5 @@
 /**
- * POST /api/emblem-lab/ai-build: Emblem Lab "Tự xếp đội" › "AI ráp". Body `{ emblems: string[] (≤ 3), region, lang }`.
+ * POST /api/emblem-lab/ai-build: Emblem Lab "Tự xếp đội" › "AI ráp". Body `{ emblems: string[] (≤ 3), region, tier, lang }`.
  *
  * Same model plumbing as the assistant Choncc (src/lib/assistant): Workers AI (Gemma, AI Gateway) first, then VietAPI
  * when configured, else Gemini, each a stream read to its end. What the model says is only a proposal: ai-build.ts
@@ -17,6 +17,7 @@ import { isWorkersAiConfigured, streamWorkersAiChat, type WorkersAiConfig } from
 import { getObservedLivePatch } from '../../data/gameData';
 import { LIVE_SET_NUMBER } from '../../data/set-registry';
 import { parseStatsRegion } from '../riot/client';
+import { rankQuery } from '../rank-set';
 import type { MetaComp, StatsRegion } from '../../types/tft';
 import { aiBuildPool, buildAiPrompt, parsePicks, repairAiAnswer, type AiBuildError, type AiBuildResponse, type AiBuiltComp } from './ai-build';
 import { getEmblemRules } from './emblem-rules';
@@ -26,14 +27,34 @@ export interface AiBuildEnv {
   vietapi?: VietApiChatConfig;
   geminiKey?: string;
   geminiModel?: string;
-  /** The tier list's comps of a server (the assistant's loader) */
-  loadComps: (region: StatsRegion) => Promise<MetaComp[]>;
+  /** The tier list's comps of a server, for the page's rank (`rank` left out or AUTO = the server's default bracket) */
+  loadComps: (region: StatsRegion, rank?: AiBuildRank) => Promise<MetaComp[]>;
   edgeLimiter?: EdgeRateLimiter;
   /** Tests: stands in for the providers (system, user) → the model's whole text */
   complete?: (system: string, user: string, signal: AbortSignal) => Promise<string>;
   /** Tests: a shorter deadline than AI_BUILD_LIMITS.deadlineMs */
   deadlineMs?: number;
 }
+
+/** The rank the page shows: `/api/tft/comps`' own tier (+ `ranks` for a free pick), see src/lib/rank-set.ts */
+export interface AiBuildRank {
+  tier: string;
+  ranks?: string;
+}
+
+const NAMED_TIERS = new Set(['AUTO', 'ALL', 'IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER']);
+
+/** The page's rank filter ('GOLD', 'RANKS:4,7') as the comps query; anything else = the server's default (AUTO) */
+export function parseAiRank(value: unknown): AiBuildRank {
+  const raw = typeof value === 'string' ? value.trim().toUpperCase().slice(0, 40) : '';
+  if (!raw) return { tier: 'AUTO' };
+  const q = rankQuery(raw);
+  if (!NAMED_TIERS.has(q.tier)) return { tier: 'AUTO' };
+  if (q.ranks !== undefined && !/^[0-9]{1,2}(,[0-9]{1,2}){0,9}$/.test(q.ranks)) return { tier: 'AUTO' };
+  return q.ranks ? { tier: q.tier, ranks: q.ranks } : { tier: q.tier };
+}
+
+const rankKey = (rank: AiBuildRank) => (rank.ranks ? `${rank.tier}~${rank.ranks}` : rank.tier);
 
 export interface AiBuildMeta {
   ip: string;
@@ -146,24 +167,27 @@ async function callModel(env: AiBuildEnv, system: string, user: string, signal: 
   return null;
 }
 
-async function poolFor(env: AiBuildEnv, region: StatsRegion): Promise<MetaComp[]> {
-  const hit = compsCache.get(region);
+async function poolFor(env: AiBuildEnv, region: StatsRegion, rank: AiBuildRank): Promise<MetaComp[]> {
+  const cacheKey = `${region}|${rankKey(rank)}`;
+  const hit = compsCache.get(cacheKey);
   if (hit && Date.now() - hit.at < COMPS_TTL_MS) return hit.pool;
-  const pool = aiBuildPool(await env.loadComps(region));
-  compsCache.set(region, { at: Date.now(), pool });
+  const pool = aiBuildPool(await env.loadComps(region, rank));
+  compsCache.set(cacheKey, { at: Date.now(), pool });
   return pool;
 }
 
 export async function handleEmblemAiBuild(body: unknown, meta: AiBuildMeta, env: AiBuildEnv): Promise<Response> {
   const rules = getEmblemRules(LIVE_SET_NUMBER);
-  const payload = (body ?? {}) as { emblems?: unknown; region?: unknown; lang?: unknown };
+  const payload = (body ?? {}) as { emblems?: unknown; region?: unknown; tier?: unknown; lang?: unknown };
   const picked = rules ? parsePicks(rules, payload.emblems) : [];
   if (!rules || !picked.length) return fail(400, 'bad_request');
   const region = parseStatsRegion(payload.region) ?? 'GLOBAL';
   const lang = payload.lang === 'en' ? 'en' : 'vi';
+  // The rank the page shows (owner 22/12/2026: "sửa AI theo rank luôn đi"): the AI builds from that rank's comps
+  const rank = parseAiRank(payload.tier);
 
   // Order of the picks does not change the question; the patch does
-  const key = [[...picked].sort().join('+'), region, getObservedLivePatch() ?? `set${LIVE_SET_NUMBER}`, lang].join('|');
+  const key = [[...picked].sort().join('+'), region, rankKey(rank), getObservedLivePatch() ?? `set${LIVE_SET_NUMBER}`, lang].join('|');
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < AI_BUILD_LIMITS.cacheMs) return json(200, { ok: true, comps: hit.comps, cached: true });
 
@@ -172,7 +196,7 @@ export async function handleEmblemAiBuild(body: unknown, meta: AiBuildMeta, env:
 
   let pool: MetaComp[];
   try {
-    pool = await poolFor(env, region);
+    pool = await poolFor(env, region, rank);
   } catch (err) {
     console.warn('[emblem-ai] comps unavailable:', err instanceof Error ? err.message : err);
     return fail(503, 'unavailable');

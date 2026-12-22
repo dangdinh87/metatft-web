@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { LIVE_SET_NUMBER } from '../src/data/set-registry';
 import { loadedSetBundle } from '../src/data/set-datasets';
 import { aiBuildPool, buildAiPrompt, cleanExplain, parseAiAnswer, parsePicks, repairAiAnswer, type AiBuildResponse } from '../src/lib/emblem-lab/ai-build';
-import { handleEmblemAiBuild, resetAiBuildState, type AiBuildEnv } from '../src/lib/emblem-lab/ai-build-handler';
+import { handleEmblemAiBuild, parseAiRank, resetAiBuildState, type AiBuildEnv, type AiBuildRank } from '../src/lib/emblem-lab/ai-build-handler';
 import { getEmblemRules } from '../src/lib/emblem-lab/emblem-rules';
 import type { MetaComp } from '../src/types/tft';
 import vn2 from './fixtures/emblem-autobuild-VN2.json';
@@ -199,4 +199,24 @@ test('handler: bad requests, refusals, timeouts and per-IP limits', async () => 
   const edge = env(async () => good, { edgeLimiter: { limit: async () => ({ success: false }) } });
   assert.equal((await call({ emblems: [PENTAKILL, PENTAKILL] }, edge, '5.5.5.5')).status, 429);
   assert.equal(edge.calls(), 0, 'the edge limit stops it before the model');
+});
+
+test('rank: the AI builds from the page rank, each rank its own cache entry (owner: "sửa AI theo rank luôn đi")', async () => {
+  assert.deepEqual(parseAiRank(undefined), { tier: 'AUTO' });
+  assert.deepEqual(parseAiRank('diamond'), { tier: 'DIAMOND' });
+  assert.deepEqual(parseAiRank('NOT_A_TIER'), { tier: 'AUTO' });
+  assert.deepEqual(parseAiRank("GOLD'; drop"), { tier: 'AUTO' });
+  const free = parseAiRank('RANKS:4,7');
+  assert.equal(free.ranks, '4,7', JSON.stringify(free));
+
+  resetAiBuildState();
+  const asked: Array<AiBuildRank | undefined> = [];
+  const e = env(async () => good, { loadComps: async (_region, rank) => (asked.push(rank), live) });
+  await call({ emblems: [PENTAKILL], region: 'VN2', tier: 'DIAMOND' }, e, '6.6.6.6');
+  assert.deepEqual(asked.at(-1), { tier: 'DIAMOND' });
+  await call({ emblems: [PENTAKILL], region: 'VN2', tier: 'DIAMOND' }, e, '6.6.6.6');
+  assert.equal(e.calls(), 1, 'same rank = cached answer');
+  await call({ emblems: [PENTAKILL], region: 'VN2', tier: 'GOLD' }, e, '7.7.7.7');
+  assert.equal(e.calls(), 2, 'another rank is another question');
+  assert.deepEqual(asked.at(-1), { tier: 'GOLD' });
 });
