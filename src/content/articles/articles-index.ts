@@ -148,16 +148,16 @@ const ENTRIES: ArticleMeta[] = [
     slug: 'doi-hinh-dtcl-mua-19-manh-nhat',
     // "đội hình đtcl" belongs to the home page (live tier list): this guide targets how to climb
     // with the top comps, so the two pages stop competing for the same query (11/12/2026)
-    title: 'Leo rank ĐTCL 19.1: cách chơi Kayle, Jhin, Malzahar',
+    title: 'Leo rank ĐTCL 19.2: cách chơi Jinx, Kayle, Qiyana',
     description:
-      'Cách leo rank ĐTCL 19.1 với các đội hạng S+ và S từ trận xếp hạng thật: Pentakill Rock Kayle, Cổ Điển Jhin Vladimir, Phi Thường Malzahar. Chủ lực, lên đồ, lên cấp.',
+      'Cách leo rank ĐTCL 19.2 với các đội hạng S từ trận xếp hạng thật: Ionic Spark Jazz Jinx, Pentakill Kayle, Ngoại Đạo Qiyana. Chủ lực, lên đồ, lên cấp, tranh tướng.',
     category: 'guide',
     publishedAt: '2026-11-28',
-    updatedAt: '2026-12-11',
+    updatedAt: '2026-12-22',
     cover: '/art/news/doi-hinh-dtcl-mua-19-manh-nhat.webp',
-    coverLabel: 'Leo rank 19.1',
-    patch: '19.1',
-    tags: ['hướng dẫn', 'Mùa 19', '19.1', 'đội hình', 'tier list', 'đội hình mạnh nhất'],
+    coverLabel: 'Leo rank 19.2',
+    patch: '19.2',
+    tags: ['hướng dẫn', 'Mùa 19', '19.2', 'đội hình', 'tier list', 'đội hình mạnh nhất'],
     sources: [{ title: 'Tổng Quan ĐTCL Mùa 19: Nhạc Hội Muôn Màu (Riot Games)', url: `${RIOT_NEWS}/media/tft-set-19-prismatic-tour-overview/` }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 17.1 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-17-1/` }, { title: 'Đấu Trường Chân Lý - Thông Tin Bản Cập Nhật 14.24 (Riot Games)', url: `${RIOT_NEWS}/game-updates/teamfight-tactics-patch-14-24-notes/` }],
   },
   {

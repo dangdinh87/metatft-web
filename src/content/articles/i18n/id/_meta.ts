@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "Naik rank TFT 19.1: cara bermain Kayle, Jhin, Malzahar",
-    "description": "Cara naik rank TFT 19.1 dengan comp S+ dan S dari pertandingan ranked sungguhan: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar. Carry, item, level up.",
-    "coverLabel": "Naik rank 19.1",
-    "hash": "u73irc"
+    "title": "Naik rank TFT 19.2: cara bermain Jinx, Kayle, Qiyana",
+    "description": "Cara naik rank TFT 19.2 dengan comp tier S dari match ranked asli: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana. Carry, item, level up, rebutan champion.",
+    "coverLabel": "Naik rank 19.2",
+    "hash": "47g6bd"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Client TFT baru dan macOS: peta jalan, pratinjau Set 19, dan hadiah apresiasi 19.1",
@@ -51,10 +51,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "ndca8v"
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
-    "title": "Panduan TFT Set 19 untuk pemula: cara bermain, unlock champion, dan trait",
-    "description": "Panduan TFT Set 19 untuk pemula: ronde, ekonomi, unlock 32 champion, Prismatic Quest, dan trait band yang mudah dipelajari seperti Ionic Spark.",
+    "title": "Panduan TFT Set 19 untuk pemula: cara bermain, champion unlock, dan trait",
+    "description": "Panduan TFT Set 19 untuk pemula: ronde, ekonomi, 32 champion unlock, Prismatic Quest, dan trait band yang mudah dipelajari seperti Ionic Spark.",
     "coverLabel": "Panduan Set 19",
-    "hash": "se1esd"
+    "hash": "grre32"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "Panduan Reroll Academy TFT: Latihan Roll Down & Reroll 3-Star",

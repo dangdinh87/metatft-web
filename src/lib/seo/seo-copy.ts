@@ -7,6 +7,9 @@
 import type { PageTab } from '../../components/Navbar';
 import type { SiteLang } from './site-config';
 
+/** The comp data's Vietnamese difficulty / contest labels in English (compPlan.style). */
+const EN_LEVEL: Record<string, string> = { 'Dễ': 'easy', 'Trung bình': 'medium', 'Khó': 'hard', Cao: 'High', Thấp: 'Low' };
+
 export interface SeoCopyContext {
   patch: string;
   set: number;
@@ -91,6 +94,21 @@ export interface SeoCopy {
   carriesText: (names: string[]) => string;
   champsAndItems: string;
   howToPlay: string;
+  /**
+   * Optional "game plan" block on a comp page, built only from the live comp's own data (play style,
+   * opening units, when to commit, components to slam, augments, how often it is contested). Comp pages
+   * read thin to search engines without it (~800 characters before JS, GSC/SSR check 22/12/2026). vi/en.
+   */
+  compPlan?: {
+    heading: string;
+    style: (playstyle: string, difficulty: string, contested?: string) => string;
+    early: string;
+    when: string;
+    carousel: string;
+    augments: string;
+    /** rate = % of the comp's games with another player on it too; avg place then vs alone */
+    contest: (rate: string, together: string, alone: string) => string;
+  };
   /** Short labelled average placement ("TB 3.89"), the client's tx('Avg {n}') wording. */
   avgShort: (avg: string) => string;
   /**
@@ -365,6 +383,16 @@ const vi: SeoCopy = {
   carriesText: (xs) => ` Chủ lực: ${list(xs)}.`,
   champsAndItems: 'Tướng & trang bị',
   howToPlay: 'Cách chơi',
+  compPlan: {
+    heading: 'Kế hoạch trận đấu',
+    style: (p, d, c) => `Lối chơi ${p}, độ khó ${d.toLowerCase()}${c ? `, mức tranh tướng ${c.toLowerCase()}` : ''}.`,
+    early: 'Tướng đầu trận',
+    when: 'Nên theo khi có',
+    carousel: 'Mảnh đồ nên giữ',
+    augments: 'Lõi Công Nghệ nên chọn',
+    contest: (r, t, a) =>
+      `Trong ${r}% số ván, sảnh có thêm người chơi cùng đội hình: lúc đó hạng trung bình ${t}, còn khi chơi một mình là ${a}.`,
+  },
   avgShort: (a) => `TB ${a}`,
   serverScope: (r) => (r === 'GLOBAL' ? 'toàn cầu' : `máy chủ ${r}`),
 };
@@ -427,6 +455,15 @@ const en: SeoCopy = {
   carriesText: (xs) => ` Carries: ${list(xs)}.`,
   champsAndItems: 'Champions & items',
   howToPlay: 'How to play',
+  compPlan: {
+    heading: 'Game plan',
+    style: (p, d, c) => `${p}, ${EN_LEVEL[d] ?? d} difficulty${c ? `, ${(EN_LEVEL[c] ?? c).toLowerCase()} contest` : ''}.`,
+    early: 'Opening units',
+    when: 'Commit when you have',
+    carousel: 'Components to take',
+    augments: 'Best augments',
+    contest: (r, t, a) => `In ${r}% of its games another player runs the same comp: it then averages ${t}, against ${a} when alone.`,
+  },
   avgShort: (a) => `Avg ${a}`,
   serverScope: (r) => (r === 'GLOBAL' ? 'all servers' : `${r} server`),
 };

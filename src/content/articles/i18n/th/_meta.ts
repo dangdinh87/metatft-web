@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "ไต่แรงก์ TFT 19.1: วิธีเล่น Kayle, Jhin, Malzahar",
-    "description": "วิธีไต่แรงก์ TFT 19.1 ด้วยทีมระดับ S+ และ S จากแมตช์แรงก์จริง: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar แคร์รี่ ไอเทม และการเลเวลอัป",
-    "coverLabel": "ไต่แรงก์ 19.1",
-    "hash": "u73irc"
+    "title": "ไต่แรงค์ TFT 19.2: วิธีเล่น Jinx, Kayle, Qiyana",
+    "description": "วิธีไต่แรงค์ TFT 19.2 ด้วยทีมระดับ S จากแมตช์แรงค์จริง: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana ตัวหลัก ไอเทม เลเวล และการแย่งตัว",
+    "coverLabel": "ไต่แรงค์ 19.2",
+    "hash": "47g6bd"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Client TFT ใหม่และ macOS: เส้นทาง, การเผย Prismatic Tour และของขวัญขอบคุณ 19.1",
@@ -52,9 +52,9 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "คู่มือ TFT เซ็ต 19 สำหรับมือใหม่: วิธีเล่น ปลดล็อกแชมเปี้ยน และ Trait",
-    "description": "คู่มือ TFT เซ็ต 19 สำหรับมือใหม่: รอบการเล่น เศรษฐกิจ ปลดล็อก 32 แชมเปี้ยน ภารกิจระดับ Prismatic และ Trait วงดนตรีเล่นง่ายอย่าง Ionic Spark",
+    "description": "คู่มือ TFT เซ็ต 19 สำหรับมือใหม่: รอบการเล่น เศรษฐกิจ ปลดล็อก 32 แชมเปี้ยน ภารกิจระดับ Prismatic และ Trait วงดนตรีที่เล่นง่ายอย่าง Ionic Spark",
     "coverLabel": "คู่มือเซ็ต 19",
-    "hash": "se1esd"
+    "hash": "grre32"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "คู่มือฝึก Roll TFT: ฝึก Roll down, Reroll 3 ดาว",

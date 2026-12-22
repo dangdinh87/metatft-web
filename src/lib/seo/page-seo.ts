@@ -713,8 +713,8 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
   }
   parts.push(
     vi
-      ? `Số liệu tính từ trận Xếp hạng mọi rank (Sắt đến Thách Đấu) lấy qua Riot Games API, thêm trận mới mỗi ${CRAWL_INTERVAL_MINUTES} phút${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
-      : `Numbers come from ranked games of every rank (Iron to Challenger) via the Riot Games API, with new games fetched every ${CRAWL_INTERVAL_MINUTES} minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
+      ? `Số liệu tính từ trận Xếp hạng từ Vàng đến Thách Đấu (mức mặc định của bảng) lấy qua Riot Games API, thêm trận mới mỗi ${CRAWL_INTERVAL_MINUTES} phút${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
+      : `Numbers come from ranked games from Gold to Challenger (the tier list default) via the Riot Games API, with new games fetched every ${CRAWL_INTERVAL_MINUTES} minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
   );
   // The PBE preview has no ranked sample: matchesSampled is 0 there, so the sentence is left out
   const sample = sampleSentence(lang, sync?.matchesSampled, sync?.windowDays, sync?.region, sync?.weightedWindow);
@@ -1106,6 +1106,44 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[], live: b
   };
 }
 
+/**
+ * Comp page "game plan" from the comp's own data: play style, opening units, when to commit, components,
+ * augments and how often the comp is contested. Every line is skipped when its data is missing, so a
+ * bundled guide without ranked boards says no more than it knows. vi/en only (copy.compPlan).
+ */
+function compPlanHtml(lang: SiteLang, c: MetaComp): string {
+  const plan = copyOf(lang).compPlan;
+  if (!plan) return '';
+  const vi = lang === 'vi';
+  const champs = (ids: readonly string[]) => ids.map((id) => champLink(lang, id)).filter(nonNull);
+  const items = (ids: readonly string[]) => ids.map((id) => itemLink(lang, id)).filter(nonNull);
+  const augments = (c.bestAugments ?? [])
+    .map((id) => tftData.augments.find((a) => a.apiName === id))
+    .filter((a): a is NonNullable<typeof a> => Boolean(a && cleanText(a.desc).length >= 20))
+    .map((a) => ({ href: pathFor(lang, 'database', { kind: 'augment', id: a.apiName }), text: loc(lang, a) }));
+  const row = (label: string, links: Array<{ href: string; text: string }>) =>
+    links.length ? `<li>${escapeHtml(label)}: ${links.map((l) => link(l.href, l.text)).join(', ')}</li>` : '';
+  // whenToPlay is Vietnamese text written by the comp builder ("Shyvana 2★"): quoted on vi pages only
+  const when = vi ? (c.whenToPlay ?? []).map((w) => cleanText(w)).filter(Boolean) : [];
+  const rows = [
+    row(plan.early, champs(c.earlyUnits ?? [])),
+    when.length ? `<li>${escapeHtml(plan.when)}: ${escapeHtml(when.join('; '))}</li>` : '',
+    row(plan.carousel, items(c.carouselPriority ?? [])),
+    row(plan.augments, augments),
+  ].join('');
+  const cs = c.contestStats;
+  const contest =
+    hasObservedSample(c) && cs && cs.contestedGames >= 30 && Number.isFinite(cs.avgContested) && Number.isFinite(cs.avgAlone)
+      ? plan.contest(cs.rate.toFixed(0), cs.avgContested.toFixed(2), cs.avgAlone.toFixed(2))
+      : '';
+  const style = c.playstyle && c.difficulty ? plan.style(c.playstyle, c.difficulty, c.contested) : '';
+  if (!rows && !contest && !style) return '';
+  return section(
+    plan.heading,
+    para(style) + (rows ? `<ul class="mt-2 list-disc pl-5 text-[13px] text-[#C9CDD4] space-y-1">${rows}</ul>` : '') + para(contest)
+  );
+}
+
 function buildCompPage(
   lang: SiteLang,
   id: string,
@@ -1169,7 +1207,8 @@ function buildCompPage(
         guide.length
           ? `<ul class="mt-2 list-disc pl-5 text-[13px] text-[#C9CDD4] space-y-1">${guide.map((g) => `<li>${escapeHtml(cleanText(g))}</li>`).join('')}</ul>`
           : ''
-      ),
+      ) +
+      compPlanHtml(lang, c),
     // A bundled guide the live list does not carry (unseen in ranked) still opens, but is not a current
     // comp: noindex and out of the sitemap (audit P2-14). Without a live list nothing can be judged.
     indexable: !live || comps.some((x) => x.id === c.id),

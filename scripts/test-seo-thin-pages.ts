@@ -194,6 +194,36 @@ test('comp descriptions name the carries once', () => {
   }
 });
 
+test('comp pages carry a game plan from the comp\'s own data (vi/en), and skip lines without data', () => {
+  const base = META_COMPS.find((c) => c.earlyUnits.length && c.carouselPriority.length);
+  assert.ok(base, 'a bundled comp with opening units and components');
+  const comp = {
+    ...base,
+    whenToPlay: ['Shyvana 2★'],
+    gamesSampled: 5000,
+    lowSample: false,
+    contestStats: { rate: 32.2, avgContested: 4.36, avgAlone: 3.94, contestedGames: 300 },
+  };
+  const pathOfComp = (lang: 'vi' | 'en' | 'ko') => buildSitePath({ lang, tab: 'comps', detail: { kind: 'comp', id: comp.id } }).pathname;
+  const vi = buildPageSeo({ pathname: pathOfComp('vi'), origin, comps: [comp] });
+  assert.equal(vi.status, 200);
+  assert.match(vi.bodyHtml, /Kế hoạch trận đấu/);
+  assert.match(vi.bodyHtml, /Tướng đầu trận: <a /);
+  assert.match(vi.bodyHtml, /Mảnh đồ nên giữ: <a /);
+  assert.match(vi.bodyHtml, /Nên theo khi có: Shyvana 2★/);
+  assert.match(vi.bodyHtml, /Trong 32% số ván, sảnh có thêm người chơi cùng đội hình: lúc đó hạng trung bình 4\.36, còn khi chơi một mình là 3\.94/);
+  const en = buildPageSeo({ pathname: pathOfComp('en'), origin, comps: [comp] });
+  assert.match(en.bodyHtml, /Game plan/);
+  assert.doesNotMatch(en.bodyHtml, /Shyvana 2★/, 'whenToPlay is Vietnamese text: vi pages only');
+  assert.match(en.bodyHtml, /against 3\.94 when alone/);
+  // Too few contested games, or no observed sample: no contest sentence
+  const thin = buildPageSeo({ pathname: pathOfComp('vi'), origin, comps: [{ ...comp, contestStats: { ...comp.contestStats, contestedGames: 10 } }] });
+  assert.doesNotMatch(thin.bodyHtml, /sảnh có thêm người chơi/);
+  // Other locales have no compPlan copy: the block is left out, not shown in Vietnamese
+  const ko = buildPageSeo({ pathname: pathOfComp('ko'), origin, comps: [comp] });
+  assert.doesNotMatch(ko.bodyHtml, /Kế hoạch trận đấu|Game plan/);
+});
+
 test('trait descriptions are prose, not the raw "(1) …" breakpoint dump', () => {
   for (const t of tftData.traits.slice(0, 30)) {
     const seo = buildPageSeo({ pathname: buildSitePath({ lang: 'vi', tab: 'database', detail: { kind: 'trait', id: t.apiName } }).pathname, origin });

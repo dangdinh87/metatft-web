@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "TFT Climb Guide 19.1: How to Play Kayle, Jhin and Malzahar",
-    "description": "How to climb ranked in TFT 19.1 with S+ and S comps from real ranked games: Pentakill Rock Kayle, Classical Jhin Vladimir, Prodigy Malzahar. Carries, items, leveling.",
-    "coverLabel": "Climbing in 19.1",
-    "hash": "u73irc"
+    "title": "Climbing Ranked in TFT 19.2: How to Play Jinx, Kayle, and Qiyana",
+    "description": "How to climb in TFT 19.2 with S-tier comps from real ranked games: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana. Carries, items, leveling, contesting.",
+    "coverLabel": "Climbing 19.2",
+    "hash": "47g6bd"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "New TFT client and macOS: roadmap, Set 19 teaser and 19.1 thank-you gifts",
@@ -52,9 +52,9 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "huong-dan-dtcl-mua-19-cho-nguoi-moi": {
     "title": "TFT Set 19 Beginner's Guide: How to Play, Champion Unlocks and Traits",
-    "description": "TFT Set 19 beginner's guide: rounds, economy, unlocking 32 champions, Prismatic Quests and easy-to-learn band traits like Ionic Spark.",
+    "description": "TFT Set 19 beginner's guide: rounds, economy, unlocking 32 champions, Prismatic Quests and easy band traits to learn like Ionic Spark.",
     "coverLabel": "Set 19 Guide",
-    "hash": "se1esd"
+    "hash": "grre32"
   },
   "huong-dan-luyen-roll-dtcl": {
     "title": "TFT Roll Academy Guide: practicing roll downs and 3-star rerolls",
