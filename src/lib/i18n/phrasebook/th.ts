@@ -2184,7 +2184,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "the emblem's own bonus": "โบนัสเฉพาะของตรา",
   "Add {unit}": "เพิ่ม {unit}",
   "No swaps needed": "ไม่ต้องเปลี่ยนตัว",
-  "Level 9: add {unit}": "เลเวล 9: เพิ่ม {unit}",
   "Too many requests. Try again in {n} s.": "ส่งคำขอถี่เกินไป ลองใหม่ใน {n} วินาที",
   "The AI is busy. Try again in a few minutes.": "AI กำลังยุ่ง ลองใหม่ในอีกไม่กี่นาที",
   "The AI took too long. Try again.": "AI ตอบช้าเกินไป ลองใหม่อีกครั้ง",
@@ -2205,4 +2204,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "AI suggestion": "AI แนะนำ",
   "Suggested comps": "ทีมที่แนะนำ",
   "Strong comps from the tier list, with as few units changed as possible so every emblem does something.": "ทีมแข็งจาก tier list เปลี่ยนตัวให้น้อยที่สุดเพื่อให้ตราทุกอันมีผล",
+  "{unit} joins at level 9": "{unit} ลงตอนเลเวล 9",
 };

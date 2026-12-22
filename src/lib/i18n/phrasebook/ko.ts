@@ -2184,7 +2184,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "the emblem's own bonus": "상징 고유 효과",
   "Add {unit}": "{unit} 추가",
   "No swaps needed": "교체 필요 없음",
-  "Level 9: add {unit}": "레벨 9: {unit} 추가",
   "Too many requests. Try again in {n} s.": "요청이 너무 많습니다. {n}초 후 다시 시도하세요.",
   "The AI is busy. Try again in a few minutes.": "AI가 바쁩니다. 몇 분 후 다시 시도하세요.",
   "The AI took too long. Try again.": "AI 응답이 너무 오래 걸렸습니다. 다시 시도하세요.",
@@ -2205,4 +2204,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "AI suggestion": "AI 추천",
   "Suggested comps": "추천 조합",
   "Strong comps from the tier list, with as few units changed as possible so every emblem does something.": "티어 리스트의 강한 조합에서 모든 상징이 쓸모 있도록 유닛을 최소한만 바꿉니다.",
+  "{unit} joins at level 9": "{unit}은(는) 9레벨에 합류",
 };

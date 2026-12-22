@@ -2184,7 +2184,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "the emblem's own bonus": "紋章專屬效果",
   "Add {unit}": "加入 {unit}",
   "No swaps needed": "不需換人",
-  "Level 9: add {unit}": "9 級：加入 {unit}",
   "Too many requests. Try again in {n} s.": "請求太頻繁，請 {n} 秒後再試。",
   "The AI is busy. Try again in a few minutes.": "AI 忙碌中，請幾分鐘後再試。",
   "The AI took too long. Try again.": "AI 回應太久，請再試一次。",
@@ -2205,4 +2204,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "AI suggestion": "AI 建議",
   "Suggested comps": "建議陣容",
   "Strong comps from the tier list, with as few units changed as possible so every emblem does something.": "從排行榜的強勢陣容出發，盡量少換棋子，讓每個紋章都有作用。",
+  "{unit} joins at level 9": "{unit} 在 9 級加入",
 };

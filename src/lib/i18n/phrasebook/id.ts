@@ -2184,7 +2184,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "the emblem's own bonus": "bonus khusus emblem",
   "Add {unit}": "Tambah {unit}",
   "No swaps needed": "Tanpa ganti unit",
-  "Level 9: add {unit}": "Level 9: tambah {unit}",
   "Too many requests. Try again in {n} s.": "Terlalu banyak permintaan. Coba lagi dalam {n} dtk.",
   "The AI is busy. Try again in a few minutes.": "AI sedang sibuk. Coba lagi beberapa menit lagi.",
   "The AI took too long. Try again.": "AI terlalu lama menjawab. Coba lagi.",
@@ -2205,4 +2204,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "AI suggestion": "Saran AI",
   "Suggested comps": "Komposisi saran",
   "Strong comps from the tier list, with as few units changed as possible so every emblem does something.": "Komposisi kuat dari tier list, ganti unit sesedikit mungkin agar setiap emblem berguna.",
+  "{unit} joins at level 9": "{unit} masuk di level 9",
 };

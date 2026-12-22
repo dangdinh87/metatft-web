@@ -2184,7 +2184,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "the emblem's own bonus": "bônus próprio do emblema",
   "Add {unit}": "Adicione {unit}",
   "No swaps needed": "Sem trocas",
-  "Level 9: add {unit}": "Nível 9: adicione {unit}",
   "Too many requests. Try again in {n} s.": "Muitas solicitações. Tente de novo em {n} s.",
   "The AI is busy. Try again in a few minutes.": "A IA está ocupada. Tente de novo em alguns minutos.",
   "The AI took too long. Try again.": "A IA demorou demais. Tente de novo.",
@@ -2205,4 +2204,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "AI suggestion": "Sugestão da IA",
   "Suggested comps": "Comps sugeridas",
   "Strong comps from the tier list, with as few units changed as possible so every emblem does something.": "Comps fortes da tier list, trocando o mínimo de unidades para que todo emblema sirva.",
+  "{unit} joins at level 9": "{unit} entra no nível 9",
 };

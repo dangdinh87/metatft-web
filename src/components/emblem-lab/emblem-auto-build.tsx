@@ -81,11 +81,24 @@ function generatedComp(id: string, board: readonly EmblemBoardUnit[], steps: rea
   };
 }
 
+/**
+ * The full board a suggestion ends on: the level-8 plan plus the unit it adds at 9, on the first free hex (owner
+ * 22/12/2026: "ở gợi ý nên cần show đội hình khi full form chứ nhỉ"). The emblems stay where the plan put them.
+ */
+function fullBoard(comp: AutoBuildComp): EmblemBoardUnit[] {
+  if (!comp.addAt9 || comp.board.some((unit) => unit.champId === comp.addAt9!.champId)) return comp.board;
+  const taken = new Set(comp.board.map((unit) => `${unit.row}:${unit.col}`));
+  const cells = [2, 1, 3, 0].flatMap((row) => Array.from({ length: 7 }, (_, col) => ({ row, col })));
+  const cell = cells.find(({ row, col }) => !taken.has(`${row}:${col}`)) ?? { row: 2, col: 0 };
+  return [...comp.board, { champId: comp.addAt9.champId, ...cell, stars: 1, items: [], emblemIds: [] }];
+}
+
 function machineRow(comp: AutoBuildComp): GeneratedRow {
+  const board = fullBoard(comp);
   return {
     by: 'machine',
-    comp: generatedComp(comp.id, comp.board, comp.steps, comp.carries, comp.seed),
-    board: comp.board,
+    comp: generatedComp(comp.id, board, comp.steps, comp.carries, comp.seed),
+    board,
     copies: comp.copies,
     steps: comp.steps,
     seedName: comp.seed.name,
@@ -183,7 +196,7 @@ const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBui
             {row.addAt9 && (
               <>
                 {'. '}
-                {tx('Level 9: add {unit}', 'Lên cấp 9: thêm {unit}', { unit: unitName(row.addAt9.champId) })}
+                {tx('{unit} joins at level 9', '{unit} vào khi lên cấp 9', { unit: unitName(row.addAt9.champId) })}
                 {row.addAt9.steps.length > 0 && ` (${row.addAt9.steps.map((step) => stepText(step, traitName(step.traitId))).join(', ')})`}
               </>
             )}

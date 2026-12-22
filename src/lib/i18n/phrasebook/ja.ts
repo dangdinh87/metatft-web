@@ -2184,7 +2184,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "the emblem's own bonus": "エンブレム固有の効果",
   "Add {unit}": "{unit}を追加",
   "No swaps needed": "入れ替え不要",
-  "Level 9: add {unit}": "レベル9：{unit}を追加",
   "Too many requests. Try again in {n} s.": "リクエストが多すぎます。{n}秒後に再試行してください。",
   "The AI is busy. Try again in a few minutes.": "AIが混み合っています。数分後に再試行してください。",
   "The AI took too long. Try again.": "AIの応答に時間がかかりすぎました。再試行してください。",
@@ -2205,4 +2204,5 @@ export const PHRASEBOOK: Record<string, string> = {
   "AI suggestion": "AIの提案",
   "Suggested comps": "おすすめ構成",
   "Strong comps from the tier list, with as few units changed as possible so every emblem does something.": "ティアリストの強い構成から、紋章がすべて活きるようにユニットを最小限だけ入れ替えます。",
+  "{unit} joins at level 9": "{unit}はレベル9で追加",
 };
