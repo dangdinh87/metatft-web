@@ -2159,7 +2159,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "% of boards": "보드 %",
   "Pick {name}": "{name} 선택",
   "Drop only": "드롭 전용",
-  "Remove one copy of {name}": "{name} 하나 빼기",
   "All emblems": "전체 상징",
   "No popular comp uses {name} on this server yet.": "이 서버에서 {name}을(를) 쓰는 인기 덱이 아직 없습니다.",
   "Cannot take {emblem}: {units} (already have the trait)": "{emblem} 장착 불가: {units} (이미 시너지 보유)",
@@ -2204,4 +2203,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Starts from a strong real comp of this server and swaps as few units as it can so every emblem counts.": "이 서버의 강한 실제 덱에서 시작해, 모든 상징이 효과를 내도록 유닛을 최소한만 바꿉니다.",
   "No comp fits all {n} emblems. Drop one and try again.": "상징 {n}개를 모두 쓰는 덱을 만들지 못했습니다. 하나를 빼고 다시 시도하세요.",
   "No live comps to build from yet.": "아직 구성할 실제 덱이 없습니다.",
+  "Emblems in hand": "보유 상징",
+  "Pick an emblem": "상징 선택",
 };

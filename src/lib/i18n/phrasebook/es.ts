@@ -2159,7 +2159,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "% of boards": "% de tableros",
   "Pick {name}": "Elegir {name}",
   "Drop only": "Solo por botín",
-  "Remove one copy of {name}": "Quitar una copia de {name}",
   "All emblems": "Todos los emblemas",
   "No popular comp uses {name} on this server yet.": "Ninguna comp popular usa {name} en este servidor todavía.",
   "Cannot take {emblem}: {units} (already have the trait)": "No pueden llevar {emblem}: {units} (ya tienen el rasgo)",
@@ -2204,4 +2203,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Starts from a strong real comp of this server and swaps as few units as it can so every emblem counts.": "Parte de una comp real fuerte de este servidor y cambia las menos unidades posibles para que cada emblema cuente.",
   "No comp fits all {n} emblems. Drop one and try again.": "Ninguna comp usa los {n} emblemas. Quita uno y vuelve a intentarlo.",
   "No live comps to build from yet.": "Aún no hay comps reales desde las que armar.",
+  "Emblems in hand": "Emblemas en mano",
+  "Pick an emblem": "Elegir emblema",
 };

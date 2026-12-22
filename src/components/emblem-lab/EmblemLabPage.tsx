@@ -166,6 +166,15 @@ function EmblemLab({
           answer at the tier list's full width, so its rows are the tier list's own rows */}
       <div className="mt-3 flex flex-col gap-4">
         <aside ref={pickerRef} aria-label={tx('Pick emblems', 'Chọn ấn')} className="min-w-0 space-y-2.5 scroll-mt-28">
+          <div className="pb-1.5 lg:max-w-[640px]">
+            <SelectedEmblemsBar
+              selection={selection}
+              emblemById={rules.emblemById}
+              onRemoveOne={removeOne}
+              onClear={clearAll}
+              slots={EMBLEM_FINDER.maxEmblems}
+            />
+          </div>
           {folded && (
             <EmblemRow
               emblems={groups.flatMap((group) => group.emblems)}
@@ -185,20 +194,18 @@ function EmblemLab({
         </aside>
 
         <div ref={resultsRef} className="min-w-0 scroll-mt-28">
-          <TftSegmented<EmblemLabView>
-            value={view}
-            onChange={changeView}
-            size="md"
-            ariaLabel={tx('Results', 'Kết quả')}
-            className="mb-2.5"
-            options={[
-              { value: 'data', label: tx('Comps with games', 'Đội có số liệu') },
-              { value: 'build', label: tx('Build a comp', 'Tự xếp đội') },
-            ]}
-          />
-          {selection.length > 0 && (
-            <SelectedEmblemsBar selection={selection} emblemById={rules.emblemById} onRemoveOne={removeOne} onClear={clearAll} />
-          )}
+          <div className="mb-2.5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <TftSegmented<EmblemLabView>
+              value={view}
+              onChange={changeView}
+              size="md"
+              ariaLabel={tx('Results', 'Kết quả')}
+              options={[
+                { value: 'data', label: tx('Comps with games', 'Đội có số liệu') },
+                { value: 'build', label: tx('Build a comp', 'Tự xếp đội') },
+              ]}
+            />
+          </div>
           {live.failed ? (
             <div className={LIST_FRAME}>
               <TacticalStateView

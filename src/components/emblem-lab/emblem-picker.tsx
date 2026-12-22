@@ -77,43 +77,66 @@ export const SelectedEmblemsBar: React.FC<{
   emblemById: ReadonlyMap<string, EmblemDefinition>;
   onRemoveOne: (id: string) => void;
   onClear: () => void;
-}> = ({ selection, emblemById, onRemoveOne, onClear }) => {
+  /** Slots shown: the picks a player can hold here (EMBLEM_FINDER.maxEmblems), empty ones dashed */
+  slots: number;
+}> = ({ selection, emblemById, onRemoveOne, onClear, slots }) => {
   const { locName } = useLanguage();
-  const counts = copiesOf(selection);
+  // The emblems in hand as the page's first block, one equal slot per copy in pick order, empty slots saying what they
+  // are for (owner 22/12: "item đang chọn cần chỗ tốt hơn", "làm tốt hơn nữa xem")
+  const filled = selection.slice(0, slots);
   return (
-    <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-      {[...counts].map(([id, count]) => {
-        const emblem = emblemById.get(id);
-        if (!emblem) return null;
-        const item = itemById.get(id);
-        const name = locName(traitById.get(emblem.traitId)) || locName(item) || emblem.name;
-        return (
+    <section aria-label={tx('Emblems in hand', 'Ấn đang có')} className="space-y-1.5">
+      <div className="flex h-6 items-center justify-between gap-3">
+        <h2 className="text-[13px] font-semibold text-[#D1D5DB]">
+          {tx('Emblems in hand', 'Ấn đang có')}
+          <span className="font-mono-num ml-1.5 text-[12px] font-normal text-[#848B98]">
+            {filled.length}/{slots}
+          </span>
+        </h2>
+        {selection.length > 1 && (
           <button
-            key={id}
             type="button"
-            onClick={() => onRemoveOne(id)}
-            aria-label={
-              count > 1 ? tx('Remove one copy of {name}', 'Bớt một {name}', { name }) : tx('Remove {name}', 'Bỏ {name}', { name })
-            }
-            className="group inline-flex h-11 items-center gap-1.5 rounded-[8px] bg-[#262A34] pr-2 pl-1.5 text-[13px] font-semibold text-[#F3F4F6] ring-1 ring-[#F5A623]/40 outline-none transition-colors duration-150 hover:bg-[#2E333F] focus-visible:ring-white/55 sm:h-9 cursor-pointer"
+            onClick={onClear}
+            className="rounded-[6px] px-2 py-0.5 text-[12px] text-[#9CA3AF] outline-none transition-colors duration-150 hover:bg-white/[0.06] hover:text-white focus-visible:bg-white/[0.08] cursor-pointer"
           >
-            {item?.icon && <img src={item.icon} alt="" width={24} height={24} className="h-6 w-6 shrink-0 rounded-[5px] object-cover" />}
-            {name}
-            {count > 1 && <span className="font-mono-num text-[12px] text-[#F5A623]">×{count}</span>}
-            <CloseIcon className="ml-0.5 h-3.5 w-3.5 text-[#9CA3AF] transition-colors group-hover:text-white" />
+            {tx('Clear all', 'Xóa hết')}
           </button>
-        );
-      })}
-      {selection.length > 1 && (
-        <button
-          type="button"
-          onClick={onClear}
-          className="inline-flex h-11 items-center rounded-[8px] px-2.5 text-[13px] text-[#9CA3AF] outline-none transition-colors duration-150 hover:bg-white/[0.06] hover:text-white focus-visible:bg-white/[0.08] sm:h-9 cursor-pointer"
-        >
-          {tx('Clear all', 'Xóa hết')}
-        </button>
-      )}
-    </div>
+        )}
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {Array.from({ length: slots }, (_, i) => {
+          const id = filled[i];
+          const emblem = id ? emblemById.get(id) : undefined;
+          if (!id || !emblem) {
+            return (
+              <div
+                key={`empty-${i}`}
+                className="flex h-12 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-[#4A505E] bg-[#15171D]/70 px-2 text-[13px] text-[#8B919C]"
+              >
+                <span aria-hidden className="text-[16px] leading-none">+</span>
+                <span className="truncate max-sm:text-[12px]">{tx('Pick an emblem', 'Chọn ấn')}</span>
+              </div>
+            );
+          }
+          const item = itemById.get(id);
+          const name = locName(traitById.get(emblem.traitId)) || locName(item) || emblem.name;
+          return (
+            <button
+              key={`${id}-${i}`}
+              type="button"
+              onClick={() => onRemoveOne(id)}
+              aria-label={tx('Remove {name}', 'Bỏ {name}', { name })}
+              className="group flex h-12 min-w-0 items-center gap-1.5 rounded-[10px] bg-[#262A34] pr-2 pl-1.5 text-left text-[13px] sm:gap-2 sm:pr-2.5 sm:pl-2 sm:text-[14px] font-semibold text-[#F3F4F6] ring-1 ring-[#F5A623]/50 outline-none transition-colors duration-150 hover:bg-[#2E333F] focus-visible:ring-white/55 cursor-pointer"
+            >
+              {item?.icon && <img src={item.icon} alt="" width={32} height={32} className="h-7 w-7 shrink-0 rounded-[6px] object-cover sm:h-8 sm:w-8" />}
+              <span className="min-w-0 flex-1 truncate">{name}</span>
+              {/* Phones: the whole slot is the remove button, the × would eat the name */}
+              <CloseIcon className="h-4 w-4 shrink-0 max-sm:hidden text-[#9CA3AF] transition-colors group-hover:text-white" />
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 };
 

@@ -2159,7 +2159,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "% of boards": "棋盤占比",
   "Pick {name}": "選擇 {name}",
   "Drop only": "只能掉落",
-  "Remove one copy of {name}": "移除一個 {name}",
   "All emblems": "全部紋章",
   "No popular comp uses {name} on this server yet.": "這個伺服器還沒有熱門陣容使用{name}。",
   "Cannot take {emblem}: {units} (already have the trait)": "無法持有{emblem}：{units}（已有該羈絆）",
@@ -2204,4 +2203,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Starts from a strong real comp of this server and swaps as few units as it can so every emblem counts.": "從本伺服器正強勢的真實陣容出發，盡量少換英雄，讓每個紋章都有作用。",
   "No comp fits all {n} emblems. Drop one and try again.": "無法組出用上全部 {n} 個紋章的陣容，拿掉一個再試試。",
   "No live comps to build from yet.": "尚無可用來組合的真實陣容。",
+  "Emblems in hand": "手上的紋章",
+  "Pick an emblem": "選擇紋章",
 };

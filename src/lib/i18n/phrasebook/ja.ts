@@ -2159,7 +2159,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "% of boards": "盤面の割合",
   "Pick {name}": "{name}を選ぶ",
   "Drop only": "ドロップのみ",
-  "Remove one copy of {name}": "{name}を1つ減らす",
   "All emblems": "全エンブレム",
   "No popular comp uses {name} on this server yet.": "このサーバーで{name}を使う人気構成はまだありません。",
   "Cannot take {emblem}: {units} (already have the trait)": "{emblem}を持てない: {units}(特性を所持済み)",
@@ -2204,4 +2203,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Starts from a strong real comp of this server and swaps as few units as it can so every emblem counts.": "このサーバーの強い実在構成から始め、すべてのエンブレムが効くようユニットの入れ替えを最小限にします。",
   "No comp fits all {n} emblems. Drop one and try again.": "{n}個すべてのエンブレムを使う構成が組めません。1つ外して再試行してください。",
   "No live comps to build from yet.": "まだ組む元になる実在構成がありません。",
+  "Emblems in hand": "手持ちの紋章",
+  "Pick an emblem": "紋章を選ぶ",
 };

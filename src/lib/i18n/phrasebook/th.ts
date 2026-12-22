@@ -2159,7 +2159,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "% of boards": "% ของบอร์ด",
   "Pick {name}": "เลือก {name}",
   "Drop only": "ได้จากการดรอปเท่านั้น",
-  "Remove one copy of {name}": "เอา {name} ออกหนึ่งอัน",
   "All emblems": "ตราทั้งหมด",
   "No popular comp uses {name} on this server yet.": "ยังไม่มีคอมพ์ยอดนิยมในเซิร์ฟเวอร์นี้ที่ใช้ {name}",
   "Cannot take {emblem}: {units} (already have the trait)": "ถือ {emblem} ไม่ได้: {units} (มีเทรทนี้อยู่แล้ว)",
@@ -2204,4 +2203,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Starts from a strong real comp of this server and swaps as few units as it can so every emblem counts.": "เริ่มจากทีมจริงที่แรงในเซิร์ฟเวอร์นี้ แล้วเปลี่ยนตัวให้น้อยที่สุดเพื่อให้ตราทุกอันมีผล",
   "No comp fits all {n} emblems. Drop one and try again.": "จัดทีมที่ใช้ตราครบ {n} อันไม่ได้ ลองเอาออกหนึ่งอันแล้วลองใหม่",
   "No live comps to build from yet.": "ยังไม่มีทีมจริงให้เริ่มจัด",
+  "Emblems in hand": "ตราที่มีอยู่",
+  "Pick an emblem": "เลือกตรา",
 };

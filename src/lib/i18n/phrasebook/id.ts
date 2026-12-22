@@ -2159,7 +2159,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "% of boards": "% board",
   "Pick {name}": "Pilih {name}",
   "Drop only": "Hanya drop",
-  "Remove one copy of {name}": "Kurangi satu {name}",
   "All emblems": "Semua emblem",
   "No popular comp uses {name} on this server yet.": "Belum ada comp populer di server ini yang memakai {name}.",
   "Cannot take {emblem}: {units} (already have the trait)": "Tidak bisa memegang {emblem}: {units} (sudah punya trait-nya)",
@@ -2204,4 +2203,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Starts from a strong real comp of this server and swaps as few units as it can so every emblem counts.": "Mulai dari komp asli yang kuat di server ini dan mengganti unit sesedikit mungkin agar setiap emblem berguna.",
   "No comp fits all {n} emblems. Drop one and try again.": "Tidak ada komp yang memakai semua {n} emblem. Lepas satu lalu coba lagi.",
   "No live comps to build from yet.": "Belum ada komp asli untuk disusun.",
+  "Emblems in hand": "Emblem di tangan",
+  "Pick an emblem": "Pilih emblem",
 };
