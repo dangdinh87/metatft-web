@@ -176,7 +176,7 @@ const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBui
             {swaps.length
               ? swaps.map((swap) =>
                   swap.outId
-                    ? tx('Swap {out} for {in}', 'Đổi {out} lấy {in}', { out: unitName(swap.outId), in: unitName(swap.inId) })
+                    ? tx('Drop {out}, add {in}', 'Bỏ {out}, thêm {in}', { out: unitName(swap.outId), in: unitName(swap.inId) })
                     : tx('Add {unit}', 'Thêm {unit}', { unit: unitName(swap.inId) }),
                 ).join('. ')
               : tx('No swaps needed', 'Không cần đổi tướng')}
@@ -205,14 +205,15 @@ const AutoRowNote: React.FC<{ row: GeneratedRow; rules: EmblemRules; onOpenInBui
 
 const noop = () => {};
 
-/** Strip of a comp Emblem Lab assembled (no games, so no tier): "Ráp" for the site's own builder, "AI" for the model's */
+/** Strip of a comp Emblem Lab assembled (no games, so no tier): "Gợi ý" for the site's own builder, "AI" for the model's */
 const GeneratedStrip: React.FC<{ by: 'machine' | 'ai' }> = ({ by }) => (
   <span
-    title={by === 'ai' ? tx('Built by AI: no games yet', 'AI ráp: chưa có trận thật') : tx('Built by the site: no games yet', 'Máy ráp: chưa có trận thật')}
-    className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex items-center justify-center select-none text-[12px] sm:text-[13px] font-bold leading-none text-[#15171C]`}
+    title={by === 'ai' ? tx('Built by AI: no games yet', 'AI gợi ý, chưa có trận thật') : tx('Suggested by the site, no games yet', 'Web gợi ý, chưa có trận thật')}
+    className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex items-center justify-center select-none px-0.5 text-center text-[11px] sm:text-[12px] font-bold leading-[1.15] text-[#15171C]`}
     style={{ backgroundColor: by === 'ai' ? '#93C5FD' : '#9CA3AF' }}
   >
-    {by === 'ai' ? 'AI' : tx('Auto', 'Ráp')}
+    {/* w-min: one word a line, the strip is a tier letter's width */}
+    <span className="w-min">{by === 'ai' ? 'AI' : tx('Idea', 'Gợi ý')}</span>
   </span>
 );
 
@@ -291,7 +292,7 @@ function aiErrorText(error: string, retryAfter?: number): string {
     case 'timeout':
       return tx('The AI took too long. Try again.', 'AI trả lời lâu quá, thử lại nha.');
     case 'invalid':
-      return tx("The AI's comp broke the game rules. Try again, or use Auto build above.", 'AI xếp sai luật game, thử lại hoặc xem Máy ráp ở trên.');
+      return tx("The AI's comp broke the game rules. Try again, or use Auto build above.", 'AI xếp sai luật game, thử lại hoặc xem đội gợi ý ở trên.');
     default:
       return tx('Could not reach the AI. Try again later.', 'Chưa gọi được AI, thử lại sau.');
   }
@@ -347,7 +348,7 @@ const AiBlock: React.FC<{
   return (
     <section className="space-y-2" aria-busy={loading}>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <SectionHead title={tx('AI build', 'AI ráp')} hint={tx('The AI picks the units, the site checks the rules and counts the traits.', 'AI chọn tướng, web kiểm luật và tự đếm tộc hệ.')} />
+        <SectionHead title={tx('AI suggestion', 'AI gợi ý')} hint={tx('The AI picks the units, the site checks the rules and counts the traits.', 'AI chọn tướng, web kiểm luật và tự đếm tộc hệ.')} />
         <button
           type="button"
           onClick={() => void ask()}
@@ -389,21 +390,21 @@ export default function EmblemAutoBuild({ pool, rules, selection, region, reload
   const picks = useDeferredValue(selection);
   const result = useMemo(() => (picks.length ? autoBuildComps(pool, rules, picks) : null), [pool, rules, picks]);
   const rows = useMemo(() => (result?.comps ?? []).map(machineRow), [result]);
-  if (!selection.length) return <Note>{tx('Pick 1 to 3 emblems and the site builds comps around them.', 'Chọn 1 đến 3 ấn, web tự ráp đội quanh ấn.')}</Note>;
+  if (!selection.length) return <Note>{tx('Pick 1 to 3 emblems and the site builds comps around them.', 'Chọn 1 đến 3 ấn để xem nên xếp đội nào.')}</Note>;
   const distinct = new Set(selection).size;
   return (
     <div className="relative space-y-5">
-      <h2 className="sr-only">{tx('Comps built for your emblems', 'Đội hình ráp cho ấn đã chọn')}</h2>
+      <h2 className="sr-only">{tx('Comps built for your emblems', 'Đội gợi ý cho ấn đã chọn')}</h2>
       <FrameProgressBar active={reloading || picks !== selection} />
       <section className="space-y-2">
         <SectionHead
-          title={tx('Auto build', 'Máy ráp')}
-          hint={tx('Starts from a strong real comp of this server and swaps as few units as it can so every emblem counts.', 'Lấy đội thật đang mạnh ở máy chủ này, đổi ít tướng nhất để ấn nào cũng có tác dụng.')}
+          title={tx('Suggested comps', 'Đội gợi ý cho bộ ấn này')}
+          hint={tx('Strong comps from the tier list, with as few units changed as possible so every emblem does something.', 'Lấy đội mạnh trên tier list, thay ít tướng nhất để ấn nào cũng có tác dụng.')}
         />
         {result?.status === 'none' ? (
-          <Note>{tx('No comp fits all {n} emblems. Drop one and try again.', 'Chưa ráp được đội dùng hết {n} ấn. Bỏ bớt 1 ấn rồi thử lại.', { n: distinct })}</Note>
+          <Note>{tx('No comp fits all {n} emblems. Drop one and try again.', 'Chưa tìm được đội dùng hết {n} ấn. Bỏ bớt 1 ấn rồi thử lại.', { n: distinct })}</Note>
         ) : result?.status === 'no-data' ? (
-          <Note>{tx('No live comps to build from yet.', 'Chưa có đội thật để ráp.')}</Note>
+          <Note>{tx('No live comps to build from yet.', 'Chưa có số liệu đội hình để gợi ý.')}</Note>
         ) : (
           <GeneratedList rows={rows} rules={rules} region={region} onOpenInBuilder={onOpenInBuilder} />
         )}
