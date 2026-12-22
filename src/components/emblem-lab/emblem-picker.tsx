@@ -86,19 +86,20 @@ export const SelectedEmblemsBar: React.FC<{
   const filled = selection.slice(0, slots);
   return (
     <section aria-label={tx('Emblems in hand', 'Ấn đang có')} className="space-y-1.5">
-      <div className="flex h-6 items-center justify-between gap-3">
+      <div className="flex h-8 items-center justify-between gap-3">
         <h2 className="text-[13px] font-semibold text-[#D1D5DB]">
           {tx('Emblems in hand', 'Ấn đang có')}
           <span className="font-mono-num ml-1.5 text-[12px] font-normal text-[#848B98]">
             {filled.length}/{slots}
           </span>
         </h2>
-        {selection.length > 1 && (
+        {selection.length > 0 && (
           <button
             type="button"
             onClick={onClear}
-            className="rounded-[6px] px-2 py-0.5 text-[12px] text-[#9CA3AF] outline-none transition-colors duration-150 hover:bg-white/[0.06] hover:text-white focus-visible:bg-white/[0.08] cursor-pointer"
+            className="group inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-[#262A34] px-2.5 text-[12.5px] font-semibold text-[#E5E7EB] ring-1 ring-white/[0.12] outline-none transition-colors duration-150 hover:bg-[#3A2328] hover:text-[#FCA5A5] hover:ring-[#F87171]/40 focus-visible:ring-white/55 cursor-pointer"
           >
+            <CloseIcon className="h-3.5 w-3.5 text-[#9CA3AF] transition-colors group-hover:text-[#FCA5A5]" />
             {tx('Clear all', 'Xóa hết')}
           </button>
         )}

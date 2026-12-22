@@ -166,7 +166,7 @@ function EmblemLab({
           answer at the tier list's full width, so its rows are the tier list's own rows */}
       <div className="mt-3 flex flex-col gap-4">
         <aside ref={pickerRef} aria-label={tx('Pick emblems', 'Chọn ấn')} className="min-w-0 space-y-2.5 scroll-mt-28">
-          <div className="pb-1.5 lg:max-w-[640px]">
+          <div className="mx-auto w-full pb-1.5 lg:max-w-[720px]">
             <SelectedEmblemsBar
               selection={selection}
               emblemById={rules.emblemById}
