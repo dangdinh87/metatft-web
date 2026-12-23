@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "Climbing Ranked in TFT 19.2: How to Play Jinx, Kayle, and Qiyana",
+    "title": "TFT 19.2 Ranked Climb Guide: How to Play Jinx, Kayle, Qiyana",
     "description": "How to climb in TFT 19.2 with S-tier comps from real ranked games: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana. Carries, items, leveling, contesting.",
-    "coverLabel": "Climbing 19.2",
-    "hash": "47g6bd"
+    "coverLabel": "Climb 19.2",
+    "hash": "i5g3st"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "New TFT client and macOS: roadmap, Set 19 teaser and 19.1 thank-you gifts",

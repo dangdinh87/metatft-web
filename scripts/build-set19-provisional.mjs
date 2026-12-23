@@ -182,6 +182,11 @@ const UNLOCK_OVERRIDES = {
     en: 'At Level 8+: win 4 combats in a row and lose 3 combats in a row (both required)',
   },
 };
+/** "Yêu Cầu Cấp 7 - Có 85 Vàng…" → "Từ cấp 7: có 85 Vàng…" (it opens champion snippets, 23/12/2026) */
+const tidyUnlockVi = (text) =>
+  text
+    .replace(/^Yêu Cầu Cấp (\d+) - (Có|Chỉ|Kích|Tướng)?/, (_, level, word = '') => `Từ cấp ${level}: ${word.toLowerCase()}`)
+    .replace(/(?:trong )?khi triển khai Xayah/, 'khi có Xayah trên sân');
 const wispsVi = raw('vi_vn', 'wisps');
 const wispsEn = raw('en_us', 'wisps');
 const unitStats = new Map(readJson(path.join(RAW, 'unit_stats.json')).data.map((s) => [s.unit_api_name, s]));
@@ -481,7 +486,7 @@ for (const key of liveUnitKeys) {
       .slice(0, 3),
     ...(unlock
       ? {
-          unlockCondition: UNLOCK_OVERRIDES[key]?.vi ?? cleanText(unlock.description),
+          unlockCondition: UNLOCK_OVERRIDES[key]?.vi ?? tidyUnlockVi(cleanText(unlock.description)),
           unlockConditionEn: UNLOCK_OVERRIDES[key]?.en ?? cleanText(unlockEn[key]?.description, 'en'),
         }
       : {}),

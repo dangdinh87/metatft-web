@@ -224,6 +224,40 @@ test('comp pages carry a game plan from the comp\'s own data (vi/en), and skip l
   assert.doesNotMatch(ko.bodyHtml, /Kế hoạch trận đấu|Game plan/);
 });
 
+test('tool pages carry the visible guide (vi/en) with the shop table\'s numbers', () => {
+  for (const [path, min] of [['/roll-academy', 200], ['/tools', 200], ['/team-builder', 150], ['/players', 150], ['/universe', 90]] as const) {
+    const vi = buildPageSeo({ pathname: path, origin });
+    assert.equal(vi.status, 200, path);
+    assert.ok(words(vi.bodyHtml) >= min, `${path}: ${words(vi.bodyHtml)} words`);
+    assert.match(vi.bodyHtml, /Hỏi nhanh/, path);
+  }
+  assert.match(buildPageSeo({ pathname: '/roll-academy', origin }).bodyHtml, /Cấp 8 là mốc thường dùng: mỗi ô cửa hàng có 30%/);
+  assert.match(buildPageSeo({ pathname: '/en/roll-academy', origin }).bodyHtml, /Quick answers/);
+  assert.doesNotMatch(buildPageSeo({ pathname: '/ko/tools', origin }).bodyHtml, /Quick answers|Hỏi nhanh/);
+});
+
+test('an emblem page lists Emblem Lab\'s comps for it with the holder and share', () => {
+  const emblem = tftData.items.find((i) => i.category === 'emblem' && i.name === 'Ấn Jazz')!;
+  const base = META_COMPS.find((c) => c.units.length >= 7)!;
+  const unitId = base.units[0].champId;
+  const comp = {
+    ...base, gamesSampled: 5000, lowSample: false, analysedBoards: 1000,
+    itemDeltas: [{ itemId: 'TFT_Item_InfinityEdge', games: 400, avgPlace: 4, placeDelta: -0.2 }],
+    emblemUse: [{ itemId: emblem.apiName, boards: 200, copies: 200, countedBy: 'board' as const, share: 0.2, holders: [{ unitId, copies: 150 }] }],
+  };
+  const seo = buildPageSeo({ pathname: pathOf('vi', 'item', emblem.apiName), origin, comps: [comp] });
+  assert.match(seo.bodyHtml, /Đội hình dùng Ấn Jazz/);
+  assert.match(seo.bodyHtml, /trên [^<]+ · 20%/);
+});
+
+test('one Vietnamese wording: Lõi Nâng Cấp, bậc for tiers, Illbeats, no raw unlock prefix', () => {
+  for (const pathname of ['/', '/augments', '/database', '/faq', '/champions/jinx', '/items']) {
+    const seo = buildPageSeo({ pathname, origin, comps: META_COMPS });
+    const text = `${seo.title} ${seo.description} ${seo.bodyHtml.replace(/<[^>]+>/g, ' ')}`;
+    assert.doesNotMatch(text, /Lõi Công Nghệ|IllBeats|Yêu Cầu Cấp|[Hh]ạng [SABCD]\+?(?=[ ,.)])|BiS/, pathname);
+  }
+});
+
 test('trait descriptions are prose, not the raw "(1) …" breakpoint dump', () => {
   for (const t of tftData.traits.slice(0, 30)) {
     const seo = buildPageSeo({ pathname: buildSitePath({ lang: 'vi', tab: 'database', detail: { kind: 'trait', id: t.apiName } }).pathname, origin });
@@ -263,7 +297,9 @@ test('home lead quotes a trusted comp, the source and the update time; links the
   const seo = buildPageSeo({ pathname: '/', origin, comps, sync });
   const text = seo.bodyHtml.replace(/<[^>]+>/g, ' ');
   assert.match(text, /Đội hình mạnh nhất ĐTCL .* lúc này là/);
-  assert.match(text, /Riot Games API/);
+  assert.match(text, /trận Xếp hạng từ Vàng đến Thách Đấu/);
+  // Owner 16/12/2026: the site presents its own numbers, no data-plumbing talk outside the legal/FAQ answers
+  assert.doesNotMatch(text, /Riot Games API/);
   assert.match(text, /cập nhật lần cuối \d{2}:\d{2}/);
   for (const href of ['/set-19', '/news', '/faq']) assert.ok(seo.bodyHtml.includes(`href="${href}"`), href);
   // ItemList carries no dateModified (not a schema.org property of ItemList; Dataset has it)

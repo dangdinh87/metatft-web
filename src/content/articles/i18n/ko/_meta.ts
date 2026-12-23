@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "롤토체스 19.2 랭크 등반: 징크스, 케일, 키아나 운영법",
-    "description": "롤토체스 19.2 실제 랭크 게임 기준 S티어 덱: Ionic Spark 재즈 징크스, 펜타킬 케일, Renegade 키아나. 메인 딜러, 아이템, 레벨업, 챔피언 경쟁까지 정리했습니다.",
-    "coverLabel": "19.2 랭크 등반",
-    "hash": "47g6bd"
+    "title": "롤토체스 19.2 랭크 올리기: 징크스, 케일, 키아나 운영법",
+    "description": "롤토체스 19.2 S티어 덱으로 랭크 올리는 법을 실제 랭크 게임 기준으로 정리했습니다: Ionic Spark 재즈 징크스, 펜타킬 케일, Renegade 키아나. 핵심 챔피언, 아이템, 레벨링, 경쟁.",
+    "coverLabel": "19.2 랭크 올리기",
+    "hash": "i5g3st"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "새로운 롤토체스 클라이언트 및 macOS: 로드맵, 시즌 19 공개 및 19.1 감사 보상",

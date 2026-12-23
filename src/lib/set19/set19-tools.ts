@@ -232,7 +232,7 @@ export interface UnlockChains {
   standalone: number;
 }
 
-const LEVEL_PREFIX = /^(?:Yêu Cầu Cấp|Req\. Lvl)\s+(\d+)\s*-\s*/i;
+const LEVEL_PREFIX = /^(?:Từ cấp|Yêu Cầu Cấp|Req\. Lvl)\s+(\d+)\s*[-:]\s*/i;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 interface Needle {

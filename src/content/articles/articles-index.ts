@@ -150,7 +150,7 @@ const ENTRIES: ArticleMeta[] = [
     // with the top comps, so the two pages stop competing for the same query (11/12/2026)
     title: 'Leo rank ĐTCL 19.2: cách chơi Jinx, Kayle, Qiyana',
     description:
-      'Cách leo rank ĐTCL 19.2 với các đội hạng S từ trận xếp hạng thật: Ionic Spark Jazz Jinx, Pentakill Kayle, Ngoại Đạo Qiyana. Chủ lực, lên đồ, lên cấp, tranh tướng.',
+      'Cách leo rank ĐTCL 19.2 với các đội bậc S từ trận xếp hạng thật: Ionic Spark Jazz Jinx, Pentakill Kayle, Ngoại Đạo Qiyana. Chủ lực, lên đồ, lên cấp, tranh tướng.',
     category: 'guide',
     publishedAt: '2026-11-28',
     updatedAt: '2026-12-22',

@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "TFTランク攻略 19.2: ジンクス、ケイル、キヤナの立ち回り",
-    "description": "実際のランクマッチから見るTFT 19.2のSティア構成を解説。Ionic Spark ジャズ ジンクス、Pentakill ケイル、Renegade キヤナの主力、アイテム、レベル上げ、チャンピオン被り対策。",
-    "coverLabel": "ランク攻略 19.2",
-    "hash": "47g6bd"
+    "title": "TFT 19.2のランク上げ:ジンクス、ケイル、キヤナの立ち回り",
+    "description": "実際のランク戦データから見るTFT 19.2のSティア構成:Ionic Spark ジャズ ジンクス、Pentakill ケイル、Renegade キヤナ。主力、装備、レベリング、キャラ被りまで解説。",
+    "coverLabel": "19.2 ランク上げ",
+    "hash": "i5g3st"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "新TFTクライアントとmacOS：ロードマップ、セット19の発表、およびパッチ19.1の謝礼",

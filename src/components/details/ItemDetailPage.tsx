@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { EntityJumpSearch } from './detail-game/entity-jump-search';
-import { itemById, resolveCanonicalItemId, tftData, traitByName } from '../../data/gameData';
+import { champById, itemById, resolveCanonicalItemId, tftData, traitByName } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
 import { getEmblemLabEntryId } from '../../lib/emblem-lab/entry';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
@@ -16,6 +16,10 @@ import { Mascot } from '../common/mascot';
 import { TftStatIcon } from '../common/TftIcons';
 import { TraitTooltipTrigger } from '../common/TftTooltip';
 import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
+import { getEmblemRules } from '../../lib/emblem-lab/emblem-rules';
+import { findEmblemComps } from '../../lib/emblem-lab/emblem-finder';
+import type { EmblemFit } from '../../lib/emblem-lab/types';
+import { emblemLabPool } from '../comps/emblem-pool';
 import { DetailCompsPanel } from './detail-game/comps-panel';
 import { EmptyNote } from './detail-game/empty-note';
 import { GameItemSlot, GameSection } from './detail-game/game-primitives';
@@ -153,12 +157,21 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
     return pooledRow(built.flatMap((it) => rowById.get(it.apiName) ?? []));
   }, [item, rowById]);
 
-  const compsWithItem = useMemo(() => {
-    if (!item || isComponent) return [];
-    return comps
+  const { compsWithItem, emblemFits } = useMemo((): { compsWithItem: MetaComp[]; emblemFits: Map<string, EmblemFit> } => {
+    const emblemFits = new Map<string, EmblemFit>();
+    if (!item || isComponent) return { compsWithItem: [], emblemFits };
+    // Emblems: Emblem Lab's comps for it, in its order (a listed build rarely holds an emblem)
+    const rules = item.category === 'emblem' ? getEmblemRules(tftData.setNumber) : null;
+    const rows = rules && comps !== META_COMPS ? findEmblemComps(emblemLabPool(comps), rules, [item.apiName]).rows : [];
+    if (rows.length) {
+      for (const row of rows) emblemFits.set(row.comp.id, row.fits[0]);
+      return { compsWithItem: rows.slice(0, 8).map((row) => row.comp), emblemFits };
+    }
+    const listed = comps
       .filter((c) => c.units.some((u) => u.items.some((i) => resolveCanonicalItemId(i) === item.apiName)))
       .sort((a, b) => a.avgPlace - b.avgPlace)
       .slice(0, 8);
+    return { compsWithItem: listed, emblemFits };
   }, [comps, item, isComponent]);
 
   if (!item) {
@@ -304,6 +317,12 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
               <DetailCompsPanel
                 title={tx('Comps running {name}', 'Đội hình dùng {name}', { name })}
                 comps={compsWithItem}
+                meta={(comp) => {
+                  const fit = emblemFits.get(comp.id);
+                  const holder = fit?.holderId ? champById.get(fit.holderId) : undefined;
+                  const text = [holder ? locName(holder) : '', fit?.share ? `${Math.round(fit.share * 100)}%` : ''].filter(Boolean).join(' · ');
+                  return text ? <span className="whitespace-nowrap text-[12px] text-[#E9C86F]">{text}</span> : null;
+                }}
                 heldItemId={item.apiName}
               />
             ) : (

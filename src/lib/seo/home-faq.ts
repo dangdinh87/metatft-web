@@ -185,7 +185,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
           }
         : {
             question: `Đội hình nào mạnh nhất ĐTCL bản ${ctx.patch} hôm nay trên MetaTFT.cc?`,
-            answer: `${sourceVi}, ${compLine(c1)} đang dẫn đầu với hạng ${c1.tier}, tỉ lệ về nhất ${pct(c1.winRate)}${others.length ? `. Tiếp theo là ${others.map(compLine).join(' và ')}` : ''}.`,
+            answer: `${sourceVi}, ${compLine(c1)} đang dẫn đầu với bậc ${c1.tier}, tỉ lệ về nhất ${pct(c1.winRate)}${others.length ? `. Tiếp theo là ${others.map(compLine).join(' và ')}` : ''}.`,
           }
     );
   }
@@ -201,7 +201,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
           }
         : {
             question: 'Đội hình nào đang được chơi nhiều nhất hiện nay?',
-            answer: `${name(popular)} xuất hiện ở ${pct(popular.pickRate)} số bàn cờ ${preview ? 'PBE' : 'xếp hạng'} (${avg(popular.avgPlace)}, hạng ${popular.tier}). Đội hình này dễ bị tranh tướng; nếu sảnh đã có 2 người theo thì nên chuyển sang đội hình mạnh khác.`,
+            answer: `${name(popular)} xuất hiện ở ${pct(popular.pickRate)} số bàn cờ ${preview ? 'PBE' : 'xếp hạng'} (${avg(popular.avgPlace)}, bậc ${popular.tier}). Đội hình này dễ bị tranh tướng; nếu sảnh đã có 2 người theo thì nên chuyển sang đội hình mạnh khác.`,
           }
     );
   }
@@ -238,7 +238,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
           }
         : {
             question: `Trang bị nào mạnh nhất ĐTCL bản ${ctx.patch}?`,
-            answer: `Các trang bị hoàn chỉnh có hạng trung bình tốt nhất ở các trận xếp hạng: ${list}. Trang bị tốt nhất còn tùy tướng chủ lực, nên xem bảng trang bị của từng đội hình để biết combo BiS.`,
+            answer: `Các trang bị hoàn chỉnh có hạng trung bình tốt nhất ở các trận xếp hạng: ${list}. Trang bị tốt nhất còn tùy tướng chủ lực, nên xem bảng trang bị của từng đội hình để biết bộ đồ hợp nhất.`,
           }
     );
   }
@@ -271,7 +271,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cho tới khi có trận xếp hạng Mùa ${set}, tier list dùng số liệu xem trước từ máy chủ thử nghiệm (PBE). Sau đó, cứ ${CRAWL_INTERVAL_MINUTES} phút hệ thống lấy trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, từ Riot Games API. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến.`,
+            answer: `Cho tới khi có trận xếp hạng Mùa ${set}, tier list dùng số liệu xem trước từ máy chủ thử nghiệm (PBE). Sau đó, cứ ${CRAWL_INTERVAL_MINUTES} phút hệ thống lấy trận xếp hạng mọi rank, từ Sắt đến Thách Đấu, từ Riot Games API. Bậc đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến.`,
           }
       : en
         ? {
@@ -280,7 +280,7 @@ export function buildHomeFaq(ctx: HomeFaqContext): FaqEntry[] | null {
           }
         : {
             question: 'MetaTFT.cc lấy dữ liệu ở đâu và xếp hạng đội hình thế nào?',
-            answer: `Cứ ${CRAWL_INTERVAL_MINUTES} phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}.${sampleText} Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính từ Vàng đến Thách Đấu; tích chọn rank để xem mức khác, từ mọi rank đến chỉ Thách Đấu. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được hạng S.`,
+            answer: `Cứ ${CRAWL_INTERVAL_MINUTES} phút, hệ thống lấy trận xếp hạng từ Riot Games API của người chơi mọi rank, từ Sắt đến Thách Đấu${time ? `; lần cập nhật gần nhất lúc ${time} (giờ Việt Nam)` : ''}.${sampleText} Chỉ tính trận Xếp hạng của mùa hiện tại (không tính Thường hay Siêu Tốc). Tier list mặc định tính từ Vàng đến Thách Đấu; tích chọn rank để xem mức khác, từ mọi rank đến chỉ Thách Đấu. Bậc đội hình dựa trên hạng trung bình có hiệu chỉnh theo độ phổ biến, nên đội hình phải ổn định chứ không chỉ vài ván may mắn mới lên được bậc S.`,
           }
   );
 

@@ -254,7 +254,7 @@ const FooterLobby: React.FC = () => {
         <p className="mt-1 text-[13px] leading-snug text-[#C9CDD4]">
           {tx(
             'Comps, items and augments for the current patch, or ask other players in the group.',
-            'Đội hình, trang bị, Lõi Công Nghệ cho bản hiện tại, hoặc vào nhóm hỏi anh em.'
+            'Đội hình, trang bị, Lõi Nâng Cấp cho bản hiện tại, hoặc vào nhóm hỏi anh em.'
           )}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -309,7 +309,7 @@ export const SiteFooter: React.FC = () => {
     { href: href({ tab: 'database', detail: null, hub: 'champions' }), label: tx('Champions', 'Tướng') },
     { href: href({ tab: 'database', detail: null, hub: 'items' }), label: tx('Item recipes', 'Bảng ghép đồ') },
     { href: href({ tab: 'database', detail: null, hub: 'traits' }), label: tx('Traits', 'Tộc/hệ') },
-    { href: href({ tab: 'database', detail: null, hub: 'augments' }), label: tx('Augments', 'Lõi Công Nghệ') },
+    { href: href({ tab: 'database', detail: null, hub: 'augments' }), label: tx('Augments', 'Lõi Nâng Cấp') },
     { href: href({ tab: 'database', detail: null, hub: 'universe' }), label: tx('Universe', 'Vũ Trụ ĐTCL') },
   ];
   const toolLinks: FooterLink[] = [
@@ -376,7 +376,7 @@ export const SiteFooter: React.FC = () => {
             <p className="mt-1.5 text-[13px] leading-relaxed text-[#9CA3AF]">
               {tx(
                 'Comp tier list, offbeat comps, items, augments, a team builder and player lookup. Stats come from real ranked games and are updated every TFT patch.',
-                'Tier list đội hình, bài dị, trang bị, Lõi Công Nghệ, cùng công cụ xếp đội hình và tra cứu kỳ thủ. Số liệu lấy từ trận xếp hạng thật, cập nhật theo từng bản ĐTCL.'
+                'Tier list đội hình, bài dị, trang bị, Lõi Nâng Cấp, cùng công cụ xếp đội hình và tra cứu kỳ thủ. Số liệu lấy từ trận xếp hạng thật, cập nhật theo từng bản ĐTCL.'
               )}
             </p>
             {/* Community channels (not contact details: those live on /lien-he) */}

@@ -7,7 +7,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { applyAction, createSession, getPoolSnapshot, getRemainingMs } from '../../lib/roll-academy/engine';
 import { buildReport } from '../../lib/roll-academy/report';
-import { SET19_ACADEMY_RULES } from '../../lib/roll-academy/rules';
+import { SET19_ACADEMY_RULES, SET19_RULES_REVIEWED_PATCH } from '../../lib/roll-academy/rules';
 import { preloadAcademyAssets } from '../../lib/roll-academy/academy-assets';
 import { useActiveSetNumber } from '../../lib/sets/use-active-set';
 import { ArrowLeftIcon, ExternalLinkIcon, FlagIcon, GuideIcon, RefreshIcon, SettingsIcon } from '../common/ui-icons';
@@ -51,7 +51,7 @@ function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
   const roster = useMemo(() => ({ set: activeSet, members: getAcademyRoster() }), [activeSet]);
   const rules = SET19_ACADEMY_RULES;
   const observedPatch = useSyncExternalStore(onLivePatchChange, getObservedLivePatch, () => null);
-  const stale = roster.members.length > 0 && observedPatch && isAfterSetPatch(observedPatch, rules.patch);
+  const stale = roster.members.length > 0 && observedPatch && isAfterSetPatch(observedPatch, SET19_RULES_REVIEWED_PATCH);
   const [settings, setSettings] = useState(readAcademySettings);
   const [history, setHistory] = useState(readAcademyHistory);
   const [badges, setBadges] = useState(readAcademyBadges);
@@ -335,7 +335,7 @@ function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
         {roster.members.length > 0 && (
           <div className="ra-heading-actions">
             <div className="ra-rules-state">
-              <span>{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: rules.patch })}</span>
+              <span>{tx('Set {set} · {patch}', 'Mùa {set} · {patch}', { set: rules.setNumber, patch: SET19_RULES_REVIEWED_PATCH })}</span>
             </div>
             <a className="ra-guide-link" href={academyGuideHref(locale)} data-academy-guide>{tx('Guide', 'Hướng dẫn')}</a>
             <button type="button" className="ra-button" data-academy-settings-open aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
@@ -349,8 +349,8 @@ function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
         <p className="text-[12px] text-[#9CA3AF]" role="status" data-academy-stale-rules>
           {tx(
             'Practice uses the {verified} rules and item list. The live patch is {live}.',
-            'Bài luyện dùng bộ luật và danh mục đồ bản {verified}. Bản Live hiện là {live}.',
-            { verified: rules.patch, live: observedPatch },
+            'Bài luyện dùng luật và trang bị bản {verified}, game đang ở bản {live}.',
+            { verified: SET19_RULES_REVIEWED_PATCH, live: observedPatch },
           )}
         </p>
       )}

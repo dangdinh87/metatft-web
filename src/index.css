@@ -1129,3 +1129,11 @@
     font-size: max(16px, 1em);
   }
 }
+
+/* A page switch is rendering (App navigateInTransition): the outgoing page dims so the tap is acknowledged */
+#main-content {
+  transition: opacity 120ms ease-out;
+}
+html[data-nav-pending] #main-content {
+  opacity: 0.55;
+}

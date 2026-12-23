@@ -1,0 +1,261 @@
+import { POOL_SIZE_BY_COST, SHOP_ODDS_BY_LEVEL, XP_PURCHASE, XP_TO_NEXT_LEVEL } from '../tft-shop';
+import type { SiteLang } from './site-config';
+
+/**
+ * Short guide + questions under the tool pages, whose own UI is almost no text (59–68 words server-rendered,
+ * 23/12/2026). One source for the server HTML (page-seo) and the page itself (ToolPageGuide), so a crawler never
+ * reads text a visitor cannot see. Numbers come from lib/tft-shop, the table the tools use. vi/en; other locales
+ * show no guide.
+ */
+export type ToolGuideKey = 'rollAcademy' | 'tools' | 'builder' | 'players' | 'universe';
+
+export interface ToolPageGuide {
+  sections: Array<{ heading: string; text: string }>;
+  faqHeading: string;
+  faq: Array<{ question: string; answer: string }>;
+}
+
+const odds = (level: number, cost: number) => SHOP_ODDS_BY_LEVEL[level][cost - 1];
+const pool = (cost: number) => POOL_SIZE_BY_COST[cost];
+/** Gold for a whole level from 0 XP, buying only */
+const levelGold = (level: number) => Math.ceil((XP_TO_NEXT_LEVEL[level] ?? 0) / XP_PURCHASE.xp) * XP_PURCHASE.gold;
+
+const VI: Record<ToolGuideKey, ToolPageGuide> = {
+  rollAcademy: {
+    sections: [
+      {
+        heading: 'Luyện roll để làm gì',
+        text: 'Roll down là lúc bạn đổ gần hết vàng trong một vòng để tìm đủ tướng. Đồng hồ chỉ chạy vài chục giây, nên roll chậm hoặc bấm trượt là mất tướng. Ở đây bạn tập đúng khoảnh khắc đó: bể tướng chung, tỉ lệ cửa hàng theo cấp và giá roll 2 vàng như trong game.',
+      },
+      {
+        heading: 'Nên bắt đầu từ bài nào',
+        text: 'Mới chơi thì chọn Phản xạ để quen tay, rồi Reroll 3★ để tập nhận mặt một tướng. Khi đã quen, chuyển sang Roll Down 4-1 và Tranh bài, nơi bot cũng lấy tướng của bạn. Xong mỗi lượt, bảng điểm chỉ ra tướng bỏ lỡ và vàng roll thừa.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh về roll',
+    faq: [
+      {
+        question: 'Roll ở cấp mấy để tìm tướng 4 vàng?',
+        answer: `Cấp 8 là mốc thường dùng: mỗi ô cửa hàng có ${odds(8, 4)}% ra tướng 4 vàng, so với ${odds(7, 4)}% ở cấp 7. Lên cấp 9 thì tướng 4 vàng là ${odds(9, 4)}% và tướng 5 vàng là ${odds(9, 5)}%.`,
+      },
+      {
+        question: 'Reroll tướng 1, 2, 3 vàng nên dừng ở cấp mấy?',
+        answer: `Tỉ lệ ra cao nhất: tướng 2 vàng ở cấp 6 (${odds(6, 2)}%), tướng 3 vàng ở cấp 7 (${odds(7, 3)}%). Tướng 1 vàng giảm dần khi lên cấp: cấp 4 là ${odds(4, 1)}%, cấp 5 còn ${odds(5, 1)}%.`,
+      },
+      {
+        question: 'Bị tranh tướng thì khó lên 3 sao tới mức nào?',
+        answer: `Mỗi tướng 3 vàng chỉ có ${pool(3)} bản cho cả sảnh, mà lên 3 sao cần 9. Hai người cùng theo là vừa hết bể. Tướng 4 vàng có ${pool(4)} bản, nên chỉ cần người khác giữ 2 bản là bạn không thể lên 3 sao.`,
+      },
+    ],
+  },
+  tools: {
+    sections: [
+      {
+        heading: 'Các công cụ trên trang này',
+        text: 'Xác suất roll cho biết với số vàng đang có, bạn có bao nhiêu phần trăm tìm được tướng cần, tính cả số bản người khác đang giữ. Chọn lõi so sánh các lõi bạn được mời. Phân tích thế trận gợi ý hướng đi từ tướng và đồ đang có. Mùa 19 tra điều kiện mở khóa tướng.',
+      },
+      {
+        heading: 'Cách đọc xác suất roll',
+        text: 'Nhập tướng mục tiêu, cấp, số vàng và số bản đã có. Nếu tỉ lệ lên 2 sao dưới một nửa, hãy cân nhắc giữ vàng hoặc lên cấp trước. Đừng quên ô Nhà khác giữ: đi một vòng xem sân đối thủ rồi điền vào, kết quả sẽ sát hơn nhiều.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh',
+    faq: [
+      {
+        question: 'Tỉ lệ ra tướng ĐTCL theo từng cấp là bao nhiêu?',
+        answer: [5, 6, 7, 8, 9, 10].map((l) => `Cấp ${l}: ${SHOP_ODDS_BY_LEVEL[l].join('/')}%`).join('; ') + ' (lần lượt tướng 1, 2, 3, 4, 5 vàng).',
+      },
+      {
+        question: 'Lên cấp tốn bao nhiêu vàng?',
+        answer: `Mỗi lần mua là ${XP_PURCHASE.gold} vàng cho ${XP_PURCHASE.xp} XP. Mua trọn từ cấp 7 lên 8 hết ${levelGold(7)} vàng, từ cấp 8 lên 9 hết ${levelGold(8)} vàng. XP nhận miễn phí mỗi vòng sẽ giảm bớt con số này.`,
+      },
+      {
+        question: 'Mỗi tướng có bao nhiêu bản trong bể chung?',
+        answer: `Tướng 1 vàng ${pool(1)} bản, 2 vàng ${pool(2)}, 3 vàng ${pool(3)}, 4 vàng ${pool(4)}, 5 vàng ${pool(5)}. Cả 8 người dùng chung bể này.`,
+      },
+    ],
+  },
+  builder: {
+    sections: [
+      {
+        heading: 'Cách xếp đội hình',
+        text: 'Kéo tướng từ danh sách vào bàn cờ, bấm tướng trên sân để đổi sao và gắn đồ. Cột Tộc/hệ cập nhật ngay mốc đang kích hoạt và còn thiếu mấy tướng. Kiểm tra đội hình nhắc bạn nếu thiếu tướng đỡ đòn, giảm hồi máu hoặc xuyên giáp.',
+      },
+      {
+        heading: 'Mang đội hình vào game',
+        text: 'Bấm Chia sẻ để lấy đường link gửi bạn bè, hoặc chép mã rồi dán vào Team Planner trong ĐTCL. Khi vào trận, cửa hàng sẽ đánh dấu các tướng có trong đội hình đã lưu.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh',
+    faq: [
+      {
+        question: 'Nên xếp chủ lực đứng ở đâu?',
+        answer: 'Xạ thủ và pháp sư đứng hàng cuối, thường ở góc, để tướng cận chiến của đối thủ tới chậm nhất. Tướng đỡ đòn đứng hàng đầu, cùng phía với chủ lực.',
+      },
+      {
+        question: 'Chưa biết xếp đội nào thì bắt đầu từ đâu?',
+        answer: 'Mở một đội trong bảng đội hình mạnh nhất rồi bấm Mở Xếp bài. Bàn cờ, sao và đồ được điền sẵn, bạn chỉ cần đổi vài tướng theo ý mình.',
+      },
+    ],
+  },
+  players: {
+    sections: [
+      {
+        heading: 'Tra cứu được những gì',
+        text: 'Nhập Riot ID để xem rank hiện tại, 20 trận gần nhất, đội hình hay chơi và điểm cần cải thiện. Mỗi trận hiện hạng, tướng, đồ và tộc hệ, nên bạn xem lại được mình thua vì đội hình hay vì lên đồ.',
+      },
+      {
+        heading: 'Dùng để học từ cao thủ',
+        text: 'Vào Bảng xếp hạng Thách Đấu, bấm tên một kỳ thủ rồi xem họ lặp lại đội nào nhiều nhất. Nhìn vài người cùng rank sẽ thấy đội nào đang thật sự được tin dùng.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh',
+    faq: [
+      {
+        question: 'Riot ID viết thế nào cho đúng?',
+        answer: 'Viết đủ tên và thẻ, cách nhau bằng dấu #, ví dụ TenBan#VN2. Thẻ nằm ngay sau tên trong Riot Client và không phải lúc nào cũng là VN2.',
+      },
+      {
+        question: 'Vì sao không tìm thấy kỳ thủ?',
+        answer: 'Thường do thiếu thẻ sau dấu # hoặc chọn sai máy chủ. Người chưa đánh trận Xếp hạng nào ở mùa này cũng chưa có số liệu.',
+      },
+    ],
+  },
+  universe: {
+    sections: [
+      {
+        heading: 'Vũ Trụ ĐTCL có gì',
+        text: 'Đây là nơi xem linh thú, sân đấu, hiệu ứng tấn công và các chế độ chơi của Đấu Trường Chân Lý. Tất cả chỉ thay đổi hình ảnh và hiệu ứng, không làm tướng mạnh hơn hay dễ thắng hơn.',
+      },
+    ],
+    faqHeading: 'Hỏi nhanh',
+    faq: [
+      {
+        question: 'Linh thú có giúp dễ thắng hơn không?',
+        answer: 'Không. Linh thú, sân đấu và hiệu ứng tấn công chỉ là đồ trang trí. Muốn lên hạng, hãy bắt đầu từ bảng đội hình và cách lên đồ.',
+      },
+    ],
+  },
+};
+
+const EN: Record<ToolGuideKey, ToolPageGuide> = {
+  rollAcademy: {
+    sections: [
+      {
+        heading: 'Why practise rolling',
+        text: 'A roll down spends most of your gold in one round, with only seconds on the clock. Slow clicks cost you units. Here you practise exactly that moment: a shared pool, the real shop odds per level and 2-gold rerolls.',
+      },
+      {
+        heading: 'Where to start',
+        text: 'New players can warm up with Reflex, then Reroll to 3★ to learn spotting one unit. After that, try Roll Down 4-1 and Contested, where bots take your units too. The score after each run lists the units you missed and the gold you wasted.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'What level should I roll at for 4-cost units?',
+        answer: `Level 8 is the usual spot: each shop slot has a ${odds(8, 4)}% chance of a 4-cost, against ${odds(7, 4)}% at level 7. Level 9 gives ${odds(9, 4)}% for 4-costs and ${odds(9, 5)}% for 5-costs.`,
+      },
+      {
+        question: 'What level should I reroll at?',
+        answer: `The odds peak at level 6 for 2-costs (${odds(6, 2)}%) and level 7 for 3-costs (${odds(7, 3)}%). 1-costs get rarer as you level: ${odds(4, 1)}% at level 4, ${odds(5, 1)}% at level 5.`,
+      },
+      {
+        question: 'How much does being contested hurt a 3-star?',
+        answer: `The whole lobby shares ${pool(3)} copies of each 3-cost, and a 3-star needs 9, so two players on it empty the pool. A 4-cost has ${pool(4)} copies: if others hold 2, you cannot reach 3 stars.`,
+      },
+    ],
+  },
+  tools: {
+    sections: [
+      {
+        heading: 'What is on this page',
+        text: 'Roll odds shows how likely your gold is to find a unit, counting the copies other players hold. Augment picker compares the augments you are offered. Spot check suggests a direction from your units and items. Set 19 lists how to unlock champions.',
+      },
+      {
+        heading: 'How to read the roll odds',
+        text: 'Enter the target, your level, your gold and the copies you own. If the 2-star chance is under half, think about saving or levelling first. Scout the lobby and fill in Held by others: the answer gets much closer to your real game.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'What are the TFT shop odds per level?',
+        answer: [5, 6, 7, 8, 9, 10].map((l) => `Level ${l}: ${SHOP_ODDS_BY_LEVEL[l].join('/')}%`).join('; ') + ' (1, 2, 3, 4 and 5-cost units in that order).',
+      },
+      {
+        question: 'How much gold does levelling cost?',
+        answer: `Each purchase is ${XP_PURCHASE.gold} gold for ${XP_PURCHASE.xp} XP. Buying all of level 7 to 8 costs ${levelGold(7)} gold, level 8 to 9 costs ${levelGold(8)}. The free XP each round lowers that.`,
+      },
+      {
+        question: 'How many copies of each champion are in the pool?',
+        answer: `1-costs have ${pool(1)}, 2-costs ${pool(2)}, 3-costs ${pool(3)}, 4-costs ${pool(4)} and 5-costs ${pool(5)}, shared by all 8 players.`,
+      },
+    ],
+  },
+  builder: {
+    sections: [
+      {
+        heading: 'How to build a comp',
+        text: 'Drag champions onto the board, then tap one to set its stars and items. The trait column updates the active breakpoints and how many units the next one needs. The comp check warns you when a frontline, healing reduction or armor shred is missing.',
+      },
+      {
+        heading: 'Take it into the game',
+        text: 'Use Share for a link, or copy the code and paste it into the Team Planner in TFT. In game, the shop then marks the champions of your saved comp.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'Where should my carry stand?',
+        answer: 'Marksmen and casters go in the back row, usually a corner, so melee enemies reach them last. Tanks stand in front, on the same side as the carry.',
+      },
+      {
+        question: 'I do not know what to build. Where do I start?',
+        answer: 'Open a comp from the tier list and send it to the Team Builder. The board, stars and items come filled in, and you only swap a few units.',
+      },
+    ],
+  },
+  players: {
+    sections: [
+      {
+        heading: 'What you can look up',
+        text: 'Enter a Riot ID to see the current rank, the last 20 games, favourite comps and what to work on. Every game shows the placement, units, items and traits, so you can tell a bad comp from bad items.',
+      },
+      {
+        heading: 'Learn from top players',
+        text: 'Open the Challenger ladder, pick a player and see which comp they repeat most. A few players at the same rank show you what is really trusted.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'How do I write a Riot ID?',
+        answer: 'Name and tag with a # between them, such as YourName#EUW. The tag is next to your name in the Riot Client.',
+      },
+      {
+        question: 'Why is a player not found?',
+        answer: 'Usually the tag after # is missing or the server is wrong. Players with no Ranked game this set have no numbers yet.',
+      },
+    ],
+  },
+  universe: {
+    sections: [
+      {
+        heading: 'What is in the TFT Universe',
+        text: 'Browse the tacticians, arenas, booms and game modes of Teamfight Tactics. They only change how the game looks: none of them makes your units stronger.',
+      },
+    ],
+    faqHeading: 'Quick answers',
+    faq: [
+      {
+        question: 'Do tacticians help you win?',
+        answer: 'No. Tacticians, arenas and booms are cosmetic. To climb, start with the comp tier list and the item guides.',
+      },
+    ],
+  },
+};
+
+export function toolPageGuide(lang: SiteLang, key: ToolGuideKey): ToolPageGuide | null {
+  return lang === 'vi' ? VI[key] : lang === 'en' ? EN[key] : null;
+}

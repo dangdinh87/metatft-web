@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "ไต่แรงค์ TFT 19.2: วิธีเล่น Jinx, Kayle, Qiyana",
-    "description": "วิธีไต่แรงค์ TFT 19.2 ด้วยทีมระดับ S จากแมตช์แรงค์จริง: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana ตัวหลัก ไอเทม เลเวล และการแย่งตัว",
-    "coverLabel": "ไต่แรงค์ 19.2",
-    "hash": "47g6bd"
+    "title": "ไต่แรงก์ TFT 19.2: วิธีเล่น Jinx, Kayle, Qiyana",
+    "description": "วิธีไต่แรงก์ TFT 19.2 ด้วยทีมระดับ S จากแรงก์จริง: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana ทั้งตัวหลัก ไอเทม เลเวล และการแย่งแชมเปี้ยน",
+    "coverLabel": "ไต่แรงก์ 19.2",
+    "hash": "i5g3st"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Client TFT ใหม่และ macOS: เส้นทาง, การเผย Prismatic Tour และของขวัญขอบคุณ 19.1",

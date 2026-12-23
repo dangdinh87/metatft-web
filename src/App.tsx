@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { filterForRankSet, parseRankSet, rankSetOfFilter, rankSetParam } from './lib/rank-set';
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 import { AssistantDock } from './components/assistant/AssistantDock';
 import {
@@ -52,6 +52,7 @@ import { ContactPage } from './components/legal/ContactPage';
 import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
 import { ShopAccPopup, keepShopAccLastSeen, recordShopAccVisit } from './components/support/shop-acc-banner';
+import type { ToolGuideKey } from './lib/seo/tool-page-guides';
 import { SiteFooter } from './components/seo/SiteFooter';
 import { preloadQuietly } from './lib/chunk-reload';
 import type { DbSubTab } from './components/database/DatabasePage';
@@ -71,6 +72,7 @@ const loadEmblemLabPage = () => import('./components/emblem-lab/EmblemLabPage');
 const loadEntityDetailRouter = () => import('./components/details/EntityDetailRouter');
 const loadNewsListPage = () => import('./components/articles/NewsListPage');
 const loadArticleDetailPage = () => import('./components/articles/ArticleDetailPage');
+const ToolPageGuide = lazy(() => import('./components/seo/ToolPageGuide'));
 const loadSet19Page = () => import('./components/set19/Set19Page');
 const preloadNewsPages = () => {
   preloadQuietly(loadNewsListPage);
@@ -509,6 +511,21 @@ export function App() {
     offbeat: offbeatOpen,
   };
 
+  // Page switches render as a transition: React builds the next page in slices, so the tap paints at once instead of
+  // after the whole page (INP p75 23/12/2026: bottom tabs 1.9 s, nav links 0.86 s; one 1.2 s task into /bai-di at 4×
+  // CPU). The outgoing page dims meanwhile (index.css). `navCommit` changes every time, so the dim always clears.
+  const [navCommit, setNavCommit] = useState(0);
+  const navigateInTransition = useCallback((update: () => void) => {
+    document.documentElement.dataset.navPending = '';
+    startTransition(() => {
+      update();
+      setNavCommit((n) => n + 1);
+    });
+  }, []);
+  useEffect(() => {
+    delete document.documentElement.dataset.navPending;
+  }, [navCommit]);
+
   const pushAppUrl = useCallback(
     (patch: Partial<AppUrlState>, opts?: { dropParams?: string[]; state?: unknown }) => {
       setNotFound(false);
@@ -554,16 +571,18 @@ export function App() {
     (nextRoute: DetailRoute) => {
       preloadQuietly(loadEntityDetailRouter);
       pushAppUrl({ detail: nextRoute, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false }, { state: { tftDetail: true } });
-      setLegalOpen(false);
-      setFaqOpen(false);
-      setContactOpen(false);
-      setOffbeatOpen(false);
-      setNewsRoute(null);
-      setSet19Open(false);
-      setDetailRoute(nextRoute);
+      navigateInTransition(() => {
+        setLegalOpen(false);
+        setFaqOpen(false);
+        setContactOpen(false);
+        setOffbeatOpen(false);
+        setNewsRoute(null);
+        setSet19Open(false);
+        setDetailRoute(nextRoute);
+      });
       window.scrollTo({ top: 0, behavior: scrollBehavior() });
     },
-    [pushAppUrl]
+    [navigateInTransition, pushAppUrl]
   );
 
   const handleCloseDetail = useCallback(() => {
@@ -708,18 +727,20 @@ export function App() {
   const handleTabChange = useCallback(
     (nextTab: PageTab) => {
       pushAppUrl({ tab: nextTab, detail: null, hub: null, leaderboard: false, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false });
-      setLeaderboardOpen(false);
-      setLegalOpen(false);
-      setFaqOpen(false);
-      setContactOpen(false);
-      setOffbeatOpen(false);
-      setNewsRoute(null);
-      setSet19Open(false);
-      setDbHub(null);
-      setDetailRoute(null);
-      setActiveTab(nextTab);
+      navigateInTransition(() => {
+        setLeaderboardOpen(false);
+        setLegalOpen(false);
+        setFaqOpen(false);
+        setContactOpen(false);
+        setOffbeatOpen(false);
+        setNewsRoute(null);
+        setSet19Open(false);
+        setDbHub(null);
+        setDetailRoute(null);
+        setActiveTab(nextTab);
+      });
     },
-    [pushAppUrl]
+    [navigateInTransition, pushAppUrl]
   );
 
   const handlePlayersViewChange = useCallback((mode: 'profile' | 'leaderboard') => {
@@ -736,66 +757,74 @@ export function App() {
       const leaderboard = tab === 'players' && Boolean(extra?.leaderboard);
       if (leaderboard) setActivePlayer(null);
       pushAppUrl({ tab, detail: null, hub, leaderboard, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false, ...(leaderboard ? { player: null } : {}) });
-      setLeaderboardOpen(leaderboard);
+      navigateInTransition(() => {
+        setLeaderboardOpen(leaderboard);
+        setLegalOpen(false);
+        setFaqOpen(false);
+        setContactOpen(false);
+        setOffbeatOpen(false);
+        setNewsRoute(null);
+        setSet19Open(false);
+        setDbHub(hub);
+        setDetailRoute(null);
+        setActiveTab(tab);
+        setNavNonce((n) => n + 1);
+      });
+      window.scrollTo({ top: 0 });
+    },
+    [navigateInTransition, pushAppUrl]
+  );
+
+  const handleOpenNews = useCallback(() => {
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: false, news: { slug: null }, set19: false });
+    navigateInTransition(() => {
+      setLegalOpen(false);
+      setFaqOpen(false);
+      setContactOpen(false);
+      setOffbeatOpen(false);
+      setSet19Open(false);
+      setDbHub(null);
+      setDetailRoute(null);
+      setNewsRoute({ slug: null });
+      setActiveTab('comps');
+    });
+    window.scrollTo({ top: 0 });
+  }, [navigateInTransition, pushAppUrl]);
+
+  const handleOpenSet19 = useCallback(() => {
+    preloadQuietly(loadSet19Page);
+    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: true });
+    navigateInTransition(() => {
       setLegalOpen(false);
       setFaqOpen(false);
       setContactOpen(false);
       setOffbeatOpen(false);
       setNewsRoute(null);
-      setSet19Open(false);
-      setDbHub(hub);
+      setDbHub(null);
       setDetailRoute(null);
-      setActiveTab(tab);
-      setNavNonce((n) => n + 1);
-      window.scrollTo({ top: 0 });
-    },
-    [pushAppUrl]
-  );
-
-  const handleOpenNews = useCallback(() => {
-    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: false, news: { slug: null }, set19: false });
-    setLegalOpen(false);
-    setFaqOpen(false);
-    setContactOpen(false);
-    setOffbeatOpen(false);
-    setSet19Open(false);
-    setDbHub(null);
-    setDetailRoute(null);
-    setNewsRoute({ slug: null });
-    setActiveTab('comps');
+      setSet19Open(true);
+      setActiveTab('comps');
+    });
     window.scrollTo({ top: 0 });
-  }, [pushAppUrl]);
-
-  const handleOpenSet19 = useCallback(() => {
-    preloadQuietly(loadSet19Page);
-    pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: true });
-    setLegalOpen(false);
-    setFaqOpen(false);
-    setContactOpen(false);
-    setOffbeatOpen(false);
-    setNewsRoute(null);
-    setDbHub(null);
-    setDetailRoute(null);
-    setSet19Open(true);
-    setActiveTab('comps');
-    window.scrollTo({ top: 0 });
-  }, [pushAppUrl]);
+  }, [navigateInTransition, pushAppUrl]);
 
   /** /bai-di: the comps tab with only the offbeat comps (nav item "Bài Dị", the link under the tier list) */
   const handleOpenOffbeat = useCallback(() => {
     pushAppUrl({ tab: 'comps', detail: null, hub: null, legal: false, faq: false, contact: false, offbeat: true, news: null, set19: false });
-    setLegalOpen(false);
-    setFaqOpen(false);
-    setContactOpen(false);
-    setNewsRoute(null);
-    setSet19Open(false);
-    setDbHub(null);
-    setDetailRoute(null);
-    setOffbeatOpen(true);
-    setActiveTab('comps');
-    setNavNonce((n) => n + 1);
+    navigateInTransition(() => {
+      setLegalOpen(false);
+      setFaqOpen(false);
+      setContactOpen(false);
+      setNewsRoute(null);
+      setSet19Open(false);
+      setDbHub(null);
+      setDetailRoute(null);
+      setOffbeatOpen(true);
+      setActiveTab('comps');
+      setNavNonce((n) => n + 1);
+    });
     window.scrollTo({ top: 0 });
-  }, [pushAppUrl]);
+  }, [navigateInTransition, pushAppUrl]);
 
   const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
     preloadQuietly(loadTeamBuilderPage);
@@ -803,18 +832,20 @@ export function App() {
       { tab: 'builder', detail: null, legal: false, faq: false, contact: false, offbeat: false, news: null, set19: false },
       { dropParams: ['build', 'title', 'comp'] }
     );
-    setDetailRoute(null);
-    setSet19Open(false);
-    setLegalOpen(false);
-    setFaqOpen(false);
-    setContactOpen(false);
-    setOffbeatOpen(false);
-    setNewsRoute(null);
-    setBuilderUnits(units.map((u) => ({ ...u, items: [...u.items] })));
-    if (title) setBuilderTitle(title);
-    setActiveTab('builder');
+    navigateInTransition(() => {
+      setDetailRoute(null);
+      setSet19Open(false);
+      setLegalOpen(false);
+      setFaqOpen(false);
+      setContactOpen(false);
+      setOffbeatOpen(false);
+      setNewsRoute(null);
+      setBuilderUnits(units.map((u) => ({ ...u, items: [...u.items] })));
+      if (title) setBuilderTitle(title);
+      setActiveTab('builder');
+    });
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
-  }, [pushAppUrl]);
+  }, [navigateInTransition, pushAppUrl]);
 
   const handleQuickPlayerSearch = useCallback((riotId: string, profileRegion?: string) => {
     preloadQuietly(loadPlayerLookupPage);
@@ -850,6 +881,15 @@ export function App() {
         : { region: loadedRegion, riotId }
     );
   }, []);
+
+  const guideKey: ToolGuideKey | null =
+    activeTab === 'rollAcademy' || activeTab === 'tools' || activeTab === 'builder'
+      ? activeTab
+      : activeTab === 'players' && !leaderboardOpen && !activePlayer
+        ? 'players'
+        : activeTab === 'database' && dbHub === 'universe'
+          ? 'universe'
+          : null;
 
   return (
     <div className="relative isolate min-h-screen flex flex-col text-[#E4E7EC]">
@@ -991,6 +1031,11 @@ export function App() {
                 <RollAcademyPhoneGate homeHref={buildSitePath({ lang, tab: 'comps', detail: null }).pathname}>
                   <RollAcademyPage preset={readRollAcademyPreset(window.location.search)} />
                 </RollAcademyPhoneGate>
+              )}
+              {guideKey && (
+                <Suspense fallback={null}>
+                  <ToolPageGuide page={guideKey} />
+                </Suspense>
               )}
             </motion.div>
           )}

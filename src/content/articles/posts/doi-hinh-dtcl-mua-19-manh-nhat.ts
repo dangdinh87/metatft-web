@@ -4,24 +4,24 @@
 // that time. No sample sizes (docs/articles-guide.md). Refresh the numbers with each patch and bump updatedAt; the
 // live list is always at /. Previous version (19.1, 08/12) is in git history.
 export default `
-Bản **19.2** ra ngày 16/12 và đã có thêm một lần chỉnh giữa phiên bản ngày 18/12, nên bảng đội hình hôm nay khác hẳn thời 19.1. Bài này gom những đội hình mạnh nhất ĐTCL 19.2 tính từ trận Xếp hạng thật của người chơi từ **Vàng đến Thách Đấu** trên mọi máy chủ, lấy qua Riot Games API. Số liệu chốt lúc **15:32 ngày 22/12/2026**. Bài tập trung vào cách chơi để leo rank; meta đổi hằng ngày nên bảng [đội hình ĐTCL mạnh nhất hôm nay](/) ở trang chủ mới là số mới nhất.
+Bản **19.2** ra ngày 16/12 và đã có thêm một lần chỉnh giữa phiên bản ngày 18/12, nên bảng đội hình hôm nay khác hẳn thời 19.1. Bài này gom những đội hình mạnh nhất ĐTCL 19.2 tính từ trận Xếp hạng thật của người chơi từ **Vàng đến Thách Đấu** trên mọi máy chủ. Số liệu chốt lúc **15:32 ngày 22/12/2026**. Bài tập trung vào cách chơi để leo rank; meta đổi hằng ngày nên bảng [đội hình ĐTCL mạnh nhất hôm nay](/) ở trang chủ mới là số mới nhất.
 
 ## Điểm chính
 
-1. **Ionic Spark Jazz Jinx**: hạng S, hạng trung bình 4.02 và Top 4 59.4%, đứng đầu bảng 19.2.
-2. **Pentakill Kayle** và **Ngoại Đạo Qiyana**: cùng hạng S, cùng hạng trung bình 4.16 và Top 4 57.5%, nhưng một bên Fast 8, một bên roll ở cấp 6.
+1. **Ionic Spark Jazz Jinx**: bậc S, hạng trung bình 4.02 và Top 4 59.4%, đứng đầu bảng 19.2.
+2. **Pentakill Kayle** và **Ngoại Đạo Qiyana**: cùng bậc S, cùng hạng trung bình 4.16 và Top 4 57.5%, nhưng một bên Fast 8, một bên roll ở cấp 6.
 3. **Cổ Phong Xayah**: tỉ lệ về nhất cao nhất top 10 (19.4%), đổi lại phải chạm cấp 9 và độ khó cao.
-4. **Illbeats Draven** và **Vệ Sĩ Jax**: dễ chơi nhất nhóm hạng A, nhưng bị tranh tướng là tụt hạng rất mạnh.
+4. **Illbeats Draven** và **Vệ Sĩ Jax**: dễ chơi nhất nhóm bậc A, nhưng bị tranh tướng là tụt hạng rất mạnh.
 
 ## Thay đổi gì từ 19.1 sang 19.2
 
-Bản 19.2 giảm sức mạnh Gragas, Jax, Seraphine và Akali K/DA, tăng sát thương tướng 5 vàng 3 sao, đồng thời buff Pháp Sư, Heartsteel, True Damage và làm lại Jazz. Ngày 18/12 Riot giảm thêm Annie và Jax. Kết quả dễ thấy nhất trên bảng: Pentakill Kayle và Cổ Điển Jhin, hai đội đứng đầu bài 19.1, giờ ở hạng S và A, còn Jinx đi cùng Jazz vươn lên đầu. Chi tiết từng dòng chỉnh có trong bài [bản cập nhật ĐTCL 19.2](/news/ban-cap-nhat-dtcl-19-2) và [cập nhật ngày 18/12](/news/ban-cap-nhat-dtcl-19-2-ngay-18-12).
+Bản 19.2 giảm sức mạnh Gragas, Jax, Seraphine và Akali K/DA, tăng sát thương tướng 5 vàng 3 sao, đồng thời buff Pháp Sư, Heartsteel, True Damage và làm lại Jazz. Ngày 18/12 Riot giảm thêm Annie và Jax. Kết quả dễ thấy nhất trên bảng: Pentakill Kayle và Cổ Điển Jhin, hai đội đứng đầu bài 19.1, giờ ở bậc S và A, còn Jinx đi cùng Jazz vươn lên đầu. Chi tiết từng dòng chỉnh có trong bài [bản cập nhật ĐTCL 19.2](/news/ban-cap-nhat-dtcl-19-2) và [cập nhật ngày 18/12](/news/ban-cap-nhat-dtcl-19-2-ngay-18-12).
 
 ## Bảng xếp hạng đội hình ĐTCL 19.2
 
 Hạng trung bình càng thấp càng tốt (1 là về nhất). Top 4 là tỉ lệ vào nửa trên bảng, tức là được cộng điểm rank.
 
-| Đội hình | Hạng | Hạng TB | Top 4 | Top 1 | Lối chơi |
+| Đội hình | Bậc | Hạng TB | Top 4 | Top 1 | Lối chơi |
 | --- | --- | --- | --- | --- | --- |
 | [Ionic Spark Jazz Jinx](/comps/s19-ionicspark19-jazz19-jinx19) | S | 4.02 | 59.4% | 15.8% | Fast 8 |
 | [Pentakill Kayle](/comps/s19-pentakill19-demonvision19-kayle19) | S | 4.16 | 57.5% | 11.1% | Fast 8 |
@@ -49,7 +49,7 @@ Hôm nay không có đội nào mang nhãn S+: nhãn này chỉ dành cho đội
 - **Mảnh đồ nên giữ**: Cung Gỗ, Gậy Quá Khổ, Găng Đấu Tập.
 - **Lõi hay chọn**: Túi Đồ Cỡ Đại, Tận Hưởng Nào, Xúc Xắc Hoành Tráng.
 
-Khoảng một phần ba số ván có người thứ hai cũng chơi đội này. Khi bị tranh, hạng trung bình tụt từ 3.94 xuống 4.36, nên thấy sảnh đã có người gom Jinx thì cân nhắc bản [Ionic Spark Jinx Aurora](/comps/s19-ionicspark19-jinx19-aurora19): số kém hơn (hạng B) nhưng chỉ khoảng 1/10 số ván bị tranh.
+Khoảng một phần ba số ván có người thứ hai cũng chơi đội này. Khi bị tranh, hạng trung bình tụt từ 3.94 xuống 4.36, nên thấy sảnh đã có người gom Jinx thì cân nhắc bản [Ionic Spark Jinx Aurora](/comps/s19-ionicspark19-jinx19-aurora19): số kém hơn (bậc B) nhưng chỉ khoảng 1/10 số ván bị tranh.
 
 ### 2. Pentakill Kayle (S, Fast 8)
 
@@ -73,7 +73,7 @@ Vẫn là [Pentakill](/traits/pentakill) cộng [Rock](/traits/rock) như 19.1, 
 - **Đầu trận**: Qiyana, Taric. Có Graves 2 sao thì nên theo.
 - **Mảnh đồ nên giữ**: Găng Đấu Tập, Đai Khổng Lồ, Nước Mắt Nữ Thần.
 
-Gragas bị giảm ở 19.2 nhưng đội vẫn giữ hạng S. Bị tranh thì hạng trung bình tụt từ 3.97 xuống 4.56, mức tụt lớn nhất trong ba đội S đầu.
+Gragas bị giảm ở 19.2 nhưng đội vẫn giữ bậc S. Bị tranh thì hạng trung bình tụt từ 3.97 xuống 4.56, mức tụt lớn nhất trong ba đội S đầu.
 
 ### 4. Cổ Phong Xayah (S, Fast 9)
 
@@ -92,13 +92,13 @@ Gragas bị giảm ở 19.2 nhưng đội vẫn giữ hạng S. Bị tranh thì 
 
 ### 6. Vệ Sĩ Jax (A, Slow Roll 6)
 
-Cũng dễ chơi: roll ở cấp 6 cho [Jax](/champions/jax), [Nasus](/champions/nasus) và [Seraphine](/champions/seraphine) lên 3 sao. Jax cầm Quyền Năng Khổng Lồ, Ngọn Giáo Shojin, Huyết Kiếm. Tộc hệ: [Vệ Sĩ](/traits/bodyguard). Jax đã bị giảm hai lần trong 19.2 (16/12 và 18/12) mà đội vẫn ở hạng A nhờ tỉ lệ về nhất 16.7%. Giống Draven, đội này rất sợ bị tranh: 5.25 khi bị tranh so với 4.32 khi chơi một mình.
+Cũng dễ chơi: roll ở cấp 6 cho [Jax](/champions/jax), [Nasus](/champions/nasus) và [Seraphine](/champions/seraphine) lên 3 sao. Jax cầm Quyền Năng Khổng Lồ, Ngọn Giáo Shojin, Huyết Kiếm. Tộc hệ: [Vệ Sĩ](/traits/bodyguard). Jax đã bị giảm hai lần trong 19.2 (16/12 và 18/12) mà đội vẫn ở bậc A nhờ tỉ lệ về nhất 16.7%. Giống Draven, đội này rất sợ bị tranh: 5.25 khi bị tranh so với 4.32 khi chơi một mình.
 
 ## Đội hình cho người mới
 
 - **Illbeats Draven** và **Vệ Sĩ Jax**: độ khó Dễ, mục tiêu rõ (dừng một cấp, roll tướng rẻ lên 3 sao). Hợp nhất khi sảnh không ai giữ cùng tướng.
-- **Ngoại Đạo Qiyana**: độ khó trung bình nhưng là đội hạng S duy nhất không cần lên cấp 8, 9 sớm.
-- **Beach Pop Ashe**: hạng B nhưng gần như không bị tranh, roll ở cấp 6 cho [Ashe](/champions/ashe), Annie và Lulu 3 sao. Tộc hệ: [Beach Pop](/traits/beach-pop).
+- **Ngoại Đạo Qiyana**: độ khó trung bình nhưng là đội bậc S duy nhất không cần lên cấp 8, 9 sớm.
+- **Beach Pop Ashe**: bậc B nhưng gần như không bị tranh, roll ở cấp 6 cho [Ashe](/champions/ashe), Annie và Lulu 3 sao. Tộc hệ: [Beach Pop](/traits/beach-pop).
 
 ## Chọn đội hình nào để leo rank
 
@@ -113,11 +113,11 @@ Muốn tự ghép thử đội hình, hãy dùng [xếp đội hình](/team-buil
 
 **Đội hình nào mạnh nhất ĐTCL 19.2?** Lúc 15:32 ngày 22/12/2026, Ionic Spark Jazz Jinx đứng đầu với hạng trung bình 4.02 và Top 4 59.4%. Ngay sau là Pentakill Kayle và Ngoại Đạo Qiyana (cùng 4.16). Bảng ở [trang chủ](/) luôn có số mới nhất.
 
-**Số liệu trong bài lấy từ đâu?** Từ trận Xếp hạng của mùa hiện tại, người chơi từ Vàng đến Thách Đấu trên mọi máy chủ, lấy qua Riot Games API rồi tổng hợp trên MetaTFT.cc. Trận Thường và Siêu Tốc không được tính. Cách tính có ở [câu hỏi thường gặp](/faq).
+**Số liệu trong bài lấy từ đâu?** Từ trận Xếp hạng của mùa hiện tại, người chơi từ Vàng đến Thách Đấu trên mọi máy chủ, tổng hợp trên MetaTFT.cc. Trận Thường và Siêu Tốc không được tính. Cách tính có ở [câu hỏi thường gặp](/faq).
 
 **Bị tranh tướng thì có nên bỏ đội không?** Tuỳ đội. Với Draven và Jax, bị tranh làm hạng trung bình tụt gần một bậc, nên đổi hướng sớm là đúng. Với Jinx và Kayle, mức tụt nhỏ hơn (khoảng 0.4 hạng), vẫn chơi được nếu bạn có đồ và tướng tốt.
 
-**Người mới nên chơi đội nào?** Illbeats Draven hoặc Vệ Sĩ Jax (độ khó Dễ), hoặc Ngoại Đạo Qiyana nếu muốn một đội hạng S mà không phải lên cấp cao sớm.
+**Người mới nên chơi đội nào?** Illbeats Draven hoặc Vệ Sĩ Jax (độ khó Dễ), hoặc Ngoại Đạo Qiyana nếu muốn một đội bậc S mà không phải lên cấp cao sớm.
 
 **Bao lâu bài này được cập nhật?** Bài được viết lại theo mỗi bản cập nhật lớn. Giữa hai lần viết, [bảng đội hình](/) vẫn tự cập nhật liên tục.
 `;

@@ -296,7 +296,7 @@
         "TFT_Item_RedBuff",
         "TFT_Item_FrozenHeart"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - 1 Giáp Lưới được trang bị cho Thuật Sư hoặc Xạ Thủ",
+      "unlockCondition": "Từ cấp 7: 1 Giáp Lưới được trang bị cho Thuật Sư hoặc Xạ Thủ",
       "unlockConditionEn": "Req. Lvl 7 - A Chain Vest equipped to a Caster or Marksman"
     },
     {
@@ -357,7 +357,7 @@
         "TFT_Item_StatikkShiv",
         "TFT_Item_Leviathan"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - 4 tướng Heartsteel hoặc Phi Thường khác nhau",
+      "unlockCondition": "Từ cấp 7: 4 tướng Heartsteel hoặc Phi Thường khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 4 unique Heartsteel or Prodigy champions"
     },
     {
@@ -1737,7 +1737,7 @@
         "TFT_Item_StatikkShiv",
         "TFT_Item_Leviathan"
       ],
-      "unlockCondition": "Kiếm 25 lợi tức trong khi triển khai Xayah",
+      "unlockCondition": "Kiếm 25 lợi tức khi có Xayah trên sân",
       "unlockConditionEn": "Earn 25 interest while fielding Xayah"
     },
     {
@@ -1912,7 +1912,7 @@
         "TFT_Item_PowerGauntlet",
         "TFT_Item_RapidFireCannon"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - 3 trang bị trên 1 tướng Ionic Spark hoặc Hitmaker",
+      "unlockCondition": "Từ cấp 7: 3 trang bị trên 1 tướng Ionic Spark hoặc Hitmaker",
       "unlockConditionEn": "Req. Lvl 7 - 3 items on an Ionic Spark or Hitmaker champion"
     },
     {
@@ -2199,7 +2199,7 @@
         "TFT_Item_JeweledGauntlet",
         "TFT_Item_MadredsBloodrazor"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - 4 tướng Pentakill hoặc Tốc Kích khác nhau",
+      "unlockCondition": "Từ cấp 7: 4 tướng Pentakill hoặc Tốc Kích khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 4 unique Pentakill or Swiftstriker champions"
     },
     {
@@ -2429,7 +2429,7 @@
         "TFT_Item_GuardianAngel",
         "TFT_Item_LastWhisper"
       ],
-      "unlockCondition": "Gây 40 sát thương lên người chơi khi triển khai Xayah",
+      "unlockCondition": "Gây 40 sát thương lên người chơi khi có Xayah trên sân",
       "unlockConditionEn": "Deal 40 player damage while fielding Xayah"
     },
     {
@@ -3353,7 +3353,7 @@
         "TFT_Item_GuardianAngel",
         "TFT_Item_LastWhisper"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - Có 85 Vàng trở lên khi kết thúc giao tranh",
+      "unlockCondition": "Từ cấp 7: có 85 Vàng trở lên khi kết thúc giao tranh",
       "unlockConditionEn": "Req. Lvl 7 - Have 85 or more gold at the end of combat"
     },
     {
@@ -3988,7 +3988,7 @@
         "TFT_Item_RapidFireCannon",
         "TFT_Item_GuinsoosRageblade"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 9 - Kích hoạt 9 tộc/hệ không phải duy nhất trở lên",
+      "unlockCondition": "Từ cấp 9: kích hoạt 9 tộc/hệ không phải duy nhất trở lên",
       "unlockConditionEn": "Req. Lvl 9 - Activate 9 or more non-unique traits"
     },
     {
@@ -4047,7 +4047,7 @@
         "TFT_Item_PowerGauntlet",
         "TFT_Item_GuinsoosRageblade"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 10 - Tướng Collab được truyền cảm hứng 20 lần trong giao tranh người chơi",
+      "unlockCondition": "Từ cấp 10: tướng Collab được truyền cảm hứng 20 lần trong giao tranh người chơi",
       "unlockConditionEn": "Req. Lvl 10 - Collab champions are inspired 20 times during player combat"
     },
     {
@@ -4688,7 +4688,7 @@
         "TFT_Item_PowerGauntlet",
         "TFT_Item_RapidFireCannon"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - 5 cấp sao tướng Rock hoặc Xạ Thuật Sư khác nhau",
+      "unlockCondition": "Từ cấp 7: 5 cấp sao tướng Rock hoặc Xạ Thuật Sư khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 5 unique star levels of Rock or Trickshot"
     },
     {
@@ -4863,7 +4863,7 @@
         "TFT_Item_RabadonsDeathcap",
         "TFT_Item_Bloodthirster"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 8 - Chỉ có 1 tướng ở 2 hàng trên của bàn đấu",
+      "unlockCondition": "Từ cấp 8: chỉ có 1 tướng ở 2 hàng trên của bàn đấu",
       "unlockConditionEn": "Req. Lvl 8 - Only 1 champion in the 2 front rows of the battlefield"
     },
     {
@@ -5036,7 +5036,7 @@
         "TFT_Item_GuardianAngel",
         "TFT_Item_LastWhisper"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - 6 cấp sao tướng True Damage hoặc Đồ Tể khác nhau",
+      "unlockCondition": "Từ cấp 7: 6 cấp sao tướng True Damage hoặc Đồ Tể khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 6 unique star levels of True Damage or Slayer champions"
     },
     {
@@ -5323,7 +5323,7 @@
         "TFT_Item_RedBuff",
         "TFT_Item_FrozenHeart"
       ],
-      "unlockCondition": "Yêu Cầu Cấp 7 - 5 tướng Beach Pop hoặc Dũng Sĩ khác nhau",
+      "unlockCondition": "Từ cấp 7: 5 tướng Beach Pop hoặc Dũng Sĩ khác nhau",
       "unlockConditionEn": "Req. Lvl 7 - 5 unique Beach Pop or Juggernaut champions"
     },
     {
@@ -7863,7 +7863,7 @@
     },
     {
       "apiName": "DA_IllBeats19_Emblem",
-      "name": "Ấn IllBeats",
+      "name": "Ấn Illbeats",
       "nameEn": "IllBeats Emblem",
       "desc": "Chủ sở hữu nhận thêm tộc/hệ Illbeats.",
       "descEn": "The holder gains the IllBeats trait.",

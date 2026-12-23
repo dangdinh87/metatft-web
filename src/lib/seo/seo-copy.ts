@@ -329,18 +329,18 @@ const vi: SeoCopy = {
     tools: 'Công cụ ĐTCL: tính xác suất roll, phân tích lõi',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Top đội hình ĐTCL Mùa ${set} mạnh nhất hôm nay (${patch}), cập nhật mỗi ngày: hạng trung bình, tỉ lệ Top 4, cách lên đồ chuẩn, Lõi Công Nghệ và tộc hệ của từng đội hình.`,
+    comps: `Top đội hình ĐTCL Mùa ${set} mạnh nhất hôm nay (${patch}), cập nhật mỗi ngày: hạng trung bình, tỉ lệ Top 4, cách lên đồ chuẩn, Lõi Nâng Cấp và tộc hệ của từng đội hình.`,
     explorer: `Thống kê tướng, trang bị và tộc hệ ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank. Có mô tả đầy đủ các lõi nâng cấp.`,
     builder: 'Công cụ xếp đội hình ĐTCL trực quan: kéo thả tướng lên bàn cờ, xem tộc hệ kích hoạt, ghép trang bị và chia sẻ đội hình bằng một đường link.',
     players: 'Tra cứu hồ sơ kỳ thủ ĐTCL theo Riot ID: rank, lịch sử 20 trận gần nhất, đội hình hay chơi và phân tích điểm yếu.',
-    database: `Toàn bộ dữ liệu ĐTCL Mùa ${set}: ${champCount} tướng, ${traitCount} tộc hệ, bảng ghép trang bị và Lõi Công Nghệ.`,
+    database: `Toàn bộ dữ liệu ĐTCL Mùa ${set}: ${champCount} tướng, ${traitCount} tộc hệ, bảng ghép trang bị và Lõi Nâng Cấp.`,
     tools: 'Công cụ cho kỳ thủ ĐTCL: tính xác suất ra tướng khi roll, phân tích vị trí và gợi ý lõi nâng cấp.',
   }),
   sectionsLabel: 'Mục',
   notFound: 'Không tìm thấy trang',
   compsH1: ({ patch }) => `Đội hình mạnh nhất ĐTCL ${patch}`,
   compTierList: 'Bảng xếp hạng đội hình',
-  tier: 'Hạng',
+  tier: 'Bậc',
   champions: 'Tướng',
   traits: 'Tộc / Hệ',
   craftableItems: 'Trang bị ghép',
@@ -348,9 +348,13 @@ const vi: SeoCopy = {
   // "đội hình <tướng> tft 19": both names of the game + the patch, like the sites ranking above (13/12/2026)
   unitTitle: (n, { patch }) => `Đội Hình ${n} ĐTCL TFT ${patch}: Lên Đồ Chuẩn`,
   unitUnlockTitle: (n, { patch }) => `${n} ĐTCL TFT ${patch}: Cách Mở Khóa, Đội Hình, Lên Đồ`,
-  unitUnlockLead: (n, cond) => `Cách mở khóa ${n}: ${cond.replace(/\.$/, '')}.`,
+  unitUnlockLead: (n, cond) => {
+    // "Từ cấp 7: có 85 Vàng…" → "Cách mở khóa Pyke (từ cấp 7): có 85 Vàng…"
+    const [, level, rest] = /^Từ cấp (\d+): (.*)$/s.exec(cond) ?? [];
+    return `Cách mở khóa ${n}${level ? ` (từ cấp ${level})` : ''}: ${(rest ?? cond).replace(/\.$/, '')}.`;
+  },
   howToUnlock: 'Cách mở khóa',
-  compStatsNote: (tier, avg, top4) => `Hạng ${tier} · hạng TB ${avg.toFixed(2)} · Top 4 ${top4.toFixed(1)}%`,
+  compStatsNote: (tier, avg, top4) => `Bậc ${tier} · hạng TB ${avg.toFixed(2)} · Top 4 ${top4.toFixed(1)}%`,
   unitH1: (n, { set }) => `${n} ĐTCL Mùa ${set}: đội hình, lên đồ`,
   unitIntro: (n, cost, tr, { set }) => `${n} là tướng ${cost} vàng trong ĐTCL Mùa ${set}${tr.length ? `, thuộc tộc hệ ${list(tr)}` : ''}.`,
   recommendedItems: 'Trang bị đề xuất',
@@ -374,12 +378,12 @@ const vi: SeoCopy = {
   // No promise of comps: most augment pages have none (audit P2-15); the page lists them when it does
   augmentDescTail: 'Xem hiệu ứng đầy đủ và bậc của lõi này trong ĐTCL.',
   itemDescTail: 'Xem công thức, công dụng và tướng nên cầm món này trong ĐTCL.',
-  augmentH1: (n) => `${n} – Lõi Công Nghệ ĐTCL`,
+  augmentH1: (n) => `${n} – Lõi Nâng Cấp ĐTCL`,
   compTitle: (n, { set }) => `Đội Hình ${n} ĐTCL Mùa ${set}: Cách Chơi & Lên Đồ`,
   compDescLead: (n, { patch }) => `Đội hình ${n} ĐTCL ${patch}`,
   unitCompsLead: (n, xs, { patch }) => `Đội hình ${n} mạnh nhất ĐTCL ${patch}: ${list(xs)}.`,
   compH1: (n, { patch }) => `Đội hình ${n} – ĐTCL ${patch}`,
-  compStatLine: (t, a, f, w, s) => `Hạng ${t} · hạng trung bình ${a} · Top 4 ${f}% · Top 1 ${w}%${s ? ` (${s})` : ''}.`,
+  compStatLine: (t, a, f, w, s) => `Bậc ${t} · hạng trung bình ${a} · Top 4 ${f}% · Top 1 ${w}%${s ? ` (${s})` : ''}.`,
   carriesText: (xs) => ` Chủ lực: ${list(xs)}.`,
   champsAndItems: 'Tướng & trang bị',
   howToPlay: 'Cách chơi',
@@ -389,7 +393,7 @@ const vi: SeoCopy = {
     early: 'Tướng đầu trận',
     when: 'Nên theo khi có',
     carousel: 'Mảnh đồ nên giữ',
-    augments: 'Lõi Công Nghệ nên chọn',
+    augments: 'Lõi Nâng Cấp nên chọn',
     contest: (r, t, a) =>
       `Trong ${r}% số ván, sảnh có thêm người chơi cùng đội hình: lúc đó hạng trung bình ${t}, còn khi chơi một mình là ${a}.`,
   },
@@ -1020,7 +1024,7 @@ export const HUB_COPY: Record<SiteLang, (c: SeoCopyContext) => Record<HubKey, Hu
     champions: { title: `Tướng ĐTCL Mùa ${set} (${patch}): ${champCount} Tướng, Tộc Hệ & Đồ Chuẩn`, h1: `Danh sách tướng ĐTCL Mùa ${set}`, description: `Toàn bộ ${champCount} tướng Đấu Trường Chân Lý Mùa ${set} theo giá vàng: tộc hệ, kỹ năng, trang bị chuẩn và đội hình mạnh nhất cho từng tướng.` },
     items: { title: `Bảng Ghép Đồ ĐTCL Mùa ${set} (${patch}): Công Thức Trang Bị`, h1: `Bảng ghép đồ ĐTCL Mùa ${set}`, description: `Công thức ghép trang bị ĐTCL Mùa ${set}: mảnh đồ nào ghép ra trang bị nào, công dụng từng món và tướng nên cầm, cập nhật bản ${patch}.` },
     traits: { title: `Tộc Hệ ĐTCL Mùa ${set} (${patch}): Mốc Kích Hoạt & Tướng`, h1: `Tộc hệ ĐTCL Mùa ${set}`, description: `Tất cả ${traitCount} tộc hệ ĐTCL Mùa ${set}: mốc kích hoạt, hiệu ứng và danh sách tướng của từng tộc/hệ, bản ${patch}.` },
-    augments: { title: `Lõi Nâng Cấp ĐTCL Mùa ${set} (${patch}): Bạc, Vàng, Kim Cương`, h1: `Lõi Nâng Cấp (Lõi Công Nghệ) ĐTCL Mùa ${set}`, description: `Danh sách Lõi Công Nghệ (lõi nâng cấp) ĐTCL Mùa ${set} theo bậc Bạc, Vàng, Kim Cương kèm hiệu ứng, cập nhật bản ${patch}.` },
+    augments: { title: `Lõi Nâng Cấp ĐTCL Mùa ${set} (${patch}): Bạc, Vàng, Kim Cương`, h1: `Lõi Nâng Cấp ĐTCL Mùa ${set}`, description: `Danh sách Lõi Nâng Cấp ĐTCL Mùa ${set} theo bậc Bạc, Vàng, Kim Cương kèm hiệu ứng, cập nhật bản ${patch}.` },
     universe: { title: `Vũ Trụ ĐTCL: Linh Thú, Tí Nị, Sân Đấu & Chưởng Lực`, h1: `Vũ trụ ĐTCL`, description: `Toàn bộ Linh Thú, Tí Nị, Sân Đấu và Chưởng Lực ĐTCL theo bậc Tiêu Chuẩn, Huyền Thoại, Thần Thoại, Hàng Hiệu, mới nhất đứng đầu, kèm các chế độ chơi.` },
   }),
   en: ({ set, patch, champCount, traitCount }) => ({

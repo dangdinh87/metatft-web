@@ -40,6 +40,9 @@ import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-mark
 import { articleEntityIcon } from '../articles/article-entity-icon';
 import { localizeArticleHref, localizeArticleSources } from '../articles/article-sources-locale';
 import { articlesInLang, midpatchUpdatedOn } from '../articles/midpatch-addendum-merge';
+import { toolPageGuide, type ToolGuideKey } from './tool-page-guides';
+import { getEmblemRules } from '../emblem-lab/emblem-rules';
+import { findEmblemComps } from '../emblem-lab/emblem-finder';
 import { SET19_ARTICLE_SLUG, SET19_KEY_ART } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
 import { hasObservedSample } from '../observed-stats';
@@ -699,7 +702,7 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
     const n = compName(lang, best);
     parts.push(
       vi
-        ? `Đội hình mạnh nhất ĐTCL ${PATCH} lúc này là ${n} (hạng ${best.tier}): hạng trung bình ${best.avgPlace.toFixed(2)}, Top 4 ${best.top4Rate.toFixed(1)}%, Top 1 ${best.winRate.toFixed(1)}%.`
+        ? `Đội hình mạnh nhất ĐTCL ${PATCH} lúc này là ${n} (bậc ${best.tier}): hạng trung bình ${best.avgPlace.toFixed(2)}, Top 4 ${best.top4Rate.toFixed(1)}%, Top 1 ${best.winRate.toFixed(1)}%.`
         : `The strongest TFT comp in patch ${PATCH} right now is ${n} (tier ${best.tier}): average placement ${best.avgPlace.toFixed(2)}, top 4 ${best.top4Rate.toFixed(1)}%, win ${best.winRate.toFixed(1)}%.`
     );
   }
@@ -713,8 +716,8 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
   }
   parts.push(
     vi
-      ? `Số liệu tính từ trận Xếp hạng từ Vàng đến Thách Đấu (mức mặc định của bảng) lấy qua Riot Games API, thêm trận mới mỗi ${CRAWL_INTERVAL_MINUTES} phút${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Hạng đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
-      : `Numbers come from ranked games from Gold to Challenger (the tier list default) via the Riot Games API, with new games fetched every ${CRAWL_INTERVAL_MINUTES} minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
+      ? `Số liệu tính từ trận Xếp hạng từ Vàng đến Thách Đấu (mức mặc định của bảng), thêm trận mới mỗi ${CRAWL_INTERVAL_MINUTES} phút${time ? `; cập nhật lần cuối ${time} (giờ Việt Nam)` : ''}. Bậc đội hình dựa trên hạng trung bình có hiệu chỉnh theo số trận.`
+      : `Numbers come from ranked games from Gold to Challenger (the tier list default), with new games fetched every ${CRAWL_INTERVAL_MINUTES} minutes${time ? `; last update ${time} (Vietnam time)` : ''}. Tiers use average placement adjusted for sample size.`
   );
   // The PBE preview has no ranked sample: matchesSampled is 0 there, so the sentence is left out
   const sample = sampleSentence(lang, sync?.matchesSampled, sync?.windowDays, sync?.region, sync?.weightedWindow);
@@ -730,6 +733,13 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
     para(parts.join(' ')) +
     `<p class="mt-2 text-[13px]">${links.map(([href, text]) => link(href, text)).join(' · ')}</p>`
   );
+}
+
+/** The visible guide of a tool page (ToolPageGuide shows the same text); '' outside vi/en */
+function toolGuideHtml(lang: SiteLang, key: ToolGuideKey): string {
+  const guide = toolPageGuide(lang, key);
+  if (!guide) return '';
+  return guide.sections.map((s) => section(s.heading, para(s.text))).join('') + faqHtml(guide.faq, guide.faqHeading);
 }
 
 function buildTabPage(
@@ -749,12 +759,13 @@ function buildTabPage(
   }
   if (tab === 'rollAcademy') {
     const copy = ROLL_ACADEMY_SEO[lang];
-    return { ...copy, body: para(copy.description), extraJsonLd: [webApplicationJsonLd(lang, origin, tab, copy.h1, copy.description)] };
+    return { ...copy, body: para(copy.description) + toolGuideHtml(lang, 'rollAcademy'), extraJsonLd: [webApplicationJsonLd(lang, origin, tab, copy.h1, copy.description)] };
   }
   const copy = copyOf(lang);
   const title = copy.tabTitle(COPY_CTX)[tab];
   const desc = copy.tabDesc(COPY_CTX)[tab];
   const base: PageParts = { title, description: desc, h1: title, body: para(desc) };
+  if (tab === 'builder' || tab === 'tools' || tab === 'players') base.body += toolGuideHtml(lang, tab);
   if (tab === 'builder' || tab === 'tools') base.extraJsonLd = [webApplicationJsonLd(lang, origin, tab, title, desc)];
 
   if (tab === 'comps') {
@@ -940,7 +951,19 @@ function buildItemPage(
       .sort((a, b) => b.cost - a.cost)
       .slice(0, 12)
       .map((c) => ({ ...champLink(lang, c.apiName)!, note: copy.gold(c.cost) }));
-    const compUses = sortComps(comps)
+    // An emblem is rarely in a comp's listed build: its comps are Emblem Lab's answer for it (the same rows, order and
+    // holder), so this page, the tool and the tier list never disagree
+    const emblemRules = it.category === 'emblem' ? getEmblemRules(tftData.setNumber) : null;
+    const emblemUses = (emblemRules ? findEmblemComps(comps, emblemRules, [it.apiName]).rows : []).slice(0, 8).map((row) => {
+      const holder = row.fits[0]?.holderId ? champById.get(row.fits[0].holderId) : undefined;
+      const share = row.fits[0]?.share;
+      return {
+        href: pathFor(lang, 'comps', { kind: 'comp', id: row.comp.id }),
+        text: compName(lang, row.comp),
+        note: [holder ? guide.heldBy(loc(lang, holder)) : '', share ? `${Math.round(share * 100)}%` : ''].filter(Boolean).join(' · '),
+      };
+    });
+    const compUses = emblemUses.length ? emblemUses : sortComps(comps)
       .flatMap((m) => {
         const holder = m.units.find((u) => u.items?.includes(it.apiName));
         const champ = holder ? champById.get(holder.champId) : undefined;
@@ -1224,6 +1247,7 @@ function buildHubPage(lang: SiteLang, hub: EntityHub): PageParts {
   const copy = copyOf(lang);
   const hc = HUB_COPY[lang](COPY_CTX)[hub];
   let body = para(hc.description);
+  if (hub === 'universe') body += toolGuideHtml(lang, 'universe');
 
   if (hub === 'champions') {
     for (const cost of [...new Set(playableChampions.map((c) => c.cost))].sort((a, b) => a - b)) {

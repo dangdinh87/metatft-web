@@ -27,6 +27,12 @@ export function streakGoldFor(streak: number, rules: Pick<AcademyRules, 'economy
   return gold;
 }
 
+/**
+ * Latest patch whose notes were checked against these rules: 19.2 (16/12 and 18/12/2026) leaves shop odds, XP per
+ * level, reroll cost and pool sizes alone. `rules.patch` stays 19.1: it keys the reviewed item art and replays.
+ */
+export const SET19_RULES_REVIEWED_PATCH = '19.2';
+
 // Prior-set numbers are a reproducible training configuration pending a complete Set 19 source.
 // Each row and its source are catalogued in docs/ai/roll-academy/SIMULATION_RULES.md.
 export const SET19_ACADEMY_RULES: AcademyRules = {

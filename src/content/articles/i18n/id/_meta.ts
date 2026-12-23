@@ -34,9 +34,9 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
     "title": "Naik rank TFT 19.2: cara bermain Jinx, Kayle, Qiyana",
-    "description": "Cara naik rank TFT 19.2 dengan comp tier S dari match ranked asli: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana. Carry, item, level up, rebutan champion.",
+    "description": "Cara naik rank TFT 19.2 dengan comp tier S dari match ranked nyata: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana. Carry, item, level up, rebutan champion.",
     "coverLabel": "Naik rank 19.2",
-    "hash": "47g6bd"
+    "hash": "i5g3st"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Client TFT baru dan macOS: peta jalan, pratinjau Set 19, dan hadiah apresiasi 19.1",

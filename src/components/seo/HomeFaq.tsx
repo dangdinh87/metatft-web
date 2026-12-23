@@ -75,7 +75,7 @@ export const FaqPage: React.FC<{ region: StatsRegion }> = ({ region }) => {
             )
           : tx(
               'Answers use the latest ranked data and refresh with every sync.',
-              'Câu trả lời dùng số liệu xếp hạng mới nhất và tự cập nhật sau mỗi lần đồng bộ.'
+              'Câu trả lời dùng số liệu xếp hạng mới nhất và được cập nhật liên tục.'
             )}
       </p>
       {faq?.length ? (

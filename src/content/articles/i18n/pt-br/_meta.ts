@@ -33,10 +33,10 @@ const META: Record<string, LocalizedArticleMeta> = {
     "hash": "16hlamz"
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
-    "title": "Subindo de rank no TFT 19.2: como jogar de Jinx, Kayle e Qiyana",
-    "description": "Como subir de rank no TFT 19.2 com as comps de rank S de partidas ranqueadas reais: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana. Carry, itens, level up, disputa.",
+    "title": "Subindo de rank no TFT 19.2: como jogar com Jinx, Kayle e Qiyana",
+    "description": "Suba de rank no TFT 19.2 com comps tier S de partidas ranqueadas: Ionic Spark Jazz Jinx, Pentakill Kayle, Renegade Qiyana. Carry, itens, level, contestas.",
     "coverLabel": "Subindo de rank 19.2",
-    "hash": "47g6bd"
+    "hash": "i5g3st"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "Novo cliente de TFT e macOS: roadmap, prévia do Set 19 e recompensas 19.1",

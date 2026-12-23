@@ -347,7 +347,7 @@ export const AugmentDetailPage: React.FC<DetailPageCommonProps> = ({
         </button>
         <div className="py-6 text-center text-[13px] font-semibold text-[#F3F4F6]">
           <Mascot size={64} mood="surprised" className="mx-auto mb-3" />
-          {tx('Augment not found in Set {set}', 'Không tìm thấy lõi công nghệ trong Mùa {set}', { set: tftData.setNumber })}
+          {tx('Augment not found in Set {set}', 'Không tìm thấy lõi nâng cấp trong Mùa {set}', { set: tftData.setNumber })}
         </div>
       </div>
     );

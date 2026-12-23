@@ -34,9 +34,9 @@ const META: Record<string, LocalizedArticleMeta> = {
   },
   "doi-hinh-dtcl-mua-19-manh-nhat": {
     "title": "聯盟戰棋 19.2 上分攻略：吉茵珂絲、凱爾、姬亞娜玩法",
-    "description": "根據真實排位對戰整理聯盟戰棋 19.2 的 S 級陣容：Ionic Spark 爵士樂 吉茵珂絲、殺五社 凱爾、Renegade 姬亞娜。含主 C、裝備、升級節奏與搶牌應對。",
+    "description": "聯盟戰棋 19.2 實戰排位 S 級陣容上分攻略：Ionic Spark 爵士樂吉茵珂絲、殺五社凱爾、Renegade 姬亞娜。主C、裝備、升級節奏與搶牌。",
     "coverLabel": "19.2 上分攻略",
-    "hash": "47g6bd"
+    "hash": "i5g3st"
   },
   "dtcl-macos-client-moi-va-nhiem-vu-tri-an": {
     "title": "聯盟戰棋全新客戶端與 macOS：時程表、第19季揭露與 19.1 版本感謝禮",

@@ -54,10 +54,10 @@ const CompRow: React.FC<Omit<DetailCompsPanelProps, 'title' | 'comps'> & { comp:
         >
           {name}
         </EntityLink>
-        <div className="mt-0.5 flex items-center gap-2">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
           {meta ? meta(comp) : null}
-          {observed ? <span className="text-[12px] text-[#8B919C]">Top 4 {percent(comp.top4Rate)}</span> : null}
+          {observed ? <span className="whitespace-nowrap text-[12px] text-[#8B919C]">Top 4 {percent(comp.top4Rate)}</span> : null}
         </div>
       </div>
       <div className="order-last col-span-3 md:order-none md:col-span-1 flex flex-wrap items-center gap-1 pt-1 md:pt-0">

@@ -143,7 +143,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
     { value: 'champions', label: tx('Champions', 'Tướng'), icon: <ContentIcon kind="champion" className="size-4" />, count: playableChampions.length },
     { value: 'items', label: tx('Items', 'Trang Bị'), icon: <ContentIcon kind="item" className="size-4" />, count: tftData.items.length },
     { value: 'traits', label: tx('Traits', 'Tộc/Hệ'), icon: <ContentIcon kind="trait" className="size-4" />, count: tftData.traits.length },
-    { value: 'augments', label: tx('Augments', 'Lõi Công Nghệ'), icon: <ContentIcon kind="augment" className="size-4" />, count: UNIQUE_AUGMENTS.length },
+    { value: 'augments', label: tx('Augments', 'Lõi Nâng Cấp'), icon: <ContentIcon kind="augment" className="size-4" />, count: UNIQUE_AUGMENTS.length },
     // Hidden while the active set has no wisps/instruments with official data yet
     ...(UNIQUE_WISPS.length > 0
       ? [{ value: 'wisps' as const, label: IS_INSTRUMENT_SET ? tx('Instruments', 'Nhạc cụ') : tx('Forest wisps', 'Bùa Rừng'), count: UNIQUE_WISPS.length }]
@@ -160,7 +160,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
     wisps: IS_INSTRUMENT_SET
       ? tx('TFT Set {set} instruments', 'Nhạc cụ ĐTCL Mùa {set}', { set })
       : tx('TFT Set {set} forest wisps', 'Bùa Rừng ĐTCL Mùa {set}', { set }),
-    augments: tx('TFT Set {set} augments', 'Lõi Công Nghệ ĐTCL Mùa {set}', { set }),
+    augments: tx('TFT Set {set} augments', 'Lõi Nâng Cấp ĐTCL Mùa {set}', { set }),
     universe: tx('TFT universe', 'Vũ trụ ĐTCL'),
   };
   const patchLabel = isEn ? tftData.patchLabelEn || tftData.patchLabel : tftData.patchLabel;
