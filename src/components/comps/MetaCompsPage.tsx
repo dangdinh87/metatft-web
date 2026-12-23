@@ -27,6 +27,7 @@ import {
 } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
 import { HomeMetaGuide } from '../seo/HomeMetaGuide';
+import { HomeWhySection } from '../seo/HomeWhySection';
 import { isRareComp, isThinComp } from '../../lib/consensus/rare-comp';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -1699,6 +1700,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       )}
 
       {hasLive && <HomeMetaGuide comps={comps} patch={patchNumber} />}
+      {/* Four selling points under Choncc poses, every language (owner 23/12/2026: "làm cho web mình đi, SEO tốt hơn") */}
+      <HomeWhySection />
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {overlayPortal}

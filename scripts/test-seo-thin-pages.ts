@@ -358,6 +358,22 @@ test('home (vi) leads with "Meta TFT <patch>" and carries the meta guide the pag
   assert.doesNotMatch(buildPageSeo({ pathname: '/', origin, comps: META_COMPS.map((c) => ({ ...c, gamesSampled: 0, lowSample: true })) }).bodyHtml, /Tóm tắt Meta TFT/);
 });
 
+test('home carries the "Vì sao nên xem đội hình" points the page shows, in every language (owner: "SEO tốt hơn")', async () => {
+  const { homeWhy } = await import('../src/lib/seo/home-why');
+  for (const [path, lang] of [['/', 'vi'], ['/en', 'en'], ['/ko', 'ko'], ['/es', 'es']] as const) {
+    const html = buildPageSeo({ pathname: path, origin, comps: META_COMPS }).bodyHtml;
+    const why = homeWhy(lang);
+    assert.ok(html.includes(why.heading), `${path}: heading`);
+    for (const p of why.points) assert.ok(html.includes(p.title), `${path}: ${p.title}`);
+    assert.match(html, /<h3[^>]*>/);
+  }
+  // No hype words, no em dashes in the copy
+  for (const lang of ['vi', 'en'] as const) {
+    const all = JSON.stringify(homeWhy(lang));
+    assert.doesNotMatch(all, /tối ưu|mạnh nhất|\u2014|—/);
+  }
+});
+
 test('the site does not claim metatft.com names as its own', async () => {
   const { SITE_ALTERNATE_NAMES } = await import('../src/lib/seo/site-config');
   for (const n of SITE_ALTERNATE_NAMES) assert.doesNotMatch(n, /^meta ?tft$/i);

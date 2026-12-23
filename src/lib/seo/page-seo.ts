@@ -41,6 +41,7 @@ import { articleEntityIcon } from '../articles/article-entity-icon';
 import { localizeArticleHref, localizeArticleSources } from '../articles/article-sources-locale';
 import { articlesInLang, midpatchUpdatedOn } from '../articles/midpatch-addendum-merge';
 import { homeMetaGuide } from './home-meta-guide';
+import { homeWhy } from './home-why';
 import { toolPageGuide, type ToolGuideKey } from './tool-page-guides';
 import { getEmblemRules } from '../emblem-lab/emblem-rules';
 import { findEmblemComps } from '../emblem-lab/emblem-finder';
@@ -791,6 +792,15 @@ function homeMetaGuideHtml(comps: MetaComp[]): string {
   );
 }
 
+/** "Vì sao nên xem đội hình ở metatft.cc": the four points HomeWhySection shows, in the page's language */
+function homeWhyHtml(lang: SiteLang): string {
+  const w = homeWhy(lang);
+  const items = w.points
+    .map((p) => `<li><h3 class="text-[14px] font-semibold text-[#E4E7EC]">${escapeHtml(p.title)}</h3>${para(p.text)}</li>`)
+    .join('');
+  return section(w.heading, `<ul class="mt-2 grid gap-3">${items}</ul>`);
+}
+
 /** The visible guide of a tool page (ToolPageGuide shows the same text); '' outside vi/en */
 function toolGuideHtml(lang: SiteLang, key: ToolGuideKey): string {
   const guide = toolPageGuide(lang, key);
@@ -838,6 +848,7 @@ function buildTabPage(
         .join('')}</ol>`
     );
     if (lang === 'vi') base.body += homeMetaGuideHtml(comps);
+    base.body += homeWhyHtml(lang);
     const pageUrl = `${origin}${pathFor(lang, 'comps')}`;
     base.extraJsonLd = [
       {
