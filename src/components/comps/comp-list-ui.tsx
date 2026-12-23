@@ -15,62 +15,52 @@ import { LIST_ROW_ATTR } from '../../lib/ui/list-view-transition';
 export const TIER_STRIP_W = 'w-8 sm:w-9';
 
 /** Full-height colour strip on a row's left edge holding the tier letter (S coral, A orange, B yellow, C green, D grey). */
-export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {
+/** Tier up/down since yesterday under the strip's letter, in the letter's ink (owner 23/12/2026: after the name it
+ *  "bị xuống dòng" on long names; the strip is where the tier lives) */
+const StripMove: React.FC<{ move: 'up' | 'down' }> = ({ move }) => (
+  // Green up / red down as the owner picked (not the game's double chevron), on a dark dot so it reads on every tier colour
+  <span aria-hidden className="relative inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-[#15171C]/85">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3" style={{ color: move === 'up' ? '#4ADE80' : '#F87171' }}>
+      <path d={move === 'up' ? 'M12 19V5M5.5 11.5 12 5l6.5 6.5' : 'M12 5v14M5.5 12.5 12 19l6.5-6.5'} />
+    </svg>
+  </span>
+);
+
+const moveText = (move?: 'up' | 'down') =>
+  move === 'up' ? tx('Tier up since yesterday', 'Lên bậc so với hôm qua') : move === 'down' ? tx('Tier down since yesterday', 'Xuống bậc so với hôm qua') : '';
+
+export const TierStrip: React.FC<{ tier: TierRank | string; move?: 'up' | 'down' }> = ({ tier, move }) => {
   const normalized = String(tier || 'B').trim().toUpperCase();
   if (normalized === 'S+') {
     // Owner-picked comp: a diamond strip (faceted ice-blue face, small gem over "S+" in Oswald) and a sheen
     // that sweeps down it once per row hover
     return (
       <span
-        title={tx('Tier S+ · MetaTFT pick', 'Bậc S+ · MetaTFT đề xuất')}
+        title={[tx('Tier S+ · MetaTFT pick', 'Bậc S+ · MetaTFT đề xuất'), moveText(move)].filter(Boolean).join(' · ')}
         data-tier-sheen=""
         className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex flex-col items-center justify-center gap-1 select-none overflow-hidden font-display-num font-bold leading-none`}
         style={{ background: DIAMOND_TIER_BG, color: DIAMOND_INK }}
       >
         <DiamondGlyph className="relative w-4 h-4" />
         <span className="relative text-[17px] sm:text-[19px] tracking-[-0.02em]">S+</span>
+        {move && <StripMove move={move} />}
       </span>
     );
   }
   const letter = normalized.charAt(0) || 'B';
   return (
     <span
-      title={tx('Tier {tier}', 'Bậc {tier}', { tier: letter })}
-      className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex items-center justify-center select-none text-[18px] sm:text-[20px] font-bold leading-none text-[#15171C]`}
+      title={[tx('Tier {tier}', 'Bậc {tier}', { tier: letter }), moveText(move)].filter(Boolean).join(' · ')}
+      aria-label={[tx('Tier {tier}', 'Bậc {tier}', { tier: letter }), moveText(move)].filter(Boolean).join(' · ')}
+      className={`absolute inset-y-0 left-0 ${TIER_STRIP_W} flex flex-col items-center justify-center gap-1 select-none text-[18px] sm:text-[20px] font-bold leading-none text-[#15171C]`}
       style={{ backgroundColor: TIER_FILL[letter] ?? TIER_FILL.D }}
     >
       {letter}
+      {move && <StripMove move={move} />}
     </span>
   );
 };
 
-/**
- * Tier moved since yesterday: a plain arrow after the comp name, green up / red down (owner picked this over
- * the game's double chevron, which read as unclear at 12px). Direction only, no "from" tier.
- */
-export const TierMoveIcon: React.FC<{ move: 'up' | 'down' }> = ({ move }) => {
-  const up = move === 'up';
-  const label = up ? tx('Tier up since yesterday', 'Lên bậc so với hôm qua') : tx('Tier down since yesterday', 'Xuống bậc so với hôm qua');
-  return (
-    <HintTooltip label={label}>
-      <span role="img" aria-label={label} className="inline-flex align-[-2px] ml-1">
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-3.5 h-3.5"
-          style={{ color: up ? '#4ADE80' : '#F87171' }}
-        >
-          <path d={up ? 'M12 19V5M5.5 11.5 12 5l6.5 6.5' : 'M12 5v14M5.5 12.5 12 19l6.5-6.5'} />
-        </svg>
-      </span>
-    </HintTooltip>
-  );
-};
 
 /** Same strip for a "bài dị" row: no tier letter (these comps are never ranked), a violet "DỊ" instead. */
 export const OffbeatStrip: React.FC = () => (
