@@ -59,7 +59,7 @@ import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
 import { isHeroCompId } from '../../lib/hero-comp-id';
 import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 import { CompPeekTrigger } from './comp-peek-card';
-import { OffbeatStrip, RevealRow, SortDirectionButton, TierStrip } from './comp-list-ui';
+import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import {
@@ -1937,7 +1937,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             />
           </div>
         )}
-        {generated ? generatedStrip : offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} move={comp.tierMove ?? undefined} />}
+        {generated ? generatedStrip : offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} />}
         {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="min-w-0 flex-1">
@@ -1952,6 +1952,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
                   <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
                     {localized.name}
+                    {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
                   </h2>
                 </CompPeekTrigger>
               )}
