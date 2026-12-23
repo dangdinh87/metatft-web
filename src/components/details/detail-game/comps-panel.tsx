@@ -14,6 +14,7 @@ import { PlaystyleBadge } from '../../comps/comp-badges';
 import { MetallicTierBadge } from '../../primitives/MetallicTierBadge';
 import { placeColor } from '../detail-ui';
 import { CostPortrait, GameSection, percent } from './game-primitives';
+import { defaultBoardUnits } from '../../comps/comp-default-board';
 
 export interface DetailCompsPanelProps {
   title: React.ReactNode;
@@ -39,7 +40,7 @@ const CompRow: React.FC<Omit<DetailCompsPanelProps, 'title' | 'comps'> & { comp:
   const observed = hasObservedSample(comp);
   const name = lang === 'en' ? comp.nameEn || comp.name : comp.name;
   const heldIcon = heldItemId ? itemById.get(heldItemId)?.icon : undefined;
-  const units = comp.units
+  const units = defaultBoardUnits(comp)
     .map((u) => ({ u, c: champById.get(u.champId) }))
     .filter((x): x is { u: BoardUnit; c: Champion } => Boolean(x.c))
     .sort((a, b) => a.c.cost - b.c.cost || a.c.apiName.localeCompare(b.c.apiName));

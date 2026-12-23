@@ -48,6 +48,7 @@ import { FittedTraitRow } from '../comps/fitted-trait-row';
 import { isGeneratedGuideLine } from '../../lib/comp-guide-facts';
 import { CompAugmentList, CompGamePlan, CompStarTable } from './comp-guide-sections';
 import { CompLevelBoardsSection } from './comp-level-boards-section';
+import { defaultBoardUnits } from '../comps/comp-default-board';
 import { buildThreeStageBoards } from '../comps/comp-stage-boards';
 import { CompLobbySection } from './comp-lobby-section';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
@@ -420,7 +421,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const handleCopyRiotCode = useCallback(async () => {
     if (!comp) return;
     // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
-    if (!(await copyText(encodeRiotTeamCode(comp.units)))) return;
+    if (!(await copyText(encodeRiotTeamCode(defaultBoardUnits(comp))))) return;
     setCodeCopied(true);
     window.setTimeout(() => setCodeCopied(false), 2000);
   }, [comp]);
@@ -461,7 +462,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const stageBoards = useMemo(
     () =>
       comp
-        ? buildThreeStageBoards(comp)
+        ? { ...buildThreeStageBoards(comp), final: defaultBoardUnits(comp) }
         : { stage2: [] as BoardUnit[], stage3: [] as BoardUnit[], final: [] as BoardUnit[] },
     [comp]
   );
@@ -484,17 +485,17 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     [displayedBoard]
   );
   const phoneLineup = useMemo(
-    () => (comp ? sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId) : []),
+    () => (comp ? sortUnitsCarryFirst(defaultBoardUnits(comp), coreRoles.primaryCarry?.champId) : []),
     [comp, coreRoles]
   );
   const finalSynergies = useMemo(
-    () => (comp ? calculateSynergies(comp.units).filter((s) => s.style > 0) : []),
+    () => (comp ? calculateSynergies(defaultBoardUnits(comp)).filter((s) => s.style > 0) : []),
     [comp]
   );
 
   // Units players add past the lineup, from their real level 9/10 boards
   const lv9CapUnits = useMemo(
-    () => (comp ? suggestLv9CapUnits(comp, finalSynergies, lang) : []),
+    () => (comp ? suggestLv9CapUnits({ ...comp, units: defaultBoardUnits(comp) }, finalSynergies, lang) : []),
     [comp, finalSynergies, lang]
   );
   // A trait's augments belong to the comp only past its first breakpoint (bronze K/DA 3 is a splash, not the comp)

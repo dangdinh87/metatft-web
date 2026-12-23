@@ -1,66 +1,150 @@
-/** Suggested opener of every comp (comp page "Đầu game" + drawer "Đầu game" tab). Run: npm run test:comp-stage-boards */
+/** Suggested boards by level (drawer "Đầu game" tab, comp page), and the board a comp opens on. Run: npm run test:comp-stage-boards */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import comps from '../src/data/meta-comps-set19.json';
 import { champById } from '../src/data/gameData';
-import { buildOpenerBoard, buildRerollBoard, rerollLevelOf } from '../src/components/comps/comp-stage-boards';
-import type { MetaComp } from '../src/types/tft';
+import { defaultBoardUnits, defaultLevelOf } from '../src/components/comps/comp-default-board';
+import { getLevelTimings } from '../src/components/comps/comp-detail-data';
+import { buildOpenerBoard, buildRerollBoard, buildStageBoards, rerollLevelOf, STAGE_LEVELS } from '../src/components/comps/comp-stage-boards';
+import { holdRollLevel, holdRollLevelInGuide, MIN_ROLL_ROUNDS, parseLevelPlan } from '../src/lib/comp-level-plan';
+import type { BoardUnit, MetaComp } from '../src/types/tft';
 
 const all = comps as unknown as MetaComp[];
+const cost = (id: string) => champById.get(id)?.cost ?? 0;
+const ids = (units: BoardUnit[]) => units.map((u) => u.champId).sort();
+const unit = (champId: string, col: number, row: number, stars: 1 | 2 | 3 = 2, items: string[] = []): BoardUnit => ({ champId, row, col, stars, items });
 
-test('openers hold 5 units at most, none above 3 gold, none locked, no hex used twice', () => {
+/** Ngoại Đạo Qiyana as the live list had it on 23/12/2026 (GLOBAL): a level-9 main board on a level-6 reroll */
+const eight = ['DA_Aurora19', 'DA_Graves19', 'DA_Evelynn19', 'DA_Qiyana19', 'DA_Ekko19', 'DA_Gragas19', 'DA_Kennen19', 'DA_KSante19'];
+const qiyana = {
+  id: 'q',
+  name: 'Ngoại Đạo Qiyana',
+  nameEn: 'Renegade Qiyana',
+  playstyle: 'Slow Roll 6',
+  guide: ['Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 3-5, Cấp 8 @ 4-2, rồi Cấp 9'],
+  earlyUnits: ['DA_Qiyana19', 'DA_Taric19'],
+  units: [
+    unit('DA_Aurora19', 1, 3, 2, ['TFT_Item_JeweledGauntlet', 'TFT_Item_SpearOfShojin', 'TFT_Item_Leviathan']),
+    unit('DA_Graves19', 0, 3),
+    unit('DA_Qiyana19', 0, 0, 3, ['TFT_Item_UnstableConcoction', 'TFT_Item_GuardianAngel', 'TFT_Item_Deathblade']),
+    unit('DA_Evelynn19', 0, 2, 3, ['TFT_Item_Leviathan', 'TFT_Item_RabadonsDeathcap', 'TFT_Item_JeweledGauntlet']),
+    unit('DA_Pyke19', 2, 2, 1),
+    unit('DA_Ekko19', 6, 0),
+    unit('DA_Gragas19', 1, 0, 3),
+    unit('DA_Kennen19', 6, 1),
+    unit('DA_KSante19', 5, 0),
+  ],
+  levelBoards: [
+    { level: 8, share: 34.9, games: 176, avgPlace: 3.51, variants: [{ units: eight, stars: [2, 2, 3, 3, 2, 3, 2, 2], games: 46, avgPlace: 2.41 }] },
+    { level: 9, share: 52.9, games: 267, avgPlace: 2.73, variants: [{ units: [...eight, 'DA_Pyke19'], stars: [2, 2, 3, 3, 2, 3, 2, 2, 2], games: 28, avgPlace: 1.89 }] },
+  ],
+} as unknown as MetaComp;
+
+test('one full board per level 4–7, no hex used twice, costs a shop has at that level', () => {
   assert.ok(all.length > 20);
-  for (const comp of all) {
-    const board = buildOpenerBoard(comp);
-    assert.ok(board.length <= 5, `${comp.id}: ${board.length} units`);
-    const hexes = new Set(board.map((u) => `${u.row}-${u.col}`));
-    assert.equal(hexes.size, board.length, `${comp.id}: two units on one hex`);
-    for (const u of board) {
-      const c = champById.get(u.champId);
-      assert.ok(c, `${comp.id}: unknown unit ${u.champId}`);
+  for (const comp of [...all, qiyana]) {
+    const boards = buildStageBoards(comp);
+    assert.deepEqual(boards.map((b) => b.level), [...STAGE_LEVELS]);
+    for (const { level, units } of boards) {
+      const at = `${comp.id} level ${level}`;
+      assert.equal(units.length, level, `${at}: ${units.length} units`);
+      assert.equal(new Set(units.map((u) => `${u.row}-${u.col}`)).size, level, `${at}: two units on one hex`);
+      assert.equal(new Set(ids(units)).size, level, `${at}: a unit twice`);
       // 13/12/2026: a 4-cost on a level-5 board is why the guessed early rows were removed
-      assert.ok(c.cost <= 3, `${comp.id}: ${u.champId} costs ${c.cost}`);
-      assert.ok(!c.unlockCondition, `${comp.id}: ${u.champId} is locked at the start`);
+      assert.ok(units.every((u) => cost(u.champId) <= (level === 7 ? 4 : 3)), `${at}: too dear`);
+      if (level === 4) assert.ok(units.filter((u) => cost(u.champId) === 3).length <= 1, `${at}: 3-costs`);
+      if (level === 5) assert.ok(units.filter((u) => cost(u.champId) === 3).length <= 2, `${at}: 3-costs`);
+      if (level === 7) assert.ok(units.filter((u) => cost(u.champId) === 4).length <= 2, `${at}: 4-costs`);
     }
   }
 });
 
+test('a locked unit is only on a level 4–5 board that unlocks it', () => {
+  for (const comp of [...all, qiyana]) {
+    const seen = new Set<string>();
+    for (const { level, units } of buildStageBoards(comp)) {
+      for (const u of units) {
+        const c = champById.get(u.champId)!;
+        if (!c.unlockCondition || seen.has(u.champId)) continue;
+        const gate = /Lvl\s*(\d+)/i.exec(c.unlockConditionEn ?? '');
+        if (gate) assert.ok(Number(gate[1]) <= level, `${comp.id}: ${u.champId} unlocks at ${gate[1]}`);
+        const need = /^(?:Req\. Lvl \d+ - )?(\d+) unique (.+) champions$/.exec(c.unlockConditionEn ?? '');
+        if (need) {
+          const traits = need[2].split(' or ');
+          const have = units.filter((x) => x.champId !== u.champId && champById.get(x.champId)!.traitsEn?.some((t) => traits.includes(t)));
+          assert.ok(have.length >= Number(need[1]), `${comp.id} level ${level}: ${u.champId} is still locked`);
+        } else assert.ok(level >= 6, `${comp.id} level ${level}: ${u.champId} needs a quest`);
+      }
+      units.forEach((u) => seen.add(u.champId));
+    }
+  }
+});
+
+test('Qiyana: Evelynn from level 4 with the units that unlock her, then the comp grows one unit a level', () => {
+  const at = (level: number) => ids(buildStageBoards(qiyana).find((b) => b.level === level)!.units);
+  assert.deepEqual(at(4), ['DA_Evelynn19', 'DA_Gragas19', 'DA_Lillia19', 'DA_Qiyana19']);
+  assert.deepEqual(at(5), ['DA_Ekko19', 'DA_Evelynn19', 'DA_Gragas19', 'DA_Kennen19', 'DA_Qiyana19']);
+  assert.deepEqual(at(6), [...at(5), 'DA_KSante19'].sort());
+  assert.ok(at(6).every((id) => at(7).includes(id)));
+});
+
 test('an emblem stays on the unit that holds it in the comp, never on a stand-in', () => {
   for (const comp of all) {
-    for (const u of buildOpenerBoard(comp)) {
-      for (const item of u.items) {
-        if (!/_Emblem/i.test(item)) continue;
+    for (const { units } of buildStageBoards(comp)) {
+      for (const u of units) {
+        if (!u.items.some((i) => /_Emblem/i.test(i))) continue;
         const own = comp.units.find((x) => x.champId === u.champId)?.items ?? [];
-        assert.ok(own.some((i) => /_Emblem/i.test(i)), `${comp.id}: ${u.champId} wears ${item} it does not hold in the comp`);
+        assert.ok(own.some((i) => /_Emblem/i.test(i)), `${comp.id}: ${u.champId} wears an emblem it does not hold in the comp`);
       }
     }
   }
 });
 
-test('most comps get an opener of at least 3 units (the drawer shows the tab from 3)', () => {
-  const withOpener = all.filter((c) => buildOpenerBoard(c).length >= 3).length;
-  assert.ok(withOpener / all.length >= 0.8, `${withOpener}/${all.length}`);
+test('the comp page and the reroll tab show the same boards as the "Đầu game" tab', () => {
+  for (const comp of all) {
+    const boards = buildStageBoards(comp);
+    assert.deepEqual(buildOpenerBoard(comp), boards[1].units);
+    const level = rerollLevelOf(comp);
+    if (level === null) continue;
+    const board = buildRerollBoard(comp, level);
+    assert.deepEqual(board, boards.find((b) => b.level === level)!.units);
+    assert.ok(board.some((u) => u.stars === 3) || !comp.units.some((u) => u.stars === 3 && cost(u.champId) <= 3), `${comp.id}: no 3★ target`);
+  }
 });
 
-test('reroll boards: at most N units at level N, every 3★ unit kept, nothing locked past N, comp hexes', () => {
-  const rerolls = all.filter((c) => rerollLevelOf(c) !== null);
-  assert.ok(rerolls.length > 3);
-  for (const comp of rerolls) {
-    const level = rerollLevelOf(comp)!;
-    const board = buildRerollBoard(comp, level);
-    assert.ok(board.length <= level, `${comp.id}: ${board.length} units at level ${level}`);
-    const threeStar = comp.units.filter((u) => u.stars === 3 && !champById.get(u.champId)?.unlockCondition);
-    if (threeStar.length <= level) {
-      for (const u of threeStar) assert.ok(board.some((b) => b.champId === u.champId && b.stars === 3), `${comp.id}: lost 3★ ${u.champId}`);
-    }
-    for (const u of board) {
-      const own = comp.units.find((x) => x.champId === u.champId)!;
-      assert.equal(`${u.row}-${u.col}`, `${own.row}-${own.col}`, `${comp.id}: ${u.champId} moved`);
-      const lock = /Lvl\s*(\d+)/i.exec(champById.get(u.champId)?.unlockConditionEn ?? '');
-      if (lock) assert.ok(Number(lock[1]) <= level, `${comp.id}: ${u.champId} unlocks at ${lock[1]}`);
-      if ((champById.get(u.champId)?.cost ?? 0) > 3) assert.equal(u.stars, 1, `${comp.id}: ${u.champId} 4-cost is not 2★ at level ${level}`);
-    }
+test('a reroll comp opens on 7–8 units, its level-9 board stays in its own tab (owner 23/12/2026)', () => {
+  assert.equal(defaultLevelOf(qiyana), 8);
+  assert.deepEqual(ids(defaultBoardUnits(qiyana)), [...eight].sort());
+  for (const comp of all) {
+    const shown = defaultBoardUnits(comp);
+    if (rerollLevelOf(comp) === null) assert.equal(shown, comp.units, `${comp.id}: only reroll comps change`);
+    else assert.ok(shown.length <= 8, `${comp.id}: ${shown.length} units`);
   }
+  // No level data: still 8 units, the reroll and the named units kept
+  const bare = defaultBoardUnits({ ...qiyana, levelBoards: [] } as MetaComp);
+  assert.equal(bare.length, 8);
+  assert.ok(['DA_Qiyana19', 'DA_Evelynn19', 'DA_Gragas19'].every((id) => ids(bare).includes(id)));
+  // Any other playstyle keeps the level most games end on
+  assert.equal(defaultLevelOf({ ...qiyana, playstyle: 'Fast 8' } as MetaComp), 9);
+});
+
+test('a reroll comp stays on its roll level long enough to roll', () => {
+  const round = (stage: string) => Number(stage[0]) * 7 + Number(stage[2]);
+  assert.deepEqual(getLevelTimings(qiyana).map((t) => t.stage), ['2-3', '3-1', '3-2', '4-5', '5-5', '6-5']);
+  assert.ok(getLevelTimings(qiyana).every((t) => t.gold !== ''));
+  for (const comp of all) {
+    const roll = rerollLevelOf(comp);
+    const plan = holdRollLevel(parseLevelPlan(comp.guide), comp.playstyle);
+    for (let i = 1; i < plan.length; i++) assert.ok(round(plan[i].stage) > round(plan[i - 1].stage), `${comp.id}: ${plan[i].stage} not after ${plan[i - 1].stage}`);
+    const [at, next] = [plan.find((p) => p.lv === roll), plan.find((p) => p.lv === (roll ?? 0) + 1)];
+    if (roll !== null && at && next) assert.ok(round(next.stage) - round(at.stage) >= MIN_ROLL_ROUNDS, `${comp.id}: leaves level ${roll} at ${next.stage}`);
+    if (roll === null) assert.deepEqual(plan, parseLevelPlan(comp.guide));
+  }
+  assert.equal(
+    holdRollLevelInGuide(qiyana.guide, 'Slow Roll 6')[0],
+    'Lên cấp: Cấp 4 @ 2-3, Cấp 5 @ 3-1, Cấp 6 @ 3-2, Cấp 7 @ 4-5, Cấp 8 @ 5-5, rồi Cấp 9'
+  );
+  assert.deepEqual(holdRollLevelInGuide(qiyana.guide, 'Fast 8'), qiyana.guide);
 });
 
 test('rerollLevelOf reads only Slow Roll playstyles', () => {

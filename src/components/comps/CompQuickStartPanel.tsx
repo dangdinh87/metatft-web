@@ -15,7 +15,8 @@ import { copyText } from '../../lib/ui/copy-text';
 import { observedLevels } from './level-tab-stats';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
-import { buildOpenerBoard, buildRerollBoard, rerollLevelOf } from './comp-stage-boards';
+import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
+import { buildStageBoards, rerollLevelOf } from './comp-stage-boards';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
@@ -72,23 +73,32 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   const { t } = useLanguage();
   const en = lang === 'en';
   const levels = useMemo(() => observedLevels(comp.levelBoards), [comp.levelBoards]);
-  // Opens on the level most games end on (MetaTFT opens on its most played level too)
-  const mostPlayed = [...levels].sort((a, b) => b.share - a.share || a.level - b.level)[0]?.level;
-  // No observed levels yet (bài dị, thin comps): one tab with the comp's own final board
-  const finalLevel = Math.min(10, Math.max(4, comp.units.length));
-  const [tab, setTab] = useState<string>(String(mostPlayed ?? finalLevel));
+  // Opens on the board of the comp's row: the level most games end on, level 7–8 for a reroll (comp-default-board.ts)
+  const defaultLevel = defaultLevelOf(comp);
+  // No observed levels yet (bài dị, thin comps): one tab with the comp's own board
+  const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
+  const finalLevel = Math.min(10, Math.max(4, mainUnits.length));
+  const [tab, setTab] = useState<string>(String(defaultLevel ?? finalLevel));
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  // "Đầu game" (owner 16/12/2026: "chưa có phần triển khai đầu game cho các comp"): the same suggested opener as
-  // the comp page — cheap, unlocked units of this comp, labelled as a suggestion. Only when no real level 5–6 boards
-  // exist (reroll comps have those), at least 3 units, and never on bài dị (their author's final board only).
-  const opener = useMemo(() => buildOpenerBoard(comp), [comp]);
-  const showOpener = !comp.offbeat && opener.length >= 3 && !levels.some((l) => l.level <= 6);
+  // "Đầu game": one suggested board per level, 4 to 7, like MetaTFT's Early tab (owner 23/12/2026: "early rất tốt";
+  // it was a single level-5 board). Never on bài dị (their author's final board only). Level 7 is the real board of
+  // the "Cấp 7" tab when there is one, so the two never disagree.
+  const stageBoards = useMemo(
+    () =>
+      buildStageBoards(comp).map((b) => {
+        const real = b.level === 7 ? levels.find((l) => l.level === 7) : undefined;
+        const lineup = real ? sameCompVariants(real.variants, compNamedUnits(comp))[0] : undefined;
+        return lineup ? { ...b, units: placeVariant(comp, lineup) } : b;
+      }),
+    [comp, levels]
+  );
+  const showOpener = !comp.offbeat && stageBoards.some((b) => b.units.length >= 3);
   // A reroll comp with no real boards at its reroll level ("Cấp 6 → 9", owner 16/12/2026: "reroll cấp 6 mà ko biết
   // cấp 6 chơi gì ???"): a suggested board for that level, from the comp's own units (comp-stage-boards.ts)
   const rerollLevel = rerollLevelOf(comp);
   const rerollBoard = useMemo(
-    () => (rerollLevel !== null ? buildRerollBoard(comp, rerollLevel) : []),
-    [comp, rerollLevel]
+    () => stageBoards.find((b) => b.level === rerollLevel)?.units ?? [],
+    [stageBoards, rerollLevel]
   );
   const showReroll =
     !comp.offbeat && rerollLevel !== null && rerollBoard.length >= 3 && !levels.some((l) => l.level === rerollLevel);
@@ -122,7 +132,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   );
 
   const rows = useMemo<BoardRow[]>(() => {
-    if (tab === EARLY_TAB) return [{ key: EARLY_TAB, label: tx('Lv {lv}', 'Cấp {lv}', { lv: opener.length }), units: opener }];
+    if (tab === EARLY_TAB) {
+      return stageBoards.map((b) => ({ key: `early-${b.level}`, label: tx('Lv {lv}', 'Cấp {lv}', { lv: b.level }), units: b.units }));
+    }
     if (tab === REROLL_TAB) return [{ key: REROLL_TAB, units: rerollBoard }];
     const level = Number(tab);
     const observed = comp.levelBoards?.find((l) => l.level === level);
@@ -144,10 +156,10 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         };
       });
     }
-    // No real boards at this level: the comp's own final board, never a guessed one
-    return [{ key: `lv-${level}`, units: comp.units }];
+    // No real boards at this level: the comp's own board, never a guessed one
+    return [{ key: `lv-${level}`, units: mainUnits }];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-  }, [tab, comp, en, lang, opener, rerollBoard]);
+  }, [tab, comp, en, lang, stageBoards, rerollBoard, mainUnits]);
 
   const active = rows.find((r) => r.key === selectedKey) ?? rows[0];
 

@@ -1,12 +1,35 @@
-import { champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
-import type { BoardUnit, MetaComp } from '../../types/tft';
+import { calculateSynergies, champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
+import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
+import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
+import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
+import { defaultBoardUnits } from './comp-default-board';
+import { placeExtraUnit } from './comp-detail-data';
 import { compCoreRoles } from './ItemBagOptimizer';
 
 /**
- * Suggested early / mid boards of a comp ("Gợi ý": built from the comp's own units, not observed in games —
- * Riot's match data only holds end-of-game boards). Shared by the comp page ("Đầu game / Giữa game") and the
- * tier-list drawer ("Đầu game" tab), so both always show the same board.
+ * Suggested boards of a comp from level 4 to 7 ("Gợi ý": built from the comp's own units, not observed in games —
+ * Riot's match data only holds end-of-game boards). One source for the tier-list drawer ("Đầu game" tab), its
+ * positioning tab and the comp page ("Đầu game / Giữa game"), so they always show the same boards.
+ *
+ * Laid out like MetaTFT's "Early" tab, one board per level (owner 23/12/2026: "early rất tốt").
  */
+
+export const STAGE_LEVELS = [4, 5, 6, 7] as const;
+export interface StageBoard {
+  level: number;
+  units: BoardUnit[];
+}
+
+const costOf = (champId: string): number => champById.get(champId)?.cost ?? 5;
+/** Highest cost on a board of this level: 4-costs on a level-4/5 board were the reason the guessed early rows went
+ *  (13/12/2026), and the shop hardly has one before level 7 */
+const maxCostAt = (level: number): number => (level >= 7 ? 4 : 3);
+/** How many units of the dearest cost fit: the shop rarely has a 3-cost at level 4–5 or a 4-cost at 7 */
+const maxDearAt = (level: number): number => (level === 4 ? 1 : level === 6 ? Infinity : 2);
+/** Units from outside the comp (fillers) stay cheap: they are sold for the comp's own units */
+const FILLER_MAX_COST = 2;
+/** An emblem changes the holder's traits, so it never goes on a stand-in (13/12/2026: Xayah wore Ngộ Không's) */
+const notEmblem = (itemId: string) => !/_Emblem/i.test(itemId);
 
 /** Level a champion's unlock quest needs ("Req. Lvl 7 - …"), 0 when it has no level gate, -1 when it is not locked. */
 function unlockLevelOf(champId: string): number {
@@ -15,217 +38,203 @@ function unlockLevelOf(champId: string): number {
   const m = /Lvl\s*(\d+)/i.exec(c.unlockConditionEn || '') || /Cấp\s*(\d+)/i.exec(c.unlockCondition);
   return m ? Number(m[1]) : 0;
 }
-/** Highest cost on an opener: 4-costs on a level-4/5 board were the reason the guessed early rows went (13/12/2026). */
-const OPENER_MAX_COST = 3;
-/** Stage 2 (Lv 4/5): cheap units that can be in the shop from the start. */
-const fitsOpener = (champId: string) => {
-  const c = champById.get(champId);
-  return !!c && c.cost <= OPENER_MAX_COST && unlockLevelOf(champId) === -1;
-};
-/** Stage 3 (Lv 6/7): no unlocks gated at Lv 7 or higher, and no 7-cost or two-slot units. */
-const fitsMidgame = (champId: string) => {
-  const c = champById.get(champId);
-  return !!c && unlockLevelOf(champId) < 7 && c.cost <= 5 && c.slots !== 2;
-};
-/** An emblem changes the holder's traits, so it never goes on a stand-in (13/12/2026: Xayah wore Ngộ Không's). */
-const notEmblem = (itemId: string) => !/_Emblem/i.test(itemId);
 
-/** Places a list of unit specs neatly onto a 4x7 grid according to attack range. */
-function autoPositionStageUnits(specs: Array<{ champId: string; stars: 1 | 2 | 3; items: string[] }>): BoardUnit[] {
-  const tankCols = [3, 2, 4, 1, 5, 0, 6];
-  const midCols = [1, 5, 2, 4, 3, 0, 6];
-  const backCols = [6, 0, 5, 1, 4, 2, 3];
-  let tIdx = 0;
-  let mIdx = 0;
-  let bIdx = 0;
-  const used = new Set<string>();
-  const placed: BoardUnit[] = [];
+const hasTraitEn = (c: Champion, names: readonly string[]) => (c.traitsEn ?? []).some((t) => names.includes(t));
 
-  for (const sp of specs) {
-    const ch = champById.get(sp.champId);
-    if (!ch) continue;
-    const range = ch.stats.range;
-    let row = 0;
-    let col = 3;
-
-    if (range >= 3) {
-      row = 3;
-      col = backCols[bIdx % backCols.length];
-      bIdx += 1;
-    } else if (range === 2 || ch.role === 'ADFighter' || ch.role === 'APFighter') {
-      row = 1;
-      col = midCols[mIdx % midCols.length];
-      mIdx += 1;
-    } else {
-      row = 0;
-      col = tankCols[tIdx % tankCols.length];
-      tIdx += 1;
-    }
-
-    while (used.has(`${row}-${col}`)) {
-      col = (col + 1) % 7;
-    }
-    used.add(`${row}-${col}`);
-    placed.push({ champId: sp.champId, row, col, stars: sp.stars, items: sp.items });
-  }
-
-  return placed;
+/** "3 unique K/DA or Renegade champions" → { count: 3, traits: ['K/DA', 'Renegade'] } */
+function traitCountUnlock(champId: string): { count: number; traits: string[] } | null {
+  const m = /^(?:Req\. Lvl \d+ - )?(\d+) unique (.+) champions$/i.exec(champById.get(champId)?.unlockConditionEn ?? '');
+  return m ? { count: Number(m[1]), traits: m[2].split(/\s+or\s+|,\s*/) } : null;
 }
 
-/** Most units on the opener: a level-5 board. */
-const OPENER_MAX_UNITS = 5;
-/** Fewest units on an opener: a level-4 board. */
-const OPENER_MIN_UNITS = 4;
+/** Units `champId` needs beside it that `board` does not have yet; 0 = the board itself unlocks it */
+function missingEnablers(champId: string, board: readonly string[]): number {
+  const need = traitCountUnlock(champId);
+  if (!need) return Infinity;
+  const have = new Set(board.filter((id) => id !== champId && hasTraitEn(champById.get(id)!, need.traits))).size;
+  return Math.max(0, need.count - have);
+}
 
 /**
- * Opener (stage 2, level 4–5): the comp's cheapest early units, then its cheap final-board units, never above
- * 3 gold or locked. Items: a unit that holds items in the comp keeps its first one; the carry's first item (never an
- * emblem) goes to the carry when it is on the opener, else to the first unit that is not a tank.
+ * Can this unit be on a board of `level`? Never locked: yes. Locked behind "N unique X or Y champions" (Evelynn: 3
+ * K/DA or Renegade): once this board or an earlier one had them. Any other quest without a level gate (deal damage,
+ * hold items) takes some rounds: from level 6.
  */
-export function buildOpenerBoard(comp: MetaComp): BoardUnit[] {
-  const { primaryCarry, primaryTank } = compCoreRoles(comp);
-  const ownItems = (champId: string): string[] =>
-    (comp.units.find((u) => u.champId === champId)?.items ?? [])
-      .map(resolveCanonicalItemId)
-      .filter((i) => itemById.has(i));
-  const carryItem = ownItems(primaryCarry?.champId ?? '').filter(notEmblem)[0];
-  const tankItem = ownItems(primaryTank?.champId ?? '').filter(notEmblem)[0];
-
-  const ids: string[] = [];
-  for (const cid of comp.earlyUnits) {
-    if (fitsOpener(cid) && !ids.includes(cid)) ids.push(cid);
-  }
-  const cheapFromFinal = comp.units
-    .filter((u) => fitsOpener(u.champId))
-    .sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
-  for (const u of cheapFromFinal) {
-    if (ids.length >= OPENER_MAX_UNITS) break;
-    if (!ids.includes(u.champId)) ids.push(u.champId);
-  }
-  // Fewer than OPENER_MIN_UNITS cheap units in the comp (a reroll of a locked 1-cost, a board of 4-costs): fill with
-  // 1–2 gold units that share the comp's traits, so every comp has an opener (owner 17/12/2026: "khi tạo ra 1 comp
-  // thì phải đầy đủ các thông tin"). Most shared traits first, then cheapest.
-  if (ids.length < OPENER_MIN_UNITS) {
-    const compTraits = new Set(comp.units.flatMap((u) => champById.get(u.champId)?.traits ?? []));
-    const shared = (c: { traits: string[] }) => c.traits.filter((t) => compTraits.has(t)).length;
-    const fillers = [...champById.values()]
-      .filter((c) => c.cost <= 2 && fitsOpener(c.apiName) && !ids.includes(c.apiName) && shared(c) > 0)
-      .sort((a, b) => shared(b) - shared(a) || a.cost - b.cost || a.apiName.localeCompare(b.apiName));
-    for (const c of fillers) {
-      if (ids.length >= OPENER_MIN_UNITS) break;
-      ids.push(c.apiName);
-    }
-  }
-  const opener = ids.slice(0, OPENER_MAX_UNITS);
-
-  const isTank = (cid: string) => {
-    const ch = champById.get(cid);
-    return ch?.role === 'Tank' || (ch?.stats.range ?? 1) === 1;
-  };
-  const carryHolder = opener.includes(primaryCarry?.champId ?? '')
-    ? primaryCarry?.champId
-    : opener.find((cid) => !isTank(cid));
-  const tankHolder = opener.includes(primaryTank?.champId ?? '') ? primaryTank?.champId : opener.find(isTank);
-
-  return autoPositionStageUnits(
-    opener.map((cid) => {
-      const own = ownItems(cid).slice(0, 1);
-      const items =
-        own.length > 0
-          ? own
-          : cid === carryHolder && carryItem
-            ? [carryItem]
-            : cid === tankHolder && tankItem
-              ? [tankItem]
-              : [];
-      const cost = champById.get(cid)?.cost ?? 3;
-      return { champId: cid, stars: (cost <= 2 ? 2 : 1) as 1 | 2 | 3, items };
-    })
-  );
+function isUnlocked(champId: string, level: number, board: readonly string[], unlocked: ReadonlySet<string>): boolean {
+  const lock = unlockLevelOf(champId);
+  if (lock === -1 || unlocked.has(champId)) return true;
+  if (lock > level) return false;
+  if (traitCountUnlock(champId)) return missingEnablers(champId, board) === 0;
+  return level >= 6;
 }
 
-/** Mid game (stage 3-2, level 6/7): the opener's first units plus the comp's 3/4-cost anchors. */
-function buildMidBoard(comp: MetaComp, opener: BoardUnit[]): BoardUnit[] {
-  const { primaryCarry, primaryTank } = compCoreRoles(comp);
-  const carryItems = primaryCarry?.items.map(resolveCanonicalItemId).filter((i) => itemById.has(i)) ?? [];
-  const tankItems = primaryTank?.items.map(resolveCanonicalItemId).filter((i) => itemById.has(i)) ?? [];
+const compItems = (comp: MetaComp, champId: string): string[] =>
+  (comp.units.find((u) => u.champId === champId)?.items ?? []).map(resolveCanonicalItemId).filter((i) => itemById.has(i));
 
-  const midIds: string[] = opener.slice(0, 4).map((u) => u.champId);
-  const midPool = [...comp.units]
-    .filter((u) => (champById.get(u.champId)?.cost ?? 5) <= 4 && fitsMidgame(u.champId))
-    .sort((a, b) => (champById.get(a.champId)?.cost ?? 3) - (champById.get(b.champId)?.cost ?? 3));
-  for (const u of midPool) {
-    if (midIds.length >= 7) break;
-    if (!midIds.includes(u.champId)) midIds.push(u.champId);
-  }
-  if (midIds.length < 6) {
-    for (const u of comp.units) {
-      if (midIds.length >= 6) break;
-      if (!midIds.includes(u.champId) && fitsMidgame(u.champId)) midIds.push(u.champId);
-    }
-  }
-
-  let carryItemGiven = false;
-  let tankItemGiven = false;
-  const specs = midIds.slice(0, 7).map((cid) => {
-    const ch = champById.get(cid);
-    const isCarryMatch = cid === primaryCarry?.champId;
-    const isTankMatch = cid === primaryTank?.champId;
-    const isTankRole = ch?.role === 'Tank' || (ch?.stats.range ?? 1) === 1;
-
-    let items: string[] = [];
-    if ((isCarryMatch || (!isTankRole && !carryItemGiven)) && !carryItemGiven && carryItems.length > 0) {
-      // A stand-in holds the carry's items, never its emblem
-      items = (isCarryMatch ? carryItems : carryItems.filter(notEmblem)).slice(0, 2);
-      carryItemGiven = true;
-    } else if ((isTankMatch || (isTankRole && !tankItemGiven)) && !tankItemGiven && tankItems.length > 0) {
-      items = (isTankMatch ? tankItems : tankItems.filter(notEmblem)).slice(0, 2);
-      tankItemGiven = true;
-    }
-    return { champId: cid, stars: (ch && ch.cost <= 2 ? 2 : 1) as 1 | 2 | 3, items };
+/** The comp's own units a board of `level` can field, the ones to build around first; `previous` = one level below */
+function ownCandidates(comp: MetaComp, level: number, previous: readonly string[]): string[] {
+  const usable = comp.units.filter((u) => {
+    const c = champById.get(u.champId);
+    return !!c && c.slots !== 2 && c.cost <= maxCostAt(level);
   });
-  return autoPositionStageUnits(specs);
+  // Reroll (3★) units, then what is already on the board, then the rest
+  const rank = (u: BoardUnit) => (u.stars === 3 ? 0 : previous.includes(u.champId) ? 1 : 2);
+  // Item holders first among 3★ units and from level 6 on; before that the cheapest (they are in the shop)
+  const holds = (u: BoardUnit) => (level >= 6 || u.stars === 3 ? -u.items.length : 0);
+  const sorted = [...usable].sort(
+    (a, b) => rank(a) - rank(b) || holds(a) - holds(b) || costOf(a.champId) - costOf(b.champId) || a.champId.localeCompare(b.champId)
+  );
+  return [...new Set(sorted.map((u) => u.champId))];
 }
 
-export function buildThreeStageBoards(comp: MetaComp): { stage2: BoardUnit[]; stage3: BoardUnit[]; final: BoardUnit[] } {
-  const stage2 = buildOpenerBoard(comp);
-  return { stage2, stage3: buildMidBoard(comp, stage2), final: comp.units };
+/** How much a board's traits are worth: every active tier, by its colour */
+function traitScore(ids: readonly string[]): number {
+  const units = ids.map((champId, i) => ({ champId, row: Math.floor(i / 7), col: i % 7, stars: 1 as const, items: [] }));
+  return calculateSynergies(units)
+    .filter((s) => s.style > 0 && s.count > 1)
+    .reduce((n, s) => n + s.style, 0);
+}
+
+/** Cheap unlocked units from outside the comp that light the most traits next to `board` */
+function bestFiller(comp: MetaComp, board: readonly string[], previous: readonly string[], only?: readonly string[]): string | null {
+  const compTraits = new Set(comp.units.flatMap((u) => champById.get(u.champId)?.traits ?? []));
+  const own = new Set(comp.units.map((u) => u.champId));
+  let best: { id: string; score: number; cost: number } | null = null;
+  for (const c of champById.values()) {
+    if (c.cost > FILLER_MAX_COST || c.isSummon || c.slots === 2 || unlockLevelOf(c.apiName) !== -1) continue;
+    if (own.has(c.apiName) || board.includes(c.apiName)) continue;
+    if (only && !hasTraitEn(c, only)) continue;
+    const shared = c.traits.filter((t) => compTraits.has(t)).length;
+    if (shared === 0) continue;
+    const score = traitScore([...board, c.apiName]) + shared * 0.5 + (previous.includes(c.apiName) ? 0.4 : 0);
+    if (!best || score > best.score || (score === best.score && (c.cost < best.cost || (c.cost === best.cost && c.apiName < best.id)))) {
+      best = { id: c.apiName, score, cost: c.cost };
+    }
+  }
+  return best?.id ?? null;
+}
+
+/** Unit ids of the board at `level`, given the board one level below */
+function pickUnits(comp: MetaComp, level: number, previous: readonly string[], unlocked: Set<string>): string[] {
+  const candidates = ownCandidates(comp, level, previous);
+  const isDear = (id: string) => costOf(id) === maxCostAt(level);
+  const board: string[] = [];
+  const add = (id: string) => {
+    if (board.includes(id) || board.length >= level) return;
+    if (isDear(id) && board.filter(isDear).length >= maxDearAt(level)) return;
+    board.push(id);
+  };
+
+  // A reroll unit locked behind its own traits goes in with the units that unlock it, as soon as they all fit
+  // (Evelynn at level 4 beside Qiyana, Gragas and Lillia)
+  for (const id of candidates) {
+    const need = unlocked.has(id) ? null : traitCountUnlock(id);
+    if (!need || unlockLevelOf(id) > level || comp.units.find((u) => u.champId === id)?.stars !== 3) continue;
+    const trial = candidates
+      .filter((x) => x !== id && !isDear(x) && isUnlocked(x, level, [], unlocked) && hasTraitEn(champById.get(x)!, need.traits))
+      .slice(0, need.count);
+    while (trial.length < need.count) {
+      const filler = bestFiller(comp, trial, previous, need.traits);
+      if (!filler) break;
+      trial.push(filler);
+    }
+    if (trial.length < need.count || new Set([...board, ...trial, id]).size > level) continue;
+    trial.forEach(add);
+    add(id);
+    unlocked.add(id);
+  }
+
+  // Twice: a unit skipped as locked may be unlocked by one added after it
+  for (let pass = 0; pass < 2; pass++) {
+    for (const id of candidates) if (isUnlocked(id, level, board, unlocked)) add(id);
+  }
+  while (board.length < level) {
+    const filler = bestFiller(comp, board, previous);
+    if (!filler) break;
+    add(filler);
+  }
+  for (const id of board) unlocked.add(id);
+  return board;
+}
+
+/** The board on hexes: the comp's units on their own, the others on a free one in their row */
+function placeBoard(comp: MetaComp, ids: readonly string[], level: number): BoardUnit[] {
+  const rollLevel = rerollLevelOf(comp);
+  const { primaryCarry, primaryTank } = compCoreRoles(comp);
+  const own = new Map(comp.units.map((u) => [u.champId, u] as const));
+  const isTank = (id: string) => champById.get(id)?.role === 'Tank' || (champById.get(id)?.stats.range ?? 1) === 1;
+  // Until the main carry / tank is on the board, a cheap unit of the same kind holds their first item
+  const standIn = new Map<string, string>();
+  for (const [main, match] of [[primaryCarry, (id: string) => !isTank(id)], [primaryTank, isTank]] as const) {
+    if (!main || ids.includes(main.champId)) continue;
+    const item = compItems(comp, main.champId).find(notEmblem);
+    const holder = ids.find((id) => match(id) && compItems(comp, id).length === 0 && !standIn.has(id));
+    if (item && holder) standIn.set(holder, item);
+  }
+
+  const itemsOf = (id: string): string[] => {
+    const items = compItems(comp, id);
+    // Full builds once the comp is on its roll level or at 7; before that, the first item only
+    const full = level >= (rollLevel ?? 7);
+    if (items.length > 0) return full ? items : items.slice(0, 1);
+    return standIn.has(id) ? [standIn.get(id)!] : [];
+  };
+  const starsOf = (id: string): 1 | 2 | 3 => {
+    if (own.get(id)?.stars === 3 && rollLevel !== null && level >= rollLevel) return 3;
+    const cost = costOf(id);
+    return cost <= 2 || (cost === 3 && level >= 6) ? 2 : 1;
+  };
+
+  const board: BoardUnit[] = [];
+  for (const id of ids) {
+    const u = own.get(id);
+    if (u) board.push({ ...u, items: itemsOf(id), stars: starsOf(id) });
+  }
+  for (const id of ids) {
+    const champ = own.has(id) ? undefined : champById.get(id);
+    const placed = champ ? placeExtraUnit(board, champ) : null;
+    if (placed) board.push({ ...placed, items: itemsOf(id), stars: starsOf(id) });
+  }
+  return keepLoneUnitsApart(board);
+}
+
+/**
+ * Boards at level 4, 5, 6 and 7, each growing out of the one before: the comp's 3★ (reroll) units, then its cheap
+ * units (item holders first from level 6), then cheap units sharing its traits until every slot is filled.
+ */
+export function buildStageBoards(full: MetaComp): StageBoard[] {
+  // Grown towards the board the comp opens on (level 7–8 for a reroll), not its level-9 one
+  const comp = { ...full, units: defaultBoardUnits(full) };
+  const unlocked = new Set<string>();
+  let previous: string[] = [];
+  return STAGE_LEVELS.map((level) => {
+    previous = pickUnits(comp, level, previous, unlocked);
+    return { level, units: placeBoard(comp, previous, level) };
+  });
+}
+
+/** The level-5 board: what the comp page calls "Đầu game" */
+export function buildOpenerBoard(comp: MetaComp): BoardUnit[] {
+  return buildStageBoards(comp).find((b) => b.level === 5)?.units ?? [];
+}
+
+/** "Đầu game" (level 5) and "Giữa game" (level 7) of the comp page */
+export function buildThreeStageBoards(comp: MetaComp): { stage2: BoardUnit[]; stage3: BoardUnit[] } {
+  const boards = buildStageBoards(comp);
+  const at = (level: number) => boards.find((b) => b.level === level)?.units ?? [];
+  return { stage2: at(5), stage3: at(7) };
 }
 
 /** The level a reroll comp rolls at ("Slow Roll 6" → 6), or null for other playstyles. */
 export function rerollLevelOf(comp: MetaComp): number | null {
-  const m = /^Slow Roll (\d+)$/.exec(comp.playstyle);
-  return m ? Number(m[1]) : null;
+  return rollLevelOfPlaystyle(comp.playstyle);
 }
 
 /**
  * Board while a reroll comp rolls at its level (owner 16/12/2026, Ngoại Đạo Qiyana "Cấp 6 → 9": "reroll cấp 6 mà
- * ko biết cấp 6 chơi gì ???"), for when too few ranked games end at that level to show real boards. Taken from the
- * comp's own board, on its own hexes with its own items: every 3★ (reroll) unit, then units that hold items, then
- * the cheapest — at most `level` units, nothing locked past that level, no two-slot unit, nothing above 3 gold
- * unless the board would be short.
+ * ko biết cấp 6 chơi gì ???"), for when too few ranked games end at that level to show real boards: the same board
+ * as the "Đầu game" tab's row of that level.
  */
 export function buildRerollBoard(comp: MetaComp, level: number): BoardUnit[] {
-  const usable = comp.units.filter((u) => {
-    const c = champById.get(u.champId);
-    const lock = unlockLevelOf(u.champId);
-    return !!c && c.slots !== 2 && (lock === -1 || lock <= level);
-  });
-  const cost = (u: BoardUnit) => champById.get(u.champId)?.cost ?? 5;
-  const byCost = (a: BoardUnit, b: BoardUnit) => cost(a) - cost(b);
-  const reroll = usable.filter((u) => u.stars === 3);
-  const others = usable.filter((u) => u.stars !== 3);
-  const cheap = others.filter((u) => cost(u) <= OPENER_MAX_COST);
-  const picked = [
-    ...reroll,
-    ...cheap.filter((u) => u.items.length > 0).sort((a, b) => b.items.length - a.items.length || byCost(a, b)),
-    ...cheap.filter((u) => u.items.length === 0).sort(byCost),
-    // Only when the cheap units cannot fill the board
-    ...others.filter((u) => cost(u) > OPENER_MAX_COST).sort(byCost),
-  ].slice(0, level);
-  return picked.map((u) => ({
-    ...u,
-    // Not 3★ yet at this level unless it is the reroll target; a 4-cost would be a lone copy
-    stars: u.stars === 3 ? 3 : ((cost(u) > OPENER_MAX_COST ? 1 : Math.min(u.stars, 2)) as 1 | 2 | 3),
-  }));
+  return buildStageBoards(comp).find((b) => b.level === level)?.units ?? [];
 }

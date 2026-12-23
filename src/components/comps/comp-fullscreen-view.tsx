@@ -17,6 +17,7 @@ import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { CompDetailTabs } from './comp-detail-tabs';
 import { PatchTrendChip } from './comp-signals-ui';
 import { compCoreRoles, type CompBagFit } from './ItemBagOptimizer';
+import { defaultBoardUnits } from './comp-default-board';
 
 export interface CompFullscreenViewProps {
   comp: MetaComp;
@@ -116,16 +117,18 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
   const [heroGone, setHeroGone] = useState(false);
 
   const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
-  const activeSynergies = useMemo(() => calculateSynergies(comp.units).filter((s) => s.style > 0), [comp.units]);
+  // Same board as the tier-list row (comp-default-board.ts)
+  const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
+  const activeSynergies = useMemo(() => calculateSynergies(mainUnits).filter((s) => s.style > 0), [mainUnits]);
   const sortedUnits = useMemo(
-    () => sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId),
-    [comp.units, coreRoles.primaryCarry]
+    () => sortUnitsCarryFirst(mainUnits, coreRoles.primaryCarry?.champId),
+    [mainUnits, coreRoles.primaryCarry]
   );
   const { coreUnits, flexUnits } = useMemo(
     () => splitCoreFlexUnits(comp, sortedUnits, coreRoles.primaryCarry?.champId, coreRoles.primaryTank?.champId),
     [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]
   );
-  const goldCost = useMemo(() => calculateBoardGoldCost(comp.units), [comp.units]);
+  const goldCost = useMemo(() => calculateBoardGoldCost(mainUnits), [mainUnits]);
   const observed = hasObservedSample(comp);
   const carryCost = getCostColor(coreRoles.carryChamp?.cost ?? 4);
 

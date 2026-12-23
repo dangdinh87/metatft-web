@@ -25,6 +25,7 @@ import { ChampionImage } from '../common/ChampionImage';
 import { RichTooltipTrigger } from '../common/TftTooltip';
 import { playstyleLabel } from './comp-badges';
 import { CompBoostIcons } from './comp-item-boosts-ui';
+import { buildStageBoards } from './comp-stage-boards';
 
 const canHover = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches === true;
 
@@ -76,7 +77,8 @@ interface CompPeekCardProps {
 const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, units }) => {
   const { locName } = useLanguage();
   const lines = meaningfulWhenToPlay(whenToPlay).slice(0, 3);
-  const early = comp.earlyUnits.filter((id) => champById.has(id)).slice(0, 4);
+  // Same level-4 board as the drawer's "Đầu game" tab
+  const early = comp.offbeat ? [] : (buildStageBoards(comp)[0]?.units ?? []).map((u) => u.champId);
   const components = compCarouselPriority(comp, 3);
   const holders = units.filter((u) => u.items.length > 0 && champById.has(u.champId)).slice(0, 3);
 

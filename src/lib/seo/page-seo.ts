@@ -6,6 +6,7 @@
  * Copy only states facts from the dataset (cost, traits, recipes, descriptions) plus the
  * same comp numbers the UI already shows — no invented statistics.
  */
+import { holdRollLevelInGuide } from '../comp-level-plan';
 import { cleanTraitDescLines } from '../trait-desc-lines';
 import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS, compsForSet } from '../../data/metaComps';
 import { PBE_SET, onActiveSetChange } from '../../data/set-registry';
@@ -1283,7 +1284,7 @@ function buildCompPage(
   const name = distinctCompNames(lang, universe, liveIds(comps, live)).get(c.id) ?? compName(lang, c);
   const copy = copyOf(lang);
   const subtitle = usesEn(lang) ? c.subtitleEn || c.subtitle : c.subtitle;
-  const guide = usesEn(lang) ? COMP_COACHING_EN[c.id]?.guide ?? [] : c.guide;
+  const guide = holdRollLevelInGuide(usesEn(lang) ? COMP_COACHING_EN[c.id]?.guide ?? [] : c.guide, c.playstyle);
   const units = [...c.units].sort((a, b) => (champById.get(a.champId)?.cost ?? 0) - (champById.get(b.champId)?.cost ?? 0));
   const carries = units.filter((u) => u.items.length >= 2);
   // A guide without ranked boards behind it gets its tier only, never placeholder numbers. Live numbers

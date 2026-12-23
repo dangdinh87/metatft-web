@@ -113,6 +113,7 @@ import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 import { foldSearch } from '../../lib/search/fold-search';
 import { TftSearchInput } from '../primitives/TftSearchInput';
+import { defaultBoardUnits } from './comp-default-board';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -858,7 +859,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const overlayLocalized = useMemo(() => (overlayComp ? getCompText(overlayComp, lang) : null), [overlayComp, lang]);
 
   const handleCopyRiotCode = useCallback(async (comp: MetaComp) => {
-    const code = encodeRiotTeamCode(comp.units);
+    // The board the row shows
+    const code = encodeRiotTeamCode(defaultBoardUnits(comp));
     // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
     if (!(await copyText(code))) return;
     setCopiedCodeId(comp.id);
@@ -1783,7 +1785,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 }) => {
   const generated = generatedStrip !== undefined;
   const { t, locName } = useLanguage();
-  const headerUnits = lineup ?? comp.units;
+  // A reroll comp shows its level 7–8 board, not the level 9 one (comp-default-board.ts)
+  const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
+  const headerUnits = lineup ?? mainUnits;
   // Emblem wearers: the portrait ringed amber, the emblem framed amber among its items
   const wearerOf = (champId: string) => wearers?.get(champId);
   // A crest, with the emblem that adds to it on its top-right corner (Emblem Lab): the trait counts read "after the
@@ -1809,7 +1813,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const expanded = useDeferredValue(isOpen);
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
-  const compGoldCost = useMemo(() => calculateBoardGoldCost(comp.units), [comp.units]);
+  const compGoldCost = useMemo(() => calculateBoardGoldCost(mainUnits), [mainUnits]);
   // Hero Augment the lineup is built on (Riot sends no augments: read off the hero unit's damage items)
   const heroAug = useMemo(() => compHeroAugment(comp.units), [comp.units]);
   const heroBadge = (champId: string) =>

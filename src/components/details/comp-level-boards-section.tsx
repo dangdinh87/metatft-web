@@ -18,6 +18,7 @@ import { TftSegmented } from '../primitives/TftSegmented';
 import { compNamedUnits, placeVariant, sortUnitsCarryFirst, traitLine } from '../comps/comp-detail-data';
 import { SectionHead } from './detail-ui';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
+import { defaultLevelOf } from '../comps/comp-default-board';
 import { buildRerollBoard, rerollLevelOf } from '../comps/comp-stage-boards';
 
 const CARD = 'rounded-[10px] bg-[#181B22] p-4';
@@ -33,7 +34,8 @@ export const CompLevelBoardsSection: React.FC<{
   // Same levels as the drawer's tabs (level-tab-stats): a level with no lineup of its own gets no tab, else it was the
   // default (most played) tab with nothing under it
   const levels = useMemo(() => observedLevels(comp.levelBoards), [comp.levelBoards]);
-  const mostPlayed = useMemo(() => [...levels].sort((a, b) => b.share - a.share)[0]?.level, [levels]);
+  // Opens on the same level as the drawer: most games end there, level 7–8 for a reroll (comp-default-board.ts)
+  const mostPlayed = useMemo(() => defaultLevelOf(comp), [comp]);
   const [picked, setPicked] = useState<number | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   // A reroll comp whose reroll level has no real boards (Beach Pop Ashe "Cấp 6 → 8", owner 17/12/2026: "reroll lv6

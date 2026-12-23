@@ -17,7 +17,7 @@ import type {
   MetaComp,
   PlaystyleTag,
 } from '../../types/tft';
-import { parseLevelPlan } from '../../lib/comp-level-plan';
+import { parseLevelPlan, rerollPlanTo, rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { ITEM_DELTA_MIN_GAMES } from './comp-item-signals';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import {
@@ -138,7 +138,7 @@ function levelStepTemplate(playstyle: PlaystyleTag): LevelStepTemplate[] {
         : tx('Hold a 2★ board at level 6 and keep 50 gold.', 'Giữ đội hình 2★ ở cấp 6 và giữ 50 vàng.')),
       mk('4-1', [target], tx('Roll >50 gold', 'Roll >50 vàng'), hp('54+'), tx('Each round at level {lv}, roll the gold above 50 for your 3★ carry.', 'Mỗi vòng ở cấp {lv}, roll số vàng trên 50 để lên 3★ chủ lực.', { lv: target })),
       mk('4-2', [target], tx('Roll → 20 gold', 'Roll → 20 vàng'), hp('42+'), tx('1–2 copies from 3★: roll down to 20 gold to keep up with the lobby.', 'Chỉ thiếu 1–2 bản sao lên 3★: roll xuống 20 vàng để theo kịp sảnh.')),
-      mk('5-2', [8, 9], tx('Keep the board', 'Giữ bài'), hp('28+'), tx('With your 3★ carry done, level to 8–9 and add 5-cost units.', 'Có chủ lực 3★ rồi thì lên cấp 8–9 và thêm tướng 5 vàng.')),
+      mk('5-2', target === 6 ? [7, 8] : [8], tx('Keep the board', 'Giữ bài'), hp('28+'), tx('With your 3★ carry done, level to 8–9 and add 5-cost units.', 'Có chủ lực 3★ rồi thì lên cấp 8–9 và thêm tướng 5 vàng.')),
     ];
   }
   return [
@@ -157,12 +157,19 @@ function levelStepTemplate(playstyle: PlaystyleTag): LevelStepTemplate[] {
  */
 export function getLevelSteps(comp: MetaComp): LevelStep[] {
   const end = endLevelAdvice(comp.levelBoards)?.common.level ?? null;
-  return planLevelSteps(parseLevelPlan(comp.guide), levelStepTemplate(comp.playstyle), end, (n) =>
+  const plan = parseLevelPlan(comp.guide);
+  const top = plan[plan.length - 1]?.lv ?? null;
+  const roll = rollLevelOfPlaystyle(comp.playstyle);
+  return planLevelSteps(rerollPlanTo(plan, comp.playstyle, end), levelStepTemplate(comp.playstyle), end, (n) =>
     tx('Level to {n}.', 'Lên cấp {n}.', { n })
   ).map((st) =>
-    st.fromData
+    // The level most games end at, past where the comp's own plan stops
+    st.fromData || (top !== null && end !== null && end > top && st.levels.includes(end))
       ? { ...st, action: `${tx('Most ranked games of this comp end at this level.', 'Đa số trận rank của đội hình kết thúc ở cấp này.')} ${st.action}` }
       : st
+  ).map((st) =>
+    // Past the roll level the reroll is done: no level left without its line
+    st.gold === '' && roll !== null && st.levels[0] > roll ? { ...st, gold: tx('Keep the board', 'Giữ bài') } : st
   );
 }
 

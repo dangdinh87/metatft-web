@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   calculateSynergies,
-  champById,
   mirrorBoardUnits,
   tftData,
 } from '../../data/gameData';
@@ -16,6 +15,7 @@ import type {
 } from '../../types/tft';
 import { EntityLink } from '../common/EntityLink';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
+import { buildOpenerBoard } from './comp-stage-boards';
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompUnitsPanel, hasUnitsPanelContent } from './comp-units-panel';
 import { CompAugmentsPanel, uniqueGuideNotes } from './comp-augments-panel';
@@ -96,33 +96,8 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
     // Bài dị: the author shows the finished board only, so no made-up opener (13/12/2026: the Ngộ Không
     // guide opened on Ngộ Không at level 4, a unit that needs Xayah + 25,000 damage to unlock)
     if (!expanded || comp.offbeat) return [];
-    let fCol = 2;
-    let bCol = 6;
-    // A unit that holds items on the final board starts with its own first two. Only when no opener unit
-    // holds any does the carry's pair go to a ranged holder, and never an emblem: an emblem changes the
-    // wearer's traits (13/12/2026: Xayah wore Ngộ Không's Ấn Phi Thường on the bài dị's early board).
-    const finalItems = new Map(comp.units.map((u) => [u.champId, u.items] as const));
-    const anyOwnItems = comp.earlyUnits.some((cid) => (finalItems.get(cid)?.length ?? 0) > 0);
-    const carryItems = (coreRoles.primaryCarry?.items ?? []).filter((it) => !/_Emblem/i.test(it)).slice(0, 2);
-    let assignedItems = false;
-
-    return comp.earlyUnits.map((cid) => {
-      const ch = champById.get(cid);
-      const isRanged = (ch?.stats.range ?? 1) >= 3;
-      const row = isRanged ? 3 : 0;
-      const col = isRanged ? Math.max(0, bCol--) : Math.min(6, fCol++);
-      const own = finalItems.get(cid)?.slice(0, 2) ?? [];
-      const items = anyOwnItems ? own : !assignedItems && isRanged && carryItems.length > 0 ? carryItems : [];
-      if (items.length > 0) assignedItems = true;
-      return {
-        champId: cid,
-        row,
-        col,
-        stars: 2,
-        items,
-      };
-    });
-  }, [expanded, comp.offbeat, comp.earlyUnits, comp.units, coreRoles.primaryCarry]);
+    return buildOpenerBoard(comp);
+  }, [expanded, comp]);
 
   const displayedBoard = useMemo(() => {
     if (!expanded) return comp.units;
