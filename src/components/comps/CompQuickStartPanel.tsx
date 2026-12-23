@@ -270,7 +270,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     setSelectedKey(r.key);
                   }
                 }}
-                className={`group flex items-center gap-3 rounded-[8px] px-2.5 py-2 cursor-pointer outline-none transition-colors focus-visible:bg-white/[0.06] ${
+                className={`group relative flex items-center gap-3 rounded-[8px] px-2.5 py-2 cursor-pointer outline-none transition-colors focus-visible:bg-white/[0.06] ${
                   on ? 'bg-white/[0.05]' : 'hover:bg-white/[0.03]'
                 }`}
               >
@@ -280,7 +280,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                       {r.label}
                     </div>
                   )}
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1 max-sm:gap-x-0.5 max-[374px]:gap-x-px max-[374px]:-mr-2">
                     {r.units.map((u, i) => (
                       // Keyed by unit: a unit kept from the previous row stays put, a new one slides in
                       <motion.span
@@ -295,20 +295,23 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     ))}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void copyBoard(r.key, r.units);
-                  }}
-                  title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào Team Planner')}
-                  aria-label={tx('Copy team code', 'Chép mã đội hình')}
-                  className={`touch-hit shrink-0 w-7 h-7 rounded-[6px] inline-flex items-center justify-center cursor-pointer transition-colors ${
-                    copied ? 'text-[#10B981]' : 'text-[#6B7280] hover:bg-white/[0.06] hover:text-white'
-                  }`}
-                >
-                  {copied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
-                </button>
+                {/* Phone: the copy button sits on the label line, so 7 units fit on one line under it */}
+                <span className={`shrink-0 inline-flex ${r.label ? 'max-sm:absolute max-sm:right-2 max-sm:top-1' : ''}`}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void copyBoard(r.key, r.units);
+                    }}
+                    title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào Team Planner')}
+                    aria-label={tx('Copy team code', 'Chép mã đội hình')}
+                    className={`touch-hit shrink-0 w-7 h-7 rounded-[6px] inline-flex items-center justify-center cursor-pointer transition-colors ${
+                      copied ? 'text-[#10B981]' : 'text-[#6B7280] hover:bg-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    {copied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
+                  </button>
+                </span>
               </div>
             );
           })}
