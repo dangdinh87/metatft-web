@@ -1,7 +1,7 @@
 // Evergreen guide: how MetaTFT's tier list is calculated and how to use it. Thresholds mirror
 // tierFromAvgPlace() in src/lib/clustering/meta-engine.ts; update both together.
 export default `
-Tier list nào cũng xếp đội hình theo S, A, B, C. Câu hỏi đáng hỏi hơn là **xếp dựa trên cái gì**. Bài này giải thích bảng [đội hình mạnh nhất](/) của MetaTFT được tính ra sao, và cách đọc nó để chọn đội hình cho trận tiếp theo.
+Tier list nào cũng xếp đội hình theo S, A, B, C. Câu hỏi đáng hỏi hơn là **xếp dựa trên cái gì**. Bài này giải thích bảng [đội hình Meta TFT](/) của MetaTFT.cc được tính ra sao, và cách đọc nó để chọn đội hình cho trận tiếp theo.
 
 ## Số liệu đến từ đâu
 

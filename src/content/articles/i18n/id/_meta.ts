@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Pembaruan TFT 19.2: Gragas, Jax, Seraphine di-nerf, champion 5 biaya bintang 3 menguasai papan",
     "description": "Ringkasan TFT 19.2: nerf Gragas, Jax, Seraphine, Akali K/DA; champion 5 biaya bintang 3 capai 8.000 damage; buff Arcanist, Heartsteel, True Damage, Jazz dirombak.",
     "coverLabel": "Pembaruan TFT 19.2",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Cara membaca tier list komposisi TFT: rata-rata peringkat, top 4 dan tier S–D",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Cara build item TFT Set 19: item berdasarkan peran champion setelah patch 19.1",
     "description": "Cara build item TFT Set 19 untuk marksman, caster, fighter, dan tank: resep, item yang diprioritaskan, dan item yang berubah fungsi di patch 19.1.",
     "coverLabel": "Build item Set 19",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Cara membuka kunci champion TFT Set 19: syarat untuk ke-32 champion dan tips pemilihan",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Bunga Emas dan Rentetan Kemenangan/Kekalahan TFT: Ambang Batas Emas, Cara Mengelola Ekonomi",
     "description": "Bunga emas TFT: 1 emas per 10 emas disimpan, maks 5. Emas rentetan 1-3 tergantung panjangnya, kapan sengaja kalah beruntun, dan Augment ekonomi.",
     "coverLabel": "Bunga & rentetan",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Tingkat kemunculan champion TFT berdasarkan level dan ukuran pool champion",

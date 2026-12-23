@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "롤토체스 19.2 업데이트: 그라가스, 잭스, 세라핀 하향, 5코스트 3성 챔피언 전장 평정",
     "description": "롤토체스 19.2 요약: 그라가스, 잭스, 세라핀, K/DA 아칼리 하향; 5코스트 3성 챔피언 피해량 8,000으로 상향; Arcanist, Heartsteel, True Damage 버프, Jazz 개편.",
     "coverLabel": "롤토체스 19.2 업데이트",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "롤토체스 티어표 보는 법: 평균 순위, 톱 4, S~D 등급",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "롤토체스 시즌 19 아이템 가이드: 19.1 패치 이후 역할별 아이템",
     "description": "원거리 딜러, 마법사, 전사, 탱커를 위한 롤토체스 시즌 19 아이템 가이드: 조합법, 우선할 아이템, 19.1 패치에서 쓰임새가 바뀐 아이템.",
     "coverLabel": "시즌 19 아이템 가이드",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "롤토체스 시즌 19 프리즘 투어 챔피언 해제 방법: 32개 챔피언 조건 및 선택 팁",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "롤토체스 이자와 연승/연패: 골드 구간, 경제 관리 방법",
     "description": "롤토체스 이자: 보유 골드 10당 1골드, 최대 5. 연승/연패 골드는 연속 횟수에 따라 1~3골드, 고의 패배 및 경제 증강 활용 시기.",
     "coverLabel": "이자 & 연승연패",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "레벨별 롤토체스 챔피언 등장 확률 및 챔피언 풀 크기",

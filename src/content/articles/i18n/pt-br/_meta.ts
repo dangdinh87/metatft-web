@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Atualização do TFT 19.2: nerfs em Gragas, Jax, Seraphine e campeões de 5 de ouro 3 estrelas dominam",
     "description": "TFT 19.2: nerfs em Gragas, Jax, Seraphine e Akali K/DA; 5 de ouro 3 estrelas com 8.000 de dano; buffs em Arcanist, Heartsteel e True Damage; Jazz refeito.",
     "coverLabel": "Atualização TFT 19.2",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Como ler a tier list de composições do TFT: colocação média, top 4 e tiers S–D",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Como montar itens no TFT Set 19: itens por função do campeão após a 19.1",
     "description": "Itens no TFT Set 19 para atiradores, magos, lutadores e tanques: receitas, itens prioritários e os itens que mudaram de uso na atualização 19.1.",
     "coverLabel": "Itens do Set 19",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Como desbloquear campeões no TFT Set 19: condições dos 32 e dicas",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Juros e sequências de vitória/derrota no TFT: marcos de ouro e como gerenciar sua economia",
     "description": "Juros no TFT: 1 de ouro a cada 10 guardados, até 5. Sequência dá 1 a 3 de ouro conforme o tamanho, quando perder de propósito e Aprimoramentos de economia.",
     "coverLabel": "Juros e sequências",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Taxas de aparição de campeões no TFT por nível e tamanho da reserva",

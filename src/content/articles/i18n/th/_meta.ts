@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "แพตช์ TFT 19.2: ลด Gragas, Jax, Seraphine และแชมเปี้ยน 5 โกลด์ 3 ดาวแรงขึ้นมาก",
     "description": "สรุป TFT 19.2: ลด Gragas, Jax, Seraphine, Akali K/DA; แชมเปี้ยน 5 โกลด์ 3 ดาวแรงขึ้นถึง 8,000 ดาเมจ; บัฟ Arcanist, Heartsteel, True Damage, รีเวิร์ก Jazz",
     "coverLabel": "อัปเดต TFT 19.2",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "วิธีอ่านเทียร์ลิสต์จัดทีม TFT: อันดับเฉลี่ย, Top 4 และระดับ S–D",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "วิธีออกไอเทม TFT เซ็ต 19: ไอเทมตามบทบาทแชมเปี้ยนหลังแพตช์ 19.1",
     "description": "วิธีออกไอเทม TFT เซ็ต 19 สำหรับมือปืน เวทมนตร์ นักสู้ และแท็งก์: สูตรรวมไอเทม ไอเทมที่ควรเน้น และไอเทมที่เปลี่ยนวิธีใช้ในแพตช์ 19.1",
     "coverLabel": "วิธีออกไอเทมเซ็ต 19",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "วิธีปลดล็อกแชมเปี้ยน TFT เซ็ต 19: เงื่อนไขของแชมเปี้ยนทั้ง 32 ตัวและเคล็ดลับการเลือก",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "รายได้และสตรีทชนะ/แพ้ TFT: ขีดจำกัดทอง, วิธีจัดการเศรษฐกิจ",
     "description": "รายได้ TFT: 1 ทองต่อทุกๆ 10 ทองที่เก็บไว้, สูงสุด 5 ทอง ทองสตรีทชนะ/แพ้ 1-3 ทองตามความยาวสตรีท, ควรเล่นสตรีทแพ้ตอนไหนและAugment เศรษฐกิจ",
     "coverLabel": "รายได้ & สตรีท",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "อัตราการสุ่มแชมเปี้ยนใน TFT ตามเลเวลและขนาดของพูลแชมเปี้ยน",

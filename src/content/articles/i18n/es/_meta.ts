@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Parche 19.2 de TFT: nerfs a Gragas, Jax, Seraphine; los campeones de 5 de oro con 3 estrellas dominan",
     "description": "TFT 19.2: nerfs a Gragas, Jax, Seraphine, Akali K/DA; 5 de oro a 3 estrellas con 8.000 de daño; buffs a Arcanist, Heartsteel, True Damage; Jazz rehecho.",
     "coverLabel": "Parche 19.2 de TFT",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "Cómo leer la tier list de composiciones de TFT: posición promedio, top 4 y rangos S–D",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Cómo armar objetos en TFT Set 19: objetos según el rol del campeón tras el parche 19.1",
     "description": "Objetos en TFT Set 19 para tiradores, magos, luchadores y tanques: recetas, qué priorizar y los objetos que cambiaron de uso en el parche 19.1.",
     "coverLabel": "Objetos del Set 19",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "Cómo desbloquear campeones de TFT Set 19: condiciones de los 32 y consejos",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "Interés y racha de victorias/derrotas en TFT: umbrales de oro y cómo administrar tu economía",
     "description": "Interés en TFT: 1 de oro cada 10 de oro guardado, límite de 5. Oro por racha de 1 a 3 según su duración, cuándo jugar a racha de derrotas y Aumentos económicos.",
     "coverLabel": "Interés y racha",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "Probabilidades de campeones de TFT por nivel y tamaño de la reserva",

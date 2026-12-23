@@ -26,6 +26,7 @@ import {
   costRingStyle,
 } from '../../data/gameData';
 import { applyClientSeoLazy } from '../../lib/seo/apply-client-seo-lazy';
+import { HomeMetaGuide } from '../seo/HomeMetaGuide';
 import { isRareComp, isThinComp } from '../../lib/consensus/rare-comp';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
@@ -1268,7 +1269,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       {/* Page header: title + data freshness (what MetaTFT, tactics.tools, Mobalytics and Blitz all show) */}
       <header className="pt-1 pb-1">
         <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
-          {tx('Best TFT Set {set} comps', 'Đội hình ĐTCL mạnh nhất Mùa {set}', { set: tftData.setNumber })}
+          {/* The server's H1 word for word (seo-copy compsH1), so the page Google renders says the same */}
+          {tx('Best TFT Set {set} comps', ACTIVE_SET.status === 'live' && patchNumber ? 'Meta TFT {patch}: đội hình ĐTCL mạnh nhất Mùa {set}' : 'Đội hình ĐTCL mạnh nhất Mùa {set}', { set: tftData.setNumber, patch: patchNumber ?? '' })}
         </h1>
         {/* Live set: patch + freshness sit under the filter bar (see below); PBE and archive keep their own note here */}
         {ACTIVE_SET.status !== 'live' && (
@@ -1695,6 +1697,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           <span className="shrink-0 text-[13px] font-semibold text-[#C9CDD4] group-hover:text-white">{tx('View', 'Xem')} →</span>
         </a>
       )}
+
+      {hasLive && <HomeMetaGuide comps={comps} patch={patchNumber} />}
 
       {/* Full-screen comp view: portaled to <body> (an animated ancestor would trap `position: fixed`) */}
       {overlayPortal}

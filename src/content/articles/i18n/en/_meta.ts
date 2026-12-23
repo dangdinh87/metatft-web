@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFT Patch 19.2: Gragas, Jax, Seraphine nerfed, 3-star 5-costs clear the board",
     "description": "TFT 19.2 recap: Gragas, Jax, Seraphine, K/DA Akali nerfed; 3-star 5-costs hit 8,000 damage; Arcanist, Heartsteel, True Damage buffed, Jazz reworked.",
     "coverLabel": "TFT 19.2 Update",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "How to Read the TFT Comp Tier List: Avg Place, Top 4 Rate, and S–D Tiers",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "How to itemize in TFT Set 19: items by champion role after patch 19.1",
     "description": "How to build items in TFT Set 19 for marksmen, casters, fighters, and tanks: recipes, items to prioritize, and the items that changed role in patch 19.1.",
     "coverLabel": "Set 19 itemization",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "How to unlock TFT Set 19 champions: conditions for all 32 and selection tips",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFT Interest and Win/Loss Streaks: Gold Milestones and Economy Management",
     "description": "TFT interest: 1 gold per 10 gold saved, cap 5. Streak gold 1-3 gold based on streak length, when to play loss streaks and economy Augments.",
     "coverLabel": "Interest & streaks",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "TFT champion odds by level and pool size",

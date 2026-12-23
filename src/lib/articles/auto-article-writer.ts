@@ -55,7 +55,7 @@ Quy tắc bắt buộc:
 - Không nhắc số trận hay cỡ mẫu. Không nhắc tên các trang thống kê khác.
 - Văn phong thẳng, rõ, cho người chơi muốn biết cái gì thay đổi và ảnh hưởng ra sao. Không dùng câu đệm kiểu "Hãy cùng tìm hiểu", không emoji.
 - Định dạng Markdown: ## và ### cho tiêu đề, danh sách "-" hoặc "1.", **đậm**, bảng "| a | b |". Không dùng HTML, không dùng dấu backtick.
-- Patch notes: mở bài 1–2 câu; "## Điểm chính" gồm 3–5 ý phân tích; rồi các mục khi có: Hệ thống, Tộc/Hệ (bảng Tộc/Hệ | Thay đổi | Ý nghĩa), Tướng (### theo giá), Nâng Cấp, Trang bị, bản B/C nếu có, "Ngoài lối chơi" ngắn (bỏ danh sách trang phục và danh sách sửa lỗi dài); kết bằng "## Nên chơi gì ở {bản}?" trỏ tới [đội hình mạnh nhất](/) và [Thống kê](/stats) mà không khẳng định đội hình nào mạnh.
+- Patch notes: mở bài 1–2 câu; "## Điểm chính" gồm 3–5 ý phân tích; rồi các mục khi có: Hệ thống, Tộc/Hệ (bảng Tộc/Hệ | Thay đổi | Ý nghĩa), Tướng (### theo giá), Nâng Cấp, Trang bị, bản B/C nếu có, "Ngoài lối chơi" ngắn (bỏ danh sách trang phục và danh sách sửa lỗi dài); kết bằng "## Nên chơi gì ở {bản}?" trỏ tới [Meta TFT {bản}](/) và [Thống kê](/stats) mà không khẳng định đội hình nào mạnh.
 - Bài khác (tổng quan mùa, tin nhà phát triển, hỏi đáp): sắp xếp theo điều người chơi cần biết, dùng bảng khi giúp dễ đọc.
 - Độ dài: patch notes 700–1300 từ, bài khác 400–1000 từ. Chọn thay đổi quan trọng, không cần liệt kê hết; nguồn gốc sẽ được tự động dẫn link ở cuối bài nên đừng tự chèn link tới Riot.
 - Link nội bộ: chỉ dùng đường dẫn trong danh sách dưới đây, cùng /, /stats, /team-builder, /news. Chỉ link lần nhắc đầu tiên, tổng cộng 6–15 link.

@@ -40,6 +40,7 @@ import { renderArticleMarkdown, youtubeThumbUrl } from '../articles/article-mark
 import { articleEntityIcon } from '../articles/article-entity-icon';
 import { localizeArticleHref, localizeArticleSources } from '../articles/article-sources-locale';
 import { articlesInLang, midpatchUpdatedOn } from '../articles/midpatch-addendum-merge';
+import { homeMetaGuide } from './home-meta-guide';
 import { toolPageGuide, type ToolGuideKey } from './tool-page-guides';
 import { getEmblemRules } from '../emblem-lab/emblem-rules';
 import { findEmblemComps } from '../emblem-lab/emblem-finder';
@@ -735,6 +736,24 @@ function homeSummaryHtml(lang: SiteLang, comps: MetaComp[], sync: SeoSyncInfo | 
   );
 }
 
+/** "Meta TFT hôm nay" under the tier list: the text HomeMetaGuide shows; '' without enough ranked comps */
+function homeMetaGuideHtml(comps: MetaComp[]): string {
+  const g = homeMetaGuide(comps, PATCH, SET_NUMBER);
+  if (!g) return '';
+  const item = (c: MetaComp) => ({ href: pathFor('vi', 'comps', { kind: 'comp', id: c.id }), text: compName('vi', c) });
+  return (
+    section(g.summaryHeading, para(g.summary) + linkList(g.picks.map((p) => ({ ...item(p.comp), note: `${p.label}: ${p.value}` })))) +
+    section(
+      g.playHeading,
+      `<ul class="mt-2 list-disc pl-5 text-[13px] text-[#C9CDD4] space-y-1">${g.plays
+        .map((p) => `<li>${escapeHtml(p.situation)}: ${p.comps.map((c) => link(item(c).href, item(c).text)).join(', ')}</li>`)
+        .join('')}</ul>`
+    ) +
+    section(g.readHeading, g.read.map(para).join('')) +
+    faqHtml(g.faq, g.faqHeading)
+  );
+}
+
 /** The visible guide of a tool page (ToolPageGuide shows the same text); '' outside vi/en */
 function toolGuideHtml(lang: SiteLang, key: ToolGuideKey): string {
   const guide = toolPageGuide(lang, key);
@@ -781,6 +800,7 @@ function buildTabPage(
         )
         .join('')}</ol>`
     );
+    if (lang === 'vi') base.body += homeMetaGuideHtml(comps);
     const pageUrl = `${origin}${pathFor(lang, 'comps')}`;
     base.extraJsonLd = [
       {

@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFT 19.2アップデート: グラガス、ジャックス、セラフィーンが弱体化、コスト5の★3が盤面を制圧",
     "description": "TFT 19.2まとめ: グラガス、ジャックス、セラフィーン、アカリ K/DAを弱体化。コスト5の★3はダメージ8,000に。Arcanist、Heartsteel、True Damage強化、Jazz刷新。",
     "coverLabel": "TFT 19.2アップデート",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "TFT構成tierリストの見方：平均順位、トップ4、S〜Dランク",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFTセット19のアイテム構成：パッチ19.1以降の役割別アイテム",
     "description": "TFTセット19のマークスマン、メイジ、ファイター、タンク向けアイテム構成：組み合わせレシピ、優先すべきアイテム、パッチ19.1で使い方が変わったアイテム。",
     "coverLabel": "セット19アイテム構成",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "TFTセット19：チャンピオンのアンロック方法：全32体の条件とコツ",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "TFTの利子と連勝・連敗：ゴールドの基準とエコノミー管理の方法",
     "description": "TFTの利子：10ゴールドごとに1ゴールド、上限5。連勝・連敗ボーナスは1〜3ゴールド。連敗を狙うべきタイミングとエコノミーオーグメントについて。",
     "coverLabel": "利子と連系",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "TFTのレベル別チャンピオン出現率とプールサイズ",

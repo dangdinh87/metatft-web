@@ -321,7 +321,8 @@ const vi: SeoCopy = {
   game: 'ĐTCL',
   tabLabel: { comps: 'Đội hình Meta', explorer: 'Thống kê', builder: 'Xếp đội hình', players: 'Tra cứu kỳ thủ', database: 'Dữ liệu', tools: 'Công cụ' },
   tabTitle: ({ patch, set }) => ({
-    comps: `Đội Hình ĐTCL Mùa ${set} Mạnh Nhất ${patch} – Meta TFT`,
+    // "Meta TFT" first, for what it means (the TFT meta): home-meta-guide.ts says why (23/12/2026)
+    comps: `Meta TFT ${patch} Mùa ${set}: Đội Hình ĐTCL Mạnh Nhất`,
     explorer: `Thống kê tướng, trang bị, lõi ĐTCL ${patch}`,
     builder: `Xếp Đội Hình ĐTCL Mùa ${set} – Team Builder TFT`,
     players: 'Tra cứu ĐTCL – Lịch sử đấu & hồ sơ kỳ thủ TFT',
@@ -329,7 +330,7 @@ const vi: SeoCopy = {
     tools: 'Công cụ ĐTCL: tính xác suất roll, phân tích lõi',
   }),
   tabDesc: ({ patch, set, champCount, traitCount }) => ({
-    comps: `Top đội hình ĐTCL Mùa ${set} mạnh nhất hôm nay (${patch}), cập nhật mỗi ngày: hạng trung bình, tỉ lệ Top 4, cách lên đồ chuẩn, Lõi Nâng Cấp và tộc hệ của từng đội hình.`,
+    comps: `Meta TFT ${patch} hôm nay: top đội hình ĐTCL Mùa ${set} mạnh nhất, kèm hạng trung bình, tỉ lệ Top 4, cách lên đồ và Lõi Nâng Cấp. Cập nhật liên tục.`,
     explorer: `Thống kê tướng, trang bị và tộc hệ ĐTCL ${patch}: hạng trung bình, tỉ lệ Top 4, so sánh theo khu vực và mức rank. Có mô tả đầy đủ các lõi nâng cấp.`,
     builder: 'Công cụ xếp đội hình ĐTCL trực quan: kéo thả tướng lên bàn cờ, xem tộc hệ kích hoạt, ghép trang bị và chia sẻ đội hình bằng một đường link.',
     players: 'Tra cứu hồ sơ kỳ thủ ĐTCL theo Riot ID: rank, lịch sử 20 trận gần nhất, đội hình hay chơi và phân tích điểm yếu.',
@@ -338,7 +339,7 @@ const vi: SeoCopy = {
   }),
   sectionsLabel: 'Mục',
   notFound: 'Không tìm thấy trang',
-  compsH1: ({ patch }) => `Đội hình mạnh nhất ĐTCL ${patch}`,
+  compsH1: ({ patch, set }) => `Meta TFT ${patch}: đội hình ĐTCL mạnh nhất Mùa ${set}`,
   compTierList: 'Bảng xếp hạng đội hình',
   tier: 'Bậc',
   champions: 'Tướng',

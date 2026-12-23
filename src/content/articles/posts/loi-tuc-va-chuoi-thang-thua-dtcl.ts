@@ -72,5 +72,5 @@ Bài tổng quan Mùa 19 chưa nói gì về thay đổi lợi tức hay vàng c
 
 ## Áp dụng vào trận
 
-Kinh tế tốt nhất là kinh tế phục vụ đội hình. Muốn biết nên dồn vàng vào đâu, xem [đội hình mạnh nhất](/) hiện tại và [thống kê](/stats) tướng, trang bị. Khi đã quyết lên cấp, bài [XP lên cấp trong ĐTCL](/news/kinh-nghiem-len-cap-dtcl) cho biết mỗi mốc tốn bao nhiêu vàng.
+Kinh tế tốt nhất là kinh tế phục vụ đội hình. Muốn biết nên dồn vàng vào đâu, xem [đội hình Meta TFT](/) hiện tại và [thống kê](/stats) tướng, trang bị. Khi đã quyết lên cấp, bài [XP lên cấp trong ĐTCL](/news/kinh-nghiem-len-cap-dtcl) cho biết mỗi mốc tốn bao nhiêu vàng.
 `;

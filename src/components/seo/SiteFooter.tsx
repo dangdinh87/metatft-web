@@ -300,7 +300,7 @@ export const SiteFooter: React.FC = () => {
   const contactHref = href({ tab: 'comps', detail: null, contact: true });
 
   const metaLinks: FooterLink[] = [
-    { href: tierListHref, label: tx('Meta comps tier list', 'Tier list đội hình Meta') },
+    { href: tierListHref, label: tx('Meta comps tier list', 'Meta TFT: tier list đội hình') },
     ...(pbeHref ? [{ href: pbeHref, label: tx('Set {n} PBE comps', 'Đội hình PBE Mùa {n}', { n: PBE_SET!.setNumber }) }] : []),
     { href: href({ tab: 'comps', detail: null, offbeat: true }), label: tx('Offbeat comps', 'Bài dị') },
     { href: href({ tab: 'explorer', detail: null }), label: tx('Stats', 'Thống kê') },

@@ -200,5 +200,5 @@ Thêm 6 Sân Đấu Thần Thoại được chuyển sang engine mới: Divine S
 
 ## Nên chơi gì ở 19.2?
 
-Với các thay đổi này, đội hình dựa vào Gragas, Jax và Seraphine sẽ yếu đi, còn đội Pháp Sư, Heartsteel, Jazz và các tướng như K'Sante, Tristana, Renata Glasc có thêm chỗ. Đội nào thật sự mạnh thì phải chờ số liệu trận đấu: bảng [đội hình mạnh nhất](/) cập nhật liên tục từ trận xếp hạng 19.2, còn [Thống kê](/stats) cho biết tướng, trang bị và Nâng Cấp nào đang có thứ hạng trung bình tốt nhất.
+Với các thay đổi này, đội hình dựa vào Gragas, Jax và Seraphine sẽ yếu đi, còn đội Pháp Sư, Heartsteel, Jazz và các tướng như K'Sante, Tristana, Renata Glasc có thêm chỗ. Đội nào thật sự mạnh thì phải chờ số liệu trận đấu: bảng [Meta TFT 19.2](/) cập nhật liên tục từ trận xếp hạng 19.2, còn [Thống kê](/stats) cho biết tướng, trang bị và Nâng Cấp nào đang có thứ hạng trung bình tốt nhất.
 `;

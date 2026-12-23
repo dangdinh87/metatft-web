@@ -12,7 +12,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "聯盟戰棋 19.2 版本更新: 下修古拉格斯、賈克斯、瑟菈紛,5費3星英雄橫掃戰場",
     "description": "聯盟戰棋 19.2 重點: 下修古拉格斯、賈克斯、瑟菈紛、阿卡莉 K/DA; 5費3星英雄傷害提升至 8,000; 強化 Arcanist、心鋼之聲、True Damage, 重做爵士樂。",
     "coverLabel": "聯盟戰棋 19.2 更新",
-    "hash": "1pvxzl1"
+    "hash": "iwqm7g"
   },
   "cach-doc-tier-list-doi-hinh-dtcl": {
     "title": "如何閱讀聯盟戰棋陣容階級表：平均名次、前 4 名與 S–D 級",
@@ -24,7 +24,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "聯盟戰棋第19季出裝指南：19.1 版本依英雄定位選道具",
     "description": "聯盟戰棋第19季射手、法師、鬥士與坦克的出裝方式：合成公式、優先道具，以及 19.1 版本改變用法的道具。",
     "coverLabel": "第19季出裝指南",
-    "hash": "jodi3w"
+    "hash": "n2zap"
   },
   "cach-mo-khoa-tuong-dtcl-mua-19": {
     "title": "聯盟戰棋第19季英雄解鎖指南：32位英雄條件與選擇技巧",
@@ -90,7 +90,7 @@ const META: Record<string, LocalizedArticleMeta> = {
     "title": "聯盟戰棋利息與連勝／連敗：金錢門檻與經濟管理",
     "description": "聯盟戰棋利息：每保留10金錢獲得1金，上限5。連勝／連敗可得1至3金獎勵，何時該打連敗以及經濟類強化。詩意盎然。",
     "coverLabel": "利息與連勝",
-    "hash": "1b7w1df"
+    "hash": "1ocxcuz"
   },
   "ti-le-ra-tuong-dtcl": {
     "title": "聯盟戰棋升級英雄機率與棋子號碼池大小",

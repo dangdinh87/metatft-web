@@ -306,6 +306,23 @@ test('home lead quotes a trusted comp, the source and the update time; links the
   assert.doesNotMatch(JSON.stringify(seo.jsonLd ?? ''), /"@type":"ItemList","name":[^}]*"dateModified"/);
 });
 
+test('home (vi) leads with "Meta TFT <patch>" and carries the meta guide the page shows; other locales do not', () => {
+  const comps = META_COMPS.map((c, i) => ({ ...c, tier: i < 4 ? ('S' as const) : i < 9 ? ('A' as const) : ('B' as const), gamesSampled: 5000, lowSample: false, avgPlace: 3.9 + i * 0.03, top4Rate: 60 - i / 2, winRate: 20 - i / 4, pickRate: 1 + (i % 7) }));
+  const seo = buildPageSeo({ pathname: '/', origin, comps });
+  const text = seo.bodyHtml.replace(/<[^>]+>/g, ' ');
+  assert.match(seo.title, /^Meta TFT \d+\.\d+ Mùa \d+: Đội Hình ĐTCL Mạnh Nhất/);
+  assert.match(seo.bodyHtml, /<h1[^>]*>Meta TFT \d+\.\d+: đội hình ĐTCL mạnh nhất/);
+  for (const re of [/Tóm tắt Meta TFT/, /nên chơi đội nào/, /Cách đọc bảng xếp hạng Meta TFT/, /Meta TFT là gì\?/]) assert.match(text, re);
+  // The phrase is used for the TFT meta, and the page says it is not metatft.com
+  assert.match(text, /không liên quan tới metatft\.com/);
+  const uses = (text.match(/meta tft\b/gi) ?? []).length;
+  assert.ok(uses >= 6 && uses <= 14, `"Meta TFT" ${uses} times: present, not stuffed`);
+  assert.ok(words(seo.bodyHtml) >= 700, `${words(seo.bodyHtml)} words`);
+  assert.doesNotMatch(buildPageSeo({ pathname: '/en', origin, comps }).bodyHtml, /Tóm tắt Meta TFT/);
+  // No ranked numbers: no guide about the bundled seeds
+  assert.doesNotMatch(buildPageSeo({ pathname: '/', origin, comps: META_COMPS.map((c) => ({ ...c, gamesSampled: 0, lowSample: true })) }).bodyHtml, /Tóm tắt Meta TFT/);
+});
+
 test('the site does not claim metatft.com names as its own', async () => {
   const { SITE_ALTERNATE_NAMES } = await import('../src/lib/seo/site-config');
   for (const n of SITE_ALTERNATE_NAMES) assert.doesNotMatch(n, /^meta ?tft$/i);
