@@ -787,7 +787,12 @@ function homeMetaGuideHtml(comps: MetaComp[]): string {
         .map((p) => `<li>${escapeHtml(p.situation)}: ${p.comps.map((c) => link(item(c).href, item(c).text)).join(', ')}</li>`)
         .join('')}</ul>`
     ) +
-    section(g.readHeading, g.read.map(para).join('')) +
+    section(
+      g.readHeading,
+      `<table class="mt-2 text-[13px] text-[#C9CDD4]"><tbody>${g.read
+        .map((r) => `<tr><th scope="row" class="pr-3 text-left align-top font-semibold">${escapeHtml(r.term)}</th><td>${escapeHtml(r.meaning)}</td></tr>`)
+        .join('')}</tbody></table>`
+    ) +
     faqHtml(g.faq, g.faqHeading)
   );
 }

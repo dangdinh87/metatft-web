@@ -27,7 +27,8 @@ export interface HomeMetaGuide {
   playHeading: string;
   plays: Array<{ situation: string; comps: MetaComp[] }>;
   readHeading: string;
-  read: string[];
+  /** "Cách đọc bảng": one row per column of the tier list (a table, as metatft.me does) */
+  read: Array<{ term: string; meaning: string }>;
   faqHeading: string;
   faq: Array<{ question: string; answer: string }>;
 }
@@ -50,54 +51,59 @@ export function homeMetaGuide(all: MetaComp[], patch: string, set: number): Home
   const pick = (f: (c: MetaComp) => boolean) => strong.filter(f).slice(0, 3);
   const easy = pick((c) => c.difficulty === 'Dễ');
   const plays = [
-    { situation: 'Mới chơi hoặc muốn đội dễ lên', comps: easy },
-    { situation: 'Thích giữ cấp thấp, lên tướng 3 sao', comps: pick((c) => /Roll/i.test(c.playstyle)) },
-    { situation: 'Thích giữ vàng, lên cấp cao', comps: pick((c) => /Fast/i.test(c.playstyle)) },
-    { situation: 'Sợ bị tranh tướng', comps: pick((c) => c.contested === 'Thấp') },
+    { situation: 'Mới chơi, muốn đội dễ', comps: easy },
+    { situation: 'Thích reroll lên 3 sao', comps: pick((c) => /Roll/i.test(c.playstyle)) },
+    { situation: 'Thích lên cấp nhanh (Fast 8, Fast 9)', comps: pick((c) => /Fast/i.test(c.playstyle)) },
+    { situation: 'Muốn đội ít người tranh', comps: pick((c) => c.contested === 'Thấp') },
   ].filter((p) => p.comps.length > 0);
 
+  // Owner 23/12/2026 on the first version: "gớm quá, rối, wording ko chuẩn". The site's own words (TB, Top 4, Top 1,
+  // TL chọn, reroll, Fast 8), one idea per line, no hype words
   return {
-    summaryHeading: `Tóm tắt Meta TFT ${patch} hôm nay`,
-    summary: `Meta TFT ${patch} lúc này có ${tops.length} đội bậc S trở lên và ${strong.length - tops.length} đội bậc A${tops.length ? `. Nhóm đầu gồm ${names(tops.slice(0, 5))}` : ''}.`,
+    summaryHeading: `Tóm tắt Meta TFT ${patch}`,
+    summary: `Bản ${patch} đang có ${tops.length} đội bậc S và ${strong.length - tops.length} đội bậc A${tops.length ? `. Dẫn đầu: ${names(tops.slice(0, 4))}` : ''}.`,
     picks: [
-      { label: 'Hạng trung bình tốt nhất', comp: best, value: best.avgPlace.toFixed(2) },
-      { label: 'Vào Top 4 nhiều nhất', comp: top4, value: `${top4.top4Rate.toFixed(1)}%` },
-      { label: 'Về nhất nhiều nhất', comp: win, value: `${win.winRate.toFixed(1)}%` },
+      { label: 'Hạng TB tốt nhất', comp: best, value: best.avgPlace.toFixed(2) },
+      { label: 'Top 4 nhiều nhất', comp: top4, value: `${top4.top4Rate.toFixed(1)}%` },
+      { label: 'Top 1 nhiều nhất', comp: win, value: `${win.winRate.toFixed(1)}%` },
       { label: 'Được chơi nhiều nhất', comp: popular, value: `${popular.pickRate.toFixed(1)}%` },
     ],
-    playHeading: `Meta TFT ${patch}: nên chơi đội nào`,
+    playHeading: `Nên chơi đội nào ở bản ${patch}`,
     plays,
     readHeading: 'Cách đọc bảng xếp hạng Meta TFT',
     read: [
-      'Bậc S+, S, A, B cho biết đội mạnh tới đâu ở bản hiện tại. Hạng trung bình càng thấp càng tốt: 4.50 là mức bình thường, quanh 4.00 là rất mạnh.',
-      'Muốn leo rank đều thì nhìn Top 4, vì vào Top 4 là được cộng điểm. Muốn ăn đậm thì nhìn Top 1, nhưng đội dạng này thường khó chơi hơn.',
-      'Tỉ lệ chọn cao nghĩa là nhiều người cùng chơi, dễ hết tướng trong bể. Bấm vào một đội để xem lên đồ, cách đứng và lúc nào nên theo.',
+      { term: 'Bậc', meaning: 'S+, S, A, B, C: đội mạnh tới đâu ở bản hiện tại. S+ là đội đứng đầu.' },
+      { term: 'Hạng TB', meaning: 'Hạng trung bình từ 1 đến 8, càng thấp càng tốt. 4.50 là mức bình thường, quanh 4.00 là rất mạnh.' },
+      { term: 'Top 4', meaning: 'Tỉ lệ vào Top 4, mốc được cộng điểm rank. Cao là đội chắc, hợp để leo đều.' },
+      { term: 'Top 1', meaning: 'Tỉ lệ về nhất. Cao là đội ăn đậm, thường khó chơi hơn.' },
+      { term: 'TL chọn', meaning: 'Bao nhiêu phần trăm người chơi dùng đội này. Cao thì dễ bị tranh tướng.' },
+      { term: 'Lối chơi', meaning: 'Cấp 6, Cấp 7: giữ cấp thấp để lên tướng 3 sao. Fast 8, Fast 9: giữ vàng, lên cấp nhanh để có tướng đắt.' },
     ],
-    faqHeading: 'Hỏi nhanh về Meta TFT',
+    faqHeading: 'Câu hỏi thường gặp về Meta TFT',
     faq: [
       {
         question: 'Meta TFT là gì?',
-        answer: `Meta là những đội hình, trang bị và cách chơi đang cho kết quả tốt nhất ở bản hiện tại. Meta TFT ${patch} là bức tranh đó của Đấu Trường Chân Lý Mùa ${set}, tính từ trận xếp hạng thật.`,
+        answer: `Là những đội hình, trang bị và lối chơi đang cho thứ hạng tốt nhất ở bản hiện tại. Meta TFT ${patch} là meta của Đấu Trường Chân Lý Mùa ${set}, tính từ trận rank thật.`,
       },
       {
-        question: `Đội hình nào mạnh nhất Meta TFT ${patch}?`,
-        answer: `${best.name} đang có hạng trung bình tốt nhất (${best.avgPlace.toFixed(2)}, Top 4 ${best.top4Rate.toFixed(1)}%).${win !== best ? ` Nếu chỉ tính số lần về nhất thì ${win.name} dẫn đầu với ${win.winRate.toFixed(1)}%.` : ''}`,
+        question: `Đội nào đang dẫn đầu Meta TFT ${patch}?`,
+        answer: `${best.name} có hạng TB tốt nhất: ${best.avgPlace.toFixed(2)}, vào Top 4 ở ${best.top4Rate.toFixed(1)}% số ván.${win !== best ? ` Nếu tính số lần về nhất thì ${win.name} dẫn đầu với ${win.winRate.toFixed(1)}%.` : ''}`,
       },
       ...(easy.length
         ? [
             {
-              question: 'Người mới nên chơi đội meta nào?',
-              answer: `${names(easy)} có độ khó Dễ mà vẫn ở bậc A trở lên. Hãy tập một đội cho quen trước khi học đội thứ hai.`,
+              question: 'Người mới nên chơi đội nào?',
+              answer: `${names(easy)} vừa dễ chơi vừa ở bậc A trở lên. Tập thạo một đội trước rồi mới học thêm đội thứ hai.`,
             },
           ]
         : []),
       {
-        question: 'Meta TFT bao lâu đổi một lần?',
-        answer: 'Thường khoảng hai tuần, theo mỗi bản cập nhật. Giữa hai bản đôi khi có đợt chỉnh nhỏ, nên bảng này được cập nhật liên tục trong ngày.',
+        question: 'Meta TFT bao lâu thay đổi một lần?',
+        answer: 'Theo mỗi bản cập nhật, khoảng hai tuần một lần. Giữa hai bản còn có đợt chỉnh cân bằng nhỏ, nên bảng xếp hạng ở đây làm mới khoảng mỗi giờ.',
       },
       {
         question: 'MetaTFT.cc có phải là metatft.com không?',
-        answer: 'Không. MetaTFT.cc là trang độc lập làm riêng cho người chơi ĐTCL Việt Nam, không liên quan tới metatft.com.',
+        answer: 'Không. MetaTFT.cc là trang độc lập làm cho người chơi ĐTCL Việt Nam, không liên quan tới metatft.com.',
       },
     ],
   };
