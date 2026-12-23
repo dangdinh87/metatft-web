@@ -209,7 +209,9 @@ const FooterLobby: React.FC = () => {
   <section
     ref={ref}
     aria-labelledby="footer-lobby-title"
-    className="relative flex flex-col gap-4 sm:min-h-[220px] sm:items-center sm:justify-center sm:overflow-hidden sm:py-6 lg:flex-row"
+    // The art strip spans the screen (absolute, ignores padding); the cards keep to the page column: padding that leaves
+    // 1200px in the middle (owner 23/12/2026: "background full nhưng content ở trong có max width")
+    className="relative flex flex-col gap-4 sm:min-h-[220px] sm:items-center sm:justify-center sm:overflow-hidden sm:py-6 sm:px-[max(1.25rem,calc((100%-1200px)/2))] lg:flex-row"
   >
     <div
       aria-hidden="true"
@@ -233,7 +235,7 @@ const FooterLobby: React.FC = () => {
       </div>
     </div>
     <div
-      className={`relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md sm:w-full sm:max-w-[720px] lg:w-auto lg:max-w-none ${card.className}`}
+      className={`relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md sm:w-full sm:max-w-[720px] lg:w-auto lg:min-w-0 lg:max-w-none lg:flex-1 ${card.className}`}
       style={card.style}
     >
       <button
@@ -345,7 +347,7 @@ export const SiteFooter: React.FC = () => {
           'linear-gradient(180deg, rgba(11,12,16,0) 0px, rgba(11,12,16,0.82) 110px, #0B0C10 220px)',
       }}
     >
-      {/* Full width, no page container */}
+      {/* Full width art, its two cards in the page column (FooterLobby) */}
       <div className="pt-14">
         <FooterLobby />
       </div>

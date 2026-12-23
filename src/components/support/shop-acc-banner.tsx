@@ -272,7 +272,7 @@ export function ShopAccFooterCard({ className = '', style }: { className?: strin
   if (!shouldShowShopAccCard({ locale, memory })) return null;
   return (
     <div
-      className={`relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md sm:w-full sm:max-w-[720px] lg:w-auto lg:max-w-none ${className}`}
+      className={`relative z-10 flex items-center gap-4 px-4 sm:gap-5 sm:rounded-[16px] sm:bg-[#0E0F14]/92 sm:px-7 sm:py-5 sm:backdrop-blur-md sm:w-full sm:max-w-[720px] lg:w-auto lg:min-w-0 lg:max-w-none lg:flex-1 ${className}`}
       style={style}
     >
       <img
