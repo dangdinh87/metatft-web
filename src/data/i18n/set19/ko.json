@@ -321,7 +321,7 @@
   },
   "DA_Heartsteel19": {
    "name": "Heartsteel",
-   "desc": "HEARTSTEEL 멤버는 아군에게 추가 효과를 부여합니다. (3) 구간에서 최애를 선택해 스킬을 강화합니다. (5) 구간에서 두 번째 최애를 선택합니다.\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+   "desc": "HEARTSTEEL 멤버는 아군에게 추가 효과를 부여합니다. (3) 구간에서 최애를 선택해 스킬을 강화합니다. (5) 구간에서 두 번째 최애를 선택합니다.\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 140% of active Heartsteel bonuses."
   },
   "DA_Heavenscale19": {
    "name": "고풍",
@@ -357,7 +357,7 @@
   },
   "DA_Nunu19_UniqueTrait": {
    "name": "디스코",
-   "desc": "아군이 지속적으로 체력을 회복합니다. 누누와 윌럼프가 스킬을 특정 횟수만큼 사용하면 디스코 열풍에 돌입해 아군에게 공격 속도를 부여합니다.\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+   "desc": "아군이 지속적으로 체력을 회복합니다. 누누와 윌럼프가 스킬을 특정 횟수만큼 사용하면 디스코 열풍에 돌입해 아군에게 공격 속도를 부여합니다.\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 5 times, granting your team 125% Attack Speed."
   },
   "DA_OceanSong19": {
    "name": "비치 팝",
@@ -392,7 +392,7 @@
   },
   "DA_Virtuosos19": {
    "name": "클래식",
-   "desc": "클래식 챔피언은 고유한 방식으로 적을 매료시키고 피해 증폭을 얻습니다. 매혹된 적 하나당 시간이 지날수록 그 효과가 증가합니다.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+   "desc": "클래식 챔피언은 고유한 방식으로 적을 매료시키고 피해 증폭을 얻습니다. 매혹된 적 하나당 시간이 지날수록 그 효과가 증가합니다.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 8%\n(6) (Damage Amp) 38%; the Captivated have a 15% chance to join your bench on death."
   },
   "DA_Zeri19_UniqueTrait": {
    "name": "고스족",
@@ -1003,7 +1003,7 @@
    "name": "새로운 시대"
   },
   "DA_EpochPlus": {
-   "name": "새로운 시대"
+   "name": "새로운 시대+"
   },
   "DA_ExclusiveCustomization": {
    "name": "특별 맞춤 설정"
@@ -1397,6 +1397,99 @@
   },
   "DA_DangerousDuetIII": {
    "name": "기묘한 이중주 III"
+  },
+  "DA_18_FOURcing": {
+   "name": "4단계 집중"
+  },
+  "DA_19_AimHigh": {
+   "name": "높은 곳을 향해"
+  },
+  "DA_Augment19_Heartsteel_SmallSquad": {
+   "name": "소규모 팀"
+  },
+  "DA_Jazz19_DigOnThis": {
+   "name": "이거나 들어봐"
+  },
+  "DA_Pentakill19_GatheringStorm": {
+   "name": "폭풍의 결집"
+  },
+  "DA_RanduinsOmenAugment": {
+   "name": "란두인의 예언"
+  },
+  "DA_SubmitToThePit": {
+   "name": "구덩이에 굴복하라"
+  },
+  "DA_Swiftstriker19_DeathByAThousandCuts": {
+   "name": "난도질"
+  },
+  "DA_19_JazzCirclet": {
+   "name": "재즈 머리띠"
+  },
+  "DA_19_KDAPrismaticTourPlus": {
+   "name": "K/DA 프리즘 투어+"
+  },
+  "DA_19_PentakillPrismaticTourPlus": {
+   "name": "펜타킬 프리즘 투어+"
+  },
+  "DA_19_PyramidScheme": {
+   "name": "피라미드 사기"
+  },
+  "DA_19_RenegadeCrown": {
+   "name": "무법자 왕관"
+  },
+  "DA_19_SwiftstrikerCirclet": {
+   "name": "신속타격대 머리띠"
+  },
+  "DA_MadScience": {
+   "name": "미친 과학"
+  },
+  "DA_19_ArcanistCirclet": {
+   "name": "비전 마법사 머리띠"
+  },
+  "DA_19_ArcanistCrown": {
+   "name": "비전 마법사 왕관"
+  },
+  "DA_19_HeartsteelCirclet": {
+   "name": "HEARTSTEEL 머리띠"
+  },
+  "DA_19_HeartsteelCrown": {
+   "name": "HEARTSTEEL 왕관"
+  },
+  "DA_19_HitmakerCirclet": {
+   "name": "스타 제조기 머리띠"
+  },
+  "DA_19_HitmakerCrown": {
+   "name": "스타 제조기 왕관"
+  },
+  "DA_19_IllBeatsCrown": {
+   "name": "일류 비트 왕관"
+  },
+  "DA_19_IonicSparkCrown": {
+   "name": "Ionic Spark 왕관"
+  },
+  "DA_19_JazzCrown": {
+   "name": "재즈 왕관"
+  },
+  "DA_19_KDACrown": {
+   "name": "K/DA 왕관"
+  },
+  "DA_19_OceanSongCirclet": {
+   "name": "비치 팝 머리띠"
+  },
+  "DA_19_OceanSongCrown": {
+   "name": "비치 팝 왕관"
+  },
+  "DA_19_PentakillCirclet": {
+   "name": "펜타킬 머리띠"
+  },
+  "DA_19_SwiftstrikerCrown": {
+   "name": "신속타격대 왕관"
+  },
+  "DA_19_TrueDamageCirclet": {
+   "name": "True Damage 머리띠"
+  },
+  "DA_19_VirtuososCirclet": {
+   "name": "클래식 머리띠"
   }
  }
 }

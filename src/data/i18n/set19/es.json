@@ -321,7 +321,7 @@
   },
   "DA_Heartsteel19": {
    "name": "Heartsteel",
-   "desc": "Los integrantes de Heartsteel otorgan bonificaciones al equipo. Elige un Bias para potenciar sus habilidades con (3) y un segundo Bias con (5).\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+   "desc": "Los integrantes de Heartsteel otorgan bonificaciones al equipo. Elige un Bias para potenciar sus habilidades con (3) y un segundo Bias con (5).\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 140% of active Heartsteel bonuses."
   },
   "DA_Heavenscale19": {
    "name": "Gu Feng",
@@ -357,7 +357,7 @@
   },
   "DA_Nunu19_UniqueTrait": {
    "name": "Disco",
-   "desc": "Tu equipo se cura con el tiempo. Si Nunu y Willump lanzan su habilidad suficientes veces, entran en Fiebre Disco y le otorgan velocidad de ataque a tu equipo.\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+   "desc": "Tu equipo se cura con el tiempo. Si Nunu y Willump lanzan su habilidad suficientes veces, entran en Fiebre Disco y le otorgan velocidad de ataque a tu equipo.\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 5 times, granting your team 125% Attack Speed."
   },
   "DA_OceanSong19": {
    "name": "Pop Playero",
@@ -392,7 +392,7 @@
   },
   "DA_Virtuosos19": {
    "name": "Sinfonía",
-   "desc": "Los campeones Sinfonía cautivan a los enemigos de formas únicas y obtienen amplificación de daño, que aumenta con el tiempo por cada enemigo cautivado.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+   "desc": "Los campeones Sinfonía cautivan a los enemigos de formas únicas y obtienen amplificación de daño, que aumenta con el tiempo por cada enemigo cautivado.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 8%\n(6) (Damage Amp) 38%; the Captivated have a 15% chance to join your bench on death."
   },
   "DA_Zeri19_UniqueTrait": {
    "name": "Goth",
@@ -1003,7 +1003,7 @@
    "name": "Época"
   },
   "DA_EpochPlus": {
-   "name": "Época"
+   "name": "Época+"
   },
   "DA_ExclusiveCustomization": {
    "name": "Personalización Exclusiva"
@@ -1397,6 +1397,99 @@
   },
   "DA_DangerousDuetIII": {
    "name": "Dúo Extraño III"
+  },
+  "DA_18_FOURcing": {
+   "name": "Cuartazo"
+  },
+  "DA_19_AimHigh": {
+   "name": "Apunta alto"
+  },
+  "DA_Augment19_Heartsteel_SmallSquad": {
+   "name": "Escuadrón pequeño"
+  },
+  "DA_Jazz19_DigOnThis": {
+   "name": "Presta Atención"
+  },
+  "DA_Pentakill19_GatheringStorm": {
+   "name": "Tormenta Creciente"
+  },
+  "DA_RanduinsOmenAugment": {
+   "name": "Presagio de Randuin"
+  },
+  "DA_SubmitToThePit": {
+   "name": "Ríndete ante el Pogo"
+  },
+  "DA_Swiftstriker19_DeathByAThousandCuts": {
+   "name": "Muerte por mil cortes"
+  },
+  "DA_19_JazzCirclet": {
+   "name": "Diadema de Jazz"
+  },
+  "DA_19_KDAPrismaticTourPlus": {
+   "name": "Tour Prismático de K/DA +"
+  },
+  "DA_19_PentakillPrismaticTourPlus": {
+   "name": "Tour Prismático de Pentakill+"
+  },
+  "DA_19_PyramidScheme": {
+   "name": "Esquema Piramidal"
+  },
+  "DA_19_RenegadeCrown": {
+   "name": "Corona de Renegado"
+  },
+  "DA_19_SwiftstrikerCirclet": {
+   "name": "Diadema de Atacante Veloz"
+  },
+  "DA_MadScience": {
+   "name": "Ciencia Loca"
+  },
+  "DA_19_ArcanistCirclet": {
+   "name": "Diadema de Arcanista"
+  },
+  "DA_19_ArcanistCrown": {
+   "name": "Corona de Arcanista"
+  },
+  "DA_19_HeartsteelCirclet": {
+   "name": "Diadema de Heartsteel"
+  },
+  "DA_19_HeartsteelCrown": {
+   "name": "Corona de Heartsteel"
+  },
+  "DA_19_HitmakerCirclet": {
+   "name": "Diadema de Hitazos"
+  },
+  "DA_19_HitmakerCrown": {
+   "name": "Corona de Hitazos"
+  },
+  "DA_19_IllBeatsCrown": {
+   "name": "Corona de Illbeats"
+  },
+  "DA_19_IonicSparkCrown": {
+   "name": "Corona de Ionic Spark"
+  },
+  "DA_19_JazzCrown": {
+   "name": "Corona de Jazz"
+  },
+  "DA_19_KDACrown": {
+   "name": "Corona de K/DA"
+  },
+  "DA_19_OceanSongCirclet": {
+   "name": "Diadema de Pop Playero"
+  },
+  "DA_19_OceanSongCrown": {
+   "name": "Corona Pop Playero"
+  },
+  "DA_19_PentakillCirclet": {
+   "name": "Diadema de Pentakill"
+  },
+  "DA_19_SwiftstrikerCrown": {
+   "name": "Corona de Atacante Veloz"
+  },
+  "DA_19_TrueDamageCirclet": {
+   "name": "Diadema de True Damage"
+  },
+  "DA_19_VirtuososCirclet": {
+   "name": "Diadema de Sinfonía"
   }
  }
 }

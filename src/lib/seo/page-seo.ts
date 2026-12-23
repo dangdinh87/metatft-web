@@ -530,9 +530,46 @@ function itemsMeanOf(stat: { avgPlace: number; placeDelta?: number }): number | 
   return Math.abs(mean - 4.5) < 0.005 ? undefined : mean;
 }
 
-/** Indexable augment page: a real effect text and at least one comp guide that picks it. */
-function isAugmentIndexable(a: { apiName: string; desc: string }, picked: ReadonlySet<string>): boolean {
-  return cleanText(a.desc).length >= 20 && picked.has(a.apiName);
+/** In our dataset (PBE snapshot) but not in Riot's Data Dragon 16.24.1: possibly not offered in game, so never indexed */
+const AUGMENTS_NOT_IN_RIOT_DATA: ReadonlySet<string> = new Set([
+  'DA_CognitiveTax', // Cognitive Tax
+  'DA_CognitiveTaxPlus', // Cognitive Tax+
+  'DA_ComponentBuffet', // Component Buffet
+  'DA_LoadedDice', // Loaded Dice
+  'DA_StandUnited', // Stand United
+  'DA_BronzeForLifeI', // Bronze For Life
+  'DA_ChallengersGrace', // Challenger's Grace
+  'DA_ClockworkAccelerator', // Clockwork Accelerator
+  'DA_ExplosiveGrowth', // Explosive Growth
+  'DA_ExplosiveGrowthPlus', // Explosive Growth+
+  'DA_KnowYourEnemy', // Know Your Enemy
+  'DA_MaliciousMonetization', // Malicious Monetization
+  'DA_BronzeForLifeII', // Bronze For Life II
+  'DA_GoingLong', // Going Long
+  'DA_Retribution', // Retribution
+]);
+
+/**
+ * "Blind Box", "Blind Box+" and "Blind Box++" share a name and a tier and differ only in the gold they cost at a
+ * later stage: one page is enough for Google, so only the base augment is indexed.
+ */
+function isAugmentStageVariant(apiName: string): boolean {
+  const baseId = apiName.replace(/(?:Plus)+$/, '');
+  if (baseId === apiName) return false;
+  const a = tftData.augments.find((x) => x.apiName === apiName);
+  const base = tftData.augments.find((x) => x.apiName === baseId);
+  return Boolean(a && base && base.nameEn === a.nameEn && base.tierLevel === a.tierLevel);
+}
+
+/**
+ * Indexable augment page: a real effect text, and either the rounds it is offered in or a comp guide that picks it.
+ * Until 23/12/2026 only picked augments counted (41 of ~360). Players search the rest by name ("lõi tận hưởng nào"),
+ * the pages carry ~300 words each (effect, when it is offered, how to use it, what it names, similar augments), and
+ * metatft.me ranks with 277 shorter ones.
+ */
+function isAugmentIndexable(a: { apiName: string; desc: string; stages?: readonly string[] }, picked: ReadonlySet<string>): boolean {
+  if (cleanText(a.desc).length < 20 || AUGMENTS_NOT_IN_RIOT_DATA.has(a.apiName) || isAugmentStageVariant(a.apiName)) return false;
+  return picked.has(a.apiName) || (a.stages?.length ?? 0) > 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -851,6 +888,33 @@ function buildTabPage(
   return base;
 }
 
+/** Champion page: its items in each comp and its base stats (both on the page as icons and numbers). vi/en only */
+function unitBuildsHtml(lang: SiteLang, id: string, name: string, comps: readonly MetaComp[]): string {
+  if (lang !== 'vi' && lang !== 'en') return '';
+  const vi = lang === 'vi';
+  const c = champById.get(id);
+  const builds = comps
+    .map((m) => ({ m, u: m.units.find((u) => u.champId === id) }))
+    .filter((x) => (x.u?.items.length ?? 0) >= 2)
+    .slice(0, 6)
+    .map(({ m, u }) => {
+      const items = u!.items.map((i) => itemLink(lang, i)).filter(nonNull);
+      const stars = u!.stars > 1 ? ` ${u!.stars}★` : '';
+      const comp = link(pathFor(lang, 'comps', { kind: 'comp', id: m.id }), compName(lang, m));
+      return `<li>${comp}: ${escapeHtml(name)}${stars} ${vi ? 'cầm' : 'with'} ${items.map((i) => link(i.href, i.text)).join(', ')}</li>`;
+    });
+  const s = c?.stats;
+  const stats = s
+    ? vi
+      ? `Máu ${s.hp}, Giáp ${s.armor}, Kháng Phép ${s.magicResist}, Sát Thương ${s.damage}, Tốc Độ Đánh ${s.attackSpeed}, tầm đánh ${s.range} ô, Năng Lượng ${s.initialMana}/${s.mana}.`
+      : `Health ${s.hp}, Armor ${s.armor}, Magic Resist ${s.magicResist}, Attack Damage ${s.damage}, Attack Speed ${s.attackSpeed}, range ${s.range}, Mana ${s.initialMana}/${s.mana}.`
+    : '';
+  return (
+    section(vi ? `Lên đồ ${name} theo từng đội hình` : `${name} items in each comp`, builds.length ? `<ul class="mt-2 grid gap-1 text-[13px]">${builds.join('')}</ul>` : '') +
+    section(vi ? `Chỉ số ${name} (1 sao)` : `${name} base stats (1-star)`, para(stats))
+  );
+}
+
 function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts | null {
   const c = champById.get(id);
   if (!c || c.isSummon) return null;
@@ -925,7 +989,8 @@ function buildUnitPage(lang: SiteLang, id: string, comps: MetaComp[]): PageParts
                 : `${copy.tier} ${m.tier}`,
           }))
         )
-      ),
+      ) +
+      unitBuildsHtml(lang, id, name, inComps),
   };
 }
 
@@ -1104,6 +1169,9 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[], live: b
   const desc = locDesc(lang, a);
   const copy = copyOf(lang);
   const tierLabel = copy.augmentTier[a.tierLevel] ?? '';
+  // Two different augments can share a Vietnamese name ("Nhân Bản" = Replication and Cloning); the vi title has no tier
+  const sharesName = lang === 'vi' && tftData.augments.some((x) => x.name === a.name && x.tierLevel !== a.tierLevel);
+  const titleName = sharesName ? `${name} (${tierLabel.replace(/^Lõi /, '')})` : name;
   const guide = entityPageGuide(lang);
 
   let body = para(`${tierLabel}. ${desc}`);
@@ -1138,13 +1206,12 @@ function buildAugmentPage(lang: SiteLang, id: string, comps: MetaComp[], live: b
   }
 
   return {
-    title: copy.augmentTitle(name, tierLabel, COPY_CTX),
+    title: copy.augmentTitle(titleName, tierLabel, COPY_CTX),
     // Short effects ("Gain 2 gold") get a closing line so the snippet is not a bare fragment
     description: truncate(withDescTail(`${name} (${tierLabel}): ${desc}`, copy.augmentDescTail), 158),
     h1: copy.augmentH1(name),
     body,
-    // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter. No
-    // comp picks it: thin template page, noindex and out of the sitemap (audit P2-15)
+    // Quality gate on the source (VI) text so every locale agrees; CJK text is naturally shorter
     indexable: isAugmentIndexable(a, augmentsPickedByComps(comps, live)),
   };
 }
@@ -2310,7 +2377,7 @@ function sitemapRoutes(comps: MetaComp[], articles: readonly ArticleMeta[], live
     const it = itemById.get(id);
     if (it && cleanText(it.desc).length >= 20) routes.push({ lang: 'vi', tab: 'database', detail: { kind: 'item', id } });
   }
-  // Same gate as the augment page (isAugmentIndexable): only augments a comp guide picks
+  // Same gate as the augment page (isAugmentIndexable)
   const picked = augmentsPickedByComps(comps, live);
   for (const id of listCanonicalEntityIds('augment')) {
     const a = tftData.augments.find((x) => x.apiName === id);

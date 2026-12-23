@@ -3,6 +3,7 @@
 // in place) and scripts/build-set19-provisional.mjs (so a rebuild from the PBE snapshot keeps them).
 //
 // - scripts/data/set19-midpatch-corrections.json: Riot's 19.1 mid-patch balance changes (2/12, 8/12).
+// - scripts/data/set19-patch-19-2-corrections.json: patch 19.2 (16/12) and its 18/12 mid-patch update.
 // - scripts/data/set19-placeholder-fixes.json: PBE text with a lone "?" where the client fills a value
 //   at run time; reworded without inventing a number.
 // - `aliasOf` in scripts/data/set19-riot-ddragon-corrections.json: the PBE snapshot named some augments
@@ -16,6 +17,7 @@ import path from 'node:path';
 
 export const TEXT_CORRECTION_FILES = [
   'scripts/data/set19-midpatch-corrections.json',
+  'scripts/data/set19-patch-19-2-corrections.json',
   'scripts/data/set19-placeholder-fixes.json',
 ];
 
@@ -57,6 +59,11 @@ function occurrences(text, needle) {
  */
 export function applySet19TextCorrections(dataset, docs) {
   const counts = { text: 0, stats: 0, alreadyApplied: 0 };
+  // A later patch may change a number an earlier entry set: once applied, neither the earlier `from` nor `to` is left
+  const all = (docs || []).flatMap((doc) => doc.changes || []);
+  const changedAgain = (change, field, text) =>
+    all.slice(all.indexOf(change) + 1).some((later) => later.apiName === change.apiName && later.kind === change.kind
+      && (later.text || []).some((e) => e.field === field && text.includes(e.to)));
   for (const doc of docs || []) {
     for (const change of doc.changes || []) {
       const entity = entityOf(dataset, change);
@@ -66,7 +73,7 @@ export function applySet19TextCorrections(dataset, docs) {
         if (found === 1) {
           holder[key] = holder[key].replace(edit.from, edit.to);
           counts.text++;
-        } else if (found === 0 && holder[key].includes(edit.to)) {
+        } else if (found === 0 && (holder[key].includes(edit.to) || changedAgain(change, edit.field, holder[key]))) {
           counts.alreadyApplied++;
         } else {
           throw new Error(`${change.apiName} ${edit.field}: expected "${edit.from}" once (found ${found}) or "${edit.to}"; review the correction`);

@@ -321,7 +321,7 @@
   },
   "DA_Heartsteel19": {
    "name": "Heartsteel",
-   "desc": "Membros do Heartsteel concedem bônus para a equipe. Escolha uma Preferência para energizar suas habilidades em (3) e uma segunda Preferência em (5).\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+   "desc": "Membros do Heartsteel concedem bônus para a equipe. Escolha uma Preferência para energizar suas habilidades em (3) e uma segunda Preferência em (5).\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 140% of active Heartsteel bonuses."
   },
   "DA_Heavenscale19": {
    "name": "Gu Feng",
@@ -357,7 +357,7 @@
   },
   "DA_Nunu19_UniqueTrait": {
    "name": "Discoteca",
-   "desc": "Sua equipe se cura ao longo do tempo. Se Nunu e Willump conjurarem vezes suficientes, eles entram em Febre da Discoteca e concedem Velocidade de Ataque à sua equipe.\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+   "desc": "Sua equipe se cura ao longo do tempo. Se Nunu e Willump conjurarem vezes suficientes, eles entram em Febre da Discoteca e concedem Velocidade de Ataque à sua equipe.\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 5 times, granting your team 125% Attack Speed."
   },
   "DA_OceanSong19": {
    "name": "Pop Praiano",
@@ -392,7 +392,7 @@
   },
   "DA_Virtuosos19": {
    "name": "Música Clássica",
-   "desc": "Campeões Música Clássica cativam inimigos de maneiras únicas e recebem Amplificação de Dano que aumenta ao longo do tempo para cada inimigo cativado.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+   "desc": "Campeões Música Clássica cativam inimigos de maneiras únicas e recebem Amplificação de Dano que aumenta ao longo do tempo para cada inimigo cativado.\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 8%\n(6) (Damage Amp) 38%; the Captivated have a 15% chance to join your bench on death."
   },
   "DA_Zeri19_UniqueTrait": {
    "name": "Gótica",
@@ -1003,7 +1003,7 @@
    "name": "Época"
   },
   "DA_EpochPlus": {
-   "name": "Época"
+   "name": "Época+"
   },
   "DA_ExclusiveCustomization": {
    "name": "Personalização Exclusiva"
@@ -1397,6 +1397,99 @@
   },
   "DA_DangerousDuetIII": {
    "name": "Dueto Estranho III"
+  },
+  "DA_18_FOURcing": {
+   "name": "Dose Quádrupla"
+  },
+  "DA_19_AimHigh": {
+   "name": "Pense Grande"
+  },
+  "DA_Augment19_Heartsteel_SmallSquad": {
+   "name": "Pequeno Esquadrão"
+  },
+  "DA_Jazz19_DigOnThis": {
+   "name": "Se Liga"
+  },
+  "DA_Pentakill19_GatheringStorm": {
+   "name": "Tempestade Crescente"
+  },
+  "DA_RanduinsOmenAugment": {
+   "name": "Presságio de Randuin"
+  },
+  "DA_SubmitToThePit": {
+   "name": "Entra no Mosh"
+  },
+  "DA_Swiftstriker19_DeathByAThousandCuts": {
+   "name": "Milhares de Cortes"
+  },
+  "DA_19_JazzCirclet": {
+   "name": "Tiara de Jazz"
+  },
+  "DA_19_KDAPrismaticTourPlus": {
+   "name": "Turnê Prismática+ do K/DA"
+  },
+  "DA_19_PentakillPrismaticTourPlus": {
+   "name": "Turnê Prismática+ do Pentakill"
+  },
+  "DA_19_PyramidScheme": {
+   "name": "Esquema de Pirâmide"
+  },
+  "DA_19_RenegadeCrown": {
+   "name": "Coroa do Renegado"
+  },
+  "DA_19_SwiftstrikerCirclet": {
+   "name": "Tiara de Acelerado"
+  },
+  "DA_MadScience": {
+   "name": "Ciência Louca"
+  },
+  "DA_19_ArcanistCirclet": {
+   "name": "Tiara de Arcanista"
+  },
+  "DA_19_ArcanistCrown": {
+   "name": "Coroa de Arcanista"
+  },
+  "DA_19_HeartsteelCirclet": {
+   "name": "Tiara do Heartsteel"
+  },
+  "DA_19_HeartsteelCrown": {
+   "name": "Coroa do Heartsteel"
+  },
+  "DA_19_HitmakerCirclet": {
+   "name": "Tiara de Hitmaker"
+  },
+  "DA_19_HitmakerCrown": {
+   "name": "Coroa de Hitmaker"
+  },
+  "DA_19_IllBeatsCrown": {
+   "name": "Coroa de Illbeats"
+  },
+  "DA_19_IonicSparkCrown": {
+   "name": "Coroa do Ionic Spark"
+  },
+  "DA_19_JazzCrown": {
+   "name": "Coroa de Jazz"
+  },
+  "DA_19_KDACrown": {
+   "name": "Coroa do K/DA"
+  },
+  "DA_19_OceanSongCirclet": {
+   "name": "Tiara de Pop Praiano"
+  },
+  "DA_19_OceanSongCrown": {
+   "name": "Coroa de Pop Praiano"
+  },
+  "DA_19_PentakillCirclet": {
+   "name": "Tiara do Pentakill"
+  },
+  "DA_19_SwiftstrikerCrown": {
+   "name": "Coroa de Acelerado"
+  },
+  "DA_19_TrueDamageCirclet": {
+   "name": "Tiara do True Damage"
+  },
+  "DA_19_VirtuososCirclet": {
+   "name": "Tiara de Música Clássica"
   }
  }
 }

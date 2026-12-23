@@ -1,0 +1,839 @@
+{
+  "source": "Riot: Teamfight Tactics patch 19.2 notes (16/12/2026) with the 18/12 mid-patch update",
+  "sourceUrl": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+  "note": "Applied after set19-midpatch-corrections.json (19.1). Data Dragon has no ability, trait or item text, so every number here is read from the notes. Augments come from Data Dragon 16.24.1 (set19-riot-ddragon-corrections.json).",
+  "checkedAt": "2026-12-23",
+  "notApplied": [
+    {
+      "entity": "Camille",
+      "riot": "Ability Damage: 180/270/450 AD → 195/290/475",
+      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
+    },
+    {
+      "entity": "Gragas",
+      "riot": "Heal: 60/66/74 AP → 55/60/65",
+      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
+    },
+    {
+      "entity": "Tristana",
+      "riot": "Ability Damage: 135/205/310 AD → 140/210/315",
+      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
+    },
+    {
+      "entity": "Jinx",
+      "riot": "Damage Per Missile: 43/65 AD → 45/68",
+      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
+    },
+    {
+      "entity": "Dr. Mundo",
+      "riot": "Upfront heal 30% → 40%; HP ratio 10% → 12%; AP ratio 425/475 → 450/550",
+      "reason": "shown value is computed (several stats added up), so it does not state the changed number; Armor and Magic Resist are applied"
+    },
+    {
+      "entity": "Garen / Yorick / Zac / Shyvana",
+      "riot": "3-star heal and Dragon health cuts",
+      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
+    },
+    {
+      "entity": "Aphelios",
+      "riot": "3-star Ability Damage: 3000 → 8000",
+      "reason": "shown value is computed (several stats added up), so it does not state the changed number"
+    },
+    {
+      "entity": "Vi",
+      "riot": "3-star Ability Damage: 1500 → 8000",
+      "reason": "dataset states a per-slam 1000; the unit of the note is unclear"
+    },
+    {
+      "entity": "Pyke",
+      "riot": "3-star Dash 800 → 1000, Splash 1600 → 2000",
+      "reason": "dataset has one 800 for \"all other enemies\"; which of the two it is, is unclear"
+    },
+    {
+      "entity": "Ashe / Graves",
+      "riot": "On-hit effectiveness",
+      "reason": "not stated in the tooltip"
+    },
+    {
+      "entity": "Aurora",
+      "riot": "Leap range 10 → 4 hexes",
+      "reason": "not stated in the tooltip"
+    },
+    {
+      "entity": "Twisted Fate",
+      "riot": "5 of a Kind loot",
+      "reason": "tooltip only says Royale Mystery Box"
+    },
+    {
+      "entity": "Illbeats / True Damage",
+      "riot": "gold chance and B-side penalty",
+      "reason": "not stated in the tooltip"
+    },
+    {
+      "entity": "Jazz",
+      "riot": "(4) reworked: Jazz champions gain 50% more",
+      "reason": "the notes do not give the new base values"
+    },
+    {
+      "entity": "Nashor's Tooth / Steadfast Heart / Rapid Firecannon / Seeker's Armguard / Lich Bane",
+      "riot": "item stat lines",
+      "reason": "dataset has no stat lines for these items"
+    }
+  ],
+  "changes": [
+    {
+      "kind": "champion",
+      "apiName": "DA_Annie19",
+      "date": "2026-12-18",
+      "riot": [
+        "Annie Shield: 325/375/525 AP → 300/350/475 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "325/375/525",
+          "to": "300/350/475"
+        },
+        {
+          "field": "ability.desc",
+          "from": "325/375/525",
+          "to": "300/350/475"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Jax19",
+      "date": "2026-12-18",
+      "riot": [
+        "Jax Ability Empowered Attack Damage: 200/300/480 AP → 190/285/450 AP",
+        "Jax EDM Laser Damage: 50/75/115 AP → 42/63/100 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "200/300/480",
+          "to": "190/285/450"
+        },
+        {
+          "field": "ability.desc",
+          "from": "200/300/480",
+          "to": "190/285/450"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "50/75/115",
+          "to": "42/63/100"
+        },
+        {
+          "field": "ability.desc",
+          "from": "50/75/115",
+          "to": "42/63/100"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Lillia19",
+      "date": "2026-12-16",
+      "riot": [
+        "Lillia Heal: 305/375/575/775 AP → 330/400/600/800 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "305/375/575",
+          "to": "330/400/600"
+        },
+        {
+          "field": "ability.desc",
+          "from": "305/375/575",
+          "to": "330/400/600"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Neeko19",
+      "date": "2026-12-16",
+      "riot": [
+        "Neeko Ability Damage: 70/105/155/275 AP → 74/110/165/285 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "70/105/155",
+          "to": "74/110/165"
+        },
+        {
+          "field": "ability.desc",
+          "from": "70/105/155",
+          "to": "74/110/165"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Varus19",
+      "date": "2026-12-16",
+      "riot": [
+        "Varus Base mana: 30/70 → 30/65"
+      ],
+      "stats": {
+        "from": {
+          "mana": 70
+        },
+        "to": {
+          "mana": 65
+        }
+      }
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Ziggs19",
+      "date": "2026-12-16",
+      "riot": [
+        "Ziggs On-Hit Damage: 37/56/84 AP → 33/50/75 AP (dataset still had the PBE 40/60/90)"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "40/60/90",
+          "to": "33/50/75"
+        },
+        {
+          "field": "ability.desc",
+          "from": "40/60/90",
+          "to": "33/50/75"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_RenataGlasc19",
+      "date": "2026-12-16",
+      "riot": [
+        "Renata Glasc Ability Damage: 160/240/580/985 AP → 175/260/600/1000 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "160/240/580",
+          "to": "175/260/600"
+        },
+        {
+          "field": "ability.desc",
+          "from": "160/240/580",
+          "to": "175/260/600"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_SeraphineIndie19",
+      "date": "2026-12-16",
+      "riot": [
+        "Seraphine Ability Damage: 550/825/1160 AP → 520/780/1150 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "550/825/1160",
+          "to": "520/780/1150"
+        },
+        {
+          "field": "ability.desc",
+          "from": "550/825/1160",
+          "to": "520/780/1150"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Briar19",
+      "date": "2026-12-16",
+      "riot": [
+        "Briar Enhanced Auto Attack Damage: 80/120/190 AD → 83/125/210 AD"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "80/120/190",
+          "to": "83/125/210"
+        },
+        {
+          "field": "ability.desc",
+          "from": "80/120/190",
+          "to": "83/125/210"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Ekko19",
+      "date": "2026-12-16",
+      "riot": [
+        "Ekko Rewind Passive: 30% → 35%"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Rewind 30%",
+          "to": "Rewind 35%"
+        },
+        {
+          "field": "ability.desc",
+          "from": "30%",
+          "to": "35%"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Evelynn19",
+      "date": "2026-12-16",
+      "riot": [
+        "Evelynn Resist Ignore: 40% → 35%"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "Ignore 40%",
+          "to": "Ignore 35%"
+        },
+        {
+          "field": "ability.desc",
+          "from": "40%",
+          "to": "35%"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_KSante19",
+      "date": "2026-12-16",
+      "riot": [
+        "K'Sante Shield: 550/650/800/950 AP → 600/700/850/1000 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "550/650/800",
+          "to": "600/700/850"
+        },
+        {
+          "field": "ability.desc",
+          "from": "550/650/800",
+          "to": "600/700/850"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_AkaliKDA19",
+      "date": "2026-12-16",
+      "riot": [
+        "Akali (K/DA) Vulnerable: 10% → 8%"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "10% Vulnerable",
+          "to": "8% Vulnerable"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Tổn Thương 10%",
+          "to": "Tổn Thương 8%"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Aphelios19",
+      "date": "2026-12-16",
+      "riot": [
+        "Aphelios Base AD: 60 → 65"
+      ],
+      "stats": {
+        "from": {
+          "damage": 60
+        },
+        "to": {
+          "damage": 65
+        }
+      }
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_DrMundo19",
+      "date": "2026-12-16",
+      "riot": [
+        "Dr. Mundo Resists: 60 → 65"
+      ],
+      "stats": {
+        "from": {
+          "armor": 60,
+          "magicResist": 60
+        },
+        "to": {
+          "armor": 65,
+          "magicResist": 65
+        }
+      }
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Smeech19",
+      "date": "2026-12-16",
+      "riot": [
+        "Smeech Base Swipe Damage: 200/300 AD → 215/330 AD",
+        "Smeech Shield: 200/300 AP → 250/325 AP (dataset still had the PBE 250/375)"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "200/300/2600",
+          "to": "215/330/2600"
+        },
+        {
+          "field": "ability.desc",
+          "from": "200/300/2600",
+          "to": "215/330/2600"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "250/375/40000",
+          "to": "250/325/40000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "250/375/40000",
+          "to": "250/325/40000"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_TwistedFate19",
+      "date": "2026-12-16",
+      "riot": [
+        "Twisted Fate Primary Target Damage: 110/165 AP → 125/190 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "110/165/2000",
+          "to": "125/190/2000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "110/165/2000",
+          "to": "125/190/2000"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Thresh19",
+      "date": "2026-12-16",
+      "riot": [
+        "Thresh Initial Heal: 320/440 AP → 340/475 AP; 3-star 2000 → 1500 (dataset still had the PBE 300/400)"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "300/400/2000",
+          "to": "340/475/1500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "300/400/2000",
+          "to": "340/475/1500"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Yuumi19",
+      "date": "2026-12-16",
+      "riot": [
+        "Yuumi Disc Damage: 195/295 AP → 200/300 AP",
+        "Yuumi Topple: 45% to the main target, 45% to the others"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "195/295/1500",
+          "to": "200/300/1500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "195/295/1500",
+          "to": "200/300/1500"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "dealing 40% of",
+          "to": "dealing 45% of"
+        },
+        {
+          "field": "ability.desc",
+          "from": "gây 40% tổng",
+          "to": "gây 45% tổng"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "another 40% split",
+          "to": "another 45% split"
+        },
+        {
+          "field": "ability.desc",
+          "from": "và 40% sát thương",
+          "to": "và 45% sát thương"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Kayle19",
+      "date": "2026-12-16",
+      "riot": [
+        "Kayle Ability Duration: 4s → 4.5s"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "For 4 seconds, gain",
+          "to": "For 4.5 seconds, gain"
+        },
+        {
+          "field": "ability.desc",
+          "from": "Trong 4 giây",
+          "to": "Trong 4,5 giây"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Garen19",
+      "date": "2026-12-16",
+      "riot": [
+        "Garen 3-star Damage: 2800 → 1500"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "70/105/2800",
+          "to": "70/105/1500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "70/105/2800",
+          "to": "70/105/1500"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Leona19",
+      "date": "2026-12-16",
+      "riot": [
+        "Leona 3-star Shield: 2000 AP → 1500 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "600/750/2000",
+          "to": "600/750/1500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "600/750/2000",
+          "to": "600/750/1500"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Nidalee19",
+      "date": "2026-12-16",
+      "riot": [
+        "Nidalee 3-star Spear Damage: 3000 → 8000",
+        "Nidalee 3-star Pounce Damage: 2000 → 4000"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "360/540/3000",
+          "to": "360/540/8000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "360/540/3000",
+          "to": "360/540/8000"
+        },
+        {
+          "field": "ability.descEn",
+          "from": "140/210/2000",
+          "to": "140/210/4000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "140/210/2000",
+          "to": "140/210/4000"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Pyke19",
+      "date": "2026-12-16",
+      "riot": [
+        "Pyke 3-star X Damage: 4000 AD → 8000 AD"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "320/515/4000",
+          "to": "320/515/8000"
+        },
+        {
+          "field": "ability.desc",
+          "from": "320/515/4000",
+          "to": "320/515/8000"
+        }
+      ]
+    },
+    {
+      "kind": "champion",
+      "apiName": "DA_Vladimir19",
+      "date": "2026-12-16",
+      "riot": [
+        "Vladimir 3-star Small cast Damage: 999 AP → 1500 AP"
+      ],
+      "text": [
+        {
+          "field": "ability.descEn",
+          "from": "120/180/999",
+          "to": "120/180/1500"
+        },
+        {
+          "field": "ability.desc",
+          "from": "120/180/999",
+          "to": "120/180/1500"
+        }
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Arcanist19",
+      "date": "2026-12-16",
+      "riot": [
+        "Arcanist (6) Teamwide AP: 30% → 35%; Arcanist AP: 75% → 80%"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "(6) (AP) 30%, (AP) 75%",
+          "to": "(6) (AP) 35%, (AP) 80%"
+        },
+        {
+          "field": "desc",
+          "from": "(6) (SMPT) 30%, (SMPT) 75%",
+          "to": "(6) (SMPT) 35%, (SMPT) 80%"
+        }
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Virtuosos19",
+      "date": "2026-12-16",
+      "riot": [
+        "Classical (4) Heal: 10% → 8%; (6) Damage Amp: 35% → 38%"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "for (Health) 10%",
+          "to": "for (Health) 8%"
+        },
+        {
+          "field": "desc",
+          "from": "bằng (Máu) 10%",
+          "to": "bằng (Máu) 8%"
+        },
+        {
+          "field": "descEn",
+          "from": "(6) (Damage Amp) 35%",
+          "to": "(6) (Damage Amp) 38%"
+        },
+        {
+          "field": "desc",
+          "from": "(6) (Khuếch Đại ST) 35%",
+          "to": "(6) (Khuếch Đại ST) 38%"
+        }
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Heartsteel19",
+      "date": "2026-12-16",
+      "riot": [
+        "Heartsteel (7) Enhanced Effect: +120% → +140%"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "120%",
+          "to": "140%"
+        },
+        {
+          "field": "desc",
+          "from": "120%",
+          "to": "140%"
+        }
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Hitmaker19",
+      "date": "2026-12-16",
+      "riot": [
+        "Hitmaker (4) Big Shot AD: 40% → 45%"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "2 Big Shots, (AD) 40%",
+          "to": "2 Big Shots, (AD) 45%"
+        },
+        {
+          "field": "desc",
+          "from": "2 Tai To Mặt Lớn, (SMCK) 40%",
+          "to": "2 Tai To Mặt Lớn, (SMCK) 45%"
+        }
+      ]
+    },
+    {
+      "kind": "trait",
+      "apiName": "DA_Nunu19_UniqueTrait",
+      "date": "2026-12-16",
+      "riot": [
+        "Nunu Casts Required to Proc Disco: 6 → 5"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "casting 6 times",
+          "to": "casting 5 times"
+        },
+        {
+          "field": "desc",
+          "from": "sau 6 lần",
+          "to": "sau 5 lần"
+        }
+      ]
+    },
+    {
+      "kind": "item",
+      "apiName": "TFT_Item_AdaptiveHelm",
+      "date": "2026-12-16",
+      "riot": [
+        "Adaptive Helm Resist Bonus: 30 → 35"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "Gain 30 Armor",
+          "to": "Gain 35 Armor"
+        },
+        {
+          "field": "desc",
+          "from": "30 Giáp",
+          "to": "35 Giáp"
+        }
+      ]
+    },
+    {
+      "kind": "item",
+      "apiName": "DA_AdaptiveHelm_Radiant",
+      "date": "2026-12-16",
+      "riot": [
+        "Radiant Adaptive Helm Resist Bonus: 80 → 85"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "Gain 80 Armor",
+          "to": "Gain 85 Armor"
+        },
+        {
+          "field": "desc",
+          "from": "80 Giáp",
+          "to": "85 Giáp"
+        }
+      ]
+    },
+    {
+      "kind": "item",
+      "apiName": "TFT_Item_DragonsClaw",
+      "date": "2026-12-16",
+      "riot": [
+        "Dragon's Claw Max HP Ratio: 6% → 9%"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "Gain 6% max",
+          "to": "Gain 9% max"
+        },
+        {
+          "field": "desc",
+          "from": "6% Máu",
+          "to": "9% Máu"
+        }
+      ]
+    },
+    {
+      "kind": "item",
+      "apiName": "DA_Artifact_BlightingJewel",
+      "date": "2026-12-16",
+      "riot": [
+        "Blighting Jewel Magic Resist reduction: 3 → 2"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "Magic Resist by 3",
+          "to": "Magic Resist by 2"
+        },
+        {
+          "field": "desc",
+          "from": "đi 3",
+          "to": "đi 2"
+        }
+      ]
+    },
+    {
+      "kind": "item",
+      "apiName": "DA_Artifact_ForbiddenIdol",
+      "date": "2026-12-16",
+      "riot": [
+        "Forbidden Idol Shield converted value: 40% → 50%"
+      ],
+      "text": [
+        {
+          "field": "descEn",
+          "from": "40%",
+          "to": "50%"
+        },
+        {
+          "field": "desc",
+          "from": "40%",
+          "to": "50%"
+        }
+      ]
+    }
+  ]
+}

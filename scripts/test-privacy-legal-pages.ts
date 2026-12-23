@@ -106,21 +106,24 @@ test('/legal, /faq and /contact heads follow the page locale; VI/EN body text is
   assert.match(contactVi.title, /Liên hệ MetaTFT\.cc/);
 });
 
-test('augment pages: indexed only when a comp guide picks them, and the sitemap agrees', () => {
+test('augment pages: indexed when the game offers them (or a comp guide picks them), and the sitemap agrees', () => {
   const picked = new Set(META_COMPS.flatMap((c) => c.bestAugments ?? []));
   const yes = tftData.augments.find((a) => picked.has(a.apiName) && a.desc.length >= 40)!;
-  const no = tftData.augments.find((a) => !picked.has(a.apiName) && a.desc.length >= 40)!;
-  assert.ok(yes && no);
+  const offered = tftData.augments.find((a) => !picked.has(a.apiName) && a.desc.length >= 40 && (a.stages?.length ?? 0) > 0 && a.apiName !== 'DA_CognitiveTax')!;
+  // Left over from the PBE snapshot: Riot's own data does not have it
+  const no = tftData.augments.find((a) => a.apiName === 'DA_CognitiveTax')!;
+  assert.ok(yes && offered && no);
   const page = (id: string) => buildPageSeo({ pathname: pathOf({ tab: 'database', detail: { kind: 'augment', id } }), origin });
   assert.match(page(yes.apiName).robots, /^index/);
+  assert.match(page(offered.apiName).robots, /^index/);
   assert.match(page(no.apiName).robots, /^noindex/);
   for (const comps of [undefined, liveComps()]) {
     const xml = buildLocaleSitemapXml(origin, 'vi', comps)!;
     assert.ok(xml.includes(`<loc>${origin}${pathOf({ tab: 'database', detail: { kind: 'augment', id: yes.apiName } })}</loc>`), 'picked augment listed');
-    assert.ok(!xml.includes(`<loc>${origin}${pathOf({ tab: 'database', detail: { kind: 'augment', id: no.apiName } })}</loc>`), 'thin augment left out');
+    assert.ok(!xml.includes(`<loc>${origin}${pathOf({ tab: 'database', detail: { kind: 'augment', id: no.apiName } })}</loc>`), 'augment outside the game left out');
   }
   // No comp promise in any augment snippet
-  assert.doesNotMatch(page(no.apiName).description, /đội hình hợp với lõi|comps that fit/i);
+  for (const a of [offered, no]) assert.doesNotMatch(page(a.apiName).description, /đội hình hợp với lõi|comps that fit/i);
 });
 
 test('crawl cadence is the cron\'s 10 minutes everywhere it is stated', () => {

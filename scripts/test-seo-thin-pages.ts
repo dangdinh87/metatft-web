@@ -99,7 +99,7 @@ function pathOf(lang: 'vi' | 'en' | 'ko', kind: 'augment' | 'item', id: string):
 }
 
 test('augment pages explain the augment, not just one line', () => {
-  // Indexed augment pages are the ones a comp guide picks (P2-15: the rest are noindex by design)
+  // An augment a comp guide picks (its page also lists the comps)
   const a = tftData.augments.find(
     (x) => x.category && x.stages?.length && x.desc.length >= 40 && META_COMPS.some((c) => c.bestAugments?.includes(x.apiName))
   )!;
@@ -248,6 +248,41 @@ test('an emblem page lists Emblem Lab\'s comps for it with the holder and share'
   const seo = buildPageSeo({ pathname: pathOf('vi', 'item', emblem.apiName), origin, comps: [comp] });
   assert.match(seo.bodyHtml, /Đội hình dùng Ấn Jazz/);
   assert.match(seo.bodyHtml, /trên [^<]+ · 20%/);
+});
+
+test('augments offered in game are indexed with a real page; ones missing from Riot\'s data are not', () => {
+  const shown = tftData.augments.filter((a) => (a.stages?.length ?? 0) > 0 && a.desc.length >= 40);
+  let indexed = 0;
+  for (const a of shown) {
+    const seo = buildPageSeo({ pathname: pathOf('vi', 'augment', a.apiName), origin });
+    if (!/^index/.test(seo.robots)) continue;
+    indexed++;
+    assert.ok(words(seo.bodyHtml) >= 180, `${a.name}: ${words(seo.bodyHtml)} words`);
+  }
+  assert.ok(indexed >= 250, `${indexed} indexed`);
+  assert.match(buildPageSeo({ pathname: pathOf('vi', 'augment', 'DA_CognitiveTax'), origin }).robots, /^noindex/);
+  const inSitemap = (buildLocaleSitemapXml(origin, 'vi') ?? '').match(/\/augments\/[^<]+/g) ?? [];
+  assert.ok(inSitemap.length >= 250, `${inSitemap.length} augment pages in the sitemap`);
+  // One page per augment name and tier, and no two indexed augment pages with the same title
+  assert.match(buildPageSeo({ pathname: pathOf('vi', 'augment', 'DA_VIPAccess'), origin }).robots, /^index/);
+  assert.match(buildPageSeo({ pathname: pathOf('vi', 'augment', 'DA_VIPAccessPlus'), origin }).robots, /^noindex/);
+  for (const lang of ['vi', 'en'] as const) {
+    const titles = tftData.augments
+      .map((a) => buildPageSeo({ pathname: pathOf(lang, 'augment', a.apiName), origin }))
+      .filter((seo) => /^index/.test(seo.robots))
+      .map((seo) => seo.title);
+    assert.equal(new Set(titles).size, titles.length, `${lang}: ${titles.filter((t, i) => titles.indexOf(t) !== i).join(', ')}`);
+  }
+});
+
+test('the dataset carries the 19.2 numbers it is labelled with', () => {
+  const champ = (n: string) => tftData.champions.find((c) => c.apiName === n)!;
+  assert.match(champ('DA_SeraphineIndie19').ability.desc, /520\/780\/1150/);
+  assert.match(champ('DA_KSante19').ability.desc, /600\/700\/850/);
+  assert.match(champ('DA_Annie19').ability.desc, /300\/350\/475/);
+  assert.equal(champ('DA_Varus19').stats!.mana, 65);
+  assert.match(tftData.augments.find((a) => a.apiName === 'DA_Jazz19_DigOnThis')!.desc, /220%/);
+  for (const a of tftData.augments) assert.doesNotMatch(a.desc, /(Vô Địch|Championship|Tactician's Crown)[^\n]*20\d\d\s*$/, a.name);
 });
 
 test('one Vietnamese wording: Lõi Nâng Cấp, bậc for tiers, Illbeats, no raw unlock prefix', () => {

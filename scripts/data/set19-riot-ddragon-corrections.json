@@ -1,6 +1,6 @@
 {
-  "source": "Riot Data Dragon 16.23.1 (tft-augments.json: vi_VN, en_US, ko_KR, ja_JP, zh_TW, th_TH, id_ID, pt_BR, es_MX)",
-  "checkedAt": "2026-12-10",
+  "source": "Riot Data Dragon 16.24.1 (tft-augments.json: vi_VN, en_US, ko_KR, ja_JP, zh_TW, th_TH, id_ID, pt_BR, es_MX)",
+  "checkedAt": "2026-12-23",
   "augments": {
     "DA_GainGold": {
       "mergeFrom": "DA_KnowledgeDownloadII",
@@ -66,8 +66,8 @@
     "DA_Augment19_Manager_ManagementTrackPlus": {
       "name": "Tiến Trình Quản Lý+",
       "nameEn": "Management Track+",
-      "desc": "Nhận 1 Ấn Quản Lý và 1 Leona. Khi tướng nhận hiệu ứng thưởng từ Quản Lý, có 50% tỉ lệ nhận 1 vàng.\n\nSau khi thu được 25 vàng từ tộc/hệ Quản Lý, nhận 1 Dr. Mundo và 1 Giáp Máu Warmog.",
-      "descEn": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 50% chance to gain 1 gold.\n\nAfter collecting 25 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
+      "desc": "Nhận 1 Ấn Quản Lý và 1 Leona. Khi tướng nhận hiệu ứng thưởng từ Quản Lý, có 50% tỉ lệ nhận 1 vàng.\n\nSau khi thu được 20 vàng từ tộc/hệ Quản Lý, nhận 1 Dr. Mundo và 1 Giáp Máu Warmog.",
+      "descEn": "Gain a Manager Emblem and a Leona. When champions gain bonuses from Manager there is a 50% chance to gain 1 gold.\n\nAfter collecting 20 gold from the Manager trait, gain a Dr. Mundo and a Warmog's Armor.",
       "locales": {
         "ko": "매니지먼트의 길+",
         "ja": "マネジメント コース+",
@@ -165,6 +165,538 @@
         "id": "Pandora's Items III",
         "pt-br": "Itens de Pandora III",
         "es": "Objetos de Pandora III"
+      }
+    },
+    "DA_Dummify": {
+      "name": "Hình Nhân Hóa",
+      "nameEn": "Dummify",
+      "desc": "Mất đi tất cả tướng trên bàn đấu và hàng chờ của bạn. Nhận 1 Hình Nhân mang 75% tổng máu của tất cả các tướng đó. Hình Nhân nhận thêm 1150 Máu mỗi giai đoạn. Nhận ngẫu nhiên 1 tướng 2 vàng 2 sao không phải đỡ đòn.",
+      "descEn": "Lose all champions on your board and bench. Gain a Training Dummy with 75% of their combined health. The dummy gains 1150 Health per stage. Gain a random non-tank 2-star 2 cost champion.",
+      "locales": {
+        "ko": "훈련 봇 변환",
+        "ja": "ダミー化",
+        "zh-tw": "鈍化",
+        "th": "Dummify",
+        "pt-br": "Transformação em Boneco",
+        "es": "¿Hacemos un Muñeco?"
+      }
+    },
+    "DA_18_FOURcing": {
+      "name": "Ép Bốn",
+      "nameEn": "FOURcing",
+      "desc": "Nhận 1 tướng 4 vàng ngẫu nhiên. Với mỗi trang bị được gắn trên tướng đó, đội của bạn nhận 120 máu.",
+      "descEn": "Gain a random 4-cost champion. For each item equipped to that champion, your team gains 120 health.",
+      "locales": {
+        "ko": "4단계 집중",
+        "ja": "強制四配",
+        "zh-tw": "四之力",
+        "th": "FOURcing",
+        "pt-br": "Dose Quádrupla",
+        "es": "Cuartazo"
+      }
+    },
+    "DA_19_AimHigh": {
+      "name": "Hướng Tới Đỉnh Cao",
+      "nameEn": "Aim High",
+      "desc": "2 lần đầu bạn mua 1 tướng 5 vàng có thể mở khóa riêng biệt, nhận 1 trang bị khuyên dùng cho tướng đó và 7 vàng.",
+      "descEn": "The first 2 times you purchase a unique unlockable 5-cost champion, gain a recommended item for them and 7 gold.",
+      "locales": {
+        "ko": "높은 곳을 향해",
+        "ja": "高みを目指す",
+        "zh-tw": "志存高遠",
+        "th": "Aim High",
+        "pt-br": "Pense Grande",
+        "es": "Apunta alto"
+      }
+    },
+    "DA_Augment19_Heartsteel_SmallSquad": {
+      "name": "Biệt Đội Nhỏ",
+      "nameEn": "Small Squad",
+      "desc": "Khi triển khai ít hơn 3 tướng Heartsteel, tăng các chỉ số cộng thêm của họ thêm 140%. Nhận 1 Sett và 1 Ezreal.",
+      "descEn": "When you field 3 or fewer Heartsteel champions, increase their bonuses by 140%. Gain a Sett and an Ezreal.",
+      "locales": {
+        "ko": "소규모 팀",
+        "ja": "スモールスクワッド",
+        "zh-tw": "小分隊",
+        "th": "Small Squad",
+        "pt-br": "Pequeno Esquadrão",
+        "es": "Escuadrón pequeño"
+      }
+    },
+    "DA_CognitiveOverload": {
+      "name": "Quá Tải Tư Duy",
+      "nameEn": "Cognitive Overload",
+      "desc": "Nhận 11 vàng, 1 tướng 1 vàng 2 sao, 1 tướng 2 vàng, 2 tướng 3 vàng, 1 XP và 1 lượt đổi Cửa Hàng.",
+      "descEn": "Gain 11 gold, 1 2-star 1-cost champion, 1 2-cost champion, 2 3-cost champions, 1 XP, and 1 Shop reroll.",
+      "locales": {
+        "ko": "인지 과부하",
+        "ja": "コグニティブ オーバーロード",
+        "zh-tw": "認知超載",
+        "th": "Cognitive Overload",
+        "pt-br": "Sobrecarga Cognitiva",
+        "es": "Sobrecarga Cognitiva"
+      }
+    },
+    "DA_Epoch": {
+      "name": "Kỷ Nguyên",
+      "nameEn": "Epoch",
+      "desc": "Ngay lập tức, và khi bắt đầu mỗi giai đoạn, nhận 4 XP và 3 lượt đổi miễn phí.",
+      "descEn": "Now, and at the start of every stage, gain 4 XP and 3 free rerolls.",
+      "locales": {
+        "ko": "새로운 시대",
+        "ja": "エポック",
+        "zh-tw": "紀元",
+        "th": "Epoch",
+        "pt-br": "Época",
+        "es": "Época"
+      }
+    },
+    "DA_EpochPlus": {
+      "name": "Kỷ Nguyên+",
+      "nameEn": "Epoch+",
+      "desc": "Ngay lập tức, và khi bắt đầu mỗi giai đoạn, nhận 8 XP và 3 lượt đổi miễn phí.",
+      "descEn": "Now, and at the start of every stage, gain 8 XP and 3 free rerolls.",
+      "locales": {
+        "ko": "새로운 시대+",
+        "ja": "エポック+",
+        "zh-tw": "紀元+",
+        "th": "Epoch+",
+        "pt-br": "Época+",
+        "es": "Época+"
+      }
+    },
+    "DA_Jazz19_DigOnThis": {
+      "name": "Tận Hưởng Nào",
+      "nameEn": "Dig on This",
+      "desc": "Các tướng Jazz của bạn nhận thêm 220% Máu và Khuếch Đại Sát Thương từ tộc/hệ Jazz. Nhận 1 Lucian và 1 Galio.",
+      "descEn": "Your Jazz champions gain 220% increased Health and Damage Amp from the Jazz trait. Gain a Lucian and a Galio.",
+      "locales": {
+        "ko": "이거나 들어봐",
+        "ja": "これでも食らえ",
+        "zh-tw": "全心享受",
+        "th": "Dig on This",
+        "pt-br": "Se Liga",
+        "es": "Presta Atención"
+      }
+    },
+    "DA_MakeshiftArmorII": {
+      "name": "Giáp Tự Chế II",
+      "nameEn": "Makeshift Armor II",
+      "desc": "Các tướng không mang trang bị nhận 55 Giáp và Kháng Phép.",
+      "descEn": "Champions without items equipped gain 55 Armor and Magic Resist.",
+      "locales": {
+        "ko": "임시변통 방어구 II",
+        "ja": "即席アーマー II",
+        "zh-tw": "臨時戰甲II",
+        "th": "Makeshift Armor II",
+        "pt-br": "Armadura Improvisada II",
+        "es": "Armadura Improvisada II"
+      }
+    },
+    "DA_Pentakill19_GatheringStorm": {
+      "name": "Cuồng Phong Tích Tụ",
+      "nameEn": "Gathering Storm",
+      "desc": "Các tướng Pentakill của bạn nhận vĩnh viễn 6 Máu mỗi khi tộc/hệ Pentakill hành quyết một kẻ địch. Nhận 1 Olaf, 1 Gnar và 1 Karthus.",
+      "descEn": "Your Pentakill champions gain 6 Health permanently every time the Pentakill trait executes an enemy. Gain an Olaf, a Gnar, and a Karthus.",
+      "locales": {
+        "ko": "폭풍의 결집",
+        "ja": "強まる嵐",
+        "zh-tw": "天寒地凍",
+        "th": "Gathering Storm",
+        "pt-br": "Tempestade Crescente",
+        "es": "Tormenta Creciente"
+      }
+    },
+    "DA_PromisedProtection": {
+      "name": "Thệ Ước Bảo Hộ",
+      "nameEn": "Promised Protection",
+      "desc": "Nhận 1 Lời Thề Hộ Vệ. Lời Thề Hộ Vệ cho chủ sở hữu thêm 15% Năng Lượng từ mọi nguồn và 175 Máu tối đa.",
+      "descEn": "Gain a Protector's Vow. Protector's Vow grants its holder 15% additional Mana from all sources and 175 max Health.",
+      "locales": {
+        "ko": "약속된 보호",
+        "ja": "確約された守護",
+        "zh-tw": "誓言守護",
+        "th": "Promised Protection",
+        "pt-br": "Proteção Prometida",
+        "es": "Protección Prometida"
+      }
+    },
+    "DA_RanduinsOmenAugment": {
+      "name": "Khiên Băng Randuin",
+      "nameEn": "Randuin's Omen",
+      "desc": "Nhận 1 Khiên Băng Randuin, trang bị trao 40 Giáp & Kháng Phép cho chủ sở hữu và đồng minh trong phạm vi 1 ô.",
+      "descEn": "Gain a Randuin's Omen, an item which grants 40 Armor and Magic Resist to the holder and allies within 1 hex.",
+      "locales": {
+        "ko": "란두인의 예언",
+        "ja": "ランデュイン オーメン",
+        "zh-tw": "蘭頓之兆",
+        "th": "Randuin's Omen",
+        "pt-br": "Presságio de Randuin",
+        "es": "Presagio de Randuin"
+      }
+    },
+    "DA_SubmitToThePit": {
+      "name": "Quy Phục Đấu Trường",
+      "nameEn": "Submit to the Pit",
+      "desc": "2 hàng đầu của bạn và đối thủ là Đấu Trường. Đồng minh nhận 2,5% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật cho mỗi giây họ ở trong Đấu Trường.",
+      "descEn": "Your and your opponent’s front 2 rows are The Pit. Allies gain 2.5% Attack Damage and Ability Power for every second they are in The Pit.",
+      "locales": {
+        "ko": "구덩이에 굴복하라",
+        "ja": "怒涛のモッシュピット",
+        "zh-tw": "進入衝撞區",
+        "th": "Submit to the Pit",
+        "pt-br": "Entra no Mosh",
+        "es": "Ríndete ante el Pogo"
+      }
+    },
+    "DA_Swiftstriker19_DeathByAThousandCuts": {
+      "name": "Ngàn Nhát Cắt",
+      "nameEn": "Death by a Thousand Cuts",
+      "desc": "Sau 250 và 1000 đòn đánh của tướng Tốc Kích, nhận 1 Gói Trang Bị Hoàn Chỉnh và 7 Vàng. Nhận 1 Ziggs và 1 Yunara.",
+      "descEn": "After 250 and 1000 Swiftstriker attacks, gain a Completed Item Anvil and 7 Gold. Gain a Ziggs and a Yunara.",
+      "locales": {
+        "ko": "난도질",
+        "ja": "みじん切り",
+        "zh-tw": "千刀萬剮",
+        "th": "Death by a Thousand Cuts",
+        "pt-br": "Milhares de Cortes",
+        "es": "Muerte por mil cortes"
+      }
+    },
+    "DA_19_JazzCirclet": {
+      "name": "Vòng Tròn Jazz",
+      "nameEn": "Jazz Circlet",
+      "desc": "Nhận 1 Ấn Jazz, 1 Cung Gỗ, 1 Bard và 1 Lucian 2 sao.",
+      "descEn": "Gain a Jazz Emblem, a Recurve Bow, a Bard, and a 2-star Lucian.",
+      "locales": {
+        "ko": "재즈 머리띠",
+        "ja": "ジャズのサークレット",
+        "zh-tw": "爵士樂之環",
+        "th": "Jazz Circlet",
+        "pt-br": "Tiara de Jazz",
+        "es": "Diadema de Jazz"
+      }
+    },
+    "DA_19_KDAPrismaticTourPlus": {
+      "name": "K/DA Nhạc Hội Muôn Màu+",
+      "nameEn": "K/DA Prismatic Tour+",
+      "desc": "Nhận Nhiệm Vụ Kim Cương K/DA, 3 tướng K/DA, 1 Máy Sao Chép Tướng Cỡ Nhỏ và 8 lượt làm mới miễn phí.\n\nĐạt 21 cấp sao tướng K/DA!",
+      "descEn": "Gain the K/DA Prismatic Quest, 3 K/DA champions, a Lesser Champion Duplicator, and 8 free rerolls.\n\nReach 21 star levels of K/DA champions!",
+      "locales": {
+        "ko": "K/DA 프리즘 투어+",
+        "ja": "K/DA プリズムツアー+",
+        "zh-tw": "K/DA稜鏡巡演+",
+        "th": "K/DA Prismatic Tour+",
+        "pt-br": "Turnê Prismática+ do K/DA",
+        "es": "Tour Prismático de K/DA +"
+      }
+    },
+    "DA_19_PentakillPrismaticTourPlus": {
+      "name": "Pentakill Nhạc Hội Muôn Màu+",
+      "nameEn": "Pentakill Prismatic Tour+",
+      "desc": "Nhận Nhiệm Vụ Kim Cương Pentakill, 3 tướng Pentakill, 2 trang bị thành phần và 6 vàng.\n\nKhi kích hoạt mốc 7 Pentakill, hãy để Lightbringer hạ gục kẻ địch và đạt cấp 10!",
+      "descEn": "Gain the Pentakill Prismatic Quest, 3 Pentakill champions, 2 components, and 6 gold.\n\nWith 7 Pentakill active, have the Lightbringer get kills and reach level 10!",
+      "locales": {
+        "ko": "펜타킬 프리즘 투어+",
+        "ja": "Pentakill プリズムツアー+",
+        "zh-tw": "殺五社稜鏡巡演+",
+        "th": "Pentakill Prismatic Tour+",
+        "pt-br": "Turnê Prismática+ do Pentakill",
+        "es": "Tour Prismático de Pentakill+"
+      }
+    },
+    "DA_19_PyramidScheme": {
+      "name": "Mô Hình Đa Cấp Độ",
+      "nameEn": "Pyramid Scheme",
+      "desc": "Sau khi giao đấu với một người chơi chưa nằm trong Mô Hình Đa Cấp Độ, đánh cắp 1 vàng từ họ và cho họ một bản sao yếu hơn của nâng cấp này.\n\nBắt Đầu Vòng Đấu: Nhận 1 vàng với mỗi người chơi trong Mô Hình, hoặc 10 vàng nếu tất cả người chơi đều trong Mô Hình",
+      "descEn": "After fighting a player who isn't in the Pyramid Scheme, steal 1 gold from them and give them a weaker copy of this augment.\n\nRound Start: Gain 1 gold per player in the Scheme, or 10 gold if all players are in the Scheme",
+      "locales": {
+        "ko": "피라미드 사기",
+        "ja": "無限連鎖講",
+        "zh-tw": "金字塔計畫",
+        "th": "Pyramid Scheme",
+        "pt-br": "Esquema de Pirâmide",
+        "es": "Esquema Piramidal"
+      }
+    },
+    "DA_19_RenegadeCrown": {
+      "name": "Vương Miện Ngoại Đạo",
+      "nameEn": "Renegade Crown",
+      "desc": "Nhận 1 Ấn Ngoại Đạo, 1 Bàn Tay Công Lý và 2 Qiyana.",
+      "descEn": "Gain a Renegade Emblem, a Hand of Justice, and 2 Qiyanas.",
+      "locales": {
+        "ko": "무법자 왕관",
+        "ja": "反逆者のクラウン",
+        "zh-tw": "叛徒之冠",
+        "th": "Renegade Crown",
+        "pt-br": "Coroa do Renegado",
+        "es": "Corona de Renegado"
+      }
+    },
+    "DA_19_SwiftstrikerCirclet": {
+      "name": "Vòng Tròn Tốc Kích",
+      "nameEn": "Swiftstriker Circlet",
+      "desc": "Nhận 1 Ấn Tốc Kích, 1 Cung Gỗ, 1 Bard và 1 Yunara 2 sao.",
+      "descEn": "Gain a Swiftstriker Emblem, a Recurve Bow, a Bard, and a 2-star Yunara.",
+      "locales": {
+        "ko": "신속타격대 머리띠",
+        "ja": "早業のサークレット",
+        "zh-tw": "迅捷先鋒之環",
+        "th": "Swiftstriker Circlet",
+        "pt-br": "Tiara de Acelerado",
+        "es": "Diadema de Atacante Veloz"
+      }
+    },
+    "DA_LevelUp": {
+      "name": "Thăng Cấp!",
+      "nameEn": "Level Up!",
+      "desc": "Khi bạn mua XP, nhận thêm 2 XP. Ngay lập tức nhận 8 XP.",
+      "descEn": "When you buy XP, gain an additional 2. Gain 8 immediately.",
+      "locales": {
+        "ko": "레벨 업!",
+        "ja": "レベルアップ！",
+        "zh-tw": "升級！",
+        "th": "Level Up!",
+        "pt-br": "Novo Nível!",
+        "es": "¡Sube de nivel!"
+      }
+    },
+    "DA_MadScience": {
+      "name": "Khoa Học Điên Rồ",
+      "nameEn": "Mad Science",
+      "desc": "Mỗi đồng minh ngẫu nhiên trở thành khổng lồ hoặc tí hon.\n\nĐồng minh khổng lồ nhận 12% Máu tối đa cũng như 16% Sức Mạnh Công Kích và Sức Mạnh Phép Thuật. Đồng minh tí hon nhận 11% Chống Chịu và 16% Tốc Độ Đánh",
+      "descEn": "Each ally randomly becomes huge or tiny.\n\nHuge allies gain 12% max Health and 16% Attack Damage and Ability Power. Tiny allies gain 11% Durability and 16% Attack Speed",
+      "locales": {
+        "ko": "미친 과학",
+        "ja": "マッドサイエンス",
+        "zh-tw": "瘋狂科學",
+        "th": "Mad Science",
+        "pt-br": "Ciência Louca",
+        "es": "Ciencia Loca"
+      }
+    },
+    "DA_19_ArcanistCirclet": {
+      "name": "Vòng Tròn Pháp Sư",
+      "nameEn": "Arcanist Circlet",
+      "desc": "Nhận 1 Ấn Pháp Sư, 1 Nước Mắt Nữ Thần, 1 Swain và 1 Karthus.",
+      "descEn": "Gain an Arcanist Emblem, a Tear Of The Goddess, a Swain, and a Karthus.",
+      "locales": {
+        "ko": "비전 마법사 머리띠",
+        "ja": "アルカニストのサークレット",
+        "zh-tw": "奧術大師之環",
+        "th": "Arcanist Circlet",
+        "pt-br": "Tiara de Arcanista",
+        "es": "Diadema de Arcanista"
+      }
+    },
+    "DA_19_ArcanistCrown": {
+      "name": "Vương Miện Pháp Sư",
+      "nameEn": "Arcanist Crown",
+      "desc": "Nhận 1 Ấn Pháp Sư, 1 Găng Bảo Thạch, 1 Swain và 1 Ziggs.",
+      "descEn": "Gain an Arcanist Emblem, a Jeweled Gauntlet, a Swain, and a Ziggs.",
+      "locales": {
+        "ko": "비전 마법사 왕관",
+        "ja": "アルカニストのクラウン",
+        "zh-tw": "奧術大師之冠",
+        "th": "Arcanist Crown",
+        "pt-br": "Coroa de Arcanista",
+        "es": "Corona de Arcanista"
+      }
+    },
+    "DA_19_HeartsteelCirclet": {
+      "name": "Vòng Tròn Heartsteel",
+      "nameEn": "Heartsteel Circlet",
+      "desc": "Nhận 1 Ấn Heartsteel, 1 Găng Đấu Tập, 1 K'Sante và 1 Ezreal.",
+      "descEn": "Gain a Heartsteel Emblem, a Sparring Gloves, a K'Sante, and an Ezreal.",
+      "locales": {
+        "ko": "HEARTSTEEL 머리띠",
+        "ja": "Heartsteelのサークレット",
+        "zh-tw": "心鋼之聲之環",
+        "th": "Heartsteel Circlet",
+        "pt-br": "Tiara do Heartsteel",
+        "es": "Diadema de Heartsteel"
+      }
+    },
+    "DA_19_HeartsteelCrown": {
+      "name": "Vương Miện Heartsteel",
+      "nameEn": "Heartsteel Crown",
+      "desc": "Nhận 1 Ấn Heartsteel, 1 Trái Tim Kiên Định, 1 K'Sante và 1 Kayn.",
+      "descEn": "Gain a Heartsteel Emblem, a Steadfast Heart, a K'Sante, and a Kayn.",
+      "locales": {
+        "ko": "HEARTSTEEL 왕관",
+        "ja": "Heartsteelの王冠",
+        "zh-tw": "心鋼之聲之冠",
+        "th": "Heartsteel Crown",
+        "pt-br": "Coroa do Heartsteel",
+        "es": "Corona de Heartsteel"
+      }
+    },
+    "DA_19_HitmakerCirclet": {
+      "name": "Vòng Tròn Hitmaker",
+      "nameEn": "Hitmaker Circlet",
+      "desc": "Nhận 1 Ấn Hitmaker, 1 Kiếm B.F., 1 Senna và 1 Lucian.",
+      "descEn": "Gain a Hitmaker Emblem, a B.F. Sword, a Senna, and a Lucian.",
+      "locales": {
+        "ko": "스타 제조기 머리띠",
+        "ja": "ヒットメーカーのサークレット",
+        "zh-tw": "金曲製造機之環",
+        "th": "Hitmaker Circlet",
+        "pt-br": "Tiara de Hitmaker",
+        "es": "Diadema de Hitazos"
+      }
+    },
+    "DA_19_HitmakerCrown": {
+      "name": "Vương Miện Hitmaker",
+      "nameEn": "Hitmaker Crown",
+      "desc": "Nhận 1 Ấn Hitmaker, 1 Vô Cực Kiếm, 1 Senna và 1 Lucian.",
+      "descEn": "Gain a Hitmaker Emblem, an Infinity Edge, a Senna, and a Lucian.",
+      "locales": {
+        "ko": "스타 제조기 왕관",
+        "ja": "ヒットメーカーのクラウン",
+        "zh-tw": "金曲製造機之冠",
+        "th": "Hitmaker Crown",
+        "pt-br": "Coroa de Hitmaker",
+        "es": "Corona de Hitazos"
+      }
+    },
+    "DA_19_IllBeatsCrown": {
+      "name": "Vương Miện Illbeats",
+      "nameEn": "Illbeats Crown",
+      "desc": "Nhận 1 Ấn Illbeats, 1 Kiếm B.F. và 1 Draven.",
+      "descEn": "Gain an Illbeats Emblem, a B.F. Sword, and a Draven.",
+      "locales": {
+        "ko": "일류 비트 왕관",
+        "ja": "ILLBEATSの王冠",
+        "zh-tw": "Illbeats之冠",
+        "th": "Illbeats Crown",
+        "pt-br": "Coroa de Illbeats",
+        "es": "Corona de Illbeats"
+      }
+    },
+    "DA_19_IonicSparkCrown": {
+      "name": "Vương Miện Ionic Spark",
+      "nameEn": "Ionic Spark Crown",
+      "desc": "Nhận 1 Ấn Ionic Spark, 1 Áo Choàng Bạc, 1 Elise và 1 Annie.",
+      "descEn": "Gain an Ionic Spark Emblem, a Negatron Cloak, an Elise, and an Annie.",
+      "locales": {
+        "ko": "Ionic Spark 왕관",
+        "ja": "Ionic Sparkのクラウン",
+        "zh-tw": "Ionic Spark之冠",
+        "th": "Ionic Spark Crown",
+        "pt-br": "Coroa do Ionic Spark",
+        "es": "Corona de Ionic Spark"
+      }
+    },
+    "DA_19_JazzCrown": {
+      "name": "Vương Miện Jazz",
+      "nameEn": "Jazz Crown",
+      "desc": "Nhận 1 Ấn Jazz, 1 Giáp Tâm Linh, 1 Galio và 1 Lucian.",
+      "descEn": "Gain a Jazz Emblem, a Spirit Visage, a Galio, and a Lucian.",
+      "locales": {
+        "ko": "재즈 왕관",
+        "ja": "ジャズのクラウン",
+        "zh-tw": "爵士樂之冠",
+        "th": "Jazz Crown",
+        "pt-br": "Coroa de Jazz",
+        "es": "Corona de Jazz"
+      }
+    },
+    "DA_19_KDACrown": {
+      "name": "Vương Miện K/DA",
+      "nameEn": "K/DA Crown",
+      "desc": "Nhận 1 Ấn K/DA, 1 Gậy Quá Khổ, 1 Neeko và 1 Gragas.",
+      "descEn": "Gain a K/DA Emblem, a Needlessly Large Rod, a Neeko, and a Gragas.",
+      "locales": {
+        "ko": "K/DA 왕관",
+        "ja": "K/DAの王冠",
+        "zh-tw": "K/DA之冠",
+        "th": "K/DA Crown",
+        "pt-br": "Coroa do K/DA",
+        "es": "Corona de K/DA"
+      }
+    },
+    "DA_19_OceanSongCirclet": {
+      "name": "Vòng Tròn Beach Pop",
+      "nameEn": "Beach Pop Circlet",
+      "desc": "Nhận 1 Ấn Beach Pop, 1 Găng Đấu Tập và 1 Renekton.",
+      "descEn": "Gain a Beach Pop Emblem, a Sparring Gloves, and a Renekton.",
+      "locales": {
+        "ko": "비치 팝 머리띠",
+        "ja": "ビーチポップのサークレット",
+        "zh-tw": "海灘流行樂之環",
+        "th": "Beach Pop Circlet",
+        "pt-br": "Tiara de Pop Praiano",
+        "es": "Diadema de Pop Playero"
+      }
+    },
+    "DA_19_OceanSongCrown": {
+      "name": "Vương Miện Beach Pop",
+      "nameEn": "Beach Pop Crown",
+      "desc": "Nhận 1 Ấn Beach Pop, 1 Nước Mắt Nữ Thần và 1 Syndra.",
+      "descEn": "Gain a Beach Pop Emblem, a Tear Of The Goddess, and a Syndra.",
+      "locales": {
+        "ko": "비치 팝 왕관",
+        "ja": "ビーチポップのクラウン",
+        "zh-tw": "海灘流行樂之冠",
+        "th": "Beach Pop Crown",
+        "pt-br": "Coroa de Pop Praiano",
+        "es": "Corona Pop Playero"
+      }
+    },
+    "DA_19_PentakillCirclet": {
+      "name": "Vòng Tròn Pentakill",
+      "nameEn": "Pentakill Circlet",
+      "desc": "Nhận 1 Ấn Pentakill, 1 Áo Choàng Bạc và 1 Karthus.",
+      "descEn": "Gain a Pentakill Emblem, a Negatron Cloak, and a Karthus.",
+      "locales": {
+        "ko": "펜타킬 머리띠",
+        "ja": "Pentakillのサークレット",
+        "zh-tw": "殺五社之環",
+        "th": "Pentakill Circlet",
+        "pt-br": "Tiara do Pentakill",
+        "es": "Diadema de Pentakill"
+      }
+    },
+    "DA_19_SwiftstrikerCrown": {
+      "name": "Vương Miện Tốc Kích",
+      "nameEn": "Swiftstriker Crown",
+      "desc": "Nhận 1 Ấn Tốc Kích, 1 Mũ Phù Thủy Rabadon, 1 Bard và 1 Jax.",
+      "descEn": "Gain a Swiftstriker Emblem, a Rabadon's Deathcap, a Bard, and a Jax.",
+      "locales": {
+        "ko": "신속타격대 왕관",
+        "ja": "早業のクラウン",
+        "zh-tw": "迅捷先鋒之冠",
+        "th": "Swiftstriker Crown",
+        "pt-br": "Coroa de Acelerado",
+        "es": "Corona de Atacante Veloz"
+      }
+    },
+    "DA_19_TrueDamageCirclet": {
+      "name": "Vòng Tròn True Damage",
+      "nameEn": "True Damage Circlet",
+      "desc": "Nhận 1 Ấn True Damage, 1 Đai Khổng Lồ, 1 Ekko và 1 Qiyana.",
+      "descEn": "Gain a True Damage Emblem, a Giant's Belt, an Ekko, and a Qiyana.",
+      "locales": {
+        "ko": "True Damage 머리띠",
+        "ja": "True Damageのサークレット",
+        "zh-tw": "True Damage之環",
+        "th": "True Damage Circlet",
+        "pt-br": "Tiara do True Damage",
+        "es": "Diadema de True Damage"
+      }
+    },
+    "DA_19_VirtuososCirclet": {
+      "name": "Vòng Tròn Cổ Điển",
+      "nameEn": "Classical Circlet",
+      "desc": "Nhận 1 Ấn Cổ Điển, 1 Nước Mắt Nữ Thần và 1 Renata 2 sao.",
+      "descEn": "Gain a Classical Emblem, a Tear Of The Goddess, and a 2-star Renata.",
+      "locales": {
+        "ko": "클래식 머리띠",
+        "ja": "クラシックのサークレット",
+        "zh-tw": "古典樂之環",
+        "th": "Classical Circlet",
+        "pt-br": "Tiara de Música Clássica",
+        "es": "Diadema de Sinfonía"
       }
     },
     "DA_VIPAccess": {
@@ -337,22 +869,22 @@
     {
       "apiName": "DA_BundleOShroomsSilver",
       "nameEn": "Bundle o' Shrooms",
-      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
+      "reason": "not in Data Dragon 16.24.1 (by code or by name) nor the PBE 19.1.0 client tables"
     },
     {
       "apiName": "DA_GainGoldPlus",
       "nameEn": "Gain 28 Gold",
-      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
+      "reason": "not in Data Dragon 16.24.1 (by code or by name) nor the PBE 19.1.0 client tables"
     },
     {
       "apiName": "DA_FamilyHeirlooms",
       "nameEn": "Family Heirlooms",
-      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
+      "reason": "not in Data Dragon 16.24.1 (by code or by name) nor the PBE 19.1.0 client tables"
     },
     {
       "apiName": "DA_PartnersUnited_III",
       "nameEn": "Partners United III",
-      "reason": "not in Data Dragon 16.23.1 (by code or by name) nor the PBE 19.1.0 client tables"
+      "reason": "not in Data Dragon 16.24.1 (by code or by name) nor the PBE 19.1.0 client tables"
     }
   ]
 }

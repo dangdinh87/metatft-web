@@ -321,7 +321,7 @@
   },
   "DA_Heartsteel19": {
    "name": "Heartsteel",
-   "desc": "สมาชิก Heartsteel มอบโบนัสให้กับทีม และสามารถเลือกสมาชิกโปรดเพื่อเสริมพลังสกิลของพวกเขาที่จุดเปลี่ยน (3) และได้เลือกเมนอีกคนที่จุดเปลี่ยน (5)\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 120% of active Heartsteel bonuses."
+   "desc": "สมาชิก Heartsteel มอบโบนัสให้กับทีม และสามารถเลือกสมาชิกโปรดเพื่อเสริมพลังสกิลของพวกเขาที่จุดเปลี่ยน (3) และได้เลือกเมนอีกคนที่จุดเปลี่ยน (5)\n\n(1) Heartsteel members grant your team bonuses.\n(3) Choose a Bias, empowering their Ability.\n(5) Choose a 2nd Bias.\n(7) Heartsteel champions gain an additional 140% of active Heartsteel bonuses."
   },
   "DA_Heavenscale19": {
    "name": "Gu Feng",
@@ -357,7 +357,7 @@
   },
   "DA_Nunu19_UniqueTrait": {
    "name": "Disco",
-   "desc": "ทีมของคุณฮีลพลังชีวิตแบบต่อเนื่อง และหาก Nunu & Willump ร่ายสกิลครบจำนวนที่กำหนด เขาจะเข้าสู่ช่วงเวลา Disco และมอบความเร็วโจมตีให้กับทั้งทีม\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 6 times, granting your team 125% Attack Speed."
+   "desc": "ทีมของคุณฮีลพลังชีวิตแบบต่อเนื่อง และหาก Nunu & Willump ร่ายสกิลครบจำนวนที่กำหนด เขาจะเข้าสู่ช่วงเวลา Disco และมอบความเร็วโจมตีให้กับทั้งทีม\n\n(1) Your team heals for 0.8% max Health per second.\n\nEnter Disco Fever after casting 5 times, granting your team 125% Attack Speed."
   },
   "DA_OceanSong19": {
    "name": "Beach Pop",
@@ -392,7 +392,7 @@
   },
   "DA_Virtuosos19": {
    "name": "Classical",
-   "desc": "แชมเปี้ยน Classical ทำให้ศัตรูหลงใหลด้วยวิธีที่แตกต่างกันและได้รับการคูณความเสียหายเพิ่มเติม ซึ่งเพิ่มขึ้นเรื่อย ๆ ตามจำนวนศัตรูที่หลงใหล\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 10%\n(6) (Damage Amp) 35%; the Captivated have a 15% chance to join your bench on death."
+   "desc": "แชมเปี้ยน Classical ทำให้ศัตรูหลงใหลด้วยวิธีที่แตกต่างกันและได้รับการคูณความเสียหายเพิ่มเติม ซึ่งเพิ่มขึ้นเรื่อย ๆ ตามจำนวนศัตรูที่หลงใหล\n\n(2) (Damage Amp) 8%; the Captivated deal 10% reduced damage.\n(4) (Damage Amp) 20%; the Captivated throw roses on death, healing a Classical champion for (Health) 8%\n(6) (Damage Amp) 38%; the Captivated have a 15% chance to join your bench on death."
   },
   "DA_Zeri19_UniqueTrait": {
    "name": "Goth",
@@ -1003,7 +1003,7 @@
    "name": "Epoch"
   },
   "DA_EpochPlus": {
-   "name": "Epoch"
+   "name": "Epoch+"
   },
   "DA_ExclusiveCustomization": {
    "name": "Exclusive Customization"
@@ -1397,6 +1397,99 @@
   },
   "DA_DangerousDuetIII": {
    "name": "Strange Duet III"
+  },
+  "DA_18_FOURcing": {
+   "name": "FOURcing"
+  },
+  "DA_19_AimHigh": {
+   "name": "Aim High"
+  },
+  "DA_Augment19_Heartsteel_SmallSquad": {
+   "name": "Small Squad"
+  },
+  "DA_Jazz19_DigOnThis": {
+   "name": "Dig on This"
+  },
+  "DA_Pentakill19_GatheringStorm": {
+   "name": "Gathering Storm"
+  },
+  "DA_RanduinsOmenAugment": {
+   "name": "Randuin's Omen"
+  },
+  "DA_SubmitToThePit": {
+   "name": "Submit to the Pit"
+  },
+  "DA_Swiftstriker19_DeathByAThousandCuts": {
+   "name": "Death by a Thousand Cuts"
+  },
+  "DA_19_JazzCirclet": {
+   "name": "Jazz Circlet"
+  },
+  "DA_19_KDAPrismaticTourPlus": {
+   "name": "K/DA Prismatic Tour+"
+  },
+  "DA_19_PentakillPrismaticTourPlus": {
+   "name": "Pentakill Prismatic Tour+"
+  },
+  "DA_19_PyramidScheme": {
+   "name": "Pyramid Scheme"
+  },
+  "DA_19_RenegadeCrown": {
+   "name": "Renegade Crown"
+  },
+  "DA_19_SwiftstrikerCirclet": {
+   "name": "Swiftstriker Circlet"
+  },
+  "DA_MadScience": {
+   "name": "Mad Science"
+  },
+  "DA_19_ArcanistCirclet": {
+   "name": "Arcanist Circlet"
+  },
+  "DA_19_ArcanistCrown": {
+   "name": "Arcanist Crown"
+  },
+  "DA_19_HeartsteelCirclet": {
+   "name": "Heartsteel Circlet"
+  },
+  "DA_19_HeartsteelCrown": {
+   "name": "Heartsteel Crown"
+  },
+  "DA_19_HitmakerCirclet": {
+   "name": "Hitmaker Circlet"
+  },
+  "DA_19_HitmakerCrown": {
+   "name": "Hitmaker Crown"
+  },
+  "DA_19_IllBeatsCrown": {
+   "name": "Illbeats Crown"
+  },
+  "DA_19_IonicSparkCrown": {
+   "name": "Ionic Spark Crown"
+  },
+  "DA_19_JazzCrown": {
+   "name": "Jazz Crown"
+  },
+  "DA_19_KDACrown": {
+   "name": "K/DA Crown"
+  },
+  "DA_19_OceanSongCirclet": {
+   "name": "Beach Pop Circlet"
+  },
+  "DA_19_OceanSongCrown": {
+   "name": "Beach Pop Crown"
+  },
+  "DA_19_PentakillCirclet": {
+   "name": "Pentakill Circlet"
+  },
+  "DA_19_SwiftstrikerCrown": {
+   "name": "Swiftstriker Crown"
+  },
+  "DA_19_TrueDamageCirclet": {
+   "name": "True Damage Circlet"
+  },
+  "DA_19_VirtuososCirclet": {
+   "name": "Classical Circlet"
   }
  }
 }

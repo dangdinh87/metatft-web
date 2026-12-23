@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import dataset from '../src/data/tft-set19.json';
 import midpatch from './data/set19-midpatch-corrections.json';
+import patch192 from './data/set19-patch-19-2-corrections.json';
 import placeholders from './data/set19-placeholder-fixes.json';
 import riot from './data/set19-riot-ddragon-corrections.json';
 import { applySet19AugmentAliases, applySet19TextCorrections, applySet19TextCorrectionsToLocale } from './lib/set19-text-corrections.mjs';
@@ -29,25 +30,38 @@ const field = (e: Entity, path: string) => path.split('.').reduce<unknown>((o, k
 const texts = (e: Entity) => [e.name, e.nameEn, e.desc, e.descEn, e.ability?.desc, e.ability?.descEn].filter((s): s is string => typeof s === 'string');
 const allEntities = () => Object.values(collections).flat();
 
-test('every 19.1 mid-patch change is traceable to the Riot patch notes', () => {
-  assert.match(midpatch.sourceUrl, /^https:\/\/teamfighttactics\.leagueoflegends\.com\/en-us\/news\/game-updates\/teamfight-tactics-patch-19-1\/$/);
-  for (const change of midpatch.changes as Change[]) {
-    assert.ok(change.riot?.length, `${change.apiName} quotes Riot's line`);
-    assert.ok(change.text?.length || change.stats, `${change.apiName} changes something`);
+const RIOT_NOTES = /^https:\/\/teamfighttactics\.leagueoflegends\.com\/en-us\/news\/game-updates\/teamfight-tactics-patch-19-[12]\/$/;
+// Oldest first, as scripts/lib/set19-text-corrections.mjs applies them
+const patches = [midpatch, patch192] as unknown as { sourceUrl: string; changes: Change[] }[];
+
+test('every 19.1 mid-patch and 19.2 change is traceable to the Riot patch notes', () => {
+  for (const doc of patches) {
+    assert.match(doc.sourceUrl, RIOT_NOTES);
+    for (const change of doc.changes) {
+      assert.ok(change.riot?.length, `${change.apiName} quotes Riot's line`);
+      assert.ok(change.text?.length || change.stats, `${change.apiName} changes something`);
+    }
   }
 });
 
-test('the dataset carries Riot\'s current numbers (2/12 and 8/12 mid-patches)', () => {
-  for (const change of midpatch.changes as Change[]) {
+test('the dataset carries Riot\'s current numbers (19.1 mid-patches, then 19.2)', () => {
+  const all = patches.flatMap((doc) => doc.changes);
+  all.forEach((change, i) => {
     const entity = find(change.kind, change.apiName);
     assert.ok(entity, `${change.kind} ${change.apiName} exists`);
+    // A number an entry set may be changed again by a later one, which is then the one the dataset must show
+    const later = all.slice(i + 1).filter((c) => c.kind === change.kind && c.apiName === change.apiName);
     for (const edit of change.text ?? []) {
       const value = field(entity, edit.field);
-      assert.ok(value.includes(edit.to), `${change.apiName} ${edit.field} has "${edit.to}"`);
+      const again = later.some((c) => (c.text ?? []).some((e) => e.field === edit.field && value.includes(e.to)));
+      assert.ok(value.includes(edit.to) || again, `${change.apiName} ${edit.field} has "${edit.to}"`);
       if (!edit.to.includes(edit.from)) assert.ok(!value.includes(edit.from), `${change.apiName} ${edit.field} lost "${edit.from}"`);
     }
-    for (const [k, v] of Object.entries(change.stats?.to ?? {})) assert.equal(entity.stats?.[k], v, `${change.apiName} ${k}`);
-  }
+    for (const [k, v] of Object.entries(change.stats?.to ?? {})) {
+      if (later.some((c) => c.stats && k in c.stats.to)) continue;
+      assert.equal(entity.stats?.[k], v, `${change.apiName} ${k}`);
+    }
+  });
   // Spot checks against the audit (Riot's numbers, not the PBE ones)
   assert.match(field(find('champion', 'DA_Yone19')!, 'ability.descEn'), /235\/350\/1500/);
   assert.match(field(find('champion', 'DA_Vayne19')!, 'ability.descEn'), /40% Durability/);
@@ -61,7 +75,7 @@ test('the dataset carries Riot\'s current numbers (2/12 and 8/12 mid-patches)', 
 test('re-applying every reviewed correction to the committed dataset changes nothing', () => {
   const copy = structuredClone(dataset);
   const aliases = applySet19AugmentAliases(copy, riot);
-  const counts = applySet19TextCorrections(copy, [midpatch, placeholders]);
+  const counts = applySet19TextCorrections(copy, [midpatch, patch192, placeholders]);
   assert.deepEqual(aliases, { renamed: 0, dropped: 0 });
   assert.equal(counts.text, 0);
   assert.equal(counts.stats, 0);
