@@ -7,32 +7,37 @@
  */
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
-import type { LevelBoardStat } from '../../lib/clustering/level-boards';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { champById } from '../../data/gameData';
 import { compNamedUnits, placeVariant } from './comp-detail-data';
-import { observedLevels } from './level-tab-stats';
+import { observedLevels, openingLevel } from './level-tab-stats';
 
 /** Highest level (and most units) a reroll comp opens on */
 export const REROLL_OPEN_MAX = 8;
 
 const opensLow = (comp: MetaComp) => rollLevelOfPlaystyle(comp.playstyle) !== null && !comp.offbeat;
 
-/** The level tab a comp opens on: where most games end, capped for reroll comps. Undefined without level data. */
+/**
+ * The level tab a comp opens on: where most games end, capped for reroll comps; a level that has the comp's own board
+ * goes first (openingLevel). Undefined without level data.
+ */
 export function defaultLevelOf(comp: MetaComp): number | undefined {
   const levels = observedLevels(comp.levelBoards);
   const low = opensLow(comp) ? levels.filter((l) => l.level >= 7 && l.level <= REROLL_OPEN_MAX) : [];
-  const byShare = (a: LevelBoardStat, b: LevelBoardStat) => b.share - a.share || a.level - b.level;
-  return [...(low.length > 0 ? low : levels)].sort(byShare)[0]?.level;
+  return openingLevel(low.length > 0 ? low : levels, comp.units);
 }
 
-/** Units of the row. A reroll comp whose main board is a level-9 one shows the lineup of its level 7–8 tab instead. */
+/**
+ * Units of the row. The comp's main board is already a board players had (real-board.ts); a reroll comp shows the
+ * lineup of its level 7–8 tab, so the row and the first board under it are the same one.
+ */
 export function defaultBoardUnits(comp: MetaComp): BoardUnit[] {
-  if (!opensLow(comp) || comp.units.length <= REROLL_OPEN_MAX) return comp.units;
+  if (!opensLow(comp)) return comp.units;
   const level = defaultLevelOf(comp);
   const stat = level !== undefined && level <= REROLL_OPEN_MAX ? comp.levelBoards?.find((l) => l.level === level) : undefined;
   const lineup = stat ? sameCompVariants(stat.variants, compNamedUnits(comp))[0] : undefined;
   if (lineup && lineup.units.length <= REROLL_OPEN_MAX) return placeVariant(comp, lineup);
+  if (comp.units.length <= REROLL_OPEN_MAX) return comp.units;
 
   // No real board to show: the main board without its last additions (no 3★, no items, least played, dearest)
   const named = new Set(compNamedUnits(comp));

@@ -11,7 +11,7 @@ import {
 } from '../../data/gameData';
 import { boardCarryIds, getArchetypeSignatures, matchArchetype, MATCH_THRESHOLD } from './archetype-signature-match';
 import { tierFromAvgPlace } from '../stats/place-tier';
-import { buildObservedLineup, fullBuildsOnly, keepItemHolders, medianBoardSize, observedUnitItems, type ObservedUnitStats } from './observed-lineup';
+import { buildObservedLineup, fullBuildsOnly, keepItemHolders, medianBoardSize, observedUnitItems, observedUnitStars, type ObservedUnitStats } from './observed-lineup';
 import { observedPlaystyle, SLOW_ROLL_BY_COST } from './observed-playstyle';
 import { computeLobbySignals } from './lobby-signals';
 import { computeLevelBoards, dropForeignLevelLineups, type LevelBoardStat } from './level-boards';
@@ -114,6 +114,8 @@ import { readCompDetailTotals } from '../stats/comp-day-details';
 import { detailBlocksFromTotals, DETAIL_MIN_BOARDS, type DetailBlocks } from './comp-detail-blocks';
 import { GLOBAL_POOL_MAX_AGE_MS, globalDetailPool, pooledDetailFor } from './global-detail-pool';
 import { alignLineupWithPresence } from './lineup-presence-align';
+import { pickOpenTabBoard, pickRealBoard, sameUnits, toBoard } from './real-board';
+import { namesAbsentUnit } from './stale-seed-identity';
 import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
 import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
@@ -884,6 +886,35 @@ function computeClusterMetricsForBoards(
     representativeUnits = keepItemHolders(discovered, discoveredStats, namedUnits, capEveryHolder ? 0 : gamesSampled);
   }
 
+  // Thin samples would show one or two boards as "the" level-8 board: only with a reliable sample
+  const levelBoards =
+    gamesSampled >= MIN_RELIABLE_GAMES
+      ? computeLevelBoards(boards, namedUnits, new Set(representativeUnits.map((u) => u.champId)))
+      : [];
+  // The shown lineup is the comp's most played real board, whole (real-board.ts); stars, items and hexes stay the
+  // ones read off every board of the comp. Before the core / flex shares: those are counted around its carry.
+  const heroUnits = capEveryHolder ? namedUnits : [];
+  const realBoard = pickRealBoard(levelBoards, namedUnits, heroUnits) ?? pickOpenTabBoard(levelBoards, namedUnits, heroUnits);
+  if (realBoard && !sameUnits(representativeUnits, realBoard.units)) {
+    const stats = new Map<string, ObservedUnitStats>();
+    for (const id of realBoard.units) {
+      const rec = unitApps.get(id);
+      if (rec) stats.set(id, observedStats(rec));
+    }
+    const board = toBoard<BoardUnit>(representativeUnits, realBoard.units, (champId, spot) => ({ champId, ...spot, stars: 2, items: [] }));
+    representativeUnits = keepLoneUnitsApart(
+      keepItemHolders(
+        board.map((u) => {
+          const st = stats.get(u.champId);
+          return st ? { ...u, stars: observedUnitStars(st), items: observedUnitItems(st) } : u;
+        }),
+        stats,
+        namedUnits,
+        capEveryHolder ? 0 : gamesSampled
+      )
+    );
+  }
+
   return {
     gamesSampled,
     avgPlace,
@@ -896,11 +927,7 @@ function computeClusterMetricsForBoards(
     emblemUse,
     starRates,
     representativeUnits,
-    // Thin samples would show one or two boards as "the" level-8 board: only with a reliable sample
-    levelBoards:
-      gamesSampled >= MIN_RELIABLE_GAMES
-        ? computeLevelBoards(boards, namedUnits, new Set(representativeUnits.map((u) => u.champId)))
-        : [],
+    levelBoards,
   };
 }
 
@@ -1795,7 +1822,8 @@ export function finishTierListReadPass(
     rules.samePresence
   );
   // A name that carried a second champion only to tell variants apart gets the plain name back
-  const comps = merged === input ? input : disambiguateCompNames(merged);
+  // (and so does a stored row named after a champion its real board does not field: stale-seed-identity.ts)
+  const comps = merged === input && !input.some((c) => !c.curated && namesAbsentUnit(c)) ? input : disambiguateCompNames(merged);
   // Letters come from our own numbers only: no nudge toward the other sites' tiers (owner 14/12/2026: the list
   // sorted by avg place showed A above S+ and B above S because the nudge moved letters off the numbers)
   const nudged = capRareTopTiers(comps, rules.rareMinPick);

@@ -28,6 +28,8 @@ import {
   type LevelStepTemplate,
 } from '../../lib/comp-guide-facts';
 import type { LevelBoardVariant } from '../../lib/clustering/level-boards';
+import { UNIT_MIN_BOARDS } from '../../lib/clustering/comp-signals';
+import { sameUnits } from '../../lib/clustering/real-board';
 
 /** Drawer / full-screen comp view data: level timings, item holders, level-up add-ons. */
 
@@ -312,9 +314,13 @@ export function splitCoreFlexUnits(
 export function placeVariant(comp: MetaComp, v: LevelBoardVariant): BoardUnit[] {
   const board: BoardUnit[] = [];
   const extra: Array<{ champId: string; stars: 1 | 2 | 3 }> = [];
+  // Stars of a lineup seen on a handful of boards are chance (Qiyana Cấp 9: Ekko 3★ on 14 boards, 2★ on 66% of the
+  // comp's): the comp's own stars then. Same on the tab that is the row's own lineup: one lineup, one set of stars
+  // (owner 23/12/2026: "sao list trên và dưới khác nhau?").
+  const ownStars = v.games < UNIT_MIN_BOARDS || sameUnits(comp.units, v.units);
   v.units.forEach((champId, i) => {
     const own = comp.units.find((u) => u.champId === champId);
-    if (own) board.push({ ...own, stars: v.stars[i] ?? own.stars });
+    if (own) board.push({ ...own, stars: ownStars ? own.stars : v.stars[i] ?? own.stars });
     else extra.push({ champId, stars: v.stars[i] ?? 2 });
   });
   for (const e of extra) {
