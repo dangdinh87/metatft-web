@@ -280,7 +280,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                       {r.label}
                     </div>
                   )}
-                  <div className="flex flex-wrap gap-1 max-sm:gap-x-0.5 max-[374px]:gap-x-px max-[374px]:-mr-2">
+                  <div className="flex flex-wrap gap-1">
                     {r.units.map((u, i) => (
                       // Keyed by unit: a unit kept from the previous row stays put, a new one slides in
                       <motion.span

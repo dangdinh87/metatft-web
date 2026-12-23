@@ -205,8 +205,9 @@ export const ChampPortrait: React.FC<ChampPortraitProps> = ({
       {/* Normal-flow h-3 star row: floating crisp stars with zero pill box and zero top clipping */}
       {stars >= starsFrom ? (
         <div
-          // xxs (phone comp rows): a 10px "★★★" was 41px, wider than the 30px portrait, and pushed the lineup off the card
-          className={`h-3 flex items-center justify-center ${size === 'xxs' ? 'text-[8px] tracking-normal' : 'text-[10px] tracking-[1px]'} leading-none font-bold whitespace-nowrap pointer-events-none ${
+          // xxs/xs: a 10px "★★★" is 41px, wider than the 30/36px portrait: it pushed the lineup off the card and knocked
+          // the columns of stacked rows out of line (owner 23/12/2026 "sao to")
+          className={`h-3 flex items-center justify-center ${size === 'xxs' || size === 'xs' ? 'text-[8px] tracking-normal' : 'text-[10px] tracking-[1px]'} leading-none font-bold whitespace-nowrap pointer-events-none ${
             stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'
           }`}
           style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 2px #000' }}
