@@ -21,12 +21,12 @@ export const HomeWhySection: React.FC = () => {
             <img
               src={p.image}
               alt=""
-              width={250}
-              height={250}
+              width={512}
+              height={512}
               loading="lazy"
               decoding="async"
               draggable={false}
-              className="h-20 w-20 shrink-0 select-none object-contain sm:h-28 sm:w-28"
+              className="h-24 w-24 shrink-0 select-none object-contain sm:h-36 sm:w-36"
             />
             <div className="min-w-0 sm:mt-3">
               <h3 className="text-[15px] font-semibold leading-snug text-[#F3F4F6] sm:text-[16px]">{p.title}</h3>
