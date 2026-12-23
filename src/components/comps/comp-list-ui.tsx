@@ -53,7 +53,7 @@ export const TierMoveIcon: React.FC<{ move: 'up' | 'down' }> = ({ move }) => {
   const label = up ? tx('Tier up since yesterday', 'Lên bậc so với hôm qua') : tx('Tier down since yesterday', 'Xuống bậc so với hôm qua');
   return (
     <HintTooltip label={label}>
-      <span role="img" aria-label={label} className="inline-flex align-[-2px] ml-1">
+      <span role="img" aria-label={label} className="inline-flex align-[-2px] ml-0.5">
         <svg
           viewBox="0 0 24 24"
           aria-hidden="true"

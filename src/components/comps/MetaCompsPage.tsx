@@ -110,8 +110,6 @@ import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../lib/ui/list-flip';
-import { patchUpdateCopy, usePatchUpdate } from '../articles/use-latest-patch-update';
-import { onInAppClick, useArticleHref } from '../articles/article-ui';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 import { foldSearch } from '../../lib/search/fold-search';
 import { TftSearchInput } from '../primitives/TftSearchInput';
@@ -972,10 +970,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const rankFilterDisabled =
     syncStatus !== null && !hasRankedSample && (rankFilter === 'AUTO' || rankFilter === 'ALL');
   const patchNumber = (syncStatus?.patchLabel || tftData.patchLabel || '').match(/\d+\.\d+/)?.[0] ?? null;
-  // Newest patch / mid-patch the reader has not opened yet: a link on the patch line (Định 09/12/2026)
-  const { update: patchUpdate, unread: patchUpdateUnread } = usePatchUpdate();
-  const midPatchFresh = patchUpdateUnread && patchUpdate !== null;
-  const articleHref = useArticleHref();
+  // The "Riot chỉnh cân bằng …: xem thay đổi" link on the patch line was removed (owner 23/12/2026: "bỏ dòng"); the
+  // header's Tin Tức "Mới" chip still points at the newest patch / mid-patch notes
   // Bài dị live for the patch they were added on; a newer live patch hides them
   const currentOffbeat = useMemo(() => OFFBEAT_COMPS.filter((c) => isOffbeatCurrent(c, patchNumber)), [patchNumber]);
 
@@ -1548,7 +1544,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
 
         {/* Patch + freshness: only for the live set (PBE / archive say their own thing in the header);
             hidden when neither is known. Never a match count; servers and ranks are not spelled out. */}
-        {ACTIVE_SET.status === 'live' && (patchNumber || updatedLabel || midPatchFresh) && (
+        {ACTIVE_SET.status === 'live' && (patchNumber || updatedLabel) && (
           <p className="text-[12px] text-[#848B98]">
             {patchNumber && (
               <>
@@ -1575,18 +1571,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                     </button>
                   </>
                 )}
-              </>
-            )}
-            {midPatchFresh && patchUpdate && (
-              <>
-                {patchNumber || updatedLabel ? ' · ' : ''}
-                <a
-                  href={`${articleHref(patchUpdate.slug)}${patchUpdate.anchor ? `#${patchUpdate.anchor}` : ''}`}
-                  onClick={onInAppClick}
-                  className="font-semibold text-[#F5A623] hover:text-[#F5D388] underline-offset-2 hover:underline"
-                >
-                  {patchUpdateCopy(patchUpdate, locale).link}
-                </a>
               </>
             )}
           </p>
@@ -1941,7 +1925,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="min-w-0 flex-1">
-            {/* Full name: wraps to a second line instead of cutting off ("…Cổ Phong Xa...") */}
             {/* Hover the name (mouse): when to play + core items, without opening the row */}
             {/* Hero Augment: its icon right after the name (owner 16/12/2026: "to hơn chút và sau tên comp"), outside
                 the name's hover peek so the two hovers don't fight; the same icon sits on the hero unit's portrait */}
@@ -1950,9 +1933,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 <h2 className="min-w-0 text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">{localized.name}</h2>
               ) : (
                 <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
-                  <h2 className="text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">
-                    {localized.name}
-                    {comp.tierMove && <TierMoveIcon move={comp.tierMove} />}
+                  {/* One line, never wrapped (owner 23/12/2026: "ko được xuống dòng mà"): a name too long for the column ends
+                      in "…", the tier arrow stays right after it */}
+                  <h2 className="flex min-w-0 items-center text-[14px] font-semibold text-[#F3F4F6] leading-snug">
+                    <span className="min-w-0 truncate" title={localized.name}>{localized.name}</span>
+                    {comp.tierMove && (
+                      <span className="shrink-0">
+                        <TierMoveIcon move={comp.tierMove} />
+                      </span>
+                    )}
                   </h2>
                 </CompPeekTrigger>
               )}
