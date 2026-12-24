@@ -17,7 +17,9 @@ export const SITE_ENTITY_NAME = 'MetaTFT.cc';
  */
 // The "cc" spellings people type (GSC 06–12/12: "meta tft.cc" 59 impressions at ~6, "metatft cc" 11 at ~3) so
 // Google ties them to this site (13/12/2026: "meta tft.cc" had dropped off page one) — still never bare "MetaTFT"
-export const SITE_ALTERNATE_NAMES: readonly string[] = ['metatft.cc', 'metatft cc', 'Meta TFT CC', 'Meta TFT.cc', 'Meta ĐTCL'];
+// Never the bare domain in lowercase: Google reads "metatft.cc" in alternateName as "showing the domain is fine" (its
+// site-names doc); results showed "metatft.cc" instead of the name MetaTFT.cc (owner 24/12/2026)
+export const SITE_ALTERNATE_NAMES: readonly string[] = ['metatft cc', 'Meta TFT CC', 'Meta TFT.cc', 'Meta ĐTCL'];
 
 /** Organization.disambiguatingDescription: what this site is, and what it is not. */
 export const SITE_DISAMBIGUATION: Record<'vi' | 'en', string> = {

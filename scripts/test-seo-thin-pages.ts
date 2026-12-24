@@ -377,6 +377,8 @@ test('home carries the "Vì sao nên xem đội hình" points the page shows, in
 test('the site does not claim metatft.com names as its own', async () => {
   const { SITE_ALTERNATE_NAMES } = await import('../src/lib/seo/site-config');
   for (const n of SITE_ALTERNATE_NAMES) assert.doesNotMatch(n, /^meta ?tft$/i);
+  // The lowercase domain there tells Google to show the domain instead of the site name
+  for (const n of SITE_ALTERNATE_NAMES) assert.notEqual(n, 'metatft.cc');
 });
 
 test('English player pages print the rank in English', () => {
