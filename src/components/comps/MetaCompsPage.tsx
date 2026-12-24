@@ -1490,21 +1490,23 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           {/* sm+: the filters inline. Phones (<sm): one "Bộ lọc" button + the search box; the filters and the sort
               open in a bottom sheet (owner 22/12/2026, after the wrapped rows read "lồi lõm" and a 2-column grid "gê") */}
           <div className="hidden sm:contents">
-            <span className="inline-flex text-[#8B919C] shrink-0" aria-hidden>
-              <FilterIcon className="w-4 h-4" />
-            </span>
+            {/* No leading funnel: every trigger names its filter, the glyph only took room (owner 24/12/2026: "dài quá") */}
             {renderFilters(false)}
             {/* Clear the comp filters in one click, at the end of the filters it clears; only while one is on (owner
                 24/12/2026: "có action xóa hết filter"). Phones have the sheet's "Đặt lại". The search box keeps its own × */}
+            {/* An × with its name in the tooltip, like the clear × on the Tộc/Hệ and item triggers: the worded button
+                pushed the row onto a second line (owner 24/12/2026: "dài quá làm xuống dòng") */}
             {sheetFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={resetSheetFilters}
-                className="shrink-0 inline-flex items-center gap-1 h-8 px-2 rounded-[8px] text-[12px] text-[#9AA1AD] hover:text-white hover:bg-white/[0.05] cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50 transition-colors duration-150"
-              >
-                <CloseIcon className="w-3.5 h-3.5" />
-                {tx('Reset filters', 'Đặt lại bộ lọc')}
-              </button>
+              <HintTooltip label={tx('Reset filters', 'Đặt lại bộ lọc')}>
+                <button
+                  type="button"
+                  aria-label={tx('Reset filters', 'Đặt lại bộ lọc')}
+                  onClick={resetSheetFilters}
+                  className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-[8px] text-[#9AA1AD] hover:text-white hover:bg-white/[0.05] cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50 transition-colors duration-150"
+                >
+                  <CloseIcon className="w-4 h-4" />
+                </button>
+              </HintTooltip>
             )}
           </div>
 
@@ -1513,8 +1515,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               (picked trait crests, "trait fit" sort) narrows the search instead of dropping this group a line.
               The explicit min width is what the line break reads: left to its content, the search field's own
               ~150px counted, and a 1-pixel-wider font dropped the group a line at 1254px (owner 15/12/2026).
-              310 = sort trigger (~150) + direction (32) + search at its 110 floor + gaps. */}
-          <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0 sm:min-w-[310px]">
+              296 = sort trigger (~150) + direction (32) + search at its 96 floor + gaps (310 / 110 left the empty row at
+              1024px 5px short of one line, owner 24/12/2026: "dài quá làm xuống dòng"). */}
+          <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:basis-0 sm:min-w-[296px]">
             <button
               type="button"
               onClick={() => setFilterSheetOpen(true)}
@@ -1555,7 +1558,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               onPickTrait={(id) => {
                 if (!traitFilter.includes(id)) changeTraitFilter([...traitFilter, id]);
               }}
-              className="flex-1 min-w-[110px] sm:max-w-[240px]"
+              className="flex-1 min-w-[96px] sm:max-w-[240px]"
             />
           </div>
         </div>
