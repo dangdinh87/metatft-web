@@ -8,7 +8,8 @@ import type { TftSelectOption } from '../primitives/TftSelect';
 import { FastGlyph, RerollGlyph } from './comp-badges';
 import { augmentById, itemById } from '../../data/gameData';
 import { TftSpatulaIcon } from '../common/TftIcons';
-import { CheckCircleIcon, GridIcon } from '../common/ui-icons';
+import { CheckCircleIcon } from '../common/ui-icons';
+import { ContentIcon } from '../database/collection-ui';
 
 export type ArchetypeFilter = 'ALL' | 'FAST' | 'REROLL' | 'HERO' | 'EMBLEM' | 'EASY' | 'OFFBEAT';
 
@@ -29,8 +30,9 @@ function HeroAugmentIcon() {
 }
 
 const ICONS: Record<ArchetypeFilter, ReactNode> = {
-  // 2x2 grid: everything
-  ALL: <GridIcon className="w-4 h-4 text-[#9CA3AF]" />,
+  // Everything: the header's crossed swords (ContentIcon, the game's own glyphs), not a generic 2x2 grid (owner
+  // 24/12/2026: "đổi icon này phù hợp hơn, giống ở header")
+  ALL: <ContentIcon kind="builder" className="w-4 h-4 text-[#9CA3AF]" />,
   // Same game icons as the comp-row badges (comp-badges.tsx), menu size
   FAST: <FastGlyph className="w-4 h-4 object-contain" />,
   REROLL: <RerollGlyph className="w-4 h-4 object-contain" />,

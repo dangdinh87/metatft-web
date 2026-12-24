@@ -20,6 +20,8 @@ import { normalizeSearch } from '../../lib/tft-aliases';
 import type { TftItem } from '../../types/tft';
 import { ChevronIcon, CloseIcon } from '../common/ui-icons';
 import { HintTooltip } from '../primitives/HintTooltip';
+import { ContentIcon } from '../database/collection-ui';
+import { FILTER_ACTIVE_TRIGGER, FILTER_ACTIVE_TRIGGER_OPEN } from '../primitives/filter-trigger-style';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { PANEL_EASE_OUT, useBigFilterPanel } from './use-big-filter-panel';
@@ -241,14 +243,18 @@ export function ItemMultiSelect({ value, onChange, usage, className = '' }: Item
           aria-label={tx('Items you have', 'Đồ đang có')}
           onClick={() => (open ? close() : openMenu())}
           className={`w-full h-8 pl-2 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
-            open ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
+            hasPicks
+              ? open ? FILTER_ACTIVE_TRIGGER_OPEN : FILTER_ACTIVE_TRIGGER
+              : open ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
           }`}
         >
-          <span className="inline-flex items-center gap-0.5">
+          {/* Nothing picked: the header's item glyph, not a B.F. Sword (read as a picked item; owner 24/12/2026) */}
+          {!hasPicks && <ContentIcon kind="item" className="size-4 text-[#9CA3AF]" />}
+          <span className="inline-flex items-center gap-0.5 empty:hidden">
             <AnimatePresence initial={false} mode="popLayout">
-              {(hasPicks ? picked.slice(0, 4) : [itemById.get('TFT_Item_BFSword')].filter((i): i is TftItem => Boolean(i))).map((it, i) => (
+              {picked.slice(0, 4).map((it, i) => (
                 <motion.span
-                  key={hasPicks ? `${it.apiName}-${i}` : 'hint'}
+                  key={`${it.apiName}-${i}`}
                   className="inline-flex"
                   initial={{ opacity: 0, scale: 0.3 }}
                   animate={{ opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 520, damping: 22 } }}
@@ -260,7 +266,12 @@ export function ItemMultiSelect({ value, onChange, usage, className = '' }: Item
             </AnimatePresence>
           </span>
           {!hasPicks && <span>{tx('Items you have', 'Đồ đang có')}</span>}
-          {picked.length > 4 && <span className="font-mono-num text-[13px] font-semibold text-[#F5A623]">+{picked.length - 4}</span>}
+          {/* The count, amber like the Tộc/Hệ trigger's: an item icon alone did not read as "this filter is on" */}
+          {hasPicks && (
+            <span className="font-mono-num text-[13px] font-semibold text-[#F5A623]">
+              {picked.length > 4 ? `+${picked.length - 4}` : picked.length}
+            </span>
+          )}
           <ChevronIcon
             className={`ml-auto w-3.5 h-3.5 shrink-0 text-[#9CA3AF] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${open ? 'rotate-180' : ''} ${
               hasPicks

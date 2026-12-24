@@ -8,6 +8,8 @@ import { normalizeSearch } from '../../lib/tft-aliases';
 import { ChevronIcon, CloseIcon } from '../common/ui-icons';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { TraitHexCrest } from '../primitives/TraitHexCrest';
+import { ContentIcon } from '../database/collection-ui';
+import { FILTER_ACTIVE_TRIGGER, FILTER_ACTIVE_TRIGGER_OPEN } from '../primitives/filter-trigger-style';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { isUniqueTrait, traitPlayCounts, type CompTraitProfile } from './comp-trait-filter';
@@ -127,12 +129,8 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage, classNa
   }
 
   const pickedTraits = value.map((id) => traitById.get(id)).filter((t): t is Trait => Boolean(t));
-  // Trigger crest: the picked traits, or the most played trait as a hint of what the button does
-  const hintTrait = useMemo(() => {
-    let best: Trait | undefined;
-    for (const t of traits) if (!best || (usage.get(t.apiName) ?? 0) > (usage.get(best.apiName) ?? 0)) best = t;
-    return best;
-  }, [traits, usage]);
+  // Trigger: the picked crests; with nothing picked the header's trait glyph (a random trait's crest read as a pick,
+  // owner 24/12/2026: "đổi icon này phù hợp hơn, giống ở header")
 
   const renderTile = (t: Trait) => {
     const isOn = selected.has(t.apiName);
@@ -192,21 +190,24 @@ export function TraitMultiSelect({ traits, value, onChange, pool, usage, classNa
         aria-label={tx('Traits', 'Tộc/Hệ')}
         onClick={() => (open ? closeMenu() : openMenu())}
         className={`w-full h-8 pl-2.5 pr-2 rounded-[8px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
-          open ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
+          pickedTraits.length > 0
+            ? open ? FILTER_ACTIVE_TRIGGER_OPEN : FILTER_ACTIVE_TRIGGER
+            : open ? 'bg-[#262A34] text-[#F3F4F6]' : 'bg-[#181B22] text-[#D1D5DB] hover:bg-[#1F222B]'
         }`}
       >
-        {/* Picked crests pop in / out; with nothing picked a single hint crest stands in */}
-        <span className="inline-flex items-center gap-0.5">
+        {pickedTraits.length === 0 && <ContentIcon kind="trait" className="size-4 text-[#9CA3AF]" />}
+        {/* Picked crests pop in / out */}
+        <span className="inline-flex items-center gap-0.5 empty:hidden">
           <AnimatePresence initial={false} mode="popLayout">
-            {(pickedTraits.length > 0 ? pickedTraits.slice(0, 3) : hintTrait ? [hintTrait] : []).map((t) => (
+            {pickedTraits.slice(0, 3).map((t) => (
               <motion.span
-                key={pickedTraits.length > 0 ? t.apiName : 'hint'}
+                key={t.apiName}
                 className="inline-flex"
                 initial={{ opacity: 0, scale: 0.3, rotate: -30 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0, transition: { type: 'spring', stiffness: 520, damping: 22 } }}
                 exit={{ opacity: 0, scale: 0.3, transition: { duration: 0.12 } }}
               >
-                <TraitHexCrest icon={t.icon} label={locName(t)} size={22} selected={pickedTraits.length > 0} />
+                <TraitHexCrest icon={t.icon} label={locName(t)} size={22} selected />
               </motion.span>
             ))}
           </AnimatePresence>

@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ButtonSpinner } from './loading-states';
+import { FILTER_ACTIVE_TRIGGER, FILTER_ACTIVE_TRIGGER_OPEN } from './filter-trigger-style';
 
 /**
  * Flat custom dropdown — replaces every native <select> in the app.
@@ -101,6 +102,8 @@ export interface TftSelectProps<T extends string = string> {
   align?: 'start' | 'end';
   ariaLabel?: string;
   disabled?: boolean;
+  /** A filter that is filtering (not on its "all" value): control fill + amber value (filter-trigger-style.ts) */
+  active?: boolean;
 }
 
 // Same Solar chevron as the rest of the site; turns smoothly while open
@@ -139,6 +142,7 @@ export function TftSelect<T extends string = string>({
   align = 'start',
   ariaLabel,
   disabled = false,
+  active = false,
 }: TftSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -322,7 +326,9 @@ export function TftSelect<T extends string = string>({
         onClick={() => (open ? closeMenu() : openMenu())}
         onKeyDown={onKeyDown}
         className={`touch-hit group inline-flex items-center ${heightClass} rounded-[8px] border border-transparent whitespace-nowrap shrink-0 cursor-pointer select-none outline-none transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed focus-ring-brand ${
-          open ? 'bg-[#262A34] text-white' : 'bg-[#181B22] text-[#E5E7EB] hover:bg-[#1F222B]'
+          active
+            ? open ? FILTER_ACTIVE_TRIGGER_OPEN : FILTER_ACTIVE_TRIGGER
+            : open ? 'bg-[#262A34] text-white' : 'bg-[#181B22] text-[#E5E7EB] hover:bg-[#1F222B]'
         } ${className}`}
       >
         {leadingIcon && <span className="shrink-0 text-[#9CA3AF] flex items-center">{leadingIcon}</span>}

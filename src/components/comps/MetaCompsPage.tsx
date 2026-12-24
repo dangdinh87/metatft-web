@@ -43,6 +43,7 @@ import { regionToUrlParam } from '../../types/tft';
 import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
+import { FILTER_ACTIVE_TRIGGER } from '../primitives/filter-trigger-style';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CompDetailTabs } from './comp-detail-tabs';
 import { byTop4Rate, byWinRate, headlinePool } from './comp-headline-picks';
@@ -1186,6 +1187,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       <TftSelect<ArchetypeFilter>
         ariaLabel={tx('Playstyle', 'Lối chơi')}
         prefix={tx('Playstyle', 'Lối chơi')}
+        active={archetype !== 'ALL'}
         value={archetype}
         onChange={changeArchetype}
         size="sm"
@@ -1505,9 +1507,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               onClick={() => setFilterSheetOpen(true)}
               aria-haspopup="dialog"
               aria-expanded={filterSheetOpen}
-              className="sm:hidden touch-hit shrink-0 inline-flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-[8px] bg-[#181B22] text-[12px] font-semibold text-[#E5E7EB] active:bg-[#262A34] cursor-pointer transition-colors"
+              className={`sm:hidden touch-hit shrink-0 inline-flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-[8px] text-[12px] font-semibold cursor-pointer transition-colors ${
+                sheetFilterCount > 0 ? FILTER_ACTIVE_TRIGGER : 'bg-[#181B22] text-[#E5E7EB] active:bg-[#262A34]'
+              }`}
             >
-              <FilterIcon className="w-4 h-4 text-[#9CA3AF]" />
+              <FilterIcon className={`w-4 h-4 ${sheetFilterCount > 0 ? 'text-[#F5A623]' : 'text-[#9CA3AF]'}`} />
               {tx('Filters', 'Bộ lọc')}
               {/* The count rolls (old one up and out, new one in from below), like the Tộc/Hệ trigger's count */}
               <span className="relative inline-flex overflow-hidden empty:hidden">
