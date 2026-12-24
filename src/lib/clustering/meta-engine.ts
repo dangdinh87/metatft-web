@@ -114,6 +114,7 @@ import { readCompDetailTotals } from '../stats/comp-day-details';
 import { detailBlocksFromTotals, DETAIL_MIN_BOARDS, type DetailBlocks } from './comp-detail-blocks';
 import { GLOBAL_POOL_MAX_AGE_MS, globalDetailPool, pooledDetailFor } from './global-detail-pool';
 import { alignLineupWithPresence } from './lineup-presence-align';
+import { carriesAtTwoStars } from './carry-star-floor';
 import { pickOpenTabBoard, pickRealBoard, sameUnits, toBoard } from './real-board';
 import { namesAbsentUnit } from './stale-seed-identity';
 import { readBalanceMidpatchDays } from '../stats/balance-midpatch-days';
@@ -1596,7 +1597,7 @@ export async function rebuildRegionAnalytics(
   }
 
   // Last step on the lineup, after the detail blocks: a unit on half the finished boards is on the main board
-  for (let i = 0; i < mergedComps.length; i++) mergedComps[i] = alignLineupWithPresence(mergedComps[i]);
+  for (let i = 0; i < mergedComps.length; i++) mergedComps[i] = carriesAtTwoStars(alignLineupWithPresence(mergedComps[i]));
 
   // Clusters behind each comp, stored so a free rank pick can re-read the same totals (applyRankSetHeadline)
   const clustersOf = new Map<string, string[]>();
@@ -1852,7 +1853,7 @@ export function finishTierListReadPass(
 export function prepareStoredComp(parsed: MetaComp): MetaComp | undefined {
   if (HIDDEN_COMP_IDS.has(parsed.id)) return undefined; // stored before the owner hid it
   const { nameEn, subtitleEn } = localizeCompEnglishFields(parsed);
-  const aligned = alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn }));
+  const aligned = carriesAtTwoStars(alignLineupWithPresence(withCuratedDefinition({ ...parsed, nameEn, subtitleEn })));
   // Payloads built before level-boards' own-lineup rule can list another comp's lineup under a level
   const levelBoards = dropForeignLevelLineups(aligned.levelBoards, aligned.units);
   return levelBoards === aligned.levelBoards ? aligned : { ...aligned, levelBoards };
