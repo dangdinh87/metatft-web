@@ -42,6 +42,7 @@ import {
   ITEM_SLOTS,
   traitCounts,
   type EmblemRules,
+  suitsEmblemDamage,
 } from './emblem-rules';
 import type {
   EmblemBoardUnit,
@@ -539,7 +540,8 @@ function rulePick(ctx: CompContext, plan: Plan, emblem: EmblemDefinition, exclud
   const legal = [...ctx.byId.values()].filter((unit) => unit.champId !== exclude && !isLateGameOnly(rules, unit.champId)
     && canTake(ctx, plan, unit.champId, emblem.id));
   if (emblem.ownEffect) {
-    const carry = ctx.carries.find((id) => legal.some((unit) => unit.champId === id));
+    // The first carry its bonus helps: an AP emblem (Pháp Sư) skips an AD carry (Aphelios) for an AP one (Alune)
+    const carry = ctx.carries.find((id) => legal.some((unit) => unit.champId === id) && suitsEmblemDamage(rules, id, emblem.id));
     if (carry) return carry;
   }
   const isCarry = (unit: BoardUnit) => Number(ctx.carries.includes(unit.champId));

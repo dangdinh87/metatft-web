@@ -18,6 +18,12 @@ export interface EmblemDefinition {
   descriptionEn?: string;
   /** The holder gets a bonus of its own beyond the trait (Ấn Đồ Tể's damage, Ấn Heartsteel's Bias…) */
   ownEffect: boolean;
+  /**
+   * Damage the trait's bonus scales: 'ap' when its text names Ability Power only (Pháp Sư), 'ad' when Attack Damage
+   * only (Hitmaker); undefined for anything else. A carry of the other damage type gains nothing from it (owner
+   * 24/12/2026: "aphe sát thương mà sao cầm ấn pháp sư … alune nên cầm hợp hơn")
+   */
+  damage?: 'ap' | 'ad';
 }
 
 /** Picker groups: one per shared component (Xẻng, Chảo), then the drop-only emblems */

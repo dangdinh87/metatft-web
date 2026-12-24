@@ -20,7 +20,7 @@ import {
   seedLineup,
   type Slot,
 } from './emblem-autobuild';
-import { activeBreakpoint, canonicalEmblemId, isEmblemItem, traitCounts, type EmblemRules } from './emblem-rules';
+import { activeBreakpoint, canonicalEmblemId, isEmblemItem, suitsEmblemDamage, traitCounts, type EmblemRules } from './emblem-rules';
 import type { EmblemTraitStep } from './types';
 
 export const AI_BUILD = {
@@ -243,13 +243,16 @@ export function repairAiComp(rules: EmblemRules, pool: readonly MetaComp[], pick
   if (slots.length < AI_BUILD.level) return null;
 
   const carries = named.filter((id) => slots.some((slot) => slot.champId === id));
-  let placed = placeCopies(rules, slots, picked, carries, wanted);
+  // The model's holder is a guess: an AP-only emblem never goes to an AD carry it named, nor the reverse (Pháp Sư on
+  // Aphelios, owner 24/12/2026); placeCopies then picks a holder the bonus helps and the build says 'holder-moved'
+  const wantedFit = new Map([...wanted].map(([emblemId, ids]) => [emblemId, ids.filter((id) => suitsEmblemDamage(rules, id, emblemId))]));
+  let placed = placeCopies(rules, slots, picked, carries, wantedFit);
   if (placed.copies.some((copy) => copy.effect === 'none')) {
     // One swap toward the dead copy's trait: a unit of it in for the cheapest unit that is no carry
-    const fixed = swapForDeadCopy(rules, evidence, slots, picked, carries, wanted, placed.copies);
+    const fixed = swapForDeadCopy(rules, evidence, slots, picked, carries, wantedFit, placed.copies);
     if (!fixed) return null;
     slots = fixed;
-    placed = placeCopies(rules, slots, picked, carries, wanted);
+    placed = placeCopies(rules, slots, picked, carries, wantedFit);
     repairs.add('unit-swapped');
   }
   if (placed.copies.some((copy) => !copy.holderId || copy.effect === 'none')) return null;

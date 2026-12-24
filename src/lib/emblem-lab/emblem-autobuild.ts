@@ -35,6 +35,7 @@ import {
   traitCounts,
   type EmblemRules,
   type PlacedUnit,
+  suitsEmblemDamage,
 } from './emblem-rules';
 import type { EmblemBoardUnit, EmblemTraitStep } from './types';
 
@@ -383,7 +384,7 @@ export function emblemRole(rules: EmblemRules, emblemId: string): 'carry' | 'tan
 export function suitsOwnBonus(rules: EmblemRules, slot: Pick<Slot, 'champId' | 'items'>, emblemId: string): boolean {
   if (!rules.emblemById.get(emblemId)?.ownEffect || slot.items.filter((id) => !isEmblemItem(rules, id)).length < 2) return false;
   const role = roleRankOf(slot.champId);
-  return emblemRole(rules, emblemId) === 'tank' ? role === 0 : role >= 1;
+  return emblemRole(rules, emblemId) === 'tank' ? role === 0 : role >= 1 && suitsEmblemDamage(rules, slot.champId, emblemId);
 }
 
 export interface PlacedCopies {

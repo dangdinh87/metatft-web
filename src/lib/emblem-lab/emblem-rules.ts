@@ -7,7 +7,7 @@
  * This is the rule layer of the old planner (catalog / placement / engine, removed 21/12/2026 with its beam
  * search and scores); docs/emblem-lab.md says why.
  */
-import { indexesForSet, STAR_LEVEL_COUNTED_TRAITS } from '../../data/gameData';
+import { champById, indexesForSet, STAR_LEVEL_COUNTED_TRAITS } from '../../data/gameData';
 import { loadedSetBundle } from '../../data/set-datasets';
 import type { Champion, TftItem, Trait } from '../../types/tft';
 import type { EmblemDefinition, EmblemGroup } from './types';
@@ -199,6 +199,7 @@ function buildRules(setNumber: number, indexes: SetIndexes): EmblemRules | null 
       description: effectText(item.desc),
       descriptionEn: item.descEn ? effectText(item.descEn) : undefined,
       ownEffect: hasOwnEffect(item),
+      ...(traitDamage(trait) ? { damage: traitDamage(trait) } : {}),
     });
   }
   if (!emblems.length) return null;
@@ -274,6 +275,28 @@ function effectText(text: string): string {
     .filter((paragraph) => !ELUSIVE.test(paragraph.trim()))
     .join('\n')
     .trim();
+}
+
+/** 'ap' / 'ad' when the trait's bonus text names one damage stat and not the other (EmblemDefinition.damage) */
+export function traitDamage(trait: Pick<Trait, 'desc' | 'descEn'>): 'ap' | 'ad' | undefined {
+  const text = trait.descEn ?? '';
+  const ap = text ? /\bAP\b|Ability Power/.test(text) : /SMPT|Sức Mạnh Phép Thuật/.test(trait.desc ?? '');
+  const ad = text ? /\bAD\b|Attack Damage/.test(text) : /SMCK|Sức Mạnh Công Kích/.test(trait.desc ?? '');
+  return ap === ad ? undefined : ap ? 'ap' : 'ad';
+}
+
+/** 'ap' for a magic dealer, 'ad' for a physical one, undefined for a tank (the set's champion roles) */
+export function unitDamage(champId: string): 'ap' | 'ad' | undefined {
+  const role = champById.get(champId)?.role;
+  if (role === 'APCaster' || role === 'APFighter') return 'ap';
+  if (role === 'ADCarry' || role === 'ADFighter') return 'ad';
+  return undefined;
+}
+
+/** Whether the emblem's trait bonus helps this unit's damage: always, unless the bonus is AP or AD only */
+export function suitsEmblemDamage(rules: EmblemRules, champId: string, emblemId: string): boolean {
+  const damage = rules.emblemById.get(emblemId)?.damage;
+  return !damage || unitDamage(champId) === damage;
 }
 
 function hasOwnEffect(item: TftItem): boolean {
