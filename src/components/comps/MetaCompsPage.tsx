@@ -66,6 +66,7 @@ import { TftGoldStackIcon } from '../common/TftIcons';
 import {
   CheckIcon,
   ChevronIcon,
+  CloseIcon,
   CopyIcon,
   FilterIcon,
   LinkIcon,
@@ -1493,6 +1494,18 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               <FilterIcon className="w-4 h-4" />
             </span>
             {renderFilters(false)}
+            {/* Clear the comp filters in one click, at the end of the filters it clears; only while one is on (owner
+                24/12/2026: "có action xóa hết filter"). Phones have the sheet's "Đặt lại". The search box keeps its own × */}
+            {sheetFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={resetSheetFilters}
+                className="shrink-0 inline-flex items-center gap-1 h-8 px-2 rounded-[8px] text-[12px] text-[#9AA1AD] hover:text-white hover:bg-white/[0.05] cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-white/50 transition-colors duration-150"
+              >
+                <CloseIcon className="w-3.5 h-3.5" />
+                {tx('Reset filters', 'Đặt lại bộ lọc')}
+              </button>
+            )}
           </div>
 
           {/* Right side: sort + quick filter */}
