@@ -28,6 +28,7 @@ import { EmblemOverview } from './emblem-overview';
 import { copiesOf, EmblemGrid, EmblemRow, SelectedEmblemsBar, type PickerGroup } from './emblem-picker';
 import { EmblemListSkeleton, EmblemResults, LIST_FRAME } from './emblem-results';
 import { useItemPickRates, useLiveComps } from './use-emblem-lab-data';
+import { track } from '../../lib/track';
 
 export interface EmblemLabPageProps {
   region: StatsRegion;
@@ -266,6 +267,7 @@ const CopyLinkButton: React.FC = () => {
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const copy = useCallback(async () => {
     if (!(await copyText(window.location.href))) return;
+    track('emblem_share');
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);

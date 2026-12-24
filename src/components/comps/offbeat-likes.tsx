@@ -9,6 +9,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import React, { useCallback, useEffect, useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
+import { track } from '../../lib/track';
 
 const LIKES_PATH = '/api/tft/offbeat-likes';
 const LIKED_KEY = 'metatft:offbeat-liked';
@@ -56,6 +57,7 @@ export function useOffbeatLikes(enabled: boolean): OffbeatLikes {
   const toggle = useCallback(
     (id: string) => {
       const next = !liked.has(id);
+      if (next) track('offbeat_like', { item: id });
       const nextLiked = new Set(liked);
       if (next) nextLiked.add(id);
       else nextLiked.delete(id);

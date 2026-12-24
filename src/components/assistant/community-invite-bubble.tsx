@@ -13,6 +13,7 @@ import { socialChannelsFor, type SocialChannel } from '../../lib/social-channels
 import { CloseIcon } from '../common/ui-icons';
 import { SocialMark } from '../support/community-links';
 import { useEscape } from './patch-update-bubble';
+import { track } from '../../lib/track';
 
 const SEEN_KEY = 'metatft:community-invite-seen';
 /** Let the page settle (and the visitor look around) before Choncc speaks up. */
@@ -103,7 +104,10 @@ export function CommunityInviteBubble({ open, hidden, onClose }: { open: boolean
                 href={c.url!}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={onClose}
+                onClick={() => {
+                  track(`community_${c.id}`, { place: 'choncc_bubble' });
+                  onClose();
+                }}
                 className={
                   i === 0
                     ? 'btn-primary h-9 gap-2 px-3.5 text-[13px]'

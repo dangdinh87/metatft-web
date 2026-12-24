@@ -57,6 +57,7 @@ import { CompItemsPanel } from '../comps/comp-items-panel';
 import { loadCompEmblemUse } from '../comps/comp-emblem-use-loader';
 import { EmblemPoolContext, emblemLabPool } from '../comps/emblem-pool';
 import { buildCarouselPlan, buildCompItemHolders } from '../comps/comp-item-holders';
+import { track } from '../../lib/track';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -422,6 +423,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     if (!comp) return;
     // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
     if (!(await copyText(encodeRiotTeamCode(defaultBoardUnits(comp))))) return;
+    track('comp_copy_code', { place: 'comp_page', item: comp.id });
     setCodeCopied(true);
     window.setTimeout(() => setCodeCopied(false), 2000);
   }, [comp]);
@@ -435,6 +437,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
     // (JP1, NA1…) must not swap in another server's numbers (audit 10/12/2026 P2-31)
     url.searchParams.set('region', regionToUrlParam(region) ?? region);
     if (!(await copyText(url.toString()))) return;
+    track('comp_share', { place: 'comp_page', item: comp.id });
     setLinkCopied(true);
     window.setTimeout(() => setLinkCopied(false), 2000);
   }, [comp, region]);

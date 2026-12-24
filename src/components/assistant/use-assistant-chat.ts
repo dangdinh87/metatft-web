@@ -20,6 +20,7 @@ import {
 import { tx } from '../../lib/i18n/tx';
 import type { SiteLang } from '../../lib/seo/site-config';
 import type { StatsRegion } from '../../types/tft';
+import { track } from '../../lib/track';
 
 export type ReplyStatus = 'streaming' | 'done' | 'stopped' | 'error';
 
@@ -282,6 +283,7 @@ export function useAssistantChat(lang: 'vi' | 'en', region: StatsRegion, locale:
         return 'duplicate';
       }
       setDuplicate(null);
+      track('choncc_ask'); // the question itself is never sent
       const user: ChatBubble = { id: newId(), role: 'user', content: text };
       // Buying an account (Vietnamese site): the shop's fixed answer with its Zalo buttons, no model call
       if (locale === 'vi' && isShopAccQuestion(text)) {

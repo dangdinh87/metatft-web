@@ -19,6 +19,7 @@ import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
 import { regionToUrlParam, type MetaComp, type StatsRegion } from '../../types/tft';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { EmblemRowNote, emblemTraitMarks, emblemWearers, liftedTraits, type OpenBuilder } from './emblem-comp-row';
+import { track } from '../../lib/track';
 
 /** Rows before "Xem thêm": the first screen of a desktop list */
 const FIRST_ROWS = 6;
@@ -70,7 +71,11 @@ export const EmblemResults: React.FC<{
   // The game code carries champions only, so the comp's own board gives the same code as the emblem board
   const onCopyCode = useCallback(
     (comp: MetaComp) => {
-      void copyText(encodeRiotTeamCode(comp.units)).then((ok) => ok && flash(setCopiedCodeId, comp.id));
+      void copyText(encodeRiotTeamCode(comp.units)).then((ok) => {
+        if (!ok) return;
+        track('comp_copy_code', { place: 'emblem_lab', item: comp.id });
+        flash(setCopiedCodeId, comp.id);
+      });
     },
     [flash],
   );
@@ -87,7 +92,11 @@ export const EmblemResults: React.FC<{
       url.searchParams.set('comp', comp.id);
       url.searchParams.set('region', regionToUrlParam(region) ?? region);
       if (lang === 'en') url.searchParams.set('lang', 'en');
-      void copyText(url.toString()).then((ok) => ok && flash(setCopiedShareId, comp.id));
+      void copyText(url.toString()).then((ok) => {
+        if (!ok) return;
+        track('comp_share', { place: 'emblem_lab', item: comp.id });
+        flash(setCopiedShareId, comp.id);
+      });
     },
     [flash, lang, locale, region],
   );

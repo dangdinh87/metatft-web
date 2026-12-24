@@ -24,7 +24,7 @@ const liveComps = () =>
 
 test('the privacy text says what is stored, for how long, and where it goes', () => {
   assert.equal(CHAT_LOG_RETENTION_DAYS, 90);
-  assert.equal(LEGAL_UPDATED, '2026-12-11');
+  assert.equal(LEGAL_UPDATED, '2026-12-24');
   for (const lang of ['vi', 'en'] as const) {
     const privacy = legalCopy(lang).sections.find((s) => s.id === 'privacy')!.paragraphs.join(' ');
     assert.ok(privacy.includes(`${CHAT_LOG_RETENTION_DAYS}`), `${lang}: retention`);

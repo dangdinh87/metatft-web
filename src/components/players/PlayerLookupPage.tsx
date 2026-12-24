@@ -54,6 +54,7 @@ import { ButtonSpinner, DelayedReveal, FrameProgressBar, LoadingStatus } from '.
 import { useDelayedLoading } from '../../lib/use-delayed-loading';
 import { useBusyUntilDataLands } from '../../lib/use-busy-until-data-lands';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
+import { track } from '../../lib/track';
 
 export interface PlayerLookupPageProps {
   initialQuery?: string;
@@ -585,6 +586,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    track('player_search'); // never the Riot ID
     setViewMode('profile');
     loadPlayer(query, activeRegion, lang);
   };

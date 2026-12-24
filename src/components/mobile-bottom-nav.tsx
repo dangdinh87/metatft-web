@@ -220,7 +220,7 @@ export const MobileBottomNav: React.FC<{ entries: BottomNavEntry[] }> = ({ entri
               <AddToHomeRow
                 onClick={() => {
                   close();
-                  a2h.start();
+                  a2h.start('menu');
                 }}
               />
             </div>

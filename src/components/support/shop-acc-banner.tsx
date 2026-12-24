@@ -27,6 +27,7 @@ import {
 } from '../../lib/shop-acc-banner-rules';
 import { CloseIcon } from '../common/ui-icons';
 import { SocialMark } from './community-links';
+import { track } from '../../lib/track';
 
 const MEMORY_KEY = 'metatft:shop-acc';
 const SESSION_KEY = 'metatft:shop-acc-visit';
@@ -148,12 +149,14 @@ export function ShopAccPopup({ enabled }: { enabled: boolean }) {
   }, [eligible, enabled, open, forced]);
 
   const close = (reason: 'close' | 'contact') => {
+    if (reason === 'close') track('shop_popup_close');
     hide(reason);
     setOpen(false);
   };
 
   useEffect(() => {
     if (!open) return;
+    track('shop_popup_show');
     const before = document.activeElement as HTMLElement | null;
     panelRef.current?.focus({ preventScroll: true });
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -226,7 +229,10 @@ export function ShopAccPopup({ enabled }: { enabled: boolean }) {
                   href={SHOP_ACC_ZALO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => close('contact')}
+                  onClick={() => {
+                    track('shop_click_zalo', { place: 'popup' });
+                    close('contact');
+                  }}
                   className="btn-primary h-12 gap-2 px-5 text-[15px] sm:h-14 sm:text-[17px]"
                 >
                   <SocialMark id="zalo" size={24} />
@@ -236,7 +242,10 @@ export function ShopAccPopup({ enabled }: { enabled: boolean }) {
                   href={CONTACT_TELEGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => close('contact')}
+                  onClick={() => {
+                    track('shop_click_telegram', { place: 'popup' });
+                    close('contact');
+                  }}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-[8px] bg-[#262A34] px-5 text-[15px] sm:h-14 sm:px-6 sm:text-[17px] font-semibold text-[#E4E7EC] transition-colors duration-200 hover:bg-[#2E333E]"
                 >
                   <SocialMark id="telegram" size={22} />
@@ -252,7 +261,8 @@ export function ShopAccPopup({ enabled }: { enabled: boolean }) {
 }
 
 /** A contact tap outside the popup (footer card) keeps the popup away for the same 30 days */
-function rememberShopAccContact(): void {
+function rememberShopAccContact(event: 'shop_click_zalo' | 'shop_click_telegram', place: string): void {
+  track(event, { place });
   try {
     const memory = parseShopAccMemory(window.localStorage.getItem(MEMORY_KEY));
     window.localStorage.setItem(MEMORY_KEY, JSON.stringify(hideShopAcc(memory, 'contact', Date.now())));
@@ -294,7 +304,7 @@ export function ShopAccFooterCard({ className = '', style }: { className?: strin
             href={SHOP_ACC_ZALO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={rememberShopAccContact}
+            onClick={() => rememberShopAccContact('shop_click_zalo', 'footer')}
             className="btn-primary h-9 gap-2 px-4 text-[13px]"
           >
             <SocialMark id="zalo" size={16} />
@@ -304,7 +314,7 @@ export function ShopAccFooterCard({ className = '', style }: { className?: strin
             href={CONTACT_TELEGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={rememberShopAccContact}
+            onClick={() => rememberShopAccContact('shop_click_telegram', 'footer')}
             className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-white/[0.08] px-3.5 text-[13px] font-semibold text-[#E5E7EB] transition-colors hover:bg-white/[0.13] focus-ring-brand"
           >
             <SocialMark id="telegram" size={16} />
@@ -329,7 +339,7 @@ export function ShopAccChatLinks() {
         href={SHOP_ACC_ZALO_URL}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={rememberShopAccContact}
+        onClick={() => rememberShopAccContact('shop_click_zalo', 'choncc')}
         className="btn-primary h-9 gap-2 px-4 text-[13px]"
       >
         <SocialMark id="zalo" size={16} />
@@ -340,6 +350,7 @@ export function ShopAccChatLinks() {
           href={ZALO_GROUP_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => track('community_zalo', { place: 'choncc_shop' })}
           className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-white/[0.08] px-3.5 text-[13px] font-semibold text-[#E5E7EB] transition-colors hover:bg-white/[0.13] focus-ring-brand"
         >
           <SocialMark id="zalo" size={16} />

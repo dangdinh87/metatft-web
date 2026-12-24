@@ -114,6 +114,7 @@ import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 import { foldSearch } from '../../lib/search/fold-search';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { defaultBoardUnits } from './comp-default-board';
+import { track } from '../../lib/track';
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -269,7 +270,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     pendingFlipRef.current = captureListLayout(listRef.current);
     update();
   }, []);
-  const changeArchetype = useCallback((next: ArchetypeFilter) => inListTransition(() => setArchetype(next)), [inListTransition]);
+  const changeArchetype = useCallback((next: ArchetypeFilter) => {
+    track('filter_playstyle', { item: next });
+    inListTransition(() => setArchetype(next));
+  }, [inListTransition]);
   // Tộc/Hệ filter: picked trait apiNames (OR + ranked, see comp-trait-filter). The list follows the
   // deferred value, so the open menu answers each click at once and the rows move a moment later.
   const [traitFilter, setTraitFilter] = useState<string[]>([]);
@@ -279,9 +283,18 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const deferredItemPicks = useDeferredValue(itemPicks);
   compsRef.current = comps;
   const [search, setSearch] = useState('');
+  const searchTrackedRef = useRef(false);
   // Exact unit / item filters picked from the search box suggestions (comp-search-combobox)
   const [searchChips, setSearchChips] = useState<SearchChip[]>([]);
   const deferredSearchChips = useDeferredValue(searchChips);
+  // Once per page view, not per key; what was typed is never sent
+  const searched = search.trim().length >= 2 || searchChips.length > 0;
+  useEffect(() => {
+    if (searched && !searchTrackedRef.current) {
+      searchTrackedRef.current = true;
+      track('comp_search');
+    }
+  }, [searched]);
   // A shared ?comp= link opens that comp even when it is a thin one the list would hide
   const [deepLinkedCompId] = useState(getInitialExpandedCompId);
   const listedComps = useMemo(() => comps.filter((c) => !isThinComp(c)), [comps]);
@@ -624,12 +637,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   }, [traitProfileById, deferredTraitFilter]);
   // Picking a 2nd trait ranks by fit; dropping below 2 goes back to tier
   const changeTraitFilter = useCallback(
-    (next: string[]) =>
+    (next: string[]) => {
+      if (next.length > 0) track('filter_trait', { item: next[next.length - 1] });
       inListTransition(() => {
         setTraitFilter(next);
         if (next.length >= 2) setSortBy('traitFit');
         else setSortBy((s) => (s === 'traitFit' ? 'avgPlace' : s));
-      }),
+      });
+    },
     [inListTransition]
   );
 
@@ -702,12 +717,14 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   );
   // Picking items ranks by fit; clearing them goes back to tier
   const changeItemPicks = useCallback(
-    (next: string[]) =>
+    (next: string[]) => {
+      if (next.length > 0) track('filter_item', { item: next[next.length - 1] });
       inListTransition(() => {
         setItemPicks(next);
         if (next.length > 0) setSortBy('itemFit');
         else setSortBy((s) => (s === 'itemFit' ? 'avgPlace' : s));
-      }),
+      });
+    },
     [inListTransition]
   );
 
@@ -813,7 +830,10 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }, []);
 
+  const expandedIdRef = useRef(expandedId);
+  expandedIdRef.current = expandedId;
   const toggleExpand = useCallback((id: string) => {
+    if (expandedIdRef.current !== id) track('comp_open', { item: id });
     setExpandedId((prev) => {
       const next = prev === id ? null : id;
       writeCompParam(next);
@@ -863,6 +883,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const code = encodeRiotTeamCode(defaultBoardUnits(comp));
     // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
     if (!(await copyText(code))) return;
+    track('comp_copy_code', { place: 'list', item: comp.id });
     setCopiedCodeId(comp.id);
     window.setTimeout(() => {
       setCopiedCodeId((prev) => (prev === comp.id ? null : prev));
@@ -892,6 +913,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       shared.searchParams.set('region', regionParam ?? region);
       const shareUrl = shared.toString();
       if (!(await copyText(shareUrl))) return;
+      track('comp_share', { place: 'list', item: comp.id });
       setCopiedShareId(comp.id);
       window.setTimeout(() => {
         setCopiedShareId((prev) => (prev === comp.id ? null : prev));
@@ -1133,12 +1155,25 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     const fullCls = full ? 'w-full' : undefined;
     return (
       <>
-      {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" className={fullCls} />}
+      {onRegionChange && (
+        <RegionFilterSelect
+          value={region}
+          onChange={(next) => {
+            track('filter_region', { item: next });
+            onRegionChange(next);
+          }}
+          size="sm"
+          className={fullCls}
+        />
+      )}
 
       {onRankFilterChange && (
         <RankFilterSelect
           value={rankFilter}
-          onChange={onRankFilterChange}
+          onChange={(next) => {
+            track('filter_rank', { item: String(next) });
+            onRankFilterChange(next);
+          }}
           size="sm"
           className={fullCls}
           disabled={rankFilterDisabled}

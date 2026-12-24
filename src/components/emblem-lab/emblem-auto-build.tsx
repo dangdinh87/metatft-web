@@ -26,6 +26,7 @@ import { CompLedgerRow } from '../comps/MetaCompsPage';
 import { ButtonSpinner, FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
 import { EmblemName, NoteLine, stepText, type OpenBuilder } from './emblem-comp-row';
 import { EmblemHolderName } from './emblem-holder';
+import { track } from '../../lib/track';
 
 /** One assembled comp, from either builder */
 interface GeneratedRow {
@@ -245,6 +246,7 @@ const GeneratedList: React.FC<{
   const onCopyCode = useCallback((comp: MetaComp) => {
     void copyText(encodeRiotTeamCode(comp.units)).then((ok) => {
       if (!ok) return;
+      track('comp_copy_code', { place: 'emblem_lab', item: comp.id });
       setCopiedId(comp.id);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopiedId(null), COPIED_MS);

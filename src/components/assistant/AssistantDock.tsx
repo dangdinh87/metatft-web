@@ -23,6 +23,7 @@ import type { ReportTarget } from './ReportToTelegramModal';
 import { CommunityInviteBubble, useCommunityInvite } from './community-invite-bubble';
 import { PatchUpdateBubble, usePatchUpdateBubble } from './patch-update-bubble';
 import { preloadQuietly } from '../../lib/chunk-reload';
+import { track } from '../../lib/track';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
@@ -40,6 +41,9 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
   reportRef.current = report;
 
   const closeChat = useCallback(() => setChatOpen(false), []);
+  useEffect(() => {
+    if (chatOpen) track('choncc_open');
+  }, [chatOpen]);
 
   // Command palette → open the panel (with the typed question, if any)
   useEffect(() => {

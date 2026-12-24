@@ -20,6 +20,7 @@ import { ItemIcon } from '../common/ItemIcon';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { navigateInApp, normalizeAssistantLinks, resolveAssistantHref } from './assistant-navigate';
+import { track } from '../../lib/track';
 
 const COMP_LINK = /\]\(\/comps\/([a-z0-9][a-z0-9-]{0,80})\)/g;
 const MAX_CARDS = 2;
@@ -95,6 +96,7 @@ export function AssistantCompCard({
   // only when it really is (blocked clipboard in webviews / plain HTTP).
   const copyCode = async () => {
     if (!(await copyText(encodeRiotTeamCode(comp.units)))) return;
+    track('comp_copy_code', { place: 'choncc', item: comp.id });
     setCopied(true);
     window.clearTimeout(copiedTimer.current);
     copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);

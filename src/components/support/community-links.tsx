@@ -6,6 +6,7 @@
 import React from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { socialChannelsFor, type SocialChannelId } from '../../lib/social-channels';
+import { track } from '../../lib/track';
 
 /** Brand marks this component draws: the community channels plus Telegram (a contact channel). */
 export type BrandMarkId = SocialChannelId | 'telegram';
@@ -71,6 +72,7 @@ export const CommunityLinks: React.FC<{ className?: string }> = ({ className = '
             href={c.url!}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track(`community_${c.id}`, { place: 'links' })}
             className="inline-flex items-center gap-2 text-[13px] leading-6 text-[#C9CDD4] hover:text-[#F3F4F6] transition-colors duration-200"
           >
             <SocialMark id={c.id} size={18} />

@@ -27,6 +27,7 @@ import { ShopAccFooterCard } from '../support/shop-acc-banner';
 import { SUPPORT_ENABLED } from '../../lib/legal-content';
 import { SupportDialog } from '../support/SupportActions';
 import { followSiteLink } from '../../lib/ui/follow-site-link';
+import { track } from '../../lib/track';
 
 
 interface FooterLink {
@@ -124,6 +125,7 @@ const CommunityTiles: React.FC = () => {
             href={c.url!}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track(`community_${c.id}`, { place: 'footer' })}
             aria-label={c.name}
             title={c.name}
             style={chamfer(8)}
@@ -277,6 +279,7 @@ const FooterLobby: React.FC = () => {
             href={c.url!}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track(`community_${c.id}`, { place: 'footer_choncc' })}
             className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-white/[0.08] px-3.5 text-[13px] font-semibold text-[#E5E7EB] transition-colors hover:bg-white/[0.13] focus-ring-brand"
           >
             <SocialMark id={c.id} size={16} />

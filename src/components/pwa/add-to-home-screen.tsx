@@ -16,6 +16,7 @@ import { shouldShowShopAcc } from '../../lib/shop-acc-banner-rules';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
+import { track } from '../../lib/track';
 
 /** Chrome's install event (not in lib.dom) */
 interface InstallPromptEvent extends Event {
@@ -23,6 +24,7 @@ interface InstallPromptEvent extends Event {
 }
 
 const ASKED_KEY = 'metatft:install-asked';
+const LAUNCHED_KEY = 'metatft:icon-launch';
 /** Let the visitor read first */
 const INVITE_AFTER_MS = 8_000;
 
@@ -58,7 +60,19 @@ function alreadyAsked(): boolean {
   }
 }
 
+/** Opened from the home screen icon: once per sitting. The only sign of an install Safari gives. */
+function trackLaunch(): void {
+  try {
+    if (!runsFromIcon() || window.sessionStorage.getItem(LAUNCHED_KEY)) return;
+    window.sessionStorage.setItem(LAUNCHED_KEY, '1');
+    track('a2hs_launch');
+  } catch {
+    /* storage blocked: not counted */
+  }
+}
+
 if (typeof window !== 'undefined') {
+  trackLaunch();
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault(); // our strip and row replace Chrome's own banner
     promptEvent = e as InstallPromptEvent;
@@ -67,6 +81,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => {
     promptEvent = null;
     installedNow = true;
+    track('a2hs_installed');
     markAsked();
     emit();
   });
@@ -82,7 +97,7 @@ export interface AddToHome {
   guide: InstallGuide | null;
   sheetOpen: boolean;
   /** Install dialog when the browser has one, otherwise the steps */
-  start: () => void;
+  start: (from: 'strip' | 'menu') => void;
   /** Tapping adds it right away (Android install dialog) instead of opening the steps */
   oneTap: boolean;
   closeSheet: () => void;
@@ -95,12 +110,16 @@ export function useAddToHome(): AddToHome {
   const [forced] = useState(forcedGuide);
   const [detected] = useState(() => (runsFromIcon() ? null : installGuideFor(navigator.userAgent)));
   const [sheetOpen, setSheetOpen] = useState(false);
-  const start = () => {
+  const start = (from: 'strip' | 'menu') => {
     const event = promptEvent;
+    track(from === 'strip' ? 'a2hs_click_strip' : 'a2hs_click_menu', { item: event && !forced ? 'one_tap' : 'steps' });
     if (!event || forced) return setSheetOpen(true);
     promptEvent = null; // one use only; Chrome fires a new event if the visitor declines
     emit();
-    event.prompt().catch(() => setSheetOpen(true));
+    event
+      .prompt()
+      .then(({ outcome }) => outcome === 'dismissed' && track('a2hs_declined'))
+      .catch(() => setSheetOpen(true));
   };
   return {
     guide: forced ?? (installed ? null : detected),
@@ -308,6 +327,7 @@ export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({
         if (document.querySelector('[aria-modal="true"]')) return; // busy: try again next visit
         markAsked();
       }
+      track('a2hs_show');
       setOpen(true);
     }, forced ? 600 : INVITE_AFTER_MS);
     return () => window.clearTimeout(t);
@@ -339,12 +359,15 @@ export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({
             <p className="flex-1 min-w-0 text-[14px] font-semibold leading-snug text-balance text-[#F3F4F6]">
               {tx('Add MetaTFT.cc to your home screen', 'Thêm MetaTFT.cc vào màn hình chính')}
             </p>
-            <button type="button" onClick={() => { setOpen(false); a2h.start(); }} className="btn-primary h-9 shrink-0 px-4 text-[13px]">
+            <button type="button" onClick={() => { setOpen(false); a2h.start('strip'); }} className="btn-primary h-9 shrink-0 px-4 text-[13px]">
               {a2h.oneTap ? tx('Add', 'Thêm') : tx('See how', 'Xem cách')}
             </button>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                track('a2hs_close');
+                setOpen(false);
+              }}
               aria-label={tx('Close', 'Đóng')}
               className="touch-hit grid size-9 shrink-0 place-items-center rounded-[8px] text-[#9CA3AF] active:bg-white/[0.06] cursor-pointer"
             >

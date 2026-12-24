@@ -26,6 +26,7 @@ import {
 import { runFactsFor } from './badge-facts';
 import type { BadgeId } from '../../lib/roll-academy/achievements';
 import './roll-academy.css';
+import { track } from '../../lib/track';
 
 type Session = ReturnType<typeof createSession>;
 type Action = Parameters<typeof applyAction>[1];
@@ -178,6 +179,7 @@ function RollAcademySessionPage({ preset }: { preset?: AcademyPreset }) {
 
   function begin(scenario: Session['scenario'], showHighlight: boolean) {
     const initial = createSession(rules, roster.members, scenario);
+    track('roll_start');
     audio.unlock();
     latest.current = initial;
     startedAt.current = performance.now();

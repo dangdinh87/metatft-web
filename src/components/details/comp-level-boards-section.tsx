@@ -20,6 +20,7 @@ import { SectionHead } from './detail-ui';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { defaultLevelOf } from '../comps/comp-default-board';
 import { buildRerollBoard, rerollLevelOf } from '../comps/comp-stage-boards';
+import { track } from '../../lib/track';
 
 const CARD = 'rounded-[10px] bg-[#181B22] p-4';
 const WELL = 'rounded-[8px] bg-[#111318]';
@@ -86,6 +87,7 @@ export const CompLevelBoardsSection: React.FC<{
 
   const copy = async (key: string, units: BoardUnit[]) => {
     if (!(await copyText(encodeRiotTeamCode(units)))) return;
+    track('comp_copy_code', { place: 'comp_page_level' });
     setCopiedKey(key);
     window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
   };

@@ -26,6 +26,7 @@ import { TftSearchInput } from '../primitives/TftSearchInput';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
+import { track } from '../../lib/track';
 
 interface SpotAnalyzerTabProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
@@ -390,6 +391,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
     if (!found) return;
     try {
       await navigator.clipboard.writeText(encodeRiotTeamCode(found.units));
+      track('comp_copy_code', { place: 'spot_analyzer', item: compId });
     } catch {
       // ignore
     }

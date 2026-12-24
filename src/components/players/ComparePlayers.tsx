@@ -13,6 +13,7 @@ import { PlayerLink } from '../common/PlayerLink';
 import { ButtonSpinner, DelayedReveal, FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSelect } from '../primitives/TftSelect';
+import { track } from '../../lib/track';
 
 const REGIONS: RegionCode[] = ['VN2', 'KR', 'NA1', 'EUW1', 'OC1', 'JP1'];
 
@@ -110,6 +111,7 @@ export const ComparePlayers: React.FC<ComparePlayersProps> = ({
       const { pathname } = buildSitePath({ lang: langFromPathname(window.location.pathname), tab: 'players', detail: null });
       const link = `${window.location.origin}${pathname}${withCompareIds(`?region=${shared.region}`, shared.ids)}`;
       await navigator.clipboard.writeText(link);
+      track('player_compare_share');
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {

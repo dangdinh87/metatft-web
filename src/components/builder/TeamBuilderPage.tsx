@@ -62,6 +62,7 @@ import {
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { EASE_OUT, SPRING, SwapIcon, Tick, TraitRow, dropIn, fadeSwap, riseIn } from './builder-motion';
 import { EmblemLabLink } from '../emblem-lab/emblem-lab-link';
+import { track } from '../../lib/track';
 
 export interface TeamBuilderPageProps {
   units: BoardUnit[];
@@ -529,6 +530,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
         `${url.pathname}${url.search}${url.hash}`
       );
     }
+    track('builder_share');
     try {
       await navigator.clipboard.writeText(shareUrl);
     } catch {
@@ -596,6 +598,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   };
 
   const handleCopyRiotCode = async () => {
+    track('builder_copy_code');
     const code = encodeRiotTeamCode(units);
     try {
       await navigator.clipboard.writeText(code);

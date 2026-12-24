@@ -9,6 +9,7 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { SUPPORT_LINKS } from '../../lib/legal-content';
 import { CloseIcon, CoffeeIcon, QrCodeIcon } from '../common/ui-icons';
+import { track } from '../../lib/track';
 
 const BTN =
   'inline-flex items-center gap-2 h-9 px-3.5 rounded-[8px] text-[13px] font-semibold whitespace-nowrap transition-colors';
@@ -104,6 +105,7 @@ export const SupportDialog: React.FC<{ onClose: () => void }> = ({ onClose }) =>
         href={SUPPORT_LINKS.buyMeACoffee}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => track('support_coffee')}
         className={`${BTN} mt-4 w-full justify-center bg-[#D4A853]/15 text-[#F5D388] hover:bg-[#D4A853]/25`}
       >
         <CoffeeIcon className="w-4 h-4 shrink-0" />
@@ -129,6 +131,7 @@ export const SupportActions: React.FC = () => {
         href={SUPPORT_LINKS.buyMeACoffee}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => track('support_coffee')}
         className={`${BTN} bg-[#D4A853]/15 text-[#F5D388] hover:bg-[#D4A853]/25`}
       >
         <CoffeeIcon className="w-4 h-4 shrink-0" />
@@ -138,7 +141,10 @@ export const SupportActions: React.FC = () => {
         <button
           ref={qrButton}
           type="button"
-          onClick={() => setQrOpen(true)}
+          onClick={() => {
+            track('support_momo');
+            setQrOpen(true);
+          }}
           className={`${BTN} bg-[#D82D8B]/15 text-[#F9A8D4] hover:bg-[#D82D8B]/25`}
         >
           <QrCodeIcon className="w-4 h-4 shrink-0" />

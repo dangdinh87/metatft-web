@@ -1,0 +1,39 @@
+/**
+ * Counts what visitors do (buttons, copies, filters) as Google Analytics 4 events, next to the page views
+ * index.html already sends. GA4 → Reports → Engagement → Events lists each name with its count and its number of
+ * people, so every action has its own name; `params` only add detail (GA shows those once registered as custom
+ * dimensions).
+ *
+ * Never send what a visitor typed (chat, search, Riot ID): names and ids of the site's own things only.
+ * /legal#privacy describes this. window.gtag exists on metatft.cc only (index.html), so local dev, previews and the
+ * Worker count nothing.
+ */
+export const TRACK_EVENTS = [
+  // Add to home screen. Installs on iPhone are not reported by Safari: a2hs_launch (opened from the icon) shows them
+  'a2hs_show', 'a2hs_close', 'a2hs_click_strip', 'a2hs_click_menu', 'a2hs_installed', 'a2hs_declined', 'a2hs_launch',
+  // Comps
+  'comp_open', 'comp_copy_code', 'comp_share', 'comp_search', 'offbeat_like',
+  'filter_region', 'filter_rank', 'filter_playstyle', 'filter_trait', 'filter_item',
+  // Tools
+  'builder_copy_code', 'builder_share', 'emblem_share', 'roll_start', 'player_search', 'player_compare_share',
+  // Choncc
+  'choncc_open', 'choncc_ask',
+  // Account shop (Vietnamese site)
+  'shop_popup_show', 'shop_popup_close', 'shop_click_zalo', 'shop_click_telegram',
+  // Community and support
+  'community_zalo', 'community_discord', 'community_facebook', 'community_tiktok', 'community_youtube',
+  'support_coffee', 'support_momo',
+] as const;
+
+export type TrackEvent = (typeof TRACK_EVENTS)[number];
+
+type Gtag = (command: 'event', name: TrackEvent, params?: Record<string, string>) => void;
+
+export function track(name: TrackEvent, params?: Record<string, string>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    (window as Window & { gtag?: Gtag }).gtag?.('event', name, params);
+  } catch {
+    /* a counter must never break the button */
+  }
+}
