@@ -129,8 +129,9 @@ export function showManualCopySheet(text: string): void {
   field.addEventListener('focus', () => field.select());
   document.addEventListener('keydown', onKey, true);
 
-  sheet.append(title, help, field, close);
-  backdrop.append(sheet);
-  document.body.append(backdrop);
+  // appendChild, not append: the Worker's typecheck reaches this file too, and its types give append another signature
+  for (const el of [title, help, field, close]) sheet.appendChild(el);
+  backdrop.appendChild(sheet);
+  document.body.appendChild(backdrop);
   selectAll();
 }

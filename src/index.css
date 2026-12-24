@@ -31,6 +31,10 @@
     :root.has-bottom-nav {
       --bottom-nav-h: calc(57px + env(safe-area-inset-bottom));
     }
+    /* + the 64px "Thêm vào màn hình chính" strip while it sits on the bar (pwa/add-to-home-screen.tsx) */
+    :root.has-bottom-nav.has-install-strip {
+      --bottom-nav-h: calc(121px + env(safe-area-inset-bottom));
+    }
     :root.has-bottom-nav body {
       padding-bottom: var(--bottom-nav-h);
     }

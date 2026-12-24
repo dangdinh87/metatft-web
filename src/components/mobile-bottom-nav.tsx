@@ -17,6 +17,7 @@ import { Book2Icon } from '@solar-icons/react/bold-duotone/book-2';
 import { WidgetIcon } from '@solar-icons/react/bold-duotone/widget';
 import { MobileSheet, SheetStagger } from './common/mobile-sheet';
 import { GuideIcon } from './common/ui-icons';
+import { AddToHomeRow, AddToHomeSheet, AddToHomeStrip, useAddToHome } from './pwa/add-to-home-screen';
 import { tx } from '../lib/i18n/tx';
 
 export interface BottomNavLink {
@@ -88,6 +89,7 @@ const SheetLink: React.FC<{ link: BottomNavLink; onDone: () => void }> = ({ link
 export const MobileBottomNav: React.FC<{ entries: BottomNavEntry[] }> = ({ entries }) => {
   const [sheet, setSheet] = useState<string | null>(null);
   const reduce = useReducedMotion();
+  const a2h = useAddToHome();
   // Turns on --bottom-nav-h (index.css) only while the bar exists, so pages without it get no bottom gap
   useEffect(() => {
     const root = document.documentElement;
@@ -213,8 +215,21 @@ export const MobileBottomNav: React.FC<{ entries: BottomNavEntry[] }> = ({ entri
               ))}
             </div>
           )}
+          {a2h.guide && (
+            <div className="border-t border-white/[0.06] pt-2">
+              <AddToHomeRow
+                onClick={() => {
+                  close();
+                  a2h.start();
+                }}
+              />
+            </div>
+          )}
         </SheetStagger>
       </MobileSheet>
+
+      <AddToHomeSheet a2h={a2h} />
+      <AddToHomeStrip a2h={a2h} enabled={Boolean(slots.find((s) => s.key === 'comps')?.active) && sheet === null && !a2h.sheetOpen} />
     </>,
     document.body
   );
