@@ -22,13 +22,10 @@ const CASES: [string, string, ReturnType<typeof installGuideFor>][] = [
 ];
 for (const [name, ua, want] of CASES) test(`${name} → ${want}`, () => assert.equal(installGuideFor(ua), want));
 
-test('strip: returning visitors, once, never on top of another prompt', () => {
-  const ok = { guide: 'ios27' as const, installed: false, visits: 2, alreadyAsked: false, otherPromptDue: false };
-  assert.equal(shouldInviteInstall(ok), true);
-  assert.equal(shouldInviteInstall({ ...ok, visits: 1 }), false);
-  assert.equal(shouldInviteInstall({ ...ok, alreadyAsked: true }), false);
-  assert.equal(shouldInviteInstall({ ...ok, otherPromptDue: true }), false);
-  assert.equal(shouldInviteInstall({ ...ok, installed: true }), false);
-  assert.equal(shouldInviteInstall({ ...ok, guide: 'in-app' }), false);
-  assert.equal(shouldInviteInstall({ ...ok, guide: null }), false);
+test('strip: every phone browser on arrival, until answered; never in-app, on a computer or from the icon', () => {
+  assert.equal(shouldInviteInstall({ guide: 'ios27', answered: false }), true);
+  assert.equal(shouldInviteInstall({ guide: 'android', answered: false }), true);
+  assert.equal(shouldInviteInstall({ guide: 'ios27', answered: true }), false);
+  assert.equal(shouldInviteInstall({ guide: 'in-app', answered: false }), false);
+  assert.equal(shouldInviteInstall({ guide: null, answered: false }), false);
 });

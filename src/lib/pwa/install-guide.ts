@@ -35,20 +35,11 @@ export function installGuideFor(userAgent: string): InstallGuide | null {
   return major >= 27 ? 'ios27' : major === 26 ? 'ios26' : 'ios';
 }
 
-export const INSTALL_INVITE_MIN_VISITS = 2;
-
 /**
- * The strip above the tab bar: once per browser, returning visitors only. The site asks one thing per visit, so it
- * waits while the shop-acc popup is due. In-app webviews are never invited (they need two extra steps); they still
+ * The strip above the tab bar: on arrival, first visit included, until the visitor closes it or taps it (owner
+ * 24/12/2026: "vào metatft hiện hướng dẫn"). In-app webviews are never invited (they need two extra steps); they still
  * have the row in the "Thêm" sheet.
  */
-export function shouldInviteInstall(input: {
-  guide: InstallGuide | null;
-  installed: boolean;
-  visits: number;
-  alreadyAsked: boolean;
-  otherPromptDue: boolean;
-}): boolean {
-  if (!input.guide || input.guide === 'in-app' || input.installed) return false;
-  return input.visits >= INSTALL_INVITE_MIN_VISITS && !input.alreadyAsked && !input.otherPromptDue;
+export function shouldInviteInstall(input: { guide: InstallGuide | null; answered: boolean }): boolean {
+  return input.guide !== null && input.guide !== 'in-app' && !input.answered;
 }

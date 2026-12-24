@@ -10,10 +10,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MobileSheet } from '../common/mobile-sheet';
 import { CheckIcon, CloseIcon, CopyIcon } from '../common/ui-icons';
-import { recordShopAccVisit } from '../support/shop-acc-banner';
 import { INSTALL_GUIDES, installGuideFor, shouldInviteInstall, type InstallGuide } from '../../lib/pwa/install-guide';
-import { shouldShowShopAcc } from '../../lib/shop-acc-banner-rules';
-import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
 import { track } from '../../lib/track';
@@ -23,10 +20,11 @@ interface InstallPromptEvent extends Event {
   prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const ASKED_KEY = 'metatft:install-asked';
+/** Not the first release's 'metatft:install-asked': that one was set on showing, so it holds people who never answered */
+const ANSWERED_KEY = 'metatft:install-answered';
 const LAUNCHED_KEY = 'metatft:icon-launch';
-/** Let the visitor read first */
-const INVITE_AFTER_MS = 8_000;
+/** Once the page has settled */
+const INVITE_AFTER_MS = 1_500;
 
 // The event can fire before React mounts, so it is caught at module load and kept until used
 let promptEvent: InstallPromptEvent | null = null;
@@ -45,16 +43,16 @@ function runsFromIcon(): boolean {
   );
 }
 
-function markAsked(): void {
+function markAnswered(): void {
   try {
-    window.localStorage.setItem(ASKED_KEY, '1');
+    window.localStorage.setItem(ANSWERED_KEY, '1');
   } catch {
-    /* storage blocked: alreadyAsked() is true there, so the strip never shows */
+    /* storage blocked: answered() is true there, so the strip never shows */
   }
 }
-function alreadyAsked(): boolean {
+function answered(): boolean {
   try {
-    return window.localStorage.getItem(ASKED_KEY) === '1';
+    return window.localStorage.getItem(ANSWERED_KEY) === '1';
   } catch {
     return true;
   }
@@ -82,7 +80,7 @@ if (typeof window !== 'undefined') {
     promptEvent = null;
     installedNow = true;
     track('a2hs_installed');
-    markAsked();
+    markAnswered();
     emit();
   });
 }
@@ -304,34 +302,22 @@ export const AddToHomeRow: React.FC<{ onClick: () => void }> = ({ onClick }) => 
   </button>
 );
 
-/** One-time strip sitting on the tab bar; `enabled` = the visitor is on the tier list with nothing open */
+/** Strip sitting on the tab bar until the visitor closes or taps it; `enabled` = the visitor is on the tier list with nothing open */
 export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({ a2h, enabled }) => {
-  const { locale } = useLanguage();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const { guide, forced } = a2h;
 
   useEffect(() => {
     if (open || !enabled || !guide || !window.matchMedia('(max-width: 767px)').matches) return;
-    const memory = recordShopAccVisit();
-    const due = shouldInviteInstall({
-      guide,
-      installed: false,
-      visits: memory?.visits ?? 0,
-      alreadyAsked: alreadyAsked(),
-      otherPromptDue: memory !== null && shouldShowShopAcc({ locale, memory, now: Date.now() }),
-    });
-    if (!forced && !due) return;
+    if (!forced && !shouldInviteInstall({ guide, answered: answered() })) return;
     const t = window.setTimeout(() => {
-      if (!forced) {
-        if (document.querySelector('[aria-modal="true"]')) return; // busy: try again next visit
-        markAsked();
-      }
+      if (!forced && document.querySelector('[aria-modal="true"]')) return; // busy: try again next time
       track('a2hs_show');
       setOpen(true);
-    }, forced ? 600 : INVITE_AFTER_MS);
+    }, INVITE_AFTER_MS);
     return () => window.clearTimeout(t);
-  }, [open, enabled, guide, forced, locale]);
+  }, [open, enabled, guide, forced]);
 
   const visible = open && enabled && guide !== null;
   // Floating controls and the page end lift above the strip (index.css)
@@ -359,13 +345,14 @@ export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({
             <p className="flex-1 min-w-0 text-[14px] font-semibold leading-snug text-balance text-[#F3F4F6]">
               {tx('Add MetaTFT.cc to your home screen', 'Thêm MetaTFT.cc vào màn hình chính')}
             </p>
-            <button type="button" onClick={() => { setOpen(false); a2h.start('strip'); }} className="btn-primary h-9 shrink-0 px-4 text-[13px]">
+            <button type="button" onClick={() => { markAnswered(); setOpen(false); a2h.start('strip'); }} className="btn-primary h-9 shrink-0 px-4 text-[13px]">
               {a2h.oneTap ? tx('Add', 'Thêm') : tx('See how', 'Xem cách')}
             </button>
             <button
               type="button"
               onClick={() => {
                 track('a2hs_close');
+                markAnswered();
                 setOpen(false);
               }}
               aria-label={tx('Close', 'Đóng')}
