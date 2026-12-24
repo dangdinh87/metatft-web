@@ -65,6 +65,7 @@ export const HomeMetaGuide: React.FC<{ comps: MetaComp[]; patch: string | null }
                 <div className="min-w-0 w-full">
                   <dt className="text-[12px] text-[#8B919C]">{p.label}</dt>
                   <dd className="mt-0.5 font-tft-display text-[22px] leading-none text-[#F3F4F6]">{p.value}</dd>
+                  {p.note && <dd className="mt-1 text-[12px] text-[#8B919C]">{p.note}</dd>}
                   <dd className="mt-1 truncate text-[13px]">
                     <EntityLink kind="comp" id={p.comp.id} className="font-medium text-[#F5C451] hover:underline cursor-pointer">
                       {p.comp.name}

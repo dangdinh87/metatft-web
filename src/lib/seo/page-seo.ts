@@ -781,7 +781,7 @@ function homeMetaGuideHtml(comps: MetaComp[]): string {
   if (!g) return '';
   const item = (c: MetaComp) => ({ href: pathFor('vi', 'comps', { kind: 'comp', id: c.id }), text: compName('vi', c) });
   return (
-    section(g.summaryHeading, para(g.summary) + linkList(g.picks.map((p) => ({ ...item(p.comp), note: `${p.label}: ${p.value}` })))) +
+    section(g.summaryHeading, para(g.summary) + linkList(g.picks.map((p) => ({ ...item(p.comp), note: `${p.label}: ${p.value}${p.note ? ` (${p.note})` : ''}` })))) +
     section(
       g.playHeading,
       `<ul class="mt-2 list-disc pl-5 text-[13px] text-[#C9CDD4] space-y-1">${g.plays

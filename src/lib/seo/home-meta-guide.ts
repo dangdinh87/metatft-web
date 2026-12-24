@@ -1,6 +1,6 @@
 import type { MetaComp } from '../../types/tft';
 import { isHeroCompId } from '../hero-comp-id';
-import { isRareComp, isThinComp } from '../consensus/rare-comp';
+import { isRareComp, isThinComp, RARE_TIER_RULES } from '../consensus/rare-comp';
 import { hasObservedSample } from '../observed-stats';
 import { trustedComps } from './home-faq';
 
@@ -18,6 +18,8 @@ export interface MetaPick {
   comp: MetaComp;
   /** "Top 4 60.9%" */
   value: string;
+  /** What else the number needs to be read right: "Bậc C · TB 4.65" under the most played comp */
+  note?: string;
 }
 
 export interface HomeMetaGuide {
@@ -40,11 +42,17 @@ export function homeMetaGuide(all: MetaComp[], patch: string, set: number): Home
   // The comps the tier list shows, without the ones few people play or that need one exact augment
   const comps = trustedComps(all).filter((c) => hasObservedSample(c) && !c.offbeat && !isThinComp(c) && !isRareComp(c) && !isHeroCompId(c.id));
   if (comps.length < 6 || !patch) return null;
-  const by = (f: (c: MetaComp) => number) => [...comps].sort((a, b) => f(a) - f(b))[0];
+  // "Best" is only quoted among comps played enough to hold S / A (RARE_TIER_RULES.minPickTop): a comp on under 1% of
+  // boards has a flattering average, which is why the tier list caps it at B. Owner 24/12/2026 ("nghiên cứu kĩ số
+  // liệu này"): VN2 Phi Thường Malzahar Leona, 0.6% / 564 games, B on the tier list, took all three "best" cards
+  // (3.63, 64.3% top 4, 25.7% top 1) over the five S comps; its Braum version, same carry on 1,455 games, sits at 4.77.
+  const quotable = comps.filter((c) => !isRareComp(c, RARE_TIER_RULES.minPickTop));
+  const by = (f: (c: MetaComp) => number, from: MetaComp[] = quotable.length ? quotable : comps) =>
+    [...from].sort((a, b) => f(a) - f(b))[0];
   const best = by((c) => c.avgPlace);
   const top4 = by((c) => -c.top4Rate);
   const win = by((c) => -c.winRate);
-  const popular = by((c) => -c.pickRate);
+  const popular = by((c) => -c.pickRate, comps);
   const isTop = (c: MetaComp) => c.tier === 'S+' || c.tier === 'S';
   const strong = comps.filter((c) => isTop(c) || c.tier === 'A');
   const tops = comps.filter(isTop);
@@ -61,12 +69,19 @@ export function homeMetaGuide(all: MetaComp[], patch: string, set: number): Home
   // TL chọn, reroll, Fast 8), one idea per line, no hype words
   return {
     summaryHeading: `Tóm tắt Meta TFT ${patch}`,
-    summary: `Bản ${patch} đang có ${tops.length} đội bậc S và ${strong.length - tops.length} đội bậc A${tops.length ? `. Dẫn đầu: ${names(tops.slice(0, 4))}` : ''}.`,
+    // Every S comp the count names (the list cut at 4 left out VN2's fifth, Illbeats Draven, 24/12/2026)
+    summary: `Bản ${patch} đang có ${tops.length} đội bậc S và ${strong.length - tops.length} đội bậc A${tops.length ? `. Dẫn đầu: ${names(tops)}` : ''}.`,
     picks: [
       { label: 'Hạng TB tốt nhất', comp: best, value: best.avgPlace.toFixed(2) },
       { label: 'Top 4 nhiều nhất', comp: top4, value: `${top4.top4Rate.toFixed(1)}%` },
       { label: 'Top 1 nhiều nhất', comp: win, value: `${win.winRate.toFixed(1)}%` },
-      { label: 'Được chơi nhiều nhất', comp: popular, value: `${popular.pickRate.toFixed(1)}%` },
+      // Most played is not strongest (VN2 24/12/2026: Heartsteel Aphelios, 8.0%, tier C): say where it stands
+      {
+        label: 'Được chơi nhiều nhất',
+        comp: popular,
+        value: `${popular.pickRate.toFixed(1)}%`,
+        note: `Bậc ${popular.tier} · TB ${popular.avgPlace.toFixed(2)}`,
+      },
     ],
     playHeading: `Nên chơi đội nào ở bản ${patch}`,
     plays,
