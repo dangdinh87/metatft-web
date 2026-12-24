@@ -12,9 +12,9 @@
  * payload (docs/emblem-lab.md, "Tự xếp đội"):
  * - the seed's own avg place (shrunk toward 4.5 by its sample): how strong the frame is in real games;
  * - each trait tier's value, from the real lineups of every comp's levelBoards (`buildEvidence`), shrunk toward a small
- *   prior and kept rising; the emblems' traits count in full, every other trait only for what a swap loses (a swap is
- *   there to make the copies work, never to "improve" a real comp on paper);
- * - each unit's edge: the avg place of the comps that field it, weighted by boards;
+ *   prior and kept rising; the emblems' traits count in full, another trait for what a swap loses and, when the unit
+ *   brought in has one of the emblems' traits, for what it opens (a swap is there to make the copies work, never to
+ *   "improve" a real comp on paper);
  * - bonuses where players already wear the emblem on this comp (emblemUse, tab 1's data) or its trait is one of the
  *   comp's own; costs for each swap (more for a unit on most of the comp's boards), for stacking 5-costs at level 8,
  *   for losing the frontline.
@@ -82,8 +82,22 @@ export const AUTOBUILD_WEIGHTS = {
   /** Each swap, plus this much times the swapped-out unit's presence on the comp's boards (0..1) */
   swapBase: 0.09,
   swapPresence: 0.12,
-  /** Unit edge difference of a swap (in − out), scaled */
-  unitEdge: 0.35,
+  /**
+   * Unit edge difference of a swap (in − out), scaled: 0 since 24/12/2026. Backtest on 213 real board pairs that differ
+   * by one unit (levelBoards of VN2 / KR / EUW1 / NA1, each region scored with the other three's evidence): the edge
+   * called the better board 50.9% of the time, a coin flip; the old score (0.35 × edge + trait losses only) 53.0%,
+   * 41.5% on the 36 pairs whose two units cost the same. Trait tiers both ways (what a swap opens too, edge dropped):
+   * 56.0%, 63.2% on the same-cost pairs; every cross-validation fold (fit on three regions, tested on the fourth)
+   * chose edge 0 and gains in full. Without any unit term the search then traded a 4-cost for a 1-cost of the
+   * emblem's trait (Mel → Kayn), so a swap also weighs the units' strength as this file stars them (`starsOnArrival`:
+   * cost × 3 per star above 1, a 4–5 cost at 1★): log ratio in / out × powerEdge, 64.6% overall, 64.7% on same-star
+   * pairs, 58.7% cross-validated (folds chose 0.15–0.5). Raw cost scored alike but stuffed boards with 5-costs.
+   * Owner: "phải tìm luật phù hợp cho đại đa số" (K/DA Aphelios brought Annie over Mel on 0.004 points of edge, Mel's
+   * R&B uncounted).
+   */
+  unitEdge: 0,
+  /** log(strength in / strength out) of a swap, strength = cost × 3^(stars − 1) at the stars a newcomer arrives with */
+  powerEdge: 0.15,
   /** Each 5-cost over AUTOBUILD.maxFiveCosts */
   extraFiveCost: 0.3,
   /** Fewer than this many tanks on the board, per missing one */
@@ -549,6 +563,8 @@ interface SeedContext {
   carries: string[];
   /** Units that never leave: the lineup's item holders (the comp's carries and main tank) */
   locked: Set<string>;
+  /** Stars of the seed lineup's units: a unit swapped out is weighed as it stands, not as a newcomer would arrive */
+  seedStars: Map<string, number>;
   usedShare: Map<string, number>;
   preferred: Map<string, string[]>;
   identity: Set<number>;
@@ -559,12 +575,18 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
   const holders = placeFast(rules, fast, slots, picked, ctx.carries, ctx.preferred);
   const counts = baseCounts(fast, slots);
   addCopies(fast, slots, picked, holders, counts);
-  // The emblems' traits count in full; every other trait only for what the swaps lose
+  // The emblems' traits count in full. Another trait counts what the swaps lose, and what they open when a unit that
+  // brings it is there for the emblems (one of their traits): Mel's R&B next to her Pháp Sư (backtest:
+  // AUTOBUILD_WEIGHTS.unitEdge). A swap made only to open other traits stays unrewarded: a swap is there to make the
+  // copies work, never to "improve" a real comp on paper (crediting every gain: 32% of the units brought in had none of
+  // the emblems' traits, 9% before)
+  const forEmblems = (id: string) => (fast.unitTraits.get(id) ?? []).some((t) => ctx.emblemTraits.has(t));
+  const opened = new Set(swaps.filter((swap) => forEmblems(swap.inId)).flatMap((swap) => fast.unitTraits.get(swap.inId) ?? []));
   let score = W.base * ctx.base;
   for (let t = 0; t < counts.length; t++) {
     if (counts[t] === ctx.baseline[t]) continue;
     const delta = evidence.valueAt[t][Math.min(MAX_COUNT, counts[t])] - evidence.valueAt[t][Math.min(MAX_COUNT, ctx.baseline[t])];
-    score += ctx.emblemTraits.has(t) ? delta : Math.min(0, delta);
+    score += ctx.emblemTraits.has(t) || opened.has(t) ? delta : Math.min(0, delta);
   }
   let valid = true;
   const credited = new Set<string>();
@@ -587,6 +609,11 @@ function evaluate(ctx: SeedContext, slots: Slot[], swaps: AutoSwap[]): Candidate
   for (const swap of swaps) {
     score -= W.swapBase + (swap.outId ? W.swapPresence * (ctx.presence.get(swap.outId) ?? 0) : 0);
     score += W.unitEdge * (evidence.unitEdge(swap.inId) - (swap.outId ? evidence.unitEdge(swap.outId) : 0));
+    // Stronger unit in: credited for a unit there for the emblems; a weaker one always costs (never a reason to swap)
+    if (swap.outId) {
+      const power = Math.log(unitPower(rules, swap.inId) / unitPower(rules, swap.outId, ctx.seedStars.get(swap.outId)));
+      score += W.powerEdge * (forEmblems(swap.inId) ? power : Math.min(0, power));
+    }
   }
   let fives = 0;
   let tanks = 0;
@@ -623,6 +650,7 @@ function seedContext(rules: EmblemRules, evidence: AutoBuildEvidence, comp: Meta
     presence: presenceOf(comp),
     carries: rankCarries({ units: comp.units, bisDeltas: comp.bisDeltas }).map((unit) => unit.champId),
     locked: new Set(slots.filter((slot) => slot.items.length >= 2).map((slot) => slot.champId)),
+    seedStars: new Map(slots.map((slot) => [slot.champId, slot.stars])),
     usedShare,
     preferred,
     identity: new Set(comp.tags.flatMap((tag) => fast.traitIndex.get(rules.traitByName.get(tag)?.apiName ?? '') ?? [])),
@@ -650,13 +678,23 @@ function candidatesIn(ctx: SeedContext, slots: readonly Slot[]): string[] {
   return scored.sort((a, b) => b.rank - a.rank || a.id.localeCompare(b.id)).slice(0, AUTOBUILD.maxCandidates).map((entry) => entry.id);
 }
 
+/** Stars a unit joins a level-8 board with: a 4–5 cost at 1★, cheaper ones at 2★ */
+function starsOnArrival(rules: EmblemRules, champId: string): 1 | 2 {
+  return (rules.units.get(champId)?.cost ?? 1) >= 4 ? 1 : 2;
+}
+
+/** A unit's strength, cost × 3 per star above 1, at `stars` (default: as it arrives) (AUTOBUILD_WEIGHTS.powerEdge) */
+function unitPower(rules: EmblemRules, champId: string, stars: number = starsOnArrival(rules, champId)): number {
+  return Math.max(1, rules.units.get(champId)?.cost ?? 1) * 3 ** (stars - 1);
+}
+
 function swapIn(slots: readonly Slot[], outId: string | undefined, inId: string, rules: EmblemRules): Slot[] {
   const out = outId ? slots.find((slot) => slot.champId === outId) : undefined;
   const rest = slots.filter((slot) => slot !== out);
   const taken = new Set(rest.map((slot) => `${slot.row}:${slot.col}`));
   // The newcomer takes the hex it frees when its role suits that row, else a free hex of its own role
   const pos = out && Math.abs(roleRankOf(out.champId) - roleRankOf(inId)) <= 1 ? { row: out.row, col: out.col } : freeHex(inId, taken);
-  const stars = clampStars((rules.units.get(inId)?.cost ?? 1) >= 4 ? 1 : 2);
+  const stars = starsOnArrival(rules, inId);
   return [...rest, { champId: inId, stars, ...pos, items: [] }];
 }
 
