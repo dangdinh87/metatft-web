@@ -1,6 +1,263 @@
 {
   "comps": [
     {
+      "id": "baidi-senna-silvermere",
+      "name": "Senna Chùy Bạch Ngân",
+      "nameEn": "Silvermere Dawn Senna",
+      "subtitle": "Chủ lực: Senna 3 sao cầm Chùy Bạch Ngân + 2 Shojin · Amumu đỡ đòn",
+      "subtitleEn": "Carry: 3-star Senna with Silvermere Dawn + 2 Shojin · Amumu tanks",
+      "offbeat": {
+        "hook": "Một phát trừ 2.300 máu, nhưng 2 giây mới bắn một phát",
+        "hookEn": "One shot for 2,300 HP, but only one shot every 2 seconds",
+        "addedPatch": "19.2",
+        "addedAt": "2026-12-25T21:10",
+        "signature": {
+          "unit": "DA_Senna19",
+          "item": "DA_Artifact_SilvermereDawn"
+        }
+      },
+      "tier": "B",
+      "playstyle": "Slow Roll 7",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Ekko19",
+          "row": 0,
+          "col": 4,
+          "stars": 3,
+          "items": [
+            "TFT_Item_GargoyleStoneplate"
+          ]
+        },
+        {
+          "champId": "DA_Amumu19",
+          "row": 0,
+          "col": 6,
+          "stars": 3,
+          "items": [
+            "TFT_Item_AdaptiveHelm",
+            "TFT_Item_WarmogsArmor",
+            "TFT_Item_GargoyleStoneplate"
+          ]
+        },
+        {
+          "champId": "DA_Leona19",
+          "row": 1,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_DrMundo19",
+          "row": 1,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_ThiefsGloves"
+          ]
+        },
+        {
+          "champId": "DA_Braum19",
+          "row": 1,
+          "col": 4,
+          "stars": 3,
+          "items": []
+        },
+        {
+          "champId": "DA_Kennen19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_TwistedFate19",
+          "row": 3,
+          "col": 4,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_MissFortune19",
+          "row": 3,
+          "col": 5,
+          "stars": 1,
+          "items": [
+            "TFT_Item_LastWhisper",
+            "TFT_Item_SpearOfShojin"
+          ]
+        },
+        {
+          "champId": "DA_Senna19",
+          "row": 3,
+          "col": 6,
+          "stars": 3,
+          "items": [
+            "TFT_Item_SpearOfShojin",
+            "TFT_Item_SpearOfShojin",
+            "DA_Artifact_SilvermereDawn"
+          ]
+        }
+      ],
+      "earlyUnits": [
+        "DA_Kennen19",
+        "DA_Ekko19",
+        "DA_Braum19",
+        "DA_Senna19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_TearOfTheGoddess",
+        "TFT_Item_BFSword"
+      ],
+      "whenToPlay": [
+        "Bốc được tạo tác Chùy Bạch Ngân",
+        "Không có Chùy thì đánh bài khác, đừng cố"
+      ],
+      "guide": [
+        "Chùy Bạch Ngân khóa tốc đánh của Senna ở 0,5 nhưng phát nào trúng cũng choáng gần 1 giây",
+        "Chiêu Senna chỉ tốn 20 năng lượng, 2 Shojin cho thêm 10 mỗi đòn: gần như bắn xong là ra chiêu",
+        "Chiêu thứ hai trúng lại mục tiêu có dấu thì nổ x1,5 và Senna được cộng 8% sát thương tới hết trận: càng đánh lâu càng đau",
+        "Đừng ghép đồ tốc đánh cho Senna (đã bị khóa)",
+        "Amumu 3 sao đứng riêng, không ai bên cạnh để được cộng giáp và kháng phép",
+        "Braum và Ekko đứng giữa (2 Dũng Sĩ), Leona và Dr. Mundo đỡ phụ; Kennen để đủ 3 True Damage, Miss Fortune cho 2 Hitmaker",
+        "Senna giá 3 vàng: ở cấp 7 roll tới khi Senna 3 sao rồi mới lên cấp 8, cấp 9 thêm Twisted Fate"
+      ],
+      "tags": [
+        "Bài dị",
+        "True Damage",
+        "Chùy Bạch Ngân"
+      ]
+    },
+    {
+      "id": "baidi-yuumi-gunblade",
+      "name": "Yuumi Kiếm Súng 6 Dũng Sĩ",
+      "nameEn": "Gunblade Yuumi 6 Juggernaut",
+      "subtitle": "Chủ lực: Yuumi cầm Kiếm Súng · 6 Dũng Sĩ đỡ đòn",
+      "subtitleEn": "Carry: Yuumi with Hextech Gunblade · 6 Juggernauts tank",
+      "offbeat": {
+        "hook": "Còn 29 máu mà thắng liền 11 trận nhờ con mèo cầm Kiếm Súng",
+        "hookEn": "29 HP left, then 11 wins in a row thanks to a Gunblade cat",
+        "addedPatch": "19.2",
+        "addedAt": "2026-12-25T18:40",
+        "signature": {
+          "unit": "DA_Yuumi19",
+          "item": "TFT_Item_HextechGunblade"
+        },
+        "fbUrl": "https://www.facebook.com/reel/29537218985959966"
+      },
+      "tier": "B",
+      "playstyle": "Fast 9",
+      "difficulty": "Trung bình",
+      "avgPlace": 0,
+      "top4Rate": 0,
+      "winRate": 0,
+      "pickRate": 0,
+      "bestAugments": [],
+      "gamesSampled": 0,
+      "units": [
+        {
+          "champId": "DA_Zac19",
+          "row": 0,
+          "col": 3,
+          "stars": 2,
+          "items": [
+            "TFT_Item_GargoyleStoneplate",
+            "TFT_Item_DragonsClaw",
+            "TFT_Item_Crownguard"
+          ]
+        },
+        {
+          "champId": "DA_Yorick19",
+          "row": 0,
+          "col": 4,
+          "stars": 2,
+          "items": [
+            "TFT_Item_WarmogsArmor"
+          ]
+        },
+        {
+          "champId": "DA_Braum19",
+          "row": 1,
+          "col": 2,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Ekko19",
+          "row": 1,
+          "col": 4,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Annie19",
+          "row": 2,
+          "col": 3,
+          "stars": 2,
+          "items": []
+        },
+        {
+          "champId": "DA_Taric19",
+          "row": 2,
+          "col": 4,
+          "stars": 1,
+          "items": []
+        },
+        {
+          "champId": "DA_Yuumi19",
+          "row": 3,
+          "col": 0,
+          "stars": 2,
+          "items": [
+            "TFT_Item_HextechGunblade",
+            "TFT_Item_JeweledGauntlet",
+            "TFT_Item_StatikkShiv"
+          ]
+        },
+        {
+          "champId": "DA_Taliyah19",
+          "row": 3,
+          "col": 6,
+          "stars": 1,
+          "items": []
+        }
+      ],
+      "earlyUnits": [
+        "DA_Annie19",
+        "DA_Ekko19",
+        "DA_Braum19",
+        "DA_Yorick19"
+      ],
+      "carouselPriority": [
+        "TFT_Item_NeedlesslyLargeRod",
+        "TFT_Item_BFSword"
+      ],
+      "whenToPlay": [
+        "Có Kiếm Súng Hextech (hoặc mảnh Kiếm B.F. + Gậy Quá Khổ)",
+        "Có sẵn nhiều tướng Dũng Sĩ"
+      ],
+      "guide": [
+        "Yuumi cầm Kiếm Súng Hextech: Yuumi đánh càng đau, đồng đội thấp máu nhất được hồi càng nhiều",
+        "Đứng trước là 6 Dũng Sĩ (Zac, Yorick, Braum, Ekko, Annie, Taric): càng mất máu càng trâu",
+        "Đồ Yuumi: Kiếm Súng Hextech + Găng Bảo Thạch + Trượng Hư Vô",
+        "Zac phải mở khóa: lên cấp 7, cho 5 tướng Dũng Sĩ khác nhau ra sân",
+        "Zac lên 2 sao là thôi roll, để tiền lên cấp 9",
+        "Gặp Lõi Vũ Trang Và Hào Phóng thì lấy luôn: Kiếm Súng hồi được hai con một lúc",
+        "Yuumi đứng góc sau, đối diện tướng mạnh nhất bên kia để nó ăn đòn trước"
+      ],
+      "tags": [
+        "Bài dị",
+        "Dũng Sĩ",
+        "Kiếm Súng"
+      ]
+    },
+    {
       "id": "baidi-aphelios-heartsteel",
       "name": "7 Heartsteel Aphelios",
       "nameEn": "7 Heartsteel Aphelios",
@@ -2536,6 +2793,46 @@
         "All-emblem line: Juggernaut + Swiftstriker (instead of Guinsoo) + Slayer emblems, end with 6 Juggernaut 4 Swiftstriker",
         "Cheat Code augment line: follow the buy/sell/roll prompt each round for rewards, spare gold gives an early 2-star Mordekaiser",
         "Contested: switch to Swiftstriker Kayle; watch out for armor-shred Xayah boards"
+      ]
+    },
+    "baidi-yuumi-gunblade": {
+      "tags": [
+        "Offbeat",
+        "Juggernaut",
+        "Gunblade"
+      ],
+      "whenToPlay": [
+        "A Hextech Gunblade (or B.F. Sword + Needlessly Large Rod)",
+        "Plenty of Juggernauts"
+      ],
+      "guide": [
+        "Yuumi holds Hextech Gunblade: the harder she hits, the more the lowest-HP ally heals",
+        "6 Juggernauts in front (Zac, Yorick, Braum, Ekko, Annie, Taric) get tankier as they lose HP",
+        "Yuumi's items: Hextech Gunblade + Jeweled Gauntlet + Void Staff",
+        "Zac must be unlocked: level 7 with 5 different Juggernauts on board",
+        "Stop rolling once Zac is 2-star, save for level 9",
+        "Take Armed and Generous if offered: Gunblade heals two allies at once",
+        "Put Yuumi in a back corner opposite the enemy's strongest unit"
+      ]
+    },
+    "baidi-senna-silvermere": {
+      "tags": [
+        "Offbeat",
+        "True Damage",
+        "Silvermere Dawn"
+      ],
+      "whenToPlay": [
+        "You get the Silvermere Dawn artifact",
+        "No Silvermere Dawn: play something else"
+      ],
+      "guide": [
+        "Silvermere Dawn locks Senna's attack speed at 0.5 but every hit stuns for almost a second",
+        "Senna's spell costs only 20 mana and 2 Shojin give 10 per attack: she casts after nearly every shot",
+        "A second cast on a marked target detonates for 1.5x and gives Senna +8% damage for the rest of combat",
+        "Don't give Senna attack speed items (it's locked)",
+        "3-star Amumu stands alone for bonus armor and magic resist",
+        "Braum and Ekko in the middle (2 Juggernauts), Leona and Dr. Mundo off-tank; Kennen for 3 True Damage, Miss Fortune for 2 Hitmaker",
+        "Senna costs 3: roll at level 7 for 3-star Senna, then level 8, add Twisted Fate at 9"
       ]
     }
   }
