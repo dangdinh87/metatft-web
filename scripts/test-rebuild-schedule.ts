@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { claimCronTick, runRebuildSchedule } from '../src/lib/stats/data-pipeline-tick';
+import { RANK_BRACKETS } from '../src/lib/rank-brackets';
 import { NodeSqliteAdapter } from '../src/lib/db/nodeSqlite';
 import type { DbAdapter } from '../src/lib/db/adapter';
 
@@ -310,4 +311,23 @@ test('a key already marked cut off heals once its tier list turns out written', 
   assert.equal(state['KR|ALL'], fail);
   assert.ok(!calls.includes('KR|ALL'), 'built 30 min ago: not due yet');
   assert.ok(!r.stale.some((s) => s.startsWith('KR|ALL')));
+});
+
+test('only VN2 and GLOBAL rank brackets keep the 3 h pace; the other servers rebuild theirs daily (25/12)', async () => {
+  const now = 2000 * HOUR;
+  const run = async (hours: Record<string, number>) => {
+    const state: Record<string, number> = {};
+    for (const r of ['VN2', 'KR', 'GLOBAL']) for (const b of RANK_BRACKETS) state[`${r}|${b}`] = now - 10 * 60_000;
+    for (const [k, h] of Object.entries(hours)) state[k] = now - h * HOUR;
+    const calls: string[] = [];
+    await runRebuildSchedule(fakeDb({ 'rebuild-state': state }), ['VN2', 'KR', 'GLOBAL'] as never[], now, async (r: string, b: string) => { calls.push(`${r}|${b}`); }, fast);
+    return calls;
+  };
+  // KR's bracket waits for its day; its default list does not
+  assert.deepEqual((await run({ 'VN2|MASTER': 4, 'GLOBAL|MASTER': 4, 'KR|MASTER': 20, 'KR|ALL': 1 })).sort(), ['GLOBAL|MASTER', 'KR|ALL', 'VN2|MASTER']);
+  assert.deepEqual(await run({ 'KR|MASTER': 25 }), ['KR|MASTER']);
+  // Day-old quiet brackets coming due together do not push the busy ones back
+  const busy = await run({ 'KR|IRON': 26, 'KR|BRONZE': 26, 'KR|SILVER': 26, 'KR|DIAMOND': 26, 'KR|MASTER': 26, 'VN2|MASTER': 5, 'GLOBAL|MASTER': 5 });
+  assert.deepEqual(busy.slice(0, 2).sort(), ['GLOBAL|MASTER', 'VN2|MASTER']);
+  assert.equal(busy.length, 4);
 });

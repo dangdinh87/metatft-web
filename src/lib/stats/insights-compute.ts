@@ -151,11 +151,15 @@ export function computeUnitItemInsights(
     const overall = mean(acc.seen.map((x) => x.place));
     // The champion's average at each number of items held (an empty bucket falls back to the overall average)
     const byCount = new Map<number, number[]>();
-    for (const x of acc.seen) byCount.set(x.n, [...(byCount.get(x.n) ?? []), x.place]);
-    const baseAt = (n: number) => {
-      const v = byCount.get(n);
-      return v && v.length > 0 ? mean(v) : overall;
-    };
+    for (const x of acc.seen) {
+      const v = byCount.get(x.n);
+      if (v) v.push(x.place);
+      else byCount.set(x.n, [x.place]);
+    }
+    // One mean per bucket, computed once: copying the bucket per board and re-averaging it per lookup was quadratic
+    // in the champion's boards (21–25/12/2026: cron CPU doubled, 18 ticks cut off at the Worker's 30 s limit)
+    const baseByCount = new Map([...byCount].map(([n, v]) => [n, mean(v)]));
+    const baseAt = (n: number) => baseByCount.get(n) ?? overall;
     const stat = (seen: Seen[]) => {
       const places = seen.map((x) => x.place);
       const avg = mean(places);

@@ -91,3 +91,13 @@ test('a champion with no item row at all is still kept for its spread', () => {
   assert.equal(zoe.items.length, 0);
   assert.deepEqual(zoe.itemCounts, [{ key: 0, share: 100, avgPlace: 6 }]);
 });
+
+test('a champion on every board of a full sample is summed in linear time (21–25/12: quadratic, cron ticks cut off)', () => {
+  // 40,000 boards of one champion: ~0.1 s when linear, over 10 s with a bucket copy or a mean per board
+  const boards = Array.from({ length: 40_000 }, (_, i) => board((i % 8) + 1, [u('DA_Jinx19', i % 2 ? [IE, GS, DB] : [IE, GS, BT])]));
+  const t = process.cpuUsage();
+  const [jinx] = computeUnitItemInsights(boards, 20);
+  const used = process.cpuUsage(t);
+  assert.equal(jinx.items.find((i) => i.id === IE)?.pickRate, 100);
+  assert.ok((used.user + used.system) / 1000 < 3000, `took ${Math.round((used.user + used.system) / 1000)} ms of CPU`);
+});

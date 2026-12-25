@@ -6,12 +6,12 @@
  *   (crawlBudgetsForTick). Each stored match costs ~18 written rows (migrations/0011) and ~16 more when
  *   retention deletes it.
  * - Rebuilds on a schedule instead of after every crawl: each server's default tier list about hourly,
- *   the other rank brackets every ~4 h, at most MAX_REBUILDS_PER_TICK a tick (runRebuildSchedule). Rebuilding all 10
+ *   the other rank brackets every ~3 h (VN2, GLOBAL) or daily (the other servers), at most MAX_REBUILDS_PER_TICK a tick (runRebuildSchedule). Rebuilding all 10
  *   brackets of 3–4 servers every tick was ~1.7M written rows a day on its own.
  * - Retention: a match's raw Riot payload is cleared after RAW_KEEP_DAYS and the match itself deleted
  *   after RETENTION_DAYS (pruneOldMatches), keeping D1 well under its 5 GB allowance. Tier-list totals live on in comp_day_stats.
  */
-import { getMatchBoards, getMetaClustersWrittenAt, type DbAdapter, type DbStatement } from '../db/adapter';
+import { getMatchBoards, getMetaClustersWrittenAt, GLOBAL_REGION, type DbAdapter, type DbStatement } from '../db/adapter';
 import { readApiSnapshot, writeApiSnapshot } from '../db/api-snapshots';
 import { DEFAULT_RANK_BRACKET, RANK_BRACKETS, type RankBracket } from '../rank-brackets';
 import type { RegionCode, StatsRegion } from '../../types/tft';
@@ -70,11 +70,21 @@ const DEFAULT_REBUILD_EVERY_MS = 55 * 60_000;
  * must walk an index, not scan a table (global-detail-pool.ts, detailTotalsQuery).
  */
 const OTHER_REBUILD_EVERY_MS = 3 * 3_600_000;
+/**
+ * Servers whose rank brackets keep the 3 h pace: Vietnam is 90% of page views (RUM, 25/12/2026) and GLOBAL is what thin
+ * servers borrow from. The other five servers' brackets were about half of all rebuilds for almost no reader, so they
+ * rebuild daily (owner: "các phần ko quan trọng, ít người vào thì ko cần làm quá tốt"). Every server's default list
+ * still rebuilds about hourly.
+ */
+const BUSY_REGIONS: ReadonlySet<StatsRegion> = new Set<StatsRegion>(['VN2', GLOBAL_REGION]);
+const QUIET_REGION_REBUILD_EVERY_MS = 24 * 3_600_000;
+const bracketRebuildEveryMs = (region: StatsRegion) =>
+  BUSY_REGIONS.has(region) ? OTHER_REBUILD_EVERY_MS : QUIET_REGION_REBUILD_EVERY_MS;
 const DEFAULT_REBUILDS_PER_TICK = 2;
 /**
  * Rebuilds per tick in all: the default lists go first, rank brackets take the slots left (2–4). The
- * defaults need ~1.3 a tick on average (7 lists / 55 min), so ~390 bracket rebuilds a day: every one of
- * the 63 brackets about every 4 h. Was 2 defaults + 1 bracket.
+ * defaults need ~1.3 a tick on average (7 lists / 55 min), so there is room for ~390 bracket rebuilds a day;
+ * the schedule asks for ~190 (18 brackets every 3 h + 45 daily). Was 2 defaults + 1 bracket.
  */
 export const MAX_REBUILDS_PER_TICK = 4;
 /**
@@ -106,7 +116,7 @@ export const STALE_DEFAULT_REBUILD_MS = 3 * 3_600_000;
 
 /**
  * Pick this tick's rebuilds: up to two servers' default bracket (oldest first, once an hour), then rank
- * brackets older than OTHER_REBUILD_EVERY_MS in the slots left (MAX_REBUILDS_PER_TICK in all, none started
+ * brackets older than their server's pace (bracketRebuildEveryMs), most overdue first, in the slots left (MAX_REBUILDS_PER_TICK in all, none started
  * after BRACKET_REBUILD_TIME_BUDGET_MS). Returns what was rebuilt, what failed (with the error) and which
  * default tier lists are stale.
  *
@@ -263,10 +273,12 @@ export async function runRebuildSchedule(
     .filter((k) => age(k) >= DEFAULT_REBUILD_EVERY_MS && !coolingDown(k) && !inFlight(k))
     .sort(byTurn)
     .slice(0, DEFAULT_REBUILDS_PER_TICK);
+  // Age against the server's own pace, not plain age: a day-old quiet bracket must not push a 4 h old VN2 one back
+  const overdue = (key: string) => age(key) / bracketRebuildEveryMs(key.split('|')[0] as StatsRegion);
   const other = regions
     .flatMap((r) => RANK_BRACKETS.filter((b) => b !== DEFAULT_RANK_BRACKET).map((b) => `${r}|${b}`))
-    .filter((k) => age(k) >= OTHER_REBUILD_EVERY_MS && !coolingDown(k) && !inFlight(k))
-    .sort(byTurn)
+    .filter((k) => overdue(k) >= 1 && !coolingDown(k) && !inFlight(k))
+    .sort((a, b) => Number(stuckUnbuilt(a)) - Number(stuckUnbuilt(b)) || overdue(b) - overdue(a))
     .slice(0, MAX_REBUILDS_PER_TICK - defaults.length);
 
   const scheduleStart = Date.now();
