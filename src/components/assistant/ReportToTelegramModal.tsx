@@ -134,7 +134,7 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: { duration: 0.15, ease: 'easeOut' } }}
       exit={{ opacity: 0, transition: { duration: 0.1, ease: 'easeIn' } }}
-      className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center p-3"
+      className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <motion.div

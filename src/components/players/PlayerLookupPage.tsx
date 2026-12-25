@@ -705,21 +705,22 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             active={loadingLb && leaderboard.length > 0}
             label={tx('Loading the ladder', 'Đang tải bảng xếp hạng')}
           />
-          {/* One line per cell; narrow screens scroll the table sideways instead of wrapping tier names */}
-          <table className="w-full min-w-[600px] whitespace-nowrap text-left border-collapse text-[13px]">
+          {/* One line per cell. Phones: #, name, LP and top 4 rate fill the screen; the tier word goes (the crest sits
+              beside the LP) and so does the win/loss count, which used to hide the LP past the right edge */}
+          <table className="w-full sm:min-w-[600px] whitespace-nowrap text-left border-collapse text-[13px]">
             <thead>
               <tr className="text-[11px] text-[#8B919C]">
-                <th className="py-2 pl-2 pr-2 w-12 font-medium">#</th>
+                <th className="py-2 pl-2 pr-2 w-10 sm:w-12 font-medium">#</th>
                 <th className="py-2 px-2 font-medium">Riot ID</th>
                 {/* Always shown: early in a set the ladder mixes Master, Diamond I, II… (owner, 05/12) */}
-                <th className="py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>
+                <th className="max-sm:hidden py-2 px-2 w-40 font-medium">{tx('Tier', 'Bậc')}</th>
                 <th className="py-2 px-2 w-20 text-right font-medium">{lpUnit}</th>
                 {/* TFT league entries: wins = top-4 finishes, losses = bottom 4 (live ladder: ~60% for
                     Challengers, impossible as a 1st-place rate) */}
-                <th className="py-2 px-2 w-28 text-right font-medium">
+                <th className="max-sm:hidden py-2 px-2 w-28 text-right font-medium">
                   {tx('Top 4 / bottom 4', 'Top 4 / Bot 4')}
                 </th>
-                <th className="py-2 pl-2 pr-2 w-20 text-right font-medium">Top 4</th>
+                <th className="py-2 pl-2 pr-2 w-14 sm:w-20 text-right font-medium">Top 4</th>
               </tr>
             </thead>
             <tbody className="">
@@ -748,7 +749,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                     >
                       {row.rank}
                     </td>
-                    <td className="px-2 max-w-[360px]">
+                    <td className="px-2 max-sm:w-full max-w-0 sm:max-w-[360px]">
                       <span className="flex items-center gap-2.5 min-w-0">
                         {/* The player's Riot profile icon (empty fill while it has none yet) */}
                         {row.profileIconId !== undefined ? (
@@ -775,7 +776,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                         )}
                       </span>
                     </td>
-                    <td className="px-2">
+                    <td className="max-sm:hidden px-2">
                       <span className="inline-flex items-center gap-1.5 text-[#D1D5DB]">
                         {getRegaliaUrl(row.tierKey) && (
                           <img src={getRegaliaUrl(row.tierKey)} alt="" className="w-5 h-5 object-contain" />
@@ -783,8 +784,15 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                         {ladderTierLabel(row)}
                       </span>
                     </td>
-                    <td className="px-2 text-right font-mono-num text-[#F3F4F6]">{row.lp}</td>
-                    <td className="px-2 text-right font-mono-num text-[#9CA3AF]">
+                    <td className="px-2 text-right font-mono-num text-[#F3F4F6]">
+                      <span className="inline-flex items-center justify-end gap-1.5 align-middle">
+                        {getRegaliaUrl(row.tierKey) && (
+                          <img src={getRegaliaUrl(row.tierKey)} alt={ladderTierLabel(row)} className="sm:hidden w-5 h-5 object-contain" />
+                        )}
+                        {row.lp}
+                      </span>
+                    </td>
+                    <td className="max-sm:hidden px-2 text-right font-mono-num text-[#9CA3AF]">
                       {row.wins} / {row.losses}
                     </td>
                     <td className="pl-2 pr-2 text-right font-mono-num text-[#E5E7EB]">{row.winRate}%</td>
@@ -947,7 +955,9 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
         <h1 className="sr-only">{tx('TFT player lookup', 'Tra cứu kỳ thủ ĐTCL')}</h1>
       )}
       <div className="flex flex-col lg:flex-row gap-2 lg:items-center justify-between">
-        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 flex-1 lg:max-w-2xl">
+        {/* Phones: search on the first line, then server · Tra cứu · So sánh on the second (four full-width rows
+            pushed the profile and the ladder below the middle of the screen) */}
+        <form onSubmit={handleSearch} className="flex flex-wrap sm:flex-nowrap gap-2 flex-1 lg:max-w-2xl">
           <TftSelect<RegionCode>
             value={activeRegion}
             onChange={(next) => {
@@ -970,7 +980,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
                 </span>
               ),
             }))}
-            className="sm:w-44 justify-between"
+            className="max-sm:flex-1 max-sm:min-w-0 sm:w-44 justify-between"
           />
 
           <TftSearchInput
@@ -978,7 +988,7 @@ export const PlayerLookupPage: React.FC<PlayerLookupPageProps> = ({
             onChange={setQuery}
             placeholder={tx('Riot ID, e.g. Name#TAG', 'Riot ID, ví dụ Tên#TAG')}
             aria-label="Riot ID"
-            wrapperClassName="flex-1"
+            wrapperClassName="max-sm:order-first max-sm:basis-full flex-1"
           />
 
           <button

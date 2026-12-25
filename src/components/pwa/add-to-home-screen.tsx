@@ -338,7 +338,7 @@ export const AddToHomeStrip: React.FC<{ a2h: AddToHome; enabled: boolean }> = ({
           animate={{ y: 0, opacity: 1, transition: { duration: 0.24, ease: [0.23, 1, 0.32, 1] } }}
           exit={reduce ? { opacity: 0 } : { y: '100%', opacity: 0, transition: { duration: 0.16 } }}
           // z-39: slides out from behind the tab bar (z-40)
-          className="md:hidden fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom))] z-[39] h-16 bg-[#1A1D24] border-t border-white/[0.08]"
+          className="md:hidden fixed inset-x-0 bottom-[calc(57px+var(--bottom-nav-inset))] z-[39] h-16 bg-[#1A1D24] border-t border-white/[0.08]"
         >
           <div className="flex h-full max-w-[560px] mx-auto items-center gap-3 pl-4 pr-1.5">
             <SiteAppIcon className="size-10 rounded-[9px]" />

@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Opened from the home screen icon there is no browser bar under the page: draw to the edges and let
+         env(safe-area-inset-*) report the home indicator, which stays 0 without viewport-fit=cover. In a browser
+         tab nothing changes. -->
+    <script>
+      if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) {
+        document.querySelector('meta[name="viewport"]').content += ', viewport-fit=cover';
+      }
+    </script>
     <!-- Season art (#set-backdrop, the usual LCP element): request it before the app chunks -->
     <link rel="preload" as="image" type="image/webp" href="/art/ambient/set19-wide-1100.webp" media="(max-width: 1279px)" fetchpriority="high" />
     <link rel="preload" as="image" type="image/webp" href="/art/ambient/set19-wide-1920.webp" media="(min-width: 1280px)" fetchpriority="high" />

@@ -47,9 +47,15 @@ export function LadderHero({
         <div className="min-w-0">
           <p className="text-[11px] font-semibold tracking-[0.04em] text-[#E9C86F]">
             {kicker}
-            {aside && <span className="ml-2 font-normal tracking-normal text-[#9CA3AF]">· {aside}</span>}
+            {aside && (
+              // Phones: a line of its own; sharing the kicker's line it broke in the middle of the phrase
+              <span className="max-sm:block sm:ml-2 font-normal tracking-normal text-[#9CA3AF]">
+                <span className="max-sm:hidden">· </span>
+                {aside}
+              </span>
+            )}
           </p>
-          <h1 className="mt-0.5 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold uppercase leading-none tracking-[0.02em] text-white text-[26px] sm:text-[32px]">
+          <h1 className="mt-2 sm:mt-0.5 font-['Oswald','Be_Vietnam_Pro',sans-serif] font-bold uppercase leading-none tracking-[0.02em] text-white text-[26px] sm:text-[32px]">
             {title}
           </h1>
           {(subtitle || (chips && chips.length > 0)) && (

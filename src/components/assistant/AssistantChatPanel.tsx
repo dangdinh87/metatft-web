@@ -186,7 +186,7 @@ export default function AssistantChatPanel({
       {...motionProps}
       style={{ transformOrigin: 'bottom right' }}
       aria-label={tx('TFT assistant', 'Trợ lý ĐTCL')}
-      className="fixed z-[45] right-3 bottom-3 sm:right-4 sm:bottom-4 w-[400px] max-w-[calc(100vw-1.5rem)] h-[600px] max-h-[calc(100dvh-1.5rem)] flex flex-col bg-[#181B22] rounded-[14px] overflow-hidden"
+      className="fixed z-[45] right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:right-4 sm:bottom-4 w-[400px] max-w-[calc(100vw-1.5rem)] h-[600px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom,0px))] flex flex-col bg-[#181B22] rounded-[14px] overflow-hidden"
     >
       <header className="flex items-center gap-1 pl-3 pr-2 h-12 shrink-0 bg-[#111318]">
         <Mascot size={40} interactive={false} mood={mascotMood} look={streaming && !mascotMood ? 'up' : undefined} className="-my-1.5" />

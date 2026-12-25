@@ -54,10 +54,14 @@ import {
   TraitTooltipTrigger,
   useResilientImg,
 } from '../common/TftTooltip';
-import { ChevronIcon, CloseIcon, ExternalLinkIcon, ResetIcon } from '../common/ui-icons';
+import { ChevronIcon, CloseIcon, ExternalLinkIcon, FilterIcon, ResetIcon } from '../common/ui-icons';
 import { PlaceDelta } from '../primitives/PlaceDelta';
 import { buildTraitSelectOptions } from '../primitives/trait-select-options';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
+import { useIsPhone } from '../../lib/ui/use-is-phone';
+import { MobileSheet, SheetStagger } from '../common/mobile-sheet';
+import { FILTER_ACTIVE_TRIGGER } from '../primitives/filter-trigger-style';
+import { StatsPhoneList } from './stats-phone-list';
 
 export interface StatsExplorerPageProps {
   region?: StatsRegion;
@@ -258,9 +262,6 @@ function augmentSearchRank(aug: Augment, q: string, level: 'ALL' | 1 | 2 | 3, lo
   return searchRank(q, aug, [localName, aug.name, aug.nameEn], [aug.desc, aug.descEn]);
 }
 
-/** Header cells stick to the top of the table's scroll box on phones (opaque, over the rows). */
-const TH_STICKY = 'max-sm:sticky max-sm:top-0 max-sm:z-[2] max-sm:bg-[#14161C]';
-
 /**
  * Row "Xếp bài" shortcut: revealed on row hover with a mouse, always shown on touch screens (hover never
  * fires there, and an invisible button still took taps meant for the row) and on keyboard focus
@@ -404,6 +405,9 @@ function writeExplorerFilters(filters: ExplorerFilters): void {
   }
 }
 
+/** Stats row type → detail page kind */
+const DETAIL_KIND = { units: 'unit', items: 'item', traits: 'trait', augments: 'augment' } as const;
+
 export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   region = 'GLOBAL',
   onRegionChange,
@@ -412,6 +416,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   onOpenInBuilder,
 }) => {
   const { lang, t, locName, locRole } = useLanguage();
+  const isPhone = useIsPhone();
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
   const [initialFilters] = useState(readExplorerFilters);
   const [entityType, setEntityType] = useState<StatsEntityType>(initialFilters.type);
@@ -812,24 +818,19 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     []
   );
 
-  // "Chênh lệch" (= TB − the row's baseline, the same order as the TB column) pushed Top 4 off a phone screen: phones
-  // hide it unless it is the sort column (audit 10/12/2026 P2-22)
-  const deltaPhoneHidden = sortBy === 'placeDelta' ? '' : 'max-sm:hidden';
-
   // Sortable column: a real button inside the header cell (keyboard + screen readers), aria-sort on the
   // sorted one (audit 10/12/2026 P2-24: it was a clickable <th> with no role or state)
   const renderSortHeader = (
     key: SortKey,
     label: string,
-    align: 'left' | 'right' = 'right',
-    extraClassName = ''
+    align: 'left' | 'right' = 'right'
   ) => {
     const active = sortBy === key;
     return (
       <th
         scope="col"
         aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-        className={`py-0 px-0 ${TH_STICKY} ${align === 'right' ? 'text-right' : 'text-left'} ${extraClassName}`}
+        className={`py-0 px-0 ${align === 'right' ? 'text-right' : 'text-left'}`}
       >
         <button
           type="button"
@@ -911,6 +912,176 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
     return null;
   };
 
+  // The filter controls: inline in the filter row, or stacked full width in the phone filter sheet
+  const serverAndRank = (cls?: string) => (
+    <>
+      {onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" className={cls} />}
+      {onRankFilterChange && (
+        <RankFilterSelect
+          value={rankFilter}
+          onChange={onRankFilterChange}
+          size="sm"
+          className={cls}
+          maxLevel={syncMeta?.topRankLevel}
+        />
+      )}
+    </>
+  );
+  const pairedUnitSelect = (cls: string) => (
+    <TftSelect
+      value={withUnit}
+      onChange={setWithUnit}
+      size="sm"
+      className={cls}
+      menuMinWidth={200}
+      ariaLabel={tx('Condition by Champion', 'Kết hợp cùng Tướng')}
+      options={[
+        { value: '', label: tx('Champion: any', 'Tướng: Tất cả') },
+        ...sortedShopChamps.map((c) => ({
+          value: c.apiName,
+          label: `${c.cost}${tx('g', 'v')} · ${locName(c)}`,
+          textLabel: locName(c),
+          icon: (
+            <ChampionImage
+              championId={c.apiName}
+              kind="square"
+              alt=""
+              loading="lazy"
+              className="w-5 h-5 rounded-[4px] object-cover border"
+              style={costRingStyle(c.cost, 1, '#181B22')}
+            />
+          ),
+        })),
+      ]}
+    />
+  );
+  const pairedTraitSelect = (cls: string) => (
+    <TftSelect
+      value={withTrait}
+      onChange={setWithTrait}
+      size="sm"
+      className={cls}
+      menuMinWidth={180}
+      ariaLabel={tx('Condition by Trait', 'Kết hợp cùng Tộc Hệ')}
+      options={buildTraitSelectOptions(sortedTraits, locName, tx('Trait: any', 'Tộc/Hệ: Tất cả'))}
+    />
+  );
+  const pairedItemSelect = (cls: string) => (
+    <TftSelect
+      value={withItem}
+      onChange={setWithItem}
+      size="sm"
+      className={cls}
+      menuMinWidth={220}
+      ariaLabel={tx('Condition by Item', 'Kết hợp cùng Trang bị')}
+      options={[
+        { value: '', label: tx('Item: any', 'Trang bị: Tất cả') },
+        ...filterItems.map((it) => ({
+          value: it.apiName,
+          label: locName(it),
+          textLabel: locName(it),
+          icon: (
+            <img
+              src={it.icon}
+              alt=""
+              loading="lazy"
+              className="w-5 h-5 rounded-[4px] object-cover"
+            />
+          ),
+        })),
+      ]}
+    />
+  );
+  const boostersSwitch = (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={maxDeltaOnly}
+      onClick={toggleMaxDeltaQuick}
+      title={tx('Avg place at least 0.10 better than baseline', 'Hạng TB tốt hơn mức chuẩn ít nhất 0.10')}
+      className="h-8 inline-flex items-center gap-2 px-1 text-[12px] text-[#C9CDD4] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+    >
+      <span
+        aria-hidden="true"
+        className={`relative w-7 h-4 rounded-full transition-colors duration-150 ${
+          maxDeltaOnly ? 'bg-[#10B981]' : 'bg-[#2B303C]'
+        }`}
+      >
+        <span
+          className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-transform duration-150 ${
+            maxDeltaOnly ? 'translate-x-3' : ''
+          }`}
+        />
+      </span>
+      {tx('Placement boosters only', 'Chỉ hiện mục giúp lên hạng')}
+    </button>
+  );
+  const clearPairing = () => {
+    setWithUnit('');
+    setWithTrait('');
+    setWithItem('');
+  };
+  /** Filters set in the phone sheet (server and rank aside, as on the comps page) */
+  const sheetFilterCount = [withUnit, withTrait, withItem, maxDeltaOnly].filter(Boolean).length;
+  const openRow = (row: EntityStatRow) => openEntityDetail(DETAIL_KIND[row.entityType], row.id);
+
+  const quickFilters = (
+    <>
+      {entityType === 'units' && (
+        <CostSegmented value={costQuick} onChange={setCostQuick} className="shrink-0" />
+      )}
+
+      {entityType === 'items' && (
+        <TftSegmented<'ALL' | 'craftable' | 'emblem' | 'artifact' | 'radiant'>
+          size="sm"
+          className="shrink-0"
+          value={itemCatQuick}
+          onChange={setItemCatQuick}
+          ariaLabel={tx('Item category', 'Loại trang bị')}
+          options={[
+            { value: 'ALL', label: tx('All', 'Tất cả') },
+            { value: 'craftable', label: tx('Craftable', 'Đồ ghép') },
+            { value: 'emblem', label: tx('Emblem', 'Ấn') },
+            { value: 'artifact', label: tx('Artifact', 'Tạo tác') },
+            { value: 'radiant', label: tx('Radiant', 'Ánh sáng') },
+          ]}
+        />
+      )}
+
+      {entityType === 'traits' && (
+        <TftSegmented<'ALL' | 'origin' | 'class' | 'emblem'>
+          size="sm"
+          className="shrink-0"
+          value={traitRoleQuick}
+          onChange={setTraitRoleQuick}
+          ariaLabel={tx('Trait role', 'Loại tộc/hệ')}
+          options={[
+            { value: 'ALL', label: tx('All', 'Tất cả') },
+            { value: 'origin', label: t('db.traitOrigin') },
+            { value: 'class', label: t('db.traitClass') },
+            { value: 'emblem', label: tx('Craftable emblem', 'Có Ấn ghép') },
+          ]}
+        />
+      )}
+
+      {entityType === 'augments' && (
+        <TftSegmented
+          size="sm"
+          className="shrink-0"
+          value={String(augLevelQuick)}
+          onChange={(v) => setAugLevelQuick(v === 'ALL' ? 'ALL' : (Number(v) as 1 | 2 | 3))}
+          ariaLabel={tx('Augment tier', 'Bậc lõi')}
+          options={[
+            { value: 'ALL', label: tx('All', 'Tất cả') },
+            { value: '1', label: t('aug.level.1') },
+            { value: '2', label: t('aug.level.2') },
+            { value: '3', label: t('aug.level.3') },
+          ]}
+        />
+      )}
+    </>
+  );
+
   const patchNumber = (tftData.patchLabel || '').match(/\d+\.\d+/)?.[0] ?? null;
 
   return (
@@ -920,11 +1091,14 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
           {tx('TFT Set {set} stats', 'Thống kê ĐTCL Mùa {set}', { set: tftData.setNumber })}
         </h1>
-        <p className="text-[12px] text-[#9CA3AF] mt-1">
-          {tx(
-            'Avg place, top 4 and pick rate for every unit, item and trait.',
-            'Hạng TB, tỉ lệ Top 4 và tỉ lệ chọn của từng tướng, trang bị và tộc/hệ.'
-          )}
+        {/* Not on phones: the site header already names the patch right above */}
+        <p className="max-md:hidden text-[12px] text-[#9CA3AF] mt-1">
+          <span>
+            {tx(
+              'Avg place, top 4 and pick rate for every unit, item and trait.',
+              'Hạng TB, tỉ lệ Top 4 và tỉ lệ chọn của từng tướng, trang bị và tộc/hệ.'
+            )}
+          </span>
           {patchNumber && (
             <span className="text-[#848B98]">
               {' '}
@@ -943,6 +1117,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
             value={entityType}
             onChange={setEntityType}
             size="md"
+            fullWidth={isPhone}
             options={(
               [
                 ['units', t('stats.entity.units'), playableChampions.length],
@@ -956,7 +1131,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                 // Same font for label and count (tabular digits) on one baseline, so the number does not sit low
                 <span className="inline-flex items-baseline gap-1.5">
                   {label}
-                  <span className="tabular-nums text-[12px] font-normal text-[#A1A7B3]">{totalCount}</span>
+                  {/* Phones: no counts, so the four tabs fit the screen without a cut-off one */}
+                  {!isPhone && <span className="tabular-nums text-[12px] font-normal text-[#A1A7B3]">{totalCount}</span>}
                 </span>
               ),
             }))}
@@ -967,193 +1143,72 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         {/* Conditional Delta Explorer Filter + Search + Quick Filters */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            {/* Server, rank and "paired with" only change numbers: the augment list has none, so they go */}
-            {!augmentCatalogMode && onRegionChange && <RegionFilterSelect value={region} onChange={onRegionChange} size="sm" />}
-            {!augmentCatalogMode && onRankFilterChange && (
-              <RankFilterSelect value={rankFilter} onChange={onRankFilterChange} size="sm" maxLevel={syncMeta?.topRankLevel} />
-            )}
-
-            {/* Conditional Delta Pairing Box */}
-            {!augmentCatalogMode && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">
-                {tx('Paired with:', 'Khi kết hợp cùng:')}
-              </span>
-
-              <TftSelect
-                value={withUnit}
-                onChange={setWithUnit}
-                size="sm"
-                className="max-w-[200px]"
-                menuMinWidth={200}
-                ariaLabel={tx('Condition by Champion', 'Kết hợp cùng Tướng')}
-                options={[
-                  { value: '', label: tx('Champion: any', 'Tướng: Tất cả') },
-                  ...sortedShopChamps.map((c) => ({
-                    value: c.apiName,
-                    label: `${c.cost}${tx('g', 'v')} · ${locName(c)}`,
-                    textLabel: locName(c),
-                    icon: (
-                      <ChampionImage
-                        championId={c.apiName}
-                        kind="square"
-                        alt=""
-                        loading="lazy"
-                        className="w-5 h-5 rounded-[4px] object-cover border"
-                        style={costRingStyle(c.cost, 1, '#181B22')}
-                      />
-                    ),
-                  })),
-                ]}
-              />
-
-              <span className="text-xs font-mono-num text-[#848B98]">/</span>
-
-              <TftSelect
-                value={withTrait}
-                onChange={setWithTrait}
-                size="sm"
-                className="max-w-[200px]"
-                menuMinWidth={180}
-                ariaLabel={tx('Condition by Trait', 'Kết hợp cùng Tộc Hệ')}
-                options={buildTraitSelectOptions(sortedTraits, locName, tx('Trait: any', 'Tộc/Hệ: Tất cả'))}
-              />
-
-              <span className="text-xs font-mono-num text-[#848B98]">/</span>
-
-              <TftSelect
-                value={withItem}
-                onChange={setWithItem}
-                size="sm"
-                className="max-w-[200px]"
-                menuMinWidth={220}
-                ariaLabel={tx('Condition by Item', 'Kết hợp cùng Trang bị')}
-                options={[
-                  { value: '', label: tx('Item: any', 'Trang bị: Tất cả') },
-                  ...filterItems.map((it) => ({
-                    value: it.apiName,
-                    label: locName(it),
-                    textLabel: locName(it),
-                    icon: (
-                      <img
-                        src={it.icon}
-                        alt=""
-                        loading="lazy"
-                        className="w-5 h-5 rounded-[4px] object-cover"
-                      />
-                    ),
-                  })),
-                ]}
-              />
-
-              {(withUnit || withTrait || withItem) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWithUnit('');
-                    setWithTrait('');
-                    setWithItem('');
-                  }}
-                  className="h-7 px-2 rounded-[6px] hover:bg-white/[0.06] text-[11px] font-semibold text-[#C9CDD4] hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <CloseIcon className="w-3 h-3" />
-                  <span>{tx('Clear', 'Bỏ lọc')}</span>
-                </button>
-              )}
-            </div>
+            {isPhone ? (
+              <>
+                {/* Phones: one "Bộ lọc" button + search, like the comps page; the rest opens in a sheet. The augment
+                    list has no numbers to filter, so no button there */}
+                {!augmentCatalogMode && (
+                  <button
+                    type="button"
+                    onClick={() => setFilterSheetOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={filterSheetOpen}
+                    className={`touch-hit shrink-0 inline-flex items-center gap-1.5 h-9 pl-2.5 pr-3 rounded-[8px] text-[13px] font-semibold cursor-pointer transition-colors ${
+                      sheetFilterCount > 0 ? FILTER_ACTIVE_TRIGGER : 'bg-[#181B22] text-[#E5E7EB] active:bg-[#262A34]'
+                    }`}
+                  >
+                    <FilterIcon className={`w-4 h-4 ${sheetFilterCount > 0 ? 'text-[#F5A623]' : 'text-[#9CA3AF]'}`} />
+                    {tx('Filters', 'Bộ lọc')}
+                    {sheetFilterCount > 0 && <span className="font-mono-num text-[#F5A623]">{sheetFilterCount}</span>}
+                  </button>
+                )}
+              </>
+            ) : (
+              !augmentCatalogMode && (
+                // Server, rank and "paired with" only change numbers: the augment list has none, so they go
+                <>
+                  {serverAndRank()}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">
+                      {tx('Paired with:', 'Khi kết hợp cùng:')}
+                    </span>
+                    {pairedUnitSelect('max-w-[200px]')}
+                    <span className="text-xs font-mono-num text-[#848B98]">/</span>
+                    {pairedTraitSelect('max-w-[200px]')}
+                    <span className="text-xs font-mono-num text-[#848B98]">/</span>
+                    {pairedItemSelect('max-w-[200px]')}
+                    {(withUnit || withTrait || withItem) && (
+                      <button
+                        type="button"
+                        onClick={clearPairing}
+                        className="h-7 px-2 rounded-[6px] hover:bg-white/[0.06] text-[11px] font-semibold text-[#C9CDD4] hover:text-white inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <CloseIcon className="w-3 h-3" />
+                        <span>{tx('Clear', 'Bỏ lọc')}</span>
+                      </button>
+                    )}
+                  </div>
+                </>
+              )
             )}
 
             {/* Search Input */}
             <TftSearchInput
               value={searchInput}
               onChange={setSearch}
-              size="sm"
-              wrapperClassName="flex-1 min-w-[180px] max-w-xs"
+              size={isPhone ? 'md' : 'sm'}
+              wrapperClassName={isPhone ? 'flex-1 min-w-0' : 'flex-1 min-w-[180px] max-w-xs'}
               placeholder={t('stats.searchPlaceholder')}
               aria-label={t('stats.searchPlaceholder')}
             />
 
             {/* Minimum sample size stays at the default (MIN5) without a visible control: users do not need to tune it */}
 
-            {/* Sub-tab Specific Quick Filter Strip */}
-            {entityType === 'units' && (
-              <CostSegmented value={costQuick} onChange={setCostQuick} className="shrink-0" />
-            )}
+            {/* Phones: a line of their own, or the tier/trait groups squeeze the search down to its icon */}
+            {isPhone ? <div className="basis-full flex">{quickFilters}</div> : quickFilters}
 
-            {entityType === 'items' && (
-              <TftSegmented<'ALL' | 'craftable' | 'emblem' | 'artifact' | 'radiant'>
-                size="sm"
-                className="shrink-0"
-                value={itemCatQuick}
-                onChange={setItemCatQuick}
-                ariaLabel={tx('Item category', 'Loại trang bị')}
-                options={[
-                  { value: 'ALL', label: tx('All', 'Tất cả') },
-                  { value: 'craftable', label: tx('Craftable', 'Đồ ghép') },
-                  { value: 'emblem', label: tx('Emblem', 'Ấn') },
-                  { value: 'artifact', label: tx('Artifact', 'Tạo tác') },
-                  { value: 'radiant', label: tx('Radiant', 'Ánh sáng') },
-                ]}
-              />
-            )}
-
-            {entityType === 'traits' && (
-              <TftSegmented<'ALL' | 'origin' | 'class' | 'emblem'>
-                size="sm"
-                className="shrink-0"
-                value={traitRoleQuick}
-                onChange={setTraitRoleQuick}
-                ariaLabel={tx('Trait role', 'Loại tộc/hệ')}
-                options={[
-                  { value: 'ALL', label: tx('All', 'Tất cả') },
-                  { value: 'origin', label: t('db.traitOrigin') },
-                  { value: 'class', label: t('db.traitClass') },
-                  { value: 'emblem', label: tx('Craftable emblem', 'Có Ấn ghép') },
-                ]}
-              />
-            )}
-
-            {entityType === 'augments' && (
-              <TftSegmented
-                size="sm"
-                className="shrink-0"
-                value={String(augLevelQuick)}
-                onChange={(v) => setAugLevelQuick(v === 'ALL' ? 'ALL' : (Number(v) as 1 | 2 | 3))}
-                ariaLabel={tx('Augment tier', 'Bậc lõi')}
-                options={[
-                  { value: 'ALL', label: tx('All', 'Tất cả') },
-                  { value: '1', label: t('aug.level.1') },
-                  { value: '2', label: t('aug.level.2') },
-                  { value: '3', label: t('aug.level.3') },
-                ]}
-              />
-            )}
-
-            {/* Quick filter: only rows that raise average placement by 0.10+ */}
-            {!augmentCatalogMode && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={maxDeltaOnly}
-                onClick={toggleMaxDeltaQuick}
-                title={tx('Avg place at least 0.10 better than baseline', 'Hạng TB tốt hơn mức chuẩn ít nhất 0.10')}
-                className="h-8 inline-flex items-center gap-2 px-1 text-[12px] text-[#C9CDD4] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`relative w-7 h-4 rounded-full transition-colors duration-150 ${
-                    maxDeltaOnly ? 'bg-[#10B981]' : 'bg-[#2B303C]'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-transform duration-150 ${
-                      maxDeltaOnly ? 'translate-x-3' : ''
-                    }`}
-                  />
-                </span>
-                {tx('Placement boosters only', 'Chỉ hiện mục giúp lên hạng')}
-              </button>
-            )}
+            {/* Quick filter: only rows that raise average placement by 0.10+ (in the sheet on phones) */}
+            {!isPhone && !augmentCatalogMode && boostersSwitch}
           </div>
 
           {/* Active Conditional Delta Banner */}
@@ -1162,11 +1217,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
               initial={{ opacity: 0, y: -3 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.12 }}
-              className="px-3 py-2 rounded-[6px] bg-[#14161C] border border-[#D4A853]/35 flex flex-wrap items-center justify-between gap-2 text-xs"
+              className="px-3 py-2 rounded-[6px] bg-[#14161C] border border-[#D4A853]/35 flex sm:flex-wrap items-center justify-between gap-2 text-xs"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[#8B93A5]">
-                  {tx('Paired with', 'Chênh lệch hạng khi kết hợp cùng')}
+                  {isPhone ? tx('Paired with:', 'Khi kết hợp cùng:') : tx('Paired with', 'Chênh lệch hạng khi kết hợp cùng')}
                 </span>
 
                 {activeCondChamp && (
@@ -1224,8 +1279,19 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   </ItemTooltipTrigger>
                 )}
               </div>
+              {/* Phones clear it here: the desktop "Bỏ lọc" sits by the selects, which live in the sheet */}
+              {isPhone && (
+                <button
+                  type="button"
+                  onClick={clearPairing}
+                  aria-label={tx('Clear', 'Bỏ lọc')}
+                  className="touch-hit -mr-1 w-7 h-7 shrink-0 inline-flex items-center justify-center rounded-[6px] text-[#C9CDD4] active:bg-white/[0.08] cursor-pointer"
+                >
+                  <CloseIcon className="w-3.5 h-3.5" />
+                </button>
+              )}
 
-              <span className="text-[11px] text-[#9CA3AF]">
+              <span className="max-md:hidden text-[11px] text-[#9CA3AF]">
                 {tx('▲ = finishes higher', '▲ = về hạng cao hơn')}
               </span>
             </motion.div>
@@ -1270,6 +1336,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           )}
           <AugmentInfoList augments={augmentCatalog} />
         </>
+      ) : isPhone ? (
+        <StatsPhoneList key={rowsVersion} rows={filteredAndSorted} sortBy={sortBy} sortDir={sortDir} onSort={handleSort} onOpen={openRow} />
       ) : (
         <>
         {groupBaseline !== null && (
@@ -1288,29 +1356,26 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           </p>
         )}
         <div className="relative bg-[#181B22] rounded-[10px] overflow-hidden">
-          {/* Phones: the table scrolls inside a viewport-high box so its header row stays on screen
-              (sticky top needs the scroll box: overflow-x alone already makes it one) */}
-          <div className="overflow-x-auto max-sm:max-h-[78svh] max-sm:overflow-y-auto overscroll-x-contain">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#14161C] text-[10px]">
-                  <th scope="col" className={`py-2.5 pl-3.5 pr-2 w-10 text-[#848B98] font-mono-num max-sm:hidden`}>
+                  <th scope="col" className="py-2.5 pl-3.5 pr-2 w-10 text-[#848B98] font-mono-num">
                     {t('stats.col.rank')}
                   </th>
                   {renderSortHeader('tier', t('stats.col.tier'), 'left')}
-                  {/* Phones: the name column stays pinned while the numbers scroll under it */}
-                  <th scope="col" className="py-2.5 px-3 text-[#8B93A5] min-w-[150px] sm:min-w-[230px] sm:w-full max-sm:sticky max-sm:left-0 max-sm:top-0 max-sm:z-[3] max-sm:bg-[#14161C] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
+                  <th scope="col" className="py-2.5 px-3 text-[#8B93A5] min-w-[230px] w-full">
                     {t('stats.col.name')}
                   </th>
                   {renderSortHeader('avgPlace', t('stats.col.avgPlace'))}
-                  {renderSortHeader('placeDelta', t('stats.col.placeDelta'), 'right', deltaPhoneHidden)}
+                  {renderSortHeader('placeDelta', t('stats.col.placeDelta'))}
                   {renderSortHeader('top4Rate', t('stats.col.top4Rate'))}
                   {renderSortHeader('winRate', t('stats.col.winRate'))}
                   {renderSortHeader('pickRate', t('stats.col.pickRate'))}
-                  <th scope="col" className={`py-2.5 px-2.5 text-[#8B93A5] text-center ${TH_STICKY}`}>
+                  <th scope="col" className="py-2.5 px-2.5 text-[#8B93A5] text-center">
                     {t('stats.col.placeHist')}
                   </th>
-                  <th scope="col" className={`py-2.5 pl-2.5 pr-3.5 text-[#8B93A5] whitespace-nowrap ${TH_STICKY}`}>
+                  <th scope="col" className="py-2.5 pl-2.5 pr-3.5 text-[#8B93A5] whitespace-nowrap">
                     {t('stats.col.topPairings')}
                   </th>
                 </tr>
@@ -1335,22 +1400,11 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                   return (
                     <tr
                       key={`${row.entityType}-${row.id}`}
-                      onClick={() =>
-                        openEntityDetail(
-                          row.entityType === 'units'
-                            ? 'unit'
-                            : row.entityType === 'items'
-                              ? 'item'
-                              : row.entityType === 'traits'
-                                ? 'trait'
-                                : 'augment',
-                          row.id
-                        )
-                      }
+                      onClick={() => openRow(row)}
                       className="bg-[#181B22] hover:bg-[#1F222B] transition-colors group cursor-pointer"
                     >
                       {/* # Rank */}
-                      <td className="py-2 pl-3.5 pr-2 font-mono-num text-[11px] text-[#848B98] max-sm:hidden">
+                      <td className="py-2 pl-3.5 pr-2 font-mono-num text-[11px] text-[#848B98]">
                         {idx + 1}
                       </td>
 
@@ -1360,7 +1414,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       </td>
 
                       {/* Entity Cell */}
-                      <td className="py-2 px-3 sm:max-w-0 max-sm:[&>*]:max-w-[150px] max-sm:sticky max-sm:left-0 max-sm:z-[1] max-sm:bg-[#181B22] max-sm:group-hover:bg-[#1F222B] max-sm:shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)]">
+                      <td className="py-2 px-3 max-w-0">
                         {row.entityType === 'units' &&
                           (() => {
                             const ch = champById.get(row.id);
@@ -1567,7 +1621,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
                       </td>
 
                       {/* Place Delta (Δ) + Horizontal Bidirectional Mini Bar */}
-                      <td className={`py-2 px-2.5 ${deltaPhoneHidden}`}>
+                      <td className="py-2 px-2.5">
                         <div className="flex flex-col items-end gap-1">
                           <span
                             className="font-mono-num font-bold text-xs leading-none"
@@ -1659,6 +1713,60 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
         </div>
         </>
       )}
+
+      <MobileSheet
+        open={isPhone && filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title={tx('Filters', 'Bộ lọc')}
+        footer={
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={sheetFilterCount === 0}
+              onClick={() => {
+                clearPairing();
+                setMaxDeltaOnly(false);
+              }}
+              className="h-10 px-3 rounded-[8px] text-[14px] text-[#9AA1AD] hover:text-white hover:bg-white/[0.05] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
+            >
+              {tx('Reset', 'Đặt lại')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterSheetOpen(false)}
+              className="h-10 px-5 rounded-[8px] text-[14px] font-semibold bg-[#D4A853] text-[#15171C] hover:bg-[#E0B866] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+            >
+              {tx('Done', 'Xong')}
+            </button>
+          </div>
+        }
+      >
+        <SheetStagger className="flex flex-col gap-2 pt-1">
+          {serverAndRank('w-full').props.children}
+          <p className="pt-2 text-[12px] text-[#9CA3AF]">{tx('Paired with:', 'Khi kết hợp cùng:')}</p>
+          {pairedUnitSelect('w-full')}
+          {pairedTraitSelect('w-full')}
+          {pairedItemSelect('w-full')}
+          <TftSelect<SortKey>
+            ariaLabel={tx('Sort by', 'Xếp theo')}
+            prefix={tx('Sort', 'Xếp theo')}
+            value={sortBy === 'placeDelta' ? 'avgPlace' : sortBy}
+            onChange={(key) => {
+              if (key !== sortBy) handleSort(key);
+            }}
+            size="sm"
+            className="w-full mt-2"
+            options={[
+              { value: 'tier', label: t('stats.col.tier') },
+              { value: 'avgPlace', label: t('stats.col.avgPlace') },
+              { value: 'top4Rate', label: 'Top 4' },
+              { value: 'winRate', label: 'Top 1' },
+              { value: 'pickRate', label: t('stats.col.pickRate') },
+            ]}
+          />
+          {boostersSwitch}
+        </SheetStagger>
+      </MobileSheet>
     </div>
   );
 };

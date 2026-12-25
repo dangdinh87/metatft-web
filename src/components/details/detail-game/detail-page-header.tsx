@@ -38,8 +38,9 @@ export const DetailPageHeader: React.FC<{
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-[#9CA3AF]">
           <span>{tx('Patch {p}', 'Bản {p}', { p: ACTIVE_SET.patch })}</span>
           <span aria-hidden="true">·</span>
-          <span>{about}</span>
-          <span aria-hidden="true">·</span>
+          {/* Phones: patch and server only. The sentence wrapped and left a "·" hanging at each line end */}
+          <span className="max-sm:sr-only">{about}</span>
+          <span aria-hidden="true" className="max-sm:hidden">·</span>
           <span className="inline-flex items-center gap-1">
             <RegionFlag region={region} />
             {regionName(t(`region.${region}`))}

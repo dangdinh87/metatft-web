@@ -225,7 +225,7 @@ const ChampionsTab: React.FC = () => {
           value={searchInput}
           onChange={setSearch}
           size="sm"
-          wrapperClassName="flex-1 min-w-[200px] max-w-xs"
+          wrapperClassName="flex-1 min-w-[200px] sm:max-w-xs"
           placeholder={t('db.champSearch')}
           aria-label={t('db.champSearch')}
         />

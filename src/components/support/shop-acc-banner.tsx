@@ -182,7 +182,7 @@ export function ShopAccPopup({ enabled }: { enabled: boolean }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: 0.18, ease: 'easeOut' } }}
           exit={{ opacity: 0, transition: { duration: 0.12, ease: 'easeIn' } }}
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-3 sm:items-center"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:items-center"
           onMouseDown={(e) => e.target === e.currentTarget && close('close')}
         >
           <motion.div

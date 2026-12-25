@@ -134,11 +134,12 @@ export const MobileBottomNav: React.FC<{ entries: BottomNavEntry[] }> = ({ entri
         </span>
         {s.isNew && <NewChip className="absolute -top-1.5 left-[15px]" />}
       </motion.span>
-      <span className="max-w-full truncate">{s.label}</span>
+      {/* Its own line height: truncate clips, and at leading-none it cut the dot of "Dị" and the tail of "g" */}
+      <span className="max-w-full truncate leading-[1.45]">{s.label}</span>
     </>
   );
   const slotClass = (s: Slot) =>
-    `group relative flex-1 min-w-0 h-14 flex flex-col items-center justify-center gap-1 px-0.5 font-tft-display text-[11px] font-medium leading-none cursor-pointer transition-colors ${
+    `group relative flex-1 min-w-0 h-14 flex flex-col items-center justify-center gap-0.5 px-0.5 font-tft-display text-[12px] font-medium leading-none cursor-pointer transition-colors ${
       s.active || sheet === s.key ? 'text-[#F8FAFC]' : 'text-[#94A3B8] active:text-[#E4E7EC]'
     }`;
 
@@ -148,7 +149,7 @@ export const MobileBottomNav: React.FC<{ entries: BottomNavEntry[] }> = ({ entri
     <>
       <nav
         aria-label={tx('Main', 'Điều hướng chính')}
-        className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0B0C10] border-t border-white/[0.08] pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0B0C10] border-t border-white/[0.08] pb-[var(--bottom-nav-inset)]"
       >
         <div className="flex items-stretch max-w-[560px] mx-auto">
           {slots.map((s) =>

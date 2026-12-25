@@ -23,17 +23,31 @@
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-canvas);
     color: #E4E7EC;
+    /* Home screen app held sideways: keep clear of the notch (0 in a browser tab, see index.html) */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
-  /* Phone bottom tab bar (mobile-bottom-nav.tsx): 56px + its 1px hairline + the home-indicator inset. The page pads
+  /* Gap under the phone tab bar's labels: the home indicator, and never under 8px in the home screen app, where the
+     bar sits on the screen edge with no browser bar below it (owner 26/12/2026: "bị sát ở dưới quá") */
+  :root {
+    --bottom-nav-inset: env(safe-area-inset-bottom, 0px);
+  }
+  @media (display-mode: standalone) {
+    :root {
+      --bottom-nav-inset: max(env(safe-area-inset-bottom, 0px), 8px);
+    }
+  }
+
+  /* Phone bottom tab bar (mobile-bottom-nav.tsx): 56px + its 1px hairline + the inset above. The page pads
      its end by it and floating controls lift by it (`bottom-[calc(1rem+var(--bottom-nav-h,0px))]`); 0 elsewhere. */
   @media (max-width: 767px) {
     :root.has-bottom-nav {
-      --bottom-nav-h: calc(57px + env(safe-area-inset-bottom));
+      --bottom-nav-h: calc(57px + var(--bottom-nav-inset));
     }
     /* + the 64px "Thêm vào màn hình chính" strip while it sits on the bar (pwa/add-to-home-screen.tsx) */
     :root.has-bottom-nav.has-install-strip {
-      --bottom-nav-h: calc(121px + env(safe-area-inset-bottom));
+      --bottom-nav-h: calc(121px + var(--bottom-nav-inset));
     }
     :root.has-bottom-nav body {
       padding-bottom: var(--bottom-nav-h);

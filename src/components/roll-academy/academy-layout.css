@@ -9,7 +9,7 @@
   --ra6-metal-light:#d4ad76;
   --ra6-cut:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 12px);
   grid-template-rows:var(--hud-top-height) minmax(0,1fr) var(--hud-dock-height);
-  padding:clamp(5px,1vh,12px) clamp(7px,.95vw,22px) max(4px,env(safe-area-inset-bottom));
+  padding:clamp(5px,1vh,12px) max(clamp(7px,.95vw,22px),env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(clamp(7px,.95vw,22px),env(safe-area-inset-left));
 }
 .ra2-round[data-arena-look='foundry'] .ra2-backdrop {
   background:

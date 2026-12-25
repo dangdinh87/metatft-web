@@ -343,7 +343,7 @@ export const SiteFooter: React.FC = () => {
 
   return (
     <footer
-      className="mt-16"
+      className="mt-6 sm:mt-16"
       // Transparent at the top edge, full chrome color ~200px down: no hard slab under the art
       style={{
         background:
@@ -351,7 +351,7 @@ export const SiteFooter: React.FC = () => {
       }}
     >
       {/* Full width art, its two cards in the page column (FooterLobby) */}
-      <div className="pt-14">
+      <div className="pt-8 sm:pt-14">
         <FooterLobby />
       </div>
       <div>
