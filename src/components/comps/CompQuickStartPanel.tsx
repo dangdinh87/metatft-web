@@ -15,6 +15,7 @@ import { copyText } from '../../lib/ui/copy-text';
 import { observedLevels } from './level-tab-stats';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
+import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import { buildStageBoards, rerollLevelOf } from './comp-stage-boards';
 import { track } from '../../lib/track';
@@ -28,7 +29,8 @@ import { track } from '../../lib/track';
  *    stage: Cấp N = the lineups players end on (13/12/2026: the derived "Đầu trận" Cấp 4…7 rows are gone,
  *    they put 4-costs on level 5 boards), without an avg place (15/12/2026: the boards of a level are the players
  *    who went out there; a fast-8 comp's level-8 lineup read "5.58").
- *  - Right: the picked board, the leveling path on one line, and the carousel order.
+ *  - Right: the picked board, the leveling path on one line, how to unlock its locked units, the carousel order and
+ *    what being contested costs (comp-play-notes.tsx).
  * Gone from this tab: the Đầu game / Cấp độ / Linh hoạt switch, "Ưu tiên trang bị" (8 components ×5…×1),
  * "Tướng chủ lực" (the board already shows who holds items), "Điều kiện thắng" (S/A/B grades with no data
  * behind them) and the core/flex block (now in the "Tướng" tab).
@@ -344,7 +346,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           </section>
         )}
 
+        <CompUnlockNeeds comp={comp} />
         <CompCarouselPriority comp={comp} title={t('comps.drawer.carousel')} />
+        <CompContestNote comp={comp} />
       </div>
     </div>
   );

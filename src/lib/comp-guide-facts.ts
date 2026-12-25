@@ -213,14 +213,16 @@ export function augmentOwnerId(
 export type CompAugmentReason = 'pick' | 'trait' | 'unit';
 
 /**
- * The comp's augments: its listed picks first, then every augment tied to one of its active traits or
- * its units. Never generic augments the comp has no link to.
+ * The comp's augments: its listed picks first, then every augment tied to one of its active traits, then the Hero
+ * Augment of the unit it is built on (`heroUnitIds`: hero-augment.ts compHeroAugment). A unit's own augments are all
+ * Hero Augments, a different comp each: matched on every unit fielded, 23 of 43 comps recommended one for a filler
+ * (Illbeats Draven told to take Olaf's, 26/12/2026). Never generic augments the comp has no link to.
  */
 export function augmentsForComp(
   picks: readonly string[],
   allAugmentIds: readonly string[],
   activeTraitIds: ReadonlySet<string>,
-  unitIds: ReadonlySet<string>,
+  heroUnitIds: ReadonlySet<string>,
   ownerOf: (augmentId: string) => { kind: 'trait' | 'unit'; id: string } | null,
   limit = 8
 ): Array<{ id: string; reason: CompAugmentReason; ownerId?: string }> {
@@ -237,7 +239,7 @@ export function augmentsForComp(
     if (seen.has(id)) continue;
     const owner = ownerOf(id);
     if (!owner) continue;
-    if (owner.kind === 'trait' ? !activeTraitIds.has(owner.id) : !unitIds.has(owner.id)) continue;
+    if (owner.kind === 'trait' ? !activeTraitIds.has(owner.id) : !heroUnitIds.has(owner.id)) continue;
     seen.add(id);
     out.push({ id, reason: owner.kind, ownerId: owner.id });
   }

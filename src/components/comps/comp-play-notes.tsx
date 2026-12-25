@@ -1,0 +1,79 @@
+/**
+ * Two things to know before committing to a comp, on the open comp ("Bắt đầu nhanh") and the comp page:
+ *  - "Cần mở khóa": how to unlock each locked unit of its board. The padlock on a portrait only said that something
+ *    has to be done; the condition sat in a tooltip, which a phone never opens (38 of 43 comps field such a unit).
+ *  - "Khi bị tranh bài": the places it loses when another player runs it too. Only a gap past its chance spread
+ *    (lobby-signals.ts contestCost): 6 of 43 comps on 26/12/2026, Vệ Sĩ Jax and Illbeats Draven about a place each.
+ */
+import React, { useMemo } from 'react';
+import { champById } from '../../data/gameData';
+import { contestCost, type CompContest } from '../../lib/clustering/lobby-signals';
+import { useLanguage } from '../../lib/i18n/LanguageContext';
+import { tx } from '../../lib/i18n/tx';
+import type { Champion, MetaComp } from '../../types/tft';
+import { ChampPortrait } from '../common/ChampPortrait';
+import { DrawerSectionTitle } from './comp-list-ui';
+
+/** A contested comp that loses this much (places) is worth leaving early */
+const CONTEST_COSTLY = 0.5;
+
+/** The board's units a player has to unlock, cheapest first (the order they come up in a game) */
+export function lockedUnitsOf(comp: Pick<MetaComp, 'units'>): Champion[] {
+  const seen = new Set<string>();
+  return comp.units
+    .map((u) => champById.get(u.champId))
+    .filter((c): c is Champion => Boolean(c?.unlockCondition) && !seen.has(c!.apiName) && Boolean(seen.add(c!.apiName)))
+    .sort((a, b) => a.cost - b.cost || a.apiName.localeCompare(b.apiName));
+}
+
+export const CompUnlockNeeds: React.FC<{ comp: Pick<MetaComp, 'units'>; className?: string }> = ({ comp, className = '' }) => {
+  const { lang, locName } = useLanguage();
+  const locked = useMemo(() => lockedUnitsOf(comp), [comp]);
+  if (locked.length === 0) return null;
+  return (
+    <section className={`space-y-2.5 ${className}`}>
+      <DrawerSectionTitle>{tx('Units to unlock', 'Cần mở khóa')}</DrawerSectionTitle>
+      <ul className="space-y-2">
+        {locked.map((c) => (
+          <li key={c.apiName} className="flex items-center gap-2.5">
+            <ChampPortrait champId={c.apiName} size="xs" />
+            <p className="min-w-0 flex-1 text-[13px] leading-snug text-[#C9CDD4]">
+              <span className="font-semibold text-[#F3F4F6]">{locName(c)}</span>
+              <br />
+              {lang === 'vi' ? c.unlockCondition : c.unlockConditionEn || c.unlockCondition}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+/** What being contested costs, in one line; null when the boards do not show a clear cost */
+export function contestAdvice(c: CompContest | undefined): string | null {
+  const cost = contestCost(c);
+  if (cost === null) return null;
+  const n = cost.toFixed(1);
+  return cost >= CONTEST_COSTLY
+    ? tx(
+        'Contested, it loses about {n} places: if you see another player on it early, switch.',
+        'Có người chơi cùng bài thì tụt khoảng {n} hạng: thấy từ sớm thì nên đổi bài.',
+        { n }
+      )
+    : tx(
+        'Contested, it loses about {n} places: stay on it only if your items and units fit better.',
+        'Có người chơi cùng bài thì tụt khoảng {n} hạng: chỉ nên theo khi đồ và tướng của bạn hợp hơn.',
+        { n }
+      );
+}
+
+export const CompContestNote: React.FC<{ comp: Pick<MetaComp, 'contestStats'>; className?: string }> = ({ comp, className = '' }) => {
+  const advice = contestAdvice(comp.contestStats);
+  if (!advice) return null;
+  return (
+    <section className={`space-y-1.5 ${className}`}>
+      <DrawerSectionTitle>{tx('When contested', 'Khi bị tranh bài')}</DrawerSectionTitle>
+      <p className="text-[13px] leading-snug text-[#C9CDD4]">{advice}</p>
+    </section>
+  );
+};

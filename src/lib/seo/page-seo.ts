@@ -46,6 +46,7 @@ import { homeWhy } from './home-why';
 import { toolPageGuide, type ToolGuideKey } from './tool-page-guides';
 import { getEmblemRules } from '../emblem-lab/emblem-rules';
 import { findEmblemComps } from '../emblem-lab/emblem-finder';
+import { compsForHandedItem } from '../../components/comps/comp-item-signals';
 import { SET19_ARTICLE_SLUG, SET19_KEY_ART } from '../set19/set19-art';
 import { BAND_MECHANICS, set19SeoCopy } from '../set19/set19-copy';
 import { hasObservedSample } from '../observed-stats';
@@ -1065,7 +1066,16 @@ function buildItemPage(
         note: [holder ? guide.heldBy(loc(lang, holder)) : '', share ? `${Math.round(share * 100)}%` : ''].filter(Boolean).join(' · '),
       };
     });
-    const compUses = emblemUses.length ? emblemUses : sortComps(comps)
+    // Artifacts and radiants: the same comps and holders the page and the tier list's "Đồ đang có" show
+    const handedUses = compsForHandedItem(comps, it.apiName).map(({ comp, holders }) => {
+      const holder = holders[0] ? champById.get(holders[0]) : undefined;
+      return {
+        href: pathFor(lang, 'comps', { kind: 'comp', id: comp.id }),
+        text: compName(lang, comp),
+        note: holder ? guide.heldBy(loc(lang, holder)) : '',
+      };
+    });
+    const compUses = emblemUses.length ? emblemUses : handedUses.length ? handedUses : sortComps(comps)
       .flatMap((m) => {
         const holder = m.units.find((u) => u.items?.includes(it.apiName));
         const champ = holder ? champById.get(holder.champId) : undefined;

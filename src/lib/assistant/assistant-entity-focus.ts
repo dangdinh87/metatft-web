@@ -12,6 +12,7 @@
  * - comps whose guide suggests an augment ("bài nào chơi Cặp Đôi Hoàn Cảnh").
  */
 import { champById, tftData } from '../../data/gameData';
+import { compsForHandedItem } from '../../components/comps/comp-item-signals';
 import { slugify } from '../seo/entity-slugs';
 import type { MetaComp, Trait } from '../../types/tft';
 import { hasObservedSample } from '../observed-stats';
@@ -182,6 +183,16 @@ export function traitCompsLine(traitId: string, comps: MetaComp[], lang: Lang): 
 
 function holdersInComps(id: string, comps: MetaComp[], lang: Lang): string[] {
   const vi = lang === 'vi';
+  // Artifacts and radiants: the comps and holders the tier list's "Đồ đang có" answers with, best fit first
+  const handed = compsForHandedItem(comps, id, MAX_ITEM_HOLDERS);
+  if (handed.length) {
+    return handed.map(({ comp, holders }) => {
+      const who = holders[0];
+      const cp = who ? pathFor('unit', who, 'champions') : null;
+      const unit = who ? `${champName(who, lang)}${cp ? ` ${cp}` : ''} ` : '';
+      return `${unit}(${vi ? 'trong' : 'in'} ${compName(comp, lang)}, ${compStats(comp, lang)})`;
+    });
+  }
   const out: string[] = [];
   const seen = new Set<string>();
   for (const m of [...comps].sort(byPlacement)) {

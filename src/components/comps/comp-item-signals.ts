@@ -11,6 +11,8 @@
  * Board counts stay internal (hide-sample-size): the UI shows levels, tiers and average placements only.
  */
 import { itemById, resolveCanonicalItemId } from '../../data/gameData';
+import { isThinComp } from '../../lib/consensus/rare-comp';
+import { radiantBaseId, radiantBases } from '../../lib/radiant-base';
 import { HOLDER_MAX, HOLDER_MIN_GAMES, HOLDER_MIN_SHARE } from '../../lib/clustering/item-holders';
 import type { EmblemUse, MetaComp, TierRank } from '../../types/tft';
 
@@ -30,6 +32,11 @@ export interface ItemUse {
    */
   emblemOnly?: true;
   /**
+   * An artifact the comp's boards carry clearly more than most (MetaComp.artifactUse): how well it fits, 0..1, on the
+   * scale `share` is read on. Its share alone (1–18% of boards) never made a hit: artifacts are handed out, not built.
+   */
+  artifactFit?: number;
+  /**
    * An emblem row with no holder in `holders`: the lineup unit `emblemUse` counts most copies on, when it has
    * EMBLEM_COMMON_HOLDER_SHARE of them (emblemCommonHolder). Named for a pick of the emblem itself (namedHolders: the
    * chip's face, Emblem Lab's wearer); a component's builds keep `holders` only, as before emblemUse.
@@ -44,6 +51,28 @@ export function namedHolders(use: ItemUse | undefined): string[] {
 }
 
 const canon = (id: string) => resolveCanonicalItemId(id);
+
+/**
+ * An artifact at twice the average board's rate reads "Hợp" (0.3), from 2.8 times "Rất hợp" (0.5): LEVEL_MIN_SCORE. Past
+ * that it grows slowly: one comp at 6 times must not push a comp at 1.6 times under the levels' relative floor.
+ */
+const ARTIFACT_CORE_LIFT = 2.8;
+const artifactFitOf = (lift: number) =>
+  lift < ARTIFACT_CORE_LIFT ? Math.max(0, (lift - 1) / 4 + 0.05) : Math.min(1, 0.5 + (lift - ARTIFACT_CORE_LIFT) * 0.02);
+
+/** A held item's row: its own, or its base item's for a radiant (src/lib/radiant-base.ts) */
+function pickedItemUse(usage: ReadonlyMap<string, ItemUse>, id: string): ItemUse | undefined {
+  const own = usage.get(id);
+  const base = radiantBaseId(id);
+  const viaBase = base ? usage.get(base) : undefined;
+  return viaBase && viaBase.share > (own?.share ?? 0) ? viaBase : own;
+}
+
+/** How much the comp uses a full item, 0..1: its share of the boards, or an artifact's fit */
+const strengthOf = (use: ItemUse) => Math.max(use.share, use.artifactFit ?? 0);
+
+/** The comp counts as using the item: on ITEM_HIT_SHARE of its boards, or an artifact it carries more than most */
+const isHit = (use: ItemUse) => use.share >= ITEM_HIT_SHARE || use.artifactFit !== undefined;
 
 /**
  * Share given to an item of the listed build when the comp has no observed boards (bundled guide, owner
@@ -118,6 +147,17 @@ export function compItemUsage(comp: MetaComp): Map<string, ItemUse> {
         if (common) row.commonHolder = common;
       }
       out.set(id, row);
+    }
+    for (const use of comp.artifactUse ?? []) {
+      if (!use || typeof use.itemId !== 'string' || !Number.isFinite(use.lift)) continue;
+      const id = canon(use.itemId);
+      const row = out.get(id);
+      const holders = (use.holders ?? []).map((h) => h.champId);
+      out.set(id, {
+        ...(row ?? { share: use.share, avgPlace: comp.avgPlace, placeDelta: 0, games: use.boards, holders }),
+        ...(row && !row.holders.length ? { holders } : {}),
+        artifactFit: artifactFitOf(use.lift),
+      });
     }
     return out;
   }
@@ -275,14 +315,14 @@ export function compItemFitScore(
       weight += COMPONENT_WEIGHT;
       if (s >= 0.2 && !hits.includes(id)) hits.push(id);
     } else {
-      const use = usage.get(id);
-      // The "lifts the comp" bonus needs as many boards as a shown "Tốt lên" row (splitItemDeltas)
-      const lift = use && use.games >= ITEM_DELTA_MIN_GAMES ? Math.max(0, -use.placeDelta) * 0.3 : 0;
-      const s = use ? use.share + lift : 0;
-      score += s;
-      usageScore += use ? use.share : 0;
+      const use = pickedItemUse(usage, id);
+      // The "lifts the comp" bonus needs as many boards as a shown "Tốt lên" row (splitItemDeltas). None for an
+      // artifact: it arrives late, so the boards holding one placed better before it did anything
+      const lift = use && use.artifactFit === undefined && use.games >= ITEM_DELTA_MIN_GAMES ? Math.max(0, -use.placeDelta) * 0.3 : 0;
+      score += use ? strengthOf(use) + lift : 0;
+      usageScore += use ? strengthOf(use) : 0;
       weight += 1;
-      if (use && use.share >= ITEM_HIT_SHARE && !hits.includes(id)) hits.push(id);
+      if (use && isHit(use) && !hits.includes(id)) hits.push(id);
     }
   }
   const builds: Record<string, string[]> = {};
@@ -294,7 +334,7 @@ export function compItemFitScore(
   const wearers: Record<string, string[]> = {};
   for (const id of hits) {
     // A picked item names its holders, an emblem's common holder too; what a component builds names `holders` only
-    const worn = isComponent(id) ? (builds[id] ?? []).map((itemId) => [itemId, usage.get(itemId)?.holders ?? []] as const) : [[id, namedHolders(usage.get(id))] as const];
+    const worn = isComponent(id) ? (builds[id] ?? []).map((itemId) => [itemId, usage.get(itemId)?.holders ?? []] as const) : [[id, namedHolders(pickedItemUse(usage, id))] as const];
     for (const [itemId, holders] of worn) if (holders.length && !wearers[itemId]?.length) wearers[itemId] = [...holders];
   }
   return { score: weight > 0 ? score / weight : 0, usage: weight > 0 ? usageScore / weight : 0, hits, builds, wearers };
@@ -389,16 +429,38 @@ export function compItemBoosts(comp: MetaComp, max = 4): CompItemBoost[] {
   return out.sort((a, b) => b.gain - a.gain).slice(0, max);
 }
 
-/** For the picker tiles: how many comps use each item (share ≥ ITEM_HIT_SHARE) or want each component. */
+export interface ItemCompFit {
+  comp: MetaComp;
+  /** Units to put the item on, best first; empty when no unit stands out */
+  holders: string[];
+}
+
+/** Comps for an artifact or a radiant in hand, best fit first: the "Đồ đang có" answer, for the item page, its
+ *  server-rendered text and Choncc. Other items keep the comps whose board holds them. */
+export function compsForHandedItem(comps: readonly MetaComp[], itemId: string, max = 8): ItemCompFit[] {
+  const id = canon(itemId);
+  const category = itemById.get(id)?.category;
+  if (category !== 'artifact' && category !== 'radiant') return [];
+  const pool = comps.filter((c) => c.isLiveClustered && !isThinComp(c));
+  const fits = rankCompItemFits(new Map(pool.map((c) => [c.id, compItemUsage(c)])), [id]);
+  return pool
+    .filter((c) => fits.has(c.id))
+    .sort((a, b) => itemFitRank(fits.get(b.id)) - itemFitRank(fits.get(a.id)) || a.avgPlace - b.avgPlace)
+    .slice(0, max)
+    .map((comp) => ({ comp, holders: fits.get(comp.id)?.wearers[id] ?? [] }));
+}
+
+/** For the picker tiles: how many comps use each item (isHit; a radiant counts its base item's comps) or want each component. */
 export function itemPoolCounts(usages: Iterable<Map<string, ItemUse>>): Map<string, number> {
   const counts = new Map<string, number>();
   const bump = (id: string) => counts.set(id, (counts.get(id) ?? 0) + 1);
   for (const usage of usages) {
     const wanted = new Set<string>();
     for (const [itemId, use] of usage) {
-      if (use.share >= ITEM_HIT_SHARE) wanted.add(itemId);
+      if (isHit(use)) wanted.add(itemId);
       if (use.share >= 0.1 && !use.emblemOnly) for (const c of itemById.get(itemId)?.composition ?? []) wanted.add(canon(c));
     }
+    for (const [radiantId, baseId] of radiantBases()) if (wanted.has(baseId)) wanted.add(radiantId);
     wanted.forEach(bump);
   }
   return counts;

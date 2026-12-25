@@ -14,6 +14,7 @@ import {
   unitPresenceMap,
   type CompAugmentReason,
 } from '../../lib/comp-guide-facts';
+import { compHeroAugment } from '../../lib/hero-augment';
 import { useDisabledAugments } from '../../lib/use-disabled-augments';
 import type { Champion, MetaComp, UnitPresence } from '../../types/tft';
 import { PlaceDelta } from '../primitives/PlaceDelta';
@@ -192,7 +193,7 @@ export const augmentOwner = (augmentId: string) => augmentOwnerId(augmentId, tra
 const AUG_LEVEL_TEXT: Record<number, string> = { 3: 'text-[#D7B8F5]', 2: 'text-[#F5C451]', 1: 'text-[#CBD5E1]' };
 
 /**
- * The comp's augments: the guide's picks, then the augments of its active traits and of its units, each
+ * The comp's augments: the guide's picks, then the augments of its active traits and its Hero Augment, each
  * with the stages it is offered at. Riot's match data carries no augments, so there are no numbers here.
  */
 export const CompAugmentList: React.FC<{
@@ -207,12 +208,12 @@ export const CompAugmentList: React.FC<{
   const { lang, t, locName, locDesc } = useLanguage();
   const { ids: disabledIds } = useDisabledAugments();
   const list = useMemo(() => {
-    const unitIds = new Set(comp.units.map((u) => u.champId));
+    const hero = compHeroAugment(comp.units);
     return augmentsForComp(
       comp.bestAugments,
       tftData.augments.map((a) => a.apiName),
       activeTraitIds,
-      unitIds,
+      new Set(hero ? [hero.champId] : []),
       augmentOwner
     )
       .map((x) => ({ ...x, aug: augmentById.get(x.id)! }))
@@ -236,8 +237,8 @@ export const CompAugmentList: React.FC<{
         lang={lang}
         title={t('comps.drawer.augments')}
         sub={tx(
-          "The guide's picks, plus the augments of this comp's traits and units",
-          'Lõi theo hướng dẫn, cùng lõi của tộc/hệ và tướng trong đội hình'
+          "The guide's picks, plus the augments of this comp's traits",
+          'Lõi theo hướng dẫn, cùng lõi của tộc/hệ trong đội hình'
         )}
       />
       <ul className={`mt-3 grid gap-1.5 md:grid-cols-2 ${flat ? 'lg:grid-cols-3' : singleColumn ? 'lg:grid-cols-1' : ''}`}>

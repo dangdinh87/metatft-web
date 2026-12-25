@@ -122,6 +122,7 @@ import { capTierBySample, capTiersBySample } from './tier-sample-floor';
 import { rankedTftEntry } from '../riot/ranked-tft-entry';
 import { applyTierMoves } from '../stats/tier-history';
 import { itemHolders } from './item-holders';
+import { artifactUseByComp } from './artifact-use';
 import { emblemUseFromBoards } from './emblem-use';
 import { keepLoneUnitsApart } from '../lone-unit-positioning';
 import {
@@ -1491,24 +1492,22 @@ export async function rebuildRegionAnalytics(
     mergedComps.push(built);
   }
 
-  // Lobby signals (contest rate, matchups) from the 8 boards of each analysed match
+  // Contest rate from the 8 boards of each analysed match, and the artifacts each comp carries more than most
   const listed = new Set(mergedComps.map((c) => c.id));
+  const listedCompOf = (clusterId: string): string | null => {
+    const compId = compOfCluster.get(clusterId);
+    return compId && listed.has(compId) ? compId : null;
+  };
   const lobby = computeLobbySignals(
-    boards.map((b) => {
-      const compId = compOfCluster.get(b.clusterId) ?? null;
-      return { matchId: b.matchId, placement: b.placement, compId: compId && listed.has(compId) ? compId : null };
-    }),
+    boards.map((b) => ({ matchId: b.matchId, placement: b.placement, compId: listedCompOf(b.clusterId) })),
     MIN_RELIABLE_GAMES
   );
+  const artifacts = artifactUseByComp(boards.map((b) => ({ compId: listedCompOf(b.clusterId), units: b.units })));
   for (let i = 0; i < mergedComps.length; i++) {
-    const sig = lobby.get(mergedComps[i].id);
-    if (!sig) continue;
-    mergedComps[i] = {
-      ...mergedComps[i],
-      ...(sig.contest ? { contestStats: sig.contest } : {}),
-      ...(sig.hardMatchups.length > 0 ? { hardMatchups: sig.hardMatchups } : {}),
-      ...(sig.easyMatchups.length > 0 ? { easyMatchups: sig.easyMatchups } : {}),
-    };
+    const contestStats = lobby.get(mergedComps[i].id);
+    const artifactUse = artifacts.get(mergedComps[i].id);
+    if (!contestStats && !artifactUse) continue;
+    mergedComps[i] = { ...mergedComps[i], ...(contestStats ? { contestStats } : {}), ...(artifactUse ? { artifactUse } : {}) };
   }
 
   // Headline numbers from every stored match of the set, recency-weighted (comp_day_stats), once the

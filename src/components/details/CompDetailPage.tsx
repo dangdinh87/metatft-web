@@ -8,7 +8,6 @@ import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } 
 import {
   calculateSynergies,
   mirrorBoardUnits,
-  resolveCanonicalItemId,
   tftData,
 } from '../../data/gameData';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
@@ -16,7 +15,6 @@ import { tx } from '../../lib/i18n/tx';
 import {
   regionToUrlParam,
   type BoardUnit,
-  type Champion,
   type MetaComp,
 } from '../../types/tft';
 import { buildOgImageUrl, fetchMetaComps, retryWhenOnline } from '../../utils/apiClient';
@@ -28,10 +26,7 @@ import { TftGoldCoinIcon, TftStatIcon } from '../common/TftIcons';
 import { CheckIcon, ChevronIcon, CloseIcon, CopyIcon, ImportIcon } from '../common/ui-icons';
 import { HintTooltip } from '../common/TftTooltip';
 import { TraitBadge } from '../common/TraitBadge';
-import {
-  AP_CORE_ITEM_IDS,
-  compCoreRoles,
-} from '../comps/ItemBagOptimizer';
+import { compCoreRoles } from '../comps/ItemBagOptimizer';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { LoadFailedNotice, LoadFailedState, TacticalStateView } from '../primitives/TacticalStateView';
 import { TftSegmented } from '../primitives/TftSegmented';
@@ -50,7 +45,8 @@ import { CompAugmentList, CompGamePlan, CompStarTable } from './comp-guide-secti
 import { CompLevelBoardsSection } from './comp-level-boards-section';
 import { defaultBoardUnits } from '../comps/comp-default-board';
 import { buildThreeStageBoards } from '../comps/comp-stage-boards';
-import { CompLobbySection } from './comp-lobby-section';
+import { CompLobbySection, hasContestSection } from './comp-lobby-section';
+import { CompUnlockNeeds } from '../comps/comp-play-notes';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import { CompPageTabs } from './comp-page-tabs';
 import { CompItemsPanel } from '../comps/comp-items-panel';
@@ -276,81 +272,6 @@ function getCompLocalizedBundleRaw(comp: MetaComp, lang: Language): {
   };
 }
 
-function buildScoutingMatchupChecklist(
-  comp: MetaComp,
-  carryChamp: Champion | undefined,
-  tankChamp: Champion | undefined,
-  lang: Language
-): Array<{ title: string; rule: string; tag: string }> {
-  const carryName =
-    lang === 'en'
-      ? carryChamp?.nameEn || carryChamp?.name || 'Primary carry'
-      : carryChamp?.name || 'Chủ lực';
-  const tankName =
-    lang === 'en'
-      ? tankChamp?.nameEn || tankChamp?.name || 'Main tank'
-      : tankChamp?.name || 'Chống chịu';
-  const range = carryChamp?.stats.range ?? 4;
-  const isAp =
-    carryChamp?.role === 'APCaster' ||
-    carryChamp?.role === 'APFighter' ||
-    comp.units.some((u) =>
-      u.items.some((i) => AP_CORE_ITEM_IDS.has(resolveCanonicalItemId(i)))
-    );
-
-  return [
-    {
-      tag: tx('Vs assassins', 'Chống sát thủ'),
-      title: tx('Protect against assassins like Akali', 'Chống sát thủ như Akali nhảy hàng sau'),
-      rule:
-        range >= 3
-          ? tx(
-              'Put a low-item unit next to {carry} in row 4 as bait, and pull one secondary tank back a row to peel leaping assassins.',
-              'Đặt 1 tướng ít đồ cạnh {carry} ở góc hàng 4 làm mồi, kéo thêm 1 tướng chống chịu phụ lùi 1 hàng để chặn sát thủ.',
-              { carry: carryName }
-            )
-          : tx(
-              'Move {carry} one hex in from the edge if an enemy assassin (e.g. Akali) stands on the same side.',
-              'Lùi {carry} vào 1 ô so với rìa bàn cờ nếu địch có sát thủ (ví dụ Akali) cùng cánh.',
-              { carry: carryName }
-            ),
-    },
-    {
-      tag: tx('Vs diagonal snipes', 'Né đạn chéo'),
-      title: tx('Dodge diagonal snipes like Ezreal', 'Né đòn bắn chéo góc như Ezreal'),
-      rule: tx(
-        'Use Mirror from Stage 4 when an enemy long-range carry (e.g. Ezreal) stands diagonally opposite {carry}.',
-        'Bật Lật góc từ Vòng 4 khi chủ lực tầm xa của địch (ví dụ Ezreal) đứng chéo góc với {carry}.',
-        { carry: carryName }
-      ),
-    },
-    {
-      tag: isAp ? tx('MR shred', 'Giảm kháng phép') : tx('Armor shred', 'Xuyên giáp'),
-      title: tx('Fight on the same side as {tank}', 'Đánh cùng cánh với {tank}', { tank: tankName }),
-      rule: isAp
-        ? tx(
-            'Keep {carry} on the same side as your Ionic Spark or Statikk Shiv holder to break the frontline faster.',
-            'Xếp {carry} cùng cánh với tướng cầm Nỏ Sét hoặc Dao Điện để phá tuyến đầu nhanh hơn.',
-            { carry: carryName }
-          )
-        : tx(
-            'Keep {carry} behind {tank} and on the same side as your Last Whisper or Evenshroud source, so physical damage breaks enemy tanks first.',
-            'Giữ {carry} sau {tank} và cùng cánh với nguồn Cung Xanh hoặc Giáp Vai Nguyệt Thần để bẻ tank địch trước.',
-            { carry: carryName, tank: tankName }
-          ),
-    },
-    {
-      tag: tx('Lobby contention', 'Bể tướng'),
-      title: tx('Pool check at 3-2 and 4-1', 'Kiểm tra bể tướng ở 3-2 và 4-1'),
-      rule: tx(
-        'Count who holds {carry} pairs before 4-1. If 2+ players contest it with more gold, roll one round earlier at 4-1.',
-        'Đếm số người giữ cặp {carry} trước 4-1. Nếu từ 2 người tranh và nhiều vàng hơn, roll sớm 1 vòng ở 4-1.',
-        { carry: carryName }
-      ),
-    },
-  ];
-}
-
 export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   id,
   region,
@@ -525,14 +446,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time, so `lang` must re-run this memo
     [comp, lang]
-  );
-
-  const scoutingChecklist = useMemo(
-    () =>
-      comp
-        ? buildScoutingMatchupChecklist(comp, coreRoles.carryChamp, coreRoles.tankChamp, lang)
-        : [],
-    [comp, coreRoles.carryChamp, coreRoles.tankChamp, lang]
   );
 
   const ogCardUrl = useMemo(
@@ -857,6 +770,8 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                 </div>
               </div>
 
+              <CompUnlockNeeds comp={comp} />
+
               {lv9CapUnits.length > 0 && (
                 <div>
                   <h2 className={SECTION_TITLE}>{tx('Add when you level up', 'Thêm khi lên cấp')}</h2>
@@ -978,46 +893,33 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                 },
               ]
             : []),
-          {
-            id: 'matchups',
-            label: tx('Matchups', 'Đối thủ'),
-            content: (
-              <div className="space-y-6">
-                {observed && (
-                  <CompLobbySection comp={comp} comps={comps} nameOf={(c) => getCompLocalizedBundle(c, lang).name} flat />
-                )}
-                {placeBuckets && (
-                  <div>
-                    <SectionHead lang={lang} title={tx('Placement spread', 'Phân bố hạng')} />
-                    <div className="mt-3 max-w-[420px]">
-                      <PlaceBars hist={placeBuckets} />
-                      <div className="mt-1 grid grid-cols-8 gap-1.5 text-center font-mono-num text-[11px] text-[#D1D5DB]">
-                        {placeBuckets.map((pct, idx) => (
-                          <span key={idx}>{pct.toFixed(0)}%</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-                <div>
-                  <SectionHead lang={lang} title={tx('Scouting and matchups', 'Do thám đối thủ')} />
-                  <div className="mt-3 grid gap-1.5 md:grid-cols-2">
-                    {scoutingChecklist.map((item, idx) => (
-                      <div key={idx} className={`${WELL} space-y-1 p-2.5`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#F3F4F6]">{item.title}</span>
-                          <span className="inline-flex h-[18px] shrink-0 items-center whitespace-nowrap rounded-[4px] bg-white/[0.06] px-1.5 text-[10px] font-medium text-[#9CA3AF]">
-                            {item.tag}
-                          </span>
+          // Hidden, not empty, for a comp with neither (a guide with no ranked boards)
+          ...(placeBuckets || (observed && hasContestSection(comp))
+            ? [
+                {
+                  id: 'placements',
+                  label: tx('Placements', 'Thứ hạng'),
+                  content: (
+                    <div className="grid gap-6 md:grid-cols-2">
+                      {placeBuckets && (
+                        <div>
+                          <SectionHead lang={lang} title={tx('Placement spread', 'Phân bố hạng')} />
+                          <div className="mt-3 max-w-[420px]">
+                            <PlaceBars hist={placeBuckets} />
+                            <div className="mt-1 grid grid-cols-8 gap-1.5 text-center font-mono-num text-[11px] text-[#D1D5DB]">
+                              {placeBuckets.map((pct, idx) => (
+                                <span key={idx}>{pct.toFixed(0)}%</span>
+                              ))}
+                            </div>
+                          </div>
                         </div>
-                        <p className="text-xs leading-relaxed text-[#9CA3AF]">{item.rule}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ),
-          },
+                      )}
+                      {observed && <CompLobbySection comp={comp} />}
+                    </div>
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
 

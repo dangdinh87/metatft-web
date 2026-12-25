@@ -1,4 +1,4 @@
-import type { CompContest, CompMatchup } from '../lib/clustering/lobby-signals';
+import type { CompContest } from '../lib/clustering/lobby-signals';
 /** 'S+' is never computed from stats: only a comp the owner adds by hand (`MetaComp.curated`) carries it. */
 export type TierRank = 'S+' | 'S' | 'A' | 'B' | 'C' | 'D';
 
@@ -324,6 +324,19 @@ export interface EmblemUse {
   holders: EmblemUseHolder[];
 }
 
+/** One artifact a comp's boards carry more often than the average board (src/lib/clustering/artifact-use.ts) */
+export interface ArtifactUse {
+  itemId: string;
+  /** Boards of the comp carrying it, in the newest-boards sample */
+  boards: number;
+  /** `boards` over the comp's boards in that sample (0..1) */
+  share: number;
+  /** How many times the average board's rate, pulled toward 1 on small counts */
+  lift: number;
+  /** Units wearing it, most boards first; empty when no unit has a quarter of them */
+  holders: ItemHolder[];
+}
+
 export interface MetaComp {
   id: string;
   /**
@@ -384,6 +397,8 @@ export interface MetaComp {
    * none qualifies; absent = not measured (payloads built before 21/12/2026, or the count failed).
    */
   emblemUse?: EmblemUse[];
+  /** Artifacts the comp's boards carry clearly more often than the average board, biggest lift first (artifact-use.ts) */
+  artifactUse?: ArtifactUse[];
   starRates?: Record<string, UnitStarStat[]>;
   /** Units on at least 80% of the comp's observed boards, most common first. Absent without a reliable sample */
   coreUnits?: UnitPresence[];
@@ -393,10 +408,6 @@ export interface MetaComp {
   optionUnits?: UnitPresence[];
   /** From the comp's lobbies: how often another player plays it too, and its avg place then vs alone */
   contestStats?: CompContest;
-  /** Comps whose presence in the lobby costs this comp places (beyond what they do to everyone), worst first */
-  hardMatchups?: CompMatchup[];
-  /** Comps this one does better against than their strength explains, best first */
-  easyMatchups?: CompMatchup[];
   /** Only when two patches both have a reliable sample for this comp */
   patchTrend?: CompPatchTrend;
   hexHeatmap?: HexHeatPoint[];
