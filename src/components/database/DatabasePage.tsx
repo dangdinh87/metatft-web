@@ -230,7 +230,7 @@ const ChampionsTab: React.FC = () => {
           aria-label={t('db.champSearch')}
         />
 
-        <CostSegmented value={costFilter} onChange={setCostFilter} />
+        <CostSegmented value={costFilter} onChange={setCostFilter} className="max-sm:w-full" />
 
         <TftSelect
           value={traitFilter}

@@ -53,6 +53,7 @@ import { OffbeatLikeButton, useOffbeatLikes } from './offbeat-likes';
 import { CompFullscreenView } from './comp-fullscreen-view';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
 import { TraitHoneycomb } from './trait-honeycomb';
+import { usePhoneCrestFit } from '../../lib/ui/use-phone-crest-fit';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
 import { CuratedBadge, DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
 import { PatchTrendChip } from './comp-signals-ui';
@@ -1907,6 +1908,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   // by default and says nothing about the comp, so it goes last (still listed under "+N"). Traits picked
   // in the Tộc/Hệ filter that this comp plays go before all of them, so their marks never hide in "+N".
   const matchedSet = useMemo(() => new Set(matchedTraits ?? []), [matchedTraits]);
+  const phoneCrests = usePhoneCrestFit();
   const activeSynergies = useMemo(() => {
     const active = synergies.filter((s) => s.style > 0);
     const solo = (s: (typeof active)[number]) => (s.style === 4 && s.count <= 1 ? 1 : 0);
@@ -2026,7 +2028,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   <h2 className="flex min-w-0 items-center text-[14px] font-semibold text-[#F3F4F6] leading-snug">
                     <span className="min-w-0 truncate" title={localized.name}>{localized.name}</span>
                     {comp.tierMove && (
-                      <span className="shrink-0">
+                      <span className="shrink-0 flex items-center">
                         <TierMoveIcon move={comp.tierMove} />
                       </span>
                     )}
@@ -2039,7 +2041,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 Two lines made every row ~40px taller than the big sites' 100px rows. */}
             {/* Big game crests in a honeycomb (6 + 5 shifted half a crest since 16/12; Định 08/12: "xếp giống ảnh tôi gửi");
                 the tier texture gives the breakpoint, the tooltip the count, the rest goes into "+N". */}
-            {/* sm+: the honeycomb (6 + 5). Phones: one line of up to 6 crests + "+N" (owner 14/12/2026: one comp filled
+            {/* sm+: the honeycomb (6 + 5). Phones: one line of as many crests as fit, then "+N" (owner 26/12/2026: "còn chỗ trống tộc hệ thì cứ show ra"; 14/12/2026: one comp filled
                 the screen, then "sao mất hết … tộc hệ": the crests stay, on one line) */}
             <TraitHoneycomb
               className="mt-1.5 max-sm:hidden"
@@ -2068,7 +2070,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             />
             <TraitHoneycomb
               className="mt-1 sm:hidden"
-              singleLine={6}
+              singleLine={phoneCrests}
               items={activeSynergies.map((syn, i) => (
                 <TraitMatchMark
                   key={syn.trait.apiName}

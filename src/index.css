@@ -1146,6 +1146,11 @@
   select {
     font-size: max(16px, 1em);
   }
+  /* The zoom rule is about the field, not its hint: the hint keeps the 13px of the buttons beside it */
+  input::placeholder,
+  textarea::placeholder {
+    font-size: 13px;
+  }
 }
 
 /* The comp rows on the first screen are laid out at their real height at once. Under content-visibility they first take

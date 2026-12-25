@@ -323,7 +323,7 @@ const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
               <AugmentTooltipTrigger augmentId={aug.apiName} className="block">
                 <div
                   onClick={() => openEntityDetail('augment', aug.apiName)}
-                  className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#1F222B] transition-colors cursor-pointer group"
+                  className="flex items-center gap-3 px-2.5 sm:px-4 py-2.5 hover:bg-[#1F222B] transition-colors cursor-pointer group"
                 >
                   <span data-tooltip-hotspot className="contents">
                     <ResilientEntityImg
@@ -337,7 +337,8 @@ const AugmentInfoList: React.FC<{ augments: Augment[] }> = ({ augments }) => {
                       <EntityLink kind="augment" id={aug.apiName}>
                         {locName(aug)}
                       </EntityLink>
-                      <span className="ml-2 text-[12px] font-normal text-[#8B93A5]">
+                      {/* Phones: a line of its own, or a long name pushes the rounds off the row */}
+                      <span className="sm:ml-2 max-sm:block max-sm:mt-0.5 text-[12px] font-normal text-[#8B93A5]">
                         {lvLabel}
                         {catText ? ` · ${catText}` : ''}
                         {aug.stages && aug.stages.length > 0 ? ` · ${aug.stages.join('/')}` : ''}
@@ -1028,13 +1029,14 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
   const quickFilters = (
     <>
       {entityType === 'units' && (
-        <CostSegmented value={costQuick} onChange={setCostQuick} className="shrink-0" />
+        <CostSegmented value={costQuick} onChange={setCostQuick} className={isPhone ? 'w-full' : 'shrink-0'} />
       )}
 
       {entityType === 'items' && (
         <TftSegmented<'ALL' | 'craftable' | 'emblem' | 'artifact' | 'radiant'>
           size="sm"
-          className="shrink-0"
+          fullWidth={isPhone}
+          className={isPhone ? '' : 'shrink-0'}
           value={itemCatQuick}
           onChange={setItemCatQuick}
           ariaLabel={tx('Item category', 'Loại trang bị')}
@@ -1051,7 +1053,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       {entityType === 'traits' && (
         <TftSegmented<'ALL' | 'origin' | 'class' | 'emblem'>
           size="sm"
-          className="shrink-0"
+          fullWidth={isPhone}
+          className={isPhone ? '' : 'shrink-0'}
           value={traitRoleQuick}
           onChange={setTraitRoleQuick}
           ariaLabel={tx('Trait role', 'Loại tộc/hệ')}
@@ -1067,7 +1070,8 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
       {entityType === 'augments' && (
         <TftSegmented
           size="sm"
-          className="shrink-0"
+          fullWidth={isPhone}
+          className={isPhone ? '' : 'shrink-0'}
           value={String(augLevelQuick)}
           onChange={(v) => setAugLevelQuick(v === 'ALL' ? 'ALL' : (Number(v) as 1 | 2 | 3))}
           ariaLabel={tx('Augment tier', 'Bậc lõi')}

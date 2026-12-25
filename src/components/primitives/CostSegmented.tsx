@@ -16,6 +16,7 @@ function costOptions(): readonly CostFilterValue[] {
  * Champion cost filter as one segmented control, styled like the in-game cost tiers: every option
  * carries the site's one gold glyph (stacked coins, as on cost pills) and a number in the rarity colour; the chosen one is lit in that colour
  * (tinted fill, 1px ring, 2px bar along the bottom) so the active tier is obvious from across the row.
+ * Phones: the tiers shrink to share the row (44px each ran "7" past the edge below 360px, owner 26/12/2026).
  */
 export const CostSegmented: React.FC<{
   value: number | 'ALL';
@@ -36,7 +37,7 @@ export const CostSegmented: React.FC<{
             type="button"
             aria-pressed={active}
             onClick={() => onChange(cost)}
-            className={`flex-auto min-w-9 px-2.5 rounded-[6px] text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors outline-none focus-visible:bg-white/[0.08] ${
+            className={`flex-auto min-w-9 px-2.5 max-sm:px-1.5 rounded-[6px] text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors outline-none focus-visible:bg-white/[0.08] ${
               active ? 'bg-[#2A2E39] text-white' : 'text-[#9CA3AF] hover:bg-white/[0.04] hover:text-[#E5E7EB]'
             }`}
           >
@@ -65,7 +66,7 @@ export const CostSegmented: React.FC<{
                 : {}),
             } as React.CSSProperties
           }
-          className={`group relative flex-auto min-w-11 px-2 inline-flex items-center justify-center gap-1 rounded-[6px] text-[13px] font-bold font-mono-num whitespace-nowrap cursor-pointer transition-[background-color,box-shadow,color] duration-150 outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--gem)] ${
+          className={`group relative flex-auto min-w-11 px-2 max-sm:min-w-0 max-sm:px-1 inline-flex items-center justify-center gap-1 rounded-[6px] text-[13px] font-bold font-mono-num whitespace-nowrap cursor-pointer transition-[background-color,box-shadow,color] duration-150 outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--gem)] ${
             active ? '' : 'hover:bg-[var(--gem-fill)]'
           }`}
         >

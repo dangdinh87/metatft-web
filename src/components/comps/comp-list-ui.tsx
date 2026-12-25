@@ -8,6 +8,7 @@ import { tx } from '../../lib/i18n/tx';
 import type { TierRank } from '../../types/tft';
 import { HintTooltip } from '../primitives/HintTooltip';
 import { ButtonSpinner } from '../primitives/loading-states';
+import { TrendIcon } from '../primitives/smooth-icons';
 import { DIAMOND_INK, DIAMOND_TIER_BG, DiamondGlyph, TIER_FILL } from '../primitives/MetallicTierBadge';
 import { LIST_ROW_ATTR } from '../../lib/ui/list-view-transition';
 
@@ -45,28 +46,16 @@ export const TierStrip: React.FC<{ tier: TierRank | string }> = ({ tier }) => {
 };
 
 /**
- * Tier moved since yesterday: a plain arrow after the comp name, green up / red down (owner picked this over
- * the game's double chevron, which read as unclear at 12px). Direction only, no "from" tier.
+ * Tier moved since yesterday, after the comp name: the same ▲ / ▼ and colours as buffs and nerfs in the news
+ * (owner 26/12/2026: "dùng icon đồng bộ với chỗ news"; a line arrow before that). Direction only, no "from" tier.
  */
 export const TierMoveIcon: React.FC<{ move: 'up' | 'down' }> = ({ move }) => {
   const up = move === 'up';
   const label = up ? tx('Tier up since yesterday', 'Lên bậc so với hôm qua') : tx('Tier down since yesterday', 'Xuống bậc so với hôm qua');
   return (
     <HintTooltip label={label}>
-      <span role="img" aria-label={label} className="inline-flex align-[-2px] ml-0.5">
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-3.5 h-3.5"
-          style={{ color: up ? '#4ADE80' : '#F87171' }}
-        >
-          <path d={up ? 'M12 19V5M5.5 11.5 12 5l6.5 6.5' : 'M12 5v14M5.5 12.5 12 19l6.5-6.5'} />
-        </svg>
+      <span role="img" aria-label={label} className={`flex items-center ml-1.5 ${up ? 'text-[#34D399]' : 'text-[#FB7185]'}`}>
+        <TrendIcon dir={move} className="w-2.5 h-2.5" />
       </span>
     </HintTooltip>
   );
