@@ -1,6 +1,5 @@
-import { motion } from 'framer-motion';
 import { filterForRankSet, parseRankSet, rankSetOfFilter, rankSetParam } from './lib/rank-set';
-import { Suspense, lazy, startTransition, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 import { AssistantDock } from './components/assistant/AssistantDock';
 import {
@@ -56,7 +55,6 @@ import type { ToolGuideKey } from './lib/seo/tool-page-guides';
 import { SiteFooter } from './components/seo/SiteFooter';
 import { preloadQuietly } from './lib/chunk-reload';
 import type { DbSubTab } from './components/database/DatabasePage';
-import { scrollBehavior } from './lib/ui/scroll-behavior';
 
 function isEntityHub(tab: string | null | undefined): tab is EntityHub {
   return Boolean(tab && (ENTITY_HUBS as readonly string[]).includes(tab));
@@ -522,8 +520,13 @@ export function App() {
       setNavCommit((n) => n + 1);
     });
   }, []);
-  useEffect(() => {
+  // The new page starts at its top, in the frame it appears. Scrolling on the tap moved the OLD page first (and
+  // smoothly, 0.5–0.9 s, with the new one swapped in halfway): that read as a stutter (owner 25/12/2026: "chuyển
+  // trang rất giật lag"). The nav tabs did not scroll at all, so a page could open halfway down.
+  useLayoutEffect(() => {
+    if (navCommit === 0) return;
     delete document.documentElement.dataset.navPending;
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [navCommit]);
 
   const pushAppUrl = useCallback(
@@ -580,7 +583,6 @@ export function App() {
         setSet19Open(false);
         setDetailRoute(nextRoute);
       });
-      window.scrollTo({ top: 0, behavior: scrollBehavior() });
     },
     [navigateInTransition, pushAppUrl]
   );
@@ -593,7 +595,7 @@ export function App() {
     }
     window.history.replaceState(null, '', composeAppUrl({ ...urlStateRef.current, detail: null }));
     setDetailRoute(null);
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    window.scrollTo({ top: 0 });
   }, []);
 
   useEffect(() => {
@@ -770,7 +772,6 @@ export function App() {
         setActiveTab(tab);
         setNavNonce((n) => n + 1);
       });
-      window.scrollTo({ top: 0 });
     },
     [navigateInTransition, pushAppUrl]
   );
@@ -788,7 +789,6 @@ export function App() {
       setNewsRoute({ slug: null });
       setActiveTab('comps');
     });
-    window.scrollTo({ top: 0 });
   }, [navigateInTransition, pushAppUrl]);
 
   const handleOpenSet19 = useCallback(() => {
@@ -805,7 +805,6 @@ export function App() {
       setSet19Open(true);
       setActiveTab('comps');
     });
-    window.scrollTo({ top: 0 });
   }, [navigateInTransition, pushAppUrl]);
 
   /** /bai-di: the comps tab with only the offbeat comps (nav item "Bài Dị", the link under the tier list) */
@@ -823,7 +822,6 @@ export function App() {
       setActiveTab('comps');
       setNavNonce((n) => n + 1);
     });
-    window.scrollTo({ top: 0 });
   }, [navigateInTransition, pushAppUrl]);
 
   const handleOpenInBuilder = useCallback((units: BoardUnit[], title?: string) => {
@@ -844,7 +842,6 @@ export function App() {
       if (title) setBuilderTitle(title);
       setActiveTab('builder');
     });
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [navigateInTransition, pushAppUrl]);
 
   const handleQuickPlayerSearch = useCallback((riotId: string, profileRegion?: string) => {
@@ -866,7 +863,7 @@ export function App() {
     setRegion(nextRegion);
     setPlayerSearchQuery(riotId);
     setActiveTab('players');
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    window.scrollTo({ top: 0 });
   }, [pushAppUrl]);
 
   const handleQuickPlayerSearchRef = useRef(handleQuickPlayerSearch);
@@ -956,13 +953,8 @@ export function App() {
               onOpenInBuilder={handleOpenInBuilder}
             />
           ) : (
-            <motion.div
-              key={activeTab}
-              // A set switch already animates the page (View Transition): no second fade
-              initial={document.documentElement.dataset.setSwitch ? false : { opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            >
+            // No fade-in: the new page replaced the old one with an empty frame first, a blink on every switch (25/12/2026)
+            <div key={activeTab}>
               {activeTab === 'comps' && (
                 <>
                   <MetaCompsPage
@@ -1037,7 +1029,7 @@ export function App() {
                   <ToolPageGuide page={guideKey} />
                 </Suspense>
               )}
-            </motion.div>
+            </div>
           )}
         </Suspense>
         </ErrorBoundary>

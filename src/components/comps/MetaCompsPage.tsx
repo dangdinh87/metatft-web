@@ -60,6 +60,7 @@ import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
 import { isHeroCompId } from '../../lib/hero-comp-id';
 import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
 import { CompPeekTrigger } from './comp-peek-card';
+import { ProgressiveRows } from './progressive-rows';
 import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
 import { copyText } from '../../lib/ui/copy-text';
 import { TftGoldStackIcon } from '../common/TftIcons';
@@ -259,6 +260,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const hasLive = liveKey !== null;
   const liveKeyRef = useRef(liveKey);
   liveKeyRef.current = liveKey;
+  // The payload the list on screen was built from
+  const shownPayloadRef = useRef(cachedLive);
   const [liveFailed, setLiveFailed] = useState(false);
   const [liveReload, setLiveReload] = useState(0);
   const [listVersion, setListVersion] = useState(0);
@@ -356,6 +359,19 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   useEffect(() => {
     let cancelled = false;
     const key = `${region}:${rankFilter}:${lang}`;
+    // The server saw a newer live patch than this bundle's label: retitle the page to match SSR
+    const adoptPatch = (sync: MetaSyncStatus) => {
+      const livePatch = sync.setNumber === LIVE_SET_NUMBER ? /\d+\.\d+/.exec(sync.patchLabel || '')?.[0] : null;
+      if (adoptObservedPatch(livePatch)) applyClientSeoLazy(window.location.pathname);
+    };
+    // Back on the tier list with its numbers still fresh: the first render already shows them. Asking again answered
+    // with the same payload and rebuilt all ~50 rows a second time (25/12/2026)
+    const cached = peekMetaComps({ region, tier: rankFilter, lang });
+    if (cached && cached === shownPayloadRef.current && liveKeyRef.current === key) {
+      if (cached.sync) adoptPatch(cached.sync);
+      setLiveLoading(false);
+      return;
+    }
     setLiveLoading(true);
     setLiveFailed(false);
     const show = (next: MetaComp[]) => {
@@ -369,6 +385,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
       // This view's own numbers stay. Another server's or rank's must not pass for this one's (with
       // their "updated N min ago"): back to the guides, which the retry line labels as such.
       if (liveKeyRef.current === key) return;
+      shownPayloadRef.current = null;
       setLiveKey(null);
       setSyncStatus(null);
       setEmblemPool(null);
@@ -383,6 +400,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         if (baselineOnly && ACTIVE_SET.status === 'live') {
           fail();
         } else if (payload?.comps && payload.comps.length > 0) {
+          shownPayloadRef.current = payload;
           setLiveKey(key);
           show(disambiguateCompNames(mergeStaticAndLiveComps(payload.comps)));
           // The PBE / an archive set's guides are a list, not ranked boards: Emblem Lab has no answer there either
@@ -391,9 +409,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         // A failed request carries a placeholder sync status (bootstrap): keep the last real one
         if (payload?.sync && !payload.failure) {
           setSyncStatus(payload.sync);
-          // The server saw a newer live patch than this bundle's label: retitle the page to match SSR
-          const livePatch = payload.sync.setNumber === LIVE_SET_NUMBER ? /\d+\.\d+/.exec(payload.sync.patchLabel || '')?.[0] : null;
-          if (adoptObservedPatch(livePatch)) applyClientSeoLazy(window.location.pathname);
+          adoptPatch(payload.sync);
         }
       })
       .catch(() => {
@@ -1124,8 +1140,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             {tx('No offbeat comps for this patch yet.', 'Bản này chưa có bài dị nào.')}
           </p>
         ) : (
-          <div data-has-open={hasAnyExpanded} className="group/list flex flex-col gap-1">
-            {sortedOffbeat.map((comp) => (
+          <div data-has-open={hasAnyExpanded} className="comp-rows group/list flex flex-col gap-1">
+            <ProgressiveRows
+              items={sortedOffbeat}
+              isHidden={() => false}
+              mountAll={deepLinkedCompId !== null}
+              renderRow={(comp) => (
               <CompLedgerRow
                 key={comp.id}
                 comp={comp}
@@ -1143,7 +1163,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 rankFilter={rankFilter}
                 like={{ count: likes.countOf(comp.id), liked: likes.likedOf(comp.id), onToggle: () => likes.toggle(comp.id) }}
               />
-            ))}
+              )}
+            />
           </div>
         )}
         {overlayPortal}
@@ -1642,7 +1663,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           // search keep the nodes: rows only move (runListTransition), rows that appear ease in.
           key={listVersion}
           data-has-open={listHasOpen}
-          className="group/list relative flex flex-col gap-1"
+          className="comp-rows group/list relative flex flex-col gap-1"
         >
           <FrameProgressBar active={liveLoading} label={tx('Loading live stats', 'Đang tải số liệu mới')} />
           {showListSkeleton && archetype !== 'OFFBEAT' && <CompListSkeleton />}
@@ -1687,8 +1708,13 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               )}
             </div>
           )}
-          {!showListSkeleton && orderedComps.map((comp) => (
-              <RevealRow key={comp.id} index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)}>
+          {!showListSkeleton && (
+            <ProgressiveRows
+              items={orderedComps}
+              isHidden={(comp) => !visibleIds.has(comp.id)}
+              mountAll={deepLinkedCompId !== null}
+              renderRow={(comp) => (
+              <RevealRow key={comp.id} index={visibleIndex.get(comp.id) ?? 0} rowId={comp.id} hidden={!visibleIds.has(comp.id)} easeIn={!cachedLive || listVersion > 0}>
                 <CompLedgerRow
                   comp={comp}
                   lang={lang}
@@ -1706,7 +1732,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   onOpenInBuilder={stableOpenInBuilder}
                 />
               </RevealRow>
-          ))}
+              )}
+            />
+          )}
         </div>
       </div>
 
@@ -1921,11 +1949,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
       // (a CSS state on the list, not a prop: opening a row re-renders just that row, not all of them).
       // Hover only adds the gold ring and a faint fill lift; it never changes the content's colours.
       // Rows scrolled out of view skip layout and paint (content-visibility; sizes = measured row heights:
-      // ~320px phone, ~296px tablet, 132/104px desktop), which keeps the open/close height animation and
+      // ~198px phone, ~274px tablet, 176/129px desktop; median of the live list 25/12/2026, keep in step with
+      // ROW_PLACEHOLDER in progressive-rows.tsx), which keeps the open/close height animation and
       // sort/filter changes cheap with ~50 rows (~12k nodes) on the page. Phones were left out until 09/12:
       // a sort click laid out every row (forced reflow in the list FLIP) → mobile INP p75 432 ms on "/";
       // with it, click → next frame 267–347 → 57–91 ms (4× CPU throttle, 390px).
-      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] [content-visibility:auto] [contain-intrinsic-size:auto_320px] md:[contain-intrinsic-size:auto_296px] lg:[contain-intrinsic-size:auto_132px] xl:[contain-intrinsic-size:auto_104px] ${
+      className={`group/row relative overflow-hidden scroll-mt-16 lg:scroll-mt-32 transition-[background-color] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] [content-visibility:auto] [contain-intrinsic-size:auto_198px] sm:[contain-intrinsic-size:auto_274px] lg:[contain-intrinsic-size:auto_176px] xl:[contain-intrinsic-size:auto_129px] ${
         isOpen ? 'bg-[#20242D] rounded-[10px]' : 'bg-[#181B22] hover:bg-[#1D2028] rounded-[8px]'
       }`}
     >

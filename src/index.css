@@ -1134,10 +1134,25 @@
   }
 }
 
-/* A page switch is rendering (App navigateInTransition): the outgoing page dims so the tap is acknowledged */
+/* The comp rows on the first screen are laid out at their real height at once. Under content-visibility they first take
+   the estimated height and settle a frame later: the list jumped as the page appeared. */
+.comp-rows > article:nth-child(-n + 6),
+.comp-rows > :nth-child(-n + 6) > article {
+  content-visibility: visible;
+}
+@media (min-width: 1024px) {
+  .comp-rows > article:nth-child(-n + 9),
+  .comp-rows > :nth-child(-n + 9) > article {
+    content-visibility: visible;
+  }
+}
+
+/* A page switch is rendering (App navigateInTransition): the outgoing page dims so the tap is acknowledged. Only
+   after 150ms: a quick switch that dimmed and undimmed read as a flicker (25/12/2026) */
 #main-content {
   transition: opacity 120ms ease-out;
 }
 html[data-nav-pending] #main-content {
   opacity: 0.55;
+  transition-delay: 150ms;
 }

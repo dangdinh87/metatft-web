@@ -70,14 +70,24 @@ export function notesNamingOnlyCompUnits(
   allUnits: ReadonlyArray<{ id: string; names: readonly string[] }>,
   compIds: ReadonlySet<string>
 ): string[] {
-  const foreign = allUnits
-    .filter((u) => !compIds.has(u.id))
-    .flatMap((u) => u.names.filter((n) => n && n.length >= 2))
-    // A name that is also part of a comp unit's name ('Akali' vs 'Akali True Damage') is not foreign
-    .filter((n) => !allUnits.some((u) => compIds.has(u.id) && u.names.some((cn) => cn.includes(n))));
-  if (foreign.length === 0) return [...notes];
-  const re = new RegExp(`(^|[^\\p{L}])(${foreign.map(escapeRe).join('|')})($|[^\\p{L}])`, 'u');
-  return notes.filter((line) => !re.test(line));
+  if (notes.length === 0) return [];
+  const ownNames = allUnits.filter((u) => compIds.has(u.id)).flatMap((u) => u.names);
+  // Plain substring first, the word-boundary regex only for a name the line does contain: one regex of ~190 names per
+  // comp cost 0.42 s of every switch to the tier list (4× CPU, 25/12/2026)
+  const namesForeignUnit = (line: string) =>
+    allUnits.some(
+      (u) =>
+        !compIds.has(u.id) &&
+        u.names.some(
+          (n) =>
+            n.length >= 2 &&
+            line.includes(n) &&
+            // A name that is also part of a comp unit's name ('Akali' vs 'Akali True Damage') is not foreign
+            !ownNames.some((own) => own.includes(n)) &&
+            new RegExp(`(^|[^\\p{L}])${escapeRe(n)}($|[^\\p{L}])`, 'u').test(line)
+        )
+    );
+  return notes.filter((line) => !namesForeignUnit(line));
 }
 
 /** Every unit id the comp fields: main board plus the lineups of its level boards. */

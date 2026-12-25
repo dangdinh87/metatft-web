@@ -96,17 +96,19 @@ const REVEAL_ROWS = 12;
 const REVEAL_STAGGER_S = 0.02;
 
 /** One list row: a short fade + slide-up, 20ms apart. Transform and opacity only. */
-export const RevealRow: React.FC<{ index: number; rowId?: string; hidden?: boolean; children: React.ReactNode }> = ({
+export const RevealRow: React.FC<{ index: number; rowId?: string; hidden?: boolean; easeIn?: boolean; children: React.ReactNode }> = ({
   index,
   rowId,
   hidden = false,
+  easeIn = true,
   children,
 }) => (
   <motion.div
     {...(rowId ? { [LIST_ROW_ATTR]: rowId } : {})}
     // Filtered-out rows stay mounted (display: none), so clearing a filter only shows them again
     hidden={hidden}
-    initial={index < REVEAL_ROWS ? { opacity: 0, y: 8 } : false}
+    // Back on a list already seen: the rows are just there (`easeIn` false)
+    initial={easeIn && index < REVEAL_ROWS ? { opacity: 0, y: 8 } : false}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1], delay: Math.min(index, REVEAL_ROWS) * REVEAL_STAGGER_S }}
   >

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { champById } from '../src/data/gameData';
 import {
   commitConditionLines,
   compUnitIds,
@@ -64,4 +65,33 @@ test('notes naming a unit outside the comp are dropped', () => {
     levelBoards: [{ variants: [{ units: ['Elise', 'Yunara'] }] }],
   });
   assert.equal(notesNamingOnlyCompUnits(notes, all, ids).length, 4);
+});
+
+test('the fast note filter keeps exactly the lines the one-regex version kept', () => {
+  // The version up to 25/12/2026: right, but one ~190-name regex per comp froze every switch to the tier list
+  const oneRegex = (notes: string[], all: { id: string; names: string[] }[], ids: Set<string>) => {
+    const foreign = all
+      .filter((c) => !ids.has(c.id))
+      .flatMap((c) => c.names.filter((n) => n && n.length >= 2))
+      .filter((n) => !all.some((c) => ids.has(c.id) && c.names.some((own) => own.includes(n))));
+    if (foreign.length === 0) return [...notes];
+    const esc = foreign.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const re = new RegExp(`(^|[^\\p{L}])(${esc.join('|')})($|[^\\p{L}])`, 'u');
+    return notes.filter((line) => !re.test(line));
+  };
+  const all = [...champById].map(([id, c]) => ({ id, names: [c.name, c.nameEn ?? ''] }));
+  assert.ok(new Set(all.map((c) => c.id)).size > 50);
+  const notes = all.flatMap(({ names: [n] }, i) => {
+    const other = all[(i * 7 + 3) % all.length].names[0];
+    return [`${n} 3★`, `Cấp 9: bỏ ${n}, vào ${other}`, `(${n})`, `${n}s giữ góc`, `x${n}`, n.toLowerCase(), `Đồ cho ${n}/${other}.`];
+  });
+  notes.push('', 'Lên cấp: Cấp 4 @ 2-1');
+  let dropped = 0;
+  for (let k = 0; k < 24; k++) {
+    const ids = new Set(Array.from({ length: k % 12 }, (_, j) => all[(k * 13 + j * 5) % all.length].id));
+    const kept = notesNamingOnlyCompUnits(notes, all, ids);
+    assert.deepEqual(kept, oneRegex(notes, all, ids));
+    dropped += notes.length - kept.length;
+  }
+  assert.ok(dropped > 1000, 'the sample must exercise the filter');
 });
