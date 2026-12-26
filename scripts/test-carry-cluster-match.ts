@@ -6,9 +6,14 @@ import {
   CARRY_MISMATCH_FACTOR,
   MAIN_CARRY_MISMATCH_FACTOR,
   matchArchetype,
+  matchTemplates,
+  MATCH_THRESHOLD,
   type MatchUnit,
 } from '../src/lib/clustering/archetype-signature-match';
-import type { MetaComp } from '../src/types/tft';
+import matchLineups from '../src/data/comp-match-lineups-set19.json';
+import { calculateSynergies, champById } from '../src/data/gameData';
+import { META_COMPS } from '../src/data/metaComps';
+import type { BoardUnit, MetaComp } from '../src/types/tft';
 
 const DMG = ['TFT_Item_Deathblade', 'TFT_Item_InfinityEdge', 'TFT_Item_LastWhisper'];
 const TANK = ['TFT_Item_WarmogsArmor', 'TFT_Item_BrambleVest', 'TFT_Item_DragonsClaw'];
@@ -71,4 +76,53 @@ test('the board goes to the template it is mostly made of, not one sharing 3 uni
   assert.equal(matchArchetype(b, new Map(), sigs).sig?.comp.id, 'kda-ahri');
   // The plain similarity (what the threshold reads) is unchanged by the board-share ranking
   assert.equal(matchArchetype(b, new Map(), [sigs[1]]).sim, matchArchetype(b, new Map(), [sigs[1]], { boardShareFloor: 1 }).sim);
+});
+
+// ── The lineups boards are matched against (comp-match-lineups-set19.json, 26/12/2026) ──
+
+const lineup = (id: string) => (matchLineups.comps as unknown as Record<string, BoardUnit[]>)[id];
+
+test('matchTemplates: refreshed lineups replace the seed, dropped seeds take no boards, new ids are added', () => {
+  const seeds = [template('old', 'DA_Ashe19'), template('kept', 'DA_Renekton19'), template('gone', 'DA_Kayle19')];
+  const units = template('x', 'DA_Jinx19').units;
+  const out = matchTemplates(seeds, { comps: { old: units, 'live-new': units }, dropped: ['gone'] });
+  assert.deepEqual(out.map((c) => c.id), ['old', 'kept', 'live-new']);
+  assert.deepEqual(out[0].units, units);
+  assert.equal(out[1], seeds[1], 'a seed without a refreshed lineup is matched as it is');
+  assert.deepEqual(matchTemplates(seeds, { comps: {}, dropped: [] }), seeds, 'no file for the set: the seeds');
+});
+
+test('comp-match-lineups: known champions and seeds, no emblems (one would only take boards holding it)', () => {
+  const seedIds = new Set(META_COMPS.map((c) => c.id));
+  for (const [id, units] of Object.entries(matchLineups.comps as unknown as Record<string, BoardUnit[]>)) {
+    assert.ok(seedIds.has(id) || id.startsWith('live-'), `${id}: a seed or the id of a comp already listed`);
+    assert.ok(units.length >= 7 && units.length <= 10, `${id}: ${units.length} units`);
+    for (const u of units) {
+      assert.ok(champById.has(u.champId), `${id}: unknown ${u.champId}`);
+      assert.ok(!u.items.some((i) => /_Emblem/i.test(i)), `${id}: emblem on ${u.champId}`);
+    }
+  }
+  for (const id of matchLineups.dropped) assert.ok(seedIds.has(id), `dropped ${id} is not a seed`);
+});
+
+test('every refreshed comp takes its own board; Encore Ahri boards no longer join Jazz Jinx', () => {
+  const now = buildArchetypeSignatures(matchTemplates(META_COMPS));
+  const before = buildArchetypeSignatures(META_COMPS);
+  const traitsOf = (units: BoardUnit[]) =>
+    new Map(calculateSynergies(units).filter((s) => s.style > 0).map((s) => [s.trait.apiName, s.count] as [string, number]));
+  for (const id of Object.keys(matchLineups.comps)) {
+    const r = matchArchetype(lineup(id), traitsOf(lineup(id)), now);
+    assert.equal(r.sig?.comp.id, id);
+    assert.ok(r.sim >= MATCH_THRESHOLD, `${id}: ${r.sim}`);
+  }
+  // The winning Ahri board: items on Smeech instead of Ahri
+  const ahri = 's19-encore19-heartsteel19-ezreal19';
+  const smeech: BoardUnit[] = [
+    ...['DA_Yuumi19', 'DA_Galio19', 'DA_Lucian19', 'DA_Leona19', 'DA_Illaoi19', 'DA_Garen19', 'DA_Ahri19', 'DA_KSante19'].map(
+      (champId, i) => ({ champId, row: 0, col: i % 7, stars: 2, items: [] as string[] })
+    ),
+    { champId: 'DA_Smeech19', row: 3, col: 0, stars: 2, items: DMG },
+  ];
+  assert.equal(matchArchetype(smeech, traitsOf(smeech), before).sig?.comp.id, 's19-ionicspark19-jazz19-jinx19');
+  assert.equal(matchArchetype(smeech, traitsOf(smeech), now).sig?.comp.id, ahri);
 });

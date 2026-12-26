@@ -1,6 +1,8 @@
 import { calculateSynergies, champById, itemById } from '../../data/gameData';
 import { META_COMPS } from '../../data/metaComps';
-import type { MetaComp } from '../../types/tft';
+import matchLineups from '../../data/comp-match-lineups-set19.json';
+import { ACTIVE_SET_NUMBER } from '../../data/set-registry';
+import type { BoardUnit, MetaComp } from '../../types/tft';
 import { isDamageItem } from './comp-real-carry';
 
 /**
@@ -102,10 +104,47 @@ export function buildArchetypeSignatures(comps: readonly MetaComp[]): ArchetypeS
   });
 }
 
+/**
+ * The templates boards are matched against: META_COMPS, with the lineups of comp-match-lineups-set19.json in place of
+ * the seeds players moved away from. Only the matching uses them; the comp's name, guide and page stay the seed's.
+ *
+ * Why (26/12/2026, 28,800 stored boards of VN / KR / EUW / NA): the "Encore Ahri" seed was still the Ezreal reroll,
+ * 4 of its 8 units, so the best Ahri boards (326, avg place 2.37, items on Smeech) joined "Ionic Spark Jazz Jinx":
+ * Ahri read 4.95 and Jinx 4.06 where the same units place 4.50 and 4.44 elsewhere at the same ranks. 38% of
+ * "Heartsteel Alune" were Aphelios boards. Aurora had no template at all: her winning boards went to Kayle, Qiyana and
+ * Vayne, and the comp showed 5.27 instead of 4.53. Ids that are not a seed ("live-…") are such added templates: the id
+ * the comp already has on the list, so its page keeps its address.
+ * `dropped` seeds take no boards: "Quản Lý Xayah" was a losing Cổ Phong Xayah board (68 of its boards sat in that
+ * lineup, avg place 6.09), so the comp read 4.17 / tier S on one rebuild and 4.34 / A on another, whenever the two
+ * rows' last shown unit stopped the merge. Its boards now join the Xayah comp they look like: 4.32.
+ * Gap of a comp's shown average to those figures 0.174 → 0.073 (weighted by boards; VN2 0.187 → 0.092, the other
+ * servers 0.186 → 0.091). Refresh per patch: scripts/build-comp-match-lineups.mjs. Only boards ingested from now on.
+ */
+export interface MatchLineups {
+  comps: Readonly<Record<string, readonly BoardUnit[]>>;
+  dropped: readonly string[];
+}
+
+const SET_MATCH_LINEUPS: MatchLineups =
+  ACTIVE_SET_NUMBER === matchLineups.set
+    ? { comps: matchLineups.comps as unknown as Record<string, BoardUnit[]>, dropped: matchLineups.dropped }
+    : { comps: {}, dropped: [] };
+
+export function matchTemplates(comps: readonly MetaComp[], { comps: lineups, dropped }: MatchLineups = SET_MATCH_LINEUPS): MetaComp[] {
+  const known = new Set(comps.map((c) => c.id));
+  const added = Object.keys(lineups).filter((id) => !known.has(id));
+  return [
+    ...comps
+      .filter((c) => !dropped.includes(c.id))
+      .map((c) => (lineups[c.id] ? { ...c, tags: [], units: [...lineups[c.id]] } : c)),
+    ...added.map((id) => ({ id, name: id, tags: [] as string[], units: [...lineups[id]] }) as unknown as MetaComp),
+  ];
+}
+
 let cachedSignatures: ArchetypeSignature[] | null = null;
 
 export function getArchetypeSignatures(): ArchetypeSignature[] {
-  cachedSignatures ??= buildArchetypeSignatures(META_COMPS);
+  cachedSignatures ??= buildArchetypeSignatures(matchTemplates(META_COMPS));
   return cachedSignatures;
 }
 

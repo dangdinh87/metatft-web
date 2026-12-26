@@ -1,0 +1,482 @@
+{
+  "set": 19,
+  "updated": "2026-12-26",
+  "dropped": [
+    "s19-manager19-heavenscale19-xayah19"
+  ],
+  "comps": {
+    "s19-encore19-heartsteel19-ezreal19": [
+      {
+        "champId": "DA_Lucian19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yuumi19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_StatikkShiv",
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Illaoi19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 2,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Redemption",
+          "TFT_Item_Crownguard"
+        ]
+      },
+      {
+        "champId": "DA_Ahri19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Garen19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SteraksGage",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_GargoyleStoneplate"
+        ]
+      }
+    ],
+    "s19-heartsteel19-alune19": [
+      {
+        "champId": "DA_KSante19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Alune19",
+        "row": 3,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_StatikkShiv",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Leona19",
+        "row": 2,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_WarmogsArmor",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_ThiefsGloves",
+          "TFT_Item_StatikkShiv",
+          "TFT_Item_IonicSpark"
+        ]
+      },
+      {
+        "champId": "DA_Garen19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SteraksGage",
+          "TFT_Item_SteraksGage",
+          "TFT_Item_GargoyleStoneplate"
+        ]
+      },
+      {
+        "champId": "DA_Ahri19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Malzahar19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Viego19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "s19-renegade19-juggernaut19-graves19": [
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_Leviathan"
+        ]
+      },
+      {
+        "champId": "DA_Graves19",
+        "row": 3,
+        "col": 0,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SteraksGage",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Qiyana19",
+        "row": 0,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_UnstableConcoction",
+          "TFT_Item_GuardianAngel"
+        ]
+      },
+      {
+        "champId": "DA_Evelynn19",
+        "row": 2,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_Leviathan",
+          "TFT_Item_RabadonsDeathcap",
+          "TFT_Item_JeweledGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Pyke19",
+        "row": 2,
+        "col": 2,
+        "stars": 1,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_ThiefsGloves",
+          "TFT_Item_SteraksGage"
+        ]
+      },
+      {
+        "champId": "DA_Ekko19",
+        "row": 0,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Gragas19",
+        "row": 0,
+        "col": 1,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_SpectralGauntlet",
+          "TFT_Item_Crownguard"
+        ]
+      },
+      {
+        "champId": "DA_Kennen19",
+        "row": 1,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 5,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "s19-truedamage19-yasuo19-akali-truedamage19": [
+      {
+        "champId": "DA_Kennen19",
+        "row": 3,
+        "col": 1,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Ekko19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_SpectralGauntlet",
+          "TFT_Item_RedBuff"
+        ]
+      },
+      {
+        "champId": "DA_Yasuo19",
+        "row": 2,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_SteraksGage",
+          "TFT_Item_Bloodthirster"
+        ]
+      },
+      {
+        "champId": "DA_Akali_TrueDamage19",
+        "row": 3,
+        "col": 4,
+        "stars": 1,
+        "items": [
+          "TFT_Item_GuardianAngel",
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_Morellonomicon"
+        ]
+      },
+      {
+        "champId": "DA_Senna19",
+        "row": 3,
+        "col": 6,
+        "stars": 3,
+        "items": [
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_InfinityEdge"
+        ]
+      },
+      {
+        "champId": "DA_Yone19",
+        "row": 3,
+        "col": 2,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_MissFortune19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_LastWhisper",
+          "TFT_Item_RapidFireCannon",
+          "TFT_Item_SpearOfShojin"
+        ]
+      },
+      {
+        "champId": "DA_Amumu19",
+        "row": 0,
+        "col": 5,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Crownguard",
+          "TFT_Item_Redemption"
+        ]
+      },
+      {
+        "champId": "DA_KSante19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      }
+    ],
+    "s19-oceansong19-zac19-syndra19": [
+      {
+        "champId": "DA_Taric19",
+        "row": 1,
+        "col": 1,
+        "stars": 3,
+        "items": []
+      },
+      {
+        "champId": "DA_Syndra19",
+        "row": 2,
+        "col": 0,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Zac19",
+        "row": 0,
+        "col": 2,
+        "stars": 1,
+        "items": []
+      },
+      {
+        "champId": "DA_Ashe19",
+        "row": 3,
+        "col": 0,
+        "stars": 3,
+        "items": [
+          "TFT_Item_InfinityEdge",
+          "TFT_Item_LastWhisper",
+          "TFT_Item_Deathblade"
+        ]
+      },
+      {
+        "champId": "DA_Annie19",
+        "row": 0,
+        "col": 3,
+        "stars": 3,
+        "items": [
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_GargoyleStoneplate",
+          "TFT_Item_Crownguard"
+        ]
+      },
+      {
+        "champId": "DA_Lulu19",
+        "row": 3,
+        "col": 1,
+        "stars": 3,
+        "items": [
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_ArchangelsStaff",
+          "TFT_Item_BlueBuff"
+        ]
+      },
+      {
+        "champId": "DA_Ziggs19",
+        "row": 3,
+        "col": 6,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Yorick19",
+        "row": 0,
+        "col": 6,
+        "stars": 1,
+        "items": []
+      }
+    ],
+    "live-alistar19_uniquetrait-alistar": [
+      {
+        "champId": "DA_Bard19",
+        "row": 3,
+        "col": 5,
+        "stars": 2,
+        "items": [
+          "TFT_Item_Morellonomicon",
+          "TFT_Item_StatikkShiv",
+          "TFT_Item_RapidFireCannon"
+        ]
+      },
+      {
+        "champId": "DA_Galio19",
+        "row": 0,
+        "col": 3,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Alistar19",
+        "row": 0,
+        "col": 1,
+        "stars": 2,
+        "items": [
+          "TFT_Item_FrozenHeart",
+          "TFT_Item_FrozenHeart",
+          "TFT_Item_FrozenHeart"
+        ]
+      },
+      {
+        "champId": "DA_Aurora19",
+        "row": 3,
+        "col": 3,
+        "stars": 2,
+        "items": [
+          "TFT_Item_JeweledGauntlet",
+          "TFT_Item_SpearOfShojin",
+          "TFT_Item_PowerGauntlet"
+        ]
+      },
+      {
+        "champId": "DA_Swain19",
+        "row": 0,
+        "col": 4,
+        "stars": 2,
+        "items": []
+      },
+      {
+        "champId": "DA_Locke19",
+        "row": 0,
+        "col": 2,
+        "stars": 2,
+        "items": [
+          "TFT_Item_ThiefsGloves",
+          "TFT_Item_PowerGauntlet",
+          "TFT_Item_AdaptiveHelm"
+        ]
+      },
+      {
+        "champId": "DA_Pyke19",
+        "row": 3,
+        "col": 4,
+        "stars": 1,
+        "items": []
+      },
+      {
+        "champId": "DA_Mel19",
+        "row": 3,
+        "col": 1,
+        "stars": 1,
+        "items": []
+      }
+    ]
+  }
+}
