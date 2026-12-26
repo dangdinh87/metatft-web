@@ -46,7 +46,6 @@ const ITEM_ALIASES: Record<string, string[]> = {
   Guardbreaker: ['gb'],
   "Nashor's Tooth": ['nashor'],
   'Steadfast Heart': ['steadfast'],
-  'Ionic Spark': ['ionic'],
   "Protector's Vow": ['vow'],
   "Thief's Gloves": ['thief'],
   "Sterak's Gage": ['sterak'],
@@ -55,6 +54,7 @@ const ITEM_ALIASES: Record<string, string[]> = {
   "Tactician's Crown": ['crown'],
   'Spatula': ['xeng'],
   'Frying Pan': ['chao'],
+  'B.F. Sword': ['bf'],
 };
 
 /** Champion English name → common nicknames. */
@@ -82,6 +82,9 @@ const CHAMPION_ALIASES: Record<string, string[]> = {
   'Lee Sin': ['lee'],
   "K'Sante": ['ksante'],
   'Nunu & Willump': ['nunu'],
+  // "moder" is how players here write it as often as not
+  Mordekaiser: ['morde', 'moder'],
+  Seraphine: ['sera'],
 };
 
 const ALIAS_INDEX = new Map<string, string[]>(

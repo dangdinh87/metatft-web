@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   compEntityKeys,
-  compMatchesChips,
   countEntityKeys,
   matchRange,
   popularSuggestions,
@@ -11,13 +10,8 @@ import {
   type SuggestEntity,
 } from '../src/components/comps/comp-search-suggest';
 import {
-  buildSearchHaystack,
   editDistanceWithin,
-  looseTerms,
-  matchesAllTerms,
-  parseSearchTerms,
   skippedLettersMatch,
-  typoTerms,
 } from '../src/components/comps/comp-search';
 
 const E = (kind: SuggestEntity['kind'], id: string, name: string, nameEn: string, count: number): SuggestEntity => ({
@@ -69,21 +63,6 @@ test('2+ letters inside a name are found after word-start hits ("um" → Braum, 
   assert.deepEqual(rankSuggestions([E('item', 'Morello', 'Quỷ Thư Morello', 'Morellonomicon', 5)], 'um'), []);
 });
 
-test('list search: a 2-letter word that starts nothing may match mid-word', () => {
-  const hays = [buildSearchHaystack(['Braum', 'Annie']), buildSearchHaystack(['Amumu', 'Garen']), buildSearchHaystack(['Ashe'])];
-  const um = parseSearchTerms('um');
-  const loose = looseTerms(hays, um);
-  assert.deepEqual([...loose], ['um']);
-  assert.deepEqual(hays.map((h) => matchesAllTerms(h, um, loose)), [true, true, false]);
-  assert.deepEqual(hays.map((h) => matchesAllTerms(h, um)), [false, false, false]); // strict by default
-  // "an" starts Annie: stays a word start, so it does not hit "Garen"/"Braum"
-  const an = parseSearchTerms('an');
-  assert.equal(looseTerms(hays, an).size, 0);
-  assert.deepEqual(hays.map((h) => matchesAllTerms(h, an, looseTerms(hays, an))), [true, false, false]);
-  // one letter and 3+ letters are never "loose" (3+ already match anywhere)
-  assert.equal(looseTerms(hays, parseSearchTerms('u aum')).size, 0);
-});
-
 test('accents, compact forms and aliases find entities', () => {
   assert.deepEqual(ids('vo cuc'), ['IE']);
   assert.deepEqual(ids('ve si'), ['Bodyguard']);
@@ -104,22 +83,8 @@ test('limit caps the menu', () => {
   assert.equal(rankSuggestions(many, 'zed', { limit: 3 }).length, 3);
 });
 
-test('chips need every picked unit and item on the board (canonical item ids)', () => {
-  const keys = compEntityKeys(
-    [
-      { champId: 'Ahri', items: ['IE_old'] },
-      { champId: 'Garen', items: [] },
-    ],
-    (raw) => (raw === 'IE_old' ? 'IE' : raw)
-  );
-  assert.ok(compMatchesChips(keys, []));
-  assert.ok(compMatchesChips(keys, [{ kind: 'unit', id: 'Ahri' }, { kind: 'item', id: 'IE' }]));
-  assert.ok(!compMatchesChips(keys, [{ kind: 'unit', id: 'Ahri' }, { kind: 'unit', id: 'Ashe' }]));
-  assert.ok(!compMatchesChips(keys, [{ kind: 'item', id: 'IE_old' }]));
-  assert.ok(!compMatchesChips(undefined, [{ kind: 'unit', id: 'Ahri' }]));
-});
-
-test('counts are per comp, not per copy on the board', () => {
+test('counts are per comp, not per copy on the board; item ids canonical', () => {
+  assert.deepEqual([...compEntityKeys([{ champId: 'Ahri', items: ['IE_old'] }], (r) => (r === 'IE_old' ? 'IE' : r))], ['unit:Ahri', 'item:IE']);
   const a = compEntityKeys([{ champId: 'Ahri', items: ['IE'] }, { champId: 'Ashe', items: ['IE'] }], (r) => r);
   const b = compEntityKeys([{ champId: 'Ahri', items: [] }], (r) => r);
   const counts = countEntityKeys([a, b]);
@@ -170,27 +135,4 @@ test('letters left out: "reton" suggests Renekton and filters the list to it, af
   // any closer hit (a typo, or as here a name starting with it) ranks before a letters-left-out one
   assert.deepEqual(rankSuggestions([...units, E('unit', 'Retonx', 'Retonx', 'Retonx', 1)], 'reton').map((e) => e.id), ['Retonx', 'Renekton']);
   assert.deepEqual(rankSuggestions([...units, E('unit', 'Retan', 'Retan', 'Retan', 1)], 'reton').map((e) => e.id), ['Retan', 'Renekton']);
-  // the list filter reads the term the same way
-  const ren = buildSearchHaystack(['Hát Chính Renekton', 'Renekton']);
-  const jinx = buildSearchHaystack(['Jinx Pháo Hoa', 'Jinx']);
-  const terms = parseSearchTerms('reton');
-  const typos = typoTerms([ren, jinx], terms);
-  assert.deepEqual([...(typos.get('reton') ?? [])], ['renekton']);
-  assert.equal(matchesAllTerms(ren, terms, undefined, typos), true);
-  assert.equal(matchesAllTerms(jinx, terms, undefined, typos), false);
-});
-
-test('list search: a misspelt word filters by the nearest real word, a working word is untouched', () => {
-  const vayne = buildSearchHaystack(['Vayne Vệ Binh', 'Vayne', 'Lux']);
-  const jinx = buildSearchHaystack(['Jinx Pháo Hoa', 'Jinx']);
-  const hays = [vayne, jinx];
-  const terms = parseSearchTerms('vane');
-  const typos = typoTerms(hays, terms);
-  assert.deepEqual([...(typos.get('vane') ?? [])], ['vayne']);
-  assert.equal(matchesAllTerms(vayne, terms, undefined, typos), true);
-  assert.equal(matchesAllTerms(jinx, terms, undefined, typos), false);
-  // "jinx" matches as typed: no typo reading
-  assert.equal(typoTerms(hays, parseSearchTerms('jinx')).size, 0);
-  // Nothing close: no reading, the list empties as before
-  assert.equal(typoTerms(hays, parseSearchTerms('zzzz')).size, 0);
 });

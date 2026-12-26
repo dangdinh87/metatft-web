@@ -27,7 +27,7 @@ export const CONTACT_TELEGRAM_URL = 'https://t.me/dangdinh87';
 export const CONTACT_TELEGRAM_LABEL = 't.me/dangdinh87';
 
 /** Date shown as "last updated" on the legal page (YYYY-MM-DD). */
-export const LEGAL_UPDATED = '2026-12-24';
+export const LEGAL_UPDATED = '2026-12-26';
 
 /**
  * Reader support buttons (Buy Me a Coffee, MoMo) on /legal and /lien-he. Hidden by audit P0-1 (Riot
@@ -78,7 +78,7 @@ const vi: LegalCopy = {
       paragraphs: [
         'MetaTFT.cc không có tài khoản và không quảng cáo. Chúng tôi không bán dữ liệu của bạn.',
         'Trang dùng Google Analytics 4 để đếm lượt xem, trang được xem nhiều và các nút được bấm (ví dụ chép mã đội hình, dùng bộ lọc, mở Choncc). Câu bạn chat với Choncc không được gửi tới Google Analytics. Google Analytics đặt cookie (_ga) trên trình duyệt để nhận ra lượt truy cập lặp lại; chúng tôi chỉ xem số liệu tổng hợp, không gắn với tên hay tài khoản. Với khách truy cập từ Khu vực kinh tế châu Âu (EEA), Vương quốc Anh và Thụy Sĩ, Google Analytics mặc định chạy không cookie.',
-        'Trình duyệt của bạn tự lưu ngôn ngữ, mùa giải đang xem và một bản lịch sử chat với Choncc để hiện lại khi bạn quay lại. Nút "Cuộc trò chuyện mới" xóa bản này.',
+        'Trình duyệt của bạn tự lưu ngôn ngữ, mùa giải đang xem, đội hình bạn chép mã gần nhất (dải "Đang chơi", tối đa 7 ngày) và một bản lịch sử chat với Choncc để hiện lại khi bạn quay lại. Nút "Cuộc trò chuyện mới" xóa bản này.',
         `Câu hỏi bạn gửi Choncc và câu trả lời của Choncc được lưu trên máy chủ ${DAYS} ngày, kèm trang bạn đang xem, ngôn ngữ và máy chủ ĐTCL đang chọn, để chủ trang đọc lại và sửa câu trả lời sai; quá ${DAYS} ngày thì tự xóa.`,
         'Chúng tôi không lưu địa chỉ IP, tên hay thông tin trình duyệt cùng các câu chat. Đừng gửi thông tin cá nhân trong khung chat.',
         'Để trả lời, câu hỏi và vài lượt chat gần nhất được gửi tới nhà cung cấp AI bên thứ ba mà MetaTFT.cc dùng để tạo câu trả lời; nhà cung cấp có thể ghi nhật ký yêu cầu theo chính sách của họ.',
@@ -136,7 +136,7 @@ const en: LegalCopy = {
       paragraphs: [
         'MetaTFT.cc has no accounts and no ads. We do not sell your data.',
         'The site uses Google Analytics 4 to count visits, popular pages and the buttons people use (for example copying a team code, filtering, opening Choncc). What you write to Choncc is never sent to Google Analytics. Google Analytics sets cookies (_ga) in your browser to recognise repeat visits; we only look at aggregate numbers, not tied to your name or any account. For visitors from the European Economic Area (EEA), the United Kingdom and Switzerland, Google Analytics runs without cookies by default.',
-        'Your browser saves your language, the set you are viewing and a copy of your chat with Choncc so it is there when you come back. The "New chat" button clears it.',
+        'Your browser saves your language, the set you are viewing, the comp whose code you copied last (the "Now playing" strip, kept for up to 7 days) and a copy of your chat with Choncc so it is there when you come back. The "New chat" button clears it.',
         `Questions you send to Choncc and Choncc's answers are stored on our server for ${DAYS} days, with the page you were on, the language and the TFT server you selected, so the site owner can review them and fix wrong answers; they are deleted after ${DAYS} days.`,
         'We do not store your IP address, name or browser details with the chat. Please do not share personal information in the chat.',
         'To answer, your question and the last few chat turns are sent to the third-party AI providers MetaTFT.cc uses to generate replies; they may log requests under their own policies.',

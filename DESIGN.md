@@ -100,7 +100,8 @@ Use these instead of raw elements. All live in `src/components/primitives/`.
 - The open comp gets a lighter surface (`#20242D`) and a full 1px amber ring (rounded 10px) that fades in; the other comps dim to 40% (hover restores).
 - Units sit in two labeled groups, "Cốt lõi" / "Linh hoạt" (Core / Flex), each with a hairline label row.
 - Playstyle is a solid badge: Fast amber tint, Slow Roll teal tint, no border. Board gold cost uses the gold glyph (`TftGoldStackIcon`).
-- Search ranks comps whose own name matches the query above comps that only match through units, traits or items.
+- Search reads what the words mean (`comp-query.ts`: names, slang, typos, whole sentences), over every level's board. Comps with everything asked come first, the unit or trait they are built around before the ones that only carry it. A row says what its board does not show ("Đầu game", "Cấp 9", "Có thể thêm", "Thiếu"); one line above the list speaks up only when a word was guessed or no comp has everything.
+- "Đang chơi" strip (`playing-comp-strip.tsx`, owner 26/12/2026): the comp whose code was copied last, one flat panel under the H1 of the tier list and nowhere else. Its three buttons open the row's drawer in place, on that tab. It appears on the next visit or on coming back to the tab near the top of the page, never while the list is being read, and goes after 7 days or with ×.
 - Expanded: folder tabs, then the "Bắt Đầu Nhanh" body in two columns (47/53). Keep the open card under one viewport height at 1440×900.
 
 ## Tooltips

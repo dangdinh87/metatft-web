@@ -24,7 +24,7 @@ const liveComps = () =>
 
 test('the privacy text says what is stored, for how long, and where it goes', () => {
   assert.equal(CHAT_LOG_RETENTION_DAYS, 90);
-  assert.equal(LEGAL_UPDATED, '2026-12-24');
+  assert.equal(LEGAL_UPDATED, '2026-12-26');
   for (const lang of ['vi', 'en'] as const) {
     const privacy = legalCopy(lang).sections.find((s) => s.id === 'privacy')!.paragraphs.join(' ');
     assert.ok(privacy.includes(`${CHAT_LOG_RETENTION_DAYS}`), `${lang}: retention`);
@@ -35,6 +35,8 @@ test('the privacy text says what is stored, for how long, and where it goes', ()
     assert.match(privacy, lang === 'vi' ? /gửi tới chủ trang/ : /sent to the site owner/);
     assert.doesNotMatch(privacy, /Workers AI|AI Gateway|VietAPI|Gemini|User-Agent|mã băm|hash/);
     assert.match(privacy, /_ga/);
+    // The "Đang chơi" strip keeps the last copied comp in the browser (lib/playing-comp.ts)
+    assert.match(privacy, lang === 'vi' ? /đội hình bạn chép mã gần nhất .*7 ngày/ : /the comp whose code you copied last .*7 days/);
     // The old claims that were false: chat only on the device, "anonymous"
     assert.doesNotMatch(privacy, /chỉ nằm trên máy bạn|stays on your device/);
     assert.doesNotMatch(privacy.replace(/không phải ẩn danh|not anonymity/g, ''), /ẩn danh|anonym/i);

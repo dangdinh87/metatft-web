@@ -44,7 +44,7 @@ import {
 } from './comp-detail-data';
 
 
-type DrawerTab = 'quickstart' | 'bis' | 'units' | 'board' | 'augments';
+export type DrawerTab = 'quickstart' | 'bis' | 'units' | 'board' | 'augments';
 
 export interface CompDetailTabsProps {
   comp: MetaComp;
@@ -57,8 +57,10 @@ export interface CompDetailTabsProps {
   isShareCopied: boolean;
   onShareLink: (comp: MetaComp) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
-  /** 'fullscreen' prefixes ids so the same comp can be open inline and full screen at once. */
-  variant?: 'drawer' | 'fullscreen';
+  /** Other than the row's drawer: prefixes ids, so the same comp can be open in two places at once. */
+  variant?: 'drawer' | 'fullscreen' | 'strip';
+  /** The tab it opens on */
+  initialTab?: DrawerTab;
 }
 
 /** The comp's detail tabs (quick start, items, positioning, economy, augments): the inline drawer and the full-screen view share it. */
@@ -72,10 +74,11 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   onShareLink,
   onOpenInBuilder,
   variant = 'drawer',
+  initialTab = 'quickstart',
 }) => {
   const { t } = useLanguage();
-  const idp = variant === 'fullscreen' ? 'fs-' : '';
-  const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
+  const idp = { drawer: '', fullscreen: 'fs-', strip: 'ps-' }[variant];
+  const [activeTab, setActiveTab] = useState<DrawerTab>(initialTab);
   // The Trang bị tab's "Ấn hay ghép" chunk loads while the first tab is read, so that tab opens whole
   useEffect(() => {
     void loadCompEmblemUse().catch(() => undefined);

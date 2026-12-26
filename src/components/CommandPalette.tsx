@@ -2,10 +2,13 @@ import { ChampionImage } from './common/ChampionImage';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  augmentById,
   champById,
   getPlaceTextColor,
+  itemById,
   playableChampions,
   tftData,
+  traitById,
   costFillStyle,
 } from '../data/gameData';
 import { META_COMPS } from '../data/metaComps';
@@ -16,6 +19,9 @@ import { entityMatchesSearch, normalizeSearch } from '../lib/tft-aliases';
 import type { BoardUnit, MetaComp, StatsRegion } from '../types/tft';
 import { fetchMetaComps } from '../utils/apiClient';
 import type { PageTab, RankFilter } from './Navbar';
+import { parseCompQuery, type Lexicon } from './comps/comp-query';
+import { findComps, namedIds } from './comps/comp-query-index';
+import { useCompLexicon } from './comps/use-comp-search';
 import { TftGoldCoinIcon, TftGoldStackIcon } from './common/TftIcons';
 import { CloseIcon, ExternalLinkIcon, SearchIcon } from './common/ui-icons';
 import { openEntityDetail } from './details/detailTypes';
@@ -34,7 +40,7 @@ import { useDebouncedSearch } from '../lib/ui/use-debounced-search';
  * Palette results for one query over the bundled data + live comps. A plain function so the Enter key
  * can run it on the very latest text while the drawn list still waits out the typing debounce.
  */
-function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
+function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>, lexicon: Lexicon | null) {
   const q = query.trim().toLowerCase();
   // Accent-free + abbreviation matching ("vo cuc", "ie", "j4") on top of the substring checks
   const nq = normalizeSearch(query);
@@ -49,44 +55,11 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
   const orInside = <T extends { name: string; nameEn?: string }>(hits: T[], pool: readonly T[]): T[] =>
     short && hits.length === 0 ? pool.filter(inside) : hits;
 
-  const compHits = liveComps
-    .filter((c) => {
-      if (!q) return true;
-      if (q.includes('ít tranh') || q.includes('it tranh') || q.includes('uncontested')) {
-        return c.contested === 'Thấp';
-      }
-      if (q.includes('fast 9')) return c.playstyle === 'Fast 9';
-      if (q.includes('reroll') || q.includes('slow roll')) {
-        return c.playstyle.startsWith('Slow Roll');
-      }
-      const unitNamesMatch = c.units.some((u) => {
-        const ch = champById.get(u.champId);
-        if (!ch) return false;
-        return (
-          hit(ch.name) ||
-          hit(ch.nameEn) ||
-          entityMatchesSearch(ch, nq)
-        );
-      });
-      return (
-        hit(c.name) ||
-        hit(c.nameEn) ||
-        hit(c.subtitle) ||
-        hit(c.subtitleEn) ||
-        hit(c.playstyle) ||
-        c.tags.some((tg) => hit(tg)) ||
-        unitNamesMatch
-      );
-    });
-  // Same fallback for comps: the ones that play a unit whose name holds the letters ("um" → Braum comps)
-  const comps = (
-    short && compHits.length === 0
-      ? liveComps.filter((c) => c.units.some((u) => {
-          const ch = champById.get(u.champId);
-          return ch ? inside(ch) : false;
-        }))
-      : compHits
-  ).slice(0, 5);
+  // Comps, and the names a sentence or a typo holds ("đồ cho moder"), come from the tier list's search (comp-query.ts)
+  const needs = q && lexicon ? parseCompQuery(query, lexicon).needs : [];
+  const comps = (q ? findComps(liveComps, needs) : liveComps).slice(0, 5);
+  const orNamed = <T,>(hits: T[], kind: 'unit' | 'item' | 'trait' | 'augment', byId: ReadonlyMap<string, T>): T[] =>
+    hits.length > 0 ? hits : namedIds(needs, kind).flatMap((id) => byId.get(id) ?? []);
 
   const champHits = playableChampions
     .filter(
@@ -102,7 +75,7 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
         hit(c.ability.name) ||
         hit(c.ability.nameEn)
     )
-  const champs = orInside(champHits, playableChampions).slice(0, 6);
+  const champs = orNamed(orInside(champHits, playableChampions), 'unit', champById).slice(0, 6);
 
   const itemHits = tftData.items
     .filter(
@@ -116,33 +89,41 @@ function searchPalette(query: string, liveComps: ReadonlyArray<MetaComp>) {
         hit(i.emblemTraitName) ||
         hit(i.emblemTraitNameEn)
     )
-  const items = orInside(itemHits, tftData.items).slice(0, 5);
+  const items = orNamed(orInside(itemHits, tftData.items), 'item', itemById).slice(0, 5);
 
   const traits = q
-    ? orInside(
-        tftData.traits.filter(
-          (tr) =>
-            hit(tr.name) ||
-            hit(tr.nameEn) ||
-            entityMatchesSearch(tr, nq) ||
-            hit(tr.desc) ||
-            hit(tr.descEn)
+    ? orNamed(
+        orInside(
+          tftData.traits.filter(
+            (tr) =>
+              hit(tr.name) ||
+              hit(tr.nameEn) ||
+              entityMatchesSearch(tr, nq) ||
+              hit(tr.desc) ||
+              hit(tr.descEn)
+          ),
+          tftData.traits
         ),
-        tftData.traits
+        'trait',
+        traitById
       ).slice(0, 4)
     : [];
 
   const augments = q
-    ? orInside(
-        tftData.augments.filter(
-          (a) =>
-            hit(a.name) ||
-            hit(a.nameEn) ||
-            entityMatchesSearch(a, nq) ||
-            hit(a.desc) ||
-            hit(a.descEn)
+    ? orNamed(
+        orInside(
+          tftData.augments.filter(
+            (a) =>
+              hit(a.name) ||
+              hit(a.nameEn) ||
+              entityMatchesSearch(a, nq) ||
+              hit(a.desc) ||
+              hit(a.descEn)
+          ),
+          tftData.augments
         ),
-        tftData.augments
+        'augment',
+        augmentById
       ).slice(0, 4)
     : [];
 
@@ -230,7 +211,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   // The drawn results follow the typing once it pauses (useDebouncedSearch), not every letter
   const resultsQuery = useDebouncedSearch(query);
-  const results = useMemo(() => searchPalette(resultsQuery, liveComps), [resultsQuery, liveComps]);
+  const { lexicon, prepare } = useCompLexicon(liveComps, open && query.trim() !== '');
+  useEffect(() => {
+    if (open) prepare();
+  }, [open, prepare]);
+  const results = useMemo(() => searchPalette(resultsQuery, liveComps, lexicon), [resultsQuery, liveComps, lexicon]);
 
   // Every result in the order it is drawn: what the arrow keys walk and Enter opens. Shift+Enter on a
   // comp opens it in the Team Builder (the row's icon button, kept out of the tab order).
@@ -366,7 +351,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 }
                 if (trimmedQuery) {
                   // Enter right after a keystroke: answer the text in the box, not the list still debouncing
-                  const top = query === resultsQuery ? results : searchPalette(query, liveComps);
+                  const top = query === resultsQuery ? results : searchPalette(query, liveComps, lexicon);
                   if (top.comps[0]) {
                     openEntityDetail('comp', top.comps[0].id);
                     onClose();

@@ -47,13 +47,6 @@ export function compEntityKeys(
   return keys;
 }
 
-/** True when the comp carries every picked chip (chips combine with AND, like typed words). */
-export function compMatchesChips(keys: ReadonlySet<string> | undefined, chips: ReadonlyArray<SearchChip>): boolean {
-  if (chips.length === 0) return true;
-  if (!keys) return false;
-  return chips.every((c) => keys.has(entityKey(c.kind, c.id)));
-}
-
 /** How many comps carry each key (suggestion counts). */
 export function countEntityKeys(perComp: Iterable<ReadonlySet<string>>): Map<string, number> {
   const counts = new Map<string, number>();

@@ -15,7 +15,6 @@ import { COMP_COACHING_EN, META_COMPS, OFFBEAT_COMPS } from '../../data/metaComp
 import { mergeStaticAndLiveComps } from './merge-live-comps';
 import { EmblemPoolContext, emblemLabPool } from './emblem-pool';
 import {
-  augmentById,
   calculateSynergies,
   champById,
   itemById,
@@ -84,7 +83,7 @@ import { HintTooltip } from '../primitives/HintTooltip';
 import { TacticalStateView } from '../primitives/TacticalStateView';
 import { FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
 import { CompSearchCombobox } from './comp-search-combobox';
-import { compEntityKeys, compMatchesChips, countEntityKeys, type SearchChip, type SuggestEntity } from './comp-search-suggest';
+import { compEntityKeys, countEntityKeys, type SearchChip, type SuggestEntity, type SuggestKind } from './comp-search-suggest';
 import { TftSelect } from '../primitives/TftSelect';
 import { RankFilterSelect } from '../rank-filter-select';
 import { RegionFilterSelect } from '../region-filter-select';
@@ -101,24 +100,22 @@ import { TraitMatchMark } from './trait-match-mark';
 import { disambiguateCompNames } from '../../lib/clustering/comp-name-dedupe';
 import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
-import {
-  buildSearchHaystack,
-  countMatchingTerms,
-  looseTerms,
-  matchesAllTerms,
-  typoTerms,
-  parseSearchTerms,
-} from './comp-search';
-import { aliasesOf } from '../../lib/tft-aliases';
+import { answerQuery, chipNeeds, type CompMatch } from './comp-query';
+import { compHits } from './comp-query-index';
+import { CompSearchNote, SearchMatchChips, useNeedsLabel } from './comp-search-note';
+import { useCompSearch } from './use-comp-search';
+import { PlayingCompStrip } from './playing-comp-strip';
+import { rememberPlayingComp } from '../../lib/playing-comp';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 import { captureListLayout, playListFlip, type ListLayoutSnapshot } from '../../lib/ui/list-flip';
 import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
-import { foldSearch } from '../../lib/search/fold-search';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { defaultBoardUnits } from './comp-default-board';
 import { track } from '../../lib/track';
+
+const NO_CHIPS: readonly SearchChip[] = [];
 
 export interface MetaCompsPageProps {
   region?: StatsRegion;
@@ -578,42 +575,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     inListTransition(() => setReversedSort((cur) => (cur === effectiveSort ? null : effectiveSort)));
   }, [effectiveSort, inListTransition]);
 
-  // Normalized search text per comp, built once per data change (not per keystroke).
-  // `name` holds only the comp's own names so name hits can rank above trait/item hits.
-  const searchIndex = useMemo(() => {
-    const index = new Map<string, { all: string; name: string }>();
-    for (const comp of comps) {
-      const vi = getCompText(comp, 'vi');
-      const en = getCompText(comp, 'en');
-      const parts: Array<string | undefined> = [
-        vi.name, en.name, vi.subtitle, en.subtitle, ...vi.tags, ...en.tags,
-        comp.playstyle, `tier ${comp.tier} bac ${comp.tier}`,
-      ];
-      for (const u of comp.units) {
-        const ch = champById.get(u.champId);
-        // Names, traits and player slang ("guinsoo", "ie", "bua xanh") so short forms find comps too
-        if (ch) parts.push(ch.name, ch.nameEn, ...ch.traits, ...(ch.traitsEn ?? []), ...aliasesOf(ch));
-        for (const raw of u.items) {
-          const it = itemById.get(resolveCanonicalItemId(raw));
-          if (it) {
-            parts.push(it.name, it.nameEn, ...aliasesOf(it));
-            // Components too, so "đai lưng" finds comps whose items are built from Giant's Belt
-            for (const cid of it.composition ?? []) {
-              const comp = itemById.get(cid);
-              if (comp) parts.push(comp.name, comp.nameEn);
-            }
-          }
-        }
-      }
-      for (const augId of comp.bestAugments) {
-        const aug = augmentById.get(augId);
-        if (aug) parts.push(aug.name, aug.nameEn);
-      }
-      index.set(comp.id, { all: buildSearchHaystack(parts), name: buildSearchHaystack([vi.name, en.name]) });
-    }
-    return index;
-  }, [comps]);
-
   // Traits each comp's final board plays + emblems its build uses (see comp-trait-filter), and how many
   // tier-list comps play each trait (menu order). "Bài dị" comps get profiles too (their own list).
   const traitProfileById = useMemo(
@@ -625,29 +586,11 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
     for (const c of comps) for (const id of traitProfileById.get(c.id)?.played ?? []) usage.set(id, (usage.get(id) ?? 0) + 1);
     return usage;
   }, [comps, traitProfileById]);
-  // Units and items on every comp's board (search chips) and the pickable entities of the search box,
-  // each with how many comps carry it
+  // Units and items on every comp's board: what the empty search box offers, before the search index is read
   const entityKeysById = useMemo(
     () => new Map(comps.map((c) => [c.id, compEntityKeys(c.units, resolveCanonicalItemId)])),
     [comps]
   );
-  // Counted over the comps the picked chips leave, so a suggestion never leads to an empty list
-  const searchEntities = useMemo((): SuggestEntity[] => {
-    const pool = comps.filter((c) => compMatchesChips(entityKeysById.get(c.id), searchChips));
-    const counts = countEntityKeys(pool.map((c) => entityKeysById.get(c.id) ?? new Set<string>()));
-    const traitCounts = new Map<string, number>();
-    for (const c of pool) for (const id of traitProfileById.get(c.id)?.played ?? []) traitCounts.set(id, (traitCounts.get(id) ?? 0) + 1);
-    const out: SuggestEntity[] = [];
-    for (const [key, count] of counts) {
-      const [kind, id] = key.split(/:(.*)/s) as ['unit' | 'item', string];
-      const entity = kind === 'unit' ? champById.get(id) : itemById.get(id);
-      if (entity) out.push({ kind, id, name: entity.name, nameEn: entity.nameEn, count });
-    }
-    for (const trait of tftData.traits) {
-      out.push({ kind: 'trait', id: trait.apiName, name: trait.name, nameEn: trait.nameEn, count: traitCounts.get(trait.apiName) ?? 0 });
-    }
-    return out;
-  }, [comps, entityKeysById, searchChips, traitProfileById]);
   // Fit of every comp to the picked traits (null = plays none of them); rows read it for their chip
   const traitFitById = useMemo(() => {
     const map = new Map<string, CompTraitFit | null>();
@@ -672,43 +615,69 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const settledSearch = useDebouncedSearch(search);
   const deferredSearch = useDeferredValue(settledSearch);
   const isFiltering = deferredSearch !== settledSearch || deferredSearchChips !== searchChips;
-  // Parsed words + the 2-letter ones allowed to match mid-word ("um" → Braum), once per settled query
-  const searchTerms = useMemo(() => {
-    const terms = parseSearchTerms(deferredSearch);
-    const hays = [...searchIndex.values()].map((v) => v.all);
-    // …and misspelt ones read as the nearest real word ("vane" → vayne)
-    return { terms, loose: looseTerms(hays, terms), typos: typoTerms(hays, terms) };
-  }, [deferredSearch, searchIndex]);
+
+  // The Playstyle filter first: the search answers over the comps it leaves, so "no comp has both" is true of the list
+  const styleComps = useMemo(
+    () =>
+      comps.filter((comp) => {
+        if (archetype === 'FAST') return comp.playstyle === 'Fast 8' || comp.playstyle === 'Fast 9';
+        if (archetype === 'REROLL') return comp.playstyle.startsWith('Slow Roll');
+        if (archetype === 'HERO') return compHeroAugment(comp.units) !== null;
+        if (archetype === 'EMBLEM') return compRequiresEmblem(comp);
+        if (archetype === 'EASY') return comp.difficulty === 'Dễ';
+        return true;
+      }),
+    [comps, archetype]
+  );
+  const compSearch = useCompSearch(comps, styleComps, deferredSearch, deferredSearchChips);
+  const { matches: searchMatches, partial: searchPartial } = compSearch.answer;
+  const searchActive = compSearch.active;
 
   // Every filter except Tộc/Hệ: the trait menu counts how many of these comps play each trait
   const matchesOtherFilters = useMemo(() => {
-    const { terms, loose, typos } = searchTerms;
+    const styled = new Set(styleComps.map((c) => c.id));
     // Comps with too few ranked games stay off the list (a 3-game "100% top 4" read as nonsense next to
     // ranked tiers). A search still finds them, and pinned or deep-linked ones stay where the user put them.
     // Only against live numbers: every bundled guide is lowSample, so without them nothing would show
     const hiddenThin = (comp: MetaComp) =>
       hasLive && isThinComp(comp) && !pinnedIds.includes(comp.id) && comp.id !== deepLinkedCompId;
-    return (comp: MetaComp): boolean => {
-        if (archetype === 'FAST' && comp.playstyle !== 'Fast 8' && comp.playstyle !== 'Fast 9') {
-          return false;
-        }
-        if (archetype === 'REROLL' && !comp.playstyle.startsWith('Slow Roll')) {
-          return false;
-        }
-        if (archetype === 'HERO' && compHeroAugment(comp.units) === null) {
-          return false;
-        }
-        if (archetype === 'EMBLEM' && !compRequiresEmblem(comp)) {
-          return false;
-        }
-        if (archetype === 'EASY' && comp.difficulty !== 'Dễ') {
-          return false;
-        }
-        if (!compMatchesChips(entityKeysById.get(comp.id), deferredSearchChips)) return false;
-        if (terms.length === 0 && deferredSearchChips.length === 0) return !hiddenThin(comp);
-        return matchesAllTerms(searchIndex.get(comp.id)?.all ?? '', terms, loose, typos);
+    return (comp: MetaComp): boolean => styled.has(comp.id) && (searchActive ? searchMatches.has(comp.id) : !hiddenThin(comp));
+  }, [styleComps, searchActive, searchMatches, pinnedIds, deepLinkedCompId, hasLive]);
+
+  const needsLabel = useNeedsLabel();
+  const searchFoundNothing = searchActive && searchMatches.size === 0;
+  // How often the box fails: once per visit, when the words have rested, and never the words themselves
+  const emptySearchSent = useRef(false);
+  useEffect(() => {
+    if (!searchFoundNothing || emptySearchSent.current) return;
+    const timer = window.setTimeout(() => {
+      emptySearchSent.current = true;
+      track('comp_search_empty');
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [searchFoundNothing, deferredSearch]);
+
+  // What a pick from the search menu would leave, counted over the comps the picked chips leave
+  const { popularEntities, searchEntities } = useMemo(() => {
+    const chipAnswer =
+      compSearch.lexicon && searchChips.length > 0
+        ? answerQuery(comps.map((c) => ({ id: c.id, hits: compHits(c) })), chipNeeds(searchChips, compSearch.lexicon))
+        : null;
+    const pool = chipAnswer && !chipAnswer.partial ? comps.filter((c) => chipAnswer.matches.has(c.id)) : comps;
+    const entitiesOf = (counts: ReadonlyMap<string, number>): SuggestEntity[] => {
+      const out: SuggestEntity[] = [];
+      for (const [key, count] of counts) {
+        const [kind, id] = key.split(/:(.*)/s);
+        const entity = kind === 'unit' ? champById.get(id) : kind === 'trait' ? traitById.get(id) : kind === 'item' || kind === 'emblem' ? itemById.get(id) : undefined;
+        if (entity) out.push({ kind: kind === 'emblem' ? 'item' : (kind as SuggestKind), id, name: entity.name, nameEn: entity.nameEn, count });
+      }
+      return out;
     };
-  }, [searchTerms, deferredSearchChips, entityKeysById, searchIndex, archetype, pinnedIds, deepLinkedCompId, hasLive]);
+    return {
+      popularEntities: entitiesOf(countEntityKeys(pool.map((c) => entityKeysById.get(c.id) ?? new Set<string>()))),
+      searchEntities: compSearch.lexicon ? entitiesOf(countEntityKeys(pool.map((c) => new Set(compHits(c).keys())))) : [],
+    };
+  }, [comps, entityKeysById, searchChips, compSearch.lexicon]);
   // "Bài dị" filter: the tier list empties (the bài dị cards below it are all that shows), so the
   // trait menu counts nothing there either
   const traitPool = useMemo(
@@ -750,7 +719,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Every comp in display order, plus which ones the filters keep. Rows that don't match stay mounted
   // but hidden, so clearing a filter shows existing rows instead of building 40 heavy rows again.
   const { orderedComps, visibleIds } = useMemo(() => {
-    const { terms, loose, typos } = searchTerms;
     const matches = (comp: MetaComp): boolean =>
       matchesOtherFilters(comp) &&
       (deferredTraitFilter.length === 0 || traitFitById.get(comp.id) != null) &&
@@ -771,11 +739,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           if (fitDiff !== 0) return sortReversed ? -fitDiff : fitDiff;
         }
 
-        if (terms.length > 0) {
-          const nameHits = (id: string) => countMatchingTerms(searchIndex.get(id)?.name ?? '', terms, loose, typos);
-          const nameDiff = nameHits(b.id) - nameHits(a.id);
-          if (nameDiff !== 0) return nameDiff;
-        }
+        // Search: comps with everything asked first, then those built around it (comp-query.ts)
+        const rankDiff = (searchMatches.get(b.id)?.rank ?? 0) - (searchMatches.get(a.id)?.rank ?? 0);
+        if (rankDiff !== 0) return rankDiff;
         // Comps without enough ranked games never outrank trusted ones, whatever the sort column; comps on < 0.5% of
         // boards go after the played ones (other sites leave them off): a 0.26%-pick Malzahar at 3.26 headed the list
         // sorted by avg place (owner 14/12/2026). Sorting by pick rate orders them anyway. Emblem Lab sorts by the same
@@ -812,7 +778,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         return sortReversed ? -byColumn() : byColumn();
       });
     return { orderedComps: ordered, visibleIds: new Set(ordered.filter(matches).map((c) => c.id)) };
-  }, [comps, searchTerms, searchIndex, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, pinnedIds]);
+  }, [comps, searchMatches, archetype, matchesOtherFilters, deferredTraitFilter, traitFitById, deferredItemPicks, itemFitById, effectiveSort, sortReversed, pinnedIds]);
   const filteredComps = useMemo(() => orderedComps.filter((c) => visibleIds.has(c.id)), [orderedComps, visibleIds]);
   // Placeholder rows until the first live list (a ?comp= deep link shows the guides at once, so its row is there)
   const showListSkeleton = !hasLive && liveLoading && !deepLinkedCompId;
@@ -897,12 +863,13 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   );
   const overlayLocalized = useMemo(() => (overlayComp ? getCompText(overlayComp, lang) : null), [overlayComp, lang]);
 
-  const handleCopyRiotCode = useCallback(async (comp: MetaComp) => {
+  const handleCopyRiotCode = useCallback(async (comp: MetaComp, place = 'list') => {
     // The board the row shows
     const code = encodeRiotTeamCode(defaultBoardUnits(comp));
     // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
     if (!(await copyText(code))) return;
-    track('comp_copy_code', { place: 'list', item: comp.id });
+    track('comp_copy_code', { place, item: comp.id });
+    rememberPlayingComp(comp.id);
     setCopiedCodeId(comp.id);
     window.setTimeout(() => {
       setCopiedCodeId((prev) => (prev === comp.id ? null : prev));
@@ -1018,33 +985,29 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   // Bài dị live for the patch they were added on; a newer live patch hides them
   const currentOffbeat = useMemo(() => OFFBEAT_COMPS.filter((c) => isOffbeatCurrent(c, patchNumber)), [patchNumber]);
 
+  // Bài dị with everything the tier list's search asks for: the link under the list says so and takes the words along
+  const offbeatFound = useMemo(() => {
+    if (compSearch.needs.length === 0) return 0;
+    const found = answerQuery(currentOffbeat.map((c) => ({ id: c.id, hits: compHits(c) })), compSearch.needs);
+    return found.partial ? 0 : found.matches.size;
+  }, [currentOffbeat, compSearch.needs]);
+
   // /bai-di: sort (newest first by default) and likes; the tier list view never fetches likes
   const [offbeatSort, setOffbeatSort] = useState<'new' | 'old' | 'likes'>('new');
   const likes = useOffbeatLikes(view === 'offbeat');
   const offbeatAt = (c: MetaComp) => c.offbeat?.addedAt ?? '';
   // Search by name, champion, trait or item (owner 22/12/2026: "cần bổ sung ô search ở các chỗ")
   const [offbeatQueryInput, setOffbeatQuery] = useState('');
-  const offbeatQuery = foldSearch(useDebouncedSearch(offbeatQueryInput));
-  const offbeatHaystack = (c: MetaComp) => {
-    const words: string[] = [c.name, c.nameEn ?? '', getCompText(c, lang).name];
-    for (const u of c.units) {
-      const ch = champById.get(u.champId);
-      if (ch) words.push(ch.name, ch.nameEn ?? '', locName(ch), ...ch.traits, ...(ch.traitsEn ?? []));
-      for (const id of u.items) {
-        const it = itemById.get(id);
-        if (it) words.push(it.name, it.nameEn ?? '', locName(it));
-      }
-    }
-    return foldSearch(words.join(' '));
-  };
-  const shownOffbeat = offbeatQuery ? currentOffbeat.filter((c) => offbeatHaystack(c).includes(offbeatQuery)) : currentOffbeat;
+  const offbeatSearch = useCompSearch(currentOffbeat, currentOffbeat, useDebouncedSearch(offbeatQueryInput), NO_CHIPS);
+  const shownOffbeat = offbeatSearch.active ? currentOffbeat.filter((c) => offbeatSearch.answer.matches.has(c.id)) : currentOffbeat;
   // A handful of rows: sorted on every render (likes change the "most liked" order live)
   const sortedOffbeat = [...shownOffbeat].sort((a, b) =>
-    offbeatSort === 'old'
+    (offbeatSearch.answer.matches.get(b.id)?.rank ?? 0) - (offbeatSearch.answer.matches.get(a.id)?.rank ?? 0) ||
+    (offbeatSort === 'old'
       ? offbeatAt(a).localeCompare(offbeatAt(b))
       : offbeatSort === 'likes'
         ? likes.countOf(b.id) - likes.countOf(a.id) || offbeatAt(b).localeCompare(offbeatAt(a))
-        : offbeatAt(b).localeCompare(offbeatAt(a))
+        : offbeatAt(b).localeCompare(offbeatAt(a)))
   );
 
   // "Quay lại <comp>" pill once the open comp scrolls off screen (owner 16/12/2026). Not for the full-screen
@@ -1131,7 +1094,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             </div>
           )}
         </header>
-        {offbeatQuery && shownOffbeat.length === 0 && currentOffbeat.length > 0 && (
+        {shownOffbeat.length === 0 && currentOffbeat.length > 0 && (
           <p className="py-6 text-center text-[13px] text-[#8B919C]">
             {tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: offbeatQueryInput.trim() })}
           </p>
@@ -1142,6 +1105,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </p>
         ) : (
           <div data-has-open={hasAnyExpanded} className="comp-rows group/list flex flex-col gap-1">
+            <CompSearchNote needs={offbeatSearch.needs} partial={offbeatSearch.answer.partial} leftOut={offbeatSearch.parsed.unknown.length > 0} />
             <ProgressiveRows
               items={sortedOffbeat}
               isHidden={() => false}
@@ -1152,6 +1116,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 comp={comp}
                 lang={lang}
                 expanded={expandedId === comp.id}
+                searchMatch={offbeatSearch.answer.matches.get(comp.id)}
                 isCodeCopied={copiedCodeId === comp.id}
                 isShareCopied={copiedShareId === comp.id}
                 onToggle={toggleExpand}
@@ -1360,6 +1325,20 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         </p>
         )}
       </header>
+
+      {/* The comp whose code was copied last, for the player coming back to it mid game (owner 26/12/2026) */}
+      <PlayingCompStrip
+        comps={comps}
+        offbeat={currentOffbeat}
+        loading={!hasLive && liveLoading}
+        lang={lang}
+        textOf={(comp) => getCompText(comp, lang)}
+        copiedId={copiedCodeId}
+        sharedId={copiedShareId}
+        onCopyCode={handleCopyRiotCode}
+        onShareLink={handleShareCompLink}
+        onOpenInBuilder={stableOpenInBuilder}
+      />
 
       {/* Top Meta Pulse Strip: no card frame (the comp list below is the one framed block); a hairline closes it */}
       {/* Cold load: the bundled comps carry no ranked sample, so the strip only exists once live stats land.
@@ -1576,6 +1555,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               chips={searchChips}
               onChipsChange={(next) => inListTransition(() => setSearchChips(next))}
               entities={searchEntities}
+              popular={popularEntities}
+              lexicon={compSearch.lexicon}
+              onEngage={compSearch.prepare}
               pickedTraits={traitFilter}
               onPickTrait={(id) => {
                 if (!traitFilter.includes(id)) changeTraitFilter([...traitFilter, id]);
@@ -1679,6 +1661,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
               </button>
             </p>
           )}
+          {!showListSkeleton && filteredComps.length > 0 && (
+            <CompSearchNote needs={compSearch.needs} partial={searchPartial} leftOut={compSearch.parsed.unknown.length > 0} />
+          )}
           {!showListSkeleton && filteredComps.length === 0 && archetype !== 'OFFBEAT' && (
             // Empty result: plain text where the table would be, no frame around it
             <div>
@@ -1686,14 +1671,23 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 <TacticalStateView
                   variant="empty-search"
                   title={
-                    deferredSearch.trim()
-                      ? tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: deferredSearch.trim() })
-                      : tx('No comp matches these filters', 'Không có đội hình nào khớp bộ lọc')
+                    !searchFoundNothing
+                      ? tx('No comp matches these filters', 'Không có đội hình nào khớp bộ lọc')
+                      : compSearch.needs.length > 0
+                        ? tx('No listed comp uses {names} yet', 'Chưa có đội hình nào trong bảng dùng {names}', { names: needsLabel(compSearch.needs) })
+                        : tx('No comp matches “{q}”', 'Không có đội hình nào khớp “{q}”', { q: deferredSearch.trim() })
                   }
-                  subtitle={tx(
-                    'Try clearing search keywords or switching the Playstyle filter.',
-                    'Thử xóa từ khóa tìm kiếm hoặc đổi bộ lọc Lối chơi.'
-                  )}
+                  subtitle={
+                    searchFoundNothing && compSearch.needs.length === 0
+                      ? tx(
+                          'Try a unit, trait, item or playstyle, for example “jinx jazz” or “reroll level 6”.',
+                          'Thử gõ tên tướng, tộc hệ, trang bị hoặc lối chơi, ví dụ “jinx jazz” hay “reroll cấp 6”.'
+                        )
+                      : tx(
+                          'Try clearing search keywords or switching the Playstyle filter.',
+                          'Thử xóa từ khóa tìm kiếm hoặc đổi bộ lọc Lối chơi.'
+                        )
+                  }
                   actionLabel={tx('Reset filters', 'Đặt lại bộ lọc')}
                   onAction={resetAllFilters}
                 />
@@ -1722,6 +1716,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   traitFit={deferredTraitFilter.length >= 2 ? traitFitById.get(comp.id) ?? undefined : undefined}
                   matchedTraits={traitFitById.get(comp.id)?.hits}
                   itemFit={deferredItemPicks.length > 0 ? itemFitById.get(comp.id) : undefined}
+                  searchMatch={searchMatches.get(comp.id)}
                   expanded={expandedId === comp.id}
                   isCodeCopied={copiedCodeId === comp.id}
                   isShareCopied={copiedShareId === comp.id}
@@ -1746,6 +1741,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
             e.preventDefault();
+            if (offbeatFound > 0) setOffbeatQuery([...searchChips.map((c) => locName(c.kind === 'unit' ? champById.get(c.id) : itemById.get(c.id))), search.trim()].join(' ').trim());
             onOpenOffbeat();
           }}
           className="group mt-8 flex items-center gap-3 rounded-[10px] bg-[#181B22] px-4 py-3 transition-colors hover:bg-[#1D2028] cursor-pointer"
@@ -1759,10 +1755,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[14px] font-semibold text-[#F3F4F6]">
-              {tx('Offbeat comps', 'Bài dị')} <span className="font-mono-num text-[#8B919C]">{currentOffbeat.length}</span>
+              {tx('Offbeat comps', 'Bài dị')} <span className="font-mono-num text-[#8B919C]">{offbeatFound || currentOffbeat.length}</span>
             </span>
             <span className="block truncate text-[12px] text-[#8B919C]">
-              {tx('Odd builds from the Chinese server, with our guide videos.', 'Giáo án lạ của pháp sư Trung Hoa, kèm video hướng dẫn.')}
+              {offbeatFound > 0
+                ? tx('With {names}', 'Có {names}', { names: needsLabel(compSearch.needs) })
+                : tx('Odd builds from the Chinese server, with our guide videos.', 'Giáo án lạ của pháp sư Trung Hoa, kèm video hướng dẫn.')}
             </span>
           </span>
           <span className="shrink-0 text-[13px] font-semibold text-[#C9CDD4] group-hover:text-white">{tx('View', 'Xem')} →</span>
@@ -1791,6 +1789,8 @@ interface CompLedgerRowProps {
   traitFit?: CompTraitFit;
   /** Fit to the held items ("Đồ đang có"): Rất hợp / Hợp / Tạm chip. */
   itemFit?: CompItemFit;
+  /** What the search found in this comp: chips for what its board does not show ("Đầu game: Lucian") */
+  searchMatch?: CompMatch;
   /** Picked traits this comp plays: their crests go first and get the activation mark. */
   matchedTraits?: readonly string[];
   expanded: boolean;
@@ -1848,6 +1848,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   lang,
   traitFit,
   itemFit,
+  searchMatch,
   matchedTraits,
   expanded: isOpen,
   isCodeCopied,
@@ -2108,6 +2109,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </span>
               {traitFit && <TraitFitChip fit={traitFit} />}
               {itemFit && <ItemFitChip fit={itemFit} />}
+              {searchMatch && <SearchMatchChips match={searchMatch} />}
             </div>
           </div>
           {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;

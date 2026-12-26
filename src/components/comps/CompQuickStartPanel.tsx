@@ -18,6 +18,7 @@ import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import { buildLevelTabs } from './comp-stage-boards';
 import { track } from '../../lib/track';
+import { rememberPlayingComp } from '../../lib/playing-comp';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
@@ -86,6 +87,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   const copyBoard = async (key: string, units: BoardUnit[]) => {
     if (!(await copyText(encodeRiotTeamCode(units)))) return;
     track('comp_copy_code', { place: 'level_board', item: comp.id });
+    rememberPlayingComp(comp.id);
     setCopiedKey(key);
     window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
   };

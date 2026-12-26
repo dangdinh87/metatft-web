@@ -1,9 +1,9 @@
 /**
- * Fast multi-term search for the comp list.
+ * Plain text search over one string per entry (the augment picker), and the word distances every search box shares.
+ * The comp list's own search reads what the words mean instead: comp-query.ts.
  *
  * - Accent-insensitive: "thuat su" matches "Thuật Sư", "d" matches "đ".
- * - Every query term must match somewhere in the comp (AND), so "ahri thuat su fast 8" narrows down.
- * - Each comp's searchable text is normalized once (see buildCompSearchIndex) and reused on every keystroke.
+ * - Every query term must match somewhere in the entry (AND).
  */
 export function normalizeSearchText(raw: string): string {
   return raw
@@ -22,7 +22,7 @@ export function parseSearchTerms(query: string): string[] {
     .filter(Boolean);
 }
 
-/** Joins every searchable string of one comp into a single normalized haystack. */
+/** Joins every searchable string of one entry into a single normalized haystack. */
 export function buildSearchHaystack(parts: ReadonlyArray<string | undefined | null>): string {
   return ` ${parts
     .filter((p): p is string => Boolean(p))
@@ -30,60 +30,9 @@ export function buildSearchHaystack(parts: ReadonlyArray<string | undefined | nu
     .join(' ')} `;
 }
 
-/**
- * A term matches as a word prefix, or anywhere in the text once it has 3+ chars. A 2-char term listed in
- * `loose` (see looseTerms) matches anywhere too.
- */
-function termMatches(
-  haystack: string,
-  term: string,
-  loose?: ReadonlySet<string>,
-  typos?: ReadonlyMap<string, ReadonlySet<string>>
-): boolean {
-  const near = typos?.get(term);
-  if (near) {
-    for (const w of near) if (haystack.includes(` ${w} `)) return true;
-    return false;
-  }
-  return term.length >= 3 || loose?.has(term) ? haystack.includes(term) : haystack.includes(` ${term}`);
-}
-
-/**
- * 2-char terms that start no word in any haystack, so they may match mid-word instead: "um" starts nothing
- * but sits in Braum and Amumu (owner 14/12/2026: "braum mà search um ko ra?"). Terms that do start words
- * stay strict, or "an" would match nearly every comp. 1-char terms always stay word starts.
- */
-export function looseTerms(haystacks: Iterable<string>, terms: readonly string[]): Set<string> {
-  const pending = terms.filter((t) => t.length === 2);
-  const loose = new Set(pending);
-  if (pending.length === 0) return loose;
-  for (const hay of haystacks) {
-    for (const t of loose) if (hay.includes(` ${t}`)) loose.delete(t);
-    if (loose.size === 0) break;
-  }
-  return loose;
-}
-
-/** True when every term appears in the haystack. */
-export function matchesAllTerms(
-  haystack: string,
-  terms: readonly string[],
-  loose?: ReadonlySet<string>,
-  typos?: ReadonlyMap<string, ReadonlySet<string>>
-): boolean {
-  return terms.every((term) => termMatches(haystack, term, loose, typos));
-}
-
-/** How many terms appear in the haystack; used to rank comps whose own name matches the query. */
-export function countMatchingTerms(
-  haystack: string,
-  terms: readonly string[],
-  loose?: ReadonlySet<string>,
-  typos?: ReadonlyMap<string, ReadonlySet<string>>
-): number {
-  let count = 0;
-  for (const term of terms) if (termMatches(haystack, term, loose, typos)) count += 1;
-  return count;
+/** True when every term appears in the haystack: as a word prefix, or anywhere in it once the term has 3+ letters. */
+export function matchesAllTerms(haystack: string, terms: readonly string[]): boolean {
+  return terms.every((term) => haystack.includes(term.length >= 3 ? term : ` ${term}`));
 }
 
 /**
@@ -124,40 +73,4 @@ export function skippedLettersMatch(term: string, word: string): boolean {
   let i = 0;
   for (const ch of word) if (ch === term[i]) i++;
   return i === term.length;
-}
-
-/**
- * Misspelt terms (owner 15/12/2026: "search vane phải ra được vayne"): a term of 4+ letters that sits in no
- * haystack at all is read as the closest words the haystacks do hold, within typoBudget. Terms that match
- * as typed are left alone, so a typo never widens a search that already works.
- */
-export function typoTerms(haystacks: Iterable<string>, terms: readonly string[]): Map<string, Set<string>> {
-  const out = new Map<string, Set<string>>();
-  const pending = terms.filter((t) => typoBudget(t.length) > 0);
-  if (pending.length === 0) return out;
-  const words = new Set<string>();
-  const missing = new Set(pending);
-  for (const hay of haystacks) {
-    for (const t of missing) if (hay.includes(t)) missing.delete(t);
-    for (const w of hay.split(' ')) if (w.length >= 3) words.add(w);
-  }
-  for (const t of missing) {
-    const budget = typoBudget(t.length);
-    let best = budget + 1;
-    let near = new Set<string>();
-    for (const w of words) {
-      const d = editDistanceWithin(t, w, budget);
-      if (d < best) {
-        best = d;
-        near = new Set([w]);
-      } else if (d === best && d <= budget) near.add(w);
-    }
-    if (best <= budget) out.set(t, near);
-    else {
-      // No word within the typo budget: words it reads as with letters left out ("reton" → renekton)
-      const skipped = new Set([...words].filter((w) => skippedLettersMatch(t, w)));
-      if (skipped.size > 0) out.set(t, skipped);
-    }
-  }
-  return out;
 }

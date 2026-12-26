@@ -21,6 +21,7 @@ import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { navigateInApp, normalizeAssistantLinks, resolveAssistantHref } from './assistant-navigate';
 import { track } from '../../lib/track';
+import { rememberPlayingComp } from '../../lib/playing-comp';
 import { COMP_ID_SOURCE } from '../../lib/comp-id-pattern';
 
 const COMP_LINK = new RegExp(`\\]\\(/comps/(${COMP_ID_SOURCE})\\)`, 'g');
@@ -99,6 +100,7 @@ export function AssistantCompCard({
   const copyCode = async () => {
     if (!(await copyText(encodeRiotTeamCode(comp.units)))) return;
     track('comp_copy_code', { place: 'choncc', item: comp.id });
+    rememberPlayingComp(comp.id);
     setCopied(true);
     window.clearTimeout(copiedTimer.current);
     copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);

@@ -20,6 +20,7 @@ import { regionToUrlParam, type MetaComp, type StatsRegion } from '../../types/t
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { EmblemRowNote, emblemTraitMarks, emblemWearers, liftedTraits, type OpenBuilder } from './emblem-comp-row';
 import { track } from '../../lib/track';
+import { rememberPlayingComp } from '../../lib/playing-comp';
 
 /** Rows before "Xem thêm": the first screen of a desktop list */
 const FIRST_ROWS = 6;
@@ -74,6 +75,7 @@ export const EmblemResults: React.FC<{
       void copyText(encodeRiotTeamCode(comp.units)).then((ok) => {
         if (!ok) return;
         track('comp_copy_code', { place: 'emblem_lab', item: comp.id });
+        rememberPlayingComp(comp.id);
         flash(setCopiedCodeId, comp.id);
       });
     },

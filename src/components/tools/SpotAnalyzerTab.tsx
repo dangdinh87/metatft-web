@@ -27,6 +27,7 @@ import { CostSegmented } from '../primitives/CostSegmented';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
 import { track } from '../../lib/track';
+import { rememberPlayingComp } from '../../lib/playing-comp';
 
 interface SpotAnalyzerTabProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
@@ -392,6 +393,7 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
     try {
       await navigator.clipboard.writeText(encodeRiotTeamCode(found.units));
       track('comp_copy_code', { place: 'spot_analyzer', item: compId });
+      rememberPlayingComp(compId);
     } catch {
       // ignore
     }

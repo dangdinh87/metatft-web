@@ -8,6 +8,7 @@ import { getExactCostPalette } from '../common/ChampPortrait';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import { Keycap } from '../primitives/TftSearchInput';
 import { TraitHexCrest } from '../primitives/TraitHexCrest';
+import { parseCompQuery, queryWithout, type Lexicon } from './comp-query';
 import {
   entityKey,
   matchRange,
@@ -20,8 +21,9 @@ import {
 
 /**
  * Search box of the comp tier list, as a combobox (MetaTFT's "Filter Comps", owner 14/12/2026):
- * typing filters the list live by free text as before, and a menu suggests the units / traits / items the
- * words name, with how many comps carry each. Picking a unit or item turns it into an exact chip in the box
+ * typing filters the list live, and a menu suggests the units / traits / items the words name, with how many comps have
+ * each. In a sentence ("nhặt được 3 con yunara thì theo bài gì") it offers the names read in it (comp-query.ts), and a pick takes
+ * only that name's words out of the box. Picking a unit or item turns it into an exact chip in the box
  * (icon only, so the box stays narrow); picking a trait adds it to the Tộc/Hệ filter.
  *
  * Before anything is typed the menu offers the most played units, or with chips picked the units that most
@@ -35,15 +37,29 @@ export interface CompSearchComboboxProps {
   onQueryChange: (next: string) => void;
   chips: ReadonlyArray<SearchChip>;
   onChipsChange: (next: SearchChip[]) => void;
-  /** Every pickable entity with its listed-comp count (built by the page) */
+  /** Every pickable entity with how many comps a pick would leave */
   entities: ReadonlyArray<SuggestEntity>;
+  /** The same counted on final boards only: what the empty box offers */
+  popular: ReadonlyArray<SuggestEntity>;
+  /** Names of the season (use-comp-search.ts); null until the box has been used */
+  lexicon: Lexicon | null;
+  /** The box got the focus: a good moment to build the lexicon */
+  onEngage?: () => void;
   /** Trait apiNames already in the Tộc/Hệ filter: not suggested again */
   pickedTraits: ReadonlyArray<string>;
   onPickTrait: (apiName: string) => void;
   className?: string;
 }
 
+/** One row of the menu, and what stays in the box once it is picked */
+interface Suggestion {
+  entity: SuggestEntity;
+  words: string;
+  rest: string;
+}
+
 const MAX_CHIPS = 4;
+const MAX_ROWS = 7;
 const MENU_WIDTH = 300;
 
 /** Fixed spot of the menu under the box, right edges aligned, kept on screen (it lives in a portal). */
@@ -128,6 +144,9 @@ export function CompSearchCombobox({
   chips,
   onChipsChange,
   entities,
+  popular,
+  lexicon,
+  onEngage,
   pickedTraits,
   onPickTrait,
   className = '',
@@ -143,7 +162,7 @@ export function CompSearchCombobox({
   // -1 = automatic: the first suggestion while typing, nothing before (Enter on an empty box picks nothing)
   const [active, setActive] = useState(-1);
 
-  const byKey = useMemo(() => new Map(entities.map((e) => [entityKey(e.kind, e.id), e])), [entities]);
+  const byKey = useMemo(() => new Map([...popular, ...entities].map((e) => [entityKey(e.kind, e.id), e])), [popular, entities]);
   const exclude = useMemo(
     () => new Set([...chips.map((c) => entityKey(c.kind, c.id)), ...pickedTraits.map((t) => entityKey('trait', t))]),
     [chips, pickedTraits]
@@ -151,11 +170,25 @@ export function CompSearchCombobox({
   const trimmed = query.trim();
   // Empty box: browse the popular units (or those that go with the chips) instead of matching words
   const browsing = trimmed === '';
-  const suggestions = useMemo(() => {
+  const suggestions = useMemo((): Suggestion[] => {
     const full = chips.length >= MAX_CHIPS;
-    if (browsing) return full ? [] : popularSuggestions(entities, { exclude });
-    return rankSuggestions(full ? entities.filter((e) => e.kind === 'trait') : entities, query, { exclude });
-  }, [entities, query, exclude, chips.length, browsing]);
+    if (browsing) return full ? [] : popularSuggestions(popular, { exclude }).map((entity) => ({ entity, words: '', rest: '' }));
+    const pool = full ? entities.filter((e) => e.kind === 'trait') : entities;
+    const direct = rankSuggestions(pool, query, { exclude, limit: MAX_ROWS });
+    if (direct.length > 0 || !lexicon) return direct.map((entity) => ({ entity, words: query, rest: '' }));
+    // The text as a whole names nothing: the names read in it, the last one first (that is where the typing is)
+    const pickable = new Map(pool.map((e) => [entityKey(e.kind, e.id), e]));
+    const rows: Suggestion[] = [];
+    for (const need of [...parseCompQuery(query, lexicon).needs].reverse()) {
+      const words = query.slice(need.start, need.end);
+      for (const { key } of need.concepts) {
+        const entity = pickable.get(key.replace(/^emblem:/, 'item:'));
+        if (!entity || entity.count === 0 || exclude.has(entityKey(entity.kind, entity.id))) continue;
+        if (!rows.some((r) => r.entity === entity)) rows.push({ entity, words, rest: queryWithout(query, need) });
+      }
+    }
+    return rows.slice(0, MAX_ROWS);
+  }, [entities, popular, lexicon, query, exclude, chips.length, browsing]);
   // Suggestions only: the old last row "Tìm theo chữ …" repeated what typing already does (owner 15/12/2026: "dư")
   const rowCount = suggestions.length;
   const open = focused && !dismissed && rowCount > 0;
@@ -199,10 +232,10 @@ export function CompSearchCombobox({
     setActive(-1);
   };
 
-  const pick = (s: SuggestEntity) => {
-    if (s.kind === 'trait') onPickTrait(s.id);
-    else onChipsChange([...chips, { kind: s.kind, id: s.id }]);
-    onQueryChange('');
+  const pick = ({ entity, rest }: Suggestion) => {
+    if (entity.kind === 'trait') onPickTrait(entity.id);
+    else onChipsChange([...chips, { kind: entity.kind, id: entity.id }]);
+    onQueryChange(rest);
     setActive(-1);
     // A pick closes the menu (owner 15/12/2026: "chọn 1 cái thì phải đóng select lại"); typing or a click reopens it
     setDismissed(true);
@@ -309,7 +342,10 @@ export function CompSearchCombobox({
           value={query}
           placeholder={chips.length ? tx('Add…', 'Thêm…') : tx('Unit, trait, item…', 'Tướng, tộc/hệ, đồ…')}
           onChange={(e) => changeQuery(e.target.value)}
-          onFocus={() => setFocused(true)}
+          onFocus={() => {
+            setFocused(true);
+            onEngage?.();
+          }}
           onBlur={() => {
             setFocused(false);
             setDismissed(false);
@@ -350,7 +386,8 @@ export function CompSearchCombobox({
               {chips.length ? tx('Often played with', 'Hay đi cùng') : tx('Most played units', 'Tướng hay dùng nhất')}
             </li>
           )}
-          {suggestions.map((s, i) => {
+          {suggestions.map((row, i) => {
+            const s = row.entity;
             const name = locName(s);
             const cost = s.kind === 'unit' ? champById.get(s.id)?.cost : undefined;
             return (
@@ -360,13 +397,13 @@ export function CompSearchCombobox({
                 role="option"
                 aria-selected={i === activeIndex}
                 onMouseEnter={() => setActive(i)}
-                onClick={() => pick(s)}
+                onClick={() => pick(row)}
                 className={`flex items-center gap-2.5 px-2 py-1.5 rounded-[6px] cursor-pointer ${i === activeIndex ? 'bg-[#232733]' : ''}`}
               >
                 <EntityIcon kind={s.kind} id={s.id} size={26} label={name} />
                 <span className="min-w-0 flex-1 flex items-center gap-1.5">
                   <span className="truncate text-[13px] font-semibold text-[#F3F4F6]">
-                    <NameWithMatch name={name} query={query} />
+                    <NameWithMatch name={name} query={row.words} />
                   </span>
                   {cost != null && (
                     // White coin and number on the cost colour, like the champion card and Database (owner 16/12/2026:
