@@ -468,14 +468,14 @@
   "s19-heartsteel19-ezreal19": {
     "tags": [
       "Heartsteel",
-      "Slow Roll 6"
+      "Slow Roll 7"
     ],
     "whenToPlay": [
       "Ezreal 3★",
       "Nasus 3★"
     ],
     "guide": [
-      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 5-1",
+      "Leveling: Lv 4 @ 2-3, Lv 5 @ 3-1, Lv 6 @ 3-2, Lv 7 @ 3-5",
       "Item priority: Tear Of The Goddess, Sparring Gloves, B.F. Sword"
     ]
   },

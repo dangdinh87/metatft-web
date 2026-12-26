@@ -5,7 +5,7 @@ import comps from '../src/data/meta-comps-set19.json';
 import { champById } from '../src/data/gameData';
 import { defaultBoardUnits, defaultLevelOf } from '../src/components/comps/comp-default-board';
 import { getLevelTimings } from '../src/components/comps/comp-detail-data';
-import { buildOpenerBoard, buildRerollBoard, buildLevelTabs, buildStageBoards, rerollLevelOf, STAGE_LEVELS } from '../src/components/comps/comp-stage-boards';
+import { buildOpenerBoard, buildRerollBoard, buildLevelTabs, buildStageBoards, hasThinRerollBoards, rerollLevelOf, STAGE_LEVELS } from '../src/components/comps/comp-stage-boards';
 import { holdRollLevel, holdRollLevelInGuide, MIN_ROLL_ROUNDS, parseLevelPlan } from '../src/lib/comp-level-plan';
 import type { BoardUnit, MetaComp } from '../src/types/tft';
 
@@ -59,25 +59,60 @@ test('one full board per level 4–7, no hex used twice, costs a shop has at tha
   }
 });
 
-test('a locked unit is only on a level 4–5 board that unlocks it', () => {
+/** First level a quest without a level gate is done by, on real level 4–7 boards (26/12/2026); any other such quest: 6 */
+const QUEST_LEVEL: Record<string, number> = { DA_Kobuko19: 4, DA_Ashe19: 4, DA_SeraphineIndie19: 4, DA_Lulu19: 5, DA_Tristana19: 5, DA_Samira19: 5 };
+
+test('a locked unit is only on a board of a level that unlocks it', () => {
   for (const comp of [...all, qiyana]) {
     const seen = new Set<string>();
     for (const { level, units } of buildStageBoards(comp)) {
       for (const u of units) {
         const c = champById.get(u.champId)!;
         if (!c.unlockCondition || seen.has(u.champId)) continue;
+        const at = `${comp.id} level ${level}: ${u.champId}`;
         const gate = /Lvl\s*(\d+)/i.exec(c.unlockConditionEn ?? '');
-        if (gate) assert.ok(Number(gate[1]) <= level, `${comp.id}: ${u.champId} unlocks at ${gate[1]}`);
-        const need = /^(?:Req\. Lvl \d+ - )?(\d+) unique (.+) champions$/.exec(c.unlockConditionEn ?? '');
-        if (need) {
+        const need = /^(\d+) unique (.+) champions$/.exec(c.unlockConditionEn ?? '');
+        // "Req. Lvl 7 - 6 unique star levels of … champions" (Yasuo): the level is what holds it back
+        if (gate) assert.ok(Number(gate[1]) <= level, `${at} unlocks at ${gate[1]}`);
+        else if (need) {
           const traits = need[2].split(' or ');
           const have = units.filter((x) => x.champId !== u.champId && champById.get(x.champId)!.traitsEn?.some((t) => traits.includes(t)));
-          assert.ok(have.length >= Number(need[1]), `${comp.id} level ${level}: ${u.champId} is still locked`);
-        } else assert.ok(level >= 6, `${comp.id} level ${level}: ${u.champId} needs a quest`);
+          assert.ok(have.length >= Number(need[1]), `${at} is still locked`);
+        } else assert.ok(level >= (QUEST_LEVEL[u.champId] ?? 6), `${at} needs a quest`);
       }
       units.forEach((u) => seen.add(u.champId));
     }
   }
+});
+
+test('an early quest does not keep a unit off the boards players have it on', () => {
+  const named = (part: string) => all.filter((c) => c.units.some((u) => u.champId === part && u.stars === 3) && rerollLevelOf(c) !== null);
+  // Hyperpop at its reroll level is Kobuko, Seraphine, Lulu…, not four stand-ins (it had 1 of the 5 units players field)
+  const pop = named('DA_Kobuko19');
+  assert.ok(pop.length > 0);
+  for (const comp of pop) assert.ok(ids(buildRerollBoard(comp, rerollLevelOf(comp)!)).includes('DA_Kobuko19'), comp.id);
+  for (const comp of named('DA_SeraphineIndie19')) assert.ok(ids(buildRerollBoard(comp, rerollLevelOf(comp)!)).includes('DA_SeraphineIndie19'), comp.id);
+});
+
+test('from level 6 the units most games field come first, cheaper leftovers after', () => {
+  const comp = { ...qiyana, coreUnits: [['DA_KSante19', 97], ['DA_Ekko19', 96], ['DA_Kennen19', 95]].map(([champId, share]) => ({ champId, share })), flexUnits: [{ champId: 'DA_Graves19', share: 12 }] } as unknown as MetaComp;
+  const at = (c: MetaComp, level: number) => ids(buildStageBoards(c).find((b) => b.level === level)!.units);
+  assert.ok(['DA_KSante19', 'DA_Ekko19', 'DA_Kennen19'].every((id) => at(comp, 7).includes(id)));
+  assert.ok(!at(comp, 6).includes('DA_Graves19'));
+});
+
+test('a reroll level with only a handful of real games shows the suggested board', () => {
+  const six = ['DA_Qiyana19', 'DA_Evelynn19', 'DA_Gragas19', 'DA_Ekko19', 'DA_Kennen19', 'DA_KSante19'];
+  const withGames = (games: number) =>
+    ({ ...qiyana, levelBoards: [{ level: 6, share: 6, games: games * 2, avgPlace: 6.8, variants: [{ units: six, stars: six.map(() => 2), games, avgPlace: 6.8 }] }, ...qiyana.levelBoards!] }) as unknown as MetaComp;
+  const tab = (games: number) => buildLevelTabs(withGames(games)).levels.find((l) => l.reroll)!;
+  assert.equal(tab(5).suggested?.length, 6);
+  assert.equal(tab(5).share, 6);
+  assert.equal(tab(20).suggested, undefined);
+  // The comp page reads the same rule; a bài dị has no suggested board to put in its place
+  assert.equal(hasThinRerollBoards(withGames(5)), true);
+  assert.equal(hasThinRerollBoards(withGames(20)), false);
+  assert.equal(hasThinRerollBoards({ ...withGames(5), offbeat: true } as MetaComp), false);
 });
 
 test('Qiyana: Evelynn from level 4 with the units that unlock her, then the comp grows one unit a level', () => {

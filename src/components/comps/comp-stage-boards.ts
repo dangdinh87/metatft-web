@@ -3,7 +3,7 @@ import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
-import { defaultBoardUnits } from './comp-default-board';
+import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import { compNamedUnits, placeExtraUnit, placeVariant } from './comp-detail-data';
 import { compCoreRoles } from './ItemBagOptimizer';
 import { observedLevels } from './level-tab-stats';
@@ -58,33 +58,57 @@ function missingEnablers(champId: string, board: readonly string[]): number {
 }
 
 /**
- * Can this unit be on a board of `level`? Never locked: yes. Locked behind "N unique X or Y champions" (Evelynn: 3
- * K/DA or Renegade): once this board or an earlier one had them. Any other quest without a level gate (deal damage,
- * hold items) takes some rounds: from level 6.
+ * Level by which a quest without a level gate is usually done. Holding items or rolling early on: from the first boards
+ * (Kobuko, Ashe, Seraphine: on 82–100% of real level-4 boards of their comps). Other quests of a 1–2 cost: level 5
+ * (Lulu 83%, Tristana 82%, Samira 40%). Dearer ones: level 6 (Tibbers 50%). Measured 26/12/2026.
+ */
+function questLevel(champId: string): number {
+  const c = champById.get(champId);
+  if (/before Stage 2|with \d+ items?$/i.test(c?.unlockConditionEn ?? '')) return 4;
+  return (c?.cost ?? 5) <= 2 ? 5 : 6;
+}
+
+/**
+ * Can this unit be on a board of `level`? Never locked: yes. "Req. Lvl 7 - …": from that level, the comp's own units do
+ * the rest of the quest on the way (Yasuo, Alune, Kayle: on 99–100% of real level-7 boards of their comps). Locked
+ * behind "N unique X or Y champions" (Evelynn: 3 K/DA or Renegade): once this board or an earlier one had them. Any
+ * other quest: questLevel.
  */
 function isUnlocked(champId: string, level: number, board: readonly string[], unlocked: ReadonlySet<string>): boolean {
   const lock = unlockLevelOf(champId);
   if (lock === -1 || unlocked.has(champId)) return true;
-  if (lock > level) return false;
+  if (lock > 0) return level >= lock;
   if (traitCountUnlock(champId)) return missingEnablers(champId, board) === 0;
-  return level >= 6;
+  return level >= questLevel(champId);
 }
 
 const compItems = (comp: MetaComp, champId: string): string[] =>
   (comp.units.find((u) => u.champId === champId)?.items ?? []).map(resolveCanonicalItemId).filter((i) => itemById.has(i));
 
-/** The comp's own units a board of `level` can field, the ones to build around first; `previous` = one level below */
+/**
+ * The comp's own units a board of `level` can field, the ones to build around first; `previous` = one level below.
+ * From level 6 the units most of the comp's games field come before the cheap ones already on the board: checked on
+ * 26/12/2026 against real level 4–7 boards, that and the unlock levels above took the reroll tab from 80% to 88% of
+ * the units players have there (94% on the comps with ≥ 0.5% pick rate).
+ */
 function ownCandidates(comp: MetaComp, level: number, previous: readonly string[]): string[] {
   const usable = comp.units.filter((u) => {
     const c = champById.get(u.champId);
     return !!c && c.slots !== 2 && c.cost <= maxCostAt(level);
   });
-  // Reroll (3★) units, then what is already on the board, then the rest
-  const rank = (u: BoardUnit) => (u.stars === 3 ? 0 : previous.includes(u.champId) ? 1 : 2);
+  const share = new Map([...(comp.coreUnits ?? []), ...(comp.flexUnits ?? [])].map((u) => [u.champId, u.share] as const));
+  // Reroll (3★) units first, then (levels 4–5) what is already on the board
+  const rank = (u: BoardUnit) => (u.stars === 3 ? 0 : level < 6 && previous.includes(u.champId) ? 1 : 2);
   // Item holders first among 3★ units and from level 6 on; before that the cheapest (they are in the shop)
   const holds = (u: BoardUnit) => (level >= 6 || u.stars === 3 ? -u.items.length : 0);
+  const played = (u: BoardUnit) => (level >= 6 ? -(share.get(u.champId) ?? 50) : 0);
   const sorted = [...usable].sort(
-    (a, b) => rank(a) - rank(b) || holds(a) - holds(b) || costOf(a.champId) - costOf(b.champId) || a.champId.localeCompare(b.champId)
+    (a, b) =>
+      rank(a) - rank(b) ||
+      holds(a) - holds(b) ||
+      played(a) - played(b) ||
+      costOf(a.champId) - costOf(b.champId) ||
+      a.champId.localeCompare(b.champId)
   );
   return [...new Set(sorted.map((u) => u.champId))];
 }
@@ -215,6 +239,20 @@ export function buildStageBoards(full: MetaComp): StageBoard[] {
   });
 }
 
+const MIN_REROLL_BOARD_GAMES = 10;
+
+/**
+ * Real boards at the reroll level are players who went out there. Too few games on the shown lineup (or none that is
+ * this comp) say less than the suggested board: True Damage Senna on 26/12/2026 had 5 games and 5 of the 7 units
+ * players field, the suggested board 6. Never on the level the comp opens on: that board is the comp's row in the list.
+ */
+export function hasThinRerollBoards(comp: MetaComp): boolean {
+  const reroll = rerollLevelOf(comp);
+  const real = observedLevels(comp.levelBoards).find((l) => l.level === reroll);
+  if (!real || comp.offbeat || defaultLevelOf(comp) === reroll) return false;
+  return (sameCompVariants(real.variants, compNamedUnits(comp))[0]?.games ?? 0) < MIN_REROLL_BOARD_GAMES;
+}
+
 /** Lowest level with a tab of its own unless the comp rolls lower; the ones below are rows of "Đầu game" */
 const FIRST_LEVEL_TAB = 7;
 
@@ -224,7 +262,7 @@ export interface LevelTab {
   share?: number;
   /** The level a reroll comp stops at to roll */
   reroll?: boolean;
-  /** The suggested board, when no real ones exist at this level */
+  /** The suggested board, when no real ones exist at this level or too few (hasThinRerollBoards) */
   suggested?: BoardUnit[];
 }
 
@@ -262,6 +300,7 @@ export function buildLevelTabs(comp: MetaComp): { early: StageBoard[]; levels: L
     levels.sort((a, b) => a.level - b.level);
     const roll = levels.find((l) => l.level === reroll);
     if (roll) roll.reroll = true;
+    if (roll && hasThinRerollBoards(comp)) roll.suggested = rows.find((b) => b.level === reroll)?.units;
   }
 
   const early = rows
