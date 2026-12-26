@@ -30,7 +30,7 @@ import { buildNameSwaps, swapNames, type NameSwaps } from '../i18n/localize-comp
 import { listCanonicalEntityIds } from './entity-slugs';
 import { EMBLEM_LAB_LABEL, EMBLEM_LAB_NAV_LABEL } from './emblem-lab-link';
 import { EMBLEM_LAB_SEO } from './emblem-lab-seo';
-import { HUB_COPY, INFO_PAGE_COPY, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
+import { HUB_COPY, INFO_PAGE_COPY, LEADERBOARD_NAV_LABEL, OFFBEAT_NAV_LABEL, PBE_COPY, PLAYER_COPY, ROLL_ACADEMY_SEO, SEO_COPY, type SeoCopy, type SeoCopyContext } from './seo-copy';
 import { buildHomeFaq, CRAWL_INTERVAL_MINUTES, formatSyncTime, rankComps, sampleSentence, trustedComps, type FaqEntry } from './home-faq';
 import { CONTACT_TELEGRAM_LABEL, CONTACT_TELEGRAM_URL, LEGAL_CONTACT_EMAIL, LEGAL_UPDATED, legalCopy } from '../legal-content';
 import { socialChannelsFor } from '../social-channels';
@@ -593,13 +593,37 @@ interface PageParts {
   articleTimes?: { published: string; modified: string };
 }
 
+function navLabel(lang: SiteLang, tab: PageTab): string {
+  if (tab === 'emblemLab') return EMBLEM_LAB_NAV_LABEL[lang];
+  // The home link says what the page is titled, in the words of the app's footer: every page links it, and
+  // "Đội hình Meta" named a search nobody makes (owner's goal 26/12/2026: found for "meta tft")
+  if (tab === 'comps' && lang === 'vi') return 'Meta TFT: tier list đội hình';
+  return tabLabel(lang, tab);
+}
+
 function mainNav(lang: SiteLang): string {
   const copy = copyOf(lang);
   const tabs = supportsEmblemLab(tftData.setNumber) ? ALL_PAGE_TABS : ALL_PAGE_TABS.filter((tab) => tab !== 'emblemLab');
   // A menu names Emblem Lab by its short label, as the app's Navbar does; the question is the page's H1
   return `<nav aria-label="${escapeHtml(copy.sectionsLabel)}" class="mt-6 flex flex-wrap gap-3 text-[13px]">${tabs.map(
-    (tab) => link(pathFor(lang, tab), tab === 'emblemLab' ? EMBLEM_LAB_NAV_LABEL[lang] : tabLabel(lang, tab))
-  ).join('')}</nav>`;
+    (tab) => link(pathFor(lang, tab), navLabel(lang, tab))
+  ).join('')}${pagesOutsideTabs(lang)}</nav>`;
+}
+
+/**
+ * Pages that are no tab of their own. Only the app's footer linked them, so in the served HTML no page led to
+ * /bai-di, the second most visited page of the site (crawl 26/12/2026).
+ */
+function pagesOutsideTabs(lang: SiteLang): string {
+  const to = (route: Omit<SiteRoute, 'lang' | 'detail'>, text: string) =>
+    link(buildSitePath({ ...route, lang, detail: null }).pathname, text);
+  return (
+    (OFFBEAT_COMPS.length ? to({ tab: 'comps', offbeat: true }, OFFBEAT_NAV_LABEL[lang]) : '') +
+    to({ tab: 'players', leaderboard: true }, LEADERBOARD_NAV_LABEL[lang]) +
+    to({ tab: 'database', hub: 'universe' }, HUB_COPY[lang](COPY_CTX).universe.h1) +
+    to({ tab: 'comps', contact: true }, INFO_PAGE_COPY[lang].contact.h1) +
+    to({ tab: 'comps', legal: true }, INFO_PAGE_COPY[lang].legal.title)
+  );
 }
 
 /** `textLang`: the language of the answers when it differs from the page (VI/EN copy on other locales) */
@@ -2371,6 +2395,20 @@ export function injectSeoIntoHtml(html: string, seo: PageSeo, origin: string): s
 }
 
 /** True for paths that should be answered with a rendered HTML page (not a static file or API). */
+/**
+ * A bài dị is a row of /bai-di, not a page: "/comps/baidi-…" (typed, or written by an assistant that links every
+ * comp the same way) goes to its open row, or to the list when that one was taken off. Null for other paths.
+ */
+export function offbeatRowPath(pathname: string): string | null {
+  const m = pathname.match(/^(?:\/([a-z-]+))?\/comps\/(baidi-[a-z0-9-]+)$/i);
+  if (!m) return null;
+  const lang = langFromPathname(pathname);
+  if (m[1] && m[1].toLowerCase() !== 'vi' && lang === 'vi') return null;
+  const id = m[2].toLowerCase();
+  const list = buildSitePath({ lang, tab: 'comps', detail: null, offbeat: true }).pathname;
+  return OFFBEAT_COMPS.some((c) => c.id === id) ? `${list}?comp=${id}` : list;
+}
+
 export function isPagePath(pathname: string): boolean {
   if (pathname.startsWith('/api/')) return false;
   const last = pathname.split('/').pop() ?? '';

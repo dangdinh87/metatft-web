@@ -8,10 +8,11 @@ import {
   resolveCanonicalItemId,
   tftData,
 } from '../../data/gameData';
-import { META_COMPS } from '../../data/metaComps';
+import { META_COMPS, OFFBEAT_COMPS } from '../../data/metaComps';
 import type { BoardUnit, MetaComp, TierRank } from '../../types/tft';
 import { decodeBoardState, decodeRiotTeamCode } from '../../utils/boardCodec';
 import { localizeCompEnglishFields } from '../clustering/meta-engine';
+import { SITE_ENTITY_NAME, langFromPathname } from '../seo/site-config';
 
 /* ==================== 1. PURE VECTOR GLYPH ENGINE (ZERO EXTERNAL FONT DEPENDENCY) ==================== */
 
@@ -570,6 +571,13 @@ export function normalizeOgShareParams(raw: {
   };
 }
 
+/** The comp a share link names: live, bundled, or a bài dị row (/bai-di?comp=baidi-…). */
+function findShareComp(compId: string | undefined, pool: readonly MetaComp[]): MetaComp | undefined {
+  if (!compId) return undefined;
+  const byId = (c: MetaComp) => c.id === compId;
+  return pool.find(byId) ?? META_COMPS.find(byId) ?? OFFBEAT_COMPS.find(byId);
+}
+
 export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
   const lang = params.lang === 'en' ? 'en' : 'vi';
   const region = (params.region || 'VN2').toUpperCase();
@@ -581,7 +589,7 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
   const tier = acceptedOgTier(params.tier);
 
   if (params.compId) {
-    const hit = pool.find((c) => c.id === params.compId) || META_COMPS.find((c) => c.id === params.compId);
+    const hit = findShareComp(params.compId, pool);
     if (hit) {
       const en = localizeCompEnglishFields(hit);
       return {
@@ -1189,7 +1197,13 @@ export function injectDynamicOgMeta(
   // A known server only: the region is printed in the description
   const rawRegion = (urlObj.searchParams.get('region') || 'VN2').trim().toUpperCase();
   const region = rawRegion === 'ALL' || rawRegion === 'GLOBAL' ? 'GLOBAL' : OG_REGIONS.includes(rawRegion) ? rawRegion : 'VN2';
-  const lang = urlObj.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+  // The card speaks the page's language: VI on root URLs, English under every other prefix
+  const lang = urlObj.searchParams.get('lang') === 'en' || langFromPathname(urlObj.pathname) !== 'vi' ? 'en' : 'vi';
+
+  // A comp that is gone (or never was) keeps the page's own head. The card model falls back to the first
+  // comp of the list, so /bai-di?comp=baidi-… was shared as "Ngoại Đạo Qiyana · Bậc S" (26/12/2026).
+  const sharedComp = findShareComp(share.compId, compsPool ?? []);
+  if (!sharedComp && !share.build) return html;
 
   const model = resolveOgCardModel({
     compId: share.compId,
@@ -1211,9 +1225,12 @@ export function injectDynamicOgMeta(
   const st = model.stats;
   const fullTitle = st
     ? lang === 'en'
-      ? `${model.title} · ${model.tier} Tier · Avg ${st.avgPlace.toFixed(2)} · MetaTFT`
-      : `${model.title} · Bậc ${model.tier} · TB ${st.avgPlace.toFixed(2)} · MetaTFT`
-    : `${model.title} · MetaTFT`;
+      ? `${model.title} · ${model.tier} Tier · Avg ${st.avgPlace.toFixed(2)} · ${SITE_ENTITY_NAME}`
+      : `${model.title} · Bậc ${model.tier} · TB ${st.avgPlace.toFixed(2)} · ${SITE_ENTITY_NAME}`
+    : `${model.title} · ${SITE_ENTITY_NAME}`;
+  // <title> carries no live number: the average moves every rebuild, and analytics counted one page as
+  // 357 different ones in a week (GA4, 19–25/12/2026). The link card keeps the numbers.
+  const pageTitle = `${model.title} | ${SITE_ENTITY_NAME}`;
   const where = `${model.region} Patch ${model.patch}`;
   const fullDesc = st
     ? lang === 'en'
@@ -1223,14 +1240,14 @@ export function injectDynamicOgMeta(
       : `${model.subtitle} • Hạng TB ${st.avgPlace.toFixed(2)} • Top 4 ${st.top4Rate.toFixed(
           1
         )}% • Top 1 ${st.winRate.toFixed(1)}% (${where})`
-    : `${model.subtitle} (${where})`;
+    : `${(lang === 'en' ? sharedComp?.offbeat?.hookEn : sharedComp?.offbeat?.hook) ?? model.subtitle} (${where})`;
 
   const safeTitle = escapeXml(fullTitle);
   const safeDesc = escapeXml(fullDesc);
   const safeImg = escapeXml(ogImageUrl);
 
   return html
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeXml(pageTitle)}</title>`)
     .replace(
       /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
       `<meta property="og:title" content="${safeTitle}" />`

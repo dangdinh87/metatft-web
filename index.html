@@ -124,7 +124,13 @@
           region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH']
         });
         gtag('js', new Date());
-        gtag('config', 'G-FBC2TK37ZL');
+        // A language move (main.tsx) hands over the real referrer, or Google's visits would count as direct
+        var from = null;
+        try {
+          from = sessionStorage.getItem('metatft:referrer');
+          sessionStorage.removeItem('metatft:referrer');
+        } catch (e) {}
+        gtag('config', 'G-FBC2TK37ZL', from ? { page_referrer: from } : {});
         window.addEventListener('load', function () {
           var s = document.createElement('script');
           s.async = true;

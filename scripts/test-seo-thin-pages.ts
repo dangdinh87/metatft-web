@@ -637,3 +637,11 @@ test('the weighted window says newer games and post-balance-patch games count fo
   // The 7-day board sample is not weighted: same day count, no weighting claim
   assert.doesNotMatch(sampleSentence('vi', 127_310, 7), /nặng hơn/);
 });
+
+test('the served HTML links the pages that are no tab (bài dị, ladder, universe, contact, legal)', () => {
+  const vi = buildPageSeo({ pathname: '/champions', origin: 'https://metatft.cc' }).bodyHtml;
+  for (const path of ['/bai-di', '/leaderboards', '/universe', '/lien-he', '/legal']) assert.ok(vi.includes(`href="${path}"`), path);
+  assert.match(vi, /href="\/"[^>]*>Meta TFT/);
+  const en = buildPageSeo({ pathname: '/en/champions', origin: 'https://metatft.cc' }).bodyHtml;
+  for (const path of ['/en/offbeat-comps', '/en/leaderboards', '/en/universe', '/en/contact', '/en/legal']) assert.ok(en.includes(`href="${path}"`), path);
+});

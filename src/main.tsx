@@ -92,7 +92,16 @@ function ipLocaleRedirect(): string | null {
 }
 
 const ipRedirect = ipLocaleRedirect();
-if (ipRedirect) window.location.replace(ipRedirect);
+if (ipRedirect) {
+  // Analytics loads after the page's load event, so the page being left is never counted and the next one
+  // would name us as its own referrer: the search or link that brought the visitor is handed over (index.html)
+  try {
+    if (document.referrer) window.sessionStorage.setItem('metatft:referrer', document.referrer);
+  } catch {
+    // storage blocked: the visit counts as direct
+  }
+  window.location.replace(ipRedirect);
+}
 
 // Fetch the locale's phrasebook (UI copy) and game-data names (ko, ja, …) before the first render so
 // the page never flashes English text; vi/en resolve immediately. The SSR HTML stays visible meanwhile.

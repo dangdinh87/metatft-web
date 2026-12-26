@@ -27,7 +27,7 @@
 import type { PageTab } from '../../components/Navbar';
 import type { DetailEntityKind, DetailRoute } from '../../components/details/detailTypes';
 import { ACTIVE_SET } from '../../data/set-registry';
-import { entityIdFromSlug, entitySlugFromId } from './entity-slugs';
+import { entityIdFromSlug, entitySlugFromId, entitySlugFromLooseSlug } from './entity-slugs';
 import retiredEntitySlugs from '../../data/retired-entity-slugs.json';
 import retiredCompIds from '../../data/retired-comp-ids.json';
 import { ARTICLE_SLUG_PATTERN } from '../../content/articles/articles-index';
@@ -367,7 +367,16 @@ export function canonicalRedirectPath(rawPathname: string): string | null {
     // Path segments are English and lowercase; only player names (3rd segment) keep their case
     else segments[base] = SEGMENT_ALIASES[head] ?? head;
   }
-  const route = parseSitePath(`/${segments.map(encodeURIComponent).join('/')}`);
+  let route = parseSitePath(`/${segments.map(encodeURIComponent).join('/')}`);
+  // "/champions/leesin": a known name typed without its hyphens
+  if (!route && segments.length === base + 2) {
+    const kind = findKey(DETAIL_SEGMENTS, segments[base]);
+    const slug = kind && kind !== 'comp' ? entitySlugFromLooseSlug(kind, segments[base + 1]) : undefined;
+    if (slug) {
+      segments[base + 1] = slug;
+      route = parseSitePath(`/${segments.join('/')}`);
+    }
+  }
   if (!route) return null;
   const { pathname, fallbackDetail } = buildSitePath(route);
   if (fallbackDetail) return null;

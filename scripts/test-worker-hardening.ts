@@ -19,7 +19,7 @@ import { clientIpKey } from '../src/lib/net/client-ip-key';
 import { setOffbeatLike } from '../src/lib/offbeat/offbeat-likes';
 import offbeatSet19 from '../src/data/offbeat-comps-set19.json';
 import { injectDynamicOgMeta, normalizeOgShareParams, OG_TITLE_MAX, resolveOgCardModel } from '../src/lib/og/renderOgCard';
-import { META_COMPS } from '../src/data/metaComps';
+import { META_COMPS, OFFBEAT_COMPS } from '../src/data/metaComps';
 import { tftData } from '../src/data/gameData';
 import { encodeBoardState } from '../src/utils/boardCodec';
 import { pivotFit, slamHolderChampId } from '../src/lib/tools/spot-pivot-fit';
@@ -408,6 +408,35 @@ test('share titles: kept only with a valid build, ≤ 60 characters, no hidden c
   const injected = injectDynamicOgMeta(html, `https://metatft.cc/?comp=${comp.id}&title=${encodeURIComponent('Nhận quà tại evil.example')}&region=EVILREGION`);
   assert.doesNotMatch(injected, /evil/i);
   assert.doesNotMatch(injected, /EVILREGION/);
+});
+
+test('share pages name the comp of the link, never the first one of the list; <title> carries no live number', async () => {
+  edge.store.clear();
+  const db = sqliteD1();
+  const row = OFFBEAT_COMPS[0];
+  const offbeat = await (await call(db, `/bai-di?comp=${row.id}`, { ua: BOT })).text();
+  assert.ok(offbeat.includes(`<title>${row.name} | MetaTFT.cc</title>`), offbeat.match(/<title>.*?<\/title>/)?.[0]);
+  // A comp that is not ours keeps the page's own head (it used to be shared as META_COMPS[0])
+  const plain = await (await call(db, '/bai-di', { ua: BOT })).text();
+  const gone = await (await call(db, '/bai-di?comp=baidi-khong-con-nua', { ua: BOT })).text();
+  assert.equal(gone.match(/<title>.*?<\/title>/)?.[0], plain.match(/<title>.*?<\/title>/)?.[0]);
+
+  const html = '<html><head><title>t</title><meta property="og:title" content="t" /></head></html>';
+  const comp = { ...META_COMPS[0], gamesSampled: 900, lowSample: false, avgPlace: 4.07 };
+  const vi = injectDynamicOgMeta(html, `https://metatft.cc/?comp=${comp.id}`, [comp]);
+  assert.ok(vi.includes(`<title>${comp.name} | MetaTFT.cc</title>`), vi);
+  assert.match(vi, /og:title" content="[^"]*TB 4\.07 · MetaTFT\.cc"/);
+  // The card speaks the page's language
+  assert.match(injectDynamicOgMeta(html, `https://metatft.cc/en?comp=${comp.id}`, [comp]), /og:title" content="[^"]*Avg 4\.07/);
+});
+
+test('old iPhone icon names answer with the icon', async () => {
+  const asked: string[] = [];
+  const env = { ASSETS: { fetch: async (r: Request) => { asked.push(new URL(r.url).pathname); return new Response('png', { headers: { 'content-type': 'image/png' } }); } } };
+  for (const p of ['/apple-touch-icon-precomposed.png', '/apple-touch-icon-120x120.png', '/apple-touch-icon-240x240-precomposed.png']) {
+    assert.equal((await call(sqliteD1(), p, { env })).status, 200);
+  }
+  assert.deepEqual([...new Set(asked)], ['/apple-touch-icon.png']);
 });
 
 test('page HTML: one edge copy for every tracking variant, with the CSP report-only header', async () => {

@@ -9,12 +9,13 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/index';
-import { META_COMPS } from '../src/data/metaComps';
+import { META_COMPS, OFFBEAT_COMPS } from '../src/data/metaComps';
 import { SETS, type SetInfo } from '../src/data/set-registry';
 import type { DbAdapter } from '../src/lib/db/adapter';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../src/lib/db/d1Adapter';
 import { listIndexablePlayers, refreshIndexablePlayers, INDEXABLE_REFRESH_MS } from '../src/lib/seo/player-seo-data';
-import { retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
+import { canonicalRedirectPath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
+import { offbeatRowPath } from '../src/lib/seo/page-seo';
 import { REGION_CODES } from '../src/types/tft';
 
 // ---------------------------------------------------------------------------
@@ -37,6 +38,23 @@ test('a comp id that once had a page still redirects: this set 302, a past set 3
   // Engine-made ids can't be listed: recognised by their form
   assert.deepEqual(retiredDetailFallbackPath('/en/comps/live-kda-evelynn'), { path: '/en', permanent: false });
   assert.deepEqual(retiredDetailFallbackPath('/comps/live-flex'), { path: '/', permanent: false });
+});
+
+test('a bài dị opened as a comp page goes to its row on /bai-di', () => {
+  const id = OFFBEAT_COMPS[0].id;
+  assert.equal(offbeatRowPath(`/comps/${id}`), `/bai-di?comp=${id}`);
+  assert.equal(offbeatRowPath(`/en/comps/${id}`), `/en/offbeat-comps?comp=${id}`);
+  assert.equal(offbeatRowPath('/comps/baidi-da-go-xuong'), '/bai-di');
+  assert.equal(offbeatRowPath('/xx/comps/baidi-da-go-xuong'), null);
+  assert.equal(offbeatRowPath(`/comps/${META_COMPS[0].id}`), null);
+});
+
+test('a name typed without its hyphens finds its page; made-up names stay 404', () => {
+  assert.equal(canonicalRedirectPath('/champions/leesin'), '/champions/lee-sin');
+  assert.equal(canonicalRedirectPath('/en/champions/MissFortune'), '/en/champions/miss-fortune');
+  assert.equal(canonicalRedirectPath('/items/infinityedge'), '/items/infinity-edge');
+  assert.equal(canonicalRedirectPath('/champions/lee-sin'), null);
+  assert.equal(canonicalRedirectPath('/champions/khongtontai'), null);
 });
 
 test('every bundled comp id is in src/data/retired-comp-ids.json (its URL must outlive the guide)', () => {

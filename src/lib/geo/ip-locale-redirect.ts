@@ -5,6 +5,11 @@
  * Audit 10/12/2026 P2-31: a Vietnamese reader abroad (a Zalo link opened in Japan) was moved from
  * /comps/... to /ja/comps/... by the IP alone. A browser or app that says it reads Vietnamese is never
  * moved: the country only picks the language for visitors who gave no language signal of their own.
+ *
+ * The other way round (26/12/2026): Google answers searches from Vietnam with /en (28% of its visits from
+ * Vietnam landed there, 19–26/12). A reader in Vietnam whose browser reads Vietnamese and who never picked a
+ * language goes to the Vietnamese page. Both signals are required, so a foreigner in Vietnam and a Vietnamese
+ * reader abroad keep the page they opened.
  */
 import { langForCountry, regionForCountry } from './visitor-geo';
 import type { StatsRegion } from '../../types/tft';
@@ -30,10 +35,13 @@ export function readsVietnamese(languages: readonly string[], userAgent: string)
 /** The locale to move to, or null to stay on the URL's own language. */
 export function ipLocaleTarget(input: IpLocaleInput): SiteLang | null {
   const { pathname, search, savedLang, country, languages, userAgent } = input;
-  if (langFromPathname(pathname) !== 'vi' || new URLSearchParams(search).has('lang')) return null;
+  if (new URLSearchParams(search).has('lang')) return null;
   // An explicit choice wins; blocked storage means we cannot tell, so stay
   if (savedLang === undefined || savedLang) return null;
   if (!country) return null;
+  if (langFromPathname(pathname) !== 'vi') {
+    return country === 'VN' && readsVietnamese(languages, userAgent) ? 'vi' : null;
+  }
   const lang = langForCountry(country);
   if (lang === 'vi') return null;
   if (readsVietnamese(languages, userAgent)) return null;

@@ -177,6 +177,30 @@ export interface InfoPageCopy {
   contact: { title: string; description: string; h1: string; intro: string; community: string };
 }
 
+/** Menu names (server HTML) of the two pages that are no tab: same words as the app's footer. */
+export const OFFBEAT_NAV_LABEL: Record<SiteLang, string> = {
+  vi: 'Bài dị',
+  en: 'Offbeat comps',
+  ko: '사파 덱',
+  ja: '変わり種構成',
+  'zh-tw': '非主流陣容',
+  th: 'คอมพ์แปลก',
+  id: 'Comp off-meta',
+  'pt-br': 'Comps fora do meta',
+  es: 'Comps fuera del meta',
+};
+export const LEADERBOARD_NAV_LABEL: Record<SiteLang, string> = {
+  vi: 'Bảng xếp hạng Thách Đấu',
+  en: 'Challenger leaderboard',
+  ko: '챌린저 랭킹',
+  ja: 'チャレンジャーランキング',
+  'zh-tw': '菁英排行榜',
+  th: 'ลีดเดอร์บอร์ดชาเลนเจอร์',
+  id: 'Papan peringkat Challenger',
+  'pt-br': 'Ranking Desafiante',
+  es: 'Clasificación Retador',
+};
+
 export const INFO_PAGE_COPY: Record<SiteLang, InfoPageCopy> = {
   vi: {
     legal: { title: 'Thông tin pháp lý', description: 'Chính sách bảo mật, dữ liệu kỳ thủ, điều khoản sử dụng và nguồn dữ liệu của MetaTFT.cc.' },

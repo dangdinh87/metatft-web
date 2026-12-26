@@ -66,6 +66,7 @@ import {
   buildSitemapIndexXml,
   injectSeoIntoHtml,
   isPagePath,
+  offbeatRowPath,
   retiredPbeRedirect,
   type SeoSyncInfo,
 } from '../src/lib/seo/page-seo';
@@ -1514,7 +1515,11 @@ app.all('*', async (c) => {
   if ((c.req.method === 'GET' || c.req.method === 'HEAD') && isPagePath(reqUrl.pathname)) {
     return renderSeoPage(c.env, c.req.raw, reqUrl, c.executionCtx);
   }
-  const asset = await c.env.ASSETS.fetch(c.req.raw);
+  // iPhones and in-app browsers ask for the icon under its old names (…-precomposed.png, …-120x120.png) and
+  // never read the <link>: ~200 misses a day from Vietnam, each a saved shortcut without our icon
+  const asset = APPLE_ICON_ALIAS.test(reqUrl.pathname)
+    ? await c.env.ASSETS.fetch(new Request(new URL('/apple-touch-icon.png', reqUrl), c.req.raw))
+    : await c.env.ASSETS.fetch(c.req.raw);
   // A missing file (/foo.txt, /wp-login.php) gets the SPA shell from the asset store's
   // single-page-application fallback: answer 404 instead, so crawlers don't see a soft 404
   if (asset.status === 200 && !/\.html?$/i.test(reqUrl.pathname) && (asset.headers.get('content-type') || '').startsWith('text/html')) {
@@ -1522,6 +1527,8 @@ app.all('*', async (c) => {
   }
   return asset;
 });
+
+const APPLE_ICON_ALIAS = /^\/apple-touch-icon(?:-\d+x\d+)?(?:-precomposed)?\.png$/;
 
 async function renderSeoPage(
   env: WorkerEnv,
@@ -1540,6 +1547,9 @@ async function renderSeoPage(
     target.pathname = reqUrl.pathname.replace(/\/+$/, '') || '/';
     return Response.redirect(target.toString(), 301);
   }
+  // Bài dị live on one list page; the row can leave it, so temporary
+  const offbeatRow = offbeatRowPath(reqUrl.pathname);
+  if (offbeatRow) return Response.redirect(new URL(offbeatRow, reqUrl).toString(), 302);
   // Aliases (/comps, /units/ahri), legacy Vietnamese segments, "/vi" and wrong letter case → 301
   const canonicalPath = canonicalRedirectPath(reqUrl.pathname);
   if (canonicalPath) {

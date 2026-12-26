@@ -28,7 +28,7 @@ export interface SocialChannel {
 export const SOCIAL_CHANNELS: readonly SocialChannel[] = [
   { id: 'tiktok', name: 'TikTok', url: 'https://www.tiktok.com/@metatft.cc', handle: '@metatft.cc', action: ['Follow', 'Theo dõi'] },
   { id: 'facebook', name: 'Facebook', url: 'https://www.facebook.com/people/Metatftcc/61597127195307/', action: ['Follow', 'Theo dõi'] },
-  { id: 'youtube', name: 'YouTube', url: null, action: ['Subscribe', 'Đăng ký'] },
+  { id: 'youtube', name: 'YouTube', url: 'https://www.youtube.com/@metatftcc-vn', handle: '@metatftcc-vn', action: ['Subscribe', 'Đăng ký'] },
   { id: 'zalo', name: 'Zalo', url: 'https://zalo.me/g/e19m23cafyjgik3qnvru', action: ['Join group', 'Vào nhóm'], viOnly: true, invite: true },
   { id: 'discord', name: 'Discord', url: 'https://discord.gg/VgcUgFGXd', action: ['Join', 'Tham gia'], invite: true },
 ];

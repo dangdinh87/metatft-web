@@ -41,6 +41,20 @@ test('explicit choices and prefixed URLs win; unknown country or blocked storage
   assert.equal(ipLocaleTarget({ ...base, country: 'VN' }), null);
 });
 
+test('a Vietnamese reader in Vietnam who lands on /en goes to the Vietnamese page', () => {
+  const google: IpLocaleInput = { ...base, pathname: '/en', country: 'VN', languages: ['vi-VN', 'en-US'] };
+  assert.equal(ipLocaleTarget(google), 'vi');
+  assert.equal(ipLocaleRedirectUrl('https://metatft.cc/en/champions/ahri?utm_source=x', { ...google, pathname: '/en/champions/ahri' }), 'https://metatft.cc/champions/ahri?utm_source=x');
+  // Picked English, asked for a language, blocked storage: stays
+  assert.equal(ipLocaleTarget({ ...google, savedLang: 'en' }), null);
+  assert.equal(ipLocaleTarget({ ...google, search: '?lang=en' }), null);
+  assert.equal(ipLocaleTarget({ ...google, savedLang: undefined }), null);
+  // A foreigner in Vietnam, a Vietnamese reader abroad, a crawler (no country)
+  assert.equal(ipLocaleTarget({ ...google, languages: ['en-US'] }), null);
+  assert.equal(ipLocaleTarget({ ...google, country: 'US' }), null);
+  assert.equal(ipLocaleTarget({ ...google, country: null }), null);
+});
+
 test('readsVietnamese does not match look-alike tags', () => {
   assert.equal(readsVietnamese(['vo', 'en-VI'], 'Mozilla/5.0'), false);
   assert.equal(readsVietnamese([], 'ZaloLanguage/en'), false);

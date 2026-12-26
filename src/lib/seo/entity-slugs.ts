@@ -168,6 +168,27 @@ export function entityIdFromSlug(
   return idx.slugToId.get(slug) ?? idx.legacySlugToId.get(slug);
 }
 
+const looseCache = new Map<string, Map<string, string | null>>();
+
+/**
+ * The slug a hyphen-less spelling means ("leesin" → "lee-sin", "infinityedge" → "infinity-edge"): people type
+ * names that way, and other TFT sites link them that way. Undefined when it is not one of ours or two
+ * entities would share the spelling.
+ */
+export function entitySlugFromLooseSlug(kind: SluggedEntityKind, slug: string): string | undefined {
+  const key = `${tftData.setNumber}:${kind}`;
+  let loose = looseCache.get(key);
+  if (!loose) {
+    loose = new Map();
+    for (const s of getIndex(kind, 'en').slugToId.keys()) {
+      const bare = s.replace(/-/g, '');
+      loose.set(bare, loose.has(bare) ? null : s);
+    }
+    looseCache.set(key, loose);
+  }
+  return loose.get(slug.toLowerCase().replace(/-/g, '')) ?? undefined;
+}
+
 export function entitySlugFromId(
   kind: SluggedEntityKind,
   id: string,
