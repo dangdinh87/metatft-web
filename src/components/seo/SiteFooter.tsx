@@ -112,10 +112,10 @@ const FooterHeading: React.FC<{ children: React.ReactNode; className?: string }>
   </div>
 );
 
-/** Community channels as chamfered tiles (1px edge = a clipped layer behind the fill). YouTube stays off the footer (owner, 27/12/2026). */
+/** Community channels as chamfered tiles (1px edge = a clipped layer behind the fill). */
 const CommunityTiles: React.FC = () => {
   const { locale } = useLanguage();
-  const channels = socialChannelsFor(locale).filter((c) => c.id !== 'youtube');
+  const channels = socialChannelsFor(locale);
   if (channels.length === 0) return null;
   return (
     <ul className="mt-3 grid grid-cols-2 gap-2 max-sm:max-w-[360px]">
