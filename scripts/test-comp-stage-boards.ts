@@ -171,6 +171,25 @@ test("a comp whose traits give it no opener opens on the patch's strong cheap un
   const five = ids(buildStageBoards(encore)[1].units);
   assert.ok(five.includes('DA_Annie19') && five.includes('DA_Olaf19'), five.join());
   assert.ok(five.filter((id) => (openers.share as Record<string, number>)[id] >= 10).length >= 4, five.join());
+  // A whole package, not the popular units one by one: 3 Pentakill beside Annie
+  const pentakill = ['DA_Olaf19', 'DA_Karthus19', 'DA_Gnar19'];
+  assert.ok(pentakill.every((id) => five.includes(id)), five.join());
+
+  // Country Aurora: Varus and Camille share Rock with three of her units, but she is not Rock: nobody opens on them.
+  // Heartsteel Ahri: three Choreographers, and only two cheap ones to open on
+  const lineup = (id: string, name: string, carry: string, units: string[]) =>
+    ({ ...encore, id, name, nameEn: name, units: units.map((u, i) => unit(u, i % 7, Math.floor(i / 7), 2, u === carry ? ['TFT_Item_JeweledGauntlet', 'TFT_Item_RabadonsDeathcap', 'TFT_Item_SpearOfShojin'] : [])) }) as unknown as MetaComp;
+  const aurora = lineup('a', 'Country Aurora', 'DA_Aurora19', ['DA_Swain19', 'DA_Bard19', 'DA_Galio19', 'DA_Alistar19', 'DA_Aurora19', 'DA_Locke19', 'DA_Pyke19', 'DA_Mel19']);
+  const ahri = lineup('h', 'Heartsteel Ahri', 'DA_Ahri19', ['DA_KSante19', 'DA_Alune19', 'DA_Leona19', 'DA_Yone19', 'DA_Garen19', 'DA_Ahri19', 'DA_Viego19', 'DA_Malzahar19']);
+  for (const comp of [aurora, ahri]) {
+    const four = ids(buildStageBoards(comp)[0].units);
+    assert.ok(four.every((id) => (openers.share as Record<string, number>)[id] >= 10), `${comp.name}: ${four}`);
+  }
+  // Heartsteel Aphelios: three links, but Heartsteel is his own trait and has the cheap units for it
+  const aphelios = lineup('p', 'Heartsteel Aphelios', 'DA_Aphelios19', ['DA_KSante19', 'DA_Alune19', 'DA_Aphelios19', 'DA_Leona19', 'DA_Garen19', 'DA_Nidalee19', 'DA_Rell19', 'DA_TwistedFate19']);
+  const four = ids(buildStageBoards(aphelios)[0].units);
+  assert.ok(['DA_Kayn19', 'DA_Sett19', 'DA_Ezreal19'].every((id) => four.includes(id)), four.join());
+
   // A comp with an opener of its own does not take them
   assert.ok(!ids(buildStageBoards(jhin)[1].units).includes('DA_Annie19'));
 });

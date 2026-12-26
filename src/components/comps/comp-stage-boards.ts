@@ -192,7 +192,7 @@ const OPENER_TOP_LEVEL = 6;
  * scale: players open on cheap units whose traits the final board also has, and most of the comp's own cheap units are
  * not among them. Until 26/12/2026 own units always went first (Lucian, Galio, K'Sante) and obscure fillers after
  * them (Neeko, Lillia): of the units players have there most, the boards had 42% at level 4, 48% at 5, 47% at 6, and
- * a quarter of the units shown were on almost nobody's board. On this scale: 68%, 68%, 62%, and one unit in ten.
+ * a quarter of the units shown were on almost nobody's board. On this scale: 78%, 70%, 65%, and one unit in fourteen.
  * Weights are rounded from a fit on the real boards of 31 comps; nearby values change those numbers by 1–2 points.
  */
 const OPENER = {
@@ -205,9 +205,12 @@ const OPENER = {
   cost3: { 4: -4, 5: -2.5, 6: -1 } as Record<number, number>,
   /** A unit behind a quest is on fewer boards than one the shop just sells */
   quest: -1.5,
-  /** Per tier of an active trait on the board itself */
-  trait: 0.5,
-  /** Per doubling of a unit's share of early boards, for a comp without an opener of its own (openerWorth) */
+  /** Per tier of an active trait on the board itself; 1–2 do equally well */
+  trait: 1.5,
+  /** The same for a comp without an opener of its own: players take whole packages (Annie, Olaf, Karthus, Gnar), not
+   *  the popular units one by one */
+  sharedTrait: 4,
+  /** Per doubling of a unit's share of early boards, for a comp without an opener of its own (hasOwnOpener) */
   popular: 6,
 };
 const OPENER_SHARE: Readonly<Record<string, number>> = openers.share;
@@ -225,14 +228,23 @@ function traitLinksOf(comp: MetaComp): (champ: Champion) => number[] {
 }
 
 /**
- * What each unit is worth at `level` for this comp. A comp has an opener of its own when a cheap unit shares a trait
- * with three of its final units. Encore Ahri and the Gu Feng Xayah comps have none: players open those on whatever is
- * strong in the patch (Annie, Olaf, Gnar, Taric) and sell all of it, so there the unit's share of early boards leads.
+ * Does the comp open on units of its own? Yes when a cheap one shares a trait with four of its final units, or with
+ * three when it is a trait of the main carry with enough cheap units for an opener (the Heartsteel units of Aphelios).
+ * Encore Ahri, Country Aurora and the Gu Feng Xayah comps have none: players open those on whatever is strong in the
+ * patch and sell all of it. Country Aurora has three Rock units, but Aurora is not one, and nobody opens her on Varus
+ * and Camille; Heartsteel Ahri's three Choreographers have two cheap ones, Lulu and Renata Glasc.
  */
-function openerWorth(comp: MetaComp): (champ: Champion, level: number) => number {
-  const linksOf = traitLinksOf(comp);
+function hasOwnOpener(comp: MetaComp, linksOf: (champ: Champion) => number[]): boolean {
+  const cheap = [...champById.values()].filter((c) => isOpener(c, FILLER_MAX_COST));
+  const carryTraits = (champById.get(compCoreRoles(comp).primaryCarry?.champId ?? '')?.traits ?? []).filter(
+    (t) => cheap.filter((c) => c.traits.includes(t)).length >= 3
+  );
+  return cheap.some((c) => linksOf(c).some((n, i) => n >= 4 || (n === 3 && carryTraits.includes(c.traits[i]))));
+}
+
+/** What each unit is worth at `level` for this comp; without an opener of its own, its share of early boards leads */
+function openerWorth(comp: MetaComp, linksOf: (champ: Champion) => number[], ownOpener: boolean): (champ: Champion, level: number) => number {
   const own = new Set(comp.units.map((u) => u.champId));
-  const ownOpener = [...champById.values()].some((c) => isOpener(c, FILLER_MAX_COST) && Math.max(0, ...linksOf(c)) >= 3);
   return (champ, level) => {
     const links = linksOf(champ);
     const share = Math.max(MIN_OPENER_SHARE, OPENER_SHARE[champ.apiName] ?? 0);
@@ -249,7 +261,10 @@ function openerWorth(comp: MetaComp): (champ: Champion, level: number) => number
 
 /** Unit ids of a level 4–6 board of a comp that does not reroll: the board one level below plus the best unit(s) */
 function pickOpeners(comp: MetaComp, level: number, previous: readonly string[], unlocked: Set<string>): string[] {
-  const worthOf = openerWorth(comp);
+  const linksOf = traitLinksOf(comp);
+  const ownOpener = hasOwnOpener(comp, linksOf);
+  const worthOf = openerWorth(comp, linksOf, ownOpener);
+  const perTrait = ownOpener ? OPENER.trait : OPENER.sharedTrait;
   const pool = [...champById.values()]
     .filter((c) => isOpener(c, maxCostAt(level)))
     .map((c) => ({ id: c.apiName, cost: c.cost, worth: worthOf(c, level) }))
@@ -260,7 +275,7 @@ function pickOpeners(comp: MetaComp, level: number, previous: readonly string[],
     let best: { id: string; score: number } | null = null;
     for (const { id, cost, worth } of pool) {
       if (board.includes(id) || (dearFull && cost === maxCostAt(level)) || !isUnlocked(id, level, board, unlocked)) continue;
-      const score = worth + OPENER.trait * traitScore([...board, id]);
+      const score = worth + perTrait * traitScore([...board, id]);
       if (!best || score > best.score) best = { id, score };
     }
     if (!best) break;
