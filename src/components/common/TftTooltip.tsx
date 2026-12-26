@@ -1810,8 +1810,6 @@ export interface HintTooltipProps {
   /** Optional second line. Leave it out for a one-line label (icon-only buttons). */
   text?: React.ReactNode;
   className?: string;
-  /** See primitives/HintTooltip */
-  hideOnPress?: boolean;
   children: React.ReactNode;
 }
 
@@ -1819,8 +1817,8 @@ export interface HintTooltipProps {
  * Short explanation for a badge or icon. Same bubble as every other hint of the site (primitives/HintTooltip:
  * one layer, delay group, glide between neighbours); the wrapper keeps the callers' layout class.
  */
-export const HintTooltip: React.FC<HintTooltipProps> = ({ title, text, className, hideOnPress, children }) => (
-  <HintBubble label={title} description={text} hideOnPress={hideOnPress}>
+export const HintTooltip: React.FC<HintTooltipProps> = ({ title, text, className, children }) => (
+  <HintBubble label={title} description={text}>
     <span className={className ? (/\b(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents)\b/.test(className) ? className : `inline-flex ${className}`) : 'inline-flex'}>
       {children}
     </span>

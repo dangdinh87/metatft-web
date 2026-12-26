@@ -132,10 +132,9 @@ export function AssistantCompCard({
       <span className="absolute bottom-2 left-1.5">
         <CopyTeamCodeButton
           units={comp.units}
-          name={name}
           place="choncc"
           compId={comp.id}
-          className="h-7 rounded-[6px] px-1.5 text-xs text-[#C9CDD4] hover:bg-[#2E3340] hover:text-[#F3F4F6]"
+          className="h-7 rounded-[6px] px-1.5 text-xs text-[#9CA3AF] hover:bg-[#2E3340] hover:text-[#F3F4F6]"
           iconClassName="size-3.5"
         />
       </span>

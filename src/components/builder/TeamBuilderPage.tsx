@@ -1,5 +1,6 @@
 import { ChampionImage } from '../common/ChampionImage';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
+import { orderTraits } from '../../lib/trait-order';
 import { UnitCostTag } from '../common/UnitCostTag';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ButtonSpinner } from '../primitives/loading-states';
@@ -178,7 +179,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   // All 10 base components including Spatula & Frying Pan
   const matrixComponents = useMemo(() => baseComponents.slice(0, 10), []);
 
-  const synergies = useMemo(() => calculateSynergies(units), [units]);
+  const synergies = useMemo(() => orderTraits(calculateSynergies(units)), [units]);
   const totalSlotsUsed = useMemo(() => countBoardSlots(units), [units]);
   const isOverSlotCap = totalSlotsUsed > targetLevel;
   const shopOdds = SHOP_ODDS_BY_LEVEL[targetLevel] ?? SHOP_ODDS_BY_LEVEL[8];
@@ -694,7 +695,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     <CostSegmented
       value={costFilter}
       onChange={setCostFilter}
-      className="lg:max-xl:[&>button]:min-w-0 lg:max-xl:[&>button]:px-1.5"
+      className="lg:[&>button:not(:first-child)]:min-w-0 lg:[&>button]:px-1.5 lg:max-xl:[&>button]:px-0.5"
     />
   );
 
@@ -775,7 +776,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               </button>
             </HintTooltip>
 
-            <HintTooltip hideOnPress title={tx('Copy game code', 'Chép mã game')}>
+            <HintTooltip title={tx('Copy game code', 'Chép mã game')}>
               <CopyTeamCodeButton
                 variant="icon"
                 units={units}
@@ -1085,7 +1086,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
           {/* CENTER: shop odds, board, selected unit */}
           <div className="p-3 flex flex-col gap-3 min-w-0 order-first lg:order-none">
-            <div>
+            <div className="relative">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="text-[12px] font-semibold text-[#F3F4F6]">
                   {tx('Shop odds', 'Tỉ lệ cửa hàng')}{' '}
@@ -1136,40 +1137,43 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                   );
                 })}
               </div>
-            </div>
 
-            <AnimatePresence initial={false}>
-            {(pendingChampId || pendingItemId) && (
-              <motion.div
-                {...dropIn}
-                className="px-3 py-1.5 rounded-[8px] bg-[#1D2028] flex items-center justify-between gap-2 text-[12px]"
-              >
-                <span className="text-[#E5E7EB] truncate">
-                  {pendingChampId
-                    ? tx(
-                        'Placing {name}. Select a hex on the board.',
-                        'Đang đặt {name}. Nhấn một ô trên bàn cờ.',
-                        { name: locName(champById.get(pendingChampId)) }
-                      )
-                    : tx(
-                        'Equipping {name}. Select a unit on the board.',
-                        'Đang lắp {name}. Nhấn một tướng trên bàn cờ.',
-                        { name: locName(itemById.get(pendingItemId!)) }
-                      )}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPendingChampId(null);
-                    setPendingItemId(null);
-                  }}
-                  className="text-[#9CA3AF] hover:text-[#F3F4F6] font-medium shrink-0 cursor-pointer"
+              {/* Covers the shop odds while a unit or item is being placed: a row of its own pushed the board down
+                  under the pointer, and the picker under the finger on phones (owner 27/12/2026). */}
+              <AnimatePresence initial={false}>
+              {(pendingChampId || pendingItemId) && (
+                <motion.div
+                  {...dropIn}
+                  role="status"
+                  className="absolute -inset-y-1.5 inset-x-0 z-10 px-3 rounded-[8px] bg-[#262A34] flex items-center justify-between gap-2 text-[12px]"
                 >
-                  {tx('Cancel', 'Hủy')}
-                </button>
-              </motion.div>
-            )}
-            </AnimatePresence>
+                  <span className="text-[#E5E7EB] truncate">
+                    {pendingChampId
+                      ? tx(
+                          'Placing {name}. Select a hex on the board.',
+                          'Đang đặt {name}. Nhấn một ô trên bàn cờ.',
+                          { name: locName(champById.get(pendingChampId)) }
+                        )
+                      : tx(
+                          'Equipping {name}. Select a unit on the board.',
+                          'Đang lắp {name}. Nhấn một tướng trên bàn cờ.',
+                          { name: locName(itemById.get(pendingItemId!)) }
+                        )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingChampId(null);
+                      setPendingItemId(null);
+                    }}
+                    className="text-[#9CA3AF] hover:text-[#F3F4F6] font-medium shrink-0 cursor-pointer"
+                  >
+                    {tx('Cancel', 'Hủy')}
+                  </button>
+                </motion.div>
+              )}
+              </AnimatePresence>
+            </div>
 
             {/* safe center: if the board is wider than the column it scrolls instead of clipping its left edge */}
             <div className="w-full overflow-x-auto flex py-1" style={{ justifyContent: 'safe center' }}>
@@ -1839,7 +1843,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                     place="builder"
                     onCopied={countBuilderCopy}
                     disabled={units.length === 0}
-                    className={`${ghostBtn} hover:text-white`}
+                    showIcon={false}
+                    className={ghostBtn}
                     iconClassName="w-3.5 h-3.5"
                   />
 

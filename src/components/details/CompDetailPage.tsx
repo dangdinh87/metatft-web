@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
 import { ChampionImage } from '../common/ChampionImage';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
+import { orderTraits } from '../../lib/trait-order';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import {
@@ -396,15 +397,15 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   );
 
   const stageSynergies = useMemo(
-    () => calculateSynergies(displayedBoard).filter((s) => s.style > 0),
-    [displayedBoard]
+    () => orderTraits(calculateSynergies(displayedBoard), comp?.name).filter((s) => s.style > 0),
+    [displayedBoard, comp?.name]
   );
   const phoneLineup = useMemo(
     () => (comp ? sortUnitsCarryFirst(defaultBoardUnits(comp), coreRoles.primaryCarry?.champId) : []),
     [comp, coreRoles]
   );
   const finalSynergies = useMemo(
-    () => (comp ? calculateSynergies(defaultBoardUnits(comp)).filter((s) => s.style > 0) : []),
+    () => (comp ? orderTraits(calculateSynergies(defaultBoardUnits(comp)), comp.name).filter((s) => s.style > 0) : []),
     [comp]
   );
 
@@ -534,7 +535,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <HintTooltip hideOnPress
+          <HintTooltip
             title={tx('Copy game code', 'Chép mã game')}
             text={tx(
               'In TFT, open Team Planner and paste the code to load this comp.',
@@ -543,11 +544,10 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
           >
             <CopyTeamCodeButton
               units={defaultBoardUnits(comp)}
-              name={localized.name}
               place="comp_page"
               compId={comp.id}
-              className={`${BTN} hover:text-white`}
-              iconClassName="h-3.5 w-3.5"
+              className={BTN}
+              iconClassName="h-3.5 w-3.5 text-[#9CA3AF]"
             />
           </HintTooltip>
           <button type="button" onClick={() => setShareOpen(true)} className={BTN}>

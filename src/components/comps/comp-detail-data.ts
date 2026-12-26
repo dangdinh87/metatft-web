@@ -20,6 +20,7 @@ import type {
 import { parseLevelPlan, rerollPlanTo, rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { ITEM_DELTA_MIN_GAMES } from './comp-item-signals';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
+import { orderTraits } from '../../lib/trait-order';
 import {
   capAdditionsFromLevelBoards,
   endLevelAdvice,
@@ -332,8 +333,8 @@ export function placeVariant(comp: MetaComp, v: LevelBoardVariant): BoardUnit[] 
 }
 
 /** "5 K/DA · 2 Dũng Sĩ · 2 Vệ Sĩ" — the traits a lineup turns on, biggest first */
-export function traitLine(units: BoardUnit[], en: boolean): string {
-  return calculateSynergies(units)
+export function traitLine(units: BoardUnit[], en: boolean, compName: string): string {
+  return orderTraits(calculateSynergies(units), compName)
     .filter((s) => s.style > 0 && !(s.style === 4 && s.count <= 1))
     .slice(0, 4)
     .map((s) => `${s.count} ${en ? s.trait.nameEn || s.trait.name : s.trait.name}`)

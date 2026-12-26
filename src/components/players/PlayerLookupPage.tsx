@@ -55,6 +55,7 @@ import { useDelayedLoading } from '../../lib/use-delayed-loading';
 import { useBusyUntilDataLands } from '../../lib/use-busy-until-data-lands';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
 import { track } from '../../lib/track';
+import { orderTraits } from '../../lib/trait-order';
 
 export interface PlayerLookupPageProps {
   initialQuery?: string;
@@ -225,7 +226,7 @@ function localizeMatchCompName(rawName: string, units: BoardUnit[], lang: Langua
 
   // If residual Vietnamese diacritics remain, synthesize idiomatic English board name from units
   if (/[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ]/i.test(translated)) {
-    const syns = calculateSynergies(units).filter((s) => s.style > 0);
+    const syns = orderTraits(calculateSynergies(units)).filter((s) => s.style > 0);
     const topTraits = syns
       .slice(0, 2)
       .map((s) => `${s.count} ${s.trait.nameEn || s.trait.name}`)

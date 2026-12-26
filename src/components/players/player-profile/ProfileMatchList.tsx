@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { augmentById, calculateSynergies, tftData } from '../../../data/gameData';
 import { useLanguage } from '../../../lib/i18n/LanguageContext';
 import { tx } from '../../../lib/i18n/tx';
+import { orderTraits } from '../../../lib/trait-order';
 import type { BoardUnit, MatchParticipant, RegionCode } from '../../../types/tft';
 import { calculateBoardGoldCost } from '../../../utils/tftGold';
 import { ChampPortrait } from '../../common/ChampPortrait';
@@ -84,7 +85,7 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
         const set = helpers.matchSetNumber(m);
         const otherSet = set !== tftData.setNumber;
         const units = otherSet ? [] : helpers.normalizeUnits(m.units);
-        const syns = calculateSynergies(units).filter((s) => s.style > 0);
+        const syns = orderTraits(calculateSynergies(units)).filter((s) => s.style > 0);
         const shown = syns.slice(0, 3);
         const rest = syns.slice(3);
         const lobby = !otherSet && m.lobby ? [...m.lobby].sort((a, b) => a.placement - b.placement) : [];
@@ -228,7 +229,7 @@ export const ProfileMatchList: React.FC<Props> = ({ matches, region, ownerRiotId
                       </div>
                       {lobby.map((p, i) => {
                         const pUnits = helpers.normalizeUnits(p.units);
-                        const pSyns = calculateSynergies(pUnits).filter((s) => s.style > 0).slice(0, 4);
+                        const pSyns = orderTraits(calculateSynergies(pUnits)).filter((s) => s.style > 0).slice(0, 4);
                         const canLookup = p.riotId.includes('#');
                         const handle = helpers.handle(p.riotId);
                         return (

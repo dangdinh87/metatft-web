@@ -7,6 +7,7 @@ import {
 } from '../../data/gameData';
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
+import { orderTraits } from '../../lib/trait-order';
 import type {
   Augment,
   BoardUnit,
@@ -44,7 +45,7 @@ import {
 } from './comp-detail-data';
 
 
-export type DrawerTab = 'quickstart' | 'bis' | 'units' | 'board' | 'augments';
+type DrawerTab = 'quickstart' | 'bis' | 'units' | 'board' | 'augments';
 
 export interface CompDetailTabsProps {
   comp: MetaComp;
@@ -57,10 +58,8 @@ export interface CompDetailTabsProps {
   isShareCopied: boolean;
   onShareLink: (comp: MetaComp) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
-  /** Other than the row's drawer: prefixes ids, so the same comp can be open in two places at once. */
-  variant?: 'drawer' | 'fullscreen' | 'strip';
-  /** The tab it opens on */
-  initialTab?: DrawerTab;
+  /** 'fullscreen' prefixes ids so the same comp can be open inline and full screen at once. */
+  variant?: 'drawer' | 'fullscreen';
 }
 
 /** The comp's detail tabs (quick start, items, positioning, economy, augments): the inline drawer and the full-screen view share it. */
@@ -74,11 +73,10 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   onShareLink,
   onOpenInBuilder,
   variant = 'drawer',
-  initialTab = 'quickstart',
 }) => {
   const { t } = useLanguage();
-  const idp = { drawer: '', fullscreen: 'fs-', strip: 'ps-' }[variant];
-  const [activeTab, setActiveTab] = useState<DrawerTab>(initialTab);
+  const idp = variant === 'fullscreen' ? 'fs-' : '';
+  const [activeTab, setActiveTab] = useState<DrawerTab>('quickstart');
   // The Trang bị tab's "Ấn hay ghép" chunk loads while the first tab is read, so that tab opens whole
   useEffect(() => {
     void loadCompEmblemUse().catch(() => undefined);
@@ -87,7 +85,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   const [mirrored, setMirrored] = useState(false);
 
   const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
-  const synergies = useMemo(() => calculateSynergies(comp.units), [comp.units]);
+  const synergies = useMemo(() => orderTraits(calculateSynergies(comp.units), comp.name), [comp.units, comp.name]);
   const activeSynergies = useMemo(() => synergies.filter((s) => s.style > 0), [synergies]);
   const sortedUnits = useMemo(
     () => sortUnitsCarryFirst(comp.units, coreRoles.primaryCarry?.champId),

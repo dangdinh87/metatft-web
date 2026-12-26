@@ -8,6 +8,7 @@ import type { BoardUnit, MetaComp } from '../../types/tft';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
+import { orderTraits } from '../../lib/trait-order';
 import { ChampionImage } from '../common/ChampionImage';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import { TraitBadge } from '../common/TraitBadge';
@@ -116,7 +117,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
   const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
   // Same board as the tier-list row (comp-default-board.ts)
   const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
-  const activeSynergies = useMemo(() => calculateSynergies(mainUnits).filter((s) => s.style > 0), [mainUnits]);
+  const activeSynergies = useMemo(() => orderTraits(calculateSynergies(mainUnits), comp.name).filter((s) => s.style > 0), [mainUnits, comp.name]);
   const sortedUnits = useMemo(
     () => sortUnitsCarryFirst(mainUnits, coreRoles.primaryCarry?.champId),
     [mainUnits, coreRoles.primaryCarry]
@@ -391,7 +392,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
               </div>
 
               <motion.span variants={rise} custom={4} className="shrink-0">
-                <CopyTeamCodeButton units={defaultBoardUnits(comp)} name={localized.name} place="list" compId={comp.id} />
+                <CopyTeamCodeButton units={defaultBoardUnits(comp)} place="list" compId={comp.id} iconClassName="h-4 w-4 text-[#9CA3AF]" />
               </motion.span>
             </motion.section>
           </div>

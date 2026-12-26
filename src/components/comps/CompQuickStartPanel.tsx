@@ -71,7 +71,6 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 }) => {
   const { t } = useLanguage();
   const en = lang === 'en';
-  const compName = en ? comp.nameEn || comp.name : comp.name;
   // "Đầu game" = one row per level below the first level tab, then the reroll level and the levels players end on
   // (comp-stage-boards.ts).
   // No level tabs yet (thin comps, bài dị): one tab with the comp's own board
@@ -302,11 +301,10 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                   <CopyTeamCodeButton
                     variant="icon"
                     units={r.units}
-                    name={r.label && tab === EARLY_TAB ? `${compName} · ${r.label}` : compName}
                     place="level_board"
                     compId={comp.id}
                     title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào game')}
-                    className="touch-hit h-7 w-7 rounded-[6px] text-[#8B919C] hover:bg-white/[0.06] hover:text-white"
+                    className="touch-hit h-7 w-7 rounded-[6px] text-[#6B7280] hover:bg-white/[0.06] hover:text-white"
                   />
                 </span>
               </div>

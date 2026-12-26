@@ -12,6 +12,7 @@ import { META_COMPS, OFFBEAT_COMPS } from '../../data/metaComps';
 import type { BoardUnit, MetaComp, TierRank } from '../../types/tft';
 import { decodeBoardState, decodeRiotTeamCode } from '../../utils/boardCodec';
 import { localizeCompEnglishFields } from '../clustering/meta-engine';
+import { orderTraits } from '../trait-order';
 import { SITE_ENTITY_NAME, langFromPathname } from '../seo/site-config';
 
 /* ==================== 1. PURE VECTOR GLYPH ENGINE (ZERO EXTERNAL FONT DEPENDENCY) ==================== */
@@ -607,7 +608,7 @@ export function resolveOgCardModel(params: OgCardParams): ResolvedOgModel {
 
   if (params.build) {
     if (decoded.length > 0) {
-      const syns = calculateSynergies(decoded).filter((s) => s.style > 0);
+      const syns = orderTraits(calculateSynergies(decoded)).filter((s) => s.style > 0);
       const traitLine = syns
         .slice(0, 3)
         .map((s) => `${s.count} ${lang === 'en' ? s.trait.nameEn || s.trait.name : s.trait.name}`)
@@ -659,7 +660,7 @@ export async function generateOgCardSvg(
 ): Promise<string> {
   const model = resolveOgCardModel(params);
   const tierColors = getTierMetallicColors(model.tier);
-  const synergies = calculateSynergies(model.units)
+  const synergies = orderTraits(calculateSynergies(model.units), model.title)
     .filter((s) => s.style > 0)
     .slice(0, 6);
 

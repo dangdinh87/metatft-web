@@ -54,7 +54,7 @@ export const CompLevelBoardsSection: React.FC<{
   const boards = useMemo(() => {
     if (isSuggested) {
       const units = sortUnitsCarryFirst(rerollBoard, carryId);
-      return [{ key: 'reroll', units, traits: traitLine(units, en), swapIn: '', share: null as number | null }];
+      return [{ key: 'reroll', units, traits: traitLine(units, en, comp.name), swapIn: '', share: null as number | null }];
     }
     if (!stat) return [];
     // A lineup swapping in 4+ units is another comp that landed in this cluster: not a variant of this one.
@@ -70,7 +70,7 @@ export const CompLevelBoardsSection: React.FC<{
       return {
         key: `${stat.level}-${i}`,
         units,
-        traits: traitLine(units, en),
+        traits: traitLine(units, en, comp.name),
         swapIn,
         share: (v.share ?? (v.games / Math.max(1, stat.games)) * stat.share) as number | null,
       };
@@ -152,7 +152,6 @@ export const CompLevelBoardsSection: React.FC<{
                     <CopyTeamCodeButton
                       variant="icon"
                       units={b.units}
-                      name={`${en ? comp.nameEn || comp.name : comp.name} · ${tx('Lv {lv}', 'Cấp {lv}', { lv: shownLevel })}`}
                       place="comp_page_level"
                       compId={comp.id}
                       title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào game')}

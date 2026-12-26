@@ -7,58 +7,52 @@
  *   2. the code is really on the clipboard (never before): a green fill wipes across, the tick draws itself and the
  *      label turns to "Đã chép mã"; the comp's portraits are pulled into the button (lib/ui/fly-faces.ts) and it
  *      swells a little as they land;
- *   3. a notice says what to do in game (copied-team-toast.tsx). After COPIED_MS the button is itself again.
+ *   3. after COPIED_MS the button is itself again.
+ * At rest it looks like the button that was there before: a bare icon in a row, a quiet label elsewhere. The motion is
+ * the whole of the change (owner 27/12/2026: "phải như cũ, thêm animation thôi"), so no notice, no bigger button.
  * Clicking again restarts all of it: no stacked timers, the button is never disabled. A blocked clipboard opens the
  * manual-copy sheet and nothing says "copied". Reduced motion: fades only, no flight.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 import { track } from '../../lib/track';
-import { copiedTeamStore } from '../../lib/ui/copied-team-store';
+import { announce, prepareAnnouncer } from '../../lib/ui/announce';
 import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
 import { flyFacesInto, prefersReducedMotion } from '../../lib/ui/fly-faces';
 import type { BoardUnit } from '../../types/tft';
-import { champById } from '../../data/gameData';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
-import './copied-team-toast';
 import { CopyIcon } from './ui-icons';
 
 export interface CopyTeamCodeButtonProps {
   units: readonly BoardUnit[];
-  /** Comp name in the notice */
-  name?: string;
   /** Where the button is: counted as `comp_copy_code` */
   place: string;
   /** The comp behind the board: counted with the event */
   compId?: string;
-  /** false: do not offer the comp as "Đang chơi" on the next visit (a board built on the spot has no page) */
-  remember?: boolean;
   /** `label`: icon + "Chép mã game"; `icon`: a square button */
   variant?: 'label' | 'icon';
+  /** false: the label alone at rest (the tick still shows after a copy) */
+  showIcon?: boolean;
   disabled?: boolean;
   /** Runs after a real copy, in place of the default counting (the builder has its own event) */
   onCopied?: () => void;
   /** Size, radius and resting colours */
   className?: string;
+  /** Icon size, and its resting colour when it differs from the label's */
   iconClassName?: string;
 }
 
-const LABEL_LOOK = 'h-8 rounded-[8px] bg-[#2A2F3A] px-3 text-[12px] font-semibold text-[#F3F4F6] hover:bg-[#343A47]';
+const LABEL_LOOK = 'h-8 rounded-[8px] bg-[#1F222B] px-3 text-[12px] font-semibold text-[#E5E7EB] hover:bg-[#262A34]';
 const ICON_LOOK = 'touch-hit h-8 w-8 rounded-[8px] text-[#8B919C] hover:bg-white/[0.06] hover:text-white';
 
-/** The notice shows the item holders first, then the pricier units: the same faces the row leads with */
-const byWeight = (a: BoardUnit, b: BoardUnit) =>
-  b.items.length - a.items.length || b.stars - a.stars || (champById.get(b.champId)?.cost ?? 0) - (champById.get(a.champId)?.cost ?? 0);
-
 const Tick: React.FC<{ className?: string; pathRef: React.Ref<SVGPathElement> }> = ({ className, pathRef }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" className={className} style={{ color: '#06281D' }} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path ref={pathRef} d="M5 12.7l4.6 4.6L19 7.8" pathLength={1} strokeDasharray={1} />
   </svg>
 );
 
-export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCodeButtonProps & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'name'>>(
-  ({ units, name, place, compId, remember = true, variant = 'label', disabled, onCopied, className, iconClassName, ...rest }, ref) => {
+export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCodeButtonProps & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>>(
+  ({ units, place, compId, variant = 'label', showIcon = true, disabled, onCopied, className, iconClassName, ...rest }, ref) => {
     const own = useRef<HTMLButtonElement | null>(null);
     const tick = useRef<SVGPathElement | null>(null);
     const timer = useRef(0);
@@ -66,18 +60,14 @@ export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCo
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
     const copy = useCallback(async () => {
-      copiedTeamStore.prepare();
+      prepareAnnouncer();
       if (!(await copyText(encodeRiotTeamCode([...units])))) return;
       if (onCopied) onCopied();
-      else {
-        track('comp_copy_code', { place, ...(compId ? { item: compId } : {}) });
-        if (compId && remember) rememberPlayingComp(compId);
-      }
+      else track('comp_copy_code', { place, ...(compId ? { item: compId } : {}) });
       setCopied(true);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setCopied(false), COPIED_MS);
-      const done = tx('Code copied', 'Đã chép mã');
-      copiedTeamStore.show({ name, units: [...units].sort(byWeight).map((u) => u.champId) }, name ? `${done}: ${name}` : done);
+      announce(tx('Code copied', 'Đã chép mã'));
 
       const el = own.current;
       if (!el || prefersReducedMotion() || typeof el.animate !== 'function') return;
@@ -95,7 +85,7 @@ export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCo
         easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
       });
       if (window.matchMedia?.('(pointer: coarse)').matches) navigator.vibrate?.(12);
-    }, [units, name, place, compId, remember, onCopied, variant]);
+    }, [units, place, compId, onCopied, variant]);
 
     const icon = iconClassName ?? 'h-4 w-4';
     return (
@@ -119,7 +109,7 @@ export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCo
         }`}
       >
         <span className="copy-code__rest inline-flex items-center justify-center gap-2">
-          <CopyIcon className={`${icon} shrink-0`} />
+          {showIcon && <CopyIcon className={`${icon} shrink-0`} />}
           {/* Both labels share one cell, so the button is as wide as the longer one and never jumps */}
           {variant === 'label' && (
             <span className="grid">

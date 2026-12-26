@@ -104,7 +104,6 @@ import { answerQuery, chipNeeds, type CompMatch } from './comp-query';
 import { compHits } from './comp-query-index';
 import { CompSearchNote, SearchMatchChips, useNeedsLabel } from './comp-search-note';
 import { useCompSearch } from './use-comp-search';
-import { PlayingCompStrip } from './playing-comp-strip';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
@@ -113,6 +112,7 @@ import { useDebouncedSearch } from '../../lib/ui/use-debounced-search';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { defaultBoardUnits } from './comp-default-board';
 import { track } from '../../lib/track';
+import { orderTraits } from '../../lib/trait-order';
 
 const NO_CHIPS: readonly SearchChip[] = [];
 
@@ -1313,18 +1313,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         )}
       </header>
 
-      {/* The comp whose code was copied last, for the player coming back to it mid game (owner 26/12/2026) */}
-      <PlayingCompStrip
-        comps={comps}
-        offbeat={currentOffbeat}
-        loading={!hasLive && liveLoading}
-        lang={lang}
-        textOf={(comp) => getCompText(comp, lang)}
-        sharedId={copiedShareId}
-        onShareLink={handleShareCompLink}
-        onOpenInBuilder={stableOpenInBuilder}
-      />
-
       {/* Top Meta Pulse Strip: no card frame (the comp list below is the one framed block); a hairline closes it */}
       {/* Cold load: the bundled comps carry no ranked sample, so the strip only exists once live stats land.
           Hold its exact height meanwhile, otherwise it pops in and shoves the filters and list down. */}
@@ -1881,8 +1869,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const heroBadge = (champId: string) =>
     heroAug && heroAug.champId === champId ? { icon: heroAug.augment.icon, name: locName(heroAug.augment) } : undefined;
   const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
-  const synergies = useMemo(() => calculateSynergies(headerUnits), [headerUnits]);
-  // Row crests: the traits that make the comp first. A one-champion unique trait (style 4, count 1) is on
+  const synergies = useMemo(() => orderTraits(calculateSynergies(headerUnits), comp.name), [headerUnits, comp.name]);
+  // Row crests: the traits that make the comp first (lib/trait-order.ts). A one-champion unique trait (style 4, count 1) is on
   // by default and says nothing about the comp, so it goes last (still listed under "+N"). Traits picked
   // in the Tộc/Hệ filter that this comp plays go before all of them, so their marks never hide in "+N".
   const matchedSet = useMemo(() => new Set(matchedTraits ?? []), [matchedTraits]);
@@ -1921,13 +1909,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     'touch-hit w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
   const squareIdle = 'text-[#8B919C] hover:bg-white/[0.06] hover:text-white';
 
-  // The board the row shows. A comp built on the spot (Emblem Lab) has no page to come back to: not remembered
+  // The board the row shows
   const copyProps = {
     units: headerUnits,
-    name: localized.name,
     place: copyPlace,
     compId: comp.id,
-    remember: !generated,
   };
 
   return (
@@ -2114,10 +2100,10 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
           {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;
               owner 14/12/2026: "sao mất hết copy") */}
-          <div className="flex shrink-0 items-center gap-1.5 self-start sm:hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="-mr-1 flex shrink-0 items-center gap-1 self-start sm:hidden" onClick={(e) => e.stopPropagation()}>
             {/* Bài dị: the heart, without its count (owner 27/12/2026: "mobile cần show tym, ko show số liệu vì khá ít") */}
             {like && <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} compact />}
-            <CopyTeamCodeButton {...copyProps} variant="icon" className="touch-hit h-8 w-9 rounded-[8px] bg-[#2A2F3A] text-[#E5E7EB]" />
+            <CopyTeamCodeButton {...copyProps} variant="icon" />
           </div>
         </div>
 
@@ -2280,26 +2266,23 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
 
           {/* Phones: the buttons show once the row is open (a tap on the row opens it), not on every closed row */}
-          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto xl:flex-wrap xl:gap-y-1.5 ${like ? 'xl:w-[196px]' : COMP_ACTIONS_W} ${expanded ? '' : 'max-sm:hidden'}`} onClick={(e) => e.stopPropagation()}>
-            {/* The action players come for: the one filled, labelled button of the row, on its own line over the quiet
-                ones on xl. Phones have it beside the name. The span carries the width: HintTooltip's wrapper is inline */}
-            <span className="max-sm:hidden xl:w-full xl:[&_button]:w-full xl:[&>span]:w-full">
+          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${like ? '' : COMP_ACTIONS_W} ${expanded ? '' : 'max-sm:hidden'}`} onClick={(e) => e.stopPropagation()}>
+            {/* Phones have the heart beside the name */}
+            {like && (
+              <span className="mr-1.5 max-sm:hidden">
+                <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} />
+              </span>
+            )}
+            {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
             <HintTooltip
-              hideOnPress
               label={tx('Copy game code', 'Chép mã game')}
               description={tx(
                 'In TFT, open Team Planner and paste the code to load this comp.',
                 'Mở game, vào Chuẩn Bị Đội Hình rồi bấm Dán Đội.'
               )}
             >
-              <CopyTeamCodeButton {...copyProps} />
+              <CopyTeamCodeButton {...copyProps} variant="icon" />
             </HintTooltip>
-            </span>
-            {like && (
-              <span className="mr-1.5 max-sm:hidden">
-                <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} />
-              </span>
-            )}
             {/* Phones: link and pin are hidden so the stats and buttons share one line (the open row has "Chép link") */}
             {/* A generated comp has no page to link to and no drawer to open */}
             {!generated && (

@@ -813,10 +813,10 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                         <div className="flex items-center gap-1.5 shrink-0">
                           <CopyTeamCodeButton
                             units={foundComp.units}
-                            name={displayCompTitle}
                             place="spot_analyzer"
                             compId={foundComp.id}
                             className="h-7 rounded-[8px] bg-[#1F222B] px-2.5 text-[11px] font-medium text-[#E5E7EB] hover:bg-[#262A34]"
+                            showIcon={false}
                             iconClassName="w-3 h-3"
                           />
                           <button

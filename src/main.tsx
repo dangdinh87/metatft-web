@@ -43,6 +43,13 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 installNativeTitleHints();
 
+// The "Đang chơi" strip is gone (27/12/2026): the comp it had saved leaves the device too
+try {
+  window.localStorage.removeItem('metatft:playing-comp');
+} catch {
+  /* storage blocked */
+}
+
 // After a deploy the hashed chunks of the previous build are gone: a tab opened before it fails
 // to lazy-load a page. Reload once (guarded, see lib/chunk-reload.ts) to pick up the new build.
 window.addEventListener('vite:preloadError', (event) => {

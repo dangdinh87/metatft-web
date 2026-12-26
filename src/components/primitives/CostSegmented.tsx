@@ -17,6 +17,7 @@ function costOptions(): readonly CostFilterValue[] {
  * carries the site's one gold glyph (stacked coins, as on cost pills) and a number in the rarity colour; the chosen one is lit in that colour
  * (tinted fill, 1px ring, 2px bar along the bottom) so the active tier is obvious from across the row.
  * Phones: the tiers shrink to share the row (44px each ran "7" past the edge below 360px, owner 26/12/2026).
+ * "Tất cả" never shrinks below its own text: it ran over the 1-cost coin in the builder (owner 27/12/2026).
  */
 export const CostSegmented: React.FC<{
   value: number | 'ALL';
@@ -37,7 +38,7 @@ export const CostSegmented: React.FC<{
             type="button"
             aria-pressed={active}
             onClick={() => onChange(cost)}
-            className={`flex-auto min-w-9 px-2.5 max-sm:px-1.5 rounded-[6px] text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors outline-none focus-visible:bg-white/[0.08] ${
+            className={`flex-auto min-w-fit px-2.5 max-sm:px-1.5 rounded-[6px] text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors outline-none focus-visible:bg-white/[0.08] ${
               active ? 'bg-[#2A2E39] text-white' : 'text-[#9CA3AF] hover:bg-white/[0.04] hover:text-[#E5E7EB]'
             }`}
           >
