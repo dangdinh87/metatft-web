@@ -1,3 +1,4 @@
+import openers from '../../data/openers-set19.json';
 import { calculateSynergies, champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
@@ -9,8 +10,8 @@ import { compCoreRoles } from './ItemBagOptimizer';
 import { observedLevels } from './level-tab-stats';
 
 /**
- * Suggested boards of a comp from level 4 to 7 ("Gợi ý": built from the comp's own units, not observed in games —
- * Riot's match data only holds end-of-game boards). One source for the tier-list drawer ("Đầu game" tab), its
+ * Suggested boards of a comp from level 4 to 7 ("Gợi ý": built from the comp's units and traits, not observed in
+ * games — Riot's match data only holds end-of-game boards). One source for the tier-list drawer ("Đầu game" tab), its
  * positioning tab and the comp page ("Đầu game / Giữa game"), so they always show the same boards.
  *
  * Laid out like MetaTFT's "Early" tab, one board per level (owner 23/12/2026: "early rất tốt").
@@ -183,18 +184,108 @@ function pickUnits(comp: MetaComp, level: number, previous: readonly string[], u
   return board;
 }
 
+/** Levels a comp that does not reroll plays on strong cheap units it sells later */
+const OPENER_TOP_LEVEL = 6;
+
+/**
+ * What a unit is worth on a level 4–6 board of a comp that does not reroll. Its own units and outsiders are on ONE
+ * scale: players open on cheap units whose traits the final board also has, and most of the comp's own cheap units are
+ * not among them. Until 26/12/2026 own units always went first (Lucian, Galio, K'Sante) and obscure fillers after
+ * them (Neeko, Lillia): of the units players have there most, the boards had 42% at level 4, 48% at 5, 47% at 6, and
+ * a quarter of the units shown were on almost nobody's board. On this scale: 68%, 68%, 62%, and one unit in ten.
+ * Weights are rounded from a fit on the real boards of 31 comps; nearby values change those numbers by 1–2 points.
+ */
+const OPENER = {
+  /** Per unit of the final board sharing a trait, and again for the trait most of them share */
+  link: 0.6,
+  bestTraitLink: 0.8,
+  own: 2,
+  /** 1-costs are the ones upgraded by then; the shop hardly has a 3-cost at level 4 */
+  cost1: { 4: 1, 5: 1, 6: 0 } as Record<number, number>,
+  cost3: { 4: -4, 5: -2.5, 6: -1 } as Record<number, number>,
+  /** A unit behind a quest is on fewer boards than one the shop just sells */
+  quest: -1.5,
+  /** Per tier of an active trait on the board itself */
+  trait: 0.5,
+  /** Per doubling of a unit's share of early boards, for a comp without an opener of its own (openerWorth) */
+  popular: 6,
+};
+const OPENER_SHARE: Readonly<Record<string, number>> = openers.share;
+/** What a unit left out of openers-set19.json counts as: the file stops at 3% */
+const MIN_OPENER_SHARE = 3;
+
+const isOpener = (c: Champion, maxCost: number) => c.cost <= maxCost && !c.isSummon && c.slots !== 2;
+
+/** For a champion: how many other units of the comp share each of its traits */
+function traitLinksOf(comp: MetaComp): (champ: Champion) => number[] {
+  const own = new Set(comp.units.map((u) => u.champId));
+  const count = new Map<string, number>();
+  for (const id of own) for (const t of champById.get(id)?.traits ?? []) count.set(t, (count.get(t) ?? 0) + 1);
+  return (champ) => champ.traits.map((t) => (count.get(t) ?? 0) - (own.has(champ.apiName) ? 1 : 0));
+}
+
+/**
+ * What each unit is worth at `level` for this comp. A comp has an opener of its own when a cheap unit shares a trait
+ * with three of its final units. Encore Ahri and the Gu Feng Xayah comps have none: players open those on whatever is
+ * strong in the patch (Annie, Olaf, Gnar, Taric) and sell all of it, so there the unit's share of early boards leads.
+ */
+function openerWorth(comp: MetaComp): (champ: Champion, level: number) => number {
+  const linksOf = traitLinksOf(comp);
+  const own = new Set(comp.units.map((u) => u.champId));
+  const ownOpener = [...champById.values()].some((c) => isOpener(c, FILLER_MAX_COST) && Math.max(0, ...linksOf(c)) >= 3);
+  return (champ, level) => {
+    const links = linksOf(champ);
+    const share = Math.max(MIN_OPENER_SHARE, OPENER_SHARE[champ.apiName] ?? 0);
+    return (
+      OPENER.link * links.reduce((n, x) => n + x, 0) +
+      OPENER.bestTraitLink * Math.max(0, ...links) +
+      (own.has(champ.apiName) ? OPENER.own : 0) +
+      (champ.cost === 1 ? OPENER.cost1[level] : champ.cost === 3 ? OPENER.cost3[level] : 0) +
+      (champ.unlockCondition ? OPENER.quest : 0) +
+      (ownOpener ? 0 : OPENER.popular * Math.log2(share / MIN_OPENER_SHARE))
+    );
+  };
+}
+
+/** Unit ids of a level 4–6 board of a comp that does not reroll: the board one level below plus the best unit(s) */
+function pickOpeners(comp: MetaComp, level: number, previous: readonly string[], unlocked: Set<string>): string[] {
+  const worthOf = openerWorth(comp);
+  const pool = [...champById.values()]
+    .filter((c) => isOpener(c, maxCostAt(level)))
+    .map((c) => ({ id: c.apiName, cost: c.cost, worth: worthOf(c, level) }))
+    .sort((a, b) => b.worth - a.worth || a.cost - b.cost || a.id.localeCompare(b.id));
+  const board = [...previous];
+  while (board.length < level) {
+    const dearFull = board.filter((id) => costOf(id) === maxCostAt(level)).length >= maxDearAt(level);
+    let best: { id: string; score: number } | null = null;
+    for (const { id, cost, worth } of pool) {
+      if (board.includes(id) || (dearFull && cost === maxCostAt(level)) || !isUnlocked(id, level, board, unlocked)) continue;
+      const score = worth + OPENER.trait * traitScore([...board, id]);
+      if (!best || score > best.score) best = { id, score };
+    }
+    if (!best) break;
+    board.push(best.id);
+  }
+  for (const id of board) unlocked.add(id);
+  return board;
+}
+
 /** The board on hexes: the comp's units on their own, the others on a free one in their row */
 function placeBoard(comp: MetaComp, ids: readonly string[], level: number): BoardUnit[] {
   const rollLevel = rerollLevelOf(comp);
   const { primaryCarry, primaryTank } = compCoreRoles(comp);
   const own = new Map(comp.units.map((u) => [u.champId, u] as const));
   const isTank = (id: string) => champById.get(id)?.role === 'Tank' || (champById.get(id)?.stats.range ?? 1) === 1;
-  // Until the main carry / tank is on the board, a cheap unit of the same kind holds their first item
+  // Until the main carry / tank is on the board, a cheap unit of the same kind holds their first item: a real tank
+  // before a melee fighter, a unit of the carry's damage type before the other one
   const standIn = new Map<string, string>();
+  const kindOf = (id: string) => champById.get(id)?.role?.slice(0, 2);
   for (const [main, match] of [[primaryCarry, (id: string) => !isTank(id)], [primaryTank, isTank]] as const) {
     if (!main || ids.includes(main.champId)) continue;
     const item = compItems(comp, main.champId).find(notEmblem);
-    const holder = ids.find((id) => match(id) && compItems(comp, id).length === 0 && !standIn.has(id));
+    const free = ids.filter((id) => match(id) && compItems(comp, id).length === 0 && !standIn.has(id));
+    const kind = main === primaryTank ? 'Ta' : kindOf(main.champId);
+    const holder = free.find((id) => kindOf(id) === kind) ?? free[0];
     if (item && holder) standIn.set(holder, item);
   }
 
@@ -225,16 +316,19 @@ function placeBoard(comp: MetaComp, ids: readonly string[], level: number): Boar
 }
 
 /**
- * Boards at level 4, 5, 6 and 7, each growing out of the one before: the comp's 3★ (reroll) units, then its cheap
- * units (item holders first from level 6), then cheap units sharing its traits until every slot is filled.
+ * Boards at level 4, 5, 6 and 7, each growing out of the one before. A reroll comp: its 3★ units, then its cheap units
+ * (item holders first from level 6), then cheap units sharing its traits until every slot is filled. Any other comp:
+ * the opener it plays up to level 6 (pickOpeners), then its own units from level 7.
  */
 export function buildStageBoards(full: MetaComp): StageBoard[] {
   // Grown towards the board the comp opens on (level 7–8 for a reroll), not its level-9 one
   const comp = { ...full, units: defaultBoardUnits(full) };
+  const opens = rerollLevelOf(comp) === null;
   const unlocked = new Set<string>();
   let previous: string[] = [];
   return STAGE_LEVELS.map((level) => {
-    previous = pickUnits(comp, level, previous, unlocked);
+    const pick = opens && level <= OPENER_TOP_LEVEL ? pickOpeners : pickUnits;
+    previous = pick(comp, level, previous, unlocked);
     return { level, units: placeBoard(comp, previous, level) };
   });
 }

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import comps from '../src/data/meta-comps-set19.json';
+import openers from '../src/data/openers-set19.json';
 import { champById } from '../src/data/gameData';
 import { defaultBoardUnits, defaultLevelOf } from '../src/components/comps/comp-default-board';
 import { getLevelTimings } from '../src/components/comps/comp-detail-data';
@@ -121,6 +122,73 @@ test('Qiyana: Evelynn from level 4 with the units that unlock her, then the comp
   assert.deepEqual(at(5), ['DA_Ekko19', 'DA_Evelynn19', 'DA_Gragas19', 'DA_Kennen19', 'DA_Qiyana19']);
   assert.deepEqual(at(6), [...at(5), 'DA_KSante19'].sort());
   assert.ok(at(6).every((id) => at(7).includes(id)));
+});
+
+/** Cổ Điển Jhin Vladimir as the live list had it on 26/12/2026 (VN2, Fast 8) */
+const jhin = {
+  id: 'j',
+  name: 'Cổ Điển Jhin Vladimir',
+  nameEn: 'Classic Jhin Vladimir',
+  playstyle: 'Fast 8',
+  guide: [],
+  levelBoards: [],
+  units: [
+    unit('DA_Lucian19', 0, 3),
+    unit('DA_Nasus19', 1, 0),
+    unit('DA_Galio19', 2, 0),
+    unit('DA_KSante19', 3, 0),
+    unit('DA_Jhin19', 6, 3, 2, ['TFT_Item_InfinityEdge', 'TFT_Item_Deathblade', 'TFT_Item_LastWhisper']),
+    unit('DA_Mel19', 5, 3),
+    unit('DA_Thresh19', 4, 0, 2, ['TFT_Item_GargoyleStoneplate', 'TFT_Item_WarmogsArmor', 'TFT_Item_DragonsClaw']),
+    unit('DA_Vladimir19', 3, 1),
+    unit('DA_Smeech19', 6, 1, 1),
+  ],
+} as unknown as MetaComp;
+
+test('a comp that does not reroll opens on the cheap units its final traits share, sold later (owner 26/12/2026)', () => {
+  const at = (level: number) => ids(buildStageBoards(jhin).find((b) => b.level === level)!.units);
+  // 98–100% of real level-5 boards of this comp field Katarina, Nasus, Renata Glasc and Samira; its own Galio and
+  // K'Sante, the first units on the board until then, 0–27%
+  assert.ok(['DA_Nasus19', 'DA_Katarina19', 'DA_RenataGlasc19', 'DA_Samira19'].every((id) => at(5).includes(id)), at(5).join());
+  assert.ok(!at(5).includes('DA_Galio19') && !at(5).includes('DA_KSante19'));
+
+  // One unit added a level up to 6: nobody sells the board they just built
+  for (const comp of [...all, jhin].filter((c) => rerollLevelOf(c) === null)) {
+    const [four, five, six] = buildStageBoards(comp).map((b) => ids(b.units));
+    assert.ok(four.every((id) => five.includes(id)) && five.every((id) => six.includes(id)), `${comp.id}: a unit left between levels 4 and 6`);
+  }
+});
+
+test("a comp whose traits give it no opener opens on the patch's strong cheap units (owner 26/12/2026)", () => {
+  // Encore Ahri, the comp most players field on VN2: no cheap unit shares a trait with three of its units, and the
+  // board was its own Lucian, Galio, Illaoi and K'Sante, 0 of the 4, 5 and 6 units players have there
+  const encore = {
+    ...jhin,
+    id: 'e',
+    name: 'Encore Ahri',
+    units: ['DA_Lucian19', 'DA_KSante19', 'DA_Galio19', 'DA_Yuumi19', 'DA_Leona19', 'DA_Ahri19', 'DA_Illaoi19', 'DA_Garen19'].map((id, i) => unit(id, i % 7, Math.floor(i / 7))),
+  } as unknown as MetaComp;
+  const five = ids(buildStageBoards(encore)[1].units);
+  assert.ok(five.includes('DA_Annie19') && five.includes('DA_Olaf19'), five.join());
+  assert.ok(five.filter((id) => (openers.share as Record<string, number>)[id] >= 10).length >= 4, five.join());
+  // A comp with an opener of its own does not take them
+  assert.ok(!ids(buildStageBoards(jhin)[1].units).includes('DA_Annie19'));
+});
+
+test('openers-set19.json: known units of 1–2 gold, the most played first', () => {
+  const rows = Object.entries(openers.share);
+  assert.ok(rows.length >= 15);
+  for (const [id, share] of rows) assert.ok(cost(id) >= 1 && cost(id) <= 2 && share >= 3 && share <= 100, `${id}: ${share}`);
+  assert.deepEqual(rows.map((r) => r[1]), rows.map((r) => r[1]).sort((a, b) => b - a));
+});
+
+test("until the carry and the tank are there, a tank holds the tank's item and a unit of the carry's damage type the carry's", () => {
+  for (const { units } of buildStageBoards(jhin).slice(0, 3)) {
+    const holder = (item: string) => units.find((u) => u.items.includes(item))?.champId;
+    // Not Katarina (a melee fighter) and Renata Glasc (magic damage)
+    assert.equal(holder('TFT_Item_GargoyleStoneplate'), 'DA_Nasus19');
+    assert.equal(holder('TFT_Item_InfinityEdge'), 'DA_Lucian19');
+  }
 });
 
 test('an emblem stays on the unit that holds it in the comp, never on a stand-in', () => {
