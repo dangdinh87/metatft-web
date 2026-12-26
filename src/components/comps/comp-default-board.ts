@@ -23,8 +23,10 @@ const opensLow = (comp: MetaComp) => rollLevelOfPlaystyle(comp.playstyle) !== nu
  */
 export function defaultLevelOf(comp: MetaComp): number | undefined {
   const levels = observedLevels(comp.levelBoards);
-  const low = opensLow(comp) ? levels.filter((l) => l.level >= 7 && l.level <= REROLL_OPEN_MAX) : [];
-  return openingLevel(low.length > 0 ? low : levels, comp.units);
+  // From level 7 up: 5–6 are where a comp rolls or the players out early, not its board (buildLevelTabs)
+  const tabs = levels.filter((l) => l.level >= 7);
+  const low = opensLow(comp) ? tabs.filter((l) => l.level <= REROLL_OPEN_MAX) : [];
+  return openingLevel(low.length > 0 ? low : tabs.length > 0 ? tabs : levels, comp.units);
 }
 
 /**

@@ -1,10 +1,12 @@
 import { calculateSynergies, champById, itemById, resolveCanonicalItemId } from '../../data/gameData';
+import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { keepLoneUnitsApart } from '../../lib/lone-unit-positioning';
 import type { BoardUnit, Champion, MetaComp } from '../../types/tft';
 import { defaultBoardUnits } from './comp-default-board';
-import { placeExtraUnit } from './comp-detail-data';
+import { compNamedUnits, placeExtraUnit, placeVariant } from './comp-detail-data';
 import { compCoreRoles } from './ItemBagOptimizer';
+import { observedLevels } from './level-tab-stats';
 
 /**
  * Suggested boards of a comp from level 4 to 7 ("Gợi ý": built from the comp's own units, not observed in games —
@@ -213,6 +215,65 @@ export function buildStageBoards(full: MetaComp): StageBoard[] {
   });
 }
 
+/** Lowest level with a tab of its own unless the comp rolls lower; the ones below are rows of "Đầu game" */
+const FIRST_LEVEL_TAB = 7;
+
+export interface LevelTab {
+  level: number;
+  /** Share of the comp's games that end here; unset without real boards at this level */
+  share?: number;
+  /** The level a reroll comp stops at to roll */
+  reroll?: boolean;
+  /** The suggested board, when no real ones exist at this level */
+  suggested?: BoardUnit[];
+}
+
+/**
+ * The drawer's tabs: "Đầu game" (one row per level) then one tab per level. Every level sits in ONE place: until
+ * 26/12/2026 a "Cấp 6" tab repeated the level-6 row (owner: "đầu trận tới cấp 7 mà cấp 6 lại tách ra 1 ô riêng ???").
+ *
+ * A reroll comp's rows stop before the level it rolls at, its key stage (owner, same day: "bài roll cấp 6 thì đúng để
+ * 1 tab cấp 6 chứ, vì đó là data quan trọng nhất"); from there up each level has a tab, a suggested board where no
+ * games end. Any other comp: rows up to the first level players end on, from 7. Real boards below that (players out
+ * that early) fill their row. Without level data the comp's own board is the last tab. Bài dị have no suggested
+ * boards: their author gives the final one only.
+ */
+export function buildLevelTabs(comp: MetaComp): { early: StageBoard[]; levels: LevelTab[] } {
+  const observed = observedLevels(comp.levelBoards);
+  const rows = comp.offbeat ? [] : buildStageBoards(comp);
+  const hasRows = rows.some((b) => b.units.length >= 3);
+  const reroll = comp.offbeat ? null : rerollLevelOf(comp);
+  const firstTab = hasRows ? Math.min(FIRST_LEVEL_TAB, reroll ?? FIRST_LEVEL_TAB) : 0;
+
+  const levels: LevelTab[] = observed.filter((l) => l.level >= firstTab).map((l) => ({ level: l.level, share: l.share }));
+  if (!levels.some((l) => l.level >= FIRST_LEVEL_TAB)) {
+    const own = Math.min(10, Math.max(4, defaultBoardUnits(comp).length));
+    if (!levels.some((l) => l.level === own)) levels.push({ level: own });
+  }
+  if (!hasRows) return { early: [], levels };
+
+  const firstReal = Math.min(...levels.filter((l) => l.level >= FIRST_LEVEL_TAB || l.share === undefined).map((l) => l.level));
+  if (reroll !== null) {
+    for (const b of rows) {
+      if (b.level >= reroll && b.level < firstReal && !levels.some((l) => l.level === b.level)) {
+        levels.push({ level: b.level, suggested: b.units });
+      }
+    }
+    levels.sort((a, b) => a.level - b.level);
+    const roll = levels.find((l) => l.level === reroll);
+    if (roll) roll.reroll = true;
+  }
+
+  const early = rows
+    .filter((b) => b.level < levels[0].level)
+    .map((b) => {
+      const real = observed.find((l) => l.level === b.level);
+      const lineup = real ? sameCompVariants(real.variants, compNamedUnits(comp))[0] : undefined;
+      return lineup ? { ...b, units: placeVariant(comp, lineup) } : b;
+    });
+  return { early, levels };
+}
+
 /** The level-5 board: what the comp page calls "Đầu game" */
 export function buildOpenerBoard(comp: MetaComp): BoardUnit[] {
   return buildStageBoards(comp).find((b) => b.level === 5)?.units ?? [];
@@ -233,7 +294,7 @@ export function rerollLevelOf(comp: MetaComp): number | null {
 /**
  * Board while a reroll comp rolls at its level (owner 16/12/2026, Ngoại Đạo Qiyana "Cấp 6 → 9": "reroll cấp 6 mà
  * ko biết cấp 6 chơi gì ???"), for when too few ranked games end at that level to show real boards: the same board
- * as the "Đầu game" tab's row of that level.
+ * as the drawer's tab of that level.
  */
 export function buildRerollBoard(comp: MetaComp, level: number): BoardUnit[] {
   return buildStageBoards(comp).find((b) => b.level === level)?.units ?? [];

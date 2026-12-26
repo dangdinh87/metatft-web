@@ -251,6 +251,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Reroll at level {n}": "{n}레벨 리롤",
   "Early": "초반",
   "Lv {lv}": "Lv {lv}",
+  "Lv {from}–{to}": "Lv {from}–{to}",
   "Stage": "스테이지",
   "{pct}% of this comp’s games end at this level": "이 덱 게임의 {pct}%가 이 레벨에서 끝남",
   "Suggested board": "추천 배치",

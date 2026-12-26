@@ -251,6 +251,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Reroll at level {n}": "Reroll en nivel {n}",
   "Early": "Inicio",
   "Lv {lv}": "Nv. {lv}",
+  "Lv {from}–{to}": "Nv. {from}–{to}",
   "Stage": "Etapa",
   "{pct}% of this comp’s games end at this level": "El {pct}% de las partidas de esta comp terminan en este nivel",
   "Suggested board": "Tablero sugerido",

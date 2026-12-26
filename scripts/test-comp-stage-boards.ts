@@ -5,7 +5,7 @@ import comps from '../src/data/meta-comps-set19.json';
 import { champById } from '../src/data/gameData';
 import { defaultBoardUnits, defaultLevelOf } from '../src/components/comps/comp-default-board';
 import { getLevelTimings } from '../src/components/comps/comp-detail-data';
-import { buildOpenerBoard, buildRerollBoard, buildStageBoards, rerollLevelOf, STAGE_LEVELS } from '../src/components/comps/comp-stage-boards';
+import { buildOpenerBoard, buildRerollBoard, buildLevelTabs, buildStageBoards, rerollLevelOf, STAGE_LEVELS } from '../src/components/comps/comp-stage-boards';
 import { holdRollLevel, holdRollLevelInGuide, MIN_ROLL_ROUNDS, parseLevelPlan } from '../src/lib/comp-level-plan';
 import type { BoardUnit, MetaComp } from '../src/types/tft';
 
@@ -100,7 +100,7 @@ test('an emblem stays on the unit that holds it in the comp, never on a stand-in
   }
 });
 
-test('the comp page and the reroll tab show the same boards as the "Đầu game" tab', () => {
+test('the comp page shows the same boards as the "Đầu game" tab', () => {
   for (const comp of all) {
     const boards = buildStageBoards(comp);
     assert.deepEqual(buildOpenerBoard(comp), boards[1].units);
@@ -109,6 +109,51 @@ test('the comp page and the reroll tab show the same boards as the "Đầu game"
     const board = buildRerollBoard(comp, level);
     assert.deepEqual(board, boards.find((b) => b.level === level)!.units);
     assert.ok(board.some((u) => u.stars === 3) || !comp.units.some((u) => u.stars === 3 && cost(u.champId) <= 3), `${comp.id}: no 3★ target`);
+  }
+});
+
+test('every level sits in one place, and the reroll level has a tab of its own (owner 26/12/2026)', () => {
+  const at = (comp: MetaComp) => {
+    const { early, levels } = buildLevelTabs(comp);
+    return [early.map((b) => b.level), levels.map((l) => l.level)];
+  };
+  // The reported comp (Slow Roll 6): level 6 is its key stage, "Đầu game" stops before it
+  assert.deepEqual(at(qiyana), [[4, 5], [6, 7, 8, 9]]);
+  const [six, seven, eightTab] = buildLevelTabs(qiyana).levels;
+  assert.equal(six.reroll, true);
+  assert.equal(six.suggested?.length, 6);
+  assert.equal(seven.suggested?.length, 7);
+  assert.ok(!seven.reroll && !eightTab.reroll && !eightTab.suggested);
+  // Any other playstyle: rows up to the first level players end on
+  assert.deepEqual(at({ ...qiyana, playstyle: 'Fast 8' } as MetaComp), [[4, 5, 6, 7], [8, 9]]);
+
+  // Real boards at the reroll level and at 7: their own tabs, nothing suggested
+  const variant = (units: string[]) => ({ units, stars: units.map(() => 2), games: 20, avgPlace: 5 });
+  const low = {
+    ...qiyana,
+    levelBoards: [
+      { level: 6, share: 11, games: 50, avgPlace: 6.8, variants: [variant(['DA_Qiyana19', 'DA_Evelynn19', 'DA_Gragas19', 'DA_Ekko19', 'DA_Kennen19', 'DA_KSante19'])] },
+      { level: 7, share: 28, games: 130, avgPlace: 5.6, variants: [variant(eight.slice(0, 7))] },
+      ...qiyana.levelBoards!,
+    ],
+  } as unknown as MetaComp;
+  assert.deepEqual(at(low), [[4, 5], [6, 7, 8, 9]]);
+  assert.ok(buildLevelTabs(low).levels.every((l) => !l.suggested && l.share !== undefined));
+  // The same real level-6 boards on a comp that does not roll there: a row, not a tab
+  assert.deepEqual(at({ ...low, playstyle: 'Fast 8' } as MetaComp), [[4, 5, 6], [7, 8, 9]]);
+
+  // No level data: the comp's own board is the last tab. Bài dị: no suggested board at all
+  assert.deepEqual(at({ ...qiyana, levelBoards: [] } as MetaComp), [[4, 5], [6, 7, 8]]);
+  assert.deepEqual(at({ ...qiyana, offbeat: true } as MetaComp), [[], [8, 9]]);
+
+  for (const comp of all) {
+    const { early, levels } = buildLevelTabs(comp);
+    const every = [...early, ...levels].map((l) => l.level);
+    assert.deepEqual(every, [...new Set(every)].sort((a, b) => a - b), `${comp.id}: ${every}`);
+    const reroll = rerollLevelOf(comp);
+    if (reroll !== null && !comp.offbeat) assert.equal(levels.find((l) => l.reroll)?.level, reroll, `${comp.id}: no tab for reroll level ${reroll}`);
+    const opens = defaultLevelOf(comp);
+    if (opens !== undefined) assert.ok(levels.some((l) => l.level === opens), `${comp.id}: opens on ${opens}, not a tab`);
   }
 });
 

@@ -115,7 +115,7 @@ export const CompLevelBoardsSection: React.FC<{
               <span className="inline-flex items-baseline gap-1.5">
                 <span>{tx('Lv {lv}', 'Cấp {lv}', { lv: l.level })}</span>
                 <span className="font-mono-num text-[12px] font-normal text-[#9CA3AF]">
-                  {l.share === null ? tx('Suggestion', 'Gợi ý') : `${Math.round(l.share)}%`}
+                  {l.level === rerollLevel ? 'Reroll' : `${Math.round(l.share ?? 0)}%`}
                 </span>
               </span>
             ),

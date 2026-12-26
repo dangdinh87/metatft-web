@@ -12,22 +12,22 @@ import { HexBoard } from '../common/HexBoard';
 import { CheckIcon, CopyIcon } from '../common/ui-icons';
 import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { copyText } from '../../lib/ui/copy-text';
-import { observedLevels } from './level-tab-stats';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
-import { buildStageBoards, rerollLevelOf } from './comp-stage-boards';
+import { buildLevelTabs } from './comp-stage-boards';
 import { track } from '../../lib/track';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
  * xem rất dễ hiểu, web mình rối và nhiều chữ, tỉ lệ khó hiểu"):
- *  - Left: ONE row of stage tabs — every level players really end on, each with only the share
+ *  - Left: ONE row of stage tabs — "Đầu game" (a suggested board per level, like MetaTFT's Early tab, 23/12/2026),
+ *    then the level a reroll comp rolls at and every level players really end on, no level in two places (26/12/2026),
+ *    each with only the share
  *    of the comp's games that end there ("32% trận"). No avg place on the tabs: players who reach level 10 are the
  *    healthy ones, so "Cấp 10 · TB 1.71" read as "go level 10 to place 1.7". Under the tab, the boards of that
- *    stage: Cấp N = the lineups players end on (13/12/2026: the derived "Đầu trận" Cấp 4…7 rows are gone,
- *    they put 4-costs on level 5 boards), without an avg place (15/12/2026: the boards of a level are the players
+ *    stage: Cấp N = the lineups players end on, without an avg place (15/12/2026: the boards of a level are the players
  *    who went out there; a fast-8 comp's level-8 lineup read "5.58").
  *  - Right: the picked board, the leveling path on one line, how to unlock its locked units, the carousel order and
  *    what being contested costs (comp-play-notes.tsx).
@@ -55,9 +55,8 @@ interface BoardRow {
   label?: string;
   units: BoardUnit[];
 }
-/** Tab values of the suggested boards (the level tabs are numbers) */
+/** Tab value of the early rows (the level tabs are numbers) */
 const EARLY_TAB = 'early';
-const REROLL_TAB = 'reroll';
 
 /** "Fast 8", "Reroll Cấp 7", "Tiêu chuẩn": the leveling title's plan name */
 function levelingPlanLabel(playstyle: PlaystyleTag): string {
@@ -75,36 +74,14 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 }) => {
   const { t } = useLanguage();
   const en = lang === 'en';
-  const levels = useMemo(() => observedLevels(comp.levelBoards), [comp.levelBoards]);
-  // Opens on the board of the comp's row: the level most games end on, level 7–8 for a reroll (comp-default-board.ts)
-  const defaultLevel = defaultLevelOf(comp);
-  // No observed levels yet (bài dị, thin comps): one tab with the comp's own board
+  // "Đầu game" = one row per level below the first level tab, then the reroll level and the levels players end on
+  // (comp-stage-boards.ts).
+  // No level tabs yet (thin comps, bài dị): one tab with the comp's own board
+  const { early, levels } = useMemo(() => buildLevelTabs(comp), [comp]);
   const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
-  const finalLevel = Math.min(10, Math.max(4, mainUnits.length));
-  const [tab, setTab] = useState<string>(String(defaultLevel ?? finalLevel));
+  // Opens on the board of the comp's row: the level most games end on, level 7–8 for a reroll (comp-default-board.ts)
+  const [tab, setTab] = useState<string>(String(defaultLevelOf(comp) ?? levels[levels.length - 1].level));
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  // "Đầu game": one suggested board per level, 4 to 7, like MetaTFT's Early tab (owner 23/12/2026: "early rất tốt";
-  // it was a single level-5 board). Never on bài dị (their author's final board only). Level 7 is the real board of
-  // the "Cấp 7" tab when there is one, so the two never disagree.
-  const stageBoards = useMemo(
-    () =>
-      buildStageBoards(comp).map((b) => {
-        const real = b.level === 7 ? levels.find((l) => l.level === 7) : undefined;
-        const lineup = real ? sameCompVariants(real.variants, compNamedUnits(comp))[0] : undefined;
-        return lineup ? { ...b, units: placeVariant(comp, lineup) } : b;
-      }),
-    [comp, levels]
-  );
-  const showOpener = !comp.offbeat && stageBoards.some((b) => b.units.length >= 3);
-  // A reroll comp with no real boards at its reroll level ("Cấp 6 → 9", owner 16/12/2026: "reroll cấp 6 mà ko biết
-  // cấp 6 chơi gì ???"): a suggested board for that level, from the comp's own units (comp-stage-boards.ts)
-  const rerollLevel = rerollLevelOf(comp);
-  const rerollBoard = useMemo(
-    () => stageBoards.find((b) => b.level === rerollLevel)?.units ?? [],
-    [stageBoards, rerollLevel]
-  );
-  const showReroll =
-    !comp.offbeat && rerollLevel !== null && rerollBoard.length >= 3 && !levels.some((l) => l.level === rerollLevel);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyBoard = async (key: string, units: BoardUnit[]) => {
     if (!(await copyText(encodeRiotTeamCode(units)))) return;
@@ -113,34 +90,51 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
   };
 
-  // Only levels with boards from real games, levels 5–6 included when enough games end there (level-boards.ts).
-  // No guessed "Đầu trận" rows: those were built from the final board (13/12/2026, Định: "Cấp 5 có các tướng 4
-  // vàng ????, nếu không có thông tin thì bỏ phần này đi"); 15/12 the early tabs came back from real boards only.
-  // 16/12 the one exception: a "Đầu game · Bàn gợi ý" tab (≤3-gold unlocked units, labelled as a suggestion).
   const tabs = useMemo(
     () => [
-      ...(showOpener
-        ? [{ value: EARLY_TAB, label: tx('Early', 'Đầu game'), share: undefined as number | undefined, suggested: true }]
+      ...(early.length > 0
+        ? [
+            {
+              value: EARLY_TAB,
+              label: tx('Early', 'Đầu game'),
+              sub:
+                early.length > 1
+                  ? tx('Lv {from}–{to}', 'Cấp {from}–{to}', { from: early[0].level, to: early[early.length - 1].level })
+                  : tx('Lv {lv}', 'Cấp {lv}', { lv: early[0].level }),
+              share: undefined as number | undefined,
+              reroll: false,
+            },
+          ]
         : []),
-      ...[
-        ...(showReroll && rerollLevel !== null
-          ? [{ level: rerollLevel, value: REROLL_TAB, label: tx('Lv {lv}', 'Cấp {lv}', { lv: rerollLevel }), share: undefined as number | undefined, suggested: true }]
-          : []),
-        ...(levels.length > 0
-          ? levels.map((l) => ({ level: l.level, value: String(l.level), label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }), share: l.share as number | undefined, suggested: false }))
-          : [{ level: finalLevel, value: String(finalLevel), label: tx('Lv {lv}', 'Cấp {lv}', { lv: finalLevel }), share: undefined as number | undefined, suggested: false }]),
-      ].sort((a, b) => a.level - b.level),
+      ...levels.map((l) => ({
+        value: String(l.level),
+        label: tx('Lv {lv}', 'Cấp {lv}', { lv: l.level }),
+        sub: l.reroll
+          ? 'Reroll'
+          : l.suggested
+            ? tx('Suggestion', 'Gợi ý')
+            : l.share === undefined
+              ? ''
+              : tx('{pct}% games', '{pct}% trận', { pct: l.share < 1 ? '<1' : Math.round(l.share) }),
+        share: l.share,
+        reroll: !!l.reroll,
+      })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-    [levels, finalLevel, lang, showOpener, showReroll, rerollLevel]
+    [early, levels, lang]
   );
 
   const rows = useMemo<BoardRow[]>(() => {
     if (tab === EARLY_TAB) {
-      return stageBoards.map((b) => ({ key: `early-${b.level}`, label: tx('Lv {lv}', 'Cấp {lv}', { lv: b.level }), units: b.units }));
+      return early.map((b) => ({
+        key: `early-${b.level}`,
+        label: tx('Lv {lv}', 'Cấp {lv}', { lv: b.level }),
+        units: b.units,
+      }));
     }
-    if (tab === REROLL_TAB) return [{ key: REROLL_TAB, units: rerollBoard }];
     const level = Number(tab);
+    const suggested = levels.find((l) => l.level === level)?.suggested;
+    if (suggested) return [{ key: `lv-${level}`, units: suggested }];
     const observed = comp.levelBoards?.find((l) => l.level === level);
     if (observed && observed.variants.length > 0) {
       // A lineup swapping in 4+ units is another comp that landed in this cluster: not shown as a variant
@@ -163,8 +157,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
     // No real boards at this level: the comp's own board, never a guessed one
     return [{ key: `lv-${level}`, units: mainUnits }];
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tx() reads the active language at call time
-  }, [tab, comp, en, lang, stageBoards, rerollBoard, mainUnits]);
+  }, [tab, comp, en, lang, early, levels, mainUnits]);
 
+  const openLevel = levels.find((l) => String(l.level) === tab);
   const active = rows.find((r) => r.key === selectedKey) ?? rows[0];
 
   return (
@@ -174,8 +169,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         <div
           role="tablist"
           aria-label={tx('Stage', 'Giai đoạn')}
-          className="grid gap-1 rounded-[10px] bg-[#111318] p-1"
-          style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+          className="no-scrollbar grid gap-1 overflow-x-auto rounded-[10px] bg-[#111318] p-1"
+          // Equal tabs, each at least as wide as its text (six tabs on a phone: "Đầu game" ran into its neighbour)
+          style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(max-content, 1fr))` }}
         >
           {tabs.map((tb) => {
             const on = tb.value === tab;
@@ -209,14 +205,21 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                   />
                 )}
                 <span className="relative text-[12px] sm:text-[13px] font-semibold whitespace-nowrap">{tb.label}</span>
-                {tb.suggested && (
-                  <span className={`relative mt-1 text-[11px] whitespace-nowrap ${on ? 'text-[#D1D5DB]' : 'text-[#9CA3AF]'}`}>
-                    {tx('Suggested board', 'Bàn gợi ý')}
-                  </span>
-                )}
-                {tb.share !== undefined && (
-                  <span className={`relative mt-1 font-mono-num text-[11px] whitespace-nowrap ${on ? 'text-[#D1D5DB]' : 'text-[#9CA3AF]'}`}>
-                    {tx('{pct}% games', '{pct}% trận', { pct: tb.share < 1 ? '<1' : Math.round(tb.share) })}
+                {tb.sub && (
+                  <span
+                    className={`relative mt-1 font-mono-num text-[11px] whitespace-nowrap ${
+                      tb.reroll ? 'text-[#F5C451]' : on ? 'text-[#D1D5DB]' : 'text-[#9CA3AF]'
+                    }`}
+                  >
+                    {/* Six tabs on a phone: "35%" without "trận" */}
+                    {tb.share !== undefined && !tb.reroll && tabs.length > 5 ? (
+                      <>
+                        <span className="sm:hidden">{tb.sub.match(/<?\d+%/)?.[0] ?? tb.sub}</span>
+                        <span className="max-sm:hidden">{tb.sub}</span>
+                      </>
+                    ) : (
+                      tb.sub
+                    )}
                   </span>
                 )}
               </button>
@@ -224,14 +227,6 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           })}
         </div>
 
-        {tab === REROLL_TAB && (
-          <p className="text-[12px] leading-snug text-[#8B919C]">
-            {tx(
-              "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.",
-              'Bàn gợi ý lúc reroll: các tướng lên 3 sao của đội, thêm tướng cầm đồ và tướng rẻ trong đội cho đủ ô, giữ vị trí như bàn cuối.'
-            )}
-          </p>
-        )}
         {tab === EARLY_TAB && (
           <p className="text-[12px] leading-snug text-[#8B919C]">
             {tx(
@@ -240,9 +235,21 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
             )}
           </p>
         )}
-        {/* Early levels (5–6) are real boards of games that ended there (owner 15/12/2026: "bàn cờ thật cấp 5–7"):
-            what players had on the board at that level, not a recommended board */}
-        {Number(tab) <= 6 && comp.levelBoards?.some((l) => l.level === Number(tab)) && (
+        {openLevel?.reroll && (openLevel.suggested || openLevel.share !== undefined) && (
+          <p className="text-[12px] leading-snug text-[#8B919C]">
+            {openLevel.suggested
+              ? tx(
+                  "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.",
+                  'Bàn gợi ý lúc reroll: các tướng lên 3 sao của đội, thêm tướng cầm đồ và tướng rẻ trong đội cho đủ ô, giữ vị trí như bàn cuối.'
+                )
+              : tx('{share}% of games end at level {level}', '{share}% trận dừng ở Cấp {level}', {
+                  share: Math.round(openLevel.share ?? 0),
+                  level: openLevel.level,
+                })}
+          </p>
+        )}
+        {/* Real boards below 7 on a comp that rolls lower: the players who went out there (owner 15/12/2026) */}
+        {openLevel && !openLevel.reroll && openLevel.level <= 6 && openLevel.share !== undefined && (
           <p className="text-[12px] leading-snug text-[#8B919C]">
             {tx(
               'Real boards of games that ended at this level: what players had on board here, not a board to aim for.',

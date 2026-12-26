@@ -251,6 +251,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Reroll at level {n}": "{n} 級賭狗",
   "Early": "前期",
   "Lv {lv}": "Lv {lv}",
+  "Lv {from}–{to}": "Lv {from}–{to}",
   "Stage": "階段",
   "{pct}% of this comp’s games end at this level": "此陣容 {pct}% 的對局在此等級結束",
   "Suggested board": "建議站位",
