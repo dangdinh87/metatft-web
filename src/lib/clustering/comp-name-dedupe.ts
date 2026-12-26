@@ -13,6 +13,9 @@ import { heroFoldKey } from '../hero-comp-id';
  * appended ("Đồ Tể Viego Yasuo" / "Đồ Tể Viego Olaf"): a unit none of the same-named comps field,
  * preferring the one carrying the most items, then the highest cost. Comps whose name is already
  * unique are returned untouched, so running this twice changes nothing.
+ * A Hero Augment comp ("Lõi Anh Hùng") named like the trait comp it is built on says so instead: the two field the
+ * same units and carries, so only a bare unit set them apart, and which one changed with every rebuild (26/12/2026:
+ * "Hát Chính Renekton Sett" / "… Thresh", both itemless). The trait comp keeps the plain name.
  * Vietnamese (`name`) and English (`nameEn`, used by every other language) get the same champion.
  */
 
@@ -57,6 +60,9 @@ function dropRepeatedComps<T extends MetaComp>(comps: T[]): T[] {
   }
   return dropped.size ? comps.filter((_, i) => !dropped.has(i)) : comps;
 }
+
+/** Marks the Hero Augment comp of two same-named comps; short, the row also shows the augment's icon */
+const HERO_SUFFIX = { vi: ' (Lõi)', en: ' (Hero)' } as const;
 
 /** A unit the comp is built around: two items or more, or 3 stars */
 const builtUp = (u: BoardUnit): boolean => u.items.length >= 2 || u.stars === 3;
@@ -103,8 +109,8 @@ export function disambiguateCompNames<T extends MetaComp>(input: T[]): T[] {
   if ([...groups.values()].every((g) => g.length < 2)) return comps;
 
   const out = [...comps];
-  for (const idxs of groups.values()) {
-    if (idxs.length < 2) continue;
+  const tellApart = (idxs: number[]) => {
+    if (idxs.length < 2) return;
     idxs.forEach((i) => {
       const others = new Set(
         idxs.filter((j) => j !== i).flatMap((j) => comps[j].units.map((u) => u.champId))
@@ -121,6 +127,17 @@ export function disambiguateCompNames<T extends MetaComp>(input: T[]): T[] {
         ...(comps[i].nameEn ? { nameEn: `${comps[i].nameEn} ${ch.nameEn || ch.name}` } : {}),
       };
     });
+  };
+  for (const idxs of groups.values()) {
+    const heroes = idxs.filter((i) => heroFoldKey(comps[i]));
+    const others = idxs.filter((i) => !heroFoldKey(comps[i]));
+    tellApart(others);
+    tellApart(heroes);
+    if (!heroes.length || !others.length) continue;
+    for (const i of heroes) {
+      const { name, nameEn } = out[i];
+      out[i] = { ...out[i], name: name + HERO_SUFFIX.vi, ...(nameEn ? { nameEn: nameEn + HERO_SUFFIX.en } : {}) };
+    }
   }
   return out;
 }

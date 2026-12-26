@@ -88,6 +88,40 @@ test('a hero comp and the trait comp with the same units and carry stay two rows
   assert.equal(mergeSameLineupComps([trait, twin], rankTier).length, 1);
 });
 
+test('a hero comp named like its trait comp says so, instead of naming a bare unit (Frontman Renekton, 26/12/2026)', () => {
+  const FRONT = ['Illaoi', 'Renekton', 'RenataGlasc', 'Galio', 'Swain', 'Shyvana', 'Syndra'];
+  const both = { name: 'Hát Chính Renekton', nameEn: 'Frontman Renekton' };
+  const trait = comp('s19-frontman19-renekton19', [...FRONT, 'Sett'], 'Renekton', both);
+  const hero = comp('live-hero-renekton--frontman', [...FRONT, 'Thresh', 'Taric'], 'Renekton', { ...both, gamesSampled: 830 });
+  const names = (xs: MetaComp[]) => xs.map((c) => [c.name, c.nameEn]);
+  const want = [
+    ['Hát Chính Renekton', 'Frontman Renekton'],
+    ['Hát Chính Renekton (Lõi)', 'Frontman Renekton (Hero)'],
+  ];
+  const named = disambiguateCompNames([trait, hero]);
+  assert.deepEqual(names(named), want);
+  assert.deepEqual(names(disambiguateCompNames(named)), want, 'running it twice changes nothing');
+  // Stored rows still carrying the old names read the same
+  const stored = [
+    { ...trait, name: 'Hát Chính Renekton Sett', nameEn: 'Frontman Renekton Sett' },
+    { ...hero, name: 'Hát Chính Renekton Thresh', nameEn: 'Frontman Renekton Thresh' },
+  ];
+  assert.deepEqual(names(disambiguateCompNames(stored)), want);
+  // A hero comp whose name nobody shares keeps it
+  assert.deepEqual(names(disambiguateCompNames([hero])), [want[0]]);
+});
+
+test('two trait comps beside a hero comp of the same name are still told apart by their own units', () => {
+  const same = { name: 'Hát Chính Renekton', nameEn: 'Frontman Renekton' };
+  const a = comp('s19-a', ['Illaoi', 'Renekton', 'Sett', 'Braum', 'Galio'], 'Renekton', same);
+  const b = comp('s19-b', ['Zac', 'Renekton', 'Ashe', 'Taric', 'Syndra'], 'Renekton', same);
+  const hero = comp('live-hero-renekton', ['Illaoi', 'Renekton', 'Thresh', 'Swain', 'Jinx'], 'Renekton', same);
+  const named = disambiguateCompNames([a, b, hero]).map((c) => c.name);
+  assert.equal(new Set(named).size, 3);
+  assert.equal(named[2], 'Hát Chính Renekton (Lõi)');
+  assert.ok(named.slice(0, 2).every((n) => /^Hát Chính Renekton .+/.test(n) && !n.includes('(')), named.join(' | '));
+});
+
 test('hero comps are listed from 0.1% of boards; S / A still need 1%', () => {
   const hero = comp('live-hero-elise', IONIC, 'Elise', { pickRate: 0.23, tier: 'S' });
   const trait = comp('live-ionicspark-jinx', IONIC, 'Jinx', { pickRate: 0.23 });
