@@ -549,7 +549,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Boards by level": "레벨별 보드",
   "The comp you are playing": "플레이 중인 덱",
   "Now playing": "플레이 중",
-  "Played recently": "최근 플레이",
   "Hide this comp": "이 덱 숨기기",
   "Collapse": "접기",
   "Origins": "계열",

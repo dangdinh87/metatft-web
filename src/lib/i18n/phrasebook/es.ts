@@ -549,7 +549,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Boards by level": "Tableros por nivel",
   "The comp you are playing": "La comp que estás jugando",
   "Now playing": "Jugando ahora",
-  "Played recently": "Jugada hace poco",
   "Hide this comp": "Ocultar esta comp",
   "Collapse": "Contraer",
   "Origins": "Orígenes",

@@ -8,9 +8,8 @@ import { findCompOrMergeHome } from './comp-merge-home';
 
 const KEY = 'metatft:playing-comp';
 const HOUR = 3_600_000;
-/** A session of a few games on one comp; after that it is one they played, not the one they are playing */
-const NOW_MS = 3 * HOUR;
-const KEEP_MS = 7 * 24 * HOUR;
+/** A session of a few games on one comp. Later it is a comp they played, and the strip was in the way of picking the next */
+const KEEP_MS = 3 * HOUR;
 
 export interface PlayingComp {
   id: string;
@@ -30,8 +29,6 @@ export function parsePlayingComp(raw: string | null, now: number): PlayingComp |
   }
 }
 
-export const isPlayingNow = (p: PlayingComp, now: number): boolean => now - p.at <= NOW_MS;
-
 /** The comp in the list on screen: under its own id, inside the one it was folded into, or among the bài dị */
 export function resolvePlayingComp<T extends { id: string; mergedIds?: string[] }>(
   id: string,
@@ -43,7 +40,11 @@ export function resolvePlayingComp<T extends { id: string; mergedIds?: string[] 
 
 export function readPlayingComp(): PlayingComp | null {
   try {
-    return parsePlayingComp(window.localStorage.getItem(KEY), Date.now());
+    const raw = window.localStorage.getItem(KEY);
+    const playing = parsePlayingComp(raw, Date.now());
+    // Past its session (or broken): off the device too, as /legal#privacy says
+    if (raw && !playing) window.localStorage.removeItem(KEY);
+    return playing;
   } catch {
     return null; // storage blocked
   }

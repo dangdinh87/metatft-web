@@ -23,7 +23,7 @@ export const TRACK_EVENTS = [
   // Choncc
   'choncc_open', 'choncc_ask',
   // Account shop (Vietnamese site)
-  'shop_popup_show', 'shop_popup_close', 'shop_click_zalo', 'shop_click_telegram',
+  'shop_click_zalo', 'shop_click_telegram',
   // Community and support
   'community_zalo', 'community_discord', 'community_facebook', 'community_tiktok', 'community_youtube',
   'support_coffee', 'support_momo',

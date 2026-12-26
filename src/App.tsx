@@ -50,7 +50,7 @@ import { FaqPage } from './components/seo/HomeFaq';
 import { ContactPage } from './components/legal/ContactPage';
 import { LegalPage } from './components/legal/LegalPage';
 import { LatestArticlesStrip } from './components/articles/LatestArticlesStrip';
-import { ShopAccPopup, keepShopAccLastSeen, recordShopAccVisit } from './components/support/shop-acc-banner';
+import { keepShopAccLastSeen, recordShopAccVisit } from './components/support/shop-acc-banner';
 import type { ToolGuideKey } from './lib/seo/tool-page-guides';
 import { SiteFooter } from './components/seo/SiteFooter';
 import { preloadQuietly } from './lib/chunk-reload';
@@ -411,7 +411,7 @@ function TacticalTabFallback() {
 
 export function App() {
   const { lang, locale } = useLanguage();
-  // Counts a return to the site for the shop-acc banner (returning visitors only), whatever page opens first
+  // Counts a return to the site for the shop-acc footer card (returning visitors only), whatever page opens first
   useEffect(() => {
     recordShopAccVisit();
     return keepShopAccLastSeen();
@@ -1048,19 +1048,6 @@ export function App() {
       <ScrollToTopButton />
       <FloatingReportButton />
       <AssistantDock region={region} />
-      {/* Shop acc popup: only while browsing the tier list or a player profile */}
-      <ShopAccPopup
-        enabled={
-          !notFound &&
-          !detailRoute &&
-          !legalOpen &&
-          !faqOpen &&
-          !contactOpen &&
-          !newsRoute &&
-          !set19Open &&
-          ((activeTab === 'comps' && !offbeatOpen) || (activeTab === 'players' && !leaderboardOpen))
-        }
-      />
 
       <SiteFooter />
     </div>

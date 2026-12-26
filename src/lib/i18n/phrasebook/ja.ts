@@ -549,7 +549,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Boards by level": "レベル別の盤面",
   "The comp you are playing": "プレイ中の構成",
   "Now playing": "プレイ中",
-  "Played recently": "最近のプレイ",
   "Hide this comp": "この構成を隠す",
   "Collapse": "閉じる",
   "Origins": "オリジン",

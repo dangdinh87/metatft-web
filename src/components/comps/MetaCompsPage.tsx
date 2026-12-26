@@ -863,12 +863,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   );
   const overlayLocalized = useMemo(() => (overlayComp ? getCompText(overlayComp, lang) : null), [overlayComp, lang]);
 
-  const handleCopyRiotCode = useCallback(async (comp: MetaComp, place = 'list') => {
+  const handleCopyRiotCode = useCallback(async (comp: MetaComp) => {
     // The board the row shows
     const code = encodeRiotTeamCode(defaultBoardUnits(comp));
     // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
     if (!(await copyText(code))) return;
-    track('comp_copy_code', { place, item: comp.id });
+    track('comp_copy_code', { place: 'list', item: comp.id });
     rememberPlayingComp(comp.id);
     setCopiedCodeId(comp.id);
     window.setTimeout(() => {
@@ -1333,9 +1333,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
         loading={!hasLive && liveLoading}
         lang={lang}
         textOf={(comp) => getCompText(comp, lang)}
-        copiedId={copiedCodeId}
         sharedId={copiedShareId}
-        onCopyCode={handleCopyRiotCode}
         onShareLink={handleShareCompLink}
         onOpenInBuilder={stableOpenInBuilder}
       />

@@ -549,7 +549,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "Boards by level": "各等級棋盤",
   "The comp you are playing": "你正在玩的陣容",
   "Now playing": "正在玩",
-  "Played recently": "最近玩過",
   "Hide this comp": "隱藏這個陣容",
   "Collapse": "收合",
   "Origins": "種族",
