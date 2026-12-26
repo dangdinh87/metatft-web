@@ -102,7 +102,7 @@ export function homeMetaGuide(all: MetaComp[], patch: string, set: number): Home
       },
       {
         question: `Đội nào đang dẫn đầu Meta TFT ${patch}?`,
-        answer: `${best.name} có hạng TB tốt nhất: ${best.avgPlace.toFixed(2)}, vào Top 4 ở ${best.top4Rate.toFixed(1)}% số ván.${win !== best ? ` Nếu tính số lần về nhất thì ${win.name} dẫn đầu với ${win.winRate.toFixed(1)}%.` : ''}`,
+        answer: `${best.name} có hạng TB tốt nhất: ${best.avgPlace.toFixed(2)}, vào Top 4 ở ${best.top4Rate.toFixed(1)}% số trận.${win !== best ? ` Nếu tính số lần về nhất thì ${win.name} dẫn đầu với ${win.winRate.toFixed(1)}%.` : ''}`,
       },
       ...(easy.length
         ? [

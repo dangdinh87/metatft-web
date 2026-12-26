@@ -315,7 +315,7 @@ export const ItemDetailPage: React.FC<DetailPageCommonProps> = ({ id, region, ra
                         )
                       : tx(
                           'Not enough games of champions holding {name} yet to compare them. Check back after more ranked games.',
-                          'Chưa đủ ván có tướng cầm {name} để so sánh. Số liệu sẽ có khi có thêm ván xếp hạng.',
+                          'Chưa đủ trận có tướng cầm {name} để so sánh. Số liệu sẽ có khi có thêm trận xếp hạng.',
                           { name }
                         )}
                   </EmptyNote>

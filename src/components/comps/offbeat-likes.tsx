@@ -117,7 +117,13 @@ const BURST = Array.from({ length: 10 }, (_, i) => ({ deg: i * 36 - 90, reach: i
  * heart squashes, springs and wiggles, a crimson ring ripples out, ten hearts and sparks burst, the fill
  * flashes, the count rolls up and a "+1" floats away. Unliking only shrinks the heart back.
  */
-export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onToggle: () => void }> = ({ count, liked, onToggle }) => {
+export const OffbeatLikeButton: React.FC<{
+  count: number;
+  liked: boolean;
+  onToggle: () => void;
+  /** Phone rows: the heart alone, as wide as the copy button beside it (the count stays in the aria-label) */
+  compact?: boolean;
+}> = ({ count, liked, onToggle, compact = false }) => {
   const reduce = useReducedMotion();
   const [burst, setBurst] = useState(0);
   const [unlike, setUnlike] = useState(0);
@@ -132,7 +138,7 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
         else setBurst((b) => b + 1);
         onToggle();
       }}
-      className={`relative h-9 min-w-[68px] px-3 rounded-[6px] inline-flex items-center justify-center gap-2 cursor-pointer outline-none transition-[background-color,box-shadow,color] duration-150 focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)] active:scale-95 ${
+      className={`relative ${compact ? 'touch-hit h-8 w-9 rounded-[8px]' : 'h-9 min-w-[68px] px-3 rounded-[6px]'} inline-flex items-center justify-center gap-2 cursor-pointer outline-none transition-[background-color,box-shadow,color] duration-150 focus-visible:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.55)] active:scale-95 ${
         liked
           ? 'bg-[#3A1820] text-white shadow-[inset_0_0_0_1px_#FB7185,inset_0_-2px_0_#FB7185]'
           : 'bg-[#1F222B] text-[#E5E7EB] hover:bg-[#262A34]'
@@ -143,7 +149,7 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
         <motion.span
           key={`flash-${burst}`}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[6px] bg-[#E11D48]"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[#E11D48]"
           initial={{ opacity: 0.85 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
@@ -176,6 +182,8 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
         </motion.span>
       </span>
       {/* "Uy tín" (Định 10/12/2026): the like reads as vouching that the comp works */}
+      {!compact && (
+      <>
       <span className="relative text-[13px] font-semibold leading-4">{tx('Legit', 'Uy tín')}</span>
       {/* Count rolls: the new number slides up into place */}
       <span className="relative inline-flex h-4 overflow-hidden font-display-num text-[16px] font-semibold leading-4 tabular-nums">
@@ -191,8 +199,10 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
           </motion.span>
         </AnimatePresence>
       </span>
+      </>
+      )}
       {celebrate && (
-        <span key={`burst-${burst}`} aria-hidden="true" className="pointer-events-none absolute left-[22px] top-1/2">
+        <span key={`burst-${burst}`} aria-hidden="true" className={`pointer-events-none absolute top-1/2 ${compact ? 'left-1/2' : 'left-[22px]'}`}>
           {BURST.map(({ deg, reach, heart }) => (
             <motion.span
               key={deg}
@@ -214,7 +224,7 @@ export const OffbeatLikeButton: React.FC<{ count: number; liked: boolean; onTogg
             </motion.span>
           ))}
           <motion.span
-            className="absolute left-[34px] -translate-x-1/2 font-display-num text-[15px] font-bold text-[#FDA4AF] [-webkit-text-stroke:3px_#2A1418] [paint-order:stroke_fill]"
+            className={`absolute -translate-x-1/2 ${compact ? 'left-0' : 'left-[34px]'} font-display-num text-[15px] font-bold text-[#FDA4AF] [-webkit-text-stroke:3px_#2A1418] [paint-order:stroke_fill]`}
             initial={{ y: -8, opacity: 0, scale: 0.6 }}
             animate={{ y: -36, opacity: [0, 1, 1, 0], scale: [0.6, 1.2, 1, 1] }}
             transition={{ duration: 0.9, ease: 'easeOut' }}

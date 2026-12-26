@@ -17,10 +17,8 @@ import { EMBLEM_PLANNER_PARAMS } from '../../lib/emblem-lab/url-params';
 import { buildSitePath } from '../../lib/seo/site-routes';
 import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
 import { regionToUrlParam, type MetaComp, type StatsRegion } from '../../types/tft';
-import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { EmblemRowNote, emblemTraitMarks, emblemWearers, liftedTraits, type OpenBuilder } from './emblem-comp-row';
 import { track } from '../../lib/track';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 
 /** Rows before "Xem thêm": the first screen of a desktop list */
 const FIRST_ROWS = 6;
@@ -60,7 +58,6 @@ export const EmblemResults: React.FC<{
   const [showAll, setShowAll] = useState(false);
   // The tier list row's own state: one open comp, "copied" ticks on the code and link buttons
   const [openId, setOpenId] = useState<string | null>(null);
-  const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
   const toggle = useCallback((id: string) => setOpenId((prev) => (prev === id ? null : id)), []);
   // Stable callbacks and per-row props (below): CompLedgerRow is memoized, and a "Đã chép" tick or an opened row
@@ -69,18 +66,6 @@ export const EmblemResults: React.FC<{
     set(id);
     window.setTimeout(() => set((prev) => (prev === id ? null : prev)), COPIED_MS);
   }, []);
-  // The game code carries champions only, so the comp's own board gives the same code as the emblem board
-  const onCopyCode = useCallback(
-    (comp: MetaComp) => {
-      void copyText(encodeRiotTeamCode(comp.units)).then((ok) => {
-        if (!ok) return;
-        track('comp_copy_code', { place: 'emblem_lab', item: comp.id });
-        rememberPlayingComp(comp.id);
-        flash(setCopiedCodeId, comp.id);
-      });
-    },
-    [flash],
-  );
   // The tier list's own "Chép link" for the comp: the comps page in this locale's path, the rank kept from this page's
   // URL (App writes it there), the server always named, VN2 included (audit 10/12/2026 P2-31: opened abroad, the
   // visitor's IP default must not swap in another server's numbers)
@@ -154,14 +139,12 @@ export const EmblemResults: React.FC<{
           traitMarks={extra.traitMarks}
           note={extra.note}
           expanded={openId === row.comp.id}
-          isCodeCopied={copiedCodeId === row.comp.id}
           isShareCopied={copiedShareId === row.comp.id}
           onToggle={toggle}
-          onCopyCode={onCopyCode}
+          copyPlace="emblem_lab"
           onShareLink={onShareLink}
           isPinned={false}
           onOpenInBuilder={onOpenInBuilder}
-          region={region}
         />
       </li>
     );

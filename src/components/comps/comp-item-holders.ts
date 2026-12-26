@@ -27,7 +27,8 @@ export interface CompItemHolder {
   combos: ItemComboStat[];
   /** The lineup's own items, shown without numbers when no build has enough games. */
   guideItems: string[];
-  /** Items that can stand in for a missing one (suggestions, not stats). */
+  /** Items that can stand in for a missing one (suggestions, not stats). More than a cell shows: the panel drops
+   *  the ones it already shows as builds (swapsNotShown) and keeps 4. */
   flexItems: TftItem[];
 }
 
@@ -35,6 +36,8 @@ export interface CompItemHolder {
 export const BUILDS_PER_HOLDER = 3;
 /** A build needs this many games to be listed: a handful of games gives 1.00 avg places that mean nothing. */
 export const MIN_BUILD_GAMES = 10;
+/** 4 shown + up to 9 the cell may already show (two builds and the most held items) */
+const SWAP_CANDIDATES = 13;
 
 export function holderRoleLabel(role: CompHolderRole): string {
   switch (role) {
@@ -100,7 +103,7 @@ export function buildCompItemHolders(comp: MetaComp): CompItemHolder[] {
       role,
       combos,
       guideItems,
-      flexItems: tanky ? suggestTankAltItems(unit, 4) : suggestCarryAltItems(unit, champ, 4),
+      flexItems: tanky ? suggestTankAltItems(unit, SWAP_CANDIDATES) : suggestCarryAltItems(unit, champ, SWAP_CANDIDATES),
     });
   }
   return out;

@@ -109,7 +109,7 @@ export const PatchImpactBlock: React.FC<{ patch: string }> = ({ patch }) => {
           <p className="mt-1 text-[12px] leading-snug text-[#8B919C]">
             {tx(
               'Average place in ranked games on patch {p} against patch {q}.',
-              'Hạng trung bình trong ván xếp hạng ở bản {p} so với bản {q}.',
+              'Hạng trung bình trong trận xếp hạng ở bản {p} so với bản {q}.',
               { p: impact.patch, q: impact.prevPatch }
             )}
           </p>

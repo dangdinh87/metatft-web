@@ -8,8 +8,8 @@
  */
 import { tx } from '../i18n/tx';
 
-/** How long a copy button says "Đã chép" before it reads "Chép …" again */
-export const COPIED_MS = 1800;
+/** How long a copy button says "Đã chép" before it reads "Chép …" again (about 2 s: Primer, Chrome's copy-button guide) */
+export const COPIED_MS = 2000;
 
 export interface CopyTextOptions {
   /** Shown when the copy fails; `false` = say nothing (the caller handles it). Default: the manual-copy sheet. */

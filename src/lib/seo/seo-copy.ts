@@ -415,12 +415,12 @@ const vi: SeoCopy = {
   compPlan: {
     heading: 'Kế hoạch trận đấu',
     style: (p, d, c) => `Lối chơi ${p}, độ khó ${d.toLowerCase()}${c ? `, mức tranh tướng ${c.toLowerCase()}` : ''}.`,
-    early: 'Tướng đầu trận',
+    early: 'Tướng đầu game',
     when: 'Nên theo khi có',
     carousel: 'Mảnh đồ nên giữ',
     augments: 'Lõi Nâng Cấp nên chọn',
     contest: (r, t, a) =>
-      `Trong ${r}% số ván, sảnh có thêm người chơi cùng đội hình: lúc đó hạng trung bình ${t}, còn khi chơi một mình là ${a}.`,
+      `Trong ${r}% số trận, sảnh có thêm người chơi cùng đội hình: lúc đó hạng trung bình ${t}, còn khi chơi một mình là ${a}.`,
   },
   avgShort: (a) => `TB ${a}`,
   serverScope: (r) => (r === 'GLOBAL' ? 'toàn cầu' : `máy chủ ${r}`),

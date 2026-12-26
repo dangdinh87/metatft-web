@@ -138,10 +138,10 @@ export const ChampionItemsPanel: React.FC<{
           {noItemShare >= 60
             ? tx(
                 '{name} is mostly played for its traits: it holds no item in {p}% of games, and no item stands out on it.',
-                '{name} chủ yếu được đặt để kích tộc/hệ: {p}% ván không cầm món nào, chưa có món nào nổi bật.',
+                '{name} chủ yếu được đặt để kích tộc/hệ: {p}% số trận không cầm món nào, chưa có món nào nổi bật.',
                 { name, p: Math.round(noItemShare) }
               )
-            : tx('{name} is rarely played with items yet.', '{name} chưa được lên đồ nhiều trong các ván gần đây.', { name })}
+            : tx('{name} is rarely played with items yet.', '{name} chưa được lên đồ nhiều trong các trận gần đây.', { name })}
         </p>
       </GameSection>
     );
@@ -187,7 +187,7 @@ export const ChampionItemsPanel: React.FC<{
           title={tx('Single items', 'Từng món')}
           sub={
             noItemShare >= 60
-              ? tx('{name} holds no item in {p}% of games; when it does, these are the items.', '{name} không cầm món nào ở {p}% ván; khi có đồ thì là các món này.', {
+              ? tx('{name} holds no item in {p}% of games; when it does, these are the items.', '{name} không cầm món nào ở {p}% số trận; khi có đồ thì là các món này.', {
                   name,
                   p: Math.round(noItemShare),
                 })

@@ -130,13 +130,13 @@ export const EmblemOverview: React.FC<{
                         className="[grid-area:share] text-right font-mono-num text-[13px] text-[#E5E7EB]"
                         title={
                           pct !== null && top.globalData
-                            ? tx("on {pct}% of the comp's boards (all servers)", 'có ở {pct}% bàn của đội (số liệu toàn cầu)', { pct })
+                            ? tx("on {pct}% of the comp's boards (all servers)", 'có ở {pct}% số trận của đội (số liệu toàn cầu)', { pct })
                             : undefined
                         }
                       >
                         {pct !== null && (
                           <>
-                            <span className="sm:hidden">{tx('{pct}% of boards', '{pct}% bàn', { pct })}</span>
+                            <span className="sm:hidden">{tx('{pct}% of boards', '{pct}% trận', { pct })}</span>
                             <span className="max-sm:hidden">{pct}%</span>
                           </>
                         )}

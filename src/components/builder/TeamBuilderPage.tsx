@@ -1,4 +1,5 @@
 import { ChampionImage } from '../common/ChampionImage';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { UnitCostTag } from '../common/UnitCostTag';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ButtonSpinner } from '../primitives/loading-states';
@@ -32,7 +33,6 @@ import {
   decodeRiotTeamCode,
   deleteCompFromStorage,
   encodeBoardState,
-  encodeRiotTeamCode,
   loadSavedComps,
   saveCompToStorage,
 } from '../../utils/boardCodec';
@@ -53,7 +53,6 @@ import {
   BookmarkIcon,
   CheckIcon,
   CloseIcon,
-  CopyIcon,
   ImportIcon,
   MirrorIcon,
   PlusIcon,
@@ -111,6 +110,9 @@ const Num: React.FC<{ children: React.ReactNode; className?: string }> = ({
 type BuilderPickerMode = 'champions' | 'items';
 type BuilderItemPanelTab = 'matrix' | 'craftable' | 'emblem' | 'artifact' | 'radiant';
 
+/** The builder counts its game-code copies under its own event */
+const countBuilderCopy = () => track('builder_copy_code');
+
 export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   units,
   compTitle,
@@ -150,7 +152,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   const [showImportDrawer, setShowImportDrawer] = useState(false);
   const [importCode, setImportCode] = useState('');
   const [importError, setImportError] = useState('');
-  const [copiedToast, setCopiedToast] = useState<'link' | 'game' | null>(null);
+  const [copiedToast, setCopiedToast] = useState<'link' | null>(null);
 
   // Two-step confirms for destructive actions, plus a short undo after clearing the board.
   const [confirmClear, setConfirmClear] = useState(false);
@@ -597,18 +599,6 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     }
   };
 
-  const handleCopyRiotCode = async () => {
-    track('builder_copy_code');
-    const code = encodeRiotTeamCode(units);
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      // ignore
-    }
-    setCopiedToast('game');
-    setTimeout(() => setCopiedToast(null), 2200);
-  };
-
   const handleImportRiotCode = (e: React.FormEvent) => {
     e.preventDefault();
     const decoded = decodeRiotTeamCode(importCode);
@@ -616,7 +606,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
       setImportError(
         tx(
           'Invalid Team Planner code. Expected format: 02...TFTSet{set}, 40 characters.',
-          'Mã Team Planner không hợp lệ. Định dạng đúng: 02...TFTSet{set}, 40 ký tự.',
+          'Mã đội không hợp lệ. Mã đúng có dạng 02...TFTSet{set}, 40 ký tự.',
           { set: tftData.setNumber }
         )
       );
@@ -718,7 +708,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
           <p className="text-[12px] text-[#9CA3AF] mt-1">
             {tx(
               'Drag units onto the board, check active traits, then copy the code into the in-game Team Planner.',
-              'Kéo tướng lên bàn cờ, xem tộc/hệ kích hoạt, rồi chép mã vào Team Planner trong game.'
+              'Kéo tướng lên bàn cờ, xem tộc/hệ kích hoạt, rồi chép mã để dán vào game.'
             )}
           </p>
         </div>
@@ -785,22 +775,16 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
               </button>
             </HintTooltip>
 
-            <HintTooltip title={copiedToast === 'game' ? t('comps.action.copied') : tx('Copy game code', 'Chép mã game')}>
-              <button
-                type="button"
-                onClick={handleCopyRiotCode}
+            <HintTooltip hideOnPress title={tx('Copy game code', 'Chép mã game')}>
+              <CopyTeamCodeButton
+                variant="icon"
+                units={units}
+                place="builder"
+                onCopied={countBuilderCopy}
                 disabled={units.length === 0}
-                aria-label={tx('Copy game code', 'Chép mã game')}
                 className={iconBtn}
-              >
-                <SwapIcon id={copiedToast === 'game' ? 'done' : 'copy'}>
-                  {copiedToast === 'game' ? (
-                    <CheckIcon className="w-3.5 h-3.5" />
-                  ) : (
-                    <CopyIcon className="w-3.5 h-3.5" />
-                  )}
-                </SwapIcon>
-              </button>
+                iconClassName="w-3.5 h-3.5"
+              />
             </HintTooltip>
 
             <HintTooltip title={tx('Import game code', 'Nhập mã game')}>
@@ -911,10 +895,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 setImportCode(e.target.value);
                 setImportError('');
               }}
-              aria-label={tx('Team Planner code', 'Mã Team Planner')}
+              aria-label={tx('Team Planner code', 'Mã đội trong game')}
               placeholder={tx(
                 'Paste a Team Planner code, e.g. 02...TFTSet{setNumber}',
-                'Dán mã Team Planner từ game, dạng 02...TFTSet{setNumber}',
+                'Dán mã đội chép từ game, dạng 02...TFTSet{setNumber}',
                 { setNumber: tftData.setNumber }
               )}
               className="flex-1 h-8 rounded-[8px] bg-[#181B22] focus:border-white/55 px-3 text-[12px] font-mono-num text-[#F3F4F6] placeholder:text-[#848B98] outline-none transition-colors duration-150"
@@ -1850,12 +1834,14 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                 </div>
 
                 <div className="pt-3 flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={handleCopyRiotCode} className={ghostBtn}>
-                    {copiedToast === 'game' && <CheckIcon className="w-3.5 h-3.5" />}
-                    <span>
-                      {copiedToast === 'game' ? t('comps.action.copied') : t('builder.copyRiotCode')}
-                    </span>
-                  </button>
+                  <CopyTeamCodeButton
+                    units={units}
+                    place="builder"
+                    onCopied={countBuilderCopy}
+                    disabled={units.length === 0}
+                    className={`${ghostBtn} hover:text-white`}
+                    iconClassName="w-3.5 h-3.5"
+                  />
 
                   <button
                     type="button"

@@ -9,19 +9,15 @@ import { observedLevels } from '../comps/level-tab-stats';
 import { champById } from '../../data/gameData';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { copyText } from '../../lib/ui/copy-text';
 import type { BoardUnit, MetaComp } from '../../types/tft';
-import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { ChampPortrait } from '../common/ChampPortrait';
-import { CheckIcon, CopyIcon } from '../common/ui-icons';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { compNamedUnits, placeVariant, sortUnitsCarryFirst, traitLine } from '../comps/comp-detail-data';
 import { SectionHead } from './detail-ui';
 import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { defaultLevelOf } from '../comps/comp-default-board';
 import { buildRerollBoard, hasThinRerollBoards, rerollLevelOf } from '../comps/comp-stage-boards';
-import { track } from '../../lib/track';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 
 const CARD = 'rounded-[10px] bg-[#181B22] p-4';
 const WELL = 'rounded-[8px] bg-[#111318]';
@@ -43,7 +39,6 @@ export const CompLevelBoardsSection: React.FC<{
   // Opens on the same level as the drawer: most games end there, level 7–8 for a reroll (comp-default-board.ts)
   const mostPlayed = useMemo(() => defaultLevelOf(comp), [comp]);
   const [picked, setPicked] = useState<number | null>(null);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   // A reroll comp whose reroll level has no real boards, or a handful (Beach Pop Ashe "Cấp 6 → 8", owner 17/12/2026: "reroll lv6
   // mà ko có mốc lv6 để xem là sao ?"): a "Gợi ý" tab for that level, the same board as the drawer's
   const rerollBoard = useMemo(
@@ -89,14 +84,6 @@ export const CompLevelBoardsSection: React.FC<{
     ...levels.map((l) => ({ level: l.level, share: l.share as number | null })),
   ].sort((a, b) => a.level - b.level);
 
-  const copy = async (key: string, units: BoardUnit[]) => {
-    if (!(await copyText(encodeRiotTeamCode(units)))) return;
-    track('comp_copy_code', { place: 'comp_page_level', item: comp.id });
-    rememberPlayingComp(comp.id);
-    setCopiedKey(key);
-    window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
-  };
-
   return (
     <section className={CARD}>
       <SectionHead
@@ -104,7 +91,7 @@ export const CompLevelBoardsSection: React.FC<{
         title={tx('Boards by level', 'Đội hình theo cấp')}
         sub={tx(
           'The boards players really end on at each level, from ranked games',
-          'Bàn cờ người chơi thật sự dừng ở mỗi cấp, theo trận rank'
+          'Đội hình người chơi có trên bàn khi trận dừng ở từng cấp, theo trận rank'
         )}
       />
       <div className="mt-3 max-w-[520px]">
@@ -134,7 +121,7 @@ export const CompLevelBoardsSection: React.FC<{
               "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.",
               'Bàn gợi ý lúc reroll: các tướng lên 3 sao của đội, thêm tướng cầm đồ và tướng rẻ trong đội cho đủ ô, giữ vị trí như bàn cuối.'
             )
-          : tx('{share}% of games end at level {level}', '{share}% trận dừng ở Cấp {level}', {
+          : tx('{share}% of games end at level {level}', '{share}% số trận dừng ở cấp {level}', {
               share: Math.round(stat.share),
               level: stat.level,
             })}
@@ -144,15 +131,14 @@ export const CompLevelBoardsSection: React.FC<{
         <p className="mt-3 text-[12px] text-[#8B919C]">
           {tx(
             'No single board repeats often enough at this level to show it.',
-            'Chưa có bàn cờ nào lặp lại đủ nhiều ở cấp này để hiện.'
+            'Chưa có đội hình nào đủ phổ biến ở cấp này.'
           )}
         </p>
       ) : (
         <ul className="mt-2 grid gap-1.5 xl:grid-cols-2">
           {boards.map((b) => {
-            const copied = copiedKey === b.key;
             return (
-              <li key={b.key} className={`${WELL} p-2.5`}>
+              <li key={b.key} data-copy-scope className={`${WELL} p-2.5`}>
                 {/* Line 1: the board's avg place and share, actions on the right. Line 2: what it swaps in and
                     the traits it lights. Then the units over the full width (the stats column beside them
                     left 3 units per line on a phone). */}
@@ -160,20 +146,18 @@ export const CompLevelBoardsSection: React.FC<{
                   <span className="whitespace-nowrap font-mono-num text-[13px] font-semibold text-[#E5E7EB]">
                     {b.share === null
                       ? tx('Suggested board', 'Bàn gợi ý')
-                      : tx('{share}% games', '{share}% trận', { share: b.share < 1 ? '<1' : Math.round(b.share) })}
+                      : tx('{share}% games', '{share}% số trận', { share: b.share < 1 ? '<1' : Math.round(b.share) })}
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => void copy(b.key, b.units)}
-                      title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào Team Planner')}
-                      aria-label={tx('Copy team code', 'Chép mã đội hình')}
-                      className={`touch-hit inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] transition-colors ${
-                        copied ? 'text-[#10B981]' : 'text-[#8B919C] hover:bg-white/[0.06] hover:text-white'
-                      }`}
-                    >
-                      {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
-                    </button>
+                    <CopyTeamCodeButton
+                      variant="icon"
+                      units={b.units}
+                      name={`${en ? comp.nameEn || comp.name : comp.name} · ${tx('Lv {lv}', 'Cấp {lv}', { lv: shownLevel })}`}
+                      place="comp_page_level"
+                      compId={comp.id}
+                      title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào game')}
+                      className="touch-hit h-7 w-7 rounded-[6px] text-[#8B919C] hover:bg-white/[0.06] hover:text-white"
+                    />
                     <button
                       type="button"
                       onClick={() => onOpenInBuilder(b.units, `${comp.name} · ${tx('Lv {lv}', 'Cấp {lv}', { lv: shownLevel })}`)}

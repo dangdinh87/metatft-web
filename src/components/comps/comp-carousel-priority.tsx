@@ -1,5 +1,5 @@
 /**
- * "Ưu tiên đi chợ": the comp's carousel components in order, one inline row of icons numbered 1..n with thin
+ * "Đi chợ nên lấy": the comp's carousel components in order, one inline row of icons numbered 1..n with thin
  * chevrons between (MetaTFT's "Ưu Tiên Vòng Đi Chợ"). What each component builds into in this comp lives in
  * its hover / focus tooltip, not on the row. Order comes from `compCarouselPriority` (the items the comp's
  * holders really build), the one source every surface reads.

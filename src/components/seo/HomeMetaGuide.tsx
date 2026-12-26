@@ -30,7 +30,7 @@ const CompChip: React.FC<{ comp: MetaComp }> = ({ comp }) => {
       id={comp.id}
       className="inline-flex h-9 max-w-full items-center gap-2 rounded-[8px] bg-[#1F222B] pr-2.5 pl-1 text-[13px] font-medium text-[#F5C451] transition-colors duration-150 hover:bg-[#262A34] hover:text-[#FBD38D] cursor-pointer"
     >
-      {carry && <ChampPortrait champId={carry} size="xxs" shape="circle" />}
+      {carry && <ChampPortrait champId={carry} size="xxs" shape="circle" link={false} />}
       <span className="min-w-0 truncate">{comp.name}</span>
       <MetallicTierBadge tier={comp.tier} size="sm" tone="soft" className="shrink-0" />
     </EntityLink>

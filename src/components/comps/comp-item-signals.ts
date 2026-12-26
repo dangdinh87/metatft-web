@@ -209,14 +209,22 @@ function emblemCommonHolder(use: EmblemUse, lineup: ReadonlySet<string>): string
   return sortedEmblemHolders(use).find((holder) => lineup.has(holder.unitId) && holder.copies >= floor)?.unitId;
 }
 
-/* ---------------- Món làm hạng thay đổi ---------------- */
+/* ---------------- Đồ giúp đội về hạng cao hơn / thấp hơn ---------------- */
 
-/** The item-delta rows worth showing: enough boards, |change| ≥ 0.05 places, the 5 biggest each way. */
-export function splitItemDeltas<T extends { games: number; placeDelta: number }>(rows: readonly T[]): { lift: T[]; drag: T[] } {
-  const sized = rows.filter((r) => r.games >= ITEM_DELTA_MIN_GAMES);
+/** An item also needs this share of the comp's boards: a rarer one is a story about that game, not advice */
+const ITEM_SWING_MIN_SHARE = 0.03;
+
+/**
+ * The item-delta rows worth showing: enough boards, |change| ≥ 0.05 places, the biggest each way (6 up, 4 down).
+ * Ranked by the change shrunk toward 0 on few boards (SHRINK_GAMES), so 25 lucky boards do not lead the list.
+ */
+export function splitItemDeltas<T extends { games: number; placeDelta: number }>(rows: readonly T[], boards = 0): { lift: T[]; drag: T[] } {
+  const floor = Math.max(ITEM_DELTA_MIN_GAMES, boards * ITEM_SWING_MIN_SHARE);
+  const size = (r: T) => (Math.abs(r.placeDelta) * r.games) / (r.games + SHRINK_GAMES);
+  const sized = rows.filter((r) => r.games >= floor).sort((a, b) => size(b) - size(a));
   return {
-    lift: sized.filter((r) => r.placeDelta <= -0.05).sort((a, b) => a.placeDelta - b.placeDelta).slice(0, 5),
-    drag: sized.filter((r) => r.placeDelta >= 0.05).sort((a, b) => b.placeDelta - a.placeDelta).slice(0, 5),
+    lift: sized.filter((r) => r.placeDelta <= -0.05).slice(0, 6),
+    drag: sized.filter((r) => r.placeDelta >= 0.05).slice(0, 4),
   };
 }
 

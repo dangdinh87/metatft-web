@@ -1,6 +1,5 @@
 /**
- * "Mạnh lên khi có X" blocks (data in comp-item-signals.ts):
- *   - CompItemBoostsSection: a comp's items that lift it a tier or two (comp drawer, Trang bị tab);
+ * "Mạnh lên khi có X" blocks (data in comp-item-signals.ts; the drawer's own list is in comp-items-panel.tsx):
  *   - CompsLiftedByItem: comps an item lifts (item detail page);
  *   - CompBoostIcons: compact icons + "+1" for the hover peek card.
  * Flat fills, no borders; tiers shown as from → to, placements as gameplay numbers (no board counts).
@@ -11,10 +10,8 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { MetaComp } from '../../types/tft';
 import { EntityLink } from '../common/EntityLink';
-import { ItemIcon } from '../common/ItemIcon';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { compItemBoosts, tierAfter, type CompItemBoost } from './comp-item-signals';
-import { DrawerSectionTitle } from './comp-list-ui';
 
 const TierStep: React.FC<{ comp: MetaComp; boost: CompItemBoost }> = ({ comp, boost }) => (
   <span className="inline-flex items-center gap-1 shrink-0">
@@ -23,35 +20,6 @@ const TierStep: React.FC<{ comp: MetaComp; boost: CompItemBoost }> = ({ comp, bo
     <MetallicTierBadge tier={tierAfter(comp.tier, boost.steps)} size="sm" />
   </span>
 );
-
-export const CompItemBoostsSection: React.FC<{ comp: MetaComp; className?: string }> = ({ comp, className = '' }) => {
-  const { locName } = useLanguage();
-  const boosts = useMemo(() => compItemBoosts(comp), [comp]);
-  if (boosts.length === 0) return null;
-  return (
-    <section className={`space-y-3 ${className}`}>
-      <DrawerSectionTitle note={tx('from ranked boards', 'theo trận rank')}>{tx('Stronger with', 'Mạnh lên khi có')}</DrawerSectionTitle>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1">
-        {boosts.map((b) => {
-          const item = itemById.get(b.itemId);
-          if (!item) return null;
-          return (
-            <div key={b.itemId} className="flex items-center gap-2.5 rounded-[8px] bg-[#1F222B] px-3 py-2">
-              <ItemIcon itemId={item.apiName} size="sm" />
-              <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-medium text-[#E4E7EC] truncate">{locName(item)}</div>
-                <div className="text-[12px] text-[#8B919C]">
-                  {tx('Avg {avg} with it', 'Hạng TB {avg} khi có', { avg: b.avgPlace.toFixed(2) })}
-                </div>
-              </div>
-              <TierStep comp={comp} boost={b} />
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-};
 
 /** Item page: comps this item lifts by a tier or more, biggest lift first. */
 export const CompsLiftedByItem: React.FC<{ itemId: string; comps: readonly MetaComp[]; className?: string; title: React.ReactNode }> = ({

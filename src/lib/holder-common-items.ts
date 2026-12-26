@@ -52,3 +52,16 @@ export function shareRange(common: readonly CommonHolderItem[]): string {
   const hi = Math.max(...vals);
   return lo === hi ? `${hi}` : `${lo}–${hi}`;
 }
+
+/** Swap suggestions shown per holder */
+export const SWAPS_SHOWN = 4;
+
+/**
+ * The swaps worth showing next to a holder's items: none of the items already in its cell, at most SWAPS_SHOWN.
+ * The suggestions only knew the lineup's own items, so "Thay được" listed the very items of "Món hay cầm nhất"
+ * above it (Gragas, 27/12/2026). `shownIds` are canonical ids; the caller passes more candidates than it shows.
+ */
+export function swapsNotShown<T extends { apiName: string }>(candidates: readonly T[], shownIds: Iterable<string>): T[] {
+  const shown = new Set(shownIds);
+  return candidates.filter((it) => !shown.has(it.apiName)).slice(0, SWAPS_SHOWN);
+}

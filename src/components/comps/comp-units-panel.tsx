@@ -86,7 +86,7 @@ const StarTable: React.FC<{ rows: StarRow[] }> = ({ rows }) => {
                 <span
                   key={st}
                   className={`flex flex-col items-center leading-none rounded-[6px] py-1 ${s === best ? 'bg-white/[0.05]' : ''}`}
-                  title={tx('Avg place {avg} · {pct}% of games', 'Hạng TB {avg} · {pct}% ván', {
+                  title={tx('Avg place {avg} · {pct}% of games', 'Hạng TB {avg} · {pct}% số trận', {
                     avg: s.avgPlace.toFixed(2),
                     pct: Math.round(s.rate),
                   })}
@@ -120,8 +120,8 @@ export const CompUnitsPanel: React.FC<{ comp: MetaComp; units: BoardUnit[]; when
     <div className={`grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-6 ${className}`}>
       {hasPresence && (
         <section className="space-y-3 min-w-0">
-          <DrawerSectionTitle note={tx('share of boards with the unit', 'tỉ lệ đội hình có tướng')}>
-            {tx('Core and flex units', 'Tướng cốt lõi và linh hoạt')}
+          <DrawerSectionTitle note={tx('share of games with the unit · ▲ the comp places better with it, ▼ worse', '% số trận có tướng đó · ▲ có tướng thì đội về hạng cao hơn, ▼ thấp hơn')}>
+            {tx('Core and flex units', 'Tướng trong đội')}
           </DrawerSectionTitle>
           <UnitPresenceBlock comp={comp} />
         </section>
@@ -129,7 +129,7 @@ export const CompUnitsPanel: React.FC<{ comp: MetaComp; units: BoardUnit[]; when
       <div className="space-y-6 min-w-0">
         {starRows.length > 0 && (
           <section className="space-y-2.5">
-            <DrawerSectionTitle note={tx('avg place · share of games', 'hạng TB · tỉ lệ ván')}>
+            <DrawerSectionTitle note={tx('avg place · share of games', 'số trên: hạng TB của đội · số dưới: % số trận')}>
               {tx('How many stars', 'Nên lên mấy sao')}
             </DrawerSectionTitle>
             <StarTable rows={starRows} />

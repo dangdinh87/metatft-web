@@ -40,10 +40,11 @@ import type {
 } from '../../types/tft';
 import { regionToUrlParam } from '../../types/tft';
 import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
-import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { FILTER_ACTIVE_TRIGGER } from '../primitives/filter-trigger-style';
 import { ChampPortrait } from '../common/ChampPortrait';
+import { EntityLink } from '../common/EntityLink';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { CompDetailTabs } from './comp-detail-tabs';
 import { byTop4Rate, byWinRate, headlinePool } from './comp-headline-picks';
 import { OffbeatNote } from './offbeat-comp-note';
@@ -68,7 +69,6 @@ import {
   CheckIcon,
   ChevronIcon,
   CloseIcon,
-  CopyIcon,
   FilterIcon,
   LinkIcon,
   PinIcon,
@@ -105,7 +105,6 @@ import { compHits } from './comp-query-index';
 import { CompSearchNote, SearchMatchChips, useNeedsLabel } from './comp-search-note';
 import { useCompSearch } from './use-comp-search';
 import { PlayingCompStrip } from './playing-comp-strip';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { scrollBehavior } from '../../lib/ui/scroll-behavior';
@@ -329,7 +328,15 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   const [expandedId, setExpandedId] = useState<string | null>(() =>
     overlay ? null : getInitialExpandedCompId()
   );
-  const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
+  // /comps and /bai-di are this one component with another `view`: what was open on the page you left must not follow
+  // you (its rows are not on the new page, so every row there stayed dimmed; owner 27/12/2026: "qua bài dị vẫn bị làm
+  // mờ, cần reset"). Set while rendering, so the new page never paints one dimmed frame.
+  const [openView, setOpenView] = useState(view);
+  if (openView !== view) {
+    setOpenView(view);
+    // The URL already belongs to the new page: its ?comp= when Back returns to an open row, else nothing
+    setExpandedId(getInitialExpandedCompId());
+  }
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
   // Pinned comps stay at the top of the list; kept in localStorage so they survive reloads
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
@@ -863,19 +870,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   );
   const overlayLocalized = useMemo(() => (overlayComp ? getCompText(overlayComp, lang) : null), [overlayComp, lang]);
 
-  const handleCopyRiotCode = useCallback(async (comp: MetaComp) => {
-    // The board the row shows
-    const code = encodeRiotTeamCode(defaultBoardUnits(comp));
-    // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
-    if (!(await copyText(code))) return;
-    track('comp_copy_code', { place: 'list', item: comp.id });
-    rememberPlayingComp(comp.id);
-    setCopiedCodeId(comp.id);
-    window.setTimeout(() => {
-      setCopiedCodeId((prev) => (prev === comp.id ? null : prev));
-    }, 1800);
-  }, []);
-
   const handleShareCompLink = useCallback(
     async (comp: MetaComp) => {
       if (typeof window === 'undefined') return;
@@ -915,7 +909,6 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
   }, []);
 
 
-  const hasAnyExpanded = expandedId !== null;
   // Tier-list rows dim while a comp is open, unless that comp is a tier-list comp the filters hide now
   // (then nothing on screen is open and the whole list would just look faded)
   const listHasOpen =
@@ -1039,9 +1032,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 lang={lang}
                 localized={overlayLocalized}
                 originRect={overlay?.rect ?? null}
-                isCodeCopied={copiedCodeId === overlayComp.id}
                 isShareCopied={copiedShareId === overlayComp.id}
-                onCopyCode={handleCopyRiotCode}
                 onShareLink={handleShareCompLink}
                 onOpenInBuilder={(units, title) => {
                   setOverlay(null);
@@ -1065,8 +1056,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             </h1>
             <p className="mt-1 text-[13px] text-[#9CA3AF]">
               {tx(
-                'Odd builds from the Chinese server, kept outside the tier list, with our guide videos.',
-                'Giáo án lạ của pháp sư Trung Hoa, nằm ngoài bảng xếp bậc, kèm video hướng dẫn.'
+                'Odd builds kept outside the tier list, with our guide videos.',
+                'Giáo án lạ, nằm ngoài bảng xếp bậc, kèm video hướng dẫn.'
               )}
             </p>
           </div>
@@ -1104,7 +1095,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             {tx('No offbeat comps for this patch yet.', 'Bản này chưa có bài dị nào.')}
           </p>
         ) : (
-          <div data-has-open={hasAnyExpanded} className="comp-rows group/list flex flex-col gap-1">
+          <div data-has-open={sortedOffbeat.some((c) => c.id === expandedId)} className="comp-rows group/list flex flex-col gap-1">
             <CompSearchNote needs={offbeatSearch.needs} partial={offbeatSearch.answer.partial} leftOut={offbeatSearch.parsed.unknown.length > 0} />
             <ProgressiveRows
               items={sortedOffbeat}
@@ -1117,16 +1108,12 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 lang={lang}
                 expanded={expandedId === comp.id}
                 searchMatch={offbeatSearch.answer.matches.get(comp.id)}
-                isCodeCopied={copiedCodeId === comp.id}
                 isShareCopied={copiedShareId === comp.id}
                 onToggle={toggleExpand}
-                onCopyCode={handleCopyRiotCode}
                 onShareLink={handleShareCompLink}
                 isPinned={false}
                 onTogglePin={togglePin}
                 onOpenInBuilder={stableOpenInBuilder}
-                region={region}
-                rankFilter={rankFilter}
                 like={{ count: likes.countOf(comp.id), liked: likes.likedOf(comp.id), onToggle: () => likes.toggle(comp.id) }}
               />
               )}
@@ -1716,10 +1703,8 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                   itemFit={deferredItemPicks.length > 0 ? itemFitById.get(comp.id) : undefined}
                   searchMatch={searchMatches.get(comp.id)}
                   expanded={expandedId === comp.id}
-                  isCodeCopied={copiedCodeId === comp.id}
                   isShareCopied={copiedShareId === comp.id}
                   onToggle={toggleExpand}
-                  onCopyCode={handleCopyRiotCode}
                   onShareLink={handleShareCompLink}
                   isPinned={pinnedIds.includes(comp.id)}
                   onTogglePin={togglePin}
@@ -1758,7 +1743,7 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
             <span className="block truncate text-[12px] text-[#8B919C]">
               {offbeatFound > 0
                 ? tx('With {names}', 'Có {names}', { names: needsLabel(compSearch.needs) })
-                : tx('Odd builds from the Chinese server, with our guide videos.', 'Giáo án lạ của pháp sư Trung Hoa, kèm video hướng dẫn.')}
+                : tx('Odd builds, with our guide videos.', 'Giáo án lạ, kèm video hướng dẫn.')}
             </span>
           </span>
           <span className="shrink-0 text-[13px] font-semibold text-[#C9CDD4] group-hover:text-white">{tx('View', 'Xem')} →</span>
@@ -1792,10 +1777,8 @@ interface CompLedgerRowProps {
   /** Picked traits this comp plays: their crests go first and get the activation mark. */
   matchedTraits?: readonly string[];
   expanded: boolean;
-  isCodeCopied: boolean;
   isShareCopied: boolean;
   onToggle: (id: string) => void;
-  onCopyCode: (comp: MetaComp) => void;
   onShareLink: (comp: MetaComp) => void;
   isPinned: boolean;
   /** Absent: no pin button (Emblem Lab lists comps it does not pin) */
@@ -1810,9 +1793,8 @@ interface CompLedgerRowProps {
   note?: React.ReactNode;
   /** Emblem Lab: traits a worn emblem adds to → that emblem's icon on the crest's corner */
   traitMarks?: ReadonlyMap<string, { icon: string; name: string }>;
-  /** Region / rank of the page: a bài dị row looks up its signature stats with them */
-  region?: StatsRegion;
-  rankFilter?: string;
+  /** Which list the row is in, for the "Chép mã game" count (default: the tier list) */
+  copyPlace?: string;
   /** Bài dị on /bai-di: the like button leads the row's actions */
   like?: { count: number; liked: boolean; onToggle: () => void };
   /**
@@ -1849,16 +1831,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   searchMatch,
   matchedTraits,
   expanded: isOpen,
-  isCodeCopied,
   isShareCopied,
   onToggle,
-  onCopyCode,
   onShareLink,
   isPinned,
   onTogglePin,
   onOpenInBuilder,
-  region = 'GLOBAL',
-  rankFilter = 'AUTO',
+  copyPlace = 'list',
   like,
   lineup,
   wearers,
@@ -1942,6 +1921,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     'touch-hit w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
   const squareIdle = 'text-[#8B919C] hover:bg-white/[0.06] hover:text-white';
 
+  // The board the row shows. A comp built on the spot (Emblem Lab) has no page to come back to: not remembered
+  const copyProps = {
+    units: headerUnits,
+    name: localized.name,
+    place: copyPlace,
+    compId: comp.id,
+    remember: !generated,
+  };
+
   return (
     <article
       id={`comp-row-${comp.id}`}
@@ -1986,6 +1974,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           buttons, so it is not itself a role=button (that flattened them for screen readers); keyboard
           users toggle with the chevron button, which carries aria-expanded / aria-controls. */}
       <div
+        data-copy-scope
         onClick={generated ? undefined : () => onToggle(comp.id)}
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
         className={`relative isolate py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} ${generated ? '' : 'cursor-pointer'}`}
@@ -2025,7 +2014,19 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   {/* One line, never wrapped (owner 23/12/2026: "ko được xuống dòng mà"): a name too long for the column ends
                       in "…", the tier arrow stays right after it */}
                   <h2 className="flex min-w-0 items-center text-[14px] font-semibold text-[#F3F4F6] leading-snug">
-                    <span className="min-w-0 truncate" title={localized.name}>{localized.name}</span>
+                    {/* The name opens the comp's page (owner 27/12/2026); the rest of the row still opens the drawer. A
+                        bài dị has no page: its name opens the row like everything else */}
+                    {offbeat ? (
+                      <span className="min-w-0 truncate" title={localized.name}>{localized.name}</span>
+                    ) : (
+                      <EntityLink
+                        kind="comp"
+                        id={comp.id}
+                        className="min-w-0 truncate underline-offset-4 decoration-[#F3F4F6]/40 hover:text-white hover:underline focus-visible:underline outline-none"
+                      >
+                        {localized.name}
+                      </EntityLink>
+                    )}
                     {comp.tierMove && (
                       <span className="shrink-0 flex items-center">
                         <TierMoveIcon move={comp.tierMove} />
@@ -2068,7 +2069,8 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               )}
             />
             <TraitHoneycomb
-              className="mt-1 sm:hidden"
+              // Bài dị: two buttons beside the name, so the crests start below them instead of under the heart
+              className={`${like ? 'mt-3' : 'mt-1'} sm:hidden`}
               singleLine={phoneCrests}
               items={activeSynergies.map((syn, i) => (
                 <TraitMatchMark
@@ -2112,17 +2114,11 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
           {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;
               owner 14/12/2026: "sao mất hết copy") */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onCopyCode(comp);
-            }}
-            aria-label={tx('Copy Team Planner code', 'Chép mã đội hình để dán vào game')}
-            className={`sm:hidden self-start -mr-1 ${squareBtn} ${isCodeCopied ? 'text-[#10B981]' : squareIdle}`}
-          >
-            {isCodeCopied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5 self-start sm:hidden" onClick={(e) => e.stopPropagation()}>
+            {/* Bài dị: the heart, without its count (owner 27/12/2026: "mobile cần show tym, ko show số liệu vì khá ít") */}
+            {like && <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} compact />}
+            <CopyTeamCodeButton {...copyProps} variant="icon" className="touch-hit h-8 w-9 rounded-[8px] bg-[#2A2F3A] text-[#E5E7EB]" />
+          </div>
         </div>
 
         {/* Phones: the whole lineup on one line of 30px portraits (stars and items kept, names in the open row and
@@ -2253,7 +2249,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 k: tx('Win', 'Top 1'),
                 v: observed ? `${comp.winRate.toFixed(1)}%` : '—',
                 hint: tx('Win rate', 'Tỉ lệ về nhất'),
-                why: tx('Share of games this comp finishes first.', 'Phần trăm số ván đội này về nhất.'),
+                why: tx('Share of games this comp finishes first.', 'Phần trăm số trận đội này về nhất.'),
               },
               {
                 k: 'Top 4',
@@ -2261,7 +2257,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 hint: tx('Top 4 rate', 'Tỉ lệ Top 4'),
                 why: tx(
                   'Share of games this comp finishes in the top 4, the places that gain rank points.',
-                  'Phần trăm số ván đội này lọt Top 4, tức là được cộng điểm rank.'
+                  'Phần trăm số trận đội này lọt Top 4, tức là được cộng điểm rank.'
                 ),
               },
             ].map((m) => (
@@ -2284,29 +2280,26 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
 
           {/* Phones: the buttons show once the row is open (a tap on the row opens it), not on every closed row */}
-          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${like ? '' : COMP_ACTIONS_W} ${expanded ? '' : 'max-sm:hidden'}`} onClick={(e) => e.stopPropagation()}>
+          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto xl:flex-wrap xl:gap-y-1.5 ${like ? 'xl:w-[196px]' : COMP_ACTIONS_W} ${expanded ? '' : 'max-sm:hidden'}`} onClick={(e) => e.stopPropagation()}>
+            {/* The action players come for: the one filled, labelled button of the row, on its own line over the quiet
+                ones on xl. Phones have it beside the name. The span carries the width: HintTooltip's wrapper is inline */}
+            <span className="max-sm:hidden xl:w-full xl:[&_button]:w-full xl:[&>span]:w-full">
+            <HintTooltip
+              hideOnPress
+              label={tx('Copy game code', 'Chép mã game')}
+              description={tx(
+                'In TFT, open Team Planner and paste the code to load this comp.',
+                'Mở game, vào Chuẩn Bị Đội Hình rồi bấm Dán Đội.'
+              )}
+            >
+              <CopyTeamCodeButton {...copyProps} />
+            </HintTooltip>
+            </span>
             {like && (
-              <span className="mr-1.5">
+              <span className="mr-1.5 max-sm:hidden">
                 <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} />
               </span>
             )}
-            {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
-            <HintTooltip
-              label={isCodeCopied ? tx('Code copied', 'Đã chép mã') : tx('Copy game code', 'Chép mã game')}
-              description={tx(
-                'In TFT, open Team Planner and paste the code to load this comp.',
-                'Trong game, mở Team Planner và dán mã để nạp đội hình này.'
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => onCopyCode(comp)}
-                aria-label={tx('Copy Team Planner code', 'Chép mã đội hình để dán vào game')}
-                className={`${squareBtn} ${isCodeCopied ? 'text-[#10B981]' : squareIdle}`}
-              >
-                {isCodeCopied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
-              </button>
-            </HintTooltip>
             {/* Phones: link and pin are hidden so the stats and buttons share one line (the open row has "Chép link") */}
             {/* A generated comp has no page to link to and no drawer to open */}
             {!generated && (
@@ -2334,9 +2327,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 aria-pressed={isPinned}
                 onClick={() => onTogglePin(comp.id)}
                 aria-label={isPinned ? tx('Unpin', 'Bỏ ghim') : tx('Pin to top', 'Ghim lên đầu')}
-                className={`${squareBtn} ${isPinned ? 'text-[#F5A623] hover:bg-white/[0.06]' : squareIdle}`}
+                className={`${squareBtn} ${isPinned ? 'bg-[#F5A623]/[0.14] text-[#F5A623] hover:bg-[#F5A623]/[0.22]' : squareIdle}`}
               >
-                <PinIcon className="w-4 h-4" filled={isPinned} />
+                <PinIcon className={`w-[18px] h-[18px] ${isPinned ? 'pin-drop' : ''}`} filled={isPinned} />
               </button>
             </HintTooltip>
             )}
@@ -2360,7 +2353,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           </div>
         </div>
         {/* Bài dị: one description line across the row, under the lineup */}
-        {offbeat && <OffbeatNote comp={comp} region={region} rankFilter={rankFilter} className="col-span-full" />}
+        {offbeat && <OffbeatNote comp={comp} className="col-span-full" />}
         {/* Emblem Lab: who wears the picked emblems, under the lineup (its buttons must not toggle the row) */}
         {note && (
           <div className="col-span-full min-w-0 cursor-default" onClick={(e) => e.stopPropagation()}>

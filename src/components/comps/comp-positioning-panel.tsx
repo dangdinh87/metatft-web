@@ -3,7 +3,7 @@
  *  - left: the boards to pick from, one clickable row each (label, what it is for, a strip of its units), the
  *    viewed one filled; under them the level-9 add-ons. No written "Lưu ý xếp vị trí": it was one of 4 canned
  *    sentences chosen by the carry's range, not drawn from any board (dropped 08/12, Định);
- *  - right: the big hex board with "Lật góc" on its corner and one compact line of the active traits under it.
+ *  - right: the big hex board with "Đổi góc" on its corner and one compact line of the active traits under it.
  * Replaces: a two-button phase toggle, a 2-column trait list taller than the board, a separate "Khung đầu
  * trận" block (that IS the early board) and a collapsed tip.
  */
@@ -55,8 +55,8 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
   const options: { key: BoardPhase; title: string; sub: string; units: BoardUnit[] }[] = [
     {
       key: 'early',
-      title: tx('Early game · Stage 2–3', 'Đầu trận · Stage 2–3'),
-      sub: tx('Keep HP, park the carry items here', 'Giữ máu, tướng tạm cầm đồ cho chủ lực'),
+      title: tx('Early game · Stage 2–3', 'Đầu game · vòng 2–3'),
+      sub: tx('Keep HP, park the carry items here', 'Để giữ máu, tướng tạm cầm đồ giùm chủ lực'),
       units: earlyUnits,
     },
     {
@@ -104,7 +104,7 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
 
         {lv9CapUnits.length > 0 && (
           <section className="space-y-2">
-            <DrawerSectionTitle note={tx('seen on real high-level boards', 'từ bàn cấp cao thật')}>
+            <DrawerSectionTitle note={tx('seen on real high-level boards', 'theo các trận lên cấp cao hơn')}>
               {tx('Add when you level up', 'Thêm khi lên cấp')}
             </DrawerSectionTitle>
             <div className="flex flex-wrap gap-2">
@@ -129,7 +129,7 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
       <div className="space-y-2.5 min-w-0">
         <div className="flex items-center justify-between gap-2">
           <DrawerSectionTitle>
-            {phase === 'early' ? tx('Early game board', 'Bàn đầu trận') : tx('Final board', 'Bàn đội hình cuối')}
+            {phase === 'early' ? tx('Early game board', 'Bàn đầu game') : tx('Final board', 'Bàn cuối game')}
           </DrawerSectionTitle>
           <button
             type="button"
@@ -141,7 +141,7 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
             }`}
           >
             <MirrorIcon className="w-3.5 h-3.5 shrink-0" />
-            {tx('Mirror', 'Lật góc')}
+            {tx('Mirror', 'Đổi góc')}
           </button>
         </div>
         <div className="bg-[#111318] rounded-[10px] p-2.5 overflow-x-auto flex justify-center">
@@ -158,7 +158,7 @@ export const CompPositioningPanel: React.FC<CompPositioningPanelProps> = ({
           <p className="text-[12px] text-[#8B919C]">
             {tx(
               'The item icons sit on the unit that holds the carry items until the carry arrives.',
-              'Tướng có đồ là người cầm tạm đồ của chủ lực, tới khi có chủ lực thì chuyển sang.'
+              'Tướng đang cầm đồ chỉ giữ tạm: có chủ lực rồi thì chuyển đồ sang.'
             )}
           </p>
         )}

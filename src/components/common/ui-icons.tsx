@@ -44,8 +44,6 @@ import { LinkRoundIcon as LinkRoundLine } from '@solar-icons/react/line-duotone/
 import { MagnifierIcon as MagnifierLine } from '@solar-icons/react/line-duotone/magnifier';
 import { NotebookMinimalisticIcon as NotebookBold } from '@solar-icons/react/bold-duotone/notebook-minimalistic';
 import { PenNewSquareIcon as PenNewSquareBold } from '@solar-icons/react/bold-duotone/pen-new-square';
-import { PinIcon as PinBold } from '@solar-icons/react/bold-duotone/pin';
-import { PinIcon as PinLine } from '@solar-icons/react/line-duotone/pin';
 import { QrCodeIcon as QrCodeBold } from '@solar-icons/react/bold-duotone/qr-code';
 import { RefreshIcon as RefreshBold } from '@solar-icons/react/bold-duotone/refresh';
 import { RefreshIcon as RefreshLine } from '@solar-icons/react/line-duotone/refresh';
@@ -106,7 +104,17 @@ export const DownloadIcon = line(DownloadLine, 'DownloadIcon');
 export const ImportIcon = line(ImportLine, 'ImportIcon');
 export const CodeIcon = line(CodeLine, 'CodeIcon');
 export const QrCodeIcon = bold(QrCodeBold, 'QrCodeIcon');
-export const PinIcon = toggle(line(PinLine, 'PinOutline'), bold(PinBold, 'PinSolid'), 'PinIcon');
+/**
+ * Upright thumbtack, drawn here (owner 27/12/2026 on Solar's slanted one: "style pin quá xấu"): cap, body, collar and
+ * needle stay readable at 18px. Off: outline. On: solid, same shape, so the toggle does not jump.
+ */
+export const PinIcon: FC<UiIconProps & { filled?: boolean }> = ({ filled = false, className = DEFAULT_SIZE, ...rest }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...rest}>
+    <path d="M8.5 3.5h7l-.8 6.1 2.6 2.7c.5.5.7 1 .7 1.7v.5H6v-.5c0-.7.2-1.2.7-1.7l2.6-2.7z" fill={filled ? 'currentColor' : 'none'} />
+    <path d="M12 14.5v6" />
+  </svg>
+);
+PinIcon.displayName = 'PinIcon';
 export const BookmarkIcon = toggle(line(BookmarkLine, 'BookmarkOutline'), bold(BookmarkBold, 'BookmarkSolid'), 'BookmarkIcon');
 export const TrashIcon = bold(TrashBold, 'TrashIcon');
 

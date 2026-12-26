@@ -3,6 +3,7 @@ import { compCoachingLines } from '../comps/comp-coaching-lines';
 import { createPortal } from 'react-dom';
 import { copyText } from '../../lib/ui/copy-text';
 import { ChampionImage } from '../common/ChampionImage';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { useTrackLiveLoad } from './detail-live-loading';
 import { COMP_COACHING_EN, HIDDEN_COMP_IDS, META_COMPS, withCuratedDefinition } from '../../data/metaComps';
 import {
@@ -18,7 +19,7 @@ import {
   type MetaComp,
 } from '../../types/tft';
 import { buildOgImageUrl, fetchMetaComps, retryWhenOnline } from '../../utils/apiClient';
-import { encodeBoardState, encodeRiotTeamCode } from '../../utils/boardCodec';
+import { encodeBoardState } from '../../utils/boardCodec';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { HexBoard } from '../common/HexBoard';
@@ -54,7 +55,6 @@ import { loadCompEmblemUse } from '../comps/comp-emblem-use-loader';
 import { EmblemPoolContext, emblemLabPool } from '../comps/emblem-pool';
 import { buildCarouselPlan, buildCompItemHolders } from '../comps/comp-item-holders';
 import { track } from '../../lib/track';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 
 type BoardStageTab = 'stage2' | 'stage3' | 'final';
 
@@ -294,7 +294,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   const [liveReload, setLiveReload] = useState(0);
   const [stageTab, setStageTab] = useState<BoardStageTab>('final');
   const [mirrored, setMirrored] = useState(false);
-  const [codeCopied, setCodeCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -340,16 +339,6 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
   useEffect(() => (liveFailed ? retryWhenOnline(retryLive) : undefined), [liveFailed, retryLive]);
 
   const comp = useMemo(() => findCompOrMergeHome(comps, id), [comps, id]);
-
-  const handleCopyRiotCode = useCallback(async () => {
-    if (!comp) return;
-    // Say "copied" only when it really is (blocked clipboard in webviews / plain HTTP)
-    if (!(await copyText(encodeRiotTeamCode(defaultBoardUnits(comp))))) return;
-    track('comp_copy_code', { place: 'comp_page', item: comp.id });
-    rememberPlayingComp(comp.id);
-    setCodeCopied(true);
-    window.setTimeout(() => setCodeCopied(false), 2000);
-  }, [comp]);
 
   const handleCopyShareUrl = useCallback(async () => {
     if (!comp || typeof window === 'undefined') return;
@@ -545,21 +534,21 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <HintTooltip
+          <HintTooltip hideOnPress
             title={tx('Copy game code', 'Chép mã game')}
             text={tx(
               'In TFT, open Team Planner and paste the code to load this comp.',
-              'Trong game, mở Team Planner và dán mã để nạp đội hình này.'
+              'Mở game, vào Chuẩn Bị Đội Hình rồi bấm Dán Đội.'
             )}
           >
-            <button type="button" onClick={handleCopyRiotCode} className={BTN}>
-              {codeCopied ? (
-                <CheckIcon className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
-              ) : (
-                <CopyIcon className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
-              )}
-              <span>{codeCopied ? t('comps.action.copied') : tx('Copy game code', 'Chép mã game')}</span>
-            </button>
+            <CopyTeamCodeButton
+              units={defaultBoardUnits(comp)}
+              name={localized.name}
+              place="comp_page"
+              compId={comp.id}
+              className={`${BTN} hover:text-white`}
+              iconClassName="h-3.5 w-3.5"
+            />
           </HintTooltip>
           <button type="button" onClick={() => setShareOpen(true)} className={BTN}>
             {tx('Share', 'Chia sẻ')}
@@ -741,7 +730,7 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                     onClick={() => setMirrored((v) => !v)}
                     className={`${TOGGLE_BASE} ${mirrored ? TOGGLE_ON : TOGGLE_OFF}`}
                   >
-                    {tx('Mirror', 'Lật góc')}
+                    {tx('Mirror', 'Đổi góc')}
                   </button>
                 </div>
               </div>
@@ -835,11 +824,11 @@ export const CompDetailPage: React.FC<DetailPageCommonProps> = ({
                           comp && getLevelSteps(comp).some((s) => s.fromData)
                             ? tx(
                                 'Levels, gold and HP follow the usual plan for this playstyle, not this comp\'s own games. Only the step marked "Most ranked games of this comp end at this level" is counted from real games.',
-                                'Mốc cấp, vàng và máu theo lộ trình chung của lối chơi này, không đo từ ván của riêng đội. Chỉ ô ghi "Đa số trận rank của đội hình kết thúc ở cấp này" là đếm từ trận thật.'
+                                'Mốc cấp, vàng và máu theo lộ trình chung của lối chơi này, không đo từ trận của riêng đội. Chỉ ô ghi "Đa số trận rank của đội hình kết thúc ở cấp này" là đếm từ trận thật.'
                               )
                             : tx(
                                 'Levels, gold and HP follow the usual plan for this playstyle, not this comp\'s own games.',
-                                'Mốc cấp, vàng và máu theo lộ trình chung của lối chơi này, không đo từ ván của riêng đội.'
+                                'Mốc cấp, vàng và máu theo lộ trình chung của lối chơi này, không đo từ trận của riêng đội.'
                               )
                         }
                       />

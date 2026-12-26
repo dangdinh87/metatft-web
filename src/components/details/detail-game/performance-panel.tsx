@@ -153,8 +153,8 @@ export const DetailPerformancePanel: React.FC<{ row: EntityStatRow | null; regio
           label={tx('Pick', 'TL chọn')}
           value={row && hasPick ? percent(row.pickRate) : '—'}
           color={hasPick ? '#F3F4F6' : '#848B98'}
-          // The raw count only when it is large: '378 ván' under a rare trait reads as too little data (owner 16/12)
-          sub={row && row.games >= SHOWN_GAMES_MIN ? tx('{n} games', '{n} ván', { n: row.games.toLocaleString('vi-VN') }) : null}
+          // The raw count only when it is large: '378 trận' under a rare trait reads as too little data (owner 16/12)
+          sub={row && row.games >= SHOWN_GAMES_MIN ? tx('{n} games', '{n} trận', { n: row.games.toLocaleString('vi-VN') }) : null}
         />
       </div>
 

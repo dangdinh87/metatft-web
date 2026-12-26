@@ -85,6 +85,7 @@ Use these instead of raw elements. All live in `src/components/primitives/`.
 - `TftSegmented`: 2 to 7 mutually exclusive options. The active pill slides with a shared `layoutId`.
 - `PlaceDelta`: placement delta. Up caret for better (negative), down caret for worse. Inherits color from its parent. Never print "Δ" next to a number.
 - `RankCrest` (Navbar.tsx): official TFT ranked crests from `public/icons/ranks/` (iron … challenger).
+- `CopyTeamCodeButton` (`common/copy-team-code-button.tsx`): the ONLY button that copies a team code to the clipboard, on every page. It is the most used action of the site, so it carries the one showpiece of motion: portraits of the nearest `[data-copy-scope]` fly into the button (420ms, 26ms apart, at most 10), a green fill wipes across it, the tick draws itself, and `copied-team-toast.tsx` names the comp and says what to do in the game. Success shows only after the clipboard really has the code; a blocked clipboard opens the manual sheet instead. A second press restarts it, never disables it. Reduced motion: colour and fades only. Do not add a second copy button or another toast.
 - `TacticalStateView`: empty/error state. One line, optional hint, optional reset button. No illustration, no card.
 - `detail-ui.tsx`: `SECTION`, `SECTION_FLUSH`, `Panel`, `SectionHead`, `Stat`, `StatBlock`, `EstimatedTag` (dotted-underline muted text, not a pill), `PlaceBars`, `Games` for detail pages.
 - `ChampPortrait`: reserves the 12px star row only when `stars` is passed (board lineups). Picker grids and rosters omit it. Pass `onClick` when the tile selects something, or it opens the champion page.
@@ -95,10 +96,13 @@ Use these instead of raw elements. All live in `src/components/primitives/`.
 ## Comp table
 
 - All comps sit in one bordered container, rows split by hairlines. One header row names the columns; the stat headers (TB, TL chọn, Hạng 1, Top 4) sort the list. Rows never repeat these labels on desktop.
-- Collapsed row: about 90px. Solid `xl` tier tile (user decision: tier is the most important signal, so no `soft`/tinted tone and no outline here), white name, trait crests with counts, playstyle and gold cost on the left. Core units, a hairline, then flex units in the middle. Four right-aligned KPIs and three borderless 32px icon buttons on the right.
+- Collapsed row: about 90px. Solid `xl` tier tile (user decision: tier is the most important signal, so no `soft`/tinted tone and no outline here), white name, trait crests with counts, playstyle and gold cost on the left. Core units, a hairline, then flex units in the middle. Four right-aligned KPIs and the action cluster on the right: "Chép mã game" filled and labelled on its own line, the quiet 32px icon buttons (link, pin, open) under it.
+- The comp's NAME links to `/comps/<id>`; the rest of the row opens the drawer. A bài dị has no page, so its name opens the row (owner 27/12/2026).
+- Pin: an upright pushpin, outline at rest; pinned = solid amber on a 14% amber tile. No tilt, no glow.
+- `/bai-di` shows no stats on a row (too few games to mean anything), only the like count on wider screens. Phones: the heart without its number beside the copy button, and every video link the comp has. `/` and `/bai-di` never share an open row: `expandedId` resets with the view and `?comp=` is dropped, or the other page comes up dimmed.
 - The carry's splash sits behind the right side at 13% opacity, masked to transparent on the left.
 - The open comp gets a lighter surface (`#20242D`) and a full 1px amber ring (rounded 10px) that fades in; the other comps dim to 40% (hover restores).
-- Units sit in two labeled groups, "Cốt lõi" / "Linh hoạt" (Core / Flex), each with a hairline label row.
+- Units sit in two labeled groups, "Tướng chính" / "Có thể thay" (Core / Flex), label only, no hairline.
 - Playstyle is a solid badge: Fast amber tint, Slow Roll teal tint, no border. Board gold cost uses the gold glyph (`TftGoldStackIcon`).
 - Search reads what the words mean (`comp-query.ts`: names, slang, typos, whole sentences), over every level's board. Comps with everything asked come first, the unit or trait they are built around before the ones that only carry it. A row says what its board does not show ("Đầu game", "Cấp 9", "Có thể thêm", "Thiếu"); one line above the list speaks up only when a word was guessed or no comp has everything.
 - "Đang chơi" strip (`playing-comp-strip.tsx`, owner 26/12/2026, redone 27/12): the comp whose code was copied last, one flat panel under the H1 of the tier list and nowhere else. It shows the board itself, units with their items, so nothing has to be opened to use it mid game; a tap anywhere opens the boards by level in place. It appears on the next visit or on coming back to the tab near the top of the page, never while the list is being read, and goes after 3 hours or with ×.
@@ -148,7 +152,9 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 - No em dashes in UI strings. Split the sentence or use a colon.
 - Sentence case for every label, heading and button ("Ưu tiên trang bị", not "Ưu Tiên Trang Bị"). Keep capitals for proper nouns: champion, trait, item and rank names.
 - No `uppercase` utility and no all-caps strings in the UI. ALL-CAPS strings in code are matching keys only.
-- Say "đội hình" or "hướng dẫn", not "giáo án".
+- Say "đội hình" or "hướng dẫn", not "giáo án" (one exception, the owner's own words for `/bai-di`: "giáo án lạ"). Never "pháp sư Trung Hoa" or "server Trung".
+- One word per thing on every tab: the sample unit is "trận" ("{pct}% số trận"), never ván, bàn or đội hình; "Đầu game", not "Đầu trận"; "vòng 2-3", not "Stage"; "Khi nào nên chốt bài"; "Đi chợ nên lấy"; "Đổi góc". Never "cốt lõi" for a unit or an item (Lõi = augment).
+- How to use a code, always this sentence, with the names the Vietnamese client shows: "Mở game, vào Chuẩn Bị Đội Hình rồi bấm Dán Đội."
 - No hype words ("tối ưu nhất", "mạnh nhất", "ultimate", "powerful").
 
 ## Interaction
@@ -169,9 +175,9 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 ## Comp drawer and comp page · Trang bị (09/12/2026)
 
 - ONE component (`comp-items-panel.tsx`) and ONE data source (`comp-item-holders.ts`) for the drawer tab and the comp page tab. Never build a second copy.
-- **Ai cầm đồ**: one cell per holder in a hairline grid, two cells per row from `lg` (one column left half the drawer empty). Cell = portrait, name (links to the unit), role ("Chủ lực chính", "Đỡ đòn chính", "Chủ lực phụ", "Đỡ đòn phụ"); then up to 3 observed builds (≥ 10 games each, full builds first), one line each on fixed tracks: 3 items · `4.04 (−0.07)` · share bar on ONE scale for the tab + "9%"; then "Thay được" + stand-in items (suggestions, not stats). No builds → just the lineup's items (no "Chưa đủ ván để thống kê" line; a list without enough games is left out). Item icons link to the item page.
+- **Ai cầm đồ**: one cell per holder in a hairline grid, two cells per row from `lg` (one column left half the drawer empty). Cell = portrait, name (links to the unit), role ("Chủ lực chính", "Đỡ đòn chính", "Chủ lực phụ", "Đỡ đòn phụ"); then up to 3 observed builds (≥ 10 games each, full builds first), one line each on fixed tracks: 3 items · `4.04 (−0.07)` · share bar on ONE scale for the tab + "9%"; then "Thiếu thì thay bằng" + stand-in items (suggestions, not stats), never one the cell already shows (`swapsNotShown`). No builds → just the lineup's items (no "Chưa đủ ván để thống kê" line; a list without enough games is left out). Item icons link to the item page.
 - **Đi chợ** (comp page): numbered components, each → the comp's items it builds.
-- **Món làm hạng thay đổi**: "Tốt lên" (≤ −0.05) / "Tệ đi" (≥ +0.05); a row is name and `avg (change)` side by side in a ≤ 480px list (the number never sits at the far edge). Side by side when the section has the full width.
+- **Đồ giúp đội về hạng cao hơn** / **Đồ khiến đội về hạng thấp hơn**: one block for item effects (it used to be two that said the same thing, "Mạnh lên khi có" and "Món làm hạng thay đổi"). A row reads "3.56 hơn 0.50 hạng": the comp's avg place with the item, then the gap in words, no arrow or sign. Only items on enough games (max of 20 and 3%).
 - **Nên lên mấy sao** lives in the drawer's **Tướng** tab (`comp-units-panel.tsx`): one fixed 56px column per star level present, each cell = avg place over the share of games (stacked, fits 390px), a level only with ≥ 15 boards, best cell tinted.
 - Every number on this tab carries a label (section note). Unlabeled numbers were the main complaint.
 
@@ -179,9 +185,9 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 
 Định: "metatft.com xem rất dễ hiểu, web mình rối, nhiều text, tỉ lệ khó hiểu". Tabs: Bắt đầu nhanh · Trang bị · Tướng · Xếp vị trí (· Lõi & Bùa when it has content). "Tiêu vàng" is gone (its leveling path and carousel live in Bắt đầu nhanh, its commit conditions in Tướng). On phones Hướng dẫn / Chép link are icon-only.
 
-- ONE row of stage tabs: "Đầu trận" + the levels players really end on, each with only "32% trận". Never an avg place on a level tab: players who reach level 10 are the healthy ones, so "Cấp 10 · TB 1.71" reads as advice.
-- Under a level: its observed lineups, avg place only from ≥ 15 boards. Under Đầu trận: Cấp 4…7 derived boards, no stars (they are not observed).
-- Right column: board, "Lên cấp: <plan>" on one line (level / stage / gold, advice in the tooltip), "Ưu tiên Đi chợ" (`comp-carousel-priority.tsx`).
+- ONE row of stage tabs: "Đầu game" + the levels players really end on, each with only "32% trận". Never an avg place on a level tab: players who reach level 10 are the healthy ones, so "Cấp 10 · TB 1.71" reads as advice.
+- Under a level: its observed lineups, avg place only from ≥ 15 boards. Under Đầu game: Cấp 4…7 derived boards, no stars (they are not observed).
+- Right column: board, "Lên cấp: <plan>" on one line (level / stage / gold, advice in the tooltip), "Đi chợ nên lấy" (`comp-carousel-priority.tsx`).
 - Not on this tab: component counts ×5…×1, a "Tướng chủ lực" block (the board shows the holders), S/A/B "Điều kiện thắng" grades (no data behind them).
 
 ## Comp page (09/12/2026)

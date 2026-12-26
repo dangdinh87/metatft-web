@@ -281,6 +281,8 @@ function composeAppUrl(state: AppUrlState, dropParams: readonly string[] = []): 
     // The PBE set is shown (via /pbe or ?set=); its tier list lives at /pbe
     pbe: isPbeActive(),
   });
+  // The tier list and /bai-di each keep their own open comp: ?comp= does not travel from one to the other
+  if (Boolean(parseSitePath(url.pathname)?.offbeat) !== state.offbeat) url.searchParams.delete('comp');
   url.pathname = pathname;
   url.searchParams.delete('tab');
   url.searchParams.delete('lang');

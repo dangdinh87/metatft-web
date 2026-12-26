@@ -4,9 +4,10 @@
  * still has the full guide. Mouse only: on touch a tap opens the row, which already shows all of it.
  *
  * Content, each block only when the comp has it:
- *   - "Khi nào chơi": the comp's own coaching lines (generated filler lines are skipped);
- *   - "Khởi đầu" / "Mảnh đồ ưu tiên": early units and the item components to take;
- *   - "Đồ chính": up to three item holders, carry first, three items each.
+ *   - "Khi nào nên chốt bài": the comp's own coaching lines (generated filler lines are skipped);
+ *   - "Đầu game" / "Mảnh đồ nên lấy": early units and the item components to take;
+ *   - "Đồ nên lên": up to three item holders, carry first, three items each.
+ * Same words as the open row's tabs (27/12/2026).
  */
 import { compCarouselPriority } from './ItemBagOptimizer';
 import { meaningfulWhenToPlay } from './comp-coaching-lines';
@@ -23,7 +24,7 @@ import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { ChampionImage } from '../common/ChampionImage';
 import { RichTooltipTrigger } from '../common/TftTooltip';
-import { playstyleLabel } from './comp-badges';
+import { PlaystyleBadge } from './comp-badges';
 import { CompBoostIcons } from './comp-item-boosts-ui';
 import { buildStageBoards } from './comp-stage-boards';
 
@@ -75,7 +76,7 @@ interface CompPeekCardProps {
 }
 
 const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, units }) => {
-  const { locName } = useLanguage();
+  const { t, locName } = useLanguage();
   const lines = meaningfulWhenToPlay(whenToPlay).slice(0, 3);
   // Same level-4 board as the drawer's "Đầu game" tab
   const early = comp.offbeat ? [] : (buildStageBoards(comp)[0]?.units ?? []).map((u) => u.champId);
@@ -86,12 +87,14 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
     <div className="px-3 pt-2.5 pb-3 space-y-3">
       <div>
         <div className="text-[13px] font-semibold leading-snug text-[#F3F4F6]">{name}</div>
-        <div className="mt-0.5 text-[12px] text-[#8B919C]">{playstyleLabel(comp.playstyle)}</div>
+        <div className="mt-0.5">
+          <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
+        </div>
       </div>
 
       {lines.length > 0 && (
         <div>
-          <Label>{tx('When to play', 'Khi nào nên chơi')}</Label>
+          <Label>{t('comps.drawer.whenToPlay')}</Label>
           <ul className="space-y-1">
             {lines.map((l) => (
               <li key={l} className="text-[12px] leading-snug text-[#E5E7EB]">
@@ -106,7 +109,7 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
         <div className="flex gap-5">
           {early.length > 0 && (
             <div>
-              <Label>{tx('Opener', 'Khởi đầu')}</Label>
+              <Label>{tx('Opener', 'Đầu game')}</Label>
               <div className="flex gap-1">
                 {early.map((id) => (
                   <UnitFace key={id} champId={id} size={26} />
@@ -116,7 +119,7 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
           )}
           {components.length > 0 && (
             <div>
-              <Label>{tx('Components', 'Mảnh đồ ưu tiên')}</Label>
+              <Label>{tx('Components', 'Mảnh đồ nên lấy')}</Label>
               <div className="flex gap-1">
                 {components.map((id) => (
                   <ItemTile key={id} id={id} size={26} />
@@ -131,7 +134,7 @@ const CompPeekCard: React.FC<CompPeekCardProps> = ({ comp, name, whenToPlay, uni
 
       {holders.length > 0 && (
         <div>
-          <Label>{tx('Core items', 'Đồ chính')}</Label>
+          <Label>{tx('Core items', 'Đồ nên lên')}</Label>
           <ul className="space-y-1.5">
             {holders.map((u) => {
               const champ = champById.get(u.champId)!;

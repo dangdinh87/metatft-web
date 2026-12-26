@@ -28,7 +28,7 @@ Lựa chọn khu vực và rank áp dụng cho mọi trang dùng số liệu: ti
 - **Tộc/Hệ**: chọn một hay nhiều tộc/hệ, ví dụ ba Ấn game vừa cho bạn. Bảng hiện các đội hình chơi những tộc/hệ đó, đội hợp nhiều tộc/hệ nhất lên đầu, và mỗi dòng ghi rõ hợp mấy tộc/hệ (2/3).
 - **Lối chơi** (Fast 8/9, Slow Roll, Cần ấn...): lọc theo cách lên cấp hoặc reroll.
 
-Bấm vào một đội hình để mở rộng: bàn cờ gợi ý, tướng cốt lõi và linh hoạt, trang bị cho chủ lực, đồ ghép tình thế, cách chơi theo giai đoạn. Nút **Chia sẻ đội hình** tạo đường dẫn và ảnh để gửi qua Discord, Facebook.
+Bấm vào một đội hình để mở rộng: bàn cờ gợi ý, các tướng trong đội, trang bị cho chủ lực, đồ ghép tình thế, cách chơi theo giai đoạn. Nút **Chia sẻ đội hình** tạo đường dẫn và ảnh để gửi qua Discord, Facebook.
 
 ## Thống kê
 

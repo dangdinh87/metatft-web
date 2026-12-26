@@ -79,7 +79,7 @@ export const UnitLiveItems: React.FC<{ data: UnitItemInsight; unitName: string }
         title={tx('Items on {name}', 'Trang bị trên {name}', { name: unitName })}
         sub={tx(
           'Average place of games where {name} holds them. Change is vs the unit average.',
-          'Hạng trung bình của ván {name} cầm các món này. Chênh lệch tính so với hạng TB của tướng.',
+          'Hạng trung bình của trận {name} cầm các món này. Chênh lệch tính so với hạng TB của tướng.',
           { name: unitName }
         )}
         right={
@@ -152,7 +152,7 @@ export const UnitPatchTrendBlock: React.FC<{ trend: UnitPatchTrend; unitName: st
         title={tx('Average place by patch', 'Hạng TB qua các bản cập nhật')}
         sub={tx(
           '{name} across recent patches, from ranked games.',
-          '{name} ở các bản gần đây, tính từ ván xếp hạng.',
+          '{name} ở các bản gần đây, tính từ trận xếp hạng.',
           { name: unitName }
         )}
       />

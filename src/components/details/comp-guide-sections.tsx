@@ -70,7 +70,7 @@ export const CompStarTable: React.FC<{ comp: MetaComp; flat?: boolean }> = ({ co
         title={tx('Units and star levels', 'Tướng và số sao')}
         sub={tx(
           'How often each unit is on the board and at each star level, and the comp\'s avg place when it is; ▲ = the comp places better with the unit (ranked games)',
-          'Tướng có mặt bao nhiêu % trận, ở mấy sao, và hạng TB của đội khi đó; ▲ = đội đạt hạng tốt hơn khi có tướng này (trận rank)'
+          '% số trận có tướng, thường lên mấy sao, và hạng TB của đội khi đó · ▲ có tướng thì đội về hạng cao hơn (trận rank)'
         )}
       />
       <div className="mt-3">
@@ -137,7 +137,7 @@ export const CompStarTable: React.FC<{ comp: MetaComp; flat?: boolean }> = ({ co
       {options.length > 0 && (
         <div className="mt-4">
           <div className={LABEL}>
-            {tx('Other options (on 10–30% of boards)', 'Lựa chọn khác (có mặt 10–30% trận)')}
+            {tx('Other options (on 10–30% of boards)', 'Lựa chọn khác (có trong 10–30% số trận)')}
           </div>
           <ul className="mt-1.5 grid grid-cols-1 gap-1 sm:grid-cols-2">
             {options.map((o) => {
@@ -171,7 +171,7 @@ const PresenceLine: React.FC<{ p: UnitPresence }> = ({ p }) => (
     <span>{fmtPct(p.share)}</span>
     {/* A core unit is on nearly every board: its gap is ~0 by definition, so under 0.05 nothing is shown */}
     {p.avgPlace !== undefined && p.placeDelta !== undefined && Math.abs(p.placeDelta) >= 0.05 && (
-      <span className="inline-flex items-baseline gap-1 whitespace-nowrap" title={tx('Avg place with this unit · vs the comp average', 'Hạng TB khi có tướng · so với TB đội hình')}>
+      <span className="inline-flex items-baseline gap-1 whitespace-nowrap" title={tx('Avg place with this unit · vs the comp average', 'Hạng TB khi có tướng · so với hạng TB của đội')}>
         <span style={{ color: placeColor(p.avgPlace) }}>{fmtPlace(p.avgPlace)}</span>
         <span style={{ color: deltaColor(p.placeDelta) }}>
           <PlaceDelta delta={p.placeDelta} />
@@ -311,7 +311,7 @@ export const CompGamePlan: React.FC<{
   flat?: boolean;
   className?: string;
 }> = ({ comp, whenToPlay, notes, capUnits, flat = false, className = '' }) => {
-  const { lang, locName } = useLanguage();
+  const { lang, t, locName } = useLanguage();
   const breakpoints = useMemo(
     () =>
       starBreakpoints(comp.starRates, comp.analysedBoards ?? 0, 3, {
@@ -337,7 +337,7 @@ export const CompGamePlan: React.FC<{
           {name(b.champId)} {STAR.repeat(b.stars)}
         </b>
         {': '}
-        {tx('avg place', 'hạng TB')} <Num v={b.avgPlace} place /> ({tx('{pct} of games', '{pct} trận', { pct: fmtPct(b.gameShare ?? b.rate) })})
+        {tx('avg place', 'hạng TB')} <Num v={b.avgPlace} place /> ({tx('{pct} of games', '{pct} số trận', { pct: fmtPct(b.gameShare ?? b.rate) })})
         {', '}
         {tx('only', 'còn')} <Num v={b.belowAvgPlace} place /> <span className="whitespace-nowrap">{tx('at', 'khi')} {STAR.repeat(b.stars - 1)}.</span>
       </>
@@ -377,11 +377,11 @@ export const CompGamePlan: React.FC<{
                 title={tx('From ranked games', 'Từ trận rank')}
                 text={tx(
                   'Read from this comp\'s ranked boards: a higher star level or level also means the game went well, so treat these as targets, not guarantees.',
-                  'Đọc từ các bàn cờ rank của đội hình. Sao hoặc cấp cao hơn cũng có nghĩa ván đó đang thuận, nên coi đây là mục tiêu, không phải bảo đảm.'
+                  'Lấy từ các trận rank của đội hình. Trận nào lên được sao cao, cấp cao thì vốn đang thuận, nên coi đây là mục tiêu, không phải bảo đảm.'
                 )}
               >
                 <span className="cursor-help underline decoration-dotted underline-offset-2">
-                  {tx('Key points from ranked games', 'Điểm mấu chốt từ trận rank')}
+                  {tx('Key points from ranked games', 'Rút ra từ trận rank')}
                 </span>
               </HintTooltip>
             </div>
@@ -394,7 +394,7 @@ export const CompGamePlan: React.FC<{
         )}
         {whenToPlay.length > 0 && (
           <div>
-            <div className={LABEL}>{tx('When to play', 'Khi nào nên chơi')}</div>
+            <div className={LABEL}>{t('comps.drawer.whenToPlay')}</div>
             <ul className="mt-1.5 space-y-1">
               {whenToPlay.map((w, i) => (
                 <Bullet key={i}>{w}</Bullet>

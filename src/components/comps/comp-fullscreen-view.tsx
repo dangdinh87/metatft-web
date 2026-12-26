@@ -7,10 +7,11 @@ import { hasObservedSample } from '../../lib/observed-stats';
 import type { BoardUnit, MetaComp } from '../../types/tft';
 import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { ChampPortrait } from '../common/ChampPortrait';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { ChampionImage } from '../common/ChampionImage';
 import { TftGoldStackIcon } from '../common/TftIcons';
 import { TraitBadge } from '../common/TraitBadge';
-import { CheckIcon, CloseIcon, CopyIcon } from '../common/ui-icons';
+import { CloseIcon } from '../common/ui-icons';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { DifficultyBadge, PlaystyleBadge } from './comp-badges';
 import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
@@ -26,9 +27,7 @@ export interface CompFullscreenViewProps {
   /** Screen rect of the card that opened the view: the view grows out of it and shrinks back into it. */
   originRect: DOMRect | null;
   bagFit?: CompBagFit;
-  isCodeCopied: boolean;
   isShareCopied: boolean;
-  onCopyCode: (comp: MetaComp) => void;
   onShareLink: (comp: MetaComp) => void;
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
   onClose: () => void;
@@ -98,9 +97,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
   localized,
   originRect,
   bagFit,
-  isCodeCopied,
   isShareCopied,
-  onCopyCode,
   onShareLink,
   onOpenInBuilder,
   onClose,
@@ -375,7 +372,7 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
             </div>
 
             {/* Lineup (Core | Flex) + paste-in-game code */}
-            <motion.section initial="hidden" animate="show" className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+            <motion.section data-copy-scope initial="hidden" animate="show" className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
               <div className="flex items-end gap-6 overflow-x-auto max-w-full pb-1">
                 <div className="shrink-0">
                   <motion.div variants={rise} custom={2} className="mb-1 text-[11px] text-[#9CA3AF]">
@@ -393,17 +390,9 @@ export const CompFullscreenView: React.FC<CompFullscreenViewProps> = ({
                 )}
               </div>
 
-              <motion.button
-                variants={rise}
-                custom={4}
-                type="button"
-                onClick={() => onCopyCode(comp)}
-                className="h-8 px-3 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-[12px] font-semibold text-[#E5E7EB] inline-flex items-center gap-2 cursor-pointer transition-colors shrink-0"
-                aria-label={tx('Copy Team Planner code', 'Chép mã đội hình để dán vào game')}
-              >
-                {isCodeCopied ? <CheckIcon className="w-4 h-4 text-[#10B981]" /> : <CopyIcon className="w-4 h-4 text-[#9CA3AF]" />}
-                <span>{isCodeCopied ? tx('Code copied', 'Đã chép mã') : tx('Copy game code', 'Chép mã game')}</span>
-              </motion.button>
+              <motion.span variants={rise} custom={4} className="shrink-0">
+                <CopyTeamCodeButton units={defaultBoardUnits(comp)} name={localized.name} place="list" compId={comp.id} />
+              </motion.span>
             </motion.section>
           </div>
         </header>

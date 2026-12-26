@@ -93,18 +93,18 @@ export const UnitPresenceBlock: React.FC<{ comp: MetaComp; className?: string }>
     <div className={`space-y-3.5 ${className}`}>
       <PresenceGroup
         label={tx('Core', 'Tướng chính')}
-        hint={tx('On at least 80% of boards', 'Có trong từ 80% đội hình trở lên')}
+        hint={tx('On at least 80% of boards', 'có trong từ 80% số trận')}
         units={core}
       />
       <PresenceGroup
         label={tx('Swappable', 'Có thể thay')}
-        hint={tx('On 30% to 80% of boards', 'Có trong 30% đến 80% đội hình')}
+        hint={tx('On 30% to 80% of boards', 'có trong 30–80% số trận')}
         units={flex}
         withDelta
       />
       <PresenceGroup
         label={tx('Other options', 'Lựa chọn khác')}
-        hint={tx('On 10% to 30% of boards', 'Có trong 10% đến 30% đội hình')}
+        hint={tx('On 10% to 30% of boards', 'có trong 10–30% số trận')}
         units={options}
         withDelta
       />

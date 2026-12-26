@@ -9,7 +9,7 @@
  * ringed and wearing the emblem, the crests counted after the emblems. Every row says it is a suggestion and what it is
  * built from (owner: a "Gợi ý" label says its source).
  */
-import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { champById, itemById, traitById } from '../../data/gameData';
 import type { AiBuildResponse, AiBuiltComp } from '../../lib/emblem-lab/ai-build';
 import { autoBuildComps, type AutoBuildComp, type AutoCopyEffect, type AutoSwap } from '../../lib/emblem-lab/emblem-autobuild';
@@ -17,16 +17,13 @@ import type { EmblemRules } from '../../lib/emblem-lab/emblem-rules';
 import type { EmblemBoardUnit, EmblemTraitStep } from '../../lib/emblem-lab/types';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { COPIED_MS, copyText } from '../../lib/ui/copy-text';
 import type { BoardUnit, MetaComp, StatsRegion } from '../../types/tft';
-import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { ExternalLinkIcon } from '../common/ui-icons';
 import { TIER_STRIP_W } from '../comps/comp-list-ui';
 import { CompLedgerRow } from '../comps/MetaCompsPage';
 import { ButtonSpinner, FrameProgressBar, LoadingStatus, Skeleton } from '../primitives/loading-states';
 import { EmblemName, NoteLine, stepText, type OpenBuilder } from './emblem-comp-row';
 import { EmblemHolderName } from './emblem-holder';
-import { track } from '../../lib/track';
 
 /** One assembled comp, from either builder */
 interface GeneratedRow {
@@ -235,23 +232,9 @@ const GeneratedStrip: React.FC<{ by: 'machine' | 'ai' }> = ({ by }) => (
 const GeneratedList: React.FC<{
   rows: readonly GeneratedRow[];
   rules: EmblemRules;
-  region: StatsRegion;
   onOpenInBuilder: OpenBuilder;
-}> = ({ rows, rules, region, onOpenInBuilder }) => {
+}> = ({ rows, rules, onOpenInBuilder }) => {
   const { lang, locName } = useLanguage();
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  // The game code carries champions only
-  const onCopyCode = useCallback((comp: MetaComp) => {
-    void copyText(encodeRiotTeamCode(comp.units)).then((ok) => {
-      if (!ok) return;
-      track('comp_copy_code', { place: 'emblem_lab', item: comp.id });
-      setCopiedId(comp.id);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopiedId(null), COPIED_MS);
-    });
-  }, []);
   const extras = useMemo(() => new Map(rows.map((row) => [row.comp.id, decorations(row, rules, locName)])), [rows, rules, locName]);
   return (
     <ul className="space-y-1.5">
@@ -269,14 +252,12 @@ const GeneratedList: React.FC<{
               traitMarks={extra.traitMarks}
               note={<AutoRowNote row={row} rules={rules} onOpenInBuilder={onOpenInBuilder} />}
               expanded={false}
-              isCodeCopied={copiedId === row.comp.id}
               isShareCopied={false}
               onToggle={noop}
-              onCopyCode={onCopyCode}
+              copyPlace="emblem_lab"
               onShareLink={noop}
               isPinned={false}
               onOpenInBuilder={onOpenInBuilder}
-              region={region}
             />
           </li>
         );
@@ -388,7 +369,7 @@ const AiBlock: React.FC<{
         </div>
       )}
       {state.status === 'error' && <Note>{state.message}</Note>}
-      {state.status === 'done' && <GeneratedList rows={state.rows} rules={rules} region={region} onOpenInBuilder={onOpenInBuilder} />}
+      {state.status === 'done' && <GeneratedList rows={state.rows} rules={rules} onOpenInBuilder={onOpenInBuilder} />}
     </section>
   );
 };
@@ -424,7 +405,7 @@ export default function EmblemAutoBuild({ pool, rules, selection, region, rankFi
         ) : result?.status === 'no-data' ? (
           <Note>{tx('No live comps to build from yet.', 'Chưa có số liệu đội hình để gợi ý.')}</Note>
         ) : (
-          <GeneratedList rows={rows} rules={rules} region={region} onOpenInBuilder={onOpenInBuilder} />
+          <GeneratedList rows={rows} rules={rules} onOpenInBuilder={onOpenInBuilder} />
         )}
       </section>
       <AiBlock key={`${selection.join(',')}|${region}|${rankFilter}`} selection={selection} region={region} rankFilter={rankFilter} pool={pool} rules={rules} onOpenInBuilder={onOpenInBuilder} />

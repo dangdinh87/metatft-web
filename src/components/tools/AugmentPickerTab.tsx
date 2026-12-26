@@ -131,7 +131,7 @@ export const AugmentPickerTab: React.FC = () => {
       const { score, shouldReroll, reasons: keys } = scoreAugment(aug, stage, targetComp.bestAugments);
       const reasons = keys.map((r) => {
         switch (r.kind) {
-          case 'core': return tx('Core augment for {compTitle}', 'Lõi cốt lõi của đội hình {compTitle}', { compTitle });
+          case 'core': return tx('Core augment for {compTitle}', 'Lõi chính của đội hình {compTitle}', { compTitle });
           case 'stage': return tx('Fits Stage {stage}', 'Hợp nhịp vòng {stage}', { stage });
           case 'lateEconomy': return tx('Economy augments lose value by Stage 4-2', 'Lõi kinh tế kém giá trị từ vòng 4-2');
           case 'combatNow': return tx('Adds combat power right away', 'Tăng sức mạnh giao tranh ngay lập tức');

@@ -186,8 +186,8 @@ export const EmblemRowNote: React.FC<{
                     ? [
                         <span key="share" className="whitespace-nowrap text-[#9CA3AF]">
                           {row.globalData
-                            ? tx("on {pct}% of the comp's boards (all servers)", 'có ở {pct}% bàn của đội (số liệu toàn cầu)', { pct })
-                            : tx("on {pct}% of the comp's boards", 'có ở {pct}% bàn của đội', { pct })}
+                            ? tx("on {pct}% of the comp's boards (all servers)", 'có ở {pct}% số trận của đội (số liệu toàn cầu)', { pct })
+                            : tx("on {pct}% of the comp's boards", 'có ở {pct}% số trận của đội', { pct })}
                         </span>,
                       ]
                     : []),

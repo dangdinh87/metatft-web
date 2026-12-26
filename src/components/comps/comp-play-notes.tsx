@@ -32,7 +32,7 @@ export const CompUnlockNeeds: React.FC<{ comp: Pick<MetaComp, 'units'>; classNam
   if (locked.length === 0) return null;
   return (
     <section className={`space-y-2.5 ${className}`}>
-      <DrawerSectionTitle>{tx('Units to unlock', 'Cần mở khóa')}</DrawerSectionTitle>
+      <DrawerSectionTitle>{tx('Units to unlock', 'Tướng cần mở khóa')}</DrawerSectionTitle>
       <ul className="space-y-2">
         {locked.map((c) => (
           <li key={c.apiName} className="flex items-center gap-2.5">

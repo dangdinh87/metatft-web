@@ -236,7 +236,7 @@ export function buildCompItemDeltas(
   comp: MetaComp
 ): Array<{ itemId: string; games: number; avgPlace: number; placeDelta: number }> {
   if (!hasObservedSample(comp)) return [];
-  return (comp.itemDeltas ?? []).filter((d) => d.games >= ITEM_DELTA_MIN_GAMES).slice(0, 8);
+  return (comp.itemDeltas ?? []).filter((d) => d.games >= ITEM_DELTA_MIN_GAMES);
 }
 
 /** Lineup order everywhere: the primary carry first, then units holding more items, then higher cost. */

@@ -8,17 +8,13 @@ import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import type { BoardUnit, MetaComp, PlaystyleTag } from '../../types/tft';
 import { ChampPortrait } from '../common/ChampPortrait';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { HexBoard } from '../common/HexBoard';
-import { CheckIcon, CopyIcon } from '../common/ui-icons';
-import { encodeRiotTeamCode } from '../../utils/boardCodec';
-import { copyText } from '../../lib/ui/copy-text';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
 import { buildLevelTabs } from './comp-stage-boards';
-import { track } from '../../lib/track';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 
 /**
  * "Bắt đầu nhanh" body of an open comp, laid out like MetaTFT's quick start (12/12/2026, Định: "metatft.com
@@ -75,6 +71,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
 }) => {
   const { t } = useLanguage();
   const en = lang === 'en';
+  const compName = en ? comp.nameEn || comp.name : comp.name;
   // "Đầu game" = one row per level below the first level tab, then the reroll level and the levels players end on
   // (comp-stage-boards.ts).
   // No level tabs yet (thin comps, bài dị): one tab with the comp's own board
@@ -83,14 +80,6 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   // Opens on the board of the comp's row: the level most games end on, level 7–8 for a reroll (comp-default-board.ts)
   const [tab, setTab] = useState<string>(String(defaultLevelOf(comp) ?? levels[levels.length - 1].level));
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const copyBoard = async (key: string, units: BoardUnit[]) => {
-    if (!(await copyText(encodeRiotTeamCode(units)))) return;
-    track('comp_copy_code', { place: 'level_board', item: comp.id });
-    rememberPlayingComp(comp.id);
-    setCopiedKey(key);
-    window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
-  };
 
   const tabs = useMemo(
     () => [
@@ -242,9 +231,9 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
             {openLevel.suggested
               ? tx(
                   "Suggested board while you roll: the comp's 3-star units, then its item holders and cheapest units, on the comp's own hexes.",
-                  'Bàn gợi ý lúc reroll: các tướng lên 3 sao của đội, thêm tướng cầm đồ và tướng rẻ trong đội cho đủ ô, giữ vị trí như bàn cuối.'
+                  'Bàn gợi ý lúc reroll: các tướng cần lên 3 sao, thêm tướng cầm đồ và tướng rẻ cho đủ ô, vị trí như bàn cuối.'
                 )
-              : tx('{share}% of games end at level {level}', '{share}% trận dừng ở Cấp {level}', {
+              : tx('{share}% of games end at level {level}', '{share}% số trận dừng ở cấp {level}', {
                   share: Math.round(openLevel.share ?? 0),
                   level: openLevel.level,
                 })}
@@ -255,7 +244,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
           <p className="text-[12px] leading-snug text-[#8B919C]">
             {tx(
               'Real boards of games that ended at this level: what players had on board here, not a board to aim for.',
-              'Bàn cờ thật của các ván kết thúc ở cấp này: người chơi thường có gì ở cấp đó, không phải đội hình nên hướng tới.'
+              'Bàn cờ thật của các trận dừng ở cấp này: xem lúc đó thường có tướng nào, không phải đội hình cần hướng tới.'
             )}
           </p>
         )}
@@ -268,11 +257,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
         >
           {rows.map((r) => {
             const on = r.key === active?.key;
-            const copied = copiedKey === r.key;
             return (
               // A div, not a button: it holds its own copy button (no button inside a button)
               <div
                 key={r.key}
+                data-copy-scope
                 role="button"
                 tabIndex={0}
                 aria-pressed={on}
@@ -310,20 +299,15 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                 </div>
                 {/* Phone: the copy button sits on the label line, so 7 units fit on one line under it */}
                 <span className={`shrink-0 inline-flex ${r.label ? 'max-sm:absolute max-sm:right-2 max-sm:top-1' : ''}`}>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void copyBoard(r.key, r.units);
-                    }}
-                    title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào Team Planner')}
-                    aria-label={tx('Copy team code', 'Chép mã đội hình')}
-                    className={`touch-hit shrink-0 w-7 h-7 rounded-[6px] inline-flex items-center justify-center cursor-pointer transition-colors ${
-                      copied ? 'text-[#10B981]' : 'text-[#6B7280] hover:bg-white/[0.06] hover:text-white'
-                    }`}
-                  >
-                    {copied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
-                  </button>
+                  <CopyTeamCodeButton
+                    variant="icon"
+                    units={r.units}
+                    name={r.label && tab === EARLY_TAB ? `${compName} · ${r.label}` : compName}
+                    place="level_board"
+                    compId={comp.id}
+                    title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào game')}
+                    className="touch-hit h-7 w-7 rounded-[6px] text-[#8B919C] hover:bg-white/[0.06] hover:text-white"
+                  />
                 </span>
               </div>
             );

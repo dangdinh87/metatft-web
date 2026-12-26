@@ -193,7 +193,7 @@ export function HeroAugmentChip({
             <span className="block mt-1.5 text-[#E5E7EB]">
               {tx(
                 'In about {pct}% of this comp\'s games {unit} holds damage items. The rest play the same units without the augment, and the comp\'s numbers count both.',
-                'Khoảng {pct}% số ván của đội có {unit} cầm đồ công. Các ván còn lại chơi cùng bộ tướng nhưng không lấy Lõi, và số liệu của đội tính cả hai.',
+                'Khoảng {pct}% số trận của đội có {unit} cầm đồ công. Các trận còn lại chơi cùng bộ tướng nhưng không lấy Lõi, và số liệu của đội tính cả hai.',
                 { pct, unit }
               )}
             </span>

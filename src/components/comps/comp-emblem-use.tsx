@@ -24,7 +24,7 @@ import { EmblemPoolContext } from './emblem-pool';
 
 export interface CompEmblemUseProps {
   comp: MetaComp;
-  /** The tab's sample note ("các ván gần nhất" / "gộp mọi server" when the details are pooled from every server) */
+  /** The tab's sample note ("các trận gần nhất" / "gộp mọi server" when the details are pooled from every server) */
   note: string;
 }
 
@@ -50,7 +50,7 @@ const CompEmblemUse: React.FC<CompEmblemUseProps> = ({ comp, note }) => {
             <div className="min-w-0 max-sm:flex-1">
               <div className="truncate text-[13px] text-[#E5E7EB]">{locName(itemById.get(line.emblemId))}</div>
               <div className="text-[12px] leading-snug text-[#8B919C]">
-                {tx('{pct}% of boards', '{pct}% bàn', { pct: Math.round(line.share * 100) })}
+                {tx('{pct}% of boards', '{pct}% số trận', { pct: Math.round(line.share * 100) })}
                 {line.holderId && (
                   <>
                     {' · '}

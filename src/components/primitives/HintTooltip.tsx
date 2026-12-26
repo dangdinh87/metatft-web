@@ -17,6 +17,8 @@ import './hint-tooltip-layer';
 interface HintTooltipProps {
   label: React.ReactNode;
   description?: React.ReactNode;
+  /** A mouse press closes it too: for a button whose own feedback says the rest (the copy button) */
+  hideOnPress?: boolean;
   /** The trigger: one element (an icon button, or a span around a stat). */
   children: React.ReactElement<React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLElement> }>;
 }
@@ -25,7 +27,7 @@ export const HINT_OPEN_DELAY_MS = 220;
 /** Leaving a trigger waits this long before hiding, so stepping onto the next one glides instead */
 const LEAVE_GRACE_MS = 80;
 
-export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, children }) => {
+export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, hideOnPress = false, children }) => {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const openTimer = useRef<number | undefined>(undefined);
   const leaveTimer = useRef<number | undefined>(undefined);
@@ -104,7 +106,7 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
       className="inline-flex"
       onPointerEnter={(e) => e.pointerType === 'mouse' && show(HINT_OPEN_DELAY_MS)}
       onPointerLeave={() => hide()}
-      onPointerDown={(e) => e.pointerType !== 'mouse' && hide(true)}
+      onPointerDown={(e) => (hideOnPress || e.pointerType !== 'mouse') && hide(true)}
     >
       {trigger}
     </span>

@@ -208,10 +208,10 @@ test('comp pages carry a game plan from the comp\'s own data (vi/en), and skip l
   const vi = buildPageSeo({ pathname: pathOfComp('vi'), origin, comps: [comp] });
   assert.equal(vi.status, 200);
   assert.match(vi.bodyHtml, /Kế hoạch trận đấu/);
-  assert.match(vi.bodyHtml, /Tướng đầu trận: <a /);
+  assert.match(vi.bodyHtml, /Tướng đầu game: <a /);
   assert.match(vi.bodyHtml, /Mảnh đồ nên giữ: <a /);
   assert.match(vi.bodyHtml, /Nên theo khi có: Shyvana 2★/);
-  assert.match(vi.bodyHtml, /Trong 32% số ván, sảnh có thêm người chơi cùng đội hình: lúc đó hạng trung bình 4\.36, còn khi chơi một mình là 3\.94/);
+  assert.match(vi.bodyHtml, /Trong 32% số trận, sảnh có thêm người chơi cùng đội hình: lúc đó hạng trung bình 4\.36, còn khi chơi một mình là 3\.94/);
   const en = buildPageSeo({ pathname: pathOfComp('en'), origin, comps: [comp] });
   assert.match(en.bodyHtml, /Game plan/);
   assert.doesNotMatch(en.bodyHtml, /Shyvana 2★/, 'whenToPlay is Vietnamese text: vi pages only');

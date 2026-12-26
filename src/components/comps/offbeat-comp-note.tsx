@@ -1,49 +1,20 @@
 /**
  * "Bài dị" (hand-picked off-meta comps, src/data/offbeat-comps-set19.json): they render as ordinary comp
- * rows under the tier list. This module holds what differs: the one-patch lifetime and the description
- * line under the row (the hook, plus the live stats of the comp's tell when the insights API has them).
+ * rows on /bai-di. This module holds what differs: the description line under the row.
  */
-import React, { useEffect, useState } from 'react';
-import { champById, itemById } from '../../data/gameData';
+import React from 'react';
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
-import { fetchUnitItems } from '../../lib/stats/insights-client';
-import type { MetaComp, StatsRegion } from '../../types/tft';
+import type { MetaComp } from '../../types/tft';
 import { SocialMark } from '../support/community-links';
 import { isOffbeatNew } from '../../lib/offbeat/offbeat-new-badge';
 
-/** Live stats of the comp's tell (carry + key item); null while loading or when the API has none. */
-function useSignatureStats(comp: MetaComp, region: StatsRegion, rankFilter: string) {
-  const sig = comp.offbeat?.signature;
-  const [stats, setStats] = useState<{ avgPlace: number; top4Rate: number } | null>(null);
-  useEffect(() => {
-    if (!sig) return;
-    let cancelled = false;
-    fetchUnitItems(sig.unit, region, rankFilter).then((data) => {
-      if (cancelled) return;
-      const hit = data?.items.find((i) => i.id === sig.item);
-      setStats(hit ? { avgPlace: hit.avgPlace, top4Rate: hit.top4Rate } : null);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [sig, region, rankFilter]);
-  return stats;
-}
-
-/** The line under a bài dị row: its hook, our TikTok guide link, then "Renekton cầm Ấn Phi Thường · TB 4.20 · Top 4 55%" when known. */
-export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFilter: string; className?: string }> = ({
-  comp,
-  region,
-  rankFilter,
-  className = '',
-}) => {
-  const { lang, locName } = useLanguage();
-  const stats = useSignatureStats(comp, region, rankFilter);
+/** The line under a bài dị row: patch and date, its hook, our guide videos. No stats: they came from every comp the
+ *  unit is in and from few games (owner 27/12/2026: "ko show số liệu vì khá ít, ko phù hợp"). */
+export const OffbeatNote: React.FC<{ comp: MetaComp; className?: string }> = ({ comp, className = '' }) => {
+  const { lang } = useLanguage();
   const offbeat = comp.offbeat;
   if (!offbeat) return null;
-  const sigUnit = offbeat.signature ? champById.get(offbeat.signature.unit) : undefined;
-  const sigItem = offbeat.signature ? itemById.get(offbeat.signature.item) : undefined;
   return (
     <p className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] leading-snug text-[#D1D5DB] ${className}`}>
       {/* Which patch it is for and when it went up (Định 09/12/2026: "nên show phiên bản"): a small chamfered
@@ -109,24 +80,6 @@ export const OffbeatNote: React.FC<{ comp: MetaComp; region: StatsRegion; rankFi
             {i === 0 ? tx('Watch the guide', 'Xem video hướng dẫn') : l.brand}
           </a>
         ))}
-      {/* The unit-item stats come from every comp that unit appears in, not from this bài dị's boards:
-          say so, or the number reads as this comp's own (audit 10/12/2026 P2-1) */}
-      {stats && sigUnit && sigItem && (
-        <span className="inline-flex flex-wrap items-center gap-x-2 text-[#9CA3AF]">
-          <span>
-            {tx('{unit} with {item} across all comps', '{unit} cầm {item} trên mọi đội hình', {
-              unit: locName(sigUnit),
-              item: locName(sigItem),
-            })}
-          </span>
-          <span className="font-mono-num">
-            {tx('Avg', 'TB')} <b className="font-semibold text-[#E5E7EB]">{stats.avgPlace.toFixed(2)}</b>
-          </span>
-          <span className="font-mono-num">
-            Top 4 <b className="font-semibold text-[#E5E7EB]">{stats.top4Rate.toFixed(1)}%</b>
-          </span>
-        </span>
-      )}
     </p>
   );
 };

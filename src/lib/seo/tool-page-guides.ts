@@ -83,7 +83,7 @@ const VI: Record<ToolGuideKey, ToolPageGuide> = {
       },
       {
         heading: 'Mang đội hình vào game',
-        text: 'Bấm Chia sẻ để lấy đường link gửi bạn bè, hoặc chép mã rồi dán vào Team Planner trong ĐTCL. Khi vào trận, cửa hàng sẽ đánh dấu các tướng có trong đội hình đã lưu.',
+        text: 'Bấm Chia sẻ để lấy đường link gửi bạn bè, hoặc chép mã, rồi vào Chuẩn Bị Đội Hình trong game và bấm Dán Đội. Khi vào trận, cửa hàng sẽ đánh dấu các tướng có trong đội hình đã lưu.',
       },
     ],
     faqHeading: 'Hỏi nhanh',

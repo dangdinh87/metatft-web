@@ -4,14 +4,15 @@
  *
  *  1. Ai cầm đồ: one cell per item holder, two per row on wide screens (one column left half the drawer empty).
  *     A cell = portrait, name, role; then one line per observed build (≥ MIN_BUILD_GAMES games):
- *     3 items · avg place (change) · share of games (bar on ONE scale for the tab + %). Then "Thay được": items
- *     that stand in for a missing one (suggestions, not stats).
+ *     3 items · avg place (change) · share of games (bar on ONE scale for the tab + %). Then "Thiếu thì thay bằng":
+ *     items that stand in for a missing one (suggestions, not stats), never one already in the cell.
  *  2. Ấn hay ghép: emblems players add to the comp and who holds them (comp-emblem-use.tsx, Emblem Lab's helper).
  *  3. Đi chợ (optional): carousel components in order, each with the comp's items it goes into.
- *  4. Mạnh lên khi có: items that lift the comp a tier (comp-item-boosts-ui).
- *  5. Món làm hạng thay đổi: "Tốt lên" / "Tệ đi", name and number side by side (they were 400px apart).
+ *  4. Đồ giúp đội về hạng cao hơn / Đồ khiến đội về hạng thấp hơn: avg place with the item and how far that is from
+ *     the comp's usual one, in words. One block since 27/12/2026 (owner: "mục ảnh 2 khó hiểu"): "Mạnh lên khi có" and
+ *     "Món làm hạng thay đổi" told the same thing twice on 31 of 41 comps.
  * "Nên lên mấy sao" moved to the drawer's "Tướng" tab (comp-units-panel.tsx, 12/12/2026).
- * No "Chưa đủ ván để thống kê" lines: a holder without enough games shows its lineup items, a list without
+ * No "Chưa đủ trận để thống kê" lines: a holder without enough games shows its lineup items, a list without
  * enough games is left out (Định 12/12/2026: the sentence repeated 4 times in one tab).
  * One container per list with hairlines between cells (DESIGN.md: never one card per list item).
  */
@@ -30,10 +31,9 @@ import { ChevronIcon } from '../common/ui-icons';
 import { ITEM_LIST_FRAME, ItemLink } from './comp-item-link';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { loadCompEmblemUse, loadedCompEmblemUse } from './comp-emblem-use-loader';
-import { CompItemBoostsSection } from './comp-item-boosts-ui';
 import { holderRoleLabel, type CarouselPick, type CompItemHolder } from './comp-item-holders';
 import { splitItemDeltas } from './comp-item-signals';
-import { commonHolderItems, shareRange, showCommonItemsInstead } from '../../lib/holder-common-items';
+import { commonHolderItems, shareRange, showCommonItemsInstead, swapsNotShown } from '../../lib/holder-common-items';
 
 export type { CompItemHolder } from './comp-item-holders';
 
@@ -75,9 +75,9 @@ function pickBuilds(combos: ItemComboStat[], share: (c: ItemComboStat) => number
   return out;
 }
 
-/** "Hạng TB 3.33 · 6% số ván": green when it places better than the comp overall, red when worse */
+/** "Hạng TB 3.33 · 6% số trận": green when it places better than the comp overall, red when worse */
 const BuildFacts: React.FC<{ c: ItemComboStat; pct: number }> = ({ c, pct }) => (
-  <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">
+  <span className="text-[12px] text-[#9CA3AF] min-[361px]:whitespace-nowrap">
     <span
       className="font-mono-num font-semibold"
       style={{ color: Math.abs(c.placeDelta) < 0.05 ? '#E5E7EB' : getDeltaTextColor(c.placeDelta) }}
@@ -85,7 +85,7 @@ const BuildFacts: React.FC<{ c: ItemComboStat; pct: number }> = ({ c, pct }) => 
       {tx('Avg {avg}', 'Hạng TB {avg}', { avg: c.avgPlace.toFixed(2) })}
     </span>
     {' · '}
-    {tx('{pct}% of games', '{pct}% số ván', { pct: pct < 1 ? '<1' : Math.round(pct) })}
+    {tx('{pct}% of games', '{pct}% số trận', { pct: pct < 1 ? '<1' : Math.round(pct) })}
   </span>
 );
 
@@ -103,6 +103,12 @@ const HolderCell: React.FC<{
   const common = commonHolderItems(itemRows, holder.unit.champId, boards);
   // No common exact build (tanks swap one item game to game): its single most held items instead
   const spread = builds.length > 0 && showCommonItemsInstead(share(builds[0].c), common);
+  const shownBuilds = builds.filter(({ tag }) => !(spread && tag === 'popular'));
+  // Swaps: only items the cell does not already show (owner 27/12/2026: "thay được nhưng lại trùng ?")
+  const swaps = swapsNotShown(
+    holder.flexItems,
+    [...(spread ? common.map((it) => it.itemId) : []), ...shownBuilds.flatMap(({ c }) => c.items), ...holder.guideItems].map(resolveCanonicalItemId)
+  );
 
   return (
     <div className={`${CELL} min-w-0 rounded-[10px] border border-white/[0.06] px-3 py-3`}>
@@ -130,14 +136,14 @@ const HolderCell: React.FC<{
             </span>
             <span className="min-w-0 leading-snug">
               <span className="block text-[12px] font-semibold text-[#E5E7EB]">{tx('Most held items', 'Món hay cầm nhất')}</span>
-              <span className="text-[12px] text-[#9CA3AF] whitespace-nowrap">
-                {tx('each on {pct}% of games', 'mỗi món {pct}% số ván', { pct: shareRange(common) })}
+              <span className="block text-[12px] text-[#9CA3AF] min-[361px]:whitespace-nowrap">
+                {tx('each on {pct}% of games', 'mỗi món có trong {pct}% số trận', { pct: shareRange(common) })}
               </span>
             </span>
           </div>
         )}
         {holder.combos.length > 0 ? (
-          builds.filter(({ tag }) => !(spread && tag === 'popular')).map(({ c, tag }) => (
+          shownBuilds.map(({ c, tag }) => (
             <div key={c.items.join('+')} className="flex items-center gap-3">
               <span className="flex shrink-0 items-center gap-1">
                 {c.items.map((iid, k) => (
@@ -146,7 +152,7 @@ const HolderCell: React.FC<{
               </span>
               <span className="min-w-0 leading-snug">
                 <span className="block text-[12px] font-semibold text-[#E5E7EB]">
-                  {tag === 'popular' ? tx('Most played', 'Hay dùng nhất') : tx('Places best', 'Lên hạng tốt nhất')}
+                  {tag === 'popular' ? tx('Most played', 'Hay dùng nhất') : tx('Places best', 'Hạng TB tốt nhất')}
                 </span>
                 <BuildFacts c={c} pct={share(c)} />
               </span>
@@ -167,11 +173,11 @@ const HolderCell: React.FC<{
         )}
       </div>
 
-      {holder.flexItems.length > 0 && (
+      {swaps.length > 0 && (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[12px] text-[#8B919C]">{tx('Can swap in', 'Thay được')}</span>
+          <span className="text-[12px] text-[#8B919C]">{tx('Can swap in', 'Thiếu thì thay bằng')}</span>
           <span className="flex items-center gap-1">
-            {holder.flexItems.map((it) => (
+            {swaps.map((it) => (
               <ItemLink key={it.apiName} itemId={it.apiName} size="sm" className="opacity-90" />
             ))}
           </span>
@@ -200,11 +206,11 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
     `${
       comp.detailScope === 'GLOBAL'
         ? tx('pooled from all servers', 'gộp mọi server')
-        : tx('latest games', 'các ván gần nhất')
+        : tx('latest games', 'các trận gần nhất')
     } · ${note}`;
 
   // "Ấn hay ghép": drawn directly once the drawer's preload has landed (no Suspense pass), else lazily
-  const emblemNote = sampleNote(tx('boards with the emblem, and who holds it', 'bàn có ấn, và người cầm'));
+  const emblemNote = sampleNote(tx('boards with the emblem, and who holds it', '% số trận có ấn, và tướng cầm'));
   const LoadedEmblemUse = loadedCompEmblemUse();
   const emblemUse = LoadedEmblemUse ? (
     <LoadedEmblemUse comp={comp} note={emblemNote} />
@@ -214,56 +220,51 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
     </Suspense>
   );
 
-  // Items that move the placement, split by direction; enough boards and ≥ 0.05 places so noise doesn't make the list
-  const { lift, drag } = splitItemDeltas(itemDeltaRows);
-
-  // One side only (e.g. nothing makes it worse): its rows spread over 2–3 columns instead of one narrow list
+  // Items the comp places better / worse with; enough boards and ≥ 0.05 places so noise doesn't make the list
+  const { lift, drag } = splitItemDeltas(
+    itemDeltaRows.filter((r) => itemById.has(r.itemId) && itemById.get(r.itemId)!.category !== 'component'),
+    boards
+  );
+  const swingNote = sampleNote(
+    tx("the comp's avg place with the item, against its usual one", 'hạng TB của đội khi có món đó, so với bình thường')
+  );
+  // One side only (nothing makes it worse, the usual case): its rows spread over 2–3 columns instead of one narrow list
   const oneSide = lift.length === 0 || drag.length === 0;
-  const itemList = (rows: typeof itemDeltaRows, label: string, color: string) =>
+  const swingList = (rows: typeof itemDeltaRows, title: string) =>
     rows.length > 0 && (
-      <div className="min-w-0">
-        <div className="mb-1 text-[11px] font-semibold" style={{ color }}>
-          {label}
-        </div>
+      <section className="min-w-0 space-y-2.5">
+        <DrawerSectionTitle note={swingNote}>{title}</DrawerSectionTitle>
         <div className={`${ITEM_LIST_FRAME} ${oneSide ? 'sm:grid-cols-2 xl:grid-cols-3' : ''}`}>
           {rows.map((row) => {
-            const item = itemById.get(row.itemId);
-            if (!item) return null;
+            const item = itemById.get(row.itemId)!;
+            const n = Math.abs(row.placeDelta).toFixed(2);
             return (
-              <div
-                key={row.itemId}
-                className="flex items-center justify-between gap-4 border-b border-white/[0.04] px-3 py-1.5"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <ItemLink itemId={item.apiName} size="sm" />
-                  <span className="text-[13px] text-[#E5E7EB] truncate">{locName(item)}</span>
+              <div key={row.itemId} className="flex items-center gap-2.5 border-b border-white/[0.04] px-3 py-1.5">
+                <ItemLink itemId={item.apiName} size="sm" />
+                {/* "3.56 · hơn 0.50 hạng": the number and what it means, no arrow or sign to decode. Under the name on
+                    phones: side by side cut one of the two short at 330px */}
+                <span className="flex min-w-0 flex-1 max-sm:flex-col sm:items-center sm:gap-2.5">
+                <span className="min-w-0 truncate text-[13px] text-[#E5E7EB] sm:flex-1">{locName(item)}</span>
+                <span className="shrink-0 whitespace-nowrap text-[12px] text-[#9CA3AF] sm:text-right">
+                  <span className="font-mono-num text-[14px] font-bold" style={{ color: getDeltaTextColor(row.placeDelta) }}>
+                    {row.avgPlace.toFixed(2)}
+                  </span>{' '}
+                  {row.placeDelta < 0 ? tx('{n} places better', 'hơn {n} hạng', { n }) : tx('{n} places worse', 'kém {n} hạng', { n })}
                 </span>
-                <span className="font-mono-num text-[12px] font-semibold whitespace-nowrap" style={{ color: getDeltaTextColor(row.placeDelta) }}>
-                  {tx('Avg {avg}', 'Hạng TB {avg}', { avg: row.avgPlace.toFixed(2) })}
                 </span>
               </div>
             );
           })}
         </div>
-      </div>
+      </section>
     );
-
-  const deltasTitle = (
-    <DrawerSectionTitle note={sampleNote(tx('avg place of the comp with the item', 'hạng TB của đội khi có món'))}>
-      {tx('Items that change the placement', 'Món làm hạng thay đổi')}
-    </DrawerSectionTitle>
-  );
   // No item on enough boards (ITEM_DELTA_MIN_GAMES): the block is left out
-  const deltasSection =
+  const swingsSection =
     lift.length > 0 || drag.length > 0 ? (
-    <section className="space-y-2.5 min-w-0">
-      {deltasTitle}
-      {/* Side by side when the section has the full width, stacked beside the star list */}
-      <div className={`grid grid-cols-1 gap-4 ${oneSide ? '' : 'md:grid-cols-2'}`}>
-        {itemList(lift, tx('Better', 'Tốt lên'), '#10B981')}
-        {itemList(drag, tx('Worse', 'Tệ đi'), '#F43F5E')}
+      <div className={`grid grid-cols-1 gap-x-4 gap-y-6 ${oneSide ? '' : 'md:grid-cols-2'}`}>
+        {swingList(lift, tx('Items that lift the comp', 'Đồ giúp đội về hạng cao hơn'))}
+        {swingList(drag, tx('Items that hold the comp back', 'Đồ khiến đội về hạng thấp hơn'))}
       </div>
-    </section>
     ) : null;
 
   return (
@@ -300,8 +301,8 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
 
       {carousel && carousel.length > 0 && (
         <section className="space-y-2.5">
-          <DrawerSectionTitle note={tx('components in order, and what they build here', 'mảnh đồ theo thứ tự, và món ghép ra trong đội')}>
-            {tx('Carousel', 'Đi chợ')}
+          <DrawerSectionTitle note={tx('components in order, and what they build here', 'theo thứ tự ưu tiên, kèm món ghép ra cho đội')}>
+            {tx('Carousel', 'Đi chợ nên lấy')}
           </DrawerSectionTitle>
           <div className="flex flex-wrap items-center gap-1.5">
             {carousel.map(({ itemId, buildsInto }, idx) => (
@@ -322,9 +323,7 @@ export const CompItemsPanel: React.FC<CompItemsPanelProps> = ({
         </section>
       )}
 
-      <CompItemBoostsSection comp={comp} />
-
-      {deltasSection}
+      {swingsSection}
     </div>
   );
 };

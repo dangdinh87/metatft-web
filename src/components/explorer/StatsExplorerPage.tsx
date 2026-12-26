@@ -1315,7 +1315,7 @@ export const StatsExplorerPage: React.FC<StatsExplorerPageProps> = ({
           title={tx('Stats are updating', 'Số liệu đang được cập nhật')}
           subtitle={tx(
             'There are not enough ranked games for this view yet. Check back soon.',
-            'Chưa có đủ ván xếp hạng cho mục này. Hãy quay lại sau.'
+            'Chưa có đủ trận xếp hạng cho mục này. Hãy quay lại sau.'
           )}
         />
       ) : visibleCount === 0 ? (

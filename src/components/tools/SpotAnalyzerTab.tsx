@@ -17,17 +17,15 @@ import type {
 import { useLanguage, type Language } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { requestSpotAnalysis } from '../../utils/apiClient';
-import { encodeRiotTeamCode } from '../../utils/boardCodec';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { ItemIcon } from '../common/ItemIcon';
-import { CheckIcon, CloseIcon } from '../common/ui-icons';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
+import { CloseIcon } from '../common/ui-icons';
 import { TftSelect } from '../primitives/TftSelect';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { CostSegmented } from '../primitives/CostSegmented';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { bundledStatsObserved, hasObservedSample } from '../../lib/observed-stats';
-import { track } from '../../lib/track';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 
 interface SpotAnalyzerTabProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
@@ -188,7 +186,6 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [rawResult, setRawResult] = useState<SpotAnalysisResult | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const prevLangRef = useRef<Language>(lang);
 
@@ -386,20 +383,6 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
         : null,
     [rawResult, stage, level, gold, hp, components, currentChamps, notes, lang]
   );
-
-  const handleCopyComp = async (compId: string) => {
-    const found = META_COMPS.find((c) => c.id === compId);
-    if (!found) return;
-    try {
-      await navigator.clipboard.writeText(encodeRiotTeamCode(found.units));
-      track('comp_copy_code', { place: 'spot_analyzer', item: compId });
-      rememberPlayingComp(compId);
-    } catch {
-      // ignore
-    }
-    setCopiedId(compId);
-    setTimeout(() => setCopiedId(null), 1800);
-  };
 
 
   const isEn = lang === 'en';
@@ -796,7 +779,6 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
                 {result.pivotLines.map((pv) => {
                   const foundComp = META_COMPS.find((c) => c.id === pv.compId);
                   const displayCompTitle = foundComp ? locName(foundComp) : pv.compName;
-                  const copied = copiedId === foundComp?.id;
                   return (
                     <div
                       key={pv.compId}
@@ -829,16 +811,14 @@ export const SpotAnalyzerTab: React.FC<SpotAnalyzerTabProps> = ({ onOpenInBuilde
 
                       {foundComp && (
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleCopyComp(foundComp.id)}
-                            className="h-7 px-2.5 rounded-[8px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-medium text-[#E5E7EB] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-                          >
-                            {copied && <CheckIcon className="w-3 h-3 text-[#E5E7EB]" />}
-                            <span>
-                              {copied ? tx('Copied', 'Đã chép') : tx('Copy code', 'Chép mã')}
-                            </span>
-                          </button>
+                          <CopyTeamCodeButton
+                            units={foundComp.units}
+                            name={displayCompTitle}
+                            place="spot_analyzer"
+                            compId={foundComp.id}
+                            className="h-7 rounded-[8px] bg-[#1F222B] px-2.5 text-[11px] font-medium text-[#E5E7EB] hover:bg-[#262A34]"
+                            iconClassName="w-3 h-3"
+                          />
                           <button
                             type="button"
                             onClick={() => onOpenInBuilder(foundComp.units, displayCompTitle)}

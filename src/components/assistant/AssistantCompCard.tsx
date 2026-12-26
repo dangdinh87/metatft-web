@@ -4,7 +4,7 @@
  * carry + best items ("Đồ chuẩn"), and a "Copy game code" action. Reuses the site's ChampPortrait /
  * ItemIcon so the card looks exactly like the tier list.
  */
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { META_COMPS } from '../../data/metaComps';
 import { champById, getPlaceTextColor } from '../../data/gameData';
 import { isModifiedClick } from '../../lib/seo/entity-link';
@@ -12,16 +12,12 @@ import { tx } from '../../lib/i18n/tx';
 import type { MetaComp } from '../../types/tft';
 import { pickCarry } from '../../lib/assistant/comp-carry';
 import { fetchMetaComps } from '../../utils/apiClient';
-import { encodeRiotTeamCode } from '../../utils/boardCodec';
-import { copyText } from '../../lib/ui/copy-text';
-import { CheckIcon, CopyIcon } from '../common/ui-icons';
+import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { ChampPortrait } from '../common/ChampPortrait';
 import { ItemIcon } from '../common/ItemIcon';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { navigateInApp, normalizeAssistantLinks, resolveAssistantHref } from './assistant-navigate';
-import { track } from '../../lib/track';
-import { rememberPlayingComp } from '../../lib/playing-comp';
 import { COMP_ID_SOURCE } from '../../lib/comp-id-pattern';
 
 const COMP_LINK = new RegExp(`\\]\\(/comps/(${COMP_ID_SOURCE})\\)`, 'g');
@@ -84,10 +80,6 @@ export function AssistantCompCard({
     (a, b) => (champById.get(a.champId)?.cost ?? 0) - (champById.get(b.champId)?.cost ?? 0)
   );
 
-  const [copied, setCopied] = useState(false);
-  const copiedTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
-
   const open = (e: MouseEvent<HTMLAnchorElement>) => {
     if (isModifiedClick(e)) return;
     e.preventDefault();
@@ -95,21 +87,10 @@ export function AssistantCompCard({
     onNavigate?.();
   };
 
-  // Same code as "Copy game code" on the comp page, for the in-game team planner. Say "copied"
-  // only when it really is (blocked clipboard in webviews / plain HTTP).
-  const copyCode = async () => {
-    if (!(await copyText(encodeRiotTeamCode(comp.units)))) return;
-    track('comp_copy_code', { place: 'choncc', item: comp.id });
-    rememberPlayingComp(comp.id);
-    setCopied(true);
-    window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setCopied(false), 2000);
-  };
-
   // The card body is the link: header with → , board, carry + best items. The copy action sits
   // outside the <a> (a button inside a link is invalid), pinned to the bottom-left corner.
   return (
-    <div className="group/card relative rounded-[10px] bg-[#1F222B] hover:bg-[#262A34] transition-colors">
+    <div data-copy-scope className="group/card relative rounded-[10px] bg-[#1F222B] hover:bg-[#262A34] transition-colors">
       <a
         href={href}
         onClick={open}
@@ -148,14 +129,16 @@ export function AssistantCompCard({
           </div>
         )}
       </a>
-      <button
-        type="button"
-        onClick={() => void copyCode()}
-        className="absolute bottom-2 left-1.5 inline-flex h-7 items-center gap-1.5 rounded-[6px] px-1.5 text-xs text-[#9CA3AF] hover:bg-[#2E3340] hover:text-[#F3F4F6] cursor-pointer transition-colors"
-      >
-        {copied ? <CheckIcon className="size-3.5 text-[#4ADE80]" /> : <CopyIcon className="size-3.5" />}
-        <span>{copied ? tx('Copied', 'Đã chép') : tx('Copy game code', 'Chép mã game')}</span>
-      </button>
+      <span className="absolute bottom-2 left-1.5">
+        <CopyTeamCodeButton
+          units={comp.units}
+          name={name}
+          place="choncc"
+          compId={comp.id}
+          className="h-7 rounded-[6px] px-1.5 text-xs text-[#C9CDD4] hover:bg-[#2E3340] hover:text-[#F3F4F6]"
+          iconClassName="size-3.5"
+        />
+      </span>
     </div>
   );
 }
