@@ -30,6 +30,7 @@ import { ACTIVE_SET } from '../../data/set-registry';
 import { entityIdFromSlug, entitySlugFromId, entitySlugFromLooseSlug } from './entity-slugs';
 import retiredEntitySlugs from '../../data/retired-entity-slugs.json';
 import retiredCompIds from '../../data/retired-comp-ids.json';
+import { COMP_ID_SOURCE } from '../comp-id-pattern';
 import { ARTICLE_SLUG_PATTERN } from '../../content/articles/articles-index';
 import { LANG_PATH_PREFIX, SITE_LANGS, isSiteLang, type SiteLang } from './site-config';
 
@@ -144,7 +145,7 @@ export const DETAIL_PARENT_TAB: Record<DetailEntityKind, PageTab> = {
   augment: 'database',
 };
 
-const COMP_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,80}$/;
+const COMP_ID_PATTERN = new RegExp(`^${COMP_ID_SOURCE}$`);
 
 function findKey<K extends string>(map: Record<K, string>, segment: string): K | undefined {
   return (Object.keys(map) as K[]).find((k) => map[k] === segment);
@@ -390,7 +391,7 @@ export function canonicalRedirectPath(rawPathname: string): string | null {
 }
 
 /** Ids the clustering engine gives a board no guide matches: "live-{trait}-{carry}" (meta-engine.ts) */
-const LIVE_COMP_ID = /^live-[a-z0-9]+(?:-[a-z0-9]+)?$/;
+const LIVE_COMP_ID = /^live-[a-z0-9_]+(?:-[a-z0-9_]+)?$/;
 const PUBLISHED_COMP_IDS: ReadonlySet<string> = new Set((retiredCompIds as { comp: string[] }).comp);
 
 /**

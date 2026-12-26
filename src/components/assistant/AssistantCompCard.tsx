@@ -21,8 +21,10 @@ import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { hasObservedSample } from '../../lib/observed-stats';
 import { navigateInApp, normalizeAssistantLinks, resolveAssistantHref } from './assistant-navigate';
 import { track } from '../../lib/track';
+import { COMP_ID_SOURCE } from '../../lib/comp-id-pattern';
 
-const COMP_LINK = /\]\(\/comps\/([a-z0-9][a-z0-9-]{0,80})\)/g;
+const COMP_LINK = new RegExp(`\\]\\(/comps/(${COMP_ID_SOURCE})\\)`, 'g');
+const COMP_LINK_LINE = new RegExp(`^\\[[^\\]]*\\]\\(/comps/(${COMP_ID_SOURCE})\\)$`);
 const MAX_CARDS = 2;
 
 /** Comp ids linked in a reply, in order, de-duplicated, capped. */
@@ -41,7 +43,7 @@ export function stripStandaloneCompLinks(text: string, ids: string[]): string {
   return normalizeAssistantLinks(text)
     .split('\n')
     .filter((line) => {
-      const m = line.trim().match(/^\[[^\]]*\]\(\/comps\/([a-z0-9-]+)\)$/);
+      const m = line.trim().match(COMP_LINK_LINE);
       return !(m && ids.includes(m[1]));
     })
     .join('\n')

@@ -14,7 +14,8 @@ import { SETS, type SetInfo } from '../src/data/set-registry';
 import type { DbAdapter } from '../src/lib/db/adapter';
 import type { D1DatabaseLike, D1PreparedStatementLike } from '../src/lib/db/d1Adapter';
 import { listIndexablePlayers, refreshIndexablePlayers, INDEXABLE_REFRESH_MS } from '../src/lib/seo/player-seo-data';
-import { canonicalRedirectPath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
+import { matchTemplates } from '../src/lib/clustering/archetype-signature-match';
+import { buildSitePath, canonicalRedirectPath, parseSitePath, retiredDetailFallbackPath } from '../src/lib/seo/site-routes';
 import { offbeatRowPath } from '../src/lib/seo/page-seo';
 import { REGION_CODES } from '../src/types/tft';
 
@@ -38,6 +39,18 @@ test('a comp id that once had a page still redirects: this set 302, a past set 3
   // Engine-made ids can't be listed: recognised by their form
   assert.deepEqual(retiredDetailFallbackPath('/en/comps/live-kda-evelynn'), { path: '/en', permanent: false });
   assert.deepEqual(retiredDetailFallbackPath('/comps/live-flex'), { path: '/', permanent: false });
+  assert.deepEqual(retiredDetailFallbackPath('/comps/live-amumu19_uniquetrait-bard'), { path: '/', permanent: false });
+});
+
+test('a comp whose id holds "_" (trait API name "Alistar19_UniqueTrait") has a page like any other', () => {
+  const id = 'live-alistar19_uniquetrait-alistar';
+  const path = buildSitePath({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id } });
+  assert.deepEqual(path, { pathname: `/comps/${id}`, fallbackDetail: false });
+  assert.deepEqual(parseSitePath(`/en/comps/${id}`)?.detail, { kind: 'comp', id });
+  assert.equal(parseSitePath('/comps/_x'), null);
+  // Every id the matching can hand out (seeds and the added lineups) builds a page address
+  for (const c of matchTemplates(META_COMPS))
+    assert.equal(buildSitePath({ lang: 'vi', tab: 'comps', detail: { kind: 'comp', id: c.id } }).pathname, `/comps/${c.id}`);
 });
 
 test('a bài dị opened as a comp page goes to its row on /bai-di', () => {

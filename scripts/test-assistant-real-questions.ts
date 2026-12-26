@@ -21,6 +21,7 @@ import {
 import { buildFocusText } from '../src/lib/assistant/assistant-api-handlers';
 import { buildAssistantKnowledge } from '../src/lib/assistant/assistant-knowledge';
 import { buildAssistantSystemPrompt } from '../src/lib/assistant/assistant-prompt';
+import { compIdsInText, stripStandaloneCompLinks } from '../src/components/assistant/AssistantCompCard';
 import { repairCompLinks } from '../src/lib/assistant/comp-link-repair';
 import { repairCompStats } from '../src/lib/assistant/comp-stat-repair';
 
@@ -243,4 +244,19 @@ test('a tier / avg placement the model invented for a named comp is put back (li
   const none = 'Đội này hạng A, hạng trung bình 4.48.';
   assert.equal(repairCompStats(none, comps), none);
   assert.equal(repairCompStats(live, []), live);
+});
+
+test('a comp id holding "_" is a comp link like any other: card, own line dropped, wrong link repaired (26/12)', () => {
+  const id = 'live-alistar19_uniquetrait-alistar';
+  const reply = `Đồng Quê Aurora\n[Xem đội hình →](/comps/${id})`;
+  assert.deepEqual(compIdsInText(reply), [id]);
+  assert.equal(stripStandaloneCompLinks(reply, [id]), 'Đồng Quê Aurora');
+  const pair = [
+    { id, name: 'Đồng Quê Aurora', nameEn: 'Country Aurora' },
+    { id: 's19-kda19-neeko19', name: 'K/DA Neeko', nameEn: 'K/DA Neeko' },
+  ];
+  assert.equal(
+    repairCompLinks(`- **K/DA Neeko** [Xem đội hình →](/comps/${id})`, pair),
+    '- **K/DA Neeko** [Xem đội hình →](/comps/s19-kda19-neeko19)'
+  );
 });

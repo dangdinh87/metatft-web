@@ -8,10 +8,12 @@
  */
 import { tftData } from '../../data/gameData';
 import type { MetaComp } from '../../types/tft';
+import { COMP_ID_SOURCE } from '../comp-id-pattern';
 
 type NamedComp = Pick<MetaComp, 'id' | 'name' | 'nameEn'>;
 
-const COMP_LINK = /\]\(\s*(?:https?:\/\/[^/\s)]*)?\/comps\/([a-z0-9][a-z0-9-]{0,80})\s*\)/gi;
+const COMP_LINK = new RegExp(`\\]\\(\\s*(?:https?://[^/\\s)]*)?/comps/(${COMP_ID_SOURCE})\\s*\\)`, 'gi');
+const COMP_PATH = new RegExp(`/comps/${COMP_ID_SOURCE}`, 'i');
 const BULLET_START = /^\s*(?:[-*•]|\d+[.)])\s+/;
 /** How far up a link-only line looks for the bullet it belongs to. */
 const MAX_LOOKBACK = 3;
@@ -93,7 +95,7 @@ export function repairCompLinks(text: string, comps: NamedComp[]): string {
         const named = compsNamedIn(contextOf(lines, i, offset, comps), comps);
         if (named.length !== 1 || named[0].id === id) return match;
         // Several comps named, or the link already points at one of them: leave it to the model
-        return match.replace(/\/comps\/[a-z0-9-]+/i, `/comps/${named[0].id}`);
+        return match.replace(COMP_PATH, `/comps/${named[0].id}`);
       }),
     )
     .join('\n');
