@@ -166,7 +166,6 @@ export const CompPeekTrigger: React.FC<CompPeekCardProps & { children: React.Rea
   <RichTooltipTrigger
     className={className}
     widthClass="w-[300px]"
-    openDelayMs={350}
     disabled={!canHover()}
     renderContent={() => <CompPeekCard {...card} />}
   >

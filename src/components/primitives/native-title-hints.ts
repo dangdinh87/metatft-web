@@ -17,12 +17,14 @@
  * `data-native-title="off"` on an element (or an ancestor) leaves its title to the browser.
  */
 import { hintStore } from './hint-tooltip-store';
-import { HINT_OPEN_DELAY_MS } from './HintTooltip';
+import { TOOLTIP_OPEN_DELAY_MS } from './tooltip-timing';
 
 const STASH = 'data-hint-title';
 const LONG_LABEL = 42;
 
 let active: { el: HTMLElement; id: string } | null = null;
+/** Pressed: its hint stays quiet until the pointer has left it (a copy icon turning into a tick is no new hover) */
+let pressed: HTMLElement | null = null;
 
 /** Pointer is on a champion / item / trait / augment trigger: its card says it all, the title only goes quiet */
 function onEntityTrigger(target: EventTarget | null): boolean {
@@ -100,7 +102,7 @@ function begin(el: HTMLElement, immediate: boolean, silent = false) {
     hintStore.show({ id, ...split(text), rect });
   };
   if (immediate || hintStore.warm()) show();
-  else openTimer = window.setTimeout(show, HINT_OPEN_DELAY_MS);
+  else openTimer = window.setTimeout(show, TOOLTIP_OPEN_DELAY_MS);
 }
 
 function install() {
@@ -110,7 +112,8 @@ function install() {
     (e) => {
       if (e.pointerType !== 'mouse') return;
       const el = titled(e.target);
-      if (el) begin(el, false, onEntityTrigger(e.target));
+      if (pressed && !(e.target instanceof Node && pressed.contains(e.target))) pressed = null;
+      if (el) begin(el, false, el === pressed || onEntityTrigger(e.target));
       else if (active && !(e.target instanceof Node && active.el.contains(e.target))) close();
     },
     { passive: true }
@@ -138,7 +141,15 @@ function install() {
   doc.addEventListener('focusout', (e) => {
     if (active && e.target === active.el) close();
   });
-  doc.addEventListener('pointerdown', close, { capture: true, passive: true });
+  doc.addEventListener(
+    'pointerdown',
+    (e) => {
+      pressed = titled(e.target);
+      close();
+      hintStore.cool();
+    },
+    { capture: true, passive: true }
+  );
   doc.addEventListener('keydown', (e) => e.key === 'Escape' && close());
   window.addEventListener('scroll', close, { capture: true, passive: true });
   window.addEventListener('resize', close, { passive: true });

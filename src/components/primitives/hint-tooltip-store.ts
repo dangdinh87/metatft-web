@@ -28,6 +28,10 @@ export const hintStore = {
   get: () => current,
   /** True while a bubble shows or just closed: the next one skips its open delay (delay group) */
   warm: () => current != null || performance.now() - lastHiddenAt < SKIP_DELAY_MS,
+  /** After a press: the scanning is over, the next hint waits its full delay */
+  cool() {
+    lastHiddenAt = -Infinity;
+  },
   subscribe(fn: () => void) {
     listeners.add(fn);
     return () => listeners.delete(fn);

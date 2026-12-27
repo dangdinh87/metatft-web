@@ -37,6 +37,7 @@ import { cleanTraitDescLines, readableStatText } from '../../lib/trait-desc-line
 import { gameItemSuggestions, topPlayedItems } from '../../lib/game-item-suggestions';
 import { fetchUnitItems } from '../../lib/stats/insights-client';
 import { TOOLTIP_SURFACE_STYLE } from '../primitives/tooltip-surface';
+import { restingAfterPress, TOOLTIP_CALM_DELAY_MS, TOOLTIP_OPEN_DELAY_MS, tooltipPace } from '../primitives/tooltip-timing';
 import { HintTooltip as HintBubble } from '../primitives/HintTooltip';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
@@ -122,7 +123,7 @@ interface TooltipShellProps {
   disabled?: boolean;
   className?: string;
   widthClass?: string;
-  /** Hover delay before opening (default 40ms). Big triggers a pointer crosses often want longer. */
+  /** Hover delay before opening (default TOOLTIP_OPEN_DELAY_MS, primitives/tooltip-timing) */
   openDelayMs?: number;
   renderContent: (closeTooltip: () => void) => React.ReactNode;
   /** Called once when the pointer first reaches the trigger: start loading what the card needs before it opens. */
@@ -134,6 +135,7 @@ interface TooltipShellProps {
 
 interface NativeClaimedEvent extends MouseEvent {
   __tftTooltipClaimedDepth?: number;
+  __tftTooltipClaimedBy?: symbol;
 }
 
 function computeUnionRect(root: HTMLElement): DOMRect | null {
@@ -197,13 +199,6 @@ function resolveAnchorRect(
 
 const MAX_TOOLTIP_DEPTH = 1;
 /**
- * Hover delay before a card opens (owner 21/12/2026 tooltip rework, measured: Blitz ~170 ms, TFT Academy ~150 ms,
- * MetaTFT ~530 ms). The old 40 ms popped a card under every portrait the pointer swept across a tier-list row on
- * its way somewhere else; 150 ms still feels instant on purpose, and a neighbour opens at once (handoff).
- */
-const OPEN_DELAY_MS = 150;
-
-/**
  * A trigger that wraps a whole row (icon + name + numbers) opens only over the element marked with
  * this attribute, usually the icon: hovering the text next to it must not pop a tooltip.
  * Triggers with no marked element keep the old behaviour (the whole wrapped content is live).
@@ -260,7 +255,7 @@ const lastClosedAtDepth = new Map<number, { rect: DOMRect; at: number }>();
 /** Pointer is inside an open tooltip at this depth: a trigger crossed on the way there must not steal it. */
 const popoverHoveredAtDepth = new Map<number, boolean>();
 /** While another tooltip is open, wait this long before switching (time to travel into the open one). */
-const SWITCH_INTENT_MS = 40;
+const SWITCH_INTENT_MS = 100;
 
 function recentHandoff(depth: number): { rect: DOMRect; at: number } | null {
   const h = lastClosedAtDepth.get(depth);
@@ -312,7 +307,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   disabled = false,
   className = '',
   widthClass = 'w-[310px]',
-  openDelayMs = OPEN_DELAY_MS,
+  openDelayMs = TOOLTIP_OPEN_DELAY_MS,
   renderContent,
   onWarm,
   accent,
@@ -331,6 +326,8 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
 
   const inTriggerRef = useRef(false);
+  /** Pressed here (or the trigger appeared under a pointer that just pressed): no card until the pointer leaves */
+  const pressedRef = useRef(false);
   const focusedRef = useRef(false);
   const inPopoverRef = useRef(false);
   const hoveredChildrenRef = useRef<Set<symbol>>(new Set());
@@ -528,6 +525,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       if (popRef.current?.contains(t) || wrapRef.current?.contains(t)) return;
       if (t instanceof Element && t.closest('[data-tft-tooltip-popover="true"]')) return;
       closeImmediate();
+      lastClosedAtDepth.delete(depth);
     };
 
     window.addEventListener('scroll', handleScroll, true);
@@ -540,7 +538,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open, closeImmediate]);
+  }, [open, closeImmediate, depth]);
 
   useLayoutEffect(() => {
     if (!open || !anchorRect || !popRef.current) return;
@@ -726,6 +724,9 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     }
     if (isTouchHoverOnAction(wrapRef.current, e.target) || isEmulatedAfterTouch()) return;
     const native = e.nativeEvent as NativeClaimedEvent;
+    // Coming in from outside the window React runs onMouseOver and onMouseEnter off one native event: the second
+    // call used to read as "a nested trigger took it" and cancelled the first, so the first hover showed nothing
+    if (native.__tftTooltipClaimedBy === instanceIdRef.current) return;
     if (native.__tftTooltipClaimedDepth !== undefined && native.__tftTooltipClaimedDepth >= depth) {
       inTriggerRef.current = false;
       if (open) {
@@ -747,8 +748,12 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       if (open) scheduleClose(120);
       return;
     }
-    anchorElRef.current = hotspot ?? wrapRef.current;
     native.__tftTooltipClaimedDepth = depth;
+    native.__tftTooltipClaimedBy = instanceIdRef.current;
+    if (!open && restingAfterPress(e.clientX, e.clientY)) pressedRef.current = true;
+    const pace = tooltipPace(wrapRef.current);
+    if (pressedRef.current || pace === 'off') return;
+    anchorElRef.current = hotspot ?? wrapRef.current;
     pointerRef.current = { x: e.clientX, y: e.clientY };
     inTriggerRef.current = true;
     cancelCloseTimer();
@@ -761,16 +766,16 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
 
     if (openTimerRef.current !== null) return;
     // Another tooltip at this depth is open or just closed: switch now, no hover delay
-    const switching = activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null;
+    const switching = pace !== 'calm' && (activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null);
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
-      if (!inTriggerRef.current) return;
+      if (!inTriggerRef.current || tooltipPace(wrapRef.current) === 'off') return;
       // The pointer was only passing through on its way into the open tooltip: leave that one open
       if (switching && popoverHoveredAtDepth.get(depth)) return;
       const rect = resolveAnchorRect(anchorElRef.current, pointerRef.current, depth);
       if (!rect) return;
       showCard(rect, activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null);
-    }, switching ? Math.max(SWITCH_INTENT_MS, openDelayMs / 2) : openDelayMs);
+    }, switching ? SWITCH_INTENT_MS : pace === 'calm' ? Math.max(TOOLTIP_CALM_DELAY_MS, openDelayMs) : openDelayMs);
   };
 
   const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
@@ -780,6 +785,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
       return;
     }
     inTriggerRef.current = false;
+    pressedRef.current = false;
     if (openTimerRef.current !== null) {
       window.clearTimeout(openTimerRef.current);
       openTimerRef.current = null;
@@ -796,7 +802,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     } catch {
       // :focus-visible unsupported -> treat as keyboard focus
     }
-    if (focusedRef.current) return;
+    if (focusedRef.current || tooltipPace(wrapRef.current) === 'off') return;
     focusedRef.current = true;
     cancelCloseTimer();
     if (open || openTimerRef.current !== null) return;
@@ -829,6 +835,11 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   // link or button opens its card; a tap outside (pointerdown listener above) closes it. Links keep navigating.
   const handleTriggerPointerDown = (e: React.PointerEvent<HTMLSpanElement>) => {
     touchPointerType = e.pointerType;
+    if (e.pointerType !== 'mouse') return;
+    // The player has chosen: the card (or the wait for it) is only in the way of what the press does
+    pressedRef.current = true;
+    closeImmediate();
+    lastClosedAtDepth.delete(depth);
   };
   const handleTriggerClick = (e: React.MouseEvent<HTMLSpanElement>) => {
     if (touchPointerType !== 'touch' && touchPointerType !== 'pen') return;

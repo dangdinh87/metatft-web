@@ -1177,7 +1177,7 @@ html[data-nav-pending] #main-content {
 }
 
 /* "Chép mã game" (components/common/copy-team-code-button.tsx). Transitions, not keyframes: a second click picks up
-   from wherever the button is. The green "Đã chép mã" face lies over the resting one and is uncovered: a wipe from the
+   from wherever the button is. The amber "Đã chép mã" face lies over the resting one and is uncovered: a wipe from the
    left on the labelled button, a circle from the middle on the square one. It leaves by fading (quicker than it came),
    and only then snaps back to covered. */
 .copy-code {

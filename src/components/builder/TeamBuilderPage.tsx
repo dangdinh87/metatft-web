@@ -48,6 +48,7 @@ import { CostSegmented } from '../primitives/CostSegmented';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { ChampionTooltipTrigger, HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
+import { TOOLTIP_PACE_ATTR } from '../primitives/tooltip-timing';
 import { openEntityDetail } from '../details/detailTypes';
 import { TftGoldCoinIcon } from '../common/TftIcons';
 import {
@@ -700,7 +701,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   );
 
   return (
-    <div className="space-y-3">
+    // Cards wait longer here than on the reading pages, and stay away while a unit or an item is in hand
+    <div className="space-y-3" {...{ [TOOLTIP_PACE_ATTR]: pendingChampId || pendingItemId ? 'off' : 'calm' }}>
       <header className="pt-1 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">

@@ -4,8 +4,8 @@
  * the one place the site spends motion on (owner 27/12/2026: "cần animation thật xịn … tính năng user dùng nhiều
  * nhất"):
  *   1. press: the button gives (scale 0.96) at once;
- *   2. the code is really on the clipboard (never before): a green fill wipes across, the tick draws itself and the
- *      label turns to "Đã chép mã"; the comp's portraits are pulled into the button (lib/ui/fly-faces.ts) and it
+ *   2. the code is really on the clipboard (never before): the amber of a pinned pin wipes across, the tick draws
+ *      itself and the label turns to "Đã chép mã" (green with a dark tick looked foreign here, owner 27/12); the comp's portraits are pulled into the button (lib/ui/fly-faces.ts) and it
  *      swells a little as they land;
  *   3. after COPIED_MS the button is itself again.
  * At rest it looks like the button that was there before: a bare icon in a row, a quiet label elsewhere. The motion is
@@ -46,7 +46,7 @@ const LABEL_LOOK = 'h-8 rounded-[8px] bg-[#1F222B] px-3 text-[12px] font-semibol
 const ICON_LOOK = 'touch-hit h-8 w-8 rounded-[8px] text-[#8B919C] hover:bg-white/[0.06] hover:text-white';
 
 const Tick: React.FC<{ className?: string; pathRef: React.Ref<SVGPathElement> }> = ({ className, pathRef }) => (
-  <svg viewBox="0 0 24 24" className={className} style={{ color: '#06281D' }} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 24 24" className={className} style={{ color: '#F5A623' }} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path ref={pathRef} d="M5 12.7l4.6 4.6L19 7.8" pathLength={1} strokeDasharray={1} />
   </svg>
 );
@@ -118,7 +118,7 @@ export const CopyTeamCodeButton = React.forwardRef<HTMLButtonElement, CopyTeamCo
             </span>
           )}
         </span>
-        <span aria-hidden="true" className="copy-code__done absolute inset-0 inline-flex rounded-[inherit] items-center justify-center gap-2 bg-[#10B981] text-[#06281D]">
+        <span aria-hidden="true" className="copy-code__done absolute inset-0 inline-flex rounded-[inherit] items-center justify-center gap-2 bg-[#F5A623]/[0.14] text-[#F5A623]">
           <Tick pathRef={tick} className={`${icon} shrink-0`} />
           {variant === 'label' && <span className="font-bold">{tx('Code copied', 'Đã chép mã')}</span>}
         </span>

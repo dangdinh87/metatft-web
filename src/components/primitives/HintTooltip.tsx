@@ -2,7 +2,8 @@
  * Hint tooltip: a bold label plus one plain sentence (icon-only buttons, the comp row stats). Replaces the
  * native `title` attribute, which shows late, only on mouse, and only one line.
  *
- * - Opens on hover (short delay) and on keyboard focus; closes on leave, blur, Escape, scroll or resize.
+ * - Opens when the pointer rests on it (tooltip-timing.ts) and on keyboard focus; closes on press, leave, blur,
+ *   Escape, scroll or resize. After a press it stays away until the pointer leaves and comes back.
  * - One bubble for the whole page (hint-tooltip-layer.tsx, Motion springs): moving from one hint to the next
  *   glides that bubble over instead of closing one and opening another (owner 12/12/2026: "giật giật rất tệ,
  *   giống các web cổ" → "tìm thư viện làm mượt hơn, ý tôi animation"). Like Radix / Floating UI delay
@@ -12,6 +13,7 @@
  */
 import React, { cloneElement, useCallback, useEffect, useId, useRef } from 'react';
 import { hintStore } from './hint-tooltip-store';
+import { TOOLTIP_OPEN_DELAY_MS } from './tooltip-timing';
 import './hint-tooltip-layer';
 
 interface HintTooltipProps {
@@ -21,7 +23,6 @@ interface HintTooltipProps {
   children: React.ReactElement<React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLElement> }>;
 }
 
-export const HINT_OPEN_DELAY_MS = 220;
 /** Leaving a trigger waits this long before hiding, so stepping onto the next one glides instead */
 const LEAVE_GRACE_MS = 80;
 
@@ -102,9 +103,12 @@ export const HintTooltip: React.FC<HintTooltipProps> = ({ label, description, ch
     <span
       ref={wrapRef}
       className="inline-flex"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && show(HINT_OPEN_DELAY_MS)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && show(TOOLTIP_OPEN_DELAY_MS)}
       onPointerLeave={() => hide()}
-      onPointerDown={(e) => e.pointerType !== 'mouse' && hide(true)}
+      onPointerDown={() => {
+        hide(true);
+        hintStore.cool();
+      }}
     >
       {trigger}
     </span>
