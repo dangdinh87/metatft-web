@@ -112,7 +112,7 @@ Use these instead of raw elements. All live in `src/components/primitives/`.
 ## Tooltips
 
 - When they open (`primitives/tooltip-timing.ts`, owner 27/12/2026: who wants the explanation waits, who clicks does not need it): the pointer rests 500ms on the trigger; a neighbour then opens quickly while the player is reading. A press closes the card and keeps it away until the pointer leaves, also on a unit that just landed under it. Never give one trigger a shorter delay of its own. Keyboard focus opens at once.
-- Team builder (`data-tooltip-pace` on the page root): `calm`, 700ms every time with no quick switch; `off` while a unit or an item is in hand.
+- Team builder: no hover cards at all (`data-tooltip-cards="off"` on the page root, owner 27/12/2026). What the player must know is written on the page: names under the champion tiles, the readout line above the item grids. Only icon-only buttons keep their one-line label.
 - Champion: 112px splash banner with name, cost pill and trait rows over it, then items, stats, ability (2 lines).
 - Item: 40px icon, `[A] + [B]` recipe, then the passive.
 - Trait: description, then one row per breakpoint. When the dataset has no numbers for a breakpoint, show the unit range ("2–3 tướng").

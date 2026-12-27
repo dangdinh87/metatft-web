@@ -486,11 +486,6 @@ export const HexBoard: React.FC<HexBoardProps> = ({
                     onRightClickHex(row, col);
                   }
                 }}
-                title={
-                  !champ && interactive
-                    ? tx('Hex ({row}, {col})', 'Ô ({row}, {col})', { row: row + 1, col: col + 1 })
-                    : undefined
-                }
                 className={`group/hex relative ${hexW} ${hexH} flex items-center justify-center transition-transform duration-150 ease-out ${
                   interactive
                     ? 'cursor-pointer hover:scale-105 active:scale-[0.96] data-[drop]:scale-110 outline-none focus-visible:ring-1 focus-visible:ring-white/60 rounded-[6px]'

@@ -48,7 +48,7 @@ import { CostSegmented } from '../primitives/CostSegmented';
 import { TftSearchInput } from '../primitives/TftSearchInput';
 import { TftSegmented } from '../primitives/TftSegmented';
 import { ChampionTooltipTrigger, HintTooltip, ItemTooltipTrigger } from '../common/TftTooltip';
-import { TOOLTIP_PACE_ATTR } from '../primitives/tooltip-timing';
+import { TOOLTIP_CARDS_ATTR } from '../primitives/tooltip-timing';
 import { openEntityDetail } from '../details/detailTypes';
 import { TftGoldCoinIcon } from '../common/TftIcons';
 import {
@@ -143,6 +143,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
 
   // True 10x10 Interactive Matrix state (BFSword..Spatula + FryingPan)
   const [selectedBaseCompId, setSelectedBaseCompId] = useState<string | null>(null);
+  /** The item under the pointer in the icon grid: its name shows on the line above (there is no hover card here) */
+  const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
   const [hoveredMatrixPair, setHoveredMatrixPair] = useState<{
     rowId: string;
     colId: string;
@@ -692,6 +694,13 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
     </button>
   );
 
+  /** The items panel's line while no item is under the pointer */
+  const itemHint = selectedUnit
+    ? tx('Select a cell to equip it on {name}', 'Nhấn một ô để lắp ngay cho {name}', {
+        name: locName(champById.get(selectedUnit.champId)),
+      })
+    : tx('Drag or select a cell, then pick a board unit', 'Kéo thả hoặc nhấn một ô, rồi chọn tướng trên sân');
+
   const costPills = (
     <CostSegmented
       value={costFilter}
@@ -701,8 +710,8 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
   );
 
   return (
-    // Cards wait longer here than on the reading pages, and stay away while a unit or an item is in hand
-    <div className="space-y-3" {...{ [TOOLTIP_PACE_ATTR]: pendingChampId || pendingItemId ? 'off' : 'calm' }}>
+    // No hover cards on this page: they covered the board and the pickers (owner 27/12/2026)
+    <div className="space-y-3" {...{ [TOOLTIP_CARDS_ATTR]: 'off' }}>
       <header className="pt-1 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">
@@ -1540,16 +1549,7 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[#9CA3AF] truncate">
-                          {selectedUnit
-                            ? tx('Select a cell to equip it on {name}', 'Nhấn một ô để lắp ngay cho {name}', {
-                                name: locName(champById.get(selectedUnit.champId)),
-                              })
-                            : tx(
-                                'Drag or select a cell, then pick a board unit',
-                                'Kéo thả hoặc nhấn một ô, rồi chọn tướng trên sân'
-                              )}
-                        </span>
+                        <span className="text-[#9CA3AF] truncate">{itemHint}</span>
                       )}
                     </div>
 
@@ -1695,6 +1695,18 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                       aria-label={t('builder.itemSearch')}
                     />
 
+                    {/* Same readout line as the matrix: the tiles are icons, this is where their name is */}
+                    <div className="flex min-h-5 items-center gap-1.5 text-[12px]">
+                      {hoveredItemId ? (
+                        <>
+                          <img src={itemById.get(hoveredItemId)?.icon} alt="" className="h-4 w-4 shrink-0 rounded-[3px] object-cover" />
+                          <span className="truncate font-semibold text-[#F3F4F6]">{locName(itemById.get(hoveredItemId))}</span>
+                        </>
+                      ) : (
+                        <span className="truncate text-[#9CA3AF]">{itemHint}</span>
+                      )}
+                    </div>
+
                     <div className="grid grid-cols-7 gap-1.5 max-h-[336px] overflow-y-auto pr-1 [scrollbar-gutter:stable]">
                       {filteredItems.map((it) => {
                         const isPending = pendingItemId === it.apiName;
@@ -1710,6 +1722,10 @@ export const TeamBuilderPage: React.FC<TeamBuilderPageProps> = ({
                                 e.dataTransfer.setData('application/x-tft-item', it.apiName);
                               }}
                               onClick={() => equipOrQueueItem(it.apiName)}
+                              onMouseEnter={() => setHoveredItemId(it.apiName)}
+                              onMouseLeave={() => setHoveredItemId(null)}
+                              onFocus={() => setHoveredItemId(it.apiName)}
+                              onBlur={() => setHoveredItemId(null)}
                               className={`p-1 rounded-[6px] flex flex-col items-center cursor-pointer transition-colors outline-none focus-visible:ring-1 focus-visible:ring-white/60 ${
                                 isPending
                                   ? 'bg-[#262A34] ring-1 ring-white/60'

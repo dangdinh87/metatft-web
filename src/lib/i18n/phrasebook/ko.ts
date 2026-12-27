@@ -227,7 +227,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "2SL": "2칸",
   "{name} {stars}★, hex {row}-{col}": "{name} {stars}★, {row}-{col} 칸",
   "Empty hex {row}-{col}": "빈 칸 {row}-{col}",
-  "Hex ({row}, {col})": "칸 ({row}, {col})",
   "Back to top": "맨 위로",
   "How to unlock": "해금 방법",
   "Suggested in game": "게임 추천",

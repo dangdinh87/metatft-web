@@ -227,7 +227,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "2SL": "2 esp.",
   "{name} {stars}★, hex {row}-{col}": "{name} {stars}★, hex {row}-{col}",
   "Empty hex {row}-{col}": "Hex vazio {row}-{col}",
-  "Hex ({row}, {col})": "Hex ({row}, {col})",
   "Back to top": "Voltar ao topo",
   "How to unlock": "Como desbloquear",
   "Suggested in game": "Sugeridos no jogo",

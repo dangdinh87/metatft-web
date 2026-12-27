@@ -9,20 +9,12 @@
  * Keyboard focus is not a hover and keeps opening at once.
  */
 export const TOOLTIP_OPEN_DELAY_MS = 500;
-/** Pages where the pointer works rather than reads (the team builder) */
-export const TOOLTIP_CALM_DELAY_MS = 700;
-
 /**
- * On an ancestor of the triggers: `calm` = the longer wait, every time (no quick switch between neighbours);
- * `off` = no cards at all (a unit or item is in hand).
+ * `data-tooltip-cards="off"` on an ancestor: no champion / item / trait card opens inside it, on hover or focus. The
+ * team builder has it (owner 27/12/2026): the pointer works there, and even a card that waited lay over the board.
  */
-export const TOOLTIP_PACE_ATTR = 'data-tooltip-pace';
-export type TooltipPace = 'normal' | 'calm' | 'off';
-
-export function tooltipPace(el: Element | null): TooltipPace {
-  const v = el?.closest(`[${TOOLTIP_PACE_ATTR}]`)?.getAttribute(TOOLTIP_PACE_ATTR);
-  return v === 'calm' || v === 'off' ? v : 'normal';
-}
+export const TOOLTIP_CARDS_ATTR = 'data-tooltip-cards';
+export const tooltipCardsOff = (el: Element | null): boolean => el?.closest(`[${TOOLTIP_CARDS_ATTR}="off"]`) != null;
 
 /** The pointer still counts as "where it pressed" within this distance (a hand is never perfectly still) */
 const REST_RADIUS_PX = 12;

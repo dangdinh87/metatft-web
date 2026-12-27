@@ -227,7 +227,6 @@ export const PHRASEBOOK: Record<string, string> = {
   "2SL": "2枠",
   "{name} {stars}★, hex {row}-{col}": "{name} {stars}★、ヘックス {row}-{col}",
   "Empty hex {row}-{col}": "空きヘックス {row}-{col}",
-  "Hex ({row}, {col})": "ヘックス ({row}, {col})",
   "Back to top": "トップへ戻る",
   "How to unlock": "解放方法",
   "Suggested in game": "ゲーム内のおすすめ",

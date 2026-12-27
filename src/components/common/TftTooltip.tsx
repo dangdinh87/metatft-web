@@ -37,7 +37,7 @@ import { cleanTraitDescLines, readableStatText } from '../../lib/trait-desc-line
 import { gameItemSuggestions, topPlayedItems } from '../../lib/game-item-suggestions';
 import { fetchUnitItems } from '../../lib/stats/insights-client';
 import { TOOLTIP_SURFACE_STYLE } from '../primitives/tooltip-surface';
-import { restingAfterPress, TOOLTIP_CALM_DELAY_MS, TOOLTIP_OPEN_DELAY_MS, tooltipPace } from '../primitives/tooltip-timing';
+import { restingAfterPress, TOOLTIP_OPEN_DELAY_MS, tooltipCardsOff } from '../primitives/tooltip-timing';
 import { HintTooltip as HintBubble } from '../primitives/HintTooltip';
 
 /* ==================== DEPTH CONTEXT & SINGLETON COORDINATION ==================== */
@@ -718,6 +718,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
   }
 
   const handleTriggerEnter = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (tooltipCardsOff(wrapRef.current)) return;
     if (onWarm && !warmedRef.current) {
       warmedRef.current = true;
       onWarm();
@@ -751,8 +752,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     native.__tftTooltipClaimedDepth = depth;
     native.__tftTooltipClaimedBy = instanceIdRef.current;
     if (!open && restingAfterPress(e.clientX, e.clientY)) pressedRef.current = true;
-    const pace = tooltipPace(wrapRef.current);
-    if (pressedRef.current || pace === 'off') return;
+    if (pressedRef.current) return;
     anchorElRef.current = hotspot ?? wrapRef.current;
     pointerRef.current = { x: e.clientX, y: e.clientY };
     inTriggerRef.current = true;
@@ -766,16 +766,16 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
 
     if (openTimerRef.current !== null) return;
     // Another tooltip at this depth is open or just closed: switch now, no hover delay
-    const switching = pace !== 'calm' && (activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null);
+    const switching = activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null;
     openTimerRef.current = window.setTimeout(() => {
       openTimerRef.current = null;
-      if (!inTriggerRef.current || tooltipPace(wrapRef.current) === 'off') return;
+      if (!inTriggerRef.current) return;
       // The pointer was only passing through on its way into the open tooltip: leave that one open
       if (switching && popoverHoveredAtDepth.get(depth)) return;
       const rect = resolveAnchorRect(anchorElRef.current, pointerRef.current, depth);
       if (!rect) return;
       showCard(rect, activeTooltipByDepth.has(depth) || recentHandoff(depth) !== null);
-    }, switching ? SWITCH_INTENT_MS : pace === 'calm' ? Math.max(TOOLTIP_CALM_DELAY_MS, openDelayMs) : openDelayMs);
+    }, switching ? SWITCH_INTENT_MS : openDelayMs);
   };
 
   const handleTriggerLeave = (e: React.MouseEvent<HTMLSpanElement>) => {
@@ -802,7 +802,7 @@ const PortalTooltipShell: React.FC<TooltipShellProps> = ({
     } catch {
       // :focus-visible unsupported -> treat as keyboard focus
     }
-    if (focusedRef.current || tooltipPace(wrapRef.current) === 'off') return;
+    if (focusedRef.current || tooltipCardsOff(wrapRef.current)) return;
     focusedRef.current = true;
     cancelCloseTimer();
     if (open || openTimerRef.current !== null) return;
