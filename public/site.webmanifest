@@ -9,6 +9,16 @@
   "display": "standalone",
   "background_color": "#090B10",
   "theme_color": "#090B10",
+  "shortcuts": [
+    { "name": "Bài dị ĐTCL", "short_name": "Bài dị", "url": "/bai-di", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Xếp đội hình", "short_name": "Xếp đội", "url": "/team-builder", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tra lịch sử đấu", "short_name": "Lịch sử đấu", "url": "/players", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/brand/install-comps.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Bảng xếp hạng đội hình" },
+    { "src": "/brand/install-offbeat.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Bài dị kèm video hướng dẫn" },
+    { "src": "/brand/install-builder.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Xếp đội hình" }
+  ],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
