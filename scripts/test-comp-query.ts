@@ -269,8 +269,8 @@ test('a row says what its board does not show: early units, later ones, what is 
       id: 'c',
       hits: new Map([
         ['unit:Jinx', { grade: 4 }],
-        ['unit:Lucian', { grade: 1, where: 5 }],
-        ['unit:Jax', { grade: 1, where: 4 }],
+        ['unit:Lucian', { grade: 1, where: 'early' as const }],
+        ['unit:Jax', { grade: 1, where: 'early' as const }],
         ['unit:Sona', { grade: 1, where: 9 }],
         ['unit:Annie', { grade: 1, where: 'option' as const }],
       ]),
@@ -282,6 +282,17 @@ test('a row says what its board does not show: early units, later ones, what is 
   assert.deepEqual(notes('sona'), [{ kind: 'level', level: 9, keys: ['unit:Sona'] }]);
   assert.deepEqual(notes('annie'), [{ kind: 'option', keys: ['unit:Annie'] }]);
   assert.deepEqual(notes('jinx vayne'), [{ kind: 'missing', keys: ['unit:Vayne'] }]);
+  // Drawn on the row: nothing left to say about it
+  const sona = answerQuery(list, parseCompQuery('sona', lex).needs).matches.get('c')!;
+  assert.deepEqual(matchNotes(sona, new Set(['unit:Sona'])), []);
+});
+
+test('a comp that held the unit on a handful of boards answers only when no comp has better', () => {
+  const few = { id: 'few', hits: new Map([['unit:Sona', { grade: 1, where: 9, weak: true }]]) };
+  const often = { id: 'often', hits: new Map([['unit:Sona', { grade: 1, where: 9 }]]) };
+  const ids = (list: Parameters<typeof answerQuery>[0]) => [...answerQuery(list, parseCompQuery('sona', lex).needs).matches.keys()];
+  assert.deepEqual(ids([few, often]), ['often']);
+  assert.deepEqual(ids([few]), ['few']);
 });
 
 test('a picked emblem asks for the emblem, not only the comps already wearing it', () => {

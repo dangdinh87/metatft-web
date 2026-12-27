@@ -66,8 +66,8 @@ test('a unit counts by its job: in the name, then on the board', () => {
   assert.equal(unit('Aphelios'), undefined);
 });
 
-test('a unit of the early boards counts too, with the level it starts at', () => {
-  const early = [...hits].filter(([k, h]) => k.startsWith('unit:') && typeof h.where === 'number' && h.where <= 6);
+test('a unit of the early boards counts too', () => {
+  const early = [...hits].filter(([k, h]) => k.startsWith('unit:') && h.where === 'early');
   assert.ok(early.length > 0, 'the comp has early boards of cheaper units');
   assert.ok(early.every(([, h]) => h.grade === 1));
 });
@@ -184,7 +184,7 @@ test('concept keys are unique', () => {
 });
 
 test('a question about an opener finds the comp through its early board', () => {
-  const [key] = [...hits].find(([k, h]) => k.startsWith('unit:') && typeof h.where === 'number' && h.where <= 6)!;
+  const [key] = [...hits].find(([k, h]) => k.startsWith('unit:') && h.where === 'early')!;
   const name = champById.get(key.slice(5))!.name;
   const a = answerQuery([{ id: jinx.id, hits }], parseCompQuery(`có ${name} vòng 1.3`, lex).needs);
   assert.deepEqual([...a.matches.keys()], ['jinx']);

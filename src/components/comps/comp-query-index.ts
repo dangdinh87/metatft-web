@@ -6,16 +6,15 @@
  * gì"), and Yunara sits on no comp's final board while several open with her.
  */
 import { champById, itemById, resolveCanonicalItemId, tftData, traitByName } from '../../data/gameData';
-import { sameCompVariants } from '../../lib/comp-guide-facts';
 import { isThinComp } from '../../lib/consensus/rare-comp';
 import { compHeroAugment } from '../../lib/hero-augment';
 import { rollLevelOfPlaystyle } from '../../lib/comp-level-plan';
 import { foldSearch } from '../../lib/search/fold-search';
 import { aliasesOf } from '../../lib/tft-aliases';
-import type { MetaComp } from '../../types/tft';
+import type { BoardUnit, MetaComp } from '../../types/tft';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
-import { compNamedUnits } from './comp-detail-data';
 import { answerQuery, buildLexicon, type CompHit, type CompHits, type Concept, type Lexicon, type QueryNeed } from './comp-query';
+import { MIN_BOARD_GAMES, realBoards } from './comp-search-board';
 import { buildLevelTabs } from './comp-stage-boards';
 import { compTraitProfile } from './comp-trait-filter';
 
@@ -103,28 +102,51 @@ function playHits(comp: MetaComp): Array<[string, number]> {
   return out;
 }
 
-/** The lowest level each unit of the comp's other boards shows up at (the drawer's tabs) */
-function levelsOfUnits(comp: MetaComp): Map<string, number> {
-  const lowest = new Map<string, number>();
-  const see = (champId: string, level: number) => {
-    if (level < (lowest.get(champId) ?? Infinity)) lowest.set(champId, level);
-  };
+/** Units the comp's usual board lacks, and where a player meets them */
+function unitsElsewhere(comp: MetaComp, board: readonly BoardUnit[]): Map<string, CompHit> {
   const { early, levels } = buildLevelTabs(comp);
-  for (const board of early) for (const u of board.units) see(u.champId, board.level);
-  const named = compNamedUnits(comp);
-  for (const tab of levels) {
-    for (const u of tab.suggested ?? []) see(u.champId, tab.level);
-    const stat = comp.levelBoards?.find((l) => l.level === tab.level);
-    for (const v of sameCompVariants(stat?.variants ?? [], named)) for (const champId of v.units) see(champId, tab.level);
+  const usual = new Set(board.map((u) => u.champId));
+  const ownLevel = defaultLevelOf(comp) ?? board.length;
+  // Later additions only for the dear units: a Lux that one board in ten holds at level 9 is no reason to play a comp
+  const lateWorthy = (champId: string) => (champById.get(champId)?.cost ?? 0) >= LATE_COST;
+
+  const real = new Map<string, { level: number; games: number }>();
+  for (const { level, lineup } of realBoards(comp, levels)) {
+    for (const id of lineup.units) {
+      if ((level < ownLevel || lateWorthy(id)) && lineup.games > (real.get(id)?.games ?? 0)) real.set(id, { level, games: lineup.games });
+    }
   }
-  return lowest;
+  const opener = new Set(early.flatMap((b) => b.units.map((u) => u.champId)));
+  const suggested = new Map<string, number>();
+  for (const tab of levels) {
+    for (const u of tab.suggested ?? []) if ((tab.level < ownLevel || lateWorthy(u.champId)) && !suggested.has(u.champId)) suggested.set(u.champId, tab.level);
+  }
+  // How many of the comp's boards hold a unit players add. Its share is of the server's own boards, the ones the level
+  // stats count; analysedBoards is the worldwide sample on a comp with few games (detailScope)
+  const boards = (comp.levelBoards ?? []).reduce((n, l) => n + l.games, 0);
+  const added = new Map<string, number>();
+  for (const u of [...(comp.optionUnits ?? []), ...(comp.flexUnits ?? [])]) {
+    if (lateWorthy(u.champId)) added.set(u.champId, (u.share / 100) * boards);
+  }
+  for (const u of comp.units) if (lateWorthy(u.champId)) added.set(u.champId, Infinity);
+
+  const out = new Map<string, CompHit>();
+  for (const id of new Set([...real.keys(), ...opener, ...suggested.keys(), ...added.keys()])) {
+    if (usual.has(id)) continue;
+    const seen = real.get(id);
+    if (seen && seen.games >= MIN_BOARD_GAMES) out.set(id, { grade: 1, where: seen.level });
+    else if (opener.has(id)) out.set(id, { grade: 1, where: 'early' });
+    else if (suggested.has(id)) out.set(id, { grade: 1, where: suggested.get(id) });
+    else if ((added.get(id) ?? 0) >= MIN_BOARD_GAMES) out.set(id, { grade: 1, where: 'option' });
+    else out.set(id, { grade: 1, where: seen?.level ?? 'option', weak: true });
+  }
+  return out;
 }
 
 function computeHits(comp: MetaComp): CompHits {
   const hits = new Map<string, CompHit>();
-  const add = (key: string, grade: number, where?: CompHit['where']) => {
-    const cur = hits.get(key);
-    if (!cur || grade > cur.grade) hits.set(key, where === undefined ? { grade } : { grade, where });
+  const add = (key: string, grade: number) => {
+    if (grade > (hits.get(key)?.grade ?? 0)) hits.set(key, { grade });
   };
   const title = ` ${foldSearch(comp.name)} | ${foldSearch(comp.nameEn)} `;
   const inTitle = (e: Named) => both(e).some((n) => title.includes(` ${foldSearch(n)} `));
@@ -142,13 +164,7 @@ function computeHits(comp: MetaComp): CompHits {
       for (const part of item.composition ?? []) add(`component:${resolveCanonicalItemId(part)}`, grade);
     }
   }
-  // Later additions only for the dear units: a Lux that one board in ten holds at level 9 is no reason to play a comp
-  const lateWorthy = (champId: string) => (champById.get(champId)?.cost ?? 0) >= LATE_COST;
-  const ownLevel = defaultLevelOf(comp) ?? board.length;
-  for (const [champId, level] of levelsOfUnits(comp)) if (level < ownLevel || lateWorthy(champId)) add(`unit:${champId}`, 1, level);
-  for (const u of [...comp.units.filter((x) => !board.some((b) => b.champId === x.champId)), ...(comp.optionUnits ?? []), ...(comp.flexUnits ?? [])]) {
-    if (lateWorthy(u.champId)) add(`unit:${u.champId}`, 1, 'option');
-  }
+  for (const [champId, hit] of unitsElsewhere(comp, board)) hits.set(`unit:${champId}`, hit);
 
   const { played } = compTraitProfile(comp);
   const tags = new Set((comp.tags ?? []).map((t) => foldSearch(t)));

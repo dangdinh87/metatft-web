@@ -16,6 +16,7 @@ import type {
 } from '../../types/tft';
 import { EntityLink } from '../common/EntityLink';
 import { CompQuickStartPanel } from './CompQuickStartPanel';
+import type { BoardSpot } from './comp-search-board';
 import { buildOpenerBoard } from './comp-stage-boards';
 import { CompDrawerSkeleton, DRAWER_BODY_MIN_H } from './comp-drawer-skeleton';
 import { CompUnitsPanel, hasUnitsPanelContent } from './comp-units-panel';
@@ -60,6 +61,8 @@ export interface CompDetailTabsProps {
   onOpenInBuilder: (units: BoardUnit[], title?: string) => void;
   /** 'fullscreen' prefixes ids so the same comp can be open inline and full screen at once. */
   variant?: 'drawer' | 'fullscreen';
+  /** The board a search drew on the row: the quick start opens on it */
+  openAt?: BoardSpot;
 }
 
 /** The comp's detail tabs (quick start, items, positioning, economy, augments): the inline drawer and the full-screen view share it. */
@@ -73,6 +76,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
   onShareLink,
   onOpenInBuilder,
   variant = 'drawer',
+  openAt,
 }) => {
   const { t } = useLanguage();
   const idp = variant === 'fullscreen' ? 'fs-' : '';
@@ -271,9 +275,12 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
           <div>
             <CompHeroAugmentNeed comp={comp} className="px-4 pt-4 sm:px-5" />
             <CompQuickStartPanel
+              // Another search while the row is open: the panel follows the board the row now draws
+              key={openAt ? `${openAt.tab}:${openAt.lineup?.join() ?? ''}` : 'usual'}
               comp={comp}
               lang={lang}
               timings={timings}
+              openAt={openAt}
             />
           </div>
         )}

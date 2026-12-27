@@ -8,7 +8,7 @@ import { UnlockBadge } from './UnlockBadge';
 import { EntityLink } from './EntityLink';
 import { ChampionTooltipTrigger, ItemTooltipTrigger, useResilientImg } from './TftTooltip';
 
-export type ChampPortraitSize = 'xxs' | 'xs' | 'sm9' | 'sm' | 'md' | 'lg';
+export type ChampPortraitSize = 'xxs' | 'xs' | 'sm8' | 'sm9' | 'sm' | 'md' | 'lg';
 
 export interface ChampPortraitProps {
   champId: string;
@@ -51,6 +51,8 @@ const SIZE_MAP: Record<ChampPortraitSize, string> = {
   xs: 'w-9 h-9',
   // Comp rows: 46px (phones wrap the lineup onto two lines instead of shrinking it), 52px on wide screens
   sm9: 'w-[46px] h-[46px] xl:w-[52px] xl:h-[52px]',
+  // sm9 without its growth on wide screens: ten portraits in a comp row (a searched unit beside a nine-unit lineup)
+  sm8: 'w-[46px] h-[46px]',
   sm: 'w-11 h-11',
   md: 'w-13 h-13',
   lg: 'w-16 h-16',
@@ -62,6 +64,7 @@ const UNLOCK_BADGE_MAP: Record<ChampPortraitSize, string> = {
   xxs: 'w-3.5 h-3.5 top-0 -left-1',
   xs: 'w-4 h-4 top-0 -left-1',
   sm9: 'w-[18px] h-[18px] top-0 -left-1.5',
+  sm8: 'w-[18px] h-[18px] top-0 -left-1.5',
   sm: 'w-[18px] h-[18px] top-0 -left-1.5',
   md: 'w-5 h-5 top-0 -left-1.5',
   lg: 'w-[22px] h-[22px] top-0 -left-1.5',
@@ -79,6 +82,7 @@ const ITEM_SIZE_MAP: Record<ChampPortraitSize, string> = {
   xxs: 'w-1/3 max-w-[14px] aspect-square',
   xs: 'w-[11px] h-[11px]',
   sm9: 'w-4 h-4 xl:w-[18px] xl:h-[18px]',
+  sm8: 'w-4 h-4',
   sm: 'w-[13px] h-[13px]',
   md: 'w-[15px] h-[15px]',
   lg: 'w-[18px] h-[18px]',
@@ -88,6 +92,7 @@ const ITEM_GAP_MAP: Record<ChampPortraitSize, string> = {
   xxs: 'gap-0 self-stretch',
   xs: 'gap-[1px]',
   sm9: 'gap-[1px]',
+  sm8: 'gap-[1px]',
   sm: 'gap-[1px]',
   md: 'gap-[1px]',
   lg: 'gap-[2px]',
@@ -101,6 +106,7 @@ const NAME_WIDTH_MAP: Record<ChampPortraitSize, string> = {
   // Phones (6 portraits a line): exactly the 46px slot, see NAME_TEXT_MAP. A tap opens the champion page,
   // so without a name under it there was no way to tell who a portrait is (audit 10/12/2026 P2-22).
   sm9: 'w-[58px] max-w-[58px] xl:w-[64px] xl:max-w-[64px] -mx-[3px] max-sm:w-[46px] max-sm:max-w-[46px] max-sm:mx-0 max-sm:px-0 tracking-[-0.2px]',
+  sm8: 'w-[58px] max-w-[58px] -mx-[3px] tracking-[-0.2px]',
   sm: 'w-11 max-w-[46px]',
   md: 'w-13 max-w-[54px]',
   lg: 'w-16 max-w-[64px]',
@@ -115,6 +121,7 @@ const NAME_TEXT_MAP: Record<ChampPortraitSize, string> = {
   xxs: 'text-[10px]',
   xs: 'text-[10px]',
   sm9: 'text-[12px] max-sm:text-[11px]',
+  sm8: 'text-[12px]',
   sm: 'text-[10px]',
   md: 'text-[10px]',
   lg: 'text-[10px]',

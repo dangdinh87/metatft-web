@@ -414,11 +414,16 @@ export function chipNeeds(chips: ReadonlyArray<{ kind: string; id: string }>, le
 
 /* ---------------- Which comps answer ---------------- */
 
+/** Where a unit missing from the comp's usual board is: its opener, the board of a level, or a unit players add */
+export type UnitPlace = 'early' | number | 'option';
+
 export interface CompHit {
   /** 4 in the comp's name, 3 its carry, 2 on its board, 1 on another of its boards */
   grade: number;
-  /** Not on the row's board: the lowest level it shows up at, or "option" for a unit players add */
-  where?: number | 'option';
+  /** Not on the comp's usual board */
+  where?: UnitPlace;
+  /** Seen on a handful of boards: an answer only when no comp has better */
+  weak?: boolean;
 }
 /** Concept key → how the comp has it */
 export type CompHits = ReadonlyMap<string, CompHit>;
@@ -480,7 +485,9 @@ export function answerQuery(
       return { id: comp.id, keys, hits, missing, weight, grades: grades - (comp.thin ? THIN_PENALTY : 0) };
     })
     .filter((m) => m.keys.length > 0);
-  const complete = scored.filter((m) => m.keys.length === needs.length);
+  const all = scored.filter((m) => m.keys.length === needs.length);
+  const solid = all.filter((m) => !m.hits.some((h) => h.weak));
+  const complete = solid.length > 0 ? solid : all;
   let kept = complete;
   if (complete.length === 0) {
     const most = Math.max(...scored.map((m) => m.weight));
@@ -501,11 +508,8 @@ export interface MatchNote {
   keys: string[];
 }
 
-/** Boards up to this level are the opener ("Đầu game" in the drawer) */
-const EARLY_MAX_LEVEL = 6;
-
-/** What the row should say about a match its board does not show: where the unit comes in, or what is missing. */
-export function matchNotes(match: CompMatch): MatchNote[] {
+/** What the row should say about a match the board it draws does not show: where the unit comes in, or what is missing. */
+export function matchNotes(match: CompMatch, drawn?: ReadonlySet<string>): MatchNote[] {
   const notes: MatchNote[] = [];
   const put = (kind: MatchNote['kind'], key: string, level?: number) => {
     const same = notes.find((n) => n.kind === kind && n.level === level);
@@ -513,10 +517,9 @@ export function matchNotes(match: CompMatch): MatchNote[] {
     else notes.push(level === undefined ? { kind, keys: [key] } : { kind, level, keys: [key] });
   };
   match.hits.forEach(({ where }, i) => {
-    if (where === undefined) return;
-    if (where === 'option') put('option', match.keys[i]);
-    else if (where <= EARLY_MAX_LEVEL) put('early', match.keys[i]);
-    else put('level', match.keys[i], where);
+    if (where === undefined || drawn?.has(match.keys[i])) return;
+    if (typeof where === 'number') put('level', match.keys[i], where);
+    else put(where, match.keys[i]);
   });
   for (const key of match.missing) put('missing', key);
   return notes;

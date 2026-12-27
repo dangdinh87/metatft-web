@@ -3,7 +3,8 @@ import { augmentById, champById, itemById, traitById } from '../../data/gameData
 import { useLanguage } from '../../lib/i18n/LanguageContext';
 import { tx } from '../../lib/i18n/tx';
 import { ChampionImage } from '../common/ChampionImage';
-import { matchNotes, type CompMatch, type MatchNote, type QueryNeed } from './comp-query';
+import { matchNotes, type CompMatch, type MatchNote, type QueryNeed, type UnitPlace } from './comp-query';
+import type { SearchRow } from './comp-search-board';
 
 /** Ways to play, in the words of the row's own badges */
 function playLabel(key: string): string {
@@ -76,19 +77,29 @@ export const CompSearchNote: React.FC<{ needs: readonly QueryNeed[]; partial: bo
   );
 };
 
-const noteText = (note: MatchNote): string => {
-  if (note.kind === 'early') return tx('Early game', 'Đầu game');
-  if (note.kind === 'level') return tx('Level {n}', 'Cấp {n}', { n: note.level ?? 0 });
-  if (note.kind === 'option') return tx('Can add', 'Có thể thêm');
-  return tx('Missing', 'Thiếu');
-};
+export function placeLabel(where: UnitPlace): string {
+  if (where === 'early') return tx('Early game', 'Đầu game');
+  if (where === 'option') return tx('Can add', 'Có thể thêm');
+  return tx('Level {n}', 'Cấp {n}', { n: where });
+}
 
-/** On a found row: where the searched unit comes in when the row's board does not show it, or what the comp lacks. */
-export const SearchMatchChips: React.FC<{ match: CompMatch }> = ({ match }) => {
+const noteText = (note: MatchNote): string =>
+  note.kind === 'missing' ? tx('Missing', 'Thiếu') : placeLabel(note.kind === 'level' ? note.level ?? 0 : note.kind);
+
+/**
+ * On a found row: the level of the board it draws when that is not the comp's usual one, and what the comp lacks. A unit
+ * beside the lineup is labelled there; phones have no labels over the lineup, so its chip stays.
+ */
+export const SearchMatchChips: React.FC<{ match: CompMatch; row?: SearchRow }> = ({ match, row }) => {
   const label = useConceptLabel();
-  const notes = matchNotes(match);
+  const notes = matchNotes(match, new Set(row?.board?.units.map((u) => `unit:${u.champId}`)));
   return (
     <>
+      {row?.board && (
+        <span className="h-6 px-2 rounded-[4px] inline-flex items-center text-[12px] font-semibold whitespace-nowrap bg-[#D4A853]/[0.18] text-[#E9C86F]">
+          {tx('Level {level} board', 'Bàn Cấp {level}', { level: row.board.level })}
+        </span>
+      )}
       {notes.map((note) => {
         const units = note.keys.filter((k) => k.startsWith('unit:')).map((k) => k.slice(5));
         const names = note.keys.map(label).join(', ');
@@ -98,6 +109,8 @@ export const SearchMatchChips: React.FC<{ match: CompMatch }> = ({ match }) => {
             key={`${note.kind}${note.level ?? ''}`}
             title={`${noteText(note)}: ${names}`}
             className={`h-6 px-2 rounded-[4px] inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold whitespace-nowrap ${
+              note.kind === 'missing' ? '' : 'sm:hidden'
+            } ${
               note.kind === 'missing' ? 'bg-white/[0.06] text-[#9CA3AF]' : 'bg-[#D4A853]/[0.18] text-[#E9C86F]'
             }`}
           >

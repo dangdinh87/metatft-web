@@ -100,9 +100,10 @@ import { TraitMatchMark } from './trait-match-mark';
 import { disambiguateCompNames } from '../../lib/clustering/comp-name-dedupe';
 import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
-import { answerQuery, chipNeeds, type CompMatch } from './comp-query';
+import { answerQuery, chipNeeds, type CompMatch, type UnitPlace } from './comp-query';
 import { compHits } from './comp-query-index';
-import { CompSearchNote, SearchMatchChips, useNeedsLabel } from './comp-search-note';
+import { CompSearchNote, SearchMatchChips, placeLabel, useNeedsLabel } from './comp-search-note';
+import { searchRow } from './comp-search-board';
 import { useCompSearch } from './use-comp-search';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
 import { hasObservedSample } from '../../lib/observed-stats';
@@ -1760,7 +1761,7 @@ interface CompLedgerRowProps {
   traitFit?: CompTraitFit;
   /** Fit to the held items ("Đồ đang có"): Rất hợp / Hợp / Tạm chip. */
   itemFit?: CompItemFit;
-  /** What the search found in this comp: chips for what its board does not show ("Đầu game: Lucian") */
+  /** What the search found in this comp: the row draws the board that has it (comp-search-board.ts) */
   searchMatch?: CompMatch;
   /** Picked traits this comp plays: their crests go first and get the activation mark. */
   matchedTraits?: readonly string[];
@@ -1837,9 +1838,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const { t, locName } = useLanguage();
   // A reroll comp shows its level 7–8 board, not the level 9 one (comp-default-board.ts)
   const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
-  const headerUnits = lineup ?? mainUnits;
+  const found = useMemo(() => (searchMatch ? searchRow(comp, searchMatch) : undefined), [comp, searchMatch]);
+  const rowUnits = found?.board?.units ?? mainUnits;
+  const headerUnits = lineup ?? rowUnits;
   // Emblem wearers: the portrait ringed amber, the emblem framed amber among its items
   const wearerOf = (champId: string) => wearers?.get(champId);
+  // Ringed: an emblem's wearer, or a unit the search asked for
+  const lit = (champId: string) => Boolean(wearerOf(champId)) || found?.asked.has(champId) === true;
   // A crest, with the emblem that adds to it on its top-right corner (Emblem Lab): the trait counts read "after the
   // emblem". The corner a pointy-top hex leaves empty, so the icon covers no art; it replaces the match tick there
   const crestOf = (syn: ReturnType<typeof calculateSynergies>[number]) => {
@@ -1863,7 +1868,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   const expanded = useDeferredValue(isOpen);
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
-  const compGoldCost = useMemo(() => calculateBoardGoldCost(mainUnits), [mainUnits]);
+  const compGoldCost = useMemo(() => calculateBoardGoldCost(rowUnits), [rowUnits]);
   // Hero Augment the lineup is built on (Riot sends no augments: read off the hero unit's damage items)
   const heroAug = useMemo(() => compHeroAugment(comp.units), [comp.units]);
   const heroBadge = (champId: string) =>
@@ -1904,6 +1909,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
     [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]
   );
 
+  const asideGroups = useMemo(() => {
+    const groups = new Map<UnitPlace, string[]>();
+    for (const { champId, where } of found?.extras ?? []) groups.set(where, [...(groups.get(where) ?? []), champId]);
+    return [...groups];
+  }, [found]);
+  // Ten portraits do not fit the lineup column at full size: the last one was cut
+  const portraitSize = asideGroups.length > 0 && headerUnits.length + (found?.extras.length ?? 0) >= 10 ? 'sm8' : 'sm9';
 
   const squareBtn =
     'touch-hit w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
@@ -2095,7 +2107,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               </span>
               {traitFit && <TraitFitChip fit={traitFit} />}
               {itemFit && <ItemFitChip fit={itemFit} />}
-              {searchMatch && <SearchMatchChips match={searchMatch} />}
+              {searchMatch && <SearchMatchChips match={searchMatch} row={found} />}
             </div>
           </div>
           {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;
@@ -2112,6 +2124,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             a row was ~360px tall with two lines of 46px named portraits, now ~165px (4 comps a screen). */}
         {/* Equal columns that shrink with the card (a 360px phone clipped the 9th portrait of a flex row) */}
         <div className="sm:hidden grid grid-flow-col [grid-auto-columns:minmax(0,1fr)] items-end gap-[2px] min-w-0">
+          {(found?.extras ?? []).map(({ champId }) => (
+            <ChampPortrait key={`m-x-${champId}`} champId={champId} size="xxs" shape="circle" highlight className="min-w-0 justify-self-stretch" />
+          ))}
           {[...coreUnits, ...flexUnits].map((u, i) => (
             <ChampPortrait
               key={`m-${u.champId}-${u.row}-${u.col}`}
@@ -2123,16 +2138,27 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               shape="circle"
               starsFrom={3}
               heroAugment={heroBadge(u.champId)}
-              highlight={Boolean(wearerOf(u.champId))}
+              highlight={lit(u.champId)}
               markedItems={wearerOf(u.champId)}
-              className={`min-w-0 justify-self-stretch ${!wearerOf(u.champId) && i >= coreUnits.length ? 'opacity-70' : ''}`}
+              className={`min-w-0 justify-self-stretch ${!lit(u.champId) && i >= coreUnits.length ? 'opacity-70' : ''}`}
             />
           ))}
         </div>
         {/* Lineup: Core | Flex (sm+; phones use the one-line list above). 12px of padding inside, given back by a negative
             margin (the units stay where they were, the track width is the same): a wearer's amber ring and glow (Emblem
             Lab) on the first or last unit were cut off by the scroll box's edge */}
-        <div className="max-sm:hidden flex items-end sm:gap-3 sm:-mx-3 sm:px-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0">
+        <div className={`max-sm:hidden flex items-end ${asideGroups.length > 0 ? 'sm:gap-2' : 'sm:gap-3'} sm:-mx-3 sm:px-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0`}>
+          {/* Searched units the drawn board lacks come first: a long lineup scrolls, and its end would hide them */}
+          {asideGroups.map(([where, ids]) => (
+            <div key={where} className="shrink-0">
+              <div className="mb-0.5 text-[11px] text-[#E9C86F] whitespace-nowrap">{placeLabel(where)}</div>
+              <div className="flex items-end gap-1 xl:gap-[3px]">
+                {ids.map((id) => (
+                  <ChampPortrait key={id} champId={id} size={portraitSize} shape="circle" showName highlight className="shrink-0" />
+                ))}
+              </div>
+            </div>
+          ))}
           {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
           <div className="shrink-0 max-sm:contents">
             {/* Labels cost a line on phones: there the flex units are told apart by their dimmed look */}
@@ -2147,12 +2173,12 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 stars={u.stars}
                 items={u.items}
                 luxElement={u.luxElement}
-                size="sm9"
+                size={portraitSize}
                 shape="circle"
                 starsFrom={3}
                 showName
                 heroAugment={heroBadge(u.champId)}
-                highlight={Boolean(wearerOf(u.champId))}
+                highlight={lit(u.champId)}
                 markedItems={wearerOf(u.champId)}
                 className="shrink-0"
               />
@@ -2172,13 +2198,13 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                   stars={u.stars}
                   items={u.items}
                   luxElement={u.luxElement}
-                  size="sm9"
+                  size={portraitSize}
                   shape="circle"
                   starsFrom={3}
                   showName
-                  highlight={Boolean(wearerOf(u.champId))}
+                  highlight={lit(u.champId)}
                   markedItems={wearerOf(u.champId)}
-                  className={`shrink-0 ${wearerOf(u.champId) ? '' : 'opacity-80'}`}
+                  className={`shrink-0 ${lit(u.champId) ? '' : 'opacity-80'}`}
                 />
               ))}
             </div>
@@ -2368,6 +2394,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
               isShareCopied={isShareCopied}
               onShareLink={onShareLink}
               onOpenInBuilder={onOpenInBuilder}
+              openAt={found?.openAt}
             />
           </motion.div>
         )}

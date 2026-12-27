@@ -13,7 +13,9 @@ import { HexBoard } from '../common/HexBoard';
 import { CompCarouselPriority } from './comp-carousel-priority';
 import { DrawerSectionTitle } from './comp-list-ui';
 import { CompContestNote, CompUnlockNeeds } from './comp-play-notes';
+import { sameUnits } from '../../lib/clustering/real-board';
 import { defaultBoardUnits, defaultLevelOf } from './comp-default-board';
+import type { BoardSpot } from './comp-search-board';
 import { buildLevelTabs } from './comp-stage-boards';
 
 /**
@@ -44,6 +46,8 @@ export interface CompQuickStartPanelProps {
   comp: MetaComp;
   lang: Language;
   timings: LevelTimingStep[];
+  /** The board a search drew on the row: the panel opens on it */
+  openAt?: BoardSpot;
 }
 
 interface BoardRow {
@@ -68,6 +72,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   comp,
   lang,
   timings,
+  openAt,
 }) => {
   const { t } = useLanguage();
   const en = lang === 'en';
@@ -77,7 +82,11 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   const { early, levels } = useMemo(() => buildLevelTabs(comp), [comp]);
   const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
   // Opens on the board of the comp's row: the level most games end on, level 7–8 for a reroll (comp-default-board.ts)
-  const [tab, setTab] = useState<string>(String(defaultLevelOf(comp) ?? levels[levels.length - 1].level));
+  const [tab, setTab] = useState<string>(() => {
+    const asked = openAt?.tab === 'early' ? early.length > 0 && EARLY_TAB : levels.some((l) => l.level === openAt?.tab) && String(openAt?.tab);
+    return asked || String(defaultLevelOf(comp) ?? levels[levels.length - 1].level);
+  });
+  // Until a board is picked: the one the search drew on the row, else the tab's first
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
   const tabs = useMemo(
@@ -150,7 +159,10 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
   }, [tab, comp, en, lang, early, levels, mainUnits]);
 
   const openLevel = levels.find((l) => String(l.level) === tab);
-  const active = rows.find((r) => r.key === selectedKey) ?? rows[0];
+  const active =
+    rows.find((r) => r.key === selectedKey) ??
+    (openAt?.lineup && String(openAt.tab) === tab ? rows.find((r) => sameUnits(r.units, openAt.lineup ?? [])) : undefined) ??
+    rows[0];
 
   return (
     <div className="p-4 grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-x-8 gap-y-6">
