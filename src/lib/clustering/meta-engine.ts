@@ -103,7 +103,8 @@ import { applySplusPicks } from '../consensus/consensus-splus-scoring';
 import { readSplusOverlay } from '../consensus/daily-splus-job';
 import { capRareTopTiers, fillSecondTier, fillTopTier, mergeArchetypeVariants, mergeSameLineupComps, type ArchetypeFrame } from '../consensus/archetype-merge';
 import { lineupOverlap, presenceVector, seedOfDiscoveredLineup } from './discovered-seed-fold';
-import { heroBoardClusterId } from '../hero-augment';
+import { heroBoardClusterId, isDamageItem } from '../hero-augment';
+import { isRangedHero, keepRangedHeroesBack, RANGED_HERO_RANGE } from '../ranged-hero-positioning';
 import { boardMainTrait, heroCompBaseId, heroCompIdOf, isHeroCompId } from '../hero-comp-id';
 import { bracketSplusPicks } from '../consensus/splus-bracket-gate';
 import { applyReferenceBoards } from '../consensus/reference-board';
@@ -432,7 +433,8 @@ export function normalizeBoardParticipant(
     }
 
     const ch = champById.get(u.champId);
-    const range = ch?.stats.range ?? 1;
+    // A Hero Augment can turn a melee unit ranged (Olaf → marksman): place it by the range it plays at
+    const range = isRangedHero(u, isDamageItem) ? RANGED_HERO_RANGE : (ch?.stats.range ?? 1);
     let prefRow = 0;
     let prefCol = 3;
 
@@ -928,7 +930,8 @@ function computeClusterMetricsForBoards(
     itemDeltas,
     emblemUse,
     starRates,
-    representativeUnits,
+    // Boards stored before the ranged-hero placement still have the hero in front: fix the shown lineup too
+    representativeUnits: keepLoneUnitsApart(keepRangedHeroesBack(representativeUnits, isDamageItem)),
     levelBoards,
   };
 }
