@@ -150,10 +150,10 @@ export const EmblemGrid: React.FC<{
         const component = group.componentId ? itemById.get(group.componentId) : undefined;
         return (
           <section key={group.componentId ?? 'drop'}>
-            <h3 className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-[#9CA3AF]">
+            <h2 className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-[#9CA3AF]">
               {component?.icon && <img src={component.icon} alt="" width={16} height={16} className="h-4 w-4 rounded-[3px]" />}
               {component ? locName(component) : tx('Drop only', 'Chỉ rơi')}
-            </h3>
+            </h2>
             {/* 4 a row on a phone, 8 on tablets (Spatula and Frying Pan fill whole rows); desktop: the three groups side
                 by side, 4 fixed-width tiles a row. 3 × 4 × 76px + gaps is 1,012px, wider than the 984px column of a
                 1024px screen (the page scrolled sideways): 70px there; from xl (1,160px column) 84px, so "True Damage"

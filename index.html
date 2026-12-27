@@ -105,6 +105,42 @@
       #set-backdrop .vignette{position:absolute;inset:0;background:linear-gradient(to right,#111318 0%,rgba(17,19,24,0) 22%,rgba(17,19,24,0) 78%,#111318 100%)}
     </style>
     <noscript><style>#boot-splash{display:none}#root{visibility:visible}</style></noscript>
+    <script>
+      // Runs `cb` once every picture on the screen is in (at once on a fast connection, 8 s at the latest): for
+      // downloads the page being looked at does not need (Google Analytics here, other pages' code in App.tsx).
+      window.__afterPictures = function (cb) {
+        var end = Date.now() + 8000;
+        (function look() {
+          var waiting = Array.prototype.some.call(document.images, function (img) {
+            if (img.complete) return false;
+            var r = img.getBoundingClientRect();
+            return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+          });
+          if (waiting && Date.now() < end) setTimeout(look, 400);
+          else cb();
+        })();
+      };
+      // The tier list's numbers, asked for while the bundle still downloads. The app only asked once it had
+      // mounted: at 7 s on a slow phone, for the one thing the home page is about (28/12/2026). Only when the server
+      // is certain without the app (a saved pick, or a Vietnamese reader on the plain home URL); anything else is
+      // left to the app. fetchMetaComps (apiClient.ts) takes this answer when the URL matches its own, so a wrong
+      // guess costs one request and never shows wrong numbers. scripts/test-early-comps.ts keeps the two in step.
+      (function () {
+        try {
+          if (location.pathname !== '/' || /[?&](region|tier|rank|ranks|set|tab|detail|lang|comp|compId)=/.test(location.search)) return;
+          var region = (localStorage.getItem('metatft_region') || '').toUpperCase();
+          if (!/^[A-Z0-9]{2,6}$/.test(region)) {
+            var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+            if (!/(^|,)\s*vi(-|,|$)/i.test(langs.join(',')) && !/ZaloLanguage\/(vn|vi)\b/i.test(navigator.userAgent)) return;
+            region = 'VN2';
+          }
+          var url = '/api/tft/comps?region=' + region + '&tier=AUTO&lang=vi';
+          var res = fetch(url, { priority: 'low' });
+          res.catch(function () {});
+          window.__earlyComps = { url: url, at: Date.now(), res: res };
+        } catch (e) {}
+      })();
+    </script>
     <!-- Google Analytics 4 (property "metatft.cc", G-FBC2TK37ZL). Production host only, so local dev
          and preview deploys never pollute the numbers. gtag.js loads after the page's own load event
          to stay off the LCP path; SPA route changes are counted by GA4 enhanced measurement
@@ -133,10 +169,17 @@
         } catch (e) {}
         gtag('config', 'G-FBC2TK37ZL', from ? { page_referrer: from } : {});
         window.addEventListener('load', function () {
-          var s = document.createElement('script');
-          s.async = true;
-          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-FBC2TK37ZL';
-          document.head.appendChild(s);
+          function add() {
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=G-FBC2TK37ZL';
+            document.head.appendChild(s);
+          }
+          // 183 KB: after the numbers and the pictures on screen, not in a race with them. Events wait in dataLayer
+          // meanwhile, so nothing the reader does is lost.
+          function soon() { window.__afterPictures(add); }
+          if (window.__earlyComps) window.__earlyComps.res.then(soon, soon);
+          else soon();
         });
       }
     </script>
@@ -165,8 +208,9 @@
     </script>
     <div id="boot-splash" aria-hidden="true">
       <!-- Shown dimmed (42%) under a dark wash: phones take the 768w file, which keeps ~85 KB off
-           the bandwidth the app bundle needs on a slow first load -->
-      <picture class="boot-art"><img src="/art/set19-key-1280.webp" srcset="/art/set19-key-768.webp 768w, /art/set19-key-1280.webp 1280w, /art/set19-key-1920.webp 1920w" sizes="(max-width: 767px) 384px, 100vw" alt="" decoding="async" fetchpriority="low"></picture>
+           the bandwidth the app bundle needs on a slow first load. 256px, not the real width: at 384px a
+           3x screen (most iPhones) asked for 1152 px and got the 1280w file -->
+      <picture class="boot-art"><img src="/art/set19-key-1280.webp" srcset="/art/set19-key-768.webp 768w, /art/set19-key-1280.webp 1280w, /art/set19-key-1920.webp 1920w" sizes="(max-width: 767px) 256px, 100vw" alt="" decoding="async" fetchpriority="low"></picture>
       <div class="boot-logo">
         <span class="boot-mark">
           <svg viewBox="0 0 512 512">

@@ -138,10 +138,10 @@ const NO_AUTO_OPEN_TABS: readonly PageTab[] = ['builder', 'tools', 'rollAcademy'
 
 /**
  * May the patch update bubble open by itself? Not below 640px (it covered about a quarter of a phone
- * screen) and not on the team builder, tools or Luyện roll pages: there the mascot gets a dot instead.
+ * screen), not on a screen under 500px tall (a phone held sideways: it covered half of it), and not on the team builder, tools or Luyện roll pages: there the mascot gets a dot instead.
  */
-export function patchBubbleMayAutoOpen(pathname: string, viewportWidth: number): boolean {
-  if (viewportWidth < 640) return false;
+export function patchBubbleMayAutoOpen(pathname: string, viewportWidth: number, viewportHeight = Infinity): boolean {
+  if (viewportWidth < 640 || viewportHeight < 500) return false;
   const tab = parseSitePath(pathname)?.tab;
   return !(tab && NO_AUTO_OPEN_TABS.includes(tab));
 }

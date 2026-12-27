@@ -30,7 +30,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ScrollToTopButton } from './components/common/ScrollToTopButton';
 import { FloatingReportButton } from './components/common/FloatingReportButton';
 import { NotFoundPage } from './components/common/not-found-page';
-import { fetchMetaComps } from './utils/apiClient';
+import { afterDataSettled, fetchMetaComps } from './utils/apiClient';
 import { SetBackdrop } from './components/common/SetBackdrop';
 import { applyClientSeoLazy } from './lib/seo/apply-client-seo-lazy';
 import { prepareAnnouncer } from './lib/ui/announce';
@@ -570,10 +570,25 @@ export function App() {
       if (typeof window.requestIdleCallback === 'function') idleId = window.requestIdleCallback(warm, { timeout: 5000 });
       else timer = globalThis.setTimeout(warm, 2000) as unknown as number;
     };
-    if (document.readyState === 'complete') schedule();
-    else window.addEventListener('load', schedule, { once: true });
+    // …and after this page's own numbers and first pictures: these ~120 KB held the tier list back on 4G
+    let stopWaiting: (() => void) | undefined;
+    let gone = false;
+    const onLoad = () => {
+      stopWaiting = afterDataSettled(() => {
+        const { __afterPictures: afterPictures } = window as Window & { __afterPictures?: (cb: () => void) => void };
+        const go = () => {
+          if (!gone) schedule();
+        };
+        if (afterPictures) afterPictures(go);
+        else go();
+      });
+    };
+    if (document.readyState === 'complete') onLoad();
+    else window.addEventListener('load', onLoad, { once: true });
     return () => {
-      window.removeEventListener('load', schedule);
+      window.removeEventListener('load', onLoad);
+      gone = true;
+      stopWaiting?.();
       if (idleId !== undefined) window.cancelIdleCallback(idleId);
       if (timer !== undefined) globalThis.clearTimeout(timer);
     };

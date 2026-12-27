@@ -958,6 +958,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Too many lookups right now": "지금 조회 요청이 많습니다",
   "The server had a problem": "서버에 문제가 발생했습니다",
   "You are offline": "오프라인 상태입니다",
+  "Check your connection, then try again.": "연결 상태를 확인한 뒤 다시 시도해 주세요.",
   "No answer from the server": "서버 응답이 없습니다",
   "The lookup runs again once you are back online.": "다시 온라인이 되면 자동으로 다시 조회합니다.",
   "The server did not answer in time. Try again in a moment.": "서버가 제시간에 응답하지 않았습니다. 잠시 후 다시 시도하세요.",

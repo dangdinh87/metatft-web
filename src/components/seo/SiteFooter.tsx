@@ -22,7 +22,6 @@ import { TftSelect } from '../primitives/TftSelect';
 import { SocialMark } from '../support/community-links';
 import { socialChannelsFor } from '../../lib/social-channels';
 import { openAssistant, preloadAssistantPanel } from '../assistant/assistant-events';
-import { MascotAvatar } from '../common/mascot';
 import { ShopAccFooterCard } from '../support/shop-acc-banner';
 import { SUPPORT_ENABLED } from '../../lib/legal-content';
 import { SupportDialog } from '../support/SupportActions';
@@ -248,8 +247,18 @@ const FooterLobby: React.FC = () => {
         aria-label={tx('Ask Choncc', 'Hỏi Choncc')}
         className="shrink-0 cursor-pointer rounded-[12px] focus-ring-brand"
       >
-        {/* Static scene: Choncc faces front, no cursor tracking */}
-        <MascotAvatar size={96} className="!block max-sm:!size-[76px]" />
+        {/* Static scene: Choncc faces front, no cursor tracking. Its own picture, loaded when the footer nears: the
+            sprite sheet (a CSS background, never lazy) cost every page 110 KB up front */}
+        <img
+          src="/mascots/choncc-front.webp"
+          alt=""
+          width={250}
+          height={250}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="block size-[96px] select-none max-sm:size-[76px]"
+        />
       </button>
       <div className="min-w-0">
         <h2 id="footer-lobby-title" className="font-tft-display text-[22px] sm:text-[26px] leading-[1.1] text-[#F8FAFC]">

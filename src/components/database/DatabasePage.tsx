@@ -168,8 +168,8 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
   return (
     <div className="space-y-3">
       {/* Title left, the section tabs in the right corner on one row (owner 21/12/2026: "chưa có gì mà xuống nửa màn
-          hình rồi"); phones put the tabs under the title, scrolling sideways */}
-      <header className="flex flex-col gap-1 pt-1 md:flex-row md:items-end md:justify-between md:gap-4">
+          hình rồi"); phones put the tabs under the title, scrolling sideways. Tablets too: beside the tabs "Lõi Nâng Cấp ĐTCL Mùa 19" broke into three lines at 820px */}
+      <header className="flex flex-col gap-1 pt-1 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
         <div className="min-w-0">
           <h1 className="font-tft-display text-[22px] text-[#F3F4F6] leading-tight">{heading[subTab]}</h1>
           <p className="text-[12px] text-[#9CA3AF] mt-0.5">
@@ -178,7 +178,7 @@ export const DatabasePage: React.FC<DatabasePageProps> = ({ initialSubTab, onSub
             {patchLabel.replace(/\s*[•·].*$/, '').replace(/^(Bản|Patch)\s*/i, (m) => m.toLowerCase())}.
           </p>
         </div>
-        <GameTabs<DbSubTab> value={subTab} onChange={setSubTab} tabs={tabs} ariaLabel={tx('Database sections', 'Mục dữ liệu')} className="-mx-2 md:mx-0 md:shrink-0" />
+        <GameTabs<DbSubTab> value={subTab} onChange={setSubTab} tabs={tabs} ariaLabel={tx('Database sections', 'Mục dữ liệu')} className="-mx-2 lg:mx-0 lg:shrink-0" />
       </header>
 
       {subTab === 'champions' && <ChampionsTab />}

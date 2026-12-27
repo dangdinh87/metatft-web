@@ -66,16 +66,24 @@ export const LoadFailedState: React.FC<{ onRetry: () => void; subtitle?: string;
   onRetry,
   subtitle,
   className,
-}) => (
-  <TacticalStateView
-    variant="unavailable"
-    title={tx('Could not load the data yet', 'Chưa tải được số liệu')}
-    subtitle={subtitle ?? tx('The server did not answer. Try again in a moment.', 'Máy chủ chưa phản hồi. Thử lại sau giây lát.')}
-    actionLabel={tx('Retry', 'Thử lại')}
-    onAction={onRetry}
-    className={className}
-  />
-);
+}) => {
+  // The reader's own connection is down: say that, the server is not to blame
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  return (
+    <TacticalStateView
+      variant="unavailable"
+      title={offline ? tx('You are offline', 'Bạn đang mất mạng') : tx('Could not load the data yet', 'Chưa tải được số liệu')}
+      subtitle={
+        offline
+          ? tx('Check your connection, then try again.', 'Kiểm tra kết nối rồi bấm Thử lại.')
+          : (subtitle ?? tx('The server did not answer. Try again in a moment.', 'Máy chủ chưa phản hồi. Thử lại sau giây lát.'))
+      }
+      actionLabel={tx('Retry', 'Thử lại')}
+      onAction={onRetry}
+      className={className}
+    />
+  );
+};
 
 /** One line above content that is still shown (bundled guide, last numbers) when its live numbers failed. */
 export const LoadFailedNotice: React.FC<{ text: string; onRetry: () => void; className?: string }> = ({

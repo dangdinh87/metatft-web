@@ -24,6 +24,7 @@ import { CommunityInviteBubble, useCommunityInvite } from './community-invite-bu
 import { PatchUpdateBubble, usePatchUpdateBubble } from './patch-update-bubble';
 import { preloadQuietly } from '../../lib/chunk-reload';
 import { track } from '../../lib/track';
+import { useBelowSm } from '../../lib/ui/use-below-sm';
 
 const AssistantChatPanel = lazy(() => import('./AssistantChatPanel'));
 const ReportToTelegramModal = lazy(() => import('./ReportToTelegramModal'));
@@ -33,6 +34,8 @@ const preloadPanel = () => preloadQuietly(() => import('./AssistantChatPanel'));
 /** `region`: the stats server the reader is viewing, so Choncc quotes the same numbers the page shows. */
 export function AssistantDock({ region }: { region: StatsRegion }) {
   const [chatOpen, setChatOpen] = useState(false);
+  // The button is hidden on phones; its two sprite sheets (~125 KB) were downloaded there all the same
+  const belowSm = useBelowSm();
   const [chatDraft, setChatDraft] = useState('');
   const [report, setReport] = useState<ReportTarget | null>(null);
   /** Where focus goes when an overlay closes (the element that opened it, if still on the page). */
@@ -153,12 +156,12 @@ export function AssistantDock({ region }: { region: StatsRegion }) {
         >
           {/* The 68px sprite is bigger than the button and mostly transparent: it takes no pointer
               events, so the click area stays the 48px circle. */}
-          <Mascot
+          {!belowSm && <Mascot
             size={68}
             interactive={false}
             look={(inviteOpen || patchUpdate) && !tucked ? 'up-left' : undefined}
             className="pointer-events-none -mx-2.5 -mt-[13px] -mb-[7px]"
-          />
+          />}
           {/* Static dot (no pulse): an update is waiting behind the mascot */}
           {patch.held && <span aria-hidden className="pointer-events-none absolute right-0.5 top-0.5 size-2.5 rounded-full bg-[#F43F5E] ring-2 ring-[#111318]" />}
         </button>

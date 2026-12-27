@@ -2058,7 +2058,9 @@ export const CompLedgerRow = React.memo(CompLedgerRowComponent);
  */
 /** Comp rows while the first live list loads: the height of real collapsed rows, no text for a crawler to index. */
 const CompListSkeleton: React.FC = () => (
-  <div className="flex flex-col gap-1">
+  // As tall as a real list: with only these six rows the page ended near the first screen, so the browser fetched
+  // the pictures at its foot (~400 KB) ahead of the champions the reader came for
+  <div className="flex min-h-[4000px] flex-col gap-1">
     <LoadingStatus label={tx('Loading comps', 'Đang tải đội hình')} />
     {[0, 1, 2, 3, 4, 5].map((i) => (
       <div key={i} aria-hidden="true" className="flex items-center gap-3 rounded-[8px] border border-[#1F232B] py-2 pr-3 pl-11 sm:pl-12 h-[100px]">

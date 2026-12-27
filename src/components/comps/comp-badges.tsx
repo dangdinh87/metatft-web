@@ -208,7 +208,7 @@ export function HeroAugmentChip({
         className="inline-flex h-6 w-6 shrink-0 cursor-help overflow-hidden rounded-[6px] border border-[#F5C451]/80 bg-[#111318]"
         aria-label={tx('Hero Augment: {name}', 'Lõi Anh Hùng: {name}', { name: locName(hero.augment) })}
       >
-        <img src={hero.augment.icon} alt="" className="h-full w-full object-cover" />
+        <img src={hero.augment.icon} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
       </span>
     </HintTooltip>
   );

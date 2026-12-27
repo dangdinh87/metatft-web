@@ -958,6 +958,7 @@ export const PHRASEBOOK: Record<string, string> = {
   "Too many lookups right now": "Muitas buscas no momento",
   "The server had a problem": "O servidor teve um problema",
   "You are offline": "Você está offline",
+  "Check your connection, then try again.": "Verifique sua conexão e tente de novo.",
   "No answer from the server": "O servidor não respondeu",
   "The lookup runs again once you are back online.": "A busca roda de novo quando você voltar a ficar online.",
   "The server did not answer in time. Try again in a moment.": "O servidor não respondeu a tempo. Tente de novo em instantes.",

@@ -98,6 +98,29 @@ export function getPendingDataRequests(): number {
 }
 
 /**
+ * Runs `run` once no data request has been out for `quietMs`: for downloads the page on screen does not need
+ * (other routes' chunks), which raced the tier list for a slow phone's bandwidth. Returns the cleanup.
+ */
+export function afterDataSettled(run: () => void, quietMs = 600): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const check = () => {
+    clearTimeout(timer);
+    if (pendingDataRequests > 0) return;
+    timer = setTimeout(() => {
+      stop();
+      run();
+    }, quietMs);
+  };
+  const unsubscribe = subscribePendingDataRequests(check);
+  const stop = () => {
+    clearTimeout(timer);
+    unsubscribe();
+  };
+  check();
+  return stop;
+}
+
+/**
  * One request per key while it is in flight. The entry leaves the map as soon as the request settles,
  * failed or timed out included (every runner fetches with a deadline), so a later visit asks again.
  */
@@ -218,6 +241,30 @@ export function peekMetaComps(params?: MetaCompsParams): MetaCompsPayload | null
   return hit && Date.now() - hit.at < COMPS_CACHE_TTL_MS ? hit.payload : null;
 }
 
+/** index.html asked for the home page's comps before the bundle was in (`window.__earlyComps`). */
+interface EarlyComps {
+  url: string;
+  at: number;
+  res: Promise<Response>;
+}
+
+/** That answer, once and only for the very same URL; null = ask normally (none, too old, failed or too slow). */
+function takeEarlyComps(url: string): Promise<Response | null> | null {
+  const w = globalThis as typeof globalThis & { __earlyComps?: EarlyComps };
+  const early = w.__earlyComps;
+  if (!early || early.url !== url) return null;
+  delete w.__earlyComps;
+  if (Date.now() - early.at > COMPS_CACHE_TTL_MS) return null;
+  return new Promise((done) => {
+    const late = setTimeout(() => done(null), READ_TIMEOUT_MS);
+    const settle = (res: Response | null) => {
+      clearTimeout(late);
+      done(res?.ok ? res : null);
+    };
+    early.res.then(settle, () => settle(null));
+  });
+}
+
 export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaCompsPayload> {
   const region: StatsRegion = params?.region || 'GLOBAL';
   const tier = (params?.tier || 'AUTO').toUpperCase();
@@ -233,7 +280,9 @@ export async function fetchMetaComps(params?: MetaCompsParams): Promise<MetaComp
       const rq = rankQuery(tier);
       const qs = new URLSearchParams({ region, tier: rq.tier, lang });
       if (rq.ranks) qs.set('ranks', rq.ranks);
-      const res = await fetchReadWithRetry(`/api/tft/comps?${qs.toString()}`, READ_TIMEOUT_MS);
+      const url = `/api/tft/comps?${qs.toString()}`;
+      const early = takeEarlyComps(url);
+      const res = (early && (await early)) ?? (await fetchReadWithRetry(url, READ_TIMEOUT_MS));
       const data = await safeParseJson<{ comps?: MetaComp[]; sync?: MetaSyncStatus }>(res);
       if (res.ok && data && Array.isArray(data.comps)) {
         const payload = {

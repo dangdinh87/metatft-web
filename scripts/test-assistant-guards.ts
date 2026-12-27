@@ -396,6 +396,8 @@ test('the patch bubble opens by itself only on wide screens outside the tool pag
   assert.equal(patchBubbleMayAutoOpen('/', 1280), true);
   assert.equal(patchBubbleMayAutoOpen('/news/ban-cap-nhat-dtcl-19-1', 1440), true);
   assert.equal(patchBubbleMayAutoOpen('/', 639), false);
+  assert.equal(patchBubbleMayAutoOpen('/', 844, 390), false, 'phone held sideways');
+  assert.equal(patchBubbleMayAutoOpen('/', 820, 1180), true, 'tablet');
   for (const path of ['/team-builder', '/tools', '/roll-academy', '/en/tools', '/ko/team-builder', '/xep-doi-hinh']) {
     assert.equal(patchBubbleMayAutoOpen(path, 1440), false, path);
   }

@@ -141,6 +141,7 @@ One shape per case. Primitives live in `primitives/loading-states.tsx`, screen-s
 | Comp list (static first, live after) | Render the static data at once, swap silently |
 
 - Skeletons and bars show after 300ms and stay at least 500ms (`useDelayedLoading`). Before 300ms the frame keeps its height and shows nothing.
+- First load: only what the screen shows may use the network early. The home page's numbers are asked for in `index.html` (`__earlyComps`); analytics and other pages' code wait for the pictures on screen (`__afterPictures`); a list skeleton is as tall as the list, or the browser fetches the pictures at the page's foot first (28/12/2026, slow 4G: first comp 9.5 s → 5.3 s).
 - Skeleton blocks are a light overlay (`white/5`) with a faint light sweep, never darker than the card. Vary text-line widths.
 - Never a lone spinner in the middle of a page, never "No data" while still loading, never fade old data while reloading.
 - Each skeleton has an `sr-only` `LoadingStatus` line.

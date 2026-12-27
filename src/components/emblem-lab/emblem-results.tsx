@@ -194,9 +194,9 @@ export const EmblemResults: React.FC<{
           {/* Rule rows never mix with the numbers: their own section, below every data row */}
           {suggestions.length > 0 && (
             <section className="space-y-1.5">
-              <h3 className="text-[12px] font-semibold text-[#9CA3AF]">
+              <h2 className="text-[12px] font-semibold text-[#9CA3AF]">
                 {tx('Suggested from traits, not from game numbers', 'Gợi ý theo tộc hệ, không dựa trên số liệu trận')}
-              </h3>
+              </h2>
               <ul className="space-y-1.5">{suggestions.map(ledgerRow)}</ul>
             </section>
           )}

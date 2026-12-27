@@ -151,6 +151,8 @@ const CompRowFaceComponent: React.FC<CompRowFaceProps> = ({
             alt=""
             loading="lazy"
             decoding="async"
+            // 20-38 KB of 13%-opacity backdrop a row: after the champions' faces, not among them
+            fetchPriority="low"
             className={`w-full h-full object-cover object-[50%_28%] ${curated ? 'opacity-[0.3]' : 'opacity-[0.13]'}`}
             style={{
               maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',

@@ -68,7 +68,7 @@ export function usePatchUpdateBubble(blocked: boolean): PatchUpdateBubbleState {
     if (!show || mode !== 'waiting') return;
     // Decided when it would appear, on the page the reader is on by then
     const t = window.setTimeout(
-      () => setMode(patchBubbleMayAutoOpen(window.location.pathname, window.innerWidth) ? 'shown' : 'held'),
+      () => setMode(patchBubbleMayAutoOpen(window.location.pathname, window.innerWidth, window.innerHeight) ? 'shown' : 'held'),
       SHOW_AFTER_MS
     );
     return () => window.clearTimeout(t);
