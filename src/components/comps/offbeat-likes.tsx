@@ -7,7 +7,7 @@
  * is skipped under prefers-reduced-motion.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n/tx';
 import { track } from '../../lib/track';
 
@@ -54,13 +54,17 @@ export function useOffbeatLikes(enabled: boolean): OffbeatLikes {
     };
   }, [enabled]);
 
+  // Stable, so the rows (memoized) are not all redrawn when one is liked
+  const likedRef = useRef(liked);
+  likedRef.current = liked;
   const toggle = useCallback(
     (id: string) => {
-      const next = !liked.has(id);
+      const next = !likedRef.current.has(id);
       if (next) track('offbeat_like', { item: id });
-      const nextLiked = new Set(liked);
+      const nextLiked = new Set(likedRef.current);
       if (next) nextLiked.add(id);
       else nextLiked.delete(id);
+      likedRef.current = nextLiked;
       setLiked(nextLiked);
       saveLiked(nextLiked);
       setCounts((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + (next ? 1 : -1)) }));
@@ -83,7 +87,7 @@ export function useOffbeatLikes(enabled: boolean): OffbeatLikes {
           setCounts((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + (next ? -1 : 1)) }));
         });
     },
-    [liked]
+    []
   );
 
   return {

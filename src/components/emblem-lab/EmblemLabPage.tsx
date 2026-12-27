@@ -5,7 +5,7 @@
  * picked on the tier list (same App state, same cached request) and ranks them with the pure finder in
  * src/lib/emblem-lab (docs/emblem-lab.md). The picked emblems live in the URL (`?emblem=a,b`) so a link reopens them.
  */
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supportsEmblemLab } from '../../data/set19-verified-rules';
 import { EMBLEM_FINDER, emblemOverview, findEmblemComps } from '../../lib/emblem-lab/emblem-finder';
@@ -102,15 +102,18 @@ function EmblemLab({
   // same order and owner-picked comps count): a comp it hides (too few games, rarely played) is no answer here either.
   // The rows' drawers rank their "Ấn hay ghép" over this same list (emblem-pool.ts)
   const comps = useMemo(() => (live.view ? emblemLabPool(live.view.comps) : []), [live.view]);
-  const result = useMemo(() => (selection.length > 0 ? findEmblemComps(comps, rules, selection) : null), [comps, rules, selection]);
+  // The tile lights up in the tap's own frame; the answer (search + a list of comp rows) follows in a render that
+  // taps can interrupt. In one go they held a phone 290–340 ms per emblem (4× CPU, 28/12/2026).
+  const answered = useDeferredValue(selection);
+  const result = useMemo(() => (answered.length > 0 ? findEmblemComps(comps, rules, answered) : null), [comps, rules, answered]);
   // The overview lists the emblems in the grid's order (those with a comp first), so an emblem is found where the
   // eye already knows it
   const overview = useMemo(() => {
-    if (selection.length > 0 || !live.view) return null;
+    if (answered.length > 0 || !live.view) return null;
     const order = new Map(groups.flatMap((group) => group.emblems).map((emblem, i) => [emblem.id, i]));
     const { rows, status } = emblemOverview(comps, rules);
     return { status, rows: [...rows].sort((a, b) => (order.get(a.emblem.id) ?? 0) - (order.get(b.emblem.id) ?? 0)) };
-  }, [comps, rules, selection.length, live.view, groups]);
+  }, [comps, rules, answered.length, live.view, groups]);
   const counts = useMemo(() => copiesOf(selection), [selection]);
 
   /** The URL follows the picks, and only them (replace: picking is not navigation) */
@@ -145,6 +148,11 @@ function EmblemLab({
     if (selection.length === 0) bringAnswerIntoView();
   };
 
+  // Stable, so the overview below is not rebuilt with every pick
+  const addRef = useRef(add);
+  addRef.current = add;
+  const pick = useCallback((id: string) => addRef.current(id), []);
+
   const removeOne = (id: string) => {
     const at = selection.lastIndexOf(id);
     const next = selection.filter((_, i) => i !== at);
@@ -160,6 +168,49 @@ function EmblemLab({
   // One column, something picked, grid not reopened: the row stands in for the grid
   const folded = selection.length > 0 && !gridOpen;
   const reloading = live.loading && live.view !== null;
+
+  // One element per answer: a pick re-renders the picker, and this only when its own inputs change
+  const { failed, retry } = live;
+  const hasView = live.view !== null;
+  const answer = useMemo(
+    () =>
+      failed ? (
+        <div className={LIST_FRAME}>
+          <TacticalStateView
+            variant="unavailable"
+            title={tx('Could not load comp stats.', 'Chưa tải được số liệu đội hình.')}
+            actionLabel={tx('Retry', 'Thử lại')}
+            onAction={retry}
+          />
+        </div>
+      ) : !hasView ? (
+        <EmblemListSkeleton />
+      ) : view === 'build' ? (
+        <Suspense fallback={<EmblemListSkeleton />}>
+          <EmblemAutoBuild pool={comps} rules={rules} selection={answered} region={region} rankFilter={rankFilter} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
+        </Suspense>
+      ) : result ? (
+        <EmblemPoolContext.Provider value={comps}>
+          <EmblemResults
+            key={answered.join(',')}
+            result={result}
+            selection={answered}
+            rules={rules}
+            reloading={reloading}
+            onOpenInBuilder={onOpenInBuilder}
+            region={region}
+            emptyFallback={
+              <Suspense fallback={<EmblemListSkeleton />}>
+                <EmblemAutoBuild pool={comps} rules={rules} selection={answered} region={region} rankFilter={rankFilter} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
+              </Suspense>
+            }
+          />
+        </EmblemPoolContext.Provider>
+      ) : (
+        overview && <EmblemOverview rows={overview.rows} status={overview.status} reloading={reloading} onPick={pick} />
+      ),
+    [failed, retry, hasView, view, comps, rules, answered, region, rankFilter, reloading, onOpenInBuilder, result, overview, pick]
+  );
 
   return (
     <>
@@ -207,41 +258,7 @@ function EmblemLab({
               ]}
             />
           </div>
-          {live.failed ? (
-            <div className={LIST_FRAME}>
-              <TacticalStateView
-                variant="unavailable"
-                title={tx('Could not load comp stats.', 'Chưa tải được số liệu đội hình.')}
-                actionLabel={tx('Retry', 'Thử lại')}
-                onAction={live.retry}
-              />
-            </div>
-          ) : !live.view ? (
-            <EmblemListSkeleton />
-          ) : view === 'build' ? (
-            <Suspense fallback={<EmblemListSkeleton />}>
-              <EmblemAutoBuild pool={comps} rules={rules} selection={selection} region={region} rankFilter={rankFilter} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
-            </Suspense>
-          ) : result ? (
-            <EmblemPoolContext.Provider value={comps}>
-              <EmblemResults
-                key={selection.join(',')}
-                result={result}
-                selection={selection}
-                rules={rules}
-                reloading={reloading}
-                onOpenInBuilder={onOpenInBuilder}
-                region={region}
-                emptyFallback={
-                  <Suspense fallback={<EmblemListSkeleton />}>
-                    <EmblemAutoBuild pool={comps} rules={rules} selection={selection} region={region} rankFilter={rankFilter} reloading={reloading} onOpenInBuilder={onOpenInBuilder} />
-                  </Suspense>
-                }
-              />
-            </EmblemPoolContext.Provider>
-          ) : (
-            overview && <EmblemOverview rows={overview.rows} status={overview.status} reloading={reloading} onPick={add} />
-          )}
+          {answer}
         </div>
       </div>
 

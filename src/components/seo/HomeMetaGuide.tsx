@@ -43,7 +43,7 @@ const ChevronDown: React.FC = () => (
   </svg>
 );
 
-export const HomeMetaGuide: React.FC<{ comps: MetaComp[]; patch: string | null }> = ({ comps, patch }) => {
+const HomeMetaGuideComponent: React.FC<{ comps: MetaComp[]; patch: string | null }> = ({ comps, patch }) => {
   const { locale } = useLanguage();
   const guide = useMemo(
     () => (locale === 'vi' && ACTIVE_SET.status === 'live' && patch ? homeMetaGuide(comps, patch, tftData.setNumber) : null),
@@ -130,3 +130,6 @@ export const HomeMetaGuide: React.FC<{ comps: MetaComp[]; patch: string | null }
     </section>
   );
 };
+
+/** Memoized: it sits under the tier list, whose state changes on every tap */
+export const HomeMetaGuide = React.memo(HomeMetaGuideComponent);

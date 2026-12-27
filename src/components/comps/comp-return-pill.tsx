@@ -46,7 +46,11 @@ export const CompReturnPill: React.FC<{ compId: string | null; name: string; tie
     const onScrollOrResize = () => {
       if (!raf) raf = requestAnimationFrame(measure);
     };
-    measure();
+    // The row was just tapped, so it is on screen: look once the opening frame is out. Measuring right here made the
+    // browser lay the whole page out inside the tap (28/12/2026: ~18 ms of it at 4x CPU).
+    raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(measure);
+    });
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
     return () => {

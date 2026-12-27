@@ -7,7 +7,7 @@ import { homeWhy } from '../../lib/seo/home-why';
  * do). Same text as the server HTML (home-why.ts → page-seo), in every site language. Phones: art left, text right
  * (two columns of centred text were cramped at 390px); wider: art over text.
  */
-export const HomeWhySection: React.FC = () => {
+const HomeWhySectionComponent: React.FC = () => {
   const { locale } = useLanguage();
   const why = homeWhy(locale);
   return (
@@ -38,3 +38,6 @@ export const HomeWhySection: React.FC = () => {
     </section>
   );
 };
+
+/** Memoized: it sits under the tier list, whose state changes on every tap */
+export const HomeWhySection = React.memo(HomeWhySectionComponent);

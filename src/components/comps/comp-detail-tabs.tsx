@@ -66,7 +66,7 @@ export interface CompDetailTabsProps {
 }
 
 /** The comp's detail tabs (quick start, items, positioning, economy, augments): the inline drawer and the full-screen view share it. */
-export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
+const CompDetailTabsComponent: React.FC<CompDetailTabsProps> = ({
   comp,
   lang,
   localized,
@@ -332,3 +332,6 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
     </>
   );
 };
+
+/** Memoized: closing a row must not redraw the panel that is about to leave (28/12/2026) */
+export const CompDetailTabs = React.memo(CompDetailTabsComponent);

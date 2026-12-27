@@ -40,30 +40,24 @@ import type {
 } from '../../types/tft';
 import { regionToUrlParam } from '../../types/tft';
 import { fetchMetaComps, peekMetaComps } from '../../utils/apiClient';
-import { calculateBoardGoldCost } from '../../utils/tftGold';
 import { FILTER_ACTIVE_TRIGGER } from '../primitives/filter-trigger-style';
-import { ChampPortrait } from '../common/ChampPortrait';
-import { EntityLink } from '../common/EntityLink';
 import { CopyTeamCodeButton } from '../common/copy-team-code-button';
 import { CompDetailTabs } from './comp-detail-tabs';
+import { CompRowFace } from './comp-row-face';
+import { CompRowStats } from './comp-row-stats';
 import { byTop4Rate, byWinRate, headlinePool } from './comp-headline-picks';
 import { OffbeatNote } from './offbeat-comp-note';
 import { isOffbeatCurrent } from '../../lib/offbeat/offbeat-current';
 import { OffbeatLikeButton, useOffbeatLikes } from './offbeat-likes';
 import { CompFullscreenView } from './comp-fullscreen-view';
-import { sortUnitsCarryFirst, splitCoreFlexUnits } from './comp-detail-data';
-import { TraitHoneycomb } from './trait-honeycomb';
-import { usePhoneCrestFit } from '../../lib/ui/use-phone-crest-fit';
+import { PlaystyleBadge } from './comp-badges';
+import { useBelowSm } from '../../lib/ui/use-below-sm';
 import { playstyleFilterOptions, type ArchetypeFilter } from './playstyle-filter-options';
-import { CuratedBadge, DifficultyBadge, HeroAugmentChip, PlaystyleBadge } from './comp-badges';
-import { PatchTrendChip } from './comp-signals-ui';
-import { compHeroAugment, heroAugmentShare } from '../../lib/hero-augment';
+import { compHeroAugment } from '../../lib/hero-augment';
 import { isHeroCompId } from '../../lib/hero-comp-id';
 import { isRealPatchTrend } from '../../lib/clustering/comp-signals';
-import { CompPeekTrigger } from './comp-peek-card';
 import { ProgressiveRows } from './progressive-rows';
-import { OffbeatStrip, RevealRow, SortDirectionButton, TierMoveIcon, TierStrip } from './comp-list-ui';
-import { TftGoldStackIcon } from '../common/TftIcons';
+import { RevealRow, SortDirectionButton } from './comp-list-ui';
 import {
   CheckIcon,
   ChevronIcon,
@@ -73,7 +67,6 @@ import {
   PinIcon,
 } from '../common/ui-icons';
 import { ChampionTooltipTrigger, HintTooltip as ExplainTooltip } from '../common/TftTooltip';
-import { TraitBadge } from '../common/TraitBadge';
 import { MetallicTierBadge } from '../primitives/MetallicTierBadge';
 import { CompReturnPill } from './comp-return-pill';
 import { openEntityDetail } from '../details/detailTypes';
@@ -95,13 +88,12 @@ import { compItemUsage, itemFitRank, itemPoolCounts, rankCompItemFits, type Comp
 import { TIER_ORDER, tierThenAvgPlace, trustOrder } from './comp-list-order';
 import { isStaleBuild, staleViewFallbackRank } from './stale-tier-build';
 import { TraitMultiSelect } from './trait-multi-select';
-import { TraitMatchMark } from './trait-match-mark';
 import { disambiguateCompNames } from '../../lib/clustering/comp-name-dedupe';
 import { formatTimeAgo } from '../../utils/timeAgo';
 import { ACTIVE_SET, LIVE_SET_NUMBER } from '../../data/set-registry';
-import { answerQuery, chipNeeds, type CompMatch, type UnitPlace } from './comp-query';
+import { answerQuery, chipNeeds, type CompMatch } from './comp-query';
 import { compHits } from './comp-query-index';
-import { CompSearchNote, SearchMatchChips, placeLabel, useNeedsLabel } from './comp-search-note';
+import { CompSearchNote, useNeedsLabel } from './comp-search-note';
 import { searchRow } from './comp-search-board';
 import { useCompSearch } from './use-comp-search';
 import { appendDerivedTagsEn } from '../../lib/comp-derived-tags';
@@ -113,7 +105,6 @@ import { TftSearchInput } from '../primitives/TftSearchInput';
 import { defaultBoardUnits } from './comp-default-board';
 import { useCompShare } from './use-comp-share';
 import { track } from '../../lib/track';
-import { orderTraits } from '../../lib/trait-order';
 
 const NO_CHIPS: readonly SearchChip[] = [];
 
@@ -1109,7 +1100,9 @@ export const MetaCompsPage: React.FC<MetaCompsPageProps> = ({
                 isPinned={false}
                 onTogglePin={togglePin}
                 onOpenInBuilder={stableOpenInBuilder}
-                like={{ count: likes.countOf(comp.id), liked: likes.likedOf(comp.id), onToggle: () => likes.toggle(comp.id) }}
+                likeCount={likes.countOf(comp.id)}
+                liked={likes.likedOf(comp.id)}
+                onToggleLike={likes.toggle}
               />
               )}
             />
@@ -1780,8 +1773,11 @@ interface CompLedgerRowProps {
   traitMarks?: ReadonlyMap<string, { icon: string; name: string }>;
   /** Which list the row is in, for the "Chép mã game" count (default: the tier list) */
   copyPlace?: string;
-  /** Bài dị on /bai-di: the like button leads the row's actions */
-  like?: { count: number; liked: boolean; onToggle: () => void };
+  /** Bài dị on /bai-di: the like button leads the row's actions. Plain values, not one object: a new object on every
+   *  render of the page redrew every row on every tap (28/12/2026). */
+  likeCount?: number;
+  liked?: boolean;
+  onToggleLike?: (id: string) => void;
   /**
    * Emblem Lab "Tự xếp đội": the strip of a comp the site or the AI assembled, with no games behind it (drawn by the
    * Emblem Lab chunk, so the tier list's bundle does not carry it). Set = a generated row: this strip instead of a
@@ -1802,7 +1798,6 @@ const COMP_ROW_GRID =
   // 566px (58px name cells bleed 3px past the first and last portrait); at 560 it scrolled and the edge fade
   // cut "Có thể thay" (Cổ Điển Jhin, 1200px page, 11/12/2026)
   'grid grid-cols-1 lg:grid-cols-[minmax(200px,1fr)_560px] xl:grid-cols-[minmax(224px,272px)_minmax(572px,1fr)_auto] items-center gap-x-4 gap-y-2';
-const COMP_KPI_COLS = 'grid-cols-4 gap-x-3 sm:gap-x-5 xl:grid-cols-[repeat(4,62px)] xl:gap-x-2.5';
 const COMP_ACTIONS_W = 'xl:w-[140px]';
 /** Closed rows fade back while another comp is open (list has data-has-open, the row has data-open=false). */
 const DIM_WHEN_OTHER_OPEN =
@@ -1823,7 +1818,9 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   onTogglePin,
   onOpenInBuilder,
   copyPlace = 'list',
-  like,
+  likeCount = 0,
+  liked = false,
+  onToggleLike,
   lineup,
   wearers,
   note,
@@ -1831,87 +1828,24 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
   generatedStrip,
 }) => {
   const generated = generatedStrip !== undefined;
-  const { t, locName } = useLanguage();
+  const { t } = useLanguage();
   // A reroll comp shows its level 7–8 board, not the level 9 one (comp-default-board.ts)
   const mainUnits = useMemo(() => defaultBoardUnits(comp), [comp]);
   const found = useMemo(() => (searchMatch ? searchRow(comp, searchMatch) : undefined), [comp, searchMatch]);
   const rowUnits = found?.board?.units ?? mainUnits;
   const headerUnits = lineup ?? rowUnits;
-  // Emblem wearers: the portrait ringed amber, the emblem framed amber among its items
-  const wearerOf = (champId: string) => wearers?.get(champId);
-  // Ringed: an emblem's wearer, or a unit the search asked for
-  const lit = (champId: string) => Boolean(wearerOf(champId)) || found?.asked.has(champId) === true;
-  // A crest, with the emblem that adds to it on its top-right corner (Emblem Lab): the trait counts read "after the
-  // emblem". The corner a pointy-top hex leaves empty, so the icon covers no art; it replaces the match tick there
-  const crestOf = (syn: ReturnType<typeof calculateSynergies>[number]) => {
-    const mark = traitMarks?.get(syn.trait.apiName);
-    if (!mark) return <TraitBadge activeTrait={syn} crest className="shrink-0" />;
-    return (
-      <span className="relative inline-flex shrink-0">
-        <TraitBadge activeTrait={syn} crest className="shrink-0" />
-        <img
-          src={mark.icon}
-          alt={mark.name}
-          title={mark.name}
-          className="pointer-events-none absolute -right-[3px] -top-[2px] z-10 h-[13px] w-[13px] rounded-[3px] border border-[#111318] object-cover"
-        />
-      </span>
-    );
-  };
   // `isOpen` flips on the click and drives everything cheap (ring, chevron, drawer shell + skeleton).
   // `expanded` trails it by one low-priority render: the drawer's data and panel are built from it, so
   // the click paints first and the heavy body mounts in time slices instead of one long task.
   const expanded = useDeferredValue(isOpen);
 
   const localized = useMemo(() => getCompText(comp, lang), [comp, lang]);
-  const compGoldCost = useMemo(() => calculateBoardGoldCost(rowUnits), [rowUnits]);
-  // Hero Augment the lineup is built on (Riot sends no augments: read off the hero unit's damage items)
-  const heroAug = useMemo(() => compHeroAugment(comp.units), [comp.units]);
-  const heroBadge = (champId: string) =>
-    heroAug && heroAug.champId === champId ? { icon: heroAug.augment.icon, name: locName(heroAug.augment) } : undefined;
-  const coreRoles = useMemo(() => compCoreRoles(comp), [comp]);
-  const synergies = useMemo(() => orderTraits(calculateSynergies(headerUnits), comp.name), [headerUnits, comp.name]);
-  // Row crests: the traits that make the comp first (lib/trait-order.ts). A one-champion unique trait (style 4, count 1) is on
-  // by default and says nothing about the comp, so it goes last (still listed under "+N"). Traits picked
-  // in the Tộc/Hệ filter that this comp plays go before all of them, so their marks never hide in "+N".
-  const matchedSet = useMemo(() => new Set(matchedTraits ?? []), [matchedTraits]);
-  const phoneCrests = usePhoneCrestFit();
-  const activeSynergies = useMemo(() => {
-    const active = synergies.filter((s) => s.style > 0);
-    const solo = (s: (typeof active)[number]) => (s.style === 4 && s.count <= 1 ? 1 : 0);
-    const picked = (s: (typeof active)[number]) => (matchedSet.has(s.trait.apiName) ? 0 : 1);
-    return [...active].sort((a, b) => picked(a) - picked(b) || solo(a) - solo(b));
-  }, [synergies, matchedSet]);
 
-  const sortedUnits = useMemo(
-    () => sortUnitsCarryFirst(headerUnits, coreRoles.primaryCarry?.champId),
-    [headerUnits, coreRoles.primaryCarry]
-  );
-
-
-  // Seeded comps with no ranked boards behind them carry placeholder numbers: the row shows dashes
-  const observed = hasObservedSample(comp);
-  // Owner-picked (S+) comp: brighter carry art and an "Editor's pick" pill. Until it has a reliable ranked
-  // sample its stats block is hidden (dashes, or "100% top 4" off two games, under a gold S+ read as broken)
+  // Owner-picked (S+) comp: brighter carry art and an "Editor's pick" pill
   const curated = comp.curated === true;
-  // A bài dị has no comp stats: its column stays empty (width kept) and its numbers, if any, sit in the note
   const offbeat = comp.offbeat !== undefined;
-  const showKpis = !offbeat && !generated && (!curated || (observed && !comp.lowSample));
-  const avgPlaceColor = observed && comp.avgPlace <= 4.15 ? '#D4A853' : '#E5E7EB';
+  const isPhone = useBelowSm();
 
-  // The lineup splits into core units ("Tướng chính") and swappable ones ("Có thể thay").
-  const { coreUnits, flexUnits } = useMemo(
-    () => splitCoreFlexUnits(comp, sortedUnits, coreRoles.primaryCarry?.champId, coreRoles.primaryTank?.champId),
-    [comp, sortedUnits, coreRoles.primaryCarry, coreRoles.primaryTank]
-  );
-
-  const asideGroups = useMemo(() => {
-    const groups = new Map<UnitPlace, string[]>();
-    for (const { champId, where } of found?.extras ?? []) groups.set(where, [...(groups.get(where) ?? []), champId]);
-    return [...groups];
-  }, [found]);
-  // Ten portraits do not fit the lineup column at full size: the last one was cut
-  const portraitSize = asideGroups.length > 0 && headerUnits.length + (found?.extras.length ?? 0) >= 10 ? 'sm8' : 'sm9';
 
   const squareBtn =
     'touch-hit w-8 h-8 rounded-[8px] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-white/[0.08]';
@@ -1973,240 +1907,24 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
         // Left padding clears the tier strip (w-8 / sm:w-9) plus the usual 12px
         className={`relative isolate py-2 pr-3 pl-11 sm:pl-12 ${COMP_ROW_GRID} ${DIM_WHEN_OTHER_OPEN} ${generated ? '' : 'cursor-pointer'}`}
       >
-        {/* Faded carry splash art on the right, masked from transparent (left) to ~22% (right). Inside the
-            header (isolated, art at -z-10) so it is exactly as tall as the header at every width and never
-            ends in a visible edge; the header's own dimming covers it. */}
-        {coreRoles.carryChamp && (
-          <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 -z-10 ${curated ? 'w-[58%]' : 'w-[46%]'} overflow-hidden`}>
-            <ChampionImage
-              championId={coreRoles.carryChamp.apiName}
-              kind="hero"
-              hideMissing
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className={`w-full h-full object-cover object-[50%_28%] ${curated ? 'opacity-[0.3]' : 'opacity-[0.13]'}`}
-              style={{
-                maskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
-                WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 70%)',
-              }}
-            />
-          </div>
-        )}
-        {generated ? generatedStrip : offbeat ? <OffbeatStrip /> : <TierStrip tier={comp.tier} />}
-        {/* Name · traits · playstyle (the tier letter lives in the strip on the row's left edge) */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="min-w-0 flex-1">
-            {/* Hover the name (mouse): when to play + core items, without opening the row */}
-            {/* Hero Augment: its icon right after the name (owner 16/12/2026: "to hơn chút và sau tên comp"), outside
-                the name's hover peek so the two hovers don't fight; the same icon sits on the hero unit's portrait */}
-            <div className="flex items-center gap-1.5 min-w-0">
-              {generated ? (
-                <h2 className="min-w-0 text-[14px] font-semibold text-[#F3F4F6] leading-snug line-clamp-2 break-words">{localized.name}</h2>
-              ) : (
-                <CompPeekTrigger comp={comp} name={localized.name} whenToPlay={localized.whenToPlay} units={sortedUnits} className="block min-w-0">
-                  {/* One line, never wrapped (owner 23/12/2026: "ko được xuống dòng mà"): a name too long for the column ends
-                      in "…", the tier arrow stays right after it */}
-                  <h2 className="flex min-w-0 items-center text-[14px] font-semibold text-[#F3F4F6] leading-snug">
-                    {/* The name opens the comp's page (owner 27/12/2026); the rest of the row still opens the drawer. A
-                        bài dị has no page: its name opens the row like everything else */}
-                    {offbeat ? (
-                      <span className="min-w-0 truncate" title={localized.name}>{localized.name}</span>
-                    ) : (
-                      <EntityLink
-                        kind="comp"
-                        id={comp.id}
-                        className="min-w-0 truncate underline-offset-4 decoration-[#F3F4F6]/40 hover:text-white hover:underline focus-visible:underline outline-none"
-                      >
-                        {localized.name}
-                      </EntityLink>
-                    )}
-                    {comp.tierMove && (
-                      <span className="shrink-0 flex items-center">
-                        <TierMoveIcon move={comp.tierMove} />
-                      </span>
-                    )}
-                  </h2>
-                </CompPeekTrigger>
-              )}
-              {heroAug && <HeroAugmentChip hero={heroAug} share={heroAugmentShare(comp, heroAug.champId)} />}
-            </div>
-            {/* One line of trait crests (as many as fit); the rest collapse into "+N" (measured, never clipped).
-                Two lines made every row ~40px taller than the big sites' 100px rows. */}
-            {/* Big game crests in a honeycomb (6 + 5 shifted half a crest since 16/12; Định 08/12: "xếp giống ảnh tôi gửi");
-                the tier texture gives the breakpoint, the tooltip the count, the rest goes into "+N". */}
-            {/* sm+: the honeycomb (6 + 5). Phones: one line of as many crests as fit, then "+N" (owner 26/12/2026: "còn chỗ trống tộc hệ thì cứ show ra"; 14/12/2026: one comp filled
-                the screen, then "sao mất hết … tộc hệ": the crests stay, on one line) */}
-            <TraitHoneycomb
-              className="mt-1.5 max-sm:hidden"
-              items={activeSynergies.map((syn, i) => (
-                <TraitMatchMark
-                  key={syn.trait.apiName}
-                  matched={matchedSet.has(syn.trait.apiName)}
-                  order={i}
-                  tick={!traitMarks?.has(syn.trait.apiName)}
-                >
-                  {crestOf(syn)}
-                </TraitMatchMark>
-              ))}
-              // "+N": a plain list (icon · name · count) of the traits that did not fit
-              renderHidden={(from) => (
-                <span className="mt-1.5 grid gap-1">
-                  {activeSynergies.slice(from).map((syn) => (
-                    <span key={syn.trait.apiName} className="flex items-center gap-2 text-[12.5px] text-[#E5E7EB]">
-                      {syn.trait.icon && <img src={syn.trait.icon} alt="" className="w-4 h-4 object-contain" />}
-                      <span className="flex-1 truncate">{locName(syn.trait)}</span>
-                      <span className="font-mono-num text-[#9CA3AF]">{syn.count}</span>
-                    </span>
-                  ))}
-                </span>
-              )}
-            />
-            <TraitHoneycomb
-              // Bài dị: two buttons beside the name, so the crests start below them instead of under the heart
-              className={`${like ? 'mt-3' : 'mt-1'} sm:hidden`}
-              singleLine={phoneCrests}
-              items={activeSynergies.map((syn, i) => (
-                <TraitMatchMark
-                  key={syn.trait.apiName}
-                  matched={matchedSet.has(syn.trait.apiName)}
-                  order={i}
-                  tick={!traitMarks?.has(syn.trait.apiName)}
-                >
-                  {crestOf(syn)}
-                </TraitMatchMark>
-              ))}
-              // "+N": a plain list (icon · name · count) of the traits that did not fit
-              renderHidden={(from) => (
-                <span className="mt-1.5 grid gap-1">
-                  {activeSynergies.slice(from).map((syn) => (
-                    <span key={syn.trait.apiName} className="flex items-center gap-2 text-[12.5px] text-[#E5E7EB]">
-                      {syn.trait.icon && <img src={syn.trait.icon} alt="" className="w-4 h-4 object-contain" />}
-                      <span className="flex-1 truncate">{locName(syn.trait)}</span>
-                      <span className="font-mono-num text-[#9CA3AF]">{syn.count}</span>
-                    </span>
-                  ))}
-                </span>
-              )}
-            />
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1.5 text-[11px] text-[#8B919C] min-w-0">
-              {/* Playstyle + difficulty badges (solid fill, no outline); hover explains each */}
-              {curated && <CuratedBadge />}
-              <PlaystyleBadge playstyle={comp.playstyle} levelBoards={comp.levelBoards} />
-              <DifficultyBadge difficulty={comp.difficulty} />
-              <span
-                className="inline-flex items-center gap-1 font-mono-num text-[#F5C451]"
-                title={tx('Total board cost: {cost} gold', 'Tổng giá đội hình: {cost} vàng', { cost: compGoldCost })}
-              >
-                <TftGoldStackIcon className="w-3.5 h-3.5" />
-                {compGoldCost}
-              </span>
-              {traitFit && <TraitFitChip fit={traitFit} />}
-              {itemFit && <ItemFitChip fit={itemFit} />}
-              {searchMatch && <SearchMatchChips match={searchMatch} row={found} />}
-            </div>
-          </div>
-          {/* Phones: "copy game code" beside the name, always there (the other buttons wait for the open row;
-              owner 14/12/2026: "sao mất hết copy") */}
-          <div className="-mr-1 flex shrink-0 items-center gap-1 self-start sm:hidden" onClick={(e) => e.stopPropagation()}>
-            {/* Bài dị: the heart, without its count (owner 27/12/2026: "mobile cần show tym, ko show số liệu vì khá ít") */}
-            {like && <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} compact />}
-            <CopyTeamCodeButton {...copyProps} variant="icon" />
-          </div>
-        </div>
-
-        {/* Phones: the whole lineup on one line of 30px portraits (stars and items kept, names in the open row and
-            the portrait's tooltip), flex units dimmed. Owner 14/12/2026: "tối ưu cho mobile … chỉ hiện đủ 1 comp";
-            a row was ~360px tall with two lines of 46px named portraits, now ~165px (4 comps a screen). */}
-        {/* Equal columns that shrink with the card (a 360px phone clipped the 9th portrait of a flex row) */}
-        <div className="sm:hidden grid grid-flow-col [grid-auto-columns:minmax(0,1fr)] items-end gap-[2px] min-w-0">
-          {(found?.extras ?? []).map(({ champId }) => (
-            <ChampPortrait key={`m-x-${champId}`} champId={champId} size="xxs" shape="circle" highlight className="min-w-0 justify-self-stretch" />
-          ))}
-          {[...coreUnits, ...flexUnits].map((u, i) => (
-            <ChampPortrait
-              key={`m-${u.champId}-${u.row}-${u.col}`}
-              champId={u.champId}
-              stars={u.stars}
-              items={u.items}
-              luxElement={u.luxElement}
-              size="xxs"
-              shape="circle"
-              starsFrom={3}
-              heroAugment={heroBadge(u.champId)}
-              highlight={lit(u.champId)}
-              markedItems={wearerOf(u.champId)}
-              className={`min-w-0 justify-self-stretch ${!lit(u.champId) && i >= coreUnits.length ? 'opacity-70' : ''}`}
-            />
-          ))}
-        </div>
-        {/* Lineup: Core | Flex (sm+; phones use the one-line list above). 12px of padding inside, given back by a negative
-            margin (the units stay where they were, the track width is the same): a wearer's amber ring and glow (Emblem
-            Lab) on the first or last unit were cut off by the scroll box's edge */}
-        <div className={`max-sm:hidden flex items-end ${asideGroups.length > 0 ? 'sm:gap-2' : 'sm:gap-3'} sm:-mx-3 sm:px-3 sm:overflow-x-auto sm:overflow-y-hidden scroll-row min-w-0`}>
-          {/* Searched units the drawn board lacks come first: a long lineup scrolls, and its end would hide them */}
-          {asideGroups.map(([where, ids]) => (
-            <div key={where} className="shrink-0">
-              <div className="mb-0.5 text-[11px] text-[#E9C86F] whitespace-nowrap">{placeLabel(where)}</div>
-              <div className="flex items-end gap-1 xl:gap-[3px]">
-                {ids.map((id) => (
-                  <ChampPortrait key={id} champId={id} size={portraitSize} shape="circle" showName highlight className="shrink-0" />
-                ))}
-              </div>
-            </div>
-          ))}
-          {/* Labeled groups: "Core" / "Flex" (label only: the owner bans hairlines) */}
-          <div className="shrink-0 max-sm:contents">
-            {/* Labels cost a line on phones: there the flex units are told apart by their dimmed look */}
-            <div className="mb-0.5 text-[11px] text-[#8B919C] max-sm:hidden">
-              {tx('Core', 'Tướng chính')}
-            </div>
-          <div className="flex items-end gap-1 xl:gap-[3px] shrink-0 max-sm:contents">
-            {coreUnits.map((u) => (
-              <ChampPortrait
-                key={`${u.champId}-${u.row}-${u.col}`}
-                champId={u.champId}
-                stars={u.stars}
-                items={u.items}
-                luxElement={u.luxElement}
-                size={portraitSize}
-                shape="circle"
-                starsFrom={3}
-                showName
-                heroAugment={heroBadge(u.champId)}
-                highlight={lit(u.champId)}
-                markedItems={wearerOf(u.champId)}
-                className="shrink-0"
-              />
-            ))}
-          </div>
-          </div>
-          {flexUnits.length > 0 && (
-            <div className="shrink-0 max-sm:contents">
-            <div className="mb-0.5 text-[11px] text-[#8B919C] max-sm:hidden">
-              {tx('Swappable', 'Có thể thay')}
-            </div>
-            <div className="flex items-end gap-1 xl:gap-[3px] shrink-0 max-sm:contents">
-              {flexUnits.map((u) => (
-                <ChampPortrait
-                  key={`${u.champId}-${u.row}-${u.col}`}
-                  champId={u.champId}
-                  stars={u.stars}
-                  items={u.items}
-                  luxElement={u.luxElement}
-                  size={portraitSize}
-                  shape="circle"
-                  starsFrom={3}
-                  showName
-                  highlight={lit(u.champId)}
-                  markedItems={wearerOf(u.champId)}
-                  className={`shrink-0 ${lit(u.champId) ? '' : 'opacity-80'}`}
-                />
-              ))}
-            </div>
-            </div>
-          )}
-        </div>
+        <CompRowFace
+          comp={comp}
+          localized={localized}
+          headerUnits={headerUnits}
+          rowUnits={rowUnits}
+          found={found}
+          searchMatch={searchMatch}
+          traitFit={traitFit}
+          itemFit={itemFit}
+          matchedTraits={matchedTraits}
+          wearers={wearers}
+          traitMarks={traitMarks}
+          generatedStrip={generatedStrip}
+          copyPlace={copyPlace}
+          likeCount={likeCount}
+          liked={liked}
+          onToggleLike={onToggleLike}
+        />
 
         {/* KPIs + actions (spans the row on lg, its own column on xl). The stats keep their natural
             width; on narrow phones the action buttons wrap to their own line instead of squeezing
@@ -2215,84 +1933,15 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
           {/* Hidden, not removed, on xl when an owner-picked comp has no reliable sample: it still holds the third
               column's width so the lineup lines up with other rows. Below xl it collapses with the buttons. */}
           {/* Stats live in the row with their own labels (no table header); "—" until ranked games exist */}
-          <div
-            aria-hidden={showKpis ? undefined : true}
-            className={`grid shrink-0 ${COMP_KPI_COLS} font-mono-num ${showKpis ? '' : 'invisible max-xl:hidden'}`}
-            title={observed ? undefined : tx('Waiting for ranked games this set', 'Đang chờ trận rank mùa này')}
-          >
-            {[
-              {
-                k: tx('Avg', 'TB'),
-                v: observed ? comp.avgPlace.toFixed(2) : '—',
-                color: avgPlaceColor,
-                bold: true,
-                // Under the avg place it qualifies (owner 16/12/2026: "nên để dưới số trung bình và show hợp lý"),
-                // only when the change beats placement noise (isRealPatchTrend)
-                sub: observed && isRealPatchTrend(comp.patchTrend) ? <PatchTrendChip trend={comp.patchTrend} /> : null,
-                hint: tx('Average placement', 'Hạng trung bình'),
-                why: `${tx(
-                  'Average finishing place with this comp, from 1 (first) to 8 (last). Lower is better; 4.5 is an average game.',
-                  'Hạng trung bình khi kết thúc trận với đội này, từ 1 (nhất) tới 8 (bét). Càng thấp càng tốt; 4.5 là mức trung bình.'
-                )}${
-                  observed && isRealPatchTrend(comp.patchTrend)
-                    ? ` ${tx('Patch {prev}: {a} → {cur}: {b}.', 'Bản {prev}: {a} → bản {cur}: {b}.', {
-                        prev: comp.patchTrend.prevPatch,
-                        a: comp.patchTrend.prevAvgPlace.toFixed(2),
-                        cur: comp.patchTrend.patch,
-                        b: comp.patchTrend.avgPlace.toFixed(2),
-                      })}`
-                    : ''
-                }`,
-              },
-              {
-                k: tx('Pick', 'TL chọn'),
-                v: observed ? `${comp.pickRate.toFixed(1)}%` : '—',
-                hint: tx('Pick rate', 'Tỉ lệ chọn'),
-                why: tx(
-                  'Share of players who play this comp. High means many players go for it, so its champions get contested.',
-                  'Phần trăm người chơi chọn đội này. Càng cao càng nhiều người chơi, dễ bị tranh tướng.'
-                ),
-              },
-              {
-                k: tx('Win', 'Top 1'),
-                v: observed ? `${comp.winRate.toFixed(1)}%` : '—',
-                hint: tx('Win rate', 'Tỉ lệ về nhất'),
-                why: tx('Share of games this comp finishes first.', 'Phần trăm số trận đội này về nhất.'),
-              },
-              {
-                k: 'Top 4',
-                v: observed ? `${comp.top4Rate.toFixed(1)}%` : '—',
-                hint: tx('Top 4 rate', 'Tỉ lệ Top 4'),
-                why: tx(
-                  'Share of games this comp finishes in the top 4, the places that gain rank points.',
-                  'Phần trăm số trận đội này lọt Top 4, tức là được cộng điểm rank.'
-                ),
-              },
-            ].map((m) => (
-              <div key={m.k} className="xl:text-right">
-                {/* Hover (or tap) a number for what it means (owner 12/12/2026: "giải thích nó là gì") */}
-                <HintTooltip label={m.hint} description={m.why}>
-                  <span className="block cursor-help">
-                    <span className="block text-[12px] max-sm:text-[11px] text-[#8B919C] font-sans whitespace-nowrap">{m.k}</span>
-                    <span
-                      className={`block leading-tight ${m.bold ? 'text-[19px] max-sm:text-[16px] font-bold' : 'text-[17px] max-sm:text-[15px] font-semibold text-[#E5E7EB]'}`}
-                      style={m.color ? { color: m.color } : undefined}
-                    >
-                      {m.v}
-                    </span>
-                    {'sub' in m && m.sub && <span className="block leading-none mt-0.5">{m.sub}</span>}
-                  </span>
-                </HintTooltip>
-              </div>
-            ))}
-          </div>
+          <CompRowStats comp={comp} generated={generated} />
 
           {/* Phones: the buttons show once the row is open (a tap on the row opens it), not on every closed row */}
-          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${like ? '' : COMP_ACTIONS_W} ${expanded ? '' : 'max-sm:hidden'}`} onClick={(e) => e.stopPropagation()}>
+          {(!isPhone || expanded) && (
+          <div className={`flex items-center justify-end gap-1 max-sm:gap-0.5 sm:max-xl:pointer-coarse:gap-3 ml-auto ${onToggleLike ? '' : COMP_ACTIONS_W}`} onClick={(e) => e.stopPropagation()}>
             {/* Phones have the heart beside the name */}
-            {like && (
-              <span className="mr-1.5 max-sm:hidden">
-                <OffbeatLikeButton count={like.count} liked={like.liked} onToggle={like.onToggle} />
+            {onToggleLike && !isPhone && (
+              <span className="mr-1.5">
+                <OffbeatLikeButton count={likeCount} liked={liked} onToggle={() => onToggleLike(comp.id)} />
               </span>
             )}
             {/* Copy the Team Planner code: paste it in game (Team Planner → paste) */}
@@ -2356,6 +2005,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
             </button>
             )}
           </div>
+          )}
         </div>
         {/* Bài dị: one description line across the row, under the lineup */}
         {offbeat && <OffbeatNote comp={comp} className="col-span-full" />}
@@ -2400,141 +2050,6 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
 };
 
 export const CompLedgerRow = React.memo(CompLedgerRowComponent);
-
-/**
- * "2/3": how many picked traits this comp plays (their crests are ticked on the row itself); "· Ấn" when
- * its build already uses one of their emblems. The chip springs in, the count rolls when it changes,
- * and a full match (every picked trait) gets one brass sheen across the chip.
- */
-/**
- * "Rất hợp / Hợp / Tạm" for the held items, with the items this comp uses. A picked component shows what the
- * comp builds from it ("Chảo → Ấn Đồ Tể"): a bare Frying Pan beside Jhin said nothing (owner 11/12/2026).
- * Vietnamese only: "Cốt lõi" reads like Lõi (augments) to VN players, so the English keys stay as they were.
- */
-const ITEM_FIT_LABEL: Record<CompItemFit['level'], () => string> = {
-  core: () => tx('Core', 'Rất hợp'),
-  good: () => tx('Good', 'Hợp'),
-  ok: () => tx('Okay', 'Tạm'),
-};
-const ItemIcon: React.FC<{ src: string }> = ({ src }) => (
-  <img src={src} alt="" width={16} height={16} className="w-4 h-4 rounded-[3px] object-cover" />
-);
-/** Small round face of the unit wearing an item, beside that item's icon on the chip. */
-const WearerFace: React.FC<{ champId: string }> = ({ champId }) => {
-  const champ = champById.get(champId);
-  if (!champ) return null;
-  return <img src={champ.squareIcon} alt="" width={16} height={16} className="w-4 h-4 rounded-full object-cover ring-1 ring-black/40" />;
-};
-
-const ItemFitChip: React.FC<{ fit: CompItemFit }> = ({ fit }) => {
-  const { locName } = useLanguage();
-  const groups = fit.hits
-    .map((id) => ({
-      item: itemById.get(id),
-      made: (fit.builds[id] ?? []).map((b) => itemById.get(b)).filter((i): i is NonNullable<typeof i> => Boolean(i)),
-    }))
-    .filter((g): g is { item: NonNullable<typeof g.item>; made: typeof g.made } => Boolean(g.item))
-    .slice(0, 2);
-  // The item that ends up on a unit: what the component builds, or the picked full item itself
-  const worn = (g: (typeof groups)[number]) => (g.made.length ? g.made : [g.item]);
-  const wearer = (itemId: string) => fit.wearers[itemId]?.[0];
-  const champName = (champId: string) => {
-    const c = champById.get(champId);
-    return c ? locName(c) : '';
-  };
-  // "Chảo Vàng → Ấn Đồ Tể (Lucian), Ấn Hitmaker (Smeech)" for the tooltip
-  const withWearers = (items: Array<(typeof groups)[number]['item']>) =>
-    items
-      .map((m) => {
-        const names = (fit.wearers[m.apiName] ?? []).map(champName).filter(Boolean);
-        return names.length ? `${locName(m)} (${names.join(', ')})` : locName(m);
-      })
-      .join(', ');
-  const list = groups.map((g) => (g.made.length ? `${locName(g.item)} → ${withWearers(g.made)}` : withWearers([g.item]))).join(' · ');
-  // A single worn item: the wearer's name fits on the chip; otherwise faces only (tooltip has the names)
-  const pairs = groups.flatMap(worn);
-  const single = pairs.length === 1 ? pairs[0] : null;
-  const singleWearer = single ? wearer(single.apiName) : undefined;
-  return (
-    <motion.span
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-      className={`h-6 pl-2 pr-1 rounded-[4px] inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-[12px] ${
-        fit.level === 'core' ? 'bg-[#D4A853]/[0.18] text-[#E9C86F]' : fit.level === 'good' ? 'bg-[#10B981]/[0.14] text-[#6EE7B7]' : 'bg-white/[0.06] text-[#C9CDD4]'
-      }`}
-      title={tx('Uses {list}', 'Dùng {list}', { list })}
-    >
-      {ITEM_FIT_LABEL[fit.level]()}
-      {groups.map((g) => (
-        <span key={g.item.apiName} className="inline-flex items-center gap-0.5">
-          <ItemIcon src={g.item.icon} />
-          {g.made.length > 0 && <span aria-hidden className="text-[11px] opacity-70">→</span>}
-          {g.made.map((m) => (
-            <ItemIcon key={m.apiName} src={m.icon} />
-          ))}
-          {!single &&
-            worn(g).map((m) => {
-              const who = wearer(m.apiName);
-              return who ? <WearerFace key={`w-${m.apiName}`} champId={who} /> : null;
-            })}
-        </span>
-      ))}
-      {single && singleWearer && (
-        <span className="inline-flex items-center gap-1 pr-1 font-medium">
-          <WearerFace champId={singleWearer} />
-          {champName(singleWearer)}
-        </span>
-      )}
-      {/* Snapshot built before holders were counted: the built item's name, as before */}
-      {single && !singleWearer && groups[0].made.length === 1 && <span className="pr-1 font-medium">{locName(single)}</span>}
-    </motion.span>
-  );
-};
-
-const TraitFitChip: React.FC<{ fit: CompTraitFit }> = ({ fit }) => {
-  const { locName } = useLanguage();
-  const names = fit.hits.map((id) => traitById.get(id)).filter((t): t is NonNullable<typeof t> => Boolean(t));
-  const full = fit.hits.length === fit.total;
-  return (
-    <motion.span
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-      className={`relative overflow-hidden h-6 px-2 rounded-[4px] inline-flex items-center gap-1 font-semibold whitespace-nowrap transition-colors duration-300 ${
-        full ? 'bg-[#D4A853]/[0.18] text-[#E9C86F]' : 'bg-white/[0.06] text-[#C9CDD4]'
-      }`}
-      title={tx('Plays {list}', 'Chơi {list}', { list: names.map((t) => locName(t)).join(', ') })}
-    >
-      <span className="relative inline-flex overflow-hidden">
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.span
-            key={`${fit.hits.length}/${fit.total}`}
-            className="font-mono-num text-[12px]"
-            initial={{ y: 10, opacity: 0 }}
-            animate={{ y: 0, opacity: 1, transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
-            exit={{ y: -10, opacity: 0, transition: { duration: 0.14 } }}
-          >
-            {fit.hits.length}/{fit.total}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-      {fit.emblemHits.length > 0 && <span className="text-[12px]">· {tx('Emblem', 'Ấn')}</span>}
-      {full && (
-        // One sweep per full match (keyed by the pick count, so a new full match sweeps again)
-        <motion.span
-          key={`sheen-${fit.total}`}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#F3D88E]/45 to-transparent"
-          initial={{ x: '-120%' }}
-          animate={{ x: '260%' }}
-          transition={{ duration: 0.85, delay: 0.25, ease: [0.4, 0, 0.2, 1] }}
-        />
-      )}
-    </motion.span>
-  );
-};
-
 
 /**
  * Placeholder for the meta pulse strip while the first live stats load. Mirrors a real card line for line
