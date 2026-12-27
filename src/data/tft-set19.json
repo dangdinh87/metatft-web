@@ -8537,7 +8537,7 @@
       "nameEn": "Radiant Spirit Visage",
       "desc": "Hồi lại 4% Máu đã mất mỗi giây.",
       "descEn": "Regenerate 4% of missing Health each second.",
-      "icon": "https://raw.communitydragon.org/latest/game/assets/maps/tft/icons/items/hexcore/tft_item_spiritvisagerr.png",
+      "icon": "/art/set19-icons/items/spiritvisage-radiant-e6609006.webp",
       "category": "radiant",
       "composition": [],
       "effects": {},

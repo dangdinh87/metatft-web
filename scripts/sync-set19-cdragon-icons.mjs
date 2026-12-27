@@ -48,6 +48,11 @@ const OUT_DIR = '/art/set19-icons';
 // Max edge per kind: augments ship at 256px, shown at ≤ 64px CSS (128 covers 2x screens)
 const MAX_EDGE = { augments: 128, abilities: 128, items: 128 };
 
+// Radiant items whose gold frame is drawn by the client (no framed texture in the export) use Riot's Data Dragon
+// render instead: an override may be such a URL. Its art has a dark outer line the older item icons lack.
+const DDRAGON_EDGE = 4;
+const isDdragonItem = (source) => /^https:\/\/ddragon\.leagueoflegends\.com\/cdn\/[\d.]+\/img\/tft-item\/\w+\.png$/.test(source ?? '');
+
 const norm = (s) => String(s).toLowerCase().replace(/&/g, 'n').replace(/[^a-z0-9]/g, '');
 const slug = (s) => String(s).toLowerCase().replace(/^da_/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const stem = (file) => file.slice(file.lastIndexOf('/') + 1).replace(/\.png$/, '');
@@ -194,7 +199,7 @@ for (const i of dataset.items) if (isGap('items', i)) wanted.items.push({ apiNam
 // Overrides may mark an entry `null` = "known: no official icon yet, keep the placeholder"
 const pngSet = new Set(pngs);
 for (const list of Object.values(wanted)) {
-  for (const w of list) if (w.source && !pngSet.has(w.source)) throw new Error(`${w.apiName}: ${w.source} is not in ${pin}`);
+  for (const w of list) if (w.source && !isDdragonItem(w.source) && !pngSet.has(w.source)) throw new Error(`${w.apiName}: ${w.source} is not in ${pin}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -225,7 +230,8 @@ for (const [kind, list] of Object.entries(wanted)) {
       manifest.entries[kind][w.apiName] = overrides[kind]?.[w.apiName] ? { ...rest, override: true } : rest;
       continue;
     }
-    const png = await fetchOk(BASE + w.source, 'buffer');
+    const ddragon = isDdragonItem(w.source);
+    const png = await fetchOk(ddragon ? w.source : BASE + w.source, 'buffer');
     if (png.subarray(0, 4).toString('hex') !== '89504e47') throw new Error(`not a PNG: ${w.source}`);
     const inFile = path.join(tmp, 'in.png');
     const outFile = path.join(tmp, 'out.webp');
@@ -261,7 +267,8 @@ for (const [kind, list] of Object.entries(wanted)) {
     fs.writeFileSync(inFile, source);
     const width = Number(execFileSync('sips', ['-g', 'pixelWidth', inFile]).toString().match(/pixelWidth: (\d+)/)?.[1]);
     const resize = width > MAX_EDGE[kind] ? ['-resize', String(MAX_EDGE[kind]), '0'] : [];
-    execFileSync('cwebp', ['-quiet', '-q', '90', '-alpha_q', '100', ...resize, inFile, '-o', outFile]);
+    const crop = ddragon ? ['-crop', String(DDRAGON_EDGE), String(DDRAGON_EDGE), String(width - 2 * DDRAGON_EDGE), String(width - 2 * DDRAGON_EDGE)] : [];
+    execFileSync('cwebp', ['-quiet', '-q', '90', '-alpha_q', '100', ...crop, ...resize, inFile, '-o', outFile]);
     const bytes = fs.readFileSync(outFile);
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     const icon = `${OUT_DIR}/${kind}/${slug(w.apiName)}-${sha256.slice(0, 8)}.webp`;

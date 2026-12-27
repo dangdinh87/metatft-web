@@ -47,7 +47,8 @@
     "DA_Juggernaut19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_juggernaut19_emblem.png",
     "DA_Mosher19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_slayer19_emblem.png",
     "DA_Prodigy19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_prodigy19_emblem.png",
-    "DA_Heartsteel19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_heartsteel19_emblem.png"
+    "DA_Heartsteel19_Emblem": "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/iconitem/t_heartsteel19_emblem.png",
+    "DA_SpiritVisage_Radiant": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpiritVisage_Radiant.png"
   },
   "_circlets": "DA_19_*Circlet: the 19.1.0 export ships no circlet texture; each Circlet DA sits in its trait's Augment folder next to T_AugmentIcon_<trait>_crown only, and Riot's own data already gives a Circlet/Crown pair one icon (Slayer: slayercrown_iii; Arcanist: missing-t3). So Circlets use their trait's crown art. Revisit if a *_circlet texture appears in a later pin.",
   "_wrongEra": "Overrides replace existing art too: Star Power had Star Guardian's starsailors_ii; Slayer Crown/Circlet had an older set's slayercrown_iii; 4 Set 19 emblems had Set 15/16/18 spatula art from CDragon latest; Heartsteel Emblem had an older red Heartsteel tile. Partners United III had a stick-figure placeholder (du_augment_partnersunited.png); the Double Up folder has its real Set 19 mask.",

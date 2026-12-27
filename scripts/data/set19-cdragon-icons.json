@@ -5207,6 +5207,14 @@
         "sourceSha256": "fecfa1fe86487ffbd671addcb3013a01007a38e68595a3a0b4f656775584e1ae",
         "sha256": "0504a6e7473b794f6d77f812ee23963ecaaaa5508f851c35842a69e45f13bae8",
         "override": true
+      },
+      "DA_SpiritVisage_Radiant": {
+        "icon": "/art/set19-icons/items/spiritvisage-radiant-e6609006.webp",
+        "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpiritVisage_Radiant.png",
+        "pin": "tft-pbe-windows-rls-19.1.0-6045507-339ECD6561FD00ED",
+        "sourceSha256": "779bcee41277e1996881e3b038211fbc6abd81a24324c40ea8e18437222da8e7",
+        "sha256": "e6609006ddedd9009d6cf9a0cb1838daa9dd15d820570c340381ef9dde8c40ed",
+        "override": true
       }
     }
   }
