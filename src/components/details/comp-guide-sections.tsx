@@ -108,7 +108,7 @@ export const CompStarTable: React.FC<{ comp: MetaComp; flat?: boolean }> = ({ co
                   const st = by.get(s);
                   if (!st || st.rate < 1) {
                     return (
-                      <span key={s} className="text-right font-mono-num text-[12px] text-[#5B6170]">
+                      <span key={s} className="text-right font-mono-num text-[12px] text-[#848B98]">
                         —
                       </span>
                     );
@@ -119,11 +119,11 @@ export const CompStarTable: React.FC<{ comp: MetaComp; flat?: boolean }> = ({ co
                     <span key={s} className="flex flex-col items-end leading-tight">
                       <span
                         className={`font-mono-num text-[13px] ${s === mostCommon ? 'font-semibold' : ''}`}
-                        style={{ color: thin ? '#6B7280' : placeColor(st.avgPlace) }}
+                        style={{ color: thin ? '#848B98' : placeColor(st.avgPlace) }}
                       >
                         {fmtPlace(st.avgPlace)}
                       </span>
-                      <span className={`font-mono-num text-[12px] ${thin ? 'text-[#5B6170]' : 'text-[#8B919C]'}`}>
+                      <span className={`font-mono-num text-[12px] ${thin ? 'text-[#848B98]' : 'text-[#8B919C]'}`}>
                         {fmtPct(st.rate)}
                       </span>
                     </span>

@@ -7,6 +7,7 @@ import { buildPageSeo, setEntityDataProbe, xDefaultPath } from './page-seo';
 // Translated article titles (loaded lazily by the /news pages) feed the same builder
 export { registerLocalizedArticleMeta } from './page-seo';
 import { hasEntityLocaleData } from '../i18n/entity-locale';
+import { announce } from '../ui/announce';
 
 // Same index/noindex answer as the Worker: a locale is indexable on entity pages only with its data
 setEntityDataProbe(hasEntityLocaleData);
@@ -40,6 +41,8 @@ export function applyClientSeo(pathname: string): void {
   const seo = buildPageSeo({ pathname, origin });
   if (seo.status !== 200) return;
 
+  // A page change inside the app loads no document, so a screen reader says nothing about it: read the new title out
+  if (document.title !== seo.title) announce(seo.title);
   document.title = seo.title;
   upsertLink('link[rel="canonical"]', { rel: 'canonical', href: seo.canonical });
   upsertMeta('property', 'og:url', seo.canonical);

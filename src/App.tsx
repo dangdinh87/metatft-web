@@ -33,6 +33,7 @@ import { NotFoundPage } from './components/common/not-found-page';
 import { fetchMetaComps } from './utils/apiClient';
 import { SetBackdrop } from './components/common/SetBackdrop';
 import { applyClientSeoLazy } from './lib/seo/apply-client-seo-lazy';
+import { prepareAnnouncer } from './lib/ui/announce';
 import { readRollAcademyPreset, ROLL_ACADEMY_PARAMS } from './lib/seo/roll-academy-link';
 import { EMBLEM_PLANNER_PARAMS } from './lib/emblem-lab/url-params';
 import { RollAcademyPhoneGate } from './components/roll-academy/RollAcademyPhoneGate';
@@ -402,7 +403,7 @@ function readInitialRoute(): InitialRouteState {
 /** Lazy tab chunk still loading: a page-shaped skeleton, revealed after 300ms so fast switches show nothing. */
 function TacticalTabFallback() {
   return (
-    <div aria-busy="true" className="min-h-[520px]">
+    <div aria-busy="true" className="min-h-svh">
       <DelayedReveal>
         <PageSkeleton />
       </DelayedReveal>
@@ -517,6 +518,8 @@ export function App() {
   const [navCommit, setNavCommit] = useState(0);
   const navigateInTransition = useCallback((update: () => void) => {
     document.documentElement.dataset.navPending = '';
+    // The new page's title is read out by screen readers once it is set (apply-client-seo.ts)
+    prepareAnnouncer();
     startTransition(() => {
       update();
       setNavCommit((n) => n + 1);
@@ -529,6 +532,10 @@ export function App() {
     if (navCommit === 0) return;
     delete document.documentElement.dataset.navPending;
     window.scrollTo({ top: 0, behavior: 'instant' });
+    // The link that was pressed went away with its page: without this the next Tab starts from the top of the document
+    if (!document.activeElement || document.activeElement === document.body) {
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
   }, [navCommit]);
 
   const pushAppUrl = useCallback(

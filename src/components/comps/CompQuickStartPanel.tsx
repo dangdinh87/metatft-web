@@ -316,7 +316,7 @@ export const CompQuickStartPanel: React.FC<CompQuickStartPanelProps> = ({
                     place="level_board"
                     compId={comp.id}
                     title={tx('Copy this board as a Team Planner code', 'Chép mã bàn cờ này để dán vào game')}
-                    className="touch-hit h-7 w-7 rounded-[6px] text-[#6B7280] hover:bg-white/[0.06] hover:text-white"
+                    className="touch-hit h-7 w-7 rounded-[6px] text-[#848B98] hover:bg-white/[0.06] hover:text-white"
                   />
                 </span>
               </div>

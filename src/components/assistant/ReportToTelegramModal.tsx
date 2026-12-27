@@ -44,7 +44,7 @@ function reasonLabel(key: string): string {
 type SendState = 'idle' | 'sending' | 'done' | 'error';
 
 const fieldClass =
-  'w-full rounded-[8px] bg-[#111318] focus:bg-[#0D0F13] outline-none px-3 py-2 text-sm text-[#F3F4F6] placeholder:text-[#5B6676] transition-colors';
+  'w-full rounded-[8px] bg-[#111318] focus:bg-[#0D0F13] outline-none px-3 py-2 text-sm text-[#F3F4F6] placeholder:text-[#848B98] transition-colors';
 
 export default function ReportToTelegramModal({ target, onClose }: { target: ReportTarget; onClose: () => void }) {
   const [reasons, setReasons] = useState<string[]>([]);
@@ -210,7 +210,7 @@ export default function ReportToTelegramModal({ target, onClose }: { target: Rep
                 />
               )}
 
-              <p className="text-xs text-[#6B7685]">
+              <p className="text-xs text-[#848B98]">
                 {isAnswer
                   ? tx('Your question and the answer are attached.', 'Câu hỏi và câu trả lời sẽ được gửi kèm.')
                   : tx('A link to this page is attached.', 'Link trang này sẽ được gửi kèm.')}

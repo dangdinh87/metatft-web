@@ -18,7 +18,7 @@ const Stat: React.FC<{ label: string; children: React.ReactNode }> = ({ label, c
 );
 
 export const ChampionStatCard: React.FC<{ row: EntityStatRow | null }> = ({ row }) => {
-  const dash = <span className="text-[#6B7280]">—</span>;
+  const dash = <span className="text-[#848B98]">—</span>;
   return (
     <section className="grid grid-cols-5 divide-x divide-white/[0.1] rounded-[12px] border border-white/[0.07] bg-[#15181F] py-3.5">
       <Stat label={tx('Tier', 'Bậc')}>{row ? <MetallicTierBadge tier={row.tier} size="md" /> : dash}</Stat>

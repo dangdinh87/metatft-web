@@ -174,7 +174,8 @@ const RolldownCalculator: React.FC = () => {
   }, []);
   const labelSize = Math.round(12 / chartScale);
   const maxG = Math.max(gold, 2);
-  const padTop = 10;
+  // Room for the "100%" label, which sits above the top line (its upper half was cut off)
+  const padTop = Math.max(10, labelSize + 2);
   const padBottom = Math.max(18, labelSize + 6);
   const plotH = svgH - padTop - padBottom;
 

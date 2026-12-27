@@ -221,7 +221,7 @@ export function ItemMultiSelect({ value, onChange, usage, className = '' }: Item
           <span className="truncate">{name}</span>
           <span className="flex items-center gap-0.5 mt-0.5" aria-hidden>
             {pa && <ItemImg item={pa} size={14} className="rounded-[3px]" />}
-            <span className="text-[10px] text-[#6B7280]">+</span>
+            <span className="text-[10px] text-[#848B98]">+</span>
             {pb && <ItemImg item={pb} size={14} className="rounded-[3px]" />}
           </span>
         </span>

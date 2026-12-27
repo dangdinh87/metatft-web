@@ -20,7 +20,7 @@ const Cell: React.FC<{ label: string; value: string }> = ({ label, value }) => (
 export const EntityStatsCard: React.FC<{ row: EntityStatRow | null }> = ({ row }) => (
   <GameSection title={tx('Stats', 'Số liệu')}>
     <div className="max-sm:flex max-sm:items-center max-sm:gap-4">
-    <div className="flex justify-center max-sm:shrink-0 sm:pb-3">{row ? <MetallicTierBadge tier={row.tier} size="lg" /> : <span className="text-[#6B7280]">—</span>}</div>
+    <div className="flex justify-center max-sm:shrink-0 sm:pb-3">{row ? <MetallicTierBadge tier={row.tier} size="lg" /> : <span className="text-[#848B98]">—</span>}</div>
     <div className="grid grid-cols-4 sm:grid-cols-2 gap-x-2 sm:gap-x-3 gap-y-2.5 max-sm:flex-1 sm:border-t border-white/[0.07] sm:pt-3">
       <Cell label={tx('Avg place', 'Hạng TB')} value={row ? row.avgPlace.toFixed(2) : '—'} />
       <Cell label={tx('Pick rate', 'TL chọn')} value={row && Number.isFinite(row.pickRate) ? percent(row.pickRate) : '—'} />

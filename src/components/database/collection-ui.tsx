@@ -98,7 +98,7 @@ export function GameTabs<T extends string>({
             {t.label}
             {/* The count as a small superscript in the label's corner (owner 21/12: "để lên góc cho đỡ tốn vị trí") */}
             {t.count !== undefined && (
-              <span className="-ml-1 self-start pt-[9px] font-mono-num text-[10px] font-normal leading-none text-[#6B7280]">{t.count.toLocaleString('vi-VN')}</span>
+              <span className="-ml-1 self-start pt-[9px] font-mono-num text-[10px] font-normal leading-none text-[#848B98]">{t.count.toLocaleString('vi-VN')}</span>
             )}
             {active && <NavTabIndicator layoutId={indicatorId} />}
           </button>

@@ -33,7 +33,7 @@ const Tile: React.FC<{ item: TftItem }> = ({ item }) => {
           {locName(item)}
         </span>
         {recipe.length === 2 && (
-          <span className="mt-auto inline-flex items-center gap-1 text-[11px] text-[#7C8390]" aria-label={recipe.map((c) => locName(c)).join(' + ')}>
+          <span className="mt-auto inline-flex items-center gap-1 text-[11px] text-[#848B98]" aria-label={recipe.map((c) => locName(c)).join(' + ')}>
             <img src={recipe[0].icon} alt="" loading="lazy" className="h-4 w-4 rounded-[3px] object-cover" />
             +
             <img src={recipe[1].icon} alt="" loading="lazy" className="h-4 w-4 rounded-[3px] object-cover" />

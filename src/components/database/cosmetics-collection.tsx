@@ -133,7 +133,7 @@ export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which
             <Chip key={r} active={rarity === r} onClick={() => setRarity(rarity === r ? 'ALL' : r)}>
               <RarityGem rarity={r} className="size-5" title={false} />
               {RARITIES[r].label()}
-              <span className="font-mono-num font-normal text-[#6B7280]">{count((e) => e.rarity === r)}</span>
+              <span className="font-mono-num font-normal text-[#848B98]">{count((e) => e.rarity === r)}</span>
             </Chip>
           ))}
         {which === 'tacticians' && (
@@ -142,7 +142,7 @@ export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which
             {(['legend', 'chibi', 'breakout'] as const).map((k) => (
               <Chip key={k} active={kind === k} onClick={() => setKind(kind === k ? 'ALL' : k)}>
                 {KIND_LABEL[k]()}
-                <span className="font-mono-num font-normal text-[#6B7280]">{count((e) => e.kind === k)}</span>
+                <span className="font-mono-num font-normal text-[#848B98]">{count((e) => e.kind === k)}</span>
               </Chip>
             ))}
           </>
@@ -171,7 +171,7 @@ export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which
                     className={`h-full w-full object-cover ${art.position} transition-transform duration-300 group-hover:scale-105`}
                   />
                 ) : (
-                  <span className="grid h-full w-full place-items-center text-[12px] text-[#6B7280]">{tx('No picture yet', 'Chưa có ảnh')}</span>
+                  <span className="grid h-full w-full place-items-center text-[12px] text-[#848B98]">{tx('No picture yet', 'Chưa có ảnh')}</span>
                 )}
                 {r && <RarityGem rarity={r} className="absolute left-1.5 top-1.5 size-7 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" />}
               </span>
@@ -179,7 +179,7 @@ export const CosmeticsCollection: React.FC<{ which: CollectionKind }> = ({ which
                 <span className="line-clamp-2 block text-[13px] font-semibold leading-snug text-[#E5E7EB] group-hover:text-white">
                   {vi ? e.name : e.nameEn || e.name}
                 </span>
-                <span className="mt-1 flex items-center gap-1.5 text-[11.5px] text-[#7C8390]">
+                <span className="mt-1 flex items-center gap-1.5 text-[11.5px] text-[#848B98]">
                   {e.kind && <span>{KIND_LABEL[e.kind as Kind]?.()}</span>}
                   {e.kind && e.since && <span aria-hidden="true">·</span>}
                   <span className="font-mono-num">{sinceLabel(e.since)}</span>

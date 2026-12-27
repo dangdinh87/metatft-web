@@ -5704,7 +5704,7 @@
       "apiName": "DA_DrMundo19_UniqueTrait",
       "name": "Hãng Đĩa",
       "nameEn": "Record Mogul",
-      "desc": "Nhận 1 Hợp Đồng Thu Âm ngay bây giờ và theo định kỳ. Tướng được ký hợp đồng nhận Khuếch Đại Sát Thương và điểm hạ gục của họ cho Dr. Mundo Máu vĩnh viễn.\n\n(1) Nhận một Hợp Đồng Thu Âm ngay và sau mỗi 4 vòng. Tướng đã ký hợp đồng nhận 5% Khuếch Đại Sát Thương, và mỗi lần hạ gục của họ cho Dr. Mundo 25 Máu vĩnh viễn.\n\nTotal Health: 25\n\nHợp Đồng Thu Âm được hoàn lại khi nghệ sĩ ký hợp đồng bị bán hoặc đưa xuống hàng chờ.",
+      "desc": "Nhận 1 Hợp Đồng Thu Âm ngay bây giờ và theo định kỳ. Tướng được ký hợp đồng nhận Khuếch Đại Sát Thương và điểm hạ gục của họ cho Dr. Mundo Máu vĩnh viễn.\n\n(1) Nhận một Hợp Đồng Thu Âm ngay và sau mỗi 4 vòng. Tướng đã ký hợp đồng nhận 5% Khuếch Đại Sát Thương, và mỗi lần hạ gục của họ cho Dr. Mundo 25 Máu vĩnh viễn.\n\nTổng Máu nhận thêm: 25\n\nHợp Đồng Thu Âm được hoàn lại khi nghệ sĩ ký hợp đồng bị bán hoặc đưa xuống hàng chờ.",
       "descEn": "Gain a Record Contract now and periodically. Contracted champions gain Damage Amp, and their kills grant Dr. Mundo permanent Health.\n\n(1) Gain a Record Contract now and every 4 rounds. Contracted champions gain 5% Damage Amp and their kills grant Dr. Mundo 25 permanent Health.\n\nTotal Health: 25\n\nThe Record Contract is returned when the Recording Artist is sold or benched.",
       "icon": "/tft/set19/traits/record-mogul.svg",
       "effects": [

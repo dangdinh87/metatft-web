@@ -1,6 +1,7 @@
 {
   "_note": "Vietnamese translations for Set 19 lines the source VI data left in English. Key = exact English line (after cleanText), value = Vietnamese. Terminology follows the rest of the VI dataset (Khuếch Đại Sát Thương, Chống Chịu, Phấn Khích, Mê Hoặc, Hợp Đồng Thu Âm). Applied by scripts/build-set19-provisional.mjs.",
   "lines": {
+    "Total Health: 25": "Tổng Máu nhận thêm: 25",
     "(1) Combat start: If your strongest Alistar has over 450 bonus Health, he gains 15% Durability.": "(1) Bắt đầu giao tranh: Nếu Alistar mạnh nhất của bạn có trên 450 Máu cộng thêm, anh ta nhận 15% Chống Chịu.",
     "Collab champions become inspired after taking or dealing damage 8 times, gaining Attack Damage and Ability Power.": "Tướng Collab được truyền cảm hứng sau 8 lần gây hoặc nhận sát thương, nhận Sức Mạnh Công Kích và Sức Mạnh Phép Thuật.",
     "Every 7 inspirations during player combat, gain copies of Collab champions. (?/7)": "Cứ mỗi 7 lần truyền cảm hứng trong giao tranh với người chơi, nhận bản sao của các tướng Collab. (?/7)",

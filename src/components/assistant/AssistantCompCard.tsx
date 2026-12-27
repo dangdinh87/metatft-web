@@ -119,7 +119,7 @@ export function AssistantCompCard({
 
         {carry && carry.items.length > 0 && (
           <div className="mt-2 flex items-center gap-1.5 min-w-0 text-xs">
-            <span className="shrink-0 text-[#6B7685]">{tx('Best items', 'Đồ chuẩn')}</span>
+            <span className="shrink-0 text-[#848B98]">{tx('Best items', 'Đồ chuẩn')}</span>
             <span className="min-w-0 truncate text-[#D1D5DB]">{carryName}</span>
             <span className="flex shrink-0 gap-1">
               {carry.items.slice(0, 3).map((id, i) => (

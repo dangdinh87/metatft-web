@@ -169,6 +169,7 @@ function useSettled(): React.MutableRefObject<boolean> {
   return settled;
 }
 
+// Sized from the hex on small boards (phones: ~29px hexes), where two 3★ units side by side read as one row of six stars
 const UnitStars: React.FC<{ stars: number; pop: boolean }> = ({ stars, pop }) => {
   const settled = useSettled();
   return (
@@ -177,7 +178,7 @@ const UnitStars: React.FC<{ stars: number; pop: boolean }> = ({ stars, pop }) =>
       initial={pop && settled.current ? { scale: 1.6, opacity: 0.4 } : false}
       animate={{ scale: 1, opacity: 1 }}
       transition={POP_SPRING}
-      className={`absolute -top-[7px] left-1/2 -translate-x-1/2 z-20 text-[10px] leading-none tracking-[1px] font-bold whitespace-nowrap pointer-events-none ${
+      className={`absolute -top-[7px] left-1/2 -translate-x-1/2 z-20 text-[length:clamp(8px,calc(var(--hw)*0.24),10px)] leading-none tracking-[clamp(0px,calc((var(--hw)-32px)*0.1),1px)] font-bold whitespace-nowrap pointer-events-none ${
         stars === 3 ? 'text-[#F5C451]' : 'text-[#E2E8F0]'
       }`}
       style={{ textShadow: '0 1px 3px rgba(0,0,0,0.95), 0 0 2px #000' }}

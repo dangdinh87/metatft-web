@@ -74,7 +74,7 @@ export const CosmeticDetailDialog: React.FC<{ entry: CosmeticEntry; which: Colle
           {picture ? (
             <img src={picture} alt="" decoding="async" className="h-full w-full object-cover" />
           ) : (
-            <span className="grid h-full w-full place-items-center text-[13px] text-[#6B7280]">{tx('No picture yet', 'Chưa có ảnh')}</span>
+            <span className="grid h-full w-full place-items-center text-[13px] text-[#848B98]">{tx('No picture yet', 'Chưa có ảnh')}</span>
           )}
         </div>
 
@@ -92,20 +92,20 @@ export const CosmeticDetailDialog: React.FC<{ entry: CosmeticEntry; which: Colle
           </h2>
 
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13px]">
-            <dt className="text-[#7C8390]">{tx('Type', 'Loại')}</dt>
+            <dt className="text-[#848B98]">{tx('Type', 'Loại')}</dt>
             <dd className="flex items-center gap-1.5 text-[#E5E7EB]">
               <ContentIcon kind={CONTENT[which].icon} className="size-4 text-[#E9C86F]" />
               {kindLabel}
             </dd>
             {series && (
               <>
-                <dt className="text-[#7C8390]">{tx('Series', 'Dòng')}</dt>
+                <dt className="text-[#848B98]">{tx('Series', 'Dòng')}</dt>
                 <dd className="text-[#E5E7EB]">{series}</dd>
               </>
             )}
             {entry.since && (
               <>
-                <dt className="text-[#7C8390]">{tx('Released', 'Ra mắt')}</dt>
+                <dt className="text-[#848B98]">{tx('Released', 'Ra mắt')}</dt>
                 <dd className="font-mono-num text-[#E5E7EB]">{sinceLabel(entry.since)}</dd>
               </>
             )}
@@ -115,7 +115,7 @@ export const CosmeticDetailDialog: React.FC<{ entry: CosmeticEntry; which: Colle
 
           {entry.levelIcons && entry.levelIcons.length > 1 && (
             <div className="mt-auto pt-5">
-              <div className="mb-2 text-[12px] text-[#7C8390]">{levelWord}</div>
+              <div className="mb-2 text-[12px] text-[#848B98]">{levelWord}</div>
               <div className="flex gap-2" role="group" aria-label={levelWord}>
                 {entry.levelIcons.map((src, i) => (
                   <button

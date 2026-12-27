@@ -549,7 +549,7 @@ const AugmentsTab: React.FC = () => {
                     {locName(aug)}
                   </span>
                   {aug.stages && aug.stages.length > 0 && (
-                    <span className="mt-auto font-mono-num text-[10.5px] text-[#7C8390]">{aug.stages.join(' · ')}</span>
+                    <span className="mt-auto font-mono-num text-[10.5px] text-[#848B98]">{aug.stages.join(' · ')}</span>
                   )}
                 </EntityLink>
               </AugmentTooltipTrigger>
