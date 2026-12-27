@@ -177,7 +177,7 @@ export const ShareCardDialog: React.FC<{
         <div className="mt-3 flex flex-wrap items-center justify-end gap-1.5">
           {children}
           <button type="button" onClick={onCopyLink} className={BTN}>
-            {linkCopied ? <CheckIcon className="h-3.5 w-3.5 text-[#10B981]" /> : <LinkIcon className="h-3.5 w-3.5 text-[#9CA3AF]" />}
+            {linkCopied ? <CheckIcon className="h-3.5 w-3.5 text-[#F5A623]" /> : <LinkIcon className="h-3.5 w-3.5 text-[#9CA3AF]" />}
             <span>{linkCopied ? tx('Link copied', 'Đã chép link') : tx('Copy link', 'Chép link')}</span>
           </button>
           {saveBtn}

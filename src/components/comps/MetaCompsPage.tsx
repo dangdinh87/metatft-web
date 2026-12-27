@@ -2317,7 +2317,7 @@ const CompLedgerRowComponent: React.FC<CompLedgerRowProps> = ({
                 type="button"
                 onClick={() => onShareLink(comp)}
                 aria-label={tx('Share', 'Chia sẻ')}
-                className={`${squareBtn} ${isShareCopied ? 'text-[#10B981]' : squareIdle}`}
+                className={`${squareBtn} ${isShareCopied ? 'text-[#F5A623]' : squareIdle}`}
               >
                 {isShareCopied ? <CheckIcon className="w-4 h-4" /> : <ShareIcon className="w-4 h-4" />}
               </button>

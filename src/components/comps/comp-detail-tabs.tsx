@@ -232,7 +232,7 @@ export const CompDetailTabs: React.FC<CompDetailTabsProps> = ({
             className="h-7 px-2.5 rounded-[6px] bg-[#1F222B] hover:bg-[#262A34] text-[11px] font-semibold text-[#E5E7EB] whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             {isShareCopied ? (
-              <CheckIcon className="w-3 h-3 text-[#10B981] shrink-0" />
+              <CheckIcon className="w-3 h-3 text-[#F5A623] shrink-0" />
             ) : (
               <ShareIcon className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
             )}
